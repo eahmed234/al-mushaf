@@ -32,11 +32,19 @@ from mushaf_data.spine import passage as load_hafs
 # al-Futūḥ's rows come from the extractor in ../mushaf (optional: only the checks need it; its
 # output can't be copied here because the book isn't redistributable)
 MUSHAF = ROOT.parent / "mushaf"
-FUTUH = MUSHAF / "out/vol1.jsonl"
+FUTUH = MUSHAF / "out/vol1.jsonl"  # the first volume (the sheets render its pages)
+# Each volume's sūrahs, first to last (from where its rows are anchored: vol. 1 ends at 5:51 and
+# vol. 2 begins there). A row anchored to a sūrah outside its volume is an anchoring slip of the
+# extractor (vol. 1 has rows "at" 6 and 37, vol. 3 "at" 4 and 6) and is left out.
+VOLUMES = {1: (1, 5), 2: (5, 10), 3: (11, 20), 4: (21, 33), 5: (34, 50), 6: (51, 114)}
+
+
+def volume_path(v: int) -> Path:
+    return MUSHAF / f"out/vol{v}.jsonl"
 
 
 def available() -> bool:
-    return FUTUH.exists()
+    return all(volume_path(v).exists() for v in VOLUMES)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -192,10 +200,17 @@ def load_rows(pred=in_passage) -> list[Row]:
     """al-Futūḥ's rows whose ayahs `pred(surah, ayah)` accepts (default: the spike's passage)."""
     rows = []
     raw = []
-    for line in FUTUH.open():
-        r = json.loads(line)
-        if r["type"] == "row" and any(a.get("surah") and a.get("ayah") and pred(a["surah"], a["ayah"]) for a in r.get("ayahs", [])):
-            raw.append(r)
+    for v, (lo, hi) in VOLUMES.items():
+        # read a volume only if the predicate can accept one of its āyāt
+        if not any(pred(s, a) for s in range(lo, hi + 1) for a in range(1, 287)):
+            continue
+        for line in volume_path(v).open():
+            if '"type": "row"' not in line:
+                continue
+            r = json.loads(line)
+            if r["type"] == "row" and any(a.get("surah") and a.get("ayah") and lo <= a["surah"] <= hi
+                                          and pred(a["surah"], a["ayah"]) for a in r.get("ayahs", [])):
+                raw.append(r)
     _junction_basmalah(raw)
     for r in raw:
         flags: list[str] = []
@@ -313,7 +328,7 @@ def write_rows() -> list[Row]:
 
 def rows_path() -> Path:
     """build/rows.jsonl, rebuilt when al-Futūḥ's output, the corrections or the spine are newer."""
-    deps = [FUTUH, DATA / "corrections" / "futuh_print_errors.yaml", SPINE, Path(__file__)]
+    deps = [*map(volume_path, VOLUMES), DATA / "corrections" / "futuh_print_errors.yaml", SPINE, Path(__file__)]
     if not ROWS.exists() or any(d.stat().st_mtime > ROWS.stat().st_mtime for d in deps):
         write_rows()
     return ROWS
