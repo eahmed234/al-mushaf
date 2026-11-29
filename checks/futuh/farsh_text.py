@@ -69,11 +69,19 @@ def printed(surah: int) -> tuple[dict, dict]:
     unread = _unread()
     rows = load_rows(lambda s, a: s == surah)
     rebuild(rows, words())  # a "…" row repeats the row above and changes only what it quotes
+    # who each row may name, per box: a "الجميع عدا من سيأتي" row surely holds only the ruwāt no other
+    # row of its box may name ("ابن كثير واندرج من اندرج" may hold anyone: 4:77, 6:57, 6:95)
+    may_by_row = {r.id: set(r.ruwat or r.ruwat_max or RUWAT) for r in rows}
+    box: dict[str, list] = defaultdict(list)
     for r in rows:
-        # "الجميع عدا من سيأتي": everyone no other row of the box names (ruwat_max); otherwise only
-        # the ruwāt the label surely names
+        box[r.segment].append(r)
+    for r in rows:
+        # "الجميع عدا من سيأتي": everyone no other row of the box names (ruwat_max) and no other row
+        # may name; otherwise only the ruwāt the label surely names
         # ("الجميع عدا وجهاً لورش": Warsh only may read it, readers_parse.excluded_maybe)
-        readers = r.ruwat or (sorted(set(r.ruwat_max) - set(r.parse.get("excluded_maybe", []))) if r.label.startswith("الجميع") else r.ruwat_min)
+        jamii = r.label.startswith("الجميع") and not r.ruwat
+        others = set().union(*(may_by_row[x.id] for x in box[r.segment] if x is not r)) if jamii else set()
+        readers = r.ruwat or (sorted(set(r.ruwat_max) - set(r.parse.get("excluded_maybe", [])) - others) if jamii else r.ruwat_min)
         q = [w for w in (r.full or r.quoted) if w.id]
         anyone = not (r.ruwat or r.ruwat_min or r.ruwat_max) or unread(r.label) or "unparsed" in r.parse
         for i, w in enumerate(q):
@@ -83,7 +91,8 @@ def printed(surah: int) -> tuple[dict, dict]:
                 if anyone:
                     blind.add(w.id)
                 elif not r.ruwat:
-                    may = (set(r.parse.get("excluded_maybe", [])) if r.label.startswith("الجميع") else set(r.ruwat_max) - set(r.ruwat_min)) & set(r.ruwat_max)
+                    may = ((set(r.parse.get("excluded_maybe", [])) | (set(r.ruwat_max) & others)) if jamii
+                           else set(r.ruwat_max) - set(r.ruwat_min)) & set(r.ruwat_max)
                     for x in may:
                         maybe[(w.id, x)][r.id].add((t, i == len(q) - 1))
     return out, {k: v for k, v in maybe.items() if k[0] not in blind}

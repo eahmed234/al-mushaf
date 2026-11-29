@@ -1372,13 +1372,14 @@
   case: k417
   status: written
   groups:
-  - text: تَوَفَّاهُ
+  - text: تَوَفَّىٰهُ
     readers:
     - khalaf_an_hamzah
     - khallad
     from:
     - '006#33 wafi 258: بالتذكير بألف بعد الفاء مكان تاء التأنيث'
-    note: Alif in place of the tāʾ.
+    note: 'Alif in place of the tāʾ. (by hand 2026-11-28: the alif written ىٰ before the pronoun, as the spine writes أَلۡقَىٰهُ، سَوَّىٰهُ and
+      3:39 فَنَادَىٰهُ)'
   - text: تَوَفَّتۡهُ
     readers:
     - qalun
@@ -1639,13 +1640,14 @@
   case: k424
   status: written
   groups:
-  - text: ٱسۡتَهۡوَاهُ
+  - text: ٱسۡتَهۡوَىٰهُ
     readers:
     - khalaf_an_hamzah
     - khallad
     from:
     - '006#40 wafi 258: بالتذكير بألف بعد الواو مكان تاء التأنيث'
-    note: Alif in place of the tāʾ.
+    note: 'Alif in place of the tāʾ. (by hand 2026-11-28: the alif written ىٰ before the pronoun, as the spine writes أَلۡقَىٰهُ، سَوَّىٰهُ and
+      3:39 فَنَادَىٰهُ)'
   - text: ٱسۡتَهۡوَتۡهُ
     readers:
     - qalun

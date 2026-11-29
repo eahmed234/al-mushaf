@@ -224,6 +224,15 @@ class FarshBooksNisaToAnam(unittest.TestCase):
         yaqub = [o["cite"] for o in self.at("4:136:9") if "ruways" in o["readers"]]
         self.assertEqual(yaqub, ["idah 236"])                                          # his own row, not the aṣl fill
 
+    def test_the_al_futuh_check_found(self):
+        """Table gaps checks.futuh.farsh_text showed (2026-11-28): wafi 251's "حيث وقع" rows quoting one
+        place reach the word's other places; idah 241 fn 3 is Abū Jaʿfar's ٱلۡأَوۡلَيَٰنِ (read on the PDF)."""
+        for slot in ("5:62:9", "5:63:9"):
+            self.assertTrue(any(o["cite"] == "wafi 251" and "bazzi" in o["readers"] for o in self.at(slot)), slot)
+        self.assertTrue(any(o["cite"] == "wafi 251" and o["readers"] == ["qalun", "warsh"] for o in self.at("5:45:12")))
+        aj = [o for o in self.at("5:107:14") if "ibn_wardan" in o["readers"]]
+        self.assertTrue(aj and all("الأوليان" in o["reading"] for o in aj))
+
     def test_imala_of_raa_is_not_farsh(self):
         """رأى's imālah (wafi 259-261) is left to the imālah table; it had reached رَأۡيَ 3:13."""
         self.assertEqual(self.at("3:13:17"), [])

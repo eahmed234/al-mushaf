@@ -72,3 +72,20 @@ class FarshText(unittest.TestCase):
         unread = self.ft._unread()
         self.assertFalse(unread("قالون واندرج أبو عمر وأبو جعفر: بالقصر."))
         self.assertTrue(unread("قالون واندرج أبوعمر وأبو جعفر: بالقصر."))
+
+
+@needs.futuh
+@unittest.skipUnless(WRITTEN, "the written farsh text (pipeline/out/farsh_text) isn't here")
+class JamiiRows(unittest.TestCase):
+    """A "الجميع عدا من سيأتي" row surely holds only the ruwāt no other row of its box may name
+    (2026-11-28). At 6:57 (vol. 2 p. 90) "أبو عمرو واندرج من اندرج: يقض" may hold anyone, so Ibn ʿĀmir
+    (يقض, wafi 258) is not surely in the الجميع row's يقص: no longer a difference."""
+
+    def test_al_anam_57(self):
+        from checks.futuh import farsh_text
+        from pipeline.farsh_text import entries
+        e = {6: {k: v for k, v in entries()[6].items() if k == "6:57:18"}}
+        k = {r["rawi"]: r["kind"] for r in farsh_text.check((6,), e)}
+        self.assertNotIn(k["hisham"], ("differ", "agree"))
+        self.assertEqual(k["susi"], "agree")          # named in his own row
+        self.assertNotIn(k["qalun"], ("differ", "agree"))  # the اندرج row may hold him too: no sure row

@@ -396,26 +396,21 @@
     cite: idah 229
     book: idah
     recurs: true
-- place: ['5:42:4']
-  words: لِلسُّحۡتِۚ
+- place: ['5:42:4', '5:62:9', '5:63:9']
+  words: لِلسُّحۡتِۚ ٱلسُّحۡتَۚ ٱلسُّحۡتَۚ
   where: all
   options:
-  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ishaq, idris]
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
     khulf: []
     reading: بإسكان ضم الحاء
     cite: wafi 251
     book: wafi
-    as_asl: [ishaq, idris]
     base: true
   - readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
     khulf: []
     reading: بضم الحاء
     cite: wafi 251
     book: wafi
-- place: ['5:42:4']
-  words: لِلسُّحۡتِۚ
-  where: listed
-  options:
   - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
     khulf: []
     reading: بضم الحاء
@@ -458,8 +453,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
-- place: ['5:45:11']
-  words: وَٱلۡأُذُنَ
+- place: ['5:45:11', '5:45:12']
+  words: وَٱلۡأُذُنَ بِٱلۡأُذُنِ
   where: all
   options:
   - readers: [qalun, warsh]
@@ -473,40 +468,26 @@
     cite: wafi 251
     book: wafi
     base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بضم الذال
+    cite: idah 209
+    book: idah
+- place: ['5:45:11']
+  words: وَٱلۡأُذُنَ
+  where: here
+  options:
   - readers: [abul_harith, duri_kisai]
     khulf: []
     reading: بالرفع
     cite: wafi 252
     book: wafi
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بالنصب
     cite: wafi 252
     book: wafi
-    base: true
-- place: ['5:45:11']
-  words: وَٱلۡأُذُنَ
-  where: all
-  options:
-  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بضم الذال
-    cite: idah 209
-    book: idah
-- place: ['5:45:12']
-  words: بِٱلۡأُذُنِ
-  where: all
-  options:
-  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بضم الذال
-    cite: idah 209
-    book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 209
-    from: implied
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
 - place: ['5:45:13']
   words: وَٱلسِّنَّ
@@ -722,26 +703,6 @@
     reading: بنصب التاء
     cite: idah 240
     book: idah
-- place: ['5:62:9', '5:63:9']
-  words: ٱلسُّحۡتَۚ ٱلسُّحۡتَۚ
-  where: listed
-  options:
-  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
-    khulf: []
-    reading: بضم الحاء
-    cite: idah 211
-    book: idah
-  - readers: [ishaq, idris]
-    khulf: []
-    reading: بالإسكان
-    cite: idah 211
-    book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 211
-    from: implied
-    base: true
 - place: ['5:67:14']
   words: رِسَالَتَهُۥۚ
   where: here
@@ -1080,9 +1041,14 @@
     cite: wafi 254
     book: wafi
     base: true
-  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  - readers: [ruways, rawh, ishaq, idris]
     khulf: []
     reading: بتشديد الواو وكسر اللام وفتح النون
+    cite: idah 241
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: الأوليان من الوفاق (the PDF prints ﴿ٱلۡأَوۡلَيَٰنِ﴾; the OCR has الأولين)
     cite: idah 241
     book: idah
 - place: ['5:109:15', '5:116:44']
