@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-11-28 (step 1 done: the engine picks the table case per word, every listed entry stores its slots, `recurs` stores slots, the ambiguous farsh rows pinned; next is milestone 4, al-Nisāʾ on). Read this first in a new session (the overview for newcomers is `README.md`), then
+Last updated 2026-11-28 (milestone 4, sūrahs 4-6 done end to end: al-Budūr, the books, farsh text, checks; al-Futūḥ check reads all six volumes; next batch sūrahs 7-9, below). Read this first in a new session (the overview for newcomers is `README.md`), then
 `docs/02-spike-reading-model.md` (the spike plan with day-by-day results) and
 `docs/03-usul-sources.md` (uṣūl books).
 
@@ -467,19 +467,103 @@ tables; review list empty.
     the text); a faʿlā word with a pronoun (إِحۡدَىٰهُمَا) isn't detected; the al-Futūḥ checks'
     `generate` doesn't read listed entries.
 
+- **Milestone 4, sūrahs 4-6 (2026-11-28)**: al-Nisāʾ, al-Māʾidah, al-Anʿām from all three books, checked.
+  - **al-Budūr pp. 76-114** (seven Sonnet readers, 0 rows rejected) → data/farsh 004-006: 60 / 55 / 96
+    places, none flagged (and 007: p114's first two of al-Aʿrāf). Run as `pipeline.farsh budur 15-114`:
+    the table is written whole per sūrah, so a partial range would cut 1-3 (they came out unchanged).
+    Three reader slips fixed on the page (budur 90 "الأخوان" given to Ḥamzah alone; budur 78, 95 Ḥamzah's
+    stop-only wajh kept him out of "والباقون"). **Pack ranges**: p86-87's HAFS WORDS stopped at 4:134
+    (the quarter ties in mushaf_data.occurrences miss q38 and q41) while the pages go to 4:162; 49 rows had
+    no place. Repacked by hand with 4:114-4:176 and placed by a Sonnet reader. `pipeline.farsh`'s
+    "farsh rows about words outside their pages' places" count is the signal (30 → 4).
+  - **al-Wāfī pp. 243-269, al-Īḍāḥ pp. 231-256** (seven readers; wafi 269 holds al-Anʿām's last farsh,
+    قيما etc., then al-Aʿrāf; idah 256 is blank) → data/farsh_books 004-006: 66 / 60 / 103 places, no
+    problems left. CHAPTERS: 004 wafi 243-250 / idah 231-239, 005 wafi 250-255 / idah 239-243, 006 wafi
+    255-269 / idah 243-256. Fixed in pipeline.farsh_books, each read on the page:
+    - FORMS: رُسُل with a pronoun (wafi 251, idah 212; idah 212 had reached أرسلناك 2:119, 2:151 and رُسُلٞ
+      3:183-184 since 1-3: those four slots are now plain Ḥafṣ), the dual ٱلَّذَيۡنِ (wafi 243: had reached
+      every ٱلَّذِينَ; the spine writes shaddah before fatḥah), أرأيت only with the istifhām (wafi 257:
+      had reached رَأَيۡتَ 4:61), واعدنا with its alif (wafi 202: had reached وَعَدَ، وَأَعَدَّ), ٱلۡأُكُل
+      (idah 209: had reached the verb أَكَلَ 5:3).
+    - PINS from the quotes (variant or OCR'd words: فتثبتوا، توتيه، شنتان، الطعون; phrases met twice: ولا
+      يظلمون فتيلا 4:77 not 4:49, يحشرهم 6:128 not 6:22; "المواضع الثلاثة الأخيرة" of إبراهيم in al-Nisāʾ;
+      ثمره not the أثمر after it; السحت and الأذن "حيث وقع" rows quoting one place). A pin may map the
+      row's own word to its slots (two rows with one quote), the row's āyah picks among pins, and a pinned
+      row is never `ambiguous`.
+    - رأى's imālah (wafi 259-261) is left out of the farsh: imālah, which the text doesn't write. **data/usul
+      has no رأى**: a gap for the imālah table (wafi 261: "الذي عليه المحققون … أن السوسي ليس له إمالة في
+      هذا القسم … وأن شعبة ليس له إمالة إلا في الراء"; the naẓm's literal khulf for them is rejected there).
+    - Extraction rows fixed from the page: wafi 211 "أرنا الله جهرة" is 4:153 (was filed in al-Baqarah),
+      wafi 250 "الباقون بالنون في الموضعين" is each place's rest (Ḥafṣ reads the nūn at 4:162), idah 247
+      توفته āyah 61 (OCR 64), idah 252 "كلمت … في كلها" is the four listed places (not every كلمات), idah
+      241 fn 3 is Abū Jaʿfar's ٱلۡأَوۡلَيَٰنِ (PDF; the OCR has الأولين).
+  - **farsh_text**: 489 cases (1-3's 250 carried over by signature, 239 new by five Sonnet writers, a few by
+    hand from existing texts), validate clean, 43 groups null (ishmām, ikhtilās, "بالهمز"), built for 1-6.
+    Writer fixes: يُنۡزَلُ 5:101 (a kasrah supplied), تَوَفَّىٰهُ / ٱسۡتَهۡوَىٰهُ 6:61, 6:71 (the spine's ىٰهُ, as
+    فَنَادَىٰهُ). No reading in 4-6 adds or drops a whole word: data/spine/slots.yaml unchanged.
+  - **Checks.** `checks.farsh --books`: 162 / 125 / 333 agree, nothing contradicted (1-3 unchanged: 8 /
+    386 / 258). `checks.api --surah 4 5 6`: 76,099 / 76,791 words (99.1%), 17 unknown (1-3 unchanged:
+    76,251, 30 unknown). KFGQPC-only left: the yāʾāt, hamzatayn across words, Warsh's ibdāl in ءَآلذَّكَرَيۡنِ,
+    a mark on a sūrah's last word, and **the first-sākin rule** (below).
+  - **al-Futūḥ** (`checks.futuh.rows` now reads all six volumes; vol. 1 ends at 5:51, vol. 2 starts there;
+    rows anchored outside their volume's sūrahs are dropped; tests.test_futuh.Volumes). The check's
+    "الجميع عدا من سيأتي" rows now surely hold only those no other row of their box may name (an "X واندرج
+    من اندرج" row may hold anyone; it had made 6:57 يقص, 4:77, 6:95 false differences): 1-3 differ 122 →
+    113, agree 4,811 → 4,723 (to inferred / no row), nothing new differs. Sūrahs 4-6, 5,980 pairs: 4,082
+    agree, 1,067 agree_inferred, 122 differ, 59 differ_inferred, 540 no row, 87 no text. Left, read:
+    - Noise to fold: al-Sūsī's idghām (قيل، طعام، نقول، فصل…), Yaʿqūb's hāʾ al-sakt on هو and his ḍamm of
+      the pronoun's hāʾ, al-Kisāʾī's hāʾ at a stop, Warsh's naql, Ḥamzah's stop row (4:1), al-Futūḥ
+      printing the stop form (اقتده 6:90), words its extraction cuts or mis-glyphs (يُوصِ 4:11-12: 40 pairs;
+      وَخُفۡيَة 6:63; ٱلۡمَيِتِ 6:95; وَجَٰعَلُ 6:96; زُيَّنَ، أَوۡلَٰدَهِمۡ 6:137; إِبۡرَٰهِـٰمَ 6:161), the easing
+      in أرأيتكم and ها أنتم (uṣūl, engine gap).
+    - al-Futūḥ's rows: 4:94:33 (its elided row quotes فتثبتوا once), وهو 5:5, 6:141 (the boxes leave
+      readers out, as known-gaps' 5:5), 6:115 كلمت ("الجميع واندرج من اندرج" resolved as all twenty by the
+      extractor, v2 p134: for ../mushaf), inferred ones at 4:136, 6:139, 5:63.
+  - **Waits on Eisa** (sūrahs 4-6; nothing here is guessed in the data):
+    - idah 232 fn 3 at 4:34 ﴿بِمَا حَفِظَ ٱللَّهُ﴾: "قراءة عشرية تفرد بها أبو جعفر، والباقيان بالنصب على
+      الأصل": "alone" and "the other two with naṣb" contradict, and their aṣl readers have the rafʿ. The
+      data follows the print (Yaʿqūb and Khalaf naṣb); al-Futūḥ prints the rafʿ for them. Crop:
+      side-session notes idah-232-fn3.png (whole page idah-232.png).
+    - wafi 240 gives "نافع" يُحۡزِن everywhere but al-Anbiyāʾ; al-Futūḥ (v2 p74, 6:33) names Qālūn alone and
+      prints Warsh with the fatḥ. The data follows al-Wāfī.
+    - How to write Yaʿqūb's حصرةً (4:90, idah 233 "بنصب تاء التأنيث منونة … الوقف عليها بالهاء"): the
+      writer kept the rasm's tāʾ (حَصِرَتً); al-Futūḥ writes حَصِرَةٗ.
+    - Abū Jaʿfar at نَبِيٍّ 6:112 (add to the idah 115 question above: the aṣl fill gives Nāfiʿ's hamz).
+    - Writers' judgement calls to look at: the takhfīf texts supply the nūn's sukūn (يُنۡزِلَ: k368, k380,
+      k381, k406, k422, k425, as 1-3 did); k284 قَلِيلٗا; k259/k260 يوصي / يوصى.
+  - **Table gaps for the next fix**: the first-sākin rule (wafi 213-214 "وضمك أولى الساكنين لثالث يضم
+    لزوما", idah 206) was never extracted (the readers took it for a general rule) and needs the next
+    word: أَنِ ٱقۡتُلُوٓاْ 4:66, فَمَنِ ٱضۡطُرَّ 5:3, 6:145, وَلَقَدِ ٱسۡتُهۡزِئَ 6:10, أَنِ ٱعۡبُدُواْ 5:117, وَأَنِ ٱحۡكُم
+    5:49 (and 2:173 in al-Baqarah). The imālah of رأى (above).
+  - Cost and time: wall clock 16:45-23:05, with a stop at the 5-hour usage limit in between (the
+    session was resumed by hand); the work itself about 3 hours. Subagents (Sonnet) ~2.4M tokens: al-Budūr
+    ~1.05M (~27k a page), the books ~0.64M (~12k a page), farsh text ~0.61M (~2.5k a case). What slowed it:
+    reading each anchoring fault on its page (~25 pins and forms), the p86-87 pack range, `pgrep` in a wait
+    loop (again), and re-packing the text after each table fix (carry over by signature, see below).
+
 Next, in order:
-1. docs/05 milestone 4, continued from the books: al-Nisāʾ onward (wafi 243-, idah 231-), in batches
-   (al-Budūr, then the farsh chapters as the second reading); new slots go to data/spine/slots.yaml
-   as they turn up. Per batch, as for 1-3:
+1. docs/05 milestone 4, continued from the books, in batches; new slots go to data/spine/slots.yaml as
+   they turn up. **Next batch: sūrahs 7-9** (al-Aʿrāf, al-Anfāl, al-Tawbah): al-Budūr pp. 114-142
+   (al-Aʿrāf begins on p114, line 15, already extracted with al-Anʿām; Yūnus begins p142), al-Wāfī pp.
+   269-284 (p269 already extracted, both sūrahs; Yūnus begins p284), al-Īḍāḥ pp. 257-274 (Yūnus begins
+   p274). Packs: `python3 -m pipeline.pack budur 115-142` (al-Budūr only), and **check each pack's
+   Ḥafṣ word range covers its page** (p86-87 didn't); wafi 270-284 and idah 257-274 aren't packed yet:
+   write pipeline/work/SLUG/pNNN.txt as wafi p269 was (`# SLUG page N`, `## PAGE` = tools.book.pages(SLUG)[N],
+   `## NEXT PAGE BEGINS (context only)` = the next page's first 600 characters). Add 007-009 to farsh_class.CHAPTERS. Sizing from 4-6: 39 al-Budūr pages in
+   seven readers of 5-6 pages, the books in three readers each of 8-9 pages, ~45 writer cases a writer.
+   Per batch, as for 1-6:
    - al-Budūr pages → `python3 -m pipeline.farsh budur PAGES` (stores `recurs.slots` itself);
    - al-Wāfī / al-Īḍāḥ farsh pages (`pipeline/prompt_farsh.md`, Sonnet) → `pipeline.farsh_books validate`,
      then `combine N` per sūrah (run sūrahs in parallel: sūrah 2 takes ~5 min). Read its `ambiguous`
      problems on the page and pin them in `farsh_books.PINS` (a pin may list places in several sūrahs:
      wafi 208's كن فيكون already holds 19:35 and 40:68), and its `asl_differs` (a Durrah rāwī whose aṣl
      is split: look for his own statement in al-Īḍāḥ's uṣūl chapter, as idah 113-114 for ها أنتم);
-   - `pipeline.farsh_text pack N…`, carry the unchanged cases over by their options (the way
-     2026-11-28 did: old keys.json and kNNN.json kept, matched by Ḥafṣ word + options), Sonnet
-     writers for the rest (`pipeline/prompt_farsh_text.md`), `validate`, `build`;
+   - `pipeline.farsh_text pack 1 2 … N` (all sūrahs: keys are numbered over all of them), carry the
+     unchanged cases over: copy keys.json and the kNNN.json first, match old to new by (Ḥafṣ word,
+     before_sakin, options' entry file, reading, readers, khulf), write each match under its new key; Sonnet
+     writers for the rest (`pipeline/prompt_farsh_text.md`), `validate`, `build`. Redo this after every
+     table change (the writers find table errors: read their reports);
+   - wait on background jobs by their output files, never `pgrep -f` in a loop;
    - the checks: `checks.api --surah N`, `checks.farsh --books --surah N`, `checks.futuh.farsh_text`.
    The listed words of data/usul already hold their slots for the whole Qurʾān; a flagged entry
    met in the batch's sūrahs is a question for Eisa (list below), not something to guess.
