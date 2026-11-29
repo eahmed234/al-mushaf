@@ -28,7 +28,12 @@ from tools import book
 # the surah's farsh chapter in each book (PDF pages)
 CHAPTERS = {"001": {"wafi": range(50, 53), "idah": range(52, 56)},  # سورة أم القرآن
             "002": {"wafi": range(199, 232), "idah": range(187, 223)},
-            "003": {"wafi": range(231, 243), "idah": range(223, 231)}}
+            "003": {"wafi": range(231, 243), "idah": range(223, 231)},
+            # each chapter's heading page is shared with the one before it (wafi 250 المائدة, 255
+            # الأنعام; idah 239 المائدة, 243 الأنعام)
+            "004": {"wafi": range(243, 251), "idah": range(231, 240)},
+            "005": {"wafi": range(250, 256), "idah": range(239, 244)},
+            "006": {"wafi": range(255, 270), "idah": range(243, 257)}}  # wafi 269: قيما, then الأعراف
 # Places whose readings an uṣūl table gives (checked by hand, 2026-11-26): place → [(table, case
 # prefix)]. al-Budūr states these at the place; the books' uṣūl chapters hold the rule.
 YA = "Eisa (category review 2026-11-26): the yāʾāt could be farsh; the tables list them word by word"

@@ -174,3 +174,68 @@ class FarshBooksCombine(unittest.TestCase):
             farsh.FARSH = DATA / "farsh"
         self.assertGreaterEqual(len(r["both"]), 230)
         self.assertEqual(r["table_only"], [])
+
+
+class FarshBooksNisaToAnam(unittest.TestCase):
+    """Sūrahs 4-6 from the books (2026-11-28): FORMS and PINS read on the page, and the rows they
+    stopped reaching the wrong words (planted: the word each one used to take)."""
+
+    def at(self, slot):
+        import yaml
+        f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
+        return [o for e in yaml.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
+
+    @needs.sources
+    def test_forms(self):
+        from pipeline.farsh_books import anchor
+        rusul = {"book": "wafi", "page": 251, "sura": 5, "ayah": None, "word": "رسلنا", "words": "رسلنا", "where": "all"}
+        self.assertNotIn("2:119:2", anchor(rusul, 2))       # planted: أَرۡسَلۡنَٰكَ is not رُسُلُنَا (wafi 251)
+        self.assertIn("5:32:30", anchor(rusul, 5))            # وَلَقَدۡ جَآءَتۡهُمۡ رُسُلُنَا
+        dual = {"book": "wafi", "page": 243, "sura": 4, "ayah": None, "word": "اللذين", "words": "اللذين", "where": "all"}
+        self.assertEqual(anchor(dual, 2), [])               # planted: ٱلَّذِينَ is not the dual
+        self.assertEqual(anchor(dual, 41), ["41:29:6"])
+        araayta = {"book": "wafi", "page": 257, "sura": 6, "ayah": None, "word": "أرأيت", "words": "أرأيت", "where": "all"}
+        self.assertEqual(anchor(araayta, 4), [])            # planted: رَأَيۡتَ 4:61 has no istifhām
+        self.assertEqual(anchor(araayta, 6), ["6:40:2", "6:46:2", "6:47:2"])
+        waadna = {"book": "wafi", "page": 202, "sura": 2, "ayah": None, "word": "واعدنا", "words": "واعدنا", "where": "all"}
+        self.assertEqual(anchor(waadna, 4), [])             # planted: وَعَدَ / وَأَعَدَّ have no alif
+
+    def test_pins(self):
+        self.assertTrue(any(o["cite"] == "wafi 247" for o in self.at("4:77:47")))
+        self.assertEqual(self.at("4:49:13"), [])            # planted: 4:49 يُظۡلَمُونَ فَتِيلًا is not 4:77's
+        self.assertTrue(any(o["cite"] == "wafi 266" and o["readers"] == ["hafs"] for o in self.at("6:128:2")))
+        self.assertFalse(any(o["cite"] == "wafi 266" for o in self.at("6:22:2")))
+        # a dict pin: two rows with the same words, each at its own word (wafi 256 ولدار الآخرة)
+        self.assertEqual({o["cite"] for o in self.at("6:32:7")} | {o["cite"] for o in self.at("6:32:8")}, {"wafi 256"})
+        # a pin of two places ("فلأمه معا هنا", idah 231) is not ambiguous
+        self.assertTrue(any(o["cite"] == "idah 231" for o in self.at("4:11:41")))
+        self.assertTrue(any(o["cite"] == "idah 231" for o in self.at("4:11:47")))
+        # wafi 250 "الباقون بالنون في الموضعين": each place's rest (Ḥafṣ reads the nūn at 4:162)
+        self.assertTrue(any("hafs" in o["readers"] and o["reading"] == "بالنون" for o in self.at("4:162:24")))
+
+    def test_pins_the_writers_found(self):
+        """Table errors the farsh-text writers reported (2026-11-28), each read on the page."""
+        self.assertTrue(any(o["cite"] == "wafi 243" and "khallad" in o["readers"] for o in self.at("4:11:47")))
+        self.assertFalse(any(o["cite"] == "wafi 210" for o in self.at("4:54:13")))   # planted: not "the last three"
+        self.assertTrue(any(o["cite"] == "wafi 210" and o["readers"] == ["hisham"] for o in self.at("4:163:13")))
+        self.assertEqual(self.at("6:99:37"), [])                                       # planted: أَثۡمَرَ, not ثَمَرِهِۦٓ
+        self.assertTrue(any(o["cite"] == "wafi 263" for o in self.at("6:99:35")))
+        self.assertEqual(self.at("5:3:17"), [])                                        # planted: the verb أَكَلَ (idah 209)
+        yaqub = [o["cite"] for o in self.at("4:136:9") if "ruways" in o["readers"]]
+        self.assertEqual(yaqub, ["idah 236"])                                          # his own row, not the aṣl fill
+
+    def test_imala_of_raa_is_not_farsh(self):
+        """رأى's imālah (wafi 259-261) is left to the imālah table; it had reached رَأۡيَ 3:13."""
+        self.assertEqual(self.at("3:13:17"), [])
+
+    @needs.sources
+    def test_against_kfgqpc_nothing_contradicted(self):
+        from checks import farsh
+        try:
+            farsh.FARSH = DATA / "farsh_books"
+            for s, n in ((4, 158), (5, 115), (6, 333)):
+                r = farsh.check(s)
+                self.assertGreaterEqual(len(r["both"]), n, s)
+                self.assertEqual(r["table_only"], [], s)
+        finally:
+            farsh.FARSH = DATA / "farsh"

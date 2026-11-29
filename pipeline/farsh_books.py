@@ -258,9 +258,24 @@ def prefix_ok(reading: str, hafs: str) -> bool:
 # 219-220 for the Durrah): the mudāriʿ in any person, with any prefix or pronoun (تَحۡسَبَنَّ 3:169,
 # لِتَحۡسَبُوهُ 3:78, يَحۡسَبُهُمُ 2:273); the past حَسِبۡتُمۡ is not it.
 YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
+# wafi 251 (idah 212 for the Durrah): "لفظ رسل إذا كان مضافا لضمير العظمة … أو ضمير المخاطبين …
+# أو ضمير الغائبين": رُسُل with نا، كم، هم and any prefix (بِرُسُلِنَا، لِرُسُلِهِمۡ), not أَرۡسَلۡنَا (2:119,
+# 2:151 had taken idah 212's row) nor رُسُلِهِۦ.
+RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
+# wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          ("wafi", 227, "يحسب"): YAHSAB, ("wafi", 228, "يحسب"): YAHSAB,
-         ("idah", 219, "يحسب"): YAHSAB, ("idah", 220, "يحسب"): YAHSAB}
+         ("idah", 219, "يحسب"): YAHSAB, ("idah", 220, "يحسب"): YAHSAB,
+         ("wafi", 243, "للذين"): re.compile("^\u0671\u0644\u0651\u064e\u0630\u064e\u064a\u06e1\u0646"),  # ٱلَّذَيۡنِ
+         # wafi 257: رأيت "مقروناً بهمزة الإستفهام وتاء المخاطب … سواء تجرد من كاف الخطاب … أم اقترن
+         # بها (فاء العطف)": أَرَءَيۡتَ، أَرَءَيۡتَكُمۡ، أَفَرَءَيۡتُم, not رَأَيۡتَ (4:61)
+         ("wafi", 257, "ريت"): re.compile("^أَ(?:فَ)?رَءَيۡت"),
+         # wafi 202: واعدنا "في جميع مواضعه" is the word with the alif (2:51, 7:142, 20:80), not وَعَدَ / أَعَدَّ
+         ("wafi", 202, "وعدن"): re.compile("وَٰعَدۡ"),
+         # idah 209: الأكل with the article is the noun ٱلۡأُكُلِ (13:4), not the verb أَكَلَ (5:3); idah 210
+         # gives the forms with a pronoun or tanwīn
+         ("idah", 209, "لكل"): re.compile("ٱلۡأُكُل"),
+         **{(b, pg, k): RUSUL for b, pg in (("wafi", 251), ("idah", 212)) for k in ("رسلن", "رسلكم", "رسلهم")}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);
@@ -281,7 +296,56 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         # wafi 232 "لفظ وضعت" (no pronoun): 3:36 بِمَا وَضَعَتۡ, not وَضَعَتۡهَا / وَضَعۡتُهَآ
         ("wafi", 232, ("وضعت",)): ["3:36:11"],
         # wafi 233 "أن الله الواقع في التلاوة بعد فنادته وهو: أن الله يبشرك بيحيى" → 3:39 (3:45 is إن in Ḥafṣ)
-        ("wafi", 233, ("ن", "لله", "يبشرك")): ["3:39:8"]}
+        ("wafi", 233, ("ن", "لله", "يبشرك")): ["3:39:8"],
+        # Sūrahs 4-6 (2026-11-28), each from its quote, read on the page. A dict pins by the row's own
+        # word (two rows with the same words, each about one of them). The book's words in the
+        # variant (فتثبتوا، توتيه) or OCR'd (شنتان، الطعون) don't find Ḥafṣ's:
+        # wafi 247-248 "إذا ضربتم في سبيل الله فتثبتوا، فمن الله عليكم فتثبتوا" (4:94 ×2) "وفي الحجرات"
+        ("wafi", 247, ("ذ", "ضربتم", "في", "سبيل", "لله", "فتثبتو")): ["4:94:9"],
+        ("wafi", 248, ("ذ", "ضربتم", "في", "سبيل", "لله", "فتثبتو")): ["4:94:9"],
+        ("wafi", 247, ("فمن", "لله", "عليكم", "فتثبتو")): ["4:94:33"],
+        ("wafi", 248, ("فمن", "لله", "عليكم", "فتثبتو")): ["4:94:33"],
+        ("wafi", 247, ("فسق", "بنب", "فتثبتو")): ["49:6:8"],
+        ("wafi", 248, ("فسق", "بنب", "فتثبتو")): ["49:6:8"],
+        ("wafi", 248, ("فسوف", "توتيه", "جر", "عظيم")): ["4:114:24"],  # فسوف نؤتيه أجرا عظيما
+        # wafi 250 "قرأ حفص أولئك سوف يؤتيهم أجورهم بالياء. وقرأ حمزة أولئك سيؤتيهم أجرا عظيما بالياء"
+        ("wafi", 250, ("ولك", "سوف", "يتيهم", "جورهم")): ["4:152:12"],
+        ("wafi", 250, ("ولك", "سيتيهم", "جر", "عظيم")): ["4:162:24"],
+        # idah 231 "فلأمه معا هنا [١١]": both of 4:11
+        ("idah", 231, ("فلمه",)): ["4:11:41", "4:11:47"],
+        # idah 236 "والكتاب الذي أنزل" [136]: the second (4:136:9 is نَزَّلَ, its own row)
+        ("idah", 236, ("ولكتب", "لذي", "نزل")): {"أَنزَلَ": ["4:136:14"], "نَزَّلَ": ["4:136:9"]},
+        # wafi 243 "في فلامه في هذه السورة" with "فلامه الثلث فلامه السدس": both of 4:11
+        ("wafi", 243, ("فلمه", "لثلث", "فلمه", "لسدس")): ["4:11:41", "4:11:47"],
+        # wafi 263 "انظروا إلى ثمره، كلوا من ثمره هنا، ليأكلوا من ثمره في يس": ثَمَرِهِۦ, not the أَثۡمَرَ after it
+        ("wafi", 263, ("ثمره",)): ["6:99:35", "6:141:19", "36:35:3"],
+        # wafi 252 "لام وليحكم" and idah 240 "وليحكم [٤٧]": وَلۡيَحۡكُمۡ أَهۡلُ ٱلۡإِنجِيلِ (5:47:1, not يحكم)
+        ("wafi", 252, ("وليحكم",)): ["5:47:1"], ("idah", 240, ("وليحكم",)): ["5:47:1"],
+        # wafi 253 "من الذين أوتوا الكتاب من قبلكم والكفار"
+        ("wafi", 253, ("ولكفر",)): ["5:57:17"],
+        # wafi 254 "في مكان الأوليان": ٱلۡأَوۡلَيَٰنِ 5:107 (the key had found أولياء)
+        ("wafi", 254, ("لولين",)): ["5:107:14"],
+        # idah 239 "شنآن [٢، ٨] في الموضعين" (OCR شنتان); the āyah picks each row's
+        ("idah", 239, ("شنتن",)): ["5:2:29", "5:8:11"],
+        # idah 240 "وعبد الطاغوت [٦٠] بفتح الباء، ونصب" (OCR الطعون)
+        ("idah", 240, ("وعبد", "لطعون")): {"عبد": ["5:60:19"], "الطعون": ["5:60:20"]},
+        # wafi 210 "في الموضع الأخير من سورة الأنعام": مِّلَّةَ إِبۡرَٰهِيمَ 6:161
+        # wafi 210 "في المواضع الثلاثة الأخيرة في سورة النساء" (4:125 ×2, 4:163; not 4:54) and "في الموضع
+        # الأخير من سورة الأنعام" (6:161)
+        ("wafi", 210, ("برهيم",)): ["4:125:12", "4:125:16", "4:163:13", "6:161:11"],
+        # wafi 256 "ولدار الآخرة خير للذين يتقون … بحذف اللام الثانية من وللدار وخفض رفع التاء من الآخرة"
+        ("wafi", 256, ("ولدر", "لخرة")): {"ولدار": ["6:32:7"], "الآخرة": ["6:32:8"]},
+        ("wafi", 258, ("يقض", "لحق")): ["6:57:18"],  # "يقض الحق … فتصير يقص"
+        ("wafi", 263, ("فمستقر",)): ["6:98:7"],  # فمستقر ومستودع (6:67 مستقر has no fāʾ)
+        ("wafi", 264, ("وقد", "فصل")): ["6:119:11"],  # "وقد فصل لكم ما حرم" (6:98 has فصلنا)
+        # idah 205 Yaʿqūb's tashdīd "في هذا اللفظ: ميتا في موضع الأنعام … ومن رواية رويس في موضع الحجرات"
+        ("idah", 205, ("ميت",)): ["6:122:3", "49:12:24"],
+        # wafi 247 "ولا يظلمون فتيلا" with "قل متاع الدنيا قليل": 4:77 تُظۡلَمُونَ (4:49's يُظۡلَمُونَ فَتِيلًا is all yāʾ)
+        ("wafi", 247, ("ول", "يظلمون", "فتيل")): ["4:77:47"],
+        # wafi 266 "قرأ حفص هذه الأفعال الأربعة بالياء": the places where Ḥafṣ reads yāʾ (6:22 is نَحۡشُرُهُمۡ)
+        ("wafi", 266, ("ويوم", "نحشرهم", "جميع", "ي", "معشر", "لجن")): ["6:128:2"],
+        ("wafi", 266, ("ويوم", "نحشرهم", "كن", "لم", "يلبثو")): ["10:45:2"],
+        ("wafi", 266, ("ويوم", "نحشرهم", "جميع", "ثم", "نقول")): ["34:40:2"]}
 
 # Farsh an uṣūl chapter states and the farsh chapters don't repeat: idah 112 (hamz mufrad), Abū
 # Jaʿfar's وكأين "قرأها كابن كثير" (his tas-hīl of its hamzah is data/usul's hamz_mufrad).
@@ -304,8 +368,12 @@ EXTRA = [{"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "
 def _pin(r: dict, sura: int | None = None) -> list[str] | None:
     """The row's pinned places (PINS), those in `sura` when given; None when it has none there."""
     ps = PINS.get((r.get("book"), r.get("page"), tuple(k for t in str(r["words"]).split() if (k := _key(t)))))
+    if isinstance(ps, dict):  # pinned by the row's own word
+        ps = ps.get(str(r["word"]))
     if ps and sura is not None:
         ps = [p for p in ps if int(p.split(":")[0]) == sura]
+    if ps and r.get("ayah") and r.get("where") == "here":  # the row's āyah picks among the pins
+        ps = [p for p in ps if int(p.split(":")[1]) == r["ayah"]] or ps
     return ps or None
 
 
@@ -400,8 +468,13 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
     every = [r for r in every if id(r) not in held]
     # the sakt of the opening letters is uṣūl (sakt_huruf), not farsh (its الم took لَمۡ، فَلَمَّآ)
     every = [r for r in every if not (r["where"] == "all" and re.search("السكت|بسكت", r["reading"]))]
+    # the imālah of رأى (wafi 259-261, in al-Anʿām's chapter) is imālah: the farsh text doesn't write
+    # it and the engine's imālah takes it (data/usul has no رأى yet: a gap, STATUS)
+    every = [r for r in every if not (r.get("book") == "wafi" and r.get("page") in (259, 260, 261)
+                                      and _key(str(r["word"])) == "ري")]
     allrows = [r for r in every if r["sura"] == sura]
     general = [r for r in every if r["where"] == "all" and r["sura"] != sura]  # its sūrah: the first the book names
+    pinned = {id(r) for r in allrows if _pin(r, sura)}  # placed by hand: never ambiguous
     anchors = {id(r): _pin(r, sura) or anchor(r, sura) for r in allrows}
     order_ids = list(h)
     nxt = {w: h[order_ids[i + 1]] for i, w in enumerate(order_ids[:-1])}
@@ -410,7 +483,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
     order = {w: i for i, w in enumerate(h)}
     for r in allrows:
         ids = anchors[id(r)]
-        if r["where"] == "here" and len(ids) > 1:
+        if r["where"] == "here" and len(ids) > 1 and id(r) not in pinned:
             mates = [anchors[id(x)][0] for x in allrows if x is not r and x["quote"] == r["quote"]
                      and len(anchors[id(x)]) == 1]
             if mates:
@@ -421,7 +494,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
             if r["where"] == "here":
                 problems.append({"unanchored": r["words"], "cite": f"{r['book']} {r['page']}"})
             continue  # a listed or general row with no place in this sūrah: its sūrah's table takes it
-        if r["where"] == "here" and len(ids) > 1:
+        if r["where"] == "here" and len(ids) > 1 and id(r) not in pinned:
             problems.append({"ambiguous": r["words"], "places": ids[:6], "cite": f"{r['book']} {r['page']}"})
             continue  # which place it speaks of is unclear: not anchored
         if r["where"] != "here":
