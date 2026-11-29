@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-11-28 (milestone 4, sūrahs 4-6 done end to end: al-Budūr, the books, farsh text, checks; al-Futūḥ check reads all six volumes; next batch sūrahs 7-9, below). Read this first in a new session (the overview for newcomers is `README.md`), then
+Last updated 2026-11-29 (review: sūrahs 7-114 switch to al-Futūḥ first, its label rulings in Decisions; next: fill the labels by the engine, below). Read this first in a new session (the overview for newcomers is `README.md`), then
 `docs/02-spike-reading-model.md` (the spike plan with day-by-day results) and
 `docs/03-usul-sources.md` (uṣūl books).
 
@@ -88,6 +88,26 @@ tables; review list empty.
 - Extraction conventions from the pilot review (2026-11-25, `pipeline/PILOT.md`): general rules
   and words elsewhere are rows; references and "leaving a rule" take the rule's category (mafṣūl
   khāṣ = sakt_al, mafṣūl ʿām = sakt_mafsul); at a stop on fatḥ tanwīn the stop is on the alif.
+- **al-Futūḥ first for sūrahs 7-114 (Eisa, 2026-11-28).** The three-book batches cost too much
+  (~2.4M Sonnet tokens for 4-6; ~15M at that rate for the rest). al-Futūḥ is a jamʿ cheatsheet: its
+  unnamed readers follow from the uṣūl. So farsh for 7-114 comes from al-Futūḥ's rows and footnotes
+  (already extracted, no model tokens), labels are filled by the engine's uṣūl, farsh text is what
+  al-Futūḥ prints, and the books are searched only where it disagrees. **Where al-Futūḥ and al-Wāfī
+  disagree, al-Wāfī wins** (e.g. 6:33 يحزن).
+- **al-Futūḥ's labels (Eisa, 2026-11-29**; examples with crops: build/futuh_examples/index.html, rebuilt
+  from the crops' ids in that file if build/ is cleared):
+  1. "X واندرج من اندرج: …" = X and every rāwī whose own wujūh (uṣūl + farsh) give the row's text and
+     its stated features. A rāwī with several wujūh is in every row one of them matches: at 2:29
+     (v1 pp68-69) al-Dūrī ʿan Abī ʿAmr is in row 1 (البصريان, qaṣr) and row 2 (tawassuṭ), with Hishām,
+     Ibn Dhakwān, Shuʿbah, Ḥafṣ.
+  2. A rāwī the box doesn't list goes into the row his uṣūl + farsh reproduce (5:5 وَهُوَ, v1 p540:
+     Ibn ʿĀmir, ʿĀṣim, Yaʿqūb, Isḥāq → Ibn Kathīr's row). No row matches → his reading from his uṣūl, "no row".
+  3. "الجميع عدا من سيأتي" (row 1 of its piece in 3,921 / 3,945; the rest are numbering slips) leaves
+     out the later rows' readers only for the wajh those rows give: at 37:157 (v5 p120) Qālūn's iskān
+     wajh is in row 1, his ṣilah in rows 2-3.
+  4. صحاب / صحبة: the 37:155 footnote (v5 p120) glosses صحاب as "حفص والأصحاب" (al-ʿĀshir included),
+     against the symbols table (v1 p42: حمزة والكسائي وحفص). Eisa: "a footnote problem"; which way
+     it goes for the 44 rows is being confirmed. Until then the Durrah three stay possible.
 
 ### What the spike has shown so far (Q1–Q5)
 
@@ -542,7 +562,28 @@ tables; review list empty.
     loop (again), and re-packing the text after each table fix (carry over by signature, see below).
 
 Next, in order:
-1. docs/05 milestone 4, continued from the books, in batches; new slots go to data/spine/slots.yaml as
+1. **Next session: fill al-Futūḥ's labels by the engine** (the al-Futūḥ-first decision and label
+   rulings 1-3 in Decisions above). In order:
+   - **Footnote farsh first.** For sūrahs with no farsh data the engine reads Ḥafṣ's farsh, so a farsh
+     row can't be matched yet. Parse the footnotes ("تفصيل المقطع: (W) قرأها X …، والباقون …", already
+     extracted as `footnote` records; names with ../mushaf futuh/readers.yaml) into per-place entries
+     like data/farsh_books, plus the rows that state farsh ("صحاب: بقراءة (…)"). Footnotes cite the
+     Shāṭibiyyah/Durrah verses (ش: / د:), useful to pin who.
+   - **The filler** (new module beside checks/futuh/rows.py, which already rebuilds elided rows and
+     anchors them to slots): for each piece and rāwī, the engine's text over the row's slots for each
+     combination of his wujūh there (only the categories the span touches), folded as
+     checks.futuh.farsh_text folds; he is in a row when some combination equals its printed text and
+     carries its stated features (madd degree from the label). Bounds: ruwat_min ⊆ row ⊆ ruwat_max,
+     widened by ruling 2 (unlisted readers) and ruling 3 (later-named readers' other wujūh). Report
+     rows nobody fills and rāwīs who fit no row; don't guess them.
+   - **Validate on 1-6** where data/farsh_books has the farsh: the filled membership against the books'
+     table, and checks.futuh.farsh_text's agree_inferred should become agree with no new differ.
+   - **Then sūrahs 7-9 from al-Futūḥ alone**; the books only by `tools/book.py -s` on what differs
+     (al-Wāfī wins). No Sonnet readers or writers.
+   - Also: cut STATUS.md to a short handoff (it is ~62KB, ~20k tokens per session start); move the
+     dated logs to docs/history.md.
+2. **The old three-book plan (superseded for 7-114, kept for reference):**
+   docs/05 milestone 4, continued from the books, in batches; new slots go to data/spine/slots.yaml as
    they turn up. **Next batch: sūrahs 7-9** (al-Aʿrāf, al-Anfāl, al-Tawbah): al-Budūr pp. 114-142
    (al-Aʿrāf begins on p114, line 15, already extracted with al-Anʿām; Yūnus begins p142), al-Wāfī pp.
    269-284 (p269 already extracted, both sūrahs; Yūnus begins p284), al-Īḍāḥ pp. 257-274 (Yūnus begins
@@ -567,7 +608,7 @@ Next, in order:
    - the checks: `checks.api --surah N`, `checks.farsh --books --surah N`, `checks.futuh.farsh_text`.
    The listed words of data/usul already hold their slots for the whole Qurʾān; a flagged entry
    met in the batch's sūrahs is a question for Eisa (list below), not something to guess.
-2. Then milestones 5- (occurrences, constraints, marks and counts, the engine's API).
+3. Then milestones 5- (occurrences, constraints, marks and counts, the engine's API).
 
 Working notes: subagents get their own scratch folders; reviewed data stands until Eisa rules;
 book text is never committed here (pipeline/out and pipeline/work are gitignored; pipeline/out is backed up to the private al-mushaf-extractions repo, pipeline/work is rebuilt by `pack`).
