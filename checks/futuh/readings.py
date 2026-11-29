@@ -122,9 +122,10 @@ def _skel(word: str) -> str:
     return "".join(c for c in word if unicodedata.category(c) != "Mn" and c not in "\u0640\u0671").replace("\u0627", "")
 
 
-def row_features(rows: list[dict]) -> dict[str, dict[str, list[str]]]:
-    """row id -> features, with كالسابق inheriting from the row above in the segment."""
-    hafs = load_hafs()
+def row_features(rows: list[dict], hafs: dict[str, str] | None = None) -> dict[str, dict[str, list[str]]]:
+    """row id -> features, with كالسابق inheriting from the row above in the segment. `hafs`: the
+    words to read the rows' spans from (default: the spike's passage)."""
+    hafs = hafs if hafs is not None else load_hafs()
     out, prev = {}, {}
     for r in rows:
         span = [w["id"] for w in r["words"] if w["id"] in hafs]

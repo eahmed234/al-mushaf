@@ -77,6 +77,7 @@ class Row:
     base: str | None = None  # id of the row it builds on, or "hafs"
     flags: list[str] = field(default_factory=list)
     parse: dict = field(default_factory=dict)  # the extractor's readers_parse
+    fn: list[str] = field(default_factory=list)  # ids of the footnotes the row refers to (v2-p186-fn1)
 
 
 # al-Futuh prints the khilaf of farsh in red, but uses the same red (#ff0000) on the madd of the
@@ -220,6 +221,7 @@ def load_rows(pred=in_passage) -> list[Row]:
             ruwat=r.get("ruwat"), ruwat_min=r.get("ruwat_min") or [], ruwat_max=r.get("ruwat_max") or [],
             parse=r.get("readers_parse") or {},
             quoted=_quoted_words(r, flags), flags=flags,
+            fn=[re.sub(r"-r\d+$", f"-fn{n}", r["id"]) for n in r.get("fn_refs") or []],
         ))
         for e in PRINT_ERRORS.get(r["id"], []):  # print errors Eisa confirmed
             for w in rows[-1].quoted:

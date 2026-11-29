@@ -142,6 +142,10 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `futuh/farsh.py`, `futuh/learn.py` | the stand-ins: farsh and the occurrence gate from the rows; profiles learned from rows (the spike's first approach) |
 | `futuh/readings.py` | `check()`: every row/rāwī pair reproduced? label features, extra readings |
 | `futuh/review.py` | extra readings and misses, for review |
+| `futuh/footnotes.py` | al-Futūḥ's farsh per place from its footnotes ("تفصيل المقطع: (W) قرأها X …، والباقون …") and the row labels that state a reading; verses cut off, problems reported |
+| `futuh/fill.py` | fills each row with every rāwī whose wujūh (uṣūl by the engine, farsh from al-Futūḥ) print it with its stated features (Eisa's label rulings 1-3) |
+| `futuh/fill_check.py` | the filler against the books' farsh text (1-6), pair by pair with `farsh_text` |
+| `futuh/farsh_futuh.py` | farsh from al-Futūḥ alone (7-114): per place, the twenty by the word its filled rows print; `--write` → `data/farsh_futuh/` |
 | `waqf.py` | the waqf chapter against every waqf form in al-Futūḥ vols 1–6 |
 | `kfgqpc.py` | generation against KFGQPC's eight riwāyāt, word by word |
 | `farsh.py` | the farsh table against KFGQPC (and al-Futūḥ's rows); `--report` lists the disagreements |
@@ -172,6 +176,7 @@ Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 | `place_wujuh.yaml` | wujūh tied to one place |
 | `corrections/futuh_print_errors.yaml` | al-Futūḥ print errors Eisa confirmed, corrected on load |
 | `farsh/SSS.yaml` | farsh per surah: places, options (readers, khulf, the book's words, page), status |
+| `farsh_futuh/SSS.yaml` | farsh of sūrahs 7- from al-Futūḥ alone: per place, the twenty grouped by the printed word (`checks.futuh.farsh_futuh`) |
 | `readers.yaml` | how the books name the twenty (qurrāʾ, ruwāt, al-Budūr's groups from its p. 11) |
 
 ### `tools/`

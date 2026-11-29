@@ -56,19 +56,23 @@ def _unread():
     return lambda label: ":" in label and bool(parse_head(lex, head_of(label))["unread"])
 
 
-def printed(surah: int) -> tuple[dict, dict]:
+def printed(surah: int, filled: tuple[dict, dict] | None = None, rows=None) -> tuple[dict, dict]:
     """Two maps from (slot, rāwī). The first: {(form, last)}, every form al-Futūḥ surely gives him at the word
     (elided rows rebuilt); `last` when it is the row's last quoted word (where the row may stop, so its last
     vowel isn't compared). The second: {row id: {(form, last)}} for the rows that only may name him, left out
-    where a row that may hold anyone quotes the word."""
+    where a row that may hold anyone quotes the word.
+
+    `filled`: (row id → ruwāt surely in it, row id → ruwāt who may be) from checks.futuh.fill; the
+    rows' own labels are then not read for who (rows it doesn't cover keep them)."""
     from .rows import load_rows, rebuild
 
     out = defaultdict(set)
     maybe = defaultdict(lambda: defaultdict(set))
     blind = set()  # words quoted by a row that may hold anyone: resolved to nobody, or with names unread
     unread = _unread()
-    rows = load_rows(lambda s, a: s == surah)
-    rebuild(rows, words())  # a "…" row repeats the row above and changes only what it quotes
+    if rows is None:
+        rows = load_rows(lambda s, a: s == surah)
+        rebuild(rows, words())  # a "…" row repeats the row above and changes only what it quotes
     # who each row may name, per box: a "الجميع عدا من سيأتي" row surely holds only the ruwāt no other
     # row of its box may name ("ابن كثير واندرج من اندرج" may hold anyone: 4:77, 6:57, 6:95)
     may_by_row = {r.id: set(r.ruwat or r.ruwat_max or RUWAT) for r in rows}
@@ -83,6 +87,14 @@ def printed(surah: int) -> tuple[dict, dict]:
         others = set().union(*(may_by_row[x.id] for x in box[r.segment] if x is not r)) if jamii else set()
         readers = r.ruwat or (sorted(set(r.ruwat_max) - set(r.parse.get("excluded_maybe", [])) - others) if jamii else r.ruwat_min)
         q = [w for w in (r.full or r.quoted) if w.id]
+        if filled and r.id in filled[0]:
+            for i, w in enumerate(q):
+                for t in w.alts or [w.t]:
+                    for x in filled[0][r.id]:
+                        out[(w.id, x)].add((t, i == len(q) - 1))
+                    for x in filled[1].get(r.id, ()):
+                        maybe[(w.id, x)][r.id].add((t, i == len(q) - 1))
+            continue
         anyone = not (r.ruwat or r.ruwat_min or r.ruwat_max) or unread(r.label) or "unparsed" in r.parse
         for i, w in enumerate(q):
             for t in w.alts or [w.t]:
@@ -100,8 +112,11 @@ def printed(surah: int) -> tuple[dict, dict]:
 
 def same(text: str, form: str, last: bool) -> bool:
     """No farsh difference between the written text and the printed form. KFGQPC's ṣād with a small
-    sīn above (وَيَبۡصُۜطُ 2:245) is read with the sīn, as al-Futūḥ writes it (وَيَبۡسُطُ)."""
+    sīn above (وَيَبۡصُۜطُ 2:245) is read with the sīn, as al-Futūḥ writes it (وَيَبۡسُطُ). On a row's last word
+    the tāʾ marbūṭah and the hāʾ of a stop on it are one."""
     text, form = (re.sub("\u0635([\u064b-\u0652]*)\u06dc", "\u0633\\1", x) for x in (text, form))
+    if last:  # a stop on the tāʾ marbūṭah is on a hāʾ (مَيۡسَرَهۡ)
+        text, form = (re.sub("[\u0629\u0647][\u064b-\u065f\u06e1\u08f0-\u08f2]*([\u06d6-\u06dc]*)$", "\u0647\\1", x) for x in (text, form))
     return not differs(prep(text), prep(form), final=not last)
 
 
@@ -125,8 +140,9 @@ def judge(texts: list[str], forms: set[tuple[str, bool]], maybe: dict | None = N
     return "agree" if len(seen) == len(texts) else "khulf_unseen"
 
 
-def check(surahs=(1, 2, 3), entries: dict | None = None) -> list[dict]:
-    """One result per (slot, rāwī) with written text: slot, rawi, kind, texts, forms."""
+def check(surahs=(1, 2, 3), entries: dict | None = None, filled: dict | None = None, rows: dict | None = None) -> list[dict]:
+    """One result per (slot, rāwī) with written text: slot, rawi, kind, texts, forms. `filled`:
+    sūrah → (members, maybe) from checks.futuh.fill; `rows`: sūrah → its rebuilt rows."""
     if entries is None:
         from pipeline.farsh_text import entries as load
         entries = load()
@@ -135,7 +151,7 @@ def check(surahs=(1, 2, 3), entries: dict | None = None) -> list[dict]:
         e = entries.get(su) or {}
         if not e:
             continue
-        pr, mb = printed(su)
+        pr, mb = printed(su, (filled or {}).get(su), (rows or {}).get(su))
         for slot, ent in e.items():
             for rawi in RUWAT:
                 texts = [g["text"] for g in ent["groups"] if rawi in g["readers"] and g.get("text")]
