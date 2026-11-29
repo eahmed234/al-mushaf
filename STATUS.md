@@ -106,8 +106,8 @@ tables; review list empty.
      out the later rows' readers only for the wajh those rows give: at 37:157 (v5 p120) Qālūn's iskān
      wajh is in row 1, his ṣilah in rows 2-3.
   4. صحاب / صحبة: the 37:155 footnote (v5 p120) glosses صحاب as "حفص والأصحاب" (al-ʿĀshir included),
-     against the symbols table (v1 p42: حمزة والكسائي وحفص). Eisa: "a footnote problem"; which way
-     it goes for the 44 rows is being confirmed. Until then the Durrah three stay possible.
+     against the symbols table (v1 p42: حمزة والكسائي وحفص). Eisa: decide **per word from the
+     footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ### What the spike has shown so far (Q1–Q5)
 
