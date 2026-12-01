@@ -9,6 +9,7 @@ what a word says.
 from __future__ import annotations
 
 import unicodedata
+from functools import lru_cache
 
 TATWEEL = "ـ"
 SHADDA = "ّ"
@@ -22,6 +23,7 @@ for c in "ًࣰٌࣱٍࣲَُِْۡ":
 _RANK["ٓ"] = 2  # maddah
 
 
+@lru_cache(maxsize=None)
 def _is_mark(c: str) -> bool:
     return unicodedata.category(c) == "Mn"
 
@@ -31,13 +33,18 @@ def clusters(word: str) -> list[str]:
 
     Small waw/yeh (U+06E5/U+06E6, category Lm) count as bases: they are written letters of
     silah. A leading mark with no base (rare in quotes) forms its own cluster."""
+    return list(_clusters(word))
+
+
+@lru_cache(maxsize=200_000)
+def _clusters(word: str) -> tuple[str, ...]:
     out: list[str] = []
     for c in word:
         if _is_mark(c) and out:
             out[-1] += c
         else:
             out.append(c)
-    return out
+    return tuple(out)
 
 
 def _sort_marks(cl: str) -> str:

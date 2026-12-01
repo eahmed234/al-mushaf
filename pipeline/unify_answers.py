@@ -11,6 +11,7 @@ category can carry it, `adds` (the wujūh it adds there). Safe to run twice.
 from __future__ import annotations
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import ROOT
 from mushaf_data.ruwat import RUWAT
@@ -176,7 +177,7 @@ def apply() -> list[str]:
 
 
 def record():
-    s = yaml.safe_load(SORT.read_text(encoding="utf-8"))
+    s = yamlio.safe_load(SORT.read_text(encoding="utf-8"))
     text = SORT.read_text(encoding="utf-8")
     if "\nanswers:" in text:
         text = text[: text.index("\n# Eisa's answers")]

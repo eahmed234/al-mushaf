@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import ROOT
 from mushaf_data.ruwat import RUWAT
@@ -22,7 +22,7 @@ WORK = ROOT / "pipeline/work/unify"
 
 
 def check(path: Path) -> tuple[dict, list[str]]:
-    t = yaml.safe_load(path.read_text(encoding="utf-8"))
+    t = yamlio.safe_load(path.read_text(encoding="utf-8"))
     src = json.loads((WORK / f"{path.stem}.json").read_text(encoding="utf-8"))
     pages = {f"{r['book']} {r['page']}" for r in src["rows"]}
     # the reviewed profile rows are a source too: their cites count ("wafi 51", "idah 40-43")

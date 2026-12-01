@@ -26,16 +26,16 @@ import re
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 
-import yaml
+from . import yamlio
 
 from . import usul_tables
-from .constraints import allowed, load as load_constraints
+from .constraints import PATH as CONSTRAINTS_PATH, allowed
 from .generate import CHOICE_FEATURES, TEXT_CATS, WAQF_HAMZ_CATS, WAQF_RAWI, book_gate
 from .paths import DATA
-from .profiles import place_wujuh
+from .profiles import PLACES as PLACES_PATH
 from .ruwat import RUWAT
-from .spine import projection, slot_data, wid, words
-from .usul import FEATURE_ONLY, WUJUH, apply, detect
+from .spine import _projection, projection, slot_data, wid, words
+from .usul import FEATURE_ONLY, WUJUH, Occ, apply, detect
 from .waqf import forms as waqf_forms
 
 FARSH_SOURCES = {"books": "farsh_books", "budur": "farsh"}
@@ -59,21 +59,33 @@ def parse_ref(ref: str) -> tuple[tuple[int, int], tuple[int, int | None]]:
 
 def span(rawi: str, ref: str) -> list[str]:
     """The rāwī's slots in the reference, in order (his spine projection: added and empty slots)."""
+    return list(_span(rawi, ref))
+
+
+@lru_cache(maxsize=256)
+def _span(rawi: str, ref: str) -> tuple[str, ...]:
     (s1, a1), (s2, a2) = parse_ref(ref)
     out = []
-    for s in projection(rawi):
+    for s in _projection(rawi):
         sa = s.rstrip("abcdefgh")
         su, ay, _ = wid(sa)
         if (su, ay) < (s1, a1) or su > s2 or (su == s2 and a2 is not None and ay > a2):
             continue
         out.append(s)
-    return out
+    return tuple(out)
 
 
 @lru_cache(maxsize=1)
 def _added_text() -> dict[str, str]:
     return {a["id"]: a.get("text", {}).get("value", "") if isinstance(a.get("text"), dict) else a.get("text", "")
             for a in slot_data().get("added") or []}
+
+
+@lru_cache(maxsize=1)
+def _word_order() -> tuple[list[str], dict[str, int]]:
+    """Ḥafṣ's word ids in order, and each one's position."""
+    order = list(words())
+    return order, {w: i for i, w in enumerate(order)}
 
 
 def hafs_text(slot: str) -> str:
@@ -89,7 +101,7 @@ def farsh_index(source: str = "books") -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     rec = []
     for f in sorted((DATA / FARSH_SOURCES[source]).glob("*.yaml")):
-        for e in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
+        for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
             e = {**e, "file": f.name}
             rec.append(e)
             for w in dict.fromkeys(e["place"] + e.get("also", [])):
@@ -106,7 +118,7 @@ def text_index() -> dict[str, dict]:
     """slot → {hafs, groups: [{text, readers, khulf, base, from}]} (data/farsh_text: option text)."""
     out = {}
     for f in sorted((DATA / "farsh_text").glob("*.yaml")):
-        out.update(yaml.safe_load(f.read_text(encoding="utf-8")) or {})
+        out.update(yamlio.safe_load(f.read_text(encoding="utf-8")) or {})
     return out
 
 
@@ -115,11 +127,11 @@ def tahrir_index() -> tuple[dict[str, list[dict]], dict[str, list[dict]]]:
     """(slot → al-Budūr's taḥrīr statements there, category → al-Ḍabbāʿ's rows about it)."""
     by_slot, by_cat = {}, {}
     p = DATA / "tahrir" / "budur.yaml"
-    for e in (yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or []:
+    for e in (yamlio.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or []:
         for w in e["place"]:
             by_slot.setdefault(w, []).append(e)
     p = DATA / "tahrir" / "dabba.yaml"
-    for e in (yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or []:
+    for e in (yamlio.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None) or []:
         for c in e["cats"]:
             by_cat.setdefault(c, []).append(e)
     return by_slot, by_cat
@@ -168,8 +180,10 @@ class Mushaf:
             raise ValueError(f"farsh source {farsh!r} is not one of {sorted(FARSH_SOURCES)}")
         self.edition, self.options, self.source = edition, tuple(options), farsh
         self.profiles = usul_tables.profiles(edition, self.options)
-        self.constraints = load_constraints()
-        self.places = place_wujuh()
+        # parsed once per process and shared (never changed here)
+        self.constraints = yamlio.load_cached(CONSTRAINTS_PATH) or []
+        self.places = yamlio.load_cached(PLACES_PATH) or []
+        self._own: dict[tuple[str, str], list[dict]] = {}
 
     # -- what a rāwī reads where ----------------------------------------------------------------
 
@@ -219,7 +233,9 @@ class Mushaf:
         """The rāwī's wujūh for the category at the slot: a reviewed place entry (data/place_wujuh)
         for this very word, then a listed entry of data/usul anchored here, then the place entry's
         `elsewhere`, then the table case."""
-        own = [p for p in self.places if p["rawi"] == rawi and p["category"] == cat]
+        own = self._own.get((rawi, cat))
+        if own is None:
+            own = self._own[rawi, cat] = [p for p in self.places if p["rawi"] == rawi and p["category"] == cat]
         for p in own:
             if p["word"] == slot:
                 return {w: [p.get("cite", "place_wujuh")] for w in p["wujuh"]}
@@ -236,12 +252,12 @@ class Mushaf:
 
     def _context(self, rawi: str, ref: str, stop: bool | None, choice: dict | None = None):
         sl = span(rawi, ref)
-        allw = list(words())
+        allw = _word_order()
         nxt = None
         if sl:
             last = sl[-1].rstrip("abcdefgh")
-            i = allw.index(last)
-            nxt = allw[i + 1] if i + 1 < len(allw) else None
+            i = allw[1][last]
+            nxt = allw[0][i + 1] if i + 1 < len(allw[0]) else None
         # stop on the last word: asked, or by default when the span ends an āyah's end
         if stop is None:
             stop = nxt is None or wid(nxt)[1] != wid(sl[-1].rstrip("abcdefgh"))[1] if sl else False
@@ -253,9 +269,20 @@ class Mushaf:
 
     def _occs(self, rawi: str, ws, stop):
         occs = [o for o in detect(ws, stop=stop) if book_gate(o.base or o.cat, o.word, o.nxt)]
+        occs += self._listed_occs(ws, stop)
         if rawi in WAQF_RAWI:
             occs = [o for o in occs if o.cat not in WAQF_HAMZ_CATS]
         return [o for o in occs if o.cat in WUJUH]
+
+    @staticmethod
+    def _listed_occs(ws, stop) -> list[Occ]:
+        """The yāʾāt al-iḍāfah the table lists at a slot of the span (not at the stop: the table says
+        nothing of the pausal form)."""
+        out = []
+        for i, (s, _) in enumerate(ws):
+            if s != stop:
+                out += [Occ(c, s, ws[i + 1][0] if i + 1 < len(ws) else None) for c in usul_tables.listed_cats(s)]
+        return out
 
     def choices(self, rawi: str, ref: str, stop: bool | None = None) -> dict[str, dict]:
         """category → {wajh: cites} for every category the span holds (one choice each per reading)."""
@@ -317,12 +344,13 @@ class Mushaf:
         where = usul_tables.where()
         by_slot, _ = tahrir_index()
         out = []
+        by_word: dict[str, list] = {}
+        for o in live:
+            by_word.setdefault(o.word, []).append(o)
         for s in sl:
             opts, _ = farsh[s]
             rules = []
-            for o in live:
-                if o.word != s:
-                    continue
+            for o in by_word.get(s, ()):
                 t, k = where.get(o.cat, ("", 0))
                 case = usul_tables.tables()[t]["cases"][k]["case"] if t else ""
                 rules.append(Rule(o.cat, t, case, avail[o.key or o.cat], ch[o.key or o.cat], o.cat not in FEATURE_ONLY))

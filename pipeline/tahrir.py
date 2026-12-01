@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.ruwat import SEVEN
 
@@ -38,13 +39,13 @@ def vocab() -> dict[str, list[str]]:
     """Category id -> its wujūh ids, from data/usul."""
     v = {}
     for f in sorted((ROOT / "data" / "usul").glob("*.yaml")):
-        t = yaml.safe_load(f.read_text(encoding="utf-8"))
+        t = yamlio.safe_load(f.read_text(encoding="utf-8"))
         v[t["category"]] = [w["id"] for w in t.get("wujuh") or []]
     return v
 
 
 def write_vocab() -> Path:
-    cats = yaml.safe_load((ROOT / "data" / "categories.yaml").read_text(encoding="utf-8"))
+    cats = yamlio.safe_load((ROOT / "data" / "categories.yaml").read_text(encoding="utf-8"))
     lines = ["# Categories and wujūh ids (from data/usul)", ""]
     for c, ws in vocab().items():
         what = (cats.get(c) or {}).get("what", "")
@@ -144,7 +145,7 @@ def against_usul(r: dict) -> list[str]:
     case or listed word) that the ṭarīq, as al-Ḍabbāʿ reads it, doesn't allow."""
     if r["kind"] != "restriction" or r.get("words") or len(r["cats"]) != 1 or r["cats"][0] not in vocab():
         return []
-    t = yaml.safe_load((ROOT / "data" / "usul" / f"{r['cats'][0]}.yaml").read_text(encoding="utf-8"))
+    t = yamlio.safe_load((ROOT / "data" / "usul" / f"{r['cats'][0]}.yaml").read_text(encoding="utf-8"))
     ok = {t_[0] for t_ in r.get("allowed") or []} or None
     bad = {t_[0] for t_ in r.get("forbidden") or []}
     out = []

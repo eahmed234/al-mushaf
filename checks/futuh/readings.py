@@ -23,7 +23,7 @@ import json
 import re
 from collections import defaultdict
 
-import yaml
+from mushaf_data import yamlio
 from pathlib import Path
 
 from .learn import TEXT_CATS, claimed, context, learn, match_row, quote_starts, reviewed, rows_in, same
@@ -65,7 +65,7 @@ LABEL = [
 
 def madd_tables() -> dict[str, dict[str, set[str]]]:
     """category -> rawi -> wujuh, from the book's madd tables."""
-    t = yaml.safe_load(READERS_YAML.read_text())["madd_tables"]
+    t = yamlio.safe_load(READERS_YAML.read_text())["madd_tables"]
     out: dict[str, dict[str, set[str]]] = {}
     for cat, spec in t.items():
         per: dict[str, set[str]] = defaultdict(set)
@@ -230,6 +230,12 @@ def sakt_print(word: str) -> str:
     return re.sub("(\u0671\u0644\u06e1)\u0623\u0653", "\\1\u0623\u064e", word)
 
 
+def naql_vowel_only(engine: str, printed: str) -> bool:
+    """The engine's word is al-Futūḥ's with the hamzah's vowel on the final sākin (خَلَوِاْ for خَلَوۡاْ)."""
+    from mushaf_data.usul import DAMMA, FATHA, KASRA, _sakin_takes
+    return engine != printed and any(same(engine, _sakin_takes(printed, v), False) for v in (FATHA, DAMMA, KASRA))
+
+
 def generate(rawi: str, span: list[str], full: dict, confirmed=None) -> list[tuple[dict, dict]]:
     """The engine's readings (mushaf_data.generate) with this check's stand-ins: the rāwī's farsh
     from al-Futūḥ's rows, and the row gate for where a category applies (`learn.reviewed`)."""
@@ -269,6 +275,8 @@ def compare(upto: int, full: dict, feats: dict, start: int = 1):
     rows = rows_in(upto, start)
     feats = {**feats, **row_features(rows)}
     confirmed = confirmed_occurrences()
+    hafs_ids = list(hafs)
+    hafs_next = {a: b for a, b in zip(hafs_ids, hafs_ids[1:])}
     misses, over = [], defaultdict(int)
     gen_cache: dict[tuple, list[dict]] = {}
     book_texts: dict[tuple, set] = defaultdict(set)
@@ -292,9 +300,18 @@ def compare(upto: int, full: dict, feats: dict, start: int = 1):
 
             sakt_row = feats[r["id"]].get("sakt_al") == ["sakt"]
 
+            def naql_print(g, i, t):
+                """al-Futūḥ prints the first word of a naql across words (خَلَوۡاْ إِلَىٰ → خَلَوۡاْ اِلَىٰ) as Ḥafṣ's: the
+                engine's word has the hamzah's vowel on its sākin (خَلَوِاْ, as KFGQPC prints it), which is not a difference
+                in the reading when the next word's hamzah is gone (or the row ends before it)."""
+                nxt = hafs_next.get(i)
+                if nxt is None or hafs[nxt][:1] not in "أإءآ" or (nxt in g and g[nxt][:1] != "\u0627"):
+                    return False
+                return naql_vowel_only(g[i], t)
+
             def bad(g):
                 return [i for i in span if i in seen_words and not any(
-                    same(g[i], t, i == span[-1], i in starts)
+                    same(g[i], t, i == span[-1], i in starts) or naql_print(g, i, t)
                     or sakt_row and same(sakt_print(g[i]), t, i == span[-1], i in starts) for t in book[i])]
 
             scored = sorted(gens, key=lambda g: len(bad(g)))

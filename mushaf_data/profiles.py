@@ -5,7 +5,7 @@ place (data/place_wujuh.yaml).
 """
 from pathlib import Path
 
-import yaml
+from . import yamlio
 
 from .paths import DATA
 from .ruwat import RUWAT, SEVEN
@@ -17,7 +17,7 @@ PLACES = DATA / "place_wujuh.yaml"
 def load(path=PATH):
     """{rawi: {cat: {"wujuh": {wajh: [cite]}, "source": "book", "cond"/"place"/"note": ...}}}.
     Raises if a category leaves a rāwī out or names one twice."""
-    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    data = yamlio.safe_load(Path(path).read_text(encoding="utf-8"))
     out = {r: {} for r in RUWAT}
     problems = []
     for cat, rows in data["categories"].items():
@@ -60,7 +60,7 @@ def load(path=PATH):
 
 def place_wujuh(path=PLACES) -> list[dict]:
     """Wujūh tied to one place: at `word` the entry's `wujuh`, elsewhere its `elsewhere`."""
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
+    return yamlio.safe_load(Path(path).read_text(encoding="utf-8")) or []
 
 
 def main():

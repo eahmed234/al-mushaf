@@ -19,6 +19,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.occurrences import skel as skel_of, skels, tokens
 from mushaf_data.paths import DATA
@@ -161,7 +162,7 @@ def short(w: str) -> str:
 def rule_words() -> dict[str, set[str]]:
     out: dict[str, set[str]] = defaultdict(set)
     for f in sorted((DATA / "usul").glob("*.yaml")):
-        t = yaml.safe_load(f.read_text(encoding="utf-8"))
+        t = yamlio.safe_load(f.read_text(encoding="utf-8"))
         for x in t.get("listed") or []:
             for w in x.get("words") or []:
                 for tok in ARABIC.findall(str(w)):
@@ -179,7 +180,7 @@ def rule_words() -> dict[str, set[str]]:
 def case_name(table: str, prefix: str | None) -> str:
     """The table's case (or listed entry's case) named by its start; None: the whole table (its
     listed words decide, as for the yāʾāt)."""
-    t = yaml.safe_load((DATA / "usul" / f"{table}.yaml").read_text(encoding="utf-8"))
+    t = yamlio.safe_load((DATA / "usul" / f"{table}.yaml").read_text(encoding="utf-8"))
     if prefix is None:
         return table
     names = [str(c["case"]) for c in t["cases"]] + [str(x.get("case", "")) for x in t.get("listed") or []]
@@ -203,7 +204,7 @@ def anchored() -> dict[str, str]:
     """word id → "table: case" for the listed words of the anchored word chapters (pipeline.anchor)."""
     out = {}
     for t in ("ya_idafa", "ya_zaida", "idgham_saghir"):
-        tab = yaml.safe_load((DATA / "usul" / f"{t}.yaml").read_text(encoding="utf-8"))
+        tab = yamlio.safe_load((DATA / "usul" / f"{t}.yaml").read_text(encoding="utf-8"))
         for x in tab.get("listed") or []:
             for p in x.get("places") or x.get("candidates") or []:  # (a lead: a flagged entry's matches too)
                 out.setdefault(p, f"{t}: {x.get('case', '')}")
@@ -249,7 +250,7 @@ def recurs_from(entry: dict) -> tuple[str, list[str]] | None:
     """An entry elsewhere whose farsh the books give wherever the word occurs (`recurs`) covers the
     place: (its first word id, its cites). Read from the stored slots."""
     for f in sorted((DATA / "farsh").glob("*.yaml")):
-        for e in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
+        for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
             rec = e.get("recurs") or (scope_all(e) if e.get("scope") == "all" else None)
             if not rec or e["place"] == entry["place"]:
                 continue
@@ -300,7 +301,7 @@ def main():
     a = ap.parse_args()
     f = DATA / "farsh" / f"{a.surah}.yaml"
     text = f.read_text(encoding="utf-8")
-    entries = yaml.safe_load(text)
+    entries = yamlio.safe_load(text)
     n = Counter()
     for e in entries:
         e["class"] = classify(e, a.surah)

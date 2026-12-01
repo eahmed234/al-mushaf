@@ -23,7 +23,7 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
-from mushaf_data.spine import projection, slot_data, words
+from mushaf_data.spine import _projection, projection, slot_data, words
 
 from mushaf_data.occurrences import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
@@ -78,10 +78,25 @@ def same_rasm(a: list[str], b: list[str]) -> bool:
     return bool(x) and fold(x) == fold(y)
 
 
+_SURAHS: dict[str, tuple[tuple, dict[int, list[str]]]] = {}
+
+
+def _by_surah(rawi: str) -> dict[int, list[str]]:
+    """The rāwī's projection cut by sūrah, once (redone if the projection itself is recomputed)."""
+    proj = _projection(rawi)
+    hit = _SURAHS.get(rawi)
+    if hit is None or hit[0] is not proj:
+        out: dict[int, list[str]] = {}
+        for s in proj:
+            out.setdefault(int(s.split(":")[0]), []).append(s)
+        hit = _SURAHS[rawi] = (proj, out)
+    return hit[1]
+
+
 def align(rawi: str, surah: int) -> list[dict]:
     """The gaps of one riwāyah in one sūrah: blocks that don't align."""
     h = words()
-    proj = [s for s in projection(rawi) if int(s.split(":")[0]) == surah]
+    proj = list(_by_surah(rawi).get(surah, ()))
     if surah == 1 and rawi in UNNUMBERED_BASMALAH:
         proj = [s for s in proj if s not in BASMALAH]
     text = {s: h.get(s) or added_text(rawi, s) or "" for s in proj}

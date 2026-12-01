@@ -46,10 +46,10 @@ class AgainstKFGQPC(unittest.TestCase):
         from checks import spine as cs
         try:
             with mock.patch.object(spine, "slot_data", lambda: {"added": [], "empty": []}):
-                spine.slots.cache_clear()
+                spine.slots.cache_clear(), spine._projection.cache_clear()
                 gaps = {(g["rawi"], g["surah"]) for r in cs.FILES for s in (9, 40, 57) for g in cs.align(r, s)}
         finally:
-            spine.slots.cache_clear()
+            spine.slots.cache_clear(), spine._projection.cache_clear()
         self.assertEqual(gaps, {("bazzi", 9), ("qunbul", 9), ("qalun", 57), ("warsh", 57)}
                          | {(r, 40) for r in ("qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi")})
 

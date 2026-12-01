@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import ROOT
 from mushaf_data.ruwat import RUWAT
@@ -59,7 +60,7 @@ def as_wasl() -> int:
     """The waqf parts whose other readers stop as in waṣl (al-Wāfī p. 99): their slots filled as
     Ḥafṣ get their own waṣl reading from the waṣl table instead."""
     f = DIR / "hamz_waqf.yaml"
-    t = yaml.safe_load(f.read_text(encoding="utf-8"))
+    t = yamlio.safe_load(f.read_text(encoding="utf-8"))
     vocab = {w["id"] for w in t.get("wujuh") or []}
     n = 0
     for case in t.get("cases") or []:
@@ -67,7 +68,7 @@ def as_wasl() -> int:
         if part not in WASL:
             continue
         src, k = WASL[part]
-        w = yaml.safe_load((DIR / f"{src}.yaml").read_text(encoding="utf-8"))["cases"][k]["ruwat"]
+        w = yamlio.safe_load((DIR / f"{src}.yaml").read_text(encoding="utf-8"))["cases"][k]["ruwat"]
         for r, v in case["ruwat"].items():
             if v.get("via") in ("as_hafs", "asl_unstated"):
                 ws = (w.get(r) or {}).get("wujuh") or v["wujuh"]
@@ -84,7 +85,7 @@ def as_wasl() -> int:
 def main():
     total = 0
     for f in sorted(DIR.glob("*.yaml")):
-        t = yaml.safe_load(f.read_text(encoding="utf-8"))
+        t = yamlio.safe_load(f.read_text(encoding="utf-8"))
         n = fill(t)
         total += n
         f.write_text(yaml.safe_dump(t, allow_unicode=True, sort_keys=False, width=140), encoding="utf-8")

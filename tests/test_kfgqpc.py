@@ -12,7 +12,7 @@ class KFGQPC(unittest.TestCase):
     def test_eight_riwayat(self):
         from checks import kfgqpc
         r = kfgqpc.run(out=lambda *a: None)
-        self.assertEqual(r["all"], (2041, 2056))  # 2047 before the key saw vowels; the six are Warsh/Qālūn, Ibn Kathīr, al-Dūrī and al-Sūsī's uṣūl
+        self.assertEqual(r["all"], (2042, 2056))  # 2047 before the key saw vowels (2041 once it did; 2042 with the engine's uṣūl gaps closed, build/engine_gaps.md); the six are Warsh/Qālūn, Ibn Kathīr, al-Dūrī and al-Sūsī's uṣūl
         self.assertEqual(r["hafs"][0], r["hafs"][1])
         self.assertEqual(r["shuba"][0], r["shuba"][1])
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.ruwat import RUWAT
@@ -18,7 +18,7 @@ from . import needs
 
 class Readers(unittest.TestCase):
     def test_reader_table_names_real_ruwat(self):
-        d = yaml.safe_load((DATA / "readers.yaml").read_text(encoding="utf-8"))
+        d = yamlio.safe_load((DATA / "readers.yaml").read_text(encoding="utf-8"))
         for section in d.values():
             for name, ids in section.items():
                 self.assertTrue(ids and set(ids) <= set(RUWAT), name)
@@ -143,7 +143,7 @@ class FarshBooksCombine(unittest.TestCase):
 
         def at(slot):
             f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
-            return [o for e in yaml.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
+            return [o for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
         self.assertEqual(at("1:7:4"), [])                   # hāʾ al-jamʿ: uṣūl (ha_mim_jam, idah 54-55)
         tarja = [o["cite"] for o in at("3:109:10") if "ruways" in o["readers"] and not o.get("base")]
         self.assertEqual(tarja, ["idah 191"])               # not Abū ʿAmr's (wafi 219)
@@ -183,7 +183,7 @@ class FarshBooksNisaToAnam(unittest.TestCase):
     def at(self, slot):
         import yaml
         f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
-        return [o for e in yaml.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
+        return [o for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
 
     @needs.sources
     def test_forms(self):

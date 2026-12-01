@@ -124,6 +124,7 @@ docs/05); the spike as reported is tagged `spike-end`.
 | File | Does |
 | --- | --- |
 | `paths.py`, `ruwat.py` | where things are; the twenty ruwāt and their qurrāʾ |
+| `yamlio.py` | the one place YAML is parsed (libyaml's C loader when PyYAML has it; `load_cached` parses a file once per process) |
 | `text.py` | one internal encoding for Qurʾānic text (`normalize`, `clusters`) |
 | `spine.py` | the Ḥafṣ word spine from `sources/` (whole Qurʾān, and the spike's passage) |
 | `diff.py` | classifies how a word differs from Ḥafṣ (madd, ṣilah, imālah, idghām, hamz, sakt, style; the rest is farsh) |
@@ -187,7 +188,8 @@ Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 ### Tests and checks
 
 ```bash
-python3 -m unittest                                 # everything (about a minute); skips what isn't set up
+python3 -m unittest                                 # everything, one process (about 2½ minutes); skips what isn't set up
+python3 tools/test.py                               # the same tests, one process per module across the cores (about a minute); -j N, or module names
 python3 -m unittest tests.test_data tests.test_engine   # the data and the engine alone (seconds)
 ```
 
@@ -196,6 +198,8 @@ word, a broken waqf rule, shuffled lists) and checks that it's caught. Tests tha
 `../mushaf` or `books/` skip without them. The checks also run on their own:
 
 ```bash
+python3 -m checks.api --quick                              # between edits: warsh, sūrah 3 (seconds); --rawi X --surah N narrow it
+python3 -m checks.api --surah 1 2 3 4 5 6                  # the engine against KFGQPC's eight riwāyāt, parallel (--jobs N, default all cores; 1 = serial)
 python3 -m checks.futuh.readings --upto 20 --book          # every row of 1:1–2:20: 669/679 (sughrā)
 python3 -m checks.futuh.readings --upto 0 --test 1-20 --book   # from the books alone: 656/669 (sughrā)
 python3 -m checks.waqf                                     # waqf chapter vs al-Futūḥ vols 1–6: 806/871

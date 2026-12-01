@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 import pymupdf
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import BUILD, ROOT, SOURCES
 from ..futuh.rows import FUTUH, MUSHAF, RUWAT
@@ -88,7 +88,7 @@ def esc(s):
 
 
 def main():
-    data = yaml.safe_load(TABLE.read_text(encoding="utf-8"))
+    data = yamlio.safe_load(TABLE.read_text(encoding="utf-8"))
     seven = RUWAT[:14]
     sections, imgs, n_rows = [], {}, 0
 

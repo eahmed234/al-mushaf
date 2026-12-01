@@ -41,12 +41,12 @@ def verdicts(suras) -> dict[tuple[str, str], tuple[str, str]]:
 
 
 def build(show_all: bool = False) -> tuple[str, int]:
-    import yaml
+    from mushaf_data import yamlio
     from mushaf_data.paths import DATA
     cases = {c["key"]: c for c in json.loads((WORK / "keys.json").read_text(encoding="utf-8"))}
     texts = {}
     for f in sorted((DATA / "farsh_text").glob("*.yaml")):
-        texts.update(yaml.safe_load(f.read_text(encoding="utf-8")) or {})
+        texts.update(yamlio.safe_load(f.read_text(encoding="utf-8")) or {})
     suras = sorted({int(s.split(":")[0]) for s in texts})
     v = verdicts(suras)
     imgs, sections, n = {}, [], 0

@@ -374,7 +374,7 @@ def anchor(table: dict, name: str | None = None) -> dict:
 
 
 def main():
-    import yaml
+    from mushaf_data import yamlio
 
     from mushaf_data.paths import DATA
     ap = argparse.ArgumentParser()
@@ -383,7 +383,7 @@ def main():
     a = ap.parse_args()
     tot = defaultdict(int)
     for f in sorted((DATA / "usul").glob("*.yaml")):
-        t = yaml.safe_load(f.read_text(encoding="utf-8"))
+        t = yamlio.safe_load(f.read_text(encoding="utf-8"))
         if not t.get("listed"):
             continue
         c = anchor(t, f.stem)

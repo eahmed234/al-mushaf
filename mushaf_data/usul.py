@@ -42,6 +42,10 @@ SMALL_WAW, SMALL_YEH, SMALL_SIN = "ۥ", "ۦ", "ۜ"
 HAMZA_START = ("أ", "إ", "ء", "آ")
 PAUSE = set("\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06de\u06e9")  # not U+06DC, the sign of sakt
 
+# the six cases of the yāʾ al-iḍāfah table, in its order (before hamzat al-qaṭʿ maftūḥah / maksūrah /
+# maḍmūmah, before hamzat al-waṣl with and without lām al-taʿrīf, not before a hamzah)
+YA_IDAFA = ["ya_idafa_fath", "ya_idafa_kasr", "ya_idafa_damm", "ya_idafa_lam", "ya_idafa_wasl", "ya_idafa_other"]
+
 FEATURE_ONLY = {
     "muttasil": ["tawassut", "ishba"],
     "sakt_al": ["none", "sakt"],
@@ -51,6 +55,15 @@ FEATURE_ONLY = {
     "lin_hamz": ["qasr", "tawassut", "tul"],     # līn before a hamzah in its word (شَيۡءٍ)
     "madd_arid": ["qasr", "tawassut", "ishba"],  # madd letter before the last letter at a stop
 }
+
+
+HA_YAA = re.compile("^[وف]?(?:عليهم|اليهم|لديهم)$")  # عَلَيۡهِمۡ إِلَيۡهِمۡ لَدَيۡهِمۡ (wafi 51)
+
+
+def _plain(w: str) -> str:
+    """The word's letters only (hamzah forms as alif, alif maqṣūrah as yāʾ)."""
+    w = re.sub("[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]", "", w)
+    return re.sub("[\u0623\u0625\u0622\u0671]", "\u0627", w).replace("\u0649", "\u064a")
 
 
 def _core(cl: str) -> str:
@@ -124,9 +137,23 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             out.append(Occ("munfasil", wid, nid))
         # silah of the plural mim
         bare_or_sakin = last.startswith("\u0645") and (SUKUN in last or not set(last[1:]) & VOWELS)  # هُم بِ (ikhfa')
-        if bare_or_sakin and len(cls) >= 2 and cls[-2][0] in "\u0647\u0643\u062a" \
-                and nw and not nw.startswith("\u0671"):
+        # (the pronoun's letter carries the plural's damma, or kasra for the hāʾ: هُمۡ هِمۡ كُمۡ تُمۡ; so
+        # not كَمۡ "how many", whose kāf has a fatḥah)
+        pron = len(cls) >= 2 and ((cls[-2][0] in "\u0643\u062a" and DAMMA in cls[-2])
+                                  or (cls[-2][0] == "\u0647" and (DAMMA in cls[-2] or KASRA in cls[-2])))
+        if bare_or_sakin and pron and nw and not nw.startswith("\u0671"):
             out.append(Occ("silah_mim_hamza" if nw[0] in HAMZA_START else "silah_mim", wid, nid))
+        # the hāʾ and mīm of the plural pronoun (data/usul/ha_mim_jam.yaml): the hāʾ after a sākin yāʾ in
+        # عَلَيۡهِمۡ إِلَيۡهِمۡ لَدَيۡهِمۡ (case 0: the title's three words, wafi 51); and before a sākin in waṣl
+        # (the mīm has its damma, Ḥafṣ's text) the hāʾ (cases 3, 4) and the mīm (case 2)
+        if len(cls) >= 3 and last[0] == "\u0645" and cls[-2][0] == "\u0647" and KASRA in cls[-2]:
+            yaa = cls[-3][0] == "\u064a" and not set(cls[-3][1:]) & {FATHA, DAMMA, KASRA}  # sākin or a madd yāʾ
+            if DAMMA in last and nw.startswith("\u0671") and (yaa or KASRA in cls[-3]):
+                out.append(Occ("ha_jam_sakin_yaa" if yaa else "ha_jam_sakin_kasra", wid, nid))
+                out.append(Occ("mim_jam_sakin", wid, nid))
+            elif SUKUN in last and not nw.startswith("\u0671") and SUKUN in cls[-3] and cls[-3][0] == "\u064a" \
+                    and HA_YAA.match(_plain(w)):
+                out.append(Occ("ha_jam_yaa", wid, nid))
         # silah of the pronoun ha' after a sakin (here: after a long vowel letter)
         if last[0] == "ه" and (KASRA in last or DAMMA in last) and len(cls) >= 2 and cls[-2][0] in "يوا" \
                 and not set(cls[-2][1:]) & VOWELS and nw and not nw.startswith("ٱ"):
@@ -145,7 +172,10 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         # idgham kabir: same letter at the end of this word and the start of the next, both moving
         if nw:
             ncl = [c for c in (_core(c) for c in clusters(nw)) if c]
-            if ncl and last[0] == ncl[0][0] and set(last[1:]) & VOWELS and last[0] not in "اويى":
+            # (not on a first letter that carries a tanwīn or a shadda: wafi 54-55, the third and fourth
+            # things that stop the idghām, واسع عليم, فتم ميقات)
+            if ncl and last[0] == ncl[0][0] and set(last[1:]) & {FATHA, DAMMA, KASRA} and not set(last[1:]) & TANWIN \
+                    and SHADDA not in last and last[0] not in "اويى":
                 out.append(Occ("idgham_kabir", wid, nid))
         # separate letters of a muqatta'ah: every letter carries a maddah or is a bare alif
         if len(cls) >= 2 and all(MADDAH in c or c == "ا" for c in cls) and wid.endswith(":1:1"):
@@ -157,7 +187,9 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
                 break
         # naql across words: a word starting with hamza after a word ending in a sakin consonant or
         # tanwin (عَذَابٌ أَلِيمٌ, خَلَوۡاْ إِلَىٰ); not after a long vowel
-        if i and cls[0][0] in "\u0623\u0625" and set(cls[0][1:]) & {FATHA, DAMMA, KASRA}:
+        # (ءَا, the hamzah on the line before its alif: مَنۡ ءَامَنَ, too)
+        if i and (cls[0][0] in "\u0623\u0625" or (cls[0][0] == "\u0621" and len(cls) > 1 and cls[1] == "\u0627")) \
+                and set(cls[0][1:]) & {FATHA, DAMMA, KASRA}:
             pcl = [c for c in (_core(c) for c in clusters(words[i - 1][1])) if c]
             if pcl:
                 plast = pcl[-1]
@@ -237,6 +269,15 @@ WUJUH = {
     "ibdal_sakin": ["tahqiq", "ibdal"],
     "naql": ["none", "naql"],
     "naql_word": ["none", "naql"],
+    # the plural pronoun's hāʾ and mīm (data/usul/ha_mim_jam.yaml; its cases 0, 3, 4 and 2)
+    "ha_jam_yaa": ["kasr_ha", "damm_ha"],
+    "ha_jam_sakin_yaa": ["kasr_ha", "damm_ha"],
+    "ha_jam_sakin_kasra": ["kasr_ha", "damm_ha"],
+    "mim_jam_sakin": ["damm_mim", "kasr_mim", "itbaa"],
+    # yāʾāt al-iḍāfah (data/usul/ya_idafa.yaml): no detector (a yāʾ of the pronoun is told from another
+    # by the book's lists, not by letters): the table's listed places give the occurrences (mushaf_data.api)
+    # ("spine": the table says "as_hafs", read as Ḥafṣ: the spine's own yāʾ, whichever it is)
+    **{c: ["spine", "opened", "sukun", "dropped"] for c in YA_IDAFA},
     "idgham_kabir": ["izhar", "idgham"],
     "sakt_huruf": ["none", "sakt"],
     "badal": ["qasr", "tawassut", "tul"],
@@ -309,6 +350,48 @@ def _imala(cat: str, cls: list[str]) -> list[str]:
 # Transforms: apply a choice (category -> wajh) to every occurrence in a list of words
 
 
+def _ya_idafa(cls: list[str], wj: str) -> list[str]:
+    """The word's last letter, a yāʾ al-iḍāfah, opened (a fatḥah, no sukūn or maddah of the sākin
+    yāʾ), with sukūn (no fatḥah; a maddah stays: it is the madd of the sākin yāʾ), or dropped. A yāʾ
+    with a shadda (إِلَيَّ) is opened already and stays."""
+    k = len(cls) - 1
+    while k > 0 and _core(cls[k]) == "":
+        k -= 1
+    c = cls[k]
+    if c[0] != "\u064a" or SHADDA in c:
+        return cls
+    if wj == "dropped":
+        return cls[:k] + cls[k + 1:]
+    keep = "".join(m for m in c[1:] if m in PAUSE)
+    marks = "".join(m for m in c[1:] if m not in PAUSE)
+    if wj == "opened":
+        marks = FATHA + "".join(m for m in marks if m not in (SUKUN, MADDAH, FATHA))
+    else:
+        marks = marks.replace(FATHA, "")
+    cls[k] = "\u064a" + marks + keep
+    return cls
+
+
+def _plural_ha(cls: list[str]) -> int:
+    """The index of the plural pronoun's hāʾ (the one before the final mīm)."""
+    return max(k for k, c in enumerate(cls[:-1]) if c[0] == "\u0647" and cls[k + 1][0] == "\u0645")
+
+
+def _sakin_takes(word: str, vowel: str) -> str:
+    """The word's final sākin consonant takes `vowel` in place of its sukūn (naql across words: the
+    hamzah's vowel moves back; a silent alif after a wāw is passed over: خَلَوۡاْ → خَلَوِاْ). A
+    tanwīn is left as it is."""
+    cl = clusters(word)
+    k = len(cl) - 1
+    while k > 0 and _core(cl[k]) == "":
+        k -= 1
+    if k > 0 and cl[k][0] == "\u0627" and not set(_core(cl[k])[1:]) & VOWELS:
+        k -= 1  # the silent alif
+    if SUKUN in cl[k]:
+        cl[k] = cl[k].replace(SUKUN, vowel)
+    return "".join(cl)
+
+
 def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str]) -> dict[str, str]:
     text = {wid: w for wid, w in words}
     by_word: dict[str, list[Occ]] = {}
@@ -332,6 +415,15 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                     if ncl[0][0] == "\u0645" and SHADDA in ncl[0]:
                         ncl[0] = ncl[0].replace(SHADDA, "")
                         text[o.nxt] = "".join(ncl)
+            elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra") and wj == "damm_ha":
+                k = _plural_ha(cls)
+                cls[k] = cls[k].replace(KASRA, DAMMA)
+            elif o.cat == "mim_jam_sakin" and wj in ("kasr_mim", "itbaa"):
+                k = _plural_ha(cls)  # the mīm before it takes the hāʾ's vowel (itbāʿ), or a kasrah
+                vowel = KASRA if wj == "kasr_mim" or KASRA in cls[k] else DAMMA
+                cls[k + 1] = cls[k + 1].replace(DAMMA, vowel).replace(KASRA, vowel)
+            elif o.cat in YA_IDAFA and wj in ("opened", "sukun", "dropped"):
+                cls = _ya_idafa(cls, wj)
             elif o.cat == "silah_ha" and wj == "silah":
                 cls.append(SMALL_YEH if KASRA in cls[-1] else SMALL_WAW)
             elif base_cat == "ibdal_sakin" and wj == "ibdal":
@@ -358,9 +450,14 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                 text[o.nxt] = "".join(ncl)
             elif o.cat == "naql_word" and wj == "naql" and not (prev and text[prev].rstrip("\u0653").endswith((SMALL_WAW, SMALL_YEH))):
                 # (no naql after a word that now ends in a silah madd: ءَأَنذَرۡتَهُمُۥٓ أَمۡ)
+                w0 = cls[0]
                 vowel = "".join(m for m in cls[0][1:] if m in (FATHA, DAMMA, KASRA))
                 rest = "".join(m for m in cls[0][1:] if m not in (FATHA, DAMMA, KASRA))
                 cls[0] = "\u0627" + vowel + rest  # the hamza goes; the word before takes its vowel
+                if cls[0][0] == "\u0627" and w0[0] == "\u0621":  # ءَا: the alif that was after it is its madd letter
+                    cls[0:2] = ["\u0627" + DAGGER + rest]
+                if prev:
+                    text[prev] = _sakin_takes(text[prev], vowel)
             elif base_cat == "hamzatayn" and wj not in (None, "tahqiq"):
                 first, second = cls[0], cls[1]
                 if wj in ("tashil_idkhal", "tahqiq_idkhal"):

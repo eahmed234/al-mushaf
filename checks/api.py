@@ -1,6 +1,11 @@
 """The retrieval API's readings against KFGQPC's eight riwāyāt, whole sūrahs.
 
-    python3 -m checks.api [--surah 1 2 3] [--farsh books|budur] [--show N]
+    python3 -m checks.api [--surah 1 2 3] [--rawi warsh ...] [--farsh books|budur] [--show N] [--jobs N]
+    python3 -m checks.api --quick        # between edits: one rāwī (warsh), one sūrah (3), a few seconds
+
+The (sūrah, rāwī) jobs are independent, so they run in parallel (`--jobs N`, default the CPU count;
+`--jobs 1` runs them in this process). Lines and totals come out in the same order and are the
+same whatever N is. `--rawi` / `--surah` given with `--quick` replace its defaults.
 
 Each riwāyah's KFGQPC words are aligned with the API's reading of the sūrah (the rāwī's spine
 projection; checks.spine shows they align without gaps). A word agrees when KFGQPC's form is the
@@ -12,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import os
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
 from mushaf_data.api import Mushaf
 
@@ -64,22 +71,46 @@ def check(rawi: str, surah: int, m: Mushaf) -> dict:
     return {**res, "rows": rows, "status": status}
 
 
+_M: Mushaf | None = None
+
+
+def _init(farsh: str) -> None:
+    global _M
+    _M = Mushaf(farsh=farsh)
+
+
+def _job(args: tuple[str, int]) -> tuple[Counter, list]:
+    """One (rāwī, sūrah): its counts and differing rows (the per-slot status stays in the worker)."""
+    rawi, surah = args
+    r = check(rawi, surah, _M)
+    return Counter({k: v for k, v in r.items() if k not in ("rows", "status")}), r["rows"]
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--surah", type=int, nargs="+", default=[1, 2, 3])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--surah", type=int, nargs="+", default=None, help="default 1 2 3 (3 with --quick)")
+    ap.add_argument("--rawi", nargs="+", choices=list(FILES), default=None, help="default all eight (warsh with --quick)")
+    ap.add_argument("--quick", action="store_true", help="warsh, sūrah 3, unless --rawi / --surah say otherwise")
     ap.add_argument("--farsh", default="books")
     ap.add_argument("--show", type=int, default=0)
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
     a = ap.parse_args()
-    m = Mushaf(farsh=a.farsh)
+    surahs = a.surah or ([3] if a.quick else [1, 2, 3])
+    ruwat = a.rawi or (["warsh"] if a.quick else list(FILES))
+    todo = [(rawi, s) for s in surahs for rawi in ruwat]
     tot = Counter()
-    for s in a.surah:
-        for rawi in FILES:
-            r = check(rawi, s, m)
-            tot.update({k: v for k, v in r.items() if k not in ("rows", "status")})
-            print(f"{s:3} {rawi:12} agree {r.get('agree', 0):5}  differ {r.get('differ', 0):4}  unknown {r.get('unknown', 0):3}"
-                  f"  unaligned {r.get('unaligned', 0)}")
-            for x in r["rows"][: a.show]:
-                print("     ", *x)
+    if a.jobs > 1 and len(todo) > 1:
+        with ProcessPoolExecutor(min(a.jobs, len(todo)), initializer=_init, initargs=(a.farsh,)) as ex:
+            results = list(ex.map(_job, todo))
+    else:
+        _init(a.farsh)
+        results = map(_job, todo)  # lazily: lines print as each job finishes
+    for (rawi, s), (res, rows) in zip(todo, results):
+        tot.update(res)
+        print(f"{s:3} {rawi:12} agree {res.get('agree', 0):5}  differ {res.get('differ', 0):4}  unknown {res.get('unknown', 0):3}"
+              f"  unaligned {res.get('unaligned', 0)}")
+        for x in rows[: a.show]:
+            print("     ", *x)
     n = tot["agree"] + tot["differ"]
     print(f"total: {tot['agree']}/{n} agree ({100 * tot['agree'] / max(n, 1):.1f}%), {tot['unknown']} unknown, "
           f"{tot['unaligned']} unaligned")

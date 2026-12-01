@@ -16,7 +16,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data import usul_tables
 from mushaf_data.occurrences import skel
@@ -56,7 +56,7 @@ def farsh_words() -> set[str]:
     out = set()
     for d in ("farsh", "farsh_books"):
         for f in (Path("data") / d).glob("*.yaml"):
-            for pl in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
+            for pl in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
                 if pl.get("class", "farsh") != "rule":
                     out.update(pl.get("place") or [])
     return out
@@ -87,7 +87,7 @@ def check(show: int = 0, last: int = 75) -> dict:
         nxt = h[order[pos[first] + 1]] if first in pos and pos[first] + 1 < len(order) else ""
         nxt = "" if r["condition"] == "waqf" or (first in h and any(c in h[first] for c in "ۖۗۚۛۘۙ")) else nxt
         k = case_for(cat, h.get(first, ""), k, nxt)
-        t = tables.setdefault(tname, yaml.safe_load((DIR / f"{tname}.yaml").read_text(encoding="utf-8")))
+        t = tables.setdefault(tname, yamlio.safe_load((DIR / f"{tname}.yaml").read_text(encoding="utf-8")))
         case = t["cases"][k]
         vocab = [w["id"] for w in t.get("wujuh") or []]
         # the listed entries anchored at the row's words (pipeline.anchor's slots; no word matching here)

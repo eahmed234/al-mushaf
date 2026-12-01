@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 
@@ -15,7 +15,7 @@ class FarshAgainstKFGQPC(unittest.TestCase):
     def setUpClass(cls):
         from checks.futuh import farsh_kfgqpc
         cls.mod = farsh_kfgqpc
-        cls.places = yaml.safe_load((DATA / "farsh_futuh" / "008.yaml").read_text(encoding="utf-8"))
+        cls.places = yamlio.safe_load((DATA / "farsh_futuh" / "008.yaml").read_text(encoding="utf-8"))
 
     def test_counts_and_a_shuba_place(self):
         r = self.mod.check((8,), self.places)

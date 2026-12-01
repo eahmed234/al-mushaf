@@ -22,30 +22,33 @@ from __future__ import annotations
 import copy
 from functools import lru_cache
 
-import yaml
+from . import yamlio
 
 from .paths import DATA
 from .cases import SUBCATS
 from .ruwat import RUWAT
-from .usul import WUJUH
+from .usul import WUJUH, YA_IDAFA
 
 DIR = DATA / "usul"
 CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; Warsh's condition for the rāʾ
 # engine categories that aren't a profiles.yaml category: the table case that gives them. naql_word
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
-ENGINE_ONLY = {"naql_word": ("naql", 0)}
+# ha_mim_jam's cases 0, 3, 4 and 2 (its case 1, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
+ENGINE_ONLY = {"naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_sakin_yaa": ("ha_mim_jam", 3),
+               "ha_jam_sakin_kasra": ("ha_mim_jam", 4), "mim_jam_sakin": ("ha_mim_jam", 2),
+               **{c: ("ya_idafa", k) for k, c in enumerate(YA_IDAFA)}}
 
 
 @lru_cache(maxsize=1)
 def tables() -> dict[str, dict]:
-    return {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(DIR.glob("*.yaml"))}
+    return {f.stem: yamlio.safe_load(f.read_text(encoding="utf-8")) for f in sorted(DIR.glob("*.yaml"))}
 
 
 @lru_cache(maxsize=1)
 def where() -> dict[str, tuple[str, int]]:
-    cats = yaml.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
-    prof_cats = set(yaml.safe_load((DATA / "profiles.yaml").read_text(encoding="utf-8"))["categories"])
+    cats = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
+    prof_cats = set(yamlio.safe_load((DATA / "profiles.yaml").read_text(encoding="utf-8"))["categories"])
     out = {}
     for c, v in cats.items():
         if c not in tables():
@@ -69,6 +72,8 @@ def _profiles() -> dict:
         for r in RUWAT:
             v = case["ruwat"].get(r) or {}
             ws = [w for w in v.get("wujuh") or [] if w in WUJUH.get(old, [w])]
+            if old in YA_IDAFA and v.get("via") == "as_hafs":
+                ws = ["spine"]  # "unstated reads as Ḥafṣ": the yāʾ as the spine has it (the table's wajh is the first, not Ḥafṣ's)
             if ws:
                 e = {"wujuh": {w: list(v.get("cite") or [v.get("via", "")]) for w in ws}, "source": f"usul/{c}"}
                 if v.get("option"):
@@ -148,3 +153,32 @@ def profiles(edition: str = "sughra", options=()) -> dict:
                 slot["wujuh"].setdefault(w, list(e["cite"]))
             slot.setdefault("extras", []).append(f"{e['table']}:{e['id']}")
     return out
+
+
+@lru_cache(maxsize=1)
+def _ya_places() -> dict[str, list[str]]:
+    """slot → the engine categories of the yāʾ al-iḍāfah entries that list it as the first word of
+    a run of listed places. pipeline.anchor stores every word of a listed phrase (نعمتي التي anchors
+    both words), and the yāʾ word is the phrase's first, so a run's first slot is the place; and it
+    must end in a yāʾ (the transform leaves a word that doesn't)."""
+    from .spine import words
+    order = list(words())
+    prev = {s: order[i - 1] if i else None for i, s in enumerate(order)}
+    cases = [str(c["case"]) for c in tables()["ya_idafa"]["cases"]]
+    out: dict[str, list[str]] = {}
+    for e in tables()["ya_idafa"].get("listed") or []:
+        if e.get("case") not in cases:
+            continue
+        cat = YA_IDAFA[cases.index(e["case"])]
+        places = set(e.get("places") or [])
+        for p in places:
+            if prev.get(p) not in places and cat not in out.setdefault(p, []):
+                out[p].append(cat)
+    return out
+
+
+def listed_cats(slot: str) -> list[str]:
+    """The engine categories of the yāʾ al-iḍāfah places the table lists at the slot. The yāʾāt
+    have no detector (a pronoun's yāʾ is told from another's by the book's lists, not by letters),
+    so a listed place (pipeline.anchor's stored slots) is an occurrence of its case's category."""
+    return list(_ya_places().get(slot, []))

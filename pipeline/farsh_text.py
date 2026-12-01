@@ -18,6 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import words
@@ -56,7 +57,7 @@ def cases(suras) -> list[dict]:
     pos = {w: i for i, w in enumerate(order)}
     at = defaultdict(list)
     for n in suras:
-        for i, e in enumerate(yaml.safe_load((DATA / "farsh_books" / f"{n:03d}.yaml").read_text(encoding="utf-8")) or []):
+        for i, e in enumerate(yamlio.safe_load((DATA / "farsh_books" / f"{n:03d}.yaml").read_text(encoding="utf-8")) or []):
             for s in e["place"]:
                 at[s].append((f"{n:03d}#{i}", e))
     qc: dict = {}

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data import constraints, profiles
 from mushaf_data.ruwat import RUWAT
@@ -19,7 +20,7 @@ def _write(data) -> Path:
 
 class Profiles(unittest.TestCase):
     def setUp(self):
-        self.raw = yaml.safe_load(profiles.PATH.read_text(encoding="utf-8"))
+        self.raw = yamlio.safe_load(profiles.PATH.read_text(encoding="utf-8"))
 
     def test_every_category_covers_the_twenty(self):
         p = profiles.load()

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import ROOT
 from mushaf_data.ruwat import RUWAT
@@ -36,7 +37,7 @@ SETTLED = {
 
 
 def load(c):
-    return yaml.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8"))
+    return yamlio.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8"))
 
 
 def save(c, t):
@@ -215,7 +216,7 @@ def apply() -> list[str]:
 
 
 def record():
-    s = yaml.safe_load(SORT.read_text(encoding="utf-8"))
+    s = yamlio.safe_load(SORT.read_text(encoding="utf-8"))
     res = {}
     for k in s["gaps"]:
         d = json.loads((WORK / f"{k.replace('#', '_')}.json").read_text(encoding="utf-8"))

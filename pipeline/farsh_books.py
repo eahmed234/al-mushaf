@@ -400,11 +400,12 @@ def _usul_entries() -> list[dict]:
     """data/usul's cases and listed entries for the tables in USUL_TOPIC: [{table, case, keys,
     cites, ruwat}]. A case's keys are the words in its name's brackets (عليهم، إليهم، لديهم)."""
     import yaml
+    from mushaf_data import yamlio
 
     from mushaf_data.paths import DATA
     out = []
     for t in USUL_TOPIC:
-        tab = yaml.safe_load((DATA / "usul" / f"{t}.yaml").read_text(encoding="utf-8"))
+        tab = yamlio.safe_load((DATA / "usul" / f"{t}.yaml").read_text(encoding="utf-8"))
         for c in tab.get("cases") or []:
             name = str(c.get("case", ""))
             ex = " ".join(re.findall(r"\(([^)]*)\)", name))
@@ -644,7 +645,7 @@ def compare(sura: int) -> dict:
         out = set()
         if not path.exists():
             return out
-        for e in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
+        for e in yamlio.safe_load(path.read_text(encoding="utf-8")) or []:
             if skip_rule and (e.get("class") or {}).get("kind") == "rule":
                 continue
             for o in e["options"]:

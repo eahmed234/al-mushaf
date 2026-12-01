@@ -15,7 +15,7 @@ import argparse
 import difflib
 from collections import Counter
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.spine import projection, words
@@ -72,7 +72,7 @@ def check(surahs=(7, 8, 9), places: dict | None = None) -> dict:
     if places is None:
         places = {}
         for s in surahs:
-            places.update(yaml.safe_load((DATA / "farsh_futuh" / f"{s:03d}.yaml").read_text(encoding="utf-8")))
+            places.update(yamlio.safe_load((DATA / "farsh_futuh" / f"{s:03d}.yaml").read_text(encoding="utf-8")))
     count, rows, near = Counter(), [], []
     for s in sorted({int(p.split(":")[0]) for p in places}):
         for rawi in FILES:

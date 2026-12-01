@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
+from . import yamlio
 
 from .paths import DATA
 from .ruwat import RUWAT
@@ -14,7 +14,7 @@ PATH = DATA / "constraints.yaml"
 
 
 def load(path=PATH) -> list[dict]:
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
+    return yamlio.safe_load(Path(path).read_text(encoding="utf-8")) or []
 
 
 CONSTRAINTS = load()

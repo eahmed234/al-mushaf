@@ -4,7 +4,7 @@ import copy
 import unittest
 from unittest import mock
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.ruwat import RUWAT
@@ -90,7 +90,7 @@ class AslOrFarsh(unittest.TestCase):
     chapters of al-Wāfī pp. 199-231 / al-Īḍāḥ pp. 187-222), 2026-11-27."""
 
     def test_every_place_is_classed(self):
-        places = yaml.safe_load((DATA / "farsh" / "002.yaml").read_text(encoding="utf-8"))
+        places = yamlio.safe_load((DATA / "farsh" / "002.yaml").read_text(encoding="utf-8"))
         kinds = [e["class"]["kind"] for e in places]
         self.assertEqual((kinds.count("rule"), kinds.count("farsh"), kinds.count("unclear")), (21, 129, 0))
         for e in places:
@@ -100,7 +100,7 @@ class AslOrFarsh(unittest.TestCase):
     def test_no_place_left_flagged(self):
         """أمانيهم (one reading in two clauses) and جدال (wafi 218, idah 214) settled 2026-11-27."""
         for s in ("001", "002"):
-            flagged = [e["place"] for e in yaml.safe_load((DATA / "farsh" / f"{s}.yaml").read_text(encoding="utf-8"))
+            flagged = [e["place"] for e in yamlio.safe_load((DATA / "farsh" / f"{s}.yaml").read_text(encoding="utf-8"))
                        if "review" in e]
             self.assertEqual(flagged, [], s)
 
@@ -113,12 +113,12 @@ class AslOrFarsh(unittest.TestCase):
     def test_the_file_matches_the_classifier(self):
         from pipeline.farsh_class import classify
         for s in ("001", "002"):
-            for e in yaml.safe_load((DATA / "farsh" / f"{s}.yaml").read_text(encoding="utf-8")):
+            for e in yamlio.safe_load((DATA / "farsh" / f"{s}.yaml").read_text(encoding="utf-8")):
                 self.assertEqual(e["class"], classify(e, s), e["place"])
 
     def test_fatiha(self):
         """al-Budūr p. 15: مالك, and الصراط / صراط as two places (Khallād's ishmām is in the first)."""
-        f = {tuple(e["place"]): e for e in yaml.safe_load((DATA / "farsh" / "001.yaml").read_text(encoding="utf-8"))}
+        f = {tuple(e["place"]): e for e in yamlio.safe_load((DATA / "farsh" / "001.yaml").read_text(encoding="utf-8"))}
         self.assertEqual(set(f), {("1:4:1",), ("1:6:2",), ("1:7:1",), ("1:7:4", "1:7:7")})
         self.assertTrue(all("review" not in e for e in f.values()))
         who = lambda p, reading: next(o["readers"] for o in f[p]["options"] if reading in o["reading"])  # noqa: E731
@@ -161,7 +161,7 @@ class Anchors(unittest.TestCase):
 
     def listed(self):
         for f in sorted((DATA / "usul").glob("*.yaml")):
-            for x in yaml.safe_load(f.read_text(encoding="utf-8")).get("listed") or []:
+            for x in yamlio.safe_load(f.read_text(encoding="utf-8")).get("listed") or []:
                 yield f.stem, x
 
     def test_every_entry_stores_slots_or_a_flag(self):
@@ -249,7 +249,7 @@ class RecursSlots(unittest.TestCase):
 
     def recurring(self):
         for f in sorted((DATA / "farsh").glob("*.yaml")):
-            for e in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
+            for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
                 if e.get("recurs"):
                     yield e
 
@@ -286,7 +286,7 @@ class AlImran(unittest.TestCase):
     """Milestone 4, first batch: al-Budūr pp. 58-75 (2026-11-27)."""
 
     def places(self):
-        return {e["place"][0]: e for e in yaml.safe_load((DATA / "farsh" / "003.yaml").read_text(encoding="utf-8"))}
+        return {e["place"][0]: e for e in yamlio.safe_load((DATA / "farsh" / "003.yaml").read_text(encoding="utf-8"))}
 
     def test_no_place_flagged(self):
         self.assertEqual([p for p, e in self.places().items() if "review" in e], [])
@@ -304,7 +304,7 @@ class AlImran(unittest.TestCase):
     def test_anchored_words_need_their_topic(self):
         """يكذبون 2:10 is a yāʾ zāʾidah only in al-Qaṣaṣ: still farsh here; وخافون 3:175 is the yāʾ."""
         from pipeline.farsh_class import classify
-        b = {e["place"][0]: e for e in yaml.safe_load((DATA / "farsh" / "002.yaml").read_text(encoding="utf-8"))}
+        b = {e["place"][0]: e for e in yamlio.safe_load((DATA / "farsh" / "002.yaml").read_text(encoding="utf-8"))}
         self.assertEqual(classify(b["2:10:12"], "002")["kind"], "farsh")
         self.assertTrue(classify(self.places()["3:175:8"], "003")["rule"][0].startswith("ya_zaida"))
 

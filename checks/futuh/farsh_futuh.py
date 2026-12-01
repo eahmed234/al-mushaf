@@ -2,7 +2,9 @@
 with the twenty grouped by the word al-Futūḥ prints for them, from the rows as the filler fills
 them (checks.futuh.fill), with the footnote's statement beside it.
 
-    python3 -m checks.futuh.farsh_futuh --surah 7 8 9 [--write] [--show N]
+    python3 -m checks.futuh.farsh_futuh --surah 7 8 9 [--write] [--show N] [--jobs N]
+
+The sūrahs run in parallel (`--jobs N`, default the CPU count; `--jobs 1` is serial); output is the same.
 
 A place is farsh when a footnote or a row label states a reading there (checks.futuh.footnotes) or
 the rows of its piece print a farsh difference (uṣūl folded). For each rāwī: the forms of the rows
@@ -23,7 +25,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
@@ -168,19 +172,31 @@ def places(surah: int, prior: list[dict]) -> tuple[dict, dict]:
                  "empty_rows": [rid for b in boxes for rid in b.empty]}
 
 
+def _job(args):
+    return places(*args)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--surah", type=int, nargs="*", default=[7])
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes, one sūrah each (default: CPU count; 1: serial)")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--show", type=int, default=0)
     a = ap.parse_args()
     prior = []
     for su in range(1, min(a.surah)):
         prior += [e for e in fn_entries(su)[0] if e["source"] == "footnote"]
-    report = {}
+    todo = []  # each sūrah is given the footnotes of the sūrahs before it: collected here, in order
     for su in a.surah:
-        out, rep = places(su, prior)
+        todo.append((su, list(prior)))
         prior += [e for e in fn_entries(su)[0] if e["source"] == "footnote"]
+    if a.jobs > 1 and len(todo) > 1:
+        with ProcessPoolExecutor(min(a.jobs, len(todo))) as ex:
+            results = list(ex.map(_job, todo))
+    else:
+        results = map(_job, todo)
+    report = {}
+    for su, (out, rep) in zip(a.surah, results):
         report[su] = rep
         print(f"sūrah {su}:", json.dumps(rep["summary"], ensure_ascii=False))
         print("   fill:", json.dumps(rep["fill"], ensure_ascii=False))

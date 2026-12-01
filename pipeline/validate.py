@@ -16,7 +16,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.ruwat import RUWAT
@@ -25,7 +25,7 @@ from tools import book
 from .pack import WORK
 
 KINDS = {"farsh", "usul", "tahrir", "ittifaq"}
-CATS = set(yaml.safe_load((DATA / "profiles.yaml").read_text(encoding="utf-8"))["categories"])
+CATS = set(yamlio.safe_load((DATA / "profiles.yaml").read_text(encoding="utf-8"))["categories"])
 FIELDS = ["place", "kind", "category", "readers", "khulf", "reading", "condition", "scope", "quote"]
 
 

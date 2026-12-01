@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from functools import lru_cache
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA, ROOT
 from mushaf_data.profiles import load as reviewed
@@ -25,14 +25,14 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 
 @lru_cache(maxsize=1)
 def where() -> dict[str, tuple[str, int]]:
-    cats = yaml.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
+    cats = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
     prof_cats = set(next(iter(reviewed().values())))
     out = {}
     for c, v in cats.items():
         for old in v.get("rows", []):
             if old not in prof_cats:
                 continue
-            t = yaml.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8"))
+            t = yamlio.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8"))
             names = [str(x.get("case", "")) for x in t.get("cases") or []]
             k = next((i for i, n in enumerate(names) if n.startswith(old + ":")), CASE.get(old, 0))
             out[old] = (c, k)
@@ -44,7 +44,7 @@ def _load() -> dict:
     out = {r: {} for r in RUWAT}
     tables = {}
     for old, (c, k) in where().items():
-        t = tables.setdefault(c, yaml.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8")))
+        t = tables.setdefault(c, yamlio.safe_load((DIR / f"{c}.yaml").read_text(encoding="utf-8")))
         case = (t.get("cases") or [])[k]
         for r in RUWAT:
             v = case["ruwat"].get(r) or {}

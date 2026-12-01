@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.profiles import load as reviewed
@@ -79,7 +80,7 @@ def sort_open(c: str, t: dict, s: dict) -> None:
 
 def merge() -> dict[str, int]:
     rev = reviewed()
-    tables = {f.stem: yaml.safe_load(f.read_text(encoding="utf-8")) for f in sorted(DIR.glob("*.yaml"))}
+    tables = {f.stem: yamlio.safe_load(f.read_text(encoding="utf-8")) for f in sorted(DIR.glob("*.yaml"))}
     stats = {"kept_reviewed": 0, "finer_split": 0, "listed_fixed": 0}
     for old, (c, k) in where().items():
         t = tables[c]
@@ -115,7 +116,7 @@ def merge() -> dict[str, int]:
                 tables[c].setdefault("disagreements", []).append(
                     {"words": x.get("words"), "table": old, "reviewed": wujuh, "kept": "reviewed", "why": EVIDENCE})
                 stats["listed_fixed"] += 1
-    s = yaml.safe_load(SORT.read_text(encoding="utf-8"))
+    s = yamlio.safe_load(SORT.read_text(encoding="utf-8"))
     OUT.mkdir(parents=True, exist_ok=True)
     for c, t in tables.items():
         sort_open(c, t, s)

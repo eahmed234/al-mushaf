@@ -233,9 +233,9 @@ def load_rows(pred=in_passage) -> list[Row]:
 
 
 def _print_errors() -> dict[str, list[dict]]:
-    import yaml
+    from mushaf_data import yamlio
     out: dict[str, list[dict]] = {}
-    for e in yaml.safe_load((DATA / "corrections" / "futuh_print_errors.yaml").read_text()) or []:
+    for e in yamlio.safe_load((DATA / "corrections" / "futuh_print_errors.yaml").read_text()) or []:
         out.setdefault(e["row"], []).append(e)
     return out
 

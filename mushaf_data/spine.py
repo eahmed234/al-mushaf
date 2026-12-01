@@ -60,9 +60,10 @@ def passage() -> dict[str, str]:
 @lru_cache(maxsize=1)
 def slot_data() -> dict:
     import yaml
+    from . import yamlio
 
     from .paths import DATA
-    return yaml.safe_load((DATA / "spine" / "slots.yaml").read_text(encoding="utf-8"))
+    return yamlio.safe_load((DATA / "spine" / "slots.yaml").read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
@@ -80,7 +81,12 @@ def slots() -> tuple[str, ...]:
 
 def projection(rawi: str) -> list[str]:
     """The slots the rāwī reads, in order: Ḥafṣ's words but the ones empty for him, plus the added
-    slots he reads. Ḥafṣ's projection is his word list."""
+    slots he reads. Ḥafṣ's projection is his word list. (Computed once per rāwī; a copy is returned.)"""
+    return list(_projection(rawi))
+
+
+@lru_cache(maxsize=None)
+def _projection(rawi: str) -> tuple[str, ...]:
     from .ruwat import RUWAT
 
     if rawi not in RUWAT:
@@ -89,4 +95,4 @@ def projection(rawi: str) -> list[str]:
     empty = {e["slot"] for e in d.get("empty") or [] if rawi in e["readers"]}
     added = {a["id"] for a in d.get("added") or []}
     mine = {a["id"] for a in d.get("added") or [] if rawi in a["readers"]}
-    return [s for s in slots() if s not in empty and (s not in added or s in mine)]
+    return tuple(s for s in slots() if s not in empty and (s not in added or s in mine))

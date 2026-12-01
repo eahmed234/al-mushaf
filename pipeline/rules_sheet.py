@@ -17,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import pymupdf
-import yaml
+from mushaf_data import yamlio
 
 from checks.sheets.review_profiles import RAWI_AR
 from mushaf_data.paths import BOOKS, BUILD, ROOT
@@ -52,7 +52,7 @@ def who(rs: list[str], khulf: list[str]) -> str:
 
 
 def main():
-    prop = yaml.safe_load((ROOT / "pipeline/categories_proposal.yaml").read_text(encoding="utf-8"))
+    prop = yamlio.safe_load((ROOT / "pipeline/categories_proposal.yaml").read_text(encoding="utf-8"))
     fam_of = {n: k for k, v in prop.items() for n in v["from"]}
     rows = defaultdict(list)
     for f in sorted((ROOT / "pipeline/out/rules").glob("*/p*.json")):

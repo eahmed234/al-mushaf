@@ -14,7 +14,7 @@ import html
 import json
 from pathlib import Path
 
-import yaml
+from mushaf_data import yamlio
 
 from mushaf_data.paths import BUILD, ROOT
 
@@ -84,7 +84,7 @@ def grid(ruwat: dict, label: dict) -> str:
 
 def main():
     sections, n = [], 0
-    sort = yaml.safe_load((ROOT / "pipeline/open_sort.yaml").read_text(encoding="utf-8"))
+    sort = yamlio.safe_load((ROOT / "pipeline/open_sort.yaml").read_text(encoding="utf-8"))
     pol, ans = sort["policies"], sort.get("answers") or {}
     items = "".join(f'<article class="rule open" id="policy-{esc(k)}" data-id="policy:{esc(k)}"><p class="q">{linked(p["q"])}</p>'
                     + (f'<p class="note"><b>Answered:</b> {esc(ans["policy:" + k])}</p>' if "policy:" + k in ans else "")
@@ -94,7 +94,7 @@ def main():
                     f'<span class="ftarget">{len(pol)} أسئلة، كل منها يحسم عدة أبواب</span><span class="fcount"></span></summary>{items}</details>')
     n += len(pol)
     for f in sorted((ROOT / "data/usul").glob("*.yaml")):
-        t = yaml.safe_load(f.read_text(encoding="utf-8"))
+        t = yamlio.safe_load(f.read_text(encoding="utf-8"))
         cat = t.get("category", f.stem)
         wf = ROOT / "pipeline/work/unify" / f"{f.stem}.json"
         src = json.loads(wf.read_text(encoding="utf-8")) if wf.exists() else {"head": {}}
