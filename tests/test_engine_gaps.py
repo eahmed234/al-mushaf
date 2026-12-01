@@ -10,15 +10,10 @@ import copy
 import unittest
 from unittest import mock
 
-from mushaf_data import api, usul, usul_tables
+from mushaf_data import usul, usul_tables
 
+from .engine_gaps_kfgqpc import without
 from .needs import sources
-
-
-def without(cat):
-    """The engine as it was before a category existed: its occurrences dropped before the transforms."""
-    real = api.apply
-    return mock.patch.object(api, "apply", lambda ws, occs, ch: real(ws, [o for o in occs if o.cat != cat], ch))
 
 
 def read(words, choice):
@@ -416,158 +411,6 @@ class MutaqaribaynSusi(unittest.TestCase):
         self.assertEqual(list(p["susi"]["idgham_kabir"]["wujuh"]), ["idgham"])
         self.assertEqual(list(p["susi"]["idgham_kabir_mim"]["wujuh"]), ["ikhfa_mim"])
         self.assertEqual(list(p["duri_abuamr"]["idgham_kabir"]["wujuh"]), ["izhar"])
-
-
-@sources
-class AgainstKFGQPC(unittest.TestCase):
-    """The KFGQPC check over al-Baqarah for the rāwīs each rule closes, with the rule planted out."""
-
-    @classmethod
-    def setUpClass(cls):
-        from mushaf_data.api import Mushaf
-        cls.m = Mushaf(farsh="books")
-
-    def diffs(self, rawi, surah=2):
-        from checks.api import check
-        r = check(rawi, surah, self.m)
-        return {x[1] for x in r["rows"]}
-
-    def test_naql_word_vowel(self):
-        self.assertNotIn("2:33:9", self.diffs("warsh"))
-        with mock.patch.object(usul, "_sakin_takes", lambda w, v: w):  # planted: the vowel never moves
-            self.assertIn("2:33:9", self.diffs("warsh"))
-
-    def test_silah_mim_not_on_kam(self):
-        self.assertNotIn("2:211:4", self.diffs("bazzi"))
-        real = api.detect
-
-        def old(ws, stop=None):  # planted: the old detector took any mīm after a kāf
-            return real(ws, stop) + [usul.Occ("silah_mim", "2:211:4", "2:211:5")]
-        with mock.patch.object(api, "detect", old):
-            self.assertIn("2:211:4", self.diffs("bazzi"))
-
-    def test_ha_mim_jam_kasr_of_the_mim(self):
-        self.assertNotIn("2:61:38", self.diffs("duri_abuamr"))
-        with without("mim_jam_sakin"):  # planted: the engine has no such category
-            self.assertIn("2:61:38", self.diffs("duri_abuamr"))
-
-    def test_idgham_kabir_keeps_the_tanwin(self):
-        self.assertNotIn("2:79:1", self.diffs("susi"))
-        real = api.detect
-
-        def old(ws, stop=None):  # planted: the old detector took a tanwīn's letter for a mudgham
-            return real(ws, stop) + [usul.Occ("idgham_kabir", "2:79:1", "2:79:2")]
-        with mock.patch.object(api, "detect", old):
-            self.assertIn("2:79:1", self.diffs("susi"))
-
-    def test_ya_idafa_opened_before_a_hamzah_waslah(self):
-        self.assertNotIn("2:125:18", self.diffs("bazzi"))  # بَيۡتِي: sukūn, against Ḥafṣ's opened yāʾ
-        with mock.patch.object(usul_tables, "listed_cats", lambda s: []):  # planted: no listed places
-            self.assertIn("2:125:18", self.diffs("bazzi"))
-
-    def test_ya_idafa_rows_before_hamzat_waṣl_with_lam(self):
-        """2:124:18 عَهۡدِي: Shuʿbah opens the yāʾ (wafi 189); his row once read as Ḥafṣ's own sukūn."""
-        self.assertNotIn("2:124:18", self.diffs("shuba"))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"sukun": ["planted"]} if (r, s) == ("shuba", "2:124:18") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Shuʿbah given Ḥafṣ's sukūn
-            self.assertIn("2:124:18", self.diffs("shuba"))
-
-    def test_ya_idafa_nafi_alone_opens_before_hamzat_qat_maksurah(self):
-        """3:52:8 أَنصَارِيٓ إِلَى: Nāfiʿ alone opens it (wafi 188); Abū ʿAmr is sākin."""
-        self.assertNotIn("3:52:8", self.diffs("duri_abuamr", 3))
-        self.assertNotIn("3:52:8", self.diffs("warsh", 3))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"opened": ["planted"]} if (r, s) == ("duri_abuamr", "3:52:8") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Abū ʿAmr given the fatḥ
-            self.assertIn("3:52:8", self.diffs("duri_abuamr", 3))
-
-    def test_ya_idafa_ibn_amr_and_hafs_open_at_the_listed_places(self):
-        """5:28:9 يَدِيَ إِلَيۡكَ: Ḥafṣ opens it (wafi 188) and his yāʾ comes from the listed entry, not from a spine reading."""
-        self.assertNotIn("5:28:9", self.diffs("hafs", 5))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"sukun": ["planted"]} if (r, s) == ("hafs", "5:28:9") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):
-            self.assertIn("5:28:9", self.diffs("hafs", 5))
-
-    def test_iltiqa_sakinayn_damm_before_hamzat_wasl(self):
-        """2:173:13 فَمَنِ ٱضۡطُرَّ: Nāfiʿ and Ibn Kathīr give the first sākin ḍamm (wafi 214); 4:66:8 أَوِ: Abū ʿAmr too (wafi 216)."""
-        for r in ("warsh", "qalun", "bazzi", "qunbul"):
-            self.assertNotIn("2:173:13", self.diffs(r))
-        self.assertNotIn("4:66:8", self.diffs("duri_abuamr", 4))
-        self.assertNotIn("4:66:8", self.diffs("susi", 4))
-        self.assertNotIn("2:173:13", self.diffs("hafs"))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"kasr": ["planted"]} if (r, s) == ("warsh", "2:173:13") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Warsh given the wrong vowel
-            self.assertIn("2:173:13", self.diffs("warsh"))
-        with without("iltiqa_sakinayn"):  # planted: no such category
-            self.assertIn("2:173:13", self.diffs("qalun"))
-        with without("iltiqa_sakinayn_aw"):
-            self.assertIn("4:66:8", self.diffs("susi", 4))
-
-    def test_iltiqa_sakinayn_tanwin_is_a_checked_feature(self):
-        """4:49:14 فَتِيلًا ٱنظُرۡ: the tanwīn's ḍamm (Nāfiʿ, wafi 216) is a feature, the text unchanged; KFGQPC's Warsh prints it on the
-        next word's alif (اُ۟نظُرْ), and the check reads it there (Eisa 2026-12-01). Ḥafṣ and al-Bazzī print no vowel: not compared."""
-        from checks.api import check
-        w = self.m.read("warsh", "4:49", stop=False)[13]
-        self.assertEqual((w.slot, w.text), ("4:49:14", w.hafs))
-        self.assertEqual([(r.cat, r.chosen, r.text_visible) for r in w.rules], [("iltiqa_sakinayn_tanwin", "damm", False)])
-        tested = {r: [(t[1], t[4]) for t in check(r, 4, self.m)["tanwin"] if t[1] == "4:49:14"] for r in ("warsh", "qalun", "susi", "hafs", "bazzi")}
-        self.assertEqual(tested, {"warsh": [("4:49:14", "damm")], "qalun": [("4:49:14", "damm")], "susi": [("4:49:14", "kasr")],
-                                  "hafs": [], "bazzi": []})
-        self.assertNotIn("4:50:1", self.diffs("warsh", 4))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"kasr": ["planted"]} if (r, s) == ("warsh", "4:49:14") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Warsh given kasr
-            self.assertIn("4:50:1", self.diffs("warsh", 4))
-        plant = lambda r, c, s: {"damm": ["planted"]} if (r, s) == ("susi", "4:49:14") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: al-Sūsī given ḍamm
-            self.assertIn("4:50:1", self.diffs("susi", 4))
-
-    def test_mutaqaribayn_across_two_words(self):
-        """2:30:22 لَكَ قَالَ ... al-Sūsī's pairs from wafi 61-64 (3:185:11 زُحۡزِحَ عَنِ, 2:35:10 حَيۡثُ شِئۡتُمَا, 2:200:14 يَقُولُ رَبَّنَآ)."""
-        for slot, s in (("3:185:11", 3), ("2:35:10", 2), ("2:200:14", 2), ("2:30:22", 2)):
-            self.assertNotIn(slot, self.diffs("susi", s))
-        real = api.detect
-
-        def old(ws, stop=None):  # planted: the engine without the table's pairs (only the same-letter rule)
-            return [o for o in real(ws, stop) if o.word not in ("3:185:11", "2:35:10", "2:200:14", "2:30:22")]
-        with mock.patch.object(api, "detect", old):
-            self.assertIn("2:35:10", self.diffs("susi", 2))
-            self.assertIn("3:185:11", self.diffs("susi", 3))
-
-    def test_mutaqaribayn_pairs_come_from_the_table(self):
-        self.assertNotIn("2:35:10", self.diffs("susi", 2))
-        t = copy.deepcopy(usul_tables.tables())
-        t["idgham_kabir"]["mutaqaribayn"]["letters"] = [r for r in t["idgham_kabir"]["mutaqaribayn"]["letters"] if r["first"] != "ث"]
-        with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: ث's row cut from the table
-            self.assertIn("2:35:10", self.diffs("susi", 2))
-
-    def test_silah_before_an_idgham(self):
-        """2:249:31 جَاوَزَهُۥ هُوَ: KFGQPC's al-Sūsī prints جَاوَزَه (the table's `silah`: wafi 53, ghayth-1 40, budur 53)."""
-        self.assertNotIn("2:249:31", self.diffs("susi", 2))
-        self.assertNotIn("2:249:31", self.diffs("duri_abuamr", 2))  # al-Dūrī: iẓhār, the ṣilah stays (جَاوَزَهُۥ)
-        t = copy.deepcopy(usul_tables.tables())
-        t["idgham_kabir"].pop("silah")
-        with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: the rule cut from the table
-            self.assertIn("2:249:31", self.diffs("susi", 2))
-
-    def test_mutaqaribayn_stops(self):
-        """The shaddah stop (wafi 60: أشد ذكرا) and the addressee's tāʾ stop come from the table (a tanwīn is no vowel, so it stops by itself)."""
-        def with_stops(drop):
-            t = copy.deepcopy(usul_tables.tables())
-            m = t["idgham_kabir"]["mutaqaribayn"]
-            m["stops"] = [x for x in m["stops"] if x["id"] != drop]
-            return mock.patch.object(usul_tables, "tables", lambda: t)
-        W = [("2:1:1", "أَشَدَّ"), ("2:1:2", "ذِكۡرٗا")]
-        self.assertEqual([o.cat for o in usul.detect(W)], [])
-        with with_stops("shadda"):  # planted: the shaddah stop cut from the table
-            self.assertIn("idgham_kabir", [o.cat for o in usul.detect(W)])
-        W = [("2:1:1", "كُنتَ"), ("2:1:2", "ثَاوِيٗا")]
-        self.assertEqual([o.cat for o in usul.detect(W)], [])
-        with with_stops("taa_mukhatab"):
-            self.assertIn("idgham_kabir", [o.cat for o in usul.detect(W)])
 
 
 if __name__ == "__main__":

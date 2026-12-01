@@ -16,6 +16,8 @@ words). KFGQPC reads one wajh throughout, which the single switches cover.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import dataclasses
 import difflib
 import os
 import re
@@ -71,7 +73,32 @@ def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> li
     return out
 
 
+@contextlib.contextmanager
+def _occs_once(m: Mushaf):
+    """For one check: the engine's detection (Mushaf._occs) run once per word list and stop, not once per
+    reading (a sūrah's default, each single switch, Ḥafṣ's words and the tanwīn features all detect on the
+    same words). Each call gets fresh copies of the occurrences, since a reading sets their `key`; nothing
+    is kept after the check, so a patch made between checks is always seen (build/fast_tests.md)."""
+    real, seen = m._occs, {}
+
+    def occs(rawi, ws, stop):
+        k = (rawi, tuple(ws), stop)
+        if k not in seen:
+            seen[k] = real(rawi, ws, stop)
+        return [dataclasses.replace(o) for o in seen[k]]
+    m._occs = occs
+    try:
+        yield
+    finally:
+        del m._occs
+
+
 def check(rawi: str, surah: int, m: Mushaf) -> dict:
+    with _occs_once(m):
+        return _check(rawi, surah, m)
+
+
+def _check(rawi: str, surah: int, m: Mushaf) -> dict:
     ref = str(surah)
     cand = candidates(m, rawi, ref)
     slots = [s for s in cand if not (surah == 1 and rawi in UNNUMBERED_BASMALAH and s in BASMALAH)]  # their count

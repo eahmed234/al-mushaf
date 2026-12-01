@@ -192,9 +192,18 @@ Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 
 ```bash
 python3 -m unittest                                 # everything, one process (about 2½ minutes); skips what isn't set up
-python3 tools/test.py                               # the same tests, one process per module across the cores (about a minute); -j N, or module names
+python3 tools/test.py                               # the same tests, one process per module across the cores (under a minute); run before finishing
+python3 tools/test.py --changed                     # between edits: only the modules the changed files reach (--dry: which, and why)
+python3 tools/test.py -k engine_gaps -k futuh       # only the modules whose name contains one of these; or name them: test_api test_farsh
 python3 -m unittest tests.test_data tests.test_engine   # the data and the engine alone (seconds)
 ```
+
+`--changed` maps each file `git status` shows to the test modules that import it (a test module to
+itself; docs, `build/`, README and STATUS to none) and runs everything when it can't be sure: any
+change under `data/`, `sources/` or `tools/`, or a Python file no test imports. It is for between
+edits; the full `python3 tools/test.py` is what a session runs before it finishes. The runner reads
+the Ḥafṣ spine once and forks each module's process from there (`--isolated`: a fresh interpreter
+per module); `-j N` caps the processes. Where the time goes: `build/fast_tests.md`.
 
 Each test has a twin that plants an error (a wrong profile row, a missing constraint, a changed
 word, a broken waqf rule, shuffled lists) and checks that it's caught. Tests that need

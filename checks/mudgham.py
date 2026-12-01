@@ -181,15 +181,20 @@ def _akeys(w: str) -> frozenset:
     return frozenset({akey(x) for x in forms} | {akey(x.replace("\u0670", "")) for x in forms})
 
 
+@lru_cache(maxsize=None)
+def _tok_keys(tok: str) -> tuple[str, str]:
+    """A book word's skeleton and alif key (pure functions of the word; find_all asks for them once per candidate place)."""
+    return skel(tok), akey(tok)
+
+
 def _same(tok: str, hafs_word: str) -> bool:
     """The book's word is the Ḥafṣ word (pipeline.anchor's skeleton, a prefix allowed); a word of three letters or fewer must also
     have the alif key (قال is not قُل, له not ٱللَّه, فيه not فِيهَا)."""
-    t = skel(tok)
+    t, a = _tok_keys(tok)
     if not t or not any(same(t, k) for k in _wskels(hafs_word)):
         return False
     if len(t) > 3:
         return True
-    a = akey(tok)
     return any(_short_same(a, k) or _short_same(a.rstrip("يى"), k.rstrip("يى")) for k in _akeys(hafs_word))
 
 
