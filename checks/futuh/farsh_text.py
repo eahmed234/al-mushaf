@@ -120,6 +120,21 @@ def same(text: str, form: str, last: bool) -> bool:
     return not differs(prep(text), prep(form), final=not last)
 
 
+def strict_same(a: str, b: str, last: bool) -> bool:
+    """No farsh difference, by mushaf_data.diff without folding a shadda away (`same` excuses any
+    shadda as idghām, so تُفۡتَحُ / تُفَتَّحُ would be one). Only a first letter's shadda, the idghām of
+    the word before, is set aside. (Moved here from farsh_futuh, unchanged, 2026-12-01.) It still
+    folds any vowel next to a hamzah as "hamz" (شَنۡـَٔانُ / شَنَـَٔانُ are one): checks.futuh.footnote_pilot
+    adds the vowel-aware key (checks.kfgqpc.key) on top."""
+    from mushaf_data.diff import classify
+    from mushaf_data.text import drop_shadda_first
+    for x, y in ((a, b), (drop_shadda_first(a), drop_shadda_first(b))):
+        kinds, residue = classify(prep(x), prep(y))
+        if not residue and (last or "final_vowel" not in kinds or {"silah", "idgham"} & kinds):
+            return True
+    return False
+
+
 def judge(texts: list[str], forms: set[tuple[str, bool]], maybe: dict | None = None) -> str:
     """`maybe`: {row id: forms} of the rows that may name him, used only when no row surely does."""
     if not texts:

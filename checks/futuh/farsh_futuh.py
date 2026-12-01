@@ -36,24 +36,10 @@ from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import words
 
 from . import fill as F
-from .farsh_text import same as farsh_same
+from .farsh_text import same as farsh_same, strict_same  # noqa: F401 (moved there 2026-12-01; this file is frozen)
 from .footnotes import entries as fn_entries, surah_rows
 
 OUT = DATA / "farsh_futuh"
-
-
-def strict_same(a: str, b: str, last: bool) -> bool:
-    """No farsh difference, by mushaf_data.diff without folding a shadda away (farsh_text.same
-    excuses any shadda as idghām, so تُفۡتَحُ / تُفَتَّحُ would be one). Only a first letter's shadda,
-    the idghām of the word before, is set aside."""
-    from mushaf_data.diff import classify
-    from mushaf_data.text import drop_shadda_first
-    from ..farsh import prep
-    for x, y in ((a, b), (drop_shadda_first(a), drop_shadda_first(b))):
-        kinds, residue = classify(prep(x), prep(y))
-        if not residue and (last or "final_vowel" not in kinds or {"silah", "idgham"} & kinds):
-            return True
-    return False
 
 
 def cluster(forms: list[tuple[str, bool]]) -> list[list[tuple[str, bool]]]:

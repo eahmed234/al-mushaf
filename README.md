@@ -144,9 +144,10 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `futuh/readings.py` | `check()`: every row/rāwī pair reproduced? label features, extra readings |
 | `futuh/review.py` | extra readings and misses, for review |
 | `futuh/footnotes.py` | al-Futūḥ's farsh per place from its footnotes ("تفصيل المقطع: (W) قرأها X …، والباقون …") and the row labels that state a reading; verses cut off, problems reported |
-| `futuh/fill.py` | fills each row with every rāwī whose wujūh (uṣūl by the engine, farsh from al-Futūḥ) print it with its stated features (Eisa's label rulings 1-3) |
+| `futuh/fill.py` | **frozen** (2026-12-01: al-Futūḥ's rows are a test only): fills each row with every rāwī whose wujūh (uṣūl by the engine, farsh from al-Futūḥ) print it with its stated features (Eisa's label rulings 1-3) |
 | `futuh/fill_check.py` | the filler against the books' farsh text (1-6), pair by pair with `farsh_text` |
-| `futuh/farsh_futuh.py` | farsh from al-Futūḥ alone (7-114): per place, the twenty by the word its filled rows print; `--write` → `data/farsh_futuh/` |
+| `futuh/farsh_futuh.py` | **frozen** (2026-12-01): farsh from al-Futūḥ alone, per place, the twenty by the word its filled rows print; made `data/farsh_futuh/` (7-9, provisional). Not to be run on more sūrahs: the books are the farsh of record |
+| `futuh/footnote_pilot.py` | al-Futūḥ's footnotes (and the row labels that state a reading) against the books' farsh text, per (place, rāwī), with no rows filled; vowel-aware; `build/footnote_pilot_*.md` |
 | `waqf.py` | the waqf chapter against every waqf form in al-Futūḥ vols 1–6 |
 | `kfgqpc.py` | generation against KFGQPC's eight riwāyāt, word by word |
 | `farsh.py` | the farsh table against KFGQPC (and al-Futūḥ's rows); `--report` lists the disagreements |
@@ -164,6 +165,7 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `score.py` | a run against the gold set: recall, precision, what was missed and what was added |
 | `sheet.py` | the review sheet: each page's rows beside the page image, ✓/✗ marks back as JSON |
 | `farsh.py` | farsh rows → `data/farsh/SSS.yaml`: places, options, coverage of the twenty |
+| `coverage.py` | every matn verse (and every "قرأ …" statement) of al-Wāfī's / al-Īḍāḥ's chapters whose commentary produced no kept row, or whose rows `farsh_books` places nowhere; `build/coverage_*.md` |
 
 Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 
@@ -178,7 +180,7 @@ Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 | `place_wujuh.yaml` | wujūh tied to one place |
 | `corrections/futuh_print_errors.yaml` | al-Futūḥ print errors Eisa confirmed, corrected on load |
 | `farsh/SSS.yaml` | farsh per surah: places, options (readers, khulf, the book's words, page), status |
-| `farsh_futuh/SSS.yaml` | farsh of sūrahs 7- from al-Futūḥ alone: per place, the twenty grouped by the printed word (`checks.futuh.farsh_futuh`) |
+| `farsh_futuh/SSS.yaml` | **provisional**: farsh of sūrahs 7-9 from al-Futūḥ alone (`checks.futuh.farsh_futuh`), deleted when the books reach those sūrahs |
 | `readers.yaml` | how the books name the twenty (qurrāʾ, ruwāt, al-Budūr's groups from its p. 11) |
 
 ### `tools/`
@@ -207,6 +209,8 @@ python3 -m checks.waqf                                     # waqf chapter vs al-
 python3 -m checks.kfgqpc                                   # vs KFGQPC's eight riwāyāt: 2,047/2,056
 python3 -m mushaf_data.occurrences                         # imālah lists vs detectors: 171/175 tied
 python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,115 of 1,320 engine places listed, 12 listed missed
+python3 -m checks.futuh.footnote_pilot --surah 1 2 3 4 5 6 # al-Futūḥ's footnotes vs the books' farsh, per (place, rāwī)
+python3 -m pipeline.coverage                               # matn verses / statements of the farsh chapters with no row (--rows rules: the uṣūl chapters)
 python3 -m mushaf_data.profiles                            # the profile table, expanded
 PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profiles   # review sheet (HTML)
 ```
@@ -227,7 +231,10 @@ PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profil
 
 ## What comes next
 
-The plan is [`docs/05-data-layer-plan.md`](docs/05-data-layer-plan.md). In short, from `spike/REPORT.md` and `docs/04-scope-decisions.md`:
+The running order is [`STATUS.md`](STATUS.md) ("Next steps"). Since 2026-12-01 the farsh of record for every sūrah is the
+books (al-Wāfī and al-Īḍāḥ, extracted chapter by chapter), with al-Futūḥ's footnotes as the second reading and its rows a
+test only; the route of 2026-11-28 (farsh for 7-114 from al-Futūḥ's rows) is superseded. The plan the milestones come from
+is [`docs/05-data-layer-plan.md`](docs/05-data-layer-plan.md). In short, from `spike/REPORT.md` and `docs/04-scope-decisions.md`:
 
 1. **Build the data layer apart from the spike**, sources first: farsh from al-Budūr and the farsh
    chapters (not from al-Futūḥ's rows), occurrence tables per category from the books' lists

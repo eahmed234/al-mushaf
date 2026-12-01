@@ -256,8 +256,8 @@ def statements(it: Item) -> None:
 
 
 def groups(it: Item) -> list[dict]:
-    """The item's statements as reader groups: {readers, maybe, khulf, desc, word}. "والباقون" is
-    every rāwī no other statement names (nor may name)."""
+    """The item's statements as reader groups: {readers, maybe, khulf, desc, word, rest}. "والباقون"
+    (`rest`) is every rāwī no other statement names (nor may name)."""
     out = []
     named = set()
     maybe = set()
@@ -281,7 +281,8 @@ def groups(it: Item) -> list[dict]:
             readers = set(st["named"])
             mb = set(st.get("maybe", []))
         out.append({"readers": sorted(readers), "maybe": sorted(mb), "khulf": sorted(st["khulf"]),
-                    "desc": st["desc"], "word": st["word"], "words": st.get("words") or []})
+                    "desc": st["desc"], "word": st["word"], "words": st.get("words") or [],
+                    "rest": bool(st.get("rest"))})
     # "ولقالون الخلف" after a statement: he reads with it and (khulf) with the group he'd be in otherwise
     k = -1
     for st in it.statements:
