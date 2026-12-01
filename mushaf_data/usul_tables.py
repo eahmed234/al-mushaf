@@ -27,7 +27,7 @@ from . import yamlio
 from .paths import DATA
 from .cases import SUBCATS
 from .ruwat import RUWAT
-from .usul import WUJUH, YA_IDAFA
+from .usul import ILTIQA, WUJUH, YA_IDAFA
 
 DIR = DATA / "usul"
 CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; Warsh's condition for the rāʾ
@@ -35,9 +35,10 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
+ENGINE_ONLY = {"idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
                "ha_jam_sakin_yaa": ("ha_mim_jam", 4), "ha_jam_sakin_kasra": ("ha_mim_jam", 5), "mim_jam_sakin": ("ha_mim_jam", 3),
-               **{c: ("ya_idafa", k) for k, c in enumerate(YA_IDAFA)}}
+               **{c: ("ya_idafa", k) for k, c in enumerate(YA_IDAFA)},
+               **{c: ("iltiqa_sakinayn", k) for k, c in enumerate(ILTIQA)}}
 
 
 @lru_cache(maxsize=1)

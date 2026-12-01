@@ -138,6 +138,137 @@ def _yaqub_ha(cls: list[str]) -> int | None:
             return k
     return None
 
+# Iltiqāʾ al-sākinayn (data/usul/iltiqa_sakinayn.yaml, wafi 213-216): a word's final sākin, before a hamzat waṣl that
+# opens with ḍamm. Ḥafṣ reads kasr there (a letter) or his tanwīn, so the detector finds the place from his text.
+ILTIQA = ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw", "iltiqa_sakinayn_qul")
+
+
+def _sakin_stems() -> set[str]:
+    """The words of the Ḥafṣ text that end in a sākin or bare letter, as (letters up to the last, with their marks) + the last
+    letter. A word ending in a kasrah is a first sākin only if the same word is written elsewhere without a vowel on its last
+    letter (قُلِ ← قُلۡ, أَنِ ← أَن): the kasrah of a noun's case ending or of a pronoun (يَٰقَوۡمِ, لِأَهۡلِهِ) is not."""
+    global _STEMS
+    if _STEMS is None:
+        from . import spine
+        _STEMS = set()
+        for w in spine.words().values():
+            cl = [c for c in (_core(c) for c in clusters(w)) if c]
+            if cl and not set(cl[-1][1:]) & (VOWELS | {SHADDA}) and cl[-1][0] not in "\u0627\u0649":
+                _STEMS.add("".join(cl[:-1]) + cl[-1][0])
+    return _STEMS
+
+
+_STEMS: set[str] | None = None
+
+
+def _iltiqa_arid() -> set[str]:
+    """The second words the table names as ʿāriḍ ḍamm (wafi 215: امشوا, اقضوا, اتقوا, امرؤ, اسمه, ابن): kasr for all, no place."""
+    from .usul_tables import tables
+    out = set()
+    for e in tables().get("iltiqa_sakinayn", {}).get("listed") or []:
+        if str(e.get("case", "")).startswith("the ḍamm of the third letter is ʿāriḍ"):
+            out |= {w.split()[-1] for w in e["words"]}
+    return out
+
+
+def _iltiqa(cls: list[str], nw: str) -> str | None:
+    """The category of a first sākin before the next word `nw`, else None. The next word must open with a hamzat waṣl
+    (ٱ) that takes ḍamm at the start and whose third letter has a lāzim ḍamm (wafi 214): the first two letters are a
+    sākin and the third has ḍamm, the article (ٱلۡ, ٱ + a shaddah) is not one (wafi 215: its hamzah opens with fatḥ), and an
+    ʿāriḍ ḍamm is not one: the case vowel of a noun (the third letter ends the word, or only a pronoun or a hamzah follows:
+    ٱبۡنُ, ٱسۡمُهُۥ, ٱمۡرُؤٌ) or a dropped yāʾ (the table's ʿāriḍ words: ٱمۡشُواْ, ٱقۡضُوٓاْ)."""
+    if not nw.startswith("\u0671"):
+        return None
+    ncl = [c for c in (_core(c) for c in clusters(nw)) if c]
+    if len(ncl) < 4 or set(ncl[1][1:]) & (VOWELS | {SHADDA}) or ncl[1][0] == "\u0644" or DAMMA not in ncl[2]:
+        return None
+    rest = ncl[3:]
+    if (rest[0][0] == "\u0647" and len(rest) <= 2) or rest[0][0] in "\u0621\u0623\u0624\u0626\u0625":
+        return None  # the third letter's ḍamm follows the word's iʿrāb or its hamzah's vowel
+    if _plain(nw) in _iltiqa_arid():
+        return None
+    last = cls[-1]
+    tanwin = bool(set(last[1:]) & TANWIN) or (last[0] in "\u0627\u0649" and len(cls) > 1 and bool(set(cls[-2][1:]) & TANWIN))
+    if tanwin:
+        return "iltiqa_sakinayn_tanwin"
+    if KASRA in last and "".join(cls[:-1]) + last[0] in _sakin_stems():
+        return {"\u0627\u0648": "iltiqa_sakinayn_aw", "\u0642\u0644": "iltiqa_sakinayn_qul"}.get(_plain("".join(cls)), "iltiqa_sakinayn")
+    return None
+
+# Al-Sūsī's idghām of the mutaqāribayn across two words (data/usul/idgham_kabir.yaml `mutaqaribayn`, wafi 59-65): the table gives
+# each of the sixteen letters, the letters it merges into, where, what it needs of the letter before it, and the four things
+# that stop it; this reads them. Nothing about a pair is written here.
+def _mutaq_table() -> dict:
+    from .usul_tables import tables
+    return tables()["idgham_kabir"].get("mutaqaribayn") or {}
+
+
+def _mutaq_places() -> set[str]:
+    """The slots of the table's listed entries that give al-Sūsī idghām (the places a `places` letter is read at: both words)."""
+    from .usul_tables import tables
+    out = set()
+    for e in tables()["idgham_kabir"].get("listed") or []:
+        if "idgham" in (e.get("ruwat") or {}).get("susi", []) and \
+                str(e.get("case", "")).startswith(("mutaqāribayn", "mīm after", "mithlayn inside", "qāf before")):
+            out |= set(e.get("places") or [])
+    return out
+
+
+def _vowelled(cl: str) -> bool:
+    return bool(set(cl[1:]) & (VOWELS | {SHADDA}))
+
+
+def _word_pair(wid: str, cls: list[str]) -> int | None:
+    """The index of the first letter of two merging inside one word (the table's `in_word`: مناسككم, خلقكم), else None."""
+    rows = _mutaq_table().get("in_word") or []
+    for k in range(1, len(cls) - 1):
+        a, b = cls[k], cls[k + 1]
+        if not (set(a[1:]) & {FATHA, DAMMA, KASRA}) or not (set(b[1:]) & {FATHA, DAMMA, KASRA}) or SHADDA in a or DAGGER in a:
+            continue
+        for row in rows:
+            if row["first"] != a[0] or b[0] not in row["into"]:
+                continue
+            if row["scope"] == "places" and wid not in _mutaq_places():
+                continue
+            if row.get("follows") == "mim_jam" and not (k + 2 == len(cls) - 1 and cls[k + 2][0] == "\u0645"):
+                continue
+            prev = cls[k - 1]
+            if "prev_vowelled" in row.get("needs", []) and (not set(prev[1:]) & {FATHA, DAMMA, KASRA} or DAGGER in prev):
+                continue
+            return k
+    return None
+
+
+def _mutaqarib(wid: str, nid: str | None, w: str, cls: list[str], ncl: list[str]) -> str | None:
+    """The engine category when the word's last letter merges into the next word's first (al-Sūsī), else None."""
+    tab = _mutaq_table()
+    last, first = cls[-1], ncl[0]
+    if not tab or not set(last[1:]) & {FATHA, DAMMA, KASRA} or not set(first[1:]) & {FATHA, DAMMA, KASRA}:
+        return None  # both letters must be vowelled (wafi 54)
+    stops = {x["id"] for x in tab["stops"]}
+    if ("tanwin" in stops and set(last[1:]) & TANWIN) or ("shadda" in stops and SHADDA in last):
+        return None
+    l1, l2 = "ت" if last[0] == "ة" else last[0], first[0]
+    prev = cls[-2] if len(cls) > 1 else ""
+    # a sākin, a madd letter (a dagger alif too: عِمۡرَٰنَ) or the start of the word
+    sakin_before = not prev or not set(prev[1:]) & {FATHA, DAMMA, KASRA} or DAGGER in prev
+    # the tāʾ of the speaker or the addressee (a pronoun: after a sākin consonant, كنت جئت لبثت): not merged (wafi 60)
+    if "taa_mukhatab" in stops and l1 == "ت" and last[0] == "ت" and prev and sakin_before and prev[0] not in "اوىي":
+        return None
+    word = re.sub("^[وف]", "", _plain(w))
+    for row in tab["letters"]:
+        if row["first"] != l1 or l2 not in row["into"]:
+            continue
+        if row["scope"] == "places" and not (wid in _mutaq_places() and nid in _mutaq_places()):
+            continue
+        free = any((("into" not in x or l2 in x["into"]) and ("word" not in x or x["word"] == word)) for x in row.get("except") or [])
+        for need in row.get("needs") or []:
+            if not free and ((need == "prev_vowelled" and sakin_before) or
+                             (need == "not_fatha_after_sakin" and sakin_before and FATHA in last)):
+                return None
+        return {"ikhfa_mim": "idgham_kabir_mim"}.get(row.get("kind"), "idgham_kabir")
+    return None
+
 
 def _detect(words: list[tuple[str, str]]) -> list[Occ]:
     out: list[Occ] = []
@@ -177,6 +308,9 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         # sākin yāʾ, before a mutaḥarrik; not the three words (their own case), not before a hamzat waṣl (cases 3, 4)
         if _yaqub_ha(cls) is not None and not HA_YAA.match(_plain(w)) and not (nw and nw.startswith("\u0671")):
             out.append(Occ("ha_jam_yaqub", wid, nid))
+        # iltiqāʾ al-sākinayn: the final sākin before a hamzat waṣl that opens with ḍamm
+        if nw and (ik := _iltiqa(cls, nw)):
+            out.append(Occ(ik, wid, nid))
         # silah of the pronoun ha' after a sakin (here: after a long vowel letter)
         if last[0] == "ه" and (KASRA in last or DAMMA in last) and len(cls) >= 2 and cls[-2][0] in "يوا" \
                 and not set(cls[-2][1:]) & VOWELS and nw and not nw.startswith("ٱ"):
@@ -198,8 +332,12 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             # (not on a first letter that carries a tanwīn or a shadda: wafi 54-55, the third and fourth
             # things that stop the idghām, واسع عليم, فتم ميقات)
             if ncl and last[0] == ncl[0][0] and set(last[1:]) & {FATHA, DAMMA, KASRA} and not set(last[1:]) & TANWIN \
-                    and SHADDA not in last and last[0] not in "اويى":
-                out.append(Occ("idgham_kabir", wid, nid))
+                    and SHADDA not in last and last[0] not in "اى":
+                out.append(Occ("idgham_kabir", wid, nid))  # (a vowelled wāw or yāʾ too: هُوَ وَ, يَأۡتِيَ يَوۡمٞ, wafi 57-58)
+            elif ncl and (kind := _mutaqarib(wid, nid, w, cls, ncl)):
+                out.append(Occ(kind, wid, nid))
+        if _word_pair(wid, cls) is not None:
+            out.append(Occ("idgham_kabir_word", wid, nid))
         # separate letters of a muqatta'ah: every letter carries a maddah or is a bare alif
         if len(cls) >= 2 and all(MADDAH in c or c == "ا" for c in cls) and wid.endswith(":1:1"):
             out.append(Occ("sakt_huruf", wid, nid))
@@ -301,7 +439,12 @@ WUJUH = {
     # yāʾāt al-iḍāfah (data/usul/ya_idafa.yaml): no detector (a yāʾ of the pronoun is told from another
     # by the book's lists, not by letters): the table's listed places give the occurrences (mushaf_data.api)
     **{c: ["opened", "sukun", "dropped"] for c in YA_IDAFA},
+    # iltiqāʾ al-sākinayn (data/usul/iltiqa_sakinayn.yaml): the Ḥafṣ text has kasr, so kasr is first; the four cases are
+    # the table's (a letter, a tanwīn, the wāw of أو, the lām of قل)
+    **{c: ["kasr", "damm"] for c in ILTIQA},
     "idgham_kabir": ["izhar", "idgham"],
+    "idgham_kabir_mim": ["izhar", "ikhfa_mim"],
+    "idgham_kabir_word": ["izhar", "idgham"],  # inside one word (the table's case 3: خلقكم, and مناسككم)  # case 4: the mīm before a bāʾ made sākin and hidden (أعلم بكم)
     "sakt_huruf": ["none", "sakt"],
     "badal": ["qasr", "tawassut", "tul"],
     "ibdal_sakin_waqf": ["tahqiq", "ibdal"],
@@ -445,6 +588,9 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                 k = _yaqub_ha(cls)
                 if k is not None:
                     cls[k] = cls[k].replace(KASRA, DAMMA)
+            elif o.cat in ILTIQA and o.cat != "iltiqa_sakinayn_tanwin" and wj == "damm":
+                k = max(k for k, c in enumerate(cls) if _core(c))  # the final consonant takes ḍamm in place of kasr; a tanwīn is left as it is
+                cls[k] = cls[k].replace(KASRA, DAMMA)
             elif o.cat == "mim_jam_sakin" and wj in ("kasr_mim", "itbaa"):
                 k = _plural_ha(cls)  # the mīm before it takes the hāʾ's vowel (itbāʿ), or a kasrah
                 vowel = KASRA if wj == "kasr_mim" or KASRA in cls[k] else DAMMA
@@ -470,6 +616,11 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                             rest = rest.replace(MADDAH, "")  # the badal's qasr shows once the hamza is gone
                         cls[k + 1] = "ا" + rest  # otherwise the maddah stays (badal)
                         break
+            elif o.cat == "idgham_kabir_word" and wj == "idgham" and (k := _word_pair(wid, cls)) is not None:
+                cls[k] = "".join(c for c in cls[k] if c not in VOWELS)
+                cls[k + 1] = cls[k + 1][0] + SHADDA + cls[k + 1][1:]
+            elif o.cat == "idgham_kabir_mim" and wj == "ikhfa_mim":
+                cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)  # the mīm loses its vowel, no shaddah on the bāʾ
             elif base_cat == "idgham_kabir" and wj == "idgham" and o.nxt:
                 cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)
                 ncl = clusters(text[o.nxt])

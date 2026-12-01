@@ -215,6 +215,8 @@ def apply() -> list[str]:
 
     done += ya_idafa_from_the_page()
     done += ha_mim_jam_split()
+    done += iltiqa_sakinayn_from_the_page()
+    done += mutaqaribayn_from_the_page()
     return done
 
 
@@ -246,6 +248,154 @@ def ha_mim_jam_split() -> list[str]:
             x["case"] = YAQUB_CASE
     save("ha_mim_jam", t)
     return ["ha_mim_jam#0: two cases"]
+
+
+ILTIQA = "iltiqa_sakinayn"
+ILTIQA_CASES = [
+    "the first sākin a letter, before a hamzat waṣl that opens with ḍamm and whose third letter has a lāzim ḍamm "
+    "(فمن اضطر، ولقد استهزئ، وقالت اخرج، أن اعبدوا)",
+    "the first sākin a tanwīn, on the same conditions (محظورا انظر، منيب ادخلوها)",
+    "the wāw of أو, on the same conditions (أو ادعوا، أو انقص)",
+    "the lām of قل, on the same conditions (قل ادعوا)",
+    "the hamzat waṣl opens with fatḥ (the article: إن الحكم، قل الروح، غلبت الروم، كذبت عاد، بلغت الحلقوم): kasr for all",
+    "the ḍamm of the third letter is ʿāriḍ: kasr for all (a dropped yāʾ: أن امشوا، ثم اقضوا؛ the hamzah's own vowel: إن امرؤ؛ "
+    "iʿrāb: بغلام اسمه، عزير ابن؛ the qāf of اتقوا)",
+]
+
+
+def iltiqa_sakinayn_from_the_page() -> list[str]:
+    """Eisa 2026-12-01: iltiqāʾ al-sākinayn, the ḍamm or kasr of a word's final sākin before a hamzat waṣl that opens
+    with ḍamm, is a category of its own. Everything below is read from wafi 213-216 (the matn verses 51-54 with their
+    explanation) and idah 206 (the Durrah's verse and its footnote 3); the table is built here, so a rebuild keeps it."""
+    NAFI, IK, IA, KISAI = ("qalun", "warsh"), ("bazzi", "qunbul"), ("hisham", "ibn_dhakwan"), ("abul_harith", "duri_kisai")
+    HAMZAH, ASIM, ABU_AMR = ("khalaf_an_hamzah", "khallad"), ("shuba", "hafs"), ("duri_abuamr", "susi")
+    ABU_JAAFAR, YAQUB, KHALAF = ("ibn_wardan", "ibn_jammaz"), ("ruways", "rawh"), ("ishaq", "idris")
+    # wafi 214: ḍamm for Nāfiʿ, Ibn Kathīr, Ibn ʿĀmir, al-Kisāʾī; kasr for Ḥamzah, ʿĀṣim, Abū ʿAmr
+    # idah 206: Khalaf ḍamm; Yaʿqūb kasr for قل, ḍamm for أو and kasr elsewhere; Abū Jaʿfar ḍamm from his aṣl (n. 3)
+    damm = [*NAFI, *IK, *IA, *KISAI]
+    kasr = [*HAMZAH, *ASIM, *ABU_AMR]
+    base = {**{r: (["damm"], ["wafi 213", "wafi 214"]) for r in damm}, **{r: (["kasr"], ["wafi 214"]) for r in kasr},
+            **{r: (["damm"], ["idah 206"]) for r in (*ABU_JAAFAR, *KHALAF)}, **{r: (["kasr"], ["idah 206"]) for r in YAQUB}}
+    order = RUWAT
+
+    def case(name, over=None, note=None):
+        rw = {r: {"wujuh": list(w), "cite": list(c)} for r, (w, c) in {**base, **(over or {})}.items()}
+        out = {"case": name, "ruwat": {r: rw[r] for r in order}}
+        if note:
+            out["note"] = note
+        return out
+
+    every = lambda w, *c: {r: ([w], list(c)) for r in RUWAT}  # noqa: E731
+    cases = [
+        case(ILTIQA_CASES[0]),
+        # wafi 216: the tanwīn is Ibn Dhakwān's exception ("بكسره لتنوينه"); no other reader is said to differ
+        case(ILTIQA_CASES[1], {r: (["kasr"], ["wafi 216"]) for r in ("ibn_dhakwan",)},
+             "al-Īḍāḥ speaks of the first sākin without naming the tanwīn, so the Durrah three read as in the first case (idah 206)"),
+        # wafi 216: Abū ʿAmr leaves his aṣl for أو and قل only; idah 206: Yaʿqūb ḍamm in أو
+        case(ILTIQA_CASES[2], {**{r: (["damm"], ["wafi 213", "wafi 216"]) for r in ABU_AMR},
+                               **{r: (["damm"], ["idah 206"]) for r in YAQUB}}),
+        case(ILTIQA_CASES[3], {r: (["damm"], ["wafi 213", "wafi 216"]) for r in ABU_AMR}),
+        # wafi 215: the first condition: a hamzat waṣl that opens with fatḥ gets kasr "باتفاق"
+        {"case": ILTIQA_CASES[4], "ruwat": {r: {"wujuh": ["kasr"], "cite": ["wafi 215"]} for r in order}},
+        # wafi 215: the second condition: an ʿāriḍ ḍamm gets kasr "لجميع القراء"
+        {"case": ILTIQA_CASES[5], "ruwat": {r: {"wujuh": ["kasr"], "cite": ["wafi 215"]} for r in order}},
+    ]
+    listed = [
+        {"words": ["برحمة ادخلوا"], "case": ILTIQA_CASES[1], "ruwat": {"ibn_dhakwan": ["damm", "kasr"]},
+         "cite": ["wafi 216"], "note": "al-Aʿrāf 49: Ibn Dhakwān's tanwīn has both ḍamm and kasr (\"واختلف عنه في موضعين\")"},
+        {"words": ["خبيثة اجتثت"], "case": ILTIQA_CASES[1], "ruwat": {"ibn_dhakwan": ["damm", "kasr"]},
+         "cite": ["wafi 216"], "note": "Ibrāhīm 26: the other of Ibn Dhakwān\u2019s two khulf"},
+        {"words": ["أن امشوا", "ثم اقضوا"], "case": ILTIQA_CASES[5], "ruwat": {r: ["kasr"] for r in RUWAT}, "cite": ["wafi 215"],
+         "note": "the dropped yāʾ: the page gives امشيوا / اقضيوا as the origin"},
+        {"words": ["إن امرؤ", "بغلام اسمه", "عزير ابن", "أن اتقوا"], "case": ILTIQA_CASES[5], "ruwat": {r: ["kasr"] for r in RUWAT},
+         "cite": ["wafi 215"], "note": "the page's other ʿāriḍ kinds (the hamzah's vowel, iʿrāb, the qāf of اتقوا)"},
+    ]
+    wujuh = [{"id": "damm", "ar": "ضم أول الساكنين", "en": "ḍamm of the first sākin"},
+             {"id": "kasr", "ar": "كسر أول الساكنين", "en": "kasr of the first sākin"}]
+    t = {"category": ILTIQA, "what": "Iltiqāʾ al-sākinayn: the ḍamm or kasr of a word's final sākin (a letter, or a tanwīn) before a hamzat waṣl "
+         "that opens with ḍamm, the third letter's ḍamm being lāzim (فمن اضطر، قل ادعوا، أو انقص، ولقد استهزئ).",
+         "wujuh": wujuh, "cases": cases, "listed": listed,
+         "notes": ["wafi 213-216 (matn verses 51-54): the two conditions are the hamzat waṣl's ḍamm at the start and the lāzim ḍamm of the "
+                   "third letter; where either fails the first sākin has kasr for everyone (wafi 215).",
+                   "Ḥafṣ reads kasr everywhere, so the engine finds the places from his text (mushaf_data.usul)."],
+         "questions": [
+             {"id": f"{ILTIQA}#0", "q": "al-Īḍāḥ (idah 206) states the Durrah three's reading of the first sākin without the page's two "
+                                          "conditions or the tanwīn. Do the conditions, and Ibn Dhakwān's kasr of the tanwīn, apply to "
+                                          "Abū Jaʿfar, Yaʿqūb and Khalaf al-ʿĀshir as to the seven (Eisa 2026-11-26: one set of rules)? "
+                                          "Here they do, and the three read ḍamm or kasr in the tanwīn as in a letter.",
+              "from": "idah 206 n. 2, 3; wafi 214-216"},
+             {"id": f"{ILTIQA}#1", "q": "The tanwīn's ḍamm has no written form in the sources here (KFGQPC prints none for the eight), so the "
+                                          "tanwīn case is a choice with the text unchanged. Which sign should the Ibn ʿĀmir / Nāfiʿ text "
+                                          "show on a tanwīn read with ḍamm?", "from": "wafi 214, 216"},
+             {"id": f"{ILTIQA}#2", "q": "wafi 215 names ثم اقضوا among the ʿāriḍ words, but ثُمَّ ends in a mīm with fatḥah in Ḥafṣ's text "
+                                          "(no sākin there). Is it the page's own slip, or a place where a first sākin is read?",
+              "from": "wafi 215"}],
+         "status": "built by pipeline.unify_gaps from wafi 213-216, idah 206"}
+    save(ILTIQA, t)
+    return ["iltiqa_sakinayn: the new table (wafi 213-216, idah 206)"]
+
+
+def mutaqaribayn_from_the_page() -> list[str]:
+    """Eisa 2026-12-01: al-Sūsī's idghām of the mutaqāribayn across two words, read from wafi 59-67. The table's case 2 named
+    "the sixteen letters" but held neither the letters each one merges into nor the stopping conditions; both are now the
+    table's `mutaqaribayn` (the engine reads them: mushaf_data.usul). Each row: the first letter (`first`), the letters it merges
+    into (`into`), where (`scope`: every place, or only the listed places the page names), what the page requires of the letter
+    before it (`needs`: prev_vowelled / not_fatha_after_sakin) and its exceptions, and the page."""
+    t = load("idgham_kabir")
+    ten = list("تسذشضثزصظج")  # wafi 62: the dāl's ten
+    rows = [
+        ("ح", ["ع"], "places", [], [], ["wafi 61"], "al-Nisāʾ... no: Āl ʿImrān 185 only (فمن زحزح عن النار); elsewhere iẓhār (ذبح على النصب، لن نبرح عليه، لا جناح عليكم، المسيح عيسى)"),
+        ("ق", ["ك"], "all", ["prev_vowelled"], [], ["wafi 61"], "not after a sākin (وفوق كل ذي علم)"),
+        ("ك", ["ق"], "all", ["prev_vowelled"], [], ["wafi 61"], "not after a sākin (وتركوك قائما)"),
+        ("ج", ["ت", "ش"], "places", [], [], ["wafi 61"], "ذي المعارج تعرج (70:3-4) and أخرج شطأه (48:29) only"),
+        ("ش", ["س"], "places", [], [], ["wafi 62"], "إلى ذي العرش سبيلا (17:42) only"),
+        ("ض", ["ش"], "places", [], [], ["wafi 62"], "لبعض شأنهم (24:62) only"),
+        ("س", ["ز", "ش"], "places", [], [], ["wafi 62"], "وإذا النفوس زوجت (81:7); الرأس شيبا (19:4) with a khulf"),
+        ("د", ten, "all", ["not_fatha_after_sakin"], [{"into": ["ت"]}], ["wafi 62"],
+         "a dāl with fatḥah after a sākin is not merged (لداود سليمان، بعد ذلك زنيم) except into tāʾ: من بعد ما كاد تزيغ (9:117), بعد توكيدها (16:91)"),
+        ("ت", ["ث", "س", "ذ", "ش", "ض", "ز", "ص", "ظ", "ج", "ط"], "all", [], [], ["wafi 62", "wafi 63"],
+         "the dāl's ten without tāʾ, with ṭāʾ; a tāʾ marbūṭah is the same letter (الملائكة صفا). Khulf at the listed words (wafi 63)"),
+        ("ث", ["ت", "س", "ذ", "ش", "ض"], "all", [], [], ["wafi 63"], "حيث تؤمرون، وورث سليمان، والحرث ذلك، حيث شئتما، حديث ضيف"),
+        ("ذ", ["س", "ص"], "places", [], [], ["wafi 63"], "فاتخذ / واتخذ سبيله (al-Kahf 61, 63); ما اتخذ صاحبة (72:3)"),
+        ("ر", ["ل"], "all", ["not_fatha_after_sakin"], [], ["wafi 64"], "not a fatḥah after a sākin (وافعلوا الخير لعلكم)"),
+        ("ل", ["ر"], "all", ["not_fatha_after_sakin"], [{"word": "قال"}], ["wafi 64"],
+         "not a fatḥah after a sākin (فعصوا رسول ربهم) except قال (قال رب، قال رجلان)"),
+        ("ن", ["ر", "ل"], "all", ["prev_vowelled"], [{"word": "نحن", "into": ["ل"]}], ["wafi 64"],
+         "only after a vowelled letter (يخافون ربهم, أنى يكون له الملك) except نحن (ونحن له مسلمون)"),
+        ("م", ["ب"], "all", ["prev_vowelled"], [], ["wafi 64"], "the mīm made sākin and hidden (ikhfāʾ), only after a vowelled letter (أعلم بكم)"),
+        ("ب", ["م"], "places", [], [], ["wafi 64", "wafi 65"], "يعذب من يشاء only (the five places outside al-Baqarah); not أن يضرب مثلا، سنكتب ما قالوا"),
+    ]
+    stops = [
+        {"id": "tanwin", "ar": "التنوين", "cite": ["wafi 60"], "examples": "نذير لكم، في ظلمات ثلاث، شديد تحسبهم"},
+        {"id": "taa_mukhatab", "ar": "تاء المخاطب", "cite": ["wafi 60"], "examples": "وماكنت ثاويا، فلبثت سنين، خلقت طينا، إذ دخلت جنتك"},
+        {"id": "jazm", "ar": "المجزوم", "cite": ["wafi 60"], "examples": "ولم يؤت سعة من المال (2:247, the only place)"},
+        {"id": "shadda", "ar": "المشدد", "cite": ["wafi 60"], "examples": "أشد ذكرا، الحق كمن هو أعمى، لا يضل ربي، وهم بها، لنؤمنن لك"},
+    ]
+    out = []
+    for first, into, scope, needs, exc, cites, note in rows:
+        r = {"first": first, "into": into, "scope": scope, "cite": cites, "note": note.replace("al-Nisāʾ... no: ", "")}
+        if needs:
+            r["needs"] = needs
+        if exc:
+            r["except"] = exc
+        if first == "م":
+            r["kind"] = "ikhfa_mim"
+        out.append(r)
+    in_word = [  # the same bāb, inside one word: wafi 54 (the kāf into the kāf) and wafi 59 (the qāf into the kāf)
+        {"first": "ك", "into": ["ك"], "scope": "places", "cite": ["wafi 54"], "note": "مناسككم (2:200) and سلككم (74:42) only"},
+        {"first": "ق", "into": ["ك"], "scope": "all", "follows": "mim_jam", "needs": ["prev_vowelled"], "cite": ["wafi 59"],
+         "note": "the qāf into the kāf when a letter with a vowel is before the qāf and a mīm al-jamʿ is after the kāf (يرزقكم، واثقكم، خلقكم); "
+                 "not ميثاقكم (a sākin before the qāf) or نرزقك (no mīm)"},
+        {"first": "ق", "into": ["ك"], "scope": "places", "cite": ["wafi 59", "wafi 60"],
+         "note": "طلقكن (66:5): a nūn takes the mīm's place, with khulf (idghām and iẓhār)"},
+    ]
+    t["mutaqaribayn"] = {
+        "what": "the sixteen letters that al-Sūsī merges into a near letter of the next word (wafi 60: شفا لم تضق نفسا بها رم دوان توى كان ذا حسن سأى "
+                "منه قد جلا), what each merges into, and the four conditions that stop it (wafi 60-61)",
+        "stops": stops, "letters": out, "in_word": in_word,
+        "cite": ["wafi 59", "wafi 60", "wafi 61", "wafi 62", "wafi 63", "wafi 64", "wafi 65"]}
+    save("idgham_kabir", t)
+    return ["idgham_kabir: the sixteen letters, their targets and the four stops (wafi 59-65)"]
 
 
 def ya_idafa_from_the_page() -> list[str]:

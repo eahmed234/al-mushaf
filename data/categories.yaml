@@ -31,6 +31,11 @@ ha_mim_jam:
   - mim_jam_before_sakin
   - ha_before_mim_jam
   note: 'ha_jam and mim_jam_sakin combined (Eisa 2026-11-26: the same letters in the same words)'
+iltiqa_sakinayn:
+  what: 'iltiqāʾ al-sākinayn: the ḍamm or kasr of a word''s final sākin (a letter or a tanwīn) before a hamzat waṣl that opens with ḍamm (فمن اضطر، قل ادعوا، أو انقص)'
+  kind: rule
+  rows: []
+  note: 'a category of its own (Eisa 2026-12-01): al-Wāfī 213-216 states it in the farsh of al-Baqarah; no extraction row names it, so the table is built by pipeline/unify_gaps.py'
 silah_mim:
   what: ṣilah of mīm al-jamʿ before a consonant (and with an attached pronoun)
   kind: rule

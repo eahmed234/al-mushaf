@@ -1634,3 +1634,228 @@ filled_notes:
   are his).
 - 'Case 6 (madd before the mudgham): al-Sūsī has ṭūl, tawassuṭ, qaṣr (wafi 66, and wafi 80 for a madd before a sukūn arising from idghām: قال
   لهم, الرحيم ملك, يقول ربنا). Lengths not stated; no fractions. Khulf; book''s order ṭūl, tawassuṭ, qaṣr is kept.'
+mutaqaribayn:
+  what: 'the sixteen letters that al-Sūsī merges into a near letter of the next word (wafi 60: شفا لم تضق نفسا بها رم دوان توى كان ذا حسن سأى
+    منه قد جلا), what each merges into, and the four conditions that stop it (wafi 60-61)'
+  stops:
+  - id: tanwin
+    ar: التنوين
+    cite:
+    - wafi 60
+    examples: نذير لكم، في ظلمات ثلاث، شديد تحسبهم
+  - id: taa_mukhatab
+    ar: تاء المخاطب
+    cite:
+    - wafi 60
+    examples: وماكنت ثاويا، فلبثت سنين، خلقت طينا، إذ دخلت جنتك
+  - id: jazm
+    ar: المجزوم
+    cite:
+    - wafi 60
+    examples: ولم يؤت سعة من المال (2:247, the only place)
+  - id: shadda
+    ar: المشدد
+    cite:
+    - wafi 60
+    examples: أشد ذكرا، الحق كمن هو أعمى، لا يضل ربي، وهم بها، لنؤمنن لك
+  letters:
+  - first: ح
+    into:
+    - ع
+    scope: places
+    cite:
+    - wafi 61
+    note: Āl ʿImrān 185 only (فمن زحزح عن النار); elsewhere iẓhār (ذبح على النصب، لن نبرح عليه، لا جناح عليكم، المسيح عيسى)
+  - first: ق
+    into:
+    - ك
+    scope: all
+    cite:
+    - wafi 61
+    note: not after a sākin (وفوق كل ذي علم)
+    needs:
+    - prev_vowelled
+  - first: ك
+    into:
+    - ق
+    scope: all
+    cite:
+    - wafi 61
+    note: not after a sākin (وتركوك قائما)
+    needs:
+    - prev_vowelled
+  - first: ج
+    into:
+    - ت
+    - ش
+    scope: places
+    cite:
+    - wafi 61
+    note: ذي المعارج تعرج (70:3-4) and أخرج شطأه (48:29) only
+  - first: ش
+    into:
+    - س
+    scope: places
+    cite:
+    - wafi 62
+    note: إلى ذي العرش سبيلا (17:42) only
+  - first: ض
+    into:
+    - ش
+    scope: places
+    cite:
+    - wafi 62
+    note: لبعض شأنهم (24:62) only
+  - first: س
+    into:
+    - ز
+    - ش
+    scope: places
+    cite:
+    - wafi 62
+    note: وإذا النفوس زوجت (81:7); الرأس شيبا (19:4) with a khulf
+  - first: د
+    into:
+    - ت
+    - س
+    - ذ
+    - ش
+    - ض
+    - ث
+    - ز
+    - ص
+    - ظ
+    - ج
+    scope: all
+    cite:
+    - wafi 62
+    note: 'a dāl with fatḥah after a sākin is not merged (لداود سليمان، بعد ذلك زنيم) except into tāʾ: من بعد ما كاد تزيغ (9:117), بعد توكيدها
+      (16:91)'
+    needs:
+    - not_fatha_after_sakin
+    except:
+    - into:
+      - ت
+  - first: ت
+    into:
+    - ث
+    - س
+    - ذ
+    - ش
+    - ض
+    - ز
+    - ص
+    - ظ
+    - ج
+    - ط
+    scope: all
+    cite:
+    - wafi 62
+    - wafi 63
+    note: the dāl's ten without tāʾ, with ṭāʾ; a tāʾ marbūṭah is the same letter (الملائكة صفا). Khulf at the listed words (wafi 63)
+  - first: ث
+    into:
+    - ت
+    - س
+    - ذ
+    - ش
+    - ض
+    scope: all
+    cite:
+    - wafi 63
+    note: حيث تؤمرون، وورث سليمان، والحرث ذلك، حيث شئتما، حديث ضيف
+  - first: ذ
+    into:
+    - س
+    - ص
+    scope: places
+    cite:
+    - wafi 63
+    note: فاتخذ / واتخذ سبيله (al-Kahf 61, 63); ما اتخذ صاحبة (72:3)
+  - first: ر
+    into:
+    - ل
+    scope: all
+    cite:
+    - wafi 64
+    note: not a fatḥah after a sākin (وافعلوا الخير لعلكم)
+    needs:
+    - not_fatha_after_sakin
+  - first: ل
+    into:
+    - ر
+    scope: all
+    cite:
+    - wafi 64
+    note: not a fatḥah after a sākin (فعصوا رسول ربهم) except قال (قال رب، قال رجلان)
+    needs:
+    - not_fatha_after_sakin
+    except:
+    - word: قال
+  - first: ن
+    into:
+    - ر
+    - ل
+    scope: all
+    cite:
+    - wafi 64
+    note: only after a vowelled letter (يخافون ربهم, أنى يكون له الملك) except نحن (ونحن له مسلمون)
+    needs:
+    - prev_vowelled
+    except:
+    - word: نحن
+      into:
+      - ل
+  - first: م
+    into:
+    - ب
+    scope: all
+    cite:
+    - wafi 64
+    note: the mīm made sākin and hidden (ikhfāʾ), only after a vowelled letter (أعلم بكم)
+    needs:
+    - prev_vowelled
+    kind: ikhfa_mim
+  - first: ب
+    into:
+    - م
+    scope: places
+    cite:
+    - wafi 64
+    - wafi 65
+    note: يعذب من يشاء only (the five places outside al-Baqarah); not أن يضرب مثلا، سنكتب ما قالوا
+  in_word:
+  - first: ك
+    into:
+    - ك
+    scope: places
+    cite:
+    - wafi 54
+    note: مناسككم (2:200) and سلككم (74:42) only
+  - first: ق
+    into:
+    - ك
+    scope: all
+    follows: mim_jam
+    needs:
+    - prev_vowelled
+    cite:
+    - wafi 59
+    note: the qāf into the kāf when a letter with a vowel is before the qāf and a mīm al-jamʿ is after the kāf (يرزقكم، واثقكم، خلقكم); not ميثاقكم
+      (a sākin before the qāf) or نرزقك (no mīm)
+  - first: ق
+    into:
+    - ك
+    scope: places
+    cite:
+    - wafi 59
+    - wafi 60
+    note: 'طلقكن (66:5): a nūn takes the mīm''s place, with khulf (idghām and iẓhār)'
+  cite:
+  - wafi 59
+  - wafi 60
+  - wafi 61
+  - wafi 62
+  - wafi 63
+  - wafi 64
+  - wafi 65

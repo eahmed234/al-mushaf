@@ -6,6 +6,7 @@ kabīr (the first letter without tanwīn or shadda), the hāʾ and mīm of the p
 Each rule has a unit test on a few words and a planted twin: the rule taken out, the KFGQPC check
 (checks.api) must report differences at the words it closes.
 """
+import copy
 import unittest
 from unittest import mock
 
@@ -229,6 +230,158 @@ class YaIdafa(unittest.TestCase):
         self.assertEqual(e["ruwat"]["bazzi"], ["sukun"])
 
 
+class IltiqaSakinayn(unittest.TestCase):
+    """Iltiqāʾ al-sākinayn (data/usul/iltiqa_sakinayn.yaml, wafi 213-216, idah 206), 2026-12-01. The detector reads Ḥafṣ's text:
+    a final sākin before a hamzat waṣl that opens with ḍamm, whose third letter has a lāzim ḍamm; its places in sūrahs 1-6
+    are listed in build/iltiqa_mutaqarib.md."""
+    # the places of sūrahs 1-6 (a letter: first word's slot → its category; the tanwīn ones)
+    HAFS_1_6 = {"2:173:13": "iltiqa_sakinayn", "4:66:5": "iltiqa_sakinayn", "4:66:8": "iltiqa_sakinayn_aw",
+                "5:3:51": "iltiqa_sakinayn", "5:49:1": "iltiqa_sakinayn", "5:117:8": "iltiqa_sakinayn", "6:10:1": "iltiqa_sakinayn",
+                "6:145:30": "iltiqa_sakinayn", "4:49:14": "iltiqa_sakinayn_tanwin", "6:65:21": "iltiqa_sakinayn_tanwin",
+                "6:99:32": "iltiqa_sakinayn_tanwin"}
+
+    @staticmethod
+    def found(first, second, a="x", b="y"):
+        return [o.cat for o in usul.detect([(f"1:1:{a}", first), (f"1:1:{b}", second)]) if o.cat.startswith("iltiqa")]
+
+    @sources
+    def test_the_places_of_sura_1_to_6(self):
+        from mushaf_data import spine
+        ws = [(k, v) for k, v in spine.words().items() if int(k.split(":")[0]) <= 6]
+        got = {o.word: o.cat for o in usul.detect(ws) if o.cat.startswith("iltiqa")}
+        self.assertEqual(got, self.HAFS_1_6)
+
+    def test_the_two_conditions(self):
+        self.assertEqual(self.found("فَمَنِ", "ٱضۡطُرَّ"), ["iltiqa_sakinayn"])            # 2:173 (wafi 214)
+        self.assertEqual(self.found("قُلِ", "ٱدۡعُواْ"), ["iltiqa_sakinayn_qul"])         # قل ادعوا
+        self.assertEqual(self.found("أَوِ", "ٱنقُصۡ"), ["iltiqa_sakinayn_aw"])            # أو انقص (ن left bare in the print)
+        self.assertEqual(self.found("وَلَقَدِ", "ٱسۡتُهۡزِئَ"), ["iltiqa_sakinayn"])
+        self.assertEqual(self.found("مَحۡظُورًا", "ٱنظُرۡ"), ["iltiqa_sakinayn_tanwin"])   # a fatḥ tanwīn, on its alif
+        self.assertEqual(self.found("مُّنِيبٖ", "ٱدۡخُلُوهَا"), ["iltiqa_sakinayn_tanwin"])
+        # the first condition: a hamzat waṣl that opens with fatḥ (the article) is not one (wafi 215)
+        self.assertEqual(self.found("قُلِ", "ٱلرُّوحُ"), [])
+        self.assertEqual(self.found("إِنِ", "ٱلۡحُكۡمُ"), [])
+        self.assertEqual(self.found("بَلَغَتِ", "ٱلۡحُلۡقُومَ"), [])
+
+    def test_the_excluded_kinds_do_not_fire(self):
+        # the second condition: an ʿāriḍ ḍamm (wafi 215): a dropped yāʾ (the table's words), the hamzah's own vowel, iʿrāb
+        self.assertEqual(self.found("أَنِ", "ٱمۡشُواْ"), [])
+        self.assertEqual(self.found("إِنِ", "ٱمۡرُؤٌاْ"), [])
+        self.assertEqual(self.found("بِغُلَٰمٍ", "ٱسۡمُهُۥ"), [])
+        self.assertEqual(self.found("عُزَيۡرٌ", "ٱبۡنُ"), [])
+        self.assertEqual(self.found("أَنِ", "ٱتَّقُواْ"), [])
+        self.assertEqual(self.found("يُذۡكَرِ", "ٱسۡمُ"), [])
+        # a kasrah that is not a first sākin (a case ending, the pronoun's hāʾ) is left alone
+        self.assertEqual(self.found("يَٰقَوۡمِ", "ٱعۡبُدُواْ"), [])
+        self.assertEqual(self.found("لِلۡمَلَٰٓئِكَةِ", "ٱسۡجُدُواْ"), [])
+        self.assertEqual(self.found("لِأَهۡلِهِ", "ٱمۡكُثُوٓاْ"), [])
+        # a long vowel is no sākin letter, and a fatḥah ends no sākin
+        self.assertEqual(self.found("قَالُواْ", "ٱدۡعُ"), [])
+        self.assertEqual(self.found("ثُمَّ", "ٱقۡضُوٓاْ"), [])
+
+    def test_the_transform_sets_the_vowel(self):
+        up = lambda a, b, wj: read([("1:1:1", a), ("1:1:2", b)], {c: wj for c in usul.ILTIQA})["1:1:1"]  # noqa: E731
+        self.assertEqual(up("فَمَنِ", "ٱضۡطُرَّ", "damm"), "فَمَنُ")
+        self.assertEqual(up("فَمَنِ", "ٱضۡطُرَّ", "kasr"), "فَمَنِ")
+        self.assertEqual(up("أَوِ", "ٱنقُصۡ", "damm"), "أَوُ")
+        self.assertEqual(up("مَحۡظُورًا", "ٱنظُرۡ", "damm"), "مَحۡظُورًا")  # a tanwīn has no written ḍamm here
+
+    def test_the_tables_rows(self):
+        t = usul_tables.tables()["iltiqa_sakinayn"]
+        self.assertEqual([usul_tables.where()[c][1] for c in usul.ILTIQA], [0, 1, 2, 3])
+        p = usul_tables.profiles()
+        who = lambda cat, wj: sorted(r for r in p if list(p[r][cat]["wujuh"]) == wj)  # noqa: E731
+        # wafi 214: ḍamm for Nāfiʿ, Ibn Kathīr, Ibn ʿĀmir, al-Kisāʾī; kasr for Ḥamzah, ʿĀṣim, Abū ʿAmr (idah 206: Khalaf ḍamm,
+        # Yaʿqūb kasr, Abū Jaʿfar ḍamm from his aṣl)
+        self.assertEqual(who("iltiqa_sakinayn", ["kasr"]), sorted(["hafs", "shuba", "khalaf_an_hamzah", "khallad", "duri_abuamr",
+                                                                    "susi", "ruways", "rawh"]))
+        # wafi 216: Abū ʿAmr's ḍamm in أو and قل only; Ibn Dhakwān's kasr of the tanwīn; Yaʿqūb's ḍamm in أو, kasr in قل (idah 206)
+        self.assertEqual(who("iltiqa_sakinayn_aw", ["damm"]).count("susi"), 1)
+        self.assertEqual(list(p["ruways"]["iltiqa_sakinayn_aw"]["wujuh"]), ["damm"])
+        self.assertEqual(list(p["ruways"]["iltiqa_sakinayn_qul"]["wujuh"]), ["kasr"])
+        self.assertEqual(list(p["ibn_dhakwan"]["iltiqa_sakinayn_tanwin"]["wujuh"]), ["kasr"])
+        self.assertEqual(list(p["hisham"]["iltiqa_sakinayn_tanwin"]["wujuh"]), ["damm"])
+        # Ibn Dhakwān's two khulf places are listed entries (wafi 216); the tanwīn of other places is his kasr
+        self.assertEqual(list(usul_tables.listed_wujuh("ibn_dhakwan", "iltiqa_sakinayn_tanwin", "7:49:7")), ["damm", "kasr"])
+        self.assertEqual(list(usul_tables.listed_wujuh("ibn_dhakwan", "iltiqa_sakinayn_tanwin", "14:26:5")), ["damm", "kasr"])
+        self.assertIsNone(usul_tables.listed_wujuh("ibn_dhakwan", "iltiqa_sakinayn_tanwin", "4:49:14"))
+        for case in t["cases"]:
+            for r, v in case["ruwat"].items():
+                self.assertTrue(v["cite"], (case["case"], r))
+
+
+class MutaqaribaynSusi(unittest.TestCase):
+    """al-Sūsī's idghām of the mutaqāribayn across two words (data/usul/idgham_kabir.yaml `mutaqaribayn`, wafi 59-65), 2026-12-01.
+    The detector reads the letters, the conditions and the places from the table."""
+
+    @staticmethod
+    def found(first, second, a="2:1:1", b="2:1:2"):
+        return [o.cat for o in usul.detect([(a, first), (b, second)]) if o.cat.startswith("idgham_kabir")]
+
+    @staticmethod
+    def sh(w):
+        """The word with a shaddah on its first letter (the engine puts it right after the letter)."""
+        return w[0] + usul.SHADDA + w[1:]
+
+    @staticmethod
+    def merged(first, second, a="2:1:1", b="2:1:2"):
+        W = [(a, first), (b, second)]
+        t = usul.apply(W, usul.detect(W), {"idgham_kabir": "idgham", "idgham_kabir_mim": "ikhfa_mim", "idgham_kabir_word": "idgham"})
+        return t[a], t[b]
+
+    def test_the_table_holds_the_sixteen_letters_and_four_stops(self):
+        m = usul_tables.tables()["idgham_kabir"]["mutaqaribayn"]
+        self.assertEqual(sorted(r["first"] for r in {r["first"]: r for r in m["letters"]}.values()),
+                         sorted("شلتنبردضثكذحسمقج"))  # wafi 60: the sixteen
+        self.assertEqual({x["id"] for x in m["stops"]}, {"tanwin", "taa_mukhatab", "jazm", "shadda"})
+        for r in m["letters"]:
+            self.assertTrue(r["cite"] and r["into"], r)
+
+    def test_pairs_from_the_pages(self):
+        self.assertEqual(self.merged("خَلَقَ", "كُلَّ"), ("خَلَق", self.sh("كُلَّ")))               # ق into ك (wafi 61)
+        self.assertEqual(self.merged("يَقُولُ", "رَبَّنَآ"), ("يَقُول", self.sh("رَبَّنَآ")))     # ل into ر
+        self.assertEqual(self.merged("أَعۡلَمُ", "بِمَا"), ("أَعۡلَم", "بِمَا"))        # م before ب: hidden, no shaddah
+        self.assertEqual(self.found("حَيۡثُ", "شِئۡتُمَا"), ["idgham_kabir"])            # ث into ش (wafi 63)
+        self.assertEqual(self.found("بَعۡدِ", "ذَٰلِكَ"), ["idgham_kabir"])               # د into ذ, kasrah after a sākin (wafi 62)
+        self.assertEqual(self.found("زُيِّنَ", "لِلنَّاسِ"), ["idgham_kabir"])           # ن into ل after a vowelled letter
+
+    def test_stops_and_conditions(self):
+        self.assertEqual(self.found("نَذِيرٖ", "لَكُم"), [])                              # tanwīn (wafi 60)
+        self.assertEqual(self.found("أَشَدَّ", "ذِكۡرٗا"), [])                            # shaddah
+        self.assertEqual(self.found("وَمَا كُنتَ", "ثَاوِيٗا"), [])                      # the addressee's tāʾ (wafi 60)
+        self.assertEqual(self.found("وَتَرَكُوكَ", "قَآئِمٗا"), [])                       # ك into ق not after a sākin (wafi 61)
+        self.assertEqual(self.found("لِدَاوُۥدَ", "سُلَيۡمَٰنَ"), [])                     # a fatḥah dāl after a sākin (wafi 62)
+        self.assertEqual(self.found("بَعۡدَ", "ذَٰلِكَ"), [])
+        self.assertEqual(self.found("بَعۡدَ", "تَوۡكِيدِهَا"), ["idgham_kabir"])           # except into tāʾ (wafi 62)
+        self.assertEqual(self.found("يَخَافُونَ", "رَبَّهُم"), [])                        # ن after a sākin (wafi 64)
+        self.assertEqual(self.found("وَنَحۡنُ", "لَهُۥ"), ["idgham_kabir"])               # except نحن
+        self.assertEqual(self.found("عِمۡرَٰنَ", "رَبِّ"), [])                            # after a dagger alif (a sākin)
+        self.assertEqual(self.found("قَالَ", "رَبِّ"), ["idgham_kabir"])                  # ل fatḥah after a sākin: except قال (wafi 64)
+        self.assertEqual(self.found("جَعَلَ", "رَبُّكَ"), ["idgham_kabir"])
+        self.assertEqual(self.found("وَٱلۡفِعۡلَ", "رَبُّكَ"), [])                        # a fatḥah lām after a sākin, not قال
+
+    def test_a_letter_with_a_place_list_only_at_its_places(self):
+        # ح into ع only at 3:185 (wafi 61); ذبح على النصب (5:3) is iẓhār
+        self.assertEqual(self.found("زُحۡزِحَ", "عَنِ", "3:185:11", "3:185:12"), ["idgham_kabir"])
+        self.assertEqual(self.found("ذُبِحَ", "عَلَى", "5:3:40", "5:3:41"), [])
+
+    def test_the_wawand_yaa_of_a_mithlayn(self):
+        self.assertEqual(self.merged("هُوَ", "وَٱلَّذِينَ"), ("هُو", self.sh("وَٱلَّذِينَ")))       # wafi 57
+        self.assertEqual(self.found("يَأۡتِيَ", "يَوۡمٞ"), ["idgham_kabir"])               # wafi 58
+
+    def test_inside_one_word(self):
+        self.assertEqual(self.merged("خَلَقَكُمۡ", "و")[0], "خَلَق" + self.sh("كُمۡ"))              # wafi 59
+        self.assertEqual(self.found("مِيثَٰقَكُمۡ", "و"), [])                              # a sākin before the qāf
+        self.assertEqual(self.found("نَرۡزُقَكَ", "و"), [])                                # no mīm
+        self.assertEqual(self.found("مَّنَٰسِكَكُمۡ", "و", "2:200:3", "2:200:4"), ["idgham_kabir_word"])
+
+    def test_the_tables_row(self):
+        p = usul_tables.profiles()
+        self.assertEqual(list(p["susi"]["idgham_kabir"]["wujuh"]), ["idgham"])
+        self.assertEqual(list(p["susi"]["idgham_kabir_mim"]["wujuh"]), ["ikhfa_mim"])
+        self.assertEqual(list(p["duri_abuamr"]["idgham_kabir"]["wujuh"]), ["izhar"])
+
+
 @sources
 class AgainstKFGQPC(unittest.TestCase):
     """The KFGQPC check over al-Baqarah for the rāwīs each rule closes, with the rule planted out."""
@@ -300,6 +453,57 @@ class AgainstKFGQPC(unittest.TestCase):
         plant = lambda r, c, s: {"sukun": ["planted"]} if (r, s) == ("hafs", "5:28:9") else real(r, c, s)  # noqa: E731
         with mock.patch.object(usul_tables, "listed_wujuh", plant):
             self.assertIn("5:28:9", self.diffs("hafs", 5))
+
+    def test_iltiqa_sakinayn_damm_before_hamzat_wasl(self):
+        """2:173:13 فَمَنِ ٱضۡطُرَّ: Nāfiʿ and Ibn Kathīr give the first sākin ḍamm (wafi 214); 4:66:8 أَوِ: Abū ʿAmr too (wafi 216)."""
+        for r in ("warsh", "qalun", "bazzi", "qunbul"):
+            self.assertNotIn("2:173:13", self.diffs(r))
+        self.assertNotIn("4:66:8", self.diffs("duri_abuamr", 4))
+        self.assertNotIn("4:66:8", self.diffs("susi", 4))
+        self.assertNotIn("2:173:13", self.diffs("hafs"))
+        real = usul_tables.listed_wujuh
+        plant = lambda r, c, s: {"kasr": ["planted"]} if (r, s) == ("warsh", "2:173:13") else real(r, c, s)  # noqa: E731
+        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Warsh given the wrong vowel
+            self.assertIn("2:173:13", self.diffs("warsh"))
+        with without("iltiqa_sakinayn"):  # planted: no such category
+            self.assertIn("2:173:13", self.diffs("qalun"))
+        with without("iltiqa_sakinayn_aw"):
+            self.assertIn("4:66:8", self.diffs("susi", 4))
+
+    def test_mutaqaribayn_across_two_words(self):
+        """2:30:22 لَكَ قَالَ ... al-Sūsī's pairs from wafi 61-64 (3:185:11 زُحۡزِحَ عَنِ, 2:35:10 حَيۡثُ شِئۡتُمَا, 2:200:14 يَقُولُ رَبَّنَآ)."""
+        for slot, s in (("3:185:11", 3), ("2:35:10", 2), ("2:200:14", 2), ("2:30:22", 2)):
+            self.assertNotIn(slot, self.diffs("susi", s))
+        real = api.detect
+
+        def old(ws, stop=None):  # planted: the engine without the table's pairs (only the same-letter rule)
+            return [o for o in real(ws, stop) if o.word not in ("3:185:11", "2:35:10", "2:200:14", "2:30:22")]
+        with mock.patch.object(api, "detect", old):
+            self.assertIn("2:35:10", self.diffs("susi", 2))
+            self.assertIn("3:185:11", self.diffs("susi", 3))
+
+    def test_mutaqaribayn_pairs_come_from_the_table(self):
+        self.assertNotIn("2:35:10", self.diffs("susi", 2))
+        t = copy.deepcopy(usul_tables.tables())
+        t["idgham_kabir"]["mutaqaribayn"]["letters"] = [r for r in t["idgham_kabir"]["mutaqaribayn"]["letters"] if r["first"] != "ث"]
+        with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: ث's row cut from the table
+            self.assertIn("2:35:10", self.diffs("susi", 2))
+
+    def test_mutaqaribayn_stops(self):
+        """The shaddah stop (wafi 60: أشد ذكرا) and the addressee's tāʾ stop come from the table (a tanwīn is no vowel, so it stops by itself)."""
+        def with_stops(drop):
+            t = copy.deepcopy(usul_tables.tables())
+            m = t["idgham_kabir"]["mutaqaribayn"]
+            m["stops"] = [x for x in m["stops"] if x["id"] != drop]
+            return mock.patch.object(usul_tables, "tables", lambda: t)
+        W = [("2:1:1", "أَشَدَّ"), ("2:1:2", "ذِكۡرٗا")]
+        self.assertEqual([o.cat for o in usul.detect(W)], [])
+        with with_stops("shadda"):  # planted: the shaddah stop cut from the table
+            self.assertIn("idgham_kabir", [o.cat for o in usul.detect(W)])
+        W = [("2:1:1", "كُنتَ"), ("2:1:2", "ثَاوِيٗا")]
+        self.assertEqual([o.cat for o in usul.detect(W)], [])
+        with with_stops("taa_mukhatab"):
+            self.assertIn("idgham_kabir", [o.cat for o in usul.detect(W)])
 
 
 if __name__ == "__main__":
