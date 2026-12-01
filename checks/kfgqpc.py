@@ -5,7 +5,8 @@ each riwāyah's count and writes in its own conventions, so the comparison align
 letters and compares what a reading changes:
 
   letters (hamzah as a letter, ṣilah's small wāw/yāʾ included), maddahs (madd), shaddas (idghām),
-  imālah marks (our U+065C dot; KFGQPC's U+06EA under a dagger alif), tas-hīl dots.
+  imālah marks (our U+065C dot; KFGQPC's U+06EA under a dagger alif), tas-hīl dots,
+  and the ḥarakāt in order (vowels(): a vowel against a sukūn or another vowel is a difference).
 
 For each ayah the engine's readings for the rāwī are tried and the closest kept (KFGQPC prints one
 wajh per place); what still differs is listed by kind.
@@ -67,6 +68,47 @@ def letters(w: str) -> str:
     return re.sub("[^\u0621-\u064a\u06e5\u06e6]", "", MARKS.sub(lambda m: m.group(0) if m.group(0) == "\u0654" else "", w)).replace("\u0640", "")
 
 
+VOWEL = {"\u064e": "a", "\u064f": "u", "\u0650": "i", "\u064b": "an", "\u064c": "un", "\u064d": "in",
+         "\u08f0": "an", "\u08f1": "un", "\u08f2": "in",  # open tanwīn signs
+         "\u0657": "an", "\u0656": "in", "\u065e": "un"}  # open tanwīn, as the spine writes it (مَثَلٗا, طَعَامٖ, غِشَٰوَةٞ)
+
+
+def clusters(w: str) -> list[tuple[str, bool]]:
+    """(letter with its marks, whether its shadda is a writing convention) for each letter of norm(w).
+    Conventions: lām al-shamsiyyah and the lām of lillāh (Warsh/Qālūn's texts leave them out), and
+    the first letter's shadda (KFGQPC puts the idghām shadda from the word before on it)."""
+    cl = re.findall(".[\u064b-\u065f\u0670\u06d6-\u06ed]*", norm(w))
+    out = []
+    for i, c in enumerate(cl):
+        conv = False
+        if "\u0651" in c:
+            after_al = i >= 2 and cl[i - 1][0] == "\u0644" and cl[i - 2][0] in "\u0671\u0627"
+            lam_of_al = c[0] == "\u0644" and i >= 1 and cl[i - 1][0] in "\u0671\u0627"  # ٱلَّذِينَ
+            conv = i == 0 or after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644")  # لِلَّهِ
+        out.append((c, conv))
+    return out
+
+
+def vowels(w: str) -> tuple:
+    """The ḥarakāt in order (a, u, i, an, un, in). A sukūn (or none) is no entry, so a vowel against
+    a sukūn changes the tuple. Not counted, being KFGQPC's writing: the shape of a tanwīn sign (open,
+    stacked), a short vowel on an alif (اَ۬لذِينَ, وَاَلَّذِينَ: its wasla seat; its tanwīn counts), the
+    vowel of a conventional shadda lām (ٱلَّذِينَ against ٱلذِينَ), where the iqlāb tanwīn sits, and
+    the imālah mark standing for the fatḥah. The letters are the other parts of the key."""
+    out = []
+    for i, (c, conv) in enumerate(clusters(w)):
+        if conv and c[0] == "\u0644" and i > 0:  # (the first letter's shadda is the idghām of the word before: its vowel counts)
+            continue
+        # an alif carries no short vowel; its tanwīn is the consonant's (مَرَضاٗ against مَرَضٗا)
+        vs = [VOWEL[m] for m in c[1:] if m in VOWEL and (c[0] not in "\u0627\u0671" or len(VOWEL[m]) == 2 or "\u06e2" in c or "\u06ed" in c)]
+        if ("\u06e2" in c or "\u06ed" in c) and len(vs) == 1 and len(vs[0]) == 1:  # iqlāb: عَلِيمُۢ is the tanwīn عَلِيمٌ; KFGQPC puts it on the alif
+            vs = [vs[0] + "n"]
+        if not vs and "\u065c" in c:
+            vs = ["a"]  # imālah: KFGQPC's mark stands in place of the fatḥah (هُد۪ىٰ)
+        out.extend(vs)
+    return tuple(out)
+
+
 def key(w: str) -> tuple:
     """What a reading changes. Shaddas that are writing conventions don't count: lām al-shamsiyyah
     (Warsh/Qālūn's texts leave it out) and the first letter's (KFGQPC puts the shadda of idghām
@@ -82,11 +124,11 @@ def key(w: str) -> tuple:
         if after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644"):
             continue  # ٱلَّذِينَ, لِلَّهِ
         shad += 1
-    return (letters(w), w.count("\u0653"), shad, w.count("\u065c"), w.count("\u06ec"))
+    return (letters(w), w.count("\u0653"), shad, w.count("\u065c"), w.count("\u06ec"), vowels(w))
 
 
 def kind(a: tuple, b: tuple) -> str:
-    names = ["letters", "madd", "shadda", "imala", "tashil"]
+    names = ["letters", "madd", "shadda", "imala", "tashil", "vowels"]
     return "+".join(n for n, x, y in zip(names, a, b) if x != y)
 
 

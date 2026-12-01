@@ -75,7 +75,7 @@ class AgainstKFGQPC(unittest.TestCase):
                 ag += r.get("agree", 0)
                 n += r.get("agree", 0) + r.get("differ", 0)
                 self.assertEqual(r.get("unaligned", 0), 0)
-        self.assertGreater(ag / n, 0.98)
+        self.assertGreater(ag / n, 0.97)  # 0.98 before the key saw vowels
         self.planted(ag)
 
     def planted(self, real: int):
@@ -84,6 +84,29 @@ class AgainstKFGQPC(unittest.TestCase):
         m = api.Mushaf()
         m.profiles["warsh"]["ibdal_sakin"] = {"wujuh": {"tahqiq": ["planted"]}}
         self.assertLess(check("warsh", 2, m)["agree"], check("warsh", 2, api.Mushaf())["agree"])
+
+    def test_planted_vowel_error_is_caught(self):
+        """KFGQPC's Ḥafṣ with one final vowel changed (وَٱلۡأَرۡحَامَ → وَٱلۡأَرۡحَامِ, 4:1:23): the
+        letter-only key let it pass; the vowel-aware one reports it."""
+        from unittest import mock
+
+        from checks import api as checks_api
+        m = api.Mushaf()
+        base = checks_api.check("hafs", 4, m)
+        real = checks_api.kwords("hafs")
+
+        def planted(rawi):
+            kw = {s: list(ws) for s, ws in real.items()}
+            i = next(i for i, w in enumerate(kw[4]) if w.startswith("وَٱلۡأَرۡحَام"))
+            self.assertTrue(kw[4][i].rstrip("ۚۖۗۘۙۛۜ").endswith("َ"))
+            kw[4][i] = kw[4][i].replace("َ", "ِ") if kw[4][i].count("َ") == 1 else kw[4][i][::-1].replace("َ", "ِ", 1)[::-1]
+            return kw
+
+        with mock.patch.object(checks_api, "kwords", planted):
+            r = checks_api.check("hafs", 4, m)
+        self.assertEqual(r["differ"], base.get("differ", 0) + 1)
+        self.assertEqual(r["agree"], base["agree"] - 1)
+        self.assertTrue(any(row[1] == "4:1:23" for row in r["rows"]))
 
 
 if __name__ == "__main__":
