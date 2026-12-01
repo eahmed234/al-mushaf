@@ -730,6 +730,16 @@
   words: يَأۡمُرَكُمۡ
   where: here
   options:
+  - readers: [duri_abuamr, susi]
+    khulf: [duri_abuamr]
+    reading: بإسكان الراء
+    cite: wafi 202
+    book: wafi
+  - readers: [duri_abuamr]
+    khulf: [duri_abuamr]
+    reading: باختلاس ضمة الراء
+    cite: wafi 203
+    book: wafi
   - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
     khulf: []
     reading: برفع الراء

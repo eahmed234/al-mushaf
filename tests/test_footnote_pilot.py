@@ -86,8 +86,9 @@ class Judge(unittest.TestCase):
 
 @needs.futuh
 class Acceptance(unittest.TestCase):
-    """Shuʿbah's شنآن (5:2:29, 5:8:11): the books' table has fatḥ (al-Wāfī p. 250's statement was lost),
-    al-Futūḥ's footnote (v1 p536) and its row (v1 p545) sukūn."""
+    """Shuʿbah's شنآن (5:2:29, 5:8:11): al-Futūḥ's footnote (v1 p536) and its row (v1 p545) sukūn. The books'
+    table had fatḥ until 2026-12-01 (al-Wāfī p. 250's statement placed nowhere by farsh_books' alif filter); it
+    now has wafi 250's sukūn, and the pilot agrees. The planted twin is the table as it was."""
 
     @classmethod
     def setUpClass(cls):
@@ -99,22 +100,22 @@ class Acceptance(unittest.TestCase):
         res = self.P.run([5], books=books)
         return {(p["slot"], p["rawi"]): p["kind"] for p in res["pairs"]}
 
-    def test_flagged(self):
+    def test_agrees(self):
         k = self.kinds(self.books)
         for slot in ("5:2:29", "5:8:11"):
-            self.assertEqual(k[(slot, "shuba")], "differ", slot)
+            for r in ("shuba", "hisham", "ibn_dhakwan"):
+                self.assertIn(k[(slot, r)], ("agree", "agree_inferred"), (slot, r))
         self.assertIn(k[("5:2:29", "ibn_wardan")], ("agree", "agree_inferred"))
 
-    def test_planted_books_right(self):
-        """With the books' text for Shuʿbah, Hishām and Ibn Dhakwān planted as sukūn, nothing differs there."""
+    def test_planted_books_as_they_were(self):
+        """With the books' text for Shuʿbah, Hishām and Ibn Dhakwān planted as fatḥ (the lost statement), it differs."""
         books = copy.deepcopy(self.books)
         for slot in ("5:2:29", "5:8:11"):
             for r in ("shuba", "hisham", "ibn_dhakwan"):
-                books[slot]["texts"][r] = [SUKUN]
+                books[slot]["texts"][r] = [FATH]
         k = self.kinds(books)
         for slot in ("5:2:29", "5:8:11"):
-            for r in ("shuba", "hisham", "ibn_dhakwan"):
-                self.assertNotEqual(k.get((slot, r)), "differ", (slot, r))
+            self.assertEqual(k[(slot, "shuba")], "differ", slot)
 
 
 if __name__ == "__main__":

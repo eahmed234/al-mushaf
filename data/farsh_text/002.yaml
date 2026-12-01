@@ -120,7 +120,7 @@
   hafs: تُرۡجَعُونَ
   case: k007
   status: written
-  groups: &id018
+  groups: &id020
   - text: تَرۡجِعُونَ
     readers:
     - ruways
@@ -486,13 +486,10 @@
     readers:
     - duri_abuamr
     - susi
-    - ruways
-    - rawh
     khulf:
     - duri_abuamr
     from:
     - '002#14 wafi 202: بإسكان الهمزة'
-    note: Sukūn on the hamzah.
   - text: null
     readers:
     - duri_abuamr
@@ -500,7 +497,7 @@
     - duri_abuamr
     from:
     - '002#14 wafi 203: باختلاس كسرة الهمزة'
-    note: 'Ikhtilās of the hamzah''s kasrah: no spelling for it in the book.'
+    note: 'ikhtilās: the text can''t show it'
   - text: بَارِئِكُمۡ
     readers:
     - qalun
@@ -517,10 +514,13 @@
     - duri_kisai
     - ibn_wardan
     - ibn_jammaz
+    - ruways
+    - rawh
     - ishaq
     - idris
     base: true
     from:
+    - '002#14 idah 195: بإتمام حركة الهمزة'
     - '002#14 wafi 202: كحفص (غير مذكورين)'
 '2:54:20':
   hafs: بَارِئِكُمۡ
@@ -618,7 +618,7 @@
   hafs: ٱلنَّبِيِّـۧنَ
   case: k020
   status: written
-  groups: &id014
+  groups: &id016
   - text: null
     readers:
     - qalun
@@ -815,7 +815,7 @@
   hafs: هِيَ
   case: k025
   status: written
-  groups: &id009
+  groups: &id011
   - text: هِيَ
     readers:
     - qalun
@@ -1218,7 +1218,7 @@
   hafs: ٱلۡقُدُسِۗ
   case: k036
   status: written
-  groups: &id019
+  groups: &id021
   - text: ٱلۡقُدۡسِۗ
     readers:
     - bazzi
@@ -1293,7 +1293,7 @@
   hafs: وَهُوَ
   case: k038
   status: written
-  groups: &id007
+  groups: &id009
   - text: وَهۡوَ
     readers:
     - qalun
@@ -1366,7 +1366,7 @@
   hafs: يَأۡمُرُكُم
   case: k040
   status: written
-  groups: &id008
+  groups: &id010
   - text: يَأۡمُرۡكُم
     readers:
     - duri_abuamr
@@ -1540,9 +1540,49 @@
     base: true
     from:
     - '002#36 wafi 207: بكسر الجيم'
+2:98:8:
+  hafs: وَمِيكَىٰلَ
+  case: k044
+  status: written
+  groups:
+  - text: وَمِيكَىٰلَ
+    readers:
+    - duri_abuamr
+    - susi
+    - hafs
+    - ruways
+    - rawh
+    base: true
+    from:
+    - '002#37 wafi 207: بحذف الياء والهمز الذي قبلها'
+  - text: وَمِيكَٰٓئِلَ
+    readers:
+    - qalun
+    - warsh
+    - ibn_wardan
+    - ibn_jammaz
+    from:
+    - '002#37 wafi 207: بإثبات الهمز وحذف الياء'
+    note: KFGQPC Warsh and Qālūn 2:97
+  - text: وَمِيكَٰٓـِٔيلَ
+    readers:
+    - bazzi
+    - qunbul
+    - hisham
+    - ibn_dhakwan
+    - shuba
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ishaq
+    - idris
+    from:
+    - '002#37 wafi 207: بإثبات الياء والهمز الذي قبلها'
+    note: KFGQPC al-Bazzī, Qunbul (2:97), Shuʿbah (2:98)
 2:102:11:
   hafs: وَلَٰكِنَّ
-  case: k044
+  case: k045
   status: written
   groups:
   - text: وَلَٰكِنِ
@@ -1556,7 +1596,7 @@
     - ishaq
     - idris
     from:
-    - '002#37 wafi 207: بتخفيف النون'
+    - '002#38 wafi 207: بتخفيف النون'
     note: noon sakin read with kasrah in wasl before alif wasla
   - text: وَلَٰكِنَّ
     readers:
@@ -1574,10 +1614,10 @@
     - rawh
     base: true
     from:
-    - '002#37 wafi 207: بتشديد النون مع فتحها'
+    - '002#38 wafi 207: بتشديد النون مع فتحها'
 2:102:12:
   hafs: ٱلشَّيَٰطِينَ
-  case: k045
+  case: k046
   status: written
   groups:
   - text: ٱلشَّيَٰطِينُ
@@ -1591,7 +1631,7 @@
     - ishaq
     - idris
     from:
-    - '002#38 wafi 207: برفع النون'
+    - '002#39 wafi 207: برفع النون'
     note: Final nūn ḍammah (rafʿ).
   - text: ٱلشَّيَٰطِينَ
     readers:
@@ -1609,10 +1649,10 @@
     - rawh
     base: true
     from:
-    - '002#38 wafi 207: بنصب النون'
+    - '002#39 wafi 207: بنصب النون'
 2:105:11:
   hafs: يُنَزَّلَ
-  case: k046
+  case: k047
   status: written
   groups:
   - text: يُنۡزَلَ
@@ -1647,7 +1687,7 @@
     - '002#33 wafi 206: بتشديد الزاي وفتح النون'
 2:106:2:
   hafs: نَنسَخۡ
-  case: k047
+  case: k048
   status: written
   groups:
   - text: نُنسِخۡ
@@ -1655,7 +1695,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#39 wafi 208: بضم النون الأولى وكسر السين'
+    - '002#40 wafi 208: بضم النون الأولى وكسر السين'
     note: First nūn ḍammah, sīn kasrah (نُنسِخۡ).
   - text: نَنسَخۡ
     readers:
@@ -1679,10 +1719,10 @@
     - idris
     base: true
     from:
-    - '002#39 wafi 208: بفتح النون والسين'
+    - '002#40 wafi 208: بفتح النون والسين'
 2:106:6:
   hafs: نُنسِهَا
-  case: k048
+  case: k049
   status: written
   groups:
   - text: نَنسَأۡهَا
@@ -1692,7 +1732,7 @@
     - duri_abuamr
     - susi
     from:
-    - '002#40 wafi 208: بفتح النون والسين وزيادة همز ساكن بعدها'
+    - '002#41 wafi 208: بفتح النون والسين وزيادة همز ساكن بعدها'
     note: 'نَنسَأۡهَا: nūn and sīn fatḥah, sākin hamzah on an alif seat after the sīn.'
   - text: نُنسِهَا
     readers:
@@ -1714,12 +1754,12 @@
     - idris
     base: true
     from:
-    - '002#40 wafi 208: بضم النون الأولى وكسر السين من غير همز'
-    - '002#40 idah 198: بضم النون الأولى وكسر السين وترك الهمز'
-    - '002#40 idah 198: بضم النون الأولى وكسر السين وترك الهمز (من الموافقة)'
+    - '002#41 wafi 208: بضم النون الأولى وكسر السين من غير همز'
+    - '002#41 idah 198: بضم النون الأولى وكسر السين وترك الهمز'
+    - '002#41 idah 198: بضم النون الأولى وكسر السين وترك الهمز (من الموافقة)'
 2:111:12:
   hafs: أَمَانِيُّهُمۡۗ
-  case: k049
+  case: k050
   status: written
   groups:
   - text: أَمَانِيُّهُمۡۗ
@@ -1765,7 +1805,7 @@
   groups: *id005
 2:116:1:
   hafs: وَقَالُواْ
-  case: k050
+  case: k051
   status: written
   groups:
   - text: قَالُواْ
@@ -1773,7 +1813,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#41 wafi 208: بحذف الواو'
+    - '002#42 wafi 208: بحذف الواو'
     note: Initial wāw dropped (قَالُواْ).
   - text: وَقَالُواْ
     readers:
@@ -1797,10 +1837,10 @@
     - idris
     base: true
     from:
-    - '002#41 wafi 208: كحفص (غير مذكورين)'
+    - '002#42 wafi 208: كحفص (غير مذكورين)'
 2:117:11:
   hafs: فَيَكُونُ
-  case: k051
+  case: k052
   status: written
   groups:
   - text: فَيَكُونَ
@@ -1808,7 +1848,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#42 wafi 208: بنصب النون'
+    - '002#43 wafi 208: بنصب النون'
     note: Nūn with fatḥah.
   - text: فَيَكُونُ
     readers:
@@ -1832,10 +1872,10 @@
     - idris
     base: true
     from:
-    - '002#42 wafi 208: كحفص (غير مذكورين)'
+    - '002#43 wafi 208: كحفص (غير مذكورين)'
 2:119:7:
   hafs: تُسۡـَٔلُ
-  case: k052
+  case: k053
   status: written
   groups:
   - text: تَسۡـَٔلۡ
@@ -1845,8 +1885,8 @@
     - ruways
     - rawh
     from:
-    - '002#43 wafi 209: بفتح التاء وسكون اللام'
-    - '002#43 idah 199: بفتح التاء وجزم اللام'
+    - '002#44 wafi 209: بفتح التاء وسكون اللام'
+    - '002#44 idah 199: بفتح التاء وجزم اللام'
     note: Tāʾ fatḥah, lām sukūn (jazm).
   - text: تُسۡـَٔلُ
     readers:
@@ -1868,17 +1908,57 @@
     - idris
     base: true
     from:
-    - '002#43 wafi 209: بضم التاء ورفع اللام'
-    - '002#43 idah 199: بضم التاء ورفع اللام'
-    - '002#43 idah 199: بضم التاء ورفع اللام (من الموافقة)'
+    - '002#44 wafi 209: بضم التاء ورفع اللام'
+    - '002#44 idah 199: بضم التاء ورفع اللام'
+    - '002#44 idah 199: بضم التاء ورفع اللام (من الموافقة)'
 2:120:14:
   hafs: هُوَ
   case: k008
   status: written
   groups: *id002
+2:124:3:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: &id007
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#45 wafi 210: بفتح الهاء وألف بعدها'
+    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#45 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:125:7:
   hafs: وَٱتَّخِذُواْ
-  case: k053
+  case: k055
   status: written
   groups:
   - text: وَٱتَّخَذُواْ
@@ -1888,7 +1968,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#44 wafi 211: بفتح الخاء'
+    - '002#46 wafi 211: بفتح الخاء'
     note: Khāʾ fatḥah.
   - text: وَٱتَّخِذُواْ
     readers:
@@ -1910,12 +1990,62 @@
     - idris
     base: true
     from:
-    - '002#44 wafi 211: بكسر الخاء'
-    - '002#44 idah 199: بكسر الخاء'
-    - '002#44 idah 199: بكسر الخاء (من الموافقة)'
+    - '002#46 wafi 211: بكسر الخاء'
+    - '002#46 idah 199: بكسر الخاء'
+    - '002#46 idah 199: بكسر الخاء (من الموافقة)'
+2:125:10:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
+2:125:14:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
+2:126:3:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: written
+  groups: &id008
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#45 wafi 210: بفتح الهاء وألف بعدها'
+    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#45 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:126:22:
   hafs: فَأُمَتِّعُهُۥ
-  case: k054
+  case: k057
   status: written
   groups:
   - text: فَأُمَتِّعُهُۥ
@@ -1940,17 +2070,57 @@
     - idris
     base: true
     from:
-    - '002#45 wafi 211: بفتح الميم وتشديد التاء'
+    - '002#47 wafi 211: بفتح الميم وتشديد التاء'
   - text: فَأُمۡتِعُهُۥ
     readers:
     - hisham
     - ibn_dhakwan
     from:
-    - '002#45 wafi 211: بتخفيف التاء وسكون الميم'
+    - '002#47 wafi 211: بتخفيف التاء وسكون الميم'
     note: Tā' without shaddah, mīm sākin.
+2:127:3:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k058
+  status: written
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#45 wafi 210: بفتح الهاء وألف بعدها'
+    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#45 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:128:10:
   hafs: وَأَرِنَا
-  case: k055
+  case: k059
   status: written
   groups:
   - text: وَأَرۡنَا
@@ -1961,14 +2131,14 @@
     - ruways
     - rawh
     from:
-    - '002#46 wafi 211: بسكون الراء'
-    - '002#46 idah 199: بإسكان الراء'
+    - '002#48 wafi 211: بسكون الراء'
+    - '002#48 idah 199: بإسكان الراء'
     note: Sukūn on the rāʾ.
   - text: null
     readers:
     - duri_abuamr
     from:
-    - '002#46 wafi 211: باختلاس كسرة الراء'
+    - '002#48 wafi 211: باختلاس كسرة الراء'
     note: 'Ikhtilās of the rāʾ''s kasrah: no spelling for it in the book.'
   - text: وَأَرِنَا
     readers:
@@ -1988,11 +2158,16 @@
     - idris
     base: true
     from:
-    - '002#46 wafi 211: بإشباع كسر الراء'
-    - '002#46 idah 200: بإتمام الكسرة'
+    - '002#48 wafi 211: بإشباع كسر الراء'
+    - '002#48 idah 200: بإتمام الكسرة'
+2:130:5:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
 2:132:1:
   hafs: وَوَصَّىٰ
-  case: k056
+  case: k060
   status: written
   groups:
   - text: وَأَوۡصَىٰ
@@ -2004,7 +2179,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#47 wafi 211: بألف بين الواوين وسكون الواو الثانية وتخفيف الصاد'
+    - '002#49 wafi 211: بألف بين الواوين وسكون الواو الثانية وتخفيف الصاد'
     note: Alif between the two wāws (وَأَوۡصَىٰ), second wāw sukūn, ṣād without shaddah.
   - text: وَوَصَّىٰ
     readers:
@@ -2024,12 +2199,32 @@
     - idris
     base: true
     from:
-    - '002#47 wafi 211: بحذف الألف وفتح الواو الثانية وتشديد الصاد'
+    - '002#49 wafi 211: بحذف الألف وفتح الواو الثانية وتشديد الصاد'
+2:132:3:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: written
+  groups: *id008
+2:133:20:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
+2:135:10:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
+2:136:10:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
 2:137:17:
   hafs: وَهُوَ
   case: k038
   status: written
-  groups: *id007
+  groups: *id009
 2:139:5:
   hafs: وَهُوَ
   case: k009
@@ -2037,7 +2232,7 @@
   groups: *id006
 2:140:2:
   hafs: تَقُولُونَ
-  case: k057
+  case: k061
   status: written
   groups:
   - text: تَقُولُونَ
@@ -2054,9 +2249,9 @@
     - idris
     base: true
     from:
-    - '002#48 wafi 211: بتاء الخطاب'
-    - '002#48 idah 200: بتاء الخطاب'
-    - '002#48 idah 200: بالتاء'
+    - '002#50 wafi 211: بتاء الخطاب'
+    - '002#50 idah 200: بتاء الخطاب'
+    - '002#50 idah 200: بالتاء'
   - text: يَقُولُونَ
     readers:
     - qalun
@@ -2070,26 +2265,31 @@
     - ibn_jammaz
     - rawh
     from:
-    - '002#48 wafi 211: بياء الغيبة'
-    - '002#48 idah 200: بالياء'
+    - '002#50 wafi 211: بياء الغيبة'
+    - '002#50 idah 200: بالياء'
+2:140:4:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
+  groups: *id007
 2:142:20:
   hafs: صِرَٰطٖ
-  case: k058
+  case: k062
   status: written
-  groups: &id015
+  groups: &id017
   - text: سِرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
-    - '002#49 wafi 50: بالسين'
-    - '002#49 idah 53: بالسين كقنبل'
+    - '002#51 wafi 50: بالسين'
+    - '002#51 idah 53: بالسين كقنبل'
     note: Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
   - text: null
     readers:
     - khalaf_an_hamzah
     from:
-    - '002#49 wafi 50: بإشمام الصاد صوت الزاي'
+    - '002#51 wafi 50: بإشمام الصاد صوت الزاي'
     note: 'Ishmām of the ṣād with the sound of zāy: a pronounced blend, the book gives no written form, so no text.'
   - text: صِرَٰطٖ
     readers:
@@ -2112,11 +2312,11 @@
     - idris
     base: true
     from:
-    - '002#49 wafi 51: بالصاد الخالصة'
-    - '002#49 idah 53: بالصاد الخالصة'
+    - '002#51 wafi 51: بالصاد الخالصة'
+    - '002#51 idah 53: بالصاد الخالصة'
 2:143:44:
   hafs: لَرَءُوفٞ
-  case: k059
+  case: k063
   status: written
   groups:
   - text: لَرَءُفٞ
@@ -2133,7 +2333,7 @@
     - ishaq
     - idris
     from:
-    - '002#50 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
+    - '002#52 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
     note: 'Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).'
   - text: لَرَءُوفٞ
     readers:
@@ -2148,10 +2348,10 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#50 wafi 211: بالمد أي إثبات حرف المد بعد الهمزة'
+    - '002#52 wafi 211: بالمد أي إثبات حرف المد بعد الهمزة'
 2:144:34:
   hafs: يَعۡمَلُونَ
-  case: k060
+  case: k064
   status: written
   groups:
   - text: يَعۡمَلُونَ
@@ -2169,9 +2369,9 @@
     - idris
     base: true
     from:
-    - '002#51 wafi 211: بياء الغيبة'
-    - '002#51 idah 201: بالغيب'
-    - '002#51 idah 201: بياء الغيب (على الأصل)'
+    - '002#53 wafi 211: بياء الغيبة'
+    - '002#53 idah 201: بالغيب'
+    - '002#53 idah 201: بياء الغيب (على الأصل)'
     note: رويس بالغيب على الأصل؛ إسحاق وإدريس بالغيب
   - text: تَعۡمَلُونَ
     readers:
@@ -2185,8 +2385,8 @@
     - ibn_jammaz
     - rawh
     from:
-    - '002#51 wafi 211: بتاء الخطاب'
-    - '002#51 idah 200: بتاء الخطاب'
+    - '002#53 wafi 211: بتاء الخطاب'
+    - '002#53 idah 200: بتاء الخطاب'
 2:148:3:
   hafs: هُوَ
   case: k019
@@ -2194,7 +2394,7 @@
   groups: *id004
 2:148:4:
   hafs: مُوَلِّيهَاۖ
-  case: k061
+  case: k065
   status: written
   groups:
   - text: مُوَلَّاهَاۖ
@@ -2202,7 +2402,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#52 wafi 212: بفتح اللام (مولاها)'
+    - '002#54 wafi 212: بفتح اللام (مولاها)'
     note: Fatḥah on the lām, the yāʾ read as alif (مولاها); the book gives the form مولاها, the exact written orthography (ىٰ) is not stated.
   - text: مُوَلِّيهَاۖ
     readers:
@@ -2226,10 +2426,10 @@
     - idris
     base: true
     from:
-    - '002#52 wafi 212: بكسر اللام وياء ساكنة مدية بعدها'
+    - '002#54 wafi 212: بكسر اللام وياء ساكنة مدية بعدها'
 2:149:17:
   hafs: تَعۡمَلُونَ
-  case: k062
+  case: k066
   status: written
   groups:
   - text: يَعۡمَلُونَ
@@ -2237,7 +2437,7 @@
     - duri_abuamr
     - susi
     from:
-    - '002#53 wafi 212: بياء الغيب'
+    - '002#55 wafi 212: بياء الغيب'
     note: Yāʾ al-ghayb (يَعۡمَلُونَ).
   - text: تَعۡمَلُونَ
     readers:
@@ -2261,12 +2461,12 @@
     - idris
     base: true
     from:
-    - '002#53 wafi 212: بتاء الخطاب'
-    - '002#53 idah 200: بتاء الخطاب'
+    - '002#55 wafi 212: بتاء الخطاب'
+    - '002#55 idah 200: بتاء الخطاب'
     note: 'Ruways/Rawh: the quote concerns another verse but the reading stated is tāʾ al-khiṭāb, the Ḥafṣ word.'
 2:158:19:
   hafs: تَطَوَّعَ
-  case: k063
+  case: k067
   status: written
   groups:
   - text: يَطَّوَّعۡ
@@ -2280,9 +2480,9 @@
     - ishaq
     - idris
     from:
-    - '002#54 wafi 212: بالياء المفتوحة وتشديد الطاء وسكون العين'
-    - '002#55 idah 202: بياء الغيب وتشديد الطاء وجزم العين'
-    - '002#55 idah 202: بياء الغيب وتشديد الطاء وجزم العين (من الوفاق)'
+    - '002#56 wafi 212: بالياء المفتوحة وتشديد الطاء وسكون العين'
+    - '002#57 idah 202: بياء الغيب وتشديد الطاء وجزم العين'
+    - '002#57 idah 202: بياء الغيب وتشديد الطاء وجزم العين (من الوفاق)'
     note: Yāʾ, shaddah on ṭāʾ, sukūn on ʿayn.
   - text: تَطَوَّعَ
     readers:
@@ -2300,9 +2500,9 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#54 wafi 212: كحفص (غير مذكورين)'
-    - '002#55 idah 203: بالفعل الماضي'
-    - '002#55 idah 202: كحفص (غير مذكورين)'
+    - '002#56 wafi 212: كحفص (غير مذكورين)'
+    - '002#57 idah 203: بالفعل الماضي'
+    - '002#57 idah 202: كحفص (غير مذكورين)'
     note: 'Abū Jaʿfar: past tense, as the Ḥafṣ word.'
 2:163:7:
   hafs: هُوَ
@@ -2311,7 +2511,7 @@
   groups: *id002
 2:164:35:
   hafs: ٱلرِّيَٰحِ
-  case: k064
+  case: k068
   status: written
   groups:
   - text: ٱلرِّيۡحِ
@@ -2323,7 +2523,7 @@
     - ishaq
     - idris
     from:
-    - '002#56 wafi 212: بتوحيد اللفظ (الريح) بحذف الألف'
+    - '002#58 wafi 212: بتوحيد اللفظ (الريح) بحذف الألف'
     note: 'Singular: alif dropped, yāʾ sākin (ٱلرِّيۡحِ).'
   - text: ٱلرِّيَٰحِ
     readers:
@@ -2343,10 +2543,10 @@
     - rawh
     base: true
     from:
-    - '002#56 wafi 212: كحفص (غير مذكورين)'
+    - '002#58 wafi 212: كحفص (غير مذكورين)'
 2:165:18:
   hafs: يَرَى
-  case: k065
+  case: k069
   status: written
   groups:
   - text: تَرَى
@@ -2358,8 +2558,8 @@
     - ruways
     - rawh
     from:
-    - '002#57 wafi 213: بتاء الخطاب'
-    - '002#57 idah 201: بتاء الخطاب'
+    - '002#59 wafi 213: بتاء الخطاب'
+    - '002#59 idah 201: بتاء الخطاب'
     note: Tāʾ al-khiṭāb (تَرَى).
   - text: يَرَى
     readers:
@@ -2379,12 +2579,12 @@
     - idris
     base: true
     from:
-    - '002#57 wafi 213: بياء الغيب'
-    - '002#57 idah 201: بياء الغيب'
-    - '002#57 idah 201: بياء الغيب (من الموافقة)'
+    - '002#59 wafi 213: بياء الغيب'
+    - '002#59 idah 201: بياء الغيب'
+    - '002#59 idah 201: بياء الغيب (من الموافقة)'
 2:165:22:
   hafs: يَرَوۡنَ
-  case: k066
+  case: k070
   status: written
   groups:
   - text: يُرَوۡنَ
@@ -2392,7 +2592,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#58 wafi 213: بضم الياء'
+    - '002#60 wafi 213: بضم الياء'
     note: Ḍamm of the yāʾ (يُرَوۡنَ).
   - text: يَرَوۡنَ
     readers:
@@ -2416,10 +2616,10 @@
     - idris
     base: true
     from:
-    - '002#58 wafi 213: بفتح الياء'
+    - '002#60 wafi 213: بفتح الياء'
 2:165:24:
   hafs: أَنَّ
-  case: k067
+  case: k071
   status: written
   groups:
   - text: إِنَّ
@@ -2429,7 +2629,7 @@
     - ruways
     - rawh
     from:
-    - '002#59 idah 201: بكسر الهمزة'
+    - '002#61 idah 201: بكسر الهمزة'
     note: Kasr of the hamzah (إِنَّ).
   - text: أَنَّ
     readers:
@@ -2451,11 +2651,11 @@
     - idris
     base: true
     from:
-    - '002#59 idah 201: بالفتح (على أصله)'
-    - '002#59 idah 201: كحفص (غير مذكورين)'
+    - '002#61 idah 201: بالفتح (على أصله)'
+    - '002#61 idah 201: كحفص (غير مذكورين)'
 2:165:28:
   hafs: وَأَنَّ
-  case: k068
+  case: k072
   status: written
   groups:
   - text: وَإِنَّ
@@ -2465,7 +2665,7 @@
     - ruways
     - rawh
     from:
-    - '002#60 idah 201: بكسر الهمزة'
+    - '002#62 idah 201: بكسر الهمزة'
     note: Kasr of the hamzah (وَإِنَّ).
   - text: وَأَنَّ
     readers:
@@ -2487,13 +2687,13 @@
     - idris
     base: true
     from:
-    - '002#60 idah 201: بالفتح (على أصله)'
-    - '002#60 idah 201: كحفص (غير مذكورين)'
+    - '002#62 idah 201: بالفتح (على أصله)'
+    - '002#62 idah 201: كحفص (غير مذكورين)'
 2:168:11:
   hafs: خُطُوَٰتِ
-  case: k069
+  case: k073
   status: written
-  groups: &id013
+  groups: &id015
   - text: خُطُوَٰتِ
     readers:
     - qunbul
@@ -2508,8 +2708,8 @@
     - rawh
     base: true
     from:
-    - '002#61 wafi 213: بضم الطاء'
-    - '002#61 idah 210: بضم الطاء'
+    - '002#63 wafi 213: بضم الطاء'
+    - '002#63 idah 210: بضم الطاء'
   - text: خُطۡوَٰتِ
     readers:
     - qalun
@@ -2523,13 +2723,13 @@
     - ishaq
     - idris
     from:
-    - '002#61 wafi 213: بإسكان الطاء'
-    - '002#61 idah 210: بالإسكان'
+    - '002#63 wafi 213: بإسكان الطاء'
+    - '002#63 idah 210: بالإسكان'
 2:169:2:
   hafs: يَأۡمُرُكُم
   case: k040
   status: written
-  groups: *id008
+  groups: *id010
 2:170:2:
   hafs: قِيلَ
   case: k006
@@ -2537,7 +2737,7 @@
   groups: *id001
 2:173:4:
   hafs: ٱلۡمَيۡتَةَ
-  case: k070
+  case: k074
   status: written
   groups:
   - text: ٱلۡمَيِّتَةَ
@@ -2545,8 +2745,8 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#62 idah 203: بتشديد الياء وكسرها'
-    - '002#62 idah 205: بتشديد الياء'
+    - '002#64 idah 203: بتشديد الياء وكسرها'
+    - '002#64 idah 205: بتشديد الياء'
     note: Tashdīd and kasr of the yāʾ (ٱلۡمَيِّتَةَ).
   - text: ٱلۡمَيۡتَةَ
     readers:
@@ -2570,12 +2770,12 @@
     - idris
     base: true
     from:
-    - '002#62 idah 205: بالتخفيف'
-    - '002#62 idah 203: كحفص (غير مذكورين)'
+    - '002#64 idah 205: بالتخفيف'
+    - '002#64 idah 203: كحفص (غير مذكورين)'
     note: Ruways/Rawh read with takhfīf, as the Ḥafṣ word.
 2:173:14:
   hafs: ٱضۡطُرَّ
-  case: k071
+  case: k075
   status: written
   groups:
   - text: ٱضۡطِرَّ
@@ -2583,7 +2783,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#63 idah 206: بكسر الطاء'
+    - '002#65 idah 206: بكسر الطاء'
     note: Kasr of the ṭāʾ.
   - text: ٱضۡطُرَّ
     readers:
@@ -2607,10 +2807,10 @@
     - idris
     base: true
     from:
-    - '002#63 idah 206: كحفص (غير مذكورين)'
+    - '002#65 idah 206: كحفص (غير مذكورين)'
 2:177:2:
   hafs: ٱلۡبِرَّ
-  case: k072
+  case: k076
   status: written
   groups:
   - text: ٱلۡبِرَّ
@@ -2620,7 +2820,7 @@
     - khallad
     base: true
     from:
-    - '002#64 wafi 216: بنصب الراء'
+    - '002#66 wafi 216: بنصب الراء'
   - text: ٱلۡبِرُّ
     readers:
     - qalun
@@ -2641,13 +2841,13 @@
     - ishaq
     - idris
     from:
-    - '002#64 wafi 216: برفع الراء'
-    - '002#64 idah 207: برفع الراء'
+    - '002#66 wafi 216: برفع الراء'
+    - '002#66 idah 207: برفع الراء'
 2:177:9:
   hafs: وَلَٰكِنَّ
-  case: k073
+  case: k077
   status: written
-  groups: &id010
+  groups: &id012
   - text: وَلَٰكِنِ
     readers:
     - qalun
@@ -2655,7 +2855,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#65 wafi 217: بتخفيف النون وكسرها'
+    - '002#67 wafi 217: بتخفيف النون وكسرها'
     note: Takhfīf of the nūn, kasrah (joined to the alif waṣlah of the next word).
   - text: وَلَٰكِنَّ
     readers:
@@ -2677,13 +2877,13 @@
     - idris
     base: true
     from:
-    - '002#65 wafi 217: بتشديد النون ونصبها'
-    - '002#65 idah 207: بتشديد النون ونصب البر'
+    - '002#67 wafi 217: بتشديد النون ونصبها'
+    - '002#67 idah 207: بتشديد النون ونصب البر'
 2:177:10:
   hafs: ٱلۡبِرَّ
-  case: k074
+  case: k078
   status: written
-  groups: &id011
+  groups: &id013
   - text: ٱلۡبِرُّ
     readers:
     - qalun
@@ -2691,7 +2891,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '002#66 wafi 217: برفع راء البر'
+    - '002#68 wafi 217: برفع راء البر'
     note: رفع راء البر
   - text: ٱلۡبِرَّ
     readers:
@@ -2713,12 +2913,12 @@
     - idris
     base: true
     from:
-    - '002#66 wafi 217: بنصب راء البر'
-    - '002#66 idah 207: بتشديد النون ونصب البر'
+    - '002#68 wafi 217: بنصب راء البر'
+    - '002#68 idah 207: بتشديد النون ونصب البر'
     note: نصب البر (ولكنَّ بالتشديد)
 2:177:18:
   hafs: وَٱلنَّبِيِّـۧنَ
-  case: k075
+  case: k079
   status: written
   groups:
   - text: null
@@ -2753,7 +2953,7 @@
     - '002#16 wafi 204: بإبدال الهمزة ياء مع الإدغام'
 2:182:4:
   hafs: مُّوصٖ
-  case: k076
+  case: k080
   status: written
   groups:
   - text: مُّوَصّٖ
@@ -2768,8 +2968,8 @@
     - ishaq
     - idris
     from:
-    - '002#67 wafi 217: بتثقيل الصاد'
-    - '002#67 idah 208: بتشديد الصاد'
+    - '002#69 wafi 217: بتثقيل الصاد'
+    - '002#69 idah 208: بتشديد الصاد'
     note: 'Tashdīd of the ṣād (the wāw takes fatḥah, as the book says): مُّوَصِّٖ.'
   - text: مُّوصٖ
     readers:
@@ -2786,11 +2986,11 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#67 wafi 217: بتخفيف الصاد'
-    - '002#67 idah 208: بتخفيف الصاد'
+    - '002#69 wafi 217: بتخفيف الصاد'
+    - '002#69 idah 208: بتخفيف الصاد'
 2:184:17:
   hafs: فِدۡيَةٞ
-  case: k077
+  case: k081
   status: written
   groups:
   - text: فِدۡيَةُ
@@ -2801,7 +3001,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#68 wafi 217: بحذف التنوين'
+    - '002#70 wafi 217: بحذف التنوين'
     note: 'Tanwīn dropped (iḍāfah): the ḍammah stays.'
   - text: فِدۡيَةٞ
     readers:
@@ -2822,10 +3022,10 @@
     - idris
     base: true
     from:
-    - '002#68 wafi 217: بتنوين فدية'
+    - '002#70 wafi 217: بتنوين فدية'
 2:184:18:
   hafs: طَعَامُ
-  case: k078
+  case: k082
   status: written
   groups:
   - text: طَعَامِ
@@ -2836,7 +3036,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#69 wafi 217: بخفض الميم'
+    - '002#71 wafi 217: بخفض الميم'
     note: Khafḍ of the mīm (طَعَامِ).
   - text: طَعَامُ
     readers:
@@ -2857,10 +3057,10 @@
     - idris
     base: true
     from:
-    - '002#69 wafi 217: برفع الميم'
+    - '002#71 wafi 217: برفع الميم'
 2:184:19:
   hafs: مِسۡكِينٖۖ
-  case: k079
+  case: k083
   status: written
   groups:
   - text: مَسَٰكِينَۖ
@@ -2872,7 +3072,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#70 wafi 217: مساكين بالجمع وترك التنوين وفتح النون'
+    - '002#72 wafi 217: مساكين بالجمع وترك التنوين وفتح النون'
     note: Plural without tanwīn, nūn fatḥah (مَسَٰكِينَ); the ۖ sign kept from the Ḥafṣ word.
   - text: مِسۡكِينٖۖ
     readers:
@@ -2892,10 +3092,10 @@
     - idris
     base: true
     from:
-    - '002#70 wafi 217: مسكين بالإفراد وإثبات التنوين'
+    - '002#72 wafi 217: مسكين بالإفراد وإثبات التنوين'
 2:184:21:
   hafs: تَطَوَّعَ
-  case: k080
+  case: k084
   status: written
   groups:
   - text: يَطَّوَّعۡ
@@ -2907,8 +3107,8 @@
     - ishaq
     - idris
     from:
-    - '002#71 wafi 212: بالياء المفتوحة وتشديد الطاء وسكون العين'
-    - '002#72 idah 202: بالغيب والتشديد والجزم'
+    - '002#73 wafi 212: بالياء المفتوحة وتشديد الطاء وسكون العين'
+    - '002#74 idah 202: بالغيب والتشديد والجزم'
     note: Yāʾ, shaddah on ṭāʾ, sukūn on ʿayn.
   - text: تَطَوَّعَ
     readers:
@@ -2928,15 +3128,15 @@
     - rawh
     base: true
     from:
-    - '002#71 wafi 212: كحفص (غير مذكورين)'
-    - '002#72 idah 202: على الماضي'
-    - '002#72 idah 202: كحفص (غير مذكورين)'
+    - '002#73 wafi 212: كحفص (غير مذكورين)'
+    - '002#74 idah 202: على الماضي'
+    - '002#74 idah 202: كحفص (غير مذكورين)'
     note: 'Abū Jaʿfar and Yaʿqūb: past tense, as the Ḥafṣ word.'
 2:184:23:
   hafs: فَهُوَ
-  case: k081
+  case: k085
   status: written
-  groups: &id020
+  groups: &id022
   - text: فَهۡوَ
     readers:
     - qalun
@@ -2972,7 +3172,7 @@
     - '002#6 idah 193: بالضم (على أصله)'
 2:185:6:
   hafs: ٱلۡقُرۡءَانُ
-  case: k082
+  case: k086
   status: written
   groups:
   - text: ٱلۡقُرَانُ
@@ -2980,7 +3180,7 @@
     - bazzi
     - qunbul
     from:
-    - '002#73 wafi 217: بنقل حركة الهمزة إلى الراء وحذف الهمزة'
+    - '002#75 wafi 217: بنقل حركة الهمزة إلى الراء وحذف الهمزة'
     note: Hamzah dropped, its fatḥah moved to the rāʾ (ٱلۡقُرَانُ).
   - text: ٱلۡقُرۡءَانُ
     readers:
@@ -3004,10 +3204,10 @@
     - idris
     base: true
     from:
-    - '002#73 wafi 217: بإثبات الهمز وسكون الراء'
+    - '002#75 wafi 217: بإثبات الهمز وسكون الراء'
 2:185:31:
   hafs: ٱلۡيُسۡرَ
-  case: k083
+  case: k087
   status: written
   groups:
   - text: ٱلۡيُسُرَ
@@ -3015,7 +3215,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#74 idah 208: بضم السين'
+    - '002#76 idah 208: بضم السين'
     note: Ḍamm of the sīn.
   - text: ٱلۡيُسۡرَ
     readers:
@@ -3039,11 +3239,11 @@
     - idris
     base: true
     from:
-    - '002#74 idah 208: كحفص (غير مذكورين)'
-    - '002#74 idah 208: بإسكان السين'
+    - '002#76 idah 208: كحفص (غير مذكورين)'
+    - '002#76 idah 208: بإسكان السين'
 2:185:35:
   hafs: ٱلۡعُسۡرَ
-  case: k084
+  case: k088
   status: written
   groups:
   - text: ٱلۡعُسُرَ
@@ -3051,7 +3251,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#75 idah 208: بضم السين'
+    - '002#77 idah 208: بضم السين'
     note: Ḍamm of the sīn.
   - text: ٱلۡعُسۡرَ
     readers:
@@ -3075,11 +3275,11 @@
     - idris
     base: true
     from:
-    - '002#75 idah 208: كحفص (غير مذكورين)'
-    - '002#75 idah 208: بإسكان السين'
+    - '002#77 idah 208: كحفص (غير مذكورين)'
+    - '002#77 idah 208: بإسكان السين'
 2:185:36:
   hafs: وَلِتُكۡمِلُواْ
-  case: k085
+  case: k089
   status: written
   groups:
   - text: وَلِتُكَمِّلُواْ
@@ -3088,8 +3288,8 @@
     - ruways
     - rawh
     from:
-    - '002#76 wafi 217: بتشديد الميم وفتح الكاف'
-    - '002#76 idah 208: بتشديد الميم'
+    - '002#78 wafi 217: بتشديد الميم وفتح الكاف'
+    - '002#78 idah 208: بتشديد الميم'
     note: 'Tashdīd of the mīm (fatḥah on the kāf follows): وَلِتُكَمِّلُواْ.'
   - text: وَلِتُكۡمِلُواْ
     readers:
@@ -3112,18 +3312,18 @@
     - idris
     base: true
     from:
-    - '002#76 wafi 217: بتخفيف الميم وسكون الكاف'
-    - '002#76 idah 208: بتخفيف الميم'
+    - '002#78 wafi 217: بتخفيف الميم وسكون الكاف'
+    - '002#78 idah 208: بتخفيف الميم'
 2:189:5:
   hafs: هِيَ
   case: k025
   status: written
-  groups: *id009
+  groups: *id011
 2:189:13:
   hafs: ٱلۡبُيُوتَ
-  case: k086
+  case: k090
   status: written
-  groups: &id012
+  groups: &id014
   - text: ٱلۡبِيُوتَ
     readers:
     - qalun
@@ -3139,8 +3339,8 @@
     - ishaq
     - idris
     from:
-    - '002#77 wafi 218: بكسر الباء'
-    - '002#77 idah 213: بالكسر'
+    - '002#79 wafi 218: بكسر الباء'
+    - '002#79 idah 213: بالكسر'
     note: Kasr of the bāʾ.
   - text: ٱلۡبُيُوتَ
     readers:
@@ -3154,26 +3354,26 @@
     - rawh
     base: true
     from:
-    - '002#77 wafi 218: بضم الباء'
-    - '002#77 idah 213: بضم الباء'
+    - '002#79 wafi 218: بضم الباء'
+    - '002#79 idah 213: بضم الباء'
 2:189:16:
   hafs: وَلَٰكِنَّ
-  case: k073
-  status: written
-  groups: *id010
-2:189:17:
-  hafs: ٱلۡبِرَّ
-  case: k074
-  status: written
-  groups: *id011
-2:189:21:
-  hafs: ٱلۡبُيُوتَ
-  case: k086
+  case: k077
   status: written
   groups: *id012
+2:189:17:
+  hafs: ٱلۡبِرَّ
+  case: k078
+  status: written
+  groups: *id013
+2:189:21:
+  hafs: ٱلۡبُيُوتَ
+  case: k090
+  status: written
+  groups: *id014
 2:191:13:
   hafs: تُقَٰتِلُوهُمۡ
-  case: k087
+  case: k091
   status: written
   groups:
   - text: تَقۡتُلُوهُمۡ
@@ -3185,7 +3385,7 @@
     - ishaq
     - idris
     from:
-    - '002#80 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
+    - '002#82 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
     note: Fatḥah on tāʾ, sukūn on qāf, no alif, ḍamm on tāʾ.
   - text: تُقَٰتِلُوهُمۡ
     readers:
@@ -3205,10 +3405,10 @@
     - rawh
     base: true
     from:
-    - '002#80 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
+    - '002#82 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
 2:191:18:
   hafs: يُقَٰتِلُوكُمۡ
-  case: k088
+  case: k092
   status: written
   groups:
   - text: يَقۡتُلُوكُمۡ
@@ -3220,7 +3420,7 @@
     - ishaq
     - idris
     from:
-    - '002#81 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
+    - '002#83 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
     note: Fatḥah on yāʾ, sukūn on qāf, no alif, ḍamm on tāʾ.
   - text: يُقَٰتِلُوكُمۡ
     readers:
@@ -3240,10 +3440,10 @@
     - rawh
     base: true
     from:
-    - '002#81 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
+    - '002#83 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
 2:191:21:
   hafs: قَٰتَلُوكُمۡ
-  case: k089
+  case: k093
   status: written
   groups:
   - text: قَتَلُوكُمۡ
@@ -3255,7 +3455,7 @@
     - ishaq
     - idris
     from:
-    - '002#82 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
+    - '002#84 wafi 218: بفتح التاء/الياء وإسكان القاف وضم التاء مع القصر'
     note: Alif dropped (قَتَلُوكُمۡ); the book gives the qaṣr for the three words together.
   - text: قَٰتَلُوكُمۡ
     readers:
@@ -3275,10 +3475,10 @@
     - rawh
     base: true
     from:
-    - '002#82 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
+    - '002#84 wafi 218: بضم التاء/الياء وفتح القاف وكسر التاء مع المد'
 2:197:9:
   hafs: رَفَثَ
-  case: k090
+  case: k094
   status: written
   groups:
   - text: رَفَثٌ
@@ -3292,9 +3492,9 @@
     - ruways
     - rawh
     from:
-    - '002#83 wafi 218: برفع الثاء وتنوينها'
-    - '002#83 idah 213: برفع الثاء مع التنوين'
-    - '002#83 idah 213: بالرفع والتنوين'
+    - '002#85 wafi 218: برفع الثاء وتنوينها'
+    - '002#85 idah 213: برفع الثاء مع التنوين'
+    - '002#85 idah 213: بالرفع والتنوين'
     note: Raf and tanwīn (رَفَثٌ).
   - text: رَفَثَ
     readers:
@@ -3312,11 +3512,11 @@
     - idris
     base: true
     from:
-    - '002#83 wafi 218: بفتح الثاء بلا تنوين'
-    - '002#83 idah 214: بالفتح بلا تنوين'
+    - '002#85 wafi 218: بفتح الثاء بلا تنوين'
+    - '002#85 idah 214: بالفتح بلا تنوين'
 2:197:11:
   hafs: فُسُوقَ
-  case: k091
+  case: k095
   status: written
   groups:
   - text: فُسُوقٌ
@@ -3330,9 +3530,9 @@
     - ruways
     - rawh
     from:
-    - '002#84 wafi 218: برفع القاف وتنوينها'
-    - '002#84 idah 213: برفع القاف مع التنوين'
-    - '002#84 idah 213: بالرفع والتنوين'
+    - '002#86 wafi 218: برفع القاف وتنوينها'
+    - '002#86 idah 213: برفع القاف مع التنوين'
+    - '002#86 idah 213: بالرفع والتنوين'
     note: Raf and tanwīn.
   - text: فُسُوقَ
     readers:
@@ -3350,11 +3550,11 @@
     - idris
     base: true
     from:
-    - '002#84 wafi 218: بفتح القاف بلا تنوين'
-    - '002#84 idah 214: بالفتح بلا تنوين'
+    - '002#86 wafi 218: بفتح القاف بلا تنوين'
+    - '002#86 idah 214: بالفتح بلا تنوين'
 2:197:13:
   hafs: جِدَالَ
-  case: k092
+  case: k096
   status: written
   groups:
   - text: جِدَالٌ
@@ -3362,7 +3562,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#85 idah 213: برفع اللام مع التنوين'
+    - '002#87 idah 213: برفع اللام مع التنوين'
     note: Raf and tanwīn.
   - text: جِدَالَ
     readers:
@@ -3386,9 +3586,9 @@
     - idris
     base: true
     from:
-    - '002#85 idah 213: كحفص (غير مذكورين)'
-    - '002#85 idah 214: بالفتح بدون تنوين'
-    - '002#85 idah 214: بالفتح بلا تنوين'
+    - '002#87 idah 213: كحفص (غير مذكورين)'
+    - '002#87 idah 214: بالفتح بدون تنوين'
+    - '002#87 idah 214: بالفتح بلا تنوين'
 2:204:15:
   hafs: وَهُوَ
   case: k009
@@ -3401,7 +3601,7 @@
   groups: *id001
 2:207:10:
   hafs: رَءُوفُۢ
-  case: k093
+  case: k097
   status: written
   groups:
   - text: رَءُفُۢ
@@ -3418,7 +3618,7 @@
     - ishaq
     - idris
     from:
-    - '002#50 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
+    - '002#52 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
     note: 'Qaṣr: the book says the madd letter after the hamzah is dropped.'
   - text: رَءُوفُۢ
     readers:
@@ -3433,10 +3633,10 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#50 wafi 211: بالمد أي إثبات حرف المد بعد الهمزة'
+    - '002#52 wafi 211: بالمد أي إثبات حرف المد بعد الهمزة'
 2:208:6:
   hafs: ٱلسِّلۡمِ
-  case: k094
+  case: k098
   status: written
   groups:
   - text: ٱلسَّلۡمِ
@@ -3450,7 +3650,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#86 wafi 218: بفتح السين'
+    - '002#88 wafi 218: بفتح السين'
     note: Fatḥ of the sīn.
   - text: ٱلسِّلۡمِ
     readers:
@@ -3468,15 +3668,15 @@
     - idris
     base: true
     from:
-    - '002#86 wafi 218: بكسر السين'
+    - '002#88 wafi 218: بكسر السين'
 2:208:10:
   hafs: خُطُوَٰتِ
-  case: k069
+  case: k073
   status: written
-  groups: *id013
+  groups: *id015
 2:210:11:
   hafs: وَٱلۡمَلَٰٓئِكَةُ
-  case: k095
+  case: k099
   status: written
   groups:
   - text: وَٱلۡمَلَٰٓئِكَةِ
@@ -3484,7 +3684,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#87 idah 214: بخفض التاء'
+    - '002#89 idah 214: بخفض التاء'
     note: Khafḍ of the tāʾ marbūṭah.
   - text: وَٱلۡمَلَٰٓئِكَةُ
     readers:
@@ -3508,11 +3708,11 @@
     - idris
     base: true
     from:
-    - '002#87 idah 214: كحفص (غير مذكورين)'
-    - '002#87 idah 214: بالرفع'
+    - '002#89 idah 214: كحفص (غير مذكورين)'
+    - '002#89 idah 214: بالرفع'
 2:210:16:
   hafs: تُرۡجَعُ
-  case: k096
+  case: k100
   status: written
   groups:
   - text: تَرۡجِعُ
@@ -3528,8 +3728,8 @@
     - ishaq
     - idris
     from:
-    - '002#88 wafi 219: بفتح التاء وكسر الجيم'
-    - '002#89 idah 191: بفتح حرف المضارعة وكسر الجيم (للأخرى)'
+    - '002#90 wafi 219: بفتح التاء وكسر الجيم'
+    - '002#91 idah 191: بفتح حرف المضارعة وكسر الجيم (للأخرى)'
     note: Fatḥ of the prefix, kasr of the jīm.
   - text: تُرۡجَعُ
     readers:
@@ -3545,15 +3745,15 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#88 wafi 219: بضم التاء وفتح الجيم'
+    - '002#90 wafi 219: بضم التاء وفتح الجيم'
 2:213:7:
   hafs: ٱلنَّبِيِّـۧنَ
   case: k020
   status: written
-  groups: *id014
+  groups: *id016
 2:213:14:
   hafs: لِيَحۡكُمَ
-  case: k097
+  case: k101
   status: written
   groups:
   - text: لِيُحۡكَمَ
@@ -3561,7 +3761,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#90 idah 214: بضم الياء وفتح الكاف على البناء للمجهول'
+    - '002#92 idah 214: بضم الياء وفتح الكاف على البناء للمجهول'
     note: 'Passive: yāʾ ḍammah, kāf fatḥah.'
   - text: لِيَحۡكُمَ
     readers:
@@ -3585,16 +3785,16 @@
     - idris
     base: true
     from:
-    - '002#90 idah 214: كحفص (غير مذكورين)'
-    - '002#90 idah 214: بالتسمية للفاعل'
+    - '002#92 idah 214: كحفص (غير مذكورين)'
+    - '002#92 idah 214: بالتسمية للفاعل'
 2:213:48:
   hafs: صِرَٰطٖ
-  case: k058
+  case: k062
   status: written
-  groups: *id015
+  groups: *id017
 2:214:18:
   hafs: يَقُولَ
-  case: k098
+  case: k102
   status: written
   groups:
   - text: يَقُولُ
@@ -3602,7 +3802,7 @@
     - qalun
     - warsh
     from:
-    - '002#91 wafi 218: برفع اللام'
+    - '002#93 wafi 218: برفع اللام'
     note: Raf of the lām (يَقُولُ).
   - text: يَقُولَ
     readers:
@@ -3626,8 +3826,8 @@
     - idris
     base: true
     from:
-    - '002#91 wafi 218: بنصب اللام'
-    - '002#91 idah 215: بنصب اللام'
+    - '002#93 wafi 218: بنصب اللام'
+    - '002#93 idah 215: بنصب اللام'
 2:216:4:
   hafs: وَهُوَ
   case: k009
@@ -3650,7 +3850,7 @@
   groups: *id006
 2:219:8:
   hafs: كَبِيرٞ
-  case: k099
+  case: k103
   status: written
   groups:
   - text: كَثِيرٞ
@@ -3660,7 +3860,7 @@
     - abul_harith
     - duri_kisai
     from:
-    - '002#92 wafi 219: بالثاء المثلثة'
+    - '002#94 wafi 219: بالثاء المثلثة'
     note: Thāʾ for bāʾ (كَثِيرٞ).
   - text: كَبِيرٞ
     readers:
@@ -3682,11 +3882,11 @@
     - idris
     base: true
     from:
-    - '002#92 wafi 219: بالباء الموحدة'
-    - '002#92 idah 215: بالباء الموحدة'
+    - '002#94 wafi 219: بالباء الموحدة'
+    - '002#94 idah 215: بالباء الموحدة'
 2:219:19:
   hafs: ٱلۡعَفۡوَۗ
-  case: k100
+  case: k104
   status: written
   groups:
   - text: ٱلۡعَفۡوَۗ
@@ -3711,18 +3911,18 @@
     - idris
     base: true
     from:
-    - '002#93 wafi 219: بنصب الواو'
-    - '002#93 idah 215: بنصب الواو'
+    - '002#95 wafi 219: بنصب الواو'
+    - '002#95 idah 215: بنصب الواو'
   - text: ٱلۡعَفۡوُۗ
     readers:
     - duri_abuamr
     - susi
     from:
-    - '002#93 wafi 219: برفع الواو'
+    - '002#95 wafi 219: برفع الواو'
     note: Wāw ḍammah (rafʿ).
 2:220:22:
   hafs: لَأَعۡنَتَكُمۡۚ
-  case: k101
+  case: k105
   status: written
   groups:
   - text: لَأَعۡنَتَكُمۡۚ
@@ -3751,14 +3951,14 @@
     - bazzi
     base: true
     from:
-    - '002#94 wafi 219: بتحقيق الهمزة'
+    - '002#96 wafi 219: بتحقيق الهمزة'
   - text: null
     readers:
     - bazzi
     khulf:
     - bazzi
     from:
-    - '002#94 wafi 219: بتسهيل الهمزة بين بين'
+    - '002#96 wafi 219: بتسهيل الهمزة بين بين'
     note: Tashīl of the hamzah bayna bayna has no written form; the book gives no text for it (khulf for Bazzī).
 2:222:5:
   hafs: هُوَ
@@ -3767,7 +3967,7 @@
   groups: *id004
 2:222:14:
   hafs: يَطۡهُرۡنَۖ
-  case: k102
+  case: k106
   status: written
   groups:
   - text: يَطۡهُرۡنَۖ
@@ -3787,7 +3987,7 @@
     - rawh
     base: true
     from:
-    - '002#95 wafi 219: بسكون الطاء'
+    - '002#97 wafi 219: بسكون الطاء'
   - text: يَطَّهَّرۡنَۖ
     readers:
     - shuba
@@ -3798,11 +3998,11 @@
     - ishaq
     - idris
     from:
-    - '002#95 wafi 219: بفتح الطاء والهاء وتشديدهما'
+    - '002#97 wafi 219: بفتح الطاء والهاء وتشديدهما'
     note: Ṭāʾ and hāʾ with fatḥah and shaddah.
 2:229:18:
   hafs: يَخَافَآ
-  case: k103
+  case: k107
   status: written
   groups:
   - text: يُخَافَآ
@@ -3814,8 +4014,8 @@
     - ruways
     - rawh
     from:
-    - '002#96 wafi 219: بضم الياء'
-    - '002#96 idah 215: بضم الياء'
+    - '002#98 wafi 219: بضم الياء'
+    - '002#98 idah 215: بضم الياء'
     note: ضم الياء
   - text: يَخَافَآ
     readers:
@@ -3835,12 +4035,12 @@
     - idris
     base: true
     from:
-    - '002#96 wafi 219: بفتح الياء'
-    - '002#96 idah 215: بفتح الياء'
+    - '002#98 wafi 219: بفتح الياء'
+    - '002#98 idah 215: بفتح الياء'
     note: فتح الياء؛ إسحاق وإدريس يفتحان مخالفين أصلهما
 2:231:25:
   hafs: هُزُوٗاۚ
-  case: k104
+  case: k108
   status: written
   groups:
   - text: هُزۡءٗاۚ
@@ -3884,7 +4084,7 @@
     note: ضم الزاي والهمز
 2:233:23:
   hafs: تُضَآرَّ
-  case: k105
+  case: k109
   status: written
   groups:
   - text: تُضَآرَّ
@@ -3903,8 +4103,8 @@
     - idris
     base: true
     from:
-    - '002#97 wafi 219: بفتح الراء (مشددة)'
-    - '002#97 idah 215: بالفتح والتشديد'
+    - '002#99 wafi 219: بفتح الراء (مشددة)'
+    - '002#99 idah 215: بالفتح والتشديد'
   - text: تُضَآرُّ
     readers:
     - bazzi
@@ -3914,19 +4114,19 @@
     - ruways
     - rawh
     from:
-    - '002#97 wafi 219: بضم الراء (مشددة)'
-    - '002#97 idah 215: بالرفع والتشديد'
+    - '002#99 wafi 219: بضم الراء (مشددة)'
+    - '002#99 idah 215: بالرفع والتشديد'
     note: Rāʾ ḍammah with shaddah (rafʿ).
   - text: تُضَآرۡ
     readers:
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#97 idah 215: بتخفيف الراء ساكنة مع إشباع المد'
+    - '002#99 idah 215: بتخفيف الراء ساكنة مع إشباع المد'
     note: Rāʾ sākin without shaddah; the madd on the alif is kept as in the Ḥafṣ word (the lengthening is the engine's).
 2:233:55:
   hafs: ءَاتَيۡتُم
-  case: k106
+  case: k110
   status: written
   groups:
   - text: ءَاتَيۡتُم
@@ -3951,19 +4151,19 @@
     - idris
     base: true
     from:
-    - '002#98 wafi 220: بالمد (إثبات الألف)'
+    - '002#100 wafi 220: بالمد (إثبات الألف)'
   - text: أَتَيۡتُم
     readers:
     - bazzi
     - qunbul
     from:
-    - '002#98 wafi 220: بقصر الهمزة (حذف الألف)'
+    - '002#100 wafi 220: بقصر الهمزة (حذف الألف)'
     note: Alif after the hamzah dropped (أَتَيۡتُم).
 2:236:9:
   hafs: تَمَسُّوهُنَّ
-  case: k107
+  case: k111
   status: written
-  groups: &id017
+  groups: &id019
   - text: تَمَسُّوهُنَّ
     readers:
     - qalun
@@ -3982,7 +4182,7 @@
     - rawh
     base: true
     from:
-    - '002#99 wafi 220: بفتح التاء وحذف الألف بعد الميم'
+    - '002#101 wafi 220: بفتح التاء وحذف الألف بعد الميم'
   - text: تُمَٰسُّوهُنَّ
     readers:
     - khalaf_an_hamzah
@@ -3992,13 +4192,13 @@
     - ishaq
     - idris
     from:
-    - '002#99 wafi 220: بضم التاء وإثبات ألف بعد الميم'
+    - '002#101 wafi 220: بضم التاء وإثبات ألف بعد الميم'
     note: Tāʾ ḍammah and a (dagger) alif after the mīm.
 2:236:17:
   hafs: قَدَرُهُۥ
-  case: k108
+  case: k112
   status: written
-  groups: &id016
+  groups: &id018
   - text: قَدَرُهُۥ
     readers:
     - ibn_dhakwan
@@ -4013,8 +4213,8 @@
     - idris
     base: true
     from:
-    - '002#100 wafi 220: بفتح الدال'
-    - '002#100 idah 216: بفتح الدال'
+    - '002#102 wafi 220: بفتح الدال'
+    - '002#102 idah 216: بفتح الدال'
   - text: قَدۡرُهُۥ
     readers:
     - qalun
@@ -4028,22 +4228,22 @@
     - ruways
     - rawh
     from:
-    - '002#100 wafi 220: بإسكان الدال'
-    - '002#100 idah 216: بإسكان الدال'
+    - '002#102 wafi 220: بإسكان الدال'
+    - '002#102 idah 216: بإسكان الدال'
     note: Sukūn on the dāl.
 2:236:20:
   hafs: قَدَرُهُۥ
-  case: k108
+  case: k112
   status: written
-  groups: *id016
+  groups: *id018
 2:237:6:
   hafs: تَمَسُّوهُنَّ
-  case: k107
+  case: k111
   status: written
-  groups: *id017
+  groups: *id019
 2:240:6:
   hafs: وَصِيَّةٗ
-  case: k109
+  case: k113
   status: written
   groups:
   - text: وَصِيَّةٗ
@@ -4057,7 +4257,7 @@
     - khallad
     base: true
     from:
-    - '002#102 wafi 220: بنصب التاء'
+    - '002#104 wafi 220: بنصب التاء'
   - text: وَصِيَّةٞ
     readers:
     - qalun
@@ -4074,12 +4274,12 @@
     - ishaq
     - idris
     from:
-    - '002#102 wafi 220: برفع التاء'
-    - '002#102 idah 216: برفع التاء'
+    - '002#104 wafi 220: برفع التاء'
+    - '002#104 idah 216: برفع التاء'
     note: 'Rafʿ: the hidden fatḥatān mark becomes the hidden ḍammatān mark.'
 2:245:8:
   hafs: فَيُضَٰعِفَهُۥ
-  case: k110
+  case: k114
   status: written
   groups:
   - text: فَيُضَٰعِفَهُۥ
@@ -4088,8 +4288,8 @@
     - hafs
     base: true
     from:
-    - '002#103 wafi 221: بنصب الفاء'
-    - '002#104 wafi 221: بتخفيف العين وإثبات الألف قبلها'
+    - '002#105 wafi 221: بنصب الفاء'
+    - '002#106 wafi 221: بتخفيف العين وإثبات الألف قبلها'
   - text: فَيُضَٰعِفُهُۥ
     readers:
     - qalun
@@ -4103,10 +4303,10 @@
     - ishaq
     - idris
     from:
-    - '002#103 wafi 221: برفع الفاء'
-    - '002#103 idah 216: برفع الفاء'
-    - '002#103 idah 216: بتخفيف العين مع إثبات الألف'
-    - '002#104 wafi 221: بتخفيف العين وإثبات الألف قبلها'
+    - '002#105 wafi 221: برفع الفاء'
+    - '002#105 idah 216: برفع الفاء'
+    - '002#105 idah 216: بتخفيف العين مع إثبات الألف'
+    - '002#106 wafi 221: بتخفيف العين وإثبات الألف قبلها'
     note: Fāʾ ḍammah (rafʿ); the alif and the light ʿayn stay as in Ḥafṣ (entry 106 option 8, or option 6 for Khalaf).
   - text: فَيُضَعِّفُهُۥ
     readers:
@@ -4115,10 +4315,10 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#103 wafi 221: برفع الفاء'
-    - '002#103 idah 216: برفع الفاء'
-    - '002#103 idah 216: بحذف الألف وتشديد العين'
-    - '002#104 wafi 221: بتشديد العين وحذف الألف قبلها'
+    - '002#105 wafi 221: برفع الفاء'
+    - '002#105 idah 216: برفع الفاء'
+    - '002#105 idah 216: بحذف الألف وتشديد العين'
+    - '002#106 wafi 221: بتشديد العين وحذف الألف قبلها'
     note: Rafʿ (fāʾ ḍammah) together with ʿayn shaddah and no alif.
   - text: فَيُضَعِّفَهُۥ
     readers:
@@ -4127,14 +4327,14 @@
     - ruways
     - rawh
     from:
-    - '002#103 wafi 221: بنصب الفاء'
-    - '002#103 idah 216: بنصب الفاء'
-    - '002#103 idah 216: بحذف الألف وتشديد العين'
-    - '002#104 wafi 221: بتشديد العين وحذف الألف قبلها'
+    - '002#105 wafi 221: بنصب الفاء'
+    - '002#105 idah 216: بنصب الفاء'
+    - '002#105 idah 216: بحذف الألف وتشديد العين'
+    - '002#106 wafi 221: بتشديد العين وحذف الألف قبلها'
     note: Nasb as Ḥafṣ; ʿayn shaddah with kasrah, alif dropped (فَيُضَعِّفَهُۥ).
 2:245:14:
   hafs: وَيَبۡصُۜطُ
-  case: k111
+  case: k115
   status: written
   groups:
   - text: وَيَبۡصُطُ
@@ -4154,8 +4354,8 @@
     - ibn_dhakwan
     - khallad
     from:
-    - '002#105 wafi 220: بالصاد'
-    - '002#105 idah 217: بالصاد'
+    - '002#107 wafi 220: بالصاد'
+    - '002#107 idah 217: بالصاد'
     note: 'بالصاد: الحرف صاد بلا سين صغيرة'
   - text: وَيَبۡصُۜطُ
     readers:
@@ -4175,17 +4375,17 @@
     - khallad
     base: true
     from:
-    - '002#105 wafi 220: بالسين'
-    - '002#105 idah 217: بالسين'
+    - '002#107 wafi 220: بالسين'
+    - '002#107 idah 217: بالسين'
     note: 'بالسين: صاد وفوقها سين صغيرة'
 2:245:16:
   hafs: تُرۡجَعُونَ
   case: k007
   status: written
-  groups: *id018
+  groups: *id020
 2:246:13:
   hafs: لِنَبِيّٖ
-  case: k112
+  case: k116
   status: written
   groups:
   - text: لِنَبِيّٖ
@@ -4220,7 +4420,7 @@
     note: Read with hamzah; the book says only بالهمز and gives no written form.
 2:246:24:
   hafs: عَسَيۡتُمۡ
-  case: k113
+  case: k117
   status: written
   groups:
   - text: عَسَيۡتُمۡ
@@ -4245,18 +4445,18 @@
     - idris
     base: true
     from:
-    - '002#106 wafi 221: بفتح السين'
-    - '002#106 idah 218: بفتح السين'
+    - '002#108 wafi 221: بفتح السين'
+    - '002#108 idah 218: بفتح السين'
   - text: عَسِيۡتُمۡ
     readers:
     - qalun
     - warsh
     from:
-    - '002#106 wafi 221: بكسر السين'
+    - '002#108 wafi 221: بكسر السين'
     note: Sīn kasrah.
 2:247:32:
   hafs: بَسۡطَةٗ
-  case: k114
+  case: k118
   status: written
   groups:
   - text: بَسۡطَةٗ
@@ -4283,12 +4483,12 @@
     - idris
     base: true
     from:
-    - '002#107 idah 217: بالسين'
-    - '002#107 idah 217: كحفص (غير مذكورين)'
+    - '002#109 idah 217: بالسين'
+    - '002#109 idah 217: كحفص (غير مذكورين)'
     note: Both options give sīn, which is the Ḥafṣ word here (Abū Jaʿfar's ṣād is for the other place).
 2:249:23:
   hafs: غُرۡفَةَۢ
-  case: k115
+  case: k119
   status: written
   groups:
   - text: غُرۡفَةَۢ
@@ -4307,8 +4507,8 @@
     - idris
     base: true
     from:
-    - '002#108 wafi 222: بضم الغين'
-    - '002#108 idah 218: بضم الغين'
+    - '002#110 wafi 222: بضم الغين'
+    - '002#110 idah 218: بضم الغين'
     note: Ghayn ḍammah as Ḥafṣ. Yaʿqūb's quote also shows a ḍammatān on the tāʾ marbūṭah, but the option says only ḍammah of the ghayn, so the
       rest is as Ḥafṣ.
   - text: غَرۡفَةَۢ
@@ -4322,8 +4522,8 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#108 wafi 222: بفتح الغين'
-    - '002#108 idah 218: بالفتح'
+    - '002#110 wafi 222: بفتح الغين'
+    - '002#110 idah 218: بالفتح'
     note: Ghayn fatḥah.
 2:249:32:
   hafs: هُوَ
@@ -4332,7 +4532,7 @@
   groups: *id004
 2:251:15:
   hafs: دَفۡعُ
-  case: k116
+  case: k120
   status: written
   groups:
   - text: دَفۡعُ
@@ -4353,8 +4553,8 @@
     - idris
     base: true
     from:
-    - '002#109 wafi 221: بفتح الدال وسكون الفاء بلا ألف'
-    - '002#109 idah 218: بفتح الدال وإسكان الفاء'
+    - '002#111 wafi 221: بفتح الدال وسكون الفاء بلا ألف'
+    - '002#111 idah 218: بفتح الدال وإسكان الفاء'
   - text: دِفَٰعُ
     readers:
     - qalun
@@ -4364,17 +4564,17 @@
     - ruways
     - rawh
     from:
-    - '002#109 wafi 222: بكسر الدال وفتح الفاء وألف بعدها'
-    - '002#109 idah 218: بكسر الدال وفتح الفاء وإثبات ألف بعدها'
+    - '002#111 wafi 222: بكسر الدال وفتح الفاء وألف بعدها'
+    - '002#111 idah 218: بكسر الدال وفتح الفاء وإثبات ألف بعدها'
     note: Dāl kasrah, fāʾ fatḥah and a (dagger) alif after it (دِفَاع).
 2:253:21:
   hafs: ٱلۡقُدُسِۗ
   case: k036
   status: written
-  groups: *id019
+  groups: *id021
 2:254:13:
   hafs: بَيۡعٞ
-  case: k117
+  case: k121
   status: written
   groups:
   - text: بَيۡعٞ
@@ -4395,7 +4595,7 @@
     - idris
     base: true
     from:
-    - '002#110 wafi 222: بالرفع والتنوين'
+    - '002#112 wafi 222: بالرفع والتنوين'
   - text: بَيۡعَ
     readers:
     - bazzi
@@ -4405,11 +4605,11 @@
     - ruways
     - rawh
     from:
-    - '002#110 wafi 222: بالفتح بلا تنوين'
+    - '002#112 wafi 222: بالفتح بلا تنوين'
     note: Fatḥah without tanwīn (the hidden dammatān mark replaced by fatḥah).
 2:254:16:
   hafs: خُلَّةٞ
-  case: k118
+  case: k122
   status: written
   groups:
   - text: خُلَّةٞ
@@ -4430,7 +4630,7 @@
     - idris
     base: true
     from:
-    - '002#111 wafi 222: بالرفع والتنوين'
+    - '002#113 wafi 222: بالرفع والتنوين'
   - text: خُلَّةَ
     readers:
     - bazzi
@@ -4440,11 +4640,11 @@
     - ruways
     - rawh
     from:
-    - '002#111 wafi 222: بالفتح بلا تنوين'
+    - '002#113 wafi 222: بالفتح بلا تنوين'
     note: Fatḥah without tanwīn (the hidden dammatān mark replaced by fatḥah).
 2:254:18:
   hafs: شَفَٰعَةٞۗ
-  case: k119
+  case: k123
   status: written
   groups:
   - text: شَفَٰعَةٞۗ
@@ -4465,7 +4665,7 @@
     - idris
     base: true
     from:
-    - '002#112 wafi 222: بالرفع والتنوين'
+    - '002#114 wafi 222: بالرفع والتنوين'
   - text: شَفَٰعَةَۗ
     readers:
     - bazzi
@@ -4475,7 +4675,7 @@
     - ruways
     - rawh
     from:
-    - '002#112 wafi 222: بالفتح بلا تنوين'
+    - '002#114 wafi 222: بالفتح بلا تنوين'
     note: Fatḥah without tanwīn (the hidden dammatān mark replaced by fatḥah).
 2:255:5:
   hafs: هُوَ
@@ -4486,10 +4686,20 @@
   hafs: وَهُوَ
   case: k038
   status: written
+  groups: *id009
+2:258:6:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: written
   groups: *id007
+2:258:15:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: written
+  groups: *id008
 2:258:21:
   hafs: أَنَا۠
-  case: k120
+  case: k124
   status: written
   groups:
   - text: أَنَا۠
@@ -4512,7 +4722,7 @@
     - idris
     base: true
     from:
-    - '002#113 wafi 222: كحفص (غير مذكورين)'
+    - '002#115 wafi 222: كحفص (غير مذكورين)'
   - text: أَنَا
     readers:
     - qalun
@@ -4520,11 +4730,11 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#113 wafi 222: بإثبات ألف أنا وصلا قبل همزة قطع مضمومة أو مفتوحة'
+    - '002#115 wafi 222: بإثبات ألف أنا وصلا قبل همزة قطع مضمومة أو مفتوحة'
     note: 'Alif of أنا is pronounced in waṣl: the Ḥafṣ zero mark removed. Condition holds: the next word starts with a ḍammah hamzah (أُحۡيِۦ).'
 2:258:23:
   hafs: وَأُمِيتُۖ
-  case: k121
+  case: k125
   status: written
   groups:
   - text: وَأُمِيتُۖ
@@ -4551,13 +4761,18 @@
     - idris
     base: true
     from:
-    - '002#114 idah 205: بالتشديد'
-    - '002#114 idah 205: بالتخفيف'
-    - '002#114 idah 205: كحفص (غير مذكورين)'
+    - '002#116 idah 205: بالتشديد'
+    - '002#116 idah 205: بالتخفيف'
+    - '002#116 idah 205: كحفص (غير مذكورين)'
     note: Options 1-2 are for المَيِّت / الْمَيْتَة; this word is أُمِيتُ, so everyone reads the Ḥafṣ word.
+2:258:25:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: written
+  groups: *id008
 2:259:6:
   hafs: وَهِيَ
-  case: k122
+  case: k126
   status: written
   groups:
   - text: وَهِيَ
@@ -4595,7 +4810,7 @@
     note: 'Sukūn on the hāʾ. Condition holds: the word follows a wāw (وَهِيَ).'
 2:259:42:
   hafs: يَتَسَنَّهۡۖ
-  case: k123
+  case: k127
   status: written
   groups:
   - text: يَتَسَنَّهۡۖ
@@ -4612,25 +4827,25 @@
     - hafs
     - ibn_wardan
     - ibn_jammaz
-    - ruways
-    - rawh
     base: true
     from:
-    - '002#115 wafi 223: بإثبات الهاء'
+    - '002#117 wafi 223: بإثبات الهاء'
   - text: يَتَسَنَّۖ
     readers:
     - khalaf_an_hamzah
     - khallad
     - abul_harith
     - duri_kisai
+    - ruways
+    - rawh
     - ishaq
     - idris
     from:
-    - '002#115 wafi 223: بحذف الهاء'
-    note: Final hāʾ dropped (the word ends on the nūn with shaddah).
+    - '002#117 wafi 223: بحذف الهاء'
+    - '002#117 idah 153: بحذف الهاء وصلا'
 2:259:53:
   hafs: نُنشِزُهَا
-  case: k124
+  case: k128
   status: written
   groups:
   - text: نُنشِزُهَا
@@ -4647,7 +4862,7 @@
     - idris
     base: true
     from:
-    - '002#116 wafi 223: بالزاي المعجمة'
+    - '002#118 wafi 223: بالزاي المعجمة'
   - text: نُنشِرُهَا
     readers:
     - qalun
@@ -4661,11 +4876,11 @@
     - ruways
     - rawh
     from:
-    - '002#116 wafi 223: بالراء المهملة'
+    - '002#118 wafi 223: بالراء المهملة'
     note: Rāʾ in place of the zāy.
 2:259:61:
   hafs: أَعۡلَمُ
-  case: k125
+  case: k129
   status: written
   groups:
   - text: أَعۡلَمُ
@@ -4688,8 +4903,8 @@
     - idris
     base: true
     from:
-    - '002#117 wafi 223: بهمزة قطع مفتوحة ورفع الميم'
-    - '002#117 idah 218: بقطع الهمزة مفتوحة ورفع الميم'
+    - '002#119 wafi 223: بهمزة قطع مفتوحة ورفع الميم'
+    - '002#119 idah 218: بقطع الهمزة مفتوحة ورفع الميم'
   - text: ٱعۡلَمۡ
     readers:
     - khalaf_an_hamzah
@@ -4697,11 +4912,16 @@
     - abul_harith
     - duri_kisai
     from:
-    - '002#117 wafi 223: بوصل الهمزة وجزم الميم'
+    - '002#119 wafi 223: بوصل الهمزة وجزم الميم'
     note: Alif waṣlah (hamzah of wasl) and mīm sākin (jazm, imperative).
+2:260:3:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: written
+  groups: *id008
 2:260:5:
   hafs: أَرِنِي
-  case: k126
+  case: k130
   status: written
   groups:
   - text: أَرِنِي
@@ -4722,8 +4942,8 @@
     - idris
     base: true
     from:
-    - '002#118 wafi 211: بإشباع كسر الراء'
-    - '002#118 idah 200: بإتمام الكسرة'
+    - '002#120 wafi 211: بإشباع كسر الراء'
+    - '002#120 idah 200: بإتمام الكسرة'
   - text: أَرۡنِي
     readers:
     - bazzi
@@ -4732,18 +4952,18 @@
     - ruways
     - rawh
     from:
-    - '002#118 wafi 211: بسكون الراء'
-    - '002#118 idah 199: بإسكان الراء'
+    - '002#120 wafi 211: بسكون الراء'
+    - '002#120 idah 199: بإسكان الراء'
     note: Sukūn on the rāʾ.
   - text: null
     readers:
     - duri_abuamr
     from:
-    - '002#118 wafi 211: باختلاس كسرة الراء'
+    - '002#120 wafi 211: باختلاس كسرة الراء'
     note: 'Ikhtilās of the rāʾ''s kasrah: no spelling for it in the book.'
 2:260:22:
   hafs: فَصُرۡهُنَّ
-  case: k127
+  case: k131
   status: written
   groups:
   - text: فَصُرۡهُنَّ
@@ -4763,8 +4983,8 @@
     - rawh
     base: true
     from:
-    - '002#119 wafi 223: بضم الصاد'
-    - '002#119 idah 218: بضم الصاد'
+    - '002#121 wafi 223: بضم الصاد'
+    - '002#121 idah 218: بضم الصاد'
   - text: فَصِرۡهُنَّ
     readers:
     - khalaf_an_hamzah
@@ -4775,12 +4995,12 @@
     - ishaq
     - idris
     from:
-    - '002#119 wafi 223: بكسر الصاد'
-    - '002#119 idah 218: بكسر الصاد'
+    - '002#121 wafi 223: بكسر الصاد'
+    - '002#121 idah 218: بكسر الصاد'
     note: Ṣād kasrah.
 2:260:30:
   hafs: جُزۡءٗا
-  case: k128
+  case: k132
   status: written
   groups:
   - text: جُزۡءٗا
@@ -4806,16 +5026,16 @@
     - idris
     base: true
     from:
-    - '002#120 wafi 223: بإسكان الزاي'
+    - '002#122 wafi 223: بإسكان الزاي'
   - text: جُزُءٗا
     readers:
     - shuba
     from:
-    - '002#120 wafi 223: بضم الزاي'
+    - '002#122 wafi 223: بضم الزاي'
     note: Zāy ḍammah.
 2:261:19:
   hafs: يُضَٰعِفُ
-  case: k129
+  case: k133
   status: written
   groups:
   - text: يُضَٰعِفُ
@@ -4834,8 +5054,8 @@
     - idris
     base: true
     from:
-    - '002#104 wafi 221: بتخفيف العين وإثبات الألف قبلها'
-    - '002#121 idah 216: بتخفيف العين مع إثبات الألف'
+    - '002#106 wafi 221: بتخفيف العين وإثبات الألف قبلها'
+    - '002#123 idah 216: بتخفيف العين مع إثبات الألف'
   - text: يُضَعِّفُ
     readers:
     - bazzi
@@ -4847,8 +5067,8 @@
     - ruways
     - rawh
     from:
-    - '002#104 wafi 221: بتشديد العين وحذف الألف قبلها'
-    - '002#121 idah 216: بحذف الألف وتشديد العين'
+    - '002#106 wafi 221: بتشديد العين وحذف الألف قبلها'
+    - '002#123 idah 216: بحذف الألف وتشديد العين'
     note: ʿAyn with shaddah and kasrah, alif dropped (يُضَعِّفُ).
 2:262:20:
   hafs: خَوۡفٌ
@@ -4857,7 +5077,7 @@
   groups: *id005
 2:265:13:
   hafs: بِرَبۡوَةٍ
-  case: k130
+  case: k134
   status: written
   groups:
   - text: بِرَبۡوَةٍ
@@ -4868,7 +5088,7 @@
     - hafs
     base: true
     from:
-    - '002#122 wafi 224: بفتح الراء'
+    - '002#124 wafi 224: بفتح الراء'
   - text: بِرُبۡوَةٍ
     readers:
     - qalun
@@ -4888,11 +5108,11 @@
     - ishaq
     - idris
     from:
-    - '002#122 wafi 224: بضم الراء'
+    - '002#124 wafi 224: بضم الراء'
     note: Rāʾ ḍammah.
 2:265:17:
   hafs: أُكُلَهَا
-  case: k131
+  case: k135
   status: written
   groups:
   - text: أُكُلَهَا
@@ -4913,8 +5133,8 @@
     - idris
     base: true
     from:
-    - '002#123 wafi 223: بضم الكاف'
-    - '002#123 idah 210: بضم الكاف'
+    - '002#125 wafi 223: بضم الكاف'
+    - '002#125 idah 210: بضم الكاف'
   - text: أُكۡلَهَا
     readers:
     - qalun
@@ -4924,11 +5144,11 @@
     - duri_abuamr
     - susi
     from:
-    - '002#123 wafi 223: بإسكان الكاف'
+    - '002#125 wafi 223: بإسكان الكاف'
     note: Sukūn on the kāf.
 2:267:15:
   hafs: تَيَمَّمُواْ
-  case: k132
+  case: k136
   status: written
   groups:
   - text: تَيَمَّمُواْ
@@ -4954,16 +5174,16 @@
     - idris
     base: true
     from:
-    - '002#124 wafi 225: بتخفيف التاء'
+    - '002#126 wafi 225: بتخفيف التاء'
   - text: تَّيَمَّمُواْ
     readers:
     - bazzi
     from:
-    - '002#124 wafi 225: بتشديد التاء وصلا'
+    - '002#126 wafi 225: بتشديد التاء وصلا'
     note: Tāʾ with shaddah (joined to the word before it in waṣl).
 2:268:4:
   hafs: وَيَأۡمُرُكُم
-  case: k133
+  case: k137
   status: written
   groups:
   - text: وَيَأۡمُرُكُم
@@ -5010,7 +5230,7 @@
     note: 'Ikhtilās of the rāʾ''s ḍammah: no spelling for it in the book. Dūrī Abī ʿAmr has this and the sukūn as his two (khulf).'
 2:271:4:
   hafs: فَنِعِمَّا
-  case: k134
+  case: k138
   status: written
   groups:
   - text: فَنِعِمَّا
@@ -5023,9 +5243,9 @@
     - rawh
     base: true
     from:
-    - '002#125 wafi 227: بكسر النون'
-    - '002#125 wafi 227: بإتمام كسر العين'
-    - '002#125 idah 219: بكسر العين كسرا كاملا'
+    - '002#127 wafi 227: بكسر النون'
+    - '002#127 wafi 227: بإتمام كسر العين'
+    - '002#127 idah 219: بكسر العين كسرا كاملا'
     note: Nūn and ʿayn kasrah as Ḥafṣ.
   - text: فَنِعۡمَّا
     readers:
@@ -5041,9 +5261,9 @@
     - susi
     - shuba
     from:
-    - '002#125 wafi 227: بكسر النون'
-    - '002#125 wafi 227: بإسكان العين'
-    - '002#125 idah 219: بإسكان العين مع تشديد الميم'
+    - '002#127 wafi 227: بكسر النون'
+    - '002#127 wafi 227: بإسكان العين'
+    - '002#127 idah 219: بإسكان العين مع تشديد الميم'
     note: Sukūn on the ʿayn (mīm keeps its shaddah). Two texts for Qālūn, Abū ʿAmr (Dūrī, Sūsī) and Shuʿbah (sukūn / ikhtilās). Abū Jaʿfar's is
       an unconditional sukūn.
   - text: null
@@ -5058,8 +5278,8 @@
     - susi
     - shuba
     from:
-    - '002#125 wafi 227: بكسر النون'
-    - '002#125 wafi 227: بإخفاء (اختلاس) كسر العين'
+    - '002#127 wafi 227: بكسر النون'
+    - '002#127 wafi 227: بإخفاء (اختلاس) كسر العين'
     note: 'Ikhtilās of the ʿayn''s kasrah: no spelling for it in the book.'
   - text: فَنَعِمَّا
     readers:
@@ -5072,13 +5292,13 @@
     - ishaq
     - idris
     from:
-    - '002#125 wafi 227: بفتح النون'
-    - '002#125 wafi 227: بإتمام كسر العين'
-    - '002#125 idah 219: بفتح النون وكسر العين'
+    - '002#127 wafi 227: بفتح النون'
+    - '002#127 wafi 227: بإتمام كسر العين'
+    - '002#127 idah 219: بفتح النون وكسر العين'
     note: Nūn fatḥah, ʿayn full kasrah (فَنَعِمَّا); for Ishāq and Idrīs, option 8.
 2:271:5:
   hafs: هِيَۖ
-  case: k135
+  case: k139
   status: written
   groups:
   - text: هِيَۖ
@@ -5110,12 +5330,12 @@
     - '002#20 idah 193: بالكسر (على أصله)'
 2:271:10:
   hafs: فَهُوَ
-  case: k081
+  case: k085
   status: written
-  groups: *id020
+  groups: *id022
 2:271:13:
   hafs: وَيُكَفِّرُ
-  case: k136
+  case: k140
   status: written
   groups:
   - text: وَيُكَفِّرُ
@@ -5125,8 +5345,8 @@
     - hafs
     base: true
     from:
-    - '002#126 wafi 227: بالياء'
-    - '002#126 wafi 227: برفع الراء'
+    - '002#128 wafi 227: بالياء'
+    - '002#128 wafi 227: برفع الراء'
     note: ياء ورفع
   - text: وَنُكَفِّرۡ
     readers:
@@ -5141,8 +5361,8 @@
     - ishaq
     - idris
     from:
-    - '002#126 wafi 227: بالنون'
-    - '002#126 wafi 227: بجزم الراء'
+    - '002#128 wafi 227: بالنون'
+    - '002#128 wafi 227: بجزم الراء'
     note: نون وجزم
   - text: وَنُكَفِّرُ
     readers:
@@ -5154,12 +5374,12 @@
     - ruways
     - rawh
     from:
-    - '002#126 wafi 227: بالنون'
-    - '002#126 wafi 227: برفع الراء'
+    - '002#128 wafi 227: بالنون'
+    - '002#128 wafi 227: برفع الراء'
     note: نون ورفع
 2:273:12:
   hafs: يَحۡسَبُهُمُ
-  case: k137
+  case: k141
   status: written
   groups:
   - text: يَحۡسَبُهُمُ
@@ -5174,8 +5394,8 @@
     - ibn_jammaz
     base: true
     from:
-    - '002#127 wafi 228: بفتح السين'
-    - '002#127 idah 219: بفتح السين'
+    - '002#129 wafi 228: بفتح السين'
+    - '002#129 idah 219: بفتح السين'
   - text: يَحۡسِبُهُمُ
     readers:
     - qalun
@@ -5191,9 +5411,9 @@
     - ishaq
     - idris
     from:
-    - '002#127 wafi 227: بكسر السين'
-    - '002#127 idah 219: بكسر السين'
-    - '002#127 idah 220: بكسر السين'
+    - '002#129 wafi 227: بكسر السين'
+    - '002#129 idah 219: بكسر السين'
+    - '002#129 idah 220: بكسر السين'
     note: Sīn kasrah.
 2:274:13:
   hafs: خَوۡفٌ
@@ -5207,7 +5427,7 @@
   groups: *id005
 2:279:4:
   hafs: فَأۡذَنُواْ
-  case: k138
+  case: k142
   status: written
   groups:
   - text: فَأۡذَنُواْ
@@ -5231,19 +5451,19 @@
     - idris
     base: true
     from:
-    - '002#128 wafi 228: بهمزة ساكنة وفتح الذال'
-    - '002#128 idah 220: بسكون الهمزة وفتح الذال'
+    - '002#130 wafi 228: بهمزة ساكنة وفتح الذال'
+    - '002#130 idah 220: بسكون الهمزة وفتح الذال'
   - text: فَأَٰذِنُواْ
     readers:
     - shuba
     - khalaf_an_hamzah
     - khallad
     from:
-    - '002#128 wafi 228: بالمد وكسر الذال'
+    - '002#130 wafi 228: بالمد وكسر الذال'
     note: Alif (dagger alif) after the hamzah, dhāl kasrah.
 2:280:7:
   hafs: مَيۡسَرَةٖۚ
-  case: k139
+  case: k143
   status: written
   groups:
   - text: مَيۡسَرَةٖۚ
@@ -5268,18 +5488,18 @@
     - idris
     base: true
     from:
-    - '002#129 wafi 228: بفتح السين'
-    - '002#129 idah 219: بفتح السين'
+    - '002#131 wafi 228: بفتح السين'
+    - '002#131 idah 219: بفتح السين'
   - text: مَيۡسُرَةٖۚ
     readers:
     - qalun
     - warsh
     from:
-    - '002#129 wafi 228: بضم السين'
+    - '002#131 wafi 228: بضم السين'
     note: Sīn ḍammah.
 2:280:9:
   hafs: تَصَدَّقُواْ
-  case: k140
+  case: k144
   status: written
   groups:
   - text: تَصَدَّقُواْ
@@ -5288,7 +5508,7 @@
     - hafs
     base: true
     from:
-    - '002#130 wafi 229: بتخفيف الصاد'
+    - '002#132 wafi 229: بتخفيف الصاد'
   - text: تَصَّدَّقُواْ
     readers:
     - qalun
@@ -5310,11 +5530,11 @@
     - ishaq
     - idris
     from:
-    - '002#130 wafi 229: بتشديد الصاد'
+    - '002#132 wafi 229: بتشديد الصاد'
     note: Shaddah on the ṣād (تَصَّدَّقُواْ).
 2:281:3:
   hafs: تُرۡجَعُونَ
-  case: k141
+  case: k145
   status: written
   groups:
   - text: تُرۡجَعُونَ
@@ -5337,7 +5557,7 @@
     - idris
     base: true
     from:
-    - '002#131 wafi 229: بضم التاء وفتح الجيم'
+    - '002#133 wafi 229: بضم التاء وفتح الجيم'
   - text: تَرۡجِعُونَ
     readers:
     - duri_abuamr
@@ -5345,13 +5565,13 @@
     - ruways
     - rawh
     from:
-    - '002#89 idah 191: بفتح حرف المضارعة وكسر الجيم (للأخرى)'
-    - '002#131 wafi 229: بفتح التاء وكسر الجيم'
+    - '002#91 idah 191: بفتح حرف المضارعة وكسر الجيم (للأخرى)'
+    - '002#133 wafi 229: بفتح التاء وكسر الجيم'
     note: Tāʾ fatḥah, jīm kasrah. For Ruways and Rawḥ the book words it as a general rule for the verb yarjiʿ (marked للأخرى); applied here to
       this place.
 2:282:48:
   hafs: هُوَ
-  case: k142
+  case: k146
   status: written
   groups:
   - text: هُوَ
@@ -5379,17 +5599,17 @@
     - '002#6 wafi 202: بضم الهاء'
     - '002#6 idah 192: تحريك الهاء بالضم'
     - '002#6 idah 193: بالضم (على أصله)'
-    - '002#132 wafi 202: بضم الهاء'
+    - '002#134 wafi 202: بضم الهاء'
   - text: هۡوَ
     readers:
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#132 idah 192: بإسكان الهاء'
+    - '002#134 idah 192: بإسكان الهاء'
     note: Sukūn on the hāʾ.
 2:282:66:
   hafs: أَن
-  case: k143
+  case: k147
   status: written
   groups:
   - text: إِن
@@ -5399,7 +5619,7 @@
     - ishaq
     - idris
     from:
-    - '002#133 wafi 229: بكسر الهمزة'
+    - '002#135 wafi 229: بكسر الهمزة'
   - text: أَن
     readers:
     - qalun
@@ -5420,10 +5640,10 @@
     - rawh
     base: true
     from:
-    - '002#133 wafi 229: بفتح الهمزة'
+    - '002#135 wafi 229: بفتح الهمزة'
 2:282:67:
   hafs: تَضِلَّ
-  case: k144
+  case: k148
   status: written
   groups:
   - text: تَضِلَّ
@@ -5450,12 +5670,12 @@
     - idris
     base: true
     from:
-    - '002#134 idah 220: بفتح الهمزة'
-    - '002#134 idah 220: كحفص (غير مذكورين)'
+    - '002#136 idah 220: بفتح الهمزة'
+    - '002#136 idah 220: كحفص (غير مذكورين)'
     note: The options concern the hamzah of the previous word (k165); this word itself is unchanged for everyone.
 2:282:69:
   hafs: فَتُذَكِّرَ
-  case: k145
+  case: k149
   status: written
   groups:
   - text: فَتُذۡكِرَ
@@ -5467,17 +5687,17 @@
     - ruways
     - rawh
     from:
-    - '002#135 wafi 229: بتخفيف الكاف وسكون الذال'
-    - '002#135 wafi 229: بنصب الراء'
-    - '002#135 idah 220: بنصب الراء'
-    - '002#135 idah 220: بالتخفيف'
+    - '002#137 wafi 229: بتخفيف الكاف وسكون الذال'
+    - '002#137 wafi 229: بنصب الراء'
+    - '002#137 idah 220: بنصب الراء'
+    - '002#137 idah 220: بالتخفيف'
   - text: فَتُذَكِّرُ
     readers:
     - khalaf_an_hamzah
     - khallad
     from:
-    - '002#135 wafi 229: بتشديد الكاف وفتح الذال'
-    - '002#135 wafi 229: برفع الراء'
+    - '002#137 wafi 229: بتشديد الكاف وفتح الذال'
+    - '002#137 wafi 229: برفع الراء'
   - text: فَتُذَكِّرَ
     readers:
     - qalun
@@ -5494,13 +5714,13 @@
     - idris
     base: true
     from:
-    - '002#135 wafi 229: بتشديد الكاف وفتح الذال'
-    - '002#135 wafi 229: بنصب الراء'
-    - '002#135 idah 220: بنصب الراء'
-    - '002#135 idah 220: بالتشديد'
+    - '002#137 wafi 229: بتشديد الكاف وفتح الذال'
+    - '002#137 wafi 229: بنصب الراء'
+    - '002#137 idah 220: بنصب الراء'
+    - '002#137 idah 220: بالتشديد'
 2:282:99:
   hafs: تِجَٰرَةً
-  case: k146
+  case: k150
   status: written
   groups:
   - text: تِجَٰرَةً
@@ -5509,7 +5729,7 @@
     - hafs
     base: true
     from:
-    - '002#136 wafi 229: بالنصب'
+    - '002#138 wafi 229: بالنصب'
   - text: تِجَٰرَةٌ
     readers:
     - qalun
@@ -5531,10 +5751,10 @@
     - ishaq
     - idris
     from:
-    - '002#136 wafi 229: بالرفع'
+    - '002#138 wafi 229: بالرفع'
 2:282:100:
   hafs: حَاضِرَةٗ
-  case: k147
+  case: k151
   status: written
   groups:
   - text: حَاضِرَةٗ
@@ -5543,7 +5763,7 @@
     - hafs
     base: true
     from:
-    - '002#137 wafi 229: بالنصب'
+    - '002#139 wafi 229: بالنصب'
   - text: حَاضِرَةٞ
     readers:
     - qalun
@@ -5565,10 +5785,10 @@
     - ishaq
     - idris
     from:
-    - '002#137 wafi 229: بالرفع'
+    - '002#139 wafi 229: بالرفع'
 2:282:112:
   hafs: يُضَآرَّ
-  case: k148
+  case: k152
   status: written
   groups:
   - text: يُضَآرۡ
@@ -5576,7 +5796,7 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '002#138 idah 215: بتخفيف الراء ساكنة مع إشباع المد'
+    - '002#140 idah 215: بتخفيف الراء ساكنة مع إشباع المد'
     note: تخفيف الراء ساكنة; the madd sign of the Hafs word is kept
   - text: يُضَآرَّ
     readers:
@@ -5600,12 +5820,12 @@
     - idris
     base: true
     from:
-    - '002#138 idah 215: بالفتح والتشديد'
-    - '002#138 idah 215: كحفص (غير مذكورين)'
+    - '002#140 idah 215: بالفتح والتشديد'
+    - '002#140 idah 215: كحفص (غير مذكورين)'
     note: Yaqub and Khalaf read as Hafs (فتح وتشديد)
 2:283:8:
   hafs: فَرِهَٰنٞ
-  case: k149
+  case: k153
   status: written
   groups:
   - text: فَرُهُنٞ
@@ -5615,7 +5835,7 @@
     - duri_abuamr
     - susi
     from:
-    - '002#139 wafi 229: برهن بضم الراء والهاء وحذف الألف'
+    - '002#141 wafi 229: برهن بضم الراء والهاء وحذف الألف'
   - text: فَرِهَٰنٞ
     readers:
     - qalun
@@ -5636,11 +5856,11 @@
     - idris
     base: true
     from:
-    - '002#139 wafi 229: برهان بكسر الراء وفتح الهاء وألف بعدها'
-    - '002#139 idah 221: بكسر الراء وفتح الهاء وألف بعدها'
+    - '002#141 wafi 229: برهان بكسر الراء وفتح الهاء وألف بعدها'
+    - '002#141 idah 221: بكسر الراء وفتح الهاء وألف بعدها'
 2:284:18:
   hafs: فَيَغۡفِرُ
-  case: k150
+  case: k154
   status: written
   groups:
   - text: فَيَغۡفِرۡ
@@ -5658,8 +5878,8 @@
     - ishaq
     - idris
     from:
-    - '002#140 wafi 229: بالجزم'
-    - '002#140 idah 221: بالجزم'
+    - '002#142 wafi 229: بالجزم'
+    - '002#142 idah 221: بالجزم'
     note: jazm of the ra
   - text: فَيَغۡفِرُ
     readers:
@@ -5673,11 +5893,11 @@
     - rawh
     base: true
     from:
-    - '002#140 wafi 229: بالرفع'
-    - '002#140 idah 221: بالرفع'
+    - '002#142 wafi 229: بالرفع'
+    - '002#142 idah 221: بالرفع'
 2:284:21:
   hafs: وَيُعَذِّبُ
-  case: k151
+  case: k155
   status: written
   groups:
   - text: وَيُعَذِّبۡ
@@ -5695,8 +5915,8 @@
     - ishaq
     - idris
     from:
-    - '002#141 wafi 229: بالجزم'
-    - '002#141 idah 221: بالجزم'
+    - '002#143 wafi 229: بالجزم'
+    - '002#143 idah 221: بالجزم'
     note: jazm of the ba
   - text: وَيُعَذِّبُ
     readers:
@@ -5710,11 +5930,11 @@
     - rawh
     base: true
     from:
-    - '002#141 wafi 229: بالرفع'
-    - '002#141 idah 221: بالرفع'
+    - '002#143 wafi 229: بالرفع'
+    - '002#143 idah 221: بالرفع'
 2:285:13:
   hafs: وَكُتُبِهِۦ
-  case: k152
+  case: k156
   status: written
   groups:
   - text: وَكِتَٰبِهِۦ
@@ -5726,7 +5946,7 @@
     - ishaq
     - idris
     from:
-    - '002#142 wafi 229: بكسر الكاف وفتح التاء وألف بعدها على التوحيد'
+    - '002#144 wafi 229: بكسر الكاف وفتح التاء وألف بعدها على التوحيد'
   - text: وَكُتُبِهِۦ
     readers:
     - qalun
@@ -5745,10 +5965,10 @@
     - rawh
     base: true
     from:
-    - '002#142 wafi 229: بضم الكاف والتاء وحذف الألف على الجمع'
+    - '002#144 wafi 229: بضم الكاف والتاء وحذف الألف على الجمع'
 2:285:16:
   hafs: نُفَرِّقُ
-  case: k153
+  case: k157
   status: written
   groups:
   - text: يُفَرِّقُ
@@ -5756,7 +5976,7 @@
     - ruways
     - rawh
     from:
-    - '002#143 idah 221: بالياء التحتية'
+    - '002#145 idah 221: بالياء التحتية'
   - text: نُفَرِّقُ
     readers:
     - qalun
@@ -5779,5 +5999,5 @@
     - idris
     base: true
     from:
-    - '002#143 idah 221: بالنون'
-    - '002#143 idah 221: كحفص (غير مذكورين)'
+    - '002#145 idah 221: بالنون'
+    - '002#145 idah 221: كحفص (غير مذكورين)'

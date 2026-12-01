@@ -1,7 +1,8 @@
 # Status and next steps
 
-Last updated 2026-12-01 (the farsh plan changed: the books are the farsh of record for 7-114, al-Futūḥ's footnotes the
-second reading, its rows a test only; the footnote pilot on 1-6 and the books' coverage check; before that the ṣilah before an
+Last updated 2026-12-01 (the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
+1-6 rebuilt: KFGQPC 152,317; before that the farsh plan changed: the books are the farsh of record for 7-114, al-Futūḥ's
+footnotes the second reading, its rows a test only; the footnote pilot on 1-6 and the books' coverage check; the ṣilah before an
 idghām, al-Sūsī against al-Budūr's "المدغم" lists; KFGQPC 99.06% vowel-aware). Read this
 first in a new session; the overview for newcomers is `README.md`. The dated logs up to 2026-11-28 (the
 spike, milestones 0-4, sūrahs 1-6, every number on the way) are in `docs/history.md`; read the entry
@@ -171,7 +172,31 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   - **Why شنآن was lost:** not the extraction. pipeline/out/farsh/wafi/p250.json has both rows (where: listed, "في الموضعين").
     `pipeline.farsh_books.anchor` places them nowhere: for a listed row it keeps only places with no more alifs than the
     **longest** of the book's words (`bw = max(words, key=len)`, here يجرمنكم, 0 alifs), so شَنَـَٔانُ (1) is dropped; `combine`
-    then skips a listed row with no place without a word. Not fixed here (it changes data when rebuilt: the auditor's call).
+    then skips a listed row with no place without a word. **Fixed** (next bullet).
+  - **Step 1 of the plan done (2026-12-01): the anchor fix, the nine places, 1-6 rebuilt.** `anchor`'s alif filter now judges
+    a listed / "all" row's places by the row's own word (`raw[target]`), the longest only when the row names none; what it was
+    written for (e39caa7: يحسب ≠ يُحَاسِبۡكُم, مت ≠ مَّاتَ) still holds (tests with planted twins). `combine` now reports every row of
+    its sūrah it places nowhere (`unplaced_listed`, `unplaced_all` with the sūrahs its word is in, `unplaced_*_condition`),
+    and wafi 230's التوراة as `imala_word` (its imālah is uṣūl, as رأى's: no farsh entry; data/usul/imala.yaml lacks the
+    fourteen's, a gap). Code-only dry run before rebuilding: places gained only at wafi 207 (2:98:8 ميكال, `FORMS`), wafi 210
+    (al-Baqarah's 15 إبراهيم, spelt إِبۡرَٰهِـۧم; `FORMS` keyed by sūrah) and wafi 250 (شنآن 5:2:29, 5:8:11); none lost. The
+    nine, each read on its page: 5:2:29 / 5:8:11 by the anchor fix alone; the rest by hand fixes of the extraction rows
+    (pipeline/out/farsh, the private repo, uncommitted) or farsh_books' `PINS` / `EXTRA`: 2:54 بارئكم Yaʿqūb's itmām (idah 195,
+    a PIN: the OCR's بَارِيكُمْ); 2:259 يتسنه Yaʿqūb drops the hāʾ in waṣl (idah 153; `EXTRA`, also 6:90 اقتده, with his stop
+    from idah 154; wafi 223 speaks of the seven only); 2:260 جزءا Abū Jaʿfar marked `usul: hamz_mufrad` (idah 110), as النبيء
+    (`USUL_TOPIC` takes a reading about the zāy) — his text stays Ḥafṣ's until the engine applies hamz_mufrad, so the pilot
+    still flags it; 3:80:2 ولا يأمركم Abū ʿAmr's iskān / al-Dūrī's ikhtilās (wafi 202-203 "حيث ذكرت", rows added at the place,
+    whose own row of the iʿrāb had blocked the general one); 4:58 نعما the Durrah three (idah 219 "في الموضعين", rows added);
+    5:2:31 أن صدوكم Yaʿqūb fatḥ (idah 239: the row's word was صدوكم); 5:110:37 طيرا Nāfiʿ طائرا (wafi 235 "في الموضعين", row
+    added, PIN); 6:98:7 فمستقر Abū Jaʿfar and Khalaf fatḥ like Ruways (idah 251 fn 1 "والباقيان كرويس من الوفاق", read on the
+    PDF; the row had كسر). farsh_text: 492 cases, 479 carried over by signature, 13 written by hand from existing texts, KFGQPC
+    (ميكال, شَنۡـَٔانُ, يَأۡمُرۡكُمۡ) and al-Futūḥ's bracket (Hishām's إِبۡرَٰهَـٰمَ, v1 p136 fn 1); no model writer. **Numbers:**
+    KFGQPC 152,308 → **152,317** (+9: 2:98:8 Shuʿbah, Warsh, Qālūn, al-Bazzī, Qunbul; 3:80:2 al-Dūrī, al-Sūsī; 5:2:29, 5:8:11
+    Shuʿbah; no rāwī worse); pilot differ 164 → **143** (of the nine only 2:260:30 Abū Jaʿfar, above, and 4:58:18 Abū Jaʿfar,
+    an unread footnote item, remain; one new pair at a gained place: 2:260:3 Ibn Dhakwān, whose row prints one of his two
+    wujūh); coverage "placed nowhere" al-Wāfī 5 → **1** (wafi 230 التوراة, above); `checks.farsh --books` al-Baqarah 386 → 391
+    agree, al-Māʾidah 125 → 129, table-only 0. Not settled from the page, data unchanged: none of the brief's; wafi 235's
+    هأنتم and idah 248's التنجية (6:63, 6:64) already agree with the table.
   - **Coverage check** (`python3 -m pipeline.coverage`; `build/coverage_farsh.md`): al-Wāfī pp. 50-52, 199-269: 160 units
     (191 verses), 139 with rows, **21 with none**; 341 "قرأ" statements, 7 with no row, **5 whose rows farsh_books places
     nowhere** (wafi 250's شنآن among them, and wafi 207, 210 ×2, 230). al-Īḍāḥ pp. 52-55, 187-256: 26 units (37 verses), 23 with
@@ -254,9 +279,12 @@ entries) unless given here.
 
 The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on new sūrahs: that route is frozen.
 
-1. **Fix what the pilot and the coverage check found in 1-6** (`build/footnote_pilot_triage.md`, `build/coverage_farsh.md`;
-   the pages are named there): the books' table rows to correct from al-Īḍāḥ / al-Wāfī (the auditor's call, or Eisa's where
-   listed under Waits on Eisa), and the anchor's silent drop of listed rows in `pipeline/farsh_books.py` (Where we are).
+1. ~~Fix what the pilot and the coverage check found in 1-6~~ (done 2026-12-01, Where we are). Left from it: read
+   `combine`'s new `unplaced_*` lines for 1-6 on their pages (wafi 211's أرني أنظر listed in al-Baqarah, placed nowhere:
+   2:128 / 2:260 أرنا / أرني; wafi 222's أنا rows whose "before a hamzah" condition no place meets; the rest are "all" rows
+   whose word starts in a later sūrah, listed with `word_in_suras`); التوراة's imālah for the fourteen (wafi 230) into
+   data/usul/imala.yaml; the engine's hamz_mufrad (جزءا 2:260, النبيء); Nāfiʿ's طائرا spelt as KFGQPC (3:49:21, 5:110:37 still
+   counted as differing on the dagger alif).
 2. **The remaining farsh chapters of al-Wāfī (pp. 270-383) and al-Īḍāḥ (pp. 256-395)**, one session per batch of sūrahs,
    with the existing pipeline and prompts (`pipeline/prompt_farsh.md`; `pipeline.farsh_books`; `pipeline.farsh_text`).
    Per batch: anchor (and read `combine`'s problems), `python3 -m pipeline.coverage --pages A-B`, `python3 -m

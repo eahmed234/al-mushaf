@@ -58,12 +58,13 @@ class Losses(unittest.TestCase):
         res = self.C.coverage("wafi", [212, 213, 214], loc=loc)
         self.assertEqual(self.unit(res, 213, 51)["rows"], 1)
 
-    def test_shanaan_250_placed_nowhere(self):
-        """p. 250's first statement under al-Māʾidah's verse 1 has rows; farsh_books places none of them."""
+    def test_shanaan_250_placed(self):
+        """p. 250's first statement under al-Māʾidah's verse 1 has rows, and farsh_books places them (until
+        2026-12-01 it placed none: the alif filter judged شنآن by يجرمنكم)."""
         res = self.C.coverage("wafi", [250])
         st = self.unit(res, 250, 1)["statements"][0]
         self.assertGreater(st["rows"], 0)
-        self.assertEqual(st["placed"], 0)
+        self.assertGreater(st["placed"], 0)
         # its neighbour (أن صدوكم) is placed
         self.assertGreater(self.unit(res, 250, 1)["statements"][1]["placed"], 0)
 

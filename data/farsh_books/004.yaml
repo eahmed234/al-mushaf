@@ -598,18 +598,16 @@
   words: نِعِمَّا
   where: here
   options:
-  - readers: [hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+  - readers: [hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
     reading: بفتح النون
     cite: wafi 227
     book: wafi
-    as_asl: [ishaq, idris]
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs]
     khulf: []
     reading: بكسر النون
     cite: wafi 227
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh]
     base: true
   - readers: [qalun, duri_abuamr, susi, shuba]
     khulf: [qalun, duri_abuamr, susi, shuba]
@@ -621,13 +619,27 @@
     reading: بإسكان العين
     cite: wafi 227
     book: wafi
-  - readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+  - readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
     reading: بإتمام كسر العين
     cite: wafi 227
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
     base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بكسر العين كسرا كاملا
+    cite: idah 219
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإسكان العين مع تشديد الميم
+    cite: idah 219
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بفتح النون وكسر العين
+    cite: idah 219
+    book: idah
 - place: ['4:61:2', '4:77:5', '4:122:21']
   words: قِيلَ قِيلَ قِيلٗا
   where: all

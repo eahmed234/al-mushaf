@@ -248,3 +248,93 @@ class FarshBooksNisaToAnam(unittest.TestCase):
                 self.assertEqual(r["table_only"], [], s)
         finally:
             farsh.FARSH = DATA / "farsh"
+
+
+class FarshBooksAnchorDrop(unittest.TestCase):
+    """The alif filter judges a listed row's places by the row's own word, not the quote's longest
+    (wafi 250's شنآن in "ولا يجرمنكم شنآن قوم" was placed nowhere, 2026-12-01), and `combine` reports
+    every row of its sūrah it places nowhere."""
+
+    ROW = {"book": "wafi", "page": 250, "sura": 5, "ayah": None, "word": "شنآن", "words": "ولا يجرمنكم شنآن قوم",
+           "where": "listed", "sites": None, "readers": ["shuba", "hisham", "ibn_dhakwan"], "khulf": [],
+           "reading": "بتسكين النون", "condition": None, "quote": "x"}
+
+    @needs.sources
+    def test_listed_row_keeps_its_own_words_places(self):
+        from pipeline.farsh_books import anchor
+        self.assertEqual(anchor(self.ROW), ["5:2:29", "5:8:11"])
+
+    @needs.sources
+    def test_planted_alif_the_words_lack_is_still_left_out(self):
+        """What the filter was written for (e39caa7): مت is not مَّاتَ 3:144, يحسب not يُحَاسِبۡكُم 2:284,
+        and a longer word with an alif in the quote doesn't let them in."""
+        from pipeline.farsh_books import anchor
+        base = {"book": "wafi", "page": 999, "ayah": None, "where": "all"}
+        self.assertNotIn("3:144:11", anchor({**base, "sura": 3, "word": "مت", "words": "مت"}))
+        self.assertNotIn("2:284:15", anchor({**base, "sura": 2, "word": "يحسب", "words": "يحسب"}))
+        self.assertNotIn("2:284:15", anchor({**base, "sura": 2, "word": "يحسب", "words": "يحسب الكافرين"}))
+
+    def _combine_with(self, row):
+        import pipeline.farsh_books as fb
+        rows, extra = fb.rows, fb.EXTRA
+        try:
+            fb.rows = lambda slug, pages: [dict(row)] if slug == row["book"] else []
+            fb.EXTRA = []
+            return fb.combine(row["sura"])
+        finally:
+            fb.rows, fb.EXTRA = rows, extra
+
+    @needs.sources
+    def test_combine_reports_a_listed_row_placed_nowhere(self):
+        row = {**self.ROW, "sura": 1, "word": "زيتون", "words": "زيتون", "page": 999}
+        places, problems = self._combine_with(row)
+        self.assertEqual(places, [])
+        self.assertTrue(any("unplaced_listed" in p for p in problems), problems)
+
+    @needs.sources
+    def test_planted_placed_row_is_not_reported(self):
+        places, problems = self._combine_with(self.ROW)
+        self.assertEqual(sorted(w for e in places for w in e["place"]), ["5:2:29", "5:8:11"])
+        self.assertFalse(any(k.startswith("unplaced") for p in problems for k in p), problems)
+
+
+class FarshBooksPilotFixes(unittest.TestCase):
+    """The books' table at the places the footnote pilot found wrong (2026-12-01), each read on the page;
+    the planted side: the reading the table had given."""
+
+    def at(self, slot):
+        f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
+        return [o for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
+
+    def has(self, slot, rawi, cite, part=""):
+        return any(o["cite"] == cite and rawi in o["readers"] and part in o["reading"] for o in self.at(slot))
+
+    def test_seven_from_al_wafi(self):
+        for slot in ("5:2:29", "5:8:11"):                                       # wafi 250, placed now
+            self.assertTrue(self.has(slot, "shuba", "wafi 250", "بتسكين"), slot)
+            self.assertFalse(self.has(slot, "shuba", "idah 239"), slot)          # planted: "as Ḥafṣ"
+        self.assertTrue(self.has("5:110:37", "qalun", "wafi 235", "طائرا"))     # wafi 235 "في الموضعين"
+        self.assertTrue(self.has("3:80:2", "susi", "wafi 202", "بإسكان"))       # wafi 202-203 "حيث ذكرت"
+        self.assertTrue(self.has("3:80:2", "duri_abuamr", "wafi 203", "اختلاس"))
+        self.assertTrue(self.has("2:98:8", "qalun", "wafi 207", "بإثبات الهمز"))   # placed now (FORMS)
+        self.assertTrue(self.has("2:124:3", "hisham", "wafi 210", "بفتح الهاء"))   # al-Baqarah's spelling
+        self.assertFalse(self.has("3:33:7", "hisham", "wafi 210", "بفتح الهاء"))   # planted: not Āl ʿImrān
+
+    def test_durrah_from_al_idah(self):
+        for slot in ("2:54:13", "2:54:20"):                                     # idah 195
+            self.assertTrue(self.has(slot, "ruways", "idah 195", "بإتمام"), slot)
+            self.assertFalse(self.has(slot, "ruways", "wafi 202"), slot)         # planted: al-Sūsī's sukūn
+        self.assertTrue(self.has("2:259:42", "rawh", "idah 153", "بحذف الهاء"))
+        self.assertFalse(self.has("2:259:42", "rawh", "wafi 223", "بإثبات"))    # planted: his aṣl's hāʾ
+        self.assertTrue(self.has("6:90:6", "rawh", "idah 153", "بحذف الهاء"))
+        self.assertTrue(self.has("4:58:18", "ibn_wardan", "idah 219", "بإسكان العين"))
+        self.assertFalse(self.has("4:58:18", "ibn_wardan", "wafi 227"))         # planted: Nāfiʿ's as aṣl
+        self.assertTrue(self.has("5:2:31", "ruways", "idah 239", "بفتح الهمزة"))
+        self.assertFalse(self.has("5:2:31", "ruways", "wafi 250", "بكسر"))      # planted: Abū ʿAmr's as aṣl
+        self.assertEqual(self.at("5:2:32"), [])                                   # the row's word is أن, not صدوكم
+        self.assertTrue(self.has("6:98:7", "ishaq", "idah 251", "بفتح القاف"))  # fn 1 "والباقيان كرويس" (PDF)
+        self.assertFalse(self.has("6:98:7", "ishaq", "idah 251", "بكسر"))
+        f = DATA / "farsh_books" / "002.yaml"
+        e = next(e for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if "2:260:30" in e["place"])
+        self.assertIn("ibn_wardan", e.get("usul") or {})                          # idah 110: hamz_mufrad's
+        self.assertFalse(any("ibn_wardan" in (o.get("as_asl") or []) for o in e["options"]))

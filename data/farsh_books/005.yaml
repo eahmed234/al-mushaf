@@ -17,6 +17,22 @@
     recurs: true
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
+- place: ['5:2:29', '5:8:11']
+  words: شَنَـَٔانُ شَنَـَٔانُ
+  where: listed
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba]
+    khulf: []
+    reading: بتسكين النون
+    cite: wafi 250
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح النون
+    cite: wafi 250
+    book: wafi
+    as_asl: [ruways, rawh, ishaq, idris]
+    base: true
 - place: ['5:2:29']
   words: شَنَـَٔانُ
   where: here
@@ -31,33 +47,21 @@
     reading: بتحريكها بالفتح
     cite: idah 239
     book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 239
-    from: implied
-    base: true
 - place: ['5:2:31']
   words: أَن
   where: here
   options:
-  - readers: [bazzi, qunbul, duri_abuamr, susi, ruways, rawh]
+  - readers: [bazzi, qunbul, duri_abuamr, susi]
     khulf: []
     reading: بكسر الهمزة
     cite: wafi 250
     book: wafi
-    as_asl: [ruways, rawh]
-  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
     reading: بفتح الهمزة
     cite: wafi 250
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
     base: true
-- place: ['5:2:32']
-  words: صَدُّوكُمۡ
-  where: here
-  options:
   - readers: [ruways, rawh]
     khulf: []
     reading: بفتح الهمزة
@@ -68,12 +72,6 @@
     reading: بفتح الهمزة (من الوفاق)
     cite: idah 239
     book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 239
-    from: implied
-    base: true
 - place: ['5:2:43']
   words: تَعَاوَنُواْ
   where: here
@@ -216,12 +214,6 @@
     reading: بتحريكها بالفتح
     cite: idah 239
     book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 239
-    from: implied
-    base: true
 - place: ['5:8:17', '5:17:7', '5:72:7', '5:76:14']
   words: هُوَ هُوَ هُوَ هُوَ
   where: all
@@ -1113,6 +1105,17 @@
   words: طَيۡرَۢا
   where: here
   options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء ساكنة بين الطاء والراء
+    cite: wafi 235
+    book: wafi
+    base: true
+  - readers: [qalun, warsh]
+    khulf: []
+    reading: طائرا بألف وهمزة مكسورة بين الطاء والراء
+    cite: wafi 235
+    book: wafi
   - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
     khulf: []
     reading: بألف بعد الطاء وهمزة مكسورة بينها وبين الراء
@@ -1123,12 +1126,6 @@
     reading: طيرا
     cite: idah 225
     book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 225
-    from: implied
-    base: true
 - place: ['5:110:62']
   words: سِحۡرٞ
   where: listed
