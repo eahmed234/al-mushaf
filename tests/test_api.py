@@ -72,11 +72,35 @@ class Reading(unittest.TestCase):
         w = next(w for w in self.m.read("warsh", "2:8") if w.slot == "2:8:8")  # off by default
         self.assertEqual(next(r for r in w.rules if r.cat == "naql").at, [])
 
-    def test_farsh_word_without_text_is_unknown(self):
-        """Khalaf's ishmām of the ṣād at 1:7:1 has no written form (text null): no text, no rules."""
+    def test_farsh_feature_has_text_and_a_letter(self):
+        """Khalaf's ishmām of the ṣād at 1:7:1 (wafi 50): the letters, his uṣūl run on them, and the feature as a
+        rule on the ṣād, the shape Rule.at gives uṣūl marks (Eisa 2026-12-01: text plus a feature)."""
         w = next(w for w in self.m.read("khalaf_an_hamzah", "1:7") if w.slot == "1:7:1")
-        self.assertIsNone(w.text)
-        self.assertEqual(w.source, "none")
+        self.assertEqual((w.text, w.source), ("صِرَٰطَ", "farsh_text"))
+        f = next(r for r in w.rules if r.cat == api.FARSH_FEATURE)
+        self.assertEqual((f.chosen, f.text_visible, f.at), ("ishmam", False, [{"slot": "1:7:1", "clusters": [0]}]))
+        self.assertEqual((f.feature["of"], f.feature["into"]), ("ص", "ز"))
+
+    def test_farsh_feature_letter_follows_the_usul(self):
+        """The feature's letter is given in the word as read: a ṣilah the uṣūl add before it doesn't move it, and
+        Khallād's khulf at 1:6:2 is two choices with the same letters, told apart by the feature."""
+        ch = self.m.choices("khallad", "1:6")["farsh:1:6:2"]
+        self.assertEqual(len(ch), 2)
+        plain, ish = list(ch)
+        self.assertEqual(plain.split(" +")[0], ish.split(" +")[0])
+        w = next(w for w in self.m.read("khallad", "1:6", choice={"farsh:1:6:2": ish}) if w.slot == "1:6:2")
+        self.assertEqual(next(r for r in w.rules if r.cat == api.FARSH_FEATURE).at[0]["clusters"], [2])
+        w = next(w for w in self.m.read("khallad", "1:6") if w.slot == "1:6:2")
+        self.assertFalse(any(r.cat == api.FARSH_FEATURE for r in w.rules))
+        self.assertEqual(api._map_cluster(["قِ", "ي", "لَ"], ["قِ", "ي", "لَ"], 0), 0)
+        self.assertEqual(api._map_cluster(["يَ", "أۡ", "مُ", "رُ", "كُ", "مۡ"], ["يَ", "ا", "مُ", "رُ", "كُ", "مُ", "ۥ"], 3), 3)
+        self.assertEqual(api._map_cluster(["أَ", "رِ", "نِ"], ["ءَ", "ا", "رِ", "نِ"], 1), 2)
+
+    def test_wanted_is_returned(self):
+        """A group whose text still lacks part of the reading (the idghām's shaddah on the next word) says so."""
+        w = next(w for w in self.m.read("susi", "4:81") if w.slot == "4:81:7")
+        self.assertEqual(w.text, "\u0628\u064e\u064a\u0651\u064e\u062a")  # بَيَّت (KFGQPC al-Dūrī, al-Sūsī)
+        self.assertIn("4:81:8", w.wanted)
 
     def test_who_and_explain(self):
         groups = self.m.who("1:4:1")

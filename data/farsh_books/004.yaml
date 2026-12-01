@@ -640,8 +640,8 @@
     reading: بفتح النون وكسر العين
     cite: idah 219
     book: idah
-- place: ['4:61:2', '4:77:5', '4:122:21']
-  words: قِيلَ قِيلَ قِيلٗا
+- place: ['4:61:2', '4:77:5']
+  words: قِيلَ قِيلَ
   where: all
   options:
   - readers: [hisham, abul_harith, duri_kisai]

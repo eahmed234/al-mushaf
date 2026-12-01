@@ -64,7 +64,7 @@ def letters(w: str) -> str:
     w = re.sub("[\u0623\u0625\u0624\u0626\u0621]", "\u0621", w)
     w = re.sub("[\u0671\u0622]", "\u0627", w)
     w = w.replace("\u0670", "\u0627")  # dagger alif is an alif
-    w = w.replace("\u0654", "\u0621")
+    w = w.replace("\u0654", "\u0621").replace("\u0655", "\u0621")  # a hamzah above or below its seat (KFGQPC Warsh: ٱلنَّبِيٓـِٕۧنَ)
     return re.sub("[^\u0621-\u064a\u06e5\u06e6]", "", MARKS.sub(lambda m: m.group(0) if m.group(0) == "\u0654" else "", w)).replace("\u0640", "")
 
 

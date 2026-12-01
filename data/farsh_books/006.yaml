@@ -401,25 +401,6 @@
     reading: بتشديد الذال ويلزمه فتح الكاف
     cite: idah 246
     book: idah
-- place: ['6:34:21', '6:112:4']
-  words: نَّبَإِيْ نَبِيٍّ
-  where: all
-  options:
-  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بإبدال الهمزة ياء مع الإدغام
-    cite: wafi 204
-    book: wafi
-    recurs: true
-    as_asl: [ruways, rawh, ishaq, idris]
-    base: true
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
-    khulf: []
-    reading: بالهمز
-    cite: wafi 204
-    book: wafi
-    recurs: true
-    as_asl: [ibn_wardan, ibn_jammaz]
 - place: ['6:36:10']
   words: يُرۡجَعُونَ
   where: all
@@ -569,11 +550,18 @@
     reading: بالصاد الخالصة
     cite: idah 232
     book: idah
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 232
-    from: implied
+    reading: بإشمام الصاد زايا
+    cite: wafi 247
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 247
+    book: wafi
+    recurs: true
     base: true
 - place: ['6:48:11']
   words: خَوۡفٌ
@@ -1454,6 +1442,25 @@
     reading: بكسر القاف وفتح الباء
     cite: wafi 264
     book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz]
+- place: ['6:112:4']
+  words: نَبِيٍّ
+  where: all
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+    book: wafi
+    recurs: true
+    as_asl: [ruways, rawh, ishaq, idris]
+    base: true
+  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالهمز
+    cite: wafi 204
+    book: wafi
+    recurs: true
     as_asl: [ibn_wardan, ibn_jammaz]
 - place: ['6:114:16']
   words: مُنَزَّلٞ

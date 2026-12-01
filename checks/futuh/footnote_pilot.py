@@ -34,7 +34,8 @@ Per (place, rāwī), over every footnote item and label at the place:
   partial          a khulf on one side only (one text shared)
   differ           the books give him another group's text (or, for a single row, the muṣḥaf's word)
   text_same        as differ, but one book's options (data/farsh_books) do put him apart: the text can't
-                   show the difference (tas-hīl, ishmām) or was written wrong
+                   show the difference or was written wrong (since 2026-12-01 ishmām and ikhtilās are features
+                   of the text: farsh_features, and set a group apart)
   maybe            the footnote leaves him maybe (صحاب / صحبة)
   unstated         the footnote names him only for uṣūl and has no "والباقون" to put him in
 """
@@ -46,6 +47,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from mushaf_data import yamlio
+from mushaf_data.farsh_features import group_key
 from mushaf_data.paths import DATA
 from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import words
@@ -82,13 +84,23 @@ def _bare_end(w: str) -> tuple[str, bool]:
     return (w[:m.start()] + m.group(2), True) if m else (w, False)
 
 
+def _feature(w: str) -> tuple[str, str]:
+    """(the word, its farsh feature tag): a book text with a feature is keyed `text +name@letter`
+    (farsh_features.group_key), so Khalaf's ٱلصِّرَٰطَ with ishmām is not the plain ٱلصِّرَٰطَ."""
+    t, _, f = w.partition(" +")
+    return t, f
+
+
 def same(a: str, b: str, printed: bool = False) -> bool:
     """One farsh reading (see the module's doc). `printed`: a row's word, printed with the readers'
     uṣūl (naql, ibdāl, ṣilah): what strict_same folds is folded, except a vowel against a sukūn or
     another vowel on the same letters. A footnote's bracket and the books' text are both the farsh
     alone, so between them only madd, imālah and tas-hīl marks and the ṣilah are set aside, and a
-    last letter with no ḥarakah on one side (a pausal or clipped print) is not a difference."""
-    a, b = a.strip(), b.strip()
+    last letter with no ḥarakah on one side (a pausal or clipped print) is not a difference. A farsh
+    feature (ishmām, ikhtilās) is part of the reading: texts that differ by one differ."""
+    (a, fa), (b, fb) = _feature(a.strip()), _feature(b.strip())
+    if fa != fb:
+        return False
     if printed:  # a row prints the ṣilah of a mīm al-jamʿ or a hāʾ (ءَاتَيۡتُكُمُۥ): uṣūl
         a, b = (re.sub("[\u064f\u0650]?[\u06e5\u06e6]$", "", x) for x in (a, b))
     ca, cb = _core(a), _core(b)
@@ -125,7 +137,7 @@ def book_texts(surahs) -> dict[str, dict]:
             for g in e["groups"]:
                 for r in g["readers"]:
                     if g.get("text"):
-                        texts[r].append(g["text"])
+                        texts[r].append(group_key(g))
                     for ref in g.get("from") or []:
                         m = re.match(r"\S+ (\w+ \d+)", ref)
                         if m and m.group(1) not in cites[r]:

@@ -143,6 +143,13 @@ def _no_article(w: str) -> str | None:
 
 
 def anchor(r: dict, sura: int | None = None) -> list[str]:
+    """`_anchor`, less the places UNPIN removes from the row."""
+    out = _anchor(r, sura)
+    drop = UNPIN.get((r.get("book"), r.get("page"), _key(str(r["words"]))))
+    return [w for w in out if w not in drop] if drop else out
+
+
+def _anchor(r: dict, sura: int | None = None) -> list[str]:
     """The word ids of sūrah `sura` (default: the row's) a row speaks of. The book's words, in order,
     are scored against every run of as many Ḥafṣ words (keys without hamzah, prefixes or article);
     the best run wins, and in it the word least like the book's (the variant the book writes:
@@ -294,7 +301,18 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          # wafi 210 Hishām "لفظ إبراهيم … فى جميع المواضع فى سورة البقرة", Ibn Dhakwān's two wujūh "جميع مافي
          # البقرة": al-Baqarah writes إِبۡرَٰهِـۧمَ (its key has no yāʾ); keyed by sūrah, so the other sūrahs'
          # rows on the page keep their own anchoring (PINS for al-Nisāʾ and al-Anʿām)
-         ("wafi", 210, "برهيم", 2): re.compile("إِبۡرَٰهِـۧم")}
+         ("wafi", 210, "برهيم", 2): re.compile("إِبۡرَٰهِـۧم"),
+         # wafi 201 the ishmām of قيل: "ولا بد أن تكون أفعالا فإن كانت أسماء فلا إشمام فيها لأحد نحو: ومن أصدق من الله
+         # قيلا … وقيله": the verb قِيلَ / وَقِيلَ, not the noun قِيلٗا (4:122) or وَقِيلِهِۦ; al-Īḍāḥ's rows (idah 189-190) the same
+         **{(b, pg, "قيل"): re.compile("^(?:[وف]َ)?قِيلَ") for b, pg in (("wafi", 201), ("idah", 189), ("idah", 190))},
+         # wafi 247 Ḥamzah's and al-Kisāʾī's ishmām "كل صاد زايا إذا كانت الصاد ساكنة ووقعت قبل دال نحو: ومن أصدق، يصدفون،
+         # وتصدية …" (the row quotes only ومن أصدق): every sākin ṣād directly before a dāl, in any word
+         ("wafi", 247, "ومنصدق"): re.compile("صۡ[ۖ-ۭ]*د")}
+
+# Places a row's words fit that its page excludes, removed by hand (book, page, the row's key) → slots:
+# wafi 204's النبيء ("النبيء والأنبياء والنبوة") is not نَبَإِي (6:34, the noun نبأ: KFGQPC's Qālūn and Warsh print it
+# as Ḥafṣ's letters); the bare key نبي matched it.
+UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);

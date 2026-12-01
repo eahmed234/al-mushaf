@@ -5,8 +5,25 @@ The farsh tables (data/farsh_books) say, in the books' words, how each rāwī re
 the muṣḥaf writes it, in KFGQPC's encoding), its context, and the options with the book's quote.
 Write **the word as each option's readers read it**, grouped by text, for all twenty ruwāt.
 
-Use only the options and quotes given. Add nothing you know about the qirāʾāt: if the book's words
-don't tell you the text, say so in `note` and leave that group's `text` as `null`.
+Use only the options and quotes given. Add nothing you know about the qirāʾāt.
+
+**Every group has letters; `text` is never `null`** (Eisa, 2026-12-01: an app draws every reading, and
+the engine runs a rāwī's uṣūl only on letters).
+
+- **A reading the letters can't show** (ishmām, ikhtilās) is the letters it is pronounced on plus a
+  `feature` on one letter: the Ḥafṣ word, or another group's text, where the quote says only that
+  (قِيلَ with ishmām of the kasrah, ٱلصِّرَٰطَ with ishmām of the ṣād, بَارِئِكُمۡ with ikhtilās). Such a
+  group may have the Ḥafṣ word's letters; it is not `base`.
+- **A reading the book describes without spelling** ("بالهمز", "بثبوت الهمز بعد الألف") still has
+  letters. Where the case gives the word spelled (a footnote's bracket, KFGQPC's text for a rāwī it
+  publishes), copy that, in the Ḥafṣ word's encoding. Otherwise compose it from the Ḥafṣ word and the
+  description and say in `note` what you changed; write a hamzah after a madd letter in its word with
+  the maddah on the madd letter, as the Ḥafṣ word writes جَآءَ (ٱلنَّبِيٓـِٔۧنَ, زَكَرِيَّآءُ). If you truly
+  can't tell a letter (the book doesn't say which vowel), copy the Ḥafṣ word's letters there and say
+  what is missing in `wanted`.
+- **A reading that changes the next or previous word too** (an idghām's shaddah on the next word, a
+  hamzah's vowel moved onto the word before): write this word's letters and say in `wanted` what the
+  other word takes.
 
 ## What to write
 
@@ -48,16 +65,30 @@ One JSON file per case, `{"key": "k001", "groups": [...]}`, each group:
 | --- | --- |
 | `readers` | ruwāt ids reading this text (every one of the twenty in at least one group) |
 | `khulf` | those of them for whom it is one of two texts |
-| `text` | the word, or `null` if the book's words don't say |
+| `text` | the word as they read it (never `null`) |
+| `feature` | only for a reading the letters can't show: `{"name", "at", "of", "into"}` (below); else leave it out |
 | `options` | the option numbers (from the case) this text realises; `[]` for the Ḥafṣ group if none |
 | `base` | `true` for the group whose text is the Ḥafṣ word exactly |
 | `note` | why, where it isn't obvious (a condition not met, "على أصله"); else `""` |
+| `wanted` | only where the text is not yet the whole reading: what is missing and why; else leave it out |
+
+`feature` (mushaf_data/farsh_features.py): `name` is one of
+- `ishmam`: a letter or vowel mixed with another; `of` is what is mixed (the letter ص, or the vowel
+  mark ِ), `into` what it is mixed with (ز, or ُ), as the quote says ("إشمام الصاد صوت الزاي",
+  "إشمام كسر الحرف الأول ضما");
+- `ikhtilas` (also "إخفاء الحركة"): the vowel on letter `at` shortened; no other field.
+
+`at` is the letter: its index in the text split into letters, a letter being one base character with
+the marks after it (ٱلصِّرَٰطَ: ٱ 0, ل 1, صِّ 2, رَٰ 3, طَ 4; قِيلَ: قِ 0). `of` must be in that letter.
+Tas-hīl is not a feature: write it in the letters, the hamzah's seat with U+06EC and no vowel
+(لَا۬عۡنَتَكُمۡ), as the engine writes it.
 
 The ids: qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs,
 khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris.
 
 ## Check before you write
 
-Twenty ruwāt covered; the `base` group's text is the Ḥafṣ word character for character; every
-other text differs from it only where its option's reading says; no uṣūl applied; run
+Twenty ruwāt covered; no `text` is `null`; the `base` group's text is the Ḥafṣ word character for
+character, with no feature; every other text differs from it only where its option's reading says (or,
+with the same letters, by its feature); no two groups have the same text and feature; no uṣūl applied; run
 `python3 -m pipeline.farsh_text validate` and fix what it reports for your keys.

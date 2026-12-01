@@ -1,6 +1,7 @@
 # Status and next steps
 
-Last updated 2026-12-01 (the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
+Last updated 2026-12-01 (text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
+KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
 1-6 rebuilt: KFGQPC 152,317; before that the farsh plan changed: the books are the farsh of record for 7-114, al-Futūḥ's
 footnotes the second reading, its rows a test only; the footnote pilot on 1-6 and the books' coverage check; the ṣilah before an
 idghām, al-Sūsī against al-Budūr's "المدغم" lists; KFGQPC 99.06% vowel-aware). Read this
@@ -90,6 +91,18 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      the idghām kabīr**: two hamzahs across words (15:61, 54:41, 21:99, 26:4, 12:43) follow the two-hamzahs tables only (no page
      states it). The tāʾ after a sākin yāʾ read as the addressee's (أُوتِيتَ سُؤۡلَكَ, رَأَيۡتَ ثَمَّ) stays the engine's heuristic,
      which the lists agree with (wafi 63, budur 335).
+- **Text plus a feature (Eisa, 2026-12-01).** Every group of `data/farsh_text` has letters; a reading the letters can't
+  show carries a feature on one letter: `feature: {name, at, of, into}` (`mushaf_data/farsh_features.py`), `name` from
+  a closed set, `ishmam` (`of` / `into`: the ṣād with the zāy, wafi 50, 247, idah 232; the kasrah with the ḍammah, wafi 201,
+  idah 189) and `ikhtilas` (the vowel of letter `at` shortened, wafi 203, 211, 227, 250), the only two the farsh of 1-6 has;
+  `at` indexes `text.clusters`, as `Rule.at` does. Tas-hīl is not a feature: the letters carry it (U+06EC on the seat, as
+  KFGQPC and the engine write it). Why: the rendering slice (bdcd725, `build/render_slice.md` §5) found `text: null` meant
+  two things, a feature the letters can't show and a reading with letters nobody wrote; either way the API had no text, ran
+  no uṣūl and could draw nothing (62 slot groups, 163 word-readings outside khulf, in 1-6). Not moved into `data/usul`:
+  the ruling that مالك / الصراط are farsh stands. A group whose text is still not the whole reading says what it lacks in
+  `wanted` (two in 1-6, both a change in the neighbouring word). The validator (`pipeline.farsh_text`) rejects a null text, a
+  feature outside the set or on a letter the text lacks, a feature on the base, two groups with the same text and feature;
+  the writer's prompt says the same.
 - **The books are the farsh of record; al-Futūḥ's footnotes are the second reading (Eisa, 2026-12-01).** Supersedes
   "al-Futūḥ first" (below). Measured before deciding: the row-derived farsh of sūrahs 7-9 was about ten times noisier
   against KFGQPC than the book-sourced farsh of 1-6 (13-16 sure placements wrong in about 1,536, about 10% of pairs only
@@ -131,6 +144,32 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-01)
+
+- **Rendering slice (bdcd725; report `build/render_slice.md`, images `build/render_slice/`):** page 19 (2:120-126) drawn for
+  Ḥafṣ, Warsh and al-Sūsī from `Mushaf.read()` alone, letters coloured from the new `Rule.at` (opt-in `marks=True`: +75% per
+  read). Every rule that changes letters was placeable; feature-only rules (madd lengths, līn, sakt, ʿāriḍ) are not yet:
+  the detectors find words, not letters. Ḥafṣ's line breaks (from KFGQPC's own PDF, `render/layout.py`) hold every reading of
+  all twenty within 2% on page 19. DigitalKhatt lacks only the open-tanwīn code points the spine keeps (U+0656/0657/065E,
+  mapped to U+08F0-08F2 at the font); everything else shapes as stored. Left for later: per-riwāyah āyah ends and numbering,
+  per-riwāyah pause-sign sets (Ḥafṣ's are in the text today), letter positions for length-only features, `text_visible` per
+  wajh, word-level refs for pages that start mid-āyah, and waṣl / waqf at āyah ends (one stop per read). About 0.5 s per page.
+- **Text plus a feature, sūrahs 1-6 (2026-12-01, Decisions).** The 62 null slot groups (44 cases; 182 word-readings, 163
+  outside khulf: the slice's count) are filled through the written cases (`pipeline/out/farsh_text`, carried over by
+  signature to the re-packed keys, 490 cases) and `pipeline.farsh_text build`: **28 cases with a feature** (ishmām of the ṣād:
+  الصراط / صراط for Khalaf and Khallād's khulf, أصدق, يصدفون; ishmām of قيل; ikhtilās: بارئكم, يأمركم / ينصركم, أرنا / أرني for
+  al-Dūrī, نعما for Qālūn, Abū ʿAmr, Shuʿbah, تعدوا for Qālūn), Ḥamzah's and al-Kisāʾī's four added to the ishmām at يصدفون (wafi 247, every sākin ṣād before a dāl); the letters the reading is pronounced on taken from the Ḥafṣ
+  word or the group that reads them in full; **14 with letters from a source**: KFGQPC (النبيئين, نبيء, النبوءة for Nāfiʿ; زكرياء;
+  al-Bazzī's tas-hīl لَا۬عۡنَتَكُمۡ; بَيَّت), al-Futūḥ (هُزۡؤٗا v2 p8 fn 1; Abū Jaʿfar's ٱجۡلِ v1 p564 r15); **2 flagged `wanted`**: 4:81:7
+  بيت (the idghām's shaddah on طائفة) and 5:32:2 أجل (the kasrah moved onto مِنۡ). Two places were wrong and are gone (each read
+  on its page): **4:122:21 قِيلٗا** (wafi 201: the noun has no ishmām; `FORMS` keeps the verb) and **6:34:21 نَبَإِي** (not wafi
+  204's النبيء; `UNPIN`, a new table of places a page excludes). The API returns text for every rāwī at every farsh word and
+  gives the feature as a rule (`cat: farsh_feature`, `at` its letter in the word as read, `feature` the stored dict); a farsh
+  khulf is chosen by group key (`text +name@letter`). `render.slice --ruwat` draws it (page 3, Hishām's قيل:
+  `build/render_slice/hisham_p003.png`). `checks.kfgqpc.letters` now reads a hamzah under its seat (U+0655, KFGQPC's
+  ٱلنَّبِيٓـِٕۧنَ) as a hamzah. **KFGQPC (1-6): 152,317 / 153,761 (47 unknown) → 152,367 / 153,808 (0 unknown)**; no word that
+  agreed differs; 4 new differences, all KFGQPC's mark for ikhtilās (al-Dūrī's أَر۪نَا / أَر۪نِي with U+06EA in place of the kasrah;
+  Qālūn's تَع۬دُّواْ with U+06EC in place of the fatḥah), not compared as features yet. Footnote pilot: differ 143 → 143 (→ **139** with the يصدفون
+  readers: al-Futūḥ v2 p83 fn 1 and p167 fn 1 give the ishmām to the same seven), partial 13 → 24 (ikhtilās khulfs the footnotes don't state), agree + agree_inferred 6,821 → 6,900.
 
 - **Done:** the spike (`spike/REPORT.md`, tag `spike-end`), milestones 0-3 (package, extraction pipeline,
   the spine), and the farsh of **sūrahs 1-6 from the three books** (al-Budūr; al-Wāfī / al-Īḍāḥ;
@@ -251,14 +290,23 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Waits on Eisa
 
+- **From text plus a feature (2026-12-01):** the order of a khulf's two texts decides the default reading: al-Dūrī's iskān
+  comes before his ikhtilās (wafi 203: the matn gives the iskān, the ikhtilās is «روى … كثير من حذاق النقلة»), and Qālūn's, Abū
+  ʿAmr's and Shuʿbah's iskān before their ikhtilās in نعما although wafi 227's matn gives the ikhtilās («وإخفاء كسر العين») and
+  the iskān is «ورد النص»: left as written. 3:37:13 زكرياء for Yaʿqūb: the books' table puts Ruways and Rawḥ with the hamz;
+  al-Futūḥ v1 p298 fn 2 leaves them `maybe` in the group without it.
+
 Nothing below is guessed in the data; each item's page and reasons are in docs/history.md (2026-11-28
 entries) unless given here.
 - **5:69 الصابئون** (new, the footnote pilot): al-Futūḥ's footnote (v2 p20 fn1) and its rows (r2, r5) give the naql to
   Qālūn alone; wafi 204 gives the tark al-hamz to Nāfiʿ (Qālūn and Warsh), al-Budūr 95 to Nāfiʿ and Abū Jaʿfar. The data
   follows the books. Also from the pilot, al-Futūḥ shorter than the books (books followed, no question unless Eisa wants
   one): 2:208 خطوات (wafi 213), 3:49 أني (wafi 235), Khallād's ishmām after al-Fātiḥah (wafi 50), 6:64 ينجيكم for
-  Yaʿqūb (idah 248). Where should Ḥamzah's and al-Kisāʾī's ishmām of a sākin ṣād before dāl (wafi 247: يصدفون, أصدق)
-  live? No data/usul table has it and the farsh table has only al-Īḍāḥ's entry at 6:46 / 6:157.
+  Yaʿqūb (idah 248). ~~Where should Ḥamzah's and al-Kisāʾī's ishmām of a sākin ṣād before dāl (wafi 247: يصدفون, أصدق)
+  live?~~ Settled by "text plus a feature" (2026-12-01): in farsh, a feature at each place. wafi 247's row now reaches every
+  sākin ṣād directly before a dāl (`FORMS`, the page's own condition), so 6:46:23, 6:157:28, 6:157:35 يصدفون have Khalaf,
+  Khallād, Abū l-Ḥārith and al-Dūrī ʿan al-Kisāʾī with the ishmām beside idah 232's Ruways, Isḥāq, Idrīs; no other such word
+  in 1-6 (the spine has five: these and أصدق 4:87, 4:122, which had them).
 - **6:161 قيما, Yaʿqūb** (new): al-Futūḥ's footnote (v2 p171) gives "والباقون" قِيَمًا, which takes in
   Yaʿqūb; the books' table gives him قَيِّمًا. The data follows the books.
 - **7:142 وواعدنا** (new): al-Futūḥ's box v2 pp261-262 has a second "الجميع عدا من سيأتي" row whose
@@ -279,6 +327,12 @@ entries) unless given here.
 
 The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on new sūrahs: that route is frozen.
 
+0. ~~Text plus a feature~~ (done 2026-12-01, Where we are). Left from it: the two `wanted` groups (4:81:7, 5:32:2) need a
+   way to change the neighbouring word (or the engine's `idgham_saghir`); KFGQPC's ikhtilās marks (U+06EA under, U+06EC over,
+   the vowel left out) could be read as the feature, as `checks.api` reads the tanwīn's vowel; wafi 204's النبيء misses six
+   places in 1-6 (2:136:21, 2:247:3, 2:248:3, 3:39:18, 3:84:19, 5:44:9, where KFGQPC's Warsh and Qālūn print the hamz: 12
+   differences), and the writers' النبيء texts at 3:68, 3:79, 3:80, 3:146, 4:163, 5:81, 6:112 lack the maddah KFGQPC prints
+   (ٱلنَّبِيٓءُ): rewrite them from KFGQPC as the null ones were.
 1. ~~Fix what the pilot and the coverage check found in 1-6~~ (done 2026-12-01, Where we are). Left from it: read
    `combine`'s new `unplaced_*` lines for 1-6 on their pages (wafi 211's أرني أنظر listed in al-Baqarah, placed nowhere:
    2:128 / 2:260 أرنا / أرني; wafi 222's أنا rows whose "before a hamzah" condition no place meets; the rest are "all" rows
@@ -292,7 +346,8 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
    al-Budūr only where the two books disagree (`tools/book.py budur -s`). Settled without Eisa where footnote and books
    agree; the rest to him with both pages; al-Wāfī wins a disagreement until he rules.
 3. **Option text** (`data/farsh_text`): the footnote's bracketed word where footnote and books agree; a Sonnet writer only
-   where no footnote gives the word. When the books reach 7-9, delete `data/farsh_futuh/`.
+   where no footnote gives the word. Every group has letters (`pipeline/prompt_farsh_text.md`: a feature for ishmām and
+   ikhtilās, `wanted` where a letter can't be told); `python3 -m pipeline.farsh_text validate` rejects a null text. When the books reach 7-9, delete `data/farsh_futuh/`.
 4. **The engine's gaps** (each moves KFGQPC differences and the row test's `maybe` / "no row" to sure; measure with
    `checks.api` and `fill_check` on 1-6): not yet in the engine are hāʾ al-sakt, al-Kisāʾī's hāʾ al-taʾnīth at a stop
    (`imala_ha_tanith`), `idgham_saghir`, the yāʾāt al-zawāʾid, the general (unlisted) yāʾāt al-iḍāfah, and the print

@@ -10,9 +10,13 @@ the same slot). Line breaks are Ḥafṣ's (render.layout). Marks are deliberate
   coloured bar under the word with a small label;
 - a farsh word: a dashed bar under it; a farsh word with no text: Ḥafṣ's text in grey with "?".
 
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.slice [--page 19]
+- a farsh feature (data/farsh_text `feature`: ishmām, ikhtilās) comes as a rule like the others
+  (`farsh_feature`, its letter in `Rule.at`) and is drawn on its letter.
 
-Writes build/render_slice/{hafs,warsh,susi}_p019.png, sheet_p019.png and measures_p019.json.
+    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.slice [--page 19] [--ruwat hafs warsh susi]
+
+Writes build/render_slice/{rāwī}_pNNN.png (Ḥafṣ first, the control), kfgqpc_{rāwī}_pNNN.png for the
+ruwāt KFGQPC publishes, sheet_pNNN.png and measures_pNNN.json.
 """
 from __future__ import annotations
 
@@ -35,8 +39,12 @@ from . import layout
 
 OUT = BUILD / "render_slice"
 RUWAT = ["hafs", "warsh", "susi"]
-NAMES = {"hafs": "Ḥafṣ (control)", "warsh": "Warsh", "susi": "al-Sūsī"}
-KFONTS = {"warsh": "warsh/warsh.10.ttf", "susi": "soosi/soosi.9.ttf", "hafs": "hafs/hafs.18.ttf"}
+NAMES = {"hafs": "Ḥafṣ (control)", "warsh": "Warsh", "susi": "al-Sūsī", "qalun": "Qālūn", "duri_abuamr": "al-Dūrī ʿan Abī ʿAmr",
+         "hisham": "Hishām", "khalaf_an_hamzah": "Khalaf ʿan Ḥamzah", "khallad": "Khallād", "duri_kisai": "al-Dūrī ʿan al-Kisāʾī",
+         "bazzi": "al-Bazzī", "qunbul": "Qunbul", "shuba": "Shuʿbah", "ruways": "Ruways"}
+KFONTS = {"warsh": "warsh/warsh.10.ttf", "susi": "soosi/soosi.9.ttf", "hafs": "hafs/hafs.18.ttf",
+          "qalun": "qaloon/qaloon.10.ttf", "duri_abuamr": "doori/doori.9.ttf", "bazzi": "bazzi/bazzi.7.ttf",
+          "qunbul": "qumbul/qumbul.7.ttf", "shuba": "shouba/shouba.8.ttf"}
 
 # Provisional colours, one per feature family (docs/04 §2: colour may repeat a mark, never replace it;
 # these are only to see which letters carry what). #76923c is the decided imālah green (STATUS).
@@ -47,6 +55,7 @@ COLOURS = [
     ("hamzatayn", "#ff7f0e"), ("hamz_", "#ff7f0e"), ("munfasil", "#1f4e9c"), ("muttasil", "#3a7bd5"),
     ("badal", "#6baed6"), ("lin_hamz", "#08519c"), ("madd_arid", "#4a90a4"), ("sakt", "#555555"),
     ("iltiqa", "#aa6600"), ("tarqiq", "#999999"), ("taghliz", "#999999"),
+    ("farsh_feature", {"ishmam": "#b0006e", "ikhtilas": "#cc5500"}),
 ]
 FARSH = "#0b6e4f"
 
@@ -285,7 +294,8 @@ def side_by_side(pngs: list[Path], out: Path) -> None:
     pg.get_pixmap().save(out)
 
 
-def run(page: int = 19) -> dict:
+def run(page: int = 19, ruwat: list[str] | None = None) -> dict:
+    RUWAT = ["hafs"] + [r for r in (ruwat or ["warsh", "susi"]) if r != "hafs"]
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     lines = layout.save(page)
@@ -318,14 +328,15 @@ def run(page: int = 19) -> dict:
         to_png(svg, p, zoom=1.5)
         times[r]["render"] = time.perf_counter() - t0
         pngs[r] = p
-    # KFGQPC's Warsh and al-Sūsī, same lines
+    # KFGQPC's text for those it publishes, same lines
     k_lines = {}
-    for r in ("warsh", "susi"):
+    for r in [r for r in RUWAT if r in FILES and r != "hafs"]:
         k_lines[r] = kfgqpc_lines(r, lines)
         p = OUT / f"kfgqpc_{r}_p{page:03}.png"
         to_png(kfgqpc_svg(r, k_lines[r], scale, page_w, f"KFGQPC {NAMES[r]} (its text and font, cut at the same lines)"), p, zoom=1.5)
         pngs["k_" + r] = p
-    side_by_side([pngs["hafs"], pngs["warsh"], pngs["k_warsh"], pngs["susi"], pngs["k_susi"]], OUT / f"sheet_p{page:03}.png")
+    side_by_side([pngs["hafs"]] + [p for r in RUWAT[1:] for p in (pngs[r], pngs.get("k_" + r)) if p],
+                 OUT / f"sheet_p{page:03}.png")
     res = {
         "page": page, "ref": ref, "lines": lines, "load_s": t_load, "layout_s": t_layout, "times": times,
         "widths": allw, "kfgqpc_lines": k_lines,
@@ -345,9 +356,10 @@ def run(page: int = 19) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--page", type=int, default=19)
+    ap.add_argument("--ruwat", nargs="+", default=["warsh", "susi"], help="besides Ḥafṣ (the control)")
     a = ap.parse_args()
-    res = run(a.page)
-    for r in RUWAT:
+    res = run(a.page, a.ruwat)
+    for r in res["texts"]:
         print(r, {k: round(v, 3) for k, v in res["times"][r].items()},
               "shaping problems:", len(res["shaping"][r]))
     print("load", round(res["load_s"], 2), "layout", round(res["layout_s"], 2))

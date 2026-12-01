@@ -13,8 +13,11 @@ the way the data is stored serves the questions an app asks.
 A reading takes one wajh per category for the whole span (data/profiles.yaml's convention); `choice`
 picks them, otherwise each category's first wajh (the book's preferred one) is taken. Farsh comes
 from data/farsh_books (al-Wāfī and al-Īḍāḥ) or data/farsh (al-Budūr). A farsh option is stored as the
-book's words for the reading, not as text: where a rāwī's option isn't the muṣḥaf's own (`base`),
-the word's text is unknown (`text: None`) and the uṣūl rules aren't applied to it.
+book's words for the reading; its text comes from data/farsh_text (books source), where every group has
+letters and a reading the letters can't show carries a feature on one letter (ishmām, ikhtilās:
+mushaf_data.farsh_features). The rāwī's uṣūl run on that text, and the feature comes back as a rule
+(`cat` "farsh_feature", `at` its letter in the word as read), the shape a renderer reads uṣūl marks in.
+Only a farsh word data/farsh_text doesn't cover (al-Budūr's source) has no text (`text: None`).
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ from . import yamlio
 
 from . import usul_tables
 from .constraints import PATH as CONSTRAINTS_PATH, allowed
+from .farsh_features import group_key
 from .generate import CHOICE_FEATURES, TEXT_CATS, WAQF_HAMZ_CATS, WAQF_RAWI, book_gate
 from .paths import DATA
 from .profiles import PLACES as PLACES_PATH
@@ -189,16 +193,33 @@ def _changed(ws, occs, ch) -> dict[int, list[dict]]:
 
 # --- results ------------------------------------------------------------------------------------
 
+FARSH_FEATURE = "farsh_feature"  # Rule.cat of a farsh reading's feature (data/farsh_text `feature`)
+
+
+def _map_cluster(before: list[str], after: list[str], i: int) -> int:
+    """Cluster i of a word before the uṣūl → its index in the word as read (the uṣūl may add a ṣilah
+    letter or drop a hamzah elsewhere in it): aligned on the base letters."""
+    from difflib import SequenceMatcher
+    for tag, a1, a2, b1, b2 in SequenceMatcher(None, [c[0] for c in before], [c[0] for c in after],
+                                               autojunk=False).get_opcodes():
+        if a1 <= i < a2:
+            return min(b1 + (i - a1), max(b1, b2 - 1)) if b2 > b1 else min(b1, len(after) - 1)
+    return min(i, len(after) - 1)
+
+
 @dataclass
 class Rule:
-    cat: str            # the engine's category (usul.WUJUH)
+    cat: str            # the engine's category (usul.WUJUH), or FARSH_FEATURE
     table: str          # data/usul table and case that give it
     case: str
     wujuh: dict         # wajh → cites, for this rāwī
     chosen: str
     text_visible: bool  # False: a feature the text can't show (madd length, sakt…)
     at: list = field(default_factory=list)  # read(marks=True): [{slot, clusters}], the letters (text.clusters
-    #                     indices of the word as read) this rule changed, in its word or a neighbour; [] where none
+    #                     indices of the word as read) this rule changed, in its word or a neighbour; [] where none.
+    #                     A farsh feature's letter is always given (it costs nothing): the letter it sits on.
+    feature: dict | None = None  # FARSH_FEATURE only: data/farsh_text's {name, at, of, into} (`at` there indexes
+    #                     the farsh text before the uṣūl; `Rule.at` is the same letter in the word as read)
 
 
 @dataclass
@@ -212,6 +233,7 @@ class Word:
     waqf: str | None = None             # the waqf form taken (Ḥamzah's ruwāt, Hishām)
     tahrir: list[dict] = field(default_factory=list)  # al-Budūr's statements at this word
     source: str = "hafs"                # the word's text before the uṣūl: hafs | farsh_text | none
+    wanted: str | None = None           # data/farsh_text's `wanted`: what the stored text still lacks (flagged)
 
 
 class Mushaf:
@@ -237,29 +259,35 @@ class Mushaf:
                              "entry": e["file"] + ":" + " ".join(e["place"][:3])})
         return opts, (not opts or all(o["base"] for o in opts))
 
-    def _texts(self, rawi: str, slot: str) -> dict[str, list[str]]:
-        """The rāwī's farsh texts at the slot (data/farsh_text, books source only): text → its
-        options; two for a khulf. {} where nothing is written."""
+    def _groups(self, rawi: str, slot: str) -> dict[str, dict]:
+        """The rāwī's farsh groups at the slot (data/farsh_text, books source only), by key (the text, and
+        its feature where it has one: farsh_features.group_key); two for a khulf. {} where nothing is written."""
         if self.source != "books":
             return {}
         e = text_index().get(slot)
         if not e:
             return {}
-        return {g["text"]: g.get("from") or [] for g in e["groups"] if rawi in g["readers"] and g.get("text")}
+        return {group_key(g): g for g in e["groups"] if rawi in g["readers"] and g.get("text")}
 
-    def _base_texts(self, rawi: str, sl: list[str], choice: dict) -> dict[str, tuple[str | None, str]]:
-        """slot → (the word before the uṣūl, where it came from) for the rāwī's farsh words."""
+    def _texts(self, rawi: str, slot: str) -> dict[str, list[str]]:
+        """The rāwī's farsh readings at the slot: group key → its options (the `farsh:<slot>` choice)."""
+        return {k: g.get("from") or [] for k, g in self._groups(rawi, slot).items()}
+
+    def _base_texts(self, rawi: str, sl: list[str], choice: dict) -> dict[str, tuple]:
+        """slot → (the word before the uṣūl, where it came from, its data/farsh_text group or None) for the
+        rāwī's farsh words."""
         out = {}
         for s in sl:
             opts, base = self._farsh(rawi, s)
             if base:
                 continue
-            ts = self._texts(rawi, s)
-            if ts:
+            gs = self._groups(rawi, s)
+            if gs:
                 pick = choice.get(f"farsh:{s}")
-                out[s] = ((pick if pick in ts else next(iter(ts))), "farsh_text")
+                g = gs[pick] if pick in gs else next(iter(gs.values()))
+                out[s] = (g["text"], "farsh_text", g)
             else:
-                out[s] = (None, "none")
+                out[s] = (None, "none", None)
         return out
 
     def _key(self, rawi: str, o) -> None:
@@ -399,8 +427,15 @@ class Mushaf:
                 rules.append(Rule(o.cat, t, case, avail[o.key or o.cat], ch[o.key or o.cat], o.cat not in FEATURE_ONLY,
                                   at.get(id(o), [])))
             src = sub[s][1] if s in sub else "hafs"
+            g = sub[s][2] if s in sub else None
+            if g and g.get("feature") and txt.get(s):
+                f = g["feature"]
+                k = _map_cluster(clusters(g["text"]), clusters(txt[s]), f["at"])
+                rules.append(Rule(FARSH_FEATURE, "farsh_text", text_index()[s]["case"],
+                                  {group_key(x): x.get("from") or [] for x in self._groups(rawi, s).values()},
+                                  f["name"], False, [{"slot": s, "clusters": [k]}], dict(f)))
             w = Word(s, hafs_text(s), None if src == "none" else txt.get(s), opts, rules, stop=(s == st),
-                     tahrir=by_slot.get(s, []), source=src)
+                     tahrir=by_slot.get(s, []), source=src, wanted=(g or {}).get("wanted"))
             if w.stop and rawi in WAQF_RAWI and w.text:
                 fs = waqf_forms(w.text, rawi)
                 if fs:
@@ -418,8 +453,9 @@ class Mushaf:
         else by the farsh options' words, and the muṣḥaf's own for the rest."""
         e = text_index().get(slot) if self.source == "books" else None
         if e:
-            return [{"text": g["text"], "readers": g["readers"], "khulf": g.get("khulf", []), "base": bool(g.get("base")),
-                     "from": g.get("from", []), "note": g.get("note")} for g in e["groups"]]
+            return [{"text": g["text"], "feature": g.get("feature"), "readers": g["readers"], "khulf": g.get("khulf", []),
+                     "base": bool(g.get("base")), "from": g.get("from", []), "note": g.get("note"),
+                     **({"wanted": g["wanted"]} if g.get("wanted") else {})} for g in e["groups"]]
         groups: dict[tuple, dict] = {}
         for r in RUWAT:
             if slot not in projection(r):
@@ -469,7 +505,8 @@ def show(ws: list[Word]) -> str:
     for w in ws:
         t = w.text if w.text is not None else "?"
         fr = "; ".join(f"{o['reading']} ({o['cite']})" + (" [khulf]" if o["khulf"] else "") for o in w.farsh if not o["base"])
-        ru = ", ".join(f"{r.cat}={r.chosen}" + ("" if r.text_visible else "*") for r in w.rules)
+        ru = ", ".join(f"{r.cat}={r.chosen}" + ("" if r.text_visible else "*")
+                       + (f"@{r.at[0]['clusters'][0]}" if r.feature and r.at else "") for r in w.rules)
         lines.append(f"{w.slot:10} {t:22} {('farsh: ' + fr) if fr else ''}{' | ' if fr and ru else ''}{ru}"
                      + (f" | waqf {w.waqf}" if w.waqf else "") + (" ■" if w.stop else ""))
     return "\n".join(lines)

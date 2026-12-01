@@ -242,7 +242,9 @@ class FarshBooksNisaToAnam(unittest.TestCase):
         from checks import farsh
         try:
             farsh.FARSH = DATA / "farsh_books"
-            for s, n in ((4, 158), (5, 115), (6, 333)):
+            # al-Anʿām 333 → 331 (2026-12-01): 6:34:21 نَبَإِي left wafi 204's النبيء (UNPIN); Warsh's and Qālūn's KFGQPC
+            # print differed there only by its yāʾ (ے), which counts at a listed word
+            for s, n in ((4, 158), (5, 115), (6, 331)):
                 r = farsh.check(s)
                 self.assertGreaterEqual(len(r["both"]), n, s)
                 self.assertEqual(r["table_only"], [], s)
@@ -338,3 +340,92 @@ class FarshBooksPilotFixes(unittest.TestCase):
         e = next(e for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if "2:260:30" in e["place"])
         self.assertIn("ibn_wardan", e.get("usul") or {})                          # idah 110: hamz_mufrad's
         self.assertFalse(any("ibn_wardan" in (o.get("as_asl") or []) for o in e["options"]))
+
+
+class FarshTextFeatures(unittest.TestCase):
+    """Text plus a feature (Eisa, 2026-12-01): every farsh_text group has letters; a reading they can't show
+    carries a feature from a closed set on a letter its text has. Each check with its planted twin."""
+
+    HAFS = "قِيلَ"  # قِيلَ
+    CASE = {"hafs": HAFS, "options": [{}, {}], "before_sakin": False}
+
+    def groups(self, ish):
+        rest = [r for r in RUWAT if r not in ("hisham", "ruways")]
+        return {"groups": [{"readers": rest, "text": self.HAFS, "base": True, "options": [2]},
+                           {"readers": ["hisham", "ruways"], "options": [1], **ish}]}
+
+    def errs(self, ish):
+        from pipeline.farsh_text import check
+        return check(self.CASE, self.groups(ish))
+
+    def test_feature_on_the_hafs_letters(self):
+        ok = {"text": self.HAFS, "feature": {"name": "ishmam", "at": 0, "of": "ِ", "into": "ُ"}}
+        self.assertEqual(self.errs(ok), [])
+
+    def test_planted_null_text(self):
+        self.assertTrue(any("no text" in e for e in self.errs({"text": None})))
+
+    def test_planted_twin_without_its_feature(self):
+        e = self.errs({"text": self.HAFS})  # the same letters and no feature: merge it, or say what differs
+        self.assertTrue(any("non-base group has the Ḥafṣ text" in x for x in e), e)
+
+    def test_planted_feature_outside_the_set(self):
+        e = self.errs({"text": self.HAFS, "feature": {"name": "tashil", "at": 0}})
+        self.assertTrue(any("not one of" in x for x in e), e)
+
+    def test_planted_letter_the_text_lacks(self):
+        e = self.errs({"text": self.HAFS, "feature": {"name": "ishmam", "at": 3, "of": "ِ", "into": "ُ"}})
+        self.assertTrue(any("not in the text" in x for x in e), e)
+
+    def test_planted_of_not_on_its_letter(self):
+        e = self.errs({"text": self.HAFS, "feature": {"name": "ishmam", "at": 2, "of": "ِ", "into": "ُ"}})
+        self.assertTrue(any("is not in letter 2" in x for x in e), e)
+
+    def test_planted_ishmam_without_of_into_and_ikhtilas_on_a_sakin(self):
+        self.assertTrue(any("missing" in x for x in self.errs({"text": self.HAFS, "feature": {"name": "ishmam", "at": 0}})))
+        e = self.errs({"text": self.HAFS, "feature": {"name": "ikhtilas", "at": 1}})  # the yāʾ has no vowel
+        self.assertTrue(any("no vowel" in x for x in e), e)
+        self.assertEqual(self.errs({"text": self.HAFS, "feature": {"name": "ikhtilas", "at": 2}}), [])
+
+    def test_planted_two_groups_reading_the_same(self):
+        from pipeline.farsh_text import check
+        d = self.groups({"text": self.HAFS, "feature": {"name": "ikhtilas", "at": 2}})
+        d["groups"].append({"readers": [], "text": self.HAFS, "feature": {"name": "ikhtilas", "at": 2}, "options": []})
+        self.assertTrue(any("read the same" in x for x in check(self.CASE, d)))
+
+    def test_planted_feature_on_the_base(self):
+        from pipeline.farsh_text import check
+        d = self.groups({"text": self.HAFS, "feature": {"name": "ikhtilas", "at": 2}})
+        d["groups"][0]["feature"] = {"name": "ikhtilas", "at": 2}
+        self.assertTrue(any("base group has a feature" in x for x in check(self.CASE, d)))
+
+    def test_the_data_has_no_null_text(self):
+        for f in sorted((DATA / "farsh_text").glob("*.yaml")):
+            for slot, e in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items():
+                for g in e["groups"]:
+                    self.assertTrue(g.get("text"), slot)
+
+    @needs.sources
+    def test_anchor_fixes_read_on_the_page(self):
+        """wafi 201: the noun قِيلٗا (4:122) has no ishmām; wafi 204's النبيء is not نَبَإِي (6:34)."""
+        from pipeline.farsh_books import anchor
+        qil = {"book": "wafi", "page": 201, "sura": 2, "ayah": None, "word": "قيل", "words": "قيل", "where": "all"}
+        self.assertEqual(anchor(qil, 4), ["4:61:2", "4:77:5"])  # planted: 4:122:21 قِيلٗا
+        self.assertIn("3:167:4", anchor(qil, 3))                # وَقِيلَ
+        nabi = {"book": "wafi", "page": 204, "sura": 2, "ayah": None, "word": "النبيء", "words": "النبيء", "where": "all"}
+        self.assertNotIn("6:34:21", anchor(nabi, 6))           # planted: نَبَإِي
+        self.assertIn("6:112:4", anchor(nabi, 6))
+
+    @needs.sources
+    def test_ishmam_of_every_sakin_sad_before_a_dal(self):
+        """wafi 247: Ḥamzah's and al-Kisāʾī's ishmām of "كل صاد … ساكنة ووقعت قبل دال", not only the ومن أصدق the row quotes;
+        a moving ṣād (صَدَقَةٗ) or one before another letter (فَٱصۡفَحۡ) is not it."""
+        from mushaf_data.spine import words
+        from pipeline.farsh_books import anchor
+        r = {"book": "wafi", "page": 247, "sura": 4, "ayah": None, "word": "أصدق", "words": "ومن أصدق", "where": "all"}
+        self.assertEqual(anchor(r, 6), ["6:46:23", "6:157:28", "6:157:35"])
+        self.assertEqual(anchor(r, 2), [])                       # planted: صَدَقَةٖ, صَدَقُواْ, فَٱصۡفَحۡ…
+        self.assertTrue(all("\u0635\u06e1" in words()[w] for w in anchor(r, 8) + anchor(r, 16)))
+        g = next(g for g in yamlio.safe_load((DATA / "farsh_text" / "006.yaml").read_text(encoding="utf-8"))["6:46:23"]["groups"]
+                 if g.get("feature"))
+        self.assertTrue({"khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "ruways", "ishaq", "idris"} == set(g["readers"]))

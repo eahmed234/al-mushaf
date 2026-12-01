@@ -61,7 +61,7 @@ def build(show_all: bool = False) -> tuple[str, int]:
             checked = [(r, v.get((s, r))) for r in g["readers"] if r in FILES for s in c["slots"] if v.get((s, r))]
             ok = [r for r, x in checked if x[0] == "agree"]
             bad = [(r, x[1]) for r, x in checked if x[0] == "differ"]
-            if g.get("text") is None or bad or (not ok and not g.get("base")):
+            if g.get("text") is None or g.get("feature") or g.get("wanted") or bad or (not ok and not g.get("base")):
                 need = True
             who = "، ".join(esc(RAWI_AR[r]) + ("<sup>خلف</sup>" if r in (g.get("khulf") or []) else "") for r in g["readers"])
             kf = (" ".join(f'<span class="ok">✓ {esc(RAWI_AR[r])}</span>' for r in dict.fromkeys(ok))
@@ -70,6 +70,12 @@ def build(show_all: bool = False) -> tuple[str, int]:
             frm = "<br>".join(esc(x) for x in g.get("from") or []) or ('<span class="en">the muṣḥaf\'s own</span>' if g.get("base") else "")
             note = f'<div class="quote">{esc(g["note"])}</div>' if g.get("note") else ""
             text = esc(g["text"]) if g.get("text") else '<span class="bad">no text</span>'
+            f = g.get("feature")
+            if f:  # a reading the letters can't show: the feature on its letter (mushaf_data.farsh_features)
+                text += (f'<div class="en">+ {esc(f["name"])} on letter {f["at"]}'
+                         + (f' ({esc(f["of"])} → {esc(f["into"])})' if f.get("of") else "") + "</div>")
+            if g.get("wanted"):
+                text += f'<div class="bad">wanted: {esc(g["wanted"])}</div>'
             trs.append(f'<tr data-id="{esc(e["case"])}#{i}"><td class="place">{text}</td><td class="who">{who}</td>'
                        f'<td class="reading">{frm}{note}<div class="quote">{kf}</div></td>'
                        f'<td class="rv"><button class="b-ok">✓</button><button class="b-bad">✗</button>'
