@@ -217,6 +217,8 @@ def apply() -> list[str]:
     done += ha_mim_jam_split()
     done += iltiqa_sakinayn_from_the_page()
     done += mutaqaribayn_from_the_page()
+    done += silah_before_idgham_from_the_page()
+    done += mithlayn_stops_from_the_page()
     return done
 
 
@@ -461,6 +463,39 @@ def ya_idafa_from_the_page() -> list[str]:
     listed(t, lambda x: x["words"][0] in ("رَبِّ إِنَّ", "إلى ربي إن"))[0]["words"] = ["إلى ربي إن", "إِلَىٰ رَبِّيٓ إِنَّ"]
     save("ya_idafa", t)
     return ["ya_idafa: rows from wafi 185-190 and idah 161-169", "ya_idafa: listed entries of wafi 186-188"]
+
+
+def silah_before_idgham_from_the_page() -> list[str]:
+    """Eisa 2026-12-01: the ṣilah of a hāʾ is not counted before an idghām kabīr: the hāʾ merges into the next word's hāʾ and its
+    ṣilah goes (جاوزه هو 2:249). wafi 53: the condition of the idghām is that the two letters meet in writing, which takes in
+    إنه هو; ghayth-1 40 (the third note): إنه هو and the ninety-five places like it (جاوزه هو، لعبادته هل) are counted among
+    the mudgham, the ṣilah being only a lengthening of the hāʾ's vowel, dropped before a sākin and not counted; budur 53 lists
+    جاوزه هو among the mudgham of its rubʿ; wafi 68: no reader joins the ṣilah to a hāʾ before a sākin."""
+    t = load("idgham_kabir")
+    t["silah"] = {
+        "what": "the ṣilah (a small wāw or yāʾ) of a hāʾ al-kināyah whose hāʾ merges into the next word's hāʾ is dropped; the idghām "
+                "stands (جاوزه هو، إنه هو، لعبادته هل)",
+        "rule": "dropped",
+        "cite": ["wafi 53", "wafi 68", "ghayth-1 40", "budur 53"]}
+    save("idgham_kabir", t)
+    return ["idgham_kabir: the ṣilah of a mudgham hāʾ is dropped (wafi 53, ghayth-1 40, budur 53)"]
+
+
+def mithlayn_stops_from_the_page() -> list[str]:
+    """2026-12-01, from al-Budūr's lists (checks.mudgham): the four things that stop the idghām of two like letters across two
+    words, wafi 54-55 (matn verses 5-6 and the commentary): the speaker's tāʾ (كنت ترابا), the addressee's tāʾ (أفأنت تكره، وما
+    كنت تتلو), a tanwīn (واسع عليم) and a shaddah (فتم ميقات، وخر راكعا). The engine had only the last two for like letters."""
+    t = load("idgham_kabir")
+    t["mithlayn"] = {
+        "what": "what stops the idghām of two like letters across two words (wafi 54-55)",
+        "stops": [
+            {"id": "taa_mukhbir", "ar": "تاء المخبر", "cite": ["wafi 54", "wafi 55"], "examples": "كنت ترابا"},
+            {"id": "taa_mukhatab", "ar": "تاء المخاطب", "cite": ["wafi 54", "wafi 55"], "examples": "أفأنت تكره، وما كنت تتلو"},
+            {"id": "tanwin", "ar": "التنوين", "cite": ["wafi 54", "wafi 55"], "examples": "واسع عليم"},
+            {"id": "shadda", "ar": "المشدد", "cite": ["wafi 55"], "examples": "فتم ميقات، وخر راكعا"}],
+        "cite": ["wafi 54", "wafi 55"]}
+    save("idgham_kabir", t)
+    return ["idgham_kabir: the mithlayn's four stops (wafi 54-55)"]
 
 
 def record():

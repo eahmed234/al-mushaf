@@ -130,12 +130,9 @@ listed:
     - hadhf
   cite:
   - idah 110
-  anchor: none
-  unanchored:
-  - المنشئون
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 56:72:6
 - words:
   - يطئون
   - تطئوها
@@ -148,14 +145,11 @@ listed:
     - hadhf
   cite:
   - idah 108
-  anchor: none
-  unanchored:
-  - يطئون
-  - تطئوها
-  - تطئوهم
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 9:120:32
+  - '33:27:7'
+  - '48:25:21'
 - words:
   - متكا
   case: hamzah maftūḥah after a fatḥah
@@ -181,12 +175,20 @@ listed:
     - hadhf
   cite:
   - idah 109
-  anchor: some
-  unanchored:
-  - خاطئين
-  - متكئين
+  anchor: all
   places:
+  - '12:29:10'
+  - 12:91:9
+  - 12:97:8
   - 15:95:3
+  - '18:31:21'
+  - '28:8:13'
+  - '38:51:1'
+  - '52:20:1'
+  - '55:54:1'
+  - 55:76:1
+  - '56:16:1'
+  - '76:13:1'
 filled_notes:
 - The readings of the 14 of al-Wāfī and of Ruways, Rawḥ, Isḥāq, Idrīs (taḥqīq) come only from the reviewed profile rows (wafi 98-103 states no
   such rule in bāb al-hamz al-mufrad; idah 109 n. 1 for the four); no row of the books speaks of them.

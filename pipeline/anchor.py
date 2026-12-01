@@ -77,6 +77,27 @@ PINS: dict[tuple[str, str], dict] = {
     # 12:51, 8:66: every ٱلۡـَٰٔنَ (the skeleton لن is too short to search)
     ("naql", "آلآن"): {"slots": ["2:71:18", "2:187:24", "4:18:14", "8:66:1", "10:51:7", "10:91:1", "12:51:20"]},
     ("ibdal_sakin", "بئر"): {"also": ["لبئس", "فلبئس", "ولبئس", "بئسما", "فبئسما", "ولبئسما", "لبئسما"]},
+    # idgham_kabir (2026-12-01): places the page names (or the phrase's only places) where the skeleton misses Ḥafṣ's rasm
+    # wafi 56: آل لوط in al-Ḥijr, al-Naml and al-Qamar (ءَالَ: the skeleton drops the hamzah of آل)
+    ("idgham_kabir", "آل لوط"): {"slots": ["15:59:2", "15:59:3", "15:61:3", "15:61:4", "27:56:9", "27:56:10", "54:34:6", "54:34:7"]},
+    # wafi 58: واللائي يئسن in al-Ṭalāq (65:4, the first of its two وَٱلَّٰٓـِٔي)
+    ("idgham_kabir", "واللائى ينسن"): {"slots": ["65:4:1", "65:4:2"]},
+    # idah 63: جعل لكم, its eight places in al-Naḥl (72 twice, 78, 80 twice, 81 three times); not جُعِلَ ٱلسَّبۡتُ 16:124
+    ("idgham_kabir", "جَعَلَ"): {"slots": ["16:72:2", "16:72:7", "16:78:9", "16:80:2", "16:80:7", "16:81:2", "16:81:7", "16:81:12"]},
+    # wafi 62: the examples; آل داود شكرا is Sabaʾ 34:13 (the phrase's one place)
+    ("idgham_kabir", "لداود سليمان"): {"slots": ["4:163:24", "4:163:25", "11:10:4", "11:10:5", "11:10:6", "16:94:8", "16:94:9", "17:55:14", "17:55:15", "38:30:2", "38:30:3", "41:50:6", "41:50:7", "41:50:8", "68:13:2", "68:13:3", "68:13:4", "34:13:13", "34:13:14", "34:13:15"]},
+    # wafi 62: من بعد ما كاد تزيغ in al-Tawbah (9:117, Ḥafṣ يَزِيغُ), بعد توكيدها in al-Naḥl
+    ("idgham_kabir", "من بعد ما كاد تزيغ"): {"slots": ["9:117:13", "9:117:14", "9:117:15", "9:117:16", "9:117:17", "16:91:9", "16:91:10"]},
+    # wafi 63: in Hūd (11:114)
+    ("idgham_kabir", "وأقم الصلاة طرفي النهار"): {"slots": ["11:114:1", "11:114:2", "11:114:3", "11:114:4"]},
+    # wafi 63: al-Jumuʿah 62:5, al-Baqarah's وآتوا الزكاة ثم توليتم 2:83, al-Isrāʾ 17:26, al-Rūm 30:38, al-Nisāʾ 4:102, Maryam 19:27 (جئتِ, kasr)
+    ("idgham_kabir", "حملوا التوراة"): {"slots": ["62:5:3", "62:5:4", "2:83:21", "2:83:22", "17:26:1", "17:26:2", "17:26:3", "17:26:4", "30:38:1", "30:38:2", "30:38:3", "30:38:4", "4:102:18", "4:102:19", "4:102:20", "19:27:7", "19:27:8", "19:27:9", "19:27:10"]},
+    # wafi 64: the examples; إن الأبرار لفي is 82:13 and 83:22 (its two places)
+    ("idgham_kabir", "وافعلوا الخير لعلكم"): {"slots": ["22:77:8", "22:77:9", "22:77:10", "63:10:11", "63:10:12", "63:10:13", "63:10:14", "69:10:1", "69:10:2", "69:10:3", "82:13:1", "82:13:2", "82:13:3", "83:22:1", "83:22:2", "83:22:3"]},
+    # wafi 64: the examples; من بعد ما تبين لهم (the OCR joins ماتبين) at its four places
+    ("idgham_kabir", "وإذ تأذن ربك"): {"slots": ["2:55:4", "2:55:5", "2:55:6", "7:167:1", "7:167:2", "7:167:3", "17:90:2", "17:90:3", "17:90:4", "17:100:5", "17:100:6", "38:9:3", "38:9:4", "2:109:16", "2:109:17", "2:109:18", "2:109:19", "2:109:20", "9:113:13", "9:113:14", "9:113:15", "9:113:16", "9:113:17", "47:25:6", "47:25:7", "47:25:8", "47:25:9", "47:25:10", "47:32:10", "47:32:11", "47:32:12", "47:32:13", "47:32:14"]},
+    # wafi 64: the examples; إبراهيم بنيه is 2:132 (its one place; Ḥafṣ's small yāʾ)
+    ("idgham_kabir", "إبراهيم بنيه"): {"slots": ["2:132:3", "2:132:4", "2:249:40", "2:249:41", "8:75:10", "8:75:11", "8:75:12", "33:6:8", "33:6:9", "33:6:10"]},
 }
 RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs", "ayat"}
 # a second entry with the same first word (أحيا: with fāʾ, thumma or bare): the pin's other side
@@ -160,8 +181,11 @@ def _index():
     h = words()
     order = list(h)
     sk = [skel(h[w]) for w in order]
+    # a hamzah on a tatweel (شَيۡـًٔا، تَسۡـَٔلۡنِ): skel drops it, as it drops a hamzah on an alif (the book's مآرب، تسألن), but the
+    # book writes it on a yāʾ or a wāw too (شيئا، مسئولا), which skel keeps: such a Ḥafṣ word has both skeletons
+    alt = {i: ks for i, w in enumerate(order) if (ks := {k for k in hafs_skels(h[w]) if k != sk[i]})}
     by = defaultdict(list)
-    for i, k in enumerate(sk):
+    for i, k in [*enumerate(sk), *((i, k) for i, ks in alt.items() for k in ks)]:
         by[k].append(i)
         if len(k) > 2 and k[0] in PREFIX:
             by[k[1:]].append(i)
@@ -172,7 +196,16 @@ def _index():
         for j in range(0, min(2, len(k) - 2) + 1):
             if j == 0 or all(c in PREFIX for c in k[:j]):
                 by2[k[j:j + 2]].append((i, j))
-    return order, sk, by, by2
+    return order, sk, by, by2, alt
+
+
+_TATWEEL_HAMZA = re.compile("\u0640[\u064b-\u0652\u0656-\u065e\u0670\u08f0-\u08f2]*\u0654")
+def hafs_skels(w: str) -> set[str]:
+    """The skeletons a book may write a Ḥafṣ word with, beside skel(w): a hamzah on a tatweel (شَيۡـًٔا، تَسۡـَٔلۡنِ) is dropped by
+    skel, as a hamzah on an alif is (the book's مآرب، تسألن), but the book writes it on a yāʾ or a wāw too (شيئا، مسئولا), which skel
+    keeps. (Other rasm differences, ٱلصَّلَوٰةَ against الصلاة or ءَالَ against آل, are not taken: as a skeleton they over-match,
+    فَأَلۡقَىٰهَا = فألقه, وَوَقَىٰهُمۡ = وقهم; their entries are pinned from the page, PINS.)"""
+    return {skel(_TATWEEL_HAMZA.sub("ء", w))}
 
 
 def _same(book: str, hafs: str) -> bool:
@@ -228,16 +261,16 @@ def matches(phrase: str, ya: bool = True, strict: bool = False, joined: bool = F
         toks = [t.replace("يي", "ي") if len(t) > 4 else t for t in toks]
     if not toks:
         return []
-    order, sk, by, by2 = _index()
+    order, sk, by, by2, alt = _index()
     out = []
     first = by.get(toks[0], []) + (by.get(toks[0].rstrip("ي"), []) + by.get(toks[0] + "ي", []) if ya else [])
     raw = [t for t in re.sub(r"\([^)]*\)", " ", phrase).split() if skel(t)]
     short = [strict and len(t) <= 3 and len(raw) == len(toks) for t in toks]  # (the vocative join changes the count)
     h = words()
     for i in sorted(set(first)):
-        if all(i + j < len(sk) and same(t, sk[i + j], ya) for j, t in enumerate(toks)) and \
-                all(not short[j] or _short_same(akey(raw[j]), akey(h[order[i + j]])) or
-                    (ya and _short_same(akey(raw[j]).rstrip("يى"), akey(h[order[i + j]]).rstrip("يى")))
+        if all(i + j < len(sk) and any(same(t, k, ya) for k in {sk[i + j], *alt.get(i + j, ())}) for j, t in enumerate(toks)) and \
+                all(not short[j] or any(_short_same(akey(raw[j]), hk) or (ya and _short_same(akey(raw[j]).rstrip("يى"), hk.rstrip("يى")))
+                                        for hk in {akey(h[order[i + j]]), akey(_TATWEEL_HAMZA.sub("ء", h[order[i + j]]))})  # (شَيۡـًٔا = شيئا, مُتَّكَـٔٗا = متكا)
                     for j in range(len(toks))):
             out.append(order[i: i + len(toks)])
     if out or not joined:

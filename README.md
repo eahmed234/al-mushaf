@@ -150,6 +150,7 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `waqf.py` | the waqf chapter against every waqf form in al-Futūḥ vols 1–6 |
 | `kfgqpc.py` | generation against KFGQPC's eight riwāyāt, word by word |
 | `farsh.py` | the farsh table against KFGQPC (and al-Futūḥ's rows); `--report` lists the disagreements |
+| `mudgham.py` | al-Sūsī's idghām kabīr (the engine's places) against al-Budūr's per-rubʿ "المدغم" lists, the whole Qurʾān; `build/mudgham_check.md` |
 | `sheets/` | side-by-side pictures and the profile review sheet (`review_profiles.py`); the preview renderer (HarfBuzz + DigitalKhatt) and the tas-hīl dot work |
 
 ### `pipeline/`: reading the books into rows (docs/05)
@@ -205,6 +206,7 @@ python3 -m checks.futuh.readings --upto 0 --test 1-20 --book   # from the books 
 python3 -m checks.waqf                                     # waqf chapter vs al-Futūḥ vols 1–6: 806/871
 python3 -m checks.kfgqpc                                   # vs KFGQPC's eight riwāyāt: 2,047/2,056
 python3 -m mushaf_data.occurrences                         # imālah lists vs detectors: 171/175 tied
+python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,105 of 1,314 engine places listed, 22 listed missed
 python3 -m mushaf_data.profiles                            # the profile table, expanded
 PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profiles   # review sheet (HTML)
 ```

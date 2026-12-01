@@ -85,12 +85,21 @@ def _profiles() -> dict:
 def listed_at() -> dict[str, list[dict]]:
     """slot → the listed entries anchored there (pipeline.anchor's `places`; a flagged entry has
     none): [{table, case, ruwat, cite, words}]. Bare words are never matched here."""
+    from .spine import words
+    order = list(words())
+    nxt = dict(zip(order, order[1:]))
+    prv = dict(zip(order[1:], order))
     out: dict[str, list[dict]] = {}
     for t, tab in tables().items():
         for x in tab.get("listed") or []:
             e = {"table": t, "case": x.get("case"), "ruwat": x.get("ruwat") or {}, "cite": list(x.get("cite") or []),
                  "words": x.get("words")}
+            ps = set(x.get("places") or [])
             for p in x.get("places") or []:
+                # an idghām entry names pairs: its wujūh are the merging word's (the next word is in the same run); the run's
+                # last word merges, or not, into the word after the run by its own rule ("إذ دخلت جنتك" says nothing of جنتك قلت)
+                if t == "idgham_kabir" and nxt.get(p) not in ps and prv.get(p) in ps:
+                    continue
                 out.setdefault(p, []).append(e)
     return out
 

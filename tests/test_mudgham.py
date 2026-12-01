@@ -1,0 +1,55 @@
+"""checks.mudgham: al-Sūsī's idghām kabīr against al-Budūr's per-rubʿ "المدغم" lists (needs books/ and the spine)."""
+import copy
+import unittest
+from unittest import mock
+
+from checks import mudgham
+from mushaf_data import usul_tables
+
+from . import needs
+
+
+@needs.sources
+@needs.books
+class MudghamLists(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lists = mudgham.lists()
+
+    def test_the_lists_are_read_and_tied(self):
+        self.assertGreaterEqual(len(self.lists), 220)
+        where = mudgham.align(self.lists, mudgham.rubs())
+        self.assertGreaterEqual(len(where), 220)
+        first = self.lists[0]  # budur p. 26: الرحيم ملك، فيه هدى، قيل لهم معا …
+        self.assertEqual((first["page"], first["places"][2]["n"]), (26, 2))
+        p36 = next(x for x in self.lists if x["page"] == 36)  # "الزكاة ثم على أحد الوجهين": a khulf
+        self.assertTrue(any(p["khulf"] for p in p36["places"]))
+
+    def compare(self, surahs=(2,)):
+        return mudgham.compare(eng=mudgham.engine_places(surahs=surahs))
+
+    def test_a_pair_cut_from_the_table_shows_up_as_misses(self):
+        """budur 33 lists حيث شئتم (2:58, ث into ش, wafi 63); with ث's row cut from the table the engine misses it."""
+        miss = lambda r: {x["run"][0] for x in r["missed"]}  # noqa: E731
+        inn = lambda r: {e["word"] for e, _ in r["eng_in"]}  # noqa: E731
+        r = self.compare()
+        self.assertIn("2:58:8", inn(r))
+        self.assertNotIn("2:58:8", miss(r))
+        t = copy.deepcopy(usul_tables.tables())
+        m = t["idgham_kabir"]["mutaqaribayn"]
+        m["letters"] = [x for x in m["letters"] if x["first"] != "ث"]
+        with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: ث's row cut
+            r = self.compare()
+        self.assertIn("2:58:8", miss(r))
+
+    def test_a_place_the_book_says_is_not_merged(self):
+        """budur 340: ولا إدغام في إن الأبرار لفي (82:13: fatḥ after a sākin, wafi 64); planted: the engine merges it."""
+        r = mudgham.compare(eng=mudgham.engine_places(surahs=(82, 83)))
+        self.assertFalse([e for _, e in r["contra"] if e["word"] == "82:13:2"])
+        planted = r["eng"] + [{"word": "82:13:2", "nxt": "82:13:3", "cat": "idgham_kabir", "wujuh": ["idgham"]}]
+        r = mudgham.compare(eng=planted)
+        self.assertTrue([e for _, e in r["contra"] if e["word"] == "82:13:2"])
+
+
+if __name__ == "__main__":
+    unittest.main()

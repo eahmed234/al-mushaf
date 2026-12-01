@@ -194,6 +194,25 @@ class Anchors(unittest.TestCase):
         self.assertFalse(matches("وماكنت", ya=False))              # (find and the rest: as before)
         self.assertEqual(find("ولا تخزون في الأرض"), [])      # planted: no such phrase
 
+    def test_a_hamzah_on_a_tatweel(self):
+        """Ḥafṣ's شَيۡـًٔا matches the book's شيئا (a yāʾ seat, which skel keeps) and its متكا (an alif seat, which skel drops)."""
+        from pipeline.anchor import matches
+        self.assertEqual(matches("لقد جئت شيئاً إمرا", strict=True, joined=True), [["18:71:12", "18:71:13", "18:71:14", "18:71:15"]])
+        self.assertTrue(matches("متكا", strict=True))
+        self.assertTrue(matches("كهيئة", strict=True))
+        self.assertEqual(matches("لقد جئت شيئاً امرأة", strict=True), [])  # planted: a word no place has
+
+    def test_the_wafi_63_places(self):
+        """wafi 63: iẓhār at the addressee's جئتَ in al-Kahf (18:71, 18:74); khulf at Maryam's جئتِ (19:27) and the tāʾ after an
+        alif in the five other places the page names."""
+        x = {tuple(e["words"][:1]): e for c, e in self.listed() if c == "idgham_kabir"}
+        kahf = x[("لقد جئت شيئاً إمرا",)]
+        self.assertEqual(kahf["ruwat"]["susi"], ["izhar"])
+        self.assertTrue({"18:71:13", "18:74:14"} <= set(kahf["places"]))
+        khulf = x[("حملوا التوراة",)]
+        self.assertEqual(sorted(khulf["ruwat"]["susi"]), ["idgham", "izhar"])
+        self.assertTrue({"19:27:8", "2:83:22", "62:5:4", "17:26:1", "30:38:1", "4:102:19"} <= set(khulf["places"]))
+
     def test_short_words_match_themselves(self):
         from mushaf_data.spine import words
         from pipeline.anchor import matches

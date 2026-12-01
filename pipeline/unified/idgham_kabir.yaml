@@ -1859,3 +1859,41 @@ mutaqaribayn:
   - wafi 63
   - wafi 64
   - wafi 65
+silah:
+  what: the ṣilah (a small wāw or yāʾ) of a hāʾ al-kināyah whose hāʾ merges into the next word's hāʾ is dropped; the idghām stands (جاوزه هو،
+    إنه هو، لعبادته هل)
+  rule: dropped
+  cite:
+  - wafi 53
+  - wafi 68
+  - ghayth-1 40
+  - budur 53
+mithlayn:
+  what: what stops the idghām of two like letters across two words (wafi 54-55)
+  stops:
+  - id: taa_mukhbir
+    ar: تاء المخبر
+    cite:
+    - wafi 54
+    - wafi 55
+    examples: كنت ترابا
+  - id: taa_mukhatab
+    ar: تاء المخاطب
+    cite:
+    - wafi 54
+    - wafi 55
+    examples: أفأنت تكره، وما كنت تتلو
+  - id: tanwin
+    ar: التنوين
+    cite:
+    - wafi 54
+    - wafi 55
+    examples: واسع عليم
+  - id: shadda
+    ar: المشدد
+    cite:
+    - wafi 55
+    examples: فتم ميقات، وخر راكعا
+  cite:
+  - wafi 54
+  - wafi 55

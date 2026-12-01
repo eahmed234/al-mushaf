@@ -109,6 +109,15 @@ def vowels(w: str) -> tuple:
     return tuple(out)
 
 
+def wasl_vowel(w: str) -> str | None:
+    """The vowel KFGQPC prints on a word's first alif, as a wajh of iltiqāʾ al-sākinayn: 'damm' (اُ۟نظُرۡ), 'kasr' (اِ۬لَّذِينَ,
+    اِ۟نظُرۡ), else None. vowels() leaves it out (a writing convention, as everywhere else on an alif); checks.api reads it only on
+    the word after a tanwīn, where it is the tanwīn's vowel (Eisa 2026-12-01: a feature of the reading, the text unchanged).
+    Warsh, Qālūn, al-Dūrī and al-Sūsī print it; Ḥafṣ, Shuʿbah, al-Bazzī and Qunbul print none."""
+    m = re.match("\u0627([\u064f\u0650])", w)
+    return {"\u064f": "damm", "\u0650": "kasr"}[m.group(1)] if m else None
+
+
 def key(w: str) -> tuple:
     """What a reading changes. Shaddas that are writing conventions don't count: lām al-shamsiyyah
     (Warsh/Qālūn's texts leave it out) and the first letter's (KFGQPC puts the shadda of idghām

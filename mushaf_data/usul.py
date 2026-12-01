@@ -54,6 +54,10 @@ FEATURE_ONLY = {
     "taghliz_lam": ["tarqiq", "taghliz"],
     "lin_hamz": ["qasr", "tawassut", "tul"],     # līn before a hamzah in its word (شَيۡءٍ)
     "madd_arid": ["qasr", "tawassut", "ishba"],  # madd letter before the last letter at a stop
+    # the tanwīn's vowel before a hamzat waṣl that opens with ḍamm (data/usul/iltiqa_sakinayn.yaml case 1; Eisa 2026-12-01):
+    # stored as a feature of the reading, the text unchanged (no written ḍamm of a tanwīn); checks.api reads it from the vowel
+    # KFGQPC prints on the next word's alif (اُ۟نظُرۡ)
+    "iltiqa_sakinayn_tanwin": ["kasr", "damm"],
 }
 
 
@@ -203,6 +207,32 @@ def _mutaq_table() -> dict:
     return tables()["idgham_kabir"].get("mutaqaribayn") or {}
 
 
+def _silah_goes(cls: list[str]) -> bool:
+    """The word ends in a hāʾ with its ṣilah (جَاوَزَهُۥ) and the table drops a mudgham hāʾ's ṣilah (idgham_kabir `silah`: wafi 53,
+    ghayth-1 40, budur 53): the hāʾ is then the letter that merges."""
+    from .usul_tables import tables
+    return len(cls) >= 2 and cls[-1][0] in (SMALL_WAW, SMALL_YEH) and cls[-2][0] == "\u0647" and \
+        (tables()["idgham_kabir"].get("silah") or {}).get("rule") == "dropped"
+
+
+def _pronoun_taa(cls: list[str]) -> bool:
+    """A final tāʾ (not a tāʾ marbūṭah) after a sākin consonant (كُنتُ، أَنتَ، جِئۡتَ، لَبِثۡتَ): the speaker's or the addressee's
+    tāʾ, which the idghām kabīr leaves (wafi 54-55, 60). Telling it from a noun's tāʾ this way is the engine's, not the page's.
+    After a sākin yāʾ it is the pronoun too (wafi 63: قد أوتيت سؤلك; budur 335: no idghām in رأيت ثم; no noun of the
+    Qurʾān's merged places has a sākin yāʾ there). After an alif, a dagger alif too, it is the plural's tāʾ, which merges
+    (wafi 63: الصالحات ثم، فالمغيرات صبحا، الصالحات جناح); after a wāw a noun's (ٱلۡمَوۡتِ ثُمَّ)."""
+    if len(cls) < 2 or cls[-1][0] != "ت":
+        return False
+    prev = cls[-2]
+    return not set(prev[1:]) & {FATHA, DAMMA, KASRA} and DAGGER not in prev and prev[0] not in "اوى"
+
+
+def _mithlayn_stops() -> set[str]:
+    """The stops of two like letters across two words (idgham_kabir `mithlayn`, wafi 54-55)."""
+    from .usul_tables import tables
+    return {x["id"] for x in (tables()["idgham_kabir"].get("mithlayn") or {}).get("stops") or []}
+
+
 def _mutaq_places() -> set[str]:
     """The slots of the table's listed entries that give al-Sūsī idghām (the places a `places` letter is read at: both words)."""
     from .usul_tables import tables
@@ -252,8 +282,10 @@ def _mutaqarib(wid: str, nid: str | None, w: str, cls: list[str], ncl: list[str]
     prev = cls[-2] if len(cls) > 1 else ""
     # a sākin, a madd letter (a dagger alif too: عِمۡرَٰنَ) or the start of the word
     sakin_before = not prev or not set(prev[1:]) & {FATHA, DAMMA, KASRA} or DAGGER in prev
-    # the tāʾ of the speaker or the addressee (a pronoun: after a sākin consonant, كنت جئت لبثت): not merged (wafi 60)
-    if "taa_mukhatab" in stops and l1 == "ت" and last[0] == "ت" and prev and sakin_before and prev[0] not in "اوىي":
+    # the tāʾ of the speaker or the addressee: not merged (wafi 60)
+    # the tāʾ of the speaker or the addressee: not merged (wafi 60), but at the places the table lists with al-Sūsī's idghām
+    # (wafi 63: ولتأت طائفة، جئتِ شيئا فريا, with a khulf)
+    if "taa_mukhatab" in stops and _pronoun_taa(cls) and not (wid in _mutaq_places() and nid in _mutaq_places()):
         return None
     word = re.sub("^[وف]", "", _plain(w))
     for row in tab["letters"]:
@@ -329,10 +361,11 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         # idgham kabir: same letter at the end of this word and the start of the next, both moving
         if nw:
             ncl = [c for c in (_core(c) for c in clusters(nw)) if c]
-            # (not on a first letter that carries a tanwīn or a shadda: wafi 54-55, the third and fourth
-            # things that stop the idghām, واسع عليم, فتم ميقات)
-            if ncl and last[0] == ncl[0][0] and set(last[1:]) & {FATHA, DAMMA, KASRA} and not set(last[1:]) & TANWIN \
-                    and SHADDA not in last and last[0] not in "اى":
+            ml = cls[-2] if _silah_goes(cls) else last  # (a hāʾ's ṣilah is not counted: جَاوَزَهُۥ هُوَ)
+            ms = _mithlayn_stops()  # (the table's four stops: wafi 54-55)
+            if ncl and ml[0] == ncl[0][0] and set(ml[1:]) & {FATHA, DAMMA, KASRA} and ml[0] not in "اى" \
+                    and not ("tanwin" in ms and set(ml[1:]) & TANWIN) and not ("shadda" in ms and SHADDA in ml) \
+                    and not ({"taa_mukhbir", "taa_mukhatab"} & ms and _pronoun_taa(cls)):
                 out.append(Occ("idgham_kabir", wid, nid))  # (a vowelled wāw or yāʾ too: هُوَ وَ, يَأۡتِيَ يَوۡمٞ, wafi 57-58)
             elif ncl and (kind := _mutaqarib(wid, nid, w, cls, ncl)):
                 out.append(Occ(kind, wid, nid))
@@ -622,6 +655,8 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
             elif o.cat == "idgham_kabir_mim" and wj == "ikhfa_mim":
                 cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)  # the mīm loses its vowel, no shaddah on the bāʾ
             elif base_cat == "idgham_kabir" and wj == "idgham" and o.nxt:
+                if _silah_goes(cls):
+                    cls = cls[:-2] + [cls[-2] + "".join(m for m in cls[-1] if m in PAUSE)]  # the mudgham hāʾ's ṣilah goes (idgham_kabir `silah`)
                 cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)
                 ncl = clusters(text[o.nxt])
                 ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]

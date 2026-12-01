@@ -375,6 +375,12 @@ class MutaqaribaynSusi(unittest.TestCase):
         self.assertEqual(self.found("نَرۡزُقَكَ", "و"), [])                                # no mīm
         self.assertEqual(self.found("مَّنَٰسِكَكُمۡ", "و", "2:200:3", "2:200:4"), ["idgham_kabir_word"])
 
+    def test_a_hāʾs_silah_is_not_counted(self):
+        """wafi 53, ghayth-1 40, budur 53: جاوزه هو is merged and the ṣilah goes."""
+        self.assertEqual(self.merged("جَاوَزَهُۥ", "هُوَ"), ("جَاوَزَه", self.sh("هُوَ")))
+        self.assertEqual(self.merged("لِعِبَٰدَتِهِۦ", "هَلۡ")[0], "لِعِبَٰدَتِه")
+        self.assertEqual(self.found("لَهُۥ", "مَا"), [])                                  # a ṣilah before another letter: nothing
+
     def test_the_tables_row(self):
         p = usul_tables.profiles()
         self.assertEqual(list(p["susi"]["idgham_kabir"]["wujuh"]), ["idgham"])
@@ -470,6 +476,25 @@ class AgainstKFGQPC(unittest.TestCase):
         with without("iltiqa_sakinayn_aw"):
             self.assertIn("4:66:8", self.diffs("susi", 4))
 
+    def test_iltiqa_sakinayn_tanwin_is_a_checked_feature(self):
+        """4:49:14 فَتِيلًا ٱنظُرۡ: the tanwīn's ḍamm (Nāfiʿ, wafi 216) is a feature, the text unchanged; KFGQPC's Warsh prints it on the
+        next word's alif (اُ۟نظُرْ), and the check reads it there (Eisa 2026-12-01). Ḥafṣ and al-Bazzī print no vowel: not compared."""
+        from checks.api import check
+        w = self.m.read("warsh", "4:49", stop=False)[13]
+        self.assertEqual((w.slot, w.text), ("4:49:14", w.hafs))
+        self.assertEqual([(r.cat, r.chosen, r.text_visible) for r in w.rules], [("iltiqa_sakinayn_tanwin", "damm", False)])
+        tested = {r: [(t[1], t[4]) for t in check(r, 4, self.m)["tanwin"] if t[1] == "4:49:14"] for r in ("warsh", "qalun", "susi", "hafs", "bazzi")}
+        self.assertEqual(tested, {"warsh": [("4:49:14", "damm")], "qalun": [("4:49:14", "damm")], "susi": [("4:49:14", "kasr")],
+                                  "hafs": [], "bazzi": []})
+        self.assertNotIn("4:50:1", self.diffs("warsh", 4))
+        real = usul_tables.listed_wujuh
+        plant = lambda r, c, s: {"kasr": ["planted"]} if (r, s) == ("warsh", "4:49:14") else real(r, c, s)  # noqa: E731
+        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Warsh given kasr
+            self.assertIn("4:50:1", self.diffs("warsh", 4))
+        plant = lambda r, c, s: {"damm": ["planted"]} if (r, s) == ("susi", "4:49:14") else real(r, c, s)  # noqa: E731
+        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: al-Sūsī given ḍamm
+            self.assertIn("4:50:1", self.diffs("susi", 4))
+
     def test_mutaqaribayn_across_two_words(self):
         """2:30:22 لَكَ قَالَ ... al-Sūsī's pairs from wafi 61-64 (3:185:11 زُحۡزِحَ عَنِ, 2:35:10 حَيۡثُ شِئۡتُمَا, 2:200:14 يَقُولُ رَبَّنَآ)."""
         for slot, s in (("3:185:11", 3), ("2:35:10", 2), ("2:200:14", 2), ("2:30:22", 2)):
@@ -488,6 +513,15 @@ class AgainstKFGQPC(unittest.TestCase):
         t["idgham_kabir"]["mutaqaribayn"]["letters"] = [r for r in t["idgham_kabir"]["mutaqaribayn"]["letters"] if r["first"] != "ث"]
         with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: ث's row cut from the table
             self.assertIn("2:35:10", self.diffs("susi", 2))
+
+    def test_silah_before_an_idgham(self):
+        """2:249:31 جَاوَزَهُۥ هُوَ: KFGQPC's al-Sūsī prints جَاوَزَه (the table's `silah`: wafi 53, ghayth-1 40, budur 53)."""
+        self.assertNotIn("2:249:31", self.diffs("susi", 2))
+        self.assertNotIn("2:249:31", self.diffs("duri_abuamr", 2))  # al-Dūrī: iẓhār, the ṣilah stays (جَاوَزَهُۥ)
+        t = copy.deepcopy(usul_tables.tables())
+        t["idgham_kabir"].pop("silah")
+        with mock.patch.object(usul_tables, "tables", lambda: t):  # planted: the rule cut from the table
+            self.assertIn("2:249:31", self.diffs("susi", 2))
 
     def test_mutaqaribayn_stops(self):
         """The shaddah stop (wafi 60: أشد ذكرا) and the addressee's tāʾ stop come from the table (a tanwīn is no vowel, so it stops by itself)."""

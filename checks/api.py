@@ -18,12 +18,15 @@ from __future__ import annotations
 import argparse
 import difflib
 import os
+import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 from mushaf_data.api import Mushaf
 
-from .kfgqpc import FILES, key
+from mushaf_data.usul import TANWIN
+
+from .kfgqpc import FILES, key, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
@@ -41,6 +44,30 @@ def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
             for w in alt:
                 if w.text is not None:
                     out[w.slot].add(w.text)
+    return out
+
+
+TANWIN_CAT = "iltiqa_sakinayn_tanwin"
+_ENDS_IN_TANWIN = re.compile("[" + "".join(TANWIN) + "][\u0627\u0649]?[^\u0621-\u064a]*$")
+
+
+def tanwin_features(m: Mushaf, rawi: str, ref: str) -> dict[str, list[str]]:
+    """slot of a tanwīn before a hamzat waṣl that opens with ḍamm → the rāwī's wujūh of its vowel (a feature: the text is the same)."""
+    return {w.slot: list(r.wujuh) for w in m.read(rawi, ref, stop=False) for r in w.rules if r.cat == TANWIN_CAT}
+
+
+def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> list[tuple]:
+    """Every word after a tanwīn whose first letter is Ḥafṣ's hamzat waṣl and on whose alif KFGQPC prints a vowel: (tanwīn slot,
+    next slot, KFGQPC's word, its vowel, the wujūh the rāwī has there). Where the engine finds no ḍamm case the tanwīn is kasr
+    (data/usul/iltiqa_sakinayn.yaml cases 4 and 5, and every other hamzat waṣl: the first sākin's kasr)."""
+    out = []
+    for i in range(1, len(slots)):
+        p, s = slots[i - 1], slots[i]
+        if s not in status or not hafs[s].startswith("\u0671") or not _ENDS_IN_TANWIN.search(hafs[p]):
+            continue
+        v = wasl_vowel(status[s][1])
+        if v:
+            out.append((p, s, status[s][1], v, feats.get(p, ["kasr"])))
     return out
 
 
@@ -68,7 +95,18 @@ def check(rawi: str, surah: int, m: Mushaf) -> dict:
                 res["differ"] += 1
                 status[s] = ("differ", k)
                 rows.append((rawi, s, hafs[s], " / ".join(sorted(cand[s])), k))
-    return {**res, "rows": rows, "status": status}
+    # the tanwīn's vowel (a feature): KFGQPC's vowel on the next word's alif against the rāwī's wujūh there
+    tv = tanwin_vowels(slots, hafs, status, tanwin_features(m, rawi, ref))
+    for p, s, k, v, want in tv:
+        res["tanwin_tested"] += 1
+        if v not in want:
+            res["tanwin_differ"] += 1
+            if status[s][0] == "agree":
+                res["agree"] -= 1
+                res["differ"] += 1
+                status[s] = ("differ", k)
+                rows.append((rawi, s, hafs[s], f"(tanwīn {p}: {'/'.join(want)})", k))
+    return {**res, "rows": rows, "status": status, "tanwin": [(rawi, *t) for t in tv]}
 
 
 _M: Mushaf | None = None
@@ -83,7 +121,7 @@ def _job(args: tuple[str, int]) -> tuple[Counter, list]:
     """One (rāwī, sūrah): its counts and differing rows (the per-slot status stays in the worker)."""
     rawi, surah = args
     r = check(rawi, surah, _M)
-    return Counter({k: v for k, v in r.items() if k not in ("rows", "status")}), r["rows"]
+    return Counter({k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")}), r["rows"]
 
 
 def main():
@@ -114,6 +152,8 @@ def main():
     n = tot["agree"] + tot["differ"]
     print(f"total: {tot['agree']}/{n} agree ({100 * tot['agree'] / max(n, 1):.1f}%), {tot['unknown']} unknown, "
           f"{tot['unaligned']} unaligned")
+    print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
+          f"{tot['tanwin_differ']} differ")
 
 
 if __name__ == "__main__":

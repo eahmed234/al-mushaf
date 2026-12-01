@@ -291,10 +291,10 @@ listed:
     - ibdal_ya_idgham
   cite:
   - idah 111
-  anchor: some
-  unanchored:
-  - كهيئة
+  anchor: all
   places:
+  - '3:49:16'
+  - 5:110:31
   - '9:37:2'
 - words:
   - النسيء
