@@ -14,17 +14,24 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 import pymupdf
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 
 from mushaf_data.paths import BUILD, ROOT, SOURCES
+from mushaf_data.text import clusters
 from ..futuh.rows import FUTUH, MUSHAF, RUWAT
 
 DK = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"
 STANDALONE_DOT = "ـ۬"  # internal encoding of the book's standalone tas-hil dot
 _DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
+
+
+class Glyph(NamedTuple):
+    codepoint: int  # the glyph id (HarfBuzz's name for it after shaping)
+    cluster: int    # the code-point index in the text shaped
 
 
 class Renderer:
@@ -45,13 +52,29 @@ class Renderer:
         return self._paths[gid]
 
     def shape(self, text: str):
+        """Glyph infos and positions, each info's `cluster` the code-point index in `text` (cluster
+        level: characters). The standalone-dot letter is wrapped in ZWNJs for shaping; indices are
+        mapped back, a ZWNJ to the letter beside it."""
         # wrap the whole standalone-dot letter (tatweel and all its marks, in any order) in ZWNJs
-        text = _DOT_LETTER.sub(lambda m: "\u200c" + m.group(0) + "\u200c", text)
+        src, at = [], []
+        last = 0
+        for m in _DOT_LETTER.finditer(text):
+            for k in range(last, m.start()):
+                src.append(text[k]); at.append(k)
+            src.append("\u200c"); at.append(m.start())
+            for k in range(m.start(), m.end()):
+                src.append(text[k]); at.append(k)
+            src.append("\u200c"); at.append(m.end() - 1)
+            last = m.end()
+        for k in range(last, len(text)):
+            src.append(text[k]); at.append(k)
         buf = hb.Buffer()
-        buf.add_str(text)
+        buf.add_str("".join(src))
         buf.guess_segment_properties()
+        buf.cluster_level = hb.BufferClusterLevel.MONOTONE_CHARACTERS
         hb.shape(self.font, buf, {})
-        return buf.glyph_infos, buf.glyph_positions
+        infos = [Glyph(i.codepoint, at[i.cluster]) for i in buf.glyph_infos]
+        return infos, buf.glyph_positions
 
     def _bounds(self, gid: int) -> tuple[float, float, float, float]:
         from fontTools.pens.boundsPen import BoundsPen
@@ -60,23 +83,27 @@ class Renderer:
         self.font.draw_glyph_with_pen(gid, pen)
         return pen.bounds or (0, 0, 0, 0)
 
-    def svg(self, text: str, size: float = 60, gap: int = 80, dot_scale: float = 0.85,
-            dot_mid: int = 230, vowel_gap: int = 50, min_open: int = 0) -> tuple[str, float, float]:
-        """The standalone dot stands between its neighbours, `gap` font units from the whole ink
-        of each (it takes the width it needs, at least `min_open`). The softened hamza's vowel
-        goes above it."""
+    def pieces(self, text: str, gap: int = 80, dot_scale: float = 0.85, dot_mid: int = 230,
+               vowel_gap: int = 50, min_open: int = 0) -> tuple[list[tuple], float]:
+        """The shaped text as drawn: [(gid, x, y, scale, char, letter)] in font units and its advance
+        width. `char` is the code-point index in `text`, `letter` the index of its letter
+        (mushaf_data.text.clusters). The standalone dot stands between its neighbours, `gap` font
+        units from the whole ink of each (it takes the width it needs, at least `min_open`); the
+        softened hamza's vowel goes above it."""
         infos, poss = self.shape(text)
+        letter = [k for k, cl in enumerate(clusters(text)) for _ in cl]
         dx0, dy0, dx1, dy1 = self._bounds(self.dot)
         dot_w, dot_h = (dx1 - dx0) * dot_scale, (dy1 - dy0) * dot_scale
         dot_bottom, dot_top = dot_mid - dot_h / 2, dot_mid + dot_h / 2
-        dot_clusters = {i.cluster for i in infos if i.codepoint == self.tatweel}
-        # pass 1: lay out with zero-width slots; pieces are (gid, x, y, cluster, advance)
+        dot_clusters = {letter[i.cluster] for i in infos if i.codepoint == self.tatweel}
+        # pass 1: lay out with zero-width slots; pieces are (gid, x, y, letter, advance, char)
         pieces, slot_at, x = [], {}, 0
         for info, pos in zip(infos, poss):
-            if info.codepoint == self.tatweel and info.cluster in dot_clusters:
-                slot_at[info.cluster] = len(pieces)
+            lt = letter[info.cluster]
+            if info.codepoint == self.tatweel and lt in dot_clusters:
+                slot_at[lt] = len(pieces)
                 continue
-            pieces.append([info.codepoint, x + pos.x_offset, pos.y_offset, info.cluster, pos.x_advance])
+            pieces.append([info.codepoint, x + pos.x_offset, pos.y_offset, lt, pos.x_advance, info.cluster])
             x += pos.x_advance
         # pass 2: open each slot just enough to keep `gap` from both neighbours' ink
         dot_x: dict[int, float] = {}
@@ -94,7 +121,7 @@ class Renderer:
             x += need
             dot_x[cl] = (L + R + need - dot_w) / 2
         out = []
-        for gid, gx, gy, cl, _ in pieces:
+        for gid, gx, gy, cl, _, ch in pieces:
             sc = 1.0
             if gid == self.dot and cl in dot_x:
                 sc = dot_scale
@@ -103,15 +130,28 @@ class Renderer:
                 vx0, vy0, vx1, _ = self._bounds(gid)
                 gx = dot_x[cl] + dot_w / 2 - (vx0 + vx1) / 2
                 gy = dot_top + vowel_gap - vy0
+            out.append((gid, gx, gy, sc, ch, cl))
+        return out, x
+
+    def paths(self, pieces, fill: dict[int, str] | None = None) -> str:
+        """SVG paths for `pieces`; `fill` gives a colour per letter index."""
+        out = []
+        for gid, gx, gy, sc, _, cl in pieces:
             p = self._path(gid)
             if p:
                 tf = f"translate({gx:.1f},{gy:.1f})" + (f" scale({sc})" if sc != 1.0 else "")
-                out.append(f'<path transform="{tf}" d="{p}"/>')
-        width = x
+                col = (fill or {}).get(cl)
+                out.append(f'<path transform="{tf}"' + (f' fill="{col}"' if col else "") + f' d="{p}"/>')
+        return "".join(out)
+
+    def svg(self, text: str, size: float = 60, gap: int = 80, dot_scale: float = 0.85,
+            dot_mid: int = 230, vowel_gap: int = 50, min_open: int = 0) -> tuple[str, float, float]:
+        """One line of text as an SVG (see `pieces`)."""
+        pcs, width = self.pieces(text, gap, dot_scale, dot_mid, vowel_gap, min_open)
         asc, desc = 1100, 600
         scale = size / self.upem
         w, h = width * scale + 20, (asc + desc) * scale + 10
-        body = "".join(out)
+        body = self.paths(pcs)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}">'
                f'<g transform="translate(10,{asc * scale + 5:.1f}) scale({scale},{-scale})">{body}</g></svg>')
         return svg, w, h

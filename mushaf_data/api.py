@@ -35,6 +35,7 @@ from .paths import DATA
 from .profiles import PLACES as PLACES_PATH
 from .ruwat import RUWAT
 from .spine import _projection, projection, slot_data, wid, words
+from .text import clusters
 from .usul import FEATURE_ONLY, WUJUH, Occ, apply, detect
 from .waqf import forms as waqf_forms
 
@@ -149,6 +150,43 @@ def tied(occs, avail: dict) -> dict[str, str]:
             and set(avail[o.cat]) == set(avail[o.base])}
 
 
+def _changed(ws, occs, ch) -> dict[int, list[dict]]:
+    """id(occurrence) → where it changed the text: the engine's own `apply` run on the words around it
+    with and without it, the clusters that differ there and also differ from the word before the
+    uṣūl (so a rule that only blocks another, the ṣilah before a naql, marks nothing). Indices are in
+    the text as read; a deleted cluster gives the index where it stood. Not a rule of its own: only
+    a diff of the engine's output."""
+    from difflib import SequenceMatcher
+
+    def diff(a, b):
+        ks = set()
+        for tag, a1, a2, b1, b2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag in ("replace", "insert"):
+                ks.update(range(b1, b2))
+            elif tag == "delete":
+                ks.add(min(b1, len(b) - 1))
+        return ks
+
+    orig = dict(ws)
+    idx = {s: i for i, (s, _) in enumerate(ws)}
+    out: dict[int, list[dict]] = {}
+    for o in occs:
+        i = idx[o.word]
+        win = ws[max(0, i - 2): i + 3]
+        ids = {s for s, _ in win}
+        near = [x for x in occs if x.word in ids and (x.nxt is None or x.nxt in ids)]
+        full = apply(win, near, ch)
+        without = apply(win, [x for x in near if x is not o], ch)
+        res = []
+        for s, _ in ws[max(0, i - 1): i + 2]:
+            a, b = clusters(without[s]), clusters(full[s])
+            ks = diff(a, b) & diff(clusters(orig[s]), b) if a != b else set()
+            if ks:
+                res.append({"slot": s, "clusters": sorted(ks)})
+        out[id(o)] = res
+    return out
+
+
 # --- results ------------------------------------------------------------------------------------
 
 @dataclass
@@ -159,6 +197,8 @@ class Rule:
     wujuh: dict         # wajh → cites, for this rāwī
     chosen: str
     text_visible: bool  # False: a feature the text can't show (madd length, sakt…)
+    at: list = field(default_factory=list)  # read(marks=True): [{slot, clusters}], the letters (text.clusters
+    #                     indices of the word as read) this rule changed, in its word or a neighbour; [] where none
 
 
 @dataclass
@@ -316,8 +356,10 @@ class Mushaf:
                                           self.constraints))
         return res
 
-    def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> list[Word]:
-        """One reading of the span: per word its text and the facts that made it."""
+    def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
+             marks: bool = False) -> list[Word]:
+        """One reading of the span: per word its text and the facts that made it. `marks`: fill each
+        rule's `at` (the letters it changed; costs about 75% more time)."""
         if rawi not in RUWAT:
             raise ValueError(f"unknown rāwī {rawi}")
         choice = dict(choice or {})
@@ -341,6 +383,7 @@ class Mushaf:
             raise ValueError(f"{rawi} has no {[(c, choice[c]) for c in bad]} here; has {[(c, list(avail[c])) for c in bad]}")
         live = occs
         txt = apply(ws, live, ch)
+        at = _changed(ws, live, ch) if marks else {}
         where = usul_tables.where()
         by_slot, _ = tahrir_index()
         out = []
@@ -353,7 +396,8 @@ class Mushaf:
             for o in by_word.get(s, ()):
                 t, k = where.get(o.cat, ("", 0))
                 case = usul_tables.tables()[t]["cases"][k]["case"] if t else ""
-                rules.append(Rule(o.cat, t, case, avail[o.key or o.cat], ch[o.key or o.cat], o.cat not in FEATURE_ONLY))
+                rules.append(Rule(o.cat, t, case, avail[o.key or o.cat], ch[o.key or o.cat], o.cat not in FEATURE_ONLY,
+                                  at.get(id(o), [])))
             src = sub[s][1] if s in sub else "hafs"
             w = Word(s, hafs_text(s), None if src == "none" else txt.get(s), opts, rules, stop=(s == st),
                      tahrir=by_slot.get(s, []), source=src)

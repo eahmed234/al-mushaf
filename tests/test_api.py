@@ -48,6 +48,30 @@ class Reading(unittest.TestCase):
         self.assertEqual((w.text, w.source), ("مَلِكِ", "farsh_text"))
         self.assertTrue(any(not o["base"] for o in w.farsh))
 
+    def test_rule_at_gives_the_letters_it_changed(self):
+        """Rule.at (render slice, 2026-12-01): the letters a rule changed, for marks on a page. Warsh's
+        naql in ٱلۡأٓخِرِ changes the lām and the alif; al-Sūsī's idghām kabīr marks both words."""
+        from mushaf_data.text import clusters
+        w = next(w for w in self.m.read("warsh", "2:8", marks=True) if w.slot == "2:8:8")
+        naql = next(r for r in w.rules if r.cat == "naql")
+        self.assertEqual(naql.at, [{"slot": "2:8:8", "clusters": [1, 2]}])
+        self.assertEqual(clusters(w.text)[1][0], "ل")
+        w = next(w for w in self.m.read("susi", "2:120", marks=True) if w.slot == "2:120:13")
+        idg = next(r for r in w.rules if r.cat == "idgham_kabir")
+        self.assertEqual([a["slot"] for a in idg.at], ["2:120:13", "2:120:14"])
+
+    def test_rule_at_is_empty_where_no_letter_changed(self):
+        """A feature-only rule, a rule read as Ḥafṣ, and a rule that only blocks another (the ṣilah
+        before أَمۡ stops its naql) mark no letter of their own word's neighbour."""
+        ws = {w.slot: w for w in self.m.read("warsh", "2:6", marks=True)}
+        rules = {(w.slot, r.cat): r for w in ws.values() for r in w.rules}
+        self.assertEqual(rules["2:6:4", "muttasil"].at, [])
+        self.assertEqual(rules["2:6:9", "silah_mim"].at, [])
+        self.assertEqual([a["slot"] for a in rules["2:6:6", "silah_mim_hamza"].at], ["2:6:6"])
+        self.assertEqual(rules["2:6:7", "naql_word"].at, [])  # reported, not applied (build/render_slice.md)
+        w = next(w for w in self.m.read("warsh", "2:8") if w.slot == "2:8:8")  # off by default
+        self.assertEqual(next(r for r in w.rules if r.cat == "naql").at, [])
+
     def test_farsh_word_without_text_is_unknown(self):
         """Khalaf's ishmām of the ṣād at 1:7:1 has no written form (text null): no text, no rules."""
         w = next(w for w in self.m.read("khalaf_an_hamzah", "1:7") if w.slot == "1:7:1")
