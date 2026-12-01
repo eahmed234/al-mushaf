@@ -103,6 +103,10 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   `wanted` (two in 1-6, both a change in the neighbouring word). The validator (`pipeline.farsh_text`) rejects a null text, a
   feature outside the set or on a letter the text lacks, a feature on the base, two groups with the same text and feature;
   the writer's prompt says the same.
+- **نعما: ikhtilās first (Eisa, 2026-12-01).** At 2:271:4 and 4:58:18 the default wajh of Qālūn, al-Dūrī, al-Sūsī and
+  Shuʿbah is the ikhtilās of the ʿayn's kasrah, the iskān the other (wafi 227: the verse gives «وإخفاء كسر العين», the iskān is
+  «ورد النص»). The order of a khulf's groups in data/farsh_text is the default (the API's `farsh:<slot>` takes the first).
+  al-Dūrī's بارئكم / يأمركم / ينصركم / أرنا stay iskān first (wafi 202-203: the verse gives the iskān to Abū ʿAmr).
 - **The books are the farsh of record; al-Futūḥ's footnotes are the second reading (Eisa, 2026-12-01).** Supersedes
   "al-Futūḥ first" (below). Measured before deciding: the row-derived farsh of sūrahs 7-9 was about ten times noisier
   against KFGQPC than the book-sourced farsh of 1-6 (13-16 sure placements wrong in about 1,536, about 10% of pairs only
@@ -290,10 +294,7 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Waits on Eisa
 
-- **From text plus a feature (2026-12-01):** the order of a khulf's two texts decides the default reading: al-Dūrī's iskān
-  comes before his ikhtilās (wafi 203: the matn gives the iskān, the ikhtilās is «روى … كثير من حذاق النقلة»), and Qālūn's, Abū
-  ʿAmr's and Shuʿbah's iskān before their ikhtilās in نعما although wafi 227's matn gives the ikhtilās («وإخفاء كسر العين») and
-  the iskān is «ورد النص»: left as written. 3:37:13 زكرياء for Yaʿqūb: the books' table puts Ruways and Rawḥ with the hamz;
+- **From text plus a feature (2026-12-01):** 3:37:13 زكرياء for Yaʿqūb: the books' table puts Ruways and Rawḥ with the hamz;
   al-Futūḥ v1 p298 fn 2 leaves them `maybe` in the group without it.
 
 Nothing below is guessed in the data; each item's page and reasons are in docs/history.md (2026-11-28

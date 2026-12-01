@@ -5287,25 +5287,6 @@
     - '002#127 wafi 227: بإتمام كسر العين'
     - '002#127 idah 219: بكسر العين كسرا كاملا'
     note: Nūn and ʿayn kasrah as Ḥafṣ.
-  - text: فَنِعۡمَّا
-    readers:
-    - qalun
-    - duri_abuamr
-    - susi
-    - shuba
-    - ibn_wardan
-    - ibn_jammaz
-    khulf:
-    - qalun
-    - duri_abuamr
-    - susi
-    - shuba
-    from:
-    - '002#127 wafi 227: بكسر النون'
-    - '002#127 wafi 227: بإسكان العين'
-    - '002#127 idah 219: بإسكان العين مع تشديد الميم'
-    note: Sukūn on the ʿayn (mīm keeps its shaddah). Two texts for Qālūn, Abū ʿAmr (Dūrī, Sūsī) and Shuʿbah (sukūn / ikhtilās). Abū Jaʿfar's is
-      an unconditional sukūn.
   - text: فَنِعِمَّا
     feature:
       name: ikhtilas
@@ -5324,7 +5305,27 @@
     - '002#127 wafi 227: بكسر النون'
     - '002#127 wafi 227: بإخفاء (اختلاس) كسر العين'
     note: 'ikhtilas on letter 2 (عِ) of the letters it is read on (the Ḥafṣ word); wafi 227: «قالون وأبا عمرو وشعبة يقرءون بكسر النون واختلاس
-      كسرة العين»'
+      كسرة العين» Second wajh, after the ikhtilās (Eisa 2026-12-01: «Ikhtilās first»; wafi 227: the verse gives the ikhtilās, the iskān is «ورد
+      النص»).'
+  - text: فَنِعۡمَّا
+    readers:
+    - qalun
+    - duri_abuamr
+    - susi
+    - shuba
+    - ibn_wardan
+    - ibn_jammaz
+    khulf:
+    - qalun
+    - duri_abuamr
+    - susi
+    - shuba
+    from:
+    - '002#127 wafi 227: بكسر النون'
+    - '002#127 wafi 227: بإسكان العين'
+    - '002#127 idah 219: بإسكان العين مع تشديد الميم'
+    note: 'Sukūn on the ʿayn (mīm keeps its shaddah). Two texts for Qālūn, Abū ʿAmr (Dūrī, Sūsī) and Shuʿbah (sukūn / ikhtilās). Abū Jaʿfar''s
+      is an unconditional sukūn.; the default wajh for Qālūn, Abū ʿAmr''s two and Shuʿbah (Eisa 2026-12-01: «Ikhtilās first»)'
   - text: فَنَعِمَّا
     readers:
     - hisham
