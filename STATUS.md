@@ -80,6 +80,13 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      Follow-ups of the same day (report `build/mudgham_check.md`): the ṣilah of a mudgham hāʾ is dropped and the idghām stands
      (`idgham_kabir.yaml` `silah`: wafi 53, 68, ghayth-1 40, budur 53); wafi 63's places anchored (iẓhār at al-Kahf's جئتَ 18:71, 18:74;
      khulf at Maryam's جئتِ 19:27 with the tāʾ's other khulf places).
+  7. **al-Sūsī's idghām kabīr, three rulings** (Eisa, 2026-12-01; `idgham_kabir.yaml` `mithlayn` and the khulf group, written by
+     `pipeline/unify_gaps.py: idgham_kabir_rulings`): (a) at 19:27 جئتِ شيئا **idghām first**, iẓhār the other wajh (budur 200);
+     (b) **a tāʾ marbūṭah before a tāʾ is two like letters** (ٱلنَّخۡلَةِ تُسَٰقِطۡ), citing al-Budūr's lists of the ten places (budur
+     130, 169, 200, 228, 237, 246, 259, 278, 309, 337); the like letters' stops still apply (a tanwīn); (c) **the hamzah is never in
+     the idghām kabīr**: two hamzahs across words (15:61, 54:41, 21:99, 26:4, 12:43) follow the two-hamzahs tables only (no page
+     states it). The tāʾ after a sākin yāʾ read as the addressee's (أُوتِيتَ سُؤۡلَكَ, رَأَيۡتَ ثَمَّ) stays the engine's heuristic,
+     which the lists agree with (wafi 63, budur 335).
 - **al-Futūḥ first for sūrahs 7-114 (Eisa, 2026-11-28).** The three-book batches cost too much
   (~2.4M Sonnet tokens for 4-6; ~15M at that rate for the rest). al-Futūḥ is a jamʿ cheatsheet: its
   unnamed readers follow from the uṣūl. So farsh for 7-114 comes from al-Futūḥ's rows and footnotes
@@ -119,10 +126,10 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   against al-Budūr's lists the like letters' four stops (wafi 54-55), the plural's tāʾ after a dagger alif and the listed khulf
   places (wafi 63) (+7): **152,308 = 99.06%** (al-Sūsī 238 differences; the others unchanged, no slot worse). The tanwīn's vowel is
   now checked: 21 places in 1-6, 84 comparisons (Warsh, Qālūn, al-Dūrī, al-Sūsī), all agree. **al-Sūsī against al-Budūr's
-  "المدغم" lists, the whole Qurʾān** (`python3 -m checks.mudgham`): 227 lists tied; of the engine's 1,314 merged places 1,105 are in
-  a list, 139 in a listed rubʿ but not its list (mostly the lists' OCR), 70 in 15 spans whose list was not found; 22 listed places
-  the engine misses (10 are the tāʾ marbūṭah question below, 12 the OCR's); 0 places the book says are not merged (was 84 misses,
-  4 contradictions). `pipeline/anchor.py` now matches a hamzah on a tatweel (شَيۡـًٔا = شيئا): 312 listed places gained in 12
+  "المدغم" lists, the whole Qurʾān** (`python3 -m checks.mudgham`): 227 lists tied; after Eisa's three rulings below, of the engine's 1,320
+  merged places 1,115 are in a list, 135 in a listed rubʿ but not its list (mostly the lists' OCR), 70 in 15 spans whose list was not
+  found; 12 listed places the engine misses (all the lists' OCR); 0 places the book says are not merged (was 84 misses, 4
+  contradictions). `pipeline/anchor.py` now matches a hamzah on a tatweel (شَيۡـًٔا = شيئا): 312 listed places gained in 12
   tables, none lost. `build/yaat_fixes.md` has the rows changed and the yāʾ differences that remain. Report: `build/engine_gaps.md` (what each step read, the
   differences that remain by class, the table gaps). al-Futūḥ's farsh of 7-9 is also checked against KFGQPC
   (`checks.futuh.farsh_kfgqpc`). The fill counts (1-6): engine-gap words 9,006 → 8,432 → 8,368 (Ruways 367 → 334, Rawḥ 342 → 309
@@ -183,12 +190,8 @@ entries) unless given here.
   wafi 240 يحزن (6:33; al-Futūḥ's 5:41 footnote prints Nāfiʿ's word for "والباقون" too, a slip its
   own words and rows contradict); Yaʿqūb's حصرةً 4:90; the writers' judgement calls (k368…).
 
-- **al-Sūsī's idghām kabīr** (2026-12-01, `build/mudgham_check.md`, with pages): (1) a tāʾ marbūṭah before a tāʾ (ٱلنَّخۡلَةِ
-  تُسَٰقِطۡ 19:25 and nine more): al-Budūr lists them merged, wafi 54-58 gives no example; two like letters or not? (2) two hamzahs
-  across words (جَآءَ ءَالَ 15:61): the like-letter rule merges them, no list has them; leave the hamzah to its own bāb? (3) 19:27
-  جئتِ: default idghām (the group's order, budur 200) or iẓhār (wafi 63 names it first)? (4) a tāʾ after a sākin yāʾ read as the
-  addressee's (wafi 63 أوتيت سؤلك; budur 335 رأيت ثم): the letter test is the engine's. Still flagged in the table: هو (wafi 57),
-  applied by the detector.
+- **al-Sūsī's idghām kabīr**: the questions of 2026-12-01 are answered (Decisions 7). Still flagged in the table: هو (wafi 57),
+  applied by the detector; the 12 listed places the engine misses are the lists' OCR (`build/mudgham_check.md`).
 - **Engine gaps** (2026-12-01; the questions of 2026-11-30 are answered above): what remains is a list of the words that are not mīm al-jamʿ (يَحۡكُم, 5:42-49); Ruways's ḍamm of the hāʾ where the yāʾ was dropped (idah 56: 15 words, listed entries, not detected); the sākin yāʾ's madd mark before a hamzat qaṭʿ where Shuʿbah is sākin (يَدِيٓ 5:28:9, KFGQPC has it, the transform leaves it); page questions in `build/yaat_fixes.md`.
 
 ## Next steps, in order

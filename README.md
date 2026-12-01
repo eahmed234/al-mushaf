@@ -206,7 +206,7 @@ python3 -m checks.futuh.readings --upto 0 --test 1-20 --book   # from the books 
 python3 -m checks.waqf                                     # waqf chapter vs al-Futūḥ vols 1–6: 806/871
 python3 -m checks.kfgqpc                                   # vs KFGQPC's eight riwāyāt: 2,047/2,056
 python3 -m mushaf_data.occurrences                         # imālah lists vs detectors: 171/175 tied
-python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,105 of 1,314 engine places listed, 22 listed missed
+python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,115 of 1,320 engine places listed, 12 listed missed
 python3 -m mushaf_data.profiles                            # the profile table, expanded
 PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profiles   # review sheet (HTML)
 ```

@@ -381,6 +381,36 @@ class MutaqaribaynSusi(unittest.TestCase):
         self.assertEqual(self.merged("لِعِبَٰدَتِهِۦ", "هَلۡ")[0], "لِعِبَٰدَتِه")
         self.assertEqual(self.found("لَهُۥ", "مَا"), [])                                  # a ṣilah before another letter: nothing
 
+    @staticmethod
+    def without_rule(key):
+        t = copy.deepcopy(usul_tables.tables())
+        t["idgham_kabir"]["mithlayn"].pop(key)
+        return mock.patch.object(usul_tables, "tables", lambda: t)
+
+    def test_a_taa_marbutah_before_a_taa(self):
+        """Eisa 2026-12-01 (budur 130-337): ٱلنَّخۡلَةِ تُسَٰقِطۡ merges; a tanwīn still stops it."""
+        self.assertEqual(self.merged("ٱلنَّخۡلَةِ", "تُسَٰقِطۡ", "19:25:4", "19:25:5"), ("ٱلنَّخۡلَة", self.sh("تُسَٰقِطۡ")))
+        self.assertEqual(self.found("نِعۡمَةٞ", "تَمُنُّهَا"), [])
+        with self.without_rule("taa_marbutah"):  # planted: the ruling cut from the table
+            self.assertEqual(self.found("ٱلنَّخۡلَةِ", "تُسَٰقِطۡ", "19:25:4", "19:25:5"), [])
+
+    def test_the_hamzah_is_left_out(self):
+        """Eisa 2026-12-01: two hamzahs across words follow the two-hamzahs tables, never the idghām kabīr (جَآءَ ءَالَ 15:61)."""
+        self.assertNotIn("idgham_kabir", self.found("جَآءَ", "ءَالَ", "15:61:2", "15:61:3"))
+        with self.without_rule("hamzah"):  # planted: the ruling cut from the table
+            self.assertIn("idgham_kabir", self.found("جَآءَ", "ءَالَ", "15:61:2", "15:61:3"))
+
+    def test_19_27_idgham_first(self):
+        """Eisa 2026-12-01: at 19:27 جِئۡتِ شَيۡـٔٗا al-Sūsī's khulf has idghām first (the default)."""
+        self.assertEqual(list(usul_tables.listed_wujuh("susi", "idgham_kabir", "19:27:8")), ["idgham", "izhar"])
+        from mushaf_data.api import Mushaf
+        m = Mushaf(farsh="books")
+        self.assertEqual(m.read("susi", "19:27", stop=False)[7].text, "جِيت")  # (and his ibdāl of the sākin hamzah)
+        real = usul_tables.listed_wujuh
+        plant = lambda r, c, s: {"izhar": ["x"], "idgham": ["x"]} if (r, c, s) == ("susi", "idgham_kabir", "19:27:8") else real(r, c, s)  # noqa: E731
+        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: iẓhār first
+            self.assertEqual(Mushaf(farsh="books").read("susi", "19:27", stop=False)[7].text, "جِيتِ")
+
     def test_the_tables_row(self):
         p = usul_tables.profiles()
         self.assertEqual(list(p["susi"]["idgham_kabir"]["wujuh"]), ["idgham"])

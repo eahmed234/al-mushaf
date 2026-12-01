@@ -219,6 +219,7 @@ def apply() -> list[str]:
     done += mutaqaribayn_from_the_page()
     done += silah_before_idgham_from_the_page()
     done += mithlayn_stops_from_the_page()
+    done += idgham_kabir_rulings()
     return done
 
 
@@ -496,6 +497,32 @@ def mithlayn_stops_from_the_page() -> list[str]:
         "cite": ["wafi 54", "wafi 55"]}
     save("idgham_kabir", t)
     return ["idgham_kabir: the mithlayn's four stops (wafi 54-55)"]
+
+
+def idgham_kabir_rulings() -> list[str]:
+    """Eisa's rulings of 2026-12-01 on the questions of checks.mudgham (build/mudgham_check.md)."""
+    t = load("idgham_kabir")
+    m = t["mithlayn"]
+    # a tāʾ marbūṭah before a tāʾ is two like letters: al-Budūr's kabīr lists merge it (each page's list re-read); the stops still apply
+    m["taa_marbutah"] = {
+        "rule": "like_letters",
+        "what": "a tāʾ marbūṭah before a tāʾ is two like letters for al-Sūsī (الشوكة تكون، النخلة تساقط، الساعة تكون …)",
+        "places": ["8:7", "12:101", "19:25", "25:25", "27:48", "29:45", "33:63", "39:60", "53:27", "79:6"],
+        "cite": ["budur 130", "budur 169", "budur 200", "budur 228", "budur 237", "budur 246", "budur 259", "budur 278",
+                 "budur 309", "budur 337"],
+        "ruling": "Eisa 2026-12-01: merge, citing al-Budūr (wafi 54-58 give no example)"}
+    # the hamzah is never a letter of the idghām kabīr: two hamzahs in two words follow their own tables
+    m["hamzah"] = {
+        "rule": "excluded",
+        "what": "idghām kabīr never applies to a hamzah; two hamzahs across words (جاء آل، هؤلاء آلهة، السماء آية، الملأ أفتوني) follow "
+                "the two-hamzahs tables",
+        "cite": [],
+        "ruling": "Eisa 2026-12-01 (no page states it)"}
+    x = listed(t, lambda x: "حملوا التوراة" in x["words"])[0]
+    x["ruwat"]["susi"] = ["idgham", "izhar"]
+    x["ruling"] = "Eisa 2026-12-01: idghām first at 19:27 جئتِ شيئا (budur 200 gives it first; wafi 63 names iẓhār first)"
+    save("idgham_kabir", t)
+    return ["idgham_kabir: ة before ت as like letters, the hamzah left out, 19:27 idghām first (Eisa 2026-12-01)"]
 
 
 def record():

@@ -1316,6 +1316,7 @@ listed:
   cite:
   - wafi 63
   why: tāʾ after an alif, khulf
+  ruling: 'Eisa 2026-12-01: idghām first at 19:27 جئتِ شيئا (budur 200 gives it first; wafi 63 names iẓhār first)'
 - words:
   - لقد جئت شيئاً إمرا
   - لقد جئت شيئاً نكراً
@@ -1897,3 +1898,35 @@ mithlayn:
   cite:
   - wafi 54
   - wafi 55
+  taa_marbutah:
+    rule: like_letters
+    what: a tāʾ marbūṭah before a tāʾ is two like letters for al-Sūsī (الشوكة تكون، النخلة تساقط، الساعة تكون …)
+    places:
+    - '8:7'
+    - 12:101
+    - '19:25'
+    - '25:25'
+    - '27:48'
+    - '29:45'
+    - 33:63
+    - 39:60
+    - '53:27'
+    - '79:6'
+    cite:
+    - budur 130
+    - budur 169
+    - budur 200
+    - budur 228
+    - budur 237
+    - budur 246
+    - budur 259
+    - budur 278
+    - budur 309
+    - budur 337
+    ruling: 'Eisa 2026-12-01: merge, citing al-Budūr (wafi 54-58 give no example)'
+  hamzah:
+    rule: excluded
+    what: idghām kabīr never applies to a hamzah; two hamzahs across words (جاء آل، هؤلاء آلهة، السماء آية، الملأ أفتوني) follow the two-hamzahs
+      tables
+    cite: []
+    ruling: Eisa 2026-12-01 (no page states it)

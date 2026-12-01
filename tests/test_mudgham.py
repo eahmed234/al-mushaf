@@ -42,6 +42,15 @@ class MudghamLists(unittest.TestCase):
             r = self.compare()
         self.assertIn("2:58:8", miss(r))
 
+    def test_the_taa_marbutah_places_of_the_lists(self):
+        """budur 200 lists النخلة تساقط (19:25); Eisa 2026-12-01: merged. Planted: the ruling cut → a miss again."""
+        miss = lambda r: {x["run"][0] for x in r["missed"]}  # noqa: E731
+        self.assertNotIn("19:25:4", miss(self.compare((19,))))
+        t = copy.deepcopy(usul_tables.tables())
+        t["idgham_kabir"]["mithlayn"].pop("taa_marbutah")
+        with mock.patch.object(usul_tables, "tables", lambda: t):
+            self.assertIn("19:25:4", miss(self.compare((19,))))
+
     def test_a_place_the_book_says_is_not_merged(self):
         """budur 340: ولا إدغام في إن الأبرار لفي (82:13: fatḥ after a sākin, wafi 64); planted: the engine merges it."""
         r = mudgham.compare(eng=mudgham.engine_places(surahs=(82, 83)))

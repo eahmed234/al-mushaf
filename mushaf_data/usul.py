@@ -227,6 +227,13 @@ def _pronoun_taa(cls: list[str]) -> bool:
     return not set(prev[1:]) & {FATHA, DAMMA, KASRA} and DAGGER not in prev and prev[0] not in "اوى"
 
 
+def _mithlayn_rule(key: str) -> str | None:
+    """A rule of the like letters in the table (idgham_kabir `mithlayn`): `taa_marbutah` (like_letters: a tāʾ marbūṭah before a tāʾ,
+    budur 130-337, Eisa 2026-12-01), `hamzah` (excluded: never in the idghām kabīr, Eisa 2026-12-01)."""
+    from .usul_tables import tables
+    return ((tables()["idgham_kabir"].get("mithlayn") or {}).get(key) or {}).get("rule")
+
+
 def _mithlayn_stops() -> set[str]:
     """The stops of two like letters across two words (idgham_kabir `mithlayn`, wafi 54-55)."""
     from .usul_tables import tables
@@ -363,7 +370,9 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             ncl = [c for c in (_core(c) for c in clusters(nw)) if c]
             ml = cls[-2] if _silah_goes(cls) else last  # (a hāʾ's ṣilah is not counted: جَاوَزَهُۥ هُوَ)
             ms = _mithlayn_stops()  # (the table's four stops: wafi 54-55)
-            if ncl and ml[0] == ncl[0][0] and set(ml[1:]) & {FATHA, DAMMA, KASRA} and ml[0] not in "اى" \
+            l1 = "ت" if ml[0] == "ة" and _mithlayn_rule("taa_marbutah") == "like_letters" else ml[0]
+            hamzah = _mithlayn_rule("hamzah") == "excluded" and l1 in "ءأإؤئآ"
+            if ncl and l1 == ncl[0][0] and not hamzah and set(ml[1:]) & {FATHA, DAMMA, KASRA} and ml[0] not in "اى" \
                     and not ("tanwin" in ms and set(ml[1:]) & TANWIN) and not ("shadda" in ms and SHADDA in ml) \
                     and not ({"taa_mukhbir", "taa_mukhatab"} & ms and _pronoun_taa(cls)):
                 out.append(Occ("idgham_kabir", wid, nid))  # (a vowelled wāw or yāʾ too: هُوَ وَ, يَأۡتِيَ يَوۡمٞ, wafi 57-58)
