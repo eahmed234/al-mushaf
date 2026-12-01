@@ -212,7 +212,105 @@ def apply() -> list[str]:
     t = load("naql")  # idah 117 n. 2, 119
     cite(listed(t, lambda x: x["words"] == ["من أجل"])[0], "idah 119")
     save("naql", t); done.append("naql#0")
+
+    done += ya_idafa_from_the_page()
+    done += ha_mim_jam_split()
     return done
+
+
+YAQUB_CASE = ("hāʾ of a plural, feminine-plural or dual pronoun after a sākin yāʾ, before a mutaḥarrik, "
+              "other than the three words (Yaʿqūb: فيهم، عليهن، فيهما)")
+
+
+def ha_mim_jam_split() -> list[str]:
+    """Eisa 2026-12-01: ha_mim_jam's case 0 held two scopes; now two cases. Case 0: Ḥamzah's three words عليهم إليهم
+    لديهم (wafi 51: "قرأ حمزة هذه الكلمات … وقرأ غير حمزة هذه الكلمات الثلاث بكسر الهاء"). Case 1: Yaʿqūb's rule
+    (idah 54-55: ḍamm of the hāʾ of a plural, feminine-plural or dual pronoun after a sākin yāʾ, not the singular,
+    not after a moving yāʾ, not after a letter other than yāʾ); Abū Jaʿfar and Khalaf al-ʿĀshir read kasr in all of
+    it, Rawḥ kasr in what Ruways alone damms (idah 57)."""
+    t = load("ha_mim_jam")
+    zero = t["cases"][0]
+    assert zero["case"].startswith("hāʾ after a sākin yāʾ, before a mutaḥarrik (عليهم")
+    if not any(c["case"] == YAQUB_CASE for c in t["cases"]):
+        rw = {}
+        for r in RUWAT:
+            if r in ("ruways", "rawh"):
+                rw[r] = {"wujuh": ["damm_ha"], "cite": ["idah 54", "idah 55"]}
+            elif r in ("ibn_wardan", "ibn_jammaz", "ishaq", "idris"):
+                rw[r] = {"wujuh": ["kasr_ha"], "cite": ["idah 57"]}
+            else:  # the Shāṭibiyyah: Ḥamzah's ḍamm is for the three words only (wafi 51); nothing else is stated
+                rw[r] = {"wujuh": ["kasr_ha"], "cite": [], "via": "as_hafs"}
+        t["cases"].insert(1, {"case": YAQUB_CASE, "ruwat": rw})
+    for x in t["listed"]:  # the entries that state Yaʿqūb's scope or its limits (idah 55-56) belong to the second case
+        if x.get("case") == zero["case"] and x.get("cite") and all(c.startswith("idah 5") for c in x["cite"]):
+            x["case"] = YAQUB_CASE
+    save("ha_mim_jam", t)
+    return ["ha_mim_jam#0: two cases"]
+
+
+def ya_idafa_from_the_page() -> list[str]:
+    """Eisa 2026-12-01: the ya_idafa rows are read from the page; `as_hafs` is not a wajh (no row says it).
+    Each row below names its page (wafi 185-192, idah 161-169, all read again for this edit)."""
+    SH = RUWAT[:14]
+    ABU_JAAFAR = ("ibn_wardan", "ibn_jammaz")
+    t = load("ya_idafa")
+    case = lambda p: next(c for c in t["cases"] if c["case"].startswith(p))  # noqa: E731
+
+    def row(c, rs, wujuh, *pages, via=None):
+        for r in rs:
+            c["ruwat"][r] = {"wujuh": list(wujuh), "cite": list(pages), **({"via": via} if via else {})}
+
+    # wafi 185: ahl samā' (Nāfiʿ, Ibn Kathīr, Abū ʿAmr) open the yāʾ before a hamzat qaṭʿ maftūḥah; the rest are sākin
+    # (the four exceptions and the words that follow are the listed entries)
+    others = ["hisham", "ibn_dhakwan", "shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    row(case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah"), others, ["sukun"], "wafi 185")
+    # wafi 188: "the general rule is that Nāfiʿ and Abū ʿAmr open it"; the others are sākin
+    row(case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah"), ["bazzi", "qunbul"] + others, ["sukun"], "wafi 188")
+    # wafi 189-190: Ḥamzah sākin in all fourteen, Ḥafṣ with him only at عهدي الظالمين; the rest open (with listed exceptions)
+    row(case("yāʾ al-iḍāfah before hamzat waṣl with lām"),
+        ["qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan", "shuba", "hafs",
+         "abul_harith", "duri_kisai"], ["opened"], "wafi 189", "wafi 190")
+    # idah 161, 167: Abū Jaʿfar reads like Qālūn in every class (sukūn before a letter that is not a hamzah)
+    row(case("yāʾ al-iḍāfah before hamzat waṣl with lām"), ABU_JAAFAR, ["opened"], "idah 161", "idah 167", via="asl")
+    row(case("yāʾ al-iḍāfah not before a hamzah"), ABU_JAAFAR, ["sukun"], "idah 161", "idah 167", via="asl")
+
+    def entry(first, opened=(), sukun=(), both=(), *pages):
+        x = listed(t, lambda x: x["words"][0] in (first, "إلى ربي إن" if first == "رَبِّ إِنَّ" else first))[0]
+        x["ruwat"] = {**(x.get("ruwat") or {}), **{r: ["opened"] for r in opened}, **{r: ["sukun"] for r in sukun},
+                      **{r: ["opened", "sukun"] for r in both}}
+        cite(x, *pages)
+
+    rest = lambda *named: [r for r in SH if r not in named]  # noqa: E731
+    A = list(ABU_JAAFAR)
+    # wafi 186: Nāfiʿ alone opens ليبلوني أشكر / سبيلي أدعو ("وأسكنها غيره")
+    entry("ليبلوني أشكر", ["qalun", "warsh"] + A, rest("qalun", "warsh"), (), "wafi 186", "idah 161", "idah 167")
+    # wafi 186: Nāfiʿ and Abū ʿAmr open the eight, the others are sākin
+    entry("قال أحدهما إني", ["qalun", "warsh", "duri_abuamr", "susi"] + A, rest("qalun", "warsh", "duri_abuamr", "susi"), (),
+          "wafi 186", "idah 161", "idah 167")
+    # wafi 186: Nāfiʿ, Abū ʿAmr and al-Bazzī open the four, the others are sākin
+    entry("ولكني أراكم", ["qalun", "warsh", "bazzi", "duri_abuamr", "susi"] + A,
+          rest("qalun", "warsh", "bazzi", "duri_abuamr", "susi"), (), "wafi 186", "idah 161", "idah 167")
+    # wafi 186-187: Nāfiʿ and al-Bazzī open فطرني أفلا ("وأسكنها سواهما")
+    entry("فطرني أفلا", ["qalun", "warsh", "bazzi"] + A, rest("qalun", "warsh", "bazzi"), (), "wafi 187", "idah 161", "idah 167")
+    # wafi 187: the two Ḥaramī open the four, the others are sākin
+    entry("ليحزنني أن", ["qalun", "warsh", "bazzi", "qunbul"] + A, rest("qalun", "warsh", "bazzi", "qunbul"), (),
+          "wafi 187", "idah 161", "idah 167")
+    # wafi 188: Nāfiʿ alone opens بناتي إن … ستجدني إن; "وأسكن هذه الياءات كلها غير نافع" (Abū ʿAmr leaves his rule)
+    entry("بناتي إن", ["qalun", "warsh"] + A, rest("qalun", "warsh"), (), "wafi 188", "idah 161", "idah 167")
+    # wafi 188: Warsh alone opens إخوتي إن (Qālūn sākin); Abū Jaʿfar opens it by name (idah 162, 167)
+    entry("إخوتي إن", ["warsh"] + A, rest("warsh"), (), "wafi 188", "idah 162", "idah 167")
+    # wafi 188: "فتح هذه الياءات كلها غيرهم": everyone but Ibn Kathīr, Shuʿbah, Ḥamzah and al-Kisāʾī opens
+    entry("وأمي إلهين", ["qalun", "warsh", "duri_abuamr", "susi", "hisham", "ibn_dhakwan", "hafs"], (), (), "wafi 188")
+    # wafi 188: دعائي، آبائي: the Kūfīs are sākin, "وفتح الياءين غيرهم"; حزني، توفيقي: Ibn Kathīr and the Kūfīs are sākin
+    entry("دعائي", ["qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan"], (), (), "wafi 188")
+    entry("حزني إلى", ["qalun", "warsh", "duri_abuamr", "susi", "hisham", "ibn_dhakwan"], (), (), "wafi 188")
+    # idah 162: Abū Jaʿfar opens رب إن (Fuṣṣilat 50) and Qālūn has both wujūh there; wafi 188 does not take it up
+    # (wafi 356, Fuṣṣilat 50: Nāfiʿ and Abū ʿAmr open it by the rule, Qālūn with a khilāf; the entry's words
+    # "رَبِّ إِنَّ" anchored 32 places of other rabbī / إنّ, so the words are the verse's own)
+    entry("رَبِّ إِنَّ", A + ["warsh", "duri_abuamr", "susi"], (), ["qalun"], "idah 162", "wafi 356")
+    listed(t, lambda x: x["words"][0] in ("رَبِّ إِنَّ", "إلى ربي إن"))[0]["words"] = ["إلى ربي إن", "إِلَىٰ رَبِّيٓ إِنَّ"]
+    save("ya_idafa", t)
+    return ["ya_idafa: rows from wafi 185-190 and idah 161-169", "ya_idafa: listed entries of wafi 186-188"]
 
 
 def record():

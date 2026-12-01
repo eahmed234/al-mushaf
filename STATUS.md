@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-11-30 (the engine's uṣūl gaps closed: naql vowels, ha_mim_jam, yāʾāt al-iḍāfah; KFGQPC 98.94% vowel-aware). Read this
+Last updated 2026-12-01 (the yāʾāt al-iḍāfah rows read from the page, Yaʿqūb's hāʾ; KFGQPC 98.95% vowel-aware). Read this
 first in a new session; the overview for newcomers is `README.md`. The dated logs up to 2026-11-28 (the
 spike, milestones 0-4, sūrahs 1-6, every number on the way) are in `docs/history.md`; read the entry
 there when a decision below needs its reasons.
@@ -50,6 +50,17 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 - Extraction conventions from the pilot review (2026-11-25, `pipeline/PILOT.md`): general rules
   and words elsewhere are rows; references and "leaving a rule" take the rule's category (mafṣūl
   khāṣ = sakt_al, mafṣūl ʿām = sakt_mafsul); at a stop on fatḥ tanwīn the stop is on the alif.
+- **Rulings of 2026-12-01 (Eisa), from the auditor's check of the engine gaps against the pages:**
+  1. `data/usul/ya_idafa.yaml`'s rows are read from the page (wafi 185-192, idah 161-169), and **`as_hafs` is not a
+     wajh**: no row says "as Ḥafṣ" for a case the page states. Before hamzat al-qaṭʿ maftūḥah the fatḥ is ahl samā's
+     (Nāfiʿ, Ibn Kathīr, Abū ʿAmr; wafi 185); before maksūrah Nāfiʿ and Abū ʿAmr open (wafi 188); the others of the
+     seven are sākin there, and Ḥafṣ's own openings come from the listed entries. The engine reads the table's wajh
+     (the `spine` wajh is gone).
+  2. `ha_mim_jam`'s case 0 is two cases: Ḥamzah's ḍamm in عليهم إليهم لديهم (wafi 51), and Yaʿqūb's ḍamm of the hāʾ
+     of every plural, feminine-plural or dual pronoun after a sākin yāʾ (idah 54-55; not the singular, not after a
+     moving yāʾ or a letter other than yāʾ).
+  3. al-Futūḥ's print of a naql's first word across words (خَلَوۡاْ for خَلَوِاْ) is its own convention, like ٱلۡأَخِرِ;
+     the tolerance `naql_print` in `checks/futuh/readings.py` stays.
 - **al-Futūḥ first for sūrahs 7-114 (Eisa, 2026-11-28).** The three-book batches cost too much
   (~2.4M Sonnet tokens for 4-6; ~15M at that rate for the rest). al-Futūḥ is a jamʿ cheatsheet: its
   unnamed readers follow from the uṣūl. So farsh for 7-114 comes from al-Futūḥ's rows and footnotes
@@ -81,10 +92,12 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   (naql across words with the first word's vowel, ṣilah only on a plural pronoun, al-Sūsī's idghām not on tanwīn /
   shadda, `ha_mim_jam`, the yāʾāt al-iḍāfah at the table's listed places): **152,133 / 153,761 = 98.94%**
   (Warsh 758 → 438 differences, al-Sūsī 471 → 371, Qālūn 265 → 260, Bazzī 232 → 223, Qunbul 229 → 220,
-  al-Dūrī 113 → 92, Shuʿbah 26 → 23, Ḥafṣ 1). Report: `build/engine_gaps.md` (what each step read, the
+  al-Dūrī 113 → 92, Shuʿbah 26 → 23, Ḥafṣ 1); then the yāʾāt al-iḍāfah rows read from the page (2026-12-01):
+  **152,144 = 98.95%** (Warsh 437, al-Sūsī 369, Qālūn 259, Bazzī 221, Qunbul 218, al-Dūrī 90, Shuʿbah 22, Ḥafṣ 1;
+  Ḥafṣ's 19,227 words still agree). `build/yaat_fixes.md` has the rows changed and the yāʾ differences that remain. Report: `build/engine_gaps.md` (what each step read, the
   differences that remain by class, the table gaps). al-Futūḥ's farsh of 7-9 is also checked against KFGQPC
-  (`checks.futuh.farsh_kfgqpc`). The fill counts (1-6): engine-gap words 9,006 → 8,432, agree 10,154 → 10,158,
-  no_row 726 → 721, nothing worse.
+  (`checks.futuh.farsh_kfgqpc`). The fill counts (1-6): engine-gap words 9,006 → 8,432 → 8,368 (Ruways 367 → 334, Rawḥ 342 → 309
+  after Yaʿqūb's hāʾ), agree 10,154 → 10,158, no_row 726 → 721, nothing worse.
 - **Sūrahs 7-114 from al-Futūḥ (Decisions):**
   - `checks.futuh.footnotes`: footnote farsh per place ("(W) قرأها X …، والباقون …"; names by
     ../mushaf readers.yaml; verses cut off and cited as ش / د; "والباقون وهم …" checked against the
@@ -141,7 +154,7 @@ entries) unless given here.
   wafi 240 يحزن (6:33; al-Futūḥ's 5:41 footnote prints Nāfiʿ's word for "والباقون" too, a slip its
   own words and rows contradict); Yaʿqūb's حصرةً 4:90; the writers' judgement calls (k368…).
 
-- **Engine gaps** (new, 2026-11-30; pages in `build/engine_gaps.md`): ya_idafa's `opened` via `as_hafs` (cases 0, 1, 3: KFGQPC opened at 2:124:18 for seven rāwīs, sākin at 3:52:8 for Ḥafṣ and Shuʿbah; wafi 188-189); al-Dūrī / al-Sūsī at wafi 188 (table `opened`, KFGQPC sākin); Yaʿqūb's hāʾ after any sākin yāʾ against Ḥamzah's three words (idah 55 / wafi 51, one case); a table for the ḍamm / kasr of the first sākin (wafi 213-216); Sūsī's mutaqāribayn pairs (wafi 55-60); a list of the words that are not mīm al-jamʿ (يَحۡكُم, 5:42-49).
+- **Engine gaps** (2026-12-01; the questions of 2026-11-30 are answered above): what remains is a table for the ḍamm / kasr of the first sākin (wafi 213-216); Sūsī's mutaqāribayn pairs (wafi 55-60); a list of the words that are not mīm al-jamʿ (يَحۡكُم, 5:42-49); Ruways's ḍamm of the hāʾ where the yāʾ was dropped (idah 56: 15 words, listed entries, not detected); the sākin yāʾ's madd mark before a hamzat qaṭʿ where Shuʿbah is sākin (يَدِيٓ 5:28:9, KFGQPC has it, the transform leaves it); page questions in `build/yaat_fixes.md`.
 
 ## Next steps, in order
 
@@ -154,8 +167,7 @@ entries) unless given here.
    1-6): the engine's gaps that remain (8,432 gap words in 1-6; `build/engine_gaps.md` lists what closed and
    what is left): not yet in the engine are hāʾ al-sakt, al-Kisāʾī's hāʾ al-taʾnīth at a stop (`imala_ha_tanith`),
    `idgham_saghir`, the yāʾāt al-zawāʾid, Sūsī's mutaqāribayn, the ḍamm / kasr of the first sākin before hamzat
-   al-waṣl (wafi 213-216: no table), the general (unlisted) yāʾāt al-iḍāfah, Yaʿqūb's hāʾ after any sākin yāʾ
-   (idah 55), and the print conventions of al-Futūḥ the gap words mostly are (يَٰٓأَيُّهَا, بِـَٔايَٰتِ, وَكَفَىٰ…); the label phrases the feature parse misses (666 named-unfit pairs on features in 1-6);
+   al-waṣl (wafi 213-216: no table), the general (unlisted) yāʾāt al-iḍāfah, and the print conventions of al-Futūḥ the gap words mostly are (يَٰٓأَيُّهَا, بِـَٔايَٰتِ, وَكَفَىٰ…); the label phrases the feature parse misses (666 named-unfit pairs on features in 1-6);
    the footnote items with conditions ("في الموضعين", "ووافقه في الكلمة الأولى"); `farsh_text.same`
    folds any shadda as idghām (تُفۡتَحُ / تُفَتَّحُ are "the same"; farsh_futuh uses `strict_same`).
 3. ../mushaf (its own repo): footnotes emitted as text records; 63 footnote references still unmatched.

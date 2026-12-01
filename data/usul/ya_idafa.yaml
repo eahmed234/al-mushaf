@@ -53,44 +53,44 @@ cases:
       - wafi 185
     hisham:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     ibn_dhakwan:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     shuba:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     hafs:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     khalaf_an_hamzah:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     khallad:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     abul_harith:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     duri_kisai:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 185
     ibn_wardan:
       wujuh:
       - opened
@@ -143,14 +143,14 @@ cases:
       - wafi 189
     bazzi:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     qunbul:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     duri_abuamr:
       wujuh:
       - opened
@@ -165,44 +165,44 @@ cases:
       - wafi 189
     hisham:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     ibn_dhakwan:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     shuba:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     hafs:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     khalaf_an_hamzah:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     khallad:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     abul_harith:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     duri_kisai:
       wujuh:
-      - opened
-      cite: []
-      via: as_hafs
+      - sukun
+      cite:
+      - wafi 188
     ibn_wardan:
       wujuh:
       - opened
@@ -352,53 +352,63 @@ cases:
     qalun:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     warsh:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     bazzi:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     qunbul:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     duri_abuamr:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     susi:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     hisham:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     ibn_dhakwan:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     shuba:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     hafs:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     khalaf_an_hamzah:
       wujuh:
       - sukun
@@ -412,25 +422,29 @@ cases:
     abul_harith:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     duri_kisai:
       wujuh:
       - opened
-      cite: []
-      via: as_hafs
+      cite:
+      - wafi 189
+      - wafi 190
     ibn_wardan:
       wujuh:
       - opened
       cite:
-      - idah 40-43
-      via: asl_unstated
+      - idah 161
+      - idah 167
+      via: asl
     ibn_jammaz:
       wujuh:
       - opened
       cite:
-      - idah 40-43
-      via: asl_unstated
+      - idah 161
+      - idah 167
+      via: asl
     ruways:
       wujuh:
       - opened
@@ -665,16 +679,18 @@ cases:
       - wafi 192
     ibn_wardan:
       wujuh:
-      - opened
+      - sukun
       cite:
-      - idah 40-43
-      via: asl_unstated
+      - idah 161
+      - idah 167
+      via: asl
     ibn_jammaz:
       wujuh:
-      - opened
+      - sukun
       cite:
-      - idah 40-43
-      via: asl_unstated
+      - idah 161
+      - idah 167
+      via: asl
     ruways:
       wujuh:
       - sukun
@@ -975,9 +991,43 @@ listed:
   - ليبلوني أشكر
   - سبيلي أدعو
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 186
+  - idah 161
+  - idah 167
   note: Nāfiʿ only (the others not stated); Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: some
   unanchored:
@@ -994,9 +1044,43 @@ listed:
   - من دوني أولياء
   - اجعل لي آية
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 186
+  - idah 161
+  - idah 167
   note: the book says eight places; seven words extracted; Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: some
   unanchored:
@@ -1025,9 +1109,43 @@ listed:
   - من تحتي أفلا
   - إلي أراكم بخير
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    qunbul:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 186
+  - idah 161
+  - idah 167
   note: the book says four places; three words extracted; Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: some
   unanchored:
@@ -1042,9 +1160,44 @@ listed:
 - words:
   - فطرني أفلا
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 186
+  - wafi 187
+  - idah 161
+  - idah 167
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: all
   places:
@@ -1056,9 +1209,43 @@ listed:
   - حشرتني أعمى
   - تأمروني أعبد
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - opened
+    qunbul:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 187
+  - idah 161
+  - idah 167
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: some
   unanchored:
@@ -1199,9 +1386,43 @@ listed:
   - لعنتي إلى
   - ستجدني إن
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
-  ruwat: {}
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 188
+  - idah 161
+  - idah 167
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
   anchor: all
   places:
@@ -1225,10 +1446,43 @@ listed:
   - إخوتي إن
   - إِخْوَتِى إِنَّ
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
-  ruwat: {}
+  ruwat:
+    warsh:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    qalun:
+    - sukun
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 188
   - idah 162
+  - idah 167
   note: Warsh alone in the Wāfī; Abū Jaʿfar opens it by name (idah 162), unlike Qālūn
   anchor: all
   places:
@@ -1281,6 +1535,20 @@ listed:
     - sukun
     duri_kisai:
     - sukun
+    qalun:
+    - opened
+    warsh:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    hisham:
+    - opened
+    ibn_dhakwan:
+    - opened
+    hafs:
+    - opened
   cite:
   - wafi 188
   anchor: all
@@ -1324,6 +1592,22 @@ listed:
     - sukun
     duri_kisai:
     - sukun
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - opened
+    qunbul:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    hisham:
+    - opened
+    ibn_dhakwan:
+    - opened
   cite:
   - wafi 188
   anchor: some
@@ -1366,6 +1650,18 @@ listed:
     - sukun
     duri_kisai:
     - sukun
+    qalun:
+    - opened
+    warsh:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    hisham:
+    - opened
+    ibn_dhakwan:
+    - opened
   cite:
   - wafi 188
   anchor: all
@@ -1441,46 +1737,32 @@ listed:
   - '51:1:1'
   - '63:10:14'
 - words:
-  - رَبِّ إِنَّ
+  - إلى ربي إن
+  - إِلَىٰ رَبِّيٓ إِنَّ
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
-  ruwat: {}
+  ruwat:
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    qalun:
+    - opened
+    - sukun
+    warsh:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
   cite:
   - idah 162
+  - wafi 356
   note: فصلت 50
   anchor: all
   places:
-  - '3:35:5'
-  - '3:35:6'
-  - '3:36:4'
-  - '3:36:5'
-  - '5:25:2'
-  - '5:25:3'
-  - '11:45:5'
-  - '11:45:6'
-  - '11:47:2'
-  - '11:47:3'
-  - '12:37:15'
-  - '12:37:16'
-  - '12:53:11'
-  - '12:53:12'
-  - '19:4:2'
-  - '19:4:3'
-  - '26:12:2'
-  - '26:12:3'
-  - 26:117:2
-  - 26:117:3
-  - '27:44:19'
-  - '27:44:20'
-  - '28:16:2'
-  - '28:16:3'
-  - '28:24:8'
-  - '28:24:9'
-  - '28:33:2'
-  - '28:33:3'
+  - '41:50:18'
   - '41:50:19'
   - '41:50:20'
-  - '71:5:2'
-  - '71:5:3'
 - words:
   - إني أعيذها
   - إلي أريد

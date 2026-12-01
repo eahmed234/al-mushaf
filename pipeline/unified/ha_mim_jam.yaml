@@ -124,6 +124,111 @@ cases:
       cite:
       - idah 54
       - idah 57
+- case: 'hāʾ of a plural, feminine-plural or dual pronoun after a sākin yāʾ, before a mutaḥarrik, other than the three words (Yaʿqūb: فيهم، عليهن،
+    فيهما)'
+  ruwat:
+    qalun:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    warsh:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    bazzi:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    qunbul:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    duri_abuamr:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    susi:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    hisham:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    ibn_dhakwan:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    shuba:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    hafs:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    khalaf_an_hamzah:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    khallad:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    abul_harith:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    duri_kisai:
+      wujuh:
+      - kasr_ha
+      cite: []
+      via: as_hafs
+    ibn_wardan:
+      wujuh:
+      - kasr_ha
+      cite:
+      - idah 57
+    ibn_jammaz:
+      wujuh:
+      - kasr_ha
+      cite:
+      - idah 57
+    ruways:
+      wujuh:
+      - damm_ha
+      cite:
+      - idah 54
+      - idah 55
+    rawh:
+      wujuh:
+      - damm_ha
+      cite:
+      - idah 54
+      - idah 55
+    ishaq:
+      wujuh:
+      - kasr_ha
+      cite:
+      - idah 57
+    idris:
+      wujuh:
+      - kasr_ha
+      cite:
+      - idah 57
 - case: mīm before a sākin, in waṣl (عليكمُ الصيام)
   ruwat:
     qalun:

@@ -120,6 +120,25 @@ def detect(words: list[tuple[str, str]], stop: str | None = None) -> list[Occ]:
     return out
 
 
+def _yaqub_ha(cls: list[str]) -> int | None:
+    """The index of the hāʾ in a word that ends with the plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا)
+    pronoun right after a sākin yāʾ (فِيهِمۡ، عَلَيۡهِنَّ، فِيهِمَا), else None (idah 55: not the singular هِ, not the hāʾ
+    after a letter that is not a yāʾ, not after a moving yāʾ: أَيۡدِيَهُمۡ، حُلِيِّهِمۡ). Used as the text is Ḥafṣ's, the hāʾ
+    with kasrah."""
+    n = len(cls)
+    for k in (n - 2, n - 3):
+        if k < 1 or cls[k][0] != "\u0647" or KASRA not in cls[k]:
+            continue
+        rest = cls[k + 1:]
+        plural = len(rest) == 1 and rest[0][0] == "\u0645" and SUKUN in rest[0]
+        fem = len(rest) == 1 and rest[0][0] == "\u0646" and SHADDA in rest[0]
+        dual = len(rest) == 2 and rest[0][0] == "\u0645" and FATHA in rest[0] and rest[1][0] == "\u0627"
+        y = cls[k - 1]
+        if (plural or fem or dual) and y[0] == "\u064a" and not set(y[1:]) & {FATHA, DAMMA, KASRA, SHADDA}:
+            return k
+    return None
+
+
 def _detect(words: list[tuple[str, str]]) -> list[Occ]:
     out: list[Occ] = []
     for i, (wid, w) in enumerate(words):
@@ -154,6 +173,10 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             elif SUKUN in last and not nw.startswith("\u0671") and SUKUN in cls[-3] and cls[-3][0] == "\u064a" \
                     and HA_YAA.match(_plain(w)):
                 out.append(Occ("ha_jam_yaa", wid, nid))
+        # Yaʿqūb's hāʾ (idah 54-55): the hāʾ of a plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا) pronoun after a
+        # sākin yāʾ, before a mutaḥarrik; not the three words (their own case), not before a hamzat waṣl (cases 3, 4)
+        if _yaqub_ha(cls) is not None and not HA_YAA.match(_plain(w)) and not (nw and nw.startswith("\u0671")):
+            out.append(Occ("ha_jam_yaqub", wid, nid))
         # silah of the pronoun ha' after a sakin (here: after a long vowel letter)
         if last[0] == "ه" and (KASRA in last or DAMMA in last) and len(cls) >= 2 and cls[-2][0] in "يوا" \
                 and not set(cls[-2][1:]) & VOWELS and nw and not nw.startswith("ٱ"):
@@ -269,15 +292,15 @@ WUJUH = {
     "ibdal_sakin": ["tahqiq", "ibdal"],
     "naql": ["none", "naql"],
     "naql_word": ["none", "naql"],
-    # the plural pronoun's hāʾ and mīm (data/usul/ha_mim_jam.yaml; its cases 0, 3, 4 and 2)
+    # the plural pronoun's hāʾ and mīm (data/usul/ha_mim_jam.yaml; its cases 0, 1, 4, 5 and 3)
     "ha_jam_yaa": ["kasr_ha", "damm_ha"],
+    "ha_jam_yaqub": ["kasr_ha", "damm_ha"],
     "ha_jam_sakin_yaa": ["kasr_ha", "damm_ha"],
     "ha_jam_sakin_kasra": ["kasr_ha", "damm_ha"],
     "mim_jam_sakin": ["damm_mim", "kasr_mim", "itbaa"],
     # yāʾāt al-iḍāfah (data/usul/ya_idafa.yaml): no detector (a yāʾ of the pronoun is told from another
     # by the book's lists, not by letters): the table's listed places give the occurrences (mushaf_data.api)
-    # ("spine": the table says "as_hafs", read as Ḥafṣ: the spine's own yāʾ, whichever it is)
-    **{c: ["spine", "opened", "sukun", "dropped"] for c in YA_IDAFA},
+    **{c: ["opened", "sukun", "dropped"] for c in YA_IDAFA},
     "idgham_kabir": ["izhar", "idgham"],
     "sakt_huruf": ["none", "sakt"],
     "badal": ["qasr", "tawassut", "tul"],
@@ -418,6 +441,10 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
             elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra") and wj == "damm_ha":
                 k = _plural_ha(cls)
                 cls[k] = cls[k].replace(KASRA, DAMMA)
+            elif o.cat == "ha_jam_yaqub" and wj == "damm_ha":
+                k = _yaqub_ha(cls)
+                if k is not None:
+                    cls[k] = cls[k].replace(KASRA, DAMMA)
             elif o.cat == "mim_jam_sakin" and wj in ("kasr_mim", "itbaa"):
                 k = _plural_ha(cls)  # the mīm before it takes the hāʾ's vowel (itbāʿ), or a kasrah
                 vowel = KASRA if wj == "kasr_mim" or KASRA in cls[k] else DAMMA
