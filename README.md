@@ -146,12 +146,13 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `futuh/footnotes.py` | al-Futūḥ's farsh per place from its footnotes ("تفصيل المقطع: (W) قرأها X …، والباقون …") and the row labels that state a reading; verses cut off, problems reported |
 | `futuh/fill.py` | **frozen** (2026-12-01: al-Futūḥ's rows are a test only): fills each row with every rāwī whose wujūh (uṣūl by the engine, farsh from al-Futūḥ) print it with its stated features (Eisa's label rulings 1-3) |
 | `futuh/fill_check.py` | the filler against the books' farsh text (1-6), pair by pair with `farsh_text` |
-| `futuh/farsh_futuh.py` | **frozen** (2026-12-01): farsh from al-Futūḥ alone, per place, the twenty by the word its filled rows print; made `data/farsh_futuh/` (7-9, provisional). Not to be run on more sūrahs: the books are the farsh of record |
+| `futuh/farsh_futuh.py` | **frozen** (2026-12-01): farsh from al-Futūḥ alone, per place, the twenty by the word its filled rows print; it made `data/farsh_futuh/` (7-9, provisional; deleted 2026-12-02 with its KFGQPC check `futuh/farsh_kfgqpc.py`, once the books reached 7-9). Not to be run on more sūrahs: the books are the farsh of record |
 | `futuh/footnote_pilot.py` | al-Futūḥ's footnotes (and the row labels that state a reading) against the books' farsh text, per (place, rāwī), with no rows filled; vowel-aware; `build/footnote_pilot_*.md` |
 | `waqf.py` | the waqf chapter against every waqf form in al-Futūḥ vols 1–6 |
 | `kfgqpc.py` | generation against KFGQPC's eight riwāyāt, word by word |
 | `farsh.py` | the farsh table against KFGQPC (and al-Futūḥ's rows); `--report` lists the disagreements |
 | `mudgham.py` | al-Sūsī's idghām kabīr (the engine's places) against al-Budūr's per-rubʿ "المدغم" lists, the whole Qurʾān; `build/mudgham_check.md` |
+| `budur_lookup.py` | al-Budūr's sentence for a place (the rubʿ's pages, then earlier pages for a word stated once): page and offsets for a reader, no model call; by default the pilot's differing places and the places only the books state; `build/budur_lookup_*.md`; `--packet` / `--sort`: the required batch stage (a Sonnet reader's verdicts in `pipeline/out/budur_verdicts/`, Eisa 2026-12-02) |
 | `sheets/` | side-by-side pictures and the profile review sheet (`review_profiles.py`); the preview renderer (HarfBuzz + DigitalKhatt) and the tas-hīl dot work |
 
 ### `pipeline/`: reading the books into rows (docs/05)
@@ -166,6 +167,10 @@ docs/05); the spike as reported is tagged `spike-end`.
 | `sheet.py` | the review sheet: each page's rows beside the page image, ✓/✗ marks back as JSON |
 | `farsh.py` | farsh rows → `data/farsh/SSS.yaml`: places, options, coverage of the twenty |
 | `coverage.py` | every matn verse (and every "قرأ …" statement) of al-Wāfī's / al-Īḍāḥ's chapters whose commentary produced no kept row, or whose rows `farsh_books` places nowhere; `build/coverage_*.md` |
+| `farsh_books.py` | the books' farsh rows → `data/farsh_books/SSS.yaml`: a row's places (its sites in every sūrah they name, a general row's word in its own form, the page's order and the quote's other rows choosing among places), its problems by name; `PINS` / `FORMS` / `EXTRA` / `UNPIN` only for what a row's words can't say |
+| `farsh_text.py`, `farsh_ops.py` | option text per farsh case: `pack` (written cases carried over by signature), `fill` (a written text for the same word and readings, al-Futūḥ's brackets, two measured rules), writers' batches, `validate`, `build` → `data/farsh_text/` |
+| `gate.py` | before the writers: combine's lines, coverage, the places only al-Futūḥ states (uṣūl ones labelled by the engine), KFGQPC against the table, pending rows; `build/gate_*.md` |
+| `batch.py` | one farsh batch: validate, combine, gate, text fill (`--after`: text check and build, coverage, pilot, KFGQPC), timed; `build/batch_*.md` |
 
 Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 
@@ -180,7 +185,7 @@ Runs write to `pipeline/out/RUN/` (gitignored: they hold quotes from the book).
 | `place_wujuh.yaml` | wujūh tied to one place |
 | `corrections/futuh_print_errors.yaml` | al-Futūḥ print errors Eisa confirmed, corrected on load |
 | `farsh/SSS.yaml` | farsh per surah: places, options (readers, khulf, the book's words, page), status |
-| `farsh_futuh/SSS.yaml` | **provisional**: farsh of sūrahs 7-9 from al-Futūḥ alone (`checks.futuh.farsh_futuh`), deleted when the books reach those sūrahs |
+| `farsh_books/SSS.yaml`, `farsh_text/SSS.yaml` | the farsh of record from al-Wāfī and al-Īḍāḥ (`pipeline.farsh_books`), and each place's option text (`pipeline.farsh_text`) |
 | `readers.yaml` | how the books name the twenty (qurrāʾ, ruwāt, al-Budūr's groups from its p. 11) |
 
 ### `tools/`
@@ -220,6 +225,10 @@ python3 -m mushaf_data.occurrences                         # imālah lists vs de
 python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,115 of 1,320 engine places listed, 12 listed missed
 python3 -m checks.futuh.footnote_pilot --surah 1 2 3 4 5 6 # al-Futūḥ's footnotes vs the books' farsh, per (place, rāwī)
 python3 -m pipeline.coverage                               # matn verses / statements of the farsh chapters with no row (--rows rules: the uṣūl chapters)
+python3 -m pipeline.batch --surah 10 11                    # a farsh batch once the readers' rows exist (then --after once the writers are done)
+python3 -m pipeline.gate --surah 7 8 9                     # the pre-writer gate alone
+python3 -m checks.budur_lookup --surah 7 8 9               # al-Budūr's sentences for the places the books and al-Futūḥ don't settle
+python3 -m checks.farsh --books --surah 7                  # the books' farsh table against KFGQPC
 python3 -m mushaf_data.profiles                            # the profile table, expanded
 PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profiles   # review sheet (HTML)
 ```

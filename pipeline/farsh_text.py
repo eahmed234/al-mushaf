@@ -1,8 +1,10 @@
 """Option text for the farsh tables: the word as each option's readers read it.
 
-    python3 -m pipeline.farsh_text pack 1 2 3     # pipeline/work/farsh_text/kNNN.md + keys.json
+    python3 -m pipeline.farsh_text pack 1 2 3     # pipeline/work/farsh_text/kNNN.md + keys.json; written cases carried over
+    python3 -m pipeline.farsh_text fill           # the cases with no text: reused or from al-Futūḥ; the rest batched for writers
     python3 -m pipeline.farsh_text validate       # pipeline/out/farsh_text/kNNN.json
     python3 -m pipeline.farsh_text build          # data/farsh_text/SSS.yaml
+    python3 -m pipeline.farsh_text measure KEYS.json   # what `fill` would give cases a writer wrote (held out)
 
 A case (key) is one Ḥafṣ word with one set of options (from data/farsh_books), apart where the
 next word opens on a sākin (the end is written as read in waṣl): the 509 farsh words of
@@ -13,6 +15,17 @@ Every group has letters (Eisa, 2026-12-01: text plus a feature). A reading the l
 (ishmām, ikhtilās) is the letters it is pronounced on plus `feature: {name, at, of, into}`
 (mushaf_data.farsh_features). A group whose stored text is still not the whole reading carries
 `wanted`: what is missing and why (a change in the next or previous word); the validator lists them.
+
+Before any writer (2026-12-02; batch 1 did these with scripts of its own):
+- `pack` carries every written case over to the new numbering by its signature (the Ḥafṣ word, whether a
+  sākin follows, and each option's entry file, reading, readers and khulf): a re-pack loses nothing written.
+- `fill` gives a case with no text (1) the groups of a written case with the same Ḥafṣ word, the same sākin
+  after it and the same options (readers, khulf, the reading's words), from any sūrah (`reuse`); else (2)
+  al-Futūḥ's footnote brackets and row labels where each of the books' options is one word for all its readers
+  there and the options form a clean partition of the twenty (`footnote`, checks.futuh.footnote_pilot.claims;
+  a reading the letters can't show goes to a writer); the rest it lists for writers, in batches
+  (work/farsh_text/batch_NN.md). No text is derived from the reading's words by rule: `measure` showed which
+  operations would be safe (STATUS, 2026-12-02).
 """
 from __future__ import annotations
 
@@ -99,8 +112,10 @@ def cases(suras) -> list[dict]:
     return out
 
 
-def pack(suras) -> None:
+def pack(suras, carry_over: bool = True) -> None:
     WORK.mkdir(parents=True, exist_ok=True)
+    old = json.loads((WORK / "keys.json").read_text(encoding="utf-8")) if (WORK / "keys.json").exists() else []
+    old_out = written(old) if carry_over else {}
     cs = cases(suras)
     for c in cs:
         lines = [f"# case {c['key']}", "", f"slots: {', '.join(c['slots'])} ({len(c['slots'])})",
@@ -112,8 +127,21 @@ def pack(suras) -> None:
             if o["quote"]:
                 lines.append(f"   quote: {o['quote']}")
         (WORK / f"{c['key']}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for f in WORK.glob("k*.md"):
+        if f.stem not in {c["key"] for c in cs}:
+            f.unlink()
     (WORK / "keys.json").write_text(json.dumps(cs, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"{len(cs)} cases, {sum(len(c['slots']) for c in cs)} slots → {WORK}")
+    if carry_over and old_out:
+        got, left = carry(old, old_out, cs)
+        changed = any(old_out.get(k) != d for k, d in got.items()) or set(old_out) - set(got)
+        if changed:  # the numbering moved: rewrite pipeline/out/farsh_text by signature
+            for f in OUT.glob("k*.json"):
+                f.unlink()
+            for k, d in got.items():
+                (OUT / f"{k}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"carried {len(got)} written cases by signature (of {len(old_out)}), {len(left)} with no text"
+              + ("" if changed else "; numbering unchanged, nothing rewritten"))
 
 
 def check(c: dict, d: dict) -> list[str]:
@@ -234,13 +262,278 @@ def build() -> dict:
     return {"slots": n, "suras": sorted(per)}
 
 
+# --- carrying written cases over a re-pack, and the fill before the writers (2026-12-02) ---------------
+
+def signature(c: dict) -> tuple:
+    """What a written case answers: the Ḥafṣ word, a sākin after it, and its options (entry file, reading, readers,
+    khulf). Keys (kNNN) change with every re-pack; this doesn't."""
+    return (c["hafs"], c["before_sakin"], json.dumps([(o["entry"].split("#")[0], o["reading"], o["readers"], o["khulf"])
+                                                      for o in c["options"]], ensure_ascii=False))
+
+
+def written(cs: list[dict] | None = None) -> dict[str, dict]:
+    """key → the written case (pipeline/out/farsh_text) for the cases of keys.json that have one."""
+    cs = cs if cs is not None else json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+    out = {}
+    for c in cs:
+        f = OUT / f"{c['key']}.json"
+        if f.exists():
+            out[c["key"]] = json.loads(f.read_text(encoding="utf-8"))
+    return out
+
+
+def carry(old: list[dict], old_out: dict[str, dict], new: list[dict]) -> tuple[dict[str, dict], list[str]]:
+    """({new key: written case}, new keys with nothing to carry): each old written case to the new case with its signature."""
+    by = {signature(c): c["key"] for c in old}
+    got, left = {}, []
+    for c in new:
+        k = by.get(signature(c))
+        if k and k in old_out:
+            got[c["key"]] = {**old_out[k], "key": c["key"]}
+        else:
+            left.append(c["key"])
+    return got, left
+
+
+def _norm(t: str) -> str:
+    """A reading's words: the book's asides ("(من الوفاق)", "(على أصله)") and spacing left out."""
+    return re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", t or "")).strip()
+
+
+def _profile(o: dict) -> tuple:
+    return (frozenset(o["readers"]), frozenset(o.get("khulf") or []), _norm(o["reading"]), bool(o.get("base")))
+
+
+def reuse_index(pool: dict[str, tuple[dict, dict]]) -> dict[tuple, tuple[str, dict, dict]]:
+    """(Ḥafṣ word, sākin after, the options' profiles) → (key, case, written) over the written cases given."""
+    out = {}
+    for k, (c, d) in sorted(pool.items()):
+        if check(c, d):
+            continue
+        sig = (c["hafs"], c["before_sakin"], frozenset(_profile(o) for o in c["options"]))
+        if len({_profile(o) for o in c["options"]}) == len(c["options"]):
+            out.setdefault(sig, (k, c, d))
+    return out
+
+
+def reuse(c: dict, index: dict) -> list[dict] | None:
+    """The groups of a written case for the same word and readings, its option numbers mapped to this case's."""
+    if len({_profile(o) for o in c["options"]}) != len(c["options"]):
+        return None
+    hit = index.get((c["hafs"], c["before_sakin"], frozenset(_profile(o) for o in c["options"])))
+    if not hit:
+        return None
+    k, pc, d = hit
+    at = {_profile(o): n for n, o in enumerate(c["options"], 1)}
+    groups = []
+    for g in d["groups"]:
+        x = {kk: v for kk, v in g.items() if kk != "options"}
+        x["options"] = [at[_profile(pc["options"][n - 1])] for n in g.get("options") or []]
+        x["note"] = f"text of {k} (same word, same readings)" + (f"; {g['note']}" if g.get("note") else "")
+        groups.append(x)
+    return groups
+
+
+def _partition(c: dict) -> list[frozenset] | None:
+    """The books' groups: one set of readers per option, when the options are a clean partition of the twenty."""
+    if any(o["khulf"] for o in c["options"]):
+        return None
+    seen = [r for o in c["options"] for r in o["readers"]]
+    if sorted(seen) != sorted(RUWAT):
+        return None
+    return [frozenset(o["readers"]) for o in c["options"]]
+
+
+UNSHOWN = re.compile("إشمام|اختلاس|روم|تسهيل|إمالة|بين|السكت|إخفاء|وصلا|وقفا")
+
+
+def footnote_groups(c: dict, cl: dict) -> tuple[list[dict] | None, str]:
+    """(groups, why not): al-Futūḥ's bracketed words (footnotes and row labels) where each of the books' options is
+    one word for all its readers there. Two books' options with the word-for-word same reading and only one named by
+    al-Futūḥ take that one's word; a reading the letters can't show (ishmām, ikhtilās, tas-hīl …) is left to a writer.
+    (From batch 1's fill script, unchanged in what it accepts.)"""
+    from checks.futuh.footnote_pilot import same
+    part = _partition(c)
+    if part is None:
+        return None, "khulf or aspects"
+
+    def fn_words(slot):
+        w = {}
+        for x in cl.get(slot, []):
+            for g in x["groups"]:
+                if g["maybe"] or g["khulf"] or not g["word"]:
+                    continue
+                for r in g["readers"]:
+                    w[r] = "!" if r in w and not same(w[r], g["word"]) else w.get(r, g["word"])
+        return w
+    per = [fn_words(s) for s in c["slots"]]
+    book_of = lambda gi: (c["options"][gi]["cite"] or " ").split()[0]  # noqa: E731
+    unnamed = {gi for gi, rs in enumerate(part) if not c["options"][gi]["base"] and all(pw.get(r) is None for pw in per for r in rs)}
+    twin = {}
+    for gi in unnamed:
+        ts = [gj for gj in range(len(part)) if gj not in unnamed and book_of(gj) != book_of(gi)
+              and _norm(c["options"][gj]["reading"]) == _norm(c["options"][gi]["reading"])]
+        if len(ts) == 1:
+            twin[gi] = ts[0]
+    words_of = {}
+    for gi, rs in enumerate(part):
+        o = c["options"][gi]
+        if o["base"]:
+            words_of[gi] = c["hafs"]
+            continue
+        if gi in twin:
+            continue
+        ws = {pw.get(r) for pw in per for r in rs} - {None}
+        if "!" in ws or len(ws) != 1:
+            return None, "no single footnote word for an option"
+        w = ws.pop()
+        if same(w, c["hafs"]) and UNSHOWN.search(o["reading"]):
+            return None, "a reading the letters can't show"
+        words_of[gi] = c["hafs"] if same(w, c["hafs"]) else w
+    for gi, gj in twin.items():
+        words_of[gi] = words_of[gj]
+    merged: list[dict] = []
+    for gi in range(len(part)):
+        book = book_of(gi)
+        m = next((g for g in merged if same(g["text"], words_of[gi])), None)
+        if m is not None and gi not in twin and any(book_of(gj) == book and gj not in twin and
+                                                    _norm(c["options"][gj]["reading"]) != _norm(c["options"][gi]["reading"])
+                                                    and not (c["options"][gj]["base"] or c["options"][gi]["base"]) for gj in m["opts"]):
+            return None, "one book's two readings, one bracket"
+        if m is None:
+            m = {"text": words_of[gi], "opts": [], "base": False}
+            merged.append(m)
+        m["opts"].append(gi)
+        m["base"] |= bool(c["options"][gi]["base"])
+        if m["base"]:
+            m["text"] = c["hafs"]
+    cites = sorted({x["cite"] for s in c["slots"] for x in cl.get(s, [])})
+    return [{"readers": [r for r in RUWAT if any(r in part[gi] for gi in m["opts"])], "khulf": [], "text": m["text"],
+             "options": [gi + 1 for gi in m["opts"]], "base": m["base"],
+             "note": "" if m["base"] else "al-Futūḥ (" + ", ".join(cites) + ")"} for m in merged], ""
+
+
+def rule_groups(c: dict) -> list[dict] | None:
+    """Groups from pipeline.farsh_ops' trusted rules, where every option is the Ḥafṣ word or one trusted rule's text,
+    the options a clean partition of the twenty."""
+    from .farsh_ops import TRUSTED, _prev, apply
+    part = _partition(c)
+    if part is None:
+        return None
+    texts = []
+    for o in c["options"]:
+        if o["base"]:
+            texts.append(c["hafs"])
+            continue
+        got = apply(o["reading"], c["hafs"], _prev(c["slots"][0]))
+        if not got or got[0] not in TRUSTED:
+            return None
+        texts.append(got[1])
+    merged: dict[str, list[int]] = {}
+    for n, t in enumerate(texts):
+        merged.setdefault(t, []).append(n)
+    return [{"readers": [r for r in RUWAT if any(r in part[n] for n in ns)], "khulf": [], "text": t,
+             "options": [n + 1 for n in ns], "base": t == c["hafs"],
+             "note": "" if t == c["hafs"] else "pipeline.farsh_ops: " + ", ".join(sorted({apply(c['options'][n]['reading'], c['hafs'])[0] for n in ns}))}
+            for t, ns in merged.items()]
+
+
+def fill_cases(todo: list[dict], pool: dict[str, tuple[dict, dict]], suras) -> tuple[dict[str, tuple[list, str]], dict[str, str]]:
+    """({key: (groups, source)}, {key: why left}) for the cases in `todo`: `reuse` from the pool first, then al-Futūḥ,
+    then pipeline.farsh_ops' trusted rules."""
+    from checks.futuh.footnote_pilot import claims
+    cl, _, _ = claims(sorted(suras))
+    index = reuse_index(pool)
+    got, left = {}, {}
+    for c in todo:
+        g = reuse(c, index)
+        src = "reuse"
+        if g is None:
+            g, why = footnote_groups(c, cl)
+            src = "footnote" if g and any("-fn" in (x.get("note") or "") for x in g) else "row label"
+        if g is None:
+            g, src = rule_groups(c), "rule"
+        if g is None:
+            left[c["key"]] = why
+            continue
+        e = check(c, {"key": c["key"], "groups": g})
+        if e:
+            left[c["key"]] = f"{src} failed the check: {'; '.join(e)}"
+            continue
+        got[c["key"]] = (g, src)
+    return got, left
+
+
+def fill(dry: bool = False, per_batch: int = 40) -> dict:
+    """Fill the packed cases that have no written text; batch the rest for writers (work/farsh_text/batch_NN.md)."""
+    cs = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+    done = written(cs)
+    pool = {k: (c, done[k]) for c in cs if (k := c["key"]) in done}
+    todo = [c for c in cs if c["key"] not in done]
+    suras = {int(s.split(":")[0]) for c in todo for s in c["slots"]}
+    got, left = fill_cases(todo, pool, suras)
+    if not dry:
+        for k, (g, _) in got.items():
+            (OUT / f"{k}.json").write_text(json.dumps({"key": k, "groups": g}, ensure_ascii=False, indent=1), encoding="utf-8")
+        for f in WORK.glob("batch_*.md"):
+            f.unlink()
+        rest = [k for k in (c["key"] for c in todo) if k in left]
+        for n in range(0, len(rest), per_batch):
+            part = rest[n:n + per_batch]
+            text = "\n".join((WORK / f"{k}.md").read_text(encoding="utf-8") for k in part)
+            (WORK / f"batch_{n // per_batch + 1:02d}.md").write_text(text, encoding="utf-8")
+        (WORK / "writers.json").write_text(json.dumps(left, ensure_ascii=False, indent=0), encoding="utf-8")
+    from collections import Counter
+    return {"cases": len(cs), "written": len(done), "filled": dict(Counter(src for _, src in got.values())),
+            "for_writers": len(left), "batches": -(-len(left) // per_batch) if left else 0, "left": left}
+
+
+def measure(keys: list[str]) -> dict:
+    """For cases a writer wrote: what `fill` gives them when they and every other case in `keys` are held out
+    (as before the writers). identical / differs (listed) / not filled."""
+    cs = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+    done = written(cs)
+    held = set(keys)
+    pool = {k: (c, done[k]) for c in cs if (k := c["key"]) in done and k not in held}
+    todo = [c for c in cs if c["key"] in held and c["key"] in done]
+    suras = {int(s.split(":")[0]) for c in todo for s in c["slots"]}
+    got, left = fill_cases(todo, pool, suras)
+
+    def key_of(groups):
+        return sorted((x.get("text"), json.dumps(x.get("feature"), sort_keys=True), tuple(sorted(x.get("readers") or [])),
+                       tuple(sorted(x.get("khulf") or []))) for x in groups)
+    same, differ = [], []
+    for k, (g, src) in got.items():
+        (same if key_of(g) == key_of(done[k]["groups"]) else differ).append((k, src))
+    from collections import Counter
+    return {"cases": len(todo), "identical": len(same), "identical_by": dict(Counter(s for _, s in same)),
+            "differs": [{"key": k, "source": s, "hafs": next(c["hafs"] for c in todo if c["key"] == k),
+                         "filled": [(x["text"], x["readers"]) for x in got[k][0]],
+                         "written": [(x["text"], x["readers"]) for x in done[k]["groups"]]} for k, s in differ],
+            "not_filled": len(left), "why": dict(Counter(v.split(":")[0] for v in left.values()))}
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pack", "validate", "build"])
-    ap.add_argument("suras", nargs="*", type=int, default=[1, 2, 3])
+    ap.add_argument("cmd", choices=["pack", "fill", "validate", "build", "measure"])
+    ap.add_argument("suras", nargs="*", default=["1", "2", "3"])
+    ap.add_argument("--dry", action="store_true", help="fill: say what would be filled, write nothing")
+    ap.add_argument("--per-batch", type=int, default=40)
+    ap.add_argument("--no-carry", action="store_true", help="pack: don't carry written cases to the new numbering")
     a = ap.parse_args()
+    if a.cmd == "measure":
+        r = measure(json.loads(Path(a.suras[0]).read_text(encoding="utf-8")))
+        print(json.dumps({k: v for k, v in r.items() if k != "differs"}, ensure_ascii=False))
+        for x in r["differs"]:
+            print("  differs", json.dumps(x, ensure_ascii=False))
+        return
+    if a.cmd == "fill":
+        r = fill(a.dry, a.per_batch)
+        print(json.dumps({k: v for k, v in r.items() if k != "left"}, ensure_ascii=False))
+        return
+    a.suras = [int(x) for x in a.suras]
     if a.cmd == "pack":
-        pack(a.suras)
+        pack(a.suras, carry_over=not a.no_carry)
     elif a.cmd == "validate":
         r = validate()
         print(f"{r['done']}/{r['cases']} cases written, {len(r['bad'])} with problems, {r['null_text']} groups with no text, "

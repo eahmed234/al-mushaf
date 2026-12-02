@@ -727,12 +727,20 @@
     book: wafi
     as_asl: [ruways, rawh, ishaq, idris]
     base: true
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+  - readers: [qalun, warsh]
     khulf: []
     reading: بالهمز
     cite: wafi 204
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz]
+- place: ['2:91:24']
+  words: أَنۢبِيَآءَ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: idah 115
+    book: idah
 - place: ['2:96:25']
   words: يَعۡمَلُونَ
   where: here

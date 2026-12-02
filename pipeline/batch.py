@@ -1,0 +1,240 @@
+"""One farsh batch, after the Sonnet readers' rows exist (2026-12-02): every mechanical step of the books' route in one
+command, timed, with one report of what needs a reader's or Eisa's judgement.
+
+    python3 -m pipeline.batch --surah 10 11                 # before the writers: validate, combine, gate, text fill
+    python3 -m pipeline.batch --surah 10 11 --after         # after the writers: text check and build, the checks
+
+Pages: the sūrahs' farsh chapters in `pipeline.farsh_class.CHAPTERS` (add the batch's sūrahs there first, as each batch
+did), or `--wafi A-B --idah C-D`. The readers and writers stay Sonnet subagents the session starts (prompts
+`pipeline/prompt_farsh.md`, `pipeline/prompt_farsh_text.md`); this command says exactly which pages lack rows (and stops)
+and which cases need a writer (work/farsh_text/batch_NN.md, one writer call each).
+
+Before the writers (default):
+  1. validate    the readers' rows of the batch pages (`farsh_books.validate`): rejected rows, by page
+  2. combine     data/farsh_books/SSS.yaml for each sūrah (`farsh_books.combine`, written as `farsh_books` writes it)
+  3. gate        `pipeline.gate` (combine's lines, coverage, al-Futūḥ's places the table lacks, KFGQPC, pending rows)
+  4. text        `farsh_text pack` of every built sūrah (written cases carried by signature) and `farsh_text fill`
+After the writers (`--after`):
+  5. text check  `farsh_text validate` (any problem stops here) and `farsh_text build`
+  6. checks      `pipeline.coverage` on the batch pages, `checks.futuh.footnote_pilot` on the batch, then al-Budūr (required,
+                 Eisa 2026-12-02): `checks.budur_lookup` writes a packet of the pilot's differing places and the places only the
+                 books state; a Sonnet reader (pipeline/prompt_budur.md) writes pipeline/out/budur_verdicts/<label>.json; rerun
+                 `--after` to sort them (confirmed / to Eisa / to the auditor); `checks.api` on the batch and on 1-6
+Report: build/batch_SSS.md and .json (stage wall times, counts, the short lists); `--after` adds to the same report.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+from mushaf_data.paths import DATA
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+
+
+def _range(s: str) -> list[int]:
+    if not s:
+        return []
+    a, _, b = s.partition("-")
+    return list(range(int(a), int(b or a) + 1))
+
+
+class Timer:
+    def __init__(self, rep: dict):
+        self.rep = rep
+
+    def __call__(self, name: str):
+        rep = self.rep
+
+        class T:
+            def __enter__(self):
+                self.t = time.time()
+                print(f"[{name}] …", flush=True)
+
+            def __exit__(self, *a):
+                rep.setdefault("timed", {})[name] = round(time.time() - self.t, 1)
+                print(f"[{name}] {rep['timed'][name]} s", flush=True)
+        return T()
+
+
+def missing_pages(wafi: list[int], idah: list[int]) -> dict[str, list[int]]:
+    from .farsh_books import OUT
+    return {b: [p for p in ps if not (OUT / b / f"p{p:03d}.json").exists()] for b, ps in (("wafi", wafi), ("idah", idah))}
+
+
+def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> None:
+    from . import farsh_text, gate
+    from .farsh_books import OUT, combine, validate
+    timer = Timer(rep)
+    miss = missing_pages(wafi, idah)
+    rep["readers_needed"] = {b: ps for b, ps in miss.items() if ps}
+    if rep["readers_needed"]:
+        print("Readers needed first (pipeline/prompt_farsh.md, one Sonnet reader per 7-9 pages):",
+              "; ".join(f"{b} pages {', '.join(map(str, ps))}" for b, ps in rep["readers_needed"].items()))
+        return
+    with timer("validate"):
+        bad = {}
+        for b, ps in (("wafi", wafi), ("idah", idah)):
+            v = validate(OUT / b)
+            bad[b] = {p: len(rs) for p, rs in v.items() if p in ps and rs}
+        rep["validate"] = {"rejected_rows": bad}
+    with timer("combine"):
+        out = {}
+        for s in suras:
+            places, problems = combine(s)
+            (DATA / "farsh_books" / f"{s:03d}.yaml").write_text(
+                f"# Farsh of surah {s} from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py\n"
+                + yaml.safe_dump(places, allow_unicode=True, sort_keys=False, width=200, default_flow_style=None), encoding="utf-8")
+            out[s] = {"places": len(places), "problems": len(problems)}
+        rep["combine"] = out
+    timed: dict = {}
+    with timer("gate"):
+        g = gate.run(suras, wafi, idah, None, timed)
+        rep["gate"] = {"counts": g["counts"], "timed": timed}
+        (BUILD / f"gate_{'-'.join(map(str, suras))}.md").write_text(gate.report(g), encoding="utf-8")
+        rep["judge"] = {"combine": g["combine"]["judge"], "footnotes_short": g["footnotes"]["short"],
+                        "coverage": g["coverage"], "kfgqpc": g["kfgqpc"]}
+    with timer("text"):
+        built = sorted(int(f.stem) for f in (DATA / "farsh_books").glob("*.yaml"))
+        farsh_text.pack(built)
+        f = farsh_text.fill()
+        rep["text"] = {k: v for k, v in f.items() if k != "left"}
+        rep["writers_needed"] = {"cases": sorted(f["left"]), "batches": sorted(p.name for p in farsh_text.WORK.glob("batch_*.md")),
+                                 "why": f["left"]}
+    print(f"Writers needed for {len(f['left'])} cases in {f['batches']} batches: "
+          + ", ".join(rep["writers_needed"]["batches"]) + " (pipeline/work/farsh_text/; prompt pipeline/prompt_farsh_text.md)")
+
+
+def _run(args: list[str]) -> str:
+    r = subprocess.run([sys.executable, "-m", *args], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout + (r.stderr if r.returncode else "")
+
+
+def after(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> None:
+    from . import farsh_text
+    timer = Timer(rep)
+    with timer("text check"):
+        v = farsh_text.validate()
+        rep["text_check"] = {"cases": v["cases"], "written": v["done"], "problems": v["bad"], "null_text": v["null_text"],
+                             "features": v["features"], "wanted": v["wanted"]}
+        if v["bad"] or v["done"] < v["cases"]:
+            print(f"Stopped: {v['cases'] - v['done']} cases unwritten, {len(v['bad'])} with problems: {list(v['bad'])[:20]}")
+            return
+        rep["text_build"] = farsh_text.build()
+    s = [str(x) for x in suras]
+    with timer("coverage"):
+        out = []
+        for b, ps in (("wafi", wafi), ("idah", idah)):
+            if ps:
+                out.append(_run(["pipeline.coverage", "--book", b, "--pages", f"{ps[0]}-{ps[-1]}",
+                                 "--out", str(BUILD / f"coverage_{b}_{ps[0]}-{ps[-1]}.md")]).splitlines()[0])
+        rep["coverage"] = out
+    with timer("pilot"):
+        rep["pilot"] = _run(["checks.futuh.footnote_pilot", "--surah", *s]).splitlines()[:2]
+    with timer("budur"):
+        budur(suras, rep)
+    with timer("kfgqpc batch"):
+        rep["kfgqpc_batch"] = [x for x in _run(["checks.api", "--surah", *s]).splitlines() if x.startswith("total")]
+    with timer("kfgqpc 1-6"):
+        rep["kfgqpc_1_6"] = [x for x in _run(["checks.api", "--surah", "1", "2", "3", "4", "5", "6"]).splitlines() if x.startswith("total")]
+
+
+def budur(suras: list[int], rep: dict) -> None:
+    """al-Budūr as the third reading (Eisa, 2026-12-02; required): the pilot's differing places and the places only the books
+    state, the tool's candidate sentences in a packet for a Sonnet reader (pipeline/prompt_budur.md), its verdicts
+    (pipeline/out/budur_verdicts/<label>.json) checked and sorted: confirmed (settled without Eisa), to Eisa (al-Budūr sides
+    with the footnote against the books: the three pages), to the auditor (something else, or not found). No reading changes
+    on its strength."""
+    from checks import budur_lookup as bl
+    label = "-".join(map(str, suras))
+    if not (bl.WORK / f"{label}.json").exists():
+        rep["budur_packet"] = bl.packet(suras, label)
+    srt = bl.sort_verdicts(label)
+    c = srt["check"]
+    if c.get("missing") or c.get("missing_places") or c.get("bad"):
+        rep["budur_needed"] = {"packet": str(bl.WORK / f"{label}.md"), "places": c["places"],
+                               "verdicts": str(bl.VERDICTS / f"{label}.json"), "check": c}
+        print(f"A Sonnet reader is needed for al-Budūr's verdicts: {c['places']} places in {bl.WORK / f'{label}.md'} "
+              f"(prompt pipeline/prompt_budur.md) → {bl.VERDICTS / f'{label}.json'}; then rerun --after")
+        return
+    rep.pop("budur_needed", None)
+    rep["budur"] = {k: srt[k] for k in ("confirmed", "to_eisa", "usul", "to_auditor", "no_difference")}
+    rep["budur_counts"] = {k: len(srt[k]) for k in ("confirmed", "to_eisa", "usul", "to_auditor", "no_difference")}
+
+
+def report(rep: dict) -> str:
+    L = [f"# Farsh batch, sūrahs {', '.join(map(str, rep['surahs']))}", "",
+         "`python3 -m pipeline.batch`. Wall time per stage (seconds) and what needs judgement.", "",
+         "| stage | seconds |", "|---|---|"] + [f"| {k} | {v} |" for k, v in rep.get("timed", {}).items()] + [""]
+    if rep.get("readers_needed"):
+        L += ["## Readers needed", ""] + [f"- {b}: pages {', '.join(map(str, ps))}" for b, ps in rep["readers_needed"].items()] + [""]
+    for k in ("validate", "combine", "gate", "text"):
+        if k in rep:
+            L += [f"## {k}", "", "```", json.dumps(rep[k], ensure_ascii=False, indent=1), "```", ""]
+    if "judge" in rep:
+        j = rep["judge"]
+        L += ["## For judgement (before the writers)", "", f"### combine's lines ({len(j['combine'])})", ""]
+        L += [f"- {json.dumps(p, ensure_ascii=False)}" for p in j["combine"]]
+        L += ["", f"### possible lost farsh: places only al-Futūḥ states ({len(j['footnotes_short'])})", ""]
+        L += [f"- **{x['slot']}** {x['hafs']}: {'; '.join(x['why'])}" for x in j["footnotes_short"]]
+        L += ["", "### coverage and KFGQPC: see the gate's report (build/gate_*.md)", ""]
+    if "writers_needed" in rep:
+        w = rep["writers_needed"]
+        L += [f"## Writers needed: {len(w['cases'])} cases, {len(w['batches'])} batches", "", ", ".join(w["batches"]), ""]
+        L += [f"- {k}: {why}" for k, why in sorted(w["why"].items())]
+        L.append("")
+    if "budur_needed" in rep:
+        L += ["## al-Budūr: a reader is needed", "", "```", json.dumps(rep["budur_needed"], ensure_ascii=False, indent=1), "```", ""]
+    if "budur" in rep:
+        b = rep["budur"]
+        L += [f"## al-Budūr's verdicts: confirmed {len(b['confirmed'])}, to Eisa {len(b['to_eisa'])}, uṣūl {len(b['usul'])}, "
+              f"to the auditor {len(b['to_auditor'])}, no difference {len(b['no_difference'])}", ""]
+        L += ["### no difference at this place (not sent to the reader)", "", ", ".join(f"{x['slot']} {x['hafs']}" for x in b["no_difference"]), ""]
+        for k, title in (("to_eisa", "al-Budūr sides with the footnote against the books (to Eisa: the three pages)"),
+                         ("usul", "al-Futūḥ differs from the books on uṣūl only (not farsh)"),
+                         ("to_auditor", "al-Budūr says something else, or nothing found (to the auditor)"),
+                         ("confirmed", "confirmed by al-Budūr (settled without Eisa)")):
+            L += [f"### {title}", ""]
+            L += [f"- **{x['slot']}** {x['hafs']} ({x['kind']}, {x['verdict']}): {x['budur'] or 'no sentence'}; books {', '.join(x['books'])}"
+                  + (f"; al-Futūḥ {', '.join(x['footnote'])}" if x["footnote"] else "") + (f" — {x['note']}" if x["note"] else "")
+                  for x in b[k]]
+            L.append("")
+    for k in ("text_check", "text_build", "coverage", "pilot", "kfgqpc_batch", "kfgqpc_1_6"):
+        if k in rep:
+            L += [f"## {k}", "", "```", json.dumps(rep[k], ensure_ascii=False, indent=1), "```", ""]
+    return "\n".join(L) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--surah", type=int, nargs="+", required=True)
+    ap.add_argument("--wafi", default="")
+    ap.add_argument("--idah", default="")
+    ap.add_argument("--after", action="store_true", help="the writers are done: text check, build, the checks")
+    a = ap.parse_args()
+    from .gate import chapter_pages
+    cw, ci = chapter_pages(a.surah)
+    wafi, idah = _range(a.wafi) or cw, _range(a.idah) or ci
+    if not wafi and not idah:
+        sys.exit("no pages: add the sūrahs to pipeline/farsh_class.CHAPTERS or give --wafi / --idah")
+    label = "-".join(map(str, a.surah))
+    js = BUILD / f"batch_{label}.json"
+    BUILD.mkdir(exist_ok=True)
+    rep = json.loads(js.read_text(encoding="utf-8")) if a.after and js.exists() else {}
+    rep.update({"surahs": a.surah, "wafi": [wafi[0], wafi[-1]] if wafi else [], "idah": [idah[0], idah[-1]] if idah else []})
+    (after if a.after else before)(a.surah, wafi, idah, rep)
+    js.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    (BUILD / f"batch_{label}.md").write_text(report(rep), encoding="utf-8")
+    print(f"report: {BUILD / f'batch_{label}.md'}")
+
+
+if __name__ == "__main__":
+    main()

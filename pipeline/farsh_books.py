@@ -73,12 +73,13 @@ def rows(slug: str, pages: list[int]) -> list[dict]:
         f = OUT / slug / f"p{p:03d}.json"
         if not f.exists():
             continue
-        for r in json.loads(f.read_text(encoding="utf-8"))["rows"]:
+        for i, r in enumerate(json.loads(f.read_text(encoding="utf-8"))["rows"]):
             if not check_row(r, slug, p):
-                out.append({**r, "book": slug, "page": p})
+                out.append({**r, "book": slug, "page": p, "row": i})
     return out
 
 
+@lru_cache(maxsize=None)
 def _key(w: str) -> str:
     """A skeleton without the hamzah (ءَاتَيۡتُكُم and آتيتكم)."""
     from mushaf_data.occurrences import skel
@@ -94,6 +95,7 @@ def _sura_words(sura: int) -> list[tuple[str, str]]:
 SUFFIX = "(?:ك|كم|هم|ه|ها|ني|نا|هما|كما|كن|هن|ن)"
 
 
+@lru_cache(maxsize=None)
 def _sim(a: str, b: str) -> float:
     """How close a book word's key is to a Ḥafṣ word's: 1 when equal but for prefixes (و ف ب ك ل,
     the article) and a pronoun suffix on either side (بيوت / بُيُوتِكُمۡ، هو / وَهُوَ), else the
@@ -104,6 +106,7 @@ def _sim(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+@lru_cache(maxsize=None)
 def _same(a: str, b: str) -> bool:
     """_sim's 1: equal but for prefixes and a pronoun suffix."""
     pre = "^(?:[وفبكل]{0,2}ل?)"
@@ -135,49 +138,212 @@ def _mud(k: str) -> str:
     return re.sub("^([وف]?)[يتن]", r"\1ي", k) if len(k) >= 3 else k
 
 
-def _no_article(w: str) -> str | None:
-    """The book's word without the article, when what is left has three letters or more (البيوت:
-    بُيُوتِكُمۡ 3:49 has none)."""
+def _no_article(w: str, least: int = 3) -> str | None:
+    """The book's word without the article (and a conjunction or bāʾ before it: والأذن), when what is left has
+    `least` letters or more (البيوت: بُيُوتِكُمۡ 3:49 has none). A row of many places takes two (أذن), whose
+    form `_form_ok` then checks letter by letter."""
+    w = re.sub("^[وفب]?(?=ال)", "", w) if least < 3 else w
     k = _key(w[2:]) if w.startswith("ال") else ""
-    return k if len(k) >= 3 else None
+    return k if len(k) >= least else None
 
 
 def anchor(r: dict, sura: int | None = None) -> list[str]:
     """`_anchor`, less the places UNPIN removes from the row."""
-    out = _anchor(r, sura)
+    return anchor_full(r, sura)[0]
+
+
+def anchor_full(r: dict, sura: int | None = None) -> tuple[list[str], dict]:
+    """(`anchor`'s places, what the anchoring noticed: `cands`, every run whose word is the row's (a row "here":
+    the order of the book's rows may choose among them); `forms`, places of a general row's word left out for their
+    form, with why; `forms_differ`, the forms a general row's word takes when no quoted place says which is meant)."""
+    out, info = _anchor_full(r, sura)
     drop = UNPIN.get((r.get("book"), r.get("page"), _key(str(r["words"]))))
-    return [w for w in out if w not in drop] if drop else out
+    return ([w for w in out if w not in drop] if drop else out), info
 
 
 def _anchor(r: dict, sura: int | None = None) -> list[str]:
+    return _anchor_full(r, sura)[0]
+
+
+# A general row's word in another form (2026-12-02, batch 1's errors: نعم took ٱلۡأَنۡعَٰمِ and وَنِعۡمَ, رضوان the verb
+# رَضُواْ, تمسوهن تَمَسُّوهَا, يأمركم a bare يَأۡمُرُ, هو لَهۡوٗا, الأذن the verb ٱئۡذَن, أنا every إِن): the skeleton match is
+# held to three checks of the form, none of which needs a table: the Ḥafṣ word keeps the book word's ending (`_ends_ok`);
+# a key of one or two letters is compared on its full letters, alifs and hamzah kept (`_letters`); and the vowels of
+# the word's own letters are those of the place the row quotes (`_pattern`), unless the book says any form
+# ("كيف أتى", ANY_FORM).
+ANY_FORM = re.compile("كيف (?:أتى|اتى|أتي|اتي|جاء|جا|وقع|وقعت|ورد|كان|نزل)|بأي لفظ|كيفما|بجميع صيغ")
+PRE = "^(?:[وفبكل]{0,2}ل?)"
+_MARKS = re.compile("[\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u08f0-\u08f2]")
+
+
+def _letters(w: str) -> str:
+    """The letters as written, alifs and the hamzah kept (one seat), no marks: أنا ءنا, لَهۡوٗا لهوا."""
+    w = _MARKS.sub("", w).replace("\u0671", "\u0627").replace("\u0649", "\u064a")
+    return re.sub("[\u0623\u0625\u0624\u0626\u0622\u0621]", "\u0621", w)
+
+
+def _letters_same(book: str, hafs: str) -> bool:
+    """A short word (a key of one or two letters) is the Ḥafṣ word only when its letters are, but for a prefix of
+    the Ḥafṣ word (وَهُوَ) or the book's article (الأذن: أُذُنٞ, not ٱئۡذَن)."""
+    b, h = _letters(book), _letters(hafs)
+    bare = re.sub("^[وفب]?\u0627\u0644", "", b)
+    bs = {b} | ({bare} if len(bare) >= 2 else set())
+    hs = {h, h[1:] if h[:1] in "وفبكل" else h, h[2:] if len(h) > 3 and re.fullmatch("[وف][بلك]", h[:2]) else h}
+    return bool(bs & hs)
+
+
+def _ends_ok(book: str, hafs: str) -> bool:
+    """The Ḥafṣ word may add a prefix or a pronoun to the book's word, not lack the book's own ending (رضوان is
+    not رَضُواْ, تمسوهن not تَمَسُّوهَا, يأمركم not يَأۡمُرُ)."""
+    bk, hk = _key(book), _key(hafs)
+    if len(bk) <= len(hk):
+        return True
+    return bool(re.fullmatch(PRE + re.escape(hk), bk))
+
+
+def _form_ok(book: str, hafs: str) -> bool:
+    if not _ends_ok(book, hafs):
+        return False
+    if min(len(_key(book)), len(_key(hafs))) <= 2:
+        return _letters_same(book, hafs)
+    return True
+
+
+VOWEL = {"\u064e": "a", "\u064b": "a", "\u08f0": "a", "\u065e": "a", "\u064f": "u", "\u064c": "u", "\u08f1": "u",
+         "\u0657": "u", "\u0650": "i", "\u064d": "i", "\u08f2": "i", "\u0656": "i", "\u0652": "0", "\u06e1": "0"}
+
+
+LETTER = {"الهمزة": "ء", "الباء": "ب", "التاء": "ت", "الثاء": "ث", "الجيم": "ج", "الحاء": "ح", "الخاء": "خ", "الدال": "د",
+          "الذال": "ذ", "الراء": "ر", "الزاي": "ز", "السين": "س", "الشين": "ش", "الصاد": "ص", "الضاد": "ض", "الطاء": "ط",
+          "الظاء": "ظ", "العين": "ع", "الغين": "غ", "الفاء": "ف", "القاف": "ق", "الكاف": "ك", "اللام": "ل", "الميم": "م",
+          "النون": "ن", "الهاء": "ه", "الواو": "و", "الياء": "ي"}
+
+
+def _reads_last(reading: str, book: str) -> bool:
+    """The reading is about the word's last letter (its iʿrāb or tanwīn: "بفتح الفاء من غير تنوين" for خوف, "بالرفع"), so
+    the last letter's vowel is part of the form a general row reaches."""
+    if re.search("تنوين|بالرفع|برفع|بالنصب|بنصب|بالجر|بجر|بالخفض|بخفض", reading):
+        return True
+    k = _key(re.sub("^[وفب]?ال(?=..)", "", book))
+    named = re.findall("(?:فتح|ضم|كسر|إسكان|اسكان|سكون|تسكين|تحريك)\\s+(ال[\u0621-\u064a]{2,3})", reading)
+    return bool(k) and any(LETTER.get(n) == k[-1] for n in named)  # "إسكان الهاء بعد الواو" is about the hāʾ
+
+
+def _pattern(hafs: str, book: str, last: bool = False) -> tuple | None:
+    """The vowels (and shaddas) on the Ḥafṣ word's letters that the book's word covers, its last letter left out
+    (the iʿrāb's, or a pronoun's) unless `last`: نَعَمۡ (a, a), وَنِعۡمَ (i, 0), ٱلۡأَنۡعَٰمِ (0, a). A word of one or
+    two key letters counts every letter, the hamzah and alifs too: أَنَا۠ (ءa, نa), إِنَّآ (ءi, نa~). None where the
+    letters can't be lined up."""
+    from mushaf_data.text import clusters
+
+    def vow(c: str) -> str:
+        v = next((VOWEL[m] for m in c if m in VOWEL), "")
+        return v + ("n" if last and re.search("[\u064b-\u064d\u08f0-\u08f2]", c) else "") + ("~" if "\u0651" in c else "")
+    book = re.sub("^[وفب]?ال(?=..)", "", book)  # the article: الأذن's letters are أُذُنٞ's
+    bk = _key(book)
+    if 0 < len(bk) <= 2:
+        cl = [(lt, vow(c)) for c in clusters(hafs) if (lt := _letters(c)[:1])]
+        b = _letters(book)
+        hl = "".join(lt for lt, _ in cl)
+        i = next((i for i in range(len(hl)) if hl[i:] == b and re.fullmatch("(?:[وفبكل]|[وف][بلك])?(?:ال)?", hl[:i])), None)
+        if i is None:
+            return None
+        stem = cl[i:]
+    else:
+        cl = [(k, vow(c)) for c in clusters(hafs) if (k := _key(c))]
+        hk = "".join(k for k, _ in cl)
+        m = re.fullmatch("(.{3,}?)(?:كم|هم|ها|ني|نا|هما|كما|كن|هن)", bk)
+        bk = m.group(1) if m else bk  # a pronoun: the vowel before it is the iʿrāb's (يَأۡمُرُكُمۡ, يَأۡمُرَكُمۡ)
+        bk = bk[1:] if len(bk) > 3 and bk[0] in "وف" else bk  # the book's conjunction (فنعما: نِعِمَّا)
+        if not bk or hk != _key(hafs):
+            return None
+        i = hk.find(bk)
+        if i >= 0:
+            stem = cl[i:i + len(bk)]
+        elif hk in bk:
+            stem = cl
+        else:
+            return None
+    # the first letter's shadda is the article's (ٱلصِّرَٰطَ, صِرَٰطٖ) or the prefix's assimilation: not the word's
+    pat = [v.replace("~", "") if k == 0 else v for k, (_, v) in enumerate(stem)]
+    return tuple(pat if last else pat[:-1])
+
+
+ARTICLE = re.compile("^(?:[\u0648\u0641\u0628\u0643]\u064e?|\u0644\u0650)?(?:\u0671\u0644|\u0627\u0644)")
+
+
+def _ref_slots(r: dict) -> list[str]:
+    """The places a general row quotes in its own sūrah (its best run)."""
+    _ref_patterns(r)
+    return _REFSLOTS.get(_refkey(r)) or []
+
+
+_REFSLOTS: dict[tuple, list] = {}
+
+
+def _refkey(r: dict) -> tuple:
+    return (r.get("book"), r.get("page"), str(r["words"]), str(r.get("word")), r.get("where"), r.get("ayah"), r["sura"],
+            r.get("reading"), r.get("quote"))
+
+
+_REF: dict[tuple, set | None] = {}
+
+
+def _ref_patterns(r: dict) -> set | None:
+    """The patterns of the places a general row quotes in its own sūrah (its best run), None when it has none."""
+    k = _refkey(r)
+    if k not in _REF:
+        from mushaf_data.spine import words
+        _REF[k] = None
+        _, info = _anchor_full(r, r["sura"])
+        ref = info.get("ref") or []
+        if not ref and len(str(r["words"]).split()) > 1:
+            # the quoted words are not in the chapter's sūrah (wafi 222's "إن أنا إلا نذير", al-Baqarah's chapter): their
+            # places anywhere
+            raw = str(r["words"]).split()
+            t = next((i for i, x in enumerate(raw) if x == str(r.get("word"))), None)
+            ref = [run[t] for run in phrase_places(str(r["words"]))] if t is not None else []
+        if ref and "book_word" in info:
+            _REF[k] = {_pattern(words()[w], info["book_word"], info["last"]) for w in ref}
+            _REFSLOTS[k] = list(ref)
+    return _REF[k]
+
+
+def _anchor_full(r: dict, sura: int | None = None) -> tuple[list[str], dict]:
     """The word ids of sūrah `sura` (default: the row's) a row speaks of. The book's words, in order,
     are scored against every run of as many Ḥafṣ words (keys without hamzah, prefixes or article);
     the best run wins, and in it the word least like the book's (the variant the book writes:
     ليبيننه for لَتُبَيِّنُنَّهُۥ), or the first when all match. Runs tying for best are all returned.
-    Narrowed to the āyah when given."""
+    Narrowed to the āyah when given. A row "wherever it occurs" takes every run whose word is its own
+    in a form `_form_ok` and `_pattern` accept (its neighbours choose only the place it quotes)."""
+    from mushaf_data.spine import words
+    info: dict = {}
     sura = sura or r["sura"]
     ws = _sura_words(sura)
     if (f := _forms(r, sura)) and r.get("where") != "here":  # every form of the word (FORMS)
-        from mushaf_data.spine import words
-        return [w for w, _ in ws if f.search(words()[w])]
+        return [w for w, _ in ws if f.search(words()[w])], info
     # the āyah narrows a row about one place (its word must be in it; its neighbours may run into the
     # next āyah: بِمَا يَعۡمَلُونَ / قُلۡ 2:96-97); a row "wherever it occurs" names its first place only
     inayah = None
-    if r.get("ayah") and sura == r["sura"] and r.get("where") != "all":
+    if r.get("_ayat"):  # a site's own āyāt ("في الموضعين هنا [٣٩، ٤٥]")
+        inayah = {w for w, _ in ws if int(w.split(":")[1]) in r["_ayat"]} or None
+    elif r.get("ayah") and sura == r["sura"] and r.get("where") != "all":
         inayah = {w for w, _ in ws if int(w.split(":")[1]) == r["ayah"]} or None
-    raw = str(r["words"]).split()
+    raw = str(r.get("_site") or r["words"]).split()
     toks = [_key(t) for t in raw]
     keep = [i for i, t in enumerate(toks) if t]
     raw, toks = [raw[i] for i in keep], [toks[i] for i in keep]
     if not toks or max(len(t) for t in toks) < 2:
-        return []
+        return [], info
     n = len(toks)
     # the word the reading is about (`word`), its index among the book's words
     wk = _key(str(r.get("word") or ""))
-    target = next((i for i, t in enumerate(toks) if t == wk or t.endswith(wk) or _sim(wk, t) == 1.0), None) if wk else None
+    target = next((i for i, t in enumerate(raw) if t == str(r.get("word"))), None) if wk else None  # إن أنا: أنا, not إن
+    if target is None and wk:
+        target = next((i for i, t in enumerate(toks) if t == wk or t.endswith(wk) or _sim(wk, t) == 1.0), None)
     many = r.get("where") in ("all", "listed")
-    bare = _no_article(raw[target]) if many and target is not None else None
-    best, out = (0.0, 0.0, 0), []
+    bare = _no_article(raw[target], 2) if many and target is not None else None
+    best, out, cands = (0.0, 0.0, 0), [], []
     for i in range(len(ws) - n + 1):
         sims = [_sim(t, ws[i + j][1]) for j, t in enumerate(toks)]
         if target is not None:  # the word itself first, its neighbours only to choose among equals
@@ -188,10 +354,17 @@ def _anchor(r: dict, sura: int | None = None) -> list[str]:
             if s < 1.0 and bare and _sim(bare, ws[i + j][1]) == 1.0 and \
                     bool(HAMZ.search(raw[target])) == bool(HAMZ.search(_sura_words_text(ws[i + j][0]))):
                 s = 1.0  # not الميت for وَأُمِيتُ
+            elif s < 1.0 and many and len(toks[j]) <= 2 and _letters_same(raw[target], _sura_words_text(ws[i + j][0])):
+                s = 1.0  # a short word with a prefix (وَأَنَا۠): its letters decide, then its form
             elif s < 1.0 and r.get("where") == "here" and _sim(_mud(toks[j]), _mud(ws[i + j][1])) == 1.0:
                 s, exact = 1.0, 0  # the variant's opening letter; the neighbours decide, then the exact word
             others = [x for k, x in enumerate(sims) if k != j]
             score = (s, sum(others) / len(others) if others else 1.0, exact)
+            if s == 1.0 and (not cands or cands[-1][0] != ws[i + j][0]):
+                # how many of the book's words are the Ḥafṣ words letter for letter (the variant's opening letter
+                # aside): وتغفر لنا is 7:149's وَيَغۡفِرۡ لَنَا (2), more than 7:23's تَغۡفِرۡ لَنَا (1)
+                q = sum(1 for m, t in enumerate(toks) if t == ws[i + m][1] or _mud(t) == _mud(ws[i + m][1]))
+                cands.append((ws[i + j][0], score, q))
         else:
             j = min(range(n), key=lambda x: sims[x]) if min(sims) < 1 else max(range(n), key=lambda x: len(toks[x]))
             if inayah is not None and ws[i + j][0] not in inayah:
@@ -201,21 +374,51 @@ def _anchor(r: dict, sura: int | None = None) -> list[str]:
             best, out = score, [ws[i + j][0]]
         elif score == best:
             out.append(ws[i + j][0])
+    if r.get("where") == "here":
+        info["cands"] = [w for w, _, _ in cands]
+        info["q"] = {w: q for w, _, q in cands}
+    general = r.get("where") == "all" and target is not None
+    if general:
+        # every place of the word; the best run is the place the row quotes (its form decides the others')
+        info["ref"] = list(out) if sura == r["sura"] and best[0] >= 1.0 and (n == 1 or best[1] >= 0.4) else []
+        info["book_word"] = raw[target]
+        info["last"] = _reads_last(str(r.get("reading") or ""), raw[target]) and \
+            not ANY_FORM.search(_MARKS.sub("", f"{r.get('quote', '')} {r.get('reading', '')}"))
+        out = list(dict.fromkeys(w for w, _, _ in cands)) if (sura != r["sura"] or info["ref"]) else []
     named_forms = (r.get("book"), r.get("page"), _key(str(r["words"]))) in ALIF_OK
     if many and not named_forms:
         # the alifs of the book's word the places are of: the row's own word when known (شنآن in "ولا
         # يجرمنكم شنآن قوم", wafi 250, is not held to يجرمنكم's none), else the longest
         bw = raw[target] if target is not None else max(str(r["words"]).split(), key=len)
-        from mushaf_data.spine import words
         out = [w for w in out if _alifs(words()[w]) <= _alifs(bw)]
     if many and not named_forms and target is not None and HAMZ.search(raw[target]):
         # the skeleton drops the hamzah, so الأكل would take كُلّ and أكلها كُلَّهُۥ, الأماني مِنِّي
-        from mushaf_data.spine import words
         out = [w for w in out if HAMZ.search(words()[w])]
+    if many and target is not None and not named_forms:
+        dropped = {w: "form" for w in out if not _form_ok(raw[target], words()[w])}
+        out = [w for w in out if w not in dropped]
+        if general:  # "كيف أتى" (ANY_FORM): any iʿrāb, a prefix or a pronoun; the word's own vowels still hold
+            ref = set(_pattern(words()[w], raw[target], info["last"]) for w in info["ref"]) if sura == r["sura"] else _ref_patterns(r)
+            pats = {w: _pattern(words()[w], raw[target], info["last"]) for w in out}
+            if ref and None not in ref:
+                dropped.update({w: "vowels" for w, p in pats.items() if p is not None and p not in ref})
+                out = [w for w in out if w not in dropped]
+            # the book's word without the article, and the place it quotes without it: a Ḥafṣ word with the article is
+            # another word (نعم, the particle: not ٱلنَّعَمِ 5:95, the cattle)
+            refs = info["ref"] if sura == r["sura"] else _ref_slots(r)
+            if refs and not ARTICLE.match(re.sub("^[وفب]", "", raw[target])) and not any(ARTICLE.match(words()[w]) for w in refs):
+                dropped.update({w: "article" for w in out if ARTICLE.match(words()[w])})
+                out = [w for w in out if w not in dropped]
+            elif len({p for p in pats.values() if p is not None}) > 1:
+                info["forms_differ"] = sorted({str(p) for p in pats.values()})
+        if dropped:
+            info["forms"] = dropped
+    if general:
+        return out, info
     if target is not None:
         floor = 1.0 if r.get("where") in ("all", "listed") else 0.86 if n == 1 else 0.8  # many places: the word itself; one word alone: مِن is not متنا
-        return out if best[0] >= floor and (n == 1 or best[1] >= 0.4) else []
-    return out if best[0] >= (0.86 if n == 1 else 0.7) else []
+        return (out if best[0] >= floor and (n == 1 or best[1] >= 0.4) else []), info
+    return (out if best[0] >= (0.86 if n == 1 else 0.7) else []), info
 
 
 @lru_cache(maxsize=None)
@@ -283,9 +486,6 @@ YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
 # 2:151 had taken idah 212's row) nor رُسُلِهِۦ.
 RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
 # wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
-AMUR = {"يمركم": re.compile("يَأۡمُر[َُ]كُم"), "يمرهم": re.compile("يَأۡمُر[َُ]هُم"), "تمرهم": re.compile("تَأۡمُر[َُ]هُم"),
-        "ينصركم": re.compile("يَنصُر[ُۡ]كُم"), "يشعركم": re.compile("يُشۡعِر[َُ]كُم")}  # wafi 203's words, any vowel on the rāʾ
-HUWA = {"هو": re.compile("^(?:[وفل]َ)*هُوَ"), "هي": re.compile("^(?:[وفل]َ)*هِيَ")}
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          ("wafi", 227, "يحسب"): YAHSAB, ("wafi", 228, "يحسب"): YAHSAB,
          ("idah", 219, "يحسب"): YAHSAB, ("idah", 220, "يحسب"): YAHSAB,
@@ -311,35 +511,13 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          # wafi 247 Ḥamzah's and al-Kisāʾī's ishmām "كل صاد زايا إذا كانت الصاد ساكنة ووقعت قبل دال نحو: ومن أصدق، يصدفون،
          # وتصدية …" (the row quotes only ومن أصدق): every sākin ṣād directly before a dāl, in any word
          ("wafi", 247, "ومنصدق"): re.compile("صۡ[ۖ-ۭ]*د"),
-         # 2026-12-02: wafi 271 "لفظ نعم في جميع مواضعه" is the particle نَعَمۡ (7:44, 7:114, 26:42, 37:18), not
-         # ٱلۡأَنۡعَٰمِ (3:14), أَنۡعَمَ (4:72) or وَنِعۡمَ (8:40); wafi 273 "مالكم من إله غيره حيث ذكر" is غَيۡرُهُۥ
-         # after إله, not every غَيۡر (1:7, 2:173, 3:85, 6:46)
-         ("wafi", 271, "قلونعم"): re.compile("^نَعَمۡ"),
-         ("wafi", 273, "منلهغيره"): re.compile("^غَيۡرُهُۥ"),
-         # wafi 251 "لفظ أذن … كيف أتى" and idah 209 "(الأذن) حيث وقع، وكيف جاء": the noun أُذُن in every form
-         # (5:45 ×2, 9:61 ×2, 31:7, 69:12); the quoted words had left 9:61 out of al-Wāfī's row, and al-Īḍāḥ's
-         # had reached the verb ٱئۡذَن (9:49)
-         ("wafi", 251, "ولذنبلذن"): re.compile("أُذُن"),
-         ("idah", 209, "لذن"): re.compile("أُذُن"),
-         # wafi 203 "وبإسكان الراء في هذه الألفاظ حيث ذكرت … يأمركم، يأمرهم، تأمرهم، ينصركم، يشعركم" (idah 195-196 the
-         # same words): the verb with its pronoun, not a bare يَأۡمُرُ (7:28)
-         **{(b, pg, k): AMUR[k] for b, pg in (("wafi", 202), ("wafi", 203), ("idah", 195), ("idah", 196))
-            for k in ("يمركم", "يمرهم", "تمرهم", "ينصركم", "يشعركم")},
-         # wafi 201 "من لفظى هو هي … إذا كان كل منهما مقروناً بالواو … بالفاء … أو باللام" (idah 192-193): the
-         # pronoun, not لَهۡوٗا (7:51), whose letters hold هو
-         **{(b, pg, k): HUWA[k] for b, pg in (("wafi", 201), ("wafi", 202), ("idah", 192), ("idah", 193)) for k in ("هو", "هي")},
-         # wafi 231 "لفظ رضوان … حيث ورد": the noun, not the verb رَضُواْ (9:58, 9:59, 9:87, 9:93)
-         ("wafi", 231, "رضون"): re.compile("رِضۡوَٰن"),
-         # wafi 220 "تمسوهن": with the pronoun هنّ (2:236-237, 33:49), not تَمَسُّوهَا (7:73)
-         ("wafi", 220, "تمسوهن"): re.compile("\u062a\u064e\u0645\u064e\u0633\u0651\u064f\u0648\u0647\u064f\u0646"),
-         # wafi 222 أنا before a hamzah: the pronoun أَنَا۠ (the condition then picks the hamzah), not إِنۡ / إِنَّ
-         **{("wafi", 222, k): re.compile("^(?:[وف]َ)?أَنَا۠") for k in ("نحييوميت", "ننلنذير")},
-         # idah 194 Yaʿqūb's "لا خوف عليهم حيث وقع": every خَوۡفٌ after لا (the quoted words had taken 7:49 لَا خَوۡفٌ
-         # عَلَيۡكُمۡ and left 7:35 فَلَا خَوۡفٌ عَلَيۡهِمۡ; al-Futūḥ v2 p193 fn 1, p207 r12 give him the fatḥ at both)
-         ("idah", 194, "لخوفعليهم"): re.compile("^خَوۡفٌ"),
+         # 2026-12-02 (batch 1 had 38 more FORMS here: نعم, غيره, أذن / الأذن, يأمركم and its sisters, هو / هي, رضوان, تمسوهن,
+         # أنا, لا خوف. The code reaches each word's own form since (`_form_ok`, `_pattern`, the article; tests
+         # test_farsh_placement), and taking them out changes no place of 1-9: they are gone.) What is left names a class
+         # of words the row's words can't spell:
          # idah 208 Abū Jaʿfar's ḍamm "(العسر) و(اليسر)", which idah 46 extends to the indefinite "ذو عسرة": in al-Tawbah
          # ٱلۡعُسۡرَةِ (9:117); keyed by sūrah, so al-Baqarah's table (2:280 عُسۡرَةٖ, a place it misses) is left as reviewed
-         **{("idah", 208, k, 9): re.compile(f) for k, f in (("لعسر", "عُسۡر(?!َىٰ)"), ("ليسر", "يُسۡر(?!َىٰ)"))},
+         ("idah", 208, "لعسر", 9): re.compile("عُسۡر(?!َىٰ)"),
          # wafi 206 "كل فعل مضارع من لفظ ينزل مضموم الأول … أو مبنياً للمجهول": in al-Tawbah also the passive تُنَزَّلَ
          # (9:64); keyed by sūrah, as above
          ("wafi", 206, "ينزل", 9): re.compile("^(?:[\u0648\u0641]\u064e)?[\u064a\u062a\u0646]\u064f\u0646\u064e\u0632\u0651[\u064e\u0650]\u0644")}
@@ -429,10 +607,6 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         # the page, 2026-12-01) is the second word, طَيۡرَۢا 5:110:37, not ٱلطَّيۡرِ before it
         ("wafi", 235, ("طير",)): ["5:110:37"],
         # Sūrahs 7-9 (2026-12-02), each from its quote, read on the page:
-        # wafi 257 (al-Anʿām's chapter) "لفتحنا عليهم بركات في الأعراف": 7:96, not ٱفۡتَحۡ 7:89
-        ("wafi", 257, ("لفتحن",)): ["7:96:7"],
-        # wafi 269 "وتذكرون الغيب زد قبل تائه … وأعاد ذكر تخفيف الذال هنا": al-Aʿrāf's first, 7:3
-        ("wafi", 269, ("تذكرون",)): ["7:3:14"],
         # wafi 273 "أو أمن أهل القرى" (Ḥafṣ's one word أَوَأَمِنَ), wafi 274 "وإذ أنجاكم" (Ibn ʿĀmir's word for أَنجَيۡنَٰكُم)
         ("wafi", 273, ("و", "من", "هل", "لقري")): ["7:98:1"],
         ("wafi", 274, ("وذ", "نجكم")): ["7:141:2"],
@@ -442,16 +616,10 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         ("idah", 264, ("ن", "ل")): ["7:188:23", "26:115:2", "46:9:21"],
         # idah 266 "(حَيِيَ)" with fn 2, al-Anfāl's one place
         ("idah", 266, ("حيي",)): ["8:42:29"],
-        # wafi 283 "تحتها الأنهار في الآية المصدرة بقوله تعالى والسابقون الأولون": 9:100 (its مِن is
-        # data/spine/slots.yaml's 9:100:17a); idah 272 "والأنصار" in the same āyah (Yaʿqūb's rafʿ)
-        ("wafi", 283, ("من", "تحته", "لنهر")): ["9:100:18"],
-        ("idah", 272, ("ولنصر",)): ["9:100:5"],
-        # wafi 275 "لئن لم ترحمنا ربنا وتغفر لنا بتاء الخطاب في الفعلين": 7:149's وَيَغۡفِرۡ, not 7:23 تَغۡفِرۡ
-        ("wafi", 275, ("وتغفر", "لن")): ["7:149:14"],
-        # wafi 279 "ولكن الله قتلهم، ولكن الله رمى … في الموضعين" and "بالعدوة … في الموضعين" (al-Anfāl 17, 42): the rows
-        # list two sites and had been placed at the first only
-        ("wafi", 279, ("ولكن", "لله", "قتلهم")): {"ولكن": ["8:17:3", "8:17:10"], "الله": ["8:17:4", "8:17:11"]},
-        ("wafi", 279, ("بلعدوة", "لدني")): ["8:42:3", "8:42:6"]}
+        # (2026-12-02: batch 1's pins for wafi 257 لفتحنا, wafi 269 تذكرون, wafi 275 وتغفر لنا, wafi 279's two listed rows,
+        # wafi 283 من تحتها and idah 272 والأنصار are gone: the code places each the same way since, by the row's ending, the
+        # page's order, the quote's other rows and every site of a listed row; the pins above are words a row can't name)
+        }
 
 # Farsh an uṣūl chapter states and the farsh chapters don't repeat: idah 112 (hamz mufrad), Abū
 # Jaʿfar's وكأين "قرأها كابن كثير" (his tas-hīl of its hamzah is data/usul's hamz_mufrad).
@@ -481,17 +649,264 @@ EXTRA = [{"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "
          {"sura": 6, "ayah": 90, "word": "اقتده", "words": "اقتده", "where": "here", "sites": None,
           "readers": ["ruways", "rawh"], "khulf": [], "reading": "بإثبات الهاء وإسكانها وقفا", "condition": None,
           "quote": "يثبت الهاء في الوقف", "book": "idah", "page": 154},
-         # 2026-12-02: rows a chapter lists for a later sūrah ("هنا وفي الأعراف", "هنا، بالأنفال"), which combine reads in
-         # their own sūrah only: wafi 203 Ibn ʿĀmir's تُغۡفَرۡ at 7:161 ("في الموضعين هنا وفي الأعراف"; Nāfiʿ's there is
-         # wafi 203's own al-Aʿrāf row), wafi 240 Ḥamzah's and al-Kisāʾī's يُمَيِّزَ at 8:37 ("ليميز الله الخبيث من الطيب")
-         {"sura": 7, "ayah": 161, "word": "نغفر", "words": "نغفر لكم", "where": "here", "sites": None,
-          "readers": ["hisham", "ibn_dhakwan"], "khulf": [], "reading": "بتاء مضمومة وفتح الفاء", "condition": None,
-          "quote": "وأما ابن عامر فأمر أن يقرأ له بتاء التأنيث المضمومة بدلا من النون في الموضعين هنا وفي الأعراف",
-          "book": "wafi", "page": 203},
-         {"sura": 8, "ayah": 37, "word": "ليميز", "words": "ليميز الله الخبيث", "where": "here", "sites": None,
-          "readers": ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"], "khulf": [],
-          "reading": "بضم الياء الأولى وفتح الميم وكسر الياء الثانية مشددة", "condition": None,
-          "quote": "قرأ حمزة والكسائي : حتى يميز الخبيث من الطيب هنا ، ليميز الله الخبيث من الطيب", "book": "wafi", "page": 240}]
+         # idah 115: Abū Jaʿfar reads the النبيء family with the hamzah turned into a yāʾ (and merged); al-Budūr gives the
+         # indefinite words the same (Nāfiʿ alone with the hamz, "والباقون" the yāʾ: budur 36 at 2:91, 71 at 3:146, 109 at 6:112,
+         # 120 at 7:94). The books' table had given him his aṣl Nāfiʿ's hamz there (2026-12-02, the al-Budūr stage)
+         *({"sura": su, "ayah": ay, "word": w, "words": w, "where": "here", "sites": None,
+            "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "بإبدال الهمزة ياء مع الإدغام", "condition": None,
+            "quote": "وذلك لأبي جعفر", "book": "idah", "page": 115}
+           for su, ay, w in ((2, 91, "أنبياء"), (3, 146, "نبي"), (6, 112, "نبي"), (7, 94, "نبي"))),
+         # (2026-12-02: batch 1's two rows for a later sūrah, wafi 203's تُغۡفَرۡ at 7:161 and wafi 240's يُمَيِّزَ at 8:37, are
+         # gone: `site_rows` places a listed row in every sūrah its sites name)
+         ]
+
+
+# --- where a listed row's places are (2026-12-02) ----------------------------------------------------------
+# A listed row's `sites` are the book's words for each place: "هنا", a sūrah ("في النحل", "بالأنفال", "وطه"), a count
+# ("في الموضعين", "الثلاثة"), an ordinal ("الموضع الأول في الروم") or the place's own words ("ولكن الله رمى"). Batch 1
+# found them read in the row's own sūrah only: rows naming a later sūrah placed nowhere (wafi 203's al-Aʿrāf, wafi
+# 240's al-Anfāl), rows naming another sūrah placed in their own (wafi 272's and 277's al-Naḥl rows at 7:54 and
+# 7:180), a phrase in another sūrah placed nowhere (wafi 211's أرني أنظر إليك, 7:143), two sites at the first only
+# (wafi 279). `site_targets` reads them; `combine` places the row in every sūrah they name; `pending` lists the
+# rows whose sūrahs are not built yet.
+SITE_STOP = {"في", "فى", "و", "هنا", "ههنا", "ما", "سورة", "موضع", "موضعي", "موضعا", "موضعيه", "مواضعه", "المواضع", "الموضع",
+             "الموضعين", "الموضعان", "موضعين", "موضعان", "جميع", "بقية", "المعرف", "المنكر", "من", "كلاهما", "معا", "فيهما",
+             "سوره", "سورته", "هذه", "السورة", "الحرفين", "حرفا", "حرف", "الكلمتين"}
+COUNTS = ((2, "الموضعين|موضعين|موضعي\\b|موضعيه|الموضعان|موضعان|معا|كلاهما|فيهما|الحرفين|حرفا|الكلمتين"),
+          (3, "الثلاثة|ثلاثة|الثلاث\\b"), (4, "الأربعة|الأربع\\b|أربعة"), (5, "الخمسة|خمسة"), (6, "الستة"), (7, "السبعة"))
+ORDINALS = ((0, "الأول|الأولى|أولا"), (1, "الثاني|الثانية|ثانيا"), (2, "الثالث|الثالثة"), (-1, "الأخير|الأخيرة|أخيرا|آخرا"))
+AR_NUM = re.compile("[\\[(]([0-9٠-٩۰-۹،, ]+)[\\])]")
+
+
+# the books' other names for sūrahs (al-Wāfī, al-Īḍāḥ): القتال is Muḥammad, براءة al-Tawbah, سبحان al-Isrāʾ
+SURA_ALIAS = {"قتل": 47, "لقتل": 47, "برءة": 9, "سبحن": 17, "لمءمنين": 23, "لملءكة": 35, "لطول": 40, "لدهر": 76,
+              "لظلة": 26, "عمرن": 3, "لسجدة": 32}
+
+
+def _sura_of(tok: str) -> int | None:
+    """The sūrah a token of a site names (الأنفال، بالأنفال، والطلاق، وق، يس), else None."""
+    from mushaf_data.occurrences import skel
+
+    from .anchor import _names
+    ar = {**_names()[1], **SURA_ALIAS}
+    k = skel(tok)
+    for c in (k, k[1:] if k[:1] in "وفب" else "", k[2:] if k[:2] in ("وب", "وف", "فب") else ""):
+        if c and c in ar and (len(c) > 1 or tok[:1] in "وفب" or tok == c):
+            return ar[c]
+    return None
+
+
+def site_targets(r: dict) -> tuple[list[dict], int | None, list[str]]:
+    """([{sura, phrase, ayat, nth}], the count the sites state, sites not read). `sura` None with a phrase: the
+    phrase's sūrah is found from the spine (`phrase_places`). A row whose sites say nothing usable is its own sūrah's."""
+    out, unread, count = [], [], None
+    for site in r.get("sites") or []:
+        site = str(site)
+        toks = re.findall("[\\u0621-\\u064a\\u0671]+", _MARKS.sub("", site))
+        ayat = [int(x.translate(AR_DIGITS)) for m in AR_NUM.finditer(site) for x in re.split("[،, ]+", m.group(1)) if x.strip()]
+        for n, pat in COUNTS:
+            if re.search(pat, site):
+                count = max(count or 0, n)
+        nth = next((n for n, pat in ORDINALS if re.search(pat, site)), None)
+        if re.search("غير هذه السورة|سوى", site):
+            unread.append(site)
+            continue
+        here = bool(re.search("هنا|ههنا|هذه السورة", site))
+        toks = [re.sub("^و?فى$", "في", t) for t in toks]
+        suras, rest = [], []
+        for i, t in enumerate(toks):
+            s = _sura_of(t)
+            prev = re.sub("^و(?=في)", "", toks[i - 1]) if i else ""
+            marked = s is not None and (t[:1] in "وفب" or len(toks) == 1 or prev in ("في", "سورة", "موضع", "موضعي", "آل")
+                                        or (i and _sura_of(toks[i - 1]) is not None) or t.startswith("ال"))
+            if marked and t not in SITE_STOP:
+                suras.append(s)
+                while rest and re.sub("^و", "", rest[-1]) in ("في", "سورة", "موضع", "موضعي", "آل", "من"):
+                    rest.pop()  # "ليأكلوا من ثمره في يس": the phrase is before في
+            else:
+                rest.append(t)
+        content = [t for t in rest if t not in SITE_STOP and not re.fullmatch("|".join(p for _, p in COUNTS + ORDINALS), t)
+                   and not re.fullmatch("و?(?:في|ما)", t)]
+        phrase = " ".join(t for t in rest if t != "هنا" and not re.fullmatch("|".join(p for _, p in ORDINALS), t)) \
+            if content and (not suras or len(content) > 1) else None
+        if phrase:
+            phrase = re.sub("^(?:الموضع |موضع )", "", phrase)
+        n = next((k for k, pat in COUNTS if re.search(pat, site)), None)
+        if here:
+            out.append({"sura": r["sura"], "phrase": None if suras else phrase, "ayat": ayat, "nth": nth, "count": n})
+        for s in dict.fromkeys(suras):
+            out.append({"sura": s, "phrase": phrase, "ayat": [] if here else ayat, "nth": nth, "count": n})
+        if not here and not suras:
+            if phrase:
+                out.append({"sura": None, "phrase": phrase, "ayat": ayat, "nth": nth, "count": n})
+            elif ayat or nth is not None or n:
+                out.append({"sura": r["sura"], "phrase": None, "ayat": ayat, "nth": nth, "count": n})
+            else:
+                unread.append(site)
+    if not out:
+        out = [{"sura": r["sura"], "phrase": None, "ayat": [], "nth": None, "count": None}]
+    if re.search("|".join(p for _, p in COUNTS), str(r.get("reading") or "")):
+        count = max(count or 0, next(n for n, p in COUNTS if re.search(p, str(r["reading"]))))
+    return out, count, unread
+
+
+def _cores(k: str) -> set[str]:
+    """A key and its cores: without up to two prefixes (و ف ب ك ل) and without a pronoun (`_same`'s variants)."""
+    out = {k}
+    for p in (1, 2):
+        if len(k) > p + 1 and all(c in "وفبكل" for c in k[:p]):
+            out.add(k[p:])
+    for c in list(out):
+        m = re.fullmatch("(.{2,}?)" + SUFFIX, c)
+        if m:
+            out.add(m.group(1))
+    return {c for c in out if len(c) >= 2}
+
+
+@lru_cache(maxsize=1)
+def _spine_index():
+    from collections import defaultdict
+
+    from mushaf_data.spine import words
+    order = list(words())
+    keys = [_key(words()[w]) for w in order]
+    idx = defaultdict(list)
+    for i, k in enumerate(keys):
+        for c in _cores(k):
+            idx[c].append(i)
+    return order, keys, idx
+
+
+def phrase_places(phrase: str) -> list[list[str]]:
+    """Every run of Ḥafṣ words, in one āyah's sūrah, whose words are the phrase's (`_same`, word by word)."""
+    order, keys, idx = _spine_index()
+    toks = [k for k in (_key(t) for t in phrase.split()) if k]
+    if not toks or max(map(len, toks)) < 2:
+        return []
+    j = max(range(len(toks)), key=lambda x: len(toks[x]))
+    starts = sorted({i - j for c in _cores(toks[j]) for i in idx.get(c, ())})
+    out = []
+    for s in starts:
+        if s < 0 or s + len(toks) > len(order):
+            continue
+        run = order[s:s + len(toks)]
+        if len({w.split(":")[0] for w in run}) == 1 and all(_same(t, keys[s + m]) for m, t in enumerate(toks)):
+            out.append(run)
+    return out
+
+
+def site_rows(r: dict) -> list[dict]:
+    """The row once per sūrah its sites name: {**r, sura, _site (the phrase), _ayat, _nth, _sites_of, _note}. A
+    phrase with no sūrah goes where the spine has it: the row's own sūrah first, else the one other sūrah that
+    has it (`_note` says so); a phrase found nowhere, or in several other sūrahs, stays in the row's sūrah."""
+    if r.get("where") != "listed":
+        return [r]
+    tg, _, _ = site_targets(r)
+    out: dict[int, dict] = {}
+    for t in tg:
+        s, note = t["sura"], None
+        if s is None:
+            runs = phrase_places(t["phrase"])
+            ss = sorted({int(run[0].split(":")[0]) for run in runs})
+            if r["sura"] in ss or not ss:
+                s = r["sura"]
+            elif len(ss) == 1:
+                s, note = ss[0], f"phrase in sūrah {ss[0]}"
+            else:
+                s, note = r["sura"], f"phrase in sūrahs {ss[:6]}"
+        x = out.setdefault(s, {**r, "sura": s, "_sites": [], "_from": r["sura"]})
+        x["_sites"].append({k: t[k] for k in ("phrase", "ayat", "nth", "count")})
+        if note:
+            x["_note"] = note
+    return list(out.values())
+
+
+def _quote_phrase(r: dict, sura: int) -> str | None:
+    """The words the row's quote gives just before naming `sura` (up to five, back to a comma, "هنا" or a bracket),
+    when the row's word is among them."""
+    for q in [str(r.get("quote") or "")] + [x["quote"] for x in _page_rows(r.get("book"), r.get("page"))
+                                             if x["words"] == r["words"] and x["quote"] != r.get("quote")]:
+        ph = _phrase_before(_MARKS.sub("", q), r, sura)
+        if ph:
+            return ph
+    return None
+
+
+def _page_rows(book, page) -> list[dict]:
+    """The page's rows (cached by the rows file read: the quotes of a statement's other rows)."""
+    k = (str(OUT), book, page)
+    if k not in _PAGES:
+        _PAGES[k] = rows(book, [page]) if book and page else []
+    return _PAGES[k]
+
+
+_PAGES: dict = {}
+
+
+def _phrase_before(q: str, r: dict, sura: int) -> str | None:
+    toks = [t for t in re.findall("[\u0621-\u064a\u0671]+|[،,.()\\[\\]]", q)]
+    for i, t in enumerate(toks):
+        if _sura_of(t) == sura and i and re.sub("^و", "", toks[i - 1]) in ("في", "فى", "سورة") or \
+                _sura_of(t) == sura and t[:1] in "ب" and t[1:3] == "ال":
+            j = i - 1 if re.sub("^و", "", toks[i - 1]) in ("في", "فى", "سورة") else i
+            k = j
+            while k > 0 and j - k < 5 and re.fullmatch("[\u0621-\u064a\u0671]+", toks[k - 1]) and toks[k - 1] not in ("هنا", "ههنا"):
+                k -= 1
+            ws = toks[k:j]
+            if any(_key(w) == _key(str(r["word"])) or w == str(r["word"]) for w in ws):
+                return " ".join(ws)
+    return None
+
+
+_LREF: dict[tuple, set | None] = {}
+
+
+def _listed_ref(r: dict) -> set | None:
+    """The forms (`_pattern`) of a listed row's word at its places in its own sūrah."""
+    from mushaf_data.spine import words
+    own = r.get("_from", r["sura"])
+    k = (r.get("book"), r.get("page"), r.get("row"), str(r["words"]), own)
+    if k not in _LREF:
+        orig = {x: v for x, v in r.items() if not x.startswith("_")} | {"sura": own}
+        c = next((c for c in site_rows(orig) if c["sura"] == own), None)
+        ps = (_pin(c, own) or listed_places(c, own)) if c else []
+        _LREF[k] = {_pattern(words()[w], str(r["word"])) for w in ps} or None
+    return _LREF[k]
+
+
+def listed_places(r: dict, sura: int) -> list[str]:
+    """A listed row's places in a sūrah: each of its sites there anchored on its own (the phrase's words, the
+    āyāt, the ordinal), the row's word the place."""
+    found: list[str] = []
+    for st in r.get("_sites") or [{"phrase": None, "ayat": [], "nth": None, "count": None}]:
+        phrase, alone = st["phrase"], False
+        if phrase is None and r.get("_from", r["sura"]) != sura:
+            # another sūrah's place: the words the quote gives before that sūrah's name ("فيكون طيراً بإذني في
+            # المائدة", wafi 235; "نِعِمَّا يَعِظُكُم بِهِ في النساء", idah 219), else the row's word alone
+            phrase = _quote_phrase(r, sura)
+            alone = phrase is None
+            phrase = phrase or str(r["word"])
+        elif phrase and not any(_key(t) == _key(str(r["word"])) or t == str(r["word"]) for t in phrase.split()):
+            # the site names the place by other words of the row ("أم من أسس" for بنيانه): the row's words after them
+            ws, last = str(r["words"]).split(), _key(phrase.split()[-1])
+            at = next((m for m, t in enumerate(ws) if _key(t) == last), None)
+            if at is not None:
+                phrase = " ".join([phrase, *ws[at + 1:]])
+        x = {**r, "_site": phrase, "_ayat": st["ayat"]}
+        if r.get("_from", r["sura"]) != sura and not st["ayat"]:
+            x["ayah"] = None  # the row's āyah is its first site's
+        ps = anchor(x, sura)
+
+        if alone and len(ps) > 1:  # the word alone: its form must be the one the row's own place has (نِعِمَّا, not أَنۡعَمَ)
+            ref = _listed_ref(r)
+            if ref:
+                from mushaf_data.spine import words
+                ps = [w for w in ps if _pattern(words()[w], str(r["word"])) in ref]
+        if st["nth"] is not None and ps:  # "الموضع الثاني", "المواضع الثلاثة الأخيرة"
+            k = st["count"] or 1
+            ps = (ps[-k:] if st["nth"] == -1 else ps[st["nth"]:st["nth"] + 1]) if len(ps) >= k and -len(ps) <= st["nth"] < len(ps) else []
+        found += [p for p in ps if p not in found]
+    return found
 
 
 def _pin(r: dict, sura: int | None = None) -> list[str] | None:
@@ -576,6 +991,98 @@ def usul_covers(slot: str, hafs: str, rawi: str, reading: str) -> str | None:
     return None
 
 
+EXCEPT = re.compile("(?:إلا|سوى|عدا|غير) ?(?:في )?(?:ال)?موضع (ال\\S+) (?:في|من|ب)(?: سورة)? ?(\\S+)")
+
+
+def except_places(r: dict, sura: int, ids: list[str]) -> list[str]:
+    """A row's places less the one its reading or quote excepts (wafi 231: Shuʿbah's ḍamm except al-Māʾidah's second)."""
+    for m in EXCEPT.finditer(_MARKS.sub("", f"{r.get('reading', '')} {r.get('quote', '')}")):
+        nth = next((n for n, pat in ORDINALS if re.fullmatch(pat, m.group(1))), None)
+        if nth is not None and _sura_of(m.group(2)) == sura and -len(ids) <= nth < len(ids):
+            gone = ids[nth]
+            return [w for w in ids if w != gone]
+    return ids
+
+
+def _ayah(w: str) -> int:
+    return int(w.split(":")[1])
+
+
+def sites_problems(allrows: list[dict], anchors: dict, pinned: set, sura: int) -> list[dict]:
+    """What a listed row's sites say that its places don't bear out: a site not read, a phrase found in another sūrah
+    (the row is placed there: said so), and fewer places than the count the row states ("في الموضعين", "الثلاثة")."""
+    out = []
+    for r in allrows:
+        if r["where"] != "listed":
+            continue
+        cite = f"{r['book']} {r['page']}"
+        tg, count, unread = site_targets({**r, "sura": r.get("_from", r["sura"])})
+        if unread and r.get("_from", r["sura"]) == sura:
+            out.append({"site_unread": r["words"], "sites": unread, "cite": cite})
+        if r.get("_note"):
+            out.append({"site_elsewhere": r["words"], "note": r["_note"], "places": anchors[id(r)][:6], "cite": cite})
+        if id(r) in pinned:
+            continue
+        said = max(count or 0, sum(1 for t in tg if t["phrase"]))
+        if not said:
+            continue
+        orig = {k: v for k, v in r.items() if not k.startswith("_")} | {"sura": r.get("_from", r["sura"])}
+        got = [w for c in site_rows(orig) for w in (_pin(c, c["sura"]) or listed_places(c, c["sura"]))]
+        if len(got) < said:
+            out.append({"listed_fewer": r["words"], "said": said, "got": got[:8], "sites": r.get("sites"), "cite": cite})
+    return out
+
+
+def order_window(allrows: list[dict], anchors: dict, infos: dict, pinned: set, sura: int, settled: set = frozenset()) -> list[dict]:
+    """The books comment in the muṣḥaf's order: a chapter's row "here" with no āyah whose words fit several places, or
+    whose best place lies outside the āyāt of the rows before and after it on the page, takes the one place of its
+    word between them (wafi 269 تذكرون: 7:3, not 7:57 or 7:201; wafi 275 وتغفر لنا: 7:149, not 7:23). Changes `anchors`;
+    returns what it did (`by_order`) and a row whose one place lies outside its neighbours (`out_of_order`, not moved).
+    `settled`: rows placed by the other rows of their quote, left as they are."""
+    from .farsh_class import CHAPTERS
+    chap = CHAPTERS.get(f"{sura:03d}", {})
+    seq = sorted((r for r in allrows if r.get("row") is not None and r["where"] == "here" and r.get("_from", r["sura"]) == sura
+                  and r["page"] in chap.get(r["book"], ())), key=lambda r: (r["book"], r["page"], r["row"]))
+    fixed = {id(r): _ayah(anchors[id(r)][0]) for r in seq if len(anchors[id(r)]) == 1}
+    out = []
+    for k, r in enumerate(seq):
+        if id(r) in pinned or r.get("ayah") or (id(r) in settled and len(anchors[id(r)]) == 1):
+            continue
+        ids = anchors[id(r)]
+        cands = (infos.get(id(r)) or {}).get("cands") or ids
+        before = [fixed[id(x)] for x in seq[:k] if x["book"] == r["book"] and id(x) in fixed and x["quote"] != r["quote"]]
+        after = [fixed[id(x)] for x in seq[k + 1:] if x["book"] == r["book"] and id(x) in fixed and x["quote"] != r["quote"]]
+        lo, hi = (before[-1] if before else 0), (after[0] if after else 10 ** 4)
+        if lo > hi:
+            continue  # the neighbours themselves out of order: nothing to go by
+        inside = [w for w in cands if lo <= _ayah(w) <= hi]
+        cite = f"{r['book']} {r['page']}"
+        if len(ids) > 1 and len(inside) == 1:
+            anchors[id(r)] = inside
+            out.append({"by_order": r["words"], "chosen": inside[0], "over": [w for w in ids if w != inside[0]][:6], "cite": cite})
+        elif len(ids) == 1 and not lo <= _ayah(ids[0]) <= hi and id(r) not in settled:
+            # reported, not moved: a page's rows are not always in the muṣḥaf's order (idah 254: 6:145, then 6:139)
+            out.append({"out_of_order": r["words"], "place": ids[0], "between": [lo, hi],
+                        "others": [w for w in inside if w != ids[0]][:4], "cite": cite})
+    return out
+
+
+def pending(built: set[int] | None = None) -> list[dict]:
+    """Listed rows naming a sūrah whose farsh is not built yet (no data/farsh_books/SSS.yaml): applied when it is."""
+    from mushaf_data.paths import DATA
+    if built is None:
+        built = {int(f.stem) for f in (DATA / "farsh_books").glob("*.yaml")}
+    out = []
+    for slug in ("wafi", "idah"):
+        for r in rows(slug, all_pages(slug)):
+            if r["where"] != "listed":
+                continue
+            later = sorted({c["sura"] for c in site_rows(r)} - built)
+            if later:
+                out.append({"words": r["words"], "readers": r["readers"], "suras": later, "cite": f"{slug} {r['page']}"})
+    return out
+
+
 def all_pages(slug: str) -> list[int]:
     return sorted(int(f.stem[1:]) for f in (OUT / slug).glob("p*.json"))
 
@@ -613,22 +1120,51 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
         problems.append({"imala_word": "التوراة", "rows": len(imala_words), "cite": "wafi 230",
                          "note": "imālah, not farsh; data/usul/imala.yaml lacks the fourteen's"})
     every = [r for r in every if not any(r is x for x in imala_words)]
+    every = [x for r in every for x in site_rows(r)]  # a listed row in every sūrah its sites name
     allrows = [r for r in every if r["sura"] == sura]
     general = [r for r in every if r["where"] == "all" and r["sura"] != sura]  # its sūrah: the first the book names
     pinned = {id(r) for r in allrows if _pin(r, sura)}  # placed by hand: never ambiguous
-    anchors = {id(r): _pin(r, sura) or anchor(r, sura) for r in allrows}
+    infos: dict[int, dict] = {}
+
+    def place(r: dict) -> list[str]:
+        if p := _pin(r, sura):
+            return p
+        if r["where"] == "listed":
+            return listed_places(r, sura)
+        out, infos[id(r)] = anchor_full(r, sura)
+        return out
+    anchors = {id(r): place(r) for r in allrows}
     order_ids = list(h)
     nxt = {w: h[order_ids[i + 1]] for i, w in enumerate(order_ids[:-1])}
     # a row whose words fit several places takes the one nearest the rows that share its quote
     # (وتحشرون with ستغلبون at 3:12; وبالكتاب with وبالزبر at 3:184)
     order = {w: i for i, w in enumerate(h)}
+    first, settled = dict(anchors), set()
     for r in allrows:
         ids = anchors[id(r)]
-        if r["where"] == "here" and len(ids) > 1 and id(r) not in pinned:
-            mates = [anchors[id(x)][0] for x in allrows if x is not r and x["quote"] == r["quote"]
-                     and len(anchors[id(x)]) == 1]
-            if mates:
+        if r["where"] == "here" and id(r) not in pinned and (len(ids) > 1 or len(infos.get(id(r), {}).get("cands") or []) > 1):
+            mates = [first[id(x)][0] for x in allrows if x is not r and x["quote"] == r["quote"]
+                     and len(first[id(x)]) == 1 and x["words"] != r["words"]]
+            if mates and len(ids) > 1:
                 anchors[id(r)] = [min(ids, key=lambda w: min(abs(order[w] - order[m]) for m in mates))]
+                settled.add(id(r))
+            elif mates and ids and r.get("ayah") is None and _ayah(ids[0]) not in {_ayah(m) for m in mates}:
+                # one place, not in the āyah of the rows of its quote, while a place of its word there matches the
+                # book's words letter for letter more closely (wafi 275 "لئن لم ترحمنا ربنا وتغفر لنا": وتغفر is
+                # 7:149's وَيَغۡفِرۡ, not 7:23's تَغۡفِرۡ); a row that names another place of the quote stays (wafi 277's
+                # أن تقولوا 7:172 beside أو تقولوا 7:173)
+                q = infos[id(r)]["q"]
+                near = [w for w in infos[id(r)]["cands"] if _ayah(w) in {_ayah(m) for m in mates}
+                        and w.split(":")[0] == mates[0].split(":")[0] and q.get(w, 0) > q.get(ids[0], 0)]
+                if len(near) == 1:
+                    problems.append({"by_quote": r["words"], "chosen": near[0], "over": ids, "cite": f"{r['book']} {r['page']}"})
+                    anchors[id(r)] = near
+                    settled.add(id(r))
+    problems += sites_problems(allrows, anchors, pinned, sura)
+    problems += order_window(allrows, anchors, infos, pinned, sura, settled)
+    for r in allrows:
+        if (fd := infos.get(id(r), {}).get("forms_differ")):
+            problems.append({"forms_differ": r["words"], "forms": fd, "places": anchors[id(r)][:8], "cite": f"{r['book']} {r['page']}"})
     for r in allrows:
         ids = anchors[id(r)]
         if not ids:  # the row's own sūrah: a row "here", listed or "wherever it occurs" must have a place in it
@@ -639,10 +1175,18 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
             problems.append(p)
             continue
         if r["where"] == "here" and len(ids) > 1 and id(r) not in pinned:
+            # the places whose word keeps the book's ending (لفتحنا: 7:96's لَفَتَحۡنَا, not 7:89's ٱفۡتَحۡ)
+            word = next((t for t in str(r["words"]).split() if t == str(r["word"])), str(r["word"]))
+            ends = [w for w in ids if _ends_ok(word, h[w]) and _key(h[w]).endswith(_key(word))]
+            if len(ends) == 1:
+                problems.append({"by_form": r["words"], "chosen": ends[0], "over": [w for w in ids if w != ends[0]][:6],
+                                 "cite": f"{r['book']} {r['page']}"})
+                ids = anchors[id(r)] = ends
+        if r["where"] == "here" and len(ids) > 1 and id(r) not in pinned:
             problems.append({"ambiguous": r["words"], "places": ids[:6], "cite": f"{r['book']} {r['page']}"})
             continue  # which place it speaks of is unclear: not anchored
         if r["where"] != "here":
-            ids = [w for w in ids if before_ok(r["reading"], nxt.get(w, "")) and prefix_ok(r["reading"], h[w])]
+            ids = [w for w in except_places(r, sura, ids) if before_ok(r["reading"], nxt.get(w, "")) and prefix_ok(r["reading"], h[w])]
             if not ids:  # every place fails the reading's own condition (a hamzah after, a prefix)
                 problems.append({f"unplaced_{r['where']}_condition": r["words"], "readers": r["readers"],
                                  "cite": f"{r['book']} {r['page']}"})
@@ -678,7 +1222,11 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
         if re.search("السكت|بسكت", r["reading"]):
             continue  # the sakt of the opening letters is uṣūl (sakt_huruf), not farsh
         t = topics(r["reading"])
-        for w in _pin(r, sura) or anchor({**r, "ayah": None}, sura):
+        gp, ginfo = (_pin(r, sura), {}) if _pin(r, sura) else anchor_full({**r, "ayah": None}, sura)
+        if ginfo.get("forms_differ"):
+            problems.append({"forms_differ": r["words"], "forms": ginfo["forms_differ"], "places": gp[:8],
+                             "cite": f"{r['book']} {r['page']}"})
+        for w in except_places(r, sura, gp):
             if not (before_ok(r["reading"], nxt.get(w, "")) and prefix_ok(r["reading"], h[w])):
                 continue
             # the sūrah's own rows win for the readers they name about the same thing (ينزل's

@@ -608,23 +608,18 @@
     cite: wafi 282
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-- place: ['9:70:12', '9:114:4', '9:114:20']
-  words: إِبۡرَٰهِيمَ إِبۡرَٰهِيمَ إِبۡرَٰهِيمَ
-  where: listed
+- place: ['9:70:12']
+  words: إِبۡرَٰهِيمَ
+  where: all
   options:
-  - readers: [hisham]
-    khulf: []
-    reading: بفتح الهاء وألف بعدها
-    cite: wafi 210
-    book: wafi
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بكسر الهاء وياء ساكنة بعدها
     cite: wafi 210
     book: wafi
     recurs: true
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    implied: [ibn_dhakwan]
+    implied: [hisham, ibn_dhakwan]
     base: true
 - place: ['9:70:17']
   words: رُسُلُهُم
@@ -996,6 +991,34 @@
     book: wafi
     recurs: true
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['9:114:4', '9:114:20']
+  words: إِبۡرَٰهِيمَ إِبۡرَٰهِيمَ
+  where: listed
+  options:
+  - readers: [hisham]
+    khulf: []
+    reading: بفتح الهاء وألف بعدها
+    cite: wafi 210
+    book: wafi
+  - readers: [ibn_dhakwan]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: wafi 210
+    from: implied
+    base: true
+- place: ['9:114:4', '9:114:20']
+  words: إِبۡرَٰهِيمَ إِبۡرَٰهِيمَ
+  where: all
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر الهاء وياء ساكنة بعدها
+    cite: wafi 210
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    implied: [ibn_dhakwan]
     base: true
 - place: ['9:117:12']
   words: ٱلۡعُسۡرَةِ

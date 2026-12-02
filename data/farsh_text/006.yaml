@@ -2678,11 +2678,9 @@
     readers:
     - qalun
     - warsh
-    - ibn_wardan
-    - ibn_jammaz
     from:
     - '006#66 wafi 204: بالهمز'
-    note: Hamzah (on the line) after the yāʾ, kasratayn; no shaddah.
+    note: Hamzah (on the line) after the yāʾ, kasratayn; no shaddah.; Abū Jaʿfar moved to the yāʾ (idah 115; al-Budūr), text of the written case
   - text: نَبِيٍّ
     readers:
     - bazzi
@@ -2697,13 +2695,17 @@
     - khallad
     - abul_harith
     - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
     - ruways
     - rawh
     - ishaq
     - idris
     base: true
     from:
+    - '006#66 idah 115: بإبدال الهمزة ياء مع الإدغام'
     - '006#66 wafi 204: بإبدال الهمزة ياء مع الإدغام'
+    note: Abū Jaʿfar moved to the yāʾ (idah 115; al-Budūr), text of the written case
 6:114:5:
   hafs: وَهُوَ
   case: k383

@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
+Last updated 2026-12-02 (a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
 1-6 rebuilt: KFGQPC 152,317; before that the farsh plan changed: the books are the farsh of record for 7-114, al-Futūḥ's
@@ -128,6 +128,12 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   6. al-Futūḥ's rows are a test only: `checks.futuh.readings` stays; **`checks/futuh/fill.py` and
      `checks/futuh/farsh_futuh.py` are frozen** (no new work; `strict_same` moved to `checks/futuh/farsh_text.py`, re-exported);
      **`data/farsh_futuh/` (sūrahs 7-9) is provisional** and is deleted when the books reach those sūrahs.
+- **al-Budūr is a targeted third reading per batch, not extracted in full (Eisa, 2026-12-02).** Every batch looks it up for
+  the footnote pilot's differing places and the places only the books state: `checks.budur_lookup` finds the sentences (no
+  model call), a Sonnet reader (`pipeline/prompt_budur.md`, al-Budūr's terms page first) gives each a verdict in
+  `pipeline/out/budur_verdicts/`, and `pipeline.batch --after` sorts them: al-Budūr with the books (settled without Eisa),
+  with the footnote against the books (to Eisa, with the three pages), something else or not found (to the auditor). No
+  reading changes on the strength of this stage alone.
 - ~~al-Futūḥ first for sūrahs 7-114 (Eisa, 2026-11-28).~~ **Superseded 2026-12-01** (above). It said: the three-book batches
   cost too much (~2.4M Sonnet tokens for 4-6; ~15M at that rate for the rest), so farsh for 7-114 would come from al-Futūḥ's
   rows and footnotes with labels filled by the engine's uṣūl, the books searched only where it disagrees. Still true from it:
@@ -149,6 +155,58 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **A farsh batch made mechanical (2026-12-02, after batch 1; uncommitted for the auditor).** `python3 -m pipeline.batch`
+  (validate, combine, the gate, the text fill; `--after`: text check and build, coverage, pilot, KFGQPC), timed, one report.
+  `pipeline.farsh_books` now places a listed row in every sūrah its sites name (a phrase site found from the spine; rows for
+  sūrahs not built yet listed by `pending`), checks a stated count, holds a general row to its word's own form (ending, the
+  letters of a short word, the vowels of the quoted place, the article), chooses among a row's places by the page's order,
+  the quote's other rows and the word's ending, and reads "إلا الموضع الثاني في …". Tests: tests/test_farsh_placement.py.
+  **Replay of batch 1** (rows as the readers wrote them, batch 1's table entries stripped): of its errors and the 5 losses,
+  placed by the code alone: the 14 placement errors and 7:35, 8:17, 8:42; reported by name: 9:64 and 9:117 (gate short
+  list; their FORMS stay), the unanchorable rows 7:69, 7:98, 7:141, 7:188 (idah 264), 8:42 حيّ (their PINS stay); still
+  silent: Qunbul's kasr only at 8:9 (wafi 278), a row fix of the reading, not placement. Batch 1's other hand fixes are
+  gone (38 of 40 FORMS, 7 of 12 PINS, both EXTRA rows; removing them changes no place of 1-9). The gate on batch 1's
+  first table lists 16 places only al-Futūḥ states, the five losses among them; through `pipeline.batch` the replay needs
+  80 s to the writers, 12 combine lines and 8 places to read, 76 writer cases (batch 1: 115).
+  **Text fill** (`pipeline.farsh_text fill`): of the 115 cases batch 1 sent to writers, 47 now come identical from a written
+  case of the same word and readings (18), al-Futūḥ (19) or two measured rules (10, `pipeline/farsh_ops.py`: mudāriʿ letter
+  52/52, one letter's vowel 83/84 against all 681 written cases); 1 differs and is listed (7:149:13, the garbled bracket).
+  **data/farsh_books and data/farsh_text are unchanged.** Rebuilt with the new code, 23 slots of 1-9 differ; none was
+  written. Bookkeeping only (no rāwī moves): the صراط entries, 6:122, 7:161, 8:37. **Would change a reading, for Eisa**
+  (each read in its row): 3:23:13 ليحكم Abū Jaʿfar (idah 214 names Āl ʿImrān 23); 3:140:7, 3:172:9 قرح (wafi 238's
+  phrase sites); 5:3:3 الميتة Abū Jaʿfar (idah 205 names al-Māʾidah); 6:138:11 بزعمهم al-Kisāʾī (wafi 266's
+  second site); 6:163:6 وأنا (wafi 222, known); 3:27 الميت Ruways/Rawḥ lose the takhfīf (idah 205: the indefinite only);
+  6:141:11 أكله Abū Jaʿfar ḍamm → his aṣl's iskān (idah 210 speaks of the word with the feminine pronoun only). Not placed and not in the data: wafi 245 al-Kisāʾī's kasr at
+  ٱلۡمُحۡصَنَٰتِ 4:25 ×2, 5:5 ×2 (read the page). Found by the gate, not farsh: 7:111 أرجه for Abū ʿAmr is in
+  data/usul (silah_ha, ibdal_sakin; wafi 71) but the engine doesn't give it (an engine gap). Details:
+  side-session notes `batch-mechanical.md`. `checks.budur_lookup` (now a required stage, Decisions): right sentence on top for 9 of the
+  pilot's 13 differing places and 15 of the 52 books-only ones (hand-checked). `data/farsh_futuh/` deleted with
+  `checks/futuh/farsh_kfgqpc.py` and its test (nothing else read it).
+
+  **The al-Budūr stage on batch 1 (two Sonnet readers, 308,227 tokens; verdicts pipeline/out/budur_verdicts/7-8-9.json).**
+  The acceptance places agree with the books: 8:11 (budur 129), 9:107 (budur 139), 9:128 (judged at budur 141, al-Tawbah's
+  own statement at 9:117, which 9:128 refers back to; the tool also finds budur 42 at 2:143). After the audit's follow-ups
+  (below) the 7-9 places sort into: confirmed 31, to Eisa 0, uṣūl not farsh 3 (7:81 إنكم and 7:113 إن, the two hamzahs'
+  idkhāl / tas-hīl; 7:193 يتبعوكم, the ṣilah of the mīm), to the auditor 2 (not found: 7:157 يأمرهم, 7:178 فهو), no difference
+  at the place 27 (every rāwī has the base text: later هو / هي and two others; not sent to the reader).
+- **Fixed from the page after the audit (2026-12-02):** **9:70:12 إبراهيم**: Hishām's long form in al-Tawbah is the last two only
+  (wafi 210, read on the page; budur 141 the same), so 9:70 has no farsh entry now (all twenty the yāʾ form) and 9:114 ×2 keeps
+  his; the placement code reads the row's "last two" site (`site_targets`' ordinals with a count); al-Nisāʾ's 4:54 and al-Anʿām's
+  earlier places are unchanged (the yāʾ form). **نبي / أنبياء for Abū Jaʿfar** at 2:91:24, 3:146:3, 6:112:4, 7:94:6: the yāʾ
+  (idah 115: his ibdāl in the النبيء family; al-Budūr gives Nāfiʿ alone the hamz at each: budur 36, 71, 109, 120), `EXTRA`
+  rows citing idah 115; the books' table had given him his aṣl's hamz. The open idah 115 item is closed. data/farsh_books
+  002, 003, 006, 007, 009 changed at these slots only (spliced from the new code's entries); data/farsh_text rebuilt (cases
+  carried by signature; the five changed cases derived from their written texts, no writer; the `from` refs of later entries
+  in those sūrahs renumber).
+
+- **Settled from al-Budūr (2026-12-02; were under "Waits on Eisa")**: where al-Īḍāḥ is silent the books give the Durrah rāwī his
+  aṣl (idah 226) and al-Futūḥ's footnote put him with "والباقون"; al-Budūr sides with the books each time, read on the page:
+  **8:11 وينزل** Yaʿqūb takhfīf (budur 129: Ibn Kathīr and both Baṣrīs; aṣl wafi 206; v2 p311 fn 1 had tashdīd), **9:107
+  والذين** Abū Jaʿfar without the wāw (budur 139: both Madanīs and Ibn ʿĀmir; wafi 283; v2 p417 fn 1 had it), **رءوف 9:117,
+  9:128** Yaʿqūb qaṣr (budur 42 at 2:143, stated once, both Baṣrīs; wafi 211; v2 p434 fn 1 had madd; the same at
+  2:143, 2:207). The data follows the books, unchanged. (Pages are tools/book.py's TXT pages, the numbering data/farsh cites;
+  batch 1's notes gave them as 130, 140 and 43, one higher.) Found again by `checks.budur_lookup` on each place.
 
 - **The farsh of sūrahs 7-9 from the books (2026-12-02, first batch of step 2; uncommitted for the auditor).** Pages: al-Wāfī
   269-284 (al-Aʿrāf 269-278, al-Anfāl 278-281, al-Tawbah 281-284; p269 was extracted with al-Anʿām), al-Īḍāḥ 257-274
@@ -175,7 +233,7 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
     **Footnote pilot** (`build/footnote_pilot_7-8-9.md`, triage `build/footnote_pilot_triage_7-8-9.md`): both state 169 places,
     agree 1,530 + 1,392 from a described group, differ 46 → **38 pairs at 13 places**: 3 table errors fixed (above), 1 footnote
     wrong (7:169 تعقلون, idah 245 names al-Aʿrāf for Yaʿqūb), 3 Durrah aṣl against the footnote (for Eisa, below), the rest
-    text-can't-show (tas-hīl, the small sīn of بصطة, al-Bazzī's tāʾ), the pilot's limits and 7:94 (idah 115, open).
+    text-can't-show (tas-hīl, the small sīn of بصطة, al-Bazzī's tāʾ), the pilot's limits and 7:94 (idah 115; settled 2026-12-02, below).
     **KFGQPC 7-9** (`checks.api --surah 7 8 9`): **55,448 → 55,813 / 56,418 (98.9%)**; agree / differ per rāwī: Ḥafṣ 7,051 / 1,
     Shuʿbah 7,046 / 6, al-Dūrī 7,003 / 49, Qunbul 6,967 / 86, al-Bazzī 6,964 / 89, Qālūn 6,957 / 95, al-Sūsī 6,934 / 118, Warsh
     6,891 / 161. At farsh slots 32 differences, no data error left (three fixed: 7:142 the dropped wāw of وَوَعَدۡنَا, 7:201 طَيۡفٞ,
@@ -347,11 +405,7 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Waits on Eisa
 
-- **From sūrahs 7-9 (2026-12-02)**: al-Īḍāḥ says nothing, so the books give the Durrah rāwī his aṣl (idah 226); al-Futūḥ's
-  footnote puts him with "والباقون": **8:11 وينزل** Yaʿqūb (aṣl takhfīf, wafi 206; v2 p311 fn 1 tashdīd; idah's only ينزل
-  statement is al-Naḥl's, idah 290 fn 2), **9:107 والذين** Abū Jaʿfar (aṣl without the wāw, wafi 283; v2 p417 fn 1 with it),
-  **9:128 / 9:117 رءوف** Yaʿqūb (aṣl qaṣr, wafi 211; v2 p434 fn 1 madd; the same at 2:143, 2:207). The data follows the books.
-  **7:169 تعقلون** Yaʿqūb: idah 245 gives him the tāʾ "في الأعراف [١٦٩]"; v2 p285 fn 1 the yāʾ (data follows idah 245).
+- **From sūrahs 7-9 (2026-12-02)**: **7:169 تعقلون** Yaʿqūb: idah 245 gives him the tāʾ "في الأعراف [١٦٩]"; v2 p285 fn 1 the yāʾ (data follows idah 245).
   Judgement calls to look at: **7:49 لا خوف عليكم** for Yaʿqūb — idah 194 quotes "لا خوف عليهم حيث وقع"; the data takes every
   لا خوف (al-Futūḥ v2 p207 r12 gives him the fatḥ there); **8:9 مردفين** Qunbul kasr only (wafi 278 says his fatḥ is not
   relied on); **9:117 العسرة** for Abū Jaʿfar from idah 46 ("معرفين … أم منكرين نحو ذو عسرة"). idah 266 fn 3 (Khalaf's and
@@ -377,7 +431,7 @@ entries) unless given here.
   rebuilt text gives وعدنا to Ibn ʿĀmir and ʿĀṣim; read as a structure of the box, not a reading.
 - From 1-3: يطهرن 2:222 (Isḥāq / Idrīs), ترجع 2:210, خطوات 2:208 (Khalaf ʿan Ḥamzah), 3:195 قاتلوا /
   قتلوا, نغفر 2:58.
-- From 1-6: idah 115 النبي without the article (نبي 3:146, أنبياء 2:91, نبي 6:112 for Abū Jaʿfar); the 54
+- From 1-6: the 54
   flagged listed entries (`python3 -m pipeline.anchor --flags`); ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48
   يقبل; the spelling of Nāfiʿ's hamz where the book says only "بالهمز"; idah 232 fn 3 (4:34 حفظ الله);
   wafi 240 يحزن (6:33; al-Futūḥ's 5:41 footnote prints Nāfiʿ's word for "والباقون" too, a slip its
@@ -404,21 +458,27 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
    data/usul/imala.yaml; the engine's hamz_mufrad (جزءا 2:260, النبيء); Nāfiʿ's طائرا spelt as KFGQPC (3:49:21, 5:110:37 still
    counted as differing on the dagger alif).
 2. **The remaining farsh chapters of al-Wāfī (pp. 285-383) and al-Īḍāḥ (pp. 275-395)** (7-9 done 2026-12-02; al-Wāfī
-   p284 and al-Īḍāḥ p274 already hold Yūnus's first rows), one session per batch of sūrahs,
-   with the existing pipeline and prompts (`pipeline/prompt_farsh.md`; `pipeline.farsh_books`; `pipeline.farsh_text`).
-   Per batch: anchor (and read `combine`'s problems), `python3 -m pipeline.coverage --pages A-B`, `python3 -m
-   checks.futuh.footnote_pilot --surah …`, then the vowel-aware KFGQPC check (`python3 -m checks.api --surah …`).
-   al-Budūr only where the two books disagree (`tools/book.py budur -s`). Settled without Eisa where footnote and books
-   agree; the rest to him with both pages; al-Wāfī wins a disagreement until he rules.
-   Before the next batch (learnt on 7-9): `combine` should place a listed row in every sūrah its `sites` name and report a
-   listed row placed at fewer places than it lists (both found by hand here); the readers should set `sura` per site when a
-   statement spans sūrahs (several did, several didn't); compare the batch with the provisional al-Futūḥ data and run
-   `checks.farsh --books` before the writers, since they found most of the table errors; and the option-text fill
-   (al-Futūḥ's bracket where its groups are the books') belongs in `pipeline.farsh_text` (the session's script is in the
-   side-session notes) with its carry-over by signature.
-3. **Option text** (`data/farsh_text`): the footnote's bracketed word where footnote and books agree; a Sonnet writer only
-   where no footnote gives the word. Every group has letters (`pipeline/prompt_farsh_text.md`: a feature for ishmām and
-   ikhtilās, `wanted` where a letter can't be told); `python3 -m pipeline.farsh_text validate` rejects a null text. The books reached 7-9 on 2026-12-02: `data/farsh_futuh/` can go.
+   p284 and al-Īḍāḥ p274 already hold Yūnus's first rows), one session per batch of sūrahs. **The procedure (2026-12-02):**
+   1. Add the batch's chapters to `pipeline/farsh_class.CHAPTERS`; pack the pages (`pipeline/work/{wafi,idah}`, as wafi p269
+      was) and start the Sonnet readers (`pipeline/prompt_farsh.md`, 7-9 pages each; `python3 -m pipeline.batch --surah N …`
+      lists the pages that still lack rows). Readers set `sura` per site when a statement spans sūrahs.
+   2. `python3 -m pipeline.batch --surah N …`: validate, combine (writes data/farsh_books), the gate, the text fill. Read
+      `build/batch_N.md`: combine's lines to read (a row placed nowhere, two places for one row, fewer places than it counts,
+      a site not read …), the gate's short list of places only al-Futūḥ states (possible lost farsh; the uṣūl ones are
+      labelled by the engine and listed apart), coverage, KFGQPC against the table. Fix from the page (a row fix in
+      pipeline/out, or `PINS` / `FORMS` / `EXTRA` only for what a row's words can't say), rerun.
+   3. The writers: the cases `pipeline.batch` lists, one Sonnet writer per `pipeline/work/farsh_text/batch_NN.md`
+      (`pipeline/prompt_farsh_text.md`).
+   4. `python3 -m pipeline.batch --surah N … --after`: text check and build, coverage, the pilot, KFGQPC on the batch and on
+      1-6 (unchanged), and al-Budūr: the first `--after` writes `pipeline/work/budur/<label>.md`; one Sonnet reader
+      (`pipeline/prompt_budur.md`) writes `pipeline/out/budur_verdicts/<label>.json`; the second `--after` sorts the verdicts
+      (confirmed / to Eisa with the three pages / to the auditor). Settled without Eisa where footnote and books agree or
+      al-Budūr confirms the books; al-Wāfī wins a disagreement until he rules.
+   Listed rows naming a sūrah not yet built are applied when it is (`pipeline.farsh_books.pending`, in the gate's report).
+3. **Option text** (`data/farsh_text`): `pipeline.farsh_text fill` (a written text for the same word and readings, al-Futūḥ's
+   brackets, two measured rules in `pipeline/farsh_ops.py`); a Sonnet writer for the rest. Every group has letters
+   (`pipeline/prompt_farsh_text.md`: a feature for ishmām and ikhtilās, `wanted` where a letter can't be told);
+   `python3 -m pipeline.farsh_text validate` rejects a null text. `data/farsh_futuh/` was deleted on 2026-12-02.
 4. **The engine's gaps** (each moves KFGQPC differences and the row test's `maybe` / "no row" to sure; measure with
    `checks.api` and `fill_check` on 1-6): not yet in the engine are hāʾ al-sakt, al-Kisāʾī's hāʾ al-taʾnīth at a stop
    (`imala_ha_tanith`), `idgham_saghir`, the yāʾāt al-zawāʾid, the general (unlisted) yāʾāt al-iḍāfah, and the print
