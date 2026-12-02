@@ -3869,22 +3869,6 @@ listed:
   places:
   - '36:1:1'
 - words:
-  - التوراة
-  case: named words with no general rule (the rows give per-rāwī readings only)
-  ruwat:
-    ishaq:
-    - imala
-    idris:
-    - imala
-  cite:
-  - idah 142
-  anchor: none
-  unanchored:
-  - التوراة
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
-- words:
   - الرؤيا
   case: named words with no general rule (the rows give per-rāwī readings only)
   ruwat:
@@ -3918,6 +3902,76 @@ listed:
   - '12:5:5'
   - '12:43:20'
   - 12:100:12
+- words:
+  - التورىة
+  case: named words with no general rule (the rows give per-rāwī readings only)
+  ruwat:
+    qalun:
+    - fath
+    - taqlil
+    warsh:
+    - taqlil
+    bazzi:
+    - fath
+    qunbul:
+    - fath
+    duri_abuamr:
+    - imala
+    susi:
+    - imala
+    hisham:
+    - fath
+    ibn_dhakwan:
+    - imala
+    shuba:
+    - fath
+    hafs:
+    - fath
+    khalaf_an_hamzah:
+    - taqlil
+    khallad:
+    - taqlil
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ibn_wardan:
+    - fath
+    ibn_jammaz:
+    - fath
+    ruways:
+    - fath
+    rawh:
+    - fath
+    ishaq:
+    - imala
+    idris:
+    - imala
+  cite:
+  - wafi 230
+  - idah 142
+  - idah 143
+  - idah 144
+  anchor: all
+  places:
+  - '3:3:10'
+  - '3:48:4'
+  - '3:50:6'
+  - 3:65:9
+  - 3:93:17
+  - 3:93:20
+  - '5:43:4'
+  - '5:44:3'
+  - '5:46:12'
+  - '5:46:23'
+  - 5:66:4
+  - 5:68:9
+  - 5:110:25
+  - 7:157:11
+  - 9:111:21
+  - '48:29:28'
+  - '61:6:17'
+  - '62:5:4'
 filled_notes:
 - 'Words excluded from a rule by the book with no reading of their own in the rows: الحياة مناة (wafi 140), همساً ضنكا نسفاً علماً ظلماً عزماً
   (wafi 146), أجاءها أزاغ (wafi 150), تراءت الفئتان (wafi 147), ونمارق الحواريين تمار (wafi 151).'

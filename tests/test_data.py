@@ -45,7 +45,8 @@ class Profiles(unittest.TestCase):
             profiles.load(_write(self.raw))
 
     def test_place_wujuh_name_real_ruwat_and_categories(self):
-        cats = set(self.raw["categories"])
+        from mushaf_data.usul import WUJUH
+        cats = set(self.raw["categories"]) | set(WUJUH)  # (the API reads a place entry by engine category: hamzatayn_kal_kasr)
         for e in profiles.place_wujuh():
             self.assertIn(e["rawi"], RUWAT)
             self.assertIn(e["category"], cats)

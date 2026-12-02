@@ -20,6 +20,7 @@ knows are kept. The engine still reads data/profiles.yaml; tests hold the two to
 from __future__ import annotations
 
 import copy
+import re
 from functools import lru_cache
 
 from . import yamlio
@@ -27,7 +28,7 @@ from . import yamlio
 from .paths import DATA
 from .cases import SUBCATS
 from .ruwat import RUWAT
-from .usul import ILTIQA, WUJUH, YA_IDAFA
+from .usul import HAMZATAYN_KAL, ILTIQA, WUJUH, YA_IDAFA
 
 DIR = DATA / "usul"
 CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; Warsh's condition for the rāʾ
@@ -35,10 +36,13 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
+ENGINE_ONLY = {"imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0),
+               "hamz_mufrad_fa_damm": ("hamz_mufrad", 0), "hamz_mufrad_listed": ("hamz_mufrad", 0),  # the named words' case; its listed entry gives every rāwī at each place
+               "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
                "ha_jam_sakin_yaa": ("ha_mim_jam", 4), "ha_jam_sakin_kasra": ("ha_mim_jam", 5), "mim_jam_sakin": ("ha_mim_jam", 3),
                **{c: ("ya_idafa", k) for k, c in enumerate(YA_IDAFA)},
-               **{c: ("iltiqa_sakinayn", k) for k, c in enumerate(ILTIQA)}}
+               **{c: ("iltiqa_sakinayn", k) for k, c in enumerate(ILTIQA)},
+               **{c: ("hamzatayn_kalimatayn_" + ("muttafiq" if "_d" not in c else "mukhtalif"), k) for c, k in HAMZATAYN_KAL.items()}}
 
 
 @lru_cache(maxsize=1)
@@ -185,8 +189,50 @@ def _ya_places() -> dict[str, list[str]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _saghir_word_places() -> set[str]:
+    """The slots of idgham_saghir's named one-word entries (wafi 136-137, idah 130-133: أخذتم، اتخذتم، لبثت، أورثتموها، عذت،
+    فنبذتها): a letter merging into the tāʾ of the same word. Only these are an engine category so far; the idghām across two
+    words is not modelled (STATUS)."""
+    named = next(str(c["case"]) for c in tables()["idgham_saghir"]["cases"] if str(c["case"]).startswith("named words"))
+    out = set()
+    for e in tables()["idgham_saghir"].get("listed") or []:
+        if e.get("case") == named and all(" " not in str(w) for w in e.get("words") or []):
+            out |= set(e.get("places") or [])
+    return out
+
+
+@lru_cache(maxsize=1)
+def _silah_listed_places() -> set[str]:
+    """The pronoun-hāʾ words of silah_ha's listed entries for the hāʾ between two mutaḥarriks (يؤده، نوله، نصله، نؤته، فألقه، يتقه،
+    يرضه، يأته، يره، أرجه، بيده، ترزقانه، أهله: wafi 69-71, idah 71-79): the word of each anchored phrase that ends in the hāʾ."""
+    from .spine import words
+    w = words()
+    first = str(tables()["silah_ha"]["cases"][0]["case"])
+    out = set()
+    for e in tables()["silah_ha"].get("listed") or []:
+        if first.startswith(str(e.get("case") or "-")):
+            out |= {p for p in e.get("places") or [] if re.search("\u0647[\u064b-\u065f\u06d6-\u06ed\u06e5\u06e6]*$", w.get(p, ""))}
+    return out
+
+
+@lru_cache(maxsize=1)
+def _hamz_mufrad_places() -> set[str]:
+    """The words of hamz_mufrad's listed entries that carry a hamzah in Ḥafṣ's text (لئلا، النسيء، جزءا، مائة …; wafi 99-103,
+    idah 104-115). The النبيء family has none in his text (his reading is already the ibdāl with idghām)."""
+    from .spine import words
+    w = words()
+    out = set()
+    for e in tables()["hamz_mufrad"].get("listed") or []:
+        out |= {p for p in e.get("places") or [] if re.search("[\u0621\u0623\u0624\u0626\u0654]", w.get(p, ""))}
+    return out
+
+
 def listed_cats(slot: str) -> list[str]:
     """The engine categories of the yāʾ al-iḍāfah places the table lists at the slot. The yāʾāt
     have no detector (a pronoun's yāʾ is told from another's by the book's lists, not by letters),
-    so a listed place (pipeline.anchor's stored slots) is an occurrence of its case's category."""
-    return list(_ya_places().get(slot, []))
+    so a listed place (pipeline.anchor's stored slots) is an occurrence of its case's category. So is a named
+    word of the idghām ṣaghīr inside one word (`idgham_saghir_word`)."""
+    return list(_ya_places().get(slot, [])) + (["idgham_saghir_word"] if slot in _saghir_word_places() else []) + \
+        (["silah_ha_listed"] if slot in _silah_listed_places() else []) + \
+        (["hamz_mufrad_listed"] if slot in _hamz_mufrad_places() else [])

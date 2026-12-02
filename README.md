@@ -216,7 +216,8 @@ word, a broken waqf rule, shuffled lists) and checks that it's caught. Tests tha
 
 ```bash
 python3 -m checks.api --quick                              # between edits: warsh, sūrah 3 (seconds); --rawi X --surah N narrow it
-python3 -m checks.api --surah 1 2 3 4 5 6                  # the engine against KFGQPC's eight riwāyāt, parallel (--jobs N, default all cores; 1 = serial)
+python3 -m checks.api --surah 1 2 3 4 5 6                  # the engine against KFGQPC's eight riwāyāt, parallel (--jobs N, default all cores; 1 = serial);
+                                                           # differences split into explained (data/kfgqpc_explained.yaml) and open
 python3 -m checks.futuh.readings --upto 20 --book          # every row of 1:1–2:20: 669/679 (sughrā)
 python3 -m checks.futuh.readings --upto 0 --test 1-20 --book   # from the books alone: 656/669 (sughrā)
 python3 -m checks.waqf                                     # waqf chapter vs al-Futūḥ vols 1–6: 806/871
@@ -224,7 +225,8 @@ python3 -m checks.kfgqpc                                   # vs KFGQPC's eight r
 python3 -m mushaf_data.occurrences                         # imālah lists vs detectors: 171/175 tied
 python3 -m checks.mudgham                                  # al-Sūsī's idghām vs al-Budūr's lists: 1,115 of 1,320 engine places listed, 12 listed missed
 python3 -m checks.futuh.footnote_pilot --surah 1 2 3 4 5 6 # al-Futūḥ's footnotes vs the books' farsh, per (place, rāwī)
-python3 -m pipeline.coverage                               # matn verses / statements of the farsh chapters with no row (--rows rules: the uṣūl chapters)
+python3 -m pipeline.coverage                               # matn verses / statements of the farsh chapters with no row (--rows rules: the uṣūl chapters);
+                                                           # items read and needing no row are in data/coverage_explained.yaml; the line ends with explained / open
 python3 -m pipeline.batch --surah 10 11                    # a farsh batch once the readers' rows exist (then --after once the writers are done)
 python3 -m pipeline.gate --surah 7 8 9                     # the pre-writer gate alone
 python3 -m checks.budur_lookup --surah 7 8 9               # al-Budūr's sentences for the places the books and al-Futūḥ don't settle

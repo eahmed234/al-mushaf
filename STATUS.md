@@ -1,6 +1,7 @@
 # Status and next steps
 
-Last updated 2026-12-02 (a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
+Last updated 2026-12-02 (full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
 1-6 rebuilt: KFGQPC 152,317; before that the farsh plan changed: the books are the farsh of record for 7-114, al-Futūḥ's
@@ -155,6 +156,66 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **Full coverage of 1-9 (2026-12-02, uncommitted for the auditor; notes: side-session notes `full-coverage-1-9.md`,
+  `open-kfgqpc-1-9.md`).** Eisa's condition before batch 2: the books fully read and KFGQPC agreement. Not reached in full:
+  **part A open 4 (uṣūl, below), part B open 128 words**; everything else is fixed or explained, and both checks now report
+  explained and open apart.
+  - **Part A (`pipeline.coverage`; explained list `data/coverage_explained.yaml`, page, verse, reason, no book text).** Farsh
+    chapters (wafi 50-284, idah 52-274): 48 items, **48 explained, open 0** (runs of verses whose rows are in the next unit 22,
+    running chapter titles read as verses 4, uṣūl carried by data/usul 6, rows the data carries whose quotes fall outside the
+    unit 11, remarks / OCR fragments 4, sūrah 10 2, headings 2). Read and fixed: **wafi 206 ينزل** placed nowhere at 3:93
+    تُنَزَّلَ and 4:153 تُنَزِّلَ (the page names both): `FORMS` key widened to sūrahs 3, 4; their two entries spliced into
+    data/farsh_books 003 / 004 alone (a rebuild of 1-6 brings STATUS's 23 pending slots); texts k202 (from 9:64's) and k317. Footnote pilot (3, 4): 3:93 differs for Yaʿqūb only (v1 p337 fn 1 tashdīd; the books his aṣl's takhfīf); al-Budūr 68 gives the takhfīf to Ibn Kathīr and both Baṣrīs: settled with the books. 4:153 agrees.
+    Uṣūl chapters (wafi 25-198, idah 30-186): 124 items read by a subagent page by page (its list checked for keys, not
+    re-read), **120 explained, 4 open = 3 rules no table carries**: wafi 109 (عادا الأولى, the start on الأولى: Qālūn three
+    wujūh, Warsh two, Abū ʿAmr three), wafi 155 (imālah for a kasrah kept at a stop with sukūn or rawm: بدينار, الأبرار),
+    wafi 177-179 (rawm / ishmām in the pronoun hāʾ: two madhāhib of ahl al-adāʾ, which needs Eisa's default). Its notes, not
+    yet checked: naql.yaml's آلآن gives Qālūn naql in all seven places, idah 119 implies Yūnus only; ya_idafa's مالي أدعوكم
+    has no place.
+  - **Part B (`checks.api`; explained list `data/kfgqpc_explained.yaml`, groups with their (rāwī, slot) words).** 2,046 words
+    differed (1,441 + 605); now **1-6 differ 174 = explained 75 + open 99; 7-9 differ 99 = explained 70 + open 29**; no word
+    that agreed at HEAD differs (checked against a HEAD copy each step). Fixed, by cause (words):
+
+    | cause | words | fix | cite |
+    |---|---|---|---|
+    | munfaṣil: the ṣilah's wāw / yāʾ, the yāʾ of nidāʾ, the hāʾ of tanbīh (incl. after أ) | 818 | engine (`_inner_munfasil`, detector) | wafi 73-74, 236 v17; budur 28 |
+    | two hamzahs across words: the engine had none | 132 | engine (`hamzatayn_kal_*`, 7 categories on the two tables) | wafi 92-97, idah 96-98 |
+    | taḥrīr: a single switch ruled out alone (Warsh's taqlīl needs a non-qaṣr badal) | 283 | check (`candidates` tries a 2nd switch) | mechanical |
+    | dhawāt al-yāʾ with a pronoun after the alif; two pronouns; ىٰ + نِ | 130 | engine (`_ya_before_pronoun`) | wafi 140 |
+    | التوراة | 45 | data/usul/imala.yaml listed (unify_gaps) + detector | wafi 230, idah 142-144 |
+    | yāʾāt al-iḍāfah of 2-9 at their places (+ the OCR's إلي أمرت, 6:14) | 98 | data/usul/ya_idafa.yaml (unify_gaps) | wafi 185-192, 230, 242, 255, 269, 278, 281, 284 |
+    | إبراهيم's small yāʾ | 64 | check (U+06E7 is a yāʾ) | mechanical |
+    | لِلَّهِ after وَ / فَ (KFGQPC drops the conventional shaddah) | 28 | check | mechanical |
+    | the muttaṣil maddah missing in 16 written texts (النبيء, زكرياء, طائرا, كائن, دكاء), أتحاجوني's | 29 | pipeline/out/farsh_text | mechanical |
+    | idghām ṣaghīr inside a word (أخذتم, لبثت, أورثتموها …) | 33 | engine (`idgham_saghir_word`, the table's listed places) | wafi 136-137, idah 130-133 |
+    | the hāʾ between two mutaḥarriks (يؤده …, أرجه) | 24 | engine (`silah_ha_listed`) | wafi 69-71, idah 71-79 |
+    | يحكم is not a mīm al-jamʿ | 18 | engine | (STATUS's open gap) |
+    | sākin hamzah on a tatweel / the line; naql in ٱلۡـَٰٔنَ, لِلۡإِيمَٰنِ | 19 | engine | wafi 98-99, 104 |
+    | KFGQPC's ṣād with sīn, ٰٔ seat, dot-below on a yāʾ seat | 19 | check | mechanical |
+    | madd lāzim (al-Bazzī's tāʾāt), sākin yāʾ before a hamzah (Shuʿbah), محياي | 9 | engine | wafi 79 |
+    | أولى read as إلى / as fuʿlā; iqlāb tanwīn as a stop; تلوۥا; restored أنا; hamz_mufrad (Warsh's wāw, النسيء, listed words) | ~25 | engine | wafi 99, 103, 141-143, 222; wafi 54 |
+    | wafi 206 ينزل at 3:93, 4:153 | 8 | placement (part A) | wafi 206 |
+
+    Explained (145 words, `data/kfgqpc_explained.yaml`): ibdāl of the second hamzah on its alif (66), Warsh's wāw / yāʾ marked
+    U+06EC (15), the ikhtilās marks (11), KFGQPC tokens (9), KFGQPC's eased first hamzah U+06DF (6), its eased hamzah without a
+    seat 7:81 / 7:113 (6), الٓمٓ (6), ٱلَّٰتِي (6), spellings (6), the rasm alif (4), the check's tanwīn at 9:30 (4), missing vowels
+    (3), **to Eisa** (3: قرح 3:140 / 3:172 Shuʿbah, أنا 6:163 Warsh).
+    **Open (128, by cause, in `open-kfgqpc-1-9.md`):** single imālah words (أحيا, هداي, خطايا, الحوايا, تقاة, سيماهم, جبارين,
+    الجار for Abū ʿAmr, يحيى 8:42, رأى 6:76-78: wafi 141-159 to read), farsh texts lacking tas-hīl (هأنتم Qālūn / Abū ʿAmr,
+    أرأيت Qālūn / Warsh), النبيء's six places (wafi 204), Warsh's المأوى without ibdāl and al-Sūsī's تسؤ (wafi 98-100
+    exceptions), ءامنتم 7:123 (three hamzahs), the yāʾāt al-zawāʾid (2:186, 3:175), 4:16 ٱلَّذَانِّ's maddah, farsh slips (2:37
+    كلمات, 5:67 رسالاته's hāʾ, 3:157 متم, 7:163 وسل, 3:73 أأن, 7:44 أنّ, 9:100 من), Qālūn's ٱلۡـَٰٔنَ (naql.yaml, the subagent's note),
+    Warsh's naql before ءَأَنتُمۡ / ءَآلذَّكَرَيۡنِ.
+  - **Judgement calls, for the auditor:** (1) the madd before a dropped first hamzah follows the munfaṣil (wafi 95's preferred);
+    the other wajh is not an option yet. (2) The changed second hamzah is written with its letter (wāw / yāʾ) where KFGQPC
+    keeps the alif seat: explained, not matched. (3) `data/place_wujuh.yaml` Warsh at 2:31:12, 24:33:32: tas-hīl and ibdāl
+    (wafi 93-94); the yāʾ (wafi 94, "some ahl al-adāʾ") stays the off option `warsh_ya`, whose listed entry had made it his only
+    wajh. (4) التوراة: Qālūn [fath, taqlil] in wafi 230's order (default fatḥ; KFGQPC's Qālūn prints fatḥ) — a default, for
+    Eisa. (5) 3:41 لي آية given wafi 186's "eight" readers (its entry is placed nowhere). (6) معي 7:105, 9:83: Ḥafṣ alone opens
+    (wafi 192), Abū Jaʿfar as Qālūn (idah 161, 167), Yaʿqūb and Khalaf left to the case row.
+  - Checks: `unify_merge` leaves data/usul unchanged (with the two new unify_gaps functions); tests: tests/test_engine_gaps_full.py
+    (13 tests, new).
 
 - **A farsh batch made mechanical (2026-12-02, after batch 1; uncommitted for the auditor).** `python3 -m pipeline.batch`
   (validate, combine, the gate, the text fill; `--after`: text check and build, coverage, pilot, KFGQPC), timed, one report.

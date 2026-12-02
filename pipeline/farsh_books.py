@@ -519,8 +519,11 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          # ٱلۡعُسۡرَةِ (9:117); keyed by sūrah, so al-Baqarah's table (2:280 عُسۡرَةٖ, a place it misses) is left as reviewed
          ("idah", 208, "لعسر", 9): re.compile("عُسۡر(?!َىٰ)"),
          # wafi 206 "كل فعل مضارع من لفظ ينزل مضموم الأول … أو مبنياً للمجهول": in al-Tawbah also the passive تُنَزَّلَ
-         # (9:64); keyed by sūrah, as above
-         ("wafi", 206, "ينزل", 9): re.compile("^(?:[\u0648\u0641]\u064e)?[\u064a\u062a\u0646]\u064f\u0646\u064e\u0632\u0651[\u064e\u0650]\u0644")}
+         # (9:64); keyed by sūrah, as above. Āl ʿImrān and al-Nisāʾ too (full-coverage pass, 2026-12-02): the page names
+         # «من قبل أن تنزل التوراة» (3:93) and «يسألك أهل الكتاب أن تنزل عليهم» (4:153), the tāʾ forms the row's word missed;
+         # their entries were spliced into data/farsh_books 003 / 004 alone (a rebuild of 1-6 brings the changes STATUS lists for Eisa)
+         **{("wafi", 206, "ينزل", s): re.compile("^(?:[\u0648\u0641]\u064e)?[\u064a\u062a\u0646]\u064f\u0646\u064e\u0632\u0651[\u064e\u0650]\u0644")
+            for s in (3, 4, 9)}}
 
 # Places a row's words fit that its page excludes, removed by hand (book, page, the row's key) → slots:
 # wafi 204's النبيء ("النبيء والأنبياء والنبوة") is not نَبَإِي (6:34, the noun نبأ: KFGQPC's Qālūn and Warsh print it

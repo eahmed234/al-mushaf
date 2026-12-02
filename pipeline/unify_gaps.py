@@ -220,6 +220,8 @@ def apply() -> list[str]:
     done += silah_before_idgham_from_the_page()
     done += mithlayn_stops_from_the_page()
     done += idgham_kabir_rulings()
+    done += tawrah_from_the_page()
+    done += ya_idafa_per_surah()
     return done
 
 
@@ -523,6 +525,61 @@ def idgham_kabir_rulings() -> list[str]:
     x["ruling"] = "Eisa 2026-12-01: idghām first at 19:27 جئتِ شيئا (budur 200 gives it first; wafi 63 names iẓhār first)"
     save("idgham_kabir", t)
     return ["idgham_kabir: ة before ت as like letters, the hamzah left out, 19:27 idghām first (Eisa 2026-12-01)"]
+
+
+def tawrah_from_the_page() -> list[str]:
+    """التوراة wherever it comes (full-coverage pass of 1-9, 2026-12-02; was STATUS's open "imālah missing from the table"): wafi 230
+    (farsh of Āl ʿImrān, its rule general: «حيث وقع»): imālah for Ibn Dhakwān, al-Kisāʾī and Abū ʿAmr, taqlīl for Ḥamzah and Warsh,
+    Qālūn fatḥ and taqlīl (the page's order), the rest fatḥ; idah 142: Khalaf al-ʿĀshir imālah (against his aṣl); idah 143: Yaʿqūb
+    no imālah but the words he names; idah 144: Abū Jaʿfar no imālah at all (its note names التوراة)."""
+    t = load("imala")
+    case = next(c for c in t["cases"] if c["case"].startswith("named words"))["case"]
+    t["listed"] = [x for x in t.get("listed") or [] if not set(x.get("words") or []) & {"التوراة", "التورىة"}]  # idah 142's row
+    r = {"qalun": ["fath", "taqlil"], "warsh": ["taqlil"], "bazzi": ["fath"], "qunbul": ["fath"], "duri_abuamr": ["imala"],
+         "susi": ["imala"], "hisham": ["fath"], "ibn_dhakwan": ["imala"], "shuba": ["fath"], "hafs": ["fath"],
+         "khalaf_an_hamzah": ["taqlil"], "khallad": ["taqlil"], "abul_harith": ["imala"], "duri_kisai": ["imala"],
+         "ibn_wardan": ["fath"], "ibn_jammaz": ["fath"], "ruways": ["fath"], "rawh": ["fath"], "ishaq": ["imala"], "idris": ["imala"]}
+    # spelt as the rasm writes it (ٱلتَّوۡرَىٰةَ), which the anchor matches; idah 142's row had التوراة and was placed nowhere
+    t["listed"].append({"words": ["التورىة"], "case": case, "ruwat": r, "cite": ["wafi 230", "idah 142", "idah 143", "idah 144"]})
+    save("imala", t)
+    return ["imala: التوراة (wafi 230, idah 142-144)"]
+
+
+def ya_idafa_per_surah() -> list[str]:
+    """The places of the general yāʾ al-iḍāfah cases in sūrahs 2-9 (full-coverage pass of 1-9, 2026-12-02): al-Wāfī closes each
+    sūrah's farsh with a verse naming its yāʾāt (wafi 230 al-Baqarah, 242 Āl ʿImrān, 255 al-Māʾidah, 269 al-Anʿām, 278 al-Aʿrāf,
+    281 al-Anfāl, 284 al-Tawbah; al-Fātiḥah and al-Nisāʾ have none); the table's general rows say who opens (wafi 185, 188-190) but
+    had no places, and the engine finds a yāʾ al-iḍāfah only at a listed place. Each yāʾ below is named on its sūrah's page and
+    not in an existing entry. wafi 189's list of the maḍmūmah ten had the OCR's إلي for إني (6:14 was placed nowhere)."""
+    t = load("ya_idafa")
+    case = lambda p: next(c for c in t["cases"] if c["case"].startswith(p))["case"]  # noqa: E731
+    x = listed(t, lambda x: "إني أعيذها" in x["words"])[0]
+    x["words"] = [{"إلي أمرت": "إني أمرت", "إلي أريد": "إني أريد"}.get(w, w) for w in x["words"]]
+    x["words"] = list(dict.fromkeys(x["words"]))
+    t["listed"] = [x for x in t["listed"] if not x.get("per_surah")]
+    sh = RUWAT[:14]
+    t["listed"] += [
+        {"words": ["إني أعلم", "أني أخلق", "إني أخاف", "لي أن", "إني أرىك", "بعدي أعجلتم", "إني أرى"],
+         "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah"), "per_surah": True,
+         "note": "2:30 2:33 3:49 5:28 5:116 6:15 6:74 7:59 7:150 8:48",
+         "cite": ["wafi 185", "wafi 230", "wafi 242", "wafi 255", "wafi 269", "wafi 278", "wafi 281"]},
+        # wafi 186: «اجعل لي آية» (Āl ʿImrān, Maryam) is one of the eight Nāfiʿ and Abū ʿAmr open; that entry is flagged and placed
+        # nowhere (its words name seven of the eight), so the Āl ʿImrān place is given here with its readers
+        {"words": ["لي ءاية"], "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah"), "per_surah": True,
+         "note": "3:41 19:10", "ruwat": dict(listed(t, lambda x: "قال أحدهما إني" in x["words"])[0]["ruwat"]),
+         "cite": ["wafi 186", "wafi 242"]},
+        {"words": ["مني إلا", "مني إنك", "ربي إلى"], "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah"), "per_surah": True,
+         "note": "2:249 3:35 6:161", "cite": ["wafi 188", "wafi 189", "wafi 230", "wafi 242", "wafi 269"]},
+        {"words": ["ربي الذي", "ربي الفواحش", "ءايتي الذين"], "case": case("yāʾ al-iḍāfah before hamzat waṣl with lām"),
+         "per_surah": True, "note": "2:258 7:33 7:146", "cite": ["wafi 189", "wafi 190", "wafi 230", "wafi 278"]},
+        # wafi 192: معي in eight places, Ḥafṣ alone opens (7:105, 9:83's second); Abū Jaʿfar as Qālūn (idah 161, 167)
+        {"words": ["معي بني", "معي عدوا"], "case": case("yāʾ al-iḍāfah not before a hamzah"), "per_surah": True,
+         "note": "7:105 9:83", "ruwat": {**{r: ["sukun"] for r in sh if r != "hafs"}, "hafs": ["opened"],
+                                          "ibn_wardan": ["sukun"], "ibn_jammaz": ["sukun"]},
+         "cite": ["wafi 192", "wafi 278", "wafi 284", "idah 161", "idah 167"]},
+    ]
+    save("ya_idafa", t)
+    return ["ya_idafa: the per-sūrah places of 2-9 (wafi 230-284)"]
 
 
 def record():

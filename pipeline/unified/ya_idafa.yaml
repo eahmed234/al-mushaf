@@ -952,37 +952,37 @@ listed:
   - اجعل لي آية
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
   ruwat:
-    qalun:
+    qalun: &id015
     - opened
-    warsh:
+    warsh: &id016
     - opened
-    duri_abuamr:
+    duri_abuamr: &id017
     - opened
-    susi:
+    susi: &id018
     - opened
-    ibn_wardan:
+    ibn_wardan: &id019
     - opened
-    ibn_jammaz:
+    ibn_jammaz: &id020
     - opened
-    bazzi:
+    bazzi: &id021
     - sukun
-    qunbul:
+    qunbul: &id022
     - sukun
-    hisham:
+    hisham: &id023
     - sukun
-    ibn_dhakwan:
+    ibn_dhakwan: &id024
     - sukun
-    shuba:
+    shuba: &id025
     - sukun
-    hafs:
+    hafs: &id026
     - sukun
-    khalaf_an_hamzah:
+    khalaf_an_hamzah: &id027
     - sukun
-    khallad:
+    khallad: &id028
     - sukun
-    abul_harith:
+    abul_harith: &id029
     - sukun
-    duri_kisai:
+    duri_kisai: &id030
     - sukun
   cite:
   - wafi 186
@@ -1463,14 +1463,13 @@ listed:
   note: فصلت 50
 - words:
   - إني أعيذها
-  - إلي أريد
+  - إني أريد
   - فإني أعذبه
-  - إلي أمرت
+  - إني أمرت
   - عذابي أصيب
   - إني أشهد
   - أني أوفي
   - إني ألقي
-  - إني أريد
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maḍmūmah
   ruwat: {}
   cite:
@@ -1941,6 +1940,120 @@ listed:
     - opened
   cite:
   - wafi 192
+- words:
+  - إني أعلم
+  - أني أخلق
+  - إني أخاف
+  - لي أن
+  - إني أرىك
+  - بعدي أعجلتم
+  - إني أرى
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  note: 2:30 2:33 3:49 5:28 5:116 6:15 6:74 7:59 7:150 8:48
+  cite:
+  - wafi 185
+  - wafi 230
+  - wafi 242
+  - wafi 255
+  - wafi 269
+  - wafi 278
+  - wafi 281
+- words:
+  - لي ءاية
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  note: 3:41 19:10
+  ruwat:
+    qalun: *id015
+    warsh: *id016
+    duri_abuamr: *id017
+    susi: *id018
+    ibn_wardan: *id019
+    ibn_jammaz: *id020
+    bazzi: *id021
+    qunbul: *id022
+    hisham: *id023
+    ibn_dhakwan: *id024
+    shuba: *id025
+    hafs: *id026
+    khalaf_an_hamzah: *id027
+    khallad: *id028
+    abul_harith: *id029
+    duri_kisai: *id030
+  cite:
+  - wafi 186
+  - wafi 242
+- words:
+  - مني إلا
+  - مني إنك
+  - ربي إلى
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  per_surah: true
+  note: 2:249 3:35 6:161
+  cite:
+  - wafi 188
+  - wafi 189
+  - wafi 230
+  - wafi 242
+  - wafi 269
+- words:
+  - ربي الذي
+  - ربي الفواحش
+  - ءايتي الذين
+  case: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
+  per_surah: true
+  note: 2:258 7:33 7:146
+  cite:
+  - wafi 189
+  - wafi 190
+  - wafi 230
+  - wafi 278
+- words:
+  - معي بني
+  - معي عدوا
+  case: yāʾ al-iḍāfah not before a hamzah (the thirty)
+  per_surah: true
+  note: 7:105 9:83
+  ruwat:
+    qalun:
+    - sukun
+    warsh:
+    - sukun
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
+    hafs:
+    - opened
+    ibn_wardan:
+    - sukun
+    ibn_jammaz:
+    - sukun
+  cite:
+  - wafi 192
+  - wafi 278
+  - wafi 284
+  - idah 161
+  - idah 167
 open:
 - 'Hamzat waṣl class: the case default sukūn for all fourteen follows the ''وأسكنها غيرهم'' wording of the rows on wafi 190-191 (أخي اشدد، ياليتني
   اتخذت، واصطنعتك، إن قومي، من بعدي); the exceptions are listed per word.'

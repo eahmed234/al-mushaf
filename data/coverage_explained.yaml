@@ -1,0 +1,1365 @@
+# Coverage items read on their page and found to need no row (pipeline.coverage reads this list; STATUS, full coverage of 1-9).
+# Key: book, rows (farsh | rules), kind (unit | statement | unplaced), page (the unit's), verse (its number, null if none),
+# at / n (a statement's page and place in its unit). No book text: page, verse and an English reason only.
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 52
+  verse: 6
+  at: null
+  n: null
+  reason: uṣūl (mīm al-jamʿ before a sākin), carried by data/usul/ha_mim_jam.yaml (wafi 51-52)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 52
+  verse: 8
+  at: null
+  n: null
+  reason: uṣūl (mīm al-jamʿ before a sākin), carried by data/usul/ha_mim_jam.yaml (wafi 51-52)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 199
+  verse: 1
+  at: 199
+  n: 2
+  reason: a remark on the poet's method (the readings of the place are the unit's other rows, 2:9)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 206
+  verse: 24
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (v26, wafi 206: ينزل; placement of 3:93 and 4:153 fixed in this pass, FORMS wafi
+    206)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 209
+  verse: 1
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (v39, p209: إبراهيم; the OCR lost the run''s numbers)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 209
+  verse: 139
+  at: 210
+  n: 6
+  reason: a remark on the poet's method (ḍidd); the reading (2:125 واتخذوا) is carried by data/farsh_books 2:125:7 (wafi 211)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 212
+  verse: 45
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v47, p212)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 213
+  verse: 51
+  at: null
+  n: null
+  reason: uṣūl (iltiqāʾ al-sākinayn), carried by data/usul/iltiqa_sakinayn.yaml (wafi 213-216)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 213
+  verse: 53
+  at: null
+  n: null
+  reason: uṣūl (iltiqāʾ al-sākinayn), carried by data/usul/iltiqa_sakinayn.yaml (wafi 213-216)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 223
+  verse: 30
+  at: null
+  n: null
+  reason: 'OCR: the running chapter title read as a verse; its text is the end of the commentary before (أنا, wafi 222 rows) and v78''s'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 224
+  verse: 82
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (v84, p224: al-Bazzī''s tāʾāt)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 230
+  verse: 101
+  at: null
+  n: null
+  reason: the sūrah's yāʾāt al-iḍāfah, carried by data/usul/ya_idafa.yaml (per-sūrah entries of this pass, wafi 230)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 231
+  verse: 31
+  at: null
+  n: null
+  reason: 'OCR: the running chapter title read as a verse; its text continues التوراة, carried by data/usul/imala.yaml (this pass, wafi 230)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 235
+  verse: 14
+  at: 235
+  n: 1
+  reason: هأنتم without the alif for Qunbul and Warsh, carried by data/farsh_books 3:66, 3:119 (wafi 235)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 236
+  verse: 15
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (v18, p237: ها أنتم)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 239
+  verse: 31
+  at: null
+  n: null
+  reason: 'OCR: the running chapter title read as a verse; the rows are in the next unit (p240 v32)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 241
+  verse: 37
+  at: 241
+  n: 1
+  reason: وبالزبر for Ibn ʿĀmir, carried by data/farsh_books 3:184:10 (wafi 241)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 242
+  verse: 41
+  at: null
+  n: null
+  reason: the sūrah's yāʾāt al-iḍāfah, carried by data/usul/ya_idafa.yaml (this pass, wafi 242)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 251
+  verse: 3
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v6, p251)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 253
+  verse: 10
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v12, p253)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 253
+  verse: 13
+  at: 253
+  n: 3
+  reason: 'OCR: a lone قرأ split off the next sentence, whose reading the unit''s rows carry'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 258
+  verse: 10
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v12, p258)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 259
+  verse: 15
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (v18, p259: رأى (its imālah is uṣūl; the engine does not give it yet, Part B))'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 262
+  verse: 22
+  at: 262
+  n: 4
+  reason: Ibn ʿĀmir's kasr of the hāʾ of اقتده, carried by data/farsh_books 6:90:6 (wafi 262)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 266
+  verse: 39
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (p267 v34: 6:137, carried by data/farsh_books (wafi 267))'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 266
+  verse: 41
+  at: null
+  n: null
+  reason: verses of grammar defending Ibn ʿĀmir's reading, no reading; the rows are on p267
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 268
+  verse: 47
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows are in the next unit (p269 v35: فارقوا 6:159, data/farsh_books (wafi 269))'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 272
+  verse: 7
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v9, p272)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 272
+  verse: 9
+  at: 272
+  n: 3
+  reason: نشرا 7:57 for Ḥamzah and al-Kisāʾī, carried by data/farsh_books 7:57:5 (wafi 272)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 273
+  verse: 35
+  at: null
+  n: null
+  reason: 'OCR: the running chapter title read as a verse; the rows are in the next unit (p273 v12)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 273
+  verse: 13
+  at: 273
+  n: 4
+  reason: 'OCR: a lone قرأ split off the next sentence, whose reading the unit''s rows carry'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 274
+  verse: 14
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (v16, p274)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 274
+  verse: 18
+  at: null
+  n: null
+  reason: verses printed in a run; their commentary and rows are in the next unit (p275, 17 rows)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 275
+  verse: 2
+  at: 275
+  n: 1
+  reason: Ibn ʿĀmir's خطيئتكم, carried by data/farsh_books 7:161:18 (wafi 275)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 278
+  verse: 33
+  at: 278
+  n: 2
+  reason: يغشيكم 8:11, carried by data/farsh_books 8:11:2 (wafi 278)
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 282
+  verse: 4
+  at: 282
+  n: 2
+  reason: not a reading statement (a remark on the readers)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 284
+  verse: 1
+  at: null
+  n: null
+  reason: sūrah 10, later batch (Yūnus's fawātiḥ imālah)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 284
+  verse: 3
+  at: null
+  n: null
+  reason: sūrah 10, later batch (Yūnus's fawātiḥ imālah)
+- book: wafi
+  rows: farsh
+  kind: unplaced
+  page: 230
+  verse: 1
+  at: 230
+  n: 1
+  reason: 'التوراة''s imālah is uṣūl: carried by data/usul/imala.yaml''s listed entry (this pass, wafi 230, idah 142-144)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 187
+  verse: null
+  at: null
+  n: null
+  reason: chapter heading and definition of farsh
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 188
+  verse: 62
+  at: 194
+  n: 13
+  reason: Abū Jaʿfar's وعدنا, carried by data/farsh_books 2:51:2 (idah 195)
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 202
+  verse: null
+  at: 206
+  n: 7
+  reason: uṣūl (iltiqāʾ al-sākinayn), carried by data/usul/iltiqa_sakinayn.yaml (idah 206)
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 223
+  verse: null
+  at: 224
+  n: 7
+  reason: Khalaf's يبشرك, carried by data/farsh_books 3:39:10, 3:45:7 (idah 224)
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 231
+  verse: null
+  at: null
+  n: null
+  reason: 'sūrah heading and verses printed before their commentary; rows in the next unit (4:1, 4:3: idah 231)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 233
+  verse: 96
+  at: 233
+  n: 3
+  reason: Ibn Wardān's مؤمنا, carried by data/farsh_books 4:94:17 (idah 233)
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 247
+  verse: 106
+  at: null
+  n: null
+  reason: 'rows in the next unit (6:54, 6:61, 6:64: idah 247)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 247
+  verse: null
+  at: 248
+  n: 4
+  reason: Yaʿqūb's takhfīf of the tanjiyah, carried by data/farsh_books 6:64:3 (idah 248)
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 266
+  verse: 120
+  at: null
+  n: null
+  reason: rows in the next unit (p266)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 25
+  verse: 1
+  at: null
+  n: null
+  reason: 'the matn''s symbols for the readers (verses 49-54: the letter symbols)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 25
+  verse: 55
+  at: null
+  n: null
+  reason: the matn's symbols for the readers (verse 55 and the six group letters th kh dh z gh sh)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 26
+  verse: 56
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention on letter and word symbols used together and the separating wāw'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 26
+  verse: 57
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention: one of two opposites names the other (verse 57)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 27
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention: the list of opposites (verses 58-61), examples are farsh words'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 29
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention: unqualified ḍamm/rafʿ imply fatḥ/naṣb for the others (verse 62)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 29
+  verse: 63
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention: an unqualified word means rafʿ, tadhkīr or ghayb (verse 63)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 29
+  verse: 64
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention on placing word symbols before or after the word (verses 64-65)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 31
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): convention: a reader alone in a chapter is named outright (verse 66)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 31
+  verse: 101
+  at: null
+  n: null
+  reason: 'OCR: verse number garbled (printed 101 for verse 67); praise of the poem, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 31
+  verse: 68
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): verse on the poem abridging al-Taysīr, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 31
+  verse: 69
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): verse on the poem''s additions to al-Taysīr, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 32
+  verse: 70
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): the poem''s name, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 33
+  verse: 1
+  at: null
+  n: null
+  reason: verse of praise or prayer (tail of the commentary on verse 71, seeking refuge from showing off)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 33
+  verse: 72
+  at: null
+  n: null
+  reason: verse of praise or prayer
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 33
+  verse: 73
+  at: null
+  n: null
+  reason: verse of praise or prayer
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 34
+  verse: 74
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): advice to the reader, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 34
+  verse: 75
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): advice to the reader (verses 75-78), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 35
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): advice to the reader (commentary on verses 76-80), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 36
+  verse: 81
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): advice on the time of patience, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 36
+  verse: 82
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): admonition (verses 82-83), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 37
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): praise of the people of the Qurʾān (verses 84-85), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 37
+  verse: 86
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): praise of the people of the Qurʾān (verses 86-87), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 38
+  verse: 89
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): praise of the people of the Qurʾān (verses 88-89), no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 39
+  verse: 1
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): word glosses ending the commentary on verse 89, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 39
+  verse: 90
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): admonition, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 39
+  verse: 92
+  at: null
+  n: null
+  reason: verse of praise or prayer
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 40
+  verse: 93
+  at: null
+  n: null
+  reason: verse of praise or prayer (verses 93-94)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 40
+  verse: 2
+  at: null
+  n: null
+  reason: chapter heading (bāb al-istiʿādhah) with a definition; the rows are in the next unit (p41 v1), istiadha.yaml cites wafi 41
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 43
+  verse: 2
+  at: 44
+  n: 1
+  reason: rule carried by data/usul/istiadha.yaml (the ikhfāʾ/jahr wujūh cite wafi 43, wafi 44)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 45
+  verse: 3
+  at: null
+  n: null
+  reason: chapter heading (bāb al-basmalah) and a note on renewing the istiʿādhah after an interruption, the same for all readers, no reader difference
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 46
+  verse: 3
+  at: null
+  n: null
+  reason: rule carried by data/usul/basmalah.yaml (wafi 46, the wujūh between two sūrahs for Warsh, Abū ʿAmr and Ibn ʿĀmir)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 52
+  verse: 6
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p52 v8 has rows; ha_mim_jam.yaml cites wafi 52
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 52
+  verse: 8
+  at: 53
+  n: 2
+  reason: 'OCR/segmentation: a fragment (the word ''قرأ'' followed by ''end of quote''), no reading statement'
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 53
+  verse: 2
+  at: 54
+  n: 1
+  reason: rule carried by data/usul/idgham_kabir.yaml (al-Sūsī's mithlayn in one word, only مناسككم and سلككم, wafi 54)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 57
+  verse: 13
+  at: null
+  n: null
+  reason: definition of terms, no reading (the grammarians' views on the origin of the word آل)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 59
+  verse: 6
+  at: null
+  n: null
+  reason: chapter heading (mutaqāribān) and verse 1; rows in the next unit p59 v2, idgham_kabir.yaml cites wafi 59
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 61
+  verse: 6
+  at: null
+  n: null
+  reason: chapter heading and a summary of what blocks idghām; rule carried by data/usul/idgham_kabir.yaml (wafi 61)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 62
+  verse: 15
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p62 v17 has rows; idgham_kabir.yaml lists حملوا التوراة, آت ذا,
+    ولتأت (wafi 62)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 63
+  verse: 19
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p64 v20 has rows; idgham_kabir.yaml cites wafi 63, wafi 64
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 69
+  verse: 79
+  at: null
+  n: null
+  reason: chapter heading (hāʾ al-kināyah) and verses 3-5; rows in the next unit p69 v6, silah_ha.yaml cites wafi 69, wafi 70
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 69
+  verse: 6
+  at: 70
+  n: 3
+  reason: 'rule carried by data/usul/silah_ha.yaml (ويتقه: Qālūn qaṣr, wafi 69-70)'
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 69
+  verse: 6
+  at: 70
+  n: 5
+  reason: rule carried by data/usul/silah_ha.yaml (يأته مؤمنا, wafi 69) and Hishām's ṣilah-only taḥrīr in data/tahrir/dabba.yaml
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 71
+  verse: 9
+  at: 71
+  n: 2
+  reason: rule carried by data/usul/silah_ha.yaml (أرجئه wujūh, wafi 71)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 72
+  verse: 1
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p72 v3 has rows; muttasil.yaml cites wafi 73, munfasil.yaml wafi
+    74
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 82
+  verse: 12
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p82 v14 has rows; lin_hamz.yaml cites wafi 82, wafi 83
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 85
+  verse: 4
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p85 v6 has rows; hamzatayn.yaml lists أذهبتم and أن كان (wafi
+    85, 86)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 88
+  verse: 13
+  at: null
+  n: null
+  reason: definition of terms, no reading (the three kinds of two hamzahs in a word)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 88
+  verse: 14
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); the following unit (p88, number misread as 13) has rows; hamzatayn.yaml
+    cites wafi 88, wafi 89
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 89
+  verse: 18
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p90 v19 has rows; hamzatayn.yaml cites wafi 89, wafi 90
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 90
+  verse: 4
+  at: null
+  n: null
+  reason: rule carried by data/usul/hamzatayn.yaml (the summary of Abū ʿAmr's and Hishām's wujūh, wafi 90, wafi 91)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 91
+  verse: 10
+  at: null
+  n: null
+  reason: chapter heading (two hamzahs in two words) and verses 1-2; rows in the next unit p91 v3, hamzatayn_kalimatayn_muttafiq.yaml cites wafi 92
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 97
+  verse: 12
+  at: null
+  n: null
+  reason: definition of terms, no reading (ibdāl vs tashīl)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 98
+  verse: 11
+  at: null
+  n: null
+  reason: chapter heading (al-hamz al-mufrad) with a definition
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 98
+  verse: 1
+  at: null
+  n: null
+  reason: rule carried by data/usul/ibdal_sakin.yaml (Warsh's ibdāl of a sākin fāʾ hamzah, wafi 98-101)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 100
+  verse: 6
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); the commentary is on p101 (next unit); ibdal_sakin.yaml lists تؤوي/تؤويه
+    (wafi 98-101)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 105
+  verse: 12
+  at: null
+  n: null
+  reason: chapter heading (naql) over the tail of the previous commentary; rule carried by data/usul/naql.yaml (wafi 105)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 110
+  verse: 1
+  at: null
+  n: null
+  reason: rule carried by data/usul/hamz_waqf.yaml (Ḥamzah changes a middle or final hamzah at a stop, wafi 110)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 121
+  verse: 13
+  at: null
+  n: null
+  reason: a wajh the matn rejects (tashīl toward the vowel of the letter before, called muʿḍal); hamz_waqf.yaml covers the page (wafi 121)
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 121
+  verse: 13
+  at: 121
+  n: 1
+  reason: 'a farsh word discussed in the uṣūl chapter, carried in data/farsh_text (الصابئون for Nāfiʿ: 002.yaml 2:62, 005.yaml 5:69)'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 125
+  verse: 13
+  at: null
+  n: null
+  reason: rule carried by data/usul/hamz_waqf.yaml (rawm and ishmām in Ḥamzah's stop, wafi 124-125)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 127
+  verse: 13
+  at: null
+  n: null
+  reason: rule carried by data/usul/hamz_waqf.yaml (tashīl with rawm, wafi 126); the page ends that commentary
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 127
+  verse: 19
+  at: null
+  n: null
+  reason: two madhāhib the matn calls shādhdh; the chosen one (tashīl with rawm in the ḍamm and kasr) is carried by data/usul/hamz_waqf.yaml (wafi 126)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 128
+  verse: 20
+  at: null
+  n: null
+  reason: verse of praise (of the grammarians), no reading
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 128
+  verse: 14
+  at: null
+  n: null
+  reason: chapter heading (iẓhār and idghām) and its conventions (verses 1-3)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 129
+  verse: 15
+  at: null
+  n: null
+  reason: the matn's conventions for the idghām ṣaghīr chapters (verses 1-3 explained), no reading
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 129
+  verse: 15
+  at: null
+  n: null
+  reason: rule carried by data/usul/idgham_saghir.yaml (إذ cases, wafi 130)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 130
+  verse: 16
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); the next unit p130 v3 carries the commentary; idgham_saghir.yaml قد cases
+    cite wafi 131
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 130
+  verse: 3
+  at: null
+  n: null
+  reason: rule carried by data/usul/idgham_saghir.yaml (قد cases, wafi 131)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 131
+  verse: 1
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p131 v4 has rows; idgham_saghir.yaml تاء التأنيث cases cite wafi
+    132
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 132
+  verse: 2
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p133 v18 has rows; idgham_saghir.yaml هل وبل cases cite wafi
+    133
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 134
+  verse: 19
+  at: null
+  n: null
+  reason: chapter heading and verse 1; rule carried by data/usul/idgham_saghir.yaml (the agreed idghām cases, wafi 134)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 136
+  verse: 5
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p136 v7 has rows; idgham_saghir.yaml named words cite wafi 136
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 138
+  verse: 1
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p138 v4 has rows; nun_sakina.yaml and idgham_ghunna.yaml cite
+    wafi 138
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 139
+  verse: 1
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p139 v3 has rows; imala.yaml imala_ya cites wafi 140
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 144
+  verse: 8
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next rows at p144 v12; imala.yaml lists أحيا, رؤيا, مرضاة, خطايا (wafi
+    144-145)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 144
+  verse: 10
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p144 v12 has rows; imala.yaml lists محياهم, تقاته, هداني, أنساني,
+    عصاني, أوصاني (wafi 144-145)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 146
+  verse: 19
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p146 v21 has rows; imala.yaml lists رمى, سوى, سدى, تراءى, مجراها
+    (wafi 146-147)
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 151
+  verse: 33
+  at: 153
+  n: 1
+  reason: 'OCR/segmentation: a gloss of the matn''s word (iqtis/iqtaraʾa), not a reading statement'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 153
+  verse: 37
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p153 v41 has rows; imala.yaml lists أنصاري, البارئ, يواري (wafi
+    153-154)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 157
+  verse: 1
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p158 v2 has rows; imala_ha_tanith.yaml cites wafi 158
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 167
+  verse: 12
+  at: null
+  n: null
+  reason: a methodological verse (no qiyās in reading), no reading
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 174
+  verse: 4
+  at: null
+  n: null
+  reason: definition of terms, no reading (rawm)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 175
+  verse: 26
+  at: null
+  n: null
+  reason: chapter heading over the definition of ishmām, no reading
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 175
+  verse: 6
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p176 v7 has rows; rawm_ishmam.yaml cites wafi 176
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 177
+  verse: 26
+  at: null
+  n: null
+  reason: tail of the previous commentary (examples); rule carried by data/usul/rawm_ishmam.yaml (wafi 177)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 182
+  verse: 7
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p182 v8 has rows; waqf_rasm.yaml has the أيه cases (wafi 182)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 185
+  verse: 2
+  at: null
+  n: null
+  reason: 'definition of terms: the count of the yāʾāt al-iḍāfah, no reading'
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 186
+  verse: 10
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p186 v13 has rows; ya_idafa.yaml cites wafi 186-187
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 186
+  verse: 13
+  at: 187
+  n: 1
+  reason: rule carried by data/usul/ya_idafa.yaml (ليحزنني, أتعدانني, حشرتني, تأمروني, wafi 187)
+- book: wafi
+  rows: rules
+  kind: statement
+  page: 186
+  verse: 13
+  at: 187
+  n: 3
+  reason: rule carried by data/usul/ya_idafa.yaml (مالي أدعوكم, wafi 187; that entry has no anchored place)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 187
+  verse: 14
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p188 v18 has rows; ya_idafa.yaml cites wafi 188
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 189
+  verse: 21
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p189 v24 has rows; ya_idafa.yaml cites wafi 189-190
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 191
+  verse: 27
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); commentary on verses 27-32 follows (rows at p191 v33); ya_idafa.yaml cites
+    wafi 191-192
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 191
+  verse: 29
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); commentary on verses 27-32 follows (rows at p191 v33); ya_idafa.yaml cites
+    wafi 191-192
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 191
+  verse: 31
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p191 v33 has rows; ya_idafa.yaml cites wafi 191-192
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 192
+  verse: 29
+  at: null
+  n: null
+  reason: chapter heading (yāʾāt al-zawāʾid) and verse 1, a definition
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 193
+  verse: 29
+  at: null
+  n: null
+  reason: definition of terms, no reading (zawāʾid vs iḍāfah)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 193
+  verse: 4
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p194 v6 has rows; ya_zaida.yaml cites wafi 193-194
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 195
+  verse: 13
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p195 v15 has rows; ya_zaida.yaml cites wafi 195-196
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 196
+  verse: 18
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p197 has rows; ya_zaida.yaml cites wafi 196-197
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 198
+  verse: 24
+  at: null
+  n: null
+  reason: verses closing the uṣūl (24-25) and announcing the farsh, no reading
+- book: idah
+  rows: rules
+  kind: unit
+  page: 34
+  verse: 1
+  at: null
+  n: null
+  reason: verse of praise or prayer (Durrah verses 1-2)
+- book: idah
+  rows: rules
+  kind: unit
+  page: 36
+  verse: 3
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): the Durrah completes the ten (verses 3-4), no reading'
+- book: idah
+  rows: rules
+  kind: unit
+  page: 38
+  verse: null
+  at: null
+  n: null
+  reason: 'introduction (muqaddimah): names of the three readers and their ruwāt (verses 5-6)'
+- book: idah
+  rows: rules
+  kind: unit
+  page: 40
+  verse: 7
+  at: null
+  n: null
+  reason: 'the matn''s convention that Abū Jaʿfar follows Nāfiʿ, Yaʿqūb Abū ʿAmr, Khalaf Ḥamzah; carried as via: asl in every table (idah 40)'
+- book: idah
+  rows: rules
+  kind: unit
+  page: 40
+  verse: null
+  at: null
+  n: null
+  reason: 'the matn''s symbols for the readers and its conventions (verses 8-9: symbols as their aṣl''s, unnamed means as aṣl, words taken by fame); examples are
+    farsh'
+- book: idah
+  rows: rules
+  kind: statement
+  page: 49
+  verse: 10
+  at: 54
+  n: 5
+  reason: rule carried by data/usul/ha_mim_jam.yaml (Yaʿqūb ḍamm of the hāʾ after sākin yāʾ, idah 54-55)
+- book: idah
+  rows: rules
+  kind: unit
+  page: 71
+  verse: null
+  at: null
+  n: null
+  reason: verses 18-19 and a definition of hāʾ al-kināyah; rows in the next unit p71, silah_ha.yaml cites idah 71-72
+- book: idah
+  rows: rules
+  kind: statement
+  page: 81
+  verse: null
+  at: 84
+  n: 1
+  reason: rule carried by data/usul/badal.yaml (Abū Jaʿfar qaṣr of badal, idah 84) and lin_hamz.yaml (idah 84)
+- book: idah
+  rows: rules
+  kind: statement
+  page: 91
+  verse: null
+  at: 91
+  n: 1
+  reason: 'rule carried by data/usul/hamzatayn.yaml (repeated istifhām: Abū Jaʿfar khabar in the first, idah 92-94)'
+- book: idah
+  rows: rules
+  kind: statement
+  page: 107
+  verse: 32
+  at: 111
+  n: 6
+  reason: rule carried by data/usul/hamz_mufrad.yaml (Abū Jaʿfar ibdāl with idghām in النسيء, idah 111)
+- book: idah
+  rows: rules
+  kind: statement
+  page: 107
+  verse: 32
+  at: 119
+  n: 8
+  reason: 'rule carried by data/usul/naql.yaml (Ibn Jammāz taḥqīq in آلآن: absent from the آلآن entry, idah 118-119). Note: that entry also gives Qālūn naql in all
+    seven places, while idah 119 implies Qālūn''s naql is only in Yūnus'
+- book: idah
+  rows: rules
+  kind: unit
+  page: 159
+  verse: 52
+  at: null
+  n: null
+  reason: rows fall in the next unit (verses printed in a run, commentary after the last); next unit p160 v54 has rows; ya_idafa.yaml cites idah 161
+- book: idah
+  rows: rules
+  kind: statement
+  page: 160
+  verse: 54
+  at: 167
+  n: 9
+  reason: 'rule carried by data/usul/ya_idafa.yaml (ولي دين: Abū Jaʿfar sukūn, idah 161)'
+- book: idah
+  rows: rules
+  kind: statement
+  page: 160
+  verse: 54
+  at: 167
+  n: 10
+  reason: rule carried by data/usul/ya_idafa.yaml (ولي دين and إخوتي إن, idah 161)
+- book: idah
+  rows: rules
+  kind: statement
+  page: 160
+  verse: 54
+  at: 167
+  n: 11
+  reason: 'rule carried by data/usul/ya_idafa.yaml (إخوتي إن: Abū Jaʿfar fatḥ, idah 161)'
+- book: idah
+  rows: rules
+  kind: statement
+  page: 160
+  verse: 54
+  at: 167
+  n: 12
+  reason: rule carried by data/usul/ya_idafa.yaml (إخوتي إن Qālūn sukūn; إلى ربي إن, idah 161-162)
+- book: idah
+  rows: rules
+  kind: statement
+  page: 160
+  verse: 54
+  at: 167
+  n: 13
+  reason: 'rule carried by data/usul/ya_idafa.yaml (إلى ربي إن: Abū Jaʿfar fatḥ, idah 162)'
+- book: idah
+  rows: rules
+  kind: unit
+  page: 171
+  verse: null
+  at: null
+  n: null
+  reason: chapter heading (yāʾāt al-zawāʾid) and verses 56-57; rows in the next unit p171, ya_zaida.yaml cites idah 173

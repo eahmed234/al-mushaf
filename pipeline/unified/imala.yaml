@@ -2199,16 +2199,6 @@ listed:
   cite:
   - idah 144
 - words:
-  - التوراة
-  case: named words with no general rule (the rows give per-rāwī readings only)
-  ruwat:
-    ishaq:
-    - imala
-    idris:
-    - imala
-  cite:
-  - idah 142
-- words:
   - الرؤيا
   case: named words with no general rule (the rows give per-rāwī readings only)
   ruwat:
@@ -2231,6 +2221,56 @@ listed:
   note: without the article, like his aṣl
   cite:
   - idah 142
+- words:
+  - التورىة
+  case: named words with no general rule (the rows give per-rāwī readings only)
+  ruwat:
+    qalun:
+    - fath
+    - taqlil
+    warsh:
+    - taqlil
+    bazzi:
+    - fath
+    qunbul:
+    - fath
+    duri_abuamr:
+    - imala
+    susi:
+    - imala
+    hisham:
+    - fath
+    ibn_dhakwan:
+    - imala
+    shuba:
+    - fath
+    hafs:
+    - fath
+    khalaf_an_hamzah:
+    - taqlil
+    khallad:
+    - taqlil
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ibn_wardan:
+    - fath
+    ibn_jammaz:
+    - fath
+    ruways:
+    - fath
+    rawh:
+    - fath
+    ishaq:
+    - imala
+    idris:
+    - imala
+  cite:
+  - wafi 230
+  - idah 142
+  - idah 143
+  - idah 144
 open:
 - 'Ishaq, Idris, imala_ra: fatḥ is the reviewed profile''s reading (idah 142, not a row page); the rows only give fatḥ at القهار and البوار (idah
   140) and imālah between two rāʾs (idah 141); the profile''s note says the القهار/البوار fatḥ differs from his riwāyah.'

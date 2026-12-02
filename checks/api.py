@@ -28,24 +28,35 @@ from mushaf_data.api import Mushaf
 
 from mushaf_data.usul import TANWIN
 
-from .kfgqpc import FILES, key, wasl_vowel
+from .kfgqpc import FILES, key, keys, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
 
 def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
-    """slot → every text the rāwī's reading gives it, default and one switch at a time."""
+    """slot → every text the rāwī's reading gives it, default and one switch at a time. A switch taḥrīr rules out alone is
+    tried with one switch of another category too (Warsh's taqlīl of dhawāt al-yāʾ goes only with a badal other than his
+    default qaṣr: KFGQPC reads one allowed combination throughout, which needs both switched)."""
     base = m.read(rawi, ref, stop=False)
     out = {w.slot: ({w.text} if w.text is not None else set()) for w in base}
-    for cat, ws in m.choices(rawi, ref, stop=False).items():
+    choices = m.choices(rawi, ref, stop=False)
+
+    def add(choice):
+        try:
+            alt = m.read(rawi, ref, choice=choice, stop=False)
+        except ValueError:  # taḥrīr rules the combination out
+            return False
+        for w in alt:
+            if w.text is not None:
+                out[w.slot].add(w.text)
+        return True
+    for cat, ws in choices.items():
         for wj in list(ws)[1:]:
-            try:
-                alt = m.read(rawi, ref, choice={cat: wj}, stop=False)
-            except ValueError:  # taḥrīr rules the single switch out
-                continue
-            for w in alt:
-                if w.text is not None:
-                    out[w.slot].add(w.text)
+            if not add({cat: wj}):
+                for c2, ws2 in choices.items():
+                    if c2 != cat:
+                        for wj2 in list(ws2)[1:]:
+                            add({cat: wj, c2: wj2})
     return out
 
 
@@ -115,7 +126,7 @@ def _check(rawi: str, surah: int, m: Mushaf) -> dict:
             if not cand[s]:
                 res["unknown"] += 1
                 continue
-            if key(k) in {key(t) for t in cand[s]}:
+            if keys(k) & {key(t) for t in cand[s]}:
                 res["agree"] += 1
                 status[s] = ("agree", k)
             else:
@@ -136,6 +147,21 @@ def _check(rawi: str, surah: int, m: Mushaf) -> dict:
     return {**res, "rows": rows, "status": status, "tanwin": [(rawi, *t) for t in tv]}
 
 
+_EXPLAINED: dict | None = None
+
+
+def explained() -> dict[tuple[str, str], str]:
+    """(rāwī, slot) → the group id of data/kfgqpc_explained.yaml (KFGQPC's print and the check's limits, read group by group)."""
+    global _EXPLAINED
+    if _EXPLAINED is None:
+        import yaml
+        from mushaf_data.paths import DATA
+        f = DATA / "kfgqpc_explained.yaml"
+        groups = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
+        _EXPLAINED = {(r, s): g["id"] for g in groups or [] for r, ss in g["ruwat"].items() for s in ss}
+    return _EXPLAINED
+
+
 _M: Mushaf | None = None
 
 
@@ -148,7 +174,12 @@ def _job(args: tuple[str, int]) -> tuple[Counter, list]:
     """One (rāwī, sūrah): its counts and differing rows (the per-slot status stays in the worker)."""
     rawi, surah = args
     r = check(rawi, surah, _M)
-    return Counter({k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")}), r["rows"]
+    ex = explained()
+    c = Counter({k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")})
+    c["explained"] = sum(1 for x in r["rows"] if (x[0], x[1]) in ex)
+    c["open"] = c["differ"] - c["explained"]
+    return c, [x for x in r["rows"] if (x[0], x[1]) not in ex] + [(*x[:4], x[4] + "  [explained: " + ex[(x[0], x[1])] + "]")
+                                                                   for x in r["rows"] if (x[0], x[1]) in ex]
 
 
 def main():
@@ -172,13 +203,14 @@ def main():
         results = map(_job, todo)  # lazily: lines print as each job finishes
     for (rawi, s), (res, rows) in zip(todo, results):
         tot.update(res)
-        print(f"{s:3} {rawi:12} agree {res.get('agree', 0):5}  differ {res.get('differ', 0):4}  unknown {res.get('unknown', 0):3}"
-              f"  unaligned {res.get('unaligned', 0)}")
+        print(f"{s:3} {rawi:12} agree {res.get('agree', 0):5}  differ {res.get('differ', 0):4} (explained {res.get('explained', 0)}, "
+              f"open {res.get('open', 0)})  unknown {res.get('unknown', 0):3}  unaligned {res.get('unaligned', 0)}")
         for x in rows[: a.show]:
             print("     ", *x)
     n = tot["agree"] + tot["differ"]
     print(f"total: {tot['agree']}/{n} agree ({100 * tot['agree'] / max(n, 1):.1f}%), {tot['unknown']} unknown, "
           f"{tot['unaligned']} unaligned")
+    print(f"of the {tot['differ']} that differ: explained {tot['explained']} (data/kfgqpc_explained.yaml), open {tot['open']}")
     print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
           f"{tot['tanwin_differ']} differ")
 

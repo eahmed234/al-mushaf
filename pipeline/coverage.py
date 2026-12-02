@@ -22,6 +22,13 @@ across pages. A unit no kept row's span falls in is uncovered. Expect false posi
 only states a transition or a rule classed elsewhere, or a unit whose verse number the OCR garbled.
 
 Reports give the page, the verse number (if printed) and the verse's first two words, never more.
+
+Explained items (`data/coverage_explained.yaml`, tracked; page, verse, reason, no book text): every item read on its page
+and found to need no row (an introduction, a verse of praise, a rule another row or a data/usul table already carries, a verse
+whose rows fall in the next unit, a later sūrah's word …). The report lists them apart from the open items, and the summary
+counts open ones only (`open` in the line it prints). An entry names the item as the report does: `book`, `rows`, `kind`
+(unit | statement | unplaced), `page` (the unit's page), `verse` (its printed number, null when none), and for a statement or
+an unplaced statement `at` (its page) and `n` (its place among the unit's statements, 1-based).
 """
 from __future__ import annotations
 
@@ -36,6 +43,26 @@ from .validate import locate, pages as squashed, squash
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pipeline" / "out"
+EXPLAINED = ROOT / "data" / "coverage_explained.yaml"
+
+
+def explained(path: Path = EXPLAINED) -> dict[tuple, dict]:
+    """(book, rows, kind, page, verse, at, n) → the entry."""
+    import yaml
+    if not path.exists():
+        return {}
+    out = {}
+    for e in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
+        k = (e["book"], e["rows"], e["kind"], e["page"], e.get("verse"), e.get("at"), e.get("n"))
+        if k in out:  # two units with one key (the OCR printed one number twice, wafi 129): one reason each, both kept
+            out[k] = {**out[k], "reason": out[k]["reason"] + " / " + e["reason"]}
+            continue
+        out[k] = e
+    return out
+
+
+def item_key(book: str, rows: str, kind: str, u: dict, x: dict | None = None, n: int | None = None) -> tuple:
+    return (book, rows, kind, u["page"], u["number"], x["page"] if x else None, n)
 DIGITS = "0-9٠-٩۰-۹"
 TRANS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹",
                       "01234567890123456789")
@@ -208,14 +235,35 @@ def coverage(slug: str, pgs: list[int], rows: str = "farsh", loc: list | None = 
     return {"book": slug, "rows": rows, "pages": pgs, "units": us, "spans": len(sp)}
 
 
-def summary(res: dict) -> dict:
+def items(res: dict) -> list[tuple[str, tuple, dict, dict | None, int | None]]:
+    """Every item the report names: (kind, key, unit, statement, n)."""
+    out = []
+    for u in res["units"]:
+        if not u["rows"]:
+            out.append(("unit", item_key(res["book"], res["rows"], "unit", u), u, None, None))
+            continue
+        for k, x in enumerate(u["statements"], 1):
+            if not x["rows"]:
+                out.append(("statement", item_key(res["book"], res["rows"], "statement", u, x, k), u, x, k))
+    if res["rows"] == "farsh":
+        for u in res["units"]:
+            for k, x in enumerate(u["statements"], 1):
+                if x["rows"] and not x["placed"]:
+                    out.append(("unplaced", item_key(res["book"], res["rows"], "unplaced", u, x, k), u, x, k))
+    return out
+
+
+def summary(res: dict, expl: dict | None = None) -> dict:
     us = res["units"]
     st = [x for u in us for x in u["statements"]]
+    expl = explained() if expl is None else expl
+    its = items(res)
     return {"units": len(us), "verses": sum(u["verses"] for u in us),
             "covered": sum(1 for u in us if u["rows"]), "uncovered": sum(1 for u in us if not u["rows"]),
             "statements": len(st), "statements_uncovered": sum(1 for x in st if not x["rows"]),
             "statements_unplaced": sum(1 for x in st if x["rows"] and not x["placed"]),
-            "spans": res["spans"]}
+            "spans": res["spans"], "items": len(its), "explained": sum(1 for i in its if i[1] in expl),
+            "open": sum(1 for i in its if i[1] not in expl)}
 
 
 def _range(s: str) -> list[int]:
@@ -228,7 +276,29 @@ def name(u: dict) -> str:
     return f"p{u['page']} v{u['number'] if u['number'] is not None else '?'}{j}: {u['words']}"
 
 
-def report(results: list[dict]) -> str:
+def report(results: list[dict], expl: dict | None = None) -> str:
+    expl = explained() if expl is None else expl
+    return _report(results, expl) + _open_explained(results, expl)
+
+
+def _open_explained(results: list[dict], expl: dict) -> str:
+    L = ["", "# Open and explained (data/coverage_explained.yaml)", "",
+         "| book | rows | items | explained | open |", "|---|---|---|---|---|"]
+    for r in results:
+        s = summary(r, expl)
+        L.append(f"| {r['book']} | {r['rows']} | {s['items']} | {s['explained']} | {s['open']} |")
+    for r in results:
+        its = items(r)
+        L += ["", f"## {r['book']} ({r['rows']}): open", ""]
+        L += [f"- {kind} p{(x or u)['page']}{f' statement {n}' if n else ''} under {name(u)}" for kind, key, u, x, n in its
+              if key not in expl] or ["(none)"]
+        L += ["", f"## {r['book']} ({r['rows']}): explained", ""]
+        L += [f"- {kind} p{(x or u)['page']}{f' statement {n}' if n else ''} under p{u['page']} v{u['number']}: {expl[key]['reason']}"
+              for kind, key, u, x, n in its if key in expl]
+    return "\n".join(L) + "\n"
+
+
+def _report(results: list[dict], expl: dict) -> str:
     L = ["# Matn verses whose commentary produced no row", "",
          "`python3 -m pipeline.coverage`. A unit is a verse (or a run of verses with no commentary between them) and",
          "its commentary up to the next unit; uncovered: no kept row's quote falls in it. Each uncovered unit is",
@@ -276,7 +346,8 @@ def main():
         s = summary(res)
         print(f"{slug} ({a.rows}, pages {pgs[0]}-{pgs[-1]}): {s['units']} units ({s['verses']} verses), "
               f"{s['covered']} with rows, {s['uncovered']} with none; statements {s['statements']}, "
-              f"{s['statements_uncovered']} with none, {s['statements_unplaced']} whose rows are placed nowhere; {s['spans']} row spans")
+              f"{s['statements_uncovered']} with none, {s['statements_unplaced']} whose rows are placed nowhere; {s['spans']} row spans; "
+              f"items {s['items']}: explained {s['explained']}, open {s['open']}")
     out = Path(a.out) if a.out else ROOT / "build" / f"coverage_{a.rows}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(report(results), encoding="utf-8")

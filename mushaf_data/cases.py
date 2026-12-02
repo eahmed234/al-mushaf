@@ -132,6 +132,8 @@ def faala(word: str) -> bool:
     after prefixes only, and it ends as that word does (ٱلدُّنۡيَا in an alif, مُوسَىٰ in ى: العليا
     is not عَلَىٰ)."""
     global _FAALA_SK
+    if re.match("^(?:[وف]\u064e)?\u0623\u064e\u0648\u06e1\u0644\u064e\u0649", word):
+        return False  # أَوۡلَىٰ (afʿal, "more worthy"), not ٱلۡأُولَىٰ: the list's الأولى is fuʿlā (wafi 141's examples)
     if _FAALA_SK is None:
         _FAALA_SK = {(hskel(w[2:] if w.startswith("ال") else w), _ends_alif(w)) for w in FAALA}
     st = SUFFIX.sub("", hskel(word))
@@ -181,6 +183,8 @@ def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None) ->
             continue
         w = text.get(o.word, "")
         nxt = "" if o.word == stop or not o.nxt else text.get(o.nxt, "")
+        if getattr(o, "at", None) is not None and o.cat.startswith("imala"):
+            nxt = ""  # an alif inside the word (هَدَىٰنَا): the next word's sākin is not after it
         k = case_for(o.cat, w, -1, nxt)
         if k < 0:
             continue

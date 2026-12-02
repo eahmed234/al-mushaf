@@ -1767,23 +1767,19 @@ listed:
   - '41:50:20'
 - words:
   - إني أعيذها
-  - إلي أريد
+  - إني أريد
   - فإني أعذبه
-  - إلي أمرت
+  - إني أمرت
   - عذابي أصيب
   - إني أشهد
   - أني أوفي
   - إني ألقي
-  - إني أريد
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maḍmūmah
   ruwat: {}
   cite:
   - wafi 189
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
-  anchor: some
-  unanchored:
-  - إلي أريد
-  - إلي أمرت
+  anchor: all
   places:
   - '3:36:18'
   - '3:36:19'
@@ -1791,6 +1787,8 @@ listed:
   - '5:29:2'
   - 5:115:10
   - 5:115:11
+  - '6:14:14'
+  - '6:14:15'
   - 7:156:13
   - 7:156:14
   - '11:54:9'
@@ -1803,6 +1801,8 @@ listed:
   - '27:29:5'
   - '28:27:2'
   - '28:27:3'
+  - '39:11:2'
+  - '39:11:3'
 - words:
   - بعهدي أوف
   - آتوني أفرغ
@@ -2568,6 +2568,188 @@ listed:
   - '36:22:1'
   - '36:22:2'
   - '36:22:3'
+- words:
+  - إني أعلم
+  - أني أخلق
+  - إني أخاف
+  - لي أن
+  - إني أرىك
+  - بعدي أعجلتم
+  - إني أرى
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  note: 2:30 2:33 3:49 5:28 5:116 6:15 6:74 7:59 7:150 8:48
+  cite:
+  - wafi 185
+  - wafi 230
+  - wafi 242
+  - wafi 255
+  - wafi 269
+  - wafi 278
+  - wafi 281
+  anchor: all
+  places:
+  - '2:30:24'
+  - '2:30:25'
+  - '2:33:12'
+  - '2:33:13'
+  - '3:49:11'
+  - '3:49:12'
+  - '5:28:12'
+  - '5:28:13'
+  - 5:116:20
+  - 5:116:21
+  - '6:15:2'
+  - '6:15:3'
+  - 6:74:9
+  - 6:74:10
+  - '7:59:15'
+  - '7:59:16'
+  - 7:150:12
+  - 7:150:13
+  - '8:48:26'
+  - '8:48:27'
+  - '8:48:31'
+  - '8:48:32'
+- words:
+  - لي ءاية
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  note: 3:41 19:10
+  ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    duri_abuamr:
+    - opened
+    susi:
+    - opened
+    ibn_wardan:
+    - opened
+    ibn_jammaz:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
+  cite:
+  - wafi 186
+  - wafi 242
+  anchor: all
+  places:
+  - '3:41:4'
+  - '3:41:5'
+  - '19:10:4'
+  - '19:10:5'
+- words:
+  - مني إلا
+  - مني إنك
+  - ربي إلى
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  per_surah: true
+  note: 2:249 3:35 6:161
+  cite:
+  - wafi 188
+  - wafi 189
+  - wafi 230
+  - wafi 242
+  - wafi 269
+  anchor: all
+  places:
+  - 2:249:19
+  - 2:249:20
+  - '3:35:14'
+  - '3:35:15'
+  - 6:161:4
+  - 6:161:5
+- words:
+  - ربي الذي
+  - ربي الفواحش
+  - ءايتي الذين
+  case: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
+  per_surah: true
+  note: 2:258 7:33 7:146
+  cite:
+  - wafi 189
+  - wafi 190
+  - wafi 230
+  - wafi 278
+  anchor: all
+  places:
+  - 2:258:16
+  - 2:258:17
+  - '7:33:4'
+  - '7:33:5'
+  - 7:146:3
+  - 7:146:4
+- words:
+  - معي بني
+  - معي عدوا
+  case: yāʾ al-iḍāfah not before a hamzah (the thirty)
+  per_surah: true
+  note: 7:105 9:83
+  ruwat:
+    qalun:
+    - sukun
+    warsh:
+    - sukun
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
+    shuba:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
+    hafs:
+    - opened
+    ibn_wardan:
+    - sukun
+    ibn_jammaz:
+    - sukun
+  cite:
+  - wafi 192
+  - wafi 278
+  - wafi 284
+  - idah 161
+  - idah 167
+  anchor: all
+  places:
+  - 7:105:16
+  - 7:105:17
+  - 9:83:16
+  - 9:83:17
 filled_notes:
 - al-Wāfī states the opened-readers of the hamzat qatʿ classes (maftūḥah, maksūrah) and then lists exceptions word by word; for the readers it
   does not name in a class the rows give no default, so they stay empty in the case (wafi 185, 188). Where a word row says 'الباقون' / names the

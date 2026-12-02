@@ -50,11 +50,14 @@ def norm(w: str) -> str:
     """KFGQPC conventions to ours, as far as a reading is concerned."""
     w = w.replace("\u0652", "\u06e1").replace("\u06d2", "\u064a").replace("\u0649", "\u064a")
     w = re.sub("^([\u0648\u0641\u0628\u0644\u0643]?[\u064e\u0650]?)\u0627[\u064e\u064f\u0650]?[\u06ec\u06ea]", "\\1\u0671", w)  # اَ۬لْكِتَٰبُ
+    # the second hamzah of أَئِنَّكُمۡ / أَئِمَّةَ eased: KFGQPC writes its yāʾ seat with the dot below (أَٰى۪نَّكُمۡ، أَي۪مَّةَ), the engine
+    # with the tas-hīl sign (أَٰي۬نَّكُمۡ): the same reading, not an imālah
+    w = re.sub("^([\u0648\u0641]?[\u0623\u0627]\u064e\u0670?)[\u064a\u0649\u066e]\u0650?\u06ea", "\\1\u064a\u06ec", w)
     w = w.replace("\u0670\u06ea", "\u065c").replace("\u06ea", "\u065c")  # KFGQPC's imālah mark
     # al-Dūrī's and al-Sūsī's taqlīl: a small low mīm on the letter before the alif (مُوسۭيٰ, ٱلدُّنۡيۭا);
     # elsewhere U+06ED is the iqlāb of a kasr tanwīn, which isn't before an alif
     w = re.sub("\u06ed(?=[\u0670]?[\u064a\u0649\u0627\u0670])|(?<=\u0670)\u06ed", "\u065c", w)  # (بِسِيمٰۭهُمۡ)
-    w = w.replace("\u0635\u0650\u06dc", "\u0633\u0650").replace("\u0635\u06dc", "\u0633")  # صۜ: read with sīn
+    w = re.sub("\u0635([\u064b-\u0652\u06e1]*)\u06dc([\u064b-\u0652\u06e1]*)", "\u0633\\1\\2", w)  # صۜ: read with sīn (the sign before or after the vowel)
     w = w.replace("\u064a\u0654", "\u0626")
     return w
 
@@ -65,6 +68,7 @@ def letters(w: str) -> str:
     w = re.sub("[\u0671\u0622]", "\u0627", w)
     w = w.replace("\u0670", "\u0627")  # dagger alif is an alif
     w = w.replace("\u0654", "\u0621").replace("\u0655", "\u0621")  # a hamzah above or below its seat (KFGQPC Warsh: ٱلنَّبِيٓـِٕۧنَ)
+    w = w.replace("\u06e7", "\u064a")  # a small yāʾ added to the rasm is a yāʾ (Ḥafṣ's إِبۡرَٰهِـۧمَ in al-Baqarah, the others' إِبۡرَٰهِيمَ)
     return re.sub("[^\u0621-\u064a\u06e5\u06e6]", "", MARKS.sub(lambda m: m.group(0) if m.group(0) == "\u0654" else "", w)).replace("\u0640", "")
 
 
@@ -84,7 +88,8 @@ def clusters(w: str) -> list[tuple[str, bool]]:
         if "\u0651" in c:
             after_al = i >= 2 and cl[i - 1][0] == "\u0644" and cl[i - 2][0] in "\u0671\u0627"
             lam_of_al = c[0] == "\u0644" and i >= 1 and cl[i - 1][0] in "\u0671\u0627"  # ٱلَّذِينَ
-            conv = i == 0 or after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644")  # لِلَّهِ
+            conv = i == 0 or after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644") or \
+                (i == 2 and cl[1][0] == "\u0644" and cl[0][0] in "\u0648\u0641")  # لِلَّهِ, وَلِلَّهِ
         out.append((c, conv))
     return out
 
@@ -130,10 +135,17 @@ def key(w: str) -> tuple:
             continue
         after_al = i >= 2 and cl[i - 1][0] == "\u0644" and cl[i - 2][0] in "\u0671\u0627"
         lam_of_al = c[0] == "\u0644" and cl[i - 1][0] in "\u0671\u0627"  # ٱلَّذِينَ
-        if after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644"):
-            continue  # ٱلَّذِينَ, لِلَّهِ
+        if after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644") or \
+                (i == 2 and cl[1][0] == "\u0644" and cl[0][0] in "\u0648\u0641"):
+            continue  # ٱلَّذِينَ, لِلَّهِ, وَلِلَّهِ (Warsh's and Qālūn's texts: وَلِلهِ)
         shad += 1
     return (letters(w), w.count("\u0653"), shad, w.count("\u065c"), w.count("\u06ec"), vowels(w))
+
+
+def keys(w: str) -> set:
+    """The keys KFGQPC's word can stand for: KFGQPC writes a hamzah on a small alif (ٰٔ) both where the small alif is the hamzah's
+    seat (Qālūn's يَسْتَٰٔخِرُونَ for يَسۡتَأۡخِرُونَ) and where it is a long alif before a hamzah on the line (فَادَّٰرَٰٔتُمْ)."""
+    return {key(w), key(w.replace("\u0670\u0654", "\u0654"))}
 
 
 def kind(a: tuple, b: tuple) -> str:

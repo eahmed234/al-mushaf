@@ -207,11 +207,17 @@ def ruus_word(word_id: str, hafs_word: str) -> bool:
 NEVER_MUMAL = {"لدي", "زكي", "حتي", "لي", "علي"}
 
 
+NEVER_MUMAL_PLAIN = {"لدي", "زكي", "حتي", "الي", "علي"}  # لدى زكى حتى إلى على, by their letters (wafi 142-143)
+
+
 def imala_excluded(hafs_word: str, word_id: str = "") -> bool:
     k = skel(hafs_word)
     if k == "زكي":  # only مَا زَكَىٰ مِنكُم (al-Nūr 21); زَكَّىٰ elsewhere is mumāl
         return word_id.startswith("24:21:")
-    return k in NEVER_MUMAL or (k[:1] in ("\u0648", "\u0641") and k[1:] in NEVER_MUMAL)
+    # by the word's own letters: skel drops alif and wāw, so أَوۡلَىٰ had read as إِلَىٰ (لي)
+    p = re.sub("[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]", "", hafs_word)
+    p = re.sub("[\u0623\u0625\u0622\u0671]", "\u0627", p).replace("\u0649", "\u064a")
+    return p in NEVER_MUMAL_PLAIN or (p[:1] in ("\u0648", "\u0641") and p[1:] in NEVER_MUMAL_PLAIN)
 
 
 def compare(tbl, show=0):

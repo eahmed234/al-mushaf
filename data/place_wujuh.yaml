@@ -19,3 +19,21 @@
     فَزَادَهُمُ ٱللَّهُ مَرَضٗا (al-Baqarah 10), and fatḥ and imālah in the others"
   confirmed: "Eisa 2026-11-24: uṣūl with khulf in the whole Qurʾān (not farsh); this entry is the
     one place without khulf"
+- rawi: warsh
+  category: hamzatayn_kal_kasr
+  word: "2:31:12"
+  wujuh: [tashil_thaniya, ibdal_thaniya]
+  elsewhere: [tashil_thaniya, ibdal_thaniya]
+  cite: "wafi 93-94"
+  source: "al-Wafi p. 93: the second hamzah eased or turned into a madd letter for Warsh and Qunbul; p. 94: at هؤلاء إن and البغاء إن
+    some ahl al-adāʾ give Warsh a third wajh, a yāʾ with kasrah. That third wajh is data/usul/hamzatayn_kalimatayn_muttafiq.yaml's
+    option warsh_ya (default off); its listed entry would otherwise make it his only wajh here."
+  confirmed: "not yet (full-coverage pass 2026-12-02, for the auditor)"
+- rawi: warsh
+  category: hamzatayn_kal_kasr
+  word: "24:33:32"
+  wujuh: [tashil_thaniya, ibdal_thaniya]
+  elsewhere: [tashil_thaniya, ibdal_thaniya]
+  cite: "wafi 93-94"
+  source: "as 2:31:12 (البغاء إن)"
+  confirmed: "not yet (full-coverage pass 2026-12-02, for the auditor)"
