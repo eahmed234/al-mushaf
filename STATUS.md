@@ -105,6 +105,7 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   `wanted` (two in 1-6, both a change in the neighbouring word). The validator (`pipeline.farsh_text`) rejects a null text, a
   feature outside the set or on a letter the text lacks, a feature on the base, two groups with the same text and feature;
   the writer's prompt says the same.
+- **التوراة for Qālūn: fatḥ first (Eisa, 2026-12-02).** Fatḥ is the default, taqlīl the option (wafi 230's order; budur 60 has the other order). data/usul/imala.yaml's listed entry already reads `qalun: [fath, taqlil]`.
 - **نعما: ikhtilās first (Eisa, 2026-12-01).** At 2:271:4 and 4:58:18 the default wajh of Qālūn, al-Dūrī, al-Sūsī and
   Shuʿbah is the ikhtilās of the ʿayn's kasrah, the iskān the other (wafi 227: the verse gives «وإخفاء كسر العين», the iskān is
   «ورد النص»). The order of a khulf's groups in data/farsh_text is the default (the API's `farsh:<slot>` takes the first).
@@ -196,7 +197,7 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   - **Spot-check of the subagent's 120 uṣūl explanations: 20 random, 20 held** (verified against the page or the table each cites).
   - **التوراة, Qālūn's order:** wafi 230 gives fatḥ first (offset 994, «واختلف فيها عن قالون», the two wujūh at 1035); al-Budūr
     gives taqlīl first (budur 60 offset 303, «ولقالون بالخلاف» at 401, «والوجه الثاني لقالون الفتح» at 418; budur 63 offset 1144 also
-    taqlīl first). The data keeps wafi 230's order (fatḥ default); **the two books differ: for Eisa.**
+    taqlīl first). The data keeps wafi 230's order (fatḥ default); the two books differ, **settled by Eisa 2026-12-02: fatḥ first** (Decisions).
   - **Left, for the auditor:** the check cannot see a small yāʾ / wāw (`letters()` drops U+06E5/E6 with the marks), so a ṣilah or
     a yāʾ zāʾidah is not tested; Qunbul still has a "كحفص" ṣād option at 1:6:2 from combine (the data text gives him sīn only, as
     wafi 50); `hamzatayn_listed` also reaches 11:53, 16:103, 46:20, 68:14 (outside 1-9, unchecked); the test-suite timing item
