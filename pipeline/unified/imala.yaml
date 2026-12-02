@@ -1564,6 +1564,219 @@ cases:
       cite:
       - idah 40-43
       via: asl_unstated
+- case: 'imala_fawatih_ra: the alif of the rāʾ''s name in the fawātiḥ الر (Yūnus, Hūd, Yūsuf, Ibrāhīm, al-Ḥijr) and المر (al-Raʿd)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 284
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 284
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 284
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 284
+    duri_abuamr:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    susi:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    hisham:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    ibn_dhakwan:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 284
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 140
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 140
+      - idah 141
+      via: asl
+- case: 'imala_adra: the alif of أدرى wherever and however it comes (ولا أدراكم، وما أدراك)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    susi:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      - imala
+      cite:
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 140
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 140
+      - idah 141
+      via: asl
 - case: 'the stop keeps the waṣl''s imālah for a kasrah after the alif (a stop with sukūn or rawm: بدينار، الأبرار، الأشرار)'
   ruwat:
     qalun:

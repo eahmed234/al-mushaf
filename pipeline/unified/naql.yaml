@@ -384,19 +384,6 @@ listed:
   cite:
   - idah 120
 - words:
-  - واسأل
-  - فاسأل
-  case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
-  ruwat:
-    ishaq:
-    - naql
-    idris:
-    - naql
-  cite:
-  - idah 120
-  - idah 121
-  why: imperative of سأل after wāw or fāʾ
-- words:
   - من أجل
   case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
   ruwat:
@@ -529,3 +516,6 @@ filled_notes:
   twelve and the six of the Durrah have no row for waqf.
 - Case 3 (wafi 108) is stated for the fourteen only; "jāʾizān li-jamīʿ al-qurrāʾ". Nothing for the six of the Durrah; also the book says nothing
   there about whether the six have an أل with transferred hamzah.
+notes:
+- 'idah 120-121 (Khalaf al-ʿĀshir''s naql in وسل / فسل, wherever after a wāw or a fāʾ) is carried in the farsh with wafi 245''s row of the same
+  word: data/farsh_books, pipeline/farsh_books.py EXTRA (batch 2 audit)'

@@ -90,6 +90,30 @@ PINS: dict[tuple[str, str], dict] = {
     ("imala", "تقاة"): {"also": ["تقىة"]},
     ("ibdal_sakin", "المأوى"): {"also": ["مأوىهم", "ومأوىهم", "مأوىه", "ومأوىه", "فمأوىه", "مأوىكم", "ومأوىكم"]},
     ("ibdal_sakin", "تسؤ"): {"also": ["تسؤهم", "تسؤكم"]},
+    # yāʾāt al-zawāʾid (guard 4, 2026-12-02: the KFGQPC check now sees the small yāʾ). wafi 194: ahl samā's الداع is
+    # «مهطعين إلى الداع بالقمر» (54:8), not al-Baqarah's, which is the دعان entry's (wafi 196: Warsh and Abū ʿAmr; «وليسا لقالون»);
+    # wafi 195's verse «قد هدان» under Abū ʿAmr's code (6:80); wafi 196: «واخشون ولا تشتروا بالمائدة» (5:44), not 5:3 or 2:150
+    ("ya_zaida", "الداع"): {"slots": ["54:8:3"]},
+    # batch 2 (2026-12-02): two-hamzah words anchored to every form of their word. idah 89 «وفي ءالهتنا بالزخرف» and wafi 358 (al-Zukhruf's
+    # chapter): the istifhām's آلهتنا is 43:58 alone (not 11:53 بتاركي آلهتنا, 21:59 …); wafi 87: Yūnus's ما جئتم
+    # به السحر is 10:81 alone (not 10:2, 10:76, 2:102 …)
+    ("hamzatayn", "ءالهتنا"): {"slots": ["43:58:2"]},
+    ("hamzatayn", "السحر"): {"slots": ["10:81:8"]},
+    ("hamzatayn", "آلآن"): {"slots": ["10:51:7", "10:91:1"]},  # wafi 87, 107: Yūnus's two places
+    # wafi 186: the eight Nāfiʿ and Abū ʿAmr open (Yūsuf 36 twice and 80, Hūd «في ضيفي أليس», Ṭāhā, al-Kahf, Āl ʿImrān and Maryam's
+    # «اجعل لي آية») and the four with al-Bazzī («ولكني أراكم» Hūd and al-Aḥqāf, «من تحتي أفلا», «إني أراكم بخير في هود»): flagged
+    # for their counts, placed nowhere until batch 2
+    ("ya_idafa", "قال أحدهما إني"): {"slots": ["12:36:7", "12:36:13", "12:80:29", "11:78:22", "20:26:2", "18:102:8", "3:41:4", "19:10:4"]},
+    # wafi 137 (idah 131-132): أخذتم / اتخذتم «وما جاء منه», with a pronoun too (وَٱتَّخَذۡتُمُوهُ 11:92, KFGQPC's Warsh, Qālūn,
+    # al-Dūrī, al-Sūsī, Shuʿbah print the idghām; batch 2)
+    ("idgham_saghir", "أَخَذْتُ"): {"also": ["واتخذتموه", "فاتخذتموهم", "اتخذتموها"]},
+    # batch 2 audit: listed entries the anchor could not place, so the engine applied them nowhere. wafi 83: Warsh's wāw in سوءات
+    # «وما تصرف منها», qaṣr or tawassuṭ (the muḥaqqiqūn); wafi 190: Ibn ʿĀmir and Ḥamzah's sukūn in «آياتي الذين يتكبرون» (7:146)
+    ("lin_hamz", "سوءات"): {"slots": ["7:20:10", "7:22:8", "7:26:8", "7:27:15", "20:121:5"]},
+    ("ya_idafa", "آياتي الذين يتكبرون"): {"slots": ["7:146:3"]},
+    ("ya_idafa", "ولكني أراكم"): {"slots": ["11:29:19", "46:23:10", "43:51:15", "11:84:18"]},
+    ("ya_zaida", "هدان"): {"slots": ["6:80:8"]},
+    ("ya_zaida", "واتقون"): {"slots": ["2:197:27", "2:197:28", "2:197:29", "3:175:8", "5:44:27", "5:44:28", "5:44:29"]},
     ("ibdal_sakin", "بئر"): {"also": ["لبئس", "فلبئس", "ولبئس", "بئسما", "فبئسما", "ولبئسما", "لبئسما"]},
     # idgham_kabir (2026-12-01): places the page names (or the phrase's only places) where the skeleton misses Ḥafṣ's rasm
     # wafi 56: آل لوط in al-Ḥijr, al-Naml and al-Qamar (ءَالَ: the skeleton drops the hamzah of آل)

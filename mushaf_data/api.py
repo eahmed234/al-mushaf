@@ -340,6 +340,10 @@ class Mushaf:
         occs += self._listed_occs(ws, stop)
         mumal = {o.word for o in occs if o.cat.startswith("imala") and o.cat != "imala_listed"}
         occs = [o for o in occs if not (o.cat == "imala_listed" and o.word in mumal)]  # a detector already found the alif
+        adra = {o.word for o in occs if o.cat == "imala_adra"}  # أدرى's own case (wafi 285) over ذوات الراء
+        occs = [o for o in occs if not (o.cat in ("imala_ya_ra", "imala_ya", "imala_listed") and o.word in adra)]
+        listed_ha = {o.word for o in occs if o.cat == "silah_ha_listed"}
+        occs = [o for o in occs if not (o.cat in ("silah_ha", "silah_ha_mutaharrik") and o.word in listed_ha)]  # the listed hāʾ (يتقه …) has its own wujūh
         if rawi in WAQF_RAWI:
             occs = [o for o in occs if o.cat not in WAQF_HAMZ_CATS]
         return [o for o in occs if o.cat in WUJUH]
@@ -359,7 +363,7 @@ class Mushaf:
         sl, ws, st, sub = self._context(rawi, ref, stop)
         out = {}
         for o in self._occs(rawi, ws, st):
-            if sub.get(o.word, ("", ""))[1] == "none":
+            if sub.get(o.word, ("", ""))[1] == "none" or (o.cat == "silah_ha_mutaharrik" and o.word in sub):
                 continue
             if o.cat in TEXT_CATS or o.cat in CHOICE_FEATURES or o.cat in FEATURE_ONLY:
                 self._key(rawi, o)
@@ -400,7 +404,8 @@ class Mushaf:
         farsh = {s: self._farsh(rawi, s) for s in sl}
         # the rules run on the word as the rāwī reads it (Ḥafṣ's, or his farsh text); a farsh word
         # with no written text keeps no rule
-        occs = [o for o in self._occs(rawi, ws, st) if sub.get(o.word, ("", ""))[1] != "none"]
+        occs = [o for o in self._occs(rawi, ws, st) if sub.get(o.word, ("", ""))[1] != "none"
+                and not (o.cat == "silah_ha_mutaharrik" and o.word in sub)]  # a farsh word's own hāʾ is the farsh's (اقتده 6:90)
         avail = {}
         for o in occs:
             self._key(rawi, o)

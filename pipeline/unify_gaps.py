@@ -225,6 +225,7 @@ def apply() -> list[str]:
     done += ya_idafa_per_surah()
     done += uasul_rules_round2()
     done += imala_round2()
+    done += batch2_from_the_page()
     return done
 
 
@@ -580,6 +581,13 @@ def ya_idafa_per_surah() -> list[str]:
          "note": "7:105 9:83", "ruwat": {**{r: ["sukun"] for r in sh if r != "hafs"}, "hafs": ["opened"],
                                           "ibn_wardan": ["sukun"], "ibn_jammaz": ["sukun"]},
          "cite": ["wafi 192", "wafi 278", "wafi 284", "idah 161", "idah 167"]},
+        # batch 2 (2026-12-02): Yūnus's yāʾāt (wafi 289's list) and Hūd's (wafi 293's), those no named entry holds
+        {"words": ["لي أن", "إني أخاف", "فإني أخاف", "وإني أخاف", "إني أعظك", "إني أعوذ", "شقاقي أن"],
+         "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah"), "per_surah": True,
+         "note": "10:15 11:3 11:26 11:46 11:47 11:84 11:89", "cite": ["wafi 185", "wafi 289", "wafi 293"]},
+        {"words": ["نفسي إن", "وربي إنه", "عني إنه", "إني إذا", "نصحي إن"],
+         "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah"), "per_surah": True,
+         "note": "10:15 10:53 11:10 11:31 11:34", "cite": ["wafi 188", "wafi 289", "wafi 293"]},
     ]
     save("ya_idafa", t)
     return ["ya_idafa: the per-sūrah places of 2-9 (wafi 230-284)"]
@@ -713,6 +721,82 @@ def imala_round2() -> list[str]:
     cite(x, "wafi 89")
     save("hamzatayn", t)
     return ["imala: جبارين / الجار (wafi 152-153); Warsh in al-Kisāʾī's words (wafi 148)", "hamzatayn: أئمة (wafi 89)"]
+
+
+FAWATIH_CASE = ("imala_fawatih_ra: the alif of the rāʾ's name in the fawātiḥ الر (Yūnus, Hūd, Yūsuf, Ibrāhīm, al-Ḥijr) and المر "
+                "(al-Raʿd)")
+
+
+ADRA_CASE = "imala_adra: the alif of أدرى wherever and however it comes (ولا أدراكم، وما أدراك)"
+
+
+def batch2_from_the_page() -> list[str]:
+    """Two uṣūl gaps sūrahs 10-11 exposed (batch 2, 2026-12-02; the uṣūl guards), each a general rule from its page.
+    wafi 284 (Yūnus's chapter opens with the fawātiḥ, a rule for all six sūrahs): the alif of را in the six sūrahs' fawātiḥ (الر، المر) tilted for Abū ʿAmr, Ibn ʿĀmir,
+    Shuʿbah, Ḥamzah, al-Kisāʾī; Warsh «بين بين»; the others (Qālūn, Ibn Kathīr, Ḥafṣ) fatḥ. The Durrah: Abū Jaʿfar opens
+    all that Nāfiʿ tilts, (idah 144; its note names Nāfiʿ's letters of the fawātiḥ, Yūnus); Yaʿqūb tilts nothing but
+    أعمى، كافرين، يس (idah 143); Khalaf as his aṣl Ḥamzah (idah 140-141 list where he leaves Ḥamzah's imālah: not the fawātiḥ).
+    Batch 1 had dropped wafi 284's rows as uṣūl, and no table held them.
+    wafi 87: the article's hamzat al-waṣl after the istifhām's hamzah (آلذكرين ×2, آلآن ×2, آلله أذن, آلله خير): ibdāl with full
+    madd, «فللكل ذا أولى», or tas-hīl; where Nāfiʿ's naql moves the lām's sākin (آلآن, Yūnus 51 and 91) the ibdāl takes the full
+    madd «نظراً للأصل» or qaṣr «نظراً للحركة العارضة». The table had the case (4); the engine had no category for it."""
+    t = load("imala")
+    if not any(str(c.get("case", "")).startswith("imala_fawatih_ra:") for c in t["cases"]):
+        rw = {}
+        for r in RUWAT:
+            if r in ("duri_abuamr", "susi", "hisham", "ibn_dhakwan", "shuba", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"):
+                rw[r] = {"wujuh": ["imala"], "cite": ["wafi 284"]}
+            elif r == "warsh":
+                rw[r] = {"wujuh": ["taqlil"], "cite": ["wafi 284"]}
+            elif r in ("ibn_wardan", "ibn_jammaz"):
+                rw[r] = {"wujuh": ["fath"], "cite": ["idah 144"]}
+            elif r in ("ruways", "rawh"):
+                rw[r] = {"wujuh": ["fath"], "cite": ["idah 143"]}
+            elif r in ("ishaq", "idris"):
+                rw[r] = {"wujuh": ["imala"], "cite": ["idah 140", "idah 141"], "via": "asl"}
+            else:
+                rw[r] = {"wujuh": ["fath"], "cite": ["wafi 284"]}
+        t["cases"].append({"case": FAWATIH_CASE, "ruwat": rw})
+    if not any(str(c.get("case", "")).startswith("imala_adra:") for c in t["cases"]):
+        rw = {}
+        for r in RUWAT:
+            if r in ("duri_abuamr", "susi", "shuba", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"):
+                rw[r] = {"wujuh": ["imala"], "cite": ["wafi 285"]}
+            elif r == "ibn_dhakwan":
+                rw[r] = {"wujuh": ["fath", "imala"], "cite": ["wafi 285"]}  # «وجهان الفتح والإمالة», the page's order
+            elif r == "warsh":
+                rw[r] = {"wujuh": ["taqlil"], "cite": ["wafi 285"]}
+            elif r in ("ibn_wardan", "ibn_jammaz"):
+                rw[r] = {"wujuh": ["fath"], "cite": ["idah 144"]}
+            elif r in ("ruways", "rawh"):
+                rw[r] = {"wujuh": ["fath"], "cite": ["idah 143"]}
+            elif r in ("ishaq", "idris"):
+                rw[r] = {"wujuh": ["imala"], "cite": ["idah 140", "idah 141"], "via": "asl"}
+            else:
+                rw[r] = {"wujuh": ["fath"], "cite": ["wafi 285"]}
+        t["cases"].append({"case": ADRA_CASE, "ruwat": rw})
+    save("imala", t)
+    t = load("hamzatayn")
+    vocab(t, "wasl_ibdal_qasr", "إبدال همزة الوصل ألفا مع القصر (بعد النقل)",
+          "the hamzat al-waṣl turned into an alif, with qaṣr (after the naql moves the lām)")
+    case = next(c["case"] for c in t["cases"] if str(c.get("case", "")).startswith("hamzat al-waṣl of the article"))
+    t["listed"] = [x for x in t.get("listed") or [] if x.get("round2") != "wafi 87 naql"]
+    t["listed"].append({"words": ["آلآن"], "case": case, "round2": "wafi 87 naql",
+                        "ruwat": {"qalun": ["wasl_ibdal_alif", "wasl_ibdal_qasr", "wasl_tashil"],
+                                  "warsh": ["wasl_ibdal_alif", "wasl_ibdal_qasr", "wasl_tashil"]},
+                        "cite": ["wafi 87", "wafi 107"],
+                        "why": "Nāfiʿ's naql in آلآن (wafi 107) moves the lām: the ibdāl takes madd or qaṣr (wafi 87), tas-hīl the other"})
+    save("hamzatayn", t)
+    # idah 120-121 (Khalaf's naql in the imperative of السؤال after a wāw or fāʾ) lives in the farsh with wafi 245's row of the same
+    # word (pipeline/farsh_books.py EXTRA and FORMS); the listed entry the anchor never placed is dropped so the rule has one home
+    t = load("naql")
+    t["listed"] = [x for x in t.get("listed") or [] if set(x.get("words") or []) != {"واسأل", "فاسأل"}]
+    note = ("idah 120-121 (Khalaf al-ʿĀshir's naql in وسل / فسل, wherever after a wāw or a fāʾ) is carried in the farsh with wafi 245's "
+            "row of the same word: data/farsh_books, pipeline/farsh_books.py EXTRA (batch 2 audit)")
+    if note not in (t.get("notes") or []):
+        t.setdefault("notes", []).append(note)
+    save("naql", t)
+    return ["imala: the fawātiḥ's rāʾ and أدرى (wafi 284-285, idah 140-144)", "hamzatayn: آلآن after Nāfiʿ's naql (wafi 87)"]
 
 
 def record():

@@ -2054,6 +2054,34 @@ listed:
   - wafi 284
   - idah 161
   - idah 167
+- words:
+  - لي أن
+  - إني أخاف
+  - فإني أخاف
+  - وإني أخاف
+  - إني أعظك
+  - إني أعوذ
+  - شقاقي أن
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  note: 10:15 11:3 11:26 11:46 11:47 11:84 11:89
+  cite:
+  - wafi 185
+  - wafi 289
+  - wafi 293
+- words:
+  - نفسي إن
+  - وربي إنه
+  - عني إنه
+  - إني إذا
+  - نصحي إن
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  per_surah: true
+  note: 10:15 10:53 11:10 11:31 11:34
+  cite:
+  - wafi 188
+  - wafi 289
+  - wafi 293
 open:
 - 'Hamzat waṣl class: the case default sukūn for all fourteen follows the ''وأسكنها غيرهم'' wording of the rows on wafi 190-191 (أخي اشدد، ياليتني
   اتخذت، واصطنعتك، إن قومي، من بعدي); the exceptions are listed per word.'

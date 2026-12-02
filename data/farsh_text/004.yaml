@@ -805,9 +805,12 @@
     - qunbul
     - abul_harith
     - duri_kisai
+    - ishaq
+    - idris
     from:
     - '004#21 wafi 245: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
-    note: Hamzah dropped, its fatḥah on the sīn.
+    - '004#21 idah 120: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
+    note: Khalaf al-ʿĀshir with al-Kisāʾī's naql text (idah 120-121); batch-2 audit
   - text: وَسۡـَٔلُواْ
     readers:
     - qalun
@@ -824,11 +827,10 @@
     - ibn_jammaz
     - ruways
     - rawh
-    - ishaq
-    - idris
     base: true
     from:
     - '004#21 wafi 245: بإبقاء الهمزة وإسكان السين'
+    - '004#21 idah 121: بترك النقل'
 '4:33:9':
   hafs: عَقَدَتۡ
   case: k285

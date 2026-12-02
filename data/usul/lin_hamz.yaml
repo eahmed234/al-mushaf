@@ -275,12 +275,13 @@ listed:
     - tawassut
   cite:
   - wafi 83
-  anchor: none
-  unanchored:
-  - سوءات
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '7:20:10'
+  - '7:22:8'
+  - '7:26:8'
+  - '7:27:15'
+  - 20:121:5
 - words:
   - الموءودة
   - موئلا

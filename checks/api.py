@@ -28,7 +28,7 @@ from mushaf_data.api import Mushaf
 
 from mushaf_data.usul import TANWIN
 
-from .kfgqpc import FILES, key, keys, wasl_vowel
+from .kfgqpc import FILES, key, keys, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
@@ -137,7 +137,15 @@ def _check(rawi: str, surah: int, m: Mushaf) -> dict:
             if not cand[s]:
                 res["unknown"] += 1
                 continue
-            if keys(k) & {key(t) for t in cand[s]}:
+            kk = keys(k)
+            hit = [t for t in cand[s] if key(t) in kk]
+            if hit and small(k) not in {small(t) for t in hit}:
+                # guard 4: the key agrees but the small wāw / yāʾ (a ṣilah, a yāʾ zāʾidah) does not
+                res["small_differ"] += 1
+                res["differ"] += 1
+                status[s] = ("differ", k)
+                rows.append((rawi, s, hafs[s], " / ".join(sorted(hit)) + "  (small wāw/yāʾ)", k))
+            elif hit:
                 res["agree"] += 1
                 status[s] = ("agree", k)
             else:
@@ -222,6 +230,7 @@ def main():
     print(f"total: {tot['agree']}/{n} agree ({100 * tot['agree'] / max(n, 1):.1f}%), {tot['unknown']} unknown, "
           f"{tot['unaligned']} unaligned")
     print(f"of the {tot['differ']} that differ: explained {tot['explained']} (data/kfgqpc_explained.yaml), open {tot['open']}")
+    print(f"small wāw / yāʾ (ṣilah, yāʾāt al-zawāʾid; guard 4): {tot['small_differ']} words agree on the key and differ on them")
     print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
           f"{tot['tanwin_differ']} differ")
 

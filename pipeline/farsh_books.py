@@ -487,6 +487,9 @@ YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
 RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
 # wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
+         # wafi 221: every muḍāriʿ of المضاعفة, active or passive, naming Hūd's (11:20 يُضَٰعَفُ), with a
+         # pronoun or without (batch 2: the row had reached the active forms only)
+         ("wafi", 221, "يضعف"): re.compile("^(?:[وف]َ)?يُضَٰع[َِ]ف"),
          ("wafi", 227, "يحسب"): YAHSAB, ("wafi", 228, "يحسب"): YAHSAB,
          ("idah", 219, "يحسب"): YAHSAB, ("idah", 220, "يحسب"): YAHSAB,
          ("wafi", 243, "للذين"): re.compile("^\u0671\u0644\u0651\u064e\u0630\u064e\u064a\u06e1\u0646"),  # ٱلَّذَيۡنِ
@@ -508,6 +511,10 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
 
          # wafi 245 «فعل الأمر المشتق من السؤال … مسبوقا بواو أو فاء»: every such imperative (وَسۡـَٔلۡهُمۡ 7:163 too); round 2
          ("wafi", 245, "وسلوللهمنفضله"): re.compile("^[\u0648\u0641]\u064e\u0633\u06e1\u0640\u064e\u0654\u0644"),
+         # idah 120-121 (the Durrah's naql chapter): Khalaf's naql in the same imperatives, «حيث وقع، وكيف ورد» after a wāw or a fāʾ,
+         # Abū Jaʿfar and Yaʿqūb on their aṣl without it; the EXTRA rows below (the farsh had given Khalaf his aṣl's hamz; batch 2 audit)
+         ("idah", 121, "وسل"): re.compile("^[\u0648\u0641]\u064e\u0633\u06e1\u0640\u064e\u0654\u0644"),
+         ("idah", 120, "وسل"): re.compile("^[\u0648\u0641]\u064e\u0633\u06e1\u0640\u064e\u0654\u0644"),
          # wafi 204: «النبيء سواء كان مفرداً أم جمع مذكر سالما أم جمع تكسير … فالمفرد النبي ونبي ونبيا وجمع المذكر السالم
          # النبيون النبيين وجمع التكسير الأنبياء أنبياء»: every form of the word (it had missed 2:136, 2:247, 2:248, 3:39, 3:84,
          # 5:44, where KFGQPC's Qālūn and Warsh print the hamzah); round 2
@@ -551,6 +558,25 @@ UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"},
 # wafi 216 "ليس البر أن تولوا" (2:177; 2:189's وَلَيۡسَ ٱلۡبِرُّ بِأَن has no ikhtilāf); wafi 240
 # "ولا يحسبن الذين كفروا، ولا يحسبن الذين يبخلون ... فيهما" (the row names the first only).
 PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
+        # batch 2 (2026-12-02), rows whose word Ḥafṣ spells otherwise: wafi 265 «وإن كثيرا ليضلون» with its site «في يونس»
+        # (رَبَّنَا لِيُضِلُّواْ 10:88); wafi 287 «هنالك تتلو كل نفس» (Ḥafṣ تَبۡلُواْ 10:30); wafi 291 «فلا تسألن ما ليس لك به علم»
+        # (تَسۡـَٔلۡنِ 11:46); idah 282 «عما تعملون … آخر هذه السورة» (11:123; its al-Naml site waits for sūrah 27)
+        ("wafi", 265, ("ون", "كثير", "ليضلون")): ["6:119:22", "10:88:14"],
+        ("wafi", 287, ("هنلك", "تتلو", "كل", "نفس")): ["10:30:2"],
+        ("wafi", 291, ("فل", "تسلن", "مليس", "لك", "به", "علم")): ["11:46:12"],
+        ("idah", 282, ("عم", "تعملون")): ["11:123:16"],
+        # wafi 264 «حقت كلمت ربك … كلاهما في سورة يونس» (10:33 and 10:96, whose words are حَقَّتۡ عَلَيۡهِمۡ كَلِمَتُ; its Ghāfir site
+        # waits for sūrah 40)
+        ("wafi", 264, ("حقت", "كلمت", "ربك")): ["10:33:3", "10:96:5"],
+        # wafi 274 «بكل سحار عليم … هنا وفي يونس» is 7:112 and 10:79 (Ḥafṣ بِكُلِّ سَٰحِرٍ عَلِيمٖ), not 10:2 لَسَٰحِرٞ, which is wafi 285's
+        # «قال الكافرون إن هذا لساحر مبين» (10:2; 10:76 is لَسِحۡرٞ, another word)
+        ("wafi", 274, ("بكل", "سحر", "عليم")): ["7:112:3", "10:79:5"],
+        ("wafi", 285, ("لسحر", "مبين")): ["10:2:25"],
+        # idah 282 «لما … في المواضع الأربعة» (Khalaf; Yaʿqūb «في الأربع»): هنا 11:111, al-Ṭāriq, Yāsīn, al-Zukhruf; in Hūd the one
+        # لَّمَّا of 11:111 (it had taken every لما and كلما of the sūrah); the other three wait for their sūrahs
+        ("idah", 282, ("لم",)): ["11:111:3"],
+        # idah 276 «يهدي [٣٥]» (the readings of the hāʾ and the dāl): أَمَّن لَّا يَهِدِّيٓ 10:35:22, not the āyah's other يهدي
+        ("idah", 276, ("يهدي",)): ["10:35:22"],
         # wafi 271 "بتشديد النون ونصب تاء لعنة": the reading is of both words, أَن and لَعۡنَةُ (7:44); round 2 (the text had
         # been flagged `wanted`: the shaddah on أن)
         ("wafi", 271, ('ن', 'لعنة', 'لله', 'علي', 'لظلمين')): ["7:44:24", "7:44:25"],
@@ -646,7 +672,15 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
 
 # Farsh an uṣūl chapter states and the farsh chapters don't repeat: idah 112 (hamz mufrad), Abū
 # Jaʿfar's وكأين "قرأها كابن كثير" (his tas-hīl of its hamzah is data/usul's hamz_mufrad).
-EXTRA = [{"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "where": "all", "sites": None,
+EXTRA = [# idah 120-121: the imperative of السؤال after a wāw or a fāʾ, wherever it comes (examples 4:32, 12:82, 43:45, 16:43, 10:94,
+         # 33:53): Khalaf the naql, Abū Jaʿfar and Yaʿqūb without it (FORMS ("idah", 120, "وسل"), the same words as wafi 245's row)
+         {"sura": 4, "ayah": 32, "word": "وسل", "words": "وسل", "where": "all", "sites": None,
+          "readers": ["ishaq", "idris"], "khulf": [], "reading": "بنقل حركة الهمزة إلى السين مع حذف الهمزة", "condition": None,
+          "quote": "وسل مع فسل فشا", "book": "idah", "page": 120},
+         {"sura": 4, "ayah": 32, "word": "وسل", "words": "وسل", "where": "all", "sites": None,
+          "readers": ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"], "khulf": [], "reading": "بترك النقل", "condition": None,
+          "quote": "على أصلهما بترك النقل", "book": "idah", "page": 121},
+         {"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "where": "all", "sites": None,
           "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "قرأها كابن كثير", "condition": None,
           "quote": "قرأها كابن كثير", "book": "idah", "page": 112},
          # ها أنتم, from the Durrah's uṣūl chapter (2026-11-28; it was the aṣl fill's asl_differs at 3:66 /

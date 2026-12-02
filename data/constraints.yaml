@@ -82,3 +82,41 @@
   source: "al-Ḍabbāʿ p. 162 n. 1 (from al-Mutawallī's al-Rawḍ al-Naḍīr) and al-Buḥūr p. 48 (from al-Ḍabbāʿ's Irshād al-Murīd): al-Dānī read with Abū al-Fatḥ Fāris the ishmām without sakt, with Abū al-Ḥasan Ṭāhir ibn Ghalbūn the sakt without ishmām; so ishmām with no sakt, or no ishmām with sakt. al-Wāfī p. 51 n. 1: both wujūh for Khallād here"
   status: candidate
   enforced: false
+
+# Warsh's wāw in سوءات (wafi 83, «هذا ما ذهب إليه المحققون»): qaṣr of the wāw with the badal's three lengths, or tawassuṭ of both;
+# the wāw's own choice is keyed to its place (data/usul/lin_hamz.yaml's listed entry), so one constraint per place (batch 2 audit)
+- id: warsh_sawaat_7_20_10
+  rawi: [warsh]
+  cats: [badal, lin_hamz@7:20:10]
+  allowed: [[qasr, qasr], [tawassut, qasr], [tul, qasr], [tawassut, tawassut]]
+  cite: wafi 83
+  source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
+  status: candidate
+- id: warsh_sawaat_7_22_8
+  rawi: [warsh]
+  cats: [badal, lin_hamz@7:22:8]
+  allowed: [[qasr, qasr], [tawassut, qasr], [tul, qasr], [tawassut, tawassut]]
+  cite: wafi 83
+  source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
+  status: candidate
+- id: warsh_sawaat_7_26_8
+  rawi: [warsh]
+  cats: [badal, lin_hamz@7:26:8]
+  allowed: [[qasr, qasr], [tawassut, qasr], [tul, qasr], [tawassut, tawassut]]
+  cite: wafi 83
+  source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
+  status: candidate
+- id: warsh_sawaat_7_27_15
+  rawi: [warsh]
+  cats: [badal, lin_hamz@7:27:15]
+  allowed: [[qasr, qasr], [tawassut, qasr], [tul, qasr], [tawassut, tawassut]]
+  cite: wafi 83
+  source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
+  status: candidate
+- id: warsh_sawaat_20_121_5
+  rawi: [warsh]
+  cats: [badal, lin_hamz@20:121:5]
+  allowed: [[qasr, qasr], [tawassut, qasr], [tul, qasr], [tawassut, tawassut]]
+  cite: wafi 83
+  source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
+  status: candidate

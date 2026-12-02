@@ -297,7 +297,7 @@
   verse: 1
   at: null
   n: null
-  reason: sūrah 10, later batch (Yūnus's fawātiḥ imālah)
+  reason: uṣūl, carried by data/usul/imala.yaml (cases imala_fawatih_ra and imala_adra, wafi 284-285; batch 2)
 - book: wafi
   rows: farsh
   kind: unit
@@ -305,7 +305,7 @@
   verse: 3
   at: null
   n: null
-  reason: sūrah 10, later batch (Yūnus's fawātiḥ imālah)
+  reason: uṣūl, carried by data/usul/imala.yaml (cases imala_fawatih_ra and imala_adra, wafi 284-285; batch 2)
 - book: wafi
   rows: farsh
   kind: unplaced
@@ -1395,3 +1395,51 @@
   at: null
   n: null
   reason: rule carried by data/usul/rawm_ishmam.yaml's pronoun-hāʾ cases and option ha_damir_rawm_ishmam (round 2, wafi 178-179)
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 289
+  verse: 2
+  at: null
+  n: null
+  reason: 'verses printed in a run (Hūd v2-3); their commentary and rows are in the next unit (p290: كل 11:40, مجراها 11:41)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 290
+  verse: 4
+  at: 290
+  n: 4
+  reason: 'Luqmān''s and al-Ṣāffāt''s يا بني: their rows stand on the page under statement 3''s quote (sūrahs 31, 37), applied when those sūrahs are built'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 290
+  verse: 4
+  at: 290
+  n: 5
+  reason: 'Luqmān''s and al-Ṣāffāt''s يا بني: their rows stand on the page under statement 3''s quote (sūrahs 31, 37), applied when those sūrahs are built'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 293
+  verse: 16
+  at: null
+  n: null
+  reason: 'sūrah 12 (Yūsuf), the next batch'
+- book: wafi
+  rows: farsh
+  kind: unplaced
+  page: 293
+  verse: 1
+  at: 293
+  n: 1
+  reason: 'sūrah 12 (Yūsuf): يا أبت, its row pending until the sūrah is built'
+- book: idah
+  rows: farsh
+  kind: unplaced
+  page: 283
+  verse: null
+  at: 283
+  n: 1
+  reason: 'sūrah 12 (Yūsuf): its rows pending until the sūrah is built'

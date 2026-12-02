@@ -2836,9 +2836,12 @@
     - qunbul
     - abul_harith
     - duri_kisai
+    - ishaq
+    - idris
     from:
     - '007#68 wafi 245: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
-    note: 'al-Futūḥ (v2-p281-fn1, v2-p281-r7); round 2: the ṣilah left to the uṣūl (al-Kisāʾī shares the text)'
+    - '007#68 idah 120: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
+    note: Khalaf al-ʿĀshir with al-Kisāʾī's naql text (idah 120-121); batch-2 audit
   - text: وَسۡـَٔلۡهُمۡ
     readers:
     - qalun
@@ -2855,11 +2858,10 @@
     - ibn_jammaz
     - ruways
     - rawh
-    - ishaq
-    - idris
     base: true
     from:
     - '007#68 wafi 245: بإبقاء الهمزة وإسكان السين'
+    - '007#68 idah 121: بترك النقل'
 7:164:15:
   hafs: مَعۡذِرَةً
   case: k580

@@ -332,13 +332,9 @@ listed:
   cite:
   - wafi 195
   - idah 180
-  anchor: none
-  unanchored:
-  - هدان
-  - وَقَدْ هَدَدْنِ
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 6:80:8
 - words:
   - واتقون
   - واتقون يا أولي الألباب
@@ -361,12 +357,10 @@ listed:
   - idah 181
   anchor: all
   places:
-  - 2:150:26
   - 2:197:27
   - 2:197:28
   - 2:197:29
   - 3:175:8
-  - '5:3:39'
   - '5:44:27'
   - '5:44:28'
   - '5:44:29'
@@ -481,11 +475,6 @@ listed:
   - idah 181
   anchor: all
   places:
-  - 2:186:7
-  - 2:186:8
-  - 2:186:9
-  - 20:108:3
-  - '54:6:5'
   - '54:8:3'
 - words:
   - يوم يدع الداع

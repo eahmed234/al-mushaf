@@ -38,7 +38,10 @@ CHAPTERS = {"001": {"wafi": range(50, 53), "idah": range(52, 56)},  # سورة �
             # 2026-12-02: wafi 278 الأنفال, 281 التوبة, 284 يونس; idah 264 الأنفال, 269 التوبة, 274 يونس
             "007": {"wafi": range(269, 279), "idah": range(257, 265)},
             "008": {"wafi": range(278, 282), "idah": range(264, 270)},
-            "009": {"wafi": range(281, 285), "idah": range(269, 275)}}
+            "009": {"wafi": range(281, 285), "idah": range(269, 275)},
+            # 2026-12-02 (batch 2): wafi 289 هود, 293 يوسف; idah 278 هود, 283 يوسف
+            "010": {"wafi": range(284, 290), "idah": range(274, 279)},
+            "011": {"wafi": range(289, 294), "idah": range(278, 284)}}
 # Places whose readings an uṣūl table gives (checked by hand, 2026-11-26): place → [(table, case
 # prefix)]. al-Budūr states these at the place; the books' uṣūl chapters hold the rule.
 YA = "Eisa (category review 2026-11-26): the yāʾāt could be farsh; the tables list them word by word"

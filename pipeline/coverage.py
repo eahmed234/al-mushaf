@@ -218,12 +218,30 @@ def statements(slug: str, u: dict) -> list[tuple[int, int, int]]:
     return out
 
 
+def _norm_words(ws) -> frozenset:
+    import re
+    return frozenset(re.sub("[^\u0621-\u064a]", "", str(w)) for w in ws or [])
+
+
+def rule_placed(r: dict) -> bool:
+    """An uṣūl row that names words (scope "listed") reaches the engine only through a data/usul listed entry with places
+    (pipeline.anchor); one whose entry the anchor could not place applies nowhere, which the coverage had counted as covered
+    (Khalaf's naql in وسل / فسل, idah 120-121: batch 2 audit). A general row (no words) is the table's case: covered."""
+    if r.get("scope") != "listed" or not r.get("words") or not r.get("category"):
+        return True
+    from mushaf_data.usul_tables import tables
+    t = tables().get(r["category"]) or {}
+    want = _norm_words(r["words"])
+    hits = [e for e in t.get("listed") or [] if _norm_words(e.get("words")) & want]
+    return not hits or any(e.get("places") for e in hits)  # (no entry with its words: a row the merge left out; judged elsewhere)
+
+
 def coverage(slug: str, pgs: list[int], rows: str = "farsh", loc: list | None = None) -> dict:
     """`loc`: [(span, row)] standing in for the run's rows (tests)."""
     us = units(slug, pgs)
     loc = located(rows, slug, pgs) if loc is None else loc
     sp = [x for x, _ in loc]
-    ok = [placed(r) if rows == "farsh" else True for _, r in loc]
+    ok = [placed(r) if rows == "farsh" else rule_placed(r) for _, r in loc]
     for u in us:
         a, b = (u["page"], u["at"]), u["end"]
         u["rows"] = sum(1 for p, s, _ in sp if a <= (p, s) < b)
@@ -232,7 +250,8 @@ def coverage(slug: str, pgs: list[int], rows: str = "farsh", loc: list | None = 
             hit = [k for k, (q, x, y) in enumerate(sp) if q == p and x < e and y > s]
             u["statements"].append({"page": p, "start": s, "end": e, "rows": len(hit),
                                     "placed": sum(1 for k in hit if ok[k])})
-    return {"book": slug, "rows": rows, "pages": pgs, "units": us, "spans": len(sp)}
+    unapplied = [r for (_, r), o in zip(loc, ok) if rows == "rules" and not o]
+    return {"book": slug, "rows": rows, "pages": pgs, "units": us, "spans": len(sp), "unapplied": unapplied}
 
 
 def items(res: dict) -> list[tuple[str, tuple, dict, dict | None, int | None]]:
@@ -245,7 +264,7 @@ def items(res: dict) -> list[tuple[str, tuple, dict, dict | None, int | None]]:
         for k, x in enumerate(u["statements"], 1):
             if not x["rows"]:
                 out.append(("statement", item_key(res["book"], res["rows"], "statement", u, x, k), u, x, k))
-    if res["rows"] == "farsh":
+    if True:  # (farsh: placed in its sūrah; rules: its data/usul entry has places, batch 2 audit)
         for u in res["units"]:
             for k, x in enumerate(u["statements"], 1):
                 if x["rows"] and not x["placed"]:
@@ -322,7 +341,11 @@ def _report(results: list[dict], expl: dict) -> str:
                 for k, x in enumerate(u["statements"], 1):
                     if not x["rows"]:
                         L.append(f"- p{x['page']} statement {k} of {len(u['statements'])} under {name(u)}")
-        if r["rows"] == "farsh":
+        if r["rows"] == "rules":
+            L += ["", f"## {r['book']}: uṣūl rows that name words whose data/usul entry has no places (the engine applies them nowhere)", ""]
+            L += [f"- p{x['page']} {x.get('category')}: {'، '.join(map(str, x.get('words') or []))} ({', '.join(x.get('readers') or [])})"
+                  for x in r.get("unapplied", [])]
+        if r["rows"] in ("farsh", "rules"):
             L += ["", f"## {r['book']}: statements whose rows pipeline.farsh_books places nowhere in their sūrah", ""]
             for u in r["units"]:
                 for k, x in enumerate(u["statements"], 1):

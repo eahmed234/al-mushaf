@@ -36,7 +36,9 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
+ENGINE_ONLY = {"imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_adra": ("imala", "imala_adra:"),
+               "silah_ha_mutaharrik": ("silah_ha", 0), "hamzatayn_wasl": ("hamzatayn", "hamzat al-waṣl of the article"),
+               "imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
                "imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0), "hamzatayn_listed": ("hamzatayn", 0),
                "hamz_mufrad_fa_damm": ("hamz_mufrad", 0), "hamz_mufrad_listed": ("hamz_mufrad", 0),  # the named words' case; its listed entry gives every rāwī at each place
                "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
@@ -193,7 +195,9 @@ def _ya_places() -> dict[str, list[str]]:
         cat = YA_IDAFA[cases.index(e["case"])]
         places = set(e.get("places") or [])
         for p in places:
-            if prev.get(p) not in places and cat not in out.setdefault(p, []):
+            # (the yāʾ word itself: an anchor on a word with no final yāʾ, صِرَٰطٖ for «صراطي», is not a place; batch 2)
+            if prev.get(p) not in places and re.search("[\u064a\u0649][^\u0621-\u064a]*$", words().get(p, "")) \
+                    and cat not in out.setdefault(p, []):
                 out[p].append(cat)
     return out
 
@@ -244,7 +248,10 @@ def _ya_zaida_places() -> set[str]:
     neighbour or on a tanwīn (نذيرًا) is not one."""
     from .spine import words
     w = words()
-    plain = lambda x: re.sub("^[وف]", "", re.sub("[\u0623\u0625\u0622\u0671]", "\u0627", re.sub("[^\u0621-\u064a\u0671]", "", x)))  # noqa: E731
+    # (alif maqṣūrah as alif: the entry's هدان is the muṣḥaf's هَدَىٰنِ 6:80, wafi 195)
+    # (a hamzah on a tatweel as an alif seat: the entry's تسألن is the muṣḥaf's تَسۡـَٔلۡنِ 11:46, wafi 195; batch 2)
+    plain = lambda x: re.sub("^[وف]", "", re.sub("[\u0623\u0625\u0622\u0671\u0649]", "\u0627", re.sub("[^\u0621-\u064a\u0671]", "",  # noqa: E731
+                                                                                             re.sub("\u0640[\u064b-\u0652]*\u0654", "\u0627", x))))
     order = list(w)
     prev = {s: order[i - 1] for i, s in enumerate(order) if i}
     out = set()
@@ -288,6 +295,8 @@ def _hamzatayn_listed_places() -> set[str]:
     prev = {s: order[i - 1] for i, s in enumerate(order) if i}
     out = set()
     for e in tables()["hamzatayn"].get("listed") or []:
+        if str(e.get("case", "")).startswith("hamzat al-waṣl"):
+            continue  # the article's hamzat al-waṣl (آلآن): its own category, hamzatayn_wasl
         ps = set(e.get("places") or [])
         for p in ps:
             h = w.get(p, "")

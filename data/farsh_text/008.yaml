@@ -1280,17 +1280,15 @@
     - hafs
     - abul_harith
     - duri_kisai
-    base: true
-    from:
-    - '008#33 wafi 281: بفتح الواو'
-  - text: وَلَٰيَتِهِمُۥ
-    readers:
     - ibn_wardan
     - ibn_jammaz
     - ruways
     - rawh
     - ishaq
     - idris
+    base: true
     from:
+    - '008#33 wafi 281: بفتح الواو'
     - '008#33 idah 268: بفتح الواو'
-    note: al-Futūḥ (v2-p347-fn1, v2-p347-r10, v2-p347-r7)
+    note: 'the Durrah three read as Ḥafṣ (idah 268: بفتح الواو); al-Futūḥ''s bracket wrote Abū Jaʿfar''s ṣilah of the mīm into the text, which
+      is uṣūl (data/usul/silah_mim), and it is not Yaʿqūb''s or Khalaf''s (usul guard 3, 2026-12-02)'

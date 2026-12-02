@@ -145,6 +145,13 @@ def key(w: str) -> tuple:
     return (letters(w), w.count("\u0653"), shad, w.count("\u065c"), w.count("\u06ec"), vowels(w))
 
 
+def small(w: str) -> tuple[int, int]:
+    """The small wāw (U+06E5) and small yāʾ (U+06E6) a word prints: the ṣilah of a hāʾ or a mīm and the yāʾāt al-zawāʾid
+    (letters() drops them with the marks, so key() never saw them; checks.api compares them apart, guard 4 of 2026-12-02).
+    Both KFGQPC and the engine write them so; U+06E7 (إِبۡرَٰهِـۧمَ) is a letter of the rasm and stays in letters()."""
+    return (w.count("\u06e5"), w.count("\u06e6"))
+
+
 def keys(w: str) -> set:
     """The keys KFGQPC's word can stand for: KFGQPC writes a hamzah on a small alif (ٰٔ) both where the small alif is the hamzah's
     seat (Qālūn's يَسْتَٰٔخِرُونَ for يَسۡتَأۡخِرُونَ) and where it is a long alif before a hamzah on the line (فَادَّٰرَٰٔتُمْ)."""

@@ -44,6 +44,9 @@ wujuh:
 - id: istifham_istifham
   ar: الاستفهام في الأول والثاني معا
   en: istifhām in both
+- id: wasl_ibdal_qasr
+  ar: إبدال همزة الوصل ألفا مع القصر (بعد النقل)
+  en: the hamzat al-waṣl turned into an alif, with qaṣr (after the naql moves the lām)
 cases:
 - case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
   ruwat:
@@ -1070,6 +1073,23 @@ listed:
   - wafi 91
   note: 'Ṣād 8 and al-Qamar 25: Hishām''s two wujūh plus tas-hīl with idkhāl, by the view the verse gives (كفص في آل عمران وفي الباقي كقالون);
     Āl ʿImrān has no tas-hīl on either view (wafi 90)'
+- words:
+  - آلآن
+  case: hamzat al-waṣl of the article between lām and the istifhām hamzah (آلذكرين, آلان, آلله أذن, آلله خير)
+  round2: wafi 87 naql
+  ruwat:
+    qalun:
+    - wasl_ibdal_alif
+    - wasl_ibdal_qasr
+    - wasl_tashil
+    warsh:
+    - wasl_ibdal_alif
+    - wasl_ibdal_qasr
+    - wasl_tashil
+  cite:
+  - wafi 87
+  - wafi 107
+  why: 'Nāfiʿ''s naql in آلآن (wafi 107) moves the lām: the ibdāl takes madd or qaṣr (wafi 87), tas-hīl the other'
 open:
 - 'Hishām, second maftūḥah (wafi 84): the row gives tashīl or taḥqīq; the idkhāl comes from wafi 89 (idkhāl before maftūḥah and maksūrah for Qālūn,
   Abū ʿAmr, Hishām) and agrees with the reviewed profile row, which gives [taḥqīq+idkhāl, tashīl+idkhāl].'

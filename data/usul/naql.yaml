@@ -507,26 +507,6 @@ listed:
   - '55:54:6'
   - '76:21:5'
 - words:
-  - واسأل
-  - فاسأل
-  case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
-  ruwat:
-    ishaq:
-    - naql
-    idris:
-    - naql
-  cite:
-  - idah 120
-  - idah 121
-  why: imperative of سأل after wāw or fāʾ
-  anchor: none
-  unanchored:
-  - واسأل
-  - فاسأل
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
-- words:
   - من أجل
   case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
   ruwat:

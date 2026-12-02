@@ -20,6 +20,11 @@ After the writers (`--after`):
                  Eisa 2026-12-02): `checks.budur_lookup` writes a packet of the pilot's differing places and the places only the
                  books state; a Sonnet reader (pipeline/prompt_budur.md) writes pipeline/out/budur_verdicts/<label>.json; rerun
                  `--after` to sort them (confirmed / to Eisa / to the auditor); `checks.api` on the batch and on 1-6
+  7. guards     the uṣūl guards (`pipeline.usul_guard`, Eisa 2026-12-02), run after both halves: (1) every word of the frozen
+                 sūrahs (`--frozen`, default 1 to the batch's first sūrah less one) for all twenty against the base revision
+                 (`--base`, default HEAD), each change with the file that caused it; (2) every changed entry of data/usul; (3, after
+                 the writers) the batch's farsh texts against the engine's uṣūl (restates / contradicts / double). The KFGQPC
+                 check's small wāw / yāʾ (guard 4) is in `checks.api`'s own line.
 Report: build/batch_SSS.md and .json (stage wall times, counts, the short lists); `--after` adds to the same report.
 """
 from __future__ import annotations
@@ -142,9 +147,12 @@ def after(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> None
     with timer("budur"):
         budur(suras, rep)
     with timer("kfgqpc batch"):
-        rep["kfgqpc_batch"] = [x for x in _run(["checks.api", "--surah", *s]).splitlines() if x.startswith("total")]
-    with timer("kfgqpc 1-6"):
-        rep["kfgqpc_1_6"] = [x for x in _run(["checks.api", "--surah", "1", "2", "3", "4", "5", "6"]).splitlines() if x.startswith("total")]
+        rep["kfgqpc_batch"] = [x for x in _run(["checks.api", "--surah", *s]).splitlines() if x.startswith(("total", "of the", "small"))]
+    fz = rep.get("frozen") or []
+    if fz:
+        with timer("kfgqpc frozen"):
+            rep["kfgqpc_frozen"] = [x for x in _run(["checks.api", "--surah", *map(str, fz)]).splitlines()
+                                    if x.startswith(("total", "of the", "small"))]
 
 
 def budur(suras: list[int], rep: dict) -> None:
@@ -168,6 +176,27 @@ def budur(suras: list[int], rep: dict) -> None:
     rep.pop("budur_needed", None)
     rep["budur"] = {k: srt[k] for k in ("confirmed", "to_eisa", "usul", "to_auditor", "no_difference")}
     rep["budur_counts"] = {k: len(srt[k]) for k in ("confirmed", "to_eisa", "usul", "to_auditor", "no_difference")}
+
+
+def guards(suras: list[int], frozen_suras: list[int], base: str, rep: dict, farsh: bool) -> None:
+    """The uṣūl guards (pipeline.usul_guard): what changed in the frozen sūrahs and in data/usul, and (after the writers) the
+    batch's farsh texts against the engine's uṣūl."""
+    from . import usul_guard as ug
+    timer = Timer(rep)
+    if frozen_suras:
+        with timer("guard frozen"):
+            fr = ug.frozen(frozen_suras, base)
+            rep["guard_frozen"] = {k: fr[k] for k in ("base", "base_tree", "surahs", "pairs", "hashes_differ", "changed_files", "counts")}
+            rep["guard_frozen_words"] = fr["words"]
+    with timer("guard usul"):
+        rep["guard_usul"] = ug.usul_diff(base)
+    if farsh:
+        with timer("guard farsh"):
+            fu = ug.farsh_vs_usul(suras)
+            rep["guard_farsh"] = fu
+    (BUILD / f"guards_{'-'.join(map(str, suras))}.md").write_text(
+        ug.report({**rep["guard_frozen"], "words": rep.get("guard_frozen_words", [])} if "guard_frozen" in rep else None,
+                  rep.get("guard_usul"), rep.get("guard_farsh")), encoding="utf-8")
 
 
 def report(rep: dict) -> str:
@@ -207,9 +236,14 @@ def report(rep: dict) -> str:
                   + (f"; al-Futūḥ {', '.join(x['footnote'])}" if x["footnote"] else "") + (f" — {x['note']}" if x["note"] else "")
                   for x in b[k]]
             L.append("")
-    for k in ("text_check", "text_build", "coverage", "pilot", "kfgqpc_batch", "kfgqpc_1_6"):
+    for k in ("text_check", "text_build", "coverage", "pilot", "kfgqpc_batch", "kfgqpc_frozen"):
         if k in rep:
             L += [f"## {k}", "", "```", json.dumps(rep[k], ensure_ascii=False, indent=1), "```", ""]
+    if any(k in rep for k in ("guard_frozen", "guard_usul", "guard_farsh")):
+        from .usul_guard import report as greport
+        fr = rep.get("guard_frozen")
+        L += ["## The uṣūl guards (pipeline.usul_guard)", "",
+              greport({**fr, "words": rep.get("guard_frozen_words", [])} if fr else None, rep.get("guard_usul"), rep.get("guard_farsh"))]
     return "\n".join(L) + "\n"
 
 
@@ -219,6 +253,9 @@ def main():
     ap.add_argument("--wafi", default="")
     ap.add_argument("--idah", default="")
     ap.add_argument("--after", action="store_true", help="the writers are done: text check, build, the checks")
+    ap.add_argument("--frozen", default="", help="sūrahs whose every word must not change (default: 1 to the batch's first less one)")
+    ap.add_argument("--base", default="HEAD", help="the git revision the frozen sūrahs and data/usul are compared with")
+    ap.add_argument("--no-guards", action="store_true", help="skip the uṣūl guards (a quick rerun while fixing rows)")
     a = ap.parse_args()
     from .gate import chapter_pages
     cw, ci = chapter_pages(a.surah)
@@ -229,8 +266,12 @@ def main():
     js = BUILD / f"batch_{label}.json"
     BUILD.mkdir(exist_ok=True)
     rep = json.loads(js.read_text(encoding="utf-8")) if a.after and js.exists() else {}
-    rep.update({"surahs": a.surah, "wafi": [wafi[0], wafi[-1]] if wafi else [], "idah": [idah[0], idah[-1]] if idah else []})
+    frozen = _range(a.frozen) if a.frozen else list(range(1, min(a.surah)))
+    rep.update({"surahs": a.surah, "wafi": [wafi[0], wafi[-1]] if wafi else [], "idah": [idah[0], idah[-1]] if idah else [],
+                "frozen": frozen, "base": a.base})
     (after if a.after else before)(a.surah, wafi, idah, rep)
+    if not a.no_guards and not rep.get("readers_needed") and not (a.after and "text_build" not in rep):
+        guards(a.surah, frozen, a.base, rep, farsh=a.after)
     js.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     (BUILD / f"batch_{label}.md").write_text(report(rep), encoding="utf-8")
     print(f"report: {BUILD / f'batch_{label}.md'}")
