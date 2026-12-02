@@ -136,15 +136,17 @@
     - '4:58:18'
 - id: kfgqpc_missing_vowel
   reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): فنجعل 3:61 and وأغرقنا 8:54 (Warsh: no fatḥah on the fāʾ / wāw), إليك 7:143 (al-Sūsī:
-    no fatḥah on the kāf)'
+    no fatḥah on the kāf); أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ)'
   cite: mechanical
-  words: 3
+  words: 4
   ruwat:
     susi:
     - 7:143:11
     warsh:
     - 3:61:21
     - '8:54:12'
+    qunbul:
+    - 4:136:14
 - id: kfgqpc_rasm_alif
   reason: KFGQPC's al-Dūrī and al-Sūsī print the rasm's extra alif (لَإِاْلَى 3:158, وَلَأَاْوۡضَعُواْ 9:47); the spine has none; the reading is the same
   cite: mechanical
@@ -217,10 +219,10 @@
     - '5:28:2'
     - 7:137:13
 - id: eased_hamzah_no_seat
-  reason: 'The second hamzah of إنكم 7:81 and إن 7:113 eased (the two hamzahs'' idkhāl / tas-hīl, data/usul/hamzatayn): the engine writes a yāʾ seat with U+06EC,
-    KFGQPC writes U+06DF on the alif (the rasm has no seat)'
-  cite: 'wafi 87-90 (STATUS: uṣūl not farsh)'
-  words: 6
+  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes the tas-hīl sign on the seat: إنكم 7:81 and إن 7:113 (no seat in the rasm),
+    أؤنبئكم 3:15 (its wāw seat with sukūn and U+06DF)'
+  cite: 'wafi 87-91 (STATUS: uṣūl not farsh)'
+  words: 8
   ruwat:
     bazzi:
     - 7:81:1
@@ -232,6 +234,10 @@
     susi:
     - 7:113:5
     - 7:81:1
+    qalun:
+    - '3:15:2'
+    warsh:
+    - '3:15:2'
 - id: tanwin_check_azir
   reason: '9:30 عزير: the check reads the tanwīn of Ḥafṣ''s word; Nāfiʿ and Abū ʿAmr read it without tanwīn, so KFGQPC''s vowel on ٱبۡنُ is not a tanwīn''s (a limit
     of checks.api.tanwin_vowels)'
@@ -246,13 +252,42 @@
     - '9:30:4'
     warsh:
     - '9:30:4'
-- id: to_eisa
-  reason: 'Waits on Eisa (STATUS): 3:140 / 3:172 قرح for Shuʿbah (wafi 238''s phrase sites); 6:163 وأنا for Warsh (wafi 222)'
-  cite: wafi 238, wafi 222
+- id: kfgqpc_alan_order
+  reason: 'Qālūn has no naql in ٱلۡـَٰٔنَ outside Yūnus (wafi 107; idah 119); KFGQPC''s Qālūn writes the kept hamzah before the lām (اُ۬ءَلْٰنَ), the spine after
+    it: the same letters and reading'
+  cite: wafi 107, idah 119
+  words: 4
+  ruwat:
+    qalun:
+    - 2:187:24
+    - 2:71:18
+    - '4:18:14'
+    - 8:66:1
+- id: kfgqpc_madd_dagger
+  reason: 'Warsh''s long alif from a changed hamzah (ءَأَنتُمۡ 2:140 after the naql, ءَآلذَّكَرَيۡنِ 6:143-144): KFGQPC writes آ with an added dagger alif (آٰ), counted
+    as a second alif; the engine one alif with its maddah'
+  cite: wafi 85, wafi 104 (the reading); mechanical (the print)
   words: 3
   ruwat:
-    shuba:
-    - 3:140:7
-    - 3:172:9
     warsh:
-    - 6:163:6
+    - 2:140:14
+    - 6:143:10
+    - 6:144:8
+- id: kfgqpc_hamzah_unmarked
+  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn print the second hamzah in full (ئِ) with no sign of the tas-hīl Nāfiʿ has in every second maksūrah hamzah
+    of a word (wafi 87-88; Qālūn''s idkhāl, wafi 88, KFGQPC does print)'
+  cite: wafi 87, wafi 88
+  words: 2
+  ruwat:
+    qalun:
+    - '6:19:19'
+    warsh:
+    - '6:19:19'
+- id: kfgqpc_pause_madd
+  reason: 'مِنۡهَا before أُوْلَٰٓئِكَ 6:70: KFGQPC''s Warsh prints its own pause sign (ۖ) on the word and no maddah; the munfaṣil''s maddah stands for waṣl, Warsh''s
+    ishbāʿ (wafi 74)'
+  cite: wafi 74 (the reading); mechanical (the print)
+  words: 1
+  ruwat:
+    warsh:
+    - 6:70:31

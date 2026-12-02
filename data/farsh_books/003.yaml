@@ -115,8 +115,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
-- place: ['3:21:7', '3:68:8', '3:80:6', '3:81:5', '3:112:28', '3:161:3', '3:181:16']
-  words: ٱلنَّبِيِّـۧنَ ٱلنَّبِيُّ وَٱلنَّبِيِّـۧنَ ٱلنَّبِيِّـۧنَ ٱلۡأَنۢبِيَآءَ لِنَبِيٍّ
+- place: ['3:21:7', '3:68:8', '3:80:6', '3:81:5', '3:84:19', '3:112:28', '3:161:3', '3:181:16']
+  words: ٱلنَّبِيِّـۧنَ ٱلنَّبِيُّ وَٱلنَّبِيِّـۧنَ ٱلنَّبِيِّـۧنَ وَٱلنَّبِيُّونَ ٱلۡأَنۢبِيَآءَ
   where: all
   options:
   - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
@@ -155,6 +155,26 @@
     reading: بفتح الياء وسكون القاف من غير ألف وضم التاء
     cite: idah 223
     book: idah
+- place: ['3:23:13']
+  words: لِيَحۡكُمَ
+  where: listed
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم الياء وفتح الكاف على البناء للمجهول
+    cite: idah 214
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالتسمية للفاعل
+    cite: idah 214
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 214
+    from: implied
+    base: true
 - place: ['3:27:12', '3:27:14']
   words: ٱلۡمَيِّتِ ٱلۡمَيِّتَ
   where: all
@@ -180,12 +200,6 @@
   - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
     khulf: []
     reading: بالتشديد
-    cite: idah 205
-    book: idah
-    recurs: true
-  - readers: [ruways, rawh]
-    khulf: []
-    reading: بالتخفيف
     cite: idah 205
     book: idah
     recurs: true
@@ -412,6 +426,33 @@
     reading: بضم الياء وفتح الباء وكسر الشين مشددة
     cite: idah 224
     book: idah
+- place: ['3:39:18']
+  words: وَنَبِيّٗا
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: idah 115
+    book: idah
+- place: ['3:39:18', '3:146:3']
+  words: وَنَبِيّٗا نَّبِيّٖ
+  where: all
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+    book: wafi
+    recurs: true
+    as_asl: [ruways, rawh, ishaq, idris]
+    base: true
+  - readers: [qalun, warsh]
+    khulf: []
+    reading: بالهمز
+    cite: wafi 204
+    book: wafi
+    recurs: true
 - place: ['3:47:23']
   words: فَيَكُونُ
   where: here
@@ -1099,8 +1140,8 @@
     book: wafi
     as_asl: [ruways, rawh, ishaq, idris]
     base: true
-- place: ['3:140:3']
-  words: قَرۡحٞ
+- place: ['3:140:3', '3:140:7', '3:172:9']
+  words: قَرۡحٞ قَرۡحٞ ٱلۡقَرۡحُۚ
   where: listed
   options:
   - readers: [shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
@@ -1146,24 +1187,6 @@
     reading: بإبدال الهمزة ياء مع الإدغام
     cite: idah 115
     book: idah
-- place: ['3:146:3']
-  words: نَّبِيّٖ
-  where: all
-  options:
-  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بإبدال الهمزة ياء مع الإدغام
-    cite: wafi 204
-    book: wafi
-    recurs: true
-    as_asl: [ruways, rawh, ishaq, idris]
-    base: true
-  - readers: [qalun, warsh]
-    khulf: []
-    reading: بالهمز
-    cite: wafi 204
-    book: wafi
-    recurs: true
 - place: ['3:146:4']
   words: قَٰتَلَ
   where: here
@@ -1275,12 +1298,11 @@
     cite: wafi 239
     book: wafi
     base: true
-  - readers: [qalun, warsh, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  - readers: [qalun, warsh, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
     reading: بكسر الميم
     cite: wafi 239
     book: wafi
-    base: true
   - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
     khulf: []
     reading: بضم الميم

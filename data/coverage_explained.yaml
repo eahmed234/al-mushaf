@@ -1363,3 +1363,35 @@
   at: null
   n: null
   reason: chapter heading (yāʾāt al-zawāʾid) and verses 56-57; rows in the next unit p171, ya_zaida.yaml cites idah 173
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 109
+  verse: 12
+  at: null
+  n: null
+  reason: "rule carried by data/usul/naql.yaml listed عاداً الأولى (the start on الأولى, round 2, wafi 109)"
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 155
+  verse: 44
+  at: null
+  n: null
+  reason: rule carried by data/usul/imala.yaml's case 'the stop keeps the waṣl's imālah' (round 2, wafi 155)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 177
+  verse: 10
+  at: null
+  n: null
+  reason: verse whose commentary is on wafi 178-179; carried by data/usul/rawm_ishmam.yaml's pronoun-hāʾ cases and option (round 2)
+- book: wafi
+  rows: rules
+  kind: unit
+  page: 178
+  verse: 11
+  at: null
+  n: null
+  reason: rule carried by data/usul/rawm_ishmam.yaml's pronoun-hāʾ cases and option ha_damir_rawm_ishmam (round 2, wafi 178-179)

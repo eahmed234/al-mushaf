@@ -69,9 +69,11 @@
     - khallad
     base: true
     from:
+    - '001#1 wafi 51: بالصاد الخالصة'
     - '001#1 idah 53: بالصاد الخالصة'
     - '001#2 wafi 51: بالصاد الخالصة'
-    note: الباقون بالصاد الخالصة؛ خلاد له وجه الصاد الخالصة أيضا (خلف في الوجهين)
+    - '001#2 wafi 50: كحفص (غير مذكورين)'
+    note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first)'
   - text: ٱلسِّرَٰطَ
     readers:
     - qunbul
@@ -79,7 +81,7 @@
     from:
     - '001#1 wafi 50: بالسين'
     - '001#1 idah 53: بالسين كقنبل'
-    note: قنبل ورويس بالسين (الخيار 7 يذكرهما في الباقين لكنه عام وخيار 1 و5 يخصانهما)
+    note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first)'
   - text: ٱلصِّرَٰطَ
     feature:
       name: ishmam
@@ -95,8 +97,7 @@
     - '001#1 wafi 50: بإشمام الصاد صوت الزاي'
     - '001#2 wafi 50: بإشمام الصاد صوت الزاي'
     - '001#2 wafi 51: بإشمام الصاد صوت الزاي'
-    note: 'ishmam on letter 2 (صِّ) of the letters it is read on (the Ḥafṣ word); wafi 50: «ثم أمر بإشمام الصاد صوت الزاي لخلف في هذا اللفظ حيث
-      وقع»'
+    note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first)'
 '1:7:1':
   hafs: صِرَٰطَ
   case: k003
@@ -107,8 +108,9 @@
     - qunbul
     - ruways
     from:
-    - '001#3 wafi 50: بالسين'
-    - '001#3 idah 53: بالسين كقنبل'
+    - '001#1 wafi 50: بالسين'
+    - '001#1 idah 53: بالسين كقنبل'
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings)'
   - text: صِرَٰطَ
     feature:
       name: ishmam
@@ -118,9 +120,8 @@
     readers:
     - khalaf_an_hamzah
     from:
-    - '001#3 wafi 50: بإشمام الصاد صوت الزاي'
-    note: 'ishmam on letter 0 (صِ) of the letters it is read on (the Ḥafṣ word); wafi 50: «ثم أمر بإشمام الصاد صوت الزاي لخلف في هذا اللفظ حيث
-      وقع»'
+    - '001#1 wafi 50: بإشمام الصاد صوت الزاي'
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings)'
   - text: صِرَٰطَ
     readers:
     - qalun
@@ -142,6 +143,6 @@
     - idris
     base: true
     from:
-    - '001#3 wafi 51: بالصاد الخالصة'
-    - '001#3 idah 53: بالصاد الخالصة'
-    - '001#3 wafi 50: كحفص (غير مذكورين)'
+    - '001#1 wafi 51: بالصاد الخالصة'
+    - '001#1 idah 53: بالصاد الخالصة'
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings)'

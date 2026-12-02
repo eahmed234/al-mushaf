@@ -113,5 +113,46 @@ class CheckReadsKfgqpc(unittest.TestCase):
         self.assertNotEqual(key("وَلِلَّهِ"), key("وَلَهُ"))  # planted
 
 
+class Round2(unittest.TestCase):
+    """Round 2 of the full-coverage pass (2026-12-02): each piece settled from its page."""
+
+    def test_raa(self):
+        """wafi 259-260: رأى before a moving letter / a sākin."""
+        W = [("6:76:5", "رَءَا"), ("6:76:6", "كَوۡكَبٗاۖ")]
+        self.assertEqual([o.cat for o in usul.detect(W) if o.cat.startswith("imala_raa")], ["imala_raa"])
+        t = read(W, {"imala_raa": "imala_hamza"})
+        self.assertEqual(t["6:76:5"], "رَء\u065cا")
+        W = [("6:77:2", "رَءَا"), ("6:77:3", "ٱلۡقَمَرَ")]
+        self.assertEqual([o.cat for o in usul.detect(W) if o.cat.startswith("imala_raa")], ["imala_raa_sakin"])
+        self.assertEqual(read(W, {"imala_raa_sakin": "imala_rah"})["6:77:2"], "ر\u065cءَا")
+
+    def test_hamzatayn_listed(self):
+        """wafi 85-87: ءَامَنتُم read with two hamzahs; أَن يُؤۡتَىٰٓ for Ibn Kathīr."""
+        W = [("7:123:3", "ءَامَنتُم"), ("7:123:4", "بِهِۦ")]
+        o = usul.Occ("hamzatayn_listed", "7:123:3", "7:123:4")
+        self.assertEqual(usul.apply(W, [o], {"hamzatayn_listed": "tahqiq"})["7:123:3"], "ءَأَٰمَنتُم")
+        self.assertEqual(usul.apply(W, [o], {"hamzatayn_listed": "tashil"})["7:123:3"], "ءَا\u0670\u06ecمَنتُم")
+        self.assertEqual(usul.apply(W, [o], {"hamzatayn_listed": "single_hamza"})["7:123:3"], "ءَامَنتُم")
+        W = [("3:73:12", "أَن"), ("3:73:13", "يُؤۡتَىٰٓ")]
+        o = usul.Occ("hamzatayn_listed", "3:73:12", "3:73:13")
+        self.assertEqual(usul.apply(W, [o], {"hamzatayn_listed": "tashil"})["3:73:12"], "ءَا\u06ecن")
+
+    def test_ya_zaida_and_naql_inside(self):
+        W = [("2:186:9", "ٱلدَّاعِ"), ("2:186:10", "إِذَا")]
+        o = usul.Occ("ya_zaida_listed", "2:186:9", "2:186:10")
+        self.assertEqual(usul.apply(W, [o], {"ya_zaida_listed": "kept_wasl", "munfasil": "ishba"})["2:186:9"], "ٱلدَّاعِۦٓ")
+        self.assertEqual(usul.apply(W, [o], {"ya_zaida_listed": "dropped"})["2:186:9"], "ٱلدَّاعِ")
+        W = [("7:98:1", "أَوۡأَمِنَ"), ("7:98:2", "أَهۡلُ")]
+        occ = [o for o in usul.detect(W) if o.cat == "naql_word" and o.word == "7:98:1"]
+        self.assertTrue(occ)
+        self.assertEqual(usul.apply(W, occ, {"naql_word": "naql"})["7:98:1"], "أَوَامِنَ")
+
+    def test_check_keys(self):
+        from checks.kfgqpc import key
+        self.assertEqual(key("اِلّٗا"), key("اِلّاٗ"))  # 9:10: KFGQPC's tanwīn on the alif; not an article's lām
+        self.assertEqual(key("وَٱلَّذِينَ"), key("وَاَلَّذِينَ"))  # the article's still is
+        self.assertEqual(key("ءَآلذَّكَرَيۡنِ"), key("ءَ\u0622لذَّكَرَيۡنِ"))  # آ precomposed
+
+
 if __name__ == "__main__":
     unittest.main()

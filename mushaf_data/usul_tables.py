@@ -36,7 +36,8 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0),
+ENGINE_ONLY = {"imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
+               "imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0), "hamzatayn_listed": ("hamzatayn", 0),
                "hamz_mufrad_fa_damm": ("hamz_mufrad", 0), "hamz_mufrad_listed": ("hamz_mufrad", 0),  # the named words' case; its listed entry gives every rāwī at each place
                "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
                "ha_jam_sakin_yaa": ("ha_mim_jam", 4), "ha_jam_sakin_kasra": ("ha_mim_jam", 5), "mim_jam_sakin": ("ha_mim_jam", 3),
@@ -62,8 +63,12 @@ def where() -> dict[str, tuple[str, int]]:
         for old in v.get("rows", []):
             if old in prof_cats:
                 out[old] = (c, next((i for i, n in enumerate(names) if n.startswith(old + ":")), CASE.get(old, 0)))
-    for old, ck in ENGINE_ONLY.items():
-        out.setdefault(old, ck)
+    for old, (t, k) in ENGINE_ONLY.items():
+        if isinstance(k, str):  # a case named by its prefix
+            k = next((i for i, c in enumerate(tables()[t]["cases"]) if str(c.get("case", "")).startswith(k)), None)
+            if k is None:
+                continue
+        out.setdefault(old, (t, k))
     for sub, (t, k, _) in SUBCATS.items():  # the finer cases the engine picks per word (mushaf_data.cases)
         out.setdefault(sub, (t, k))
     return out
@@ -108,10 +113,14 @@ def listed_at() -> dict[str, list[dict]]:
     return out
 
 
+# engine categories read from a table's listed entries only (no table case gives a rāwī the entry doesn't name his wujūh)
+LISTED_ONLY = {"ya_zaida_listed": "ya_zaida", "imala_listed": "imala"}
+
+
 def listed_wujuh(rawi: str, cat: str, slot: str) -> dict | None:
     """{wajh: cites} a listed entry gives the rāwī for the engine category at the slot (the entry
     of the category's table that names him there; its wujūh the engine knows), else None."""
-    t = where().get(cat, (None,))[0]
+    t = where().get(cat, (LISTED_ONLY.get(cat),))[0]
     for e in listed_at().get(slot, []):
         if e["table"] == t and rawi in e["ruwat"]:
             ws = [w for w in e["ruwat"][rawi] or [] if w in WUJUH.get(cat, [])]
@@ -228,6 +237,65 @@ def _hamz_mufrad_places() -> set[str]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _ya_zaida_places() -> set[str]:
+    """The yāʾāt al-zawāʾid the ya_zaida table lists (wafi 194-197, idah 175-184), at the anchored places whose Ḥafṣ word is one of
+    the entry's words and ends in the kasrah the dropped yāʾ leaves (ٱلدَّاعِ، دَعَانِ، وَخَافُونِ): an anchor that landed on a
+    neighbour or on a tanwīn (نذيرًا) is not one."""
+    from .spine import words
+    w = words()
+    plain = lambda x: re.sub("^[وف]", "", re.sub("[\u0623\u0625\u0622\u0671]", "\u0627", re.sub("[^\u0621-\u064a\u0671]", "", x)))  # noqa: E731
+    order = list(w)
+    prev = {s: order[i - 1] for i, s in enumerate(order) if i}
+    out = set()
+    for e in tables()["ya_zaida"].get("listed") or []:
+        phrases = [[plain(t) for t in str(x).split()] for x in e.get("words") or []]
+        toks = {t for ph in phrases for t in ph}
+        for p in e.get("places") or []:
+            h = re.sub("[\u06d6-\u06db]", "", w.get(p, ""))
+            t = plain(h)
+            if t not in toks or len(t) < 3 or not re.search("\u0650$", h) or re.search("\u064a\u0650?$", h):
+                # (len: a phrase's particle, وَمَنِ of «ومن اتبعن», is not the word with the yāʾ)
+                continue
+            # a word the entry also quotes inside a phrase («يوم يأت») must have the phrase's word before it (not 2:148 يَأۡتِ بِكُمُ)
+            before = {ph[ph.index(t) - 1] for ph in phrases if t in ph and ph.index(t) > 0}
+            if before and plain(w.get(prev.get(p, ""), "")) not in before:
+                continue
+            out.add(p)
+    return out
+
+
+@lru_cache(maxsize=1)
+def _imala_listed_places() -> set[str]:
+    """The words of the imālah table's dhawāt al-yāʾ entries (al-Kisāʾī's words and the like, wafi 144-145): the engine's detectors
+    miss the ones written with an alif (أَحۡيَا، خَطَٰيَٰكُمۡ، هُدَايَ، تُقَىٰةٗ); a word they find keeps the detector's category (api)."""
+    from .spine import words
+    w = words()
+    out = set()
+    for e in tables()["imala"].get("listed") or []:
+        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:")) and "imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []):
+            out |= {p for p in e.get("places") or [] if re.search("[\u0627\u0649\u0670]", w.get(p, ""))}
+    return out
+
+
+@lru_cache(maxsize=1)
+def _hamzatayn_listed_places() -> set[str]:
+    """The hamzatayn table's listed words where Ḥafṣ reads one hamzah and others two (ءَامَنتُم 7:123 …, أَن يُؤۡتَىٰٓ 3:73: wafi
+    85-87): the first slot of each anchored run, whose word opens with its one hamzah (no detector sees two hamzahs there)."""
+    from .spine import words
+    w = words()
+    order = list(w)
+    prev = {s: order[i - 1] for i, s in enumerate(order) if i}
+    out = set()
+    for e in tables()["hamzatayn"].get("listed") or []:
+        ps = set(e.get("places") or [])
+        for p in ps:
+            h = w.get(p, "")
+            if prev.get(p) not in ps and re.match("^(?:\u0621\u064e\u0627|\u0623\u064e)(?![\u0621\u0623\u0625\u0624\u0626])", h):
+                out.add(p)
+    return out
+
+
 def listed_cats(slot: str) -> list[str]:
     """The engine categories of the yāʾ al-iḍāfah places the table lists at the slot. The yāʾāt
     have no detector (a pronoun's yāʾ is told from another's by the book's lists, not by letters),
@@ -235,4 +303,7 @@ def listed_cats(slot: str) -> list[str]:
     word of the idghām ṣaghīr inside one word (`idgham_saghir_word`)."""
     return list(_ya_places().get(slot, [])) + (["idgham_saghir_word"] if slot in _saghir_word_places() else []) + \
         (["silah_ha_listed"] if slot in _silah_listed_places() else []) + \
-        (["hamz_mufrad_listed"] if slot in _hamz_mufrad_places() else [])
+        (["hamz_mufrad_listed"] if slot in _hamz_mufrad_places() else []) + \
+        (["ya_zaida_listed"] if slot in _ya_zaida_places() else []) + \
+        (["imala_listed"] if slot in _imala_listed_places() else []) + \
+        (["hamzatayn_listed"] if slot in _hamzatayn_listed_places() else [])

@@ -357,8 +357,19 @@
     base: true
 - place: ['8:37:1']
   words: لِيَمِيزَ
-  where: here
+  where: listed
   options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم الياء الأولى وفتح الميم وكسر الياء الثانية مشددة
+    cite: wafi 240
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بفتح الياء الأولى وكسر الميم وسكون الياء الثانية
+    cite: wafi 240
+    book: wafi
+    base: true
   - readers: [ruways, rawh, ishaq, idris]
     khulf: []
     reading: بضم الياء الأولى وفتح الميم وكسر الياء الثانية مشددة
@@ -369,17 +380,6 @@
     reading: بفتح الياء الأولى وكسر الميم وتخفيف الياء الثانية مسكنة
     cite: idah 228
     book: idah
-  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: بضم الياء الأولى وفتح الميم وكسر الياء الثانية مشددة
-    cite: wafi 240
-    book: wafi
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: idah 228
-    from: implied
-    base: true
 - place: ['8:39:15']
   words: يَعۡمَلُونَ
   where: here

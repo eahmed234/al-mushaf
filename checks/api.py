@@ -57,6 +57,17 @@ def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
                     if c2 != cat:
                         for wj2 in list(ws2)[1:]:
                             add({cat: wj, c2: wj2})
+    # two switches on one word (Warsh's وَمَحۡيَايَ 6:162: taqlīl and the sākin yāʾ, KFGQPC's one wajh of the word)
+    pairs = set()
+    for w in base:
+        cats = {r.cat for r in w.rules}  # (a listed place's choice is keyed cat@slot)
+        cs = sorted(k for k in choices if len(choices[k]) > 1 and
+                    (k in cats or (k.split("@")[0] in cats and k.endswith("@" + w.slot))))
+        pairs |= {(a, b) for i, a in enumerate(cs) for b in cs[i + 1:]}
+    for a, b in pairs:
+        for wa in list(choices[a])[1:]:
+            for wb in list(choices[b])[1:]:
+                add({a: wa, b: wb})
     return out
 
 

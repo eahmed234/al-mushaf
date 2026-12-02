@@ -959,7 +959,36 @@ listed:
   - أئمة
   - أيمةَ
   case: two hamzahs in one word, the second maksūrah (أئنكم)
-  ruwat: {}
+  ruwat:
+    qalun:
+    - tashil
+    warsh:
+    - tashil
+    bazzi:
+    - tashil
+    qunbul:
+    - tashil
+    duri_abuamr:
+    - tashil
+    susi:
+    - tashil
+    hisham:
+    - tahqiq_idkhal
+    - tahqiq
+    ibn_dhakwan:
+    - tahqiq
+    shuba:
+    - tahqiq
+    hafs:
+    - tahqiq
+    khalaf_an_hamzah:
+    - tahqiq
+    khallad:
+    - tahqiq
+    abul_harith:
+    - tahqiq
+    duri_kisai:
+    - tahqiq
   cite:
   - wafi 89
   - idah 88

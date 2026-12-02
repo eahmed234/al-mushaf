@@ -20,7 +20,7 @@ import re
 FAALA = """موسى أنثى الدنيا قربى الوسطى القصوى العزى الوثقى الحسنى الأولى السفلى العليا الرؤيا طوبى المثلى
 السوأى زلفى سقيا الرجعى عقبى السلوى الموتى التقوى النجوى القتلى مرضى دعوى شتى صرعى طغوى يحيى سيما إحدى
 ضيزى عيسى""".split()
-SUFFIX = re.compile(r"(?:هما|هم|ها|ه|كم)$")
+SUFFIX = re.compile(r"(?:هما|هم|ها|هن|ه|كم)$")  # (هن: إِحۡدَىٰهُنَّ 4:20)
 
 # imālah table cases (data/usul/imala.yaml; tests hold the names to these numbers)
 IMALA_YA_RA, ALIF_TANITH = 4, 9
@@ -136,6 +136,7 @@ def faala(word: str) -> bool:
         return False  # أَوۡلَىٰ (afʿal, "more worthy"), not ٱلۡأُولَىٰ: the list's الأولى is fuʿlā (wafi 141's examples)
     if _FAALA_SK is None:
         _FAALA_SK = {(hskel(w[2:] if w.startswith("ال") else w), _ends_alif(w)) for w in FAALA}
+        _FAALA_SK.add((hskel("سيمى"), False))  # the muṣḥaf's بِسِيمَىٰهُمۡ (7:46, 7:48) for the list's سيما
     st = SUFFIX.sub("", hskel(word))
     alif = _ends_alif(SUFFIX.sub("", _bare(word)))
     # what comes before the word is prefixes only (وَٱلسَّلۡوَىٰ, يَٰمُوسَىٰ), not a verb's letters (ٱسۡتَسۡقَىٰ ≠ سقيا)
@@ -174,15 +175,20 @@ def case_for(cat: str, word: str, k: int, nxt: str = "") -> int:
     return k
 
 
+VERB_YAHYA = {"8:42:27", "20:74:13", "87:13:6"}
+
+
 def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None) -> list:
     """Each occurrence of a category with finer table cases moved to its case's engine category
     (`o.cat`), the detector's kept as `o.base` (the transform reads it). In place; returns occs."""
     text = dict(words)
     for o in occs:
-        if not (o.cat.startswith("imala") or o.cat in ("hamzatayn", "ibdal_sakin")):
-            continue
+        if not (o.cat.startswith("imala") or o.cat in ("hamzatayn", "ibdal_sakin")) or o.cat.startswith("imala_raa"):
+            continue  # (رأى has its own two cases, wafi 259-260)
         w = text.get(o.word, "")
         nxt = "" if o.word == stop or not o.nxt else text.get(o.nxt, "")
+        if o.word in VERB_YAHYA and o.cat == "imala_ya":
+            continue  # the verb يَحۡيَىٰ (8:42, 20:74, 87:13): dhawāt al-yāʾ, not the name wafi 141 attaches to fuʿlā
         if getattr(o, "at", None) is not None and o.cat.startswith("imala"):
             nxt = ""  # an alif inside the word (هَدَىٰنَا): the next word's sākin is not after it
         k = case_for(o.cat, w, -1, nxt)

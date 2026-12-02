@@ -9,8 +9,8 @@ added:  # a word Ḥafṣ doesn't have: its own slot after the Ḥafṣ word `af
   - id: "9:100:17a"
     after: "9:100:17"          # تَجۡرِي … تَحۡتَهَا
     readers: [bazzi, qunbul]
-    text: {source: kfgqpc bazzi, word: 9:100 after تجري}   # مِن, read from the file by checks/spine.py
-    cite: [budur 139]
+    text: {source: kfgqpc bazzi, word: 9:100 after تجري, value: "مِن"}   # checks/spine.py reads KFGQPC's word; the API the value
+    cite: [budur 139, wafi 283]
     note: "قرأ المكي بزيادة من قبل تحتها مع جر التاء، والباقون بحذف من وفتح تاء تحتها (a farsh of the next word too)"
 
 empty:  # a Ḥafṣ word some ruwāt don't read: the slot is empty in their projection

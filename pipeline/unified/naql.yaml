@@ -319,9 +319,13 @@ listed:
     - naql
     ibn_wardan:
     - naql
+    ibn_jammaz:
+    - none
   cite:
   - wafi 107
   - idah 118
+  - idah 119
+  note: 10:51 10:91
 - words:
   - ردءا
   case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
@@ -452,6 +456,63 @@ listed:
   cite:
   - wafi 110
   why: in waṣl, all fourteen
+- words:
+  - عاداً الأولى
+  case: starting a word whose أل had its hamzah's vowel moved
+  round2: wafi 109
+  ruwat:
+    qalun:
+    - begin_wasl
+    - begin_lam
+    - none
+    warsh:
+    - begin_wasl
+    - begin_lam
+    duri_abuamr:
+    - begin_wasl
+    - begin_lam
+    - none
+    susi:
+    - begin_wasl
+    - begin_lam
+    - none
+    bazzi:
+    - none
+    qunbul:
+    - none
+    hisham:
+    - none
+    ibn_dhakwan:
+    - none
+    shuba:
+    - none
+    hafs:
+    - none
+    khalaf_an_hamzah:
+    - none
+    khallad:
+    - none
+    abul_harith:
+    - none
+    duri_kisai:
+    - none
+  cite:
+  - wafi 109
+  why: 'starting on الأولى after stopping on عاداً; Warsh''s badal: three lengths with begin_wasl, qaṣr only with begin_lam (wafi 109)'
+- words:
+  - الآن
+  case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
+  round2: idah 118
+  note: 2:71 2:187 4:18 8:66 12:51
+  ruwat:
+    ibn_wardan:
+    - naql
+    ibn_jammaz:
+    - none
+  cite:
+  - idah 118
+  - idah 119
+  why: 'الآن without the istifhām: Ibn Wardān''s naql (idah 118); Qālūn none (wafi 107), Warsh by his rule'
 open:
 - 'idah 117, "من أجل": the quote ("كما لا يدخل فيه نقل أبي جعفر") is unclear and the row''s place is "place", so whether both of Abū Jaʿfar''s
   ruwāt do naql there is unsettled; idah 119 says Ibn Jammāz reads "في جميع ذلك" with taḥqīq, which may conflict with this and with his naql in

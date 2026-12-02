@@ -48,8 +48,8 @@
     cite: idah 193
     from: implied
     base: true
-- place: ['7:16:6']
-  words: صِرَٰطَكَ
+- place: ['7:16:6', '7:86:4']
+  words: صِرَٰطَكَ صِرَٰطٖ
   where: all
   options:
   - readers: [qunbul]
@@ -64,6 +64,14 @@
     cite: wafi 50
     book: wafi
     recurs: true
+  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 51
+    book: wafi
+    recurs: true
+    implied: [khallad]
+    base: true
   - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
     khulf: []
     reading: بالصاد الخالصة
@@ -76,25 +84,6 @@
     cite: idah 53
     book: idah
     recurs: true
-  - readers: [khallad]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: wafi 50
-    from: implied
-    base: true
-- place: ['7:16:6']
-  words: صِرَٰطَكَ
-  where: all
-  options:
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ruways]
-    khulf: []
-    reading: بالصاد الخالصة
-    cite: wafi 51
-    book: wafi
-    recurs: true
-    as_asl: [ruways]
-    implied: [qunbul, khallad]
-    base: true
 - place: ['7:25:7']
   words: تُخۡرَجُونَ
   where: here
@@ -405,8 +394,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
-- place: ['7:44:25']
-  words: لَّعۡنَةُ
+- place: ['7:44:24', '7:44:25']
+  words: أَن لَّعۡنَةُ
   where: here
   options:
   - readers: [qalun, warsh, qunbul, duri_abuamr, susi, shuba, hafs]
@@ -861,40 +850,6 @@
     cite: wafi 273
     book: wafi
     as_asl: [ruways, rawh, ishaq, idris]
-- place: ['7:86:4']
-  words: صِرَٰطٖ
-  where: all
-  options:
-  - readers: [qunbul]
-    khulf: []
-    reading: بالسين
-    cite: wafi 50
-    book: wafi
-    recurs: true
-  - readers: [khalaf_an_hamzah]
-    khulf: []
-    reading: بإشمام الصاد صوت الزاي
-    cite: wafi 50
-    book: wafi
-    recurs: true
-  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
-    khulf: []
-    reading: بالصاد الخالصة
-    cite: idah 53
-    book: idah
-    recurs: true
-  - readers: [ruways]
-    khulf: []
-    reading: بالسين كقنبل
-    cite: idah 53
-    book: idah
-    recurs: true
-  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: wafi 50
-    from: implied
-    base: true
 - place: ['7:94:6']
   words: نَّبِيٍّ
   where: here
@@ -1500,8 +1455,14 @@
     base: true
 - place: ['7:161:16']
   words: نَّغۡفِرۡ
-  where: here
+  where: listed
   options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بنون مفتوحة وكسر الفاء
+    cite: wafi 203
+    book: wafi
+    base: true
   - readers: [qalun, warsh, hisham, ibn_dhakwan]
     khulf: []
     reading: بتاء مضمومة وفتح الفاء
@@ -1522,12 +1483,6 @@
     reading: كعاصم (بالنون وكسر الفاء)
     cite: idah 262
     book: idah
-  - readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: wafi 203
-    from: implied
-    base: true
 - place: ['7:161:18']
   words: خَطِيٓـَٰٔتِكُمۡۚ
   where: here
@@ -1568,6 +1523,24 @@
     reading: كعاصم ومن معه
     cite: idah 262
     book: idah
+- place: ['7:163:1']
+  words: وَسۡـَٔلۡهُمۡ
+  where: all
+  options:
+  - readers: [bazzi, qunbul, abul_harith, duri_kisai]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى السين مع حذف الهمزة
+    cite: wafi 245
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإبقاء الهمزة وإسكان السين
+    cite: wafi 245
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
 - place: ['7:164:15']
   words: مَعۡذِرَةً
   where: here

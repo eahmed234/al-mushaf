@@ -18,6 +18,18 @@ wujuh:
 - id: imala
   ar: إمالة
   en: imālah
+- id: imala_both
+  ar: إمالة الراء والهمزة
+  en: imālah of the rāʾ and the hamzah
+- id: imala_hamza
+  ar: إمالة الهمزة
+  en: imālah of the hamzah only
+- id: imala_rah
+  ar: إمالة الراء
+  en: imālah of the rāʾ only
+- id: taqlil_both
+  ar: تقليل الراء والهمزة
+  en: taqlīl of the rāʾ and the hamzah
 cases:
 - case: 'imala_ra: the alif before a final majrūr rāʾ (الأبصار، الدار)'
   note: 'Ishaq and Idris: fatḥ from the reviewed profile (idah 142), see open'
@@ -1560,7 +1572,387 @@ cases:
       cite:
       - idah 40-43
       via: asl_unstated
+- case: 'the stop keeps the waṣl''s imālah for a kasrah after the alif (a stop with sukūn or rawm: بدينار، الأبرار، الأشرار)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 153
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    duri_abuamr:
+      wujuh:
+      - imala
+      cite:
+      - wafi 151
+      - wafi 152
+    susi:
+      wujuh:
+      - imala
+      cite:
+      - wafi 151
+      - wafi 152
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    shuba:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    khalaf_an_hamzah:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    khallad:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    abul_harith:
+      wujuh:
+      - fath
+      cite:
+      - wafi 151
+      - wafi 152
+      - wafi 153
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 151
+      - wafi 152
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ishaq:
+      wujuh:
+      - fath
+      cite:
+      - idah 142
+    idris:
+      wujuh:
+      - fath
+      cite:
+      - idah 142
+  note: 'wafi 155: the ʿāriḍ sukūn does not cancel it; with rawm all the more. Each rāwī as in waṣl (the imala_ra row''s wujūh)'
+  cite:
+  - wafi 155
+- case: رأى before a moving letter (رَءَا كَوۡكَبٗا)
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    warsh:
+      wujuh:
+      - taqlil_both
+      cite:
+      - wafi 260
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    duri_abuamr:
+      wujuh:
+      - imala_hamza
+      cite:
+      - wafi 260
+    susi:
+      wujuh:
+      - imala_hamza
+      cite:
+      - wafi 260
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    ibn_dhakwan:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    shuba:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    khalaf_an_hamzah:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    khallad:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    abul_harith:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    duri_kisai:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala_both
+      cite:
+      - idah 40
+      via: asl
+    idris:
+      wujuh:
+      - imala_both
+      cite:
+      - idah 40
+      via: asl
+- case: رأى before a sākin, in waṣl (رَءَا ٱلۡقَمَرَ)
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    warsh:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    duri_abuamr:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    susi:
+      wujuh:
+      - fath
+      - imala_rah
+      - imala_both
+      cite:
+      - wafi 260
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    shuba:
+      wujuh:
+      - imala_rah
+      - imala_both
+      cite:
+      - wafi 260
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    khalaf_an_hamzah:
+      wujuh:
+      - imala_rah
+      cite:
+      - wafi 260
+    khallad:
+      wujuh:
+      - imala_rah
+      cite:
+      - wafi 260
+    abul_harith:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    duri_kisai:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala_rah
+      cite:
+      - idah 40
+      via: asl
+    idris:
+      wujuh:
+      - imala_rah
+      cite:
+      - idah 40
+      via: asl
 listed:
+- words:
+  - مرضات
+  - الربا
+  - كلاهما
+  - كمشكاة
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  round2: wafi 148
+  ruwat:
+    warsh:
+    - fath
+  cite:
+  - wafi 148
+  why: 'the words wafi 148 excepts from Warsh''s taqlīl: fatḥ only'
+  anchor: some
+  unanchored:
+  - الربا
+  - كمشكاة
+  places:
+  - 2:207:7
+  - 2:265:6
+  - 4:114:21
+  - 4:161:6
+  - 5:62:8
+  - 5:63:8
+  - 10:99:8
+  - '15:30:3'
+  - '17:23:15'
+  - 19:95:1
+  - 26:80:2
+  - 38:73:3
+  - '66:1:10'
 - words:
   - القهار
   - البوار
@@ -1634,11 +2026,38 @@ listed:
   - والجار
   case: 'imala_ra: the alif before a final majrūr rāʾ (الأبصار، الدار)'
   ruwat:
+    qalun:
+    - fath
     warsh:
     - fath
     - taqlil
+    bazzi:
+    - fath
+    qunbul:
+    - fath
+    duri_abuamr:
+    - fath
+    susi:
+    - fath
+    hisham:
+    - fath
+    ibn_dhakwan:
+    - fath
+    shuba:
+    - fath
+    hafs:
+    - fath
+    khalaf_an_hamzah:
+    - fath
+    khallad:
+    - fath
+    abul_harith:
+    - fath
+    duri_kisai:
+    - imala
   cite:
   - wafi 153
+  - wafi 152
   anchor: all
   places:
   - '4:36:13'
@@ -1798,10 +2217,14 @@ listed:
     - imala
     rawh:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: the first in al-Isrāʾ; Ruways/Rawh imālah kubrā
   cite:
   - wafi 147
   - idah 143
+  - wafi 148
   anchor: all
   places:
   - 17:72:5
@@ -1822,9 +2245,13 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: the quote names رمى in al-Anfāl
   cite:
   - wafi 146
+  - wafi 148
   anchor: some
   unanchored:
   - أعمى
@@ -1847,8 +2274,12 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   cite:
   - wafi 142
+  - wafi 148
   anchor: all
   places:
   - 2:81:1
@@ -3063,8 +3494,12 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   cite:
   - wafi 145
+  - wafi 148
   anchor: some
   unanchored:
   - تقاة
@@ -3075,6 +3510,7 @@ listed:
   - مثواهم
   - مثواه
   places:
+  - '3:28:21'
   - 11:66:17
   - '22:40:34'
   - 22:74:8
@@ -3095,9 +3531,13 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: 'when joined with wāw; with fāʾ, thumma or bare: al-Kisāʾī only'
   cite:
   - wafi 144
+  - wafi 148
   anchor: all
   places:
   - '53:44:4'
@@ -3109,15 +3549,23 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: with fāʾ, thumma or bare
   cite:
   - wafi 144
+  - wafi 148
   anchor: all
   places:
+  - '2:28:6'
   - 2:164:24
+  - 2:243:17
+  - '5:32:23'
   - '5:32:25'
   - 16:65:6
   - 29:63:8
+  - '41:39:15'
   - '45:5:11'
 - words:
   - رؤياى
@@ -3142,10 +3590,14 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: al-Kisāʾī alone
   cite:
   - wafi 144
   - wafi 145
+  - wafi 148
   anchor: some
   unanchored:
   - مرضاة
@@ -3158,6 +3610,7 @@ listed:
   - طحاها
   - دحاها
   places:
+  - '2:58:18'
   - 3:102:7
   - '12:43:20'
   - '12:43:23'
@@ -3165,6 +3618,7 @@ listed:
   - '14:36:12'
   - 17:60:10
   - '19:31:6'
+  - '29:12:9'
   - 37:105:3
   - '45:21:13'
   - '48:27:5'
@@ -3181,10 +3635,14 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: Ḥamzah alone also imāles the rāʾ (al-Shuʿarāʾ); not تراءت الفئتان
   cite:
   - wafi 146
   - wafi 147
+  - wafi 148
   anchor: none
   unanchored:
   - تراءى
@@ -3205,9 +3663,13 @@ listed:
     - imala
     shuba:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: hamzah and alif; the nūn also for Khalaf and al-Kisāʾī; Khallād not the nūn; Shuʿbah only in al-Isrāʾ
   cite:
   - wafi 147
+  - wafi 148
   anchor: none
   unanchored:
   - ونأى
@@ -3229,9 +3691,13 @@ listed:
     - imala
     duri_kisai:
     - imala
+    warsh:
+    - fath
+    - taqlil
   note: al-Aḥzāb, the alif with the nūn
   cite:
   - wafi 147
+  - wafi 148
   anchor: none
   unanchored:
   - إناه
@@ -3972,6 +4438,53 @@ listed:
   - '48:29:28'
   - '61:6:17'
   - '62:5:4'
+- words:
+  - هداي
+  - ومحياي
+  - مثواي
+  - رؤياك
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  round2: wafi 145
+  ruwat:
+    qalun:
+    - fath
+    warsh:
+    - fath
+    - taqlil
+    bazzi:
+    - fath
+    qunbul:
+    - fath
+    duri_abuamr:
+    - fath
+    susi:
+    - fath
+    hisham:
+    - fath
+    ibn_dhakwan:
+    - fath
+    shuba:
+    - fath
+    hafs:
+    - fath
+    khalaf_an_hamzah:
+    - fath
+    khallad:
+    - fath
+    abul_harith:
+    - fath
+    duri_kisai:
+    - imala
+  cite:
+  - wafi 145
+  - wafi 148
+  anchor: all
+  places:
+  - '2:38:11'
+  - 6:162:5
+  - '12:5:5'
+  - '12:23:19'
+  - 20:123:14
 filled_notes:
 - 'Words excluded from a rule by the book with no reading of their own in the rows: الحياة مناة (wafi 140), همساً ضنكا نسفاً علماً ظلماً عزماً
   (wafi 146), أجاءها أزاغ (wafi 150), تراءت الفئتان (wafi 147), ونمارق الحواريين تمار (wafi 151).'

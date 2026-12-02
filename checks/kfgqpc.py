@@ -48,6 +48,7 @@ def kwords(rawi: str) -> list[str]:
 
 def norm(w: str) -> str:
     """KFGQPC conventions to ours, as far as a reading is concerned."""
+    w = w.replace("\u0622", "\u0627\u0653")  # آ precomposed (KFGQPC's al-Dūrī ءَآلذَّكَرَيۡنِ 6:143) is the alif and its maddah
     w = w.replace("\u0652", "\u06e1").replace("\u06d2", "\u064a").replace("\u0649", "\u064a")
     w = re.sub("^([\u0648\u0641\u0628\u0644\u0643]?[\u064e\u0650]?)\u0627[\u064e\u064f\u0650]?[\u06ec\u06ea]", "\\1\u0671", w)  # اَ۬لْكِتَٰبُ
     # the second hamzah of أَئِنَّكُمۡ / أَئِمَّةَ eased: KFGQPC writes its yāʾ seat with the dot below (أَٰى۪نَّكُمۡ، أَي۪مَّةَ), the engine
@@ -87,7 +88,8 @@ def clusters(w: str) -> list[tuple[str, bool]]:
         conv = False
         if "\u0651" in c:
             after_al = i >= 2 and cl[i - 1][0] == "\u0644" and cl[i - 2][0] in "\u0671\u0627"
-            lam_of_al = c[0] == "\u0644" and i >= 1 and cl[i - 1][0] in "\u0671\u0627"  # ٱلَّذِينَ
+            lam_of_al = c[0] == "\u0644" and i >= 1 and cl[i - 1][0] in "\u0671\u0627" and \
+                not (i + 2 == len(cl) and cl[i + 1][0] == "\u0627")  # ٱلَّذِينَ (not إِلّٗا 9:10: alif, lām, a final alif)
             conv = i == 0 or after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644") or \
                 (i == 2 and cl[1][0] == "\u0644" and cl[0][0] in "\u0648\u0641")  # لِلَّهِ, وَلِلَّهِ
         out.append((c, conv))
@@ -134,7 +136,8 @@ def key(w: str) -> tuple:
         if "\u0651" not in c or i == 0:
             continue
         after_al = i >= 2 and cl[i - 1][0] == "\u0644" and cl[i - 2][0] in "\u0671\u0627"
-        lam_of_al = c[0] == "\u0644" and cl[i - 1][0] in "\u0671\u0627"  # ٱلَّذِينَ
+        lam_of_al = c[0] == "\u0644" and cl[i - 1][0] in "\u0671\u0627" and \
+            not (i + 2 == len(cl) and cl[i + 1][0] == "\u0627")
         if after_al or lam_of_al or (i == 1 and cl[0][0] == "\u0644") or \
                 (i == 2 and cl[1][0] == "\u0644" and cl[0][0] in "\u0648\u0641"):
             continue  # ٱلَّذِينَ, لِلَّهِ, وَلِلَّهِ (Warsh's and Qālūn's texts: وَلِلهِ)

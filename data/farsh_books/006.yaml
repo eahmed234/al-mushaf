@@ -433,8 +433,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
-- place: ['6:39:16', '6:87:8', '6:161:6']
-  words: صِرَٰطٖ صِرَٰطٖ صِرَٰطٖ
+- place: ['6:39:16', '6:87:8', '6:126:2', '6:161:6']
+  words: صِرَٰطٖ صِرَٰطٖ صِرَٰطُ صِرَٰطٖ
   where: all
   options:
   - readers: [qunbul]
@@ -449,6 +449,14 @@
     cite: wafi 50
     book: wafi
     recurs: true
+  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 51
+    book: wafi
+    recurs: true
+    implied: [khallad]
+    base: true
   - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
     khulf: []
     reading: بالصاد الخالصة
@@ -461,25 +469,6 @@
     cite: idah 53
     book: idah
     recurs: true
-  - readers: [khallad]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: wafi 50
-    from: implied
-    base: true
-- place: ['6:39:16', '6:87:8', '6:161:6']
-  words: صِرَٰطٖ صِرَٰطٖ صِرَٰطٖ
-  where: all
-  options:
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai, ruways]
-    khulf: []
-    reading: بالصاد الخالصة
-    cite: wafi 51
-    book: wafi
-    recurs: true
-    as_asl: [ruways]
-    implied: [qunbul, khallad]
-    base: true
 - place: ['6:40:2', '6:46:2', '6:47:2']
   words: أَرَءَيۡتَكُمۡ أَرَءَيۡتُمۡ أَرَءَيۡتَكُمۡ
   where: all
@@ -1630,12 +1619,6 @@
     reading: بالتشديد
     cite: idah 205
     book: idah
-  - readers: [qalun, warsh]
-    khulf: []
-    reading: بتشديد الياء وكسرها
-    cite: wafi 232
-    book: wafi
-    recurs: true
   - readers: [ruways, rawh]
     khulf: []
     reading: بالتخفيف
@@ -1747,40 +1730,6 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
-- place: ['6:126:2']
-  words: صِرَٰطُ
-  where: all
-  options:
-  - readers: [qunbul]
-    khulf: []
-    reading: بالسين
-    cite: wafi 50
-    book: wafi
-    recurs: true
-  - readers: [khalaf_an_hamzah]
-    khulf: []
-    reading: بإشمام الصاد صوت الزاي
-    cite: wafi 50
-    book: wafi
-    recurs: true
-  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
-    khulf: []
-    reading: بالصاد الخالصة
-    cite: idah 53
-    book: idah
-    recurs: true
-  - readers: [ruways]
-    khulf: []
-    reading: بالسين كقنبل
-    cite: idah 53
-    book: idah
-    recurs: true
-  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai]
-    khulf: []
-    reading: كحفص (غير مذكورين)
-    cite: wafi 50
-    from: implied
-    base: true
 - place: ['6:128:2']
   words: يَحۡشُرُهُمۡ
   where: here
@@ -1855,8 +1804,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh]
     base: true
-- place: ['6:136:12']
-  words: بِزَعۡمِهِمۡ
+- place: ['6:136:12', '6:138:11']
+  words: بِزَعۡمِهِمۡ بِزَعۡمِهِمۡ
   where: listed
   options:
   - readers: [abul_harith, duri_kisai]
@@ -2061,7 +2010,7 @@
   - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بضم الكاف
-    cite: idah 210
+    cite: idah 209
     book: idah
     recurs: true
 - place: ['6:141:25']
@@ -2286,6 +2235,36 @@
     reading: بالكسر والتشديد
     cite: idah 254
     book: idah
+- place: ['6:153:3']
+  words: صِرَٰطِي
+  where: here
+  options:
+  - readers: [qunbul]
+    khulf: []
+    reading: بالسين
+    cite: wafi 50
+    book: wafi
+  - readers: [khalaf_an_hamzah]
+    khulf: []
+    reading: بإشمام الصاد صوت الزاي
+    cite: wafi 50
+    book: wafi
+  - readers: [ruways]
+    khulf: []
+    reading: بالسين كقنبل
+    cite: idah 53
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: idah 53
+    book: idah
+  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: wafi 50
+    from: implied
+    base: true
 - place: ['6:153:9']
   words: فَتَفَرَّقَ
   where: here
@@ -2413,4 +2392,21 @@
     recurs: true
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     implied: [ibn_dhakwan]
+    base: true
+- place: ['6:163:6']
+  words: وَأَنَا۠
+  where: all
+  options:
+  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإثبات ألف أنا وصلا قبل همزة قطع مضمومة أو مفتوحة
+    cite: wafi 222
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz]
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: wafi 222
+    from: implied
     base: true

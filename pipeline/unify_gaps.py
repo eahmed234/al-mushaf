@@ -9,6 +9,7 @@ against the pages before applying. Every edit names its page. Safe to run twice.
 """
 from __future__ import annotations
 
+import copy
 import json
 
 import yaml
@@ -222,6 +223,8 @@ def apply() -> list[str]:
     done += idgham_kabir_rulings()
     done += tawrah_from_the_page()
     done += ya_idafa_per_surah()
+    done += uasul_rules_round2()
+    done += imala_round2()
     return done
 
 
@@ -580,6 +583,136 @@ def ya_idafa_per_surah() -> list[str]:
     ]
     save("ya_idafa", t)
     return ["ya_idafa: the per-sūrah places of 2-9 (wafi 230-284)"]
+
+
+def uasul_rules_round2() -> list[str]:
+    """Three rules the coverage check found with no table (full coverage of 1-9, round 2, 2026-12-02), each read on its page.
+    wafi 109: starting on الأولى after a stop on عاداً (al-Najm 50): Qālūn with hamzat al-waṣl, without it, or as Ibn ʿĀmir (no
+    naql), in that order; Warsh the first two (all three badal lengths on the first, qaṣr only on the second); Abū ʿAmr Warsh's two
+    and Ibn ʿĀmir's; the rest as Ibn ʿĀmir. (Qālūn's sākin hamzah after the lām is hamz_mufrad's entry.)
+    wafi 155: the ʿāriḍ sukūn of a stop, or rawm, does not cancel the imālah an alif has in waṣl for a kasrah after it (بدينار،
+    الأبرار، الأشرار): every rāwī stops with his waṣl wajh.
+    wafi 178-179: rawm and ishmām in the pronoun hāʾ at a stop: two madhāhib of ahl al-adāʾ, in the page's order: (1) neither after
+    a ḍammah, a wāw, a kasrah or a yāʾ (both allowed after a fatḥah, an alif or a sākin); (2) both allowed in all seven kinds.
+    The first is the table's case, the second its option (default off: the page's order, nothing more)."""
+    done = []
+    t = load("naql")
+    t["listed"] = [x for x in t.get("listed") or [] if x.get("round2") != "wafi 109"]
+    case = next(c for c in t["cases"] if c["case"].startswith("starting a word"))["case"]
+    t["listed"].append({"words": ["عاداً الأولى"], "case": case, "round2": "wafi 109",
+                        "ruwat": {"qalun": ["begin_wasl", "begin_lam", "none"], "warsh": ["begin_wasl", "begin_lam"],
+                                  "duri_abuamr": ["begin_wasl", "begin_lam", "none"], "susi": ["begin_wasl", "begin_lam", "none"],
+                                  **{r: ["none"] for r in RUWAT[:14] if r not in ("qalun", "warsh", "duri_abuamr", "susi")}},
+                        "cite": ["wafi 109"],
+                        "why": "starting on الأولى after stopping on عاداً; Warsh's badal: three lengths with begin_wasl, qaṣr only with "
+                               "begin_lam (wafi 109)"})
+    # آلآن: wafi 107 "في الموضعين من سورة يونس … أما قالون فهو الذي خالف أصله في النقل في هذه الكلمة": Qālūn's naql is Yūnus's
+    # two places only (10:51, 10:91); idah 118-119: Ibn Wardān has it in الآن everywhere (against Qālūn's, his aṣl, outside
+    # Yūnus), Ibn Jammāz none. The entry had been anchored to all seven places.
+    x = next((x for x in t["listed"] if x.get("words") == ["آلآن"]), None)
+    if x:
+        x["note"] = "10:51 10:91"
+        x["ruwat"] = {"qalun": ["naql"], "warsh": ["naql"], "ibn_wardan": ["naql"], "ibn_jammaz": ["none"]}
+        cite(x, "wafi 107", "idah 118", "idah 119")
+    t["listed"] = [x for x in t["listed"] if x.get("round2") != "idah 118"]
+    t["listed"].append({"words": ["الآن"], "case": x["case"] if x else t["cases"][0]["case"], "round2": "idah 118",
+                        "note": "2:71 2:187 4:18 8:66 12:51", "ruwat": {"ibn_wardan": ["naql"], "ibn_jammaz": ["none"]},
+                        "cite": ["idah 118", "idah 119"],
+                        "why": "الآن without the istifhām: Ibn Wardān's naql (idah 118); Qālūn none (wafi 107), Warsh by his rule"})
+    save("naql", t); done.append("naql: عاداً الأولى, the start (wafi 109); آلآن / الآن (wafi 107, idah 118-119)")
+
+    t = load("imala")
+    t["cases"] = [c for c in t["cases"] if not str(c.get("case", "")).startswith("the stop keeps")]
+    ra = next(c for c in t["cases"] if str(c["case"]).startswith("imala_ra"))
+    t["cases"].append({"case": "the stop keeps the waṣl's imālah for a kasrah after the alif (a stop with sukūn or rawm: بدينار، "
+                               "الأبرار، الأشرار)", "ruwat": copy.deepcopy(ra["ruwat"]),
+                       "note": "wafi 155: the ʿāriḍ sukūn does not cancel it; with rawm all the more. Each rāwī as in waṣl (the "
+                               "imala_ra row's wujūh)", "cite": ["wafi 155"]})
+    save("imala", t); done.append("imala: kept at a stop (wafi 155)")
+
+    t = load("rawm_ishmam")
+    t["cases"] = [c for c in t["cases"] if not str(c.get("case", "")).startswith("the pronoun hāʾ")]
+    rs = list(t["cases"][0]["ruwat"])
+    t["cases"].append({"case": "the pronoun hāʾ after a ḍammah, a wāw, a kasrah or a yāʾ (يعلمه، قتلوه، ربه، فيه، عليه)",
+                       "ruwat": {r: {"wujuh": ["sukun"], "cite": ["wafi 178", "wafi 179"]} for r in rs},
+                       "note": "the first madhhab of wafi 178-179 (no rawm, no ishmām); the second (both allowed) is the option "
+                               "ha_damir_rawm_ishmam"})
+    t["cases"].append({"case": "the pronoun hāʾ after a fatḥah, an alif or a sākin (تخلفه، اجتباه، فليصمه): rawm and ishmām by its "
+                               "vowel, as the first two cases", "ruwat": copy.deepcopy(t["cases"][0]["ruwat"]),
+                       "note": "both madhāhib of wafi 178-179 allow them here (wafi 179: «متفق عليه فيهما»)"})
+    t["options"] = [o for o in t.get("options") or [] if o.get("id") != "ha_damir_rawm_ishmam"]
+    t["options"].append({"id": "ha_damir_rawm_ishmam", "about": "the pronoun hāʾ after a ḍammah, a wāw, a kasrah or a yāʾ",
+                         "ruwat": rs, "reads": "rawm and ishmām as in any other word (the second madhhab)",
+                         "cite": ["wafi 178", "wafi 179"], "view": "ahl al-adāʾ", "default": "off"})
+    save("rawm_ishmam", t); done.append("rawm_ishmam: the pronoun hāʾ, two madhāhib (wafi 178-179)")
+    return done
+
+
+def imala_round2() -> list[str]:
+    """Full coverage of 1-9, round 2 (2026-12-02), each from its page.
+    wafi 152-153: «ينفرد» al-Dūrī ʿan al-Kisāʾī alone imāles جبارين and والجار (al-Nisāʾ's two); Warsh fatḥ and taqlīl in both
+    (wafi 153); every other rāwī of the seven fatḥ (the imala_ra row had given Abū ʿAmr his imālah there).
+    wafi 148: Warsh has fatḥ and taqlīl in every alif not after a rāʾ that Ḥamzah and al-Kisāʾī, al-Kisāʾī alone or al-Dūrī ʿan
+    al-Kisāʾī alone imāle, except مرضاة, الربا, كلاهما (al-Isrāʾ) and كمشكاة, which he opens: added to the listed entries of
+    al-Kisāʾī's words (wafi 144-145), with an entry first for the four exceptions."""
+    t = load("imala")
+    sh = RUWAT[:14]
+    x = listed(t, lambda x: "جبارين" in x["words"] and str(x.get("case", "")).startswith("imala_ra"))[0]
+    x["ruwat"] = {**{r: ["fath"] for r in sh}, "warsh": ["fath", "taqlil"], "duri_kisai": ["imala"]}
+    cite(x, "wafi 152", "wafi 153")
+    t["listed"] = [y for y in t["listed"] if y.get("round2") != "wafi 148"]
+    for y in t["listed"]:
+        r = y.get("ruwat") or {}
+        if str(y.get("case", "")).startswith("imala_ya") and "imala" in (r.get("duri_kisai") or []) and "warsh" not in r \
+                and not set(y.get("words") or []) <= {"مرضات", "الربا", "كلاهما", "كمشكاة"}:
+            r["warsh"] = ["fath", "taqlil"]
+            cite(y, "wafi 148")
+    case = next(c for c in t["cases"] if str(c["case"]).startswith("imala_ya:"))["case"]
+    t["listed"].insert(0, {"words": ["مرضات", "الربا", "كلاهما", "كمشكاة"], "case": case, "round2": "wafi 148",
+                           "ruwat": {"warsh": ["fath"]}, "cite": ["wafi 148"],
+                           "why": "the words wafi 148 excepts from Warsh's taqlīl: fatḥ only"})
+    save("imala", t)
+    # wafi 259-260: the past verb رأى. Before a moving letter: Ibn Dhakwān, Shuʿbah, Ḥamzah, al-Kisāʾī the rāʾ and the hamzah
+    # (Ibn Dhakwān with a khulf before a pronoun, not in 1-9); Abū ʿAmr the hamzah only (al-Sūsī's rāʾ "لم تصح من طريق الناظم");
+    # Warsh taqlīl of both. Before a sākin (waṣl): Ḥamzah the rāʾ; Shuʿbah the rāʾ, and the hamzah with a khulf ("فروى عن كل منهما
+    # فتحها وإمالتها"); al-Sūsī the rāʾ with a khulf and the hamzah with a khulf. Abū Jaʿfar and Yaʿqūb no imālah (idah 143-144);
+    # Khalaf al-ʿĀshir as Ḥamzah, his aṣl (idah 40; idah 139-142 name no difference here).
+    vocab(t, "imala_both", "إمالة الراء والهمزة", "imālah of the rāʾ and the hamzah")
+    vocab(t, "imala_hamza", "إمالة الهمزة", "imālah of the hamzah only")
+    vocab(t, "imala_rah", "إمالة الراء", "imālah of the rāʾ only")
+    vocab(t, "taqlil_both", "تقليل الراء والهمزة", "taqlīl of the rāʾ and the hamzah")
+    t["cases"] = [c for c in t["cases"] if not str(c.get("case", "")).startswith("رأى")]
+    fath = {r: {"wujuh": ["fath"], "cite": ["wafi 260"]} for r in sh}
+    fath.update({r: {"wujuh": ["fath"], "cite": ["idah 143", "idah 144"]} for r in ("ibn_wardan", "ibn_jammaz", "ruways", "rawh")})
+    a = copy.deepcopy(fath)
+    a.update({r: {"wujuh": ["imala_both"], "cite": ["wafi 260"]} for r in
+              ("ibn_dhakwan", "shuba", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai")})
+    a.update({r: {"wujuh": ["imala_hamza"], "cite": ["wafi 260"]} for r in ("duri_abuamr", "susi")})
+    a["warsh"] = {"wujuh": ["taqlil_both"], "cite": ["wafi 260"]}
+    a.update({r: {"wujuh": ["imala_both"], "cite": ["idah 40"], "via": "asl"} for r in ("ishaq", "idris")})
+    b = copy.deepcopy(fath)
+    b.update({r: {"wujuh": ["imala_rah"], "cite": ["wafi 260"]} for r in ("khalaf_an_hamzah", "khallad")})
+    b["shuba"] = {"wujuh": ["imala_rah", "imala_both"], "cite": ["wafi 260"]}
+    b["susi"] = {"wujuh": ["fath", "imala_rah", "imala_both"], "cite": ["wafi 260"]}
+    b.update({r: {"wujuh": ["imala_rah"], "cite": ["idah 40"], "via": "asl"} for r in ("ishaq", "idris")})
+    # wafi 145: al-Dūrī ʿan al-Kisāʾī alone imāles رؤياك، مثواي (Yūsuf)، محياي (al-Anʿām)، مشكاة، هداي (al-Baqarah, Ṭāhā); wafi 148:
+    # Warsh fatḥ and taqlīl in what he alone imāles, but مشكاة (in the first entry above)
+    t["listed"] = [y for y in t["listed"] if y.get("round2") != "wafi 145"]
+    t["listed"].append({"words": ["هداي", "ومحياي", "مثواي", "رؤياك"], "case": case, "round2": "wafi 145",
+                        "ruwat": {**{r: ["fath"] for r in sh}, "duri_kisai": ["imala"], "warsh": ["fath", "taqlil"]},
+                        "cite": ["wafi 145", "wafi 148"]})
+    t["cases"] += [{"case": "رأى before a moving letter (رَءَا كَوۡكَبٗا)", "ruwat": a},
+                   {"case": "رأى before a sākin, in waṣl (رَءَا ٱلۡقَمَرَ)", "ruwat": b}]
+    save("imala", t)
+    # wafi 89: أئمة "قد مد بين همزتيه هشام بخلف عنه … وسهل سما … من غير إدخال لأحد منهم": the entry had no readers, so the
+    # maksūrah case's idkhāl reached Qālūn and Abū ʿAmr (KFGQPC prints none)
+    t = load("hamzatayn")
+    x = listed(t, lambda x: "أئمة" in x["words"])[0]
+    x["ruwat"] = {**{r: ["tahqiq"] for r in sh}, **{r: ["tashil"] for r in ("qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi")},
+                  "hisham": ["tahqiq_idkhal", "tahqiq"]}
+    cite(x, "wafi 89")
+    save("hamzatayn", t)
+    return ["imala: جبارين / الجار (wafi 152-153); Warsh in al-Kisāʾī's words (wafi 148)", "hamzatayn: أئمة (wafi 89)"]
 
 
 def record():

@@ -920,11 +920,9 @@ listed:
   - idah 89
   anchor: all
   places:
-  - 2:196:35
-  - 2:239:7
-  - 17:68:1
-  - 17:69:2
-  - '67:17:2'
+  - 7:123:3
+  - 20:71:2
+  - '26:49:2'
 - words:
   - آمنتم طه
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
@@ -933,12 +931,9 @@ listed:
     - single_hamza
   cite:
   - wafi 86
-  anchor: none
-  unanchored:
-  - آمنتم طه
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 20:71:2
 - words:
   - قال فرعون وآمنتم به
   - وأمنتم الملك
@@ -948,13 +943,9 @@ listed:
     - ibdal_ula_waw
   cite:
   - wafi 86
-  anchor: none
-  unanchored:
-  - قال فرعون وآمنتم به
-  - وأمنتم الملك
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 7:123:3
 - words:
   - ءالهتنا
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
@@ -1038,7 +1029,36 @@ listed:
   - أئمة
   - أيمةَ
   case: two hamzahs in one word, the second maksūrah (أئنكم)
-  ruwat: {}
+  ruwat:
+    qalun:
+    - tashil
+    warsh:
+    - tashil
+    bazzi:
+    - tashil
+    qunbul:
+    - tashil
+    duri_abuamr:
+    - tashil
+    susi:
+    - tashil
+    hisham:
+    - tahqiq_idkhal
+    - tahqiq
+    ibn_dhakwan:
+    - tahqiq
+    shuba:
+    - tahqiq
+    hafs:
+    - tahqiq
+    khalaf_an_hamzah:
+    - tahqiq
+    khallad:
+    - tahqiq
+    abul_harith:
+    - tahqiq
+    duri_kisai:
+    - tahqiq
   cite:
   - wafi 89
   - idah 88

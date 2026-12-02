@@ -157,6 +157,51 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Where we are (2026-12-02)
 
+- **Full coverage of 1-9, round 2 (2026-12-02, uncommitted for the auditor; round 1 is e0f5ec9).** Both measures now at
+  **open 0**: coverage (farsh 48 / 48, uṣūl 124 / 124 explained) and KFGQPC (**1-6 153,724 / 153,808: the 84 that differ all
+  explained; 7-9 56,347 / 56,418: the 71 all explained**), no word that agreed at round 1's start now differs; tests 269 OK;
+  `unify_merge` leaves data/usul unchanged; **data/farsh_books 001-009 are byte for byte what `pipeline.farsh_books combine`
+  rebuilds** (no spliced file), data/farsh_text what `pipeline.farsh_text build` writes.
+  - **The rebuild's reading changes, each from its page with al-Budūr as second witness (all agreed; none left for Eisa):**
+    3:23:13 ليحكم Abū Jaʿfar (idah 214; budur 48), 3:140:7 and 3:172:9 قرح Shuʿbah and the brothers (wafi 238 "the three in this
+    sūrah"; budur 70, 73), 3:27 الميت Yaʿqūb tashdīd (idah 204-205; budur 61), 5:3:3 الميتة Abū Jaʿfar (idah 205; budur 89), 6:138:11
+    بزعمهم al-Kisāʾī (wafi 266; budur 111), 6:163:6 وأنا Nāfiʿ's alif (wafi 222 lists al-Anʿām's among his ten; budur 114; nothing
+    on a page was in doubt: 1-6 had only been held at the reviewed data), المحصنات al-Kisāʾī at 4:25 ×2 and 5:5 ×2, not 4:24 (wafi
+    245; budur 78, 89: `FORMS` + `UNPIN`), 6:141:11 أكله: **the rebuild was the one wrong** (idah 210 names أكله [الأنعام:141] in
+    Abū Jaʿfar's ḍamm; budur 111 only Nāfiʿ and Ibn Kathīr sākin): `FORMS` idah 209 widened, the data's ḍamm kept. Bookkeeping only
+    (labels, no reader moves): الصراط (but Qunbul's ṣād wajh at 6:39, 6:87, 6:126, 6:161, 7:16, 7:86 is gone: wafi 50 "حيث وقع"),
+    رضوان 5:2 / 5:16, طيرا 5:110, نغفر 7:161, ليميز 8:37, 6:122. The al-Budūr lookup missed 3:172 (budur 73) and 6:163
+    (budur 114); found by search.
+  - **Placement fixed in pipeline/farsh_books.py from the pages:** "في غير هذه السورة" no longer falls back to its own sūrah
+    (wafi 239: Ḥafṣ's kasr of متم had been placed at 3:157, moving him to kasr); `FORMS` wafi 204 (النبيء in every form: 2:136,
+    2:247, 2:248, 3:39, 3:84, 5:44; not the verb نُبَيِّنُ), wafi 245 (وسل: 7:163), wafi 206 (ينزل at 3:93, 4:153, round 1, now
+    rebuilt); `PINS` 7:44 أن لعنة (wafi 271, idah 259: both words); `EXTRA` idah 115 Abū Jaʿfar's yāʾ also at 2:247, 2:248, 3:39,
+    5:20; `EXTRA` 6:153 صراطي (wafi 50, idah 53). data/spine/slots.yaml 9:100:17a has its word مِن (wafi 283, budur 139).
+  - **Uṣūl from the page (pipeline/unify_gaps.py, then unify_merge):** wafi 109 عاداً الأولى's start (naql listed, page order);
+    wafi 155 the stop keeps the imālah (imala case); wafi 178-179 rawm / ishmām in the pronoun hāʾ: the first madhhab the case,
+    the second the option `ha_damir_rawm_ishmam` (default off, the page's order only); آلآن: Qālūn's naql Yūnus only (wafi 107,
+    idah 118-119; the entry had all seven places) and الآن elsewhere Ibn Wardān's; أئمة (wafi 89: no idkhāl for Nāfiʿ, Ibn Kathīr,
+    Abū ʿAmr; Hishām's madd with khulf); رأى's two cases (wafi 259-260; the Durrah three by idah 40, 143-144); الجار / جبارين al-Dūrī
+    ʿan al-Kisāʾī alone (wafi 152-153); Warsh's fatḥ and taqlīl in al-Kisāʾī's words (wafi 148, with its four exceptions); هداي،
+    محياي، مثواي، رؤياك (wafi 145); التوراة as round 1. Anchors fixed (`pipeline/anchor.py` PINS): المأوى and تسؤ forms (wafi
+    99-100), آمنتم (wafi 86: 7:123, 20:71, 26:49; it had matched أَمِنتُمۡ), Qunbul's wāw there, خطايا / تقاة / أحيا spellings.
+  - **Engine (tests/test_engine_gaps_full.py, 17 tests):** categories read from listed places where no detector can see the word:
+    `hamzatayn_listed` (ءامنتم, أأن), `imala_listed` (al-Kisāʾī's words), `ya_zaida_listed` (wafi 194-197; only words ending in the
+    dropped yāʾ's kasrah), `imala_raa`; Warsh's naql into قُلۡ before two hamzahs and inside the joined أَوۡأَمِنَ; the munfaṣil of
+    هَٰٓا۬نتُمۡ; الحوايا as dhawāt al-yāʾ (wafi 141); the verb يحيى not fuʿlā (wafi 141); the like letters' tanwīn stop with iqlāb.
+    The check: a pair of switches on one word (6:162), آ precomposed, إِلّٗا's lām is not an article's.
+  - **Explained (data/kfgqpc_explained.yaml, 16 groups, 155 words, each a KFGQPC print matter with a cite or a mechanical reason):**
+    the round-1 groups less `to_eisa` (gone), plus Qālūn's الآن letter order (4), Warsh's آٰ (3), 6:19's unmarked hamzah (2),
+    6:70's pause maddah (1), 3:15 and 4:136 added to their groups.
+  - **Spot-check of the subagent's 120 uṣūl explanations: 20 random, 20 held** (verified against the page or the table each cites).
+  - **التوراة, Qālūn's order:** wafi 230 gives fatḥ first (offset 994, «واختلف فيها عن قالون», the two wujūh at 1035); al-Budūr
+    gives taqlīl first (budur 60 offset 303, «ولقالون بالخلاف» at 401, «والوجه الثاني لقالون الفتح» at 418; budur 63 offset 1144 also
+    taqlīl first). The data keeps wafi 230's order (fatḥ default); **the two books differ: for Eisa.**
+  - **Left, for the auditor:** the check cannot see a small yāʾ / wāw (`letters()` drops U+06E5/E6 with the marks), so a ṣilah or
+    a yāʾ zāʾidah is not tested; Qunbul still has a "كحفص" ṣād option at 1:6:2 from combine (the data text gives him sīn only, as
+    wafi 50); `hamzatayn_listed` also reaches 11:53, 16:103, 46:20, 68:14 (outside 1-9, unchecked); the test-suite timing item
+    was dropped (the user, 2026-12-02).
+
 - **Full coverage of 1-9 (2026-12-02, uncommitted for the auditor; notes: side-session notes `full-coverage-1-9.md`,
   `open-kfgqpc-1-9.md`).** Eisa's condition before batch 2: the books fully read and KFGQPC agreement. Not reached in full:
   **part A open 4 (uṣūl, below), part B open 128 words**; everything else is fixed or explained, and both checks now report

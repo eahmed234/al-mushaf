@@ -328,8 +328,8 @@
     reading: بتاء مضمومة وفتح الفاء
     cite: wafi 203
     book: wafi
-- place: ['2:61:52', '2:177:18', '2:213:7', '2:246:13']
-  words: ٱلنَّبِيِّـۧنَ وَٱلنَّبِيِّـۧنَ ٱلنَّبِيِّـۧنَ لِنَبِيّٖ
+- place: ['2:61:52', '2:136:21', '2:177:18', '2:213:7', '2:246:13']
+  words: ٱلنَّبِيِّـۧنَ ٱلنَّبِيُّونَ وَٱلنَّبِيِّـۧنَ ٱلنَّبِيِّـۧنَ لِنَبِيّٖ
   where: all
   options:
   - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
@@ -716,8 +716,8 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
     base: true
-- place: ['2:91:24']
-  words: أَنۢبِيَآءَ
+- place: ['2:91:24', '2:247:3', '2:248:3']
+  words: أَنۢبِيَآءَ نَبِيُّهُمۡ نَبِيُّهُمۡ
   where: all
   options:
   - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
@@ -2290,6 +2290,15 @@
     reading: بفتح السين
     cite: idah 218
     book: idah
+- place: ['2:247:3']
+  words: نَبِيُّهُمۡ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: idah 115
+    book: idah
 - place: ['2:247:32']
   words: بَسۡطَةٗ
   where: here
@@ -2305,6 +2314,15 @@
     cite: idah 217
     from: implied
     base: true
+- place: ['2:248:3']
+  words: نَبِيُّهُمۡ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: idah 115
+    book: idah
 - place: ['2:249:23']
   words: غُرۡفَةَۢ
   where: here

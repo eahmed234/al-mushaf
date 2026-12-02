@@ -73,9 +73,23 @@ PINS: dict[tuple[str, str], dict] = {
     ("imala", "زاد"): {"slots": ["2:10:4"]},  # wafi 151: the first place, 2:10 فَزَادَهُمُ
     # forms the page gives that the listed word doesn't spell: wafi 102 بئس "حيث جاء وكيف أتى", with
     # wāw, fāʾ, lām or fāʾ and lām (لبئس ما: Ḥafṣ writes بِئۡسَمَا joined)
-    # idah 118: Ibn Wardān's naql in الآن with the istifhām (Yūnus 51, 91) and without it, "نحو" 2:71,
-    # 12:51, 8:66: every ٱلۡـَٰٔنَ (the skeleton لن is too short to search)
-    ("naql", "آلآن"): {"slots": ["2:71:18", "2:187:24", "4:18:14", "8:66:1", "10:51:7", "10:91:1", "12:51:20"]},
+    # (idah 118: Ibn Wardān's naql in الآن with the istifhām (Yūnus 51, 91) and without it, "نحو" 2:71, 12:51, 8:66; the
+    # entry آلآن is Yūnus's two places since round 2, below, and الآن the others: the skeleton لن is too short to search)
+    # wafi 99 (Warsh keeps the hamzah in الإيواء "كيف جاء") and wafi 100 (al-Sūsī keeps it in تسؤ): the forms with a pronoun, which
+    # the entries' words spell with an alif and the muṣḥaf with ى, or which they name bare (full coverage of 1-9, round 2)
+    # wafi 107: Qālūn's naql in آلآن is Yūnus's two places only (round 2); الآن elsewhere is its own entry (idah 118)
+    ("naql", "آلآن"): {"slots": ["10:51:7", "10:91:1"]},
+    # wafi 145: خطايا, تقاة in their muṣḥaf spellings (خَطَٰيَٰكُمۡ 2:58, تُقَىٰةٗ 3:28), which the entries' words miss (round 2)
+    ("imala", "رؤياى"): {"also": ["خطيكم"]},
+    ("imala", "هداي"): {"slots": ["2:38:11", "6:162:5", "12:5:5", "12:23:19", "20:123:14"]},  # wafi 145's five, by name (round 2)
+    # wafi 86: آمنتم in al-Aʿrāf, Ṭāhā, al-Shuʿarāʾ (the entry had matched أَمِنتُمۡ, another word); Qunbul's wāw in al-Aʿrāf
+    # (in waṣl, after فرعون) and his single hamzah in Ṭāhā (round 2)
+    ("hamzatayn", "آمنتم"): {"slots": ["7:123:3", "20:71:2", "26:49:2"]},
+    ("hamzatayn", "قال فرعون وآمنتم به"): {"slots": ["7:123:3"]},
+    ("hamzatayn", "آمنتم طه"): {"slots": ["20:71:2"]},
+    ("imala", "تقاة"): {"also": ["تقىة"]},
+    ("ibdal_sakin", "المأوى"): {"also": ["مأوىهم", "ومأوىهم", "مأوىه", "ومأوىه", "فمأوىه", "مأوىكم", "ومأوىكم"]},
+    ("ibdal_sakin", "تسؤ"): {"also": ["تسؤهم", "تسؤكم"]},
     ("ibdal_sakin", "بئر"): {"also": ["لبئس", "فلبئس", "ولبئس", "بئسما", "فبئسما", "ولبئسما", "لبئسما"]},
     # idgham_kabir (2026-12-01): places the page names (or the phrase's only places) where the skeleton misses Ḥafṣ's rasm
     # wafi 56: آل لوط in al-Ḥijr, al-Naml and al-Qamar (ءَالَ: the skeleton drops the hamzah of آل)
@@ -101,7 +115,10 @@ PINS: dict[tuple[str, str], dict] = {
 }
 RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs", "ayat"}
 # a second entry with the same first word (أحيا: with fāʾ, thumma or bare): the pin's other side
-PINS_SECOND = {("imala", "أحيا"): {"not_prefix": "و"}}
+PINS_SECOND = {("imala", "أحيا"): {"not_prefix": "و",
+                                   # (round 2: the forms with a pronoun, which the entry's bare word misses; wafi 144: al-Kisāʾī
+                                   # alone where أحيا is not after a wāw)
+                                   "also": ["فأحيكم", "أحيهم", "أحياها", "فأحيا"]}}
 
 
 # --- sūrah names -------------------------------------------------------------------------------

@@ -497,7 +497,21 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          ("wafi", 202, "وعدن"): re.compile("وَٰعَدۡ"),
          # idah 209: الأكل with the article is the noun ٱلۡأُكُلِ (13:4), not the verb أَكَلَ (5:3); idah 210
          # gives the forms with a pronoun or tanwīn
-         ("idah", 209, "لكل"): re.compile("ٱلۡأُكُل"),
+         # idah 210: "وأطلق هذا اللفظ فشمل أكله [الأنعام:١٤١]، والأكل [الرعد: ٤]، وأكل خمط [سبأ:١٦]": the noun with or
+         # without the article or a pronoun, not the feminine pronoun's أُكُلَهَا (its own row) (full-coverage pass, round 2;
+         # al-Budūr 111 the same at 6:141: only Nāfiʿ and Ibn Kathīr make the kāf sākin)
+         ("idah", 209, "لكل"): re.compile("^(?:[وف]َ)?(?:ٱلۡ)?أُكُل(?!َهَا|ُهَا|ِهَا)"),
+         # wafi 245 al-Kisāʾī's kasr "في لفظ محصنات الجمع سواء كان مجرداً من التعريف … أم كان معرفا" (its row's word has no
+         # dagger alif, the muṣḥaf's has); the first place, وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ 4:24, is the page's own exception (its
+         # "here" row); al-Budūr 78 (al-Nisāʾ) and 89 (al-Māʾidah 5:5 "معا") the same
+         ("wafi", 245, "محصنتغيرمسفحت"): re.compile("مُحۡصَنَٰت"),
+
+         # wafi 245 «فعل الأمر المشتق من السؤال … مسبوقا بواو أو فاء»: every such imperative (وَسۡـَٔلۡهُمۡ 7:163 too); round 2
+         ("wafi", 245, "وسلوللهمنفضله"): re.compile("^[\u0648\u0641]\u064e\u0633\u06e1\u0640\u064e\u0654\u0644"),
+         # wafi 204: «النبيء سواء كان مفرداً أم جمع مذكر سالما أم جمع تكسير … فالمفرد النبي ونبي ونبيا وجمع المذكر السالم
+         # النبيون النبيين وجمع التكسير الأنبياء أنبياء»: every form of the word (it had missed 2:136, 2:247, 2:248, 3:39, 3:84,
+         # 5:44, where KFGQPC's Qālūn and Warsh print the hamzah); round 2
+         ("wafi", 204, 'لنبي'): re.compile("ن[\u064b-\u0652]*ب\u0650ي[\u064b-\u0650]*\u0651|أ[\u064b-\u0652\u06e2]*ن[\u064b-\u0652\u06e2]*ب[\u064b-\u0652]*ي[\u064b-\u0652]*ا\u0653?ء"),  # (بِيّ: not the verb نُبَيِّنُ)
          **{(b, pg, k): RUSUL for b, pg in (("wafi", 251), ("idah", 212)) for k in ("رسلن", "رسلكم", "رسلهم")},
          # wafi 207 "ميكال حيث نزل": Ḥafṣ's وَمِيكَىٰلَ (2:98), whose key keeps the yāʾ the book's lacks
          ("wafi", 207, "ميكل"): re.compile("مِيكَىٰل"),
@@ -528,13 +542,19 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
 # Places a row's words fit that its page excludes, removed by hand (book, page, the row's key) → slots:
 # wafi 204's النبيء ("النبيء والأنبياء والنبوة") is not نَبَإِي (6:34, the noun نبأ: KFGQPC's Qālūn and Warsh print it
 # as Ḥafṣ's letters); the bare key نبي matched it.
-UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"}}
+UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"},
+         # wafi 245 excepts the first المحصنات (وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ 4:24) from al-Kisāʾī's kasr; its own "here" row places it
+         ("wafi", 245, "محصنتغيرمسفحت"): {"4:24:1"}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);
 # wafi 216 "ليس البر أن تولوا" (2:177; 2:189's وَلَيۡسَ ٱلۡبِرُّ بِأَن has no ikhtilāf); wafi 240
 # "ولا يحسبن الذين كفروا، ولا يحسبن الذين يبخلون ... فيهما" (the row names the first only).
 PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
+        # wafi 271 "بتشديد النون ونصب تاء لعنة": the reading is of both words, أَن and لَعۡنَةُ (7:44); round 2 (the text had
+        # been flagged `wanted`: the shaddah on أن)
+        ("wafi", 271, ('ن', 'لعنة', 'لله', 'علي', 'لظلمين')): ["7:44:24", "7:44:25"],
+        ("idah", 259, ("ن", "لعنة")): ["7:44:24", "7:44:25"],  # al-Īḍāḥ's rows of the same reading (idah 259)
         ("wafi", 216, ("ليس", "لبر")): ["2:177:2"],
         ("wafi", 240, ("ول", "يحسبن", "لذين", "كفرو")): ["3:178:2", "3:180:2"],
         # 2026-11-28, each from its quote, read on the page:
@@ -658,7 +678,18 @@ EXTRA = [{"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "
          *({"sura": su, "ayah": ay, "word": w, "words": w, "where": "here", "sites": None,
             "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "بإبدال الهمزة ياء مع الإدغام", "condition": None,
             "quote": "وذلك لأبي جعفر", "book": "idah", "page": 115}
-           for su, ay, w in ((2, 91, "أنبياء"), (3, 146, "نبي"), (6, 112, "نبي"), (7, 94, "نبي"))),
+           # (round 2: 2:247, 2:248, 3:39, which wafi 204's row reaches since its FORMS, and gave him his aṣl's hamz)
+           for su, ay, w in ((2, 91, "أنبياء"), (3, 146, "نبي"), (6, 112, "نبي"), (7, 94, "نبي"),
+                             (2, 247, "نبيهم"), (2, 248, "نبيهم"), (3, 39, "ونبيا"), (5, 20, "أنبياء"))),
+         # wafi 50 Qunbul's sīn and Khalaf's ishmām in سراط "حيث وقع … منكراً … أم معرفا"; idah 53 Ruways's sīn, the other Durrah
+         # readers' ṣād: صِرَٰطِي 6:153, the one form with a pronoun in 1-9, which the rows' words miss (round 2; a FORMS for the
+         # rows split them from wafi 51's and gave Qunbul a ṣād wajh elsewhere)
+         *({"sura": 6, "ayah": 153, "word": "صراطي", "words": "صراطي", "where": "here", "sites": None, "readers": rs, "khulf": [],
+            "reading": rd, "condition": None, "quote": q, "book": b, "page": pg}
+           for rs, rd, q, b, pg in ((["qunbul"], "بالسين", "ل قنبلا … حيث وقع", "wafi", 50),
+                                    (["khalaf_an_hamzah"], "بإشمام الصاد صوت الزاي", "والصاد زايا اشممها لدى خلف", "wafi", 50),
+                                    (["ruways"], "بالسين كقنبل", "الصراط", "idah", 53),
+                                    (["ibn_wardan", "ibn_jammaz", "rawh", "ishaq", "idris"], "بالصاد الخالصة", "الصراط", "idah", 53))),
          # (2026-12-02: batch 1's two rows for a later sūrah, wafi 203's تُغۡفَرۡ at 7:161 and wafi 240's يُمَيِّزَ at 8:37, are
          # gone: `site_rows` places a listed row in every sūrah its sites name)
          ]
@@ -702,7 +733,7 @@ def _sura_of(tok: str) -> int | None:
 def site_targets(r: dict) -> tuple[list[dict], int | None, list[str]]:
     """([{sura, phrase, ayat, nth}], the count the sites state, sites not read). `sura` None with a phrase: the
     phrase's sūrah is found from the spine (`phrase_places`). A row whose sites say nothing usable is its own sūrah's."""
-    out, unread, count = [], [], None
+    out, unread, count, not_here = [], [], None, False
     for site in r.get("sites") or []:
         site = str(site)
         toks = re.findall("[\\u0621-\\u064a\\u0671]+", _MARKS.sub("", site))
@@ -713,6 +744,7 @@ def site_targets(r: dict) -> tuple[list[dict], int | None, list[str]]:
         nth = next((n for n, pat in ORDINALS if re.search(pat, site)), None)
         if re.search("غير هذه السورة|سوى", site):
             unread.append(site)
+            not_here = not_here or bool(re.search("غير هذه السورة", site))
             continue
         here = bool(re.search("هنا|ههنا|هذه السورة", site))
         toks = [re.sub("^و?فى$", "في", t) for t in toks]
@@ -746,7 +778,7 @@ def site_targets(r: dict) -> tuple[list[dict], int | None, list[str]]:
                 out.append({"sura": r["sura"], "phrase": None, "ayat": ayat, "nth": nth, "count": n})
             else:
                 unread.append(site)
-    if not out:
+    if not out and not not_here:  # (a row "in every sūrah but this one" is not this sūrah's: wafi 239, Ḥafṣ's kasr of متم)
         out = [{"sura": r["sura"], "phrase": None, "ayat": [], "nth": None, "count": None}]
     if re.search("|".join(p for _, p in COUNTS), str(r.get("reading") or "")):
         count = max(count or 0, next(n for n, p in COUNTS if re.search(p, str(r["reading"]))))

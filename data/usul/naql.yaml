@@ -418,18 +418,17 @@ listed:
     - naql
     ibn_wardan:
     - naql
+    ibn_jammaz:
+    - none
   cite:
   - wafi 107
   - idah 118
+  - idah 119
+  note: 10:51 10:91
   anchor: all
   places:
-  - 2:71:18
-  - 2:187:24
-  - '4:18:14'
-  - 8:66:1
   - '10:51:7'
   - 10:91:1
-  - '12:51:20'
 - words:
   - ردءا
   case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
@@ -595,6 +594,74 @@ listed:
   places:
   - '69:28:4'
   - '69:29:1'
+- words:
+  - عاداً الأولى
+  case: starting a word whose أل had its hamzah's vowel moved
+  round2: wafi 109
+  ruwat:
+    qalun:
+    - begin_wasl
+    - begin_lam
+    - none
+    warsh:
+    - begin_wasl
+    - begin_lam
+    duri_abuamr:
+    - begin_wasl
+    - begin_lam
+    - none
+    susi:
+    - begin_wasl
+    - begin_lam
+    - none
+    bazzi:
+    - none
+    qunbul:
+    - none
+    hisham:
+    - none
+    ibn_dhakwan:
+    - none
+    shuba:
+    - none
+    hafs:
+    - none
+    khalaf_an_hamzah:
+    - none
+    khallad:
+    - none
+    abul_harith:
+    - none
+    duri_kisai:
+    - none
+  cite:
+  - wafi 109
+  why: 'starting on الأولى after stopping on عاداً; Warsh''s badal: three lengths with begin_wasl, qaṣr only with begin_lam (wafi 109)'
+  anchor: all
+  places:
+  - '53:50:3'
+  - '53:50:4'
+- words:
+  - الآن
+  case: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
+  round2: idah 118
+  note: 2:71 2:187 4:18 8:66 12:51
+  ruwat:
+    ibn_wardan:
+    - naql
+    ibn_jammaz:
+    - none
+  cite:
+  - idah 118
+  - idah 119
+  why: 'الآن without the istifhām: Ibn Wardān''s naql (idah 118); Qālūn none (wafi 107), Warsh by his rule'
+  anchor: all
+  places:
+  - 2:71:18
+  - 2:187:24
+  - '4:18:14'
+  - 8:66:1
+  - '12:51:20'
 filled_notes:
 - The general case (waṣl) for the six of the Durrah rests on the reviewed profile (idah 118-120) and on idah 119 ("بالتحقيق على الأصل", "كابن
   جماز موافقة لأصليهما"); no row states a general none for Ibn Wardān, so it is the listed words only that are his naql.

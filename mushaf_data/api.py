@@ -338,6 +338,8 @@ class Mushaf:
     def _occs(self, rawi: str, ws, stop):
         occs = [o for o in detect(ws, stop=stop) if book_gate(o.base or o.cat, o.word, o.nxt)]
         occs += self._listed_occs(ws, stop)
+        mumal = {o.word for o in occs if o.cat.startswith("imala") and o.cat != "imala_listed"}
+        occs = [o for o in occs if not (o.cat == "imala_listed" and o.word in mumal)]  # a detector already found the alif
         if rawi in WAQF_RAWI:
             occs = [o for o in occs if o.cat not in WAQF_HAMZ_CATS]
         return [o for o in occs if o.cat in WUJUH]
