@@ -342,6 +342,69 @@ class FarshBooksPilotFixes(unittest.TestCase):
         self.assertFalse(any("ibn_wardan" in (o.get("as_asl") or []) for o in e["options"]))
 
 
+class FarshBooksArafToTawbah(unittest.TestCase):
+    """Sūrahs 7-9 from the books (2026-12-02): pins, FORMS, EXTRA and row fixes, each read on the page; the
+    planted side is the word or reading the table had before."""
+
+    def at(self, slot):
+        f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
+        return [o for e in yamlio.safe_load(f.read_text(encoding="utf-8")) if slot in e["place"] for o in e["options"]]
+
+    def has(self, slot, rawi, cite, part=""):
+        return any(o["cite"] == cite and rawi in o["readers"] and part in o["reading"] for o in self.at(slot))
+
+    @needs.sources
+    @unittest.skipUnless((Path(__file__).resolve().parents[1] / "pipeline/out/farsh/wafi/p271.json").exists(),
+                         "pipeline/out (the private extractions repo) not present")
+    def test_general_rows_reach_their_own_words(self):
+        from pipeline.farsh_books import OUT, anchor
+        rows = {(b, p, w): dict(r, book=b, page=p) for b, p, w in (("wafi", 271, "نعم"), ("wafi", 273, "غيره"),
+                                                                   ("idah", 209, "الأذن"), ("wafi", 251, "أذن"))
+                for r in json.loads((OUT / b / f"p{p:03d}.json").read_text(encoding="utf-8"))["rows"]
+                if r["word"] == w}
+        naam, ghayr = rows[("wafi", 271, "نعم")], rows[("wafi", 273, "غيره")]
+        self.assertEqual(anchor(naam, 7), ["7:44:20", "7:114:2"])            # the particle نَعَمۡ
+        self.assertEqual(anchor(naam, 3) + anchor(naam, 8), [])               # planted: ٱلۡأَنۡعَٰمِ 3:14, وَنِعۡمَ 8:40
+        self.assertEqual(anchor(ghayr, 1) + anchor(ghayr, 6), [])             # planted: غَيۡرِ 1:7, غَيۡرُ 6:46
+        self.assertEqual(len(anchor(ghayr, 7)), 4)                            # مِّنۡ إِلَٰهٍ غَيۡرُهُۥٓ
+        self.assertNotIn("9:49:4", anchor(rows[("idah", 209, "الأذن")], 9))  # planted: the verb ٱئۡذَن
+        self.assertEqual(anchor(rows[("wafi", 251, "أذن")], 9), ["9:61:7", "9:61:9"])
+
+    def test_pins_extra_and_row_fixes(self):
+        self.assertTrue(self.has("7:149:14", "khallad", "wafi 275", "بـتاء"))   # "وتغفر لنا" is 7:149
+        for slot in ("7:23:7", "7:28:15", "7:51:4", "7:73:30", "9:58:9"):        # planted: words the rows had reached
+            self.assertEqual(self.at(slot), [], slot)
+        self.assertTrue(self.has("8:17:10", "khallad", "wafi 279"))             # "في الموضعين"
+        self.assertTrue(self.has("8:17:11", "khallad", "wafi 279", "برفع"))
+        self.assertTrue(self.has("8:42:6", "bazzi", "wafi 279", "بكسر"))
+        self.assertTrue(self.has("7:35:14", "ruways", "idah 194", "بفتح"))       # فَلَا خَوۡفٌ عَلَيۡهِمۡ
+        self.assertTrue(self.has("9:117:12", "ibn_wardan", "idah 208", "بضم"))
+        self.assertTrue(self.has("9:64:4", "bazzi", "wafi 206", "بتخفيف"))       # the passive تُنَزَّلَ
+        self.assertTrue(self.has("9:100:18", "bazzi", "wafi 283"))              # "من تحتها" (slot 9:100:17a)
+        self.assertTrue(self.has("7:161:16", "hisham", "wafi 203", "بتاء"))     # EXTRA: "هنا وفي الأعراف"
+        self.assertTrue(self.has("8:37:1", "khallad", "wafi 240", "بضم"))       # EXTRA: "ليميز الله"
+        self.assertTrue(self.has("7:143:9", "susi", "wafi 211", "بسكون"))       # wafi 211's row refiled as al-Aʿrāf
+        self.assertTrue(self.has("7:188:23", "qalun", "wafi 222", "بإثبات"))    # Qālūn's khulf before إلا
+        self.assertFalse(self.has("7:180:8", "duri_kisai", "wafi 277", "بفتح"))  # wafi 277: al-Kisāʾī only in al-Naḥl
+        self.assertFalse(self.has("8:9:11", "qunbul", "wafi 278", "بفتح"))      # wafi 278: Qunbul's kasr only
+
+    @needs.sources
+    def test_against_kfgqpc_nothing_contradicted(self):
+        from checks import farsh
+        # what KFGQPC's letters can't show: 7:69 بَصۡۜطَةٗ (Ḥafṣ's ṣād with a small sīn, read by the letter key as
+        # the ṣād the others read); 9:14 وَيَنصُرۡكُمۡ is jussive, so Abū ʿAmr's iskān (wafi 203) changes nothing
+        known = {7: {("7:69:22", r) for r in ("shuba", "warsh", "qalun", "bazzi")},
+                 8: set(), 9: {("9:14:6", "duri_abuamr"), ("9:14:6", "susi")}}
+        try:
+            farsh.FARSH = DATA / "farsh_books"
+            for s, n in ((7, 174), (8, 88), (9, 123)):
+                r = farsh.check(s)
+                self.assertGreaterEqual(len(r["both"]), n, s)
+                self.assertEqual(set(map(tuple, r["table_only"])), known[s], s)
+        finally:
+            farsh.FARSH = DATA / "farsh"
+
+
 class FarshTextFeatures(unittest.TestCase):
     """Text plus a feature (Eisa, 2026-12-01): every farsh_text group has letters; a reading they can't show
     carries a feature from a closed set on a letter its text has. Each check with its planted twin."""

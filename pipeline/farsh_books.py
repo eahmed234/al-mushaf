@@ -283,6 +283,9 @@ YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
 # 2:151 had taken idah 212's row) nor رُسُلِهِۦ.
 RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
 # wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
+AMUR = {"يمركم": re.compile("يَأۡمُر[َُ]كُم"), "يمرهم": re.compile("يَأۡمُر[َُ]هُم"), "تمرهم": re.compile("تَأۡمُر[َُ]هُم"),
+        "ينصركم": re.compile("يَنصُر[ُۡ]كُم"), "يشعركم": re.compile("يُشۡعِر[َُ]كُم")}  # wafi 203's words, any vowel on the rāʾ
+HUWA = {"هو": re.compile("^(?:[وفل]َ)*هُوَ"), "هي": re.compile("^(?:[وفل]َ)*هِيَ")}
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          ("wafi", 227, "يحسب"): YAHSAB, ("wafi", 228, "يحسب"): YAHSAB,
          ("idah", 219, "يحسب"): YAHSAB, ("idah", 220, "يحسب"): YAHSAB,
@@ -307,7 +310,39 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          **{(b, pg, "قيل"): re.compile("^(?:[وف]َ)?قِيلَ") for b, pg in (("wafi", 201), ("idah", 189), ("idah", 190))},
          # wafi 247 Ḥamzah's and al-Kisāʾī's ishmām "كل صاد زايا إذا كانت الصاد ساكنة ووقعت قبل دال نحو: ومن أصدق، يصدفون،
          # وتصدية …" (the row quotes only ومن أصدق): every sākin ṣād directly before a dāl, in any word
-         ("wafi", 247, "ومنصدق"): re.compile("صۡ[ۖ-ۭ]*د")}
+         ("wafi", 247, "ومنصدق"): re.compile("صۡ[ۖ-ۭ]*د"),
+         # 2026-12-02: wafi 271 "لفظ نعم في جميع مواضعه" is the particle نَعَمۡ (7:44, 7:114, 26:42, 37:18), not
+         # ٱلۡأَنۡعَٰمِ (3:14), أَنۡعَمَ (4:72) or وَنِعۡمَ (8:40); wafi 273 "مالكم من إله غيره حيث ذكر" is غَيۡرُهُۥ
+         # after إله, not every غَيۡر (1:7, 2:173, 3:85, 6:46)
+         ("wafi", 271, "قلونعم"): re.compile("^نَعَمۡ"),
+         ("wafi", 273, "منلهغيره"): re.compile("^غَيۡرُهُۥ"),
+         # wafi 251 "لفظ أذن … كيف أتى" and idah 209 "(الأذن) حيث وقع، وكيف جاء": the noun أُذُن in every form
+         # (5:45 ×2, 9:61 ×2, 31:7, 69:12); the quoted words had left 9:61 out of al-Wāfī's row, and al-Īḍāḥ's
+         # had reached the verb ٱئۡذَن (9:49)
+         ("wafi", 251, "ولذنبلذن"): re.compile("أُذُن"),
+         ("idah", 209, "لذن"): re.compile("أُذُن"),
+         # wafi 203 "وبإسكان الراء في هذه الألفاظ حيث ذكرت … يأمركم، يأمرهم، تأمرهم، ينصركم، يشعركم" (idah 195-196 the
+         # same words): the verb with its pronoun, not a bare يَأۡمُرُ (7:28)
+         **{(b, pg, k): AMUR[k] for b, pg in (("wafi", 202), ("wafi", 203), ("idah", 195), ("idah", 196))
+            for k in ("يمركم", "يمرهم", "تمرهم", "ينصركم", "يشعركم")},
+         # wafi 201 "من لفظى هو هي … إذا كان كل منهما مقروناً بالواو … بالفاء … أو باللام" (idah 192-193): the
+         # pronoun, not لَهۡوٗا (7:51), whose letters hold هو
+         **{(b, pg, k): HUWA[k] for b, pg in (("wafi", 201), ("wafi", 202), ("idah", 192), ("idah", 193)) for k in ("هو", "هي")},
+         # wafi 231 "لفظ رضوان … حيث ورد": the noun, not the verb رَضُواْ (9:58, 9:59, 9:87, 9:93)
+         ("wafi", 231, "رضون"): re.compile("رِضۡوَٰن"),
+         # wafi 220 "تمسوهن": with the pronoun هنّ (2:236-237, 33:49), not تَمَسُّوهَا (7:73)
+         ("wafi", 220, "تمسوهن"): re.compile("\u062a\u064e\u0645\u064e\u0633\u0651\u064f\u0648\u0647\u064f\u0646"),
+         # wafi 222 أنا before a hamzah: the pronoun أَنَا۠ (the condition then picks the hamzah), not إِنۡ / إِنَّ
+         **{("wafi", 222, k): re.compile("^(?:[وف]َ)?أَنَا۠") for k in ("نحييوميت", "ننلنذير")},
+         # idah 194 Yaʿqūb's "لا خوف عليهم حيث وقع": every خَوۡفٌ after لا (the quoted words had taken 7:49 لَا خَوۡفٌ
+         # عَلَيۡكُمۡ and left 7:35 فَلَا خَوۡفٌ عَلَيۡهِمۡ; al-Futūḥ v2 p193 fn 1, p207 r12 give him the fatḥ at both)
+         ("idah", 194, "لخوفعليهم"): re.compile("^خَوۡفٌ"),
+         # idah 208 Abū Jaʿfar's ḍamm "(العسر) و(اليسر)", which idah 46 extends to the indefinite "ذو عسرة": in al-Tawbah
+         # ٱلۡعُسۡرَةِ (9:117); keyed by sūrah, so al-Baqarah's table (2:280 عُسۡرَةٖ, a place it misses) is left as reviewed
+         **{("idah", 208, k, 9): re.compile(f) for k, f in (("لعسر", "عُسۡر(?!َىٰ)"), ("ليسر", "يُسۡر(?!َىٰ)"))},
+         # wafi 206 "كل فعل مضارع من لفظ ينزل مضموم الأول … أو مبنياً للمجهول": in al-Tawbah also the passive تُنَزَّلَ
+         # (9:64); keyed by sūrah, as above
+         ("wafi", 206, "ينزل", 9): re.compile("^(?:[\u0648\u0641]\u064e)?[\u064a\u062a\u0646]\u064f\u0646\u064e\u0632\u0651[\u064e\u0650]\u0644")}
 
 # Places a row's words fit that its page excludes, removed by hand (book, page, the row's key) → slots:
 # wafi 204's النبيء ("النبيء والأنبياء والنبوة") is not نَبَإِي (6:34, the noun نبأ: KFGQPC's Qālūn and Warsh print it
@@ -392,7 +427,31 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         ("idah", 195, ("بريكم",)): ["2:54:13", "2:54:20"],
         # wafi 235 Nāfiʿ "طائرا … في الموضعين" (Āl ʿImrān 49 and al-ʿUqūd): al-Māʾidah's row (added by hand from
         # the page, 2026-12-01) is the second word, طَيۡرَۢا 5:110:37, not ٱلطَّيۡرِ before it
-        ("wafi", 235, ("طير",)): ["5:110:37"]}
+        ("wafi", 235, ("طير",)): ["5:110:37"],
+        # Sūrahs 7-9 (2026-12-02), each from its quote, read on the page:
+        # wafi 257 (al-Anʿām's chapter) "لفتحنا عليهم بركات في الأعراف": 7:96, not ٱفۡتَحۡ 7:89
+        ("wafi", 257, ("لفتحن",)): ["7:96:7"],
+        # wafi 269 "وتذكرون الغيب زد قبل تائه … وأعاد ذكر تخفيف الذال هنا": al-Aʿrāf's first, 7:3
+        ("wafi", 269, ("تذكرون",)): ["7:3:14"],
+        # wafi 273 "أو أمن أهل القرى" (Ḥafṣ's one word أَوَأَمِنَ), wafi 274 "وإذ أنجاكم" (Ibn ʿĀmir's word for أَنجَيۡنَٰكُم)
+        ("wafi", 273, ("و", "من", "هل", "لقري")): ["7:98:1"],
+        ("wafi", 274, ("وذ", "نجكم")): ["7:141:2"],
+        # idah 217 (al-Baqarah's chapter) "وزادكم في الخلق بصطة في الأعراف [٦٩]": the OCR's بضطة
+        ("idah", 217, ("في", "لخلق", "بضطة")): ["7:69:22"],
+        # idah 264 Abū Jaʿfar's أنا before a hamzah maksūrah "إن أنا إلا": the three places of the phrase
+        ("idah", 264, ("ن", "ل")): ["7:188:23", "26:115:2", "46:9:21"],
+        # idah 266 "(حَيِيَ)" with fn 2, al-Anfāl's one place
+        ("idah", 266, ("حيي",)): ["8:42:29"],
+        # wafi 283 "تحتها الأنهار في الآية المصدرة بقوله تعالى والسابقون الأولون": 9:100 (its مِن is
+        # data/spine/slots.yaml's 9:100:17a); idah 272 "والأنصار" in the same āyah (Yaʿqūb's rafʿ)
+        ("wafi", 283, ("من", "تحته", "لنهر")): ["9:100:18"],
+        ("idah", 272, ("ولنصر",)): ["9:100:5"],
+        # wafi 275 "لئن لم ترحمنا ربنا وتغفر لنا بتاء الخطاب في الفعلين": 7:149's وَيَغۡفِرۡ, not 7:23 تَغۡفِرۡ
+        ("wafi", 275, ("وتغفر", "لن")): ["7:149:14"],
+        # wafi 279 "ولكن الله قتلهم، ولكن الله رمى … في الموضعين" and "بالعدوة … في الموضعين" (al-Anfāl 17, 42): the rows
+        # list two sites and had been placed at the first only
+        ("wafi", 279, ("ولكن", "لله", "قتلهم")): {"ولكن": ["8:17:3", "8:17:10"], "الله": ["8:17:4", "8:17:11"]},
+        ("wafi", 279, ("بلعدوة", "لدني")): ["8:42:3", "8:42:6"]}
 
 # Farsh an uṣūl chapter states and the farsh chapters don't repeat: idah 112 (hamz mufrad), Abū
 # Jaʿfar's وكأين "قرأها كابن كثير" (his tas-hīl of its hamzah is data/usul's hamz_mufrad).
@@ -421,7 +480,18 @@ EXTRA = [{"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "
          # idah 154 "وقيد بالوصل لأنه يثبت الهاء في الوقف": at 6:90, where wafi 262 states the stop for all
          {"sura": 6, "ayah": 90, "word": "اقتده", "words": "اقتده", "where": "here", "sites": None,
           "readers": ["ruways", "rawh"], "khulf": [], "reading": "بإثبات الهاء وإسكانها وقفا", "condition": None,
-          "quote": "يثبت الهاء في الوقف", "book": "idah", "page": 154}]
+          "quote": "يثبت الهاء في الوقف", "book": "idah", "page": 154},
+         # 2026-12-02: rows a chapter lists for a later sūrah ("هنا وفي الأعراف", "هنا، بالأنفال"), which combine reads in
+         # their own sūrah only: wafi 203 Ibn ʿĀmir's تُغۡفَرۡ at 7:161 ("في الموضعين هنا وفي الأعراف"; Nāfiʿ's there is
+         # wafi 203's own al-Aʿrāf row), wafi 240 Ḥamzah's and al-Kisāʾī's يُمَيِّزَ at 8:37 ("ليميز الله الخبيث من الطيب")
+         {"sura": 7, "ayah": 161, "word": "نغفر", "words": "نغفر لكم", "where": "here", "sites": None,
+          "readers": ["hisham", "ibn_dhakwan"], "khulf": [], "reading": "بتاء مضمومة وفتح الفاء", "condition": None,
+          "quote": "وأما ابن عامر فأمر أن يقرأ له بتاء التأنيث المضمومة بدلا من النون في الموضعين هنا وفي الأعراف",
+          "book": "wafi", "page": 203},
+         {"sura": 8, "ayah": 37, "word": "ليميز", "words": "ليميز الله الخبيث", "where": "here", "sites": None,
+          "readers": ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"], "khulf": [],
+          "reading": "بضم الياء الأولى وفتح الميم وكسر الياء الثانية مشددة", "condition": None,
+          "quote": "قرأ حمزة والكسائي : حتى يميز الخبيث من الطيب هنا ، ليميز الله الخبيث من الطيب", "book": "wafi", "page": 240}]
 
 
 def _pin(r: dict, sura: int | None = None) -> list[str] | None:
