@@ -61,6 +61,12 @@
       header { padding: 10px 12px; gap: 8px 12px; position: static; } .sep, #stats, .dev, .brand span { display: none; }
       header .group { gap: 8px 12px; }
       main { padding: 16px 8px 32px; } .page svg, .page canvas { width: calc(100vw - 16px); }
+      /* compact header: icon-only pager; the view toggles and the link behind "View" */
+      .pager .bt { display: none; }
+      #prev, #next { width: 44px; justify-content: center; padding: 0; }
+      header #more { display: inline-flex; margin-left: auto; }
+      header:not(.more-open) #view-group, header:not(.more-open) #copy { display: none; }
+      header.more-open #more { border-color: var(--accent); background: #e9f3ef; }
     }
     /* --- options: layout, panel / sheet, notices, word card --- */
     .app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
@@ -70,9 +76,10 @@
     .page .surface { position: relative; cursor: pointer; }
     #panel { position: sticky; top: var(--hh, 57px); height: calc(100vh - var(--hh, 57px)); overflow-y: auto; background: var(--surface);
       border-left: 1px solid var(--line); overscroll-behavior: contain; }
-    #sheet-handle { display: none; }
-    .ph { display: flex; gap: 8px; align-items: center; padding: 16px 20px 12px; border-bottom: 1px solid var(--line);
-      position: sticky; top: 0; background: var(--surface); z-index: 1; }
+    #sheet-handle, #more { display: none; }
+    .ptop { position: sticky; top: 0; background: var(--surface); z-index: 1; border-bottom: 1px solid var(--line); }
+    .ph { display: flex; gap: 8px; align-items: center; padding: 16px 20px 12px; }
+    .ph .close { display: none; }
     .ph b { font-weight: 600; font-size: 15px; }
     .ph .count { color: var(--muted); font-size: 12px; }
     .ph button { margin-left: auto; height: 28px; font-size: 12px; }
@@ -85,11 +92,12 @@
     .opt { padding: 10px 20px 12px; border-top: 1px solid var(--line); transition: background-color .4s var(--ease); }
     .opt.flash { background: #fdf6dc; }
     .opt-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-    .opt-h code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); word-break: break-all; }
+    .opt-h .kl { font-weight: 500; font-size: 13px; color: var(--text); }
+    .opt-h .word { display: inline-flex; align-items: center; gap: 6px; }
+    .sublabel { margin: 2px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.35; }
     .opt-h .where { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
     .opt-h .qw { height: 26px; width: auto; vertical-align: middle; }
     .opt-h .reset { margin-left: auto; height: 24px; padding: 0 8px; font-size: 11.5px; color: var(--text-2); }
-    .what { margin: 3px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
     .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .seg button { height: auto; min-height: 32px; padding: 4px 10px; flex-direction: column; align-items: flex-start; gap: 0;
       text-align: left; border-radius: 8px; line-height: 1.25; }
@@ -111,10 +119,30 @@
       font-size: 13px; line-height: 1.45; }
     .notice.refused { border-color: rgba(155, 44, 44, .3); background: #fbeeee; }
     .notice.info { background: #f3f1ea; }
-    .notice .fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .notice .fixes button { height: auto; min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
-    .notice code { font: 12px ui-monospace, "SF Mono", Menlo, monospace; }
-    .notice .small { color: var(--text-2); font-size: 12px; }
+    .notice .qw, .refusal .qw, #card li .qw { height: 1.6em; width: auto; vertical-align: middle; }
+    button.link { display: inline; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--accent);
+      text-decoration: underline; text-underline-offset: 2px; font-size: inherit; }
+
+    /* a refusal, in the panel under its header: one line per conflict, its cite, the fixes as buttons */
+    .refusal { margin: 0 12px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(155, 44, 44, .3);
+      background: #fbeeee; font-size: 12.5px; line-height: 1.4; max-height: 45vh; overflow-y: auto; }
+    .refusal .rh { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+    .refusal .rh b { font-weight: 600; color: #8a2a2a; }
+    .refusal .shown { color: var(--text-2); font-size: 11.5px; }
+    .refusal ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+    .refusal li + li { border-top: 1px solid rgba(155, 44, 44, .15); padding-top: 6px; }
+    .refusal .what-not { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+    .refusal .with, .refusal .and { color: var(--muted); font-size: 11.5px; margin: 0 2px; }
+    .refusal .pick b, .refusal .fix b { font-weight: 600; }
+    .refusal .meta { color: var(--text-2); font-size: 11.5px; margin-top: 1px; }
+    .refusal .fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .refusal .fixes button { display: block; height: auto; min-height: 32px; padding: 5px 10px; font-size: 12px; text-align: left;
+      line-height: 1.35; }
+    .refusal .fixes .fix { width: 100%; }
+    .refusal .fixes .undo { color: var(--text-2); }
+    #sheet-handle .badge { margin-left: 4px; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 500;
+      background: #fbeeee; color: #8a2a2a; border: 1px solid rgba(155, 44, 44, .3); }
+    #scrim { display: none; }
 
     #card { position: fixed; z-index: 5; width: min(360px, calc(100vw - 24px)); max-height: 60vh; overflow-y: auto;
       background: var(--surface); border-radius: 12px; padding: 12px 16px 14px;
@@ -144,9 +172,22 @@
         position: sticky; top: 0; z-index: 2; background: var(--surface); font-weight: 500; gap: 8px; }
       #sheet-handle::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 4px;
         border-radius: 2px; background: var(--line-strong); }
-      .ph { top: 52px; }
+      .ptop { top: 52px; }
+      .ph { padding: 4px 12px 8px 20px; }
+      button.link { display: inline-flex; align-items: center; min-height: 44px; }
+      details.all > summary { min-height: 44px; padding-top: 14px; padding-bottom: 14px; }
+      .ph .close { display: inline-flex; margin-left: 0; width: 44px; justify-content: center; padding: 0; }
       #notices { padding: 12px 8px 0; }
-      #card { left: 12px !important; right: 12px; bottom: 64px; top: auto !important; width: auto; }
+      #scrim.on { display: block; position: fixed; inset: 0; z-index: 3; background: rgba(40, 36, 28, .25); }
+      /* the word card: a strip at the bottom of the screen, or at the top when the word is in the lower half */
+      #card { left: 12px !important; right: 12px; bottom: 64px; top: auto !important; width: auto; max-height: 42vh; }
+      #card.top { top: 12px !important; bottom: auto; }
+      #card .ch button { width: 44px; height: 44px; }
+      /* tap targets: at least 44 px */
+      select, input[type=number], button, .ph button, .opt-h .reset, .opt .ex, .seg button, .refusal .fixes button { min-height: 44px; }
+      header label:has(input[type=checkbox]) { min-height: 44px; }
+      input[type=checkbox] { width: 20px; height: 20px; }
+      .refusal { max-height: 38vh; }
     }
   </style>
 </head>
@@ -155,14 +196,15 @@
     <div class="brand"><b>al-Mushaf</b><span>options preview</span></div>
     <label>Rāwī <select id="rawi"></select></label>
     <div class="pager">
-      <button id="next" title="Next page (←)"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Next</button>
+      <button id="next" title="Next page (←)"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span class="bt">Next</span></button>
       <label>Page <input id="page" type="number" min="1" max="604" step="1"></label>
-      <button id="prev" title="Previous page (→)">Previous<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button id="prev" title="Previous page (→)"><span class="bt">Previous</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       <span id="pageinfo"></span>
     </div>
     <label>Sūrah <select id="surah"></select></label>
+    <button id="more" aria-expanded="false" aria-controls="view-group">View</button>
     <span class="sep"></span>
-    <div class="group">
+    <div class="group" id="view-group">
       <label title="Tint the words whose reading differs from this rāwī's default because of your choices"><input type="checkbox" id="highlight"> Highlight what my choices change</label>
       <label title="Letter colours and bars where the reading differs from Ḥafṣ"><input type="checkbox" id="marks" checked> Marks</label>
       <label><input type="checkbox" id="side"> Beside Ḥafṣ</label>
@@ -183,6 +225,7 @@
       <div id="panel-body"></div>
     </aside>
   </div>
+  <div id="scrim"></div>
   <div id="card" role="dialog" aria-label="Word" hidden></div>
   <script type="module" src="/src/demo.ts"></script>
 </body>

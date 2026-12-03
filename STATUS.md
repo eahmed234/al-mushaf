@@ -1183,6 +1183,19 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   p369:8, p598:1 (Warsh, al-Sūsī), p439:12 (Warsh). Left: on a few pages per riwāyah (p34, 85, 258, 317, 354, 355) the
   rāwī's verse runs over the page and the page's last word is still read as a stop; `render/slice.py` and the options
   panel's place-key header still show Ḥafṣ's verse.
+- **Layer 5, options UI (2026-12-03, audited; `web/` only):** (1) **Public text:** `web/src/publish.ts` publishes of a
+  catalogue's free text only labels: a key's `label` (the head of its table's `what`, cut before its first gloss or note by
+  `publicLabel`; nothing added) and `sublabel` (the head of its `case` in data/usul, since 18 imālah keys share one table
+  label), each wajh's labels, cites as book and page. `what`, `table`, `rule`, `whole` are gone; a constraint's `cond` is
+  `exception: true`. `assertPublic` (in `scripts/assets.mjs` and the tests) fails the publish on a prose field or a string
+  with "Eisa", "Yusuf" or a date. All 74 key labels read by the auditor. (2) **Refusals** sit in the panel: one row per
+  conflict by label, its cite and pages, each fix a button naming its change; what is refused is unchanged. (3) **Mobile
+  (375 px):** no horizontal scroll, the options a closable bottom sheet with a "refused" badge, controls ≥ 44 px, the
+  word card away from its word; desktop keeps the side panel, the URL hash as before. `npm test` 35. Screenshots
+  `build/layer5/`. **Found, not fixed:** the bar labels under words on the page are raw ids ("muttasil ishba", layout /
+  style code, layer 4); `farsh_feature` (ishmām, ikhtilās) has no label in the catalogue, the word card shows the id;
+  `hamz_mufrad_listed`, `naql_word`, `silah_ha_listed` carry their sibling's sublabel, `imala_listed`, `ya_zaida_listed`,
+  `waqf` none. Not deployed.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 

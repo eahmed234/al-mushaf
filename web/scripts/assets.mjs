@@ -6,11 +6,12 @@
 //   site.json                              what exists: pack bundles per rāwī, views per rāwī, the sūrahs (name and
 //                                          first page, from the Ḥafṣ views' surah_header lines)
 // Book text is never published: every cite is reduced to book and page, and this script fails if an Arabic letter is
-// left in any published cite. Fails too if the font, the packs or the views are missing.
+// left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
+// Fails too if the font, the packs or the views are missing.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { assertNoBookText, reduceCite, slimCatalogue } from "../src/publish.ts";
+import { assertNoBookText, assertPublic, reduceCite, slimCatalogue } from "../src/publish.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const pub = fileURLToPath(new URL("../public/", import.meta.url));
@@ -56,6 +57,7 @@ for (const f of readdirSync(options).filter((f) => f.endsWith(".json")).sort()) 
   const text = readFileSync(join(options, f), "utf8");
   const c = slimCatalogue(JSON.parse(text));
   assertNoBookText(c, `options ${f}`);
+  assertPublic(c, `options ${f}`);
   const out = JSON.stringify(c);
   writeFileSync(join(pub, "options", f), out);
   raw += text.length;

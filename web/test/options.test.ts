@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decodeHash, encodeHash, fixes, pageKeys, type Catalogue } from "../src/options.ts";
-import { ARABIC, allCites, assertNoBookText, reduceCite, slimCatalogue } from "../src/publish.ts";
+import { ARABIC, allCites, assertNoBookText, assertPublic, publicLabel, reduceCite, slimCatalogue } from "../src/publish.ts";
 import { hitTest, layoutPage } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -56,6 +56,43 @@ test("cites: reduced to book and page; no Arabic left in any published cite", ()
   let files: string[] = [];
   try { files = readdirSync(pub).filter((x) => x.endsWith(".json")); } catch { /* not built yet */ }
   for (const f of files) assertNoBookText(JSON.parse(readFileSync(join(pub, f), "utf8")), `public/options/${f}`);
+});
+
+test("public text: a published catalogue holds labels and cites only, no description, note or working note", () => {
+  assert.equal(publicLabel("madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; Eisa 2026-11-25)"), "madd al-badal");
+  assert.equal(publicLabel("imala_zad: زاد", { colon: false }), "زاد");
+  assert.equal(publicLabel("two hamzahs across words, same vowel", { comma: true }), "two hamzahs across words");
+  assert.throws(() => assertPublic({ keys: [{ what: "x" }] }, "t"), /prose field/);
+  assert.throws(() => assertPublic({ constraints: { enforced: [{ cond: "x" }] } }, "t"), /prose field/);
+  assert.throws(() => assertPublic({ keys: [{ label: "madd (Eisa)" }] }, "t"), /working note/);
+  assert.throws(() => assertPublic({ keys: [{ label: "seen 2026-11-25" }] }, "t"), /working note/);
+  let raw = 0, labelled = 0, keys = 0;
+  for (const f of readdirSync(OPT).filter((x) => x.endsWith(".json"))) {
+    const text = readFileSync(join(OPT, f), "utf8");
+    if (/Eisa|20\d\d-\d\d-\d\d/u.test(text)) raw++;
+    const slim = slimCatalogue(JSON.parse(text));
+    assertPublic(slim, f);
+    const s = JSON.stringify(slim);
+    assert.ok(!/Eisa|20\d\d-\d\d-\d\d/u.test(s), f);
+    for (const k of slim.keys) {
+      if (k.kind === "farsh") continue;
+      keys++;
+      if (k.label) labelled++;
+      // every wajh a row can show has its label
+      for (const w of [...k.wujuh.map((x) => x.wajh), ...(k.wujuh_vary ?? []).flatMap((v) => v.wujuh)]) assert.ok(k.labels?.[w], `${f} ${k.key} ${w}: no label`);
+    }
+  }
+  assert.ok(raw > 0, "the build's catalogues do carry working notes: the publish step has work to do");
+  assert.equal(labelled, keys, "every uṣūl and waqf key has a label");
+  // and what the assets script actually wrote, when it has run
+  const pub = join(REPO, "web/public/options");
+  let files: string[] = [];
+  try { files = readdirSync(pub).filter((x) => x.endsWith(".json")); } catch { /* not built yet */ }
+  for (const f of files) {
+    const text = readFileSync(join(pub, f), "utf8");
+    assertPublic(JSON.parse(text), `public/options/${f}`);
+    assert.ok(!/Eisa|20\d\d-\d\d-\d\d/u.test(text), `public/options/${f}`);
+  }
 });
 
 test("page keys and fixes: Warsh p19, badal tawassuṭ alone is refused; every fix offered resolves", () => {

@@ -8,7 +8,7 @@ import { fitDigitalKhatt, fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { bundleOf, changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { ayahOf, conflicts, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type GlobalConflict, type PageKey } from "./options.ts";
+import { ayahOf, conflicts, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page"), surahSel = $<HTMLSelectElement>("surah");
@@ -16,7 +16,7 @@ const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), 
 const marks = $<HTMLInputElement>("marks"), side = $<HTMLInputElement>("side"), painter = $<HTMLSelectElement>("painter");
 const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
-const handle = $<HTMLButtonElement>("sheet-handle"), card = $("card");
+const handle = $<HTMLButtonElement>("sheet-handle"), card = $("card"), scrim = $("scrim");
 
 const NAMES: Record<string, string> = {
   hafs: "Ḥafṣ", warsh: "Warsh", qalun: "Qālūn", susi: "al-Sūsī", duri_abuamr: "al-Dūrī ʿan Abī ʿAmr", bazzi: "al-Bazzī",
@@ -146,7 +146,7 @@ prev.addEventListener("click", () => step(-1));
 next.addEventListener("click", () => step(1));
 addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-  if (e.key === "Escape") { closeCard(); return; }
+  if (e.key === "Escape") { if (!card.hidden) closeCard(); else setSheet(false); return; }
   // a muṣḥaf turns right to left: ← is the next page
   if (e.key === "ArrowLeft") step(1);
   if (e.key === "ArrowRight") step(-1);
@@ -164,7 +164,21 @@ copyBtn.addEventListener("click", async () => {
   setTimeout(() => (copyBtn.textContent = "Copy link"), 1500);
 });
 handle.addEventListener("click", () => setSheet(!panel.classList.contains("open")));
-function setSheet(open: boolean) { panel.classList.toggle("open", open); handle.setAttribute("aria-expanded", String(open)); }
+const moreBtn = $<HTMLButtonElement>("more");
+moreBtn.addEventListener("click", () => {
+  const open = document.querySelector("header")!.classList.toggle("more-open");
+  moreBtn.setAttribute("aria-expanded", String(open));
+  fitHeader();
+});
+/** The options as a sheet (narrow screens): opened by its handle, closed by the handle, its ✕, the scrim or Escape. */
+function setSheet(open: boolean) {
+  panel.classList.toggle("open", open);
+  scrim.classList.toggle("on", open);
+  handle.setAttribute("aria-expanded", String(open));
+  if (open && narrow()) card.hidden = true;   // the sheet and the card share the screen
+}
+const narrow = () => matchMedia("(max-width: 960px)").matches;
+scrim.addEventListener("click", () => setSheet(false));
 const fitHeader = () => document.documentElement.style.setProperty("--hh", `${document.querySelector("header")!.offsetHeight}px`);
 addEventListener("resize", fitHeader);
 fitHeader();
@@ -198,16 +212,25 @@ function wordSVG(text: string | null | undefined, cls = "qw"): string {
 
 // --- labels, straight from the catalogue -------------------------------------------------------------
 
+// Only labels are shown: a key's `label` (and `sublabel`), a wajh's `labels` (ar, en), a farsh wajh's word. A key or wajh
+// id is never visible text; a wajh the catalogue does not label (none today, `render.pack labels`) shows its id.
 function wajhLabel(k: CatKey | undefined, w: string): string {
   if (k?.kind === "farsh") return wordSVG(w);
   const l = k?.labels?.[w];
-  if (!l) return `<span class="en"><code>${esc(w)}</code></span>`;
+  if (!l) return `<span class="en">${esc(w)}</span>`;
   return (l.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(l.ar)}</span>` : "") + (l.en ? `<span class="en">${esc(l.en)}</span>` : "");
 }
+/** A wajh in running text: its English label (else Arabic), or the farsh word. */
 function wajhText(k: CatKey | undefined, w: string): string {
   if (k?.kind === "farsh") return wordSVG(w);
   const l = k?.labels?.[w];
-  return l ? `${l.ar ? `<span dir="rtl" lang="ar">${esc(l.ar)}</span> ` : ""}${esc(l.en ?? "")} <code>${esc(w)}</code>` : `<code>${esc(w)}</code>`;
+  return l ? (l.en ? esc(l.en) : `<span dir="rtl" lang="ar">${esc(l.ar)}</span>`) : esc(w);
+}
+/** A key's name in running text: its label, or for a farsh key its word. */
+function keyText(k: CatKey | undefined): string {
+  if (!k) return "an option";
+  if (k.kind === "farsh") return `${wordSVG(k.word)} ${k.slot ? `<span class="where">${esc(ayahOf(k.slot))}</span>` : ""}`;
+  return `<span title="${esc(k.sublabel ?? "")}">${esc(k.label ?? "an option")}</span>`;
 }
 function citesOf(k: CatKey, w?: string): string {
   const per = k.wujuh.map((x) => [x.wajh, x.cites.join(", ")] as const);
@@ -369,51 +392,73 @@ function paint() {
 
 function renderNotices(r: Reading) {
   const out: string[] = [];
-  const cat = catalogues.get(r.rawi);
   if (!r.pack) {
     out.push(`<div class="notice info">Page ${r.page}: only the default reading of ${esc(NAMES[r.rawi])} is shown here. Farsh is not built ` +
       `past page ${lastPackPage(r.rawi)} (sūrahs 1–15), so the options are unavailable on this page.</div>`);
   }
+  // a refusal is shown in the options panel (beside the choice that caused it); here only its one-line pointer
   if (r.refusal?.kind === "disallowed" || r.refusal?.kind === "global") {
-    const global = r.refusal.kind === "global";
-    const cs: (Conflict & { pages?: number[] })[] = r.refusal.kind === "global" ? r.refusal.conflicts : conflicts(r.pack!, r.pageChoice, r.refusal.ids);
-    const fx = r.refusal.kind === "global" ? globalFixes(cat!, choices[r.rawi] ?? {}, lastKey) : fixes(r.pack!, r.pageChoice, r.refusal.ids, lastKey);
-    const parts = cs.map((c) => {
-      const what = c.parts.map((p) => `<code>${esc(p.key)}</code> = ${wajhText(keyOf(r.rawi, p.key) ?? keyOf(r.rawi, p.cat), p.wajh)}`).join(" with ");
-      const pc = cat?.constraints.enforced.find((x) => x.id === c.constraint.id);
-      const allowed = c.constraint.allowed.map((row) => row.join(" + ")).join("; ");
-      const where = c.pages ? ` They meet on ${c.pages.length} page${c.pages.length > 1 ? "s" : ""}` +
-        (c.pages.includes(r.page) ? `, this one among them.` : `, for example <button class="ex" data-go="${c.pages[0]}">page ${c.pages[0]}</button>.`) : "";
-      return `<div>${what} is not allowed together (taḥrīr <code>${esc(c.constraint.id)}</code>` +
-        `${pc?.cite.length ? `, ${esc(pc.cite.join("; "))}` : c.constraint.cite ? `, ${esc(c.constraint.cite)}` : ""}).${where}` +
-        `<div class="small">Allowed for ${c.parts.map((p) => `<code>${esc(p.cat)}</code>`).join(" + ")}: ${esc(allowed)}` +
-        `${pc?.cond ? `<br>The data notes an exception this preview does not evaluate: ${esc(pc.cond)}` : ""}</div></div>`;
-    }).join("");
-    const btns = fx.map((f, i) => `<button data-fix="${i}">Set ${Object.entries(f.set).map(([k, w]) => `<code>${esc(k)}</code> → ${wajhText(keyOf(r.rawi, k), w)}`).join(", ")}</button>`).join("");
-    out.push(`<div class="notice refused"><b>${global ? "Your choice is refused for the whole muṣḥaf." : "This page refuses your choice."}</b> ${parts}` +
-      `<div class="small">The page shows ${r.showing === "last valid" ? "your last choice that the pages took" : "the default reading"} meanwhile. ` +
-      (global ? `Your options hold for every page, so a taḥrīr constraint is checked wherever its options meet, not only on the page shown.`
-        : `A taḥrīr constraint binds only on pages that have all of its options, so the same choice can be taken on another page.`) + `</div>` +
-      `<div class="fixes">${btns}<button data-undo>Undo my last change</button></div></div>`);
-    notices.innerHTML = out.join("");
-    notices.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go!)));
-    notices.querySelectorAll<HTMLButtonElement>("[data-fix]").forEach((b) => b.addEventListener("click", () => {
-      const f = fx[+b.dataset.fix!];
-      setChoice(r.rawi, f.set);
-    }));
-    notices.querySelector<HTMLButtonElement>("[data-undo]")!.addEventListener("click", () => {
-      toggleAt = performance.now();
-      choices[r.rawi] = { ...(lastGood[r.rawi] ?? {}) };
-      draw();
-    });
-    return;
-  }
-  for (const d of r.dropped) {
-    const k = keyOf(r.rawi, d.key);
-    out.push(`<div class="notice info">On this page <code>${esc(d.key)}</code> has only ${d.has.map((w) => wajhText(k, w)).join(", ")}, not your ` +
-      `${wajhText(k, d.wajh)}: it is read at the page's default here.</div>`);
+    out.push(`<div class="notice refused small-notice">Some of your choices cannot be read together: the page shows ` +
+      `${r.showing === "last valid" ? "your last accepted choice" : "the default reading"}. <button class="link" data-open-panel>See the options</button></div>`);
+  } else {
+    for (const d of r.dropped) {
+      const k = keyOf(r.rawi, d.key);
+      out.push(`<div class="notice info">${keyText(k)}: this page has only ${d.has.map((w) => wajhText(k, w)).join(", ")}, not your ` +
+        `${wajhText(k, d.wajh)}; it is read at the page's default here.</div>`);
+    }
   }
   notices.innerHTML = out.join("");
+  notices.querySelector<HTMLButtonElement>("[data-open-panel]")?.addEventListener("click", () => {
+    setSheet(true);
+    panel.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+// --- refusals: one line per conflict (by label), its cite, the fixes as buttons ------------------------------
+
+/** The fixes the refusal box offers (its buttons index this). */
+let shownFixes: Fix[] = [];
+
+function refusalBox(r: Reading): string {
+  shownFixes = [];
+  if (r.refusal?.kind !== "disallowed" && r.refusal?.kind !== "global") return "";
+  const cat = catalogues.get(r.rawi)!;
+  const global = r.refusal.kind === "global";
+  const cs: (Conflict & { pages?: number[] })[] = global ? (r.refusal as { conflicts: GlobalConflict[] }).conflicts : conflicts(r.pack!, r.pageChoice, (r.refusal as { ids: string[] }).ids);
+  shownFixes = global ? globalFixes(cat, choices[r.rawi] ?? {}, lastKey) : fixes(r.pack!, r.pageChoice, (r.refusal as { ids: string[] }).ids, lastKey);
+  // one row per (constraint, wujūh met): a constraint met on several page shapes the same way is one row, pages merged
+  const rows = new Map<string, { c: Conflict; pages: Set<number> }>();
+  for (const c of cs) {
+    const sig = c.constraint.id + "|" + c.parts.map((p) => p.wajh).join("+");
+    const row = rows.get(sig) ?? { c, pages: new Set<number>() };
+    for (const p of c.pages ?? []) row.pages.add(p);
+    rows.set(sig, row);
+  }
+  const items = [...rows.values()].map(({ c, pages }) => {
+    const pc = cat.constraints.enforced.find((x) => x.id === c.constraint.id);
+    const what = c.parts.map((p) => {
+      const k = keyOf(r.rawi, p.key) ?? keyOf(r.rawi, p.cat);
+      return `<span class="pick">${keyText(k)}: <b>${wajhText(k, p.wajh)}</b></span>`;
+    }).join(`<span class="with">with</span>`);
+    const meta: string[] = [];
+    const cite = pc?.cite.length ? pc.cite.join(" · ") : (c.constraint.cite ?? "");
+    if (cite) meta.push(`<span class="cite">${esc(cite)}</span>`);
+    if (global && pages.size) {
+      const ps = [...pages].sort((a, b) => a - b);
+      meta.push(ps.includes(r.page) ? `on this page${ps.length > 1 ? ` and ${ps.length - 1} more` : ""}`
+        : `on ${ps.length} page${ps.length > 1 ? "s" : ""}, e.g. <button class="link" data-go-page="${ps[0]}">page ${ps[0]}</button>`);
+    }
+    if (pc?.exception) meta.push(`the data notes an exception not checked here`);
+    return `<li><div class="what-not">${what}</div><div class="meta">${meta.join(" · ")}</div></li>`;
+  });
+  const plain = (k: CatKey | undefined, w: string) => `${k?.label ?? "option"} to ${k?.labels?.[w]?.en ?? k?.labels?.[w]?.ar ?? w}`;
+  const btns = shownFixes.map((f, i) => `<button class="fix" data-fix="${i}" aria-label="Set ${esc(Object.entries(f.set).map(([k, w]) => plain(keyOf(r.rawi, k), w)).join(" and "))}">` +
+    Object.entries(f.set).map(([k, w]) => { const ck = keyOf(r.rawi, k); return `${keyText(ck)} → <b>${wajhText(ck, w)}</b>`; }).join(`<span class="and">and</span>`) +
+    `</button>`).join("");
+  return `<div class="refusal" role="alert"><div class="rh"><b>Cannot be read together</b>` +
+    `<span class="shown">showing ${r.showing === "last valid" ? "your last accepted choice" : "the default reading"}</span></div>` +
+    `<ul>${items.join("")}</ul>` +
+    `<div class="fixes">${btns}<button class="undo" data-undo>Undo my last change</button></div></div>`;
 }
 
 // --- the options panel ----------------------------------------------------------------------------------------
@@ -430,9 +475,10 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
   const chosen = choices[rawi]?.[k.key];
   const here = pk?.here ?? null;
   const sel = chosen !== undefined && (!here || here.includes(chosen)) ? chosen : (here?.[0] ?? k.wujuh[0].wajh);
-  const head = [`<code>${esc(k.key)}</code>`];
-  if (k.scope === "place" && k.slot) head.push(`${wordSVG(k.word)}<span class="where">${esc(ayahOf(k.slot))}</span>`);
-  if (chosen !== undefined) head.push(`<button class="reset" data-reset="${esc(k.key)}">Reset this option</button>`);
+  const name = k.kind === "farsh" ? "" : `<span class="kl">${esc(k.label ?? "")}</span>`;
+  const head = [name];
+  if (k.scope === "place" && k.slot) head.push(`<span class="word">${wordSVG(k.word)}<span class="where">${esc(ayahOf(k.slot))}</span></span>`);
+  if (chosen !== undefined) head.push(`<button class="reset" data-reset="${esc(k.key)}">Reset</button>`);
   const wuj = rowWujuh(k, here);
   const segs = wuj.map((w, i) => {
     const absent = here !== null && !here.includes(w);
@@ -444,16 +490,15 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
   if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on the page's last word only: each page is read with a stop there.`);
   if (pk && pk.slots.length === 0) notes.push(`No word on this page changes with it alone (it may matter for a constraint, or with another option).`);
   if (!k.switchable) notes.push(`<span class="warn">Offered on ${k.wujuh_vary?.filter((v) => v.wujuh.length > 1).reduce((a, v) => a + v.pages.length, 0) ?? 0} page(s) only; elsewhere it has one wajh.</span>`);
-  if (k.wujuh_vary) notes.push(`<span class="warn">Its wujūh differ by page: ${k.wujuh_vary.map((v) => `${v.wujuh.map((w) => `<code>${esc(w)}</code>`).join(" / ")} on ${v.pages.length} page${v.pages.length > 1 ? "s" : ""}`).join("; ")}.</span>`);
-  if (here && chosen !== undefined && !here.includes(chosen)) notes.push(`<span class="warn">Your choice <code>${esc(chosen)}</code> is not offered on this page: read at the default here.</span>`);
-  if (k.kind === "usul" && !k.what) notes.push(`<span class="warn">The data gives no description for this key.</span>`);
+  if (k.wujuh_vary) notes.push(`<span class="warn">Its wujūh differ by page: ${k.wujuh_vary.map((v) => `${v.wujuh.map((w) => wajhText(k, w)).join(" / ")} on ${v.pages.length} page${v.pages.length > 1 ? "s" : ""}`).join("; ")}.</span>`);
+  if (here && chosen !== undefined && !here.includes(chosen)) notes.push(`<span class="warn">Your choice, ${wajhText(k, chosen)}, is not offered on this page: read at the default here.</span>`);
   const cites = citesOf(k);
   const ex = !pk ? (k.visible_on.length ? `<button class="ex" data-go="${k.visible_on[0]}">Show an example (page ${k.visible_on[0]})</button>`
     : `<div class="note">No built page shows it visibly (${k.pages} page${k.pages === 1 ? "" : "s"} have it).</div>`) : "";
   void r;
   return `<div class="opt" id="opt-${esc(k.key)}"><div class="opt-h">${head.join("")}</div>` +
-    (k.what ? `<div class="what">${esc(k.what)}</div>` : "") +
-    `<div class="seg" role="radiogroup" aria-label="${esc(k.key)}">${segs}</div>` +
+    (k.sublabel ? `<div class="sublabel">${esc(k.sublabel)}</div>` : "") +
+    `<div class="seg" role="radiogroup" aria-label="${esc(k.label ?? (k.slot ? `farsh ${ayahOf(k.slot)}` : "option"))}">${segs}</div>` +
     (cites ? `<div class="cites">${esc(cites)}</div>` : "") +
     notes.map((n) => `<div class="note">${n}</div>`).join("") + ex + `</div>`;
 }
@@ -462,7 +507,7 @@ function renderPanel(r: Reading) {
   const rawi = r.rawi, cat = catalogues.get(rawi)!;
   const nSet = Object.keys(choices[rawi] ?? {}).length;
   const head = `<div class="ph"><b>${esc(NAMES[rawi] ?? rawi)}</b><span class="count">${nSet ? `${nSet} option${nSet > 1 ? "s" : ""} set` : "default reading"}</span>` +
-    `<button data-reset-all ${nSet ? "" : "disabled"}>Reset all</button></div>`;
+    `<button data-reset-all ${nSet ? "" : "disabled"}>Reset all</button><button class="close" data-close aria-label="Close the options">✕</button></div>`;
   let body: string;
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   const rest = cat.keys.filter((k) => offered(k) && !onPage.has(k.key));
@@ -482,10 +527,13 @@ function renderPanel(r: Reading) {
   }
   const open = panelBody.querySelector("details.all")?.hasAttribute("open");
   const scroll = panel.scrollTop;
-  panelBody.innerHTML = head + body + (rest.length ? all : "");
+  panelBody.innerHTML = `<div class="ptop">${head}${refusalBox(r)}</div>` + body + (rest.length ? all : "");
   if (open !== undefined) panelBody.querySelector("details.all")?.toggleAttribute("open", open || !r.pack);
   panel.scrollTop = scroll;
-  handle.textContent = r.pack ? `Options · ${r.keys.length} on this page${nSet ? ` · ${nSet} set` : ""}` : "Options · none on this page";
+  const refused = r.refusal?.kind === "disallowed" || r.refusal?.kind === "global";
+  handle.innerHTML = (r.pack ? `Options · ${r.keys.length} on this page${nSet ? ` · ${nSet} set` : ""}` : "Options · none on this page") +
+    (refused ? `<span class="badge">refused</span>` : "");
+  handle.classList.toggle("refused", refused);
   panelBody.querySelector<HTMLButtonElement>("[data-reset-all]")?.addEventListener("click", () => { lastKey = null; choices[rawi] = {}; toggleAt = performance.now(); draw(); });
 }
 panelBody.addEventListener("click", (e) => {
@@ -503,6 +551,17 @@ panelBody.addEventListener("click", (e) => {
     setChoice(rawi, { [k.key]: w === def ? null : w });
   } else if (b.dataset.reset !== undefined) {
     setChoice(rawi, { [b.dataset.reset]: null });
+  } else if (b.dataset.fix !== undefined) {
+    const f = shownFixes[+b.dataset.fix];
+    if (f) setChoice(rawi, f.set);
+  } else if (b.dataset.undo !== undefined) {
+    toggleAt = performance.now();
+    choices[rawi] = { ...(lastGood[rawi] ?? {}) };
+    draw();
+  } else if (b.dataset.goPage !== undefined) {
+    go(+b.dataset.goPage);
+  } else if (b.dataset.close !== undefined) {
+    setSheet(false);
   } else if (b.dataset.go !== undefined) {
     const key = b.closest(".opt")!.id.slice(4);
     go(+b.dataset.go);
@@ -514,7 +573,6 @@ function flash(key: string) {
   const el = document.getElementById(`opt-${key}`);
   if (!el) return;
   setSheet(true);
-  if (matchMedia("(max-width: 960px)").matches) card.hidden = true;   // the sheet and the card share the screen
   // scroll the panel only (scrollIntoView would move the page too)
   panel.scrollTo({ top: el.offsetTop - panel.clientHeight / 3, behavior: "smooth" });
   el.classList.add("flash");
@@ -544,12 +602,13 @@ function openCard(slot: string) {
     const k = keyOf(r.rawi, `${x.cat}@${slot}`) ?? keyOf(r.rawi, x.cat);
     const link = k && onPage.has(k.key) ? ` <a data-opt="${esc(k.key)}">option</a>` : "";
     const cites = k ? citesOf(k, x.wajh) : "";
-    return `<li><code>${esc(x.cat)}</code>${k && k.key !== x.cat ? ` (<code>${esc(k.key)}</code>)` : ""}: ${wajhText(k, x.wajh)}` +
+    // a rule no catalogue key labels (today only farsh_feature: ishmām, ikhtilās) shows its wajh id alone
+    return `<li>${k ? `${keyText(k)}: ` : ""}<b>${wajhText(k, x.wajh)}</b>` +
       `${x.differs ? `<span class="tag">differs from Ḥafṣ</span>` : ""}${cites ? `<div class="cites">${esc(cites)}</div>` : ""}${link}</li>`;
   });
   const fk = keyOf(r.rawi, `farsh:${slot}`);
   if (fk) {
-    items.push(`<li><code>${esc(fk.key)}</code>: farsh khulf, ${fk.wujuh.length} wujūh${fk.wujuh.map((w) => ` ${wordSVG(w.wajh)}`).join("")}` +
+    items.push(`<li>Farsh, ${fk.wujuh.length} wujūh:${fk.wujuh.map((w) => ` ${wordSVG(w.wajh)}`).join("")}` +
       `<div class="cites">${esc(citesOf(fk))}</div>${onPage.has(fk.key) ? ` <a data-opt="${esc(fk.key)}">option</a>` : ""}</li>`);
   } else if (it.farsh) {
     items.push(`<li>A farsh word of ${esc(NAMES[r.rawi])} here (no choice).</li>`);
@@ -561,6 +620,8 @@ function openCard(slot: string) {
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +
     (items.length ? `<ul>${items.join("")}</ul>` : `<div class="note">No rule on this word.</div>`);
   card.hidden = false;
+  // narrow screens: the card is a strip at the top or bottom of the screen, on the side away from the word
+  card.classList.toggle("top", !!cardAt && cardAt.y > innerHeight / 2);
   if (cardAt && matchMedia("(min-width: 961px)").matches) {
     const w = card.offsetWidth, h = card.offsetHeight;
     card.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, cardAt.x + 12))}px`;
