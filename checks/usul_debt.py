@@ -229,17 +229,35 @@ def built() -> set[int]:
     return {int(p.stem) for p in (ROOT / "data/farsh_books").glob("[0-9][0-9][0-9].yaml")}
 
 
+@lru_cache(maxsize=None)
+def farsh_slots() -> frozenset:
+    """Every slot a farsh place of the books (data/farsh_books) or of al-Budūr (data/farsh) holds."""
+    import yaml
+    out = set()
+    for d in ("data/farsh_books", "data/farsh"):
+        for f in (ROOT / d).glob("[0-9][0-9][0-9].yaml"):
+            for e in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
+                if isinstance(e, dict):
+                    out.update(str(x) for x in e.get("place") or [])
+    return frozenset(out)
+
+
 def split(rows: list[dict]) -> dict[str, list[dict]]:
     """The rows by kind: `open` (uṣūl-only, no farsh reaches it: debt), `unread` (uṣūl-only, its word found on a farsh page
     by a search only), `read` (read as farsh on its page, FARSH_SEEN), `farsh_row` (a general farsh row of the books reaches
-    it), `farsh_like`, `explained`. pipeline.usul_freeze stops a batch on `open` (and on `unread` after the writers)."""
+    it), `letter_no_farsh` (KFGQPC differs from Ḥafṣ by a letter, the sūrah's farsh is built, and no farsh place is at the
+    word: an uṣūl rule that changes a letter, as Warsh's الذيب, al-Sūsī's رويا hid in batch 3), `farsh_like` (the rest),
+    `explained`. pipeline.usul_freeze stops a batch on `open` and `letter_no_farsh` (and on `unread` after the writers)."""
     open_ = [r for r in rows if not r["explained"]]
+    b, fs = built(), farsh_slots()
+    lnf = [r for r in open_ if not r["usul_only"] and r["surah"] in b and r["slot"].rstrip("abcdefgh") not in fs]
     return {"explained": [r for r in rows if r["explained"]],
             "farsh_row": [r for r in open_ if r["usul_only"] and r["farsh_row"]],
             "unread": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_page") and not r.get("farsh_read")],
             "read": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_read")],
             "open": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and not r.get("farsh_page")],
-            "farsh_like": [r for r in open_ if not r["usul_only"]]}
+            "letter_no_farsh": lnf,
+            "farsh_like": [r for r in open_ if not r["usul_only"] and r not in lnf]}
 
 
 def report(rows: list[dict], surahs: list[int], secs: float, show: int) -> str:
@@ -247,6 +265,7 @@ def report(rows: list[dict], surahs: list[int], secs: float, show: int) -> str:
     open_ = [r for r in rows if not r["explained"]]
     sp = split(rows)
     fr, fp, fread, uo, fl = sp["farsh_row"], sp["unread"], sp["read"], sp["open"], sp["farsh_like"]
+    lnf = sp["letter_no_farsh"]
     groups = defaultdict(list)
     for r in uo:
         groups[group_key(r)].append(r)
@@ -259,10 +278,14 @@ def report(rows: list[dict], surahs: list[int], secs: float, show: int) -> str:
          f"- **uṣūl-only open: {len(uo)}** at {len({r['slot'] for r in uo})} words, in {len(groups)} groups; **unread: {len(fp)}** at "
          f"{len({r['slot'] for r in fp})} words (uṣūl-looking, the word found on a farsh page by a search only: not closed until read)",
          f"- uṣūl-looking, read as farsh on its page (FARSH_SEEN): {len(fread)} at {len({r['slot'] for r in fread})} words",
-         f"- farsh-like: {len(fl)} (in built sūrahs: {sum(1 for r in fl if r['surah'] in b)})",
+         f"- **a letter differs, the sūrah built, no farsh place at the word: {len(lnf)}** at {len({r['slot'] for r in lnf})} words "
+         "(an uṣūl rule that changes a letter, or a farsh the books' table lacks: each read on its page)",
+         f"- farsh-like: {len(fl)} (in built sūrahs, at a farsh place: {sum(1 for r in fl if r['surah'] in b)})",
          f"- uṣūl-looking but reached by a general farsh row of the books (farsh, not debt): {len(fr)} at "
          f"{len({r['slot'] for r in fr})} words; by page: " + ", ".join(f"{k} {v}" for k, v in Counter(r["farsh_row"] for r in fr).most_common()),
-         "", "### Unread (farsh page by a search hit)", ""] + [f"- {r['rawi']} {r['slot']} {r['hafs']} → KFGQPC {r['kfgqpc']} ({r['farsh_page']})"
+         "", "### A letter differs, no farsh place at the word (built sūrahs)", ""] + [
+        f"- {r['rawi']} {r['slot']} {r['hafs']} · engine {r['engine'] or '-'} · KFGQPC {r['kfgqpc']}"
+        for r in sorted(lnf, key=lambda r: (r["surah"], r["slot"]))] + ["", "### Unread (farsh page by a search hit)", ""] + [f"- {r['rawi']} {r['slot']} {r['hafs']} → KFGQPC {r['kfgqpc']} ({r['farsh_page']})"
                                                   for r in sorted(fp, key=lambda r: (r["surah"], r["slot"]))] + ["", "### Read as farsh (FARSH_SEEN)", ""] + [
         f"- {r['rawi']} {r['slot']} {r['hafs']} → KFGQPC {r['kfgqpc']} ({r['farsh_read']})"
         for r in sorted(fread, key=lambda r: (r["surah"], r["slot"]))] + ["",

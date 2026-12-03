@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-02 (the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -183,6 +183,74 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Where we are (2026-12-02)
 
+- **The documented uṣūl problems fixed (2026-12-02, after 95fbd07; the orchestrator's audited thaw, Eisa: before batch 4; uncommitted
+  for the auditor).** Every `pipeline.batch` run of this work used `--thaw "orchestrator: fixing data/usul_problems.yaml, 2026-12-02"`.
+  - **The freeze's blind spot closed** (`pipeline/usul_freeze.py`, `checks/usul_debt.py`, tests `tests/test_usul_freeze.py` 23): after
+    the writers the batch also stops on an open `checks.api` row of its sūrahs that neither data/kfgqpc_explained.yaml nor an open or
+    ruled problem covers; `checks.usul_debt` reports apart, and stops on, "a letter differs, the sūrah built, no farsh place at the word"
+    (before the fixes: 11 rows at 8 words, exactly batch 3's الذيب, رؤيا, مزجاة; now 0).
+  - **Per entry (data/usul_problems.yaml: 10 fixed, `commit: pending commit`, each with its `fix`; 3 open):**
+    - `ibdal_sakin_dhib_warsh`: wafi 99-102 read whole; v. 9 «ووالاه في بئر وفي بئس ورشهم وفي الذئب ورش والكسائي فأبدلا»: Warsh added to
+      «الذئب»; every other word of those pages was already in its entry with its ruwāt (Warsh's بئر، بئس and the إيواء words, al-Sūsī's
+      five exceptions and بارئكم, Shuʿbah's لؤلؤ, يلتكم).
+    - `imala_ruya_abu_amr`: wafi 149 (the feminine alif of «فعلى مثلث الفاء … يقلل للبصري»), wafi 150 (الرؤيا among the fuʿlā words),
+      budur 160 «رؤياك … بالتقليل للبصري وورش بخلف عنه», 164 and 167 (رؤياي، للرؤيا the same): a new entry, al-Dūrī and al-Sūsī taqlīl at
+      the seven places (12:5, 12:43 ×2, 12:100, 17:60, 37:105, 48:27). The pages agree; nothing for Eisa.
+    - `imala_mizjah_warsh`: budur 167 «ومزجاة … بالإمالة للأصحاب والتقليل لورش بخلف عنه», wafi 148 (Warsh's fatḥ and taqlīl in every alif
+      Ḥamzah and al-Kisāʾī tilt, not after a rāʾ): a new entry (pinned 12:88): Ḥamzah's two, al-Kisāʾī's two and Khalaf al-ʿĀshir
+      imālah (idah 140-141 do not list it among his departures), Warsh [fatḥ, taqlīl] (his dhawāt al-yāʾ order).
+    - `hadhf_damm_listed_not_applied` and the class: the engine now reads hadhf_damm's listed places (and at a stop: «في الحالين», idah
+      108-109 notes); the hamzah on a tatweel is seen by the detector and the transform (56:72 ٱلۡمُنشِـُٔونَ had been missed by the
+      general rule too); the maḍmūmah after a fatḥah keeps the fatḥah and the wāw goes sākin (idah 108 «يَطَوْنَ مثل يَرَوْنَ»).
+    - `hamzatayn_single_hamza_not_applied`, `hamzatayn_repeated_istifham_entries`: the orchestrator's call, farsh: the four entries
+      (أعنك لأنت يوسف; العنكبوت; النمل; الواقعة / أول الذبح) retired with a note in hamzatayn.yaml; the Durrah's readings of all eleven
+      pairs from idah 94 are farsh `EXTRA` rows (Abū Jaʿfar khabar then istifhām in nine, the reverse at the first of al-Ṣāffāt and at
+      al-Wāqiʿah; Yaʿqūb istifhām then khabar in nine, the reverse at al-ʿAnkabūt, both at al-Naml; Khalaf his aṣl), placed by `PINS` per
+      āyah when each sūrah is built.
+    - `ya_zaida_raad_maab`: not ambiguous: idah 176's fourth «وإليه متاب [٣٦]» carries مآب's verse number, idah 179 «مآبي متابي», budur 171
+      «مآب أثبت الياء فى الحالين يعقوب»: a new entry for Ruways and Rawḥ (written «وإليه مـٔاب», as the matcher reads the muṣḥaf's seat).
+    - `idgham_saghir_akhadhat_feminine`: the entry pinned to its 17 places of the pronoun's tāʾ after a sākin dhāl (the 14 feminine
+      أَخَذَتۡ / ٱتَّخَذَتۡ dropped; a second key for the same entry in `anchor.PINS` had silently overridden the first: merged).
+    - `ya_idafa_misanchored_places_stored`: `anchor.ya_idafa_places` stores only what the engine reads (a run's first word ending in a
+      yāʾ): the 213 neighbours dropped, no reading changes.
+    - `warsh_alan_badal_lengths`: «آلآن» (10:51, 10:91) and «الآن جئت / حصحص» (2:71, 12:51; the OCR's «جنت» had missed 2:71) placed, and
+      the engine reads the badal table's entries that give more than qaṣr. **Judgement call (for Eisa):** wafi 77 «بعض أهل الأداء عن ورش
+      استثنى … آلآن … فمنع التوسط والمد فيها وأوجب فيها القصر», the others the three: Warsh [qaṣr, tawassuṭ, ṭūl] at آلآن, qaṣr first,
+      the one length both views allow (the table had qaṣr only, the «بعض» view, unplaced).
+    - Left open: `jaa_al_ishba_spelling` (no page or print settles the ishbāʿ wajh's spelling), `idgham_kabir_list_misses` (needs al-Budūr's
+      nine list pages read from the PDF images; not done), and `usul_listed_open_after_thaw` (the sweep's remainder, below).
+  - **The sweep (`checks/usul_listed.py`, new; tests `tests/test_usul_problems_fixed.py` 16):** for every listed entry with places, each place and each rāwī it
+    names, the word read through the API (waṣl; at a stop for the waqf tables) and sorted. **Before the thaw's fixes** (build/usul_listed_0):
+    4,553 open (place, rāwī) pairs in 189 entries (most of them the check's own noise until it learnt the kinds below). **Final**
+    (build/usul_listed.md, 5 min): 379 entries, 5,840 places, 22,875 pairs: applied 7,791; Ḥamzah's and Hishām's waqf forms 664; the Ḥafṣ
+    text anyway 6,139; context words of a quoted phrase and misanchors the engine's own filters drop 1,630; a table with no detector
+    (idghām ṣaghīr across words, tarqīq, taghlīẓ, the hāʾ al-taʾnīth, waqf on the rasm, nūn sākinah: Next steps 4) 6,200; **open 592 pairs
+    in 44 entries**, none a KFGQPC difference in 1-13, documented as `usul_listed_open_after_thaw` (four kinds: anchoring noise, unbuilt
+    sūrahs' words without a detector, readings the farsh carries, Khalaf ʿan Ḥamzah's waqf ḍamm in عليهم). Exit status 1 while any is open.
+    Fixed from the sweep beyond the entries: **every yāʾ zāʾidah kept «في الحالين» had been dropped at a stop** (the API skipped listed
+    occurrences on the stop word: Yaʿqūb's ruʾūs zawāʾid, Ibn Kathīr's ٱلۡمُتَعَالِ…; now kept, `api.BOTH_STATES`), and **Abū Jaʿfar's
+    tas-hīl of the second hamzah in إسرائيل and كأين** (idah 112, 50 places, 1-13 included: the entry's wajh `tashil_thaniya` was missing from
+    the engine's vocabulary, so taḥqīq was read). Not carried: idah 112's tawassuṭ and qaṣr of the madd before that eased hamzah (no
+    category for a madd before an altered hamzah).
+  - **Guard 1 (1-13 against 95fbd07, with attribution):** 575 words changed (text 91, other texts 1, rules only 483), each put to its file
+    (12.3 min; build/thaw_guard_final.md). Text: Abū Jaʿfar's ḥadhf at every hamzah on a tatweel the detector had missed, idah 108's own
+    list «أنبئوني، ليواطئوا، أن يطفئوا» among them (أَنۢبُونِي 2:31, نَبُّونِي 6:143, يُطۡفُواْ 9:32, لِّيُوَاطُواْ 9:37, أَتُنَبُّونَ 10:18,
+    وَيَسۡتَنۢبُونَكَ 10:53, تُنَبُّونَهُۥ 13:33), and his listed words (يَطَوۡنَ 9:120, مُتَّكٗا 12:31, خَٰطِينَ 12:29, 12:91, 12:97); his tas-hīl in
+    إسرائيل and كأين (idah 112; 48 words, both ruwāt, 1-13); Abū ʿAmr's taqlīl in رؤيا (12:5, 12:43 ×2, 12:100); مزجاة 12:88 (al-Aṣḥāb imālah, Warsh's taqlīl the
+    other text); Warsh's ٱلذِّيبُ 12:13, 12:14, 12:17; Yaʿqūb's مَـَٔابِۦ 13:36. Rules only: the hadhf_damm, badal and ya_zaida labels now on
+    their words for every rāwī (their case's wajh), the idghām label gone from the 14 feminine أَخَذَتۡ. Two words the guard listed are
+    gone since (Yaʿqūb's وَإِلَيۡهِ 13:36:24 had taken the مآب entry's yāʾ: the entry now quotes the word alone and is pinned, checked
+    directly).
+  - **Checks:** `checks.api` 1-13: 261,042 / 261,272, **open 0** (12-13's 11 closed: 7 now agree, 4 al-Sūsī prints of رؤيا
+    explained as `kfgqpc_susi_ibdal_small_waw`); `checks.usul_debt`: uṣūl-only open 0, "a letter differs, no farsh place" 0 (was 11);
+    `checks.counts` 0 problems; `unify_gaps.apply()` + `unify_merge` stable on a second run; tests 344 OK (`tests/test_usul_freeze.py` 23,
+    `tests/test_usul_problems_fixed.py` 17; `tests/test_cases.py`'s «ٱلذِّئۡبُ isn't Warsh's» corrected to wafi 102). `pipeline.batch
+    --surah 12 13 --after --thaw …`: KFGQPC 12-13 open 0, guard 3 0, every uṣūl difference documented; the thaw banner names the frozen
+    files and the 384 frozen words this thaw changed. Frozen set: changed on purpose (data/usul badal, hamzatayn, ibdal_sakin,
+    idgham_saghir, imala, ya_idafa, ya_zaida; pipeline/unified the same five; mushaf_data api, usul, usul_tables; pipeline/anchor.py,
+    unify_gaps.py).
+  - **Questions for Eisa:** (1) Warsh's آلآن: [qaṣr, tawassuṭ, ṭūl] with qaṣr first (wafi 76-77), or qaṣr only, the «بعض» view the
+    table had? (2) جاء آل's ishbāʿ wajh (wafi 94): spelt with a maddah until a page or print decides.
 - **The uṣūl freeze made real, and batch 3: sūrahs 12-13 (Yūsuf, al-Raʿd) under it (2026-12-02, uncommitted for the auditor; notes:
   side-session notes `batch3-freeze.md`).** Eisa: every farsh batch had spent two hours and more changing uṣūl; the uṣūl are closed for
   all 114 sūrahs, so a batch must not change them, and an uṣūl problem becomes a documented problem.
@@ -1012,6 +1080,10 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
       then `pipeline.unify_merge`) only with a thaw, and then sets the entry's status to fixed. Not frozen on purpose: the farsh files,
       the explained registers (data/kfgqpc_explained.yaml and the others: an entry there hides a difference from the checks, so a batch
       adds one only for a print convention), the checks and the guards themselves.
+      **Since the thaw of 2026-12-02** the stop also covers every open `checks.api` row of the batch's sūrahs after the writers (an uṣūl rule
+      that changes a letter, Warsh's الذيب, had hidden among the debt check's farsh-like rows), and `checks.usul_debt` reports apart "a letter
+      differs, the sūrah built, no farsh place at the word" (it stops the batch too). `python3 -m checks.usul_listed` (about 6 min) reports
+      every listed entry of data/usul the engine places and does not read; run it after any change to data/usul or the engine.
 3. **Option text** (`data/farsh_text`): `pipeline.farsh_text fill` (a written text for the same word and readings, al-Futūḥ's
    brackets, two measured rules in `pipeline/farsh_ops.py`); a Sonnet writer for the rest. Every group has letters
    (`pipeline/prompt_farsh_text.md`: a feature for ishmām and ikhtilās, `wanted` where a letter can't be told);

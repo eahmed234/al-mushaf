@@ -79,6 +79,11 @@ PINS: dict[tuple[str, str], dict] = {
     # the entries' words spell with an alif and the muṣḥaf with ى, or which they name bare (full coverage of 1-9, round 2)
     # wafi 107: Qālūn's naql in آلآن is Yūnus's two places only (round 2); الآن elsewhere is its own entry (idah 118)
     ("naql", "آلآن"): {"slots": ["10:51:7", "10:91:1"]},
+    # 2026-12-02 (usul_problems): Warsh's badal after the naql in آلآن (wafi 77) and الآن (wafi 78; the OCR's «جنت» missed 2:71)
+    ("badal", "آلآن وقد كنتم"): {"slots": ["10:51:7", "10:91:1"]},
+    ("imala", "مزجاة"): {"slots": ["12:88:12"]},
+    ("ya_zaida", "مـٔاب"): {"slots": ["13:36:25"]},  # idah 176 «[٣٦]», budur 171 (the other مآب carry a tanwīn or the article)  # budur 167 (the muṣḥaf writes مُّزۡجَىٰةٖ, which the skeleton of «مزجاة» misses)
+    ("badal", "الآن جنت بالحق"): {"slots": ["2:71:18", "12:51:20"]},
     # wafi 145: خطايا, تقاة in their muṣḥaf spellings (خَطَٰيَٰكُمۡ 2:58, تُقَىٰةٗ 3:28), which the entries' words miss (round 2)
     ("imala", "رؤياى"): {"also": ["خطيكم"]},
     ("imala", "هداي"): {"slots": ["2:38:11", "6:162:5", "12:5:5", "12:23:19", "20:123:14"]},  # wafi 145's five, by name (round 2)
@@ -115,7 +120,12 @@ PINS: dict[tuple[str, str], dict] = {
     ("ya_idafa", "قال أحدهما إني"): {"slots": ["12:36:7", "12:36:13", "12:80:29", "11:78:22", "20:26:2", "18:102:8", "3:41:4", "19:10:4"]},
     # wafi 137 (idah 131-132): أخذتم / اتخذتم «وما جاء منه», with a pronoun too (وَٱتَّخَذۡتُمُوهُ 11:92, KFGQPC's Warsh, Qālūn,
     # al-Dūrī, al-Sūsī, Shuʿbah print the idghām; batch 2)
-    ("idgham_saghir", "أَخَذْتُ"): {"also": ["واتخذتموه", "فاتخذتموهم", "اتخذتموها"]},
+    # the pronoun's tāʾ after a sākin dhāl only (wafi 137, idah 131-132): not the feminine أَخَذَتۡ / ٱتَّخَذَتۡ, whose dhāl is moving
+    ("idgham_saghir", "أَخَذْتُ"): {"slots": ["2:51:7", "2:80:9", "2:92:6", "3:81:22", "8:68:8", "11:92:8", "13:16:9", "13:32:10",
+                                              "18:77:22", "22:44:8", "23:110:1", "25:27:8", "26:29:3", "29:25:3", "35:26:2", "40:5:18",
+                                              "45:35:3"]},
+    # (2026-12-02, usul_problems: the pronoun's tāʾ after a sākin dhāl only, not the feminine أَخَذَتۡ / ٱتَّخَذَتۡ, whose dhāl
+    # moves: its 17 places, the two with a pronoun included; pinned, as the word's letters can't tell the tāʾ apart)
     # batch 2 audit: listed entries the anchor could not place, so the engine applied them nowhere. wafi 83: Warsh's wāw in سوءات
     # «وما تصرف منها», qaṣr or tawassuṭ (the muḥaqqiqūn); wafi 190: Ibn ʿĀmir and Ḥamzah's sukūn in «آياتي الذين يتكبرون» (7:146)
     ("lin_hamz", "سوءات"): {"slots": ["7:20:10", "7:22:8", "7:26:8", "7:27:15", "20:121:5"]},
@@ -509,6 +519,30 @@ def resolve(table: str, x: dict, second: bool = False) -> dict:
     return out
 
 
+def ya_idafa_places(places: list[str]) -> list[str]:
+    """A yāʾ al-iḍāfah entry stores its places, not the words its quote names beside them: the first word of each run of anchored
+    slots, ending in a yāʾ (what mushaf_data.usul_tables._ya_places reads). The neighbours (خلقنا for «خلقني», أنظر for «أرني
+    أنظر», 213 stored in all) had been kept and ignored (usul_problems ya_idafa_misanchored_places_stored, 2026-12-02)."""
+    from mushaf_data.spine import words
+    w = words()
+    order = list(w)
+    prev = {s: order[i - 1] if i else None for i, s in enumerate(order)}
+    pos = {s: i for i, s in enumerate(order)}
+    end = re.compile("[\u064a\u0649][^\u0621-\u064a]*$")
+    runs: list[list[str]] = []
+    for p in sorted(set(places), key=lambda s: pos.get(s, 0)):
+        if runs and prev.get(p) == runs[-1][-1]:
+            runs[-1].append(p)
+        else:
+            runs.append([p])
+    # the run's first word ending in a yāʾ: «قل لعبادي الذين آمنوا» anchors قُل first, and the yāʾ word had never been read (14:31,
+    # 14:36, 20:41, 25:30, 61:6)
+    out = [f for r in runs if (f := next((p for p in r if end.search(w.get(p, ""))), None))]
+    # (an entry none of whose runs has such a word, «يا عبادي لا خوف» 43:68 whose yāʾ Ḥafṣ drops: each run's first word, the place the
+    # engine cannot read yet; a lone run without the yāʾ beside others with it is a stray anchor, خَلَقۡنَآ for «خلقني»)
+    return out or [r[0] for r in runs]
+
+
 def anchor(table: dict, name: str | None = None) -> dict:
     """Adds `places`, `anchor` (and `unanchored`, `flag`, `candidates`) to each listed entry;
     returns counts. `name`: the table's name (the yāʾāt allow a final yāʾ)."""
@@ -520,6 +554,8 @@ def anchor(table: dict, name: str | None = None) -> dict:
             x.pop(k, None)
         first = str((x.get("words") or [""])[0])
         x.update(resolve(name, x, second=(name, first) in seen))
+        if name == "ya_idafa" and x.get("places"):
+            x["places"] = ya_idafa_places(x["places"])
         seen.add((name, first))
         n[x["anchor"]] += 1
         n["flagged"] += bool(x.get("flag"))

@@ -143,9 +143,9 @@ def apply() -> list[str]:
     save("ha_mim_jam", t); done.append("ha_mim_jam#1")
 
     t = load("hamzatayn")  # idah 93: in al-Naml, the second hamzah as each one's aṣl, no idkhāl
-    x = listed(t, lambda x: x["words"] == ["النمل"])[0]
-    x["ruwat"] = {"ruways": ["istifham_istifham", "tashil"], "rawh": ["istifham_istifham", "tahqiq"]}
-    x["note"] = "the second id is the second hamzah: Ruways tashīl, Rawḥ taḥqīq, no idkhāl (idah 93)"
+    for x in [x for x in t.get("listed") or [] if x["words"] == ["النمل"]]:  # (retired 2026-12-02: usul_problems_from_the_page)
+        x["ruwat"] = {"ruways": ["istifham_istifham", "tashil"], "rawh": ["istifham_istifham", "tahqiq"]}
+        x["note"] = "the second id is the second hamzah: Ruways tashīl, Rawḥ taḥqīq, no idkhāl (idah 93)"
     save("hamzatayn", t); done.append("hamzatayn#5")
 
     t = load("waqf_rasm")  # wafi 180: no disagreement, stopped with hāʾ
@@ -229,6 +229,7 @@ def apply() -> list[str]:
     done += usul_debt_from_the_page()
     done += twelve_from_the_page()
     done += eisa_rulings_debt()
+    done += usul_problems_from_the_page()
     return done
 
 
@@ -1029,6 +1030,77 @@ def eisa_rulings_debt() -> list[str]:
     save("madd_lazim", t)
     return ["imala: آتيك and ضعافا (Eisa 2026-12-02; wafi 153-154, budur 76, 237, idah 140)",
             "madd_lazim: Abū Jaʿfar's sakt at الم الله (budur 58)"]
+
+
+def usul_problems_from_the_page() -> list[str]:
+    """data/usul_problems.yaml's entries fixed from their pages (the orchestrator's audited thaw, 2026-12-02).
+
+    ibdal_sakin «الذئب»: wafi 102 v. 9 «ووالاه في بئر وفي بئس ورشهم وفي الذئب ورش والكسائي فأبدلا» («تابع ورش السوسي في إبدال الهمزة
+    التى هى عين الكلمة فى هذه الألفاظ بئر … بئس … الذئب وهو في ثلاثة مواضع في سورة يوسف»): Warsh with al-Kisāʾī. (wafi 99-102 read
+    whole; every other word of the lists is in its entry with its ruwāt: Warsh's بئر، بئس and the إيواء words, al-Sūsī's exceptions,
+    Shuʿbah's لؤلؤ, بارئكم.)
+    imala «رؤيا»: wafi 149 the alif of taʾnīth in فعلى «مثلث الفاء … يقلل للبصري», wafi 150 lists الرؤيا among the fuʿlā words; budur 160
+    «رؤياك … وبالتقليل للبصري وورش بخلف عنه», budur 164 «رؤیای … والتقليل للبصري», «للرؤيا … وبالتقليل للبصرى», budur 167: Abū ʿAmr's
+    two taqlīl (the entry of al-Kisāʾī's words had left them fatḥ).
+    imala «مزجاة» (12:88): budur 167 «ومزجاة … بالإمالة للأصحاب والتقليل لورش بخلف عنه»; wafi 148 Warsh's fatḥ and taqlīl in every alif
+    Ḥamzah and al-Kisāʾī tilt that is not after a rāʾ; Khalaf al-ʿĀshir as Ḥamzah (idah 140-141 do not list it). No detector reads an
+    alif written ى before a tāʾ marbūṭah.
+    ya_zaida «وإليه مآب» (13:36): idah 176 «وفي الرعد أربعة: … وإليه متاب [٣٦]» (the print repeats متاب, the verse number is مآب's), idah 179
+    «مآبي متابي», budur 171 «مآب أثبت الياء فى الحالين يعقوب وحذفها غيره».
+    hamzatayn: the repeated istifhām is farsh (the orchestrator, 2026-12-02: al-Wāfī's placement, wafi 298-300; the Durrah's readings,
+    idah 92-94, as farsh EXTRA rows), and Abū Jaʿfar's «أئنك لأنت يوسف» (idah 90) is carried by a farsh EXTRA row: the four entries
+    are retired, a note says where the rule lives.
+    badal «آلآن» (wafi 76-77): «وبعضهم … آلآن»: some ahl al-adāʾ give Warsh qaṣr only in its second alif, the others his badal's three;
+    qaṣr first, the one length both views allow (a judgement call, for Eisa)."""
+    t = load("ibdal_sakin")
+    x = listed(t, lambda x: x["words"] == ["الذئب"])[0]
+    x["ruwat"] = {"warsh": ["ibdal"], **{k: v for k, v in x["ruwat"].items() if k != "warsh"}}
+    cite(x, "wafi 102")
+    save("ibdal_sakin", t)
+    t = load("imala")
+    ya = next(c["case"] for c in t["cases"] if str(c.get("case", "")).startswith("imala_ya:"))
+    tan = next(c["case"] for c in t["cases"] if str(c.get("case", "")).startswith("imala_alif_tanith:"))
+    t["listed"] = [x for x in t.get("listed") or [] if x.get("round2") not in ("usul_problems ruya", "usul_problems mizjah")]
+    t["listed"].insert(0, {"words": ["رؤياك", "رؤياى", "الرؤيا"], "case": tan, "round2": "usul_problems ruya",  # first: the entry these
+                        # places read for Abū ʿAmr (the al-Kisāʾī and al-Dūrī ʿan al-Kisāʾī entries name him with fatḥ)
+                        "ruwat": {"duri_abuamr": ["taqlil"], "susi": ["taqlil"]},
+                        "cite": ["wafi 149", "wafi 150", "budur 160", "budur 164", "budur 167"],
+                        "why": "Abū ʿAmr's taqlīl of fuʿlā (wafi 149-150 list الرؤيا); al-Budūr at each place of Yūsuf"})
+    t["listed"].append({"words": ["مزجاة"], "case": ya, "round2": "usul_problems mizjah",
+                        "ruwat": {"khalaf_an_hamzah": ["imala"], "khallad": ["imala"], "abul_harith": ["imala"], "duri_kisai": ["imala"],
+                                  "ishaq": ["imala"], "idris": ["imala"], "warsh": ["fath", "taqlil"]},
+                        "cite": ["budur 167", "wafi 148", "idah 140", "idah 141"],
+                        "why": "an alif written ى before the tāʾ marbūṭah, which no detector reads"})
+    save("imala", t)
+    t = load("ya_zaida")
+    case = t["listed"][0]["case"]
+    t["listed"] = [x for x in t["listed"] if x.get("round2") != "usul_problems maab"]
+    # (the word alone, as the muṣḥaf seats its hamzah on a tatweel: «مـٔاب», which _ya_zaida_places reads as the spine's مَـَٔابِ; quoted
+    # with وإليه the phrase's first word had taken the yāʾ too. Alone it matches 13:36 only: 3:14 has the article, the others a tanwīn)
+    t["listed"].append({"words": ["مـٔاب"], "case": case, "round2": "usul_problems maab",
+                        "ruwat": {"ruways": ["kept_both"], "rawh": ["kept_both"]}, "cite": ["idah 176", "idah 179", "budur 171"],
+                        "why": "idah 176's fourth of al-Raʿd, printed متاب with the verse number of مآب (13:36)"})
+    save("ya_zaida", t)
+    t = load("hamzatayn")
+    gone = [["أعنك لأنت يوسف"], ["أبذا متنا وكنا ترابا وعظاما أعنا لمبعوثون (الواقعة)", "أول الذبح (الصافات)"], ["العنكبوت"], ["النمل"]]
+    t["listed"] = [x for x in t.get("listed") or [] if x.get("words") not in gone]
+    notes = [n for n in (t.get("notes") or []) if "usul_problems" not in n]
+    notes.append("The repeated istifhām (أإذا … أإنا) lives in the farsh (usul_problems, 2026-12-02): al-Wāfī's rows of al-Raʿd (wafi 298-300, "
+                 "listed rows applied as each sūrah is built) and the Durrah's from idah 92-94 as farsh EXTRA rows "
+                 "(pipeline/farsh_books.py); Abū Jaʿfar's khabar in «أئنك لأنت يوسف» 12:90 likewise (idah 90). The case «repeated "
+                 "istifhām» stays for the tas-hīl and idkhāl of whichever word keeps two hamzahs.")
+    t["notes"] = notes
+    save("hamzatayn", t)
+    t = load("badal")
+    x = listed(t, lambda x: x["words"] == ["آلآن وقد كنتم", "آلآن وقد عصيت قبل"])[0]
+    x["ruwat"] = {"warsh": ["qasr", "tawassut", "tul"]}
+    cite(x, "wafi 76")
+    x["why"] = ("wafi 77 «بعض أهل الأداء عن ورش استثنى … آلآن … فمنع التوسط والمد فيها وأوجب فيها القصر»: the others give the badal's three; "
+                "qaṣr first, the one both views allow (judgement call)")
+    save("badal", t)
+    return ["ibdal_sakin: Warsh's الذئب (wafi 102)", "imala: Abū ʿAmr's taqlīl in رؤيا (wafi 149-150, budur 160-167); مزجاة (budur 167)",
+            "ya_zaida: Yaʿqūb's مآب 13:36 (idah 176, 179, budur 171)", "hamzatayn: four farsh entries retired (idah 90, 92-94)",
+            "badal: Warsh's آلآن (wafi 76-77)"]
 
 
 def record():

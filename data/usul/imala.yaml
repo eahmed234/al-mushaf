@@ -2352,6 +2352,33 @@ cases:
       via: asl
 listed:
 - words:
+  - رؤياك
+  - رؤياى
+  - الرؤيا
+  case: 'imala_alif_tanith: the alif of taʾnīth on fuʿlā/faʿlā/fiʿlā, not after a rāʾ'
+  round2: usul_problems ruya
+  ruwat:
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+  cite:
+  - wafi 149
+  - wafi 150
+  - budur 160
+  - budur 164
+  - budur 167
+  why: Abū ʿAmr's taqlīl of fuʿlā (wafi 149-150 list الرؤيا); al-Budūr at each place of Yūsuf
+  anchor: all
+  places:
+  - '12:5:5'
+  - '12:43:20'
+  - '12:43:23'
+  - 12:100:12
+  - 17:60:10
+  - 37:105:3
+  - '48:27:5'
+- words:
   - سجى
   case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
     wāw'
@@ -4981,6 +5008,35 @@ listed:
   - '12:5:5'
   - '12:23:19'
   - 20:123:14
+- words:
+  - مزجاة
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  round2: usul_problems mizjah
+  ruwat:
+    khalaf_an_hamzah:
+    - imala
+    khallad:
+    - imala
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ishaq:
+    - imala
+    idris:
+    - imala
+    warsh:
+    - fath
+    - taqlil
+  cite:
+  - budur 167
+  - wafi 148
+  - idah 140
+  - idah 141
+  why: an alif written ى before the tāʾ marbūṭah, which no detector reads
+  anchor: all
+  places:
+  - 12:88:12
 filled_notes:
 - 'Words excluded from a rule by the book with no reading of their own in the rows: الحياة مناة (wafi 140), همساً ضنكا نسفاً علماً ظلماً عزماً
   (wafi 146), أجاءها أزاغ (wafi 150), تراءت الفئتان (wafi 147), ونمارق الحواريين تمار (wafi 151).'

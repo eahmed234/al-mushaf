@@ -948,16 +948,6 @@ listed:
   - wafi 88
   - idah 89
 - words:
-  - أعنك لأنت يوسف
-  case: two hamzahs in one word, the second maksūrah (أئنكم)
-  ruwat:
-    ibn_wardan:
-    - single_hamza
-    ibn_jammaz:
-    - single_hamza
-  cite:
-  - idah 90
-- words:
   - أذا مامت
   - أتنكم لتأتون
   - أن لنا لأجراً
@@ -1047,43 +1037,6 @@ listed:
   - idah 113
   - idah 114
 - words:
-  - أبذا متنا وكنا ترابا وعظاما أعنا لمبعوثون (الواقعة)
-  - أول الذبح (الصافات)
-  case: repeated istifhām
-  ruwat:
-    ibn_wardan:
-    - istifham_ikhbar
-    ibn_jammaz:
-    - istifham_ikhbar
-  cite:
-  - idah 92
-  - idah 94
-- words:
-  - العنكبوت
-  case: repeated istifhām
-  ruwat:
-    ruways:
-    - ikhbar_istifham
-    rawh:
-    - ikhbar_istifham
-  cite:
-  - idah 93
-  - idah 94
-- words:
-  - النمل
-  case: repeated istifhām
-  ruwat:
-    ruways:
-    - istifham_istifham
-    - tashil
-    rawh:
-    - istifham_istifham
-    - tahqiq
-  cite:
-  - idah 93
-  - idah 94
-  note: 'the second id is the second hamzah: Ruways tashīl, Rawḥ taḥqīq, no idkhāl (idah 93)'
-- words:
   - أؤنزل
   - أؤلقي
   case: two hamzahs in one word, the second maḍmūmah (أؤنبئكم, أؤنزل, أؤلقي)
@@ -1151,3 +1104,7 @@ filled_notes:
   reading is not in the rows (empty).'
 order_exception: 'Warsh, second hamzah maftūḥah: al-Wāfī''s verse names the ibdāl (Egyptians) before the tashīl (Baghdādīs, wafi 84), but the
   reviewed table and al-Budūr (budur 20: ''الأول مثل المكي والثاني إبدالها'') put tashīl first; tashīl first (Eisa 2026-11-26)'
+notes:
+- 'The repeated istifhām (أإذا … أإنا) lives in the farsh (usul_problems, 2026-12-02): al-Wāfī''s rows of al-Raʿd (wafi 298-300, listed rows applied
+  as each sūrah is built) and the Durrah''s from idah 92-94 as farsh EXTRA rows (pipeline/farsh_books.py); Abū Jaʿfar''s khabar in «أئنك لأنت
+  يوسف» 12:90 likewise (idah 90). The case «repeated istifhām» stays for the tas-hīl and idkhāl of whichever word keeps two hamzahs.'

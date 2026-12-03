@@ -282,16 +282,17 @@ listed:
   ruwat:
     warsh:
     - qasr
+    - tawassut
+    - tul
   cite:
   - wafi 77
-  why: the last alif after the lām, in the istifhām form
-  anchor: none
-  unanchored:
-  - آلآن وقد كنتم
-  - آلآن وقد عصيت قبل
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  - wafi 76
+  why: 'wafi 77 «بعض أهل الأداء عن ورش استثنى … آلآن … فمنع التوسط والمد فيها وأوجب فيها القصر»: the others give the badal''s three; qaṣr first,
+    the one both views allow (judgement call)'
+  anchor: all
+  places:
+  - '10:51:7'
+  - 10:91:1
 - words:
   - الآن جنت بالحق
   - الآن حصحص الحق
@@ -304,13 +305,10 @@ listed:
   cite:
   - wafi 78
   why: alif of الآن, non-istifhām
-  anchor: some
-  unanchored:
-  - الآن جنت بالحق
+  anchor: all
   places:
+  - 2:71:18
   - '12:51:20'
-  - '12:51:21'
-  - '12:51:22'
 - words:
   - عاداً الأولى
   case: madd letter after a hamzah

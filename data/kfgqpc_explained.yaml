@@ -542,3 +542,13 @@
   ruwat:
     duri_abuamr:
     - '12:11:6'
+- id: kfgqpc_susi_ibdal_small_waw
+  reason: al-Sūsī's ibdāl of the sākin hamzah in رؤيا (wafi 99-100; the rasm writes the hamzah on the line, no wāw seat) is printed by KFGQPC with a small wāw (رُۥيۭاكَ), the engine writes the letter (رُويَاكَ); the same reading, Abū ʿAmr's taqlīl included (wafi 149-150)
+  cite: wafi 99, wafi 149 (the reading); mechanical (the print)
+  words: 4
+  ruwat:
+    susi:
+    - '12:5:5'
+    - '12:43:20'
+    - '12:43:23'
+    - '12:100:12'

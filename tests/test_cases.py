@@ -139,9 +139,9 @@ class ListedInTheReading(unittest.TestCase):
         r = next(r for r in w.rules if r.cat == "ibdal_sakin_ayn")
         self.assertEqual(list(r.wujuh), ["ibdal"])
         self.assertIn("wafi 102", r.wujuh["ibdal"])
-        # elsewhere the case holds: وَبِئۡرٖ is listed too, but ٱلذِّئۡبُ isn't Warsh's
+        # ٱلذِّئۡبُ is Warsh's too: wafi 102 v. 9 «وفي الذئب ورش والكسائي فأبدلا» (it had been left out: usul_problems, 2026-12-02)
         w = next(w for w in Mushaf().read("warsh", "12:13") if w.slot == "12:13:10")  # ٱلذِّئۡبُ
-        self.assertEqual([list(r.wujuh) for r in w.rules if r.cat.startswith("ibdal")], [["tahqiq"]])
+        self.assertEqual([list(r.wujuh) for r in w.rules if r.cat.startswith("ibdal")], [["ibdal"]])
 
     def test_planted_unanchored_entry_reaches_nothing(self):
         import mushaf_data.usul_tables as ut

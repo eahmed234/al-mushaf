@@ -296,6 +296,32 @@ def _imala_listed_places() -> set[str]:
 
 
 @lru_cache(maxsize=1)
+def _badal_listed_places() -> set[str]:
+    """Warsh's badal where no detector finds it: the badal table's entries that give more than qaṣr (الآن، آلآن after the naql,
+    wafi 77-78), at their places whose word carries a hamzah (the badal is text-invisible: the occurrence carries the wujūh)."""
+    from .spine import words
+    w = words()
+    out = set()
+    for e in tables()["badal"].get("listed") or []:
+        if any(set(v or []) - {"qasr"} for v in (e.get("ruwat") or {}).values()):
+            out |= {p for p in e.get("places") or [] if re.search("[\u0621\u0654]", w.get(p, ""))}
+    return out
+
+
+@lru_cache(maxsize=1)
+def _hadhf_damm_places() -> set[str]:
+    """Abū Jaʿfar's named ḥadhf words (hadhf_damm's listed entries, idah 108-110: يطئون، تطئوها، تطئوهم، متكأ، خاطئين، متكئين،
+    المستهزئين، المنشئون): no general rule reaches the maftūḥah or maksūrah ones, so every anchored place whose word carries a
+    hamzah is an occurrence (they had been placed and never read: usul_problems hadhf_damm_listed_not_applied)."""
+    from .spine import words
+    w = words()
+    out = set()
+    for e in tables()["hadhf_damm"].get("listed") or []:
+        out |= {p for p in e.get("places") or [] if re.search("[\u0621\u0654]", w.get(p, ""))}
+    return out
+
+
+@lru_cache(maxsize=1)
 def _hamzatayn_listed_places() -> set[str]:
     """The hamzatayn table's listed words where Ḥafṣ reads one hamzah and others two (ءَامَنتُم 7:123 …, أَن يُؤۡتَىٰٓ 3:73: wafi
     85-87): the first slot of each anchored run, whose word opens with its one hamzah (no detector sees two hamzahs there)."""
@@ -325,4 +351,6 @@ def listed_cats(slot: str) -> list[str]:
         (["hamz_mufrad_listed"] if slot in _hamz_mufrad_places() else []) + \
         (["ya_zaida_listed"] if slot in _ya_zaida_places() else []) + \
         (["imala_listed"] if slot in _imala_listed_places() else []) + \
-        (["hamzatayn_listed"] if slot in _hamzatayn_listed_places() else [])
+        (["hamzatayn_listed"] if slot in _hamzatayn_listed_places() else []) + \
+        (["hadhf_damm"] if slot in _hadhf_damm_places() else []) + \
+        (["badal"] if slot in _badal_listed_places() else [])

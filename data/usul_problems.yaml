@@ -16,9 +16,11 @@
     against: KFGQPC's Warsh and Qunbul print the default.
   cite: [wafi 94, STATUS 2026-12-02 uṣūl leftovers 7c and "Left"]
   found: the uṣūl debt's audit, 2026-12-02 (STATUS "After cc10dfa … Left")
+  note: "Left open (thaw of 2026-12-02): no page or print settles how the ishbāʿ wajh is spelt; the text keeps the maddah until Eisa or a print decides."
 
 - id: idgham_saghir_akhadhat_feminine
-  status: open
+  status: fixed
+  commit: pending commit
   category: idgham_saghir
   slots: ['4:153:20', '7:78:1', '7:91:1', '7:155:8', '10:24:19', '11:94:11', '15:73:1', '15:83:1', '19:17:1', '23:41:1', '29:37:2',
           '29:41:10', '41:17:8', '51:44:5']
@@ -31,9 +33,11 @@
     wafi 137, idah 131-132 state the idghām in the verb with the pronoun's tāʾ (أخذتم، اتخذت); no page puts the feminine tāʾ in it.
   cite: [wafi 137, idah 131, idah 132, STATUS 2026-12-02 batch 2 "Left"]
   found: batch 2 (sūrahs 10-11), 2026-12-02
+  fix: "pipeline/anchor.py PINS: the entry's 17 places of the pronoun's tāʾ after a sākin dhāl (wafi 137, idah 131-132); the 14 feminine places dropped"
 
 - id: warsh_alan_badal_lengths
-  status: open
+  status: fixed
+  commit: pending commit
   category: badal
   slots: ['10:51:7', '10:91:1']
   ruwat: [warsh]
@@ -44,6 +48,7 @@
     so for the length).
   cite: [wafi 77, STATUS 2026-12-02 batch 2 audit fix "Carried elsewhere or no effect"]
   found: batch 2's audit (listed entries with no places), 2026-12-02
+  fix: "the badal entry «آلآن» placed (10:51:7, 10:91:1) with Warsh's three, qaṣr first (wafi 76-77: «وبعضهم» qaṣr only, the others the three; judgement call), «الآن جئت» (wafi 78) placed at 2:71:18 and 12:51:20; the engine reads the badal table's listed places that give more than qaṣr (usul_tables._badal_listed_places)"
 
 - id: idgham_kabir_list_misses
   status: open
@@ -58,9 +63,11 @@
     OCR's, not the engine's. Not checked on the page images.
   cite: [budur 105, budur 119, budur 128, budur 172, budur 195, budur 222, budur 276, budur 279, budur 286, build/mudgham_check.md]
   found: "checks.mudgham, 2026-12-01 (STATUS, Waits on Eisa, al-Sūsī's idghām kabīr)"
+  note: "Left open (thaw of 2026-12-02): needs the nine al-Budūr list pages read from the PDF images (the TXT is the garbled OCR) to tell a real miss from the OCR's; not done in this session."
 
 - id: ya_idafa_misanchored_places_stored
-  status: open
+  status: fixed
+  commit: pending commit
   category: ya_idafa
   slots: []
   ruwat: [all]
@@ -74,9 +81,11 @@
   note: no slots, so it covers nothing; a hygiene fix for the orchestrator.
 
 # --- met by batch 3 (sūrahs 12-13), 2026-12-02 ---
+  fix: "pipeline/anchor.py ya_idafa_places: an entry stores the first word of each anchored run ending in a yāʾ (what the engine reads); the 213 neighbour words dropped, no reading changes"
 
 - id: hadhf_damm_listed_not_applied
-  status: open
+  status: fixed
+  commit: pending commit
   category: hadhf_damm
   slots: ['9:120:32', '12:29:10', '12:31:8', '12:91:9', '12:97:8', '15:95:3', '18:31:21', '28:8:13', '33:27:7', '38:51:1', '48:25:21',
           '52:20:1', '55:54:1', '55:76:1', '56:16:1', '56:72:6', '76:13:1']
@@ -92,9 +101,11 @@
     («بحذف الهمزة»), which is how batch 3's gate found it. KFGQPC does not print Abū Jaʿfar, so no check sees it.
   cite: [idah 108, idah 109, idah 110, futuh v3 p93]
   found: batch 3's gate (footnotes, possible lost farsh at 12:31:8), then every listed place read through the API, 2026-12-02
+  fix: "the engine reads hadhf_damm's listed places (usul_tables._hadhf_damm_places), at a stop too (idah 108-109 «في الحالين»), the hamzah on a tatweel included in the detector and the transform; the maḍmūmah after a fatḥah keeps the fatḥah (idah 108 «يَطَوْنَ مثل يَرَوْنَ»)"
 
 - id: ya_zaida_raad_maab
-  status: open
+  status: fixed
+  commit: pending commit
   category: ya_zaida
   slots: ['13:36:25']
   ruwat: [ruways, rawh]
@@ -106,9 +117,11 @@
     fn 1 gives Ruways and Rawḥ «باثبات الياء في الحالين» at 13:36. So Yaʿqūb keeps the yāʾ in both states (مَـَٔابِي).
   cite: [idah 176, idah 179, futuh v3 p167]
   found: batch 3's gate (footnotes, possible lost farsh at 13:36:25), read on idah 176 and 179, 2026-12-02
+  fix: "entry «وإليه مـٔاب» for Ruways and Rawḥ kept_both (idah 176's verse number, idah 179 «مآبي متابي», budur 171 «مآب أثبت الياء فى الحالين يعقوب»: not ambiguous, three witnesses)"
 
 - id: hamzatayn_repeated_istifham_entries
-  status: open
+  status: fixed
+  commit: pending commit
   category: hamzatayn
   slots: ['29:41:9', '29:41:16']
   ruwat: [ruways, rawh]
@@ -124,9 +137,11 @@
     the table (moved to the farsh or placed) or the farsh: the orchestrator's call.
   cite: [idah 92, idah 93, idah 94, wafi 298, wafi 299, wafi 300]
   found: batch 3, reading wafi 299's rows against data/usul, 2026-12-02
+  fix: "the orchestrator's call: farsh. The table's «العنكبوت», «النمل», «أبذا … (الواقعة)، أول الذبح» entries retired with a note in hamzatayn.yaml; the Durrah's readings of the eleven pairs from idah 94 as farsh EXTRA rows (pipeline/farsh_books.py, applied as each sūrah is built)"
 
 - id: ibdal_sakin_dhib_warsh
-  status: open
+  status: fixed
+  commit: pending commit
   category: ibdal_sakin
   slots: ['12:13:10', '12:14:4', '12:17:11']
   ruwat: [warsh]
@@ -139,9 +154,11 @@
     اُ۬لذِّيبُ at all three.
   cite: [wafi 102, 'KFGQPC Warsh 12:13, 12:14, 12:17']
   found: batch 3's KFGQPC check on 12-13 (counted as farsh-like by checks.usul_debt, since a letter changes), read on wafi 102, 2026-12-02
+  fix: "Warsh added to the «الذئب» entry (wafi 102 v. 9); wafi 99-102 read whole, every other word of the lists already in its entry"
 
 - id: imala_ruya_abu_amr
-  status: open
+  status: fixed
+  commit: pending commit
   category: imala
   slots: ['12:5:5', '12:43:20', '12:43:23', '12:100:12']
   ruwat: [duri_abuamr, susi]
@@ -154,9 +171,11 @@
     was not read here. The same words outside Yūsuf (17:60, 37:105, 48:27) are not listed.
   cite: [wafi 144, wafi 145, wafi 150, 'KFGQPC Dūrī and Sūsī 12:5, 12:43, 12:100']
   found: "batch 3's KFGQPC check on 12-13 (farsh-like in checks.usul_debt, since al-Sūsī's wāw changes a letter), 2026-12-02"
+  fix: "new imala entry «رؤياك، رؤياى، الرؤيا» for al-Dūrī and al-Sūsī: taqlīl (wafi 149 fuʿlā «يقلل للبصري», wafi 150 lists الرؤيا; budur 160, 164, 167); KFGQPC's Dūrī and Sūsī agree (al-Sūsī's small wāw explained: kfgqpc_susi_ibdal_small_waw)"
 
 - id: imala_mizjah_warsh
-  status: open
+  status: fixed
+  commit: pending commit
   category: imala
   slots: ['12:88:12']
   ruwat: [warsh]
@@ -168,9 +187,11 @@
     checked by any print.
   cite: [budur 167, KFGQPC Warsh 12:88]
   found: batch 3's KFGQPC check on 12-13, 2026-12-02
+  fix: "new imala entry «مزجاة» (pinned 12:88:12): al-Aṣḥāb imālah, Warsh fatḥ and taqlīl (budur 167, wafi 148; Khalaf al-ʿĀshir as Ḥamzah, idah 140-141)"
 
 - id: hamzatayn_single_hamza_not_applied
-  status: open
+  status: fixed
+  commit: pending commit
   category: hamzatayn
   slots: ['12:90:2']
   ruwat: [ibn_wardan, ibn_jammaz]
@@ -183,3 +204,29 @@
     wafi 296's row for Ibn Kathīr; al-Budūr 166 and al-Futūḥ's footnote agree), so his reading is right; the table's entry restates it.
   cite: [idah 90, budur 166, wafi 296]
   found: batch 3's al-Budūr reader (12:90:2, footnote against the books' aṣl fill), 2026-12-02
+  fix: "the entry retired (note in hamzatayn.yaml): Abū Jaʿfar's khabar at 12:90 is the farsh EXTRA row from idah 90"
+
+# --- found by checks.usul_listed (the sweep of every listed entry, 2026-12-02) ---
+
+- id: usul_listed_open_after_thaw
+  status: open
+  category: engine
+  slots: []
+  ruwat: [all]
+  engine: >-
+    After the thaw's fixes, checks.usul_listed (build/usul_listed.md) still finds 45 listed entries placed and not read at 698 (place,
+    rāwī) pairs, none of them a KFGQPC difference in 1-13. They fall in four kinds. (a) Anchoring noise the engine's filters do not
+    know: «هاتين، اللذين» (madd_lazim) stored on every الذين (82 places); ha_mim_jam's «عليهن …» and «فتاتهم …» on plural or other words
+    (2:85 عليهم, 2:212 فوقهم); «القهار» on القاهر. (b) Words of sūrahs not built whose detector is missing: «ماليه هلك» 69:28 (idghām),
+    «ردءا» 28:34, «إستبرق», «كتابيه إني», «تترا», «تتمارى», «أتمدونن», «ثم تتفكروا» (the Durrah's idghām inside a word), «يس» for Rawḥ,
+    al-Dūrī ʿan al-Kisāʾī's words in 42 and 61. (c) Readings that live in the farsh: «تأمنا» (wafi 294, batch 3's farsh). (d)
+    Khalaf ʿan Ḥamzah's waqf ḍamm in عليهم at 110 places (ha_mim_jam's waqf case, wafi 52), not read at a stop.
+  page: The entries' own pages (cited per entry in build/usul_listed.md); each needs its place reread when its sūrah is built.
+  cite: [build/usul_listed.md, wafi 52, wafi 81, wafi 110, idah 65, idah 66, idah 67]
+  found: checks.usul_listed, the orchestrator's sweep, 2026-12-02
+  note: >-
+    Also found by the sweep and fixed in the same thaw (no separate entry): every yāʾ zāʾidah kept «في الحالين» had been dropped at a stop
+    (the engine's listed occurrences skipped the stop word; Yaʿqūb's and Ibn Kathīr's ruʾūs zawāʾid), and Abū Jaʿfar's tas-hīl of the
+    second hamzah in إسرائيل and كأين (idah 112) had been filtered out of the engine's vocabulary (50 places, 1-13 included). Still not
+    carried: idah 112's tawassuṭ and qaṣr of the madd before that eased hamzah (no engine category for a madd before an altered hamzah).
+

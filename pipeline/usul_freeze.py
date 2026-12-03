@@ -16,6 +16,10 @@ data/usul_problems.yaml instead of a fix.
    unread row (a word found on a farsh page by a search only) does too, since the batch has read its pages by then; and
    so does an open finding of guard 3 (farsh against uṣūl: restates, contradicts, double) without an entry or an
    explanation in data/farsh_usul_explained.yaml.
+4. **KFGQPC on the batch** (after the writers; the blind spot of 3, closed 2026-12-02): every open row of `checks.api` in the
+   batch's sūrahs (a word KFGQPC's print reads otherwise, not in data/kfgqpc_explained.yaml) that no open or ruled entry of
+   data/usul_problems.yaml covers. `checks.usul_debt` counts a difference that changes a letter as farsh-like, so an uṣūl
+   rule that changes a letter (Warsh's الذيب, al-Sūsī's رويا) hid there in batch 3; this check sees every row.
 """
 from __future__ import annotations
 
@@ -93,8 +97,27 @@ def debt_rows(suras: list[int], jobs: int | None = None) -> list[dict]:
     return usul_debt.run(suras, list(FILES), jobs or os.cpu_count() or 1)
 
 
+def api_rows(suras: list[int], jobs: int | None = None) -> list[dict]:
+    """`checks.api`'s open rows for the sūrahs (every rāwī KFGQPC prints, explained words left out)."""
+    import os
+    from concurrent.futures import ProcessPoolExecutor
+
+    from checks import api
+    from checks.kfgqpc import FILES
+    todo = [(r, s) for s in suras for r in FILES]
+    jobs = jobs or os.cpu_count() or 1
+    if jobs > 1 and len(todo) > 1:
+        with ProcessPoolExecutor(min(jobs, len(todo)), initializer=api._init, initargs=("books",)) as ex:
+            got = list(ex.map(api._job, todo))
+    else:
+        api._init("books")
+        got = [api._job(t) for t in todo]
+    return [{"rawi": x[0], "slot": x[1], "hafs": x[2], "engine": x[3], "kfgqpc": x[4]}
+            for _, rows in got for x in rows if "[explained:" not in str(x[4])]
+
+
 def verdict(*, frozen_changed: list[str], frozen_words: list[dict] | None, debt: dict | None, farsh: dict | None,
-            after: bool, problems: list[dict]) -> dict:
+            after: bool, problems: list[dict], api: list[dict] | None = None) -> dict:
     """What stops the batch, from the guards' results. `debt` is `usul_debt.split`'s dict of the batch's rows; `farsh` is
     guard 3's result. A (rāwī, slot) a problem entry covers does not stop it."""
     from .usul_problems import covers
@@ -106,12 +129,18 @@ def verdict(*, frozen_changed: list[str], frozen_words: list[dict] | None, debt:
     if frozen_words:
         out["frozen_words"] = len(frozen_words)
         stop.append(f"{len(frozen_words)} words of the frozen sūrahs changed (guard 1)")
-    kinds = [("open", "uṣūl-only open")] + ([("unread", "unread")] if after else [])
+    kinds = [("open", "uṣūl-only open"), ("letter_no_farsh", "a letter differs, no farsh place")] + ([("unread", "unread")] if after else [])
     for k, name in kinds:
         for r in (debt or {}).get(k, []):
             row = {"rawi": r["rawi"], "slot": r["slot"], "hafs": r["hafs"], "engine": r.get("engine"), "kfgqpc": r["kfgqpc"],
                    "kind": name, "problem": cov.get((r["rawi"], r["slot"]))}
             (out["documented"] if row["problem"] else out["undocumented"]).append(row)
+    seen = {(r["rawi"], r["slot"]) for r in out["documented"] + out["undocumented"]}
+    for r in api or []:
+        if (r["rawi"], r["slot"]) in seen:
+            continue
+        row = {**r, "kind": "KFGQPC open", "problem": cov.get((r["rawi"], r["slot"]))}
+        (out["documented"] if row["problem"] else out["undocumented"]).append(row)
     if farsh:
         for x in farsh.get("items", []):
             if x["kind"] in ("restates", "contradicts", "contradicts_feature", "double", "error") and not x.get("explained"):

@@ -2344,6 +2344,24 @@ cases:
       via: asl
 listed:
 - words:
+  - رؤياك
+  - رؤياى
+  - الرؤيا
+  case: 'imala_alif_tanith: the alif of taʾnīth on fuʿlā/faʿlā/fiʿlā, not after a rāʾ'
+  round2: usul_problems ruya
+  ruwat:
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+  cite:
+  - wafi 149
+  - wafi 150
+  - budur 160
+  - budur 164
+  - budur 167
+  why: Abū ʿAmr's taqlīl of fuʿlā (wafi 149-150 list الرؤيا); al-Budūr at each place of Yūsuf
+- words:
   - سجى
   case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
     wāw'
@@ -3259,6 +3277,32 @@ listed:
   cite:
   - wafi 145
   - wafi 148
+- words:
+  - مزجاة
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  round2: usul_problems mizjah
+  ruwat:
+    khalaf_an_hamzah:
+    - imala
+    khallad:
+    - imala
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ishaq:
+    - imala
+    idris:
+    - imala
+    warsh:
+    - fath
+    - taqlil
+  cite:
+  - budur 167
+  - wafi 148
+  - idah 140
+  - idah 141
+  why: an alif written ى before the tāʾ marbūṭah, which no detector reads
 open:
 - 'Ishaq, Idris, imala_ra: fatḥ is the reviewed profile''s reading (idah 142, not a row page); the rows only give fatḥ at القهار and البوار (idah
   140) and imālah between two rāʾs (idah 141); the profile''s note says the القهار/البوار fatḥ differs from his riwāyah.'

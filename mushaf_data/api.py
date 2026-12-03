@@ -243,6 +243,9 @@ class Word:
     wanted: str | None = None           # data/farsh_text's `wanted`: what the stored text still lacks (flagged)
 
 
+BOTH_STATES = {"hadhf_damm", "ya_zaida_listed"}  # listed categories read at a stop on the word too (the transform decides)
+
+
 class Mushaf:
     def __init__(self, edition: str = "sughra", options=(), farsh: str = "books"):
         if farsh not in FARSH_SOURCES:
@@ -366,7 +369,8 @@ class Mushaf:
                 c2 = other.get((o.word, o.at, o.base or o.cat))
                 if o.cat.startswith("imala") and c2 and c2 != o.cat:
                     o.alt = c2
-        occs += self._listed_occs(ws, stop)
+        found = {(o.word, o.cat) for o in occs}
+        occs += [o for o in self._listed_occs(ws, stop) if (o.word, o.cat) not in found]  # (a detector already found it: 56:72)
         mumal = {o.word for o in occs if o.cat.startswith("imala") and o.cat != "imala_listed"}
         occs = [o for o in occs if not (o.cat == "imala_listed" and o.word in mumal)]  # a detector already found the alif
         adra = {o.word for o in occs if o.cat == "imala_adra"}  # أدرى's own case (wafi 285) over ذوات الراء
@@ -383,8 +387,9 @@ class Mushaf:
         nothing of the pausal form)."""
         out = []
         for i, (s, _) in enumerate(ws):
-            if s != stop:
-                out += [Occ(c, s, ws[i + 1][0] if i + 1 < len(ws) else None) for c in usul_tables.listed_cats(s)]
+            # (Abū Jaʿfar's ḥadhf holds in both states, idah 108-109; a yāʾ zāʾidah kept «في الحالين»: also at the stop)
+            out += [Occ(c, s, ws[i + 1][0] if i + 1 < len(ws) else None) for c in usul_tables.listed_cats(s)
+                    if s != stop or c in BOTH_STATES]
         return out
 
     def choices(self, rawi: str, ref: str, stop: bool | None = None) -> dict[str, dict]:

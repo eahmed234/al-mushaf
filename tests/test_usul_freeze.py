@@ -202,5 +202,36 @@ class BatchRefuses(unittest.TestCase):
         self.assertEqual((code, calls), (3, ["before"]))
 
 
+class BlindSpot(unittest.TestCase):
+    """2026-12-02 (after batch 3): an open checks.api row of the batch stops it unless an entry documents it; checks.usul_debt
+    reports a letter-changing difference at a word of a built sūrah with no farsh place apart from farsh-like."""
+
+    def test_api_rows_stop_unless_documented(self):
+        v = uf.verdict(frozen_changed=[], frozen_words=[], debt={}, farsh=None, after=True, problems=PROB,
+                       api=[row("warsh", "12:9:9"), row("warsh", "12:1:1")])
+        self.assertEqual([r["slot"] for r in v["undocumented"]], ["12:9:9"])
+        self.assertEqual([r["problem"] for r in v["documented"]], ["p1"])
+        self.assertTrue(v["stop"])
+
+    def test_a_row_is_counted_once(self):
+        v = uf.verdict(frozen_changed=[], frozen_words=[], debt={"open": [row("warsh", "12:9:9")]}, farsh=None, after=True,
+                       problems=PROB, api=[row("warsh", "12:9:9")])
+        self.assertEqual(len(v["undocumented"]), 1)
+
+    def test_letter_no_farsh(self):
+        from checks import usul_debt as ud
+        base = {"explained": None, "farsh_row": None, "farsh_page": None, "farsh_read": None}
+        rows = [{**base, "rawi": "warsh", "slot": "12:13:10", "surah": 12, "usul_only": False},   # built, no farsh place
+                {**base, "rawi": "warsh", "slot": "12:19:8", "surah": 12, "usul_only": False},    # built, a farsh place
+                {**base, "rawi": "warsh", "slot": "40:1:1", "surah": 40, "usul_only": False}]     # not built
+        with mock.patch.object(ud, "built", lambda: {12}), mock.patch.object(ud, "farsh_slots", lambda: frozenset({"12:19:8"})):
+            sp = ud.split(rows)
+        self.assertEqual([r["slot"] for r in sp["letter_no_farsh"]], ["12:13:10"])
+        self.assertEqual([r["slot"] for r in sp["farsh_like"]], ["12:19:8", "40:1:1"])
+        v = uf.verdict(frozen_changed=[], frozen_words=[], debt={"letter_no_farsh": [{**rows[0], "hafs": "x", "kfgqpc": "y"}]},
+                       farsh=None, after=False, problems=PROB)
+        self.assertTrue(v["stop"])
+
+
 if __name__ == "__main__":
     unittest.main()

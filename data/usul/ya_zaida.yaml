@@ -1695,6 +1695,23 @@ listed:
   - 15:69:2
   - 15:69:3
   - 15:69:4
+- words:
+  - مـٔاب
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  round2: usul_problems maab
+  ruwat:
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
+  cite:
+  - idah 176
+  - idah 179
+  - budur 171
+  why: idah 176's fourth of al-Raʿd, printed متاب with the verse number of مآب (13:36)
+  anchor: all
+  places:
+  - '13:36:25'
 filled_notes:
 - 'Ibn Dhakwan, Shuʿbah and Ḥafṣ: no row gives them a general reading of the yāʾāt al-zawāʾid (wafi 193 names Ibn Kathīr, Hishām, Abū ʿAmr, Ḥamzah,
   al-Kisāʾī, Nāfiʿ only); the case is left empty for them. Ibn Dhakwan appears at فلا تسألني (khulf) and فما آتاني (dropped); Ḥafṣ at فما آتاني.'

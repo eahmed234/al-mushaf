@@ -29,7 +29,8 @@ After the writers (`--after`):
                  frozen file (data/usul, the engine, the table builders: `usul_freeze.FROZEN`) differs from `--base`, and
                  stops at the end (exit 3, the report's "uṣūl freeze" section) when guard 1 finds a changed word of the
                  frozen sūrahs, or `checks.usul_debt` an open uṣūl-only row of the batch's sūrahs (after the writers also an
-                 unread one, or an open guard-3 finding) that data/usul_problems.yaml does not document. `--thaw "reason"`
+                 unread one, an open guard-3 finding, or an open checks.api row of the batch) that data/usul_problems.yaml does
+                 not document. `--thaw "reason"`
                  is the only way past: for the orchestrator's audited fixes, printed loudly, recorded in the report.
 Report: build/batch_SSS.md and .json (stage wall times, counts, the short lists); `--after` adds to the same report.
 """
@@ -197,8 +198,13 @@ def freeze(suras: list[int], base: str, rep: dict, after: bool, thaw: str | None
         rep["usul_debt"] = {k: len(v) for k, v in sp.items()}
     probs = load()
     bad = validate(probs)
+    api = None
+    if after:
+        with timer("freeze kfgqpc"):
+            api = uf.api_rows(suras)
+            rep["freeze_api_open"] = len(api)
     v = uf.verdict(frozen_changed=uf.changed(base), frozen_words=rep.get("guard_frozen_words"), debt=sp,
-                   farsh=rep.get("guard_farsh"), after=after, problems=probs)
+                   farsh=rep.get("guard_farsh"), after=after, problems=probs, api=api)
     if bad:
         v["stop"].append(f"data/usul_problems.yaml is not well formed: {'; '.join(bad[:5])}")
     if "guard_frozen" not in rep:

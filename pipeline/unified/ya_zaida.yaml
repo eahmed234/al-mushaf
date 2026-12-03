@@ -1238,6 +1238,20 @@ listed:
     - dropped
   cite:
   - idah 180
+- words:
+  - مـٔاب
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  round2: usul_problems maab
+  ruwat:
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
+  cite:
+  - idah 176
+  - idah 179
+  - budur 171
+  why: idah 176's fourth of al-Raʿd, printed متاب with the verse number of مآب (13:36)
 open:
 - 'Bare ''الإثبات'' in the Wāfī was read as the reader''s general form from wafi 193 (Nāfiʿ, Abū ʿAmr, Ḥamzah, al-Kisāʾī: kept in waṣl; Ibn Kathīr:
   kept in both; Hishām: khulf), see each entry; entries list the reading for all named readers, not only the ones that differ from the case.'
