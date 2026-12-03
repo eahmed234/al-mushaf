@@ -269,3 +269,64 @@
     idah 162 «إلى ربي إن في فصلت [٥٠]، قرأ بفتح الياء فيه»; wafi 356 (Fuṣṣilat 50, Nāfiʿ and Abū ʿAmr by the rule, Qālūn with a khilāf).
   cite: [idah 162, wafi 356]
   found: "the thaw of ya_idafa_hijr_anni_unplaced, 2026-12-03 (every pruned yāʾ-final slot listed; the others are neighbours: إلى، التي، الذي، أرى)"
+
+- id: place_wujuh_leaks_to_span
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['2:20:17', '2:10:4']
+  ruwat: [ruways, ibn_dhakwan]
+  engine: >-
+    A data/place_wujuh entry whose wujūh differ from the category's elsewhere was not its own choice: Mushaf._prepare and
+    Mushaf.choices keep the wujūh of the category's first occurrence in the span (`avail.setdefault`), so the first one decided all of
+    them. A span from 2:10:4 gave every later زاد of Ibn Dhakwān imālah alone (3:173:11 in 2:10-3:173); a span holding 2:20:17 offered
+    Ruways idghām kabīr at every place of the span after it, and a span with another place before it took izhār alone at 2:20:17.
+  page: >-
+    The place entries' own cites: wafi 151 (Ibn Dhakwān's imālah in the first زاد only, fatḥ and imālah in the others); idah 62-64 and
+    al-Futūḥ v1 p62 fn 1 (Ruways's khulf at لَذَهَبَ بِسَمۡعِهِمۡ, izhār elsewhere). The engine's own wujūh per word were right
+    (Mushaf._wujuh); only the choice that carried them across the span was wrong.
+  cite: [wafi 151, idah 62, futuh v1 p62, STATUS 2026-12-03 Upper half "Engine behaviours the UI shows as they are"]
+  found: "the options MVP (render/pack.py), 2026-12-03: Ruways p4 idghām kabīr, Ibn Dhakwān p3 زاد leaked to the whole page"
+  fix: >-
+    API thaw of 2026-12-03 (Eisa): Mushaf._key gives such an occurrence its own key `cat@slot` (the convention of a listed entry), so
+    the span's other occurrences take the `elsewhere` / profile wujūh whatever its order. Of the four entries only these two differ
+    from `elsewhere`; Warsh's 2:31:12 and 24:33:32 are unchanged (their key comes from the listed entry, as before). A `cat@slot` key
+    counts for a taḥrīr constraint only where the constraint names that key (as data/constraints.yaml already does for
+    lin_hamz@7:20:10 …): no constraint names idgham_kabir for Ruways or imala_zad for Ibn Dhakwān.
+
+- id: rule_at_before_waqf_form
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: []
+  ruwat: [khalaf_an_hamzah, khallad, hisham]
+  engine: >-
+    read(marks=True) filled `Rule.at` with cluster indices of the stop word as read in waṣl, then replaced the word's text by its
+    waqf form (mushaf_data.waqf), so an index could point past or beside its letter in `Word.text`.
+  page: >-
+    Not a reading: the API's own contract (`at` indexes `Word.text` as returned). render/page.py notes «mark_on_waqf_form» on every
+    mark of such a word (STATUS 2026-12-03, 2:118:24 for Khalaf).
+  cite: [STATUS 2026-12-03 Upper half "API wishes collected"]
+  found: "render/page.py, 2026-12-03 (the rendering half's API wishes)"
+  fix: >-
+    API thaw of 2026-12-03: every `at` entry for the stop word (its own rules' and a neighbour's) is mapped to the waqf form by
+    api._map_cluster; a letter the waqf form removed gives the index where it stood (the next letter, or the last), as `_changed`
+    marks a deleted cluster. Other words' indices are unchanged.
+
+- id: waqf_not_in_choices
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: []
+  ruwat: [khalaf_an_hamzah, khallad, hisham]
+  engine: >-
+    read() took choice["waqf"] (a mushaf_data.waqf label at the stop word) but choices() never listed it, and an unknown label was
+    silently read as the first form.
+  page: >-
+    Not a reading: the API's contract (every choice a reading takes is listed by choices()). render/pack.py computed the labels itself.
+  cite: [STATUS 2026-12-03 Upper half "Options MVP"]
+  found: "the options MVP (render/pack.py), 2026-12-03"
+  fix: >-
+    API thaw of 2026-12-03: choices() lists `waqf` → the forms of the default reading's stop word where it has more than one; read()
+    raises ValueError for a label the stop word as read does not have (another choice that changes the stop word can change its
+    forms; the docstring says so). count() now multiplies by them. render/pack.py takes the key from choices().

@@ -75,11 +75,14 @@ test("page keys and fixes: Warsh p19, badal tawassuṭ alone is refused; every f
   }
 });
 
-test("Ruways p4: a key the catalogue calls unswitchable is offered where the page has two wujūh", () => {
+test("Ruways p4: the place-fixed khulf at 2:20:17 is its own key; the category stays iẓhār (API thaw 2026-12-03)", () => {
   const keys = pageKeys(loadPack("ruways", 4), cat("ruways"));
-  const k = keys.find((x) => x.cat.key === "idgham_kabir")!;
+  const k = keys.find((x) => x.cat.key === "idgham_kabir@2:20:17")!;
   assert.deepEqual(k.here, ["izhar", "idgham"]);
-  assert.equal(k.cat.switchable, false);
+  assert.equal(k.cat.switchable, true);
+  const c = keys.find((x) => x.cat.key === "idgham_kabir");
+  if (c) assert.deepEqual(c.here, ["izhar"]);
+  assert.equal(cat("ruways").keys.find((x) => x.key === "idgham_kabir")!.switchable, false);
 });
 
 test("hit-testing: the slot under each glyph of a word is that word's", async () => {

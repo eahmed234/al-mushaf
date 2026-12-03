@@ -22,7 +22,7 @@ A page pack (one rāwī, one page) is self-contained:
               kind "u": an uṣūl key (Mushaf._prepare's `avail`, in its order: the order `allowed` sees them in; single-
               wajh keys included, since a constraint binds on presence), "f": a farsh khulf (`farsh:{slot}`, its texts as
               Mushaf.choices gives them), "w": the waqf form at the page's stop word (`waqf`, the labels
-              mushaf_data.waqf.forms gives for the default reading; only Ḥamzah's ruwāt and Hishām, only where >1)
+              Mushaf.choices gives: mushaf_data.waqf.forms of the default reading; Ḥamzah's ruwāt and Hishām, where >1)
      "tied":  {key: parent}  a finer case read with the category it refines (api.tied): never offered, takes the parent's
      "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
      "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
@@ -43,8 +43,10 @@ page must name one of its wujūh there (else ValueError); a tied key takes its p
 word doesn't have means its first form. The resolved uṣūl wujūh (every "u" key, in `keys` order) are put through
 `as_base` (a finer key's wajh also counts as its category's where the page doesn't have the category itself; the first
 such key in `keys` order wins) and must satisfy every constraint whose `cats` are all present: their wujūh, in `cats`
-order, one of `allowed`. Otherwise `Disallowed` (a ValueError) names the constraints. One difference from the engine:
-a `farsh:` key for a slot on another page is not checked against that slot's texts (the catalogue lists them).
+order, one of `allowed`. Otherwise `Disallowed` (a ValueError) names the constraints. Two differences from the engine:
+a `farsh:` key for a slot on another page is not checked against that slot's texts (the catalogue lists them); and a
+`waqf` label the page's stop word doesn't have, which Mushaf.read refuses (ValueError, since the API thaw of 2026-12-03),
+is read as its first form, so one global waqf choice still resolves on every page.
 
 Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word; the stop forms
 (waqf, madd ʿāriḍ at the stop, …) are those of that word. A global choice holds on every page; only the keys a page has
@@ -248,8 +250,6 @@ class PageReader:
         from mushaf_data import api
         from mushaf_data.constraints import CONSTRAINTS
         from mushaf_data.cases import SUBCATS
-        from mushaf_data.generate import WAQF_RAWI
-        from mushaf_data.waqf import forms
         from . import page as P
 
         self.m, self.rawi, self.page, self.P = m, rawi, page, P
@@ -267,11 +267,9 @@ class PageReader:
                 self.cites[f"farsh:{s}"] = {t: list(o) for t, o in ts.items()}
         self.stop = st
         self.default_words = m.read(rawi, self.ref, marks=True)
-        if rawi in WAQF_RAWI and st:
-            pre = m.switches(rawi, self.ref).tr.text().get(st)
-            labels = [f[0] for f in forms(pre, rawi)] if pre else []
-            if len(labels) > 1:
-                keys.append(["waqf", labels, "w"])
+        waqf = m.choices(rawi, self.ref).get("waqf")  # the default reading's forms at the stop word, where >1
+        if waqf:
+            keys.append(["waqf", list(waqf), "w"])
         self.keys = keys
         self.tied = api.tied(occs, avail)
         names = {k for k, _, kind in keys if kind == "u"}

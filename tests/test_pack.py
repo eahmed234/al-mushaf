@@ -71,8 +71,14 @@ class Packs(unittest.TestCase):
             pack, _ = self.built[(r, p)]
             labels = next(w for k, w, kind in pack["keys"] if kind == "w")
             self.assertGreater(len(labels), 1)
-            for w in labels + ["no_such_form"]:
+            for w in labels:
                 self.same(pack, {"waqf": w})
+            # a label the stop word doesn't have: the engine refuses it (API thaw 2026-12-03); the client reads the first form
+            with self.assertRaises(ValueError):
+                P.page_view(self.m, r, p, choice={"waqf": "no_such_form"})
+            v = P.page_view(self.m, r, p, choice={"waqf": labels[0]})
+            got = K.resolve(pack, {"waqf": "no_such_form"})
+            self.assertEqual(K.canonical({**got, "choice": None}), K.canonical({**v, "choice": None}))
 
     def test_disallowed_is_flagged_like_the_engine(self):
         pack, _ = self.built[("warsh", 19)]

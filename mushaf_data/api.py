@@ -221,6 +221,17 @@ def _map_cluster(before: list[str], after: list[str], i: int) -> int:
     return min(i, len(after) - 1)
 
 
+def _remap(ws, slot: str, before: list[str], after: list[str]) -> None:
+    """Every rule's `at` entry for `slot` (the stop word: its own rules', and a neighbour's that changed it) moved from the
+    word as read in waṣl (`before`) to its waqf form (`after`) by `_map_cluster`: a letter the waqf form removed gives the
+    index where it stood (the next letter, or the last; as `_changed` marks a deleted cluster), so a rule keeps its mark."""
+    for w in ws:
+        for r in w.rules:
+            for e in r.at:
+                if e["slot"] == slot:
+                    e["clusters"] = sorted({_map_cluster(before, after, i) for i in e["clusters"]})
+
+
 @dataclass
 class Rule:
     cat: str            # the engine's category (usul.WUJUH), or FARSH_FEATURE
@@ -309,8 +320,13 @@ class Mushaf:
 
     def _key(self, rawi: str, o) -> None:
         """An occurrence a listed entry of data/usul gives its own wujūh (pipeline.anchor: stored
-        slots) is its own choice, `cat@slot`, where they differ from the category's; so is a ruʾūs al-āy
-        whose second count adds a wajh (_occ_wujuh)."""
+        slots) is its own choice, `cat@slot`, where they differ from the category's; so is one a place entry of
+        data/place_wujuh gives other wujūh than the category's elsewhere (so the place's wujūh never reach the span's
+        other occurrences, nor theirs the place, whatever the span's order), and a ruʾūs al-āy whose second count adds
+        a wajh (_occ_wujuh)."""
+        p = self._place(rawi, o.cat, o.word)
+        if p is not None and set(p["wujuh"]) != set(self._cat_wujuh(rawi, o.cat)):
+            o.key = f"{o.cat}@{o.word}"
         lw = usul_tables.listed_wujuh(rawi, o.cat, o.word)
         if lw and set(lw) != set(self._wujuh(rawi, o.cat, o.word, listed=False)):
             o.key = f"{o.cat}@{o.word}"
@@ -332,17 +348,30 @@ class Mushaf:
         """The rāwī's wujūh for the category at the slot: a reviewed place entry (data/place_wujuh)
         for this very word, then a listed entry of data/usul anchored here, then the place entry's
         `elsewhere`, then the table case."""
-        own = self._own.get((rawi, cat))
-        if own is None:
-            own = self._own[rawi, cat] = [p for p in self.places if p["rawi"] == rawi and p["category"] == cat]
-        for p in own:
-            if p["word"] == slot:
-                return {w: [p.get("cite", "place_wujuh")] for w in p["wujuh"]}
+        p = self._place(rawi, cat, slot)
+        if p is not None:
+            return {w: [p.get("cite", "place_wujuh")] for w in p["wujuh"]}
         if listed:
             lw = usul_tables.listed_wujuh(rawi, cat, slot)
             if lw:
                 return lw
-        for p in own:
+        return self._cat_wujuh(rawi, cat)
+
+    def _places(self, rawi: str, cat: str) -> list[dict]:
+        """The rāwī's data/place_wujuh entries for the category."""
+        own = self._own.get((rawi, cat))
+        if own is None:
+            own = self._own[rawi, cat] = [p for p in self.places if p["rawi"] == rawi and p["category"] == cat]
+        return own
+
+    def _place(self, rawi: str, cat: str, slot: str) -> dict | None:
+        """The rāwī's data/place_wujuh entry for the category at this very word, if any."""
+        return next((p for p in self._places(rawi, cat) if p["word"] == slot), None)
+
+    def _cat_wujuh(self, rawi: str, cat: str) -> dict:
+        """The rāwī's wujūh for the category away from its place entries and listed entries: a place entry's
+        `elsewhere`, then the table case."""
+        for p in self._places(rawi, cat):
             return {w: [p.get("cite", "place_wujuh")] for w in p.get("elsewhere") or []}
         w = (self.profiles[rawi].get(cat) or {}).get("wujuh")
         if not w and cat == "silah_mim_hamza":
@@ -400,7 +429,11 @@ class Mushaf:
         return out
 
     def choices(self, rawi: str, ref: str, stop: bool | None = None) -> dict[str, dict]:
-        """category → {wajh: cites} for every category the span holds (one choice each per reading)."""
+        """category → {wajh: cites} for every category the span holds (one choice each per reading); `farsh:<slot>` → {text:
+        options} where a farsh word has more than one text; and `waqf` → {label: cites} (Ḥamzah's ruwāt and Hishām, at a
+        stop): the forms mushaf_data.waqf gives the stop word of the default reading, where it has more than one. The waqf
+        form is taken from the word as read, so another choice that changes the stop word (a farsh text, an uṣūl wajh on
+        it) can give it other forms: `read` then raises ValueError for a label that word doesn't have."""
         sl, ws, st, sub = self._context(rawi, ref, stop)
         out = {}
         for o in self._occs(rawi, ws, st):
@@ -416,7 +449,21 @@ class Mushaf:
             ts = self._texts(rawi, s)
             if len(ts) > 1:
                 out[f"farsh:{s}"] = ts
+        fs = self._waqf_forms(rawi, ref, stop)
+        if len(fs) > 1:
+            out["waqf"] = {lab: ["mushaf_data.waqf"] for lab, _ in fs}
         return out
+
+    def _waqf_forms(self, rawi: str, ref: str, stop: bool | None) -> list[tuple[str, str]]:
+        """The waqf forms (mushaf_data.waqf.forms) of the span's stop word in the default reading; [] where there is none
+        to choose (not a rāwī of the waqf chapter, no stop, a farsh word with no text)."""
+        if rawi not in WAQF_RAWI:
+            return []
+        sl, ws, st, sub, _, occs, avail = self._prepare(rawi, ref, stop, {})
+        if st is None or sub.get(st, ("", ""))[1] == "none":
+            return []
+        t = apply(ws, occs, self._resolve(rawi, {}, occs, avail)).get(st)
+        return waqf_forms(t, rawi) if t else []
 
     def count(self, rawi: str, ref: str, stop: bool | None = None, limit: int = 200_000) -> dict:
         """How many readings the span's choices make: the product, and after taḥrīr when small enough
@@ -505,7 +552,11 @@ class Mushaf:
             if w.stop and rawi in WAQF_RAWI and w.text:
                 fs = waqf_forms(w.text, rawi)
                 if fs:
+                    if "waqf" in choice and choice["waqf"] not in dict(fs):
+                        raise ValueError(f"{rawi} has no waqf {choice['waqf']!r} at {s}; has {[f[0] for f in fs]}")
                     pick = next((f for f in fs if f[0] == choice.get("waqf")), fs[0])
+                    if marks and pick[1] != w.text:
+                        _remap(out + [w], s, clusters(w.text), clusters(pick[1]))
                     w.waqf, w.text = pick
             out.append(w)
         if not allowed(rawi, ch, self.constraints):

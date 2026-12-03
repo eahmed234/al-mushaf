@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-03 (ya_idafa 15:49:3 fixed in an audited thaw, guard 1 run by the auditor: 1-13 0 words changed; before that batch 4: sūrahs 14-15 under the freeze, committed daba7b6; before that the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-03 (the API thaw for rendering: place-fixed wujūh as their own choice, `Rule.at` at a waqf form, `waqf` in `choices()`, Upper half; before that ya_idafa 15:49:3 fixed in an audited thaw, guard 1 run by the auditor: 1-13 0 words changed; before that batch 4: sūrahs 14-15 under the freeze, committed daba7b6; before that the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -1126,7 +1126,22 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   idghām kabīr; Ibn Dhakwān p3 زاد); `waqf` is not listed by `choices()`; a constraint binds only where all its
   categories occur, so a choice can pass one page and be refused on the next; listed keys without labels
   (`imala_listed`, `ya_zaida_listed`, waqf forms).
-- **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+- **API thaw (2026-12-03, Eisa's approval; audited):** three fixes in `mushaf_data/api.py`, tests `tests/test_thaw_api.py`.
+  (A) a `data/place_wujuh` word whose wujūh differ from the category's elsewhere is its own choice `cat@slot`
+  (`idgham_kabir@2:20:17` Ruways, `imala_zad@2:10:4` Ibn Dhakwān), so its wujūh no longer reach the span's other places nor
+  theirs it; (B) `Rule.at` of a stop word is mapped onto its waqf form (no live case today: a contract); (C) `choices()`
+  lists `waqf` (the default reading's forms at the stop word, where >1) and `read()` refuses an unknown label
+  (`render/pack.py` takes it from `choices()`; the client still reads an unknown label as the first form). Proof: golden
+  before / after, 11 differences, all (A), none unexplained (`build/thaw_api_diff.md`); no default reading changed; the only
+  new texts are Ruways's idghām at 2:20:17-18 under its choice (guard 1's 2 words). checks.api 1-15 272,894 / 273,140, open 0;
+  399 tests; packs rebuilt and proven; `npm test` 27. Problems `place_wujuh_leaks_to_span`, `rule_at_before_waqf_form`,
+  `waqf_not_in_choices` fixed. **Moved out of the engine, to do in `render/` / `web/`:** a global choice checked against all
+  of the rāwī's constraints at once (not page by page); labels for `imala_listed`, `ya_zaida_listed`, the waqf forms. The
+  `waqf` choice cites `mushaf_data.waqf`, not a page: give it the chapter's pages. **Found by the auditor, not fixed (lower
+  half, check on the page and KFGQPC first):** وَزَادَهُۥ 2:247:31 gets no `imala_zad` for anyone (Khalaf, Khallād, Ibn Dhakwān):
+  the ṣilah's small wāw is its own cluster, so the skeleton is not `زاده` and `WORD_IMALA`'s pattern misses it (wafi 150-151);
+  the same would hold for any listed past verb ending in هُۥ / هِۦ.
+- **Next:** schema 2 of the page view with the constraint check and labels above; feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
 ## Waits on Eisa
