@@ -230,3 +230,19 @@
     second hamzah in إسرائيل and كأين (idah 112) had been filtered out of the engine's vocabulary (50 places, 1-13 included). Still not
     carried: idah 112's tawassuṭ and qaṣr of the madd before that eased hamzah (no engine category for a madd before an altered hamzah).
 
+
+- id: ya_idafa_hijr_anni_unplaced
+  status: open
+  category: ya_idafa
+  slots: ['15:49:3']
+  ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
+  engine: >-
+    أَنِّيٓ 15:49:3 (نَبِّئۡ عِبَادِيٓ أَنِّيٓ أَنَا) is read with the yāʾ sākinah for every rāwī. data/usul/ya_idafa.yaml's entry «ربي أحسن»
+    (case «yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah», wafi 303, 305 among its cites) names 15:49:3 in its `note` but its `places`
+    stop at 15:49:2, so the case never reaches the word; at 15:49:2 (عِبَادِيَ) the same entry gives fatḥ to the eight ruwāt listed here.
+  page: >-
+    wafi 305 «ياءات الإضافة : نبيء عبادى أنى أنا الغفور الرحيم»: both yāʾāt of the āyah are yāʾāt al-iḍāfah before a hamzah maftūḥah.
+    KFGQPC's Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī and al-Sūsī print أَنِّيَ (fatḥ); its Ḥafṣ and Shuʿbah print the sukūn. The Durrah
+    ruwāt are listed as the entry gives them at 15:49:2 (Abū Jaʿfar fatḥ); not read on an al-Īḍāḥ page here.
+  cite: [wafi 305, KFGQPC 15:49]
+  found: "batch 4 (sūrahs 14-15), 2026-12-03, by the freeze (a letter differs, no farsh place; checks.api 15:49:3, six ruwāt)"

@@ -560,7 +560,10 @@ UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"},
          **{(b, p, k): {"12:32:4"} for b, p in (("wafi", 239), ("idah", 227)) for k in ("مت", "متن", "متم")},
          # batch 3: wafi 224's أكله (Abū ʿAmr ḍamm) is the word without the feminine pronoun; أُكُلُهَا 13:35 is wafi 223's أكلها
          # (ahl samā iskān), which KFGQPC's Dūrī and Sūsī and al-Budūr 171 confirm
-         ("wafi", 224, "مختلفكله"): {"13:35:10"}}
+         ("wafi", 224, "مختلفكله"): {"13:35:10"},
+         # batch 4 (2026-12-03): the «الميت» / «ميت» rows (wafi 232 «حيث وقع»; idah 204 Yaʿqūb, idah 205 Abū Jaʿfar and Yaʿqūb)
+         # reached وَمَا هُوَ بِمَيِّتٖ 14:17:12; wafi 232 excepts it by name: «وما لم يمت للكل جاء مثقلا … نحو: وما هو بميت»
+         **{(b, p, k): {"14:17:12"} for b, p, k in (("wafi", 232, "لميت"), ("idah", 204, "لميت"), ("idah", 205, "ميت"))}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);

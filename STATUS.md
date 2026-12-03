@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-03 (batch 4: sūrahs 14-15 under the freeze, uncommitted; before that the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -183,6 +183,53 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Where we are (2026-12-02)
 
+- **Batch 4: sūrahs 14-15 (Ibrāhīm, al-Ḥijr) under the freeze, no `--thaw` (2026-12-03, uncommitted for the auditor; notes:
+  side-session notes `batch4.md`).** By Next steps 2. Pages: wafi 301-305 (301 إبراهيم, 303 الحجر, 305 النحل); idah 287-290 (one
+  chapter «ومن سورة إبراهيم إلى سورة الكهف» from 287, al-Ḥijr's sub-heading on 289, al-Naḥl's on 290); `farsh_class.CHAPTERS` 014-015.
+  Three Sonnet readers (wafi 302-303, 304-305; idah 288-290), one writer (18 cases), one al-Budūr reader (22 places). data/farsh_books
+  014: 20 places, 015: 22; text cases 917 in all (14-15: k873-k917, 18 written, 27 filled), 0 problems, 1 new `wanted` (k892, Hishām's
+  أفئدة with the yāʾ: wafi 303 says «ياء ساكنة بعد الهمزة المكسورة», no spelling).
+  - **Results:** KFGQPC 14-15 **11,846 / 11,868; of the 22 that differ 16 explained, 6 open, all 6 the documented problem
+    `ya_idafa_hijr_anni_unplaced`** (أنّي 15:49:3, six ruwāt); 4 unaligned (Qālūn's and al-Sūsī's verse division in al-Ḥijr). 1-13
+    unchanged: 261,042 / 261,272, open 0. Coverage of wafi 301-305 and idah 287-290 open 0 (batch 3's pages still 0). Pilot: both state 27
+    places; pairs agree 210, agree_inferred 266, aspect 2, differ 20, maybe 12; only the footnotes 5, only the books 22. Guard 1 (1-13
+    against HEAD): 0 words changed; guard 2: 0; guard 3 on 14-15: 0 of every kind. `checks.usul_debt` 14-15: open 0, unread 0 (was 4:
+    فأسر 15:65 for Nāfiʿ's and Ibn Kathīr's ruwāt, closed as farsh by wafi 292's rows, which name al-Ḥijr), "a letter differs, no farsh
+    place" 6 (the documented problem). Frozen set unchanged against adf0add (`python3 -m pipeline.usul_freeze --base adf0add`). Tests 349 OK.
+    Listed rows pending for 14-15 applied by combine (wafi 234 نبشرك بغلام 15:53; idah 232 فاصدع 15:94; idah 212 سبلنا 14:12); neither
+    sūrah has a repeated-istifhām pair.
+  - **Farsh fixes from the page** (rows in pipeline/out with a `note`; `UNPIN` in pipeline/farsh_books.py): **ما ننزل الملائكة 15:8**: wafi
+    303's prose names Ḥafṣ alone for the nūn, but its verse's codes «عن شائد» are ع Ḥafṣ and ش Ḥamzah and al-Kisāʾī (wafi 25 «وذو النقط شين
+    للكسائي وحمزة») and the prose's «مع القارئين بالنون» is plural: Ḥamzah's and al-Kisāʾī's ruwāt moved to Ḥafṣ's row (Khalaf al-ʿĀshir
+    follows as his aṣl); al-Budūr 175 «قرأ حفص والأخوان وخلف بنونين … ونصب الملائكة» agrees. The reader had no rows for الملائكة (15:8:3,
+    rafʿ / naṣb: KFGQPC's six showed it): added from the same quotes, and wafi 304's repeat of Shuʿbah's ما تنزل became his rafʿ row.
+    **بميت 14:17:12**: the «الميت» / «ميت» rows (wafi 232, idah 204, 205) reached وما هو بميت, which wafi 232 excepts by name («وما لم يمت للكل
+    جاء مثقلا … نحو: وما هو بميت»): unpinned. The ليضلوا fatḥ rows moved from p302's file to p303's (their sentence is wafi 303's first
+    line). Texts fixed here: k890 خلال 14:31 (Ibn Kathīr's and Abū ʿAmr's خِلَٰلَ: the writer's note said fatḥah, the text had none) and
+    k909 تبشرون 15:54 (al-Bazzī's and Qunbul's تُبَشِّرُوٓنِّ with the maddah before the doubled nūn, as k273 writes وَٱلَّذَآنِّ).
+  - **Explained (data/kfgqpc_explained.yaml), +7 words, all existing groups:** `kfgqpc_muqattaat` الٓر 14:1, 15:1 (Qālūn, Warsh);
+    `kfgqpc_tokens` al-Sūsī's split أَوَلَمۡ 14:44, 15:70; `kfgqpc_susi_sura_end_idgham` ٱلۡأَلۡبَٰبِ 14:52 (Ibrāhīm's last word into the
+    basmalah, as 13:43); `kfgqpc_missing_vowel` al-Sūsī's مِّن اَ۬لنَّاسِ 14:36 (the same print has مِّنَ اَ۬لنَّاسِ at 14:37).
+    data/coverage_explained.yaml: 2 items (wafi 304's «قرأ ابن كثير بتشديد نون» restated by the next statement's summary; wafi 305's running
+    head, al-Ḥijr's yāʾāt list and al-Naḥl's heading).
+  - **al-Budūr:** 22 places; 19 confirm the books, 2 not found (وهو 14:4 and بيوتا 15:82: al-Budūr states them only at the word's earlier
+    places, budur 40, 99, 119, as the books' «حيث وقع» rows), 1 sorted "to Eisa" that is not a disagreement: **جزء 15:44** (budur 176:
+    Abū Jaʿfar «بحذف الهمزة وتشديد الزاى»). The books give it in al-Īḍāḥ's uṣūl (idah 110 «جُزْءٌ مَّقْسُومٌ في الحجر [٤٤]»), carried by
+    data/usul/hamz_mufrad.yaml, and the engine reads جُزّٞ for both ruwāt; the sorter compares the farsh option only. Books, footnote,
+    al-Budūr and the engine agree; nothing for Eisa. Unlike batch 3, no al-Budūr verdict found an error in the table.
+  - **Uṣūl problem documented instead of fixed (1; the file has 14):** `ya_idafa_hijr_anni_unplaced`: data/usul/ya_idafa.yaml's entry «ربي
+    أحسن» (yāʾ al-iḍāfah before a hamzah maftūḥah) lists 15:49:3 in its `note` but its `places` stop at 15:49:2, so أَنِّيٓ is read sākin
+    for all; wafi 305 lists «نبيء عبادى أنى أنا» among al-Ḥijr's yāʾāt; KFGQPC's Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī, al-Sūsī print
+    أَنِّيَ. Found by the freeze ("a letter differs, no farsh place"). Fix (a thaw): add the place.
+  - **Judgement calls:** (1) ما ننزل: the verse's codes and al-Budūr over the prose's single name (above). (2) Ruways's الله 14:2 (rafʿ
+    at the start, khafḍ in waṣl, idah 287): the text is the waṣl reading, the start's rafʿ in the note (k874), as al-Budūr 171 puts it.
+    (3) Hishām's أفئدة: two texts by khulf, the yāʾ form composed and marked `wanted`.
+  - **Questions for Eisa:** none.
+  - **Timings (wall, s):** readers 76, 71, 130 in parallel; writer 110; al-Budūr reader 167. The batch's own runs: first half 126, 81, 81
+    (validate 0.1, combine 16.5, gate 5.7, text 0.7, guard 1 46.8, guard 2 3.7, freeze debt 6.8); second half 102, 94, 138 (the last:
+    text check 6.4, coverage 6.5, pilot 6.6, KFGQPC batch 15.4, KFGQPC 1-13 39.6, guard 1 51.7, guard 3 2.5, freeze checks 4.4). Tests 112.
+    Sonnet: readers 249,843 tokens, writer 92,085, al-Budūr 112,151: **454,079 tokens** (batch 3: 516,345). The session from 02:45 to
+    03:10: **about 25 minutes** (batch 3: about 45).
 - **The verification cycle made fast (2026-12-03; an engine refactor under an audited thaw, no reading changed; uncommitted for the
   auditor; notes: side-session notes `fast-verify.md`).** Eisa: a full verification after an uṣūl fix took about 20 minutes; fixed in
   the algorithm, in Python (no C++, no new dependency, no table in data/ touched, no qirāʾāt fact added or changed).

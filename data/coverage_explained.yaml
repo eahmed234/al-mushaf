@@ -1475,3 +1475,19 @@
   at: null
   n: null
   reason: 'the heading «باب فرش حروف سورة إبراهيم» (the OCR reads the chapter number 42 as a verse number) and Ibrāhīm''s first verses, whose prose begins on wafi 302: sūrah 14, a later batch (batch 3)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 303
+  verse: 1
+  at: 304
+  n: 6
+  reason: 'فبم تبشرون: «قرأ ابن كثير بتشديد نون» is restated by the next statement''s summary («فتكون قراءة ابن كثير بكسر النون وتشديدها …»), whose rows (wafi 304) hold it (batch 4)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 305
+  verse: 44
+  at: null
+  n: null
+  reason: 'the running head «باب فرش حروف سورة النحل» (the OCR reads the chapter number 44 as a verse number), al-Ḥijr''s yāʾāt al-iḍāfah list («ياءات الإضافة : نبيء عبادى أنى أنا …»: their own table, not rows) and al-Naḥl''s heading (batch 4)'
