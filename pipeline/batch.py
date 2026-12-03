@@ -25,6 +25,12 @@ After the writers (`--after`):
                  (`--base`, default HEAD), each change with the file that caused it; (2) every changed entry of data/usul; (3, after
                  the writers) the batch's farsh texts against the engine's uṣūl (restates / contradicts / double). The KFGQPC
                  check's small wāw / yāʾ (guard 4) is in `checks.api`'s own line.
+  8. freeze    the uṣūl freeze (`pipeline.usul_freeze`, Eisa 2026-12-02), both halves: the batch refuses to start when a
+                 frozen file (data/usul, the engine, the table builders: `usul_freeze.FROZEN`) differs from `--base`, and
+                 stops at the end (exit 3, the report's "uṣūl freeze" section) when guard 1 finds a changed word of the
+                 frozen sūrahs, or `checks.usul_debt` an open uṣūl-only row of the batch's sūrahs (after the writers also an
+                 unread one, or an open guard-3 finding) that data/usul_problems.yaml does not document. `--thaw "reason"`
+                 is the only way past: for the orchestrator's audited fixes, printed loudly, recorded in the report.
 Report: build/batch_SSS.md and .json (stage wall times, counts, the short lists); `--after` adds to the same report.
 """
 from __future__ import annotations
@@ -178,6 +184,29 @@ def budur(suras: list[int], rep: dict) -> None:
     rep["budur_counts"] = {k: len(srt[k]) for k in ("confirmed", "to_eisa", "usul", "to_auditor", "no_difference")}
 
 
+def freeze(suras: list[int], base: str, rep: dict, after: bool, thaw: str | None) -> None:
+    """The uṣūl freeze's end-of-half verdict (pipeline.usul_freeze): the frozen files again, guard 1's changed words,
+    checks.usul_debt on the batch's sūrahs, guard 3's open findings, each set against data/usul_problems.yaml."""
+    from checks.usul_debt import split
+    from . import usul_freeze as uf
+    from .usul_problems import load, validate
+    timer = Timer(rep)
+    with timer("freeze debt"):
+        rows = uf.debt_rows(suras)
+        sp = split(rows)
+        rep["usul_debt"] = {k: len(v) for k, v in sp.items()}
+    probs = load()
+    bad = validate(probs)
+    v = uf.verdict(frozen_changed=uf.changed(base), frozen_words=rep.get("guard_frozen_words"), debt=sp,
+                   farsh=rep.get("guard_farsh"), after=after, problems=probs)
+    if bad:
+        v["stop"].append(f"data/usul_problems.yaml is not well formed: {'; '.join(bad[:5])}")
+    if "guard_frozen" not in rep:
+        v["complete"] = False
+    v["problems_met"] = sorted({r["problem"] for r in v["documented"]})
+    rep["freeze"] = {**v, "thaw": thaw, "base": base}
+
+
 def guards(suras: list[int], frozen_suras: list[int], base: str, rep: dict, farsh: bool) -> None:
     """The uṣūl guards (pipeline.usul_guard): what changed in the frozen sūrahs and in data/usul, and (after the writers) the
     batch's farsh texts against the engine's uṣūl."""
@@ -239,6 +268,12 @@ def report(rep: dict) -> str:
     for k in ("text_check", "text_build", "coverage", "pilot", "kfgqpc_batch", "kfgqpc_frozen"):
         if k in rep:
             L += [f"## {k}", "", "```", json.dumps(rep[k], ensure_ascii=False, indent=1), "```", ""]
+    if "freeze" in rep:
+        from .usul_freeze import report as freport
+        from .usul_problems import load, section
+        L += ["## The uṣūl freeze (pipeline.usul_freeze)", "", freport(rep["freeze"], rep["freeze"].get("thaw")),
+              "checks.usul_debt on the batch's sūrahs: " + ", ".join(f"{k} {v}" for k, v in rep.get("usul_debt", {}).items()), "",
+              section(load(), set(rep["freeze"].get("problems_met") or [])), section(load())]
     if any(k in rep for k in ("guard_frozen", "guard_usul", "guard_farsh")):
         from .usul_guard import report as greport
         fr = rep.get("guard_frozen")
@@ -255,8 +290,20 @@ def main():
     ap.add_argument("--after", action="store_true", help="the writers are done: text check, build, the checks")
     ap.add_argument("--frozen", default="", help="sūrahs whose every word must not change (default: 1 to the batch's first less one)")
     ap.add_argument("--base", default="HEAD", help="the git revision the frozen sūrahs and data/usul are compared with")
-    ap.add_argument("--no-guards", action="store_true", help="skip the uṣūl guards (a quick rerun while fixing rows)")
+    ap.add_argument("--no-guards", action="store_true", help="skip guards 1-3 (a quick rerun while fixing rows; the frozen files "
+                    "and checks.usul_debt still run, and the run is marked incomplete)")
+    ap.add_argument("--thaw", default=None, metavar="REASON", help="let the run past the uṣūl freeze (the orchestrator's audited "
+                    "fixes only): printed loudly and recorded in the report")
     a = ap.parse_args()
+    from . import usul_freeze as uf
+    if a.thaw is not None and not a.thaw.strip():
+        sys.exit("--thaw needs a reason")
+    ch = uf.changed(a.base)
+    if a.thaw:
+        print(uf.thaw_message(a.thaw, ch), flush=True)
+    elif ch:
+        print(uf.refuse_message(ch, a.base), file=sys.stderr)
+        sys.exit(2)
     from .gate import chapter_pages
     cw, ci = chapter_pages(a.surah)
     wafi, idah = _range(a.wafi) or cw, _range(a.idah) or ci
@@ -270,11 +317,24 @@ def main():
     rep.update({"surahs": a.surah, "wafi": [wafi[0], wafi[-1]] if wafi else [], "idah": [idah[0], idah[-1]] if idah else [],
                 "frozen": frozen, "base": a.base})
     (after if a.after else before)(a.surah, wafi, idah, rep)
-    if not a.no_guards and not rep.get("readers_needed") and not (a.after and "text_build" not in rep):
+    for k in ("guard_frozen", "guard_frozen_words", "guard_usul", "guard_farsh", "freeze", "usul_debt"):
+        rep.pop(k, None)  # this half's guards and verdict only (the first half's are not carried into --after)
+    ran = not rep.get("readers_needed") and not (a.after and "text_build" not in rep)
+    if ran and not a.no_guards:
         guards(a.surah, frozen, a.base, rep, farsh=a.after)
+    if ran:
+        freeze(a.surah, a.base, rep, a.after, a.thaw)
     js.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     (BUILD / f"batch_{label}.md").write_text(report(rep), encoding="utf-8")
     print(f"report: {BUILD / f'batch_{label}.md'}")
+    stop = (rep.get("freeze") or {}).get("stop")
+    if stop and a.thaw:
+        print(uf.thaw_message(a.thaw, ch) + "!!! the freeze would have stopped this run: " + "; ".join(stop), flush=True)
+    elif stop:
+        print("\nSTOPPED by the uṣūl freeze: " + "; ".join(stop) + f"\nSee the report's section \"The uṣūl freeze\" "
+              f"({BUILD / f'batch_{label}.md'}). Fix the farsh, or write each uṣūl problem in data/usul_problems.yaml "
+              "(python3 -m pipeline.usul_problems), and rerun. Do not go on to the next step.", file=sys.stderr)
+        sys.exit(3)
 
 
 if __name__ == "__main__":

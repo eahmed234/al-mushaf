@@ -1,0 +1,185 @@
+# Documented uṣūl problems (Eisa, 2026-12-02: the uṣūl are frozen during a farsh batch; a problem a batch meets is written here
+# instead of fixed). Reader and fields: `python3 -m pipeline.usul_problems` (pipeline/usul_problems.py). An open or ruled entry
+# covers its (rāwī, slot) pairs, so an uṣūl-only difference there does not stop `pipeline.batch`; a fixed one covers nothing.
+# Seeded 2026-12-02 from what STATUS.md listed as known and unfixed, each checked against the engine's reading that day.
+
+- id: jaa_al_ishba_spelling
+  status: open
+  category: hamzatayn_kalimatayn_muttafiq
+  slots: ['15:61:2', '15:61:3', '54:41:2', '54:41:3']
+  ruwat: [warsh, qunbul]
+  engine: >-
+    Three wujūh in the page's order: tas-hīl of the second hamzah (default), the ibdāl with qaṣr (one alif dropped), the ibdāl with
+    ishbāʿ (wajh ibdal_thaniya_ishba); the ishbāʿ's text is written with a maddah on the alif.
+  page: >-
+    wafi 94 gives the three wujūh (the ibdāl's first: «حذف إحدى الألفين … يتعين القصر»). No print to check the ishbāʿ's spelling
+    against: KFGQPC's Warsh and Qunbul print the default.
+  cite: [wafi 94, STATUS 2026-12-02 uṣūl leftovers 7c and "Left"]
+  found: the uṣūl debt's audit, 2026-12-02 (STATUS "After cc10dfa … Left")
+
+- id: idgham_saghir_akhadhat_feminine
+  status: open
+  category: idgham_saghir
+  slots: ['4:153:20', '7:78:1', '7:91:1', '7:155:8', '10:24:19', '11:94:11', '15:73:1', '15:83:1', '19:17:1', '23:41:1', '29:37:2',
+          '29:41:10', '41:17:8', '51:44:5']
+  ruwat: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+          ibn_jammaz, rawh, ishaq, idris]
+  engine: >-
+    The named entry «أخذت، أخذتم، اتخذت …» (idghām of the dhāl into the tāʾ) is anchored also on the feminine verb أَخَذَتۡ / ٱتَّخَذَتۡ
+    (the tāʾ of the feminine, not the pronoun); the transform changes no letter there, but the rule shows in the word's `rules`.
+  page: >-
+    wafi 137, idah 131-132 state the idghām in the verb with the pronoun's tāʾ (أخذتم، اتخذت); no page puts the feminine tāʾ in it.
+  cite: [wafi 137, idah 131, idah 132, STATUS 2026-12-02 batch 2 "Left"]
+  found: batch 2 (sūrahs 10-11), 2026-12-02
+
+- id: warsh_alan_badal_lengths
+  status: open
+  category: badal
+  slots: ['10:51:7', '10:91:1']
+  ruwat: [warsh]
+  engine: >-
+    No badal is detected after the naql in ءَآلۡـَٰٔنَ, so Warsh reads qaṣr there in effect (text-invisible: the text is the same).
+  page: >-
+    wafi 77 gives Warsh the badal's general three lengths in آلآن (the listed entry was retired as having no effect, which is not
+    so for the length).
+  cite: [wafi 77, STATUS 2026-12-02 batch 2 audit fix "Carried elsewhere or no effect"]
+  found: batch 2's audit (listed entries with no places), 2026-12-02
+
+- id: idgham_kabir_list_misses
+  status: open
+  category: idgham_kabir
+  slots: ['6:71:32', '7:59:12', '7:200:3', '7:201:7', '13:37:11', '18:73:2', '24:13:11', '24:15:14', '39:23:33', '40:3:9', '41:50:5',
+          '42:5:15']
+  ruwat: [susi]
+  engine: The engine does not merge at these 12 places (iẓhār for al-Sūsī).
+  page: >-
+    al-Budūr's «المدغم» lists (budur 105, 119, 128, 172, 195, 222, 276, 279, 286) tie a listed place to these slots; the list words there
+    are garbled or stray phrases of the notes (هدى الله دو، من الشيطان تزيع، القول لا إله إلا هو …), so the misses are thought to be the
+    OCR's, not the engine's. Not checked on the page images.
+  cite: [budur 105, budur 119, budur 128, budur 172, budur 195, budur 222, budur 276, budur 279, budur 286, build/mudgham_check.md]
+  found: "checks.mudgham, 2026-12-01 (STATUS, Waits on Eisa, al-Sūsī's idghām kabīr)"
+
+- id: ya_idafa_misanchored_places_stored
+  status: open
+  category: ya_idafa
+  slots: []
+  ruwat: [all]
+  engine: >-
+    data/usul/ya_idafa.yaml's listed entries still store 213 places whose Ḥafṣ word does not end in a yāʾ (the quoted neighbour words:
+    خلقنا for «خلقني», أنظر for «أرني أنظر» …); the engine ignores them (a yāʾ al-iḍāfah place must end in a yāʾ), so no reading changes.
+  page: >-
+    The entries' own pages (wafi 185-192, idah 161-169) name the yāʾ word; the neighbour is context.
+  cite: [wafi 185, wafi 192, idah 161, idah 169, STATUS 2026-12-02 batch 2 "Left"]
+  found: batch 2, 2026-12-02; counted again 2026-12-02 (batch 3)
+  note: no slots, so it covers nothing; a hygiene fix for the orchestrator.
+
+# --- met by batch 3 (sūrahs 12-13), 2026-12-02 ---
+
+- id: hadhf_damm_listed_not_applied
+  status: open
+  category: hadhf_damm
+  slots: ['9:120:32', '12:29:10', '12:31:8', '12:91:9', '12:97:8', '15:95:3', '18:31:21', '28:8:13', '33:27:7', '38:51:1', '48:25:21',
+          '52:20:1', '55:54:1', '55:76:1', '56:16:1', '56:72:6', '76:13:1']
+  ruwat: [ibn_wardan, ibn_jammaz]
+  engine: >-
+    The engine detects Abū Jaʿfar's ḥadhf only for a maḍmūmah hamzah after a kasrah (مُسۡتَهۡزِءُونَ, mushaf_data/usul.py, idah 110);
+    data/usul/hadhf_damm.yaml's other listed entries are placed but never applied, so at these 17 places Ibn Wardān and Ibn Jammāz
+    keep the hamzah: مُتَّكَـٔٗا 12:31:8, خَٰطِـِٔينَ 12:29:10, 12:91:9, 12:97:8, مُتَّكِـِٔينَ, ٱلۡمُسۡتَهۡزِءِينَ 15:95, يَطَـُٔونَ 9:120:32
+    (a frozen sūrah), تَطَـُٔوهَا …
+  page: >-
+    idah 108 gives Abū Jaʿfar the ḥadhf in the maḍmūmah after a fatḥah (يطئون، تطئوها، تطئوهم) and in متكأ (maftūḥah after a
+    fatḥah); idah 109 in the maksūrah after a kasrah (خاطئين، متكئين، المستهزئين). al-Futūḥ v3 p93 fn 1 states it at 12:31:8
+    («بحذف الهمزة»), which is how batch 3's gate found it. KFGQPC does not print Abū Jaʿfar, so no check sees it.
+  cite: [idah 108, idah 109, idah 110, futuh v3 p93]
+  found: batch 3's gate (footnotes, possible lost farsh at 12:31:8), then every listed place read through the API, 2026-12-02
+
+- id: ya_zaida_raad_maab
+  status: open
+  category: ya_zaida
+  slots: ['13:36:25']
+  ruwat: [ruways, rawh]
+  engine: >-
+    مَـَٔابِ 13:36:25 is read without the yāʾ (no rule): the listed entry «وإليه متاب» (idah 175-176) reached 13:30 only.
+  page: >-
+    idah 176 «وفي الرعد أربعة: المتعال [٩]، وإليه متاب [٣٠]، فكيف كان عقاب [٣٢]، وإليه متاب [٣٦]»: the fourth is printed متاب but its
+    verse number is 36, which ends in مآب; idah 179 (the footnote's verse of Yaʿqūb's fifty-nine) has «مآبي متابي». al-Futūḥ v3 p167
+    fn 1 gives Ruways and Rawḥ «باثبات الياء في الحالين» at 13:36. So Yaʿqūb keeps the yāʾ in both states (مَـَٔابِي).
+  cite: [idah 176, idah 179, futuh v3 p167]
+  found: batch 3's gate (footnotes, possible lost farsh at 13:36:25), read on idah 176 and 179, 2026-12-02
+
+- id: hamzatayn_repeated_istifham_entries
+  status: open
+  category: hamzatayn
+  slots: ['29:41:9', '29:41:16']
+  ruwat: [ruways, rawh]
+  engine: >-
+    data/usul/hamzatayn.yaml has a case «repeated istifhām» (as_hafs, no transform for any rāwī) and three Durrah listed entries (idah
+    92-94): «العنكبوت» is anchored on the word ٱلۡعَنكَبُوتِ 29:41:9 and 29:41:16 (the sūrah's name, not the pair at 29:28-29), «النمل» and
+    the Wāqiʿah / Ṣāffāt entry are unplaced. Which clause carries the istifhām is read nowhere by the engine.
+  page: >-
+    al-Wāfī states the repeated istifhām in al-Raʿd's farsh (wafi 298-300: the eleven places, who reads khabar in the first or the
+    second); al-Īḍāḥ in its uṣūl (idah 92-94). Batch 3 takes wafi 298-300's rows as farsh (listed rows for the eleven places, applied
+    when each sūrah is built); the Durrah readers at 13:5 follow their aṣl (al-Īḍāḥ's farsh of al-Raʿd, idah 285, is silent). The
+    Durrah departures of idah 92-94 (al-Naml, al-ʿAnkabūt, al-Wāqiʿah, al-Ṣāffāt) need their places when those sūrahs are built, from
+    the table (moved to the farsh or placed) or the farsh: the orchestrator's call.
+  cite: [idah 92, idah 93, idah 94, wafi 298, wafi 299, wafi 300]
+  found: batch 3, reading wafi 299's rows against data/usul, 2026-12-02
+
+- id: ibdal_sakin_dhib_warsh
+  status: open
+  category: ibdal_sakin
+  slots: ['12:13:10', '12:14:4', '12:17:11']
+  ruwat: [warsh]
+  engine: >-
+    ٱلذِّئۡبُ keeps its hamzah for Warsh (ibdal_sakin_ayn = taḥqīq): the listed entry «الذئب» names only Abū l-Ḥārith, al-Dūrī ʿan
+    al-Kisāʾī, Isḥāq and Idrīs (al-Sūsī has it from his general case).
+  page: >-
+    wafi 102 «تابع ورش السوسي في إبدال الهمزة التى هى عين الكلمة فى هذه الألفاظ: بئر … بئس … الذئب وهو في ثلاثة مواضع في سورة
+    يوسف … وتابع الكسائي السوسي فى إبدال همز الذئب»: Warsh reads ٱلذِّيبُ (the engine has his بئس, wafi 102). KFGQPC's Warsh prints
+    اُ۬لذِّيبُ at all three.
+  cite: [wafi 102, 'KFGQPC Warsh 12:13, 12:14, 12:17']
+  found: batch 3's KFGQPC check on 12-13 (counted as farsh-like by checks.usul_debt, since a letter changes), read on wafi 102, 2026-12-02
+
+- id: imala_ruya_abu_amr
+  status: open
+  category: imala
+  slots: ['12:5:5', '12:43:20', '12:43:23', '12:100:12']
+  ruwat: [duri_abuamr, susi]
+  engine: >-
+    رُءۡيَاكَ، رُءۡيَٰيَ، لِلرُّءۡيَا: fatḥ for al-Dūrī and al-Sūsī (imala_listed = fath: the entry «رؤياى، الرؤيا …» of al-Kisāʾī's
+    words, wafi 144-145, gives the others fatḥ by default).
+  page: >-
+    KFGQPC's Dūrī and Sūsī print U+06ED on the yāʾ (رُءۡيٰۭيَ، رُۥيۭاكَ), the mark their prints put on Abū ʿAmr's taqlīl (مُوسۭيٰ، اِ۬لدُّنۡيۭا,
+    600 words). wafi 150 lists الرؤيا among the fuʿlā words (with الدنيا، موسى); whether wafi 148-150 give it Abū ʿAmr's fuʿlā taqlīl
+    was not read here. The same words outside Yūsuf (17:60, 37:105, 48:27) are not listed.
+  cite: [wafi 144, wafi 145, wafi 150, 'KFGQPC Dūrī and Sūsī 12:5, 12:43, 12:100']
+  found: "batch 3's KFGQPC check on 12-13 (farsh-like in checks.usul_debt, since al-Sūsī's wāw changes a letter), 2026-12-02"
+
+- id: imala_mizjah_warsh
+  status: open
+  category: imala
+  slots: ['12:88:12']
+  ruwat: [warsh]
+  engine: >-
+    مُّزۡجَىٰةٖ: no imālah case is found in the word (its alif is written ى before the tāʾ marbūṭah), so Warsh has fatḥ only.
+  page: >-
+    budur 167 «ومزجاة وألقاه وآوى بالإمالة للأصحاب والتقليل لورش بخلف عنه»: Warsh fatḥ and taqlīl, as his dhawāt al-yāʾ. KFGQPC's Warsh
+    prints the taqlīl (مُّزْج۪يٰةٖ). al-Wāfī's search finds no page naming the word (OCR); Ḥamzah's and al-Kisāʾī's imālah here is not
+    checked by any print.
+  cite: [budur 167, KFGQPC Warsh 12:88]
+  found: batch 3's KFGQPC check on 12-13, 2026-12-02
+
+- id: hamzatayn_single_hamza_not_applied
+  status: open
+  category: hamzatayn
+  slots: ['12:90:2']
+  ruwat: [ibn_wardan, ibn_jammaz]
+  engine: >-
+    data/usul/hamzatayn.yaml's listed entry «أعنك لأنت يوسف» gives Abū Jaʿfar single_hamza (idah 90), but at 12:90:2 the general
+    detector (hamzatayn_maksurah, tas-hīl with idkhāl) applies instead; the engine's single_hamza only labels words that already have one
+    hamzah (أذهبتم 46:20, آمنتم), it drops no letter.
+  page: >-
+    idah 90 «قرأ بهمزة واحدة على الإخبار في: أئنك لأنت يوسف كابن كثير». Batch 3 gives him the khabar as farsh (an EXTRA row from idah 90 beside
+    wafi 296's row for Ibn Kathīr; al-Budūr 166 and al-Futūḥ's footnote agree), so his reading is right; the table's entry restates it.
+  cite: [idah 90, budur 166, wafi 296]
+  found: batch 3's al-Budūr reader (12:90:2, footnote against the books' aṣl fill), 2026-12-02

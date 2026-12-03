@@ -487,6 +487,9 @@ YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
 RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
 # wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
+         # batch 3: wafi 223 «لفظ أكل إذا كان مضافا لضمير المؤنث حيث وقع … أكلها دائم» (13:35) and idah 210's أكلها: the noun with
+         # the feminine pronoun in any case ending (the rows' quoted «فآتت أكلها» had kept them to 2:265); keyed by sūrah, as below
+         **{(b, p, k, 13): re.compile("^(?:[وف]َ)?أُكُل[َُِ]هَا") for b, p, k in (("wafi", 223, "فتتكله"), ("idah", 210, "كله"))},
          # wafi 221: every muḍāriʿ of المضاعفة, active or passive, naming Hūd's (11:20 يُضَٰعَفُ), with a
          # pronoun or without (batch 2: the row had reached the active forms only)
          ("wafi", 221, "يضعف"): re.compile("^(?:[وف]َ)?يُضَٰع[َِ]ف"),
@@ -551,13 +554,26 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
 # as Ḥafṣ's letters); the bare key نبي matched it.
 UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"},
          # wafi 245 excepts the first المحصنات (وَٱلۡمُحۡصَنَٰتُ مِنَ ٱلنِّسَآءِ 4:24) from al-Kisāʾī's kasr; its own "here" row places it
-         ("wafi", 245, "محصنتغيرمسفحت"): {"4:24:1"}}
+         ("wafi", 245, "محصنتغيرمسفحت"): {"4:24:1"},
+         # batch 3 (2026-12-02): wafi 239 / idah 227's مِتُّم، مِتۡنَا، مِتُّ (the verb of death, «حيث وقع») reached لُمۡتُنَّنِي 12:32:4 (the
+         # verb of blame, لام يلوم), whose mīm no page names; KFGQPC's eight print it as Ḥafṣ
+         **{(b, p, k): {"12:32:4"} for b, p in (("wafi", 239), ("idah", 227)) for k in ("مت", "متن", "متم")},
+         # batch 3: wafi 224's أكله (Abū ʿAmr ḍamm) is the word without the feminine pronoun; أُكُلُهَا 13:35 is wafi 223's أكلها
+         # (ahl samā iskān), which KFGQPC's Dūrī and Sūsī and al-Budūr 171 confirm
+         ("wafi", 224, "مختلفكله"): {"13:35:10"}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);
 # wafi 216 "ليس البر أن تولوا" (2:177; 2:189's وَلَيۡسَ ٱلۡبِرُّ بِأَن has no ikhtilāf); wafi 240
 # "ولا يحسبن الذين كفروا، ولا يحسبن الذين يبخلون ... فيهما" (the row names the first only).
 PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
+        # batch 3 (2026-12-02): حاش لله «معاً … في موضعين من هذه السورة» (wafi 295), «في الموضعين [٣١، ٥١]» (idah 284); al-Raʿd's
+        # repeated istifhām for the Durrah (EXTRA, idah 94), the pair's first and second word
+        ("wafi", 295, ("حش", "لله")): ["12:31:23", "12:51:10"],
+        ("idah", 284, ("حش", "لله")): ["12:31:23", "12:51:10"],
+        ("idah", 94, ("ذ",)): ["13:5:5"],
+        ("idah", 94, ("ن",)): ["13:5:8"],
+        ("idah", 90, ("نك",)): ["12:90:2"],
         # batch 2 (2026-12-02), rows whose word Ḥafṣ spells otherwise: wafi 265 «وإن كثيرا ليضلون» with its site «في يونس»
         # (رَبَّنَا لِيُضِلُّواْ 10:88); wafi 287 «هنالك تتلو كل نفس» (Ḥafṣ تَبۡلُواْ 10:30); wafi 291 «فلا تسألن ما ليس لك به علم»
         # (تَسۡـَٔلۡنِ 11:46); idah 282 «عما تعملون … آخر هذه السورة» (11:123; its al-Naml site waits for sūrah 27)
@@ -683,6 +699,26 @@ EXTRA = [# idah 120-121: the imperative of السؤال after a wāw or a fāʾ,
          {"sura": 3, "ayah": 146, "word": "وكأين", "words": "وكأين", "where": "all", "sites": None,
           "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "قرأها كابن كثير", "condition": None,
           "quote": "قرأها كابن كثير", "book": "idah", "page": 112},
+         # al-Raʿd's repeated istifhām 13:5 for the Durrah (batch 3, 2026-12-02): al-Īḍāḥ states it in its uṣūl (idah 92-94), its farsh of
+         # al-Raʿd (idah 285) is silent, and the aṣl fill would give Abū Jaʿfar Nāfiʿ's and Yaʿqūb Abū ʿAmr's, which idah 94 departs
+         # from; Khalaf «يوافق أصله» (the aṣl fill). The table's own entries: data/usul_problems.yaml hamzatayn_repeated_istifham_entries
+         # 12:90 «أئنك لأنت يوسف» for Abū Jaʿfar (batch 3): idah 90 (al-Īḍāḥ's uṣūl) gives him the khabar «كابن كثير»; al-Īḍāḥ's farsh of
+         # Yūsuf is silent, so the aṣl fill had given him Nāfiʿ's istifhām (al-Budūr 166 and al-Futūḥ's footnote side with idah 90)
+         {"sura": 12, "ayah": 90, "word": "أئنك", "words": "أئنك", "where": "here", "sites": None,
+          "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "بهمزة واحدة على الإخبار", "condition": None,
+          "quote": "يعني المرموز له بالهمزة - وهو أبو جعفر - : قرأ بهمزة واحدة على", "book": "idah", "page": 90},
+         {"sura": 13, "ayah": 5, "word": "أإذا", "words": "أإذا", "where": "here", "sites": None,
+          "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "بالإخبار في الأول", "condition": None,
+          "quote": "أن أبا جعفر : يقرأ بالإخبار في الأول والاستفهام في الثاني في تسعة مواضع : الرعد", "book": "idah", "page": 94},
+         {"sura": 13, "ayah": 5, "word": "أإنا", "words": "أإنا", "where": "here", "sites": None,
+          "readers": ["ibn_wardan", "ibn_jammaz"], "khulf": [], "reading": "بالاستفهام في الثاني", "condition": None,
+          "quote": "أن أبا جعفر : يقرأ بالإخبار في الأول والاستفهام في الثاني في تسعة مواضع : الرعد", "book": "idah", "page": 94},
+         {"sura": 13, "ayah": 5, "word": "أإذا", "words": "أإذا", "where": "here", "sites": None,
+          "readers": ["ruways", "rawh"], "khulf": [], "reading": "بالاستفهام في الأول", "condition": None,
+          "quote": "وقرأ يعقوب : بالاستفهام في الأول والإخبار في الثاني في تسعة مواضع : موضع الرعد", "book": "idah", "page": 94},
+         {"sura": 13, "ayah": 5, "word": "أإنا", "words": "أإنا", "where": "here", "sites": None,
+          "readers": ["ruways", "rawh"], "khulf": [], "reading": "بالإخبار في الثاني", "condition": None,
+          "quote": "وقرأ يعقوب : بالاستفهام في الأول والإخبار في الثاني في تسعة مواضع : موضع الرعد", "book": "idah", "page": 94},
          # ها أنتم, from the Durrah's uṣūl chapter (2026-11-28; it was the aṣl fill's asl_differs at 3:66 /
          # 3:119: Abū Jaʿfar's aṣl Nāfiʿ is split there, and Yaʿqūb leaves his aṣl Abū ʿAmr):
          # idah 113, Abū Jaʿfar's fifth word "هأنتم … فيقرؤها بالتسهيل مع إثبات الألف قبلها"

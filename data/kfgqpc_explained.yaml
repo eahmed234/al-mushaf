@@ -5,7 +5,7 @@
   reason: 'Two hamzahs across words, kinds 3 and 4: the second becomes a wāw / yāʾ (wafi 96); the engine writes the letter, KFGQPC writes the hamzah''s alif seat
     with U+06EC (its sign for any change of that hamzah)'
   cite: wafi 96
-  words: 154
+  words: 158
   ruwat:
     bazzi:
     - '2:13:13'
@@ -34,6 +34,7 @@
     - '60:4:28'
     - 21:99:4
     - '26:4:7'
+    - 12:76:5
     duri_abuamr:
     - '2:13:13'
     - 2:235:10
@@ -87,6 +88,7 @@
     - '67:17:6'
     - 21:99:4
     - '26:4:7'
+    - '12:43:18'
     qunbul:
     - '2:13:13'
     - 2:235:10
@@ -114,6 +116,7 @@
     - '60:4:28'
     - 21:99:4
     - '26:4:7'
+    - 12:76:5
     susi:
     - '2:13:13'
     - 2:235:10
@@ -167,6 +170,7 @@
     - '67:17:6'
     - 21:99:4
     - '26:4:7'
+    - '12:43:18'
 - id: hamzatayn_kal_tashil_ula
   reason: 'Two hamzahs across words, both maksūrah: Qālūn and al-Bazzī ease the first (wafi 92); the engine writes the standalone tas-hīl dot with its vowel (Decision:
     tatweel + U+06EC), KFGQPC writes U+06DF on the alif and no vowel'
@@ -272,7 +276,7 @@
 - id: kfgqpc_allati
   reason: KFGQPC's Warsh prints ٱلَّٰتِي without the dagger alif (التِے); no book gives a reading here
   cite: mechanical
-  words: 6
+  words: 7
   ruwat:
     warsh:
     - 4:127:16
@@ -281,10 +285,11 @@
     - '4:23:21'
     - '4:23:26'
     - '4:34:22'
+    - '12:50:16'
 - id: kfgqpc_muqattaat
   reason: KFGQPC's Warsh and Qālūn print the separate letters (الٓمٓ, الٓمٓصٓ) with the vowels and the shaddah of their names; the spine writes them bare; same reading
   cite: mechanical
-  words: 10
+  words: 14
   ruwat:
     qalun:
     - '2:1:1'
@@ -292,17 +297,21 @@
     - '7:1:1'
     - '10:1:1'
     - '11:1:1'
+    - '12:1:1'
+    - '13:1:1'
     warsh:
     - '2:1:1'
     - '3:1:1'
     - '7:1:1'
     - '10:1:1'
     - '11:1:1'
+    - '12:1:1'
+    - '13:1:1'
 - id: kfgqpc_tokens
   reason: KFGQPC splits أَوَ / أَوۡ from the next word where the spine has one word (al-Sūsī's أَوَلَا, أَوَكُلَّمَا, أَوَلَمۡ, أَوَمَن; أو أمن 7:98), so the check
     pairs the spine's word with the second part
   cite: 'mechanical (STATUS: أَوۡ أَمِنَ as two tokens)'
-  words: 11
+  words: 12
   ruwat:
     bazzi:
     - 7:98:1
@@ -318,13 +327,14 @@
     - 7:100:1
     - 7:98:1
     - '73:20:22'
+    - '13:41:1'
     duri_abuamr:
     - '73:20:22'
 - id: kfgqpc_spelling
   reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت
     5:28 with a shaddah in Warsh''s and Qālūn''s texts'
   cite: STATUS 2026-12-02 (KFGQPC's own print 7:137, 7:161)
-  words: 12
+  words: 14
   ruwat:
     duri_abuamr:
     - 7:161:18
@@ -334,6 +344,7 @@
     - '10:15:24'
     - '30:8:20'
     - '30:16:6'
+    - 12:80:21
     susi:
     - 7:161:18
     warsh:
@@ -342,26 +353,41 @@
     - '10:15:24'
     - '30:8:20'
     - '30:16:6'
+    - 12:80:21
 - id: eased_hamzah_no_seat
   reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes the tas-hīl sign on the seat: إنكم 7:81 and إن 7:113 (no seat in the rasm),
     أؤنبئكم 3:15 (its wāw seat with sukūn and U+06DF)'
   cite: 'wafi 87-91 (STATUS: uṣūl not farsh)'
-  words: 8
+  words: 22
   ruwat:
     bazzi:
     - 7:81:1
+    - '13:5:5'
+    - '13:5:8'
     duri_abuamr:
     - 7:113:5
     - 7:81:1
+    - 12:90:2
+    - '13:5:5'
+    - '13:5:8'
     qunbul:
     - 7:81:1
+    - '13:5:5'
+    - '13:5:8'
     susi:
     - 7:113:5
     - 7:81:1
+    - 12:90:2
+    - '13:5:5'
+    - '13:5:8'
     qalun:
     - '3:15:2'
+    - 12:90:2
+    - '13:5:5'
     warsh:
     - '3:15:2'
+    - 12:90:2
+    - '13:5:5'
 - id: tanwin_check_azir
   reason: '9:30 عزير: the check reads the tanwīn of Ḥafṣ''s word; Nāfiʿ and Abū ʿAmr read it without tanwīn, so KFGQPC''s vowel on ٱبۡنُ is not a tanwīn''s (a limit
     of checks.api.tanwin_vowels)'
@@ -489,3 +515,30 @@
   ruwat:
     susi:
     - '36:27:2'
+- id: kfgqpc_qunbul_waqf_ya
+  reason: 'Ibn Kathīr''s yāʾ at a stop on هاد، وال، واق، باق (wafi 301 «وقف ابن كثير على هذه الألفاظ الأربعة بالياء … فإذا وصل حذف الياء»): the data has it as a waqf-only
+    reading (the farsh texts are waṣl, `wanted`); KFGQPC''s Qunbul prints the stop''s yāʾ as a small yāʾ on the word (هَادِۦ), its al-Bazzī does not'
+  cite: wafi 301
+  words: 5
+  ruwat:
+    qunbul:
+    - '13:7:15'
+    - '13:11:35'
+    - '13:33:39'
+    - '13:34:14'
+    - '13:37:20'
+- id: kfgqpc_susi_sura_end_idgham
+  reason: 'KFGQPC''s al-Sūsī prints al-Raʿd''s last word ٱلۡكِتَٰبِ without its vowel: the bāʾ merged into the basmalah''s بِسۡمِ (the end of the sūrah joined to
+    the basmalah); the engine joins nothing across two sūrahs (Decisions 7b; wafi 45, 47)'
+  cite: wafi 45, wafi 47 (the reading); mechanical (the print)
+  words: 1
+  ruwat:
+    susi:
+    - '13:43:15'
+- id: kfgqpc_decomposed_hamzah
+  reason: KFGQPC's al-Dūrī writes the hamzah of تَأۡمَ۬نَّا 12:11 decomposed (alif + U+0654) where every other print and the spine write U+0623; the key reads it as an alif and a hamzah. The same word, ishmām mark included
+  cite: mechanical
+  words: 1
+  ruwat:
+    duri_abuamr:
+    - '12:11:6'

@@ -199,8 +199,15 @@ def attribute(changes: list[dict], base: Path, files: list[str], base_snap: dict
         c["cause"] = c["cause"] or ["(no single file: a combination)"]
 
 
-def frozen(suras: list[int], rev: str = "HEAD", attribute_causes: bool = True) -> dict:
-    """Guard 1 over the frozen sūrahs: hashes per rāwī per sūrah, base and now, and every changed word with its cause."""
+def frozen(suras: list[int], rev: str = "HEAD", attribute_causes: bool | None = None) -> dict:
+    """Guard 1 over the frozen sūrahs: hashes per rāwī per sūrah, base and now, and every changed word with its cause.
+
+    `attribute_causes` None (the default): put each changed word to its file only when a file of the uṣūl freeze
+    (`pipeline.usul_freeze.FROZEN`) differs from the base; otherwise the farsh is the only possible cause and the per-file
+    re-reads (one pass over the frozen sūrahs per changed file: 613 s in batch 2) are skipped."""
+    if attribute_causes is None:
+        from .usul_freeze import changed as frozen_changed
+        attribute_causes = bool(frozen_changed(rev))
     from mushaf_data.ruwat import RUWAT
     base, tid = base_tree(rev)
     pairs = [(r, s) for s in suras for r in RUWAT]
@@ -217,9 +224,13 @@ def frozen(suras: list[int], rev: str = "HEAD", attribute_causes: bool = True) -
     files = changed_files(base)
     if changes and attribute_causes:
         attribute(changes, base, files, old)
+    elif changes:
+        for c in changes:
+            c["cause"] = ["(not attributed: no frozen file changed, so the farsh: " + ", ".join(
+                f for f in files if f.startswith(("data/farsh", "mushaf_data/farsh"))) + ")"]
     return {"base": rev, "base_tree": tid, "surahs": suras, "pairs": len(pairs),
             "hashes_differ": sorted(f"{r}:{s}" for r in hn for s in hn[r] if ho.get(r, {}).get(s) != hn[r][s]),
-            "changed_files": files, "words": changes,
+            "changed_files": files, "words": changes, "attributed": bool(changes and attribute_causes),
             "counts": {k: sum(1 for c in changes if c["what"] == k) for k in ("text", "other texts", "rules")}}
 
 

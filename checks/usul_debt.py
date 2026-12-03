@@ -229,14 +229,24 @@ def built() -> set[int]:
     return {int(p.stem) for p in (ROOT / "data/farsh_books").glob("[0-9][0-9][0-9].yaml")}
 
 
+def split(rows: list[dict]) -> dict[str, list[dict]]:
+    """The rows by kind: `open` (uṣūl-only, no farsh reaches it: debt), `unread` (uṣūl-only, its word found on a farsh page
+    by a search only), `read` (read as farsh on its page, FARSH_SEEN), `farsh_row` (a general farsh row of the books reaches
+    it), `farsh_like`, `explained`. pipeline.usul_freeze stops a batch on `open` (and on `unread` after the writers)."""
+    open_ = [r for r in rows if not r["explained"]]
+    return {"explained": [r for r in rows if r["explained"]],
+            "farsh_row": [r for r in open_ if r["usul_only"] and r["farsh_row"]],
+            "unread": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_page") and not r.get("farsh_read")],
+            "read": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_read")],
+            "open": [r for r in open_ if r["usul_only"] and not r["farsh_row"] and not r.get("farsh_page")],
+            "farsh_like": [r for r in open_ if not r["usul_only"]]}
+
+
 def report(rows: list[dict], surahs: list[int], secs: float, show: int) -> str:
     b = built()
     open_ = [r for r in rows if not r["explained"]]
-    fr = [r for r in open_ if r["usul_only"] and r["farsh_row"]]
-    fp = [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_page") and not r.get("farsh_read")]
-    fread = [r for r in open_ if r["usul_only"] and not r["farsh_row"] and r.get("farsh_read")]
-    uo = [r for r in open_ if r["usul_only"] and not r["farsh_row"] and not r.get("farsh_page")]
-    fl = [r for r in open_ if not r["usul_only"]]
+    sp = split(rows)
+    fr, fp, fread, uo, fl = sp["farsh_row"], sp["unread"], sp["read"], sp["open"], sp["farsh_like"]
     groups = defaultdict(list)
     for r in uo:
         groups[group_key(r)].append(r)

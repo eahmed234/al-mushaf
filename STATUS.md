@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-02 (the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -183,6 +183,84 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Where we are (2026-12-02)
 
+- **The uṣūl freeze made real, and batch 3: sūrahs 12-13 (Yūsuf, al-Raʿd) under it (2026-12-02, uncommitted for the auditor; notes:
+  side-session notes `batch3-freeze.md`).** Eisa: every farsh batch had spent two hours and more changing uṣūl; the uṣūl are closed for
+  all 114 sūrahs, so a batch must not change them, and an uṣūl problem becomes a documented problem.
+  - **The freeze (`pipeline/usul_freeze.py`, `pipeline/usul_problems.py`, `data/usul_problems.yaml`, tests `tests/test_usul_freeze.py`
+    20; Next steps 2.6 says how it works).** The frozen set is everything that decides an uṣūl reading: the task's list (data/usul/,
+    pipeline/unified/, unify_gaps.py, unify_merge.py, anchor.py, mushaf_data/usul.py, usul_tables.py, cases.py, data/counts.yaml,
+    data/constraints.yaml) and, after reading the code, what the engine also reads or runs on the way to a reading: data/categories.yaml
+    and profiles.yaml (usul_tables reads them), place_wujuh.yaml and tahrir/ (the API's wujūh at a place and taḥrīr pairs), spine/ (the
+    slots every rule is anchored to), open_sort.yaml and the other unify*.py builders (rerunning them rewrites data/usul), and the rest of
+    the engine (generate, occurrences, waqf, constraints, profiles, counts, ruwat, spine, text, **api.py**: it applies the uṣūl to every
+    text, farsh texts included, and picks the wujūh at a place; a farsh-engine change now needs a thaw). Not frozen: the farsh files and
+    builders, the explained registers, the checks and the guards. `pipeline.batch` refuses to start (exit 2) on a changed frozen file and
+    stops at the end of either half (exit 3) on a changed frozen word (guard 1), an undocumented open uṣūl-only row of `checks.usul_debt`
+    on the batch's sūrahs, or (after the writers) an undocumented unread row or open guard-3 finding; `--thaw "reason"` passes, loudly.
+    Guard 1 skips its per-file attribution when no frozen file changed: **90 s** on 1-11 (batch 2: 613 s on 1-9); the debt check 6 s.
+  - **data/usul_problems.yaml seeded** (5 entries, each from a STATUS line still true of the engine on 2026-12-02): جاء آل's ishbāʿ
+    spelling (wafi 94, no print), idgham_saghir's named entry on the feminine أخذت (14 slots; wafi 137, idah 131-132), Warsh's badal in
+    آلآن (10:51, 10:91; wafi 77), the 12 idghām kabīr list misses (al-Budūr's OCR, build/mudgham_check.md), ya_idafa's 213 stored
+    misanchors (no reading). **Left out on purpose:** the 29:2 mīm (closed in b4a9398: madd_lazim_haraka), Ruways's dropped-yāʾ hāʾ (the
+    listed entry now has its 28 places), Shuʿbah's يَدِيٓ 5:28 (the engine has the maddah now), the يحكم ṣilah (the engine gives none),
+    the 20:88 note (retired by the verse counts), the counts' khulf defaults (Waits on Eisa: a numbering question, no reading).
+  - **Batch 3: sūrahs 12-13 (Yūsuf, al-Raʿd)**, by Next steps 2, under the freeze, **no `--thaw`** (wafi 293-301, idah 283-287; idah 286 is a
+    blank page in the print; `farsh_class.CHAPTERS` 012-013; idah has one chapter «سورة يوسف والرعد»). Three Sonnet readers (wafi 294-297,
+    298-301; idah 284-287), one writer (28 cases), one al-Budūr reader (32 places). data/farsh_books 012: 43 places, 013: 24; text cases
+    872 in all (12-13: k804-k872), 0 problems, 4 new `wanted` (Ibn Kathīr's stop-only yāʾ in هاد، وال، واق, wafi 301).
+  - **Results:** KFGQPC 12-13 **20,986 / 21,046; of the 60 that differ 49 explained, 11 open, all 11 documented uṣūl problems** (الذئب ×3,
+    رؤيا ×7, مزجاة ×1; below); 2 unaligned (al-Sūsī's verse division at 13:41-43). 1-11 unchanged: 240,049 / 240,226, open 0. Coverage of
+    wafi 293-301 and idah 283-287 open 0 (8 items explained; batch 2's pages still 0). Pilot: both state 51 places; pairs agree 586,
+    agree_inferred 284, aspect 40, partial 7, differ 24, maybe 16; only the footnotes 20, only the books 39. Guard 1 (1-11 against HEAD):
+    0 words changed; guard 2: 0 entries; guard 3 on 12-13: 0 of every kind (feature_changed 2, info). `checks.usul_debt` 12-13: open 0,
+    unread 0 (was 5: 12:47 دأبا al-Sūsī, 12:90 and 13:5 the istifhām pairs, all closed as farsh), farsh-like 60. Frozen set byte for byte as
+    at a9c6a3a (`python3 -m pipeline.usul_freeze --base a9c6a3a`). Tests 325 OK (tests/test_usul_freeze.py 20).
+  - **Farsh fixes from the page** (rows in pipeline/out with a `note`; `PINS`, `UNPIN`, `FORMS`, `EXTRA` in pipeline/farsh_books.py):
+    يا أبت (wafi 293) and يا بشرى (wafi 294-295) rows rejected by `validate` (the word not among `words`) or unplaced: written as Ḥafṣ spells
+    them (يأبت، يبشرى; آيات للسائلين for Ibn Kathīr's «آية», wafi 293 «الولا» = 12:7); حاش لله «معاً … في موضعين» (wafi 295) and «في الموضعين
+    [٣١، ٥١]» (idah 284) pinned to both; **مِتُّم / مِتۡنَا (wafi 239, idah 227, «حيث وقع») had reached لُمۡتُنَّنِي 12:32** (the verb of blame):
+    unpinned; **الأكل 13:4 and أكلها 13:35** (wafi 223-224: Nāfiʿ and Ibn Kathīr iskān everywhere, Abū ʿAmr too where the feminine pronoun
+    follows): the reader had no row for «في الأكل», and wafi 224's أكله row (Abū ʿAmr ḍamm) had reached أُكُلُهَا: a row added from wafi 224's
+    own words, the أكله row unpinned there, wafi 223's and idah 210's أكلها given the feminine-pronoun form for sūrah 13 (`FORMS`); KFGQPC's
+    four prints and al-Budūr 168, 171 agree. **The Durrah at 12:90 and 13:5** (al-Īḍāḥ states them in its uṣūl, its farsh is silent, and the
+    aṣl fill had given Abū Jaʿfar Nāfiʿ's and Yaʿqūb Abū ʿAmr's): `EXTRA` rows from idah 90 (Abū Jaʿfar's khabar in أئنك لأنت يوسف «كابن
+    كثير») and idah 94 (al-Raʿd: Abū Jaʿfar khabar then istifhām, Yaʿqūb istifhām then khabar, Khalaf his aṣl), as batch 2 did with idah
+    120-121. Texts fixed here: ونخيل 13:4 (the writer had lost the khāʾ), يوحى 12:109 (ى, and the maddah before إليهم as the spine writes a
+    munfaṣil), هيت for Nāfiʿ (هِيتَ), بشراي (Warsh's taqlīl group, wafi 295; the writer had left it to the uṣūl, which do not reach an alif
+    with a yāʾ after it), k839 (12:90) written here.
+  - **Explained (data/kfgqpc_explained.yaml), +23 words:** existing groups (the eased hamzah with no seat 12:90, 13:5 ×2; الٓر / الٓمٓر;
+    the alif seat with U+06EC 12:43, 12:76; التي; فرّطتم's shaddah; al-Sūsī's split أَوَ 13:41) and three new: `kfgqpc_qunbul_waqf_ya` (KFGQPC's
+    Qunbul prints Ibn Kathīr's stop-only yāʾ, wafi 301, 5 words), `kfgqpc_susi_sura_end_idgham` (al-Raʿd's last word merged into the
+    basmalah, 13:43; the engine joins nothing across sūrahs, Decisions 7b), `kfgqpc_decomposed_hamzah` (al-Dūrī's تأمنا spelt alif + U+0654).
+    data/coverage_explained.yaml: 7 new items (the two yāʾāt verses, «وما كرر استفهامه» whose prose is on wafi 299, Ibrāhīm's heading on
+    wafi 301, the هيت summary, the qalb's word list); two stale "pending" items removed, p293 v16's reason corrected (it is Hūd's yāʾāt).
+  - **al-Budūr:** 32 places, 28 confirm the books, 1 not found (12:82 وسل: budur 166 lists the word without a reading; idah 120-121, wafi
+    245 «حيث وقع» stand), **3 sided with the footnote against the books (12:90, 13:4, 13:35): not for Eisa: each was the table's error and is
+    fixed from the books' own pages above** (idah 90; wafi 223-224), so books, footnote, al-Budūr and KFGQPC now agree.
+  - **Uṣūl problems documented instead of fixed (7 found by this batch; the file has 12):**
+    `hadhf_damm_listed_not_applied` (Abū Jaʿfar's ḥadhf at 17 listed places, idah 108-109, among them متكأ 12:31, خاطئين 12:29/91/97 and
+    يطئون 9:120 in a frozen sūrah), `ya_zaida_raad_maab` (Yaʿqūb's yāʾ in مآب 13:36: idah 176 prints «متاب [٣٦]», idah 179 «مآبي متابي»),
+    `hamzatayn_repeated_istifham_entries` (the table's «العنكبوت» entry sits on ٱلۡعَنكَبُوتِ 29:41; the case reads nothing; wafi 298-300 vs idah
+    92-94: farsh or uṣūl for the later sūrahs is the orchestrator's call), `hamzatayn_single_hamza_not_applied` (12:90's listed single_hamza
+    for Abū Jaʿfar never applied; the farsh now carries it), `ibdal_sakin_dhib_warsh` (wafi 102 gives Warsh ٱلذِّيبُ; the entry omits him;
+    KFGQPC agrees with the page), `imala_ruya_abu_amr` (KFGQPC's Dūrī and Sūsī print taqlīl on رؤيا; wafi 150 lists الرؤيا among the fuʿlā
+    words; the engine reads fatḥ: not read further), `imala_mizjah_warsh` (budur 167 Warsh's taqlīl bi-khulf in مزجاة; no case detects it).
+    **How the last three were found:** `checks.usul_debt` counts a difference that changes a letter (al-Sūsī's wāw, Warsh's yāʾ) as farsh-like,
+    so the freeze's debt check could not see them; only the KFGQPC check on the batch did. A follow-up for the orchestrator: let the freeze
+    also stop on the batch's open KFGQPC rows (checks.api) that no entry documents.
+  - **Judgement calls:** (1) بشراي: Abū Jaʿfar and Yaʿqūb in the fatḥ group, not with Warsh's taqlīl, where the aṣl fill had put them (their
+    dhawāt al-yāʾ / al-rāʾ are fatḥ, idah 143-144; no page names this word for them). (2) Abū ʿAmr's three wujūh at بشراي: fatḥ first (wafi
+    295 «وهو مفضل على الوجهين»), imālah and taqlīl one text (U+06EA, as KFGQPC's Warsh prints). (3) The repeated istifhām (wafi 298-300) taken
+    as farsh, its eleven places listed rows applied as each sūrah is built (al-Wāfī puts it in al-Raʿd's farsh; al-Īḍāḥ in its uṣūl). (4)
+    k833 درجات 12:76: Yaʿqūb drops the tanwīn here (idah 250 «احترز بقوله هنا عن موضع يوسف»). (5) Hishām's هيت: two texts, هِئۡتَ and هِئۡتُ
+    (wafi 295; no print), fatḥ of the tāʾ first.
+  - **Questions for Eisa:** none new; the three uṣūl entries that need a reading decision (رؤيا for Abū ʿAmr, مزجاة for Warsh, where the
+    repeated istifhām lives) wait for the orchestrator's audit first.
+  - **Timings (wall, s):** the batch's own run, first half validate 0.2, combine 25.8, gate 11.6, text 2.5, **guard 1 89.8** (1-11, no
+    attribution; batch 2's guard 1 on 1-9 took 613), guard 2 4.1, freeze debt 6.0; second half text check 3.9, coverage 4.3, pilot 3.2,
+    al-Budūr 10.6, KFGQPC batch 7.7, KFGQPC 1-11 31.0, guard 1 50.2 (cached base), guard 2 3.9, guard 3 20.6, freeze debt 6.8; each half
+    about 2 min (the final reruns: 95 s and 124 s, guard 1 47 s each). Sonnet: readers 259,915 tokens (59, 131, 160 s, in parallel), writer 134,637 (253 s), al-Budūr 121,793 (153 s): **516,345
+    tokens** (batch 2: 702,098). The session, Part 1 included, from 21:32 to 22:15: about 45 minutes (batch 2: about two and a half hours).
 - **Verse counts for the whole Qurʾān; the ruʾūs al-āy read from them (2026-12-02, uncommitted for the auditor; Eisa's decision of
   the same day).**
   - **Sources** (fetched into books/ by `tools/fetch_books.py`: `faraid`, `bayan`, `murshid`; terms pages read first): al-Qāḍī's
@@ -915,9 +993,25 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
       frozen sūrahs, any changed data/usul entry and any guard-3 finding is either a deliberate fix with its page or a bug; KFGQPC's line
       `small wāw / yāʾ` must stay 0. An uṣūl gap a new sūrah exposes (since the debt was closed: only after the batch has stopped and reported it, step 6) goes into `pipeline/unify_gaps.py` (then `unify_gaps.apply()` and
       `pipeline.unify_merge`; not `unify_gaps`'s `main()`, which re-records open_sort.yaml).
-   6. **Uṣūl are frozen (Eisa, 2026-12-02).** `python3 -m checks.usul_debt --surah N …` runs with the batch; a batch that finds a
-      data/usul change, an engine change, or an uṣūl-only difference (open in that report, or a guard finding) **stops and reports it**
-      to the orchestrator instead of fixing it in the batch.
+   6. **Uṣūl are frozen (Eisa, 2026-12-02), enforced by `pipeline.batch` (`pipeline/usul_freeze.py`, tests
+      `tests/test_usul_freeze.py`).** The frozen set (`usul_freeze.FROZEN`) is everything that decides an uṣūl reading: data/usul/,
+      data/categories.yaml, profiles.yaml, place_wujuh.yaml, constraints.yaml, tahrir/, counts.yaml, spine/; pipeline/unified/,
+      open_sort.yaml, the unify*.py builders, anchor.py; and the engine (mushaf_data/usul.py, usul_tables.py, cases.py, generate.py,
+      occurrences.py, waqf.py, constraints.py, profiles.py, counts.py, ruwat.py, spine.py, text.py, api.py). Both halves of the batch:
+      (a) **refuse to start** (exit 2, the files named) when any frozen file differs from `--base` (default HEAD), changed, staged,
+      deleted or new; `python3 -m pipeline.usul_freeze` says the same alone; (b) **stop at the end** (exit 3, the report's "uṣūl
+      freeze" section) when guard 1 finds a changed word of the frozen sūrahs, or `checks.usul_debt` on the batch's sūrahs (about 8 s)
+      an open uṣūl-only row, or (after the writers) an unread row or an open guard-3 finding, that **data/usul_problems.yaml** does not
+      document. Guard 1 puts each changed word to its file only when a frozen file changed; otherwise the farsh is the only cause and
+      the per-file re-reads (613 s in batch 2) are skipped. `--no-guards` skips guards 1-3 but not (a) or the debt check, and marks the
+      run incomplete. **`--thaw "reason"` is the only way past**, for the orchestrator's audited fixes: a banner at the start and the
+      end, the reason in the report. An uṣūl problem the batch meets (an engine bug, a wrong placement of a listed entry, a farsh row
+      that restates or contradicts a rule) is not fixed in the batch: write its entry (slots, ruwāt, what the engine reads, what the page
+      or KFGQPC says with cites, how found, status open / ruled / fixed with the commit) and rerun; `python3 -m pipeline.usul_problems`
+      validates and lists them, and the report lists the ones the batch met. A fix in the uṣūl goes in (as before, `unify_gaps.apply()`
+      then `pipeline.unify_merge`) only with a thaw, and then sets the entry's status to fixed. Not frozen on purpose: the farsh files,
+      the explained registers (data/kfgqpc_explained.yaml and the others: an entry there hides a difference from the checks, so a batch
+      adds one only for a print convention), the checks and the guards themselves.
 3. **Option text** (`data/farsh_text`): `pipeline.farsh_text fill` (a written text for the same word and readings, al-Futūḥ's
    brackets, two measured rules in `pipeline/farsh_ops.py`); a Sonnet writer for the rest. Every group has letters
    (`pipeline/prompt_farsh_text.md`: a feature for ishmām and ikhtilās, `wanted` where a letter can't be told);

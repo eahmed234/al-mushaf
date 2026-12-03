@@ -1426,20 +1426,52 @@
   verse: 16
   at: null
   n: null
-  reason: 'sūrah 12 (Yūsuf), the next batch'
+  reason: 'Hūd''s yāʾāt al-iḍāfah (verses 16-17, «ياءات الإضافة في هذه السورة» on wafi 293): their own table, not rows (batch 3 read it: not Yūsuf)'
 - book: wafi
   rows: farsh
-  kind: unplaced
-  page: 293
-  verse: 1
-  at: 293
-  n: 1
-  reason: 'sūrah 12 (Yūsuf): يا أبت, its row pending until the sūrah is built'
-- book: idah
+  kind: statement
+  page: 295
+  verse: 6
+  at: 295
+  n: 4
+  reason: 'هيت لك: «والخلاصة أن نافعاً وابن ذكوان …» restates the three statements before it as one reading per qāriʾ; their rows (wafi 295) hold it (batch 3)'
+- book: wafi
   rows: farsh
-  kind: unplaced
-  page: 283
-  verse: null
-  at: 283
+  kind: statement
+  page: 295
+  verse: 6
+  at: 295
+  n: 5
+  reason: 'هيت لك: the end of the same summary («… مع فتح التاء»), no new reading (batch 3)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 296
+  verse: 11
+  at: 296
   n: 1
-  reason: 'sūrah 12 (Yūsuf): its rows pending until the sūrah is built'
+  reason: 'al-Bazzī''s qalb: statement 1 only names the five words (يأس، ييأس الرعد، استيأس، استيأسوا، تيأسوا); the reading is statement 2 («قرأ البزى فى ذلك كله بخلف عنه بالقلب المكاني»), whose rows name each word (batch 3)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 297
+  verse: 14
+  at: null
+  n: null
+  reason: 'Yūsuf''s yāʾāt al-iḍāfah (verse 14, «وأنى وإلى …»): their own table, not rows (batch 3)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 298
+  verse: 3
+  at: null
+  n: null
+  reason: 'the repeated istifhām (verses 3-4, «وما كرر استفهامه»): its prose is on wafi 299, whose rows hold the eleven places (batch 3)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 301
+  verse: 42
+  at: null
+  n: null
+  reason: 'the heading «باب فرش حروف سورة إبراهيم» (the OCR reads the chapter number 42 as a verse number) and Ibrāhīm''s first verses, whose prose begins on wafi 302: sūrah 14, a later batch (batch 3)'
