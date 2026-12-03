@@ -1,0 +1,4000 @@
+# ʿAdd al-āy: where the seven counts end a verse (mushaf_data/counts.py reads it; checks/counts.py checks it).
+# Built by `python3 -m pipeline.counts build` from the readers' files (pipeline/out/counts/, gitignored) and the audit's
+# FIXES in pipeline/counts.py. Main source al-Qāḍī, «نفائس البيان شرح الفرائد الحسان» (faraid, Aljam3 3509/8429), page by
+# page; second witness al-Dānī, «البيان في عد آي القرآن» (bayan, Aljam3 3482/8369), whose sūrah sections give the totals.
+# The spine is Ḥafṣ's text in the Kūfī numbering: agreed verse ends are the spine's and have no entry. Each place is the
+# slot after which some count ends a verse and another does not; `ends` names the counts that end one there, `khulf` a
+# count the book reports a khulf in (`khulf_default`: the side its total counts), `bayan_ends` al-Bayān's own where it
+# differs (the six counts it covers), `word` the spine's word at the slot. `totals` are al-Bayān's per sūrah (the Ḥimṣī
+# has none there; faraid 26 gives its whole: 6232).
+surahs:
+  1:
+    totals:
+      madani1: 7
+      madani2: 7
+      makki: 7
+      basri: 7
+      dimashqi: 7
+      kufi: 7
+    cite: bayan 139
+    places:
+    - slot: '1:1:4'
+      word: ٱلرَّحِيمِ
+      ends:
+      - makki
+      - kufi
+      cite:
+      - faraid 27
+      - bayan 139
+      note: Kufi and Makki count the basmalah as verse 1 (faraid 27-28; bayan 139).
+    - slot: '1:7:4'
+      word: عَلَيۡهِمۡ
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 27
+      - faraid 28
+      - bayan 139
+      note: First عليهم of 'أنعمت عليهم'; counted by all but Kufi and Makki. The second عليهم is agreed not an end (faraid 28).
+  2:
+    totals:
+      madani1: 285
+      madani2: 285
+      makki: 285
+      basri: 287
+      dimashqi: 285
+      kufi: 286
+    cite: bayan 140
+    note: 'Also: faraid 31 mentions a khulf of the Makki on ''ولا شهيد'' (2:282) and rejects it; bayan 140 says ''وقيل إن المكي يعدها وليس بصحيح''.
+      Both call it unsound; it is not one of the 11 places and is not entered as a place.'
+    places:
+    - slot: '2:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - bayan 140
+    - slot: '2:10:9'
+      word: أَلِيمُۢ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 29
+      - bayan 140
+      note: Faraid's «الشامي» = Dimashqi + Himsi; bayan's «الشامي» = Dimashqi only.
+    - slot: '2:11:11'
+      word: مُصۡلِحُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 29
+      - bayan 140
+    - slot: 2:114:21
+      word: خَآئِفِينَۚ
+      ends:
+      - basri
+      cite:
+      - faraid 29
+      - faraid 30
+      - bayan 140
+    - slot: 2:197:29
+      word: ٱلۡأَلۡبَٰبِ
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 29
+      - faraid 30
+      - bayan 140
+      note: Second occurrence (the first, 2:179, agreed not an end). Not counted by Madani1 and Makki.
+    - slot: 2:200:24
+      word: خَلَٰقٖ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 29
+      - faraid 30
+      - bayan 140
+      note: Second occurrence; only Madani2 omits it (the first, 2:102, is agreed not an end).
+    - slot: 2:219:17
+      word: يُنفِقُونَۖ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 30
+      - bayan 140
+      note: Second occurrence (2:215 is agreed not an end).
+    - slot: 2:219:26
+      word: تَتَفَكَّرُونَ
+      ends:
+      - madani2
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 30
+      - bayan 140
+      note: First occurrence (2:266 is agreed an end).
+    - slot: 2:235:26
+      word: مَّعۡرُوفٗاۚ
+      ends:
+      - basri
+      cite:
+      - faraid 31
+      - bayan 140
+    - slot: 2:255:7
+      word: ٱلۡقَيُّومُۚ
+      ends:
+      - madani2
+      - makki
+      - basri
+      cite:
+      - faraid 31
+      - bayan 140
+      note: 'Bayan 140 adds: all agree it is an end in Āl ʿImrān and not in Ṭāhā.'
+    - slot: 2:257:9
+      word: ٱلنُّورِۖ
+      ends:
+      - madani1
+      cite:
+      - faraid 31
+      - bayan 140
+  3:
+    totals:
+      madani1: 200
+      madani2: 200
+      makki: 200
+      basri: 200
+      dimashqi: 200
+      kufi: 200
+    cite: bayan 143
+    note: 'Bayan 143 says ''اختلافها سبع آيات'' but lists only six places (checked on the page image); ''مقام إبراهيم'' is missing from its list.
+      Faraid lists seven. Check reports madani1 200 ≠ 199: Madani1 has two khulf places (2 and 3 here: مما تحبون, مقام إبراهيم) that are mutually
+      opposite (Shaybah counts the first, Abu Jaʿfar the second; faraid 33 n.1), so each reading gives 200 (verse count minus الم, الإنجيل2, plus
+      الفرقان, plus one of the two) but the checker sets all khulf alike. Not adjusted.'
+    places:
+    - slot: '3:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - bayan 143
+    - slot: '3:3:11'
+      word: وَٱلۡإِنجِيلَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 32
+      - bayan 143
+      note: Only the Shami (Dimashqi + Himsi) omits it.
+    - slot: '3:4:6'
+      word: ٱلۡفُرۡقَانَۗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 32
+      - bayan 143
+    - slot: '3:48:5'
+      word: وَٱلۡإِنجِيلَ
+      ends:
+      - kufi
+      cite:
+      - faraid 32
+      - bayan 143
+      note: 'Bayan 143: all agree ''الإنجيل'' in al-Māʾidah, al-Aʿrāf, al-Fatḥ is not an end.'
+    - slot: '3:49:4'
+      word: إِسۡرَٰٓءِيلَ
+      ends:
+      - basri
+      - himsi
+      cite:
+      - faraid 32
+      - bayan 143
+      note: 'Faraid: Himsi and Basri; bayan (six counts, no Himsi): Basri only.'
+    - slot: 3:92:7
+      word: تُحِبُّونَۚ
+      ends:
+      - madani2
+      - makki
+      - dimashqi
+      khulf:
+      - madani1
+      khulf_default: false
+      bayan_ends:
+      - madani2
+      - makki
+      - dimashqi
+      - madani1 (khulf)
+      cite:
+      - faraid 32
+      - faraid 33
+      - bayan 143
+      note: 'Faraid 33: counted by Makki, Dimashqi and Shaybah; not by Basri, Kufi, Himsi and Abu Jaʿfar. Madani1 = khulf (Shaybah counts, Abu
+        Jaʿfar does not). Faraid does not name Madani2 either way; entered as true from bayan 143 (''الباقون''), which also closes the arithmetic.
+        Himsi false.'
+    - slot: 3:97:5
+      word: إِبۡرَٰهِيمَۖ
+      ends:
+      - dimashqi
+      - himsi
+      khulf:
+      - madani1
+      khulf_default: true
+      cite:
+      - faraid 33
+      note: 'Only in faraid (bayan 143 omits it, though it states seven). Faraid: counted by the Shami and by Abu Jaʿfar, so Madani1 = khulf (Abu
+        Jaʿfar counts, Shaybah does not; faraid 33 note 1). Slot is إبراهيم (the word after مقام, last word before the end).'
+  4:
+    totals:
+      madani1: 175
+      madani2: 175
+      makki: 175
+      basri: 175
+      dimashqi: 177
+      kufi: 176
+    cite: bayan 146
+    places:
+    - slot: '4:44:14'
+      word: ٱلسَّبِيلَ
+      ends:
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 33
+      - faraid 34
+      - bayan 146
+    - slot: 4:173:17
+      word: أَلِيمٗا
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 34
+      - bayan 146
+      note: 'Faraid: Shami (both); bayan: Dimashqi only (its Himsi not given).'
+  5:
+    totals:
+      madani1: 122
+      madani2: 122
+      makki: 122
+      basri: 123
+      dimashqi: 122
+      kufi: 120
+    cite: bayan 149
+    note: 'Bayan 149 prints the totals as ''مئة وعشرون'' (Kufi), ''عشرون وآيتان'' (Madanīs, Makki, Shami), ''عشرون وثلاث'' (Basri): read as 120,
+      122, 123 (the ''مئة'' dropped in print; arithmetic closes).'
+    places:
+    - slot: '5:1:5'
+      word: بِٱلۡعُقُودِۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 34
+      - bayan 149
+    - slot: '5:15:16'
+      word: كَثِيرٖۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 34
+      - bayan 149
+    - slot: '5:23:15'
+      word: غَٰلِبُونَۚ
+      ends:
+      - basri
+      cite:
+      - faraid 34
+      - bayan 149
+  6:
+    totals:
+      madani1: 167
+      madani2: 167
+      makki: 167
+      basri: 166
+      dimashqi: 166
+      kufi: 165
+    cite: bayan 151
+    places:
+    - slot: '6:1:9'
+      word: وَٱلنُّورَۖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 34
+      - bayan 151
+    - slot: 6:66:9
+      word: بِوَكِيلٖ
+      ends:
+      - kufi
+      cite:
+      - faraid 34
+      - faraid 35
+      - bayan 151
+      note: First occurrence (6:107 'وما أنت عليهم بوكيل' agreed an end).
+    - slot: 6:73:10
+      word: فَيَكُونُۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 35
+      - bayan 151
+    - slot: 6:161:7
+      word: مُّسۡتَقِيمٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 35
+      - bayan 151
+      note: Last occurrence, followed by 'دينا قيما'; 6:39 and 6:87 are agreed ends.
+  7:
+    totals:
+      madani1: 206
+      madani2: 206
+      makki: 206
+      basri: 205
+      dimashqi: 205
+      kufi: 206
+    cite: bayan 155
+    note: Faraid 35 first says the sūrah has four places, then 36 totals five (adding المص, listed with the ḥurūf muqaṭṭaʿah at 28); five is used.
+    places:
+    - slot: '7:1:1'
+      word: الٓمٓصٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - faraid 36
+      - bayan 155
+    - slot: '7:29:13'
+      word: ٱلدِّينَۚ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 35
+      - bayan 155
+      note: Slot ٱلدِّينَ is the last word before the end; the verse 7:29 itself ends at تعودون.
+    - slot: '7:29:16'
+      word: تَعُودُونَ
+      ends:
+      - kufi
+      cite:
+      - faraid 35
+      - bayan 155
+    - slot: '7:38:34'
+      word: ٱلنَّارِۖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 35
+      - faraid 36
+      - bayan 155
+    - slot: 7:137:18
+      word: إِسۡرَٰٓءِيلَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 36
+      - bayan 155
+      note: Third occurrence of بني إسرائيل; the first (7:105) and second (7:134) are agreed ends, the fourth (7:138) agreed not.
+  8:
+    totals:
+      madani1: 76
+      madani2: 76
+      makki: 76
+      basri: 76
+      dimashqi: 77
+      kufi: 75
+    cite: bayan 158
+    places:
+    - slot: '8:36:16'
+      word: يُغۡلَبُونَۗ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 36
+      - bayan 158
+    - slot: '8:42:21'
+      word: مَفۡعُولٗا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 36
+      - bayan 158
+      note: First occurrence; the second (8:44) is agreed not an end.
+    - slot: 8:62:12
+      word: وَبِٱلۡمُؤۡمِنِينَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 36
+      - faraid 37
+      - bayan 158
+  9:
+    totals:
+      madani1: 130
+      madani2: 130
+      makki: 130
+      basri: 130
+      dimashqi: 130
+      kufi: 129
+    cite: bayan 160
+    note: Bayan 160 gives 129 for the Kufi and 'ثلاثون في عدد الباقين' (130) for the rest; no Himsi total. Faraid lists four places, bayan three
+      (the Himsi-only 'القيم' is absent from bayan, which does not carry the Himsi).
+    places:
+    - slot: '9:3:14'
+      word: ٱلۡمُشۡرِكِينَ
+      ends:
+      - basri
+      bayan_ends:
+      - basri (khulf)
+      cite:
+      - faraid 37
+      - bayan 160
+      note: 'Bayan 160-161 reports a khulf within the Basri: the sound report from al-Juḥdarī (via al-Muʿallā) counts this one and not ''إلا الذين
+        عاهدتم من المشركين'' (9:4); Shihāb''s report from him counts the second and not the first; Ibn Shādhān''s chain gives the first and not
+        the second, like al-Muʿallā. Faraid gives no khulf.'
+    - slot: '9:36:21'
+      word: ٱلۡقَيِّمُۚ
+      ends:
+      - himsi
+      cite:
+      - faraid 37
+      note: Only in faraid (Himsi only; bayan does not carry the Himsi).
+    - slot: '9:39:5'
+      word: أَلِيمٗا
+      ends:
+      - dimashqi
+      cite:
+      - faraid 37
+      - bayan 160
+      note: 'Faraid: «الدمشقي» only (Himsi false). The second (9:74) is agreed not an end.'
+    - slot: 9:70:10
+      word: وَثَمُودَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 37
+      - bayan 160
+  10:
+    totals:
+      madani1: 109
+      madani2: 109
+      makki: 109
+      basri: 109
+      dimashqi: 110
+      kufi: 109
+    cite: bayan 163
+    places:
+    - slot: '10:22:34'
+      word: ٱلدِّينَ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 38
+      - bayan 163
+    - slot: '10:22:41'
+      word: ٱلشَّٰكِرِينَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 38
+      - bayan 163
+    - slot: '10:57:11'
+      word: ٱلصُّدُورِ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 38
+      - bayan 163
+  11:
+    totals:
+      madani1: 122
+      madani2: 121
+      makki: 121
+      basri: 121
+      dimashqi: 122
+      kufi: 123
+    cite: bayan 165
+    note: Himsi is not named for مختلفين and عاملون in faraid (it names Dimashqi/Iraqi, plus Madani I for عاملون), so himsi false there is implied
+      by omission, not stated.
+    places:
+    - slot: '11:54:16'
+      word: تُشۡرِكُونَ
+      ends:
+      - himsi
+      - kufi
+      cite:
+      - faraid 38
+      - bayan 165
+    - slot: 11:74:11
+      word: لُوطٍ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 38
+      - bayan 165
+      note: 'faraid 38: Himsi and Basri do not count (عنه = Himsi); bayan: only Basri does not (Himsi not covered).'
+    - slot: 11:82:11
+      word: سِجِّيلٖ
+      ends:
+      - madani2
+      - makki
+      cite:
+      - faraid 39
+      - bayan 165
+    - slot: 11:82:12
+      word: مَّنضُودٖ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 39
+      - bayan 165
+    - slot: 11:86:7
+      word: مُّؤۡمِنِينَۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - himsi
+      cite:
+      - faraid 39
+      - bayan 165
+    - slot: 11:118:10
+      word: مُخۡتَلِفِينَ
+      ends:
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 39
+      - faraid 40
+      - bayan 165
+      note: himsi false by omission (faraid names Dimashqi and Iraqi).
+    - slot: 11:121:9
+      word: عَٰمِلُونَ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 39
+      - faraid 40
+      - bayan 165
+      note: 'himsi false by omission (faraid: Dimashqi, Iraqi, Madani I).'
+  12:
+    totals:
+      madani1: 111
+      madani2: 111
+      makki: 111
+      basri: 111
+      dimashqi: 111
+      kufi: 111
+    cite: bayan 167
+    note: 'bayan 167: no khilaf. al-Farāʾid has no section for Yūsuf (pages 38-41 go Yūnus, Hūd, al-Raʿd, Ibrāhīm).'
+    places: []
+  13:
+    totals:
+      madani1: 44
+      madani2: 44
+      makki: 44
+      basri: 45
+      dimashqi: 47
+      kufi: 43
+    cite: bayan 169
+    note: bayan 169 says 5; the sixth in faraid (الباطل) is Himsi-only, outside al-Bayān.
+    places:
+    - slot: '13:5:11'
+      word: جَدِيدٍۗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 40
+      - bayan 169
+    - slot: '13:16:23'
+      word: وَٱلۡبَصِيرُ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 40
+      - bayan 169
+    - slot: '13:16:28'
+      word: وَٱلنُّورُۗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 40
+      - bayan 169
+    - slot: '13:17:27'
+      word: وَٱلۡبَٰطِلَۚ
+      ends:
+      - himsi
+      cite:
+      - faraid 40
+      note: only in faraid (Himsi alone)
+    - slot: '13:18:23'
+      word: ٱلۡحِسَابِ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 40
+      - bayan 169
+    - slot: '13:23:15'
+      word: بَابٖ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 40
+      - bayan 169
+  14:
+    totals:
+      madani1: 54
+      madani2: 54
+      makki: 54
+      basri: 51
+      dimashqi: 55
+      kufi: 52
+    cite: bayan 171
+    places:
+    - slot: '14:1:10'
+      word: ٱلنُّورِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:5:11'
+      word: ٱلنُّورِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:9:10'
+      word: وَثَمُودَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:19:14'
+      word: جَدِيدٖ
+      ends:
+      - madani1
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:24:15'
+      word: ٱلسَّمَآءِ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:33:9'
+      word: وَٱلنَّهَارَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 41
+      - bayan 171
+    - slot: '14:42:7'
+      word: ٱلظَّٰلِمُونَۚ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 41
+      - bayan 171
+  15:
+    totals:
+      madani1: 99
+      madani2: 99
+      makki: 99
+      basri: 99
+      dimashqi: 99
+      kufi: 99
+    cite: bayan 173
+    note: 'bayan 173: no khilaf. No section in faraid.'
+    places: []
+  16:
+    totals:
+      madani1: 128
+      madani2: 128
+      makki: 128
+      basri: 128
+      dimashqi: 128
+      kufi: 128
+    cite: bayan 175
+    note: 'bayan 175: no khilaf. No section in faraid.'
+    places: []
+  17:
+    totals:
+      madani1: 110
+      madani2: 110
+      makki: 110
+      basri: 110
+      dimashqi: 110
+      kufi: 111
+    cite: bayan 177
+    places:
+    - slot: 17:107:18
+      word: سُجَّدٗاۤ
+      ends:
+      - kufi
+      cite:
+      - faraid 42
+      - bayan 177
+  18:
+    totals:
+      madani1: 105
+      madani2: 105
+      makki: 105
+      basri: 111
+      dimashqi: 106
+      kufi: 110
+    cite: bayan 179
+    note: bayan 179 prints verse numbers for the three سببا places mutilated ([٨],[١٢]); it lists «فأتبع سببا» and «ثم أتبع سببا» with «عدهن»;
+      faraid 43 says the ثم أتبع سببا occurs twice (89, 92). Slots follow faraid.
+    places:
+    - slot: '18:13:11'
+      word: هُدٗى
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 42
+      - bayan 179
+    - slot: '18:22:22'
+      word: قَلِيلٞۗ
+      ends:
+      - madani2
+      cite:
+      - faraid 42
+      - bayan 179
+    - slot: '18:23:7'
+      word: غَدًا
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 42
+      - bayan 179
+    - slot: '18:32:14'
+      word: زَرۡعٗا
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 42
+      - bayan 179
+    - slot: '18:35:12'
+      word: أَبَدٗا
+      ends:
+      - madani1
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 42
+      - bayan 179
+    - slot: 18:84:10
+      word: سَبَبٗا
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 42
+      - faraid 43
+      - bayan 179
+    - slot: 18:85:2
+      word: سَبَبًا
+      ends:
+      - basri
+      - kufi
+      cite:
+      - faraid 43
+      - bayan 179
+    - slot: 18:86:13
+      word: قَوۡمٗاۖ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 43
+      - bayan 179
+    - slot: 18:89:3
+      word: سَبَبًا
+      ends:
+      - basri
+      - kufi
+      cite:
+      - faraid 43
+      - bayan 179
+    - slot: 18:92:3
+      word: سَبَبًا
+      ends:
+      - basri
+      - kufi
+      cite:
+      - faraid 43
+      - bayan 179
+      note: bayan lists one «ثم أتبع سببا» entry for both.
+    - slot: 18:103:5
+      word: أَعۡمَٰلًا
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 43
+      - bayan 179
+  19:
+    totals:
+      madani1: 98
+      madani2: 99
+      makki: 99
+      basri: 98
+      dimashqi: 98
+      kufi: 98
+    cite: bayan 181
+    places:
+    - slot: '19:1:1'
+      word: كٓهيعٓصٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 44
+      - bayan 181
+    - slot: '19:41:4'
+      word: إِبۡرَٰهِيمَۚ
+      ends:
+      - madani2
+      - makki
+      cite:
+      - faraid 43
+      - faraid 44
+      - bayan 181
+    - slot: 19:75:9
+      word: مَدًّاۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 43
+      - faraid 44
+      - bayan 181
+  20:
+    totals:
+      madani1: 134
+      madani2: 134
+      makki: 134
+      basri: 132
+      dimashqi: 140
+      kufi: 135
+    cite: bayan 183
+    note: faraid 47 says 22 places (poem 21 + طه). Its prose gives 23 entries if the two كثيرا are counted separately, as here (faraid evidently
+      counts «كثيرا معا» once), incl. the Himsi-only في اليم and ضنكا. bayan lists 21 with each كثيرا separate.
+    places:
+    - slot: '20:1:1'
+      word: طه
+      ends:
+      - kufi
+      cite:
+      - faraid 47
+      - bayan 183
+      note: 'faraid 47: the 22nd place, not in the poem (Kufi alone).'
+    - slot: '20:33:3'
+      word: كَثِيرٗا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 44
+      - bayan 183
+    - slot: '20:34:2'
+      word: كَثِيرًا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 44
+      - bayan 183
+    - slot: '20:39:7'
+      word: ٱلۡيَمِّ
+      ends:
+      - himsi
+      cite:
+      - faraid 44
+      - faraid 45
+      note: only in faraid (Himsi alone)
+    - slot: '20:39:19'
+      word: مِّنِّي
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      cite:
+      - faraid 44
+      - bayan 183
+    - slot: '20:40:17'
+      word: تَحۡزَنَۚ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: '20:40:24'
+      word: فُتُونٗاۚ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: '20:40:29'
+      word: مَدۡيَنَ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: '20:41:2'
+      word: لِنَفۡسِي
+      ends:
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: '20:47:9'
+      word: إِسۡرَٰٓءِيلَ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 44
+      - faraid 45
+      - bayan 183
+    - slot: 20:77:4
+      word: مُوسَىٰٓ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: 20:78:8
+      word: غَشِيَهُمۡ
+      ends:
+      - kufi
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: 20:86:6
+      word: أَسِفٗاۚ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 45
+      - bayan 183
+    - slot: 20:86:13
+      word: حَسَنًاۚ
+      ends:
+      - madani2
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:87:15
+      word: ٱلسَّامِرِيُّ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:88:11
+      word: مُوسَىٰ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:88:12
+      word: فَنَسِيَ
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:89:6
+      word: قَوۡلٗا
+      ends:
+      - madani2
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:92:7
+      word: ضَلُّوٓاْ
+      ends:
+      - kufi
+      cite:
+      - faraid 46
+      - bayan 183
+    - slot: 20:106:3
+      word: صَفۡصَفٗا
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 46
+      - bayan 183
+      note: 'bayan 183: main text of the MSS (ن) omits it; the bracket from ق and the margin of ص give the same as faraid.'
+    - slot: 20:123:11
+      word: هُدٗى
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 46
+      - faraid 47
+      - bayan 183
+    - slot: 20:124:8
+      word: ضَنكٗا
+      ends:
+      - himsi
+      cite:
+      - faraid 47
+      note: only in faraid (Himsi alone)
+    - slot: 20:131:12
+      word: ٱلدُّنۡيَا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 47
+      - bayan 183
+  21:
+    totals:
+      madani1: 111
+      madani2: 111
+      makki: 111
+      basri: 111
+      dimashqi: 111
+      kufi: 112
+    cite: bayan 187
+    places:
+    - slot: 21:66:11
+      word: يَضُرُّكُمۡ
+      ends:
+      - kufi
+      cite:
+      - faraid 47
+      - bayan 187
+  22:
+    totals:
+      madani1: 76
+      madani2: 76
+      makki: 77
+      basri: 75
+      dimashqi: 74
+      kufi: 78
+    cite: 'bayan 189 (read on the PDF image: ست في المدنيين، وسبع في المكي)'
+    places:
+    - slot: '22:19:17'
+      word: ٱلۡحَمِيمُ
+      ends:
+      - kufi
+      cite:
+      - faraid 47
+      - bayan 189
+    - slot: '22:20:6'
+      word: وَٱلۡجُلُودُ
+      ends:
+      - kufi
+      cite:
+      - faraid 47
+      - bayan 189
+    - slot: '22:42:9'
+      word: وَثَمُودُ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 47
+      - faraid 48
+      - bayan 189
+      - bayan 190
+    - slot: '22:43:4'
+      word: لُوطٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 47
+      - faraid 48
+      - bayan 189
+      - bayan 190
+    - slot: 22:78:20
+      word: ٱلۡمُسۡلِمِينَ
+      ends: []
+      khulf:
+      - makki
+      khulf_default: true
+      bayan_ends:
+      - makki
+      cite:
+      - faraid 48
+      - bayan 190
+      note: 'faraid 48: scholars report a khulf for the Makki (some say he did not count it); faraid prefers that he counts it, because al-Dani
+        states no khulf. bayan 190 says only the Makki counts it. Bayan prints the bracket as [87], but the verse is 22:78 (spine); the bracket
+        looks like a typo or OCR slip.'
+  23:
+    totals:
+      madani1: 119
+      madani2: 119
+      makki: 119
+      basri: 119
+      dimashqi: 119
+      kufi: 118
+    cite: bayan 191
+    places:
+    - slot: '23:45:5'
+      word: هَٰرُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 48
+      - bayan 191
+      note: 'faraid: Kufi and Himsi leave it; bayan has no Himsi.'
+  24:
+    totals:
+      madani1: 62
+      madani2: 62
+      makki: 62
+      basri: 64
+      dimashqi: 64
+      kufi: 64
+    cite: bayan 193
+    note: 'Faraid 49: three places (the third, لأولي الأبصار, is the Himsi''s). Bayan 193: two places; all count القلوب والأبصار (37), not a place.'
+    places:
+    - slot: '24:36:14'
+      word: وَٱلۡأٓصَالِ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 48
+      - bayan 193
+    - slot: '24:43:38'
+      word: بِٱلۡأَبۡصَٰرِ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 48
+      - bayan 193
+    - slot: '24:44:10'
+      word: ٱلۡأَبۡصَٰرِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 48
+      - faraid 49
+      note: only in faraid (Himsi leaves it, others count); bayan lists only two places and does not cover the Himsi. Faraid's 'الشامي' (Dimashqi
+        + Himsi) counts the first two.
+  25:
+    totals:
+      madani1: 77
+      madani2: 77
+      makki: 77
+      basri: 77
+      dimashqi: 77
+      kufi: 77
+    cite: bayan 194
+    note: 'Bayan 194: 77 in all counts, no khulf. Faraid 47-49 has no section for al-Furqan; its Nur section is followed directly by al-Shuaraa.'
+    places: []
+  26:
+    totals:
+      madani1: 227
+      madani2: 226
+      makki: 226
+      basri: 226
+      dimashqi: 227
+      kufi: 227
+    cite: bayan 196
+    places:
+    - slot: '26:1:1'
+      word: طسٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 49
+      - bayan 196
+    - slot: '26:49:14'
+      word: تَعۡلَمُونَۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 49
+      - bayan 196
+    - slot: 26:92:6
+      word: تَعۡبُدُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 49
+      - bayan 196
+      note: the third تعبدون; bayan prints the bracket as [12], the spine verse is 26:92.
+    - slot: 26:210:4
+      word: ٱلشَّيَٰطِينُ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 49
+      - bayan 196
+  27:
+    totals:
+      madani1: 95
+      madani2: 95
+      makki: 95
+      basri: 94
+      dimashqi: 94
+      kufi: 93
+    cite: bayan 199
+    note: 'Both books: nobody counts طس (not a place).'
+    places:
+    - slot: '27:33:7'
+      word: شَدِيدٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 50
+      - bayan 199
+    - slot: '27:44:17'
+      word: قَوَارِيرَۗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 50
+      - bayan 199
+  28:
+    totals:
+      madani1: 88
+      madani2: 88
+      makki: 88
+      basri: 88
+      dimashqi: 88
+      kufi: 88
+    cite: bayan 201
+    places:
+    - slot: '28:1:1'
+      word: طسٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 50
+      - bayan 201
+    - slot: '28:23:10'
+      word: يَسۡقُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 50
+      - bayan 201
+    - slot: '28:33:9'
+      word: يَقۡتُلُونِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 50
+      note: 'only in faraid: Himsi leaves it (the ''عكس'' of على الطين); others count. Bayan does not cover the Himsi.'
+    - slot: '28:38:15'
+      word: ٱلطِّينِ
+      ends:
+      - himsi
+      cite:
+      - faraid 50
+      note: 'only in faraid: Himsi alone counts it.'
+  29:
+    totals:
+      madani1: 69
+      madani2: 69
+      makki: 69
+      basri: 69
+      dimashqi: 69
+      kufi: 69
+    cite: bayan 203
+    note: 'faraid 51 says the nazm gives three places and a fourth (الم) is added: n = 4; bayan_n = 3 counts الم, تقطعون, الدين.'
+    places:
+    - slot: '29:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 51
+      - bayan 203
+    - slot: '29:29:5'
+      word: ٱلسَّبِيلَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - himsi
+      cite:
+      - faraid 50
+      - faraid 51
+      - bayan 203
+      note: faraid adds the Himsi (counts it); bayan has no Himsi.
+    - slot: 29:65:9
+      word: ٱلدِّينَ
+      ends:
+      - basri
+      - dimashqi
+      cite:
+      - faraid 51
+      - bayan 203
+    - slot: 29:67:12
+      word: يُؤۡمِنُونَ
+      ends:
+      - himsi
+      cite:
+      - faraid 51
+      note: 'only in faraid: Himsi alone counts it. Bayan 203 lists it only among the agreed non-ends (مما يشبه الفواصل وليس معدودا بإجماع).'
+  30:
+    totals:
+      madani1: 60
+      madani2: 59
+      makki: 59
+      basri: 60
+      dimashqi: 60
+      kufi: 60
+    cite: bayan 205
+    note: 'Bayan 205: 59 in Madani2 and Makki, 60 in the rest. faraid_n = 5 = the four + الم (faraid 52 تكميل); bayan_n = 4 (includes الم).'
+    places:
+    - slot: '30:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 52
+      - bayan 205
+    - slot: '30:2:2'
+      word: ٱلرُّومُ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 51
+      - bayan 205
+      note: 'faraid 51 (with fn 1): a khulf reported for the Makki on يغلبون (30:3) is not to be relied on: the Makki counts it like all; al-Dani
+        gives no khulf. Not a place.'
+    - slot: '30:4:3'
+      word: سِنِينَۗ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 51
+      - bayan 205
+    - slot: '30:55:5'
+      word: ٱلۡمُجۡرِمُونَ
+      ends:
+      - madani1
+      cite:
+      - faraid 52
+      - bayan 205
+  31:
+    totals:
+      madani1: 33
+      madani2: 33
+      makki: 33
+      basri: 34
+      dimashqi: 34
+      kufi: 34
+    cite: bayan 206
+    places:
+    - slot: '31:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 52
+      - bayan 206
+    - slot: '31:32:9'
+      word: ٱلدِّينَ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 52
+      - bayan 206
+      note: 'faraid: Shami (Dimashqi + Himsi) and Basri count it.'
+  32:
+    totals:
+      madani1: 30
+      madani2: 30
+      makki: 30
+      basri: 29
+      dimashqi: 30
+      kufi: 30
+    cite: bayan 207
+    places:
+    - slot: '32:1:1'
+      word: الٓمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 52
+      - bayan 207
+    - slot: '32:10:9'
+      word: جَدِيدِۭۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 52
+      - bayan 207
+  33:
+    totals:
+      madani1: 73
+      madani2: 73
+      makki: 73
+      basri: 73
+      dimashqi: 73
+      kufi: 73
+    cite: bayan 208
+    note: 'Bayan 208: 73 in all counts, no khulf. Faraid has no section for al-Ahzab.'
+    places: []
+  34:
+    totals:
+      madani1: 54
+      madani2: 54
+      makki: 54
+      basri: 54
+      dimashqi: 55
+      kufi: 54
+    cite: bayan 209
+    places:
+    - slot: '34:15:10'
+      word: وَشِمَالٖۖ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 52
+      - faraid 53
+      - bayan 209
+      note: 'faraid p.53 (the page with the explanation): الشامي = Dimashqi + Himsi; bayan has the Dimashqi only.'
+  35:
+    totals:
+      madani1: 45
+      madani2: 46
+      makki: 45
+      basri: 45
+      dimashqi: 46
+      kufi: 45
+    cite: bayan 210
+    places:
+    - slot: '35:7:5'
+      word: شَدِيدٞۖ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 52
+      - faraid 53
+      - bayan 210
+    - slot: '35:12:28'
+      word: تَشۡكُرُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 53
+      note: 'only in faraid: Himsi leaves it.'
+    - slot: '35:16:6'
+      word: جَدِيدٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 53
+      - bayan 210
+    - slot: '35:19:4'
+      word: وَٱلۡبَصِيرُ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 53
+      - bayan 210
+    - slot: '35:20:4'
+      word: ٱلنُّورُ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 53
+      - bayan 210
+    - slot: '35:22:16'
+      word: ٱلۡقُبُورِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 53
+      - bayan 210
+    - slot: '35:23:4'
+      word: نَذِيرٌ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 53
+      note: 'only in faraid: Himsi leaves the first نذير.'
+    - slot: '35:41:7'
+      word: تَزُولَاۚ
+      ends:
+      - basri
+      cite:
+      - faraid 54
+      - bayan 210
+    - slot: '35:43:21'
+      word: تَبۡدِيلٗاۖ
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 54
+      - bayan 210
+  36:
+    totals:
+      madani1: 82
+      madani2: 82
+      makki: 82
+      basri: 82
+      dimashqi: 82
+      kufi: 83
+    cite: bayan 211
+    note: 'Faraid has no al-Yasin section; the Kufi alone counting يس comes from its list of fawatih (faraid 28). bayan 211: nobody counts ن (outside
+      this range).'
+    places:
+    - slot: '36:1:1'
+      word: يسٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - bayan 211
+  37:
+    totals:
+      madani1: 182
+      madani2: 182
+      makki: 182
+      basri: 181
+      dimashqi: 182
+      kufi: 182
+    cite: bayan 212
+    note: 'Bayan 212: total 181 in the Basri and in Abu Jafar''s count, 182 in the rest; Madani1 given 182.'
+    places:
+    - slot: '37:8:9'
+      word: جَانِبٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 54
+      note: 'only in faraid: Himsi leaves it; others count.'
+    - slot: '37:9:1'
+      word: دُحُورٗاۖ
+      ends:
+      - himsi
+      cite:
+      - faraid 54
+      note: 'only in faraid: Himsi alone counts it. Bayan 212 lists it among the agreed non-ends.'
+    - slot: '37:22:7'
+      word: يَعۡبُدُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 54
+      - bayan 212
+    - slot: 37:167:3
+      word: لَيَقُولُونَ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      khulf:
+      - madani1
+      khulf_default: true
+      cite:
+      - faraid 54
+      - faraid 55
+      - bayan 212
+      note: 'faraid 54 + fn: Abu Jafar (Yazid b. al-Qaqa) omits it, the rest count; fn: a place where Shayba and Abu Jafar differ. Bayan 212:
+        only Basri (22) and Abu Jafar (167) take 181; Shayba and the other counts take 182. Abu Jafar is not one of the seven keys; madani1 marked
+        khulf because faraid 26 defines the Madani1 as Nafi from Abu Jafar and Shayba. Madani2 left true (not named). Judgement is Eisa''s.'
+  38:
+    totals:
+      madani1: 86
+      madani2: 86
+      makki: 86
+      basri: 85
+      dimashqi: 86
+      kufi: 88
+    cite: bayan 214
+    note: 'Bayan 214 totals: 85 Basri (the Jahdari''s), 86 Madanis/Makki/Shami and Ayyub b. al-Mutawakkil, 88 Kufi. Nobody counts ص alone.'
+    places:
+    - slot: '38:1:4'
+      word: ٱلذِّكۡرِ
+      ends:
+      - kufi
+      cite:
+      - faraid 55
+      - bayan 214
+    - slot: '38:37:4'
+      word: وَغَوَّاصٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 55
+      - bayan 214
+    - slot: 38:67:4
+      word: عَظِيمٌ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 55
+      note: 'only in faraid: Himsi leaves it; others count.'
+    - slot: 38:84:4
+      word: أَقُولُ
+      ends:
+      - himsi
+      - kufi
+      khulf:
+      - basri
+      khulf_default: false
+      bayan_ends:
+      - kufi
+      - basri (khulf)
+      cite:
+      - faraid 55
+      - bayan 214
+      note: 'faraid 55: Kufi and Himsi count it; a khulf for the Basri: al-Jahdari omits, Yaqub al-Hadrami and Ayyub b. al-Mutawakkil count. Bayan
+        214: the Kufi and Ayyub count it; the others and al-Jahdari do not; ''it is said'' the Jahdari counts it and Ayyub omits it. Bayan''s
+        total 85 is the Jahdari''s (Ayyub''s count: 86).'
+  39:
+    totals:
+      madani1: 72
+      madani2: 72
+      makki: 72
+      basri: 72
+      dimashqi: 73
+      kufi: 75
+    cite: bayan 216
+    places:
+    - slot: '39:3:25'
+      word: يَخۡتَلِفُونَۗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 55
+      - faraid 56
+      - bayan 216
+    - slot: '39:11:9'
+      word: ٱلدِّينَ
+      ends:
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 55
+      - faraid 56
+      - bayan 216
+    - slot: '39:14:6'
+      word: دِينِي
+      ends:
+      - kufi
+      cite:
+      - faraid 56
+      - bayan 216
+    - slot: '39:17:12'
+      word: عِبَادِ
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 56
+      - bayan 216
+    - slot: '39:20:14'
+      word: ٱلۡأَنۡهَٰرُۖ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 56
+      - bayan 216
+    - slot: '39:36:15'
+      word: هَادٖ
+      ends:
+      - kufi
+      cite:
+      - faraid 56
+      - bayan 216
+    - slot: '39:39:9'
+      word: تَعۡلَمُونَ
+      ends:
+      - kufi
+      cite:
+      - faraid 56
+      - bayan 216
+  40:
+    totals:
+      madani1: 84
+      madani2: 84
+      makki: 84
+      basri: 82
+      dimashqi: 86
+      kufi: 85
+    cite: bayan 218
+    places:
+    - slot: '40:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 58
+      - bayan 218
+      note: 'Himsi false: faraid 29 says the Himsi counts only the two fawatih of al-Shura. Also faraid 28.'
+    - slot: '40:15:16'
+      word: ٱلتَّلَاقِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 57
+      - bayan 218
+    - slot: '40:16:3'
+      word: بَٰرِزُونَۖ
+      ends:
+      - dimashqi
+      cite:
+      - faraid 57
+      - bayan 218
+    - slot: '40:18:8'
+      word: كَٰظِمِينَۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 57
+      - bayan 218
+    - slot: '40:53:8'
+      word: ٱلۡكِتَٰبَ
+      ends:
+      - madani1
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 57
+      - bayan 218
+    - slot: '40:58:4'
+      word: وَٱلۡبَصِيرُ
+      ends:
+      - madani2
+      - dimashqi
+      cite:
+      - faraid 57
+      - bayan 218
+    - slot: 40:71:6
+      word: يُسۡحَبُونَ
+      ends:
+      - madani2
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 57
+      - faraid 58
+      - bayan 218
+      note: 'faraid 57 and its footnote 58: Himsi does not count it.'
+    - slot: 40:72:2
+      word: ٱلۡحَمِيمِ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 57
+      - faraid 58
+      - bayan 218
+      note: 'faraid footnote 58: Himsi does not count it.'
+    - slot: 40:73:7
+      word: تُشۡرِكُونَ
+      ends:
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 58
+      - bayan 218
+      note: 'faraid 58: ''الشامي'' = Dimashqi+Himsi both count; faraid says al-Shatibi reports a khulf for the Shami here but it follows al-Dani
+        and cuts it (no khulf marked).'
+  41:
+    totals:
+      madani1: 53
+      madani2: 53
+      makki: 53
+      basri: 52
+      dimashqi: 52
+      kufi: 54
+    cite: bayan 220
+    places:
+    - slot: '41:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 59
+      - bayan 220
+      note: 'Himsi false: faraid 29 says the Himsi counts only the two fawatih of al-Shura.'
+    - slot: '41:13:9'
+      word: وَثَمُودَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 58
+      - bayan 220
+      note: 'faraid 58: basri and Shami (Dimashqi+Himsi) do not count it.'
+  42:
+    totals:
+      madani1: 50
+      madani2: 50
+      makki: 50
+      basri: 50
+      dimashqi: 50
+      kufi: 53
+    cite: bayan 221
+    note: bayan 221 also mentions a report from Ayyub b. al-Mutawakkil that he did not count the first 'ويعف عن كثير', and says it is not sound
+      from him. Not a place; no khulf marked.
+    places:
+    - slot: '42:1:1'
+      word: حمٓ
+      ends:
+      - himsi
+      - kufi
+      cite:
+      - faraid 29
+      - faraid 59
+      - bayan 221
+      note: Himsi counts it with the Kufi (faraid 29, 59); bayan has no Himsi.
+    - slot: '42:2:1'
+      word: عٓسٓقٓ
+      ends:
+      - himsi
+      - kufi
+      cite:
+      - faraid 29
+      - faraid 59
+      - bayan 221
+      note: Himsi counts it with the Kufi (faraid 29, 59); bayan has no Himsi.
+    - slot: '42:32:6'
+      word: كَٱلۡأَعۡلَٰمِ
+      ends:
+      - himsi
+      - kufi
+      cite:
+      - faraid 58
+      - faraid 59
+      - bayan 221
+      note: 'faraid 58: Kufi and Himsi count it; bayan has no Himsi.'
+  43:
+    totals:
+      madani1: 89
+      madani2: 89
+      makki: 89
+      basri: 89
+      dimashqi: 88
+      kufi: 89
+    cite: bayan 223
+    places:
+    - slot: '43:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 60
+      - bayan 223
+      note: 'Himsi false: faraid 29 says the Himsi counts only the two fawatih of al-Shura.'
+    - slot: '43:52:8'
+      word: مَهِينٞ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      cite:
+      - faraid 59
+      - bayan 223
+      note: 'faraid 59: Hijazis and basri count it; Shami (Dimashqi+Himsi) and Kufi do not.'
+  44:
+    totals:
+      madani1: 56
+      madani2: 56
+      makki: 56
+      basri: 57
+      dimashqi: 56
+      kufi: 59
+    cite: bayan 225
+    places:
+    - slot: '44:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 60
+      - bayan 225
+      note: 'Himsi false: faraid 29 says the Himsi counts only the two fawatih of al-Shura.'
+    - slot: '44:34:3'
+      word: لَيَقُولُونَ
+      ends:
+      - kufi
+      cite:
+      - faraid 59
+      - bayan 225
+    - slot: '44:43:3'
+      word: ٱلزَّقُّومِ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 59
+      - faraid 60
+      - bayan 225
+      note: 'faraid 59-60: not counted by Makki, Madani 2 and Himsi; counted by Madani 1, basri, Dimashqi, Kufi. Faraid explicitly rejects al-Haddad,
+        al-Banna and al-Qastallani who say Makki, Madani 2 and Himsi count it, and cites al-Dani''s al-Bayan, al-Shatibi, al-Jabari and Mulla
+        Ali al-Qari for its own reading. Bayan 225 agrees with faraid on the six.'
+    - slot: '44:45:4'
+      word: ٱلۡبُطُونِ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 60
+      - bayan 225
+      note: 'faraid 60: Madani 1 and Dimashqi omit it, so Himsi counts it (faraid says ''أهمل عده المدني الأول والدمشقي'').'
+  45:
+    totals:
+      madani1: 36
+      madani2: 36
+      makki: 36
+      basri: 36
+      dimashqi: 36
+      kufi: 37
+    cite: bayan 226
+    places:
+    - slot: '45:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - bayan 226
+      note: Not in faraid's sura sections; only implied by its rule at faraid 28 (Kufi counts every fatihah of this kind; Himsi only al-Shura's
+        two, faraid 29).
+  46:
+    totals:
+      madani1: 34
+      madani2: 34
+      makki: 34
+      basri: 34
+      dimashqi: 34
+      kufi: 35
+    cite: bayan 227
+    places:
+    - slot: '46:1:1'
+      word: حمٓ
+      ends:
+      - kufi
+      cite:
+      - faraid 28
+      - bayan 227
+      note: Not in faraid's sura sections; only implied by its rule at faraid 28 (Kufi counts every fatihah of this kind; Himsi only al-Shura's
+        two, faraid 29).
+  47:
+    totals:
+      madani1: 39
+      madani2: 39
+      makki: 39
+      basri: 40
+      dimashqi: 39
+      kufi: 38
+    cite: bayan 228
+    note: bayan_n 2 counts only the places among the six counts; faraid's other five are Himsi-only (bayan has no Himsi).
+    places:
+    - slot: '47:4:6'
+      word: ٱلرِّقَابِ
+      ends:
+      - himsi
+      cite:
+      - faraid 60
+      - bayan 228
+      note: 'only in faraid; bayan lists it among the non-ends by consensus (Himsi is not in its sections). Faraid 60: three places counted by
+        the Himsi alone.'
+    - slot: '47:4:11'
+      word: ٱلۡوَثَاقَ
+      ends:
+      - himsi
+      cite:
+      - faraid 60
+      - bayan 228
+      note: 'only in faraid; bayan lists it among the non-ends by consensus (Himsi is not in its sections). Faraid 60: counted by the Himsi alone.'
+    - slot: '47:4:20'
+      word: أَوۡزَارَهَاۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 60
+      - bayan 228
+      note: 'Himsi counts with the others (faraid 60: only the Kufi omits it).'
+    - slot: '47:4:26'
+      word: مِنۡهُمۡ
+      ends:
+      - himsi
+      cite:
+      - faraid 60
+      - bayan 228
+      note: 'only in faraid; bayan lists it among the non-ends by consensus (Himsi is not in its sections). Faraid 60: counted by the Himsi alone.'
+    - slot: '47:5:3'
+      word: بَالَهُمۡ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 60
+      - bayan 228
+      note: Only the Himsi omits it (faraid 60). Bayan lists it as an ordinary end. The OCR of the verse line in faraid 60 is garbled; the commentary
+        reads 'ثابتا في عد الباقين'. Page image could not be rendered (pymupdf missing).
+    - slot: '47:7:9'
+      word: أَقۡدَامَكُمۡ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 60
+      - faraid 61
+      - bayan 228
+      note: Only the Himsi omits it (faraid 61). Bayan lists it as an ordinary end.
+    - slot: '47:15:22'
+      word: لِّلشَّٰرِبِينَ
+      ends:
+      - basri
+      - himsi
+      cite:
+      - faraid 61
+      - bayan 228
+      note: 'faraid 61: basri counts it with the Himsi, no one else.'
+  48:
+    totals:
+      madani1: 29
+      madani2: 29
+      makki: 29
+      basri: 29
+      dimashqi: 29
+      kufi: 29
+    cite: bayan 229
+    note: No differences (bayan 229).
+    places: []
+  49:
+    totals:
+      madani1: 18
+      madani2: 18
+      makki: 18
+      basri: 18
+      dimashqi: 18
+      kufi: 18
+    cite: bayan 230
+    note: No differences (bayan 230).
+    places: []
+  50:
+    totals:
+      madani1: 45
+      madani2: 45
+      makki: 45
+      basri: 45
+      dimashqi: 45
+      kufi: 45
+    cite: bayan 231
+    note: No differences (bayan 231).
+    places: []
+  51:
+    totals:
+      madani1: 60
+      madani2: 60
+      makki: 60
+      basri: 60
+      dimashqi: 60
+      kufi: 60
+    cite: bayan 232
+    note: No differences (bayan 232).
+    places: []
+  52:
+    totals:
+      madani1: 47
+      madani2: 47
+      makki: 47
+      basri: 48
+      dimashqi: 49
+      kufi: 49
+    cite: bayan 233
+    places:
+    - slot: '52:1:1'
+      word: وَٱلطُّورِ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 61
+      - bayan 233
+      note: 'faraid 61: Hijazis omit it; Iraqis and Shami count it.'
+    - slot: '52:13:6'
+      word: دَعًّا
+      ends:
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 61
+      - bayan 233
+      note: 'faraid 61: Shami with the Kufi.'
+  53:
+    totals:
+      madani1: 61
+      madani2: 61
+      makki: 61
+      basri: 61
+      dimashqi: 61
+      kufi: 62
+    cite: bayan 234
+    places:
+    - slot: '53:28:16'
+      word: شَيۡـٔٗا
+      ends:
+      - kufi
+      cite:
+      - faraid 61
+      - bayan 234
+      note: Only the Kufi; the earlier 'شيئا' (53:26) no one counts.
+    - slot: '53:29:4'
+      word: تَوَلَّىٰ
+      ends:
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 61
+      - bayan 234
+      note: Faraid says 'الشامي' (= Dimashqi+Himsi by its definition, faraid 27); bayan 234 says 'الشامي' meaning the Dimashqi only. Himsi value
+        comes from faraid's wording; worth checking against the Himsi list if it matters.
+    - slot: '53:29:11'
+      word: ٱلدُّنۡيَا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 61
+      - bayan 234
+      note: Faraid names the Dimashqi alone as omitting it; Himsi counts.
+  54:
+    totals:
+      madani1: 55
+      madani2: 55
+      makki: 55
+      basri: 55
+      dimashqi: 55
+      kufi: 55
+    cite: bayan 236
+    note: No differences (bayan 236).
+    places: []
+  55:
+    totals:
+      madani1: 77
+      madani2: 77
+      makki: 77
+      basri: 76
+      dimashqi: 78
+      kufi: 78
+    cite: bayan 237
+    places:
+    - slot: '55:1:1'
+      word: ٱلرَّحۡمَٰنُ
+      ends:
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 62
+      - bayan 237
+    - slot: '55:3:2'
+      word: ٱلۡإِنسَٰنَ
+      ends:
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 62
+      - bayan 237
+    - slot: '55:10:3'
+      word: لِلۡأَنَامِ
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 62
+      - bayan 237
+    - slot: '55:35:5'
+      word: نَّارٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 62
+      - bayan 237
+      note: 'faraid 62: Iraqis and Shami omit it.'
+    - slot: '55:43:6'
+      word: ٱلۡمُجۡرِمُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 62
+      - bayan 237
+  56:
+    totals:
+      madani1: 99
+      madani2: 99
+      makki: 99
+      basri: 97
+      dimashqi: 99
+      kufi: 96
+    cite: bayan 239
+    note: faraid_n 15 includes الأولون (Himsi only); bayan_n 14 does not.
+    places:
+    - slot: '56:8:2'
+      word: ٱلۡمَيۡمَنَةِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 63
+      - bayan 239
+      note: 'faraid 63: Kufi and Himsi omit the first الميمنة.'
+    - slot: '56:9:2'
+      word: ٱلۡمَشۡـَٔمَةِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 63
+      - bayan 239
+      note: 'faraid 63: Kufi and Himsi omit the first المشأمة.'
+    - slot: '56:15:3'
+      word: مَّوۡضُونَةٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 63
+      - bayan 239
+      note: basri and Shami omit it.
+    - slot: '56:18:2'
+      word: وَأَبَارِيقَ
+      ends:
+      - madani2
+      - makki
+      cite:
+      - faraid 63
+      - bayan 239
+    - slot: '56:22:2'
+      word: عِينٞ
+      ends:
+      - madani1
+      - kufi
+      cite:
+      - faraid 63
+      - faraid 64
+      - bayan 239
+    - slot: '56:25:6'
+      word: تَأۡثِيمًا
+      ends:
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 64
+      - bayan 239
+    - slot: '56:27:2'
+      word: ٱلۡيَمِينِ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 64
+      - bayan 239
+    - slot: '56:35:3'
+      word: إِنشَآءٗ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 64
+      - bayan 239
+    - slot: '56:41:2'
+      word: ٱلشِّمَالِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 64
+      - bayan 239
+    - slot: '56:42:3'
+      word: وَحَمِيمٖ
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 64
+      - bayan 239
+    - slot: '56:47:2'
+      word: يَقُولُونَ
+      ends:
+      - makki
+      - himsi
+      cite:
+      - faraid 64
+      - bayan 239
+      note: 'bayan: only the Makki counts (no Himsi in bayan).'
+    - slot: '56:48:2'
+      word: ٱلۡأَوَّلُونَ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 64
+      note: 'only in faraid (faraid 64: Himsi omits it); bayan does not list it as a difference.'
+    - slot: '56:49:4'
+      word: وَٱلۡأٓخِرِينَ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - kufi
+      cite:
+      - faraid 64
+      - faraid 65
+      - bayan 239
+      note: Counting والآخرين excludes counting المجموعون.
+    - slot: '56:50:1'
+      word: لَمَجۡمُوعُونَ
+      ends:
+      - madani2
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 65
+      - bayan 239
+    - slot: 56:89:2
+      word: وَرَيۡحَانٞ
+      ends:
+      - dimashqi
+      cite:
+      - faraid 65
+      - bayan 239
+      note: Dimashqi alone.
+  57:
+    totals:
+      madani1: 28
+      madani2: 28
+      makki: 28
+      basri: 29
+      dimashqi: 28
+      kufi: 29
+    cite: bayan 241
+    places:
+    - slot: '57:13:27'
+      word: ٱلۡعَذَابُ
+      ends:
+      - kufi
+      cite:
+      - faraid 65
+      - bayan 241
+    - slot: '57:27:11'
+      word: ٱلۡإِنجِيلَۖ
+      ends:
+      - basri
+      cite:
+      - faraid 65
+      - bayan 241
+  58:
+    totals:
+      madani1: 22
+      madani2: 21
+      makki: 21
+      basri: 22
+      dimashqi: 22
+      kufi: 22
+    cite: bayan 242
+    places:
+    - slot: '58:20:8'
+      word: ٱلۡأَذَلِّينَ
+      ends:
+      - madani1
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 65
+      - bayan 242
+  59:
+    totals:
+      madani1: 24
+      madani2: 24
+      makki: 24
+      basri: 24
+      dimashqi: 24
+      kufi: 24
+    cite: bayan 243
+    note: No differences (bayan 243).
+    places: []
+  60:
+    totals:
+      madani1: 13
+      madani2: 13
+      makki: 13
+      basri: 13
+      dimashqi: 13
+      kufi: 13
+    cite: bayan 244
+    note: No differences (bayan 244).
+    places: []
+  61:
+    totals:
+      madani1: 14
+      madani2: 14
+      makki: 14
+      basri: 14
+      dimashqi: 14
+      kufi: 14
+    cite: bayan 245
+    note: No differences (bayan 245).
+    places: []
+  62:
+    totals:
+      madani1: 11
+      madani2: 11
+      makki: 11
+      basri: 11
+      dimashqi: 11
+      kufi: 11
+    cite: bayan 246
+    note: No differences (bayan 246).
+    places: []
+  63:
+    totals:
+      madani1: 11
+      madani2: 11
+      makki: 11
+      basri: 11
+      dimashqi: 11
+      kufi: 11
+    cite: bayan 247
+    note: No differences (bayan 247).
+    places: []
+  64:
+    totals:
+      madani1: 18
+      madani2: 18
+      makki: 18
+      basri: 18
+      dimashqi: 18
+      kufi: 18
+    cite: bayan 248
+    note: No differences (bayan 248).
+    places: []
+  65:
+    totals:
+      madani1: 12
+      madani2: 12
+      makki: 12
+      basri: 11
+      dimashqi: 12
+      kufi: 12
+    cite: bayan 249
+    places:
+    - slot: '65:2:24'
+      word: ٱلۡأٓخِرِۚ
+      ends:
+      - dimashqi
+      cite:
+      - faraid 65
+      - faraid 66
+      - bayan 249
+      note: Dimashqi alone.
+    - slot: '65:2:30'
+      word: مَخۡرَجٗا
+      ends:
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 66
+      - bayan 249
+      note: Madani 1, basri, Shami (both) do not count it.
+    - slot: '65:10:9'
+      word: ٱلۡأَلۡبَٰبِ
+      ends:
+      - madani1
+      cite:
+      - faraid 66
+      - bayan 249
+    - slot: '65:12:18'
+      word: قَدِيرٞ
+      ends:
+      - himsi
+      cite:
+      - faraid 66
+      note: only in faraid (Himsi alone); bayan 249 lists it as a non-end by consensus.
+  66:
+    totals:
+      madani1: 12
+      madani2: 12
+      makki: 12
+      basri: 12
+      dimashqi: 12
+      kufi: 12
+    cite: bayan 250
+    note: 'Bayan 250: no differences. Faraid 66 gives one Himsi-only place.'
+    places:
+    - slot: '66:8:20'
+      word: ٱلۡأَنۡهَٰرُ
+      ends:
+      - himsi
+      cite:
+      - faraid 66
+      note: only in faraid (Himsi alone); bayan 250 says no differences.
+  67:
+    totals:
+      madani1: 30
+      madani2: 31
+      makki: 31
+      basri: 30
+      dimashqi: 30
+      kufi: 30
+    cite: bayan 251
+    places:
+    - slot: '67:9:5'
+      word: نَذِيرٞ
+      ends:
+      - madani2
+      - makki
+      khulf:
+      - madani1
+      khulf_default: false
+      cite:
+      - faraid 66
+      - bayan 251
+      note: 'faraid: Hijazis count it except Yazid (Abu Jafar); bayan: madani2 and makki count it, ''the rest'' do not, Shaybah counts it and
+        Abu Jafar not; bayan total 30 for madani1 follows Abu Jafar here.'
+  68:
+    totals:
+      madani1: 52
+      madani2: 52
+      makki: 52
+      basri: 52
+      dimashqi: 52
+      kufi: 52
+    cite: bayan 252
+    note: all counts agree; none counts ن
+    places: []
+  69:
+    totals:
+      madani1: 52
+      madani2: 52
+      makki: 52
+      basri: 51
+      dimashqi: 51
+      kufi: 52
+    cite: bayan 253
+    note: bayan lists two places and mentions حسوما only as a non-end (it says the claim that the Basri counts it is not right); faraid gives
+      it to the Himsi.
+    places:
+    - slot: '69:1:1'
+      word: ٱلۡحَآقَّةُ
+      ends:
+      - kufi
+      cite:
+      - faraid 67
+      - bayan 253
+    - slot: '69:7:7'
+      word: حُسُومٗاۖ
+      ends:
+      - himsi
+      cite:
+      - faraid 67
+      - bayan 253
+      note: only the Himsi counts it (faraid 67); bayan 253 lists it among 'what resembles ends' and not counted
+    - slot: '69:25:5'
+      word: بِشِمَالِهِۦ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 67
+      - bayan 253
+  70:
+    totals:
+      madani1: 44
+      madani2: 44
+      makki: 44
+      basri: 44
+      dimashqi: 43
+      kufi: 44
+    cite: bayan 254
+    places:
+    - slot: '70:4:11'
+      word: سَنَةٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 67
+      - bayan 254
+  71:
+    totals:
+      madani1: 30
+      madani2: 30
+      makki: 30
+      basri: 29
+      dimashqi: 29
+      kufi: 28
+    cite: bayan 255
+    note: bayan lists four places; نورا is in its 'resembles ends' list; faraid gives it to the Himsi.
+    places:
+    - slot: '71:16:4'
+      word: نُورٗا
+      ends:
+      - himsi
+      cite:
+      - faraid 67
+      - bayan 255
+      note: only the Himsi counts it (faraid 67); bayan 255 lists it among 'what resembles ends'
+    - slot: '71:23:9'
+      word: سُوَاعٗا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      cite:
+      - faraid 67
+      - bayan 255
+    - slot: '71:23:13'
+      word: وَنَسۡرٗا
+      ends:
+      - madani2
+      - himsi
+      - kufi
+      cite:
+      - faraid 67
+      - faraid 68
+      - bayan 255
+    - slot: '71:24:3'
+      word: كَثِيرٗاۖ
+      ends:
+      - madani1
+      - makki
+      cite:
+      - faraid 68
+      - bayan 255
+    - slot: '71:25:5'
+      word: نَارٗا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 68
+      - bayan 255
+  72:
+    totals:
+      madani1: 28
+      madani2: 28
+      makki: 28
+      basri: 28
+      dimashqi: 28
+      kufi: 28
+    cite: bayan 256
+    places:
+    - slot: '72:22:7'
+      word: أَحَدٞ
+      ends:
+      - makki
+      cite:
+      - faraid 68
+      - bayan 256
+    - slot: '72:22:12'
+      word: مُلۡتَحَدًا
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 68
+      - bayan 256
+  73:
+    totals:
+      madani1: 20
+      madani2: 18
+      makki: 19
+      basri: 19
+      dimashqi: 20
+      kufi: 20
+    cite: bayan 257
+    note: makki total 19 'with khulf', 20 in al-Dani's own riwayah (bayan 257); the khulf is رسولا 73:15:11. faraid also lists جحيما (Himsi only),
+      bayan does not.
+    places:
+    - slot: '73:1:2'
+      word: ٱلۡمُزَّمِّلُ
+      ends:
+      - madani1
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 68
+      - bayan 257
+    - slot: '73:12:4'
+      word: وَجَحِيمٗا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 69
+      note: 'only in faraid: the Himsi does not count it; the six counts bayan covers agree'
+    - slot: '73:15:4'
+      word: رَسُولٗا
+      ends:
+      - makki
+      cite:
+      - faraid 69
+      - bayan 257
+    - slot: '73:15:11'
+      word: رَسُولٗا
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      khulf:
+      - makki
+      khulf_default: false
+      cite:
+      - faraid 69
+      - bayan 257
+      note: 'makki khulf: faraid ''وخلف الثاني له'', reports both counting and leaving it and says counting is correct; bayan: not counted by
+        makki ''with khulf'', counted by the rest, counting is sound from the Makki'
+    - slot: '73:17:8'
+      word: شِيبًا
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 69
+      - bayan 257
+  74:
+    totals:
+      madani1: 56
+      madani2: 55
+      makki: 55
+      basri: 56
+      dimashqi: 55
+      kufi: 56
+    cite: bayan 258
+    places:
+    - slot: '74:40:3'
+      word: يَتَسَآءَلُونَ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 69
+      - faraid 70
+      - bayan 258
+    - slot: '74:41:2'
+      word: ٱلۡمُجۡرِمِينَ
+      ends:
+      - madani1
+      - madani2
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 69
+      - bayan 258
+  75:
+    totals:
+      madani1: 39
+      madani2: 39
+      makki: 39
+      basri: 39
+      dimashqi: 39
+      kufi: 40
+    cite: bayan 259
+    note: faraid gives no count of places for this sūrah
+    places:
+    - slot: '75:16:6'
+      word: بِهِۦٓ
+      ends:
+      - himsi
+      - kufi
+      cite:
+      - faraid 70
+      - bayan 259
+  76:
+    totals:
+      madani1: 31
+      madani2: 31
+      makki: 31
+      basri: 31
+      dimashqi: 31
+      kufi: 31
+    cite: bayan 260
+    places: []
+  77:
+    totals:
+      madani1: 50
+      madani2: 50
+      makki: 50
+      basri: 50
+      dimashqi: 50
+      kufi: 50
+    cite: bayan 261
+    places: []
+  78:
+    totals:
+      madani1: 40
+      madani2: 40
+      makki: 40
+      basri: 41
+      dimashqi: 40
+      kufi: 40
+    cite: bayan 262
+    note: faraid gives no count of places for this sūrah
+    places:
+    - slot: '78:40:4'
+      word: قَرِيبٗا
+      ends:
+      - basri
+      khulf:
+      - makki
+      khulf_default: false
+      cite:
+      - faraid 70
+      - bayan 262
+      note: 'faraid: Basri counts it, Makki with khulf (footnote 1 on faraid 70 says al-Dani does not report the Makki khulf); bayan: only the
+        Basri counts it'
+  79:
+    totals:
+      madani1: 45
+      madani2: 45
+      makki: 45
+      basri: 45
+      dimashqi: 45
+      kufi: 46
+    cite: bayan 263
+    places:
+    - slot: '79:33:3'
+      word: وَلِأَنۡعَٰمِكُمۡ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 70
+      - faraid 71
+      - bayan 263
+    - slot: '79:37:3'
+      word: طَغَىٰ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 70
+      - faraid 71
+      - bayan 263
+  80:
+    totals:
+      madani1: 42
+      madani2: 42
+      makki: 42
+      basri: 41
+      dimashqi: 40
+      kufi: 42
+    cite: bayan 264
+    note: 'totals: bayan 264 gives 40 Shami, 41 for Abu Jafar and the Basri, 42 for the rest; madani1 given as 42 (Shaybah). Abu Jafar does not
+      count it, Shaybah does (both books: faraid and bayan); madani1 is marked khulf for that, bayan''s own total puts madani1 with the group
+      stated in the cite.'
+    places:
+    - slot: '80:24:4'
+      word: طَعَامِهِۦٓ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      khulf:
+      - madani1
+      khulf_default: true
+      cite:
+      - faraid 70
+      - faraid 71
+      - bayan 264
+      note: Abu Jafar leaves it, Shaybah counts it (faraid 70-71, bayan 264)
+    - slot: '80:32:3'
+      word: وَلِأَنۡعَٰمِكُمۡ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 70
+      - faraid 71
+      - bayan 264
+    - slot: '80:33:3'
+      word: ٱلصَّآخَّةُ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 71
+      - bayan 264
+  81:
+    totals:
+      madani1: 29
+      madani2: 29
+      makki: 29
+      basri: 29
+      dimashqi: 29
+      kufi: 29
+    cite: bayan 265
+    note: 'bayan 265: 29 in all counts except Abu Jafar''s (28). Abu Jafar does not count it, Shaybah does (both books: faraid and bayan); madani1
+      is marked khulf for that, bayan''s own total puts madani1 with the group stated in the cite.'
+    places:
+    - slot: '81:26:2'
+      word: تَذۡهَبُونَ
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      khulf:
+      - madani1
+      khulf_default: true
+      cite:
+      - faraid 71
+      - bayan 265
+      note: Abu Jafar alone leaves it; Shaybah counts it
+  82:
+    totals:
+      madani1: 19
+      madani2: 19
+      makki: 19
+      basri: 19
+      dimashqi: 19
+      kufi: 19
+    cite: bayan 266
+    places: []
+  83:
+    totals:
+      madani1: 36
+      madani2: 36
+      makki: 36
+      basri: 36
+      dimashqi: 36
+      kufi: 36
+    cite: bayan 267
+    places: []
+  84:
+    totals:
+      madani1: 25
+      madani2: 25
+      makki: 25
+      basri: 23
+      dimashqi: 23
+      kufi: 25
+    cite: bayan 268
+    note: bayan lists only بيمينه and ظهره; the other three are faraid's Himsi-only places.
+    places:
+    - slot: '84:6:4'
+      word: كَادِحٌ
+      ends:
+      - himsi
+      cite:
+      - faraid 71
+      note: 'only in faraid: Himsi counts it, the others do not'
+    - slot: '84:6:7'
+      word: كَدۡحٗا
+      ends:
+      - himsi
+      cite:
+      - faraid 71
+      note: 'only in faraid: Himsi counts it, the others do not'
+    - slot: '84:6:8'
+      word: فَمُلَٰقِيهِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 71
+      note: 'only in faraid: the Himsi alone does not count it'
+    - slot: '84:7:5'
+      word: بِيَمِينِهِۦ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 71
+      - bayan 268
+    - slot: '84:10:6'
+      word: ظَهۡرِهِۦ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 71
+      - bayan 268
+  85:
+    totals:
+      madani1: 22
+      madani2: 22
+      makki: 22
+      basri: 22
+      dimashqi: 22
+      kufi: 22
+    cite: bayan 269
+    places: []
+  86:
+    totals:
+      madani1: 16
+      madani2: 17
+      makki: 17
+      basri: 17
+      dimashqi: 17
+      kufi: 17
+    cite: bayan 270
+    places:
+    - slot: '86:15:3'
+      word: كَيۡدٗا
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 71
+      - faraid 72
+      - bayan 270
+  87:
+    totals:
+      madani1: 19
+      madani2: 19
+      makki: 19
+      basri: 19
+      dimashqi: 19
+      kufi: 19
+    cite: bayan 271
+    places: []
+  88:
+    totals:
+      madani1: 26
+      madani2: 26
+      makki: 26
+      basri: 26
+      dimashqi: 26
+      kufi: 26
+    cite: bayan 272
+    places: []
+  89:
+    totals:
+      madani1: 32
+      madani2: 32
+      makki: 32
+      basri: 29
+      dimashqi: 30
+      kufi: 30
+    cite: bayan 273
+    note: faraid also lists أكرمن (Himsi does not count it); bayan lists four.
+    places:
+    - slot: '89:15:8'
+      word: وَنَعَّمَهُۥ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - himsi
+      cite:
+      - faraid 72
+      - bayan 273
+    - slot: '89:15:11'
+      word: أَكۡرَمَنِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 72
+      note: 'only in faraid: the Himsi leaves it, the six counts bayan covers all count it'
+    - slot: '89:16:7'
+      word: رِزۡقَهُۥ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 72
+      - bayan 273
+    - slot: '89:23:3'
+      word: بِجَهَنَّمَۚ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 72
+      - bayan 273
+    - slot: '89:29:3'
+      word: عِبَٰدِي
+      ends:
+      - kufi
+      cite:
+      - faraid 72
+      - bayan 273
+  90:
+    totals:
+      madani1: 20
+      madani2: 20
+      makki: 20
+      basri: 20
+      dimashqi: 20
+      kufi: 20
+    cite: bayan 274
+    places: []
+  91:
+    totals:
+      madani1: 16
+      madani2: 15
+      makki: 16
+      basri: 15
+      dimashqi: 15
+      kufi: 15
+    cite: bayan 275
+    note: makki 16 is stated by bayan as 'it is said' (khulf); faraid lists فسواها (Himsi leaves it) which bayan does not.
+    places:
+    - slot: '91:14:2'
+      word: فَعَقَرُوهَا
+      ends:
+      - himsi
+      khulf:
+      - madani1
+      - makki
+      khulf_default: true
+      cite:
+      - faraid 72
+      - faraid 73
+      - bayan 275
+      note: 'faraid: Makki and Madani1 are reported both counting and leaving it, Himsi counts it without khulf; bayan: madani1 and makki ''with
+        khulf'', the rest leave it'
+    - slot: '91:14:7'
+      word: فَسَوَّىٰهَا
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - kufi
+      cite:
+      - faraid 73
+      note: 'only in faraid: the Himsi leaves it; the six counts bayan covers all count it'
+  92:
+    totals:
+      madani1: 21
+      madani2: 21
+      makki: 21
+      basri: 21
+      dimashqi: 21
+      kufi: 21
+    cite: bayan 276
+    places: []
+  93:
+    totals:
+      madani1: 11
+      madani2: 11
+      makki: 11
+      basri: 11
+      dimashqi: 11
+      kufi: 11
+    cite: bayan 277
+    places: []
+  94:
+    totals:
+      madani1: 8
+      madani2: 8
+      makki: 8
+      basri: 8
+      dimashqi: 8
+      kufi: 8
+    cite: bayan 278
+    places: []
+  95:
+    totals:
+      madani1: 8
+      madani2: 8
+      makki: 8
+      basri: 8
+      dimashqi: 8
+      kufi: 8
+    cite: bayan 279
+    places: []
+  96:
+    totals:
+      madani1: 20
+      madani2: 20
+      makki: 20
+      basri: 19
+      dimashqi: 18
+      kufi: 19
+    cite: bayan 280
+    places:
+    - slot: '96:9:3'
+      word: يَنۡهَىٰ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 73
+      - bayan 280
+    - slot: '96:15:4'
+      word: يَنتَهِ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      cite:
+      - faraid 73
+      - bayan 280
+  97:
+    totals:
+      madani1: 5
+      madani2: 5
+      makki: 6
+      basri: 5
+      dimashqi: 6
+      kufi: 5
+    cite: bayan 281
+    places:
+    - slot: '97:3:2'
+      word: ٱلۡقَدۡرِ
+      ends:
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 73
+      - bayan 281
+  98:
+    totals:
+      madani1: 8
+      madani2: 8
+      makki: 8
+      basri: 9
+      dimashqi: 9
+      kufi: 8
+    cite: bayan 282
+    note: bayan total 9 for Basri and Shami 'with khulf'
+    places:
+    - slot: '98:5:8'
+      word: ٱلدِّينَ
+      ends:
+      - basri
+      - dimashqi
+      - himsi
+      bayan_ends:
+      - basri
+      - dimashqi (khulf)
+      cite:
+      - faraid 73
+      - faraid 74
+      - bayan 282
+      note: faraid gives it to Basri and Shami without khulf; bayan says Basri and Shami count it 'على خلاف عنه' (khulf in the Shami)
+  99:
+    totals:
+      madani1: 8
+      madani2: 9
+      makki: 9
+      basri: 9
+      dimashqi: 9
+      kufi: 8
+    cite: bayan 283
+    places:
+    - slot: '99:6:4'
+      word: أَشۡتَاتٗا
+      ends:
+      - madani2
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 74
+      - bayan 283
+  100:
+    totals:
+      madani1: 11
+      madani2: 11
+      makki: 11
+      basri: 11
+      dimashqi: 11
+      kufi: 11
+    cite: bayan 284
+    places: []
+  101:
+    totals:
+      madani1: 10
+      madani2: 10
+      makki: 10
+      basri: 8
+      dimashqi: 8
+      kufi: 11
+    cite: bayan 285
+    note: faraid gives no count of places for this sūrah
+    places:
+    - slot: '101:1:1'
+      word: ٱلۡقَارِعَةُ
+      ends:
+      - kufi
+      cite:
+      - faraid 74
+      - bayan 285
+    - slot: '101:6:4'
+      word: مَوَٰزِينُهُۥ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 74
+      - bayan 285
+    - slot: '101:8:4'
+      word: مَوَٰزِينُهُۥ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - kufi
+      cite:
+      - faraid 74
+      - bayan 285
+  102:
+    totals:
+      madani1: 8
+      madani2: 8
+      makki: 8
+      basri: 8
+      dimashqi: 8
+      kufi: 8
+    cite: bayan 286
+    places: []
+  103:
+    totals:
+      madani1: 3
+      madani2: 3
+      makki: 3
+      basri: 3
+      dimashqi: 3
+      kufi: 3
+    cite: bayan 287
+    places:
+    - slot: '103:1:1'
+      word: وَٱلۡعَصۡرِ
+      ends:
+      - madani1
+      - makki
+      - basri
+      - dimashqi
+      - himsi
+      - kufi
+      cite:
+      - faraid 74
+      - faraid 75
+      - bayan 287
+    - slot: '103:3:7'
+      word: بِٱلۡحَقِّ
+      ends:
+      - madani2
+      cite:
+      - faraid 74
+      - faraid 75
+      - bayan 287
+  104:
+    totals:
+      madani1: 9
+      madani2: 9
+      makki: 9
+      basri: 9
+      dimashqi: 9
+      kufi: 9
+    cite: bayan 288
+    places: []
+  105:
+    totals:
+      madani1: 5
+      madani2: 5
+      makki: 5
+      basri: 5
+      dimashqi: 5
+      kufi: 5
+    cite: bayan 289
+    places: []
+  106:
+    totals:
+      madani1: 5
+      madani2: 5
+      makki: 5
+      basri: 4
+      dimashqi: 4
+      kufi: 4
+    cite: bayan 290
+    places:
+    - slot: '106:4:4'
+      word: جُوعٖ
+      ends:
+      - madani1
+      - madani2
+      - makki
+      - himsi
+      cite:
+      - faraid 75
+      - bayan 290
+  107:
+    totals:
+      madani1: 6
+      madani2: 6
+      makki: 6
+      basri: 7
+      dimashqi: 6
+      kufi: 7
+    cite: bayan 291
+    places:
+    - slot: '107:6:3'
+      word: يُرَآءُونَ
+      ends:
+      - basri
+      - himsi
+      - kufi
+      cite:
+      - faraid 75
+      - bayan 291
+  108:
+    totals:
+      madani1: 3
+      madani2: 3
+      makki: 3
+      basri: 3
+      dimashqi: 3
+      kufi: 3
+    cite: bayan 292
+    places: []
+  109:
+    totals:
+      madani1: 6
+      madani2: 6
+      makki: 6
+      basri: 6
+      dimashqi: 6
+      kufi: 6
+    cite: bayan 293
+    places: []
+  110:
+    totals:
+      madani1: 3
+      madani2: 3
+      makki: 3
+      basri: 3
+      dimashqi: 3
+      kufi: 3
+    cite: bayan 294
+    places: []
+  111:
+    totals:
+      madani1: 5
+      madani2: 5
+      makki: 5
+      basri: 5
+      dimashqi: 5
+      kufi: 5
+    cite: bayan 295
+    places: []
+  112:
+    totals:
+      madani1: 4
+      madani2: 4
+      makki: 5
+      basri: 4
+      dimashqi: 5
+      kufi: 4
+    cite: bayan 296
+    places:
+    - slot: '112:3:2'
+      word: يَلِدۡ
+      ends:
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 75
+      - bayan 296
+  113:
+    totals:
+      madani1: 5
+      madani2: 5
+      makki: 5
+      basri: 5
+      dimashqi: 5
+      kufi: 5
+    cite: bayan 297
+    places: []
+  114:
+    totals:
+      madani1: 6
+      madani2: 6
+      makki: 7
+      basri: 6
+      dimashqi: 7
+      kufi: 6
+    cite: bayan 298
+    places:
+    - slot: '114:4:3'
+      word: ٱلۡوَسۡوَاسِ
+      ends:
+      - makki
+      - dimashqi
+      - himsi
+      cite:
+      - faraid 75
+      - bayan 298

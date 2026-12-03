@@ -22,8 +22,8 @@ class AgainstKFGQPC(KFGQPCCase):
         self.assertNotIn("2:211:4", self.diffs("bazzi"))
         real = api.detect
 
-        def old(ws, stop=None):  # planted: the old detector took any mīm after a kāf
-            return real(ws, stop) + [usul.Occ("silah_mim", "2:211:4", "2:211:5")]
+        def old(ws, stop=None, **kw):  # planted: the old detector took any mīm after a kāf
+            return real(ws, stop, **kw) + [usul.Occ("silah_mim", "2:211:4", "2:211:5")]
         with mock.patch.object(api, "detect", old):
             self.assertIn("2:211:4", self.diffs("bazzi"))
 

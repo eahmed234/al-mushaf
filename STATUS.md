@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-02 (verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -160,6 +160,62 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **Verse counts for the whole Qurʾān; the ruʾūs al-āy read from them (2026-12-02, uncommitted for the auditor; Eisa's decision of
+  the same day).**
+  - **Sources** (fetched into books/ by `tools/fetch_books.py`: `faraid`, `bayan`, `murshid`; terms pages read first): al-Qāḍī's
+    «نفائس البيان شرح الفرائد الحسان» (**faraid**, Aljam3 3509/8429; terms faraid 25-27; the main source): all seven counts (Madanī
+    awwal, Madanī akhīr, Makkī, Baṣrī, Dimashqī, **Ḥimṣī**, Kūfī), the Ḥimṣī from al-Jaʿbarī's Taḥqīq al-Bayān (faraid 23), per sūrah the
+    places and how many; no per-sūrah totals. al-Dānī's «البيان في عد آي القرآن» (**bayan**, 3482/8369; second witness): the six counts
+    without the Ḥimṣī in its sūrah sections (bayan 139-298: totals per count, then each place), «الشامي» = the Dimashqī (bayan 81), the
+    Ḥimṣī only in its own lists (bayan 97-98), and per-count lists of singular ends (bayan 88-113). «مرشد الخلان» (**murshid**, 4752/12419):
+    a sharḥ of al-Farāʾid whose per-sūrah totals (from al-Itḥāf) were used as a third check.
+  - **The table: `data/counts.yaml`** (built by `python3 -m pipeline.counts build` from five Sonnet readers' files in
+    `pipeline/out/counts/`, brief `pipeline/prompt_counts.md`; the readers' helper `python3 -m pipeline.counts ayah|find|check`), loader
+    `mushaf_data/counts.py` (`ends(count)`, `is_end(slot, count)`, `totals`, `places`). 114 sūrahs, al-Bayān's totals per count, **276
+    differing places**, each a spine slot (the word before the verse end), the counts that end a verse there, cites (faraid and bayan
+    pages), `khulf` where a book reports one within a count (11 places; `khulf_default` = the side the sūrah's total counts),
+    `bayan_ends` where al-Bayān differs. Per count (ends the Kūfī lacks / Kūfī ends it lacks): Madanī awwal +57/−76, Madanī akhīr
+    +59/−81, Makkī +67/−84, Baṣrī +48/−80, Dimashqī +65/−75, Ḥimṣī +75/−80.
+  - **Arithmetic** (`python3 -m checks.counts`, report `build/counts.md`, tests `tests/test_counts.py`): every place anchors to one spine
+    slot; the Kūfī ends exactly where the spine does; every sūrah's total closes for every count al-Bayān gives (one reread: Āl ʿImrān's
+    two Madanī-awwal khulf places, below). Whole Qurʾān: **Madanī awwal 6217, Madanī akhīr 6214, Baṣrī 6204, Dimashqī 6226, Kūfī 6236**,
+    each as faraid 26-27 states; **Makkī 6219** as bayan 81 «في قول المكيين» (faraid 26's 6210 is Ubayy's figure, bayan 81); **Ḥimṣī 6231**
+    against faraid 26's 6232 (one short; not resolved, below). Murshid's totals agree with the table for every count but the Ḥimṣī (and
+    two of its own wordings: al-Mulk, al-Naba's Makkī khulf).
+  - **KFGQPC's prints** (each print's own verse ends, its words aligned to the spine): **Ḥafṣ and Shuʿbah the Kūfī** (114/114 sūrahs),
+    **Warsh and Qālūn the Madanī akhīr** (114/114), **al-Bazzī and Qunbul the Makkī** (6220: they take the counting side of the Makkī's
+    khulf at 73:15 and 78:40, and leave 91:14 فعقروها), **al-Dūrī and al-Sūsī the Madanī awwal** (6217; at Āl ʿImrān they follow Shaybah:
+    3:92 counted, 3:97 not), not the Baṣrī. Every departure is a khulf place of the table, except al-Sūsī 71:26, where KFGQPC's al-Sūsī
+    file leaves out «نارا» (its al-Dūrī file has it): a print-data slip, not a count.
+  - **79:37 «فأما من طغى», resolved:** faraid 71 and bayan 263 agree with budur 337 and Ghayth: the Baṣrī, Dimashqī, Ḥimṣī and Kūfī count
+    it, the two Madanīs and the Makkī do not. KFGQPC's al-Dūrī ends no verse there because it numbers by the Madanī awwal (and reads fatḥ
+    there, the Madanī-awwal wajh), not because the Baṣrī leaves it.
+  - **Ruʾūs al-āy from the table:** `cases.ras_ay(slot, count)`, `refine(…, count)`, `usul.detect(…, count)`; `mushaf_data/api.py`
+    `RAS_COUNT`: Warsh by the Madanī akhīr, al-Dūrī and al-Sūsī by the Baṣrī (budur 203 «أرجح وعليه العمل»), each with the Madanī awwal as
+    a second wajh where it adds one (`Occ.alt`, `Mushaf._occ_wujuh`; the place becomes its own choice `cat@slot`); everyone else by the
+    Kūfī. **The hand-placed `ras_ay_count` entries (79:37, 20:131) and the 20:88 note are retired** (`pipeline/unify_gaps.py`, then
+    `unify_gaps.apply()` and `pipeline.unify_merge`: data/usul/imala.yaml loses exactly those two entries). **Readings changed against
+    HEAD: none** (guard 1 on the eleven sūrahs: no text, other text or wujūh changes; four rule labels only: 20:131:12 for Warsh, al-Dūrī
+    and al-Sūsī imala_alif_tanith → imala_ras_ay, 79:37:3 for Warsh imala_ras_ay → imala_ya, same wujūh): the table reproduces cc10dfa's
+    reading of budur 203, 207, 337 and ghayth-1 182, 300. Ḥamzah's and al-Kisāʾī's ruwāt and Isḥāq / Idrīs: no word changes under any
+    count (checked: every differing place of the eleven sūrahs, all six other counts).
+  - **Book disagreements** (the table keeps al-Farāʾid; both pages in the place's cite):
+    1. 56:35 «إنشاء»: faraid 64 gives it to everyone but the Baṣrī; bayan 98 lists it among the Ḥimṣī's drops.
+    2. 3:97 «مقام إبراهيم» (Dimashqī, Ḥimṣī, Abū Jaʿfar): faraid 33 only; bayan 143 says seven places and lists six.
+    3. Khulf only in al-Bayān: 9:3 «من المشركين» (Baṣrī, bayan 160), 98:5 «الدين القيمة» (Dimashqī, bayan 282); 38:84 «والحق أقول»: faraid 55
+       al-Jaḥdarī omits / Yaʿqūb and Ayyūb count (table: not counted, al-Bayān's total 85), bayan 214 likewise.
+    4. 22:78 «المسلمين»: faraid 48 a Makkī khulf, counting preferred; bayan 190 the Makkī alone counts (no khulf).
+    5. **The Ḥimṣī** (no rāwī reads by it): no per-sūrah totals in faraid or bayan; the table's whole is 6231 against faraid 26's 6232;
+       Murshid's per-sūrah figures (from al-Itḥāf) differ in sūrahs 11, 13, 20, 39, 42, 47, 53, 56, 65, 73 and contradict its own
+       explanation (al-Shūrā: Ḥimṣī 51 though it counts حم، عسق، كالأعلام with the Kūfī, murshid 157); faraid 39 gives مختلفين / عاملون
+       (11:118, 11:121) to «دمشقهم» alone. Kept as al-Farāʾid reads; to be read again only if a Ḥimṣī use appears.
+    6. faraid 25 (al-Qāḍī's introduction) names the Madanī awwal and the Baṣrī for knowing Warsh's and Abū ʿAmr's taqlīl, against his own
+       budur 203 (Madanī akhīr for Warsh, «أرجح وعليه العمل»). The engine follows budur 203 (below, question 1).
+  - **Not in scope, now possible:** per-riwāyah verse numbering. The table gives every count's verse ends over the spine, so a rāwī's
+    muṣḥaf can be numbered once the count of his muṣḥaf is chosen; the milestone still needs: that choice per rāwī (question 2), a
+    numbering layer in the API (āyah ids per count over Kūfī slots; spans like `2:255` read in whose numbering), the stop at a verse end
+    by the rāwī's count (the API's default stop is still the Kūfī verse end), the khulf places' sides, and the rendering's verse marks.
 
 - **After cc10dfa: the uṣūl debt's leftovers closed (2026-12-02, uncommitted for the auditor).** Verse counts left alone (a separate
   session builds per-count verse ends and redoes `ras_ay_count` and the 20:88 note).
@@ -754,6 +810,16 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   - No Sonnet readers or writers; cost: this session's own tokens only.
 
 ## Waits on Eisa
+
+- **From the verse counts (2026-12-02):** (1) **Abū ʿAmr's default count for the ruʾūs al-āy**: the engine takes the Baṣrī first, the
+  Madanī awwal second (budur 203, ghayth-1 182); KFGQPC's al-Dūrī and al-Sūsī are numbered by the Madanī awwal and read fatḥ at 79:37 (the
+  Madanī-awwal wajh), and faraid 25 names the Madanī awwal and the Baṣrī. Only the order of the two wujūh at 79:37 depends on it (the
+  only place in the eleven sūrahs where the two views read differently for him). (2) **Which count numbers each rāwī's muṣḥaf** (for the
+  numbering milestone): KFGQPC numbers Ḥafṣ and Shuʿbah by the Kūfī, Warsh and Qālūn by the Madanī akhīr, al-Bazzī and Qunbul by the
+  Makkī, al-Dūrī and al-Sūsī by the Madanī awwal; the books give no numbering per rāwī. (3) **The khulf defaults**: the Madanī awwal's
+  Shaybah / Abū Jaʿfar places (3:92, 3:97, 37:167, 67:9, 80:24, 81:26; faraid 33 fn. 1) and the Makkī's (22:78, 73:15, 78:40, 91:14), the
+  Baṣrī's 38:84: the table takes the side al-Bayān's sūrah total counts; KFGQPC's prints take Shaybah's side at Āl ʿImrān and the Makkī's
+  counting side at 73:15 and 78:40.
 
 - **From the uṣūl debt's twelve-ruwāt audit (2026-12-02):** (1) **آتيك 27:39, 27:40**: wafi 154 gives the imālah to Khallād alone (the
   data); budur 237 «لخلف عن حمزة وفى اختياره ولخلاد بخلف عنه» gives it to Khalaf and Khalaf al-ʿĀshir and a khulf to Khallād. (2) **Abū

@@ -184,7 +184,12 @@ def attribute(changes: list[dict], base: Path, files: list[str], base_snap: dict
             shutil.copyfile(base / f, tree / f)
         else:
             (tree / f).unlink()
-        snap = snapshot(tree, pairs, GUARD / "attr.json.gz")
+        try:
+            snap = snapshot(tree, pairs, GUARD / "attr.json.gz")
+        except subprocess.CalledProcessError:  # a new file the tree cannot run without (data/counts.yaml): not attributable alone
+            for c in changes:
+                c.setdefault("unrun", []).append(f)
+            continue
         for c in changes:
             now = snap.get(c["rawi"], {}).get(str(c["surah"]), {}).get(c["slot"])
             if now == c["old"]:

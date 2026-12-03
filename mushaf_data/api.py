@@ -41,7 +41,14 @@ from .ruwat import RUWAT
 from .spine import _projection, projection, slot_data, wid, words
 from .text import clusters
 from .usul import FEATURE_ONLY, WUJUH, Occ, apply, detect
+from .cases import ELEVEN
 from .waqf import forms as waqf_forms
+
+# The count that places each rāwī's ruʾūs al-āy in the eleven sūrahs (wafi 146-149): Warsh the Madanī akhīr, Abū ʿAmr the
+# Baṣrī, «والقول الأول أرجح وعليه العمل» (budur 203; ghayth-1 182); the other view, both by the Madanī awwal (al-Jaʿbarī after
+# al-Dānī), is the second wajh where it changes a reading. Everyone else by the Kūfī: Ḥamzah and al-Kisāʾī «لا يخرجان عن
+# أصولهما» (ghayth-1 182). The verse ends are data/counts.yaml's (mushaf_data.counts).
+RAS_COUNT = {"warsh": ("madani2", "madani1"), "duri_abuamr": ("basri", "madani1"), "susi": ("basri", "madani1")}
 
 FARSH_SOURCES = {"books": "farsh_books", "budur": "farsh"}
 AYAH_END = re.compile("[۝]")
@@ -292,10 +299,24 @@ class Mushaf:
 
     def _key(self, rawi: str, o) -> None:
         """An occurrence a listed entry of data/usul gives its own wujūh (pipeline.anchor: stored
-        slots) is its own choice, `cat@slot`, where they differ from the category's."""
+        slots) is its own choice, `cat@slot`, where they differ from the category's; so is a ruʾūs al-āy
+        whose second count adds a wajh (_occ_wujuh)."""
         lw = usul_tables.listed_wujuh(rawi, o.cat, o.word)
         if lw and set(lw) != set(self._wujuh(rawi, o.cat, o.word, listed=False)):
             o.key = f"{o.cat}@{o.word}"
+        if o.alt and set(self._occ_wujuh(rawi, o)) != set(self._wujuh(rawi, o.cat, o.word)):
+            o.key = f"{o.cat}@{o.word}"
+
+    def _occ_wujuh(self, rawi: str, o) -> dict:
+        """The occurrence's wujūh: its category's, then (the second wajh) what its category on the rāwī's other count of
+        the ruʾūs al-āy adds (RAS_COUNT: the Madanī awwal view, budur 203, ghayth-1 182)."""
+        w = self._wujuh(rawi, o.cat, o.word)
+        if not o.alt:
+            return w
+        out = dict(w)
+        for k, v in self._wujuh(rawi, o.alt, o.word).items():
+            out.setdefault(k, list(v) + ["budur 203", "data/counts.yaml"])
+        return out
 
     def _wujuh(self, rawi: str, cat: str, slot: str, listed: bool = True) -> dict:
         """The rāwī's wujūh for the category at the slot: a reviewed place entry (data/place_wujuh)
@@ -336,7 +357,15 @@ class Mushaf:
         return sl, ws, (sl[-1] if stop and sl else None), sub
 
     def _occs(self, rawi: str, ws, stop):
-        occs = [o for o in detect(ws, stop=stop) if book_gate(o.base or o.cat, o.word, o.nxt)]
+        first, second = RAS_COUNT.get(rawi, ("kufi", None))
+        eleven = any(int(s.split(":")[0]) in ELEVEN for s, _ in ws if s.count(":") == 2 and s[0].isdigit())
+        occs = [o for o in detect(ws, stop=stop, count=first if eleven else "kufi") if book_gate(o.base or o.cat, o.word, o.nxt)]
+        if second and eleven:  # the other view of the rāwī's count: its category where it differs, a second wajh (_occ_wujuh)
+            other = {(o.word, o.at, o.base or o.cat): o.cat for o in detect(ws, stop=stop, count=second) if o.cat.startswith("imala")}
+            for o in occs:
+                c2 = other.get((o.word, o.at, o.base or o.cat))
+                if o.cat.startswith("imala") and c2 and c2 != o.cat:
+                    o.alt = c2
         occs += self._listed_occs(ws, stop)
         mumal = {o.word for o in occs if o.cat.startswith("imala") and o.cat != "imala_listed"}
         occs = [o for o in occs if not (o.cat == "imala_listed" and o.word in mumal)]  # a detector already found the alif
@@ -368,7 +397,7 @@ class Mushaf:
             if o.cat in TEXT_CATS or o.cat in CHOICE_FEATURES or o.cat in FEATURE_ONLY:
                 self._key(rawi, o)
                 if (o.key or o.cat) not in out:
-                    out[o.key or o.cat] = self._wujuh(rawi, o.cat, o.word)
+                    out[o.key or o.cat] = self._occ_wujuh(rawi, o)
         for c in tied(self._occs(rawi, ws, st), out):  # a finer case read with the category it refines
             out.pop(c, None)
         for s in sl:  # a khulf in a farsh word: its texts, each with the options it realises
@@ -409,7 +438,7 @@ class Mushaf:
         avail = {}
         for o in occs:
             self._key(rawi, o)
-            avail.setdefault(o.key or o.cat, self._wujuh(rawi, o.cat, o.word))
+            avail.setdefault(o.key or o.cat, self._occ_wujuh(rawi, o))
         ch = {c: (choice[c] if choice.get(c) in v else next(iter(v))) for c, v in avail.items()}
         for c, p in tied(occs, avail).items():
             ch[c] = ch[p]

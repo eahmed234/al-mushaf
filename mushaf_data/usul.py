@@ -91,6 +91,7 @@ class Occ:
     base: str | None = None  # the detector's category when `cat` is a finer table case (cases.refine)
     key: str | None = None  # its own choice key where a listed entry gives this place its own wujūh (api)
     at: int | None = None  # the cluster the transform touches, where it is not the word's end (a munfaṣil inside a word)
+    alt: str | None = None  # the category on the rāwī's second count of the ruʾūs al-āy, where it differs (api.RAS_COUNT)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -118,11 +119,12 @@ def _across_suras(o, words: list[tuple[str, str]]) -> bool:
     return bool(o.nxt) and sura(o.nxt) != sura(o.word)
 
 
-def detect(words: list[tuple[str, str]], stop: str | None = None) -> list[Occ]:
+def detect(words: list[tuple[str, str]], stop: str | None = None, count: str = "kufi") -> list[Occ]:
     """Occurrences in `words`. `stop` is the word the reader stops on (waqf): a hamz category
-    there becomes `<cat>_waqf`, and a hamza in that word gets `hamz_waqf_final` / `hamz_waqf_mid`."""
+    there becomes `<cat>_waqf`, and a hamza in that word gets `hamz_waqf_final` / `hamz_waqf_mid`.
+    `count` is the verse count that places the ruʾūs al-āy of the eleven sūrahs (data/counts.yaml; default the Kūfī)."""
     from .cases import refine
-    out = refine(_detect(words), words, stop)
+    out = refine(_detect(words), words, stop, count)
     out = [o for o in out if not _across_suras(o, words)]
     out = [o for o in out if not (o.word == stop and o.cat in HAMZATAYN_KAL)]  # stopping on the first: taḥqīq (wafi 97)
     for o in out:

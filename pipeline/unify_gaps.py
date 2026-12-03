@@ -841,18 +841,17 @@ def usul_debt_from_the_page() -> list[str]:
     #   ruʾūs taqlīl, one wajh (wafi 148; budur 203). Abū ʿAmr's taqlīl is the same either way (fuʿlā, wafi 149).
     #   «وإله موسى» 20:88: counted by the Makkī and the Madanī awwal only (budur 207; ghayth-1 182): on the stronger view Warsh's fatḥ and
     #   taqlīl, on the Madanī awwal his taqlīl alone; no new text (a narrower set), so not an entry: noted.
+    # (cc10dfa placed 79:37 من طغى and 20:131 الدنيا here by hand as `ras_ay_count` entries, and noted 20:88 وإله موسى.) Since the
+    # verse-count table (data/counts.yaml, mushaf_data.counts; faraid, bayan) the engine places each rāwī's ruʾūs by his own count:
+    # mushaf_data/api.py RAS_COUNT (Warsh the Madanī akhīr, Abū ʿAmr the Baṣrī, the Madanī awwal view the second wajh), so the
+    # entries are retired and the table's case carries those places.
     t["listed"] = [x for x in t.get("listed") or [] if not x.get("ras_ay_count")]
     ras = next(c["case"] for c in t["cases"] if str(c.get("case", "")).startswith("imala_ras_ay:"))
-    t["listed"] += [
-        {"words": ["من طغى"], "case": ras, "ras_ay_count": True,
-         "ruwat": {"warsh": ["fath", "taqlil"], "duri_abuamr": ["taqlil", "fath"], "susi": ["taqlil", "fath"]},
-         "cite": ["budur 203", "budur 337", "ghayth-1 182", "ghayth-1 300"],
-         "note": "79:37, a verse end in the Baṣrī, Shāmī and Kūfī counts, not in the two Madanīs or the Makkī: Warsh (Madanī akhīr) as "
-                 "dhawāt al-yāʾ; Abū ʿAmr (Baṣrī) taqlīl, fatḥ on the Madanī awwal view (the second wajh)"},
-        {"words": ["زهرة الحياة الدنيا"], "case": ras, "ras_ay_count": True, "ruwat": {"warsh": ["taqlil"]},
-         "cite": ["budur 203", "ghayth-1 182", "wafi 148"],
-         "note": "20:131 ٱلدُّنۡيَا, a verse end in every count but the Kūfī: Warsh's ruʾūs taqlīl (both views)"},
-    ]
+    note = ("ruʾūs al-āy by each rāwī's count (budur 203, ghayth-1 182): Warsh the Madanī akhīr, Abū ʿAmr the Baṣrī, the Madanī awwal "
+            "the second wajh, the rest the Kūfī; verse ends from data/counts.yaml (mushaf_data/api.py RAS_COUNT); replaces the hand-placed "
+            "ras_ay_count entries of 79:37 and 20:131 and the note on 20:88")
+    t["notes"] = [n for n in (t.get("notes") or []) if "ras_ay_count" not in n and "20:88" not in n]
+    t["notes"].append(note)
     # wafi 144-145: تلاها، طحاها (al-Shams), سجى (al-Ḍuḥā), دحاها (al-Nāziʿāt) are among the words al-Kisāʾī alone imāles (v. 13; v. 14
     # «وأما ضحاها والضحى … فأمالاها» is the four both imāle); budur 344 «وأمالها كلها حمزة وخلف إلا تلاها وطحاها فلهما فيهما الفتح», budur
     # 336 «إلا دعاها فلا يميلها إلا الكسائي». So Ḥamzah's two and Khalaf al-ʿĀshir (as Ḥamzah, idah 40; budur 344 names him) open them,
@@ -885,11 +884,7 @@ def usul_debt_from_the_page() -> list[str]:
         rw = copy.deepcopy(base["ruwat"])
         rw["ibn_dhakwan"] = {"wujuh": ["imala_both", "fath"], "cite": ["wafi 260"]}
         t["cases"].append({"case": "رأى with an attached pronoun (رَءَاكَ، رَءَاهُ، رَءَاهَا), before a moving letter or not", "ruwat": rw})
-    note = ("وإله موسى 20:88 (budur 207, ghayth-1 182): a verse end only for the Makkī and the Madanī awwal; on the stronger view (Madanī "
-            "akhīr) Warsh keeps his fatḥ and taqlīl, on the Madanī awwal his taqlīl alone: the data has his two wujūh, fatḥ first")
-    if note not in (t.get("notes") or []):
-        t.setdefault("notes", []).append(note)
-    save("imala", t)
+    save("imala", t)  # (the 20:88 note is retired: data/counts.yaml places it, above)
     # wafi 68: «ابن كثير يصلها … ويوافقه حفص فى لفظ فيه مهانا فى الفرقان … وباقى القراء يقرءون بترك الصلة»: Ḥafṣ's text writes the
     # ṣilah, so the entry names everyone (the Durrah three as their aṣl, none)
     t = load("silah_ha")

@@ -23,8 +23,8 @@ class AgainstKFGQPC(KFGQPCCase):
         self.assertNotIn("2:79:1", self.diffs("susi"))
         real = api.detect
 
-        def old(ws, stop=None):  # planted: the old detector took a tanwīn's letter for a mudgham
-            return real(ws, stop) + [usul.Occ("idgham_kabir", "2:79:1", "2:79:2")]
+        def old(ws, stop=None, **kw):  # planted: the old detector took a tanwīn's letter for a mudgham
+            return real(ws, stop, **kw) + [usul.Occ("idgham_kabir", "2:79:1", "2:79:2")]
         with mock.patch.object(api, "detect", old):
             self.assertIn("2:79:1", self.diffs("susi"))
 
@@ -34,8 +34,8 @@ class AgainstKFGQPC(KFGQPCCase):
             self.assertNotIn(slot, self.diffs("susi", s))
         real = api.detect
 
-        def old(ws, stop=None):  # planted: the engine without the table's pairs (only the same-letter rule)
-            return [o for o in real(ws, stop) if o.word not in ("3:185:11", "2:35:10", "2:200:14", "2:30:22")]
+        def old(ws, stop=None, **kw):  # planted: the engine without the table's pairs (only the same-letter rule)
+            return [o for o in real(ws, stop, **kw) if o.word not in ("3:185:11", "2:35:10", "2:200:14", "2:30:22")]
         with mock.patch.object(api, "detect", old):
             self.assertIn("2:35:10", self.diffs("susi", 2))
             self.assertIn("3:185:11", self.diffs("susi", 3))

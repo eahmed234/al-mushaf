@@ -181,25 +181,26 @@ def case_for(cat: str, word: str, k: int, nxt: str = "") -> int:
     return k
 
 
-def ras_ay(word_id: str) -> bool:
-    """A verse's last word (Ḥafṣ's count) in one of the eleven sūrahs."""
-    from .occurrences import ayah_last
-    return int(word_id.split(":")[0]) in ELEVEN and word_id in ayah_last()
+def ras_ay(word_id: str, count: str = "kufi") -> bool:
+    """A verse's last word in one of the eleven sūrahs, by the count `count` (data/counts.yaml; the Kūfī is the spine's)."""
+    from .counts import is_end
+    return int(word_id.split(":")[0]) in ELEVEN and is_end(word_id, count)
 
 
 VERB_YAHYA = {"8:42:27", "20:74:13", "87:13:6"}
 
 
-def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None) -> list:
+def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None, count: str = "kufi") -> list:
     """Each occurrence of a category with finer table cases moved to its case's engine category
-    (`o.cat`), the detector's kept as `o.base` (the transform reads it). In place; returns occs."""
+    (`o.cat`), the detector's kept as `o.base` (the transform reads it). In place; returns occs.
+    `count` places the ruʾūs al-āy of the eleven sūrahs (mushaf_data.counts: Warsh's and Abū ʿAmr's own, api.RAS_COUNT)."""
     text = dict(words)
     for o in occs:
         if not (o.cat.startswith("imala") or o.cat in ("hamzatayn", "ibdal_sakin")) or o.cat.startswith("imala_raa"):
             continue  # (رأى has its own two cases, wafi 259-260)
         w = text.get(o.word, "")
         nxt = "" if o.word == stop or not o.nxt else text.get(o.nxt, "")
-        if o.cat in ("imala_ya", "imala_alif_tanith") and ras_ay(o.word) and \
+        if o.cat in ("imala_ya", "imala_alif_tanith") and ras_ay(o.word, count) and \
                 (getattr(o, "at", None) is not None or not nxt or case_for(o.cat, w, -1, nxt) < WASL_SAKIN):
             # a verse-end alif of the eleven sūrahs (wafi 146, 148-149), the verb يحيى 20:74 too; not one after a rāʾ (imala_ya_ra:
             # Abū ʿAmr's imālah, Warsh's taqlīl, wafi 147-149). With the feminine ها (ضحاها، تلاها) Warsh has fatḥ and taqlīl, as
