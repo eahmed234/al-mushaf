@@ -1777,6 +1777,113 @@ cases:
       - idah 140
       - idah 141
       via: asl
+- case: 'imala_ras_ay_ha: a verse-end alif of the eleven sūrahs with the feminine pronoun ها after it (دحاها، سواها، مرعاها، ضحاها، تلاها), not
+    after a rāʾ'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    warsh:
+      wujuh:
+      - fath
+      - taqlil
+      cite:
+      - wafi 148
+      - wafi 149
+    bazzi:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    qunbul:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    duri_abuamr:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 149
+    susi:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 149
+    hisham:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    shuba:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    hafs:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 40-43
+      via: asl_unstated
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 40-43
+      via: asl_unstated
 - case: 'the stop keeps the waṣl''s imālah for a kasrah after the alif (a stop with sukūn or rawm: بدينار، الأبرار، الأشرار)'
   ruwat:
     qalun:
@@ -2786,7 +2893,7 @@ listed:
     warsh:
     - fath
     - taqlil
-  note: verse-end alif with the pronoun ها
+  note: the examples of case imala_ras_ay_ha (wafi 149), which carries the rule
   cite:
   - wafi 149
 - words:
@@ -2965,6 +3072,41 @@ listed:
   cite:
   - wafi 145
   - wafi 148
+- words:
+  - من طغى
+  case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
+    wāw'
+  ras_ay_count: true
+  ruwat:
+    warsh:
+    - fath
+    - taqlil
+    duri_abuamr:
+    - taqlil
+    - fath
+    susi:
+    - taqlil
+    - fath
+  cite:
+  - budur 203
+  - budur 337
+  - ghayth-1 182
+  - ghayth-1 300
+  note: '79:37, a verse end in the Baṣrī, Shāmī and Kūfī counts, not in the two Madanīs or the Makkī: Warsh (Madanī akhīr) as dhawāt al-yāʾ; Abū
+    ʿAmr (Baṣrī) taqlīl, fatḥ on the Madanī awwal view (the second wajh)'
+- words:
+  - زهرة الحياة الدنيا
+  case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
+    wāw'
+  ras_ay_count: true
+  ruwat:
+    warsh:
+    - taqlil
+  cite:
+  - budur 203
+  - ghayth-1 182
+  - wafi 148
+  note: '20:131 ٱلدُّنۡيَا, a verse end in every count but the Kūfī: Warsh''s ruʾūs taqlīl (both views)'
 open:
 - 'Ishaq, Idris, imala_ra: fatḥ is the reviewed profile''s reading (idah 142, not a row page); the rows only give fatḥ at القهار and البوار (idah
   140) and imālah between two rāʾs (idah 141); the profile''s note says the القهار/البوار fatḥ differs from his riwāyah.'
@@ -2999,3 +3141,6 @@ filled_notes:
   146, wafi 148, wafi 149)'
 - 'case named words with no general rule: no row speaks of qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
   khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris (left empty; no cite)'
+notes:
+- 'وإله موسى 20:88 (budur 207, ghayth-1 182): a verse end only for the Makkī and the Madanī awwal; on the stronger view (Madanī akhīr) Warsh keeps
+  his fatḥ and taqlīl, on the Madanī awwal his taqlīl alone: the data has his two wujūh, fatḥ first'

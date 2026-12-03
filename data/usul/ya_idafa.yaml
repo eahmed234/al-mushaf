@@ -1031,12 +1031,10 @@ listed:
   - idah 161
   - idah 167
   note: Nāfiʿ only (the others not stated); Abū Jaʿfar = Qālūn (idah 161, 167)
-  anchor: some
-  unanchored:
-  - ليبلوني أشكر
+  anchor: all
   places:
   - 12:108:3
-  - 12:108:4
+  - '27:40:24'
 - words:
   - قال أحدهما إني
   - قال الآخر إلي
@@ -1233,16 +1231,12 @@ listed:
   - idah 161
   - idah 167
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
-  anchor: some
-  unanchored:
-  - أتعداني أن
+  anchor: all
   places:
   - '12:13:3'
-  - '12:13:4'
   - 20:125:4
-  - 20:125:5
   - 39:64:4
-  - 39:64:5
+  - '46:17:6'
 - words:
   - أرهطي أعز
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
@@ -1265,12 +1259,9 @@ listed:
   cite:
   - wafi 187
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
-  anchor: none
-  unanchored:
-  - مالي أدعوكم
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '40:41:3'
 - words:
   - لعلي
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
@@ -1491,10 +1482,34 @@ listed:
   - ورسلي إن
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
   ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
     hisham:
     - opened
     ibn_dhakwan:
     - opened
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 188
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
@@ -1596,24 +1611,9 @@ listed:
     - opened
   cite:
   - wafi 188
-  anchor: some
-  unanchored:
-  - آبائي
+  anchor: all
   places:
-  - 2:171:11
-  - '3:38:15'
-  - '13:14:23'
-  - '14:39:13'
-  - '14:40:9'
-  - '19:48:12'
-  - '21:45:8'
-  - 24:63:3
-  - 24:63:6
-  - 27:80:8
-  - '30:52:8'
-  - '40:50:12'
-  - '41:49:5'
-  - '41:51:12'
+  - '12:38:3'
   - '71:6:3'
 - words:
   - حزني إلى
@@ -1881,14 +1881,10 @@ listed:
   - idah 168
   - idah 169
   note: the vocative words, sukūn even for those who open the class
-  anchor: some
-  unanchored:
-  - يا عبادي الذين آمنوا
-  - يَنعِبَادِيَ الَّذِينَ ءَامَنُوا
+  anchor: all
   places:
+  - '29:56:1'
   - '39:53:2'
-  - '39:53:3'
-  - '39:53:4'
 - words:
   - آياتي الذين يتكبرون
   case: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
@@ -2142,75 +2138,8 @@ listed:
   cite:
   - wafi 191
   anchor: all
-  flag: 'بيتي: listed with a sūrah in brackets and without'
-  candidates:
-  - '2:41:14'
-  - 2:61:49
-  - 2:125:3
-  - 2:125:18
-  - 2:127:6
-  - 2:158:9
-  - '3:4:10'
-  - '3:19:21'
-  - '3:21:4'
-  - 3:70:5
-  - 3:96:3
-  - 3:97:14
-  - 3:98:6
-  - 3:112:25
-  - 3:199:18
-  - 4:81:7
-  - 4:155:5
-  - '5:2:17'
-  - '5:44:30'
-  - 5:97:4
-  - '6:27:12'
-  - '6:33:12'
-  - 6:157:22
-  - '7:4:7'
-  - 7:97:7
-  - 7:126:7
-  - '8:35:5'
-  - '8:52:8'
-  - '8:54:8'
-  - '9:9:2'
-  - '10:50:6'
-  - 10:71:15
-  - 10:95:6
-  - '11:59:4'
-  - 11:73:11
-  - 16:104:5
-  - 16:105:7
-  - 17:93:4
-  - '18:57:5'
-  - 18:105:4
-  - '20:42:4'
-  - 20:127:7
-  - '22:26:5'
-  - '22:26:12'
-  - '22:29:7'
-  - '22:33:10'
-  - '23:58:3'
-  - 25:73:4
-  - 27:84:6
-  - '28:12:11'
-  - '29:23:3'
-  - '29:41:11'
-  - '29:41:15'
-  - '30:10:9'
-  - '32:22:5'
-  - '33:33:23'
-  - 39:63:7
-  - 40:63:5
-  - '45:11:5'
-  - '46:26:25'
-  - '51:36:5'
-  - '52:4:1'
-  - '62:5:17'
-  - '66:11:14'
+  places:
   - '71:28:7'
-  - '106:3:4'
-  places: []
 - words:
   - بيتي للطائفين
   - بيتي للطائفين والقائمين
@@ -2251,26 +2180,8 @@ listed:
   - wafi 192
   anchor: all
   places:
-  - 2:233:31
-  - 4:12:71
-  - 6:94:21
-  - 6:100:3
-  - 6:139:17
-  - 7:190:6
-  - 10:66:17
-  - '13:16:32'
-  - '13:33:11'
-  - '16:27:7'
-  - '18:52:4'
-  - '27:16:1'
-  - 28:62:5
-  - 28:74:5
-  - '30:28:13'
-  - '34:27:6'
-  - '39:29:6'
+  - '19:5:5'
   - '41:47:22'
-  - '42:21:3'
-  - '68:41:3'
 - words:
   - ولي دين
   - وَلِيَ دِينِ
@@ -2415,27 +2326,16 @@ listed:
     - opened
   cite:
   - wafi 192
-  anchor: some
-  unanchored:
-  - ما كان لي عليكم
+  anchor: all
   places:
+  - '14:22:15'
   - 18:67:5
-  - 18:67:6
   - 18:72:7
-  - 18:72:8
   - 18:75:8
-  - 18:75:9
-  - 26:62:4
-  - 26:62:5
+  - '21:24:12'
   - '28:34:8'
-  - '28:34:9'
   - '38:23:8'
-  - '38:23:9'
-  - 38:69:1
-  - 38:69:2
   - 38:69:3
-  - 38:69:4
-  - 38:69:5
 - words:
   - ومن معي من المؤمنين
   case: yāʾ al-iḍāfah not before a hamzah (the thirty)
@@ -2448,10 +2348,8 @@ listed:
   - wafi 192
   anchor: all
   places:
-  - 26:118:6
+  - 26:62:4
   - 26:118:7
-  - 26:118:8
-  - 26:118:9
 - words:
   - لي فاعتزلون
   - بي (البقرة)
@@ -2789,6 +2687,146 @@ listed:
   - '11:31:29'
   - '11:34:3'
   - '11:34:4'
+- words:
+  - ربي أحسن
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  usul_debt: true
+  note: 12:43:3 12:69:9 12:96:14 12:23:17 12:36:8 12:36:14 12:80:30 14:37:2 15:49:2 15:49:3 15:89:2 18:22:16 18:38:7 18:40:2 18:42:18 19:18:2
+    19:45:2 20:10:7 20:12:1 20:14:1 26:12:3 26:135:1 26:188:2 27:7:5 28:29:15 28:30:15 28:34:11 28:22:7 28:37:3 28:85:10 36:25:1 37:102:7 37:102:11
+    38:32:2 39:13:2 40:26:8 40:30:5 40:32:2 44:19:6 46:21:20 59:16:13 71:9:2 72:25:10 89:15:10 89:16:9
+  cite:
+  - wafi 185
+  - wafi 297
+  - wafi 303
+  - wafi 305
+  - wafi 316
+  - wafi 318
+  - wafi 322
+  - wafi 333
+  - wafi 337
+  - wafi 338
+  - wafi 350
+  - wafi 352
+  - wafi 353
+  - wafi 354
+  - wafi 355
+  - wafi 359
+  - wafi 361
+  - wafi 369
+  - wafi 373
+  - wafi 374
+  - wafi 380
+  anchor: all
+  places:
+  - '12:23:17'
+  - '12:36:8'
+  - '12:36:14'
+  - '12:43:3'
+  - 12:69:9
+  - 12:80:30
+  - 12:96:14
+  - '14:37:2'
+  - '15:49:2'
+  - '15:49:3'
+  - 15:89:2
+  - '18:22:16'
+  - '18:38:7'
+  - '18:40:2'
+  - '18:42:18'
+  - '19:18:2'
+  - '19:45:2'
+  - '20:10:7'
+  - '20:12:1'
+  - '20:14:1'
+  - '26:12:3'
+  - 26:135:1
+  - 26:188:2
+  - '27:7:5'
+  - '28:22:7'
+  - '28:29:15'
+  - '28:30:15'
+  - '28:34:11'
+  - '28:37:3'
+  - 28:85:10
+  - '36:25:1'
+  - 37:102:7
+  - 37:102:11
+  - '38:32:2'
+  - '39:13:2'
+  - '40:26:8'
+  - '40:30:5'
+  - '40:32:2'
+  - '44:19:6'
+  - '46:21:20'
+  - '59:16:13'
+  - '71:9:2'
+  - '72:25:10'
+  - '89:15:10'
+  - '89:16:9'
+- words:
+  - ربي إني
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  per_surah: true
+  usul_debt: true
+  note: 12:37:15 12:53:11 12:98:5 12:53:3 12:100:21 17:100:7 19:47:6 20:14:11 20:39:22 20:94:7 21:29:4 26:77:3 26:86:2 29:26:8 34:50:13 36:24:1
+    38:35:12 40:44:6
+  cite:
+  - wafi 188
+  - wafi 297
+  - wafi 310
+  - wafi 318
+  - wafi 322
+  - wafi 323
+  - wafi 333
+  - wafi 340
+  - wafi 347
+  - wafi 350
+  - wafi 353
+  - wafi 355
+  anchor: all
+  places:
+  - '12:37:15'
+  - '12:53:3'
+  - '12:53:11'
+  - 12:98:5
+  - 12:100:21
+  - 17:100:7
+  - '19:47:6'
+  - '20:14:11'
+  - '20:39:22'
+  - 20:94:7
+  - '21:29:4'
+  - 26:77:3
+  - 26:86:2
+  - '29:26:8'
+  - '34:50:13'
+  - '36:24:1'
+  - '38:35:12'
+  - '40:44:6'
+- words:
+  - ءاتىني الكتب
+  case: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
+  per_surah: true
+  usul_debt: true
+  note: 19:30:5 21:83:6 21:105:11 34:13:18 38:41:8 39:38:17 67:28:4
+  cite:
+  - wafi 189
+  - wafi 318
+  - wafi 323
+  - wafi 347
+  - wafi 353
+  - wafi 354
+  - wafi 371
+  anchor: all
+  places:
+  - '19:30:5'
+  - 21:83:6
+  - 21:105:11
+  - '34:13:18'
+  - '38:41:8'
+  - '39:38:17'
+  - '67:28:4'
 filled_notes:
 - al-Wāfī states the opened-readers of the hamzat qatʿ classes (maftūḥah, maksūrah) and then lists exceptions word by word; for the readers it
   does not name in a class the rows give no default, so they stay empty in the case (wafi 185, 188). Where a word row says 'الباقون' / names the

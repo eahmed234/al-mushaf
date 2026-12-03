@@ -36,7 +36,7 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_adra": ("imala", "imala_adra:"),
+ENGINE_ONLY = {"imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_ras_ay_ha": ("imala", "imala_ras_ay_ha:"), "imala_adra": ("imala", "imala_adra:"),
                "silah_ha_mutaharrik": ("silah_ha", 0), "hamzatayn_wasl": ("hamzatayn", "hamzat al-waṣl of the article"),
                "imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
                "imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0), "hamzatayn_listed": ("hamzatayn", 0),
@@ -221,11 +221,16 @@ def _silah_listed_places() -> set[str]:
     يرضه، يأته، يره، أرجه، بيده، ترزقانه، أهله: wafi 69-71, idah 71-79): the word of each anchored phrase that ends in the hāʾ."""
     from .spine import words
     w = words()
-    first = str(tables()["silah_ha"]["cases"][0]["case"])
+    order = list(w)
+    nxt = dict(zip(order, order[1:]))
+    cases = [str(c["case"]) for c in tables()["silah_ha"]["cases"][:2]]
     out = set()
     for e in tables()["silah_ha"].get("listed") or []:
-        if first.startswith(str(e.get("case") or "-")):
-            out |= {p for p in e.get("places") or [] if re.search("\u0647[\u064b-\u065f\u06d6-\u06ed\u06e5\u06e6]*$", w.get(p, ""))}
+        if any(c.startswith(str(e.get("case") or "-")) for c in cases):
+            # (also case 1's فيه مهانا 25:69, whose entry names every rāwī: Ḥafṣ's written ṣilah goes for the others, wafi 68; usul debt)
+            # never before a sākin: «لم يصلوا ها مضمر قبل ساكن» for every qāriʾ (wafi 68; بيده 67:1 before ٱلۡمُلۡكُ; usul debt)
+            out |= {p for p in e.get("places") or [] if re.search("\u0647[\u064b-\u065f\u06d6-\u06ed\u06e5\u06e6]*$", w.get(p, ""))
+                    and not w.get(nxt.get(p, ""), "").startswith("\u0671")}
     return out
 
 
@@ -280,7 +285,8 @@ def _imala_listed_places() -> set[str]:
     w = words()
     out = set()
     for e in tables()["imala"].get("listed") or []:
-        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:")) and "imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []):
+        # (and imala_fiil's listed ران 83:14, wafi 150 «وقل صحبة بل ران»: no detector finds it; usul debt)
+        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and "imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []):
             out |= {p for p in e.get("places") or [] if re.search("[\u0627\u0649\u0670]", w.get(p, ""))}
     return out
 

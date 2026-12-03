@@ -22,6 +22,9 @@ wujuh:
 - id: ibdal_thaniya_ya
   ar: إبدال الثانية ياء مكسورة
   en: the second hamzah turned into a kasrah yāʾ
+- id: ibdal_thaniya_ishba
+  ar: إبدال الثانية ألفا مع إثبات الألفين والإشباع
+  en: 'the second hamzah turned into an alif, both alifs kept, with ishbāʿ (an alif after it: جاء آل)'
 cases:
 - case: both hamzahs maftūḥah (after a wasl)
   ruwat:
@@ -367,6 +370,21 @@ listed:
     - ibdal_thaniya_ya
   cite:
   - wafi 94
+- words:
+  - جاء آل
+  case: both hamzahs maftūḥah (after a wasl)
+  ruwat:
+    warsh:
+    - tashil_thaniya
+    - ibdal_thaniya
+    - ibdal_thaniya_ishba
+    qunbul:
+    - tashil_thaniya
+    - ibdal_thaniya
+    - ibdal_thaniya_ishba
+  cite:
+  - wafi 94
+  note: '15:61, 54:41: «فعلى الوجه الأول وهو حذف إحدى الألفين يتعين القصر: وعلى الوجه الثانى يتعين الإشباع»'
 open:
 - 'wafi 97: the rows say that whoever changes the first hamzah has only taḥqīq of the second, and whoever changes the second has only taḥqīq of
   the first (Qālūn, Bazzī, Dūrī/Sūsī; Warsh, Qunbul), without saying plainly that this is the waqf/ibtidāʾ case; the table puts only the explicit

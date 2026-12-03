@@ -1785,6 +1785,113 @@ cases:
       - idah 140
       - idah 141
       via: asl
+- case: 'imala_ras_ay_ha: a verse-end alif of the eleven sūrahs with the feminine pronoun ها after it (دحاها، سواها، مرعاها، ضحاها، تلاها), not
+    after a rāʾ'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    warsh:
+      wujuh:
+      - fath
+      - taqlil
+      cite:
+      - wafi 148
+      - wafi 149
+    bazzi:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    qunbul:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    duri_abuamr:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 149
+    susi:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 149
+    hisham:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    shuba:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    hafs:
+      wujuh:
+      - fath
+      cite: []
+      via: as_hafs
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 146
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 40-43
+      via: asl_unstated
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 40-43
+      via: asl_unstated
 - case: 'the stop keeps the waṣl''s imālah for a kasrah after the alif (a stop with sukūn or rawm: بدينار، الأبرار، الأشرار)'
   ruwat:
     qalun:
@@ -2226,14 +2333,9 @@ listed:
   places:
   - 3:193:20
   - 3:198:21
-  - '14:29:4'
-  - 38:60:11
   - 38:62:10
   - '40:39:11'
-  - '76:5:2'
-  - '82:13:2'
   - '83:18:4'
-  - '83:22:2'
 - words:
   - جبارين
   - والجار
@@ -2465,13 +2567,10 @@ listed:
   cite:
   - wafi 146
   - wafi 148
-  anchor: some
-  unanchored:
-  - أعمى
-  - سوى
-  - سدى
+  anchor: all
   places:
   - '8:17:12'
+  - 17:72:9
 - words:
   - أنى
   - متى
@@ -3856,12 +3955,9 @@ listed:
   - wafi 146
   - wafi 147
   - wafi 148
-  anchor: none
-  unanchored:
-  - تراءى
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 26:61:2
 - words:
   - ونأى
   case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
@@ -3883,13 +3979,10 @@ listed:
   cite:
   - wafi 147
   - wafi 148
-  anchor: none
-  unanchored:
-  - ونأى
-  flag: 'no Ḥafṣ words match (a description or a spelling the skeleton misses); the note names a condition: hamzah and alif; the nūn also for
-    Khalaf and al-Kisāʾī; Khallād not the nūn; Shuʿbah only in al-Isrāʾ'
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 17:83:6
+  - '41:51:6'
 - words:
   - إناه
   case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
@@ -3911,12 +4004,9 @@ listed:
   cite:
   - wafi 147
   - wafi 148
-  anchor: none
-  unanchored:
-  - إناه
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '33:53:16'
 - words:
   - كلاهما
   case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
@@ -4058,12 +4148,9 @@ listed:
   note: al-Nāziʿāt
   cite:
   - wafi 149
-  anchor: none
-  unanchored:
-  - ذكراها
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '79:43:4'
 - words:
   - ترى المؤمنين
   - وترى الملائكة
@@ -4445,7 +4532,7 @@ listed:
     warsh:
     - fath
     - taqlil
-  note: verse-end alif with the pronoun ها
+  note: the examples of case imala_ras_ay_ha (wafi 149), which carries the rule
   cite:
   - wafi 149
   anchor: none
@@ -4487,12 +4574,10 @@ listed:
   note: al-Naml
   cite:
   - wafi 154
-  anchor: none
-  unanchored:
-  - آتيك
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '27:39:6'
+  - '27:40:8'
 - words:
   - مشارب
   case: named words with no general rule (the rows give per-rāwī readings only)
@@ -4514,12 +4599,9 @@ listed:
   note: al-Ghāshiyah, hamzah and alif; not بآنية
   cite:
   - wafi 154
-  anchor: none
-  unanchored:
-  - آنية
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '88:5:4'
 - words:
   - عابدون
   - عابد
@@ -4698,6 +4780,47 @@ listed:
   - '12:5:5'
   - '12:23:19'
   - 20:123:14
+- words:
+  - من طغى
+  case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
+    wāw'
+  ras_ay_count: true
+  ruwat:
+    warsh:
+    - fath
+    - taqlil
+    duri_abuamr:
+    - taqlil
+    - fath
+    susi:
+    - taqlil
+    - fath
+  cite:
+  - budur 203
+  - budur 337
+  - ghayth-1 182
+  - ghayth-1 300
+  note: '79:37, a verse end in the Baṣrī, Shāmī and Kūfī counts, not in the two Madanīs or the Makkī: Warsh (Madanī akhīr) as dhawāt al-yāʾ; Abū
+    ʿAmr (Baṣrī) taqlīl, fatḥ on the Madanī awwal view (the second wajh)'
+  anchor: all
+  places:
+  - '79:37:3'
+- words:
+  - زهرة الحياة الدنيا
+  case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
+    wāw'
+  ras_ay_count: true
+  ruwat:
+    warsh:
+    - taqlil
+  cite:
+  - budur 203
+  - ghayth-1 182
+  - wafi 148
+  note: '20:131 ٱلدُّنۡيَا, a verse end in every count but the Kūfī: Warsh''s ruʾūs taqlīl (both views)'
+  anchor: all
+  places:
+  - 20:131:12
 filled_notes:
 - 'Words excluded from a rule by the book with no reading of their own in the rows: الحياة مناة (wafi 140), همساً ضنكا نسفاً علماً ظلماً عزماً
   (wafi 146), أجاءها أزاغ (wafi 150), تراءت الفئتان (wafi 147), ونمارق الحواريين تمار (wafi 151).'

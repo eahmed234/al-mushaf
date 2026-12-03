@@ -2850,12 +2850,10 @@ listed:
   - idah 133
   - idah 134
   note: Warsh idghām, no khulf here
-  anchor: none
-  unanchored:
-  - يس والقرآن الحكيم
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '36:1:1'
+  - '36:2:1'
 - words:
   - ن والقلم
   case: named words with no general class (each word below states its own readers)

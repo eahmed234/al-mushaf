@@ -84,7 +84,8 @@ class Batch2(unittest.TestCase):
         """pipeline.coverage: an uṣūl row naming words counts only if its data/usul entry has places (batch 2 audit)."""
         from pipeline.coverage import rule_placed
         self.assertTrue(rule_placed({"scope": "listed", "category": "lin_hamz", "words": ["سوءات"]}))
-        self.assertFalse(rule_placed({"scope": "listed", "category": "imala", "words": ["تراءى"]}))
+        # (تراءى was the unplaced example until the usul debt placed it at 26:61; ولو أراكهم is carried by its case, placed nowhere)
+        self.assertFalse(rule_placed({"scope": "listed", "category": "imala", "words": ["ولو أراكهم"]}))
         self.assertTrue(rule_placed({"scope": "general", "category": "imala", "words": []}))
 
 

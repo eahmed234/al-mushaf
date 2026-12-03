@@ -1284,10 +1284,34 @@ listed:
   - ورسلي إن
   case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
   ruwat:
+    qalun:
+    - opened
+    warsh:
+    - opened
+    bazzi:
+    - sukun
+    qunbul:
+    - sukun
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
     hisham:
     - opened
     ibn_dhakwan:
     - opened
+    shuba:
+    - sukun
+    hafs:
+    - sukun
+    khalaf_an_hamzah:
+    - sukun
+    khallad:
+    - sukun
+    abul_harith:
+    - sukun
+    duri_kisai:
+    - sukun
   cite:
   - wafi 188
   note: Abū Jaʿfar = Qālūn (idah 161, 167)
@@ -2082,6 +2106,70 @@ listed:
   - wafi 188
   - wafi 289
   - wafi 293
+- words:
+  - ربي أحسن
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  per_surah: true
+  usul_debt: true
+  note: 12:43:3 12:69:9 12:96:14 12:23:17 12:36:8 12:36:14 12:80:30 14:37:2 15:49:2 15:49:3 15:89:2 18:22:16 18:38:7 18:40:2 18:42:18 19:18:2
+    19:45:2 20:10:7 20:12:1 20:14:1 26:12:3 26:135:1 26:188:2 27:7:5 28:29:15 28:30:15 28:34:11 28:22:7 28:37:3 28:85:10 36:25:1 37:102:7 37:102:11
+    38:32:2 39:13:2 40:26:8 40:30:5 40:32:2 44:19:6 46:21:20 59:16:13 71:9:2 72:25:10 89:15:10 89:16:9
+  cite:
+  - wafi 185
+  - wafi 297
+  - wafi 303
+  - wafi 305
+  - wafi 316
+  - wafi 318
+  - wafi 322
+  - wafi 333
+  - wafi 337
+  - wafi 338
+  - wafi 350
+  - wafi 352
+  - wafi 353
+  - wafi 354
+  - wafi 355
+  - wafi 359
+  - wafi 361
+  - wafi 369
+  - wafi 373
+  - wafi 374
+  - wafi 380
+- words:
+  - ربي إني
+  case: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  per_surah: true
+  usul_debt: true
+  note: 12:37:15 12:53:11 12:98:5 12:53:3 12:100:21 17:100:7 19:47:6 20:14:11 20:39:22 20:94:7 21:29:4 26:77:3 26:86:2 29:26:8 34:50:13 36:24:1
+    38:35:12 40:44:6
+  cite:
+  - wafi 188
+  - wafi 297
+  - wafi 310
+  - wafi 318
+  - wafi 322
+  - wafi 323
+  - wafi 333
+  - wafi 340
+  - wafi 347
+  - wafi 350
+  - wafi 353
+  - wafi 355
+- words:
+  - ءاتىني الكتب
+  case: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
+  per_surah: true
+  usul_debt: true
+  note: 19:30:5 21:83:6 21:105:11 34:13:18 38:41:8 39:38:17 67:28:4
+  cite:
+  - wafi 189
+  - wafi 318
+  - wafi 323
+  - wafi 347
+  - wafi 353
+  - wafi 354
+  - wafi 371
 open:
 - 'Hamzat waṣl class: the case default sukūn for all fourteen follows the ''وأسكنها غيرهم'' wording of the rows on wafi 190-191 (أخي اشدد، ياليتني
   اتخذت، واصطنعتك، إن قومي، من بعدي); the exceptions are listed per word.'

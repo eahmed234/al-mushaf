@@ -769,6 +769,7 @@ listed:
     - tashil
     warsh:
     - tashil
+    - ibdal
     duri_abuamr:
     - tashil
     susi:
@@ -777,12 +778,14 @@ listed:
     - isqat_ula
     ibn_dhakwan:
     - tashil
+    hafs:
+    - tashil
   cite:
   - wafi 85
+  - wafi 84
   anchor: all
   places:
-  - 16:103:12
-  - '41:44:4'
+  - '41:44:9'
 - words:
   - أذهبتم
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
@@ -949,6 +952,7 @@ listed:
   anchor: all
   places:
   - 7:123:3
+  - '67:16:1'
 - words:
   - ءالهتنا
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
@@ -973,12 +977,9 @@ listed:
     - single_hamza
   cite:
   - idah 90
-  anchor: none
-  unanchored:
-  - أعنك لأنت يوسف
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - 12:90:2
 - words:
   - أذا مامت
   - أتنكم لتأتون
@@ -1015,12 +1016,9 @@ listed:
   cite:
   - wafi 89
   - budur 282
-  anchor: none
-  unanchored:
-  - أتنكم لتكفرون فصلت
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '41:9:2'
 - words:
   - أئمة
   - أيمةَ

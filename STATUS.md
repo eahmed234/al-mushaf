@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-02 (batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-02 (the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -157,6 +157,111 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **The uṣūl debt of 12-114 closed before batch 3 (2026-12-02, uncommitted for the auditor; Eisa's decision: finish the uṣūl for all
+  114 sūrahs, then batches treat them as frozen).**
+  - **The standing check: `python3 -m checks.usul_debt [--surah …] [--rawi …] [--show N]`** (tests `tests/test_usul_debt.py`). Every
+    (rāwī, word) that differs from KFGQPC (checks.api; data/kfgqpc_explained.yaml set aside) is split: **uṣūl-only** (KFGQPC differs from
+    Ḥafṣ's word by uṣūl only: `strict_same` and not a vowel against a vowel on the same letters, `footnote_pilot.same`), **farsh-like**,
+    and two farsh labels for uṣūl-looking words: reached by a books' «حيث وقع» / listed farsh row already read (`farsh_row`, with its
+    page) or the word is on its sūrah's farsh pages in al-Wāfī (`farsh_page`: a search hit on the folded letters, **not read**; plus a
+    short hand list `FARSH_SEEN` read on its pages: أرأيت wafi 257, وسل wafi 245, ييأس wafi 297, al-Bazzī's tāʾāt wafi 224, زكريا 233, أنسانيه
+    313, ءاتوني 315, يلتكم 217, المصيطرون 379, مناة 364, اللؤلؤ 324, وطئا 374, 40:26 وأن 354, 33:50 after النبيء 204). The uṣūl-only rows are
+    grouped by `classify` kinds and the letters that differ (a consonant the rule doesn't touch abstracted), largest first, with
+    examples: `build/usul_debt.md` (+ `.json`). All 114 sūrahs in 91 s wall (8 processes).
+  - **Counts (12-114, eight ruwāt):** the orchestrator's split 1,280 uṣūl-only at 546 words → with the vowel-aware split 1,051 → less the
+    general farsh rows 793 → **open 0, unread 112** (after the audit: the search-hit label no longer counts as closed). Now: differ
+    5,006 (was 5,872), explained 314 (was 177), farsh-like 4,230, farsh rows 246, read as farsh on its page 102 rows at 57 words
+    (`FARSH_SEEN`, `FARSH_SEEN_SLOTS`), **unread 112 rows at 47 words** (all of them a letter change of a named farsh word: أئنا / أئذا,
+    يأجوج, أسر, لأهب, لؤلؤا, النشأة, اللائي, منسأته, مؤصدة, كفوا, سأل, ضيزى, al-Bazzī's لما / عنه …: left for their batches).
+    1-11: KFGQPC open 0, unchanged.
+  - **Engine / table rules added, each from its page** (`pipeline/unify_gaps.py: usul_debt_from_the_page`, `pipeline/anchor.py` PINS,
+    `mushaf_data/`):
+    1. **The ruʾūs al-āy of the eleven sūrahs** (the table's case `imala_ras_ay` had no engine category): `cases.refine` gives a verse-end
+       dhawāt al-yāʾ / fuʿlā alif of طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج (wafi 146) its case: Warsh taqlīl
+       one wajh, Abū ʿAmr taqlīl (wafi 148-149), Ḥamzah and al-Kisāʾī imālah; after a rāʾ it stays imala_ya_ra; new case
+       **`imala_ras_ay_ha`** for those with the feminine ها: Warsh fatḥ and taqlīl «غير ما ها فيه» (wafi 148-149), the rest as the
+       ruʾūs case. Not under Warsh's badal taḥrīr (constraints.yaml's own cond). 300 words.
+       **The count (audit, 2026-12-02):** «ورشا يعتمد في عد رءوس الآي على المدنى الأخير … وأما أبو عمرو فيعتمد … على العدد البصرى، وذهب
+       الجعبرى تبعا للداني إلى أن ورشا وأبا عمرو يعتمدان المدنى الأول. والقول الأول أرجح وعليه العمل» (budur 203; ghayth-1 182, Ibn
+       al-Jazarī's); Ḥamzah and al-Kisāʾī go by the Kūfī but «لا يخرجان عن أصولهما» (ghayth-1 182): no word changes for them. The engine
+       places the ruʾūs by Ḥafṣ's (Kūfī) count; ghayth-1 182-183 gives the nine verses the counts differ on in these sūrahs (طه 20:1,
+       موسى 20:77, وإله موسى 20:88, هدى 20:123, الدنيا 20:131, تولى and الدنيا 53:29, طغى 79:37, ينهى 96:9). Read one by one, two change a
+       reading of Warsh or Abū ʿAmr from the Kūfī count, now listed entries in data/usul/imala.yaml (`ras_ay_count`): **79:37:3 من طغى**
+       (budur 337, ghayth-1 300: counted by the Baṣrī, Shāmī, Kūfī, not by the two Madanīs or the Makkī): **Warsh** ruʾūs taqlīl →
+       **fatḥ and taqlīl** (not a verse end in the Madanī akhīr; the same on both views); **Abū ʿAmr** taqlīl, **fatḥ the second wajh** (the
+       Madanī awwal view, «وعلى هذا عمل شيوخنا المغاربة», ghayth-1 300). **20:131:12 الدنيا** (every count but the Kūfī): **Warsh** fatḥ and
+       taqlīl → **taqlīl** (ruʾūs, both views); Abū ʿAmr unchanged (fuʿlā). The others: 20:1 طه is read as a letter (budur 203-204); 20:77
+       موسى (Shāmī only) and 20:123 هدى (tanwīn: no imālah in waṣl) change nothing; 53:29 and 96:9 the Kūfī counts too; **20:88 وإله موسى**
+       (Makkī and Madanī awwal only, budur 207): on the stronger view Warsh keeps fatḥ and taqlīl (the data), on the Madanī awwal his taqlīl
+       alone: no new text, a note in the table. KFGQPC's al-Dūrī and al-Sūsī print fatḥ at 79:37 (the second wajh, so it agrees) and
+       **KFGQPC's al-Dūrī numbering does not end a verse at «من طغى»** (its 79:37 runs «مَن طَغَىٰ وَءَاثَرَ …»), against al-Budūr's and
+       Ghayth's statement that the Baṣrī counts it: reported, not resolved. (The `ras_ay_count` group of kfgqpc_explained.yaml is gone: the
+       words agree now.)
+    2. wafi 146: Shuʿbah's أعمى the second of al-Isrāʾ (17:72:9); سوى and سدى are «في الوقف» (tanwīn in waṣl): not placed.
+    3. wafi 68: «لم يصلوا ها مضمر قبل ساكن»: no ṣilah of a listed hāʾ before a hamzat waṣl (بيده 67:1); فيه مهانا 25:69's entry now names
+       everyone (Ḥafṣ and Ibn Kathīr ṣilah, the rest none: Ḥafṣ's written ṣilah had stood for all); يوجهه 16:76 (a merged sākin hāʾ:
+       Ibn Kathīr's ṣilah after a sākin).
+    4. Yāʾāt al-zawāʾid misplaced by their words (KFGQPC showed them), placed where the page names them: wafi 194 بالواد «في الفجر», الجوار
+       «في الشورى», يهدين / يؤتين / تعلمن «بالكهف», أخرتن «بالإسراء»; wafi 195 كيدون «في الأعراف»; wafi 196 يتق «بيوسف»; wafi 197 Warsh's
+       list (نذير، لتردين، ترجمون، فاعتزلون، عذابي ونذر ×6، وعيد ×3، ينقذون، يكذبون، نكير ×4) and «يهديني … في السورة التي تحت النمل» (28:22;
+       it had reached 18:24 and 26:78 for everyone); wafi 195 «فما آتاني الله» (27:36). **al-Sūsī's فبشر عباد 39:17: ḥadhf first, the verse's
+       open yāʾ the other wajh** (wafi 197: al-Sayyid Hāshim / al-Nashr: the fatḥ «ليس من طريق الحرز»; judgement call, below).
+    5. **Yāʾāt al-iḍāfah of 12-114:** two Sonnet readers read the end-of-sūrah lists of al-Wāfī (pp. 293-381; build/usul_debt_yaat/{a,b}.json,
+       150 items, every one with its slot; al-Wāfī gives no per-sūrah zawāʾid lists, only pp. 193-199). Those no named entry holds became
+       three `per_surah` entries by case (before maftūḥah 45, maksūrah 18, lām 7; wafi 185, 188, 189 and the list pages), pinned to their
+       slots. Named entries re-placed from wafi 186-192: ليبلوني (27:40), أتعدانني (46:17), مالي أدعوكم (40:41), بيتي بنوح (71:28), Ibn Kathīr's
+       شركائي / ورائي «في فصلت … في مريم» only (it had reached every شركاء), Ḥafṣ's ولي نعجة / ما كان لي / «مع معي ثمان» (+14:22, 21:24),
+       «والظلة اثنان» (26:62 with 26:118, Warsh and Ḥafṣ), يا عبادي الذين آمنوا (29:56), دعائي / آبائي (71:6, 12:38), ورسلي إن (58:21: Nāfiʿ and
+       Ibn ʿĀmir open, «وأسكنها غيرهما»: the entry names all fourteen).
+    6. hamz: أعجمي is Fuṣṣilat's (41:44:9; wafi 85, it had reached 16:103), Ḥafṣ named with «الباقين» (tas-hīl), and the transform no longer
+       adds a third alif to Ḥafṣ's already-eased ءَا۬; al-Sūsī's تؤوي / تؤويه (wafi 101) and Warsh's (wafi 99) placed with فأووا; al-Sūsī's
+       نبئ (15:49, wafi 100); two hamzahs across words with an alif after the second (جاء آل 15:61, 54:41): one alif, wafi 94's first wajh
+       «حذف إحدى الألفين … يتعين القصر» (the ishbāʿ not modelled).
+    7. Warsh's naql onto a tanwīn written before a final ى (هُدًى أَوۡ 34:24, مُّسَمًّى إِنَّ 39:42, 71:4, عَمًى أُوْلَٰٓئِكَ 41:44; wafi 103-104);
+       onto the mīm of الٓمٓ before أَحَسِبَ 29:2 (wafi 81 «ومثل ذلك الم أحسب الناس … فى مذهب ورش لأنه ينقل حركة همزة أحسب إلى الميم»,
+       wafi 104; the mīm's madd or qaṣr after it is not modelled).
+    7b. (audit) **No joining rule crosses two sūrahs** (`usul._across_suras`): between two sūrahs the basmalah readers read the basmalah
+       (wafi 45) and for Warsh, Abū ʿAmr and Ibn ʿĀmir «السكت … هو المختار المقدم على الوصل» (wafi 47): idghām kabīr, naql and two
+       hamzahs across words stop at a sūrah's end (al-Sūsī's ٱلۡفَجۡرِ لَمۡ 97:5 → 98:1 had merged); a ṣilah before it stays.
+       **ران 83:14** for Shuʿbah, Ḥamzah, al-Kisāʾī (wafi 150 «وقل صحبة بل ران»): the listed entry is read by the engine now (imala_fiil
+       entries join the listed imālah places). **Qunbul's وأمنتم 67:16** (wafi 86 «وإليه النشور وأمنتم في الملك», the wāw in waṣl, the
+       second eased): placed, the hamzatayn transform has the wajh.
+    7c. (audit) **Options from the page:** **جاء آل** 15:61, 54:41 (wafi 94): Warsh and Qunbul tas-hīl, then the ibdāl with qaṣr (one alif
+       dropped), then the ibdāl with ishbāʿ (both alifs and a third: written with a maddah, new wajh `ibdal_thaniya_ishba`), the page's
+       order; **أأعجمي 41:44 for Warsh**: tas-hīl and ibdāl (wafi 84 «ولورش وجه آخر وهو الإبدال»; wafi 85 names no exception), tas-hīl
+       first; KFGQPC prints the ibdāl in both, which now agree as switches.
+    8. imālah: الناس is the word itself (not ٱلۡخَنَّاسِ, أُنَاسِۭ; wafi 154); no imala_ra on الجوار / تمار (rāʾ «متوسطة» once the yāʾ goes,
+       wafi 151-152) or a sākin root letter after the rāʾ (وَشَارِكۡهُمۡ 17:64); the alif between two rāʾs only where the second is majrūr
+       (wafi 153: القرار 14:29, 38:60 and the manṣūb الأبرار were in); رَءَاكَ before a sākin is the moving-letter case (pronoun; 21:36);
+       ونأى (17:83 Shuʿbah, 41:51; wafi 147).
+    9. Listed entries placed now instead of "when the sūrah is built" (STATUS's list): 12:90, 17:83, 26:61 تراءى, 27:36, 27:39-40 آتيك, 33:4 /
+       58:2 / 65:4 اللائي (idah 113-114, three tables), 33:51, 33:53 إناه, 36:1 يس والقرآن, 39:10, 40:41, 41:9, 41:51, 70:13, 79:43, 88:5 آنية.
+       `pipeline.anchor --flags`: none 27 → 13 (descriptions, waqf-only يأبت, the Durrah's أءذا … (الواقعة) / أول الذبح, idah 112's أرأيت
+       for Abū Jaʿfar, ولو أراكهم / مجراها / دحاها carried elsewhere).
+  - **Explained (data/kfgqpc_explained.yaml), +130 words:** hamzatayn_kal_ibdal_on_alif 72 → 154 (أخيه 12:76, أفتوني 12:43, أم 25:17,
+    آلهة 21:99, آية 26:4 …: wafi 96), kfgqpc_hamzah_unmarked 2 → 26 (أئمة ×4 and أئنكم / أئنا / أئذا: KFGQPC prints the eased second hamzah
+    in full), warsh_ibdal_marked 16 → 28 (مؤذن، يؤخر، يؤاخذ، لئلا), kfgqpc_rasm_alif +4, kfgqpc_tokens +2 (ألن 73:20), kfgqpc_spelling +4
+    (لقاي 30:8, 30:16), kfgqpc_madd_dagger +1 (58:13); after the audit: kfgqpc_alan_order +1 (12:51 Qālūn), warsh_ibdal_marked +1 (63:11),
+    new **kfgqpc_sura_wasl** 3 (Warsh's 94:1, 97:1, 105:1: KFGQPC prints the naql of the waṣl from the sūrah before; sakt is preferred,
+    wafi 47), new **kfgqpc_qunbul_amintum** 2 (20:71: wafi 86 gives Qunbul one hamzah in Ṭāhā, KFGQPC prints two with the second eased;
+    67:16: KFGQPC's verse division starts a verse there, the wāw is waṣl only), new **kfgqpc_susi_izhar** 1 (36:27 غفر لي: wafi 64 gives the
+    idghām «بلا خلاف», KFGQPC prints iẓhār).
+  - **Farsh the split took for uṣūl (left for the batches, not fixed):** farsh rows 246, read as farsh 102, unread 112; their lists are in
+    build/usul_debt.md. The audit's uṣūl-looking unread rows were all read: farsh on its page (72:20 قل/قال wafi 373, 43:24 wafi 357,
+    33:6 / 33:50 / 33:53 after النبيء wafi 204, 96:7 wafi 380, 27:44 wafi 335, 47:15 wafi 361, 34:52 wafi 347, 56:66 wafi 367, 12:11 wafi
+    294, 18:88 جزاء wafi 314, 40:26 wafi 354), fixed (29:2, 83:14, 97:5, 67:16), or print (the groups above).
+  - **Not done:** the twelve ruwāt KFGQPC doesn't print get these rules from the same rows (the ruʾūs case's Durrah readers copied to the
+    ـها case; per-sūrah yāʾāt by the case rows); no reading for them was read anew beyond that. The yāʾāt lists of sūrahs with none found
+    (13, 16, 24, 30-33, 35, 42, 45, 47-57, 60, 62-66, 68-70, 73-88, 90-108, 110-114) were located by search, not page by page; KFGQPC shows
+    no open yāʾ in them for its eight.
+  - **Question for Eisa:** **al-Sūsī's فبشر عباد** 39:17: ḥadhf default, the verse's open yāʾ the option (wafi 197) — confirm. (The
+    count of the ruʾūs, جاء آل and أأعجمي were settled from the pages at the audit, above.)
+  - **Left:** the mīm's madd / qaṣr after Warsh's naql at الٓمٓ أَحَسِبَ (wafi 81) is not modelled; the Madanī awwal view at 20:88 is a note
+    (a narrower set of Warsh's wujūh, not a new text); the ishbāʿ of جاء آل is written with a maddah (no print to check it against).
+  - **Checks:** `checks.usul_debt` 12-114 open 0; checks.api 1-11 open 0; guard 1 (frozen 1-11 against HEAD) 0 words changed; guard 3 0 of
+    every kind but the existing info; guard 2: 111 changed data/usul entries with their cites (build/usul_debt_guard2.txt); tests
+    (build/usul_debt_tests.txt). Timings and final numbers: build/usul_debt_run.txt.
 
 - **Batch 2: sūrahs 10-11 (Yūnus, Hūd) with the uṣūl guards (2026-12-02, uncommitted for the auditor; notes: side-session notes
   `batch2-usul-guards.md`).** Eisa asked for a smaller batch whose focus is that farsh work cannot silently change or contradict uṣūl.
@@ -677,8 +782,11 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
    Listed rows naming a sūrah not yet built are applied when it is (`pipeline.farsh_books.pending`, in the gate's report).
    5. **The uṣūl guards run with both halves** (batch 2): read `build/guards_N.md` / the report's last section. Any changed word of the
       frozen sūrahs, any changed data/usul entry and any guard-3 finding is either a deliberate fix with its page or a bug; KFGQPC's line
-      `small wāw / yāʾ` must stay 0. An uṣūl gap a new sūrah exposes goes into `pipeline/unify_gaps.py` (then `unify_gaps.apply()` and
+      `small wāw / yāʾ` must stay 0. An uṣūl gap a new sūrah exposes (since the debt was closed: only after the batch has stopped and reported it, step 6) goes into `pipeline/unify_gaps.py` (then `unify_gaps.apply()` and
       `pipeline.unify_merge`; not `unify_gaps`'s `main()`, which re-records open_sort.yaml).
+   6. **Uṣūl are frozen (Eisa, 2026-12-02).** `python3 -m checks.usul_debt --surah N …` runs with the batch; a batch that finds a
+      data/usul change, an engine change, or an uṣūl-only difference (open in that report, or a guard finding) **stops and reports it**
+      to the orchestrator instead of fixing it in the batch.
 3. **Option text** (`data/farsh_text`): `pipeline.farsh_text fill` (a written text for the same word and readings, al-Futūḥ's
    brackets, two measured rules in `pipeline/farsh_ops.py`); a Sonnet writer for the rest. Every group has letters
    (`pipeline/prompt_farsh_text.md`: a feature for ishmām and ikhtilās, `wanted` where a letter can't be told);

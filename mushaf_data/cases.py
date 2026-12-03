@@ -25,6 +25,9 @@ SUFFIX = re.compile(r"(?:هما|هم|ها|هن|ه|كم)$")  # (هن: إِحۡد�
 # imālah table cases (data/usul/imala.yaml; tests hold the names to these numbers)
 IMALA_YA_RA, ALIF_TANITH = 4, 9
 WASL_SAKIN = 11  # the alif before a sākin in the next word, in waṣl (wafi 156); +1 after a rāʾ
+RAS_AY = 10  # the verse-end alifs of the eleven sūrahs (wafi 146, 148-149)
+# wafi 146: «رءوس آى السور الإحدى عشرة وهى : طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج»
+ELEVEN = {20, 53, 91, 87, 92, 93, 96, 79, 80, 75, 70}
 
 # sub-category → (table, case, the category a taḥrīr constraint written for the base reads it as).
 # A sub-category's wujūh are its base's (usul.WUJUH); `refine` names the base per occurrence.
@@ -37,6 +40,9 @@ SUBCATS = {
     # waṣl before a sākin: the alif goes, so a constraint on the stop's imālah doesn't bind it
     "imala_wasl_sakin": ("imala", WASL_SAKIN, None),
     "imala_wasl_sakin_ra": ("imala", WASL_SAKIN + 1, None),
+    # the ruʾūs al-āy of the eleven sūrahs (usul debt, 2026-12-02): Warsh's taqlīl and Abū ʿAmr's with every badal, so not the
+    # base's taḥrīr (data/constraints.yaml warsh_badal_dhawat_ya: «not for the ruʾūs al-āy»)
+    "imala_ras_ay": ("imala", RAS_AY, None),
 }
 # (detector category, case) → the engine category of that case
 _TO = {("imala_ya", IMALA_YA_RA): "imala_ya_ra", ("imala_ya", ALIF_TANITH): "imala_alif_tanith",
@@ -175,6 +181,12 @@ def case_for(cat: str, word: str, k: int, nxt: str = "") -> int:
     return k
 
 
+def ras_ay(word_id: str) -> bool:
+    """A verse's last word (Ḥafṣ's count) in one of the eleven sūrahs."""
+    from .occurrences import ayah_last
+    return int(word_id.split(":")[0]) in ELEVEN and word_id in ayah_last()
+
+
 VERB_YAHYA = {"8:42:27", "20:74:13", "87:13:6"}
 
 
@@ -187,6 +199,14 @@ def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None) ->
             continue  # (رأى has its own two cases, wafi 259-260)
         w = text.get(o.word, "")
         nxt = "" if o.word == stop or not o.nxt else text.get(o.nxt, "")
+        if o.cat in ("imala_ya", "imala_alif_tanith") and ras_ay(o.word) and \
+                (getattr(o, "at", None) is not None or not nxt or case_for(o.cat, w, -1, nxt) < WASL_SAKIN):
+            # a verse-end alif of the eleven sūrahs (wafi 146, 148-149), the verb يحيى 20:74 too; not one after a rāʾ (imala_ya_ra:
+            # Abū ʿAmr's imālah, Warsh's taqlīl, wafi 147-149). With the feminine ها (ضحاها، تلاها) Warsh has fatḥ and taqlīl, as
+            # elsewhere (wafi 148-149: «غير ما ها فيه»), Abū ʿAmr his taqlīl (wafi 149: no such exception for him)
+            new = "imala_ras_ay_ha" if getattr(o, "at", None) is not None and re.sub("[^\u0621-\u064a]", "", w).endswith("\u0647\u0627") else "imala_ras_ay"
+            o.base, o.cat = o.base or o.cat, new
+            continue
         if o.word in VERB_YAHYA and o.cat == "imala_ya":
             continue  # the verb يَحۡيَىٰ (8:42, 20:74, 87:13): dhawāt al-yāʾ, not the name wafi 141 attaches to fuʿlā
         if getattr(o, "at", None) is not None and o.cat.startswith("imala"):

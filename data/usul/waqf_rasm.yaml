@@ -2346,12 +2346,9 @@ listed:
   note: the yāʾ is dropped in both states for all the Durrah
   cite:
   - idah 157
-  anchor: none
-  unanchored:
-  - قل يا عباد الذين آمنوا
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '39:10:2'
 - words:
   - هاد
   - وال

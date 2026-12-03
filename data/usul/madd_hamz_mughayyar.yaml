@@ -314,12 +314,12 @@ listed:
   ruwat: {}
   cite:
   - idah 113
-  anchor: none
-  unanchored:
-  - التى
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '33:4:12'
+  - '58:2:12'
+  - '65:4:1'
+  - '65:4:12'
 filled_notes:
 - Case 1 is stated for Khalaf ʿan Ḥamzah and Khallād only (wafi 114, "all waqf", khulf between ṭūl and qaṣr); the other twelve of the Shāṭibiyyah
   and all six of the Durrah have no row here.

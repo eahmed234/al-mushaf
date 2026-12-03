@@ -226,6 +226,7 @@ def apply() -> list[str]:
     done += uasul_rules_round2()
     done += imala_round2()
     done += batch2_from_the_page()
+    done += usul_debt_from_the_page()
     return done
 
 
@@ -588,6 +589,14 @@ def ya_idafa_per_surah() -> list[str]:
         {"words": ["نفسي إن", "وربي إنه", "عني إنه", "إني إذا", "نصحي إن"],
          "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah"), "per_surah": True,
          "note": "10:15 10:53 11:10 11:31 11:34", "cite": ["wafi 188", "wafi 289", "wafi 293"]},
+        # usul debt (2026-12-02): the yāʾāt of sūrahs 12-114 that al-Wāfī lists at each sūrah's end and no named entry holds, by
+        # case; their slots are pipeline/anchor.py PINS (the lists name the word and its neighbour, read with the spine)
+        {"words": ["ربي أحسن"], "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah"), "per_surah": True, "usul_debt": True,
+         "note": "12:43:3 12:69:9 12:96:14 12:23:17 12:36:8 12:36:14 12:80:30 14:37:2 15:49:2 15:49:3 15:89:2 18:22:16 18:38:7 18:40:2 18:42:18 19:18:2 19:45:2 20:10:7 20:12:1 20:14:1 26:12:3 26:135:1 26:188:2 27:7:5 28:29:15 28:30:15 28:34:11 28:22:7 28:37:3 28:85:10 36:25:1 37:102:7 37:102:11 38:32:2 39:13:2 40:26:8 40:30:5 40:32:2 44:19:6 46:21:20 59:16:13 71:9:2 72:25:10 89:15:10 89:16:9", "cite": ["wafi 185", "wafi 297", "wafi 303", "wafi 305", "wafi 316", "wafi 318", "wafi 322", "wafi 333", "wafi 337", "wafi 338", "wafi 350", "wafi 352", "wafi 353", "wafi 354", "wafi 355", "wafi 359", "wafi 361", "wafi 369", "wafi 373", "wafi 374", "wafi 380"]},
+        {"words": ["ربي إني"], "case": case("yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah"), "per_surah": True, "usul_debt": True,
+         "note": "12:37:15 12:53:11 12:98:5 12:53:3 12:100:21 17:100:7 19:47:6 20:14:11 20:39:22 20:94:7 21:29:4 26:77:3 26:86:2 29:26:8 34:50:13 36:24:1 38:35:12 40:44:6", "cite": ["wafi 188", "wafi 297", "wafi 310", "wafi 318", "wafi 322", "wafi 323", "wafi 333", "wafi 340", "wafi 347", "wafi 350", "wafi 353", "wafi 355"]},
+        {"words": ["ءاتىني الكتب"], "case": case("yāʾ al-iḍāfah before hamzat waṣl with lām"), "per_surah": True, "usul_debt": True,
+         "note": "19:30:5 21:83:6 21:105:11 34:13:18 38:41:8 39:38:17 67:28:4", "cite": ["wafi 189", "wafi 318", "wafi 323", "wafi 347", "wafi 353", "wafi 354", "wafi 371"]},
     ]
     save("ya_idafa", t)
     return ["ya_idafa: the per-sūrah places of 2-9 (wafi 230-284)"]
@@ -797,6 +806,104 @@ def batch2_from_the_page() -> list[str]:
         t.setdefault("notes", []).append(note)
     save("naql", t)
     return ["imala: the fawātiḥ's rāʾ and أدرى (wafi 284-285, idah 140-144)", "hamzatayn: آلآن after Nāfiʿ's naql (wafi 87)"]
+
+
+RAS_AY_HA_CASE = ("imala_ras_ay_ha: a verse-end alif of the eleven sūrahs with the feminine pronoun ها after it (دحاها، سواها، "
+                  "مرعاها، ضحاها، تلاها), not after a rāʾ")
+
+
+def usul_debt_from_the_page() -> list[str]:
+    """The uṣūl debt for sūrahs 12-114 (checks.usul_debt, 2026-12-02), each a general rule from its page.
+    wafi 148-149: Warsh's taqlīl of the ruʾūs al-āy of the eleven sūrahs is one wajh «غير ما ها فيه»: a verse-end alif with the
+    feminine ها (دحاها سواها ومرعاها وضحاها تلاها) «تأخذ حكم سواها … ولورش فيها الفتح والتقليل», except after a rāʾ (ذكراها: taqlīl
+    only). Abū ʿAmr (wafi 149) has no such exception: taqlīl (imālah after a rāʾ); Ḥamzah and al-Kisāʾī imālah (wafi 146). The
+    others as the ruʾūs case (10)."""
+    t = load("imala")
+    if not any(str(c.get("case", "")).startswith("imala_ras_ay_ha:") for c in t["cases"]):
+        base = next(c for c in t["cases"] if str(c.get("case", "")).startswith("imala_ras_ay:"))
+        rw = copy.deepcopy(base["ruwat"])
+        rw["warsh"] = {"wujuh": ["fath", "taqlil"], "cite": ["wafi 148", "wafi 149"]}
+        t["cases"].append({"case": RAS_AY_HA_CASE, "ruwat": rw})
+    for x in t.get("listed") or []:
+        if x.get("words") == ["دحاها", "سواها", "مرعاها", "ضحاها", "تلاها"]:  # now the case above (it named no places)
+            x["note"] = "the examples of case imala_ras_ay_ha (wafi 149), which carries the rule"
+    # The count that places the ruʾūs al-āy (Eisa's auditor, 2026-12-02: the books answer it). budur 203: «ورشا يعتمد في عد رءوس
+    # الآي على المدنى الأخير … وأما أبو عمرو فيعتمد … على العدد البصرى، وذهب الجعبرى تبعا للداني إلى أن ورشا وأبا عمرو يعتمدان المدنى
+    # الأول. والقول الأول أرجح وعليه العمل» (Ibn al-Jazarī's); ghayth-1 182-183: the counts differ in these sūrahs at nine verses only,
+    # and Ḥamzah and al-Kisāʾī (the Kūfī) «لا يخرجان عن أصولهما»; of the nine, only these change a reading of Warsh or Abū ʿAmr from the
+    # Kūfī count the engine places them by (the others: طه 20:1 is read as a letter, budur 203-204; موسى 20:77 and هدى 20:123 have no
+    # change in waṣl or none for them; تولى، الدنيا 53:29 and ينهى 96:9 the Kūfī counts too):
+    #   «فأما من طغى» 79:37: «عدها رأس آية البصرى والشامي والكوفى، ولم يعدها المدنى الأول ولا المدنى الأخير ولا المكي … لورش فيه الفتح
+    #   والتقليل على كلا القولين … للبصرى التقليل … على الرأى الأول، والفتح … على الرأى الثانى» (budur 337; ghayth-1 182, 300: «وعلى هذا
+    #   عمل شيوخنا المغاربة» for the fatḥ). The Madanī awwal view is Abū ʿAmr's second wajh.
+    #   «زهرة الحياة الدنيا» 20:131: «عدهما الجماعة كلهم سوى الكوفي» (ghayth-1 182): a verse end for Warsh on both views, so his
+    #   ruʾūs taqlīl, one wajh (wafi 148; budur 203). Abū ʿAmr's taqlīl is the same either way (fuʿlā, wafi 149).
+    #   «وإله موسى» 20:88: counted by the Makkī and the Madanī awwal only (budur 207; ghayth-1 182): on the stronger view Warsh's fatḥ and
+    #   taqlīl, on the Madanī awwal his taqlīl alone; no new text (a narrower set), so not an entry: noted.
+    t["listed"] = [x for x in t.get("listed") or [] if not x.get("ras_ay_count")]
+    ras = next(c["case"] for c in t["cases"] if str(c.get("case", "")).startswith("imala_ras_ay:"))
+    t["listed"] += [
+        {"words": ["من طغى"], "case": ras, "ras_ay_count": True,
+         "ruwat": {"warsh": ["fath", "taqlil"], "duri_abuamr": ["taqlil", "fath"], "susi": ["taqlil", "fath"]},
+         "cite": ["budur 203", "budur 337", "ghayth-1 182", "ghayth-1 300"],
+         "note": "79:37, a verse end in the Baṣrī, Shāmī and Kūfī counts, not in the two Madanīs or the Makkī: Warsh (Madanī akhīr) as "
+                 "dhawāt al-yāʾ; Abū ʿAmr (Baṣrī) taqlīl, fatḥ on the Madanī awwal view (the second wajh)"},
+        {"words": ["زهرة الحياة الدنيا"], "case": ras, "ras_ay_count": True, "ruwat": {"warsh": ["taqlil"]},
+         "cite": ["budur 203", "ghayth-1 182", "wafi 148"],
+         "note": "20:131 ٱلدُّنۡيَا, a verse end in every count but the Kūfī: Warsh's ruʾūs taqlīl (both views)"},
+    ]
+    note = ("وإله موسى 20:88 (budur 207, ghayth-1 182): a verse end only for the Makkī and the Madanī awwal; on the stronger view (Madanī "
+            "akhīr) Warsh keeps his fatḥ and taqlīl, on the Madanī awwal his taqlīl alone: the data has his two wujūh, fatḥ first")
+    if note not in (t.get("notes") or []):
+        t.setdefault("notes", []).append(note)
+    save("imala", t)
+    # wafi 68: «ابن كثير يصلها … ويوافقه حفص فى لفظ فيه مهانا فى الفرقان … وباقى القراء يقرءون بترك الصلة»: Ḥafṣ's text writes the
+    # ṣilah, so the entry names everyone (the Durrah three as their aṣl, none)
+    t = load("silah_ha")
+    x = listed(t, lambda x: x["words"] == ["فيه مهانا"])[0]
+    x["ruwat"] = {r: (["silah"] if r in ("hafs", "bazzi", "qunbul") else ["none"]) for r in RUWAT}
+    cite(x, "wafi 68")
+    save("silah_ha", t)
+    # wafi 197: al-Sūsī's open yāʾ in «فبشر عباد» (al-Zumar 17) in waṣl is the verse's, «ولكن ذكر السيد هاشم أن فتح الياء للسوسى
+    # وصلا وسكونها وقفاً ليس من طريق الحرز، بل طريقه الحذف في الحالين … ينبغى لمن يقرأ للسوسى من طريق الحرز أن يقتصر له على
+    # الحذف»: the ṭarīq's ḥadhf first, the verse's wajh the other (ikhtilāf as options; KFGQPC's al-Sūsī prints the ḥadhf)
+    # wafi 188: «وفتح نافع وابن عامر ياء: لأغلين أنا ورسلى إن الله فى المجادلة. وأسكنها غيرهما»: Abū ʿAmr, who opens before a
+    # maksūrah elsewhere (the case row), is sākin here, so the entry names the fourteen (KFGQPC's al-Dūrī and al-Sūsī print the sukūn)
+    t = load("ya_idafa")
+    x = listed(t, lambda x: x["words"] == ["ورسلي إن"])[0]
+    x["ruwat"] = {r: (["opened"] if r in ("qalun", "warsh", "hisham", "ibn_dhakwan") else ["sukun"]) for r in RUWAT[:14]}
+    cite(x, "wafi 188")
+    save("ya_idafa", t)
+    # wafi 85: أعجمي in Fuṣṣilat: Shuʿbah, Ḥamzah, al-Kisāʾī taḥqīq, Hishām drops the first, «قراءة الباقين بتحقيق الأولى وتسهيل
+    # الثانية بين بين»: Ḥafṣ is among «الباقين» (his spine ءَا۬عۡجَمِيّٞ), so the entry names him too
+    t = load("hamzatayn")
+    x = listed(t, lambda x: x["words"] == ["أعجمي"])[0]
+    x["ruwat"].setdefault("hafs", ["tashil"])
+    # wafi 84: Warsh's second hamzah maftūḥah in one word «ولورش وجه آخر وهو الإبدال» beside the tas-hīl (the table's case 0); wafi 85
+    # names no exception for أعجمي, so his two wujūh, tas-hīl first as the page orders them (KFGQPC's Warsh prints the ibdāl)
+    x["ruwat"]["warsh"] = ["tashil", "ibdal"]
+    cite(x, "wafi 84")
+    save("hamzatayn", t)
+    # wafi 94: two hamzahs maftūḥah across words with an alif after the second (جاء آل, al-Ḥijr 61, al-Qamar 41): Warsh tas-hīl (with
+    # the badal's three), then ibdāl with qaṣr (one alif dropped) or ishbāʿ (both kept, a third added between); Qunbul the same three
+    t = load("hamzatayn_kalimatayn_muttafiq")
+    vocab(t, "ibdal_thaniya_ishba", "إبدال الثانية ألفا مع إثبات الألفين والإشباع",
+          "the second hamzah turned into an alif, both alifs kept, with ishbāʿ (an alif after it: جاء آل)")
+    case0 = t["cases"][0]["case"]
+    t["listed"] = [x for x in t.get("listed") or [] if x.get("words") != ["جاء آل"]]
+    t["listed"].append({"words": ["جاء آل"], "case": case0,
+                        "ruwat": {"warsh": ["tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ishba"],
+                                  "qunbul": ["tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ishba"]},
+                        "cite": ["wafi 94"], "note": "15:61, 54:41: «فعلى الوجه الأول وهو حذف إحدى الألفين يتعين القصر: وعلى الوجه "
+                                                     "الثانى يتعين الإشباع»"})
+    save("hamzatayn_kalimatayn_muttafiq", t)
+    t = load("ya_zaida")
+    x = listed(t, lambda x: x["words"] == ["فبشر عباد"])[0]
+    x["ruwat"]["susi"] = ["dropped", "kept_both"]
+    cite(x, "wafi 197")
+    save("ya_zaida", t)
+    return ["imala: the ruʾūs al-āy with ها (wafi 148-149)", "silah_ha: فيه مهانا for every rāwī (wafi 68)",
+            "ya_zaida: al-Sūsī's فبشر عباد, ḥadhf first (wafi 197)"]
 
 
 def record():

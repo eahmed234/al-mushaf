@@ -364,8 +364,46 @@ listed:
   - فيه مهانا
   case: hāʾ after a sākin, before a mutaḥarrik
   ruwat:
+    qalun:
+    - none
+    warsh:
+    - none
+    bazzi:
+    - silah
+    qunbul:
+    - silah
+    duri_abuamr:
+    - none
+    susi:
+    - none
+    hisham:
+    - none
+    ibn_dhakwan:
+    - none
+    shuba:
+    - none
     hafs:
     - silah
+    khalaf_an_hamzah:
+    - none
+    khallad:
+    - none
+    abul_harith:
+    - none
+    duri_kisai:
+    - none
+    ibn_wardan:
+    - none
+    ibn_jammaz:
+    - none
+    ruways:
+    - none
+    rawh:
+    - none
+    ishaq:
+    - none
+    idris:
+    - none
   cite:
   - wafi 68
 - words:

@@ -396,12 +396,12 @@ listed:
     - tahqiq
   cite:
   - idah 114
-  anchor: none
-  unanchored:
-  - التى
-  flag: no Ḥafṣ words match (a description or a spelling the skeleton misses)
-  candidates: []
-  places: []
+  anchor: all
+  places:
+  - '33:4:12'
+  - '58:2:12'
+  - '65:4:1'
+  - '65:4:12'
 - words:
   - واللائى ينسن
   case: hamzah of اللائي after the yāʾ is dropped

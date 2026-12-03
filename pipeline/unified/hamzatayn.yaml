@@ -761,6 +761,7 @@ listed:
     - tashil
     warsh:
     - tashil
+    - ibdal
     duri_abuamr:
     - tashil
     susi:
@@ -769,8 +770,11 @@ listed:
     - isqat_ula
     ibn_dhakwan:
     - tashil
+    hafs:
+    - tashil
   cite:
   - wafi 85
+  - wafi 84
 - words:
   - أذهبتم
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)

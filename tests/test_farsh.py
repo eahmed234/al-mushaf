@@ -206,9 +206,10 @@ class Anchors(unittest.TestCase):
         r = resolve("ya_idafa", {"words": ["بيتي (نوح)"]})
         self.assertTrue(r["places"])
         self.assertEqual({p.split(":")[0] for p in r["places"]}, {"71"})
-        # the same word also listed bare: which one the entry means is a question (flagged)
+        # the same word also listed bare: which one the entry means was a question (flagged) until wafi 191 «وبيتي بنوح» pinned it
+        # to 71:28 (usul debt, pipeline/anchor.py PINS)
         x = next(x for c, x in self.listed() if c == "ya_idafa" and any("(نوح)" in str(w) for w in x["words"]))
-        self.assertTrue(x.get("flag"))
+        self.assertEqual(x.get("places"), ["71:28:7"])
 
     def test_planted_note_with_a_condition_is_flagged(self):
         from pipeline.anchor import resolve
