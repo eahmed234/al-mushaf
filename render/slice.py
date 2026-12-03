@@ -36,6 +36,7 @@ from mushaf_data.paths import BUILD
 from mushaf_data.spine import wid
 
 from . import layout
+from .page import FONT_MAP, base, differences  # noqa: F401  (pure helpers shared with the page view)
 
 OUT = BUILD / "render_slice"
 RUWAT = ["hafs", "warsh", "susi"]
@@ -59,20 +60,11 @@ COLOURS = [
 ]
 FARSH = "#0b6e4f"
 
-# Font encoding, not a reading: the spine keeps KFGQPC v2.0's code points for the open (mutatābiʿ)
-# tanwīn, which DigitalKhatt doesn't map; it has Unicode's open tanwīn (U+08F0-08F2) instead.
-FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2"})
-
-
 def colour(cat: str, chosen: str) -> str:
     for pre, c in COLOURS:
         if cat.startswith(pre):
             return c.get(chosen, "#76923c") if isinstance(c, dict) else c
     return "#7f7f7f"
-
-
-def base(slot: str) -> str:
-    return slot.rstrip("abcdefgh")
 
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -88,12 +80,6 @@ def page_ref(lines: list[list[str]]) -> str:
     if w1 != 1 or s1 != s2:
         raise ValueError("the slice handles a page of one sūrah that starts on an āyah")
     return f"{s1}:{a1}-{a2}"
-
-
-def differences(word: Word, hafs: Word | None) -> list:
-    """The word's rules whose (category, wajh) Ḥafṣ doesn't have at the same slot."""
-    h = {(r.cat, r.chosen) for r in (hafs.rules if hafs else [])}
-    return [r for r in word.rules if (r.cat, r.chosen) not in h]
 
 
 # --- drawing ------------------------------------------------------------------------------------
