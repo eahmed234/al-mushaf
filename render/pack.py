@@ -1,0 +1,1020 @@
+"""Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 1) of
+any rāwī, page and choice by lookup and substitution alone.
+
+    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
+    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
+    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack vectors
+
+This module knows no qirāʾāt rule and writes no text of its own: every text, wajh, cite and constraint below is read
+from `mushaf_data.api` and data/. Output, under build/pack/:
+
+    madinah15/{rawi}/{bundle}.json   one bundle of page packs ({"schema", "rawi", "bundle", "pages": {"19": pack}})
+    madinah15/index.json             the bundles: per rāwī, which pages each holds; the input hash of each
+    options/{rawi}.json              the options catalogue (below)
+    vectors/{rawi}.json              test cases for another resolver
+    proof.json                       `prove`'s result
+
+A page pack (one rāwī, one page) is self-contained:
+
+    {"page", "rawi",
+     "view":  the default page view in pack form (below),
+     "keys":  [[name, [wajh, …], kind], …]  every choice key the page's reading has, the default wajh first:
+              kind "u": an uṣūl key (Mushaf._prepare's `avail`, in its order: the order `allowed` sees them in; single-
+              wajh keys included, since a constraint binds on presence), "f": a farsh khulf (`farsh:{slot}`, its texts as
+              Mushaf.choices gives them), "w": the waqf form at the page's stop word (`waqf`, the labels
+              mushaf_data.waqf.forms gives for the default reading; only Ḥamzah's ruwāt and Hishām, only where >1)
+     "tied":  {key: parent}  a finer case read with the category it refines (api.tied): never offered, takes the parent's
+     "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
+     "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
+              can bind on this page (each named key or category present)
+     "var":   {slot: [[key index, …], {"i.j…": item, …}]}  per word that a choice can change: the keys it depends on
+              (`deps`, indices into `keys`) and, per combination of their wujūh (indices into each key's list, joined
+              by "."), the word item in pack form, only where it differs from the default's}
+
+Pack form of a view: schema 1 with the top-level `rules` and `notes` moved into the word that owns them (a rule's
+`slot`): a word item carries `rules` (its rules in order, without `id` and `slot`) and `notes` (the notes those rules
+raised, in order), and every rule reference (`marks[].rule`, `bars[]`, `notes[].rule`) is the stable id
+"{owner slot}#{k}", k the rule's index among its owner's rules. `choice` is left out. Resolving (`resolve`): pick each
+word's item, then number the rules 1, 2, … in reading order of their owners (the order of the word items) and put the
+numbers back in. That is the whole client.
+
+Choice semantics (`resolve`, the same as Mushaf.read): a key not on the page is ignored; an uṣūl or farsh key on the
+page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; a `waqf` label the stop
+word doesn't have means its first form. The resolved uṣūl wujūh (every "u" key, in `keys` order) are put through
+`as_base` (a finer key's wajh also counts as its category's where the page doesn't have the category itself; the first
+such key in `keys` order wins) and must satisfy every constraint whose `cats` are all present: their wujūh, in `cats`
+order, one of `allowed`. Otherwise `Disallowed` (a ValueError) names the constraints. One difference from the engine:
+a `farsh:` key for a slot on another page is not checked against that slot's texts (the catalogue lists them).
+
+Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word; the stop forms
+(waqf, madd ʿāriḍ at the stop, …) are those of that word. A global choice holds on every page; only the keys a page has
+matter there, and the stop-only ones only on the page whose last word asks for them.
+
+How the tables are made (`find_deps`, `fill`): a word's `deps` are the keys whose switch changes its item, found by
+reading the page with each key's wujūh compared two at a time, from the default reading and from every single switch of
+another key (a key may change a word only when another is switched: Qālūn's munfaṣil on a ṣilah before a hamzah, which
+single switches from the default missed: 230 failures in the first proof). Where a constraint refuses a comparison, the
+first assignment of the constraint's other keys that allows both readings is taken. Each word's table is then every
+allowed combination of its deps, read whole. That the item depends on nothing else is not derived but tested:
+`prove` draws random many-key choices on 40+ pages per rāwī and compares with the engine.
+
+Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_data/*.py, render/page.py and
+lines.py, the spine, the font, and the code of this file that makes a pack) changed; the catalogue is remade each run.
+
+Canonical JSON (vectors, proofs): the view without its `choice` key, `json.dumps(v, ensure_ascii=False,
+sort_keys=True, separators=(",", ":"))`, encoded as UTF-8; sha256 of those bytes, hex. Numbers in a view are integers
+or the line widths (floats < 1 written by Python's shortest repr, the same digits JavaScript's JSON.stringify writes).
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import itertools
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+PACK_SCHEMA = 1
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build" / "pack"
+LAYOUT = "madinah15"
+BUNDLE = 8          # pages per bundle file
+PRODUCT_CAP = 4096  # combinations enumerated for one word's table at most
+
+
+class Disallowed(ValueError):
+    """A choice a taḥrīr constraint rules out (`ids`: the constraints)."""
+
+    def __init__(self, ids: list[str]):
+        super().__init__(f"taḥrīr: not allowed by {', '.join(ids)}")
+        self.ids = ids
+
+
+# --- the client (pure: no engine) ----------------------------------------------------------------
+
+def canonical(v: dict) -> bytes:
+    return json.dumps({k: x for k, x in v.items() if k != "choice"}, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
+
+
+def digest(v: dict) -> str:
+    return hashlib.sha256(canonical(v)).hexdigest()
+
+
+def indices(pack: dict, choice: dict) -> list[int]:
+    """The wajh index of every key of the page under `choice` (ValueError for a wajh the page's key doesn't have)."""
+    out = []
+    for name, wujuh, kind in pack["keys"]:
+        if kind == "w":
+            v = choice.get("waqf")
+            out.append(wujuh.index(v) if v in wujuh else 0)
+        elif name in choice:
+            if choice[name] not in wujuh:
+                raise ValueError(f"{pack['rawi']} has no {name}={choice[name]} on page {pack['page']}; has {wujuh}")
+            out.append(wujuh.index(choice[name]))
+        else:
+            out.append(0)
+    pos = {k[0]: i for i, k in enumerate(pack["keys"])}
+    for k, p in pack["tied"].items():
+        out[pos[k]] = out[pos[p]]
+    return out
+
+
+def violated(pack: dict, ix: list[int]) -> list[str]:
+    """The constraints the resolved wujūh break."""
+    ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind == "u"}
+    for k, v in list(ch.items()):
+        to = pack["as_base"].get(k)
+        if to and to not in ch:
+            ch[to] = v
+    return [c["id"] for c in pack["constraints"]
+            if all(k in ch for k in c["cats"]) and [ch[k] for k in c["cats"]] not in c["allowed"]]
+
+
+def resolve(pack: dict, choice: dict | None = None) -> dict:
+    """The page view (schema 1) of `choice` on the pack's page: equal to render.page.page_view's."""
+    choice = dict(choice or {})
+    ix = indices(pack, choice)
+    bad = violated(pack, ix)
+    if bad:
+        raise Disallowed(bad)
+    v = pack["view"]
+    out_lines, words = [], []
+    for ln in v["lines"]:
+        if "items" not in ln:
+            out_lines.append(ln)
+            continue
+        items = []
+        for it in ln["items"]:
+            if it["t"] == "word" and it["slot"] in pack["var"]:
+                deps, table = pack["var"][it["slot"]]
+                it = table.get(".".join(str(ix[d]) for d in deps), it)
+            items.append(it)
+            if it["t"] == "word":
+                words.append(it)
+        out_lines.append({**ln, "items": items})
+    ids, rules, notes = {}, [], []
+    for w in words:
+        for k, r in enumerate(w.get("rules", [])):
+            ids[f"{w['slot']}#{k}"] = len(rules) + 1
+            rules.append({"id": len(rules) + 1, **r, "slot": w["slot"]})
+    for w in words:
+        notes += [{**n, "rule": ids[n["rule"]]} for n in w.get("notes", [])]
+    for ln in out_lines:
+        if "items" in ln:
+            ln["items"] = [_numbered(it, ids) for it in ln["items"]]
+    view = {k: x for k, x in v.items() if k != "lines"}
+    return {**view, "choice": {k: choice[k] for k in sorted(choice)}, "lines": out_lines, "rules": rules,
+            "notes": notes}
+
+
+def _numbered(it: dict, ids: dict) -> dict:
+    if it["t"] != "word":
+        return it
+    it = {k: x for k, x in it.items() if k not in ("rules", "notes")}
+    if "marks" in it:
+        it["marks"] = [{**m, "rule": ids[m["rule"]]} for m in it["marks"]]
+    if "bars" in it:
+        it["bars"] = [ids[b] for b in it["bars"]]
+    return it
+
+
+# --- views to pack form --------------------------------------------------------------------------
+
+def pack_form(v: dict) -> dict:
+    """A schema-1 view in pack form (the module's docstring)."""
+    ref, own = {}, {}
+    for r in v["rules"]:
+        if r.get("off_page"):
+            raise ValueError(f"page {v['page']}: rule {r['id']} of {r['slot']} is off the page (not in pack form)")
+        lst = own.setdefault(r["slot"], [])
+        ref[r["id"]] = f"{r['slot']}#{len(lst)}"
+        lst.append({k: x for k, x in r.items() if k not in ("id", "slot")})
+    notes: dict[str, list] = {}
+    for n in v["notes"]:
+        rid = ref[n["rule"]]
+        notes.setdefault(rid.rsplit("#", 1)[0], []).append({**n, "rule": rid})
+    seen, lines = set(), []
+    for ln in v["lines"]:
+        if "items" not in ln:
+            lines.append(ln)
+            continue
+        items = []
+        for it in ln["items"]:
+            if it["t"] == "word":
+                it = dict(it)
+                seen.add(it["slot"])
+                if "marks" in it:
+                    it["marks"] = [{**m, "rule": ref[m["rule"]]} for m in it["marks"]]
+                if "bars" in it:
+                    it["bars"] = [ref[b] for b in it["bars"]]
+                if it["slot"] in own:
+                    it["rules"] = own[it["slot"]]
+                if it["slot"] in notes:
+                    it["notes"] = notes[it["slot"]]
+            items.append(it)
+        lines.append({**ln, "items": items})
+    lost = set(own) - seen
+    if lost:
+        raise ValueError(f"page {v['page']}: rules owned by words not on the page: {sorted(lost)[:5]}")
+    return {k: x for k, x in v.items() if k not in ("choice", "rules", "notes", "lines")} | {"lines": lines}
+
+
+def word_items(pv: dict) -> dict[str, dict]:
+    return {it["slot"]: it for ln in pv["lines"] for it in ln.get("items", []) if it["t"] == "word"}
+
+
+def _skeleton(pv: dict) -> str:
+    """The pack-form view with every word item blanked to its slot: what no choice may change."""
+    return json.dumps({**pv, "lines": [{**ln, "items": [{"t": "word", "slot": it["slot"]} if it["t"] == "word" else it
+                                                        for it in ln["items"]]} if "items" in ln else ln
+                                       for ln in pv["lines"]]}, ensure_ascii=False, sort_keys=True)
+
+
+def _cj(x) -> str:
+    return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+# --- building (the engine) -----------------------------------------------------------------------
+
+class PageReader:
+    """One rāwī's page read by the engine, any choice; reads cached."""
+
+    def __init__(self, m, rawi: str, page: int):
+        from mushaf_data import api
+        from mushaf_data.constraints import CONSTRAINTS
+        from mushaf_data.cases import SUBCATS
+        from mushaf_data.generate import WAQF_RAWI
+        from mushaf_data.waqf import forms
+        from . import page as P
+
+        self.m, self.rawi, self.page, self.P = m, rawi, page, P
+        self.lines = P.page_lines(page)
+        self.ref = P.covering_ref(self.lines)
+        self.hafs = m.read("hafs", self.ref)
+        sl, ws, st, sub, farsh, occs, avail = m._prepare(rawi, self.ref, None, {})
+        self.avail = avail
+        keys = [[k, list(v), "u"] for k, v in avail.items()]
+        self.cites = {k: {w: list(c or []) for w, c in v.items()} for k, v in avail.items()}
+        for s in sl:
+            ts = m._texts(rawi, s)
+            if len(ts) > 1:
+                keys.append([f"farsh:{s}", list(ts), "f"])
+                self.cites[f"farsh:{s}"] = {t: list(o) for t, o in ts.items()}
+        self.stop = st
+        self.default_words = m.read(rawi, self.ref, marks=True)
+        if rawi in WAQF_RAWI and st:
+            pre = m.switches(rawi, self.ref).tr.text().get(st)
+            labels = [f[0] for f in forms(pre, rawi)] if pre else []
+            if len(labels) > 1:
+                keys.append(["waqf", labels, "w"])
+        self.keys = keys
+        self.tied = api.tied(occs, avail)
+        names = {k for k, _, kind in keys if kind == "u"}
+        self.as_base = {k: SUBCATS[k][2] for k in names if k in SUBCATS and SUBCATS[k][2]}
+        have = names | set(self.as_base.values())
+        self.constraints = [{"id": c.get("id"), "cats": list(c["cats"]), "allowed": [list(t) for t in c["allowed"]],
+                             "cite": c.get("cite")}
+                            for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False
+                            and rawi in c["rawi"] and all(k in have for k in c["cats"])]
+        self.default = self.view({})
+        self._cache: dict[str, dict | None] = {}
+
+    @property
+    def meta(self) -> dict:
+        return {"page": self.page, "rawi": self.rawi, "keys": self.keys, "tied": self.tied, "as_base": self.as_base,
+                "constraints": self.constraints}
+
+    def view(self, choice: dict) -> dict:
+        words = self.default_words if not choice else None
+        return self.P.view(self.m, self.rawi, self.lines, page=self.page, choice=choice, hafs=self.hafs, words=words)
+
+    def choice_of(self, assign: dict[int, int]) -> dict:
+        """key index → wajh index, as an engine choice (default wujūh left out)."""
+        out = {}
+        for i, j in assign.items():
+            name, wujuh, _ = self.keys[i]
+            if j:
+                out[name] = wujuh[j]
+        return out
+
+    def allowed(self, assign: dict[int, int]) -> bool:
+        ix = [assign.get(i, 0) for i in range(len(self.keys))]
+        pos = {k[0]: i for i, k in enumerate(self.keys)}
+        for k, p in self.tied.items():
+            ix[pos[k]] = ix[pos[p]]
+        return not violated(self.meta, ix)
+
+    def items(self, assign: dict[int, int]) -> dict[str, dict] | None:
+        """Pack-form word items of the reading (None: the engine refuses it)."""
+        ch = self.choice_of(assign)
+        key = _cj(ch)
+        if key not in self._cache:
+            try:
+                pv = pack_form(self.view(ch))
+            except ValueError as e:
+                if "taḥrīr" not in str(e):
+                    raise
+                self._cache[key] = None
+            else:
+                if _skeleton(pv) != _skeleton(self.default_pf):
+                    raise ValueError(f"{self.rawi} p{self.page} {ch}: a choice changed more than word items")
+                self._cache[key] = word_items(pv)
+        return self._cache[key]
+
+    @property
+    def default_pf(self) -> dict:
+        if not hasattr(self, "_dpf"):
+            self._dpf = pack_form(self.default)
+        return self._dpf
+
+
+def _partners(r: PageReader) -> list[int]:
+    """Switchable uṣūl keys a constraint on the page names (itself or as its category)."""
+    named = {k for c in r.constraints for k in c["cats"]}
+    return [i for i, (k, w, kind) in enumerate(r.keys)
+            if kind == "u" and len(w) > 1 and k not in r.tied and (k in named or r.as_base.get(k) in named)]
+
+
+def _bases(r: PageReader, fixed: dict[int, int], cap: int = 256):
+    """Assignments of the constraint partners outside `fixed`, default first (the empty one first of all)."""
+    free = [i for i in _partners(r) if i not in fixed]
+    for n, combo in enumerate(itertools.product(*[range(len(r.keys[i][1])) for i in free])):
+        if n >= cap:
+            return
+        yield {i: j for i, j in zip(free, combo) if j}
+
+
+def switchable(r: PageReader) -> list[int]:
+    return [i for i, (k, w, kind) in enumerate(r.keys) if len(w) > 1 and k not in r.tied]
+
+
+def find_deps(r: PageReader, widen: int = 0, pairs: bool = True) -> tuple[dict[str, set[int]], list[dict]]:
+    """slot → the keys whose switch changes its item. A key's wujūh are compared two at a time (a wajh against the
+    default, else against another wajh, until every wajh is joined to the default), from the default reading and, with
+    `pairs`, from every single switch of another key too (an item a key changes only when another is switched: Qālūn's
+    munfaṣil on a ṣilah before a hamzah). Each comparison takes the first assignment of the constraint partners under
+    which both readings are allowed. `widen` > 0 adds each key to the words within that many items of a word it
+    changes. Also the wujūh no comparison reached."""
+    deps: dict[str, set[int]] = {}
+    unread = []
+    order = list(word_items(r.default_pf))
+    pos = {s: n for n, s in enumerate(order)}
+    sw = switchable(r)
+    starts = [{}] + ([{k: j} for k in sw for j in range(1, len(r.keys[k][1]))] if pairs else [])
+    for start in starts:
+        for i in sw:
+            if i in start:
+                continue
+            comp = list(range(len(r.keys[i][1])))   # the wujūh joined so far (union-find)
+
+            def root(x):
+                while comp[x] != x:
+                    x = comp[x]
+                return x
+            for j0, j in itertools.combinations(range(len(r.keys[i][1])), 2):
+                if root(j0) == root(j):
+                    continue
+                for b in _bases(r, {**start, i: j}):
+                    x, y = {**b, **start, i: j0}, {**b, **start, i: j}
+                    if r.allowed(x) and r.allowed(y):
+                        a, c = r.items(x), r.items(y)
+                        if a is not None and c is not None:
+                            break
+                else:
+                    continue
+                comp[root(j)] = root(j0)
+                changed = [s for s in order if _cj(a[s]) != _cj(c[s])]
+                for s in changed:
+                    deps.setdefault(s, set()).add(i)
+                    for t in order[max(0, pos[s] - widen): pos[s] + widen + 1] if widen else ():
+                        deps.setdefault(t, set()).add(i)
+            if not start:
+                unread += [{"key": r.keys[i][0], "wajh": r.keys[i][1][j]} for j in range(1, len(r.keys[i][1]))
+                           if root(j) != root(0)]
+    return deps, unread
+
+
+def fill(r: PageReader, deps: dict[str, set[int]]) -> tuple[dict, list[dict]]:
+    """slot → [deps, table]: every allowed combination of the word's deps whose item differs from the default."""
+    var, over = {}, []
+    base = word_items(r.default_pf)
+    for s, ds in deps.items():
+        ds = sorted(ds)
+        sizes = [len(r.keys[i][1]) for i in ds]
+        n = 1
+        for x in sizes:
+            n *= x
+        if n > PRODUCT_CAP:
+            over.append({"slot": s, "keys": [r.keys[i][0] for i in ds], "product": n})
+            raise ValueError(f"{r.rawi} p{r.page} {s}: {n} combinations over {[r.keys[i][0] for i in ds]}")
+        table = {}
+        for combo in itertools.product(*[range(x) for x in sizes]):
+            if not any(combo):
+                continue
+            want = dict(zip(ds, combo))
+            items = None
+            for b in _bases(r, want):
+                full = {**b, **want}
+                if r.allowed(full):
+                    items = r.items(full)
+                    if items is not None:
+                        break
+            if items is None:
+                continue   # no allowed reading has this combination
+            if _cj(items[s]) != _cj(base[s]):
+                table[".".join(map(str, combo))] = items[s]
+        if table:
+            var[s] = [ds, table]
+    return var, over
+
+
+def build_page(m, rawi: str, page: int, widen: int = 0) -> tuple[dict, dict]:
+    """(the page pack, facts for the catalogue)."""
+    r = PageReader(m, rawi, page)
+    deps, unread = find_deps(r, widen)
+    var, over = fill(r, deps)
+    pack = {**r.meta, "view": r.default_pf, "var": var}
+    return pack, facts(r, deps, unread)
+
+
+def facts(r: PageReader, deps: dict, unread: list) -> dict:
+    """What the catalogue needs from the page: each key's category table and case, its cites, the place word's
+    text; which keys changed something; the reads done."""
+    rules = {}
+    for w in r.default_words:
+        for ru in w.rules:
+            if ru.cat == "farsh_feature":
+                continue
+            k = f"{ru.cat}@{w.slot}" if f"{ru.cat}@{w.slot}" in r.avail else ru.cat
+            rules.setdefault(k, {"cat": ru.cat, "table": ru.table, "case": ru.case, "slots": []})["slots"].append(w.slot)
+    texts = {w.slot: w.text for w in r.default_words}
+    used = sorted({r.keys[i][0] for ds in deps.values() for i in ds})
+    largest = max((len(ds) for ds in deps.values()), default=0)
+    return {"rules": rules, "cites": r.cites, "texts": {s: texts.get(s) for k in r.keys for s in [_place(k[0])] if s},
+            "stop": r.stop, "stop_text": texts.get(r.stop), "visible": used, "unread": unread, "reads": len(r._cache),
+            "largest": largest}
+
+
+def _place(key: str) -> str | None:
+    if key.startswith("farsh:"):
+        return key[6:]
+    return key.split("@", 1)[1] if "@" in key else None
+
+
+# --- the catalogue -------------------------------------------------------------------------------
+
+def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
+    """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
+    from mushaf_data import yamlio
+    from mushaf_data.api import Mushaf
+    from mushaf_data.constraints import CONSTRAINTS
+    from mushaf_data.cases import SUBCATS
+    from mushaf_data import usul_tables
+    from mushaf_data.paths import DATA
+
+    cats_yaml = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
+    tables = usul_tables.tables()
+    places = [p for p in (Mushaf().places or []) if p["rawi"] == rawi]
+    keys: dict[str, dict] = {}
+    tied: dict[str, set] = {}
+    for p in sorted(packs):
+        pk, f = packs[p], fx[p]
+        for name, wujuh, kind in pk["keys"]:
+            e = keys.setdefault(name, {"key": name, "kind": {"u": "usul", "f": "farsh", "w": "waqf"}[kind],
+                                       "wujuh_seen": {}, "pages": [], "visible_on": [], "tied_to": None})
+            e["pages"].append(p)
+            e["wujuh_seen"].setdefault(_cj(wujuh), []).append(p)
+            if name in f["visible"]:
+                e["visible_on"].append(p)
+            if name in pk["tied"]:
+                tied.setdefault(name, set()).add(pk["tied"][name])
+            ru = f["rules"].get(name)
+            if ru:
+                e.setdefault("tables", {}).setdefault(_cj([ru["table"], ru["case"], ru["cat"]]), []).append(p)
+            cites = f["cites"].get(name, {})
+            for w in wujuh:
+                e.setdefault("cites", {}).setdefault(w, [])
+                for c in cites.get(w, []):
+                    if c not in e["cites"][w]:
+                        e["cites"][w].append(c)
+            s = _place(name)
+            if s and "word" not in e:
+                e["slot"], e["word"] = s, f["texts"].get(s)
+            if kind == "w":
+                e.setdefault("stops", []).append({"page": p, "slot": f["stop"], "text": f["stop_text"],
+                                                  "labels": wujuh})
+    out = []
+    for name, e in keys.items():
+        seen = sorted(e.pop("wujuh_seen").items(), key=lambda kv: -len(kv[1]))
+        wujuh = json.loads(seen[0][0])
+        row = {"key": name, "kind": e["kind"]}
+        if e["kind"] == "usul":
+            tbls = sorted(e.pop("tables", {}).items(), key=lambda kv: -len(kv[1]))
+            cat = name.split("@", 1)[0]
+            row["category"] = cat
+            if tbls:
+                t, case, _c = json.loads(tbls[0][0])
+                row["table"], row["case"] = t or None, case or None   # "": the API's Rule names no table
+                row["what"] = (cats_yaml.get(t) or {}).get("what")
+                labels = {x["id"]: {k: x[k] for k in ("ar", "en") if k in x} for x in tables.get(t, {}).get("wujuh") or []}
+                row["labels"] = {w: labels[w] for w in wujuh if w in labels}
+                if len(tbls) > 1:
+                    row["tables_seen"] = [{"table": json.loads(k)[0], "case": json.loads(k)[1], "pages": v[:5]}
+                                          for k, v in tbls]
+            else:
+                row["table"] = None   # no rule of the key on the default reading of its pages
+            to = SUBCATS.get(name, (None, None, None))[2]
+            if to:
+                row["as_base"] = to
+            fixed = [{"slot": pl["word"], "wujuh": pl["wujuh"], "cite": pl.get("cite")} for pl in places
+                     if pl["category"] == cat]
+            if fixed:
+                row["place_fixed"] = fixed
+        row["scope"] = ("stop" if e["kind"] == "waqf" else "place" if _place(name) else "rawi")
+        if "slot" in e:
+            row["slot"], row["word"] = e["slot"], e["word"]
+        row["wujuh"] = [{"wajh": w, "cites": e["cites"].get(w, [])} for w in wujuh]
+        if len(seen) > 1:
+            row["wujuh_vary"] = [{"wujuh": json.loads(k), "pages": v} for k, v in seen]
+        row["switchable"] = len(wujuh) > 1 and name not in tied
+        if name in tied:
+            row["tied_to"] = sorted(tied[name])
+        row["pages"] = e["pages"]
+        row["visible_on"] = e["visible_on"]
+        if "stops" in e:
+            row["stops"] = e["stops"]
+        out.append(row)
+    out.sort(key=lambda x: ({"usul": 0, "farsh": 1, "waqf": 2}[x["kind"]], x["key"]))
+    cons = [{"id": c.get("id"), "cats": c["cats"], "allowed": c["allowed"], "cite": c.get("cite"),
+             **({"cond": c["cond"]} if c.get("cond") else {})}
+            for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in (c.get("rawi") or [])]
+    not_data = [{"id": c.get("id"), "why": ("no cats: " + str(c.get("note") or "")) if "cats" not in c
+                 else "enforced: false"}
+                for c in CONSTRAINTS if rawi in (c.get("rawi") or []) and ("cats" not in c or c.get("enforced") is False)]
+    return {"schema": PACK_SCHEMA, "rawi": rawi, "layout": LAYOUT, "pages": [min(packs), max(packs)],
+            "keys": out, "tied": {k: sorted(v) for k, v in sorted(tied.items())},
+            "constraints": {"rule": "a constraint binds on a page when every key or category in `cats` is present "
+                                    "there (a key also counts as its `as_base` category where the page lacks that "
+                                    "category; the first such key in the page's key order wins); the reading's wujūh "
+                                    "for `cats`, in order, must be one of `allowed`",
+                            "enforced": cons, "as_base": {k: v[2] for k, v in SUBCATS.items() if v[2]},
+                            "not_evaluated": not_data},
+            "sources": {"what": "data/categories.yaml `what` of the key's data/usul table",
+                        "labels": "data/usul/{table}.yaml `wujuh` (ar, en)",
+                        "cites": "Mushaf._prepare avail (uṣūl), data/farsh_text `from` (farsh)",
+                        "place_fixed": "data/place_wujuh.yaml (Mushaf.places)"}}
+
+
+# --- the build -----------------------------------------------------------------------------------
+
+def pages_in_scope() -> list[int]:
+    """Every page that holds a word of sūrahs 1-15 (data/layout/madinah15.json)."""
+    from . import lines as L
+    out = []
+    for p in range(1, 605):
+        rows = [r for r in L.page_rows(p) if r["type"] == "text"]
+        if rows and int(rows[0]["first"].split(":")[0]) <= 15:
+            out.append(p)
+        elif out:
+            break
+    return out
+
+
+def input_hash() -> str:
+    """Everything a pack is made from: data/, the engine, render's page code and this file, the spine."""
+    from mushaf_data.paths import SPINE
+    h = hashlib.sha256()
+    files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
+    files += sorted((ROOT / "mushaf_data").glob("*.py"))
+    files += [ROOT / "render" / f for f in ("page.py", "lines.py")]
+    files += [SPINE] if SPINE.exists() else []
+    from . import page as P
+    files += [P.FONT] if P.FONT.exists() else []
+    for f in files:
+        h.update(str(f.relative_to(ROOT) if f.is_relative_to(ROOT) else f.name).encode())
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    import inspect   # this file's code that makes a pack (the catalogue, proof and vectors are remade every run)
+    for x in (PACK_SCHEMA, PRODUCT_CAP, BUNDLE, canonical, indices, violated, pack_form, word_items, _skeleton, _cj,
+              PageReader, _partners, _bases, switchable, find_deps, fill, build_page, facts, _place):
+        h.update((inspect.getsource(x) if callable(x) else repr(x)).encode())
+    return h.hexdigest()
+
+
+def bundle_of(page: int) -> str:
+    a = (page - 1) // BUNDLE * BUNDLE + 1
+    return f"p{a:03}-{a + BUNDLE - 1:03}"
+
+
+_M = None
+
+
+def _worker(job):
+    global _M
+    rawi, pages, widen = job
+    from mushaf_data.api import Mushaf
+    if _M is None:
+        _M = Mushaf()
+    t0 = time.time()
+    packs, fx, errors = {}, {}, []
+    for p in pages:
+        try:
+            packs[p], fx[p] = build_page(_M, rawi, p, widen)
+        except Exception as e:   # noqa: BLE001 - reported
+            errors.append({"rawi": rawi, "page": p, "error": f"{type(e).__name__}: {e}"})
+    return rawi, pages, packs, fx, errors, time.time() - t0
+
+
+def _dump(x) -> str:
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
+def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: bool = False) -> dict:
+    from multiprocessing import get_context
+    t0 = time.time()
+    h = input_hash()
+    root = OUT / LAYOUT
+    idx_f = root / "index.json"
+    index = json.loads(idx_f.read_text()) if idx_f.exists() else {"schema": PACK_SCHEMA, "bundles": {}}
+    facts_dir = OUT / "facts"
+    todo = []
+    by_bundle: dict[str, list[int]] = {}
+    for p in pages:
+        by_bundle.setdefault(bundle_of(p), []).append(p)
+    for r in ruwat:
+        for b, ps in by_bundle.items():
+            cur = index["bundles"].get(f"{r}/{b}")
+            if not force and cur and cur["hash"] == h and cur["widen"] == widen and set(ps) <= set(cur["pages"]) \
+                    and (root / r / f"{b}.json").exists():
+                continue
+            todo.append((r, ps, widen))
+    errors, secs = [], 0.0
+    done = 0
+    with get_context("fork").Pool(jobs) as pool:
+        for rawi, ps, packs, fx, errs, dt in pool.imap_unordered(_worker, todo):
+            errors += errs
+            secs += dt
+            b = bundle_of(ps[0])
+            f = root / rawi / f"{b}.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            old = json.loads(f.read_text()) if f.exists() else {"pages": {}}
+            if old.get("hash") != h:
+                old = {"pages": {}}
+            allp = {**old["pages"], **{str(p): packs[p] for p in packs}}
+            f.write_text(_dump({"schema": PACK_SCHEMA, "rawi": rawi, "layout": LAYOUT, "bundle": b, "hash": h,
+                                "pages": dict(sorted(allp.items(), key=lambda kv: int(kv[0])))}) + "\n",
+                         encoding="utf-8")
+            ff = facts_dir / rawi / f"{b}.json"
+            ff.parent.mkdir(parents=True, exist_ok=True)
+            oldf = json.loads(ff.read_text()) if ff.exists() and old["pages"] else {}
+            ff.write_text(_dump({**oldf, **{str(p): fx[p] for p in fx}}) + "\n", encoding="utf-8")
+            index["bundles"][f"{rawi}/{b}"] = {"pages": sorted(int(p) for p in allp), "hash": h, "widen": widen,
+                                               "bytes": f.stat().st_size}
+            done += 1
+            print(f"\r{done}/{len(todo)} bundles", end="", file=sys.stderr, flush=True)
+    print(file=sys.stderr)
+    root.mkdir(parents=True, exist_ok=True)
+    idx_f.write_text(json.dumps(index, indent=1) + "\n")
+    cat_dir = OUT / "options"
+    cat_dir.mkdir(parents=True, exist_ok=True)
+    for r in ruwat:
+        packs, fx = load_rawi(r)
+        if packs:
+            (cat_dir / f"{r}.json").write_text(_dump(catalogue(r, packs, fx)) + "\n", encoding="utf-8")
+    return {"bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
+            "wall_seconds": round(time.time() - t0, 1), "hash": h}
+
+
+def load_rawi(rawi: str) -> tuple[dict[int, dict], dict[int, dict]]:
+    packs, fx = {}, {}
+    for f in sorted((OUT / LAYOUT / rawi).glob("*.json")):
+        packs.update({int(p): v for p, v in json.loads(f.read_text())["pages"].items()})
+    for f in sorted((OUT / "facts" / rawi).glob("*.json")):
+        fx.update({int(p): v for p, v in json.loads(f.read_text()).items()})
+    return packs, fx
+
+
+def load_pack(rawi: str, page: int) -> dict:
+    f = OUT / LAYOUT / rawi / f"{bundle_of(page)}.json"
+    return json.loads(f.read_text())["pages"][str(page)]
+
+
+def sizes() -> dict:
+    out = {}
+    for name, d in (("packs", OUT / LAYOUT), ("options", OUT / "options"), ("vectors", OUT / "vectors")):
+        fs = [f for f in d.rglob("*.json")] if d.exists() else []
+        raw = [f.stat().st_size for f in fs]
+        gz = [len(gzip.compress(f.read_bytes(), 9)) for f in fs]
+        out[name] = {"files": len(fs), "raw": sum(raw), "gzip": sum(gz), "max_raw": max(raw, default=0)}
+    return out
+
+
+# --- the proof -----------------------------------------------------------------------------------
+
+def random_choice(pack: dict, rng: random.Random, p_switch: float = 0.6) -> dict:
+    """A choice over the page's switchable keys, each switched with probability `p_switch` to a random other wajh."""
+    out = {}
+    for name, wujuh, kind in pack["keys"]:
+        if len(wujuh) > 1 and name not in pack["tied"] and rng.random() < p_switch:
+            out[name] = rng.choice(wujuh[1:])
+    return out
+
+
+def _engine(m, rawi, page, choice):
+    from . import page as P
+    try:
+        return P.page_view(m, rawi, page, choice=choice), None
+    except ValueError as e:
+        return None, str(e)
+
+
+def check(m, pack: dict, choice: dict) -> dict:
+    """One comparison: the resolver against the engine (both refusing counts as equal when the engine's reason is
+    taḥrīr)."""
+    v, err = _engine(m, pack["rawi"], pack["page"], choice)
+    try:
+        got, gerr = resolve(pack, choice), None
+    except ValueError as e:
+        got, gerr = None, str(e)
+    if v is None or got is None:
+        ok = v is None and got is None and ("taḥrīr" in err) == isinstance_dis(gerr)
+        return {"ok": ok, "engine": err, "resolver": gerr}
+    return {"ok": canonical(v) == canonical(got) and v["choice"] == got["choice"]}
+
+
+def isinstance_dis(msg: str | None) -> bool:
+    return bool(msg) and msg.startswith("taḥrīr")
+
+
+def _prove_job(job):
+    global _M
+    rawi, pages, draws, seed = job
+    from mushaf_data.api import Mushaf
+    if _M is None:
+        _M = Mushaf()
+    rng = random.Random(f"{seed}:{rawi}:{pages[0]}")
+    res = {"cases": 0, "refused": 0, "failures": []}
+    for p in pages:
+        pack = load_pack(rawi, p)
+        tries = 0
+        n = 0
+        while n < draws and tries < draws * 5:
+            tries += 1
+            ch = random_choice(pack, rng)
+            c = check(_M, pack, ch)
+            if c.get("engine"):
+                res["refused"] += 1
+                if not c["ok"]:
+                    res["failures"].append({"page": p, "choice": ch, **c})
+                continue
+            n += 1
+            res["cases"] += 1
+            if not c["ok"]:
+                res["failures"].append({"page": p, "choice": ch, "diff": _first_diff(_M, pack, ch)})
+    return rawi, res
+
+
+def _first_diff(m, pack, ch):
+    from . import page as P
+    v = P.page_view(m, pack["rawi"], pack["page"], choice=ch)
+    got = resolve(pack, ch)
+    a, b = word_items(pack_form(v)), word_items(pack_form(got))
+    return [s for s in a if _cj(a[s]) != _cj(b.get(s))][:5]
+
+
+def prove_pages(ruwat: list[str]) -> dict[str, list[int]]:
+    """Per rāwī: 40+ pages spread over the scope, and every page where a word depends on 3+ keys."""
+    scope = pages_in_scope()
+    spread = sorted(set(scope[int(i * (len(scope) - 1) / 41)] for i in range(42)))
+    out = {}
+    for r in ruwat:
+        _, fx = load_rawi(r)
+        big = [p for p, f in fx.items() if f["largest"] >= 3]
+        out[r] = sorted(set(spread) | set(big))
+    return out
+
+
+def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
+    from multiprocessing import get_context
+    t0 = time.time()
+    sel = prove_pages(ruwat)
+    todo = [(r, ps[i:i + 4], draws, seed) for r, ps in sel.items() for i in range(0, len(ps), 4)]
+    out = {r: {"pages": sel[r], "cases": 0, "refused": 0, "failures": []} for r in ruwat}
+    with get_context("fork").Pool(jobs) as pool:
+        for k, (r, res) in enumerate(pool.imap_unordered(_prove_job, todo), 1):
+            o = out[r]
+            o["cases"] += res["cases"]
+            o["refused"] += res["refused"]
+            o["failures"] += res["failures"]
+            print(f"\r{k}/{len(todo)}", end="", file=sys.stderr, flush=True)
+    print(file=sys.stderr)
+    cons = {r: constraint_proof(r) for r in ruwat}
+    total = {"cases": sum(o["cases"] for o in out.values()), "refused": sum(o["refused"] for o in out.values()),
+             "failures": sum(len(o["failures"]) for o in out.values())}
+    return {"seconds": round(time.time() - t0, 1), "draws_per_page": draws, "seed": seed, "total": total,
+            "ruwat": out, "constraints": cons}
+
+
+def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
+    """`violated` (the data) against mushaf_data.constraints.allowed on every built page of the rāwī: every
+    combination of the page's switchable uṣūl keys where there are at most `limit`, else `samples` random ones."""
+    from mushaf_data.constraints import allowed
+    packs, _ = load_rawi(rawi)
+    rng = random.Random(rawi)
+    n = bad = 0
+    examples = []
+    for p, pack in sorted(packs.items()):
+        sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind == "u" and len(w) > 1 and k not in pack["tied"]]
+        sizes = [len(pack["keys"][i][1]) for i in sw]
+        total = 1
+        for s in sizes:
+            total *= s
+        combos = (itertools.product(*[range(s) for s in sizes]) if total <= limit
+                  else (tuple(rng.randrange(s) for s in sizes) for _ in range(samples)))
+        pos = {k[0]: i for i, k in enumerate(pack["keys"])}
+        for combo in combos:
+            ix = [0] * len(pack["keys"])
+            for i, j in zip(sw, combo):
+                ix[i] = j
+            for k, par in pack["tied"].items():
+                ix[pos[k]] = ix[pos[par]]
+            ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind == "u"}
+            a = allowed(rawi, ch)
+            d = not violated(pack, ix)
+            n += 1
+            if a != d:
+                bad += 1
+                if len(examples) < 5:
+                    examples.append({"page": p, "choice": ch, "allowed": a, "data": d})
+    return {"compared": n, "mismatches": bad, "examples": examples}
+
+
+# --- test vectors --------------------------------------------------------------------------------
+
+def vectors(rawi: str, n: int = 64, full: int = 10, seed: int = 7) -> dict:
+    """At least `n` cases for one rāwī: the default, single switches, multi-key random choices, farsh khulf
+    choices, a disallowed one where the rāwī has a constraint; `full` of them with the whole expected view."""
+    from mushaf_data.api import Mushaf
+    m = Mushaf()
+    packs, _ = load_rawi(rawi)
+    rng = random.Random(f"{seed}:{rawi}")
+    pages = sorted(packs)
+    cases: list[dict] = []
+
+    def add(kind, p, ch):
+        pack = packs[p]
+        try:
+            v = resolve(pack, ch)
+        except Disallowed as e:
+            v2, err = _engine(m, rawi, p, ch)
+            assert v2 is None and "taḥrīr" in err, (rawi, p, ch)
+            cases.append({"kind": kind, "page": p, "choice": ch, "expect": {"disallowed": e.ids}})
+            return True
+        v2, err = _engine(m, rawi, p, ch)
+        assert v2 is not None and canonical(v2) == canonical(v), (rawi, p, ch, err)
+        cases.append({"kind": kind, "page": p, "choice": ch, "expect": {"sha256": digest(v)}, "_v": v})
+        return True
+
+    add("default", pages[min(18, len(pages) - 1)], {})
+    for p in pages:   # a wajh the page's key doesn't have: refused (ValueError), like the engine
+        k = next((k for k, w, kind in packs[p]["keys"] if kind == "u" and k not in packs[p]["tied"]), None)
+        if k:
+            ch = {k: "no_such_wajh"}
+            v2, err = _engine(m, rawi, p, ch)
+            assert v2 is None and "taḥrīr" not in err
+            cases.append({"kind": "error", "page": p, "choice": ch, "expect": {"error": "no such wajh on the page"}})
+            break
+    singles = [(p, k, w) for p in pages for k, ws, kind in packs[p]["keys"] if len(ws) > 1
+               and k not in packs[p]["tied"] for w in ws[1:]]
+    farsh = [x for x in singles if x[1].startswith("farsh:")]
+    usul = [x for x in singles if not x[1].startswith("farsh:")]
+    rng.shuffle(usul)
+    rng.shuffle(farsh)
+    # disallowed: a combination of the constraint partners that some page refuses
+    for p in pages:
+        pack = packs[p]
+        if not pack["constraints"]:
+            continue
+        sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind == "u" and len(w) > 1 and k not in pack["tied"]]
+        hit = None
+        for _ in range(200):
+            ch = random_choice(pack, rng, 0.8)
+            ch = {k: v for k, v in ch.items() if not k.startswith("farsh:") and k != "waqf"}
+            try:
+                violated_ids = violated(pack, indices(pack, ch))
+            except ValueError:
+                continue
+            if violated_ids and any(pack["keys"][i][0] in ch for i in sw):
+                hit = ch
+                break
+        if hit:
+            add("disallowed", p, hit)
+            break
+    seen = set()
+    for p, k, w in farsh[:12]:
+        if add("farsh", p, {k: w}):
+            seen.add((p, k))
+    for p, k, w in usul:
+        if sum(c["kind"] == "single" for c in cases) >= 20:
+            break
+        try:
+            add("single", p, {k: w})
+        except AssertionError:
+            raise
+    multi = 0
+    while len(cases) < n and multi < 400:
+        multi += 1
+        p = rng.choice(pages)
+        ch = random_choice(packs[p], rng)
+        if len(ch) < 2:
+            continue
+        try:
+            resolve(packs[p], ch)
+        except Disallowed:
+            continue
+        add("multi", p, ch)
+    for p, k, w in usul[20:]:   # a rāwī with few options: more single switches, on other pages
+        if len(cases) >= n:
+            break
+        add("single", p, {k: w})
+    # whole views for the first `full` allowed cases of differing kinds
+    order = sorted([c for c in cases if "_v" in c], key=lambda c: ["default", "farsh", "multi", "single"].index(c["kind"]))
+    keep = {id(c) for c in order[:full]}
+    out = []
+    for c in cases:
+        v = c.pop("_v", None)
+        if id(c) in keep:
+            c["expect"]["view"] = v
+        out.append(c)
+    return {"schema": PACK_SCHEMA, "rawi": rawi, "canonical": "json.dumps(view minus 'choice', ensure_ascii=False, "
+            "sort_keys=True, separators=(',', ':')) as UTF-8; sha256 hex", "pack": f"{LAYOUT}/{rawi}/<bundle>.json",
+            "cases": out}
+
+
+# --- CLI -----------------------------------------------------------------------------------------
+
+def _pages(spec: str | None) -> list[int]:
+    scope = pages_in_scope()
+    if not spec:
+        return scope
+    out = set()
+    for x in spec.split(","):
+        a, _, b = x.partition("-")
+        out.update(range(int(a), int(b or a) + 1))
+    return sorted(p for p in out if p in scope)
+
+
+def main(argv=None):
+    from mushaf_data.ruwat import RUWAT
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    b.add_argument("--pages", default=None, metavar="A-B")
+    b.add_argument("--jobs", type=int, default=os.cpu_count())
+    b.add_argument("--widen", type=int, default=0, help="add each key to the words within N of a word it changes")
+    b.add_argument("--force", action="store_true")
+    pr = sub.add_parser("prove")
+    pr.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    pr.add_argument("--draws", type=int, default=20)
+    pr.add_argument("--jobs", type=int, default=os.cpu_count())
+    pr.add_argument("--seed", type=int, default=1)
+    ve = sub.add_parser("vectors")
+    ve.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    sub.add_parser("sizes")
+    a = ap.parse_args(argv)
+    if a.cmd == "build":
+        s = build(a.ruwat, _pages(a.pages), a.jobs, a.widen, a.force)
+        s["sizes"] = sizes()
+        (OUT / "build.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps({k: v for k, v in s.items() if k != "errors"}, ensure_ascii=False, indent=1))
+        for e in s["errors"][:20]:
+            print("ERROR", e)
+        print(f"{len(s['errors'])} errors")
+    elif a.cmd == "prove":
+        s = prove(a.ruwat, a.draws, a.jobs, a.seed)
+        (OUT / "proof.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps({"seconds": s["seconds"], "total": s["total"],
+                          "per_rawi": {r: [o["cases"], o["refused"], len(o["failures"])] for r, o in s["ruwat"].items()},
+                          "constraints": {r: [c["compared"], c["mismatches"]] for r, c in s["constraints"].items()}},
+                         ensure_ascii=False))
+    elif a.cmd == "vectors":
+        d = OUT / "vectors"
+        d.mkdir(parents=True, exist_ok=True)
+        for r in a.ruwat:
+            v = vectors(r)
+            (d / f"{r}.json").write_text(_dump(v) + "\n", encoding="utf-8")
+            kinds = {}
+            for c in v["cases"]:
+                kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
+            print(r, len(v["cases"]), kinds)
+    elif a.cmd == "sizes":
+        print(json.dumps(sizes(), indent=1))
+
+
+if __name__ == "__main__":
+    main()
