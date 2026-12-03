@@ -228,6 +228,7 @@ def apply() -> list[str]:
     done += batch2_from_the_page()
     done += usul_debt_from_the_page()
     done += twelve_from_the_page()
+    done += eisa_rulings_debt()
     return done
 
 
@@ -1002,6 +1003,32 @@ def twelve_from_the_page() -> list[str]:
     cite(x, "idah 88", "budur 284")
     save("hamzatayn", t)
     return ["ya_zaida: Yaʿqūb keeps the Ḥirz zawāʾid (idah 174)", "اللائي for the Durrah (idah 111-114)", "أعجمي Abū Jaʿfar (idah 88)"]
+
+
+def eisa_rulings_debt() -> list[str]:
+    """Eisa's rulings of 2026-12-02 on the uṣūl debt's open items. آتيك 27:39-40 and ضعافا 4:9: al-Budūr is right, al-Wāfī had been
+    misread: wafi 153 «ضعافا وحرفا النمل آتيك قولا بخلف ضممناه», wafi 154 «ضعافا … أمال … خلاد بخلاف عنه وخلف بلا خلاف وأمال أيضاً
+    خلاد … آتيك» (the أيضاً carries the same ruling over). budur 237 (al-Naml): «آتيك معا بالإمالة … لخلف عن حمزة وفى اختياره ولخلاد
+    بخلف عنه»; budur 76 (al-Nisāʾ): «ضعافا بالإمالة لحمزة بخلف عن خلاد» (Khalaf al-ʿĀshir not with them); idah 140: Khalaf (al-ʿĀshir)
+    «قرأ بفتح الألف في … (ضعفا) … بالنساء», and does not name آتيك among his departures from Ḥamzah (idah 140-141), so his aṣl there.
+    Khallād's two wujūh: no page orders them (wafi 154 «بخلاف عنه», budur 76 and 237 «بخلف عنه»): fatḥ first, a judgement call."""
+    t = load("imala")
+    x = listed(t, lambda x: x["words"] == ["آتيك"])[0]
+    x["ruwat"] = {"khalaf_an_hamzah": ["imala"], "khallad": ["fath", "imala"], "ishaq": ["imala"], "idris": ["imala"]}
+    cite(x, "wafi 153", "budur 237", "idah 140", "idah 141")
+    x = listed(t, lambda x: x["words"] == ["ضعافا"])[0]
+    x["ruwat"] = {"khalaf_an_hamzah": ["imala"], "khallad": ["fath", "imala"], "ishaq": ["fath"], "idris": ["fath"]}
+    cite(x, "wafi 153", "budur 76")
+    save("imala", t)
+    # Abū Jaʿfar at الٓمٓ ٱللَّهُ 3:1-2 (Eisa: follow al-Budūr where it speaks): budur 58 «وقرأ أبو جعفر بالسكت من غير تنفس على ألف ولام
+    # وميم. ويترتب على هذا السكت لزوم المد الطويل فى ميم وعدم جواز القصر فيه … كما يترتب عليه إثبات همزة الوصل حالة الوصل»
+    t = load("madd_lazim")
+    c = t["cases"][3]
+    for r in ("ibn_wardan", "ibn_jammaz"):
+        c["ruwat"][r] = {"wujuh": ["ishba"], "cite": ["budur 58"]}
+    save("madd_lazim", t)
+    return ["imala: آتيك and ضعافا (Eisa 2026-12-02; wafi 153-154, budur 76, 237, idah 140)",
+            "madd_lazim: Abū Jaʿfar's sakt at الم الله (budur 58)"]
 
 
 def record():

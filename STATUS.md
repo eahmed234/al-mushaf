@@ -105,6 +105,28 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   `wanted` (two in 1-6, both a change in the neighbouring word). The validator (`pipeline.farsh_text`) rejects a null text, a
   feature outside the set or on a letter the text lacks, a feature on the base, two groups with the same text and feature;
   the writer's prompt says the same.
+- **The uṣūl debt's open items, ruled by Eisa (2026-12-02):**
+  1. **آتيك 27:39, 27:40 and ضعافا 4:9: al-Budūr is right, al-Wāfī had been misread.** wafi 153 «ضعافا وحرفا النمل آتيك قولا بخلف
+     ضممناه»; wafi 154 «ضعافا … أمال … خلاد بخلاف عنه وخلف بلا خلاف وأمال أيضاً خلاد … آتيك»: the أيضاً carries the same ruling over.
+     budur 237 «آتيك معا بالإمالة … لخلف عن حمزة وفى اختياره ولخلاد بخلف عنه»; budur 76 «ضعافا بالإمالة لحمزة بخلف عن خلاد». So both
+     words: Khalaf ʿan Ḥamzah imālah, Khallād fatḥ and imālah; Khalaf al-ʿĀshir imālah at آتيك (budur 237 «وفى اختياره»; idah 140-141 do not
+     list it among his departures) and **fatḥ at ضعافا** (idah 140 «قرأ بفتح الألف في … ضعفا … بالنساء»; budur 76 does not name him).
+     **Judgement call: Khallād's fatḥ first**: no page orders his two wujūh (wafi 154 «بخلاف عنه», budur 76 and 237 «بخلف عنه»).
+  2. **Abū Jaʿfar at الٓمٓ ٱللَّهُ 3:1-2 follows al-Budūr:** budur 58 «وقرأ أبو جعفر بالسكت من غير تنفس على ألف ولام وميم. ويترتب على هذا
+     السكت لزوم المد الطويل فى ميم وعدم جواز القصر فيه … كما يترتب عليه إثبات همزة الوصل حالة الوصل»: the mīm sākin with ishbāʿ only
+     (madd_lazim case 3 row), and ٱللَّهُ pronounced with its hamzah in waṣl, written أَللَّهُ (a judgement call on the spelling). No other
+     opening is followed by a hamzat waṣl (29:2 أحسب is a hamzat qaṭʿ; Abū Jaʿfar's row there is ishbāʿ already).
+  3. **79:37 من طغى for Abū ʿAmr: taqlīl first, fatḥ second, settled from the pages**: budur 337 taqlīl only on the stronger view, fatḥ only
+     on the other; faraid 70-71 only state who counts the verse, faraid 25 is general.
+  4. **ءأمنتم 67:16 for Yaʿqūb: settled from the page**: idah 86-87 give Rawḥ the taḥqīq of the second hamzah in the whole chapter and
+     Ruways the tas-hīl, as the data has it (budur 324's «والباقون بتحقيقهما» is loose).
+  Applied (uncommitted): data/usul/imala.yaml's named-words entries are now read by the engine (`usul_tables._imala_listed_places`: they
+  had been placed and never applied: ضعافا, آتيك, Hishām's مشارب 36:73, آنية 88:5, عابدون / عابد 109:3-5, Isḥāq and Idrīs's الرؤيا; التوراة
+  and يس keep their own handling); the imālah dot goes on a first letter's dagger alif (عَٰبِدُونَ) and not on a fatḥ tanwīn's alif
+  (ضِعَٰفًا). Guard 1 against HEAD (de644fd): **3 words change their text in 1-11**: Khalaf ʿan Ḥamzah's ضِعٰٜفًا 4:9:8 (imālah, was missing),
+  Ibn Wardān's and Ibn Jammāz's أَللَّهُ 3:2:1; rules only: 4:9:8 for the other eighteen (Khallād's [fatḥ, imālah], fatḥ for the rest)
+  and 3:1:1 for Abū Jaʿfar (ishbāʿ only). Checks: checks.api 1-11 open 0, checks.counts closes, checks.usul_debt open 0 (unread 112),
+  tests 305 OK, guard 3 0.
 - **فبشر عباد 39:17 for al-Sūsī: ḥadhf first (Eisa, 2026-12-02).** The yāʾ dropped in both states is the default, the verse's open yāʾ in
   waṣl (sākin at a stop) the option (wafi 197: «ذكر السيد هاشم أن فتح الياء للسوسى وصلا وسكونها وقفاً ليس من طريق الحرز، بل طريقه
   الحذف في الحالين»); data/usul/ya_zaida.yaml's entry reads `susi: [dropped, kept_both]`.
@@ -811,21 +833,13 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Waits on Eisa
 
-- **From the verse counts (2026-12-02):** (1) **Abū ʿAmr's default count for the ruʾūs al-āy**: the engine takes the Baṣrī first, the
-  Madanī awwal second (budur 203, ghayth-1 182); KFGQPC's al-Dūrī and al-Sūsī are numbered by the Madanī awwal and read fatḥ at 79:37 (the
-  Madanī-awwal wajh), and faraid 25 names the Madanī awwal and the Baṣrī. Only the order of the two wujūh at 79:37 depends on it (the
-  only place in the eleven sūrahs where the two views read differently for him). (2) **Which count numbers each rāwī's muṣḥaf** (for the
+- **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ
+  second). (2) **Which count numbers each rāwī's muṣḥaf** (for the
   numbering milestone): KFGQPC numbers Ḥafṣ and Shuʿbah by the Kūfī, Warsh and Qālūn by the Madanī akhīr, al-Bazzī and Qunbul by the
   Makkī, al-Dūrī and al-Sūsī by the Madanī awwal; the books give no numbering per rāwī. (3) **The khulf defaults**: the Madanī awwal's
   Shaybah / Abū Jaʿfar places (3:92, 3:97, 37:167, 67:9, 80:24, 81:26; faraid 33 fn. 1) and the Makkī's (22:78, 73:15, 78:40, 91:14), the
   Baṣrī's 38:84: the table takes the side al-Bayān's sūrah total counts; KFGQPC's prints take Shaybah's side at Āl ʿImrān and the Makkī's
   counting side at 73:15 and 78:40.
-
-- **From the uṣūl debt's twelve-ruwāt audit (2026-12-02):** (1) **آتيك 27:39, 27:40**: wafi 154 gives the imālah to Khallād alone (the
-  data); budur 237 «لخلف عن حمزة وفى اختياره ولخلاد بخلف عنه» gives it to Khalaf and Khalaf al-ʿĀshir and a khulf to Khallād. (2) **Abū
-  Jaʿfar's sakt on الٓمٓ (3:1-2)** with the mīm's two wujūh before ٱللَّهُ: al-Īḍāḥ does not say whether his sakt leaves the mīm sākin
-  (the data gives him both wujūh with his sakt). (3) **ءأمنتم 67:16 for Yaʿqūb**: budur 324 «والباقون بتحقيقهما» against idah 88 and
-  budur 284 (tas-hīl); the data follows idah 88.
 
 - **From sūrahs 7-9 (2026-12-02)**: **7:169 تعقلون** Yaʿqūb: idah 245 gives him the tāʾ "في الأعراف [١٦٩]"; v2 p285 fn 1 the yāʾ (data follows idah 245).
   Judgement calls to look at: **7:49 لا خوف عليكم** for Yaʿqūb — idah 194 quotes "لا خوف عليهم حيث وقع"; the data takes every

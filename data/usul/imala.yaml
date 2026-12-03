@@ -4740,8 +4740,8 @@ listed:
     khalaf_an_hamzah:
     - imala
     khallad:
-    - imala
     - fath
+    - imala
     ishaq:
     - fath
     idris:
@@ -4750,6 +4750,8 @@ listed:
   cite:
   - wafi 154
   - idah 140
+  - wafi 153
+  - budur 76
   anchor: all
   places:
   - '4:9:8'
@@ -4757,11 +4759,22 @@ listed:
   - آتيك
   case: named words with no general rule (the rows give per-rāwī readings only)
   ruwat:
+    khalaf_an_hamzah:
+    - imala
     khallad:
+    - fath
+    - imala
+    ishaq:
+    - imala
+    idris:
     - imala
   note: al-Naml
   cite:
   - wafi 154
+  - wafi 153
+  - budur 237
+  - idah 140
+  - idah 141
   anchor: all
   places:
   - '27:39:6'

@@ -846,7 +846,10 @@ def _imala(cat: str, cls: list[str], at: int | None = None) -> list[str]:
         body = len(cls)
         while body > 1 and _PRONOUN.match("".join(c[0] for c in cls[body - 1:] if c[0] not in (SMALL_WAW, SMALL_YEH))):
             body -= 1
-        ks = [k for k in range(body) if k and (cls[k][0] in "\u0627\u0649" or DAGGER in cls[k])]
+        # (a dagger alif on the first letter too: عَٰبِدُونَ 109:3; not the alif that carries a fatḥ tanwīn: ضِعَٰفًا 4:9, whose
+        # alif after the ʿayn is the one tilted, wafi 154 «أمال ألفه التي بعد العين»; usul debt)
+        ks = [k for k in range(body) if (k or DAGGER in cls[k]) and (cls[k][0] in "\u0627\u0649" or DAGGER in cls[k])
+              and not (cls[k][0] == "\u0627" and k and set(cls[k - 1][1:]) & TANWIN)]
         if ks:
             k = ks[-1]
             dot(k if DAGGER in cls[k] and cls[k][0] not in "\u0627\u0649" else k - 1)
@@ -1150,6 +1153,10 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                 cls = _imala(base_cat, cls, o.at)
             elif o.cat == "sakt_huruf" and wj == "sakt":
                 cls = [c + SMALL_SIN if k < len(cls) - 1 else c for k, c in enumerate(cls)]
+                if o.nxt and text.get(o.nxt, "").startswith("\u0671"):
+                    # Abū Jaʿfar's sakt on الٓمٓ before ٱللَّهُ (3:1-2): «يترتب عليه إثبات همزة الوصل حالة الوصل» (budur 58): the name's
+                    # hamzat al-waṣl pronounced, written as a hamzah with its fatḥah (and the mīm stays sākin, its madd ishbāʿ only)
+                    text[o.nxt] = "\u0623\u064e" + text[o.nxt][1:]
         text[wid] = "".join(cls)
         prev = wid
     _madd_lazim_across(words, text)

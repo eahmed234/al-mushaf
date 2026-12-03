@@ -287,7 +287,10 @@ def _imala_listed_places() -> set[str]:
     out = set()
     for e in tables()["imala"].get("listed") or []:
         # (and imala_fiil's listed ران 83:14, wafi 150 «وقل صحبة بل ران»: no detector finds it; usul debt)
-        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and ("imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []) or e.get("words") == ["تراءى"]):  # (تراءى: Ḥamzah's, wafi 146)
+        named = str(e.get("case", "")).startswith("named words") and e.get("words") not in (["التورىة"], ["يس"])
+        # (the named words: ضعافا 4:9, آتيك 27:39-40, Hishām's مشارب، آنية، عابدون … had been placed and never read: usul debt, Eisa's
+        # ruling on آتيك; التوراة has its own category, يس is a letter's name)
+        if named or str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and ("imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []) or e.get("words") == ["تراءى"]):  # (تراءى: Ḥamzah's, wafi 146)
             out |= {p for p in e.get("places") or [] if re.search("[\u0627\u0649\u0670]", w.get(p, ""))}
     return out
 

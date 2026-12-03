@@ -277,19 +277,21 @@ cases:
       wujuh: *id013
       cite: *id014
     ibn_wardan:
+      wujuh:
+      - ishba
+      cite:
+      - budur 58
+    ibn_jammaz:
+      wujuh:
+      - ishba
+      cite:
+      - budur 58
+    ruways:
       wujuh: &id015
       - ishba
       - qasr
       cite: &id016
       - idah 85
-      via: asl
-    ibn_jammaz:
-      wujuh: *id015
-      cite: *id016
-      via: asl
-    ruways:
-      wujuh: *id015
-      cite: *id016
       via: asl
     rawh:
       wujuh: *id015
