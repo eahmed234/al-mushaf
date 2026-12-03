@@ -1,0 +1,224 @@
+/**
+ * Reading packs (render/pack.py, whose docstring is the format spec): a page pack + a choice → the page view
+ * (schema 1), by lookup and substitution alone. A line-for-line port of pack.py's client: `indices`, `violated`,
+ * `resolve`, and `canonical` / `digest` for comparing with its test vectors. Knows no qirāʾāt rule: keys, wujūh and
+ * constraints come from the pack.
+ */
+import type { Item, PageView, ViewLine } from "./layout.ts";
+
+export type KeyKind = "u" | "f" | "w";
+export type Choice = Readonly<Record<string, string>>;
+
+export interface Constraint {
+  id: string;
+  cats: string[];
+  allowed: string[][];
+  cite?: string | null;
+}
+/** A word item in pack form: rule references are "{slot}#{k}" strings, and it carries its own rules and notes. */
+export type PackItem = Record<string, unknown> & { t: string; slot?: string };
+export interface PackLine {
+  n: number;
+  type: string;
+  items?: PackItem[];
+  [k: string]: unknown;
+}
+export interface Pack {
+  page: number;
+  rawi: string;
+  keys: [name: string, wujuh: string[], kind: KeyKind][];
+  tied: Record<string, string>;
+  as_base: Record<string, string>;
+  constraints: Constraint[];
+  view: Record<string, unknown> & { lines: PackLine[] };
+  var: Record<string, [deps: number[], table: Record<string, PackItem>]>;
+}
+export interface Bundle {
+  schema: number;
+  rawi: string;
+  bundle: string;
+  pages: Record<string, Pack>;
+}
+
+/** A choice the page refuses. `disallowed`: taḥrīr constraints (pack.py `Disallowed`); `no_wajh`: a key of the page
+ *  given a wajh the page's key doesn't have (pack.py's ValueError). */
+export type Refusal =
+  | { kind: "disallowed"; ids: string[]; constraints: Constraint[] }
+  | { kind: "no_wajh"; key: string; wajh: string; has: string[] };
+
+export class Refused extends Error {
+  readonly refusal: Refusal;
+  constructor(refusal: Refusal) {
+    super(refusal.kind === "disallowed" ? `taḥrīr: not allowed by ${refusal.ids.join(", ")}`
+      : `no ${refusal.key}=${refusal.wajh} on the page; has ${JSON.stringify(refusal.has)}`);
+    this.refusal = refusal;
+  }
+}
+
+/** The wajh index of every key of the page under `choice` (throws Refused no_wajh for a wajh the page's key lacks). */
+export function indices(pack: Pack, choice: Choice): number[] {
+  const out: number[] = [];
+  for (const [name, wujuh, kind] of pack.keys) {
+    if (kind === "w") {
+      const v = choice.waqf;
+      out.push(v !== undefined && wujuh.includes(v) ? wujuh.indexOf(v) : 0);
+    } else if (Object.hasOwn(choice, name)) {
+      const i = wujuh.indexOf(choice[name]);
+      if (i < 0) throw new Refused({ kind: "no_wajh", key: name, wajh: choice[name], has: wujuh });
+      out.push(i);
+    } else {
+      out.push(0);
+    }
+  }
+  const pos = new Map(pack.keys.map((k, i) => [k[0], i]));
+  for (const [k, p] of Object.entries(pack.tied)) out[pos.get(k)!] = out[pos.get(p)!];
+  return out;
+}
+
+/** The constraints the resolved wujūh break (their ids, in the pack's order). */
+export function violated(pack: Pack, ix: readonly number[]): string[] {
+  const ch = new Map<string, string>();
+  pack.keys.forEach(([name, wujuh, kind], i) => { if (kind === "u") ch.set(name, wujuh[ix[i]]); });
+  for (const [k, v] of [...ch]) {
+    const to = pack.as_base[k];
+    if (to && !ch.has(to)) ch.set(to, v);
+  }
+  return pack.constraints
+    .filter((c) => c.cats.every((k) => ch.has(k)) && !c.allowed.some((a) => a.length === c.cats.length && a.every((w, j) => w === ch.get(c.cats[j]))))
+    .map((c) => c.id);
+}
+
+/** The page view (schema 1) of `choice` on the pack's page; throws Refused. */
+export function resolve(pack: Pack, choice: Choice = {}): PageView {
+  const ix = indices(pack, choice);
+  const bad = violated(pack, ix);
+  if (bad.length) throw new Refused({ kind: "disallowed", ids: bad, constraints: pack.constraints.filter((c) => bad.includes(c.id)) });
+  const v = pack.view;
+  const outLines: PackLine[] = [], words: PackItem[] = [];
+  for (const ln of v.lines) {
+    if (!ln.items) { outLines.push(ln); continue; }
+    const items: PackItem[] = [];
+    for (let it of ln.items) {
+      if (it.t === "word" && Object.hasOwn(pack.var, it.slot!)) {
+        const [deps, table] = pack.var[it.slot!];
+        const k = deps.map((d) => ix[d]).join(".");
+        if (Object.hasOwn(table, k)) it = table[k];
+      }
+      items.push(it);
+      if (it.t === "word") words.push(it);
+    }
+    outLines.push({ ...ln, items });
+  }
+  const ids = new Map<string, number>();
+  const rules: Record<string, unknown>[] = [], notes: Record<string, unknown>[] = [];
+  for (const w of words) {
+    ((w.rules as Record<string, unknown>[] | undefined) ?? []).forEach((r, k) => {
+      ids.set(`${w.slot}#${k}`, rules.length + 1);
+      rules.push({ id: rules.length + 1, ...r, slot: w.slot });
+    });
+  }
+  for (const w of words) {
+    for (const n of (w.notes as Record<string, unknown>[] | undefined) ?? []) notes.push({ ...n, rule: ids.get(n.rule as string) });
+  }
+  for (const ln of outLines) if (ln.items) ln.items = ln.items.map((it) => numbered(it, ids));
+  const { lines: _l, ...view } = v;
+  const sortedChoice: Record<string, string> = {};
+  for (const k of Object.keys(choice).sort(cmp)) sortedChoice[k] = choice[k];
+  return { ...view, choice: sortedChoice, lines: outLines as unknown as ViewLine[], rules, notes } as unknown as PageView;
+}
+
+function numbered(it: PackItem, ids: Map<string, number>): PackItem {
+  if (it.t !== "word") return it;
+  const { rules: _r, notes: _n, ...rest } = it;
+  const out: PackItem = rest as PackItem;
+  if (out.marks) out.marks = (out.marks as { rule: string }[]).map((m) => ({ ...m, rule: ids.get(m.rule) }));
+  if (out.bars) out.bars = (out.bars as string[]).map((b) => ids.get(b));
+  return out;
+}
+
+/** The pack's default view (no choice): the base for "what my choices changed". */
+export const defaultView = (pack: Pack): PageView => resolve(pack, {});
+
+// --- what a UI needs around resolve ---------------------------------------------------------------
+
+/**
+ * The choice as this page can take it: a key of the page given a wajh it doesn't have there (a `wujuh_vary` key,
+ * pack.py's known behaviour) is read at the page's default instead and reported in `dropped`. Constraints are not
+ * checked here.
+ */
+export function pageChoice(pack: Pack, choice: Choice): { choice: Record<string, string>; dropped: { key: string; wajh: string; has: string[] }[] } {
+  const out: Record<string, string> = { ...choice };
+  const dropped: { key: string; wajh: string; has: string[] }[] = [];
+  for (const [name, wujuh, kind] of pack.keys) {
+    if (kind === "w" || !Object.hasOwn(out, name)) continue;
+    if (!wujuh.includes(out[name])) { dropped.push({ key: name, wajh: out[name], has: wujuh }); delete out[name]; }
+  }
+  return { choice: out, dropped };
+}
+
+/** The slots whose word item differs between two views of the same page (compared as canonical JSON, rule numbers
+ *  replaced by the rules they name, so a renumbering elsewhere on the page is not a change). */
+export function changedSlots(a: PageView, b: PageView): Set<string> {
+  const ka = wordKeys(a), kb = wordKeys(b), out = new Set<string>();
+  for (const [slot, s] of kb) if (ka.get(slot) !== s) out.add(slot);
+  for (const slot of ka.keys()) if (!kb.has(slot)) out.add(slot);
+  return out;
+}
+
+function wordKeys(v: PageView): Map<string, string> {
+  const rules = new Map(v.rules.map((r) => [r.id, r]));
+  const strip = (id: number) => { const { id: _i, ...r } = rules.get(id) ?? ({ id } as never); return r; };
+  const out = new Map<string, string>();
+  for (const ln of v.lines) {
+    if (ln.type !== "text") continue;
+    for (const it of ln.items as Item[]) {
+      if (it.t !== "word" && it.t !== "empty") continue;
+      const x: Record<string, unknown> = { ...it };
+      if (it.t === "word") {
+        if (it.marks) x.marks = it.marks.map((m) => ({ ...m, rule: strip(m.rule) }));
+        if (it.bars) x.bars = it.bars.map(strip);
+        x.rules = v.rules.filter((r) => r.slot === it.slot).map((r) => strip(r.id));
+      }
+      out.set(it.slot, canonicalJSON(x));
+    }
+  }
+  return out;
+}
+
+// --- canonical JSON (render/pack.py `canonical`) ----------------------------------------------------
+
+/** Python's sort order for str keys: by code point. */
+function cmp(a: string, b: string): number {
+  const x = Array.from(a), y = Array.from(b);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!;
+    if (d) return d;
+  }
+  return x.length - y.length;
+}
+
+/** json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":")). Written by hand: a JS object puts
+ *  integer-like keys first whatever their insertion order. */
+export function canonicalJSON(x: unknown): string {
+  if (x === null || typeof x !== "object") return JSON.stringify(x);
+  if (Array.isArray(x)) return `[${x.map(canonicalJSON).join(",")}]`;
+  const o = x as Record<string, unknown>;
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort(cmp).map((k) => `${JSON.stringify(k)}:${canonicalJSON(o[k])}`).join(",")}}`;
+}
+
+/** The view without its `choice`, canonical, as UTF-8. */
+export function canonical(v: PageView | Record<string, unknown>): Uint8Array {
+  const { choice: _c, ...rest } = v as Record<string, unknown>;
+  return new TextEncoder().encode(canonicalJSON(rest));
+}
+
+export async function digest(v: PageView | Record<string, unknown>): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", canonical(v) as BufferSource);
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The bundle file of a page (pack.py `bundle_of`: 8 pages a file). */
+export function bundleOf(page: number, size = 8): string {
+  const a = Math.floor((page - 1) / size) * size + 1;
+  return `p${String(a).padStart(3, "0")}-${String(a + size - 1).padStart(3, "0")}`;
+}

@@ -122,9 +122,21 @@ export interface LegendEntry {
   label: string;
   how: "letter" | "word bar";
 }
+/** A word's box on the page, px: its run from x0 to x1 across the line's box from y0 to y1 (for hit-testing and
+ *  highlighting; nothing is drawn from it). Basmalah words and āyah ends have none. */
+export interface WordBox {
+  slot: string;
+  line: number;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
 export interface DrawList {
   width: number;
   height: number;
+  /** The text lines' word boxes, in reading order. */
+  words: WordBox[];
   /** px per font unit. */
   scale: number;
   glyphs: DrawGlyph[];
@@ -372,6 +384,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const glyphs: DrawGlyph[] = [];
   const decorations: Decoration[] = [];
   const lines: DrawLine[] = [];
+  const words: WordBox[] = [];
   const warnings: string[] = [];
   if (view.schema !== SCHEMA) warnings.push(`page view schema ${view.schema}, renderer schema ${SCHEMA}`);
   if (shaper.config.sha256 && view.font && view.font.sha256 !== shaper.config.sha256) {
@@ -428,6 +441,9 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         if (xs !== 1) dg.sx = xs;
         glyphs.push(dg);
       }
+      if (it.t === "word" && line.type === "text") {
+        words.push({ slot: it.slot, line: line.n, x0: x, x1: x + run.advance * s * xs, y0: G.top + li * G.lineHeight, y1: G.top + (li + 1) * G.lineHeight });
+      }
       if (it.t === "word" && marks && line.type === "text") {
         const bs: { colour: string; label: string; dash: boolean; rule?: number }[] = [];
         for (const id of it.bars ?? []) {
@@ -471,7 +487,20 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   });
   // render/slice.py reserves one legend row even when the legend is empty
   const height = ly0 + (Math.floor(leg.length / 3) + 1) * 18 + 20;
-  return { width: G.width, height, scale: s, glyphs, decorations, lines, legend: leg, warnings };
+  return { width: G.width, height, scale: s, words, glyphs, decorations, lines, legend: leg, warnings };
+}
+
+/** The slot of the word under page point (x, y), px: the word box that holds it, else the nearest box on the same
+ *  line within `slack` px; null over a margin, a header, a basmalah or an āyah end. */
+export function hitTest(dl: Pick<DrawList, "words">, x: number, y: number, slack = 4): string | null {
+  let best: WordBox | null = null, bd = Infinity;
+  for (const w of dl.words) {
+    if (y < w.y0 || y >= w.y1) continue;
+    if (x >= w.x0 && x <= w.x1) return w.slot;
+    const d = x < w.x0 ? w.x0 - x : x - w.x1;
+    if (d < bd) { bd = d; best = w; }
+  }
+  return best && bd <= slack ? best.slot : null;
 }
 
 /** A sūrah header: a plain bordered band across the line box, the name (shaped in the page's font) centred in it.

@@ -1,0 +1,105 @@
+/** The options UI's pure parts: URL-hash state, the cite sanitiser on the real catalogues, page keys and fixes, and
+ *  hit-testing word boxes from a draw list. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { decodeHash, encodeHash, fixes, pageKeys, type Catalogue } from "../src/options.ts";
+import { ARABIC, allCites, assertNoBookText, reduceCite, slimCatalogue } from "../src/publish.ts";
+import { hitTest, layoutPage } from "../src/layout.ts";
+import { madinaGeometry } from "../src/justify.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { resolve, Refused } from "../src/pack.ts";
+import { loadShaper, REPO } from "../scripts/node.ts";
+import { loadPack } from "./packs.ts";
+
+const OPT = join(REPO, "build/pack/options");
+const cat = (rawi: string): Catalogue => slimCatalogue(JSON.parse(readFileSync(join(OPT, `${rawi}.json`), "utf8")));
+
+test("URL hash: state round-trips, farsh wujūh as indices", () => {
+  const c = cat("warsh");
+  const wujuhOf = (k: string) => c.keys.find((x) => x.key === k)?.wujuh.map((w) => w.wajh);
+  const farsh = c.keys.find((k) => k.kind === "farsh" && k.wujuh.length > 1)!;
+  const s = {
+    rawi: "warsh", page: 19, highlight: true, marks: false, fit: "natural" as const, side: true,
+    choice: { badal: "tul", madd_arid: "ishba", [farsh.key]: farsh.wujuh[1].wajh, "lin_hamz@7:20:10": "tawassut" },
+  };
+  const h = encodeHash(s, wujuhOf);
+  assert.ok(!ARABIC.test(decodeURIComponent(h)), `no word text in the link: ${h}`);
+  assert.ok(h.includes(`${farsh.key}.1`), h);
+  assert.deepEqual(decodeHash(h, wujuhOf), s);
+  assert.deepEqual(decodeHash(encodeHash({ choice: {} }, wujuhOf), wujuhOf), { choice: {} });
+  // defaults are left out; unknown parts are ignored
+  assert.equal(encodeHash({ rawi: "qalun", page: 3, choice: {}, marks: true, fit: "justified" }, wujuhOf), "#r=qalun&p=3");
+  assert.deepEqual(decodeHash("#r=qalun&zz=1&c=,x.", wujuhOf), { rawi: "qalun", choice: {} });
+});
+
+test("cites: reduced to book and page; no Arabic left in any published cite", () => {
+  assert.equal(reduceCite("010#26 wafi 257: بحذف الألف"), "wafi 257");
+  assert.equal(reduceCite("wafi 98-103"), "wafi 98-103");
+  assert.equal(reduceCite("as_hafs"), "as_hafs");
+  assert.throws(() => reduceCite("الوافي 12"));
+  let raw = 0, arabicRaw = 0, out = 0;
+  for (const f of readdirSync(OPT).filter((x) => x.endsWith(".json"))) {
+    const full = JSON.parse(readFileSync(join(OPT, f), "utf8"));
+    const rc = allCites(full);
+    raw += rc.length;
+    arabicRaw += rc.filter((c) => ARABIC.test(c)).length;
+    const slim = slimCatalogue(full);
+    assertNoBookText(slim, f);
+    out += allCites(slim).length;
+  }
+  assert.ok(arabicRaw > 0, "the build's catalogues do carry quotations: the sanitiser has work to do");
+  assert.ok(out > 0 && raw > 0);
+  // and what the assets script actually wrote, when it has run
+  const pub = join(REPO, "web/public/options");
+  let files: string[] = [];
+  try { files = readdirSync(pub).filter((x) => x.endsWith(".json")); } catch { /* not built yet */ }
+  for (const f of files) assertNoBookText(JSON.parse(readFileSync(join(pub, f), "utf8")), `public/options/${f}`);
+});
+
+test("page keys and fixes: Warsh p19, badal tawassuṭ alone is refused; every fix offered resolves", () => {
+  const pack = loadPack("warsh", 19);
+  const keys = pageKeys(pack, cat("warsh"));
+  assert.deepEqual(keys.map((k) => k.cat.key), ["badal", "imala_ya", "lin_hamz", "madd_arid"]);
+  assert.ok(keys.find((k) => k.cat.key === "madd_arid")!.stopOnly);
+  const choice = { badal: "tawassut" };
+  let ids: string[] = [];
+  try { resolve(pack, choice); } catch (e) { if (e instanceof Refused && e.refusal.kind === "disallowed") ids = e.refusal.ids; }
+  assert.ok(ids.length > 0);
+  const fx = fixes(pack, choice, ids, "badal");
+  assert.ok(fx.length > 0);
+  for (const f of fx) {
+    assert.ok(!Object.hasOwn(f.set, "badal"), "a fix keeps the user's last switch when it can");
+    resolve(pack, { ...choice, ...f.set });
+  }
+});
+
+test("Ruways p4: a key the catalogue calls unswitchable is offered where the page has two wujūh", () => {
+  const keys = pageKeys(loadPack("ruways", 4), cat("ruways"));
+  const k = keys.find((x) => x.cat.key === "idgham_kabir")!;
+  assert.deepEqual(k.here, ["izhar", "idgham"]);
+  assert.equal(k.cat.switchable, false);
+});
+
+test("hit-testing: the slot under each glyph of a word is that word's", async () => {
+  const shaper = await loadShaper();
+  const view = resolve(loadPack("warsh", 19), {});
+  const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem) });
+  assert.ok(dl.words.length > 100);
+  let n = 0;
+  for (const w of dl.words) {
+    const gs = dl.glyphs.filter((g) => g.slot === w.slot);
+    assert.ok(gs.length > 0);
+    // a glyph's origin, on the line's baseline band
+    for (const g of gs) {
+      const y = (w.y0 + w.y1) / 2;
+      const x = Math.min(Math.max(g.x, w.x0), w.x1);
+      assert.equal(hitTest(dl, x, y), w.slot, `${w.slot} glyph ${g.g}`);
+      n++;
+    }
+  }
+  assert.ok(n > 500);
+  assert.equal(hitTest(dl, 1, 1), null, "the top margin");
+  assert.equal(hitTest(dl, -50, (dl.words[0].y0 + dl.words[0].y1) / 2), null, "left of the page");
+});

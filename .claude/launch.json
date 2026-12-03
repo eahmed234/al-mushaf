@@ -25,6 +25,20 @@
         "dev"
       ],
       "port": 8795
+    },
+    {
+      "name": "web-dist",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8796",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "web/dist"
+      ],
+      "port": 8796
     }
   ]
 }

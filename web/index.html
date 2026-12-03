@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>al-Mushaf renderer demo</title>
+  <title>al-Mushaf · options preview</title>
   <style>
     :root {
       color-scheme: light;
@@ -58,14 +58,101 @@
     @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
     @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
     @media (max-width: 720px) {
-      header { padding: 12px 16px; position: static; } .sep, #stats { display: none; }
+      header { padding: 10px 12px; gap: 8px 12px; position: static; } .sep, #stats, .dev, .brand span { display: none; }
+      header .group { gap: 8px 12px; }
       main { padding: 16px 8px 32px; } .page svg, .page canvas { width: calc(100vw - 16px); }
+    }
+    /* --- options: layout, panel / sheet, notices, word card --- */
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
+    .app > main { min-width: 0; }
+    .page svg, .page canvas { width: min(1040px, calc(100vw - 468px)); }
+    main.two .page svg, main.two .page canvas { width: min(1040px, calc(50vw - 246px)); }
+    .page .surface { position: relative; cursor: pointer; }
+    #panel { position: sticky; top: var(--hh, 57px); height: calc(100vh - var(--hh, 57px)); overflow-y: auto; background: var(--surface);
+      border-left: 1px solid var(--line); overscroll-behavior: contain; }
+    #sheet-handle { display: none; }
+    .ph { display: flex; gap: 8px; align-items: center; padding: 16px 20px 12px; border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; background: var(--surface); z-index: 1; }
+    .ph b { font-weight: 600; font-size: 15px; }
+    .ph .count { color: var(--muted); font-size: 12px; }
+    .ph button { margin-left: auto; height: 28px; font-size: 12px; }
+    .psec { padding: 4px 0 12px; }
+    .psec > h3, details.all > summary { margin: 0; padding: 14px 20px 6px; font-size: 12px; font-weight: 600; color: var(--text-2);
+      letter-spacing: .01em; }
+    details.all > summary { cursor: pointer; list-style: revert; padding-bottom: 10px; border-top: 1px solid var(--line); }
+    .psec .empty { padding: 4px 20px; color: var(--muted); }
+    .sub { padding: 10px 20px 2px; font-size: 11px; color: var(--muted); }
+    .opt { padding: 10px 20px 12px; border-top: 1px solid var(--line); transition: background-color .4s var(--ease); }
+    .opt.flash { background: #fdf6dc; }
+    .opt-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+    .opt-h code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); word-break: break-all; }
+    .opt-h .where { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .opt-h .qw { height: 26px; width: auto; vertical-align: middle; }
+    .opt-h .reset { margin-left: auto; height: 24px; padding: 0 8px; font-size: 11.5px; color: var(--text-2); }
+    .what { margin: 3px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .seg button { height: auto; min-height: 32px; padding: 4px 10px; flex-direction: column; align-items: flex-start; gap: 0;
+      text-align: left; border-radius: 8px; line-height: 1.25; }
+    .seg button .ar { font-size: 13px; }
+    .seg button .en { font-size: 11.5px; color: var(--text-2); }
+    .seg button .def { font-size: 10.5px; color: var(--muted); }
+    .seg button svg.qw { width: auto; height: 30px; stroke: none; fill: currentColor; }
+    .seg button[aria-checked=true] { border-color: var(--accent); background: #e9f3ef; box-shadow: inset 0 0 0 1px var(--accent); }
+    .seg button[aria-checked=true] .en { color: var(--text); }
+    .seg button.absent { border-style: dashed; }
+    .cites { margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+    .note { margin-top: 6px; font-size: 12px; color: var(--text-2); line-height: 1.4; }
+    .note.warn { color: #8a5a00; }
+    .opt .ex { margin-top: 8px; height: 28px; font-size: 12px; }
+
+    #notices:empty { display: none; }
+    #notices { display: grid; gap: 8px; padding: 16px 24px 0; }
+    .notice { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface);
+      font-size: 13px; line-height: 1.45; }
+    .notice.refused { border-color: rgba(155, 44, 44, .3); background: #fbeeee; }
+    .notice.info { background: #f3f1ea; }
+    .notice .fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .notice .fixes button { height: auto; min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+    .notice code { font: 12px ui-monospace, "SF Mono", Menlo, monospace; }
+    .notice .small { color: var(--text-2); font-size: 12px; }
+
+    #card { position: fixed; z-index: 5; width: min(360px, calc(100vw - 24px)); max-height: 60vh; overflow-y: auto;
+      background: var(--surface); border-radius: 12px; padding: 12px 16px 14px;
+      box-shadow: 0 0 0 1px var(--line-strong), 0 12px 32px rgba(40, 36, 28, .18); }
+    #card[hidden] { display: none; }
+    #card .ch { display: flex; align-items: center; gap: 10px; }
+    #card .ch svg { height: 56px; width: auto; }
+    #card .ch .slot { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    #card .ch button { margin-left: auto; height: 28px; width: 28px; justify-content: center; padding: 0; }
+    #card .hafs { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--text-2); font-size: 12px; }
+    #card .hafs svg { height: 40px; width: auto; }
+    #card ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+    #card li { font-size: 12.5px; line-height: 1.4; border-top: 1px solid var(--line); padding-top: 8px; }
+    #card li code { font: 12px ui-monospace, "SF Mono", Menlo, monospace; }
+    #card a { color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    #card .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; background: #e9f3ef; color: var(--accent); }
+
+    @media (max-width: 960px) {
+      .app { display: block; }
+      .page svg, .page canvas, main.two .page svg, main.two .page canvas { width: calc(100vw - 16px); }
+      main { padding-bottom: 96px; }
+      #panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; height: auto; max-height: 78vh; z-index: 4;
+        border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 28px rgba(40, 36, 28, .16);
+        transform: translateY(calc(100% - 52px)); transition: transform .25s var(--ease); }
+      #panel.open { transform: none; }
+      #sheet-handle { display: flex; width: 100%; height: 52px; border: 0; border-radius: 14px 14px 0 0; justify-content: center;
+        position: sticky; top: 0; z-index: 2; background: var(--surface); font-weight: 500; gap: 8px; }
+      #sheet-handle::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 4px;
+        border-radius: 2px; background: var(--line-strong); }
+      .ph { top: 52px; }
+      #notices { padding: 12px 8px 0; }
+      #card { left: 12px !important; right: 12px; bottom: 64px; top: auto !important; width: auto; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><b>al-Mushaf</b><span>renderer preview</span></div>
+    <div class="brand"><b>al-Mushaf</b><span>options preview</span></div>
     <label>Rāwī <select id="rawi"></select></label>
     <div class="pager">
       <button id="next" title="Next page (←)"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Next</button>
@@ -73,17 +160,30 @@
       <button id="prev" title="Previous page (→)">Previous<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       <span id="pageinfo"></span>
     </div>
+    <label>Sūrah <select id="surah"></select></label>
     <span class="sep"></span>
     <div class="group">
-      <label><input type="checkbox" id="marks" checked> Marks</label>
+      <label title="Tint the words whose reading differs from this rāwī's default because of your choices"><input type="checkbox" id="highlight"> Highlight what my choices change</label>
+      <label title="Letter colours and bars where the reading differs from Ḥafṣ"><input type="checkbox" id="marks" checked> Marks</label>
       <label><input type="checkbox" id="side"> Beside Ḥafṣ</label>
       <label>Lines <select id="fit"><option value="justified">Justified</option><option value="natural">Natural</option></select></label>
-      <label>Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
+      <label class="dev">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
     </div>
+    <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
     <span id="stats"></span>
   </header>
   <div id="error"></div>
-  <main id="pages"></main>
+  <div class="app">
+    <div>
+      <div id="notices" aria-live="polite"></div>
+      <main id="pages"></main>
+    </div>
+    <aside id="panel" aria-label="Options">
+      <button id="sheet-handle" aria-expanded="false">Options</button>
+      <div id="panel-body"></div>
+    </aside>
+  </div>
+  <div id="card" role="dialog" aria-label="Word" hidden></div>
   <script type="module" src="/src/demo.ts"></script>
 </body>
 </html>

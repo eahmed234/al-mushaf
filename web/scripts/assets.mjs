@@ -1,31 +1,94 @@
-// Copy the font and the exported page views into web/public/ (gitignored) for the demo, and write
-// public/page/index.json: {"ruwat": {rawi: [pages]}, "file": "page/madinah15/{rawi}_p{page3}.json"} — what exists, so
-// the demo needn't know which pages were exported. Shape dumps are for the tests only and are not copied. Fails if the
-// font or the views are missing.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+// Publish into web/public/ (gitignored) what the site reads, from the repo's build/ and sources/:
+//   hb-madina.otf                          the font
+//   pack/madinah15/{rawi}/{bundle}.json    the reading packs (render/pack.py; 8 pages a file), constraint cites reduced
+//   options/{rawi}.json                    the options catalogues, reduced to what the site uses (src/publish.ts)
+//   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
+//   site.json                              what exists: pack bundles per rāwī, views per rāwī, the sūrahs (name and
+//                                          first page, from the Ḥafṣ views' surah_header lines)
+// Book text is never published: every cite is reduced to book and page, and this script fails if an Arabic letter is
+// left in any published cite. Fails too if the font, the packs or the views are missing.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { assertNoBookText, reduceCite, slimCatalogue } from "../src/publish.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const pub = fileURLToPath(new URL("../public/", import.meta.url));
 const font = join(repo, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
 const views = join(repo, "build/page/madinah15");
+const packs = join(repo, "build/pack/madinah15");
+const options = join(repo, "build/pack/options");
+const PY = "PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python";
 const fail = (msg) => { console.error(`assets: ${msg}`); process.exit(1); };
 if (!existsSync(font)) fail(`missing ${font}\n  fetch it with: python3 tools/fetch_sources.py (from the repo root)`);
 if (!existsSync(views) || !readdirSync(views).some((f) => f.endsWith(".json")))
-  fail(`no page views in ${views}\n  export them with: PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --shape-dump`);
+  fail(`no page views in ${views}\n  export them with: ${PY} -m render.page --pages 1-604 --shape-dump`);
+if (!existsSync(join(packs, "index.json")) || !existsSync(options))
+  fail(`no reading packs in ${packs}\n  build them with: ${PY} -m render.pack build --jobs 8`);
+
+const t0 = Date.now();
 mkdirSync(pub, { recursive: true });
 cpSync(font, join(pub, "hb-madina.otf"));
-rmSync(join(pub, "page"), { recursive: true, force: true });
-cpSync(views, join(pub, "page/madinah15"), { recursive: true });
-const ruwat = {};
-let n = 0;
+for (const d of ["page", "pack", "options"]) rmSync(join(pub, d), { recursive: true, force: true });
+
+// packs: every bundle, cites reduced (the resolver reads no cite), rewritten compact
+const idx = JSON.parse(readFileSync(join(packs, "index.json"), "utf8"));
+const bundles = {};
+let nb = 0;
+for (const [name, b] of Object.entries(idx.bundles).sort()) {
+  const [rawi, bundle] = name.split("/");
+  const x = JSON.parse(readFileSync(join(packs, rawi, `${bundle}.json`), "utf8"));
+  delete x.hash;
+  for (const p of Object.values(x.pages))
+    for (const c of p.constraints) if (c.cite) c.cite = String(c.cite).split(/;\s*/).map(reduceCite).join("; ");
+  assertNoBookText(x, `pack ${name}`);
+  mkdirSync(join(pub, "pack/madinah15", rawi), { recursive: true });
+  writeFileSync(join(pub, "pack/madinah15", rawi, `${bundle}.json`), JSON.stringify(x));
+  (bundles[rawi] ??= []).push([bundle, b.pages[0], b.pages[b.pages.length - 1]]);
+  nb++;
+}
+for (const r in bundles) bundles[r].sort((a, b) => a[1] - b[1]);
+
+// catalogues
+mkdirSync(join(pub, "options"), { recursive: true });
+let raw = 0, slim = 0;
+for (const f of readdirSync(options).filter((f) => f.endsWith(".json")).sort()) {
+  const text = readFileSync(join(options, f), "utf8");
+  const c = slimCatalogue(JSON.parse(text));
+  assertNoBookText(c, `options ${f}`);
+  const out = JSON.stringify(c);
+  writeFileSync(join(pub, "options", f), out);
+  raw += text.length;
+  slim += out.length;
+}
+
+// default views for pages without a pack; the sūrahs from Ḥafṣ's
+const viewPages = {};
+const surahs = [];
+let nv = 0;
+mkdirSync(join(pub, "page/madinah15"), { recursive: true });
 for (const f of readdirSync(views).sort()) {
   const m = /^(.+)_p(\d{3})\.json$/.exec(f);
   if (!m) continue;
-  (ruwat[m[1]] ??= []).push(+m[2]);
-  n++;
+  const [, rawi, p3] = m, page = +p3;
+  if (rawi === "hafs") {
+    const v = JSON.parse(readFileSync(join(views, f), "utf8"));
+    for (const l of v.lines) if (l.type === "surah_header") surahs.push({ n: l.surah, name: l.name ?? null, page });
+  }
+  const covered = (bundles[rawi] ?? []).some(([, a, b]) => page >= a && page <= b);
+  if (covered) continue;
+  cpSync(join(views, f), join(pub, "page/madinah15", f));
+  (viewPages[rawi] ??= []).push(page);
+  nv++;
 }
-for (const r in ruwat) ruwat[r].sort((a, b) => a - b);
-writeFileSync(join(pub, "page/index.json"), JSON.stringify({ file: "page/madinah15/{rawi}_p{page3}.json", ruwat }));
-console.log(`assets: font + ${n} page views (${Object.keys(ruwat).length} ruwāt) → web/public/`);
+surahs.sort((a, b) => a.n - b.n);
+writeFileSync(join(pub, "site.json"), JSON.stringify({
+  schema: 1,
+  packs: { file: "pack/madinah15/{rawi}/{bundle}.json", bundles },
+  options: "options/{rawi}.json",
+  views: { file: "page/madinah15/{rawi}_p{page3}.json", ruwat: viewPages },
+  surahs,
+}));
+console.log(`assets: font + ${nb} pack bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
+  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs → web/public/ ` +
+  `in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

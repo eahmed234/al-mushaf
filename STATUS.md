@@ -1116,7 +1116,17 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
 - **API wishes collected (need a thaw, none blocking):** `Rule.at` computed after the waqf form (wrong indices at
   2:118:24 for Khalaf); āyah ends per rāwī's count on the word; word-level refs; `added` / `is_farsh` flags; empty slots
   in `read()`; stable rule ids; pause signs as their own field; the basmalah between sūrahs per rāwī.
-- **Next:** the 78 pages; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+- **Options MVP (2026-12-03):** `render/pack.py` builds reading packs for all twenty ruwāt over pages 1-267 (sūrahs 1-15):
+  the default view plus each word's variants under every uṣūl and farsh choice, the options catalogue and the taḥrīr
+  constraints as data (`python -m render.pack build --jobs 8`, about 3 min; `prove`: 16,908 random choices equal the
+  engine). `web/src/pack.ts` resolves a choice by lookup (1,280 vectors), `options.ts` / `demo.ts` are the options panel
+  (per page and all, refusals with fixes, highlight of changed words, word card, state in the URL hash). Cites are cut to
+  book and page before publishing (no book text on the site). Eisa keeps DigitalKhatt's lines on the 78 pages for now.
+  Engine behaviours the UI shows as they are (a thaw would fix): a place-fixed wajh leaks to its whole page (Ruways p4
+  idghām kabīr; Ibn Dhakwān p3 زاد); `waqf` is not listed by `choices()`; a constraint binds only where all its
+  categories occur, so a choice can pass one page and be refused on the next; listed keys without labels
+  (`imala_listed`, `ya_zaida_listed`, waqf forms).
+- **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
 ## Waits on Eisa
