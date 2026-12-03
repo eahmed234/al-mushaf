@@ -3,8 +3,8 @@
  * and the one-click fixes a refused choice implies. Knows no qirāʾāt rule: every key, wajh, label and constraint is
  * the catalogue's or the pack's.
  */
-import { pageChoice, resolve, Refused, type Choice, type Constraint, type Pack } from "./pack.ts";
-import type { SlimCatalogue, SlimKey } from "./publish.ts";
+import { indices, pageChoice, resolve, violated, Refused, type Choice, type Constraint, type Pack } from "./pack.ts";
+import type { Binding, SlimCatalogue, SlimConstraint, SlimKey } from "./publish.ts";
 
 export type { SlimCatalogue as Catalogue, SlimKey as CatKey } from "./publish.ts";
 
@@ -91,20 +91,30 @@ export function lastWord(pack: Pack): string | null {
 }
 
 /** The switchable catalogue keys the page has: rāwī-wide ones first (catalogue order), then the places in reading
- *  order. Tied keys are left out (they follow their parent). */
+ *  order. Tied keys are left out (they follow their parent): on a page that has a tied key without its parent, the
+ *  parent's row stands for it (the whole choice gives the tied key the parent's wajh, `wholeChoice`). */
 export function pageKeys(pack: Pack, cat: SlimCatalogue): PageKey[] {
   const byKey = new Map(cat.keys.map((k) => [k.key, k]));
   const order = new Map<string, number>();
   let n = 0;
   for (const ln of pack.view.lines) for (const it of ln.items ?? []) if (it.slot) order.set(it.slot, n++);
   const last = lastWord(pack);
+  const onPage = new Set(pack.keys.map((k) => k[0]));
   const out: PageKey[] = [];
   pack.keys.forEach(([name, here], index) => {
-    const c = byKey.get(name);
+    let c = byKey.get(name);
+    if (!c || Object.hasOwn(pack.tied, name)) return;
+    const parent = c.tied_to?.find((p) => byKey.has(p));
+    if (parent !== undefined) {
+      if (onPage.has(parent)) return;
+      c = byKey.get(parent)!;
+    }
     // offered here: the catalogue's switchable keys, and any key this page gives more than one wajh (a key whose
     // wujūh vary by page can be single-wajh on most pages, hence not `switchable` in the catalogue)
-    if (!c || Object.hasOwn(pack.tied, name) || !(c.switchable || here.length > 1)) return;
+    if (!(c.switchable || here.length > 1)) return;
     const slots = Object.entries(pack.var).filter(([, [deps]]) => deps.includes(index)).map(([s]) => s);
+    const had = out.find((k) => k.cat.key === c!.key);
+    if (had) { had.slots.push(...slots.filter((s) => !had.slots.includes(s))); had.stopOnly = had.slots.length > 0 && had.slots.every((s) => s === last); return; }
     out.push({ cat: c, index, here, slots, stopOnly: slots.length > 0 && slots.every((s) => s === last) });
   });
   const rank = (k: PageKey) => (k.cat.scope === "place" ? 1 : 0);
@@ -210,6 +220,117 @@ export function fixes(pack: Pack, choice: Choice, ids: readonly string[], lastKe
   const own = (f: Fix) => Object.keys(f.set).filter((k) => Object.hasOwn(choice, k)).length;
   out.sort((a, b) => Number(a.touchesLast) - Number(b.touchesLast) || own(a) - own(b) || Object.keys(a.set).length - Object.keys(b.set).length);
   // fixes that undo the user's own switch only when nothing else works (the UI offers "undo" anyway)
+  const keep = out.some((f) => !f.touchesLast) ? out.filter((f) => !f.touchesLast) : out;
+  return keep.slice(0, max);
+}
+
+// --- the whole choice: one choice per rāwī for the whole muṣḥaf -------------------------------------------
+
+/**
+ * The choice as every page reads it: each key the catalogue ties to a parent (`tied`: a finer case read with the
+ * category it refines, the khulf convention) that the user did not set takes the parent's wajh. Where a page has
+ * both, the pack ties them anyway; where it has the finer case alone (Warsh's faʿlā words, `imala_alif_tanith`, on
+ * 37 pages without `imala_ya`), the choice of the category reaches them too, instead of their default.
+ */
+export function wholeChoice(cat: SlimCatalogue, choice: Choice): Record<string, string> {
+  const out: Record<string, string> = { ...choice };
+  for (const [k, parents] of Object.entries(cat.tied)) {
+    if (Object.hasOwn(choice, k)) continue;
+    const p = parents.find((x) => Object.hasOwn(choice, x));
+    if (p !== undefined) out[k] = choice[p];
+  }
+  return out;
+}
+
+/** A taḥrīr constraint the whole choice breaks, the way it binds (its keys and wujūh there) and the pages. */
+export interface GlobalConflict extends Conflict {
+  constraint: SlimConstraint & Constraint;
+  binding: Binding;
+  pages: number[];
+}
+
+/** A binding read as a page pack: the client's own `indices` and `violated` then decide it as on its pages. */
+function bindingPack(cat: SlimCatalogue, c: SlimConstraint, b: Binding): Pack {
+  return {
+    page: b.pages[0], rawi: cat.rawi, keys: b.keys.map(([k, w]) => [k, w, "u"]), tied: b.tied, as_base: b.as_base,
+    constraints: [c as unknown as Constraint], view: { lines: [] }, var: {},
+  };
+}
+
+/**
+ * Every constraint of the rāwī the whole choice (`wholeChoice`, keys not set at each page's default) breaks on some
+ * built page, whatever page is shown: each of the catalogue's `binds` is resolved as its pages resolve it (a wajh
+ * the page's key lacks is read at the page's default, as `pageChoice` does). Equal to "some page refuses it"
+ * (web/test/global.test.ts).
+ */
+export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConflict[] {
+  const whole = wholeChoice(cat, choice);
+  const out: GlobalConflict[] = [];
+  for (const c of cat.constraints.enforced) {
+    for (const b of c.binds ?? []) {
+      const pk = bindingPack(cat, c, b);
+      const pc = pageChoice(pk, whole).choice;
+      if (!violated(pk, indices(pk, pc)).length) continue;
+      const [cf] = conflicts(pk, pc, [c.id]);
+      out.push({ ...cf, constraint: c as SlimConstraint & Constraint, binding: b, pages: b.pages });
+    }
+  }
+  return out;
+}
+
+/**
+ * The smallest changes that make the whole choice pass: one `allowed` row per broken constraint, set on the
+ * constraint's own keys (its `cats`, where the catalogue has them untied; else the key that supplied the category),
+ * followed where the change breaks another constraint, kept when no constraint is broken anywhere after. Ordered
+ * as `fixes`. At most `max`.
+ */
+export function globalFixes(cat: SlimCatalogue, choice: Choice, lastKey: string | null, max = 4): Fix[] {
+  const byKey = new Map(cat.keys.map((k) => [k.key, k]));
+  const has = (key: string, w: string) => {
+    const k = byKey.get(key);
+    return !!k && !k.tied_to && (k.wujuh.some((x) => x.wajh === w) || !!k.wujuh_vary?.some((v) => v.wujuh.includes(w)));
+  };
+  /** The settings that mend the constraints `set` still breaks, one allowed row per constraint; a fix that breaks
+   *  another constraint (Warsh: a badal changed for dhawāt al-yāʾ meets the ʿāriḍ) is followed, `depth` times. */
+  const done: Record<string, string>[] = [];
+  const seen = new Set<string>();
+  const walk = (set: Record<string, string>, depth: number) => {
+    const sig = JSON.stringify(Object.entries(set).sort());
+    if (seen.has(sig) || seen.size > 4096) return;
+    seen.add(sig);
+    const cs = globalConflicts(cat, { ...choice, ...set });
+    if (!cs.length) { if (Object.keys(set).length) done.push(set); return; }
+    if (!depth) return;
+    let combos: Record<string, string>[] = [set];
+    const ids = new Set<string>();
+    for (const cf of cs) {
+      if (ids.has(cf.constraint.id)) continue;
+      ids.add(cf.constraint.id);
+      const next: Record<string, string>[] = [];
+      for (const row of cf.constraint.allowed) {
+        const add: Record<string, string> = {};
+        let ok = true;
+        cf.parts.forEach((p, j) => {
+          if (p.wajh === row[j]) return;
+          const own = byKey.get(p.cat);
+          const key = own && !own.tied_to ? p.cat : p.key;
+          if (!has(key, row[j])) ok = false;
+          else add[key] = row[j];
+        });
+        if (!ok) continue;
+        for (const base of combos) {
+          if (Object.entries(add).some(([k, w]) => Object.hasOwn(base, k) && base[k] !== w)) continue;
+          next.push({ ...base, ...add });
+        }
+      }
+      combos = next.slice(0, 256);
+    }
+    for (const c of combos) walk(c, depth - 1);
+  };
+  walk({}, 3);
+  const out: Fix[] = done.map((set) => ({ set, touchesLast: lastKey !== null && Object.hasOwn(set, lastKey) }));
+  const own = (f: Fix) => Object.keys(f.set).filter((k) => Object.hasOwn(choice, k)).length;
+  out.sort((a, b) => Number(a.touchesLast) - Number(b.touchesLast) || own(a) - own(b) || Object.keys(a.set).length - Object.keys(b.set).length);
   const keep = out.some((f) => !f.touchesLast) ? out.filter((f) => !f.touchesLast) : out;
   return keep.slice(0, max);
 }

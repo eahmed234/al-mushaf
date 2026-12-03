@@ -1141,7 +1141,22 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   half, check on the page and KFGQPC first):** وَزَادَهُۥ 2:247:31 gets no `imala_zad` for anyone (Khalaf, Khallād, Ibn Dhakwān):
   the ṣilah's small wāw is its own cluster, so the skeleton is not `زاده` and `WORD_IMALA`'s pattern misses it (wafi 150-151);
   the same would hold for any listed past verb ending in هُۥ / هِۦ.
-- **Next:** schema 2 of the page view with the constraint check and labels above; feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+- **Layer 1 (2026-12-03, audited; `render/`, `web/` only):** (1) a choice set for all pages is checked against all of the
+  rāwī's constraints at once: the catalogue lists how each constraint binds on the built pages (`binds`), `web/src/options.ts`
+  (`wholeChoice`, `globalConflicts`, `globalFixes`) refuses it on every page with fixes; a tied key follows its parent on
+  pages that lack the parent (Warsh's faʿlā words take the user's `imala_ya`). Proof: Warsh and Khallād, 45 pairs, 35
+  refused, the global check equals "refused on some built page" (`web/test/global.test.ts`). (2) Every key and wajh has a
+  label, all from data/usul (`render.pack labels`: none missing, none written by hand); the `waqf` key cites the pages
+  `mushaf_data/waqf.py` names. (3) **Page view schema 2**: the pause sign (U+06D6-06DB) out of `text` into
+  `pause: {mark, at}`; the client puts it back and shapes one run; all 2,645 exported views give the same draw list as
+  schema 1, the justify report the same 38,666 lines. 402 tests, `npm test` 31, `prove` 16,908. Looked at in the built demo
+  (`npm run build`, port 8796): Ḥafṣ p3, Warsh p3 and p19 draw with their pause signs. **Found, not fixed:**
+  `khallad_sakt_al_waqf` names `waqf_al`, which is no key any more (the waqf form is the `waqf` key), so that taḥrīr is
+  enforced nowhere (lower half: data/constraints.yaml or the engine); `warsh_sawaat_20_121_5` waits on sūrah 20;
+  `render/page.py` still adds the stale `mark_on_waqf_form` note; the catalogue's `place_fixed` is redundant with the
+  `cat@slot` keys; the refusal box is a wall of text (layer 5). Not in schema 2 yet: āyah ends per rāwī's count (decided
+  for KFGQPC's eight, Waits on Eisa 2), the basmalah per rāwī, sajdah and ḥizb signs.
+- **Next:** āyah ends per rāwī's count in the page view (the eight); justification (ṣilah wāw, less scaling); feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
 ## Waits on Eisa

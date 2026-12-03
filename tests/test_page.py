@@ -74,6 +74,7 @@ class PageView(unittest.TestCase):
                          [(s, r.cat, r.chosen) for s, r in expected])
         got = {}
         for it in word_items(v):
+            it = P.drawn_item(it)   # schema 2: the ranges index the text without its pause sign; Rule.at the API's text
             for mk in it.get("marks", []):
                 for s, e in mk["cp"]:
                     self.assertTrue(0 <= s < e <= len(it["text"]), (it, mk))
@@ -100,8 +101,8 @@ class PageView(unittest.TestCase):
                 self.assertEqual(v["ref"], f"{self.MID[0]}-{self.MID[1]}")
                 # the page's words are the API's own words for the āyahs read, cut to the page, in order
                 api_ws = [w for w in self.m.read(r, "2:17-20") if P.base(w.slot) in {b for ln in self.lines for b in ln}]
-                self.assertEqual([(i["slot"], i["text"]) for i in its], [(w.slot, w.text) for w in api_ws])
-                self.assertEqual("".join(i["text"] for i in its), "".join(w.text for w in api_ws))
+                self.assertEqual([(i["slot"], P.drawn(i)) for i in its], [(w.slot, w.text) for w in api_ws])
+                self.assertEqual("".join(P.drawn(i) for i in its), "".join(w.text for w in api_ws))
                 # āyah ends: 17, 18, 19 end on the page, 20 doesn't
                 last = {a: max((w for w in words() if w.startswith(f"2:{a}:")), key=lambda w: int(w.split(":")[2]))
                         for a in (17, 18, 19)}
@@ -128,7 +129,7 @@ class PageView(unittest.TestCase):
             self.assertEqual(json.loads(P.dumps(v)), v)
             self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "font",
                                        "lines", "rules", "notes"])
-            self.assertEqual(v["schema"], 1)
+            self.assertEqual(v["schema"], 2)
 
     def test_bars_are_the_rules_that_differ_and_placed_no_letter(self):
         for r, v in self.v.items():
@@ -254,6 +255,36 @@ class RealPages(unittest.TestCase):
                 self.assertIn("\u06ec", seg)
         self.assertFalse([it for it in word_items(P.page_view(self.m, "hafs", 19)) if "dot" in it])
 
+    def test_schema_2_pause_signs_out_of_text(self):
+        """No pause sign (U+06D6-06DB) in a word's `text` or `hafs`; `pause.at` lies in the drawn text; drawn back, the
+        text is the API's and the marks cover the clusters Rule.at named (al-Bazzī p2: a ṣilah letter after the sign)."""
+        self.assertEqual(P.SCHEMA, 2)
+        self.assertEqual(P.PAUSE_SIGNS, frozenset(chr(c) for c in range(0x06D6, 0x06DC)))
+        seen = after = 0
+        for r, page in (("hafs", 3), ("warsh", 19), ("bazzi", 2), ("khallad", 32)):
+            lines = P.page_lines(page)
+            v = P.view(self.m, r, lines, page=page)
+            self.assertEqual(v["schema"], 2)
+            api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
+            for it in items(v):
+                for f in ("text", "hafs"):
+                    self.assertFalse(set(it.get(f) or "") & P.PAUSE_SIGNS, (r, it))
+                if it["t"] != "word":
+                    continue
+                self.assertEqual(P.drawn(it) if it["text"] is not None else it["text"], api_text[it["slot"]])
+                if "pause" in it:
+                    seen += 1
+                    t = it["text"] if it["text"] is not None else it["hafs"]
+                    self.assertTrue(0 < it["pause"]["at"] <= len(t), it)
+                    self.assertIn(it["pause"]["mark"], P.PAUSE_SIGNS)
+                    if it["pause"]["at"] < len(t):
+                        after += 1
+                        self.assertIn(t[it["pause"]["at"]], "\u06e5\u06e6", it)   # a small wāw / yāʾ of ṣilah
+            if r == "bazzi":
+                PageView.check_marks(self, r, v, lines)
+        self.assertGreater(seen, 10)
+        self.assertGreater(after, 0)
+
     def test_pages_argument(self):
         self.assertEqual(P.parse_pages(["3", "1-2", "19"]), [1, 2, 3, 19])
         with self.assertRaises(ValueError):
@@ -277,7 +308,7 @@ class Shaping(unittest.TestCase):
         v = {r: P.view(self.m, r, lines, page=106) for r in ("hafs", "warsh")}
         d = P.shape_dump(v)
         self.assertEqual(P.dumps(d["warsh"]), P.dumps(P.shape_dump(v)["warsh"]))
-        texts = {i["text"] for i in word_items(v["warsh"])} | {i["text"] for i in items(v["warsh"]) if i["t"] == "ayah"}
+        texts = {P.drawn(i) for i in word_items(v["warsh"])} | {i["text"] for i in items(v["warsh"]) if i["t"] == "ayah"}
         texts |= set(v["warsh"]["lines"][6]["text"].split(" "))
         self.assertEqual({w["text"] for w in d["warsh"]["words"]}, texts)
         for w in d["warsh"]["words"]:

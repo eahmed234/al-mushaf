@@ -1,5 +1,5 @@
 /**
- * Layer 2: layout. Page view (schema 1, render/page.py) + geometry + style → a draw list of plain data in page
+ * Layer 2: layout. Page view (schema 2, render/page.py) + geometry + style → a draw list of plain data in page
  * coordinates (px, y down). No DOM, no HarfBuzz types: it calls the shaper and returns numbers, so it can run
  * wherever the shaper does.
  *
@@ -9,6 +9,8 @@
  *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
  *   horizontally (`xScale`): glyphs then carry `sx`.
  * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
+ * - A word's pause sign (`pause`) is put back into its text at `pause.at` and shaped with it as one run (`drawnItem`):
+ *   the sign is a mark on the letter before it, so the word is the same glyphs as when the sign was in `text`.
  * - `surah_header` lines are a plain bordered band with the name centred (a placeholder, no ornament);
  *   `basmalah` lines are their words, centred.
  * - `empty` items draw nothing and take no space.
@@ -22,9 +24,9 @@ import type { FeatureRange, Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 
-// --- the page view, schema 1 -------------------------------------------------------------------
+// --- the page view, schema 2 -------------------------------------------------------------------
 
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 
 export interface Mark {
   rule: number;
@@ -33,6 +35,9 @@ export interface Mark {
 export type Item =
   | {
     t: "word"; slot: string; text: string | null; hafs?: string | null; added?: boolean; farsh?: boolean; marks?: Mark[];
+    /** The pause sign over the word's end: `mark` (U+06D6-U+06DB) stands at code-point index `at` of the drawn text
+     *  (`text`, else `hafs`). */
+    pause?: Pause;
     /** Ids of this word's rules that differ from Ḥafṣ but placed no letter. */
     bars?: number[];
     /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
@@ -40,6 +45,40 @@ export type Item =
   }
   | { t: "empty"; slot: string; hafs: string | null }
   | { t: "ayah"; n: number; slot: string; text: string };
+export interface Pause { mark: string; at: number }
+type WordItem = Extract<Item, { t: "word" }>;
+
+/**
+ * A word item as it is drawn: the pause sign put back into its text (`text`, else `hafs`) at `pause.at`, and `marks`
+ * and `dot` moved to index that text (an index at or after `at` moves by one; so a range ending at `at`, over the
+ * letter the sign sits on, covers the sign). The item without `pause` is returned as it is.
+ */
+export function drawnItem(it: WordItem): WordItem {
+  const p = it.pause;
+  if (!p) return it;
+  const put = (t: string | null | undefined) => {
+    if (t == null) return t;
+    const cps = Array.from(t);
+    return [...cps.slice(0, p.at), p.mark, ...cps.slice(p.at)].join("");
+  };
+  const mv = (rs: readonly (readonly [number, number])[]) => rs.map(([a, b]) => [a + (a >= p.at ? 1 : 0), b + (b >= p.at ? 1 : 0)] as [number, number]);
+  const { pause: _p, ...rest } = it;
+  const out: WordItem = { ...rest };
+  if (it.text != null) {
+    out.text = put(it.text) as string;
+    if (it.marks) out.marks = it.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
+    if (it.dot) out.dot = mv(it.dot);
+  } else {
+    out.hafs = put(it.hafs);
+  }
+  return out;
+}
+/** The text a renderer shapes for a word item (render/page.py `drawn`). */
+export const drawnText = (it: WordItem): string | null | undefined => {
+  const d = drawnItem(it);
+  return d.text ?? d.hafs;
+};
+
 export type ViewLine =
   | { n: number; type: "text"; width?: number; items: Item[] }
   | { n: number; type: "surah_header"; surah: number; name?: string }
@@ -347,7 +386,8 @@ export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
     return runs;
   }
   if (line.type !== "text") return runs;
-  for (const it of line.items) {
+  for (const it0 of line.items) {
+    const it = it0.t === "word" ? drawnItem(it0) : it0;
     let text: string | null | undefined;
     if (it.t === "word") text = it.text ?? it.hafs;
     else if (it.t === "ayah") text = it.text;

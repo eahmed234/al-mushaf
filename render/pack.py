@@ -1,4 +1,4 @@
-"""Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 1) of
+"""Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 2) of
 any rāwī, page and choice by lookup and substitution alone.
 
     PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
@@ -31,7 +31,7 @@ A page pack (one rāwī, one page) is self-contained:
               (`deps`, indices into `keys`) and, per combination of their wujūh (indices into each key's list, joined
               by "."), the word item in pack form, only where it differs from the default's}
 
-Pack form of a view: schema 1 with the top-level `rules` and `notes` moved into the word that owns them (a rule's
+Pack form of a view: the page view (schema 2) with the top-level `rules` and `notes` moved into the word that owns them (a rule's
 `slot`): a word item carries `rules` (its rules in order, without `id` and `slot`) and `notes` (the notes those rules
 raised, in order), and every rule reference (`marks[].rule`, `bars[]`, `notes[].rule`) is the stable id
 "{owner slot}#{k}", k the rule's index among its owner's rules. `choice` is left out. Resolving (`resolve`): pick each
@@ -80,7 +80,7 @@ import sys
 import time
 from pathlib import Path
 
-PACK_SCHEMA = 1
+PACK_SCHEMA = 2   # 2: the views inside are render.page's schema 2 (the pause sign out of `text`)
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "pack"
 LAYOUT = "madinah15"
@@ -138,7 +138,7 @@ def violated(pack: dict, ix: list[int]) -> list[str]:
 
 
 def resolve(pack: dict, choice: dict | None = None) -> dict:
-    """The page view (schema 1) of `choice` on the pack's page: equal to render.page.page_view's."""
+    """The page view (schema 2) of `choice` on the pack's page: equal to render.page.page_view's."""
     choice = dict(choice or {})
     ix = indices(pack, choice)
     bad = violated(pack, ix)
@@ -466,6 +466,52 @@ def _place(key: str) -> str | None:
 
 # --- the catalogue -------------------------------------------------------------------------------
 
+# The pages the forms of mushaf_data.waqf rest on, per form label (a label "a+b" is a word with two hamzahs: both
+# forms' pages). Copied from that module's comments, which cite the page of each rule (the line of waqf.py after
+# each); data/usul/hamz_waqf.yaml cites the same pages for ibdal_* / tashil_rawm_* ("wafi 114-115") and the mid and
+# prefixed cases ("wafi 116, 118", "wafi 123"). A label not here is published without a cite.
+WAQF_CITES = {
+    "tahqiq": ["wafi 122-123"],                         # made mid by a prefix: taḥqīq or takhfīf (forms, pp. 122-123)
+    "ibdal_madd": ["wafi 114-115"], "ibdal_qasr": ["wafi 114-115"],     # after an alif at the end (_options_)
+    "tashil_rawm_madd": ["wafi 125-127"], "tashil_rawm_qasr": ["wafi 125-127"],
+    "rasm_madd": ["budur 91-92", "budur 209", "wafi 119-120"], "rasm_qasr": ["budur 91-92", "budur 209", "wafi 119-120"],
+    "rasm_rawm_qasr": ["budur 91-92", "budur 209", "wafi 119-120"],
+    "rasm_ishmam_madd": ["budur 91-92", "wafi 119-120"], "rasm_ishmam_qasr": ["budur 91-92", "wafi 119-120"],
+    "ibdal": ["wafi 110-112"], "tashil_rawm": ["wafi 126"],             # after a ḥarakah
+    "rasm": ["budur 142, 171, 218"], "rasm_rawm": ["budur 142, 171, 218"],
+    "tashil_madd": ["wafi 114"], "tashil_qasr": ["wafi 114"],           # mid, after an alif
+    "naql": ["wafi 112-113"], "naql_rawm": ["wafi 112-113", "wafi 126"],  # after a sākin letter
+    "idgham": ["wafi 115", "wafi 125"], "idgham_rawm": ["wafi 115", "wafi 125", "wafi 126"],
+    "ibdal_ya": ["wafi 116", "wafi 120"], "ibdal_waw": ["wafi 116", "wafi 120"],   # mutaḥarrik after mutaḥarrik
+    "tashil": ["wafi 116"], "hadhf": ["wafi 121", "budur 34"],
+}
+# The table the waqf forms are the wujūh of (its `what` and labels), for every waqf rāwī.
+WAQF_TABLE = "hamz_waqf"
+# Labels for wujūh no table of data/usul labels under the same id. Empty while every wajh in scope has one; an entry
+# needs its term's source beside it (render.pack labels lists what is missing).
+LABELS: dict[str, dict[str, str]] = {}
+
+
+def label_of(wajh: str, table: str | None, tables: dict) -> tuple[dict | None, str | None]:
+    """(the labels of a wajh id, the table they come from): its own table's; else the first other table of
+    data/usul (in name order) that labels the same id; else this module's LABELS; a label "a+b" (a waqf form with
+    two hamzahs) joins its parts'. (None, None) when nothing labels it."""
+    def one(w):
+        for t in [table] + sorted(x for x in tables if x != table):
+            for x in (tables.get(t) or {}).get("wujuh") or []:
+                if x.get("id") == w and (x.get("ar") or x.get("en")):
+                    return {k: x[k] for k in ("ar", "en") if k in x}, t
+        if w in LABELS:
+            return dict(LABELS[w]), "render.pack.LABELS"
+        return None, None
+    if "+" in wajh:
+        parts = [one(w) for w in wajh.split("+")]
+        if any(lb is None for lb, _ in parts):
+            return None, None
+        return ({k: " + ".join(lb.get(k, "") for lb, _ in parts) for k in ("ar", "en")},
+                ", ".join(dict.fromkeys(t for _, t in parts)))
+    return one(wajh)
+
 def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
     from mushaf_data import yamlio
@@ -473,6 +519,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     from mushaf_data.constraints import CONSTRAINTS
     from mushaf_data.cases import SUBCATS
     from mushaf_data import usul_tables
+    from mushaf_data.usul_tables import LISTED_ONLY
     from mushaf_data.paths import DATA
 
     cats_yaml = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
@@ -517,10 +564,11 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
             row["category"] = cat
             if tbls:
                 t, case, _c = json.loads(tbls[0][0])
-                row["table"], row["case"] = t or None, case or None   # "": the API's Rule names no table
+                # "": the API's Rule names no table; a category read from a table's listed entries only names it in
+                # usul_tables.LISTED_ONLY
+                t = t or LISTED_ONLY.get(cat) or ""
+                row["table"], row["case"] = t or None, case or None
                 row["what"] = (cats_yaml.get(t) or {}).get("what")
-                labels = {x["id"]: {k: x[k] for k in ("ar", "en") if k in x} for x in tables.get(t, {}).get("wujuh") or []}
-                row["labels"] = {w: labels[w] for w in wujuh if w in labels}
                 if len(tbls) > 1:
                     row["tables_seen"] = [{"table": json.loads(k)[0], "case": json.loads(k)[1], "pages": v[:5]}
                                           for k, v in tbls]
@@ -533,6 +581,22 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
                      if pl["category"] == cat]
             if fixed:
                 row["place_fixed"] = fixed
+        if e["kind"] == "waqf":
+            row["table"], row["what"] = WAQF_TABLE, (cats_yaml.get(WAQF_TABLE) or {}).get("what")
+            for w in {w for k in seen for w in json.loads(k[0])}:
+                e["cites"][w] = list(dict.fromkeys(c for part in w.split("+") for c in WAQF_CITES.get(part, [])))
+        if e["kind"] in ("usul", "waqf"):
+            every = list(dict.fromkeys(w for k in seen for w in json.loads(k[0])))
+            labels, came = {}, {}
+            for w in every:
+                lb, t = label_of(w, row.get("table"), tables)
+                if lb:
+                    labels[w] = lb
+                    if t != row.get("table"):
+                        came[w] = t
+            row["labels"] = labels
+            if came:
+                row["labels_from"] = came   # the table (or render.pack.LABELS) a label was taken from, where not the key's
         row["scope"] = ("stop" if e["kind"] == "waqf" else "place" if _place(name) else "rawi")
         if "slot" in e:
             row["slot"], row["word"] = e["slot"], e["word"]
@@ -548,8 +612,9 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
             row["stops"] = e["stops"]
         out.append(row)
     out.sort(key=lambda x: ({"usul": 0, "farsh": 1, "waqf": 2}[x["kind"]], x["key"]))
+    binds = bindings(packs)
     cons = [{"id": c.get("id"), "cats": c["cats"], "allowed": c["allowed"], "cite": c.get("cite"),
-             **({"cond": c["cond"]} if c.get("cond") else {})}
+             **({"cond": c["cond"]} if c.get("cond") else {}), "binds": binds.get(c.get("id"), [])}
             for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in (c.get("rawi") or [])]
     not_data = [{"id": c.get("id"), "why": ("no cats: " + str(c.get("note") or "")) if "cats" not in c
                  else "enforced: false"}
@@ -560,12 +625,70 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
                                     "there (a key also counts as its `as_base` category where the page lacks that "
                                     "category; the first such key in the page's key order wins); the reading's wujūh "
                                     "for `cats`, in order, must be one of `allowed`",
+                            "whole": "a choice for the whole muṣḥaf (one choice per rāwī, as the site keeps it) is "
+                                     "refused when a constraint is broken on some page: `binds` lists, per constraint, "
+                                     "every distinct way it binds on a built page (the page's keys that supply its "
+                                     "`cats`, with their wujūh there, default first, and their `tied` and `as_base`), "
+                                     "with the pages; a client resolves each as a page (pack.py `indices` and "
+                                     "`violated`, a wajh the page's key lacks read at its default), after the choice is "
+                                     "made whole: every key of `tied` not set by the user takes its parent's wajh",
                             "enforced": cons, "as_base": {k: v[2] for k, v in SUBCATS.items() if v[2]},
                             "not_evaluated": not_data},
             "sources": {"what": "data/categories.yaml `what` of the key's data/usul table",
-                        "labels": "data/usul/{table}.yaml `wujuh` (ar, en)",
+                        "labels": "data/usul/{table}.yaml `wujuh` (ar, en); else the same wajh id in another table of "
+                                  "data/usul (`labels_from`), else render.pack.LABELS",
+                        "waqf": "table data/usul/hamz_waqf.yaml; cites per form: render.pack.WAQF_CITES, the pages "
+                                "mushaf_data/waqf.py's comments give",
                         "cites": "Mushaf._prepare avail (uṣūl), data/farsh_text `from` (farsh)",
                         "place_fixed": "data/place_wujuh.yaml (Mushaf.places)"}}
+
+
+def bindings(packs: dict[int, dict]) -> dict[str, list[dict]]:
+    """Per constraint id: every distinct way it binds on the built pages, as a small pack the client's `indices` and
+    `violated` read like a page: {"keys": [[name, wujuh], …] (the uṣūl keys that supply the constraint's categories on
+    the page, the first `as_base` key where the page lacks the category itself, as `violated` takes them, and those
+    keys' tied parents, in name order), "tied", "as_base" (restricted to them), "pages"}."""
+    out: dict[str, dict[str, dict]] = {}
+    for p in sorted(packs):
+        pk = packs[p]
+        u = [(k, w) for k, w, kind in pk["keys"] if kind == "u"]
+        names = [k for k, _ in u]
+        for c in pk["constraints"]:
+            sup = []
+            for cat in c["cats"]:
+                if cat in names:
+                    sup.append(cat)
+                    continue
+                by = next((k for k in names if pk["as_base"].get(k) == cat), None)
+                if by is None:
+                    raise ValueError(f"{pk['rawi']} p{p}: {c['id']} binds but no key supplies {cat}")
+                sup.append(by)
+            need = set(sup) | {pk["tied"][k] for k in sup if k in pk["tied"]}
+            ctx = {"keys": sorted([k, w] for k, w in u if k in need),
+                   "tied": {k: v for k, v in sorted(pk["tied"].items()) if k in need},
+                   "as_base": {k: pk["as_base"][k] for k in sorted(need) if k in pk["as_base"]}}
+            out.setdefault(c["id"], {}).setdefault(_cj(ctx), {**ctx, "pages": []})["pages"].append(p)
+    return {cid: list(v.values()) for cid, v in out.items()}
+
+
+def label_report() -> dict:
+    """From the catalogues on disk: per rāwī, the uṣūl and waqf keys with no `what`, the wujūh with no label, and the
+    labels taken from another table than the key's (`labels_from`)."""
+    out = {"missing": {}, "from_other_table": {}}
+    for f in sorted((OUT / "options").glob("*.json")):
+        c = json.loads(f.read_text())
+        for k in c["keys"]:
+            if k["kind"] == "farsh":
+                continue   # a farsh wajh is its word's text
+            every = [w["wajh"] for w in k["wujuh"]] + [w for v in k.get("wujuh_vary", []) for w in v["wujuh"]]
+            gone = [w for w in dict.fromkeys(every) if w not in (k.get("labels") or {})]
+            if gone or not k.get("what"):
+                out["missing"].setdefault(f.stem, []).append({"key": k["key"], "table": k.get("table"),
+                                                              **({"no_what": True} if not k.get("what") else {}),
+                                                              "wujuh": gone})
+            for w, t in (k.get("labels_from") or {}).items():
+                out["from_other_table"].setdefault(f"{k.get('table')} {w}", {"from": t, "ruwat": []})["ruwat"].append(f.stem)
+    return out
 
 
 # --- the build -----------------------------------------------------------------------------------
@@ -984,6 +1107,10 @@ def main(argv=None):
     ve = sub.add_parser("vectors")
     ve.add_argument("--ruwat", nargs="+", default=list(RUWAT))
     sub.add_parser("sizes")
+    ca = sub.add_parser("catalogue", help="remake the options catalogues from the built packs (no engine)")
+    ca.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    sub.add_parser("labels", help="per rāwī: every catalogue key or wajh with no label, and labels taken from "
+                                  "another table")
     a = ap.parse_args(argv)
     if a.cmd == "build":
         s = build(a.ruwat, _pages(a.pages), a.jobs, a.widen, a.force)
@@ -1012,6 +1139,14 @@ def main(argv=None):
             print(r, len(v["cases"]), kinds)
     elif a.cmd == "sizes":
         print(json.dumps(sizes(), indent=1))
+    elif a.cmd == "catalogue":
+        for r in a.ruwat:
+            packs, fx = load_rawi(r)
+            if packs:
+                (OUT / "options" / f"{r}.json").write_text(_dump(catalogue(r, packs, fx)) + "\n", encoding="utf-8")
+        print(f"{len(a.ruwat)} catalogues")
+    elif a.cmd == "labels":
+        print(json.dumps(label_report(), ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

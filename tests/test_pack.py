@@ -144,6 +144,45 @@ class Packs(unittest.TestCase):
                 for k in pack["tied"]:
                     self.assertFalse(cat[k]["switchable"])
 
+    def test_catalogue_bindings_resolve_like_their_pages(self):
+        """Each constraint's `binds` read as a page (indices + violated) refuses a choice exactly when its pages do."""
+        packs = {p: pk for (r, p), (pk, _) in self.built.items() if r == "warsh"}
+        fxs = {p: fx for (r, p), (_, fx) in self.built.items() if r == "warsh"}
+        cat = K.catalogue("warsh", packs, fxs)
+        dhawat = next(c for c in cat["constraints"]["enforced"] if c["id"] == "warsh_badal_dhawat_ya")
+        self.assertTrue(dhawat["binds"])
+        for b in dhawat["binds"]:
+            self.assertTrue(set(b["pages"]) <= set(packs))
+            mini = {"rawi": "warsh", "page": b["pages"][0], "keys": [[k, w, "u"] for k, w in b["keys"]],
+                    "tied": b["tied"], "as_base": b["as_base"], "constraints": [dhawat]}
+            for bw, iw in itertools.product(["qasr", "tawassut", "tul"], ["fath", "taqlil"]):
+                ch = {"badal": bw, "imala_ya": iw}
+                for p in b["pages"]:
+                    page = packs[p]
+                    mine = bool(K.violated(mini, K.indices(mini, {k: v for k, v in ch.items() if k in dict(b["keys"])})))
+                    theirs = "warsh_badal_dhawat_ya" in K.violated(page, K.indices(page, ch))
+                    self.assertEqual(mine, theirs, (p, ch))
+
+    def test_catalogue_labels(self):
+        """Every uṣūl and waqf key has a `what` and every wajh a label, from data/usul (render.pack.LABELS is empty);
+        the waqf forms carry the pages of mushaf_data.waqf, not the module's name."""
+        self.assertEqual(K.LABELS, {})
+        for (r, p), (pk, fx) in self.built.items():
+            cat = K.catalogue(r, {p: pk}, {p: fx})
+            for k in cat["keys"]:
+                if k["kind"] == "farsh":
+                    continue
+                with self.subTest(r=r, p=p, key=k["key"]):
+                    self.assertTrue(k.get("what"))
+                    every = [w["wajh"] for w in k["wujuh"]] + [w for v in k.get("wujuh_vary", []) for w in v["wujuh"]]
+                    self.assertEqual([w for w in every if w not in k["labels"]], [])
+                    if k["kind"] == "waqf":
+                        self.assertEqual(k["table"], "hamz_waqf")
+                        for w in k["wujuh"]:
+                            self.assertTrue(w["cites"], w)
+                            self.assertNotIn("mushaf_data", " ".join(w["cites"]))
+        self.assertEqual(K.label_of("naql", "hamz_waqf", __import__("mushaf_data.usul_tables", fromlist=["x"]).tables())[1], "naql")
+
     def test_pack_form_round_trips(self):
         for (r, p), (pack, _) in self.built.items():
             v = P.page_view(self.m, r, p)

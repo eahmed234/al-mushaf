@@ -9,7 +9,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
-import { layoutPage, lineRuns, type DrawLine, type PageView, type Run, type ViewLine } from "../src/layout.ts";
+import { drawnText, layoutPage, lineRuns, type DrawLine, type PageView, type Run, type ViewLine } from "../src/layout.ts";
 import { madinaGeometry, MADINA_TEXT_WIDTH, PASSES } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";
@@ -53,7 +53,7 @@ const perPageMs: number[] = [];
 for (const { rawi, page } of files) {
   const v: PageView = loadView(rawi, page);
   for (const l of v.lines) if (l.type === "text") for (const it of l.items) if (it.t === "word" && it.text) {
-    for (const c of it.text) {
+    for (const c of drawnText(it) ?? "") {
       const e = census.get(c) ?? { n: 0, ex: `${rawi} ${it.slot}` };
       e.n++;
       census.set(c, e);

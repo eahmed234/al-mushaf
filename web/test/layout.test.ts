@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, type Item, type PageView, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, type Item, type PageView, type ViewLine } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, SLICE, viewFiles } from "../scripts/node.ts";
@@ -26,7 +26,8 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
       if (it.t !== "word") continue;
       words++;
       assert.ok((bySlot.get(it.slot) ?? 0) > 0, `${v.rawi} p${v.page} ${it.slot} has no glyphs`);
-      for (const m of it.marks ?? []) {
+      // schema 2: the ranges as drawn (the pause sign back in the text), the indices the pieces carry
+      for (const m of drawnItem(it).marks ?? []) {
         for (const [a, b] of m.cp) {
           ranges++;
           // the glyphs of this word whose cluster is in [a, b)
@@ -79,7 +80,8 @@ test("tas-hīl dot letter: placed as checks/sheets/render.py (values from uharfb
   let seen = 0;
   for (const rawi of ["ibn_wardan", "ibn_jammaz"]) {
     const v = loadView(rawi, 19);
-    const it = items(v).find((i) => i.t === "word" && i.slot === "2:122:2");
+    const i0 = items(v).find((i) => i.t === "word" && i.slot === "2:122:2");
+    const it = i0 && i0.t === "word" ? drawnItem(i0) : i0;
     assert.ok(it && it.t === "word" && it.text && it.text.includes("\u06ec") && it.dot?.length, `${rawi} 2:122:2 has the dot letter`);
     const ref = JSON.parse(readFileSync(new URL("./dot_reference.json", import.meta.url), "utf8"));
     const r = ref[it.text!];
@@ -107,9 +109,9 @@ test("SVG paints every glyph", () => {
   assert.equal(svg.split("<use ").length - 1, drawn);
 });
 
-test("schema 1, the font block matches the font the shaper has", () => {
+test("schema 2, the font block matches the font the shaper has", () => {
   for (const v of views) {
-    assert.equal(v.schema, 1, `${v.rawi} p${v.page}`);
+    assert.equal(v.schema, 2, `${v.rawi} p${v.page}`);
     assert.equal(v.font.sha256, shaper.config.sha256, `${v.rawi} p${v.page} font`);
     const map = Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
       [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));

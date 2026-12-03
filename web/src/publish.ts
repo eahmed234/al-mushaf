@@ -51,8 +51,17 @@ export interface SlimCatalogue {
   pages: [number, number];
   keys: SlimKey[];
   tied: Record<string, string[]>;
-  constraints: { rule: string; enforced: { id: string; cats: string[]; allowed: string[][]; cite: string[]; cond?: string }[] };
+  constraints: { rule: string; whole?: string; enforced: SlimConstraint[] };
 }
+/** Where a constraint binds on the built pages: the page keys that supply its categories, as a small page pack
+ *  (render/pack.py `bindings`). */
+export interface Binding {
+  keys: [name: string, wujuh: string[]][];
+  tied: Record<string, string>;
+  as_base: Record<string, string>;
+  pages: number[];
+}
+export interface SlimConstraint { id: string; cats: string[]; allowed: string[][]; cite: string[]; cond?: string; binds: Binding[] }
 
 export function slimCatalogue(c: any): SlimCatalogue {
   const keys: SlimKey[] = c.keys.map((k: any) => {
@@ -72,9 +81,10 @@ export function slimCatalogue(c: any): SlimCatalogue {
     schema: c.schema, rawi: c.rawi, pages: c.pages, keys, tied: c.tied,
     constraints: {
       rule: c.constraints.rule,
+      ...(c.constraints.whole ? { whole: c.constraints.whole } : {}),
       enforced: c.constraints.enforced.map((x: any) => ({
         id: x.id, cats: x.cats, allowed: x.allowed, cite: reduceCites(x.cite ? String(x.cite).split(/;\s*/u) : []),
-        ...(x.cond ? { cond: x.cond } : {}),
+        ...(x.cond ? { cond: x.cond } : {}), binds: x.binds ?? [],
       })),
     },
   };

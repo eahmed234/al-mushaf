@@ -3,12 +3,12 @@
  *  later pages, for the ruwāt that have them, are default views only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
-import { fitNatural, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
+import { drawnText, fitNatural, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { bundleOf, changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { ayahOf, conflicts, decodeHash, encodeHash, fixes, offered, pageKeys, rowWujuh, type Catalogue, type CatKey, type PageKey } from "./options.ts";
+import { ayahOf, conflicts, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page"), surahSel = $<HTMLSelectElement>("surah");
@@ -226,7 +226,8 @@ interface Reading {
   view: PageView;
   /** The page's default view (pack pages only). */
   base: PageView | null;
-  refusal: Refusal | null;
+  /** A page refusal, or `global`: the whole choice breaks a constraint on some page (shown on every page). */
+  refusal: Refusal | { kind: "global"; conflicts: GlobalConflict[] } | null;
   /** What is shown while a choice is refused. */
   showing: "choice" | "last valid" | "default";
   dropped: { key: string; wajh: string; has: string[] }[];
@@ -241,16 +242,20 @@ async function read(rawi: string, page: number): Promise<Reading> {
   if (!pack) return { rawi, page, pack: null, view: await loadView(rawi, page), base: null, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] };
   const cat = catalogues.get(rawi) ?? await loadCat(rawi);
   const want = choices[rawi] ?? {};
-  const pc = pageChoice(pack, want);
-  const r: Reading = { rawi, page, pack, view: null as never, base: defaultOf(pack), refusal: null, showing: "choice", dropped: pc.dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
+  // the whole choice (tied keys follow their parent) is what every page reads; `dropped` speaks of the user's keys
+  const pc = pageChoice(pack, wholeChoice(cat, want));
+  const r: Reading = { rawi, page, pack, view: null as never, base: defaultOf(pack), refusal: null, showing: "choice", dropped: pageChoice(pack, want).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
   try {
+    const gc = globalConflicts(cat, want);
+    if (gc.length) throw new GlobalRefusal(gc);
     r.view = resolve(pack, pc.choice);
     lastGood[rawi] = { ...want };
   } catch (e) {
-    if (!(e instanceof Refused)) throw e;
-    r.refusal = e.refusal;
+    if (e instanceof GlobalRefusal) r.refusal = { kind: "global", conflicts: e.conflicts };
+    else if (e instanceof Refused) r.refusal = e.refusal;
+    else throw e;
     try {
-      r.view = resolve(pack, pageChoice(pack, lastGood[rawi] ?? {}).choice);
+      r.view = resolve(pack, pageChoice(pack, wholeChoice(cat, lastGood[rawi] ?? {})).choice);
       r.showing = "last valid";
     } catch {
       r.view = r.base!;
@@ -258,6 +263,11 @@ async function read(rawi: string, page: number): Promise<Reading> {
     }
   }
   return r;
+}
+
+class GlobalRefusal extends Error {
+  readonly conflicts: GlobalConflict[];
+  constructor(conflicts: GlobalConflict[]) { super("taḥrīr: refused for the whole muṣḥaf"); this.conflicts = conflicts; }
 }
 
 // --- drawing ----------------------------------------------------------------------------------------------
@@ -364,24 +374,29 @@ function renderNotices(r: Reading) {
     out.push(`<div class="notice info">Page ${r.page}: only the default reading of ${esc(NAMES[r.rawi])} is shown here. Farsh is not built ` +
       `past page ${lastPackPage(r.rawi)} (sūrahs 1–15), so the options are unavailable on this page.</div>`);
   }
-  if (r.refusal?.kind === "disallowed") {
-    const cs = conflicts(r.pack!, r.pageChoice, r.refusal.ids);
-    const fx = fixes(r.pack!, r.pageChoice, r.refusal.ids, lastKey);
+  if (r.refusal?.kind === "disallowed" || r.refusal?.kind === "global") {
+    const global = r.refusal.kind === "global";
+    const cs: (Conflict & { pages?: number[] })[] = r.refusal.kind === "global" ? r.refusal.conflicts : conflicts(r.pack!, r.pageChoice, r.refusal.ids);
+    const fx = r.refusal.kind === "global" ? globalFixes(cat!, choices[r.rawi] ?? {}, lastKey) : fixes(r.pack!, r.pageChoice, r.refusal.ids, lastKey);
     const parts = cs.map((c) => {
       const what = c.parts.map((p) => `<code>${esc(p.key)}</code> = ${wajhText(keyOf(r.rawi, p.key) ?? keyOf(r.rawi, p.cat), p.wajh)}`).join(" with ");
       const pc = cat?.constraints.enforced.find((x) => x.id === c.constraint.id);
       const allowed = c.constraint.allowed.map((row) => row.join(" + ")).join("; ");
+      const where = c.pages ? ` They meet on ${c.pages.length} page${c.pages.length > 1 ? "s" : ""}` +
+        (c.pages.includes(r.page) ? `, this one among them.` : `, for example <button class="ex" data-go="${c.pages[0]}">page ${c.pages[0]}</button>.`) : "";
       return `<div>${what} is not allowed together (taḥrīr <code>${esc(c.constraint.id)}</code>` +
-        `${pc?.cite.length ? `, ${esc(pc.cite.join("; "))}` : c.constraint.cite ? `, ${esc(c.constraint.cite)}` : ""}).` +
+        `${pc?.cite.length ? `, ${esc(pc.cite.join("; "))}` : c.constraint.cite ? `, ${esc(c.constraint.cite)}` : ""}).${where}` +
         `<div class="small">Allowed for ${c.parts.map((p) => `<code>${esc(p.cat)}</code>`).join(" + ")}: ${esc(allowed)}` +
         `${pc?.cond ? `<br>The data notes an exception this preview does not evaluate: ${esc(pc.cond)}` : ""}</div></div>`;
     }).join("");
     const btns = fx.map((f, i) => `<button data-fix="${i}">Set ${Object.entries(f.set).map(([k, w]) => `<code>${esc(k)}</code> → ${wajhText(keyOf(r.rawi, k), w)}`).join(", ")}</button>`).join("");
-    out.push(`<div class="notice refused"><b>This page refuses your choice.</b> ${parts}` +
-      `<div class="small">The page shows ${r.showing === "last valid" ? "your last choice that a page took" : "the default reading"} meanwhile. ` +
-      `A taḥrīr constraint binds only on pages that have all of its options, so the same choice can be taken on another page.</div>` +
+    out.push(`<div class="notice refused"><b>${global ? "Your choice is refused for the whole muṣḥaf." : "This page refuses your choice."}</b> ${parts}` +
+      `<div class="small">The page shows ${r.showing === "last valid" ? "your last choice that the pages took" : "the default reading"} meanwhile. ` +
+      (global ? `Your options hold for every page, so a taḥrīr constraint is checked wherever its options meet, not only on the page shown.`
+        : `A taḥrīr constraint binds only on pages that have all of its options, so the same choice can be taken on another page.`) + `</div>` +
       `<div class="fixes">${btns}<button data-undo>Undo my last change</button></div></div>`);
     notices.innerHTML = out.join("");
+    notices.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go!)));
     notices.querySelectorAll<HTMLButtonElement>("[data-fix]").forEach((b) => b.addEventListener("click", () => {
       const f = fx[+b.dataset.fix!];
       setChoice(r.rawi, f.set);
@@ -423,7 +438,7 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
     const absent = here !== null && !here.includes(w);
     const isDef = here ? w === here[0] : i === 0;
     return `<button role="radio" aria-checked="${w === sel}" data-key="${esc(k.key)}" data-w="${i}"${absent ? ` class="absent" disabled title="Not offered on this page"` : ""}>` +
-      `${k.kind === "waqf" ? `<span class="en"><code>${esc(w)}</code></span>` : wajhLabel(k, w)}${isDef ? `<span class="def">default${here && here[0] !== k.wujuh[0].wajh ? " on this page" : ""}</span>` : ""}</button>`;
+      `${wajhLabel(k, w)}${isDef ? `<span class="def">default${here && here[0] !== k.wujuh[0].wajh ? " on this page" : ""}</span>` : ""}</button>`;
   }).join("");
   const notes: string[] = [];
   if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on the page's last word only: each page is read with a stop there.`);
@@ -531,7 +546,7 @@ function openCard(slot: string) {
   } else if (it.farsh) {
     items.push(`<li>A farsh word of ${esc(NAMES[r.rawi])} here (no choice).</li>`);
   }
-  card.innerHTML = `<div class="ch">${wordSVG(it.text ?? it.hafs)}<span class="slot">${esc(slot)}</span><button aria-label="Close">✕</button></div>` +
+  card.innerHTML = `<div class="ch">${wordSVG(drawnText(it))}<span class="slot">${esc(slot)}</span><button aria-label="Close">✕</button></div>` +
     (it.hafs && it.hafs !== it.text ? `<div class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</div>` : "") +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +
