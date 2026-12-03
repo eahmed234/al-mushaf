@@ -36,9 +36,10 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # (a sākin at a word's end before the next word's hamzah, عَذَابٌ أَلِيمٌ) is the naql table's first
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
-ENGINE_ONLY = {"imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_ras_ay_ha": ("imala", "imala_ras_ay_ha:"), "imala_adra": ("imala", "imala_adra:"),
+ENGINE_ONLY = {"madd_lazim_haraka": ("madd_lazim", 3), "imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_ras_ay_ha": ("imala", "imala_ras_ay_ha:"), "imala_adra": ("imala", "imala_adra:"),
                "silah_ha_mutaharrik": ("silah_ha", 0), "hamzatayn_wasl": ("hamzatayn", "hamzat al-waṣl of the article"),
                "imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
+               "imala_raa_pronoun": ("imala", "رأى with an attached pronoun"),
                "imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0), "hamzatayn_listed": ("hamzatayn", 0),
                "hamz_mufrad_fa_damm": ("hamz_mufrad", 0), "hamz_mufrad_listed": ("hamz_mufrad", 0),  # the named words' case; its listed entry gives every rāwī at each place
                "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
@@ -286,7 +287,7 @@ def _imala_listed_places() -> set[str]:
     out = set()
     for e in tables()["imala"].get("listed") or []:
         # (and imala_fiil's listed ران 83:14, wafi 150 «وقل صحبة بل ران»: no detector finds it; usul debt)
-        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and "imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []):
+        if str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and ("imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []) or e.get("words") == ["تراءى"]):  # (تراءى: Ḥamzah's, wafi 146)
             out |= {p for p in e.get("places") or [] if re.search("[\u0627\u0649\u0670]", w.get(p, ""))}
     return out
 

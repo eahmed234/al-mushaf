@@ -52,6 +52,12 @@ wujuh:
 - id: ibdal_alif
   ar: إبدال الهمزة ألفا
   en: the hamzah turned into an alif
+- id: tashil_hadhf_ya
+  ar: تسهيل الهمزة بين بين مع حذف الياء بعدها
+  en: the hamzah eased, the yāʾ after it dropped (اللائي)
+- id: tahqiq_hadhf_ya
+  ar: تحقيق الهمزة مع حذف الياء بعدها
+  en: the hamzah kept, the yāʾ after it dropped (اللائي)
 cases:
 - case: hamzah maftūḥah as fāʾ al-kalimah after a ḍammah (مؤجلا, مؤذن, المؤلفة, يؤلف, يؤاخذ, يؤخر)
   ruwat:
@@ -269,12 +275,20 @@ listed:
   - التى
   case: hamzah of اللائي
   ruwat:
+    ibn_wardan:
+    - tashil_hadhf_ya
+    ibn_jammaz:
+    - tashil_hadhf_ya
     ruways:
-    - tahqiq
+    - tahqiq_hadhf_ya
     rawh:
-    - tahqiq
+    - tahqiq_hadhf_ya
   cite:
   - idah 114
+  - idah 107
+  - idah 111
+  - idah 113
+  - budur 253
 - words:
   - واللائى ينسن
   case: hamzah of اللائي after the yāʾ is dropped

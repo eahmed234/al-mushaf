@@ -300,9 +300,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
   anchor: all
   places:
   - '14:22:36'
@@ -320,9 +325,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
   anchor: all
   places:
   - 6:80:8
@@ -342,10 +352,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 196
   - idah 179
   - idah 181
+  - idah 174
   anchor: all
   places:
   - 2:197:27
@@ -397,9 +412,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 196
   - idah 181
+  - idah 174
   anchor: all
   places:
   - 2:186:9
@@ -426,9 +446,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
   anchor: all
   places:
@@ -456,10 +481,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 179
   - idah 181
+  - idah 174
   anchor: all
   places:
   - '54:8:3'
@@ -480,10 +510,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 179
   - idah 181
+  - idah 174
   anchor: all
   places:
   - '54:6:3'
@@ -550,9 +585,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
   anchor: all
   places:
@@ -647,9 +687,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
   anchor: all
   places:
@@ -760,10 +805,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
   - idah 182
+  - idah 174
   note: Abū Jaʿfar keeps it because Qālūn does
   anchor: all
   places:
@@ -796,10 +846,15 @@ listed:
     - dropped
     idris:
     - dropped
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 193
   - wafi 194
   - idah 184
+  - idah 174
   note: 'Ḥamzah: kept in waṣl and waqf in the first (النمل) per wafi 193; wafi 194 says only "الإثبات"'
   anchor: all
   places:
@@ -939,8 +994,13 @@ listed:
     - kept_wasl
     susi:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
+  - idah 174
   anchor: all
   places:
   - '34:13:9'
@@ -963,9 +1023,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
   anchor: all
   places:
   - '22:25:16'
@@ -989,9 +1054,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 181
+  - idah 174
   anchor: all
   places:
   - '3:20:7'
@@ -1026,9 +1096,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 179
+  - idah 174
   anchor: some
   unanchored:
   - حتى توتون
@@ -1051,9 +1126,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 179
+  - idah 174
   anchor: some
   unanchored:
   - فَلَا تَسْتَلْن
@@ -1095,8 +1175,13 @@ listed:
     - kept_both
     duri_kisai:
     - kept_both
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 197
+  - idah 174
   anchor: all
   places:
   - 18:70:4
@@ -1216,9 +1301,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 197
   - idah 180
+  - idah 174
   anchor: all
   places:
   - 43:61:7

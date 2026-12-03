@@ -772,9 +772,15 @@ listed:
     - tashil
     hafs:
     - tashil
+    ibn_wardan:
+    - tashil_idkhal
+    ibn_jammaz:
+    - tashil_idkhal
   cite:
   - wafi 85
   - wafi 84
+  - idah 88
+  - budur 284
 - words:
   - أذهبتم
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
@@ -868,8 +874,22 @@ listed:
     - single_hamza
     duri_kisai:
     - single_hamza
+    ibn_wardan:
+    - single_hamza
+    ibn_jammaz:
+    - single_hamza
+    ruways:
+    - single_hamza
+    rawh:
+    - single_hamza
+    ishaq:
+    - single_hamza
+    idris:
+    - single_hamza
   cite:
   - wafi 86
+  - budur 66
+  - idah 40
 - words:
   - آمنتم
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)

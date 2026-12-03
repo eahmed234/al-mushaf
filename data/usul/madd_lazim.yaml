@@ -729,16 +729,52 @@ listed:
   - الم أحسب الناس
   case: madd letter in the openings' letters of three letters (لام, ميم, طسم, حم, كاف, صاد, ق, سين, نون)
   ruwat:
+    qalun:
+    - ishba
     warsh:
     - ishba
     - qasr
+    bazzi:
+    - ishba
+    qunbul:
+    - ishba
+    duri_abuamr:
+    - ishba
+    susi:
+    - ishba
+    hisham:
+    - ishba
+    ibn_dhakwan:
+    - ishba
+    shuba:
+    - ishba
+    hafs:
+    - ishba
+    khalaf_an_hamzah:
+    - ishba
+    khallad:
+    - ishba
+    abul_harith:
+    - ishba
+    duri_kisai:
+    - ishba
     ibn_wardan:
     - ishba
     ibn_jammaz:
     - ishba
+    ruways:
+    - ishba
+    rawh:
+    - ishba
+    ishaq:
+    - ishba
+    idris:
+    - ishba
   cite:
   - wafi 81
   - budur 244
+  - wafi 80
+  - idah 85
   why: the mīm after the hamzah's vowel is moved to it (al-ʿAnkabūt)
   anchor: all
   places:

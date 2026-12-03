@@ -261,9 +261,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
 - words:
   - هدان
   - وَقَدْ هَدَدْنِ
@@ -277,9 +282,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
 - words:
   - واتقون
   - واتقون يا أولي الألباب
@@ -296,10 +306,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 196
   - idah 179
   - idah 181
+  - idah 174
 - words:
   - كيدون
   - فكيدون
@@ -339,9 +354,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 196
   - idah 181
+  - idah 174
 - words:
   - الجوار
   - المناد
@@ -363,9 +383,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
 - words:
   - الداع
@@ -389,10 +414,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 179
   - idah 181
+  - idah 174
 - words:
   - يوم يدع الداع
   - يدع الداع
@@ -410,10 +440,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 179
   - idah 181
+  - idah 174
 - words:
   - إذا يسر
   - يسر
@@ -470,9 +505,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
 - words:
   - تتبعن
@@ -554,9 +594,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
+  - idah 174
   note: Abū Jaʿfar via Nāfiʿ (aṣl)
 - words:
   - دعاء
@@ -613,10 +658,15 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 194
   - idah 181
   - idah 182
+  - idah 174
   note: Abū Jaʿfar keeps it because Qālūn does
 - words:
   - أتمدونن بمال
@@ -643,10 +693,15 @@ listed:
     - dropped
     idris:
     - dropped
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 193
   - wafi 194
   - idah 184
+  - idah 174
   note: 'Ḥamzah: kept in waṣl and waqf in the first (النمل) per wafi 193; wafi 194 says only "الإثبات"'
 - words:
   - بالواد
@@ -769,8 +824,13 @@ listed:
     - kept_wasl
     susi:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
+  - idah 174
 - words:
   - والباد
   - الباد
@@ -790,9 +850,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 180
+  - idah 174
 - words:
   - المهتدي (الإسراء)
   - المهتدي (الكهف)
@@ -813,9 +878,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 181
+  - idah 174
 - words:
   - تؤتون موثقا
   - حتى توتون
@@ -834,9 +904,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 179
+  - idah 174
 - words:
   - فلا تسألن
   - فَلَا تَسْتَلْن
@@ -852,9 +927,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 195
   - idah 179
+  - idah 174
 - words:
   - فلا تسألني عن شيء
   case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
@@ -888,8 +968,13 @@ listed:
     - kept_both
     duri_kisai:
     - kept_both
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 197
+  - idah 174
 - words:
   - المتعال
   - الْمُتَعَالِ
@@ -972,9 +1057,14 @@ listed:
     - kept_wasl
     ibn_jammaz:
     - kept_wasl
+    ruways:
+    - kept_both
+    rawh:
+    - kept_both
   cite:
   - wafi 197
   - idah 180
+  - idah 174
 - words:
   - يهديني
   - فهو يهدين

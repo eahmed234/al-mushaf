@@ -227,6 +227,7 @@ def apply() -> list[str]:
     done += imala_round2()
     done += batch2_from_the_page()
     done += usul_debt_from_the_page()
+    done += twelve_from_the_page()
     return done
 
 
@@ -852,6 +853,38 @@ def usul_debt_from_the_page() -> list[str]:
          "cite": ["budur 203", "ghayth-1 182", "wafi 148"],
          "note": "20:131 ٱلدُّنۡيَا, a verse end in every count but the Kūfī: Warsh's ruʾūs taqlīl (both views)"},
     ]
+    # wafi 144-145: تلاها، طحاها (al-Shams), سجى (al-Ḍuḥā), دحاها (al-Nāziʿāt) are among the words al-Kisāʾī alone imāles (v. 13; v. 14
+    # «وأما ضحاها والضحى … فأمالاها» is the four both imāle); budur 344 «وأمالها كلها حمزة وخلف إلا تلاها وطحاها فلهما فيهما الفتح», budur
+    # 336 «إلا دعاها فلا يميلها إلا الكسائي». So Ḥamzah's two and Khalaf al-ʿĀshir (as Ḥamzah, idah 40; budur 344 names him) open them,
+    # though they are ruʾūs al-āy (ghayth-1 182: Ḥamzah and al-Kisāʾī «لا يخرجان عن أصولهما»). Warsh at سجى: the ruʾūs taqlīl, one wajh
+    # (wafi 148); at the three with ها his fatḥ and taqlīl. Placed first so it is the entry these places read (the Kisāʾī list also
+    # names 93:2 with Warsh's fatḥ and taqlīl for al-Kisāʾī's words elsewhere)
+    t["listed"] = [x for x in t["listed"] if not x.get("kisai_ruus")]
+    hz = {r: ["fath"] for r in ("khalaf_an_hamzah", "khallad", "ishaq", "idris")}
+    kis = {"abul_harith": ["imala"], "duri_kisai": ["imala"]}
+    t["listed"][:0] = [
+        {"words": ["سجى"], "case": ras, "kisai_ruus": True, "ruwat": {**hz, **kis, "warsh": ["taqlil"],
+                                                                        "duri_abuamr": ["taqlil"], "susi": ["taqlil"]},
+         "cite": ["wafi 144", "wafi 145", "wafi 148", "wafi 149", "budur 344"], "note": "93:2: al-Kisāʾī alone of the two imāles"},
+        {"words": ["تلاها", "طحاها", "دحاها"], "case": RAS_AY_HA_CASE, "kisai_ruus": True,
+         "ruwat": {**hz, **kis, "warsh": ["fath", "taqlil"], "duri_abuamr": ["taqlil"], "susi": ["taqlil"]},
+         "cite": ["wafi 144", "wafi 145", "wafi 148", "wafi 149", "budur 336", "budur 344"],
+         "note": "91:2, 91:6, 79:30: al-Kisāʾī alone of the two imāles"},
+    ]
+    # wafi 146-147: «وأمال حمزة وحده راء تراء مع الألف بعدها في سورة الشعراء في الحالين، وعند الوقف على تراءى يميل حمزة والكسائي الهمزة
+    # مع الألف التي بعدها»: in waṣl (the alif dropped before ٱلۡجَمۡعَانِ) only Ḥamzah's rāʾ; al-Kisāʾī's is the stop's (budur 232)
+    x = listed(t, lambda x: x["words"] == ["تراءى"])[0]
+    x["ruwat"].update({"khalaf_an_hamzah": ["imala"], "khallad": ["imala"], "ishaq": ["imala"], "idris": ["imala"],
+                       "abul_harith": ["fath"], "duri_kisai": ["fath"]})
+    x["note"] = "26:61, read in waṣl: Ḥamzah's imālah of the rāʾ (the engine dots the rāʾ); al-Kisāʾī's hamzah and alif at a stop only"
+    cite(x, "budur 232")
+    # wafi 260: «وخلف فيهما مع مضمر مصيب … ابن ذكوان اختلف عنه في إمالة الراء والهمزة إذا كان الحرف الذى بعد الفعل ضميراً فروى عنه
+    # إمالتهما وروى عنه فتحهما»: a case of its own (رأى with a pronoun), the moving-letter case's rows with Ibn Dhakwān's khulf
+    if not any(str(c.get("case", "")).startswith("رأى with an attached pronoun") for c in t["cases"]):
+        base = next(c for c in t["cases"] if str(c.get("case", "")).startswith("رأى before a moving"))
+        rw = copy.deepcopy(base["ruwat"])
+        rw["ibn_dhakwan"] = {"wujuh": ["imala_both", "fath"], "cite": ["wafi 260"]}
+        t["cases"].append({"case": "رأى with an attached pronoun (رَءَاكَ، رَءَاهُ، رَءَاهَا), before a moving letter or not", "ruwat": rw})
     note = ("وإله موسى 20:88 (budur 207, ghayth-1 182): a verse end only for the Makkī and the Madanī awwal; on the stronger view (Madanī "
             "akhīr) Warsh keeps his fatḥ and taqlīl, on the Madanī awwal his taqlīl alone: the data has his two wujūh, fatḥ first")
     if note not in (t.get("notes") or []):
@@ -874,6 +907,15 @@ def usul_debt_from_the_page() -> list[str]:
     x["ruwat"] = {r: (["opened"] if r in ("qalun", "warsh", "hisham", "ibn_dhakwan") else ["sukun"]) for r in RUWAT[:14]}
     cite(x, "wafi 188")
     save("ya_idafa", t)
+    # wafi 80-81: «الم الله … يجوز وجهان المد المشبع نظراً للأصل، والقصر نظراً لعروض حركة الميم … جائزان لكل القراء ومثل ذلك الم أحسب
+    # الناس … فى مذهب ورش لأنه ينقل»: at 29:1 the two wujūh are Warsh's (his naql moves the mīm); every other rāwī keeps the mīm sākin
+    # and its madd mushbaʿ (wafi 80 «يجب مد حرف المد لأجل الساكن اللازم مداً مشبعاً لجميع القراء»; idah 85 the Durrah three «كأصولهم في
+    # المد اللازم بجميع أنواعه»), so the entry names the twenty
+    t = load("madd_lazim")
+    x = listed(t, lambda x: x["words"] == ["الم أحسب الناس"])[0]
+    x["ruwat"] = {r: (["ishba", "qasr"] if r == "warsh" else ["ishba"]) for r in RUWAT}
+    cite(x, "wafi 80", "idah 85")
+    save("madd_lazim", t)
     # wafi 85: أعجمي in Fuṣṣilat: Shuʿbah, Ḥamzah, al-Kisāʾī taḥqīq, Hishām drops the first, «قراءة الباقين بتحقيق الأولى وتسهيل
     # الثانية بين بين»: Ḥafṣ is among «الباقين» (his spine ءَا۬عۡجَمِيّٞ), so the entry names him too
     t = load("hamzatayn")
@@ -904,6 +946,67 @@ def usul_debt_from_the_page() -> list[str]:
     save("ya_zaida", t)
     return ["imala: the ruʾūs al-āy with ها (wafi 148-149)", "silah_ha: فيه مهانا for every rāwī (wafi 68)",
             "ya_zaida: al-Sūsī's فبشر عباد, ḥadhf first (wafi 197)"]
+
+
+def twelve_from_the_page() -> list[str]:
+    """The twelve ruwāt KFGQPC does not print, at the rules and entries the uṣūl debt added (audit of 2026-12-02; reports
+    build/usul_debt_twelve_imala.md and build/usul_debt_twelve_yaat.md, each line with its page)."""
+    # idah 174: «فيعقوب من الروايتين يثبت في الحالين جميع الياءات التي أوردها الإمام الشاطبي في الحرز»: every Ḥirz zāʾidah entry that
+    # does not name Ruways and Rawḥ (their own departures are named where they differ: يتق, عباد …) gives them kept_both (the engine
+    # reads an unnamed rāwī as dropped). Not يهديني (28:22), a yāʾ of the rasm.
+    t = load("ya_zaida")
+    for x in t.get("listed") or []:
+        if x.get("words") == ["يهديني", "فهو يهدين"] or not any(str(c).startswith("wafi") for c in x.get("cite") or []):
+            continue
+        rw = x.setdefault("ruwat", {})
+        if "ruways" not in rw and "rawh" not in rw:
+            rw["ruways"], rw["rawh"] = ["kept_both"], ["kept_both"]
+            cite(x, "idah 174")
+    save("ya_zaida", t)
+    # اللائي (33:4, 58:2, 65:4 ×2): idah 111-113 Abū Jaʿfar «وسهلا … مع اللاء» the hamzah between hamzah and yāʾ in waṣl, the yāʾ
+    # dropped (budur 253 «وقرأ ورش وأبو جعفر بتسهيل الهمزة … وصلا»); idah 114 Yaʿqūb keeps the hamzah, the yāʾ dropped. The stop
+    # (hamz_waqf): Ḥamzah's two «تسهيل الهمزة مع المد والقصر» (budur 253; wafi 114: a medial hamzah after an alif), Hishām the hamzah
+    # and the sākin yāʾ «وصلا ووقفا» (wafi 342). The madd before a changed hamzah (madd_hamz_mughayyar) is Abū Jaʿfar's only: the
+    # others keep the hamzah and read their muttaṣil (budur 253 «وهم على أصولهم في المد»; idah 114, 121).
+    t = load("hamz_mufrad")
+    vocab(t, "tashil_hadhf_ya", "تسهيل الهمزة بين بين مع حذف الياء بعدها", "the hamzah eased, the yāʾ after it dropped (اللائي)")
+    vocab(t, "tahqiq_hadhf_ya", "تحقيق الهمزة مع حذف الياء بعدها", "the hamzah kept, the yāʾ after it dropped (اللائي)")
+    x = listed(t, lambda x: x["words"] == ["التى"])[0]
+    x["ruwat"] = {"ibn_wardan": ["tashil_hadhf_ya"], "ibn_jammaz": ["tashil_hadhf_ya"], "ruways": ["tahqiq_hadhf_ya"],
+                  "rawh": ["tahqiq_hadhf_ya"]}
+    cite(x, "idah 107", "idah 111", "idah 113", "budur 253")
+    save("hamz_mufrad", t)
+    t = load("hamz_waqf")
+    vocab(t, "tashil_madd", "تسهيل الهمزة مع المد", "the hamzah eased, with madd")
+    vocab(t, "tashil_qasr", "تسهيل الهمزة مع القصر", "the hamzah eased, with qaṣr")
+    x = listed(t, lambda x: x["words"] == ["التى"])[0]
+    x["ruwat"].update({"khalaf_an_hamzah": ["tashil_madd", "tashil_qasr"], "khallad": ["tashil_madd", "tashil_qasr"],
+                       "hisham": ["tahqiq"]})
+    x["note"] = "a medial hamzah after an alif at the stop; the engine reads the stop's tables only for a word-final hamzah (not applied)"
+    cite(x, "budur 253", "wafi 114", "wafi 342")
+    save("hamz_waqf", t)
+    t = load("madd_hamz_mughayyar")
+    note = ("the case «words Abū Jaʿfar changes» gives qaṣr to the others by the table's convention; they keep the hamzah and read "
+            "their own muttaṣil there (budur 253 «وهم على أصولهم في المد»; idah 114, 121): the row has effect only for Abū Jaʿfar")
+    if note not in (t.get("notes") or []):
+        t.setdefault("notes", []).append(note)
+    save("madd_hamz_mughayyar", t)
+    # أن يؤتى أحد 3:73: «قرأ المكى بزيادة همزة قبل أن على الاستفهام … وقرأ الباقون بهمزة واحدة على الخبر» (budur 66; wafi 86 for
+    # the seven; al-Īḍāḥ silent, so the Durrah three as their aṣl, idah 40-43): the entry named the fourteen only, and the case row
+    # had given Yaʿqūb and Khalaf two hamzahs (and, once the engine knew tashil_idkhal, Abū Jaʿfar too)
+    t = load("hamzatayn")
+    x = listed(t, lambda x: x["words"] == ["أن يؤتى أحد"])[0]
+    x["ruwat"].update({r: ["single_hamza"] for r in ("ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris")})
+    cite(x, "budur 66", "idah 40")
+    save("hamzatayn", t)
+    # أعجمي 41:44: Abū Jaʿfar «يسهل الثانية مطلقا، ويدخل بينهما ألفا» (idah 88; budur 284)
+    t = load("hamzatayn")
+    vocab(t, "tashil_idkhal", "تسهيل الثانية مع الإدخال", "the second hamzah eased, with an alif between")
+    x = listed(t, lambda x: x["words"] == ["أعجمي"])[0]
+    x["ruwat"].update({"ibn_wardan": ["tashil_idkhal"], "ibn_jammaz": ["tashil_idkhal"]})
+    cite(x, "idah 88", "budur 284")
+    save("hamzatayn", t)
+    return ["ya_zaida: Yaʿqūb keeps the Ḥirz zawāʾid (idah 174)", "اللائي for the Durrah (idah 111-114)", "أعجمي Abū Jaʿfar (idah 88)"]
 
 
 def record():

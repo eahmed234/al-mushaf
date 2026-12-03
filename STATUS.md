@@ -105,6 +105,9 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   `wanted` (two in 1-6, both a change in the neighbouring word). The validator (`pipeline.farsh_text`) rejects a null text, a
   feature outside the set or on a letter the text lacks, a feature on the base, two groups with the same text and feature;
   the writer's prompt says the same.
+- **فبشر عباد 39:17 for al-Sūsī: ḥadhf first (Eisa, 2026-12-02).** The yāʾ dropped in both states is the default, the verse's open yāʾ in
+  waṣl (sākin at a stop) the option (wafi 197: «ذكر السيد هاشم أن فتح الياء للسوسى وصلا وسكونها وقفاً ليس من طريق الحرز، بل طريقه
+  الحذف في الحالين»); data/usul/ya_zaida.yaml's entry reads `susi: [dropped, kept_both]`.
 - **التوراة for Qālūn: fatḥ first (Eisa, 2026-12-02).** Fatḥ is the default, taqlīl the option (wafi 230's order; budur 60 has the other order). data/usul/imala.yaml's listed entry already reads `qalun: [fath, taqlil]`.
 - **نعما: ikhtilās first (Eisa, 2026-12-01).** At 2:271:4 and 4:58:18 the default wajh of Qālūn, al-Dūrī, al-Sūsī and
   Shuʿbah is the ikhtilās of the ʿayn's kasrah, the iskān the other (wafi 227: the verse gives «وإخفاء كسر العين», the iskān is
@@ -157,6 +160,48 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **After cc10dfa: the uṣūl debt's leftovers closed (2026-12-02, uncommitted for the auditor).** Verse counts left alone (a separate
+  session builds per-count verse ends and redoes `ras_ay_count` and the 20:88 note).
+  - **The twelve ruwāt KFGQPC does not print** (Hishām, Ibn Dhakwān, Ḥamzah's two, al-Kisāʾī's two, the Durrah six), at every rule and
+    entry of cc10dfa: two Sonnet readers, each line against its page (terms pages first: wafi 23, idah 40-43, budur 11), reports
+    `build/usul_debt_twelve_imala.md` (180 lines: confirmed 161, corrected 9 = 2 findings, not stated 10) and
+    `build/usul_debt_twelve_yaat.md` (444 lines: confirmed 372, corrected 29, not stated 43; of the corrected, the "md only" lines were
+    the brief's display of a case row the engine does not read). Each correction applied was re-read here on its page:
+    1. **تلاها، طحاها، سجى، دحاها** (91:2, 91:6, 93:2, 79:30) are al-Kisāʾī's alone (wafi 144 v. 13, wafi 145; budur 336, 344 «إلا تلاها
+       وطحاها فلهما فيهما الفتح»): **Khalaf, Khallād, Isḥāq, Idrīs fatḥ** (were imālah through the ruʾūs case); al-Kisāʾī's two imālah;
+       Warsh at سجى his ruʾūs taqlīl (the Kisāʾī-list entry had given him fatḥ and taqlīl there). 16 readings.
+    2. **رأى with a pronoun** (رَءَاكَ، رَءَاهُ…): new case, Ibn Dhakwān **imālah of both, or fatḥ** (wafi 260 «وخلف فيهما مع مضمر»); the
+       others as before a moving letter.
+    3. **تراءى 26:61 in waṣl:** Ḥamzah's imālah of the rāʾ (wafi 146; Khalaf, Khallād, Isḥāq, Idrīs); al-Kisāʾī's imālah of the hamzah is the
+       stop's (wafi 147; budur 232): **Abū l-Ḥārith and al-Dūrī ʿan al-Kisāʾī fatḥ in waṣl** (were imālah of the hamzah).
+    4. **Yaʿqūb keeps every Ḥirz zāʾidah in both states** (idah 174 «فيعقوب من الروايتين يثبت في الحالين جميع الياءات التي أوردها الإمام
+       الشاطبي في الحرز»): every wafi-cited ya_zaida entry that did not name Ruways and Rawḥ now gives them kept_both (the engine had read an
+       unnamed rāwī as dropped). **This changes built sūrahs** (deliberate, from the page): Ruways and Rawḥ gain the yāʾ at 2:186:9, 2:186:11,
+       2:197:27, 3:20:8, 3:175:8, 5:44:27, 6:80:8, 11:46:12, 11:105:2 (18 words), and at every such place in 12-114 (الجوار، المناد،
+       يهدين … budur 194, 287, 303 agree).
+    5. **اللائي** (33:4, 58:2, 65:4 ×2): Abū Jaʿfar the hamzah eased in waṣl, the yāʾ dropped (idah 107 v. 34, 111-113; budur 253); Yaʿqūb
+       the hamzah kept, the yāʾ dropped (idah 114): new wujūh `tashil_hadhf_ya`, `tahqiq_hadhf_ya`. At the stop (hamz_waqf, table only:
+       the engine reads the stop's table for a final hamzah only): Ḥamzah's two tas-hīl with madd or qaṣr (budur 253, wafi 114), Hishām
+       the hamzah (wafi 342). madd_hamz_mughayyar: a note that its qaṣr is Abū Jaʿfar's only (budur 253, idah 114, 121).
+    6. **أأعجمي 41:44:** Abū Jaʿfar tas-hīl with idkhāl (idah 88; budur 284).
+    7. **أن يؤتى أحد 3:73** (found by the guard, a pre-existing error in a built sūrah): only Ibn Kathīr reads the istifhām, «وقرأ الباقون
+       بهمزة واحدة على الخبر» (budur 66; wafi 86); al-Īḍāḥ is silent, so the Durrah three as their aṣl (idah 40): **Ruways, Rawḥ, Isḥāq,
+       Idrīs read أَن** (the case row had given them two hamzahs).
+    8. أرجئه's entry had reached أَرۡجَآئِهَآ 69:17 (Abū Jaʿfar's ibdāl there, on no page): pinned to its words' places.
+    Confirmed as the data has it: all 13 yāʾāt al-iḍāfah entries for the twelve (al-Īḍāḥ has no per-sūrah iḍāfah list: the general rule,
+    idah 161-169), يس والقرآن, فيه مهانا, the ruʾūs cases otherwise, the imālah bullets. "Not stated" lines (53) are Isḥāq / Idrīs following
+    Ḥamzah (idah 40, 43) and the Durrah where al-Īḍāḥ is silent: the data follows the stated aṣl rule.
+  - **Yāʾāt lists, page by page** (Sonnet reader, build/usul_debt_yaat/c.json): al-Wāfī's farsh ends of the 70 search-only sūrahs have no
+    iḍāfah or zawāʾid line (pages listed per sūrah; p. 370 «وليس في سورة الجمعة شيء من الفرش»); al-Īḍāḥ's farsh (pp. 274-395) has no
+    per-sūrah yāʾ list at all (its yāʾāt are uṣūl, pp. 159-186). No new item.
+  - **الٓمٓ before a ḥarakah not its own** (wafi 80-81): new engine category `madd_lazim_haraka` (a length feature, ishbāʿ / qaṣr), on
+    data/usul/madd_lazim.yaml case 3 and its listed entry: **3:1-2 الٓمٓ ٱللَّهُ: both wujūh for all twenty** («جائزان لكل القراء»; the
+    table had the row, the engine applied nothing: a rules-only change at 3:1:1 for every rāwī, no text); **29:1-2 for Warsh** after his
+    naql, the others ishbāʿ (wafi 80 «لجميع القراء»; idah 85 the Durrah three «كأصولهم في المد اللازم»).
+  - **Checks:** checks.api 1-11 open 0; `checks.usul_debt` open 0, unread 112 (63 s); tests 295 OK; guard 1 against HEAD (cc10dfa):
+    22 words change their text in 1-11, each above (Ruways and Rawḥ's 18 zawāʾid, idah 174; Ruways, Rawḥ, Isḥāq, Idrīs at 3:73, budur 66),
+    and 3:1:1 gains the madd_lazim_haraka rule for all twenty (rules only); nothing else (build/usul_guard/frozen_1-11.md); guard 3 0.
 
 - **The uṣūl debt of 12-114 closed before batch 3 (2026-12-02, uncommitted for the auditor; Eisa's decision: finish the uṣūl for all
   114 sūrahs, then batches treat them as frozen).**
@@ -255,8 +300,8 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
     ـها case; per-sūrah yāʾāt by the case rows); no reading for them was read anew beyond that. The yāʾāt lists of sūrahs with none found
     (13, 16, 24, 30-33, 35, 42, 45, 47-57, 60, 62-66, 68-70, 73-88, 90-108, 110-114) were located by search, not page by page; KFGQPC shows
     no open yāʾ in them for its eight.
-  - **Question for Eisa:** **al-Sūsī's فبشر عباد** 39:17: ḥadhf default, the verse's open yāʾ the option (wafi 197) — confirm. (The
-    count of the ruʾūs, جاء آل and أأعجمي were settled from the pages at the audit, above.)
+  - **Questions:** none left: al-Sūsī's فبشر عباد was ruled by Eisa (Decisions); the count of the ruʾūs, جاء آل and أأعجمي were settled
+    from the pages at the audit, above.
   - **Left:** the mīm's madd / qaṣr after Warsh's naql at الٓمٓ أَحَسِبَ (wafi 81) is not modelled; the Madanī awwal view at 20:88 is a note
     (a narrower set of Warsh's wujūh, not a new text); the ishbāʿ of جاء آل is written with a maddah (no print to check it against).
   - **Checks:** `checks.usul_debt` 12-114 open 0; checks.api 1-11 open 0; guard 1 (frozen 1-11 against HEAD) 0 words changed; guard 3 0 of
@@ -709,6 +754,12 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
   - No Sonnet readers or writers; cost: this session's own tokens only.
 
 ## Waits on Eisa
+
+- **From the uṣūl debt's twelve-ruwāt audit (2026-12-02):** (1) **آتيك 27:39, 27:40**: wafi 154 gives the imālah to Khallād alone (the
+  data); budur 237 «لخلف عن حمزة وفى اختياره ولخلاد بخلف عنه» gives it to Khalaf and Khalaf al-ʿĀshir and a khulf to Khallād. (2) **Abū
+  Jaʿfar's sakt on الٓمٓ (3:1-2)** with the mīm's two wujūh before ٱللَّهُ: al-Īḍāḥ does not say whether his sakt leaves the mīm sākin
+  (the data gives him both wujūh with his sakt). (3) **ءأمنتم 67:16 for Yaʿqūb**: budur 324 «والباقون بتحقيقهما» against idah 88 and
+  budur 284 (tas-hīl); the data follows idah 88.
 
 - **From sūrahs 7-9 (2026-12-02)**: **7:169 تعقلون** Yaʿqūb: idah 245 gives him the tāʾ "في الأعراف [١٦٩]"; v2 p285 fn 1 the yāʾ (data follows idah 245).
   Judgement calls to look at: **7:49 لا خوف عليكم** for Yaʿqūb — idah 194 quotes "لا خوف عليهم حيث وقع"; the data takes every

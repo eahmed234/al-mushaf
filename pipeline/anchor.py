@@ -93,7 +93,9 @@ PINS: dict[tuple[str, str], dict] = {
                                         # usul debt: the entry's تؤوي، تؤويه، فأووا in their muṣḥaf spellings (33:51, 70:13, 18:16)
                                         "وتـۡٔوي", "تـۡٔويه", "فأۡوۥا", "فأوۥا"]},
     # usul debt: al-Sūsī's نبئ «نبئ عبادي» (15:49), the imperative among the words he keeps hamzah in (wafi 100-101), spelt bare
-    ("ibdal_sakin", "هيء"): {"also": ["نبئ"]},
+    # (the twelve's audit: أرجئه had reached أَرۡجَآئِهَآ 69:17, a mutaḥarrik hamzah: the places are the entry's words, idah 101-106)
+    ("ibdal_sakin", "هيء"): {"slots": ["2:33:3", "2:91:24", "3:112:28", "3:181:16", "4:155:8", "5:20:13", "12:36:22", "15:49:1",
+                                       "15:51:1", "17:14:1", "18:10:12", "54:28:1", "96:1:1", "96:3:1"]},
     # wafi 147: «ونأى بجانبه فى الإسراء وفصلت … وشعبة فى الإسراء» (17:83, 41:51); the entry was placed nowhere
     ("imala", "ونأى"): {"slots": ["17:83:6", "41:51:6"]},
     ("ibdal_sakin", "تسؤ"): {"also": ["تسؤهم", "تسؤكم"]},
@@ -187,6 +189,8 @@ PINS: dict[tuple[str, str], dict] = {
     # idah 133-134 «يس والقرآن» (36:1-2); idah 113-114 اللائي (al-Aḥzāb 4, al-Mujādilah 2, al-Ṭalāq 4 twice)
     ("imala", "تراءى"): {"slots": ["26:61:2"]},
     ("hamzatayn_kalimatayn_muttafiq", "جاء آل"): {"slots": ["15:61:2", "15:61:3", "54:41:2", "54:41:3"]},  # wafi 94
+    ("imala", "سجى"): {"slots": ["93:2:3"]},  # wafi 144-145, budur 344
+    ("imala", "تلاها"): {"slots": ["91:2:3", "91:6:3", "79:30:4"]},  # wafi 144-145, budur 336, 344
     ("imala", "من طغى"): {"slots": ["79:37:3"]},  # the ruʾūs count (budur 337, ghayth-1 182)
     ("imala", "زهرة الحياة الدنيا"): {"slots": ["20:131:12"]},
     ("imala", "إناه"): {"slots": ["33:53:16"]},

@@ -2241,7 +2241,190 @@ cases:
       cite:
       - idah 40
       via: asl
+- case: رأى with an attached pronoun (رَءَاكَ، رَءَاهُ، رَءَاهَا), before a moving letter or not
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    warsh:
+      wujuh:
+      - taqlil_both
+      cite:
+      - wafi 260
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    duri_abuamr:
+      wujuh:
+      - imala_hamza
+      cite:
+      - wafi 260
+    susi:
+      wujuh:
+      - imala_hamza
+      cite:
+      - wafi 260
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    ibn_dhakwan:
+      wujuh:
+      - imala_both
+      - fath
+      cite:
+      - wafi 260
+    shuba:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 260
+    khalaf_an_hamzah:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    khallad:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    abul_harith:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    duri_kisai:
+      wujuh:
+      - imala_both
+      cite:
+      - wafi 260
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 143
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala_both
+      cite:
+      - idah 40
+      via: asl
+    idris:
+      wujuh:
+      - imala_both
+      cite:
+      - idah 40
+      via: asl
 listed:
+- words:
+  - سجى
+  case: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة المعارج), yāʾ and
+    wāw'
+  kisai_ruus: true
+  ruwat:
+    khalaf_an_hamzah:
+    - fath
+    khallad:
+    - fath
+    ishaq:
+    - fath
+    idris:
+    - fath
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    warsh:
+    - taqlil
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+  cite:
+  - wafi 144
+  - wafi 145
+  - wafi 148
+  - wafi 149
+  - budur 344
+  note: '93:2: al-Kisāʾī alone of the two imāles'
+  anchor: all
+  places:
+  - '93:2:3'
+- words:
+  - تلاها
+  - طحاها
+  - دحاها
+  case: 'imala_ras_ay_ha: a verse-end alif of the eleven sūrahs with the feminine pronoun ها after it (دحاها، سواها، مرعاها، ضحاها، تلاها), not
+    after a rāʾ'
+  kisai_ruus: true
+  ruwat:
+    khalaf_an_hamzah:
+    - fath
+    khallad:
+    - fath
+    ishaq:
+    - fath
+    idris:
+    - fath
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    warsh:
+    - fath
+    - taqlil
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+  cite:
+  - wafi 144
+  - wafi 145
+  - wafi 148
+  - wafi 149
+  - budur 336
+  - budur 344
+  note: '91:2, 91:6, 79:30: al-Kisāʾī alone of the two imāles'
+  anchor: all
+  places:
+  - '79:30:4'
+  - '91:2:3'
+  - '91:6:3'
 - words:
   - مرضات
   - الربا
@@ -3944,17 +4127,22 @@ listed:
     khallad:
     - imala
     abul_harith:
-    - imala
+    - fath
     duri_kisai:
-    - imala
+    - fath
     warsh:
     - fath
     - taqlil
-  note: Ḥamzah alone also imāles the rāʾ (al-Shuʿarāʾ); not تراءت الفئتان
+    ishaq:
+    - imala
+    idris:
+    - imala
+  note: '26:61, read in waṣl: Ḥamzah''s imālah of the rāʾ (the engine dots the rāʾ); al-Kisāʾī''s hamzah and alif at a stop only'
   cite:
   - wafi 146
   - wafi 147
   - wafi 148
+  - budur 232
   anchor: all
   places:
   - 26:61:2

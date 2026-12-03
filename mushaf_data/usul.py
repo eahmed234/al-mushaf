@@ -58,6 +58,10 @@ FEATURE_ONLY = {
     # stored as a feature of the reading, the text unchanged (no written ḍamm of a tanwīn); checks.api reads it from the vowel
     # KFGQPC prints on the next word's alif (اُ۟نظُرۡ)
     "iltiqa_sakinayn_tanwin": ["kasr", "damm"],
+    # the mīm of الٓمٓ moved by a ḥarakah that is not its own: before the name Allāh in waṣl (3:1-2, for every qāriʾ) and before
+    # أَحَسِبَ 29:2 by Warsh's naql: «المد المشبع نظراً للأصل، والقصر نظراً لعروض حركة الميم … ومثل ذلك الم أحسب الناس … فى مذهب
+    # ورش» (wafi 80-81); data/usul/madd_lazim.yaml case 3 and its listed entry (usul debt)
+    "madd_lazim_haraka": ["ishba", "qasr"],
 }
 
 
@@ -554,6 +558,9 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         # أدرى wherever and however it comes (wafi 285: «حيث ورد وكيف نزل», ولا أدراكم and وما أدراك its examples)
         if re.match("^[وف]?ل?(?:ا|أ)دري(?:كم|ك|كما)$", _plain(w)) and any(c[0] == "\u0631" for c in cls):
             out.append(Occ("imala_adra", wid, nid))
+        # الٓمٓ before ٱللَّهُ (3:1) or أَحَسِبَ (29:1): the mīm's madd before a ḥarakah not its own (wafi 80-81)
+        if _plain(w) == "الم" and nw and _plain(nw) in ("\u0627\u0644\u0644\u0647", "\u0627\u062d\u0633\u0628", "\u0623\u062d\u0633\u0628"):
+            out.append(Occ("madd_lazim_haraka", wid, nid))
         # the fawātiḥ الر / المر: the alif of the rāʾ's name (wafi 284)
         if _plain(w) in ("الر", "المر"):
             out.append(Occ("imala_fawatih_ra", wid, nid))
@@ -706,8 +713,8 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         # the past verb رَءَا (wafi 259-260): before a moving letter or, in waṣl, a sākin
         if re.fullmatch("[وف]?رءا(?:[كه]|ها|هم|ك)?", _plain(w).replace("ي", "ا")) and cls[0][0] in "روف" and nw:
             # (with a pronoun, رَءَاكَ ٱلَّذِينَ 21:36, the alif is before the pronoun's letter, a moving one: not the sākin case; usul debt)
-            out.append(Occ("imala_raa_sakin" if nw.startswith("\u0671") and not re.search("(?:ك|ه|ها|هم)$", _plain(w)) else "imala_raa",
-                           wid, nid))
+            pron = bool(re.search("(?:ك|ه|ها|هم)$", _plain(w)))  # رَءَاكَ، رَءَاهُ: wafi 260's «مع مضمر» (Ibn Dhakwān's khulf)
+            out.append(Occ("imala_raa_pronoun" if pron else "imala_raa_sakin" if nw.startswith("\u0671") else "imala_raa", wid, nid))
         # sakt on شَيۡء (wafi 105-106) and līn before a hamzah (شَيۡءٍ, سَوۡءَةَ)
         sk_letters = "".join(c[0] for c in cls)
         if sk_letters.startswith("\u0634\u064a") and len(cls) >= 3 and SUKUN in cls[1] and \
@@ -785,7 +792,8 @@ WUJUH = {
     "imala_fiil": ["fath", "imala"],
     "imala_duri_kisai": ["fath", "imala"],
     "imala_tawrah": ["fath", "taqlil", "imala"],
-    "imala_raa": ["fath", "imala_both", "imala_hamza", "imala_rah", "taqlil_both"],        # رأى (wafi 259-260)
+    "imala_raa": ["fath", "imala_both", "imala_hamza", "imala_rah", "taqlil_both"],
+    "imala_raa_pronoun": ["fath", "imala_both", "imala_hamza", "imala_rah", "taqlil_both"],  # wafi 260 «مع مضمر»        # رأى (wafi 259-260)
     "imala_raa_sakin": ["fath", "imala_both", "imala_hamza", "imala_rah", "taqlil_both"],
     "idgham_saghir_word": ["izhar", "idgham"],
     # a yāʾ zāʾidah at the ya_zaida table's listed places: dropped (Ḥafṣ's text), kept in waṣl (a small yāʾ after the kasrah),
@@ -793,12 +801,13 @@ WUJUH = {
     "ya_zaida_listed": ["dropped", "kept_wasl", "kept_both", "kept_waqf"],
     "imala_listed": ["fath", "taqlil", "imala"],
     # the hamzatayn table's listed words where Ḥafṣ has one hamzah (ءَامَنتُم، أَن يُؤۡتَىٰٓ): his single hamzah, or two
-    "hamzatayn_listed": ["single_hamza", "tahqiq", "tashil", "ibdal_ula_waw", "ibdal"],  # the imālah table's listed dhawāt al-yāʾ words no detector finds
+    "hamzatayn_listed": ["single_hamza", "tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"],  # the imālah table's listed dhawāt al-yāʾ words no detector finds
     # hamz_mufrad (data/usul/hamz_mufrad.yaml): the maftūḥah fāʾ after a ḍammah (case 0, wafi 99), and the listed words
     "hamz_mufrad_fa_damm": ["tahqiq", "ibdal_waw"],
     # (no ibdal_waw here: the case-0 row, Warsh's and Abū Jaʿfar's wāw, is hamz_mufrad_fa_damm's; a rāwī the entry doesn't
     # name reads the listed word with taḥqīq)
-    "hamz_mufrad_listed": ["tahqiq", "ibdal_ya", "ibdal_ya_maftuha", "ibdal", "ibdal_ya_idgham", "hadhf_tashdid_zay"],
+    "hamz_mufrad_listed": ["tahqiq", "ibdal_ya", "ibdal_ya_maftuha", "ibdal", "ibdal_ya_idgham", "hadhf_tashdid_zay",
+                           "tashil_hadhf_ya", "tahqiq_hadhf_ya"],
     # the hāʾ between two mutaḥarriks at silah_ha's listed words (يؤده …, أرجه): the table's wujūh
     "silah_ha_listed": ["silah", "none", "sukun", "kasr_ha", "hamz_damm_qasr", "hamz_damm_silah", "hamz_kasr_qasr",
                         "nohamz_kasr_qasr", "nohamz_kasr_silah", "nohamz_silah", "nohamz_sukun"],
@@ -827,6 +836,10 @@ def _imala(cat: str, cls: list[str], at: int | None = None) -> list[str]:
     def dot(k):  # (Ḥafṣ's own imālah sign U+06EA, مَجۡر۪ىٰهَا 11:41, is the same imālah: replaced, not doubled; batch 2)
         cls[k] = cls[k][0] + "".join(m for m in cls[k][1:] if m not in (FATHA, "\u06ea")) + IMALA
 
+    if cat == "imala_listed" and re.fullmatch("[وف]?\u062a\u0631\u0627?\u0621\u0627", _plain("".join(cls))):
+        # تَرَٰٓءَا 26:61 in waṣl: Ḥamzah's imālah of the rāʾ with the alif after it (wafi 146; the hamzah's is the stop's, wafi 147)
+        dot(next(k for k, c in enumerate(cls) if c[0] == "\u0631"))
+        return cls
     if cat == "imala_listed":  # the word's last alif (or dagger or ى) before any pronoun: its letter before takes the dot
         body = len(cls)
         while body > 1 and _PRONOUN.match("".join(c[0] for c in cls[body - 1:] if c[0] not in (SMALL_WAW, SMALL_YEH))):
@@ -1003,15 +1016,24 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                 k = next((k for k, c in enumerate(cls) if k and c[0] == "\u0624" and FATHA in c), None)
                 if k is not None:
                     cls[k] = "\u0648" + cls[k][1:]
+            elif o.cat == "hamz_mufrad_listed" and wj in ("tashil_hadhf_ya", "tahqiq_hadhf_ya"):
+                # اللائي (idah 111-114): the yāʾ after the hamzah dropped; Abū Jaʿfar eases the hamzah in waṣl (the standalone dot with
+                # its kasrah), Yaʿqūb keeps it (usul debt, the twelve's audit)
+                k = max(i for i, c in enumerate(cls) if c[0] == "\u0640" or "\u0654" in c or c[0] in "\u0621\u0626")
+                if wj == "tashil_hadhf_ya":
+                    cls[k] = "\u0640" + KASRA + TASHIL
+                cls = cls[:k + 1] + [c for c in cls[k + 1:] if c[0] not in "\u064a\u0649"]
             elif o.cat == "hamz_mufrad_listed" and wj not in (None, "tahqiq"):
                 cls = _hamz_mufrad(cls, wj)
-            elif o.cat == "hamzatayn_listed" and wj in ("tahqiq", "tashil", "ibdal_ula_waw", "ibdal"):
+            elif o.cat == "hamzatayn_listed" and wj in ("tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"):
                 # Ḥafṣ's ءَا (ءَامَنتُم) or أَ (أَن): the istifhām's hamzah first (a wāw after فرعون: Qunbul, wafi 86), then the
                 # word's own: taḥqīq or tas-hīl on its alif seat (KFGQPC: ءَأَٰمَنتُم، ءَاٰ۬مَنتُم، ءَا۬ن)
                 first = "\u06e5" + FATHA if wj == "ibdal_ula_waw" else "\u0621" + FATHA
                 if cls[0][0] == "\u0621" and TASHIL in cls[1]:  # Ḥafṣ's own eased second hamzah, ءَا۬عۡجَمِيّٞ 41:44: no third alif (wafi 85)
                     # (Warsh's ibdāl, wafi 84: a long alif, with the maddah before the sākin that follows)
                     second = ("\u0623" + FATHA) if wj == "tahqiq" else ("\u0627" + MADDAH) if wj == "ibdal" else ("\u0627" + TASHIL)
+                    if wj == "tashil_idkhal":  # Abū Jaʿfar: «يسهل الثانية مطلقا، ويدخل بينهما ألفا» (idah 88)
+                        first += DAGGER
                     cls = [first, second] + cls[2:]
                 elif cls[0][0] == "\u0621":  # ءَا…
                     second = ("\u0623" + FATHA + DAGGER) if wj == "tahqiq" else ("\u0627" + DAGGER + TASHIL)
@@ -1111,7 +1133,7 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
                 ncl = clusters(text[o.nxt])
                 ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]
                 text[o.nxt] = "".join(ncl)
-            elif o.cat in ("imala_raa", "imala_raa_sakin") and wj not in (None, "fath"):
+            elif o.cat in ("imala_raa", "imala_raa_sakin", "imala_raa_pronoun") and wj not in (None, "fath"):
                 kr = next(k for k, c in enumerate(cls) if c[0] == "\u0631")
                 kh = next((k for k in range(kr + 1, len(cls)) if cls[k][0] == "\u0621" or HAMZA_ABOVE in cls[k]), None)
                 for k in ([kr] if wj == "imala_rah" else [kh] if wj == "imala_hamza" else [kr, kh]):

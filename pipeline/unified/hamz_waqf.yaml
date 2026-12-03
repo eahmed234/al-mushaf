@@ -64,6 +64,12 @@ wujuh:
 - id: damm_ha
   ar: ضم الهاء
   en: ḍammah on the hāʾ
+- id: tashil_madd
+  ar: تسهيل الهمزة مع المد
+  en: the hamzah eased, with madd
+- id: tashil_qasr
+  ar: تسهيل الهمزة مع القصر
+  en: the hamzah eased, with qaṣr
 cases:
 - case: 'hamz_waqf_final: final hamzah at the stop'
   ruwat:
@@ -751,8 +757,20 @@ listed:
     - ibdal_madd
     - tashil_rawm_tawassut
     - tashil_rawm_qasr
+    khalaf_an_hamzah:
+    - tashil_madd
+    - tashil_qasr
+    khallad:
+    - tashil_madd
+    - tashil_qasr
+    hisham:
+    - tahqiq
   cite:
   - idah 113
+  - budur 253
+  - wafi 114
+  - wafi 342
+  note: a medial hamzah after an alif at the stop; the engine reads the stop's tables only for a word-final hamzah (not applied)
 - words:
   - خاطئة
   - ناشئة
