@@ -3,7 +3,7 @@
  *  later pages, for the ruwāt that have them, are default views only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
-import { drawnText, fitNatural, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
+import { drawnText, verseOf, fitNatural, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
@@ -523,6 +523,14 @@ function flash(key: string) {
 
 // --- the word card ----------------------------------------------------------------------------------------------
 
+/** The word's verse in the rāwī's own numbering, where it is not the slot's (Ḥafṣ's) verse. */
+function verseNote(v: PageView, slot: string): string {
+  const [s, a] = slot.split(":");
+  const n = verseOf(v, slot);
+  if (n == null || String(n) === a.replace(/[a-h]$/, "")) return "";
+  return `<div class="note">Āyah ${s}:${n} in ${esc(NAMES[v.rawi] ?? v.rawi)}'s numbering (${esc(v.ayah_count)}); Ḥafṣ ${s}:${esc(a)}</div>`;
+}
+
 let cardAt: { x: number; y: number; rawi: string } | null = null;
 function closeCard() { card.hidden = true; if (selected) { selected = null; paint(); } }
 function openCard(slot: string) {
@@ -547,6 +555,7 @@ function openCard(slot: string) {
     items.push(`<li>A farsh word of ${esc(NAMES[r.rawi])} here (no choice).</li>`);
   }
   card.innerHTML = `<div class="ch">${wordSVG(drawnText(it))}<span class="slot">${esc(slot)}</span><button aria-label="Close">✕</button></div>` +
+    verseNote(r.view, slot) +
     (it.hafs && it.hafs !== it.text ? `<div class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</div>` : "") +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +

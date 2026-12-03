@@ -1170,7 +1170,20 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   (dm.qurancomplex.gov.sa) to measure its real proportions, none is on disk; whether to try DigitalKhatt's own HarfBuzz
   build, the one thing that would run the font's shrink features. Not fixable by spacing: the worst lines (Ḥafṣ p579:3,
   about 0.72) are too wide with no spaces at all.
-- **Next:** āyah ends per rāwī's count in the page view (the eight); feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+- **Āyah ends and numbers per rāwī's count (2026-12-03, audited; `render/numbering.py`, `data/layout/numbering.yaml`,
+  `render/page.py`, `web/`):** the mapping derived from KFGQPC's own files (`python3 -m render.numbering check`,
+  `build/numbering_check.md`) equals the one recorded: Ḥafṣ, Shuʿbah Kūfī (6236); Warsh, Qālūn Madanī akhīr (6214); al-Bazzī,
+  Qunbul Makkī (6220); al-Dūrī, al-Sūsī Madanī awwal (6217). Every count fits all 114 sūrahs apart from five khulf places,
+  where the page follows KFGQPC's print as explicit overrides (**not ruled by Eisa**): Makkī, an end after 73:15:11 and
+  78:40:4, none after 91:14:2; Madanī awwal, an end after 3:92:7, none after 3:97:5. **Finding:** KFGQPC's al-Sūsī file ends
+  71:25 after فَأُدۡخِلُواْ (71:25:4); every count of data/counts.yaml and KFGQPC's al-Dūrī file end it after نَارٗا (71:25:5);
+  not followed, `known_differences`. The other twelve ruwāt: `kufi`, no ruling yet. Schema stays 2 (`ayah` items and
+  `ayah_count` change value only; `slot` stays the spine id). Words unchanged in all 12,080 views. 409 tests, `npm test`
+  34, `prove` 16,908. The word card gives the rāwī's own verse and Ḥafṣ's. Lines newly under 0.8 from a marker more: p251:7,
+  p369:8, p598:1 (Warsh, al-Sūsī), p439:12 (Warsh). Left: on a few pages per riwāyah (p34, 85, 258, 317, 354, 355) the
+  rāwī's verse runs over the page and the page's last word is still read as a stop; `render/slice.py` and the options
+  panel's place-key header still show Ḥafṣ's verse.
+- **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
 ## Waits on Eisa

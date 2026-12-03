@@ -1,0 +1,146 @@
+# Each rāwī's āyah numbering on the page (render/numbering.py reads it; `python3 -m render.numbering check` proves it).
+# Owner's rule (Eisa, 2026-12-03): a rāwī's numbering follows the count KFGQPC's own print of his riwāyah uses. For the eight
+# printed riwāyāt the count below was derived from the print's verse ends aligned to the spine (build/numbering_check.md: the
+# count with the fewest differing slots; every difference is listed there), not taken from STATUS (they agree).
+# `count` is a count of data/counts.yaml (its default side at a khulf place); `overrides` are the khulf places where KFGQPC's
+# print takes the other side (end: true = a verse ends after the slot): followed so the numbers are KFGQPC's. Which side to
+# take at a khulf place is NOT ruled by the owner: these follow the print by the rule above and wait on Eisa.
+# `known_differences`: places where the print differs from its count and the table has no khulf: not followed, reported.
+# The twelve ruwāt without a print: `count: kufi`, `ruling: none` (no ruling yet: Ḥafṣ's numbering for now).
+ruwat:
+  qalun:
+    count: madani2
+    source:
+      file: kfgqpc/mirror/qaloon/QaloonData_v10.json
+      derived: "madani2 (2026-12-03, render.numbering check: equal to the print at every verse end)"
+  warsh:
+    count: madani2
+    source:
+      file: kfgqpc/mirror/warsh/warshData_v10.json
+      derived: "madani2 (2026-12-03, render.numbering check: equal to the print at every verse end)"
+  bazzi:
+    count: makki
+    source:
+      file: kfgqpc/mirror/bazzi/BazziData_v07.json
+      derived: "makki (2026-12-03, render.numbering check: equal to the print at every verse end with the overrides)"
+    overrides:
+    - slot: '73:15:11'
+      word: رَسُولٗا
+      end: true
+      kind: khulf
+      reason: "faraid 69, bayan 257: a khulf of the Makkī; the table's default (khulf_default false, al-Bayān's total 19 'with khulf') leaves it; KFGQPC's print counts it (al-Dānī's own riwāyah, 20, bayan 257)"
+    - slot: '78:40:4'
+      word: قَرِيبٗا
+      end: true
+      kind: khulf
+      reason: "faraid 70 (fn. 1), bayan 262: a khulf of the Makkī; the table's default leaves it; KFGQPC's print counts it"
+    - slot: '91:14:2'
+      word: فَعَقَرُوهَا
+      end: false
+      kind: khulf
+      reason: "faraid 72-73, bayan 275: a khulf of the Makkī (and the Madanī awwal); the table's default counts it (al-Bayān's Makkī total 16, 'it is said'); KFGQPC's Makkī print leaves it"
+  qunbul:
+    count: makki
+    source:
+      file: kfgqpc/mirror/qumbul/QumbulData_v07.json
+      derived: "makki (2026-12-03, render.numbering check: equal to the print at every verse end with the overrides)"
+    overrides:
+    - slot: '73:15:11'
+      word: رَسُولٗا
+      end: true
+      kind: khulf
+      reason: "faraid 69, bayan 257: a khulf of the Makkī; the table's default (khulf_default false, al-Bayān's total 19 'with khulf') leaves it; KFGQPC's print counts it (al-Dānī's own riwāyah, 20, bayan 257)"
+    - slot: '78:40:4'
+      word: قَرِيبٗا
+      end: true
+      kind: khulf
+      reason: "faraid 70 (fn. 1), bayan 262: a khulf of the Makkī; the table's default leaves it; KFGQPC's print counts it"
+    - slot: '91:14:2'
+      word: فَعَقَرُوهَا
+      end: false
+      kind: khulf
+      reason: "faraid 72-73, bayan 275: a khulf of the Makkī (and the Madanī awwal); the table's default counts it (al-Bayān's Makkī total 16, 'it is said'); KFGQPC's Makkī print leaves it"
+  duri_abuamr:
+    count: madani1
+    source:
+      file: kfgqpc/mirror/doori/DooriData_v09.json
+      derived: "madani1 (2026-12-03, render.numbering check: equal to the print at every verse end with the overrides)"
+    overrides:
+    - slot: '3:92:7'
+      word: تُحِبُّونَۚ
+      end: true
+      kind: khulf
+      reason: "faraid 32-33, bayan 143: a khulf of the Madanī awwal (counts.yaml note: Shaybah counts, Abū Jaʿfar does not); the table's default (khulf_default false) leaves it; KFGQPC's print counts it (Shaybah's side)"
+    - slot: '3:97:5'
+      word: إِبۡرَٰهِيمَۖ
+      end: false
+      kind: khulf
+      reason: "faraid 33 (note 1): a khulf of the Madanī awwal (counts.yaml note: Abū Jaʿfar counts, Shaybah does not); the table's default counts it; KFGQPC's print leaves it (Shaybah's side)"
+  susi:
+    count: madani1
+    source:
+      file: kfgqpc/mirror/soosi/SoosiData09.json
+      derived: "madani1 (2026-12-03, render.numbering check: equal to the print at every verse end but the known difference)"
+    overrides:
+    - slot: '3:92:7'
+      word: تُحِبُّونَۚ
+      end: true
+      kind: khulf
+      reason: "faraid 32-33, bayan 143: a khulf of the Madanī awwal (counts.yaml note: Shaybah counts, Abū Jaʿfar does not); the table's default (khulf_default false) leaves it; KFGQPC's print counts it (Shaybah's side)"
+    - slot: '3:97:5'
+      word: إِبۡرَٰهِيمَۖ
+      end: false
+      kind: khulf
+      reason: "faraid 33 (note 1): a khulf of the Madanī awwal (counts.yaml note: Abū Jaʿfar counts, Shaybah does not); the table's default counts it; KFGQPC's print leaves it (Shaybah's side)"
+    known_differences:
+    - slot: '71:25:4'
+      word: فَأُدۡخِلُواْ
+      count_slot: '71:25:5'
+      print: "ends verse 26 after فَأُدۡخِلُواْ and starts 27 with نَارٗا (SoosiData09.json, page 571 line 11)"
+      count: "every count ends after نَارٗا 71:25:5 (counts.yaml: faraid 68, bayan 255), and KFGQPC's own al-Dūrī print (DooriData_v09.json) does too; no khulf in the table. The page follows the count; the verse numbers are the same either way (26 ends one word later)."
+  hisham:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  ibn_dhakwan:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  shuba:
+    count: kufi
+    source:
+      file: kfgqpc/mirror/shouba/ShoubaData08.json
+      derived: "kufi (2026-12-03, render.numbering check: equal to the print at every verse end)"
+  hafs:
+    count: kufi
+    source:
+      file: kfgqpc/mirror/hafs/hafsData_v18.json
+      derived: "kufi (2026-12-03, render.numbering check: equal to the print at every verse end)"
+  khalaf_an_hamzah:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  khallad:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  abul_harith:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  duri_kisai:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  ibn_wardan:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  ibn_jammaz:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  ruways:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  rawh:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  ishaq:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+  idris:
+    count: kufi
+    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))

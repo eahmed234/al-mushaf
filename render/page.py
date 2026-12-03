@@ -2,7 +2,7 @@
 
 This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
-words as read and Ḥafṣ's āyah ends. Each rule on the page carries its letters as code-point ranges into the word's
+words as read and the rāwī's own āyah ends (render.numbering). Each rule on the page carries its letters as code-point ranges into the word's
 `text`, so a renderer never needs `mushaf_data.text.clusters`.
 
     PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --page 3 19 --ruwat hafs warsh susi [--all]
@@ -16,7 +16,8 @@ Schema 2, per page:
 
     {"schema": 2, "rawi", "layout", "page",
      "ref": "first-last",            the page's first and last spine (Ḥafṣ) word
-     "ayah_count": "kufi",           whose āyah ends and numbers the "ayah" items are (Ḥafṣ's, for every rāwī, for now)
+     "ayah_count": "madani2",        the count (ʿadd al-āy, data/counts.yaml) whose āyah ends and numbers the "ayah" items
+                                     are: the rāwī's own (render.numbering, data/layout/numbering.yaml)
      "choice": {},                   the choice passed to the API ({} = the default reading)
      "font": {"file", "sha256", "map"},   the font the texts are meant for, and the code-point map to apply before
                                      shaping ({"U+0657": "U+08F0", ...}: the spine's open tanwīn → the font's)
@@ -55,14 +56,39 @@ Items of a text line, in reading order (right to left is the renderer's business
 - {"t": "empty", "slot", "hafs"}: a slot of Ḥafṣ's this rāwī doesn't read (40:26:13 for the Madanīyān, ...); nothing
   is drawn for it (`hafs` without its pause sign).
 - {"t": "ayah", "n", "slot", "text"}: an āyah end after word `slot`, numbered in `ayah_count`; `text` is U+06DD and
-  the number in Arabic-Indic digits, shaped as one run.
+  the number in Arabic-Indic digits, shaped as one run. `n` is the verse's number in the rāwī's count (the verse that
+  ends here). `slot` is a spine id, so it is also the Ḥafṣ reference of the same place: its first two numbers are the
+  Ḥafṣ verse the word belongs to, which need not end there where the counts differ (Warsh's verse 1 of al-Baqarah ends
+  after Ḥafṣ's 2:2, since the Madanī does not count الٓمٓ 2:1:1: its item is {"n": 1, "slot": "2:2:7"}). A renderer needs nothing more; a word card that shows the rāwī's verse takes it from the items
+  (the `n` of the next "ayah" item of the word's sūrah; web/src/layout.ts `verseOf`).
+
+Āyah numbering (render.numbering; Eisa, 2026-12-03): a rāwī's ends and numbers are those of the count KFGQPC's own
+print of his riwāyah uses, derived from the print and proven equal to it (build/numbering_check.md): Ḥafṣ and Shuʿbah
+the Kūfī, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī, al-Dūrī and al-Sūsī the Madanī awwal; at a
+khulf place of the count the side the print takes (73:15, 78:40, 91:14 for the Makkī; 3:92, 3:97 for the Madanī
+awwal: data/layout/numbering.yaml `overrides`, not ruled by the owner). The other twelve ruwāt have no ruling and keep
+the Kūfī numbering. `ayah_count` names the count; the overrides are the data file's. Consequences:
+
+- 1:1: the basmalah of al-Fātiḥah is verse 1 in the Kūfī and the Makkī only. For the other counts its four words are
+  drawn on page 1 as the same text line with no āyah end after them, and al-Fātiḥah's first end (number 1) follows
+  ٱلۡعَٰلَمِينَ 1:2:4 (and 1:7:4 عَلَيۡهِمۡ ends verse 6).
+- The line breaks are the Madinah muṣḥaf's, made for the Kūfī ends; they are not moved. A count's end where Ḥafṣ has
+  none puts a marker more on that line, and a Kūfī end the count lacks one fewer: justification absorbs both (the line
+  is set to its width with one run more or less; no line is re-broken).
+- No Kūfī āyah crosses a page (render.lines proves it), but a verse of another count can: where the page's last word is
+  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page. The page is still
+  read through the API as whole Kūfī āyahs (the spine's references are the API's), so its last word is read as a stop
+  even where the rāwī's verse does not end there (the words are unchanged by the numbering; checked: every word item
+  of every view equal before and after).
 
 Changed from schema 1: the pause signs were inside a word's `text` (and `hafs`), and `marks` and `dot` indexed that
 text. Schema 2 takes the sign out into `pause`; `marks` and `dot` index the text without it; `hafs` is given when the
 texts differ without their signs. Drawn as `drawn` gives back, every page is the same draw list as under schema 1.
-Not in the view yet: āyah ends per rāwī's own count, the basmalah between sūrahs per rāwī, sajdah and ḥizb signs.
+Not in the view yet: the basmalah between sūrahs per rāwī, sajdah and ḥizb signs. Since schema 2 was first written,
+the āyah ends follow each rāwī's count (above): `ayah_count` and the "ayah" items' places and numbers changed, their
+shape and meaning did not, so the schema stays 2.
 
-No āyah crosses a page in this muṣḥaf (render.lines proves it); a page cut mid-āyah (tests, another layout) is read as
+No Kūfī āyah crosses a page in this muṣḥaf (render.lines proves it); a page cut mid-āyah (tests, another layout) is read as
 whole āyahs (the API reads no less) and cut to the page's words here.
 """
 from __future__ import annotations
@@ -76,7 +102,6 @@ from functools import lru_cache
 from pathlib import Path
 
 from mushaf_data.api import Mushaf, Word
-from mushaf_data.counts import spine_ends
 from mushaf_data.paths import BUILD, SOURCES
 from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import wid, words
@@ -84,6 +109,7 @@ from mushaf_data.text import clusters
 from mushaf_data.usul import PAUSE as _PAUSE
 
 from . import lines as layout_file
+from . import numbering
 
 SCHEMA = 2
 OUT = BUILD / "page"
@@ -315,7 +341,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
     for w in words:
         by_base.setdefault(base(w.slot), []).append(w)
     here = {w.slot: w for w in words if base(w.slot) in page_set}
-    ends = spine_ends()
+    ends = numbering.numbers(rawi)   # slot → the rāwī's verse number of the verse ending after it
 
     # rules: every rule of a page word, and a rule of a word off the page whose letters land on it
     rules, notes, marks = [], [], {}   # marks: slot → [{"rule", "cp"}]
@@ -394,7 +420,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                     it["dot"] = dot_ranges(w.text)
                 items.append(pause_out(it, h.text if h is not None else None))
             if b in ends:
-                n_ = wid(b)[1]
+                n_ = ends[b]
                 items.append({"t": "ayah", "n": n_, "slot": b, "text": ayah_text(n_)})
         line = {"n": n, "type": "text"}
         if "width" in r:
@@ -403,7 +429,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
         out_lines.append(line)
 
     return {"schema": SCHEMA, "rawi": rawi, "layout": layout, "page": page,
-            "ref": f"{on_page[0]}-{on_page[-1]}", "ayah_count": "kufi",
+            "ref": f"{on_page[0]}-{on_page[-1]}", "ayah_count": numbering.count(rawi),
             "choice": {k: choice[k] for k in sorted(choice)}, "font": font_block(),
             "lines": out_lines, "rules": rules, "notes": notes}
 

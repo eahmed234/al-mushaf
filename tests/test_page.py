@@ -1,4 +1,4 @@
-"""The page view (render/page.py, schema 1): a reshaping of the API's output that a renderer with no qirāʾāt draws.
+"""The page view (render/page.py, schema 2): a reshaping of the API's output that a renderer with no qirāʾāt draws.
 
 Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
 theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
@@ -10,6 +10,8 @@ import unittest
 from mushaf_data import api
 from mushaf_data.spine import words
 from mushaf_data.text import clusters
+from mushaf_data import counts as C
+from render import numbering as N
 from render import page as P
 
 from tools import fetch_sources
@@ -103,11 +105,14 @@ class PageView(unittest.TestCase):
                 api_ws = [w for w in self.m.read(r, "2:17-20") if P.base(w.slot) in {b for ln in self.lines for b in ln}]
                 self.assertEqual([(i["slot"], P.drawn(i)) for i in its], [(w.slot, w.text) for w in api_ws])
                 self.assertEqual("".join(P.drawn(i) for i in its), "".join(w.text for w in api_ws))
-                # āyah ends: 17, 18, 19 end on the page, 20 doesn't
+                # āyah ends: Ḥafṣ's 17, 18, 19 end on the page, 20 doesn't; numbered in the rāwī's count (the Madanī
+                # akhīr of Warsh and the Madanī awwal of al-Sūsī do not count الٓمٓ 2:1:1: one less)
                 last = {a: max((w for w in words() if w.startswith(f"2:{a}:")), key=lambda w: int(w.split(":")[2]))
                         for a in (17, 18, 19)}
+                shift = 0 if r in ("hafs", "khallad") else 1
+                self.assertEqual([N.numbers(r)[last[a]] for a in (17, 18, 19)], [a - shift for a in (17, 18, 19)])
                 self.assertEqual([(it["n"], it["slot"], it["text"]) for it in items(v) if it["t"] == "ayah"],
-                                 [(a, last[a], "\u06dd" + str(a).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")))
+                                 [(a - shift, last[a], "\u06dd" + str(a - shift).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")))
                                   for a in (17, 18, 19)])
 
     def test_hafs_differs_nowhere(self):
@@ -316,6 +321,119 @@ class Shaping(unittest.TestCase):
             self.assertTrue(all(0 <= g["cl"] < len(w["shaped"]) and g["g"] for g in w["glyphs"]), w["text"])
             self.assertEqual(w["advance"], sum(g["ax"] for g in w["glyphs"]))
         self.assertEqual(d["warsh"]["font"]["sha256"], v["warsh"]["font"]["sha256"])
+
+
+class Numbering(unittest.TestCase):
+    """Each rāwī's āyah ends and numbers (render.numbering, data/layout/numbering.yaml), against KFGQPC's own prints."""
+
+    PRINTED = ("hafs", "shuba", "warsh", "qalun", "bazzi", "qunbul", "duri_abuamr", "susi")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def ayahs(self, rawi: str, page: int) -> list[tuple[str, int]]:
+        v = P.page_view(self.m, rawi, page)
+        self.assertEqual(v["ayah_count"], N.count(rawi))
+        out = [(it["slot"], it["n"]) for it in items(v) if it["t"] == "ayah"]
+        for it in items(v):
+            if it["t"] == "ayah":
+                self.assertEqual(it["text"], P.ayah_text(it["n"]))
+        return out
+
+    def print_ayahs(self, rawi: str, page: int) -> list[tuple[str, int]]:
+        """KFGQPC's verse ends on the page's words, in order (render.numbering's alignment of the print)."""
+        k = N.kfgqpc_ends(rawi)["ends"]
+        on = [b for ln in P.text_words(P.page_lines(page)) for b in ln]
+        return [(b, k[b]) for b in on if b in k]
+
+    def test_mapping_is_derived_from_the_prints(self):
+        want = {"hafs": "kufi", "shuba": "kufi", "warsh": "madani2", "qalun": "madani2", "bazzi": "makki",
+                "qunbul": "makki", "duri_abuamr": "madani1", "susi": "madani1"}
+        for r in self.PRINTED:
+            with self.subTest(r):
+                self.assertEqual(N.count(r), want[r])
+                self.assertEqual(N.derive(r)["best"], want[r])
+        others = [r for r in N.table()["ruwat"] if r not in self.PRINTED]
+        self.assertEqual(len(others), 12)
+        for r in others:
+            self.assertEqual((N.count(r), N.entry(r).get("ruling")), ("kufi", "none"))
+            self.assertEqual(N.ends(r), N.ends("hafs"))
+
+    def test_numbers_equal_the_prints(self):
+        """Every verse end and number of the eight equals KFGQPC's, but al-Sūsī's 71:25 (known_differences)."""
+        for r in self.PRINTED:
+            with self.subTest(r):
+                k = N.kfgqpc_ends(r)
+                self.assertEqual((k["uncertain"], k["tiling"]), ([], []))
+                self.assertEqual(N.proof(r), {"missing": [], "extra": [], "renumbered": []})
+        self.assertEqual([d["slot"] for d in N.entry("susi")["known_differences"]], ["71:25:4"])
+
+    def test_last_verse_of_every_surah(self):
+        for r in self.PRINTED:
+            with self.subTest(r):
+                verses = N.kfgqpc_verses(r)
+                self.assertEqual(sorted(verses), list(range(1, 115)))
+                self.assertEqual(N.surah_totals(r), {s: len(v) for s, v in verses.items()})
+
+    def test_1_1(self):
+        """The basmalah of al-Fātiḥah is verse 1 in the Kūfī and the Makkī only."""
+        for r in ("hafs", "bazzi"):
+            a = self.ayahs(r, 1)
+            self.assertEqual(a[0], ("1:1:4", 1))
+            self.assertNotIn("1:7:4", dict(a))
+            self.assertEqual(a[-1], ("1:7:9", 7))
+        for r in ("warsh", "susi"):
+            a = self.ayahs(r, 1)
+            self.assertNotIn("1:1:4", dict(a))
+            self.assertEqual(a[0], ("1:2:4", 1))
+            self.assertEqual(dict(a)["1:7:4"], 6)
+            self.assertEqual(a[-1], ("1:7:9", 7))
+            self.assertEqual(a, self.print_ayahs(r, 1))
+            # the basmalah's words are still drawn, on the same text line, with no end after them
+            v = P.page_view(self.m, r, 1)
+            first = [it for it in v["lines"][1]["items"]]
+            self.assertEqual([it["slot"] for it in first if it["t"] == "word"][:4], ["1:1:1", "1:1:2", "1:1:3", "1:1:4"])
+
+    def test_an_end_hafs_lacks(self):
+        """Warsh p42: the Madanī ends a verse after ٱلۡقَيُّومُ 2:255:7, the Kūfī does not; the numbers after it are one more."""
+        a, h = self.ayahs("warsh", 42), dict(self.ayahs("hafs", 42))
+        self.assertNotIn("2:255:7", h)
+        self.assertEqual(a, self.print_ayahs("warsh", 42))
+        k = [s for s, _ in a].index("2:255:7")
+        self.assertEqual(a[k + 1][1], a[k][1] + 1)
+        self.assertEqual(a[k + 1][0], "2:255:50")
+        # al-Sūsī p34: 2:219:17 ends a verse for him, not for Ḥafṣ
+        s = self.ayahs("susi", 34)
+        self.assertIn("2:219:17", dict(s))
+        self.assertNotIn("2:219:17", dict(self.ayahs("hafs", 34)))
+        self.assertEqual(s, self.print_ayahs("susi", 34))
+
+    def test_an_end_the_rawi_lacks(self):
+        """Warsh p2: الٓمٓ 2:1:1 is a verse in the Kūfī only; Warsh's verse 1 ends after 2:2:7. Warsh p31: 2:200:24 too.
+        al-Sūsī p34: the page's last word 2:219:26 ends no verse of his: no marker, the verse goes on over the page."""
+        a, h = self.ayahs("warsh", 2), self.ayahs("hafs", 2)
+        self.assertEqual(h[:2], [("2:1:1", 1), ("2:2:7", 2)])
+        self.assertEqual(a[0], ("2:2:7", 1))
+        self.assertEqual([n for _, n in a], [n - 1 for _, n in h[1:]])
+        self.assertEqual(a, self.print_ayahs("warsh", 2))
+        w31 = self.ayahs("warsh", 31)
+        self.assertIn("2:200:24", dict(self.ayahs("hafs", 31)))
+        self.assertNotIn("2:200:24", dict(w31))
+        self.assertEqual(w31, self.print_ayahs("warsh", 31))
+        s = self.ayahs("susi", 34)
+        self.assertEqual(self.ayahs("hafs", 34)[-1][0], "2:219:26")
+        self.assertNotEqual(s[-1][0], "2:219:26")
+        self.assertEqual(self.ayahs("susi", 35), self.print_ayahs("susi", 35))
+
+    def test_khulf_overrides_follow_the_print(self):
+        for r, slot, end in (("bazzi", "73:15:11", True), ("qunbul", "78:40:4", True), ("bazzi", "91:14:2", False),
+                             ("duri_abuamr", "3:92:7", True), ("susi", "3:97:5", False)):
+            with self.subTest(r=r, slot=slot):
+                c = N.count(r)
+                self.assertNotEqual(slot in C.ends(c), end)        # the table's default is the other side
+                self.assertEqual(slot in N.ends(r), end)
+                self.assertEqual(slot in N.kfgqpc_ends(r)["ends"], end)
 
 
 if __name__ == "__main__":

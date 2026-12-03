@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, type Item, type PageView, type ViewLine } from "../src/layout.ts";
+import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, verseOf, type Item, type PageView, type ViewLine } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, SLICE, viewFiles } from "../scripts/node.ts";
@@ -149,4 +149,15 @@ test("centred lines: page 1 and the basmalah are centred on the page; full lines
   const name = v.lines.find((l) => l.type === "surah_header");
   assert.ok(name && name.type === "surah_header" && name.name, "p106 header has a name");
   assert.ok(d2.glyphs.some((g) => g.slot === null && g.y < d2.lines[6].y && g.y > d2.lines[4].y), "the name is drawn in the band");
+});
+
+test("verseOf: a word's verse in the view's own numbering (the next āyah end of its sūrah, or the last one + 1 over the page)", () => {
+  for (const v of views) {
+    const ends = items(v).filter((i): i is Extract<Item, { t: "ayah" }> => i.t === "ayah");
+    for (const e of ends) assert.equal(verseOf(v, e.slot), e.n, `${v.rawi} p${v.page} ${e.slot}`);
+    if (v.ayah_count === "kufi") {
+      // the Kūfī numbering is the spine's: a word's verse is its slot's (no Kūfī āyah crosses a page)
+      for (const it of items(v)) if (it.t === "word" && !it.added) assert.equal(verseOf(v, it.slot), +it.slot.split(":")[1], `${v.rawi} p${v.page} ${it.slot}`);
+    }
+  }
 });

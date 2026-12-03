@@ -73,6 +73,27 @@ export function drawnItem(it: WordItem): WordItem {
   }
   return out;
 }
+/**
+ * The rāwī's verse number (in the view's `ayah_count`) of the word at `slot` on this page: the `n` of the first "ayah"
+ * item of the word's sūrah at or after it; when its verse ends over the page (no such item), the last item's `n` before
+ * it plus one; null when the page has no āyah end of that sūrah. The slot itself is a spine id: its first two numbers
+ * are Ḥafṣ's verse (render/page.py docstring).
+ */
+export function verseOf(v: Pick<PageView, "lines">, slot: string): number | null {
+  const surah = slot.split(":")[0];
+  let seen = false, before: number | null = null;
+  for (const ln of v.lines) {
+    if (ln.type !== "text") continue;
+    for (const it of ln.items) {
+      if (it.slot === slot) seen = true;
+      if (it.t !== "ayah" || it.slot.split(":")[0] !== surah) continue;
+      if (seen) return it.n;
+      before = it.n;
+    }
+  }
+  return seen && before != null ? before + 1 : null;
+}
+
 /** The text a renderer shapes for a word item (render/page.py `drawn`). */
 export const drawnText = (it: WordItem): string | null | undefined => {
   const d = drawnItem(it);
