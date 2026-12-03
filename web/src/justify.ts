@@ -21,6 +21,15 @@
  * - natural width > target (shrink): no feature and no space change; the whole line is scaled horizontally by
  *   target / natural width.
  *
+ * DEVIATIONs (options, `JustifyOptions`; DEFAULT_JUSTIFY is the renderer's default, DK_JUSTIFY the port exactly):
+ * - shrink: an overfull line first tightens its spaces, evenly, until neighbouring words' ink would come closer than
+ *   `spaceFloor` units (default 50, half the natural space); only the rest is a horizontal scale. Optionally the
+ *   font's `shr1` feature first (`shrinkFeatures`, off). Why: the font with DigitalKhatt's text width leaves 52% of
+ *   Ḥafṣ's lines wider than the line; the font itself provides for a space shrink (`shr2`, `expfactors 0 -0.75` on the
+ *   space: to 25 units) that only DigitalKhatt's own engine runs, stock HarfBuzz ignores it (build/justify_options.md).
+ * - ṣilah: `silahPad` (default 60) units more on the gap after a word ending in the small wāw / yāʾ (U+06E5/U+06E6),
+ *   a spacing glyph with no side bearing, at every width.
+ *
  * Text: the rules match on the base letters of each word (marks skipped), split into sub-words at the letters that
  * don't join to the left. Our words come from KFGQPC's encoding, theirs from DigitalKhatt's: see NORM.
  */
@@ -36,10 +45,14 @@ export const DK_PAGE = { pageWidth: 17000, margin: 400, fontSize: 1000, interlin
 export const MADINA_TEXT_WIDTH = DK_PAGE.fontSize * DK_PAGE.pageEm * (DK_PAGE.pageWidth - 2 * DK_PAGE.margin) / DK_PAGE.pageWidth;
 
 /** render/slice.py's page (20 px margins, lines 2300 units apart) at one font size for the whole muṣḥaf: a full line
- *  is MADINA_TEXT_WIDTH font units wide. */
-export function madinaGeometry(pageWidthPx = 1040, upem = 1000): Geometry {
-  const g = sliceGeometry((pageWidthPx - 40) / MADINA_TEXT_WIDTH, upem);
+ *  is `textWidth` font units wide (default MADINA_TEXT_WIDTH, DigitalKhatt's). A wider `textWidth` is a smaller font
+ *  on the same page: it changes the page's proportions (letter size to line length), so it stays a parameter for the
+ *  owner to decide (build/justify_options.md). */
+export function madinaGeometry(pageWidthPx = 1040, upem = 1000, textWidth = MADINA_TEXT_WIDTH): Geometry {
+  const g = sliceGeometry((pageWidthPx - 40) / textWidth, upem);
   g.width = pageWidthPx;
+  // the page keeps its line pitch: only the letters get smaller
+  g.lineHeight = sliceGeometry((pageWidthPx - 40) / MADINA_TEXT_WIDTH, upem).lineHeight;
   return g;
 }
 
@@ -429,12 +442,41 @@ export interface JustInfoOut {
   features: Record<string, number>;
   /** The line had no space to give the rest to (DigitalKhatt divides by zero there). */
   noSpace: boolean;
+  /** DEVIATION (shrink): font units taken from the average space before scaling (spaceFloor). */
+  tightened: number;
+  /** DEVIATION (shrink): words narrowed by the shrink features. */
+  shrinkWords: number;
 }
 
 export interface JustifyOptions {
   /** Whole-line features for a line (none by default; dkBismLineFeatures is DigitalKhatt's table). */
   lineFeatures?: (ctx: FitContext) => FeatureRange[] | undefined;
+  /**
+   * DEVIATION (shrink): an overfull line first tightens its spaces, all by the same amount, until the ink of two
+   * neighbouring words would come closer than `spaceFloor` font units (a word's own overhang into the gap counts:
+   * gap ≥ spaceFloor − the two words' side bearings, and ≥ 0); only what is left is taken by the horizontal scale.
+   * Undefined: DigitalKhatt (no space ever below the natural space).
+   */
+  spaceFloor?: number;
+  /**
+   * DEVIATION (shrink): OpenType features tried on an overfull line before its spaces tighten, word by word from the
+   * line's start, each kept if it narrows the word, until the line fits (the font's `shr1`: dāl and yāʾ / nūn,
+   * rāʾ and wāw, fāʾ and ḥāʾ drawn closer). Stock HarfBuzz runs them; DigitalKhatt's code never asks for them.
+   */
+  shrinkFeatures?: readonly string[];
+  /**
+   * DEVIATION (ṣilah): font units added to the gap after a word whose last ink (leftmost glyph) is the small wāw
+   * U+06E5 or small yāʾ U+06E6. The font draws them as spacing glyphs whose ink fills their advance, so with no
+   * bearing they sit a bare space from the next word. Applied at every width (natural, stretched, tightened).
+   */
+  silahPad?: number;
 }
+
+/** The fit this renderer uses by default: DigitalKhatt's, plus the DEVIATIONs above that keep the page's
+ *  proportions (decided values; build/justify_options.md has the measurements). */
+export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = { spaceFloor: 50, silahPad: 60 };
+/** DigitalKhatt's fit exactly as ported (no space tightening, no shrink feature, no ṣilah pad). */
+export const DK_JUSTIFY: Readonly<JustifyOptions> = {};
 
 /** DigitalKhatt sets `bism` (the Fātiḥah basmalah forms) on the second line of pages 1 and 2.
  *  DEVIATION: not used by default. Its forms are kerned against each other across the spaces (lookup
@@ -443,14 +485,57 @@ export interface JustifyOptions {
 export const dkBismLineFeatures = (ctx: FitContext): FeatureRange[] | undefined =>
   (ctx.page === 1 || ctx.page === 2) && ctx.line?.n === 2 ? [{ tag: "bism", value: 1 }] : undefined;
 
+/** The ṣilah's small wāw and yāʾ (U+06E5, U+06E6) as glyphs, per shaper. */
+const silahGlyphs = new WeakMap<object, Set<number>>();
+/** A run's ink side bearings, font units (positive: white inside its advance; negative: ink past it): [right (its
+ *  start), left (its end)], and the glyph whose ink reaches furthest left. */
+function bearings(shaper: FitContext["shaper"], run: Run): { start: number; end: number; leftGlyph: number } {
+  let L = Infinity, R = -Infinity, leftGlyph = -1;
+  for (const p of run.pieces) {
+    const b = shaper.inkBounds(p.g);
+    if (b[0] === b[2]) continue;
+    const x0 = p.x + b[0] * p.scale, x1 = p.x + b[2] * p.scale;
+    if (x0 < L) { L = x0; leftGlyph = p.g; }
+    R = Math.max(R, x1);
+  }
+  return Number.isFinite(L) ? { start: run.advance - R, end: L, leftGlyph } : { start: 0, end: 0, leftGlyph };
+}
+function endsInSilah(shaper: FitContext["shaper"], run: Run): boolean {
+  let set = silahGlyphs.get(shaper);
+  if (!set) {
+    set = new Set([shaper.glyphOf(0x06e5), shaper.glyphOf(0x06e6)].filter((g): g is number => g !== undefined));
+    silahGlyphs.set(shaper, set);
+  }
+  return run.kind === "word" && set.has(bearings(shaper, run).leftGlyph);
+}
+
+/** Lower every gap by the same amount `d`, none below its minimum, so that they lose `need` in all (water-filling).
+ *  Returns the new gaps; when even all minima are not enough, every gap is at its minimum. */
+function tighten(gaps: readonly number[], mins: readonly number[], need: number): number[] {
+  const room = gaps.map((g, k) => Math.max(0, g - mins[k]));
+  const total = room.reduce((a, r) => a + r, 0);
+  if (total <= need) return gaps.map((g, k) => g - room[k]);
+  // find d with Σ min(room_k, d) = need
+  const sorted = [...room].sort((x, y) => x - y);
+  let acc = 0, d = 0;
+  for (let k = 0; k < sorted.length; k++) {
+    const left = sorted.length - k;
+    if (acc + sorted[k] * left >= need) { d = (need - acc) / left; break; }
+    acc += sorted[k];
+  }
+  return gaps.map((g, k) => g - Math.min(room[k], d));
+}
+
 /** Justify one line of runs to ctx.target. Returns the fit and what was done. */
 export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}): Fit & { just: JustInfoOut } {
   const { shaper, space: spaceWidth, target: desiredWidth } = ctx;
   const globalFeatures = opt.lineFeatures?.(ctx) ?? [];
   const li = analyze(runs, globalFeatures);
+  /** DEVIATION (shrink): whole-word features per word (shrinkFeatures). */
+  const wordFeatures = new Map<number, FeatureRange[]>();
   const shape = (w: number, feats: Map<number, Feat[]> | null) => {
     const wi = li.wordInfos[w], run = runs[w];
-    const fs: FeatureRange[] = [...globalFeatures];
+    const fs: FeatureRange[] = [...globalFeatures, ...(wordFeatures.get(w) ?? [])];
     if (feats) {
       for (let i = wi.startIndex; i <= wi.endIndex; i++) {
         for (const f of feats.get(i) ?? []) fs.push({ tag: f.name, value: f.value, start: i - wi.startIndex, end: i - wi.startIndex + 1 });
@@ -462,18 +547,37 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
   const layoutResults: LayoutResult[] = runs.map((r, w) => ({
     parWidth: globalFeatures.length ? shape(w, null).advance : r.advance, appliedKashidas: new Map(),
   }));
+  // DEVIATION (ṣilah): a fixed extra on the gap after a word ending in the ṣilah's small letter
+  const extra = li.gapTypes.map((_, k) => (opt.silahPad && endsInSilah(shaper, runs[k]) ? opt.silahPad : 0));
+  const extraSum = extra.reduce((a, x) => a + x, 0);
   // DEVIATION (measure): DigitalKhatt measures the line shaped as one buffer; we shape and draw word by word, so
   // the line's width is its words' advances plus one space between each (layout.ts naturalWidth).
-  let currentLineWidth = layoutResults.reduce((a, l) => a + l.parWidth, 0) + spaceWidth * Math.max(0, runs.length - 1);
+  let currentLineWidth = layoutResults.reduce((a, l) => a + l.parWidth, 0) + spaceWidth * Math.max(0, runs.length - 1) + extraSum;
   const nSpaces = li.ayaSpaces + li.simpleSpaces;
   let xScale = 1, simpleSpacing = spaceWidth, ayaSpacing = spaceWidth;
   const maxStretchBySpace = Math.min(100, spaceWidth * 1);
   const maxStretchByAyaSpace = Math.min(200, spaceWidth * 2);
   const out: JustInfoOut = {
     mode: "stretch", simpleSpacing, ayaSpacing, capSimple: maxStretchBySpace, capAya: maxStretchByAyaSpace, overCap: false,
-    stoppedAt: -1, xScale, features: {}, noSpace: false,
+    stoppedAt: -1, xScale, features: {}, noSpace: false, tightened: 0, shrinkWords: 0,
   };
   let fontFeatures = new Map<number, Feat[]>();
+  /** Set by the shrink path: the gaps as tightened (font units, before xScale). */
+  let tightGaps: number[] | null = null;
+  if (desiredWidth - currentLineWidth <= 0 && opt.shrinkFeatures?.length) {
+    // DEVIATION (shrink): the shrink features, word by word, while the line is over its target
+    const fr = opt.shrinkFeatures.map((tag) => ({ tag, value: 1 }));
+    for (let w = 0; w < runs.length && currentLineWidth > desiredWidth; w++) {
+      if (runs[w].kind !== "word") continue;
+      wordFeatures.set(w, fr);
+      const nw = shape(w, null).advance;
+      if (nw < layoutResults[w].parWidth) {
+        currentLineWidth += nw - layoutResults[w].parWidth;
+        layoutResults[w].parWidth = nw;
+        out.shrinkWords++;
+      } else wordFeatures.delete(w);
+    }
+  }
   if (desiredWidth - currentLineWidth > 0) {
     const maxStretch = maxStretchBySpace * li.simpleSpaces + maxStretchByAyaSpace * li.ayaSpaces;
     const stretch = Math.min(desiredWidth - currentLineWidth, maxStretch);
@@ -481,7 +585,8 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     let simpleSpaceWidth = spaceWidth + spaceRatio * maxStretchBySpace;
     let ayaSpaceWidth = spaceWidth + spaceRatio * maxStretchByAyaSpace;
     currentLineWidth += stretch;
-    if (desiredWidth > currentLineWidth) {
+    // a line that the shrink features brought under its target takes the rest in its spaces, no feature pass
+    if (desiredWidth > currentLineWidth && !out.shrinkWords) {
       const ji: JustInfo = {
         textLineWidth: currentLineWidth, fontFeatures, layoutResults, desiredWidth,
         width: (w, feats) => shape(w, feats).advance,
@@ -495,29 +600,47 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
         const addToSpace = (desiredWidth - currentLineWidth) / nSpaces;
         simpleSpaceWidth += addToSpace;
         ayaSpaceWidth += addToSpace;
-        out.overCap = addToSpace > 1e-9;
+        out.overCap = addToSpace > 1e-9 && !out.shrinkWords;
       } else {
         out.noSpace = true;
       }
     }
     simpleSpacing = simpleSpaceWidth;
     ayaSpacing = ayaSpaceWidth;
+    if (out.shrinkWords) out.mode = "shrink";
   } else {
     out.mode = "shrink";
-    xScale = desiredWidth / currentLineWidth;
+    if (opt.spaceFloor !== undefined && nSpaces > 0) {
+      // DEVIATION (shrink): tighten the spaces down to the ink clearance before any scale
+      const shaped = runs.map((r, w) => (wordFeatures.has(w) ? { ...r, ...shape(w, null) } : r));
+      const bs = shaped.map((r) => bearings(shaper, r));
+      const gaps0 = li.gapTypes.map((_, k) => spaceWidth + extra[k]);
+      const mins = gaps0.map((_, k) => Math.max(0, opt.spaceFloor! + extra[k] - bs[k].end - bs[k + 1].start));
+      tightGaps = tighten(gaps0, mins, currentLineWidth - desiredWidth);
+      const lost = gaps0.reduce((a, g) => a + g, 0) - tightGaps.reduce((a, g) => a + g, 0);
+      currentLineWidth -= lost;
+      out.tightened = lost / nSpaces;
+    }
+    xScale = currentLineWidth > desiredWidth ? desiredWidth / currentLineWidth : 1;
+    if (tightGaps) {
+      const plain = tightGaps.filter((_, k) => li.gapTypes[k] === SpaceType.Simple), aya = tightGaps.filter((_, k) => li.gapTypes[k] === SpaceType.Aya);
+      if (plain.length) simpleSpacing = plain.reduce((a, g) => a + g, 0) / plain.length;
+      if (aya.length) ayaSpacing = aya.reduce((a, g) => a + g, 0) / aya.length;
+    }
   }
   Object.assign(out, { simpleSpacing, ayaSpacing, xScale });
   for (const fs of fontFeatures.values()) for (const f of fs) out.features[f.name] = Math.max(out.features[f.name] ?? 0, f.value);
+  for (const fs of wordFeatures.values()) for (const f of fs) out.features[f.tag] = Math.max(out.features[f.tag] ?? 0, f.value);
 
   const fitted: Run[] = runs.map((run, w) => {
     const wi = li.wordInfos[w];
-    let any = globalFeatures.length > 0;
+    let any = globalFeatures.length > 0 || wordFeatures.has(w);
     for (let i = wi.startIndex; i <= wi.endIndex && !any; i++) if (fontFeatures.get(i)?.length) any = true;
     if (!any) return run;
     const s = shape(w, fontFeatures);
     return { ...run, pieces: s.pieces, advance: s.advance, features: s.fs };
   });
-  const gaps = li.gapTypes.map((t) => (t === SpaceType.Aya ? ayaSpacing : simpleSpacing));
+  const gaps = tightGaps ?? li.gapTypes.map((t, k) => (t === SpaceType.Aya ? ayaSpacing : simpleSpacing) + extra[k]);
   const width = (fitted.reduce((a, r) => a + r.advance, 0) + gaps.reduce((a, g) => a + g, 0)) * xScale;
   const start = ctx.centred ? (desiredWidth - width) / 2 : 0;
   return { runs: fitted, gaps, start, xScale, just: out };
@@ -525,8 +648,10 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
 
 /** The justifier as layout's FitLine: text lines (full and `width` lines) are justified to their target; sūrah
  *  headers have no runs and basmalah lines are left as they were (natural width, centred). */
-export function fitJustified(opt: JustifyOptions = {}): FitLine {
+export function fitJustified(opt: JustifyOptions = DEFAULT_JUSTIFY): FitLine {
   return (runs, ctx) => (ctx.type === "text" && runs.length ? justify(runs, ctx, opt) : fitNatural(runs, ctx));
 }
-export const fitMadina: FitLine = fitJustified();
-
+/** The default fit (DEFAULT_JUSTIFY). */
+export const fitMadina: FitLine = fitJustified(DEFAULT_JUSTIFY);
+/** DigitalKhatt's justification exactly as ported (DK_JUSTIFY). */
+export const fitDigitalKhatt: FitLine = fitJustified(DK_JUSTIFY);

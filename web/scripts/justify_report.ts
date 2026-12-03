@@ -1,30 +1,48 @@
 /**
  * The justification over every exported page view: build/justify_report.md and build/justify_report.json.
  *
- *   npm run justify-report -- [--out ../build/justify_report.md]
+ *   npm run justify-report -- [--out ../build/justify_report.md] [--dk | --space-floor 40 --silah-pad 60
+ *                              --shrink-features shr1] [--text-width 16500] [--no-timing]
+ *
+ * Without fit options the default fit (justify.ts DEFAULT_JUSTIFY) runs; --dk runs DigitalKhatt's exactly; any of
+ * --space-floor, --silah-pad, --shrink-features gives those alone (others off). --text-width sets the full line in
+ * font units (default MADINA_TEXT_WIDTH).
  *
  * Exits 1 if a text line misses its target by more than 0.5 font units, a glyph is .notdef, or ink leaves the text
  * box by more than its edge word's own overhang (see `ink` below).
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
 import { drawnText, layoutPage, lineRuns, type DrawLine, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { madinaGeometry, MADINA_TEXT_WIDTH, PASSES } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitJustified, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";
 
-const { values: a } = parseArgs({ options: { out: { type: "string" } } });
+const { values: a } = parseArgs({
+  options: {
+    out: { type: "string" }, dk: { type: "boolean", default: false }, "space-floor": { type: "string" }, "silah-pad": { type: "string" },
+    "shrink-features": { type: "string" }, "text-width": { type: "string" }, "no-timing": { type: "boolean", default: false },
+  },
+});
 const OUT = resolve(a.out ?? join(REPO, "build/justify_report.md"));
 const shaper = await loadShaper();
-const geom = madinaGeometry(1040, shaper.upem);
+const TW = a["text-width"] ? +a["text-width"] : MADINA_TEXT_WIDTH;
+const custom = a["space-floor"] !== undefined || a["silah-pad"] !== undefined || a["shrink-features"] !== undefined;
+const FIT: JustifyOptions = a.dk ? DK_JUSTIFY : custom ? {
+  ...(a["space-floor"] !== undefined ? { spaceFloor: +a["space-floor"] } : {}),
+  ...(a["silah-pad"] !== undefined ? { silahPad: +a["silah-pad"] } : {}),
+  ...(a["shrink-features"] ? { shrinkFeatures: a["shrink-features"].split(",") } : {}),
+} : DEFAULT_JUSTIFY;
+const fitLine = fitJustified(FIT);
+const geom = madinaGeometry(1040, shaper.upem, TW);
 const space = shaper.shapeWord(" ").advance;
 const files = viewFiles().sort((x, y) => (x.rawi < y.rawi ? -1 : x.rawi > y.rawi ? 1 : x.page - y.page));
 type Text = Extract<ViewLine, { type: "text" }>;
 
 interface LineRow {
   rawi: string; page: number; n: number; width?: number; first: string; last: string;
-  natural: number; target: number; set: number; mode: string; xScale: number; simple: number; aya: number;
+  natural: number; target: number; set: number; mode: string; xScale: number; simple: number; aya: number; tightened: number; shrinkWords: number;
   overCap: boolean; noSpace: boolean; stoppedAt: number; features: Record<string, number>;
   /** effective gaps / natural space */
   gaps: number[];
@@ -60,7 +78,7 @@ for (const { rawi, page } of files) {
     }
   }
   const tp = performance.now();
-  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine });
   perPageMs.push(performance.now() - tp);
   pagesDone++;
   for (const w of dl.warnings) problems.push(`${rawi} p${page}: ${w}`);
@@ -71,7 +89,7 @@ for (const { rawi, page } of files) {
     const j = d.just!;
     const words = (l as Text).items.filter((i) => i.t === "word");
     // the line's box, px
-    const boxR = geom.width - geom.marginRight - (MADINA_TEXT_WIDTH - d.target) / 2 * s;
+    const boxR = geom.width - geom.marginRight - (TW - d.target) / 2 * s;
     const boxL = boxR - d.target * s;
     let inkR = -Infinity, inkL = -Infinity;
     for (let g = d.glyphs[0]; g < d.glyphs[1]; g++) {
@@ -87,7 +105,7 @@ for (const { rawi, page } of files) {
     const allowR = overhang(runs[0])[0], allowL = overhang(runs[runs.length - 1])[1];
     const row: LineRow = {
       rawi, page, n: l.n, first: words[0]?.t === "word" ? words[0].slot : "", last: words.at(-1)?.t === "word" ? (words.at(-1) as { slot: string }).slot : "",
-      natural: d.naturalWidth, target: d.target, set: d.width, mode: j.mode, xScale: d.xScale, simple: j.simpleSpacing, aya: j.ayaSpacing,
+      natural: d.naturalWidth, target: d.target, set: d.width, mode: j.mode, xScale: d.xScale, simple: j.simpleSpacing, aya: j.ayaSpacing, tightened: j.tightened, shrinkWords: j.shrinkWords,
       overCap: j.overCap, noSpace: j.noSpace, stoppedAt: j.stoppedAt, features: j.features,
       gaps: d.gaps.map((g) => (g * d.xScale) / space), inkR, inkL, allowR, allowL,
     };
@@ -104,16 +122,16 @@ const totalMs = performance.now() - t0;
 // --- timings: cold (fresh shaper, empty caches) and warm, per page --------------------------------
 const timing: { rawi: string; page: number; coldMs: number; warmMs: number; naturalWarmMs: number }[] = [];
 const { fitNatural } = await import("../src/layout.ts");
-for (const [rawi, page] of [["hafs", 3], ["hafs", 19], ["hafs", 50], ["hafs", 293], ["warsh", 19], ["warsh", 497], ["susi", 604]] as const) {
+for (const [rawi, page] of a["no-timing"] ? [] : [["hafs", 3], ["hafs", 19], ["hafs", 50], ["hafs", 293], ["warsh", 19], ["warsh", 497], ["susi", 604]] as const) {
   const fresh = await loadShaper();
   const v = loadView(rawi, page);
   const c0 = performance.now();
-  layoutPage(fresh, v, { style: SLICE_STYLE, geometry: geom });
+  layoutPage(fresh, v, { style: SLICE_STYLE, geometry: geom, fitLine });
   const cold = performance.now() - c0;
   const ws: number[] = [], ns: number[] = [];
   for (let i = 0; i < 15; i++) {
     const w0 = performance.now();
-    layoutPage(fresh, v, { style: SLICE_STYLE, geometry: geom });
+    layoutPage(fresh, v, { style: SLICE_STYLE, geometry: geom, fitLine });
     ws.push(performance.now() - w0);
     const n0 = performance.now();
     layoutPage(fresh, v, { style: SLICE_STYLE, geometry: geom, fitLine: fitNatural });
@@ -142,7 +160,15 @@ const status = (r: LineRow) => (r.xScale < 1 ? "scaled" : r.overCap ? "over cap"
 const md: string[] = [];
 md.push("# Justification report (web/src/justify.ts)", "");
 md.push(`Generated by \`npm run justify-report\` (web/scripts/justify_report.ts). ${files.length} page views, ${rows.length} text lines, ${(totalMs / 1000).toFixed(1)} s.`, "");
-md.push(`Geometry: one font size for the whole muṣḥaf; a full line is ${MADINA_TEXT_WIDTH.toFixed(2)} font units (DigitalKhatt: 16.2 em page × 16200/17000). Space = ${space} units; space caps: plain +${Math.min(100, space)}, āyah +${Math.min(200, 2 * space)}. \`width\` lines are justified to their share.`, "");
+md.push(`Geometry: one font size for the whole muṣḥaf; a full line is ${TW.toFixed(2)} font units${TW === MADINA_TEXT_WIDTH ? " (DigitalKhatt: 16.2 em page × 16200/17000)" : ` (DigitalKhatt's is ${MADINA_TEXT_WIDTH.toFixed(2)}: the letters ${(100 * (1 - MADINA_TEXT_WIDTH / TW)).toFixed(1)}% smaller on the same page)`}. Space = ${space} units; space caps: plain +${Math.min(100, space)}, āyah +${Math.min(200, 2 * space)}. \`width\` lines are justified to their share.`, "");
+md.push(`Fit: ${a.dk ? "DigitalKhatt's exactly (DK_JUSTIFY)" : custom ? "custom" : "the default (DEFAULT_JUSTIFY)"}: ${JSON.stringify(FIT)}.`, "");
+md.push("## Deviations from DigitalKhatt (web/src/justify.ts, each marked DEVIATION there)", "");
+const src = readFileSync(new URL("../src/justify.ts", import.meta.url), "utf8");
+for (const m of src.matchAll(/DEVIATION(?: \(([^)]+)\))?:?\s*([\s\S]*?)(?:\*\/|\n\s*\n|\n\s*(?:const|let|export|function|if|for)\b)/g)) {
+  const text = m[2].replace(/\n\s*(\*|\/\/)\s?/g, " ").replace(/\s+/g, " ").trim();
+  md.push(`- **${m[1] ?? "other"}**: ${text}`);
+}
+md.push("", "The shrink and ṣilah deviations are options (`JustifyOptions`): off in DK_JUSTIFY, the demo's \"Lines: DigitalKhatt\".", "");
 md.push(`## Invariants`, "");
 md.push(`- Text lines off target by more than 0.5 units, .notdef glyphs, ink beyond the box by more than the edge word's own natural overhang: **${problems.length}**${problems.length ? "" : " (none)"}.`);
 for (const p of problems.slice(0, 200)) md.push(`  - ${p}`);
@@ -265,7 +291,31 @@ md.push("|---|---|---|---|");
 for (const t of timing) md.push(`| ${t.rawi} p${t.page} | ${f2(t.coldMs)} | ${f2(t.warmMs)} | ${f2(t.naturalWarmMs)} |`);
 md.push("");
 
+// --- one-line summary (for comparing fits) ---------------------------------------------------------
+const H = rows.filter((x) => x.rawi === "hafs" && x.width === undefined);
+const hsc = H.filter((x) => x.xScale < 1).map((x) => x.xScale);
+const hgaps = H.flatMap((x) => x.gaps);
+const stretchedGaps = H.filter((x) => x.mode === "stretch").flatMap((x) => x.gaps);
+const others = rows.filter((x) => x.rawi !== "hafs" && x.width === undefined);
+const SUMMARY = {
+  fit: FIT, dk: a.dk, textWidth: TW, hafsFullLines: H.length,
+  scaledShare: hsc.length / H.length, xMin: Math.min(...hsc), xP5: q(hsc, 0.05), xMedian: med(hsc),
+  below09: hsc.filter((x) => x < 0.9).length, below08: hsc.filter((x) => x < 0.8).length,
+  tightenedShare: H.filter((x) => x.tightened > 0).length / H.length,
+  gapMin: Math.min(...hgaps), gapP5: q(hgaps, 0.05), gapMedian: med(hgaps), gapP95: q(hgaps, 0.95), gapMax: Math.max(...hgaps),
+  stretchGapP95: q(stretchedGaps, 0.95), stretchGapMax: Math.max(...stretchedGaps),
+  overCapShare: H.filter((x) => x.overCap).length / H.length,
+  featureShare: H.filter((x) => x.mode === "stretch" && Object.keys(x.features).length).length / H.length,
+  allScaledShare: rows.filter((x) => x.width === undefined && x.xScale < 1).length / rows.filter((x) => x.width === undefined).length,
+  othersBelow09: others.filter((x) => x.xScale < 0.9).length,
+  cannotHold: cannot.length, cannotHoldBelow09: cannot.filter((x) => x.xScale < 0.9).length,
+  cannotHoldWorst: cannot.filter((x) => x.xScale < 1).sort((x, y) => x.xScale - y.xScale).slice(0, 10).map((x) => `${x.rawi} ${x.page}:${x.n} ${x.xScale.toFixed(3)}`),
+  problems: problems.length,
+};
+md.splice(md.indexOf("## Invariants"), 0, "## Summary (Ḥafṣ, 604 pages, full lines)", "", "```json", JSON.stringify(SUMMARY, null, 1), "```", "");
+writeFileSync(OUT.replace(/\.md$/, ".summary.json"), JSON.stringify(SUMMARY));
 writeFileSync(OUT, md.join("\n") + "\n");
+
 writeFileSync(OUT.replace(/\.md$/, ".json"), JSON.stringify({
   textWidth: MADINA_TEXT_WIDTH, space, problems, cannotHold: cannot.map((x) => ({ ...x, hafs: hafs.get(`${x.page}:${x.n}`) })),
   worstScaled: summary, timing, perPageMs: { median: med(perPageMs), p95: q(perPageMs, 0.95), max: Math.max(...perPageMs) },

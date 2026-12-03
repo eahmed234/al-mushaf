@@ -3,6 +3,7 @@
  *
  *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
  *                     [--natural [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi]] [--inline]
+ *                     [--dk | --fit '{"spaceFloor":25,"silahPad":60}'] [--text-width 16500]
  *
  * Geometry is render/slice.py's (1040 px page). Justified (default): one font size for the whole muṣḥaf, a full
  * line is justify.ts MADINA_TEXT_WIDTH units. --natural: no justification, and the font size is --px-per-unit, else
@@ -13,7 +14,7 @@ import { dirname, resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { fitNatural, layoutPage, sliceGeometry, widestLine } from "../src/layout.ts";
-import { fitMadina, madinaGeometry } from "../src/justify.ts";
+import { fitDigitalKhatt, fitJustified, fitMadina, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO } from "./node.ts";
@@ -29,6 +30,9 @@ const { values: a } = parseArgs({
     "fit-ruwat": { type: "string" },
     inline: { type: "boolean", default: false },
     natural: { type: "boolean", default: false },
+    dk: { type: "boolean", default: false },
+    fit: { type: "string" },
+    "text-width": { type: "string" },
   },
 });
 const page = +a.page!;
@@ -39,10 +43,10 @@ const view = loadView(a.rawi!, page);
 const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
 const geometry = a.natural
   ? sliceGeometry(a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews), shaper.upem)
-  : madinaGeometry(1040, shaper.upem);
+  : madinaGeometry(1040, shaper.upem, a["text-width"] ? +a["text-width"] : MADINA_TEXT_WIDTH);
 const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();
-const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], fitLine: a.natural ? fitNatural : fitMadina });
+const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
 const t3 = performance.now();
 const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/${a.natural ? " (natural)" : ""}</text>`;
 const svg = toSVG(dl, shaper, { extra: title, defs: !a.inline });

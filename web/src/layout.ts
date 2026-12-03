@@ -4,7 +4,7 @@
  * wherever the shaper does.
  *
  * - Lines are right to left: the first item starts at the right margin. `fitLine` sets each line: by default
- *   justify.ts `fitMadina` (DigitalKhatt's justification: text lines, including `width` lines, filled to their
+ *   justify.ts `fitMadina` (DigitalKhatt's justification with the tightened spaces and ṣilah pad of DEFAULT_JUSTIFY; `fitDigitalKhatt` is the port exactly: text lines, including `width` lines, filled to their
  *   width; basmalah lines natural); `fitNatural` sets the font's space between runs, right-aligned. A line with
  *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
  *   horizontally (`xScale`): glyphs then carry `sx`.

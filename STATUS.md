@@ -1156,7 +1156,21 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   `render/page.py` still adds the stale `mark_on_waqf_form` note; the catalogue's `place_fixed` is redundant with the
   `cat@slot` keys; the refusal box is a wall of text (layer 5). Not in schema 2 yet: āyah ends per rāwī's count (decided
   for KFGQPC's eight, Waits on Eisa 2), the basmalah per rāwī, sajdah and ḥizb signs.
-- **Next:** āyah ends per rāwī's count in the page view (the eight); justification (ṣilah wāw, less scaling); feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+- **Justification, second pass (2026-12-03, audited; `web/` only):** the measured cause of the squeezed lines: this font at
+  DigitalKhatt's text width is too wide for the Madinah line breaks (median Ḥafṣ line 1.006 × the width at natural spacing,
+  p95 1.194; 31.8% of lines too wide even with no spaces). The font's shrink features need DigitalKhatt's own HarfBuzz
+  build (`shr2`, `sch1` do nothing in stock HarfBuzz; `shrr` draws wrongly; `shr1` gains little, off). New default fit
+  (`DEFAULT_JUSTIFY`: `spaceFloor` 50, `silahPad` 60, each a marked DEVIATION): an overfull line's spaces tighten to a
+  50-unit ink floor before it is scaled, and a word ending in a ṣilah letter (U+06E5 / U+06E6, drawn with no side bearing)
+  gets 60 units more after it. Ḥafṣ: scaled lines 52.1% → 45.4%, below 0.8 142 → 75, worst 0.706 → 0.721. DigitalKhatt's
+  exact fit stays selectable in the demo. A wider text block is a parameter, off (16,500 units, letters 6.4% smaller:
+  22.7% scaled, 6 below 0.8, but half the lines with spaces over cap). Options table `build/justify_options.md`, sheets
+  `build/justify_sheets/`; `npm test` 33. **Waits on Eisa's eye:** the floor (tightened lines sit beside loosely stretched
+  ones on a page, and at the floor words nearly touch); the wider text block; fetching the print's page images
+  (dm.qurancomplex.gov.sa) to measure its real proportions, none is on disk; whether to try DigitalKhatt's own HarfBuzz
+  build, the one thing that would run the font's shrink features. Not fixable by spacing: the worst lines (Ḥafṣ p579:3,
+  about 0.72) are too wide with no spaces at all.
+- **Next:** āyah ends per rāwī's count in the page view (the eight); feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
 ## Waits on Eisa

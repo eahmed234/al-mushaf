@@ -17,7 +17,7 @@ export interface UrlState {
   choice: Record<string, string>;
   highlight?: boolean;
   marks?: boolean;
-  fit?: "justified" | "natural";
+  fit?: "justified" | "digitalkhatt" | "natural";
   side?: boolean;
 }
 
@@ -38,7 +38,7 @@ export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly strin
   if (c.length) parts.push(`c=${c.join(",")}`);
   if (s.highlight) parts.push("hl=1");
   if (s.marks === false) parts.push("m=0");
-  if (s.fit === "natural") parts.push("fit=natural");
+  if (s.fit === "natural" || s.fit === "digitalkhatt") parts.push(`fit=${s.fit}`);
   if (s.side) parts.push("side=1");
   return "#" + parts.join("&");
 }
@@ -53,7 +53,7 @@ export function decodeHash(hash: string, wujuhOf: (key: string) => readonly stri
     else if (k === "p" && /^\d+$/u.test(v)) out.page = +v;
     else if (k === "hl") out.highlight = v === "1";
     else if (k === "m") out.marks = v !== "0";
-    else if (k === "fit") out.fit = v === "natural" ? "natural" : "justified";
+    else if (k === "fit") out.fit = v === "natural" || v === "digitalkhatt" ? v : "justified";
     else if (k === "side") out.side = v === "1";
     else if (k === "c") {
       for (const e of v.split(",")) {

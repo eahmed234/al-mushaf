@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { justify, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitDigitalKhatt, justify, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 
@@ -121,4 +121,86 @@ test("fitNatural is still there: natural widths, no horizontal scale", () => {
   });
   const t = v.lines.filter((l): l is Text => l.type === "text");
   assert.ok(t.length > 0);
+});
+
+/** A run's ink bearings: [start (right), end (left)], font units, positive = white inside the advance. */
+function bear(r: Run): [number, number] {
+  let L = Infinity, R = -Infinity;
+  for (const p of r.pieces) {
+    const b = shaper.inkBounds(p.g);
+    if (b[0] === b[2]) continue;
+    L = Math.min(L, p.x + b[0] * p.scale); R = Math.max(R, p.x + b[2] * p.scale);
+  }
+  return Number.isFinite(L) ? [r.advance - R, L] : [0, 0];
+}
+const SILAH = new Set([shaper.glyphOf(0x06e5), shaper.glyphOf(0x06e6)]);
+const endsSilah = (r: Run) => {
+  let L = Infinity, g = -1;
+  for (const p of r.pieces) { const b = shaper.inkBounds(p.g); if (b[0] !== b[2] && p.x + b[0] * p.scale < L) { L = p.x + b[0] * p.scale; g = p.g; } }
+  return r.kind === "word" && SILAH.has(g);
+};
+
+test("DigitalKhatt's fit is still there: every gap of a line one width (plain or āyah), never below the space", () => {
+  const space = shaper.shapeWord(" ").advance;
+  for (const v of views) {
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine: fitDigitalKhatt });
+    dl.lines.forEach((d) => {
+      if (d.type !== "text" || !d.just) return;
+      assert.equal(d.just.tightened, 0);
+      assert.equal(d.just.shrinkWords, 0);
+      for (const g of d.gaps) {
+        assert.ok(g >= space - 1e-9);
+        assert.ok(Math.abs(g - d.just.simpleSpacing) < 1e-9 || Math.abs(g - d.just.ayaSpacing) < 1e-9);
+      }
+      if (d.just.mode === "shrink") assert.ok(Math.abs(d.xScale - d.target / d.naturalWidth) < 1e-9);
+    });
+  }
+});
+
+test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on its gap; scaling only after the floor", (t) => {
+  const space = shaper.shapeWord(" ").advance;
+  const floor = DEFAULT_JUSTIFY.spaceFloor!, pad = DEFAULT_JUSTIFY.silahPad ?? 0;
+  let tightened = 0, padded = 0;
+  for (const v of views) {
+    for (const l of v.lines) {
+      if (l.type !== "text") continue;
+      const runs = lineRuns(shaper, l);
+      if (!runs.length) continue;
+      const nat = naturalWidth(runs, space);
+      const target = MADINA_TEXT_WIDTH * (l.width ?? 1);
+      const f = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DEFAULT_JUSTIFY);
+      const dk = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DK_JUSTIFY);
+      const w = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * (f.xScale ?? 1);
+      assert.ok(Math.abs(w - target) <= 0.5, `${v.rawi} p${v.page}:${l.n}`);
+      // never more squeezed than DigitalKhatt's
+      assert.ok((f.xScale ?? 1) >= (dk.xScale ?? 1) - 1e-9, `${v.rawi} p${v.page}:${l.n} scale ${f.xScale} < dk ${dk.xScale}`);
+      const ex = f.runs.slice(0, -1).map((r) => (pad && endsSilah(r) ? pad : 0));
+      if (f.just.tightened > 0) {
+        tightened++;
+        f.gaps.forEach((g, k) => {
+          const clear = g + bear(f.runs[k])[1] + bear(f.runs[k + 1])[0];
+          assert.ok(g >= space + ex[k] - 1e-9 || clear >= floor + ex[k] - 1e-6 || g <= 1e-9 && clear >= floor + ex[k] - 1e-6,
+            `${v.rawi} p${v.page}:${l.n} gap ${k}: ${g.toFixed(1)}, ink clearance ${clear.toFixed(1)}`);
+          assert.ok(g >= -1e-9);
+        });
+        if ((f.xScale ?? 1) < 1) {
+          // the floor was reached everywhere it could be
+          f.gaps.forEach((g, k) => {
+            const min = Math.max(0, floor + ex[k] - bear(f.runs[k])[1] - bear(f.runs[k + 1])[0]);
+            assert.ok(Math.abs(g - Math.min(space + ex[k], min)) < 1e-6, `${v.rawi} p${v.page}:${l.n} gap ${k} ${g} min ${min}`);
+          });
+        }
+      }
+      if (f.just.mode === "stretch" || f.just.tightened === 0) {
+        f.gaps.forEach((g, k) => {
+          if (!ex[k]) return;
+          padded++;
+          const plain = f.gaps.filter((_, j) => !ex[j]);
+          if (plain.length) assert.ok(Math.min(...plain.map((x) => Math.abs(g - pad - x))) < 1e-6, `${v.rawi} p${v.page}:${l.n} ṣilah gap ${g}`);
+        });
+      }
+    }
+  }
+  assert.ok(tightened > 0);
+  t.diagnostic(`${tightened} lines tightened, ${padded} ṣilah gaps checked`);
 });
