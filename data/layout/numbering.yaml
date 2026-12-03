@@ -4,7 +4,10 @@
 # count with the fewest differing slots; every difference is listed there), not taken from STATUS (they agree).
 # `count` is a count of data/counts.yaml (its default side at a khulf place); `overrides` are the khulf places where KFGQPC's
 # print takes the other side (end: true = a verse ends after the slot): followed so the numbers are KFGQPC's. Which side to
-# take at a khulf place is NOT ruled by the owner: these follow the print by the rule above and wait on Eisa.
+# take at a khulf place: ruled by Eisa on 2026-12-03, follow the print at all five (books read for it: faraid 33, 69, 70,
+# 72-73; bayan 143, 257, 262, 275; al-Mukhallalātī's sharḥ of Nāẓimat al-Zuhr, Aljam3 16495, pp. 175, 329, 335, 347; Maʿālim
+# al-Yusr pp. 17, 79, 202, 206, 211. Counting 73:15:11 is called the sound report from the Makkī by bayan 257 and Maʿālim
+# al-Yusr 202; at the other four no book prefers a side).
 # `known_differences`: places where the print differs from its count and the table has no khulf: not followed, reported.
 # The twelve ruwāt without a print: `count: kufi`, `ruling: none` (no ruling yet: Ḥafṣ's numbering for now).
 ruwat:

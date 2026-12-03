@@ -66,7 +66,7 @@ Items of a text line, in reading order (right to left is the renderer's business
 print of his riwāyah uses, derived from the print and proven equal to it (build/numbering_check.md): Ḥafṣ and Shuʿbah
 the Kūfī, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī, al-Dūrī and al-Sūsī the Madanī awwal; at a
 khulf place of the count the side the print takes (73:15, 78:40, 91:14 for the Makkī; 3:92, 3:97 for the Madanī
-awwal: data/layout/numbering.yaml `overrides`, not ruled by the owner). The other twelve ruwāt have no ruling and keep
+awwal: data/layout/numbering.yaml `overrides`, the owner's ruling of 2026-12-03). The other twelve ruwāt have no ruling and keep
 the Kūfī numbering. `ayah_count` names the count; the overrides are the data file's. Consequences:
 
 - 1:1: the basmalah of al-Fātiḥah is verse 1 in the Kūfī and the Makkī only. For the other counts its four words are

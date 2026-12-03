@@ -1174,7 +1174,7 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   `render/page.py`, `web/`):** the mapping derived from KFGQPC's own files (`python3 -m render.numbering check`,
   `build/numbering_check.md`) equals the one recorded: Ḥafṣ, Shuʿbah Kūfī (6236); Warsh, Qālūn Madanī akhīr (6214); al-Bazzī,
   Qunbul Makkī (6220); al-Dūrī, al-Sūsī Madanī awwal (6217). Every count fits all 114 sūrahs apart from five khulf places,
-  where the page follows KFGQPC's print as explicit overrides (**not ruled by Eisa**): Makkī, an end after 73:15:11 and
+  where the page follows KFGQPC's print as explicit overrides (**ruled by Eisa, 2026-12-03: follow the print at all five**, after faraid, bayan, al-Mukhallalātī's sharḥ of Nāẓimat al-Zuhr (Aljam3 16495) and Maʿālim al-Yusr (Eisa's own PDF, not in tools/books.tsv) were read: counting 73:15:11 is the sound report from the Makkī, bayan 257 and Maʿālim al-Yusr 202; no book prefers a side at the other four; Maʿālim al-Yusr 17: the Madanī awwal is 6217 in the Kūfans' riwāyah, which the print's total equals): Makkī, an end after 73:15:11 and
   78:40:4, none after 91:14:2; Madanī awwal, an end after 3:92:7, none after 3:97:5. **Finding:** KFGQPC's al-Sūsī file ends
   71:25 after فَأُدۡخِلُواْ (71:25:4); every count of data/counts.yaml and KFGQPC's al-Dūrī file end it after نَارٗا (71:25:5);
   not followed, `known_differences`. The other twelve ruwāt: `kufi`, no ruling yet. Schema stays 2 (`ayah` items and
@@ -1189,7 +1189,7 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ
-  second). (2) ~~Which count numbers each rāwī's muṣḥaf~~ **settled (Eisa, 2026-12-03): follow KFGQPC's own choice** for the eight riwāyāt it prints (below); still open: the count for the other twelve ruwāt, which KFGQPC does not print (sources/kfgqpc/mirror has eight), and whether (3) then also takes KFGQPC's side at the khulf places (the orchestrator's reading, not ruled). Was (for the
+  second). (2) ~~Which count numbers each rāwī's muṣḥaf~~ **settled (Eisa, 2026-12-03): follow KFGQPC's own choice** for the eight riwāyāt it prints (below); still open: the count for the other twelve ruwāt, which KFGQPC does not print (sources/kfgqpc/mirror has eight), (3) for the page numbering: ruled 2026-12-03, the print's side at its five khulf places (Upper half, āyah ends); data/counts.yaml's own defaults are unchanged. Was (for the
   numbering milestone): KFGQPC numbers Ḥafṣ and Shuʿbah by the Kūfī, Warsh and Qālūn by the Madanī akhīr, al-Bazzī and Qunbul by the
   Makkī, al-Dūrī and al-Sūsī by the Madanī awwal; the books give no numbering per rāwī. (3) **The khulf defaults**: the Madanī awwal's
   Shaybah / Abū Jaʿfar places (3:92, 3:97, 37:167, 67:9, 80:24, 81:26; faraid 33 fn. 1) and the Makkī's (22:78, 73:15, 78:40, 91:14), the
