@@ -555,7 +555,11 @@ def anchor(table: dict, name: str | None = None) -> dict:
         first = str((x.get("words") or [""])[0])
         x.update(resolve(name, x, second=(name, first) in seen))
         if name == "ya_idafa" and x.get("places"):
-            x["places"] = ya_idafa_places(x["places"])
+            # a slot a pin names is a place as given, not a neighbour to prune: عِبَادِيٓ أَنِّيٓ 15:49:2-3, two yāʾāt side by side
+            # (wafi 305), had lost the second (usul_problems ya_idafa_hijr_anni_unplaced, Eisa's thaw 2026-12-03)
+            pin = (PINS_SECOND if (name, first) in seen else {}).get((name, first)) or PINS.get((name, first), {})
+            kept = set(ya_idafa_places(x["places"])) | set(pin.get("slots") or [])
+            x["places"] = [p for p in x["places"] if p in kept]
         seen.add((name, first))
         n[x["anchor"]] += 1
         n["flagged"] += bool(x.get("flag"))

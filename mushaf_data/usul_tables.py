@@ -181,13 +181,9 @@ def profiles(edition: str = "sughra", options=()) -> dict:
 
 @lru_cache(maxsize=1)
 def _ya_places() -> dict[str, list[str]]:
-    """slot → the engine categories of the yāʾ al-iḍāfah entries that list it as the first word of
-    a run of listed places. pipeline.anchor stores every word of a listed phrase (نعمتي التي anchors
-    both words), and the yāʾ word is the phrase's first, so a run's first slot is the place; and it
-    must end in a yāʾ (the transform leaves a word that doesn't)."""
+    """slot → the engine categories of the yāʾ al-iḍāfah entries that list it. pipeline.anchor stores the yāʾ word of each
+    listed phrase (ya_idafa_places); a place must end in a yāʾ (the transform leaves a word that doesn't)."""
     from .spine import words
-    order = list(words())
-    prev = {s: order[i - 1] if i else None for i, s in enumerate(order)}
     cases = [str(c["case"]) for c in tables()["ya_idafa"]["cases"]]
     out: dict[str, list[str]] = {}
     for e in tables()["ya_idafa"].get("listed") or []:
@@ -197,7 +193,10 @@ def _ya_places() -> dict[str, list[str]]:
         places = set(e.get("places") or [])
         for p in places:
             # (the yāʾ word itself: an anchor on a word with no final yāʾ, صِرَٰطٖ for «صراطي», is not a place; batch 2)
-            if prev.get(p) not in places and re.search("[\u064a\u0649][^\u0621-\u064a]*$", words().get(p, "")) \
+            # (the run rule, a place whose previous word is a place is a phrase's neighbour, goes: pipeline.anchor has stored the
+            # yāʾ words alone since 2026-12-02, and the one pair it keeps side by side is two yāʾāt, عِبَادِيٓ أَنِّيٓ 15:49:2-3,
+            # wafi 305; usul_problems ya_idafa_hijr_anni_unplaced, Eisa's thaw 2026-12-03)
+            if re.search("[\u064a\u0649][^\u0621-\u064a]*$", words().get(p, "")) \
                     and cat not in out.setdefault(p, []):
                 out[p].append(cat)
     return out

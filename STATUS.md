@@ -1,6 +1,6 @@
 # Status and next steps
 
-Last updated 2026-12-03 (batch 4: sūrahs 14-15 under the freeze, uncommitted; before that the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
+Last updated 2026-12-03 (ya_idafa 15:49:3 fixed in an audited thaw, guard 1 run by the auditor: 1-13 0 words changed; before that batch 4: sūrahs 14-15 under the freeze, committed daba7b6; before that the documented uṣūl problems fixed in an audited thaw, uncommitted; before that the uṣūl freeze enforced by `pipeline.batch` and batch 3, sūrahs 12-13 under it, uncommitted; before that verse counts for the whole Qurʾān, data/counts.yaml, and the ruʾūs al-āy read from them, uncommitted; before that the uṣūl debt of 12-114 closed: `checks.usul_debt` open 0, uncommitted; before that batch 2: sūrahs 10-11 with the uṣūl guards, and its audit fix (Khalaf's وسل / فسل, idah 120-121), uncommitted: KFGQPC 10-11 29,978 / 30,000, open 0; 1-9 unchanged; before that full coverage of 1-9, part A and B, uncommitted: KFGQPC 1-6 152,367 → 153,634 / 153,808, 7-9 55,813 → 56,319 /
 56,418, the rest split explained / open; before that a farsh batch made mechanical: `pipeline.batch`, the gate, the placement fixes; before that the farsh of sūrahs 7-9 from al-Wāfī and al-Īḍāḥ: 173 places, KFGQPC 7-9 55,448 → 55,813 /
 56,418, the pilot's differ 38 pairs all triaged, 14 table errors fixed from the pages; before that, 2026-12-01: text plus a feature: no farsh group without letters, ishmām and ikhtilās as features on a letter,
 KFGQPC 152,367 / 153,808 with nothing unknown; the rendering slice; before that the anchor's silent drop fixed and the pilot's nine table errors corrected from the pages, sūrahs
@@ -182,6 +182,18 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
      footnote** (44 rows); where no footnote names who, the Durrah three stay possible (reported, not guessed).
 
 ## Where we are (2026-12-02)
+
+- **Thaw: `ya_idafa_hijr_anni_unplaced` fixed (2026-12-03, Eisa's approval through the orchestrator; uncommitted).** أَنِّيٓ 15:49:3
+  (نَبِّئۡ عِبَادِيٓ أَنِّيٓ أَنَا) now reads with fatḥ for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī, al-Sūsī, Ibn Wardān, Ibn Jammāz
+  (8 ruwāt, one word each); the other 12 sākin as before. The table was right: the PINS slot list of «ربي أحسن» names 15:49:3, and two
+  run rules dropped it as the neighbour of عِبَادِيٓ 15:49:2: `pipeline.anchor` (`anchor()`: a pinned slot is now kept) and
+  `mushaf_data.usul_tables._ya_places` (its run rule removed; anchor stores yāʾ words alone since 2026-12-02 and no other entry
+  has two places side by side, checked). `unify_gaps.apply()` + `unify_merge`: data/usul/ya_idafa.yaml gains `'15:49:3'` only. Pages
+  read again: wafi 185-187 (أني أنا not among the exceptions), idah 161-162, 167-168 (Abū Jaʿfar as Qālūn; Yaʿqūb sākin; Khalaf as
+  Ḥamzah, sākin). The entry's `note` and `places` now agree in full. Checks: `checks.api --surah 1..15 --no-cache` 272,894 / 273,140,
+  open 0 (15: 6 → 0); `checks.usul_debt` open 0, unread 0; `checks.usul_listed` ya_idafa 0 open (the 592 pairs in 44 entries of other
+  tables are `usul_listed_open_after_thaw`'s); tools/test.py OK (2 min 14 s). The auditor ran `pipeline.batch --surah 14 15 --after --thaw "ya_idafa 15:49:3, Eisa 2026-12-03"` (the session's permission check had refused it): guard 1, sūrahs 1-13 against daba7b6, 0 words changed; the engine's yāʾ places, whole Qurʾān, 261 → 262 (15:49:3 added, none removed). New open problem `ya_idafa_fussilat_rabbi_on_ila`: «إلى ربي إن» is stored
+  at إِلَىٰ 41:50:18, not رَبِّيٓ 41:50:19 (same run rule; sūrah 41 not built). Time: about 25 minutes, no Sonnet tokens.
 
 - **Batch 4: sūrahs 14-15 (Ibrāhīm, al-Ḥijr) under the freeze, no `--thaw` (2026-12-03, uncommitted for the auditor; notes:
   side-session notes `batch4.md`).** By Next steps 2. Pages: wafi 301-305 (301 إبراهيم, 303 الحجر, 305 النحل); idah 287-290 (one

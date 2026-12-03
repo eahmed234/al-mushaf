@@ -232,7 +232,8 @@
 
 
 - id: ya_idafa_hijr_anni_unplaced
-  status: open
+  status: fixed
+  commit: pending commit
   category: ya_idafa
   slots: ['15:49:3']
   ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
@@ -244,5 +245,27 @@
     wafi 305 «ياءات الإضافة : نبيء عبادى أنى أنا الغفور الرحيم»: both yāʾāt of the āyah are yāʾāt al-iḍāfah before a hamzah maftūḥah.
     KFGQPC's Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī and al-Sūsī print أَنِّيَ (fatḥ); its Ḥafṣ and Shuʿbah print the sukūn. The Durrah
     ruwāt are listed as the entry gives them at 15:49:2 (Abū Jaʿfar fatḥ); not read on an al-Īḍāḥ page here.
-  cite: [wafi 305, KFGQPC 15:49]
+  cite: [wafi 185, wafi 186, wafi 187, wafi 305, idah 161, idah 162, idah 167, idah 168, KFGQPC 15:49]
   found: "batch 4 (sūrahs 14-15), 2026-12-03, by the freeze (a letter differs, no farsh place; checks.api 15:49:3, six ruwāt)"
+  fix: >-
+    Not the table: the PINS slot list of «ربي أحسن» (pipeline/anchor.py) names 15:49:3, and two run rules dropped it as the neighbour of
+    عِبَادِيٓ 15:49:2: pipeline.anchor.ya_idafa_places on storing, mushaf_data.usul_tables._ya_places on reading. A slot a pin names
+    is now kept; the reader's run rule is gone (anchor has stored the yāʾ words alone since 2026-12-02; no other entry has two places side
+    by side). unify_gaps.apply() then unify_merge: data/usul/ya_idafa.yaml gains '15:49:3' and nothing else. Pages read again: wafi 185
+    (ahl samā fatḥ before a hamzat qaṭʿ maftūḥah; the four excepted for all), wafi 186-187 (the named exceptions: أني أنا 15:49 not among
+    them; «إني أنا أخوك» kept by the rule), idah 161 and 167 (Abū Jaʿfar as Qālūn; his three exceptions not this), idah 162 and 168
+    (Yaʿqūb sākin in the whole bāb), idah 168 (Khalaf as Ḥamzah: sākin before a hamzat qaṭʿ). checks.api 1-15 open 0.
+
+- id: ya_idafa_fussilat_rabbi_on_ila
+  status: open
+  category: ya_idafa
+  slots: ['41:50:19']
+  ruwat: [qalun, warsh, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
+  engine: >-
+    «إلى ربي إن» (idah 162, wafi 356) is stored at 41:50:18 إِلَىٰ, not at رَبِّيٓ 41:50:19: pipeline.anchor.ya_idafa_places keeps the
+    first word of a run that ends in a yāʾ or alif maqṣūrah, and إِلَىٰ ends in one. Sūrah 41 is not built; the transform would read إِلَىٰ
+    and leave رَبِّيٓ to the case rows.
+  page: >-
+    idah 162 «إلى ربي إن في فصلت [٥٠]، قرأ بفتح الياء فيه»; wafi 356 (Fuṣṣilat 50, Nāfiʿ and Abū ʿAmr by the rule, Qālūn with a khilāf).
+  cite: [idah 162, wafi 356]
+  found: "the thaw of ya_idafa_hijr_anni_unplaced, 2026-12-03 (every pruned yāʾ-final slot listed; the others are neighbours: إلى، التي، الذي، أرى)"
