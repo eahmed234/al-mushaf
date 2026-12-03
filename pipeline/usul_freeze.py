@@ -51,6 +51,7 @@ FROZEN = [
     "mushaf_data/occurrences.py", "mushaf_data/waqf.py", "mushaf_data/constraints.py", "mushaf_data/profiles.py",
     "mushaf_data/counts.py", "mushaf_data/ruwat.py", "mushaf_data/spine.py", "mushaf_data/text.py",
     "mushaf_data/api.py",      # applies the uṣūl to every text, farsh texts included, and picks the wujūh at a place
+    "mushaf_data/switches.py",  # a switched choice's text, from the default reading's recorded walk (Mushaf.switches)
 ]
 # Not frozen, on purpose: the farsh (data/farsh_books, data/farsh_text, data/farsh, pipeline/farsh_*.py, pipeline/out), what
 # the checks count as explained (data/kfgqpc_explained.yaml, data/coverage_explained.yaml, data/farsh_usul_explained.yaml),

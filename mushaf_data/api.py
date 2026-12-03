@@ -26,6 +26,7 @@ import itertools
 import json
 import math
 import re
+from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 
@@ -77,14 +78,20 @@ def span(rawi: str, ref: str) -> list[str]:
 @lru_cache(maxsize=256)
 def _span(rawi: str, ref: str) -> tuple[str, ...]:
     (s1, a1), (s2, a2) = parse_ref(ref)
-    out = []
-    for s in _projection(rawi):
-        sa = s.rstrip("abcdefgh")
-        su, ay, _ = wid(sa)
-        if (su, ay) < (s1, a1) or su > s2 or (su == s2 and a2 is not None and ay > a2):
-            continue
-        out.append(s)
-    return tuple(out)
+    proj, keys, ordered = _keyed(rawi)
+    if ordered:  # the slots whose (sūrah, āyah) is from (s1, a1) to (s2, a2), a2 None for the sūrah's end: one run of them
+        return proj[bisect_left(keys, (s1, a1)):bisect_right(keys, (s2, a2 if a2 is not None else math.inf))]
+    return tuple(s for s, (su, ay) in zip(proj, keys)
+                 if not ((su, ay) < (s1, a1) or su > s2 or (su == s2 and a2 is not None and ay > a2)))
+
+
+@lru_cache(maxsize=None)
+def _keyed(rawi: str) -> tuple[tuple[str, ...], list[tuple[int, int]], bool]:
+    """The rāwī's projection, each slot's (sūrah, āyah), and whether those are in order (once per rāwī: `_span` was
+    reading the whole projection for every reference)."""
+    proj = _projection(rawi)
+    keys = [wid(s.rstrip("abcdefgh"))[:2] for s in proj]
+    return proj, keys, all(a <= b for a, b in zip(keys, keys[1:]))
 
 
 @lru_cache(maxsize=1)
@@ -424,13 +431,11 @@ class Mushaf:
                                           self.constraints))
         return res
 
-    def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
-             marks: bool = False) -> list[Word]:
-        """One reading of the span: per word its text and the facts that made it. `marks`: fill each
-        rule's `at` (the letters it changed; costs about 75% more time)."""
+    def _prepare(self, rawi: str, ref: str, stop: bool | None, choice: dict):
+        """`read`'s first half, which a choice reaches only through its `farsh:` keys: the span, its words, the stop, the farsh
+        texts and options, the occurrences (their `key` set) and each choice's wujūh."""
         if rawi not in RUWAT:
             raise ValueError(f"unknown rāwī {rawi}")
-        choice = dict(choice or {})
         sl, ws, st, sub = self._context(rawi, ref, stop, choice)
         for k, v in choice.items():
             if k.startswith("farsh:") and v not in self._texts(rawi, k[6:]):
@@ -444,12 +449,32 @@ class Mushaf:
         for o in occs:
             self._key(rawi, o)
             avail.setdefault(o.key or o.cat, self._occ_wujuh(rawi, o))
+        return sl, ws, st, sub, farsh, occs, avail
+
+    @staticmethod
+    def _resolve(rawi: str, choice: dict, occs, avail: dict) -> dict:
+        """The wajh of every choice the span has: the one asked for, else the first; a tied case its category's."""
         ch = {c: (choice[c] if choice.get(c) in v else next(iter(v))) for c, v in avail.items()}
         for c, p in tied(occs, avail).items():
             ch[c] = ch[p]
         bad = [c for c in choice if c in avail and choice[c] not in avail[c]]
         if bad:
             raise ValueError(f"{rawi} has no {[(c, choice[c]) for c in bad]} here; has {[(c, list(avail[c])) for c in bad]}")
+        return ch
+
+    def switches(self, rawi: str, ref: str, stop: bool | None = None) -> "Switches":
+        """The span's readings under other choices, as their difference from the default: `sw = m.switches(rawi, ref)`, then
+        `sw(choice)` → {slot: text} for every slot whose `Word.text` in `read(rawi, ref, choice, stop)` differs from the
+        default reading's (the ValueError `read` raises, raised). Same result as reading the span again (mushaf_data.switches)."""
+        return Switches(self, rawi, ref, stop)
+
+    def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
+             marks: bool = False) -> list[Word]:
+        """One reading of the span: per word its text and the facts that made it. `marks`: fill each
+        rule's `at` (the letters it changed; costs about 75% more time)."""
+        choice = dict(choice or {})
+        sl, ws, st, sub, farsh, occs, avail = self._prepare(rawi, ref, stop, choice)
+        ch = self._resolve(rawi, choice, occs, avail)
         live = occs
         txt = apply(ws, live, ch)
         at = _changed(ws, live, ch) if marks else {}
@@ -539,6 +564,48 @@ class Mushaf:
         res["tahrir_rules"] = {c: [{"cite": e["cite"], "note": e.get("note")} for e in tahrir_index()[1].get(c, [])]
                                for c in cats if c in tahrir_index()[1]}
         return res
+
+
+class Switches:
+    """`Mushaf.switches`: the default reading recorded once (mushaf_data.switches.trace); a choice reruns only the steps it
+    reaches. A choice with a `farsh:` or `waqf` key (they change the words before the uṣūl, or the stop form) is read whole."""
+
+    def __init__(self, m: Mushaf, rawi: str, ref: str, stop: bool | None):
+        from . import switches
+        self.m, self.rawi, self.ref, self.stop = m, rawi, ref, stop
+        self.sl, ws, self.st, self.sub, _, self.occs, self.avail = m._prepare(rawi, ref, stop, {})
+        self.tr = switches.trace(ws, self.occs, m._resolve(rawi, {}, self.occs, self.avail))
+        self.default = self._texts(self.tr.text())
+        self._mod = switches
+
+    def _text(self, s: str, t: str | None) -> str | None:
+        """`read`'s Word.text for the slot from the uṣūl's text: none for a farsh word with no text, the stop form at the stop."""
+        src = self.sub[s][1] if s in self.sub else "hafs"
+        t = None if src == "none" else t
+        if s == self.st and self.rawi in WAQF_RAWI and t:
+            fs = waqf_forms(t, self.rawi)
+            if fs:
+                t = fs[0][1]
+        return t
+
+    def _texts(self, txt: dict) -> dict[str, str | None]:
+        return {s: self._text(s, txt.get(s)) for s in self.sl}
+
+    def __call__(self, choice: dict) -> dict[str, str | None]:
+        choice = dict(choice)
+        if not self.tr.ok or any(k.startswith("farsh:") or k == "waqf" for k in choice):
+            ws = self.m.read(self.rawi, self.ref, choice=choice, stop=self.stop)
+            return {w.slot: w.text for w in ws if w.text != self.default.get(w.slot)}
+        ch = self.m._resolve(self.rawi, choice, self.occs, self.avail)
+        if not allowed(self.rawi, ch, self.m.constraints):
+            raise ValueError(f"taḥrīr: {ch} is not an allowed combination for {self.rawi}")
+        out = {}
+        for s, t in self._mod.switched(self.tr, ch).items():
+            if s in self.default:
+                t = self._text(s, t)
+                if t != self.default[s]:
+                    out[s] = t
+        return out
 
 
 def show(ws: list[Word]) -> str:

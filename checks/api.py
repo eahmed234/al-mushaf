@@ -40,15 +40,16 @@ def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
     base = m.read(rawi, ref, stop=False)
     out = {w.slot: ({w.text} if w.text is not None else set()) for w in base}
     choices = m.choices(rawi, ref, stop=False)
+    sw = m.switches(rawi, ref, stop=False)  # each reading below as its difference from the default (Mushaf.switches)
 
     def add(choice):
         try:
-            alt = m.read(rawi, ref, choice=choice, stop=False)
+            alt = sw(choice)
         except ValueError:  # taḥrīr rules the combination out
             return False
-        for w in alt:
-            if w.text is not None:
-                out[w.slot].add(w.text)
+        for s, t in alt.items():
+            if t is not None:
+                out[s].add(t)
         return True
     for cat, ws in choices.items():
         for wj in list(ws)[1:]:
@@ -102,17 +103,28 @@ def _occs_once(m: Mushaf):
     same words). Each call gets fresh copies of the occurrences, since a reading sets their `key`; nothing
     is kept after the check, so a patch made between checks is always seen (build/fast_tests.md)."""
     real, seen = m._occs, {}
+    real_read, got = m.read, {}
 
     def occs(rawi, ws, stop):
         k = (rawi, tuple(ws), stop)
         if k not in seen:
             seen[k] = real(rawi, ws, stop)
         return [dataclasses.replace(o) for o in seen[k]]
-    m._occs = occs
+
+    def read(rawi, ref, choice=None, stop=None, marks=False):
+        # the default reading, asked for three times by one check (candidates, Ḥafṣ's words, the tanwīn): read once (its
+        # words are only looked at)
+        if choice or marks:
+            return real_read(rawi, ref, choice=choice, stop=stop, marks=marks)
+        k = (rawi, ref, stop)
+        if k not in got:
+            got[k] = real_read(rawi, ref, stop=stop)
+        return got[k]
+    m._occs, m.read = occs, read
     try:
         yield
     finally:
-        del m._occs
+        del m._occs, m.read
 
 
 def check(rawi: str, surah: int, m: Mushaf) -> dict:
@@ -189,10 +201,26 @@ def _init(farsh: str) -> None:
     _M = Mushaf(farsh=farsh)
 
 
+def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
+    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_data.cache: any change to an
+    input file is a miss) or computed."""
+    from mushaf_data import cache
+    m = m or _M
+
+    def run():
+        r = check(rawi, surah, m)
+        return {"counts": {k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")}, "rows": r["rows"]}
+    if type(m) is not Mushaf:  # (a subclass reads otherwise: never cached)
+        r = run()
+        return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
+    r = cache.get("api", (m.source, m.edition, ",".join(m.options), rawi, surah), run)
+    return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
+
+
 def _job(args: tuple[str, int]) -> tuple[Counter, list]:
     """One (rāwī, sūrah): its counts and differing rows (the per-slot status stays in the worker)."""
     rawi, surah = args
-    r = check(rawi, surah, _M)
+    r = check_rows(rawi, surah, _M)
     ex = explained()
     c = Counter({k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")})
     c["explained"] = sum(1 for x in r["rows"] if (x[0], x[1]) in ex)
@@ -209,7 +237,11 @@ def main():
     ap.add_argument("--farsh", default="books")
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
+    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
     a = ap.parse_args()
+    if a.no_cache:
+        from mushaf_data import cache
+        cache.enabled(False)
     surahs = a.surah or ([3] if a.quick else [1, 2, 3])
     ruwat = a.rawi or (["warsh"] if a.quick else list(FILES))
     todo = [(rawi, s) for s in surahs for rawi in ruwat]

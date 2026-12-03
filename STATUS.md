@@ -183,6 +183,62 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
 
 ## Where we are (2026-12-02)
 
+- **The verification cycle made fast (2026-12-03; an engine refactor under an audited thaw, no reading changed; uncommitted for the
+  auditor; notes: side-session notes `fast-verify.md`).** Eisa: a full verification after an uṣūl fix took about 20 minutes; fixed in
+  the algorithm, in Python (no C++, no new dependency, no table in data/ touched, no qirāʾāt fact added or changed).
+  - **What changed.** (1) **A switched choice reruns only what it reaches.** `usul.apply`'s loop body is now `usul._step` (one word:
+    it reads and writes only the word, the one before and the one after, and reads the choice by `get`) and `_madd_lazim_across` is
+    `_madd_pair` per pair. `mushaf_data/switches.py` records the default reading's walk once (`trace`) and, for another choice,
+    reruns from each step that asked for a changed key until the texts the next step starts from are the default's again
+    (`switched`). `Mushaf.switches(rawi, ref, stop)` gives each choice's texts as their difference from the default (a `farsh:` or
+    `waqf` choice is still read whole); `Mushaf.read` is the same code split in two (`_prepare`, `_resolve`). `checks.api.candidates`
+    uses it, so checks.api, checks.usul_debt, guard 1 and `gate._UsulOnly` do. (2) **`api._span`** scanned the rāwī's whole
+    projection for every new reference (94% of checks.usul_listed, most of guard 3): now a bisect on the projection's (sūrah, āyah)
+    keys, built once per rāwī (the plain scan stays for a projection out of order; none is). (3) **A result cache**
+    (`mushaf_data/cache.py`, build/cache/): checks.api's (and so checks.usul_debt's) result per (rāwī, sūrah) and guard 1's snapshot
+    per (rāwī, sūrah), keyed on one hash of the bytes of every file under data/, sources/, books/, mushaf_data/, checks/, pipeline/,
+    tools/ and the Python version (guard 1's base tree: its own files and pipeline/usul_guard.py). Any change anywhere is a miss for
+    everything, so no entry can be stale; written to a temporary file and renamed, so the process pool never reads half a file.
+    `--no-cache` on checks.api, checks.usul_debt and pipeline.usul_guard (or `MUSHAF_NO_CACHE=1`); `python3 -m mushaf_data.cache
+    clear`. (4) Cheap wins: checks.kfgqpc's `norm`, `key`, `skel` cached (pure functions of a word); one check reads its default
+    reading once (it was read three times); checks.usul_listed keeps an āyah's reading for the next entry at the same āyah.
+  - **Not done: provenance (task step 2).** Guard 1's attribution asks whether putting one file back restores a word. A record of
+    which table entry gave a rule's wujūh answers another question: the engine's code, the spine, counts.yaml and categories.yaml reach
+    every word through detection, which no per-rule record covers, and a change can need two files together. Its report would
+    differ, so the step was dropped rather than accept a different output. checks.usul_listed did not need it either: its cost was the
+    span scan.
+  - **Proof.** `tools/golden.py take --label before` was taken from a copy of ab84182 before any edit; `MUSHAF_NO_CACHE=1 python3
+    tools/golden.py take --label after` from the working tree. Per rāwī and sūrah, all 20 × 114: the sūrah read with marks, read to
+    its end, `choices`, `candidates` per slot, and every reading `candidates` asks for, each read whole; the after run also asserts,
+    for each, that `Mushaf.switches` gives the whole read's texts. Then the checks' full outputs: checks.api 1-13 and 14-114 with
+    every row, checks.usul_debt (114), checks.usul_listed, checks.counts, checks.farsh --books 12 and 13, guard 1 over 1-13, guard 3
+    on 12-13, gate.footnote_lists 12-13. `python3 tools/golden.py compare before after` → **IDENTICAL**; with the cache on, cold and
+    warm (`cache_cold`, `cache_warm`) → IDENTICAL too. Guard 1 with an attribution (a throwaway copy with Qālūn's silah_mim order
+    swapped: 2,833 words of 1-13 changed, put to data/usul/silah_mim.yaml): the report and JSON the same before and after. Tests:
+    `tools/test.py` 349 OK (tests/test_switches.py new: switches against whole reads, the span against the scan, the cache against
+    a changed input).
+  - **Timings** (8 cores, wall seconds; before = ab84182; cold = no cache):
+
+    | command | before | after, cold | after, cache warm |
+    |---|---|---|---|
+    | `tools/test.py` | 85 | 74 | — |
+    | `checks.api` 1-13 | 31 | 20 | 1 |
+    | `checks.api` 14-114 | 40 | 20 | 1 |
+    | `checks.usul_debt` (114) | 76 | 38 | 6 |
+    | `checks.usul_listed` | 229 | 38 | 38 (not cached) |
+    | guard 1, 1-13, no frozen word changed | 49 | 47 | 9 |
+    | guard 1, 1-13, one changed file attributed | 58 | 54 | 9 |
+    | guard 3, 12-13 | 21 | 6 | 6 |
+    | **cycle** (tests, api 1-13, debt, guard 1, listed) | **470** | **217** | **~130** |
+
+    The floor is the engine's detection (`usul._detect`, about 1 s per rāwī on al-Baqarah), paid once per (rāwī, sūrah): guard 1
+    reads 260 of them (20 ruwāt × 13 sūrahs) and gains almost nothing from (1); its per-file attribution re-reads, once per changed
+    file, the (rāwī, sūrah) pairs whose words changed, so a thaw touching several files over every rāwī still costs one guard (about
+    45 s) per file. The tests' floor is their own slowest modules (test_engine_gaps_susi, about 50 s alone). Not cut further without
+    restructuring the engine (detection per word with a memo), which this task ruled out.
+  - **The frozen set** gains `mushaf_data/switches.py` (a new engine file: it gives the checks their switched texts). Regenerate and
+    compare the golden snapshot after any engine change meant to change no reading (tools/golden.py's docstring: `before` from a
+    copy of the base, `after` with the cache off, then `compare`).
 - **The documented uṣūl problems fixed (2026-12-02, after 95fbd07; the orchestrator's audited thaw, Eisa: before batch 4; uncommitted
   for the auditor).** Every `pipeline.batch` run of this work used `--thaw "orchestrator: fixing data/usul_problems.yaml, 2026-12-02"`.
   - **The freeze's blind spot closed** (`pipeline/usul_freeze.py`, `checks/usul_debt.py`, tests `tests/test_usul_freeze.py` 23): after
@@ -1082,8 +1138,11 @@ The plan of 2026-12-01 (Decisions). Nothing here runs `farsh_futuh --write` on n
       adds one only for a print convention), the checks and the guards themselves.
       **Since the thaw of 2026-12-02** the stop also covers every open `checks.api` row of the batch's sūrahs after the writers (an uṣūl rule
       that changes a letter, Warsh's الذيب, had hidden among the debt check's farsh-like rows), and `checks.usul_debt` reports apart "a letter
-      differs, the sūrah built, no farsh place at the word" (it stops the batch too). `python3 -m checks.usul_listed` (about 6 min) reports
+      differs, the sūrah built, no farsh place at the word" (it stops the batch too). `python3 -m checks.usul_listed` (about 40 s) reports
       every listed entry of data/usul the engine places and does not read; run it after any change to data/usul or the engine.
+      **Since 2026-12-03** checks.api, checks.usul_debt and guard 1 keep results in build/cache/ (any input file changed: all
+      recomputed; `--no-cache` to force), and an engine change meant to change no reading is proven with `tools/golden.py`
+      (`take` before and after, `compare`: byte-identical). A thaw's full check is about 4 minutes cold (Where we are, 2026-12-03).
 3. **Option text** (`data/farsh_text`): `pipeline.farsh_text fill` (a written text for the same word and readings, al-Futūḥ's
    brackets, two measured rules in `pipeline/farsh_ops.py`); a Sonnet writer for the rest. Every group has letters
    (`pipeline/prompt_farsh_text.md`: a feature for ishmām and ikhtilās, `wanted` where a letter can't be told);

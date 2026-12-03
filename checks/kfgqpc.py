@@ -18,6 +18,7 @@ import collections
 import difflib
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from .futuh.readings import full_profiles, generate, confirmed_occurrences
@@ -46,6 +47,7 @@ def kwords(rawi: str) -> list[str]:
     return out
 
 
+@lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
 def norm(w: str) -> str:
     """KFGQPC conventions to ours, as far as a reading is concerned."""
     w = w.replace("\u0622", "\u0627\u0653")  # آ precomposed (KFGQPC's al-Dūrī ءَآلذَّكَرَيۡنِ 6:143) is the alif and its maddah
@@ -125,6 +127,7 @@ def wasl_vowel(w: str) -> str | None:
     return {"\u064f": "damm", "\u0650": "kasr"}[m.group(1)] if m else None
 
 
+@lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
 def key(w: str) -> tuple:
     """What a reading changes. Shaddas that are writing conventions don't count: lām al-shamsiyyah
     (Warsh/Qālūn's texts leave it out) and the first letter's (KFGQPC puts the shadda of idghām
@@ -163,6 +166,7 @@ def kind(a: tuple, b: tuple) -> str:
     return "+".join(n for n, x, y in zip(names, a, b) if x != y)
 
 
+@lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
 def skel(w: str) -> str:
     return re.sub("[\u0621\u0627\u06e5\u06e6\u0648\u064a]", "", letters(norm(w)))
 

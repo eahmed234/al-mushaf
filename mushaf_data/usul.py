@@ -942,249 +942,255 @@ def apply(words: list[tuple[str, str]], occs: list[Occ], choice: dict[str, str])
     for o in occs:
         by_word.setdefault(o.word, []).append(o)
     prev = None
-    consumed: set[str] = set()  # words whose two hamzahs a naql already wrote
     for wid, w in words:
-        cls = clusters(text[wid])
-        for o in by_word.get(wid, []):
-            wj = choice.get(o.key) if o.key else choice.get(o.cat)
-            base_cat = o.cat[: -len("_waqf")] if o.cat.endswith("_waqf") and o.cat[: -len("_waqf")] in WAQF_CATS else (o.base or o.cat)
-            if o.cat == "munfasil" and wj == "qasr":
-                k = o.at if o.at is not None else len(cls) - 1 if MADDAH in cls[-1] else len(cls) - 2
-                cls[k] = cls[k].replace(MADDAH, "")
-            elif o.cat == "munfasil" and wj in ("tawassut", "ishba") and o.at is None and cls[-1] == "\u0627":
-                cls[-1] += MADDAH  # a restored alif (أَنَا before a hamzah) is a madd letter that is lengthened
-            elif o.cat in ("silah_mim", "silah_mim_hamza") and wj == "silah":
-                madd = o.cat == "silah_mim_hamza" and choice.get("munfasil") != "qasr"
-                cls[-1] = "\u0645" + DAMMA
-                cls.append(SMALL_WAW + (MADDAH if madd else ""))
-                if o.nxt:  # the mim no longer merges into a following mim (قُلُوبِهِمُۥ مَرَضٞ)
-                    ncl = clusters(text[o.nxt])
-                    if ncl[0][0] == "\u0645" and SHADDA in ncl[0]:
-                        ncl[0] = ncl[0].replace(SHADDA, "")
-                        text[o.nxt] = "".join(ncl)
-            elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra") and wj == "damm_ha":
-                k = _plural_ha(cls)
-                cls[k] = cls[k].replace(KASRA, DAMMA)
-            elif o.cat == "ha_jam_yaqub" and wj == "damm_ha":
-                k = _yaqub_ha(cls)
-                if k is not None:
-                    cls[k] = cls[k].replace(KASRA, DAMMA)
-            elif o.cat in ILTIQA and o.cat != "iltiqa_sakinayn_tanwin" and wj == "damm":
-                k = max(k for k, c in enumerate(cls) if _core(c))  # the final consonant takes ḍamm in place of kasr; a tanwīn is left as it is
-                cls[k] = cls[k].replace(KASRA, DAMMA)
-            elif o.cat == "mim_jam_sakin" and wj in ("kasr_mim", "itbaa"):
-                k = _plural_ha(cls)  # the mīm before it takes the hāʾ's vowel (itbāʿ), or a kasrah
-                vowel = KASRA if wj == "kasr_mim" or KASRA in cls[k] else DAMMA
-                cls[k + 1] = cls[k + 1].replace(DAMMA, vowel).replace(KASRA, vowel)
-            elif o.cat in YA_IDAFA and wj in ("opened", "sukun", "dropped"):
-                cls = _ya_idafa(cls, wj)
-                if wj == "sukun" and cls and cls[-1][0] == "\u064a" and MADDAH not in cls[-1]:
-                    k = len(cls) - 1
-                    if o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr":
-                        cls[k] += MADDAH  # a madd letter now, before a hamzah: a munfaṣil (يَدِيٓ إِلَيۡكَ, Shuʿbah)
-                    elif k and cls[k - 1] == "\u0627":
-                        cls[k - 1] += MADDAH  # the alif before a lāzim sākin: «ومحياي في قراءة من أسكن الياء» (wafi 79)
-            elif o.cat in ("silah_ha", "silah_ha_mutaharrik") and wj == "silah":
-                cls.append(SMALL_YEH if KASRA in cls[-1] else SMALL_WAW)
-                if o.cat == "silah_ha_mutaharrik" and o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") not in (None, "qasr"):
-                    cls[-1] += MADDAH  # the ṣilah before a hamzah is a munfaṣil (wafi 74: «به أن»), here after the farsh made it so
-            elif base_cat == "ibdal_sakin" and wj == "ibdal":
-                carrier = {"أ": "ا", "ؤ": "و", "ئ": "ي"}
-                for k, c in enumerate(cls):
-                    if k and c[0] in carrier and SUKUN in c:
-                        cls[k] = carrier[c[0]] + "".join(m for m in c[1:] if m != SUKUN)
-                        break
-                    if k and SUKUN in c and (c[0] == "ء" or (c[0] == "\u0640" and HAMZA_ABOVE in c)):
-                        p = cls[k - 1]  # no seat: the madd letter of the vowel before; after a long alif it merges into it
-                        if DAGGER in p or p[0] == "\u0627":
-                            del cls[k]
-                        else:
-                            cls[k] = "\u0627" if FATHA in p else "\u0648" if DAMMA in p else "\u064a"
-                        break
-            elif o.cat == "naql" and wj == "naql":
-                for k in range(len(cls) - 1):
-                    if cls[k][0] == "ل" and cls[k + 1][0] == "\u0640" and HAMZA_ABOVE in cls[k + 1]:
-                        h = cls[k + 1]  # ٱلۡـَٰٔنَ: the hamzah on a tatweel with its dagger alif: the lām takes both (ٱلَٰنَ)
-                        vowel = next((m for m in h[1:] if m in (FATHA, DAMMA, KASRA)), FATHA)
-                        cls[k] = "ل" + vowel + "".join(m for m in h[1:] if m not in (FATHA, DAMMA, KASRA, HAMZA_ABOVE))
-                        del cls[k + 1]
-                        break
-                    if cls[k][0] == "ل" and cls[k + 1][0] in HAMZA_START:
-                        h = cls[k + 1]
-                        vowel = next((m for m in h[1:] if m in (FATHA, DAMMA, KASRA)), FATHA)
-                        cls[k] = "ل" + vowel
-                        rest = "".join(m for m in h[1:] if m not in (FATHA, DAMMA, KASRA))
-                        if choice.get("badal") == "qasr":
-                            rest = rest.replace(MADDAH, "")  # the badal's qasr shows once the hamza is gone
-                        cls[k + 1] = "ا" + rest  # otherwise the maddah stays (badal)
-                        break
-            elif o.cat == "ya_zaida_listed" and (wj in ("kept_wasl", "kept_both") and o.nxt or wj in ("kept_both", "kept_waqf") and not o.nxt):
-                # (at a stop, `o.nxt` None: the yāʾ kept «في الحالين» or «وقفا» stays, Yaʿqūb's مَتَابِ 13:30, Ibn Kathīr's ٱلۡمُتَعَالِ 13:9;
-                # the engine had dropped every zāʾidah at a stop: checks.usul_listed, 2026-12-02)
-                k = max(i for i, c in enumerate(cls) if _core(c))  # the yāʾ after the last letter's kasrah, with the munfaṣil's maddah
-                madd = bool(o.nxt) and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr"
-                pause = "".join(m for m in cls[k] if m in PAUSE)
-                cls[k] = "".join(m for m in cls[k] if m not in PAUSE)
-                cls.insert(k + 1, SMALL_YEH + (MADDAH if madd else "") + pause)
-            elif o.cat == "hamz_mufrad_fa_damm" and wj == "ibdal_waw":
-                k = next((k for k, c in enumerate(cls) if k and c[0] == "\u0624" and FATHA in c), None)
-                if k is not None:
-                    cls[k] = "\u0648" + cls[k][1:]
-            elif o.cat == "hamz_mufrad_listed" and wj == "tashil_thaniya":
-                # Abū Jaʿfar's tas-hīl of the word's second hamzah, إسرائيل and كأين (his كائن, a farsh text) wherever (idah 112): on a
-                # yāʾ seat the seat with the tas-hīl sign (وَكَآي۬ن); with no seat the standalone dot with its vowel (إِسۡرَٰٓـِ۬يلَ)
-                k = max((i for i, c in enumerate(cls) if i and (c[0] in "\u0621\u0626" or (c[0] == "\u0640" and HAMZA_ABOVE in c))),
-                        default=None)
-                if k is not None:
-                    vowel = "".join(m for m in cls[k][1:] if m in VOWELS)
-                    cls[k] = ("\u064a" + TASHIL) if cls[k][0] == "\u0626" else ("\u0640" + vowel + TASHIL)
-            elif o.cat == "hamz_mufrad_listed" and wj in ("tashil_hadhf_ya", "tahqiq_hadhf_ya"):
-                # اللائي (idah 111-114): the yāʾ after the hamzah dropped; Abū Jaʿfar eases the hamzah in waṣl (the standalone dot with
-                # its kasrah), Yaʿqūb keeps it (usul debt, the twelve's audit)
-                k = max(i for i, c in enumerate(cls) if c[0] == "\u0640" or "\u0654" in c or c[0] in "\u0621\u0626")
-                if wj == "tashil_hadhf_ya":
-                    cls[k] = "\u0640" + KASRA + TASHIL
-                cls = cls[:k + 1] + [c for c in cls[k + 1:] if c[0] not in "\u064a\u0649"]
-            elif o.cat == "hamz_mufrad_listed" and wj not in (None, "tahqiq"):
-                cls = _hamz_mufrad(cls, wj)
-            elif o.cat == "hamzatayn_listed" and wj in ("tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"):
-                # Ḥafṣ's ءَا (ءَامَنتُم) or أَ (أَن): the istifhām's hamzah first (a wāw after فرعون: Qunbul, wafi 86), then the
-                # word's own: taḥqīq or tas-hīl on its alif seat (KFGQPC: ءَأَٰمَنتُم، ءَاٰ۬مَنتُم، ءَا۬ن)
-                first = "\u06e5" + FATHA if wj == "ibdal_ula_waw" else "\u0621" + FATHA
-                if cls[0][0] == "\u0621" and TASHIL in cls[1]:  # Ḥafṣ's own eased second hamzah, ءَا۬عۡجَمِيّٞ 41:44: no third alif (wafi 85)
-                    # (Warsh's ibdāl, wafi 84: a long alif, with the maddah before the sākin that follows)
-                    second = ("\u0623" + FATHA) if wj == "tahqiq" else ("\u0627" + MADDAH) if wj == "ibdal" else ("\u0627" + TASHIL)
-                    if wj == "tashil_idkhal":  # Abū Jaʿfar: «يسهل الثانية مطلقا، ويدخل بينهما ألفا» (idah 88)
-                        first += DAGGER
-                    cls = [first, second] + cls[2:]
-                elif cls[0][0] == "\u0621":  # ءَا…
-                    second = ("\u0623" + FATHA + DAGGER) if wj == "tahqiq" else ("\u0627" + DAGGER + TASHIL)
-                    cls = [first, second] + cls[2:]
-                else:  # أَ…
-                    second = ("\u0623" + FATHA) if wj == "tahqiq" else ("\u0627" + TASHIL)
-                    cls = [first, second] + cls[1:]
-            elif o.cat == "silah_ha_listed" and wj:
-                cls = _silah_listed(cls, wj, bool(o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr"))
-            elif o.cat == "idgham_saghir_word" and wj == "idgham":
-                # a sākin ث ذ د before the tāʾ of the same word merges into it (لَبِثۡتَ → لَبِثتَّ; wafi 136-137)
-                for k in range(len(cls) - 1):
-                    if cls[k][0] in "ثذد" and SUKUN in cls[k] and cls[k + 1][0] == "ت":
-                        cls[k] = cls[k].replace(SUKUN, "")
-                        cls[k + 1] = cls[k + 1][0] + SHADDA + cls[k + 1][1:]
-                        break
-            elif o.cat == "idgham_kabir_word" and wj == "idgham" and (k := _word_pair(wid, cls)) is not None:
-                cls[k] = "".join(c for c in cls[k] if c not in VOWELS)
-                cls[k + 1] = cls[k + 1][0] + SHADDA + cls[k + 1][1:]
-            elif o.cat == "idgham_kabir_mim" and wj == "ikhfa_mim":
-                cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)  # the mīm loses its vowel, no shaddah on the bāʾ
-            elif base_cat == "idgham_kabir" and wj == "idgham" and o.nxt:
-                if _silah_goes(cls):
-                    cls = cls[:-2] + [cls[-2] + "".join(m for m in cls[-1] if m in PAUSE)]  # the mudgham hāʾ's ṣilah goes (idgham_kabir `silah`)
-                cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)
-                ncl = clusters(text[o.nxt])
-                ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]
-                text[o.nxt] = "".join(ncl)
-            elif o.cat == "naql_word" and wj == "naql" and o.at is not None:
-                k = o.at  # inside the word: the sākin takes the hamzah's vowel, the hamzah goes (its alif seat stays)
-                vowel = "".join(m for m in cls[k + 1][1:] if m in (FATHA, DAMMA, KASRA))
-                cls[k] = cls[k].replace(SUKUN, vowel)
-                cls[k + 1] = "\u0627" + "".join(m for m in cls[k + 1][1:] if m not in (FATHA, DAMMA, KASRA))
-            elif o.cat == "naql_word" and wj == "naql" and not (prev and text[prev].rstrip("\u0653").endswith((SMALL_WAW, SMALL_YEH))):
-                # (no naql after a word that now ends in a silah madd: ءَأَنذَرۡتَهُمُۥٓ أَمۡ)
-                w0 = cls[0]
-                vowel = "".join(m for m in cls[0][1:] if m in (FATHA, DAMMA, KASRA))
-                if w0[0] == "\u0621" and len(cls) > 1 and (cls[1][0] in "\u0623\u0622" or cls[1].startswith("\u0627\u0653")):
-                    # the first of two hamzahs moves its vowel back and goes; the second keeps the rāwī's hamzatayn wajh
-                    hw = choice.get("hamzatayn")
-                    rest1 = "".join(m for m in cls[1][1:] if m not in (FATHA, DAMMA, KASRA, MADDAH))
-                    cls = [("\u0627" + MADDAH if hw == "ibdal" else "\u0627" + TASHIL if hw == "tashil" else cls[1]) + rest1] + cls[2:]
-                    consumed.add(wid)
-                    if prev:
-                        text[prev] = _sakin_takes(text[prev], vowel)
-                    continue
-                rest = "".join(m for m in cls[0][1:] if m not in (FATHA, DAMMA, KASRA))
-                cls[0] = "\u0627" + vowel + rest  # the hamza goes; the word before takes its vowel
-                if cls[0][0] == "\u0627" and w0[0] == "\u0621":  # ءَا: the alif that was after it is its madd letter
-                    cls[0:2] = ["\u0627" + DAGGER + rest]
-                if prev:
-                    text[prev] = _sakin_takes(text[prev], vowel)
-            elif base_cat == "hamzatayn" and wj not in (None, "tahqiq") and wid not in consumed:
-                first, second = cls[0], cls[1]
-                if wj in ("tashil_idkhal", "tahqiq_idkhal"):
-                    first = first + DAGGER  # idkhal: an alif between the two hamzas
-                if wj == "ibdal_ula_waw":
-                    # Qunbul's «وإليه النشور وأمنتم» (67:16): the first a wāw in waṣl, the second eased (wafi 86), as his 7:123
-                    first = "\u06e5" + FATHA
-                if wj in ("tashil", "tashil_idkhal", "ibdal_ula_waw"):
-                    # the second hamza softened, written on the seat of its vowel (KFGQPC al-Bazzī: أَو۬نَبِّئُكُمُۥ 3:15)
-                    second = ("\u064a" if KASRA in cls[1] else "\u0648" if DAMMA in cls[1] else "\u0627") + TASHIL
-                elif wj == "ibdal":
-                    # the second hamza turned into a long alif; its maddah only before a sākin (ءَآنذَرۡتَهُمۡ: a lāzim madd), not
-                    # before a mutaḥarrik (ءَالِدُ 11:72, KFGQPC's Warsh; batch 2)
-                    nx = cls[2] if len(cls) > 2 else ""
-                    second = "\u0627" + (MADDAH if not nx or SUKUN in nx or SHADDA in nx or not set(nx[1:]) & VOWELS else "")
-                cls[0], cls[1] = first, second
-            elif o.cat in HAMZATAYN_KAL and wj not in (None, "tahqiq") and o.nxt:
-                ncl = clusters(text[o.nxt])
-                tail = [cls.pop()] if _rasm_alif(cls) else []
-                cls, ncl = _hamzatayn_kal_apply(cls, ncl, wj, choice.get("munfasil") == "qasr")
-                cls = cls + tail
-                text[o.nxt] = "".join(ncl)
-            elif o.cat == "hamz_waqf_final" and wj not in (None, "tahqiq"):
-                h = cls[-1]
-                vowel = "".join(m for m in h[1:] if m in VOWELS)
-                cls = cls[:-1]
-                if wj.endswith("qasr"):
-                    cls[-1] = cls[-1].replace(MADDAH, "")
-                if wj.startswith("tashil"):
-                    cls.append("\u0640" + vowel + TASHIL)  # the softened hamza with rawm of its vowel
-            elif o.cat in ("hamz_waqf_mid", "hadhf_damm") and wj not in (None, "tahqiq") and \
-                    (k := next((k for k, c in enumerate(cls) if k and (c[0] == "\u0621" or o.cat == "hadhf_damm" and _hamzah_letter(c))
-                                and set(c[1:]) & VOWELS), None)):
-                # (None once another category has already dropped the hamza)
-                vowel = "".join(m for m in cls[k][1:] if m in VOWELS)
-                if wj == "tashil":
-                    cls[k] = "\u0640" + TASHIL
-                elif wj == "hadhf" and o.cat == "hadhf_damm" and DAMMA in vowel and FATHA in cls[k - 1]:
-                    # a maḍmūmah after a fatḥah: the hamzah goes, the letter before keeps its fatḥah and the wāw after is sākin
-                    # (idah 108 «مع بقاء ما قبلها بحاله … يَطَوْنَ مثل يَرَوْنَ»)
-                    del cls[k]
-                    if k < len(cls) and cls[k] == "\u0648":
-                        cls[k] = "\u0648" + SUKUN_ROUND
-                elif wj == "hadhf":  # the hamza goes, its vowel moves back
-                    cls[k - 1] = cls[k - 1][0] + "".join(m for m in cls[k - 1][1:] if m not in VOWELS) + vowel
-                    del cls[k]
-                elif wj == "ibdal_ya":
-                    cls[k] = "\u064a" + vowel
-            elif o.cat == "hamz_waqf_zaid" and wj == "tashil":
-                cls[1] = "\u0627" + TASHIL + "".join(m for m in cls[1][1:] if m not in VOWELS)
-            elif o.cat == "idgham_ghunna" and wj == "bila_ghunna" and o.nxt:
-                ncl = clusters(text[o.nxt])
-                ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]
-                text[o.nxt] = "".join(ncl)
-            elif o.cat in ("imala_raa", "imala_raa_sakin", "imala_raa_pronoun") and wj not in (None, "fath"):
-                kr = next(k for k, c in enumerate(cls) if c[0] == "\u0631")
-                kh = next((k for k in range(kr + 1, len(cls)) if cls[k][0] == "\u0621" or HAMZA_ABOVE in cls[k]), None)
-                for k in ([kr] if wj == "imala_rah" else [kh] if wj == "imala_hamza" else [kr, kh]):
-                    if k is not None:
-                        cls[k] = cls[k][0] + "".join(m for m in cls[k][1:] if m != FATHA) + IMALA
-            elif o.cat in ("imala_fawatih_ra", "imala_adra") and wj in ("taqlil", "imala"):
-                kr = next(k for k, c in enumerate(cls) if c[0] == "\u0631")
-                cls[kr] = cls[kr][0] + IMALA + "".join(m for m in cls[kr][1:] if m != FATHA)
-            elif o.cat == "hamzatayn_wasl" and wj in ("wasl_ibdal_qasr", "wasl_tashil"):
-                cls[1] = "\u0627" + ("" if wj == "wasl_ibdal_qasr" else TASHIL) + "".join(m for m in cls[1][1:] if m != MADDAH)
-            elif o.cat.startswith("imala_") and wj in ("taqlil", "imala"):
-                cls = _imala(base_cat, cls, o.at)
-            elif o.cat == "sakt_huruf" and wj == "sakt":
-                cls = [c + SMALL_SIN if k < len(cls) - 1 else c for k, c in enumerate(cls)]
-                if o.nxt and text.get(o.nxt, "").startswith("\u0671"):
-                    # Abū Jaʿfar's sakt on الٓمٓ before ٱللَّهُ (3:1-2): «يترتب عليه إثبات همزة الوصل حالة الوصل» (budur 58): the name's
-                    # hamzat al-waṣl pronounced, written as a hamzah with its fatḥah (and the mīm stays sākin, its madd ishbāʿ only)
-                    text[o.nxt] = "\u0623\u064e" + text[o.nxt][1:]
-        text[wid] = "".join(cls)
+        _step(text, wid, prev, by_word.get(wid, []), choice)
         prev = wid
     _madd_lazim_across(words, text)
     return text
+
+
+def _step(text: dict[str, str], wid: str, prev: str | None, occs: list[Occ], choice) -> None:
+    """`apply` on one word: its occurrences' transforms, in order. It reads and writes only the word, the word before (`prev`, a
+    naql's vowel) and the next (`o.nxt`, a merge into it), and reads `choice` only by `get` (mushaf_data.switches relies on both)."""
+    consumed: set[str] = set()  # the word, when its two hamzahs a naql already wrote
+    cls = clusters(text[wid])
+    for o in occs:
+        wj = choice.get(o.key) if o.key else choice.get(o.cat)
+        base_cat = o.cat[: -len("_waqf")] if o.cat.endswith("_waqf") and o.cat[: -len("_waqf")] in WAQF_CATS else (o.base or o.cat)
+        if o.cat == "munfasil" and wj == "qasr":
+            k = o.at if o.at is not None else len(cls) - 1 if MADDAH in cls[-1] else len(cls) - 2
+            cls[k] = cls[k].replace(MADDAH, "")
+        elif o.cat == "munfasil" and wj in ("tawassut", "ishba") and o.at is None and cls[-1] == "\u0627":
+            cls[-1] += MADDAH  # a restored alif (أَنَا before a hamzah) is a madd letter that is lengthened
+        elif o.cat in ("silah_mim", "silah_mim_hamza") and wj == "silah":
+            madd = o.cat == "silah_mim_hamza" and choice.get("munfasil") != "qasr"
+            cls[-1] = "\u0645" + DAMMA
+            cls.append(SMALL_WAW + (MADDAH if madd else ""))
+            if o.nxt:  # the mim no longer merges into a following mim (قُلُوبِهِمُۥ مَرَضٞ)
+                ncl = clusters(text[o.nxt])
+                if ncl[0][0] == "\u0645" and SHADDA in ncl[0]:
+                    ncl[0] = ncl[0].replace(SHADDA, "")
+                    text[o.nxt] = "".join(ncl)
+        elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra") and wj == "damm_ha":
+            k = _plural_ha(cls)
+            cls[k] = cls[k].replace(KASRA, DAMMA)
+        elif o.cat == "ha_jam_yaqub" and wj == "damm_ha":
+            k = _yaqub_ha(cls)
+            if k is not None:
+                cls[k] = cls[k].replace(KASRA, DAMMA)
+        elif o.cat in ILTIQA and o.cat != "iltiqa_sakinayn_tanwin" and wj == "damm":
+            k = max(k for k, c in enumerate(cls) if _core(c))  # the final consonant takes ḍamm in place of kasr; a tanwīn is left as it is
+            cls[k] = cls[k].replace(KASRA, DAMMA)
+        elif o.cat == "mim_jam_sakin" and wj in ("kasr_mim", "itbaa"):
+            k = _plural_ha(cls)  # the mīm before it takes the hāʾ's vowel (itbāʿ), or a kasrah
+            vowel = KASRA if wj == "kasr_mim" or KASRA in cls[k] else DAMMA
+            cls[k + 1] = cls[k + 1].replace(DAMMA, vowel).replace(KASRA, vowel)
+        elif o.cat in YA_IDAFA and wj in ("opened", "sukun", "dropped"):
+            cls = _ya_idafa(cls, wj)
+            if wj == "sukun" and cls and cls[-1][0] == "\u064a" and MADDAH not in cls[-1]:
+                k = len(cls) - 1
+                if o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr":
+                    cls[k] += MADDAH  # a madd letter now, before a hamzah: a munfaṣil (يَدِيٓ إِلَيۡكَ, Shuʿbah)
+                elif k and cls[k - 1] == "\u0627":
+                    cls[k - 1] += MADDAH  # the alif before a lāzim sākin: «ومحياي في قراءة من أسكن الياء» (wafi 79)
+        elif o.cat in ("silah_ha", "silah_ha_mutaharrik") and wj == "silah":
+            cls.append(SMALL_YEH if KASRA in cls[-1] else SMALL_WAW)
+            if o.cat == "silah_ha_mutaharrik" and o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") not in (None, "qasr"):
+                cls[-1] += MADDAH  # the ṣilah before a hamzah is a munfaṣil (wafi 74: «به أن»), here after the farsh made it so
+        elif base_cat == "ibdal_sakin" and wj == "ibdal":
+            carrier = {"أ": "ا", "ؤ": "و", "ئ": "ي"}
+            for k, c in enumerate(cls):
+                if k and c[0] in carrier and SUKUN in c:
+                    cls[k] = carrier[c[0]] + "".join(m for m in c[1:] if m != SUKUN)
+                    break
+                if k and SUKUN in c and (c[0] == "ء" or (c[0] == "\u0640" and HAMZA_ABOVE in c)):
+                    p = cls[k - 1]  # no seat: the madd letter of the vowel before; after a long alif it merges into it
+                    if DAGGER in p or p[0] == "\u0627":
+                        del cls[k]
+                    else:
+                        cls[k] = "\u0627" if FATHA in p else "\u0648" if DAMMA in p else "\u064a"
+                    break
+        elif o.cat == "naql" and wj == "naql":
+            for k in range(len(cls) - 1):
+                if cls[k][0] == "ل" and cls[k + 1][0] == "\u0640" and HAMZA_ABOVE in cls[k + 1]:
+                    h = cls[k + 1]  # ٱلۡـَٰٔنَ: the hamzah on a tatweel with its dagger alif: the lām takes both (ٱلَٰنَ)
+                    vowel = next((m for m in h[1:] if m in (FATHA, DAMMA, KASRA)), FATHA)
+                    cls[k] = "ل" + vowel + "".join(m for m in h[1:] if m not in (FATHA, DAMMA, KASRA, HAMZA_ABOVE))
+                    del cls[k + 1]
+                    break
+                if cls[k][0] == "ل" and cls[k + 1][0] in HAMZA_START:
+                    h = cls[k + 1]
+                    vowel = next((m for m in h[1:] if m in (FATHA, DAMMA, KASRA)), FATHA)
+                    cls[k] = "ل" + vowel
+                    rest = "".join(m for m in h[1:] if m not in (FATHA, DAMMA, KASRA))
+                    if choice.get("badal") == "qasr":
+                        rest = rest.replace(MADDAH, "")  # the badal's qasr shows once the hamza is gone
+                    cls[k + 1] = "ا" + rest  # otherwise the maddah stays (badal)
+                    break
+        elif o.cat == "ya_zaida_listed" and (wj in ("kept_wasl", "kept_both") and o.nxt or wj in ("kept_both", "kept_waqf") and not o.nxt):
+            # (at a stop, `o.nxt` None: the yāʾ kept «في الحالين» or «وقفا» stays, Yaʿqūb's مَتَابِ 13:30, Ibn Kathīr's ٱلۡمُتَعَالِ 13:9;
+            # the engine had dropped every zāʾidah at a stop: checks.usul_listed, 2026-12-02)
+            k = max(i for i, c in enumerate(cls) if _core(c))  # the yāʾ after the last letter's kasrah, with the munfaṣil's maddah
+            madd = bool(o.nxt) and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr"
+            pause = "".join(m for m in cls[k] if m in PAUSE)
+            cls[k] = "".join(m for m in cls[k] if m not in PAUSE)
+            cls.insert(k + 1, SMALL_YEH + (MADDAH if madd else "") + pause)
+        elif o.cat == "hamz_mufrad_fa_damm" and wj == "ibdal_waw":
+            k = next((k for k, c in enumerate(cls) if k and c[0] == "\u0624" and FATHA in c), None)
+            if k is not None:
+                cls[k] = "\u0648" + cls[k][1:]
+        elif o.cat == "hamz_mufrad_listed" and wj == "tashil_thaniya":
+            # Abū Jaʿfar's tas-hīl of the word's second hamzah, إسرائيل and كأين (his كائن, a farsh text) wherever (idah 112): on a
+            # yāʾ seat the seat with the tas-hīl sign (وَكَآي۬ن); with no seat the standalone dot with its vowel (إِسۡرَٰٓـِ۬يلَ)
+            k = max((i for i, c in enumerate(cls) if i and (c[0] in "\u0621\u0626" or (c[0] == "\u0640" and HAMZA_ABOVE in c))),
+                    default=None)
+            if k is not None:
+                vowel = "".join(m for m in cls[k][1:] if m in VOWELS)
+                cls[k] = ("\u064a" + TASHIL) if cls[k][0] == "\u0626" else ("\u0640" + vowel + TASHIL)
+        elif o.cat == "hamz_mufrad_listed" and wj in ("tashil_hadhf_ya", "tahqiq_hadhf_ya"):
+            # اللائي (idah 111-114): the yāʾ after the hamzah dropped; Abū Jaʿfar eases the hamzah in waṣl (the standalone dot with
+            # its kasrah), Yaʿqūb keeps it (usul debt, the twelve's audit)
+            k = max(i for i, c in enumerate(cls) if c[0] == "\u0640" or "\u0654" in c or c[0] in "\u0621\u0626")
+            if wj == "tashil_hadhf_ya":
+                cls[k] = "\u0640" + KASRA + TASHIL
+            cls = cls[:k + 1] + [c for c in cls[k + 1:] if c[0] not in "\u064a\u0649"]
+        elif o.cat == "hamz_mufrad_listed" and wj not in (None, "tahqiq"):
+            cls = _hamz_mufrad(cls, wj)
+        elif o.cat == "hamzatayn_listed" and wj in ("tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"):
+            # Ḥafṣ's ءَا (ءَامَنتُم) or أَ (أَن): the istifhām's hamzah first (a wāw after فرعون: Qunbul, wafi 86), then the
+            # word's own: taḥqīq or tas-hīl on its alif seat (KFGQPC: ءَأَٰمَنتُم، ءَاٰ۬مَنتُم، ءَا۬ن)
+            first = "\u06e5" + FATHA if wj == "ibdal_ula_waw" else "\u0621" + FATHA
+            if cls[0][0] == "\u0621" and TASHIL in cls[1]:  # Ḥafṣ's own eased second hamzah, ءَا۬عۡجَمِيّٞ 41:44: no third alif (wafi 85)
+                # (Warsh's ibdāl, wafi 84: a long alif, with the maddah before the sākin that follows)
+                second = ("\u0623" + FATHA) if wj == "tahqiq" else ("\u0627" + MADDAH) if wj == "ibdal" else ("\u0627" + TASHIL)
+                if wj == "tashil_idkhal":  # Abū Jaʿfar: «يسهل الثانية مطلقا، ويدخل بينهما ألفا» (idah 88)
+                    first += DAGGER
+                cls = [first, second] + cls[2:]
+            elif cls[0][0] == "\u0621":  # ءَا…
+                second = ("\u0623" + FATHA + DAGGER) if wj == "tahqiq" else ("\u0627" + DAGGER + TASHIL)
+                cls = [first, second] + cls[2:]
+            else:  # أَ…
+                second = ("\u0623" + FATHA) if wj == "tahqiq" else ("\u0627" + TASHIL)
+                cls = [first, second] + cls[1:]
+        elif o.cat == "silah_ha_listed" and wj:
+            cls = _silah_listed(cls, wj, bool(o.nxt and text[o.nxt][:1] in HAMZA_START and choice.get("munfasil") != "qasr"))
+        elif o.cat == "idgham_saghir_word" and wj == "idgham":
+            # a sākin ث ذ د before the tāʾ of the same word merges into it (لَبِثۡتَ → لَبِثتَّ; wafi 136-137)
+            for k in range(len(cls) - 1):
+                if cls[k][0] in "ثذد" and SUKUN in cls[k] and cls[k + 1][0] == "ت":
+                    cls[k] = cls[k].replace(SUKUN, "")
+                    cls[k + 1] = cls[k + 1][0] + SHADDA + cls[k + 1][1:]
+                    break
+        elif o.cat == "idgham_kabir_word" and wj == "idgham" and (k := _word_pair(wid, cls)) is not None:
+            cls[k] = "".join(c for c in cls[k] if c not in VOWELS)
+            cls[k + 1] = cls[k + 1][0] + SHADDA + cls[k + 1][1:]
+        elif o.cat == "idgham_kabir_mim" and wj == "ikhfa_mim":
+            cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)  # the mīm loses its vowel, no shaddah on the bāʾ
+        elif base_cat == "idgham_kabir" and wj == "idgham" and o.nxt:
+            if _silah_goes(cls):
+                cls = cls[:-2] + [cls[-2] + "".join(m for m in cls[-1] if m in PAUSE)]  # the mudgham hāʾ's ṣilah goes (idgham_kabir `silah`)
+            cls[-1] = "".join(c for c in cls[-1] if c not in VOWELS)
+            ncl = clusters(text[o.nxt])
+            ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]
+            text[o.nxt] = "".join(ncl)
+        elif o.cat == "naql_word" and wj == "naql" and o.at is not None:
+            k = o.at  # inside the word: the sākin takes the hamzah's vowel, the hamzah goes (its alif seat stays)
+            vowel = "".join(m for m in cls[k + 1][1:] if m in (FATHA, DAMMA, KASRA))
+            cls[k] = cls[k].replace(SUKUN, vowel)
+            cls[k + 1] = "\u0627" + "".join(m for m in cls[k + 1][1:] if m not in (FATHA, DAMMA, KASRA))
+        elif o.cat == "naql_word" and wj == "naql" and not (prev and text[prev].rstrip("\u0653").endswith((SMALL_WAW, SMALL_YEH))):
+            # (no naql after a word that now ends in a silah madd: ءَأَنذَرۡتَهُمُۥٓ أَمۡ)
+            w0 = cls[0]
+            vowel = "".join(m for m in cls[0][1:] if m in (FATHA, DAMMA, KASRA))
+            if w0[0] == "\u0621" and len(cls) > 1 and (cls[1][0] in "\u0623\u0622" or cls[1].startswith("\u0627\u0653")):
+                # the first of two hamzahs moves its vowel back and goes; the second keeps the rāwī's hamzatayn wajh
+                hw = choice.get("hamzatayn")
+                rest1 = "".join(m for m in cls[1][1:] if m not in (FATHA, DAMMA, KASRA, MADDAH))
+                cls = [("\u0627" + MADDAH if hw == "ibdal" else "\u0627" + TASHIL if hw == "tashil" else cls[1]) + rest1] + cls[2:]
+                consumed.add(wid)
+                if prev:
+                    text[prev] = _sakin_takes(text[prev], vowel)
+                continue
+            rest = "".join(m for m in cls[0][1:] if m not in (FATHA, DAMMA, KASRA))
+            cls[0] = "\u0627" + vowel + rest  # the hamza goes; the word before takes its vowel
+            if cls[0][0] == "\u0627" and w0[0] == "\u0621":  # ءَا: the alif that was after it is its madd letter
+                cls[0:2] = ["\u0627" + DAGGER + rest]
+            if prev:
+                text[prev] = _sakin_takes(text[prev], vowel)
+        elif base_cat == "hamzatayn" and wj not in (None, "tahqiq") and wid not in consumed:
+            first, second = cls[0], cls[1]
+            if wj in ("tashil_idkhal", "tahqiq_idkhal"):
+                first = first + DAGGER  # idkhal: an alif between the two hamzas
+            if wj == "ibdal_ula_waw":
+                # Qunbul's «وإليه النشور وأمنتم» (67:16): the first a wāw in waṣl, the second eased (wafi 86), as his 7:123
+                first = "\u06e5" + FATHA
+            if wj in ("tashil", "tashil_idkhal", "ibdal_ula_waw"):
+                # the second hamza softened, written on the seat of its vowel (KFGQPC al-Bazzī: أَو۬نَبِّئُكُمُۥ 3:15)
+                second = ("\u064a" if KASRA in cls[1] else "\u0648" if DAMMA in cls[1] else "\u0627") + TASHIL
+            elif wj == "ibdal":
+                # the second hamza turned into a long alif; its maddah only before a sākin (ءَآنذَرۡتَهُمۡ: a lāzim madd), not
+                # before a mutaḥarrik (ءَالِدُ 11:72, KFGQPC's Warsh; batch 2)
+                nx = cls[2] if len(cls) > 2 else ""
+                second = "\u0627" + (MADDAH if not nx or SUKUN in nx or SHADDA in nx or not set(nx[1:]) & VOWELS else "")
+            cls[0], cls[1] = first, second
+        elif o.cat in HAMZATAYN_KAL and wj not in (None, "tahqiq") and o.nxt:
+            ncl = clusters(text[o.nxt])
+            tail = [cls.pop()] if _rasm_alif(cls) else []
+            cls, ncl = _hamzatayn_kal_apply(cls, ncl, wj, choice.get("munfasil") == "qasr")
+            cls = cls + tail
+            text[o.nxt] = "".join(ncl)
+        elif o.cat == "hamz_waqf_final" and wj not in (None, "tahqiq"):
+            h = cls[-1]
+            vowel = "".join(m for m in h[1:] if m in VOWELS)
+            cls = cls[:-1]
+            if wj.endswith("qasr"):
+                cls[-1] = cls[-1].replace(MADDAH, "")
+            if wj.startswith("tashil"):
+                cls.append("\u0640" + vowel + TASHIL)  # the softened hamza with rawm of its vowel
+        elif o.cat in ("hamz_waqf_mid", "hadhf_damm") and wj not in (None, "tahqiq") and \
+                (k := next((k for k, c in enumerate(cls) if k and (c[0] == "\u0621" or o.cat == "hadhf_damm" and _hamzah_letter(c))
+                            and set(c[1:]) & VOWELS), None)):
+            # (None once another category has already dropped the hamza)
+            vowel = "".join(m for m in cls[k][1:] if m in VOWELS)
+            if wj == "tashil":
+                cls[k] = "\u0640" + TASHIL
+            elif wj == "hadhf" and o.cat == "hadhf_damm" and DAMMA in vowel and FATHA in cls[k - 1]:
+                # a maḍmūmah after a fatḥah: the hamzah goes, the letter before keeps its fatḥah and the wāw after is sākin
+                # (idah 108 «مع بقاء ما قبلها بحاله … يَطَوْنَ مثل يَرَوْنَ»)
+                del cls[k]
+                if k < len(cls) and cls[k] == "\u0648":
+                    cls[k] = "\u0648" + SUKUN_ROUND
+            elif wj == "hadhf":  # the hamza goes, its vowel moves back
+                cls[k - 1] = cls[k - 1][0] + "".join(m for m in cls[k - 1][1:] if m not in VOWELS) + vowel
+                del cls[k]
+            elif wj == "ibdal_ya":
+                cls[k] = "\u064a" + vowel
+        elif o.cat == "hamz_waqf_zaid" and wj == "tashil":
+            cls[1] = "\u0627" + TASHIL + "".join(m for m in cls[1][1:] if m not in VOWELS)
+        elif o.cat == "idgham_ghunna" and wj == "bila_ghunna" and o.nxt:
+            ncl = clusters(text[o.nxt])
+            ncl[0] = ncl[0][0] + SHADDA + ncl[0][1:]
+            text[o.nxt] = "".join(ncl)
+        elif o.cat in ("imala_raa", "imala_raa_sakin", "imala_raa_pronoun") and wj not in (None, "fath"):
+            kr = next(k for k, c in enumerate(cls) if c[0] == "\u0631")
+            kh = next((k for k in range(kr + 1, len(cls)) if cls[k][0] == "\u0621" or HAMZA_ABOVE in cls[k]), None)
+            for k in ([kr] if wj == "imala_rah" else [kh] if wj == "imala_hamza" else [kr, kh]):
+                if k is not None:
+                    cls[k] = cls[k][0] + "".join(m for m in cls[k][1:] if m != FATHA) + IMALA
+        elif o.cat in ("imala_fawatih_ra", "imala_adra") and wj in ("taqlil", "imala"):
+            kr = next(k for k, c in enumerate(cls) if c[0] == "\u0631")
+            cls[kr] = cls[kr][0] + IMALA + "".join(m for m in cls[kr][1:] if m != FATHA)
+        elif o.cat == "hamzatayn_wasl" and wj in ("wasl_ibdal_qasr", "wasl_tashil"):
+            cls[1] = "\u0627" + ("" if wj == "wasl_ibdal_qasr" else TASHIL) + "".join(m for m in cls[1][1:] if m != MADDAH)
+        elif o.cat.startswith("imala_") and wj in ("taqlil", "imala"):
+            cls = _imala(base_cat, cls, o.at)
+        elif o.cat == "sakt_huruf" and wj == "sakt":
+            cls = [c + SMALL_SIN if k < len(cls) - 1 else c for k, c in enumerate(cls)]
+            if o.nxt and text.get(o.nxt, "").startswith("\u0671"):
+                # Abū Jaʿfar's sakt on الٓمٓ before ٱللَّهُ (3:1-2): «يترتب عليه إثبات همزة الوصل حالة الوصل» (budur 58): the name's
+                # hamzat al-waṣl pronounced, written as a hamzah with its fatḥah (and the mīm stays sākin, its madd ishbāʿ only)
+                text[o.nxt] = "\u0623\u064e" + text[o.nxt][1:]
+    text[wid] = "".join(cls)
 
 
 def _madd_lazim_across(words: list[tuple[str, str]], text: dict[str, str]) -> None:
@@ -1192,17 +1198,25 @@ def _madd_lazim_across(words: list[tuple[str, str]], text: dict[str, str]) -> No
     the madd is lāzim for every reader, «ونحو ولا تيمموا ، ولا تعاونوا في قراءة البزى» (wafi 79); the madd letter takes the maddah.
     Ḥafṣ's own text has no such pair (his doubled first letters follow a nūn or tanwīn), so only a reading's text meets it."""
     for (wid, _), (nid, _) in zip(words, words[1:]):
-        ncl = clusters(text[nid])
-        if not ncl or ncl[0][0] == "\u0671" or SHADDA not in ncl[0]:
-            continue
-        cls = [c for c in (_core(c) for c in clusters(text[wid])) if c]
-        if len(cls) < 2 or MADDAH in cls[-1] or set(cls[-1][1:]) & (VOWELS | {SUKUN, SHADDA}):
-            continue
-        last, before = cls[-1][0], cls[-2]
-        if last == ncl[0][0]:
-            continue  # the letter itself merged (al-Sūsī's هُوَ وَ → هُو وَّ): no madd letter is left (wafi 57-58)
-        if (last in "\u0627\u0649" and FATHA in before) or (last == "\u0648" and DAMMA in before) or (last == "\u064a" and KASRA in before):
-            full = clusters(text[wid])
-            k = max(i for i, c in enumerate(full) if _core(c))
-            full[k] = full[k][0] + MADDAH + full[k][1:]
-            text[wid] = "".join(full)
+        t = _madd_pair(text[wid], text[nid])
+        if t is not None:
+            text[wid] = t
+
+
+def _madd_pair(t: str, tn: str) -> str | None:
+    """`_madd_lazim_across` on one pair: the word `t` before `tn` with the maddah, or None where it takes none."""
+    ncl = clusters(tn)
+    if not ncl or ncl[0][0] == "\u0671" or SHADDA not in ncl[0]:
+        return None
+    cls = [c for c in (_core(c) for c in clusters(t)) if c]
+    if len(cls) < 2 or MADDAH in cls[-1] or set(cls[-1][1:]) & (VOWELS | {SUKUN, SHADDA}):
+        return None
+    last, before = cls[-1][0], cls[-2]
+    if last == ncl[0][0]:
+        return None  # the letter itself merged (al-Sūsī's هُوَ وَ → هُو وَّ): no madd letter is left (wafi 57-58)
+    if (last in "\u0627\u0649" and FATHA in before) or (last == "\u0648" and DAMMA in before) or (last == "\u064a" and KASRA in before):
+        full = clusters(t)
+        k = max(i for i, c in enumerate(full) if _core(c))
+        full[k] = full[k][0] + MADDAH + full[k][1:]
+        return "".join(full)
+    return None

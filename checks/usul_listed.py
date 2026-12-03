@@ -82,11 +82,19 @@ def _entries(tables: list[str] | None) -> list[dict]:
     return out
 
 
+_READ: dict = {}
+
+
 def _read(m, rawi: str, slot: str):
     """The word in waṣl (the āyah read with no stop at its end: a stop hides waṣl rules on its last word), or at a stop on it
-    (StopAt)."""
+    (StopAt). An āyah's reading is kept for the entries after it at the same āyah (it is only looked at)."""
     su, ay = slot.split(":")[:2]
-    return next((w for w in m.read(rawi, f"{su}:{ay}", stop=False) if w.slot == slot), None)
+    k = (id(m), getattr(m, "at", None), rawi, su, ay)
+    if k not in _READ:
+        if len(_READ) > 4096:
+            _READ.clear()
+        _READ[k] = m.read(rawi, f"{su}:{ay}", stop=False)
+    return next((w for w in _READ[k] if w.slot == slot), None)
 
 
 _CAT_TABLE: dict | None = None

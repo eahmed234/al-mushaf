@@ -179,7 +179,7 @@ def _folded(p: int) -> str:
 
 def _job(args: tuple[str, int]) -> list[dict]:
     rawi, surah = args
-    r = api.check(rawi, surah, api._M)
+    r = api.check_rows(rawi, surah, api._M)  # (checks.api's own result, from the same cache)
     ex = api.explained()
     return [{**row(x), "explained": ex.get((x[0], x[1]))} for x in r["rows"]]
 
@@ -309,7 +309,11 @@ def main():
     ap.add_argument("--show", type=int, default=4, help="examples per group in the report")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", default="build/usul_debt")
+    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
     a = ap.parse_args()
+    if a.no_cache:
+        from mushaf_data import cache
+        cache.enabled(False)
     t0 = time.time()
     rows = run(a.surah, a.rawi, a.jobs)
     secs = time.time() - t0

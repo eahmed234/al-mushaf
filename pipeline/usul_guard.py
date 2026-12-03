@@ -118,13 +118,38 @@ def _snap_main(root: str, pairs: list[str], out: str, jobs: int) -> None:
 
 def snapshot(root: Path, pairs: list[tuple[str, int]], out: Path, jobs: int | None = None) -> dict:
     """{rāwī: {sūrah: {slot: [text, [other texts], rules]}}} of the tree at `root`, read in a fresh process with that
-    tree first on sys.path (so the base's own engine reads the base's own data)."""
+    tree first on sys.path (so the base's own engine reads the base's own data). Each (rāwī, sūrah) comes from the result
+    cache when the tree's every input file is as it was (mushaf_data.cache, keyed on `root`'s files; `--no-cache`)."""
+    from mushaf_data import cache
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "_snap", "--root", str(root), "--out", str(out),
-                    "--jobs", str(jobs or os.cpu_count() or 1), "--pairs", *[f"{r}:{s}" for r, s in pairs]],
-                   cwd=str(root), check=True)
-    with gzip.open(out, "rt", encoding="utf-8") as f:
-        return json.load(f)
+    res: dict = {}
+    # (the tree's inputs, and this file, whose `_snap_job` reads them: the base tree has none of pipeline/)
+    key = hashlib.sha256((cache.inputs_key(Path(root).resolve()) + hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+                         .encode()).hexdigest()[:20] if cache.enabled() else None
+    where = lambda r, s: cache.CACHE / key / "guard_snap" / f"{r}_{s}.json"  # noqa: E731
+    todo = [(r, s) for r, s in pairs if not (key and where(r, s).exists())]
+    if todo:
+        subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "_snap", "--root", str(root), "--out", str(out),
+                        "--jobs", str(jobs or os.cpu_count() or 1), "--pairs", *[f"{r}:{s}" for r, s in todo]],
+                       cwd=str(root), check=True)
+        with gzip.open(out, "rt", encoding="utf-8") as f:
+            got = json.load(f)
+        for r, s in todo:
+            words = got[r][str(s)]
+            if key:
+                p = where(r, s)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+                os.replace(tmp, p)
+    for r, s in pairs:
+        if (r, s) in todo:
+            res.setdefault(r, {})[str(s)] = got[r][str(s)]
+        else:
+            res.setdefault(r, {})[str(s)] = json.loads(where(r, s).read_text(encoding="utf-8"))
+    with gzip.open(out, "wt", encoding="utf-8") as f:  # (every pair, as before: a base snapshot is read back from it)
+        json.dump(res, f, ensure_ascii=False)
+    return res
 
 
 def hashes(snap: dict) -> dict[str, dict[str, str]]:
@@ -549,7 +574,11 @@ def main():
         p.add_argument("--surah", nargs="+", default=["1-9"])
         p.add_argument("--base", default="HEAD")
         p.add_argument("--out", default="")
+        p.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
     a = ap.parse_args()
+    if getattr(a, "no_cache", False):
+        from mushaf_data import cache
+        cache.enabled(False)
     if a.cmd == "_snap":
         _snap_main(a.root, a.pairs, a.out, a.jobs)
         return
