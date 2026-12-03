@@ -1,0 +1,57 @@
+/**
+ * Render a page view to SVG with no browser (and to PNG through pymupdf when --png is given).
+ *
+ *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
+ *                     [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi] [--inline]
+ *
+ * Geometry is render/slice.py's (1040 px page). The font size: --px-per-unit, else the widest line of
+ * --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale.
+ */
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { parseArgs } from "node:util";
+import { layoutPage, sliceGeometry, widestLine } from "../src/layout.ts";
+import { toSVG } from "../src/paint.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { loadShaper, loadView, REPO } from "./node.ts";
+
+const { values: a } = parseArgs({
+  options: {
+    rawi: { type: "string", default: "hafs" },
+    page: { type: "string", default: "19" },
+    out: { type: "string" },
+    png: { type: "boolean", default: false },
+    "no-marks": { type: "boolean", default: false },
+    "px-per-unit": { type: "string" },
+    "fit-ruwat": { type: "string" },
+    inline: { type: "boolean", default: false },
+  },
+});
+const page = +a.page!;
+const t0 = performance.now();
+const shaper = await loadShaper();
+const t1 = performance.now();
+const view = loadView(a.rawi!, page);
+const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
+const ppu = a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews);
+const t2 = performance.now();
+const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry: sliceGeometry(ppu, shaper.upem), marks: !a["no-marks"] });
+const t3 = performance.now();
+const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/</text>`;
+const svg = toSVG(dl, shaper, { extra: title, defs: !a.inline });
+const t4 = performance.now();
+const out = resolve(a.out ?? join(REPO, `build/web/${a.rawi}_p${String(page).padStart(3, "0")}.svg`));
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, svg);
+console.log(`${out} ${svg.length} bytes; px/unit ${ppu.toFixed(5)}; ${dl.glyphs.length} glyphs; warnings ${dl.warnings.length}`);
+for (const w of dl.warnings) console.log("  warning:", w);
+console.log(`font+wasm ${(t1 - t0).toFixed(1)} ms, layout ${(t3 - t2).toFixed(1)} ms, svg ${(t4 - t3).toFixed(1)} ms`);
+if (a.png) {
+  const py = join(REPO, "../mushaf/.venv/bin/python");
+  if (!existsSync(py)) throw new Error(`--png needs pymupdf in ${py}`);
+  const png = out.replace(/\.svg$/, "") + ".png";
+  execFileSync(py, ["-I", "-c",
+    "import sys, pymupdf; d = pymupdf.open(sys.argv[1]); d[0].get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5)).save(sys.argv[2])", out, png]);
+  console.log(png);
+}
