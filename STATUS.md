@@ -1147,7 +1147,7 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ
-  second). (2) **Which count numbers each rāwī's muṣḥaf** (for the
+  second). (2) ~~Which count numbers each rāwī's muṣḥaf~~ **settled (Eisa, 2026-12-03): follow KFGQPC's own choice** for the eight riwāyāt it prints (below); still open: the count for the other twelve ruwāt, which KFGQPC does not print (sources/kfgqpc/mirror has eight), and whether (3) then also takes KFGQPC's side at the khulf places (the orchestrator's reading, not ruled). Was (for the
   numbering milestone): KFGQPC numbers Ḥafṣ and Shuʿbah by the Kūfī, Warsh and Qālūn by the Madanī akhīr, al-Bazzī and Qunbul by the
   Makkī, al-Dūrī and al-Sūsī by the Madanī awwal; the books give no numbering per rāwī. (3) **The khulf defaults**: the Madanī awwal's
   Shaybah / Abū Jaʿfar places (3:92, 3:97, 37:167, 67:9, 80:24, 81:26; faraid 33 fn. 1) and the Makkī's (22:78, 73:15, 78:40, 91:14), the
