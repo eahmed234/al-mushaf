@@ -1,7 +1,8 @@
 /** The demo page: pick a rāwī and any exported page (public/page/index.json lists them), previous/next, draw it (SVG or
  *  Canvas), marks on/off, side by side with Ḥafṣ. */
 import { MADINA, Shaper } from "./shape.ts";
-import { layoutPage, sliceGeometry, widestLine, type PageView } from "./layout.ts";
+import { fitNatural, layoutPage, sliceGeometry, widestLine, type PageView } from "./layout.ts";
+import { fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 
@@ -9,6 +10,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
 const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
 const marks = $<HTMLInputElement>("marks"), side = $<HTMLInputElement>("side"), painter = $<HTMLSelectElement>("painter");
+const fitSel = $<HTMLSelectElement>("fit");
 const stats = $("stats"), main = $("pages");
 
 const NAMES: Record<string, string> = {
@@ -33,6 +35,7 @@ pageIn.value = q.get("page") ?? String(index.ruwat[rawiSel.value][0]);
 marks.checked = q.get("marks") !== "0";
 side.checked = q.get("side") === "1";
 painter.value = q.get("painter") ?? "svg";
+fitSel.value = q.get("fit") === "natural" ? "natural" : "justified";
 
 const views = new Map<string, Promise<PageView>>();
 function view(rawi: string, page: number): Promise<PageView> {
@@ -75,15 +78,17 @@ async function draw() {
   next.disabled = page === ps[ps.length - 1];
   pageInfo.textContent = `${ps.length} pages exported${ps.length ? ` (${ps[0]}–${ps[ps.length - 1]})` : ""}`;
   const u = new URL(location.href);
-  u.search = new URLSearchParams({ rawi, page: String(page), marks: marks.checked ? "1" : "0", side: side.checked ? "1" : "0", painter: painter.value }).toString();
+  u.search = new URLSearchParams({ rawi, page: String(page), marks: marks.checked ? "1" : "0", side: side.checked ? "1" : "0", painter: painter.value, fit: fitSel.value }).toString();
   history.replaceState(null, "", u);
   try {
     const ruw = side.checked && rawi !== "hafs" ? ["hafs", rawi] : [rawi];
     const vs = await Promise.all(ruw.map((r) => view(r, page)));
     const tl = performance.now();
-    // one scale for the pages shown: the widest line fits 1000 px (render/slice.py)
-    const ppu = 1000 / widestLine(shaper, vs);
-    const lists = vs.map((v) => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: sliceGeometry(ppu, shaper.upem), marks: marks.checked }));
+    // justified: one font size for the whole muṣḥaf; natural: one scale for the pages shown, the widest line fits
+    // 1000 px (render/slice.py)
+    const natural = fitSel.value === "natural";
+    const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, vs), shaper.upem) : madinaGeometry(1040, shaper.upem);
+    const lists = vs.map((v) => layoutPage(shaper, v, { style: SLICE_STYLE, geometry, marks: marks.checked, fitLine: natural ? fitNatural : fitMadina }));
     const tp = performance.now();
     main.replaceChildren();
     main.classList.toggle("two", vs.length > 1);
@@ -116,5 +121,5 @@ async function draw() {
     $("error").textContent = String(e instanceof Error ? e.stack ?? e.message : e);
   }
 }
-for (const el of [rawiSel, pageIn, marks, side, painter]) el.addEventListener("change", draw);
+for (const el of [rawiSel, pageIn, marks, side, painter, fitSel]) el.addEventListener("change", draw);
 await draw();

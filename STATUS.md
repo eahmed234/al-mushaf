@@ -1092,6 +1092,33 @@ Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit boo
     words 9,006 / 3,235.
   - No Sonnet readers or writers; cost: this session's own tokens only.
 
+## Upper half: rendering (2026-12-03)
+
+Its own line of sessions (orchestrated apart from the farsh batches); touches only `render/`, `web/`, `data/layout/`,
+`tests/test_page.py`, `tests/test_lines.py`, `tools/sources.tsv`. Nothing frozen was changed.
+
+- **Stack (decided):** HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only: `render/page.py`
+  turns `Mushaf.read()` into a JSON page view (schema 1, its docstring is the contract); `web/` (TypeScript, harfbuzzjs
+  1.6.4 = HarfBuzz 15.0.0) shapes, lays out to a plain draw list and paints (SVG, Canvas). Shaping is identical to
+  Python's on 2,980,849 glyphs (`npm test` in `web/`). Demo: `npm run dev` in `web/` (port 8795).
+- **Line breaks:** `data/layout/madinah15.json`, all 604 pages, spine word ids and line types only, built by
+  `python3 -m render.lines build` from DigitalKhatt's per-line text (proof: `build/lines_proof.json`). **Open (Eisa):** 78
+  pages where DigitalKhatt's lines differ from KFGQPC's own line data (18 put a sūrah header on line 15, each shifting the
+  next page; 42 arrange the lines otherwise): which typesetting the app follows.
+- **Justification:** `web/src/justify.ts`, a port of DigitalKhatt's `just.service.ts` (MIT, pinned be4e771): spaces to a
+  cap, kashida / alternate features (`cv01`-`cv18`) by re-shaping, the rest to spaces, an overfull line scaled
+  horizontally. All 38,666 exported text lines reach their width (`npm run justify-report`, `build/justify_report.md`).
+  Known: 52% of Ḥafṣ's lines are scaled (to 0.706 at worst; DigitalKhatt's own text behaves the same); 234 lines of other
+  readings need more than Ḥafṣ's same line (worst al-Bazzī / Qunbul p7:12, 0.938); the ṣilah small wāw nearly touches
+  the next word; ḥizb and sajdah signs are not drawn; sūrah headers are a placeholder band.
+- **Exports:** `PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --ruwat hafs warsh susi
+  --shape-dump` (and `--pages 1-49 --all`), then `npm run assets` in `web/`.
+- **API wishes collected (need a thaw, none blocking):** `Rule.at` computed after the waqf form (wrong indices at
+  2:118:24 for Khalaf); āyah ends per rāwī's count on the word; word-level refs; `added` / `is_farsh` flags; empty slots
+  in `read()`; stable rule ids; pause signs as their own field; the basmalah between sūrahs per rāwī.
+- **Next:** the 78 pages; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
+  the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

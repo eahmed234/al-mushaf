@@ -3,9 +3,11 @@
  * coordinates (px, y down). No DOM, no HarfBuzz types: it calls the shaper and returns numbers, so it can run
  * wherever the shaper does.
  *
- * - Lines are right to left: the first item starts at the right margin. Inter-word space is the font's space
- *   glyph advance. Lines are right-aligned at their natural width; `fitLine` is where justification plugs in.
- *   A line with `width` (pages 1-2, short last lines) gets that fraction of the line and is centred.
+ * - Lines are right to left: the first item starts at the right margin. `fitLine` sets each line: by default
+ *   justify.ts `fitMadina` (DigitalKhatt's justification: text lines, including `width` lines, filled to their
+ *   width; basmalah lines natural); `fitNatural` sets the font's space between runs, right-aligned. A line with
+ *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
+ *   horizontally (`xScale`): glyphs then carry `sx`.
  * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
  * - `surah_header` lines are a plain bordered band with the name centred (a placeholder, no ornament);
  *   `basmalah` lines are their words, centred.
@@ -18,6 +20,7 @@
  */
 import type { FeatureRange, Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
+import { fitMadina, type JustInfoOut } from "./justify.ts";
 
 // --- the page view, schema 1 -------------------------------------------------------------------
 
@@ -84,6 +87,8 @@ export interface DrawGlyph {
   slot: string | null;
   /** The rule that coloured it. */
   rule?: number;
+  /** Horizontal scale on top of `scale` (a line shrunk by its fit), when not 1. */
+  sx?: number;
 }
 export type Decoration =
   | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number }
@@ -100,6 +105,17 @@ export interface DrawLine {
   x1: number;
   /** Width at natural spacing, font units (words + āyah ends + one space between each). */
   naturalWidth: number;
+  /** The line's box (its target), font units; 0 for a sūrah header. */
+  target: number;
+  /** Width as set, font units (runs + gaps, times xScale). */
+  width: number;
+  xScale: number;
+  /** The gaps as set, font units before xScale. */
+  gaps: number[];
+  /** What justification did, when it ran. */
+  just?: JustInfoOut;
+  /** Its glyphs: [start, end) in the draw list's `glyphs`. */
+  glyphs: [number, number];
 }
 export interface LegendEntry {
   colour: string;
@@ -265,6 +281,8 @@ export interface Run {
   text: string;
   pieces: Piece[];
   advance: number;
+  /** The OpenType features it was shaped with (a fit that re-shapes sets them). */
+  features?: FeatureRange[];
 }
 /** A fitted line: its runs (possibly re-shaped) right to left, the gap after each run but the last, and where the
  *  first run starts, all font units measured leftwards from the right margin. */
@@ -272,6 +290,9 @@ export interface Fit {
   runs: Run[];
   gaps: number[];
   start: number;
+  /** Horizontal scale of the whole line (glyphs and gaps), default 1. */
+  xScale?: number;
+  just?: JustInfoOut;
 }
 export interface FitContext {
   shaper: Shaper;
@@ -282,6 +303,10 @@ export interface FitContext {
   naturalWidth: number;
   /** The line is centred in its target (a `width` line, a basmalah) rather than set from its right edge. */
   centred: boolean;
+  type: ViewLine["type"];
+  /** The page and the line (for a fit with per-line tables). */
+  page?: number;
+  line?: ViewLine;
 }
 export type FitLine = (runs: Run[], ctx: FitContext) => Fit;
 
@@ -337,7 +362,7 @@ export function widestLine(shaper: Shaper, views: readonly PageView[]): number {
 export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): DrawList {
   const { style, geometry: G } = opt;
   const marks = opt.marks ?? true;
-  const fit = opt.fitLine ?? fitNatural;
+  const fit = opt.fitLine ?? fitMadina;
   const s = G.fontSize / shaper.upem;
   const space = shaper.shapeWord(" ").advance;
   const target = (G.width - G.marginLeft - G.marginRight) / s;
@@ -356,14 +381,19 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
     const y = G.top + (li + G.baseline) * G.lineHeight;
     const right = G.width - G.marginRight;
     if (line.type === "surah_header") {
-      lines.push(header(shaper, line, li, y, s, G, style, glyphs, decorations));
+      const g0 = glyphs.length;
+      const h = header(shaper, line, li, y, s, G, style, glyphs, decorations);
+      h.glyphs = [g0, glyphs.length];
+      lines.push(h);
       return;
     }
+    const g0 = glyphs.length;
     const runs0 = lineRuns(shaper, line);
     const nat = naturalWidth(runs0, space);
     const lineTarget = target * (line.width ?? 1);
     const centred = line.width !== undefined || line.type === "basmalah";
-    const f = fit(runs0, { shaper, space, target: lineTarget, naturalWidth: nat, centred });
+    const f = fit(runs0, { shaper, space, target: lineTarget, naturalWidth: nat, centred, type: line.type, page: view.page, line });
+    const xs = f.xScale ?? 1;
     // a `width` line's box is centred in the full line
     const inset = (target - lineTarget) / 2;
     let x = right - (inset + f.start) * s;
@@ -373,7 +403,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont });
     }
     f.runs.forEach((run, i) => {
-      x -= run.advance * s;
+      x -= run.advance * s * xs;
       const it = run.item;
       const slot = it.t === "word" ? it.slot : null;
       // colour per code point
@@ -393,8 +423,9 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       }
       for (const p of run.pieces) {
         if (p.g === 0) warnings.push(`.notdef in ${slot ?? "āyah end"} ${JSON.stringify(run.text)}`);
-        const dg: DrawGlyph = { g: p.g, x: x + p.x * s, y: y - p.y * s, scale: s * p.scale, colour: colourAt[p.ch] ?? base, slot };
+        const dg: DrawGlyph = { g: p.g, x: x + p.x * s * xs, y: y - p.y * s, scale: s * p.scale, colour: colourAt[p.ch] ?? base, slot };
         if (ruleAt[p.ch] !== undefined) dg.rule = ruleAt[p.ch];
+        if (xs !== 1) dg.sx = xs;
         glyphs.push(dg);
       }
       if (it.t === "word" && marks && line.type === "text") {
@@ -408,20 +439,24 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         bs.forEach((b, k) => {
           const by = y + style.bar.offset * s + k * style.bar.step;
           decorations.push({
-            kind: "bar", x1: x, x2: x + run.advance * s, y: by, colour: b.colour, width: style.bar.width,
+            kind: "bar", x1: x, x2: x + run.advance * s * xs, y: by, colour: b.colour, width: style.bar.width,
             dash: b.dash ? style.bar.dash : null, label: b.label, slot: it.slot, ...(b.rule ? { rule: b.rule } : {}),
           });
           decorations.push({
-            kind: "label", x: x + (run.advance * s) / 2, y: by + style.bar.labelDy, text: b.label, size: style.bar.labelSize,
+            kind: "label", x: x + (run.advance * s * xs) / 2, y: by + style.bar.labelDy, text: b.label, size: style.bar.labelSize,
             colour: b.colour, anchor: "middle", font: style.bar.labelFont,
           });
           const key = b.dash ? `${b.colour} farsh (word)` : `${b.colour} ${b.label}`;
           legend.set(key, { colour: b.colour, label: b.dash ? "farsh (word)" : b.label, how: "word bar" });
         });
       }
-      if (i < f.gaps.length) x -= f.gaps[i] * s;
+      if (i < f.gaps.length) x -= f.gaps[i] * s * xs;
     });
-    lines.push({ n: line.n, type: line.type, y, x0: x, x1, naturalWidth: nat });
+    const width = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * xs;
+    const dline: DrawLine = { n: line.n, type: line.type, y, x0: x, x1, naturalWidth: nat, target: lineTarget, width, xScale: xs, gaps: f.gaps, glyphs: [g0, 0] };
+    if (f.just) dline.just = f.just;
+    dline.glyphs[1] = glyphs.length;
+    lines.push(dline);
   });
 
   const leg = opt.legend === false ? [] : [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
@@ -453,5 +488,5 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
     const left = x0 + (w - advance * s) / 2;
     for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * s, y: y - p.y * s, scale: s * p.scale, colour: style.ink, slot: null });
   }
-  return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat };
+  return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat, target: 0, width: nat, xScale: 1, gaps: [], glyphs: [0, 0] };
 }

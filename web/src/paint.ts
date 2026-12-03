@@ -26,7 +26,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
   for (const g of dl.glyphs) {
     const d = src.glyphPath(g.g);
     if (!d) continue;
-    const tf = `matrix(${k(g.scale)} 0 0 ${k(-g.scale)} ${n(g.x)} ${n(g.y)})`;
+    const tf = `matrix(${k(g.scale * (g.sx ?? 1))} 0 0 ${k(-g.scale)} ${n(g.x)} ${n(g.y)})`;
     if (useDefs) {
       if (!defs.has(g.g)) defs.set(g.g, `<path id="g${g.g}" d="${d}"/>`);
       out.push(`<use xlink:href="#g${g.g}" transform="${tf}" fill="${g.colour}"/>`);
@@ -83,7 +83,7 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
     const p = glyphPath2D(src, g.g);
     if (!p) continue;
     ctx.save();
-    ctx.transform(g.scale, 0, 0, -g.scale, g.x, g.y);
+    ctx.transform(g.scale * (g.sx ?? 1), 0, 0, -g.scale, g.x, g.y);
     ctx.fillStyle = g.colour;
     ctx.fill(p);
     ctx.restore();

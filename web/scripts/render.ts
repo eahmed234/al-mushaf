@@ -2,16 +2,18 @@
  * Render a page view to SVG with no browser (and to PNG through pymupdf when --png is given).
  *
  *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
- *                     [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi] [--inline]
+ *                     [--natural [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi]] [--inline]
  *
- * Geometry is render/slice.py's (1040 px page). The font size: --px-per-unit, else the widest line of
- * --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale.
+ * Geometry is render/slice.py's (1040 px page). Justified (default): one font size for the whole muṣḥaf, a full
+ * line is justify.ts MADINA_TEXT_WIDTH units. --natural: no justification, and the font size is --px-per-unit, else
+ * the widest line of --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale.
  */
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { layoutPage, sliceGeometry, widestLine } from "../src/layout.ts";
+import { fitNatural, layoutPage, sliceGeometry, widestLine } from "../src/layout.ts";
+import { fitMadina, madinaGeometry } from "../src/justify.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO } from "./node.ts";
@@ -26,6 +28,7 @@ const { values: a } = parseArgs({
     "px-per-unit": { type: "string" },
     "fit-ruwat": { type: "string" },
     inline: { type: "boolean", default: false },
+    natural: { type: "boolean", default: false },
   },
 });
 const page = +a.page!;
@@ -34,11 +37,14 @@ const shaper = await loadShaper();
 const t1 = performance.now();
 const view = loadView(a.rawi!, page);
 const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
-const ppu = a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews);
+const geometry = a.natural
+  ? sliceGeometry(a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews), shaper.upem)
+  : madinaGeometry(1040, shaper.upem);
+const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();
-const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry: sliceGeometry(ppu, shaper.upem), marks: !a["no-marks"] });
+const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], fitLine: a.natural ? fitNatural : fitMadina });
 const t3 = performance.now();
-const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/</text>`;
+const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/${a.natural ? " (natural)" : ""}</text>`;
 const svg = toSVG(dl, shaper, { extra: title, defs: !a.inline });
 const t4 = performance.now();
 const out = resolve(a.out ?? join(REPO, `build/web/${a.rawi}_p${String(page).padStart(3, "0")}.svg`));

@@ -12,7 +12,8 @@
     "test": "node --test test/",
     "render": "node scripts/render.ts",
     "bench": "node scripts/bench.ts",
-    "measure": "node scripts/measure.ts"
+    "measure": "node scripts/measure.ts",
+    "justify-report": "node scripts/justify_report.ts"
   },
   "dependencies": {
     "harfbuzzjs": "1.6.4"
