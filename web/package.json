@@ -8,6 +8,7 @@
     "dev": "vite --port 8795 --strictPort --host 127.0.0.1",
     "prebuild": "node scripts/assets.mjs",
     "build": "tsc --noEmit && vite build",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name al-mushaf --branch main",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/",
     "render": "node scripts/render.ts",

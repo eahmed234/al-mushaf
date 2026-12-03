@@ -76,7 +76,8 @@ async function draw() {
   const ps = pages();
   prev.disabled = page === ps[0];
   next.disabled = page === ps[ps.length - 1];
-  pageInfo.textContent = `${ps.length} pages exported${ps.length ? ` (${ps[0]}–${ps[ps.length - 1]})` : ""}`;
+  const span = ps.length && ps[ps.length - 1] - ps[0] + 1 === ps.length;
+  pageInfo.textContent = !ps.length ? "no pages" : span && ps[0] === 1 ? `of ${ps.length}` : `${ps.length} pages, ${ps[0]}–${ps[ps.length - 1]}`;
   const u = new URL(location.href);
   u.search = new URLSearchParams({ rawi, page: String(page), marks: marks.checked ? "1" : "0", side: side.checked ? "1" : "0", painter: painter.value, fit: fitSel.value }).toString();
   history.replaceState(null, "", u);
@@ -95,7 +96,7 @@ async function draw() {
     vs.forEach((v, i) => {
       const box = document.createElement("section");
       box.className = "page";
-      box.innerHTML = `<h2>${NAMES[v.rawi] ?? v.rawi} · page ${v.page} · ${v.ref}</h2>`;
+      box.innerHTML = `<h2>${NAMES[v.rawi] ?? v.rawi}<span class="ref">page ${v.page} · ${v.ref.replace("-", "–")}</span></h2>`;
       const dl = lists[i];
       if (painter.value === "svg") {
         box.insertAdjacentHTML("beforeend", toSVG(dl, shaper));
