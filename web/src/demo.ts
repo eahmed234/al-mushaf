@@ -1,11 +1,13 @@
-/** The demo page: pick a rāwī and page, draw it (SVG or Canvas), marks on/off, side by side with Ḥafṣ. */
+/** The demo page: pick a rāwī and any exported page (public/page/index.json lists them), previous/next, draw it (SVG or
+ *  Canvas), marks on/off, side by side with Ḥafṣ. */
 import { MADINA, Shaper } from "./shape.ts";
 import { layoutPage, sliceGeometry, widestLine, type PageView } from "./layout.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const rawiSel = $<HTMLSelectElement>("rawi"), pageSel = $<HTMLSelectElement>("page");
+const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
+const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
 const marks = $<HTMLInputElement>("marks"), side = $<HTMLInputElement>("side"), painter = $<HTMLSelectElement>("painter");
 const stats = $("stats"), main = $("pages");
 
@@ -19,30 +21,59 @@ const NAMES: Record<string, string> = {
 const t0 = performance.now();
 const [shaper, index] = await Promise.all([
   fetch(`/${MADINA.file}`).then((r) => r.arrayBuffer()).then((b) => Shaper.load(b, MADINA)),
-  fetch("/page/index.json").then((r) => r.json() as Promise<{ rawi: string; page: number; file: string }[]>),
+  fetch("/page/index.json").then((r) => r.json() as Promise<{ file: string; ruwat: Record<string, number[]> }>),
 ]);
 const coldStart = performance.now() - t0;
 
-const ruwat = [...new Set(index.map((e) => e.rawi))].sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
+const ruwat = Object.keys(index.ruwat).sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
 for (const r of ruwat) rawiSel.add(new Option(NAMES[r] ?? r, r));
-for (const p of [...new Set(index.map((e) => e.page))].sort((a, b) => a - b)) pageSel.add(new Option(String(p), String(p)));
 const q = new URLSearchParams(location.search);
-rawiSel.value = q.get("rawi") ?? "warsh";
-pageSel.value = q.get("page") ?? "19";
+rawiSel.value = q.get("rawi") && index.ruwat[q.get("rawi")!] ? q.get("rawi")! : ruwat[0];
+pageIn.value = q.get("page") ?? String(index.ruwat[rawiSel.value][0]);
 marks.checked = q.get("marks") !== "0";
 side.checked = q.get("side") === "1";
 painter.value = q.get("painter") ?? "svg";
 
 const views = new Map<string, Promise<PageView>>();
 function view(rawi: string, page: number): Promise<PageView> {
-  const e = index.find((x) => x.rawi === rawi && x.page === page);
-  if (!e) return Promise.reject(new Error(`no page view for ${rawi} page ${page}`));
-  if (!views.has(e.file)) views.set(e.file, fetch("/" + e.file).then((r) => r.json()));
-  return views.get(e.file)!;
+  if (!index.ruwat[rawi]?.includes(page)) return Promise.reject(new Error(`no page view for ${rawi} page ${page}`));
+  const file = index.file.replace("{rawi}", rawi).replace("{page3}", String(page).padStart(3, "0"));
+  if (!views.has(file)) views.set(file, fetch("/" + file).then((r) => r.json()));
+  return views.get(file)!;
 }
 
+/** The exported page nearest `p` for the rāwī (and for Ḥafṣ too when shown beside him). */
+function pages(): number[] {
+  const own = index.ruwat[rawiSel.value] ?? [];
+  return side.checked && rawiSel.value !== "hafs" ? own.filter((p) => index.ruwat.hafs?.includes(p)) : own;
+}
+function nearest(p: number): number {
+  const ps = pages();
+  return ps.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a), ps[0]);
+}
+function step(d: number) {
+  const ps = pages(), k = ps.indexOf(+pageIn.value);
+  const j = Math.min(ps.length - 1, Math.max(0, (k < 0 ? ps.indexOf(nearest(+pageIn.value)) : k) + d));
+  pageIn.value = String(ps[j]);
+  draw();
+}
+prev.addEventListener("click", () => step(-1));
+next.addEventListener("click", () => step(1));
+addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+  // a muṣḥaf turns right to left: ← is the next page
+  if (e.key === "ArrowLeft") step(1);
+  if (e.key === "ArrowRight") step(-1);
+});
+
 async function draw() {
-  const rawi = rawiSel.value, page = +pageSel.value;
+  const rawi = rawiSel.value;
+  const page = nearest(+pageIn.value || 1);
+  pageIn.value = String(page);
+  const ps = pages();
+  prev.disabled = page === ps[0];
+  next.disabled = page === ps[ps.length - 1];
+  pageInfo.textContent = `${ps.length} pages exported${ps.length ? ` (${ps[0]}–${ps[ps.length - 1]})` : ""}`;
   const u = new URL(location.href);
   u.search = new URLSearchParams({ rawi, page: String(page), marks: marks.checked ? "1" : "0", side: side.checked ? "1" : "0", painter: painter.value }).toString();
   history.replaceState(null, "", u);
@@ -85,5 +116,5 @@ async function draw() {
     $("error").textContent = String(e instanceof Error ? e.stack ?? e.message : e);
   }
 }
-for (const el of [rawiSel, pageSel, marks, side, painter]) el.addEventListener("change", draw);
+for (const el of [rawiSel, pageIn, marks, side, painter]) el.addEventListener("change", draw);
 await draw();

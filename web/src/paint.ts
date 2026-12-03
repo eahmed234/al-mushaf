@@ -41,6 +41,8 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
     } else if (d.kind === "label") {
       out.push(`<text x="${n(d.x)}" y="${n(d.y)}" font-family="${d.font}" font-size="${d.size}" fill="${d.colour}"` +
         (d.anchor !== "start" ? ` text-anchor="${d.anchor}"` : "") + `>${esc(d.text)}</text>`);
+    } else if (d.kind === "frame") {
+      out.push(`<rect x="${n(d.x)}" y="${n(d.y)}" width="${n(d.w)}" height="${n(d.h)}" fill="none" stroke="${d.colour}" stroke-width="${d.width}"/>`);
     } else {
       out.push(`<rect x="${n(d.x)}" y="${n(d.y)}" width="${n(d.w)}" height="${n(d.h)}" fill="${d.colour}"/>`);
     }
@@ -53,7 +55,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
 /** The subset of CanvasRenderingContext2D the painter uses. */
 type Ctx = Pick<CanvasRenderingContext2D,
   "save" | "restore" | "setTransform" | "transform" | "fill" | "fillStyle" | "fillRect" | "fillText" | "font" | "textAlign" |
-  "beginPath" | "moveTo" | "lineTo" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash">;
+  "beginPath" | "moveTo" | "lineTo" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash" | "strokeRect">;
 
 const path2d = new WeakMap<GlyphSource, Map<number, Path2D>>();
 
@@ -100,6 +102,11 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
       ctx.font = `${d.size}px ${d.font}`;
       ctx.textAlign = d.anchor === "middle" ? "center" : d.anchor === "end" ? "right" : "left";
       ctx.fillText(d.text, d.x, d.y);
+    } else if (d.kind === "frame") {
+      ctx.strokeStyle = d.colour;
+      ctx.lineWidth = d.width;
+      ctx.setLineDash([]);
+      ctx.strokeRect(d.x, d.y, d.w, d.h);
     } else {
       ctx.fillStyle = d.colour;
       ctx.fillRect(d.x, d.y, d.w, d.h);

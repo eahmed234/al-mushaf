@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { MADINA } from "../src/shape.ts";
-import { fontBytes, loadShaper, need, SHAPES, VIEW_HOW } from "../scripts/node.ts";
+import { fontBytes, loadShaper, loadView, need, SHAPES, VIEW_HOW, viewFiles } from "../scripts/node.ts";
 
 const dir = need(SHAPES, VIEW_HOW);
 const dumps = readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
@@ -58,6 +58,17 @@ test("every word shapes as in the dump", (t) => {
   }
   t.diagnostic(`${dumps.length} dumps, ${words} words, ${glyphs} glyphs compared; ${bad.length} mismatches`);
   assert.deepEqual(bad.slice(0, 20), [], `${bad.length} words differ`);
+});
+
+test("every page view names the font the dumps were shaped with", (t) => {
+  const sha = createHash("sha256").update(fontBytes()).digest("hex");
+  const vf = viewFiles();
+  for (const { rawi, page } of vf) {
+    const v = loadView(rawi, page);
+    assert.equal(v.font.sha256, sha, `${rawi} p${page}: the view's font block`);
+    assert.equal(v.font.file, MADINA.file);
+  }
+  t.diagnostic(`${vf.length} views`);
 });
 
 function d0() {

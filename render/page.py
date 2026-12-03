@@ -1,60 +1,123 @@
-"""The page view (schema 0): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
+"""The page view (schema 1): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
 This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
-lines (Ḥafṣ's 15-line breaks from render.layout). Each line holds the words as read and Ḥafṣ's āyah ends. Each rule
-on the page carries its letters as code-point ranges into the word's `text`, so a renderer never needs
-`mushaf_data.text.clusters`.
+lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
+words as read and Ḥafṣ's āyah ends. Each rule on the page carries its letters as code-point ranges into the word's
+`text`, so a renderer never needs `mushaf_data.text.clusters`.
 
     PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --page 3 19 --ruwat hafs warsh susi [--all]
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --page 19 --ruwat hafs warsh susi --shape-dump
+    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 
 Writes build/page/{layout}/{rāwī}_pNNN.json; with --shape-dump, build/page/shape/{rāwī}_pNNN.json (HarfBuzz's
 output for every distinct word text on the page, for checking that the TypeScript renderer shapes the same).
+Plain python3 is enough for the views; the shape dump needs uharfbuzz (../mushaf/.venv).
 
-Schema 0, per page:
+Schema 1, per page:
 
-    {"schema": 0, "rawi", "layout", "page",
+    {"schema": 1, "rawi", "layout", "page",
      "ref": "first-last",            the page's first and last spine (Ḥafṣ) word
      "ayah_count": "kufi",           whose āyah ends and numbers the "ayah" items are (Ḥafṣ's, for every rāwī, for now)
      "choice": {},                   the choice passed to the API ({} = the default reading)
-     "lines": [{"n", "type": "text", "items": [...]}],
+     "font": {"file", "sha256", "map"},   the font the texts are meant for, and the code-point map to apply before
+                                     shaping ({"U+0657": "U+08F0", ...}: the spine's open tanwīn → the font's)
+     "lines": [...],
      "rules": [{"id", "cat", "wajh", "slot", "differs", "text_visible", "placed"[, "off_page"]}],
      "notes": [{"kind", ...}]}       what could not be put on the page (a mark landing off it, ...)
 
-Items, in reading order (right to left is the renderer's business):
+Lines, in order (15 a page; 8 on pages 1-2):
 
-- {"t": "word", "slot", "text"[, "hafs"][, "added"][, "farsh"][, "marks"]}: `text` is the word as read, code points
-  as the API stores them (no font mapping; null for a farsh word with no written text). `hafs` is Ḥafṣ's text at the
-  slot, given only when it differs from `text`. `added` marks a slot Ḥafṣ doesn't read (an added word, like Ibn
-  Kathīr's مِن at 9:100:17a). `farsh` marks a farsh place for this rāwī. `marks` are [{"rule": id, "cp": [[start,
-  end), ...]}], code-point ranges into `text`.
+- {"n", "type": "text"[, "width"], "items": [...]}: `width` (< 1) when the line is set to that fraction of the full
+  line width and centred (pages 1-2, the short last lines of pages 600-604, a few others); otherwise it is justified
+  to the full width.
+- {"n", "type": "surah_header", "surah"[, "name"]}: `name` is the sūrah's Arabic name as KFGQPC's Ḥafṣ data writes
+  it (sources/kfgqpc/mirror/hafs/hafsData_v18.json, `sora_name_ar`; omitted if that file is absent).
+- {"n", "type": "basmalah", "surah", "text"[, "width"]}: the spine's 1:1 words, joined by spaces. Whether and how a
+  rāwī reads the basmalah between two sūrahs is a qirāʾāt matter the API does not answer yet: the line is drawn as
+  the muṣḥaf prints it.
+
+Items of a text line, in reading order (right to left is the renderer's business):
+
+- {"t": "word", "slot", "text"[, "hafs"][, "added"][, "farsh"][, "marks"][, "bars"][, "dot"]}: `text` is the word as
+  read, code points as the API stores them (`font.map` not applied; null for a farsh word with no written text).
+  `hafs` is Ḥafṣ's text at the slot, given only when it differs from `text`. `added` marks a slot Ḥafṣ doesn't read
+  (an added word, like Ibn Kathīr's مِن at 9:100:17a). `farsh` marks a farsh place for this rāwī. `marks` are
+  [{"rule": id, "cp": [[start, end), ...]}], code-point ranges into `text`. `bars` are the ids of this word's rules
+  that differ from Ḥafṣ but placed no letter (a madd length, ...): drawn as a bar under the word. `dot` are the
+  [start, end) code-point ranges of the standalone tas-hīl dot letter (tatweel + its marks, U+06EC among them), which
+  a renderer draws as a dot, not a tatweel. Pause signs stay inside `text`.
 - {"t": "empty", "slot", "hafs"}: a slot of Ḥafṣ's this rāwī doesn't read (40:26:13 for the Madanīyān, ...); nothing
   is drawn for it.
-- {"t": "ayah", "n"}: an āyah end, numbered in `ayah_count`.
+- {"t": "ayah", "n", "slot", "text"}: an āyah end after word `slot`, numbered in `ayah_count`; `text` is U+06DD and
+  the number in Arabic-Indic digits, shaped as one run.
 
-A page that starts or ends mid-āyah is read as whole āyahs (the API reads no less) and cut to the page's words here.
+No āyah crosses a page in this muṣḥaf (render.lines proves it); a page cut mid-āyah (tests, another layout) is read as
+whole āyahs (the API reads no less) and cut to the page's words here.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import re
+import time
+from functools import lru_cache
 from pathlib import Path
 
 from mushaf_data.api import Mushaf, Word
 from mushaf_data.counts import spine_ends
-from mushaf_data.paths import BUILD
+from mushaf_data.paths import BUILD, SOURCES
 from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid
+from mushaf_data.spine import wid, words
 from mushaf_data.text import clusters
 
-SCHEMA = 0
+from . import lines as layout_file
+
+SCHEMA = 1
 OUT = BUILD / "page"
 LAYOUTS = ("madinah15",)
 
-# Font encoding, not a reading: the spine keeps KFGQPC v2.0's code points for the open (mutatābiʿ)
-# tanwīn, which DigitalKhatt doesn't map; it has Unicode's open tanwīn (U+08F0-08F2) instead.
-FONT_MAP = str.maketrans({"ٗ": "ࣰ", "ٞ": "ࣱ", "ٖ": "ࣲ"})
+# Font encoding, not a reading (one code point to one, so cluster and code-point indices still index `text`):
+# - the spine keeps KFGQPC v2.0's code points for the open (mutatābiʿ) tanwīn, which DigitalKhatt doesn't map; it has
+#   Unicode's open tanwīn (U+08F0-08F2) instead;
+# - KFGQPC's imālah sign U+06EA (مَجۡر۪ىٰهَا 11:41:6) is DigitalKhatt's U+065C (checks.kfgqpc.norm treats them alike);
+# - KFGQPC puts U+06E4 on each word under the sajdah overline (27 words, the 15 sajdah places); the font has no glyph
+#   for it and DigitalKhatt writes nothing there (it draws the line itself): mapped to U+034F, which draws nothing.
+#   The overline is not drawn yet.
+FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",
+                          "\u06ea": "\u065c", "\u06e4": "\u034f"})
+FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheets.render.DK
+# the standalone tas-hīl dot letter: checks.sheets.render._DOT_LETTER (tests check they are the same)
+DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ayah_text(n: int) -> str:
+    """The āyah-end string: U+06DD and the number in Arabic-Indic digits."""
+    return "\u06dd" + str(n).translate(AR_DIGITS)
+
+
+@lru_cache(maxsize=1)
+def font_block() -> dict:
+    return {"file": FONT.name, "sha256": hashlib.sha256(FONT.read_bytes()).hexdigest(),
+            "map": {f"U+{k:04X}": f"U+{ord(v):04X}" for k, v in sorted(FONT_MAP.items())}}
+
+
+@lru_cache(maxsize=1)
+def surah_names() -> dict[int, str]:
+    """Sūrah → its Arabic name in KFGQPC's Ḥafṣ data ({} when the file is absent)."""
+    f = SOURCES / "kfgqpc/mirror/hafs/hafsData_v18.json"
+    if not f.exists():
+        return {}
+    return {int(x["sora"]): x["sora_name_ar"] for x in json.loads(f.read_text(encoding="utf-8"))}
+
+
+def basmalah_text() -> str:
+    return " ".join(t for w, t in words().items() if wid(w)[:2] == (1, 1))
+
+
+def dot_ranges(text: str) -> list[list[int]]:
+    """[start, end) code-point ranges of the standalone tas-hīl dot letter in `text`."""
+    return [[m.start(), m.end()] for m in DOT_LETTER.finditer(text)]
 
 
 def base(slot: str) -> str:
@@ -75,18 +138,44 @@ def is_farsh(w: Word) -> bool:
 
 # --- the page's words ---------------------------------------------------------------------------
 
-def page_lines(page: int, layout: str = "madinah15", first: str | None = None) -> list[list[str]]:
-    """The page's lines as spine word ids (render.layout: needs pymupdf and sources/kfgqpc/official)."""
+@lru_cache(maxsize=1)
+def _order() -> tuple[list[str], dict[str, int]]:
+    order = list(words())
+    return order, {w: k for k, w in enumerate(order)}
+
+
+def page_lines(page: int, layout: str = "madinah15") -> list:
+    """The page's lines from data/layout/madinah15.json: a text line as a row {"type": "text", "words": [spine ids]
+    [, "width"]}, a header or basmalah as its row."""
     if layout not in LAYOUTS:
         raise ValueError(f"unknown layout {layout!r}; one of {LAYOUTS}")
-    from . import layout as L
-    return L.breaks(page, first or L.first_word(page))
+    order, pos = _order()
+    out = []
+    for r in layout_file.page_rows(page):
+        if r["type"] == "text":
+            row = {"type": "text", "words": order[pos[r["first"]]:pos[r["last"]] + 1]}
+            if "width" in r:
+                row["width"] = r["width"]
+            out.append(row)
+        else:
+            out.append(dict(r))
+    return out
 
 
-def covering_ref(lines: list[list[str]]) -> str:
-    """The whole āyahs that cover the lines, as an API reference (the API reads no less than an āyah)."""
-    s1, a1, _ = wid(lines[0][0])
-    s2, a2, _ = wid(lines[-1][-1])
+def rows(lines: list) -> list[dict]:
+    """Lines as rows: a bare list of spine ids is a text line."""
+    return [{"type": "text", "words": list(x)} if isinstance(x, (list, tuple)) else x for x in lines]
+
+
+def text_words(lines: list) -> list[list[str]]:
+    return [r["words"] for r in rows(lines) if r["type"] == "text"]
+
+
+def covering_ref(lines: list) -> str:
+    """The whole āyahs that cover the text lines, as an API reference (the API reads no less than an āyah)."""
+    tl = text_words(lines)
+    s1, a1, _ = wid(tl[0][0])
+    s2, a2, _ = wid(tl[-1][-1])
     return f"{s1}:{a1}-{s2}:{a2}"
 
 
@@ -109,17 +198,18 @@ def _ranges(text: str, ks: list[int]) -> tuple[list[list[int]], list[int]]:
     return out, bad
 
 
-def view(m: Mushaf, rawi: str, lines: list[list[str]], *, page: int | None = None, layout: str = "madinah15",
+def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: str = "madinah15",
          choice: dict | None = None, hafs: list[Word] | None = None, words: list[Word] | None = None) -> dict:
-    """The page view of `lines` (spine word ids per line) for `rawi`. `hafs` / `words`: the reads of
-    `covering_ref(lines)` (Ḥafṣ's default and the rāwī's with marks) when the caller has them."""
+    """The page view of `lines` (rows as page_lines gives them, or bare lists of spine word ids for text lines) for
+    `rawi`. `hafs` / `words`: the reads of `covering_ref(lines)` (Ḥafṣ's default and the rāwī's with marks) when the
+    caller has them."""
     ref = covering_ref(lines)
     choice = dict(choice or {})
     if words is None:
         words = m.read(rawi, ref, choice or None, marks=True)
     if hafs is None:
         hafs = words if rawi == "hafs" and not choice else m.read("hafs", ref)
-    on_page = [b for ln in lines for b in ln]
+    on_page = [b for ln in text_words(lines) for b in ln]
     page_set = set(on_page)
     hafs_by = {w.slot: w for w in hafs}
     by_base: dict[str, list[Word]] = {}
@@ -163,10 +253,28 @@ def view(m: Mushaf, rawi: str, lines: list[list[str]], *, page: int | None = Non
                 row["off_page"] = True
             rules.append(row)
 
+    bars: dict[str, list[int]] = {}
+    for row in rules:
+        if row["differs"] and not row["placed"] and not row.get("off_page"):
+            bars.setdefault(row["slot"], []).append(row["id"])
+
     out_lines = []
-    for n, ln in enumerate(lines, 1):
+    names = surah_names()
+    for n, r in enumerate(rows(lines), 1):
+        if r["type"] == "surah_header":
+            row = {"n": n, "type": "surah_header", "surah": r["surah"]}
+            if r["surah"] in names:
+                row["name"] = names[r["surah"]]
+            out_lines.append(row)
+            continue
+        if r["type"] == "basmalah":
+            row = {"n": n, "type": "basmalah", "surah": r["surah"], "text": basmalah_text()}
+            if "width" in r:
+                row["width"] = r["width"]
+            out_lines.append(row)
+            continue
         items = []
-        for b in ln:
+        for b in r["words"]:
             ws = by_base.get(b, [])
             if not any(w.slot == b for w in ws):
                 items.append({"t": "empty", "slot": b, "hafs": hafs_by[b].text if b in hafs_by else None})
@@ -181,22 +289,30 @@ def view(m: Mushaf, rawi: str, lines: list[list[str]], *, page: int | None = Non
                     it["farsh"] = True
                 if w.slot in marks:
                     it["marks"] = marks[w.slot]
+                if w.slot in bars:
+                    it["bars"] = bars[w.slot]
+                if w.text is not None and DOT_LETTER.search(w.text):
+                    it["dot"] = dot_ranges(w.text)
                 items.append(it)
             if b in ends:
-                items.append({"t": "ayah", "n": wid(b)[1]})
-        out_lines.append({"n": n, "type": "text", "items": items})
+                n_ = wid(b)[1]
+                items.append({"t": "ayah", "n": n_, "slot": b, "text": ayah_text(n_)})
+        line = {"n": n, "type": "text"}
+        if "width" in r:
+            line["width"] = r["width"]
+        line["items"] = items
+        out_lines.append(line)
 
     return {"schema": SCHEMA, "rawi": rawi, "layout": layout, "page": page,
             "ref": f"{on_page[0]}-{on_page[-1]}", "ayah_count": "kufi",
-            "choice": {k: choice[k] for k in sorted(choice)},
+            "choice": {k: choice[k] for k in sorted(choice)}, "font": font_block(),
             "lines": out_lines, "rules": rules, "notes": notes}
 
 
 def page_view(m: Mushaf, rawi: str, page: int, layout: str = "madinah15", choice: dict | None = None, *,
-              lines: list[list[str]] | None = None, first: str | None = None, hafs: list[Word] | None = None) -> dict:
-    """The page view of `page` for `rawi` (see the module's docstring). `lines`: the page's breaks when already
-    known; `first`: the page's first word, for a page render.layout can't start by itself."""
-    lines = lines or page_lines(page, layout, first)
+              lines: list | None = None, hafs: list[Word] | None = None) -> dict:
+    """The page view of `page` for `rawi` (see the module's docstring). `lines`: the page's rows when already known."""
+    lines = lines or page_lines(page, layout)
     return view(m, rawi, lines, page=page, layout=layout, choice=choice, hafs=hafs)
 
 
@@ -205,23 +321,22 @@ def dumps(v: dict) -> str:
 
 
 def page_words(v: dict) -> list[dict]:
-    return [it for ln in v["lines"] for it in ln["items"] if it["t"] == "word"]
+    return [it for ln in v["lines"] for it in ln.get("items", []) if it["t"] == "word"]
 
 
 # --- the shaping dump ---------------------------------------------------------------------------
 
 def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
-    """rāwī → HarfBuzz's plain shaping (hb-madina.otf, no features) of every distinct word text on the page, after
-    FONT_MAP. The raw mapped text is shaped: checks.sheets.render's ZWNJ wrapping of the tas-hīl dot letter is not
-    applied, and the words that have that letter are listed under `dot_letter` instead."""
+    """rāwī → HarfBuzz's plain shaping (hb-madina.otf, no features) of every distinct run text on the page, after
+    FONT_MAP: the words (`slots`: their slots), the āyah ends (`slots`: "ayah:" + the slot it follows) and the
+    basmalah's words (`slots`: ["basmalah"]). The raw mapped text is shaped: checks.sheets.render's ZWNJ wrapping of
+    the tas-hīl dot letter is not applied, and the words that have that letter are listed under `dot_letter`."""
     import uharfbuzz as hb
 
-    from checks.sheets.render import _DOT_LETTER, DK
-
-    font_bytes = Path(DK).read_bytes()
+    font_bytes = FONT.read_bytes()
     font = hb.Font(hb.Face(hb.Blob(font_bytes)))
-    meta = {"file": Path(DK).name, "sha256": hashlib.sha256(font_bytes).hexdigest(), "upem": font.face.upem}
-    fmap = {f"U+{k:04X}": f"U+{ord(v):04X}" for k, v in sorted(FONT_MAP.items())}
+    meta = {"file": FONT.name, "sha256": hashlib.sha256(font_bytes).hexdigest(), "upem": font.face.upem}
+    fmap = font_block()["map"]
 
     def shape(text: str) -> dict:
         buf = hb.Buffer()
@@ -237,16 +352,28 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
     for rawi, v in views.items():
         seen: dict[str, dict] = {}
         dot = []
-        for it in page_words(v):
-            text = it["text"] if it["text"] is not None else it.get("hafs")
-            if text is None:
-                continue
+
+        def add(text: str, slot: str):
             if text not in seen:
                 mapped = text.translate(FONT_MAP)
                 seen[text] = {"text": text, "shaped": mapped, "slots": [], **shape(mapped)}
-            seen[text]["slots"].append(it["slot"])
-            if _DOT_LETTER.search(text):
-                dot.append({"slot": it["slot"], "text": text})
+            seen[text]["slots"].append(slot)
+
+        for ln in v["lines"]:
+            if ln["type"] == "basmalah":
+                for t in ln["text"].split(" "):
+                    add(t, "basmalah")
+            for it in ln.get("items", []):
+                if it["t"] == "ayah":
+                    add(it["text"], "ayah:" + it["slot"])
+                if it["t"] != "word":
+                    continue
+                text = it["text"] if it["text"] is not None else it.get("hafs")
+                if text is None:
+                    continue
+                add(text, it["slot"])
+                if DOT_LETTER.search(text):
+                    dot.append({"slot": it["slot"], "text": text})
         out[rawi] = {"schema": SCHEMA, "rawi": rawi, "layout": v["layout"], "page": v["page"],
                      "font": meta, "uharfbuzz": hb.__version__, "harfbuzz": hb.version_string(),
                      "shaping": {"features": {}, "cluster_level": "MONOTONE_CHARACTERS",
@@ -257,49 +384,98 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
 
 # --- export -------------------------------------------------------------------------------------
 
+def census(v: dict) -> dict:
+    """What a page view holds that a reader of the export should know about: notes by kind, words with no text."""
+    nulls = [it["slot"] for it in page_words(v) if it["text"] is None]
+    kinds: dict[str, int] = {}
+    for n in v["notes"]:
+        kinds[n["kind"]] = kinds.get(n["kind"], 0) + 1
+    return {"notes": kinds, "text_null": nulls}
+
+
 def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape: bool = False,
-           first: dict[int, str] | None = None) -> list[Path]:
+           minify: bool = False) -> dict:
+    """Write the views (and shape dumps); returns a summary: files, bytes, seconds, and per page the errors and the
+    census of pages with notes or null texts."""
     m = Mushaf()
-    written = []
+    t0 = time.time()
+    summary = {"pages": len(pages), "ruwat": ruwat, "files": 0, "bytes": {"views": 0, "shape": 0},
+               "errors": [], "census": []}
+    dv, ds = OUT / layout, OUT / "shape"
+    dv.mkdir(parents=True, exist_ok=True)
+    if shape:
+        ds.mkdir(parents=True, exist_ok=True)
+
+    def write(f: Path, v: dict, key: str):
+        txt = json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n" if minify else dumps(v)
+        f.write_text(txt, encoding="utf-8")
+        summary["files"] += 1
+        summary["bytes"][key] += f.stat().st_size
+
     for p in pages:
-        lines = page_lines(p, layout, (first or {}).get(p))
-        ref = covering_ref(lines)
-        hafs = m.read("hafs", ref, marks=True)
-        views = {r: view(m, r, lines, page=p, layout=layout, hafs=hafs,
-                         words=hafs if r == "hafs" else None) for r in ruwat}
-        d = OUT / layout
-        d.mkdir(parents=True, exist_ok=True)
+        try:
+            lines = page_lines(p, layout)
+            hafs = m.read("hafs", covering_ref(lines), marks=True)
+        except Exception as e:   # noqa: BLE001 - reported, not hidden
+            summary["errors"].append({"page": p, "rawi": "*", "error": f"{type(e).__name__}: {e}"})
+            continue
+        views = {}
+        for r in ruwat:
+            try:
+                views[r] = view(m, r, lines, page=p, layout=layout, hafs=hafs, words=hafs if r == "hafs" else None)
+            except Exception as e:   # noqa: BLE001
+                summary["errors"].append({"page": p, "rawi": r, "error": f"{type(e).__name__}: {e}"})
         for r, v in views.items():
-            f = d / f"{r}_p{p:03}.json"
-            f.write_text(dumps(v), encoding="utf-8")
-            written.append(f)
-        if shape:
-            d = OUT / "shape"
-            d.mkdir(parents=True, exist_ok=True)
+            write(dv / f"{r}_p{p:03}.json", v, "views")
+            c = census(v)
+            if c["notes"] or c["text_null"]:
+                summary["census"].append({"page": p, "rawi": r, **c})
+        if shape and views:
             for r, v in shape_dump(views).items():
-                f = d / f"{r}_p{p:03}.json"
-                f.write_text(dumps(v), encoding="utf-8")
-                written.append(f)
-    return written
+                write(ds / f"{r}_p{p:03}.json", v, "shape")
+    summary["seconds"] = round(time.time() - t0, 1)
+    return summary
+
+
+def parse_pages(specs: list[str]) -> list[int]:
+    """["3", "19", "1-49"] → sorted page numbers."""
+    out = set()
+    for x in specs:
+        a, _, b = x.partition("-")
+        out.update(range(int(a), int(b or a) + 1))
+    bad = [p for p in out if not 1 <= p <= 604]
+    if bad:
+        raise ValueError(f"pages out of 1-604: {sorted(bad)[:5]}")
+    return sorted(out)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--page", type=int, nargs="+", default=[19])
+    ap.add_argument("--page", nargs="+", default=[], help="page numbers (also A-B)")
+    ap.add_argument("--pages", default=None, metavar="A-B", help="a range of pages, e.g. 1-604")
     ap.add_argument("--ruwat", nargs="+", default=["hafs", "warsh", "susi"])
     ap.add_argument("--all", action="store_true", help="all twenty ruwāt")
     ap.add_argument("--layout", default="madinah15", choices=LAYOUTS)
-    ap.add_argument("--first", nargs="*", default=[], metavar="PAGE=SLOT",
-                    help="a page's first word, for a page render.layout can't start by itself (e.g. 4=2:17:1)")
     ap.add_argument("--shape-dump", action="store_true", help="also write build/page/shape/")
+    ap.add_argument("--minify", action="store_true", help="no indentation")
+    ap.add_argument("--summary", default=None, help="write the export summary (JSON) here")
     a = ap.parse_args(argv)
     ruwat = list(RUWAT) if a.all else a.ruwat
     bad = [r for r in ruwat if r not in RUWAT]
     if bad:
         ap.error(f"unknown ruwāt {bad}")
-    first = {int(k): v for k, v in (x.split("=", 1) for x in a.first)}
-    for f in export(a.page, ruwat, a.layout, a.shape_dump, first):
-        print(f.relative_to(BUILD.parent), f.stat().st_size)
+    try:
+        pages = parse_pages(a.page + ([a.pages] if a.pages else []) or ["19"])
+    except ValueError as e:
+        ap.error(str(e))
+    s = export(pages, ruwat, a.layout, a.shape_dump, a.minify)
+    if a.summary:
+        Path(a.summary).write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{s['pages']} pages × {len(ruwat)} ruwāt: {s['files']} files, views {s['bytes']['views']:,} B, "
+          f"shape {s['bytes']['shape']:,} B, {s['seconds']} s; errors {len(s['errors'])}, "
+          f"views with notes or null texts {len(s['census'])}")
+    for e in s["errors"][:20]:
+        print("ERROR", e)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, type PageView } from "../src/layout.ts";
+import { layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, type Item, type PageView, type ViewLine } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, SLICE, viewFiles } from "../scripts/node.ts";
@@ -11,6 +11,8 @@ import { loadShaper, loadView, SLICE, viewFiles } from "../scripts/node.ts";
 const shaper = await loadShaper();
 const views: PageView[] = viewFiles().map(({ rawi, page }) => loadView(rawi, page));
 const geom = sliceGeometry(0.05, shaper.upem);
+const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewLine, { type: "text" }> => l.type === "text");
+const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
 
 test("every word item yields glyphs; every cp mark range colours a glyph", (t) => {
   let words = 0, ranges = 0;
@@ -20,7 +22,7 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
     const bySlot = new Map<string, number>();
     for (const g of dl.glyphs) if (g.slot) bySlot.set(g.slot, (bySlot.get(g.slot) ?? 0) + 1);
     const rules = new Map(v.rules.map((r) => [r.id, r]));
-    for (const ln of v.lines) for (const it of ln.items) {
+    for (const ln of textLines(v)) for (const it of ln.items) {
       if (it.t !== "word") continue;
       words++;
       assert.ok((bySlot.get(it.slot) ?? 0) > 0, `${v.rawi} p${v.page} ${it.slot} has no glyphs`);
@@ -47,10 +49,13 @@ test("rules that differ and aren't placed get a bar; farsh words a dashed bar; m
     const want = v.rules.filter((r) => r.differs && !r.placed && !r.off_page).length;
     const bars = dl.decorations.filter((d) => d.kind === "bar");
     assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, want, `${v.rawi} p${v.page} rule bars`);
-    const farsh = v.lines.flatMap((l) => l.items).filter((i) => i.t === "word" && i.farsh).length;
+    const farsh = items(v).filter((i) => i.t === "word" && i.farsh).length;
+    const fromView = items(v).reduce((a, i) => a + (i.t === "word" ? i.bars?.length ?? 0 : 0), 0);
+    assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
     const off = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
-    assert.equal(off.decorations.filter((d) => d.kind !== "label" || d.size !== SLICE_STYLE.lineNumbers!.size).length, 0);
+    // with marks off only line numbers and sūrah-header bands remain
+    assert.equal(off.decorations.filter((d) => d.kind !== "frame" && (d.kind !== "label" || d.size !== SLICE_STYLE.lineNumbers!.size)).length, 0);
     assert.ok(off.glyphs.every((g) => g.colour === SLICE_STYLE.ink && g.rule === undefined));
     assert.equal(off.glyphs.length, dl.glyphs.length);
   }
@@ -74,12 +79,14 @@ test("tas-hīl dot letter: placed as checks/sheets/render.py (values from uharfb
   let seen = 0;
   for (const rawi of ["ibn_wardan", "ibn_jammaz"]) {
     const v = loadView(rawi, 19);
-    const it = v.lines.flatMap((l) => l.items).find((i) => i.t === "word" && i.slot === "2:122:2");
-    assert.ok(it && it.t === "word" && it.text && it.text.includes("۬"), `${rawi} 2:122:2 has the dot letter`);
+    const it = items(v).find((i) => i.t === "word" && i.slot === "2:122:2");
+    assert.ok(it && it.t === "word" && it.text && it.text.includes("\u06ec") && it.dot?.length, `${rawi} 2:122:2 has the dot letter`);
     const ref = JSON.parse(readFileSync(new URL("./dot_reference.json", import.meta.url), "utf8"));
     const r = ref[it.text!];
     assert.ok(r, "reference for this text (test/dot_reference.json, made by test/dot_reference.py)");
-    const got = pieces(shaper, it.text!);
+    const got = pieces(shaper, it.text!, undefined, undefined, it.dot);
+    // without the view's dot ranges the letter is shaped as written (a tatweel), not as a dot
+    assert.notDeepEqual(pieces(shaper, it.text!).pieces.map((q) => q.g), got.pieces.map((q) => q.g));
     assert.ok(Math.abs(got.advance - r.advance) < 1e-6, `advance ${got.advance} vs ${r.advance}`);
     assert.equal(got.pieces.length, r.pieces.length);
     got.pieces.forEach((p, k) => {
@@ -98,4 +105,46 @@ test("SVG paints every glyph", () => {
   const svg = toSVG(dl, shaper);
   const drawn = dl.glyphs.filter((g) => shaper.glyphPath(g.g)).length;
   assert.equal(svg.split("<use ").length - 1, drawn);
+});
+
+test("schema 1, the font block matches the font the shaper has", () => {
+  for (const v of views) {
+    assert.equal(v.schema, 1, `${v.rawi} p${v.page}`);
+    assert.equal(v.font.sha256, shaper.config.sha256, `${v.rawi} p${v.page} font`);
+    const map = Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
+      [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));
+    assert.deepEqual(v.font.map, map, `${v.rawi} p${v.page} font map`);
+  }
+});
+
+test("āyah ends are drawn from the view's text; every line type is laid out", (t) => {
+  const kinds: Record<string, number> = {};
+  for (const v of views) {
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
+    assert.equal(dl.lines.length, v.lines.length);
+    for (const ln of v.lines) kinds[ln.type] = (kinds[ln.type] ?? 0) + 1;
+    for (const ln of textLines(v)) for (const it of ln.items) {
+      if (it.t !== "ayah") continue;
+      assert.match(it.text, /^\u06dd[\u0660-\u0669]+$/u);
+      assert.equal(it.text.slice(1), String(it.n).replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + +d)));
+    }
+    const frames = dl.decorations.filter((d) => d.kind === "frame").length;
+    assert.equal(frames, v.lines.filter((l) => l.type === "surah_header").length, `${v.rawi} p${v.page} header bands`);
+  }
+  t.diagnostic(JSON.stringify(kinds));
+});
+
+test("centred lines: page 1 and the basmalah are centred on the page; full lines start at the right margin", () => {
+  const v1 = loadView("hafs", 1);
+  const dl = layoutPage(shaper, v1, { style: SLICE_STYLE, geometry: geom, marks: false });
+  const mid = geom.width / 2;
+  for (const l of dl.lines.slice(1)) assert.ok(Math.abs((l.x0 + l.x1) / 2 - mid) < 1e-6, `p1 line ${l.n}`);
+  const v = loadView("hafs", 106);
+  const d2 = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
+  const bas = d2.lines.find((l) => l.type === "basmalah")!;
+  assert.ok(Math.abs((bas.x0 + bas.x1) / 2 - mid) < 1e-6);
+  for (const l of d2.lines.filter((l) => l.type === "text")) assert.equal(l.x1, geom.width - geom.marginRight);
+  const name = v.lines.find((l) => l.type === "surah_header");
+  assert.ok(name && name.type === "surah_header" && name.name, "p106 header has a name");
+  assert.ok(d2.glyphs.some((g) => g.slot === null && g.y < d2.lines[6].y && g.y > d2.lines[4].y), "the name is drawn in the band");
 });

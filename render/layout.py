@@ -1,8 +1,10 @@
-"""Ḥafṣ's 15-line page breaks, recovered from KFGQPC's official PDF (sources/kfgqpc/official,
+"""The old cross-check, kept for render.slice: the page view and the renderer take their breaks from
+data/layout/madinah15.json (render.lines), which matches this module's result on pages 3 and 19.
+
+Ḥafṣ's 15-line page breaks, recovered from KFGQPC's official PDF (sources/kfgqpc/official,
 UthmanicHafs_v2-0 font/uthmanic_hafs_v2-0.pdf: the whole muṣḥaf typeset in its 604 pages).
 
-No source here gives word-level line breaks (KFGQPC's JSON has only `line_start`/`line_end` per
-āyah; DigitalKhatt's JS layout data isn't fetched). The PDF's extracted text is out of order inside
+KFGQPC's JSON has only `line_start`/`line_end` per āyah. The PDF's extracted text is out of order inside
 a line and maps some shaddas to stray rows, but each line's count of letters (category Lo) is close
 to the spine's. So: group the PDF's characters into rows by baseline, keep the 15 text rows, and
 put each line end at the spine word boundary nearest its running letter count; the āyah numbers

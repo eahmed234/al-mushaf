@@ -18,7 +18,7 @@ export function need(path: string, how: string): string {
   return path;
 }
 export const FONT_HOW = "fetch it with: python3 tools/fetch_sources.py (from the repo root)";
-export const VIEW_HOW = "export the page views with: PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --page 3 19 --all --shape-dump";
+export const VIEW_HOW = "export the page views with: PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --shape-dump";
 
 export function fontBytes(): Uint8Array {
   return readFileSync(need(FONT, FONT_HOW));

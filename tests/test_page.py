@@ -1,8 +1,8 @@
-"""The page view (render/page.py, schema 0): a reshaping of the API's output that a renderer with no qirāʾāt draws.
+"""The page view (render/page.py, schema 1): a reshaping of the API's output that a renderer with no qirāʾāt draws.
 
-Most tests build a page's lines from the spine (any run of words, cut anywhere), since the page's real breaks
-(render.layout) need pymupdf and KFGQPC's PDF. Those tests run with plain python3. The real-page and shaping tests
-need ../mushaf/.venv (pymupdf, uharfbuzz) and skip without it."""
+Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
+theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
+letter's pattern is checks.sheets.render's, which need ../mushaf/.venv (uharfbuzz, pymupdf) and skip without it."""
 import importlib.util
 import json
 import unittest
@@ -12,10 +12,16 @@ from mushaf_data.spine import words
 from mushaf_data.text import clusters
 from render import page as P
 
+from tools import fetch_sources
+
 from .needs import sources
 
 venv = unittest.skipUnless(all(importlib.util.find_spec(x) for x in ("pymupdf", "uharfbuzz")),
                            "needs ../mushaf/.venv (pymupdf, uharfbuzz)")
+
+
+def items(v: dict) -> list[dict]:
+    return [it for ln in v["lines"] for it in ln.get("items", [])]
 
 
 def lines_of(first: str, last: str, per: int = 9) -> list[list[str]]:
@@ -26,7 +32,7 @@ def lines_of(first: str, last: str, per: int = 9) -> list[list[str]]:
 
 
 def word_items(v: dict) -> list[dict]:
-    return [it for ln in v["lines"] for it in ln["items"] if it["t"] == "word"]
+    return [it for it in items(v) if it["t"] == "word"]
 
 
 def cp_to_clusters(text: str, cp: list[list[int]]) -> set[int]:
@@ -57,7 +63,7 @@ class PageView(unittest.TestCase):
     def check_marks(self, rawi: str, v: dict, lines):
         """Every range lies in its word's text and covers exactly the clusters Rule.at named there."""
         ws = self.m.read(rawi, P.covering_ref(lines), marks=True)
-        here = {base for ln in lines for base in ln}
+        here = {base for ln in P.text_words(lines) for base in ln}
         on_page = {w.slot for w in ws if P.base(w.slot) in here}
         expected = []   # (rule row, its Rule), in the order the view numbers rules
         for w in ws:
@@ -97,7 +103,11 @@ class PageView(unittest.TestCase):
                 self.assertEqual([(i["slot"], i["text"]) for i in its], [(w.slot, w.text) for w in api_ws])
                 self.assertEqual("".join(i["text"] for i in its), "".join(w.text for w in api_ws))
                 # āyah ends: 17, 18, 19 end on the page, 20 doesn't
-                self.assertEqual([it["n"] for ln in v["lines"] for it in ln["items"] if it["t"] == "ayah"], [17, 18, 19])
+                last = {a: max((w for w in words() if w.startswith(f"2:{a}:")), key=lambda w: int(w.split(":")[2]))
+                        for a in (17, 18, 19)}
+                self.assertEqual([(it["n"], it["slot"], it["text"]) for it in items(v) if it["t"] == "ayah"],
+                                 [(a, last[a], "\u06dd" + str(a).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")))
+                                  for a in (17, 18, 19)])
 
     def test_hafs_differs_nowhere(self):
         self.assertFalse([x for x in self.v["hafs"]["rules"] if x["differs"]])
@@ -116,8 +126,27 @@ class PageView(unittest.TestCase):
             again = P.view(self.m, r, self.lines)
             self.assertEqual(P.dumps(v), P.dumps(again))
             self.assertEqual(json.loads(P.dumps(v)), v)
-            self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "lines",
-                                       "rules", "notes"])
+            self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "font",
+                                       "lines", "rules", "notes"])
+            self.assertEqual(v["schema"], 1)
+
+    def test_bars_are_the_rules_that_differ_and_placed_no_letter(self):
+        for r, v in self.v.items():
+            with self.subTest(r):
+                want = {}
+                for x in v["rules"]:
+                    if x["differs"] and not x["placed"] and not x.get("off_page"):
+                        want.setdefault(x["slot"], []).append(x["id"])
+                got = {it["slot"]: it["bars"] for it in word_items(v) if "bars" in it}
+                self.assertEqual(got, want)
+        self.assertTrue(any("bars" in it for it in word_items(self.v["warsh"])))
+
+    def test_font_block(self):
+        f = self.v["hafs"]["font"]
+        self.assertEqual(f["file"], "hb-madina.otf")
+        self.assertEqual(f["sha256"], fetch_sources.sha(P.FONT))
+        self.assertEqual(f["map"], {"U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F",
+                                    "U+06EA": "U+065C"})
 
     def test_mark_landing_off_the_page(self):
         """A page cut between two words one rule marks: Warsh's naql (owned by the second word, a mark in the first)
@@ -175,9 +204,8 @@ class PageView(unittest.TestCase):
 
 
 @sources
-@venv
 class RealPages(unittest.TestCase):
-    """Pages 3 and 19 with render.layout's breaks."""
+    """Pages from data/layout/madinah15.json."""
 
     @classmethod
     def setUpClass(cls):
@@ -195,18 +223,68 @@ class RealPages(unittest.TestCase):
                         self.assertFalse([x for x in v["rules"] if x["differs"]])
                     PageView.check_marks(self, r, v, lines)
 
+    def test_header_and_basmalah_mid_page(self):
+        """Page 106: al-Nisāʾ ends on line 5, al-Māʾidah's header and basmalah are lines 6-7."""
+        v = P.page_view(self.m, "warsh", 106)
+        self.assertEqual([ln["type"] for ln in v["lines"]][4:8], ["text", "surah_header", "basmalah", "text"])
+        h, b = v["lines"][5], v["lines"][6]
+        self.assertEqual((h["n"], h["surah"]), (6, 5))
+        self.assertEqual(h["name"], P.surah_names()[5])
+        self.assertEqual(b, {"n": 7, "type": "basmalah", "surah": 5,
+                             "text": " ".join(words()[f"1:1:{k}"] for k in range(1, 5))})
+        self.assertEqual(v["lines"][7]["items"][0]["slot"], "5:1:1")
+
+    def test_centred_lines_and_short_pages(self):
+        v = P.page_view(self.m, "hafs", 1)
+        self.assertEqual(len(v["lines"]), 8)
+        self.assertEqual(v["lines"][0]["type"], "surah_header")
+        self.assertEqual([ln.get("width") for ln in v["lines"][1:]], [0.475, 0.665, 0.855, 0.95, 0.855, 0.665, 0.38])
+        v = P.page_view(self.m, "hafs", 604)
+        self.assertEqual(v["lines"][-1]["width"], 0.5)
+
+    def test_dot_ranges(self):
+        """Ibn Wardān's 2:122:2 on page 19: the tatweel + U+06EC letter as a code-point range."""
+        v = P.page_view(self.m, "ibn_wardan", 19)
+        its = [it for it in word_items(v) if "dot" in it]
+        self.assertEqual([it["slot"] for it in its], ["2:122:2"])
+        for it in its:
+            for s_, e in it["dot"]:
+                seg = it["text"][s_:e]
+                self.assertEqual(seg[0], "\u0640")
+                self.assertIn("\u06ec", seg)
+        self.assertFalse([it for it in word_items(P.page_view(self.m, "hafs", 19)) if "dot" in it])
+
+    def test_pages_argument(self):
+        self.assertEqual(P.parse_pages(["3", "1-2", "19"]), [1, 2, 3, 19])
+        with self.assertRaises(ValueError):
+            P.parse_pages(["600-605"])
+
+
+@sources
+@venv
+class Shaping(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_dot_letter_is_the_sheets_pattern(self):
+        from checks.sheets.render import _DOT_LETTER, DK
+        self.assertEqual(P.DOT_LETTER.pattern, _DOT_LETTER.pattern)
+        self.assertEqual(P.FONT, DK)
+
     def test_shape_dump(self):
-        lines = P.page_lines(19)
-        v = {r: P.view(self.m, r, lines, page=19) for r in ("hafs", "warsh")}
+        lines = P.page_lines(106)
+        v = {r: P.view(self.m, r, lines, page=106) for r in ("hafs", "warsh")}
         d = P.shape_dump(v)
         self.assertEqual(P.dumps(d["warsh"]), P.dumps(P.shape_dump(v)["warsh"]))
-        texts = {i["text"] for i in word_items(v["warsh"])}
+        texts = {i["text"] for i in word_items(v["warsh"])} | {i["text"] for i in items(v["warsh"]) if i["t"] == "ayah"}
+        texts |= set(v["warsh"]["lines"][6]["text"].split(" "))
         self.assertEqual({w["text"] for w in d["warsh"]["words"]}, texts)
         for w in d["warsh"]["words"]:
             self.assertEqual(w["shaped"], w["text"].translate(P.FONT_MAP))
             self.assertTrue(all(0 <= g["cl"] < len(w["shaped"]) and g["g"] for g in w["glyphs"]), w["text"])
             self.assertEqual(w["advance"], sum(g["ax"] for g in w["glyphs"]))
-        self.assertEqual(len(d["warsh"]["font"]["sha256"]), 64)
+        self.assertEqual(d["warsh"]["font"]["sha256"], v["warsh"]["font"]["sha256"])
 
 
 if __name__ == "__main__":

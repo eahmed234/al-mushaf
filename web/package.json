@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test test/",
     "render": "node scripts/render.ts",
-    "bench": "node scripts/bench.ts"
+    "bench": "node scripts/bench.ts",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "harfbuzzjs": "1.6.4"

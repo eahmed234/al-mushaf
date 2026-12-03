@@ -1,35 +1,51 @@
 /**
- * Layer 2: layout. Page view (schema 0, render/page.py) + geometry + style → a draw list of plain data in page
+ * Layer 2: layout. Page view (schema 1, render/page.py) + geometry + style → a draw list of plain data in page
  * coordinates (px, y down). No DOM, no HarfBuzz types: it calls the shaper and returns numbers, so it can run
  * wherever the shaper does.
  *
  * - Lines are right to left: the first item starts at the right margin. Inter-word space is the font's space
  *   glyph advance. Lines are right-aligned at their natural width; `fitLine` is where justification plugs in.
- * - Āyah ends are drawn as U+06DD followed by the number in Arabic-Indic digits, shaped together (render/slice.py).
+ *   A line with `width` (pages 1-2, short last lines) gets that fraction of the line and is centred.
+ * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
+ * - `surah_header` lines are a plain bordered band with the name centred (a placeholder, no ornament);
+ *   `basmalah` lines are their words, centred.
  * - `empty` items draw nothing and take no space.
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
- *   `differs: true` only. A rule that differs but isn't `placed` becomes a bar under its word labelled `cat:wajh`;
- *   a `farsh` word gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
- * - The standalone tas-hīl dot letter (tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
+ *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it labelled
+ *   `cat:wajh`; a `farsh` word gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
+ * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
 import type { FeatureRange, Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 
-// --- the page view, schema 0 -------------------------------------------------------------------
+// --- the page view, schema 1 -------------------------------------------------------------------
+
+export const SCHEMA = 1;
 
 export interface Mark {
   rule: number;
   cp: [number, number][];
 }
 export type Item =
-  | { t: "word"; slot: string; text: string | null; hafs?: string | null; added?: boolean; farsh?: boolean; marks?: Mark[] }
+  | {
+    t: "word"; slot: string; text: string | null; hafs?: string | null; added?: boolean; farsh?: boolean; marks?: Mark[];
+    /** Ids of this word's rules that differ from Ḥafṣ but placed no letter. */
+    bars?: number[];
+    /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
+    dot?: [number, number][];
+  }
   | { t: "empty"; slot: string; hafs: string | null }
-  | { t: "ayah"; n: number };
-export interface ViewLine {
-  n: number;
-  type: string;
-  items: Item[];
+  | { t: "ayah"; n: number; slot: string; text: string };
+export type ViewLine =
+  | { n: number; type: "text"; width?: number; items: Item[] }
+  | { n: number; type: "surah_header"; surah: number; name?: string }
+  | { n: number; type: "basmalah"; surah: number; text: string; width?: number };
+export interface FontBlock {
+  file: string;
+  sha256: string;
+  /** "U+0657" → "U+08F0": applied before shaping. */
+  map: Record<string, string>;
 }
 export interface ViewRule {
   id: number;
@@ -49,6 +65,7 @@ export interface PageView {
   ref: string;
   ayah_count: string;
   choice: Record<string, unknown>;
+  font: FontBlock;
   lines: ViewLine[];
   rules: ViewRule[];
   notes: { kind: string; [k: string]: unknown }[];
@@ -71,9 +88,11 @@ export interface DrawGlyph {
 export type Decoration =
   | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number }
   | { kind: "label"; x: number; y: number; text: string; size: number; colour: string; anchor: "start" | "middle" | "end"; font: string }
-  | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string };
+  | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string }
+  | { kind: "frame"; x: number; y: number; w: number; h: number; colour: string; width: number };
 export interface DrawLine {
   n: number;
+  type: ViewLine["type"];
   /** Baseline, page px. */
   y: number;
   /** Ink run extent on the page, px (x0 left end, x1 right end). */
@@ -136,9 +155,9 @@ export interface Piece {
 
 /** checks/sheets/render.py `Renderer.pieces` defaults. */
 export const DOT = { gap: 80, dotScale: 0.85, dotMid: 230, vowelGap: 50, minOpen: 0 } as const;
-const DOT_LETTER = /ـ[ً-ٰٟۖ-ۭ]*۬[ً-ٰٟۖ-ۭ]*/gu;
 const MARK = /^\p{Mn}$/u;
-const ZWNJ = "‌";
+const ZWNJ = "\u200c";
+const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
 
 /** Letter index per code point: a base and the marks (category Mn) after it (mushaf_data.text.clusters). */
 export function letterIndex(cps: readonly string[]): number[] {
@@ -151,18 +170,15 @@ export function letterIndex(cps: readonly string[]): number[] {
   return out;
 }
 
-/** The word's glyphs as drawn and its advance, font units. */
-export function pieces(shaper: Shaper, text: string, features?: readonly FeatureRange[], p = DOT): { pieces: Piece[]; advance: number } {
+/** The word's glyphs as drawn and its advance, font units. `dot`: the word's tas-hīl dot letters as [start, end)
+ *  code-point ranges (the page view's `dot`). */
+export function pieces(shaper: Shaper, text: string, features?: readonly FeatureRange[], p = DOT,
+  dot: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const cps = Array.from(text);
-  // code-point index of each UTF-16 index, for the regex's matches
-  const cpAt: number[] = [];
-  cps.forEach((c, i) => { for (let u = 0; u < c.length; u++) cpAt.push(i); });
-  cpAt.push(cps.length);
   // wrap each standalone-dot letter in ZWNJs; `at` maps the shaped text's code points back to `text`'s
   const src: string[] = [], at: number[] = [];
   let last = 0;
-  for (const m of text.matchAll(DOT_LETTER)) {
-    const s = cpAt[m.index!], e = cpAt[m.index! + m[0].length];
+  for (const [s, e] of dot) {
     for (let k = last; k < s; k++) { src.push(cps[k]); at.push(k); }
     src.push(ZWNJ); at.push(s);
     for (let k = s; k < e; k++) { src.push(cps[k]); at.push(k); }
@@ -174,10 +190,10 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   const feats = wrapped && features ? remapFeatures(features, at) : features;
   const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
   const letter = letterIndex(cps);
-  const tatweel = shaper.glyphOf(0x0640);
-  const dot = shaper.glyphOf(0x06ec)!;
+  const tatweel = shaper.glyphOf(TATWEEL);
+  const dotG = shaper.glyphOf(DOT_SIGN)!;
 
-  const [dx0, dy0, dx1, dy1] = shaper.inkBounds(dot);
+  const [dx0, dy0, dx1, dy1] = shaper.inkBounds(dotG);
   const dotW = (dx1 - dx0) * p.dotScale, dotH = (dy1 - dy0) * p.dotScale;
   const dotBottom = p.dotMid - dotH / 2, dotTop = p.dotMid + dotH / 2;
   const dotLetters = new Set<number>();
@@ -214,7 +230,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   const out: Piece[] = ps.map((q) => {
     let gx = q.x, gy = q.y, sc = 1;
     const dx = dotX.get(q.letter);
-    if (dx !== undefined && q.g === dot) {
+    if (dx !== undefined && q.g === dotG) {
       sc = p.dotScale;
       gx = dx - dx0 * sc;
       gy = dotBottom - dy0 * sc;
@@ -261,19 +277,18 @@ export interface FitContext {
   shaper: Shaper;
   /** The font's space advance, font units. */
   space: number;
-  /** The line's available width, font units. */
+  /** The line's available width, font units (the line's `width` fraction of the full line when it has one). */
   target: number;
   naturalWidth: number;
+  /** The line is centred in its target (a `width` line, a basmalah) rather than set from its right edge. */
+  centred: boolean;
 }
 export type FitLine = (runs: Run[], ctx: FitContext) => Fit;
 
-/** No justification: natural spacing, right-aligned. */
-export const fitNatural: FitLine = (runs, { space }) => ({ runs, gaps: runs.slice(1).map(() => space), start: 0 });
+/** No justification: natural spacing, right-aligned (centred when the line is). */
+export const fitNatural: FitLine = (runs, { space, target, naturalWidth: nat, centred }) =>
+  ({ runs, gaps: runs.slice(1).map(() => space), start: centred ? (target - nat) / 2 : 0 });
 
-const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-export function ayahText(n: number): string {
-  return "۝" + String(n).replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
-}
 
 export interface LayoutOptions {
   style: Style;
@@ -284,15 +299,24 @@ export interface LayoutOptions {
   legend?: boolean;
 }
 
-/** The runs of a view line, unfitted. */
+/** The runs of a view line, unfitted (a header has none: it is drawn as a band). */
 export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
   const runs: Run[] = [];
+  if (line.type === "basmalah") {
+    for (const w of line.text.split(" ")) {
+      const { pieces: pcs, advance } = pieces(shaper, w);
+      runs.push({ kind: "word", item: { t: "word", slot: `basmalah:${line.surah}`, text: w }, text: w, pieces: pcs, advance });
+    }
+    return runs;
+  }
+  if (line.type !== "text") return runs;
   for (const it of line.items) {
     let text: string | null | undefined;
     if (it.t === "word") text = it.text ?? it.hafs;
-    else if (it.t === "ayah") text = ayahText(it.n);
+    else if (it.t === "ayah") text = it.text;
     if (text == null) continue;
-    const { pieces: pcs, advance } = pieces(shaper, text);
+    const dot = it.t === "word" && it.text != null ? it.dot : undefined;
+    const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot);
     runs.push({ kind: it.t === "ayah" ? "ayah" : "word", item: it, text, pieces: pcs, advance });
   }
   return runs;
@@ -302,10 +326,12 @@ export function naturalWidth(runs: readonly Run[], space: number): number {
   return runs.reduce((a, r) => a + r.advance, 0) + space * Math.max(0, runs.length - 1);
 }
 
-/** The widest natural line of some views, font units (to pick a font size the way render/slice.py does). */
+/** The widest natural text line of some views (a `width` line scaled up to the full line), font units (to pick a font size the way render/slice.py does). */
 export function widestLine(shaper: Shaper, views: readonly PageView[]): number {
   const sp = shaper.shapeWord(" ").advance;
-  return Math.max(...views.flatMap((v) => v.lines.map((l) => naturalWidth(lineRuns(shaper, l), sp))));
+  // a line with a `width` must fit its share of the line: it counts as natural width / width
+  return Math.max(...views.flatMap((v) => v.lines.filter((l) => l.type === "text")
+    .map((l) => naturalWidth(lineRuns(shaper, l), sp) / (l.width ?? 1))), 1);
 }
 
 export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): DrawList {
@@ -316,30 +342,32 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const space = shaper.shapeWord(" ").advance;
   const target = (G.width - G.marginLeft - G.marginRight) / s;
   const rules = new Map(view.rules.map((r) => [r.id, r]));
-
-  // bars per word slot: the rules of that word that differ but placed no letter, then farsh
-  const bars = new Map<string, { colour: string; label: string; dash: boolean; rule?: number }[]>();
   const legend = new Map<string, LegendEntry>();
-  if (marks) {
-    for (const r of view.rules) {
-      if (!r.differs || r.placed || r.off_page) continue;
-      const colour = ruleColour(style, r.cat, r.wajh);
-      const label = `${r.cat}:${r.wajh}`;
-      push(bars, r.slot, { colour, label, dash: false, rule: r.id });
-    }
-  }
 
   const glyphs: DrawGlyph[] = [];
   const decorations: Decoration[] = [];
   const lines: DrawLine[] = [];
   const warnings: string[] = [];
+  if (view.schema !== SCHEMA) warnings.push(`page view schema ${view.schema}, renderer schema ${SCHEMA}`);
+  if (shaper.config.sha256 && view.font && view.font.sha256 !== shaper.config.sha256) {
+    warnings.push(`font: the view is for ${view.font.file} ${view.font.sha256.slice(0, 12)}…, the shaper has ${shaper.config.sha256.slice(0, 12)}…`);
+  }
   view.lines.forEach((line, li) => {
     const y = G.top + (li + G.baseline) * G.lineHeight;
+    const right = G.width - G.marginRight;
+    if (line.type === "surah_header") {
+      lines.push(header(shaper, line, li, y, s, G, style, glyphs, decorations));
+      return;
+    }
     const runs0 = lineRuns(shaper, line);
     const nat = naturalWidth(runs0, space);
-    const f = fit(runs0, { shaper, space, target, naturalWidth: nat });
-    const right = G.width - G.marginRight;
-    let x = right - f.start * s;
+    const lineTarget = target * (line.width ?? 1);
+    const centred = line.width !== undefined || line.type === "basmalah";
+    const f = fit(runs0, { shaper, space, target: lineTarget, naturalWidth: nat, centred });
+    // a `width` line's box is centred in the full line
+    const inset = (target - lineTarget) / 2;
+    let x = right - (inset + f.start) * s;
+    const x1 = x;
     if (style.lineNumbers) {
       const ln = style.lineNumbers;
       decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont });
@@ -369,8 +397,13 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         if (ruleAt[p.ch] !== undefined) dg.rule = ruleAt[p.ch];
         glyphs.push(dg);
       }
-      if (it.t === "word" && marks) {
-        const bs = [...(bars.get(it.slot) ?? [])];
+      if (it.t === "word" && marks && line.type === "text") {
+        const bs: { colour: string; label: string; dash: boolean; rule?: number }[] = [];
+        for (const id of it.bars ?? []) {
+          const r = rules.get(id);
+          if (!r) { warnings.push(`${it.slot}: bar for unknown rule ${id}`); continue; }
+          bs.push({ colour: ruleColour(style, r.cat, r.wajh), label: `${r.cat}:${r.wajh}`, dash: false, rule: r.id });
+        }
         if (it.farsh) bs.push({ colour: style.farsh, label: "farsh" + (it.text == null ? " ?" : ""), dash: true });
         bs.forEach((b, k) => {
           const by = y + style.bar.offset * s + k * style.bar.step;
@@ -388,7 +421,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       }
       if (i < f.gaps.length) x -= f.gaps[i] * s;
     });
-    lines.push({ n: line.n, y, x0: x, x1: right - f.start * s, naturalWidth: nat });
+    lines.push({ n: line.n, type: line.type, y, x0: x, x1, naturalWidth: nat });
   });
 
   const leg = opt.legend === false ? [] : [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
@@ -406,8 +439,19 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   return { width: G.width, height, scale: s, glyphs, decorations, lines, legend: leg, warnings };
 }
 
-function push<K, V>(m: Map<K, V[]>, k: K, v: V) {
-  const a = m.get(k);
-  if (a) a.push(v);
-  else m.set(k, [v]);
+/** A sūrah header: a plain bordered band across the line box, the name (shaped in the page's font) centred in it.
+ *  A placeholder for the ornamented frame. */
+function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }>, li: number, y: number, s: number,
+  G: Geometry, style: Style, glyphs: DrawGlyph[], decorations: Decoration[]): DrawLine {
+  const top = G.top + (li + 0.1) * G.lineHeight, h = G.lineHeight * 0.8;
+  const x0 = G.marginLeft, w = G.width - G.marginLeft - G.marginRight;
+  decorations.push({ kind: "frame", x: x0, y: top, w, h, colour: style.ink, width: 1.5 });
+  let nat = 0;
+  if (line.name) {
+    const { pieces: pcs, advance } = pieces(shaper, line.name);
+    nat = advance;
+    const left = x0 + (w - advance * s) / 2;
+    for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * s, y: y - p.y * s, scale: s * p.scale, colour: style.ink, slot: null });
+  }
+  return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat };
 }

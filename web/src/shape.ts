@@ -24,12 +24,15 @@ export interface FontConfig {
 
 /**
  * DigitalKhatt's New Madina font. The spine keeps KFGQPC v2.0's code points for the open (mutatābiʿ) tanwīn, which
- * this font doesn't map; it has Unicode's open tanwīn (U+08F0–08F2) instead (render/page.py FONT_MAP).
+ * this font doesn't map; it has Unicode's open tanwīn (U+08F0–08F2) instead (render/page.py FONT_MAP, which also
+ * lists the two other code points mapped here).
  */
 export const MADINA: FontConfig = {
   file: "hb-madina.otf",
   sha256: "c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb",
-  map: { 0x0656: 0x08f2, 0x0657: 0x08f0, 0x065e: 0x08f1 },
+  // + KFGQPC's imālah sign → the font's (U+06EA → U+065C); KFGQPC's sajdah-overline mark, which the font lacks,
+  // → U+034F, drawn as nothing (render/page.py FONT_MAP)
+  map: { 0x0656: 0x08f2, 0x0657: 0x08f0, 0x065e: 0x08f1, 0x06e4: 0x034f, 0x06ea: 0x065c },
 };
 
 /** One shaped glyph, as in the shape dump: glyph id, cluster (code-point index), advance and offsets in font units. */
