@@ -1,4 +1,4 @@
-"""The page view (schema 2): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
+"""The page view (schema 3): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
 This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
@@ -12,15 +12,17 @@ Writes build/page/{layout}/{rāwī}_pNNN.json; with --shape-dump, build/page/sha
 output for every distinct word text on the page, for checking that the TypeScript renderer shapes the same).
 Plain python3 is enough for the views; the shape dump needs uharfbuzz (../mushaf/.venv).
 
-Schema 2, per page:
+Schema 3, per page:
 
-    {"schema": 2, "rawi", "layout", "page",
+    {"schema": 3, "rawi", "layout", "page",
      "ref": "first-last",            the page's first and last spine (Ḥafṣ) word
      "ayah_count": "madani2",        the count (ʿadd al-āy, data/counts.yaml) whose āyah ends and numbers the "ayah" items
                                      are: the rāwī's own (render.numbering, data/layout/numbering.yaml)
      "choice": {},                   the choice passed to the API ({} = the default reading)
      "font": {"file", "sha256", "map"},   the font the texts are meant for, and the code-point map to apply before
                                      shaping ({"U+0657": "U+08F0", ...}: the spine's open tanwīn → the font's)
+     "signs": {"file", "own"},       the KFGQPC print whose ḥizb and sajdah places the page carries (render.marks,
+                                     data/layout/signs.json); `own: false`: the rāwī has no print, Ḥafṣ's is used
      "lines": [...],
      "rules": [{"id", "cat", "wajh", "slot", "differs", "text_visible", "placed"[, "off_page"]}],
      "notes": [{"kind", ...}]}       what could not be put on the page (a mark landing off it, ...)
@@ -38,23 +40,34 @@ Lines, in order (15 a page; 8 on pages 1-2):
 
 Items of a text line, in reading order (right to left is the renderer's business):
 
-- {"t": "word", "slot", "text"[, "pause"][, "hafs"][, "added"][, "farsh"][, "marks"][, "bars"][, "dot"]}: `text` is
-  the word as read without its pause sign, code points as the API stores them (`font.map` not applied; null for a
+- {"t": "word", "slot", "text"[, "pause"][, "sajdah"][, "hafs"][, "added"][, "farsh"][, "marks"][, "bars"][, "dot"]
+  [, "overline"]}: `text` is the word as read without its pause sign and sajdah sign, code points as the API stores them (`font.map` not applied; null for a
   farsh word with no written text). `pause` is the pause sign printed over the word's end, {"mark": one of U+06D6-
   U+06DB, "at": k}: k is the code-point index in the word's drawn text (`text`, or `hafs` when `text` is null) where
   the sign stands, len(text) when it ends the word (always so in the spine; the API may put a ṣilah letter ۥ / ۦ
   after it, 138 word items of the packs). A renderer shapes text[:k] + mark + text[k:] as one run (`drawn`): the sign
   is a mark on the letter before it, and shaping it apart would change the word. The pause signs are
-  mushaf_data.usul's PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9, which stay in `text`.
+  mushaf_data.usul's PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9 (below).
+  `sajdah` (schema 3) is the code-point index k of the bare drawn text where the sajdah sign U+06E9 stands, given where
+  the rāwī's print (`signs`) has a sajdah at the word: the sign's place in the engine's text, else the word's end. The
+  sign is never in `text` or `hafs`: where the print has none (Warsh and Qālūn have 11 of Ḥafṣ's 15 places, and one
+  of their own, 41:37:19) it is not drawn. A renderer shapes the text with both signs put back (`drawn`: each at its
+  index in the bare text; at the same index the pause sign first). `overline` (schema 3): the word is under the line
+  the print draws over a sajdah's words (KFGQPC's U+06E4 marks, which stay in `text` as an invisible code point:
+  `font.map`); a renderer draws one line over each run of consecutive `overline` words of a line.
   `hafs` is Ḥafṣ's text at the slot without its pause sign, given only when it differs from `text`. `added` marks a slot Ḥafṣ doesn't read
   (an added word, like Ibn Kathīr's مِن at 9:100:17a). `farsh` marks a farsh place for this rāwī. `marks` are
   [{"rule": id, "cp": [[start, end), ...]}], code-point ranges into `text` (without the sign: a range over the
   letter the sign sits on covers the sign too once it is put back, `drawn`). `bars` are the ids of this word's rules
-  that differ from Ḥafṣ but placed no letter (a madd length, ...): drawn as a bar under the word. `dot` are the
+  that differ from Ḥafṣ but placed no letter (a madd length, ...): drawn as a bar under the word (labelled with the
+  options catalogue's labels, web/src/labels.ts). `dot` are the
   [start, end) code-point ranges of the standalone tas-hīl dot letter (tatweel + its marks, U+06EC among them), which
   a renderer draws as a dot, not a tatweel; ranges into `text` too.
 - {"t": "empty", "slot", "hafs"}: a slot of Ḥafṣ's this rāwī doesn't read (40:26:13 for the Madanīyān, ...); nothing
-  is drawn for it (`hafs` without its pause sign).
+  is drawn for it (`hafs` without its pause and sajdah signs).
+- {"t": "hizb", "slot", "text"} (schema 3): the ḥizb sign U+06DE (`text`), drawn as its own run in the line before
+  the items of spine word `slot`, where the rāwī's print has one (199 in Ḥafṣ's print; 433-440 in the prints that
+  mark smaller parts: render.marks). The margin's ḥizb and juzʾ names are not in the sources and not in the view.
 - {"t": "ayah", "n", "slot", "text"}: an āyah end after word `slot`, numbered in `ayah_count`; `text` is U+06DD and
   the number in Arabic-Indic digits, shaped as one run. `n` is the verse's number in the rāwī's count (the verse that
   ends here). `slot` is a spine id, so it is also the Ḥafṣ reference of the same place: its first two numbers are the
@@ -81,10 +94,16 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   even where the rāwī's verse does not end there (the words are unchanged by the numbering; checked: every word item
   of every view equal before and after).
 
+Changed from schema 2 (schema 3): the ḥizb sign is a line item ("hizb"); the sajdah sign is out of `text` / `hafs`
+into `sajdah`, per the rāwī's print; `overline` on the words under the sajdah line; `signs` names the print. Where the
+rāwī's print has the spine's sajdah places (Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, al-Dūrī, al-Sūsī and the twelve with no
+print), every word is drawn as under schema 2 (`drawn` gives the same text: proven by `python3 -m render.marks
+prove-views`, which compares two exports); the only new runs are the ḥizb signs.
+
 Changed from schema 1: the pause signs were inside a word's `text` (and `hafs`), and `marks` and `dot` indexed that
 text. Schema 2 takes the sign out into `pause`; `marks` and `dot` index the text without it; `hafs` is given when the
 texts differ without their signs. Drawn as `drawn` gives back, every page is the same draw list as under schema 1.
-Not in the view yet: the basmalah between sūrahs per rāwī, sajdah and ḥizb signs. Since schema 2 was first written,
+Not in the view yet: the basmalah between sūrahs per rāwī. Since schema 2 was first written,
 the āyah ends follow each rāwī's count (above): `ayah_count` and the "ayah" items' places and numbers changed, their
 shape and meaning did not, so the schema stays 2.
 
@@ -109,9 +128,10 @@ from mushaf_data.text import clusters
 from mushaf_data.usul import PAUSE as _PAUSE
 
 from . import lines as layout_file
+from . import marks as signs_file
 from . import numbering
 
-SCHEMA = 2
+SCHEMA = 3
 OUT = BUILD / "page"
 LAYOUTS = ("madinah15",)
 
@@ -121,7 +141,8 @@ LAYOUTS = ("madinah15",)
 # - KFGQPC's imālah sign U+06EA (مَجۡر۪ىٰهَا 11:41:6) is DigitalKhatt's U+065C (checks.kfgqpc.norm treats them alike);
 # - KFGQPC puts U+06E4 on each word under the sajdah overline (27 words, the 15 sajdah places); the font has no glyph
 #   for it and DigitalKhatt writes nothing there (it draws the line itself): mapped to U+034F, which draws nothing.
-#   The overline is not drawn yet.
+#   The line is drawn by the renderer over the words the view marks `overline` (render.marks, per rāwī's print); the
+#   code point stays in `text` so the words shape as before.
 FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",
                           "\u06ea": "\u065c", "\u06e4": "\u034f"})
 FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheets.render.DK
@@ -132,6 +153,7 @@ AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 # PAUSE, the same as mushaf_data.waqf and mushaf_data.diff) without the ḥizb sign U+06DE and the sajdah sign U+06E9,
 # which stay in `text` (schema 2 does not take them out yet).
 PAUSE_SIGNS = frozenset(_PAUSE) - {"\u06de", "\u06e9"}
+HIZB_SIGN, SAJDAH_SIGN = "\u06de", "\u06e9"
 
 
 def ayah_text(n: int) -> str:
@@ -178,6 +200,41 @@ def split_pause(text: str | None) -> tuple[str | None, dict | None]:
     return text[:q] + text[q + 1:], {"mark": text[q], "at": q}
 
 
+def sajdah_out(it: dict, has: bool) -> dict:
+    """A word item (pause already out) → the sajdah sign out of `text` and `hafs`; `sajdah`: the code-point index of the
+    bare drawn text (`text`, else `hafs`) where the sign stands, when the rāwī's print has a sajdah at the word (at the
+    sign's place in the engine's text, else at the word's end). `pause.at`, `marks` and `dot` follow the text without
+    it."""
+    def strip(t):
+        return (None, None) if t is None else (t.replace(SAJDAH_SIGN, ""), t.find(SAJDAH_SIGN) if SAJDAH_SIGN in t else None)
+
+    text, q = strip(it.get("text"))
+    if q is not None:
+        if it["text"].count(SAJDAH_SIGN) > 1:
+            raise ValueError(f"{it['slot']}: two sajdah signs")
+        it["text"] = text
+        for m in it.get("marks", []):
+            m["cp"] = _without(m["cp"], q, f"{it['slot']} mark")
+        if "dot" in it:
+            it["dot"] = _without(it["dot"], q, f"{it['slot']} dot")
+    hq = None
+    if it.get("hafs") is not None:
+        it["hafs"], hq = strip(it["hafs"])
+    at = q if it.get("text") is not None else hq
+    for src in ([q] if it.get("text") is not None else [hq]):
+        if src is not None and it.get("pause") and it["pause"]["at"] > src:
+            it["pause"]["at"] -= 1
+    if has:
+        drawn_bare = it["text"] if it.get("text") is not None else it.get("hafs")
+        if drawn_bare is not None:
+            out = {}
+            for k, v in it.items():   # `sajdah` beside `text` / `pause`, for reading the JSON
+                out[k] = v
+            out["sajdah"] = at if at is not None else len(drawn_bare)
+            return out
+    return it
+
+
 def _without(ranges: list[list[int]], q: int, what: str) -> list[list[int]]:
     """[start, end) ranges into a text → into the text without its code point `q`. A range never starts or ends at the
     sign (the sign is a mark of the letter before it: a cluster, or the dot letter's greedy marks, ends after it)."""
@@ -217,26 +274,45 @@ def pause_out(it: dict, hafs_text: str | None) -> dict:
 
 
 def drawn_item(it: dict) -> dict:
-    """A schema-2 word item as drawn (web/src/layout.ts `drawnItem`): the pause sign back in `text` (else `hafs`) at
-    `pause.at`, and `marks` and `dot` indexing that text (an index at or after `at` moves by one, so a range ending at
-    `at`, over the letter the sign sits on, covers it): the schema-1 item."""
-    p = it.get("pause")
-    if not p:
+    """A schema-3 word item as drawn (web/src/layout.ts `drawnItem`): the pause sign and the sajdah sign back in `text`
+    (else `hafs`) at `pause.at` and `sajdah` (both index the bare text; at the same index the pause sign comes first),
+    and `marks` and `dot` indexing that text (an index at or after a sign's place moves by one, so a range ending at it,
+    over the letter the sign sits on, covers it): the schema-1 item."""
+    ins = []
+    if it.get("pause"):
+        ins.append((it["pause"]["at"], 0, it["pause"]["mark"]))
+    if it.get("sajdah") is not None:
+        ins.append((it["sajdah"], 1, SAJDAH_SIGN))
+    if not ins:
         return it
-    q = p["at"]
+    ins.sort()
+    out = {k: v for k, v in it.items() if k not in ("pause", "sajdah")}
+
+    def put(t):
+        cps = list(t)
+        for n, (q, _, c) in enumerate(ins):
+            cps.insert(q + n, c)
+        return "".join(cps)
 
     def mv(rs):
-        return [[a + (a >= q), b + (b >= q)] for a, b in rs]
-    out = {k: v for k, v in it.items() if k != "pause"}
+        def f(x):
+            return x + sum(1 for q, _, _ in ins if x >= q)
+        return [[f(a), f(b)] for a, b in rs]
     if it.get("text") is not None:
-        out["text"] = it["text"][:q] + p["mark"] + it["text"][q:]
+        out["text"] = put(it["text"])
         if "marks" in it:
             out["marks"] = [{**m, "cp": mv(m["cp"])} for m in it["marks"]]
         if "dot" in it:
             out["dot"] = mv(it["dot"])
     elif it.get("hafs") is not None:
-        out["hafs"] = it["hafs"][:q] + p["mark"] + it["hafs"][q:]
+        out["hafs"] = put(it["hafs"])
     return out
+
+
+def bare(text: str | None) -> str | None:
+    """A text without its pause and sajdah signs."""
+    t = split_pause(text)[0]
+    return None if t is None else t.replace(SAJDAH_SIGN, "")
 
 
 def drawn(it: dict) -> str | None:
@@ -342,6 +418,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
         by_base.setdefault(base(w.slot), []).append(w)
     here = {w.slot: w for w in words if base(w.slot) in page_set}
     ends = numbering.numbers(rawi)   # slot → the rāwī's verse number of the verse ending after it
+    sig = signs_file.signs(rawi)     # his print's ḥizb, sajdah and overline places (render.marks)
 
     # rules: every rule of a page word, and a rule of a word off the page whose letters land on it
     rules, notes, marks = [], [], {}   # marks: slot → [{"rule", "cp"}]
@@ -400,9 +477,11 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
             continue
         items = []
         for b in r["words"]:
+            if b in sig["hizb"]:
+                items.append({"t": "hizb", "slot": b, "text": HIZB_SIGN})
             ws = by_base.get(b, [])
             if not any(w.slot == b for w in ws):
-                items.append({"t": "empty", "slot": b, "hafs": split_pause(hafs_by[b].text)[0] if b in hafs_by else None})
+                items.append({"t": "empty", "slot": b, "hafs": bare(hafs_by[b].text) if b in hafs_by else None})
             for w in ws:
                 it = {"t": "word", "slot": w.slot, "text": w.text}
                 h = hafs_by.get(w.slot)
@@ -418,7 +497,9 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                     it["bars"] = bars[w.slot]
                 if w.text is not None and DOT_LETTER.search(w.text):
                     it["dot"] = dot_ranges(w.text)
-                items.append(pause_out(it, h.text if h is not None else None))
+                if w.slot in sig["overline"]:
+                    it["overline"] = True
+                items.append(sajdah_out(pause_out(it, h.text if h is not None else None), w.slot in sig["sajdah"]))
             if b in ends:
                 n_ = ends[b]
                 items.append({"t": "ayah", "n": n_, "slot": b, "text": ayah_text(n_)})
@@ -431,6 +512,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
     return {"schema": SCHEMA, "rawi": rawi, "layout": layout, "page": page,
             "ref": f"{on_page[0]}-{on_page[-1]}", "ayah_count": numbering.count(rawi),
             "choice": {k: choice[k] for k in sorted(choice)}, "font": font_block(),
+            "signs": signs_file.source(rawi),
             "lines": out_lines, "rules": rules, "notes": notes}
 
 
@@ -491,6 +573,8 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
             for it in ln.get("items", []):
                 if it["t"] == "ayah":
                     add(it["text"], "ayah:" + it["slot"])
+                if it["t"] == "hizb":
+                    add(it["text"], "hizb:" + it["slot"])
                 if it["t"] != "word":
                     continue
                 text = drawn(it)   # the text with its pause sign: what a renderer shapes

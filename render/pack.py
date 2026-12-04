@@ -1,4 +1,4 @@
-"""Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 2) of
+"""Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 3) of
 any rāwī, page and choice by lookup and substitution alone.
 
     PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
@@ -31,7 +31,7 @@ A page pack (one rāwī, one page) is self-contained:
               (`deps`, indices into `keys`) and, per combination of their wujūh (indices into each key's list, joined
               by "."), the word item in pack form, only where it differs from the default's}
 
-Pack form of a view: the page view (schema 2) with the top-level `rules` and `notes` moved into the word that owns them (a rule's
+Pack form of a view: the page view (schema 3) with the top-level `rules` and `notes` moved into the word that owns them (a rule's
 `slot`): a word item carries `rules` (its rules in order, without `id` and `slot`) and `notes` (the notes those rules
 raised, in order), and every rule reference (`marks[].rule`, `bars[]`, `notes[].rule`) is the stable id
 "{owner slot}#{k}", k the rule's index among its owner's rules. `choice` is left out. Resolving (`resolve`): pick each
@@ -80,7 +80,8 @@ import sys
 import time
 from pathlib import Path
 
-PACK_SCHEMA = 2   # 2: the views inside are render.page's schema 2 (the pause sign out of `text`)
+PACK_SCHEMA = 3   # 3: the views inside are render.page's schema 3 (ḥizb items, the sajdah sign out of `text`);
+#                   2: schema 2 (the pause sign out of `text`)
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "pack"
 LAYOUT = "madinah15"
@@ -138,7 +139,7 @@ def violated(pack: dict, ix: list[int]) -> list[str]:
 
 
 def resolve(pack: dict, choice: dict | None = None) -> dict:
-    """The page view (schema 2) of `choice` on the pack's page: equal to render.page.page_view's."""
+    """The page view (schema 3) of `choice` on the pack's page: equal to render.page.page_view's."""
     choice = dict(choice or {})
     ix = indices(pack, choice)
     bad = violated(pack, ix)
@@ -712,7 +713,7 @@ def input_hash() -> str:
     h = hashlib.sha256()
     files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
     files += sorted((ROOT / "mushaf_data").glob("*.py"))
-    files += [ROOT / "render" / f for f in ("page.py", "lines.py")]
+    files += [ROOT / "render" / f for f in ("page.py", "lines.py", "numbering.py", "marks.py")]
     files += [SPINE] if SPINE.exists() else []
     from . import page as P
     files += [P.FONT] if P.FONT.exists() else []

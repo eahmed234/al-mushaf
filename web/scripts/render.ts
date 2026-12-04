@@ -9,7 +9,7 @@
  * line is justify.ts MADINA_TEXT_WIDTH units. --natural: no justification, and the font size is --px-per-unit, else
  * the widest line of --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale.
  */
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
@@ -17,6 +17,7 @@ import { fitNatural, layoutPage, sliceGeometry, widestLine } from "../src/layout
 import { fitDigitalKhatt, fitJustified, fitMadina, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
+import { catalogueLabeller } from "../src/labels.ts";
 import { loadShaper, loadView, REPO } from "./node.ts";
 
 const { values: a } = parseArgs({
@@ -46,7 +47,10 @@ const geometry = a.natural
   : madinaGeometry(1040, shaper.upem, a["text-width"] ? +a["text-width"] : MADINA_TEXT_WIDTH);
 const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();
-const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
+// the bar labels are the published catalogue's (npm run assets writes public/options/); none without it
+const catFile = join(REPO, `web/public/options/${a.rawi}.json`);
+const label = existsSync(catFile) ? catalogueLabeller(JSON.parse(readFileSync(catFile, "utf8"))) : undefined;
+const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], label, fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
 const t3 = performance.now();
 const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/${a.natural ? " (natural)" : ""}</text>`;
 const svg = toSVG(dl, shaper, { extra: title, defs: !a.inline });

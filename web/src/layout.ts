@@ -1,5 +1,5 @@
 /**
- * Layer 2: layout. Page view (schema 2, render/page.py) + geometry + style → a draw list of plain data in page
+ * Layer 2: layout. Page view (schema 3, render/page.py) + geometry + style → a draw list of plain data in page
  * coordinates (px, y down). No DOM, no HarfBuzz types: it calls the shaper and returns numbers, so it can run
  * wherever the shaper does.
  *
@@ -9,24 +9,34 @@
  *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
  *   horizontally (`xScale`): glyphs then carry `sx`.
  * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
- * - A word's pause sign (`pause`) is put back into its text at `pause.at` and shaped with it as one run (`drawnItem`):
- *   the sign is a mark on the letter before it, so the word is the same glyphs as when the sign was in `text`.
- * - `surah_header` lines are a plain bordered band with the name centred (a placeholder, no ornament);
+ * - A word's pause sign (`pause`) and sajdah sign (`sajdah`) are put back into its text and shaped with it as one run
+ *   (`drawnItem`): each is a mark on the letter before it, so the word is the same glyphs as when the sign was in `text`.
+ * - A "hizb" item (the ḥizb sign ۞) is its own run, before its word, with an ordinary space after it (KFGQPC's
+ *   prints set it apart with a space; DigitalKhatt's text writes it glued to the word).
+ * - The sajdah line: one rule over each run of consecutive `overline` words of a line, from the first word's right edge
+ *   to the last one's left, `style.overline.y` font units above the baseline (DigitalKhatt's page_view.ts: 1200 up,
+ *   60 thick). Drawn whatever `marks` is: it is the print's, not a reading's.
+ * - `surah_header` lines: a drawn frame (the font has no header glyphs and DigitalKhatt's data no frame: its viewer
+ *   draws the header with CSS): an outer and an inner rule, a light ground, a lozenge at each end, the sūrah's name
+ *   (the view's `name`, KFGQPC's `sora_name_ar`) shaped in the page's font and centred (`style.header`);
  *   `basmalah` lines are their words, centred.
  * - `empty` items draw nothing and take no space.
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
- *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it labelled
- *   `cat:wajh`; a `farsh` word gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
+ *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it, labelled with
+ *   the published catalogue's words (`LayoutOptions.label`, src/labels.ts; no key or wajh id is ever drawn: without a
+ *   labeller, or for a rule the catalogue does not label, a bar has no text and the legend no entry); a `farsh` word
+ *   gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
 import type { FeatureRange, Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
+import type { RuleLabeller } from "./labels.ts";
 
 // --- the page view, schema 2 -------------------------------------------------------------------
 
-export const SCHEMA = 2;
+export const SCHEMA = 3;
 
 export interface Mark {
   rule: number;
@@ -42,27 +52,38 @@ export type Item =
     bars?: number[];
     /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
     dot?: [number, number][];
+    /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (schema 3). */
+    sajdah?: number;
+    /** Under the sajdah line (schema 3). */
+    overline?: boolean;
   }
   | { t: "empty"; slot: string; hafs: string | null }
+  | { t: "hizb"; slot: string; text: string }
   | { t: "ayah"; n: number; slot: string; text: string };
 export interface Pause { mark: string; at: number }
 type WordItem = Extract<Item, { t: "word" }>;
 
 /**
- * A word item as it is drawn: the pause sign put back into its text (`text`, else `hafs`) at `pause.at`, and `marks`
- * and `dot` moved to index that text (an index at or after `at` moves by one; so a range ending at `at`, over the
- * letter the sign sits on, covers the sign). The item without `pause` is returned as it is.
+ * A word item as it is drawn: the pause sign and the sajdah sign put back into its text (`text`, else `hafs`) at
+ * `pause.at` and `sajdah` (both index the bare text; at the same index the pause sign comes first), and `marks` and
+ * `dot` moved to index that text (an index at or after a sign's place moves by one; so a range ending there, over the
+ * letter the sign sits on, covers the sign). An item with neither is returned as it is.
  */
 export function drawnItem(it: WordItem): WordItem {
-  const p = it.pause;
-  if (!p) return it;
+  const ins: [at: number, order: number, mark: string][] = [];
+  if (it.pause) ins.push([it.pause.at, 0, it.pause.mark]);
+  if (it.sajdah !== undefined) ins.push([it.sajdah, 1, SAJDAH_SIGN]);
+  if (!ins.length) return it;
+  ins.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const put = (t: string | null | undefined) => {
     if (t == null) return t;
     const cps = Array.from(t);
-    return [...cps.slice(0, p.at), p.mark, ...cps.slice(p.at)].join("");
+    ins.forEach(([q, , c], n) => cps.splice(q + n, 0, c));
+    return cps.join("");
   };
-  const mv = (rs: readonly (readonly [number, number])[]) => rs.map(([a, b]) => [a + (a >= p.at ? 1 : 0), b + (b >= p.at ? 1 : 0)] as [number, number]);
-  const { pause: _p, ...rest } = it;
+  const f = (x: number) => x + ins.filter(([q]) => x >= q).length;
+  const mv = (rs: readonly (readonly [number, number])[]) => rs.map(([a, b]) => [f(a), f(b)] as [number, number]);
+  const { pause: _p, sajdah: _s, ...rest } = it;
   const out: WordItem = { ...rest };
   if (it.text != null) {
     out.text = put(it.text) as string;
@@ -73,6 +94,7 @@ export function drawnItem(it: WordItem): WordItem {
   }
   return out;
 }
+export const SAJDAH_SIGN = "\u06e9";
 /**
  * The rāwī's verse number (in the view's `ayah_count`) of the word at `slot` on this page: the `n` of the first "ayah"
  * item of the word's sūrah at or after it; when its verse ends over the page (no such item), the last item's `n` before
@@ -128,6 +150,8 @@ export interface PageView {
   ref: string;
   ayah_count: string;
   choice: Record<string, unknown>;
+  /** The print whose ḥizb and sajdah places the page carries (schema 3). */
+  signs?: { file: string; own: boolean };
   font: FontBlock;
   lines: ViewLine[];
   rules: ViewRule[];
@@ -151,9 +175,16 @@ export interface DrawGlyph {
   sx?: number;
 }
 export type Decoration =
+  /** `label`: the rule's `cat:wajh` ids (or "farsh"), data for tools and tests; never painted (the drawn text is a
+   *  separate "label" decoration, from the catalogue's labels). */
   | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number }
   | { kind: "label"; x: number; y: number; text: string; size: number; colour: string; anchor: "start" | "middle" | "end"; font: string }
-  | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string }
+  /** `under`: painted before the glyphs (a header's ground), else after them. */
+  | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string; under?: boolean }
+  /** A closed polygon (a header's lozenge), page px. */
+  | { kind: "poly"; points: [number, number][]; fill: string | null; stroke: string | null; width: number }
+  /** A plain rule (the sajdah line), x1 < x2. */
+  | { kind: "rule"; x1: number; x2: number; y: number; width: number; colour: string }
   | { kind: "frame"; x: number; y: number; w: number; h: number; colour: string; width: number };
 export interface DrawLine {
   n: number;
@@ -347,7 +378,7 @@ function remapFeatures(fs: readonly FeatureRange[], at: readonly number[]): Feat
 
 /** One run of a line (a word or an āyah end) as shaped, before fitting. */
 export interface Run {
-  kind: "word" | "ayah";
+  kind: "word" | "ayah" | "hizb";
   item: Item;
   /** The text shaped (a word's text, Ḥafṣ's for a word with none, or the āyah-end string). */
   text: string;
@@ -355,6 +386,8 @@ export interface Run {
   advance: number;
   /** The OpenType features it was shaped with (a fit that re-shapes sets them). */
   features?: FeatureRange[];
+  /** A word's item as the view has it (before `drawnItem`), when it differs from `item`. */
+  source?: Item;
 }
 /** A fitted line: its runs (possibly re-shaped) right to left, the gap after each run but the last, and where the
  *  first run starts, all font units measured leftwards from the right margin. */
@@ -382,6 +415,11 @@ export interface FitContext {
 }
 export type FitLine = (runs: Run[], ctx: FitContext) => Fit;
 
+const it0Of = (run: Run): WordItem | undefined => {
+  const it = run.source ?? run.item;
+  return it.t === "word" ? it : undefined;
+};
+
 /** No justification: natural spacing, right-aligned (centred when the line is). */
 export const fitNatural: FitLine = (runs, { space, target, naturalWidth: nat, centred }) =>
   ({ runs, gaps: runs.slice(1).map(() => space), start: centred ? (target - nat) / 2 : 0 });
@@ -394,6 +432,8 @@ export interface LayoutOptions {
   marks?: boolean;
   fitLine?: FitLine;
   legend?: boolean;
+  /** The words drawn for a rule (src/labels.ts `catalogueLabeller`); none: bars carry no text, the legend no rules. */
+  label?: RuleLabeller;
 }
 
 /** The runs of a view line, unfitted (a header has none: it is drawn as a band). */
@@ -411,11 +451,11 @@ export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
     const it = it0.t === "word" ? drawnItem(it0) : it0;
     let text: string | null | undefined;
     if (it.t === "word") text = it.text ?? it.hafs;
-    else if (it.t === "ayah") text = it.text;
+    else if (it.t === "ayah" || it.t === "hizb") text = it.text;
     if (text == null) continue;
     const dot = it.t === "word" && it.text != null ? it.dot : undefined;
     const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot);
-    runs.push({ kind: it.t === "ayah" ? "ayah" : "word", item: it, text, pieces: pcs, advance });
+    runs.push({ kind: it.t === "ayah" ? "ayah" : it.t === "hizb" ? "hizb" : "word", item: it, text, pieces: pcs, advance, ...(it !== it0 ? { source: it0 } : {}) });
   }
   return runs;
 }
@@ -441,6 +481,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const target = (G.width - G.marginLeft - G.marginRight) / s;
   const rules = new Map(view.rules.map((r) => [r.id, r]));
   const legend = new Map<string, LegendEntry>();
+  const labelOf = (r: ViewRule) => opt.label?.(r) ?? null;
 
   const glyphs: DrawGlyph[] = [];
   const decorations: Decoration[] = [];
@@ -476,9 +517,27 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       const ln = style.lineNumbers;
       decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont });
     }
+    let over: [number, number] | null = null;   // the sajdah line being drawn: [right, left] px
+    const endOver = () => {
+      if (!over) return;
+      decorations.push({ kind: "rule", x1: over[1], x2: over[0], y: y - style.overline.y * s, width: style.overline.width * s, colour: style.ink });
+      over = null;
+    };
     f.runs.forEach((run, i) => {
+      const xr = x;
       x -= run.advance * s * xs;
       const it = run.item;
+      if (it.t === "word" && it.overline) {
+        // the line stops at the sajdah sign: not over it (it is the run's own glyph, after the word)
+        let left = x;
+        const it0 = it0Of(run);
+        if (it0?.sajdah !== undefined) {
+          const q = it0.sajdah + (it0.pause && it0.pause.at <= it0.sajdah ? 1 : 0);
+          for (const p of run.pieces) if (p.ch === q) left = Math.max(left, x + (p.x + shaper.inkBounds(p.g)[2]) * s * xs);
+        }
+        over = over ? [over[0], left] : [xr, left];
+      }
+      else if (it.t === "word") endOver();
       const slot = it.t === "word" ? it.slot : null;
       // colour per code point
       const colourAt: (string | undefined)[] = [], ruleAt: (number | undefined)[] = [];
@@ -491,7 +550,8 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
             if (!r?.differs) continue;
             const c = ruleColour(style, r.cat, r.wajh);
             for (const [a, b] of m.cp) for (let k = a; k < b; k++) { colourAt[k] = c; ruleAt[k] = r.id; }
-            legend.set(`${c} ${r.cat}:${r.wajh}`, { colour: c, label: `${r.cat}:${r.wajh}`, how: "letter" });
+            const l = labelOf(r);
+            if (l) legend.set(`${c} ${l.legend} letter`, { colour: c, label: l.legend, how: "letter" });
           }
         }
       }
@@ -506,29 +566,36 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         words.push({ slot: it.slot, line: line.n, x0: x, x1: x + run.advance * s * xs, y0: G.top + li * G.lineHeight, y1: G.top + (li + 1) * G.lineHeight });
       }
       if (it.t === "word" && marks && line.type === "text") {
-        const bs: { colour: string; label: string; dash: boolean; rule?: number }[] = [];
+        const bs: { colour: string; label: string; text: string | null; legend: string | null; dash: boolean; rule?: number }[] = [];
         for (const id of it.bars ?? []) {
           const r = rules.get(id);
           if (!r) { warnings.push(`${it.slot}: bar for unknown rule ${id}`); continue; }
-          bs.push({ colour: ruleColour(style, r.cat, r.wajh), label: `${r.cat}:${r.wajh}`, dash: false, rule: r.id });
+          const l = labelOf(r);
+          bs.push({ colour: ruleColour(style, r.cat, r.wajh), label: `${r.cat}:${r.wajh}`, text: l?.bar ?? null, legend: l?.legend ?? null, dash: false, rule: r.id });
         }
-        if (it.farsh) bs.push({ colour: style.farsh, label: "farsh" + (it.text == null ? " ?" : ""), dash: true });
+        if (it.farsh) {
+          const t = "farsh" + (it.text == null ? " ?" : "");
+          bs.push({ colour: style.farsh, label: t, text: t, legend: "farsh", dash: true });
+        }
         bs.forEach((b, k) => {
           const by = y + style.bar.offset * s + k * style.bar.step;
           decorations.push({
             kind: "bar", x1: x, x2: x + run.advance * s * xs, y: by, colour: b.colour, width: style.bar.width,
             dash: b.dash ? style.bar.dash : null, label: b.label, slot: it.slot, ...(b.rule ? { rule: b.rule } : {}),
           });
-          decorations.push({
-            kind: "label", x: x + (run.advance * s * xs) / 2, y: by + style.bar.labelDy, text: b.label, size: style.bar.labelSize,
-            colour: b.colour, anchor: "middle", font: style.bar.labelFont,
-          });
-          const key = b.dash ? `${b.colour} farsh (word)` : `${b.colour} ${b.label}`;
-          legend.set(key, { colour: b.colour, label: b.dash ? "farsh (word)" : b.label, how: "word bar" });
+          if (b.text) {
+            decorations.push({
+              kind: "label", x: x + (run.advance * s * xs) / 2, y: by + style.bar.labelDy, text: b.text, size: style.bar.labelSize,
+              colour: b.colour, anchor: "middle", font: style.bar.labelFont,
+            });
+          }
+          if (b.dash) legend.set(`${b.colour} farsh (word)`, { colour: b.colour, label: "farsh (word)", how: "word bar" });
+          else if (b.legend) legend.set(`${b.colour} ${b.legend} bar`, { colour: b.colour, label: b.legend, how: "word bar" });
         });
       }
       if (i < f.gaps.length) x -= f.gaps[i] * s * xs;
     });
+    endOver();
     const width = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * xs;
     const dline: DrawLine = { n: line.n, type: line.type, y, x0: x, x1, naturalWidth: nat, target: lineTarget, width, xScale: xs, gaps: f.gaps, glyphs: [g0, 0] };
     if (f.just) dline.just = f.just;
@@ -564,19 +631,31 @@ export function hitTest(dl: Pick<DrawList, "words">, x: number, y: number, slack
   return best && bd <= slack ? best.slot : null;
 }
 
-/** A sūrah header: a plain bordered band across the line box, the name (shaped in the page's font) centred in it.
- *  A placeholder for the ornamented frame. */
+/** A sūrah header: a drawn frame across the line box (an outer and an inner rule on a light ground, a lozenge at each
+ *  end), the name (shaped in the page's font) centred in it. No ornament from any source: the font has none. */
 function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }>, li: number, y: number, s: number,
   G: Geometry, style: Style, glyphs: DrawGlyph[], decorations: Decoration[]): DrawLine {
+  const H = style.header;
   const top = G.top + (li + 0.1) * G.lineHeight, h = G.lineHeight * 0.8;
   const x0 = G.marginLeft, w = G.width - G.marginLeft - G.marginRight;
-  decorations.push({ kind: "frame", x: x0, y: top, w, h, colour: style.ink, width: 1.5 });
+  decorations.push({ kind: "rect", x: x0, y: top, w, h, colour: H.ground, under: true });
+  decorations.push({ kind: "frame", x: x0, y: top, w, h, colour: style.ink, width: H.outer });
+  const g = H.gap;
+  decorations.push({ kind: "frame", x: x0 + g, y: top + g, w: w - 2 * g, h: h - 2 * g, colour: style.ink, width: H.inner });
+  // a lozenge at each end, inside the inner frame
+  const cy = top + h / 2, ry = (h - 2 * g) * 0.32, rx = ry * 1.6;
+  for (const cx of [x0 + g + rx + h * 0.25, x0 + w - g - rx - h * 0.25]) {
+    decorations.push({ kind: "poly", points: [[cx - rx, cy], [cx, cy - ry], [cx + rx, cy], [cx, cy + ry]], fill: H.mark, stroke: style.ink, width: H.inner });
+  }
   let nat = 0;
   if (line.name) {
     const { pieces: pcs, advance } = pieces(shaper, line.name);
     nat = advance;
-    const left = x0 + (w - advance * s) / 2;
-    for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * s, y: y - p.y * s, scale: s * p.scale, colour: style.ink, slot: null });
+    const k = H.nameScale;
+    const left = x0 + (w - advance * s * k) / 2;
+    // the name's baseline: the line's, raised so the name sits in the frame's middle
+    const by = y - (G.lineHeight * (G.baseline - 0.5)) * 0.5;
+    for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * s * k, y: by - p.y * s * k, scale: s * k * p.scale, colour: style.ink, slot: null });
   }
   return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat, target: 0, width: nat, xScale: 1, gaps: [], glyphs: [0, 0] };
 }

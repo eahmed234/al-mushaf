@@ -29,6 +29,10 @@ export interface Style {
     labelFont: string;
   };
   lineNumbers: { size: number; colour: string; x: number } | null;
+  /** The sajdah line: height above the baseline and thickness, font units (DigitalKhatt's page_view.ts: 1200, 60). */
+  overline: { y: number; width: number };
+  /** The sūrah header's frame (px) and the name's size (× the text's). */
+  header: { outer: number; inner: number; gap: number; ground: string; mark: string; nameScale: number };
 }
 
 export const SLICE_STYLE: Style = {
@@ -48,6 +52,8 @@ export const SLICE_STYLE: Style = {
   wajhFallback: "#76923c",
   bar: { offset: 620, step: 15, width: 3, dash: [6, 3], labelSize: 9, labelDy: 11, labelFont: "sans-serif" },
   lineNumbers: { size: 11, colour: "#999999", x: 6 },
+  overline: { y: 1200, width: 60 },
+  header: { outer: 1.6, inner: 0.8, gap: 3.5, ground: "#f6f2e7", mark: "#ffffff", nameScale: 0.9 },
 };
 
 /** The colour of a rule's (category, wajh), as render/slice.py `colour()`. */

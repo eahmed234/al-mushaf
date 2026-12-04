@@ -7,6 +7,7 @@ import { drawnText, verseOf, fitNatural, hitTest, layoutPage, pieces, sliceGeome
 import { fitDigitalKhatt, fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
+import { catalogueLabeller } from "./labels.ts";
 import { bundleOf, changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { ayahOf, conflicts, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
@@ -315,7 +316,10 @@ async function draw() {
     const tl = performance.now();
     const natural = fitSel.value === "natural";
     const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem);
-    for (const r of rs) r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+    for (const r of rs) {
+      const cat = catalogues.get(r.rawi) ?? await loadCat(r.rawi);
+      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+    }
     const tp = performance.now();
     current = rs;
     paint();

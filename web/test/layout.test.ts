@@ -26,7 +26,7 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
       if (it.t !== "word") continue;
       words++;
       assert.ok((bySlot.get(it.slot) ?? 0) > 0, `${v.rawi} p${v.page} ${it.slot} has no glyphs`);
-      // schema 2: the ranges as drawn (the pause sign back in the text), the indices the pieces carry
+      // schema 2-3: the ranges as drawn (the pause and sajdah signs back in the text), the indices the pieces carry
       for (const m of drawnItem(it).marks ?? []) {
         for (const [a, b] of m.cp) {
           ranges++;
@@ -55,8 +55,9 @@ test("rules that differ and aren't placed get a bar; farsh words a dashed bar; m
     assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
     const off = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
-    // with marks off only line numbers and sūrah-header bands remain
-    assert.equal(off.decorations.filter((d) => d.kind !== "frame" && (d.kind !== "label" || d.size !== SLICE_STYLE.lineNumbers!.size)).length, 0);
+    // with marks off only line numbers, sūrah headers (frames, ground, lozenges) and the print's sajdah lines remain
+    const headerDeco = (d: (typeof off.decorations)[number]) => d.kind === "frame" || d.kind === "poly" || (d.kind === "rect" && d.colour === SLICE_STYLE.header.ground);
+    assert.equal(off.decorations.filter((d) => !headerDeco(d) && d.kind !== "rule" && (d.kind !== "label" || d.size !== SLICE_STYLE.lineNumbers!.size)).length, 0);
     assert.ok(off.glyphs.every((g) => g.colour === SLICE_STYLE.ink && g.rule === undefined));
     assert.equal(off.glyphs.length, dl.glyphs.length);
   }
@@ -68,10 +69,11 @@ test("line natural widths equal render/slice.py's (Ḥafṣ, Warsh, al-Sūsī, p
   const sp = shaper.shapeWord(" ").advance;
   for (const rawi of ["hafs", "warsh", "susi"]) {
     const v = loadView(rawi, 19);
-    const got = v.lines.map((l) => naturalWidth(lineRuns(shaper, l), sp));
+    // render/slice.py draws no ḥizb sign (schema 3's "hizb" items): measured without them
+    const got = v.lines.map((l) => naturalWidth(lineRuns(shaper, l).filter((r) => r.kind !== "hizb"), sp));
     assert.deepEqual(got.map((w) => Math.round(w * 1000) / 1000), m.widths[rawi], rawi);
     const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
-    assert.deepEqual(dl.lines.map((l) => l.naturalWidth), got);
+    assert.deepEqual(dl.lines.map((l) => l.naturalWidth), v.lines.map((l) => naturalWidth(lineRuns(shaper, l), sp)));
   }
   t.diagnostic("widths_all_p019.json carries only ratios (max/min/over_widest_hafs per rāwī), not widths: not compared");
 });
@@ -109,9 +111,9 @@ test("SVG paints every glyph", () => {
   assert.equal(svg.split("<use ").length - 1, drawn);
 });
 
-test("schema 2, the font block matches the font the shaper has", () => {
+test("schema 3, the font block matches the font the shaper has", () => {
   for (const v of views) {
-    assert.equal(v.schema, 2, `${v.rawi} p${v.page}`);
+    assert.equal(v.schema, 3, `${v.rawi} p${v.page}`);
     assert.equal(v.font.sha256, shaper.config.sha256, `${v.rawi} p${v.page} font`);
     const map = Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
       [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));
@@ -130,8 +132,11 @@ test("āyah ends are drawn from the view's text; every line type is laid out", (
       assert.match(it.text, /^\u06dd[\u0660-\u0669]+$/u);
       assert.equal(it.text.slice(1), String(it.n).replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + +d)));
     }
+    // a header: two frames (outer, inner), its ground and two lozenges
     const frames = dl.decorations.filter((d) => d.kind === "frame").length;
-    assert.equal(frames, v.lines.filter((l) => l.type === "surah_header").length, `${v.rawi} p${v.page} header bands`);
+    const nh = v.lines.filter((l) => l.type === "surah_header").length;
+    assert.equal(frames, 2 * nh, `${v.rawi} p${v.page} header frames`);
+    assert.equal(dl.decorations.filter((d) => d.kind === "poly").length, 2 * nh, `${v.rawi} p${v.page} header lozenges`);
   }
   t.diagnostic(JSON.stringify(kinds));
 });
@@ -160,4 +165,37 @@ test("verseOf: a word's verse in the view's own numbering (the next āyah end of
       for (const it of items(v)) if (it.t === "word" && !it.added) assert.equal(verseOf(v, it.slot), +it.slot.split(":")[1], `${v.rawi} p${v.page} ${it.slot}`);
     }
   }
+});
+
+test("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, one sajdah line per run of overline words", (t) => {
+  let hizb = 0, sajdah = 0, rules = 0, overWords = 0;
+  for (const v of views) {
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
+    let want = 0;
+    for (const ln of textLines(v)) {
+      let inRun = false;
+      ln.items.forEach((it, k) => {
+        if (it.t === "hizb") {
+          hizb++;
+          const nx = ln.items[k + 1];
+          assert.ok(nx && nx.slot.replace(/[a-h]$/u, "") === it.slot, `${v.rawi} p${v.page} ḥizb ${it.slot} before its word`);
+        }
+        if (it.t !== "word") return;
+        if (it.sajdah !== undefined) {
+          sajdah++;
+          assert.ok(Array.from(drawnItem(it).text ?? drawnItem(it).hafs ?? "").includes("\u06e9"), `${v.rawi} ${it.slot}`);
+        }
+        if (it.overline) { overWords++; if (!inRun) want++; }
+        inRun = !!it.overline;
+      });
+    }
+    const got = dl.decorations.filter((d) => d.kind === "rule");
+    rules += got.length;
+    assert.equal(got.length, want, `${v.rawi} p${v.page} sajdah lines`);
+    for (const d of got) if (d.kind === "rule") assert.ok(d.x2 > d.x1 && d.y > 0);
+    const sign = shaper.glyphOf(0x06de);
+    assert.ok(sign, "the font has a ḥizb sign glyph");
+  }
+  t.diagnostic(`${hizb} ḥizb items, ${sajdah} sajdah signs, ${overWords} overline words in ${rules} lines`);
+  assert.ok(hizb > 0 && sajdah > 0 && rules > 0);
 });

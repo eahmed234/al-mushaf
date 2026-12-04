@@ -23,6 +23,9 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
   const defs = new Map<number, string>();
   if (opt.background !== null) out.push(`<rect width="100%" height="100%" fill="${opt.background ?? "#ffffff"}"/>`);
   if (opt.extra) out.push(opt.extra);
+  for (const d of dl.decorations) {
+    if (d.kind === "rect" && d.under) out.push(`<rect x="${n(d.x)}" y="${n(d.y)}" width="${n(d.w)}" height="${n(d.h)}" fill="${d.colour}"/>`);
+  }
   for (const g of dl.glyphs) {
     const d = src.glyphPath(g.g);
     if (!d) continue;
@@ -35,12 +38,18 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
     }
   }
   for (const d of dl.decorations) {
+    if (d.kind === "rect" && d.under) continue;
     if (d.kind === "bar") {
       out.push(`<line x1="${n(d.x1)}" x2="${n(d.x2)}" y1="${n(d.y)}" y2="${n(d.y)}" stroke="${d.colour}" stroke-width="${d.width}"` +
         (d.dash ? ` stroke-dasharray="${d.dash.join(",")}"` : "") + "/>");
     } else if (d.kind === "label") {
       out.push(`<text x="${n(d.x)}" y="${n(d.y)}" font-family="${d.font}" font-size="${d.size}" fill="${d.colour}"` +
         (d.anchor !== "start" ? ` text-anchor="${d.anchor}"` : "") + `>${esc(d.text)}</text>`);
+    } else if (d.kind === "poly") {
+      out.push(`<polygon points="${d.points.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" fill="${d.fill ?? "none"}"` +
+        (d.stroke ? ` stroke="${d.stroke}" stroke-width="${d.width}"` : "") + "/>");
+    } else if (d.kind === "rule") {
+      out.push(`<line x1="${n(d.x1)}" x2="${n(d.x2)}" y1="${n(d.y)}" y2="${n(d.y)}" stroke="${d.colour}" stroke-width="${n(d.width)}"/>`);
     } else if (d.kind === "frame") {
       out.push(`<rect x="${n(d.x)}" y="${n(d.y)}" width="${n(d.w)}" height="${n(d.h)}" fill="none" stroke="${d.colour}" stroke-width="${d.width}"/>`);
     } else {
@@ -55,7 +64,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
 /** The subset of CanvasRenderingContext2D the painter uses. */
 type Ctx = Pick<CanvasRenderingContext2D,
   "save" | "restore" | "setTransform" | "transform" | "fill" | "fillStyle" | "fillRect" | "fillText" | "font" | "textAlign" |
-  "beginPath" | "moveTo" | "lineTo" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash" | "strokeRect">;
+  "beginPath" | "moveTo" | "lineTo" | "closePath" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash" | "strokeRect">;
 
 const path2d = new WeakMap<GlyphSource, Map<number, Path2D>>();
 
@@ -79,6 +88,9 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, dl.width, dl.height);
   }
+  for (const d of dl.decorations) {
+    if (d.kind === "rect" && d.under) { ctx.fillStyle = d.colour; ctx.fillRect(d.x, d.y, d.w, d.h); }
+  }
   for (const g of dl.glyphs) {
     const p = glyphPath2D(src, g.g);
     if (!p) continue;
@@ -89,6 +101,7 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
     ctx.restore();
   }
   for (const d of dl.decorations) {
+    if (d.kind === "rect" && d.under) continue;
     if (d.kind === "bar") {
       ctx.beginPath();
       ctx.strokeStyle = d.colour;
@@ -102,6 +115,20 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
       ctx.font = `${d.size}px ${d.font}`;
       ctx.textAlign = d.anchor === "middle" ? "center" : d.anchor === "end" ? "right" : "left";
       ctx.fillText(d.text, d.x, d.y);
+    } else if (d.kind === "poly") {
+      ctx.beginPath();
+      d.points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      if (d.fill) { ctx.fillStyle = d.fill; ctx.fill(); }
+      if (d.stroke) { ctx.strokeStyle = d.stroke; ctx.lineWidth = d.width; ctx.setLineDash([]); ctx.stroke(); }
+    } else if (d.kind === "rule") {
+      ctx.beginPath();
+      ctx.strokeStyle = d.colour;
+      ctx.lineWidth = d.width;
+      ctx.setLineDash([]);
+      ctx.moveTo(d.x1, d.y);
+      ctx.lineTo(d.x2, d.y);
+      ctx.stroke();
     } else if (d.kind === "frame") {
       ctx.strokeStyle = d.colour;
       ctx.lineWidth = d.width;

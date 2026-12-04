@@ -1,4 +1,4 @@
-"""The page view (render/page.py, schema 2): a reshaping of the API's output that a renderer with no qirāʾāt draws.
+"""The page view (render/page.py, schema 3): a reshaping of the API's output that a renderer with no qirāʾāt draws.
 
 Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
 theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
@@ -133,8 +133,8 @@ class PageView(unittest.TestCase):
             self.assertEqual(P.dumps(v), P.dumps(again))
             self.assertEqual(json.loads(P.dumps(v)), v)
             self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "font",
-                                       "lines", "rules", "notes"])
-            self.assertEqual(v["schema"], 2)
+                                       "signs", "lines", "rules", "notes"])
+            self.assertEqual(v["schema"], 3)
 
     def test_bars_are_the_rules_that_differ_and_placed_no_letter(self):
         for r, v in self.v.items():
@@ -260,16 +260,48 @@ class RealPages(unittest.TestCase):
                 self.assertIn("\u06ec", seg)
         self.assertFalse([it for it in word_items(P.page_view(self.m, "hafs", 19)) if "dot" in it])
 
+    def test_schema_3_signs(self):
+        """Ḥizb items before the print's words, the sajdah sign out of `text` at the print's places only, `overline` on
+        the print's words; drawn back, Ḥafṣ's words are the API's texts (sajdah page 176, 7:206:11; ḥizb page 5)."""
+        from render import marks
+        for r, page in (("hafs", 176), ("hafs", 5), ("warsh", 176), ("warsh", 5), ("qalun", 341), ("hafs", 341)):
+            lines = P.page_lines(page)
+            v = P.view(self.m, r, lines, page=page)
+            sig = marks.signs(r)
+            self.assertEqual(v["signs"], marks.source(r))
+            api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
+            on_page = {b for ln in P.text_words(lines) for b in ln}
+            self.assertEqual({it["slot"] for it in items(v) if it["t"] == "hizb"}, sig["hizb"] & on_page, (r, page))
+            for ln in v["lines"]:
+                its = ln.get("items", [])
+                for k, it in enumerate(its):
+                    if it["t"] == "hizb":
+                        self.assertEqual(it["text"], "\u06de")
+                        self.assertEqual(P.base(its[k + 1]["slot"]), it["slot"])   # before its word
+                    if it["t"] != "word":
+                        continue
+                    self.assertNotIn("\u06e9", it["text"] or "")
+                    self.assertNotIn("\u06e9", it.get("hafs") or "")
+                    self.assertEqual("sajdah" in it, it["slot"] in sig["sajdah"], (r, it["slot"]))
+                    self.assertEqual(it.get("overline", False), it["slot"] in sig["overline"], (r, it["slot"]))
+                    if r == "hafs":
+                        self.assertEqual(P.drawn(it), api_text[it["slot"]])
+        # Warsh: no sajdah at Ḥafṣ's 22:77:11 (page 341), his own at 41:37:19; Ḥafṣ the other way
+        self.assertNotIn("22:77:11", marks.signs("warsh")["sajdah"])
+        self.assertIn("41:37:19", marks.signs("warsh")["sajdah"])
+        self.assertNotIn("41:37:19", marks.signs("hafs")["sajdah"])
+        self.assertEqual(marks.source("khallad"), {"file": marks.source("hafs")["file"], "own": False})
+
     def test_schema_2_pause_signs_out_of_text(self):
         """No pause sign (U+06D6-06DB) in a word's `text` or `hafs`; `pause.at` lies in the drawn text; drawn back, the
         text is the API's and the marks cover the clusters Rule.at named (al-Bazzī p2: a ṣilah letter after the sign)."""
-        self.assertEqual(P.SCHEMA, 2)
+        self.assertEqual(P.SCHEMA, 3)
         self.assertEqual(P.PAUSE_SIGNS, frozenset(chr(c) for c in range(0x06D6, 0x06DC)))
         seen = after = 0
         for r, page in (("hafs", 3), ("warsh", 19), ("bazzi", 2), ("khallad", 32)):
             lines = P.page_lines(page)
             v = P.view(self.m, r, lines, page=page)
-            self.assertEqual(v["schema"], 2)
+            self.assertEqual(v["schema"], 3)
             api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
             for it in items(v):
                 for f in ("text", "hafs"):
@@ -313,7 +345,7 @@ class Shaping(unittest.TestCase):
         v = {r: P.view(self.m, r, lines, page=106) for r in ("hafs", "warsh")}
         d = P.shape_dump(v)
         self.assertEqual(P.dumps(d["warsh"]), P.dumps(P.shape_dump(v)["warsh"]))
-        texts = {P.drawn(i) for i in word_items(v["warsh"])} | {i["text"] for i in items(v["warsh"]) if i["t"] == "ayah"}
+        texts = {P.drawn(i) for i in word_items(v["warsh"])} | {i["text"] for i in items(v["warsh"]) if i["t"] in ("ayah", "hizb")}
         texts |= set(v["warsh"]["lines"][6]["text"].split(" "))
         self.assertEqual({w["text"] for w in d["warsh"]["words"]}, texts)
         for w in d["warsh"]["words"]:
