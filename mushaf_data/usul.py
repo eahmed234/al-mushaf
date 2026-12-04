@@ -17,8 +17,8 @@ Categories that change the written text (the ones a text comparison can check):
                 lam and the hamza is dropped (a maddah on it stays: that is a badal madd).
   idgham_kabir  a word ending in the letter the next word starts with: none, or the first
                 loses its vowel and the second takes a shadda.
-  sakt_huruf    the separate letters of a muqatta'ah (الٓمٓ): none, or a small sin (U+06DC) after
-                each letter but the last.
+  sakt_huruf    the separate letters of a sūrah's opening (الٓمٓ، طه، صٓ): none, or a small sin (U+06DC)
+                on every letter (idah 188).
 
 Categories that leave the text alone (length, pause, tone) are listed in FEATURE_ONLY; Day 3
 reads them from the row labels.
@@ -171,7 +171,8 @@ def _yaqub_ha(cls: list[str]) -> int | None:
         if k < 1 or cls[k][0] != "\u0647" or KASRA not in cls[k]:
             continue
         rest = cls[k + 1:]
-        plural = len(rest) == 1 and rest[0][0] == "\u0645" and SUKUN in rest[0]
+        # (the mīm sākin, or bare: Ḥafṣ's text writes no sukūn on it before a bāʾ or a mīm, عَلَيۡهِم بِ، عَلَيۡهِم مِّنَ; thaw 2026-12-04)
+        plural = len(rest) == 1 and rest[0][0] == "\u0645" and (SUKUN in rest[0] or not set(rest[0][1:]) & VOWELS)
         fem = len(rest) == 1 and rest[0][0] == "\u0646" and SHADDA in rest[0]
         dual = len(rest) == 2 and rest[0][0] == "\u0645" and FATHA in rest[0] and rest[1][0] == "\u0627"
         y = cls[k - 1]
@@ -549,12 +550,15 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             if DAMMA in last and nw.startswith("\u0671") and (yaa or KASRA in cls[-3]):
                 out.append(Occ("ha_jam_sakin_yaa" if yaa else "ha_jam_sakin_kasra", wid, nid))
                 out.append(Occ("mim_jam_sakin", wid, nid))
-            elif SUKUN in last and not nw.startswith("\u0671") and SUKUN in cls[-3] and cls[-3][0] == "\u064a" \
+            elif (SUKUN in last or not set(last[1:]) & VOWELS) and not nw.startswith("\u0671") and SUKUN in cls[-3] and cls[-3][0] == "\u064a" \
                     and HA_YAA.match(_plain(w)):
                 out.append(Occ("ha_jam_yaa", wid, nid))
         # Yaʿqūb's hāʾ (idah 54-55): the hāʾ of a plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا) pronoun after a
-        # sākin yāʾ, before a mutaḥarrik; not the three words (their own case), not before a hamzat waṣl (cases 3, 4)
-        if _yaqub_ha(cls) is not None and not HA_YAA.match(_plain(w)) and not (nw and nw.startswith("\u0671")):
+        # sākin yāʾ, before a mutaḥarrik; not the three words (their own case), not the plural before a hamzat waṣl (cases 3, 4). The
+        # dual and the feminine plural keep it before a hamzat waṣl (عَلَيۡهِمَا ٱدۡخُلُواْ 5:23): idah 55 «بضم كل هاء ضمير مثنى إذا كانت
+        # بعد الياء الساكنة», no condition on what follows, and no case of the mīm's takes it (thaw 2026-12-04)
+        if (k := _yaqub_ha(cls)) is not None and not HA_YAA.match(_plain(w)) \
+                and not (nw and nw.startswith("\u0671") and cls[k + 1][0] == "\u0645" and len(cls) == k + 2):
             out.append(Occ("ha_jam_yaqub", wid, nid))
         # iltiqāʾ al-sākinayn: the final sākin before a hamzat waṣl that opens with ḍamm
         if nw and (ik := _iltiqa(cls, nw)):
@@ -620,8 +624,11 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
                 out.append(Occ(kind, wid, nid))
         if _word_pair(wid, cls) is not None:
             out.append(Occ("idgham_kabir_word", wid, nid))
-        # separate letters of a muqatta'ah: every letter carries a maddah or is a bare alif
-        if len(cls) >= 2 and all(MADDAH in c or c == "ا" for c in cls) and wid.endswith(":1:1"):
+        # the letters of a sūrah's opening (الٓمٓ، طه، يسٓ، صٓ، حمٓ، عٓسٓقٓ …): an āyah's first word written with no vowel, sukūn,
+        # shaddah or dagger alif, the letters read by their names (the Ḥafṣ text has exactly the twenty-nine openings and عٓسٓقٓ
+        # 42:2 so; idah 188: a single letter too, «سواء كانت على حرف واحد، نحو ق، ص»). Was: every letter with a maddah or a bare
+        # alif, which left out الر، المر، كهيعص، طه، طسم، طس، يس، حم، عسق، ص، ق، ن (thaw 2026-12-04, usul_problems sakt_huruf_openings)
+        if wid.endswith(":1") and not any(set(c[1:]) & (VOWELS | {SUKUN, "\u0652", SHADDA, DAGGER}) for c in cls):
             out.append(Occ("sakt_huruf", wid, nid))
         # badal: a hamza followed by a madd (أٓ, or ءَا)
         for k, c in enumerate(cls):
@@ -738,9 +745,12 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
         if nw and nw[0] in "\u0623\u0625\u0621\u0622" and (SUKUN in last or set(last[1:]) & TANWIN) and \
                 last[0] not in "\u0627\u0649":
             out.append(Occ("sakt_mafsul", wid, nid))
-        # muttasil: maddah on a madd letter followed by a hamza in the same word
+        # muttasil: maddah on a madd letter followed by a hamza in the same word; not the alif of the vocative yāʾ or the hāʾ of
+        # tanbīh, which is munfaṣil only (above; wafi 73 «يا أيها» its example of the munfaṣil; budur 28 «لأنه مد منفصل», budur 65
+        # هأنتم «على مراتبهم فى المنفصل»; Eisa 2026-12-04): هَٰٓؤُلَآءِ keeps the muttaṣil of its last alif (budur 28 «مده من قبيل المتصل»)
+        inner = _inner_munfasil(cls)
         for k in range(len(cls) - 1):
-            if MADDAH in cls[k] and cls[k + 1][0] in "ءئؤأ":
+            if k != inner and MADDAH in cls[k] and cls[k + 1][0] in "ءئؤأ":
                 out.append(Occ("muttasil", wid, nid))
                 break
     return out
@@ -758,6 +768,9 @@ WUJUH = {
     # the plural pronoun's hāʾ and mīm (data/usul/ha_mim_jam.yaml; its cases 0, 1, 4, 5 and 3)
     "ha_jam_yaa": ["kasr_ha", "damm_ha"],
     "ha_jam_yaqub": ["kasr_ha", "damm_ha"],
+    # Ruways' hāʾ after a yāʾ dropped for the jazm or the imperative (idah 56: the fifteen places, ha_mim_jam's listed entry; not
+    # «يولهم» 8:16), before a mutaḥarrik or at a stop («وصلا ووقفا»); before a hamzat waṣl it is ha_jam_sakin_kasra's (thaw 2026-12-04)
+    "ha_jam_dropped": ["kasr_ha", "damm_ha"],
     "ha_jam_sakin_yaa": ["kasr_ha", "damm_ha"],
     "ha_jam_sakin_kasra": ["kasr_ha", "damm_ha"],
     "mim_jam_sakin": ["damm_mim", "kasr_mim", "itbaa"],
@@ -971,7 +984,7 @@ def _step(text: dict[str, str], wid: str, prev: str | None, occs: list[Occ], cho
                 if ncl[0][0] == "\u0645" and SHADDA in ncl[0]:
                     ncl[0] = ncl[0].replace(SHADDA, "")
                     text[o.nxt] = "".join(ncl)
-        elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra") and wj == "damm_ha":
+        elif o.cat in ("ha_jam_yaa", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra", "ha_jam_dropped") and wj == "damm_ha":
             k = _plural_ha(cls)
             cls[k] = cls[k].replace(KASRA, DAMMA)
         elif o.cat == "ha_jam_yaqub" and wj == "damm_ha":
@@ -1185,12 +1198,21 @@ def _step(text: dict[str, str], wid: str, prev: str | None, occs: list[Occ], cho
         elif o.cat.startswith("imala_") and wj in ("taqlil", "imala"):
             cls = _imala(base_cat, cls, o.at)
         elif o.cat == "sakt_huruf" and wj == "sakt":
-            cls = [c + SMALL_SIN if k < len(cls) - 1 else c for k, c in enumerate(cls)]
+            # a small sīn on every letter, the last too (idah 188 «بالسكت على كل حرف منها»; budur 16 «فيسكت على ألف، وعلى لام، وعلى
+            # ميم», budur 114 on the ṣād of المص, budur 197 on the five of كهيعص): after the letter's own marks (over its maddah, as
+            # the Abū Jaʿfar print draws it, p. 2), before a pause sign (الٓرۚ)
+            cls = [_with_sakt(c) if _core(c) else c for c in cls]
             if o.nxt and text.get(o.nxt, "").startswith("\u0671"):
                 # Abū Jaʿfar's sakt on الٓمٓ before ٱللَّهُ (3:1-2): «يترتب عليه إثبات همزة الوصل حالة الوصل» (budur 58): the name's
                 # hamzat al-waṣl pronounced, written as a hamzah with its fatḥah (and the mīm stays sākin, its madd ishbāʿ only)
                 text[o.nxt] = "\u0623\u064e" + text[o.nxt][1:]
     text[wid] = "".join(cls)
+
+
+def _with_sakt(c: str) -> str:
+    """The cluster `c` with the sakt's small sīn after its letter and marks, before any pause sign."""
+    k = next((i for i, m in enumerate(c) if i and m in PAUSE), len(c))
+    return c[:k] + SMALL_SIN + c[k:]
 
 
 def _madd_lazim_across(words: list[tuple[str, str]], text: dict[str, str]) -> None:

@@ -1266,6 +1266,50 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
+## Thaw of 2026-12-04: sakt on the openings, Yaʿqūb's hāʾ, the yāʾ of tanbīh (Eisa's approval)
+
+Eisa read the live site on 2026-12-04 and approved one thaw for three engine faults; uncommitted, for the audit. Each is an
+entry of `data/usul_problems.yaml` (sakt_huruf_openings, ha_jam_yaqub_misses, ya_tanbih_muttasil; with the orchestrator's
+go-ahead, Ḥamzah's ha_jam_hamzah_bare_mim and ha_jam_hamzah_dual). Proof: `build/thaw_1204/` (`before.json.gz` from a clean
+copy of 5672006, `after.json.gz`, every rāwī's text and rules per slot over 114 sūrahs, `tools/thaw_diff.py`; `diff.md`: every
+changed slot in one of the thaw's groups, other 0; `hamzah.md`: every changed slot of Khalaf and Khallād).
+
+- **Sakt** (idah 188; budur 16, 114, 142, 168, 197, 201, 234, 239, 264, 271, 278, 285, 325): the detector now takes the thirty
+  unvowelled āyah-first words (was: only الم، المص); the small sīn on every letter, the last too, before a pause sign. The
+  font does not anchor U+06DC over a maddah or a bare letter; `web/src/layout.ts` `pieces` sets it over the letter (`SAKT`,
+  0.75 size), as the Abū Jaʿfar print draws it (`build/print_sheets/ibn_wardan_p*.png`). Eisa found the first drawing
+  (p235) too cluttered: each sīn now stands centred over its own letter at 0.7 size, 45 units above its marks, 90 clear
+  of any other letter's sign and 120 of the pause sign (set to the left, level with the highest sīn, as the print has
+  it); where two would come closer the join gets a tatweel, or an unjoined letter 40 units of space. Checked on every
+  opening shape, also on lines justified 1,500 units tighter (x-scale down to 0.85): `build/print_sheets/sakt_openings.png`,
+  `sakt_openings_tight.png` (`tools/sakt_sheet.py`); `web/test/sakt_sign.test.ts` fails on two signs overlapping. 60 slots of Abū Jaʿfar's change;
+  the 18 others get the rule with `none` at 23 openings, text unchanged.
+- **Yaʿqūb's hāʾ** (idah 54-60, wafi 51): a mīm with no sukūn sign (before a bāʾ or mīm) is sākin; the dual and the
+  feminine plural keep ha_jam_yaqub before a hamzat waṣl; Ruways' fifteen dropped-yāʾ places pinned (`pipeline/anchor.py`)
+  and read by the new `ha_jam_dropped`. Text: Ruways 76, Rawḥ 64 slots (Rawḥ 12 more rule-only: kasr at the fifteen); none
+  left with a kasrah after a sākin yāʾ in 114 sūrahs.
+- **Ḥamzah's عليهم، إليهم، لديهم** (wafi 51; the orchestrator's go-ahead the same day; its own entry, ha_jam_hamzah_bare_mim): the
+  same bare-mīm cause in ha_jam_yaa. Khalaf and Khallād 47 slots each (42 عليهم, 5 إليهم), all kasr → ḍamm; every slot of theirs
+  that changed is in `build/thaw_1204/hamzah.md` (`tools/thaw_diff.py list`), nothing else moves for them but the thaw's
+  rule-only rows. The other sixteen, Khalaf al-ʿĀshir included (kasr before a mutaḥarrik, idah 54), get the rule with kasr,
+  text unchanged. Print: `build/print_sheets/khalaf_an_hamzah_p013.png`, 2:85 عَلَيۡهُم as in the Ḥamzah book.
+- **Ḥamzah's dual عليهما reads kasr** (the orchestrator's audit; ha_jam_hamzah_dual, fixed): wafi 51 names the plural only, and the
+  Ḥamzah print leaves عَلَيۡهِمَا plain (p111, 5:23 line 14; p36, 2:229 and 2:230). The listed entry «عليهم، إليهم، لديهم» had been
+  anchored by skeleton, which drops the dual's alif, at all eight duals (Ḥamzah ḍamm at seven before the thaw; 5:23:8 too once it
+  became an occurrence) and at seven other words (وليهم، أولىهم …, no rule there). `pipeline.anchor` now pins it to the Ḥafṣ
+  word (`word_re`): 279 → 264 places. Khalaf and Khallād: seven slots each ḍamm → kasr (diff group 5), 5:23:8 kasr as before;
+  Ruways and Rawḥ keep ḍamm by ha_jam_yaqub. The feminine plural عليهن، إليهن (14 places) was kasr for Ḥamzah before and after,
+  as the print has it (p36, 2:228).
+- **Yāʾ of tanbīh** (wafi 73, budur 28, 65; Eisa): the muttaṣil detector skips the vocative's and tanbīh's alif; 3,639
+  slots lose the rule, no text changes.
+- **Checks** (logs in `build/thaw_1204/`): `tools/test.py` 457 tests, 44 modules, OK (`tests/test_thaw_1204.py` 14: 13 fail
+  on the clean base); `checks.api --surah 1-15` 272,894 / 273,140 agree, explained 246, open 0 (unchanged); `checks.usul_debt`
+  open 0; guard 1 over 1-15: words changed, text 110 and rules only 2,645, every one in diff.md's groups; guard 2: two ha_mim_jam
+  entries changed («فتاتهم …», idah 56-57; «عليهم، إليهم، لديهم», wafi 51-52); `checks.usul_listed` open 592 pairs in 44 entries →
+  371 in 43, all in ha_mim_jam (229 → 8; the same run on the clean base for the before; the 8: أيديهن 12:31, 12:50 for Yaʿqūb, where
+  the yāʾ moves and the hāʾ is already ḍamm, and 76:21:1 عاليهم for all four, to reread when sūrah 76's farsh is built); packs rebuilt, `render.pack prove`
+  16,908 cases, 1,732 refused, 0 failures; `npm test` 55, `npm run typecheck` clean.
+
 ## Upper half: print sheets, farsh marks, letter joins (2026-12-04)
 
 Eisa read the live site on 2026-12-04; this session took the rendering faults. Uncommitted, not deployed.

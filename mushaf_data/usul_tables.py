@@ -42,7 +42,7 @@ ENGINE_ONLY = {"madd_lazim_haraka": ("madd_lazim", 3), "imala_fawatih_ra": ("ima
                "imala_raa_pronoun": ("imala", "رأى with an attached pronoun"),
                "imala_tawrah": ("imala", 13), "idgham_saghir_word": ("idgham_saghir", 19), "silah_ha_listed": ("silah_ha", 0), "hamzatayn_listed": ("hamzatayn", 0),
                "hamz_mufrad_fa_damm": ("hamz_mufrad", 0), "hamz_mufrad_listed": ("hamz_mufrad", 0),  # the named words' case; its listed entry gives every rāwī at each place
-               "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1),
+               "idgham_kabir_mim": ("idgham_kabir", 4), "idgham_kabir_word": ("idgham_kabir", 3), "naql_word": ("naql", 0), "ha_jam_yaa": ("ha_mim_jam", 0), "ha_jam_yaqub": ("ha_mim_jam", 1), "ha_jam_dropped": ("ha_mim_jam", 1),
                "ha_jam_sakin_yaa": ("ha_mim_jam", 4), "ha_jam_sakin_kasra": ("ha_mim_jam", 5), "mim_jam_sakin": ("ha_mim_jam", 3),
                **{c: ("ya_idafa", k) for k, c in enumerate(YA_IDAFA)},
                **{c: ("iltiqa_sakinayn", k) for k, c in enumerate(ILTIQA)},
@@ -340,6 +340,27 @@ def _hamzatayn_listed_places() -> set[str]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _ha_dropped_places() -> set[str]:
+    """The places of ha_mim_jam's listed entries whose plural hāʾ follows a kasrah, not a yāʾ: the words whose yāʾ the jazm or the
+    imperative dropped (idah 56: Ruways' fifteen), an occurrence of `ha_jam_dropped` (thaw 2026-12-04: they had been
+    placed and never read before a mutaḥarrik, usul_problems ha_jam_yaqub_misses)."""
+    from .spine import words
+    from .text import clusters
+    from .usul import KASRA, _core
+    w = words()
+    out = set()
+    for e in tables()["ha_mim_jam"].get("listed") or []:
+        if "damm_ha" not in ((e.get("ruwat") or {}).get("ruways") or []):
+            continue  # (يولهم 8:16, idah 56's exception: kasr for all, as the case reads it: no occurrence)
+        for p in e.get("places") or []:
+            cls = [c for c in (_core(c) for c in clusters(w.get(p, ""))) if c]
+            if len(cls) >= 3 and cls[-1][0] == "\u0645" and cls[-2][0] == "\u0647" and KASRA in cls[-2] and KASRA in cls[-3] \
+                    and cls[-3][0] != "\u064a":
+                out.add(p)
+    return out
+
+
 def listed_cats(slot: str) -> list[str]:
     """The engine categories of the yāʾ al-iḍāfah places the table lists at the slot. The yāʾāt
     have no detector (a pronoun's yāʾ is told from another's by the book's lists, not by letters),
@@ -352,4 +373,5 @@ def listed_cats(slot: str) -> list[str]:
         (["imala_listed"] if slot in _imala_listed_places() else []) + \
         (["hamzatayn_listed"] if slot in _hamzatayn_listed_places() else []) + \
         (["hadhf_damm"] if slot in _hadhf_damm_places() else []) + \
+        (["ha_jam_dropped"] if slot in _ha_dropped_places() else []) + \
         (["badal"] if slot in _badal_listed_places() else [])

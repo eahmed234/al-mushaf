@@ -14,12 +14,12 @@ Numbers are as recorded in the log; none was re-run for this file.
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | sūrahs 1-15 (`data/farsh_books/001-015.yaml`, `data/farsh_text`) | 2026-12-03 (batch 4, daba7b6) | `ls data/farsh_books` |
-| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed | 2026-12-02 (cc10dfa, 95fbd07) | `python3 -m pipeline.usul_freeze` |
+| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) uncommitted | 2026-12-04 | `python3 -m pipeline.usul_freeze` |
 | KFGQPC, 1-15 | 272,894 / 273,140 words agree, open 0 | 2026-12-04 (re-run after the farsh text fixes; unchanged) | `python3 -m checks.api --surah $(seq 1 15)` |
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
-| Listed entries | 592 open pairs in 44 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-02/03 | `python3 -m checks.usul_listed` |
+| Listed entries | 371 open pairs in 43 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-04 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 443: 442 OK; test_ruku_marks fails on the render session's schema 5 (uncommitted) | 2026-12-04 | `python3 tools/test.py` |
+| Tests | 457 OK (44 modules); web `npm test` 55, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
 | Uṣūl problems | 4 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -33,7 +33,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
-  equal the engine; `npm test` 48 (as recorded 2026-12-03).
+  equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 55.
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
   and 5, the rukūʿ marks and the justification changes are logged **not deployed** (al-mushaf.pages.dev,
@@ -43,8 +43,13 @@ Numbers are as recorded in the log; none was re-run for this file.
 
 Uncommitted (2026-12-04, for the audit): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
 
+- **Thaw of 2026-12-04** (Eisa's approval), uncommitted for the audit: Abū Jaʿfar's sakt on all thirty openings, every letter
+  (idah 188), and the sīn drawn over its own letter with clear air, joins lengthened rather than signs stacked (`web/src/layout.ts` `SAKT`; Eisa's "too cluttered"; `build/print_sheets/sakt_openings.png`); Yaʿqūb's hāʾ (idah 54-60: bare mīm, the dual
+  before a waṣl, Ruways' fifteen dropped-yāʾ places), the same bare-mīm cause fixed for Ḥamzah's three words (wafi 51; its own entry and `build/thaw_1204/hamzah.md`), and his dual عليهما back to kasr (`ha_jam_hamzah_dual`, fixed); the
+  yāʾ / hāʾ of tanbīh munfaṣil only. Before / after of every rāwī over 114 sūrahs: `build/thaw_1204/diff.md` (other 0).
+  Log: "Thaw of 2026-12-04".
 - `data/usul_problems.yaml` open: `jaa_al_ishba_spelling` (wafi 94, waits on Eisa below), `idgham_kabir_list_misses`
-  (12 places; needs al-Budūr's nine list pages read from the PDF images), `usul_listed_open_after_thaw` (592 pairs),
+  (12 places; needs al-Budūr's nine list pages read from the PDF images), `usul_listed_open_after_thaw` (371 pairs),
   `ya_idafa_fussilat_rabbi_on_ila` («إلى ربي إن» stored at 41:50:18, not 41:50:19; fix when sūrah 41 is built).
 - Found by the auditor, not fixed (lower half, needs a thaw): وَزَادَهُۥ 2:247:31 gets no `imala_zad` (the ṣilah's
   small wāw is its own cluster; wafi 150-151); `khallad_sakt_al_waqf` in `data/constraints.yaml` names `waqf_al`,

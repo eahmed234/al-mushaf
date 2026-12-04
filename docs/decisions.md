@@ -64,7 +64,8 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   such words; a dagger alif, a small yāʾ, a small zero, the hamzah on the line or the word's own seat). A full letter
   Ḥafṣ's word lacks (or a letter dropped) only where the rāwī's muṣḥaf differs, each slot listed with its page or
   print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Waits on Eisa). Enforced by
-  `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`.
+  `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed by
+  Eisa on the print sheet the same day.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span. `mushaf_data/api.py`.
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
@@ -165,6 +166,12 @@ Places (Eisa):
   (idah 120-121; budur 151): `EXTRA` rows in `pipeline/farsh_books.py`.
 - 15:49:3 أنّي (audited thaw with Eisa's approval, 2026-12-03): fatḥ for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī,
   al-Sūsī, Ibn Wardān, Ibn Jammāz (wafi 185-187, idah 161-168).
+- **The yāʾ of tanbīh (and the hāʾ of tanbīh) is munfaṣil only** (Eisa, 2026-12-04; wafi 73 «يا أيها» its example of
+  the munfaṣil; budur 28, 65): يَٰٓأَيُّهَا، يَٰٓأَبَتِ، هَٰٓأَنتُمۡ carry no muttaṣil; هَٰٓؤُلَآءِ keeps the muttaṣil of its last
+  alif. Applied in the thaw of 2026-12-04 (`usul_problems` ya_tanbih_muttasil); no text changed.
+- **Abū Jaʿfar's sakt on the openings** (thaw of 2026-12-04, Eisa's approval; idah 188, budur 16 and each opening's
+  place): every one of the twenty-nine openings and عسق, a single letter too, the small sīn on every letter, the
+  last included, drawn over the letter and its maddah (the Abū Jaʿfar print).
 
 ## Rendering
 

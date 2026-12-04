@@ -370,7 +370,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
 | `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`) |
-| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, rukūʿ marks |
+| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, the sakt sīn (`SAKT`, `placeSakt`, `saktFault`: U+06DC the font leaves on the baseline, over a maddah or a bare letter, is set centred over its own letter at 0.7 size, `gap` 45 above the letter's marks, `clear` 90 from any other letter's sign and 120 from the pause sign, which stands to the left level with the highest sīn; where two would come closer the join gets a tatweel, or an unjoined letter `step` 40 of space, never a sign moved off its letter; only where the code point sits, no rule), rukūʿ marks |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` |
 | `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional, from slice.py), bar, overline, header, rukūʿ geometry |
@@ -390,6 +390,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
 | `justify_probe.ts`, `justify_probe_words.ts` | shrink-feature investigation | one-off |
 | `justify_sheets.py`, `ruku_sheets.py` | side-by-side PNG sheets against KFGQPC's page or the rukūʿ scan | one-off report |
+| `sakt_crop.ts` | single words cut from a justified page, zoomed, with `saktFault` on the word as its line's fit shaped it (`--tight UNITS` for a tight line); feeds `tools/sakt_sheet.py` → `build/print_sheets/sakt_openings.png` (the Abū Jaʿfar print above, ours below, every opening shape) | by-eye report |
 
 ### `web/test/` (`npm test`)
 
@@ -399,6 +400,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" |
 | `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing |
+| `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |

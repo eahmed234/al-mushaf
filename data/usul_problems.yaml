@@ -229,6 +229,9 @@
     (the engine's listed occurrences skipped the stop word; Yaʿqūb's and Ibn Kathīr's ruʾūs zawāʾid), and Abū Jaʿfar's tas-hīl of the
     second hamzah in إسرائيل and كأين (idah 112) had been filtered out of the engine's vocabulary (50 places, 1-13 included). Still not
     carried: idah 112's tawassuṭ and qaṣr of the madd before that eased hamzah (no engine category for a madd before an altered hamzah).
+    After the thaw of 2026-12-04: 371 pairs in 43 entries (was 592 in 44); kind (d) fixed (the bare mīm, wafi 51), ha_mim_jam
+    229 → 8 pairs (the «عليهم …» entry pinned to the Ḥafṣ word: ha_jam_hamzah_dual): أيديهن 12:31, 12:50 for Ruways and Rawḥ (the
+    yāʾ moves in Ḥafṣ's text, the hāʾ already ḍamm) and 76:21:1 عاليهم for Ḥamzah's two and Yaʿqūb's two: reread when sūrah 76's farsh is built.
 
 
 - id: ya_idafa_hijr_anni_unplaced
@@ -330,3 +333,121 @@
     API thaw of 2026-12-03: choices() lists `waqf` → the forms of the default reading's stop word where it has more than one; read()
     raises ValueError for a label the stop word as read does not have (another choice that changes the stop word can change its
     forms; the docstring says so). count() now multiplies by them. render/pack.py takes the key from choices().
+
+# --- The thaw of 2026-12-04 (Eisa's approval, 2026-12-04, after his read-through of the live site): three engine faults, each read
+# from its pages; proof in build/thaw_1204/ (before / after of every rāwī over 114 sūrahs, tools/thaw_diff.py).
+
+- id: sakt_huruf_openings
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['2:1:1', '3:1:1', '7:1:1', '10:1:1', '11:1:1', '12:1:1', '13:1:1', '14:1:1', '15:1:1', '19:1:1', '20:1:1', '26:1:1', '27:1:1',
+          '28:1:1', '29:1:1', '30:1:1', '31:1:1', '32:1:1', '36:1:1', '38:1:1', '40:1:1', '41:1:1', '42:1:1', '42:2:1', '43:1:1',
+          '44:1:1', '45:1:1', '46:1:1', '50:1:1', '68:1:1']
+  ruwat: [ibn_wardan, ibn_jammaz]
+  engine: >-
+    usul._detect found an opening only where every letter carried a maddah or was a bare alif, so only الٓمٓ (2, 3, 29-32) and الٓمٓصٓ
+    got sakt_huruf; الر، المر، كهيعص، طه، طسم، طس، يس، ص، حم، عسق، ق، ن got nothing. The transform put the small sīn on every letter but
+    the last.
+  page: >-
+    idah 188: sakt on every letter of the openings for Abū Jaʿfar, «سواء كانت على حرف واحد، نحو ق، ص»; its consequences the iẓhār of a
+    merged letter (طسم، يس والقرآن), of a hidden one (طس تلك) and the hamzat al-waṣl cut at الم الله. al-Budūr names the last letter
+    each time: p16 «فيسكت على ألف، وعلى لام، وعلى ميم», p114 (المص: the ṣād), p142 and p168 (الر, المر: the rāʾ), p197 (كهيعص, five),
+    p201 (طه), p234 (طس), p239 (طسم), p264 (يس), p271 (ص), p278, p288, p291 (حم), p285 (حم عسق, five), p325 (ن). The Abū Jaʿfar print
+    draws a small sīn over every letter, over its maddah (pp. 2, 208, 305, 440).
+  cite: [idah 188, budur 16, budur 114, budur 142, budur 168, budur 197, budur 201, budur 234, budur 239, budur 264, budur 271, budur 285, budur 325]
+  found: "Eisa's read-through of the live site, 2026-12-04 (only الم had the sign, and its drawing was botched)"
+  fix: >-
+    Thaw of 2026-12-04: an āyah's first word written with no vowel, sukūn, shaddah or dagger alif is an opening (the Ḥafṣ spine has
+    exactly the thirty such words); the small sīn goes on every letter, after its marks and before a pause sign. The other rules on
+    these words (imala_fawatih_ra, madd_lazim_haraka, idgham_saghir_word, Abū Jaʿfar's iẓhār already there) are unchanged; the other
+    eighteen ruwāt get the rule with `none` at the 23 openings that lacked it, text unchanged.
+
+- id: ha_jam_yaqub_misses
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['2:85:12', '4:69:10', '5:23:8', '5:66:8', '6:4:2', '7:38:30', '7:169:15', '7:203:3', '9:14:5', '33:68:2']
+  ruwat: [ruways, rawh]
+  engine: >-
+    Three causes. (a) ha_jam_yaa and _yaqub_ha needed a sukūn sign on the plural mīm; Ḥafṣ's text writes none before a bāʾ or a mīm
+    (عَلَيۡهِم بِ، عَلَيۡهِم مِّنَ), so the hāʾ there kept its kasrah: 64 slots of Yaʿqūb's over 114 sūrahs (the same cause for
+    Ḥamzah: ha_jam_hamzah_bare_mim). (b) _yaqub_ha was skipped before every hamzat waṣl, for the mīm's cases; the dual عَلَيۡهِمَا ٱدۡخُلُواْ 5:23:8 has no such case.
+    (c) Ruways' fifteen places after a dropped yāʾ (idah 56) were placed by skeleton (فوقهم، صدقهم … in, ويخزهم 9:14 and ءاتهم 33:68
+    out) and read only before a hamzat waṣl, where ha_jam_sakin_kasra met them: no category read them before a mutaḥarrik.
+  page: >-
+    idah 54-55: Yaʿqūb ḍamms every hāʾ of the plural, feminine plural and dual after a sākin yāʾ, not the singular, not after a moving
+    yāʾ. idah 56: Ruways alone ḍamms it after a yāʾ dropped for the jazm or the imperative, «وصلا ووقفا», in fifteen places named by
+    sūrah and āyah; not «ومن يولهم» 8:16. idah 57: all others kasr there. idah 58-60: before a sākin Yaʿqūb's mīm follows the hāʾ
+    (عليهمُ القتال, بهمِ الأسباب; Rawḥ يغنهمِ الله).
+  cite: [idah 54, idah 55, idah 56, idah 57, idah 58, idah 59, idah 60]
+  found: "Eisa's read-through, 2026-12-04 (158 ḍamm and 21 kasr in 1-15 for both)"
+  fix: >-
+    Thaw of 2026-12-04: (a) a bare mīm counts as sākin in both detectors; (b) the dual and the feminine plural keep ha_jam_yaqub
+    before a hamzat waṣl; (c) pipeline.anchor pins the entry «فتاتهم …» to idah 56's fifteen slots, and the new category
+    `ha_jam_dropped` (ha_mim_jam case 1, the listed entry's wujūh: Ruways ḍamm, Rawḥ, Abū Jaʿfar and Khalaf al-ʿĀshir kasr) reads them
+    before a mutaḥarrik and at a stop. After: no plural, feminine-plural or dual hāʾ after a sākin yāʾ with a kasrah for Ruways or Rawḥ
+    in 114 sūrahs.
+
+- id: ha_jam_hamzah_bare_mim
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['2:85:12', '4:69:10', '5:66:8', '6:6:18']
+  ruwat: [khalaf_an_hamzah, khallad]
+  engine: >-
+    ha_jam_yaa needed a sukūn sign on the plural mīm; Ḥafṣ's text writes none before a bāʾ or a mīm (عَلَيۡهِم بِ، إِلَيۡهِم مِّن), so
+    Ḥamzah's hāʾ there kept its kasrah: 47 slots each for Khalaf and Khallād over 114 sūrahs (42 عليهم, 5 إليهم), e.g. Khallād kasr
+    at 2:85:12 and ḍamm at 1:7:4.
+  page: >-
+    wafi 51: Ḥamzah ḍamms the hāʾ of عليهم، إليهم، لديهم in both states, before a mutaḥarrik or a sākin, «في جميع القرآن»; the others
+    kasr. idah 54: Khalaf al-ʿĀshir kasr in the three before a mutaḥarrik; before a sākin he follows his aṣl (idah 59: ḍamm both
+    in waṣl, the hāʾ kasr at a stop).
+  cite: [wafi 51, idah 54, idah 59]
+  found: "Eisa's read-through, 2026-12-04 (with ha_jam_yaqub_misses; the orchestrator's audit of the same detector)"
+  fix: >-
+    Thaw of 2026-12-04 (Eisa's approval; the orchestrator's go-ahead for Ḥamzah the same day): a mīm with no sukūn sign and no vowel
+    counts as sākin in ha_jam_yaa. Before / after (build/thaw_1204/hamzah.md, `tools/thaw_diff.py list`): Khalaf and Khallād 47
+    slots each change text, all ha_jam_yaa kasr → ḍamm; nothing else moves for them but the thaw's other rule-only rows. The
+    other sixteen get the rule with kasr, text unchanged. The dual 5:23:8 (1 slot each) comes from the listed entry, not this
+    detector: ha_jam_hamzah_dual, fixed in the same thaw (the dual reads kasr for Ḥamzah).
+
+- id: ha_jam_hamzah_dual
+  status: fixed
+  commit: pending commit
+  category: ha_mim_jam
+  slots: ['2:229:31', '2:230:16', '2:233:43', '4:128:11', '5:23:8', '7:22:11', '20:121:8', '37:119:2']
+  ruwat: [khalaf_an_hamzah, khallad]
+  engine: >-
+    ha_mim_jam's listed entry «عليهم، إليهم، لديهم» (case «at waqf», Ḥamzah ḍamm) was anchored by skeleton, which drops a final alif, at
+    the dual عَلَيۡهِمَا too (eight places) and at وليهم، ولىهم، أولىهم، أولىهما، وليهما (seven, no rule read there): Ḥamzah's two read
+    عَلَيۡهُمَا at seven of the duals before the thaw, and at 5:23:8 too once the thaw made it an occurrence.
+  page: >-
+    wafi 51 names the three plural words only («هذه الكلمات . عليهم . إليهم . لديهم»); it says nothing of the dual. The Ḥamzah print
+    (__06-0000-Hamza-ED-6.pdf, muṣḥaf p111, 5:23 line 14) leaves عَلَيۡهِمَا plain beside a coloured عَلَيۡهُمُ ٱلۡبَابَ, and p36 leaves
+    the duals 2:229 and 2:230 and the feminine plural عَلَيۡهِنَّ 2:228 plain; the Yaʿqūb print colours the dual (idah 55).
+  cite: [wafi 51, idah 55]
+  found: "the thaw of 2026-12-04 (5:23:8 became an occurrence); the orchestrator's audit the same day"
+  fix: >-
+    Thaw of 2026-12-04: pipeline.anchor pins the entry to the Ḥafṣ word itself, a wāw or fāʾ and عليهم، إليهم، لديهم («word_re»),
+    279 → 264 places (unify_merge: only that entry's places change). Khalaf and Khallād read kasr at the eight (ha_jam_yaqub's
+    profile), Ruways and Rawḥ keep ḍamm. Before / after (build/thaw_1204/hamzah.md): seven slots each ḍamm → kasr, 5:23:8 kasr as
+    before the thaw. The feminine plural عليهن، إليهن (14 places) was kasr for Ḥamzah before and after; not changed.
+
+- id: ya_tanbih_muttasil
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['12:4:5', '2:21:1', '2:31:12', '3:66:1']
+  ruwat: [all]
+  engine: >-
+    The muttaṣil detector at the end of usul._detect matched the maddah before a hamzah in the same written word, so يَٰٓأَيُّهَا، يَٰٓأَبَتِ،
+    هَٰٓأَنتُمۡ, هَٰٓؤُلَآءِ carried a `muttasil` rule beside the inner `munfasil` for every rāwī (183 slots each).
+  page: >-
+    wafi 73: «يا أيها» is its example of the munfaṣil. budur 28 (هؤلاء 2:31): the hāʾ of tanbīh «لأنه مد منفصل», the alif of أولاء «من
+    قبيل المتصل». budur 65 (هأنتم): «وهم على مراتبهم فى المنفصل». Eisa, 2026-12-04: the yāʾ of tanbīh is munfaṣil only.
+  cite: [wafi 73, budur 28, budur 65]
+  found: "Eisa's read-through, 2026-12-04"
+  fix: >-
+    Thaw of 2026-12-04: the muttaṣil loop skips the letter _inner_munfasil names; هَٰٓؤُلَآءِ keeps the muttaṣil of its last alif. No
+    text changes for any rāwī (build/thaw_1204/diff.md: 3,639 slots, the rule only).

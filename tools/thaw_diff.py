@@ -1,0 +1,180 @@
+"""Every rāwī's reading of all 114 sūrahs before and after an engine thaw, per slot: text and rules (cat, table, case, wajh,
+wujūh, at), compared and sorted into the thaw's categories.
+
+    python3 tools/thaw_diff.py snap OUT.json.gz [--root DIR] [--jobs 8]   # take a snapshot (MUSHAF_NO_CACHE=1 recommended)
+    python3 tools/thaw_diff.py diff BEFORE.json.gz AFTER.json.gz [--out build/thaw_1204/diff.md]
+
+    python3 tools/thaw_diff.py list BEFORE.json.gz AFTER.json.gz --rawi khalaf_an_hamzah khallad [--out build/thaw_1204/hamzah.md]
+
+The categories are the thaw of 2026-12-04's (usul_problems sakt_huruf_openings, ha_jam_yaqub_misses, ha_jam_hamzah_bare_mim,
+ha_jam_hamzah_dual, ya_tanbih_muttasil); a changed slot that fits none is listed under `other` (the thaw changed nothing else when that list is empty).
+`list` writes every changed slot of the named ruwāt: its category, the rules that changed (wajh before → after) and the text.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+_M = None
+
+
+def _init(root: str) -> None:
+    global _M
+    sys.path.insert(0, root)
+    os.chdir(root)
+    from mushaf_data.api import Mushaf
+    _M = Mushaf()
+
+
+def _job(pair):
+    rawi, s = pair
+    out = {}
+    for w in _M.read(rawi, str(s), stop=False, marks=True):
+        out[w.slot] = {"text": w.text, "rules": sorted([[r.cat, r.table, r.case, r.chosen, sorted(r.wujuh), r.at] for r in w.rules],
+                                                      key=json.dumps)}
+    return rawi, s, out
+
+
+def snap(out: str, root: str, jobs: int) -> None:
+    sys.path.insert(0, root)
+    from mushaf_data.ruwat import RUWAT
+    res: dict = {}
+    with ProcessPoolExecutor(jobs, initializer=_init, initargs=(root,)) as ex:
+        for rawi, s, o in ex.map(_job, [(r, s) for r in RUWAT for s in range(1, 115)], chunksize=4):
+            res.setdefault(rawi, {}).update(o)
+    with gzip.open(out, "wt") as f:
+        json.dump(res, f, ensure_ascii=False)
+
+
+SAKT = "sakt_huruf"
+HA = {"ha_jam_yaa", "ha_jam_yaqub", "ha_jam_dropped", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra", "mim_jam_sakin"}
+
+
+def kind(rawi: str, b: dict, a: dict) -> str:
+    """The thaw category a changed slot belongs to, else `other`."""
+    cats_b = {r[0]: r for r in b["rules"]}
+    cats_a = {r[0]: r for r in a["rules"]}
+    changed = {c for c in set(cats_b) | set(cats_a) if cats_b.get(c) != cats_a.get(c)}
+    text = b["text"] != a["text"]
+    if changed == {"muttasil"} and not text and "muttasil" in cats_b and "muttasil" not in cats_a and "munfasil" in cats_a:
+        return "3 yā/hā of tanbīh: muttaṣil dropped, text same"
+    if changed and changed <= {SAKT}:
+        if rawi in ("ibn_wardan", "ibn_jammaz"):
+            return "1 sakt: Abū Jaʿfar " + ("text + rule" if text else "rule only")
+        return "1 sakt: rule added (none), text same" if not text else "other"
+    if changed and changed <= HA:
+        if rawi in ("ruways", "rawh"):
+            return "2 hāʾ: Yaʿqūb " + ("text (ḍamm)" if text else "rule only")
+        if rawi in ("khalaf_an_hamzah", "khallad") and text:
+            dual = re.sub("[\u064b-\u065f\u0670\u06d6-\u06ed]", "", a["text"]).endswith("\u0647\u0645\u0627")  # ـهما
+            damm_to_kasr = "\u0647\u064f" in b["text"] and "\u0647\u0650" in a["text"]
+            if dual:
+                return ("5 Ḥamzah's dual عليهما: ḍamm → kasr (wafi 51 names the plural only)" if damm_to_kasr
+                        else "other")
+            return ("4 Ḥamzah's hāʾ: عليهم، إليهم، لديهم, mīm with no sukūn sign (wafi 51), kasr → ḍamm" if not damm_to_kasr
+                    else "other")
+        return "2 hāʾ: rule added (Ḥafṣ's wajh), text same" if not text else "other"
+    return "other"
+
+
+def diff(before: str, after: str, out: str | None) -> int:
+    b = json.load(gzip.open(before, "rt"))
+    a = json.load(gzip.open(after, "rt"))
+    count: Counter = Counter()
+    per: dict = defaultdict(Counter)
+    other: list = []
+    for rawi in b:
+        for slot in sorted(set(b[rawi]) | set(a[rawi])):
+            x, y = b[rawi].get(slot), a[rawi].get(slot)
+            if x == y:
+                continue
+            k = kind(rawi, x, y) if x and y else "other"
+            count[k] += 1
+            per[k][rawi] += 1
+            if k == "other":
+                other.append((rawi, slot, x, y))
+    lines = ["# Thaw 2026-12-04: before / after, every rāwī, sūrahs 1-114", "",
+             f"slots compared: {sum(len(v) for v in b.values())} before, {sum(len(v) for v in a.values())} after", "",
+             "| category | slots | per rāwī |", "|---|---|---|"]
+    for k in sorted(count):
+        lines.append(f"| {k} | {count[k]} | " + ", ".join(f"{r} {n}" for r, n in sorted(per[k].items())) + " |")
+    lines += ["", f"other: {len(other)}"]
+    for rawi, slot, x, y in other[:200]:
+        lines.append(f"- {rawi} {slot}: {json.dumps(x, ensure_ascii=False)} → {json.dumps(y, ensure_ascii=False)}")
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(text, encoding="utf-8")
+    return 1 if other else 0
+
+
+def _key(slot: str):
+    return tuple(int(x) for x in slot.split(":"))
+
+
+def listing(before: str, after: str, ruwat: list, out: str | None) -> int:
+    b = json.load(gzip.open(before, "rt"))
+    a = json.load(gzip.open(after, "rt"))
+    lines = ["# Thaw 2026-12-04: every changed slot of " + ", ".join(ruwat) + ", sūrahs 1-114", ""]
+    bad = 0
+    for rawi in ruwat:
+        rows: dict = defaultdict(list)
+        for slot in sorted(set(b[rawi]) | set(a[rawi]), key=_key):
+            x, y = b[rawi].get(slot), a[rawi].get(slot)
+            if x == y:
+                continue
+            k = kind(rawi, x, y) if x and y else "other"
+            bad += k == "other"
+            cb = {r[0]: r for r in x["rules"]} if x else {}
+            ca = {r[0]: r for r in y["rules"]} if y else {}
+            ch = "; ".join(f"{c} {cb[c][3] if c in cb else '-'} → {ca[c][3] if c in ca else '-'}"
+                           for c in sorted(set(cb) | set(ca)) if cb.get(c) != ca.get(c))
+            txt = f"{x['text']} → {y['text']}" if x and y and x["text"] != y["text"] else "text same"
+            rows[k].append(f"  - {slot}: {ch}; {txt}")
+        lines.append(f"## {rawi}: {sum(len(v) for v in rows.values())} slots")
+        for k in sorted(rows):
+            lines += ["", f"- **{k}**: {len(rows[k])}"] + rows[k]
+        lines.append("")
+    text = "\n".join(lines) + f"\nother: {bad}\n"
+    print(text)
+    if out:
+        Path(out).write_text(text, encoding="utf-8")
+    return 1 if bad else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("snap")
+    s.add_argument("out")
+    s.add_argument("--root", default=str(ROOT))
+    s.add_argument("--jobs", type=int, default=8)
+    d = sub.add_parser("diff")
+    d.add_argument("before")
+    d.add_argument("after")
+    d.add_argument("--out")
+    li = sub.add_parser("list")
+    li.add_argument("before")
+    li.add_argument("after")
+    li.add_argument("--rawi", nargs="+", required=True)
+    li.add_argument("--out")
+    x = ap.parse_args()
+    if x.cmd == "list":
+        return listing(x.before, x.after, x.rawi, x.out)
+    if x.cmd == "snap":
+        snap(x.out, x.root, x.jobs)
+        return 0
+    return diff(x.before, x.after, x.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

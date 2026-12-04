@@ -339,6 +339,18 @@ export const DOT = { gap: 80, dotScale: 0.85, dotMid: 230, vowelGap: 50, minOpen
 const MARK = /^\p{Mn}$/u;
 const ZWNJ = "\u200c";
 const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
+/** The small high sīn (U+06DC), Abū Jaʿfar's sakt on the openings' letters: the font anchors it over a final alif or a
+ *  sukūn (عِوَجَاۜ، بَلۡۜ) but not over a maddah or a bare letter (الٓمٓ، طه), where HarfBuzz leaves it at the pen on the
+ *  baseline. `pieces` then sets each sīn over its own letter, as the Abū Jaʿfar print draws it (pp. 2, 235 at 500 dpi):
+ *  centred on the letter's ink, `gap` units above the letter and its own marks (a maddah; not the pause sign), at
+ *  `scale` of the font's size; every sīn of the word so, even one the font anchors (طه's hāʾ), so they match. Where a
+ *  sīn would come within `clear` units of another glyph (a neighbour's sīn, maddah or body), the letters get room
+ *  rather than the sign moving off its letter: a tatweel in the join between them (joined letters), else `step` units
+ *  of space, repeated up to `tries` times. A pause sign stands left of them, its foot level with the highest sīn's and
+ *  `pauseClear` units from any glyph at that height, past the word's end if need be.
+ *  (Thaw of 2026-12-04: the sign had been drawn on the line; Eisa: "too cluttered, more spacing".) */
+export const SAKT = { gap: 45, scale: 0.7, clear: 90, pauseClear: 120, step: 40, tries: 24 } as const;
+const SMALL_SIN = 0x06dc;
 
 // Arabic joining types (Unicode ArabicShaping.txt), for the letters the spine and the engine write. Dual-joining
 // (tatweel left out: here it is only the tas-hīl dot letter's, which joins nothing) and right-joining letters.
@@ -446,49 +458,184 @@ export function letterIndex(cps: readonly string[]): number[] {
   return out;
 }
 
+export type P = { g: number; x: number; y: number; letter: number; ax: number; ch: number; free?: boolean; scale?: number;
+  kash?: boolean };
+const PAUSE = /^[\u06d6-\u06db]$/u;
+const profileCache = new WeakMap<object, Map<number, Pt[][]>>();
+/** The highest ink of glyph `g` over [xa, xb], its own units (sampled on the outline). */
+function inkTop(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: number, xa: number, xb: number): number {
+  let m = profileCache.get(src);
+  if (!m) profileCache.set(src, (m = new Map()));
+  let polys = m.get(g);
+  if (!polys) m.set(g, (polys = outlinePolys(src.glyphCommands(g))));
+  const [x0, , x1] = src.inkBounds(g);
+  const a = Math.max(xa, x0), b = Math.min(xb, x1);
+  let top = -Infinity;
+  for (let x = a; x <= b; x += 10) top = Math.max(top, verticalCut(polys, x)[1]);
+  if (a <= b) top = Math.max(top, verticalCut(polys, b)[1]);
+  return top;
+}
+
+/** The first sīn (in reading order) within `C` units of another glyph (not its own letter's, nor a pause sign: those
+ *  are set clear of the signs), and that glyph: a base by its outline's top under the sīn, a mark by its box. */
+export function saktHit(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, ps: readonly P[], sins: readonly P[], k: number,
+  C: number, pause: (q: P) => boolean): { q: P; o: P } | undefined {
+  for (const q of [...sins].sort((a, b) => a.letter - b.letter)) {
+    const [sx0, sy0, sx1, sy1] = shaper.inkBounds(q.g).map((v) => v * (q.scale ?? k));
+    const X0 = q.x + sx0 - C, X1 = q.x + sx1 + C, Y0 = q.y + sy0 - C, Y1 = q.y + sy1 + C;
+    for (const o of ps) {
+      if (o === q || o.kash || pause(o) || o.letter === q.letter) continue;
+      const sc = o.scale ?? 1;
+      const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g).map((v) => v * sc);
+      if (o.x + ox1 <= X0 || o.x + ox0 >= X1 || o.y + oy0 >= Y1) continue;
+      const top = o.ax > 0 && sc === 1 ? o.y + inkTop(shaper, o.g, X0 - o.x, X1 - o.x) : o.y + oy1;
+      if (top > Y0) return { q, o };
+    }
+  }
+  return undefined;
+}
+
+/** A word's drawn sakt signs checked (a test and the sakt sheet): every small sīn the word's pieces carry at `SAKT.scale`
+ *  must stand over its own letter (centred on the letter's tallest glyph, its body: not its dots) and keep `clear` (`min`) units from every mark
+ *  of another letter and every pause sign, boxes measured. Returns what fails, else null. */
+export function saktFault(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, text: string, ps: readonly Piece[],
+  min = SAKT.clear - 0.5): string | null {
+  const cps = Array.from(text);
+  const sinG = shaper.glyphOf(SMALL_SIN), tw = shaper.glyphOf(TATWEEL);
+  const sins = ps.filter((q) => q.g === sinG && q.scale !== 1);
+  const box = (q: Piece) => { const [a, b, c, d] = shaper.inkBounds(q.g); return [q.x + a * q.scale, q.y + b * q.scale, q.x + c * q.scale, q.y + d * q.scale]; };
+  for (const q of sins) {
+    const [x0, y0, x1, y1] = box(q);
+    const own = ps.filter((o) => o.letter === q.letter && o.g !== sinG && o.g !== tw && !MARK.test(cps[o.ch]));
+    const base = own.reduce<Piece | undefined>((m, o) => (!m || box(o)[3] - box(o)[1] > box(m)[3] - box(m)[1] ? o : m), undefined);
+    if (base) {
+      const [b0, , b1] = box(base);
+      if (Math.abs((x0 + x1) / 2 - (b0 + b1) / 2) > 1) return `${text}: the sīn of letter ${q.letter} is off its letter`;
+    }
+    for (const o of ps) {
+      if (o === q || !MARK.test(cps[o.ch]) || (o.letter === q.letter && !PAUSE.test(cps[o.ch]))) continue;
+      const [a0, b0, a1, b1] = box(o);
+      const dx = Math.max(a0 - x1, x0 - a1), dy = Math.max(b0 - y1, y0 - b1);
+      if (Math.max(dx, dy) < min) return `${text}: the sīn of letter ${q.letter} within ${Math.round(Math.max(dx, dy))} units of ${cps[o.ch]} (letter ${o.letter})`;
+    }
+  }
+  return null;
+}
+
+/** Abū Jaʿfar's sakt signs (SAKT): every small sīn of the word over its own letter, and room between letters where a
+ *  sīn would come within `clear` of another glyph. `shapeWith(kash)` shapes the word with tatweels after some letters. */
+function placeSakt(shaper: Shaper, sinG: number, cps: readonly string[], letter: readonly number[],
+  shapeWith: (kash: ReadonlyMap<number, number>) => { ps: P[]; x: number }): { ps: P[]; x: number } {
+  const k = SAKT.scale, C = SAKT.clear;
+  const [sx0, sy0, sx1, sy1] = shaper.inkBounds(sinG).map((v) => v * k);
+  const kash = new Map<number, number>(), room = new Map<number, number>();
+  const nLetters = letter.length ? letter[letter.length - 1] + 1 : 0;
+  const baseOf = (lt: number) => cps[letter.indexOf(lt)];
+  const joins = (lt: number) => lt + 1 < nLetters && DUAL_JOINING.test(baseOf(lt)) &&
+    (DUAL_JOINING.test(baseOf(lt + 1)) || RIGHT_JOINING.test(baseOf(lt + 1)));
+  const pause = (q: P) => PAUSE.test(cps[q.ch]);
+  let ps: P[] = [], x = 0;
+  for (let t = 0; ; t++) {
+    ({ ps, x } = shapeWith(kash));
+    // space after letter j moves letters 0..j (right of it) rightwards
+    for (const q of ps) for (const [j, v] of room) if (j >= q.letter) q.x += v;
+    for (const v of room.values()) x += v;
+    // each sīn over its own letter: centred on the base's ink, above the letter and its own marks
+    const sins = ps.filter((q) => q.g === sinG);
+    for (const q of sins) {
+      const mine = ps.filter((o) => o.letter === q.letter && o.g !== sinG && !o.kash && !pause(o));
+      const base = mine.find((o) => o.ax > 0) ?? mine[mine.length - 1];
+      if (!base) continue;
+      const [bx0, , bx1] = shaper.inkBounds(base.g);
+      q.scale = k;
+      q.x = base.x + (bx0 + bx1) / 2 - (sx0 + sx1) / 2;
+      q.y = Math.max(...mine.map((o) => o.y + shaper.inkBounds(o.g)[3])) + SAKT.gap - sy0;
+    }
+    // a pause sign stands left of the signs, its foot level with the highest sīn's (as the print sets ج after الٓرۜ،
+    // صٓۜ، طسٓۜ), clear of every glyph at that height; the word widens on its left if it passes the word's end
+    const pauses = ps.filter(pause);
+    if (pauses.length && sins.length) {
+      const foot = Math.max(...sins.map((q) => q.y + sy0));
+      const box = (r: P) => shaper.inkBounds(r.g).map((v) => v * (r.scale ?? 1));
+      for (const o of pauses) {
+        const [, oy0, , oy1] = box(o);
+        o.y = foot - oy0;
+        const Y0 = o.y + oy0 - SAKT.pauseClear, Y1 = o.y + oy1 + SAKT.pauseClear;
+        const near = ps.filter((r) => !pause(r) && !r.kash && r.y + box(r)[3] > Y0 && r.y + box(r)[1] < Y1);
+        const left = Math.min(...(near.length ? near : ps.filter((r) => !pause(r))).map((r) => r.x + box(r)[0]));
+        o.x = left - SAKT.pauseClear - box(o)[2];
+      }
+      const under = -Math.min(0, ...pauses.map((o) => o.x + box(o)[0]));
+      if (under > 0) { for (const r of ps) r.x += under; x += under; }
+    }
+    const hit = saktHit(shaper, ps, sins, k, C, pause);
+    if (!hit || t === SAKT.tries) break;  // (left as it is after `tries`: no word of the Qurʾān needs as many)
+    const { q, o } = hit;
+    const j = Math.min(q.letter, o.letter);
+    if (joins(j)) kash.set(j, (kash.get(j) ?? 0) + 1);
+    else room.set(j, (room.get(j) ?? 0) + SAKT.step);
+  }
+  return { ps, x };
+}
+
 /** The word's glyphs as drawn and its advance, font units. `dot`: the word's tas-hīl dot letters as [start, end)
  *  code-point ranges (the page view's `dot`). */
 export function pieces(shaper: Shaper, text: string, features?: readonly FeatureRange[], p = DOT,
   dot: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const cps = Array.from(text);
-  // wrap each standalone-dot letter in ZWNJs; `at` maps the shaped text's code points back to `text`'s
-  const src: string[] = [], at: number[] = [];
-  let last = 0;
-  for (const [s, e] of dot) {
-    for (let k = last; k < s; k++) { src.push(cps[k]); at.push(k); }
-    src.push(ZWNJ); at.push(s);
-    for (let k = s; k < e; k++) { src.push(cps[k]); at.push(k); }
-    src.push(ZWNJ); at.push(e - 1);
-    last = e;
-  }
-  for (let k = last; k < cps.length; k++) { src.push(cps[k]); at.push(k); }
-  const wrapped = src.length !== cps.length;
-  const feats = wrapped && features ? remapFeatures(features, at) : features;
-  const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
   const letter = letterIndex(cps);
   const tatweel = shaper.glyphOf(TATWEEL);
   const dotG = shaper.glyphOf(DOT_SIGN)!;
-
+  const sinG = shaper.glyphOf(SMALL_SIN);
   const [dx0, dy0, dx1, dy1] = shaper.inkBounds(dotG);
   const dotW = (dx1 - dx0) * p.dotScale, dotH = (dy1 - dy0) * p.dotScale;
   const dotBottom = p.dotMid - dotH / 2, dotTop = p.dotMid + dotH / 2;
-  const dotLetters = new Set<number>();
-  for (const g of shaped.glyphs) if (g.g === tatweel) dotLetters.add(letter[at[g.cl]]);
 
-  // pass 1: zero-width slots in place of the dot letters' tatweels
-  type P = { g: number; x: number; y: number; letter: number; ax: number; ch: number };
-  const ps: P[] = [];
-  const slotAt = new Map<number, number>();
-  let x = 0;
-  for (const g of shaped.glyphs) {
-    const ch = at[g.cl], lt = letter[ch];
-    if (g.g === tatweel && dotLetters.has(lt)) {
-      slotAt.set(lt, ps.length);
-      continue;
+  // shape the word, with `kash[k]` tatweels after letter k (room for the sakt signs; none otherwise)
+  const shapeWith = (kash: ReadonlyMap<number, number>) => {
+    // wrap each standalone-dot letter in ZWNJs; `at` maps the shaped text's code points back to `text`'s
+    const src: string[] = [], at: number[] = [], added = new Set<number>();
+    let last = 0;
+    const put = (k: number) => {
+      src.push(cps[k]); at.push(k);
+      const n = kash.get(letter[k]) ?? 0;
+      if (n && (k + 1 === cps.length || letter[k + 1] !== letter[k])) {
+        const b = letter.indexOf(letter[k]);  // (the tatweel counts as its letter's base: its colour, not a mark)
+        for (let j = 0; j < n; j++) { added.add(src.length); src.push(String.fromCodePoint(TATWEEL)); at.push(b); }
+      }
+    };
+    for (const [s, e] of dot) {
+      for (let k = last; k < s; k++) put(k);
+      src.push(ZWNJ); at.push(s);
+      for (let k = s; k < e; k++) put(k);
+      src.push(ZWNJ); at.push(e - 1);
+      last = e;
     }
-    ps.push({ g: g.g, x: x + g.dx, y: g.dy, letter: lt, ax: g.ax, ch });
-    x += g.ax;
-  }
+    for (let k = last; k < cps.length; k++) put(k);
+    const wrapped = src.length !== cps.length;
+    const feats = wrapped && features ? remapFeatures(features, at) : features;
+    const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
+    const dotLetters = new Set<number>();
+    for (const g of shaped.glyphs) if (g.g === tatweel && !added.has(g.cl)) dotLetters.add(letter[at[g.cl]]);
+    // pass 1: zero-width slots in place of the dot letters' tatweels
+    const ps: P[] = [];
+    const slotAt = new Map<number, number>();
+    let x = 0;
+    for (const g of shaped.glyphs) {
+      const ch = at[g.cl], lt = letter[ch];
+      if (g.g === tatweel && dotLetters.has(lt) && !added.has(g.cl)) {
+        slotAt.set(lt, ps.length);
+        continue;
+      }
+      ps.push({ g: g.g, x: x + g.dx, y: g.dy, letter: lt, ax: g.ax, ch, free: g.g === sinG && g.dx === 0 && g.dy === 0,
+        kash: added.has(g.cl) });
+      x += g.ax;
+    }
+    return { ps, x, slotAt };
+  };
+  let { ps, x, slotAt } = shapeWith(new Map());
+  // a small sīn the font left on the baseline: each over its own letter, with room around it (SAKT)
+  if (sinG !== undefined && ps.some((q) => q.free)) ({ ps, x } = placeSakt(shaper, sinG, cps, letter, shapeWith));
   // pass 2: open each slot just enough to keep `gap` from both neighbours' ink
   const dotX = new Map<number, number>();
   for (const [lt, k] of [...slotAt].sort((a, b) => a[1] - b[1])) {
@@ -504,7 +651,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
     dotX.set(lt, (L + R + need - dotW) / 2);
   }
   const out: Piece[] = ps.map((q) => {
-    let gx = q.x, gy = q.y, sc = 1;
+    let gx = q.x, gy = q.y, sc = q.scale ?? 1;
     const dx = dotX.get(q.letter);
     if (dx !== undefined && q.g === dotG) {
       sc = p.dotScale;

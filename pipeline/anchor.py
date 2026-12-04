@@ -71,6 +71,14 @@ PINS: dict[tuple[str, str], dict] = {
     ("imala", "المحراب"): {"jarr": True},  # wafi 155: al-Miḥrāb in the jarr
     ("taghliz_lam", "صلى"): {"ayah_end": True},  # wafi 172: the alif at a verse end
     ("imala", "زاد"): {"slots": ["2:10:4"]},  # wafi 151: the first place, 2:10 فَزَادَهُمُ
+    # idah 56: Ruways' fifteen places of the hāʾ after a dropped yāʾ, each named with its sūrah and āyah (the words had matched
+    # فوقهم، صدقهم … by skeleton and missed ويخزهم 9:14, ءاتهم 33:68; thaw 2026-12-04, usul_problems ha_jam_yaqub_misses)
+    ("ha_mim_jam", "فتاتهم"): {"slots": ["7:38:30", "7:169:15", "7:203:3", "9:14:5", "9:70:2", "10:39:8", "15:3:4", "20:133:8",
+                                        "24:32:11", "29:51:2", "33:68:2", "37:11:1", "37:149:1", "40:7:25", "40:9:1"]},
+    # wafi 51: Ḥamzah's ḍamm is for the three plural words only («هذه الكلمات»), with a wāw or fāʾ before them; the skeleton matched the
+    # dual عليهما (8 places: 5:23:8 read ḍamm after the thaw, 37:119:2 before it) and وليهم، أولىهم … (thaw 2026-12-04, Ḥamzah's
+    # print at 5:23 leaves the dual plain; usul_problems ha_jam_hamzah_dual)
+    ("ha_mim_jam", "عليهم"): {"word_re": "[وف]?(عليهم|إليهم|لديهم)"},
     # forms the page gives that the listed word doesn't spell: wafi 102 بئس "حيث جاء وكيف أتى", with
     # wāw, fāʾ, lām or fāʾ and lām (لبئس ما: Ḥafṣ writes بِئۡسَمَا joined)
     # (idah 118: Ibn Wardān's naql in الآن with the istifhām (Yūnus 51, 91) and without it, "نحو" 2:71, 12:51, 8:66; the
@@ -226,7 +234,7 @@ PINS: dict[tuple[str, str], dict] = {
                                       "35:26:7", "67:18:8"]},
     ("idgham_kabir", "إبراهيم بنيه"): {"slots": ["2:132:3", "2:132:4", "2:249:40", "2:249:41", "8:75:10", "8:75:11", "8:75:12", "33:6:8", "33:6:9", "33:6:10"]},
 }
-RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs", "ayat"}
+RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs", "ayat", "word_re"}
 # a second entry with the same first word (أحيا: with fāʾ, thumma or bare): the pin's other side
 PINS_SECOND = {("imala", "أحيا"): {"not_prefix": "و",
                                    # (round 2: the forms with a pronoun, which the entry's bare word misses; wafi 144: al-Kisāʾī
@@ -472,6 +480,8 @@ def resolve(table: str, x: dict, second: bool = False) -> dict:
             ms = [m for m in ms if skel(h[m[0]]).startswith(pin["prefix"])]
         if pin.get("not_prefix"):
             ms = [m for m in ms if not skel(h[m[0]]).startswith(pin["not_prefix"])]
+        if pin.get("word_re"):  # the Ḥafṣ word without its marks (the skeleton drops a final alif: عليهما → عليهم)
+            ms = [m for m in ms if re.fullmatch(pin["word_re"], re.sub("[\u064b-\u065f\u0670\u06d6-\u06ed]", "", h[m[0]]))]
         if pin.get("jarr"):
             ms = [m for m in ms if re.search("[\u0650\u064d][\u06d6-\u06ed]*$", h[m[-1]])]
         if pin.get("ayah_end"):

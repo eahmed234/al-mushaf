@@ -261,7 +261,7 @@ class Word:
     wanted: str | None = None           # data/farsh_text's `wanted`: what the stored text still lacks (flagged)
 
 
-BOTH_STATES = {"hadhf_damm", "ya_zaida_listed"}  # listed categories read at a stop on the word too (the transform decides)
+BOTH_STATES = {"hadhf_damm", "ya_zaida_listed", "ha_jam_dropped"}  # listed categories read at a stop on the word too (the transform decides; Ruways' hāʾ «وصلا ووقفا», idah 56)
 
 
 class Mushaf:
@@ -425,7 +425,9 @@ class Mushaf:
         for i, (s, _) in enumerate(ws):
             # (Abū Jaʿfar's ḥadhf holds in both states, idah 108-109; a yāʾ zāʾidah kept «في الحالين»: also at the stop)
             out += [Occ(c, s, ws[i + 1][0] if i + 1 < len(ws) else None) for c in usul_tables.listed_cats(s)
-                    if s != stop or c in BOTH_STATES]
+                    if (s != stop or c in BOTH_STATES)
+                    # (before a hamzat waṣl a dropped yāʾ's hāʾ is ha_jam_sakin_kasra's, with the mīm: idah 58-60)
+                    and not (c == "ha_jam_dropped" and i + 1 < len(ws) and ws[i + 1][1].startswith("\u0671"))]
         return out
 
     def choices(self, rawi: str, ref: str, stop: bool | None = None) -> dict[str, dict]:
