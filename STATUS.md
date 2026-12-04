@@ -14,7 +14,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | sūrahs 1-15 (`data/farsh_books/001-015.yaml`, `data/farsh_text`) | 2026-12-03 (batch 4, daba7b6) | `ls data/farsh_books` |
-| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) uncommitted | 2026-12-04 | `python3 -m pipeline.usul_freeze` |
+| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2 | 2026-12-04 | `python3 -m pipeline.usul_freeze` |
 | KFGQPC, 1-15 | 272,894 / 273,140 words agree, open 0 | 2026-12-04 (re-run after the farsh text fixes; unchanged) | `python3 -m checks.api --surah $(seq 1 15)` |
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
 | Listed entries | 371 open pairs in 43 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-04 | `python3 -m checks.usul_listed` |
@@ -27,27 +27,27 @@ Numbers are as recorded in the log; none was re-run for this file.
 - Line breaks for all 604 Madinah pages (`data/layout/madinah15.json`). Page view schema 5 (pause signs, ḥizb /
   sajdah signs per rāwī, āyah ends and numbers per rāwī's count, rukūʿ marks; a farsh word marked only where its
   reading differs from Ḥafṣ's, its differing letters in `diff`); 2,717 views exported (Ḥafṣ, Warsh, al-Sūsī pages
-  1-604; all twenty pages 1-49), 2026-12-04, uncommitted.
+  1-604; all twenty pages 1-49), 2026-12-04.
 - Colouring: a coloured letter's entry stroke (the previous glyph's connector) takes its colour (`layout.ts exitEnd`,
-  `DrawGlyph.join`); farsh letters coloured, no bar where a letter differs. Uncommitted, not deployed (2026-12-04).
+  `DrawGlyph.join`); farsh letters coloured, no bar where a letter differs. Committed 5672006.
 - **Pause signs in the gap** (Eisa, 2026-12-04): drawn between the words at the alif's height, the gap given a floor
   the fit keeps; at a line's end over the word's end; DigitalKhatt's fit keeps them in the word. Signs within 40
   units of another glyph, all exported views: 3,335 → 0 (`node web/scripts/pause_collisions.ts`); sheets
-  `build/print_sheets/pause/`. View unchanged (schema 5). Uncommitted, not deployed. [docs/render.md §3](docs/render.md).
+  `build/print_sheets/pause/`. View unchanged (schema 5). Committed 5fba9de. [docs/render.md §3](docs/render.md).
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
   equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 63.
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
-  and 5, the rukūʿ marks and the justification changes are logged **not deployed** (al-mushaf.pages.dev,
+  and 5, the rukūʿ marks and the justification changes and everything committed up to 5fba9de were **deployed 2026-12-04** (al-mushaf.pages.dev,
   `npm run deploy`).
 
 ## In flight / open
 
-Uncommitted (2026-12-04, for the audit): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
+Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
 
-- **Thaw of 2026-12-04** (Eisa's approval), uncommitted for the audit: Abū Jaʿfar's sakt on all thirty openings, every letter
+- **Thaw of 2026-12-04** (Eisa's approval), committed ab4aae2, audited: Abū Jaʿfar's sakt on all thirty openings, every letter
   (idah 188), and the sīn drawn over its own letter with clear air, joins lengthened rather than signs stacked (`web/src/layout.ts` `SAKT`; Eisa's "too cluttered"; `build/print_sheets/sakt_openings.png`); Yaʿqūb's hāʾ (idah 54-60: bare mīm, the dual
   before a waṣl, Ruways' fifteen dropped-yāʾ places), the same bare-mīm cause fixed for Ḥamzah's three words (wafi 51; its own entry and `build/thaw_1204/hamzah.md`), and his dual عليهما back to kasr (`ha_jam_hamzah_dual`, fixed); the
   yāʾ / hāʾ of tanbīh munfaṣil only. Before / after of every rāwī over 114 sūrahs: `build/thaw_1204/diff.md` (other 0).
