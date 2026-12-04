@@ -53,7 +53,7 @@ test("outer margin: right on an odd page, left on an even one; zero-width when o
   assert.equal(off.x0, 0);
   assert.equal(off.width, 1040);
   assert.deepEqual(off.ruku, []);
-  assert.ok(!off.glyphs.some((g) => g.mark));
+  assert.ok(!off.glyphs.some((g) => g.mark === "ruku"));
 });
 
 test("the small ع sits over the āyah end after the word, above its ink", () => {

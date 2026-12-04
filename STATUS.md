@@ -19,21 +19,25 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
 | Listed entries | 371 open pairs in 43 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-04 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 457 OK (44 modules); web `npm test` 55, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
+| Tests | 457 OK (44 modules); web `npm test` 63, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
 | Uṣūl problems | 4 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
 - Line breaks for all 604 Madinah pages (`data/layout/madinah15.json`). Page view schema 5 (pause signs, ḥizb /
   sajdah signs per rāwī, āyah ends and numbers per rāwī's count, rukūʿ marks; a farsh word marked only where its
-  reading differs from Ḥafṣ's, its differing letters in `diff`); 2,645 views exported (Ḥafṣ, Warsh, al-Sūsī pages
+  reading differs from Ḥafṣ's, its differing letters in `diff`); 2,717 views exported (Ḥafṣ, Warsh, al-Sūsī pages
   1-604; all twenty pages 1-49), 2026-12-04, uncommitted.
 - Colouring: a coloured letter's entry stroke (the previous glyph's connector) takes its colour (`layout.ts exitEnd`,
   `DrawGlyph.join`); farsh letters coloured, no bar where a letter differs. Uncommitted, not deployed (2026-12-04).
+- **Pause signs in the gap** (Eisa, 2026-12-04): drawn between the words at the alif's height, the gap given a floor
+  the fit keeps; at a line's end over the word's end; DigitalKhatt's fit keeps them in the word. Signs within 40
+  units of another glyph, all exported views: 3,335 → 0 (`node web/scripts/pause_collisions.ts`); sheets
+  `build/print_sheets/pause/`. View unchanged (schema 5). Uncommitted, not deployed. [docs/render.md §3](docs/render.md).
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
-  equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 55.
+  equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 63.
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
   and 5, the rukūʿ marks and the justification changes are logged **not deployed** (al-mushaf.pages.dev,

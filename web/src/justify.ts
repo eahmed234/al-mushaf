@@ -29,6 +29,10 @@
  *   space: to 25 units) that only DigitalKhatt's own engine runs, stock HarfBuzz ignores it (build/justify_options.md).
  * - ṣilah: `silahPad` (default 60) units more on the gap after a word ending in the small wāw / yāʾ (U+06E5/U+06E6),
  *   a spacing glyph with no side bearing, at every width.
+ * - pause signs: `pauseGap` (default on): the pause sign is drawn in the gap after its word (layout.ts `PAUSE_SIGN`),
+ *   and that gap keeps its floor (`Run.gapMin`) at every width: in a stretch it starts there (as the ṣilah pad does),
+ *   in a shrink it is that gap's least width, so it is never the first to shrink. Off (DK_JUSTIFY): the sign is in the
+ *   word, as DigitalKhatt's text writes it, and every gap of a line is one width.
  * - stretch: `skipOverflow` (default on): a feature step that would overflow the line is skipped and the passes go
  *   on, instead of ending step 2 there; the spaces take only what no step can fill.
  * - width (geometry, not a `JustifyOptions`): the default text block is DEFAULT_TEXT_WIDTH (16,500 font units), not
@@ -547,11 +551,16 @@ export interface JustifyOptions {
    * early in the order, such as a kāf's, leaves the rest to the spaces: Ḥafṣ p145:14 at 4.7× the natural space).
    */
   skipOverflow?: boolean;
+  /**
+   * DEVIATION (pause signs): the pause sign drawn in the gap after its word, that gap kept at its floor (`Run.gapMin`).
+   * Off: DigitalKhatt (the sign in the word, where the font sets it).
+   */
+  pauseGap?: boolean;
 }
 
 /** The fit this renderer uses by default: DigitalKhatt's, plus the DEVIATIONs above that keep the page's
  *  proportions (decided values; build/justify_options.md has the measurements). */
-export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = { spaceFloor: 50, silahPad: 60, skipOverflow: true };
+export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = { spaceFloor: 50, silahPad: 60, skipOverflow: true, pauseGap: true };
 /** DigitalKhatt's fit exactly as ported (no space tightening, no shrink feature, no ṣilah pad). */
 export const DK_JUSTIFY: Readonly<JustifyOptions> = {};
 
@@ -643,7 +652,10 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     parWidth: globalFeatures.length ? shape(w, null).advance : r.advance, appliedKashidas: new Map(),
   }));
   // DEVIATION (ṣilah): a fixed extra on the gap after a word ending in the ṣilah's small letter
-  const extra = li.gapTypes.map((_, k) => (opt.silahPad && endsInSilah(shaper, runs[k]) ? opt.silahPad : 0));
+  const silah = li.gapTypes.map((_, k) => (opt.silahPad && endsInSilah(shaper, runs[k]) ? opt.silahPad : 0));
+  // DEVIATION (pause signs): a gap carrying a pause sign starts at its floor
+  const gapMin = li.gapTypes.map((_, k) => (opt.pauseGap ? runs[k].gapMin ?? 0 : 0));
+  const extra = silah.map((x, k) => Math.max(x, gapMin[k] - spaceWidth));
   const extraSum = extra.reduce((a, x) => a + x, 0);
   // DEVIATION (measure): DigitalKhatt measures the line shaped as one buffer; we shape and draw word by word, so
   // the line's width is its words' advances plus one space between each (layout.ts naturalWidth).
@@ -713,7 +725,7 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
       const shaped = runs.map((r, w) => (wordFeatures.has(w) ? { ...r, ...shape(w, null) } : r));
       const bs = shaped.map((r) => bearings(shaper, r));
       const gaps0 = li.gapTypes.map((_, k) => spaceWidth + extra[k]);
-      const mins = gaps0.map((_, k) => Math.max(0, opt.spaceFloor! + extra[k] - bs[k].end - bs[k + 1].start));
+      const mins = gaps0.map((_, k) => Math.max(0, opt.spaceFloor! + silah[k] - bs[k].end - bs[k + 1].start, gapMin[k]));
       tightGaps = tighten(gaps0, mins, currentLineWidth - desiredWidth);
       const lost = gaps0.reduce((a, g) => a + g, 0) - tightGaps.reduce((a, g) => a + g, 0);
       currentLineWidth -= lost;
@@ -747,7 +759,9 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
 /** The justifier as layout's FitLine: text lines (full and `width` lines) are justified to their target; sūrah
  *  headers have no runs and basmalah lines are left as they were (natural width, centred). */
 export function fitJustified(opt: JustifyOptions = DEFAULT_JUSTIFY): FitLine {
-  return (runs, ctx) => (ctx.type === "text" && runs.length ? justify(runs, ctx, opt) : fitNatural(runs, ctx));
+  const f: FitLine = (runs, ctx) => (ctx.type === "text" && runs.length ? justify(runs, ctx, opt) : fitNatural(runs, ctx));
+  f.pause = opt.pauseGap ? "gap" : "word";
+  return f;
 }
 /** The default fit (DEFAULT_JUSTIFY). */
 export const fitMadina: FitLine = fitJustified(DEFAULT_JUSTIFY);

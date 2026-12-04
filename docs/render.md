@@ -185,8 +185,33 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
 | `ayah` | `n`, `slot`, `text` | āyah end after word `slot`; `n` is the verse number in `ayah_count`; `text` is U+06DD + Arabic-Indic digits, shaped as one run |
 
-**Drawn text.** A renderer shapes `text` (else `hafs`) with the pause sign put back at `pause.at` and the sajdah sign at
-`sajdah` (same index: pause first), as one run, and shifts `marks`, `dot` and `diff` by one at and after each insertion.
+**Drawn text.** A renderer shapes `text` (else `hafs`) with the sajdah sign put back at `sajdah` as one run, and shifts
+`marks`, `dot` and `diff` by one at and after the insertion. The pause sign is drawn apart, in the gap after the word
+(web/ since 2026-12-04, Eisa: "between the words rather than on the last letter"; the view is unchanged):
+
+- **Where.** Its own glyph at the font's size, its foot `PAUSE_SIGN.foot` = 850 units up (the alif is 783 high; the
+  font and the prints raise the sign about there over the last letter), centred between the two words' ink over the
+  baseline, and `clear` = 80 units sideways from every glyph of either word that reaches above `reach` = 200 units
+  (so only a low tail or a mark under the line may run under it). `layout.ts` `PAUSE_SIGN`, `placePause`.
+- **The gap.** `lineRuns` gives the word's run `gapMin` (`pauseFloor`: the sign's width and twice `clear`, less the
+  white each word has there at its edge). The default fit starts that gap at its floor and never tightens it below
+  (`JustifyOptions.pauseGap`, a DEVIATION), so it is not the first to shrink; `fitNatural` and `naturalWidth` use
+  the floor too. Before an āyah end or a ḥizb sign the same rule holds (the āyah end is tall: its gap widens).
+- **A line's end.** No gap: the sign stands over the word's end, its left ink edge at the word's leftmost ink, its
+  foot `clear` over the ink under it, as the prints set it there, rather than out in the 20 px margin.
+- **Ṣilah, sakt.** al-Bazzī's sign before his ṣilah (`at` before U+06E6) goes after the whole word; the ṣilah pad and
+  the floor are one gap (the larger). The sakt sīn (Ḥafṣ's U+06DC, Abū Jaʿfar's openings) stays in the word; the
+  sign keeps `clear` from it sideways. `placeSakt`'s pause placement now runs only in "word" mode.
+- **DigitalKhatt's fit** keeps the sign in the word (`fitDigitalKhatt.pause` "word": its text writes it there, and its
+  gaps stay one width); so does a custom `--fit` without `"pauseGap": true`. `LayoutOptions.pause` / `npm run render
+  -- --pause word` force either. Shaping parity (`parity.test.ts`) shapes the dump's words as the dump has them, sign
+  included: untouched.
+- **Check.** `node scripts/pause_collisions.ts [--word] [--list]` (`pauseCollisions`: every sign's ink box at least
+  40 units from every other glyph's box), over every exported view: 2,717 pages, 20,680 signs; 3,335 within 40 units
+  on 1,795 pages with the sign in the word, 0 in the gap (the closest 60 units, on lines the fit squeezes).
+  DigitalKhatt's fit (sign in the word): 3,413. Sheets: `build/print_sheets/pause/` (print | before | after).
+- **Cost.** Ḥafṣ's 8,807 text lines: 2,331 scaled (was 2,002), mean scale 0.942 (was 0.944), 4,083 past the space
+  cap (was 4,389).
 
 **Colours.** A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the
 farsh colour (a rule's colour wins where both fall). A coloured letter also colours its entry stroke: in DigitalKhatt
@@ -370,7 +395,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
 | `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`) |
-| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, the sakt sīn (`SAKT`, `placeSakt`, `saktFault`: U+06DC the font leaves on the baseline, over a maddah or a bare letter, is set centred over its own letter at 0.7 size, `gap` 45 above the letter's marks, `clear` 90 from any other letter's sign and 120 from the pause sign, which stands to the left level with the highest sīn; where two would come closer the join gets a tatweel, or an unjoined letter `step` 40 of space, never a sign moved off its letter; only where the code point sits, no rule), rukūʿ marks |
+| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); the pause sign in the gap (`PAUSE_SIGN`, `pauseFloor`, `placePause`, `pauseCollisions`); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, the sakt sīn (`SAKT`, `placeSakt`, `saktFault`: U+06DC the font leaves on the baseline, over a maddah or a bare letter, is set centred over its own letter at 0.7 size, `gap` 45 above the letter's marks, `clear` 90 from any other letter's sign and 120 from the pause sign, which stands to the left level with the highest sīn; where two would come closer the join gets a tatweel, or an unjoined letter `step` 40 of space, never a sign moved off its letter; only where the code point sits, no rule), rukūʿ marks |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` |
 | `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional, from slice.py), bar, overline, header, rukūʿ geometry |
@@ -386,6 +411,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `render.ts` | `npm run render`: a view to SVG (PNG via pymupdf) with no browser | dev tool |
 | `bench.ts` | `npm run bench`: cold start, layout and paint timings | dev tool |
 | `measure.ts` | `npm run measure`: natural line widths → `build/lines_report.md` | report |
+| `pause_collisions.ts` | every exported view laid out, `pauseCollisions` counted (`--word`: the sign in the word, as before 2026-12-04; `--dk`; `--list`); `build/pause_collisions*.json` | corpus check |
 | `justify_report.ts` | `npm run justify-report`: every exported line justified, `build/justify_report.md`/`.json`; exits 1 on a missed width, `.notdef` or ink overflow | report and corpus check |
 | `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
 | `justify_probe.ts`, `justify_probe_words.ts` | shrink-feature investigation | one-off |
@@ -400,6 +426,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" |
 | `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing |
+| `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |
 | `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
 | `justify.test.ts` | justification invariants on a fixed sample |

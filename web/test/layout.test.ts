@@ -26,8 +26,8 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
       if (it.t !== "word") continue;
       words++;
       assert.ok((bySlot.get(it.slot) ?? 0) > 0, `${v.rawi} p${v.page} ${it.slot} has no glyphs`);
-      // schema 2-3: the ranges as drawn (the pause and sajdah signs back in the text), the indices the pieces carry
-      for (const m of drawnItem(it).marks ?? []) {
+      // the ranges as drawn (the sajdah sign back in the text; the pause sign drawn apart), the indices the pieces carry
+      for (const m of drawnItem(it, "gap").marks ?? []) {
         for (const [a, b] of m.cp) {
           ranges++;
           // the glyphs of this word whose cluster is in [a, b)
@@ -69,8 +69,9 @@ test("line natural widths equal render/slice.py's (Ḥafṣ, Warsh, al-Sūsī, p
   const sp = shaper.shapeWord(" ").advance;
   for (const rawi of ["hafs", "warsh", "susi"]) {
     const v = loadView(rawi, 19);
-    // render/slice.py draws no ḥizb sign (schema 3's "hizb" items): measured without them
-    const got = v.lines.map((l) => naturalWidth(lineRuns(shaper, l).filter((r) => r.kind !== "hizb"), sp));
+    // render/slice.py draws no ḥizb sign (schema 3's "hizb" items): measured without them; and it shapes the pause
+    // sign into the word (no gap floor): measured so
+    const got = v.lines.map((l) => naturalWidth(lineRuns(shaper, l, "word").filter((r) => r.kind !== "hizb"), sp));
     assert.deepEqual(got.map((w) => Math.round(w * 1000) / 1000), m.widths[rawi], rawi);
     const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
     assert.deepEqual(dl.lines.map((l) => l.naturalWidth), v.lines.map((l) => naturalWidth(lineRuns(shaper, l), sp)));

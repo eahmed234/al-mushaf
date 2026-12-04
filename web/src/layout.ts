@@ -9,8 +9,15 @@
  *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
  *   horizontally (`xScale`): glyphs then carry `sx`.
  * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
- * - A word's pause sign (`pause`) and sajdah sign (`sajdah`) are put back into its text and shaped with it as one run
- *   (`drawnItem`): each is a mark on the letter before it, so the word is the same glyphs as when the sign was in `text`.
+ * - A word's pause sign (`pause`) is drawn in the gap after the word, not on its last letter (Eisa, 2026-12-04: "The
+ *   waqf signs are colliding a lot … there should be a way to have it be between the words"): its own glyph at the
+ *   font's size, its foot `PAUSE_SIGN.foot` units up (about the alif's top: where the font and the print raise it),
+ *   centred in the gap, `clear` units from any ink at its height on either side; the gap gets a floor that makes that
+ *   room (`Run.gapMin`, kept by every fit). At a line's end it stands over the word's end, raised over the ink under
+ *   it (as the print sets it there) rather than in the margin. `PauseMode` "word" (DigitalKhatt's fit) keeps the old
+ *   way: the sign put back into the text (`drawnItem`) and shaped with the word, where the font sets it.
+ * - The sajdah sign (`sajdah`) is put back into its text and shaped with it as one run (`drawnItem`): a mark on the
+ *   letter before it, so the word is the same glyphs as when the sign was in `text`.
  * - A "hizb" item (the ḥizb sign ۞) is its own run, before its word, with an ordinary space after it (KFGQPC's
  *   prints set it apart with a space; DigitalKhatt's text writes it glued to the word).
  * - The sajdah line: one rule over each run of consecutive `overline` words of a line, from the first word's right edge
@@ -82,16 +89,20 @@ export type Item =
   | { t: "ayah"; n: number; slot: string; text: string };
 export interface Pause { mark: string; at: number }
 type WordItem = Extract<Item, { t: "word" }>;
+/** Where a word's pause sign is drawn: "gap", in the gap after the word (the default; `PAUSE_SIGN`); "word", put back
+ *  into its text and shaped with it (DigitalKhatt's fit: its text has the sign in the word). */
+export type PauseMode = "gap" | "word";
 
 /**
- * A word item as it is drawn: the pause sign and the sajdah sign put back into its text (`text`, else `hafs`) at
- * `pause.at` and `sajdah` (both index the bare text; at the same index the pause sign comes first), and `marks` and
- * `dot` moved to index that text (an index at or after a sign's place moves by one; so a range ending there, over the
- * letter the sign sits on, covers the sign). An item with neither is returned as it is.
+ * A word item as it is drawn: the sajdah sign, and with `pause` "word" the pause sign, put back into its text (`text`,
+ * else `hafs`) at `sajdah` and `pause.at` (both index the bare text; at the same index the pause sign comes first),
+ * and `marks` and `dot` moved to index that text (an index at or after a sign's place moves by one; so a range ending
+ * there, over the letter the sign sits on, covers the sign). With `pause` "gap" the item keeps its `pause` (drawn
+ * apart, `placePause`). An item with nothing to put back is returned as it is.
  */
-export function drawnItem(it: WordItem): WordItem {
+export function drawnItem(it: WordItem, pause: PauseMode = "word"): WordItem {
   const ins: [at: number, order: number, mark: string][] = [];
-  if (it.pause) ins.push([it.pause.at, 0, it.pause.mark]);
+  if (it.pause && pause === "word") ins.push([it.pause.at, 0, it.pause.mark]);
   if (it.sajdah !== undefined) ins.push([it.sajdah, 1, SAJDAH_SIGN]);
   if (!ins.length) return it;
   ins.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -105,6 +116,7 @@ export function drawnItem(it: WordItem): WordItem {
   const mv = (rs: readonly (readonly [number, number])[]) => rs.map(([a, b]) => [f(a), f(b)] as [number, number]);
   const { pause: _p, sajdah: _s, ...rest } = it;
   const out: WordItem = { ...rest };
+  if (it.pause && pause === "gap") out.pause = it.pause;
   if (it.text != null) {
     out.text = put(it.text) as string;
     if (it.marks) out.marks = it.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
@@ -211,8 +223,9 @@ export interface DrawGlyph {
   rule?: number;
   /** Horizontal scale on top of `scale` (a line shrunk by its fit), when not 1. */
   sx?: number;
-  /** A glyph of an edition mark set (the rukūʿ marks), not of the text. */
-  mark?: "ruku";
+  /** A glyph of an edition mark set (the rukūʿ marks), not of the text; or a pause sign drawn in the gap after its
+   *  word (`PAUSE_SIGN`). */
+  mark?: "ruku" | "pause";
   /** The stroke into the next letter (the glyph's left connector, `exitEnd`) takes that letter's colour: the part of
    *  the glyph left of page x `x` is drawn again in `colour` (clipped). */
   join?: { colour: string; x: number };
@@ -692,6 +705,8 @@ export interface Run {
   features?: FeatureRange[];
   /** A word's item as the view has it (before `drawnItem`), when it differs from `item`. */
   source?: Item;
+  /** The least gap after this run, font units before any xScale: its pause sign stands in that gap (`pauseFloor`). */
+  gapMin?: number;
 }
 /** A fitted line: its runs (possibly re-shaped) right to left, the gap after each run but the last, and where the
  *  first run starts, all font units measured leftwards from the right margin. */
@@ -717,16 +732,18 @@ export interface FitContext {
   page?: number;
   line?: ViewLine;
 }
-export type FitLine = (runs: Run[], ctx: FitContext) => Fit;
+/** A fit; `pause`: where it wants the pause signs (default "gap"). */
+export type FitLine = ((runs: Run[], ctx: FitContext) => Fit) & { pause?: PauseMode };
 
 const it0Of = (run: Run): WordItem | undefined => {
   const it = run.source ?? run.item;
   return it.t === "word" ? it : undefined;
 };
 
-/** No justification: natural spacing, right-aligned (centred when the line is). */
+/** No justification: natural spacing (the font's space, or a pause sign's floor), right-aligned (centred when the
+ *  line is). */
 export const fitNatural: FitLine = (runs, { space, target, naturalWidth: nat, centred }) =>
-  ({ runs, gaps: runs.slice(1).map(() => space), start: centred ? (target - nat) / 2 : 0 });
+  ({ runs, gaps: runs.slice(0, -1).map((r) => Math.max(space, r.gapMin ?? 0)), start: centred ? (target - nat) / 2 : 0 });
 
 
 export interface LayoutOptions {
@@ -741,10 +758,13 @@ export interface LayoutOptions {
   /** Draw the view's rukūʿ marks (default false): the small ع in the text, and the margin stack when the geometry has
    *  an `outer` margin. */
   ruku?: boolean;
+  /** Where the pause signs go (default: the fit's `pause`, else "gap"). */
+  pause?: PauseMode;
 }
 
-/** The runs of a view line, unfitted (a header has none: it is drawn as a band). */
-export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
+/** The runs of a view line, unfitted (a header has none: it is drawn as a band). With `pause` "gap", a word with a
+ *  pause sign and a run after it gets that gap's floor (`gapMin`). */
+export function lineRuns(shaper: Shaper, line: ViewLine, pause: PauseMode = "gap"): Run[] {
   const runs: Run[] = [];
   if (line.type === "basmalah") {
     for (const w of line.text.split(" ")) {
@@ -755,7 +775,7 @@ export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
   }
   if (line.type !== "text") return runs;
   for (const it0 of line.items) {
-    const it = it0.t === "word" ? drawnItem(it0) : it0;
+    const it = it0.t === "word" ? drawnItem(it0, pause) : it0;
     let text: string | null | undefined;
     if (it.t === "word") text = it.text ?? it.hafs;
     else if (it.t === "ayah" || it.t === "hizb") text = it.text;
@@ -764,11 +784,94 @@ export function lineRuns(shaper: Shaper, line: ViewLine): Run[] {
     const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot);
     runs.push({ kind: it.t === "ayah" ? "ayah" : it.t === "hizb" ? "hizb" : "word", item: it, text, pieces: pcs, advance, ...(it !== it0 ? { source: it0 } : {}) });
   }
+  for (let k = 0; k + 1 < runs.length; k++) {
+    const it = runs[k].item;
+    if (it.t === "word" && it.pause) runs[k].gapMin = pauseFloor(shaper, runs[k], runs[k + 1], it.pause.mark);
+  }
   return runs;
 }
 
+/** A line's width at its natural spacing: the runs' advances, and between each two the font's space (or the gap's
+ *  floor, `gapMin`, where larger). */
 export function naturalWidth(runs: readonly Run[], space: number): number {
-  return runs.reduce((a, r) => a + r.advance, 0) + space * Math.max(0, runs.length - 1);
+  return runs.reduce((a, r, k) => a + r.advance + (k + 1 < runs.length ? Math.max(space, r.gapMin ?? 0) : 0), 0);
+}
+
+// --- pause signs in the gap ---------------------------------------------------------------------
+
+/** The pause sign drawn apart (the module's docstring): its foot `foot` font units over the baseline (the alif is 783
+ *  high; the font sets the sign at 800-920 over the last letter), at `scale` of the font's size, `clear` units sideways
+ *  from every glyph of either word that reaches above `reach` units (so it stands between the words, not over a
+ *  letter's body: only a low tail or a mark under the line may run under it). At a line's end, over the word's end:
+ *  `clear` units over the ink under it. */
+export const PAUSE_SIGN = { foot: 850, clear: 80, scale: 1, reach: 200 } as const;
+const PAUSE_CP = /^[\u06d6-\u06db]$/u;
+/** The sign's glyph and ink box, font units, its origin on the baseline (the box as the font draws it, scaled). */
+export function pauseGlyph(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, mark: string): { g: number; box: [number, number, number, number] } {
+  const cp = mark.codePointAt(0)!;
+  if (!PAUSE_CP.test(mark)) throw new Error(`not a pause sign: U+${cp.toString(16)}`);
+  const g = shaper.glyphOf(cp);
+  if (g === undefined) throw new Error(`the font has no glyph for U+${cp.toString(16)}`);
+  const k = PAUSE_SIGN.scale;
+  const [a, b, c, d] = shaper.inkBounds(g);
+  return { g, box: [a * k, b * k, c * k, d * k] };
+}
+/** The ink of a run's glyphs whose boxes reach into heights [y0, y1]: [leftmost, rightmost] x, font units from the
+ *  run's left edge; null where none does. */
+function bandInk(shaper: Pick<Shaper, "inkBounds">, pcs: readonly Piece[], y0: number, y1: number): [number, number] | null {
+  let L = Infinity, R = -Infinity;
+  for (const p of pcs) {
+    const [a, b, c, d] = shaper.inkBounds(p.g);
+    if (a === c) continue;
+    if (p.y + d * p.scale < y0 || p.y + b * p.scale > y1) continue;
+    L = Math.min(L, p.x + a * p.scale); R = Math.max(R, p.x + c * p.scale);
+  }
+  return Number.isFinite(L) ? [L, R] : null;
+}
+/** The heights the sign keeps clear of sideways: from `reach` to its top and `clear`. */
+function pauseBand(box: readonly number[]): [number, number] {
+  return [PAUSE_SIGN.reach, PAUSE_SIGN.foot + box[3] - box[1] + PAUSE_SIGN.clear];
+}
+/** The least gap between run `a` (whose sign it is) and run `b` after it (to its left) that leaves the sign `clear`
+ *  units sideways from both runs' glyphs reaching above `reach`: the sign's width and twice `clear`, less the white
+ *  each run has there at its edge (its whole advance where it has none). Font units, ≥ 0. */
+export function pauseFloor(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run, mark: string): number {
+  const { box } = pauseGlyph(shaper, mark);
+  const [y0, y1] = pauseBand(box);
+  const ia = bandInk(shaper, a.pieces, y0, y1), ib = bandInk(shaper, b.pieces, y0, y1);
+  const whiteA = ia ? ia[0] : a.advance, whiteB = ib ? b.advance - ib[1] : b.advance;
+  return Math.max(0, box[2] - box[0] + 2 * PAUSE_SIGN.clear - whiteA - whiteB);
+}
+/** Where the sign of run `a` is drawn: its glyph origin, font units, x from `a`'s left edge (negative: into the gap),
+ *  y up from the baseline. In a gap of `gap` units before run `b`: centred between the two runs' ink over the
+ *  baseline, then moved to keep `clear` from both runs' glyphs above `reach` (the gap's floor makes room for that). With
+ *  no `b` (the line's end): its left ink edge at the word's leftmost ink over the baseline, over the word's end, its
+ *  foot `clear` over the ink under it. */
+export function placePause(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run, b: Run | null, gap: number, mark: string): { g: number; x: number; y: number } {
+  const { g, box } = pauseGlyph(shaper, mark);
+  const w = box[2] - box[0];
+  const C = PAUSE_SIGN.clear;
+  const [y0, y1] = pauseBand(box);
+  const upA = bandInk(shaper, a.pieces, 1, Infinity);
+  const aUp = upA ? upA[0] : 0;
+  if (!b) {
+    // over the word's end: clear of everything under the sign
+    const x0 = aUp;
+    let foot: number = PAUSE_SIGN.foot;
+    for (const p of a.pieces) {
+      const [pa, , pc, pd] = shaper.inkBounds(p.g);
+      if (pa === pc || p.x + pc * p.scale <= x0 - C || p.x + pa * p.scale >= x0 + w + C) continue;
+      foot = Math.max(foot, p.y + pd * p.scale + C);
+    }
+    return { g, x: x0 - box[0], y: foot - box[1] };
+  }
+  const upB = bandInk(shaper, b.pieces, 1, Infinity);
+  const bUp = -gap - b.advance + (upB ? upB[1] : b.advance);
+  let x0 = (aUp + bUp) / 2 - w / 2;
+  const ia = bandInk(shaper, a.pieces, y0, y1), ib = bandInk(shaper, b.pieces, y0, y1);
+  if (ia && x0 + w > ia[0] - C) x0 = ia[0] - C - w;
+  if (ib && x0 < -gap - b.advance + ib[1] + C) x0 = -gap - b.advance + ib[1] + C;
+  return { g, x: x0 - box[0], y: PAUSE_SIGN.foot - box[1] };
 }
 
 /** The widest natural text line of some views (a `width` line scaled up to the full line), font units (to pick a font size the way render/slice.py does). */
@@ -783,6 +886,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const { style, geometry: G } = opt;
   const marks = opt.marks ?? true;
   const fit = opt.fitLine ?? fitMadina;
+  const pauseMode: PauseMode = opt.pause ?? fit.pause ?? "gap";
   const s = G.fontSize / shaper.upem;
   const space = shaper.shapeWord(" ").advance;
   const target = (G.width - G.marginLeft - G.marginRight) / s;
@@ -813,7 +917,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       return;
     }
     const g0 = glyphs.length;
-    const runs0 = lineRuns(shaper, line);
+    const runs0 = lineRuns(shaper, line, pauseMode);
     const nat = naturalWidth(runs0, space);
     const lineTarget = target * (line.width ?? 1);
     const centred = line.width !== undefined || line.type === "basmalah";
@@ -843,7 +947,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         let left = x;
         const it0 = it0Of(run);
         if (it0?.sajdah !== undefined) {
-          const q = it0.sajdah + (it0.pause && it0.pause.at <= it0.sajdah ? 1 : 0);
+          const q = it0.sajdah + (pauseMode === "word" && it0.pause && it0.pause.at <= it0.sajdah ? 1 : 0);
           for (const p of run.pieces) if (p.ch === q) left = Math.max(left, x + (p.x + shaper.inkBounds(p.g)[2]) * s * xs);
         }
         over = over ? [over[0], left] : [xr, left];
@@ -881,6 +985,15 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
           const e = exitEnd(shaper, p.g);
           if (e > 0) dg.join = { colour: jc, x: dg.x + e * dg.scale * xs };
         }
+        glyphs.push(dg);
+      }
+      if (it.t === "word" && it.pause) {
+        // the pause sign, in the gap after the word (PAUSE_SIGN), in the word's ink (black; grey for a word drawn
+        // from Ḥafṣ's text)
+        const next = f.runs[i + 1] ?? null;
+        const pp = placePause(shaper, run, next, next ? f.gaps[i] : 0, it.pause.mark);
+        const dg: DrawGlyph = { g: pp.g, x: x + pp.x * s * xs, y: y - pp.y * s, scale: s * PAUSE_SIGN.scale, colour: base, slot, mark: "pause" };
+        if (xs !== 1) dg.sx = xs;
         glyphs.push(dg);
       }
       if (it.t === "word" && line.type === "text") {
@@ -1093,4 +1206,41 @@ function header(shaper: Shaper, line: Extract<ViewLine, { type: "surah_header" }
     for (const p of pcs) glyphs.push({ g: p.g, x: left + p.x * s * k, y: by - p.y * s * k, scale: s * k * p.scale, colour: style.ink, slot: null });
   }
   return { n: line.n, type: line.type, y, x0, x1: x0 + w, naturalWidth: nat, target: 0, width: nat, xScale: 1, gaps: [], glyphs: [0, 0] };
+}
+
+// --- the pause-sign collision check -------------------------------------------------------------
+
+/** A pause sign drawn too near another glyph: the sign's slot, the other glyph's slot (null: an āyah end or a mark),
+ *  the distance between the two ink boxes (font units; negative: overlapping), and the sign's page box (px). */
+export interface PauseHit { slot: string | null; other: string | null; g: number; otherG: number; dist: number; box: [number, number, number, number] }
+/** Every pause sign of a draw list (`mark: "pause"`, or in "word" mode a glyph of U+06D6-U+06DB in the text) whose ink
+ *  box comes within `min` font units of another glyph's ink box (the larger of the horizontal and vertical
+ *  separations, as `saktFault` measures). Boxes, not outlines: a glyph's box can be wider than its ink, never
+ *  narrower. */
+export function pauseCollisions(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, dl: Pick<DrawList, "glyphs" | "scale">, min = PAUSE_SIGN.clear / 2): PauseHit[] {
+  const signs = new Set<number>();
+  for (let cp = 0x06d6; cp <= 0x06db; cp++) { const g = shaper.glyphOf(cp); if (g !== undefined) signs.add(g); }
+  const box = (d: DrawGlyph): [number, number, number, number] | null => {
+    const [a, b, c, e] = shaper.inkBounds(d.g);
+    if (a === c) return null;
+    const sx = d.scale * (d.sx ?? 1);
+    return [d.x + a * sx, d.y - e * d.scale, d.x + c * sx, d.y - b * d.scale];
+  };
+  const boxes = dl.glyphs.map(box);
+  const out: PauseHit[] = [];
+  dl.glyphs.forEach((d, i) => {
+    if (!(d.mark === "pause" || (d.mark === undefined && signs.has(d.g)))) return;
+    const p = boxes[i];
+    if (!p) return;
+    let worst: PauseHit | null = null;
+    dl.glyphs.forEach((o, j) => {
+      const q = boxes[j];
+      if (j === i || !q) return;
+      const dx = Math.max(q[0] - p[2], p[0] - q[2]), dy = Math.max(q[1] - p[3], p[1] - q[3]);
+      const dist = Math.max(dx, dy) / dl.scale;
+      if (dist < min && (!worst || dist < worst.dist)) worst = { slot: d.slot, other: o.slot, g: d.g, otherG: o.g, dist, box: p };
+    });
+    if (worst) out.push(worst);
+  });
+  return out;
 }

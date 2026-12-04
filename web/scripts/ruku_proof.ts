@@ -46,7 +46,7 @@ export function proveView(shaper: Awaited<ReturnType<typeof loadShaper>>, v: Pag
   if (!same(off.glyphs, on.glyphs.slice(0, off.glyphs.length))) fail("text glyphs differ with the marks on");
   const extra = on.glyphs.slice(off.glyphs.length);
   if (extra.some((g) => g.mark !== "ruku")) fail("a glyph after the text's is not a rukūʿ glyph");
-  if (off.glyphs.some((g) => g.mark)) fail("a rukūʿ glyph with the marks off");
+  if (off.glyphs.some((g) => g.mark === "ruku")) fail("a rukūʿ glyph with the marks off");
   res.glyphs += extra.length;
   if (off.x0 !== 0 || off.width !== 1040) fail(`off: x0 ${off.x0}, width ${off.width}`);
   const left = outerSide(v.page) === "left";

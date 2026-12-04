@@ -168,7 +168,7 @@ test("DigitalKhatt's fit is still there, at its own width: every gap of a line o
   }
 });
 
-test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on its gap; scaling only after the floor", (t) => {
+test("default fit: tightened gaps keep the ink clearance; the ṣilah pad and a pause sign's floor are on their gaps; scaling only after the floor", (t) => {
   const space = shaper.shapeWord(" ").advance;
   const floor = DEFAULT_JUSTIFY.spaceFloor!, pad = DEFAULT_JUSTIFY.silahPad ?? 0;
   let tightened = 0, padded = 0;
@@ -180,24 +180,29 @@ test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on 
       const nat = naturalWidth(runs, space);
       const target = DEFAULT_TEXT_WIDTH * (l.width ?? 1);
       const f = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DEFAULT_JUSTIFY);
-      const dk = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DK_JUSTIFY);
+      // DigitalKhatt's fit with the same pause-sign floors (it has none of its own: its signs are in the words)
+      const dk = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, { ...DK_JUSTIFY, pauseGap: true });
       const w = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * (f.xScale ?? 1);
       assert.ok(Math.abs(w - target) <= 0.5, `${v.rawi} p${v.page}:${l.n}`);
       // never more squeezed than DigitalKhatt's
       assert.ok((f.xScale ?? 1) >= (dk.xScale ?? 1) - 1e-9, `${v.rawi} p${v.page}:${l.n} scale ${f.xScale} < dk ${dk.xScale}`);
-      const ex = f.runs.slice(0, -1).map((r) => (pad && endsSilah(r) ? pad : 0));
+      const sil = f.runs.slice(0, -1).map((r) => (pad && endsSilah(r) ? pad : 0));
+      // a gap carrying a pause sign starts at its floor (Run.gapMin, set on the unfitted runs)
+      const fl = runs.slice(0, -1).map((r) => r.gapMin ?? 0);
+      const ex = sil.map((x, k) => Math.max(x, fl[k] - space));
       if (f.just.tightened > 0) {
         tightened++;
         f.gaps.forEach((g, k) => {
           const clear = g + bear(f.runs[k])[1] + bear(f.runs[k + 1])[0];
-          assert.ok(g >= space + ex[k] - 1e-9 || clear >= floor + ex[k] - 1e-6 || g <= 1e-9 && clear >= floor + ex[k] - 1e-6,
+          assert.ok(g >= fl[k] - 1e-6, `${v.rawi} p${v.page}:${l.n} gap ${k}: ${g.toFixed(1)} under the pause floor ${fl[k]}`);
+          assert.ok(g >= space + ex[k] - 1e-9 || clear >= floor + sil[k] - 1e-6 || g <= 1e-9 && clear >= floor + sil[k] - 1e-6,
             `${v.rawi} p${v.page}:${l.n} gap ${k}: ${g.toFixed(1)}, ink clearance ${clear.toFixed(1)}`);
           assert.ok(g >= -1e-9);
         });
         if ((f.xScale ?? 1) < 1) {
           // the floor was reached everywhere it could be
           f.gaps.forEach((g, k) => {
-            const min = Math.max(0, floor + ex[k] - bear(f.runs[k])[1] - bear(f.runs[k + 1])[0]);
+            const min = Math.max(0, floor + sil[k] - bear(f.runs[k])[1] - bear(f.runs[k + 1])[0], fl[k]);
             assert.ok(Math.abs(g - Math.min(space + ex[k], min)) < 1e-6, `${v.rawi} p${v.page}:${l.n} gap ${k} ${g} min ${min}`);
           });
         }
@@ -207,13 +212,13 @@ test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on 
           if (!ex[k]) return;
           padded++;
           const plain = f.gaps.filter((_, j) => !ex[j]);
-          if (plain.length) assert.ok(Math.min(...plain.map((x) => Math.abs(g - pad - x))) < 1e-6, `${v.rawi} p${v.page}:${l.n} ṣilah gap ${g}`);
+          if (plain.length) assert.ok(Math.min(...plain.map((x) => Math.abs(g - ex[k] - x))) < 1e-6, `${v.rawi} p${v.page}:${l.n} ṣilah or pause gap ${g}`);
         });
       }
     }
   }
   assert.ok(tightened > 0);
-  t.diagnostic(`${tightened} lines tightened, ${padded} ṣilah gaps checked`);
+  t.diagnostic(`${tightened} lines tightened, ${padded} ṣilah or pause gaps checked`);
 });
 
 test("skipOverflow: a step that would overflow is skipped and the passes go on; a line with no such step is unchanged", (t) => {
