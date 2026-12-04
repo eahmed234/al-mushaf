@@ -29,9 +29,14 @@
  *   `basmalah` lines are their words, centred.
  * - `empty` items draw nothing and take no space.
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
- *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it, labelled with
- *   the published catalogue's words (`LayoutOptions.label`, src/labels.ts; no key or wajh id is ever drawn: without a
- *   labeller, or for a rule the catalogue does not label, a bar has no text and the legend no entry). A `farsh` word's
+ *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it. No text is
+ *   written under a word (Eisa, 2026-12-04: "the underlines and keys overlap horribly"; the prints key their colours
+ *   on their own pages, after 604): the colour carries the rule, the legend and the word card name it (the bar's
+ *   `name`, from the published catalogue via `LayoutOptions.label`, src/labels.ts, is a tooltip only; no key or wajh
+ *   id is ever drawn). A bar stops `style.bar.inset` px short of each end of its word, so neighbouring words' bars
+ *   stand apart; a further bar on the same word is `step` px lower; a word whose ink reaches below the bars' level
+ *   has them under that ink. The legend is measured cells that wrap in rows (`legendCells`; `legend: false` leaves
+ *   it undrawn, still listed in `DrawList.legend`, for a page that writes it as HTML). A `farsh` word's
  *   `diff` letters (schema 5: where its text differs from Ḥafṣ's and no differing rule colours them) take the farsh
  *   colour, as the printed muṣḥafs colour the letters that differ; a `farsh` word with no `diff` (a khulf whose text
  *   here equals Ḥafṣ's, or no written text) gets a dashed bar instead. A word with `text: null` is drawn from `hafs` in
@@ -233,8 +238,11 @@ export interface DrawGlyph {
 export type Decoration =
   /** `label`: the rule's `cat:wajh` ids (or "farsh"), data for tools and tests; never painted (the drawn text is a
    *  separate "label" decoration, from the catalogue's labels). */
-  | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number }
-  | { kind: "label"; x: number; y: number; text: string; size: number; colour: string; anchor: "start" | "middle" | "end"; font: string }
+  | { kind: "bar"; x1: number; x2: number; y: number; colour: string; width: number; dash: readonly [number, number] | null; label: string; slot: string; rule?: number;
+    /** The catalogue's name for it (the legend's words), for a tooltip; never painted as text on the page. */
+    name?: string }
+  /** `role`: a bar's label, a legend entry's text, or a line number. */
+  | { kind: "label"; x: number; y: number; text: string; size: number; colour: string; anchor: "start" | "middle" | "end"; font: string; role?: "bar" | "legend" | "line" }
   /** `under`: painted before the glyphs (a header's ground), else after them. */
   | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string; under?: boolean }
   /** A closed polygon (a header's lozenge), page px. */
@@ -419,8 +427,8 @@ export function exitEnd(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: num
   return v;
 }
 
-type Pt = [number, number];
-function outlinePolys(cmds: readonly { type: string; values: number[] }[]): Pt[][] {
+export type Pt = [number, number];
+export function outlinePolys(cmds: readonly { type: string; values: number[] }[]): Pt[][] {
   const out: Pt[][] = [];
   let cur: Pt[] = [], px = 0, py = 0;
   const N = 8;
@@ -752,8 +760,10 @@ export interface LayoutOptions {
   /** Draw rule colours, bars and the legend (default true). */
   marks?: boolean;
   fitLine?: FitLine;
+  /** Draw the legend under the page (default true); false: `DrawList.legend` still lists it (the demo writes it as HTML). */
   legend?: boolean;
-  /** The words drawn for a rule (src/labels.ts `catalogueLabeller`); none: bars carry no text, the legend no rules. */
+  /** The words for a rule (src/labels.ts `catalogueLabeller`): the legend's entries and a bar's `name`; none: the
+   *  legend lists no rules and bars have no name. */
   label?: RuleLabeller;
   /** Draw the view's rukūʿ marks (default false): the small ع in the text, and the margin stack when the geometry has
    *  an `outer` margin. */
@@ -929,7 +939,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
     const x1 = x;
     if (style.lineNumbers) {
       const ln = style.lineNumbers;
-      decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont });
+      decorations.push({ kind: "label", x: ln.x, y: Math.round(y), text: String(line.n), size: ln.size, colour: ln.colour, anchor: "start", font: style.bar.labelFont, role: "line" });
     }
     let over: [number, number] | null = null;   // the sajdah line being drawn: [right, left] px
     const endOver = () => {
@@ -1011,18 +1021,20 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
           const t = "farsh" + (it.text == null ? " ?" : "");
           bs.push({ colour: style.farsh, label: t, text: t, legend: "farsh", dash: true });
         }
+        // no text on the page under a word (the prints key their colours apart, on the pages after 604): the colour
+        // carries it, the legend and the word card name it. Each bar is inset from its word's ends so neighbouring
+        // words' bars stand apart; a further bar on the same word is `step` px lower.
+        const w = run.advance * s * xs, inset = Math.min(style.bar.inset, w * 0.2);
+        // under the word's own ink where a letter reaches lower than the bars' level (a deep descender)
+        const low = Math.min(...run.pieces.map((p) => { const b = shaper.inkBounds(p.g); return b[0] === b[2] ? 0 : p.y + b[1] * p.scale; }));
+        const y0 = y + Math.max(style.bar.offset * s, -low * s + style.bar.width + 2);
         bs.forEach((b, k) => {
-          const by = y + style.bar.offset * s + k * style.bar.step;
+          const by = y0 + k * style.bar.step;
           decorations.push({
-            kind: "bar", x1: x, x2: x + run.advance * s * xs, y: by, colour: b.colour, width: style.bar.width,
+            kind: "bar", x1: x + inset, x2: x + w - inset, y: by, colour: b.colour, width: style.bar.width,
             dash: b.dash ? style.bar.dash : null, label: b.label, slot: it.slot, ...(b.rule ? { rule: b.rule } : {}),
+            ...(b.legend ? { name: b.legend } : {}),
           });
-          if (b.text) {
-            decorations.push({
-              kind: "label", x: x + (run.advance * s * xs) / 2, y: by + style.bar.labelDy, text: b.text, size: style.bar.labelSize,
-              colour: b.colour, anchor: "middle", font: style.bar.labelFont,
-            });
-          }
           if (b.dash) legend.set(`${b.colour} farsh (word)`, { colour: b.colour, label: "farsh (word)", how: "word bar" });
           else if (b.legend) legend.set(`${b.colour} ${b.legend} bar`, { colour: b.colour, label: b.legend, how: "word bar" });
         });
@@ -1041,19 +1053,40 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const outer = G.outer ?? 0;
   const x0 = outer > 0 && outerSide(view.page) === "left" ? -outer : 0;
 
-  const leg = opt.legend === false ? [] : [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  const leg = [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
   const bottom = G.top + view.lines.length * G.lineHeight;
-  // the legend under the page, three columns (render/slice.py)
+  // the legend under the page (drawn unless `legend: false`: the demo writes `dl.legend` as HTML, where the browser
+  // wraps it): each entry its own cell, as wide as its text measures (`legendCells`), cells flowing in rows
   const ly0 = bottom + G.legendGap;
-  leg.forEach((e, k) => {
-    const lx = G.marginLeft + (k % 3) * (G.width - G.marginLeft - G.marginRight) / 3, ly = ly0 + Math.floor(k / 3) * 18;
-    // whole px, as render/slice.py writes them
-    decorations.push({ kind: "rect", x: Math.round(lx), y: Math.round(ly - 10), w: 12, h: 12, colour: e.colour });
-    decorations.push({ kind: "label", x: Math.round(lx + 16), y: Math.round(ly), text: `${e.label} (${e.how})`, size: 12, colour: "#000000", anchor: "start", font: style.bar.labelFont });
+  const cells = opt.legend === false ? [] : legendCells(leg, G.marginLeft, G.width - G.marginRight, ly0);
+  cells.forEach(({ e, x: lx, y: ly }) => {
+    decorations.push({ kind: "rect", x: lx, y: ly - LEGEND.size + 2, w: LEGEND.size, h: LEGEND.size, colour: e.colour });
+    decorations.push({ kind: "label", x: lx + LEGEND.swatch, y: ly, text: legendText(e), size: LEGEND.size, colour: "#000000", anchor: "start", font: style.bar.labelFont, role: "legend" });
   });
-  // render/slice.py reserves one legend row even when the legend is empty
-  const height = ly0 + (Math.floor(leg.length / 3) + 1) * 18 + 20;
+  // one legend row is reserved even when the legend is empty (as render/slice.py did)
+  const rows = cells.length ? Math.round((cells[cells.length - 1].y - ly0) / LEGEND.row) + 1 : 1;
+  const height = ly0 + rows * LEGEND.row + 20;
   return { x0, width: G.width + outer, height, scale: s, words, glyphs, decorations, lines, legend: leg, ruku, warnings };
+}
+
+/** The legend's type and cells, px: text `size`, the text `swatch` px after the cell's start, `gap` between cells,
+ *  `row` between rows. Text is measured as `TEXT_W` × size per character (src/marks_check.ts: an upper bound for the
+ *  sans-serif face, so a cell is never narrower than its text). */
+export const LEGEND = { size: 12, swatch: 16, gap: 18, row: 18 } as const;
+export const TEXT_W = 0.6;
+export const legendText = (e: LegendEntry) => `${e.label} (${e.how})`;
+/** The legend's cells in reading order, from (x0, y) to the right, wrapping at x1: a cell longer than a whole row
+ *  gets a row to itself (and runs past x1 only if its text alone is wider than the page). */
+export function legendCells(leg: readonly LegendEntry[], x0: number, x1: number, y: number): { e: LegendEntry; x: number; y: number; w: number }[] {
+  const out: { e: LegendEntry; x: number; y: number; w: number }[] = [];
+  let x = x0;
+  for (const e of leg) {
+    const w = LEGEND.swatch + Array.from(legendText(e)).length * LEGEND.size * TEXT_W;
+    if (x > x0 && x + w > x1) { x = x0; y += LEGEND.row; }
+    out.push({ e, x, y, w });
+    x += w + LEGEND.gap;
+  }
+  return out;
 }
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";

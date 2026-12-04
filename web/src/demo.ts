@@ -325,7 +325,7 @@ async function draw() {
     geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
     for (const r of rs) {
       const cat = catalogues.get(r.rawi) ?? await loadCat(r.rawi);
-      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
     }
     const tp = performance.now();
     current = rs;
@@ -397,6 +397,17 @@ function paint() {
       if (slot) openCard(slot); else closeCard();
     });
     box.append(surface);
+    if (dl.legend.length) {
+      // the colour key, wrapped by the browser: a square for coloured letters, a stroke for a word bar
+      const ul = document.createElement("ul");
+      ul.className = "legend";
+      ul.innerHTML = dl.legend.map((e) => {
+        const bar = e.how === "word bar", dash = bar && e.label.startsWith("farsh");
+        const sw = bar ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
+        return `<li>${sw}<span>${esc(e.label)} <span class="how">(${e.how})</span></span></li>`;
+      }).join("");
+      box.append(ul);
+    }
     main.append(box);
   }
 }

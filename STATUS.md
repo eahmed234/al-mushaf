@@ -19,7 +19,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
 | Listed entries | 371 open pairs in 43 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-04 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 457 OK (44 modules); web `npm test` 63, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
+| Tests | 457 OK (44 modules); web `npm test` 67, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
 | Uṣūl problems | 4 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -34,10 +34,14 @@ Numbers are as recorded in the log; none was re-run for this file.
   the fit keeps; at a line's end over the word's end; DigitalKhatt's fit keeps them in the word. Signs within 40
   units of another glyph, all exported views: 3,335 → 0 (`node web/scripts/pause_collisions.ts`); sheets
   `build/print_sheets/pause/`. View unchanged (schema 5). Committed 5fba9de. [docs/render.md §3](docs/render.md).
+- **Bars and key** (Eisa, 2026-12-04, "the underlines and keys overlap horribly"): no text under a word (colour only;
+  names in the legend, word card, tooltip), bars inset so neighbours stand apart, the legend measured and wrapped
+  (HTML under the page in the demo). Overlaps over all packs, twenty ruwāt, default / worst-case choice: 3,384 / 5,290
+  → 0 / 0 (`node web/scripts/mark_overlaps.ts`); sheets `build/print_sheets/bars/`. Uncommitted, not deployed.
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
-  equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 63.
+  equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 67.
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
   and 5, the rukūʿ marks and the justification changes and everything committed up to 5fba9de were **deployed 2026-12-04** (al-mushaf.pages.dev,

@@ -43,10 +43,12 @@ test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !e
   }
   t.diagnostic(`${views.length} views, ${bars} rule bars, ${labelled} labelled; unlabelled ${JSON.stringify([...unlabelled])}`);
   assert.equal(unlabelled.size, 0);
-  // and with no labeller, a bar has no text at all
+  // no text is painted under a word (with or without a labeller): the bar carries its name only for a tooltip
   const v = views.find((x) => x.lines.some((l) => l.type === "text" && l.items.some((i) => i.t === "word" && i.bars?.length)))!;
-  const bare = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
-  assert.equal(bare.decorations.filter((d) => d.kind === "label" && d.size === SLICE_STYLE.bar.labelSize && !d.text.startsWith("farsh")).length, 0);
+  for (const lab of [undefined, catalogueLabeller(catOf(v.rawi))]) {
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, label: lab });
+    assert.equal(dl.decorations.filter((d) => d.kind === "label" && d.role !== "line" && d.role !== "legend").length, 0);
+  }
 });
 
 test("the labeller: a place key before its category, the wajh label cut at its first gloss, null where none", () => {

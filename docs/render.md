@@ -49,7 +49,7 @@ browser: web/src/demo.ts
    per page: pack bundle → options.ts wholeChoice / globalConflicts → pack.ts resolve   (pages with a pack)
              or the published default view                                       (pages without one)
    → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt | layout.ts fitNatural;
-                            style.ts colours, labels.ts bar labels)
+                            style.ts colours, labels.ts legend names)
    → paint.ts toSVG | toCanvas
 ```
 
@@ -212,6 +212,25 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
   DigitalKhatt's fit (sign in the word): 3,413. Sheets: `build/print_sheets/pause/` (print | before | after).
 - **Cost.** Ḥafṣ's 8,807 text lines: 2,331 scaled (was 2,002), mean scale 0.942 (was 0.944), 4,083 past the space
   cap (was 4,389).
+
+**Bars and the key** (2026-12-04; Eisa: "the underlines and keys overlap horribly"). The prints write nothing under
+a word: they key their colours on their own pages after 604 (an underline, where they draw one, points to a margin
+note). So the page writes no text under a word either: a rule that differs but placed no letter is a bar in its
+colour, and its name (the catalogue's label) is in the legend, the word card and the bar's SVG tooltip.
+
+- **Bars.** Each stops `style.bar.inset` (5 px, at most a fifth of the word) short of both ends of its word, so the
+  bars of neighbouring words stand at least 10 px apart; a further bar on the same word is `step` 6 px lower; a word
+  whose ink reaches below the bars' level (`offset` 620 units) has its bars 2 px under that ink.
+- **Legend.** Measured cells that wrap (`legendCells`: each entry as wide as its text at `TEXT_W` 0.6 × 12 px a
+  character, an upper bound for the sans-serif face; as many rows as it needs). The demo draws none in the page
+  (`legend: false`) and writes `DrawList.legend` as an HTML list under the page, where the browser wraps it at any
+  width (at 375 px the page is drawn at about a third of its size, and text inside it would be some 4 px high). The
+  headless `npm run render` and the canvas painter draw the cells.
+- **Check.** `node scripts/mark_overlaps.ts` (`src/marks_check.ts` `markOverlaps`: a label under a word over another
+  label, a bar or a glyph's ink; legend entries over each other; bars of different words on one level closer than
+  `BAR_GAP` 6 px; a bar over a glyph's ink, by outline). All twenty ruwāt, pages 1-267 (5,340 pages), the default
+  choice and a worst case per rāwī (every offered key at a non-default wajh, kept while no constraint breaks: 242
+  keys in all): before 3,384 (default) and 5,290 (worst), after 0 and 0. Sheets: `build/print_sheets/bars/`.
 
 **Colours.** A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the
 farsh colour (a rule's colour wins where both fall). A coloured letter also colours its entry stroke: in DigitalKhatt
@@ -399,7 +418,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` |
 | `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional, from slice.py), bar, overline, header, rukūʿ geometry |
-| `labels.ts` | `catalogueLabeller`: bar and legend text from the published catalogue's labels, never an id |
+| `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id |
+| `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other (the bars-and-key check) |
 | `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
 
 ### `web/scripts/`
@@ -411,6 +431,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `render.ts` | `npm run render`: a view to SVG (PNG via pymupdf) with no browser | dev tool |
 | `bench.ts` | `npm run bench`: cold start, layout and paint timings | dev tool |
 | `measure.ts` | `npm run measure`: natural line widths → `build/lines_report.md` | report |
+| `mark_overlaps.ts` | every pack page of every rāwī, default and worst-case choice, `markOverlaps` counted; `build/mark_overlaps.json` | corpus check |
 | `pause_collisions.ts` | every exported view laid out, `pauseCollisions` counted (`--word`: the sign in the word, as before 2026-12-04; `--dk`; `--list`); `build/pause_collisions*.json` | corpus check |
 | `justify_report.ts` | `npm run justify-report`: every exported line justified, `build/justify_report.md`/`.json`; exits 1 on a missed width, `.notdef` or ink overflow | report and corpus check |
 | `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
@@ -431,7 +452,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
-| `labels.test.ts` | bar and legend text is catalogue labels (needs `web/public/options`) |
+| `labels.test.ts` | legend text is catalogue labels, no text under a word (needs `web/public/options`) |
+| `marks_layout.test.ts` | Eisa's Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
 | `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
 
 ## 7. What the site publishes, and the demo
@@ -481,7 +503,8 @@ Below 960 px the panel becomes a bottom sheet.
 | Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; Eisa keeps DigitalKhatt's for now |
 | Verse across a page | on a few pages per riwāyah (log: p34, 85, 258, 317, 354, 355) the rāwī's verse runs over the page, but the page's last word is still read as a stop |
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features need DigitalKhatt's own HarfBuzz build; the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
-| Labels | `farsh_feature` (ishmām, ikhtilās) has no catalogue label: its bar and colour have no text |
+| Labels | `farsh_feature` (ishmām, ikhtilās) has no catalogue label: its colour has no legend entry |
+| Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
 | Taḥrīr | `khallad_sakt_al_waqf` names `waqf_al`, which is no key, so it never binds (`data/constraints.yaml`); constraints with a `cond` are published as `exception: true` and not evaluated |
 | Stale note | `page.py` still emits `mark_on_waqf_form` notes, though the API now maps `Rule.at` onto the waqf form |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |

@@ -74,6 +74,15 @@
     .page svg, .page canvas { width: min(calc(var(--pw, 1040) * 1px), calc(100vw - 468px)); }
     main.two .page svg, main.two .page canvas { width: min(calc(var(--pw, 1040) * 1px), calc(50vw - 246px)); }
     .page .surface { position: relative; cursor: pointer; }
+    /* the colour key under the page, in HTML so the browser wraps it at any width (layout's own legend is off here) */
+    .page .legend { list-style: none; margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; line-height: 1.35; width: 0; min-width: 100%;
+      box-sizing: border-box; }
+    .page .legend li { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .page .legend .sw { flex: none; width: 12px; height: 12px; border-radius: 2px; }
+    .page .legend .sw.bar { width: 18px; height: 0; border-radius: 0; border-top: 3px solid; }
+    .page .legend .sw.dash { border-top-style: dashed; }
+    .page .legend .how { color: var(--muted); }
     #panel { position: sticky; top: var(--hh, 57px); height: calc(100vh - var(--hh, 57px)); overflow-y: auto; background: var(--surface);
       border-left: 1px solid var(--line); overscroll-behavior: contain; }
     #sheet-handle, #more { display: none; }

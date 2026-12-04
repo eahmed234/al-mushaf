@@ -22,11 +22,11 @@ export interface Style {
     offset: number;
     /** Extra distance per further bar on the same word, px. */
     step: number;
+    /** A bar stops this far (px, at most a fifth of the word) short of each end of its word. */
+    inset: number;
     width: number;
     dash: readonly [number, number];
-    labelSize: number;
-    /** Label baseline below its bar, px. */
-    labelDy: number;
+    /** The font of the page's own text (line numbers, the legend); nothing is written under a word. */
     labelFont: string;
   };
   lineNumbers: { size: number; colour: string; x: number } | null;
@@ -56,7 +56,7 @@ export const SLICE_STYLE: Style = {
   ],
   fallback: "#7f7f7f",
   wajhFallback: "#76923c",
-  bar: { offset: 620, step: 15, width: 3, dash: [6, 3], labelSize: 9, labelDy: 11, labelFont: "sans-serif" },
+  bar: { offset: 620, step: 6, inset: 5, width: 3, dash: [6, 3], labelFont: "sans-serif" },
   lineNumbers: { size: 11, colour: "#999999", x: 6 },
   overline: { y: 1200, width: 60 },
   header: { outer: 1.6, inner: 0.8, gap: 3.5, ground: "#f6f2e7", mark: "#ffffff", nameScale: 0.9 },

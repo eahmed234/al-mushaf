@@ -51,8 +51,9 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
   for (const d of dl.decorations) {
     if (d.kind === "rect" && d.under) continue;
     if (d.kind === "bar") {
+      // the bar's name as a tooltip (no text is painted under a word)
       out.push(`<line x1="${n(d.x1)}" x2="${n(d.x2)}" y1="${n(d.y)}" y2="${n(d.y)}" stroke="${d.colour}" stroke-width="${d.width}"` +
-        (d.dash ? ` stroke-dasharray="${d.dash.join(",")}"` : "") + "/>");
+        (d.dash ? ` stroke-dasharray="${d.dash.join(",")}"` : "") + (d.name ? `><title>${esc(d.name)}</title></line>` : "/>"));
     } else if (d.kind === "label") {
       out.push(`<text x="${n(d.x)}" y="${n(d.y)}" font-family="${d.font}" font-size="${d.size}" fill="${d.colour}"` +
         (d.anchor !== "start" ? ` text-anchor="${d.anchor}"` : "") + `>${esc(d.text)}</text>`);
