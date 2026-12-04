@@ -1215,8 +1215,8 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   no basmalah category; only `usul_tables.tables()["basmalah"]` holds each rāwī's wujūh. The basmalah line is drawn for everyone,
   Khalaf and Khallād included. Not deployed.
 - **Rukūʿ signs (Eisa, 2026-12-03): extracted (audited), not drawn yet.** Source: Eisa's scan of a 13-line Indo-Pak muṣḥaf,
-  `sources/indopak13/complete_quran_13line.pdf` (848 pages, images only; not in tools/sources.tsv; **whether it is the Waterval
-  edition is not established**: no publisher or year printed, the colophon p848 names the calligrapher only).
+  `sources/indopak13/complete_quran_13line.pdf` (848 pages, images only; not in tools/sources.tsv; **Eisa, 2026-12-03: its rukūʿāt are the same as the Waterval edition's** (his word; the scan itself
+  does not name its edition: no publisher or year printed, the colophon p848 names the calligrapher only)).
   `data/layout/ruku_indopak13.json` (`python3 -m render.ruku build|check`, `tests/test_ruku.py`): **558 rukūʿāt**, each its end
   (sūrah:āyah and the spine id of the āyah's last word), its number in the sūrah, in the juzʾ, its āyāt count, PDF page and line.
   The print: a small ع over the āyah end and a margin ع with the number in the sūrah above, the āyāt inside, the number in the
