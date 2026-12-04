@@ -39,6 +39,19 @@
         "web/dist"
       ],
       "port": 8796
+    },
+    {
+      "name": "web-8797",
+      "runtimeExecutable": "web/node_modules/.bin/vite",
+      "runtimeArgs": [
+        "web",
+        "--port",
+        "8797",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 8797
     }
   ]
 }

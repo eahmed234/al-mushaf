@@ -1,4 +1,4 @@
-"""The page view (render/page.py, schema 3): a reshaping of the API's output that a renderer with no qirāʾāt draws.
+"""The page view (render/page.py, schema 4): a reshaping of the API's output that a renderer with no qirāʾāt draws.
 
 Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
 theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
@@ -133,8 +133,8 @@ class PageView(unittest.TestCase):
             self.assertEqual(P.dumps(v), P.dumps(again))
             self.assertEqual(json.loads(P.dumps(v)), v)
             self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "font",
-                                       "signs", "lines", "rules", "notes"])
-            self.assertEqual(v["schema"], 3)
+                                       "signs", "ruku", "lines", "rules", "notes"])
+            self.assertEqual(v["schema"], 4)
 
     def test_bars_are_the_rules_that_differ_and_placed_no_letter(self):
         for r, v in self.v.items():
@@ -295,13 +295,13 @@ class RealPages(unittest.TestCase):
     def test_schema_2_pause_signs_out_of_text(self):
         """No pause sign (U+06D6-06DB) in a word's `text` or `hafs`; `pause.at` lies in the drawn text; drawn back, the
         text is the API's and the marks cover the clusters Rule.at named (al-Bazzī p2: a ṣilah letter after the sign)."""
-        self.assertEqual(P.SCHEMA, 3)
+        self.assertEqual(P.SCHEMA, 4)
         self.assertEqual(P.PAUSE_SIGNS, frozenset(chr(c) for c in range(0x06D6, 0x06DC)))
         seen = after = 0
         for r, page in (("hafs", 3), ("warsh", 19), ("bazzi", 2), ("khallad", 32)):
             lines = P.page_lines(page)
             v = P.view(self.m, r, lines, page=page)
-            self.assertEqual(v["schema"], 3)
+            self.assertEqual(v["schema"], 4)
             api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
             for it in items(v):
                 for f in ("text", "hafs"):

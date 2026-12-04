@@ -50,8 +50,8 @@
     .page h2 { display: flex; gap: 8px; align-items: baseline; margin: 0; padding: 12px 20px;
       font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--line); }
     .page h2 .ref { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-    .page svg, .page canvas { display: block; width: min(1040px, calc(100vw - 48px)); height: auto; }
-    main.two .page svg, main.two .page canvas { width: min(1040px, calc(50vw - 36px)); }
+    .page svg, .page canvas { display: block; width: min(calc(var(--pw, 1040) * 1px), calc(100vw - 48px)); height: auto; }
+    main.two .page svg, main.two .page canvas { width: min(calc(var(--pw, 1040) * 1px), calc(50vw - 36px)); }
     #error:not(:empty) { margin: 24px; padding: 12px 16px; border-radius: 8px; color: #9b2c2c;
       background: #fbeeee; border: 1px solid rgba(155, 44, 44, .2); white-space: pre-wrap; font-size: 13px; }
 
@@ -71,8 +71,8 @@
     /* --- options: layout, panel / sheet, notices, word card --- */
     .app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
     .app > main { min-width: 0; }
-    .page svg, .page canvas { width: min(1040px, calc(100vw - 468px)); }
-    main.two .page svg, main.two .page canvas { width: min(1040px, calc(50vw - 246px)); }
+    .page svg, .page canvas { width: min(calc(var(--pw, 1040) * 1px), calc(100vw - 468px)); }
+    main.two .page svg, main.two .page canvas { width: min(calc(var(--pw, 1040) * 1px), calc(50vw - 246px)); }
     .page .surface { position: relative; cursor: pointer; }
     #panel { position: sticky; top: var(--hh, 57px); height: calc(100vh - var(--hh, 57px)); overflow-y: auto; background: var(--surface);
       border-left: 1px solid var(--line); overscroll-behavior: contain; }
@@ -208,6 +208,7 @@
       <label title="Tint the words whose reading differs from this rāwī's default because of your choices"><input type="checkbox" id="highlight"> Highlight what my choices change</label>
       <label title="Letter colours and bars where the reading differs from Ḥafṣ"><input type="checkbox" id="marks" checked> Marks</label>
       <label><input type="checkbox" id="side"> Beside Ḥafṣ</label>
+      <label title="The rukūʿ signs of a 13-line Indo-Pak muṣḥaf: a small ع after the rukūʿ's last āyah, and in the margin its number in the sūrah, its āyāt and its number in the juzʾ"><input type="checkbox" id="ruku"> Rukūʿ marks (13-line Indo-Pak)</label>
       <label>Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
       <label class="dev">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
     </div>

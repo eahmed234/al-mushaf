@@ -1227,6 +1227,19 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   (p3). Auditor's own spot check: 4 random marks on their pages, all right. Sheet `build/ruku13/sheet.html`. **Next for it:** a
   field in the page view and a margin sign (the Madinah page has no margin yet); which ruwāt get it and what a mark does where
   a rāwī's own count has no āyah end there: Eisa.
+- **Rukūʿ marks drawn (2026-12-03, audited; Eisa's rulings of the day: for all twenty ruwāt, an option, off by default; the
+  print's margin ع with its three numbers; where a rāwī's count has no āyah end at the place the mark stays after the same
+  word):** `render/ruku_marks.py` puts the set in the page view, **schema 4**: `ruku: {set, file, marks: {word id: {in_surah,
+  ayat, in_juz}}}`, the same for every rāwī; 2,645 views identical to schema 3 apart from it (`prove-views`), each of the 558
+  marks once over the 604 pages. Drawn in `web/`: a small ع over the āyah end (the font's ع at 0.45: `hb-madina.otf` has no
+  small high ʿayn U+08D6) and in the outer margin (right on odd pages, left on even) a ع with the number in the sūrah above,
+  the āyāt in its bowl, the number in the juzʾ below. The margin is 56 px beside the 1,040 px page and absent when the option
+  is off; with it on, the text's glyphs, lines and word boxes are identical on 2,646 views (`web/scripts/ruku_proof.ts`). The
+  toggle is view state in the URL hash (`ruku=1`), not a reading choice; the word card gives the three numbers. **Finding:** no
+  rukūʿ end falls where the Madanī akhīr, Makkī or Madanī awwal count lacks an āyah end (`build/ruku_draw/not_ayah_ends.md`),
+  so the "no āyah end" case is drawn only in a test. 427 tests, `npm test` 47, `prove` 16,908. Sheets
+  `build/ruku_draw/sheet/`. **Waits on Eisa's eye:** the margin stack stands about 20 px from the text with no frame; on pages
+  1-2 (narrow centred lines) it is far from its line; the sizes (`SLICE_STYLE.ruku`). Not deployed.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 

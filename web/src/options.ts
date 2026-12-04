@@ -19,6 +19,8 @@ export interface UrlState {
   marks?: boolean;
   fit?: "justified" | "digitalkhatt" | "natural";
   side?: boolean;
+  /** The rukūʿ marks (an edition mark set; not a reading choice). */
+  ruku?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly strin
   if (s.marks === false) parts.push("m=0");
   if (s.fit === "natural" || s.fit === "digitalkhatt") parts.push(`fit=${s.fit}`);
   if (s.side) parts.push("side=1");
+  if (s.ruku) parts.push("ruku=1");
   return "#" + parts.join("&");
 }
 
@@ -55,6 +58,7 @@ export function decodeHash(hash: string, wujuhOf: (key: string) => readonly stri
     else if (k === "m") out.marks = v !== "0";
     else if (k === "fit") out.fit = v === "natural" || v === "digitalkhatt" ? v : "justified";
     else if (k === "side") out.side = v === "1";
+    else if (k === "ruku") out.ruku = v === "1";
     else if (k === "c") {
       for (const e of v.split(",")) {
         const dot = e.lastIndexOf(".");

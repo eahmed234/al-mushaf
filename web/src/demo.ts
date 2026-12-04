@@ -3,7 +3,7 @@
  *  later pages, for the ruwāt that have them, are default views only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
-import { drawnText, verseOf, fitNatural, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
+import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
@@ -15,10 +15,14 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page"), surahSel = $<HTMLSelectElement>("surah");
 const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
 const marks = $<HTMLInputElement>("marks"), side = $<HTMLInputElement>("side"), painter = $<HTMLSelectElement>("painter");
+const rukuBox = $<HTMLInputElement>("ruku");
 const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
 const handle = $<HTMLButtonElement>("sheet-handle"), card = $("card"), scrim = $("scrim");
 
+/** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
+ *  some 4% of the page's width, with the stack's own white beside it). */
+const RUKU_MARGIN = 56;
 const NAMES: Record<string, string> = {
   hafs: "Ḥafṣ", warsh: "Warsh", qalun: "Qālūn", susi: "al-Sūsī", duri_abuamr: "al-Dūrī ʿan Abī ʿAmr", bazzi: "al-Bazzī",
   qunbul: "Qunbul", hisham: "Hishām", ibn_dhakwan: "Ibn Dhakwān", shuba: "Shuʿbah", khalaf_an_hamzah: "Khalaf ʿan Ḥamzah",
@@ -109,12 +113,13 @@ async function applyHash(hash: string) {
   marks.checked = s.marks ?? true;
   fitSel.value = s.fit ?? "justified";
   side.checked = s.side ?? false;
+  rukuBox.checked = s.ruku ?? false;
 }
 await applyHash(location.hash);
 
 function saveState(page: number) {
   const rawi = rawiSel.value;
-  const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", side: side.checked }, wujuhOf(rawi));
+  const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", side: side.checked, ruku: rukuBox.checked }, wujuhOf(rawi));
   if (h !== location.hash) history.replaceState(null, "", location.pathname + h);
   try { localStorage.setItem(STORE, JSON.stringify({ choices })); } catch { /* private mode: the URL still holds it */ }
 }
@@ -157,7 +162,7 @@ surahSel.addEventListener("change", () => {
   if (s) go(s.page);
 });
 rawiSel.addEventListener("change", async () => { await loadCat(rawiSel.value); fillSurahs(); lastKey = null; selected = null; draw(); });
-for (const el of [pageIn, marks, side, painter, fitSel, hlBox]) el.addEventListener("change", () => draw());
+for (const el of [pageIn, marks, side, painter, fitSel, hlBox, rukuBox]) el.addEventListener("change", () => draw());
 addEventListener("hashchange", async () => { await applyHash(location.hash); fillSurahs(); draw(); });
 copyBtn.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(location.href); copyBtn.textContent = "Copied"; }
@@ -316,9 +321,11 @@ async function draw() {
     const tl = performance.now();
     const natural = fitSel.value === "natural";
     const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem);
+    // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
+    geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
     for (const r of rs) {
       const cat = catalogues.get(r.rawi) ?? await loadCat(r.rawi);
-      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
     }
     const tp = performance.now();
     current = rs;
@@ -349,6 +356,7 @@ function paint() {
     const dl = r.dl!;
     const box = document.createElement("section");
     box.className = "page";
+    box.style.setProperty("--pw", String(Math.ceil(dl.width)));
     box.innerHTML = `<h2>${esc(NAMES[r.rawi] ?? r.rawi)}<span class="ref">page ${r.page} · ${esc(r.view.ref.replace("-", "–"))}</span></h2>`;
     // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
     const hl = hlBox.checked ? changed(r) : new Set<string>();
@@ -368,8 +376,9 @@ function paint() {
       c.height = Math.ceil(dl.height * dpr);
       const ctx = c.getContext("2d")!;
       ctx.scale(dpr, dpr);
+      ctx.translate(-dl.x0, 0);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, dl.width, dl.height);
+      ctx.fillRect(dl.x0, 0, dl.width, dl.height);
       for (const q of rects) {
         ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 6);
         if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
@@ -380,7 +389,7 @@ function paint() {
     }
     surface.addEventListener("click", (e) => {
       const el = surface.firstElementChild as HTMLElement, b = el.getBoundingClientRect();
-      const x = (e.clientX - b.left) * dl.width / b.width, y = (e.clientY - b.top) * dl.height / b.height;
+      const x = dl.x0 + (e.clientX - b.left) * dl.width / b.width, y = (e.clientY - b.top) * dl.height / b.height;
       const slot = hitTest(dl, x, y);
       selected = slot;
       cardAt = { x: e.clientX, y: e.clientY, rawi: r.rawi };
@@ -593,6 +602,14 @@ function verseNote(v: PageView, slot: string): string {
   return `<div class="note">Āyah ${s}:${n} in ${esc(NAMES[v.rawi] ?? v.rawi)}'s numbering (${esc(v.ayah_count)}); Ḥafṣ ${s}:${esc(a)}</div>`;
 }
 
+/** The rukūʿ that ends after this word, when the rukūʿ marks are shown: the print's three numbers. */
+function rukuNote(v: PageView, slot: string): string {
+  const m: RukuMark | undefined = rukuBox.checked ? v.ruku?.marks[slot] : undefined;
+  if (!m) return "";
+  return `<div class="note ruku-note">Rukūʿ ends here (13-line Indo-Pak): <b>${m.in_surah}</b> in the sūrah · <b>${m.ayat}</b> āyāt` +
+    (m.in_juz == null ? " · no number in the juzʾ in the print" : ` · <b>${m.in_juz}</b> in the juzʾ`) + `</div>`;
+}
+
 let cardAt: { x: number; y: number; rawi: string } | null = null;
 function closeCard() { card.hidden = true; if (selected) { selected = null; paint(); } }
 function openCard(slot: string) {
@@ -618,7 +635,7 @@ function openCard(slot: string) {
     items.push(`<li>A farsh word of ${esc(NAMES[r.rawi])} here (no choice).</li>`);
   }
   card.innerHTML = `<div class="ch">${wordSVG(drawnText(it))}<span class="slot">${esc(slot)}</span><button aria-label="Close">✕</button></div>` +
-    verseNote(r.view, slot) +
+    verseNote(r.view, slot) + rukuNote(r.view, slot) +
     (it.hafs && it.hafs !== it.text ? `<div class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</div>` : "") +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +

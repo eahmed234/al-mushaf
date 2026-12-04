@@ -26,6 +26,16 @@
  *   the published catalogue's words (`LayoutOptions.label`, src/labels.ts; no key or wajh id is ever drawn: without a
  *   labeller, or for a rule the catalogue does not label, a bar has no text and the legend no entry); a `farsh` word
  *   gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
+ * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, schema 4, an edition mark set the same for
+ *   every rāwī): after the word a mark names, a small ع over the āyah-end run that follows it (over the word's end
+ *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer`, px; the right side
+ *   of an odd page, the left of an even one: `outerSide`) a stack level with that line: the rukūʿ's number in its
+ *   sūrah, a larger ع with its āyāt count in the ع's head, its number in the juzʾ (nothing where null). Marks on one
+ *   line stand side by side; each stack stays inside its own line box, so marks on neighbouring lines never meet.
+ *   The ع and the digits are the page font's (U+0639, U+0660-0669; it has no small high ʿayn U+08D6): scaled. Their
+ *   glyphs come after all the text's (`DrawGlyph.mark: "ruku"`), and the margin lies outside the text block (the
+ *   draw list's `x0` is -outer on a left margin): with the marks on or off, the text's glyphs, lines, words and
+ *   decorations are the same.
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
@@ -34,9 +44,9 @@ import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
 
-// --- the page view, schema 2 -------------------------------------------------------------------
+// --- the page view, schema 4 -------------------------------------------------------------------
 
-export const SCHEMA = 3;
+export const SCHEMA = 4;
 
 export interface Mark {
   rule: number;
@@ -152,10 +162,27 @@ export interface PageView {
   choice: Record<string, unknown>;
   /** The print whose ḥizb and sajdah places the page carries (schema 3). */
   signs?: { file: string; own: boolean };
+  /** The rukūʿ marks of the 13-line Indo-Pak print (schema 4): an edition mark set, the same for every rāwī, keyed by
+   *  the spine word each rukūʿ ends after. */
+  ruku?: RukuSet;
   font: FontBlock;
   lines: ViewLine[];
   rules: ViewRule[];
   notes: { kind: string; [k: string]: unknown }[];
+}
+
+export interface RukuMark {
+  /** The rukūʿ's number in its sūrah. */
+  in_surah: number;
+  /** Its āyāt (the print's count). */
+  ayat: number;
+  /** Its number in the juzʾ; null where the print has none (al-Fātiḥah). */
+  in_juz: number | null;
+}
+export interface RukuSet {
+  set: string;
+  file: string;
+  marks: Record<string, RukuMark>;
 }
 
 // --- the draw list -----------------------------------------------------------------------------
@@ -173,6 +200,8 @@ export interface DrawGlyph {
   rule?: number;
   /** Horizontal scale on top of `scale` (a line shrunk by its fit), when not 1. */
   sx?: number;
+  /** A glyph of an edition mark set (the rukūʿ marks), not of the text. */
+  mark?: "ruku";
 }
 export type Decoration =
   /** `label`: the rule's `cat:wajh` ids (or "farsh"), data for tools and tests; never painted (the drawn text is a
@@ -223,7 +252,18 @@ export interface WordBox {
   y0: number;
   y1: number;
 }
+/** A rukūʿ mark as drawn: its word, its line, where the small ع went (`over`: "ayah" or the word's "end") and the
+ *  margin stack's box, px. */
+export interface RukuDrawn {
+  slot: string;
+  line: number;
+  over: "ayah" | "end";
+  box: { x0: number; x1: number; y0: number; y1: number };
+}
 export interface DrawList {
+  /** The page's left edge, px: 0, or -Geometry.outer when the outer margin is on the left. */
+  x0: number;
+  /** The page's width from x0, px (the geometry's width plus the outer margin). */
   width: number;
   height: number;
   /** The text lines' word boxes, in reading order. */
@@ -234,6 +274,8 @@ export interface DrawList {
   decorations: Decoration[];
   lines: DrawLine[];
   legend: LegendEntry[];
+  /** The rukūʿ marks drawn (empty unless `LayoutOptions.ruku`). */
+  ruku: RukuDrawn[];
   warnings: string[];
 }
 
@@ -249,7 +291,13 @@ export interface Geometry {
   fontSize: number;
   /** Space below the last line before the legend, px. */
   legendGap: number;
+  /** The outer margin, px, outside `width` (for the rukūʿ marks); 0 or absent: none. The text block does not move. */
+  outer?: number;
 }
+
+/** The side of a page's outer margin: in the Madinah muṣḥaf page 1 is the right-hand page of its spread, so an odd page
+ *  is a right-hand page (outer margin right) and an even page a left-hand one. */
+export const outerSide = (page: number | null | undefined): "right" | "left" => ((page ?? 1) % 2 ? "right" : "left");
 
 /** render/slice.py's page: 1040 px wide, 20 px margins, lines 2300 font units apart, baseline at 0.75. */
 export function sliceGeometry(pxPerUnit: number, upem = 1000): Geometry {
@@ -434,6 +482,9 @@ export interface LayoutOptions {
   legend?: boolean;
   /** The words drawn for a rule (src/labels.ts `catalogueLabeller`); none: bars carry no text, the legend no rules. */
   label?: RuleLabeller;
+  /** Draw the view's rukūʿ marks (default false): the small ع in the text, and the margin stack when the geometry has
+   *  an `outer` margin. */
+  ruku?: boolean;
 }
 
 /** The runs of a view line, unfitted (a header has none: it is drawn as a band). */
@@ -488,6 +539,9 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const lines: DrawLine[] = [];
   const words: WordBox[] = [];
   const warnings: string[] = [];
+  // the runs as placed, for the rukūʿ marks (only when they are drawn)
+  const placed: { li: number; n: number; y: number; it: Item; xl: number; xr: number; pieces: Piece[]; s: number }[] = [];
+  const rukuOn = !!opt.ruku && !!view.ruku;
   if (view.schema !== SCHEMA) warnings.push(`page view schema ${view.schema}, renderer schema ${SCHEMA}`);
   if (shaper.config.sha256 && view.font && view.font.sha256 !== shaper.config.sha256) {
     warnings.push(`font: the view is for ${view.font.file} ${view.font.sha256.slice(0, 12)}…, the shaper has ${shaper.config.sha256.slice(0, 12)}…`);
@@ -527,6 +581,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       const xr = x;
       x -= run.advance * s * xs;
       const it = run.item;
+      if (rukuOn && line.type === "text") placed.push({ li, n: line.n, y, it: run.source ?? it, xl: x, xr, pieces: run.pieces, s: s * xs });
       if (it.t === "word" && it.overline) {
         // the line stops at the sajdah sign: not over it (it is the run's own glyph, after the word)
         let left = x;
@@ -603,6 +658,10 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
     lines.push(dline);
   });
 
+  const ruku = rukuOn ? rukuMarks(shaper, view, G, style, s, placed, glyphs, warnings) : [];
+  const outer = G.outer ?? 0;
+  const x0 = outer > 0 && outerSide(view.page) === "left" ? -outer : 0;
+
   const leg = opt.legend === false ? [] : [...legend.values()].sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
   const bottom = G.top + view.lines.length * G.lineHeight;
   // the legend under the page, three columns (render/slice.py)
@@ -615,7 +674,117 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   });
   // render/slice.py reserves one legend row even when the legend is empty
   const height = ly0 + (Math.floor(leg.length / 3) + 1) * 18 + 20;
-  return { width: G.width, height, scale: s, words, glyphs, decorations, lines, legend: leg, warnings };
+  return { x0, width: G.width + outer, height, scale: s, words, glyphs, decorations, lines, legend: leg, ruku, warnings };
+}
+
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const AIN = "\u0639";
+
+/** A number's digits as glyphs, left to right (each digit shaped alone: a run of digits shaped right to left would come
+ *  out reversed), font units from the number's left edge; and its ink box. */
+function numberGlyphs(shaper: Shaper, n: number): { gs: { g: number; x: number }[]; x0: number; x1: number; y0: number; y1: number } {
+  const gs: { g: number; x: number }[] = [];
+  let x = 0, y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+  for (const d of String(n)) {
+    const sh = shaper.shapeWord(AR_DIGITS[+d]);
+    for (const g of sh.glyphs) {
+      const [bx0, by0, bx1, by1] = shaper.inkBounds(g.g);
+      gs.push({ g: g.g, x: x + g.dx });
+      x0 = Math.min(x0, x + g.dx + bx0); x1 = Math.max(x1, x + g.dx + bx1);
+      y0 = Math.min(y0, by0); y1 = Math.max(y1, by1);
+    }
+    x += sh.advance + (shaper.inkBounds(sh.glyphs[0].g)[2] - shaper.inkBounds(sh.glyphs[0].g)[0]) * 0.25;
+  }
+  return { gs, x0, x1, y0, y1 };
+}
+
+/** The rukūʿ marks of a page (the module's docstring): the small ع over each mark's āyah end (or word end), and the
+ *  margin stacks. Glyphs are pushed after the text's. */
+function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s: number,
+  placed: { li: number; n: number; y: number; it: Item; xl: number; xr: number; pieces: Piece[]; s: number }[],
+  glyphs: DrawGlyph[], warnings: string[]): RukuDrawn[] {
+  const R = style.ruku;
+  const marks = view.ruku!.marks;
+  const ain = shaper.shapeWord(AIN).glyphs[0].g;
+  const [ax0, ay0, ax1, ay1] = shaper.inkBounds(ain);
+  const push = (g: number, x: number, y: number, k: number) =>
+    glyphs.push({ g, x, y, scale: k, colour: R.colour, slot: null, mark: "ruku" });
+  const inkTop = (pcs: Piece[]) => Math.max(...pcs.map((p) => p.y + shaper.inkBounds(p.g)[3] * p.scale));
+  const out: RukuDrawn[] = [];
+  const perLine = new Map<number, { slot: string; m: RukuMark; li: number; n: number; at: number }[]>();
+  for (const [slot, m] of Object.entries(marks)) {
+    // the word's run (its last on the page: an added word of the same slot comes after it), then what follows it
+    let k = -1;
+    placed.forEach((p, i) => { if (p.it.t === "word" && p.it.slot.replace(/[a-h]$/, "") === slot) k = i; });
+    const ay = placed.findIndex((p) => p.it.t === "ayah" && p.it.slot === slot);
+    if (k < 0 && ay < 0) { warnings.push(`rukūʿ after ${slot}: the word is not drawn on this page`); continue; }
+    const over: "ayah" | "end" = ay >= 0 ? "ayah" : "end";
+    const p = placed[ay >= 0 ? ay : k];
+    // the small ع: centred over the āyah-end run, or over the word's left (last) end; its ink bottom `gap` above the
+    // run's ink top
+    const ks = s * R.textScale;
+    const top = p.y - inkTop(p.pieces) * s;
+    const cx = over === "ayah" ? (p.xl + p.xr) / 2 : p.xl + ((ax1 - ax0) * ks) / 2;
+    push(ain, cx - ((ax0 + ax1) / 2) * ks, top - R.textGap * s + ay0 * ks, ks);
+    const l = perLine.get(p.li) ?? [];
+    l.push({ slot, m, li: p.li, n: p.n, at: ay >= 0 ? ay : k });
+    perLine.set(p.li, l);
+    out.push({ slot, line: p.n, over, box: { x0: 0, x1: 0, y0: 0, y1: 0 } });
+  }
+  const outer = G.outer ?? 0;
+  if (outer <= 0) {
+    if (out.length) warnings.push("rukūʿ marks: no outer margin (Geometry.outer), the margin signs are not drawn");
+    return out;
+  }
+  // the margin stack, font units at scale 1 (y up from the ع's baseline): the number above, the ع, the number below
+  const side = outerSide(view.page);
+  const colX0 = side === "right" ? G.width : -outer, colW = outer;
+  const LH = G.lineHeight;
+  for (const [li, ms0] of perLine) {
+    const ms = [...ms0].sort((a, b) => a.at - b.at);   // reading order
+    const boxTop = G.top + li * G.lineHeight;
+    // stacks side by side, centred in the column; scaled so they fit the column's width and the line box's height
+    const stacks = ms.map(({ m }) => {
+      const above = numberGlyphs(shaper, m.in_surah), inside = numberGlyphs(shaper, m.ayat);
+      const below = m.in_juz == null ? null : numberGlyphs(shaper, m.in_juz);
+      const d = R.digitScale, di = R.insideScale, gap = R.stackGap;
+      const aH = (above.y1 - above.y0) * d;
+      const bH = below ? (below.y1 - below.y0) * d : 0;
+      // y offsets (up) relative to the ع's baseline
+      const yAbove = ay1 + gap - above.y0 * d;
+      const yBelow = below ? ay0 - gap - below.y1 * d : 0;
+      const top = ay1 + gap + aH, bottom = below ? ay0 - gap - bH : ay0;
+      const w = Math.max(ax1 - ax0, (above.x1 - above.x0) * d, below ? (below.x1 - below.x0) * d : 0);
+      return { above, inside, below, d, di, yAbove, yBelow, top, bottom, w };
+    });
+    const totalW = stacks.reduce((a, q) => a + q.w, 0) + R.sideGap * (stacks.length - 1);
+    const maxH = Math.max(...stacks.map((q) => q.top - q.bottom));
+    const k = Math.min(LH * R.height / maxH, (colW * 0.8) / totalW);
+    let x = colX0 + (colW - totalW * k) / 2;
+    // the marks of one line stand in reading order from the text outwards
+    const order = side === "right" ? stacks : [...stacks].reverse();
+    const slots = side === "right" ? ms : [...ms].reverse();
+    order.forEach((q, j) => {
+      const cx = x + (q.w * k) / 2;
+      // the stack centred in the line box
+      const base = boxTop + LH / 2 + ((q.top + q.bottom) / 2) * k;
+      push(ain, cx - ((ax0 + ax1) / 2) * k, base, k);
+      const num = (ng: ReturnType<typeof numberGlyphs>, sc: number, yUp: number, xc: number) => {
+        const left = xc - ((ng.x0 + ng.x1) / 2) * sc * k;
+        for (const g of ng.gs) push(g.g, left + g.x * sc * k, base - yUp * k, sc * k);
+      };
+      num(q.above, q.d, q.yAbove, cx);
+      if (q.below) num(q.below, q.d, q.yBelow, cx);
+      // the āyāt count in the ع's head: the head is the upper part of the glyph, its mouth to the left
+      const hx = ax0 + (ax1 - ax0) * R.insideX, hy = ay1 - (ay1 - ay0) * R.insideY;
+      const ins = q.inside;
+      num(ins, q.di, hy - ((ins.y0 + ins.y1) / 2) * q.di, cx + (hx - (ax0 + ax1) / 2) * k);
+      const d = out.find((o) => o.slot === slots[j].slot)!;
+      d.box = { x0: x, x1: x + q.w * k, y0: base - q.top * k, y1: base - q.bottom * k };
+      x += (q.w + R.sideGap) * k;
+    });
+  }
+  return out;
 }
 
 /** The slot of the word under page point (x, y), px: the word box that holds it, else the nearest box on the same

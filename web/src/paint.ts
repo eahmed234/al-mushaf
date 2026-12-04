@@ -21,7 +21,8 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
   const useDefs = opt.defs ?? true;
   const out: string[] = [];
   const defs = new Map<number, string>();
-  if (opt.background !== null) out.push(`<rect width="100%" height="100%" fill="${opt.background ?? "#ffffff"}"/>`);
+  const X0 = dl.x0 ?? 0;
+  if (opt.background !== null) out.push(`<rect x="${n(X0)}" width="100%" height="100%" fill="${opt.background ?? "#ffffff"}"/>`);
   if (opt.extra) out.push(opt.extra);
   for (const d of dl.decorations) {
     if (d.kind === "rect" && d.under) out.push(`<rect x="${n(d.x)}" y="${n(d.y)}" width="${n(d.w)}" height="${n(d.h)}" fill="${d.colour}"/>`);
@@ -57,7 +58,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
     }
   }
   const W = Math.ceil(dl.width), H = Math.ceil(dl.height);
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${n(X0)} 0 ${W} ${H}">` +
     (defs.size ? `<defs>${[...defs.values()].join("")}</defs>` : "") + out.join("") + "</svg>";
 }
 
@@ -82,11 +83,12 @@ function glyphPath2D(src: GlyphSource, g: number): Path2D | null {
 }
 
 /** Paint onto a canvas context whose current transform maps page px to the canvas (multiply by devicePixelRatio
- *  before calling for a sharp page). */
+ *  before calling for a sharp page; a page with an outer margin on the left starts at `dl.x0` < 0: translate by
+ *  -x0 too). */
 export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: string | null = "#ffffff"): void {
   if (background) {
     ctx.fillStyle = background;
-    ctx.fillRect(0, 0, dl.width, dl.height);
+    ctx.fillRect(dl.x0 ?? 0, 0, dl.width, dl.height);
   }
   for (const d of dl.decorations) {
     if (d.kind === "rect" && d.under) { ctx.fillStyle = d.colour; ctx.fillRect(d.x, d.y, d.w, d.h); }

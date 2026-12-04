@@ -111,9 +111,9 @@ test("SVG paints every glyph", () => {
   assert.equal(svg.split("<use ").length - 1, drawn);
 });
 
-test("schema 3, the font block matches the font the shaper has", () => {
+test("schema 4, the font block matches the font the shaper has", () => {
   for (const v of views) {
-    assert.equal(v.schema, 3, `${v.rawi} p${v.page}`);
+    assert.equal(v.schema, 4, `${v.rawi} p${v.page}`);
     assert.equal(v.font.sha256, shaper.config.sha256, `${v.rawi} p${v.page} font`);
     const map = Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
       [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));

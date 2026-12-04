@@ -1,6 +1,6 @@
 /**
  * Reading packs (render/pack.py, whose docstring is the format spec): a page pack + a choice → the page view
- * (schema 3), by lookup and substitution alone. A line-for-line port of pack.py's client: `indices`, `violated`,
+ * (schema 4), by lookup and substitution alone. A line-for-line port of pack.py's client: `indices`, `violated`,
  * `resolve`, and `canonical` / `digest` for comparing with its test vectors. Knows no qirāʾāt rule: keys, wujūh and
  * constraints come from the pack.
  */

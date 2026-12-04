@@ -1,4 +1,4 @@
-"""The page view (schema 3): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
+"""The page view (schema 4): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
 This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
@@ -12,9 +12,9 @@ Writes build/page/{layout}/{rāwī}_pNNN.json; with --shape-dump, build/page/sha
 output for every distinct word text on the page, for checking that the TypeScript renderer shapes the same).
 Plain python3 is enough for the views; the shape dump needs uharfbuzz (../mushaf/.venv).
 
-Schema 3, per page:
+Schema 4, per page:
 
-    {"schema": 3, "rawi", "layout", "page",
+    {"schema": 4, "rawi", "layout", "page",
      "ref": "first-last",            the page's first and last spine (Ḥafṣ) word
      "ayah_count": "madani2",        the count (ʿadd al-āy, data/counts.yaml) whose āyah ends and numbers the "ayah" items
                                      are: the rāwī's own (render.numbering, data/layout/numbering.yaml)
@@ -23,6 +23,15 @@ Schema 3, per page:
                                      shaping ({"U+0657": "U+08F0", ...}: the spine's open tanwīn → the font's)
      "signs": {"file", "own"},       the KFGQPC print whose ḥizb and sajdah places the page carries (render.marks,
                                      data/layout/signs.json); `own: false`: the rāwī has no print, Ḥafṣ's is used
+     "ruku": {"set", "file", "marks"},  (schema 4) an edition mark set, the same for every rāwī: the rukūʿ marks of the
+                                     13-line Indo-Pak print (render.ruku_marks, data/layout/ruku_indopak13.json; `set`
+                                     "indopak13"). `marks`: {spine word id: {"in_surah", "ayat", "in_juz"}} for each
+                                     rukūʿ that ends after a word of this page (the last word of the āyah the print
+                                     ends it with); `in_juz` null where the print has none (al-Fātiḥah). Not a reading:
+                                     no choice changes it. A renderer draws it only when asked (an option, off by
+                                     default), after that word: over the āyah-end item that follows it, or over the
+                                     word's end where the rāwī's count has no end there (none today: render.ruku_marks
+                                     report), and the three numbers in the outer margin beside the line.
      "lines": [...],
      "rules": [{"id", "cat", "wajh", "slot", "differs", "text_visible", "placed"[, "off_page"]}],
      "notes": [{"kind", ...}]}       what could not be put on the page (a mark landing off it, ...)
@@ -94,6 +103,9 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   even where the rāwī's verse does not end there (the words are unchanged by the numbering; checked: every word item
   of every view equal before and after).
 
+Changed from schema 3 (schema 4): the `ruku` field only; every other key of every view is as under schema 3 (proven
+by `python3 -m render.ruku_marks prove-views`, which compares two exports).
+
 Changed from schema 2 (schema 3): the ḥizb sign is a line item ("hizb"); the sajdah sign is out of `text` / `hafs`
 into `sajdah`, per the rāwī's print; `overline` on the words under the sajdah line; `signs` names the print. Where the
 rāwī's print has the spine's sajdah places (Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, al-Dūrī, al-Sūsī and the twelve with no
@@ -130,8 +142,9 @@ from mushaf_data.usul import PAUSE as _PAUSE
 from . import lines as layout_file
 from . import marks as signs_file
 from . import numbering
+from . import ruku_marks
 
-SCHEMA = 3
+SCHEMA = 4
 OUT = BUILD / "page"
 LAYOUTS = ("madinah15",)
 
@@ -512,7 +525,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
     return {"schema": SCHEMA, "rawi": rawi, "layout": layout, "page": page,
             "ref": f"{on_page[0]}-{on_page[-1]}", "ayah_count": numbering.count(rawi),
             "choice": {k: choice[k] for k in sorted(choice)}, "font": font_block(),
-            "signs": signs_file.source(rawi),
+            "signs": signs_file.source(rawi), "ruku": ruku_marks.view_field(on_page),
             "lines": out_lines, "rules": rules, "notes": notes}
 
 
