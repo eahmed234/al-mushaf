@@ -1435,7 +1435,7 @@
   case: k543
   status: written
   groups:
-  - text: أَئِنَّكُمۡ
+  - text: أَءِنَّكُمۡ
     readers:
     - bazzi
     - qunbul
@@ -1454,7 +1454,8 @@
     - idris
     from:
     - '007#36 wafi 273: بزيادة همزة الاستفهام'
-    note: 'composed: استفهام hamzah added before the Ḥafṣ word; the book says only «بزيادة همزة الاستفهام»'
+    note: 'composed: استفهام hamzah added before the Ḥafṣ word; the book says only «بزيادة همزة الاستفهام»; rasm kept (Eisa, 2026-12-04): spelt
+      on the Ḥafṣ skeleton as the print writes it'
   - text: إِنَّكُمۡ
     readers:
     - qalun
@@ -1791,7 +1792,7 @@
   case: k552
   status: written
   groups:
-  - text: أَئِنَّ
+  - text: أَءِنَّ
     readers:
     - duri_abuamr
     - susi
@@ -1808,7 +1809,8 @@
     - idris
     from:
     - '007#43 wafi 273: بهمزتين الأولى مفتوحة للاستفهام'
-    note: 'composed: بهمزتين, the first for الاستفهام, the second the original hamzah (kasrah); the book gives no tas-hīl detail'
+    note: 'composed: بهمزتين, the first for الاستفهام, the second the original hamzah (kasrah); the book gives no tas-hīl detail; rasm kept (Eisa,
+      2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: إِنَّ
     readers:
     - qalun
@@ -2622,13 +2624,13 @@
   case: k574
   status: written
   groups:
-  - text: ءَاصَارَهُمۡ
+  - text: ءَاصَٰرَهُمۡ
     readers:
     - hisham
     - ibn_dhakwan
     from:
     - '007#64 wafi 275: بفتح الهمزة ومدها وفتح الصاد ومدها على الجمع'
-    note: al-Futūḥ (v2-p275-fn2, v2-p275-r15, v2-p275-r16)
+    note: 'al-Futūḥ (v2-p275-fn2, v2-p275-r15, v2-p275-r16); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: إِصۡرَهُمۡ
     readers:
     - qalun

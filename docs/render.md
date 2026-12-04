@@ -16,7 +16,7 @@ Two rules hold on the whole path:
 Mushaf.read(rawi, ref, choice, marks=True)            mushaf_data/api.py (the engine)
         │
         ▼
-render/page.py  view() / page_view()                  page view, schema 4
+render/page.py  view() / page_view()                  page view, schema 5
    ├─ render/lines.py      ← data/layout/madinah15.json      line breaks (spine word ids)
    ├─ render/numbering.py  ← data/layout/numbering.yaml      āyah ends and numbers per rāwī
    │                         + data/counts.yaml
@@ -135,16 +135,16 @@ the sheets).
 | `python3 -m render.ruku build` / `check` | `data/layout/ruku_indopak13.json` | `build`: the vision readings in `pipeline/out/ruku13/` (gitignored); `check`: the spine only |
 | `python3 -m render.ruku_marks report` / `prove-views OLD [NEW]` | `build/ruku_draw/not_ayah_ends.md` | the data file |
 
-## 3. The page view (schema 4)
+## 3. The page view (schema 5)
 
-One page of one reading as plain JSON. The contract is the docstring of `render/page.py` (`SCHEMA = 4`). Files:
+One page of one reading as plain JSON. The contract is the docstring of `render/page.py` (`SCHEMA = 5`). Files:
 `build/page/madinah15/{rawi}_pNNN.json`, and inside each pack as `view` (pack form, §4).
 
 ### Top level
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `schema` | int | 4 |
+| `schema` | int | 5 |
 | `rawi` | str | rāwī id (`hafs`, `warsh`, …) |
 | `layout` | str | `madinah15`, the only layout |
 | `page` | int | 1-604 |
@@ -176,7 +176,8 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | | `overline` | the word is under the sajdah line; draw one rule over each run of consecutive `overline` words |
 | | `hafs` | Ḥafṣ's text at the slot (no pause or sajdah sign), only when it differs from `text` |
 | | `added` | a slot Ḥafṣ does not read (slot ids like `9:100:17a`) |
-| | `farsh` | a farsh place for this rāwī |
+| | `farsh` | schema 5: a farsh place of this rāwī where the reading is marked: some letter differs from Ḥafṣ's (`diff`), the word has no text or is `added`, or the rāwī has a khulf there (a `farsh:` choice). A books' entry whose reading here is Ḥafṣ's text gets no flag (schema 4 flagged every entry) |
+| | `diff` | schema 5, on a `farsh` word: `[start, end)` code-point ranges of `text` that differ from `hafs`, compared letter by letter (`page.diff_ranges`; the whole word where fewer than half the letters match), less the letters a differing rule colours. Drawn in the farsh colour; a `farsh` word with no `diff` gets the dashed bar |
 | | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
 | | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word |
 | | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as a dot |
@@ -185,7 +186,15 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | `ayah` | `n`, `slot`, `text` | āyah end after word `slot`; `n` is the verse number in `ayah_count`; `text` is U+06DD + Arabic-Indic digits, shaped as one run |
 
 **Drawn text.** A renderer shapes `text` (else `hafs`) with the pause sign put back at `pause.at` and the sajdah sign at
-`sajdah` (same index: pause first), as one run, and shifts `marks` and `dot` by one at and after each insertion.
+`sajdah` (same index: pause first), as one run, and shifts `marks`, `dot` and `diff` by one at and after each insertion.
+
+**Colours.** A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the
+farsh colour (a rule's colour wins where both fall). A coloured letter also colours its entry stroke: in DigitalKhatt
+the stroke into a letter belongs to the glyph before it (each glyph carries its exit at its left end, lengthened there
+by the kashida features), so `layout.ts` measures that glyph's connector on its outline (`exitEnd`: the thin baseline
+run from its origin, ending where the cut thickens past 100 units or rises past 130) and draws that part again in the
+letter's colour (`DrawGlyph.join`, clipped in both painters). Only between letters that join (`joinColours`: a
+dual-joining letter before a joining one). MuPDF ignores SVG clip paths, so `npm run render --png` uses rsvg-convert.
 Python: `render.page.drawn_item`; TypeScript: `layout.ts drawnItem`.
 
 **Numbering.** Ḥafṣ and Shuʿbah use the Kūfī count, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī,
@@ -235,7 +244,7 @@ Warsh's āyah 5 ends after spine word 2:6:11 because the Madanī count does not 
 
 ## 4. Reading packs and the options catalogue
 
-The format spec is the docstring of `render/pack.py` (`PACK_SCHEMA = 4`: the views inside are page view schema 4).
+The format spec is the docstring of `render/pack.py` (`PACK_SCHEMA = 5`: the views inside are page view schema 5).
 A pack lets a client with no engine compute the page view of any rāwī, page and choice by lookup and substitution.
 `web/src/pack.ts` is a line-for-line port of the Python client (`indices`, `violated`, `resolve`, `canonical`,
 `digest`).
@@ -333,7 +342,7 @@ Field tables: [data.md](data.md). All four are keyed by spine word id and hold n
 
 | File | Does | Status |
 | --- | --- | --- |
-| `page.py` | page view schema 4 (`view`, `page_view`); CLI export to `build/page/`; shape dump | live |
+| `page.py` | page view schema 5 (`view`, `page_view`); CLI export to `build/page/`; shape dump | live |
 | `pack.py` | reading packs, catalogue, `prove`, `vectors`, `sizes`, `catalogue`, `labels` | live |
 | `lines.py` | builds and reads `madinah15.json` (`page_rows`) | live (reader); build is rare |
 | `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC | live |
@@ -348,7 +357,7 @@ Neither is on the path to the web render, but they are not dead: they make the r
 still read when they are present and skip otherwise: `tests/test_lines.py test_old_method_pages` and `lines.py
 old_method_check` (`hafs15_p003.json`, `hafs15_p019.json`), and `web/test/layout.test.ts` (`measures_p019.json`).
 `web/scripts/render.ts`, `layout.ts sliceGeometry` and `style.ts` keep slice.py's page geometry and colour table by
-name. `page.py is_farsh` still describes itself "as render.slice draws it".
+name.
 
 Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks.py`, `test_ruku.py`,
 `test_ruku_marks.py` (run all with `python3 tools/test.py`).
@@ -446,7 +455,8 @@ Below 960 px the panel becomes a bottom sheet.
 | Labels | `farsh_feature` (ishmām, ikhtilās) has no catalogue label: its bar and colour have no text |
 | Taḥrīr | `khallad_sakt_al_waqf` names `waqf_al`, which is no key, so it never binds (`data/constraints.yaml`); constraints with a `cond` are published as `exception: true` and not evaluated |
 | Stale note | `page.py` still emits `mark_on_waqf_form` notes, though the API now maps `Rule.at` onto the waqf form |
-| Colours | `SLICE_STYLE` colour table is provisional |
+| Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
+| By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
 | Deployment | the latest entries say "Not deployed" |
 
 ## 9. What is never published

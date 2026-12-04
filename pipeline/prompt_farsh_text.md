@@ -47,6 +47,17 @@ the engine runs a rāwī's uṣūl only on letters).
   sukūn: a reading that makes the last letter sākin (تخفيف النون) gives it a kasrah there
   (وَلَٰكِنِ ٱلشَّيَٰطِينُ 2:102), unless the quote gives another vowel. A tanwīn there takes
   the plain marks U+064B-064D, as the Ḥafṣ text writes tanwīn before ٱ (خَيۡرًا ٱلۡوَصِيَّةُ).
+- **The mark goes on the letter the reading names.** «بإسكان العين» puts the sukūn on the ʿayn
+  (عَشَرَ → عۡشَرَ), not on the letter after it; «بفتح الياء وكسر الزاي» the fatḥah on the yāʾ and the
+  kasrah on the zāy. The validator refuses a named letter without its mark.
+- **The rasm is kept** (Eisa, 2026-12-04). A reading that changes only a vowel, a madd or a hamzah keeps
+  every letter of the Ḥafṣ word and shows the change with small marks, as the printed muṣḥafs do: an alif
+  read for a yāʾ is a dagger alif on the dotless yāʾ (مُوَلِّيهَا → مُوَلَّىٰهَا, U+0649 U+0670); an added
+  alif is a dagger alif (سِحۡرٞ → سَٰحِرٞ); an added yāʾ is a small yāʾ (أَفۡـِٔـۧدَةٗ, U+06E7); a letter not read
+  in waṣl keeps a small zero (يَتَسَنَّه۠, U+06E0); a hamzah sits on the line or on the word's own seat, not
+  on a new tooth (جَبۡرَءِيلَ, رَؤُفٞ, نَنسَـٔۡهَا). Write a full letter that is not in the Ḥafṣ word only where
+  the rāwī's muṣḥaf has it (an added or dropped wāw, bāʾ, word: «بحذف الواو», «بزيادة الباء») and say so in
+  `note`; the validator refuses it until the slot is listed in `pipeline/farsh_rasm.py` with the page.
 
 ## Encoding (KFGQPC's, as in the Ḥafṣ word)
 
@@ -90,5 +101,6 @@ khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruwa
 
 Twenty ruwāt covered; no `text` is `null`; the `base` group's text is the Ḥafṣ word character for
 character, with no feature; every other text differs from it only where its option's reading says (or,
-with the same letters, by its feature); no two groups have the same text and feature; no uṣūl applied; run
+with the same letters, by its feature); every letter a reading names carries its mark; the Ḥafṣ word's letters
+are kept (the rasm); no two groups have the same text and feature; no uṣūl applied; run
 `python3 -m pipeline.farsh_text validate` and fix what it reports for your keys.

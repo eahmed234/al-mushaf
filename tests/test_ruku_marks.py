@@ -41,7 +41,7 @@ class RukuMarks(unittest.TestCase):
         m = Mushaf()
         lines = P.page_lines(7)
         vs = [P.view(m, r, lines, page=7) for r in ("hafs", "warsh", "khallad")]
-        self.assertTrue(all(v["schema"] == 4 for v in vs))
+        self.assertTrue(all(v["schema"] == 5 for v in vs))
         self.assertEqual(vs[0]["ruku"], vs[1]["ruku"])
         self.assertEqual(vs[0]["ruku"], vs[2]["ruku"])
         self.assertEqual(sorted(vs[0]["ruku"]["marks"]), ["2:39:10", "2:46:8"])

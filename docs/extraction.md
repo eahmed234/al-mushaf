@@ -266,6 +266,8 @@ current work).
 | `farsh_class.py` | `CHAPTERS` (farsh chapter pages per sūrah, read by `batch` and `gate`); its CLI classes places of `data/farsh/` as rule or farsh (`--write`) | live (`CHAPTERS`); CLI legacy |
 | `farsh_text.py` | option text: `pack`, `fill`, `validate`, `build`, `measure` → `data/farsh_text/` | live |
 | `farsh_ops.py` | single-change rules for option text; `TRUSTED` is used by `farsh_text fill`; `measure` | live |
+| `farsh_marks.py` | the (mark, letter) pairs a reading names, checked against a text; `READ` the page-read exceptions | live |
+| `farsh_rasm.py` | the rasm kept (Eisa, 2026-12-04): `skeleton`, `RASM` (the muṣḥafs' real differences, with pages), `OPEN` (waiting on Eisa) | live |
 | `gate.py` | the pre-writer gate; `build/gate_*.md` | live |
 | `coverage.py` | matn verses / statements with no kept row; reads `data/coverage_explained.yaml` | live |
 | `validate.py` | quote-on-page checks, quotes → offsets; library for `coverage`, `farsh_books`, `score` | live (library) |

@@ -767,7 +767,7 @@
     - '002#19 wafi 204: بضم الزاي'
     - '002#19 wafi 205: بإبدال الهمزة واوا'
     note: حفص يبدل الهمزة واوا
-  - text: هُزۡءٗاۖ
+  - text: هُزۡؤٗاۖ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -775,7 +775,7 @@
     - idris
     from:
     - '002#19 wafi 204: بإسكان الزاي'
-    note: إسكان الزاي مع الهمز (الباقون بالهمز)
+    note: 'إسكان الزاي مع الهمز (الباقون بالهمز); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: هُزُؤٗاۖ
     readers:
     - qalun
@@ -1479,7 +1479,7 @@
   case: k042
   status: written
   groups:
-  - text: لِّجَبۡرَئِيلَ
+  - text: لِّجَبۡرَءِيلَ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -1489,7 +1489,7 @@
     - idris
     from:
     - '002#37 wafi 207: بفتح الجيم والراء وهمزة مكسورة بعد الراء مع إثبات الياء'
-    note: جَبۡرَئِيلَ
+    note: 'جَبۡرَئِيلَ; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: لِّجَبۡرَئِلَ
     readers:
     - shuba
@@ -1524,7 +1524,7 @@
   case: k043
   status: written
   groups:
-  - text: وَجَبۡرَئِيلَ
+  - text: وَجَبۡرَءِيلَ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -1534,7 +1534,7 @@
     - idris
     from:
     - '002#37 wafi 207: بفتح الجيم والراء وهمزة مكسورة بعد الراء مع إثبات الياء'
-    note: جَبۡرَئِيلَ
+    note: 'جَبۡرَئِيلَ; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: وَجَبۡرَئِلَ
     readers:
     - shuba
@@ -1749,7 +1749,7 @@
   case: k049
   status: written
   groups:
-  - text: نَنسَأۡهَا
+  - text: نَنسَـٔۡهَا
     readers:
     - bazzi
     - qunbul
@@ -1757,7 +1757,8 @@
     - susi
     from:
     - '002#42 wafi 208: بفتح النون والسين وزيادة همز ساكن بعدها'
-    note: 'نَنسَأۡهَا: nūn and sīn fatḥah, sākin hamzah on an alif seat after the sīn.'
+    note: 'نَنسَأۡهَا: nūn and sīn fatḥah, sākin hamzah on an alif seat after the sīn.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton
+      as the print writes it'
   - text: نُنسِهَا
     readers:
     - qalun
@@ -2389,7 +2390,7 @@
   case: k064
   status: written
   groups:
-  - text: لَرَءُفٞ
+  - text: لَرَؤُفٞ
     readers:
     - duri_abuamr
     - susi
@@ -2404,7 +2405,8 @@
     - idris
     from:
     - '002#53 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).'
+    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton
+      as the print writes it'
   - text: لَرَءُوفٞ
     readers:
     - qalun
@@ -2467,13 +2469,14 @@
   case: k066
   status: written
   groups:
-  - text: مُوَلَّاهَاۖ
+  - text: مُوَلَّىٰهَاۖ
     readers:
     - hisham
     - ibn_dhakwan
     from:
     - '002#55 wafi 212: بفتح اللام (مولاها)'
-    note: Fatḥah on the lām, the yāʾ read as alif (مولاها); the book gives the form مولاها, the exact written orthography (ىٰ) is not stated.
+    note: 'Fatḥah on the lām, the yāʾ read as alif (مولاها); the book gives the form مولاها, the exact written orthography (ىٰ) is not stated.;
+      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: مُوَلِّيهَاۖ
     readers:
     - qalun
@@ -3674,7 +3677,7 @@
   case: k098
   status: written
   groups:
-  - text: رَءُفُۢ
+  - text: رَؤُفُۢ
     readers:
     - duri_abuamr
     - susi
@@ -3689,7 +3692,8 @@
     - idris
     from:
     - '002#53 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped.'
+    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print
+      writes it'
   - text: رَءُوفُۢ
     readers:
     - qalun
@@ -4114,7 +4118,7 @@
   case: k109
   status: written
   groups:
-  - text: هُزۡءٗاۚ
+  - text: هُزۡؤٗاۚ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -4123,7 +4127,7 @@
     from:
     - '002#19 wafi 204: بإسكان الزاي'
     note: 'Iskān of the zāy (option 1). wafi 204-205: Ḥamzah hamzes in waṣl (his naql is in waqf, uṣūl), so the hamzah stays on the line after
-      the sākin zāy; option 4''s الباقون.'
+      the sākin zāy; option 4''s الباقون.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: هُزُوٗاۚ
     readers:
     - hafs
@@ -4943,7 +4947,7 @@
     base: true
     from:
     - '002#120 wafi 223: بإثبات الهاء'
-  - text: يَتَسَنَّۖ
+  - text: يَتَسَنَّه۠ۖ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -4956,6 +4960,7 @@
     from:
     - '002#120 wafi 223: بحذف الهاء'
     - '002#120 idah 153: بحذف الهاء وصلا'
+    note: 'rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 2:259:53:
   hafs: نُنشِزُهَا
   case: k130

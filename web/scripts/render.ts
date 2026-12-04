@@ -1,5 +1,5 @@
 /**
- * Render a page view to SVG with no browser (and to PNG through pymupdf when --png is given).
+ * Render a page view to SVG with no browser (and to PNG through rsvg-convert, else pymupdf, when --png is given).
  *
  *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
  *                     [--natural [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi]] [--inline]
@@ -66,10 +66,18 @@ console.log(`${out} ${svg.length} bytes; px/unit ${ppu.toFixed(5)}; ${dl.glyphs.
 for (const w of dl.warnings) console.log("  warning:", w);
 console.log(`font+wasm ${(t1 - t0).toFixed(1)} ms, layout ${(t3 - t2).toFixed(1)} ms, svg ${(t4 - t3).toFixed(1)} ms`);
 if (a.png) {
-  const py = join(REPO, "../mushaf/.venv/bin/python");
-  if (!existsSync(py)) throw new Error(`--png needs pymupdf in ${py}`);
+  // rsvg-convert where it is installed: MuPDF ignores SVG clip paths, so a letter's join (DrawGlyph.join) would be drawn
+  // over the whole glyph; pymupdf otherwise (the same 1.5x)
   const png = out.replace(/\.svg$/, "") + ".png";
-  execFileSync(py, ["-I", "-c",
-    "import sys, pymupdf; d = pymupdf.open(sys.argv[1]); d[0].get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5)).save(sys.argv[2])", out, png]);
+  let rsvg = true;
+  try { execFileSync("rsvg-convert", ["--version"], { stdio: "ignore" }); } catch { rsvg = false; }
+  if (rsvg) execFileSync("rsvg-convert", ["-z", "1.5", "-b", "white", "-o", png, out]);
+  else {
+    const py = join(REPO, "../mushaf/.venv/bin/python");
+    if (!existsSync(py)) throw new Error(`--png needs rsvg-convert, or pymupdf in ${py}`);
+    if (dl.glyphs.some((g) => g.join)) console.log("  warning: no rsvg-convert; pymupdf draws each join over its whole glyph");
+    execFileSync(py, ["-I", "-c",
+      "import sys, pymupdf; d = pymupdf.open(sys.argv[1]); d[0].get_pixmap(matrix=pymupdf.Matrix(1.5, 1.5)).save(sys.argv[2])", out, png]);
+  }
   console.log(png);
 }

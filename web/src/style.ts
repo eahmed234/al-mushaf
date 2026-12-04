@@ -10,6 +10,7 @@ export interface Style {
   ink: string;
   /** A farsh word with no written text: Ḥafṣ's text drawn in this colour. */
   missing: string;
+  /** A farsh word: the letters that differ from Ḥafṣ's (`diff`), and the dashed bar of a farsh word with none. */
   farsh: string;
   colours: readonly ColourEntry[];
   /** A category no prefix matches. */

@@ -58,6 +58,13 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`.
   Tas-hīl is not a feature (U+06EC on the seat). A group whose text is not yet the whole reading says so in
   `wanted`. `mushaf_data/farsh_features.py`; validated by `pipeline.farsh_text validate`.
+- **The rasm is kept** (Eisa, 2026-12-04, on 2:148:4 مولاها for Ibn ʿĀmir): a farsh text keeps the letters of
+  Ḥafṣ's word; a reading that changes only a vowel, a madd or a hamzah is written with the small marks the printed
+  muṣḥafs use (a dagger alif on the dotless yāʾ مُوَلَّىٰهَا, as Ibn ʿĀmir's print p. 23 and KFGQPC's texts write
+  such words; a dagger alif, a small yāʾ, a small zero, the hamzah on the line or the word's own seat). A full letter
+  Ḥafṣ's word lacks (or a letter dropped) only where the rāwī's muṣḥaf differs, each slot listed with its page or
+  print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Waits on Eisa). Enforced by
+  `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span. `mushaf_data/api.py`.
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a

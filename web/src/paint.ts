@@ -7,6 +7,10 @@ import type { GlyphSource } from "./shape.ts";
 
 const n = (v: number) => +v.toFixed(2);
 const k = (v: number) => +v.toPrecision(6);
+/** Half the height and the width of the clip box of a glyph's join (`DrawGlyph.join`), px: larger than any glyph. */
+const JOIN_CLIP = 1000;
+/** The join's half overlaps the glyph's own half by this much, px. */
+const JOIN_OVERLAP = 0.4;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export interface SvgOptions {
@@ -21,6 +25,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
   const useDefs = opt.defs ?? true;
   const out: string[] = [];
   const defs = new Map<number, string>();
+  let clips = 0;
   const X0 = dl.x0 ?? 0;
   if (opt.background !== null) out.push(`<rect x="${n(X0)}" width="100%" height="100%" fill="${opt.background ?? "#ffffff"}"/>`);
   if (opt.extra) out.push(opt.extra);
@@ -31,11 +36,16 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
     const d = src.glyphPath(g.g);
     if (!d) continue;
     const tf = `matrix(${k(g.scale * (g.sx ?? 1))} 0 0 ${k(-g.scale)} ${n(g.x)} ${n(g.y)})`;
-    if (useDefs) {
-      if (!defs.has(g.g)) defs.set(g.g, `<path id="g${g.g}" d="${d}"/>`);
-      out.push(`<use xlink:href="#g${g.g}" transform="${tf}" fill="${g.colour}"/>`);
-    } else {
-      out.push(`<path transform="${tf}" fill="${g.colour}" d="${d}"/>`);
+    const one = (fill: string) => useDefs ? `<use xlink:href="#g${g.g}" transform="${tf}" fill="${fill}"/>` : `<path transform="${tf}" fill="${fill}" d="${d}"/>`;
+    if (useDefs && !defs.has(g.g)) defs.set(g.g, `<path id="g${g.g}" d="${d}"/>`);
+    if (!g.join) out.push(one(g.colour));
+    else {
+      // two halves: right of join.x in the glyph's colour, left of it (the connector into the next letter) in that
+      // letter's (overlapping by JOIN_OVERLAP, so no hairline of the ground shows between them)
+      const a = `j${clips++}`, b = `j${clips++}`, x = g.join.x;
+      out.push(`<clipPath id="${a}"><rect x="${n(x)}" y="${n(g.y - JOIN_CLIP)}" width="${JOIN_CLIP}" height="${2 * JOIN_CLIP}"/></clipPath>` +
+        `<clipPath id="${b}"><rect x="${n(x - JOIN_CLIP)}" y="${n(g.y - JOIN_CLIP)}" width="${n(JOIN_CLIP + JOIN_OVERLAP)}" height="${2 * JOIN_CLIP}"/></clipPath>` +
+        `<g clip-path="url(#${a})">${one(g.colour)}</g><g clip-path="url(#${b})">${one(g.join.colour)}</g>`);
     }
   }
   for (const d of dl.decorations) {
@@ -65,7 +75,7 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
 /** The subset of CanvasRenderingContext2D the painter uses. */
 type Ctx = Pick<CanvasRenderingContext2D,
   "save" | "restore" | "setTransform" | "transform" | "fill" | "fillStyle" | "fillRect" | "fillText" | "font" | "textAlign" |
-  "beginPath" | "moveTo" | "lineTo" | "closePath" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash" | "strokeRect">;
+  "beginPath" | "moveTo" | "lineTo" | "closePath" | "stroke" | "strokeStyle" | "lineWidth" | "setLineDash" | "strokeRect" | "rect" | "clip">;
 
 const path2d = new WeakMap<GlyphSource, Map<number, Path2D>>();
 
@@ -96,11 +106,17 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
   for (const g of dl.glyphs) {
     const p = glyphPath2D(src, g.g);
     if (!p) continue;
-    ctx.save();
-    ctx.transform(g.scale * (g.sx ?? 1), 0, 0, -g.scale, g.x, g.y);
-    ctx.fillStyle = g.colour;
-    ctx.fill(p);
-    ctx.restore();
+    const halves: [string, number, number][] = g.join
+      ? [[g.colour, g.join.x, JOIN_CLIP], [g.join.colour, g.join.x - JOIN_CLIP, JOIN_CLIP + JOIN_OVERLAP]]
+      : [[g.colour, NaN, 0]];
+    for (const [colour, x, w] of halves) {
+      ctx.save();
+      if (w) { ctx.beginPath(); ctx.rect(x, g.y - JOIN_CLIP, w, 2 * JOIN_CLIP); ctx.clip(); }
+      ctx.transform(g.scale * (g.sx ?? 1), 0, 0, -g.scale, g.x, g.y);
+      ctx.fillStyle = colour;
+      ctx.fill(p);
+      ctx.restore();
+    }
   }
   for (const d of dl.decorations) {
     if (d.kind === "rect" && d.under) continue;

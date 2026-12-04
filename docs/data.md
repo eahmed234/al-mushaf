@@ -377,7 +377,10 @@ writes the file. The engine reads it (`text_index()`, `Mushaf._groups`) with the
 `mushaf_data/farsh_features.py` defines and checks the features.
 
 The file maps slot id → entry: `hafs` (Ḥafṣ's word), `case` (the writer's case key, `k004`, from `farsh_text pack`),
-`status` (`written`: one model's writing, not reviewed) and `groups`, one per distinct text:
+`status` (`written`: one model's writing, not reviewed) and `groups`, one per distinct text. A text keeps Ḥafṣ's
+letters (the rasm, Eisa 2026-12-04): a vowel, madd or hamzah change is shown with small marks (مُوَلَّىٰهَا), a letter
+the muṣḥaf adds or drops only at a slot listed in `pipeline/farsh_rasm.py`; `python3 -m checks.farsh_written` checks
+this and that each letter a reading names carries its mark:
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|

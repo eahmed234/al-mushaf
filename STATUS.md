@@ -15,18 +15,23 @@ Numbers are as recorded in the log; none was re-run for this file.
 |---|---|---|---|
 | Farsh built | sūrahs 1-15 (`data/farsh_books/001-015.yaml`, `data/farsh_text`) | 2026-12-03 (batch 4, daba7b6) | `ls data/farsh_books` |
 | Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed | 2026-12-02 (cc10dfa, 95fbd07) | `python3 -m pipeline.usul_freeze` |
-| KFGQPC, 1-15 | 272,894 / 273,140 words agree, open 0 | 2026-12-03 (after the 15:49:3 thaw) | `python3 -m checks.api --surah $(seq 1 15)` |
+| KFGQPC, 1-15 | 272,894 / 273,140 words agree, open 0 | 2026-12-04 (re-run after the farsh text fixes; unchanged) | `python3 -m checks.api --surah $(seq 1 15)` |
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
 | Listed entries | 592 open pairs in 44 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-02/03 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 427 OK | 2026-12-03 | `python3 tools/test.py` |
+| Tests | 443: 442 OK; test_ruku_marks fails on the render session's schema 5 (uncommitted) | 2026-12-04 | `python3 tools/test.py` |
 | Uṣūl problems | 4 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
-- Line breaks for all 604 Madinah pages (`data/layout/madinah15.json`). Page view schema 4 (pause signs, ḥizb /
-  sajdah signs per rāwī, āyah ends and numbers per rāwī's count, rukūʿ marks); 2,645 views exported (Ḥafṣ, Warsh,
-  al-Sūsī pages 1-604; all twenty pages 1-49), as recorded 2026-12-03.
+- Line breaks for all 604 Madinah pages (`data/layout/madinah15.json`). Page view schema 5 (pause signs, ḥizb /
+  sajdah signs per rāwī, āyah ends and numbers per rāwī's count, rukūʿ marks; a farsh word marked only where its
+  reading differs from Ḥafṣ's, its differing letters in `diff`); 2,645 views exported (Ḥafṣ, Warsh, al-Sūsī pages
+  1-604; all twenty pages 1-49), 2026-12-04, uncommitted.
+- Colouring: a coloured letter's entry stroke (the previous glyph's connector) takes its colour (`layout.ts exitEnd`,
+  `DrawGlyph.join`); farsh letters coloured, no bar where a letter differs. Uncommitted, not deployed (2026-12-04).
+- **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
+  beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
   equal the engine; `npm test` 48 (as recorded 2026-12-03).
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
@@ -36,7 +41,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 
 ## In flight / open
 
-Nothing uncommitted. Open problems known and documented, not yet fixed:
+Uncommitted (2026-12-04, for the audit): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
 
 - `data/usul_problems.yaml` open: `jaa_al_ishba_spelling` (wafi 94, waits on Eisa below), `idgham_kabir_list_misses`
   (12 places; needs al-Budūr's nine list pages read from the PDF images), `usul_listed_open_after_thaw` (592 pairs),
@@ -86,6 +91,9 @@ Rendering (by eye; sheets in `build/`):
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. **The basmalah between sūrahs per rāwī** needs an engine thaw (Eisa's call): the API has no basmalah choice.
 12. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
+13. **The rasm's open slots** (`pipeline/farsh_rasm.py` `OPEN`, 26): Qunbul's and Ruways' سراط (20 slots; KFGQPC writes
+   صِۜرَٰطَ), Ibn Dhakwān's عاقدتم 5:89, Ibn Wardān's سقاة / عمرة 9:19, Qunbul's ولأدراكم 10:16, Abū ʿAmr's خطاياكم
+   7:161, حيي 8:42. Each with its print page there.
 
 ## Next steps
 
@@ -94,11 +102,11 @@ Rendering (by eye; sheets in `build/`):
 2. **Engine gaps** the uṣūl tables have no detector for (idghām ṣaghīr across words, tarqīq, taghlīẓ, hāʾ al-taʾnīth,
    waqf on the rasm, nūn sākinah, hāʾ al-sakt); `build/engine_gaps.md`. Each needs a thaw.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7, 5:32:2); KFGQPC's ikhtilās marks read as the feature;
-   النبيء at six places of 1-6 and the maddah in the writers' النبيء texts; `combine`'s `unplaced_*` lines for 1-6;
-   Nāfiʿ's طائرا spelling (3:49:21, 5:110:37). Log: "Next steps, in order", items 0-1.
-4. **Rendering:** spot-check rendered pages against the printed muṣḥaf PDFs Eisa put in `books/` (one per qāriʾ,
-   `*-ED-6.pdf`; not yet opened, their page mapping unknown), print beside render; deploy and collect feedback; packs for each new batch of sūrahs; the lower-half fixes above
-   (with a thaw); marks design (docs/04 §2); mobile shells. [docs/render.md](docs/render.md).
+   النبيء at six places of 1-6 and the maddah in the writers' النبيء texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.
+4. **Rendering:** go through the render against the printed muṣḥafs with `tools/print_sheet.py` (one sheet a page);
+   the disagreements found on the first four sheets are in the log (2026-12-04, print sheets): margin notes, waqf
+   signs, the hāʾ al-sakt at a stop, the prints' Kūfī numbering; deploy and collect feedback; packs for each new batch
+   of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2); mobile shells. [docs/render.md](docs/render.md).
 5. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file

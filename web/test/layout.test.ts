@@ -44,13 +44,13 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
   t.diagnostic(`${views.length} views, ${words} word items, ${ranges} mark ranges`);
 });
 
-test("rules that differ and aren't placed get a bar; farsh words a dashed bar; marks off draws neither", () => {
+test("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", () => {
   for (const v of views) {
     const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
     const want = v.rules.filter((r) => r.differs && !r.placed && !r.off_page).length;
     const bars = dl.decorations.filter((d) => d.kind === "bar");
     assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, want, `${v.rawi} p${v.page} rule bars`);
-    const farsh = items(v).filter((i) => i.t === "word" && i.farsh).length;
+    const farsh = items(v).filter((i) => i.t === "word" && i.farsh && !i.diff?.length).length;
     const fromView = items(v).reduce((a, i) => a + (i.t === "word" ? i.bars?.length ?? 0 : 0), 0);
     assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
@@ -58,7 +58,7 @@ test("rules that differ and aren't placed get a bar; farsh words a dashed bar; m
     // with marks off only line numbers, sūrah headers (frames, ground, lozenges) and the print's sajdah lines remain
     const headerDeco = (d: (typeof off.decorations)[number]) => d.kind === "frame" || d.kind === "poly" || (d.kind === "rect" && d.colour === SLICE_STYLE.header.ground);
     assert.equal(off.decorations.filter((d) => !headerDeco(d) && d.kind !== "rule" && (d.kind !== "label" || d.size !== SLICE_STYLE.lineNumbers!.size)).length, 0);
-    assert.ok(off.glyphs.every((g) => g.colour === SLICE_STYLE.ink && g.rule === undefined));
+    assert.ok(off.glyphs.every((g) => g.colour === SLICE_STYLE.ink && g.rule === undefined && g.join === undefined));
     assert.equal(off.glyphs.length, dl.glyphs.length);
   }
 });
@@ -107,13 +107,14 @@ test("SVG paints every glyph", () => {
   const v = loadView("warsh", 19);
   const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
   const svg = toSVG(dl, shaper);
-  const drawn = dl.glyphs.filter((g) => shaper.glyphPath(g.g)).length;
-  assert.equal(svg.split("<use ").length - 1, drawn);
+  const drawn = dl.glyphs.filter((g) => shaper.glyphPath(g.g));
+  // a glyph with a join (its connector in the next letter's colour) is drawn as two clipped halves
+  assert.equal(svg.split("<use ").length - 1, drawn.length + drawn.filter((g) => g.join).length);
 });
 
-test("schema 4, the font block matches the font the shaper has", () => {
+test("schema 5, the font block matches the font the shaper has", () => {
   for (const v of views) {
-    assert.equal(v.schema, 4, `${v.rawi} p${v.page}`);
+    assert.equal(v.schema, 5, `${v.rawi} p${v.page}`);
     assert.equal(v.font.sha256, shaper.config.sha256, `${v.rawi} p${v.page} font`);
     const map = Object.fromEntries(Object.entries(shaper.config.map).map(([k, c]) =>
       [`U+${(+k).toString(16).toUpperCase().padStart(4, "0")}`, `U+${c.toString(16).toUpperCase().padStart(4, "0")}`]));

@@ -30,7 +30,7 @@ test("on and off draw the same text; every mark placed, inside its column and li
 
 test("the view's ruku is the same for every rāwī of a page and holds the print's numbers", () => {
   const h = loadView("hafs", 7), w = loadView("warsh", 7);
-  assert.equal(h.schema, 4);
+  assert.equal(h.schema, 5);
   assert.deepEqual(h.ruku, w.ruku);
   assert.deepEqual(h.ruku!.marks["2:46:8"], { in_surah: 5, ayat: 7, in_juz: 5 });
   assert.deepEqual(loadView("hafs", 1).ruku!.marks["1:7:9"], { in_surah: 1, ayat: 7, in_juz: null });

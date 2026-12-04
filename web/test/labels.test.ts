@@ -23,8 +23,8 @@ test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !e
   const views: PageView[] = viewFiles().filter(({ rawi }) => existsSync(join(OPTS, `${rawi}.json`))).map(({ rawi, page }) => loadView(rawi, page));
   for (const v of views) {
     const label = catalogueLabeller(catOf(v.rawi));
-    // every drawn word is a label the catalogue gives (bar, or legend entry), or the farsh bar's own
-    const allowed = new Set<string>(["farsh", "farsh ?", "farsh (word) (word bar)"]);
+    // every drawn word is a label the catalogue gives (bar, or legend entry), or the farsh bar's or letters' own
+    const allowed = new Set<string>(["farsh", "farsh ?", "farsh (word) (word bar)", "farsh (letter)"]);
     for (const r of v.rules) {
       const l = label(r);
       if (l) for (const x of [l.bar, `${l.legend} (letter)`, `${l.legend} (word bar)`]) allowed.add(x);

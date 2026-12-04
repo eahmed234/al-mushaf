@@ -1266,6 +1266,59 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
+## Upper half: print sheets, farsh marks, letter joins (2026-12-04)
+
+Eisa read the live site on 2026-12-04; this session took the rendering faults. Uncommitted, not deployed.
+
+- **Print sheets.** `tools/print_sheet.py RAWI PAGE…` puts the print's page beside ours (`build/print_sheets/`);
+  `--key QARI` dumps the pages after 604, `--offsets` the foot's page numbers. `tools/print_books.json` (file names and
+  numbers only): muṣḥaf page n is PDF page n + 4 in all twelve books, read by eye at pages 1, 302 and 604
+  (`build/print_sheets/offsets.png`). Main text and margin, from the covers: Qālūn; Warsh (al-Azraq); al-Bazzī /
+  Qunbul; al-Sūsī / al-Dūrī; Hishām / Ibn Dhakwān; Ḥafṣ / Shuʿbah; Khalaf / Khallād; al-Layth / al-Dūrī ʿan al-Kisāʾī
+  (two books: the ijmālī and tafṣīlī madhhab in the imālah of hāʾ al-taʾnīth); Ibn Wardān / Ibn Jammāz; Ruways / Rawḥ;
+  Khalaf al-ʿĀshir (the book's own description, muṣḥaf p615: no khulf between Isḥāq and Idrīs). Not told by the
+  covers: how a margin rāwī's difference is drawn where it is not a margin note (not read yet), and the Qālūn book
+  prints one wajh each of the munfaṣil (tawassuṭ) and mīm al-jamʿ (ṣilah), so its main text is not the default reading.
+- **Farsh mark only where the reading differs (page view schema 5, pack schema 5).** Schema 4 set `farsh` on every
+  slot the books have an entry for, and the client drew a dashed bar under it, so Yaʿqūb's وَهُوَ 2:29:16 (Ḥafṣ's text)
+  read as a different reading. `render/page.py farsh_mark` now sets it only where a letter differs from Ḥafṣ's (and no
+  differing rule colours that letter), the word has no text or is added, or the rāwī has a khulf at the slot; `diff`
+  carries the differing letters (`diff_ranges`, letter by letter; the whole word where under half the letters match).
+  The client colours `diff` in the farsh colour and draws the bar only for a `farsh` word with no `diff`. Decided in
+  the view, not the client, so the pack (which carries word items as they are) and the word card agree. Default
+  readings, pages 1-267, after: 174-401 marked farsh words a rāwī (Ḥafṣ 0, was 1,148), all but 22 with letters
+  coloured; the other 22 keep the bar (no letter differs: a khulf, no text, or an added word). Packs rebuilt (680
+  bundles), `render.pack prove` 16,908 cases, 1,732 refused, 0 failures; `npm test` 52.
+- **Joins.** The stroke into a coloured letter stayed black: in DigitalKhatt each glyph carries its exit stroke at its
+  left end (a medial hāʾ's advance is all connector, its loop overhangs; the kashida features lengthen that exit), so
+  the entry into a letter is the previous glyph's. `layout.ts exitEnd` measures the connector on the outline (the thin
+  baseline run from the origin: cut ≤ 100 units thick, top ≤ 130) and `DrawGlyph.join` draws that part in the next
+  letter's colour, the glyph split in two clipped halves (SVG clip paths, Canvas clip). MuPDF ignores SVG clips, so
+  `npm run render --png` now uses rsvg-convert. Before / after beside the print: `build/print_sheets/joins/`.
+- **Render against print, first four sheets (not fixed; each by rāwī, print page, line):**
+  - Ibn Wardān p235 L11: the print marks the sakt on each letter of الٓر 12:1:1 (three small sīn); ours draws none.
+  - Ibn Wardān p235 L1-2: the āyah end after مُخۡتَلِفِينَ 11:118 is drawn with the key's sign for an end only the Kūfī
+    counts, with a foot note that the count does not count it; ours draws a plain end (Kūfī numbering, no ruling).
+  - Ibn Wardān p235 L14: a waqf-with-hāʾ sign over the tāʾ of يَٰٓأَبَتِ 12:4:5; ours has none.
+  - Ibn Wardān p235 L15: أَحَدَ عَشَرَ 12:4 under the key's arrow for what the qirāʾah alone reads; ours colours the ʿayn
+    only (no arrow kind of mark exists).
+  - Rawḥ (Yaʿqūb book) p5 L13 هُوَ 2:29:1, L15 وَهُوَ 2:29:16 and فَسَوَّىٰهُنَّ 2:29: a hāʾ al-sakt sign over the word
+    (Yaʿqūb's stop with hāʾ al-sakt) and margin notes; ours draws nothing (the farsh bar it had is gone, rightly, but
+    the stop form has no mark).
+  - Rawḥ p5: four margin notes (L13-15) and the arrows under ترجعون 2:28 and هو; ours has no margin notes at all.
+  - Warsh p3, every āyah number: the print numbers by the Kūfī count (the series' rule, its description p614) with
+    signs for the other counts' ends; ours numbers by the Madanī akhīr (KFGQPC's Warsh print, Eisa's ruling
+    2026-12-03), one less on this page (L2 ٥ against ٦).
+  - Warsh p3 L1 ءَأَنذَرۡتَهُمۡ and L4 ءَامَنَّا: underlines with margin notes (another wajh written out; Warsh's three badal
+    wujūh); ours none (the wujūh are in the options panel).
+  - Khalaf ʿan Ḥamzah p3 L1 (2:6:5 عَلَيۡهِمۡ before ءَأَنذَرۡتَهُمۡ, and ءَأَنذَرۡتَهُمۡ before أَمۡ) and L7 (عَذَابٌ أَلِيمُۢ):
+    ours draws sakt bars on the sākin before a hamzah of the next word; the print shows no sakt sign there, but does
+    over ٱلۡأٓخِرِ (L4) and ٱلۡأَرۡضِ (L8). Which wajh the print takes is to be checked on its key page, not here.
+  - Khalaf ʿan Ḥamzah p3 L1, L10-11, L13: numbered signs over سَوَآءٌ, ٱلسُّفَهَآءُ (twice), يَسۡتَهۡزِئُ for Ḥamzah's stop on
+    the hamzah, with margin notes counting the wujūh; ours marks a waqf form only at the page's last word.
+  - All four: the print colours a differing word whole (red) with the differing letter in blue; ours colours letters.
+  - Line breaks differ on Ibn Wardān p235 L11-12 (DigitalKhatt's lines, one of the 78 pages).
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

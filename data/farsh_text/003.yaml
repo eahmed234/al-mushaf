@@ -485,7 +485,7 @@
   case: k173
   status: written
   groups:
-  - text: رَءُفُۢ
+  - text: رَؤُفُۢ
     readers:
     - duri_abuamr
     - susi
@@ -500,7 +500,8 @@
     - idris
     from:
     - '003#11 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'قصر: the waw (long vowel) after the hamzah is removed; the hamzah is left on the line and the rest of the Hafs word is kept'
+    note: 'قصر: the waw (long vowel) after the hamzah is removed; the hamzah is left on the line and the rest of the Hafs word is kept; rasm kept
+      (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: رَءُوفُۢ
     readers:
     - qalun
@@ -1032,13 +1033,14 @@
   case: k188
   status: written
   groups:
-  - text: ٱلطَّآئِرِ
+  - text: ٱلطَّٰٓئِرِ
     readers:
     - ibn_wardan
     - ibn_jammaz
     from:
     - '003#27 idah 225: بألف بعد الطاء وهمزة مكسورة بينهما وبين الراء'
-    note: 'maddah fixed 2026-12-02 (full coverage of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah'
+    note: 'maddah fixed 2026-12-02 (full coverage of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah; rasm kept
+      (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: ٱلطَّيۡرِ
     readers:
     - qalun
@@ -1090,7 +1092,7 @@
     - '003#28 wafi 235: بياء ساكنة بين الطاء والراء'
     - '003#28 idah 225: طيرا'
     note: Khalaf (al-ʿāshir) reads طَيۡرًا as Hafs
-  - text: طَآئِرَۢا
+  - text: طَٰٓئِرَۢا
     readers:
     - qalun
     - warsh
@@ -1101,7 +1103,8 @@
     from:
     - '003#28 wafi 235: طائرا بألف وهمزة مكسورة بين الطاء والراء'
     - '003#28 idah 225: بألف بعد الطاء وهمزة مكسورة بينها وبين الراء'
-    note: 'maddah fixed 2026-12-02 (full coverage of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah'
+    note: 'maddah fixed 2026-12-02 (full coverage of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah; rasm kept
+      (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 '3:49:37':
   hafs: بُيُوتِكُمۡۚ
   case: k190

@@ -1,4 +1,4 @@
-"""The page view (render/page.py, schema 4): a reshaping of the API's output that a renderer with no qirāʾāt draws.
+"""The page view (render/page.py, schema 5): a reshaping of the API's output that a renderer with no qirāʾāt draws.
 
 Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
 theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
@@ -134,7 +134,7 @@ class PageView(unittest.TestCase):
             self.assertEqual(json.loads(P.dumps(v)), v)
             self.assertEqual(list(v), ["schema", "rawi", "layout", "page", "ref", "ayah_count", "choice", "font",
                                        "signs", "ruku", "lines", "rules", "notes"])
-            self.assertEqual(v["schema"], 4)
+            self.assertEqual(v["schema"], 5)
 
     def test_bars_are_the_rules_that_differ_and_placed_no_letter(self):
         for r, v in self.v.items():
@@ -295,13 +295,13 @@ class RealPages(unittest.TestCase):
     def test_schema_2_pause_signs_out_of_text(self):
         """No pause sign (U+06D6-06DB) in a word's `text` or `hafs`; `pause.at` lies in the drawn text; drawn back, the
         text is the API's and the marks cover the clusters Rule.at named (al-Bazzī p2: a ṣilah letter after the sign)."""
-        self.assertEqual(P.SCHEMA, 4)
+        self.assertEqual(P.SCHEMA, 5)
         self.assertEqual(P.PAUSE_SIGNS, frozenset(chr(c) for c in range(0x06D6, 0x06DC)))
         seen = after = 0
         for r, page in (("hafs", 3), ("warsh", 19), ("bazzi", 2), ("khallad", 32)):
             lines = P.page_lines(page)
             v = P.view(self.m, r, lines, page=page)
-            self.assertEqual(v["schema"], 4)
+            self.assertEqual(v["schema"], 5)
             api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
             for it in items(v):
                 for f in ("text", "hafs"):
@@ -470,3 +470,61 @@ class Numbering(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FarshMark(unittest.TestCase):
+    """Schema 5: a farsh place is marked only where the reading differs from Ḥafṣ's (Eisa, 2026-12-04: Yaʿqūb's وَهُوَ
+    2:29:16, Ḥafṣ's text, had the farsh bar), and `diff` holds the letters that differ."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_diff_ranges(self):
+        # تَرۡجِعُونَ against تُرۡجَعُونَ: the tāʾ (vowel) and the jīm (vowel) differ, the rest is the same
+        self.assertEqual(P.diff_ranges("تَرۡجِعُونَ", "تُرۡجَعُونَ"), [[0, 2], [4, 6]])
+        self.assertEqual(P.diff_ranges("وَهُوَ", "وَهُوَ"), [])
+        # a letter Ḥafṣ has and the text lacks: the letter before the gap
+        self.assertEqual(P.diff_ranges("مَلِكِ", "مَٰلِكِ"), [[0, 2]])
+        # not clean (fewer than half the letters match): the whole word
+        self.assertEqual(P.diff_ranges("قُلۡ", "قَالُوا"), [[0, 4]])
+
+    def test_farsh_mark(self):
+        same = P.farsh_mark({"t": "word", "slot": "2:29:16", "text": "وَهُوَ"}, khulf=False, differs=set())
+        self.assertNotIn("farsh", same)            # broken input for schema 4: it set the flag here
+        self.assertTrue(P.farsh_mark({"t": "word", "slot": "x", "text": "وَهُوَ"}, khulf=True, differs=set())["farsh"])
+        self.assertTrue(P.farsh_mark({"t": "word", "slot": "x", "text": None, "hafs": "وَهُوَ"}, khulf=False, differs=set())["farsh"])
+        it = P.farsh_mark({"t": "word", "slot": "x", "text": "تَرۡجِعُونَ", "hafs": "تُرۡجَعُونَ"}, khulf=False, differs=set())
+        self.assertEqual((it["farsh"], it["diff"]), (True, [[0, 2], [4, 6]]))
+        # letters a differing rule colours are the rule's, not the farsh's; all of them so: no farsh mark
+        it = P.farsh_mark({"t": "word", "slot": "x", "text": "تَرۡجِعُونَ", "hafs": "تُرۡجَعُونَ",
+                           "marks": [{"rule": 7, "cp": [[0, 2]]}]}, khulf=False, differs={7})
+        self.assertEqual(it["diff"], [[4, 6]])
+        it = P.farsh_mark({"t": "word", "slot": "x", "text": "تَرۡجِعُونَ", "hafs": "تُرۡجَعُونَ",
+                           "marks": [{"rule": 7, "cp": [[0, 6]]}]}, khulf=False, differs={7})
+        self.assertNotIn("farsh", it)
+        # a mark of a rule that does not differ covers nothing
+        it = P.farsh_mark({"t": "word", "slot": "x", "text": "تَرۡجِعُونَ", "hafs": "تُرۡجَعُونَ",
+                           "marks": [{"rule": 7, "cp": [[0, 6]]}]}, khulf=False, differs=set())
+        self.assertEqual(it["diff"], [[0, 2], [4, 6]])
+
+    def test_real_pages(self):
+        for r, page in (("ruways", 5), ("rawh", 5), ("warsh", 3), ("ibn_wardan", 235), ("khallad", 1), ("hafs", 5)):
+            v = P.page_view(self.m, r, page)
+            texts = {w.slot: w for w in self.m.read(r, P.covering_ref(P.page_lines(page)))}
+            for it in word_items(v):
+                with self.subTest(rawi=r, slot=it["slot"]):
+                    if not it.get("farsh"):
+                        self.assertNotIn("diff", it)
+                        continue
+                    # marked: letters differ, or no text, an added word, or a farsh choice at the slot
+                    khulf = len(self.m._texts(r, it["slot"])) > 1
+                    self.assertTrue(it.get("diff") or it["text"] is None or it.get("added") or khulf, it)
+                    for a, b in it.get("diff", []):
+                        self.assertTrue(0 <= a < b <= len(it["text"]))
+                    self.assertTrue(P.is_farsh(texts[it["slot"]]))
+            if r == "hafs":
+                self.assertFalse([it for it in word_items(v) if it.get("farsh")])
+        words_ = {it["slot"]: it for it in word_items(P.page_view(self.m, "ruways", 5))}
+        self.assertNotIn("farsh", words_["2:29:16"])          # وَهُوَ, Ḥafṣ's text
+        self.assertEqual(words_["2:28:13"]["diff"], [[0, 2], [4, 6]])

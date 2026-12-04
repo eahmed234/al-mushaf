@@ -85,6 +85,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
 | `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
 | `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot and the gate) |
 | `python3 -m checks.futuh.farsh_text [--surah N …] [--rawi R] [--show N]` | the written option text against the forms al-Futūḥ's rows print for each rāwī (uṣūl folded); the only check for the twelve ruwāt KFGQPC lacks; `strict_same` is used by `usul_debt` | S, M | occasional |
+| `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting on Eisa); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
 | `python3 -m checks.futuh.readings --upto A [--test A-B] [--book] [--vs-rows] [--show]` | every row/rāwī pair of al-Futūḥ's 1:1-2:20 reproduced by the engine (`--book`: from `data/profiles.yaml`) | S, M | occasional (the row test) |
 | `python3 -m checks.futuh.fill_check --surah N … [--futuh] [--out FILE]` | the filler against the books' farsh text (1-6), or al-Futūḥ alone (7-); `build/fill_check.json` | S, M | frozen (with `fill`) |
 | `python3 -m checks.futuh.fill --surah N [--show N]` | fills al-Futūḥ's jamʿ rows with the ruwāt the engine places in them | S, M | frozen (library still imported by the pilot and `fill_check`) |
@@ -103,7 +104,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
 | `python3 -m pipeline.gate --surah N …` | the pre-writer gate (extraction.md §2) | S, B, M, O | gate |
 | `python3 -m pipeline.usul_freeze`, `pipeline.usul_guard frozen\|usul\|farsh` | frozen files; words of the frozen sūrahs; `data/usul` entries; farsh against uṣūl (extraction.md §3) | S | gate |
 | `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | gate |
-| `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups | O | gate |
+| `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups, the letter a reading names carries its mark (`pipeline/farsh_marks.py`), the rasm kept (`pipeline/farsh_rasm.py`) | O | gate |
 | `python3 -m pipeline.farsh_books validate DIR` | rows: quote on the page, known ruwāt, fields | B, O | gate |
 | `python3 -m mushaf_data.occurrences` | al-Budūr's imālah lists against the detectors | S, B | occasional |
 | `python3 -m mushaf_data.profiles` | the profile table, expanded and validated | — | occasional |
@@ -161,7 +162,7 @@ Rules:
 | An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
 | Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
-| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a sheet with the print beside the output |
+| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 
 A run cut short, or with skips from missing inputs, is reported as such, with what did not run.
 
@@ -184,8 +185,34 @@ PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m <module> …
 | `checks.sheets.review_profiles`, `checks.sheets.render` | pymupdf and uharfbuzz |
 | `tools/book.py SLUG --pdf PAGE OUT.png` | pymupdf |
 | `render.page … --shape-dump`, `render.slice`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
+| `tools/print_sheet.py` | pymupdf (run it as `../mushaf/.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
 | `render.pack build` / `prove` / `vectors` | its docstring runs it in this environment; which package it needs is not verified |
 | `tests/test_page.py` glyph tests | skip unless the environment is there |
 
 The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
 (built there by `./rebuild.sh`) but run under plain `python3`: they add `../mushaf` to the path themselves.
+
+## 6. The by-eye check for rendering: print sheets
+
+Eisa's printed muṣḥafs (`books/*-ED-6.pdf`, gitignored, image-only, one per qāriʾ, two for al-Kisāʾī) are the main
+thing a render is checked against by eye. Each is the Madinah 15-line page with the letters that differ from Ḥafṣ
+coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the qāriʾ's uṣūl.
+
+```bash
+../mushaf/.venv/bin/python -I tools/print_sheet.py warsh 3 19      # build/print_sheets/warsh_p003.png, …_p019.png
+../mushaf/.venv/bin/python -I tools/print_sheet.py rawh 5 --suffix before   # keep a sheet from before a change
+../mushaf/.venv/bin/python -I tools/print_sheet.py --key yaqub      # build/print_sheets/key/: the pages after 604
+../mushaf/.venv/bin/python -I tools/print_sheet.py --offsets        # the foot's page number at pages 1, 302, 604 of every book
+```
+
+A sheet is the print's page (left) beside ours (right, `npm run render --png`, justified, marks on). A missing view is
+exported first with `render.page` (default reading). `tools/print_books.json` maps each book to its file, its offset
+(muṣḥaf page n is PDF page n + 4 in all twelve, read at pages 1, 302 and 604 from the number printed at the foot,
+2026-12-04) and whose text its main lines follow, read from the covers: Qālūn, Warsh (al-Azraq), al-Bazzī (Qunbul in
+the margin), al-Sūsī (al-Dūrī), Hishām (Ibn Dhakwān), Ḥafṣ (Shuʿbah), Khalaf (Khallād), al-Layth (al-Dūrī ʿan
+al-Kisāʾī; two books, the ijmālī and tafṣīlī madhhab in the imālah of hāʾ al-taʾnīth), Ibn Wardān (Ibn Jammāz),
+Ruways (Rawḥ), and Khalaf al-ʿĀshir, whose own description (muṣḥaf p615) says Isḥāq and Idrīs do not differ in it. A
+rāwī of the margin gets the same print page, labelled so. A missing PDF is a one-line message, not a traceback. The
+series' colour key (muṣḥaf p612 in each): black is Ḥafṣ and what agrees with him; red with blue marks a word that
+differs from Ḥafṣ, the blue on the letter that differs.
+

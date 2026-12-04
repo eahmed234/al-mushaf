@@ -1,4 +1,4 @@
-"""The page view (schema 4): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
+"""The page view (schema 5): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
 This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
@@ -12,9 +12,9 @@ Writes build/page/{layout}/{rāwī}_pNNN.json; with --shape-dump, build/page/sha
 output for every distinct word text on the page, for checking that the TypeScript renderer shapes the same).
 Plain python3 is enough for the views; the shape dump needs uharfbuzz (../mushaf/.venv).
 
-Schema 4, per page:
+Schema 5, per page:
 
-    {"schema": 4, "rawi", "layout", "page",
+    {"schema": 5, "rawi", "layout", "page",
      "ref": "first-last",            the page's first and last spine (Ḥafṣ) word
      "ayah_count": "madani2",        the count (ʿadd al-āy, data/counts.yaml) whose āyah ends and numbers the "ayah" items
                                      are: the rāwī's own (render.numbering, data/layout/numbering.yaml)
@@ -49,7 +49,7 @@ Lines, in order (15 a page; 8 on pages 1-2):
 
 Items of a text line, in reading order (right to left is the renderer's business):
 
-- {"t": "word", "slot", "text"[, "pause"][, "sajdah"][, "hafs"][, "added"][, "farsh"][, "marks"][, "bars"][, "dot"]
+- {"t": "word", "slot", "text"[, "pause"][, "sajdah"][, "hafs"][, "added"][, "farsh"][, "diff"][, "marks"][, "bars"][, "dot"]
   [, "overline"]}: `text` is the word as read without its pause sign and sajdah sign, code points as the API stores them (`font.map` not applied; null for a
   farsh word with no written text). `pause` is the pause sign printed over the word's end, {"mark": one of U+06D6-
   U+06DB, "at": k}: k is the code-point index in the word's drawn text (`text`, or `hafs` when `text` is null) where
@@ -65,7 +65,12 @@ Items of a text line, in reading order (right to left is the renderer's business
   the print draws over a sajdah's words (KFGQPC's U+06E4 marks, which stay in `text` as an invisible code point:
   `font.map`); a renderer draws one line over each run of consecutive `overline` words of a line.
   `hafs` is Ḥafṣ's text at the slot without its pause sign, given only when it differs from `text`. `added` marks a slot Ḥafṣ doesn't read
-  (an added word, like Ibn Kathīr's مِن at 9:100:17a). `farsh` marks a farsh place for this rāwī. `marks` are
+  (an added word, like Ibn Kathīr's مِن at 9:100:17a). `farsh` (schema 5) marks a farsh place of this rāwī where the
+  reading is marked: letters that differ from Ḥafṣ's, no text, an added word, or a khulf at the slot (`farsh_mark`); a
+  books' entry whose reading here is Ḥafṣ's text is not flagged. `diff` (schema 5, on a `farsh` word): the [start, end)
+  code-point ranges of `text` that differ from `hafs` letter by letter (`diff_ranges`), less the letters a differing
+  rule's `marks` colour; a renderer colours them in its farsh colour, and draws a bar only for a `farsh` word with no
+  `diff`. `marks` are
   [{"rule": id, "cp": [[start, end), ...]}], code-point ranges into `text` (without the sign: a range over the
   letter the sign sits on covers the sign too once it is put back, `drawn`). `bars` are the ids of this word's rules
   that differ from Ḥafṣ but placed no letter (a madd length, ...): drawn as a bar under the word (labelled with the
@@ -102,6 +107,10 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   read through the API as whole Kūfī āyahs (the spine's references are the API's), so its last word is read as a stop
   even where the rāwī's verse does not end there (the words are unchanged by the numbering; checked: every word item
   of every view equal before and after).
+
+Changed from schema 4 (schema 5): `farsh` is set only where the reading is marked (above; schema 4 set it on every
+farsh place, 680-1,150 words a rāwī in sūrahs 1-15 whose text is Ḥafṣ's), and `diff` is new. Every other key is as
+under schema 4.
 
 Changed from schema 3 (schema 4): the `ruku` field only; every other key of every view is as under schema 3 (proven
 by `python3 -m render.ruku_marks prove-views`, which compares two exports).
@@ -144,7 +153,7 @@ from . import marks as signs_file
 from . import numbering
 from . import ruku_marks
 
-SCHEMA = 4
+SCHEMA = 5
 OUT = BUILD / "page"
 LAYOUTS = ("madinah15",)
 
@@ -289,7 +298,7 @@ def pause_out(it: dict, hafs_text: str | None) -> dict:
 def drawn_item(it: dict) -> dict:
     """A schema-3 word item as drawn (web/src/layout.ts `drawnItem`): the pause sign and the sajdah sign back in `text`
     (else `hafs`) at `pause.at` and `sajdah` (both index the bare text; at the same index the pause sign comes first),
-    and `marks` and `dot` indexing that text (an index at or after a sign's place moves by one, so a range ending at it,
+    and `marks`, `dot` and `diff` indexing that text (an index at or after a sign's place moves by one, so a range ending at it,
     over the letter the sign sits on, covers it): the schema-1 item."""
     ins = []
     if it.get("pause"):
@@ -317,6 +326,8 @@ def drawn_item(it: dict) -> dict:
             out["marks"] = [{**m, "cp": mv(m["cp"])} for m in it["marks"]]
         if "dot" in it:
             out["dot"] = mv(it["dot"])
+        if "diff" in it:
+            out["diff"] = mv(it["diff"])
     elif it.get("hafs") is not None:
         out["hafs"] = put(it["hafs"])
     return out
@@ -346,8 +357,74 @@ def differences(word: Word, hafs: Word | None) -> list:
 
 
 def is_farsh(w: Word) -> bool:
-    """A farsh place for this rāwī, as render.slice draws it (a non-base farsh option, or a text not Ḥafṣ's)."""
+    """A farsh place for this rāwī (a non-base farsh option, or a text not Ḥafṣ's): the books have an entry. Whether the
+    view marks it is `farsh_mark`'s call."""
     return any(not o["base"] for o in w.farsh) or w.source != "hafs"
+
+
+def diff_ranges(text: str, hafs: str) -> list[list[int]]:
+    """[start, end) code-point ranges of `text` where it differs from `hafs`, compared cluster by cluster
+    (mushaf_data.text.clusters: a letter and its marks; a mark changed changes the letter). A letter Ḥafṣ has and
+    `text` lacks colours the letter before the gap (the first letter when the gap opens the word). Where the
+    comparison is not clean (fewer than half of the longer word's letters match) the whole word."""
+    from difflib import SequenceMatcher
+    ct, ch = clusters(text), clusters(hafs)
+    off = [0]
+    for c in ct:
+        off.append(off[-1] + len(c))
+    sm = SequenceMatcher(None, ct, ch, autojunk=False)
+    same = sum(b.size for b in sm.get_matching_blocks())
+    if not ct or 2 * same < max(len(ct), len(ch)):
+        return [[0, len(text)]] if text else []
+    ks = set()
+    for op, i1, i2, _, _ in sm.get_opcodes():
+        if op in ("replace", "delete"):        # letters of `text` that Ḥafṣ writes otherwise or not at all
+            ks.update(range(i1, i2))
+        elif op == "insert":                   # Ḥafṣ's letters missing from `text`
+            ks.add(max(i1 - 1, 0))
+    out: list[list[int]] = []
+    for k in sorted(ks):
+        a, b = off[k], off[k + 1]
+        if out and out[-1][1] == a:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return out
+
+
+def _minus(rs: list[list[int]], cover: set[int]) -> list[list[int]]:
+    """Ranges with the code points in `cover` taken out."""
+    out: list[list[int]] = []
+    for a, b in rs:
+        for k in range(a, b):
+            if k in cover:
+                continue
+            if out and out[-1][1] == k:
+                out[-1][1] = k + 1
+            else:
+                out.append([k, k + 1])
+    return out
+
+
+def farsh_mark(it: dict, khulf: bool, differs: set[int]) -> dict:
+    """On a farsh place's word item (pause and sajdah signs out): `farsh` and `diff` where the reading is marked.
+
+    The difference from Ḥafṣ is what is marked, not the books' entry: `diff` are the ranges of `text` that differ from
+    `hafs` (`diff_ranges`) less the letters a differing rule already colours (`marks` of a rule in `differs`); `farsh`
+    is set where `diff` is not empty, where the rāwī reads a word Ḥafṣ does not (`added`) or has no written text, or
+    where he has a khulf at the slot (more than one farsh text: a `farsh:` choice), even when the text read equals
+    Ḥafṣ's. A farsh entry whose reading here is Ḥafṣ's text gets neither."""
+    text = it.get("text")
+    diff: list[list[int]] = []
+    if text is not None and (it.get("added") or it.get("hafs") is not None):
+        rs = [[0, len(text)]] if it.get("added") else diff_ranges(text, it["hafs"])
+        cover = {k for mk in it.get("marks", []) if mk["rule"] in differs for a, b in mk["cp"] for k in range(a, b)}
+        diff = _minus(rs, cover)
+    if diff or text is None or it.get("added") or khulf:
+        it["farsh"] = True
+    if diff:
+        it["diff"] = diff
+    return it
 
 
 # --- the page's words ---------------------------------------------------------------------------
@@ -473,6 +550,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
         if row["differs"] and not row["placed"] and not row.get("off_page"):
             bars.setdefault(row["slot"], []).append(row["id"])
 
+    differ_ids = {row["id"] for row in rules if row["differs"]}
     out_lines = []
     names = surah_names()
     for n, r in enumerate(rows(lines), 1):
@@ -502,8 +580,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                     it["added"] = True
                 elif split_pause(h.text)[0] != split_pause(w.text)[0]:
                     it["hafs"] = h.text
-                if is_farsh(w):
-                    it["farsh"] = True
+                farsh_place = is_farsh(w)
                 if w.slot in marks:
                     it["marks"] = marks[w.slot]
                 if w.slot in bars:
@@ -512,7 +589,10 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                     it["dot"] = dot_ranges(w.text)
                 if w.slot in sig["overline"]:
                     it["overline"] = True
-                items.append(sajdah_out(pause_out(it, h.text if h is not None else None), w.slot in sig["sajdah"]))
+                it = sajdah_out(pause_out(it, h.text if h is not None else None), w.slot in sig["sajdah"])
+                if farsh_place:
+                    farsh_mark(it, khulf=len(m._texts(rawi, w.slot)) > 1, differs=differ_ids)
+                items.append(it)
             if b in ends:
                 n_ = ends[b]
                 items.append({"t": "ayah", "n": n_, "slot": b, "text": ayah_text(n_)})

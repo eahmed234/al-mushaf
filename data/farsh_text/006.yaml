@@ -897,7 +897,7 @@
     from:
     - '006#21 wafi 257: بحذف الهمزة التي بعد الراء'
     note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
-  - text: أَرَا۬يۡتَكُمۡ
+  - text: أَرَٰ۬يۡتَكُمۡ
     readers:
     - qalun
     - warsh
@@ -907,15 +907,17 @@
     - warsh
     from:
     - '006#21 wafi 257: بتسهيل الهمزة الثانية بين بين'
-    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
-  - text: أَرَآيۡتَكُمۡ
+    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah;
+      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+  - text: أَرَٰٓيۡتَكُمۡ
     readers:
     - warsh
     khulf:
     - warsh
     from:
     - '006#21 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
-    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
+    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah;
+      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَءَيۡتَكُمۡ
     readers:
     - bazzi
@@ -985,7 +987,7 @@
     from:
     - '006#21 wafi 257: بحذف الهمزة التي بعد الراء'
     note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
-  - text: أَرَا۬يۡتُمۡ
+  - text: أَرَٰ۬يۡتُمۡ
     readers:
     - qalun
     - warsh
@@ -995,15 +997,17 @@
     - warsh
     from:
     - '006#21 wafi 257: بتسهيل الهمزة الثانية بين بين'
-    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
-  - text: أَرَآيۡتُمۡ
+    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah;
+      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+  - text: أَرَٰٓيۡتُمۡ
     readers:
     - warsh
     khulf:
     - warsh
     from:
     - '006#21 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
-    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah'
+    note: 'round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC), ibdāl as an alif with its maddah;
+      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَءَيۡتُمۡ
     readers:
     - bazzi
@@ -1964,7 +1968,7 @@
   case: k445
   status: written
   groups:
-  - text: ٱقۡتَدِۗ
+  - text: ٱقۡتَدِه۠ۗ
     readers:
     - khalaf_an_hamzah
     - khallad
@@ -1977,6 +1981,7 @@
     from:
     - '006#46 wafi 262: بحذف الهاء وصلا'
     - '006#46 idah 153: بحذف الهاء وصلا'
+    note: 'rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: ٱقۡتَدِهِۗ
     readers:
     - hisham
@@ -2458,7 +2463,7 @@
   case: k457
   status: written
   groups:
-  - text: دَارَسۡتَ
+  - text: دَٰرَسۡتَ
     readers:
     - bazzi
     - qunbul
@@ -2466,7 +2471,8 @@
     - susi
     from:
     - '006#59 wafi 263: بالمد بإثبات ألف بعد الدال مع إسكان السين وفتح التاء'
-    note: Alif after the dāl, sīn sākin, tāʾ fatḥah as Ḥafṣ (دارست).
+    note: 'Alif after the dāl, sīn sākin, tāʾ fatḥah as Ḥafṣ (دارست).; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes
+      it'
   - text: دَرَسَتۡ
     readers:
     - hisham

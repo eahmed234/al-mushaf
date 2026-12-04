@@ -1,5 +1,5 @@
 /**
- * Layer 2: layout. Page view (schema 3, render/page.py) + geometry + style → a draw list of plain data in page
+ * Layer 2: layout. Page view (schema 5, render/page.py) + geometry + style → a draw list of plain data in page
  * coordinates (px, y down). No DOM, no HarfBuzz types: it calls the shaper and returns numbers, so it can run
  * wherever the shaper does.
  *
@@ -24,8 +24,11 @@
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
  *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it, labelled with
  *   the published catalogue's words (`LayoutOptions.label`, src/labels.ts; no key or wajh id is ever drawn: without a
- *   labeller, or for a rule the catalogue does not label, a bar has no text and the legend no entry); a `farsh` word
- *   gets a dashed bar. A word with `text: null` is drawn from `hafs` in the style's grey.
+ *   labeller, or for a rule the catalogue does not label, a bar has no text and the legend no entry). A `farsh` word's
+ *   `diff` letters (schema 5: where its text differs from Ḥafṣ's and no differing rule colours them) take the farsh
+ *   colour, as the printed muṣḥafs colour the letters that differ; a `farsh` word with no `diff` (a khulf whose text
+ *   here equals Ḥafṣ's, or no written text) gets a dashed bar instead. A word with `text: null` is drawn from `hafs` in
+ *   the style's grey.
  * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, schema 4, an edition mark set the same for
  *   every rāwī): after the word a mark names, a small ع over the āyah-end run that follows it (over the word's end
  *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer`, px; the right side
@@ -36,6 +39,10 @@
  *   glyphs come after all the text's (`DrawGlyph.mark: "ruku"`), and the margin lies outside the text block (the
  *   draw list's `x0` is -outer on a left margin): with the marks on or off, the text's glyphs, lines, words and
  *   decorations are the same.
+ * - A coloured letter takes its entry stroke too: the stroke into a letter is the previous glyph's left connector
+ *   (DigitalKhatt's glyphs carry their exit stroke, kashida included), so where a letter's colour differs from the
+ *   letter it joins before it, that glyph's connector (`exitEnd`, measured on its outline) is drawn again in the
+ *   letter's colour (`DrawGlyph.join`, clipped), as the printed muṣḥafs colour a letter with its join.
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
@@ -44,9 +51,9 @@ import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
 
-// --- the page view, schema 4 -------------------------------------------------------------------
+// --- the page view, schema 5 -------------------------------------------------------------------
 
-export const SCHEMA = 4;
+export const SCHEMA = 5;
 
 export interface Mark {
   rule: number;
@@ -60,6 +67,9 @@ export type Item =
     pause?: Pause;
     /** Ids of this word's rules that differ from Ḥafṣ but placed no letter. */
     bars?: number[];
+    /** A farsh word (schema 5): [start, end) code-point ranges of `text` that differ from `hafs` and no differing rule
+     *  colours; drawn in the farsh colour. */
+    diff?: [number, number][];
     /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
     dot?: [number, number][];
     /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (schema 3). */
@@ -99,6 +109,7 @@ export function drawnItem(it: WordItem): WordItem {
     out.text = put(it.text) as string;
     if (it.marks) out.marks = it.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
     if (it.dot) out.dot = mv(it.dot);
+    if (it.diff) out.diff = mv(it.diff);
   } else {
     out.hafs = put(it.hafs);
   }
@@ -202,6 +213,9 @@ export interface DrawGlyph {
   sx?: number;
   /** A glyph of an edition mark set (the rukūʿ marks), not of the text. */
   mark?: "ruku";
+  /** The stroke into the next letter (the glyph's left connector, `exitEnd`) takes that letter's colour: the part of
+   *  the glyph left of page x `x` is drawn again in `colour` (clipped). */
+  join?: { colour: string; x: number };
 }
 export type Decoration =
   /** `label`: the rule's `cat:wajh` ids (or "farsh"), data for tools and tests; never painted (the drawn text is a
@@ -325,6 +339,101 @@ export const DOT = { gap: 80, dotScale: 0.85, dotMid: 230, vowelGap: 50, minOpen
 const MARK = /^\p{Mn}$/u;
 const ZWNJ = "\u200c";
 const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
+
+// Arabic joining types (Unicode ArabicShaping.txt), for the letters the spine and the engine write. Dual-joining
+// (tatweel left out: here it is only the tas-hīl dot letter's, which joins nothing) and right-joining letters.
+const DUAL_JOINING = /^[\u0626\u0628\u062a-\u062e\u0633-\u063a\u0641-\u0647\u0649\u064a\u066e\u066f\u0678-\u0687\u069a-\u06bf\u06c1\u06c2\u06cc\u06ce\u06d0\u06d1\u06fa-\u06fc\u06ff]$/u;
+const RIGHT_JOINING = /^[\u0622-\u0625\u0627\u0629\u062f-\u0632\u0648\u0671-\u0673\u0675-\u0677\u0688-\u0699\u06c0\u06c3-\u06cb\u06cd\u06cf\u06d2\u06d3\u06d5\u06ee\u06ef]$/u;
+
+/**
+ * Code point index of a letter → the colour of the letter after it, where that letter is coloured otherwise and joins
+ * it: the stroke into a letter is drawn by the glyph before it (DigitalKhatt's glyphs carry their exit stroke at their
+ * left end, lengthened there by the kashida features), so a coloured letter's entry takes its colour from that glyph's
+ * connector (`exitEnd`). Marks are skipped (they join nothing and break no join).
+ */
+export function joinColours(cps: readonly string[], colourAt: readonly (string | undefined)[]): Map<number, string> {
+  const out = new Map<number, string>();
+  let prev = -1;
+  cps.forEach((c, i) => {
+    if (MARK.test(c)) return;
+    const col = colourAt[i];
+    if (prev >= 0 && col !== undefined && col !== colourAt[prev] && DUAL_JOINING.test(cps[prev]) &&
+      (DUAL_JOINING.test(c) || RIGHT_JOINING.test(c))) out.set(prev, col);
+    prev = i;
+  });
+  return out;
+}
+
+// A glyph's left connector: the thin stroke on the baseline at its left end (the font's joining stroke is about 87
+// units thick, its top at most ~125 units up where a kashida rises into the next letter). Measured on the outline: from
+// the ink's left edge, while every vertical cut of the outline is at most JOIN_THICK thick (a body starts where the cut
+// thickens: the medial hāʾ's loop at ~67 units, a kashida's tooth) and tops out at most
+// JOIN_TOP, in JOIN_STEP steps. Cached per glyph id per shaper.
+const JOIN_THICK = 100, JOIN_TOP = 130, JOIN_STEP = 10, JOIN_MIN = 20;
+const exitCache = new WeakMap<object, Map<number, number>>();
+
+/** Where glyph `g`'s left connector ends, font units in the glyph's own coordinates; 0 when it has none (its ink does
+ *  not start at its origin, or no thin baseline stroke starts there). */
+export function exitEnd(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: number): number {
+  let m = exitCache.get(src);
+  if (!m) exitCache.set(src, (m = new Map()));
+  let v = m.get(g);
+  if (v !== undefined) return v;
+  v = 0;
+  const [x0, , x1] = src.inkBounds(g);
+  if (x1 > x0 && Math.abs(x0) <= 30) {
+    const polys = outlinePolys(src.glyphCommands(g));
+    let x = x0 + JOIN_STEP / 2;
+    for (; x < x1; x += JOIN_STEP) {
+      const [h, top] = verticalCut(polys, x);
+      if (h <= 0 || h > JOIN_THICK || top > JOIN_TOP) break;
+    }
+    if (x - x0 >= JOIN_MIN) v = Math.min(x, x1);
+  }
+  m.set(g, v);
+  return v;
+}
+
+type Pt = [number, number];
+function outlinePolys(cmds: readonly { type: string; values: number[] }[]): Pt[][] {
+  const out: Pt[][] = [];
+  let cur: Pt[] = [], px = 0, py = 0;
+  const N = 8;
+  for (const c of cmds) {
+    const v = c.values;
+    if (c.type === "M") { if (cur.length) out.push(cur); cur = [[v[0], v[1]]]; [px, py] = [v[0], v[1]]; }
+    else if (c.type === "L") { cur.push([v[0], v[1]]); [px, py] = [v[0], v[1]]; }
+    else if (c.type === "Q") {
+      for (let t = 1; t <= N; t++) {
+        const u = t / N, a = (1 - u) ** 2, b = 2 * u * (1 - u), d = u * u;
+        cur.push([a * px + b * v[0] + d * v[2], a * py + b * v[1] + d * v[3]]);
+      }
+      [px, py] = [v[2], v[3]];
+    } else if (c.type === "C") {
+      for (let t = 1; t <= N; t++) {
+        const u = t / N, a = (1 - u) ** 3, b = 3 * u * (1 - u) ** 2, d = 3 * u * u * (1 - u), e = u ** 3;
+        cur.push([a * px + b * v[0] + d * v[2] + e * v[4], a * py + b * v[1] + d * v[3] + e * v[5]]);
+      }
+      [px, py] = [v[4], v[5]];
+    } else if (c.type === "Z") { if (cur.length) out.push(cur); cur = []; }
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+/** The outline's total ink height on the vertical line at x (even-odd) and its highest point there. */
+function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number] {
+  const ys: number[] = [];
+  for (const p of polys) {
+    for (let i = 0; i < p.length; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
+      if ((ax <= x && x < bx) || (bx <= x && x < ax)) ys.push(ay + (by - ay) * (x - ax) / (bx - ax));
+    }
+  }
+  ys.sort((a, b) => a - b);
+  let h = 0;
+  for (let i = 0; i + 1 < ys.length; i += 2) h += ys[i + 1] - ys[i];
+  return [h, ys.length ? ys[ys.length - 1] : -Infinity];
+}
 
 /** Letter index per code point: a base and the marks (category Mn) after it (mushaf_data.text.clusters). */
 export function letterIndex(cps: readonly string[]): number[] {
@@ -600,6 +709,10 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
       if (it.t === "word") {
         if (it.text == null) base = style.missing;
         if (marks && it.text != null) {
+          if (it.farsh && it.diff?.length) {
+            for (const [a, b] of it.diff) for (let k = a; k < b; k++) colourAt[k] = style.farsh;
+            legend.set(`${style.farsh} farsh letter`, { colour: style.farsh, label: "farsh", how: "letter" });
+          }
           for (const m of it.marks ?? []) {
             const r = rules.get(m.rule);
             if (!r?.differs) continue;
@@ -610,11 +723,17 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
           }
         }
       }
+      const joins = colourAt.length ? joinColours(Array.from(run.text), colourAt) : null;
       for (const p of run.pieces) {
         if (p.g === 0) warnings.push(`.notdef in ${slot ?? "āyah end"} ${JSON.stringify(run.text)}`);
         const dg: DrawGlyph = { g: p.g, x: x + p.x * s * xs, y: y - p.y * s, scale: s * p.scale, colour: colourAt[p.ch] ?? base, slot };
         if (ruleAt[p.ch] !== undefined) dg.rule = ruleAt[p.ch];
         if (xs !== 1) dg.sx = xs;
+        const jc = joins?.get(p.ch);
+        if (jc !== undefined && jc !== dg.colour) {
+          const e = exitEnd(shaper, p.g);
+          if (e > 0) dg.join = { colour: jc, x: dg.x + e * dg.scale * xs };
+        }
         glyphs.push(dg);
       }
       if (it.t === "word" && line.type === "text") {
@@ -628,7 +747,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
           const l = labelOf(r);
           bs.push({ colour: ruleColour(style, r.cat, r.wajh), label: `${r.cat}:${r.wajh}`, text: l?.bar ?? null, legend: l?.legend ?? null, dash: false, rule: r.id });
         }
-        if (it.farsh) {
+        if (it.farsh && !it.diff?.length) {
           const t = "farsh" + (it.text == null ? " ?" : "");
           bs.push({ colour: style.farsh, label: t, text: t, legend: "farsh", dash: true });
         }

@@ -1,0 +1,18 @@
+{
+  "about": "Eisa's printed muṣḥaf PDFs (books/, gitignored, image-only, 6th edition 2025): file, page offset (muṣḥaf page n is PDF page n + offset), whose text the main lines follow ('main') and whose differences stand in the margin ('margin'), read from each PDF's cover (PDF pages 1-2). Offsets checked by eye at muṣḥaf pages 1, 302 and 604 against the number printed at the foot (python3 tools/print_sheet.py --offsets). Used by tools/print_sheet.py; holds no book text.",
+  "last_page": 604,
+  "books": {
+    "qalun": {"file": "01-01-Qalown-4-ED-6.pdf", "offset": 4, "main": "qalun", "margin": [], "note": "cover: one wajh each, tawassuṭ of the munfaṣil and ṣilah of mīm al-jamʿ"},
+    "warsh": {"file": "__01-02-Warsh-Azr-ED-6.pdf", "offset": 4, "main": "warsh", "margin": [], "note": "cover: the Azraq's ṭarīq"},
+    "ibn_kathir": {"file": "__02-00-IbnKathee-ED-6.pdf", "offset": 4, "main": "bazzi", "margin": ["qunbul"]},
+    "abu_amr": {"file": "03-0000-AlBasri-ED-6.pdf", "offset": 4, "main": "susi", "margin": ["duri_abuamr"]},
+    "ibn_amir": {"file": "______04.00-IbnAmmer-ED-6.pdf", "offset": 4, "main": "hisham", "margin": ["ibn_dhakwan"]},
+    "asim": {"file": "__05-0000-Aseem-ED-6.pdf", "offset": 4, "main": "hafs", "margin": ["shuba"]},
+    "hamzah": {"file": "__06-0000-Hamza-ED-6.pdf", "offset": 4, "main": "khalaf_an_hamzah", "margin": ["khallad"]},
+    "kisai": {"file": "__07-00-ALKisaai-1-ED-6.pdf", "offset": 4, "main": "abul_harith", "margin": ["duri_kisai"], "note": "cover: the ijmālī madhhab in the imālah of hāʾ al-taʾnīth"},
+    "kisai_2": {"file": "__07-00-ALKisaai-2-ED-6.pdf", "offset": 4, "main": "abul_harith", "margin": ["duri_kisai"], "note": "cover: the tafṣīlī madhhab in the imālah of hāʾ al-taʾnīth"},
+    "abu_jafar": {"file": "08.0000-AbuJafar-ED-6.pdf", "offset": 4, "main": "ibn_wardan", "margin": ["ibn_jammaz"]},
+    "yaqub": {"file": "__09.00000-Yaqub-ED-6.pdf", "offset": 4, "main": "ruways", "margin": ["rawh"]},
+    "khalaf_ashir": {"file": "10-0000-Khalaf10-ED-6.pdf", "offset": 4, "main": null, "margin": [], "ruwat": ["ishaq", "idris"], "note": "cover: the qirāʾah of Khalaf al-ʿĀshir in the riwāyahs of Isḥāq and Idrīs; the book's own description (PDF p619, muṣḥaf p615) says there is no khulf between the two riwāyahs (the Durrah's ṭuruq), so the main text is both; Kūfī count"}
+  }
+}

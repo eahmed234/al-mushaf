@@ -43,6 +43,8 @@ from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import words
 
 from .farsh_books import rows as book_rows
+from .farsh_marks import option_misses
+from .farsh_rasm import problems as rasm_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "pipeline" / "work" / "farsh_text"
@@ -172,11 +174,16 @@ def check(c: dict, d: dict) -> list[str]:
             errs.append("`wanted` must say what the text lacks")
         if t and c.get("before_sakin") and re.search("\u06e1[\u06d6-\u06dc]*$", t):
             errs.append("ends in a sukūn before a sākin: write the waṣl vowel (وَلَٰكِنِ ٱلشَّيَٰطِينُ)")
+        if t:  # the rasm is kept (Eisa, 2026-12-04): Ḥafṣ's letters, the reading in small marks, unless the muṣḥaf differs
+            errs += [p for s in c.get("slots") or [] for p in rasm_problems(s, c["hafs"], t)]
         if t and set(t) - chars():
             errs.append(f"characters outside the spine's: {[hex(ord(ch)) for ch in set(t) - chars()]}")
         for n in x.get("options") or []:
             if not 1 <= n <= len(c["options"]):
                 errs.append(f"option {n} doesn't exist")
+            elif t:  # the letter a reading names carries its mark (2026-12-04, عشر 9:36:7: the sukūn on the shīn)
+                o = c["options"][n - 1]
+                errs += [f"option {n}: {m}" for m in option_misses(c["hafs"], t, o.get("reading") or "", o.get("cite"))]
     for r in twice:
         if not all(r in (x.get("khulf") or []) for x in g if r in (x.get("readers") or [])):
             errs.append(f"{r} in two groups without khulf")
