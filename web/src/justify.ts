@@ -29,6 +29,9 @@
  *   space: to 25 units) that only DigitalKhatt's own engine runs, stock HarfBuzz ignores it (build/justify_options.md).
  * - ṣilah: `silahPad` (default 60) units more on the gap after a word ending in the small wāw / yāʾ (U+06E5/U+06E6),
  *   a spacing glyph with no side bearing, at every width.
+ * - width (geometry, not a `JustifyOptions`): the default text block is DEFAULT_TEXT_WIDTH (16,500 font units), not
+ *   DigitalKhatt's MADINA_TEXT_WIDTH (15,437.65): the same page with letters 6.4% smaller. DigitalKhatt's exact fit
+ *   (DK_JUSTIFY) is drawn at its own width (`fitWidth`).
  *
  * Text: the rules match on the base letters of each word (marks skipped), split into sub-words at the letters that
  * don't join to the left. Our words come from KFGQPC's encoding, theirs from DigitalKhatt's: see NORM.
@@ -44,11 +47,24 @@ export const DK_PAGE = { pageWidth: 17000, margin: 400, fontSize: 1000, interlin
 /** The text width of every full line, in font units (1000/em): 16.2 em × (17000 − 2·400)/17000 = 15437.65. */
 export const MADINA_TEXT_WIDTH = DK_PAGE.fontSize * DK_PAGE.pageEm * (DK_PAGE.pageWidth - 2 * DK_PAGE.margin) / DK_PAGE.pageWidth;
 
+/**
+ * DEVIATION (width): the renderer's default text width, font units: 16,500 against DigitalKhatt's 15,437.65
+ * (MADINA_TEXT_WIDTH), the same page and line pitch with letters 6.4% smaller. At DigitalKhatt's width this font is too
+ * wide for the Madinah line breaks (Ḥafṣ: 46% of the full lines scaled, 77 below 0.8); at 16,500 far fewer are, and
+ * more lines stretch their spaces past the cap instead (build/justify_options.md, build/justify_report.md). Decided
+ * 2026-12-03 by the project's owner on comparison sheets. DigitalKhatt's exact fit keeps its own width (`fitWidth`).
+ */
+export const DEFAULT_TEXT_WIDTH = 16500;
+
+/** The text width a fit is drawn at: DigitalKhatt's own for its exact fit (DK_JUSTIFY), else DEFAULT_TEXT_WIDTH. */
+export function fitWidth(dk: boolean): number {
+  return dk ? MADINA_TEXT_WIDTH : DEFAULT_TEXT_WIDTH;
+}
+
 /** render/slice.py's page (20 px margins, lines 2300 units apart) at one font size for the whole muṣḥaf: a full line
- *  is `textWidth` font units wide (default MADINA_TEXT_WIDTH, DigitalKhatt's). A wider `textWidth` is a smaller font
- *  on the same page: it changes the page's proportions (letter size to line length), so it stays a parameter for the
- *  owner to decide (build/justify_options.md). */
-export function madinaGeometry(pageWidthPx = 1040, upem = 1000, textWidth = MADINA_TEXT_WIDTH): Geometry {
+ *  is `textWidth` font units wide (default DEFAULT_TEXT_WIDTH; DigitalKhatt's is MADINA_TEXT_WIDTH). A wider
+ *  `textWidth` is a smaller font on the same page; the line pitch is DigitalKhatt's page's at every width. */
+export function madinaGeometry(pageWidthPx = 1040, upem = 1000, textWidth = DEFAULT_TEXT_WIDTH): Geometry {
   const g = sliceGeometry((pageWidthPx - 40) / textWidth, upem);
   g.width = pageWidthPx;
   // the page keeps its line pitch: only the letters get smaller

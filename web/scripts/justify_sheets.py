@@ -8,7 +8,14 @@ Lines, before and after (build/justify_sheets/line_{rawi}_pNNN_LL.png and lines.
 
 each line as KFGQPC's row (Ḥafṣ's text, pages 3-604), DigitalKhatt's fit (`render --dk`) and the default fit, labelled
 with the scale and plain space from build/justify_opts/dk.json and build/justify_report.json. A page under another
-text width beside the default: `--page-width hafs:3:16500`.
+text width beside the default: `--page-width hafs:3:17000`.
+
+The wider text block (build/justify_wide/): pages and lines under the old default (default fit at DigitalKhatt's
+15,437.65 units) beside the new (the default fit at 16,500), labelled from build/justify_wide/report_old_default_w15437.json
+and build/justify_report.json:
+
+    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide hafs:3 warsh:19 ...
+    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide-lines hafs:145:14 ...
 
 Ours comes from `npm run render` (justified, 1040 px page, pymupdf at 1.5x), cropped to its 15 line boxes. KFGQPC's
 is page N of sources/kfgqpc/official/UthmanicHafs_v2-0.zip (uthmanic_hafs_v2-0.pdf), cropped to its text; its rows
@@ -27,7 +34,9 @@ OUT = ROOT / "build/justify"
 ZIP = ROOT / "sources/kfgqpc/official/UthmanicHafs_v2-0.zip"
 MEMBER = "UthmanicHafs_v2-0 font/uthmanic_hafs_v2-0.pdf"
 H = 1500  # sheet image height, px
-TOP, LINE_UNITS, TEXT_WIDTH, PAGE_PX = 60, 2300, 15437.647058823528, 1040  # layout.ts sliceGeometry / justify.ts
+# layout.ts sliceGeometry / justify.ts: the line pitch is DigitalKhatt's page's (MADINA_TEXT_WIDTH) at every text width
+TOP, LINE_UNITS, DK_TEXT_WIDTH, PAGE_PX = 60, 2300, 15437.647058823528, 1040
+DEFAULT_TEXT_WIDTH = 16500  # justify.ts DEFAULT_TEXT_WIDTH
 
 
 # KFGQPC's 15-line pages (3-604): row bottoms of its text spans (span bbox, PDF points) sit on a fixed grid; the text
@@ -58,7 +67,7 @@ def main(args):
         svg.unlink()
         ours = OUT / f"{stem}.png"
         # our line area: from the top of line 1 to the bottom of line 15 (1.5x render)
-        lh = LINE_UNITS * (PAGE_PX - 40) / TEXT_WIDTH
+        lh = LINE_UNITS * (PAGE_PX - 40) / DK_TEXT_WIDTH
         op = pymupdf.Pixmap(str(ours))
         crop_ours = pymupdf.Rect(0, TOP * 1.5, op.width, (TOP + 15 * lh) * 1.5)
         # KFGQPC: the text, a little margin
@@ -123,7 +132,7 @@ def lines(args):
         pdf.write_bytes(z.read(MEMBER))
     kd = pymupdf.open(pdf)
     old, new = _report(ROOT / "build/justify_opts/dk.json"), _report(ROOT / "build/justify_report.json")
-    lh = LINE_UNITS * (PAGE_PX - 40) / TEXT_WIDTH * 1.5
+    lh = LINE_UNITS * (PAGE_PX - 40) / DK_TEXT_WIDTH * 1.5
     W = 1560
     made = []
     for a in args:
@@ -149,7 +158,7 @@ def lines(args):
             sub.save(f)
             x = rep[(rawi, n, ln)]
             sp = x["simple"] * x["xScale"] / 100
-            label = ("before: DigitalKhatt's fit" if tag == "dk" else "after: default fit") + \
+            label = ("before: DigitalKhatt's fit (15,437.65 units)" if tag == "dk" else "after: default fit (16,500 units)") + \
                 f", {rawi} p{n}:{ln}, xScale {x['xScale']:.3f}, plain space {sp:.2f}x"
             parts.append((f, label))
         doc = pymupdf.open()
@@ -177,8 +186,8 @@ def page_widths(args):
     for a in args:
         rawi, n, tw = a.split(":")
         n = int(n)
-        imgs = [(_render(rawi, n, "new", [], tmp), f"default: text width {TEXT_WIDTH:.0f} units (DigitalKhatt's)"),
-                (_render(rawi, n, f"tw{tw}", ["--text-width", tw], tmp), f"(c): text width {tw} units, letters {100 * (1 - TEXT_WIDTH / float(tw)):.1f}% smaller")]
+        imgs = [(_render(rawi, n, "new", [], tmp), f"default: text width {DEFAULT_TEXT_WIDTH} units"),
+                (_render(rawi, n, f"tw{tw}", ["--text-width", tw], tmp), f"text width {tw} units, letters {100 * (1 - DEFAULT_TEXT_WIDTH / float(tw)):.1f}% smaller than the default")]
         w0 = pymupdf.Pixmap(str(imgs[0][0]))
         doc = pymupdf.open()
         pg = doc.new_page(width=2 * w0.width + 40, height=w0.height + 50)
@@ -192,10 +201,124 @@ def page_widths(args):
         print(out)
 
 
+WIDE_OUT = ROOT / "build/justify_wide"
+OLD_TW = ["--text-width", repr(DK_TEXT_WIDTH)]
+
+
+def _page_stats(rep, rawi, n):
+    ls = [x for x in rep.values() if x["rawi"] == rawi and x["page"] == n and x.get("width") is None]
+    sc = [x["xScale"] for x in ls if x["xScale"] < 1]
+    over = [x["simple"] / 100 for x in ls if x["overCap"]]
+    return (f"{len(sc)} of {len(ls)} lines scaled" + (f" (min {min(sc):.3f})" if sc else "") +
+            f", {len(over)} over the space cap" + (f" (widest {max(over):.2f}x)" if over else ""))
+
+
+def wide(args):
+    """Each page under the old default (15,437.65 units) beside the new (16,500), whole pages, marks drawn."""
+    WIDE_OUT.mkdir(parents=True, exist_ok=True)
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="justify_wide_"))
+    old, new = _report(WIDE_OUT / "report_old_default_w15437.json"), _report(ROOT / "build/justify_report.json")
+    for a in args:
+        rawi, n = a.split(":")
+        n = int(n)
+        imgs = []
+        for tag, extra, rep, what in (("old", OLD_TW, old, "old default: 15,437.65 units (DigitalKhatt's width)"),
+                                      ("new", [], new, "new default: 16,500 units (letters 6.4% smaller)")):
+            png = tmp / f"{rawi}_{n}_{tag}.png"
+            svg = tmp / f"{rawi}_{n}_{tag}.svg"
+            subprocess.run(["npm", "run", "-s", "render", "--", "--rawi", rawi, "--page", str(n), "--out", str(svg), "--png", *extra],
+                           cwd=ROOT / "web", check=True, stdout=subprocess.DEVNULL)
+            imgs.append((png, what, _page_stats(rep, rawi, n)))
+        w0 = pymupdf.Pixmap(str(imgs[0][0]))
+        doc = pymupdf.open()
+        pg = doc.new_page(width=2 * w0.width + 40, height=w0.height + 80)
+        pg.draw_rect(pg.rect, color=None, fill=(1, 1, 1))
+        # the new default on the right (the page reads right to left: the eye meets it first)
+        for k, (f, label, stats) in enumerate(reversed(imgs)):
+            x = 10 + (1 - k) * (w0.width + 20)
+            pg.insert_text((x, 30), label, fontsize=26, color=(0.55, 0, 0))
+            pg.insert_text((x, 62), stats, fontsize=22, color=(0.3, 0.3, 0.3))
+            pg.insert_image(pymupdf.Rect(x, 70, x + w0.width, 70 + w0.height), filename=str(f))
+        out = WIDE_OUT / f"page_{rawi}_p{n:03d}.png"
+        pg.get_pixmap(matrix=pymupdf.Matrix(0.6, 0.6)).save(out)
+        print(out)
+
+
+def wide_lines(args):
+    """Each line as KFGQPC's row (Ḥafṣ's text, pages 3-604), the old default and the new, stacked; and all in one."""
+    WIDE_OUT.mkdir(parents=True, exist_ok=True)
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="justify_wide_lines_"))
+    with zipfile.ZipFile(ZIP) as z:
+        pdf = tmp / "kfgqpc.pdf"
+        pdf.write_bytes(z.read(MEMBER))
+    kd = pymupdf.open(pdf)
+    old, new = _report(WIDE_OUT / "report_old_default_w15437.json"), _report(ROOT / "build/justify_report.json")
+    lh = LINE_UNITS * (PAGE_PX - 40) / DK_TEXT_WIDTH * 1.5
+    W = 1560
+    made = []
+    for a in args:
+        rawi, n, ln = a.split(":")
+        n, ln = int(n), int(ln)
+        parts = []
+        if n >= 3 and rawi == "hafs":
+            kp = kd[n - 1]
+            _, rows = kfgqpc_rows(kp)
+            clip = pymupdf.Rect(K_X0, rows[ln - 1] - K_PITCH - 6, K_X1, rows[ln - 1] + 8)
+            z = W / clip.width
+            f = tmp / f"k_{n}_{ln}.png"
+            kp.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=clip).save(f)
+            parts.append((f, f"KFGQPC Uthmanic Hafs v2.0 PDF, p{n} row {ln} (a typeset edition, not the print)"))
+        for tag, extra, rep, what in (("old", OLD_TW, old, "old default, 15,437.65 units"), ("new", [], new, "new default, 16,500 units")):
+            png = _render(rawi, n, tag, extra, tmp)
+            op = pymupdf.Pixmap(str(png))
+            y0 = TOP * 1.5 + (ln - 1) * lh
+            r = pymupdf.IRect(0, int(y0 - 0.15 * lh), op.width, int(y0 + 1.1 * lh))
+            sub = pymupdf.Pixmap(op.colorspace, r, op.alpha)
+            sub.copy(op, r)
+            f = tmp / f"{rawi}_{n}_{ln}_{tag}.png"
+            sub.save(f)
+            x = rep[(rawi, n, ln)]
+            sp = x["simple"] * x["xScale"] / 100
+            feats = " ".join(f"{k}={v}" for k, v in sorted(x["features"].items())) or "none"
+            parts.append((f, f"{what}: {rawi} p{n}:{ln}, xScale {x['xScale']:.3f}, plain space {sp:.2f}x"
+                             f"{' (over the cap)' if x['overCap'] else ''}, features {feats}"))
+        doc = pymupdf.open()
+        hs = [pymupdf.Pixmap(str(f)).height * (W / pymupdf.Pixmap(str(f)).width) for f, _ in parts]
+        pg = doc.new_page(width=W + 20, height=sum(hs) + 34 * len(parts) + 10)
+        pg.draw_rect(pg.rect, color=None, fill=(1, 1, 1))
+        y = 4
+        for (f, label), h in zip(parts, hs):
+            pg.insert_text((10, y + 22), label, fontsize=20, color=(0.55, 0, 0))
+            y += 30
+            pg.insert_image(pymupdf.Rect(10, y, 10 + W, y + h), filename=str(f))
+            pg.draw_line((10, y + h + 2), (10 + W, y + h + 2), color=(0.8, 0.8, 0.8))
+            y += h + 4
+        out = WIDE_OUT / f"line_{rawi}_p{n:03d}_{ln:02d}.png"
+        pg.get_pixmap(matrix=pymupdf.Matrix(0.75, 0.75)).save(out)
+        made.append(out)
+        print(out)
+    if len(made) > 1:
+        pix = [pymupdf.Pixmap(str(m)) for m in made]
+        doc = pymupdf.open()
+        pg = doc.new_page(width=max(p.width for p in pix), height=sum(p.height for p in pix) + 8 * len(pix))
+        pg.draw_rect(pg.rect, color=None, fill=(1, 1, 1))
+        y = 0
+        for m, p in zip(made, pix):
+            pg.insert_image(pymupdf.Rect(0, y, p.width, y + p.height), filename=str(m))
+            y += p.height + 8
+        out = WIDE_OUT / "lines_widest.png"
+        pg.get_pixmap(matrix=pymupdf.Matrix(1, 1)).save(out)
+        print(out)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--lines"]:
         lines(sys.argv[2:])
     elif sys.argv[1:2] == ["--page-width"]:
         page_widths(sys.argv[2:])
+    elif sys.argv[1:2] == ["--wide"]:
+        wide(sys.argv[2:])
+    elif sys.argv[1:2] == ["--wide-lines"]:
+        wide_lines(sys.argv[2:])
     else:
         main(sys.argv[1:])

@@ -1240,6 +1240,18 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   so the "no āyah end" case is drawn only in a test. 427 tests, `npm test` 47, `prove` 16,908. Sheets
   `build/ruku_draw/sheet/`. **Waits on Eisa's eye:** the margin stack stands about 20 px from the text with no frame; on pages
   1-2 (narrow centred lines) it is far from its line; the sizes (`SLICE_STYLE.ruku`). Not deployed.
+- **Wider text block the default (Eisa's ruling, 2026-12-03, on the sheets `build/justify_rule/`; audited; `web/` only):**
+  `justify.ts` `DEFAULT_TEXT_WIDTH = 16500` (a marked DEVIATION; letters 6.4% smaller, the page's pixel size and line pitch
+  unchanged); DigitalKhatt's fit keeps its own 15,437.65 (`fitWidth`), its draw lists byte-identical on 2,646 views
+  (`build/justify_wide/dk_proof.json`). Ḥafṣ: lines scaled 45.6% → 22.8%, below 0.8 77 → 6, worst 0.721 → 0.771 (p579:3); all
+  readings 41.4% → 19.9%, below 0.8 291 → 19. Cost: lines with spaces over the cap 26.9% → 49.8% (Ḥafṣ), mostly by a few units
+  (median over-cap space 2.14 × the natural one, cap 2 ×), but 134 lines more than 50 units past the cap, the widest 4.70 ×
+  (p145:14). `spaceFloor` 50 and `silahPad` 60 unchanged. `npm test` 47, the rukūʿ on / off proof 0 failures. Old report
+  `build/justify_report_w15437.md`, sheets `build/justify_wide/`. **Proposal measured, not applied (Eisa's eye):**
+  DigitalKhatt's rule ends the whole stretch at the first kashida / alternate step that would overflow and gives the rest to
+  the spaces; skipping that step and carrying on brings Ḥafṣ's widest space from 4.70 × to 2.38 × and the lines more than 50
+  units past the cap from 134 to 0, scaled lines unchanged, about 17 ms a page for 7.5, with more kashidas on those lines
+  (`build/justify_wide/scratch_scripts/`). Not deployed.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 

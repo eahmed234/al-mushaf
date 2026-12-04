@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitDigitalKhatt, justify, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 
@@ -29,9 +29,18 @@ function checkRuns(runs: readonly Run[], where: string) {
   }
 }
 
-test("geometry: one text width for the muṣḥaf, 15437.65 font units", () => {
+test("geometry: one text width for the muṣḥaf, 16,500 font units by default, DigitalKhatt's 15,437.65 for its fit", () => {
+  const textWidth = (g: typeof geom) => (g.width - g.marginLeft - g.marginRight) / (g.fontSize / shaper.upem);
+  assert.equal(DEFAULT_TEXT_WIDTH, 16500);
   assert.ok(Math.abs(MADINA_TEXT_WIDTH - 15437.647) < 1e-3);
-  assert.ok(Math.abs((geom.width - geom.marginLeft - geom.marginRight) / (geom.fontSize / shaper.upem) - MADINA_TEXT_WIDTH) < 1e-6);
+  assert.ok(Math.abs(textWidth(geom) - DEFAULT_TEXT_WIDTH) < 1e-6);
+  assert.equal(fitWidth(false), DEFAULT_TEXT_WIDTH);
+  assert.equal(fitWidth(true), MADINA_TEXT_WIDTH);
+  const dkGeom = madinaGeometry(1040, shaper.upem, fitWidth(true));
+  assert.ok(Math.abs(textWidth(dkGeom) - MADINA_TEXT_WIDTH) < 1e-6);
+  // the same page at either width: page width, margins, top and line pitch; only the letters are smaller
+  for (const k of ["width", "marginLeft", "marginRight", "top", "lineHeight"] as const) assert.equal(geom[k], dkGeom[k], k);
+  assert.ok(Math.abs(geom.fontSize / dkGeom.fontSize - MADINA_TEXT_WIDTH / DEFAULT_TEXT_WIDTH) < 1e-9);
 });
 
 test("every text line ends within ±0.5 font units of its target; headers and basmalahs as before", (t) => {
@@ -44,7 +53,7 @@ test("every text line ends within ±0.5 font units of its target; headers and ba
       if (l.type === "text") {
         n++;
         assert.ok(Math.abs(d.width - d.target) <= 0.5, `${v.rawi} p${v.page}:${l.n} width ${d.width} target ${d.target}`);
-        assert.ok(Math.abs(d.target - MADINA_TEXT_WIDTH * (l.width ?? 1)) < 1e-6);
+        assert.ok(Math.abs(d.target - DEFAULT_TEXT_WIDTH * (l.width ?? 1)) < 1e-6);
         assert.ok(Math.abs(d.x1 - d.x0 - d.width * dl.scale) < 1e-6, `${v.rawi} p${v.page}:${l.n} drawn extent`);
         if (d.xScale < 1) shrunk++;
       } else if (l.type === "basmalah") {
@@ -81,7 +90,7 @@ test("feature ranges survive the dot letter's ZWNJs and keep marks (Ibn Wardān 
     if (l.type !== "text") continue;
     const runs = lineRuns(shaper, l);
     const nat = naturalWidth(runs, space);
-    for (const target of [MADINA_TEXT_WIDTH, nat * 1.35]) {
+    for (const target of [DEFAULT_TEXT_WIDTH, MADINA_TEXT_WIDTH, nat * 1.35]) {
       const f = justify(runs, { shaper, space, target, naturalWidth: nat, centred: false, type: "text", page: 19, line: l });
       checkRuns(f.runs, `ibn_wardan p19:${l.n} target ${target.toFixed(0)}`);
       if (f.just.mode === "stretch" && !f.just.noSpace) {
@@ -140,10 +149,11 @@ const endsSilah = (r: Run) => {
   return r.kind === "word" && SILAH.has(g);
 };
 
-test("DigitalKhatt's fit is still there: every gap of a line one width (plain or āyah), never below the space", () => {
+test("DigitalKhatt's fit is still there, at its own width: every gap of a line one width (plain or āyah), never below the space", () => {
   const space = shaper.shapeWord(" ").advance;
+  const dkGeom = madinaGeometry(1040, shaper.upem, fitWidth(true));
   for (const v of views) {
-    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine: fitDigitalKhatt });
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: dkGeom, fitLine: fitDigitalKhatt });
     dl.lines.forEach((d) => {
       if (d.type !== "text" || !d.just) return;
       assert.equal(d.just.tightened, 0);
@@ -152,6 +162,7 @@ test("DigitalKhatt's fit is still there: every gap of a line one width (plain or
         assert.ok(g >= space - 1e-9);
         assert.ok(Math.abs(g - d.just.simpleSpacing) < 1e-9 || Math.abs(g - d.just.ayaSpacing) < 1e-9);
       }
+      assert.ok(Math.abs(d.target - MADINA_TEXT_WIDTH * (v.lines.find((l): l is Text => l.n === d.n && l.type === "text")?.width ?? 1)) < 1e-6);
       if (d.just.mode === "shrink") assert.ok(Math.abs(d.xScale - d.target / d.naturalWidth) < 1e-9);
     });
   }
@@ -167,7 +178,7 @@ test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on 
       const runs = lineRuns(shaper, l);
       if (!runs.length) continue;
       const nat = naturalWidth(runs, space);
-      const target = MADINA_TEXT_WIDTH * (l.width ?? 1);
+      const target = DEFAULT_TEXT_WIDTH * (l.width ?? 1);
       const f = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DEFAULT_JUSTIFY);
       const dk = justify(runs, { shaper, space, target, naturalWidth: nat, centred: l.width !== undefined, type: "text", page: v.page, line: l }, DK_JUSTIFY);
       const w = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * (f.xScale ?? 1);

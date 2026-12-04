@@ -6,7 +6,8 @@
  *                     [--dk | --fit '{"spaceFloor":25,"silahPad":60}'] [--text-width 16500] [--ruku [--outer 56]]
  *
  * Geometry is render/slice.py's (1040 px page). Justified (default): one font size for the whole muṣḥaf, a full
- * line is justify.ts MADINA_TEXT_WIDTH units. --natural: no justification, and the font size is --px-per-unit, else
+ * line is justify.ts DEFAULT_TEXT_WIDTH units (16,500), --dk DigitalKhatt's own MADINA_TEXT_WIDTH (15,437.65);
+ * --text-width overrides either. --natural: no justification, and the font size is --px-per-unit, else
  * the widest line of --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale.
  */
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import { dirname, resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { fitNatural, layoutPage, sliceGeometry, widestLine } from "../src/layout.ts";
-import { fitDigitalKhatt, fitJustified, fitMadina, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
+import { fitDigitalKhatt, fitJustified, fitMadina, fitWidth, madinaGeometry } from "../src/justify.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
@@ -46,7 +47,7 @@ const view = loadView(a.rawi!, page);
 const fitViews = (a["fit-ruwat"]?.split(",") ?? [a.rawi!]).map((r) => (r === a.rawi ? view : loadView(r, page)));
 const geometry = a.natural
   ? sliceGeometry(a["px-per-unit"] ? +a["px-per-unit"] : 1000 / widestLine(shaper, fitViews), shaper.upem)
-  : madinaGeometry(1040, shaper.upem, a["text-width"] ? +a["text-width"] : MADINA_TEXT_WIDTH);
+  : madinaGeometry(1040, shaper.upem, a["text-width"] ? +a["text-width"] : fitWidth(a.dk!));
 if (a.ruku) geometry.outer = +a.outer!;
 const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();

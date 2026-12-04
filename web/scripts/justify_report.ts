@@ -6,7 +6,7 @@
  *
  * Without fit options the default fit (justify.ts DEFAULT_JUSTIFY) runs; --dk runs DigitalKhatt's exactly; any of
  * --space-floor, --silah-pad, --shrink-features gives those alone (others off). --text-width sets the full line in
- * font units (default MADINA_TEXT_WIDTH).
+ * font units (default DEFAULT_TEXT_WIDTH, 16,500; with --dk DigitalKhatt's own MADINA_TEXT_WIDTH).
  *
  * Exits 1 if a text line misses its target by more than 0.5 font units, a glyph is .notdef, or ink leaves the text
  * box by more than its edge word's own overhang (see `ink` below).
@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
 import { drawnText, layoutPage, lineRuns, type DrawLine, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitJustified, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitJustified, fitWidth, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";
 
@@ -27,7 +27,7 @@ const { values: a } = parseArgs({
 });
 const OUT = resolve(a.out ?? join(REPO, "build/justify_report.md"));
 const shaper = await loadShaper();
-const TW = a["text-width"] ? +a["text-width"] : MADINA_TEXT_WIDTH;
+const TW = a["text-width"] ? +a["text-width"] : fitWidth(a.dk!);
 const custom = a["space-floor"] !== undefined || a["silah-pad"] !== undefined || a["shrink-features"] !== undefined;
 const FIT: JustifyOptions = a.dk ? DK_JUSTIFY : custom ? {
   ...(a["space-floor"] !== undefined ? { spaceFloor: +a["space-floor"] } : {}),
@@ -226,6 +226,30 @@ for (const r of tableRuwat) {
 }
 md.push("", "Passes: " + PASSES.map((p, k) => `${k + 1} ${p[0]} ${p[0] === "kashida" ? p[1] : [...p[1]].map((c) => "U+" + c.codePointAt(0)!.toString(16).toUpperCase()).join(" ")} ×${p[2]}`).join("; ") + ".", "");
 
+md.push("## Spaces over the cap", "");
+md.push("Full-width stretched lines whose spaces took more than their cap (plain +" + Math.min(100, space) + ", āyah +" + Math.min(200, 2 * space) + " units) after the feature passes. Excess = units each space got beyond its cap (the same for plain and āyah spaces); plain space = the line's plain space × the natural space. Stopped = the feature passes ended at the first step that would overflow the line (DigitalKhatt's rule: later passes never run, the rest goes to the spaces); all passes = every pass ran and the line was still short.", "");
+md.push("| rāwī | full lines | over cap | excess units: median / p95 / max | plain space ×: median / p95 / max | used features | stopped by overflow | all passes ran |");
+md.push("|---|---|---|---|---|---|---|---|");
+const capS = Math.min(100, space);
+const overOf = (r: string) => tableRows.filter((x) => x.rawi === r && x.width === undefined && x.overCap);
+const exc = (x: LineRow) => x.simple - space - capS;
+for (const r of tableRuwat) {
+  const full = tableRows.filter((x) => x.rawi === r && x.width === undefined), oc = overOf(r);
+  const e = oc.map(exc), m = oc.map((x) => x.simple / space);
+  md.push(`| ${r} | ${full.length} | ${oc.length} (${pct(oc.length, full.length)}) | ${f2(med(e))} / ${f2(q(e, 0.95))} / ${f2(Math.max(...e))} | ${f2(med(m))} / ${f2(q(m, 0.95))} / ${f2(Math.max(...m))} | ${oc.filter((x) => Object.keys(x.features).length).length} | ${oc.filter((x) => x.stoppedAt >= 0 && x.stoppedAt < PASSES.length).length} | ${oc.filter((x) => x.stoppedAt === PASSES.length).length} |`);
+}
+md.push("");
+const allOver = rows.filter((x) => x.width === undefined && x.overCap);
+md.push("Over-cap lines by the pass that stopped the stretch (all readings): " + PASSES.map((p, k) => `${k + 1} ${p[0]} ${p[1].length > 12 ? "" : p[1]}: ${allOver.filter((x) => x.stoppedAt === k).length}`).filter((t) => !t.endsWith(": 0")).join("; ") + `; all passes ran: ${allOver.filter((x) => x.stoppedAt === PASSES.length).length}.`, "");
+md.push("### The widest spaces (all readings, full lines)", "");
+md.push("| rāwī | page:line | slots | plain space × | excess units | words | natural / target | features | stopped at pass |");
+md.push("|---|---|---|---|---|---|---|---|---|");
+const widest = [...allOver].sort((x, y) => y.simple - x.simple || (x.rawi < y.rawi ? -1 : x.rawi > y.rawi ? 1 : x.page - y.page || x.n - y.n));
+for (const x of widest.slice(0, 30)) {
+  md.push(`| ${x.rawi} | ${x.page}:${x.n} | ${x.first}–${x.last} | ${(x.simple / space).toFixed(2)} | ${exc(x).toFixed(1)} | ${x.gaps.length + 1} | ${(x.natural / x.target).toFixed(3)} | ${Object.entries(x.features).map(([k, v]) => `${k}=${v}`).join(" ") || "none"} | ${x.stoppedAt === PASSES.length ? "all ran" : x.stoppedAt + 1} |`);
+}
+md.push("");
+
 md.push("## Horizontal scale: the 20 strongest per reading", "");
 for (const r of ruwat) {
   const sc = rows.filter((x) => x.rawi === r && x.xScale < 1).sort((x, y) => x.xScale - y.xScale).slice(0, 20);
@@ -305,6 +329,14 @@ const SUMMARY = {
   gapMin: Math.min(...hgaps), gapP5: q(hgaps, 0.05), gapMedian: med(hgaps), gapP95: q(hgaps, 0.95), gapMax: Math.max(...hgaps),
   stretchGapP95: q(stretchedGaps, 0.95), stretchGapMax: Math.max(...stretchedGaps),
   overCapShare: H.filter((x) => x.overCap).length / H.length,
+  overCapLines: H.filter((x) => x.overCap).length,
+  overCapExcessMedian: med(H.filter((x) => x.overCap).map(exc)), overCapExcessP95: q(H.filter((x) => x.overCap).map(exc), 0.95),
+  overCapExcessMax: Math.max(...H.filter((x) => x.overCap).map(exc)),
+  overCapStoppedByOverflow: H.filter((x) => x.overCap && x.stoppedAt >= 0 && x.stoppedAt < PASSES.length).length,
+  overCapAllPasses: H.filter((x) => x.overCap && x.stoppedAt === PASSES.length).length,
+  allOverCapShare: allOver.length / rows.filter((x) => x.width === undefined).length,
+  allBelow08: rows.filter((x) => x.width === undefined && x.xScale < 0.8).length,
+  allBelow09: rows.filter((x) => x.width === undefined && x.xScale < 0.9).length,
   featureShare: H.filter((x) => x.mode === "stretch" && Object.keys(x.features).length).length / H.length,
   allScaledShare: rows.filter((x) => x.width === undefined && x.xScale < 1).length / rows.filter((x) => x.width === undefined).length,
   othersBelow09: others.filter((x) => x.xScale < 0.9).length,
@@ -317,7 +349,7 @@ writeFileSync(OUT.replace(/\.md$/, ".summary.json"), JSON.stringify(SUMMARY));
 writeFileSync(OUT, md.join("\n") + "\n");
 
 writeFileSync(OUT.replace(/\.md$/, ".json"), JSON.stringify({
-  textWidth: MADINA_TEXT_WIDTH, space, problems, cannotHold: cannot.map((x) => ({ ...x, hafs: hafs.get(`${x.page}:${x.n}`) })),
+  textWidth: TW, space, problems, cannotHold: cannot.map((x) => ({ ...x, hafs: hafs.get(`${x.page}:${x.n}`) })),
   worstScaled: summary, timing, perPageMs: { median: med(perPageMs), p95: q(perPageMs, 0.95), max: Math.max(...perPageMs) },
   census: Object.fromEntries([...census].map(([c, e]) => [`U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`, e])),
   lines: rows.map((x) => ({ ...x, gaps: undefined, natural: +x.natural.toFixed(2), set: +x.set.toFixed(3), xScale: +x.xScale.toFixed(5), simple: +x.simple.toFixed(2), aya: +x.aya.toFixed(2) })),

@@ -4,7 +4,7 @@
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
-import { fitDigitalKhatt, fitMadina, madinaGeometry } from "./justify.ts";
+import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller } from "./labels.ts";
@@ -320,7 +320,7 @@ async function draw() {
     if (seq !== drawSeq) return;
     const tl = performance.now();
     const natural = fitSel.value === "natural";
-    const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem);
+    const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem, fitWidth(fitSel.value === "digitalkhatt"));
     // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
     geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
     for (const r of rs) {
