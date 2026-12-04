@@ -1,0 +1,8275 @@
+{
+ "about": "Rukūʿ ends of the 13-line Indo-Pak scan, one entry per rukūʿ in Qurʾān order: `end` the āyah (sūrah:āyah as numbered in the print), `word` the spine id of that āyah's last word, `in_surah` and `in_juz` the margin's numbers, `ayat` the āyāt count the margin prints for it, `page` the PDF page (= the printed page) and `line` its line slot (1-13). Built by `python3 -m render.ruku build` from readings of the scan; no text or image of the scan is recorded.",
+ "source": {
+  "file": "sources/indopak13/complete_quran_13line.pdf",
+  "pages": 848,
+  "sha256": "8a2d5031f36b36c3725e45db71930584cd03ebbbf06c02462fcb006d9415bf4b",
+  "zip_sha256": "702b2c659c8699b86aea31cdf446d83c058fc0fbe04cb9b5755e70119ec8bef2",
+  "title_page": "قرآن مجید، جدید کتابت و تصحیح شدہ، معریٰ / Qur'an Majeed, Redrafted And Checked (PDF page 1)",
+  "colophon": "PDF page 848, under the last line of al-Nās: كتبه أضعف الخطاطين خليق الأسدي غفر له (the calligrapher's name; seen by eye)",
+  "numbering_notes": [
+   "al-Fātiḥah (page 2): the basmalah carries an empty circle and is not numbered, and an āyah end without a number follows أَنْعَمْتَ عَلَيْهِمْ; the numbered āyāt are 7 and the seventh ends at الضَّآلِّينَ, the spine's 1:7, so the rukūʿ end maps to the spine unchanged"
+  ],
+  "not_established": [
+   "the publisher, printer, place and year: no page names them (the only name printed is the calligrapher's, page 848)",
+   "whether this is the Waterval edition",
+   "which count the edition's āyah numbering follows (only compared with the spine here, `ayat_vs_spine`)"
+  ]
+ },
+ "how_marked": {
+  "text_sign": "a small ع over the āyah-end circle (the circle with the āyah's number) that ends the rukūʿ",
+  "margin_sign": "a larger ع in the outer margin, against the line of that āyah end, with three numbers",
+  "number_above": "the rukūʿ's number in its sūrah (`in_surah`)",
+  "number_inside": "written small in the bowl of the ع: the number of āyāt in the rukūʿ (`ayat`)",
+  "number_below": "the rukūʿ's number in its juzʾ (`in_juz`)",
+  "header_band": "each sūrah's band: اٰیاتها + the sūrah's āyāt; (sūrah number) name (a second number, read as printed in `other_number`, not interpreted here); رکوعها/رکوعاتها + its rukūʿāt",
+  "page_header": "printed page number (centre; equals the PDF page), juzʾ name and number, sūrah name(s) and number(s)",
+  "other_margin": "not rukūʿ: منزل + number (also in the footer), the juzʾ's name where it starts, وقف لازم, وقف منزل, وقف النبی ﷺ, معانقة, احتیاط with an arrow, and notes ending in ۱۲",
+  "verified": "the three numbers were followed over al-Fātiḥah, al-Baqarah and juzʾ 30 by eye, then over every sūrah and juzʾ by the checks of this module"
+ },
+ "surahs": [
+  {
+   "surah": 1,
+   "ayat": 7,
+   "rukuat": 1,
+   "other_number": 5,
+   "page": 2,
+   "line": 5
+  },
+  {
+   "surah": 2,
+   "ayat": 286,
+   "rukuat": null,
+   "other_number": 87,
+   "page": 3,
+   "line": 5
+  },
+  {
+   "surah": 3,
+   "ayat": 200,
+   "rukuat": 20,
+   "other_number": 89,
+   "page": 68,
+   "line": 2
+  },
+  {
+   "surah": 4,
+   "ayat": 176,
+   "rukuat": 24,
+   "other_number": 92,
+   "page": 106,
+   "line": 5
+  },
+  {
+   "surah": 5,
+   "ayat": 120,
+   "rukuat": 16,
+   "other_number": 112,
+   "page": 147,
+   "line": 2
+  },
+  {
+   "surah": 6,
+   "ayat": 165,
+   "rukuat": 20,
+   "other_number": 55,
+   "page": 177,
+   "line": 9
+  },
+  {
+   "surah": 7,
+   "ayat": 206,
+   "rukuat": 24,
+   "other_number": 39,
+   "page": 209,
+   "line": 1
+  },
+  {
+   "surah": 8,
+   "ayat": 75,
+   "rukuat": 10,
+   "other_number": 88,
+   "page": 246,
+   "line": 1
+  },
+  {
+   "surah": 9,
+   "ayat": 129,
+   "rukuat": 16,
+   "other_number": 113,
+   "page": 260,
+   "line": 4
+  },
+  {
+   "surah": 10,
+   "ayat": 109,
+   "rukuat": 11,
+   "other_number": 51,
+   "page": 288,
+   "line": 10
+  },
+  {
+   "surah": 11,
+   "ayat": 123,
+   "rukuat": 10,
+   "other_number": 52,
+   "page": 308,
+   "line": 2
+  },
+  {
+   "surah": 12,
+   "ayat": 111,
+   "rukuat": 12,
+   "other_number": 53,
+   "page": 328,
+   "line": 5
+  },
+  {
+   "surah": 13,
+   "ayat": 43,
+   "rukuat": 6,
+   "other_number": 96,
+   "page": 346,
+   "line": 10
+  },
+  {
+   "surah": 14,
+   "ayat": 52,
+   "rukuat": 7,
+   "other_number": 72,
+   "page": 355,
+   "line": 11
+  },
+  {
+   "surah": 15,
+   "ayat": 99,
+   "rukuat": 6,
+   "other_number": 54,
+   "page": 364,
+   "line": 11
+  },
+  {
+   "surah": 16,
+   "ayat": 128,
+   "rukuat": 16,
+   "other_number": 70,
+   "page": 372,
+   "line": 5
+  },
+  {
+   "surah": 17,
+   "ayat": 111,
+   "rukuat": 12,
+   "other_number": 50,
+   "page": 393,
+   "line": 1
+  },
+  {
+   "surah": 18,
+   "ayat": 110,
+   "rukuat": 12,
+   "other_number": 69,
+   "page": 408,
+   "line": 10
+  },
+  {
+   "surah": 19,
+   "ayat": 98,
+   "rukuat": 6,
+   "other_number": 44,
+   "page": 425,
+   "line": 7
+  },
+  {
+   "surah": 20,
+   "ayat": 135,
+   "rukuat": 8,
+   "other_number": 45,
+   "page": 435,
+   "line": 2
+  },
+  {
+   "surah": 21,
+   "ayat": 112,
+   "rukuat": 7,
+   "other_number": 73,
+   "page": 449,
+   "line": 1
+  },
+  {
+   "surah": 22,
+   "ayat": 78,
+   "rukuat": 10,
+   "other_number": 103,
+   "page": 462,
+   "line": 7
+  },
+  {
+   "surah": 23,
+   "ayat": 118,
+   "rukuat": 6,
+   "other_number": 74,
+   "page": 477,
+   "line": 1
+  },
+  {
+   "surah": 24,
+   "ayat": 64,
+   "rukuat": 9,
+   "other_number": 102,
+   "page": 487,
+   "line": 11
+  },
+  {
+   "surah": 25,
+   "ayat": 77,
+   "rukuat": 6,
+   "other_number": 42,
+   "page": 501,
+   "line": 8
+  },
+  {
+   "surah": 26,
+   "ayat": 227,
+   "rukuat": 11,
+   "other_number": 47,
+   "page": 511,
+   "line": 3
+  },
+  {
+   "surah": 27,
+   "ayat": 93,
+   "rukuat": 7,
+   "other_number": 48,
+   "page": 525,
+   "line": 4
+  },
+  {
+   "surah": 28,
+   "ayat": 88,
+   "rukuat": 9,
+   "other_number": 49,
+   "page": 537,
+   "line": 2
+  },
+  {
+   "surah": 29,
+   "ayat": 69,
+   "rukuat": 7,
+   "other_number": 85,
+   "page": 552,
+   "line": 1
+  },
+  {
+   "surah": 30,
+   "ayat": 60,
+   "rukuat": 6,
+   "other_number": 84,
+   "page": 562,
+   "line": 10
+  },
+  {
+   "surah": 31,
+   "ayat": 34,
+   "rukuat": 4,
+   "other_number": 57,
+   "page": 571,
+   "line": 6
+  },
+  {
+   "surah": 32,
+   "ayat": 30,
+   "rukuat": 3,
+   "other_number": 75,
+   "page": 577,
+   "line": 3
+  },
+  {
+   "surah": 33,
+   "ayat": 73,
+   "rukuat": 9,
+   "other_number": 90,
+   "page": 581,
+   "line": 5
+  },
+  {
+   "surah": 34,
+   "ayat": 54,
+   "rukuat": 6,
+   "other_number": 58,
+   "page": 595,
+   "line": 1
+  },
+  {
+   "surah": 35,
+   "ayat": 45,
+   "rukuat": 5,
+   "other_number": 43,
+   "page": 603,
+   "line": 6
+  },
+  {
+   "surah": 36,
+   "ayat": 83,
+   "rukuat": 5,
+   "other_number": 41,
+   "page": 611,
+   "line": 4
+  },
+  {
+   "surah": 37,
+   "ayat": 182,
+   "rukuat": 5,
+   "other_number": 56,
+   "page": 618,
+   "line": 10
+  },
+  {
+   "surah": 38,
+   "ayat": 88,
+   "rukuat": 5,
+   "other_number": 38,
+   "page": 628,
+   "line": 4
+  },
+  {
+   "surah": 39,
+   "ayat": 75,
+   "rukuat": 8,
+   "other_number": 59,
+   "page": 635,
+   "line": 8
+  },
+  {
+   "surah": 40,
+   "ayat": 85,
+   "rukuat": 9,
+   "other_number": 60,
+   "page": 647,
+   "line": 3
+  },
+  {
+   "surah": 41,
+   "ayat": 54,
+   "rukuat": 6,
+   "other_number": 61,
+   "page": 659,
+   "line": 10
+  },
+  {
+   "surah": 42,
+   "ayat": 53,
+   "rukuat": 5,
+   "other_number": 62,
+   "page": 668,
+   "line": 7
+  },
+  {
+   "surah": 43,
+   "ayat": 89,
+   "rukuat": 7,
+   "other_number": 63,
+   "page": 677,
+   "line": 11
+  },
+  {
+   "surah": 44,
+   "ayat": 59,
+   "rukuat": 3,
+   "other_number": 64,
+   "page": 686,
+   "line": 11
+  },
+  {
+   "surah": 45,
+   "ayat": 37,
+   "rukuat": 4,
+   "other_number": 65,
+   "page": 691,
+   "line": 2
+  },
+  {
+   "surah": 46,
+   "ayat": 35,
+   "rukuat": 4,
+   "other_number": 66,
+   "page": 697,
+   "line": 1
+  },
+  {
+   "surah": 47,
+   "ayat": 38,
+   "rukuat": 4,
+   "other_number": 95,
+   "page": 704,
+   "line": 1
+  },
+  {
+   "surah": 48,
+   "ayat": 29,
+   "rukuat": 4,
+   "other_number": 111,
+   "page": 710,
+   "line": 3
+  },
+  {
+   "surah": 49,
+   "ayat": 18,
+   "rukuat": 2,
+   "other_number": 106,
+   "page": 716,
+   "line": 11
+  },
+  {
+   "surah": 50,
+   "ayat": 45,
+   "rukuat": 3,
+   "other_number": 34,
+   "page": 721,
+   "line": 1
+  },
+  {
+   "surah": 51,
+   "ayat": 60,
+   "rukuat": 3,
+   "other_number": 67,
+   "page": 725,
+   "line": 3
+  },
+  {
+   "surah": 52,
+   "ayat": 49,
+   "rukuat": 2,
+   "other_number": 76,
+   "page": 729,
+   "line": 4
+  },
+  {
+   "surah": 53,
+   "ayat": 62,
+   "rukuat": 3,
+   "other_number": 23,
+   "page": 732,
+   "line": 11
+  },
+  {
+   "surah": 54,
+   "ayat": 55,
+   "rukuat": 3,
+   "other_number": 37,
+   "page": 736,
+   "line": 8
+  },
+  {
+   "surah": 55,
+   "ayat": 78,
+   "rukuat": 3,
+   "other_number": 97,
+   "page": 740,
+   "line": 7
+  },
+  {
+   "surah": 56,
+   "ayat": 96,
+   "rukuat": 3,
+   "other_number": 46,
+   "page": 745,
+   "line": 1
+  },
+  {
+   "surah": 57,
+   "ayat": 29,
+   "rukuat": 4,
+   "other_number": 94,
+   "page": 750,
+   "line": 3
+  },
+  {
+   "surah": 58,
+   "ayat": 22,
+   "rukuat": 3,
+   "other_number": 105,
+   "page": 757,
+   "line": 1
+  },
+  {
+   "surah": 59,
+   "ayat": 24,
+   "rukuat": 3,
+   "other_number": 101,
+   "page": 761,
+   "line": 11
+  },
+  {
+   "surah": 60,
+   "ayat": 13,
+   "rukuat": 2,
+   "other_number": 91,
+   "page": 766,
+   "line": 9
+  },
+  {
+   "surah": 61,
+   "ayat": 14,
+   "rukuat": 2,
+   "other_number": 109,
+   "page": 770,
+   "line": 7
+  },
+  {
+   "surah": 62,
+   "ayat": 11,
+   "rukuat": 2,
+   "other_number": 110,
+   "page": 773,
+   "line": 1
+  },
+  {
+   "surah": 63,
+   "ayat": 11,
+   "rukuat": 2,
+   "other_number": 104,
+   "page": 775,
+   "line": 1
+  },
+  {
+   "surah": 64,
+   "ayat": 18,
+   "rukuat": 2,
+   "other_number": 108,
+   "page": 777,
+   "line": 3
+  },
+  {
+   "surah": 65,
+   "ayat": 12,
+   "rukuat": 2,
+   "other_number": 99,
+   "page": 780,
+   "line": 3
+  },
+  {
+   "surah": 66,
+   "ayat": 12,
+   "rukuat": 2,
+   "other_number": 107,
+   "page": 783,
+   "line": 11
+  },
+  {
+   "surah": 67,
+   "ayat": 30,
+   "rukuat": 2,
+   "other_number": 77,
+   "page": 787,
+   "line": 1
+  },
+  {
+   "surah": 68,
+   "ayat": 52,
+   "rukuat": 2,
+   "other_number": 2,
+   "page": 790,
+   "line": 9
+  },
+  {
+   "surah": 69,
+   "ayat": 52,
+   "rukuat": 2,
+   "other_number": 78,
+   "page": 794,
+   "line": 4
+  },
+  {
+   "surah": 70,
+   "ayat": 44,
+   "rukuat": 2,
+   "other_number": 79,
+   "page": 797,
+   "line": 7
+  },
+  {
+   "surah": 71,
+   "ayat": 28,
+   "rukuat": 2,
+   "other_number": 71,
+   "page": 800,
+   "line": 5
+  },
+  {
+   "surah": 72,
+   "ayat": 28,
+   "rukuat": 2,
+   "other_number": 40,
+   "page": 803,
+   "line": 1
+  },
+  {
+   "surah": 73,
+   "ayat": 20,
+   "rukuat": 2,
+   "other_number": 3,
+   "page": 806,
+   "line": 2
+  },
+  {
+   "surah": 74,
+   "ayat": 56,
+   "rukuat": 2,
+   "other_number": 4,
+   "page": 808,
+   "line": 7
+  },
+  {
+   "surah": 75,
+   "ayat": 40,
+   "rukuat": 2,
+   "other_number": 31,
+   "page": 811,
+   "line": 7
+  },
+  {
+   "surah": 76,
+   "ayat": 31,
+   "rukuat": 2,
+   "other_number": 98,
+   "page": 813,
+   "line": 6
+  },
+  {
+   "surah": 77,
+   "ayat": 50,
+   "rukuat": 2,
+   "other_number": 33,
+   "page": 816,
+   "line": 6
+  },
+  {
+   "surah": 78,
+   "ayat": 40,
+   "rukuat": 2,
+   "other_number": 80,
+   "page": 819,
+   "line": 1
+  },
+  {
+   "surah": 79,
+   "ayat": 46,
+   "rukuat": 2,
+   "other_number": 81,
+   "page": 820,
+   "line": 11
+  },
+  {
+   "surah": 80,
+   "ayat": 42,
+   "rukuat": 1,
+   "other_number": 24,
+   "page": 822,
+   "line": 11
+  },
+  {
+   "surah": 81,
+   "ayat": 29,
+   "rukuat": 1,
+   "other_number": 7,
+   "page": 824,
+   "line": 5
+  },
+  {
+   "surah": 82,
+   "ayat": 19,
+   "rukuat": 1,
+   "other_number": 82,
+   "page": 825,
+   "line": 8
+  },
+  {
+   "surah": 83,
+   "ayat": 36,
+   "rukuat": 1,
+   "other_number": 86,
+   "page": 826,
+   "line": 7
+  },
+  {
+   "surah": 84,
+   "ayat": 25,
+   "rukuat": 1,
+   "other_number": 83,
+   "page": 828,
+   "line": 5
+  },
+  {
+   "surah": 85,
+   "ayat": 22,
+   "rukuat": 1,
+   "other_number": 27,
+   "page": 829,
+   "line": 8
+  },
+  {
+   "surah": 86,
+   "ayat": 17,
+   "rukuat": 1,
+   "other_number": 36,
+   "page": 830,
+   "line": 11
+  },
+  {
+   "surah": 87,
+   "ayat": 19,
+   "rukuat": 1,
+   "other_number": 8,
+   "page": 831,
+   "line": 8
+  },
+  {
+   "surah": 88,
+   "ayat": 26,
+   "rukuat": 1,
+   "other_number": 68,
+   "page": 832,
+   "line": 7
+  },
+  {
+   "surah": 89,
+   "ayat": 30,
+   "rukuat": 1,
+   "other_number": 10,
+   "page": 833,
+   "line": 9
+  },
+  {
+   "surah": 90,
+   "ayat": 20,
+   "rukuat": 1,
+   "other_number": 35,
+   "page": 835,
+   "line": 3
+  },
+  {
+   "surah": 91,
+   "ayat": 15,
+   "rukuat": 1,
+   "other_number": 26,
+   "page": 836,
+   "line": 3
+  },
+  {
+   "surah": 92,
+   "ayat": 21,
+   "rukuat": 1,
+   "other_number": 9,
+   "page": 837,
+   "line": 1
+  },
+  {
+   "surah": 93,
+   "ayat": 11,
+   "rukuat": 1,
+   "other_number": 11,
+   "page": 838,
+   "line": 1
+  },
+  {
+   "surah": 94,
+   "ayat": 8,
+   "rukuat": 1,
+   "other_number": 12,
+   "page": 838,
+   "line": 8
+  },
+  {
+   "surah": 95,
+   "ayat": 8,
+   "rukuat": 1,
+   "other_number": 28,
+   "page": 839,
+   "line": 1
+  },
+  {
+   "surah": 96,
+   "ayat": 19,
+   "rukuat": 1,
+   "other_number": 1,
+   "page": 839,
+   "line": 8
+  },
+  {
+   "surah": 97,
+   "ayat": 5,
+   "rukuat": 1,
+   "other_number": 25,
+   "page": 840,
+   "line": 6
+  },
+  {
+   "surah": 98,
+   "ayat": 8,
+   "rukuat": 1,
+   "other_number": 100,
+   "page": 840,
+   "line": 11
+  },
+  {
+   "surah": 99,
+   "ayat": 8,
+   "rukuat": 1,
+   "other_number": 93,
+   "page": 841,
+   "line": 11
+  },
+  {
+   "surah": 100,
+   "ayat": 11,
+   "rukuat": 1,
+   "other_number": 14,
+   "page": 842,
+   "line": 5
+  },
+  {
+   "surah": 101,
+   "ayat": 11,
+   "rukuat": 1,
+   "other_number": 30,
+   "page": 843,
+   "line": 1
+  },
+  {
+   "surah": 102,
+   "ayat": 8,
+   "rukuat": 1,
+   "other_number": 16,
+   "page": 843,
+   "line": 8
+  },
+  {
+   "surah": 103,
+   "ayat": 3,
+   "rukuat": 1,
+   "other_number": 13,
+   "page": 844,
+   "line": 1
+  },
+  {
+   "surah": 104,
+   "ayat": 9,
+   "rukuat": 1,
+   "other_number": 32,
+   "page": 844,
+   "line": 5
+  },
+  {
+   "surah": 105,
+   "ayat": 5,
+   "rukuat": 1,
+   "other_number": 19,
+   "page": 844,
+   "line": 11
+  },
+  {
+   "surah": 106,
+   "ayat": 4,
+   "rukuat": 1,
+   "other_number": 29,
+   "page": 845,
+   "line": 3
+  },
+  {
+   "surah": 107,
+   "ayat": 7,
+   "rukuat": 1,
+   "other_number": 17,
+   "page": 845,
+   "line": 8
+  },
+  {
+   "surah": 108,
+   "ayat": 3,
+   "rukuat": 1,
+   "other_number": 15,
+   "page": 846,
+   "line": 1
+  },
+  {
+   "surah": 109,
+   "ayat": 6,
+   "rukuat": 1,
+   "other_number": 18,
+   "page": 846,
+   "line": 5
+  },
+  {
+   "surah": 110,
+   "ayat": 3,
+   "rukuat": 1,
+   "other_number": 114,
+   "page": 846,
+   "line": 10
+  },
+  {
+   "surah": 111,
+   "ayat": 5,
+   "rukuat": 1,
+   "other_number": 6,
+   "page": 847,
+   "line": 2
+  },
+  {
+   "surah": 112,
+   "ayat": 4,
+   "rukuat": 1,
+   "other_number": 22,
+   "page": 847,
+   "line": 7
+  },
+  {
+   "surah": 113,
+   "ayat": 5,
+   "rukuat": 1,
+   "other_number": 20,
+   "page": 847,
+   "line": 11
+  },
+  {
+   "surah": 114,
+   "ayat": 6,
+   "rukuat": 1,
+   "other_number": 21,
+   "page": 848,
+   "line": 3
+  }
+ ],
+ "ruku": [
+  {
+   "end": "1:7",
+   "word": "1:7:9",
+   "in_surah": 1,
+   "in_juz": null,
+   "juz": 1,
+   "ayat": 7,
+   "page": 2,
+   "line": 12
+  },
+  {
+   "end": "2:7",
+   "word": "2:7:12",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 1,
+   "ayat": 7,
+   "page": 4,
+   "line": 5
+  },
+  {
+   "end": "2:20",
+   "word": "2:20:25",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 1,
+   "ayat": 13,
+   "page": 6,
+   "line": 1
+  },
+  {
+   "end": "2:29",
+   "word": "2:29:19",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 1,
+   "ayat": 9,
+   "page": 7,
+   "line": 12
+  },
+  {
+   "end": "2:39",
+   "word": "2:39:10",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 1,
+   "ayat": 10,
+   "page": 9,
+   "line": 6
+  },
+  {
+   "end": "2:46",
+   "word": "2:46:8",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 1,
+   "ayat": 7,
+   "page": 10,
+   "line": 4
+  },
+  {
+   "end": "2:59",
+   "word": "2:59:18",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 1,
+   "ayat": 13,
+   "page": 12,
+   "line": 4
+  },
+  {
+   "end": "2:61",
+   "word": "2:61:59",
+   "in_surah": 7,
+   "in_juz": 7,
+   "juz": 1,
+   "ayat": 2,
+   "page": 13,
+   "line": 2
+  },
+  {
+   "end": "2:71",
+   "word": "2:71:24",
+   "in_surah": 8,
+   "in_juz": 8,
+   "juz": 1,
+   "ayat": 10,
+   "page": 14,
+   "line": 11
+  },
+  {
+   "end": "2:82",
+   "word": "2:82:10",
+   "in_surah": 9,
+   "in_juz": 9,
+   "juz": 1,
+   "ayat": 11,
+   "page": 16,
+   "line": 9
+  },
+  {
+   "end": "2:86",
+   "word": "2:86:13",
+   "in_surah": 10,
+   "in_juz": 10,
+   "juz": 1,
+   "ayat": 4,
+   "page": 17,
+   "line": 12
+  },
+  {
+   "end": "2:96",
+   "word": "2:96:25",
+   "in_surah": 11,
+   "in_juz": 11,
+   "juz": 1,
+   "ayat": 10,
+   "page": 20,
+   "line": 1
+  },
+  {
+   "end": "2:103",
+   "word": "2:103:12",
+   "in_surah": 12,
+   "in_juz": 12,
+   "juz": 1,
+   "ayat": 7,
+   "page": 21,
+   "line": 9
+  },
+  {
+   "end": "2:112",
+   "word": "2:112:17",
+   "in_surah": 13,
+   "in_juz": 13,
+   "juz": 1,
+   "ayat": 9,
+   "page": 23,
+   "line": 5
+  },
+  {
+   "end": "2:121",
+   "word": "2:121:15",
+   "in_surah": 14,
+   "in_juz": 14,
+   "juz": 1,
+   "ayat": 9,
+   "page": 25,
+   "line": 3
+  },
+  {
+   "end": "2:129",
+   "word": "2:129:16",
+   "in_surah": 15,
+   "in_juz": 15,
+   "juz": 1,
+   "ayat": 8,
+   "page": 26,
+   "line": 11
+  },
+  {
+   "end": "2:141",
+   "word": "2:141:15",
+   "in_surah": 16,
+   "in_juz": 16,
+   "juz": 1,
+   "ayat": 12,
+   "page": 28,
+   "line": 13
+  },
+  {
+   "end": "2:147",
+   "word": "2:147:7",
+   "in_surah": 17,
+   "in_juz": 1,
+   "juz": 2,
+   "ayat": 6,
+   "page": 30,
+   "line": 8
+  },
+  {
+   "end": "2:152",
+   "word": "2:152:6",
+   "in_surah": 18,
+   "in_juz": 2,
+   "juz": 2,
+   "ayat": 5,
+   "page": 31,
+   "line": 8
+  },
+  {
+   "end": "2:163",
+   "word": "2:163:9",
+   "in_surah": 19,
+   "in_juz": 3,
+   "juz": 2,
+   "ayat": 11,
+   "page": 33,
+   "line": 2
+  },
+  {
+   "end": "2:167",
+   "word": "2:167:23",
+   "in_surah": 20,
+   "in_juz": 4,
+   "juz": 2,
+   "ayat": 4,
+   "page": 34,
+   "line": 3
+  },
+  {
+   "end": "2:176",
+   "word": "2:176:14",
+   "in_surah": 21,
+   "in_juz": 5,
+   "juz": 2,
+   "ayat": 9,
+   "page": 35,
+   "line": 11
+  },
+  {
+   "end": "2:182",
+   "word": "2:182:16",
+   "in_surah": 22,
+   "in_juz": 6,
+   "juz": 2,
+   "ayat": 6,
+   "page": 37,
+   "line": 6
+  },
+  {
+   "end": "2:188",
+   "word": "2:188:17",
+   "in_surah": 23,
+   "in_juz": 7,
+   "juz": 2,
+   "ayat": 6,
+   "page": 39,
+   "line": 7
+  },
+  {
+   "end": "2:196",
+   "word": "2:196:73",
+   "in_surah": 24,
+   "in_juz": 8,
+   "juz": 2,
+   "ayat": 8,
+   "page": 41,
+   "line": 8
+  },
+  {
+   "end": "2:210",
+   "word": "2:210:17",
+   "in_surah": 25,
+   "in_juz": 9,
+   "juz": 2,
+   "ayat": 14,
+   "page": 44,
+   "line": 2
+  },
+  {
+   "end": "2:216",
+   "word": "2:216:25",
+   "in_surah": 26,
+   "in_juz": 10,
+   "juz": 2,
+   "ayat": 6,
+   "page": 45,
+   "line": 12
+  },
+  {
+   "end": "2:221",
+   "word": "2:221:39",
+   "in_surah": 27,
+   "in_juz": 11,
+   "juz": 2,
+   "ayat": 5,
+   "page": 47,
+   "line": 10
+  },
+  {
+   "end": "2:228",
+   "word": "2:228:40",
+   "in_surah": 28,
+   "in_juz": 12,
+   "juz": 2,
+   "ayat": 7,
+   "page": 49,
+   "line": 4
+  },
+  {
+   "end": "2:231",
+   "word": "2:231:45",
+   "in_surah": 29,
+   "in_juz": 13,
+   "juz": 2,
+   "ayat": 3,
+   "page": 50,
+   "line": 8
+  },
+  {
+   "end": "2:235",
+   "word": "2:235:47",
+   "in_surah": 30,
+   "in_juz": 14,
+   "juz": 2,
+   "ayat": 4,
+   "page": 52,
+   "line": 6
+  },
+  {
+   "end": "2:242",
+   "word": "2:242:7",
+   "in_surah": 31,
+   "in_juz": 15,
+   "juz": 2,
+   "ayat": 7,
+   "page": 53,
+   "line": 12
+  },
+  {
+   "end": "2:248",
+   "word": "2:248:30",
+   "in_surah": 32,
+   "in_juz": 16,
+   "juz": 2,
+   "ayat": 6,
+   "page": 55,
+   "line": 10
+  },
+  {
+   "end": "2:253",
+   "word": "2:253:52",
+   "in_surah": 33,
+   "in_juz": 1,
+   "juz": 3,
+   "ayat": 5,
+   "page": 57,
+   "line": 7
+  },
+  {
+   "end": "2:257",
+   "word": "2:257:24",
+   "in_surah": 34,
+   "in_juz": 2,
+   "juz": 3,
+   "ayat": 4,
+   "page": 58,
+   "line": 11
+  },
+  {
+   "end": "2:260",
+   "word": "2:260:39",
+   "in_surah": 35,
+   "in_juz": 3,
+   "juz": 3,
+   "ayat": 3,
+   "page": 60,
+   "line": 4
+  },
+  {
+   "end": "2:266",
+   "word": "2:266:35",
+   "in_surah": 36,
+   "in_juz": 4,
+   "juz": 3,
+   "ayat": 6,
+   "page": 61,
+   "line": 13
+  },
+  {
+   "end": "2:273",
+   "word": "2:273:30",
+   "in_surah": 37,
+   "in_juz": 5,
+   "juz": 3,
+   "ayat": 7,
+   "page": 63,
+   "line": 9
+  },
+  {
+   "end": "2:281",
+   "word": "2:281:15",
+   "in_surah": 38,
+   "in_juz": 6,
+   "juz": 3,
+   "ayat": 8,
+   "page": 65,
+   "line": 4
+  },
+  {
+   "end": "2:283",
+   "word": "2:283:32",
+   "in_surah": 39,
+   "in_juz": 7,
+   "juz": 3,
+   "ayat": 2,
+   "page": 66,
+   "line": 13
+  },
+  {
+   "end": "2:286",
+   "word": "2:286:49",
+   "in_surah": 40,
+   "in_juz": 8,
+   "juz": 3,
+   "ayat": 3,
+   "page": 68,
+   "line": 1
+  },
+  {
+   "end": "3:9",
+   "word": "3:9:13",
+   "in_surah": 1,
+   "in_juz": 9,
+   "juz": 3,
+   "ayat": 9,
+   "page": 69,
+   "line": 8
+  },
+  {
+   "end": "3:20",
+   "word": "3:20:26",
+   "in_surah": 2,
+   "in_juz": 10,
+   "juz": 3,
+   "ayat": 11,
+   "page": 71,
+   "line": 12
+  },
+  {
+   "end": "3:30",
+   "word": "3:30:26",
+   "in_surah": 3,
+   "in_juz": 11,
+   "juz": 3,
+   "ayat": 10,
+   "page": 73,
+   "line": 13
+  },
+  {
+   "end": "3:41",
+   "word": "3:41:20",
+   "in_surah": 4,
+   "in_juz": 12,
+   "juz": 3,
+   "ayat": 11,
+   "page": 76,
+   "line": 1
+  },
+  {
+   "end": "3:54",
+   "word": "3:54:6",
+   "in_surah": 5,
+   "in_juz": 13,
+   "juz": 3,
+   "ayat": 13,
+   "page": 78,
+   "line": 5
+  },
+  {
+   "end": "3:63",
+   "word": "3:63:6",
+   "in_surah": 6,
+   "in_juz": 14,
+   "juz": 3,
+   "ayat": 9,
+   "page": 79,
+   "line": 10
+  },
+  {
+   "end": "3:71",
+   "word": "3:71:10",
+   "in_surah": 7,
+   "in_juz": 15,
+   "juz": 3,
+   "ayat": 8,
+   "page": 81,
+   "line": 2
+  },
+  {
+   "end": "3:80",
+   "word": "3:80:13",
+   "in_surah": 8,
+   "in_juz": 16,
+   "juz": 3,
+   "ayat": 9,
+   "page": 83,
+   "line": 1
+  },
+  {
+   "end": "3:91",
+   "word": "3:91:24",
+   "in_surah": 9,
+   "in_juz": 17,
+   "juz": 3,
+   "ayat": 11,
+   "page": 84,
+   "line": 13
+  },
+  {
+   "end": "3:101",
+   "word": "3:101:17",
+   "in_surah": 10,
+   "in_juz": 1,
+   "juz": 4,
+   "ayat": 10,
+   "page": 86,
+   "line": 9
+  },
+  {
+   "end": "3:109",
+   "word": "3:109:11",
+   "in_surah": 11,
+   "in_juz": 2,
+   "juz": 4,
+   "ayat": 8,
+   "page": 88,
+   "line": 2
+  },
+  {
+   "end": "3:120",
+   "word": "3:120:21",
+   "in_surah": 12,
+   "in_juz": 3,
+   "juz": 4,
+   "ayat": 11,
+   "page": 90,
+   "line": 9
+  },
+  {
+   "end": "3:129",
+   "word": "3:129:16",
+   "in_surah": 13,
+   "in_juz": 4,
+   "juz": 4,
+   "ayat": 9,
+   "page": 91,
+   "line": 13
+  },
+  {
+   "end": "3:143",
+   "word": "3:143:12",
+   "in_surah": 14,
+   "in_juz": 5,
+   "juz": 4,
+   "ayat": 14,
+   "page": 94,
+   "line": 1
+  },
+  {
+   "end": "3:148",
+   "word": "3:148:10",
+   "in_surah": 15,
+   "in_juz": 6,
+   "juz": 4,
+   "ayat": 5,
+   "page": 95,
+   "line": 2
+  },
+  {
+   "end": "3:155",
+   "word": "3:155:21",
+   "in_surah": 16,
+   "in_juz": 7,
+   "juz": 4,
+   "ayat": 7,
+   "page": 97,
+   "line": 4
+  },
+  {
+   "end": "3:171",
+   "word": "3:171:11",
+   "in_surah": 17,
+   "in_juz": 8,
+   "juz": 4,
+   "ayat": 16,
+   "page": 100,
+   "line": 6
+  },
+  {
+   "end": "3:180",
+   "word": "3:180:30",
+   "in_surah": 18,
+   "in_juz": 9,
+   "juz": 4,
+   "ayat": 9,
+   "page": 102,
+   "line": 4
+  },
+  {
+   "end": "3:189",
+   "word": "3:189:9",
+   "in_surah": 19,
+   "in_juz": 10,
+   "juz": 4,
+   "ayat": 9,
+   "page": 104,
+   "line": 2
+  },
+  {
+   "end": "3:200",
+   "word": "3:200:10",
+   "in_surah": 20,
+   "in_juz": 11,
+   "juz": 4,
+   "ayat": 11,
+   "page": 106,
+   "line": 4
+  },
+  {
+   "end": "4:10",
+   "word": "4:10:13",
+   "in_surah": 1,
+   "in_juz": 12,
+   "juz": 4,
+   "ayat": 10,
+   "page": 108,
+   "line": 9
+  },
+  {
+   "end": "4:14",
+   "word": "4:14:13",
+   "in_surah": 2,
+   "in_juz": 13,
+   "juz": 4,
+   "ayat": 4,
+   "page": 110,
+   "line": 7
+  },
+  {
+   "end": "4:22",
+   "word": "4:22:17",
+   "in_surah": 3,
+   "in_juz": 14,
+   "juz": 4,
+   "ayat": 8,
+   "page": 112,
+   "line": 5
+  },
+  {
+   "end": "4:25",
+   "word": "4:25:58",
+   "in_surah": 4,
+   "in_juz": 1,
+   "juz": 5,
+   "ayat": 3,
+   "page": 114,
+   "line": 2
+  },
+  {
+   "end": "4:33",
+   "word": "4:33:19",
+   "in_surah": 5,
+   "in_juz": 2,
+   "juz": 5,
+   "ayat": 8,
+   "page": 115,
+   "line": 7
+  },
+  {
+   "end": "4:42",
+   "word": "4:42:14",
+   "in_surah": 6,
+   "in_juz": 3,
+   "juz": 5,
+   "ayat": 9,
+   "page": 117,
+   "line": 8
+  },
+  {
+   "end": "4:50",
+   "word": "4:50:10",
+   "in_surah": 7,
+   "in_juz": 4,
+   "juz": 5,
+   "ayat": 8,
+   "page": 119,
+   "line": 7
+  },
+  {
+   "end": "4:59",
+   "word": "4:59:28",
+   "in_surah": 8,
+   "in_juz": 5,
+   "juz": 5,
+   "ayat": 9,
+   "page": 121,
+   "line": 5
+  },
+  {
+   "end": "4:70",
+   "word": "4:70:7",
+   "in_surah": 9,
+   "in_juz": 6,
+   "juz": 5,
+   "ayat": 11,
+   "page": 123,
+   "line": 4
+  },
+  {
+   "end": "4:76",
+   "word": "4:76:20",
+   "in_surah": 10,
+   "in_juz": 7,
+   "juz": 5,
+   "ayat": 6,
+   "page": 124,
+   "line": 7
+  },
+  {
+   "end": "4:87",
+   "word": "4:87:17",
+   "in_surah": 11,
+   "in_juz": 8,
+   "juz": 5,
+   "ayat": 11,
+   "page": 127,
+   "line": 2
+  },
+  {
+   "end": "4:91",
+   "word": "4:91:32",
+   "in_surah": 12,
+   "in_juz": 9,
+   "juz": 5,
+   "ayat": 4,
+   "page": 128,
+   "line": 7
+  },
+  {
+   "end": "4:96",
+   "word": "4:96:8",
+   "in_surah": 13,
+   "in_juz": 10,
+   "juz": 5,
+   "ayat": 5,
+   "page": 130,
+   "line": 4
+  },
+  {
+   "end": "4:100",
+   "word": "4:100:31",
+   "in_surah": 14,
+   "in_juz": 11,
+   "juz": 5,
+   "ayat": 4,
+   "page": 131,
+   "line": 3
+  },
+  {
+   "end": "4:104",
+   "word": "4:104:22",
+   "in_surah": 15,
+   "in_juz": 12,
+   "juz": 5,
+   "ayat": 4,
+   "page": 132,
+   "line": 9
+  },
+  {
+   "end": "4:112",
+   "word": "4:112:14",
+   "in_surah": 16,
+   "in_juz": 13,
+   "juz": 5,
+   "ayat": 8,
+   "page": 133,
+   "line": 11
+  },
+  {
+   "end": "4:115",
+   "word": "4:115:20",
+   "in_surah": 17,
+   "in_juz": 14,
+   "juz": 5,
+   "ayat": 3,
+   "page": 134,
+   "line": 9
+  },
+  {
+   "end": "4:126",
+   "word": "4:126:12",
+   "in_surah": 18,
+   "in_juz": 15,
+   "juz": 5,
+   "ayat": 11,
+   "page": 136,
+   "line": 6
+  },
+  {
+   "end": "4:134",
+   "word": "4:134:14",
+   "in_surah": 19,
+   "in_juz": 16,
+   "juz": 5,
+   "ayat": 8,
+   "page": 138,
+   "line": 3
+  },
+  {
+   "end": "4:141",
+   "word": "4:141:36",
+   "in_surah": 20,
+   "in_juz": 17,
+   "juz": 5,
+   "ayat": 7,
+   "page": 139,
+   "line": 13
+  },
+  {
+   "end": "4:152",
+   "word": "4:152:17",
+   "in_surah": 21,
+   "in_juz": 1,
+   "juz": 6,
+   "ayat": 11,
+   "page": 141,
+   "line": 11
+  },
+  {
+   "end": "4:162",
+   "word": "4:162:26",
+   "in_surah": 22,
+   "in_juz": 2,
+   "juz": 6,
+   "ayat": 10,
+   "page": 143,
+   "line": 12
+  },
+  {
+   "end": "4:171",
+   "word": "4:171:53",
+   "in_surah": 23,
+   "in_juz": 3,
+   "juz": 6,
+   "ayat": 9,
+   "page": 145,
+   "line": 10
+  },
+  {
+   "end": "4:176",
+   "word": "4:176:50",
+   "in_surah": 24,
+   "in_juz": 4,
+   "juz": 6,
+   "ayat": 5,
+   "page": 147,
+   "line": 1,
+   "text_sign": false
+  },
+  {
+   "end": "5:5",
+   "word": "5:5:43",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 6,
+   "ayat": 5,
+   "page": 149,
+   "line": 7
+  },
+  {
+   "end": "5:11",
+   "word": "5:11:23",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 6,
+   "ayat": 6,
+   "page": 151,
+   "line": 1
+  },
+  {
+   "end": "5:19",
+   "word": "5:19:28",
+   "in_surah": 3,
+   "in_juz": 7,
+   "juz": 6,
+   "ayat": 8,
+   "page": 153,
+   "line": 9
+  },
+  {
+   "end": "5:26",
+   "word": "5:26:14",
+   "in_surah": 4,
+   "in_juz": 8,
+   "juz": 6,
+   "ayat": 7,
+   "page": 154,
+   "line": 13
+  },
+  {
+   "end": "5:34",
+   "word": "5:34:13",
+   "in_surah": 5,
+   "in_juz": 9,
+   "juz": 6,
+   "ayat": 8,
+   "page": 156,
+   "line": 11
+  },
+  {
+   "end": "5:43",
+   "word": "5:43:15",
+   "in_surah": 6,
+   "in_juz": 10,
+   "juz": 6,
+   "ayat": 9,
+   "page": 159,
+   "line": 1
+  },
+  {
+   "end": "5:50",
+   "word": "5:50:10",
+   "in_surah": 7,
+   "in_juz": 11,
+   "juz": 6,
+   "ayat": 7,
+   "page": 161,
+   "line": 6
+  },
+  {
+   "end": "5:56",
+   "word": "5:56:11",
+   "in_surah": 8,
+   "in_juz": 12,
+   "juz": 6,
+   "ayat": 6,
+   "page": 162,
+   "line": 13
+  },
+  {
+   "end": "5:66",
+   "word": "5:66:24",
+   "in_surah": 9,
+   "in_juz": 13,
+   "juz": 6,
+   "ayat": 10,
+   "page": 165,
+   "line": 5
+  },
+  {
+   "end": "5:77",
+   "word": "5:77:23",
+   "in_surah": 10,
+   "in_juz": 14,
+   "juz": 6,
+   "ayat": 11,
+   "page": 167,
+   "line": 13
+  },
+  {
+   "end": "5:86",
+   "word": "5:86:7",
+   "in_surah": 11,
+   "in_juz": 1,
+   "juz": 7,
+   "ayat": 9,
+   "page": 169,
+   "line": 8
+  },
+  {
+   "end": "5:93",
+   "word": "5:93:24",
+   "in_surah": 12,
+   "in_juz": 2,
+   "juz": 7,
+   "ayat": 7,
+   "page": 171,
+   "line": 4
+  },
+  {
+   "end": "5:100",
+   "word": "5:100:15",
+   "in_surah": 13,
+   "in_juz": 3,
+   "juz": 7,
+   "ayat": 7,
+   "page": 172,
+   "line": 11
+  },
+  {
+   "end": "5:108",
+   "word": "5:108:22",
+   "in_surah": 14,
+   "in_juz": 4,
+   "juz": 7,
+   "ayat": 8,
+   "page": 174,
+   "line": 11
+  },
+  {
+   "end": "5:115",
+   "word": "5:115:17",
+   "in_surah": 15,
+   "in_juz": 5,
+   "juz": 7,
+   "ayat": 7,
+   "page": 176,
+   "line": 7
+  },
+  {
+   "end": "5:120",
+   "word": "5:120:11",
+   "in_surah": 16,
+   "in_juz": 6,
+   "juz": 7,
+   "ayat": 5,
+   "page": 177,
+   "line": 8
+  },
+  {
+   "end": "6:10",
+   "word": "6:10:13",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 7,
+   "ayat": 10,
+   "page": 179,
+   "line": 4
+  },
+  {
+   "end": "6:20",
+   "word": "6:20:13",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 7,
+   "ayat": 10,
+   "page": 180,
+   "line": 12
+  },
+  {
+   "end": "6:30",
+   "word": "6:30:19",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 7,
+   "ayat": 10,
+   "page": 182,
+   "line": 5
+  },
+  {
+   "end": "6:41",
+   "word": "6:41:12",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 7,
+   "ayat": 11,
+   "page": 184,
+   "line": 4
+  },
+  {
+   "end": "6:50",
+   "word": "6:50:28",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 7,
+   "ayat": 9,
+   "page": 185,
+   "line": 10
+  },
+  {
+   "end": "6:55",
+   "word": "6:55:6",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 7,
+   "ayat": 5,
+   "page": 186,
+   "line": 10
+  },
+  {
+   "end": "6:60",
+   "word": "6:60:22",
+   "in_surah": 7,
+   "in_juz": 13,
+   "juz": 7,
+   "ayat": 5,
+   "page": 187,
+   "line": 11
+  },
+  {
+   "end": "6:70",
+   "word": "6:70:45",
+   "in_surah": 8,
+   "in_juz": 14,
+   "juz": 7,
+   "ayat": 10,
+   "page": 189,
+   "line": 9
+  },
+  {
+   "end": "6:82",
+   "word": "6:82:11",
+   "in_surah": 9,
+   "in_juz": 15,
+   "juz": 7,
+   "ayat": 12,
+   "page": 191,
+   "line": 13
+  },
+  {
+   "end": "6:90",
+   "word": "6:90:16",
+   "in_surah": 10,
+   "in_juz": 16,
+   "juz": 7,
+   "ayat": 8,
+   "page": 193,
+   "line": 2
+  },
+  {
+   "end": "6:94",
+   "word": "6:94:29",
+   "in_surah": 11,
+   "in_juz": 17,
+   "juz": 7,
+   "ayat": 4,
+   "page": 194,
+   "line": 6
+  },
+  {
+   "end": "6:100",
+   "word": "6:100:15",
+   "in_surah": 12,
+   "in_juz": 18,
+   "juz": 7,
+   "ayat": 6,
+   "page": 195,
+   "line": 8
+  },
+  {
+   "end": "6:110",
+   "word": "6:110:13",
+   "in_surah": 13,
+   "in_juz": 19,
+   "juz": 7,
+   "ayat": 10,
+   "page": 196,
+   "line": 13
+  },
+  {
+   "end": "6:121",
+   "word": "6:121:20",
+   "in_surah": 14,
+   "in_juz": 1,
+   "juz": 8,
+   "ayat": 11,
+   "page": 199,
+   "line": 1
+  },
+  {
+   "end": "6:129",
+   "word": "6:129:8",
+   "in_surah": 15,
+   "in_juz": 2,
+   "juz": 8,
+   "ayat": 8,
+   "page": 200,
+   "line": 9
+  },
+  {
+   "end": "6:140",
+   "word": "6:140:20",
+   "in_surah": 16,
+   "in_juz": 3,
+   "juz": 8,
+   "ayat": 11,
+   "page": 202,
+   "line": 13
+  },
+  {
+   "end": "6:144",
+   "word": "6:144:40",
+   "in_surah": 17,
+   "in_juz": 4,
+   "juz": 8,
+   "ayat": 4,
+   "page": 204,
+   "line": 2
+  },
+  {
+   "end": "6:150",
+   "word": "6:150:27",
+   "in_surah": 18,
+   "in_juz": 5,
+   "juz": 8,
+   "ayat": 6,
+   "page": 205,
+   "line": 8
+  },
+  {
+   "end": "6:154",
+   "word": "6:154:17",
+   "in_surah": 19,
+   "in_juz": 6,
+   "juz": 8,
+   "ayat": 4,
+   "page": 206,
+   "line": 11
+  },
+  {
+   "end": "6:165",
+   "word": "6:165:21",
+   "in_surah": 20,
+   "in_juz": 7,
+   "juz": 8,
+   "ayat": 11,
+   "page": 208,
+   "line": 13
+  },
+  {
+   "end": "7:10",
+   "word": "7:10:11",
+   "in_surah": 1,
+   "in_juz": 8,
+   "juz": 8,
+   "ayat": 10,
+   "page": 210,
+   "line": 2
+  },
+  {
+   "end": "7:25",
+   "word": "7:25:7",
+   "in_surah": 2,
+   "in_juz": 9,
+   "juz": 8,
+   "ayat": 15,
+   "page": 212,
+   "line": 4
+  },
+  {
+   "end": "7:31",
+   "word": "7:31:15",
+   "in_surah": 3,
+   "in_juz": 10,
+   "juz": 8,
+   "ayat": 6,
+   "page": 213,
+   "line": 8
+  },
+  {
+   "end": "7:39",
+   "word": "7:39:14",
+   "in_surah": 4,
+   "in_juz": 11,
+   "juz": 8,
+   "ayat": 8,
+   "page": 215,
+   "line": 7
+  },
+  {
+   "end": "7:47",
+   "word": "7:47:13",
+   "in_surah": 5,
+   "in_juz": 12,
+   "juz": 8,
+   "ayat": 8,
+   "page": 217,
+   "line": 4
+  },
+  {
+   "end": "7:53",
+   "word": "7:53:38",
+   "in_surah": 6,
+   "in_juz": 13,
+   "juz": 8,
+   "ayat": 6,
+   "page": 218,
+   "line": 7
+  },
+  {
+   "end": "7:58",
+   "word": "7:58:17",
+   "in_surah": 7,
+   "in_juz": 14,
+   "juz": 8,
+   "ayat": 5,
+   "page": 219,
+   "line": 9
+  },
+  {
+   "end": "7:64",
+   "word": "7:64:14",
+   "in_surah": 8,
+   "in_juz": 15,
+   "juz": 8,
+   "ayat": 6,
+   "page": 220,
+   "line": 8
+  },
+  {
+   "end": "7:72",
+   "word": "7:72:13",
+   "in_surah": 9,
+   "in_juz": 16,
+   "juz": 8,
+   "ayat": 8,
+   "page": 222,
+   "line": 2
+  },
+  {
+   "end": "7:84",
+   "word": "7:84:8",
+   "in_surah": 10,
+   "in_juz": 17,
+   "juz": 8,
+   "ayat": 12,
+   "page": 224,
+   "line": 2
+  },
+  {
+   "end": "7:93",
+   "word": "7:93:15",
+   "in_surah": 11,
+   "in_juz": 1,
+   "juz": 9,
+   "ayat": 9,
+   "page": 226,
+   "line": 2
+  },
+  {
+   "end": "7:99",
+   "word": "7:99:10",
+   "in_surah": 12,
+   "in_juz": 2,
+   "juz": 9,
+   "ayat": 6,
+   "page": 226,
+   "line": 12
+  },
+  {
+   "end": "7:108",
+   "word": "7:108:6",
+   "in_surah": 13,
+   "in_juz": 3,
+   "juz": 9,
+   "ayat": 9,
+   "page": 228,
+   "line": 2
+  },
+  {
+   "end": "7:126",
+   "word": "7:126:16",
+   "in_surah": 14,
+   "in_juz": 4,
+   "juz": 9,
+   "ayat": 18,
+   "page": 229,
+   "line": 9
+  },
+  {
+   "end": "7:129",
+   "word": "7:129:22",
+   "in_surah": 15,
+   "in_juz": 5,
+   "juz": 9,
+   "ayat": 3,
+   "page": 230,
+   "line": 5
+  },
+  {
+   "end": "7:141",
+   "word": "7:141:18",
+   "in_surah": 16,
+   "in_juz": 6,
+   "juz": 9,
+   "ayat": 12,
+   "page": 232,
+   "line": 7
+  },
+  {
+   "end": "7:147",
+   "word": "7:147:13",
+   "in_surah": 17,
+   "in_juz": 7,
+   "juz": 9,
+   "ayat": 6,
+   "page": 234,
+   "line": 2
+  },
+  {
+   "end": "7:151",
+   "word": "7:151:11",
+   "in_surah": 18,
+   "in_juz": 8,
+   "juz": 9,
+   "ayat": 4,
+   "page": 235,
+   "line": 1
+  },
+  {
+   "end": "7:157",
+   "word": "7:157:43",
+   "in_surah": 19,
+   "in_juz": 9,
+   "juz": 9,
+   "ayat": 6,
+   "page": 236,
+   "line": 12
+  },
+  {
+   "end": "7:162",
+   "word": "7:162:17",
+   "in_surah": 20,
+   "in_juz": 10,
+   "juz": 9,
+   "ayat": 5,
+   "page": 238,
+   "line": 3
+  },
+  {
+   "end": "7:171",
+   "word": "7:171:19",
+   "in_surah": 21,
+   "in_juz": 11,
+   "juz": 9,
+   "ayat": 9,
+   "page": 240,
+   "line": 3
+  },
+  {
+   "end": "7:181",
+   "word": "7:181:7",
+   "in_surah": 22,
+   "in_juz": 12,
+   "juz": 9,
+   "ayat": 10,
+   "page": 242,
+   "line": 1
+  },
+  {
+   "end": "7:188",
+   "word": "7:188:28",
+   "in_surah": 23,
+   "in_juz": 13,
+   "juz": 9,
+   "ayat": 7,
+   "page": 243,
+   "line": 5
+  },
+  {
+   "end": "7:206",
+   "word": "7:206:11",
+   "in_surah": 24,
+   "in_juz": 14,
+   "juz": 9,
+   "ayat": 18,
+   "page": 245,
+   "line": 13
+  },
+  {
+   "end": "8:10",
+   "word": "8:10:18",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 9,
+   "ayat": 10,
+   "page": 247,
+   "line": 10
+  },
+  {
+   "end": "8:19",
+   "word": "8:19:24",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 9,
+   "ayat": 9,
+   "page": 249,
+   "line": 6
+  },
+  {
+   "end": "8:28",
+   "word": "8:28:10",
+   "in_surah": 3,
+   "in_juz": 17,
+   "juz": 9,
+   "ayat": 9,
+   "page": 250,
+   "line": 11
+  },
+  {
+   "end": "8:37",
+   "word": "8:37:18",
+   "in_surah": 4,
+   "in_juz": 18,
+   "juz": 9,
+   "ayat": 9,
+   "page": 252,
+   "line": 8
+  },
+  {
+   "end": "8:44",
+   "word": "8:44:19",
+   "in_surah": 5,
+   "in_juz": 1,
+   "juz": 10,
+   "ayat": 7,
+   "page": 254,
+   "line": 3
+  },
+  {
+   "end": "8:48",
+   "word": "8:48:36",
+   "in_surah": 6,
+   "in_juz": 2,
+   "juz": 10,
+   "ayat": 4,
+   "page": 255,
+   "line": 1
+  },
+  {
+   "end": "8:58",
+   "word": "8:58:14",
+   "in_surah": 7,
+   "in_juz": 3,
+   "juz": 10,
+   "ayat": 10,
+   "page": 256,
+   "line": 8
+  },
+  {
+   "end": "8:64",
+   "word": "8:64:8",
+   "in_surah": 8,
+   "in_juz": 4,
+   "juz": 10,
+   "ayat": 6,
+   "page": 257,
+   "line": 9
+  },
+  {
+   "end": "8:69",
+   "word": "8:69:11",
+   "in_surah": 9,
+   "in_juz": 5,
+   "juz": 10,
+   "ayat": 5,
+   "page": 258,
+   "line": 9
+  },
+  {
+   "end": "8:75",
+   "word": "8:75:22",
+   "in_surah": 10,
+   "in_juz": 6,
+   "juz": 10,
+   "ayat": 6,
+   "page": 260,
+   "line": 3
+  },
+  {
+   "end": "9:6",
+   "word": "9:6:18",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 10,
+   "ayat": 6,
+   "page": 261,
+   "line": 10
+  },
+  {
+   "end": "9:16",
+   "word": "9:16:24",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 10,
+   "ayat": 10,
+   "page": 263,
+   "line": 9
+  },
+  {
+   "end": "9:24",
+   "word": "9:24:33",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 10,
+   "ayat": 8,
+   "page": 265,
+   "line": 6
+  },
+  {
+   "end": "9:29",
+   "word": "9:29:29",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 10,
+   "ayat": 5,
+   "page": 266,
+   "line": 9
+  },
+  {
+   "end": "9:37",
+   "word": "9:37:31",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 10,
+   "ayat": 8,
+   "page": 268,
+   "line": 10
+  },
+  {
+   "end": "9:42",
+   "word": "9:42:23",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 10,
+   "ayat": 5,
+   "page": 270,
+   "line": 2
+  },
+  {
+   "end": "9:59",
+   "word": "9:59:19",
+   "in_surah": 7,
+   "in_juz": 13,
+   "juz": 10,
+   "ayat": 17,
+   "page": 273,
+   "line": 2
+  },
+  {
+   "end": "9:66",
+   "word": "9:66:16",
+   "in_surah": 8,
+   "in_juz": 14,
+   "juz": 10,
+   "ayat": 7,
+   "page": 274,
+   "line": 9
+  },
+  {
+   "end": "9:72",
+   "word": "9:72:24",
+   "in_surah": 9,
+   "in_juz": 15,
+   "juz": 10,
+   "ayat": 6,
+   "page": 276,
+   "line": 7
+  },
+  {
+   "end": "9:80",
+   "word": "9:80:25",
+   "in_surah": 10,
+   "in_juz": 16,
+   "juz": 10,
+   "ayat": 8,
+   "page": 278,
+   "line": 5
+  },
+  {
+   "end": "9:89",
+   "word": "9:89:13",
+   "in_surah": 11,
+   "in_juz": 17,
+   "juz": 10,
+   "ayat": 9,
+   "page": 280,
+   "line": 1
+  },
+  {
+   "end": "9:99",
+   "word": "9:99:27",
+   "in_surah": 12,
+   "in_juz": 1,
+   "juz": 11,
+   "ayat": 10,
+   "page": 282,
+   "line": 4
+  },
+  {
+   "end": "9:110",
+   "word": "9:110:15",
+   "in_surah": 13,
+   "in_juz": 2,
+   "juz": 11,
+   "ayat": 11,
+   "page": 284,
+   "line": 8
+  },
+  {
+   "end": "9:118",
+   "word": "9:118:31",
+   "in_surah": 14,
+   "in_juz": 3,
+   "juz": 11,
+   "ayat": 8,
+   "page": 286,
+   "line": 8
+  },
+  {
+   "end": "9:122",
+   "word": "9:122:22",
+   "in_surah": 15,
+   "in_juz": 4,
+   "juz": 11,
+   "ayat": 4,
+   "page": 287,
+   "line": 8
+  },
+  {
+   "end": "9:129",
+   "word": "9:129:15",
+   "in_surah": 16,
+   "in_juz": 5,
+   "juz": 11,
+   "ayat": 7,
+   "page": 288,
+   "line": 9
+  },
+  {
+   "end": "10:10",
+   "word": "10:10:14",
+   "in_surah": 1,
+   "in_juz": 6,
+   "juz": 11,
+   "ayat": 10,
+   "page": 290,
+   "line": 9
+  },
+  {
+   "end": "10:20",
+   "word": "10:20:16",
+   "in_surah": 2,
+   "in_juz": 7,
+   "juz": 11,
+   "ayat": 10,
+   "page": 292,
+   "line": 9
+  },
+  {
+   "end": "10:30",
+   "word": "10:30:16",
+   "in_surah": 3,
+   "in_juz": 8,
+   "juz": 11,
+   "ayat": 10,
+   "page": 295,
+   "line": 2
+  },
+  {
+   "end": "10:40",
+   "word": "10:40:12",
+   "in_surah": 4,
+   "in_juz": 9,
+   "juz": 11,
+   "ayat": 10,
+   "page": 296,
+   "line": 12
+  },
+  {
+   "end": "10:53",
+   "word": "10:53:11",
+   "in_surah": 5,
+   "in_juz": 10,
+   "juz": 11,
+   "ayat": 13,
+   "page": 298,
+   "line": 9
+  },
+  {
+   "end": "10:60",
+   "word": "10:60:19",
+   "in_surah": 6,
+   "in_juz": 11,
+   "juz": 11,
+   "ayat": 7,
+   "page": 299,
+   "line": 10
+  },
+  {
+   "end": "10:70",
+   "word": "10:70:13",
+   "in_surah": 7,
+   "in_juz": 12,
+   "juz": 11,
+   "ayat": 10,
+   "page": 301,
+   "line": 7
+  },
+  {
+   "end": "10:82",
+   "word": "10:82:7",
+   "in_surah": 8,
+   "in_juz": 13,
+   "juz": 11,
+   "ayat": 12,
+   "page": 303,
+   "line": 5
+  },
+  {
+   "end": "10:92",
+   "word": "10:92:14",
+   "in_surah": 9,
+   "in_juz": 14,
+   "juz": 11,
+   "ayat": 10,
+   "page": 305,
+   "line": 3
+  },
+  {
+   "end": "10:103",
+   "word": "10:103:10",
+   "in_surah": 10,
+   "in_juz": 15,
+   "juz": 11,
+   "ayat": 11,
+   "page": 306,
+   "line": 13
+  },
+  {
+   "end": "10:109",
+   "word": "10:109:11",
+   "in_surah": 11,
+   "in_juz": 16,
+   "juz": 11,
+   "ayat": 6,
+   "page": 308,
+   "line": 1
+  },
+  {
+   "end": "11:8",
+   "word": "11:8:22",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 12,
+   "ayat": 8,
+   "page": 309,
+   "line": 10
+  },
+  {
+   "end": "11:24",
+   "word": "11:24:11",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 12,
+   "ayat": 16,
+   "page": 312,
+   "line": 7
+  },
+  {
+   "end": "11:35",
+   "word": "11:35:12",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 12,
+   "ayat": 11,
+   "page": 314,
+   "line": 5
+  },
+  {
+   "end": "11:49",
+   "word": "11:49:19",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 12,
+   "ayat": 14,
+   "page": 316,
+   "line": 12
+  },
+  {
+   "end": "11:60",
+   "word": "11:60:17",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 12,
+   "ayat": 11,
+   "page": 318,
+   "line": 7
+  },
+  {
+   "end": "11:68",
+   "word": "11:68:12",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 12,
+   "ayat": 8,
+   "page": 319,
+   "line": 13
+  },
+  {
+   "end": "11:83",
+   "word": "11:83:8",
+   "in_surah": 7,
+   "in_juz": 7,
+   "juz": 12,
+   "ayat": 15,
+   "page": 322,
+   "line": 4
+  },
+  {
+   "end": "11:95",
+   "word": "11:95:10",
+   "in_surah": 8,
+   "in_juz": 8,
+   "juz": 12,
+   "ayat": 12,
+   "page": 324,
+   "line": 6
+  },
+  {
+   "end": "11:109",
+   "word": "11:109:20",
+   "in_surah": 9,
+   "in_juz": 9,
+   "juz": 12,
+   "ayat": 14,
+   "page": 326,
+   "line": 4
+  },
+  {
+   "end": "11:123",
+   "word": "11:123:16",
+   "in_surah": 10,
+   "in_juz": 10,
+   "juz": 12,
+   "ayat": 14,
+   "page": 328,
+   "line": 4
+  },
+  {
+   "end": "12:6",
+   "word": "12:6:25",
+   "in_surah": 1,
+   "in_juz": 11,
+   "juz": 12,
+   "ayat": 6,
+   "page": 329,
+   "line": 5
+  },
+  {
+   "end": "12:20",
+   "word": "12:20:9",
+   "in_surah": 2,
+   "in_juz": 12,
+   "juz": 12,
+   "ayat": 14,
+   "page": 331,
+   "line": 3
+  },
+  {
+   "end": "12:29",
+   "word": "12:29:10",
+   "in_surah": 3,
+   "in_juz": 13,
+   "juz": 12,
+   "ayat": 9,
+   "page": 332,
+   "line": 10
+  },
+  {
+   "end": "12:35",
+   "word": "12:35:11",
+   "in_surah": 4,
+   "in_juz": 14,
+   "juz": 12,
+   "ayat": 6,
+   "page": 333,
+   "line": 11
+  },
+  {
+   "end": "12:42",
+   "word": "12:42:18",
+   "in_surah": 5,
+   "in_juz": 15,
+   "juz": 12,
+   "ayat": 7,
+   "page": 335,
+   "line": 5
+  },
+  {
+   "end": "12:49",
+   "word": "12:49:11",
+   "in_surah": 6,
+   "in_juz": 16,
+   "juz": 12,
+   "ayat": 7,
+   "page": 336,
+   "line": 6
+  },
+  {
+   "end": "12:57",
+   "word": "12:57:7",
+   "in_surah": 7,
+   "in_juz": 1,
+   "juz": 13,
+   "ayat": 8,
+   "page": 337,
+   "line": 9
+  },
+  {
+   "end": "12:68",
+   "word": "12:68:30",
+   "in_surah": 8,
+   "in_juz": 2,
+   "juz": 13,
+   "ayat": 11,
+   "page": 339,
+   "line": 9
+  },
+  {
+   "end": "12:79",
+   "word": "12:79:13",
+   "in_surah": 9,
+   "in_juz": 3,
+   "juz": 13,
+   "ayat": 11,
+   "page": 341,
+   "line": 5
+  },
+  {
+   "end": "12:93",
+   "word": "12:93:12",
+   "in_surah": 10,
+   "in_juz": 4,
+   "juz": 13,
+   "ayat": 14,
+   "page": 343,
+   "line": 9
+  },
+  {
+   "end": "12:104",
+   "word": "12:104:10",
+   "in_surah": 11,
+   "in_juz": 5,
+   "juz": 13,
+   "ayat": 11,
+   "page": 345,
+   "line": 5
+  },
+  {
+   "end": "12:111",
+   "word": "12:111:23",
+   "in_surah": 12,
+   "in_juz": 6,
+   "juz": 13,
+   "ayat": 7,
+   "page": 346,
+   "line": 9
+  },
+  {
+   "end": "13:7",
+   "word": "13:7:15",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 13,
+   "ayat": 7,
+   "page": 348,
+   "line": 7
+  },
+  {
+   "end": "13:18",
+   "word": "13:18:27",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 13,
+   "ayat": 11,
+   "page": 351,
+   "line": 2
+  },
+  {
+   "end": "13:26",
+   "word": "13:26:16",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 13,
+   "ayat": 8,
+   "page": 352,
+   "line": 5
+  },
+  {
+   "end": "13:31",
+   "word": "13:31:51",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 13,
+   "ayat": 5,
+   "page": 353,
+   "line": 7
+  },
+  {
+   "end": "13:37",
+   "word": "13:37:20",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 13,
+   "ayat": 6,
+   "page": 354,
+   "line": 11
+  },
+  {
+   "end": "13:43",
+   "word": "13:43:15",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 13,
+   "ayat": 6,
+   "page": 355,
+   "line": 10
+  },
+  {
+   "end": "14:6",
+   "word": "14:6:26",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 13,
+   "ayat": 6,
+   "page": 357,
+   "line": 2
+  },
+  {
+   "end": "14:12",
+   "word": "14:12:17",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 13,
+   "ayat": 6,
+   "page": 358,
+   "line": 8
+  },
+  {
+   "end": "14:21",
+   "word": "14:21:34",
+   "in_surah": 3,
+   "in_juz": 15,
+   "juz": 13,
+   "ayat": 9,
+   "page": 359,
+   "line": 13
+  },
+  {
+   "end": "14:27",
+   "word": "14:27:18",
+   "in_surah": 4,
+   "in_juz": 16,
+   "juz": 13,
+   "ayat": 6,
+   "page": 361,
+   "line": 3
+  },
+  {
+   "end": "14:34",
+   "word": "14:34:15",
+   "in_surah": 5,
+   "in_juz": 17,
+   "juz": 13,
+   "ayat": 7,
+   "page": 362,
+   "line": 4
+  },
+  {
+   "end": "14:41",
+   "word": "14:41:8",
+   "in_surah": 6,
+   "in_juz": 18,
+   "juz": 13,
+   "ayat": 7,
+   "page": 363,
+   "line": 4
+  },
+  {
+   "end": "14:52",
+   "word": "14:52:13",
+   "in_surah": 7,
+   "in_juz": 19,
+   "juz": 13,
+   "ayat": 11,
+   "page": 364,
+   "line": 10
+  },
+  {
+   "end": "15:15",
+   "word": "15:15:8",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 14,
+   "ayat": 15,
+   "page": 366,
+   "line": 2
+  },
+  {
+   "end": "15:25",
+   "word": "15:25:7",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 14,
+   "ayat": 10,
+   "page": 367,
+   "line": 1
+  },
+  {
+   "end": "15:44",
+   "word": "15:44:8",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 14,
+   "ayat": 19,
+   "page": 368,
+   "line": 7
+  },
+  {
+   "end": "15:60",
+   "word": "15:60:6",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 14,
+   "ayat": 16,
+   "page": 369,
+   "line": 7
+  },
+  {
+   "end": "15:79",
+   "word": "15:79:5",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 14,
+   "ayat": 19,
+   "page": 370,
+   "line": 11
+  },
+  {
+   "end": "15:99",
+   "word": "15:99:5",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 14,
+   "ayat": 20,
+   "page": 372,
+   "line": 4
+  },
+  {
+   "end": "16:9",
+   "word": "16:9:10",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 14,
+   "ayat": 9,
+   "page": 373,
+   "line": 7
+  },
+  {
+   "end": "16:21",
+   "word": "16:21:7",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 14,
+   "ayat": 12,
+   "page": 374,
+   "line": 13
+  },
+  {
+   "end": "16:25",
+   "word": "16:25:15",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 14,
+   "ayat": 4,
+   "page": 375,
+   "line": 7
+  },
+  {
+   "end": "16:34",
+   "word": "16:34:10",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 14,
+   "ayat": 9,
+   "page": 377,
+   "line": 3
+  },
+  {
+   "end": "16:40",
+   "word": "16:40:10",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 14,
+   "ayat": 6,
+   "page": 378,
+   "line": 5
+  },
+  {
+   "end": "16:50",
+   "word": "16:50:7",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 14,
+   "ayat": 10,
+   "page": 379,
+   "line": 8
+  },
+  {
+   "end": "16:60",
+   "word": "16:60:12",
+   "in_surah": 7,
+   "in_juz": 13,
+   "juz": 14,
+   "ayat": 10,
+   "page": 380,
+   "line": 11
+  },
+  {
+   "end": "16:65",
+   "word": "16:65:16",
+   "in_surah": 8,
+   "in_juz": 14,
+   "juz": 14,
+   "ayat": 5,
+   "page": 381,
+   "line": 11
+  },
+  {
+   "end": "16:70",
+   "word": "16:70:20",
+   "in_surah": 9,
+   "in_juz": 15,
+   "juz": 14,
+   "ayat": 5,
+   "page": 382,
+   "line": 10
+  },
+  {
+   "end": "16:76",
+   "word": "16:76:29",
+   "in_surah": 10,
+   "in_juz": 16,
+   "juz": 14,
+   "ayat": 6,
+   "page": 384,
+   "line": 2
+  },
+  {
+   "end": "16:83",
+   "word": "16:83:7",
+   "in_surah": 11,
+   "in_juz": 17,
+   "juz": 14,
+   "ayat": 7,
+   "page": 385,
+   "line": 6
+  },
+  {
+   "end": "16:89",
+   "word": "16:89:24",
+   "in_surah": 12,
+   "in_juz": 18,
+   "juz": 14,
+   "ayat": 6,
+   "page": 386,
+   "line": 6
+  },
+  {
+   "end": "16:100",
+   "word": "16:100:9",
+   "in_surah": 13,
+   "in_juz": 19,
+   "juz": 14,
+   "ayat": 11,
+   "page": 388,
+   "line": 6
+  },
+  {
+   "end": "16:110",
+   "word": "16:110:18",
+   "in_surah": 14,
+   "in_juz": 20,
+   "juz": 14,
+   "ayat": 10,
+   "page": 390,
+   "line": 1
+  },
+  {
+   "end": "16:119",
+   "word": "16:119:19",
+   "in_surah": 15,
+   "in_juz": 21,
+   "juz": 14,
+   "ayat": 9,
+   "page": 391,
+   "line": 10
+  },
+  {
+   "end": "16:128",
+   "word": "16:128:8",
+   "in_surah": 16,
+   "in_juz": 22,
+   "juz": 14,
+   "ayat": 9,
+   "page": 392,
+   "line": 13
+  },
+  {
+   "end": "17:10",
+   "word": "17:10:9",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 15,
+   "ayat": 10,
+   "page": 394,
+   "line": 9
+  },
+  {
+   "end": "17:22",
+   "word": "17:22:9",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 15,
+   "ayat": 12,
+   "page": 396,
+   "line": 5
+  },
+  {
+   "end": "17:30",
+   "word": "17:30:12",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 15,
+   "ayat": 8,
+   "page": 397,
+   "line": 5
+  },
+  {
+   "end": "17:40",
+   "word": "17:40:11",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 15,
+   "ayat": 10,
+   "page": 398,
+   "line": 9
+  },
+  {
+   "end": "17:52",
+   "word": "17:52:9",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 15,
+   "ayat": 12,
+   "page": 400,
+   "line": 4
+  },
+  {
+   "end": "17:60",
+   "word": "17:60:25",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 15,
+   "ayat": 8,
+   "page": 401,
+   "line": 9
+  },
+  {
+   "end": "17:70",
+   "word": "17:70:17",
+   "in_surah": 7,
+   "in_juz": 7,
+   "juz": 15,
+   "ayat": 10,
+   "page": 403,
+   "line": 3
+  },
+  {
+   "end": "17:77",
+   "word": "17:77:11",
+   "in_surah": 8,
+   "in_juz": 8,
+   "juz": 15,
+   "ayat": 7,
+   "page": 404,
+   "line": 1
+  },
+  {
+   "end": "17:84",
+   "word": "17:84:11",
+   "in_surah": 9,
+   "in_juz": 9,
+   "juz": 15,
+   "ayat": 7,
+   "page": 404,
+   "line": 12
+  },
+  {
+   "end": "17:93",
+   "word": "17:93:26",
+   "in_surah": 10,
+   "in_juz": 10,
+   "juz": 15,
+   "ayat": 9,
+   "page": 406,
+   "line": 2
+  },
+  {
+   "end": "17:100",
+   "word": "17:100:14",
+   "in_surah": 11,
+   "in_juz": 11,
+   "juz": 15,
+   "ayat": 7,
+   "page": 407,
+   "line": 3
+  },
+  {
+   "end": "17:111",
+   "word": "17:111:21",
+   "in_surah": 12,
+   "in_juz": 12,
+   "juz": 15,
+   "ayat": 11,
+   "page": 408,
+   "line": 9
+  },
+  {
+   "end": "18:12",
+   "word": "18:12:9",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 15,
+   "ayat": 12,
+   "page": 410,
+   "line": 2
+  },
+  {
+   "end": "18:17",
+   "word": "18:17:34",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 15,
+   "ayat": 5,
+   "page": 411,
+   "line": 2
+  },
+  {
+   "end": "18:22",
+   "word": "18:22:33",
+   "in_surah": 3,
+   "in_juz": 15,
+   "juz": 15,
+   "ayat": 5,
+   "page": 412,
+   "line": 9
+  },
+  {
+   "end": "18:31",
+   "word": "18:31:28",
+   "in_surah": 4,
+   "in_juz": 16,
+   "juz": 15,
+   "ayat": 9,
+   "page": 414,
+   "line": 6
+  },
+  {
+   "end": "18:44",
+   "word": "18:44:9",
+   "in_surah": 5,
+   "in_juz": 17,
+   "juz": 15,
+   "ayat": 13,
+   "page": 416,
+   "line": 2
+  },
+  {
+   "end": "18:49",
+   "word": "18:49:27",
+   "in_surah": 6,
+   "in_juz": 18,
+   "juz": 15,
+   "ayat": 5,
+   "page": 417,
+   "line": 3
+  },
+  {
+   "end": "18:53",
+   "word": "18:53:10",
+   "in_surah": 7,
+   "in_juz": 19,
+   "juz": 15,
+   "ayat": 4,
+   "page": 417,
+   "line": 13
+  },
+  {
+   "end": "18:59",
+   "word": "18:59:8",
+   "in_surah": 8,
+   "in_juz": 20,
+   "juz": 15,
+   "ayat": 6,
+   "page": 419,
+   "line": 3
+  },
+  {
+   "end": "18:70",
+   "word": "18:70:12",
+   "in_surah": 9,
+   "in_juz": 21,
+   "juz": 15,
+   "ayat": 11,
+   "page": 420,
+   "line": 7
+  },
+  {
+   "end": "18:82",
+   "word": "18:82:35",
+   "in_surah": 10,
+   "in_juz": 1,
+   "juz": 16,
+   "ayat": 12,
+   "page": 422,
+   "line": 5
+  },
+  {
+   "end": "18:101",
+   "word": "18:101:11",
+   "in_surah": 11,
+   "in_juz": 2,
+   "juz": 16,
+   "ayat": 19,
+   "page": 424,
+   "line": 5
+  },
+  {
+   "end": "18:110",
+   "word": "18:110:24",
+   "in_surah": 12,
+   "in_juz": 3,
+   "juz": 16,
+   "ayat": 9,
+   "page": 425,
+   "line": 6
+  },
+  {
+   "end": "19:15",
+   "word": "19:15:9",
+   "in_surah": 1,
+   "in_juz": 4,
+   "juz": 16,
+   "ayat": 15,
+   "page": 426,
+   "line": 13
+  },
+  {
+   "end": "19:40",
+   "word": "19:40:8",
+   "in_surah": 2,
+   "in_juz": 5,
+   "juz": 16,
+   "ayat": 25,
+   "page": 429,
+   "line": 5,
+   "text_sign": false
+  },
+  {
+   "end": "19:50",
+   "word": "19:50:9",
+   "in_surah": 3,
+   "in_juz": 6,
+   "juz": 16,
+   "ayat": 10,
+   "page": 430,
+   "line": 8
+  },
+  {
+   "end": "19:65",
+   "word": "19:65:12",
+   "in_surah": 4,
+   "in_juz": 7,
+   "juz": 16,
+   "ayat": 15,
+   "page": 432,
+   "line": 4
+  },
+  {
+   "end": "19:82",
+   "word": "19:82:6",
+   "in_surah": 5,
+   "in_juz": 8,
+   "juz": 16,
+   "ayat": 17,
+   "page": 433,
+   "line": 13
+  },
+  {
+   "end": "19:98",
+   "word": "19:98:14",
+   "in_surah": 6,
+   "in_juz": 9,
+   "juz": 16,
+   "ayat": 16,
+   "page": 435,
+   "line": 1
+  },
+  {
+   "end": "20:24",
+   "word": "20:24:5",
+   "in_surah": 1,
+   "in_juz": 10,
+   "juz": 16,
+   "ayat": 24,
+   "page": 436,
+   "line": 11
+  },
+  {
+   "end": "20:54",
+   "word": "20:54:9",
+   "in_surah": 2,
+   "in_juz": 11,
+   "juz": 16,
+   "ayat": 30,
+   "page": 439,
+   "line": 1
+  },
+  {
+   "end": "20:76",
+   "word": "20:76:12",
+   "in_surah": 3,
+   "in_juz": 12,
+   "juz": 16,
+   "ayat": 22,
+   "page": 441,
+   "line": 9
+  },
+  {
+   "end": "20:89",
+   "word": "20:89:12",
+   "in_surah": 4,
+   "in_juz": 13,
+   "juz": 16,
+   "ayat": 13,
+   "page": 443,
+   "line": 7
+  },
+  {
+   "end": "20:104",
+   "word": "20:104:12",
+   "in_surah": 5,
+   "in_juz": 14,
+   "juz": 16,
+   "ayat": 15,
+   "page": 445,
+   "line": 2
+  },
+  {
+   "end": "20:115",
+   "word": "20:115:11",
+   "in_surah": 6,
+   "in_juz": 15,
+   "juz": 16,
+   "ayat": 11,
+   "page": 446,
+   "line": 4
+  },
+  {
+   "end": "20:128",
+   "word": "20:128:17",
+   "in_surah": 7,
+   "in_juz": 16,
+   "juz": 16,
+   "ayat": 13,
+   "page": 447,
+   "line": 11
+  },
+  {
+   "end": "20:135",
+   "word": "20:135:11",
+   "in_surah": 8,
+   "in_juz": 17,
+   "juz": 16,
+   "ayat": 7,
+   "page": 448,
+   "line": 13
+  },
+  {
+   "end": "21:10",
+   "word": "21:10:8",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 17,
+   "ayat": 10,
+   "page": 450,
+   "line": 4
+  },
+  {
+   "end": "21:29",
+   "word": "21:29:13",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 17,
+   "ayat": 19,
+   "page": 452,
+   "line": 6
+  },
+  {
+   "end": "21:41",
+   "word": "21:41:13",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 17,
+   "ayat": 12,
+   "page": 454,
+   "line": 2
+  },
+  {
+   "end": "21:50",
+   "word": "21:50:7",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 17,
+   "ayat": 9,
+   "page": 455,
+   "line": 4
+  },
+  {
+   "end": "21:75",
+   "word": "21:75:6",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 17,
+   "ayat": 25,
+   "page": 457,
+   "line": 10
+  },
+  {
+   "end": "21:93",
+   "word": "21:93:6",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 17,
+   "ayat": 18,
+   "page": 460,
+   "line": 4
+  },
+  {
+   "end": "21:112",
+   "word": "21:112:10",
+   "in_surah": 7,
+   "in_juz": 7,
+   "juz": 17,
+   "ayat": 19,
+   "page": 462,
+   "line": 6
+  },
+  {
+   "end": "22:10",
+   "word": "22:10:9",
+   "in_surah": 1,
+   "in_juz": 8,
+   "juz": 17,
+   "ayat": 10,
+   "page": 464,
+   "line": 8
+  },
+  {
+   "end": "22:22",
+   "word": "22:22:12",
+   "in_surah": 2,
+   "in_juz": 9,
+   "juz": 17,
+   "ayat": 12,
+   "page": 466,
+   "line": 8
+  },
+  {
+   "end": "22:25",
+   "word": "22:25:25",
+   "in_surah": 3,
+   "in_juz": 10,
+   "juz": 17,
+   "ayat": 3,
+   "page": 467,
+   "line": 4
+  },
+  {
+   "end": "22:33",
+   "word": "22:33:11",
+   "in_surah": 4,
+   "in_juz": 11,
+   "juz": 17,
+   "ayat": 8,
+   "page": 468,
+   "line": 9
+  },
+  {
+   "end": "22:38",
+   "word": "22:38:13",
+   "in_surah": 5,
+   "in_juz": 12,
+   "juz": 17,
+   "ayat": 5,
+   "page": 469,
+   "line": 11
+  },
+  {
+   "end": "22:48",
+   "word": "22:48:11",
+   "in_surah": 6,
+   "in_juz": 13,
+   "juz": 17,
+   "ayat": 10,
+   "page": 471,
+   "line": 9
+  },
+  {
+   "end": "22:57",
+   "word": "22:57:8",
+   "in_surah": 7,
+   "in_juz": 14,
+   "juz": 17,
+   "ayat": 9,
+   "page": 473,
+   "line": 2
+  },
+  {
+   "end": "22:64",
+   "word": "22:64:12",
+   "in_surah": 8,
+   "in_juz": 15,
+   "juz": 17,
+   "ayat": 7,
+   "page": 474,
+   "line": 3
+  },
+  {
+   "end": "22:72",
+   "word": "22:72:29",
+   "in_surah": 9,
+   "in_juz": 16,
+   "juz": 17,
+   "ayat": 8,
+   "page": 475,
+   "line": 9
+  },
+  {
+   "end": "22:78",
+   "word": "22:78:44",
+   "in_surah": 10,
+   "in_juz": 17,
+   "juz": 17,
+   "ayat": 6,
+   "page": 476,
+   "line": 13
+  },
+  {
+   "end": "23:22",
+   "word": "23:22:4",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 18,
+   "ayat": 22,
+   "page": 478,
+   "line": 12
+  },
+  {
+   "end": "23:32",
+   "word": "23:32:14",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 18,
+   "ayat": 10,
+   "page": 480,
+   "line": 3
+  },
+  {
+   "end": "23:50",
+   "word": "23:50:11",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 18,
+   "ayat": 18,
+   "page": 481,
+   "line": 12
+  },
+  {
+   "end": "23:77",
+   "word": "23:77:12",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 18,
+   "ayat": 27,
+   "page": 484,
+   "line": 3
+  },
+  {
+   "end": "23:92",
+   "word": "23:92:6",
+   "in_surah": 5,
+   "in_juz": 5,
+   "juz": 18,
+   "ayat": 15,
+   "page": 485,
+   "line": 7
+  },
+  {
+   "end": "23:118",
+   "word": "23:118:7",
+   "in_surah": 6,
+   "in_juz": 6,
+   "juz": 18,
+   "ayat": 26,
+   "page": 487,
+   "line": 10
+  },
+  {
+   "end": "24:10",
+   "word": "24:10:9",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 18,
+   "ayat": 10,
+   "page": 489,
+   "line": 5
+  },
+  {
+   "end": "24:20",
+   "word": "24:20:9",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 18,
+   "ayat": 10,
+   "page": 490,
+   "line": 10
+  },
+  {
+   "end": "24:26",
+   "word": "24:26:16",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 18,
+   "ayat": 6,
+   "page": 491,
+   "line": 13
+  },
+  {
+   "end": "24:34",
+   "word": "24:34:13",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 18,
+   "ayat": 8,
+   "page": 494,
+   "line": 5
+  },
+  {
+   "end": "24:40",
+   "word": "24:40:33",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 18,
+   "ayat": 6,
+   "page": 495,
+   "line": 11
+  },
+  {
+   "end": "24:50",
+   "word": "24:50:16",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 18,
+   "ayat": 10,
+   "page": 497,
+   "line": 6
+  },
+  {
+   "end": "24:57",
+   "word": "24:57:11",
+   "in_surah": 7,
+   "in_juz": 13,
+   "juz": 18,
+   "ayat": 7,
+   "page": 498,
+   "line": 11
+  },
+  {
+   "end": "24:61",
+   "word": "24:61:76",
+   "in_surah": 8,
+   "in_juz": 14,
+   "juz": 18,
+   "ayat": 4,
+   "page": 500,
+   "line": 8
+  },
+  {
+   "end": "24:64",
+   "word": "24:64:22",
+   "in_surah": 9,
+   "in_juz": 15,
+   "juz": 18,
+   "ayat": 3,
+   "page": 501,
+   "line": 7
+  },
+  {
+   "end": "25:9",
+   "word": "25:9:9",
+   "in_surah": 1,
+   "in_juz": 16,
+   "juz": 18,
+   "ayat": 9,
+   "page": 503,
+   "line": 3
+  },
+  {
+   "end": "25:20",
+   "word": "25:20:20",
+   "in_surah": 2,
+   "in_juz": 17,
+   "juz": 18,
+   "ayat": 11,
+   "page": 504,
+   "line": 13
+  },
+  {
+   "end": "25:34",
+   "word": "25:34:11",
+   "in_surah": 3,
+   "in_juz": 1,
+   "juz": 19,
+   "ayat": 14,
+   "page": 506,
+   "line": 7
+  },
+  {
+   "end": "25:44",
+   "word": "25:44:15",
+   "in_surah": 4,
+   "in_juz": 2,
+   "juz": 19,
+   "ayat": 10,
+   "page": 507,
+   "line": 9
+  },
+  {
+   "end": "25:60",
+   "word": "25:60:13",
+   "in_surah": 5,
+   "in_juz": 3,
+   "juz": 19,
+   "ayat": 16,
+   "page": 509,
+   "line": 5
+  },
+  {
+   "end": "25:77",
+   "word": "25:77:12",
+   "in_surah": 6,
+   "in_juz": 4,
+   "juz": 19,
+   "ayat": 17,
+   "page": 511,
+   "line": 2
+  },
+  {
+   "end": "26:9",
+   "word": "26:9:5",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 19,
+   "ayat": 9,
+   "page": 511,
+   "line": 13
+  },
+  {
+   "end": "26:33",
+   "word": "26:33:6",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 19,
+   "ayat": 24,
+   "page": 513,
+   "line": 9
+  },
+  {
+   "end": "26:51",
+   "word": "26:51:11",
+   "in_surah": 3,
+   "in_juz": 7,
+   "juz": 19,
+   "ayat": 18,
+   "page": 515,
+   "line": 1
+  },
+  {
+   "end": "26:68",
+   "word": "26:68:5",
+   "in_surah": 4,
+   "in_juz": 8,
+   "juz": 19,
+   "ayat": 17,
+   "page": 516,
+   "line": 2,
+   "text_sign": false
+  },
+  {
+   "end": "26:104",
+   "word": "26:104:5",
+   "in_surah": 5,
+   "in_juz": 9,
+   "juz": 19,
+   "ayat": 36,
+   "page": 517,
+   "line": 13
+  },
+  {
+   "end": "26:122",
+   "word": "26:122:5",
+   "in_surah": 6,
+   "in_juz": 10,
+   "juz": 19,
+   "ayat": 18,
+   "page": 518,
+   "line": 13
+  },
+  {
+   "end": "26:140",
+   "word": "26:140:5",
+   "in_surah": 7,
+   "in_juz": 11,
+   "juz": 19,
+   "ayat": 18,
+   "page": 519,
+   "line": 13
+  },
+  {
+   "end": "26:159",
+   "word": "26:159:5",
+   "in_surah": 8,
+   "in_juz": 12,
+   "juz": 19,
+   "ayat": 19,
+   "page": 521,
+   "line": 2
+  },
+  {
+   "end": "26:175",
+   "word": "26:175:5",
+   "in_surah": 9,
+   "in_juz": 13,
+   "juz": 19,
+   "ayat": 16,
+   "page": 522,
+   "line": 1
+  },
+  {
+   "end": "26:191",
+   "word": "26:191:5",
+   "in_surah": 10,
+   "in_juz": 14,
+   "juz": 19,
+   "ayat": 16,
+   "page": 523,
+   "line": 2
+  },
+  {
+   "end": "26:227",
+   "word": "26:227:19",
+   "in_surah": 11,
+   "in_juz": 15,
+   "juz": 19,
+   "ayat": 36,
+   "page": 525,
+   "line": 3
+  },
+  {
+   "end": "27:14",
+   "word": "27:14:11",
+   "in_surah": 1,
+   "in_juz": 16,
+   "juz": 19,
+   "ayat": 14,
+   "page": 526,
+   "line": 13
+  },
+  {
+   "end": "27:31",
+   "word": "27:31:5",
+   "in_surah": 2,
+   "in_juz": 17,
+   "juz": 19,
+   "ayat": 17,
+   "page": 529,
+   "line": 2
+  },
+  {
+   "end": "27:44",
+   "word": "27:44:28",
+   "in_surah": 3,
+   "in_juz": 18,
+   "juz": 19,
+   "ayat": 13,
+   "page": 531,
+   "line": 3
+  },
+  {
+   "end": "27:58",
+   "word": "27:58:6",
+   "in_surah": 4,
+   "in_juz": 19,
+   "juz": 19,
+   "ayat": 14,
+   "page": 532,
+   "line": 11
+  },
+  {
+   "end": "27:66",
+   "word": "27:66:14",
+   "in_surah": 5,
+   "in_juz": 1,
+   "juz": 20,
+   "ayat": 8,
+   "page": 534,
+   "line": 3
+  },
+  {
+   "end": "27:82",
+   "word": "27:82:16",
+   "in_surah": 6,
+   "in_juz": 2,
+   "juz": 20,
+   "ayat": 16,
+   "page": 535,
+   "line": 9
+  },
+  {
+   "end": "27:93",
+   "word": "27:93:11",
+   "in_surah": 7,
+   "in_juz": 3,
+   "juz": 20,
+   "ayat": 11,
+   "page": 537,
+   "line": 1
+  },
+  {
+   "end": "28:13",
+   "word": "28:13:17",
+   "in_surah": 1,
+   "in_juz": 4,
+   "juz": 20,
+   "ayat": 13,
+   "page": 538,
+   "line": 13
+  },
+  {
+   "end": "28:21",
+   "word": "28:21:10",
+   "in_surah": 2,
+   "in_juz": 5,
+   "juz": 20,
+   "ayat": 8,
+   "page": 540,
+   "line": 6
+  },
+  {
+   "end": "28:28",
+   "word": "28:28:15",
+   "in_surah": 3,
+   "in_juz": 6,
+   "juz": 20,
+   "ayat": 7,
+   "page": 541,
+   "line": 9
+  },
+  {
+   "end": "28:42",
+   "word": "28:42:10",
+   "in_surah": 4,
+   "in_juz": 7,
+   "juz": 20,
+   "ayat": 14,
+   "page": 544,
+   "line": 2
+  },
+  {
+   "end": "28:50",
+   "word": "28:50:23",
+   "in_surah": 5,
+   "in_juz": 8,
+   "juz": 20,
+   "ayat": 8,
+   "page": 545,
+   "line": 8
+  },
+  {
+   "end": "28:60",
+   "word": "28:60:15",
+   "in_surah": 6,
+   "in_juz": 9,
+   "juz": 20,
+   "ayat": 10,
+   "page": 547,
+   "line": 2
+  },
+  {
+   "end": "28:75",
+   "word": "28:75:17",
+   "in_surah": 7,
+   "in_juz": 10,
+   "juz": 20,
+   "ayat": 15,
+   "page": 549,
+   "line": 3
+  },
+  {
+   "end": "28:82",
+   "word": "28:82:26",
+   "in_surah": 8,
+   "in_juz": 11,
+   "juz": 20,
+   "ayat": 7,
+   "page": 550,
+   "line": 12
+  },
+  {
+   "end": "28:88",
+   "word": "28:88:19",
+   "in_surah": 9,
+   "in_juz": 12,
+   "juz": 20,
+   "ayat": 6,
+   "page": 551,
+   "line": 13
+  },
+  {
+   "end": "29:13",
+   "word": "29:13:11",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 20,
+   "ayat": 13,
+   "page": 553,
+   "line": 12
+  },
+  {
+   "end": "29:22",
+   "word": "29:22:17",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 20,
+   "ayat": 9,
+   "page": 555,
+   "line": 3
+  },
+  {
+   "end": "29:30",
+   "word": "29:30:6",
+   "in_surah": 3,
+   "in_juz": 15,
+   "juz": 20,
+   "ayat": 8,
+   "page": 556,
+   "line": 9
+  },
+  {
+   "end": "29:44",
+   "word": "29:44:10",
+   "in_surah": 4,
+   "in_juz": 16,
+   "juz": 20,
+   "ayat": 14,
+   "page": 558,
+   "line": 13
+  },
+  {
+   "end": "29:51",
+   "word": "29:51:15",
+   "in_surah": 5,
+   "in_juz": 1,
+   "juz": 21,
+   "ayat": 7,
+   "page": 560,
+   "line": 3
+  },
+  {
+   "end": "29:63",
+   "word": "29:63:22",
+   "in_surah": 6,
+   "in_juz": 2,
+   "juz": 21,
+   "ayat": 12,
+   "page": 561,
+   "line": 11
+  },
+  {
+   "end": "29:69",
+   "word": "29:69:9",
+   "in_surah": 7,
+   "in_juz": 3,
+   "juz": 21,
+   "ayat": 6,
+   "page": 562,
+   "line": 9
+  },
+  {
+   "end": "30:10",
+   "word": "30:10:13",
+   "in_surah": 1,
+   "in_juz": 4,
+   "juz": 21,
+   "ayat": 10,
+   "page": 564,
+   "line": 2
+  },
+  {
+   "end": "30:19",
+   "word": "30:19:14",
+   "in_surah": 2,
+   "in_juz": 5,
+   "juz": 21,
+   "ayat": 9,
+   "page": 564,
+   "line": 13
+  },
+  {
+   "end": "30:27",
+   "word": "30:27:18",
+   "in_surah": 3,
+   "in_juz": 6,
+   "juz": 21,
+   "ayat": 8,
+   "page": 566,
+   "line": 4
+  },
+  {
+   "end": "30:40",
+   "word": "30:40:22",
+   "in_surah": 4,
+   "in_juz": 7,
+   "juz": 21,
+   "ayat": 13,
+   "page": 568,
+   "line": 5
+  },
+  {
+   "end": "30:53",
+   "word": "30:53:14",
+   "in_surah": 5,
+   "in_juz": 8,
+   "juz": 21,
+   "ayat": 13,
+   "page": 570,
+   "line": 5
+  },
+  {
+   "end": "30:60",
+   "word": "30:60:10",
+   "in_surah": 6,
+   "in_juz": 9,
+   "juz": 21,
+   "ayat": 7,
+   "page": 571,
+   "line": 5
+  },
+  {
+   "end": "31:11",
+   "word": "31:11:14",
+   "in_surah": 1,
+   "in_juz": 10,
+   "juz": 21,
+   "ayat": 11,
+   "page": 572,
+   "line": 11
+  },
+  {
+   "end": "31:19",
+   "word": "31:19:11",
+   "in_surah": 2,
+   "in_juz": 11,
+   "juz": 21,
+   "ayat": 8,
+   "page": 574,
+   "line": 4
+  },
+  {
+   "end": "31:30",
+   "word": "31:30:16",
+   "in_surah": 3,
+   "in_juz": 12,
+   "juz": 21,
+   "ayat": 11,
+   "page": 576,
+   "line": 2
+  },
+  {
+   "end": "31:34",
+   "word": "31:34:27",
+   "in_surah": 4,
+   "in_juz": 13,
+   "juz": 21,
+   "ayat": 4,
+   "page": 577,
+   "line": 2
+  },
+  {
+   "end": "32:11",
+   "word": "32:11:11",
+   "in_surah": 1,
+   "in_juz": 14,
+   "juz": 21,
+   "ayat": 11,
+   "page": 578,
+   "line": 9
+  },
+  {
+   "end": "32:22",
+   "word": "32:22:13",
+   "in_surah": 2,
+   "in_juz": 15,
+   "juz": 21,
+   "ayat": 11,
+   "page": 580,
+   "line": 4
+  },
+  {
+   "end": "32:30",
+   "word": "32:30:5",
+   "in_surah": 3,
+   "in_juz": 16,
+   "juz": 21,
+   "ayat": 8,
+   "page": 581,
+   "line": 4
+  },
+  {
+   "end": "33:8",
+   "word": "33:8:8",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 21,
+   "ayat": 8,
+   "page": 583,
+   "line": 1
+  },
+  {
+   "end": "33:20",
+   "word": "33:20:23",
+   "in_surah": 2,
+   "in_juz": 18,
+   "juz": 21,
+   "ayat": 12,
+   "page": 585,
+   "line": 4
+  },
+  {
+   "end": "33:27",
+   "word": "33:27:13",
+   "in_surah": 3,
+   "in_juz": 19,
+   "juz": 21,
+   "ayat": 7,
+   "page": 586,
+   "line": 7
+  },
+  {
+   "end": "33:34",
+   "word": "33:34:14",
+   "in_surah": 4,
+   "in_juz": 1,
+   "juz": 22,
+   "ayat": 7,
+   "page": 587,
+   "line": 10
+  },
+  {
+   "end": "33:40",
+   "word": "33:40:17",
+   "in_surah": 5,
+   "in_juz": 2,
+   "juz": 22,
+   "ayat": 6,
+   "page": 589,
+   "line": 6
+  },
+  {
+   "end": "33:52",
+   "word": "33:52:25",
+   "in_surah": 6,
+   "in_juz": 3,
+   "juz": 22,
+   "ayat": 12,
+   "page": 591,
+   "line": 7
+  },
+  {
+   "end": "33:58",
+   "word": "33:58:12",
+   "in_surah": 7,
+   "in_juz": 4,
+   "juz": 22,
+   "ayat": 6,
+   "page": 592,
+   "line": 13
+  },
+  {
+   "end": "33:68",
+   "word": "33:68:8",
+   "in_surah": 8,
+   "in_juz": 5,
+   "juz": 22,
+   "ayat": 10,
+   "page": 594,
+   "line": 2
+  },
+  {
+   "end": "33:73",
+   "word": "33:73:15",
+   "in_surah": 9,
+   "in_juz": 6,
+   "juz": 22,
+   "ayat": 5,
+   "page": 594,
+   "line": 13
+  },
+  {
+   "end": "34:9",
+   "word": "34:9:29",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 22,
+   "ayat": 9,
+   "page": 596,
+   "line": 9
+  },
+  {
+   "end": "34:21",
+   "word": "34:21:21",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 22,
+   "ayat": 12,
+   "page": 598,
+   "line": 9
+  },
+  {
+   "end": "34:30",
+   "word": "34:30:10",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 22,
+   "ayat": 9,
+   "page": 599,
+   "line": 11
+  },
+  {
+   "end": "34:36",
+   "word": "34:36:13",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 22,
+   "ayat": 6,
+   "page": 600,
+   "line": 13
+  },
+  {
+   "end": "34:45",
+   "word": "34:45:14",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 22,
+   "ayat": 9,
+   "page": 602,
+   "line": 5
+  },
+  {
+   "end": "34:54",
+   "word": "34:54:15",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 22,
+   "ayat": 9,
+   "page": 603,
+   "line": 5
+  },
+  {
+   "end": "35:7",
+   "word": "35:7:13",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 22,
+   "ayat": 7,
+   "page": 604,
+   "line": 9
+  },
+  {
+   "end": "35:14",
+   "word": "35:14:18",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 22,
+   "ayat": 7,
+   "page": 606,
+   "line": 6
+  },
+  {
+   "end": "35:26",
+   "word": "35:26:7",
+   "in_surah": 3,
+   "in_juz": 15,
+   "juz": 22,
+   "ayat": 12,
+   "page": 607,
+   "line": 8
+  },
+  {
+   "end": "35:37",
+   "word": "35:37:25",
+   "in_surah": 4,
+   "in_juz": 16,
+   "juz": 22,
+   "ayat": 11,
+   "page": 609,
+   "line": 6
+  },
+  {
+   "end": "35:45",
+   "word": "35:45:25",
+   "in_surah": 5,
+   "in_juz": 17,
+   "juz": 22,
+   "ayat": 8,
+   "page": 611,
+   "line": 3
+  },
+  {
+   "end": "36:12",
+   "word": "36:12:14",
+   "in_surah": 1,
+   "in_juz": 18,
+   "juz": 22,
+   "ayat": 12,
+   "page": 612,
+   "line": 3
+  },
+  {
+   "end": "36:32",
+   "word": "36:32:6",
+   "in_surah": 2,
+   "in_juz": 1,
+   "juz": 23,
+   "ayat": 20,
+   "page": 613,
+   "line": 12
+  },
+  {
+   "end": "36:50",
+   "word": "36:50:7",
+   "in_surah": 3,
+   "in_juz": 2,
+   "juz": 23,
+   "ayat": 18,
+   "page": 615,
+   "line": 9
+  },
+  {
+   "end": "36:67",
+   "word": "36:67:10",
+   "in_surah": 4,
+   "in_juz": 3,
+   "juz": 23,
+   "ayat": 17,
+   "page": 617,
+   "line": 3
+  },
+  {
+   "end": "36:83",
+   "word": "36:83:8",
+   "in_surah": 5,
+   "in_juz": 4,
+   "juz": 23,
+   "ayat": 16,
+   "page": 618,
+   "line": 9
+  },
+  {
+   "end": "37:21",
+   "word": "37:21:7",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 23,
+   "ayat": 21,
+   "page": 619,
+   "line": 13
+  },
+  {
+   "end": "37:74",
+   "word": "37:74:4",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 23,
+   "ayat": 53,
+   "page": 622,
+   "line": 12
+  },
+  {
+   "end": "37:113",
+   "word": "37:113:10",
+   "in_surah": 3,
+   "in_juz": 7,
+   "juz": 23,
+   "ayat": 39,
+   "page": 624,
+   "line": 13
+  },
+  {
+   "end": "37:138",
+   "word": "37:138:3",
+   "in_surah": 4,
+   "in_juz": 8,
+   "juz": 23,
+   "ayat": 25,
+   "page": 626,
+   "line": 2
+  },
+  {
+   "end": "37:182",
+   "word": "37:182:4",
+   "in_surah": 5,
+   "in_juz": 9,
+   "juz": 23,
+   "ayat": 44,
+   "page": 628,
+   "line": 3
+  },
+  {
+   "end": "38:14",
+   "word": "38:14:7",
+   "in_surah": 1,
+   "in_juz": 10,
+   "juz": 23,
+   "ayat": 14,
+   "page": 629,
+   "line": 8
+  },
+  {
+   "end": "38:26",
+   "word": "38:26:30",
+   "in_surah": 2,
+   "in_juz": 11,
+   "juz": 23,
+   "ayat": 12,
+   "page": 631,
+   "line": 2
+  },
+  {
+   "end": "38:40",
+   "word": "38:40:6",
+   "in_surah": 3,
+   "in_juz": 12,
+   "juz": 23,
+   "ayat": 14,
+   "page": 632,
+   "line": 4
+  },
+  {
+   "end": "38:64",
+   "word": "38:64:6",
+   "in_surah": 4,
+   "in_juz": 13,
+   "juz": 23,
+   "ayat": 24,
+   "page": 634,
+   "line": 1
+  },
+  {
+   "end": "38:88",
+   "word": "38:88:4",
+   "in_surah": 5,
+   "in_juz": 14,
+   "juz": 23,
+   "ayat": 24,
+   "page": 635,
+   "line": 7
+  },
+  {
+   "end": "39:9",
+   "word": "39:9:24",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 23,
+   "ayat": 9,
+   "page": 637,
+   "line": 10
+  },
+  {
+   "end": "39:21",
+   "word": "39:21:31",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 23,
+   "ayat": 12,
+   "page": 639,
+   "line": 8
+  },
+  {
+   "end": "39:31",
+   "word": "39:31:7",
+   "in_surah": 3,
+   "in_juz": 17,
+   "juz": 23,
+   "ayat": 10,
+   "page": 640,
+   "line": 13
+  },
+  {
+   "end": "39:41",
+   "word": "39:41:18",
+   "in_surah": 4,
+   "in_juz": 1,
+   "juz": 24,
+   "ayat": 10,
+   "page": 642,
+   "line": 5
+  },
+  {
+   "end": "39:52",
+   "word": "39:52:15",
+   "in_surah": 5,
+   "in_juz": 2,
+   "juz": 24,
+   "ayat": 11,
+   "page": 643,
+   "line": 13
+  },
+  {
+   "end": "39:63",
+   "word": "39:63:11",
+   "in_surah": 6,
+   "in_juz": 3,
+   "juz": 24,
+   "ayat": 11,
+   "page": 645,
+   "line": 4
+  },
+  {
+   "end": "39:70",
+   "word": "39:70:9",
+   "in_surah": 7,
+   "in_juz": 4,
+   "juz": 24,
+   "ayat": 7,
+   "page": 646,
+   "line": 2
+  },
+  {
+   "end": "39:75",
+   "word": "39:75:17",
+   "in_surah": 8,
+   "in_juz": 5,
+   "juz": 24,
+   "ayat": 5,
+   "page": 647,
+   "line": 2
+  },
+  {
+   "end": "40:9",
+   "word": "40:9:12",
+   "in_surah": 1,
+   "in_juz": 6,
+   "juz": 24,
+   "ayat": 9,
+   "page": 648,
+   "line": 8
+  },
+  {
+   "end": "40:20",
+   "word": "40:20:15",
+   "in_surah": 2,
+   "in_juz": 7,
+   "juz": 24,
+   "ayat": 11,
+   "page": 649,
+   "line": 13
+  },
+  {
+   "end": "40:27",
+   "word": "40:27:13",
+   "in_surah": 3,
+   "in_juz": 8,
+   "juz": 24,
+   "ayat": 7,
+   "page": 651,
+   "line": 1
+  },
+  {
+   "end": "40:37",
+   "word": "40:37:23",
+   "in_surah": 4,
+   "in_juz": 9,
+   "juz": 24,
+   "ayat": 10,
+   "page": 652,
+   "line": 12
+  },
+  {
+   "end": "40:50",
+   "word": "40:50:16",
+   "in_surah": 5,
+   "in_juz": 10,
+   "juz": 24,
+   "ayat": 13,
+   "page": 654,
+   "line": 10
+  },
+  {
+   "end": "40:60",
+   "word": "40:60:13",
+   "in_surah": 6,
+   "in_juz": 11,
+   "juz": 24,
+   "ayat": 10,
+   "page": 655,
+   "line": 13
+  },
+  {
+   "end": "40:68",
+   "word": "40:68:12",
+   "in_surah": 7,
+   "in_juz": 12,
+   "juz": 24,
+   "ayat": 8,
+   "page": 657,
+   "line": 5
+  },
+  {
+   "end": "40:78",
+   "word": "40:78:32",
+   "in_surah": 8,
+   "in_juz": 13,
+   "juz": 24,
+   "ayat": 10,
+   "page": 658,
+   "line": 8
+  },
+  {
+   "end": "40:85",
+   "word": "40:85:17",
+   "in_surah": 9,
+   "in_juz": 14,
+   "juz": 24,
+   "ayat": 7,
+   "page": 659,
+   "line": 9
+  },
+  {
+   "end": "41:8",
+   "word": "41:8:9",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 24,
+   "ayat": 8,
+   "page": 660,
+   "line": 9
+  },
+  {
+   "end": "41:18",
+   "word": "41:18:5",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 24,
+   "ayat": 10,
+   "page": 662,
+   "line": 7
+  },
+  {
+   "end": "41:25",
+   "word": "41:25:25",
+   "in_surah": 3,
+   "in_juz": 17,
+   "juz": 24,
+   "ayat": 7,
+   "page": 663,
+   "line": 8
+  },
+  {
+   "end": "41:32",
+   "word": "41:32:4",
+   "in_surah": 4,
+   "in_juz": 18,
+   "juz": 24,
+   "ayat": 7,
+   "page": 664,
+   "line": 9
+  },
+  {
+   "end": "41:44",
+   "word": "41:44:30",
+   "in_surah": 5,
+   "in_juz": 19,
+   "juz": 24,
+   "ayat": 12,
+   "page": 666,
+   "line": 9
+  },
+  {
+   "end": "41:54",
+   "word": "41:54:12",
+   "in_surah": 6,
+   "in_juz": 1,
+   "juz": 25,
+   "ayat": 10,
+   "page": 668,
+   "line": 6
+  },
+  {
+   "end": "42:9",
+   "word": "42:9:16",
+   "in_surah": 1,
+   "in_juz": 2,
+   "juz": 25,
+   "ayat": 9,
+   "page": 669,
+   "line": 11
+  },
+  {
+   "end": "42:19",
+   "word": "42:19:9",
+   "in_surah": 2,
+   "in_juz": 3,
+   "juz": 25,
+   "ayat": 10,
+   "page": 672,
+   "line": 3
+  },
+  {
+   "end": "42:29",
+   "word": "42:29:16",
+   "in_surah": 3,
+   "in_juz": 4,
+   "juz": 25,
+   "ayat": 10,
+   "page": 674,
+   "line": 3
+  },
+  {
+   "end": "42:43",
+   "word": "42:43:8",
+   "in_surah": 4,
+   "in_juz": 5,
+   "juz": 25,
+   "ayat": 14,
+   "page": 675,
+   "line": 10
+  },
+  {
+   "end": "42:53",
+   "word": "42:53:15",
+   "in_surah": 5,
+   "in_juz": 6,
+   "juz": 25,
+   "ayat": 10,
+   "page": 677,
+   "line": 10
+  },
+  {
+   "end": "43:15",
+   "word": "43:15:9",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 25,
+   "ayat": 15,
+   "page": 679,
+   "line": 3
+  },
+  {
+   "end": "43:25",
+   "word": "43:25:7",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 25,
+   "ayat": 10,
+   "page": 680,
+   "line": 6
+  },
+  {
+   "end": "43:35",
+   "word": "43:35:12",
+   "in_surah": 3,
+   "in_juz": 9,
+   "juz": 25,
+   "ayat": 10,
+   "page": 681,
+   "line": 8
+  },
+  {
+   "end": "43:45",
+   "word": "43:45:13",
+   "in_surah": 4,
+   "in_juz": 10,
+   "juz": 25,
+   "ayat": 10,
+   "page": 682,
+   "line": 8
+  },
+  {
+   "end": "43:56",
+   "word": "43:56:4",
+   "in_surah": 5,
+   "in_juz": 11,
+   "juz": 25,
+   "ayat": 11,
+   "page": 683,
+   "line": 9
+  },
+  {
+   "end": "43:67",
+   "word": "43:67:7",
+   "in_surah": 6,
+   "in_juz": 12,
+   "juz": 25,
+   "ayat": 11,
+   "page": 684,
+   "line": 11
+  },
+  {
+   "end": "43:89",
+   "word": "43:89:6",
+   "in_surah": 7,
+   "in_juz": 13,
+   "juz": 25,
+   "ayat": 22,
+   "page": 686,
+   "line": 10
+  },
+  {
+   "end": "44:29",
+   "word": "44:29:8",
+   "in_surah": 1,
+   "in_juz": 14,
+   "juz": 25,
+   "ayat": 29,
+   "page": 688,
+   "line": 13
+  },
+  {
+   "end": "44:42",
+   "word": "44:42:8",
+   "in_surah": 2,
+   "in_juz": 15,
+   "juz": 25,
+   "ayat": 13,
+   "page": 690,
+   "line": 1
+  },
+  {
+   "end": "44:59",
+   "word": "44:59:3",
+   "in_surah": 3,
+   "in_juz": 16,
+   "juz": 25,
+   "ayat": 17,
+   "page": 691,
+   "line": 1
+  },
+  {
+   "end": "45:11",
+   "word": "45:11:11",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 25,
+   "ayat": 11,
+   "page": 692,
+   "line": 7
+  },
+  {
+   "end": "45:21",
+   "word": "45:21:17",
+   "in_surah": 2,
+   "in_juz": 18,
+   "juz": 25,
+   "ayat": 10,
+   "page": 694,
+   "line": 4
+  },
+  {
+   "end": "45:26",
+   "word": "45:26:18",
+   "in_surah": 3,
+   "in_juz": 19,
+   "juz": 25,
+   "ayat": 5,
+   "page": 695,
+   "line": 5
+  },
+  {
+   "end": "45:37",
+   "word": "45:37:8",
+   "in_surah": 4,
+   "in_juz": 20,
+   "juz": 25,
+   "ayat": 11,
+   "page": 696,
+   "line": 13
+  },
+  {
+   "end": "46:10",
+   "word": "46:10:24",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 26,
+   "ayat": 10,
+   "page": 698,
+   "line": 11
+  },
+  {
+   "end": "46:20",
+   "word": "46:20:27",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 26,
+   "ayat": 10,
+   "page": 701,
+   "line": 1
+  },
+  {
+   "end": "46:26",
+   "word": "46:26:32",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 26,
+   "ayat": 6,
+   "page": 702,
+   "line": 3
+  },
+  {
+   "end": "46:35",
+   "word": "46:35:27",
+   "in_surah": 4,
+   "in_juz": 4,
+   "juz": 26,
+   "ayat": 9,
+   "page": 703,
+   "line": 13
+  },
+  {
+   "end": "47:11",
+   "word": "47:11:11",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 26,
+   "ayat": 11,
+   "page": 705,
+   "line": 9
+  },
+  {
+   "end": "47:19",
+   "word": "47:19:14",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 26,
+   "ayat": 8,
+   "page": 707,
+   "line": 4
+  },
+  {
+   "end": "47:28",
+   "word": "47:28:10",
+   "in_surah": 3,
+   "in_juz": 7,
+   "juz": 26,
+   "ayat": 9,
+   "page": 708,
+   "line": 7
+  },
+  {
+   "end": "47:38",
+   "word": "47:38:29",
+   "in_surah": 4,
+   "in_juz": 8,
+   "juz": 26,
+   "ayat": 10,
+   "page": 710,
+   "line": 2
+  },
+  {
+   "end": "48:10",
+   "word": "48:10:25",
+   "in_surah": 1,
+   "in_juz": 9,
+   "juz": 26,
+   "ayat": 10,
+   "page": 711,
+   "line": 12
+  },
+  {
+   "end": "48:17",
+   "word": "48:17:27",
+   "in_surah": 2,
+   "in_juz": 10,
+   "juz": 26,
+   "ayat": 7,
+   "page": 713,
+   "line": 10
+  },
+  {
+   "end": "48:26",
+   "word": "48:26:28",
+   "in_surah": 3,
+   "in_juz": 11,
+   "juz": 26,
+   "ayat": 9,
+   "page": 715,
+   "line": 9
+  },
+  {
+   "end": "48:29",
+   "word": "48:29:54",
+   "in_surah": 4,
+   "in_juz": 12,
+   "juz": 26,
+   "ayat": 3,
+   "page": 716,
+   "line": 10
+  },
+  {
+   "end": "49:10",
+   "word": "49:10:10",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 26,
+   "ayat": 10,
+   "page": 718,
+   "line": 12
+  },
+  {
+   "end": "49:18",
+   "word": "49:18:10",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 26,
+   "ayat": 8,
+   "page": 720,
+   "line": 13
+  },
+  {
+   "end": "50:15",
+   "word": "50:15:10",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 26,
+   "ayat": 15,
+   "page": 722,
+   "line": 7
+  },
+  {
+   "end": "50:29",
+   "word": "50:29:8",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 26,
+   "ayat": 14,
+   "page": 723,
+   "line": 9
+  },
+  {
+   "end": "50:45",
+   "word": "50:45:13",
+   "in_surah": 3,
+   "in_juz": 17,
+   "juz": 26,
+   "ayat": 16,
+   "page": 725,
+   "line": 2
+  },
+  {
+   "end": "51:23",
+   "word": "51:23:9",
+   "in_surah": 1,
+   "in_juz": 18,
+   "juz": 26,
+   "ayat": 23,
+   "page": 726,
+   "line": 6
+  },
+  {
+   "end": "51:46",
+   "word": "51:46:8",
+   "in_surah": 2,
+   "in_juz": 1,
+   "juz": 27,
+   "ayat": 23,
+   "page": 728,
+   "line": 2
+  },
+  {
+   "end": "51:60",
+   "word": "51:60:7",
+   "in_surah": 3,
+   "in_juz": 2,
+   "juz": 27,
+   "ayat": 14,
+   "page": 729,
+   "line": 3
+  },
+  {
+   "end": "52:28",
+   "word": "52:28:9",
+   "in_surah": 1,
+   "in_juz": 3,
+   "juz": 27,
+   "ayat": 28,
+   "page": 731,
+   "line": 2
+  },
+  {
+   "end": "52:49",
+   "word": "52:49:5",
+   "in_surah": 2,
+   "in_juz": 4,
+   "juz": 27,
+   "ayat": 21,
+   "page": 732,
+   "line": 10
+  },
+  {
+   "end": "53:25",
+   "word": "53:25:3",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 27,
+   "ayat": 25,
+   "page": 734,
+   "line": 2
+  },
+  {
+   "end": "53:32",
+   "word": "53:32:31",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 27,
+   "ayat": 7,
+   "page": 735,
+   "line": 3
+  },
+  {
+   "end": "53:62",
+   "word": "53:62:3",
+   "in_surah": 3,
+   "in_juz": 7,
+   "juz": 27,
+   "ayat": 30,
+   "page": 736,
+   "line": 7
+  },
+  {
+   "end": "54:22",
+   "word": "54:22:7",
+   "in_surah": 1,
+   "in_juz": 8,
+   "juz": 27,
+   "ayat": 22,
+   "page": 738,
+   "line": 4
+  },
+  {
+   "end": "54:40",
+   "word": "54:40:7",
+   "in_surah": 2,
+   "in_juz": 9,
+   "juz": 27,
+   "ayat": 18,
+   "page": 739,
+   "line": 7
+  },
+  {
+   "end": "54:55",
+   "word": "54:55:6",
+   "in_surah": 3,
+   "in_juz": 10,
+   "juz": 27,
+   "ayat": 15,
+   "page": 740,
+   "line": 6
+  },
+  {
+   "end": "55:25",
+   "word": "55:25:4",
+   "in_surah": 1,
+   "in_juz": 11,
+   "juz": 27,
+   "ayat": 25,
+   "page": 741,
+   "line": 10
+  },
+  {
+   "end": "55:45",
+   "word": "55:45:4",
+   "in_surah": 2,
+   "in_juz": 12,
+   "juz": 27,
+   "ayat": 20,
+   "page": 743,
+   "line": 2
+  },
+  {
+   "end": "55:78",
+   "word": "55:78:6",
+   "in_surah": 3,
+   "in_juz": 13,
+   "juz": 27,
+   "ayat": 33,
+   "page": 744,
+   "line": 13
+  },
+  {
+   "end": "56:38",
+   "word": "56:38:2",
+   "in_surah": 1,
+   "in_juz": 14,
+   "juz": 27,
+   "ayat": 38,
+   "page": 746,
+   "line": 11
+  },
+  {
+   "end": "56:74",
+   "word": "56:74:4",
+   "in_surah": 2,
+   "in_juz": 15,
+   "juz": 27,
+   "ayat": 36,
+   "page": 748,
+   "line": 13
+  },
+  {
+   "end": "56:96",
+   "word": "56:96:4",
+   "in_surah": 3,
+   "in_juz": 16,
+   "juz": 27,
+   "ayat": 22,
+   "page": 750,
+   "line": 2
+  },
+  {
+   "end": "57:10",
+   "word": "57:10:37",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 27,
+   "ayat": 10,
+   "page": 752,
+   "line": 2
+  },
+  {
+   "end": "57:19",
+   "word": "57:19:20",
+   "in_surah": 2,
+   "in_juz": 18,
+   "juz": 27,
+   "ayat": 9,
+   "page": 754,
+   "line": 3
+  },
+  {
+   "end": "57:25",
+   "word": "57:25:28",
+   "in_surah": 3,
+   "in_juz": 19,
+   "juz": 27,
+   "ayat": 6,
+   "page": 755,
+   "line": 12
+  },
+  {
+   "end": "57:29",
+   "word": "57:29:22",
+   "in_surah": 4,
+   "in_juz": 20,
+   "juz": 27,
+   "ayat": 4,
+   "page": 756,
+   "line": 13
+  },
+  {
+   "end": "58:6",
+   "word": "58:6:15",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 28,
+   "ayat": 6,
+   "page": 758,
+   "line": 5
+  },
+  {
+   "end": "58:13",
+   "word": "58:13:24",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 28,
+   "ayat": 7,
+   "page": 760,
+   "line": 4
+  },
+  {
+   "end": "58:22",
+   "word": "58:22:51",
+   "in_surah": 3,
+   "in_juz": 3,
+   "juz": 28,
+   "ayat": 9,
+   "page": 761,
+   "line": 10
+  },
+  {
+   "end": "59:10",
+   "word": "59:10:23",
+   "in_surah": 1,
+   "in_juz": 4,
+   "juz": 28,
+   "ayat": 10,
+   "page": 764,
+   "line": 3
+  },
+  {
+   "end": "59:17",
+   "word": "59:17:10",
+   "in_surah": 2,
+   "in_juz": 5,
+   "juz": 28,
+   "ayat": 7,
+   "page": 765,
+   "line": 6
+  },
+  {
+   "end": "59:24",
+   "word": "59:24:17",
+   "in_surah": 3,
+   "in_juz": 6,
+   "juz": 28,
+   "ayat": 7,
+   "page": 766,
+   "line": 8
+  },
+  {
+   "end": "60:6",
+   "word": "60:6:19",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 28,
+   "ayat": 6,
+   "page": 768,
+   "line": 6
+  },
+  {
+   "end": "60:13",
+   "word": "60:13:19",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 28,
+   "ayat": 7,
+   "page": 770,
+   "line": 6
+  },
+  {
+   "end": "61:9",
+   "word": "61:9:14",
+   "in_surah": 1,
+   "in_juz": 9,
+   "juz": 28,
+   "ayat": 9,
+   "page": 771,
+   "line": 13
+  },
+  {
+   "end": "61:14",
+   "word": "61:14:35",
+   "in_surah": 2,
+   "in_juz": 10,
+   "juz": 28,
+   "ayat": 5,
+   "page": 772,
+   "line": 13
+  },
+  {
+   "end": "62:8",
+   "word": "62:8:18",
+   "in_surah": 1,
+   "in_juz": 11,
+   "juz": 28,
+   "ayat": 8,
+   "page": 774,
+   "line": 5
+  },
+  {
+   "end": "62:11",
+   "word": "62:11:21",
+   "in_surah": 2,
+   "in_juz": 12,
+   "juz": 28,
+   "ayat": 3,
+   "page": 774,
+   "line": 13
+  },
+  {
+   "end": "63:8",
+   "word": "63:8:17",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 28,
+   "ayat": 8,
+   "page": 776,
+   "line": 8
+  },
+  {
+   "end": "63:11",
+   "word": "63:11:11",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 28,
+   "ayat": 3,
+   "page": 777,
+   "line": 2
+  },
+  {
+   "end": "64:10",
+   "word": "64:10:11",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 28,
+   "ayat": 10,
+   "page": 778,
+   "line": 13
+  },
+  {
+   "end": "64:18",
+   "word": "64:18:5",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 28,
+   "ayat": 8,
+   "page": 780,
+   "line": 2
+  },
+  {
+   "end": "65:7",
+   "word": "65:7:25",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 28,
+   "ayat": 7,
+   "page": 782,
+   "line": 7
+  },
+  {
+   "end": "65:12",
+   "word": "65:12:25",
+   "in_surah": 2,
+   "in_juz": 18,
+   "juz": 28,
+   "ayat": 5,
+   "page": 783,
+   "line": 10
+  },
+  {
+   "end": "66:7",
+   "word": "66:7:11",
+   "in_surah": 1,
+   "in_juz": 19,
+   "juz": 28,
+   "ayat": 7,
+   "page": 785,
+   "line": 6
+  },
+  {
+   "end": "66:12",
+   "word": "66:12:17",
+   "in_surah": 2,
+   "in_juz": 20,
+   "juz": 28,
+   "ayat": 5,
+   "page": 786,
+   "line": 13
+  },
+  {
+   "end": "67:14",
+   "word": "67:14:7",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 29,
+   "ayat": 14,
+   "page": 788,
+   "line": 9
+  },
+  {
+   "end": "67:30",
+   "word": "67:30:10",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 29,
+   "ayat": 16,
+   "page": 790,
+   "line": 8
+  },
+  {
+   "end": "68:33",
+   "word": "68:33:8",
+   "in_surah": 1,
+   "in_juz": 3,
+   "juz": 29,
+   "ayat": 33,
+   "page": 792,
+   "line": 9
+  },
+  {
+   "end": "68:52",
+   "word": "68:52:5",
+   "in_surah": 2,
+   "in_juz": 4,
+   "juz": 29,
+   "ayat": 19,
+   "page": 794,
+   "line": 3
+  },
+  {
+   "end": "69:37",
+   "word": "69:37:4",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 29,
+   "ayat": 37,
+   "page": 796,
+   "line": 9
+  },
+  {
+   "end": "69:52",
+   "word": "69:52:4",
+   "in_surah": 2,
+   "in_juz": 6,
+   "juz": 29,
+   "ayat": 15,
+   "page": 797,
+   "line": 6
+  },
+  {
+   "end": "70:35",
+   "word": "70:35:4",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 29,
+   "ayat": 35,
+   "page": 799,
+   "line": 7
+  },
+  {
+   "end": "70:44",
+   "word": "70:44:9",
+   "in_surah": 2,
+   "in_juz": 8,
+   "juz": 29,
+   "ayat": 9,
+   "page": 800,
+   "line": 4
+  },
+  {
+   "end": "71:20",
+   "word": "71:20:4",
+   "in_surah": 1,
+   "in_juz": 9,
+   "juz": 29,
+   "ayat": 20,
+   "page": 801,
+   "line": 13
+  },
+  {
+   "end": "71:28",
+   "word": "71:28:15",
+   "in_surah": 2,
+   "in_juz": 10,
+   "juz": 29,
+   "ayat": 8,
+   "page": 802,
+   "line": 13
+  },
+  {
+   "end": "72:19",
+   "word": "72:19:10",
+   "in_surah": 1,
+   "in_juz": 11,
+   "juz": 29,
+   "ayat": 19,
+   "page": 805,
+   "line": 1
+  },
+  {
+   "end": "72:28",
+   "word": "72:28:13",
+   "in_surah": 2,
+   "in_juz": 12,
+   "juz": 29,
+   "ayat": 9,
+   "page": 806,
+   "line": 1
+  },
+  {
+   "end": "73:19",
+   "word": "73:19:9",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 29,
+   "ayat": 19,
+   "page": 807,
+   "line": 8
+  },
+  {
+   "end": "73:20",
+   "word": "73:20:78",
+   "in_surah": 2,
+   "in_juz": 14,
+   "juz": 29,
+   "ayat": 1,
+   "page": 808,
+   "line": 6
+  },
+  {
+   "end": "74:31",
+   "word": "74:31:57",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 29,
+   "ayat": 31,
+   "page": 810,
+   "line": 4
+  },
+  {
+   "end": "74:56",
+   "word": "74:56:11",
+   "in_surah": 2,
+   "in_juz": 16,
+   "juz": 29,
+   "ayat": 25,
+   "page": 811,
+   "line": 6
+  },
+  {
+   "end": "75:30",
+   "word": "75:30:4",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 29,
+   "ayat": 30,
+   "page": 812,
+   "line": 12
+  },
+  {
+   "end": "75:40",
+   "word": "75:40:7",
+   "in_surah": 2,
+   "in_juz": 18,
+   "juz": 29,
+   "ayat": 10,
+   "page": 813,
+   "line": 5
+  },
+  {
+   "end": "76:22",
+   "word": "76:22:8",
+   "in_surah": 1,
+   "in_juz": 19,
+   "juz": 29,
+   "ayat": 22,
+   "page": 815,
+   "line": 7
+  },
+  {
+   "end": "76:31",
+   "word": "76:31:10",
+   "in_surah": 2,
+   "in_juz": 20,
+   "juz": 29,
+   "ayat": 9,
+   "page": 816,
+   "line": 5
+  },
+  {
+   "end": "77:40",
+   "word": "77:40:3",
+   "in_surah": 1,
+   "in_juz": 21,
+   "juz": 29,
+   "ayat": 40,
+   "page": 818,
+   "line": 5
+  },
+  {
+   "end": "77:50",
+   "word": "77:50:4",
+   "in_surah": 2,
+   "in_juz": 22,
+   "juz": 29,
+   "ayat": 10,
+   "page": 818,
+   "line": 13
+  },
+  {
+   "end": "78:30",
+   "word": "78:30:5",
+   "in_surah": 1,
+   "in_juz": 1,
+   "juz": 30,
+   "ayat": 30,
+   "page": 820,
+   "line": 3
+  },
+  {
+   "end": "78:40",
+   "word": "78:40:15",
+   "in_surah": 2,
+   "in_juz": 2,
+   "juz": 30,
+   "ayat": 10,
+   "page": 820,
+   "line": 10
+  },
+  {
+   "end": "79:26",
+   "word": "79:26:6",
+   "in_surah": 1,
+   "in_juz": 3,
+   "juz": 30,
+   "ayat": 26,
+   "page": 821,
+   "line": 12
+  },
+  {
+   "end": "79:46",
+   "word": "79:46:9",
+   "in_surah": 2,
+   "in_juz": 4,
+   "juz": 30,
+   "ayat": 20,
+   "page": 822,
+   "line": 10
+  },
+  {
+   "end": "80:42",
+   "word": "80:42:4",
+   "in_surah": 1,
+   "in_juz": 5,
+   "juz": 30,
+   "ayat": 42,
+   "page": 824,
+   "line": 4
+  },
+  {
+   "end": "81:29",
+   "word": "81:29:8",
+   "in_surah": 1,
+   "in_juz": 6,
+   "juz": 30,
+   "ayat": 29,
+   "page": 825,
+   "line": 7
+  },
+  {
+   "end": "82:19",
+   "word": "82:19:9",
+   "in_surah": 1,
+   "in_juz": 7,
+   "juz": 30,
+   "ayat": 19,
+   "page": 826,
+   "line": 6
+  },
+  {
+   "end": "83:36",
+   "word": "83:36:6",
+   "in_surah": 1,
+   "in_juz": 8,
+   "juz": 30,
+   "ayat": 36,
+   "page": 828,
+   "line": 4
+  },
+  {
+   "end": "84:25",
+   "word": "84:25:9",
+   "in_surah": 1,
+   "in_juz": 9,
+   "juz": 30,
+   "ayat": 25,
+   "page": 829,
+   "line": 7
+  },
+  {
+   "end": "85:22",
+   "word": "85:22:3",
+   "in_surah": 1,
+   "in_juz": 10,
+   "juz": 30,
+   "ayat": 22,
+   "page": 830,
+   "line": 10
+  },
+  {
+   "end": "86:17",
+   "word": "86:17:4",
+   "in_surah": 1,
+   "in_juz": 11,
+   "juz": 30,
+   "ayat": 17,
+   "page": 831,
+   "line": 7
+  },
+  {
+   "end": "87:19",
+   "word": "87:19:3",
+   "in_surah": 1,
+   "in_juz": 12,
+   "juz": 30,
+   "ayat": 19,
+   "page": 832,
+   "line": 6
+  },
+  {
+   "end": "88:26",
+   "word": "88:26:4",
+   "in_surah": 1,
+   "in_juz": 13,
+   "juz": 30,
+   "ayat": 26,
+   "page": 833,
+   "line": 8
+  },
+  {
+   "end": "89:30",
+   "word": "89:30:2",
+   "in_surah": 1,
+   "in_juz": 14,
+   "juz": 30,
+   "ayat": 30,
+   "page": 835,
+   "line": 2
+  },
+  {
+   "end": "90:20",
+   "word": "90:20:3",
+   "in_surah": 1,
+   "in_juz": 15,
+   "juz": 30,
+   "ayat": 20,
+   "page": 836,
+   "line": 2
+  },
+  {
+   "end": "91:15",
+   "word": "91:15:3",
+   "in_surah": 1,
+   "in_juz": 16,
+   "juz": 30,
+   "ayat": 15,
+   "page": 836,
+   "line": 13
+  },
+  {
+   "end": "92:21",
+   "word": "92:21:2",
+   "in_surah": 1,
+   "in_juz": 17,
+   "juz": 30,
+   "ayat": 21,
+   "page": 837,
+   "line": 13
+  },
+  {
+   "end": "93:11",
+   "word": "93:11:4",
+   "in_surah": 1,
+   "in_juz": 18,
+   "juz": 30,
+   "ayat": 11,
+   "page": 838,
+   "line": 7
+  },
+  {
+   "end": "94:8",
+   "word": "94:8:3",
+   "in_surah": 1,
+   "in_juz": 19,
+   "juz": 30,
+   "ayat": 8,
+   "page": 838,
+   "line": 13
+  },
+  {
+   "end": "95:8",
+   "word": "95:8:4",
+   "in_surah": 1,
+   "in_juz": 20,
+   "juz": 30,
+   "ayat": 8,
+   "page": 839,
+   "line": 7
+  },
+  {
+   "end": "96:19",
+   "word": "96:19:5",
+   "in_surah": 1,
+   "in_juz": 21,
+   "juz": 30,
+   "ayat": 19,
+   "page": 840,
+   "line": 5
+  },
+  {
+   "end": "97:5",
+   "word": "97:5:5",
+   "in_surah": 1,
+   "in_juz": 22,
+   "juz": 30,
+   "ayat": 5,
+   "page": 840,
+   "line": 10
+  },
+  {
+   "end": "98:8",
+   "word": "98:8:21",
+   "in_surah": 1,
+   "in_juz": 23,
+   "juz": 30,
+   "ayat": 8,
+   "page": 841,
+   "line": 10
+  },
+  {
+   "end": "99:8",
+   "word": "99:8:6",
+   "in_surah": 1,
+   "in_juz": 24,
+   "juz": 30,
+   "ayat": 8,
+   "page": 842,
+   "line": 4
+  },
+  {
+   "end": "100:11",
+   "word": "100:11:5",
+   "in_surah": 1,
+   "in_juz": 25,
+   "juz": 30,
+   "ayat": 11,
+   "page": 842,
+   "line": 13
+  },
+  {
+   "end": "101:11",
+   "word": "101:11:2",
+   "in_surah": 1,
+   "in_juz": 26,
+   "juz": 30,
+   "ayat": 11,
+   "page": 843,
+   "line": 7
+  },
+  {
+   "end": "102:8",
+   "word": "102:8:5",
+   "in_surah": 1,
+   "in_juz": 27,
+   "juz": 30,
+   "ayat": 8,
+   "page": 843,
+   "line": 13
+  },
+  {
+   "end": "103:3",
+   "word": "103:3:9",
+   "in_surah": 1,
+   "in_juz": 28,
+   "juz": 30,
+   "ayat": 3,
+   "page": 844,
+   "line": 4
+  },
+  {
+   "end": "104:9",
+   "word": "104:9:3",
+   "in_surah": 1,
+   "in_juz": 29,
+   "juz": 30,
+   "ayat": 9,
+   "page": 844,
+   "line": 10
+  },
+  {
+   "end": "105:5",
+   "word": "105:5:3",
+   "in_surah": 1,
+   "in_juz": 30,
+   "juz": 30,
+   "ayat": 5,
+   "page": 845,
+   "line": 2
+  },
+  {
+   "end": "106:4",
+   "word": "106:4:7",
+   "in_surah": 1,
+   "in_juz": 31,
+   "juz": 30,
+   "ayat": 4,
+   "page": 845,
+   "line": 7
+  },
+  {
+   "end": "107:7",
+   "word": "107:7:2",
+   "in_surah": 1,
+   "in_juz": 32,
+   "juz": 30,
+   "ayat": 7,
+   "page": 845,
+   "line": 13
+  },
+  {
+   "end": "108:3",
+   "word": "108:3:4",
+   "in_surah": 1,
+   "in_juz": 33,
+   "juz": 30,
+   "ayat": 3,
+   "page": 846,
+   "line": 4
+  },
+  {
+   "end": "109:6",
+   "word": "109:6:4",
+   "in_surah": 1,
+   "in_juz": 34,
+   "juz": 30,
+   "ayat": 6,
+   "page": 846,
+   "line": 9
+  },
+  {
+   "end": "110:3",
+   "word": "110:3:7",
+   "in_surah": 1,
+   "in_juz": 35,
+   "juz": 30,
+   "ayat": 3,
+   "page": 847,
+   "line": 1
+  },
+  {
+   "end": "111:5",
+   "word": "111:5:5",
+   "in_surah": 1,
+   "in_juz": 36,
+   "juz": 30,
+   "ayat": 5,
+   "page": 847,
+   "line": 6
+  },
+  {
+   "end": "112:4",
+   "word": "112:4:5",
+   "in_surah": 1,
+   "in_juz": 37,
+   "juz": 30,
+   "ayat": 4,
+   "page": 847,
+   "line": 10
+  },
+  {
+   "end": "113:5",
+   "word": "113:5:5",
+   "in_surah": 1,
+   "in_juz": 38,
+   "juz": 30,
+   "ayat": 5,
+   "page": 848,
+   "line": 2
+  },
+  {
+   "end": "114:6",
+   "word": "114:6:3",
+   "in_surah": 1,
+   "in_juz": 39,
+   "juz": 30,
+   "ayat": 6,
+   "page": 848,
+   "line": 7
+  }
+ ],
+ "known": [
+  {
+   "check": "band",
+   "key": "2",
+   "page": 3,
+   "line": 5,
+   "what": "al-Baqarah's band: after رکوعاتها the number is not legible in this scan (a blot, seen at 600 dpi); its 40 marks are numbered 1..40 without a gap, and 40 is not written in here"
+  },
+  {
+   "check": "unprinted",
+   "key": "1:7:in_juz",
+   "page": 2,
+   "line": 12,
+   "what": "al-Fātiḥah's margin ع prints 1 above and 7 inside and nothing below it: no in-juzʾ number (seen at 400 dpi); juzʾ 1's numbering starts at al-Baqarah's first rukūʿ"
+  }
+ ],
+ "corrections": [
+  {
+   "page": 4,
+   "line": 5,
+   "field": "below",
+   "read": null,
+   "printed": 1,
+   "how": "reader wrote its fields shifted by one key; the margin ع read again from the 300 dpi crop: 1 above, 7 inside, 1 below"
+  },
+  {
+   "page": 58,
+   "line": 11,
+   "field": "inside",
+   "read": 3,
+   "printed": 4,
+   "how": "the digit inside the ع is Urdu ۴ (4), read as 3; seen at 300 dpi: 34 above, 4 inside, 2 below"
+  },
+  {
+   "page": 100,
+   "line": 6,
+   "field": "inside",
+   "read": 14,
+   "printed": 16,
+   "how": "the digit inside the ع is Urdu ٦ (6), read as ۴; seen at 300 dpi: 17 above, 16 inside, 8 below"
+  },
+  {
+   "page": 158,
+   "line": 1,
+   "field": "ruku",
+   "read": {
+    "ayah": null,
+    "above": 3,
+    "inside": null,
+    "below": null
+   },
+   "printed": null,
+   "how": "the margin item is the note «مع ٣ عند المتقدمين ١٢ / الوقف على الأول أجوز ١٢» (muʿānaqah), read as a rukūʿ ع; no small ع in the text"
+  },
+  {
+   "page": 357,
+   "line": 5,
+   "field": "ruku",
+   "read": {
+    "ayah": 8,
+    "above": null,
+    "inside": 6,
+    "below": null
+   },
+   "printed": null,
+   "how": "the margin item is the note «مع ٦ عند المتقدمين ١٢» (muʿānaqah), not a rukūʿ ع; āyah 8 carries no small ع"
+  },
+  {
+   "page": 362,
+   "line": 4,
+   "field": "ayah",
+   "read": 32,
+   "printed": 34,
+   "how": "the circle with the small ع reads ۳۴ (Urdu 4; the next circle is ۳۵), read as 32"
+  },
+  {
+   "page": 411,
+   "line": 2,
+   "field": "above",
+   "read": null,
+   "printed": 2,
+   "how": "the margin ع is printed rotated in the left margin at line 2, joined to the long note below it (so the crop tool merged them and the reader missed it); seen at 300 dpi: 2 above, 5 inside, 14 below"
+  },
+  {
+   "page": 411,
+   "line": 2,
+   "field": "inside",
+   "read": null,
+   "printed": 5,
+   "how": "the margin ع is printed rotated in the left margin at line 2, joined to the long note below it (so the crop tool merged them and the reader missed it); seen at 300 dpi: 2 above, 5 inside, 14 below"
+  },
+  {
+   "page": 411,
+   "line": 2,
+   "field": "below",
+   "read": null,
+   "printed": 14,
+   "how": "the margin ع is printed rotated in the left margin at line 2, joined to the long note below it (so the crop tool merged them and the reader missed it); seen at 300 dpi: 2 above, 5 inside, 14 below"
+  },
+  {
+   "page": 411,
+   "line": 2,
+   "field": "margin",
+   "read": null,
+   "printed": "M2",
+   "how": "the margin ع is printed rotated in the left margin at line 2, joined to the long note below it (so the crop tool merged them and the reader missed it); seen at 300 dpi: 2 above, 5 inside, 14 below"
+  },
+  {
+   "page": 634,
+   "line": 1,
+   "field": "ayah",
+   "read": 63,
+   "printed": 64,
+   "how": "the circle with the small ع reads ۶۴ (Urdu 4; the next circle is ۶۵), read as 63"
+  },
+  {
+   "page": 652,
+   "line": 12,
+   "field": "ayah",
+   "read": 34,
+   "printed": 37,
+   "how": "the circle with the small ع reads ۳۷ (Urdu 7; the next circle is ۳۸), read as 34"
+  },
+  {
+   "page": 794,
+   "line": 3,
+   "field": "below",
+   "read": 3,
+   "printed": 4,
+   "how": "the digit under the ع is Urdu ۴ (4), read as ۳; seen enlarged at 300 dpi: 2 above, 19 inside, 4 below"
+  }
+ ],
+ "reader_notes": [
+  {
+   "page": 2,
+   "note": "No juz name or number in the page header; header has سورة on one side and الفاتحة ۱ on the other."
+  },
+  {
+   "page": 2,
+   "note": "Band has the sūrah name with (۱) before and (۵) after; basmalah circle is empty (no number)."
+  },
+  {
+   "page": 2,
+   "note": "M1 reading of المنزل is medium confidence (vertical, small)."
+  },
+  {
+   "page": 3,
+   "note": "Band's رکوعاتها box shows no number (empty or not printed)."
+  },
+  {
+   "page": 3,
+   "note": "M2 (beside L12) shows only ornament, no mark."
+  },
+  {
+   "page": 3,
+   "note": "Basmalah circle empty. Header shows ۲ البقرة and الٓمّٓ ۱; the juz name is partly in a decorated script."
+  },
+  {
+   "page": 4,
+   "note": "Margin ع sits at the L5/L6 boundary; the crop labels it L6."
+  },
+  {
+   "page": 25,
+   "note": "Line 7 has a horizontal rule printed above the words from اذ ابتلى to بكلمت, matching the احتياط note."
+  },
+  {
+   "page": 30,
+   "note": "The margin item beside L9 has the ع cluster set between the words 'وقف منزل' and '- وقف النبی صلى الله عليه وآله وسلم' on one line."
+  },
+  {
+   "page": 40,
+   "note": "The margin mark on L12 is the word مع (with a small mark above) and a note 'عند المتقدمین ۱۲', not a rukuʿ ع with numbers."
+  },
+  {
+   "page": 56,
+   "note": "A line is printed over the words داود جالوت on line 9, beside the احتياط note."
+  },
+  {
+   "page": 57,
+   "note": "A line is printed over the words الله لا اله الا on line 10, beside the احتياط note."
+  },
+  {
+   "page": 58,
+   "note": "The وقف لازم note sits against line 12 but the ع mark is against line 11 (the same image shows both)."
+  },
+  {
+   "page": 59,
+   "note": "M1 (beside L4) holds only stray specks and a short vertical line, no mark."
+  },
+  {
+   "page": 60,
+   "note": "A line is printed over the words سنابل في كل on line 6, beside the احتياط note."
+  },
+  {
+   "page": 60,
+   "note": "M3 (beside L11) holds only stray specks, no mark."
+  },
+  {
+   "page": 63,
+   "note": "Margin numbers are printed rotated sideways; read as above 37, inside 7, below 5."
+  },
+  {
+   "page": 65,
+   "note": "Margin numbers are printed rotated sideways."
+  },
+  {
+   "page": 66,
+   "note": "Margin numbers are printed rotated sideways."
+  },
+  {
+   "page": 68,
+   "note": "The ruku mark on L1 (ayah 286) closes al-Baqarah just above the al-Imran band; margin numbers are printed rotated sideways."
+  },
+  {
+   "page": 69,
+   "note": "M1 is a cluster of three stacked notes (وقف لازم, وقف منزل, وقف النبي ﷺ) spanning lines 1-3; assigned to L2."
+  },
+  {
+   "page": 69,
+   "note": "M3 image shows no real mark, only specks."
+  },
+  {
+   "page": 69,
+   "note": "The above number of the M2 ruku is a single small stroke read as 1 (medium certainty)."
+  },
+  {
+   "page": 71,
+   "note": "Margin numbers of M2 are printed rotated sideways."
+  },
+  {
+   "page": 73,
+   "note": "M1 note read as: معانقة ٢٣ عند الآخرين ١٢ (the numerals and last words are small)."
+  },
+  {
+   "page": 78,
+   "note": "M1 is only a black fragment of the frame edge, with no mark; nothing recorded for it."
+  },
+  {
+   "page": 85,
+   "note": "M1 has a numeral in parentheses above the words, hard to read (looks like ٣ or ٤)."
+  },
+  {
+   "page": 100,
+   "note": "M2 image holds the ع with numbers and, below it, the words 'مع عند التقدمين ۱۲' with a small 2; reading of the words is uncertain."
+  },
+  {
+   "page": 100,
+   "note": "The M2 crop is labelled L7 but the ع stands on the L6 line."
+  },
+  {
+   "page": 102,
+   "note": "M1 crop is labelled L5 but the ع is on L4; the words وقف لازم are on L5."
+  },
+  {
+   "page": 105,
+   "note": "M1 holds only specks of dirt in the margin beside L8, no mark."
+  },
+  {
+   "page": 106,
+   "note": "M1 crop is labelled L2 but the ع is on L4. The ruku ع (end of ayah 200) sits directly above the Nisa band."
+  },
+  {
+   "page": 115,
+   "note": "Margin item M2 beside L8 is only specks of dust, no printed mark."
+  },
+  {
+   "page": 128,
+   "note": "M2 is only dust specks, not a mark."
+  },
+  {
+   "page": 130,
+   "note": "M2 is a very small isolated numeral-like mark in the right margin at L13, not a rukuʿ sign."
+  },
+  {
+   "page": 136,
+   "note": "M2 image shows only specks of print noise, no mark."
+  },
+  {
+   "page": 139,
+   "note": "Rukuʿ mark is in the left margin."
+  },
+  {
+   "page": 140,
+   "note": "M1 image shows only frame edge and specks, no mark."
+  },
+  {
+   "page": 141,
+   "note": "Rukuʿ mark is in the left margin."
+  },
+  {
+   "page": 143,
+   "note": "Rukuʿ mark is in the left margin."
+  },
+  {
+   "page": 145,
+   "note": "Rukuʿ mark is in the left margin."
+  },
+  {
+   "page": 147,
+   "note": "Margin ع on L1 (ayah 176) has no small ع over the end circle in the text."
+  },
+  {
+   "page": 158,
+   "note": "Margin ع carries a single numeral (3) and no inside/below numbers, unlike the three-number marks on later pages."
+  },
+  {
+   "page": 158,
+   "note": "No small ع over any āyah end in the text of this page."
+  },
+  {
+   "page": 161,
+   "note": "M2 is only ink specks in the right margin, not a mark."
+  },
+  {
+   "page": 169,
+   "note": "Below numeral reads as 1 only; neighbouring pages have increasing values (14 on 167)."
+  },
+  {
+   "page": 175,
+   "note": "Small قف sign printed over the word القدس in line 1 matches the margin note; no rukuʿ on the page."
+  },
+  {
+   "page": 176,
+   "note": "M3 beside line 9 shows no margin mark, only stray specks."
+  },
+  {
+   "page": 176,
+   "note": "A short vertical stroke is printed at the top right of the page header, outside the frame."
+  },
+  {
+   "page": 177,
+   "note": "Band has the word مكية after the surah name; the basmalah circle in line 10 is printed empty with no number."
+  },
+  {
+   "page": 177,
+   "note": "Header surah changes to الانعام 6 on this page."
+  },
+  {
+   "page": 180,
+   "note": "M1 beside line 3 shows no margin mark, only specks."
+  },
+  {
+   "page": 180,
+   "note": "Two separate وقف لازم notes sit above the ع in M2; the upper one adds باختلاف."
+  },
+  {
+   "page": 183,
+   "note": "Left margin note beside L6 is three stacked items read as: a small line ending ۱۲ (عند البعض ... يسمعون), 'وقف منزل' with a number 2 before it, 'وقف غفران', and 'النصف'; the small line is hard to read."
+  },
+  {
+   "page": 185,
+   "note": "Margin numbers 5 / 9 / 11 on this page: inside number is lower than the neighbouring pages' inside numbers (11, 5); recorded as printed."
+  },
+  {
+   "page": 186,
+   "note": "Inside number 5 here, after 9 on the previous page; recorded as printed."
+  },
+  {
+   "page": 188,
+   "note": "Margin mark M1 beside L12 shows no ink mark, only specks; nothing recorded for it. A small 'قف' sign sits above the end of line 1 in the text, no margin note."
+  },
+  {
+   "page": 196,
+   "note": "M1 is only a short black bar in the left margin beside L6 (no mark or text); the right frame also looks thick beside L3 to L6."
+  },
+  {
+   "page": 202,
+   "note": "M1 is only frame ornament in the left margin beside L1, no mark."
+  },
+  {
+   "page": 202,
+   "note": "The M2 ع is accompanied by the word الربع printed beside it, rotated."
+  },
+  {
+   "page": 208,
+   "note": "Footer catchword is the heading words سورة الأعراف (next page starts the sūrah)."
+  },
+  {
+   "page": 210,
+   "note": "M2 is only the frame edge in the margin crop; no mark there."
+  },
+  {
+   "page": 213,
+   "note": "Rukūʿ mark is in the left margin."
+  },
+  {
+   "page": 215,
+   "note": "Rukūʿ mark is in the left margin."
+  },
+  {
+   "page": 216,
+   "note": "M2 text is small and its second word is partly unclear (read as بخلاف)."
+  },
+  {
+   "page": 217,
+   "note": "Rukūʿ mark is in the left margin."
+  },
+  {
+   "page": 220,
+   "note": "M2 beside L13 is only specks of noise, no mark."
+  },
+  {
+   "page": 222,
+   "note": "M1 has small rotated words beside the ع that I could not read."
+  },
+  {
+   "page": 225,
+   "note": "Juz 9 begins on this page; the two left-margin notes are rotated and only partly legible."
+  },
+  {
+   "page": 231,
+   "note": "Left-margin mark at L11 could not be read; it is not a ruku sign."
+  },
+  {
+   "page": 238,
+   "note": "The ruku margin mark is against L4 while the small ع in the text is on L3."
+  },
+  {
+   "page": 238,
+   "note": "Margin M2 has both النصف and a معانقة note (with ٦ and 'عند المتأخرين ١٢')."
+  },
+  {
+   "page": 243,
+   "note": "M1 is labelled beside L4 but the ع mark stands against L5; the left-margin note beside it is only partly legible."
+  },
+  {
+   "page": 245,
+   "note": "Sajdah note السجدة ـع printed above line 13 in the text, with an overline above يسجدون."
+  },
+  {
+   "page": 260,
+   "note": "M1 beside L3 carries a vertical word in Arabic script next to the ع numbers; only its first letters (resembling آخر) could be read."
+  },
+  {
+   "page": 273,
+   "note": "Inside number is 17, larger than the inside numbers (5 to 8) on the earlier pages."
+  },
+  {
+   "page": 280,
+   "note": "M2 beside L13 is only a stray vertical stroke near the page number, not a mark."
+  },
+  {
+   "page": 287,
+   "note": "M2 beside L10 is a handwritten-style word I could not read; small 4-like mark in it."
+  },
+  {
+   "page": 287,
+   "note": "M3 beside L11 is only specks, no mark."
+  },
+  {
+   "page": 288,
+   "note": "Footer manzil box is white-on-black reading منزل ۳, changing from منزل ۲ on earlier pages."
+  },
+  {
+   "page": 291,
+   "note": "Margin M1 beside L13 holds only specks of ink, no mark."
+  },
+  {
+   "page": 295,
+   "note": "Margin block rotated 90 degrees; word read as النصف with medium confidence."
+  },
+  {
+   "page": 296,
+   "note": "Small قف marks printed over words on L1 and L6 (text marks, not margin marks)."
+  },
+  {
+   "page": 298,
+   "note": "M1 (L1) and M2 (L5) are only specks of ink, no mark."
+  },
+  {
+   "page": 298,
+   "note": "Margin ع block and its words are printed rotated 90 degrees."
+  },
+  {
+   "page": 301,
+   "note": "Margin block rotated 90 degrees."
+  },
+  {
+   "page": 308,
+   "note": "The page header names juz 11 (يعتذرون ۱۱) while the page carries the start of sūrah Hūd (header shows هود ۱۱)."
+  },
+  {
+   "page": 308,
+   "note": "Sūrah header band shows (۱۱) before the name and (۵۲) after it; the band reads سورة هود مكية."
+  },
+  {
+   "page": 309,
+   "note": "Inside number 8 follows 6 on the previous page's rukūʿ mark; below number 1 follows 16 on the previous page's mark, as printed."
+  },
+  {
+   "page": 309,
+   "note": "The juz-name header reads وما من دابة ۱۲ at top right; M1 is a vertical juz note in the left margin beside L2 (also with a small boxed mark I could not read)."
+  },
+  {
+   "page": 316,
+   "note": "M1 (beside L6) holds no mark, only stray specks; the circle at L6 (ayah 47) has no small ع."
+  },
+  {
+   "page": 318,
+   "note": "Margin mark M1 is labelled L8 but stands against L7 where the small ع is."
+  },
+  {
+   "page": 330,
+   "note": "M1 (line 2) is only the black frame edge with a ragged white edge, no mark."
+  },
+  {
+   "page": 330,
+   "note": "M3 (line 13) is a fragment of the frame ornament, no mark."
+  },
+  {
+   "page": 337,
+   "note": "Below number on the rukuʿ at line 9 is printed as a single 1; the sequence of the neighbouring pages (15, 16) would give 17."
+  },
+  {
+   "page": 341,
+   "note": "Inside number is 11, the same as on page 339 (as printed)."
+  },
+  {
+   "page": 343,
+   "note": "M2 is a quarter-type word mark, rotated and hard to read; word read as الربع with medium-low confidence."
+  },
+  {
+   "page": 349,
+   "note": "Small word السجدة above the ayah 15 end on L12, matching the margin note."
+  },
+  {
+   "page": 355,
+   "note": "The page header shows the juz name on one side and the new sūrah ابراهيم 14 on the other; the sūrah Ar-Raʿd is not in the header after the band begins."
+  },
+  {
+   "page": 355,
+   "note": "The basmalah line carries a small circle after it (a plain ornamental circle with no number)."
+  },
+  {
+   "page": 356,
+   "note": "Margin crop M1 (line L13) shows only the edge of the ornamental frame, no margin mark."
+  },
+  {
+   "page": 357,
+   "note": "M2 is a margin ع with a single small 6 inside it, no numbers above or below, and no small ع over the ayah end 8 in the text on that line."
+  },
+  {
+   "page": 357,
+   "note": "M3 (right margin, line 6) shows only stray specks, no mark."
+  },
+  {
+   "page": 357,
+   "note": "The ayah 8 end is plain; the ruku ع at ayah 6 (M1) is the sūrah's first rukūʿ."
+  },
+  {
+   "page": 358,
+   "note": "Margin crop M1 (line L6) shows only stray specks, no mark."
+  },
+  {
+   "page": 363,
+   "note": "M1 beside L1 holds only a few specks of ink, no mark."
+  },
+  {
+   "page": 365,
+   "note": "M2 beside L7 holds only specks of ink, no mark."
+  },
+  {
+   "page": 371,
+   "note": "M1 beside L12 is a small hand-lettered note with an arrow and a small digit 4; read as the احتیاط note with low confidence. No small ع in the text on that line (ayah 93)."
+  },
+  {
+   "page": 372,
+   "note": "The ع for the end of al-Hijr (ayah 99) stands on L4, directly above the sūrah band of al-Naḥl."
+  },
+  {
+   "page": 373,
+   "note": "M2 beside L10 holds only specks of ink, no mark."
+  },
+  {
+   "page": 375,
+   "note": "M2 and M3 are only specks of dirt, no mark."
+  },
+  {
+   "page": 377,
+   "note": "M2 and M3 are only specks of dirt, no mark."
+  },
+  {
+   "page": 377,
+   "note": "Ayah circle on L13 shows a flat-based form for 7 (read as 37 by sequence)."
+  },
+  {
+   "page": 378,
+   "note": "A faint short vertical line stands in the right margin by L10, not an ink mark image."
+  },
+  {
+   "page": 379,
+   "note": "M2 is only specks of dirt, no mark. Small word السجدة printed above the ayah-end 50 in the text, with the small ع."
+  },
+  {
+   "page": 381,
+   "note": "M1 and M3 are only specks/fragments, no readable mark."
+  },
+  {
+   "page": 383,
+   "note": "M1 is only specks, no mark."
+  },
+  {
+   "page": 385,
+   "note": "M2 is only specks, no mark."
+  },
+  {
+   "page": 386,
+   "note": "M2 beside L11 is only a few stray specks, not a mark."
+  },
+  {
+   "page": 387,
+   "note": "M1 beside L13 is only scan specks at the edge, not a mark."
+  },
+  {
+   "page": 388,
+   "note": "M1 beside L2 and M3 beside L11 are only stray specks/lines, not marks."
+  },
+  {
+   "page": 389,
+   "note": "M1 beside L11 is only scan specks at the edge, not a mark."
+  },
+  {
+   "page": 391,
+   "note": "M1 beside L7 and M3 beside L12 are only scan specks, not marks."
+  },
+  {
+   "page": 392,
+   "note": "A thin vertical scan line runs beside the margin mark near L13 and the footer."
+  },
+  {
+   "page": 393,
+   "note": "M2 beside L10 is only scan specks, not a mark."
+  },
+  {
+   "page": 393,
+   "note": "Footer منزل ۴ is printed white on a black box (the new manzil starts here)."
+  },
+  {
+   "page": 397,
+   "note": "M1 beside L2 and M2 beside L4 are only scan specks, not marks."
+  },
+  {
+   "page": 398,
+   "note": "M2 and M3 are only specks and a frame fragment, not marks."
+  },
+  {
+   "page": 399,
+   "note": "M1 is the word الربع written sideways in the left margin, not a rukūʿ sign."
+  },
+  {
+   "page": 399,
+   "note": "Ayah ends 45 (L4) and 50 (L12) carry a small mark above the circle (a V with a loop, not ع); no small ع on this page."
+  },
+  {
+   "page": 401,
+   "note": "A small mark above the word before ayah 60 (L9) is not ع."
+  },
+  {
+   "page": 402,
+   "note": "No margin marks. Small marks above ayah ends 68 (L11) are the lā sign, not ع."
+  },
+  {
+   "page": 405,
+   "note": "No margin marks. Small lā signs above ayah ends 86, 90, 91, 92; no ع."
+  },
+  {
+   "page": 408,
+   "note": "M2 is only specks, not a mark."
+  },
+  {
+   "page": 408,
+   "note": "The sūrah band says سورة الکهف مکیة; the text of ayah 109 carries the word السجدة above its circle, and ayah 1 (L13) carries the word سکتة above it."
+  },
+  {
+   "page": 408,
+   "note": "Page 408's header names al-Kahf (18) though the page begins in al-Isrāʾ; the band is at L10."
+  },
+  {
+   "page": 409,
+   "note": "No margin marks. Ayah 4 carries a small ق-like mark, ayahs 2, 3(?), 11 small lā-like signs; no ع."
+  },
+  {
+   "page": 411,
+   "note": "Small ع over ayah 17 end with no margin ع against line 2."
+  },
+  {
+   "page": 411,
+   "note": "M1 crop shows no rukū mark, only a fragment of the left-margin note edge."
+  },
+  {
+   "page": 411,
+   "note": "Long left-margin note on the half of the Qurʾān by letter count, only partly legible."
+  },
+  {
+   "page": 415,
+   "note": "M1 (beside L13) is only stray specks/noise, no mark readable."
+  },
+  {
+   "page": 419,
+   "note": "M2 (beside L4) is only stray specks, no mark readable."
+  },
+  {
+   "page": 421,
+   "note": "M2 (beside L13) shows only the frame ornament and stray specks, no mark."
+  },
+  {
+   "page": 421,
+   "note": "Juz header changes to 16 (قال الم) on this page; the juz-name margin note M1 spans lines 1-4 of the left margin."
+  },
+  {
+   "page": 424,
+   "note": "M2 (beside L13) is not a mark: the crop shows only a piece of the ornamental frame and a stray speck."
+  },
+  {
+   "page": 424,
+   "note": "Āyah-end numbers on this page read 102, 103, 102 (lines 7-9) as printed, then 105, 106; the third 102 is probably a print variant of 104."
+  },
+  {
+   "page": 425,
+   "note": "The ruku margin mark is on the left side of the page, not the right."
+  },
+  {
+   "page": 427,
+   "note": "M1 in the left margin beside L6 is a rotated word or mark I could not read; it has no three-number ع."
+  },
+  {
+   "page": 427,
+   "note": "No small ع over any āyah end in the text of this page."
+  },
+  {
+   "page": 429,
+   "note": "Margin ع is against L5 but the small ع over an āyah end is on L6 (ring 40), one line lower."
+  },
+  {
+   "page": 430,
+   "note": "M2 (beside L10) is only specks and dots, not a mark."
+  },
+  {
+   "page": 431,
+   "note": "Sajdah note in left margin; the text line has the small word السجدة over the ayah-end 58 (no ruku ع)."
+  },
+  {
+   "page": 433,
+   "note": "The ruku margin mark is on the left side of the page."
+  },
+  {
+   "page": 435,
+   "note": "M3 beside L12 is only specks of dirt, no mark."
+  },
+  {
+   "page": 435,
+   "note": "The band reads (20) before the name and (45) after it; name box also carries مکیة."
+  },
+  {
+   "page": 437,
+   "note": "M2 beside L12 is only specks of dirt, no mark."
+  },
+  {
+   "page": 439,
+   "note": "M2 beside L7 is only specks of dirt, no mark."
+  },
+  {
+   "page": 441,
+   "note": "M3 beside L12 is only specks of dirt, no mark."
+  },
+  {
+   "page": 443,
+   "note": "M2 beside L12 is only specks of dirt, no mark."
+  },
+  {
+   "page": 446,
+   "note": "M2 and M3 are only scan specks, no mark."
+  },
+  {
+   "page": 446,
+   "note": "Footer shows منزل 4 and catchword اجتبٰه; PDF Latin page number 445."
+  },
+  {
+   "page": 447,
+   "note": "M1, M2, M4 are only scan specks, no mark."
+  },
+  {
+   "page": 447,
+   "note": "Footer shows منزل 4 and catchword بحمد ربك; PDF Latin page number 447."
+  },
+  {
+   "page": 448,
+   "note": "Footer catchword is the words سورة الانبياء (next page starts a new sūrah); منزل 4; PDF Latin page number 448."
+  },
+  {
+   "page": 449,
+   "note": "The band name reads سورة الانبياء مكية between (21) and (73)."
+  },
+  {
+   "page": 449,
+   "note": "The basmalah line (L2) ends with an empty circle ornament without a number."
+  },
+  {
+   "page": 449,
+   "note": "M2, M3, M4 are only scan specks, no mark."
+  },
+  {
+   "page": 449,
+   "note": " Footer shows منزل 4 and catchword وما جعلنهم; PDF Latin page number 449."
+  },
+  {
+   "page": 450,
+   "note": "Footer shows منزل 4 and catchword الباطل; PDF Latin page number 450."
+  },
+  {
+   "page": 451,
+   "note": "No margin marks on this page."
+  },
+  {
+   "page": 451,
+   "note": "Footer shows منزل 4 and catchword ولدا سبحنه; PDF Latin page number 451."
+  },
+  {
+   "page": 452,
+   "note": "Footer shows منزل 4 and catchword كل في فلك; PDF Latin page number 452."
+  },
+  {
+   "page": 453,
+   "note": "M1 and M2 are only pieces of the ornamental frame, no margin mark."
+  },
+  {
+   "page": 453,
+   "note": "Footer shows منزل 4 and catchword قبلك; PDF Latin page number 453."
+  },
+  {
+   "page": 454,
+   "note": "M1 is only a scan speck, no mark."
+  },
+  {
+   "page": 454,
+   "note": "Footer shows منزل 4 and catchword بنا حسبين; PDF Latin page number 454."
+  },
+  {
+   "page": 455,
+   "note": "M3 print is smudged with extra ink around the ع and the numbers."
+  },
+  {
+   "page": 455,
+   "note": "M1, M2, M4, M5, M6, M7 are only scan specks, no mark."
+  },
+  {
+   "page": 455,
+   "note": "Footer shows منزل 4 and catchword جذذا; PDF Latin page number 455."
+  },
+  {
+   "page": 456,
+   "note": "No margin marks on this page."
+  },
+  {
+   "page": 456,
+   "note": "Footer shows منزل 4 and catchword وسلما; PDF Latin page number 456."
+  },
+  {
+   "page": 457,
+   "note": "M1, M2, M3, M4, M6 are only scan specks or edge marks, no mark."
+  },
+  {
+   "page": 457,
+   "note": "Footer shows منزل 4 and catchword قوم سوء; PDF Latin page number 457."
+  },
+  {
+   "page": 462,
+   "note": "The margin word beside the ع on line 6 is rotated and its letters are only partly legible."
+  },
+  {
+   "page": 469,
+   "note": "The word beside the ع on line 11 is rotated and the reading is a guess."
+  },
+  {
+   "page": 470,
+   "note": "M1 and M2 are only specks of dust in the margin, no mark."
+  },
+  {
+   "page": 470,
+   "note": "Footer: منزل ۴ centre, catchword عروشها left, Latin 470 right."
+  },
+  {
+   "page": 471,
+   "note": "M1, M2 and M4 are only specks, no mark."
+  },
+  {
+   "page": 471,
+   "note": "Footer: منزل ۴ centre, catchword قبلك من left."
+  },
+  {
+   "page": 472,
+   "note": "No margin marks on this page."
+  },
+  {
+   "page": 472,
+   "note": "Footer: منزل ۴ centre, catchword جنت النعيم left."
+  },
+  {
+   "page": 473,
+   "note": "M2 and M3 are only specks, no mark."
+  },
+  {
+   "page": 473,
+   "note": "Footer: منزل ۴ centre, catchword الأرض left."
+  },
+  {
+   "page": 474,
+   "note": "Footer: منزل ۴ centre, catchword السماء والأرض left."
+  },
+  {
+   "page": 475,
+   "note": "Footer: منزل ۴ centre, catchword الله حق left."
+  },
+  {
+   "page": 476,
+   "note": "Sajdah note in the margin (against L6 to L9 area, listed against L7). In the text, a small word السجدة with a mark sits above the end 77 on L6 and a line is drawn over the word واسجدوا on L5."
+  },
+  {
+   "page": 476,
+   "note": "Footer: منزل ۴ centre, catchword سورة المؤمنون left."
+  },
+  {
+   "page": 477,
+   "note": "The band reads سورة المؤمنون with (٢٣) before and (٧٤) after; the band says مكية."
+  },
+  {
+   "page": 477,
+   "note": "The basmalah on L2 is followed by an empty end circle (no number)."
+  },
+  {
+   "page": 477,
+   "note": "M2 and M4 are only specks, no mark."
+  },
+  {
+   "page": 477,
+   "note": "Footer: منزل ۴ centre, catchword العلقة left."
+  },
+  {
+   "page": 478,
+   "note": "Footer: منزل ۴ centre, catchword لكم من left."
+  },
+  {
+   "page": 479,
+   "note": "M1 is only specks, no mark."
+  },
+  {
+   "page": 479,
+   "note": "Footer: منزل ۴ centre, catchword لمبتلين left."
+  },
+  {
+   "page": 480,
+   "note": "M1 is only specks, no mark."
+  },
+  {
+   "page": 480,
+   "note": "Footer: منزل ۴ centre, catchword غثاء left."
+  },
+  {
+   "page": 481,
+   "note": "Footer: منزل ۴ centre, catchword وإن هذه left."
+  },
+  {
+   "page": 485,
+   "note": "The footer's Latin page number reads 486 although the header number is 485 and the PDF page is 485."
+  },
+  {
+   "page": 485,
+   "note": "M2 (left margin beside L10) is only specks of dirt, no mark."
+  },
+  {
+   "page": 487,
+   "note": "Band name box reads 'سورة النور مدنية' (with the word سورة and مدنية), number (24) before and (102) after; page header already shows النور 24 although L1-L10 are still sūrah 23."
+  },
+  {
+   "page": 491,
+   "note": "M1 (left margin beside L11) is only specks of dirt, no mark."
+  },
+  {
+   "page": 493,
+   "note": "M1 (right margin beside L3) is only a black blot at the frame edge and specks, no mark."
+  },
+  {
+   "page": 494,
+   "note": "M2 beside L13 is only the ornamental frame, no mark."
+  },
+  {
+   "page": 497,
+   "note": "M1 combines a rukū ع with a rotated word group (reads like الثلثة) in the same margin item."
+  },
+  {
+   "page": 497,
+   "note": "M2, M3, M4 are only specks, no mark."
+  },
+  {
+   "page": 498,
+   "note": "M1 beside L7 is only a speck, no mark."
+  },
+  {
+   "page": 499,
+   "note": "M1, M2, M3 are only specks, no mark."
+  },
+  {
+   "page": 501,
+   "note": "M2 beside L12 is only a speck and a frame line, no mark."
+  },
+  {
+   "page": 501,
+   "note": "The band name reads سورة الفرقان مكية."
+  },
+  {
+   "page": 502,
+   "note": "The margin note runs vertically from about L5 to L8; its words are read as معانقة ۱۰ عند المتأخرين ۱۲ (المتأخرين read with medium confidence)."
+  },
+  {
+   "page": 503,
+   "note": "M1, M3, M4 are only specks, no mark."
+  },
+  {
+   "page": 505,
+   "note": "M2 beside L12 is only specks, no mark."
+  },
+  {
+   "page": 507,
+   "note": "M1 beside L1 is only specks of dirt, no mark."
+  },
+  {
+   "page": 509,
+   "note": "M3, M4 and M5 are only specks of dirt, no marks."
+  },
+  {
+   "page": 509,
+   "note": "The text mark over end 60 reads السجدة with a small ع."
+  },
+  {
+   "page": 511,
+   "note": "Footer منزل ٥ is printed white on a black box."
+  },
+  {
+   "page": 511,
+   "note": "M1 sits beside L2 where the end 77 and its small ع are."
+  },
+  {
+   "page": 513,
+   "note": "M2 beside L13 is only specks of dirt, no mark."
+  },
+  {
+   "page": 516,
+   "note": "Margin ع is against L2 while the small ع in the text is on L1 (end 68)."
+  },
+  {
+   "page": 518,
+   "note": "M1 (beside L6) shows no visible margin mark, only specks."
+  },
+  {
+   "page": 519,
+   "note": "M1 is on the left margin of this page."
+  },
+  {
+   "page": 521,
+   "note": "M1 is on the left margin of this page."
+  },
+  {
+   "page": 523,
+   "note": "M1 and M2 are on the left margin."
+  },
+  {
+   "page": 523,
+   "note": "A thin line is printed above the words من المنذرين on L4, matching the احتياط mark."
+  },
+  {
+   "page": 524,
+   "note": "M1 is not a ruku mark: it is the letters مع with a note عند المتقدمين ۱۲, no three numbers."
+  },
+  {
+   "page": 524,
+   "note": "Text on L2 has a small قف mark after ذكرى."
+  },
+  {
+   "page": 525,
+   "note": "M1 and M2 are on the left margin."
+  },
+  {
+   "page": 525,
+   "note": "Band reads سورة النمل مكية between (۲۷) and (۴۸); the band's name box includes مكية."
+  },
+  {
+   "page": 528,
+   "note": "The sajdah margin note السجدة ۸ is on L10; the ayah-end 26 carries a small السجدة word above it, no small ع."
+  },
+  {
+   "page": 529,
+   "note": "M1 is on the left margin of this page."
+  },
+  {
+   "page": 531,
+   "note": "M1 is only stray specks in the margin beside L1, not a mark."
+  },
+  {
+   "page": 534,
+   "note": "Inside and below numbers are single digits, unlike the two-digit numbers on neighbouring pages; recorded as printed."
+  },
+  {
+   "page": 534,
+   "note": "M2 is only stray specks beside L6."
+  },
+  {
+   "page": 537,
+   "note": "The first line is the last line of sura 27 (ayah 93, a rukuʿ end) above the sura 28 band; header shows only القصص 28."
+  },
+  {
+   "page": 537,
+   "note": "M2 is only stray specks beside L7."
+  },
+  {
+   "page": 538,
+   "note": "M1 (beside L2) shows only a black blob at the crop edge and no readable mark."
+  },
+  {
+   "page": 538,
+   "note": "Margin mark M2 sits beside a second unreadable stroke group to the right of the ع."
+  },
+  {
+   "page": 542,
+   "note": "Margin note beside L13 reads معانقة with ١١ and عند المتأخرين with ١٢ (no ruku mark)."
+  },
+  {
+   "page": 544,
+   "note": "Margin ع reading: above 4, inside 14, below 7; the three numbers are recorded in the order printed."
+  },
+  {
+   "page": 551,
+   "note": "Last line (L13) ends with a small ع over ayah 88 and the page-end catchword is سورة العنكبوت; the next sūrah band is on the following page."
+  },
+  {
+   "page": 551,
+   "note": "M2 has words beside the ع, read as الثلثة, small and sideways."
+  },
+  {
+   "page": 552,
+   "note": "Band shows مكيّة after the sūrah name; the number in parentheses after the name is 85."
+  },
+  {
+   "page": 562,
+   "note": "Small ۵-like signs in the text at the end of L2 (after الدين) and L13 (after سنين), not in a circle."
+  },
+  {
+   "page": 565,
+   "note": "Margin image M1 (L7) shows only specks of noise, no mark; no rukuʿ sign on this page."
+  },
+  {
+   "page": 567,
+   "note": "Margin image M1 shows only specks of dirt, no mark."
+  },
+  {
+   "page": 570,
+   "note": "M1 is only specks, no mark. M3 is a long vertical note running against lines 6 to 11; its first character before قرء is unclear."
+  },
+  {
+   "page": 571,
+   "note": "Margin ع is on the left side of the page. The header shows only لقمن 31 although the page begins with the end of الروم."
+  },
+  {
+   "page": 573,
+   "note": "No rukūʿ mark on this page."
+  },
+  {
+   "page": 575,
+   "note": "No margin marks and no small ع over any āyah end."
+  },
+  {
+   "page": 576,
+   "note": "M2 is only specks, no mark."
+  },
+  {
+   "page": 577,
+   "note": "M1 is only specks, no mark. The ع is on the left margin. The sūrah band for السجدة follows the last two lines of لقمن on the same page, with no band for لقمن here."
+  },
+  {
+   "page": 579,
+   "note": "Small word السجدة printed above the ayah-end circle 15 on line 5."
+  },
+  {
+   "page": 579,
+   "note": "No rukuʿ mark on this page."
+  },
+  {
+   "page": 581,
+   "note": "Band reads سورة الاحزاب مدنية with (33) before and (90) after the name."
+  },
+  {
+   "page": 581,
+   "note": "Header surah on this page is الاحزاب 33 only."
+  },
+  {
+   "page": 582,
+   "note": "No margin marks on this page; no small ع over any ayah end."
+  },
+  {
+   "page": 583,
+   "note": "M2 on line 12 is a large مع with the note عند المتقدمين ۱۲, not a numbered rukuʿ ع; the ayah end 13 on that line has no small ع above it."
+  },
+  {
+   "page": 584,
+   "note": "No margin marks on this page; no small ع over any ayah end."
+  },
+  {
+   "page": 587,
+   "note": "The number below the ع on M2 appears to be a single ۱ only, which does not fit the neighbouring values 17, 18, 19 on the previous pages as printed."
+  },
+  {
+   "page": 588,
+   "note": "No margin marks on this page; no small ع over any ayah end."
+  },
+  {
+   "page": 589,
+   "note": "The number below the ع on M1 is a single ۲, which does not fit the neighbouring values on earlier pages as printed."
+  },
+  {
+   "page": 593,
+   "note": "M1 beside L2 shows no margin mark, only specks of ink."
+  },
+  {
+   "page": 593,
+   "note": "No rukuʿ mark on this page."
+  },
+  {
+   "page": 603,
+   "note": "M1 is only a small letter م at the line end of L3, not a margin word."
+  },
+  {
+   "page": 606,
+   "note": "The ع mark has the word الثلثة printed sideways beside it, which other ruku marks on these pages do not."
+  },
+  {
+   "page": 607,
+   "note": "Lines L12 and L13 carry a thin rule over and under part of the text, matching the احتياط note."
+  },
+  {
+   "page": 611,
+   "note": "M2 (beside L5, the basmalah) shows only a few specks, no mark."
+  },
+  {
+   "page": 612,
+   "note": "The margin ع at L3 is accompanied by two printed words, وقف غفران and وقف لازم, written sideways."
+  },
+  {
+   "page": 612,
+   "note": "A small letter م stands at the end of L3 inside the frame."
+  },
+  {
+   "page": 613,
+   "note": "The juz name in the page header changes to ومالي 23 on this page."
+  },
+  {
+   "page": 615,
+   "note": "The margin mark spans L9 to L10 in the page; the ع itself is level with L9, but the crop heading says L10."
+  },
+  {
+   "page": 618,
+   "note": "Page header already names sūrah 37 although L1 to L9 still carry the end of sūrah 36; the sūrah band follows at L10."
+  },
+  {
+   "page": 618,
+   "note": "Footer منزل 6 is printed white on a black box."
+  },
+  {
+   "page": 627,
+   "note": "Margin note احتياط with an arrow stands against L13; a thin line is drawn above the words 'صباح المنذرين' in that line."
+  },
+  {
+   "page": 630,
+   "note": "A sajdah note 'السجدة' is printed above the āyah-end circle 24 on L10 and again in the margin."
+  },
+  {
+   "page": 633,
+   "note": "Margin word الثالثة (written vertically) at L4; reading is fairly clear but its meaning is not stated on the page."
+  },
+  {
+   "page": 636,
+   "note": "No margin marks and no small ع over any āyah end on this page."
+  },
+  {
+   "page": 639,
+   "note": "M1, M2 and M3 are specks of dirt, not marks."
+  },
+  {
+   "page": 641,
+   "note": "M2 is a speck of dirt, not a mark."
+  },
+  {
+   "page": 647,
+   "note": "Page header changes from الزمر 39 to المؤمن 40 on this page; the band also reads مکیة after the name."
+  },
+  {
+   "page": 651,
+   "note": "Margin image(s) M2 show only scan specks, no printed mark."
+  },
+  {
+   "page": 653,
+   "note": "Margin image(s) M1, M2, M4-M8 show only scan specks, no printed mark."
+  },
+  {
+   "page": 654,
+   "note": "Margin image(s) M1, M2, M3, M5, M6 show only scan specks, no printed mark."
+  },
+  {
+   "page": 655,
+   "note": "Margin image(s) M1 show only scan specks, no printed mark."
+  },
+  {
+   "page": 657,
+   "note": "Margin image(s) M1-M4, M6-M9 show only scan specks, no printed mark."
+  },
+  {
+   "page": 657,
+   "note": "The معانقة note below the rukūʿ mark has digits that are small and partly unclear; the first number may be ۱۳ and the second ۱۲."
+  },
+  {
+   "page": 657,
+   "note": "Footer catchword is تمرحون; page 658 begins with it."
+  },
+  {
+   "page": 659,
+   "note": "Margin image(s) M1, M2 show only scan specks, no printed mark."
+  },
+  {
+   "page": 659,
+   "note": "Header names only حم السجدة 41 (no المؤمن), though the page still begins with the end of sūrah 40; the band reads سورة حم السجدة مكية."
+  },
+  {
+   "page": 661,
+   "note": "Margin image(s) M1 show only scan specks, no printed mark."
+  },
+  {
+   "page": 665,
+   "note": "Margin word السجدة (sajdah) sits against line 7, beside the āyah-end 38 which carries the word السجدة above its circle."
+  },
+  {
+   "page": 666,
+   "note": "Vertical margin note above the ع (spanning about lines 6-8) reads: قرء حفص بتسهيل الهمزة الثانية, ending with ۱۲."
+  },
+  {
+   "page": 667,
+   "note": "Juz name note in the left margin beside lines 1-3 (vertical text), read as الجزء الخامس والعشرون (۲۵); the juzʾ begins at the first line."
+  },
+  {
+   "page": 668,
+   "note": "The below-ع number is 1 here (previous pages printed 16 to 19), as printed."
+  },
+  {
+   "page": 668,
+   "note": "Band says rukūʿāt 5 for the new sūrah; the ع on this page (above-number 6) closes the previous sūrah."
+  },
+  {
+   "page": 670,
+   "note": "No margin marks and no small ع over any āyah end on this page (āyāt 11 to 13)."
+  },
+  {
+   "page": 671,
+   "note": "No margin marks and no small ع over any āyah end on this page (āyāt 14 to 17)."
+  },
+  {
+   "page": 673,
+   "note": "Margin image M1 beside line 7 shows only a black smudge at the left margin edge, not a ع or any text; no small ع over any āyah end on this page."
+  },
+  {
+   "page": 677,
+   "note": "M2 is a vertical note in the left margin beside the basmalah line; read as 'حم 11 عند المتقدمين 12', letters small, medium confidence."
+  },
+  {
+   "page": 680,
+   "note": "The word beside the rukuʿ mark on L6 is hard to read; read as 'النصف' (medium)."
+  },
+  {
+   "page": 686,
+   "note": "M2 beside L13 is a large م/ع-like letter pair with 12 above it and the words عند المتقدمين under it; no small ع over an ayah end on L13, so it is recorded as other_margin, not as a ruku entry."
+  },
+  {
+   "page": 686,
+   "note": "The ayah end on L8 (87) has a small mark above the circle that is not a ع."
+  },
+  {
+   "page": 687,
+   "note": "M2 repeats the words وقف لازم twice in one margin item (spanning about L11-L12)."
+  },
+  {
+   "page": 688,
+   "note": "M1 beside L7 is the single word الثالثة (the third), not a ع mark; the circle of ayah 23 on L7 carries a small non-ع mark."
+  },
+  {
+   "page": 690,
+   "note": "The margin item M1 combines a rukūʿ ع with two small notes: معانقة with numerals, and عند المتأخرين ۱۲."
+  },
+  {
+   "page": 695,
+   "note": "M2 beside L7 (left margin) is only a thin vertical scan streak and a few specks, no printed mark."
+  },
+  {
+   "page": 696,
+   "note": "M1 beside L12 (left margin) is only a few specks of scan noise, no printed mark."
+  },
+  {
+   "page": 696,
+   "note": "The footer catchword is the words سورة الأحقاف (the next sūrah's name) instead of a first word."
+  },
+  {
+   "page": 697,
+   "note": "The juzʾ-start note M1 runs down the left margin from about L1 to L3, labelled beside L2 by the crop tool."
+  },
+  {
+   "page": 701,
+   "note": "M2 (beside L11) holds only scan specks, no printed mark."
+  },
+  {
+   "page": 702,
+   "note": "M2 (beside L8) and M3 (beside L12) hold only scan specks or a stray vertical line, no printed mark."
+  },
+  {
+   "page": 703,
+   "note": "Beside the rukūʿ ع in M1 there are further small glyphs I could not read; they may be a separate margin note."
+  },
+  {
+   "page": 704,
+   "note": "M1 is a long vertical note, not a rukūʿ mark: it has a مع-like sign with ۱۳ above it but no three-number ع; it sits beside L11 though M1 names L9."
+  },
+  {
+   "page": 704,
+   "note": "No small ع over any āyah end on this page."
+  },
+  {
+   "page": 704,
+   "note": "Sūrah band at L1 shows ayat 38, rukūʿāt 4, (47) and (95); basmalah at L2."
+  },
+  {
+   "page": 709,
+   "note": "M1 (beside L7) holds only scan specks, no printed mark."
+  },
+  {
+   "page": 711,
+   "note": "M1 beside L1 is only a small ink blob in the left margin, not a mark."
+  },
+  {
+   "page": 715,
+   "note": "M1 beside L1 is only specks, no mark."
+  },
+  {
+   "page": 715,
+   "note": "The احتیاط note sits against L10, in the same image as the ع of L9."
+  },
+  {
+   "page": 716,
+   "note": "M1 beside L1 is only specks, no mark."
+  },
+  {
+   "page": 716,
+   "note": "The Fath ends and the Hujurat header band follows in the same page (L10 to L11)."
+  },
+  {
+   "page": 718,
+   "note": "M1-M6 and M8 are only specks or frame edges, no marks."
+  },
+  {
+   "page": 718,
+   "note": "The word printed under the ع in M7 is hard to read; taken as الثلثة."
+  },
+  {
+   "page": 720,
+   "note": "M1 beside L10 is only specks, no mark."
+  },
+  {
+   "page": 721,
+   "note": "The footer منزل ۷ is printed white on black."
+  },
+  {
+   "page": 726,
+   "note": "The margin ع sits at the L6/L7 boundary; it is read as belonging to L6 (circle 23 carries the small ع)."
+  },
+  {
+   "page": 736,
+   "note": "The same margin item also carries the word السجدة and the number 12 below the ع; the text line has a small السجدة and ع above ayah 62."
+  },
+  {
+   "page": 740,
+   "note": "M2 is a small clipped fragment of ink in the left margin at L13; not readable, possibly the end of a vertical word."
+  },
+  {
+   "page": 743,
+   "note": "The وقف لازم word stands at the top of the left margin, around L1 to L2, above the ع."
+  },
+  {
+   "page": 746,
+   "note": "M1 on line L4 is only a stray speck in the margin; no mark printed."
+  },
+  {
+   "page": 755,
+   "note": "The rukūʿ margin mark is in the left margin."
+  },
+  {
+   "page": 761,
+   "note": "The basmalah circle on line 12 is empty (no number inside)."
+  },
+  {
+   "page": 761,
+   "note": "The ruku margin mark is in the left margin."
+  },
+  {
+   "page": 764,
+   "note": "A word-like mark stands beside the margin ع; it could not be read."
+  },
+  {
+   "page": 765,
+   "note": "The ruku margin mark is in the left margin."
+  },
+  {
+   "page": 766,
+   "note": "The page header names only surah 60 although the page also carries the end of surah 59."
+  },
+  {
+   "page": 766,
+   "note": "The basmalah circle on line 10 is empty (no number inside)."
+  },
+  {
+   "page": 767,
+   "note": "M2 is only a fragment of the frame ornament, no mark."
+  },
+  {
+   "page": 768,
+   "note": "The ruku margin mark is in the right margin."
+  },
+  {
+   "page": 769,
+   "note": "A thin vertical line stands in the right margin beside lines 2 and 3 (not a listed mark, maybe a scan blemish)."
+  },
+  {
+   "page": 777,
+   "note": "Sūrah 63 ends on L2 and the sūrah 64 header band follows on L3 of the same page; header shows التغابن 64."
+  },
+  {
+   "page": 780,
+   "note": "Sūrah 64 ends on L2 and the sūrah 65 header band follows on L3 of the same page."
+  },
+  {
+   "page": 782,
+   "note": "M2 is a margin sign shaped like مع (not a plain ع) with the number 12 above it and the words 'عند المتقدمين ۱۲' beside it; the ayah-end circle 10 on that line carries a small mark that is not ع."
+  },
+  {
+   "page": 782,
+   "note": "M3 (left margin, L12) shows only specks, no mark."
+  },
+  {
+   "page": 785,
+   "note": "M1 (left margin, L3) shows only specks, no mark."
+  },
+  {
+   "page": 787,
+   "note": "M1 is a long vertical note in the left margin spanning roughly L1 to L7; it is listed against L2."
+  },
+  {
+   "page": 789,
+   "note": "M1 is a block of three short lines in the left margin; a small dash-like sign precedes the middle line (وقف منزل)."
+  },
+  {
+   "page": 792,
+   "note": "A small dash sits near the number above the ع."
+  },
+  {
+   "page": 793,
+   "note": "M1 is a مع sign (not a plain ع) with 15 under its bowl and the words 'عند المتقدمين ۱۲'; it spans L1 to L2 and is listed against L1. Ayah-end circle 40 on L1 carries small marks (ج and dots), not ع."
+  },
+  {
+   "page": 793,
+   "note": "No ruku mark on this page although ayah 50 ends it."
+  },
+  {
+   "page": 794,
+   "note": "Footer منزل 7; catchword رابية."
+  },
+  {
+   "page": 795,
+   "note": "No margin marks on this page."
+  },
+  {
+   "page": 795,
+   "note": "On L13, above the last word (بشماله), there is a small waqf-like sign and a small numeral ۵ that is not in an ayah-end circle, at the left end of the line."
+  },
+  {
+   "page": 795,
+   "note": "Footer منزل 7; catchword فيقول."
+  },
+  {
+   "page": 796,
+   "note": "Footer منزل 7; catchword الاقاويل."
+  },
+  {
+   "page": 797,
+   "note": "The rukūʿ margin mark is in the left margin on this page."
+  },
+  {
+   "page": 797,
+   "note": "Footer منزل 7; catchword تكون السماء."
+  },
+  {
+   "page": 798,
+   "note": "No margin marks and no small ع on this page."
+  },
+  {
+   "page": 798,
+   "note": "Footer منزل 7; catchword والذين هم."
+  },
+  {
+   "page": 799,
+   "note": "The rukūʿ margin mark is in the left margin on this page."
+  },
+  {
+   "page": 799,
+   "note": "Footer منزل 7; catchword الذي يوعدون."
+  },
+  {
+   "page": 800,
+   "note": "M2 shows only a few specks of dirt, no mark."
+  },
+  {
+   "page": 800,
+   "note": "Footer منزل 7; catchword وإني كلما."
+  },
+  {
+   "page": 801,
+   "note": "The rukūʿ margin mark is in the left margin on this page."
+  },
+  {
+   "page": 801,
+   "note": "Footer منزل 7; catchword قال نوح."
+  },
+  {
+   "page": 802,
+   "note": "Footer منزل 7; catchword سورة الجن."
+  },
+  {
+   "page": 803,
+   "note": "No margin marks."
+  },
+  {
+   "page": 803,
+   "note": "Footer منزل 7; catchword يستمع."
+  },
+  {
+   "page": 804,
+   "note": "No margin marks and no small ع on this page."
+  },
+  {
+   "page": 804,
+   "note": "Footer منزل 7; catchword يدعوه."
+  },
+  {
+   "page": 805,
+   "note": "The rukūʿ margin mark is in the left margin on this page."
+  },
+  {
+   "page": 805,
+   "note": "Footer منزل 7; catchword بما لديهم."
+  },
+  {
+   "page": 811,
+   "note": "A vertical word is printed beside the margin ع on line 6; I could not read it with confidence."
+  },
+  {
+   "page": 814,
+   "note": "M1 (left margin beside L1) shows only a fragment of the frame ornament, no text or number."
+  },
+  {
+   "page": 814,
+   "note": "The vertical right-margin note ending in 12 covers about lines 6-13, against the words at the end of ayah 15/16 (قواريرا), not tied to a single line."
+  },
+  {
+   "page": 821,
+   "note": "M3 image holds two stacked وقف لازم marks, one against L5 and one against L6."
+  },
+  {
+   "page": 825,
+   "note": "Margin mark is in the left margin, not the right."
+  },
+  {
+   "page": 826,
+   "note": "Margin ع shares its space with an unclear word-like mark."
+  },
+  {
+   "page": 826,
+   "note": "Band says 1 rukuʿ for al-Muṭaffifīn but this ع (inside 19) comes mid-sūrah and another ع (inside 36) follows on 828."
+  },
+  {
+   "page": 829,
+   "note": "Sajdah note in text over the end of āyah 21 (السجدة) on L5 matches margin M2."
+  },
+  {
+   "page": 829,
+   "note": "M1 margin note is two small lines, second line hard to read."
+  },
+  {
+   "page": 833,
+   "note": "Small وقفة / قف signs sit above several āyah ends in the text (lines 3, 4, 5) with no margin mark; they are not rukūʿ signs."
+  },
+  {
+   "page": 833,
+   "note": "The word beside the M2 ع is rotated and small; its reading is a guess."
+  },
+  {
+   "page": 837,
+   "note": "M1 (line 10, left margin) shows no mark, only specks of dirt."
+  },
+  {
+   "page": 840,
+   "note": "M1 and M2 each combine a ع with numbers and small words; the words are tiny and only partly readable."
+  },
+  {
+   "page": 840,
+   "note": "M3 (line 13) shows no mark, only specks."
+  },
+  {
+   "page": 841,
+   "note": "M1 (line 7, left margin) shows no mark, only specks."
+  },
+  {
+   "page": 846,
+   "note": "M3 (beside L13) shows no mark, only a black fragment of the frame edge and specks; nothing recorded for it."
+  },
+  {
+   "page": 846,
+   "note": "The band for sura 110 prints its second number as 114 (۱۱۴)."
+  },
+  {
+   "page": 847,
+   "note": "M4 (beside L12) shows only the basmalah band of sura 113 and specks; no margin mark."
+  },
+  {
+   "page": 847,
+   "note": "The margin note وقف النبی ... ۱۲ runs vertically down the left margin from L1 to L3 beside the ع mark."
+  },
+  {
+   "page": 848,
+   "note": "Lines 8 to 13 are not ordinary text: L8 is a closing line (تمت بالخير) with a colophon beneath, L9-L12 the dua for completing the Qurʾān (دعاء ختم القرآن) with an Urdu translation below."
+  },
+  {
+   "page": 848,
+   "note": "No catchword in the footer corner."
+  }
+ ]
+}

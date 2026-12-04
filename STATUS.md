@@ -1196,11 +1196,37 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   style code, layer 4); `farsh_feature` (ishmām, ikhtilās) has no label in the catalogue, the word card shows the id;
   `hamz_mufrad_listed`, `naql_word`, `silah_ha_listed` carry their sibling's sublabel, `imala_listed`, `ya_zaida_listed`,
   `waqf` none. Not deployed.
-- **Rukūʿ signs (Eisa, 2026-12-03: to implement):** the 13-line Waterval edition's rukūʿ system, which differs from the
-  common one. An edition mark set like the pause signs (docs/04 §1): a data file of places keyed by spine word id with its
-  source, a field in the page view, a margin sign. **Blocked on a source:** nothing on disk has rukūʿ places (`sources/`
-  holds KFGQPC, DigitalKhatt and the spine only); the places are not written from memory. After layer 4, which builds the
-  ḥizb / sajdah mechanism this would reuse.
+- **Layer 4, marks and paint (2026-12-03, audited; `render/`, `web/`, `data/layout/`):** (1) **Labels under words** are the
+  catalogue's labels (`web/src/labels.ts`), never an id; `farsh_feature` has none and gets no legend text. (2) **Ḥizb and
+  sajdah signs** per rāwī from KFGQPC's eight prints: `data/layout/signs.json`, `python3 -m render.marks build|check|prove-views`
+  (the build checks Ḥafṣ's print against the spine's own signs). Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul: 199 ḥizb signs, 15 sajdahs,
+  26 words under the sajdah line; Warsh 434 / 11 / 0; Qālūn 440 / 11 / 0; al-Dūrī, al-Sūsī 433 / 15 / 26. Warsh's and Qālūn's
+  prints have no sajdah at 22:77:11, 41:38:12, 53:62:3, 84:21:6, 96:19:5 and one at 41:37:19. The twelve ruwāt without a print
+  take Ḥafṣ's places (`own: false`): **no ruling yet**. **Page view schema 3**: the ḥizb sign its own item before its word, the
+  sajdah sign out of `text` into `sajdah`, `overline` on the words under the line, `signs` naming the print; against schema 2,
+  360,416 items of 2,645 views draw the same, the differences are the 1,428 new ḥizb items and Warsh's 6 sajdah changes. The
+  sajdah line as DigitalKhatt draws it, measured on the final draw list on all 15 lines (`web/test/overline.test.ts`). No
+  margin (ḥizb / juzʾ names): no source on disk. (3) **Sūrah header**: a drawn double frame with the name from KFGQPC's field,
+  without "سورة" (neither the font nor DigitalKhatt's sources have a frame); colours and proportions the writer's, **waits on
+  Eisa's eye**. Justify: Ḥafṣ scaled 45.45% → 45.62%, below 0.8 75 → 77; lines of other readings Ḥafṣ's breaks can't hold
+  305 → 374 (the extra ḥizb signs of Warsh's, Qālūn's and Abū ʿAmr's prints). 423 tests, `npm test` 39, `prove` 16,908. Sheets
+  `build/layer4/`. (4) **The basmalah between sūrahs per rāwī: blocked on the engine** (needs a thaw, Eisa's call):
+  `Mushaf.choices()` lists no basmalah option at a sūrah boundary, `read()` returns no rule for it, `usul_tables.profiles()` has
+  no basmalah category; only `usul_tables.tables()["basmalah"]` holds each rāwī's wujūh. The basmalah line is drawn for everyone,
+  Khalaf and Khallād included. Not deployed.
+- **Rukūʿ signs (Eisa, 2026-12-03): extracted (audited), not drawn yet.** Source: Eisa's scan of a 13-line Indo-Pak muṣḥaf,
+  `sources/indopak13/complete_quran_13line.pdf` (848 pages, images only; not in tools/sources.tsv; **whether it is the Waterval
+  edition is not established**: no publisher or year printed, the colophon p848 names the calligrapher only).
+  `data/layout/ruku_indopak13.json` (`python3 -m render.ruku build|check`, `tests/test_ruku.py`): **558 rukūʿāt**, each its end
+  (sūrah:āyah and the spine id of the āyah's last word), its number in the sūrah, in the juzʾ, its āyāt count, PDF page and line.
+  The print: a small ع over the āyah end and a margin ع with the number in the sūrah above, the āyāt inside, the number in the
+  juzʾ below. Checks: per sūrah the marks equal the header band's رکوعاتها and run 1..n, the last ends at the sūrah's last āyah,
+  the āyāt counts equal the distances and sum to the sūrah's, the in-juzʾ numbers run 1..n in all 30 juzʾ, all 114 āyāt counts
+  equal the spine's. Read by Sonnet readers (`pipeline/prompt_ruku13.md`, outputs `pipeline/out/ruku13/`); 13 corrections
+  settled from the image and logged; known: al-Fātiḥah's mark has no in-juzʾ number (p2), al-Baqarah's band count is illegible
+  (p3). Auditor's own spot check: 4 random marks on their pages, all right. Sheet `build/ruku13/sheet.html`. **Next for it:** a
+  field in the page view and a margin sign (the Madinah page has no margin yet); which ruwāt get it and what a mark does where
+  a rāwī's own count has no āyah end there: Eisa.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
