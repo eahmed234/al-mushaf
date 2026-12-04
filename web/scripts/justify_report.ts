@@ -44,6 +44,8 @@ interface LineRow {
   rawi: string; page: number; n: number; width?: number; first: string; last: string;
   natural: number; target: number; set: number; mode: string; xScale: number; simple: number; aya: number; tightened: number; shrinkWords: number;
   overCap: boolean; noSpace: boolean; stoppedAt: number; features: Record<string, number>;
+  /** skipOverflow only: steps skipped as they would overflow; steps kept by kind */
+  skipped?: number; steps?: { kashida: number; alternate: number };
   /** effective gaps / natural space */
   gaps: number[];
   /** ink beyond the box, font units, right and left; allowed: the edge words' natural overhang */
@@ -106,7 +108,7 @@ for (const { rawi, page } of files) {
     const row: LineRow = {
       rawi, page, n: l.n, first: words[0]?.t === "word" ? words[0].slot : "", last: words.at(-1)?.t === "word" ? (words.at(-1) as { slot: string }).slot : "",
       natural: d.naturalWidth, target: d.target, set: d.width, mode: j.mode, xScale: d.xScale, simple: j.simpleSpacing, aya: j.ayaSpacing, tightened: j.tightened, shrinkWords: j.shrinkWords,
-      overCap: j.overCap, noSpace: j.noSpace, stoppedAt: j.stoppedAt, features: j.features,
+      overCap: j.overCap, noSpace: j.noSpace, stoppedAt: j.stoppedAt, features: j.features, skipped: j.skipped, steps: j.steps,
       gaps: d.gaps.map((g) => (g * d.xScale) / space), inkR, inkL, allowR, allowL,
     };
     if (l.width !== undefined) row.width = l.width;
@@ -168,7 +170,7 @@ for (const m of src.matchAll(/DEVIATION(?: \(([^)]+)\))?:?\s*([\s\S]*?)(?:\*\/|\
   const text = m[2].replace(/\n\s*(\*|\/\/)\s?/g, " ").replace(/\s+/g, " ").trim();
   md.push(`- **${m[1] ?? "other"}**: ${text}`);
 }
-md.push("", "The shrink and ṣilah deviations are options (`JustifyOptions`): off in DK_JUSTIFY, the demo's \"Lines: DigitalKhatt\".", "");
+md.push("", "The shrink, ṣilah and stretch deviations are options (`JustifyOptions`): off in DK_JUSTIFY, the demo's \"Lines: DigitalKhatt\".", "");
 md.push(`## Invariants`, "");
 md.push(`- Text lines off target by more than 0.5 units, .notdef glyphs, ink beyond the box by more than the edge word's own natural overhang: **${problems.length}**${problems.length ? "" : " (none)"}.`);
 for (const p of problems.slice(0, 200)) md.push(`  - ${p}`);
@@ -228,28 +230,38 @@ md.push("", "Passes: " + PASSES.map((p, k) => `${k + 1} ${p[0]} ${p[0] === "kash
 
 md.push("## Spaces over the cap", "");
 md.push("Full-width stretched lines whose spaces took more than their cap (plain +" + Math.min(100, space) + ", āyah +" + Math.min(200, 2 * space) + " units) after the feature passes. Excess = units each space got beyond its cap (the same for plain and āyah spaces); plain space = the line's plain space × the natural space. Stopped = the feature passes ended at the first step that would overflow the line (DigitalKhatt's rule: later passes never run, the rest goes to the spaces); all passes = every pass ran and the line was still short.", "");
-md.push("| rāwī | full lines | over cap | excess units: median / p95 / max | plain space ×: median / p95 / max | used features | stopped by overflow | all passes ran |");
-md.push("|---|---|---|---|---|---|---|---|");
+md.push("With `skipOverflow` (the default) a step that would overflow is skipped and the passes go on, so every pass runs; \"skipped a step\" counts the over-cap lines where at least one step was skipped.", "");
+md.push("| rāwī | full lines | over cap | excess units: median / p95 / max | plain space ×: median / p95 / max | > 25 / 50 / 100 units past | used features | stopped by overflow | all passes ran | skipped a step |");
+md.push("|---|---|---|---|---|---|---|---|---|---|");
 const capS = Math.min(100, space);
 const overOf = (r: string) => tableRows.filter((x) => x.rawi === r && x.width === undefined && x.overCap);
 const exc = (x: LineRow) => x.simple - space - capS;
 for (const r of tableRuwat) {
   const full = tableRows.filter((x) => x.rawi === r && x.width === undefined), oc = overOf(r);
   const e = oc.map(exc), m = oc.map((x) => x.simple / space);
-  md.push(`| ${r} | ${full.length} | ${oc.length} (${pct(oc.length, full.length)}) | ${f2(med(e))} / ${f2(q(e, 0.95))} / ${f2(Math.max(...e))} | ${f2(med(m))} / ${f2(q(m, 0.95))} / ${f2(Math.max(...m))} | ${oc.filter((x) => Object.keys(x.features).length).length} | ${oc.filter((x) => x.stoppedAt >= 0 && x.stoppedAt < PASSES.length).length} | ${oc.filter((x) => x.stoppedAt === PASSES.length).length} |`);
+  md.push(`| ${r} | ${full.length} | ${oc.length} (${pct(oc.length, full.length)}) | ${f2(med(e))} / ${f2(q(e, 0.95))} / ${f2(Math.max(...e))} | ${f2(med(m))} / ${f2(q(m, 0.95))} / ${f2(Math.max(...m))} | ${e.filter((x) => x > 25).length} / ${e.filter((x) => x > 50).length} / ${e.filter((x) => x > 100).length} | ${oc.filter((x) => Object.keys(x.features).length).length} | ${oc.filter((x) => x.stoppedAt >= 0 && x.stoppedAt < PASSES.length).length} | ${oc.filter((x) => x.stoppedAt === PASSES.length).length} | ${oc.filter((x) => (x.skipped ?? 0) > 0).length} |`);
 }
 md.push("");
 const allOver = rows.filter((x) => x.width === undefined && x.overCap);
-md.push("Over-cap lines by the pass that stopped the stretch (all readings): " + PASSES.map((p, k) => `${k + 1} ${p[0]} ${p[1].length > 12 ? "" : p[1]}: ${allOver.filter((x) => x.stoppedAt === k).length}`).filter((t) => !t.endsWith(": 0")).join("; ") + `; all passes ran: ${allOver.filter((x) => x.stoppedAt === PASSES.length).length}.`, "");
+md.push("Over-cap lines by the pass that stopped the stretch (all readings): " + PASSES.map((p, k) => `${k + 1} ${p[0]} ${p[1]}: ${allOver.filter((x) => x.stoppedAt === k).length}`).filter((t) => !t.endsWith(": 0")).join("; ") + `; all passes ran: ${allOver.filter((x) => x.stoppedAt === PASSES.length).length}.`, "");
 md.push("### The widest spaces (all readings, full lines)", "");
-md.push("| rāwī | page:line | slots | plain space × | excess units | words | natural / target | features | stopped at pass |");
-md.push("|---|---|---|---|---|---|---|---|---|");
+md.push("| rāwī | page:line | slots | plain space × | excess units | words | natural / target | features | stopped at pass | steps kept (kashida / alternate), skipped |");
+md.push("|---|---|---|---|---|---|---|---|---|---|");
 const widest = [...allOver].sort((x, y) => y.simple - x.simple || (x.rawi < y.rawi ? -1 : x.rawi > y.rawi ? 1 : x.page - y.page || x.n - y.n));
 for (const x of widest.slice(0, 30)) {
-  md.push(`| ${x.rawi} | ${x.page}:${x.n} | ${x.first}–${x.last} | ${(x.simple / space).toFixed(2)} | ${exc(x).toFixed(1)} | ${x.gaps.length + 1} | ${(x.natural / x.target).toFixed(3)} | ${Object.entries(x.features).map(([k, v]) => `${k}=${v}`).join(" ") || "none"} | ${x.stoppedAt === PASSES.length ? "all ran" : x.stoppedAt + 1} |`);
+  md.push(`| ${x.rawi} | ${x.page}:${x.n} | ${x.first}–${x.last} | ${(x.simple / space).toFixed(2)} | ${exc(x).toFixed(1)} | ${x.gaps.length + 1} | ${(x.natural / x.target).toFixed(3)} | ${Object.entries(x.features).map(([k, v]) => `${k}=${v}`).join(" ") || "none"} | ${x.stoppedAt === PASSES.length ? "all ran" : x.stoppedAt + 1} | ${x.steps ? `${x.steps.kashida} / ${x.steps.alternate}, ${x.skipped}` : "–"} |`);
 }
 md.push("");
 
+if (rows.some((x) => x.steps)) {
+  md.push("### The most kashida steps (all readings, full lines)", "");
+  md.push("Steps kept: one kashida step is one level of cv02 (or cv03 on kāf) on a letter pair; levels add up on a pair.", "");
+  md.push("| rāwī | page:line | slots | kashida / alternate steps | features | plain space × | natural / target |");
+  md.push("|---|---|---|---|---|---|---|");
+  const most = rows.filter((x) => x.width === undefined && x.steps).sort((x, y) => y.steps!.kashida - x.steps!.kashida || (x.rawi < y.rawi ? -1 : x.rawi > y.rawi ? 1 : x.page - y.page || x.n - y.n));
+  for (const x of most.slice(0, 30)) md.push(`| ${x.rawi} | ${x.page}:${x.n} | ${x.first}–${x.last} | ${x.steps!.kashida} / ${x.steps!.alternate} | ${Object.entries(x.features).map(([k, v]) => `${k}=${v}`).join(" ") || "none"} | ${(x.simple / space).toFixed(2)} | ${(x.natural / x.target).toFixed(3)} |`);
+  md.push("");
+}
 md.push("## Horizontal scale: the 20 strongest per reading", "");
 for (const r of ruwat) {
   const sc = rows.filter((x) => x.rawi === r && x.xScale < 1).sort((x, y) => x.xScale - y.xScale).slice(0, 20);
@@ -334,6 +346,12 @@ const SUMMARY = {
   overCapExcessMax: Math.max(...H.filter((x) => x.overCap).map(exc)),
   overCapStoppedByOverflow: H.filter((x) => x.overCap && x.stoppedAt >= 0 && x.stoppedAt < PASSES.length).length,
   overCapAllPasses: H.filter((x) => x.overCap && x.stoppedAt === PASSES.length).length,
+  overCap25: H.filter((x) => x.overCap && exc(x) > 25).length, overCap50: H.filter((x) => x.overCap && exc(x) > 50).length,
+  overCap100: H.filter((x) => x.overCap && exc(x) > 100).length,
+  allOverCap25: allOver.filter((x) => exc(x) > 25).length, allOverCap50: allOver.filter((x) => exc(x) > 50).length,
+  allOverCap100: allOver.filter((x) => exc(x) > 100).length,
+  widestSpace: Math.max(...H.map((x) => (x.mode === "stretch" ? x.simple / space : 0))),
+  allWidestSpace: Math.max(...rows.filter((x) => x.width === undefined).map((x) => (x.mode === "stretch" ? x.simple / space : 0))),
   allOverCapShare: allOver.length / rows.filter((x) => x.width === undefined).length,
   allBelow08: rows.filter((x) => x.width === undefined && x.xScale < 0.8).length,
   allBelow09: rows.filter((x) => x.width === undefined && x.xScale < 0.9).length,

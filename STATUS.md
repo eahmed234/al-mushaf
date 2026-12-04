@@ -1247,11 +1247,15 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   readings 41.4% → 19.9%, below 0.8 291 → 19. Cost: lines with spaces over the cap 26.9% → 49.8% (Ḥafṣ), mostly by a few units
   (median over-cap space 2.14 × the natural one, cap 2 ×), but 134 lines more than 50 units past the cap, the widest 4.70 ×
   (p145:14). `spaceFloor` 50 and `silahPad` 60 unchanged. `npm test` 47, the rukūʿ on / off proof 0 failures. Old report
-  `build/justify_report_w15437.md`, sheets `build/justify_wide/`. **Proposal measured, not applied (Eisa's eye):**
-  DigitalKhatt's rule ends the whole stretch at the first kashida / alternate step that would overflow and gives the rest to
-  the spaces; skipping that step and carrying on brings Ḥafṣ's widest space from 4.70 × to 2.38 × and the lines more than 50
-  units past the cap from 134 to 0, scaled lines unchanged, about 17 ms a page for 7.5, with more kashidas on those lines
-  (`build/justify_wide/scratch_scripts/`). Not deployed.
+  `build/justify_report_w15437.md`, sheets `build/justify_wide/`. **Applied (Eisa, 2026-12-03; audited):** `skipOverflow`, a marked
+  DEVIATION on in `DEFAULT_JUSTIFY`, off in DigitalKhatt's fit: a kashida / alternate step that would overflow the line is
+  skipped and the stretch goes on with the remaining steps (DigitalKhatt ends the whole stretch there and gives the rest to
+  the spaces). Ḥafṣ: lines more than 25 / 50 / 100 units past the cap 932 / 134 / 46 → 31 / 0 / 0, the widest space 4.70 × →
+  2.38 ×; all readings 4,415 / 691 / 246 → 177 / 0 / 0; scaled lines unchanged. 8,526 of 38,679 lines change, every one a
+  line where a step overflowed; with the option off the default, and `--dk` always, are byte-identical to 599c56e on 2,646
+  views. Layout per Ḥafṣ page 7.4 → 17.0 ms cold, 1.6 → 4.2 ms warm (half of it shaping steps never seen). `npm test` 48.
+  Sheets `build/justify_skip/` (the loosest lines, and the lines with the most kashida steps: p191:14 23, p69:12 17 kashida
+  and 20 alternates): **Eisa's eye** on whether any is over-stretched. Not deployed.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 

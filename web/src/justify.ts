@@ -29,6 +29,8 @@
  *   space: to 25 units) that only DigitalKhatt's own engine runs, stock HarfBuzz ignores it (build/justify_options.md).
  * - ṣilah: `silahPad` (default 60) units more on the gap after a word ending in the small wāw / yāʾ (U+06E5/U+06E6),
  *   a spacing glyph with no side bearing, at every width.
+ * - stretch: `skipOverflow` (default on): a feature step that would overflow the line is skipped and the passes go
+ *   on, instead of ending step 2 there; the spaces take only what no step can fill.
  * - width (geometry, not a `JustifyOptions`): the default text block is DEFAULT_TEXT_WIDTH (16,500 font units), not
  *   DigitalKhatt's MADINA_TEXT_WIDTH (15,437.65): the same page with letters 6.4% smaller. DigitalKhatt's exact fit
  *   (DK_JUSTIFY) is drawn at its own width (`fitWidth`).
@@ -132,6 +134,19 @@ interface JustInfo {
   textLineWidth: number;
   layoutResults: LayoutResult[];
   width: (wordIndex: number, features: Map<number, Feat[]>) => number;
+  /** DEVIATION (stretch): a step that would overflow is skipped and the passes go on (JustifyOptions.skipOverflow). */
+  skipOverflow: boolean;
+  /** Steps skipped because they would overflow (skipOverflow only). */
+  skipped: number;
+  /** Steps kept, by the kind of the pass that made them. */
+  steps: { kashida: number; alternate: number };
+  /** The kind of the pass running. */
+  kind: "kashida" | "alternate";
+  /** skipOverflow only: per word, a count of the steps kept on it (its features change only then). */
+  wordVersion: number[];
+  /** skipOverflow only: the width increase of each step that overflowed, by step and word version. The same step
+   *  on an unchanged word gives the same width, so it is not shaped again while it would still overflow. */
+  overflowed: Map<string, number>;
 }
 interface AppliedFeature { feature: Feat; calcNewValue?: (prev: number | undefined, curr: number) => number }
 
@@ -184,7 +199,19 @@ function analyze(runs: readonly Run[], globalFeatures: FeatureRange[]): LineText
 
 // --- the passes (just.service.ts, unchanged in substance) ---------------------------------------
 
-function tryApplyFeatures(wordIndex: number, ji: JustInfo, newFeatures: Map<number, Feat[]>): Applied {
+/** skipOverflow only: a step known to overflow at the line's present width (see JustInfo.overflowed), or null. */
+function knownOverflow(ji: JustInfo, wordIndex: number, step: string): string | null {
+  if (!ji.skipOverflow) return null;
+  const key = `${step}|${wordIndex}|${ji.wordVersion[wordIndex]}`;
+  const d = ji.overflowed.get(key);
+  if (d !== undefined && ji.textLineWidth + d >= ji.desiredWidth) {
+    ji.skipped++;
+    return key;
+  }
+  return null;
+}
+
+function tryApplyFeatures(wordIndex: number, ji: JustInfo, newFeatures: Map<number, Feat[]>, step = ""): Applied {
   const layout = ji.layoutResults[wordIndex];
   const wordNewWidth = ji.width(wordIndex, newFeatures);
   const diff = wordNewWidth - layout.parWidth;
@@ -192,9 +219,17 @@ function tryApplyFeatures(wordIndex: number, ji: JustInfo, newFeatures: Map<numb
     ji.textLineWidth += diff;
     layout.parWidth = wordNewWidth;
     ji.fontFeatures = newFeatures;
+    ji.steps[ji.kind]++;
+    if (ji.skipOverflow) ji.wordVersion[wordIndex]++;
     return Applied.Positive;
   } else if (diff === 0) {
     return Applied.NoChange;
+  }
+  // DEVIATION (stretch): with skipOverflow the step is passed over like a forbidden one, and the passes go on
+  if (ji.skipOverflow) {
+    ji.skipped++;
+    ji.overflowed.set(`${step}|${wordIndex}|${ji.wordVersion[wordIndex]}`, diff);
+    return Applied.Forbidden;
   }
   return Applied.Overflow;
 }
@@ -210,8 +245,16 @@ function mergeFeatures(prev: Feat[] | undefined, add: AppliedFeature[]): Feat[] 
 }
 
 interface SubWordsMatch { subWordIndexes: number[]; matches: RegExpMatchArray[][] }
+/** Per word, its matches by rule set: a word's base letters do not change while its line is justified, and the
+ *  passes repeat rule sets (Beh, FinaAscendant, ... several times), so each set is matched once per word. */
+const subWordMatches = new WeakMap<WordInfo, Map<RegExp[], SubWordsMatch>>();
 function matchSubWords(w: WordInfo, exprs: RegExp[]): SubWordsMatch {
+  let byRes = subWordMatches.get(w);
+  if (!byRes) subWordMatches.set(w, (byRes = new Map()));
+  const hit = byRes.get(exprs);
+  if (hit) return hit;
   const result: SubWordsMatch = { subWordIndexes: [], matches: [] };
+  byRes.set(exprs, result);
   w.subwords.forEach((sub, subIndex) => {
     const ms: RegExpMatchArray[] = [];
     result.matches.push(ms);
@@ -233,6 +276,8 @@ function fathaAfter(li: LineTextInfo, index: number): number | undefined {
 }
 
 function applyKashida(li: LineTextInfo, ji: JustInfo, wordIndex: number, subWordIndex: number, firstSub: number, secondSub: number): Applied {
+  const step = `k${subWordIndex}.${firstSub}.${secondSub}`;
+  if (knownOverflow(ji, wordIndex, step)) return Applied.Forbidden;
   const wordInfo = li.wordInfos[wordIndex];
   const sub = wordInfo.subwords[subWordIndex];
   const firstMatchIndex = sub.baseIndexes[firstSub];
@@ -287,10 +332,12 @@ function applyKashida(li: LineTextInfo, ji: JustInfo, wordIndex: number, subWord
   secondNew.push({ name: "cv02", value: cv02Value });
   temp.set(firstIndexInLine, firstNew);
   temp.set(secondIndexInLine, secondNew);
-  return tryApplyFeatures(wordIndex, ji, temp);
+  return tryApplyFeatures(wordIndex, ji, temp, step);
 }
 
 function applyKaf(li: LineTextInfo, ji: JustInfo, wordIndex: number, subWordIndex: number, firstSub: number, secondSub: number): Applied {
+  const step = `f${subWordIndex}.${firstSub}.${secondSub}`;
+  if (knownOverflow(ji, wordIndex, step)) return Applied.Forbidden;
   const wordInfo = li.wordInfos[wordIndex];
   const sub = wordInfo.subwords[subWordIndex];
   const firstIndexInLine = wordInfo.startIndex + sub.baseIndexes[firstSub];
@@ -307,7 +354,7 @@ function applyKaf(li: LineTextInfo, ji: JustInfo, wordIndex: number, subWordInde
     const cv01Value = secondNew.find((a) => a.name === "cv01")?.value || 0;
     temp.set(fathaIndex, [{ name: "cv01", value: 1 + Math.floor(cv01Value / 3) }]);
   }
-  return tryApplyFeatures(wordIndex, ji, temp);
+  return tryApplyFeatures(wordIndex, ji, temp, step);
 }
 
 const KR = "بتثنيئ" + "جحخ" + "سش" + "صض" + "طظ" + "عغ" + "فق" + "م" + "ه";
@@ -373,6 +420,8 @@ function applyKashidasSubWords(li: LineTextInfo, ji: JustInfo, type: Stretch, nb
 }
 
 function applyAlternate(li: LineTextInfo, ji: JustInfo, wordIndex: number, indexInLine: number): Applied {
+  const step = `a${indexInLine}`;
+  if (knownOverflow(ji, wordIndex, step)) return Applied.Forbidden;
   const temp = new Map(ji.fontFeatures);
   const prev = temp.get(indexInLine);
   // as DigitalKhatt: a letter that already received a kashida (cv02) gets no alternate
@@ -384,7 +433,7 @@ function applyAlternate(li: LineTextInfo, ji: JustInfo, wordIndex: number, index
     const v = next.find((a) => a.name === "cv01")?.value || 0;
     temp.set(fathaIndex, [{ name: "cv01", value: 1 + Math.floor(v / 3) }]);
   }
-  return tryApplyFeatures(wordIndex, ji, temp);
+  return tryApplyFeatures(wordIndex, ji, temp, step);
 }
 
 const altRes = new Map<string, RegExp[]>();
@@ -432,6 +481,7 @@ function applyExperimentalJust(li: LineTextInfo, ji: JustInfo): number {
   // the first pass that overflows ends it (DigitalKhatt chains the passes with ||)
   for (let k = 0; k < PASSES.length; k++) {
     const [kind, arg, levels] = PASSES[k];
+    ji.kind = kind;
     const stop = kind === "kashida" ? applyKashidasSubWords(li, ji, STRETCH[arg], levels) : applyAlternatesSubWords(li, ji, arg, levels);
     if (stop) return k;
   }
@@ -453,6 +503,10 @@ export interface JustInfoOut {
   overCap: boolean;
   /** Step 2 ended at this pass (index into PASSES) by overflow; PASSES.length when every pass ran. */
   stoppedAt: number;
+  /** DEVIATION (stretch), present only with skipOverflow: steps skipped because they would overflow, and steps kept
+   *  by kind (a kashida step is one cv02/cv03 level on a letter pair, an alternate step one cv01 level). */
+  skipped?: number;
+  steps?: { kashida: number; alternate: number };
   xScale: number;
   /** Per feature tag: the highest value applied on the line. */
   features: Record<string, number>;
@@ -486,11 +540,18 @@ export interface JustifyOptions {
    * bearing they sit a bare space from the next word. Applied at every width (natural, stretched, tightened).
    */
   silahPad?: number;
+  /**
+   * DEVIATION (stretch): a kashida or alternate step that would take the line past its target is skipped, and the
+   * passes go on with the remaining steps, in DigitalKhatt's order, instead of ending the whole stretch there. The
+   * spaces take only what no step can fill. Off: DigitalKhatt (the first such step ends step 2, and a too-wide step
+   * early in the order, such as a kāf's, leaves the rest to the spaces: Ḥafṣ p145:14 at 4.7× the natural space).
+   */
+  skipOverflow?: boolean;
 }
 
 /** The fit this renderer uses by default: DigitalKhatt's, plus the DEVIATIONs above that keep the page's
  *  proportions (decided values; build/justify_options.md has the measurements). */
-export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = { spaceFloor: 50, silahPad: 60 };
+export const DEFAULT_JUSTIFY: Readonly<JustifyOptions> = { spaceFloor: 50, silahPad: 60, skipOverflow: true };
 /** DigitalKhatt's fit exactly as ported (no space tightening, no shrink feature, no ṣilah pad). */
 export const DK_JUSTIFY: Readonly<JustifyOptions> = {};
 
@@ -560,6 +621,24 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     const dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
     return { fs, ...pieces(shaper, run.text, fs.length ? fs : undefined, DOT, dot) };
   };
+  /** A word's advance under the features: `shape`'s, without building its pieces when the word has no standalone-dot
+   *  letter and its shaping no tatweel glyph (then `pieces`' advance is the shaped advance exactly). */
+  const tatweel = shaper.glyphOf(0x0640);
+  const wordWidth = (w: number, feats: Map<number, Feat[]> | null) => {
+    const run = runs[w], dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
+    if (dot?.length) return shape(w, feats).advance;
+    const wi = li.wordInfos[w];
+    const fs: FeatureRange[] = [...globalFeatures, ...(wordFeatures.get(w) ?? [])];
+    if (feats) {
+      for (let i = wi.startIndex; i <= wi.endIndex; i++) {
+        for (const f of feats.get(i) ?? []) fs.push({ tag: f.name, value: f.value, start: i - wi.startIndex, end: i - wi.startIndex + 1 });
+      }
+    }
+    const sh = shaper.shapeWord(run.text, fs.length ? fs : undefined);
+    // `pieces` turns any tatweel glyph into a dot slot of its own width: measure those words through it
+    if (sh.glyphs.some((g) => g.g === tatweel)) return shape(w, feats).advance;
+    return sh.advance;
+  };
   const layoutResults: LayoutResult[] = runs.map((r, w) => ({
     parWidth: globalFeatures.length ? shape(w, null).advance : r.advance, appliedKashidas: new Map(),
   }));
@@ -605,9 +684,12 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
     if (desiredWidth > currentLineWidth && !out.shrinkWords) {
       const ji: JustInfo = {
         textLineWidth: currentLineWidth, fontFeatures, layoutResults, desiredWidth,
-        width: (w, feats) => shape(w, feats).advance,
+        width: (w, feats) => wordWidth(w, feats),
+        skipOverflow: !!opt.skipOverflow, skipped: 0, steps: { kashida: 0, alternate: 0 }, kind: "kashida",
+        wordVersion: runs.map(() => 0), overflowed: new Map(),
       };
       out.stoppedAt = applyExperimentalJust(li, ji);
+      if (opt.skipOverflow) { out.skipped = ji.skipped; out.steps = ji.steps; }
       currentLineWidth = ji.textLineWidth;
       fontFeatures = ji.fontFeatures;
     }

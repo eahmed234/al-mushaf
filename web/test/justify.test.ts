@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 
@@ -214,4 +214,39 @@ test("default fit: tightened gaps keep the ink clearance; the ṣilah pad is on 
   }
   assert.ok(tightened > 0);
   t.diagnostic(`${tightened} lines tightened, ${padded} ṣilah gaps checked`);
+});
+
+test("skipOverflow: a step that would overflow is skipped and the passes go on; a line with no such step is unchanged", (t) => {
+  assert.equal(DEFAULT_JUSTIFY.skipOverflow, true);
+  assert.equal(DK_JUSTIFY.skipOverflow, undefined);
+  const space = shaper.shapeWord(" ").advance;
+  const off: JustifyOptions = { ...DEFAULT_JUSTIFY, skipOverflow: false };
+  const fitLineOf = (v: PageView, l: Text, o: JustifyOptions) => {
+    const runs = lineRuns(shaper, l);
+    return justify(runs, { shaper, space, target: DEFAULT_TEXT_WIDTH * (l.width ?? 1), naturalWidth: naturalWidth(runs, space), centred: l.width !== undefined, type: "text", page: v.page, line: l }, o);
+  };
+  // Ḥafṣ p145:14: a kāf step too wide for the line ended DigitalKhatt's stretch at pass 6, 269.75 units a space past
+  // the cap; with the remaining steps tried, 22.75 (build/justify_wide/README.md: 4.70x → 2.23x the natural space)
+  const v145 = loadView("hafs", 145), l14 = v145.lines.find((l): l is Text => l.type === "text" && l.n === 14)!;
+  const before = fitLineOf(v145, l14, off), after = fitLineOf(v145, l14, DEFAULT_JUSTIFY);
+  assert.ok(before.just.stoppedAt >= 0 && before.just.stoppedAt < PASSES.length);
+  assert.ok(Math.abs(before.just.simpleSpacing - space - before.just.capSimple - 269.75) < 1e-6);
+  assert.ok(after.just.simpleSpacing - space - after.just.capSimple <= 22.75 + 1e-6, `p145:14 ${after.just.simpleSpacing}`);
+  assert.ok(after.just.skipped! > 0);
+  // on the sample: a line whose passes never overflowed is drawn exactly as before; every changed line had one
+  let same = 0, changed = 0;
+  for (const v of views) for (const l of v.lines) {
+    if (l.type !== "text" || !l.items.length) continue;
+    const a = fitLineOf(v, l, off), b = fitLineOf(v, l, DEFAULT_JUSTIFY);
+    const draw = (f: typeof a) => JSON.stringify([f.runs.map((r) => [r.text, r.advance, r.pieces, r.features]), f.gaps, f.start, f.xScale]);
+    const overflowed = a.just.stoppedAt >= 0 && a.just.stoppedAt < PASSES.length;
+    if (draw(a) === draw(b)) same++;
+    else {
+      changed++;
+      assert.ok(overflowed, `${v.rawi} p${v.page}:${l.n} changed with no overflowing step`);
+    }
+    if (!overflowed) assert.equal(draw(b), draw(a), `${v.rawi} p${v.page}:${l.n}`);
+  }
+  assert.ok(changed > 0);
+  t.diagnostic(`${changed} sample lines changed, ${same} the same`);
 });

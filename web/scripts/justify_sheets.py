@@ -17,6 +17,10 @@ and build/justify_report.json:
     ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide hafs:3 warsh:19 ...
     ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide-lines hafs:145:14 ...
 
+Skipping the steps that would overflow (`skipOverflow`, build/justify_skip/): the default fit with it off (599c56e's
+default, `--fit '{"spaceFloor":50,"silahPad":60}'`, byte-identical on every exported view) beside the default, labelled
+from build/justify_skip/report_599c56e.json and build/justify_report.json: `--skip hafs:145 ...`, `--skip-lines hafs:145:14 ...`.
+
 Ours comes from `npm run render` (justified, 1040 px page, pymupdf at 1.5x), cropped to its 15 line boxes. KFGQPC's
 is page N of sources/kfgqpc/official/UthmanicHafs_v2-0.zip (uthmanic_hafs_v2-0.pdf), cropped to its text; its rows
 are numbered on its fixed row grid (K_ROW0, K_PITCH, measured from the PDF's text spans). Both are scaled to one height.
@@ -167,7 +171,7 @@ def lines(args):
         pg.draw_rect(pg.rect, color=None, fill=(1, 1, 1))
         y = 4
         for (f, label), h in zip(parts, hs):
-            pg.insert_text((10, y + 22), label, fontsize=20, color=(0.55, 0, 0))
+            pg.insert_text((10, y + 22), label, fontsize=18, color=(0.55, 0, 0))
             y += 30
             pg.insert_image(pymupdf.Rect(10, y, 10 + W, y + h), filename=str(f))
             pg.draw_line((10, y + h + 2), (10 + W, y + h + 2), color=(0.8, 0.8, 0.8))
@@ -203,6 +207,17 @@ def page_widths(args):
 
 WIDE_OUT = ROOT / "build/justify_wide"
 OLD_TW = ["--text-width", repr(DK_TEXT_WIDTH)]
+SKIP_OUT = ROOT / "build/justify_skip"
+NO_SKIP = ["--fit", '{"spaceFloor":50,"silahPad":60}']
+
+
+def _cmp(kind):
+    """(out dir, [(tag, render args, report, label)] old then new) for a comparison."""
+    if kind == "skip":
+        return SKIP_OUT, [("noskip", NO_SKIP, _report(SKIP_OUT / "report_599c56e.json"), "599c56e default (passes end at the first overflowing step)"),
+                          ("skip", [], _report(ROOT / "build/justify_report.json"), "new default (a step that would overflow is skipped)")]
+    return WIDE_OUT, [("old", OLD_TW, _report(WIDE_OUT / "report_old_default_w15437.json"), "old default: 15,437.65 units (DigitalKhatt's width)"),
+                      ("new", [], _report(ROOT / "build/justify_report.json"), "new default: 16,500 units (letters 6.4% smaller)")]
 
 
 def _page_stats(rep, rawi, n):
@@ -213,17 +228,16 @@ def _page_stats(rep, rawi, n):
             f", {len(over)} over the space cap" + (f" (widest {max(over):.2f}x)" if over else ""))
 
 
-def wide(args):
-    """Each page under the old default (15,437.65 units) beside the new (16,500), whole pages, marks drawn."""
-    WIDE_OUT.mkdir(parents=True, exist_ok=True)
+def wide(args, kind="wide"):
+    """Each page under the old default beside the new (`_cmp`), whole pages, marks drawn."""
+    out_dir, fits = _cmp(kind)
+    out_dir.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="justify_wide_"))
-    old, new = _report(WIDE_OUT / "report_old_default_w15437.json"), _report(ROOT / "build/justify_report.json")
     for a in args:
         rawi, n = a.split(":")
         n = int(n)
         imgs = []
-        for tag, extra, rep, what in (("old", OLD_TW, old, "old default: 15,437.65 units (DigitalKhatt's width)"),
-                                      ("new", [], new, "new default: 16,500 units (letters 6.4% smaller)")):
+        for tag, extra, rep, what in fits:
             png = tmp / f"{rawi}_{n}_{tag}.png"
             svg = tmp / f"{rawi}_{n}_{tag}.svg"
             subprocess.run(["npm", "run", "-s", "render", "--", "--rawi", rawi, "--page", str(n), "--out", str(svg), "--png", *extra],
@@ -239,20 +253,21 @@ def wide(args):
             pg.insert_text((x, 30), label, fontsize=26, color=(0.55, 0, 0))
             pg.insert_text((x, 62), stats, fontsize=22, color=(0.3, 0.3, 0.3))
             pg.insert_image(pymupdf.Rect(x, 70, x + w0.width, 70 + w0.height), filename=str(f))
-        out = WIDE_OUT / f"page_{rawi}_p{n:03d}.png"
+        out = out_dir / f"page_{rawi}_p{n:03d}.png"
         pg.get_pixmap(matrix=pymupdf.Matrix(0.6, 0.6)).save(out)
         print(out)
 
 
-def wide_lines(args):
-    """Each line as KFGQPC's row (Ḥafṣ's text, pages 3-604), the old default and the new, stacked; and all in one."""
-    WIDE_OUT.mkdir(parents=True, exist_ok=True)
+def wide_lines(args, kind="wide", stack="lines_widest.png"):
+    """Each line as KFGQPC's row (Ḥafṣ's text, pages 3-604), the old default and the new (`_cmp`), stacked; and all
+    in one (`stack`)."""
+    out_dir, fits = _cmp(kind)
+    out_dir.mkdir(parents=True, exist_ok=True)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="justify_wide_lines_"))
     with zipfile.ZipFile(ZIP) as z:
         pdf = tmp / "kfgqpc.pdf"
         pdf.write_bytes(z.read(MEMBER))
     kd = pymupdf.open(pdf)
-    old, new = _report(WIDE_OUT / "report_old_default_w15437.json"), _report(ROOT / "build/justify_report.json")
     lh = LINE_UNITS * (PAGE_PX - 40) / DK_TEXT_WIDTH * 1.5
     W = 1560
     made = []
@@ -268,7 +283,7 @@ def wide_lines(args):
             f = tmp / f"k_{n}_{ln}.png"
             kp.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=clip).save(f)
             parts.append((f, f"KFGQPC Uthmanic Hafs v2.0 PDF, p{n} row {ln} (a typeset edition, not the print)"))
-        for tag, extra, rep, what in (("old", OLD_TW, old, "old default, 15,437.65 units"), ("new", [], new, "new default, 16,500 units")):
+        for tag, extra, rep, what in fits:
             png = _render(rawi, n, tag, extra, tmp)
             op = pymupdf.Pixmap(str(png))
             y0 = TOP * 1.5 + (ln - 1) * lh
@@ -280,20 +295,21 @@ def wide_lines(args):
             x = rep[(rawi, n, ln)]
             sp = x["simple"] * x["xScale"] / 100
             feats = " ".join(f"{k}={v}" for k, v in sorted(x["features"].items())) or "none"
+            steps = f", kept {x['steps']['kashida']} kashida / {x['steps']['alternate']} alt." if x.get('steps') else ""
             parts.append((f, f"{what}: {rawi} p{n}:{ln}, xScale {x['xScale']:.3f}, plain space {sp:.2f}x"
-                             f"{' (over the cap)' if x['overCap'] else ''}, features {feats}"))
+                             f"{' (over the cap)' if x['overCap'] else ''}, features {feats}{steps}"))
         doc = pymupdf.open()
         hs = [pymupdf.Pixmap(str(f)).height * (W / pymupdf.Pixmap(str(f)).width) for f, _ in parts]
         pg = doc.new_page(width=W + 20, height=sum(hs) + 34 * len(parts) + 10)
         pg.draw_rect(pg.rect, color=None, fill=(1, 1, 1))
         y = 4
         for (f, label), h in zip(parts, hs):
-            pg.insert_text((10, y + 22), label, fontsize=20, color=(0.55, 0, 0))
+            pg.insert_text((10, y + 22), label, fontsize=18, color=(0.55, 0, 0))
             y += 30
             pg.insert_image(pymupdf.Rect(10, y, 10 + W, y + h), filename=str(f))
             pg.draw_line((10, y + h + 2), (10 + W, y + h + 2), color=(0.8, 0.8, 0.8))
             y += h + 4
-        out = WIDE_OUT / f"line_{rawi}_p{n:03d}_{ln:02d}.png"
+        out = out_dir / f"line_{rawi}_p{n:03d}_{ln:02d}.png"
         pg.get_pixmap(matrix=pymupdf.Matrix(0.75, 0.75)).save(out)
         made.append(out)
         print(out)
@@ -306,7 +322,7 @@ def wide_lines(args):
         for m, p in zip(made, pix):
             pg.insert_image(pymupdf.Rect(0, y, p.width, y + p.height), filename=str(m))
             y += p.height + 8
-        out = WIDE_OUT / "lines_widest.png"
+        out = out_dir / stack
         pg.get_pixmap(matrix=pymupdf.Matrix(1, 1)).save(out)
         print(out)
 
@@ -320,5 +336,11 @@ if __name__ == "__main__":
         wide(sys.argv[2:])
     elif sys.argv[1:2] == ["--wide-lines"]:
         wide_lines(sys.argv[2:])
+    elif sys.argv[1:2] == ["--skip"]:
+        wide(sys.argv[2:], "skip")
+    elif sys.argv[1:2] == ["--skip-lines"]:
+        wide_lines(sys.argv[2:], "skip", "lines_loosest.png")
+    elif sys.argv[1:2] == ["--skip-kashida"]:
+        wide_lines(sys.argv[2:], "skip", "lines_most_kashida.png")
     else:
         main(sys.argv[1:])
