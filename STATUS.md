@@ -37,7 +37,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 - **Bars and key** (Eisa, 2026-12-04, "the underlines and keys overlap horribly"): no text under a word (colour only;
   names in the legend, word card, tooltip), bars inset so neighbours stand apart, the legend measured and wrapped
   (HTML under the page in the demo). Overlaps over all packs, twenty ruwāt, default / worst-case choice: 3,384 / 5,290
-  → 0 / 0 (`node web/scripts/mark_overlaps.ts`); sheets `build/print_sheets/bars/`. Uncommitted, not deployed.
+  → 0 / 0 (`node web/scripts/mark_overlaps.ts`); sheets `build/print_sheets/bars/`. Committed (948c203) and deployed 2026-12-04.
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
