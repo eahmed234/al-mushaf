@@ -1196,6 +1196,11 @@ Its own line of sessions (orchestrated apart from the farsh batches); touches on
   style code, layer 4); `farsh_feature` (ishmām, ikhtilās) has no label in the catalogue, the word card shows the id;
   `hamz_mufrad_listed`, `naql_word`, `silah_ha_listed` carry their sibling's sublabel, `imala_listed`, `ya_zaida_listed`,
   `waqf` none. Not deployed.
+- **Rukūʿ signs (Eisa, 2026-12-03: to implement):** the 13-line Waterval edition's rukūʿ system, which differs from the
+  common one. An edition mark set like the pause signs (docs/04 §1): a data file of places keyed by spine word id with its
+  source, a field in the page view, a margin sign. **Blocked on a source:** nothing on disk has rukūʿ places (`sources/`
+  holds KFGQPC, DigitalKhatt and the spine only); the places are not written from memory. After layer 4, which builds the
+  ḥizb / sajdah mechanism this would reuse.
 - **Next:** feedback from the deployed MVP; ṣilah-wāw spacing and less scaling (text width, shrink features); marks design (docs/04 §2);
   the reading-pack spike (static per-rāwī data so the client needs no Python); mobile shells.
 
