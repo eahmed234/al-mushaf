@@ -1,0 +1,191 @@
+# Checks: how correctness is established
+
+What the tests and checks compare, what each needs, and which to run before you finish a change. For how the data is
+made, see [extraction.md](extraction.md); for the data files, [data.md](data.md); for terms, [glossary.md](glossary.md).
+
+Nothing in `data/` is trusted because a model wrote it. A reading counts as right when the book page says so (a cite in
+the data) and the independent sources agree, or when the difference is read on its page and recorded with a reason.
+
+## 1. Tests
+
+### The suite
+
+```bash
+python3 tools/test.py                     # every tests/test_*.py, one process per module, across the cores (run before finishing)
+python3 tools/test.py -j 4                # at most 4 processes (default: the CPU count)
+python3 tools/test.py test_api test_farsh # only these modules
+python3 tools/test.py -k engine_gaps      # only modules whose name contains it (repeatable)
+python3 tools/test.py --changed           # only the modules the changed files reach (between edits)
+python3 tools/test.py --changed --dry     # what --changed would run, and why; runs nothing
+python3 tools/test.py --isolated          # each module in a fresh interpreter instead of forked from the runner
+python3 -m unittest                       # the same tests in one process (slower)
+python3 -m unittest tests.test_data tests.test_engine   # one or two modules alone
+```
+
+`tools/test.py` reads the Ḥafṣ spine once and forks each module's process from there. It prints one line per module
+(tests, seconds, OK/FAILED), the output of any failed module, and a total; exit status 1 if anything failed.
+
+`--changed` maps each file `git status` shows (changed or untracked, against `HEAD`) to the test modules that import
+it, through local imports too. A test module maps to itself. Docs, `build/`, the README and `STATUS.md` map to none.
+Anything under `data/`, `sources/` or `tools/`, a test helper, or a Python file no test imports runs everything.
+`--changed` is for between edits; the full run is what you run before finishing.
+
+### What skips (`tests/needs.py`)
+
+| Decorator | Needs | Set up with | Without it |
+| --- | --- | --- | --- |
+| `needs.sources` | `sources/spine/hafs.jsonl` and `sources/kfgqpc/` | `python3 -I tools/fetch_sources.py`, `python3 tools/build_spine.py` | most engine, KFGQPC, farsh and render tests skip |
+| `needs.books` | `books/budur.txt` | `python3 -I tools/fetch_books.py` | tests that read book pages skip (coverage, placement, al-Budūr lookups …) |
+| `needs.futuh` | the spine and al-Futūḥ's rows `../mushaf/out/vol1.jsonl` … `vol6.jsonl` | the sibling repo `../mushaf`, `./rebuild.sh` there | al-Futūḥ tests skip (`test_futuh*`, footnote pilot, waqf) |
+
+`tests/test_page.py`'s glyph tests also skip without `../mushaf/.venv` (uharfbuzz, pymupdf). A run with skips is not a
+full run: say so when you report it.
+
+### The planted-error twin
+
+Every check has a twin test that plants an error and asserts the check catches it: a missing rāwī, a missing cite, an
+unknown wajh, a missing constraint, a rule planted out, a changed word, a shuffled list (`test_planted_*` in
+`tests/test_data.py`, `tests/test_engine.py`; `tests/test_engine_gaps_*.py` run the KFGQPC check with each rule in
+place and planted out). A check that has never failed on bad input may be passing for the wrong reason. When you add a
+check, add its twin. `tests/shared.py` caches results only while no `mock.patch` is active, so a planted run always
+recomputes.
+
+### The web tests
+
+```bash
+cd web && npm test          # node --test test/ (the client: layout, justification, packs, labels, rukūʿ …)
+cd web && npm run typecheck # tsc --noEmit
+```
+
+Some web tests skip when a measured file is missing (for example `layout.test.ts` without
+`build/render_slice/measures_p019.json`, written by `render.slice`). The Node version needed to run `.ts` tests directly is not verified here.
+
+## 2. The checks
+
+Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
+subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
+"Inputs" beyond `data/` and the code: `S` = `sources/` (spine, KFGQPC), `B` = `books/`, `M` = `../mushaf` (al-Futūḥ's
+rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
+
+### `checks/`
+
+| Command | Compares | Inputs | Status |
+| --- | --- | --- | --- |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--farsh books\|budur] [--show N] [--jobs N] [--no-cache]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
+| `python3 -m checks.api --quick` | the same for warsh, sūrah 3 (seconds) | S | between edits |
+| `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference: uṣūl-only (the engine's or a table's debt) or farsh-like; groups by cause; default all 114 | S | gate (the freeze, on the batch's sūrahs) |
+| `python3 -m checks.usul_listed [--table T …] [--out build/usul_listed]` | every listed entry of `data/usul` with places, read through the API: applied, other, not read, misanchored …; exit 1 when an entry is not applied | S | gate after any change to `data/usul` or the engine |
+| `python3 -m checks.farsh --books --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). Without `--books`: `data/farsh` (al-Budūr); `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | gate (inside `pipeline.gate`) |
+| `python3 -m checks.budur_lookup --surah N … [--places S:A:W …] [--hits] [--packet] [--sort] [--label L]` | finds al-Budūr's sentences for places the books and al-Futūḥ do not settle; `--packet` writes the reader's packet, `--sort` sorts the verdicts. No model call | B, M, O | gate (`batch --after`) |
+| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's eight prints; `build/counts.md` | S | occasional (counts or spine change) |
+| `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | occasional (spine change) |
+| `python3 -m checks.mudgham [--show N]` | al-Sūsī's idghām kabīr places in the engine against al-Budūr's per-rubʿ lists, whole Qurʾān; `build/mudgham_check.md` | S, B | occasional (idghām change) |
+| `python3 -m checks.kfgqpc [--show N]` | the spike's generator against KFGQPC on 1:1-2:20; also the alignment and normalising helpers `checks.api` uses | S (M for the CLI: not verified) | legacy CLI; live library |
+| `python3 -m checks.waqf [--show N] [--rawi R]` | `mushaf_data.waqf` against every waqf form al-Futūḥ prints for Ḥamzah's ruwāt and Hishām (docstring names it `checks.waqf_check`: stale) | S, M | occasional (waqf change) |
+| `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
+| `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot and the gate) |
+| `python3 -m checks.futuh.farsh_text [--surah N …] [--rawi R] [--show N]` | the written option text against the forms al-Futūḥ's rows print for each rāwī (uṣūl folded); the only check for the twelve ruwāt KFGQPC lacks; `strict_same` is used by `usul_debt` | S, M | occasional |
+| `python3 -m checks.futuh.readings --upto A [--test A-B] [--book] [--vs-rows] [--show]` | every row/rāwī pair of al-Futūḥ's 1:1-2:20 reproduced by the engine (`--book`: from `data/profiles.yaml`) | S, M | occasional (the row test) |
+| `python3 -m checks.futuh.fill_check --surah N … [--futuh] [--out FILE]` | the filler against the books' farsh text (1-6), or al-Futūḥ alone (7-); `build/fill_check.json` | S, M | frozen (with `fill`) |
+| `python3 -m checks.futuh.fill --surah N [--show N]` | fills al-Futūḥ's jamʿ rows with the ruwāt the engine places in them | S, M | frozen (library still imported by the pilot and `fill_check`) |
+| `python3 -m checks.futuh.farsh_futuh --surah N … [--write]` | farsh from al-Futūḥ alone; `--write` made `data/farsh_futuh/` (deleted) | S, M | frozen: never `--write` on new sūrahs |
+| `python3 -m checks.futuh.rows [--show]` | loads al-Futūḥ's rows for the spike passage, rebuilds elided rows; `build/rows.jsonl` | M | live library; CLI legacy |
+| `python3 -m checks.futuh.learn [--upto A] [--show]` | profiles learned from rows (the spike's first approach). Docstring says `checks.profile`: stale | M | legacy (library of `readings`) |
+| `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy (library of `readings`) |
+| `checks/sheets/review_profiles.py` | the profile review sheet; its template and page images are reused by the `pipeline/` sheets | M, E2 | live library; CLIs legacy |
+| `checks/sheets/render.py` | a small HarfBuzz preview renderer | E2 | live library (`render/page.py`, `render/slice.py`, `tests/test_page.py`) |
+
+### Checks outside `checks/`
+
+| Command | Compares | Inputs | Status |
+| --- | --- | --- | --- |
+| `python3 -m pipeline.coverage [--book wafi idah] [--pages A-B] [--rows farsh\|rules] [--out FILE]` | every matn verse and reading statement of the books' chapters with no kept row; reads `data/coverage_explained.yaml` | B, O | gate |
+| `python3 -m pipeline.gate --surah N …` | the pre-writer gate (extraction.md §2) | S, B, M, O | gate |
+| `python3 -m pipeline.usul_freeze`, `pipeline.usul_guard frozen\|usul\|farsh` | frozen files; words of the frozen sūrahs; `data/usul` entries; farsh against uṣūl (extraction.md §3) | S | gate |
+| `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | gate |
+| `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups | O | gate |
+| `python3 -m pipeline.farsh_books validate DIR` | rows: quote on the page, known ruwāt, fields | B, O | gate |
+| `python3 -m mushaf_data.occurrences` | al-Budūr's imālah lists against the detectors | S, B | occasional |
+| `python3 -m mushaf_data.profiles` | the profile table, expanded and validated | — | occasional |
+| `python3 -m render.ruku check` | the committed rukūʿ data against the print's own counts and numbering | S | occasional |
+| `python3 tools/golden.py take` / `compare` | engine output and check output, byte for byte, before and after a refactor | S, M | gate for refactors meant to change nothing |
+
+### Where the headline numbers print
+
+Do not copy numbers into docs; run the command.
+
+| Number | Printed by |
+| --- | --- |
+| KFGQPC agreement, explained and open | `checks.api`: lines `total: …`, `of the N that differ: explained … open …` |
+| Guard 4 (small wāw / yāʾ) | `checks.api`: line `small wāw / yāʾ …` (must be 0) |
+| Uṣūl debt | `checks.usul_debt`: counts at the top of `build/usul_debt.md` |
+| Listed entries not read | `checks.usul_listed`: `build/usul_listed.md` |
+| Coverage, open items | `pipeline.coverage`: the summary line ends with explained / open |
+| A batch's state | `build/batch_<label>.md` |
+| Test count | `python3 tools/test.py`: the total line |
+
+## 3. The explained registers
+
+A difference a check finds is **open** until someone reads it on its page and decides. It then becomes one of:
+
+| Finding | Goes to |
+| --- | --- |
+| an error in a farsh row or text | a fix in `pipeline/out/` or the `farsh_books.py` tables, rebuilt (extraction.md §2) |
+| an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); fixed only in an audited thaw (extraction.md §3) |
+| not an error: the print's convention, or a limit of the check | an entry in an explained register, with a cite and a reason |
+
+| Register | Read by | Entry | Rule |
+| --- | --- | --- | --- |
+| `data/kfgqpc_explained.yaml` | `checks.api` (and `usul_debt`, the freeze) | a group: `id`, `reason`, `cite`, `words` (a count), `ruwat` (rāwī → slots) | a (rāwī, slot) is explained only if listed; there are no patterns, so a new word stays open. A batch adds an entry only for a print convention. |
+| `data/coverage_explained.yaml` | `pipeline.coverage` | `book`, `rows` (farsh \| rules), `kind` (unit \| statement \| unplaced), `page`, `verse`, `at`, `n`, `reason` | the item was read on its page and needs no row (an introduction, a rule a table already carries, a row in the next unit …) |
+| `data/farsh_usul_explained.yaml` | guard 3, the freeze | `slot`, `rāwī`, `kind`, `cite`, `why` (from `pipeline/usul_guard.py`) | the file does not exist yet; findings read and found right would go here |
+| `data/usul_problems.yaml` | the freeze | see extraction.md §3 | `open`/`ruled` entries cover their (rāwī, slot) pairs so the batch can go on; it is a list of known problems, not of explanations |
+
+Rules:
+
+1. Never add an explained entry to make a number go down. The entry must name a page or a print and say why.
+2. Explained registers are not frozen: an entry there hides a difference from every check, so the auditor reviews each
+   new one.
+3. No book text in a register: page, verse number and an English reason only.
+4. When a fix makes an explained difference agree, remove the entry.
+
+## 4. What to run before finishing a change
+
+`python3 -m checks.api --quick` and `python3 tools/test.py --changed` are for between edits. Before you finish:
+
+| Change | Run | Also |
+| --- | --- | --- |
+| Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
+| Farsh data (`data/farsh_books`, `data/farsh_text`, rows, `farsh_books.py` tables) | the batch's half that covers it (`pipeline.batch --surah … [--after]`), then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah |
+| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
+| An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
+| Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
+| A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
+| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a sheet with the print beside the output |
+
+A run cut short, or with skips from missing inputs, is reported as such, with what did not run.
+
+## 5. The second environment
+
+Plain `python3` (3.12, PyYAML) runs the engine, the tests and almost every check. Some commands need packages that
+live in the sibling extractor's virtualenv, `../mushaf/.venv` (pymupdf for PDF pages, uharfbuzz for shaping, Pillow
+for images), and some import modules from `../mushaf` itself. Run those as:
+
+```bash
+PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m <module> …
+```
+
+`.` puts this repo on the path; `../mushaf` makes al-Futūḥ's reader lexicon importable.
+
+| Command | Why |
+| --- | --- |
+| `pipeline.sheet`, `pipeline.rules_sheet`, `pipeline.unified_sheet`, `pipeline.farsh_text_sheet` | page images (pymupdf) beside the rows |
+| `pipeline.ruku13_prep`, `pipeline.ruku13_sheet` | scan images (Pillow) |
+| `checks.sheets.review_profiles`, `checks.sheets.render` | pymupdf and uharfbuzz |
+| `tools/book.py SLUG --pdf PAGE OUT.png` | pymupdf |
+| `render.page … --shape-dump`, `render.slice`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
+| `render.pack build` / `prove` / `vectors` | its docstring runs it in this environment; which package it needs is not verified |
+| `tests/test_page.py` glyph tests | skip unless the environment is there |
+
+The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
+(built there by `./rebuild.sh`) but run under plain `python3`: they add `../mushaf` to the path themselves.

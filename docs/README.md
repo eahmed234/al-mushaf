@@ -1,0 +1,43 @@
+# Documentation
+
+Start with the [README](../README.md), then [architecture.md](architecture.md).
+
+## Current reference
+
+| Doc | Read it when you want to |
+| --- | --- |
+| [architecture.md](architecture.md) | see how the folders fit together and what the web render depends on |
+| [api.md](api.md) | call the engine: `Mushaf.read()`, choices, rules, refs, rāwī ids |
+| [data.md](data.md) | read or edit a file under `data/`: the schema of each |
+| [render.md](render.md) | build or change the page render: page view, reading packs, the web client |
+| [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
+| [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
+| [decisions.md](decisions.md) | know the standing decisions, by topic |
+| [glossary.md](glossary.md) | look up a term |
+| [../STATUS.md](../STATUS.md) | know where the work stands today and what is next |
+
+## History
+
+Kept as written at the time. Numbers and plans in them are superseded by the documents above.
+
+| Doc | About |
+| --- | --- |
+| [history-2026-12.md](history-2026-12.md) | the session log up to 2026-12-04 (the old STATUS.md, whole) |
+| [history.md](history.md) | the logs of 2026-11-24 to 2026-11-28: the spike, milestones 0-4, sūrahs 1-6 |
+| [01-landscape-and-postmortem.md](01-landscape-and-postmortem.md) | other projects in the field; why the earlier attempt (mushaflab) stalled |
+| [02-spike-reading-model.md](02-spike-reading-model.md) | the data-model spike's plan and day-by-day results |
+| [03-usul-sources.md](03-usul-sources.md) | the uṣūl books and the checking sources, as first surveyed |
+| [04-scope-decisions.md](04-scope-decisions.md) | early scope decisions: waqf marks, marking without colour, ḥadhf and ziyādah |
+| [05-data-layer-plan.md](05-data-layer-plan.md) | the first plan for the data layer (the farsh route changed on 2026-12-01) |
+| [06-api-spike.md](06-api-spike.md) | the first cut of the API and what it found |
+| [../spike/REPORT.md](../spike/REPORT.md) | the spike's report |
+
+The numbered files stay where they are because code comments cite them by path.
+
+## Keeping this readable
+
+- `STATUS.md` is replaced, not appended to. A finished milestone gets a dated entry in the
+  current history file; a decision goes in `decisions.md`.
+- A reference doc describes how things are. If a change makes one wrong, fix the doc in the same
+  commit.
+- No book text here either: cite the page.

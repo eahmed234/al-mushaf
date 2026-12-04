@@ -1,0 +1,475 @@
+# Rendering: from the engine to the screen
+
+How a page of one [riwāyah](glossary.md) gets from `Mushaf.read()` ([api.md](api.md)) to pixels in the browser, which
+files take part, and the formats on the way. Everything here is checked against the code as of 2026-12-04. Field
+tables for the committed layout data are in [data.md](data.md).
+
+Two rules hold on the whole path:
+
+- **The renderer knows no [qirāʾāt](glossary.md) rule.** Python reshapes engine output into plain JSON at build time.
+  The browser only looks things up, shapes, lays out and paints.
+- **No book text is published.** Cites reach the site as book and page only (see [What is never published](#what-is-never-published)).
+
+## 1. The path
+
+```
+Mushaf.read(rawi, ref, choice, marks=True)            mushaf_data/api.py (the engine)
+        │
+        ▼
+render/page.py  view() / page_view()                  page view, schema 4
+   ├─ render/lines.py      ← data/layout/madinah15.json      line breaks (spine word ids)
+   ├─ render/numbering.py  ← data/layout/numbering.yaml      āyah ends and numbers per rāwī
+   │                         + data/counts.yaml
+   ├─ render/marks.py      ← data/layout/signs.json          ḥizb, sajdah, overline places per print
+   └─ render/ruku_marks.py ← data/layout/ruku_indopak13.json rukūʿ mark set (same for every rāwī)
+        │
+        ├──► python -m render.page   → build/page/madinah15/{rawi}_pNNN.json   (default readings)
+        │                              build/page/shape/{rawi}_pNNN.json       (--shape-dump: HarfBuzz reference)
+        │
+        └──► python -m render.pack build                     (calls render.page.view in-process, once per choice
+               │                                              combination; it does not read build/page/)
+               ├─ build/pack/madinah15/{rawi}/pAAA-BBB.json   page packs, 8 pages a bundle
+               ├─ build/pack/madinah15/index.json             bundles, pages, input hash
+               ├─ build/pack/options/{rawi}.json              options catalogue
+               └─ build/pack/facts/{rawi}/…                   catalogue inputs (not published)
+             python -m render.pack vectors → build/pack/vectors/{rawi}.json   (tests only)
+             python -m render.pack prove   → build/pack/proof.json            (tests only)
+        │
+        ▼
+web/scripts/assets.mjs  (npm run assets; run by predev and prebuild)
+   uses web/src/publish.ts: reduce cites, slim catalogues, assertNoBookText, assertPublic
+        │
+        ▼
+web/public/  hb-madina.otf · site.json · pack/madinah15/… · options/{rawi}.json
+             · page/madinah15/{rawi}_pNNN.json (only pages with no pack)
+        │   vite dev (port 8795) or vite build → web/dist/ → wrangler pages deploy
+        ▼
+browser: web/src/demo.ts
+   fetch hb-madina.otf + site.json → shape.ts Shaper.load (harfbuzzjs WASM)
+   per page: pack bundle → options.ts wholeChoice / globalConflicts → pack.ts resolve   (pages with a pack)
+             or the published default view                                       (pages without one)
+   → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt | layout.ts fitNatural;
+                            style.ts colours, labels.ts bar labels)
+   → paint.ts toSVG | toCanvas
+```
+
+Corrections to the usual picture:
+
+- `render.pack` does not read the exported views. It builds every page from the engine through `render.page.view`
+  (`PageReader` in `render/pack.py`, which also uses the engine's private `Mushaf._prepare` and `Mushaf._texts`).
+- The browser draws from packs where they exist (pages 1-267, all twenty ruwāt). The exported views in
+  `build/page/` reach the site only for pages that have no pack: today pages 268-604 of Ḥafṣ, Warsh and al-Sūsī. Those
+  pages show the default reading only, with no options.
+- The shape dump (`build/page/shape/`) is never published. It is the reference for the shaping parity test.
+
+## 2. Commands
+
+### Environment
+
+| What | Needs | Why |
+| --- | --- | --- |
+| Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | `mushaf_data/yamlio.py` imports `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
+| `render.page --shape-dump` | `uharfbuzz` | The documented interpreter is `../mushaf/.venv/bin/python` (uharfbuzz 0.57.0 there). |
+| `render.slice`, `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | Same venv. |
+| `PYTHONPATH=.:../mushaf` | the repo root on the path | Every docstring writes it this way. No `render/` or `mushaf_data/` import of `../mushaf` was found, so the `../mushaf` part may be unneeded (not verified). |
+| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `node --test test/` on `.ts` files. This machine has Node v26.14.0. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
+
+Below, `PY` stands for `PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python`, run from the repo root.
+
+### Gitignored inputs and outputs
+
+| Path | Made by | Holds |
+| --- | --- | --- |
+| `sources/` | `python3 -I tools/fetch_sources.py` (sha256-checked against `tools/sources.tsv`), then `python3 tools/build_spine.py` | the font `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf`, KFGQPC texts (sūrah names, prints), DigitalKhatt's line text, the spine `sources/spine/hafs.jsonl` |
+| `build/` | the commands below | views, shape dumps, packs, catalogues, vectors, proofs, reports, sheets |
+| `web/public/` | `npm run assets` | what the site fetches |
+| `web/dist/` | `npm run build` | the built site |
+
+### From a clean checkout to the demo
+
+```bash
+python3 -I tools/fetch_sources.py
+python3 tools/build_spine.py
+
+# default page views + shape dump: 3 ruwāt × 604 pages, about 110 s (build/page/export_3x604.json)
+$PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
+# optional, used by the web tests: all 20 ruwāt on pages 1-49, about 50 s
+$PY -m render.page --pages 1-49 --all --shape-dump
+
+# reading packs and catalogues: 20 ruwāt × pages 1-267, 680 bundles, about 4 min wall
+# (build/pack/build.json: 256 s; the log says about 3 min with --jobs 8). Incremental by input hash.
+$PY -m render.pack build --jobs 8
+$PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
+$PY -m render.pack prove            # optional: 16,908 random choices against the engine, about 160 s
+
+cd web
+npm ci
+npm run dev                         # predev runs scripts/assets.mjs; http://127.0.0.1:8795
+```
+
+`assets.mjs` stops with a message if the font, the views or the packs are missing.
+
+### Build and deploy
+
+| Command (in `web/`) | Does |
+| --- | --- |
+| `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
+| `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
+| `npm run deploy` | `npm run build`, then `npx wrangler pages deploy dist --project-name al-mushaf --branch main` (Cloudflare Pages; needs a wrangler login) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/options/` and `sources/`, so run the exports and `npm run assets` first |
+
+The latest log entries each end "Not deployed". Whether the live site matches the current build: not verified.
+
+`.claude/launch.json` configurations: `web` (`npm run dev`, port 8795), `web-dist` (static server for `web/dist`,
+8796), `web-8797` (vite on 8797 without the `predev` asset refresh), `build` (static server for `build/`, 8794, for
+the sheets).
+
+### Rebuilding the committed layout data (rare)
+
+| Command | Writes | Needs |
+| --- | --- | --- |
+| `python3 -m render.lines build` / `check` | `data/layout/madinah15.json`, `build/lines_proof.json` | `sources/digitalkhatt/digitalkhatt-js-be4e771/` |
+| `python3 -m render.numbering check` / `derive` | `build/numbering_check.md` (proves the data file; does not write it) | KFGQPC prints in `sources/kfgqpc/mirror/` |
+| `python3 -m render.marks build` / `check` / `prove-views OLD [NEW]` | `data/layout/signs.json`, `build/signs_proof.json` | KFGQPC prints |
+| `python3 -m render.ruku build` / `check` | `data/layout/ruku_indopak13.json` | `build`: the vision readings in `pipeline/out/ruku13/` (gitignored); `check`: the spine only |
+| `python3 -m render.ruku_marks report` / `prove-views OLD [NEW]` | `build/ruku_draw/not_ayah_ends.md` | the data file |
+
+## 3. The page view (schema 4)
+
+One page of one reading as plain JSON. The contract is the docstring of `render/page.py` (`SCHEMA = 4`). Files:
+`build/page/madinah15/{rawi}_pNNN.json`, and inside each pack as `view` (pack form, §4).
+
+### Top level
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `schema` | int | 4 |
+| `rawi` | str | rāwī id (`hafs`, `warsh`, …) |
+| `layout` | str | `madinah15`, the only layout |
+| `page` | int | 1-604 |
+| `ref` | str | first and last spine (Ḥafṣ) word id on the page, `"2:6:1-2:16:11"` |
+| `ayah_count` | str | the count ([ʿadd al-āy](glossary.md)) whose ends and numbers the `ayah` items carry: `kufi`, `madani2`, `makki`, … (`render.numbering`) |
+| `choice` | object | the choice passed to the API; `{}` is the default reading |
+| `font` | object | `file`, `sha256`, `map`: code-point remapping to apply before shaping (`{"U+0657": "U+08F0", …}`) |
+| `signs` | object | `file`: the KFGQPC print whose ḥizb and sajdah places the page carries; `own: false` when the rāwī has no print and Ḥafṣ's is used |
+| `ruku` | object | schema 4. `set` (`"indopak13"`), `file`, `marks`: `{spine word id: {in_surah, ayat, in_juz}}` for each rukūʿ ending after a word of the page. `in_juz` is null where the print has none. Not a reading: no choice changes it |
+| `lines` | array | 15 lines (8 on pages 1-2), below |
+| `rules` | array | `{id, cat, wajh, slot, differs, text_visible, placed[, off_page]}`: every rule of a page word, and rules of off-page words whose letters land on the page. `differs`: Ḥafṣ has no rule with the same (cat, wajh) at the slot. `placed`: it coloured at least one letter |
+| `notes` | array | what could not be put on the page: `{kind, rule, slot, …}`, kinds `mark_off_page`, `mark_on_word_without_text`, `mark_cluster_out_of_range`, `mark_on_waqf_form` |
+
+### Lines
+
+| `type` | Fields | Meaning |
+| --- | --- | --- |
+| `text` | `n`, `items`, optional `width` | `width` < 1: set to that fraction of the full line and centred (pages 1-2, short last lines of 600-604, a few others); otherwise justified to the full width |
+| `surah_header` | `n`, `surah`, optional `name` | `name` from KFGQPC's `hafsData_v18.json` `sora_name_ar` (omitted if the file is absent) |
+| `basmalah` | `n`, `surah`, `text`, optional `width` | the spine's 1:1 words joined by spaces, drawn for every rāwī (the per-rāwī [basmalah](glossary.md) is not modelled) |
+
+### Items of a text line (reading order)
+
+| `t` | Fields | Meaning |
+| --- | --- | --- |
+| `word` | `slot`, `text` | `text`: the word as read, without its pause and sajdah signs, `font.map` not applied; null for a [farsh](glossary.md) word with no written text |
+| | `pause` | `{mark, at}`: pause sign U+06D6-U+06DB at code-point index `at` of the drawn text (`text`, else `hafs`) |
+| | `sajdah` | code-point index where U+06E9 stands, only where the rāwī's print has a sajdah at the word |
+| | `overline` | the word is under the sajdah line; draw one rule over each run of consecutive `overline` words |
+| | `hafs` | Ḥafṣ's text at the slot (no pause or sajdah sign), only when it differs from `text` |
+| | `added` | a slot Ḥafṣ does not read (slot ids like `9:100:17a`) |
+| | `farsh` | a farsh place for this rāwī |
+| | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
+| | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word |
+| | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as a dot |
+| `empty` | `slot`, `hafs` | a Ḥafṣ slot this rāwī does not read; draws nothing |
+| `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
+| `ayah` | `n`, `slot`, `text` | āyah end after word `slot`; `n` is the verse number in `ayah_count`; `text` is U+06DD + Arabic-Indic digits, shaped as one run |
+
+**Drawn text.** A renderer shapes `text` (else `hafs`) with the pause sign put back at `pause.at` and the sajdah sign at
+`sajdah` (same index: pause first), as one run, and shifts `marks` and `dot` by one at and after each insertion.
+Python: `render.page.drawn_item`; TypeScript: `layout.ts drawnItem`.
+
+**Numbering.** Ḥafṣ and Shuʿbah use the Kūfī count, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī,
+al-Dūrī and al-Sūsī the Madanī awwal, each with the print's side at its khulf places (`numbering.yaml` `overrides`).
+The other twelve ruwāt keep the Kūfī numbering (no ruling yet). Line breaks never move: a count's extra or missing
+end adds or removes one run on the line, and justification absorbs it.
+
+### Example (trimmed, `build/page/madinah15/warsh_p003.json`)
+
+```json
+{"schema": 4, "rawi": "warsh", "layout": "madinah15", "page": 3, "ref": "2:6:1-2:16:11",
+ "ayah_count": "madani2", "choice": {},
+ "font": {"file": "hb-madina.otf", "sha256": "c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb",
+          "map": {"U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F", "U+06EA": "U+065C"}},
+ "signs": {"file": "kfgqpc/mirror/warsh/warshData_v10.json", "own": true},
+ "ruku": {"set": "indopak13", "file": "ruku_indopak13.json",
+          "marks": {"2:7:12": {"in_surah": 1, "ayat": 7, "in_juz": 1}}},
+ "lines": [
+  {"n": 1, "type": "text", "items": [
+   {"t": "word", "slot": "2:6:1", "text": "إِنَّ"},
+   {"t": "word", "slot": "2:6:4", "text": "سَوَآءٌ", "bars": [1]},
+   {"t": "word", "slot": "2:6:5", "text": "عَلَيۡهِمُۥٓ", "hafs": "عَلَيۡهِمۡ", "marks": [{"rule": 2, "cp": [[8, 12]]}]},
+   "…"]},
+  {"n": 2, "type": "text", "items": [
+   {"t": "ayah", "n": 5, "slot": "2:6:11", "text": "۝٥"},
+   {"t": "word", "slot": "2:7:6", "text": "سَمۡعِهِمۡ", "pause": {"mark": "ۖ", "at": 10}},
+   "…"]},
+  "…"],
+ "rules": [
+  {"id": 1, "cat": "muttasil", "wajh": "ishba", "slot": "2:6:4", "differs": true, "text_visible": false, "placed": false},
+  {"id": 2, "cat": "silah_mim_hamza", "wajh": "silah", "slot": "2:6:5", "differs": true, "text_visible": true, "placed": true},
+  "…"],
+ "notes": []}
+```
+
+Other line and item shapes, from `hafs_p050.json`, `hafs_p005.json` and `hafs_p176.json`:
+
+```json
+{"n": 1, "type": "surah_header", "surah": 3, "name": "آل عِمران"}
+{"n": 2, "type": "basmalah", "surah": 3, "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"}
+{"t": "hizb", "slot": "2:26:1", "text": "۞"}
+{"t": "word", "slot": "7:206:11", "text": "يَسۡجُدُونَۤ", "overline": true, "sajdah": 12}
+```
+
+Warsh's āyah 5 ends after spine word 2:6:11 because the Madanī count does not count 2:1 as an āyah. The `ayah` item's
+`slot` is still a spine id.
+
+## 4. Reading packs and the options catalogue
+
+The format spec is the docstring of `render/pack.py` (`PACK_SCHEMA = 4`: the views inside are page view schema 4).
+A pack lets a client with no engine compute the page view of any rāwī, page and choice by lookup and substitution.
+`web/src/pack.ts` is a line-for-line port of the Python client (`indices`, `violated`, `resolve`, `canonical`,
+`digest`).
+
+### Files
+
+| File | Content |
+| --- | --- |
+| `madinah15/{rawi}/pAAA-BBB.json` | `{schema, rawi, layout, bundle, hash, pages: {"19": pack, …}}`, 8 pages a bundle (`bundle_of`) |
+| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, hash, widen, bytes}}}` |
+| `options/{rawi}.json` | the options catalogue |
+| `facts/{rawi}/pAAA-BBB.json` | per page: what the catalogue needs (tables, cites, stop word); remakes the catalogue without the engine (`render.pack catalogue`) |
+| `vectors/{rawi}.json` | 64 test cases per rāwī (default, single switches, farsh, multi-key, one disallowed, one unknown wajh), 10 with the whole expected view, the rest by sha256 |
+| `proof.json`, `build.json` | `prove`'s result; the last build's summary and sizes |
+
+### A page pack
+
+| Field | Meaning |
+| --- | --- |
+| `page`, `rawi` | |
+| `view` | the default page view in pack form: top-level `rules` and `notes` moved into the word that owns them; rule references (`marks[].rule`, `bars[]`, `notes[].rule`) become stable ids `"{owner slot}#{k}"`; no `choice` |
+| `keys` | `[[name, [wajh, …], kind], …]`, default wajh first. Kind `u`: an [uṣūl](glossary.md) key (single-wajh keys included, since a constraint binds on presence); `f`: a farsh [khulf](glossary.md) `farsh:{slot}` whose wujūh are word texts; `w`: `waqf`, the forms at the page's stop word |
+| `tied` | `{key: parent}`: a finer case read with the category it refines; never offered, takes the parent's wajh |
+| `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds |
+| `constraints` | `[{id, cats, allowed, cite}]`: enforced [taḥrīr](glossary.md) constraints of `data/constraints.yaml` that can bind on this page |
+| `var` | `{slot: [deps, {"i.j…": item}]}`: per word a choice can change, the key indices it depends on and, per combination of their wajh indices, the word item in pack form (only where it differs from the default) |
+
+### Resolving a choice
+
+`resolve(pack, choice)` in both languages:
+
+1. **Indices.** For each key: a `w` key takes the index of `choice.waqf`, or 0 when the stop word lacks that label. A
+   `u` or `f` key named in the choice must name one of its wujūh on this page, else an error (Python `ValueError`,
+   TypeScript `Refused` of kind `no_wajh`). Any other key takes 0. A tied key copies its parent's index.
+2. **Constraints.** The resolved `u` wujūh, plus each `as_base` key's wajh for its category where the page lacks the
+   category itself, must satisfy every constraint whose `cats` are all present: the tuple of their wujūh, in `cats`
+   order, must be in `allowed`. Otherwise `Disallowed` / `Refused` of kind `disallowed`, naming the constraints.
+3. **Substitution.** Each word with a `var` entry takes the item at `deps` joined by `"."`, or keeps the default.
+4. **Numbering.** Rules are numbered 1, 2, … in reading order of their owners. The `"slot#k"` references become those
+   numbers, and top-level `rules` and `notes` are rebuilt.
+
+It differs from the engine in two ways: a `farsh:` key for a slot on another page is not checked against that slot's
+texts, and an unknown `waqf` label reads as the first form, so one global waqf choice resolves on every page.
+
+**Whole-muṣḥaf choice.** The site keeps one choice per rāwī for every page. A constraint binds only on pages where
+all its categories occur, so a choice could pass on one page and fail on the next. The catalogue therefore lists
+under `constraints.enforced[].binds` every distinct way each constraint binds on the built pages. `options.ts`
+`wholeChoice` (unset tied keys follow their parent) and `globalConflicts` check the choice against all of them at once,
+and `globalFixes` proposes changes. `web/test/global.test.ts` proves that the global check refuses exactly the choices
+some built page refuses.
+
+**How the tables are made.** `find_deps` compares each key's wujūh two at a time, from the default and from every
+single switch of another key. `fill` then reads every allowed combination of a word's deps, at most `PRODUCT_CAP`
+(4096). That a word depends on nothing else is tested, not derived: `prove` draws random multi-key choices (20 per
+page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
+the engine and checks `violated` against `mushaf_data.constraints.allowed`. Last result
+(`build/pack/proof.json`): 16,908 cases, 1,732 refused, 0 failures.
+
+**Vectors** are for another resolver (`web/test/pack.test.ts` runs `pack.ts` against all of them, with no tolerance).
+Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`,
+UTF-8, sha256 hex. `pack.ts canonicalJSON` reproduces Python's key order by code point.
+
+**Incremental build.** A bundle is rebuilt when `input_hash` changes. The hash covers `data/`, `mushaf_data/*.py`,
+`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, the spine, the font, and the pack-making
+functions of `pack.py`. The catalogue is remade on every build.
+
+### The options catalogue (`build/pack/options/{rawi}.json`)
+
+`{schema, rawi, layout, pages: [first, last], keys, tied, constraints, sources}`. Each key row has `key`, `kind`
+(`usul` / `farsh` / `waqf`), `scope` (`rawi`, `place` for `cat@slot` and `farsh:` keys, `stop` for `waqf`),
+`wujuh: [{wajh, cites}]`, `switchable`, `pages`, `visible_on`, and where they apply: `category`, `table`, `case`,
+`what`, `labels` (`{wajh: {ar, en}}` from `data/usul`), `as_base`, `tied_to`, `slot`, `word`, `wujuh_vary` (the wujūh
+differ between pages), `stops`, `place_fixed`, `labels_from`, `tables_seen`. `constraints` holds `rule` and `whole`
+(prose), `enforced` (with `binds`), `as_base` and `not_evaluated` (constraints with no `cats` or `enforced: false`).
+Waqf cites come from `WAQF_CITES` in `pack.py`. `python -m render.pack labels` lists keys or wujūh with no label.
+
+The site gets a slimmed copy (`publish.ts slimCatalogue`): `label` and `sublabel` cut from `what` and `case` by
+`publicLabel`, cites reduced to book and page, `pages` as a count, and a constraint's `cond` replaced by
+`exception: true`.
+
+## 5. Layout data (`data/layout/`, committed)
+
+Field tables: [data.md](data.md). All four are keyed by spine word id and hold no text from their sources.
+
+| File | What | Built by | From |
+| --- | --- | --- | --- |
+| `madinah15.json` | 604 pages of rows: `text` (`first`, `last` slot, optional `width`), `surah_header`, `basmalah` | `render.lines build` | DigitalKhatt's `quran_text_madina.ts` and `qurantext.service.ts` widths, pinned at be4e771, parsed as text. Three spine words DigitalKhatt splits are joined back (`TOKEN_RULES`) |
+| `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places, `known_differences`; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
+| `signs.json` | per print: ḥizb, sajdah and overline places; per rāwī: which print (`own`) | `render.marks build` | KFGQPC's prints, aligned to the spine by consonantal skeleton |
+| `ruku_indopak13.json` | 558 rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | `render.ruku build` | `sources/indopak13/complete_quran_13line.pdf` (Eisa's scan, not in `tools/sources.tsv`), read page by page by a vision reader, then checked |
+
+## 6. Modules
+
+### `render/`
+
+| File | Does | Status |
+| --- | --- | --- |
+| `page.py` | page view schema 4 (`view`, `page_view`); CLI export to `build/page/`; shape dump | live |
+| `pack.py` | reading packs, catalogue, `prove`, `vectors`, `sizes`, `catalogue`, `labels` | live |
+| `lines.py` | builds and reads `madinah15.json` (`page_rows`) | live (reader); build is rare |
+| `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC | live |
+| `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; build and proofs | live |
+| `ruku_marks.py` | `view_field` (the view's `ruku`); `report`, `prove-views` | live |
+| `ruku.py` | builds and checks `ruku_indopak13.json` | data build only; not imported by the page path |
+| `slice.py` | the first spike: one page drawn to PNG in Python (`checks.sheets.render`), provisional marks, KFGQPC comparison sheets; writes `build/render_slice/measures_pNNN.json` | **reference generator** (off the live path) |
+| `layout.py` | Ḥafṣ's line breaks recovered from KFGQPC's PDF; its docstring calls itself "The old cross-check, kept for render.slice"; writes `build/render_slice/hafs15_pNNN.json` | **reference generator** (off the live path) |
+
+Neither is on the path to the web render, but they are not dead: they make the reference files that `tests/test_lines.py`, `render.lines`'s old-method check and `web/test/layout.test.ts` compare against, so deleting them would leave those checks with files nobody can rebuild. Evidence that they are off the path: nothing in `render/`, `web/`, `tests/`, `checks/` or `pipeline/` imports `render.slice`; only
+`render/slice.py` imports `render.layout`. What remains is the old outputs in `build/render_slice/`, which three checks
+still read when they are present and skip otherwise: `tests/test_lines.py test_old_method_pages` and `lines.py
+old_method_check` (`hafs15_p003.json`, `hafs15_p019.json`), and `web/test/layout.test.ts` (`measures_p019.json`).
+`web/scripts/render.ts`, `layout.ts sliceGeometry` and `style.ts` keep slice.py's page geometry and colour table by
+name. `page.py is_farsh` still describes itself "as render.slice draws it".
+
+Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks.py`, `test_ruku.py`,
+`test_ruku_marks.py` (run all with `python3 tools/test.py`).
+
+### `web/src/` (all live)
+
+| File | Does |
+| --- | --- |
+| `demo.ts` | the options preview: loads font and `site.json`, reads packs or views, options panel, refusals with fixes, word card, URL hash, timing line |
+| `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
+| `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
+| `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`) |
+| `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, rukūʿ marks |
+| `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` |
+| `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
+| `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional, from slice.py), bar, overline, header, rukūʿ geometry |
+| `labels.ts` | `catalogueLabeller`: bar and legend text from the published catalogue's labels, never an id |
+| `publish.ts` | `reduceCite`, `slimCatalogue`, `publicLabel`, `assertNoBookText`, `assertPublic` |
+
+### `web/scripts/`
+
+| File | Does | Status |
+| --- | --- | --- |
+| `assets.mjs` | publishes `web/public/` (§7) | live (predev, prebuild) |
+| `node.ts` | Node helpers: font, views, shape dumps from `sources/` and `build/` | test and script helper |
+| `render.ts` | `npm run render`: a view to SVG (PNG via pymupdf) with no browser | dev tool |
+| `bench.ts` | `npm run bench`: cold start, layout and paint timings | dev tool |
+| `measure.ts` | `npm run measure`: natural line widths → `build/lines_report.md` | report |
+| `justify_report.ts` | `npm run justify-report`: every exported line justified, `build/justify_report.md`/`.json`; exits 1 on a missed width, `.notdef` or ink overflow | report and corpus check |
+| `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
+| `justify_probe.ts`, `justify_probe_words.ts` | shrink-feature investigation | one-off |
+| `justify_sheets.py`, `ruku_sheets.py` | side-by-side PNG sheets against KFGQPC's page or the rukūʿ scan | one-off report |
+
+### `web/test/` (`npm test`)
+
+| File | Checks |
+| --- | --- |
+| `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
+| `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
+| `global.test.ts` | whole-choice refusal equals "refused on some built page" |
+| `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing |
+| `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
+| `justify.test.ts` | justification invariants on a fixed sample |
+| `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
+| `labels.test.ts` | bar and legend text is catalogue labels (needs `web/public/options`) |
+| `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
+
+## 7. What the site publishes, and the demo
+
+`assets.mjs` writes into `web/public/`:
+
+| Path | From | Notes |
+| --- | --- | --- |
+| `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | sha256 `c99d91d6…`, as in `shape.ts MADINA` |
+| `pack/madinah15/{rawi}/{bundle}.json` | `build/pack/madinah15/` | `hash` dropped, constraint cites reduced, compact JSON |
+| `options/{rawi}.json` | `build/pack/options/` | `slimCatalogue` |
+| `page/madinah15/{rawi}_pNNN.json` | `build/page/madinah15/` | only pages no pack covers |
+| `site.json` | generated | `{schema: 1, packs: {file, bundles: {rawi: [[bundle, first, last]]}}, options, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, page}]}`; sūrahs from Ḥafṣ's `surah_header` lines |
+
+The rāwī list is the ruwāt with packs. A rāwī's pages are his pack pages plus his published views.
+
+### View options (header of `index.html`, handled in `demo.ts`)
+
+| Control | Effect | Hash |
+| --- | --- | --- |
+| Rāwī, Page, Sūrah, Previous/Next | which page (arrow keys too) | `r=`, `p=` |
+| Options panel (this page / all keys) | the reading choice; refusals listed with one-click fixes; the last valid choice is shown while refused | `c=key.wajh,…`; a farsh wajh is written as its index |
+| Highlight what my choices change | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
+| Marks | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
+| Beside Ḥafṣ | draws Ḥafṣ's page next to the rāwī's | `side=1` |
+| Rukūʿ marks (13-line Indo-Pak) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off | `ruku=1` |
+| Lines: Justified | `fitMadina` at `DEFAULT_TEXT_WIDTH` 16,500 font units (DEVIATIONs `spaceFloor` 50, `silahPad` 60, `skipOverflow`) | default, not written |
+| Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's 15,437.65 units | `fit=digitalkhatt` |
+| Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
+| Painter (SVG / Canvas) | `toSVG` or `toCanvas`; hidden on narrow screens | not stored |
+| Copy link | copies the URL with the hash | |
+| click a word | word card: text, Ḥafṣ's text, the rāwī's verse and Ḥafṣ's, rules with labels and cites, rukūʿ numbers | not stored |
+
+Example from `options.ts`: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. The text-block width is
+not a separate control: it follows the Lines setting. Pages are 1,040 px wide with 20 px margins (`madinaGeometry`).
+Below 960 px the panel becomes a bottom sheet.
+
+## 8. Known limits and open items
+
+| Item | State |
+| --- | --- |
+| Pack coverage | Pages 1-267 (every page holding a word of sūrahs 1-15, `pages_in_scope`), all twenty ruwāt. Pages 268-604: default views of Ḥafṣ, Warsh and al-Sūsī only, no options. The other seventeen ruwāt end at 267 |
+| Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
+| Margin | ḥizb and juzʾ names not drawn (no source on disk); only the rukūʿ margin exists |
+| Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |
+| Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb/sajdah places (`own: false`), no ruling yet |
+| Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; Eisa keeps DigitalKhatt's for now |
+| Verse across a page | on a few pages per riwāyah (log: p34, 85, 258, 317, 354, 355) the rāwī's verse runs over the page, but the page's last word is still read as a stop |
+| Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features need DigitalKhatt's own HarfBuzz build; the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
+| Labels | `farsh_feature` (ishmām, ikhtilās) has no catalogue label: its bar and colour have no text |
+| Taḥrīr | `khallad_sakt_al_waqf` names `waqf_al`, which is no key, so it never binds (`data/constraints.yaml`); constraints with a `cond` are published as `exception: true` and not evaluated |
+| Stale note | `page.py` still emits `mark_on_waqf_form` notes, though the API now maps `Rule.at` onto the waqf form |
+| Colours | `SLICE_STYLE` colour table is provisional |
+| Deployment | the latest entries say "Not deployed" |
+
+## 9. What is never published
+
+Book text (quotations from al-Wāfī, al-Budūr and the others) stays out of the site:
+
+- `publish.ts reduceCite` cuts a cite such as `"010#26 wafi 257: <quotation>"` to `"wafi 257"`, and throws if the head
+  still holds an Arabic character.
+- `assets.mjs` reduces every pack constraint cite and runs `assertNoBookText` on every pack bundle and catalogue: any
+  `cite` / `cites` field with an Arabic character fails the publish.
+- `assertPublic` fails if a published catalogue keeps a prose field (`what`, `case`, `description`, `note(s)`, `cond`,
+  `rule`, `whole`, `why`, `sources`, `labels_from`, `tables_seen`, `not_evaluated`, …) or any string with "Eisa",
+  "Yusuf" or a date.
+- Farsh wujūh, place words and stop-word texts are Qurʾānic word texts and are published.
+- `data/layout/` holds no source text: `tests/test_lines.py` checks that `madinah15.json` has no Arabic character.
+
+Licences in use:
+
+| Component | Licence | Where recorded |
+| --- | --- | --- |
+| `hb-madina.otf` (DigitalKhatt New Madina, digitalkhatt-js 78372d7) | OFL-1.1 | `tools/sources.tsv`. `assets.mjs` publishes the font without a licence file; whether the font's own metadata carries the notice is not verified |
+| `web/src/justify.ts` (port of `just.service.ts` and page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js-MIT.txt`, header of `justify.ts` |
+| `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
+| KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; "treated as redistributable (Eisa, 2026-10-21)" | `tools/sources.tsv` |
+| harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
+| Indo-Pak 13-line scan (rukūʿ places) | not in `tools/sources.tsv`; only places and numbers are committed | `render/ruku.py` |
