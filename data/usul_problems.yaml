@@ -232,6 +232,10 @@
     After the thaw of 2026-12-04: 371 pairs in 43 entries (was 592 in 44); kind (d) fixed (the bare mīm, wafi 51), ha_mim_jam
     229 → 8 pairs (the «عليهم …» entry pinned to the Ḥafṣ word: ha_jam_hamzah_dual): أيديهن 12:31, 12:50 for Ruways and Rawḥ (the
     yāʾ moves in Ḥafṣ's text, the hāʾ already ḍamm) and 76:21:1 عاليهم for Ḥamzah's two and Yaʿqūb's two: reread when sūrah 76's farsh is built.
+    After the second thaw of 2026-12-04 (imala_ruya_wasl_sakin): 373 pairs in 44 entries. The listed imālah entries at the waṣl-before-a-sākin
+    places are read at the stop now (checks.usul_listed); the two new pairs are «أحيا» 5:32:25 for al-Kisāʾī's two ruwāt: in waṣl the
+    alif goes (wafi 155), and at a stop the engine gives a listed-only word (imala_listed) no rule at all (api._listed_occs skips the stop
+    word), so the stop's imālah is not read there either; the same holds for every imala_listed word at a stop (not checked further).
 
 
 - id: ya_idafa_hijr_anni_unplaced
@@ -453,10 +457,11 @@
     text changes for any rāwī (build/thaw_1204/diff.md: 3,639 slots, the rule only).
 
 - id: imala_ruya_wasl_sakin
-  status: open
-  category: imala
-  slots: ['17:60:10']
-  ruwat: [duri_abuamr, susi, warsh, abul_harith, duri_kisai, ishaq, idris]
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['17:60:10', '11:110:3', '2:87:10', '4:84:11', '5:32:25', '3:151:18']
+  ruwat: [duri_abuamr, susi, warsh, abul_harith, duri_kisai, ishaq, idris, khalaf_an_hamzah, khallad]
   engine: >-
     ٱلرُّءۡيَا 17:60:10 before ٱلَّتِي, read in waṣl: the listed entries for الرؤيا (imala.yaml: Abū ʿAmr's taqlīl, wafi 149-150; al-Kisāʾī's
     imālah; Khalaf al-ʿĀshir's imālah, idah 142) carry the case imala_wasl_sakin with their own wujūh, so the waṣl text has the mark:
@@ -472,3 +477,52 @@
   note: >-
     The waṣl reading only: in waqf on الرؤيا the mark stays. Possibly the fix of imala_ruya_abu_amr (listed places include 17:60:10)
     reaching a place before a sākin; not checked whether other listed imālah words have the same leak. A fix needs a thaw.
+  fix: >-
+    Second thaw of 2026-12-04 (Eisa's «thaw and fix usul»). The cause was general: usul_tables.listed_wujuh gave a listed entry's
+    wujūh (the word's own alif, i.e. its stop) to the waṣl-before-a-sākin cases too; it now returns none for imala_wasl_sakin(_ra),
+    so the table's case holds (fatḥ for all; al-Sūsī's khulf on the rāʾ, wafi 156). And api._occs reads a listed-only imālah word
+    (imala_listed) before a sākin as the same case (أَحۡيَا ٱلنَّاسَ 5:32:25, al-Kisāʾī's), as cases.refine already did for the
+    detectors' words; not تَرَٰٓءَا 26:61 (Ḥamzah's rāʾ in waṣl, wafi 146). Over 114 sūrahs and twenty ruwāt, 144 waṣl texts had the
+    mark before a sākin (موسى، عيسى، عسى before ٱ for Ḥamzah's and al-Kisāʾī's ruwāt; مثوى for al-Dūrī ʿan al-Kisāʾī; الرؤيا
+    17:60:10 for seven; أحيا 5:32:25), and 149 rules gave more than fatḥ (Warsh's taqlīl khulf at عسى ٱللَّه and 17:60:10 too):
+    after, 0 and 0 (build/thaw_1204b/wasl_sakin_before.txt, _after.txt; diff.md groups 1a, 1b). The stop keeps each aṣl.
+    idah 139-144 (Khalaf al-ʿĀshir's imālah) say nothing of the alif before a sākin; idah 143: he follows his aṣl in the rest.
+
+- id: imala_zad_silah
+  status: fixed
+  commit: pending commit
+  category: engine
+  slots: ['2:247:31', '2:275:27', '11:78:1', '24:39:11', '28:25:16', '29:68:12', '39:32:10']
+  ruwat: [khalaf_an_hamzah, khallad, ibn_dhakwan, ishaq, idris]
+  engine: >-
+    The word-list imālah detector (usul.WORD_IMALA) matched the word's clusters' first letters, and the pronoun's ṣilah (the small
+    wāw ۥ) is a cluster of its own, so وَزَادَهُۥ 2:247:31 and جَآءَهُۥ (six places) ended in it and were never found: no imala_zad or
+    imala_jaa_shaa rule for anyone, Ḥafṣ's text for Ḥamzah's ruwāt, Ibn Dhakwān and Khalaf al-ʿĀshir.
+  page: >-
+    wafi 150-151: Ḥamzah tilts the alif of these past verbs however they occur, with any attached pronoun or tāʾ, 2:247 among
+    its examples; Ibn Dhakwān جاء and شاء wherever they occur, زاد at the first place (2:10) and by khulf at the rest. idah 141:
+    Khalaf al-ʿĀshir opens زاد with the other verbs but tilts جاء and شاء as his aṣl.
+  cite: [wafi 150, wafi 151, idah 141]
+  found: "the auditor, Upper half API thaw and Layer 1, 2026-12-03 (STATUS «Found by the auditor, not fixed»)"
+  fix: >-
+    Second thaw of 2026-12-04: the detector matches the word without the small wāw and yāʾ clusters. Text: Khalaf and Khallād 7
+    slots each (زاد once, جاء six), Ibn Dhakwān, Isḥāq and Idrīs 6 each (جاء); the rule only (fatḥ) for the rest, Ibn Dhakwān's
+    khulf at 2:247:31 (build/thaw_1204b/diff.md group 2).
+
+- id: khallad_sakt_al_waqf_unenforced
+  status: open
+  category: engine
+  slots: []
+  ruwat: [khallad]
+  engine: >-
+    data/constraints.yaml khallad_sakt_al_waqf names [sakt_al, waqf_al]; no choice has a waqf_al key (only the legacy
+    generate.py set it), so the constraint binds nothing: Khallād without sakt on al- may stop on ٱلۡأَرۡضِ with the hamzah kept
+    (waqf «tahqiq»). Renaming the key to `waqf` is not enough: the stop form is the `waqf` key, whose labels join one per hamzah
+    («tahqiq+tashil» on ٱلۡأَشۡيَآءَ), so exact tuples miss them; Mushaf.read checks constraints without the waqf label; and the
+    packs (render/pack.py violated) and the web check only uṣūl keys. A fix spans the engine, render/pack.py and web/.
+  page: >-
+    wafi 106: reading Khallād with sakt on al- and shayʾ, the stop on الأرض and the like has naql or sakt; reading him without
+    that sakt, naql only (the muḥaqqiqūn reject the third, plain taḥqīq). budur 25: those who read no sakt on al- in waṣl take
+    naql at the stop, by consensus of the early authorities. The constraint's tuples say the same.
+  cite: [wafi 106, budur 25]
+  found: "the auditor, 2026-12-03; read again in the second thaw of 2026-12-04, left open (not a small fix)"

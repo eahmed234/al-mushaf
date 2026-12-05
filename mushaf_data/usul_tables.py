@@ -118,11 +118,17 @@ def listed_at() -> dict[str, list[dict]]:
 
 # engine categories read from a table's listed entries only (no table case gives a rāwī the entry doesn't name his wujūh)
 LISTED_ONLY = {"ya_zaida_listed": "ya_zaida", "imala_listed": "imala"}
+WASL_SAKIN_CATS = ("imala_wasl_sakin", "imala_wasl_sakin_ra")
 
 
 def listed_wujuh(rawi: str, cat: str, slot: str) -> dict | None:
     """{wajh: cites} a listed entry gives the rāwī for the engine category at the slot (the entry
-    of the category's table that names him there; its wujūh the engine knows), else None."""
+    of the category's table that names him there; its wujūh the engine knows), else None.
+    Never for the alif before a sākin in waṣl (imala_wasl_sakin, _ra): a listed entry gives the word's own alif (its stop), but in
+    waṣl that alif is dropped for every reader, so it has no fatḥ, taqlīl or imālah, and at the stop each reads his aṣl (wafi 155;
+    al-Sūsī's khulf on the rāʾ is the table's own _ra case, wafi 156). usul_problems imala_ruya_wasl_sakin."""
+    if cat in WASL_SAKIN_CATS:
+        return None
     t = where().get(cat, (LISTED_ONLY.get(cat),))[0]
     for e in listed_at().get(slot, []):
         if e["table"] == t and rawi in e["ruwat"]:

@@ -33,6 +33,7 @@ from functools import lru_cache
 from . import yamlio
 
 from . import usul_tables
+from .cases import refine
 from .constraints import PATH as CONSTRAINTS_PATH, allowed
 from .farsh_features import group_key
 from .generate import CHOICE_FEATURES, TEXT_CATS, WAQF_HAMZ_CATS, WAQF_RAWI, book_gate
@@ -411,6 +412,11 @@ class Mushaf:
         occs = [o for o in occs if not (o.cat == "imala_listed" and o.word in mumal)]  # a detector already found the alif
         adra = {o.word for o in occs if o.cat == "imala_adra"}  # أدرى's own case (wafi 285) over ذوات الراء
         occs = [o for o in occs if not (o.cat in ("imala_ya_ra", "imala_ya", "imala_listed") and o.word in adra)]
+        # a listed imālah word's final alif before a sākin in waṣl (أَحۡيَا ٱلنَّاسَ 5:32) is the waṣl case, as the detectors' are
+        # (cases.refine): the alif is dropped, no imālah (wafi 155). Not تَرَٰٓءَا 26:61: Ḥamzah's rāʾ in waṣl (wafi 146).
+        refine([o for o in occs if o.cat == "imala_listed" and o.base is None
+                and not re.fullmatch("[وف]?ترا?ءا", re.sub("[^ء-ي]", "", dict(ws).get(o.word, "")))],
+               ws, stop)
         listed_ha = {o.word for o in occs if o.cat == "silah_ha_listed"}
         occs = [o for o in occs if not (o.cat in ("silah_ha", "silah_ha_mutaharrik") and o.word in listed_ha)]  # the listed hāʾ (يتقه …) has its own wujūh
         if rawi in WAQF_RAWI:

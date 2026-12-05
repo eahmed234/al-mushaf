@@ -5,9 +5,11 @@ wujūh, at), compared and sorted into the thaw's categories.
     python3 tools/thaw_diff.py diff BEFORE.json.gz AFTER.json.gz [--out build/thaw_1204/diff.md]
 
     python3 tools/thaw_diff.py list BEFORE.json.gz AFTER.json.gz --rawi khalaf_an_hamzah khallad [--out build/thaw_1204/hamzah.md]
+    python3 tools/thaw_diff.py diff BEFORE AFTER --thaw 1204b [--out build/thaw_1204b/diff.md]   # the second thaw's categories
 
 The categories are the thaw of 2026-12-04's (usul_problems sakt_huruf_openings, ha_jam_yaqub_misses, ha_jam_hamzah_bare_mim,
 ha_jam_hamzah_dual, ya_tanbih_muttasil); a changed slot that fits none is listed under `other` (the thaw changed nothing else when that list is empty).
+`--thaw 1204b` sorts by the second thaw of 2026-12-04 instead (usul_problems imala_ruya_wasl_sakin, imala_zad_silah: kind_1204b).
 `list` writes every changed slot of the named ruwāt: its category, the rules that changed (wajh before → after) and the text.
 """
 from __future__ import annotations
@@ -85,7 +87,35 @@ def kind(rawi: str, b: dict, a: dict) -> str:
     return "other"
 
 
-def diff(before: str, after: str, out: str | None) -> int:
+DOT = "\u065c"  # the engine's taqlīl / imālah mark
+WASL = {"imala_wasl_sakin", "imala_wasl_sakin_ra"}
+_strip = lambda t: t.replace(DOT, "").replace("\u064e", "")  # noqa: E731 (the mark takes the fatḥah's place)
+WORD_LIST = {"imala_zad", "imala_jaa_shaa", "imala_fiil", "imala_duri_kisai", "imala_tawrah"}
+
+
+def kind_1204b(rawi: str, b: dict, a: dict) -> str:
+    """The second thaw of 2026-12-04: (1) the alif before a sākin in waṣl reads the table case (fatḥ; al-Sūsī's khulf after a rāʾ),
+    not a listed entry's wujūh (wafi 155-156); (2) a word-list imālah verb with the ṣilah's small wāw is found (wafi 150-151)."""
+    cats_b = {r[0]: r for r in b["rules"]}
+    cats_a = {r[0]: r for r in a["rules"]}
+    changed = {c for c in set(cats_b) | set(cats_a) if cats_b.get(c) != cats_a.get(c)}
+    text = b["text"] != a["text"]
+    if changed and changed <= WASL | {"imala_listed"} and any(c in cats_a for c in WASL):
+        r = next(cats_a[c] for c in WASL if c in cats_a)
+        ok = r[4] == ["fath"] or (rawi == "susi" and r[0] == "imala_wasl_sakin_ra" and r[4] == ["fath", "imala"])
+        if not ok or (text and (DOT not in b["text"] or _strip(b["text"]) != _strip(a["text"]) or DOT in a["text"])):
+            return "other"
+        if "imala_listed" in changed:
+            return "1b waṣl before a sākin: a listed-only word (imala_listed) read as the waṣl case, " + ("mark dropped" if text else "rule only")
+        return "1a waṣl before a sākin: the listed entry's wujūh no longer reach it, " + ("mark dropped" if text else "rule only")
+    if changed and changed <= WORD_LIST and all(c not in cats_b for c in changed):
+        if text and (DOT in b["text"] or DOT not in a["text"] or _strip(a["text"]) != _strip(b["text"])):
+            return "other"
+        return "2 ṣilah: a word-list imālah verb found (" + "/".join(sorted(changed)) + "), " + ("text (imālah)" if text else "rule only (fatḥ)")
+    return "other"
+
+
+def diff(before: str, after: str, out: str | None, classify=kind) -> int:
     b = json.load(gzip.open(before, "rt"))
     a = json.load(gzip.open(after, "rt"))
     count: Counter = Counter()
@@ -96,12 +126,12 @@ def diff(before: str, after: str, out: str | None) -> int:
             x, y = b[rawi].get(slot), a[rawi].get(slot)
             if x == y:
                 continue
-            k = kind(rawi, x, y) if x and y else "other"
+            k = classify(rawi, x, y) if x and y else "other"
             count[k] += 1
             per[k][rawi] += 1
             if k == "other":
                 other.append((rawi, slot, x, y))
-    lines = ["# Thaw 2026-12-04: before / after, every rāwī, sūrahs 1-114", "",
+    lines = ["# Thaw 2026-12-04" + (" (second)" if classify is kind_1204b else "") + ": before / after, every rāwī, sūrahs 1-114", "",
              f"slots compared: {sum(len(v) for v in b.values())} before, {sum(len(v) for v in a.values())} after", "",
              "| category | slots | per rāwī |", "|---|---|---|"]
     for k in sorted(count):
@@ -118,10 +148,10 @@ def diff(before: str, after: str, out: str | None) -> int:
 
 
 def _key(slot: str):
-    return tuple(int(x) for x in slot.split(":"))
+    return tuple((int(re.match(r"\d+", x).group()), x.lstrip("0123456789")) for x in slot.split(":"))  # (an added slot: 2:17:5a)
 
 
-def listing(before: str, after: str, ruwat: list, out: str | None) -> int:
+def listing(before: str, after: str, ruwat: list, out: str | None, classify=kind) -> int:
     b = json.load(gzip.open(before, "rt"))
     a = json.load(gzip.open(after, "rt"))
     lines = ["# Thaw 2026-12-04: every changed slot of " + ", ".join(ruwat) + ", sūrahs 1-114", ""]
@@ -132,7 +162,7 @@ def listing(before: str, after: str, ruwat: list, out: str | None) -> int:
             x, y = b[rawi].get(slot), a[rawi].get(slot)
             if x == y:
                 continue
-            k = kind(rawi, x, y) if x and y else "other"
+            k = classify(rawi, x, y) if x and y else "other"
             bad += k == "other"
             cb = {r[0]: r for r in x["rules"]} if x else {}
             ca = {r[0]: r for r in y["rules"]} if y else {}
@@ -162,18 +192,21 @@ def main() -> int:
     d.add_argument("before")
     d.add_argument("after")
     d.add_argument("--out")
+    d.add_argument("--thaw", choices=["1204", "1204b"], default="1204")
     li = sub.add_parser("list")
     li.add_argument("before")
     li.add_argument("after")
     li.add_argument("--rawi", nargs="+", required=True)
     li.add_argument("--out")
+    li.add_argument("--thaw", choices=["1204", "1204b"], default="1204")
     x = ap.parse_args()
+    classify = {"1204": kind, "1204b": kind_1204b}[getattr(x, "thaw", "1204")]
     if x.cmd == "list":
-        return listing(x.before, x.after, x.rawi, x.out)
+        return listing(x.before, x.after, x.rawi, x.out, classify)
     if x.cmd == "snap":
         snap(x.out, x.root, x.jobs)
         return 0
-    return diff(x.before, x.after, x.out)
+    return diff(x.before, x.after, x.out, classify)
 
 
 if __name__ == "__main__":

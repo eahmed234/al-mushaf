@@ -723,8 +723,11 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
             out.append(Occ("hadhf_damm", wid, nid))
         # word-list imālah (the books' lists, not a rule): Ḥamzah's past verbs (wafi 150-151),
         # al-Dūrī ʿan al-Kisāʾī's words (wafi 153-154)
+        # (the pronoun's ṣilah, a small wāw or yāʾ, is its own cluster and no letter of the word: وَزَادَهُۥ 2:247 (one of
+        # wafi 150's examples); جَآءَهُۥ 2:275; usul_problems imala_zad_silah)
+        sk_word = "".join(c[0] for c in cls if c[0] not in (SMALL_WAW, SMALL_YEH))
         for cat, rx in WORD_IMALA:
-            if rx.match(sk):
+            if rx.match(sk_word):
                 out.append(Occ(cat, wid, nid))
         # the past verb رَءَا (wafi 259-260): before a moving letter or, in waṣl, a sākin
         if re.fullmatch("[وف]?رءا(?:[كه]|ها|هم|ك)?", _plain(w).replace("ي", "ا")) and cls[0][0] in "روف" and nw:

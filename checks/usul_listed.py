@@ -8,7 +8,8 @@ every rāwī the entry names there (with a wajh), the word is read through the A
 tables) and sorted:
 
 - `applied`: a rule of the entry's table is on the word and its wujūh are the entry's (or among them);
-- `other`: a rule of the table is there with other wujūh (a case or another entry won);
+- `other`: a rule of the table is there with other wujūh (a case or another entry won); an imālah entry where waṣl has only the
+  alif-before-a-sākin case (imala_wasl_sakin, wafi 155: the alif dropped) is read at a stop on the word instead;
 - `not_read`: no rule of the table is on the word: no detector found the place, so the entry is never looked up;
 - `misanchored`: the engine's own place filter leaves the slot out on purpose (the quote's neighbour word, a stray anchor);
   stored, never read (hygiene, no reading);
@@ -159,6 +160,13 @@ def _job(items: list[dict]) -> list[dict]:
             continue
         w = _read(_M, x["rawi"], x["slot"])
         kind, got = classify(w.rules if w else [], x["table"], x["wujuh"])
+        if kind == "other" and got and all(g.split(":")[0] in ("imala_wasl_sakin", "imala_wasl_sakin_ra") for g in got):
+            # the alif before a sākin in waṣl is dropped for everyone (wafi 155): the entry is its stop's, read there
+            _S.at = x["slot"]
+            ws = _read(_S, x["rawi"], x["slot"])
+            k2, g2 = classify(ws.rules if ws else [], x["table"], x["wujuh"])
+            if k2 == "applied":
+                kind, got = k2, g2
         if kind != "applied" and x["table"] in WAQF_TABLES:
             _S.at = x["slot"]
             ws = _read(_S, x["rawi"], x["slot"])
