@@ -223,6 +223,9 @@ Places (Eisa):
 - **Eisa, 2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
   pages past the built sūrahs are not rendered for a rāwī until their farsh is in; justification and the 78 differing
   pages wait on sample sheets.
+- **Line breaks** (Eisa, 2026-12-05): the app keeps DigitalKhatt's lines on the 78 pages where KFGQPC's differ (his
+  Ḥafṣ print sides with DigitalKhatt on most; `build/print_sheets/lines/summary.md`). The rukūʿ numbers at digitScale
+  1.3 are accepted. The space floor waits on the trial of DigitalKhatt's own shaping build.
 - **Stops** (Eisa, 2026-12-05): tap a word to stop on it: the word is redrawn in its stop form and the next word as a
   fresh start. A word whose stop goes against the rasm or takes a hāʾ al-sakt carries the prints' circled sign over
   its end. Where the rāwī has a choice at the stop, the choice is in the menu and only the chosen form is drawn and
