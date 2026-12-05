@@ -42,7 +42,7 @@ Numbers are as recorded in the log; none was re-run for this file.
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
 - Reading packs for all twenty ruwāt over **pages 1-293 (sūrahs 1-17)** (the range follows the built sūrahs,
   `render.pack last_surah()`; page 293's 18:1-4 has no farsh yet); `render.pack prove`: 16,922 random choices equal the
-  engine, 1,574 refused, 0 failures (2026-12-04, after the second thaw); `npm test` 74. **Not deployed.** Sheets of 16-17
+  engine, 1,574 refused, 0 failures (2026-12-04, after the second thaw); `npm test` 74. **Deployed 2026-12-04** (3c0f672). Sheets of 16-17
   beside the prints: `build/print_sheets/s16-17/` (nine; the prints' mid-verse line breaks differ from ours on several pages).
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
