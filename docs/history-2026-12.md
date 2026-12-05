@@ -1363,6 +1363,31 @@ Eisa read the live site on 2026-12-04; this session took the rendering faults. U
   - All four: the print colours a differing word whole (red) with the differing letter in blue; ours colours letters.
   - Line breaks differ on Ibn Wardān p235 L11-12 (DigitalKhatt's lines, one of the 78 pages).
 
+## Batch 5: sūrahs 16-17 (al-Naḥl, al-Isrāʾ) under the freeze (2026-12-04)
+
+No `--thaw`. An Opus agent ran the batch, Sonnet readers / writers / al-Budūr reader; audited by the orchestrator.
+
+- **Pages:** wafi 305-310 (al-Naḥl 305, al-Isrāʾ 307, al-Kahf's heading mid-310); idah 290-297 (al-Naḥl 290, al-Isrāʾ
+  293, al-Kahf 299; idah 298 is blank). `farsh_class.CHAPTERS` 016-017. Places: 016 50, 017 47; text cases 1,022.
+- **Results (re-run by the auditor):** `tools/test.py` 461 OK, 45 modules; KFGQPC 16-17 27,168 / 27,200, explained
+  30, open 2; 1-15 unchanged (272,894 / 273,140, open 0); guards 1-3 0; coverage open 0; freeze passed. The tanwīn
+  line's "4 differ" is in 1-15 and was there before.
+- **New open uṣūl problem `imala_ruya_wasl_sakin`:** الرؤيا 17:60:10 before ٱلَّتِي gets its taqlīl / imālah in waṣl;
+  wafi 155 drops the alif there (no fatḥ, taqlīl or imālah). The 2 open KFGQPC words (al-Dūrī, al-Sūsī). Needs a thaw.
+- **Audit fix:** Bazzī's شركائي 16:27:7 was stored with the no-hamz wajh as his default; wafi 305 states that wajh
+  and rejects it as not read (as budur 178). Now hamz only, no khulf; the row in `pipeline/out` carries the note.
+- **Read from the verse over the prose:** ولنجزين 16:96 (wafi 306: nūn for Ibn Kathīr and ʿĀṣim, two wujūh for Ibn
+  Dhakwān, the rest yāʾ); the five verbs of 17:68-69 (wafi 309's prose gives the nūn to both sides; the verse and
+  budur 187 give the rest the yāʾ).
+- **Fix tables:** `PINS` wafi 306, 308, 309, 234, 299, idah 295, 296; `UNPIN` wafi 272 (16:79:5), wafi 286 (16:54:10);
+  `FORMS` رسل with a shaddah on the rāʾ (wafi 251); `farsh_rasm` `OPEN` + 16:76:28, 16:121:6, `RASM` Hishām's
+  16:120:2, 16:123:7 (wafi 210). `kfgqpc_explained` + 32 words, `coverage_explained` + 4.
+- **al-Budūr:** confirmed 43, to Eisa 0, to the auditor 4: فهو 16:63:12, 16:75:15, 17:72:6, 17:97:4, where al-Budūr
+  has no sentence; the books stand (wafi 201-202, idah 192-193).
+- **Left:** `wanted` on باق 16:96:7 (waqf-only yāʾ); Ibn Dhakwān's default at 16:96:8 and Ḥafṣ's four sakt rows
+  (wafi 310, pending) wait on Eisa; al-Futūḥ v3 p306 fn 3 (17:44:12) not opened; `pipeline/out` wafi p293 rows 4-5
+  still rejected by the validator (older); packs for pages of 16-17 not built.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

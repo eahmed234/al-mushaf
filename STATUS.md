@@ -13,14 +13,14 @@ Numbers are as recorded in the log; none was re-run for this file.
 
 | What | State | As recorded on | Command |
 |---|---|---|---|
-| Farsh built | sūrahs 1-15 (`data/farsh_books/001-015.yaml`, `data/farsh_text`) | 2026-12-03 (batch 4, daba7b6) | `ls data/farsh_books` |
+| Farsh built | sūrahs 1-17 (`data/farsh_books/001-017.yaml`, `data/farsh_text`); 16-17 audited, **uncommitted** | 2026-12-04 (batch 5) | `ls data/farsh_books` |
 | Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2 | 2026-12-04 | `python3 -m pipeline.usul_freeze` |
-| KFGQPC, 1-15 | 272,894 / 273,140 words agree, open 0 | 2026-12-04 (re-run after the farsh text fixes; unchanged) | `python3 -m checks.api --surah $(seq 1 15)` |
+| KFGQPC, 1-17 | 300,062 / 300,340 words agree, open 2 (17:60:10, `imala_ruya_wasl_sakin`); 1-15 unchanged 272,894 / 273,140, open 0 | 2026-12-04 (batch 5, re-run by the auditor) | `python3 -m checks.api --surah $(seq 1 17)` |
 | Uṣūl debt | open 0, unread 0 | 2026-12-03 | `python3 -m checks.usul_debt` |
 | Listed entries | 371 open pairs in 43 entries, all documented (`usul_listed_open_after_thaw`) | 2026-12-04 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 457 OK (44 modules); web `npm test` 67, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
-| Uṣūl problems | 4 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
+| Tests | 461 OK (45 modules); web `npm test` 67, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
+| Uṣūl problems | 5 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
@@ -40,7 +40,7 @@ Numbers are as recorded in the log; none was re-run for this file.
   → 0 / 0 (`node web/scripts/mark_overlaps.ts`); sheets `build/print_sheets/bars/`. Committed (948c203) and deployed 2026-12-04.
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
-- Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)**; `render.pack prove`: 16,908 random choices
+- Reading packs for all twenty ruwāt over **pages 1-267 (sūrahs 1-15)** (16-17 not packed yet); `render.pack prove`: 16,908 random choices
   equal the engine, 1,732 refused, 0 failures (rebuilt 2026-12-04 after the thaw); `npm test` 67.
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
@@ -58,6 +58,8 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   Log: "Thaw of 2026-12-04".
 - `data/usul_problems.yaml` open: `jaa_al_ishba_spelling` (wafi 94, waits on Eisa below), `idgham_kabir_list_misses`
   (12 places; needs al-Budūr's nine list pages read from the PDF images), `usul_listed_open_after_thaw` (371 pairs),
+  `imala_ruya_wasl_sakin` (الرؤيا 17:60:10 marked in waṣl before a sākin against wafi 155; seven ruwāt; whether other
+  listed imālah words leak the same way is not checked),
   `ya_idafa_fussilat_rabbi_on_ila` («إلى ربي إن» stored at 41:50:18, not 41:50:19; fix when sūrah 41 is built).
 - Found by the auditor, not fixed (lower half, needs a thaw): وَزَادَهُۥ 2:247:31 gets no `imala_zad` (the ṣilah's
   small wāw is its own cluster; wafi 150-151); `khallad_sakt_al_waqf` in `data/constraints.yaml` names `waqf_al`,
@@ -83,6 +85,8 @@ Readings (details and pages in the log entry named):
    (v1 p298 fn 2). Log: "Waits on Eisa".
 4. **Judgement calls to look at:** 7:49 لا خوف Yaʿqūb (idah 194); 8:9 مردفين Qunbul (wafi 278); 9:117 العسرة Abū
    Jaʿfar (idah 46); idah 266 fn 3 (يحسبن 8:59, not extracted); 7:142 وواعدنا (box v2 pp261-262). Log: "Waits on Eisa".
+   From batch 5: Ibn Dhakwān's default at ولنجزين 16:96:8 (stored nūn first; wafi 306 names the yāʾ first and both are
+   read); Ḥafṣ's four sakt places (wafi 310; pending farsh rows, not in the uṣūl tables): farsh or uṣūl, before sūrah 18.
 5. **Older items from 1-6** (docs/history.md, 2026-11-28 entries): يطهرن 2:222, ترجع 2:210, خطوات 2:208, 3:195
    قاتلوا / قتلوا, نغفر 2:58; ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48 يقبل; the spelling of Nāfiʿ's hamz where the book says
    only "بالهمز"; idah 232 fn 3 (4:34); Yaʿqūb's حصرةً 4:90; the flagged listed entries (`python3 -m pipeline.anchor
@@ -110,7 +114,7 @@ Rendering (by eye; sheets in `build/`):
 
 ## Next steps
 
-1. **Farsh batches** for sūrah 16 onwards (al-Wāfī pp. 305-383, al-Īḍāḥ pp. 290-395), one session per batch, under
+1. **Farsh batches** for sūrah 18 onwards (al-Wāfī pp. 310-383, al-Īḍāḥ pp. 299-395; idah 298 is blank), one session per batch, under
    the freeze: [docs/extraction.md](docs/extraction.md).
 2. **Engine gaps** the uṣūl tables have no detector for (idghām ṣaghīr across words, tarqīq, taghlīẓ, hāʾ al-taʾnīth,
    waqf on the rasm, nūn sākinah, hāʾ al-sakt); `build/engine_gaps.md`. Each needs a thaw.

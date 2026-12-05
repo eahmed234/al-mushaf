@@ -483,8 +483,9 @@ def prefix_ok(reading: str, hafs: str) -> bool:
 YAHSAB = re.compile("^(?:[وفأ]َ?|لِ)?[يت]َحۡسَب")
 # wafi 251 (idah 212 for the Durrah): "لفظ رسل إذا كان مضافا لضمير العظمة … أو ضمير المخاطبين …
 # أو ضمير الغائبين": رُسُل with نا، كم، هم and any prefix (بِرُسُلِنَا، لِرُسُلِهِمۡ), not أَرۡسَلۡنَا (2:119,
-# 2:151 had taken idah 212's row) nor رُسُلِهِۦ.
-RUSUL = re.compile("^(?:[وفبل][َِ])?رُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
+# 2:151 had taken idah 212's row) nor رُسُلِهِۦ. The rāʾ may carry the shaddah of a nūn assimilated into it (مِن رُّسُلِنَا
+# 17:77, 43:45; batch 5, 2026-12-04: KFGQPC's al-Dūrī and al-Sūsī print رُّسۡلِنَا at 17:77).
+RUSUL = re.compile("^(?:[وفبل][َِ])?رّ?ُسُل[َُِ](?:نَا|كُم|هُم|هِم)")
 # wafi 243: Ibn Kathīr's tashdīd in "هذه الكلمات كلها": the dual اللذين is ٱلَّذَيۡنِ (41:29), not ٱلَّذِينَ
 FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          # batch 3: wafi 223 «لفظ أكل إذا كان مضافا لضمير المؤنث حيث وقع … أكلها دائم» (13:35) and idah 210's أكلها: the noun with
@@ -563,7 +564,13 @@ UNPIN = {("wafi", 204, "لنبي"): {"6:34:21"},
          ("wafi", 224, "مختلفكله"): {"13:35:10"},
          # batch 4 (2026-12-03): the «الميت» / «ميت» rows (wafi 232 «حيث وقع»; idah 204 Yaʿqūb, idah 205 Abū Jaʿfar and Yaʿqūb)
          # reached وَمَا هُوَ بِمَيِّتٖ 14:17:12; wafi 232 excepts it by name: «وما لم يمت للكل جاء مثقلا … نحو: وما هو بميت»
-         **{(b, p, k): {"14:17:12"} for b, p, k in (("wafi", 232, "لميت"), ("idah", 204, "لميت"), ("idah", 205, "ميت"))}}
+         **{(b, p, k): {"14:17:12"} for b, p, k in (("wafi", 232, "لميت"), ("idah", 204, "لميت"), ("idah", 205, "ميت"))},
+        # batch 5 (2026-12-04): wafi 272's «مسخرات … في النحل» is والنجوم مسخرات بأمره 16:12 («الأسماء الأربعة هنا وفى سورة
+        # النحل»), not مُسَخَّرَٰتٖ فِي جَوِّ ٱلسَّمَآءِ 16:79 (the writer's note, k957)
+        ("wafi", 272, "مسخرت"): {"16:79:5"},
+        # batch 5: wafi 286 «عما يشركون … وفى النحل في موضعين» (16:1 «سبحانه وتعالى عما يشركون ينزل الملائكة», 16:3 «تعالى عما
+        # يشركون»), not بِرَبِّهِمۡ يُشۡرِكُونَ 16:54 (al-Budūr's reader found no sentence for it, budur 178 names the two)
+        ("wafi", 286, "عميشركون"): {"16:54:10"}}
 
 # Rows whose words fit more than one place, placed by hand from the quote (book, page, the row's
 # words as keys) → slots: wafi 211 "أم يقولون إن إبراهيم" (2:140, not أَمۡ تَقُولُونَ عَلَى 2:80);
@@ -688,6 +695,23 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         # (2026-12-02: batch 1's pins for wafi 257 لفتحنا, wafi 269 تذكرون, wafi 275 وتغفر لنا, wafi 279's two listed rows,
         # wafi 283 من تحتها and idah 272 والأنصار are gone: the code places each the same way since, by the row's ending, the
         # page's order, the quote's other rows and every site of a listed row; the pins above are words a row can't name)
+        # Sūrahs 16-17 (batch 5, 2026-12-04), each from its quote, read on the page:
+        # wafi 306 «يوم طعنكم» (the OCR's ط; the print has ظعنكم) and «من بعد مافتنوا» (the OCR joins ما فتنوا)
+        ("wafi", 306, ("يوم", "طعنكم")): ["16:80:15"],
+        ("wafi", 306, ("من", "بعد", "مفتنو")): ["16:110:9"],
+        # wafi 308 «وسيئة في همزه اضمم وهائه وذكر» (the verse's word; Ḥafṣ سَيِّئُهُۥ 17:38)
+        ("wafi", 308, ("سية",)): ["17:38:4"],
+        # wafi 309 «وناء بجانبه هنا وفى فصلت», idah 296 «هنا [٨٣]، وفي فصلت» (Ḥafṣ وَنَـَٔا, whose key has no yāʾ)
+        ("wafi", 309, ("وني", "بجنبه")): ["17:83:6", "41:51:6"],
+        ("idah", 296, ("وني", "بجنبه")): ["17:83:6", "41:51:6"],
+        # wafi 234 «لفظ يبشر … مع اللفظ الذى في سورة الكهف والذي في سورة الإسراء وهو : ويبشر المؤمنين» (17:9, 18:2; the
+        # row's word is Āl ʿImrān's يبشرك); Āl ʿImrān's places stay with the row's own anchoring (the pin names no slot there)
+        ("wafi", 234, ("يبشرك",)): ["17:9:8", "18:2:7"],
+        # wafi 299 «أإنا» at «موضع الإسراء الأول / الثاني» (wafi 298 «الثاني والثالث في سورة الإسراء : أئذا كنا عظاماً
+        # ورفاتاً أئنا في الموضعين»): 17:49 and 17:98; the row's one-letter key finds nothing alone
+        ("wafi", 299, ("ن",)): ["17:49:6", "17:98:11"],
+        # idah 295 Yaʿqūb «لفظ : ( أف) حيث وقع … وهو في هذه السورة [٢٣]، وفي الأنبياء [٦٧]، والأحقاف»: the three places
+        ("idah", 295, ("ف",)): ["17:23:19", "21:67:1", "46:17:4"],
         }
 
 # Farsh an uṣūl chapter states and the farsh chapters don't repeat: idah 112 (hamz mufrad), Abū

@@ -451,3 +451,24 @@
   fix: >-
     Thaw of 2026-12-04: the muttaṣil loop skips the letter _inner_munfasil names; هَٰٓؤُلَآءِ keeps the muttaṣil of its last alif. No
     text changes for any rāwī (build/thaw_1204/diff.md: 3,639 slots, the rule only).
+
+- id: imala_ruya_wasl_sakin
+  status: open
+  category: imala
+  slots: ['17:60:10']
+  ruwat: [duri_abuamr, susi, warsh, abul_harith, duri_kisai, ishaq, idris]
+  engine: >-
+    ٱلرُّءۡيَا 17:60:10 before ٱلَّتِي, read in waṣl: the listed entries for الرؤيا (imala.yaml: Abū ʿAmr's taqlīl, wafi 149-150; al-Kisāʾī's
+    imālah; Khalaf al-ʿĀshir's imālah, idah 142) carry the case imala_wasl_sakin with their own wujūh, so the waṣl text has the mark:
+    al-Dūrī and al-Sūsī taqlīl, al-Kisāʾī's two ruwāt, Isḥāq and Idrīs imālah, Warsh fatḥ or taqlīl. The table's own
+    imala_wasl_sakin row (wafi 156) gives fatḥ.
+  page: >-
+    wafi 155 (on موسى الهدى and the like): in waṣl the alif is dropped before the sākin, so it has no fatḥ, taqlīl or imālah; the
+    waqf follows each reader's aṣl. budur 187 (al-Isrāʾ) gives الرؤيا its imālah (al-Kisāʾī, Khalaf) and taqlīl (al-Baṣrī, Warsh by
+    khulf) for the stop on it. KFGQPC's al-Dūrī and al-Sūsī print 17:60:10 with no taqlīl mark (اَ۬لرُّءۡيَا، اَ۬لرُّۥيَا), where they
+    mark it at 12:43:23 (لِلرُّءۡيۭا, not before a sākin).
+  cite: [wafi 155, wafi 156, wafi 150, budur 187, 'KFGQPC Dūrī and Sūsī 17:60, 12:43']
+  found: "batch 5 (sūrahs 16-17), the freeze's «a letter differs, no farsh place» for al-Dūrī and al-Sūsī, 2026-12-04"
+  note: >-
+    The waṣl reading only: in waqf on الرؤيا the mark stays. Possibly the fix of imala_ruya_abu_amr (listed places include 17:60:10)
+    reaching a place before a sākin; not checked whether other listed imālah words have the same leak. A fix needs a thaw.

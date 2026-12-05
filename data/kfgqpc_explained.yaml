@@ -175,18 +175,20 @@
   reason: 'Two hamzahs across words, both maksūrah: Qālūn and al-Bazzī ease the first (wafi 92); the engine writes the standalone tas-hīl dot with its vowel (Decision:
     tatweel + U+06EC), KFGQPC writes U+06DF on the alif and no vowel'
   cite: wafi 92
-  words: 8
+  words: 10
   ruwat:
     bazzi:
     - '2:31:12'
     - '4:22:7'
     - '4:24:3'
     - 11:71:7
+    - '17:102:6'
     qalun:
     - '2:31:12'
     - '4:22:7'
     - '4:24:3'
     - 11:71:7
+    - '17:102:6'
 - id: warsh_ibdal_marked
   reason: 'Warsh''s wāw / yāʾ for a maftūḥah hamzah after ḍamm or kasr (يُوَاخِذُ, لِيَلَّا; wafi 99, 103): the engine writes the letter, KFGQPC adds U+06EC on it'
   cite: wafi 99, wafi 103
@@ -248,10 +250,13 @@
 - id: kfgqpc_missing_vowel
   reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): فنجعل 3:61 and وأغرقنا 8:54 (Warsh: no fatḥah on the fāʾ / wāw), إليك 7:143 (al-Sūsī:
     no fatḥah on the kāf); أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ); مِّنَ 14:36
-    (al-Sūsī: «مِّن اَ۬لنَّاسِ» with no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37)'
+    (al-Sūsī: «مِّن اَ۬لنَّاسِ» with no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37); قَالْ 17:62 (Qālūn: a sukūn on the lām
+    where the same print has «قَالَ» at 17:102 and 18:63; batch 5)'
   cite: mechanical
-  words: 5
+  words: 6
   ruwat:
+    qalun:
+    - '17:62:1'
     susi:
     - 7:143:11
     - '14:36:5'
@@ -317,7 +322,7 @@
   reason: KFGQPC splits أَوَ / أَوۡ from the next word where the spine has one word (al-Sūsī's أَوَلَا, أَوَكُلَّمَا, أَوَلَمۡ, أَوَمَن; أو أمن 7:98), so the check
     pairs the spine's word with the second part
   cite: 'mechanical (STATUS: أَوۡ أَمِنَ as two tokens)'
-  words: 14
+  words: 16
   ruwat:
     bazzi:
     - 7:98:1
@@ -336,13 +341,16 @@
     - '13:41:1'
     - '14:44:18'
     - '15:70:2'
+    - '16:48:1'
+    - '17:99:1'
     duri_abuamr:
     - '73:20:22'
 - id: kfgqpc_spelling
   reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت
-    5:28 with a shaddah in Warsh''s and Qālūn''s texts'
+    5:28 with a shaddah in Warsh''s and Qālūn''s texts; Nāfiʿ''s تِلۡقَآءِ 10:15 and إِيتَآءِ 16:90 written hamzah + small yāʾ (ءِےْ) where the spine
+    seats the hamzah on a yāʾ (يِٕ), the same reading (batch 5 added 16:90)'
   cite: STATUS 2026-12-02 (KFGQPC's own print 7:137, 7:161)
-  words: 14
+  words: 16
   ruwat:
     duri_abuamr:
     - 7:161:18
@@ -350,6 +358,7 @@
     - '5:28:2'
     - 7:137:13
     - '10:15:24'
+    - '16:90:6'
     - '30:8:20'
     - '30:16:6'
     - 12:80:21
@@ -359,40 +368,61 @@
     - '5:28:2'
     - 7:137:13
     - '10:15:24'
+    - '16:90:6'
     - '30:8:20'
     - '30:16:6'
     - 12:80:21
 - id: eased_hamzah_no_seat
   reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes the tas-hīl sign on the seat: إنكم 7:81 and إن 7:113 (no seat in the rasm),
-    أؤنبئكم 3:15 (its wāw seat with sukūn and U+06DF)'
+    أؤنبئكم 3:15 (its wāw seat with sukūn and U+06DF); the repeated istifhām أءذا / أءنا 13:5, 17:49, 17:98 (batch 5 added 17:49, 17:98)'
   cite: 'wafi 87-91 (STATUS: uṣūl not farsh)'
-  words: 22
+  words: 42
   ruwat:
     bazzi:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
     - 7:81:1
     - '13:5:5'
     - '13:5:8'
     duri_abuamr:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
     - 7:113:5
     - 7:81:1
     - 12:90:2
     - '13:5:5'
     - '13:5:8'
     qunbul:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
     - 7:81:1
     - '13:5:5'
     - '13:5:8'
     susi:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
     - 7:113:5
     - 7:81:1
     - 12:90:2
     - '13:5:5'
     - '13:5:8'
     qalun:
+    - '17:49:2'
+    - '17:98:7'
     - '3:15:2'
     - 12:90:2
     - '13:5:5'
     warsh:
+    - '17:49:2'
+    - '17:98:7'
     - '3:15:2'
     - 12:90:2
     - '13:5:5'
@@ -527,7 +557,7 @@
   reason: 'Ibn Kathīr''s yāʾ at a stop on هاد، وال، واق، باق (wafi 301 «وقف ابن كثير على هذه الألفاظ الأربعة بالياء … فإذا وصل حذف الياء»): the data has it as a waqf-only
     reading (the farsh texts are waṣl, `wanted`); KFGQPC''s Qunbul prints the stop''s yāʾ as a small yāʾ on the word (هَادِۦ), its al-Bazzī does not'
   cite: wafi 301
-  words: 5
+  words: 6
   ruwat:
     qunbul:
     - '13:7:15'
@@ -535,6 +565,7 @@
     - '13:33:39'
     - '13:34:14'
     - '13:37:20'
+    - '16:96:7'
 - id: kfgqpc_susi_sura_end_idgham
   reason: 'KFGQPC''s al-Sūsī prints al-Raʿd''s last word ٱلۡكِتَٰبِ without its vowel: the bāʾ merged into the basmalah''s بِسۡمِ (the end of the sūrah joined to
     the basmalah); the engine joins nothing across two sūrahs (Decisions 7b; wafi 45, 47). Ibrāhīm''s last word ٱلۡأَلۡبَٰبِ 14:52 the same (batch 4)'

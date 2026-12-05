@@ -49,7 +49,11 @@ CHAPTERS = {"001": {"wafi": range(50, 53), "idah": range(52, 56)},  # سورة �
             # 2026-12-03 (batch 4): wafi 301 إبراهيم, 303 الحجر, 305 النحل; idah 287 «ومن سورة إبراهيم إلى سورة الكهف» (one
             # chapter; its sub-headings: al-Ḥijr on 289, al-Naḥl on 290)
             "014": {"wafi": range(301, 304), "idah": range(287, 290)},
-            "015": {"wafi": range(303, 306), "idah": range(289, 291)}}
+            "015": {"wafi": range(303, 306), "idah": range(289, 291)},
+            # 2026-12-04 (batch 5): wafi 305 النحل, 307 الإسراء (heading at the top: al-Naḥl ends on 306), 310 الكهف;
+            # idah 290 al-Naḥl's sub-heading, 293 «فرش حروف سورة الإسراء», 299 «سورة الكهف» (298 is a blank page)
+            "016": {"wafi": range(305, 307), "idah": range(290, 294)},
+            "017": {"wafi": range(307, 311), "idah": range(293, 298)}}
 # Places whose readings an uṣūl table gives (checked by hand, 2026-11-26): place → [(table, case
 # prefix)]. al-Budūr states these at the place; the books' uṣūl chapters hold the rule.
 YA = "Eisa (category review 2026-11-26): the yāʾāt could be farsh; the tables list them word by word"

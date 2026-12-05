@@ -81,9 +81,10 @@ python3 tools/book.py wafi --pdf 74 p.png  # render a PDF page (needs pymupdf: t
 
 ## 2. The farsh batch
 
-One session does one batch of sūrahs. `data/farsh_books/` and `data/farsh_text/` hold sūrahs **1-15** (one file per
-sūrah, `001.yaml` … `015.yaml`); the next batch starts at sūrah 16. The chapter pages already registered end at
-al-Wāfī p. 305 and al-Īḍāḥ p. 290 (`pipeline.farsh_class.CHAPTERS`, Python ranges, end excluded). The old log puts the
+One session does one batch of sūrahs. `data/farsh_books/` and `data/farsh_text/` hold sūrahs **1-17** (one file per
+sūrah, `001.yaml` … `017.yaml`); the next batch starts at sūrah 18. The chapter pages already registered end at
+al-Wāfī p. 310 and al-Īḍāḥ p. 297 (`pipeline.farsh_class.CHAPTERS`, Python ranges, end excluded; al-Kahf's heading is on
+wafi 310 and idah 299, idah 298 is blank). The old log puts the
 end of the farsh chapters at al-Wāfī p. 383 and al-Īḍāḥ p. 395 (not verified).
 
 `pipeline.batch` runs every mechanical step and writes one report. The readers and the writers are model subagents

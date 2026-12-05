@@ -1491,3 +1491,35 @@
   at: null
   n: null
   reason: 'the running head «باب فرش حروف سورة النحل» (the OCR reads the chapter number 44 as a verse number), al-Ḥijr''s yāʾāt al-iḍāfah list («ياءات الإضافة : نبيء عبادى أنى أنا …»: their own table, not rows) and al-Naḥl''s heading (batch 4)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 307
+  verse: 45
+  at: null
+  n: null
+  reason: 'the heading of al-Isrāʾ''s chapter, printed twice (the OCR reads the chapter number 45 as a verse number) (batch 5)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 307
+  verse: 2
+  at: 307
+  n: 2
+  reason: 'ليسوء 17:7: the statement on ahl samā and Ḥafṣ (ḍamm and madd of the hamzah) is restated by the page''s summary of the three readings, whose rows (wafi 307) hold it (batch 5)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 307
+  verse: 2
+  at: 307
+  n: 6
+  reason: 'أف 17:23: the statement on Ḥafṣ''s and Nāfiʿ''s tanwīn is restated by the page''s summary of the three readings, whose rows (wafi 307) hold it (batch 5)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 308
+  verse: 7
+  at: 308
+  n: 3
+  reason: 'يذكر in Maryam (19:67): the statement starts at the foot of wafi 308 and its readings are on wafi 309, whose quotes the rows (wafi 308, 309; sūrah 19, pending) carry (batch 5)'

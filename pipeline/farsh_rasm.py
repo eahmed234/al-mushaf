@@ -44,14 +44,16 @@ RASM = {
     "4:66:15": "قليلا with alif (wafi 246; Ibn ʿĀmir's print p. 89)",
     # Hishām's إبراهام: no yāʾ tooth (Ibn ʿĀmir's print p. 98, 4:125)
     **{s: "Hishām's إبراهام with no yāʾ (wafi 210; Ibn ʿĀmir's print p. 98)" for s in
-       ("4:125:12", "4:125:16", "4:163:13", "6:161:11", "9:114:4", "9:114:20", "14:35:3")},
+       ("4:125:12", "4:125:16", "4:163:13", "6:161:11", "9:114:4", "9:114:20", "14:35:3", "16:120:2",
+        "16:123:7")},
 }
 
 # Slots waiting on Eisa: the text stays as written until he rules (STATUS, Waits on Eisa). Slot → question.
 OPEN = {
     **{s: "Qunbul's and Ruways' سراط: KFGQPC's Qunbul writes صِۜرَٰطَ (ṣād with a small sīn); the data writes سِرَٰطَ" for s in
        ("1:6:2", "1:7:1", "2:142:20", "2:213:48", "3:51:7", "3:101:16", "4:68:2", "4:175:14", "5:16:17", "6:39:16",
-        "6:87:8", "6:126:2", "6:153:3", "6:161:6", "7:16:6", "7:86:4", "10:25:10", "11:56:17", "14:1:14", "15:41:3")},
+        "6:87:8", "6:126:2", "6:153:3", "6:161:6", "7:16:6", "7:86:4", "10:25:10", "11:56:17", "14:1:14", "15:41:3",
+        "16:76:28", "16:121:6")},
     "5:89:10": "Ibn Dhakwān's عاقدتم: no print of his riwāyah (the Ibn ʿĀmir print, p. 122, is Hishām's); عَٰقَدتُّمُ?",
     "9:19:2": "Ibn Wardān's سقاة (his second wajh): the print p. 189 keeps سِقَايَةَ in the line, سُقَاةَ in the margin",
     "9:19:4": "Ibn Wardān's عمرة (his second wajh): the print p. 189 keeps وَعِمَارَةَ in the line, وَعَمَرَةَ in the margin",
