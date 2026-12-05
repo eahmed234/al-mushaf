@@ -4,14 +4,15 @@
  *   npm run render -- --rawi warsh --page 19 --out ../build/web/warsh_p019.svg [--png] [--no-marks]
  *                     [--natural [--px-per-unit 0.0524] [--fit-ruwat hafs,warsh,susi]] [--inline]
  *                     [--dk | --fit '{"spaceFloor":25,"silahPad":60}'] [--text-width 16500] [--ruku [--outer 56]]
- *                     [--pause gap|word]
+ *                     [--pause gap|word] [--ruku-style '{"digitScale":1.9}']
  *
  * Geometry is render/slice.py's (1040 px page). Justified (default): one font size for the whole muṣḥaf, a full
  * line is justify.ts DEFAULT_TEXT_WIDTH units (16,500), --dk DigitalKhatt's own MADINA_TEXT_WIDTH (15,437.65);
  * --text-width overrides either. --natural: no justification, and the font size is --px-per-unit, else
  * the widest line of --fit-ruwat (default: this rāwī) fits 1000 px, as the slice picks its scale. --pause: where the
  * pause signs go (default the fit's: "gap" for the default fit and --natural, "word" for --dk and a --fit without
- * "pauseGap": true); "word" draws them as before 2026-12-04, shaped into the word.
+ * "pauseGap": true); "word" draws them as before 2026-12-04, shaped into the word. --ruku-style: SLICE_STYLE.ruku with
+ * the JSON's fields over it (e.g. the rukūʿ numbers' size before 2026-12-05: '{"digitScale":1.9}').
  */
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -41,6 +42,7 @@ const { values: a } = parseArgs({
     ruku: { type: "boolean", default: false },
     outer: { type: "string", default: "56" },
     pause: { type: "string" },
+    "ruku-style": { type: "string" },
   },
 });
 const page = +a.page!;
@@ -58,7 +60,8 @@ const t2 = performance.now();
 // the bar labels are the published catalogue's (npm run assets writes public/options/); none without it
 const catFile = join(REPO, `web/public/options/${a.rawi}.json`);
 const label = existsSync(catFile) ? catalogueLabeller(JSON.parse(readFileSync(catFile, "utf8"))) : undefined;
-const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: !a["no-marks"], label, ruku: a.ruku, ...(a.pause ? { pause: a.pause as "gap" | "word" } : {}), fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
+const style = a["ruku-style"] ? { ...SLICE_STYLE, ruku: { ...SLICE_STYLE.ruku, ...JSON.parse(a["ruku-style"]) } } : SLICE_STYLE;
+const dl = layoutPage(shaper, view, { style, geometry, marks: !a["no-marks"], label, ruku: a.ruku, ...(a.pause ? { pause: a.pause as "gap" | "word" } : {}), fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
 const t3 = performance.now();
 const title = `<text x="${dl.width / 2}" y="30" font-family="sans-serif" font-size="20" text-anchor="middle">${view.rawi}: page ${page} (${view.ref}), Ḥafṣ's line breaks — web/${a.natural ? " (natural)" : ""}</text>`;
 const svg = toSVG(dl, shaper, { extra: title, defs: !a.inline });

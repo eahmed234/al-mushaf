@@ -36,9 +36,12 @@ export interface Style {
   header: { outer: number; inner: number; gap: number; ground: string; mark: string; nameScale: number };
   /** The rukūʿ marks: the small ع in the text (× the text's size; its gap above the run's ink, font units), the margin
    *  stack (its height as a fraction of the line box; digit sizes and gaps relative to the ع, font units; where the
-   *  āyāt count sits in the ع's ink box: `insideX` from its left, `insideY` down from its top, fractions). */
-  ruku: { colour: string; textScale: number; textGap: number; height: number; digitScale: number; insideScale: number;
-    stackGap: number; sideGap: number; insideX: number; insideY: number };
+   *  āyāt count sits in the ع's ink box: `insideX` from its left, `insideY` down from its top, fractions).
+   *  `frameScale` is the top and bottom numbers' size the stack is fitted to its line box and column with (so the ع
+   *  and the āyāt count keep their size); `digitScale` is the size they are drawn at (2026-12-05, Eisa: "just make the
+   *  top and bottom numbers smaller": 1.9 → 1.3; 1.9, equal to `frameScale`, draws them as before). */
+  ruku: { colour: string; textScale: number; textGap: number; height: number; frameScale: number; digitScale: number;
+    insideScale: number; stackGap: number; sideGap: number; insideX: number; insideY: number };
 }
 
 export const SLICE_STYLE: Style = {
@@ -60,8 +63,8 @@ export const SLICE_STYLE: Style = {
   lineNumbers: { size: 11, colour: "#999999", x: 6 },
   overline: { y: 1200, width: 60 },
   header: { outer: 1.6, inner: 0.8, gap: 3.5, ground: "#f6f2e7", mark: "#ffffff", nameScale: 0.9 },
-  ruku: { colour: "#000000", textScale: 0.45, textGap: 60, height: 0.9, digitScale: 1.9, insideScale: 1.1, stackGap: 90,
-    sideGap: 120, insideX: 0.72, insideY: 0.6 },
+  ruku: { colour: "#000000", textScale: 0.45, textGap: 60, height: 0.9, frameScale: 1.9, digitScale: 1.3, insideScale: 1.1,
+    stackGap: 90, sideGap: 120, insideX: 0.72, insideY: 0.6 },
 };
 
 /** The colour of a rule's (category, wajh), as render/slice.py `colour()`. */

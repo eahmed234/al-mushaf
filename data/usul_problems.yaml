@@ -5,7 +5,7 @@
 
 - id: jaa_al_ishba_spelling
   status: fixed
-  commit: pending commit
+  commit: 53107d1
   category: hamzatayn_kalimatayn_muttafiq
   slots: ['15:61:2', '15:61:3', '54:41:2', '54:41:3']
   ruwat: [warsh, qunbul]
@@ -56,7 +56,7 @@
 
 - id: idgham_kabir_list_misses
   status: fixed
-  commit: pending commit
+  commit: 53107d1
   category: idgham_kabir
   slots: ['6:71:32', '7:59:12', '7:200:3', '7:201:7', '13:37:11', '18:73:2', '24:13:11', '24:15:14', '39:23:33', '40:3:9', '41:50:5',
           '42:5:15']
@@ -279,7 +279,7 @@
 
 - id: ya_idafa_fussilat_rabbi_on_ila
   status: fixed
-  commit: pending commit
+  commit: 53107d1
   category: ya_idafa
   slots: ['41:50:19']
   ruwat: [qalun, warsh, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
@@ -529,7 +529,7 @@
 
 - id: khallad_sakt_al_waqf_unenforced
   status: fixed
-  commit: pending commit
+  commit: 53107d1
   category: engine
   slots: []
   ruwat: [khallad]
@@ -554,7 +554,7 @@
 
 - id: ya_idafa_lalli_wrong_places
   status: fixed
-  commit: pending commit
+  commit: 53107d1
   category: ya_idafa
   slots: ['2:255:49', '16:60:9']
   ruwat: [hisham, ibn_dhakwan]

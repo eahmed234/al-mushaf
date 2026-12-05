@@ -1211,17 +1211,23 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
       const above = numberGlyphs(shaper, m.in_surah), inside = numberGlyphs(shaper, m.ayat);
       const below = m.in_juz == null ? null : numberGlyphs(shaper, m.in_juz);
       const d = R.digitScale, di = R.insideScale, gap = R.stackGap;
-      const aH = (above.y1 - above.y0) * d;
-      const bH = below ? (below.y1 - below.y0) * d : 0;
+      // the extent with the numbers at `size`: the frame (R.frameScale) fits the stack and places the ع; the numbers
+      // are drawn at R.digitScale, `gap` from the ع as at any size
+      const extent = (size: number) => {
+        const aH = (above.y1 - above.y0) * size, bH = below ? (below.y1 - below.y0) * size : 0;
+        return {
+          top: ay1 + gap + aH, bottom: below ? ay0 - gap - bH : ay0,
+          w: Math.max(ax1 - ax0, (above.x1 - above.x0) * size, below ? (below.x1 - below.x0) * size : 0),
+        };
+      };
+      const frame = extent(R.frameScale), drawn = extent(d);
       // y offsets (up) relative to the ع's baseline
       const yAbove = ay1 + gap - above.y0 * d;
       const yBelow = below ? ay0 - gap - below.y1 * d : 0;
-      const top = ay1 + gap + aH, bottom = below ? ay0 - gap - bH : ay0;
-      const w = Math.max(ax1 - ax0, (above.x1 - above.x0) * d, below ? (below.x1 - below.x0) * d : 0);
-      return { above, inside, below, d, di, yAbove, yBelow, top, bottom, w };
+      return { above, inside, below, d, di, yAbove, yBelow, frame, top: drawn.top, bottom: drawn.bottom, w: frame.w };
     });
     const totalW = stacks.reduce((a, q) => a + q.w, 0) + R.sideGap * (stacks.length - 1);
-    const maxH = Math.max(...stacks.map((q) => q.top - q.bottom));
+    const maxH = Math.max(...stacks.map((q) => q.frame.top - q.frame.bottom));
     const k = Math.min(LH * R.height / maxH, (colW * 0.8) / totalW);
     let x = colX0 + (colW - totalW * k) / 2;
     // the marks of one line stand in reading order from the text outwards
@@ -1229,8 +1235,8 @@ function rukuMarks(shaper: Shaper, view: PageView, G: Geometry, style: Style, s:
     const slots = side === "right" ? ms : [...ms].reverse();
     order.forEach((q, j) => {
       const cx = x + (q.w * k) / 2;
-      // the stack centred in the line box
-      const base = boxTop + LH / 2 + ((q.top + q.bottom) / 2) * k;
+      // the stack centred in the line box (its frame: the ع stands where it stands at any size of the numbers)
+      const base = boxTop + LH / 2 + ((q.frame.top + q.frame.bottom) / 2) * k;
       push(ain, cx - ((ax0 + ax1) / 2) * k, base, k);
       const num = (ng: ReturnType<typeof numberGlyphs>, sc: number, yUp: number, xc: number) => {
         const left = xc - ((ng.x0 + ng.x1) / 2) * sc * k;

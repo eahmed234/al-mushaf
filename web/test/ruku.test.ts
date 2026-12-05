@@ -134,3 +134,76 @@ test("the option is kept in the URL hash", () => {
   assert.equal(decodeHash(h, () => undefined).ruku, true);
   assert.equal(decodeHash(encodeHash({ rawi: "warsh", page: 7, choice: {} }, () => undefined), () => undefined).ruku, undefined);
 });
+
+// --- the stack's top and bottom numbers (2026-12-05, Eisa: "just make the top and bottom numbers smaller") ------------
+
+/** The demo's page width at a 375 px viewport, CSS px (measured in the demo: the 1,096-unit page drawn 359 px wide). */
+const PAGE_AT_375 = 359;
+/** The smallest the top and bottom numbers may be there: a tall digit (٤) this many CSS px high. */
+const LEGIBLE_PX = 6.5;
+type G = ReturnType<typeof layoutPage>["glyphs"][number];
+/** Each stack's glyphs split into the ع, the āyāt count inside it and the numbers above and below it. */
+function stackParts(dl: ReturnType<typeof layoutPage>) {
+  const ain = shaper.shapeWord("ع").glyphs[0].g;
+  const [, ay0, , ay1] = shaper.inkBounds(ain);
+  return dl.ruku.map((r) => {
+    const gs = dl.glyphs.filter((g) => g.mark === "ruku" && g.x >= r.box.x0 - 2 && g.x <= r.box.x1 + 2 && g.y >= r.box.y0 - 2 && g.y <= r.box.y1 + 40);
+    const a = gs.find((g) => g.g === ain && g.scale > dl.scale * 0.5)!;
+    const aTop = a.y - ay1 * a.scale, aBot = a.y - ay0 * a.scale;
+    const ink = (g: G) => { const b = shaper.inkBounds(g.g); return [g.y - b[3] * g.scale, g.y - b[1] * g.scale]; };
+    const rest = gs.filter((g) => g !== a);
+    return {
+      slot: r.slot, ain: a,
+      inside: rest.filter((g) => { const [y0, y1] = ink(g); return y1 > aTop + 0.5 && y0 < aBot - 0.5; }),
+      numbers: rest.filter((g) => { const [y0, y1] = ink(g); return y1 <= aTop + 0.5 || y0 >= aBot - 0.5; }),
+    };
+  });
+}
+const middle = (dl: ReturnType<typeof layoutPage>) => stackParts(dl).map((p) => ({ slot: p.slot, ain: p.ain, inside: p.inside }));
+const tallDigit = (() => { const b = shaper.inkBounds(shaper.shapeWord("٤").glyphs[0].g); return b[3] - b[1]; })();
+/** The smallest top or bottom number on the page, as a tall digit's height in CSS px at the 375 px viewport. */
+const smallestAt375 = (dl: ReturnType<typeof layoutPage>) =>
+  Math.min(...stackParts(dl).flatMap((p) => p.numbers.map((g) => tallDigit * g.scale * PAGE_AT_375 / dl.width)));
+const withRuku = (ruku: Partial<typeof SLICE_STYLE.ruku>) => ({ ...SLICE_STYLE, ruku: { ...SLICE_STYLE.ruku, ...ruku } });
+const lay = (page: number, style = SLICE_STYLE) =>
+  layoutPage(shaper, loadView("hafs", page), { style, geometry: geom(), ruku: true });
+// p7 (two marks), p42 (the smallest stack of the export: two marks side by side), p604 (three marks)
+const PAGES = [7, 42, 604].filter((p) => has("hafs", p));
+
+test("the top and bottom numbers are drawn smaller; the ع and the āyāt count are as before", () => {
+  const R = SLICE_STYLE.ruku;
+  assert.ok(R.digitScale < R.frameScale, "drawn smaller than the frame they were drawn at");
+  for (const page of PAGES) {
+    const before = lay(page, withRuku({ digitScale: R.frameScale }));
+    const after = lay(page);
+    assert.deepEqual(middle(after), middle(before), `p${page}: the middle moved`);
+    const pb = stackParts(before), pa = stackParts(after);
+    for (const [k, p] of pa.entries()) {
+      assert.equal(p.numbers.length, pb[k].numbers.length);
+      assert.ok(p.numbers.length > 0);
+      for (const [j, g] of p.numbers.entries()) {
+        assert.ok(Math.abs(g.scale / pb[k].numbers[j].scale - R.digitScale / R.frameScale) < 1e-9, `p${page} ${p.slot}: scale`);
+      }
+    }
+    // the text's glyphs are untouched
+    assert.deepEqual(after.glyphs.filter((g) => !g.mark), before.glyphs.filter((g) => !g.mark));
+  }
+  // broken input: the frame shrunk with the numbers moves the ع (the check sees it)
+  const shrunk = lay(7, withRuku({ frameScale: R.digitScale }));
+  assert.notDeepEqual(middle(shrunk), middle(lay(7)));
+});
+
+test("the top and bottom numbers stay legible at a 375 px viewport, and no smaller than the āyāt count", () => {
+  for (const page of PAGES) {
+    const dl = lay(page);
+    assert.ok(smallestAt375(dl) >= LEGIBLE_PX, `p${page}: ${smallestAt375(dl).toFixed(2)} px`);
+    for (const p of stackParts(dl)) {
+      const ins = Math.max(...p.inside.map((g) => g.scale));
+      assert.ok(p.numbers.every((g) => g.scale >= ins), `p${page} ${p.slot}: a number smaller than the count inside`);
+    }
+  }
+  // broken inputs: numbers too small to read there; numbers as large as before (not smaller)
+  assert.ok(smallestAt375(lay(42, withRuku({ digitScale: 0.9 }))) < LEGIBLE_PX);
+  const R = SLICE_STYLE.ruku;
+  assert.ok(smallestAt375(lay(42, withRuku({ digitScale: R.frameScale }))) > smallestAt375(lay(42)) * 1.4);
+});

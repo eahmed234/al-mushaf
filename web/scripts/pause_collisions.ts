@@ -4,21 +4,23 @@
  * word, where the font sets it). Writes build/pause_collisions[_word].json and prints the count, the worst pages and
  * every hit left (with --list).
  *
- *   node scripts/pause_collisions.ts [--word] [--dk] [--list] [--min UNITS]
+ *   node scripts/pause_collisions.ts [--word] [--dk | --fit '{"spaceFloor":75}'] [--list] [--min UNITS] [--out FILE]
+ *
+ * --fit: the default fit with the JSON's options over it (a trial); --out: where the JSON goes.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { layoutPage, pauseCollisions, PAUSE_SIGN, type PauseHit } from "../src/layout.ts";
-import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, fitDigitalKhatt, fitJustified, fitMadina, fitWidth, madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";
 
-const { values: a } = parseArgs({ options: { word: { type: "boolean" }, dk: { type: "boolean" }, list: { type: "boolean" }, min: { type: "string" } } });
+const { values: a } = parseArgs({ options: { word: { type: "boolean" }, dk: { type: "boolean" }, list: { type: "boolean" }, min: { type: "string" }, fit: { type: "string" }, out: { type: "string" } } });
 const min = a.min ? +a.min : PAUSE_SIGN.clear / 2;
 const shaper = await loadShaper();
 const geometry = madinaGeometry(1040, shaper.upem, fitWidth(!!a.dk));
-const fitLine = a.dk ? fitDigitalKhatt : fitMadina;
+const fitLine = a.dk ? fitDigitalKhatt : a.fit ? fitJustified({ ...DEFAULT_JUSTIFY, ...JSON.parse(a.fit) }) : fitMadina;
 const pages = viewFiles().sort((x, y) => x.rawi.localeCompare(y.rawi) || x.page - y.page);
 let signs = 0;
 const hits: (PauseHit & { rawi: string; page: number })[] = [];
@@ -37,7 +39,7 @@ console.log(`${pages.length} pages, ${signs} pause signs, mode ${mode}${a.dk ? "
 console.log(`${hits.length} signs within ${min} units of another glyph, on ${perPage.size} pages`);
 console.log("worst pages:", worst.map(([k, n]) => `${k} (${n})`).join(", "));
 if (a.list) for (const h of hits) console.log(`  ${h.rawi} p${h.page} ${h.slot}: ${h.dist.toFixed(0)} units from glyph ${h.otherG} of ${h.other ?? "(no slot)"}`);
-const out = join(REPO, `build/pause_collisions${a.word ? "_word" : ""}${a.dk ? "_dk" : ""}.json`);
-mkdirSync(join(REPO, "build"), { recursive: true });
-writeFileSync(out, JSON.stringify({ mode, dk: !!a.dk, min, pages: pages.length, signs, hits: hits.length, worst, list: hits }, null, 1));
+const out = a.out ?? join(REPO, `build/pause_collisions${a.word ? "_word" : ""}${a.dk ? "_dk" : ""}.json`);
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, JSON.stringify({ mode, dk: !!a.dk, fit: a.fit ?? null, min, pages: pages.length, signs, hits: hits.length, worst, list: hits }, null, 1));
 console.log(`wrote ${out}`);

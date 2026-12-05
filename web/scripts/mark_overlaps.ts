@@ -5,13 +5,15 @@
  * a bar label over another label, another bar or a glyph of the text; a legend entry over another; bars of
  * neighbouring words that touch; a bar over a glyph of the text.
  *
- *   node scripts/mark_overlaps.ts [--ruwat warsh,hafs] [--list] [--out build/mark_overlaps.json]
+ *   node scripts/mark_overlaps.ts [--ruwat warsh,hafs] [--list] [--out build/mark_overlaps.json] [--fit '{"spaceFloor":75}']
+ *
+ * --fit: the default fit with the JSON's options over it (a trial).
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { layoutPage } from "../src/layout.ts";
-import { madinaGeometry } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, fitJustified, fitMadina, madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
 import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
@@ -20,10 +22,11 @@ import { globalConflicts, offered, wholeChoice } from "../src/options.ts";
 import { markOverlaps, KINDS, type Overlap } from "../src/marks_check.ts";
 import { loadShaper, REPO } from "./node.ts";
 
-const { values: a } = parseArgs({ options: { ruwat: { type: "string" }, list: { type: "boolean" }, out: { type: "string" } } });
+const { values: a } = parseArgs({ options: { ruwat: { type: "string" }, list: { type: "boolean" }, out: { type: "string" }, fit: { type: "string" } } });
 const PACKS = join(REPO, "build/pack/madinah15"), OPT = join(REPO, "build/pack/options");
 const shaper = await loadShaper();
 const geometry = madinaGeometry(1040, shaper.upem);
+const fitLine = a.fit ? fitJustified({ ...DEFAULT_JUSTIFY, ...JSON.parse(a.fit) }) : fitMadina;
 const ruwat = a.ruwat ? a.ruwat.split(",") : readdirSync(PACKS).filter((r) => !r.includes(".")).sort();
 
 /** Every offered key at a non-default wajh (its last), kept only while the whole choice breaks no constraint. */
@@ -57,7 +60,7 @@ for (const rawi of ruwat) {
         try { view = resolve(pack, pageChoice(pack, wholeChoice(cat, want)).choice); }
         catch (e) { if (e instanceof Refused) { refused++; continue; } throw e; }
         if (mode === "default") pages++;
-        const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, label });
+        const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, label, fitLine });
         const o = markOverlaps(shaper, dl);
         for (const x of o) total[mode][x.kind] = (total[mode][x.kind] ?? 0) + 1;
         if (o.length) perPage.push({ rawi, page: +p, mode, n: o.length });
@@ -74,5 +77,5 @@ for (const mode of ["default", "worst"]) {
 }
 console.log("worst pages:", worstPages.map((w) => `${w.rawi} p${w.page} ${w.mode} (${w.n})`).join(", "));
 const out = a.out ?? join(REPO, "build/mark_overlaps.json");
-writeFileSync(out, JSON.stringify({ ruwat, pages, refused, total, worstPages, list }, null, 1));
+writeFileSync(out, JSON.stringify({ fit: a.fit ?? null, ruwat, pages, refused, total, worstPages, list }, null, 1));
 console.log(`wrote ${out}`);
