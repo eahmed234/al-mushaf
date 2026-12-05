@@ -14,8 +14,10 @@ JSON for the setting, read from build/print_sheets/justify/runs/report_{name}.js
 rāwī's book (tools/print_books.json); its line bands are found as in tools/line_samples.py.
 
 A setting's JSON may carry "engine": "dk" (taken out before the fit): that render runs with HB_ENGINE=dk, DigitalKhatt's
-own HarfBuzz build as the shaper (web/src/dkhb.ts; trial in build/print_sheets/justify/dk_hb/). --out puts the sheets,
-tmp/ and the runs/ read for line numbers under another directory.
+own HarfBuzz build as the shaper (web/src/dkhb.ts; trial in build/print_sheets/justify/dk_hb/). "engine": "dkengine"
+(Ḥafṣ only; the rest of the JSON is ignored but an optional "fontScale") is not our renderer at all: the page as
+DigitalKhatt's MetaPost engine sets it (web/scripts/dk_engine.ts; trial in build/print_sheets/justify/dk_engine/), its
+lines marked from its own output. --out puts the sheets, tmp/ and the runs/ read for line numbers under another directory.
 """
 from __future__ import annotations
 
@@ -33,7 +35,49 @@ DEFAULT = {"spaceFloor": 50, "silahPad": 60, "skipOverflow": True, "pauseGap": T
 H = 1600
 
 
+def dk_engine_render(rawi, page, name, fit):
+    """The page from DigitalKhatt's engine (web/scripts/dk_engine.ts), as tmp/{name}_pNNN.{svg,png,json}."""
+    if rawi != "hafs":
+        raise SystemExit("dkengine: Ḥafṣ only (DigitalKhatt's text)")
+    tmp = OUT / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    svg = tmp / f"{name}_p{page:03d}.svg"
+    cmd = ["node", "scripts/dk_engine.ts", "--pages", str(page), "--tag", name, "--out", str(tmp)]
+    fs = json.loads(fit).get("fontScale")
+    if fs:
+        cmd += ["--font-scale", str(fs)]
+    r = subprocess.run(cmd, cwd=ROOT / "web", capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
+    png = svg.with_suffix(".png")
+    subprocess.run(["rsvg-convert", "-z", "1.5", "-b", "white", "-o", str(png), str(svg)], check=True)
+    return png
+
+
+def dk_engine_rows(name, page):
+    """Rows like justify_report.ts's for the engine's page: mode, plain space (units, before its xscale), xScale."""
+    f = OUT / "tmp" / f"{name}_p{page:03d}.json"
+    if not f.exists():
+        return {}
+    d = json.loads(f.read_text())
+    rows = {}
+    for ln in d["lines"]:
+        text = d["text"][ln["n"] - 1]
+        sp = [g["x_advance"] for g in ln["glyphs"] if g["cluster"] < len(text) and text[g["cluster"]] == " "]
+        simple = sum(sp) / len(sp) if sp else 100
+        shrunk = any(g["lefttatweel"] < 0 or g["righttatweel"] < 0 for g in ln["glyphs"])
+        mode = "shrink" if ln["xscale"] < 1 or shrunk else "stretch"
+        rows[("hafs", page, ln["n"])] = {"mode": mode, "simple": simple, "xScale": ln["xscale"]}
+    return rows
+
+
+def is_engine(fit):
+    return json.loads(fit).get("engine") == "dkengine"
+
+
 def render(rawi, page, name, fit):
+    if is_engine(fit):
+        return dk_engine_render(rawi, page, name, fit)
     tmp = OUT / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
     svg = tmp / f"{name}_{rawi}_p{page:03d}.svg"
@@ -83,7 +127,7 @@ def pages_sheet(rawi, page, settings):
     import pymupdf
     pix, bands, bid = print_page(rawi, page)
     top0, lh, height = geometry()
-    pngs = [(n, render(rawi, page, n, f), report_lines(n)) for n, f in settings]
+    pngs = [(n, render(rawi, page, n, f), dk_engine_rows(n, page) if is_engine(f) else report_lines(n)) for n, f in settings]
     panels = [pix] + [pymupdf.Pixmap(str(p)) for _, p, _ in pngs]
     widths = [p.width * H / p.height for p in panels]
     gap, top, foot = 30, 60, 40
@@ -94,7 +138,9 @@ def pages_sheet(rawi, page, settings):
     labels = [f"print: {bid} p{page}"] + [f"{n}: {s}" for n, s in settings]
     for k, (px, w, lab) in enumerate(zip(panels, widths, labels)):
         pg.insert_image(pymupdf.Rect(x, top, x + w, top + H), pixmap=px)
-        pg.insert_text((x, top - 25), lab if k == 0 else f"ours, {lab}", fontsize=18, fontname="helv")
+        eng = k and is_engine(settings[k - 1][1])
+        pg.insert_text((x, top - 25), lab if k == 0 else (f"DigitalKhatt's engine ({settings[k - 1][0]})" if eng else f"ours, {lab}"),
+                       fontsize=18, fontname="helv")
         if k:
             rows = pngs[k - 1][2]
             sc = H / height
@@ -107,9 +153,9 @@ def pages_sheet(rawi, page, settings):
                 pg.draw_line((x - 4, y - 12), (x - 4, y + 12), color=(0.85, 0.1, 0.1), width=3)
                 pg.insert_text((x + 2, y + 30), txt, fontsize=11, fontname="helv", color=(0.85, 0.1, 0.1))
         x += w + gap
-    pg.insert_text((gap, top + H + 28), "Red: a line our fit tightened (spaces below the natural space); the number is its "
-                   "plain space x the natural one, then its horizontal scale where it was scaled.", fontsize=16,
-                   fontname="helv")
+    pg.insert_text((gap, top + H + 28), "Red: a line the fit tightened (ours: spaces below the natural space; the engine: "
+                   "letters shortened or the line scaled); the number is its plain space x the natural one, then its horizontal "
+                   "scale where it was scaled.", fontsize=16, fontname="helv")
     out = OUT / f"page_{rawi}_p{page:03d}.png"
     pg.get_pixmap(matrix=pymupdf.Matrix(0.8, 0.8)).save(out)
     return out
