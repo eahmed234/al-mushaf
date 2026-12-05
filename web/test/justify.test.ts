@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, PASSES2, passesFor, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 
@@ -256,4 +256,27 @@ test("skipOverflow: a step that would overflow is skipped and the passes go on; 
   }
   assert.ok(changed > 0);
   t.diagnostic(`${changed} sample lines changed, ${same} the same`);
+});
+
+test("passOrder: the default keeps applyExperimentalJust's order; experimental2 is DigitalKhatt's newer one", () => {
+  assert.equal(DEFAULT_JUSTIFY.passOrder, undefined);
+  assert.equal(passesFor(DEFAULT_JUSTIFY), PASSES);
+  const e2 = { ...DEFAULT_JUSTIFY, passOrder: "experimental2" as const };
+  assert.equal(passesFor(e2), PASSES2);
+  // FeatureJustifier.cpp applyExperimental2Just: 20 passes, the bāʾ pair from the start first, the kāf 4th
+  assert.equal(PASSES2.length, 20);
+  assert.deepEqual(PASSES2.slice(0, 4).map((p) => p[1]), ["BehFirst", "بتثكن", "FinaAscendant", "Kaf"]);
+  assert.equal(PASSES.findIndex((p) => p[1] === "Kaf"), 5);
+  // Ḥafṣ p69:1: the kāf of كفروا (the line's last word) is drawn long (cv03) by the new order only, as the print has
+  // it (build/print_sheets/justify/order/); the old order stretches it elsewhere
+  const space = shaper.shapeWord(" ").advance;
+  const v = loadView("hafs", 69), l = v.lines.find((x): x is Text => x.type === "text" && x.n === 1)!;
+  const fit = (o: JustifyOptions) => {
+    const runs = lineRuns(shaper, l);
+    return justify(runs, { shaper, space, target: DEFAULT_TEXT_WIDTH, naturalWidth: naturalWidth(runs, space), centred: false, type: "text", page: 69, line: l }, o);
+  };
+  const kaf = (f: ReturnType<typeof fit>) => (f.runs.at(-1)!.features ?? []).some((x) => x.tag === "cv03");
+  assert.equal(kaf(fit(DEFAULT_JUSTIFY)), false);
+  assert.equal(kaf(fit(e2)), true);
+  assert.ok(Math.abs(fit(e2).runs.reduce((a, r) => a + r.advance, 0) + fit(e2).gaps.reduce((a, g) => a + g, 0) - DEFAULT_TEXT_WIDTH) < 0.5);
 });

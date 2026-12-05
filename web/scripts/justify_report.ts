@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
 import { drawnText, layoutPage, lineRuns, type DrawLine, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitJustified, fitWidth, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DK_JUSTIFY, fitJustified, fitWidth, madinaGeometry, MADINA_TEXT_WIDTH, passesFor, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "./node.ts";
 
@@ -37,6 +37,8 @@ const FIT: JustifyOptions = a.dk ? DK_JUSTIFY : a.fit ? { ...DEFAULT_JUSTIFY, ..
   ...(a["shrink-features"] ? { shrinkFeatures: a["shrink-features"].split(",") } : {}),
 } : DEFAULT_JUSTIFY;
 const fitLine = fitJustified(FIT);
+/** The fit's stretch passes (stoppedAt indexes these). */
+const PASSES = passesFor(FIT);
 const geom = madinaGeometry(1040, shaper.upem, TW);
 const space = shaper.shapeWord(" ").advance;
 const files = viewFiles().sort((x, y) => (x.rawi < y.rawi ? -1 : x.rawi > y.rawi ? 1 : x.page - y.page));

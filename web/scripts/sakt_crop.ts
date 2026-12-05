@@ -6,6 +6,8 @@
  *     {rawi, page, slot, png, line, frac: [f0, f1] (the crop's ends, of the line's ink from its right end) (from 1.3 line heights above
  *     the baseline to 0.35 below), fault (saktFault on the word as its line's fit shaped it, null: clear), xScale}
  *   --tight UNITS: justify every line to this many units narrower than the default text width (a tight line check)
+ *   RAWI:PAGE:SLOT=TEXT draws the word as TEXT instead of the view's text (another wajh of it, for a picture only; its
+ *   standalone-dot ranges are dropped), and appends _alt to the file name.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -25,10 +27,18 @@ const { values: a, positionals } = parseArgs({
 const out = resolve(a.out!);
 mkdirSync(out, { recursive: true });
 const shaper = await loadShaper();
-for (const spec of positionals) {
+for (let spec of positionals) {
+  const eq = spec.indexOf("="), alt = eq >= 0 ? spec.slice(eq + 1) : null;
+  if (eq >= 0) spec = spec.slice(0, eq);
   const [rawi, pg, slot] = spec.split(":").length === 5 ? [spec.split(":")[0], spec.split(":")[1], spec.split(":").slice(2).join(":")]
     : (() => { throw new Error(`RAWI:PAGE:SLOT, got ${spec}`); })();
   const view = loadView(rawi, +pg);
+  if (alt !== null) {
+    const it = view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((x) => x.t === "word" && x.slot === slot);
+    if (!it || it.t !== "word") throw new Error(`${slot} not on ${rawi} p${pg}`);
+    it.text = alt;
+    delete it.dot;
+  }
   const geometry = madinaGeometry(1040, shaper.upem, fitWidth(false) - +a.tight!);
   const dl = layoutPage(shaper, view, { style: SLICE_STYLE, geometry, marks: true, fitLine: fitMadina });
   const w = dl.words.find((b) => b.slot === slot);
@@ -45,7 +55,7 @@ for (const spec of positionals) {
   let svg = toSVG(dl, shaper, {});
   svg = svg.replace(/viewBox="[^"]*"/, "").replace(/<svg([^>]*?)width="[^"]*"/, "<svg$1").replace(/<svg([^>]*?)height="[^"]*"/, "<svg$1")
     .replace("<svg", `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" width="${(x1 - x0) * +a.zoom!}" height="${(y1 - y0) * +a.zoom!}"`);
-  const name = `${rawi}_p${pg.padStart(3, "0")}_${slot.replaceAll(":", "-")}${+a.tight! ? "_tight" : ""}`;
+  const name = `${rawi}_p${pg.padStart(3, "0")}_${slot.replaceAll(":", "-")}${+a.tight! ? "_tight" : ""}${alt !== null ? "_alt" : ""}`;
   writeFileSync(join(out, name + ".svg"), svg);
   execFileSync("rsvg-convert", ["-b", "white", "-o", join(out, name + ".png"), join(out, name + ".svg")]);
   // the word as its line's fit shaped it (justification re-shapes: kashidas, alternates), checked (saktFault), and the

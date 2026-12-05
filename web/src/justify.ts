@@ -18,6 +18,8 @@
  *      the word after each step and keeping it only while the line stays strictly under the target; the first step
  *      that would overflow ends the whole stretch;
  *   3. whatever is left goes to every space equally (beyond the cap).
+ *   The pass order is applyExperimentalJust's (PASSES); `passOrder: "experimental2"` runs DigitalKhatt's newer order
+ *   (PASSES2, a trial option, off by default).
  * - natural width > target (shrink): no feature and no space change; the whole line is scaled horizontally by
  *   target / natural width.
  *
@@ -366,6 +368,8 @@ const KL = "ئبتثني" + "جحخ" + "طظ" + "عغ" + "فق" + "ةلم" + "ر
 const KL_NO_REH = KL.replace("رز", "");
 const MEDI_LEFT_ASCENDANT = "ل";
 const BEH_BEH = "^.+(?<k1>[بتثنيسشصض][بتثنيم]).+$";
+/** Experimental2's bāʾ pair (StretchType::BehNonGreedy): the first pair from the sub-word's start, not the last. */
+const BEH_BEH_FIRST = "^.+?(?<k1>[بتثنيسشصض][بتثنيم]).+$";
 const FINA_ASC = `(?<k1>[${KR}][آادذٱأإكلهة])$`;
 const REH = `(?<k1>[${KR}][رز])`;
 const OTHER = `(?<k1>[${KR}](?:[${MEDI_LEFT_ASCENDANT}]|[${KL_NO_REH}]))`;
@@ -378,10 +382,13 @@ const KASHIDA_RES: Record<number, RegExp[]> = {
   [Stretch.SecondKashidaNotSameSubWord]: [re(BEH_BEH), re("^.*" + FINA_ASC), re(".*" + REH), re(".*" + OTHER)],
   [Stretch.SecondKashidaSameSubWord]: [re(BEH_BEH), re(FINA_ASC), re(REH), re(OTHER)],
 };
+/** Experimental2's BehNonGreedy pass: its own expression, recorded as a Beh kashida (FeatureJustifier.cpp
+ *  applyKashidasSubWords: `type = StretchType::Beh`). */
+const BEH_FIRST_RES: RegExp[] = [re(BEH_BEH_FIRST)];
 
 /** One kashida pass: `nbLevels` rounds over the words, one pair per word per round. True: a step overflowed. */
-function applyKashidasSubWords(li: LineTextInfo, ji: JustInfo, type: Stretch, nbLevels: number): boolean {
-  const matchresult = li.wordInfos.map((w) => matchSubWords(w, KASHIDA_RES[type]));
+function applyKashidasSubWords(li: LineTextInfo, ji: JustInfo, type: Stretch, nbLevels: number, exprs = KASHIDA_RES[type]): boolean {
+  const matchresult = li.wordInfos.map((w) => matchSubWords(w, exprs));
   for (let level = 1; level <= nbLevels; level++) {
     for (let wordIndex = 0; wordIndex < li.wordInfos.length; wordIndex++) {
       const subWordsMatch = matchresult[wordIndex];
@@ -468,28 +475,50 @@ function applyAlternatesSubWords(li: LineTextInfo, ji: JustInfo, chars: string, 
 const ALT1 = "بتثكن";
 const ALT2 = "ىصضسشفقيئ";
 
+type Pass = readonly ["kashida", string, number] | readonly ["alternate", string, number];
 /** The passes, in DigitalKhatt's order (applyExperimentalJust): [kind, letters or kashida type, levels]. */
-export const PASSES: readonly (readonly ["kashida", string, number] | readonly ["alternate", string, number])[] = [
+export const PASSES: readonly Pass[] = [
   ["kashida", "Beh", 2], ["alternate", ALT1, 2], ["kashida", "FinaAscendant", 3], ["kashida", "OtherKashidas", 2],
   ["alternate", ALT2, 2], ["kashida", "Kaf", 1], ["kashida", "Beh", 1], ["alternate", ALT1, 1],
   ["kashida", "FinaAscendant", 1], ["kashida", "OtherKashidas", 1], ["alternate", ALT2, 1], ["alternate", ALT1, 2],
   ["alternate", ALT2 + ALT1, 2], ["kashida", "Beh", 1], ["kashida", "FinaAscendant", 1], ["kashida", "OtherKashidas", 1],
   ["alternate", ALT2 + ALT1, 2], ["kashida", "SecondKashidaNotSameSubWord", 2], ["kashida", "SecondKashidaSameSubWord", 2],
 ];
+/**
+ * The passes in DigitalKhatt's newer order, Experimental2 (libdigitalkhatt FeatureJustifier.cpp
+ * applyExperimental2Just, master 340dc580, the order its site runs: quranshaper.h JustType::Experimental2). Against
+ * PASSES: the bāʾ pair is the first from the sub-word's start (BehFirst, `^.+?`), final ascendants get one level
+ * before the kāf and two after it, and the kāf comes 4th instead of 6th. The rest is the same chain.
+ * (JustifyOptions.passOrder "experimental2"; trial build/print_sheets/justify/order/.)
+ */
+export const PASSES2: readonly Pass[] = [
+  ["kashida", "BehFirst", 2], ["alternate", ALT1, 2], ["kashida", "FinaAscendant", 1], ["kashida", "Kaf", 1],
+  ["kashida", "FinaAscendant", 2], ["kashida", "OtherKashidas", 2], ["alternate", ALT2, 2], ["kashida", "BehFirst", 1],
+  ["alternate", ALT1, 1], ["kashida", "FinaAscendant", 1], ["kashida", "OtherKashidas", 1], ["alternate", ALT2, 1],
+  ["alternate", ALT1, 2], ["alternate", ALT2 + ALT1, 2], ["kashida", "BehFirst", 1], ["kashida", "FinaAscendant", 1],
+  ["kashida", "OtherKashidas", 1], ["alternate", ALT2 + ALT1, 2], ["kashida", "SecondKashidaNotSameSubWord", 2],
+  ["kashida", "SecondKashidaSameSubWord", 2],
+];
+/** The pass list a fit runs (JustifyOptions.passOrder). */
+export function passesFor(opt: JustifyOptions): readonly Pass[] {
+  return opt.passOrder === "experimental2" ? PASSES2 : PASSES;
+}
 const STRETCH: Record<string, Stretch> = {
-  Beh: Stretch.Beh, FinaAscendant: Stretch.FinaAscendant, OtherKashidas: Stretch.OtherKashidas, Kaf: Stretch.Kaf,
+  Beh: Stretch.Beh, BehFirst: Stretch.Beh, FinaAscendant: Stretch.FinaAscendant, OtherKashidas: Stretch.OtherKashidas, Kaf: Stretch.Kaf,
   SecondKashidaNotSameSubWord: Stretch.SecondKashidaNotSameSubWord, SecondKashidaSameSubWord: Stretch.SecondKashidaSameSubWord,
 };
 
-function applyExperimentalJust(li: LineTextInfo, ji: JustInfo): number {
+function applyExperimentalJust(li: LineTextInfo, ji: JustInfo, passes: readonly Pass[] = PASSES): number {
   // the first pass that overflows ends it (DigitalKhatt chains the passes with ||)
-  for (let k = 0; k < PASSES.length; k++) {
-    const [kind, arg, levels] = PASSES[k];
+  for (let k = 0; k < passes.length; k++) {
+    const [kind, arg, levels] = passes[k];
     ji.kind = kind;
-    const stop = kind === "kashida" ? applyKashidasSubWords(li, ji, STRETCH[arg], levels) : applyAlternatesSubWords(li, ji, arg, levels);
+    const stop = kind === "kashida"
+      ? applyKashidasSubWords(li, ji, STRETCH[arg], levels, arg === "BehFirst" ? BEH_FIRST_RES : undefined)
+      : applyAlternatesSubWords(li, ji, arg, levels);
     if (stop) return k;
   }
-  return PASSES.length;
+  return passes.length;
 }
 
 // --- justifyLine ---------------------------------------------------------------------------------
@@ -505,7 +534,8 @@ export interface JustInfoOut {
   capAya: number;
   /** Step 3 gave spaces more than their cap. */
   overCap: boolean;
-  /** Step 2 ended at this pass (index into PASSES) by overflow; PASSES.length when every pass ran. */
+  /** Step 2 ended at this pass (index into the fit's pass list, `passesFor`) by overflow; its length when every
+   *  pass ran. */
   stoppedAt: number;
   /** DEVIATION (stretch), present only with skipOverflow: steps skipped because they would overflow, and steps kept
    *  by kind (a kashida step is one cv02/cv03 level on a letter pair, an alternate step one cv01 level). */
@@ -556,6 +586,12 @@ export interface JustifyOptions {
    * Off: DigitalKhatt (the sign in the word, where the font sets it).
    */
   pauseGap?: boolean;
+  /**
+   * The order of the stretch passes: "experimental" (default, PASSES: just.service.ts's applyExperimentalJust) or
+   * "experimental2" (PASSES2: DigitalKhatt's newer order, the one its site's engine runs). A trial option
+   * (build/print_sheets/justify/order/); the default is unchanged.
+   */
+  passOrder?: "experimental" | "experimental2";
 }
 
 /** The fit this renderer uses by default: DigitalKhatt's, plus the DEVIATIONs above that keep the page's
@@ -635,7 +671,7 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
   const tatweel = shaper.glyphOf(0x0640);
   const wordWidth = (w: number, feats: Map<number, Feat[]> | null) => {
     const run = runs[w], dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
-    if (dot?.length) return shape(w, feats).advance;
+    if (dot?.length || run.text.includes("\u06DC")) return shape(w, feats).advance;
     const wi = li.wordInfos[w];
     const fs: FeatureRange[] = [...globalFeatures, ...(wordFeatures.get(w) ?? [])];
     if (feats) {
@@ -700,7 +736,7 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
         skipOverflow: !!opt.skipOverflow, skipped: 0, steps: { kashida: 0, alternate: 0 }, kind: "kashida",
         wordVersion: runs.map(() => 0), overflowed: new Map(),
       };
-      out.stoppedAt = applyExperimentalJust(li, ji);
+      out.stoppedAt = applyExperimentalJust(li, ji, passesFor(opt));
       if (opt.skipOverflow) { out.skipped = ji.skipped; out.steps = ji.steps; }
       currentLineWidth = ji.textLineWidth;
       fontFeatures = ji.fontFeatures;

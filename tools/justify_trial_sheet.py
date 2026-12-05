@@ -170,7 +170,7 @@ def lines_sheet(name, specs, settings, h=80):
         page, n = int(page), int(n)
         pix, bands, bid = print_page(rawi, page)
         b0, b1 = bands[n - 1]
-        crops = [(f"print {bid} p{page}:{n}", pix, pymupdf.IRect(40, int(b0), pix.width - 200, int(b1)))]
+        crops = [(f"print {bid} p{page}:{n}", pix, pymupdf.IRect(0, int(b0), pix.width, int(b1)))]
         for sname, fit in settings:
             p = pymupdf.Pixmap(str(render(rawi, page, sname, fit)))
             z = p.height / height
@@ -206,6 +206,7 @@ def main(argv=None):
     ap.add_argument("--name", default="skip_overflow")
     ap.add_argument("--setting", action="append", default=[], help="name=JSON over the default fit")
     ap.add_argument("--out", type=Path, help="output directory (default build/print_sheets/justify)")
+    ap.add_argument("--row-height", type=int, default=80, help="lines: each line's height on the sheet, px")
     a = ap.parse_args(argv)
     if a.out:
         global OUT
@@ -215,7 +216,7 @@ def main(argv=None):
         for p in a.pages:
             print(pages_sheet(a.rawi, p, settings))
     else:
-        print(lines_sheet(a.name, a.lines, settings))
+        print(lines_sheet(a.name, a.lines, settings, a.row_height))
     return 0
 
 
