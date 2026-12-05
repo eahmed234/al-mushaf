@@ -180,6 +180,28 @@ Places (Eisa):
   place): every one of the twenty-nine openings and عسق, a single letter too, the small sīn on every letter, the
   last included, drawn over the letter and its maddah (the Abū Jaʿfar print).
 
+- **Eisa's rulings of 2026-12-05** (the collated list; pages in `build/eisa_questions/` and `build/thaw_1205/`):
+  - Order of wujūh, as the data had it: Ibn Dhakwān's ولنجزين 16:96 nūn first (budur 182; wafi 306 names the yāʾ
+    first); Khallād's ضعافا 4:9 and آتيك 27:39-40 fatḥ first; Ibn Wardān's سقاة / عمرة 9:19 first (idah 269, budur
+    134; his print's order is the reverse); Warsh's أرأيتم tashīl first (his print's line has the ibdāl).
+  - Abū Jaʿfar's kept hamzah of the Name at 3:2 stays written with a hamzah on the alif (his print has the waṣl sign).
+  - Rawm / ishmām in the pronoun hāʾ: the first madhhab is the default, the second the option (wafi 179).
+  - Khallād stopping on an al- word with no sakt and no stop form chosen: the app takes naql by itself, it does not
+    refuse (wafi 106, budur 24-25). The stop on شيء stays outside that constraint.
+  - Ḥafṣ's four sakt places are farsh (wafi 310, budur 190): farsh rows for the other nineteen, no uṣūl rule.
+  - The basmalah between sūrahs: no wujūh for now. Each sūrah is written as ended on, and the next as begun on its
+    own. No engine thaw for it.
+  - 4:34 حفظ الله: Yaʿqūb and Khalaf al-ʿĀshir read rafʿ (budur 79).
+  - The rasm's open slots take the rāwī's own print's spelling: سراط for Qunbul and Ruways as a ṣād with a small sīn;
+    Ibn Dhakwān's عاقدتم 5:89 with a dagger alif; Qunbul's ولأدراكم 10:16 keeps the alif with a small zero; حيي 8:42
+    with the small yāʾ.
+  - Thaw approved for: لعلي's 21 wrong places, al-Sūsī's 41:50:6-7, the profile cites, 41:50:19, and Khallād's
+    constraint as ruled above.
+  - Verse counts (the Madanī awwal and Makkī khulf defaults, the twelve ruwāt's numbering): left as they are; Eisa
+    will consult a book on the counts himself.
+  - Madd signs (on hold with the shape): ṣilat al-mīm before a hamzah takes the munfaṣil's length for every rāwī who
+    reads it; līn before a hamzah is not drawn, except Warsh's at tawassuṭ or ṭūl.
+
 ## Rendering
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only
@@ -198,6 +220,9 @@ Places (Eisa):
   `data/layout/ruku_indopak13.json`, page view schema 4.
 - **Ḥizb and sajdah signs** per rāwī from KFGQPC's eight prints: `data/layout/signs.json` (`render/marks.py`).
 - **Public text:** only labels (from `data/usul`, none written by hand) and book-and-page cites are published.
+- **Eisa, 2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
+  pages past the built sūrahs are not rendered for a rāwī until their farsh is in; waqf-against-the-rasm and hāʾ
+  al-sakt signs are wanted (design open); justification and the 78 differing pages wait on sample sheets.
 
 ## No longer in force
 
@@ -214,8 +239,4 @@ Places (Eisa):
 
 ## Unclear — needs Eisa
 
-- **Rawm / ishmām in the pronoun hāʾ** (wafi 177-179): coverage of 1-9 said it "needs Eisa's default"; round 2 then
-  made the first madhhab the case and the second the option `ha_damir_rawm_ishmam`, off by default, "the page's order
-  only". No ruling by Eisa is recorded.
-- **Khallād's order at آتيك / ضعافا** and **the spelling أَللَّهُ** sit inside Eisa's rulings of 2026-12-02 but are
-  marked judgement calls in the same entry; whether his ruling covers them is not recorded.
+- Nothing recorded as unclear after Eisa's rulings of 2026-12-05 (below, under Reading rulings and Rendering).
