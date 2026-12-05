@@ -120,3 +120,72 @@
   cite: wafi 83
   source: "al-Wāfī p. 83: on qaṣr of the wāw the badal after it has its three lengths; on its tawassuṭ the badal tawassuṭ only"
   status: candidate
+
+# Warsh's آلآن (10:51:7, 10:91:1; thaw of 2026-12-05, third, usul_problems alan_badal_one_choice): the hamzat al-waṣl's three wujūh
+# (its alif with madd, its alif with qaṣr, tas-hīl) with the badal of the lām after the naql (its own key, api._key) and the span's
+# other badal (ءَامَنتُم before 10:51, ءَايَةٗ after 10:91). budur 147, the first state (no badal before or after, waṣl): seven, the
+# lām's three lengths on the madd and on the tas-hīl, qaṣr only on the alif's qaṣr. The third state (a badal before: آمنتم) and the
+# fifth (a badal after: آية) give the same thirteen: the other badal qaṣr → the lām qaṣr; tawassuṭ → on the madd or the tas-hīl the
+# lām tawassuṭ or qaṣr, on the alif's qaṣr the lām qaṣr; ṭūl → likewise with ṭūl. A badal both before and after (10:90-92) is the
+# one key (badal_equal, budur 20), so the same tuples. The stop on آلآن (the second and fourth states) has no mid-verse stop here.
+- id: warsh_alan_10_51_7
+  rawi: [warsh]
+  cats: [hamzatayn_wasl@10:51:7, badal@10:51:7]
+  allowed: [[wasl_ibdal_alif, qasr], [wasl_ibdal_alif, tawassut], [wasl_ibdal_alif, tul], [wasl_tashil, qasr], [wasl_tashil, tawassut], [wasl_tashil, tul], [wasl_ibdal_qasr, qasr]]
+  cite: budur 147
+  source: "al-Budūr p. 146-147, the first state (آلآن with no badal before or after it, in waṣl): seven wujūh: the hamzat al-waṣl's alif with madd, then its tas-hīl, each with the lām's qaṣr, tawassuṭ and madd; then its alif with qaṣr, the lām qaṣr only"
+  status: candidate
+- id: warsh_alan_badal_10_51_7
+  rawi: [warsh]
+  cats: [badal, hamzatayn_wasl@10:51:7, badal@10:51:7]
+  allowed: [[qasr, wasl_ibdal_alif, qasr], [qasr, wasl_ibdal_qasr, qasr], [qasr, wasl_tashil, qasr], [tawassut, wasl_ibdal_alif, tawassut], [tawassut, wasl_ibdal_alif, qasr], [tawassut, wasl_tashil, tawassut], [tawassut, wasl_tashil, qasr], [tawassut, wasl_ibdal_qasr, qasr], [tul, wasl_ibdal_alif, tul], [tul, wasl_ibdal_alif, qasr], [tul, wasl_tashil, tul], [tul, wasl_tashil, qasr], [tul, wasl_ibdal_qasr, qasr]]
+  cite: budur 147
+  source: "al-Budūr p. 147, the third state (a badal before it, آمنتم به) and the fifth (a badal after it, «آلآن وقد عصيت» to آية): thirteen each; on the other badal's qaṣr the lām qaṣr with the three of the hamzat al-waṣl; on its tawassuṭ (or madd) the alif's madd or the tas-hīl with the lām the same length or qaṣr, the alif's qaṣr with the lām qaṣr"
+  status: candidate
+- id: warsh_alan_10_91_1
+  rawi: [warsh]
+  cats: [hamzatayn_wasl@10:91:1, badal@10:91:1]
+  allowed: [[wasl_ibdal_alif, qasr], [wasl_ibdal_alif, tawassut], [wasl_ibdal_alif, tul], [wasl_tashil, qasr], [wasl_tashil, tawassut], [wasl_tashil, tul], [wasl_ibdal_qasr, qasr]]
+  cite: budur 147
+  source: "al-Budūr p. 146-147, the first state (آلآن with no badal before or after it, in waṣl): seven wujūh: the hamzat al-waṣl's alif with madd, then its tas-hīl, each with the lām's qaṣr, tawassuṭ and madd; then its alif with qaṣr, the lām qaṣr only"
+  status: candidate
+- id: warsh_alan_badal_10_91_1
+  rawi: [warsh]
+  cats: [badal, hamzatayn_wasl@10:91:1, badal@10:91:1]
+  allowed: [[qasr, wasl_ibdal_alif, qasr], [qasr, wasl_ibdal_qasr, qasr], [qasr, wasl_tashil, qasr], [tawassut, wasl_ibdal_alif, tawassut], [tawassut, wasl_ibdal_alif, qasr], [tawassut, wasl_tashil, tawassut], [tawassut, wasl_tashil, qasr], [tawassut, wasl_ibdal_qasr, qasr], [tul, wasl_ibdal_alif, tul], [tul, wasl_ibdal_alif, qasr], [tul, wasl_tashil, tul], [tul, wasl_tashil, qasr], [tul, wasl_ibdal_qasr, qasr]]
+  cite: budur 147
+  source: "al-Budūr p. 147, the third state (a badal before it, آمنتم به) and the fifth (a badal after it, «آلآن وقد عصيت» to آية): thirteen each; on the other badal's qaṣr the lām qaṣr with the three of the hamzat al-waṣl; on its tawassuṭ (or madd) the alif's madd or the tas-hīl with the lām the same length or qaṣr, the alif's qaṣr with the lām qaṣr"
+  status: candidate
+# The lām's own key keeps the two bindings the span's badal key gave it before it had its own (the ʿāriḍ at the stop, budur 21-22;
+# the līn, dabba 201-202); whether they bind the lām of آلآن is not on budur 146-147 (a question, not a ruling). Not the dhawāt al-yāʾ:
+# «nor … ءَآلۡـَٰٔنَ» (dabba 246 n. 1, warsh_badal_dhawat_ya's cond).
+- id: warsh_alan_arid_10_51_7
+  rawi: [warsh]
+  cats: [badal@10:51:7, madd_arid]
+  allowed: [[qasr, qasr], [qasr, tawassut], [qasr, ishba], [tawassut, tawassut], [tawassut, ishba], [tul, ishba]]
+  cite: budur 21-22
+  source: "warsh_badal_arid's tuples on the lām of آلآن (its binding while the lām was the span's badal key)"
+  status: candidate
+  enforced: true
+- id: warsh_alan_lin_10_51_7
+  rawi: [warsh]
+  cats: [badal@10:51:7, lin_hamz]
+  allowed: [[qasr, tawassut], [tawassut, tawassut], [tul, tawassut], [tul, tul]]
+  cite: dabba 201-202
+  source: "warsh_badal_lin's tuples on the lām of آلآن (its binding while the lām was the span's badal key)"
+  status: candidate
+- id: warsh_alan_arid_10_91_1
+  rawi: [warsh]
+  cats: [badal@10:91:1, madd_arid]
+  allowed: [[qasr, qasr], [qasr, tawassut], [qasr, ishba], [tawassut, tawassut], [tawassut, ishba], [tul, ishba]]
+  cite: budur 21-22
+  source: "warsh_badal_arid's tuples on the lām of آلآن (its binding while the lām was the span's badal key)"
+  status: candidate
+  enforced: true
+- id: warsh_alan_lin_10_91_1
+  rawi: [warsh]
+  cats: [badal@10:91:1, lin_hamz]
+  allowed: [[qasr, tawassut], [tawassut, tawassut], [tul, tawassut], [tul, tul]]
+  cite: dabba 201-202
+  source: "warsh_badal_lin's tuples on the lām of آلآن (its binding while the lām was the span's badal key)"
+  status: candidate

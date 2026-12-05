@@ -120,7 +120,7 @@ def engine_tables() -> set[str]:
     cat_table("")
     from mushaf_data import usul_tables as ut
     listed_cats = {"silah_ha_listed", "hamz_mufrad_listed", "ya_zaida_listed", "imala_listed", "hamzatayn_listed", "idgham_saghir_word",
-                   "hadhf_damm", "badal"}
+                   "hadhf_damm", "badal", "naql_listed"}
     return {t for c, t in _CAT_TABLE.items() if c in WUJUH and (c in emitted or c in listed_cats)}
 
 

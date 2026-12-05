@@ -14,13 +14,13 @@ Numbers are as recorded in the log; none was re-run for this file.
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | sūrahs 1-17 (`data/farsh_books/001-017.yaml`, `data/farsh_text`) | 2026-12-04 (batch 5, 414c561) | `ls data/farsh_books` |
-| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2; second thaw of 2026-12-04 (imālah before a sākin, imālah verbs under a ṣilah) committed 9944965; thaw of 2026-12-05 (Eisa's rulings: لعلي, Khallād's stop, 41:50, 4:34, the rasm's open slots) not yet committed | 2026-12-05 | `python3 -m pipeline.usul_freeze` |
-| KFGQPC, 1-17 | 300,064 / 300,340 words agree, open 0 (+1: Qunbul 10:16:8) | 2026-12-05 (after the thaw of 2026-12-05) | `python3 -m checks.api --surah $(seq 1 17)` |
+| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2; second thaw of 2026-12-04 (imālah before a sākin, imālah verbs under a ṣilah) committed 9944965; thaw of 2026-12-05 (Eisa's rulings: لعلي, Khallād's stop, 41:50, 4:34, the rasm's open slots) not yet committed; third thaw of 2026-12-05 (the five usul_problems: listed entries read, no munfaṣil on an opened yāʾ, جاء آل, آلآن, the mutaqārib label; `build/thaw_1205c/diff.md`, other 0) not yet committed | 2026-12-05 | `python3 -m pipeline.usul_freeze` |
+| KFGQPC, 1-17 | 300,064 / 300,340 words agree, open 0 (+1: Qunbul 10:16:8); unchanged by the third thaw (Warsh 28: open 11 → 10, رِدٗا 28:34) | 2026-12-05 (after the third thaw of 2026-12-05) | `python3 -m checks.api --surah $(seq 1 17)` |
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
-| Listed entries | 373 open pairs in 44 entries, all documented (`usul_listed_open_after_thaw`, sūrah 3's in `listed_sura3_unapplied`; +2 أحيا 5:32:25, a listed-only imālah word gets no rule at a stop) | 2026-12-05 | `python3 -m checks.usul_listed` |
+| Listed entries | 319 open pairs in 34 entries (was 373 in 44), all documented in `usul_listed_open_after_thaw` | 2026-12-05 (third thaw) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 493 OK (50 modules); web `npm test` 80, typecheck clean (web not re-run since) | 2026-12-05 (after the rasm's marks, 9:19) | `python3 tools/test.py` |
-| Uṣūl problems | 6 open in `data/usul_problems.yaml` (below); 5 fixed by the thaw of 2026-12-05, commit pending | 2026-12-05 | `python3 -m pipeline.usul_problems` |
+| Tests | 507 OK (51 modules); web `npm test` 88, typecheck clean; mark overlaps 0, pause collisions 0; `render.pack prove` 16,914 cases, 0 failures | 2026-12-05 (third thaw) | `python3 tools/test.py` |
+| Uṣūl problems | 2 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 5 fixed by the thaw of 2026-12-05 and 5 by the third thaw | 2026-12-05 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
@@ -59,12 +59,11 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   before a waṣl, Ruways' fifteen dropped-yāʾ places), the same bare-mīm cause fixed for Ḥamzah's three words (wafi 51; its own entry and `build/thaw_1204/hamzah.md`), and his dual عليهما back to kasr (`ha_jam_hamzah_dual`, fixed); the
   yāʾ / hāʾ of tanbīh munfaṣil only. Before / after of every rāwī over 114 sūrahs: `build/thaw_1204/diff.md` (other 0).
   Log: "Thaw of 2026-12-04".
-- `data/usul_problems.yaml` open (each with its cause; a fix needs a thaw): `usul_listed_open_after_thaw` (373 pairs),
-  `listed_sura3_unapplied` (Ibn Dhakwān's المحراب / عمران, al-Dūrī's أنصاري 3:52, Ibn Wardān's ملء 3:91: listed, no rule),
-  `munfasil_on_opened_ya_idafa` (an opened yāʾ al-iḍāfah keeps the munfaṣil rule; 148 slots, text right),
-  `jaa_al_badal_free_of_ibdal` (wafi 94: Warsh's badal at جاء آل free of the ibdāl wajh), `alan_badal_one_choice`
-  (budur 147: آمنتم ṭūl with آلآن's lām qaṣr not reachable, 10:51, 10:91), `idgham_kabir_label_mithlayn` (al-Sūsī's
-  mutaqārib merges labelled mithlayn; the reading is right).
+- **Third thaw of 2026-12-05** (Eisa's «fix all»; not committed, for the orchestrator's audit): the five open usul_problems
+  fixed: imālah listed entries read for any rāwī they tilt (six anchor pins; Ibn Dhakwān's المحراب، عمران، الإكرام, al-Dūrī's
+  أنصاري، الجوار, تترا), `naql_listed` (ملء 3:91, ردءا 28:34), no munfaṣil on an opened yāʾ al-iḍāfah (998 pairs), جاء آل's badal
+  only on the tas-hīl (wafi 94), آلآن's lām its own key with budur 147's combinations, the mutaqārib label. `build/thaw_1205c/diff.md`
+  (other 0); log: "Third thaw of 2026-12-05". Left: Abū Jaʿfar's ردا in waṣl (idah 119), the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
 - **Thaw of 2026-12-05** (Eisa's approval and rulings; not committed, for the orchestrator's audit): لعلي's 21 wrong places,
   Khallād's stop (no sakt and no stop form: naql by itself; explicit taḥqīq refused; engine, packs and web), al-Sūsī
   41:50:6-7 and `checks.mudgham`'s `no_pair`, the profile cites, the guard's file name, 41:50:19, 4:34:21 rafʿ for
@@ -90,7 +89,8 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
 Readings (details and pages in the log entry named):
 
 1. **Warsh's آلآن** 10:51, 10:91: [qaṣr, tawassuṭ, ṭūl] with qaṣr first (as now), or qaṣr only (the «بعض» view);
-   wafi 76-77. Log: "The documented uṣūl problems fixed (2026-12-02)".
+   wafi 76-77. Log: "The documented uṣūl problems fixed (2026-12-02)". The lām is now its own key (budur 147's combinations);
+   whether the badal's taḥrīr with the ʿāriḍ (budur 21-22) and the līn (dabba 201-202) binds it, as before, is not on budur 146-147.
 2. (Settled 2026-12-05: جاء آل's ishbāʿ keeps the maddah, as both prints write it.)
 3. **Farsh where al-Futūḥ and the books differ** (data follows the books): 7:169 تعقلون Yaʿqūb (idah 245 vs v2 p285
    fn 1); 5:69 الصابئون (wafi 204, budur 95 vs v2 p20 fn 1); 6:161 قيما Yaʿqūb (v2 p171); 3:37:13 زكرياء Yaʿqūb

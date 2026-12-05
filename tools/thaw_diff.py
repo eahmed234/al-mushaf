@@ -10,7 +10,7 @@ wujūh, at), compared and sorted into the thaw's categories.
 The categories are the thaw of 2026-12-04's (usul_problems sakt_huruf_openings, ha_jam_yaqub_misses, ha_jam_hamzah_bare_mim,
 ha_jam_hamzah_dual, ya_tanbih_muttasil); a changed slot that fits none is listed under `other` (the thaw changed nothing else when that list is empty).
 `--thaw 1204b` sorts by the second thaw of 2026-12-04 instead (usul_problems imala_ruya_wasl_sakin, imala_zad_silah: kind_1204b);
-`--thaw 1205` by the thaw of 2026-12-05 (kind_1205); `--thaw 1205b` by the rasm's marks of 2026-12-05 (kind_1205b).
+`--thaw 1205` by the thaw of 2026-12-05 (kind_1205); `--thaw 1205b` by the rasm's marks of 2026-12-05 (kind_1205b); `--thaw 1205c` by the third thaw of 2026-12-05 (kind_1205c).
 `list` writes every changed slot of the named ruwāt: its category, the rules that changed (wajh before → after) and the text.
 """
 from __future__ import annotations
@@ -170,10 +170,51 @@ def kind_1205b(rawi: str, b: dict, a: dict, slot: str = "") -> str:
     return "other"
 
 
+# the third thaw of 2026-12-05 (usul_problems listed_sura3_unapplied): the imālah places it reads and who changes text there
+IMALA_1205C = {**{s: {"ibn_dhakwan"} for s in ("3:33:9", "3:35:4", "66:12:3", "3:37:14", "38:21:7", "3:39:7", "19:11:5", "24:33:46",
+                                                "55:27:6", "55:78:6")},  # wafi 154-155
+               **{s: {"duri_kisai"} for s in ("3:52:8", "61:14:14", "42:32:3", "55:24:2", "81:16:1")},  # wafi 153-154
+               "23:44:4": {"khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "warsh"}}  # wafi 157
+NAQL_1205C = {"3:91:11": {"ibn_wardan"}, "28:34:9": {"qalun", "warsh", "ibn_wardan", "ibn_jammaz"}}  # idah 120; wafi 109, idah 119
+
+
+def kind_1205c(rawi: str, b: dict, a: dict, slot: str = "") -> str:
+    """The third thaw of 2026-12-05 (Eisa's «fix all», the five usul_problems entries): E1 listed entries read (imālah: any rāwī
+    an entry tilts, the anchor's pins; naql inside a word), E2 no munfaṣil on an opened yāʾ al-iḍāfah, E5 al-Sūsī's mutaqārib
+    merges labelled with their own case. E3 (جاء آل) and E4 (آلآن) change only non-default choices, so nothing here."""
+    cats_b = {r[0]: r for r in b["rules"]}
+    cats_a = {r[0]: r for r in a["rules"]}
+    changed = {c for c in set(cats_b) | set(cats_a) if cats_b.get(c) != cats_a.get(c)}
+    text = b["text"] != a["text"]
+    munf = "munfasil" in changed
+    if munf and not ("munfasil" in cats_b and "munfasil" not in cats_a
+                     and any(c.startswith("ya_idafa") and r[3] == "opened" for c, r in cats_a.items())):
+        return "other"
+    rest = changed - {"munfasil"}
+    if not rest and munf and not text:
+        return "E2 munfaṣil dropped on an opened yāʾ al-iḍāfah, text same"
+    if rest == {"idgham_kabir"} and not munf and not text:
+        x, y = cats_b["idgham_kabir"], cats_a["idgham_kabir"]
+        if x[2].startswith("mithlayn") and y[2].startswith("mutaqāribayn") and x[:2] + x[3:] == y[:2] + y[3:]:
+            return "E5 idgham_kabir: case mithlayn → mutaqāribayn (label), " + ("al-Sūsī's merge" if rawi == "susi" else "iẓhār")
+        return "other"
+    if rest == {"imala_listed"} and "imala_listed" not in cats_b and slot in IMALA_1205C:
+        w = cats_a["imala_listed"][3]
+        if rawi in IMALA_1205C[slot]:
+            return f"E1 imālah listed: {w}, text" + (" (+E2)" if munf else "") if text and w in ("taqlil", "imala") else "other"
+        return "E1 imālah listed: rule added (fatḥ), text same" + (" (+E2)" if munf else "") if not text and w == "fath" else "other"
+    if rest == {"naql_listed"} and not munf and "naql_listed" not in cats_b and slot in NAQL_1205C:
+        w = cats_a["naql_listed"][3]
+        if rawi in NAQL_1205C[slot]:
+            return "E1 naql listed: naql, text" if text and w == "naql" else "other"
+        return "E1 naql listed: rule added (none), text same" if not text and w == "none" else "other"
+    return "other"
+
+
 def _classify(classify, rawi: str, x, y, slot: str) -> str:
     if not (x and y):
         return "other"
-    return classify(rawi, x, y, slot) if classify in (kind_1205, kind_1205b) else classify(rawi, x, y)
+    return classify(rawi, x, y, slot) if classify in (kind_1205, kind_1205b, kind_1205c) else classify(rawi, x, y)
 
 
 def diff(before: str, after: str, out: str | None, classify=kind) -> int:
@@ -192,7 +233,7 @@ def diff(before: str, after: str, out: str | None, classify=kind) -> int:
             per[k][rawi] += 1
             if k == "other":
                 other.append((rawi, slot, x, y))
-    title = {kind: "Thaw 2026-12-04", kind_1204b: "Thaw 2026-12-04 (second)", kind_1205: "Thaw 2026-12-05", kind_1205b: "The rasm's marks 2026-12-05 (9:19, 10:16)"}[classify]
+    title = {kind: "Thaw 2026-12-04", kind_1204b: "Thaw 2026-12-04 (second)", kind_1205: "Thaw 2026-12-05", kind_1205b: "The rasm's marks 2026-12-05 (9:19, 10:16)", kind_1205c: "Thaw 2026-12-05 (third: the five usul_problems)"}[classify]
     lines = [f"# {title}: before / after, every rāwī, sūrahs 1-114", "",
              f"slots compared: {sum(len(v) for v in b.values())} before, {sum(len(v) for v in a.values())} after", "",
              "| category | slots | per rāwī |", "|---|---|---|"]
@@ -254,15 +295,15 @@ def main() -> int:
     d.add_argument("before")
     d.add_argument("after")
     d.add_argument("--out")
-    d.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b"], default="1204")
+    d.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b", "1205c"], default="1204")
     li = sub.add_parser("list")
     li.add_argument("before")
     li.add_argument("after")
     li.add_argument("--rawi", nargs="+", required=True)
     li.add_argument("--out")
-    li.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b"], default="1204")
+    li.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b", "1205c"], default="1204")
     x = ap.parse_args()
-    classify = {"1204": kind, "1204b": kind_1204b, "1205": kind_1205, "1205b": kind_1205b}[getattr(x, "thaw", "1204")]
+    classify = {"1204": kind, "1204b": kind_1204b, "1205": kind_1205, "1205b": kind_1205b, "1205c": kind_1205c}[getattr(x, "thaw", "1204")]
     if x.cmd == "list":
         return listing(x.before, x.after, x.rawi, x.out, classify)
     if x.cmd == "snap":

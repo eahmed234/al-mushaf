@@ -98,6 +98,10 @@ class Occ:
     key: str | None = None  # its own choice key where a listed entry gives this place its own wujūh (api)
     at: int | None = None  # the cluster the transform touches, where it is not the word's end (a munfaṣil inside a word)
     alt: str | None = None  # the category on the rāwī's second count of the ruʾūs al-āy, where it differs (api.RAS_COUNT)
+    # the table case, by the start of its name, where the category's own (usul_tables.where) is not the word's: al-Sūsī's merge of
+    # two near letters is the idgham_kabir table's «mutaqāribayn» case, not the mithlayn's (wafi 53, 62; thaw of 2026-12-05, third,
+    # usul_problems idgham_kabir_label_mithlayn). The label only: the category, its wujūh and its choice are the same.
+    case: str | None = None
 
 
 # ---------------------------------------------------------------------------------------------
@@ -621,7 +625,7 @@ def _detect(words: list[tuple[str, str]]) -> list[Occ]:
                     and not ({"taa_mukhbir", "taa_mukhatab"} & ms and _pronoun_taa(cls)):
                 out.append(Occ("idgham_kabir", wid, nid))  # (a vowelled wāw or yāʾ too: هُوَ وَ, يَأۡتِيَ يَوۡمٞ, wafi 57-58)
             elif ncl and (kind := _mutaqarib(wid, nid, w, cls, ncl)):
-                out.append(Occ(kind, wid, nid))
+                out.append(Occ(kind, wid, nid, case="mutaqāribayn" if kind == "idgham_kabir" else None))
         if _word_pair(wid, cls) is not None:
             out.append(Occ("idgham_kabir_word", wid, nid))
         # the letters of a sūrah's opening (الٓمٓ، طه، يسٓ، صٓ، حمٓ، عٓسٓقٓ …): an āyah's first word written with no vowel, sukūn,
@@ -825,6 +829,9 @@ WUJUH = {
     # kept in both (the same in waṣl), kept at the stop only (the text unchanged in waṣl)
     "ya_zaida_listed": ["dropped", "kept_wasl", "kept_both", "kept_waqf"],
     "imala_listed": ["fath", "taqlil", "imala"],
+    # the naql table's one-word entries with the hamzah inside the word after a sākin (ملء 3:91 Ibn Wardān, idah 120; ردءا 28:34,
+    # wafi 109, idah 119): no naql (Ḥafṣ's text) or the naql (usul_tables._naql_listed_places; thaw of 2026-12-05, third)
+    "naql_listed": ["none", "naql"],
     # the hamzatayn table's listed words where Ḥafṣ has one hamzah (ءَامَنتُم، أَن يُؤۡتَىٰٓ): his single hamzah, or two
     "hamzatayn_listed": ["single_hamza", "tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"],  # the imālah table's listed dhawāt al-yāʾ words no detector finds
     # hamz_mufrad (data/usul/hamz_mufrad.yaml): the maftūḥah fāʾ after a ḍammah (case 0, wafi 99), and the listed words
@@ -1181,6 +1188,14 @@ def _step(text: dict[str, str], wid: str, prev: str | None, occs: list[Occ], cho
                 del cls[k]
             elif wj == "ibdal_ya":
                 cls[k] = "\u064a" + vowel
+        elif o.cat == "naql_listed" and wj == "naql" and \
+                (k := next((k for k, c in enumerate(cls) if k and c[0] == "\u0621" and SUKUN in cls[k - 1]), None)):
+            # the hamzah on the line goes and its vowel (or tanwīn) moves to the sākin before it: مِلۡءُ → مِلُ (idah 120),
+            # رِدۡءٗا → رِدٗا (wafi 109; KFGQPC's Warsh and Qālūn print رِداٗ)
+            vowel = "".join(m for m in cls[k][1:] if m in VOWELS)
+            rest = "".join(m for m in cls[k][1:] if m not in VOWELS)  # (a pause sign on the hamzah stays on the word)
+            cls[k - 1] = cls[k - 1].replace(SUKUN, "") + vowel + rest
+            del cls[k]
         elif o.cat == "hamz_waqf_zaid" and wj == "tashil":
             cls[1] = "\u0627" + TASHIL + "".join(m for m in cls[1][1:] if m not in VOWELS)
         elif o.cat == "idgham_ghunna" and wj == "bila_ghunna" and o.nxt:

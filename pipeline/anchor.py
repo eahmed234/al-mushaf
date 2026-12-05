@@ -241,13 +241,30 @@ PINS: dict[tuple[str, str], dict] = {
                                       "54:39:3", "14:14:10", "50:14:9", "50:45:13", "36:23:15", "28:34:14", "22:44:11", "34:45:14",
                                       "35:26:7", "67:18:8"]},
     ("idgham_kabir", "إبراهيم بنيه"): {"slots": ["2:132:3", "2:132:4", "2:249:40", "2:249:41", "8:75:10", "8:75:11", "8:75:12", "33:6:8", "33:6:9", "33:6:10"]},
+    # thaw of 2026-12-05 (third; usul_problems listed_sura3_unapplied): the imālah entries usul_tables now reads for any rāwī they
+    # tilt, at the places their pages name. wafi 154: Ibn Dhakwān's khulf in حمارك (al-Baqarah), الحمار (al-Jumuʿah), «زكريا المحراب»
+    # 3:37 and «تسوروا المحراب» 38:21 (the majrūr المحراب is the next entry's: imālah only, wafi 155); wafi 155: إكراههن (al-Nūr),
+    # الإكرام (al-Raḥmān twice), عمران (3:33, 3:35, 66:12; not ٱلۡأَكۡرَمُ 96:3); wafi 154: al-Dūrī's أنصاري in Āl ʿImrān and al-Ṣaff,
+    # the phrase's other words are its context (wafi 152: no imālah of the rāʾ's ʿāriḍ kasrah there); wafi 156: al-Sūsī's ترى before
+    # المؤمنين / الملائكة (the rāʾ), not the next word; wafi 152-153, idah 140: Ḥamzah's taqlīl of القهار، البوار in the chapter of
+    # the alif before a final majrūr rāʾ (idah 140 names 14:48 and 40:16; not the marfūʿ القهار nor ٱلۡقَاهِرُ 6:18, 6:61); wafi 154:
+    # «سارعوا … الجوار» less two neighbours the skeleton took (بِإِذۡنِهِۦ مَا 42:51:17-18)
+    ("imala", "حمارك"): {"slots": ["2:259:45", "62:5:9", "3:37:14", "38:21:7"]},
+    ("imala", "إكراههن"): {"slots": ["24:33:46", "55:27:6", "55:78:6", "3:33:9", "3:35:4", "66:12:3"]},
+    ("imala", "من أنصارى إلى الله"): {"slots": ["3:52:8", "61:14:14"]},
+    ("imala", "ترى المؤمنين"): {"slots": ["39:75:1", "57:12:2"]},
+    ("imala", "القهار"): {"jarr": True},
+    ("imala", "سارعوا"): {"word_re": "(?!بإذنه$).*"},  # (آذانهم had matched بِإِذۡنِهِۦ مَا; it, آذاننا and البارى stay unplaced)
 }
 RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs", "ayat", "word_re"}
 # a second entry with the same first word (أحيا: with fāʾ, thumma or bare): the pin's other side
 PINS_SECOND = {("imala", "أحيا"): {"not_prefix": "و",
                                    # (round 2: the forms with a pronoun, which the entry's bare word misses; wafi 144: al-Kisāʾī
                                    # alone where أحيا is not after a wāw)
-                                   "also": ["فأحيكم", "أحيهم", "أحياها", "فأحيا"]}}
+                                   "also": ["فأحيكم", "أحيهم", "أحياها", "فأحيا"]},
+                # wafi 145: al-Dūrī's «رؤياك، مثواى، محياى، مشكاة، هداى»: رؤياك 12:5, «أحسن مثواى» 12:23, ومحياي 6:162 of its places (the
+                # bare مثوى is Ḥamzah's and al-Kisāʾī's, not this entry's; مشكاة 24:35 and هداى 2:38, 20:123 stay unplaced; thaw of 2026-12-05, third)
+                ("imala", "رؤياك"): {"ayat": [[12, 5], [12, 23], [6, 162], [24, 35], [2, 38], [20, 123]]}}
 
 
 # --- sūrah names -------------------------------------------------------------------------------

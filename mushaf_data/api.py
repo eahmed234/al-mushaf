@@ -42,7 +42,7 @@ from .profiles import PLACES as PLACES_PATH
 from .ruwat import RUWAT
 from .spine import _projection, projection, slot_data, wid, words
 from .text import clusters
-from .usul import FEATURE_ONLY, WUJUH, Occ, apply, detect
+from .usul import FEATURE_ONLY, WUJUH, YA_IDAFA, Occ, apply, detect
 from .cases import ELEVEN
 from .waqf import forms as waqf_forms
 
@@ -262,7 +262,7 @@ class Word:
     wanted: str | None = None           # data/farsh_text's `wanted`: what the stored text still lacks (flagged)
 
 
-BOTH_STATES = {"hadhf_damm", "ya_zaida_listed", "ha_jam_dropped"}  # listed categories read at a stop on the word too (the transform decides; Ruways' hāʾ «وصلا ووقفا», idah 56)
+BOTH_STATES = {"hadhf_damm", "ya_zaida_listed", "ha_jam_dropped", "naql_listed"}  # listed categories read at a stop on the word too (the transform decides; Ruways' hāʾ «وصلا ووقفا», idah 56; Ibn Wardān's ملء «في الحالين», idah 120)
 
 
 class Mushaf:
@@ -332,6 +332,10 @@ class Mushaf:
         if lw and set(lw) != set(self._wujuh(rawi, o.cat, o.word, listed=False)):
             o.key = f"{o.cat}@{o.word}"
         if o.alt and set(self._occ_wujuh(rawi, o)) != set(self._wujuh(rawi, o.cat, o.word)):
+            o.key = f"{o.cat}@{o.word}"
+        # the lām of آلآن: its badal is not the span's other badal's (budur 146-147: ṭūl in ءَامَنتُم with qaṣr in the lām); the
+        # combinations are data/constraints.yaml warsh_alan_* (thaw of 2026-12-05, third, usul_problems alan_badal_one_choice)
+        if o.cat == "badal" and not o.key and o.word in usul_tables.alan_places() and len(self._wujuh(rawi, o.cat, o.word)) > 1:
             o.key = f"{o.cat}@{o.word}"
 
     def _occ_wujuh(self, rawi: str, o) -> dict:
@@ -421,7 +425,27 @@ class Mushaf:
         occs = [o for o in occs if not (o.cat in ("silah_ha", "silah_ha_mutaharrik") and o.word in listed_ha)]  # the listed hāʾ (يتقه …) has its own wujūh
         if rawi in WAQF_RAWI:
             occs = [o for o in occs if o.cat not in WAQF_HAMZ_CATS]
+        # a yāʾ al-iḍāfah the rāwī only opens before the hamzah (رَبِّيَ أَعۡلَمُ) is no madd letter, so no munfaṣil there (wafi 74:
+        # a madd letter at a word's end before a hamzah; wafi 185); the detector saw Ḥafṣ's sākin yāʾ with its maddah. Where he
+        # also has the sukūn (a khulf) the occurrence stays and `read` drops it when the yāʾ is opened (_live). Thaw of
+        # 2026-12-05, third: usul_problems munfasil_on_opened_ya_idafa
+        opened = {o.word for o in occs if o.cat in YA_IDAFA and set(self._wujuh(rawi, o.cat, o.word)) == {"opened"}}
+        occs = [o for o in occs if not (o.cat == "munfasil" and o.word in opened)]
         return [o for o in occs if o.cat in WUJUH]
+
+    @staticmethod
+    def _live(occs, ch: dict) -> list:
+        """The occurrences the choice leaves standing: no munfaṣil on a yāʾ al-iḍāfah the choice opens (a rāwī with a khulf in the
+        yāʾ: _occs); no badal on the alif after a second hamzah the choice turns into an alif (جَآءَ ءَالَ 15:61, 54:41): the two
+        alifs meet, and dropping one makes it qaṣr, keeping both with a third ishbāʿ, «فعلى الوجه الأول … يتعين القصر : وعلى الوجه
+        الثانى يتعين الإشباع» (wafi 94); the badal's three lengths are the tas-hīl's only. Thaw of 2026-12-05, third:
+        usul_problems munfasil_on_opened_ya_idafa, jaa_al_badal_free_of_ibdal."""
+        opened = {o.word for o in occs if o.cat in YA_IDAFA and ch.get(o.key or o.cat) == "opened"}
+        ibdal = {o.nxt for o in occs if o.cat.startswith("hamzatayn_kal_") and o.nxt
+                 and str(ch.get(o.key or o.cat, "")).startswith("ibdal_thaniya")}
+        if not opened and not ibdal:
+            return occs
+        return [o for o in occs if not (o.cat == "munfasil" and o.word in opened) and not (o.cat == "badal" and o.word in ibdal)]
 
     @staticmethod
     def _listed_occs(ws, stop) -> list[Occ]:
@@ -539,7 +563,7 @@ class Mushaf:
         choice = dict(choice or {})
         sl, ws, st, sub, farsh, occs, avail = self._prepare(rawi, ref, stop, choice)
         ch = self._resolve(rawi, choice, occs, avail)
-        live = occs
+        live = self._live(occs, ch)
         txt = apply(ws, live, ch)
         at = _changed(ws, live, ch) if marks else {}
         where = usul_tables.where()
@@ -554,6 +578,8 @@ class Mushaf:
             rules = []
             for o in by_word.get(s, ()):
                 t, k = where.get(o.cat, ("", 0))
+                if t and o.case:  # the word's own case of the table (usul.Occ.case: al-Sūsī's mutaqāribayn)
+                    k = next((i for i, c in enumerate(usul_tables.tables()[t]["cases"]) if str(c["case"]).startswith(o.case)), k)
                 case = usul_tables.tables()[t]["cases"][k]["case"] if t else ""
                 rules.append(Rule(o.cat, t, case, avail[o.key or o.cat], ch[o.key or o.cat], o.cat not in FEATURE_ONLY,
                                   at.get(id(o), [])))

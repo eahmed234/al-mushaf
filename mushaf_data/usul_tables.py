@@ -117,7 +117,7 @@ def listed_at() -> dict[str, list[dict]]:
 
 
 # engine categories read from a table's listed entries only (no table case gives a rāwī the entry doesn't name his wujūh)
-LISTED_ONLY = {"ya_zaida_listed": "ya_zaida", "imala_listed": "imala"}
+LISTED_ONLY = {"ya_zaida_listed": "ya_zaida", "imala_listed": "imala", "naql_listed": "naql"}
 WASL_SAKIN_CATS = ("imala_wasl_sakin", "imala_wasl_sakin_ra")
 
 
@@ -285,18 +285,46 @@ def _ya_zaida_places() -> set[str]:
 
 @lru_cache(maxsize=1)
 def _imala_listed_places() -> set[str]:
-    """The words of the imālah table's dhawāt al-yāʾ entries (al-Kisāʾī's words and the like, wafi 144-145): the engine's detectors
-    miss the ones written with an alif (أَحۡيَا، خَطَٰيَٰكُمۡ، هُدَايَ، تُقَىٰةٗ); a word they find keeps the detector's category (api)."""
+    """The words of the imālah table's listed entries that tilt a word for some rāwī (taqlīl or imālah: al-Kisāʾī's dhawāt al-yāʾ,
+    wafi 144-145; Ibn Dhakwān's المحراب، عمران، الإكرام, wafi 154-155; al-Dūrī ʿan al-Kisāʾī's أنصاري، الجوار, wafi 153-154 …): the
+    engine's detectors miss the ones written with an alif (أَحۡيَا، خَطَٰيَٰكُمۡ، هُدَايَ، تُقَىٰةٗ) or outside their case's shape
+    (ٱلۡمِحۡرَابَ، عِمۡرَٰنَ); a word they find keeps the detector's category (api). An entry that gives only fatḥ (an exception: حتى،
+    إلى، على …) is no occurrence; it acts through listed_wujuh on the detector's category. The places are pipeline.anchor's (its
+    PINS keep a phrase's context words and a skeleton's misanchors out)."""
     from .spine import words
     w = words()
     out = set()
     for e in tables()["imala"].get("listed") or []:
         # (and imala_fiil's listed ران 83:14, wafi 150 «وقل صحبة بل ران»: no detector finds it; usul debt)
-        named = str(e.get("case", "")).startswith("named words") and e.get("words") not in (["التورىة"], ["يس"])
         # (the named words: ضعافا 4:9, آتيك 27:39-40, Hishām's مشارب، آنية، عابدون … had been placed and never read: usul debt, Eisa's
         # ruling on آتيك; التوراة has its own category, يس is a letter's name)
-        if named or str(e.get("case", "")).startswith(("imala_ya:", "imala_ra:", "imala_fiil:")) and ("imala" in ((e.get("ruwat") or {}).get("duri_kisai") or []) or e.get("words") == ["تراءى"]):  # (تراءى: Ḥamzah's, wafi 146)
-            out |= {p for p in e.get("places") or [] if re.search("[\u0627\u0649\u0670]", w.get(p, ""))}
+        if e.get("words") in (["التورىة"], ["يس"]):
+            continue
+        named = str(e.get("case", "")).startswith("named words")
+        # (until the thaw of 2026-12-05, third, an entry counted only when it gave al-Dūrī ʿan al-Kisāʾī imālah, so Ibn Dhakwān's
+        # entries, al-Dūrī's own imala_duri_kisai words and تترا were placed and never read: usul_problems listed_sura3_unapplied)
+        tilts = any(set(v or []) - {"fath"} for v in (e.get("ruwat") or {}).values())
+        if named or tilts:
+            out |= {p for p in e.get("places") or [] if re.search("[اىٰ]", w.get(p, ""))}
+    return out
+
+
+@lru_cache(maxsize=1)
+def _naql_listed_places() -> set[str]:
+    """The naql table's one-word entries whose hamzah is inside the word after a sākin (ملء 3:91, Ibn Wardān «في الحالين», idah 120;
+    ردءا 28:34, Nāfiʿ and Abū Jaʿfar, wafi 109, idah 119): naql_word sees a hamzah at the start of the next word only, so these were
+    placed and never read (usul_problems listed_sura3_unapplied). Their listed ruwāt only (`naql_listed`, LISTED_ONLY)."""
+    from .spine import words
+    from .text import clusters
+    w = words()
+    out = set()
+    for e in tables()["naql"].get("listed") or []:
+        if not any("naql" in (v or []) for v in (e.get("ruwat") or {}).values()) or any(" " in str(x) for x in e.get("words") or []):
+            continue
+        for p in e.get("places") or []:
+            cls = clusters(w.get(p, ""))
+            if any(k and c[0] == "ء" and ("ۡ" in cls[k - 1] or "ْ" in cls[k - 1]) for k, c in enumerate(cls)):
+                out.add(p)
     return out
 
 
@@ -311,6 +339,19 @@ def _badal_listed_places() -> set[str]:
         if any(set(v or []) - {"qasr"} for v in (e.get("ruwat") or {}).values()):
             out |= {p for p in e.get("places") or [] if re.search("[\u0621\u0654]", w.get(p, ""))}
     return out
+
+
+@lru_cache(maxsize=1)
+def alan_places() -> set[str]:
+    """The lām of آلآن after the istifhām (10:51:7, 10:91:1): a badal listed place (wafi 76-77) that is also a place of the hamzatayn
+    table's hamzat al-waṣl entry. Its badal is a choice of its own for a rāwī with more than one length, bound to the hamzat al-waṣl
+    and to the other badal by data/constraints.yaml (budur 146-147; api._key; thaw of 2026-12-05, third, usul_problems
+    alan_badal_one_choice)."""
+    wasl = set()
+    for e in tables()["hamzatayn"].get("listed") or []:
+        if str(e.get("case", "")).startswith("hamzat al-waṣl"):
+            wasl |= set(e.get("places") or [])
+    return _badal_listed_places() & wasl
 
 
 @lru_cache(maxsize=1)
@@ -377,6 +418,7 @@ def listed_cats(slot: str) -> list[str]:
         (["hamz_mufrad_listed"] if slot in _hamz_mufrad_places() else []) + \
         (["ya_zaida_listed"] if slot in _ya_zaida_places() else []) + \
         (["imala_listed"] if slot in _imala_listed_places() else []) + \
+        (["naql_listed"] if slot in _naql_listed_places() else []) + \
         (["hamzatayn_listed"] if slot in _hamzatayn_listed_places() else []) + \
         (["hadhf_damm"] if slot in _hadhf_damm_places() else []) + \
         (["ha_jam_dropped"] if slot in _ha_dropped_places() else []) + \

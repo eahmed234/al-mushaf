@@ -1462,6 +1462,34 @@ The proposal `build/thaw_1205/proposal.md` (patches 01-06 against 71b6ffe), appl
   farsh_written 0 / 0, 0 slots wait. Packs rebuilt (740 bundles), `render.pack prove` 16,922 cases, 1,574 refused,
   0 failures. Not committed.
 
+## Third thaw of 2026-12-05: the five documented uṣūl problems (Eisa, «fix all»)
+
+Each page re-read for this thaw (wafi 53, 74, 76-77, 94, 109, 145, 152-157; idah 119-120, 140; budur 146-147).
+
+- **E1 `listed_sura3_unapplied`:** the cause was general: `usul_tables._imala_listed_places` read an imālah entry only when it
+  gave al-Dūrī ʿan al-Kisāʾī imālah; now any entry that gives some rāwī taqlīl or imālah. Six anchor pins keep the newly read
+  entries to their pages' places (wafi 154-156, idah 140, wafi 145: no context words of «من أنصارى إلى الله», «ترى المؤمنين»; القهار
+  majrūr only; not ٱلۡقَاهِرُ, the bare مثوى, بِإِذۡنِهِۦ مَا 42:51; the khulf entry of المحراب on 3:37, 38:21 only, the majrūr's
+  imālah alone). A one-word naql entry with the hamzah inside the word (ملء 3:91 Ibn Wardān, idah 120; ردءا 28:34, wafi 109,
+  idah 119) is the new category `naql_listed`, at a stop too. Text: Ibn Dhakwān 10 slots (wujūh imālah, fatḥ; 3:39, 19:11 imālah
+  only), al-Dūrī ʿan al-Kisāʾī 6 (أنصاري ×2, الجوار ×3, تترا), Khalaf, Khallād, Abū al-Ḥārith تترا, Warsh تترا taqlīl, Ibn Wardān
+  مِلُ and رِدٗا, Qālūn, Warsh, Ibn Jammāz رِدٗا (KFGQPC prints رِداٗ). Left: Abū Jaʿfar's tanwīn as alif in ردءا in waṣl (idah 119),
+  the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
+- **E2 `munfasil_on_opened_ya_idafa`:** no munfaṣil where the rāwī only opens the yāʾ (`Mushaf._occs`); with a khulf (Qālūn 41:50:19,
+  al-Bazzī and Qunbul 28:78:6) `read` drops it when the yāʾ is opened (`Mushaf._live`). 148 slots, 998 pairs, no text.
+- **E3 `jaa_al_badal_free_of_ibdal`:** wafi 94 ties the length of the alif after the second hamzah of جاء آل to that hamzah's
+  wajh: tas-hīl → a badal with its three lengths; ibdāl → qaṣr (one alif dropped) or ishbāʿ (a third alif), «يتعين». On an
+  ibdāl wajh the badal occurrence goes (`Mushaf._live`); no constraint (the badal key is the span's). Default unchanged.
+- **E4 `alan_badal_one_choice`:** the lām of آلآن is Warsh's own key (`badal@10:51:7`, `badal@10:91:1`); `data/constraints.yaml`
+  `warsh_alan_*`: budur 147's first state (7) and its third and fifth (13 with the span's other badal; the same tuples before or
+  after). Reachable: 10:51 13, 10:91 alone 7, 10:91-92 13; the rest refused. The lām keeps the ʿāriḍ and līn bindings it had as
+  the span's badal (a question, below). al-Ḍabbāʿ 178-180 (`data/tahrir/dabba.yaml`) counts 14 with a tawassuṭ of the first alif:
+  not modelled.
+- **E5 `idgham_kabir_label_mithlayn`:** `usul.Occ.case`; a mutaqārib merge carries the table's «mutaqāribayn» case (wafi 53, 62).
+  8,818 records (al-Sūsī's 439 merges), label only.
+- **Proof:** `tools/thaw_diff.py --thaw 1205c` (`build/thaw_1205c/diff.md`), 114 sūrahs × 20, other 0. Tests:
+  `tests/test_thaw_1205c.py` (14, all fail on 27360a5). Numbers in `build/thaw_1205c/` and STATUS. Not committed.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ
