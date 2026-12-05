@@ -46,21 +46,21 @@ RASM = {
     **{s: "Hishām's إبراهام with no yāʾ (wafi 210; Ibn ʿĀmir's print p. 98)" for s in
        ("4:125:12", "4:125:16", "4:163:13", "6:161:11", "9:114:4", "9:114:20", "14:35:3", "16:120:2",
         "16:123:7")},
+    # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two; Eisa 2026-12-05)
+    "7:161:18": "Abū ʿAmr's خطاياكم with one tooth (wafi 276; Abū ʿAmr's print p. 171)",
 }
 
 # Slots waiting on Eisa: the text stays as written until he rules (STATUS, Waits on Eisa). Slot → question.
 OPEN = {
-    **{s: "Qunbul's and Ruways' سراط: KFGQPC's Qunbul writes صِۜرَٰطَ (ṣād with a small sīn); the data writes سِرَٰطَ" for s in
-       ("1:6:2", "1:7:1", "2:142:20", "2:213:48", "3:51:7", "3:101:16", "4:68:2", "4:175:14", "5:16:17", "6:39:16",
-        "6:87:8", "6:126:2", "6:153:3", "6:161:6", "7:16:6", "7:86:4", "10:25:10", "11:56:17", "14:1:14", "15:41:3",
-        "16:76:28", "16:121:6")},
-    "5:89:10": "Ibn Dhakwān's عاقدتم: no print of his riwāyah (the Ibn ʿĀmir print, p. 122, is Hishām's); عَٰقَدتُّمُ?",
     "9:19:2": "Ibn Wardān's سقاة (his second wajh): the print p. 189 keeps سِقَايَةَ in the line, سُقَاةَ in the margin",
     "9:19:4": "Ibn Wardān's عمرة (his second wajh): the print p. 189 keeps وَعِمَارَةَ in the line, وَعَمَرَةَ in the margin",
-    "10:16:8": "Qunbul's ولأدراكم: KFGQPC's Qunbul prints وَلَا; the Ibn Kathīr print p. 210 marks the alif",
-    "7:161:18": "Abū ʿAmr's خطاياكم: the data خَطَٰيَٰكُمۡ, KFGQPC's Dūrī and Sūsī خَطَٰيَىٰكُمۡ",
-    "8:42:29": "حيي: KFGQPC's Warsh writes حَيِيَ, its Qālūn, Bazzī, Shuʿbah حَـِۧيَ (the first yāʾ small)",
 }
+# Settled 2026-12-05 (Eisa: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
+# and Ruways' سراط (22 slots) a ṣād with a small sīn (U+06DC, as KFGQPC's Qunbul; Ibn Kathīr and Yaʿqūb prints p1);
+# Ibn Dhakwān's 5:89:10 a dagger alif (Ibn ʿĀmir print p122, margin); Qunbul's 10:16:8 the alif kept with the
+# never-read mark (U+0652, KFGQPC's own for a letter not read: 27:21:5; Ibn Kathīr print p210); 8:42:29 the small yāʾ
+# (KFGQPC Qālūn's encoding; the prints p182). These keep Ḥafṣ's skeleton and left OPEN; 7:161:18 went to RASM. 9:19
+# stays (Eisa: the books' order).
 
 
 def problems(slot: str, hafs: str, text: str) -> list[str]:

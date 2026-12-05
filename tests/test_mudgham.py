@@ -59,6 +59,28 @@ class MudghamLists(unittest.TestCase):
         r = mudgham.compare(eng=planted)
         self.assertTrue([e for _, e in r["contra"] if e["word"] == "82:13:2"])
 
+    def test_stray_and_cut_items_are_no_misses(self):
+        """usul_problems idgham_kabir_list_misses (thaw 2026-12-05): eleven listed runs were a stray phrase or the cut part
+        of a longer item (budur 105-286, read on the images: build/thaw_1205/03_idgham_kabir.md). Runs with no pair the
+        kabīr can take (wafi 53: both letters with a vowel) are set apart; a run tied inside a longer item holds the pair
+        across its edge (40:3:8-9, the item's first word garbled). Planted: the engine's place cut, a miss again."""
+        surahs = (6, 7, 13, 18, 24, 39, 40, 42)
+        eng = mudgham.engine_places(surahs=surahs)
+        self.assertTrue(all(mudgham.can_merge((e["word"], e["nxt"])) for e in eng if e["nxt"]))
+        miss = lambda r: {x["run"][0] for x in r["missed"]}  # noqa: E731
+        r = mudgham.compare(eng=eng)
+        eleven = {"6:71:32", "7:59:12", "7:200:3", "7:201:7", "13:37:11", "18:73:2", "24:13:11", "24:15:14", "39:23:33",
+                  "40:3:9", "42:5:15"}
+        self.assertFalse(miss(r) & eleven)
+        self.assertLessEqual(eleven - {"40:3:9"}, {x["run"][0] for x in r["no_pair"]})
+        self.assertIn("40:3:8", {e["word"] for e, _ in r["eng_in"]})
+        # planted: 18:73:1-2 (budur 195) and 40:3:8-9 (budur 279) not merged by the engine
+        cut = [e for e in eng if e["word"] not in ("18:73:1", "40:3:8")]
+        self.assertEqual(len(cut), len(eng) - 2)
+        r = mudgham.compare(eng=cut)
+        self.assertIn("18:73:1", miss(r))
+        self.assertIn("40:3:9", miss(r))
+
 
 if __name__ == "__main__":
     unittest.main()

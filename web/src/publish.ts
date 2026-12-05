@@ -83,6 +83,8 @@ export interface Binding {
   tied: Record<string, string>;
   as_base: Record<string, string>;
   pages: number[];
+  /** The constraint as these pages write it on their stop's `waqf` key (pack.py `PageReader._at_stop`). */
+  at_stop?: { cats: string[]; allowed: string[][] };
 }
 /** `exception`: the data states a condition this client does not evaluate (its text is not published). */
 export interface SlimConstraint { id: string; cats: string[]; allowed: string[][]; cite: string[]; exception?: true; binds: Binding[] }

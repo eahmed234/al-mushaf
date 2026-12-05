@@ -449,14 +449,14 @@
   case: k344
   status: written
   groups:
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '005#17 wafi 50: بالسين'
     - '005#17 idah 53: بالسين كقنبل'
-    note: Sīn for the ṣād.
+    note: 'Sīn for the ṣād. Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam
@@ -1558,13 +1558,13 @@
     from:
     - '005#43 wafi 253: بتشديد القاف'
     - '005#43 wafi 253: بحذف الألف بعد العين'
-  - text: عَاقَدتُّمُ
+  - text: عَٰقَدتُّمُ
     readers:
     - ibn_dhakwan
     from:
     - '005#43 wafi 253: بتخفيف القاف'
     - '005#43 wafi 253: بإثبات ألف بعد العين'
-    note: Qāf without shaddah.; Alif after the ʿayn.
+    note: Qāf without shaddah.; Alif after the ʿayn. Spelt with a dagger alif, as his print's margin (Ibn ʿĀmir print p122; Eisa 2026-12-05).
   - text: عَقَدتُّمُ
     readers:
     - shuba

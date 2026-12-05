@@ -154,6 +154,14 @@ the session starts; the command tells you which pages lack rows and which cases 
 Settled without Eisa: al-Futūḥ's footnote and the books agree, or al-Budūr confirms the books. Everything else goes to
 him with the pages. **al-Wāfī wins a disagreement** until he rules.
 
+### For batch 18 (al-Kahf) on (Eisa, 2026-12-05; `docs/decisions.md`)
+
+- **Ḥafṣ's four sakt places are farsh, not uṣūl** (wafi 310, the first verses of al-Kahf's farsh; budur 190): 18:1, 36:52,
+  75:27, 83:14. Each is a farsh row whose other readers, the nineteen besides Ḥafṣ, read without the sakt. The rows come
+  from the readers at each sūrah's batch (al-Kahf's at batch 18); no uṣūl rule and no engine change.
+- **No basmalah wujūh for now.** Each sūrah is written as ended on, the next as begun on its own; no engine thaw for it.
+  The basmalah table's two listed entries with no places stay as they are.
+
 ### The commands behind `batch`
 
 Each stage runs alone too:

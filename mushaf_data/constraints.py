@@ -34,6 +34,19 @@ def as_base(choice: dict) -> dict:
     return out
 
 
+def at_stop(choice: dict, word: str | None, label: str | None) -> dict:
+    """The choice with the keys a stop adds: `waqf_al` where the stop word has lām al-taʿrīf before a hamzah (ٱلۡأَرۡضِ)
+    and the rāwī has sakt_al there: "naql" when the stop form moves the hamzah's vowel, else the hamzah is kept, with
+    the sakt or without it as in waṣl (sakt_al's wajh). data/constraints.yaml khallad_sakt_al_waqf (wafi 106, budur 25)."""
+    from .waqf import al_part
+    if not word or not label or "sakt_al" not in choice:
+        return choice
+    part = al_part(word, label)
+    if part is None:
+        return choice
+    return {**choice, "waqf_al": "naql" if part.startswith("naql") else choice["sakt_al"]}
+
+
 def allowed(rawi: str, choice: dict, constraints: list[dict] | None = None) -> bool:
     """False if the choice breaks a taḥrīr constraint for this rāwī. A constraint binds only when
     the choice has every category it names, and only if it is enforced."""

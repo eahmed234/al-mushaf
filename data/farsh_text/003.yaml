@@ -1146,13 +1146,14 @@
   case: k191
   status: written
   groups:
-  - text: سِرَٰطٞ
+  - text: صِۜرَٰطٞ
     readers:
     - qunbul
     - ruways
     from:
     - '003#30 wafi 50: بالسين'
     - '003#30 idah 53: بالسين كقنبل'
+    note: ' Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٞ
     feature:
       name: ishmam
@@ -1892,14 +1893,14 @@
   case: k209
   status: written
   groups:
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '003#30 wafi 50: بالسين'
     - '003#30 idah 53: بالسين كقنبل'
-    note: بالسين
+    note: 'بالسين Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam

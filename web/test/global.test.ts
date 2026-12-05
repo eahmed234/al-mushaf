@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { globalConflicts, globalFixes, offered, wholeChoice, type Catalogue } from "../src/options.ts";
 import { slimCatalogue } from "../src/publish.ts";
-import { pageChoice, resolve, Refused, type Bundle, type Choice, type Pack } from "../src/pack.ts";
+import { indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack } from "../src/pack.ts";
 import { need, REPO } from "../scripts/node.ts";
 import { PACK_HOW } from "./packs.ts";
 
@@ -104,4 +104,28 @@ test("Warsh: imala_ya reaches imala_alif_tanith on pages without imala_ya (tied:
   // allowed with tawassuṭ of the badal (and of the ʿāriḍ, warsh_badal_arid): no page refuses it, including the 37 with the faʿlā words alone
   assert.deepEqual(globalConflicts(c, { badal: "tawassut", imala_ya: "taqlil", madd_arid: "tawassut" }), []);
   assert.deepEqual(refusedOn(allPacks("warsh"), c, { badal: "tawassut", imala_ya: "taqlil", madd_arid: "tawassut" }), []);
+});
+
+test("Khallād without sakt on al- stops on an al- word with naql only (wafi 106, budur 25): taken by itself, taḥqīq refused", () => {
+  const c = cat("khallad"), packs = allPacks("khallad");
+  const binds = c.constraints.enforced.find((x) => x.id === "khallad_sakt_al_waqf")?.binds ?? [];
+  assert.ok(binds.length > 0 && binds.every((b) => b.at_stop?.cats.includes("waqf")), "the constraint binds on no stop");
+  // no stop form chosen: naql by itself (Eisa 2026-12-05), nowhere refused
+  assert.deepEqual(refusedOn(packs, c, { sakt_al: "none" }), []);
+  assert.deepEqual(globalConflicts(c, { sakt_al: "none" }), []);
+  assert.deepEqual(globalConflicts(c, {}), []);   // the default (sakt) passes
+  const pages = binds.flatMap((b) => b.pages);
+  const p = packs.find((x) => x.page === pages[0])!;
+  const w = p.keys.findIndex((k) => k[2] === "w");
+  const first = p.keys[w][1][0];
+  assert.notEqual(first, "naql");
+  assert.equal(p.keys[w][1][indices(p, { sakt_al: "none" })[w]], "naql");
+  // the stop's hamzah kept without the sakt, chosen: refused on those pages, and the global check says the same
+  const refused = refusedOn(packs, c, { sakt_al: "none", waqf: first });
+  assert.ok(refused.includes(pages[0]));
+  const gc = globalConflicts(c, { sakt_al: "none", waqf: first });
+  assert.deepEqual(gc.flatMap((g) => g.pages).sort((a, b) => a - b), refused);
+  assert.ok(gc.every((g) => g.constraint.id === "khallad_sakt_al_waqf" && g.constraint.cats.includes("waqf")));
+  assert.throws(() => resolve(p, { sakt_al: "none", waqf: first }), Refused);
+  resolve(p, { sakt_al: "none", waqf: "naql" });
 });

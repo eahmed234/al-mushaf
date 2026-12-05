@@ -368,7 +368,7 @@
   case: k709
   status: written
   groups:
-  - text: وَلَ
+  - text: وَلَاْ
     readers:
     - bazzi
     - qunbul
@@ -376,7 +376,8 @@
     - bazzi
     from:
     - '010#10 wafi 286: بحذف الألف التي بعد اللام'
-    note: 'wafi 286 بحذف الألف التي بعد اللام: the lām joins the next word (لأدراكم)'
+    note: 'wafi 286 بحذف الألف التي بعد اللام: the lām joins the next word (لأدراكم) The alif kept with the never-read mark, as the Ibn Kathīr
+      print p210 (Eisa 2026-12-05).'
     wanted: the lām is read joined to the next word, أَدۡرَىٰكُم, as one word
   - text: وَلَآ
     readers:
@@ -593,14 +594,15 @@
   case: k715
   status: written
   groups:
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '010#15 wafi 50: بالسين'
     - '010#15 idah 53: بالسين كقنبل'
-    note: text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam

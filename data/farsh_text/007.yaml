@@ -87,14 +87,15 @@
   case: k507
   status: written
   groups:
-  - text: سِرَٰطَكَ
+  - text: صِۜرَٰطَكَ
     readers:
     - qunbul
     - ruways
     from:
     - '007#2 wafi 50: بالسين'
     - '007#2 idah 53: بالسين كقنبل'
-    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings)'
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings) Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطَكَ
     feature:
       name: ishmam
@@ -1476,14 +1477,15 @@
   case: k544
   status: written
   groups:
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '007#2 wafi 50: بالسين'
     - '007#2 idah 53: بالسين كقنبل'
-    note: text of k062 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
+    note: 'text of k062 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam

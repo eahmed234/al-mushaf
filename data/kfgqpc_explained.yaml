@@ -516,14 +516,6 @@
     - 11:77:5
     warsh:
     - 11:77:5
-- id: qunbul_wala_print
-  reason: 'ولا أدراكم 10:16: wafi 286 gives Qunbul the dropped alif with no khulf (the khulf is al-Bazzī''s alone; the verse''s code puts the khulf on al-Bazzī);
-    KFGQPC''s Qunbul prints the alif. The data follows the page'
-  cite: wafi 286
-  words: 1
-  ruwat:
-    qunbul:
-    - '10:16:8'
 - id: kfgqpc_sura_wasl
   reason: 'KFGQPC''s Warsh prints a sūrah''s first hamzah with the naql of waṣl from the sūrah before (أَلَمۡ 94:1, 105:1 → اَلَمْ; إِنَّآ 97:1): the waṣl between
     two sūrahs is one of his wujūh, but «السكت … هو المختار المقدم على الوصل» for Warsh, Abū ʿAmr and Ibn ʿĀmir (wafi 47), and the API reads each sūrah from its start;

@@ -875,14 +875,9 @@
     readers:
     - ibn_wardan
     - ibn_jammaz
-    - ruways
-    - rawh
-    - ishaq
-    - idris
     from:
     - '004#23 idah 232: بنصب الجلالة'
-    - '004#23 idah 232: بالنصب على الأصل'
-    note: Fatḥah on the hāʾ (nasb). Fatḥah on the hāʾ (nasb), "على الأصل" as Abū Jaʿfar.
+    note: Fatḥah on the hāʾ (nasb).
   - text: ٱللَّهُۚ
     readers:
     - qalun
@@ -899,9 +894,14 @@
     - khallad
     - abul_harith
     - duri_kisai
+    - ruways
+    - rawh
+    - ishaq
+    - idris
     base: true
     from:
     - '004#23 idah 232: كحفص (غير مذكورين)'
+    note: 'Yaʿqūb''s and Khalaf''s ruwāt read rafʿ (Eisa 2026-12-05: budur 79; their prints'' p84).'
 '4:37:5':
   hafs: بِٱلۡبُخۡلِ
   case: k287
@@ -1289,14 +1289,14 @@
   case: k296
   status: written
   groups: &id007
-  - text: سِرَٰطٗا
+  - text: صِۜرَٰطٗا
     readers:
     - qunbul
     - ruways
     from:
     - '004#33 wafi 50: بالسين'
     - '004#33 idah 53: بالسين كقنبل'
-    note: Sīn for the ṣād. Sīn for the ṣād, as Qunbul.
+    note: 'Sīn for the ṣād. Sīn for the ṣād, as Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٗا
     feature:
       name: ishmam

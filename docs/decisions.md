@@ -221,8 +221,13 @@ Places (Eisa):
 - **Ḥizb and sajdah signs** per rāwī from KFGQPC's eight prints: `data/layout/signs.json` (`render/marks.py`).
 - **Public text:** only labels (from `data/usul`, none written by hand) and book-and-page cites are published.
 - **Eisa, 2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
-  pages past the built sūrahs are not rendered for a rāwī until their farsh is in; waqf-against-the-rasm and hāʾ
-  al-sakt signs are wanted (design open); justification and the 78 differing pages wait on sample sheets.
+  pages past the built sūrahs are not rendered for a rāwī until their farsh is in; justification and the 78 differing
+  pages wait on sample sheets.
+- **Stops** (Eisa, 2026-12-05): tap a word to stop on it: the word is redrawn in its stop form and the next word as a
+  fresh start. A word whose stop goes against the rasm or takes a hāʾ al-sakt carries the prints' circled sign over
+  its end. Where the rāwī has a choice at the stop, the choice is in the menu and only the chosen form is drawn and
+  signed. Ordinary stops (sukūn, rawm, ishmām, the ʿāriḍ's length) carry no sign and show on the tap. The engine has
+  no detector for either kind yet (`build/engine_gaps.md`); each needs a thaw.
 
 ## No longer in force
 

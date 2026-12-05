@@ -4,7 +4,8 @@
 # Seeded 2026-12-02 from what STATUS.md listed as known and unfixed, each checked against the engine's reading that day.
 
 - id: jaa_al_ishba_spelling
-  status: open
+  status: fixed
+  commit: pending commit
   category: hamzatayn_kalimatayn_muttafiq
   slots: ['15:61:2', '15:61:3', '54:41:2', '54:41:3']
   ruwat: [warsh, qunbul]
@@ -17,6 +18,9 @@
   cite: [wafi 94, STATUS 2026-12-02 uṣūl leftovers 7c and "Left"]
   found: the uṣūl debt's audit, 2026-12-02 (STATUS "After cc10dfa … Left")
   note: "Left open (thaw of 2026-12-02): no page or print settles how the ishbāʿ wajh is spelt; the text keeps the maddah until Eisa or a print decides."
+  fix: >-
+    No change (Eisa, 2026-12-05): the maddah spelling stands; both prints write the wajh so in their margins (the Warsh print p265 and
+    p530, the Ibn Kathīr print p265 for Qunbul; build/eisa_questions sheet 02_jaa_al_spelling.png). Closed in the thaw of 2026-12-05.
 
 - id: idgham_saghir_akhadhat_feminine
   status: fixed
@@ -51,7 +55,8 @@
   fix: "the badal entry «آلآن» placed (10:51:7, 10:91:1) with Warsh's three, qaṣr first (wafi 76-77: «وبعضهم» qaṣr only, the others the three; judgement call), «الآن جئت» (wafi 78) placed at 2:71:18 and 12:51:20; the engine reads the badal table's listed places that give more than qaṣr (usul_tables._badal_listed_places)"
 
 - id: idgham_kabir_list_misses
-  status: open
+  status: fixed
+  commit: pending commit
   category: idgham_kabir
   slots: ['6:71:32', '7:59:12', '7:200:3', '7:201:7', '13:37:11', '18:73:2', '24:13:11', '24:15:14', '39:23:33', '40:3:9', '41:50:5',
           '42:5:15']
@@ -64,6 +69,15 @@
   cite: [budur 105, budur 119, budur 128, budur 172, budur 195, budur 222, budur 276, budur 279, budur 286, build/mudgham_check.md]
   found: "checks.mudgham, 2026-12-01 (STATUS, Waits on Eisa, al-Sūsī's idghām kabīr)"
   note: "Left open (thaw of 2026-12-02): needs the nine al-Budūr list pages read from the PDF images (the TXT is the garbled OCR) to tell a real miss from the OCR's; not done in this session."
+  fix: >-
+    Thaw of 2026-12-05 (build/thaw_1205/proposal.md §3, the nine pages read on the images in build/thaw_1205/kabir/). One real miss:
+    41:50:5-7 (the dāl of 41:50:6 into the ḍād of 41:50:7; wafi 62 gives the phrase among the merged examples, budur 286 lists it):
+    the PINS entry of wafi 62's iẓhār examples had taken the Fuṣṣilat place with the Hūd one (11:10, a fatḥah after a sākin);
+    pipeline/anchor.py drops it, idgham_kabir.yaml loses 41:50:6-8, al-Sūsī merges (tests/test_thaw_1205_kabir.py). The other eleven
+    are the checker's: a list item whose words merge nowhere (no adjacent pair of a vowelled last and first letter, wafi 53) or a
+    place cut by a list item's edge. checks.mudgham now reports those as no_pair and accepts a pair across an item's edge
+    (tests/test_mudgham.py test_stray_and_cut_items_are_no_misses, with a cut engine place as the broken input). Missed 14 → 3:
+    4:81:7 twice (a farsh word, بيت طائفة) and 97:5:5 (across two sūrahs), outside this entry's twelve.
 
 - id: ya_idafa_misanchored_places_stored
   status: fixed
@@ -264,7 +278,8 @@
     (Yaʿqūb sākin in the whole bāb), idah 168 (Khalaf as Ḥamzah: sākin before a hamzat qaṭʿ). checks.api 1-15 open 0.
 
 - id: ya_idafa_fussilat_rabbi_on_ila
-  status: open
+  status: fixed
+  commit: pending commit
   category: ya_idafa
   slots: ['41:50:19']
   ruwat: [qalun, warsh, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
@@ -276,6 +291,9 @@
     idah 162 «إلى ربي إن في فصلت [٥٠]، قرأ بفتح الياء فيه»; wafi 356 (Fuṣṣilat 50, Nāfiʿ and Abū ʿAmr by the rule, Qālūn with a khilāf).
   cite: [idah 162, wafi 356]
   found: "the thaw of ya_idafa_hijr_anni_unplaced, 2026-12-03 (every pruned yāʾ-final slot listed; the others are neighbours: إلى، التي، الذي، أرى)"
+  fix: >-
+    Thaw of 2026-12-05: a PINS entry in pipeline/anchor.py puts the row at 41:50:19; ya_idafa.yaml 41:50:18 → 41:50:19
+    (tests/test_thaw_1205_fussilat.py). Six ruwāt read the yāʾ opened, Qālūn with the khulf (build/thaw_1205/diff.md, item 06).
 
 - id: place_wujuh_leaks_to_span
   status: fixed
@@ -510,7 +528,8 @@
     khulf at 2:247:31 (build/thaw_1204b/diff.md group 2).
 
 - id: khallad_sakt_al_waqf_unenforced
-  status: open
+  status: fixed
+  commit: pending commit
   category: engine
   slots: []
   ruwat: [khallad]
@@ -526,9 +545,16 @@
     naql at the stop, by consensus of the early authorities. The constraint's tuples say the same.
   cite: [wafi 106, budur 25]
   found: "the auditor, 2026-12-03; read again in the second thaw of 2026-12-04, left open (not a small fix)"
+  fix: >-
+    Thaw of 2026-12-05, with Eisa's ruling of that day: constraints.at_stop adds the stop's al- form (waqf_al) from the waqf label, so
+    the pairs (sakt,naql), (sakt,sakt), (none,naql) bind; with no stop form chosen the stop takes the first form the constraints allow
+    (naql without sakt), in Mushaf.read, render/pack.py (indices) and web/src/pack.ts (stopForm); an explicit taḥqīq stop without
+    sakt is refused. The stop on shayʾ stays outside the constraint. Tests: tests/test_api.py test_khallad_sakt_al_waqf,
+    tests/test_pack.py test_khallad_sakt_al_waqf_binds_at_the_stop, web/test/global.test.ts.
 
 - id: ya_idafa_lalli_wrong_places
-  status: open
+  status: fixed
+  commit: pending commit
   category: ya_idafa
   slots: ['2:255:49', '16:60:9']
   ruwat: [hisham, ibn_dhakwan]
@@ -543,4 +569,117 @@
   found: "the render pass for sūrahs 16-17 (a bar under 16:60:9 on Qālūn's page 273), 2026-12-04"
   note: >-
     The slots field names two of the 21; the full list is the row's places less the six. A fix is in the anchor (frozen) and needs a thaw.
+  fix: >-
+    Thaw of 2026-12-05: a PINS entry in pipeline/anchor.py keeps the row's six places; ya_idafa.yaml loses the 21
+    (tests/test_thaw_1205_lalli.py). 420 slot records lose the rule, no text changes (build/thaw_1205/diff.md, item 01).
 
+# --- found by the thaw of 2026-12-05 (build/thaw_1205/proposal.md "Found during this work"), left open: not in the approved scope ---
+
+- id: listed_sura3_unapplied
+  status: open
+  category: imala
+  slots: ['3:33:9', '3:35:3', '3:35:4', '3:37:14', '3:39:7', '3:52:7', '3:52:8', '3:52:9', '3:91:11']
+  ruwat: [ibn_dhakwan, duri_kisai, ibn_wardan]
+  engine: >-
+    No rule at all, in the built sūrah 3, for listed words the tables hold: Ibn Dhakwān's «المحراب» 3:37:14, 3:39:7 and «عمران»
+    3:33:9, 3:35:3-4 (imala.yaml, case imala_ra); al-Dūrī ʿan al-Kisāʾī's «من أنصارى إلى الله» 3:52:7-9, the yāʾ word 3:52:8
+    (case imala_duri_kisai; 3:52:8 gets only ya_idafa_kasr); Ibn Wardān's «ملء» 3:91:11 (naql.yaml). KFGQPC prints none of these
+    ruwāt, so checks.api cannot see it; checks.usul_listed lists them as not read.
+  page: >-
+    wafi 154-155 (Ibn Dhakwān's imālah in المحراب, the khulf in عمران), wafi 153-154 (al-Dūrī's أنصاري in Āl ʿImrān), idah 120 (Ibn
+    Wardān's naql in ملء, in both states). Not re-read for this entry beyond the proposal's reading.
+  cite: [wafi 153, wafi 154, wafi 155, idah 120, build/usul_listed.md]
+  found: the thaw of 2026-12-05 (build/thaw_1205/proposal.md §7)
+  note: >-
+    Cause (traced, not fixed): usul_tables._imala_listed_places admits a listed imālah entry only when its case starts with
+    imala_ya, imala_ra or imala_fiil and its ruwāt give al-Dūrī ʿan al-Kisāʾī imālah (or a named-words case). Ibn Dhakwān's entries
+    give al-Kisāʾī nothing, and al-Dūrī's أنصاري entry is the imala_duri_kisai case, so none becomes an occurrence, and no detector
+    finds them (no majrūr rāʾ after the alif). ملء sits in a naql listed entry and usul_tables.listed_cats has no naql listing; the
+    naql_word detector does not fire because the hamzah is in the same word. A fix is in mushaf_data/usul_tables.py (frozen).
+    usul_listed_open_after_thaw counts these pairs among its 373.
+
+- id: munfasil_on_opened_ya_idafa
+  status: open
+  category: munfasil
+  slots: ['2:30:24', '2:33:12', '2:152:1', '2:249:19', '3:35:14', '3:36:18', '3:41:4', '3:49:11', '3:52:8', '5:28:12', '5:29:1',
+          '5:115:10', '5:116:20', '6:14:14', '6:15:2', '6:74:9', '6:161:4', '7:59:15', '7:150:12', '7:156:13', '8:48:26',
+          '8:48:31', '10:15:20', '10:15:25', '10:15:32', '10:53:6', '11:3:20', '11:10:10', '11:26:6', '11:29:19', '11:31:28',
+          '11:34:3', '11:46:18', '11:47:3', '11:51:11', '11:54:9', '11:78:22', '11:84:18', '11:84:21', '11:88:29', '11:89:4',
+          '11:92:3', '12:13:3', '12:23:17', '12:36:7', '12:36:8', '12:36:13', '12:36:14', '12:37:15', '12:38:3', '12:43:3',
+          '12:46:17', '12:53:3', '12:53:11', '12:59:12', '12:69:9', '12:80:29', '12:80:30', '12:86:5', '12:96:14', '12:98:5',
+          '12:100:21', '12:100:37', '12:108:3', '14:37:2', '15:49:2', '15:49:3', '15:71:3', '15:89:2', '17:100:7', '18:22:16',
+          '18:38:7', '18:40:2', '18:42:18', '18:69:2', '18:102:8', '19:10:4', '19:18:2', '19:45:2', '19:47:6', '20:10:7',
+          '20:10:10', '20:12:1', '20:14:1', '20:14:11', '20:26:2', '20:39:22', '20:94:7', '20:125:4', '21:29:4', '23:100:1',
+          '26:12:3', '26:52:6', '26:77:3', '26:86:2', '26:135:1', '26:188:2', '27:7:5', '27:19:7', '27:29:4', '27:40:24',
+          '28:22:7', '28:27:2', '28:27:24', '28:29:15', '28:29:18', '28:30:15', '28:34:11', '28:37:3', '28:38:19', '28:78:6',
+          '28:85:10', '29:26:8', '34:50:13', '36:24:1', '36:25:1', '37:102:7', '37:102:11', '37:102:21', '38:32:2', '38:35:12',
+          '38:78:3', '39:11:2', '39:13:2', '39:64:4', '40:26:3', '40:26:8', '40:30:5', '40:32:2', '40:36:7', '40:41:3', '40:44:6',
+          '40:60:3', '41:50:19', '43:51:15', '44:19:6', '46:15:23', '46:17:6', '46:21:20', '46:23:10', '58:21:5', '59:16:13',
+          '61:14:14', '71:6:3', '71:9:2', '72:25:10', '89:15:10', '89:16:9']
+  ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+  engine: >-
+    A yāʾ al-iḍāfah the rāwī opens before a hamzah keeps the munfaṣil rule (with its wujūh: Qālūn qaṣr and tawassuṭ) though the
+    opened yāʾ is no madd letter: 148 slots, 998 (rāwī, slot) pairs over 114 sūrahs, 70 slots and 467 pairs in 1-17
+    (build/thaw_1205/after_1205.json.gz). The text is right (رَبِّيَ 6:161:4); the rule and its choice show where there is no madd.
+  page: >-
+    wafi 74 (the munfaṣil: a madd letter at the end of a word before a hamzah at the start of the next); wafi 185 (the yāʾāt al-iḍāfah
+    before a hamzat qaṭʿ, which some ruwāt open).
+  cite: [wafi 74, wafi 185, build/thaw_1205/proposal.md]
+  found: the thaw of 2026-12-05 (measured on Qālūn in the proposal; counted for every rāwī here)
+  note: >-
+    Cause (traced, not fixed): mushaf_data/usul.py finds the munfaṣil on Ḥafṣ's text (the maddah on the yāʾ), and nothing drops the
+    occurrence when ya_idafa opens the yāʾ; where Ḥafṣ himself opens the yāʾ there is no maddah and no occurrence. A fix is in the
+    engine (frozen). Not checked: whether the packs offer the munfaṣil choice at these words.
+
+- id: jaa_al_badal_free_of_ibdal
+  status: open
+  category: badal
+  slots: ['15:61:3', '54:41:3']
+  ruwat: [warsh]
+  engine: >-
+    At جاء آل the badal on the alif after the second hamzah is Warsh's sūrah-wide badal key (qaṣr, tawassuṭ, ṭūl), free of the
+    hamzatayn wajh at 15:61:2 / 54:41:2: 3 × 3 combinations where the page gives five.
+  page: >-
+    wafi 94: Warsh has five wujūh in جاء آل: tas-hīl of the second hamzah with the three lengths of the badal after it, and the ibdāl
+    with qaṣr or ishbāʿ only (the length then follows the ibdāl).
+  cite: [wafi 94]
+  found: the thaw of 2026-12-05 (Eisa's brief, item 9c)
+  note: >-
+    Not traced in the code. A fix would tie the badal at these slots to the hamzatayn_kal_fath wajh (a constraint or a place key).
+    Qunbul has no badal lengths here (three wujūh, wafi 94), so he is not affected.
+
+- id: alan_badal_one_choice
+  status: open
+  category: badal
+  slots: ['10:51:5', '10:51:7', '10:91:1', '10:92:7']
+  ruwat: [warsh]
+  engine: >-
+    Warsh's badal is one key for the sūrah: ءَامَنتُم 10:51:5 and the lām of ءَآلَٰنَ 10:51:7 always take the same length, so ṭūl in
+    the first with qaṣr in the second is not reachable; the same holds at 10:91:1 with ءَايَةٗ 10:92:7 after it.
+  page: >-
+    budur 147: with آمنتم before آلآن (the third and fourth states) the lām may be qaṣr under the tawassuṭ or the madd of آمنتم; with
+    a badal after it (the fifth state, 10:91-92) the lām and آية do not always agree either; the hamzat al-waṣl's wajh also limits the lām.
+  cite: [budur 147]
+  found: the thaw of 2026-12-05 (Eisa's brief, item 9d)
+  note: >-
+    Not traced further: whether the place keys (hamzatayn_wasl@10:51:7) and the constraints give the other combinations of budur 147
+    was not checked. A fix needs a per-place badal key (or a constraint) at these slots.
+
+- id: idgham_kabir_label_mithlayn
+  status: open
+  category: idgham_kabir
+  slots: ['10:21:6', '41:50:6']
+  ruwat: [susi]
+  engine: >-
+    Every al-Sūsī mutaqāribayn merge carries the case label of the mithlayn (like letters across two words), e.g. the dāl into the
+    ḍād at 41:50:6 and 10:21:6. The reading is right; only the label (Rule.case, shown in the place keys) is wrong.
+  page: >-
+    wafi 53: the idghām kabīr is in the mithlayn, the mutaqāribayn and the mutajānisayn, three kinds; wafi 62 gives the dāl's merges
+    into the other letters (the ḍād among them, 41:50 its example), which are not mithlayn.
+  cite: [wafi 53, wafi 62]
+  found: the thaw of 2026-12-05 (proposal "Found during this work" 3; item 3's work)
+  note: >-
+    Cause (traced, not fixed): mushaf_data/usul.py _mutaqarib returns the category idgham_kabir, the mithlayn's own, and
+    mushaf_data/api.py takes a rule's case from usul_tables.where(), one (table, case) per category, so a mutaqārib place gets the
+    table's first case. A fix gives the mutaqārib its own category or case (engine, frozen). The slots are two examples; every
+    mutaqārib merge has it.

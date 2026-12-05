@@ -149,8 +149,10 @@ PINS: dict[tuple[str, str], dict] = {
     ("idgham_kabir", "واللائى ينسن"): {"slots": ["65:4:1", "65:4:2"]},
     # idah 63: جعل لكم, its eight places in al-Naḥl (72 twice, 78, 80 twice, 81 three times); not جُعِلَ ٱلسَّبۡتُ 16:124
     ("idgham_kabir", "جَعَلَ"): {"slots": ["16:72:2", "16:72:7", "16:78:9", "16:80:2", "16:80:7", "16:81:2", "16:81:7", "16:81:12"]},
-    # wafi 62: the examples; آل داود شكرا is Sabaʾ 34:13 (the phrase's one place)
-    ("idgham_kabir", "لداود سليمان"): {"slots": ["4:163:24", "4:163:25", "11:10:4", "11:10:5", "11:10:6", "16:94:8", "16:94:9", "17:55:14", "17:55:15", "38:30:2", "38:30:3", "41:50:6", "41:50:7", "41:50:8", "68:13:2", "68:13:3", "68:13:4", "34:13:13", "34:13:14", "34:13:15"]},
+    # wafi 62: the examples; آل داود شكرا is Sabaʾ 34:13 (the phrase's one place). The Hūd example is 11:10:4-6 only (a fatḥah
+    # after a sākin); Fuṣṣilat 41:50:5-7 has a kasrah and is among wafi 62's merged examples, and budur 286 lists it
+    # (thaw 2026-12-05, usul_problems idgham_kabir_list_misses)
+    ("idgham_kabir", "لداود سليمان"): {"slots": ["4:163:24", "4:163:25", "11:10:4", "11:10:5", "11:10:6", "16:94:8", "16:94:9", "17:55:14", "17:55:15", "38:30:2", "38:30:3", "68:13:2", "68:13:3", "68:13:4", "34:13:13", "34:13:14", "34:13:15"]},
     # wafi 62: من بعد ما كاد تزيغ in al-Tawbah (9:117, Ḥafṣ يَزِيغُ), بعد توكيدها in al-Naḥl
     ("idgham_kabir", "من بعد ما كاد تزيغ"): {"slots": ["9:117:13", "9:117:14", "9:117:15", "9:117:16", "9:117:17", "16:91:9", "16:91:10"]},
     # wafi 63: in Hūd (11:114)
@@ -189,11 +191,17 @@ PINS: dict[tuple[str, str], dict] = {
     ("ya_idafa", "ليبلوني أشكر"): {"slots": ["27:40:24", "12:108:3"]},
     ("ya_idafa", "ليحزنني أن"): {"slots": ["12:13:3", "20:125:4", "39:64:4", "46:17:6"]},
     ("ya_idafa", "مالي أدعوكم"): {"slots": ["40:41:3"]},
+    # wafi 187: six places, named by sūrah (Yūsuf, Ṭāhā, al-Qaṣaṣ twice, al-Muʾminūn, Ghāfir); the skeleton folding had also
+    # taken 21 other words with the same letters (usul_problems ya_idafa_lalli_wrong_places)
+    ("ya_idafa", "لعلي"): {"slots": ["12:46:17", "20:10:10", "23:100:1", "28:29:18", "28:38:19", "40:36:7"]},
     ("ya_idafa", "بيتي (نوح)"): {"slots": ["71:28:7"]},
     ("ya_idafa", "شركائي"): {"slots": ["41:47:22", "19:5:5"]},
     ("ya_idafa", "ولي نعجة"): {"slots": ["38:23:8", "14:22:15", "38:69:3", "18:67:5", "18:72:7", "18:75:8", "21:24:12", "28:34:8"]},
     ("ya_idafa", "ومن معي من المؤمنين"): {"slots": ["26:118:7", "26:62:4"]},
     ("ya_idafa", "يا عبادي الذين آمنوا"): {"slots": ["29:56:1", "39:53:2"]},
+    # idah 162, wafi 356: Fuṣṣilat 50: the yāʾ is on 41:50:19, not on 41:50:18, which ya_idafa_places kept as the run's
+    # first yāʾ-final word (usul_problems ya_idafa_fussilat_rabbi_on_ila)
+    ("ya_idafa", "إلى ربي إن"): {"slots": ["41:50:19"]},
     # wafi 85: «كلمة أعجمي في سورة فصلت» (41:44:9 ءَا۬عۡجَمِيّٞ; the entry had reached al-Naḥl's أَعۡجَمِيّٞ 16:103, no istifhām);
     # wafi 101: al-Sūsī's تؤوي، تؤويه (33:51, 70:13; the entry was placed nowhere); wafi 153: the alif between two rāʾs «الثانية منهما
     # متطرفة مكسورة» (the entry had reached the marfūʿ and manṣūb القرار، الأبرار too)

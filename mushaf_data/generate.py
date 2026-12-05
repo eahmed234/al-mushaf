@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import itertools
 
-from .constraints import allowed
+from .constraints import allowed, at_stop
 from .occurrences import imala_excluded
 from .profiles import place_wujuh
 from .spine import passage, words
@@ -119,11 +119,9 @@ def generate(rawi: str, span: list[str], profiles: dict, *, farsh: dict[str, str
             txt = apply(words, occs, ch)
             ch = {**ch, "_stop": stop}
             if own_waqf and stop:
-                al = "sakt_al" in {o.cat for o in occs if o.word == stop}
                 for lab, w in waqf_forms(txt[stop], rawi):
-                    c2 = {**ch, "waqf": lab}
-                    if al:  # the stop on ٱلۡأَرۡضِ: naql, or the hamzah kept (with sakt or not, as in waṣl)
-                        c2["waqf_al"] = "naql" if lab.startswith("naql") else ch.get("sakt_al", "none")
+                    # the stop on ٱلۡأَرۡضِ: naql, or the hamzah kept (with sakt or not, as in waṣl); not شيء
+                    c2 = at_stop({**ch, "waqf": lab}, txt[stop], lab)
                     if allowed(rawi, c2, constraints):
                         out.append((c2, {**txt, stop: w}))
             else:

@@ -32,14 +32,15 @@
     from:
     - '014#0 wafi 51: بالصاد الخالصة'
     - '014#0 idah 53: بالصاد الخالصة'
-  - text: سِرَٰطِ
+  - text: صِۜرَٰطِ
     readers:
     - qunbul
     - ruways
     from:
     - '014#0 wafi 50: بالسين'
     - '014#0 idah 53: بالسين كقنبل'
-    note: ص replaced by س (wafi 50 "بالسين"; Ruways "كقنبل" idah 53)
+    note: 'ص replaced by س (wafi 50 "بالسين"; Ruways "كقنبل" idah 53) Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small
+      sīn.'
   - text: صِرَٰطِ
     feature:
       name: ishmam

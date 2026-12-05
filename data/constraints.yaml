@@ -23,7 +23,7 @@
 # generation now (2026-11-24); Khalaf's mafṣūl one still waits on stops at a word starting with a hamzah.
 - id: khallad_sakt_al_waqf
   rawi: [khallad]
-  cats: [sakt_al, waqf_al]  # waqf_al: the stop on a word with lām al-taʿrīf before a hamzah (ٱلۡأَرۡضِ)
+  cats: [sakt_al, waqf_al]  # waqf_al: the stop on a word with lām al-taʿrīf before a hamzah (ٱلۡأَرۡضِ); set by constraints.at_stop from the stop form (naql, else sakt_al's wajh); packs write it on the `waqf` key (render.pack PageReader._at_stop); with no stop form chosen the stop takes the first form allowed: naql without sakt (Eisa 2026-12-05)
   allowed: [[sakt, naql], [sakt, sakt], [none, naql]]
   cite: wafi 106; budur 41; budur 25
   source: "al-Budūr p. 25: those who read al- without sakt in waṣl all take naql at the stop; al-Wāfī p. 106: reading Khallād with sakt on al- and shayʾ, the stop on ٱلۡأَرۡضِ is naql or sakt; without it, naql only (the muḥaqqiqūn reject plain taḥqīq). al-Budūr p. 41 (قُلۡ ءَأَنتُمۡ): Khallād, no sakt: tas-hīl or taḥqīq of the second hamzah; naql: tas-hīl only"

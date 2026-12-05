@@ -2342,14 +2342,14 @@
   case: k063
   status: written
   groups: &id017
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '002#52 wafi 50: بالسين'
     - '002#52 idah 53: بالسين كقنبل'
-    note: Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
+    note: 'Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam

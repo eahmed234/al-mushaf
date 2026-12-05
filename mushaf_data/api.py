@@ -34,7 +34,7 @@ from . import yamlio
 
 from . import usul_tables
 from .cases import refine
-from .constraints import PATH as CONSTRAINTS_PATH, allowed
+from .constraints import PATH as CONSTRAINTS_PATH, allowed, at_stop
 from .farsh_features import group_key
 from .generate import CHOICE_FEATURES, TEXT_CATS, WAQF_HAMZ_CATS, WAQF_RAWI, book_gate
 from .paths import DATA
@@ -462,15 +462,20 @@ class Mushaf:
             out["waqf"] = {lab: ["mushaf_data.waqf"] for lab, _ in fs}
         return out
 
+    def _stop_word(self, rawi: str, ref: str, stop: bool | None) -> str | None:
+        """The span's stop word as the default reading reads it, before its waqf form; None where there is no waqf form
+        to choose (not a rāwī of the waqf chapter, no stop, a farsh word with no text)."""
+        if rawi not in WAQF_RAWI:
+            return None
+        sl, ws, st, sub, _, occs, avail = self._prepare(rawi, ref, stop, {})
+        if st is None or sub.get(st, ("", ""))[1] == "none":
+            return None
+        return apply(ws, occs, self._resolve(rawi, {}, occs, avail)).get(st) or None
+
     def _waqf_forms(self, rawi: str, ref: str, stop: bool | None) -> list[tuple[str, str]]:
         """The waqf forms (mushaf_data.waqf.forms) of the span's stop word in the default reading; [] where there is none
         to choose (not a rāwī of the waqf chapter, no stop, a farsh word with no text)."""
-        if rawi not in WAQF_RAWI:
-            return []
-        sl, ws, st, sub, _, occs, avail = self._prepare(rawi, ref, stop, {})
-        if st is None or sub.get(st, ("", ""))[1] == "none":
-            return []
-        t = apply(ws, occs, self._resolve(rawi, {}, occs, avail)).get(st)
+        t = self._stop_word(rawi, ref, stop)
         return waqf_forms(t, rawi) if t else []
 
     def count(self, rawi: str, ref: str, stop: bool | None = None, limit: int = 200_000) -> dict:
@@ -481,9 +486,13 @@ class Mushaf:
         res = {"categories": len(ch), "product": n, "exact": None}
         if n <= limit:
             keys = list(ch)
+            sw = self._stop_word(rawi, ref, stop)
+
+            def one(combo):
+                c = {k: v for k, v in zip(keys, combo) if not k.startswith("farsh:")}
+                return at_stop(c, sw, c.get("waqf"))
             res["exact"] = sum(1 for combo in itertools.product(*[list(ch[k]) for k in keys])
-                               if allowed(rawi, {k: v for k, v in zip(keys, combo) if not k.startswith("farsh:")},
-                                          self.constraints))
+                               if allowed(rawi, one(combo), self.constraints))
         return res
 
     def _prepare(self, rawi: str, ref: str, stop: bool | None, choice: dict):
@@ -536,6 +545,7 @@ class Mushaf:
         where = usul_tables.where()
         by_slot, _ = tahrir_index()
         out = []
+        stop_word = stop_label = None  # the stop word as read and its waqf form's label (constraints.at_stop)
         by_word: dict[str, list] = {}
         for o in live:
             by_word.setdefault(o.word, []).append(o)
@@ -562,11 +572,16 @@ class Mushaf:
                 if fs:
                     if "waqf" in choice and choice["waqf"] not in dict(fs):
                         raise ValueError(f"{rawi} has no waqf {choice['waqf']!r} at {s}; has {[f[0] for f in fs]}")
-                    pick = next((f for f in fs if f[0] == choice.get("waqf")), fs[0])
+                    pick = next((f for f in fs if f[0] == choice.get("waqf")), None)
+                    if pick is None:  # no stop form chosen: the first the constraints allow with the choice, else the first
+                        # (Eisa 2026-12-05: Khallād with no sakt on al- stops on ٱلۡأَرۡضِ with naql by itself; wafi 106, budur 25)
+                        pick = next((f for f in fs if allowed(rawi, at_stop(ch, w.text, f[0]), self.constraints)), fs[0])
+                    stop_word, stop_label = w.text, pick[0]
                     if marks and pick[1] != w.text:
                         _remap(out + [w], s, clusters(w.text), clusters(pick[1]))
                     w.waqf, w.text = pick
             out.append(w)
+        ch = at_stop(ch, stop_word, stop_label)
         if not allowed(rawi, ch, self.constraints):
             raise ValueError(f"taḥrīr: {ch} is not an allowed combination for {rawi}")
         return out
@@ -656,6 +671,14 @@ class Switches:
             ws = self.m.read(self.rawi, self.ref, choice=choice, stop=self.stop)
             return {w.slot: w.text for w in ws if w.text != self.default.get(w.slot)}
         ch = self.m._resolve(self.rawi, choice, self.occs, self.avail)
+        st = self.tr.text().get(self.st) if self.st and self.rawi in WAQF_RAWI else None
+        fs = waqf_forms(st, self.rawi) if st and self.sub.get(self.st, ("", ""))[1] != "none" else []
+        if fs and not allowed(self.rawi, at_stop(ch, st, fs[0][0]), self.m.constraints) and any(
+                allowed(self.rawi, at_stop(ch, st, f[0]), self.m.constraints) for f in fs[1:]):
+            # no waqf key and the first form refused: `read` takes the first allowed form (another stop text), read whole
+            ws = self.m.read(self.rawi, self.ref, choice=choice, stop=self.stop)
+            return {w.slot: w.text for w in ws if w.text != self.default.get(w.slot)}
+        ch = at_stop(ch, st, fs[0][0] if fs else None)  # no waqf key: the first form, as `read`
         if not allowed(self.rawi, ch, self.m.constraints):
             raise ValueError(f"taḥrīr: {ch} is not an allowed combination for {self.rawi}")
         out = {}

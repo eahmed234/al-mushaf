@@ -26,7 +26,8 @@ A page pack (one rāwī, one page) is self-contained:
      "tied":  {key: parent}  a finer case read with the category it refines (api.tied): never offered, takes the parent's
      "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
      "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
-              can bind on this page (each named key or category present)
+              can bind on this page (each named key or category present); one on a key the stop adds
+              (constraints.at_stop: `waqf_al`) is written on the page's `waqf` key, its rows the engine's verdicts
      "var":   {slot: [[key index, …], {"i.j…": item, …}]}  per word that a choice can change: the keys it depends on
               (`deps`, indices into `keys`) and, per combination of their wujūh (indices into each key's list, joined
               by "."), the word item in pack form, only where it differs from the default's}
@@ -39,14 +40,15 @@ word's item, then number the rules 1, 2, … in reading order of their owners (t
 numbers back in. That is the whole client.
 
 Choice semantics (`resolve`, the same as Mushaf.read): a key not on the page is ignored; an uṣūl or farsh key on the
-page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; a `waqf` label the stop
-word doesn't have means its first form. The resolved uṣūl wujūh (every "u" key, in `keys` order) are put through
-`as_base` (a finer key's wajh also counts as its category's where the page doesn't have the category itself; the first
-such key in `keys` order wins) and must satisfy every constraint whose `cats` are all present: their wujūh, in `cats`
+page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; with no `waqf` label, or one
+the stop word doesn't have, the stop takes its first form the page's constraints allow with the other keys, else its
+first (Mushaf.read the same: Khallād with no sakt on al- stops on ٱلۡأَرۡضِ with naql, Eisa 2026-12-05). The resolved
+uṣūl wujūh (every "u" key, in `keys` order, and the "w" key's label) are put through `as_base` (a finer key's wajh also
+counts as its category's where the page doesn't have the category itself; the first such key in `keys` order wins) and must satisfy every constraint whose `cats` are all present: their wujūh, in `cats`
 order, one of `allowed`. Otherwise `Disallowed` (a ValueError) names the constraints. Two differences from the engine:
 a `farsh:` key for a slot on another page is not checked against that slot's texts (the catalogue lists them); and a
 `waqf` label the page's stop word doesn't have, which Mushaf.read refuses (ValueError, since the API thaw of 2026-12-03),
-is read as its first form, so one global waqf choice still resolves on every page.
+is read as if no label were given (above), so one global waqf choice still resolves on every page.
 
 Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word, unless the
 rāwī's own verse runs on over the page (`render.page.page_span`: then no stop, the word read in waṣl, and the next page
@@ -114,11 +116,16 @@ def digest(v: dict) -> str:
 
 
 def indices(pack: dict, choice: dict) -> list[int]:
-    """The wajh index of every key of the page under `choice` (ValueError for a wajh the page's key doesn't have)."""
+    """The wajh index of every key of the page under `choice` (ValueError for a wajh the page's key doesn't have). The
+    stop's form, where the choice names none the page has, is the first the page's constraints allow with the other
+    keys, else the first (as Mushaf.read)."""
     out = []
+    free = None   # the waqf key's index when the choice leaves the stop form to the page
     for name, wujuh, kind in pack["keys"]:
         if kind == "w":
             v = choice.get("waqf")
+            if v not in wujuh:
+                free = len(out)
             out.append(wujuh.index(v) if v in wujuh else 0)
         elif name in choice:
             if choice[name] not in wujuh:
@@ -129,12 +136,17 @@ def indices(pack: dict, choice: dict) -> list[int]:
     pos = {k[0]: i for i, k in enumerate(pack["keys"])}
     for k, p in pack["tied"].items():
         out[pos[k]] = out[pos[p]]
+    if free is not None and violated(pack, out):
+        for j in range(1, len(pack["keys"][free][1])):
+            if not violated(pack, out[:free] + [j] + out[free + 1:]):
+                out[free] = j
+                break
     return out
 
 
 def violated(pack: dict, ix: list[int]) -> list[str]:
     """The constraints the resolved wujūh break."""
-    ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind == "u"}
+    ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind in ("u", "w")}
     for k, v in list(ch.items()):
         to = pack["as_base"].get(k)
         if to and to not in ch:
@@ -281,12 +293,34 @@ class PageReader:
         names = {k for k, _, kind in keys if kind == "u"}
         self.as_base = {k: SUBCATS[k][2] for k in names if k in SUBCATS and SUBCATS[k][2]}
         have = names | set(self.as_base.values())
+        live = [c for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in c["rawi"]]
         self.constraints = [{"id": c.get("id"), "cats": list(c["cats"]), "allowed": [list(t) for t in c["allowed"]],
                              "cite": c.get("cite")}
-                            for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False
-                            and rawi in c["rawi"] and all(k in have for k in c["cats"])]
+                            for c in live if all(k in have for k in c["cats"])]
+        self.constraints += self._at_stop(m, rawi, [c for c in live if not all(k in have for k in c["cats"])], waqf)
         self.default = self.view({})
         self._cache: dict[str, dict | None] = {}
+
+    def _at_stop(self, m, rawi: str, cons: list[dict], waqf) -> list[dict]:
+        """A constraint on a key the stop adds (constraints.at_stop: `waqf_al` on ٱلۡأَرۡضِ), written on the page's own keys:
+        its other categories and `waqf`, each row a pair of their wujūh and the stop's labels the engine allows
+        (Mushaf.read checks the same). No rule here: the engine's `at_stop` and `allowed` decide every row."""
+        from mushaf_data.constraints import allowed, at_stop
+        word = m._stop_word(rawi, self.ref, None) if waqf else None
+        if not word:
+            return []
+        u = {k: w for k, w, kind in self.keys if kind == "u"}
+        labels = list(waqf)
+        added = set(at_stop({k: v[0] for k, v in u.items()}, word, labels[0])) - set(u)
+        out = []
+        for c in cons:
+            own = [k for k in c["cats"] if k not in added]
+            if not set(c["cats"]) & added or not all(k in u for k in own):
+                continue
+            rows = [[*combo, lab] for combo in itertools.product(*[u[k] for k in own]) for lab in labels
+                    if allowed(rawi, at_stop({**dict(zip(own, combo)), "waqf": lab}, word, lab), [c])]
+            out.append({"id": c.get("id"), "cats": own + ["waqf"], "allowed": rows, "cite": c.get("cite")})
+        return out
 
     @property
     def meta(self) -> dict:
@@ -341,7 +375,7 @@ def _partners(r: PageReader) -> list[int]:
     """Switchable uṣūl keys a constraint on the page names (itself or as its category)."""
     named = {k for c in r.constraints for k in c["cats"]}
     return [i for i, (k, w, kind) in enumerate(r.keys)
-            if kind == "u" and len(w) > 1 and k not in r.tied and (k in named or r.as_base.get(k) in named)]
+            if kind in ("u", "w") and len(w) > 1 and k not in r.tied and (k in named or r.as_base.get(k) in named)]
 
 
 def _bases(r: PageReader, fixed: dict[int, int], cap: int = 256):
@@ -660,7 +694,7 @@ def bindings(packs: dict[int, dict]) -> dict[str, list[dict]]:
     out: dict[str, dict[str, dict]] = {}
     for p in sorted(packs):
         pk = packs[p]
-        u = [(k, w) for k, w, kind in pk["keys"] if kind == "u"]
+        u = [(k, w) for k, w, kind in pk["keys"] if kind in ("u", "w")]
         names = [k for k, _ in u]
         for c in pk["constraints"]:
             sup = []
@@ -676,6 +710,8 @@ def bindings(packs: dict[int, dict]) -> dict[str, list[dict]]:
             ctx = {"keys": sorted([k, w] for k, w in u if k in need),
                    "tied": {k: v for k, v in sorted(pk["tied"].items()) if k in need},
                    "as_base": {k: pk["as_base"][k] for k in sorted(need) if k in pk["as_base"]}}
+            if "waqf" in c["cats"]:  # written on the page's keys (PageReader._at_stop): the binding carries its rows
+                ctx["at_stop"] = {"cats": c["cats"], "allowed": c["allowed"]}
             out.setdefault(c["id"], {}).setdefault(_cj(ctx), {**ctx, "pages": []})["pages"].append(p)
     return {cid: list(v.values()) for cid, v in out.items()}
 
@@ -963,14 +999,21 @@ def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
 
 def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
     """`violated` (the data) against mushaf_data.constraints.allowed on every built page of the rāwī: every
-    combination of the page's switchable uṣūl keys where there are at most `limit`, else `samples` random ones."""
-    from mushaf_data.constraints import allowed
+    combination of the page's switchable uṣūl and waqf keys where there are at most `limit`, else `samples` random ones;
+    the engine's side with the keys the stop adds (constraints.at_stop, the page's stop word as Mushaf reads it)."""
+    from mushaf_data.api import Mushaf
+    from mushaf_data.constraints import allowed, at_stop
+    from . import page as P
+    m = Mushaf()
     packs, _ = load_rawi(rawi)
     rng = random.Random(rawi)
     n = bad = 0
     examples = []
     for p, pack in sorted(packs.items()):
-        sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind == "u" and len(w) > 1 and k not in pack["tied"]]
+        sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
+              and k not in pack["tied"]]
+        word = (m._stop_word(rawi, P.covering_ref(P.page_lines(p)), None)
+                if any(kind == "w" for _, _, kind in pack["keys"]) else None)
         sizes = [len(pack["keys"][i][1]) for i in sw]
         total = 1
         for s in sizes:
@@ -985,7 +1028,8 @@ def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
             for k, par in pack["tied"].items():
                 ix[pos[k]] = ix[pos[par]]
             ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind == "u"}
-            a = allowed(rawi, ch)
+            lab = next((wujuh[i] for (_, wujuh, kind), i in zip(pack["keys"], ix) if kind == "w"), None)
+            a = allowed(rawi, at_stop(ch, word, lab))
             d = not violated(pack, ix)
             n += 1
             if a != d:

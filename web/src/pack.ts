@@ -55,7 +55,8 @@ export class Refused extends Error {
   }
 }
 
-/** The wajh index of every key of the page under `choice` (throws Refused no_wajh for a wajh the page's key lacks). */
+/** The wajh index of every key of the page under `choice` (throws Refused no_wajh for a wajh the page's key lacks). The
+ *  stop's form, where the choice names none the page has, is the first the page's constraints allow (`stopForm`). */
 export function indices(pack: Pack, choice: Choice): number[] {
   const out: number[] = [];
   for (const [name, wujuh, kind] of pack.keys) {
@@ -72,13 +73,32 @@ export function indices(pack: Pack, choice: Choice): number[] {
   }
   const pos = new Map(pack.keys.map((k, i) => [k[0], i]));
   for (const [k, p] of Object.entries(pack.tied)) out[pos.get(k)!] = out[pos.get(p)!];
+  stopForm(pack, out, choice);
   return out;
 }
 
-/** The constraints the resolved wujūh break (their ids, in the pack's order). */
+/** With no `waqf` label in the choice, or one the page's stop lacks, the stop takes its first form the page's
+ *  constraints allow with the other keys, else its first (pack.py `indices`, Mushaf.read: Khallād with no sakt on al-
+ *  stops on an al- word with naql by itself, Eisa 2026-12-05). Sets the waqf key's index in `ix`. */
+export function stopForm(pack: Pack, ix: number[], choice: Choice): void {
+  const w = pack.keys.findIndex(([, , kind]) => kind === "w");
+  if (w < 0) return;
+  const v = choice.waqf;
+  if (v !== undefined && pack.keys[w][1].includes(v)) return;
+  ix[w] = 0;
+  if (!violated(pack, ix).length) return;
+  for (let j = 1; j < pack.keys[w][1].length; j++) {
+    ix[w] = j;
+    if (!violated(pack, ix).length) return;
+  }
+  ix[w] = 0;
+}
+
+/** The constraints the resolved wujūh break (their ids, in the pack's order). The uṣūl keys and the stop's `waqf` key
+ *  (a constraint the stop adds a key to is written on `waqf`: pack.py `PageReader._at_stop`). */
 export function violated(pack: Pack, ix: readonly number[]): string[] {
   const ch = new Map<string, string>();
-  pack.keys.forEach(([name, wujuh, kind], i) => { if (kind === "u") ch.set(name, wujuh[ix[i]]); });
+  pack.keys.forEach(([name, wujuh, kind], i) => { if (kind !== "f") ch.set(name, wujuh[ix[i]]); });
   for (const [k, v] of [...ch]) {
     const to = pack.as_base[k];
     if (to && !ch.has(to)) ch.set(to, v);

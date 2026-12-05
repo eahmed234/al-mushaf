@@ -8,7 +8,7 @@ import random
 import unittest
 
 from mushaf_data import api
-from mushaf_data.constraints import allowed
+from mushaf_data.constraints import allowed, at_stop
 from render import page as P
 from render import pack as K
 
@@ -97,8 +97,9 @@ class Packs(unittest.TestCase):
 
     def test_constraints_as_data_equal_allowed(self):
         for (r, p), (pack, _) in self.built.items():
-            sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind == "u" and len(w) > 1
+            sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
                   and k not in pack["tied"]]
+            word = self.m._stop_word(r, P.covering_ref(P.page_lines(p)), None)
             pos = {k[0]: i for i, k in enumerate(pack["keys"])}
             for combo in itertools.product(*[range(len(pack["keys"][i][1])) for i in sw]):
                 ix = [0] * len(pack["keys"])
@@ -107,7 +108,27 @@ class Packs(unittest.TestCase):
                 for k, par in pack["tied"].items():
                     ix[pos[k]] = ix[pos[par]]
                 ch = {k: w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "u"}
-                self.assertEqual(not K.violated(pack, ix), allowed(r, ch), (r, p, ch))
+                lab = next((w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "w"), None)
+                self.assertEqual(not K.violated(pack, ix), allowed(r, at_stop(ch, word, lab)), (r, p, ch, lab))
+
+    def test_khallad_sakt_al_waqf_binds_at_the_stop(self):
+        """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 32's stop
+        word. With no stop form chosen the pack takes naql by itself, as the engine does (Eisa 2026-12-05); the stop's
+        taḥqīq chosen with it is refused by both; the default (sakt) passes."""
+        pack, _ = self.built[("khallad", 32)]
+        self.assertIn("khallad_sakt_al_waqf", [c["id"] for c in pack["constraints"]])
+        w = next(i for i, k in enumerate(pack["keys"]) if k[2] == "w")
+        first = pack["keys"][w][1][0]
+        self.assertNotEqual(first, "naql")
+        with self.assertRaises(K.Disallowed):
+            K.resolve(pack, {"sakt_al": "none", "waqf": first})
+        with self.assertRaisesRegex(ValueError, "taḥrīr"):
+            P.page_view(self.m, "khallad", 32, choice={"sakt_al": "none", "waqf": first})
+        self.assertEqual(pack["keys"][w][1][K.indices(pack, {"sakt_al": "none"})[w]], "naql")
+        self.same(pack, {"sakt_al": "none"})
+        self.same(pack, {"sakt_al": "none", "waqf": "naql"})
+        self.same(pack, {"waqf": "naql"})
+        self.assertEqual(K.indices(pack, {})[w], 0)
 
     def test_keys_are_the_engines(self):
         for (r, p), (pack, _) in self.built.items():

@@ -22,7 +22,8 @@
        letter (a madd, a rāʾ) that the farsh word loses although the farsh left its letters alone;
    (c) `double`: the farsh text already is what the uṣūl make of Ḥafṣ's word (F = UH) and the engine changes it again,
        or a rule changes a letter the farsh text had already changed and the same rule acts on Ḥafṣ's word.
-   Items read on their page and found right go in data/farsh_usul_explained.yaml (slot, rāwī, kind, cite, why).
+   Items read on their page and found right go in data/farsh_usul_explained.yaml, optional and not created until a first item
+   needs it (explained_farsh reads a list of groups: id, slots, ruwat, kind, cite).
 """
 from __future__ import annotations
 

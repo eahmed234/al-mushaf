@@ -44,6 +44,15 @@ class Profiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cites no page"):
             profiles.load(_write(self.raw))
 
+    def test_planted_unquoted_cite_is_caught(self):
+        # «cite: wafi 84, 89}» in a flow row: YAML reads a key 89 with no value, and the page 89 is lost
+        text = profiles.PATH.read_text(encoding="utf-8").replace('cite: "wafi 84, 89"', "cite: wafi 84, 89", 1)
+        self.assertNotEqual(text, profiles.PATH.read_text(encoding="utf-8"))
+        path = Path(tempfile.mkdtemp()) / "profiles.yaml"
+        path.write_text(text, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "keys with no value"):
+            profiles.load(path)
+
     def test_place_wujuh_name_real_ruwat_and_categories(self):
         from mushaf_data.usul import WUJUH
         cats = set(self.raw["categories"]) | set(WUJUH)  # (the API reads a place entry by engine category: hamzatayn_kal_kasr)

@@ -3,7 +3,7 @@
  * and the one-click fixes a refused choice implies. Knows no qirāʾāt rule: every key, wajh, label and constraint is
  * the catalogue's or the pack's.
  */
-import { indices, pageChoice, resolve, violated, Refused, type Choice, type Constraint, type Pack } from "./pack.ts";
+import { indices, pageChoice, resolve, stopForm, violated, Refused, type Choice, type Constraint, type Pack } from "./pack.ts";
 import type { Binding, SlimCatalogue, SlimConstraint, SlimKey } from "./publish.ts";
 
 export type { SlimCatalogue as Catalogue, SlimKey as CatKey } from "./publish.ts";
@@ -145,15 +145,13 @@ export interface Fix {
 /** The page key that supplies a constraint's category: the category's own key, else the first uṣūl key whose
  *  as_base is the category (pack.py `violated`). */
 function supplier(pack: Pack, cat: string): number {
-  const own = pack.keys.findIndex(([k, , kind]) => kind === "u" && k === cat);
+  const own = pack.keys.findIndex(([k, , kind]) => kind !== "f" && k === cat);
   if (own >= 0) return own;
   return pack.keys.findIndex(([k, , kind]) => kind === "u" && pack.as_base[k] === cat);
 }
 
 function wujuhUnder(pack: Pack, choice: Choice): Map<string, string> {
-  const ch = new Map<string, string>();
-  pack.keys.forEach(([name, wujuh, kind]) => {
-    if (kind !== "u") return;
+  const ix = pack.keys.map(([name, wujuh]) => {
     let i = 0;
     if (Object.hasOwn(choice, name) && wujuh.includes(choice[name])) i = wujuh.indexOf(choice[name]);
     const tiedTo = pack.tied[name];
@@ -162,8 +160,11 @@ function wujuhUnder(pack: Pack, choice: Choice): Map<string, string> {
       const pi = Object.hasOwn(choice, tiedTo) ? pw[1].indexOf(choice[tiedTo]) : 0;
       i = Math.max(0, pi);
     }
-    ch.set(name, wujuh[i]);
+    return i;
   });
+  stopForm(pack, ix, choice);  // the stop's form, where the choice names none: as `indices`
+  const ch = new Map<string, string>();
+  pack.keys.forEach(([name, wujuh, kind], n) => { if (kind !== "f") ch.set(name, wujuh[ix[n]]); });
   return ch;
 }
 
@@ -254,11 +255,13 @@ export interface GlobalConflict extends Conflict {
   pages: number[];
 }
 
-/** A binding read as a page pack: the client's own `indices` and `violated` then decide it as on its pages. */
+/** A binding read as a page pack: the client's own `indices` and `violated` then decide it as on its pages. A
+ *  constraint written on the stop's `waqf` key there (`at_stop`) is read with those pages' own rows. */
 function bindingPack(cat: SlimCatalogue, c: SlimConstraint, b: Binding): Pack {
+  const own = b.at_stop ? { ...c, ...b.at_stop } : c;
   return {
-    page: b.pages[0], rawi: cat.rawi, keys: b.keys.map(([k, w]) => [k, w, "u"]), tied: b.tied, as_base: b.as_base,
-    constraints: [c as unknown as Constraint], view: { lines: [] }, var: {},
+    page: b.pages[0], rawi: cat.rawi, keys: b.keys.map(([k, w]) => [k, w, k === "waqf" ? "w" : "u"]), tied: b.tied, as_base: b.as_base,
+    constraints: [own as unknown as Constraint], view: { lines: [] }, var: {},
   };
 }
 
@@ -277,7 +280,8 @@ export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConfl
       const pc = pageChoice(pk, whole).choice;
       if (!violated(pk, indices(pk, pc)).length) continue;
       const [cf] = conflicts(pk, pc, [c.id]);
-      out.push({ ...cf, constraint: c as SlimConstraint & Constraint, binding: b, pages: b.pages });
+      const own = b.at_stop ? { ...c, ...b.at_stop } : c;  // the rows its pages write on their stop's key
+      out.push({ ...cf, constraint: own as SlimConstraint & Constraint, binding: b, pages: b.pages });
     }
   }
   return out;

@@ -16,6 +16,11 @@ How al-Budūr writes the lists (read on budur pp. 5, 11, 26, 31, 33-39, 53, 71-7
 - "على أحد الوجهين" after a place: a khulf (pp. 36, 186, 200).
 - "ولا إدغام في X … لـ<reason>": a place the rubʿ has that is not merged, with the stop that holds it
   (التنوين، الجزم، التشديد، تاء المخاطب، سكون ما قبل …; pp. 35, 53, 74, 75, 78, 79, 148).
+- A run tied to the list with no pair the kabīr can take (wafi 53: both letters with a vowel; 39:23:33-34, 18:73:2-3,
+  7:200:3-4) is a stray phrase of the notes or the cut part of a longer item whose other word the OCR garbled (6:71:32-34,
+  the last word garbled): set apart (`no_pair`), not a miss. A run tied inside a longer item whose first word is garbled
+  (40:3:8-12) also holds the pair across its edge (40:3:8-9). Both from the eleven of usul_problems
+  idgham_kabir_list_misses, read on the page images (2026-12-05).
 - The list ends where the farsh notes start again: a word followed by "»" or ")" and "قرأ …", or a
   note ("واعلم", "تنبيه", "وهنا فوائد"). A rubʿ with no "الكبير" part lists no kabīr place (or its OCR
   lost the heading: such rubʿs are counted apart).
@@ -231,6 +236,61 @@ def find(ws: list[str], rub: list[str]) -> list[tuple[str, ...]]:
 
 
 IN_WORD = re.compile("كك|قك")  # the two letters that merge inside a word (wafi 54: مناسككم، سلككم; wafi 59: خلقكم)
+_VOWEL = re.compile("[\u064e\u064f\u0650]")
+_TANWIN = re.compile("[\u064b-\u064d\u08f0-\u08f2]")
+
+
+def _letters(w: str) -> list[str]:
+    return [c for c in clusters(w) if c and ("\u0621" <= c[0] <= "\u064a" or c[0] in ("\u0671", SMALL_WAW, SMALL_YEH))]
+
+
+def _ends_moving(w: str) -> bool:
+    """The word's last letter has a vowel (a ṣilah's small wāw / yāʾ passed over; a tanwīn, a sukūn, a madd letter: no)."""
+    cls = _letters(w)
+    while len(cls) > 1 and cls[-1][0] in (SMALL_WAW, SMALL_YEH):
+        cls = cls[:-1]
+    return bool(cls) and bool(_VOWEL.search(cls[-1])) and not _TANWIN.search(cls[-1])
+
+
+def _starts_moving(w: str) -> bool:
+    """The word's first letter is read with a vowel (not a hamzat al-waṣl, whose next letter is sākin or merged)."""
+    cls = _letters(w)
+    return bool(cls) and cls[0][0] != "\u0671" and bool(_VOWEL.search(cls[0]))
+
+
+def can_merge(run: tuple[str, ...]) -> bool:
+    """A run of two words or more holds a pair the idghām kabīr can take: two letters that meet, both with a vowel (wafi
+    53). A listed run with no such pair (a sākin or madd letter first, a hamzat al-waṣl second: 39:23:33-34, 18:73:2-3,
+    7:200:3-4) is a stray phrase or the cut part of a longer item, not a place. One word, or a place inside one of its
+    words: True. Every place the engine merges passes (tests/test_mudgham.py)."""
+    h = words()
+    if len(run) < 2 or any(IN_WORD.search(skel(h[w])) for w in run):  # (a place inside one of its words: 7:50:13)
+        return True
+    return any(_ends_moving(h[a]) and _starts_moving(h[b]) for a, b in zip(run, run[1:]))
+
+
+@lru_cache(maxsize=1)
+def _position() -> dict[str, int]:
+    return {w: i for i, w in enumerate(_index()[0])}
+
+
+def _edges(ws: list[str], run: tuple[str, ...]) -> set[tuple[str, str]]:
+    """The pairs across the run's edges that the list item also covers: where the run is tied to the middle of the
+    item's words (a word before or after it garbled, as at 40:3:8), the Ḥafṣ word before the run and its first, or its
+    last and the word after."""
+    order, _ = _index()
+    h = words()
+    at = _position()
+    n = len(run)
+    out = set()
+    for a in range(len(ws) - n + 1):
+        if all(_same(ws[a + j], h[run[j]]) for j in range(n)):
+            i, k = at[run[0]], at[run[-1]]
+            if a > 0 and i > 0:
+                out.add((order[i - 1], run[0]))
+            if a + n < len(ws) and k + 1 < len(order):
+                out.add((run[-1], order[k + 1]))
+    return out
 
 
 def tie(place: dict, rub: list[str]) -> list[tuple[str, ...]]:
@@ -356,9 +416,11 @@ def compare(m: Mushaf | None = None, eng: list[dict] | None = None) -> dict:
     for e in eng:
         eng_by_rub[rub_of[e["word"]]].append(e)
 
-    def holds(run, e):  # an engine place is a listed run's: the run holds its word (and next word, across two words)
-        return e["word"] in run and (e["cat"] == "idgham_kabir_word" or e["nxt"] in run or len(run) == 1)
-    listed, untied, nots = [], [], []
+    def holds(x, e):  # an engine place is a listed run's: the run holds its word (and next word, across two words), or
+        run = x["run"]    # it is a pair across the run's edge that the item's other words cover (_edges)
+        return (e["word"] in run and (e["cat"] == "idgham_kabir_word" or e["nxt"] in run or len(run) == 1)
+                or (e["word"], e["nxt"]) in x.get("edges", ()))
+    listed, untied, nots, no_pair = [], [], [], []
     rubs_listed = defaultdict(set)  # spans whose list has a kabīr part
     count_off = []
     for j, lst in enumerate(L):
@@ -371,35 +433,40 @@ def compare(m: Mushaf | None = None, eng: list[dict] | None = None) -> dict:
         nots += [{"page": lst["page"], "run": run} for run in neg]
         for p in lst["places"]:
             hits = [run for run in tie(p, R[i]) if not any(set(run) <= set(x) for x in neg)]  # (the list's own "not merged")
-            if not hits:
+            stray = [run for run in hits if not can_merge(run)]
+            no_pair += [{"page": lst["page"], "run": run, "raw": p["raw"]} for run in stray]
+            hits = [run for run in hits if can_merge(run)]
+            if stray and not hits:
+                continue
                 untied.append((lst["page"], p["raw"]))
                 continue
             whole = len(p["words"]) < 3 or find(p["words"], R[i])  # (a run cut by a lost comma counts its pieces)
             if whole and len(hits) > p["n"]:
                 # more places than the list counts: the ones the engine merges, if it merges any
-                pick = [run for run in hits if any(holds(run, e) for e in eng_by_rub[i])]
+                pick = [run for run in hits if any(holds({"run": run}, e) for e in eng_by_rub[i])]
                 count_off.append((lst["page"], p["raw"], p["n"], len(hits)))
                 hits = pick[: p["n"]] or hits
             elif whole and len(hits) < p["n"]:
                 count_off.append((lst["page"], p["raw"], p["n"], len(hits)))
             for run in hits:
-                listed.append({"page": lst["page"], "run": run, "khulf": p["khulf"], "raw": p["raw"]})
+                listed.append({"page": lst["page"], "run": run, "khulf": p["khulf"], "raw": p["raw"],
+                               "edges": _edges(p["words"], run)})
     by_rub = defaultdict(list)
     for x in listed:
         by_rub[rub_of[x["run"][0]]].append(x)
     eng_in, eng_out, eng_unlisted_rub = [], [], []
     for e in eng:
         i = rub_of[e["word"]]
-        hit = [x for x in by_rub[i] if holds(x["run"], e)]
+        hit = [x for x in by_rub[i] if holds(x, e)]
         if hit:
             eng_in.append((e, hit[0]))
         elif i in rubs_listed:
             eng_out.append(e)
         else:
             eng_unlisted_rub.append(e)
-    missed = [x for x in listed if not any(holds(x["run"], e) for e in eng if rub_of[e["word"]] == rub_of[x["run"][0]])]
-    contra = [(x, e) for x in nots for e in eng if holds(x["run"], e)]
-    return {"lists": L, "where": where, "listed": listed, "untied": untied, "count_off": count_off, "eng": eng,
+    missed = [x for x in listed if not any(holds(x, e) for e in eng if rub_of[e["word"]] == rub_of[x["run"][0]])]
+    contra = [(x, e) for x in nots for e in eng if holds({"run": x["run"]}, e)]
+    return {"lists": L, "where": where, "listed": listed, "untied": untied, "no_pair": no_pair, "count_off": count_off, "eng": eng,
             "eng_in": eng_in, "eng_out": eng_out, "eng_unlisted_rub": eng_unlisted_rub, "missed": missed,
             "nots": nots, "contra": contra, "rubs_listed": rubs_listed, "pages": {i: sorted(v) for i, v in rubs_listed.items()}}
 
@@ -427,7 +494,8 @@ def summary(r: dict) -> str:
         f"tied to slots: {len(r['listed'])} runs; not tied: {len(r['untied'])}; a count (معا) that differs: {len(r['count_off'])}",
         f"engine places (al-Sūsī, the whole Qurʾān): {len(r['eng'])}; in the lists: {len(r['eng_in'])}; "
         f"in a listed rubʿ but not in its list: {len(r['eng_out'])}; in a rubʿ with no tied kabīr list: {len(r['eng_unlisted_rub'])}",
-        f"listed places the engine misses: {len(r['missed'])}",
+        f"listed places the engine misses: {len(r['missed'])}; listed runs with no pair the kabīr can take (wafi 53; a stray "
+        f"or cut item): {len(r['no_pair'])}",
         f"places the book says are not merged (ولا إدغام في …): {len(r['nots'])}; of them the engine merges: {len(r['contra'])}",
     ]
     def grp(title, c):
@@ -447,6 +515,10 @@ def write(r: dict) -> None:
     out += ["## Listed places the engine misses", "", "| slot | words | pair | khulf | page | the list's words |", "|---|---|---|---|---|---|"]
     for x in sorted(r["missed"], key=lambda x: tuple(map(int, x["run"][0].split(":")))):
         out.append(f"| {x['run'][0]} | {' '.join(h[w] for w in x['run'])} | {_miss_pair(x)} | {'yes' if x['khulf'] else ''} | {x['page']} | {x['raw']} |")
+    out += ["", "## Listed runs with no pair the kabīr can take (wafi 53: both letters with a vowel; not counted as misses)", "",
+            "| slot | words | page | the list's words |", "|---|---|---|---|"]
+    for x in sorted(r["no_pair"], key=lambda x: tuple(map(int, x["run"][0].split(":")))):
+        out.append(f"| {x['run'][0]} | {' '.join(h[w] for w in x['run'])} | {x['page']} | {x['raw']} |")
     out += ["", "## Engine places no list has (in a rubʿ whose list has a kabīr part)", "",
             "| slot | words | pair | category | wujūh | page |", "|---|---|---|---|---|---|"]
     for e in sorted(r["eng_out"], key=lambda e: tuple(map(int, e["word"].split(":")))):

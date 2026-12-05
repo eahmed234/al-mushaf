@@ -841,14 +841,15 @@
   case: k417
   status: written
   groups: &id005
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '006#20 wafi 50: بالسين'
     - '006#20 idah 53: بالسين كقنبل'
-    note: text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam
@@ -3149,14 +3150,14 @@
   case: k474
   status: written
   groups:
-  - text: سِرَٰطُ
+  - text: صِۜرَٰطُ
     readers:
     - qunbul
     - ruways
     from:
     - '006#20 wafi 50: بالسين'
     - '006#20 idah 53: بالسين كقنبل'
-    note: 'round 2: as the other صراط cases (wafi 50, idah 53)'
+    note: 'round 2: as the other صراط cases (wafi 50, idah 53) Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطُ
     feature:
       name: ishmam
@@ -4002,14 +4003,14 @@
   case: k496
   status: written
   groups:
-  - text: سِرَٰطِي
+  - text: صِۜرَٰطِي
     readers:
     - qunbul
     - ruways
     from:
     - '006#100 wafi 50: بالسين'
     - '006#100 idah 53: بالسين كقنبل'
-    note: 'round 2: as the other صراط cases (wafi 50, idah 53)'
+    note: 'round 2: as the other صراط cases (wafi 50, idah 53) Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطِي
     feature:
       name: ishmam

@@ -118,7 +118,7 @@ cases:
       - tashil_rawm_madd
       - tashil_rawm_qasr
       cite:
-      - wafi 114-115
+      - wafi 114-115, 117, 124-127
       via: reviewed
     ibn_dhakwan:
       wujuh:
@@ -142,7 +142,7 @@ cases:
       - tashil_rawm_madd
       - tashil_rawm_qasr
       cite:
-      - wafi 114-115
+      - wafi 114-115, 117, 124-127
       via: reviewed
     khallad:
       wujuh:
@@ -151,7 +151,7 @@ cases:
       - tashil_rawm_madd
       - tashil_rawm_qasr
       cite:
-      - wafi 114-115
+      - wafi 114-115, 117, 124-127
       via: reviewed
     abul_harith:
       wujuh:

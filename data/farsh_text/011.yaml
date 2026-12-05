@@ -938,14 +938,15 @@
   case: k781
   status: written
   groups:
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '011#23 wafi 50: بالسين'
     - '011#23 idah 53: بالسين كقنبل'
-    note: text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul.
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam

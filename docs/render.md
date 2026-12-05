@@ -326,10 +326,12 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 
 `resolve(pack, choice)` in both languages:
 
-1. **Indices.** For each key: a `w` key takes the index of `choice.waqf`, or 0 when the stop word lacks that label. A
-   `u` or `f` key named in the choice must name one of its wujūh on this page, else an error (Python `ValueError`,
-   TypeScript `Refused` of kind `no_wajh`). Any other key takes 0. A tied key copies its parent's index.
-2. **Constraints.** The resolved `u` wujūh, plus each `as_base` key's wajh for its category where the page lacks the
+1. **Indices.** For each key: a `w` key takes the index of `choice.waqf`. A `u` or `f` key named in the choice must
+   name one of its wujūh on this page, else an error (Python `ValueError`, TypeScript `Refused` of kind `no_wajh`). Any
+   other key takes 0. A tied key copies its parent's index. When the choice names no stop form the stop word has, the
+   `w` key takes the first form the page's constraints allow with the other keys, else 0 (`indices` / `stopForm`; the
+   engine the same): Khallād with no sakt on al- stops on an al- word with naql (Eisa, 2026-12-05).
+2. **Constraints.** The resolved `u` wujūh and the `w` key's form, plus each `as_base` key's wajh for its category where the page lacks the
    category itself, must satisfy every constraint whose `cats` are all present: the tuple of their wujūh, in `cats`
    order, must be in `allowed`. Otherwise `Disallowed` / `Refused` of kind `disallowed`, naming the constraints.
 3. **Substitution.** Each word with a `var` entry takes the item at `deps` joined by `"."`, or keeps the default.
@@ -337,7 +339,10 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
    numbers, and top-level `rules` and `notes` are rebuilt.
 
 It differs from the engine in two ways: a `farsh:` key for a slot on another page is not checked against that slot's
-texts, and an unknown `waqf` label reads as the first form, so one global waqf choice resolves on every page.
+texts, and an unknown `waqf` label reads as no label (step 1), so one global waqf choice resolves on every page.
+A constraint on a key the stop adds (`constraints.at_stop`: `waqf_al`, Khallād's sakt at the stop) is written on the
+page's own keys, its `cats` ending in `waqf` and its rows the engine's verdicts (`PageReader._at_stop`); the catalogue's
+binding carries them as `at_stop`.
 
 **Whole-muṣḥaf choice.** The site keeps one choice per rāwī for every page. A constraint binds only on pages where
 all its categories occur, so a choice could pass on one page and fail on the next. The catalogue therefore lists
@@ -441,7 +446,9 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `measure.ts` | `npm run measure`: natural line widths → `build/lines_report.md` | report |
 | `mark_overlaps.ts` | every pack page of every rāwī, default and worst-case choice, `markOverlaps` counted; `build/mark_overlaps.json` | corpus check |
 | `pause_collisions.ts` | every exported view laid out, `pauseCollisions` counted (`--word`: the sign in the word, as before 2026-12-04; `--dk`; `--list`); `build/pause_collisions*.json` | corpus check |
-| `justify_report.ts` | `npm run justify-report`: every exported line justified, `build/justify_report.md`/`.json`; exits 1 on a missed width, `.notdef` or ink overflow | report and corpus check |
+| `justify_report.ts` | `npm run justify-report`: every exported line justified, `build/justify_report.md`/`.json`; exits 1 on a missed width, `.notdef` or ink overflow; `--fit JSON` runs the default with options over it (also on `pause_collisions.ts` and `mark_overlaps.ts`; trials in `build/print_sheets/justify/`) | report and corpus check |
+| `line_samples.ts` | lays out page views given as files (PNG and per-line āyah-end places) for `tools/line_samples.py`: DigitalKhatt's lines against KFGQPC's beside the print, `build/print_sheets/lines/` | by-eye report |
+| `ruku_sizes.ts` | the rukūʿ stacks' sizes before and after the numbers were made smaller, for `tools/ruku_size_sheet.py` | by-eye report |
 | `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
 | `justify_probe.ts`, `justify_probe_words.ts` | shrink-feature investigation | one-off |
 | `justify_sheets.py`, `ruku_sheets.py` | side-by-side PNG sheets against KFGQPC's page or the rukūʿ scan | one-off report |
@@ -489,7 +496,7 @@ The rāwī list is the ruwāt with packs. A rāwī's pages are his pack pages pl
 | Highlight what my choices change | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
 | Marks | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Beside Ḥafṣ | draws Ḥafṣ's page next to the rāwī's | `side=1` |
-| Rukūʿ marks (13-line Indo-Pak) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off | `ruku=1` |
+| Rukūʿ marks (13-line Indo-Pak) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The top and bottom numbers are drawn at `SLICE_STYLE.ruku.digitScale` 1.3 (1.9 until 2026-12-05, Eisa: "just make the top and bottom numbers smaller"); the stack is still fitted at `frameScale` 1.9, so the ع and the āyāt count keep their size and place (`ruku.test.ts`; at a 375 px viewport the smallest number is a 6.7 CSS px tall digit, sheets `build/print_sheets/ruku/`) | `ruku=1` |
 | Lines: Justified | `fitMadina` at `DEFAULT_TEXT_WIDTH` 16,500 font units (DEVIATIONs `spaceFloor` 50, `silahPad` 60, `skipOverflow`) | default, not written |
 | Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's 15,437.65 units | `fit=digitalkhatt` |
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
@@ -515,7 +522,7 @@ Below 960 px the panel becomes a bottom sheet.
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features need DigitalKhatt's own HarfBuzz build; the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
 | Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from frozen `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
 | Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
-| Taḥrīr | `khallad_sakt_al_waqf` names `waqf_al`, which is no key, so it never binds (`data/constraints.yaml`); constraints with a `cond` are published as `exception: true` and not evaluated |
+| Taḥrīr | constraints with a `cond` are published as `exception: true` and not evaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (Eisa) |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
 | By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
 | Deployment | the latest entries say "Not deployed" |

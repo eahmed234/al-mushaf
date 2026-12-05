@@ -74,14 +74,15 @@
     - '001#2 wafi 51: بالصاد الخالصة'
     - '001#2 wafi 50: كحفص (غير مذكورين)'
     note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first)'
-  - text: ٱلسِّرَٰطَ
+  - text: ٱلصِّۜرَٰطَ
     readers:
     - qunbul
     - ruways
     from:
     - '001#1 wafi 50: بالسين'
     - '001#1 idah 53: بالسين كقنبل'
-    note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first)'
+    note: 'round 2: HEAD''s groups and order (wafi 50: Qunbul''s sīn wherever; Khallād''s plain ṣād first) Spelt as the rāwī''s print writes it
+      (Eisa 2026-12-05): a ṣād with a small sīn.'
   - text: ٱلصِّرَٰطَ
     feature:
       name: ishmam
@@ -103,14 +104,15 @@
   case: k003
   status: written
   groups:
-  - text: سِرَٰطَ
+  - text: صِۜرَٰطَ
     readers:
     - qunbul
     - ruways
     from:
     - '001#1 wafi 50: بالسين'
     - '001#1 idah 53: بالسين كقنبل'
-    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings)'
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings) Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطَ
     feature:
       name: ishmam

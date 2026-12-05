@@ -200,6 +200,18 @@ def forms_initial(word: str, rawi: str = "khalaf_an_hamzah") -> list[tuple[str, 
     return out
 
 
+def al_part(word: str, label: str) -> str | None:
+    """The part of a waqf label (`forms`, one part per hamzah joined by "+", first hamzah first) that reads the hamzah
+    right after lām al-taʿrīf (ٱلۡأَرۡضِ, وَٱلۡأَشۡيَآءَ, لِلۡأَبۡرَارِ); None where the word has no such hamzah. The
+    constraint khallad_sakt_al_waqf binds that part (wafi 106, budur 25)."""
+    cls = [c for c in clusters(word) if c[0] not in PAUSE]
+    k = _prefix_end(cls)
+    if k < 1 or k >= len(cls) or not is_hamza(cls[k]) or cls[k - 1][0] != "ل" or SUKUN not in cls[k - 1]:
+        return None
+    parts = label.split("+")
+    return parts[0] if parts and parts[0] else None  # the hamzah after the prefix is the word's first spot
+
+
 def forms(word: str, rawi: str) -> list[tuple[str, str]]:
     """All forms of `word` (Ḥafṣ, normalised) at a stop for Ḥamzah's ruwāt or Hishām."""
     cls = [c for c in clusters(word) if c[0] not in PAUSE]

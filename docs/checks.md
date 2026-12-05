@@ -79,7 +79,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
 | `python3 -m checks.budur_lookup --surah N … [--places S:A:W …] [--hits] [--packet] [--sort] [--label L]` | finds al-Budūr's sentences for places the books and al-Futūḥ do not settle; `--packet` writes the reader's packet, `--sort` sorts the verdicts. No model call | B, M, O | gate (`batch --after`) |
 | `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's eight prints; `build/counts.md` | S | occasional (counts or spine change) |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | occasional (spine change) |
-| `python3 -m checks.mudgham [--show N]` | al-Sūsī's idghām kabīr places in the engine against al-Budūr's per-rubʿ lists, whole Qurʾān; `build/mudgham_check.md` | S, B | occasional (idghām change) |
+| `python3 -m checks.mudgham [--show N]` | al-Sūsī's idghām kabīr places in the engine against al-Budūr's per-rubʿ lists, whole Qurʾān; a list item with no pair that can merge (wafi 53) is reported apart (`no_pair`), not as a miss; `build/mudgham_check.md` | S, B | occasional (idghām change) |
 | `python3 -m checks.kfgqpc [--show N]` | the spike's generator against KFGQPC on 1:1-2:20; also the alignment and normalising helpers `checks.api` uses | S (M for the CLI: not verified) | legacy CLI; live library |
 | `python3 -m checks.waqf [--show N] [--rawi R]` | `mushaf_data.waqf` against every waqf form al-Futūḥ prints for Ḥamzah's ruwāt and Hishām (docstring names it `checks.waqf_check`: stale) | S, M | occasional (waqf change) |
 | `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
@@ -139,7 +139,7 @@ A difference a check finds is **open** until someone reads it on its page and de
 | --- | --- | --- | --- |
 | `data/kfgqpc_explained.yaml` | `checks.api` (and `usul_debt`, the freeze) | a group: `id`, `reason`, `cite`, `words` (a count), `ruwat` (rāwī → slots) | a (rāwī, slot) is explained only if listed; there are no patterns, so a new word stays open. A batch adds an entry only for a print convention. |
 | `data/coverage_explained.yaml` | `pipeline.coverage` | `book`, `rows` (farsh \| rules), `kind` (unit \| statement \| unplaced), `page`, `verse`, `at`, `n`, `reason` | the item was read on its page and needs no row (an introduction, a rule a table already carries, a row in the next unit …) |
-| `data/farsh_usul_explained.yaml` | guard 3, the freeze | `slot`, `rāwī`, `kind`, `cite`, `why` (from `pipeline/usul_guard.py`) | the file does not exist yet; findings read and found right would go here |
+| `data/farsh_usul_explained.yaml` | guard 3, the freeze | a list of groups: `id`, `slots`, `ruwat`, `kind`, `cite` (`pipeline/usul_guard.py` `explained_farsh`) | the file does not exist yet; findings read and found right would go here |
 | `data/usul_problems.yaml` | the freeze | see extraction.md §3 | `open`/`ruled` entries cover their (rāwī, slot) pairs so the batch can go on; it is a list of known problems, not of explanations |
 
 Rules:

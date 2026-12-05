@@ -134,12 +134,12 @@ categories:
     - {who: [ibn_wardan, ibn_jammaz, ruways, rawh], wujuh: [ghunna], cite: idah 137}
 
   hamzatayn:  # two hamzahs in one word, both maftūḥah (ءَأَنذَرۡتَهُمۡ)
-    - {who: [qalun], wujuh: [tashil_idkhal], cite: wafi 84, 89}
+    - {who: [qalun], wujuh: [tashil_idkhal], cite: "wafi 84, 89"}
     - {who: [warsh], wujuh: [tashil, ibdal], cite: wafi 84, note: "ibdāl with ishbāʿ before a sākin"}
-    - {who: [bazzi, qunbul], wujuh: [tashil], cite: wafi 84, 89}
-    - {who: [duri_abuamr, susi], wujuh: [tashil_idkhal], cite: wafi 84, 89}
-    - {who: [hisham], wujuh: [tahqiq_idkhal, tashil_idkhal], cite: wafi 84, 89}
-    - {who: rest7, wujuh: [tahqiq], cite: wafi 85, 89}
+    - {who: [bazzi, qunbul], wujuh: [tashil], cite: "wafi 84, 89"}
+    - {who: [duri_abuamr, susi], wujuh: [tashil_idkhal], cite: "wafi 84, 89"}
+    - {who: [hisham], wujuh: [tahqiq_idkhal, tashil_idkhal], cite: "wafi 84, 89"}
+    - {who: rest7, wujuh: [tahqiq], cite: "wafi 85, 89"}
     - {who: [ibn_wardan, ibn_jammaz], wujuh: [tashil_idkhal], cite: idah 87-88}
     - {who: [ruways], wujuh: [tashil], cite: idah 87-88}
     - {who: [rawh], wujuh: [tahqiq], cite: idah 87-88}
@@ -266,25 +266,25 @@ categories:
   ibdal_sakin_waqf:  # a sākin hamzah (or one made sākin by the stop) after a mutaḥarrik
     - {who: [khalaf_an_hamzah, khallad], wujuh: [ibdal], cite: wafi 110-112}
     - {who: [hisham], wujuh: [tahqiq], cite: wafi 116-117, cond: "Hishām changes only a final hamzah: there ibdāl, as Ḥamzah"}
-    - {who: [ishaq, idris], wujuh: [tahqiq], cite: idah 117, 121}
+    - {who: [ishaq, idris], wujuh: [tahqiq], cite: "idah 117, 121"}
     - {who: rest_as_wasl, wasl: ibdal_sakin}
 
   hamzatayn_waqf:  # ءَأَنذَرۡتَهُمۡ at a stop
     - {who: [khalaf_an_hamzah, khallad], wujuh: [tahqiq, tashil], cite: budur 20,
        note: "al-Budūr p. 20: stopping on ءَأَنذَرۡتَهُمۡ alone, tashīl or taḥqīq of the second (with عَلَيۡهِمۡ: Khalaf four wujūh, sakt or not × the two; Khallād two); also al-Budūr p. 41 (قُلۡ ءَأَنتُمۡ) and nQuran 2:6; al-Wāfī pp. 116, 122-123 for the rules"}
-    - {who: [hisham], wujuh: [tahqiq_idkhal, tashil_idkhal], cite: wafi 84, 89, 116-117, note: "not final: as waṣl"}
-    - {who: [ishaq, idris], wujuh: [tahqiq], cite: idah 117, 121}
+    - {who: [hisham], wujuh: [tahqiq_idkhal, tashil_idkhal], cite: "wafi 84, 89, 116-117", note: "not final: as waṣl"}
+    - {who: [ishaq, idris], wujuh: [tahqiq], cite: "idah 117, 121"}
     - {who: rest_as_wasl, wasl: hamzatayn}
 
   hamz_waqf_final:  # a final hamzah after an alif (شَآءَ, ٱلسَّمَآءِ); after another sākin (شَيۡءٖ: naql, idghām, al-Budūr p. 24) not in this table yet
-    - {who: [khalaf_an_hamzah, khallad, hisham], wujuh: [ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr], cite: wafi 114-115, 117, 124-127,
+    - {who: [khalaf_an_hamzah, khallad, hisham], wujuh: [ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr], cite: "wafi 114-115, 117, 124-127",
        cond: "ibdāl alif with qaṣr, tawassuṭ or madd; tashīl with rawm only for a maḍmūmah or maksūrah"}
-    - {who: [ishaq, idris], wujuh: [tahqiq], cite: idah 117, 121}
+    - {who: [ishaq, idris], wujuh: [tahqiq], cite: "idah 117, 121"}
     - {who: rest_as_wasl, wujuh: [tahqiq]}
 
   hamz_waqf_zaid:  # a hamzah made mid by a prefix (وَأَبۡصَٰرِهِمۡ, فَإِذَا) at a stop
     - {who: [khalaf_an_hamzah, khallad], wujuh: [tahqiq, tashil], cite: wafi 122-123, note: "taḥqīq: first in the word in reality; takhfīf: mid in form"}
-    - {who: [ishaq, idris], wujuh: [tahqiq], cite: idah 117, 121}
+    - {who: [ishaq, idris], wujuh: [tahqiq], cite: "idah 117, 121"}
     - {who: rest_as_wasl, wujuh: [tahqiq], note: "Hishām: final hamzah only (wafi 116-117)"}
 
   hamz_waqf_mid:  # a mid hamzah after a mutaḥarrik (مُسۡتَهۡزِءُونَ); after an alif (أَضَآءَتۡ, and بِنَآءٗ at a stop, where the hamzah is mid before the tanwīn's alif: tas-hīl with madd or qaṣr, al-Budūr pp. 23-24, Eisa 2026-11-25) not in this table yet
@@ -292,7 +292,7 @@ categories:
        note: "مُسۡتَهۡزِءُونَ: the three sound wujūh of six (tashīl toward wāw, ibdāl yāʾ after al-Akhfash, ḥadhf with ḍamm of the zāy), each with the three lengths of the waqf (Ghayth p. 31; al-Budūr p. 22); al-Futūḥ v1 p59 r12 and nQuran 2:14 give the same three",
        cond: "maftūḥah after kasr: yāʾ; after ḍamm: wāw; otherwise tashīl bayna bayna; maḍmūmah after kasr also ibdāl yāʾ (al-Akhfash) and, where the rasm has no seat, ḥadhf"}
     - {who: [hisham], wujuh: [tahqiq], cite: wafi 116-117, cond: "Hishām: final hamzah only"}
-    - {who: [ishaq, idris], wujuh: [tahqiq], cite: idah 117, 121}
+    - {who: [ishaq, idris], wujuh: [tahqiq], cite: "idah 117, 121"}
     - {who: rest_as_wasl, wujuh: [tahqiq]}
 
 not_read_yet:

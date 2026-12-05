@@ -1405,6 +1405,43 @@ No `--thaw`. An Opus agent ran the batch, Sonnet readers / writers / al-Budūr r
   observation: the prints' mid-verse line breaks differ from ours on pages 272, 273, 278, 282, 289, 293 (not checked
   against KFGQPC per word). New open problem `ya_idafa_lalli_wrong_places` (a bar under ٱلۡأَعۡلَىٰ 16:60:9). Not deployed.
 
+## Thaw of 2026-12-05 (Eisa's approval and rulings of that day)
+
+The proposal `build/thaw_1205/proposal.md` (patches 01-06 against 71b6ffe), applied with Eisa's rulings
+(`docs/decisions.md`, "Eisa's rulings of 2026-12-05"); every page that changes a reading re-read.
+
+- **01 لعلي:** a PINS entry keeps the row's six places; the 21 others (العلي، الأعلى، العلى) lose the ya_idafa rule
+  (wafi 187). 420 slot records, no text.
+- **02 Khallād's stop** (wafi 106, budur 24-25; Eisa): `constraints.at_stop` adds `waqf_al` from the stop form; the
+  allowed pairs (sakt, naql), (sakt, sakt), (none, naql). With no stop form chosen the stop takes the first form the
+  constraints allow (naql without sakt): `Mushaf.read`, `render/pack.py indices`, `web/src/pack.ts stopForm`; an explicit
+  taḥqīq stop without sakt is refused. The stop on شيء stays outside. No change to a reading without a stop.
+- **03 al-Sūsī 41:50:6-7** merged (wafi 62, budur 286): the Hūd 11:10 iẓhār pin had taken the Fuṣṣilat place too.
+  `checks.mudgham` reports a list item with no pair that can merge (wafi 53) or a place cut by an item's edge as
+  `no_pair`: missed 14 → 3 (4:81:7 ×2, a farsh word; 97:5:5, across sūrahs), no_pair 10.
+- **04** `data/profiles.yaml`'s twelve flow cites quoted; the loader reports a key with no value. **05** the guard's
+  optional file named rightly in the docs and docstrings. **06** «إلى ربي إن» at 41:50:19, not 41:50:18 (idah 162, wafi 356).
+- **07 4:34:21** rafʿ for Ruways, Rawḥ, Isḥāq, Idrīs (budur 79, Eisa; idah 232 fn 3 says naṣb for them; both prints
+  p84 show rafʿ, `build/thaw_1205/s434/`): the farsh row and case k286.
+- **08 the rasm's open slots** spelt as the rāwī's print: Qunbul's and Ruways' سراط with a ṣād and small sīn (22 slots
+  in 1-17), Ibn Dhakwān's 5:89:10 a dagger alif, 10:16:8 the alif kept with U+0652 (KFGQPC's own never-read mark,
+  not U+06DF; Qunbul and al-Bazzī's first wajh; KFGQPC's Qunbul now agrees, its explained entry removed), حيي 8:42:29
+  the small yāʾ (ten ruwāt; KFGQPC's Warsh writes the full form, not flagged by checks.api). `OPEN` keeps 9:19:2, 9:19:4;
+  7:161:18 moved to `RASM`.
+- **09** `usul_problems`: fixed (commit pending) `ya_idafa_lalli_wrong_places`, `ya_idafa_fussilat_rabbi_on_ila`,
+  `khallad_sakt_al_waqf_unenforced`, `idgham_kabir_list_misses`, `jaa_al_ishba_spelling` (no change: the maddah stands);
+  new open, causes written, not fixed (out of scope): `listed_sura3_unapplied`, `munfasil_on_opened_ya_idafa` (148
+  slots, 998 pairs), `jaa_al_badal_free_of_ibdal`, `alan_badal_one_choice`, `idgham_kabir_label_mithlayn`.
+- **10** Ḥafṣ's four sakt places as farsh rows and no basmalah wujūh: written for batch 18 in docs/extraction.md §2.
+- **Proof:** `tools/thaw_diff.py --thaw 1205`, 114 sūrahs × 20 (`build/thaw_1205/diff.md`): 01 420, 03 2, 06 40, 07 4,
+  08 57 (سراط 44, 8:42 10, 10:16 2, 5:89 1), other 0. KFGQPC 1-17 300,064 / 300,340 (+1, Qunbul 10:16:8), open 0;
+  quick 3,474 / 3,481; usul_debt 1-17 open 0, unread 0; usul_listed 373 pairs in 44 entries (unchanged); farsh_written
+  0 / 0, 2 slots wait; guard 1 on 1-17: 61 texts, 40 rules-only, all accounted for above. Tests: 492 in 50 modules.
+  New: `tests/test_thaw_1205_{lalli,kabir,fussilat,farsh}.py`, `test_mudgham` (cut and stray items),
+  `test_data` (an unquoted cite), the Khallād tests in `test_api`, `test_pack`, `web/test/global.test.ts`.
+  Packs rebuilt (740 bundles), `render.pack prove` 16,922 cases, 1,574 refused, 0 failures; constraint proof 0
+  failures (Khallād 1,601); `npm test` 80, typecheck clean. Not committed, not deployed.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

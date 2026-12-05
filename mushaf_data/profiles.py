@@ -24,6 +24,11 @@ def load(path=PATH):
         seen = []
         for row in rows:
             who = row["who"]
+            # a flow-style row «cite: wafi 84, 89}» parses as cite "wafi 84" and a key 89 with no value: the pages after the first
+            # were lost (STATUS 2026-12-04, "Found while writing the docs"); such a cite must be quoted
+            split = [str(k) for k, v in row.items() if v is None]
+            if split:
+                problems.append(f"{cat}: a row for {who} has keys with no value ({', '.join(split)}): quote its cite")
             if who == "rest_as_wasl":  # waqf categories: everyone not named reads as in waṣl
                 for r in RUWAT:
                     if r in seen:

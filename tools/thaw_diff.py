@@ -9,7 +9,8 @@ wujūh, at), compared and sorted into the thaw's categories.
 
 The categories are the thaw of 2026-12-04's (usul_problems sakt_huruf_openings, ha_jam_yaqub_misses, ha_jam_hamzah_bare_mim,
 ha_jam_hamzah_dual, ya_tanbih_muttasil); a changed slot that fits none is listed under `other` (the thaw changed nothing else when that list is empty).
-`--thaw 1204b` sorts by the second thaw of 2026-12-04 instead (usul_problems imala_ruya_wasl_sakin, imala_zad_silah: kind_1204b).
+`--thaw 1204b` sorts by the second thaw of 2026-12-04 instead (usul_problems imala_ruya_wasl_sakin, imala_zad_silah: kind_1204b);
+`--thaw 1205` by the thaw of 2026-12-05 (kind_1205).
 `list` writes every changed slot of the named ruwāt: its category, the rules that changed (wajh before → after) and the text.
 """
 from __future__ import annotations
@@ -115,6 +116,52 @@ def kind_1204b(rawi: str, b: dict, a: dict) -> str:
     return "other"
 
 
+LALLI_21 = {"2:255:49", "16:60:9", "20:4:6", "20:68:6", "20:75:10", "22:62:16", "22:67:15", "30:27:12", "31:30:15", "34:23:21",
+            "34:24:12", "37:8:5", "38:69:7", "40:12:14", "42:4:9", "43:4:6", "53:7:3", "68:4:2", "79:24:4", "87:1:4", "92:20:5"}
+SIRAT_22 = {"1:6:2", "1:7:1", "2:142:20", "2:213:48", "3:51:7", "3:101:16", "4:68:2", "4:175:14", "5:16:17", "6:39:16", "6:87:8",
+            "6:126:2", "6:153:3", "6:161:6", "7:16:6", "7:86:4", "10:25:10", "11:56:17", "14:1:14", "15:41:3", "16:76:28", "16:121:6"}
+SMALL_SIN, SMALL_YAA = "ۜ", "ۧ"
+
+
+def kind_1205(rawi: str, b: dict, a: dict, slot: str = "") -> str:
+    """The thaw of 2026-12-05 (build/thaw_1205/proposal.md, Eisa's rulings of 2026-12-05): 01 the لعلي row's 21 wrong places,
+    03 al-Sūsī's 41:50:6-7, 06 41:50:18 → 19, 07 4:34:21, 08 the rasm's open slots. Item 02 (Khallād's stop) changes no
+    reading without a stop, so it has no category here."""
+    cats_b = {r[0]: r for r in b["rules"]}
+    cats_a = {r[0]: r for r in a["rules"]}
+    changed = {c for c in set(cats_b) | set(cats_a) if cats_b.get(c) != cats_a.get(c)}
+    text = b["text"] != a["text"]
+    if slot in LALLI_21 and changed == {"ya_idafa_fath"} and not text and "ya_idafa_fath" not in cats_a:
+        return "01 لعلي: the ya_idafa rule gone from a word with no yāʾ al-iḍāfah, text same"
+    if slot == "41:50:18" and changed == {"ya_idafa_kasr"} and not text and "ya_idafa_kasr" not in cats_a:
+        return "06 41:50: the yāʾ rule leaves إلى (18)"
+    if slot == "41:50:19" and "ya_idafa_kasr" in cats_a and "ya_idafa_kasr" not in cats_b and changed <= {"ya_idafa_kasr", "munfasil"} \
+            and ("munfasil" not in changed or cats_b["munfasil"][:5] == cats_a["munfasil"][:5]):
+        return "06 41:50: the yāʾ rule on رَبِّيٓ (19), " + ("text (the yāʾ opened)" if text else "rule only")
+    if rawi == "susi" and slot in ("41:50:6", "41:50:7") and text and changed <= {"idgham_kabir"}:
+        return "03 al-Sūsī 41:50:6-7 merged"
+    if slot == "4:34:21" and rawi in ("ruways", "rawh", "ishaq", "idris") and not changed \
+            and "ُ".join(b["text"].rsplit("َ", 1)) == a["text"]:  # the hāʾ's fatḥah (the last) → ḍammah
+        return "07 4:34:21 rafʿ (Yaʿqūb's and Khalaf's ruwāt)"
+    if changed or not text:
+        return "other"
+    if slot in SIRAT_22 and rawi in ("qunbul", "ruways") and a["text"] == b["text"].replace("س", "ص" + SMALL_SIN, 1):
+        return "08 rasm: صۜراط (Qunbul, Ruways)"
+    if slot == "5:89:10" and rawi == "ibn_dhakwan":
+        return "08 rasm: 5:89:10 dagger alif (Ibn Dhakwān)"
+    if slot == "10:16:8" and rawi in ("qunbul", "bazzi"):
+        return "08 rasm: 10:16:8 alif kept, never read (Qunbul; al-Bazzī's first wajh)"
+    if slot == "8:42:29" and SMALL_YAA in a["text"]:
+        return "08 rasm: 8:42:29 the small yāʾ"
+    return "other"
+
+
+def _classify(classify, rawi: str, x, y, slot: str) -> str:
+    if not (x and y):
+        return "other"
+    return classify(rawi, x, y, slot) if classify is kind_1205 else classify(rawi, x, y)
+
+
 def diff(before: str, after: str, out: str | None, classify=kind) -> int:
     b = json.load(gzip.open(before, "rt"))
     a = json.load(gzip.open(after, "rt"))
@@ -126,12 +173,13 @@ def diff(before: str, after: str, out: str | None, classify=kind) -> int:
             x, y = b[rawi].get(slot), a[rawi].get(slot)
             if x == y:
                 continue
-            k = classify(rawi, x, y) if x and y else "other"
+            k = _classify(classify, rawi, x, y, slot)
             count[k] += 1
             per[k][rawi] += 1
             if k == "other":
                 other.append((rawi, slot, x, y))
-    lines = ["# Thaw 2026-12-04" + (" (second)" if classify is kind_1204b else "") + ": before / after, every rāwī, sūrahs 1-114", "",
+    title = {kind: "Thaw 2026-12-04", kind_1204b: "Thaw 2026-12-04 (second)", kind_1205: "Thaw 2026-12-05"}[classify]
+    lines = [f"# {title}: before / after, every rāwī, sūrahs 1-114", "",
              f"slots compared: {sum(len(v) for v in b.values())} before, {sum(len(v) for v in a.values())} after", "",
              "| category | slots | per rāwī |", "|---|---|---|"]
     for k in sorted(count):
@@ -162,7 +210,7 @@ def listing(before: str, after: str, ruwat: list, out: str | None, classify=kind
             x, y = b[rawi].get(slot), a[rawi].get(slot)
             if x == y:
                 continue
-            k = classify(rawi, x, y) if x and y else "other"
+            k = _classify(classify, rawi, x, y, slot)
             bad += k == "other"
             cb = {r[0]: r for r in x["rules"]} if x else {}
             ca = {r[0]: r for r in y["rules"]} if y else {}
@@ -192,15 +240,15 @@ def main() -> int:
     d.add_argument("before")
     d.add_argument("after")
     d.add_argument("--out")
-    d.add_argument("--thaw", choices=["1204", "1204b"], default="1204")
+    d.add_argument("--thaw", choices=["1204", "1204b", "1205"], default="1204")
     li = sub.add_parser("list")
     li.add_argument("before")
     li.add_argument("after")
     li.add_argument("--rawi", nargs="+", required=True)
     li.add_argument("--out")
-    li.add_argument("--thaw", choices=["1204", "1204b"], default="1204")
+    li.add_argument("--thaw", choices=["1204", "1204b", "1205"], default="1204")
     x = ap.parse_args()
-    classify = {"1204": kind, "1204b": kind_1204b}[getattr(x, "thaw", "1204")]
+    classify = {"1204": kind, "1204b": kind_1204b, "1205": kind_1205}[getattr(x, "thaw", "1204")]
     if x.cmd == "list":
         return listing(x.before, x.after, x.rawi, x.out, classify)
     if x.cmd == "snap":

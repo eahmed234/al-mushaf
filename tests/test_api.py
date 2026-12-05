@@ -17,6 +17,28 @@ class Reading(unittest.TestCase):
         self.assertEqual([w.text for w in ws], [words()[w.slot] for w in ws])
         self.assertTrue(ws[-1].stop)
 
+    def test_khallad_sakt_al_waqf(self):
+        """wafi 106, budur 25: Khallād stopping on an al- word (ٱلۡأَسۡبَابُ 2:166): naql or sakt with sakt on al- in waṣl,
+        naql only without it; the plain taḥqīq is refused, by `read`, `switches` and `count`. With no sakt and no stop form
+        chosen, the stop takes naql by itself (Eisa 2026-12-05). Not on شيء (no al-)."""
+        from mushaf_data.waqf import al_part
+        default = self.m.read("khallad", "2:166", stop=True)[-1]
+        naql = self.m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "naql"}, stop=True)[-1]
+        self.assertEqual(naql.waqf, "naql")
+        self.assertNotEqual(naql.text, default.text)
+        self.m.read("khallad", "2:166", {"sakt_al": "sakt", "waqf": "tahqiq"}, stop=True)
+        with self.assertRaisesRegex(ValueError, "taḥrīr"):
+            self.m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "tahqiq"}, stop=True)
+        with self.assertRaisesRegex(ValueError, "taḥrīr"):
+            self.m.switches("khallad", "2:166", stop=True)({"sakt_al": "none", "waqf": "tahqiq"})
+        auto = self.m.read("khallad", "2:166", {"sakt_al": "none"}, stop=True)[-1]
+        self.assertEqual((auto.waqf, auto.text), ("naql", naql.text))
+        self.assertEqual(self.m.switches("khallad", "2:166", stop=True)({"sakt_al": "none"}), {naql.slot: naql.text})
+        c = self.m.count("khallad", "2:166", stop=True)
+        self.assertEqual(c["exact"], c["product"] * 3 // 4)
+        self.assertIsNone(al_part("شَيۡءٍ", "naql"))
+        self.assertEqual(al_part("وَٱلۡأَشۡيَآءِ", "naql+tashil"), "naql")
+
     def test_refs(self):
         self.assertEqual(api.parse_ref("1:1-2:20"), ((1, 1), (2, 20)))
         self.assertEqual(len(api.span("hafs", "2:1-5")), 36)

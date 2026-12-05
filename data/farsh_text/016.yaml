@@ -1330,15 +1330,16 @@
   case: k953
   status: written
   groups: &id010
-  - text: سِرَٰطٖ
+  - text: صِۜرَٰطٖ
     readers:
     - qunbul
     - ruways
     from:
     - '016#34 wafi 50: بالسين'
     - '016#34 idah 53: بالسين كقنبل'
-    note: sīn for ṣād (wafi 50 Qunbul; idah 53 Ruways كقنبل), written سِرَٰطٖ as every earlier سراط slot (15:41, 14:1); the slots added to pipeline/farsh_rasm.OPEN
-      with the others (batch 5, orchestrating session; the writer had written KFGQPC's صِۜرَٰطٖ)
+    note: 'sīn for ṣād (wafi 50 Qunbul; idah 53 Ruways كقنبل), written سِرَٰطٖ as every earlier سراط slot (15:41, 14:1); the slots added to pipeline/farsh_rasm.OPEN
+      with the others (batch 5, orchestrating session; the writer had written KFGQPC''s صِۜرَٰطٖ) Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+      a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam
