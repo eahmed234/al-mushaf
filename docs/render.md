@@ -160,7 +160,7 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | `ruku` | object | schema 4. `set` (`"indopak13"`), `file`, `marks`: `{spine word id: {in_surah, ayat, in_juz}}` for each rukūʿ ending after a word of the page. `in_juz` is null where the print has none. Not a reading: no choice changes it |
 | `lines` | array | 15 lines (8 on pages 1-2), below |
 | `rules` | array | `{id, cat, wajh, slot, differs, text_visible, placed[, off_page]}`: every rule of a page word, and rules of off-page words whose letters land on the page. `differs`: Ḥafṣ has no rule with the same (cat, wajh) at the slot. `placed`: it coloured at least one letter |
-| `notes` | array | what could not be put on the page: `{kind, rule, slot, …}`, kinds `mark_off_page`, `mark_on_word_without_text`, `mark_cluster_out_of_range`, `mark_on_waqf_form` |
+| `notes` | array | what could not be put on the page: `{kind, rule, slot, …}`, kinds `mark_off_page`, `mark_on_word_without_text`, `mark_cluster_out_of_range` (`mark_on_waqf_form` is gone: since the API thaw of 2026-12-03 `Rule.at` indexes the waqf form; a mark past it is `mark_cluster_out_of_range`) |
 
 ### Lines
 
@@ -367,7 +367,8 @@ functions of `pack.py`. The catalogue is remade on every build.
 `{schema, rawi, layout, pages: [first, last], keys, tied, constraints, sources}`. Each key row has `key`, `kind`
 (`usul` / `farsh` / `waqf`), `scope` (`rawi`, `place` for `cat@slot` and `farsh:` keys, `stop` for `waqf`),
 `wujuh: [{wajh, cites}]`, `switchable`, `pages`, `visible_on`, and where they apply: `category`, `table`, `case`,
-`what`, `labels` (`{wajh: {ar, en}}` from `data/usul`), `as_base`, `tied_to`, `slot`, `word`, `wujuh_vary` (the wujūh
+`what`, `labels` (`{wajh: {ar, en}}` from `data/usul`), `as_base`, `tied_to`, `slot`, `word`, `verse` (the place's
+verse number in the rāwī's own numbering, `render.numbering.verses`; the slot's own is Ḥafṣ's), `wujuh_vary` (the wujūh
 differ between pages), `stops`, `place_fixed`, `labels_from`, `tables_seen`. `constraints` holds `rule` and `whole`
 (prose), `enforced` (with `binds`), `as_base` and `not_evaluated` (constraints with no `cats` or `enforced: false`).
 Waqf cites come from `WAQF_CITES` in `pack.py`. `python -m render.pack labels` lists keys or wujūh with no label.
@@ -453,13 +454,14 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" |
-| `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing |
+| `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
 | `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |
 | `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
-| `labels.test.ts` | legend text is catalogue labels, no text under a word (needs `web/public/options`) |
+| `labels.test.ts` | legend text is catalogue labels, no text under a word (needs `web/public/options`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |
+| `fontlicence.test.ts` | the font's name table names the OFL 1.1 and the licence file carries its notice and the OFL text (broken inputs: another licence or none in ID 13, no copyright, a non-OFL text, no name table) |
 | `marks_layout.test.ts` | Eisa's Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
 | `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
 
@@ -470,6 +472,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | Path | From | Notes |
 | --- | --- | --- |
 | `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | sha256 `c99d91d6…`, as in `shape.ts MADINA` |
+| `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
 | `pack/madinah15/{rawi}/{bundle}.json` | `build/pack/madinah15/` | `hash` dropped, constraint cites reduced, compact JSON |
 | `options/{rawi}.json` | `build/pack/options/` | `slimCatalogue` |
 | `page/madinah15/{rawi}_pNNN.json` | `build/page/madinah15/` | only pages no pack covers |
@@ -508,12 +511,11 @@ Below 960 px the panel becomes a bottom sheet.
 | Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |
 | Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb/sajdah places (`own: false`), no ruling yet |
 | Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; Eisa keeps DigitalKhatt's for now |
-| Verse across a page | on a few pages per riwāyah (log: p34, 85, 258, 317, 354, 355) the rāwī's verse runs over the page, but the page's last word is still read as a stop |
+| Verse across a page | where the rāwī's verse runs over the page (Warsh, Qālūn p85, 317, 354, 355; al-Bazzī, Qunbul p34, 85, 354, 355; al-Dūrī, al-Sūsī p34, 85, 258, 354, 355: `render.numbering crossing_pages`) the page's last word is read in waṣl and the next page from that verse's start (`render.page.page_span`); the only text changes over the exported views are al-Sūsī's idghām kabīr 24:36:14 → 24:37:1 (p354-355). The earlier words read with the next page are context: a rule of theirs is kept only where its letters land on the page |
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features need DigitalKhatt's own HarfBuzz build; the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
-| Labels | `farsh_feature` (ishmām, ikhtilās) has no catalogue label: its colour has no legend entry |
+| Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from frozen `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
 | Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
 | Taḥrīr | `khallad_sakt_al_waqf` names `waqf_al`, which is no key, so it never binds (`data/constraints.yaml`); constraints with a `cond` are published as `exception: true` and not evaluated |
-| Stale note | `page.py` still emits `mark_on_waqf_form` notes, though the API now maps `Rule.at` onto the waqf form |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
 | By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
 | Deployment | the latest entries say "Not deployed" |
@@ -536,7 +538,7 @@ Licences in use:
 
 | Component | Licence | Where recorded |
 | --- | --- | --- |
-| `hb-madina.otf` (DigitalKhatt New Madina, digitalkhatt-js 78372d7) | OFL-1.1 | `tools/sources.tsv`. `assets.mjs` publishes the font without a licence file; whether the font's own metadata carries the notice is not verified |
+| `hb-madina.otf` (DigitalKhatt New Madina, digitalkhatt-js 78372d7) | OFL-1.1 (the font's own name table, IDs 0, 13, 14: copyright Amine Anane and Tarteel Inc., OFL 1.1) | `tools/sources.tsv`; `assets.mjs` publishes `hb-madina.otf.LICENSE.txt` beside the font: its name-table notice and the OFL text of `fonts-madina/LICENSE` (`web/src/fontlicence.ts`; the publish fails if the font does not name the OFL 1.1) |
 | `web/src/justify.ts` (port of `just.service.ts` and page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js-MIT.txt`, header of `justify.ts` |
 | `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
 | KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; "treated as redistributable (Eisa, 2026-10-21)" | `tools/sources.tsv` |

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
-import { catalogueLabeller } from "../src/labels.ts";
+import { catalogueLabeller, missingFeatureLabels } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO, viewFiles } from "../scripts/node.ts";
@@ -63,5 +63,19 @@ test("the labeller: a place key before its category, the wajh label cut at its f
   assert.deepEqual(l({ cat: "badal", wajh: "tawassut", slot: "2:3:1" }), { bar: "tawassuṭ", legend: "madd al-badal · tawassuṭ" });
   assert.deepEqual(l({ cat: "badal", wajh: "qasr", slot: "2:1:1" }), { bar: "القصر", legend: "madd al-badal · القصر" });
   assert.equal(l({ cat: "badal", wajh: "qasr", slot: "2:3:1" }), null);
-  assert.equal(l({ cat: "farsh_feature", wajh: "ishmam", slot: "2:11:3" }), null);
+  // a farsh feature is no catalogue key: labels.ts's own name for it; an unknown name gets none
+  assert.deepEqual(l({ cat: "farsh_feature", wajh: "ishmam", slot: "2:11:3" }), { bar: "ishmām", legend: "farsh · ishmām" });
+  assert.equal(l({ cat: "farsh_feature", wajh: "rawm", slot: "2:11:3" }), null);
+});
+
+test("every farsh feature of the engine's closed set has a label", () => {
+  // mushaf_data/farsh_features.py: FARSH_FEATURES = {"name": (...), ...}
+  const py = readFileSync(join(REPO, "mushaf_data/farsh_features.py"), "utf8");
+  const block = /^FARSH_FEATURES = \{([\s\S]*?)^\}/m.exec(py);
+  assert.ok(block, "FARSH_FEATURES not found in mushaf_data/farsh_features.py");
+  const names = [...block[1].matchAll(/^\s*"([a-z_]+)":/gm)].map((m) => m[1]);
+  assert.ok(names.includes("ishmam") && names.includes("ikhtilas"), `parsed ${names}`);
+  assert.deepEqual(missingFeatureLabels(names), []);
+  // broken input: a feature name the engine adds and the web does not label is caught
+  assert.deepEqual(missingFeatureLabels([...names, "imalah_sughra"]), ["imalah_sughra"]);
 });

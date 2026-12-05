@@ -1,5 +1,7 @@
 // Publish into web/public/ (gitignored) what the site reads, from the repo's build/ and sources/:
 //   hb-madina.otf                          the font
+//   hb-madina.otf.LICENSE.txt              its licence: the font's own name-table notice and the OFL 1.1 text the font
+//                                          project ships (src/fontlicence.ts; fails if the font does not name the OFL)
 //   pack/madinah15/{rawi}/{bundle}.json    the reading packs (render/pack.py; 8 pages a file), constraint cites reduced
 //   options/{rawi}.json                    the options catalogues, reduced to what the site uses (src/publish.ts)
 //   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
@@ -12,16 +14,20 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { assertNoBookText, assertPublic, reduceCite, slimCatalogue } from "../src/publish.ts";
+import { fontLicence, fontNames } from "../src/fontlicence.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const pub = fileURLToPath(new URL("../public/", import.meta.url));
 const font = join(repo, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
+const fontLicenceText = join(repo, "sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE");
+const FONT_SOURCE = "https://github.com/DigitalKhatt/digitalkhatt-js, commit 78372d7, apps/site-angular/src/assets/fonts/hb/madina.otf (tools/sources.tsv)";
 const views = join(repo, "build/page/madinah15");
 const packs = join(repo, "build/pack/madinah15");
 const options = join(repo, "build/pack/options");
 const PY = "PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python";
 const fail = (msg) => { console.error(`assets: ${msg}`); process.exit(1); };
 if (!existsSync(font)) fail(`missing ${font}\n  fetch it with: python3 tools/fetch_sources.py (from the repo root)`);
+if (!existsSync(fontLicenceText)) fail(`missing ${fontLicenceText}\n  fetch it with: python3 tools/fetch_sources.py (from the repo root)`);
 if (!existsSync(views) || !readdirSync(views).some((f) => f.endsWith(".json")))
   fail(`no page views in ${views}\n  export them with: ${PY} -m render.page --pages 1-604 --shape-dump`);
 if (!existsSync(join(packs, "index.json")) || !existsSync(options))
@@ -30,6 +36,10 @@ if (!existsSync(join(packs, "index.json")) || !existsSync(options))
 const t0 = Date.now();
 mkdirSync(pub, { recursive: true });
 cpSync(font, join(pub, "hb-madina.otf"));
+try {
+  writeFileSync(join(pub, "hb-madina.otf.LICENSE.txt"),
+    fontLicence(fontNames(readFileSync(font)), readFileSync(fontLicenceText, "utf8"), FONT_SOURCE));
+} catch (e) { fail(`the font's licence: ${e.message}`); }
 for (const d of ["page", "pack", "options"]) rmSync(join(pub, d), { recursive: true, force: true });
 
 // packs: every bundle, cites reduced (the resolver reads no cite), rewritten compact
@@ -91,6 +101,6 @@ writeFileSync(join(pub, "site.json"), JSON.stringify({
   views: { file: "page/madinah15/{rawi}_p{page3}.json", ruwat: viewPages },
   surahs,
 }));
-console.log(`assets: font + ${nb} pack bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
+console.log(`assets: font and its licence + ${nb} pack bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
   `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs → web/public/ ` +
   `in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

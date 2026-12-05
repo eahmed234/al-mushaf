@@ -48,7 +48,9 @@ a `farsh:` key for a slot on another page is not checked against that slot's tex
 `waqf` label the page's stop word doesn't have, which Mushaf.read refuses (ValueError, since the API thaw of 2026-12-03),
 is read as its first form, so one global waqf choice still resolves on every page.
 
-Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word; the stop forms
+Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word, unless the
+rāwī's own verse runs on over the page (`render.page.page_span`: then no stop, the word read in waṣl, and the next page
+read from that verse's start, its keys those of the whole span); the stop forms
 (waqf, madd ʿāriḍ at the stop, …) are those of that word. A global choice holds on every page; only the keys a page has
 matter there, and the stop-only ones only on the page whose last word asks for them.
 
@@ -258,9 +260,9 @@ class PageReader:
 
         self.m, self.rawi, self.page, self.P = m, rawi, page, P
         self.lines = P.page_lines(page)
-        self.ref = P.covering_ref(self.lines)
-        self.hafs = m.read("hafs", self.ref)
-        sl, ws, st, sub, farsh, occs, avail = m._prepare(rawi, self.ref, None, {})
+        self.ref, stop = P.page_span(rawi, self.lines)   # as render.page.view reads the page
+        self.hafs = P.hafs_read(m, rawi, self.lines)
+        sl, ws, st, sub, farsh, occs, avail = m._prepare(rawi, self.ref, stop, {})
         self.avail = avail
         keys = [[k, list(v), "u"] for k, v in avail.items()]
         self.cites = {k: {w: list(c or []) for w, c in v.items()} for k, v in avail.items()}
@@ -270,8 +272,8 @@ class PageReader:
                 keys.append([f"farsh:{s}", list(ts), "f"])
                 self.cites[f"farsh:{s}"] = {t: list(o) for t, o in ts.items()}
         self.stop = st
-        self.default_words = m.read(rawi, self.ref, marks=True)
-        waqf = m.choices(rawi, self.ref).get("waqf")  # the default reading's forms at the stop word, where >1
+        self.default_words = m.read(rawi, self.ref, stop=stop, marks=True)
+        waqf = m.choices(rawi, self.ref, stop=stop).get("waqf")  # the default reading's forms at the stop word, where >1
         if waqf:
             keys.append(["waqf", list(waqf), "w"])
         self.keys = keys
@@ -518,6 +520,7 @@ def label_of(wajh: str, table: str | None, tables: dict) -> tuple[dict | None, s
 
 def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
+    from . import numbering
     from mushaf_data import yamlio
     from mushaf_data.api import Mushaf
     from mushaf_data.constraints import CONSTRAINTS
@@ -604,6 +607,8 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
         row["scope"] = ("stop" if e["kind"] == "waqf" else "place" if _place(name) else "rawi")
         if "slot" in e:
             row["slot"], row["word"] = e["slot"], e["word"]
+            # the place's verse in the rāwī's own numbering (render.numbering; the slot's own is Ḥafṣ's)
+            row["verse"] = numbering.verses(rawi)[e["slot"].rstrip("abcdefgh")]
         row["wujuh"] = [{"wajh": w, "cites": e["cites"].get(w, [])} for w in wujuh]
         if len(seen) > 1:
             row["wujuh_vary"] = [{"wujuh": json.loads(k), "pages": v} for k, v in seen]

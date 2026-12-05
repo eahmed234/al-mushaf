@@ -8,7 +8,7 @@ import json
 import unittest
 
 from mushaf_data import api
-from mushaf_data.spine import words
+from mushaf_data.spine import wid, words
 from mushaf_data.text import clusters
 from mushaf_data import counts as C
 from render import numbering as N
@@ -528,3 +528,142 @@ class FarshMark(unittest.TestCase):
         words_ = {it["slot"]: it for it in word_items(P.page_view(self.m, "ruways", 5))}
         self.assertNotIn("farsh", words_["2:29:16"])          # وَهُوَ, Ḥafṣ's text
         self.assertEqual(words_["2:28:13"]["diff"], [[0, 2], [4, 6]])
+
+
+@sources
+class VerseOverThePage(unittest.TestCase):
+    """A rāwī's verse that runs over the page (the counts other than the Kūfī; log, Upper half 2026-12-03: p34, 85, 258,
+    317, 354, 355) is read whole: no stop on the page's last word, and the next page read from that verse's start."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_span_follows_the_rawis_count(self):
+        ruwat = list(N.table()["ruwat"])
+        crossing = {r: {p for p, _ in N.crossing_pages(r)} for r in ruwat}
+        for r in ruwat:
+            if N.count(r) == "kufi":
+                self.assertEqual(crossing[r], set(), r)
+        self.assertEqual(sum(map(len, crossing.values())), 26)   # 4 each for Warsh, Qālūn, al-Bazzī, Qunbul; 5 for al-Dūrī, al-Sūsī
+        for p in range(1, 605):
+            lines = P.page_lines(p)
+            cov = P.covering_ref(lines).split("-")
+            for r in ruwat:
+                ref, stop = P.page_span(r, lines)
+                self.assertEqual(stop is False, p in crossing[r], (r, p))
+                # the ref starts before the page's covering āyahs exactly after a crossing page
+                self.assertEqual(ref.split("-")[0] != cov[0], p - 1 in crossing[r], (r, p))
+                self.assertEqual(ref.split("-")[1], cov[1], (r, p))
+        l34 = P.page_lines(34)
+        self.assertEqual(P.page_span("susi", l34), (P.covering_ref(l34), False))
+        self.assertEqual(P.page_span("hafs", l34), (P.covering_ref(l34), None))
+        self.assertEqual(P.page_span("susi", P.page_lines(35))[0].split("-")[0], "2:219")
+
+    def test_susi_24_36_into_24_37(self):
+        """al-Sūsī p354 ends on 24:36:14, no verse end of his: read in waṣl, his idghām kabīr into 24:37:1 (p355), whose
+        first letter p355 draws as merged into."""
+        whole = {w.slot: w.text for w in self.m.read("susi", "24:36-24:37")}
+        stopped = {w.slot: w.text for w in self.m.read("susi", "24:36")}
+        alone = {w.slot: w.text for w in self.m.read("susi", "24:37")}
+        # what the old page read gave (a stop; the next verse read alone) differs, so the views below catch a revert
+        self.assertNotEqual(whole["24:36:14"], stopped["24:36:14"])
+        self.assertNotEqual(whole["24:37:1"], alone["24:37:1"])
+        v354 = {it["slot"]: it for it in word_items(P.page_view(self.m, "susi", 354))}
+        v355 = P.page_view(self.m, "susi", 355)
+        w355 = {it["slot"]: it for it in word_items(v355)}
+        self.assertEqual(v354["24:36:14"]["text"], P.split_pause(whole["24:36:14"])[0])
+        self.assertEqual(w355["24:37:1"]["text"], P.split_pause(whole["24:37:1"])[0])
+        self.assertNotIn("24:36:14", w355)                         # context only, not drawn
+        idg = [r for r in v355["rules"] if r["cat"] == "idgham_kabir" and r["slot"] == "24:36:14"]
+        self.assertEqual([(r["off_page"], r["placed"]) for r in idg], [(True, True)])
+        self.assertTrue(any(mk["rule"] == idg[0]["id"] for mk in w355["24:37:1"]["marks"]))
+
+    def test_no_stop_rule_on_a_crossing_page(self):
+        """No stop-only rule (madd ʿāriḍ, the hamz at a stop) on the last word where the verse runs on; Warsh's word
+        compared with Ḥafṣ read the same way gets no bar (Ḥafṣ's iẓhār there is the same)."""
+        for r, p, last in (("susi", 34, "2:219:26"), ("bazzi", 34, "2:219:26"), ("warsh", 85, "4:44:14"),
+                           ("susi", 258, "14:24:15"), ("warsh", 354, "24:36:14")):
+            with self.subTest(r=r, page=p):
+                v = P.page_view(self.m, r, p)
+                cats = {x["cat"] for x in v["rules"] if x["slot"] == last}
+                self.assertFalse(cats & {"madd_arid", "hamz_waqf_final"}, cats)
+                # Ḥafṣ, read without the stop too, has the same iẓhār: no difference, no bar
+                self.assertFalse([x for x in v["rules"] if x["slot"] == last and x["cat"] == "idgham_kabir" and x["differs"]])
+                # Ḥafṣ's own page keeps its stop (his verse ends there)
+                self.assertIsNone(P.page_stop("hafs", P.page_lines(p)))
+
+    def test_a_read_of_another_span_is_refused(self):
+        """Broken input: the page's default (stopped) Ḥafṣ read passed for al-Sūsī p354, or his own read of the Kūfī
+        span, raises instead of comparing with the wrong reading."""
+        lines = P.page_lines(354)
+        stopped = self.m.read("hafs", P.covering_ref(lines))
+        with self.assertRaises(ValueError):
+            P.view(self.m, "susi", lines, page=354, hafs=stopped)
+        with self.assertRaises(ValueError):
+            P.view(self.m, "susi", P.page_lines(355), page=355,
+                   words=self.m.read("susi", P.covering_ref(P.page_lines(355)), marks=True))
+        P.view(self.m, "susi", lines, page=354, hafs=P.hafs_read(self.m, "susi", lines))   # the right one is taken
+
+
+@sources
+class WaqfFormMarks(unittest.TestCase):
+    """The stale `mark_on_waqf_form` note is gone (the API thaw of 2026-12-03 (B) maps `Rule.at` onto the waqf form):
+    Khalaf's pages 36, 273, 275 had one each. A mark that does not fit the waqf form is still reported."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_marks_fit_the_waqf_form(self):
+        for p, slot in ((36, "2:230:30"), (273, "16:64:14"), (275, "16:79:18")):
+            with self.subTest(page=p):
+                v = P.page_view(self.m, "khalaf_an_hamzah", p)
+                self.assertEqual(v["notes"], [])
+                w = {it["slot"]: it for it in word_items(v)}[slot]
+                for mk in w.get("marks", []):
+                    for a, b in mk["cp"]:
+                        self.assertTrue(0 <= a < b <= len(w["text"]), (mk, w["text"]))
+
+    def test_a_mark_past_the_waqf_form_is_reported(self):
+        """Broken input: a rule's `at` one cluster past the stop word's waqf form → `mark_cluster_out_of_range`."""
+        import copy
+        lines = P.page_lines(36)
+        ref, stop = P.page_span("khalaf_an_hamzah", lines)
+        ws = copy.deepcopy(self.m.read("khalaf_an_hamzah", ref, stop=stop, marks=True))
+        last = next(w for w in ws if w.slot == "2:230:30")
+        self.assertTrue(last.waqf)
+        r = next(r for w in ws for r in w.rules if any(a["slot"] == last.slot and a["clusters"] for a in r.at or []))
+        for a in r.at:
+            if a["slot"] == last.slot:
+                a["clusters"] = [len(clusters(last.text))]
+        v = P.view(self.m, "khalaf_an_hamzah", lines, page=36, words=ws)
+        self.assertEqual([n["kind"] for n in v["notes"]], ["mark_cluster_out_of_range"])
+
+
+@sources
+class RawiVerse(unittest.TestCase):
+    """render.numbering.verses: the verse a word is in, in the rāwī's own numbering (the options panel's place keys;
+    `verse` in the catalogue): the number of the next āyah end of the sūrah, as web/src/layout.ts `verseOf` reads it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_equals_the_page_ends(self):
+        for r, p in (("warsh", 2), ("warsh", 42), ("susi", 34), ("susi", 35), ("bazzi", 1), ("hafs", 34)):
+            with self.subTest(rawi=r, page=p):
+                its = items(P.page_view(self.m, r, p))
+                vs = N.verses(r)
+                for k, it in enumerate(its):
+                    if it["t"] != "word":
+                        continue
+                    nxt = next((x["n"] for x in its[k:] if x["t"] == "ayah"
+                                and wid(x["slot"])[0] == wid(P.base(it["slot"]))[0]), None)
+                    if nxt is not None:
+                        self.assertEqual(vs[P.base(it["slot"])], nxt, it["slot"])
+        # broken input: the slot's own (Ḥafṣ's) verse is not the rāwī's: Warsh's verse 1 of al-Baqarah ends at 2:2:7
+        self.assertEqual((N.verses("warsh")["2:2:1"], N.verses("hafs")["2:2:1"]), (1, 2))
+        # al-Sūsī: 2:219:17 ends a verse of his, so 2:219:26 is in his next one (which runs over page 34)
+        self.assertEqual(N.verses("susi")["2:219:26"], N.verses("susi")["2:219:17"] + 1)
+        self.assertEqual(len(N.verses("warsh")), len(words()))

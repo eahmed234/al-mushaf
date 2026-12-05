@@ -41,7 +41,7 @@
  *   colour, as the printed muṣḥafs colour the letters that differ; a `farsh` word with no `diff` (a khulf whose text
  *   here equals Ḥafṣ's, or no written text) gets a dashed bar instead. A word with `text: null` is drawn from `hafs` in
  *   the style's grey.
- * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, schema 4, an edition mark set the same for
+ * - Rukūʿ marks (`LayoutOptions.ruku`, off by default; the view's `ruku`, since schema 4, an edition mark set the same for
  *   every rāwī): after the word a mark names, a small ع over the āyah-end run that follows it (over the word's end
  *   where the rāwī's count has no end there), and in the page's outer margin (`Geometry.outer`, px; the right side
  *   of an odd page, the left of an even one: `outerSide`) a stack level with that line: the rukūʿ's number in its
@@ -108,9 +108,9 @@ export type Item =
     /** [start, end) code-point ranges of letters whose maddah is drawn in its second form (src/madd.ts, a mockup;
      *  `maddForm`). */
     maddB?: [number, number][];
-    /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (schema 3). */
+    /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (since schema 3). */
     sajdah?: number;
-    /** Under the sajdah line (schema 3). */
+    /** Under the sajdah line (since schema 3). */
     overline?: boolean;
   }
   | { t: "empty"; slot: string; hafs: string | null }
@@ -213,9 +213,9 @@ export interface PageView {
   ref: string;
   ayah_count: string;
   choice: Record<string, unknown>;
-  /** The print whose ḥizb and sajdah places the page carries (schema 3). */
+  /** The print whose ḥizb and sajdah places the page carries (since schema 3). */
   signs?: { file: string; own: boolean };
-  /** The rukūʿ marks of the 13-line Indo-Pak print (schema 4): an edition mark set, the same for every rāwī, keyed by
+  /** The rukūʿ marks of the 13-line Indo-Pak print (since schema 4): an edition mark set, the same for every rāwī, keyed by
    *  the spine word each rukūʿ ends after. */
   ruku?: RukuSet;
   font: FontBlock;

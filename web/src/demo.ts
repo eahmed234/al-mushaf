@@ -7,9 +7,9 @@ import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pie
 import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
-import { catalogueLabeller } from "./labels.ts";
+import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
 import { bundleOf, changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
-import { ayahOf, conflicts, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
+import { conflicts, placeOf, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page"), surahSel = $<HTMLSelectElement>("surah");
@@ -235,7 +235,7 @@ function wajhText(k: CatKey | undefined, w: string): string {
 /** A key's name in running text: its label, or for a farsh key its word. */
 function keyText(k: CatKey | undefined): string {
   if (!k) return "an option";
-  if (k.kind === "farsh") return `${wordSVG(k.word)} ${k.slot ? `<span class="where">${esc(ayahOf(k.slot))}</span>` : ""}`;
+  if (k.kind === "farsh") return `${wordSVG(k.word)} ${k.slot ? `<span class="where">${esc(placeOf(k))}</span>` : ""}`;
   return `<span title="${esc(k.sublabel ?? "")}">${esc(k.label ?? "an option")}</span>`;
 }
 function citesOf(k: CatKey, w?: string): string {
@@ -501,7 +501,7 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
   const sel = chosen !== undefined && (!here || here.includes(chosen)) ? chosen : (here?.[0] ?? k.wujuh[0].wajh);
   const name = k.kind === "farsh" ? "" : `<span class="kl">${esc(k.label ?? "")}</span>`;
   const head = [name];
-  if (k.scope === "place" && k.slot) head.push(`<span class="word">${wordSVG(k.word)}<span class="where">${esc(ayahOf(k.slot))}</span></span>`);
+  if (k.scope === "place" && k.slot) head.push(`<span class="word">${wordSVG(k.word)}<span class="where">${esc(placeOf(k))}</span></span>`);
   if (chosen !== undefined) head.push(`<button class="reset" data-reset="${esc(k.key)}">Reset</button>`);
   const wuj = rowWujuh(k, here);
   const segs = wuj.map((w, i) => {
@@ -511,7 +511,7 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
       `${wajhLabel(k, w)}${isDef ? `<span class="def">default${here && here[0] !== k.wujuh[0].wajh ? " on this page" : ""}</span>` : ""}</button>`;
   }).join("");
   const notes: string[] = [];
-  if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on the page's last word only: each page is read with a stop there.`);
+  if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on the page's last word only: each page is read with a stop there (unless the rāwī's verse runs on over the page).`);
   if (pk && pk.slots.length === 0) notes.push(`No word on this page changes with it alone (it may matter for a constraint, or with another option).`);
   if (!k.switchable) notes.push(`<span class="warn">Offered on ${k.wujuh_vary?.filter((v) => v.wujuh.length > 1).reduce((a, v) => a + v.pages.length, 0) ?? 0} page(s) only; elsewhere it has one wajh.</span>`);
   if (k.wujuh_vary) notes.push(`<span class="warn">Its wujūh differ by page: ${k.wujuh_vary.map((v) => `${v.wujuh.map((w) => wajhText(k, w)).join(" / ")} on ${v.pages.length} page${v.pages.length > 1 ? "s" : ""}`).join("; ")}.</span>`);
@@ -522,7 +522,7 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
   void r;
   return `<div class="opt" id="opt-${esc(k.key)}"><div class="opt-h">${head.join("")}</div>` +
     (k.sublabel ? `<div class="sublabel">${esc(k.sublabel)}</div>` : "") +
-    `<div class="seg" role="radiogroup" aria-label="${esc(k.label ?? (k.slot ? `farsh ${ayahOf(k.slot)}` : "option"))}">${segs}</div>` +
+    `<div class="seg" role="radiogroup" aria-label="${esc(k.label ?? (k.slot ? `farsh ${placeOf(k)}` : "option"))}">${segs}</div>` +
     (cites ? `<div class="cites">${esc(cites)}</div>` : "") +
     notes.map((n) => `<div class="note">${n}</div>`).join("") + ex + `</div>`;
 }
@@ -634,8 +634,9 @@ function openCard(slot: string) {
     const k = keyOf(r.rawi, `${x.cat}@${slot}`) ?? keyOf(r.rawi, x.cat);
     const link = k && onPage.has(k.key) ? ` <a data-opt="${esc(k.key)}">option</a>` : "";
     const cites = k ? citesOf(k, x.wajh) : "";
-    // a rule no catalogue key labels (today only farsh_feature: ishmām, ikhtilās) shows its wajh id alone
-    return `<li>${k ? `${keyText(k)}: ` : ""}<b>${wajhText(k, x.wajh)}</b>` +
+    // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
+    const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? FEATURE_LABELS[x.wajh] : null;
+    return `<li>${k ? `${keyText(k)}: ` : feat ? "farsh: " : ""}<b>${feat ? esc(feat) : wajhText(k, x.wajh)}</b>` +
       `${x.differs ? `<span class="tag">differs from Ḥafṣ</span>` : ""}${cites ? `<div class="cites">${esc(cites)}</div>` : ""}${link}</li>`;
   });
   const fk = keyOf(r.rawi, `farsh:${slot}`);

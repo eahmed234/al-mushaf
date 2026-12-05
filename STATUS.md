@@ -19,7 +19,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | open 0; unread 97 at 40 words by the thaw agent's run (same before the thaw; not looked into) | 2026-12-04 | `python3 -m checks.usul_debt` |
 | Listed entries | 373 open pairs in 44 entries, all documented (`usul_listed_open_after_thaw`; +2 أحيا 5:32:25, a listed-only imālah word gets no rule at a stop) | 2026-12-04 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 472 OK (46 modules); web `npm test` 74, typecheck clean | 2026-12-04 | `python3 tools/test.py` |
+| Tests | 479 OK (46 modules); web `npm test` 77, typecheck clean | 2026-12-05 | `python3 tools/test.py` |
 | Uṣūl problems | 6 open in `data/usul_problems.yaml` (below) | 2026-12-04 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -69,11 +69,16 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
 - Found while writing the docs (2026-12-04), not fixed: `data/profiles.yaml` rows with commas in a flow-style `cite`
   lose every page after the first on load (frozen file); `pipeline/usul_freeze.py` and the guard name
   `data/farsh_usul_explained.yaml`, which does not exist; `render/slice.py` and `render/layout.py` are off the live
-  path but make the reference files two cross-checks read (`build/render_slice/`), so they stay; stale "schema 3" comments in `web/src/pack.ts` and `layout.ts`; the published font has
-  no licence file beside it in `web/public/`.
-- Rendering loose ends (log, Upper half 2026-12-03): `render/page.py` still adds the stale `mark_on_waqf_form` note;
-  on pages 34, 85, 258, 317, 354, 355 a rāwī's verse runs over the page and the last word is read as a stop;
-  `render/slice.py` and the place-key header show Ḥafṣ's verse; `farsh_feature` has no catalogue label.
+  path but make the reference files two cross-checks read (`build/render_slice/`), so they stay.
+- Rendering loose ends closed 2026-12-05 (audited, not deployed): the stale `mark_on_waqf_form` note removed; a rāwī's
+  verse that runs over the page is read in waṣl (`render/page.py page_span`; 26 crossing pages, 2 word texts change,
+  al-Sūsī 24:36:14 / 24:37:1, as his print's p355 opens); place keys show the rāwī's verse with Ḥafṣ's beside it;
+  `farsh_feature` labelled in `web/src/labels.ts`; the font's OFL 1.1 notice published beside it
+  (`hb-madina.otf.LICENSE.txt`). `render/slice.py` still shows Ḥafṣ's verse (off the live path).
+- **Prepared for Eisa 2026-12-05, nothing applied:** `build/eisa_questions/questions.md` (27 of the reading items
+  settled from the pages and prints, 7 questions left, `settled.md` lists the data changes implied);
+  `build/thaw_1205/proposal.md` (six unapplied patches: لعلي's 21 wrong places, Khallād's sakt constraint, al-Sūsī
+  41:50:6-7, the profile cites, the guard's file name, 41:50:19).
 
 ## Waits on Eisa
 

@@ -13,6 +13,7 @@ Verse ends come only from data/counts.yaml (`mushaf_data.counts.ends`) and KFGQP
 
     ends(rawi)      the slots after which his numbering ends a verse
     numbers(rawi)   slot → his verse number for each of those ends
+    verses(rawi)    slot → his number of the verse every word is in (the options panel's place keys)
     count(rawi)     the count name ("kufi", "madani2", ...)
 
 This is only the numbering printed on the page. The count by which a rāwī reads the ruʾūs al-āy (imālah) is the
@@ -86,6 +87,25 @@ def numbers(rawi: str) -> dict[str, int]:
         if w in e:
             n += 1
             out[w] = n
+    return out
+
+
+@lru_cache(maxsize=None)
+def verses(rawi: str) -> dict[str, int]:
+    """spine slot → the number his numbering gives the verse the word is in: the number of the sūrah's next end at or
+    after it (web/src/layout.ts `verseOf` reads the same from a page view's "ayah" items). Al-Fātiḥah's basmalah words
+    get 1 in every count (in the counts that do not number it they come before verse 1's end)."""
+    e = numbers(rawi)
+    out, pending, s0 = {}, [], None
+    for w in words():
+        s = wid(w)[0]
+        if s != s0:
+            pending, s0 = [], s
+        pending.append(w)
+        if w in e:
+            for x in pending:
+                out[x] = e[w]
+            pending = []
     return out
 
 

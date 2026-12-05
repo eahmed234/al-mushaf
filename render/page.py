@@ -103,10 +103,12 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   none puts a marker more on that line, and a Kūfī end the count lacks one fewer: justification absorbs both (the line
   is set to its width with one run more or less; no line is re-broken).
 - No Kūfī āyah crosses a page (render.lines proves it), but a verse of another count can: where the page's last word is
-  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page. The page is still
-  read through the API as whole Kūfī āyahs (the spine's references are the API's), so its last word is read as a stop
-  even where the rāwī's verse does not end there (the words are unchanged by the numbering; checked: every word item
-  of every view equal before and after).
+  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page. The page is
+  read through the API as whole Kūfī āyahs (the spine's references are the API's), with a stop on its last word only
+  where the rāwī's verse ends there: where it runs on, the word is read in waṣl into the next page's first word, and
+  the next page is read from the start of that verse, so its first word is read after the word before it
+  (`page_span`; the earlier words are context, not drawn). Ḥafṣ's reading the view compares with is read over the
+  same span with the same stop (`hafs_read`).
 
 Changed from schema 4 (schema 5): `farsh` is set only where the reading is marked (above; schema 4 set it on every
 farsh place, 680-1,150 words a rāwī in sūrahs 1-15 whose text is Ḥafṣ's), and `diff` is new. Every other key is as
@@ -470,6 +472,64 @@ def covering_ref(lines: list) -> str:
     return f"{s1}:{a1}-{s2}:{a2}"
 
 
+def ref_last(lines: list) -> str:
+    """The last spine word of `covering_ref(lines)`: the word the API reads with a stop by default."""
+    order, pos = _order()
+    last = text_words(lines)[-1][-1]
+    i = pos[last]
+    while i + 1 < len(order) and wid(order[i + 1])[:2] == wid(last)[:2]:
+        i += 1
+    return order[i]
+
+
+def page_span(rawi: str, lines: list) -> tuple[str, bool | None]:
+    """(ref, stop): how the page is read for `rawi` (Mushaf.read's `ref` and `stop`), so that a verse of his that runs
+    over a page is read whole, as it would be anywhere else (render.numbering: only the six ruwāt whose count is not
+    the Kūfī have such pages, `numbering.crossing_pages`; for the others this is `covering_ref` and None).
+
+    - `ref`: the covering āyahs (`covering_ref`), begun earlier while the word before them is in the same sūrah and no
+      verse end of his: the previous page's last word then runs into this page's first in waṣl (al-Sūsī's idghām kabīr
+      of 24:36:14 into 24:37:1, page 355), so it is read with it. The words before the page are context only: the view
+      keeps the page's words, and a rule of an earlier word only where its letters land on the page (`off_page`).
+    - `stop`: None, the API's default (a stop on the covering āyahs' last word), where his numbering ends a verse after
+      that word; False where it does not: his verse runs on over the page, and the word is read in waṣl into the next
+      one, as every other word inside a verse of his is."""
+    order, pos = _order()
+    ends = numbering.ends(rawi)
+    i = pos[text_words(lines)[0][0]]
+
+    def ayah_start(k: int) -> int:
+        while k > 0 and wid(order[k - 1])[:2] == wid(order[k])[:2]:
+            k -= 1
+        return k
+
+    i = ayah_start(i)
+    while i > 0 and wid(order[i - 1])[0] == wid(order[i])[0] and order[i - 1] not in ends:
+        i = ayah_start(i - 1)
+    s1, a1, _ = wid(order[i])
+    s2, a2, _ = wid(text_words(lines)[-1][-1])
+    return f"{s1}:{a1}-{s2}:{a2}", (None if ref_last(lines) in ends else False)
+
+
+def page_stop(rawi: str, lines: list) -> bool | None:
+    """`page_span`'s stop."""
+    return page_span(rawi, lines)[1]
+
+
+def hafs_read(m: Mushaf, rawi: str, lines: list, *, marks: bool = False) -> list[Word]:
+    """Ḥafṣ's default reading over `rawi`'s span of the page (`page_span`), with the same stop: what `view` compares the
+    rāwī's words with (a rule differs from Ḥafṣ only where Ḥafṣ, read the same way, lacks it)."""
+    ref, stop = page_span(rawi, lines)
+    return m.read("hafs", ref, stop=stop, marks=marks)
+
+
+def _check_read(ws: list[Word], ref: str, stop: bool | None, what: str):
+    """A read passed to `view` must be of the page's span (`page_span`): its first word the ref's, a stop on its last
+    word exactly when `stop` is not False."""
+    s1, a1 = (int(x) for x in ref.split("-")[0].split(":"))
+    if not ws or wid(base(ws[0].slot))[:2] != (s1, a1) or any(w.stop for w in ws) != (stop is not False):
+        raise ValueError(f"{what} is not a read of {ref} with stop={stop}")
+
 def _ranges(text: str, ks: list[int]) -> tuple[list[list[int]], list[int]]:
     """Cluster indices of `text` → merged [start, end) code-point ranges, and the indices out of range."""
     cls = clusters(text)
@@ -492,14 +552,16 @@ def _ranges(text: str, ks: list[int]) -> tuple[list[list[int]], list[int]]:
 def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: str = "madinah15",
          choice: dict | None = None, hafs: list[Word] | None = None, words: list[Word] | None = None) -> dict:
     """The page view of `lines` (rows as page_lines gives them, or bare lists of spine word ids for text lines) for
-    `rawi`. `hafs` / `words`: the reads of `covering_ref(lines)` (Ḥafṣ's default and the rāwī's with marks) when the
-    caller has them."""
-    ref = covering_ref(lines)
+    `rawi`. `hafs` / `words`: the reads of the page's span for `rawi` (`page_span`: Ḥafṣ's default, `hafs_read`, and
+    the rāwī's with marks) when the caller has them; a read of another span raises ValueError."""
+    ref, stop = page_span(rawi, lines)
     choice = dict(choice or {})
     if words is None:
-        words = m.read(rawi, ref, choice or None, marks=True)
+        words = m.read(rawi, ref, choice or None, stop=stop, marks=True)
+    _check_read(words, ref, stop, f"{rawi}'s words")
     if hafs is None:
-        hafs = words if rawi == "hafs" and not choice else m.read("hafs", ref)
+        hafs = words if rawi == "hafs" and not choice else m.read("hafs", ref, stop=stop)
+    _check_read(hafs, ref, stop, "Ḥafṣ's read")
     on_page = [b for ln in text_words(lines) for b in ln]
     page_set = set(on_page)
     hafs_by = {w.slot: w for w in hafs}
@@ -533,9 +595,8 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                 cp, bad = _ranges(tw.text, a["clusters"])
                 if bad:
                     notes.append({"kind": "mark_cluster_out_of_range", "rule": rid, "slot": a["slot"], "clusters": bad})
-                if tw.waqf:
-                    # the API computes `at` before it puts the stop word in its waqf form
-                    notes.append({"kind": "mark_on_waqf_form", "rule": rid, "slot": a["slot"], "waqf": tw.waqf})
+                # a stop word in its waqf form (tw.waqf) needs no note: since the API thaw of 2026-12-03 (B) `Rule.at`
+                # indexes the waqf form (mushaf_data.api `_map_cluster`); a cluster past it is still caught above
                 if cp:
                     marks.setdefault(a["slot"], []).append({"rule": rid, "cp": cp})
                     placed = True
@@ -724,7 +785,8 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
         views = {}
         for r in ruwat:
             try:
-                views[r] = view(m, r, lines, page=p, layout=layout, hafs=hafs, words=hafs if r == "hafs" else None)
+                h = hafs if page_span(r, lines) == page_span("hafs", lines) else hafs_read(m, r, lines)
+                views[r] = view(m, r, lines, page=p, layout=layout, hafs=h, words=hafs if r == "hafs" else None)
             except Exception as e:   # noqa: BLE001
                 summary["errors"].append({"page": p, "rawi": r, "error": f"{type(e).__name__}: {e}"})
         for r, v in views.items():

@@ -56,6 +56,8 @@ export interface SlimKey {
   labels?: Record<string, { ar?: string; en?: string }>;
   slot?: string;
   word?: string | null;
+  /** The place's verse number in the rāwī's own numbering (render/numbering.py `verses`); `slot` is Ḥafṣ's. */
+  verse?: number;
   wujuh: { wajh: string; cites: string[] }[];
   switchable: boolean;
   tied_to?: string[];
@@ -91,7 +93,7 @@ export function slimCatalogue(c: any): SlimCatalogue {
       key: k.key, kind: k.kind, scope: k.scope, wujuh: k.wujuh.map((w: any) => ({ wajh: w.wajh, cites: reduceCites(w.cites) })),
       switchable: k.switchable, pages: k.pages.length, visible_on: k.visible_on,
     };
-    for (const f of ["category", "slot", "word", "tied_to", "as_base", "wujuh_vary"] as const) {
+    for (const f of ["category", "slot", "word", "verse", "tied_to", "as_base", "wujuh_vary"] as const) {
       if (k[f] !== undefined) (o as any)[f] = k[f];
     }
     if (k.kind !== "farsh") {

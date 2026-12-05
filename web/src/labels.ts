@@ -9,8 +9,12 @@
  *   there is no English one.
  * - `legend`: the key's label, then the same wajh label ("madd al-badal · tawassuṭ").
  *
- * A rule the catalogue does not label (no key, or no label for its wajh: today `farsh_feature`, ishmām and ikhtilās)
- * gets null: the page draws its bar or colour with no text.
+ * A farsh feature (`farsh_feature`: ishmām, ikhtilās; mushaf_data/farsh_features.py) is no choice, so the catalogue
+ * has no key for it and data/usul no label (the catalogue is made from frozen data): its labels are this module's
+ * `FEATURE_LABELS`, the feature's name transliterated, nothing more ("farsh · ishmām"). `missingFeatureLabels` lists
+ * a name of the engine's closed set that has none (web/test/labels.test.ts reads the set from the Python file).
+ *
+ * A rule nothing labels (no key, or no label for its wajh) gets null: the page draws its bar or colour with no text.
  */
 import { publicLabel, type SlimCatalogue, type SlimKey } from "./publish.ts";
 
@@ -20,12 +24,23 @@ export interface RuleLabel {
 }
 export type RuleLabeller = (r: { cat: string; wajh: string; slot: string }) => RuleLabel | null;
 
+/** The farsh features' names (mushaf_data/farsh_features.py FARSH_FEATURES): the rule's wajh is the name. */
+export const FEATURE_CAT = "farsh_feature";
+export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishmām", ikhtilas: "ikhtilās" };
+
+/** The names of `names` (the engine's FARSH_FEATURES) that FEATURE_LABELS does not label. */
+export const missingFeatureLabels = (names: readonly string[]) => names.filter((n) => !Object.hasOwn(FEATURE_LABELS, n));
+
 /** The labeller of a published catalogue (a rāwī's). */
 export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">): RuleLabeller {
   const keys = new Map<string, SlimKey>(cat.keys.map((k) => [k.key, k]));
   const byCat = new Map<string, SlimKey[]>();
   for (const k of cat.keys) if (k.category) byCat.set(k.category, [...(byCat.get(k.category) ?? []), k]);
   return ({ cat: c, wajh, slot }) => {
+    if (c === FEATURE_CAT) {
+      const f = Object.hasOwn(FEATURE_LABELS, wajh) ? FEATURE_LABELS[wajh] : undefined;
+      return f ? { bar: f, legend: `farsh · ${f}` } : null;
+    }
     const k = [keys.get(`${c}@${slot}`), keys.get(c), ...(byCat.get(c) ?? [])].find((x) => x?.labels?.[wajh]);
     const l = k?.labels?.[wajh];
     if (!k || !l) return null;

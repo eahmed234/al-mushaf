@@ -83,11 +83,12 @@ export interface PageKey {
   here: string[];
   /** Slots of this page's words that the key can change (the pack's variant tables). */
   slots: string[];
-  /** Every such slot is the page's last word (the page is read with a stop there). */
+  /** Every such slot is the page's last word (the page is read with a stop there, unless the rāwī's verse runs on
+   *  over the page: render/page.py `page_span`). */
   stopOnly: boolean;
 }
 
-/** The page's last word (where the page is read with a stop). */
+/** The page's last word (where the page is read with a stop, unless the rāwī's verse runs on over the page). */
 export function lastWord(pack: Pack): string | null {
   let last: string | null = null;
   for (const ln of pack.view.lines) for (const it of ln.items ?? []) if (it.t === "word") last = it.slot!;
@@ -350,5 +351,15 @@ export function rowWujuh(k: SlimKey, here: readonly string[] | null): string[] {
   return [...here, ...k.wujuh.map((w) => w.wajh).filter((w) => !here.includes(w))];
 }
 
-/** "2:255:3" → "2:255". */
+/** "2:255:3" → "2:255": the slot's verse, which is Ḥafṣ's (a slot is a spine id). */
 export const ayahOf = (slot: string) => slot.split(":").slice(0, 2).join(":");
+
+/** Where a place key is, for its header: the verse in the rāwī's own numbering (the catalogue's `verse`), and Ḥafṣ's
+ *  beside it where the two differ ("2:220 (Ḥafṣ 2:219)"); Ḥafṣ's alone when the catalogue gives no `verse`. */
+export function placeOf(k: Pick<SlimKey, "slot" | "verse">): string {
+  if (!k.slot) return "";
+  const hafs = ayahOf(k.slot);
+  if (k.verse == null) return hafs;
+  const [s, a] = hafs.split(":");
+  return String(k.verse) === a ? hafs : `${s}:${k.verse} (Ḥafṣ ${hafs})`;
+}

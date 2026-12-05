@@ -2,15 +2,15 @@
  *  hit-testing word boxes from a draw list. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { decodeHash, encodeHash, fixes, pageKeys, type Catalogue } from "../src/options.ts";
+import { decodeHash, encodeHash, fixes, pageKeys, placeOf, type Catalogue } from "../src/options.ts";
 import { ARABIC, allCites, assertNoBookText, assertPublic, publicLabel, reduceCite, slimCatalogue } from "../src/publish.ts";
-import { hitTest, layoutPage } from "../src/layout.ts";
+import { hitTest, layoutPage, verseOf, type PageView } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { resolve, Refused } from "../src/pack.ts";
-import { loadShaper, REPO } from "../scripts/node.ts";
+import { loadShaper, loadView, REPO, VIEWS } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
 const OPT = join(REPO, "build/pack/options");
@@ -142,4 +142,32 @@ test("hit-testing: the slot under each glyph of a word is that word's", async ()
   assert.ok(n > 500);
   assert.equal(hitTest(dl, 1, 1), null, "the top margin");
   assert.equal(hitTest(dl, -50, (dl.words[0].y0 + dl.words[0].y1) / 2), null, "left of the page");
+});
+
+test("place keys name the rāwī's own verse (catalogue `verse`), Ḥafṣ's beside it where they differ", () => {
+  assert.equal(placeOf({ slot: "2:219:26", verse: 218 }), "2:218 (Ḥafṣ 2:219)");
+  assert.equal(placeOf({ slot: "2:20:17", verse: 20 }), "2:20");
+  assert.equal(placeOf({ slot: "9:100:17a", verse: 100 }), "9:100");
+  // broken input: a catalogue without `verse` falls back to Ḥafṣ's, which the check below would refuse
+  assert.equal(placeOf({ slot: "2:219:26" }), "2:219");
+  let checked = 0, differ = 0;
+  for (const f of readdirSync(OPT).filter((x) => x.endsWith(".json"))) {
+    const rawi = f.replace(/\.json$/, "");
+    const c = cat(rawi);
+    const views = new Map<number, PageView>();
+    for (const k of c.keys.filter((k) => k.slot)) {
+      assert.equal(typeof k.verse, "number", `${rawi} ${k.key}: no verse`);
+      // against the default views on disk: the rāwī's verse of the slot as the page's āyah ends give it
+      const page = k.visible_on.find((p) => existsSync(join(VIEWS, `${rawi}_p${String(p).padStart(3, "0")}.json`)));
+      if (page === undefined) continue;
+      if (!views.has(page)) views.set(page, loadView(rawi, page));
+      const n = verseOf(views.get(page)!, k.slot!);
+      if (n == null) continue;
+      assert.equal(k.verse, n, `${rawi} ${k.key} on p${page}`);
+      checked++;
+      if (String(n) !== k.slot!.split(":")[1].replace(/[a-h]$/, "")) differ++;
+    }
+  }
+  assert.ok(checked > 50, `${checked} place keys checked against the views`);
+  assert.ok(differ > 0, "some place key's verse differs from Ḥafṣ's");
 });
