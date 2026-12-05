@@ -198,7 +198,8 @@ Places (Eisa):
   - The rasm's marks (Eisa, 2026-12-05, on 9:19 and 10:16): a wajh is written on the ʿUthmānī rasm, never respelt
     in full letters. A letter of the rasm the wajh does not read at all carries the round zero (the circle sukūn); an
     alif the wajh reads that the rasm does not have is a dagger alif. So Ibn Wardān's سقاة / عمرة 9:19 sit on the
-    rasm's letters, and Qunbul's ولأدراكم 10:16 has the round zero on its alif (not KFGQPC's sukūn-shaped sign).
+    rasm's letters, and Qunbul's ولأدراكم 10:16 has the round zero on its alif. The data's code point for the round
+    zero is U+0652, as KFGQPC writes it; the font's round zero is U+06DF, so the font map must carry 0652 → 06DF.
   - Thaw approved for: لعلي's 21 wrong places, al-Sūsī's 41:50:6-7, the profile cites, 41:50:19, and Khallād's
     constraint as ruled above.
   - Verse counts (the Madanī awwal and Makkī khulf defaults, the twelve ruwāt's numbering): left as they are; Eisa

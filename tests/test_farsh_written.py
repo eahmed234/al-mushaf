@@ -84,6 +84,23 @@ class Rasm(unittest.TestCase):
         self.assertEqual(problems("2:116:1", "وَقَالُواْ", "قَالُواْ"), [])
         self.assertTrue(problems("2:91:1", "وَقَالُواْ", "قَالُواْ"))
 
+    def test_planted_full_letters_at_9_19(self):
+        """Ibn Wardān's سقاة / عمرة 9:19 as written before Eisa's ruling of 2026-12-05 (the rasm's marks): in full
+        letters, the yāʾ and the alif dropped. Refused now that the slots are out of OPEN; the rasm spelling, the
+        unread letter with the round zero (U+0652), passes, and the data has it."""
+        from pipeline.farsh_rasm import OPEN, problems
+        old = {"9:19:2": ("سِقَايَةَ", "سُقَاةَ"), "9:19:4": ("وَعِمَارَةَ", "وَعَمَرَةَ")}
+        new = {"9:19:2": "سُقَايْةَ",
+               "9:19:4": "وَعَمَاْرَةَ"}
+        t9 = yamlio.safe_load((DATA / "farsh_text" / "009.yaml").read_text(encoding="utf-8"))
+        for s, (hafs, full) in old.items():
+            self.assertNotIn(s, OPEN)
+            self.assertTrue(problems(s, hafs, full), s)
+            self.assertEqual(problems(s, hafs, new[s]), [], s)
+            g = next(g for g in t9[s]["groups"] if "ibn_wardan" in g["readers"] and g["text"] != t9[s]["hafs"])
+            self.assertEqual(g["text"], new[s])
+            self.assertNotIn("۟", g["text"])  # KFGQPC's round zero is U+0652; U+06DF is another sign there
+
     def test_the_data_keeps_the_rasm(self):
         from pipeline.farsh_rasm import scan
         self.assertEqual(scan(), [])

@@ -1442,6 +1442,26 @@ The proposal `build/thaw_1205/proposal.md` (patches 01-06 against 71b6ffe), appl
   Packs rebuilt (740 bundles), `render.pack prove` 16,922 cases, 1,574 refused, 0 failures; constraint proof 0
   failures (Khallād 1,601); `npm test` 80, typecheck clean. Not committed, not deployed.
 
+## The rasm's marks: 9:19 on the rasm, the round zero (Eisa, 2026-12-05)
+
+- **Ruling** (docs/decisions.md, "The rasm's marks"): a wajh on the ʿUthmānī rasm, a letter never read with the round
+  zero, an alif the rasm lacks a dagger alif.
+- **Code point:** the round zero is U+0652 in KFGQPC's Ḥafṣ text and so in the spine (3,988 letters: the wāw of
+  2:5:1, the alif of 27:21:5; the oval zero U+06E0, 66; the sukūn U+06E1). Unicode's "rounded zero" U+06DF is not used
+  by KFGQPC's Ḥafṣ text, and its Qunbul and al-Bazzī texts use it for another sign (13:5). DigitalKhatt's own text uses
+  U+06DF for the round zero and U+0652 for the sukūn, and hb-madina draws them so. The data keeps U+0652.
+- **9:19:2, 9:19:4** (Ibn Wardān's khulf wajh, the order as the data has it; idah 269, budur 134): on Ḥafṣ's letters,
+  the yāʾ of the first and the alif after the mīm of the second with U+0652; out of `farsh_rasm.OPEN` (now empty).
+  `tests/test_farsh_written.py` plants the old full-letter spellings (refused). **10:16:8** unchanged: it already had
+  U+0652 (commit 53107d1).
+- **Found:** the app draws every U+0652 sukūn-shaped (no `0x0652 → 0x06df` in `MADINA.map` / `FONT_MAP`), Ḥafṣ's
+  own never-read letters included; not changed (web/src). Sheets `build/eisa_questions/13g_*`, `13h_*` (the app now,
+  and plain shaping with the map).
+- **Proof:** `tools/thaw_diff.py --thaw 1205b` (`build/thaw_1205b/diff.md`): Ibn Wardān 9:19:2, 9:19:4, other 0.
+  KFGQPC 9-10 34,629 / 34,650, open 0, the same before and after (Qunbul 10:16:8 agrees); quick 3,474 / 3,481, open 0;
+  farsh_written 0 / 0, 0 slots wait. Packs rebuilt (740 bundles), `render.pack prove` 16,922 cases, 1,574 refused,
+  0 failures. Not committed.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

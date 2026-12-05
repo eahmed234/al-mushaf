@@ -19,7 +19,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
 | Listed entries | 373 open pairs in 44 entries, all documented (`usul_listed_open_after_thaw`, sūrah 3's in `listed_sura3_unapplied`; +2 أحيا 5:32:25, a listed-only imālah word gets no rule at a stop) | 2026-12-05 | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 492 OK (50 modules); web `npm test` 80, typecheck clean | 2026-12-05 (after the thaw of 2026-12-05) | `python3 tools/test.py` |
+| Tests | 493 OK (50 modules); web `npm test` 80, typecheck clean (web not re-run since) | 2026-12-05 (after the rasm's marks, 9:19) | `python3 tools/test.py` |
 | Uṣūl problems | 6 open in `data/usul_problems.yaml` (below); 5 fixed by the thaw of 2026-12-05, commit pending | 2026-12-05 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -68,7 +68,8 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
 - **Thaw of 2026-12-05** (Eisa's approval and rulings; not committed, for the orchestrator's audit): لعلي's 21 wrong places,
   Khallād's stop (no sakt and no stop form: naql by itself; explicit taḥqīq refused; engine, packs and web), al-Sūsī
   41:50:6-7 and `checks.mudgham`'s `no_pair`, the profile cites, the guard's file name, 41:50:19, 4:34:21 rafʿ for
-  Yaʿqūb's and Khalaf's ruwāt, the rasm's open slots (سراط, 5:89, 10:16, 8:42). `build/thaw_1205/diff.md`: every changed
+  Yaʿqūb's and Khalaf's ruwāt, the rasm's open slots (سراط, 5:89, 10:16, 8:42), and Ibn Wardān's 9:19 on the rasm with the round zero (the
+  rasm's marks; `build/thaw_1205b/diff.md`: 2 slots, other 0). `build/thaw_1205/diff.md`: every changed
   slot of 114 sūrahs × 20 under its item, other 0. Log: "Thaw of 2026-12-05".
 - **Second thaw of 2026-12-04** (9944965, audited): no imālah / taqlīl on an alif before a sākin in waṣl, listed words
   too (wafi 155-156; 169 slots); وزاده 2:247 and جاءه ×6 found under the ṣilah (wafi 150-151). `build/thaw_1204b/diff.md` (other 0).
@@ -117,8 +118,10 @@ Rendering (by eye; sheets in `build/`):
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. (Ruled 2026-12-05: no basmalah wujūh for now; each sūrah as begun on its own.)
 12. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
-13. **The rasm's open slots** (`pipeline/farsh_rasm.py` `OPEN`, 2): Ibn Wardān's سقاة / عمرة 9:19 (stays as it is for
-   now). The rest were settled 2026-12-05 and written as the prints.
+13. **The round zero in the app** (found 2026-12-05): the data writes a never-read letter with U+0652, KFGQPC's code
+   point (Ḥafṣ's 3,988, 9:19, 10:16:8); hb-madina draws U+0652 as a sukūn and has the round zero at U+06DF, so every
+   such letter is drawn sukūn-shaped. Fix proposed, not made: `0x0652 → 0x06df` in `web/src/shape.ts` `MADINA.map` and
+   `render/page.py` `FONT_MAP` (sheets `build/eisa_questions/13g`, `13h`). The rasm's `OPEN` is empty (9:19 settled).
 
 ## Next steps
 

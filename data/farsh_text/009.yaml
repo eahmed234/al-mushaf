@@ -153,14 +153,14 @@
   case: k637
   status: written
   groups:
-  - text: سُقَاةَ
+  - text: سُقَايْةَ
     readers:
     - ibn_wardan
     khulf:
     - ibn_wardan
     from:
     - '009#5 idah 269: سقاة بضم السين من غير ياء'
-    note: ḍammah on the sīn, no yāʾ; composed from the description
+    note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero (U+0652, KFGQPC's never-read mark) (Eisa 2026-12-05)
   - text: سِقَايَةَ
     readers:
     - qalun
@@ -194,14 +194,14 @@
   case: k638
   status: written
   groups:
-  - text: وَعَمَرَةَ
+  - text: وَعَمَاْرَةَ
     readers:
     - ibn_wardan
     khulf:
     - ibn_wardan
     from:
     - '009#6 idah 269: عمرة بفتح العين من غير ألف بعد الميم'
-    note: fatḥah on the ʿayn, no alif after the mīm; composed from the description
+    note: fatḥah on the ʿayn and the mīm, the alif after the mīm not read; on the rasm, the alif with the round zero (U+0652, KFGQPC's never-read mark) (Eisa 2026-12-05)
   - text: وَعِمَارَةَ
     readers:
     - qalun

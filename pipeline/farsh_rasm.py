@@ -3,8 +3,9 @@
 A reading that changes only a vowel, a madd or a hamzah is written on Ḥafṣ's skeleton with the small marks the prints
 use: a dagger alif on a dotless yāʾ (مُوَلَّىٰهَا 2:148, Ibn ʿĀmir's print p. 23), a dagger alif for an added alif
 (سَٰحِرٞ, دَٰرَسۡتَ), a small yāʾ (أَفۡـِٔـۧدَةٗ), a small zero on a letter not read in waṣl (يَتَسَنَّه۠), the hamzah on
-the rasm's own seat or on the line (رَؤُفٞ, هُزۡؤٗا, جَبۡرَءِيلَ). A full letter that is not in Ḥafṣ's skeleton is
-allowed only where the rāwī's muṣḥaf has it (`RASM`, with the print or page that shows it) or while Eisa decides
+the rasm's own seat or on the line (رَؤُفٞ, هُزۡؤٗا, جَبۡرَءِيلَ), and the round zero on a letter of the rasm the
+reading never reads (U+0652, KFGQPC's code point for it; Eisa 2026-12-05, 9:19, 10:16). A full letter that is not in
+Ḥafṣ's skeleton is allowed only where the rāwī's muṣḥaf has it (`RASM`, with the print or page that shows it) or while Eisa decides
 (`OPEN`).
 
 `skeleton` is the rasm as compared here: the letters only (no marks, no small letters, no tatweel), the hamzah's seats
@@ -51,16 +52,18 @@ RASM = {
 }
 
 # Slots waiting on Eisa: the text stays as written until he rules (STATUS, Waits on Eisa). Slot → question.
-OPEN = {
-    "9:19:2": "Ibn Wardān's سقاة (his second wajh): the print p. 189 keeps سِقَايَةَ in the line, سُقَاةَ in the margin",
-    "9:19:4": "Ibn Wardān's عمرة (his second wajh): the print p. 189 keeps وَعِمَارَةَ in the line, وَعَمَرَةَ in the margin",
-}
+OPEN: dict[str, str] = {}
 # Settled 2026-12-05 (Eisa: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
 # and Ruways' سراط (22 slots) a ṣād with a small sīn (U+06DC, as KFGQPC's Qunbul; Ibn Kathīr and Yaʿqūb prints p1);
 # Ibn Dhakwān's 5:89:10 a dagger alif (Ibn ʿĀmir print p122, margin); Qunbul's 10:16:8 the alif kept with the
 # never-read mark (U+0652, KFGQPC's own for a letter not read: 27:21:5; Ibn Kathīr print p210); 8:42:29 the small yāʾ
-# (KFGQPC Qālūn's encoding; the prints p182). These keep Ḥafṣ's skeleton and left OPEN; 7:161:18 went to RASM. 9:19
-# stays (Eisa: the books' order).
+# (KFGQPC Qālūn's encoding; the prints p182). These keep Ḥafṣ's skeleton and left OPEN; 7:161:18 went to RASM.
+# Settled 2026-12-05 (Eisa, "the rasm's marks": a wajh on the ʿUthmānī rasm, a letter never read with the round zero, an
+# alif the rasm lacks a dagger alif): Ibn Wardān's 9:19:2 سقاة and 9:19:4 عمرة (idah 269, budur 134; the khulf's order
+# as the data has it) on Ḥafṣ's letters, the yāʾ and the alif after the mīm with the round zero. The round zero is
+# U+0652 in this repo's text, as in KFGQPC's (the wāw of 2:5:1, the alif of 27:21:5: 3,988 letters of Ḥafṣ's text;
+# the oval zero is U+06E0, 66 letters, 2:258:21), not U+06DF (KFGQPC's Qunbul and al-Bazzī use U+06DF for another
+# sign, 13:5). hb-madina draws U+0652 as the sukūn and U+06DF as the round zero: the font map's business, not the data's.
 
 
 def problems(slot: str, hafs: str, text: str) -> list[str]:
@@ -68,7 +71,8 @@ def problems(slot: str, hafs: str, text: str) -> list[str]:
     if slot in RASM or slot in OPEN or skeleton(text) == skeleton(hafs):
         return []
     return [f"{slot}: {text} changes the rasm of {hafs} ({skeleton(hafs)} → {skeleton(text)}): keep Ḥafṣ's letters and "
-            "write the reading with the small marks (ىٰ, ٰ, ۧ, ۠, the hamzah's seat), or list the slot in "
+            "write the reading with the small marks (ىٰ, ٰ, ۧ, the round zero U+0652 on a letter never read, ۠, the "
+            "hamzah's seat), or list the slot in "
             "pipeline.farsh_rasm.RASM with the print that shows the letter"]
 
 

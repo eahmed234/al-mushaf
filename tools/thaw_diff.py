@@ -10,7 +10,7 @@ wujūh, at), compared and sorted into the thaw's categories.
 The categories are the thaw of 2026-12-04's (usul_problems sakt_huruf_openings, ha_jam_yaqub_misses, ha_jam_hamzah_bare_mim,
 ha_jam_hamzah_dual, ya_tanbih_muttasil); a changed slot that fits none is listed under `other` (the thaw changed nothing else when that list is empty).
 `--thaw 1204b` sorts by the second thaw of 2026-12-04 instead (usul_problems imala_ruya_wasl_sakin, imala_zad_silah: kind_1204b);
-`--thaw 1205` by the thaw of 2026-12-05 (kind_1205).
+`--thaw 1205` by the thaw of 2026-12-05 (kind_1205); `--thaw 1205b` by the rasm's marks of 2026-12-05 (kind_1205b).
 `list` writes every changed slot of the named ruwāt: its category, the rules that changed (wajh before → after) and the text.
 """
 from __future__ import annotations
@@ -156,10 +156,24 @@ def kind_1205(rawi: str, b: dict, a: dict, slot: str = "") -> str:
     return "other"
 
 
+def kind_1205b(rawi: str, b: dict, a: dict, slot: str = "") -> str:
+    """The rasm's marks (Eisa, 2026-12-05, on 9:19 and 10:16): Ibn Wardān's 9:19:2 / 9:19:4 written on the rasm, the
+    letter he does not read with the round zero (U+0652). Text only, no rule changed; any other change is `other`."""
+    cats_b = {r[0]: r for r in b["rules"]}
+    cats_a = {r[0]: r for r in a["rules"]}
+    if cats_b != cats_a or b["text"] == a["text"]:
+        return "other"
+    if rawi == "ibn_wardan" and slot == "9:19:2" and a["text"].replace("\u064a\u0652", "") == b["text"]:
+        return "09 rasm: 9:19:2 the yāʾ kept, never read (Ibn Wardān)"
+    if rawi == "ibn_wardan" and slot == "9:19:4" and a["text"].replace("\u0627\u0652", "") == b["text"]:
+        return "09 rasm: 9:19:4 the alif kept, never read (Ibn Wardān)"
+    return "other"
+
+
 def _classify(classify, rawi: str, x, y, slot: str) -> str:
     if not (x and y):
         return "other"
-    return classify(rawi, x, y, slot) if classify is kind_1205 else classify(rawi, x, y)
+    return classify(rawi, x, y, slot) if classify in (kind_1205, kind_1205b) else classify(rawi, x, y)
 
 
 def diff(before: str, after: str, out: str | None, classify=kind) -> int:
@@ -178,7 +192,7 @@ def diff(before: str, after: str, out: str | None, classify=kind) -> int:
             per[k][rawi] += 1
             if k == "other":
                 other.append((rawi, slot, x, y))
-    title = {kind: "Thaw 2026-12-04", kind_1204b: "Thaw 2026-12-04 (second)", kind_1205: "Thaw 2026-12-05"}[classify]
+    title = {kind: "Thaw 2026-12-04", kind_1204b: "Thaw 2026-12-04 (second)", kind_1205: "Thaw 2026-12-05", kind_1205b: "The rasm's marks 2026-12-05 (9:19, 10:16)"}[classify]
     lines = [f"# {title}: before / after, every rāwī, sūrahs 1-114", "",
              f"slots compared: {sum(len(v) for v in b.values())} before, {sum(len(v) for v in a.values())} after", "",
              "| category | slots | per rāwī |", "|---|---|---|"]
@@ -240,15 +254,15 @@ def main() -> int:
     d.add_argument("before")
     d.add_argument("after")
     d.add_argument("--out")
-    d.add_argument("--thaw", choices=["1204", "1204b", "1205"], default="1204")
+    d.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b"], default="1204")
     li = sub.add_parser("list")
     li.add_argument("before")
     li.add_argument("after")
     li.add_argument("--rawi", nargs="+", required=True)
     li.add_argument("--out")
-    li.add_argument("--thaw", choices=["1204", "1204b", "1205"], default="1204")
+    li.add_argument("--thaw", choices=["1204", "1204b", "1205", "1205b"], default="1204")
     x = ap.parse_args()
-    classify = {"1204": kind, "1204b": kind_1204b, "1205": kind_1205}[getattr(x, "thaw", "1204")]
+    classify = {"1204": kind, "1204b": kind_1204b, "1205": kind_1205, "1205b": kind_1205b}[getattr(x, "thaw", "1204")]
     if x.cmd == "list":
         return listing(x.before, x.after, x.rawi, x.out, classify)
     if x.cmd == "snap":

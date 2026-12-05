@@ -47,7 +47,7 @@ class RasmSettled(unittest.TestCase):
             self.assertEqual(farsh_rasm.problems(slot, h[slot], text(slot, r)), [], slot)
             self.assertTrue(farsh_rasm.problems(slot, h[slot], old), slot)
         self.assertIn("7:161:18", farsh_rasm.RASM)
-        self.assertEqual(set(farsh_rasm.OPEN), {"9:19:2", "9:19:4"})
+        self.assertEqual(set(farsh_rasm.OPEN), set())  # 9:19:2, 9:19:4 settled too (Eisa, the rasm's marks, 2026-12-05)
 
 
 if __name__ == "__main__":
