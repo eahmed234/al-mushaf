@@ -166,9 +166,14 @@ LAYOUTS = ("madinah15",)
 # - KFGQPC puts U+06E4 on each word under the sajdah overline (27 words, the 15 sajdah places); the font has no glyph
 #   for it and DigitalKhatt writes nothing there (it draws the line itself): mapped to U+034F, which draws nothing.
 #   The line is drawn by the renderer over the words the view marks `overline` (render.marks, per rāwī's print); the
-#   code point stays in `text` so the words shape as before.
+#   code point stays in `text` so the words shape as before;
+# - KFGQPC writes the round zero (a letter written and never read: the wāw of أُولَٰٓئِكَ, the plural's alif, the rasm's
+#   letters a wajh does not read, 9:19 and 10:16) as U+0652; DigitalKhatt draws U+0652 as its sukūn (U+06E1's outline)
+#   and has the round zero at U+06DF (Eisa, 2026-12-05, "The rasm's marks" in docs/decisions.md). No text the engine
+#   makes has U+06DF of its own (2026-12-05: all twenty ruwāt over the packs' pages and the exported views), so the
+#   two do not meet. The oval zero (U+06E0, أَنَا۠) is the font's own and stays.
 FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",
-                          "\u06ea": "\u065c", "\u06e4": "\u034f"})
+                          "\u06ea": "\u065c", "\u06e4": "\u034f", "\u0652": "\u06df"})
 FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheets.render.DK
 # the standalone tas-hīl dot letter: checks.sheets.render._DOT_LETTER (tests check they are the same)
 DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")

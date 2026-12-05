@@ -155,7 +155,7 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | `ref` | str | first and last spine (Ḥafṣ) word id on the page, `"2:6:1-2:16:11"` |
 | `ayah_count` | str | the count ([ʿadd al-āy](glossary.md)) whose ends and numbers the `ayah` items carry: `kufi`, `madani2`, `makki`, … (`render.numbering`) |
 | `choice` | object | the choice passed to the API; `{}` is the default reading |
-| `font` | object | `file`, `sha256`, `map`: code-point remapping to apply before shaping (`{"U+0657": "U+08F0", …}`) |
+| `font` | object | `file`, `sha256`, `map`: code-point remapping to apply before shaping, one to one (`render/page.py FONT_MAP`, `web/src/shape.ts MADINA.map`): KFGQPC's open tanwīn U+0656 / 0657 / 065E → the font's U+08F2 / 08F0 / 08F1; the imālah sign U+06EA → U+065C; the sajdah-overline mark U+06E4 → U+034F (draws nothing); the round zero U+0652 (a letter never read) → U+06DF, since the font draws U+0652 as its sukūn (Eisa, 2026-12-05; `web/test/round_zero.test.ts`). The oval zero U+06E0 is not mapped |
 | `signs` | object | `file`: the KFGQPC print whose ḥizb and sajdah places the page carries; `own: false` when the rāwī has no print and Ḥafṣ's is used |
 | `ruku` | object | schema 4. `set` (`"indopak13"`), `file`, `marks`: `{spine word id: {in_surah, ayat, in_juz}}` for each rukūʿ ending after a word of the page. `in_juz` is null where the print has none. Not a reading: no choice changes it |
 | `lines` | array | 15 lines (8 on pages 1-2), below |
@@ -258,7 +258,8 @@ end adds or removes one run on the line, and justification absorbs it.
 {"schema": 4, "rawi": "warsh", "layout": "madinah15", "page": 3, "ref": "2:6:1-2:16:11",
  "ayah_count": "madani2", "choice": {},
  "font": {"file": "hb-madina.otf", "sha256": "c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb",
-          "map": {"U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F", "U+06EA": "U+065C"}},
+          "map": {"U+0652": "U+06DF", "U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F",
+                  "U+06EA": "U+065C"}},
  "signs": {"file": "kfgqpc/mirror/warsh/warshData_v10.json", "own": true},
  "ruku": {"set": "indopak13", "file": "ruku_indopak13.json",
           "marks": {"2:7:12": {"in_surah": 1, "ayat": 7, "in_juz": 1}}},
@@ -460,6 +461,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | File | Checks |
 | --- | --- |
 | `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
+| `round_zero.test.ts` | every U+0652 of every exported view's words shapes to the font's round zero (U+06DF) and every U+06E1 to its sukūn (`zeroFaults`); the font still draws U+0652 sukūn-shaped; the oval zero untouched; broken input: `MADINA` without 0652 → 06DF |
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" |
 | `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |

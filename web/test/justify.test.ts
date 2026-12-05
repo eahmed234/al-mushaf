@@ -231,12 +231,14 @@ test("skipOverflow: a step that would overflow is skipped and the passes go on; 
     return justify(runs, { shaper, space, target: DEFAULT_TEXT_WIDTH * (l.width ?? 1), naturalWidth: naturalWidth(runs, space), centred: l.width !== undefined, type: "text", page: v.page, line: l }, o);
   };
   // Ḥafṣ p145:14: a kāf step too wide for the line ended DigitalKhatt's stretch at pass 6, 269.75 units a space past
-  // the cap; with the remaining steps tried, 22.75 (build/justify_wide/README.md: 4.70x → 2.23x the natural space)
+  // the cap; with the remaining steps tried, 22.75 (build/justify_wide/README.md: 4.70x → 2.23x the natural space).
+  // 274.75 and 27.75 since the round zero (U+0652 → U+06DF, 2026-12-05): the font sets the alif under it 20 units
+  // narrower (وَلِيَلۡبِسُواْ), so the line has 20 more to fill (4.75x → 2.28x)
   const v145 = loadView("hafs", 145), l14 = v145.lines.find((l): l is Text => l.type === "text" && l.n === 14)!;
   const before = fitLineOf(v145, l14, off), after = fitLineOf(v145, l14, DEFAULT_JUSTIFY);
   assert.ok(before.just.stoppedAt >= 0 && before.just.stoppedAt < PASSES.length);
-  assert.ok(Math.abs(before.just.simpleSpacing - space - before.just.capSimple - 269.75) < 1e-6);
-  assert.ok(after.just.simpleSpacing - space - after.just.capSimple <= 22.75 + 1e-6, `p145:14 ${after.just.simpleSpacing}`);
+  assert.ok(Math.abs(before.just.simpleSpacing - space - before.just.capSimple - 274.75) < 1e-6);
+  assert.ok(after.just.simpleSpacing - space - after.just.capSimple <= 27.75 + 1e-6, `p145:14 ${after.just.simpleSpacing}`);
   assert.ok(after.just.skipped! > 0);
   // on the sample: a line whose passes never overflowed is drawn exactly as before; every changed line had one
   let same = 0, changed = 0;

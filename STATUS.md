@@ -118,10 +118,8 @@ Rendering (by eye; sheets in `build/`):
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. (Ruled 2026-12-05: no basmalah wujūh for now; each sūrah as begun on its own.)
 12. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
-13. **The round zero in the app** (found 2026-12-05): the data writes a never-read letter with U+0652, KFGQPC's code
-   point (Ḥafṣ's 3,988, 9:19, 10:16:8); hb-madina draws U+0652 as a sukūn and has the round zero at U+06DF, so every
-   such letter is drawn sukūn-shaped. Fix proposed, not made: `0x0652 → 0x06df` in `web/src/shape.ts` `MADINA.map` and
-   `render/page.py` `FONT_MAP` (sheets `build/eisa_questions/13g`, `13h`). The rasm's `OPEN` is empty (9:19 settled).
+13. Nothing open on the rasm: `OPEN` is empty (9:19 settled), and the round zero is drawn (U+0652 → U+06DF in both
+   font maps, 2026-12-05; sheets `build/print_sheets/round_zero/`; `web/test/round_zero.test.ts`).
 
 ## Next steps
 

@@ -151,8 +151,8 @@ class PageView(unittest.TestCase):
         f = self.v["hafs"]["font"]
         self.assertEqual(f["file"], "hb-madina.otf")
         self.assertEqual(f["sha256"], fetch_sources.sha(P.FONT))
-        self.assertEqual(f["map"], {"U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1", "U+06E4": "U+034F",
-                                    "U+06EA": "U+065C"})
+        self.assertEqual(f["map"], {"U+0652": "U+06DF", "U+0656": "U+08F2", "U+0657": "U+08F0", "U+065E": "U+08F1",
+                                    "U+06E4": "U+034F", "U+06EA": "U+065C"})
 
     def test_mark_landing_off_the_page(self):
         """A page cut between two words one rule marks: Warsh's naql (owned by the second word, a mark in the first)
