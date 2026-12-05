@@ -228,6 +228,21 @@ Places (Eisa):
 - **Eisa, 2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
   pages past the built sūrahs are not rendered for a rāwī until their farsh is in; justification and the 78 differing
   pages wait on sample sheets.
+- **Stops, the details** (Eisa, 2026-12-05; pages in `build/thaw_stops/proposal.md`):
+  - al-Bazzī at لم / عم / فيم / مم / بم: the hāʾ al-sakt first (wafi 183; his print has the plain stop in the line).
+  - The stops made only when tested or forced (مال، أيا ما، ويكأن، كأين) are offered on a tap. ويكأن: the whole word
+    first. مال and أيا ما: either part for every rāwī (al-Nashr, as wafi 181 and 183 quote it). None of the three
+    carries a sign; they show on the tap only.
+  - أيه takes the prints' circled alif.
+  - Yāʾāt al-zawāʾid: no boxed or circled yāʾ; on a tap the yāʾ that is not there at a stop is dropped (or shown).
+  - A hāʾ al-sakt written in the rasm (كتابيه and its like): the open sukūn-style default for waṣl, the stop form on a
+    tap. Tied to an open question: what a verse end shows by default, the stop form or the waṣl form (Hishām's and
+    Ḥamzah's stops are everywhere).
+  - The open-tāʾ word list comes from a sharḥ of al-Muqaddimah al-Jazariyyah (Mullā ʿAlī al-Qārī's or its like), its
+    chapter on the tāʾāt, cited by page.
+- **Justification** (Eisa, 2026-12-05): the space floor stays; DigitalKhatt's newer elongation order is tried as an
+  option; shortened letters added to the font is an idea kept for later; neither DigitalKhatt build is adopted.
+- **Deploys** (Eisa, 2026-12-05): push and deploy at the end of each audited step, without asking.
 - **Line breaks** (Eisa, 2026-12-05): the app keeps DigitalKhatt's lines on the 78 pages where KFGQPC's differ (his
   Ḥafṣ print sides with DigitalKhatt on most; `build/print_sheets/lines/summary.md`). The rukūʿ numbers at digitScale
   1.3 are accepted. The space floor waits on the trial of DigitalKhatt's own shaping build.
