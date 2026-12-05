@@ -13,7 +13,14 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   reading as default (first case: Idrīs's sakt). The data stays ṭarīq-aware; a kubrā version comes later.
   `data/profiles.yaml` (`option: true`).
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
-  four-degree way waits for the kubrā version.
+  four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (Eisa, 2026-12-04): the tables keep each book's
+  word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
+- **Marks, not bars** (Eisa, 2026-12-04; a direction, the design is still open): the page shows what you chose to
+  recite by signs in the text. No "either is allowed" signs and no mark that an option exists (the menu says so). The
+  madd length is shown by the maddah: qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second shape of our own (the
+  doubled maddah reads best but is ugly; shape not chosen); finer grades by a digit or colour when a choice needs
+  them. The ʿāriḍ and līn lengths at a stop are not shown, or optional, unless they matter to another choice (a
+  badal not longer than the ʿāriḍ). Difference from Ḥafṣ: one optional layer at most.
 - **The order of a khulf is its default** (2026-12-01): the first group of a khulf in `data/farsh_text` is the
   default; the API's `farsh:<slot>` takes the first.
 - **This repo stands alone**: no dependency on the archived `~/Projects/mushaflab`; `../mushaf` (al-Futūḥ extractor) is

@@ -1,0 +1,309 @@
+"""Where a madd's sign goes: for a word of a reading and one of its madd rules, the letter (cluster) the maddah sits on.
+
+A rendering aid on top of the page view (Eisa, 2026-12-04: the page shows the madd length read by the sign, not by bars).
+It reads nothing the engine decides: the rule's category and wajh come from the view; this module only says which
+letter of the reading's text carries the sign. Each kind has one stated rule, on the reading's own text (the view's
+`text`, else `hafs`), split into letters by the engine's `clusters`:
+
+A **madd letter** (`madd_letter`; "after" skips an alif written and not read, U+0652 / U+06DF): an alif with no mark but a maddah after a letter with fatḥah or the imālah sign (U+065C); a wāw with no vowel or sukūn after ḍammah; a yāʾ or alif maqṣūrah with no vowel or sukūn after kasrah; a letter
+carrying a dagger alif (the sign sits on that letter); a small wāw or yāʾ (the ṣilah's). A hamzah carrying its alif in
+one letter (آ, أٓ) counts as hamzah and madd letter at once.
+
+- **muttaṣil**: the first madd letter of the word immediately followed by a hamzah (ء أ إ ؤ ئ آ, a hamzah on a
+  tatweel, or one eased, its seat carrying the tas-hīl dot), not the vocative's or tanbīh's alif (munfaṣil,
+  `_vocative`). None where the reading has no hamzah left in the word (dropped: counted apart).
+- **munfaṣil**, at the word's end: the last letter if it is a madd letter; else, if the last letter is an alif with no
+  mark but one saying it is not read (U+0652 or U+06DF: the alif after the plural's wāw), the letter before it. Inside a word:
+  the letter the engine's `usul._inner_munfasil` names (the vocative yāʾ, the hāʾ of tanbīh) once a maddah is put
+  on it to ask (`_vocative`: a qaṣr reading has none). A word with two munfaṣil
+  rules has the end one first (the detector's order); a word's end counts only before a word opening with a hamzah.
+- **ṣilat al-mīm before a hamzah** (`silah_mim_hamza`): the small wāw or yāʾ after the plural mīm, the word's last letter
+  (none when the reading has sukūn: no madd).
+- **lāzim, moved by a ḥarakah** (`madd_lazim_haraka`: the opening letters' mīm before the name Allāh or a naql, usul.py): the word's last letter (the mīm).
+- **badal**: a hamzah letter carrying its alif (آ, أٓ) → that letter; else the madd letter right after the word's first
+  hamzah letter. Where the reading has no hamzah left (Warsh's naql: the hamzah's vowel moved to the lām before it),
+  the first alif carrying a maddah (the engine keeps the badal's maddah there, `usul._step`): counted apart ("naql").
+- **ʿāriḍ** (`madd_arid`, at a stop): the letter before the last if it is a madd letter (the detector's condition).
+- **līn before a hamzah** (`lin_hamz`): the first wāw or yāʾ with sukūn after fatḥah, before a hamzah letter.
+
+`place` returns the [start, end) code-point range of that letter in the text, or None with the reason.
+
+Lengths (`ALIFS`): the reading names the decision of 2026-11-25 gives a number for, docs/decisions.md «Madd lengths are
+three»: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; and «Ishbāʿ is ṭūl» (Eisa, 2026-12-04): `ishba` 3. No other name is mapped
+(the ṣilah's own `silah`): those places are left as the text has them. Form: 1 alif none, 2 form A (the maddah), 3 form B.
+
+  python3 -m render.madd_place [--out build/madd]    the check over every pack (twenty ruwāt) and the side files
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from mushaf_data.text import clusters
+from mushaf_data.usul import (DAGGER, DAMMA, FATHA, HAMZA_ABOVE, IMALA, KASRA, MADDAH, SMALL_WAW, SMALL_YEH, SUKUN, TASHIL, VOWELS,
+                              _core, _inner_munfasil)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# docs/decisions.md, «Madd lengths are three» (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs
+ALIFS = {"qasr": 1, "tawassut": 2, "tul": 3,
+         # «Ishbāʿ is ṭūl» (Eisa, 2026-12-04; docs/decisions.md under «Madd lengths are three»): one length, 3 alifs
+         "ishba": 3}
+FORM = {1: None, 2: "A", 3: "B"}
+# the madd keys whose length the sign shows (their wujuh are lengths)
+GRADED = ("badal", "munfasil", "muttasil", "madd_arid", "lin_hamz", "madd_lazim_haraka")
+KINDS = GRADED + ("silah_mim_hamza",)
+# kinds whose reading's text already carries a maddah at the place (the check)
+TEXT_MADDAH = ("muttasil", "munfasil", "madd_lazim_haraka", "silah_mim_hamza")
+
+HAMZAH = "ءأإؤئآ"
+SUKUNS = {SUKUN, "ْ"}
+SILENT = "۟"  # small high rounded zero: a letter written, not read
+
+
+def _hamzah(c: str) -> bool:
+    """A hamzah letter: on the line, on a seat or a tatweel, or eased (the tas-hīl dot U+06EC on its seat)."""
+    return c[0] in HAMZAH or (c[0] == "\u0640" and HAMZA_ABOVE in c) or TASHIL in c
+
+
+def _vocative(cls: list[str], k: int) -> bool:
+    """Letter k is the vocative yāʾ's or tanbīh's alif (munfaṣil, not muttaṣil): the engine's `_inner_munfasil` names it
+    once the letter carries a maddah (it may have none in a qaṣr reading)."""
+    probe = cls[:k] + [cls[k] + MADDAH if MADDAH not in cls[k] else cls[k]] + cls[k + 1:]
+    return _inner_munfasil(probe) == k
+
+
+def _carries_alif(c: str) -> bool:
+    """A hamzah letter that carries its alif: آ, أٓ."""
+    return c[0] == "آ" or (c[0] == "أ" and MADDAH in c)
+
+
+def madd_letter(cls: list[str], k: int) -> bool:
+    c = cls[k]
+    marks = set(c[1:])
+    j = k - 1
+    while j > 0 and cls[j][0] == "\u0627" and set(cls[j][1:]) & {"\u0652", SILENT}:
+        j -= 1  # a letter written, not read (an alif marked not read between a kasrah and its yāʾ)
+    prev = cls[j] if j >= 0 else ""
+    if c[0] in (SMALL_WAW, SMALL_YEH):
+        return True
+    if DAGGER in c:
+        return True
+    if SILENT in marks or marks & SUKUNS or marks & VOWELS:
+        return False
+    if c[0] == "ا":
+        return marks <= {MADDAH} and (FATHA in prev or IMALA in prev)
+    if c[0] == "و":
+        return DAMMA in prev
+    if c[0] in "يى":
+        return KASRA in prev
+    return False
+
+
+def _end_munfasil(cls: list[str]) -> int | None:
+    n = len(cls)
+    if n and madd_letter(cls, n - 1):
+        return n - 1
+    if n >= 2 and cls[-1][0] == "\u0627" and set(cls[-1][1:]) <= {"\u0652", SILENT} and madd_letter(cls, n - 2):
+        return n - 2
+    return None
+
+
+def candidates(text: str, cat: str, nxt: str | None) -> list[int] | str:
+    """The letter indexes (of `_core` letters) the rule's sign may sit on, in the detector's order; or a reason."""
+    cls = [c for c in (_core(c) for c in clusters(text)) if c]
+    if cat == "muttasil":
+        if not any(_hamzah(c) for c in cls):
+            return "no hamzah left in the reading"
+        ks = [k for k in range(len(cls) - 1) if _hamzah(cls[k + 1]) and madd_letter(cls, k) and not _vocative(cls, k)]
+        return ks[:1] or "no madd letter before a hamzah"
+    if cat == "munfasil":
+        out = []
+        e = _end_munfasil(cls)
+        if e is not None and (nxt is None or nxt[:1] in "أإءآ"):
+            out.append(e)
+        out += [k for k in (0, 1) if k < len(cls) and _vocative(cls, k)]
+        return out or "no madd letter at the end, none inside (a yāʾ al-iḍāfah read with fatḥ has none)"
+    if cat == "silah_mim_hamza":
+        return [len(cls) - 1] if cls and cls[-1][0] in (SMALL_WAW, SMALL_YEH) else "no ṣilah letter (sukūn read)"
+    if cat == "madd_lazim_haraka":
+        return [len(cls) - 1] if cls else "empty"
+    if cat == "badal":
+        for k, c in enumerate(cls):
+            if _hamzah(c):
+                if _carries_alif(c):
+                    return [k]
+                if k + 1 < len(cls) and madd_letter(cls, k + 1):
+                    return [k + 1]
+                return "no madd letter after the first hamzah"
+        al = [k for k, c in enumerate(cls) if c[0] == "ا" and MADDAH in c]
+        return [al[0]] if al else "no hamzah and no alif with maddah"
+    if cat == "madd_arid":
+        return [len(cls) - 2] if len(cls) >= 3 and madd_letter(cls, len(cls) - 2) else "no madd letter before the last"
+    if cat == "lin_hamz":
+        for k in range(1, len(cls) - 1):
+            if cls[k][0] in "وي" and set(cls[k][1:]) & SUKUNS and FATHA in cls[k - 1] and _hamzah(cls[k + 1]):
+                return [k]
+        return "no līn letter before a hamzah"
+    raise ValueError(cat)
+
+
+def ranges(text: str) -> list[tuple[int, int]]:
+    """[start, end) code points of each `_core` letter of `text`."""
+    out, at = [], 0
+    for c in clusters(text):
+        if _core(c):
+            out.append((at, at + len(c)))
+        at += len(c)
+    return out
+
+
+def place(text: str, cat: str, nxt: str | None, nth: int = 0, of: int = 1) -> tuple[tuple[int, int] | None, str]:
+    """The [start, end) code points of the letter the `nth` of the word's `of` rules of `cat` puts its sign on."""
+    c = candidates(text, cat, nxt)
+    if isinstance(c, str):
+        return None, c
+    if len(c) != of:
+        return None, f"{len(c)} candidates for {of} rule(s)"
+    k = c[nth]
+    return ranges(text)[k], ("naql" if cat == "badal" and not any(_hamzah(x) for x in clusters(text)) else "")
+
+
+def form(cat: str, wajh: str) -> str | None | bool:
+    """"A", "B", None (qaṣr: no sign) or False (a reading name the decision gives no length for: left as the text has it)."""
+    if cat not in GRADED or wajh not in ALIFS:
+        return False
+    return FORM[ALIFS[wajh]]
+
+
+# --- over the packs --------------------------------------------------------------------------------------------------
+
+def _words(view: dict) -> list[dict]:
+    return [it for ln in view["lines"] for it in (ln.get("items") or []) if it.get("t") == "word"]
+
+
+def word_places(it: dict, nxt: str | None) -> list[dict]:
+    """Every madd rule of a word item: its index in the item's rules, kind, wajh, place and reason."""
+    text = it.get("text") if it.get("text") is not None else it.get("hafs")
+    rs = it.get("rules") or []
+    out = []
+    if not text:
+        return out
+    for cat in KINDS:
+        ks = [i for i, r in enumerate(rs) if r["cat"] == cat]
+        for n, i in enumerate(ks):
+            cp, why = place(text, cat, nxt, n, len(ks))
+            row = {"i": i, "cat": cat, "wajh": rs[i]["wajh"], "cp": list(cp) if cp else None, "why": why, "text": text}
+            h = it.get("hafs")
+            if h and h != text:  # the same rule on Ḥafṣ's text (the check's second look, where the reading has no maddah)
+                row["hafs"] = h
+                row["hafs_cp"] = (lambda c: list(c) if c else None)(place(h, cat, nxt, n, len(ks))[0])
+            out.append(row)
+    return out
+
+
+def maddah_at(text: str) -> list[tuple[int, int]]:
+    """The letters of `text` carrying a maddah."""
+    return [r for r, c in zip(ranges(text), [c for c in (_core(c) for c in clusters(text)) if c]) if MADDAH in c]
+
+
+def check_place(p: dict, munfasil_qasr: bool = False) -> str:
+    """For a kind whose text carries the maddah: "agree" (the placed letter carries the text's maddah), "qaṣr" (the
+    reading is qaṣr and the placed letter has none: the engine took it away; then checked on Ḥafṣ's text, the same
+    letter), "disagree", or "unplaced"."""
+    if p["cp"] is None:
+        return "sukūn" if p["wajh"] == "sukun" else "unplaced"
+    if tuple(p["cp"]) in maddah_at(p["text"]):
+        return "agree"
+    if not (p["wajh"] == "qasr" or (p["cat"] == "silah_mim_hamza" and munfasil_qasr)):
+        return "disagree"
+    # qaṣr: the reading has no maddah to check against; the same rule on Ḥafṣ's text must land on Ḥafṣ's maddah, the
+    # same letter counted from the word's start
+    if p["cat"] == "silah_mim_hamza":
+        return "qaṣr (the munfaṣil's), unchecked: Ḥafṣ reads no ṣilah"
+    if not p.get("hafs"):
+        return "qaṣr, unchecked"
+    hc = p.get("hafs_cp")
+    if not hc or tuple(hc) not in maddah_at(p["hafs"]):
+        return "qaṣr, disagree on Ḥafṣ's text"
+    k = ranges(p["text"]).index(tuple(p["cp"]))
+    return "qaṣr, agree on Ḥafṣ's text" if ranges(p["hafs"]).index(tuple(hc)) == k else "qaṣr, another letter on Ḥafṣ's text"
+
+
+def run(packs: Path, out: Path, seed: int = 1204) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    agree: dict[str, Counter] = defaultdict(Counter)
+    found: dict[str, Counter] = defaultdict(Counter)
+    samples: dict[str, list] = defaultdict(list)
+    bad: list = []
+    seen: set = set()
+    for rd in sorted(p for p in packs.iterdir() if p.is_dir()):
+        side: dict[str, dict[str, list]] = {}
+        cat_ = json.loads((packs.parent / "options" / f"{rd.name}.json").read_text())
+        mq = any(k.get("category") == "munfasil" and any(w["wajh"] == "qasr" for w in k["wujuh"]) for k in cat_["keys"])
+        for f in sorted(rd.glob("*.json")):
+            b = json.loads(f.read_text())
+            for pack in b["pages"].values():
+                ws = _words(pack["view"])
+                nxt = {w["slot"]: (ws[k + 1].get("text") or ws[k + 1].get("hafs")) if k + 1 < len(ws) else None for k, w in enumerate(ws)}
+                items = list(ws) + [it for _, table in pack["var"].values() for it in table.values()]
+                for it in items:
+                    text = it.get("text") if it.get("text") is not None else it.get("hafs")
+                    key = (rd.name, it["slot"], text, json.dumps(it.get("rules"), sort_keys=True))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    ps = word_places(it, nxt.get(it["slot"]))
+                    for p in ps:
+                        side.setdefault(it["slot"], {}).setdefault(text, [])
+                        row = {"i": p["i"], "cat": p["cat"], "wajh": p["wajh"], "cp": p["cp"]}
+                        if row not in side[it["slot"]][text]:
+                            side[it["slot"]][text].append(row)
+                        found[p["cat"]]["placed" if p["cp"] else p["why"]] += 1
+                        if p["why"] == "naql":
+                            found[p["cat"]]["of which after naql"] += 1
+                        if p["cat"] in TEXT_MADDAH:
+                            r = check_place(p, mq)
+                            agree[p["cat"]][r] += 1
+                            if r not in ("agree", "sukūn", "qaṣr, agree on Ḥafṣ's text"):
+                                bad.append({"rawi": rd.name, "slot": it["slot"], "cat": p["cat"], "wajh": p["wajh"], "cp": p["cp"],
+                                            "why": p["why"], "maddah": maddah_at(text), "text": text})
+                        else:
+                            samples[p["cat"]].append({"rawi": rd.name, "slot": it["slot"], "wajh": p["wajh"], "cp": p["cp"],
+                                                      "why": p["why"], "text": text,
+                                                      "letter": text[p["cp"][0]:p["cp"][1]] if p["cp"] else None})
+        (out / f"{rd.name}.json").write_text(json.dumps({"alifs": ALIFS, "places": side}, ensure_ascii=False))
+    rnd = random.Random(seed)
+    picked = {k: rnd.sample(v, min(20, len(v))) for k, v in samples.items()}
+    report = {"agree": {k: dict(v) for k, v in agree.items()}, "found": {k: dict(v) for k, v in found.items()},
+              "disagree": bad, "samples": picked}
+    (out / "check.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    with (out / "samples.txt").open("w") as fh:
+        for k, v in picked.items():
+            fh.write(f"## {k}: 20 sampled places (the letter the sign sits on in brackets)\n")
+            for s in v:
+                t, cp = s["text"], s["cp"]
+                shown = f"{t[:cp[0]]}[{t[cp[0]:cp[1]]}]{t[cp[1]:]}" if cp else f"{t}  — {s['why']}"
+                fh.write(f"{s['rawi']:18} {s['slot']:10} {s['wajh']:9} {shown}  {s['why']}\n")
+            fh.write("\n")
+    return report
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--packs", default=str(ROOT / "build/pack/madinah15"))
+    ap.add_argument("--out", default=str(ROOT / "build/madd"))
+    a = ap.parse_args(argv)
+    r = run(Path(a.packs), Path(a.out))
+    for k, v in r["agree"].items():
+        print(f"{k:18} " + ", ".join(f"{x} {n}" for x, n in sorted(v.items())))
+    for k, v in r["found"].items():
+        print(f"{k:18} found: " + ", ".join(f"{x} {n}" for x, n in sorted(v.items())))
+    print(f"side files and check.json, samples.txt in {a.out}")
+
+
+if __name__ == "__main__":
+    main()

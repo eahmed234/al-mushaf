@@ -62,6 +62,27 @@ import type { FeatureRange, Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
+import type { MaddForm } from "./madd.ts";
+import { maddShapes, type Shape, type ShapeId } from "./madd_shapes.ts";
+
+const shapeCache = new WeakMap<object, Record<ShapeId, Shape>>();
+/** The second-form candidates, built on the font's maddah (its outline and ink box). */
+export function shapesOf(shaper: Pick<Shaper, "glyphPath" | "inkBounds"> & Partial<Pick<Shaper, "shapeWord">>, maddahG: number): Record<ShapeId, Shape> {
+  let s = shapeCache.get(shaper);
+  if (!s) {
+    const b = shaper.inkBounds(maddahG);
+    // the word مد as the font joins it, for the `word` shape (the glyphs left to right, as shaped)
+    let x = 0;
+    const word = shaper.shapeWord?.("\u0645\u062f").glyphs.map((g) => {
+      const at = { d: shaper.glyphPath(g.g) ?? "", x: x + g.dx, y: g.dy };
+      x += g.ax;
+      return at;
+    });
+    s = maddShapes({ d: shaper.glyphPath(maddahG) ?? "", box: [b[0], b[1], b[2], b[3]], word });
+    shapeCache.set(shaper, s);
+  }
+  return s;
+}
 
 // --- the page view, schema 5 -------------------------------------------------------------------
 
@@ -84,6 +105,9 @@ export type Item =
     diff?: [number, number][];
     /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
     dot?: [number, number][];
+    /** [start, end) code-point ranges of letters whose maddah is drawn in its second form (src/madd.ts, a mockup;
+     *  `maddForm`). */
+    maddB?: [number, number][];
     /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (schema 3). */
     sajdah?: number;
     /** Under the sajdah line (schema 3). */
@@ -126,6 +150,7 @@ export function drawnItem(it: WordItem, pause: PauseMode = "word"): WordItem {
     out.text = put(it.text) as string;
     if (it.marks) out.marks = it.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
     if (it.dot) out.dot = mv(it.dot);
+    if (it.maddB) out.maddB = mv(it.maddB);
     if (it.diff) out.diff = mv(it.diff);
   } else {
     out.hafs = put(it.hafs);
@@ -234,6 +259,11 @@ export interface DrawGlyph {
   /** The stroke into the next letter (the glyph's left connector, `exitEnd`) takes that letter's colour: the part of
    *  the glyph left of page x `x` is drawn again in `colour` (clipped). */
   join?: { colour: string; x: number };
+  /** An outline of its own (font units, y up, the glyph's frame) drawn in place of the glyph's (the maddah's second
+   *  form, src/madd_shapes.ts). */
+  path?: string;
+  /** A maddah in its second form (src/madd.ts): the shape, or the doubled copy. */
+  maddB?: boolean;
 }
 export type Decoration =
   /** `label`: the rule's `cat:wajh` ids (or "farsh"), data for tools and tests; never painted (the drawn text is a
@@ -770,7 +800,15 @@ export interface LayoutOptions {
   ruku?: boolean;
   /** Where the pause signs go (default: the fit's `pause`, else "gap"). */
   pause?: PauseMode;
+  /** The madd-length mockup (src/madd.ts; off by default): the form a word's `maddB` maddahs are drawn in. */
+  maddForm?: MaddForm;
+  /** Rules of these categories get no bar (the mockup draws the madd kinds' lengths by the sign). */
+  noBars?: ReadonlySet<string>;
 }
+
+/** The second form of the maddah (src/madd.ts): "double" a second maddah `gap` font units above the first; a shape of
+ *  src/madd_shapes.ts drawn in the maddah's place, centred on it. */
+export const MADD_B = { gap: 50 } as const;
 
 /** The runs of a view line, unfitted (a header has none: it is drawn as a band). With `pause` "gap", a word with a
  *  pause sign and a run after it gets that gap's floor (`gapMin`). */
@@ -903,6 +941,8 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
   const rules = new Map(view.rules.map((r) => [r.id, r]));
   const legend = new Map<string, LegendEntry>();
   const labelOf = (r: ViewRule) => opt.label?.(r) ?? null;
+  const maddahG = opt.maddForm ? shaper.glyphOf(0x0653) : undefined;
+  const shapes = maddahG !== undefined && opt.maddForm !== "double" ? shapesOf(shaper, maddahG) : null;
 
   const glyphs: DrawGlyph[] = [];
   const decorations: Decoration[] = [];
@@ -995,6 +1035,16 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
           const e = exitEnd(shaper, p.g);
           if (e > 0) dg.join = { colour: jc, x: dg.x + e * dg.scale * xs };
         }
+        if (opt.maddForm && it.t === "word" && it.maddB?.some(([a, b]) => p.ch >= a && p.ch < b) && p.g === maddahG) {
+          const [x0, y0, x1, y1] = shaper.inkBounds(p.g);
+          if (opt.maddForm === "double") glyphs.push({ ...dg, y: dg.y - (y1 - y0 + MADD_B.gap) * dg.scale, maddB: true });
+          else {
+            const sh = shapes![opt.maddForm];
+            dg.path = sh.d;
+            dg.maddB = true;
+            dg.x -= ((sh.cx ?? (sh.box[0] + sh.box[2]) / 2) - (x0 + x1) / 2) * dg.scale * xs;  // centred on the maddah
+          }
+        }
         glyphs.push(dg);
       }
       if (it.t === "word" && it.pause) {
@@ -1014,6 +1064,7 @@ export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): 
         for (const id of it.bars ?? []) {
           const r = rules.get(id);
           if (!r) { warnings.push(`${it.slot}: bar for unknown rule ${id}`); continue; }
+          if (opt.noBars?.has(r.cat)) continue;
           const l = labelOf(r);
           bs.push({ colour: ruleColour(style, r.cat, r.wajh), label: `${r.cat}:${r.wajh}`, text: l?.bar ?? null, legend: l?.legend ?? null, dash: false, rule: r.id });
         }

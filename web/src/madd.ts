@@ -1,0 +1,120 @@
+/**
+ * The madd length read, shown by the sign (Eisa, 2026-12-04; a mockup, off by default): qaṣr no maddah, tawassuṭ the
+ * maddah (form A), ṭūl a second form (B). The sign follows the length read, not the madd's kind: a place read with
+ * tawassuṭ or ṭūl gets A or B where the text has no maddah, a place read with qaṣr shows none.
+ *
+ * Nothing here decides a reading. The places are the view's own rules (category and wajh, for the chosen options); the
+ * letter each sign sits on is render/madd_place.py's (a stated rule per kind, checked against the maddah the texts
+ * already carry), written to build/madd/{rawi}.json with the lengths it maps: the reading names the decision of
+ * 2026-11-25 gives a number for (docs/decisions.md: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs). A name with no number (ishbāʿ, a
+ * ṣilah's) is left as the text has it. The ʿāriḍ (a stop's length) is left out of the page.
+ *
+ * `maddView` rewrites a resolved view's words (the maddah taken off or put on, the code-point ranges moved) and marks
+ * each form-B maddah (`maddB`); `layoutPage` with `maddForm` draws those as the form asked: a candidate shape of
+ * src/madd_shapes.ts in the maddah's place, or "double" (a second maddah above the first; Eisa: the clearest and the
+ * ugliest, kept as the reference).
+ */
+import type { PageView } from "./layout.ts";
+
+export const MADDAH = "ٓ";
+import type { ShapeId } from "./madd_shapes.ts";
+/** "double" (the reference) or a shape of src/madd_shapes.ts. */
+export type MaddForm = "double" | ShapeId;
+export const MADD_FORMS: readonly MaddForm[] = ["crest", "curl", "tick", "head", "tall", "double", "lined", "twin", "wajib", "hollow", "deep", "long", "word"];
+
+export interface MaddRow { i: number; cat: string; wajh: string; cp: [number, number] | null }
+/** build/madd/{rawi}.json (render/madd_place.py): per slot, per word text, the word's madd rules and their letter. */
+export interface MaddSide { alifs: Record<string, number>; places: Record<string, Record<string, MaddRow[]>> }
+
+/** The kinds whose length the sign shows (their wujūh are lengths). The ʿāriḍ (a stop's length) is one but is not
+ *  drawn (Eisa, 2026-12-04): its placement stays in the side file. */
+export const GRADED: ReadonlySet<string> = new Set(["badal", "munfasil", "muttasil", "lin_hamz", "madd_lazim_haraka"]);
+/** Every madd kind: their bars are not drawn with the forms on. */
+export const MADD_CATS: ReadonlySet<string> = new Set([...GRADED, "madd_arid", "silah_mim_hamza"]);
+
+export type Length = "none" | "A" | "B";
+/** The sign a length gives: 1 alif none, 2 A, 3 B; null where the reading name has no number in `alifs`. */
+export function formOf(alifs: Record<string, number>, cat: string, wajh: string): Length | null {
+  if (!GRADED.has(cat) || !Object.hasOwn(alifs, wajh)) return null;
+  return ({ 1: "none", 2: "A", 3: "B" } as Record<number, Length>)[alifs[wajh]] ?? null;
+}
+
+export interface MaddPlaced {
+  slot: string; cat: string; wajh: string;
+  /** What was drawn: a length, or why nothing was ("unmapped": no number for the name; "no letter": the rule found
+   *  none; "hamzah": a qaṣr place whose maddah writes the hamzah's alif, آ / أٓ, kept; "ʿāriḍ": left off the page). */
+  form: Length | "unmapped" | "no letter" | "hamzah" | "ʿāriḍ" | "no side row";
+  /** The letter's [start, end) code points in the rewritten text. */
+  cp?: [number, number];
+}
+
+type Range = [number, number];
+type W = { t: "word"; slot: string; text: string | null; marks?: { rule: number; cp: Range[] }[]; diff?: Range[]; dot?: Range[];
+  pause?: { mark: string; at: number }; sajdah?: number; maddB?: Range[]; [k: string]: unknown };
+
+/** The word with the code point at `q` deleted (`ins` null) or `ins` inserted before `q`; every range and index moved. */
+function edit(w: W, q: number, ins: string | null): W {
+  const cps = Array.from(w.text!);
+  if (ins === null) cps.splice(q, 1); else cps.splice(q, 0, ins);
+  const f = ins === null ? (x: number) => (x > q ? x - 1 : x) : (x: number) => (x >= q ? x + 1 : x);
+  const mv = (rs: readonly Range[]) => rs.map(([a, b]) => [f(a), f(b)] as Range);
+  const out: W = { ...w, text: cps.join("") };
+  if (w.marks) out.marks = w.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
+  for (const k of ["diff", "dot", "maddB"] as const) if (w[k]) out[k] = mv(w[k]!);
+  if (w.pause) out.pause = { ...w.pause, at: f(w.pause.at) };
+  if (w.sajdah !== undefined) out.sajdah = f(w.sajdah);
+  return out;
+}
+
+const HAMZAH_ALIF = /^[آأ]/u;
+
+/** The view with every graded madd place's maddah as its length says, and the form-B maddahs marked (`maddB`). */
+export function maddView(view: PageView, side: MaddSide): { view: PageView; placed: MaddPlaced[] } {
+  const bySlot = new Map<string, PageView["rules"]>();
+  for (const r of view.rules) bySlot.set(r.slot, [...(bySlot.get(r.slot) ?? []), r]);
+  const placed: MaddPlaced[] = [];
+  const lines = view.lines.map((ln) => {
+    if (ln.type !== "text") return ln;
+    const items = ln.items.map((it0) => {
+      if (it0.t !== "word" || it0.text == null) return it0;
+      let w = it0 as unknown as W;
+      const rules = bySlot.get(w.slot) ?? [];
+      const rows = side.places[w.slot]?.[w.text!] ?? [];
+      // the word's madd rules, right to left in the text so an edit never moves a letter still to come
+      const todo: { row: MaddRow; cat: string; wajh: string }[] = [];
+      rules.forEach((r, i) => {
+        if (!MADD_CATS.has(r.cat)) return;
+        const row = rows.find((x) => x.i === i && x.cat === r.cat);
+        if (!row) { placed.push({ slot: w.slot, cat: r.cat, wajh: r.wajh, form: "no side row" }); return; }
+        todo.push({ row, cat: r.cat, wajh: r.wajh });
+      });
+      todo.sort((a, b) => (b.row.cp?.[0] ?? -1) - (a.row.cp?.[0] ?? -1));
+      for (const { row, cat, wajh } of todo) {
+        const base = { slot: w.slot, cat, wajh };
+        if (cat === "madd_arid") { placed.push({ ...base, form: "ʿāriḍ" }); continue; }
+        const f = formOf(side.alifs, cat, wajh);
+        if (f === null) { placed.push({ ...base, form: "unmapped" }); continue; }
+        if (!row.cp) { placed.push({ ...base, form: "no letter" }); continue; }
+        const [a, b] = row.cp;
+        const letter = Array.from(w.text!).slice(a, b);
+        const m = letter.indexOf(MADDAH);
+        if (f === "none") {
+          if (m < 0) { placed.push({ ...base, form: "none", cp: [a, b] }); continue; }
+          if (HAMZAH_ALIF.test(letter[0])) { placed.push({ ...base, form: "hamzah", cp: [a, b] }); continue; }
+          w = edit(w, a + m, null);
+          placed.push({ ...base, form: "none", cp: [a, b - 1] });
+          continue;
+        }
+        // (آ carries its maddah in its one code point: the font draws it as the alif's glyph and the maddah's)
+        let end = b;
+        if (m < 0 && letter[0] !== "آ") { w = edit(w, b, MADDAH); end = b + 1; }
+        // (the letter's range: HarfBuzz gives the maddah's glyph the cluster of its letter, not its own code point)
+        if (f === "B") w = { ...w, maddB: [...(w.maddB ?? []), [a, end]] };
+        placed.push({ ...base, form: f, cp: [a, end] });
+      }
+      return w as unknown as typeof it0;
+    });
+    return { ...ln, items };
+  });
+  return { view: { ...view, lines }, placed };
+}

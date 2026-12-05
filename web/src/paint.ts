@@ -36,7 +36,8 @@ export function toSVG(dl: DrawList, src: GlyphSource, opt: SvgOptions = {}): str
     const d = src.glyphPath(g.g);
     if (!d) continue;
     const tf = `matrix(${k(g.scale * (g.sx ?? 1))} 0 0 ${k(-g.scale)} ${n(g.x)} ${n(g.y)})`;
-    const one = (fill: string) => useDefs ? `<use xlink:href="#g${g.g}" transform="${tf}" fill="${fill}"/>` : `<path transform="${tf}" fill="${fill}" d="${d}"/>`;
+    const one = (fill: string) => g.path ? `<path transform="${tf}" fill="${fill}" d="${g.path}"/>`
+      : useDefs ? `<use xlink:href="#g${g.g}" transform="${tf}" fill="${fill}"/>` : `<path transform="${tf}" fill="${fill}" d="${d}"/>`;
     if (useDefs && !defs.has(g.g)) defs.set(g.g, `<path id="g${g.g}" d="${d}"/>`);
     if (!g.join) out.push(one(g.colour));
     else {
@@ -105,7 +106,7 @@ export function toCanvas(ctx: Ctx, dl: DrawList, src: GlyphSource, background: s
     if (d.kind === "rect" && d.under) { ctx.fillStyle = d.colour; ctx.fillRect(d.x, d.y, d.w, d.h); }
   }
   for (const g of dl.glyphs) {
-    const p = glyphPath2D(src, g.g);
+    const p = g.path ? new Path2D(g.path) : glyphPath2D(src, g.g);
     if (!p) continue;
     const halves: [string, number, number][] = g.join
       ? [[g.colour, g.join.x, JOIN_CLIP], [g.join.colour, g.join.x - JOIN_CLIP, JOIN_CLIP + JOIN_OVERLAP]]
