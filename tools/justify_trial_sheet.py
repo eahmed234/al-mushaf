@@ -12,11 +12,16 @@ A setting is a name and JSON over the default fit (web/src/justify.ts DEFAULT_JU
 `npm run render` (web/scripts/render.ts --fit, marks off); the line numbers come from web/scripts/justify_report.ts's
 JSON for the setting, read from build/print_sheets/justify/runs/report_{name}.json when it is there. The print is the
 rāwī's book (tools/print_books.json); its line bands are found as in tools/line_samples.py.
+
+A setting's JSON may carry "engine": "dk" (taken out before the fit): that render runs with HB_ENGINE=dk, DigitalKhatt's
+own HarfBuzz build as the shaper (web/src/dkhb.ts; trial in build/print_sheets/justify/dk_hb/). --out puts the sheets,
+tmp/ and the runs/ read for line numbers under another directory.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,8 +38,11 @@ def render(rawi, page, name, fit):
     tmp.mkdir(parents=True, exist_ok=True)
     svg = tmp / f"{name}_{rawi}_p{page:03d}.svg"
     full = {**DEFAULT, **json.loads(fit)}
+    env = {k: v for k, v in os.environ.items() if k != "HB_ENGINE"}
+    if full.pop("engine", None) == "dk":
+        env["HB_ENGINE"] = "dk"
     r = subprocess.run(["node", "scripts/render.ts", "--rawi", rawi, "--page", str(page), "--no-marks", "--fit",
-                        json.dumps(full), "--out", str(svg)], cwd=ROOT / "web", capture_output=True, text=True)
+                        json.dumps(full), "--out", str(svg)], cwd=ROOT / "web", capture_output=True, text=True, env=env)
     if r.returncode:
         raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
     png = svg.with_suffix(".png")
@@ -151,7 +159,11 @@ def main(argv=None):
     ap.add_argument("--lines", nargs="*", default=[], help="rawi:page:line")
     ap.add_argument("--name", default="skip_overflow")
     ap.add_argument("--setting", action="append", default=[], help="name=JSON over the default fit")
+    ap.add_argument("--out", type=Path, help="output directory (default build/print_sheets/justify)")
     a = ap.parse_args(argv)
+    if a.out:
+        global OUT
+        OUT = a.out.resolve()
     settings = [tuple(s.split("=", 1)) for s in a.setting] or [("default", "{}")]
     if a.what == "pages":
         for p in a.pages:

@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { Shaper, MADINA } from "../src/shape.ts";
+import { DkHarfBuzz } from "../src/dkhb.ts";
 import type { PageView } from "../src/layout.ts";
 
 export const REPO = fileURLToPath(new URL("../../", import.meta.url));
@@ -23,8 +24,18 @@ export const VIEW_HOW = "export the page views with: PYTHONPATH=.:../mushaf ../m
 export function fontBytes(): Uint8Array {
   return readFileSync(need(FONT, FONT_HOW));
 }
-export function loadShaper(): Promise<Shaper> {
-  return Shaper.load(fontBytes(), MADINA);
+/** DigitalKhatt's own HarfBuzz build (a trial; build/print_sheets/justify/dk_hb/). */
+export const DK_HB_WASM = join(REPO, "sources/digitalkhatt/hbwasm-be4e771/hb.wasm");
+/** The shaper. TRIAL: with HB_ENGINE=dk in the environment, words are shaped by DigitalKhatt's hb.wasm (dkhb.ts);
+ *  without it (the default) by stock harfbuzzjs, exactly as before. */
+export async function loadShaper(): Promise<Shaper> {
+  const font = fontBytes();
+  if (process.env.HB_ENGINE === "dk") {
+    const engine = await DkHarfBuzz.load(readFileSync(need(DK_HB_WASM, "see tools/sources.tsv digitalkhatt-hb-wasm")), font);
+    return Shaper.load(font, MADINA, engine);
+  }
+  if (process.env.HB_ENGINE) throw new Error(`HB_ENGINE=${process.env.HB_ENGINE}: only "dk" (or unset)`);
+  return Shaper.load(font, MADINA);
 }
 export function loadView(rawi: string, page: number): PageView {
   const f = join(need(VIEWS, VIEW_HOW), `${rawi}_p${String(page).padStart(3, "0")}.json`);

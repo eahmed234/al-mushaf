@@ -13,6 +13,7 @@
  * The font's encoding quirks (code points the text uses that the font maps elsewhere) live in a `FontConfig`, not
  * in the page data.
  */
+import type { ShapeEngine } from "./dkhb.ts";
 
 /** Per-font configuration: the font's file name, its expected sha256 (optional) and its code-point remapping. */
 export interface FontConfig {
@@ -86,19 +87,23 @@ export class Shaper implements GlyphSource {
   private paths = new Map<number, string>();
   private commands = new Map<number, readonly PathCommand[]>();
   private bounds = new Map<number, Bounds>();
+  /** TRIAL (off unless given): another engine for `shapeWord` only (dkhb.ts, DigitalKhatt's own build). */
+  private engine?: ShapeEngine;
 
-  private constructor(hb: HB, bytes: Uint8Array, config: FontConfig) {
+  private constructor(hb: HB, bytes: Uint8Array, config: FontConfig, engine?: ShapeEngine) {
     this.hb = hb;
     this.config = config;
     const face = new hb.Face(new hb.Blob(bytes));
     this.font = new hb.Font(face);
     this.upem = face.upem;
-    this.hbVersion = hb.versionString();
+    this.engine = engine;
+    this.hbVersion = engine ? `${engine.version} (shaping; outlines ${hb.versionString()})` : hb.versionString();
   }
 
-  static async load(bytes: Uint8Array | ArrayBuffer, config: FontConfig = MADINA): Promise<Shaper> {
+  /** `engine`: a trial only; without it (the default) everything is stock harfbuzzjs. */
+  static async load(bytes: Uint8Array | ArrayBuffer, config: FontConfig = MADINA, engine?: ShapeEngine): Promise<Shaper> {
     const hb = await harfbuzz();
-    return new Shaper(hb, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), config);
+    return new Shaper(hb, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), config, engine);
   }
 
   /** The font's glyph for a code point (after the config's map), or undefined. */
@@ -120,6 +125,12 @@ export class Shaper implements GlyphSource {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });
+    if (this.engine) {
+      const glyphs = this.engine.shape(cps, features);
+      s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
+      this.shapes.set(key, s);
+      return s;
+    }
     const buf = new hb.Buffer();
     buf.addCodePoints(cps);
     buf.guessSegmentProperties();
