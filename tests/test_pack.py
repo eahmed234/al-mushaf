@@ -189,5 +189,31 @@ class Packs(unittest.TestCase):
             self.assertEqual(K.pack_form(v), pack["view"])
 
 
+def _surahs_on(p):
+    from render import lines as L
+    out = set()
+    for r in L.page_rows(p):
+        if r["type"] == "text":
+            out |= {int(r["first"].split(":")[0]), int(r["last"].split(":")[0])}
+    return out
+
+
+class Scope(unittest.TestCase):
+    """The packed pages follow the built farsh: every page with a word of sūrahs 1..last_surah(), and no other."""
+
+    def covers(self, pages, last):
+        want = [p for p in range(1, 605) if min(_surahs_on(p)) <= last]
+        self.assertEqual(pages, want, last)
+
+    def test_scope_is_every_page_of_the_built_surahs(self):
+        last = K.last_surah()
+        self.assertGreaterEqual(last, 17)   # farsh of 1-17 built (data/farsh_books)
+        self.covers(K.pages_in_scope(), last)
+
+    def test_a_scope_one_surah_short_is_caught(self):
+        with self.assertRaises(AssertionError):   # broken input: the 1-15 scope against the 1-17 data
+            self.covers(K.pages_in_scope(K.last_surah() - 2), K.last_surah())
+
+
 if __name__ == "__main__":
     unittest.main()

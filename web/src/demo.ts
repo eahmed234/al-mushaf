@@ -1,5 +1,5 @@
 /** The options preview: pick a rāwī and a page (or a sūrah), see it drawn, and switch every option the uṣūl or the
- *  farsh offer for that rāwī. Pages 1-267 come from the reading packs (src/pack.ts resolves any choice by lookup);
+ *  farsh offer for that rāwī. Pages 1-293 (sūrahs 1-17) come from the reading packs (src/pack.ts resolves any choice by lookup);
  *  later pages, for the ruwāt that have them, are default views only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";

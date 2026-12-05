@@ -1388,6 +1388,23 @@ No `--thaw`. An Opus agent ran the batch, Sonnet readers / writers / al-Budūr r
   (wafi 310, pending) wait on Eisa; al-Futūḥ v3 p306 fn 3 (17:44:12) not opened; `pipeline/out` wafi p293 rows 4-5
   still rejected by the validator (older); packs for pages of 16-17 not built.
 
+## Second thaw of 2026-12-04, and the upper half for sūrahs 16-17 (Eisa's approval)
+
+- **Thaw (9944965):** (1) a listed imālah entry's wujūh (its stop reading) reached the waṣl-before-a-sākin cases, and
+  listed-only words were never sorted into that case: `usul_tables.listed_wujuh` returns None for `imala_wasl_sakin`
+  and `_ra`, `api._occs` refines `imala_listed` (wafi 155-156; تراءا 26:61 kept, wafi 146). Marks in waṣl before a sākin
+  144 → 0 over 114 sūrahs × 20. (2) the word-list imālah verbs matched with the ṣilah's small wāw / yāʾ removed: وزاده
+  2:247:31, جاءه at six places (wafi 150-151). 309 slots changed, other 0 (`tools/thaw_diff.py --thaw 1204b`,
+  `build/thaw_1204b/`); KFGQPC 1-17 300,063 / 300,340, open 0; `tests/test_thaw_1204b.py`. Left open:
+  `khallad_sakt_al_waqf_unenforced`; listed-only imālah words get no rule at a stop (`usul_listed` 373 pairs).
+- **Upper half:** `render.pack` scope follows the built sūrahs (`last_surah()`); packs pages 1-293, 740 bundles; prove
+  16,922 cases, 1,574 refused, 0 failures; 3,157 views; `npm test` 74, typecheck clean; pause signs 0, bar overlaps
+  0 / 0. New farsh choices: Ibn Dhakwān 16:96:8, Ibn Wardān 17:69:13, Warsh 17:62:2. Nine sheets beside the prints
+  (`build/print_sheets/s16-17/`): farsh, khulf, sajdah and الرؤيا 17:60 agree; differences are the known classes
+  (margin notes, stop-form signs, engine gaps: tarqīq / taghlīẓ, idghām ṣaghīr across words, ikhfāʾ) and one new
+  observation: the prints' mid-verse line breaks differ from ours on pages 272, 273, 278, 282, 289, 293 (not checked
+  against KFGQPC per word). New open problem `ya_idafa_lalli_wrong_places` (a bar under ٱلۡأَعۡلَىٰ 16:60:9). Not deployed.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

@@ -697,13 +697,25 @@ def label_report() -> dict:
 
 # --- the build -----------------------------------------------------------------------------------
 
-def pages_in_scope() -> list[int]:
-    """Every page that holds a word of sūrahs 1-15 (data/layout/madinah15.json)."""
+def last_surah() -> int:
+    """The last sūrah of the run 1..n whose farsh is built (data/farsh_books/NNN.yaml, the engine's farsh)."""
+    n = 0
+    while (ROOT / "data" / "farsh_books" / f"{n + 1:03}.yaml").exists():
+        n += 1
+    return n
+
+
+def pages_in_scope(last: int | None = None) -> list[int]:
+    """Every page that holds a word of sūrahs 1..last (data/layout/madinah15.json; default `last_surah()`).
+
+    A page shared with the next sūrah is packed whole, its words of that sūrah read with no farsh built (page 267
+    held 16:1-6 while 1-15 were packed; page 293 holds 18:1-4)."""
     from . import lines as L
+    last = last_surah() if last is None else last
     out = []
     for p in range(1, 605):
         rows = [r for r in L.page_rows(p) if r["type"] == "text"]
-        if rows and int(rows[0]["first"].split(":")[0]) <= 15:
+        if rows and int(rows[0]["first"].split(":")[0]) <= last:
             out.append(p)
         elif out:
             break

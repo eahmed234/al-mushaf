@@ -57,9 +57,10 @@ Corrections to the usual picture:
 
 - `render.pack` does not read the exported views. It builds every page from the engine through `render.page.view`
   (`PageReader` in `render/pack.py`, which also uses the engine's private `Mushaf._prepare` and `Mushaf._texts`).
-- The browser draws from packs where they exist (pages 1-267, all twenty ruwāt). The exported views in
-  `build/page/` reach the site only for pages that have no pack: today pages 268-604 of Ḥafṣ, Warsh and al-Sūsī. Those
-  pages show the default reading only, with no options.
+- The browser draws from packs where they exist (pages 1-293, all twenty ruwāt). The exported views in
+  `build/page/` reach the site only for pages that have no pack: today pages 294-604 of Ḥafṣ, Warsh and al-Sūsī (and
+  any later page exported for another rāwī, e.g. for a print sheet). Those pages show the default reading only, with no
+  options.
 - The shape dump (`build/page/shape/`) is never published. It is the reference for the shaping parity test.
 
 ## 2. Commands
@@ -95,12 +96,15 @@ python3 tools/build_spine.py
 $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 # optional, used by the web tests: all 20 ruwāt on pages 1-49, about 50 s
 $PY -m render.page --pages 1-49 --all --shape-dump
+# all 20 ruwāt on the pages of the newest packed sūrahs (16-17), so the corpus checks read them: about 20 s
+$PY -m render.page --pages 268-293 --all --shape-dump
 
-# reading packs and catalogues: 20 ruwāt × pages 1-267, 680 bundles, about 4 min wall
-# (build/pack/build.json: 256 s; the log says about 3 min with --jobs 8). Incremental by input hash.
+# reading packs and catalogues: 20 ruwāt × pages 1-293, 740 bundles, about 4 min wall
+# (build/pack/build.json: 216 s for all 740 with --jobs 8). Incremental by input hash. The pages are
+# render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 8
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
-$PY -m render.pack prove            # optional: 16,908 random choices against the engine, about 160 s
+$PY -m render.pack prove            # optional: 16,922 random choices against the engine, about 150 s
 
 cd web
 npm ci
@@ -208,7 +212,8 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
   included: untouched.
 - **Check.** `node scripts/pause_collisions.ts [--word] [--list]` (`pauseCollisions`: every sign's ink box at least
   40 units from every other glyph's box), over every exported view: 2,717 pages, 20,680 signs; 3,335 within 40 units
-  on 1,795 pages with the sign in the word, 0 in the gap (the closest 60 units, on lines the fit squeezes).
+  on 1,795 pages with the sign in the word, 0 in the gap (the closest 60 units, on lines the fit squeezes). After
+  the 16-17 packs (3,157 views: all twenty on pages 268-293 too): 23,528 signs, 0 in the gap.
   DigitalKhatt's fit (sign in the word): 3,413. Sheets: `build/print_sheets/pause/` (print | before | after).
 - **Cost.** Ḥafṣ's 8,807 text lines: 2,331 scaled (was 2,002), mean scale 0.942 (was 0.944), 4,083 past the space
   cap (was 4,389).
@@ -228,9 +233,10 @@ colour, and its name (the catalogue's label) is in the legend, the word card and
   headless `npm run render` and the canvas painter draw the cells.
 - **Check.** `node scripts/mark_overlaps.ts` (`src/marks_check.ts` `markOverlaps`: a label under a word over another
   label, a bar or a glyph's ink; legend entries over each other; bars of different words on one level closer than
-  `BAR_GAP` 6 px; a bar over a glyph's ink, by outline). All twenty ruwāt, pages 1-267 (5,340 pages), the default
-  choice and a worst case per rāwī (every offered key at a non-default wajh, kept while no constraint breaks: 242
-  keys in all): before 3,384 (default) and 5,290 (worst), after 0 and 0. Sheets: `build/print_sheets/bars/`.
+  `BAR_GAP` 6 px; a bar over a glyph's ink, by outline). All twenty ruwāt, every pack page, the default
+  choice and a worst case per rāwī (every offered key at a non-default wajh, kept while no constraint breaks). Pages
+  1-267 (5,340 pages, 242 keys): before 3,384 (default) and 5,290 (worst), after 0 and 0; pages 1-293 (5,860 pages,
+  250 keys): 0 and 0. Sheets: `build/print_sheets/bars/`.
 
 **Colours.** A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the
 farsh colour (a rule's colour wins where both fall). A coloured letter also colours its entry stroke: in DigitalKhatt
@@ -345,7 +351,8 @@ single switch of another key. `fill` then reads every allowed combination of a w
 (4096). That a word depends on nothing else is tested, not derived: `prove` draws random multi-key choices (20 per
 page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
 the engine and checks `violated` against `mushaf_data.constraints.allowed`. Last result
-(`build/pack/proof.json`): 16,908 cases, 1,732 refused, 0 failures.
+(`build/pack/proof.json`, pages 1-293, 2026-12-04): 16,922 cases, 1,574 refused (all Warsh's), 0 failures. The
+refused count follows which pages the spread samples: the same data over pages 1-267 gives 16,908 / 1,764 / 0.
 
 **Vectors** are for another resolver (`web/test/pack.test.ts` runs `pack.ts` against all of them, with no tolerance).
 Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`,
@@ -495,7 +502,7 @@ Below 960 px the panel becomes a bottom sheet.
 
 | Item | State |
 | --- | --- |
-| Pack coverage | Pages 1-267 (every page holding a word of sūrahs 1-15, `pages_in_scope`), all twenty ruwāt. Pages 268-604: default views of Ḥafṣ, Warsh and al-Sūsī only, no options. The other seventeen ruwāt end at 267 |
+| Pack coverage | Pages 1-293 (every page holding a word of sūrahs 1-17, `pages_in_scope`), all twenty ruwāt. A page shared with the next sūrah is packed whole, its words of that sūrah read with no farsh built (page 293: 18:1-4). Pages 294-604: default views of Ḥafṣ, Warsh and al-Sūsī only, no options. The other seventeen ruwāt end at 293 |
 | Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
 | Margin | ḥizb and juzʾ names not drawn (no source on disk); only the rukūʿ margin exists |
 | Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |
