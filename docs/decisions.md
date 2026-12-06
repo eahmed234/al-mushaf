@@ -176,7 +176,7 @@ Places (Eisa):
 - Settled from al-Budūr (2026-12-02; data follows the books): 8:11 وينزل Yaʿqūb takhfīf (budur 129); 9:107 والذين
   Abū Jaʿfar without the wāw (budur 139); رءوف 2:143, 2:207, 9:117, 9:128 Yaʿqūb qaṣr (budur 42).
 - 10:94 فسأل: Khalaf al-ʿĀshir's naql in the imperative of السؤال after wāw or fāʾ is a general farsh rule
-  (idah 120-121; budur 151): `EXTRA` rows in `pipeline/farsh_books.py`.
+  (idah 120-121; budur 151): `EXTRA` rows (`pipeline/out/farsh/extra.yaml`).
 - 15:49:3 أنّي (audited thaw with Eisa's approval, 2026-12-03): fatḥ for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī,
   al-Sūsī, Ibn Wardān, Ibn Jammāz (wafi 185-187, idah 161-168).
 - **The yāʾ of tanbīh (and the hāʾ of tanbīh) is munfaṣil only** (Eisa, 2026-12-04; wafi 73 «يا أيها» its example of

@@ -85,6 +85,8 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   now takes the noun only, as idah 209's (`farsh_fixes.UKUL`). 004's hand comment at 4:34:21 is `farsh_fixes.NOTES`.
   `python3 -m pipeline.farsh_books stale` (and a batch's first half) lists built sūrahs whose file combine no longer
   makes: 1-17 none. `data/farsh_books` is never edited by hand.
+- **Book quotes:** `farsh_fixes.py` has none (2026-12-05: `EXTRA`'s rows in `pipeline/out/farsh/extra.yaml`, comments
+  paraphrased with cites). About 577 quoted Arabic phrases of 3+ words remain elsewhere in the repo (open; some frozen).
 - Rendering loose ends closed 2026-12-05 (audited, not deployed): the stale `mark_on_waqf_form` note removed; a rāwī's
   verse that runs over the page is read in waṣl (`render/page.py page_span`; 26 crossing pages, 2 word texts change,
   al-Sūsī 24:36:14 / 24:37:1, as his print's p355 opens); place keys show the rāwī's verse with Ḥafṣ's beside it;

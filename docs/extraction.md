@@ -121,7 +121,7 @@ the session starts; the command tells you which pages lack rows and which cases 
    | `PINS` | a row whose words fit more than one place: (book, page, keys) → the slots, from the quote |
    | `FORMS` | a general row whose word takes forms the row's words cannot list: (book, page, key[, sūrah]) → a regex |
    | `UNPIN` | places a row's words fit that its page excludes: (book, page, key) → slots removed |
-   | `EXTRA` | farsh an uṣūl chapter states and the farsh chapters do not repeat: whole rows, with book and page |
+   | `EXTRA` | farsh an uṣūl chapter states and the farsh chapters do not repeat: whole rows with their quotes, so kept in the private rows repo (`pipeline/out/farsh/extra.yaml`, a comment above each row) and loaded here |
    | `NOTES` | a remark the built file shows above a place's entry: first slot → lines |
 
    These are farsh files and are not frozen. `pipeline/anchor.py`'s own pins (for the uṣūl tables' listed words) are.
@@ -280,7 +280,7 @@ current work).
 | --- | --- | --- |
 | `batch.py` | one farsh batch, both halves, guards and freeze; `build/batch_<label>.md` | live |
 | `farsh_books.py` | farsh rows → places → `data/farsh_books/`; `validate`, `combine`, `compare` | live |
-| `farsh_fixes.py` | the hand fixes `farsh_books` applies, each read on its page: `PINS`, `FORMS`, `UNPIN`, `EXTRA` | live (data) |
+| `farsh_fixes.py` | the hand fixes `farsh_books` applies, each read on its page: `PINS`, `FORMS`, `UNPIN`, `NOTES`, and `EXTRA` loaded from `pipeline/out/farsh/extra.yaml` | live (data) |
 | `farsh_class.py` | `CHAPTERS` (farsh chapter pages per sūrah, read by `batch` and `gate`); its CLI classes places of `data/farsh/` as rule or farsh (`--write`) | live (`CHAPTERS`); CLI legacy |
 | `farsh_text.py` | option text: `pack`, `fill`, `validate`, `build`, `measure` → `data/farsh_text/` | live |
 | `farsh_ops.py` | single-change rules for option text; `TRUSTED` is used by `farsh_text fill`; `measure` | live |

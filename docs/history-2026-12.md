@@ -1526,8 +1526,14 @@ Eisa asked for the repo to suit a human engineer's workflow; seven changes from 
   reached the verb أَكَلَ; the page's examples (6:141, 13:4, 34:16) are the noun, so it now takes idah 209's noun-only
   form (`farsh_fixes.UKUL`). The comment is `farsh_fixes.NOTES`, written above the entry. `python3 -m
   pipeline.farsh_books stale` lists built sūrahs whose file combine no longer makes (1-17: none; 5 min); a batch's first
-  half runs it on the other built sūrahs; `tests/test_farsh_rebuild.py` plants a hand edit and the form's removal. Also open: `pipeline/farsh_fixes.py` (as `farsh_books.py` before it) holds 53 short Arabic
-  quotes in `EXTRA` and 43 «…» quotes in comments, against the rule that book text stays out of this repo.
+  half runs it on the other built sūrahs; `tests/test_farsh_rebuild.py` plants a hand edit and the form's removal.
+- **Book text out of `farsh_fixes.py` (Eisa, «fix those two»):** `EXTRA`'s 65 rows, each with its page's quote,
+  moved whole to the private rows repo (`pipeline/out/farsh/extra.yaml`, a comment above each row) and loaded from
+  there: `combine` reads the quotes (rows sharing a quote are paired, rows ordered on their page), so they could not
+  simply be dropped. The 93 quoted comments are English with their page cites. Proof: every table equal to HEAD's
+  (`EXTRA` loaded from the file included), `farsh_books stale` 1-17 none. Still in the public repo: about 577 quoted
+  Arabic phrases of three words or more elsewhere (prompts, `pipeline/anchor.py`, `data/usul`, the history files, …),
+  and everything already pushed stays in git history. The subagent worktree of the cleanup removed.
 
 ## Waits on Eisa
 
