@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[render]"
+      # KFGQPC's texts and fonts and DigitalKhatt (sha256-checked, see tools/sources.tsv); cached until the list changes
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python -I tools/fetch_sources.py
+      - run: python tools/build_spine.py
+      # books/ and ../mushaf are not here: the tests that need them skip (tests/needs.py)
+      - run: python tools/test.py -j 4
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      # npm test needs the page views and packs (build/, ~10 min of Python): run it locally, docs/checks.md §1
