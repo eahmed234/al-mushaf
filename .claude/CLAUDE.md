@@ -27,3 +27,5 @@ reasons behind a decision.
 - A `web/` change: `npm test` and `npm run typecheck` in `web/`.
 - Update `STATUS.md` by replacing lines, not appending. Fix any doc your change made wrong.
 - Leave commits to the orchestrating session unless told otherwise.
+- **Commit messages**: a subject of at most 72 characters saying what changed ("Farsh of sūrahs 18-19"), a blank
+  line, then the details (pages, counts, proofs) in the body. `git log --oneline` must stay readable.

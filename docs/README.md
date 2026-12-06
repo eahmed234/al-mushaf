@@ -41,3 +41,4 @@ The numbered files stay where they are because code comments cite them by path.
 - A reference doc describes how things are. If a change makes one wrong, fix the doc in the same
   commit.
 - No book text here either: cite the page.
+- Commit messages: a short subject (72 characters at most), then the details in the body.
