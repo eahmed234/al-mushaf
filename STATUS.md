@@ -14,12 +14,12 @@ Numbers are as recorded in the log; none was re-run for this file.
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | sūrahs 1-17 (`data/farsh_books/001-017.yaml`, `data/farsh_text`) | 2026-12-04 (batch 5, 414c561) | `ls data/farsh_books` |
-| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2; second thaw of 2026-12-04 (imālah before a sākin, imālah verbs under a ṣilah) committed 9944965; thaw of 2026-12-05 (Eisa's rulings: لعلي, Khallād's stop, 41:50, 4:34, the rasm's open slots) not yet committed; third thaw of 2026-12-05 (the five usul_problems: listed entries read, no munfaṣil on an opened yāʾ, جاء آل, آلآن, the mutaqārib label; `build/thaw_1205c/diff.md`, other 0) not yet committed | 2026-12-05 | `python3 -m pipeline.usul_freeze` |
+| Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2; second thaw of 2026-12-04 (imālah before a sākin, imālah verbs under a ṣilah) committed 9944965; thaw of 2026-12-05 (Eisa's rulings: لعلي, Khallād's stop, 41:50, 4:34, the rasm's open slots) committed 53107d1 (9:19 on the rasm 4014d21); third thaw of 2026-12-05 (the five usul_problems: listed entries read, no munfaṣil on an opened yāʾ, جاء آل, آلآن, the mutaqārib label; `build/thaw_1205c/diff.md`, other 0) committed edc288b | 2026-12-05 | `python3 -m pipeline.usul_freeze` |
 | KFGQPC, 1-17 | 300,064 / 300,340 words agree, open 0 (+1: Qunbul 10:16:8); unchanged by the third thaw (Warsh 28: open 11 → 10, رِدٗا 28:34) | 2026-12-05 (after the third thaw of 2026-12-05) | `python3 -m checks.api --surah $(seq 1 17)` |
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
 | Listed entries | 319 open pairs in 34 entries (was 373 in 44), all documented in `usul_listed_open_after_thaw` | 2026-12-05 (third thaw) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 507 OK (51 modules); web `npm test` 88, typecheck clean; mark overlaps 0, pause collisions 0; `render.pack prove` 16,914 cases, 0 failures | 2026-12-05 (third thaw) | `python3 tools/test.py` |
+| Tests | 520 OK (56 modules); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
 | Uṣūl problems | 2 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 5 fixed by the thaw of 2026-12-05 and 5 by the third thaw | 2026-12-05 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -59,12 +59,12 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   before a waṣl, Ruways' fifteen dropped-yāʾ places), the same bare-mīm cause fixed for Ḥamzah's three words (wafi 51; its own entry and `build/thaw_1204/hamzah.md`), and his dual عليهما back to kasr (`ha_jam_hamzah_dual`, fixed); the
   yāʾ / hāʾ of tanbīh munfaṣil only. Before / after of every rāwī over 114 sūrahs: `build/thaw_1204/diff.md` (other 0).
   Log: "Thaw of 2026-12-04".
-- **Third thaw of 2026-12-05** (Eisa's «fix all»; not committed, for the orchestrator's audit): the five open usul_problems
+- **Third thaw of 2026-12-05** (Eisa's «fix all»; committed edc288b, audited): the five open usul_problems
   fixed: imālah listed entries read for any rāwī they tilt (six anchor pins; Ibn Dhakwān's المحراب، عمران، الإكرام, al-Dūrī's
   أنصاري، الجوار, تترا), `naql_listed` (ملء 3:91, ردءا 28:34), no munfaṣil on an opened yāʾ al-iḍāfah (998 pairs), جاء آل's badal
   only on the tas-hīl (wafi 94), آلآن's lām its own key with budur 147's combinations, the mutaqārib label. `build/thaw_1205c/diff.md`
   (other 0); log: "Third thaw of 2026-12-05". Left: Abū Jaʿfar's ردا in waṣl (idah 119), the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
-- **Thaw of 2026-12-05** (Eisa's approval and rulings; not committed, for the orchestrator's audit): لعلي's 21 wrong places,
+- **Thaw of 2026-12-05** (Eisa's approval and rulings; committed 53107d1, audited): لعلي's 21 wrong places,
   Khallād's stop (no sakt and no stop form: naql by itself; explicit taḥqīq refused; engine, packs and web), al-Sūsī
   41:50:6-7 and `checks.mudgham`'s `no_pair`, the profile cites, the guard's file name, 41:50:19, 4:34:21 rafʿ for
   Yaʿqūb's and Khalaf's ruwāt, the rasm's open slots (سراط, 5:89, 10:16, 8:42), and Ibn Wardān's 9:19 on the rasm with the round zero (the
@@ -72,14 +72,24 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   slot of 114 sūrahs × 20 under its item, other 0. Log: "Thaw of 2026-12-05".
 - **Second thaw of 2026-12-04** (9944965, audited): no imālah / taqlīl on an alif before a sākin in waṣl, listed words
   too (wafi 155-156; 169 slots); وزاده 2:247 and جاءه ×6 found under the ṣilah (wafi 150-151). `build/thaw_1204b/diff.md` (other 0).
-- Found while writing the docs (2026-12-04): the profile cites and the guard's file name are fixed (thaw of
-  2026-12-05); `render/slice.py` and `render/layout.py` are off the live path but make the reference files two
-  cross-checks read (`build/render_slice/`), so they stay.
+- **The repo for a human engineer** (Eisa's «do all 7», 2026-12-05; not committed): `pyproject.toml` and the repo's
+  own `.venv`; CI (`.github/workflows/ci.yml`); short commit subjects (CLAUDE.md); `data/usul` edited directly (unify
+  scripts, drafts and prompt retired; `python3 -m pipeline.anchor --write`); the farsh hand fixes in
+  `pipeline/farsh_fixes.py` (sūrahs 1-17 rebuild identically); dead code deleted (`render/slice.py`, the old sheets,
+  the crosscheck) and the old renderer's reference outputs in `tests/fixtures/old_renderer/`; `usul.py`'s `_detect` /
+  `_step` split into one function per category; the thaw tests named by behaviour (`tests/test_imala.py`, …);
+  `tools/thaw_diff.py` generic (`--tables`, `--slots`); `render/` on the public `Mushaf.prepare`, `farsh_texts`,
+  `stop_word`. Proof: `tools/golden.py` identical over 114 sūrahs × 20 and every check (guard 1 differs only in
+  naming the farsh drift below as its cause); packs identical but for their input hash. Log: "The repo for a human engineer".
+- **Farsh drift fixed (2026-12-05):** a rebuild of sūrah 5 gave wafi 224's الأكل row the verb أَكَلَ 5:3:17; the row
+  now takes the noun only, as idah 209's (`farsh_fixes.UKUL`). 004's hand comment at 4:34:21 is `farsh_fixes.NOTES`.
+  `python3 -m pipeline.farsh_books stale` (and a batch's first half) lists built sūrahs whose file combine no longer
+  makes: 1-17 none. `data/farsh_books` is never edited by hand.
 - Rendering loose ends closed 2026-12-05 (audited, not deployed): the stale `mark_on_waqf_form` note removed; a rāwī's
   verse that runs over the page is read in waṣl (`render/page.py page_span`; 26 crossing pages, 2 word texts change,
   al-Sūsī 24:36:14 / 24:37:1, as his print's p355 opens); place keys show the rāwī's verse with Ḥafṣ's beside it;
   `farsh_feature` labelled in `web/src/labels.ts`; the font's OFL 1.1 notice published beside it
-  (`hb-madina.otf.LICENSE.txt`). `render/slice.py` still shows Ḥafṣ's verse (off the live path).
+  (`hb-madina.otf.LICENSE.txt`).
 - **Prepared for Eisa 2026-12-05:** `build/eisa_questions/questions.md` (27 of the reading items settled from the
   pages and prints, 7 questions left, `settled.md` lists the data changes implied); his rulings of that day are in
   `docs/decisions.md`; `build/thaw_1205/proposal.md` applied in the thaw above.

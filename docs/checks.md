@@ -38,7 +38,7 @@ Anything under `data/`, `sources/` or `tools/`, a test helper, or a Python file 
 | `needs.books` | `books/budur.txt` | `python3 -I tools/fetch_books.py` | tests that read book pages skip (coverage, placement, al-Budūr lookups …) |
 | `needs.futuh` | the spine and al-Futūḥ's rows `../mushaf/out/vol1.jsonl` … `vol6.jsonl` | the sibling repo `../mushaf`, `./rebuild.sh` there | al-Futūḥ tests skip (`test_futuh*`, footnote pilot, waqf) |
 
-`tests/test_page.py`'s glyph tests also skip without `../mushaf/.venv` (uharfbuzz, pymupdf). A run with skips is not a
+`tests/test_page.py`'s glyph tests also skip without the render extras (uharfbuzz, pymupdf; §5). A run with skips is not a
 full run: say so when you report it.
 
 ### The planted-error twin
@@ -57,15 +57,14 @@ cd web && npm test          # node --test test/ (the client: layout, justificati
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-Some web tests skip when a measured file is missing (for example `layout.test.ts` without
-`build/render_slice/measures_p019.json`, written by `render.slice`). The Node version needed to run `.ts` tests directly is not verified here.
+The web tests read the page views and packs under `build/`: build them first (§5). The Node version needed to run `.ts` tests directly is not verified here.
 
 ## 2. The checks
 
 Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
 subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
 "Inputs" beyond `data/` and the code: `S` = `sources/` (spine, KFGQPC), `B` = `books/`, `M` = `../mushaf` (al-Futūḥ's
-rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
+rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
 ### `checks/`
 
@@ -94,7 +93,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
 | `python3 -m checks.futuh.learn [--upto A] [--show]` | profiles learned from rows (the spike's first approach). Docstring says `checks.profile`: stale | M | legacy (library of `readings`) |
 | `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy (library of `readings`) |
 | `checks/sheets/review_profiles.py` | the profile review sheet; its template and page images are reused by the `pipeline/` sheets | M, E2 | live library; CLIs legacy |
-| `checks/sheets/render.py` | a small HarfBuzz preview renderer | E2 | live library (`render/page.py`, `render/slice.py`, `tests/test_page.py`) |
+| `checks/sheets/render.py` | a small HarfBuzz preview renderer | E2 | live library (`render/page.py`, `tests/test_page.py`) |
 
 ### Checks outside `checks/`
 
@@ -106,6 +105,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the second environment (section 5).
 | `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | gate |
 | `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups, the letter a reading names carries its mark (`pipeline/farsh_marks.py`), the rasm kept (`pipeline/farsh_rasm.py`) | O | gate |
 | `python3 -m pipeline.farsh_books validate DIR` | rows: quote on the page, known ruwāt, fields | B, O | gate |
+| `python3 -m pipeline.farsh_books stale [N]` | each built `data/farsh_books` file is what `combine` makes from today's rows and fixes (a hand edit or an unrebuilt change is caught); exit 1 on any; about 5 minutes for 1-17 | S, O | gate (`batch`'s first half, the other built sūrahs) |
 | `python3 -m mushaf_data.occurrences` | al-Budūr's imālah lists against the detectors | S, B | occasional |
 | `python3 -m mushaf_data.profiles` | the profile table, expanded and validated | — | occasional |
 | `python3 -m render.ruku check` | the committed rukūʿ data against the print's own counts and numbering | S | occasional |
@@ -131,7 +131,7 @@ A difference a check finds is **open** until someone reads it on its page and de
 
 | Finding | Goes to |
 | --- | --- |
-| an error in a farsh row or text | a fix in `pipeline/out/` or the `farsh_books.py` tables, rebuilt (extraction.md §2) |
+| an error in a farsh row or text | a fix in `pipeline/out/` or the `pipeline/farsh_fixes.py` tables, rebuilt (extraction.md §2) |
 | an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); fixed only in an audited thaw (extraction.md §3) |
 | not an error: the print's convention, or a limit of the check | an entry in an explained register, with a cite and a reason |
 
@@ -157,7 +157,7 @@ Rules:
 | Change | Run | Also |
 | --- | --- | --- |
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
-| Farsh data (`data/farsh_books`, `data/farsh_text`, rows, `farsh_books.py` tables) | the batch's half that covers it (`pipeline.batch --surah … [--after]`), then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah |
+| Farsh data (`data/farsh_books`, `data/farsh_text`, rows, `farsh_fixes.py` tables) | the batch's half that covers it (`pipeline.batch --surah … [--after]`), then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
 | Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
 | Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
@@ -166,27 +166,29 @@ Rules:
 
 A run cut short, or with skips from missing inputs, is reported as such, with what did not run.
 
-## 5. The second environment
+## 5. The render extras
 
-Plain `python3` (3.12, PyYAML) runs the engine, the tests and almost every check. Some commands need packages that
-live in the sibling extractor's virtualenv, `../mushaf/.venv` (pymupdf for PDF pages, uharfbuzz for shaping, Pillow
-for images), and some import modules from `../mushaf` itself. Run those as:
+Plain `python3` with PyYAML runs the engine, the tests and almost every check. Commands that shape text or read PDFs
+need the `render` extras of `pyproject.toml` (uharfbuzz, pymupdf, fontTools, numpy, Pillow), installed in the repo's
+own virtualenv:
 
 ```bash
-PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m <module> …
+python3 -m venv .venv
+.venv/bin/pip install -e ".[render]"
+.venv/bin/python -m <module> …        # from the repo root
 ```
 
-`.` puts this repo on the path; `../mushaf` makes al-Futūḥ's reader lexicon importable.
+The al-Futūḥ checks (`checks/futuh`, optional) also import al-Futūḥ's reader lexicon from the sibling repo
+`../mushaf`; they put it on the path themselves and skip when it is absent.
 
 | Command | Why |
 | --- | --- |
-| `pipeline.sheet`, `pipeline.rules_sheet`, `pipeline.unified_sheet`, `pipeline.farsh_text_sheet` | page images (pymupdf) beside the rows |
+| `pipeline.farsh_text_sheet` | page images (pymupdf) beside the rows |
 | `pipeline.ruku13_prep`, `pipeline.ruku13_sheet` | scan images (Pillow) |
 | `checks.sheets.review_profiles`, `checks.sheets.render` | pymupdf and uharfbuzz |
 | `tools/book.py SLUG --pdf PAGE OUT.png` | pymupdf |
-| `render.page … --shape-dump`, `render.slice`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
-| `tools/print_sheet.py` | pymupdf (run it as `../mushaf/.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
-| `render.pack build` / `prove` / `vectors` | its docstring runs it in this environment; which package it needs is not verified |
+| `render.page … --shape-dump`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
+| `tools/print_sheet.py` | pymupdf (run it as `.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
 | `tests/test_page.py` glyph tests | skip unless the environment is there |
 
 The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
@@ -199,10 +201,10 @@ thing a render is checked against by eye. Each is the Madinah 15-line page with 
 coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the qāriʾ's uṣūl.
 
 ```bash
-../mushaf/.venv/bin/python -I tools/print_sheet.py warsh 3 19      # build/print_sheets/warsh_p003.png, …_p019.png
-../mushaf/.venv/bin/python -I tools/print_sheet.py rawh 5 --suffix before   # keep a sheet from before a change
-../mushaf/.venv/bin/python -I tools/print_sheet.py --key yaqub      # build/print_sheets/key/: the pages after 604
-../mushaf/.venv/bin/python -I tools/print_sheet.py --offsets        # the foot's page number at pages 1, 302, 604 of every book
+.venv/bin/python -I tools/print_sheet.py warsh 3 19      # build/print_sheets/warsh_p003.png, …_p019.png
+.venv/bin/python -I tools/print_sheet.py rawh 5 --suffix before   # keep a sheet from before a change
+.venv/bin/python -I tools/print_sheet.py --key yaqub      # build/print_sheets/key/: the pages after 604
+.venv/bin/python -I tools/print_sheet.py --offsets        # the foot's page number at pages 1, 302, 604 of every book
 ```
 
 A sheet is the print's page (left) beside ours (right, `npm run render --png`, justified, marks on). A missing view is

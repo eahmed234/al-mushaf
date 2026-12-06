@@ -291,6 +291,18 @@ Everything stored about one word, for debugging and review:
 
 `explain` reads the whole āyah for each of the twenty, so it costs twenty `read` calls.
 
+### For renderers: `prepare`, `farsh_texts`, `stop_word`
+
+`render/pack.py` precomputes every choice of a page, so it needs what `read` works from rather than one reading.
+
+| Method | Returns |
+| --- | --- |
+| `prepare(rawi, ref, stop=None, choice=None) -> Prepared` | the first half of `read`, which a choice reaches only through its `farsh:` keys: a named tuple `(slots, words, stop, sub, farsh, occs, avail)`: the span's slots and words, the stop slot, the farsh texts (`sub`), each slot's farsh entries, the rule occurrences, and each choice's wujūh |
+| `farsh_texts(rawi, slot) -> dict[str, list[str]]` | the rāwī's farsh readings at the slot: each text (a `farsh:<slot>` choice value) → the options it realises |
+| `stop_word(rawi, ref, stop=None) -> str \| None` | the span's stop word as the default reading reads it, before its waqf form; `None` where there is no waqf form to choose (not a rāwī of the waqf chapter, no stop, a farsh word with no text) |
+
+`tests/test_api.py PublicFirstHalf` checks that `prepare` is exactly `read`'s first half.
+
 ### Module-level helpers
 
 | Name | Meaning |
@@ -363,8 +375,8 @@ There are no flags for `choice`, `stop`, `options` or `marks`; use Python for th
 
 ## Known limits
 
-- **Farsh exists for sūrahs 1–15 only** (`data/farsh_books/` and `data/farsh_text/` hold
-  `001.yaml`–`015.yaml`; `data/farsh/`, al-Budūr's, `001`–`007`). Elsewhere there is no error and no
+- **Farsh exists for sūrahs 1–17 only** (`data/farsh_books/` and `data/farsh_text/` hold
+  `001.yaml`–`017.yaml`; `data/farsh/`, al-Budūr's, `001`–`007`). Elsewhere there is no error and no
   warning: every rāwī reads Ḥafṣ's words with his uṣūl applied, `Word.farsh` is `[]`, `source` is
   `"hafs"`. Such output is wrong wherever a farsh difference exists.
 - **`farsh="budur"`** gives no written text: every non-muṣḥaf farsh word comes back `text=None`.
@@ -374,9 +386,8 @@ There are no flags for `choice`, `stop`, `options` or `marks`; use Python for th
 - **`stop=None`** with a span whose last āyah ends on a slot that is empty for the rāwī: the code
   compares the last slot read with the next Ḥafṣ word, so it may read waṣl there. Not verified
   whether any such slot exists.
-- **Private use.** `render/pack.py` calls `Mushaf._prepare` and `Mushaf._texts`, and `checks/api.py`
-  temporarily replaces `Mushaf._occs` and `Mushaf.read` on an instance; changes to those private
-  methods affect them.
+- **Private use.** `checks/api.py` temporarily replaces `Mushaf._occs` and `Mushaf.read` on an
+  instance; changes to those private methods affect it. `render/` uses only the public methods.
 
 ## The uṣūl freeze
 

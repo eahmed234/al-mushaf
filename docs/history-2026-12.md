@@ -1490,6 +1490,45 @@ Each page re-read for this thaw (wafi 53, 74, 76-77, 94, 109, 145, 152-157; idah
 - **Proof:** `tools/thaw_diff.py --thaw 1205c` (`build/thaw_1205c/diff.md`), 114 sūrahs × 20, other 0. Tests:
   `tests/test_thaw_1205c.py` (14, all fail on 27360a5). Numbers in `build/thaw_1205c/` and STATUS. Not committed.
 
+## The repo for a human engineer (Eisa, 2026-12-05, «do all 7»)
+
+Eisa asked for the repo to suit a human engineer's workflow; seven changes from the review of that day, no reading changed.
+
+- **Packaging:** `pyproject.toml` (PyYAML; extras `render`: uharfbuzz 0.57.0, fonttools, pymupdf <2, numpy, Pillow) and
+  the repo's own `.venv`; 26 files no longer point at `../mushaf/.venv`. **CI:** `.github/workflows/ci.yml` fetches
+  `sources/`, builds the spine and runs `tools/test.py -j 4` (tests needing `books/` skip), and typechecks `web/`.
+  **Commit subjects:** 72 characters at most, details in the body (CLAUDE.md, docs/README.md).
+- **`data/usul` is the source:** the unify scripts, `pipeline/unified/`, `open_sort.yaml` and `prompt_unify.md` retired
+  (`unify_merge` was first shown to rebuild `data/usul` byte for byte); `python3 -m pipeline.anchor --write` recomputes
+  listed places and rewrites nothing on the committed tables (`tests/test_anchor_write.py`, with a planted lost place).
+  The farsh hand fixes (`PINS`, `FORMS`, `UNPIN`, `EXTRA`) moved to `pipeline/farsh_fixes.py`; sūrahs 1-17 combine as
+  before (004 and 005 built the same by HEAD's code).
+- **Legacy deleted:** `render/slice.py`, `pipeline/sheet.py`, `rules_sheet.py`, `unified_sheet.py`,
+  `crosscheck_budur.py`, `categories_proposal.yaml`; the old renderer's reference outputs committed as
+  `tests/fixtures/old_renderer/` (numbers only), so `test_lines` and `layout.test.ts` no longer skip.
+- **`usul.py`:** `_detect` (248 lines) and `_step` (253) split into 33 detectors and 32 transforms, each its own
+  function, run from `_DETECTORS` and `_TRANSFORMS` in the old order (largest function now 49 lines).
+- **Thaws:** the eight dated `tests/test_thaw_*.py` regrouped by behaviour into ten modules (`test_sakt`,
+  `test_ha_mim_jam`, `test_munfasil`, `test_imala`, `test_listed_entries`, `test_badal`, `test_idgham_kabir`,
+  `test_ya_idafa`, `test_farsh_rulings`, `test_api_choices`; the same 57 tests); `tools/thaw_diff.py` labels each
+  change itself and takes the thaw's `--tables` and `--slots` (the third thaw's snapshots: 10,168 slots, other 0, as
+  recorded; `tests/test_thaw_diff.py` with planted changes outside the thaw). `render/` uses the public
+  `Mushaf.prepare`, `farsh_texts`, `stop_word` (docs/api.md).
+- **Proof:** `tools/golden.py` before (a clean copy of 2dc345e with the same data and rows) and after: every rāwī's 114
+  sūrahs, `checks.api` 1-114, `usul_debt`, `usul_listed`, counts, farsh 12-13, guard 3 and the footnotes identical;
+  guard 1 the same six changed words, named in the after as caused by `data/farsh_books/005.yaml` (the drift below), not
+  by any changed engine file. The subagent's own run: the same, plus 1,560 random-choice `apply` runs on sūrahs 1-3 with
+  identical text and the same order of `choice.get` calls. Packs rebuilt: 741 bundles identical but for the input hash,
+  the 20 catalogues but for the method's name in a cite. Tests 515 OK (55 modules), web 88 OK (none skipped), typecheck clean.
+- **Found and fixed:** `combine 4` and `combine 5` no longer rebuilt the committed files (HEAD's code built the same):
+  004 lost its hand comment at 4:34:21, 005 gained أكل 5:3:17, which `tests/test_pipeline.py` calls planted (idah 209).
+  The rebuild of 1-17 that checked the `farsh_fixes` move showed it. Cause: wafi 224's row on الأكل had no form, so it
+  reached the verb أَكَلَ; the page's examples (6:141, 13:4, 34:16) are the noun, so it now takes idah 209's noun-only
+  form (`farsh_fixes.UKUL`). The comment is `farsh_fixes.NOTES`, written above the entry. `python3 -m
+  pipeline.farsh_books stale` lists built sūrahs whose file combine no longer makes (1-17: none; 5 min); a batch's first
+  half runs it on the other built sūrahs; `tests/test_farsh_rebuild.py` plants a hand edit and the form's removal. Also open: `pipeline/farsh_fixes.py` (as `farsh_books.py` before it) holds 53 short Arabic
+  quotes in `EXTRA` and 43 «…» quotes in comments, against the rule that book text stays out of this repo.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

@@ -15,14 +15,20 @@ Three things live here:
 ## Where it stands
 
 Uṣūl (the general rules) cover the whole Qurʾān for all twenty ruwāt. Farsh (the word-by-word
-differences) is built for sūrahs 1-15 so far, a few sūrahs per batch. The web demo shows pages
-1-267 (sūrahs 1-15) with options for all twenty ruwāt, and all 604 pages in the default reading of
+differences) is built for sūrahs 1-17 so far, a few sūrahs per batch. The web demo shows pages
+1-293 (sūrahs 1-17) with options for all twenty ruwāt, and all 604 pages in the default reading of
 Ḥafṣ, Warsh and al-Sūsī. The day-to-day state, open questions and next steps are in
 [STATUS.md](STATUS.md).
 
 ## Quick start
 
-Python 3.12 or later with PyYAML; Node 22 or later for `web/`.
+Python 3.12 or later; Node 22 or later for `web/`.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[render]"   # PyYAML, plus HarfBuzz and PyMuPDF for rendering
+```
+
+The commands below run with `.venv/bin/python` (or with the venv activated) from the repo root.
 
 ```bash
 python3 -I tools/fetch_sources.py   # KFGQPC texts and fonts, DigitalKhatt → sources/ (sha256-checked)

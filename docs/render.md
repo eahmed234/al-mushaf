@@ -56,7 +56,7 @@ browser: web/src/demo.ts
 Corrections to the usual picture:
 
 - `render.pack` does not read the exported views. It builds every page from the engine through `render.page.view`
-  (`PageReader` in `render/pack.py`, which also uses the engine's private `Mushaf._prepare` and `Mushaf._texts`).
+  (`PageReader` in `render/pack.py`, which also uses the engine's `Mushaf.prepare`, `farsh_texts` and `stop_word`).
 - The browser draws from packs where they exist (pages 1-293, all twenty ruwāt). The exported views in
   `build/page/` reach the site only for pages that have no pack: today pages 294-604 of Ḥafṣ, Warsh and al-Sūsī (and
   any later page exported for another rāwī, e.g. for a print sheet). Those pages show the default reading only, with no
@@ -70,12 +70,12 @@ Corrections to the usual picture:
 | What | Needs | Why |
 | --- | --- | --- |
 | Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | `mushaf_data/yamlio.py` imports `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
-| `render.page --shape-dump` | `uharfbuzz` | The documented interpreter is `../mushaf/.venv/bin/python` (uharfbuzz 0.57.0 there). |
-| `render.slice`, `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | Same venv. |
-| `PYTHONPATH=.:../mushaf` | the repo root on the path | Every docstring writes it this way. No `render/` or `mushaf_data/` import of `../mushaf` was found, so the `../mushaf` part may be unneeded (not verified). |
+| `render.page --shape-dump` | `uharfbuzz` | The `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its dumps). |
+| `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | The same extras. |
 | `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `node --test test/` on `.ts` files. This machine has Node v26.14.0. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
 
-Below, `PY` stands for `PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python`, run from the repo root.
+Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from
+the repo root.
 
 ### Gitignored inputs and outputs
 
@@ -407,15 +407,13 @@ Field tables: [data.md](data.md). All four are keyed by spine word id and hold n
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; build and proofs | live |
 | `ruku_marks.py` | `view_field` (the view's `ruku`); `report`, `prove-views` | live |
 | `ruku.py` | builds and checks `ruku_indopak13.json` | data build only; not imported by the page path |
-| `slice.py` | the first spike: one page drawn to PNG in Python (`checks.sheets.render`), provisional marks, KFGQPC comparison sheets; writes `build/render_slice/measures_pNNN.json` | **reference generator** (off the live path) |
-| `layout.py` | Ḥafṣ's line breaks recovered from KFGQPC's PDF; its docstring calls itself "The old cross-check, kept for render.slice"; writes `build/render_slice/hafs15_pNNN.json` | **reference generator** (off the live path) |
+| `layout.py` | Ḥafṣ's line breaks recovered from KFGQPC's PDF (`pdf_rows`, used by `tools/line_samples.py`) | off the live path |
 
-Neither is on the path to the web render, but they are not dead: they make the reference files that `tests/test_lines.py`, `render.lines`'s old-method check and `web/test/layout.test.ts` compare against, so deleting them would leave those checks with files nobody can rebuild. Evidence that they are off the path: nothing in `render/`, `web/`, `tests/`, `checks/` or `pipeline/` imports `render.slice`; only
-`render/slice.py` imports `render.layout`. What remains is the old outputs in `build/render_slice/`, which three checks
-still read when they are present and skip otherwise: `tests/test_lines.py test_old_method_pages` and `lines.py
-old_method_check` (`hafs15_p003.json`, `hafs15_p019.json`), and `web/test/layout.test.ts` (`measures_p019.json`).
-`web/scripts/render.ts`, `layout.ts sliceGeometry` and `style.ts` keep slice.py's page geometry and colour table by
-name.
+The first spike, `render/slice.py` (one page drawn to PNG in Python), was retired on 2026-12-05. The outputs of the
+old renderer that checks compare against are committed in `tests/fixtures/old_renderer/` (numbers only, no text):
+`hafs15_p003.json` and `hafs15_p019.json` (read by `tests/test_lines.py test_old_method_pages` and `lines.py
+old_method_check`) and `measures_p019_widths.json` (`web/test/layout.test.ts`). `web/scripts/render.ts`, `layout.ts
+sliceGeometry` and `style.ts` keep slice.py's page geometry and colour table by name.
 
 Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks.py`, `test_ruku.py`,
 `test_ruku_marks.py` (run all with `python3 tools/test.py`).
@@ -467,7 +465,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
 | `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |
 | `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
-| `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against slice.py's measures (skipped if absent) |
+| `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against the old renderer's measures (`tests/fixtures/old_renderer/`) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
 | `labels.test.ts` | legend text is catalogue labels, no text under a word (needs `web/public/options`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |

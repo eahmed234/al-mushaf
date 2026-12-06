@@ -34,12 +34,12 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 | --- | --- | --- |
 | `data/` | The facts: uṣūl tables, farsh places and their text, taḥrīr constraints, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
 | `mushaf_data/` | The engine. `api.py` is the entry point (`Mushaf`); `usul.py` detects where each rule applies and transforms the text; `usul_tables.py`, `cases.py`, `profiles.py`, `constraints.py`, `counts.py`, `waqf.py`, `spine.py` load the data. [api.md](api.md) | yes |
-| `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`slice.py` and `layout.py` are the earlier Python renderer, kept only to make the reference files two cross-check tests read) |
+| `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`layout.py`, off the live path, recovers KFGQPC's line breaks for `tools/line_samples.py`; the old renderer's reference outputs are in `tests/fixtures/old_renderer/`) |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `pipeline/` | How book pages became `data/`: prompts for the model readers, validators, builders, the farsh batch, the uṣūl freeze and its guards. [extraction.md](extraction.md) | no: it writes `data/`, nothing reads it at render time |
 | `checks/` | The engine against other sources (KFGQPC, al-Futūḥ, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |
-| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, `golden.py` | setup only |
+| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the proofs `golden.py` and `thaw_diff.py` | setup only |
 | `docs/` | These documents. `01`-`06` and `spike/` are from the project's first weeks and are kept as history | no |
 | `spike/` | The report of the data-model spike (2026-11-24) | no |
 | `books/`, `sources/`, `build/`, `pipeline/out/`, `pipeline/work/`, `web/public/` | Gitignored: fetched inputs and generated outputs | inputs and outputs |
@@ -70,10 +70,10 @@ turns rules into marks and options; the checks compare the text with KFGQPC's.
   in an audited thaw. New needs go in new modules on top of `Mushaf.read()`. See
   [extraction.md](extraction.md).
 
-## Two Python environments
+## The Python environment
 
 Most things run on plain `python3` with PyYAML. Anything that shapes text or reads PDFs
-(`render.page --shape-dump`, `render.pack`, the review sheets) needs HarfBuzz and pymupdf, which
-live in the sibling extractor's environment: `PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python`.
-The sibling repo `../mushaf` (the al-Futūḥ extractor) is otherwise optional: only the al-Futūḥ
-checks need its data, and they skip without it.
+(`render.page --shape-dump`, the review and print sheets) needs the `render` extras of `pyproject.toml`:
+`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`, then `.venv/bin/python` from the repo root.
+The sibling repo `../mushaf` (the al-Futūḥ extractor) is optional: only the al-Futūḥ checks need it, and they
+skip without it.

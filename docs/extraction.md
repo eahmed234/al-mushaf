@@ -33,7 +33,7 @@ Three lines of work run on this flow:
 
 | Line | Prompt | Rows | Builders | Output | State |
 | --- | --- | --- | --- | --- | --- |
-| Uṣūl tables | `prompt_rules.md`, then `prompt_unify.md` | `pipeline/out/rules/`, `pipeline/out/unified/` | `rules` → `unify` → `pipeline/unified/` → `unify_fill`, `unify_answers`, `unify_gaps` (+ `open_sort.yaml`) → `unify_merge` (calls `anchor`) | `data/usul/` | **frozen** (section 3) |
+| Uṣūl tables | `prompt_rules.md` (a second, unifying prompt and its scripts were retired on 2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | built once from the rows (2026-11-26); since 2026-12-05 `data/usul/` is edited by hand, citing the page, and `anchor --write` places its listed words | `data/usul/` | **frozen** (section 3) |
 | Farsh | `prompt_farsh.md` (readers), `prompt_farsh_text.md` (writers), `prompt_budur.md` (al-Budūr verdicts) | `pipeline/out/farsh/{wafi,idah}/`, `pipeline/out/farsh_text/`, `pipeline/out/budur_verdicts/` | `farsh_books`, `farsh_text`, `farsh_ops`, `gate`, `coverage`, all driven by `batch` | `data/farsh_books/`, `data/farsh_text/` | **live**: one batch of sūrahs per session (section 2) |
 | Smaller lines | see below | | | | mostly done |
 
@@ -44,7 +44,7 @@ The smaller lines:
 | Taḥrīr (al-Ḍabbāʿ) | `prompt_tahrir.md` | `pipeline/out/tahrir/dabba/` | `python3 -m pipeline.tahrir pack A B` / `validate` / `build` | `data/tahrir/dabba.yaml`, `data/tahrir/budur.yaml` | done; output frozen |
 | Verse counts | `prompt_counts.md` | `pipeline/out/counts/*.json` | `python3 -m pipeline.counts check FILE` / `build` | `data/counts.yaml` | done; output frozen |
 | Rukūʿ marks (13-line scan) | `prompt_ruku13.md` (vision reader) | `pipeline/out/ruku13/pNNN.json` | `pipeline.ruku13_prep` (page images), `python3 -m render.ruku build` | `data/layout/ruku_indopak13.json` | done |
-| al-Budūr gold set and pilot | `prompt.md` + `schema.json` | `pipeline/out/<run>/budur/` | `pipeline.pack budur`, `validate`, `gold`, `score`, `sheet` | `pipeline/gold/budur/` | done (pilot of 2026-11-25, `pipeline/PILOT.md`) |
+| al-Budūr gold set and pilot | `prompt.md` + `schema.json` | `pipeline/out/<run>/budur/` | `pipeline.pack budur`, `validate`, `gold`, `score` (its review sheet retired 2026-12-05) | `pipeline/gold/budur/` | done (pilot of 2026-11-25, `pipeline/PILOT.md`) |
 | al-Budūr farsh (sūrahs 1-7) | `prompt.md` | `pipeline/out/baqarah/budur/` and others | `python3 -m pipeline.farsh budur PAGES`, `farsh_class --write` | `data/farsh/` | legacy: the API reads it only with source `budur` (`checks.api --farsh budur`) |
 
 ### Prompts
@@ -53,7 +53,6 @@ The smaller lines:
 | --- | --- |
 | `pipeline/prompt.md` (+ `schema.json`) | one page of al-Budūr → rows (the pilot's extraction prompt, frozen) |
 | `pipeline/prompt_rules.md` | one page of an uṣūl chapter of al-Wāfī or al-Īḍāḥ → rule rows |
-| `pipeline/prompt_unify.md` | one category's rules from both books → one unified table for all twenty ruwāt |
 | `pipeline/prompt_farsh.md` | one page of a farsh chapter of al-Wāfī or al-Īḍāḥ → farsh rows |
 | `pipeline/prompt_farsh_text.md` | a writer batch (`pipeline/work/farsh_text/batch_NN.md`) → the option text of each farsh case |
 | `pipeline/prompt_budur.md` | a lookup packet (`pipeline/work/budur/<label>.md`) → al-Budūr's verdict per place |
@@ -76,7 +75,7 @@ TXT page *n* = PDF page *n* = Aljam3 page *n*; for al-Wāfī and al-Īḍāḥ i
 python3 -I tools/fetch_books.py            # all books in tools/books.tsv into books/ (or name slugs)
 python3 tools/book.py wafi 74              # print a page (or a range: wafi 74 76)
 python3 tools/book.py budur -s 'REGEX'     # search; diacritics and tatweel ignored, alif forms folded
-python3 tools/book.py wafi --pdf 74 p.png  # render a PDF page (needs pymupdf: the second environment, checks.md §5)
+python3 tools/book.py wafi --pdf 74 p.png  # render a PDF page (needs pymupdf: the render extras, checks.md §5)
 ```
 
 ## 2. The farsh batch
@@ -115,7 +114,7 @@ the session starts; the command tells you which pages lack rows and which cases 
    | Writers needed | the cases `fill` could not fill, in `pipeline/work/farsh_text/batch_NN.md` | step 8 |
    | The uṣūl freeze / guards | section 3 | section 3 |
 
-   The fix tables in `pipeline/farsh_books.py`, each entry with its page in a comment:
+   The fix tables in `pipeline/farsh_fixes.py`, each entry with its page in a comment:
 
    | Name | For |
    | --- | --- |
@@ -123,8 +122,12 @@ the session starts; the command tells you which pages lack rows and which cases 
    | `FORMS` | a general row whose word takes forms the row's words cannot list: (book, page, key[, sūrah]) → a regex |
    | `UNPIN` | places a row's words fit that its page excludes: (book, page, key) → slots removed |
    | `EXTRA` | farsh an uṣūl chapter states and the farsh chapters do not repeat: whole rows, with book and page |
+   | `NOTES` | a remark the built file shows above a place's entry: first slot → lines |
 
    These are farsh files and are not frozen. `pipeline/anchor.py`'s own pins (for the uṣūl tables' listed words) are.
+   `data/farsh_books/` is built, never edited by hand: a fix goes in a row or in these tables, a remark in `NOTES`.
+   Without `--no-guards` the first half also rebuilds the other built sūrahs in memory and lists any whose file it no
+   longer makes (`stale`, the report's "Stale farsh tables"): a change this batch made reaches them.
 7. **Rerun step 5** until the lists are read. `--no-guards` makes a rerun quick while fixing rows (the frozen-file check
    and `checks.usul_debt` still run; the run is marked incomplete).
 8. **Run the writers:** one Sonnet writer per `pipeline/work/farsh_text/batch_NN.md`, prompt
@@ -169,6 +172,7 @@ Each stage runs alone too:
 ```bash
 python3 -m pipeline.farsh_books validate pipeline/out/farsh/wafi   # rejected rows by page
 python3 -m pipeline.farsh_books combine 16 [--wafi A-B --idah C-D]  # writes data/farsh_books/016.yaml, prints problems
+python3 -m pipeline.farsh_books stale [16]                          # built sūrahs whose file combine no longer makes (exit 1)
 python3 -m pipeline.farsh_books compare 2                           # the books' table against al-Budūr's (data/farsh: sūrahs 1-7)
 python3 -m pipeline.gate --surah 16 17 [--data DIR] [--out FILE]    # the pre-writer gate; nothing in data/ changes
 python3 -m pipeline.farsh_text pack 1 2 … 17                         # cases of every built sūrah; written cases carried by signature
@@ -192,7 +196,7 @@ A farsh batch does not change the uṣūl. An uṣūl problem a batch meets is w
 | Group | Paths |
 | --- | --- |
 | Tables and what the engine reads beside them | `data/usul/`, `data/categories.yaml`, `data/profiles.yaml`, `data/place_wujuh.yaml`, `data/constraints.yaml`, `data/tahrir/`, `data/counts.yaml`, `data/spine/` |
-| How the tables are made | `pipeline/unified/`, `pipeline/open_sort.yaml`, `pipeline/unify.py`, `unify_answers.py`, `unify_fill.py`, `unify_gaps.py`, `unify_merge.py`, `unify_profiles.py`, `pipeline/anchor.py` |
+| How the listed words are placed | `pipeline/anchor.py` |
 | The engine | `mushaf_data/usul.py`, `usul_tables.py`, `cases.py`, `generate.py`, `occurrences.py`, `waqf.py`, `constraints.py`, `profiles.py`, `counts.py`, `ruwat.py`, `spine.py`, `text.py`, `api.py`, `switches.py` |
 
 Not frozen, on purpose: the farsh (`data/farsh_books/`, `data/farsh_text/`, `data/farsh/`, `pipeline/farsh_*.py`,
@@ -246,13 +250,17 @@ and the report's last section.
    (what the engine reads), `page` (what the page or KFGQPC says), `cite`, `found` are required; `ruling` (for
    `ruled`: Eisa's ruling and date), `commit` (for `fixed`), `note` are optional. A `fixed` entry covers nothing. Check with `python3 -m pipeline.usul_problems [--slot S:A:W] [--status open]`.
 4. An uṣūl fix happens only in an audited thaw: `python3 -m pipeline.batch … --thaw "reason"` (a banner at start and
-   end, the reason in the report). The fix goes in `pipeline/unify_gaps.py` (an edit naming its page), then
-   `unify_gaps.apply()` and `python3 -m pipeline.unify_merge` (not `python3 -m pipeline.unify_gaps`, whose `main()`
-   also rewrites `open_sort.yaml`). Then set the entry's status to `fixed` with the commit.
+   end, the reason in the report). A table fix is an edit of its `data/usul/*.yaml` file, citing the page; if a
+   listed entry's words changed, `python3 -m pipeline.anchor --write` recomputes its places. Prove what the fix changed:
+   `python3 tools/thaw_diff.py snap` before and after (every rāwī, 114 sūrahs), then
+   `python3 tools/thaw_diff.py diff BEFORE AFTER --tables <the categories fixed> [--slots <places whose text alone changes>]`
+   must end `other: 0`. Add a test that fails on the base, in the test module for that behaviour (`tests/test_imala.py`,
+   `tests/test_badal.py`, …). Then set the entry's status to `fixed` with the commit.
 5. After any change to `data/usul` or the engine, run `python3 -m checks.usul_listed` (listed entries placed and never
    read) and guard 1 on every built sūrah.
 6. An engine change meant to change no reading is proven with `tools/golden.py`:
-   `python3 tools/golden.py take --label before` on a clean copy of the base, then
+   `python3 tools/golden.py take --label before` in a clean checkout of the base (`git worktree add`: its guard step
+   needs git), copied into this checkout's `build/golden/before`, then
    `MUSHAF_NO_CACHE=1 python3 tools/golden.py take --label after`, then `python3 tools/golden.py compare before after`
    (byte for byte; exit 1 on any difference). `--only checks` takes about 3 min, the whole run about 20 (the module's
    own estimate). It writes `build/golden/<label>/`.
@@ -271,7 +279,8 @@ current work).
 | File | Does | Status |
 | --- | --- | --- |
 | `batch.py` | one farsh batch, both halves, guards and freeze; `build/batch_<label>.md` | live |
-| `farsh_books.py` | farsh rows → places → `data/farsh_books/`; `validate`, `combine`, `compare`; `PINS`, `FORMS`, `UNPIN`, `EXTRA` | live |
+| `farsh_books.py` | farsh rows → places → `data/farsh_books/`; `validate`, `combine`, `compare` | live |
+| `farsh_fixes.py` | the hand fixes `farsh_books` applies, each read on its page: `PINS`, `FORMS`, `UNPIN`, `EXTRA` | live (data) |
 | `farsh_class.py` | `CHAPTERS` (farsh chapter pages per sūrah, read by `batch` and `gate`); its CLI classes places of `data/farsh/` as rule or farsh (`--write`) | live (`CHAPTERS`); CLI legacy |
 | `farsh_text.py` | option text: `pack`, `fill`, `validate`, `build`, `measure` → `data/farsh_text/` | live |
 | `farsh_ops.py` | single-change rules for option text; `TRUSTED` is used by `farsh_text fill`; `measure` | live |
@@ -283,17 +292,8 @@ current work).
 | `usul_freeze.py` | `FROZEN`, the freeze verdict | live |
 | `usul_guard.py` | guards 1-3 | live |
 | `usul_problems.py` | validates and lists `data/usul_problems.yaml` | live |
-| `anchor.py` | listed words of `data/usul` → places; run by `unify_merge`; alone it only reports (`--show`, `--flags`) | frozen |
-| `unify.py` | checks `pipeline/out/unified/*.yaml` (every case lists the twenty, vocabulary, cites) | frozen |
-| `unify_fill.py` | fills unstated slots of `pipeline/unified/` (as Ḥafṣ; a Durrah rāwī as his aṣl) | frozen (applied) |
-| `unify_answers.py` | applies Eisa's answers of 2026-11-26 to `pipeline/unified/` and `open_sort.yaml` | frozen (applied) |
-| `unify_gaps.py` | the gap re-reads and later audited fixes, applied to `pipeline/unified/`; `apply()` | frozen (the place for thaw fixes) |
-| `unify_merge.py` | `pipeline/unified/` + reviewed profiles → `data/usul/` (anchors listed words) | frozen |
-| `unify_profiles.py` | the unified tables as engine profiles; library for `unify_merge` | frozen |
-| `unified_sheet.py` | review sheet of the unified tables; `build/unified_review.html` | sheet |
+| `anchor.py` | listed words of `data/usul` → places: `--write` rewrites the tables' places, else it reports (`--show`, `--flags`) | frozen |
 | `rules.py` | validates the uṣūl-chapter rule rows, compares with `data/profiles.yaml` | legacy (the uṣūl run of 2026-11-25) |
-| `rules_sheet.py` | review sheet of `categories_proposal.yaml`; `build/category_review.html` | sheet (legacy) |
-| `categories_proposal.yaml` | the uṣūl run's proposed category families | legacy (input of `rules_sheet`) |
 | `tahrir.py` | al-Ḍabbāʿ: `pack`, `validate`, `build` → `data/tahrir/` | builder |
 | `counts.py` | verse-count readers' helper: `ayah`, `find`, `check`, `build` → `data/counts.yaml` | builder |
 | `ruku13_prep.py` | page and margin images of the 13-line scan for the rukūʿ readers | builder (`render.ruku` builds the data) |
@@ -301,12 +301,9 @@ current work).
 | `pack.py` | al-Budūr page packs with their Ḥafṣ words (al-Budūr only) | legacy (al-Budūr line); `parse_pages` is a library |
 | `gold.py` | writes the gold set (`pipeline/gold/budur/`) from reviewed rows | builder |
 | `score.py` | a run against the gold set: recall, precision | legacy (the pilot) |
-| `sheet.py` | rows beside their page; `build/extract_review.html` | sheet (legacy) |
 | `farsh.py` | al-Budūr farsh rows → `data/farsh/` (sūrahs 1-7) | legacy |
-| `crosscheck_budur.py` | the unified tables against al-Budūr's uṣūl rows of sūrahs 2-3 | legacy (one-time check; still imported by tests) |
 | `farsh_text_sheet.py` | option texts beside KFGQPC; `build/farsh_text_review.html` | sheet |
 | `PILOT.md` | the model pilot on al-Budūr pp. 16-25 and its conventions | record |
-| `open_sort.yaml`, `unified/` | the sorted open questions and the unified drafts behind `data/usul/` | frozen |
 | `gold/`, `reviews/` | the gold set (offsets only) and review answers pasted back as JSON | record |
 | `work/`, `out/` | packs (gitignored) and rows (private repo) | — |
 
@@ -320,6 +317,7 @@ current work).
 | `build_spine.py` | the Ḥafṣ spine `sources/spine/hafs.jsonl` from KFGQPC's official text | live (setup) |
 | `test.py` | the test runner (checks.md §1) | live |
 | `golden.py` | golden snapshot of engine output and check output; `take`, `compare` | live (engine refactors) |
+| `thaw_diff.py` | every rāwī's 114 sūrahs before and after a thaw, grouped by what changed; `other: 0` is the proof | live (thaws) |
 
 ## 5. Sources and their roles
 

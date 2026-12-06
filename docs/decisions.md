@@ -108,9 +108,10 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   on a changed frozen word, an undocumented open uṣūl-only or "no farsh place" row, an open `checks.api` row of the
   batch, or a guard-3 finding. An uṣūl problem met in a batch is documented in `data/usul_problems.yaml`, not
   fixed there.
-- **Thaws:** `--thaw "reason"` is the only way past the freeze, for the orchestrator's audited fixes with Eisa's
-  approval. A fix goes in with `unify_gaps.apply()` then `pipeline.unify_merge` (never `unify_gaps`'s `main()`), sets
-  the problem's status to fixed, and is followed by `python3 -m checks.usul_listed`.
+- **Thaws:** `--thaw "reason"` is the only way past the freeze, for audited fixes with Eisa's approval. A table fix is
+  an edit of `data/usul/*.yaml` citing its page (then `pipeline.anchor --write` if listed words changed); it is proven
+  with `tools/thaw_diff.py` (`other: 0`) and a test that fails on the base, sets the problem's status to fixed, and is
+  followed by `python3 -m checks.usul_listed`.
 - **An engine change meant to change no reading** is proven with `tools/golden.py` (`take` before from a copy of the
   base, `after` with the cache off, `compare`: identical).
 - **The uṣūl guards run with every batch** (`pipeline/usul_guard.py`): any changed frozen word, changed `data/usul`
@@ -122,6 +123,11 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   rendering line touches only `render/`, `web/`, `data/layout/` and its tests; the frozen `mushaf_data/api.py` is
   built on, not changed, outside a thaw.
 - The batch procedure is in [extraction.md](extraction.md).
+- **The repo for a human engineer** (Eisa, 2026-12-05, «do all 7»): a `pyproject.toml` and the repo's own `.venv`
+  (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details
+  in the body; `data/usul/` is the edited source (the unify scripts and drafts retired); hand fixes as data beside the
+  code (`pipeline/farsh_fixes.py`); dead code deleted, not archived (git keeps it); tests named for the behaviour, not
+  the thaw; `render/` uses only the engine's public methods.
 
 ## Reading rulings
 

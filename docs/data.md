@@ -14,9 +14,9 @@ frozen file differs from the base revision.
 
 | File | Holds | Source / built by | Read by | Frozen |
 |---|---|---|---|---|
-| `usul/*.yaml` (37) | One uṣūl rule table per category: wujūh, cases per rāwī, listed words and their places, options | al-Wāfī, al-Īḍāḥ; `python3 -m pipeline.unify_merge` from `pipeline/unified/` | engine (`usul_tables`, `usul`) | yes |
+| `usul/*.yaml` (37) | One uṣūl rule table per category: wujūh, cases per rāwī, listed words and their places, options | al-Wāfī, al-Īḍāḥ; edited by hand, citing the page; `python3 -m pipeline.anchor --write` places listed words | engine (`usul_tables`, `usul`) | yes |
 | `categories.yaml` | The category list: which old row names belong to which table | hand-maintained (Eisa's review, 2026-11-26) | engine (`usul_tables.where`), `render/pack.py`, `pipeline/tahrir.py` | yes |
-| `profiles.yaml` | The reviewed rāwī × category profiles (the older form of the uṣūl) | hand-maintained, reviewed 2026-11-24 | engine reads only its category names; `unify_merge`, tests, `checks/futuh` read the rows | yes |
+| `profiles.yaml` | The reviewed rāwī × category profiles (the older form of the uṣūl) | hand-maintained, reviewed 2026-11-24 | engine reads only its category names; tests and `checks/futuh` read the rows | yes |
 | `place_wujuh.yaml` | Wujūh fixed at one named place | hand-maintained | engine (`Mushaf.places`, `generate`), `checks/futuh` | yes |
 | `constraints.yaml` | Taḥrīr: which wujūh of different categories go together | hand-maintained | engine (`constraints.allowed`) | yes |
 | `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | `python3 -m pipeline.tahrir build` | engine attaches them to results (`tahrir_index`) | yes |
@@ -94,9 +94,9 @@ rebuild; do not edit it by hand.
 ## `usul/*.yaml`
 
 One file per uṣūl category (37), each giving the rule for all twenty ruwāt, from the uṣūl chapters of al-Wāfī (the
-seven) and al-Īḍāḥ (the three). `python3 -m pipeline.unify_merge` writes them from `pipeline/unified/` and the
-reviewed `profiles.yaml`, then places the listed words with `pipeline.anchor`. Edit by review in `pipeline/unified/`
-and regenerate. The engine reads them through `mushaf_data/usul_tables.py` (`tables()`, `profiles()`, `listed_at()`,
+seven) and al-Īḍāḥ (the three). They were built once from the model rows (2026-11-26); since 2026-12-05 they are the
+source and are edited directly, by review, citing the page (a change is a thaw: extraction.md §3). After changing a
+listed entry's words, `python3 -m pipeline.anchor --write` recomputes its places (and rewrites nothing else). The engine reads them through `mushaf_data/usul_tables.py` (`tables()`, `profiles()`, `listed_at()`,
 `extras()`); `idgham_kabir.yaml`'s extra blocks are read by `mushaf_data/usul.py`.
 
 Top level:
@@ -109,7 +109,7 @@ Top level:
 | `cases` | list | the rule's cases (below); code refers to cases by index or name prefix, so order matters | yes |
 | `listed` | list | words the books name, with their places (below); may be `[]` | yes |
 | `options`, `kubra` | list | extras (below): ikhtilāf views offered as options (6 files), other ṭuruq for the kubrā edition (4 files) | no |
-| `notes`, `filled_notes` | list of str | how slots were read; an answered question ends "— answered: …"; `filled_notes` from `pipeline/unify_fill.py` | yes |
+| `notes`, `filled_notes` | list of str | how slots were read; an answered question ends "— answered: …"; `filled_notes` from the fill step of 2026-11-26 | yes |
 | `status` | str | `merged 2026-11-26` | yes |
 | `questions` | list of `{id, q, from}` | open questions for Eisa (`iltiqa_sakinayn`) | no |
 | `disagreements` | list of `{table, category, case, rawi, reviewed, kept, why}` | where the reviewed profile was kept over the table (2 files) | no |
@@ -130,7 +130,7 @@ A rāwī slot:
 `via` values in the files: `asl`, `asl_unstated` (a Durrah rāwī reads as his aṣl, al-Īḍāḥ pp. 40-43); `as_hafs` (no
 row states it; read as Ḥafṣ, Eisa 2026-11-26); `as_wasl`, `wasl` (a stop read as in waṣl); `reviewed` (kept from the
 reviewed profile, see `disagreements`); `model_qalun`, `model_yaqub` (read as Qālūn's / Yaʿqūb's; labelled كقالون /
-كيعقوب by `pipeline/unified_sheet.py`). The engine does not read `via`; it uses it only as a cite when `cite` is empty.
+كيعقوب on the review sheet of 2026-11-26). The engine does not read `via`; it uses it only as a cite when `cite` is empty.
 
 A listed entry (`listed[]`): words the book names one by one, with the slots `pipeline/anchor.py` found for them.
 
@@ -220,9 +220,9 @@ istiadha:
 ## `profiles.yaml`
 
 The reviewed uṣūl profiles: for 35 categories, rows of rāwī → wujūh read from al-Wāfī and al-Īḍāḥ, reviewed by Eisa on
-2026-11-24. It is the older form of the uṣūl, and `pipeline.unify_merge` checks `usul/` against it. At read time the
+2026-11-24. It is the older form of the uṣūl, which `usul/` was checked against when it was built. At read time the
 engine uses only its category names (`usul_tables.where()`). `mushaf_data.profiles.load()` expands the rows to every
-rāwī and raises on a missing or doubled rāwī; `unify_merge`, `checks/futuh/readings.py` and tests call it.
+rāwī and raises on a missing or doubled rāwī; `checks/futuh/readings.py` and tests call it.
 
 Top level: `review` (status, reviewer, date, comments), `durrah_rule` (`aṣl`: each Durrah rāwī's aṣl, e.g.
 `ibn_wardan: nafi`; `cite`), `categories` (category → list of rows), `not_read_yet` (list of str). A row:
@@ -235,8 +235,8 @@ Top level: `review` (status, reviewer, date, comments), `durrah_rule` (`aṣl`: 
 | `cond`, `place`, `note`, `inherited` | str | the book's condition; a word-specific exception; remarks | no |
 | `option` | bool | an ikhtilāf offered as a setting | no |
 
-Rows in flow style with commas in `cite` (`cite: wafi 84, 89, 116-117`) load as `cite: wafi 84` plus stray keys
-(`89`, `116-117`). Fourteen such keys exist; the pages after the first comma are lost on load.
+Rows in flow style with commas in an unquoted `cite` (`cite: wafi 84, 89, 116-117`) would load as `cite: wafi 84`
+plus stray keys (`89`, `116-117`), losing the pages after the first comma; none exist now, so quote such a cite.
 
 ```yaml
     - {who: [hisham], wujuh: [tahqiq], cite: wafi 116-117, cond: "Hishām changes only a final hamzah: there ibdāl, as Ḥamzah"}
@@ -328,9 +328,11 @@ reading). A `dabba.yaml` row (allowed values from `pipeline/tahrir.py` `KINDS`, 
 ## `farsh_books/SSS.yaml`
 
 The farsh (word-by-word differences) of one sūrah from the farsh chapters of al-Wāfī and al-Īḍāḥ; `SSS` is the
-zero-padded sūrah number, 001-015 exist. Model readers write rows per page (`pipeline/prompt_farsh.md`, checked by
+zero-padded sūrah number, 001-017 exist. Model readers write rows per page (`pipeline/prompt_farsh.md`, checked by
 `pipeline.farsh_books validate`) and `python3 -m pipeline.batch --surah N` combines them into this file
-(`farsh_books.combine`). This is the engine's default farsh source (`farsh_index("books")`).
+(`farsh_books.combine`). This is the engine's default farsh source (`farsh_index("books")`). The file is built, never
+edited by hand: a fix goes in the rows or `pipeline/farsh_fixes.py`, a remark in its `NOTES` (written above the
+entry); `python3 -m pipeline.farsh_books stale` lists any built sūrah whose file `combine` no longer makes.
 
 An entry is one place:
 
@@ -372,7 +374,7 @@ An option:
 ## `farsh_text/SSS.yaml`
 
 The text of each farsh word as each group of ruwāt reads it, before their uṣūl (the engine applies those). Sūrahs
-1-15. Model writers produce the cases (`pipeline/prompt_farsh_text.md`); `python3 -m pipeline.farsh_text build`
+1-17. Model writers produce the cases (`pipeline/prompt_farsh_text.md`); `python3 -m pipeline.farsh_text build`
 writes the file. The engine reads it (`text_index()`, `Mushaf._groups`) with the `books` farsh source only;
 `mushaf_data/farsh_features.py` defines and checks the features.
 
