@@ -14,6 +14,7 @@ Before the writers (default):
   2. combine     data/farsh_books/SSS.yaml for each sūrah (`farsh_books.combine`, written as `farsh_books` writes it)
   3. gate        `pipeline.gate` (combine's lines, coverage, al-Futūḥ's places the table lacks, KFGQPC, pending rows)
   4. text        `farsh_text pack` of every built sūrah (written cases carried by signature) and `farsh_text fill`
+  then (without --no-guards) stale: `farsh_books.stale` on the other built sūrahs (their files as combine makes them)
 After the writers (`--after`):
   5. text check  `farsh_text validate` (any problem stops here) and `farsh_text build`
   6. checks      `pipeline.coverage` on the batch pages, `checks.futuh.footnote_pilot` on the batch, then al-Budūr (required,
@@ -43,8 +44,6 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-
-import yaml
 
 from mushaf_data.paths import DATA
 
@@ -83,7 +82,7 @@ def missing_pages(wafi: list[int], idah: list[int]) -> dict[str, list[int]]:
 
 
 def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> None:
-    from . import farsh_text, gate
+    from . import farsh_books, farsh_text, gate
     from .farsh_books import OUT, combine, validate
     timer = Timer(rep)
     miss = missing_pages(wafi, idah)
@@ -102,9 +101,7 @@ def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> Non
         out = {}
         for s in suras:
             places, problems = combine(s)
-            (DATA / "farsh_books" / f"{s:03d}.yaml").write_text(
-                f"# Farsh of surah {s} from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py\n"
-                + yaml.safe_dump(places, allow_unicode=True, sort_keys=False, width=200, default_flow_style=None), encoding="utf-8")
+            (DATA / "farsh_books" / f"{s:03d}.yaml").write_text(farsh_books.text(s, places), encoding="utf-8")
             out[s] = {"places": len(places), "problems": len(problems)}
         rep["combine"] = out
     timed: dict = {}
@@ -115,8 +112,7 @@ def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> Non
         rep["judge"] = {"combine": g["combine"]["judge"], "footnotes_short": g["footnotes"]["short"],
                         "coverage": g["coverage"], "kfgqpc": g["kfgqpc"]}
     with timer("text"):
-        built = sorted(int(f.stem) for f in (DATA / "farsh_books").glob("*.yaml"))
-        farsh_text.pack(built)
+        farsh_text.pack(farsh_books.built())
         f = farsh_text.fill()
         rep["text"] = {k: v for k, v in f.items() if k != "left"}
         rep["writers_needed"] = {"cases": sorted(f["left"]), "batches": sorted(p.name for p in farsh_text.WORK.glob("batch_*.md")),
@@ -250,6 +246,11 @@ def report(rep: dict) -> str:
         L += ["", f"### possible lost farsh: places only al-Futūḥ states ({len(j['footnotes_short'])})", ""]
         L += [f"- **{x['slot']}** {x['hafs']}: {'; '.join(x['why'])}" for x in j["footnotes_short"]]
         L += ["", "### coverage and KFGQPC: see the gate's report (build/gate_*.md)", ""]
+    if "stale" in rep:
+        L += [f"## Stale farsh tables ({len(rep['stale'])})", "",
+              "Built sūrahs outside the batch whose file today's rows, fixes and builder no longer make (a change this batch made"
+              " reaches them): read the difference (`python3 -m pipeline.farsh_books combine N`, then `git diff`) and keep the"
+              " rebuild or fix the cause.", "", ", ".join(map(str, rep["stale"])) or "none", ""]
     if "writers_needed" in rep:
         w = rep["writers_needed"]
         L += [f"## Writers needed: {len(w['cases'])} cases, {len(w['batches'])} batches", "", ", ".join(w["batches"]), ""]
@@ -328,6 +329,10 @@ def main():
     ran = not rep.get("readers_needed") and not (a.after and "text_build" not in rep)
     if ran and not a.no_guards:
         guards(a.surah, frozen, a.base, rep, farsh=a.after)
+    if ran and not a.no_guards and not a.after:
+        from .farsh_books import built, stale
+        with Timer(rep)("stale"):  # the other built sūrahs: does today's combine still make their files?
+            rep["stale"] = stale([s for s in built() if s not in a.surah])
     if ran:
         freeze(a.surah, a.base, rep, a.after, a.thaw)
     js.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
