@@ -173,7 +173,14 @@ From sūrah 18 on, the models draft a sūrah's farsh in its batch and Eisa revie
 his or an agent's, goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
 (the built files stay generated). The format is in [data.md](data.md#farsh_editssssyaml).
 
+The farsh editor writes the file for you: `.venv/bin/python tools/editor.py` opens a page with each place of a sūrah,
+its statements and texts, KFGQPC's word, and the cited book page. It checks an edit as it is typed (the file's rules,
+and the writers' checks on its texts) and warns on a text that lost its marks, which the writers' check would read as
+sākin. **Apply** rebuilds the sūrah, **Check** runs `tools/check.py`; a place whose edit was taken out shows as not
+built until Apply. An agent edits the same file, so either can pick up where the other left off.
+
 ```bash
+.venv/bin/python tools/editor.py              # the editor (http://127.0.0.1:8765)
 python3 -m pipeline.farsh_edits show 9:19:2   # the place as an edit to copy: (1) its texts, (2) its statements, (3) none
 python3 -m pipeline.farsh_edits apply 9       # rebuild data/farsh_books/009.yaml and data/farsh_text with the edits
 python3 tools/check.py                        # the edit's problems, and what it changes in every rāwī's reading

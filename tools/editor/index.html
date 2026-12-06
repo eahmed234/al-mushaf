@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farsh editor · al-Mushaf</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">al-Mushaf <span>farsh editor</span></div>
+  <select id="sura" aria-label="Sūrah"></select>
+  <input id="find" type="search" placeholder="Find a word, or go to 9:19:2" autocomplete="off" spellcheck="false">
+  <div class="spacer"></div>
+  <span id="pending" class="pending" hidden></span>
+  <button id="apply" class="btn" hidden>Apply</button>
+  <button id="check" class="btn ghost" title="tools/check.py: what your edits change in every rāwī's reading">Check</button>
+</header>
+<main>
+  <nav id="list" class="list" aria-label="Farsh places"></nav>
+  <section id="place" class="place" aria-live="polite"></section>
+  <aside id="pages" class="pages" aria-label="Book page"></aside>
+</main>
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-head"><strong id="drawer-title"></strong><span id="drawer-time" class="muted"></span>
+    <div class="spacer"></div><span id="drawer-actions"></span><button id="drawer-close" class="btn ghost small">Close</button></div>
+  <div id="drawer-body" class="drawer-body"></div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

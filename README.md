@@ -104,9 +104,18 @@ How these fit together, and what the web render does and does not depend on:
 ## Contributing
 
 Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch. A
-correction to the farsh goes in `data/farsh_edits/` (`python3 -m pipeline.farsh_edits show 9:19:2`
-prints a place as an edit to copy; `apply 9` rebuilds the sūrah's farsh files with it;
-[docs/data.md](docs/data.md#farsh_editssssyaml)). After
+correction to the farsh goes in `data/farsh_edits/`. The easy way is the farsh editor:
+
+```bash
+.venv/bin/python tools/editor.py     # opens http://127.0.0.1:8765 in your browser
+```
+
+Pick a place: it shows Ḥafṣ's word in its āyah, what al-Wāfī and al-Īḍāḥ say, how each group of ruwāt
+reads it, KFGQPC's word, and the book page. Correct a text, the statements, or say there is no farsh
+there; each correction is checked as you type, saved to the edits file, and built with **Apply**.
+Without the editor, `python3 -m pipeline.farsh_edits show 9:19:2` prints a place as an edit to copy
+and `apply 9` rebuilds the sūrah's farsh files with it
+([docs/data.md](docs/data.md#farsh_editssssyaml)). After
 an edit to the farsh or the uṣūl, by hand or by an agent, `python3 tools/check.py` checks the files
 you changed and shows what the edit changes in every rāwī's reading, with KFGQPC's and al-Futūḥ's
 verdicts ([docs/checks.md §4](docs/checks.md)). Run `python3 tools/test.py` before you finish, and

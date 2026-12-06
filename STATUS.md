@@ -19,7 +19,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
 | Listed entries | 319 open pairs in 34 entries (was 373 in 44), all documented in `usul_listed_open_after_thaw` | 2026-12-05 (third thaw) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 571 OK (58 modules, with `tests/test_farsh_edits.py`, 2026-12-06; about 7 min with the result cache cold); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
+| Tests | 588 OK (59 modules, with `tests/test_editor.py`, 2026-12-06; about 8 min with the result cache cold); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
 | Uṣūl problems | 2 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 5 fixed by the thaw of 2026-12-05 and 5 by the third thaw | 2026-12-05 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -86,13 +86,20 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   with KFGQPC's and al-Futūḥ's verdicts, guard 3, farsh_written, stale; exit 1 on a problem. Tried on a wrong farsh edit
   (Warsh moved to Ḥafṣ's group at 2:10:12: caught by the file check, KFGQPC and al-Futūḥ; about 1 min) and a misspelt
   uṣūl wajh (Qālūn's munfaṣil: caught; 3,218 words counted; about 5½ min). `tests/test_check.py`; docs/checks.md §4.
-- **Hand corrections to the farsh: `data/farsh_edits/SSS.yaml`** (Eisa, 2026-12-06; not committed): by Eisa or an
+- **Hand corrections to the farsh: `data/farsh_edits/SSS.yaml`** (Eisa, 2026-12-06; a6bb036): by Eisa or an
   agent, applied last by `combine` and the text build, so they survive any rebuild; three kinds (a group's text, a
   place's statements, no place). `python3 -m pipeline.farsh_edits show SLOT | apply N | check`; `tools/check.py`
   reports a built file that is not what its rebuild makes (a hand edit, or edits not applied) as a problem. First file:
   009.yaml, the two 9:19 corrections of 4014d21, which a text rebuild had silently dropped (their written texts fail
-  the rasm check); now status `edited`. `tests/test_farsh_edits.py`; docs/data.md, extraction.md §2. Next: the review
-  page for sūrahs 18 on ("models draft, Eisa reviews", decisions.md), then a qāriʾ shorthand in the rows if wanted.
+  the rasm check); now status `edited`. `tests/test_farsh_edits.py`; docs/data.md, extraction.md §2.
+- **The farsh editor: `.venv/bin/python tools/editor.py`** (Eisa, 2026-12-06): a local page (127.0.0.1:8765) with each
+  place beside its book page and KFGQPC's word; forms for the three kinds, checked as typed (the file's rules and the
+  writers' checks, through `farsh_text.case_at`/`case_groups`); Save, Apply, Check in the page. Tried in the browser:
+  save → Apply → remove → Apply at 9:36:7 left `data/` byte-identical. Found on the way: a text with its marks
+  stripped passes the writers' check (a bare letter reads as sākin), so the editor warns at two bare letters (no
+  written text does); a rāwī with khulf in one option only is now refused (the books never have it, 0 of 186).
+  `tests/test_editor.py`. Next: use it for the review of sūrahs 18 on ("models draft, Eisa reviews", decisions.md),
+  then a qāriʾ shorthand in the rows if wanted.
 - **Farsh drift fixed (2026-12-05):** a rebuild of sūrah 5 gave wafi 224's الأكل row the verb أَكَلَ 5:3:17; the row
   now takes the noun only, as idah 209's (`farsh_fixes.UKUL`). 004's hand comment at 4:34:21 is `farsh_fixes.NOTES`.
   `python3 -m pipeline.farsh_books stale` (and a batch's first half) lists built sūrahs whose file combine no longer

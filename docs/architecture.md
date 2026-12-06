@@ -40,7 +40,7 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 | `pipeline/` | How book pages became `data/`: prompts for the model readers, validators, builders, the farsh batch, the uṣūl freeze and its guards. [extraction.md](extraction.md) | no: it writes `data/`, nothing reads it at render time |
 | `checks/` | The engine against other sources (KFGQPC, al-Futūḥ, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |
-| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the check of a data edit `check.py`, the proofs `golden.py` and `thaw_diff.py` | setup only |
+| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the farsh editor `editor.py` (with `editor/`), the check of a data edit `check.py`, the proofs `golden.py` and `thaw_diff.py` | setup only |
 | `docs/` | These documents. `01`-`06` and `spike/` are from the project's first weeks and are kept as history | no |
 | `spike/` | The report of the data-model spike (2026-11-24) | no |
 | `books/`, `sources/`, `build/`, `pipeline/out/`, `pipeline/work/`, `web/public/` | Gitignored: fetched inputs and generated outputs | inputs and outputs |

@@ -33,6 +33,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -88,12 +89,7 @@ def cases(suras) -> list[dict]:
         es = at[s]
         if all(o.get("base") for _, e in es for o in e["options"]):
             continue
-        opts = []
-        for ref, e in es:
-            for o in e["options"]:
-                opts.append({"readers": o["readers"], "khulf": o.get("khulf") or [], "reading": o["reading"],
-                             "cite": o.get("cite"), "base": bool(o.get("base")), "entry": ref,
-                             "where": e.get("where")})
+        opts = _options_of(es)
         i = pos[s]
         sakin = i + 1 < len(order) and h[order[i + 1]].startswith("\u0671")  # next word opens on a sākin
         e = eds.get(s)
@@ -117,6 +113,45 @@ def cases(suras) -> list[dict]:
             " ".join(h[w] for w in order[i + 1: i + 5])
         out.append(c)
     return out
+
+
+def _options_of(es: list) -> list[dict]:
+    """A slot's options from its data/farsh_books entries [(ref, entry)], as a case lists them."""
+    return [{"readers": o["readers"], "khulf": o.get("khulf") or [], "reading": o["reading"], "cite": o.get("cite"),
+             "base": bool(o.get("base")), "entry": ref, "where": e.get("where")} for ref, e in es for o in e["options"]]
+
+
+@lru_cache(maxsize=1)
+def _positions() -> tuple[list[str], dict[str, int]]:
+    order = list(words())
+    return order, {w: i for i, w in enumerate(order)}
+
+
+def case_at(slot: str, books: list | None = None) -> dict | None:
+    """One slot's case as `cases` makes it from data/farsh_books (its sūrah's file, or `books`), without the quotes: to
+    check a text before it is built (tools/editor.py). None where no entry has the slot."""
+    h = words()
+    su = int(slot.split(":")[0])
+    if books is None:
+        f = DATA / "farsh_books" / f"{su:03d}.yaml"
+        books = (yamlio.safe_load(f.read_text(encoding="utf-8")) or []) if f.exists() else []
+    es = [(f"{su:03d}#{i}", e) for i, e in enumerate(books) if slot in map(str, e["place"])]
+    if not es or slot not in h:
+        return None
+    opts = _options_of(es)
+    for k, o in enumerate(opts, 1):
+        o["n"] = k
+    order, pos = _positions()
+    i = pos[slot]
+    return {"key": "edit", "slots": [slot], "hafs": h[slot], "options": opts,
+            "before_sakin": i + 1 < len(order) and h[order[i + 1]].startswith("\u0671")}
+
+
+def case_groups(c: dict, entry: dict) -> dict:
+    """A data/farsh_text entry's groups with the case's option numbers in place of their `from` refs (what `check` reads)."""
+    refs = {f"{o['entry']} {o['cite']}: {o['reading']}": o["n"] for o in c["options"]}
+    return {"groups": [{**{k: v for k, v in g.items() if k != "from"},
+                        "options": [refs[r] for r in g.get("from") or [] if r in refs]} for g in entry.get("groups") or []]}
 
 
 def pack(suras, carry_over: bool = True) -> None:

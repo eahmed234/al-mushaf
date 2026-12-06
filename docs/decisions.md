@@ -128,6 +128,9 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   hand. `python3 -m pipeline.farsh_edits apply S` rebuilds them; `python3 tools/check.py` shows what the edit changed.
 - **Sūrahs 18 onwards** (Eisa, 2026-12-06): models draft the farsh in batches as before; Eisa reviews it against the
   page and corrects it in `data/farsh_edits`.
+- **The farsh editor** (Eisa, 2026-12-06, «editing yaml by hand is yucky, make a nice interface»): a local page,
+  `tools/editor.py`, writes `data/farsh_edits` from forms beside the book page and checks each edit as it is typed.
+  The YAML file stays the record, so an agent edits the same file and either can continue the other's work.
 - The batch procedure is in [extraction.md](extraction.md).
 - **The repo for a human engineer** (Eisa, 2026-12-05, «do all 7»): a `pyproject.toml` and the repo's own `.venv`
   (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details

@@ -110,6 +110,9 @@ class Rules(unittest.TestCase):
         del bad[0]["text"]  # one text left out, the other given
         self.assertIn("no text for ibn_wardan", " ".join(self.problems([{"at": "9:19:2", "options": bad}])))
         bad = copy.deepcopy(opts)
+        bad[1]["khulf"] = "ibn_wardan ruways"  # Ruways (through yaqub) in this option only: his other way not named
+        self.assertIn("with khulf in one option only", " ".join(self.problems([{"at": "9:19:2", "options": bad}])))
+        bad = copy.deepcopy(opts)
         bad[0]["readers"] = "rest"
         self.assertIn("`rest` in two options", " ".join(self.problems([{"at": "9:19:2", "options": bad}])))
 

@@ -52,6 +52,17 @@
         "127.0.0.1"
       ],
       "port": 8797
+    },
+    {
+      "name": "editor",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "tools/editor.py",
+        "--no-open",
+        "--port",
+        "8765"
+      ],
+      "port": 8765
     }
   ]
 }

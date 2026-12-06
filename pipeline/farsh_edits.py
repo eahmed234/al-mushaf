@@ -35,7 +35,8 @@ An edit is one of three kinds. `at` is a slot id (quoted or not), or a list of s
 Kind 1 names exactly the readers of a group other than Ḥafṣ's (as `show` lists them); to move a reader to another
 reading, give the whole place (kind 2). In kind 2 the texts are given for every option or for none: with none (or where
 the statements speak of two things, as 2:67:13's zāy and hamz, so no option is one text) a writer writes them at the
-next batch and a kind-1 edit corrects them. With texts, each rāwī is in one option, or in several with khulf. A text
+next batch and a kind-1 edit corrects them. With texts, each rāwī is in one option, or in several with khulf. A
+rāwī with khulf reads two ways, so two options name him (the built books never name him once). A text
 keeps Ḥafṣ's letters (the rasm, Eisa 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
 letters can't show takes `feature: {name: ishmam|ikhtilas, at, of, into}`, as in data/farsh_text.
 """
@@ -45,6 +46,7 @@ import argparse
 import re
 import sys
 from collections import Counter
+from itertools import takewhile
 from pathlib import Path
 
 from mushaf_data import yamlio
@@ -202,6 +204,10 @@ def load(sura: int, data: Path | None = None) -> tuple[list[dict], list[tuple[st
                 if not set(p["khulf"]) <= set(p["readers"]):
                     bad(f"khulf {sorted(set(p['khulf']) - set(p['readers']))} not among the option's readers")
                 p["base"] = "hafs" in p["readers"]  # as combine marks it
+            named = Counter(r for p in parsed for r in p["readers"])
+            lone = sorted({r for p in parsed for r in p["khulf"] if named[r] == 1}, key=RUWAT.index)
+            if lone:  # never so in the built books (0 of 186 khulf mentions, 2026-12-06)
+                bad(f"{lone} with khulf in one option only: khulf is two ways, so name the other one in a second option")
             if any(p["text"] or p["feature"] for p in parsed):  # the texts too: the options must split the twenty
                 count = Counter(r for p in parsed for r in p["readers"])
                 loose = sorted({r for p in parsed for r in p["readers"] if count[r] > 1 and r not in p["khulf"]},
@@ -336,7 +342,7 @@ def retext(groups: list[dict], e: dict) -> tuple[list[dict], list[str]]:
 
 # --- the commands ---------------------------------------------------------------------------------------------------
 
-def _short(rs: list[str]) -> str:
+def short(rs: list[str]) -> str:
     """Rāwī ids with each qāriʾ whose two ruwāt are both there written as the qāriʾ."""
     out, left = [], list(rs)
     for q, two in QARI.items():
@@ -346,15 +352,50 @@ def _short(rs: list[str]) -> str:
     return " ".join(out + left)
 
 
+def _book_files(sura: int) -> tuple[list, dict]:
+    f = DATA / "farsh_books" / f"{sura:03d}.yaml"
+    books = (yamlio.safe_load(f.read_text(encoding="utf-8")) or []) if f.exists() else []
+    f = DATA / "farsh_text" / f"{sura:03d}.yaml"
+    texts = (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}) if f.exists() else {}
+    return books, texts
+
+
+def draft(slot: str, books: list | None = None, texts: dict | None = None) -> dict:
+    """The place at `slot` as the built files have it, as the starting point of an edit: {entries: [(index, entry)], text
+    (its data/farsh_text entry or None), split (each rāwī in one statement, or in several with khulf: a text per
+    statement can be given), options: [{readers, khulf, reading, cite, text?, feature?, rest, base}]}."""
+    su = int(slot.split(":")[0])
+    if books is None or texts is None:
+        books, texts = _book_files(su)
+    te = texts.get(slot)
+    ents = [(i, e) for i, e in enumerate(books) if slot in map(str, e["place"])]
+    opts = [o for _, e in ents for o in e["options"]]
+    count = Counter(r for o in opts for r in o["readers"])
+    split = all(count[r] == 1 or r in (o.get("khulf") or []) for o in opts for r in o["readers"])
+    x = []
+    for i, e in ents:
+        for o in e["options"]:
+            others = {r for p in opts if p is not o for r in p["readers"]}
+            y = {"readers": list(o["readers"]), "khulf": list(o.get("khulf") or []), "reading": o["reading"],
+                 "cite": o["cite"], "base": "hafs" in o["readers"],
+                 "rest": o.get("from") == "implied" and o["readers"] == [r for r in RUWAT if r not in others]}
+            if split and te is not None and not y["base"]:
+                ref = f"{su:03d}#{i} {o['cite']}: {o['reading']}"
+                g = next((g for g in te["groups"] if ref in (g.get("from") or [])), None)
+                if g is not None:
+                    y["text"] = g["text"]
+                    if g.get("feature"):
+                        y["feature"] = g["feature"]
+            x.append(y)
+    return {"entries": ents, "text": te, "split": split, "options": x}
+
+
 def show(slot: str) -> str:
     """The place at `slot` as data/farsh_books and data/farsh_text have it, written as edits to copy and correct."""
     import yaml
     su = int(slot.split(":")[0])
-    f = DATA / "farsh_books" / f"{su:03d}.yaml"
-    books = yamlio.safe_load(f.read_text(encoding="utf-8")) or [] if f.exists() else []
-    f = DATA / "farsh_text" / f"{su:03d}.yaml"
-    te = (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).get(slot) if f.exists() else None
-    ents = [(i, e) for i, e in enumerate(books) if slot in map(str, e["place"])]
+    d = draft(slot)
+    ents, te, split = d["entries"], d["text"], d["split"]
     if not ents:
         return f"# no farsh place at {slot} in data/farsh_books/{su:03d}.yaml: to add one, give its options (kind 2)\n"
 
@@ -365,35 +406,25 @@ def show(slot: str) -> str:
     if len(ents) > 1 or any(len(e["place"]) > 1 for _, e in ents):
         out.append(f"# an edit at {slot} takes it out of {'these entries' if len(ents) > 1 else 'the entry'}; the other "
                    "places keep theirs (give `at` a list to edit them too)")
-    opts = [o for _, e in ents for o in e["options"]]
-    count = Counter(r for o in opts for r in o["readers"])
-    split = all(count[r] == 1 or r in (o.get("khulf") or []) for o in opts for r in o["readers"])
     if te is not None:
         groups = [g for g in te["groups"] if not g.get("base")]
         out += ["#", "# 1. a written text is wrong: give the right text for its group (the readers as they are here)", "",
-                dump([{"at": slot, "note": "why, with the pages", "text": {_short(g["readers"]): g["text"] for g in groups}}])]
+                dump([{"at": slot, "note": "why, with the pages", "text": {short(g["readers"]): g["text"] for g in groups}}])]
     else:
         out += ["#", "# no written text here yet (a writer's case)"]
     out += ["# 2. the place is wrong: every statement, with each one's readers"
             + (" and text (Ḥafṣ's needs none)" if split and te is not None else
                "; no texts: the statements speak of more than one thing, so a writer writes them" if not split else ""), ""]
     x = []
-    for i, e in ents:
-        for o in e["options"]:
-            others = {r for p in opts if p is not o for r in p["readers"]}
-            rest = [r for r in RUWAT if r not in others]
-            y = {"readers": "rest" if o.get("from") == "implied" and o["readers"] == rest else _short(o["readers"])}
-            if o.get("khulf"):
-                y["khulf"] = _short(o["khulf"])
-            y["reading"], y["cite"] = o["reading"], o["cite"]
-            if split and te is not None and not o.get("base"):
-                ref = f"{su:03d}#{i} {o['cite']}: {o['reading']}"
-                g = next((g for g in te["groups"] if ref in (g.get("from") or [])), None)
-                if g is not None:
-                    y["text"] = g["text"]
-                    if g.get("feature"):
-                        y["feature"] = g["feature"]
-            x.append(y)
+    for o in d["options"]:
+        y = {"readers": "rest" if o["rest"] else short(o["readers"])}
+        if o["khulf"]:
+            y["khulf"] = short(o["khulf"])
+        y["reading"], y["cite"] = o["reading"], o["cite"]
+        for k in ("text", "feature"):
+            if k in o:
+                y[k] = o[k]
+        x.append(y)
     out.append(dump([{"at": slot, "note": "why, with the pages", "options": x}]))
     out += ["# 3. there is no farsh here", "", dump([{"at": slot, "note": "why, with the pages", "remove": True,
                                                        "cite": "wafi or idah and the page"}])]
@@ -403,6 +434,124 @@ def show(slot: str) -> str:
 def words_of(slot: str) -> str:
     from mushaf_data.spine import words
     return words().get(slot, "?")
+
+
+# --- writing the file (for the editor, tools/editor.py): one edit at a time, the comments around the others kept --------
+
+def _spec(v) -> str:
+    """Readers as written in the file: rāwī ids (a list or a string) with whole qurrāʾ as the qāriʾ's name."""
+    toks = _tokens(v)
+    if "rest" in toks:
+        return "rest"
+    known = [t for t in toks if t in RUWAT or t in QARI]
+    if len(known) != len(toks):
+        return " ".join(toks)  # (an unknown name: left as written, for `load` to report)
+    ids = {r for t in toks for r in (QARI[t] if t in QARI else [t])}
+    return short([r for r in RUWAT if r in ids])
+
+
+def block(edit: dict) -> str:
+    """One edit (as the editor sends it: readers as lists or strings) as the file writes it."""
+    import yaml
+    at = [slot_id(x) for x in (edit["at"] if isinstance(edit.get("at"), list) else [edit.get("at")])]
+    out: dict = {"at": at[0] if len(at) == 1 else at}
+    if str(edit.get("note") or "").strip():
+        out["note"] = str(edit["note"]).strip()
+    if edit.get("text"):
+        t = edit["text"]
+        pairs = [(g.get("readers"), g.get("text")) for g in t] if isinstance(t, list) else list(t.items())
+        out["text"] = {_spec(rs): str(x or "").strip() for rs, x in pairs}
+    elif edit.get("options"):
+        out["options"] = []
+        for o in edit["options"]:
+            y = {"readers": _spec(o.get("readers"))}
+            if _tokens(o.get("khulf")):
+                y["khulf"] = _spec(o["khulf"])
+            y["reading"] = str(o.get("reading") or "").strip()
+            y["cite"] = str(o.get("cite") or "").strip()
+            if str(o.get("text") or "").strip():
+                y["text"] = str(o["text"]).strip()
+            if o.get("feature"):
+                y["feature"] = o["feature"]
+            out["options"].append(y)
+    elif edit.get("remove"):
+        out["remove"] = True
+        out["cite"] = str(edit.get("cite") or "").strip()
+    dump = yaml.safe_dump([out], allow_unicode=True, sort_keys=False, width=120)
+    return dump.replace(f"- at: {at[0]}\n", f"- at: '{at[0]}'\n", 1) if len(at) == 1 else dump
+
+
+def _split(text: str) -> tuple[list[str], list[list[str]]]:
+    """The file's head (what comes before the first edit) and its edits, each with the comment lines right above it."""
+    head: list[str] = []
+    blocks: list[list[str]] = []
+    pending: list[str] = []
+    for ln in text.splitlines(keepends=True):
+        if ln.startswith("- "):
+            k = len(pending)
+            while k and pending[k - 1].startswith("#"):
+                k -= 1
+            (blocks[-1] if blocks else head).extend(pending[:k])
+            blocks.append(pending[k:] + [ln])
+            pending = []
+        elif ln[:1] in (" ", "\t") and blocks and not pending:
+            blocks[-1].append(ln)
+        else:
+            pending.append(ln)
+    (blocks[-1] if blocks else head).extend(pending)
+    return head, blocks
+
+
+def _block_slots(lines: list[str]) -> set[str]:
+    try:
+        x = yamlio.safe_load("".join(lines)) or []
+        at = x[0].get("at") if x and isinstance(x[0], dict) else None
+    except Exception:  # noqa: BLE001 (a block that doesn't parse names no slot)
+        return set()
+    return {slot_id(v) for v in (at if isinstance(at, list) else [at])} if at is not None else set()
+
+
+def put(text: str, sura: int, edit_yaml: str, slots: list[str]) -> str:
+    """The edits file's text with this edit in place of the one at any of these slots (its comments kept), or added."""
+    if not text.strip():
+        text = f"# Hand corrections to the farsh of sūrah {sura} (pipeline/farsh_edits.py), applied last on every rebuild.\n"
+    head, blocks = _split(text)
+    new = edit_yaml if edit_yaml.endswith("\n") else edit_yaml + "\n"
+    for b in blocks:
+        if _block_slots(b) & set(slots):
+            lead = list(takewhile(lambda ln: ln.startswith("#"), b))
+            tail = []
+            while b and not b[-1].strip():
+                tail.insert(0, b.pop())
+            b[:] = lead + [new] + tail
+            return "".join(head) + "".join("".join(x) for x in blocks)
+    if blocks and blocks[-1] and blocks[-1][-1].strip():
+        blocks[-1].append("\n")
+    elif not blocks and head and head[-1].strip():
+        head.append("\n")
+    return "".join(head) + "".join("".join(x) for x in blocks) + new
+
+
+def drop(text: str, slot: str) -> str:
+    """The edits file's text without the edit at this slot (and the comments above it)."""
+    head, blocks = _split(text)
+    keep = [b for b in blocks if slot not in _block_slots(b)]
+    out = "".join(head) + "".join("".join(b) for b in keep)
+    return out.rstrip("\n") + "\n" if keep else ""
+
+
+def applied(e: dict, books: list, texts: dict) -> bool:
+    """Whether the built files (data/farsh_books, data/farsh_text) already have this edit: `apply` has run since."""
+    s = e["at"][0]
+    ents = [x for x in books if s in map(str, x["place"])]
+    if e["kind"] == "remove":
+        return not ents
+    if e["kind"] == "text":
+        groups = (texts.get(s) or {}).get("groups") or []
+        return all(any(set(g["readers"]) == set(rs) and g["text"] == t for g in groups) for rs, t in e["text"])
+    want = [(p["readers"], p["khulf"], p["reading"], p["cite"]) for p in e["options"]]
+    return len(ents) == 1 and [(o["readers"], o.get("khulf") or [], o["reading"], o["cite"])
+                               for o in ents[0]["options"]] == want
 
 
 def apply(suras: list[int]) -> int:

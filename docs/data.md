@@ -413,7 +413,8 @@ this and that each letter a reading names carries its mark:
 Hand corrections to the farsh of one sūrah (Eisa, 2026-12-06), by Eisa or by an agent. Both builds apply them last, so
 a correction survives every rebuild from the model rows: `farsh_books.combine` (a place's statements, or no place) and
 the `farsh_text` build (the texts). `pipeline/farsh_edits.py` reads and checks them; its docstring is the full
-reference.
+reference. The farsh editor (`.venv/bin/python tools/editor.py`, [README](../README.md#contributing)) writes this file
+from forms; by hand, the commands are:
 
 ```bash
 python3 -m pipeline.farsh_edits show 9:19:2   # the place as the built files have it, as each kind of edit to copy
@@ -427,7 +428,7 @@ the pages; in English, since the repo is public), and exactly one of:
 | Key | Kind | Meaning |
 |---|---|---|
 | `text` | a text is wrong | mapping readers → the word as they read it. The readers are exactly a group of the place's texts other than Ḥafṣ's (as `show` prints them); its statements stay |
-| `options` | the place is wrong | its statements, replacing every entry the rows give the slot: `readers` (rāwī ids or qāriʾ names; `rest`: everyone no other option names), `khulf`, `reading` (the book's words, short), `cite` (`wafi 200`), and `text` (with `feature` where the letters cannot show it) for every option but Ḥafṣ's, or for none (a writer writes them at the next batch). With texts, each rāwī is in one option, or in several with khulf |
+| `options` | the place is wrong | its statements, replacing every entry the rows give the slot: `readers` (rāwī ids or qāriʾ names; `rest`: everyone no other option names), `khulf`, `reading` (the book's words, short), `cite` (`wafi 200`), and `text` (with `feature` where the letters cannot show it) for every option but Ḥafṣ's, or for none (a writer writes them at the next batch). With texts, each rāwī is in one option, or in several with khulf. A rāwī with khulf is in two options or more |
 | `remove: true` | there is no farsh here | the slot leaves every entry; `cite` is the page that shows it |
 
 A text keeps Ḥafṣ's letters and is checked as a writer's is. An edit with a problem (an unknown name, a slot off the
