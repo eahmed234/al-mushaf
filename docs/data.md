@@ -22,6 +22,7 @@ frozen file differs from the base revision.
 | `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | `python3 -m pipeline.tahrir build` | engine attaches them to results (`tahrir_index`) | yes |
 | `farsh_books/SSS.yaml` | The farsh per sūrah: places, options, readers | al-Wāfī, al-Īḍāḥ farsh chapters; `pipeline.batch` (`farsh_books.combine`) | engine (default farsh source) | no |
 | `farsh_text/SSS.yaml` | The written text of each farsh option, readers grouped by text | `python3 -m pipeline.farsh_text build` | engine (`text_index`) | no |
+| `farsh_edits/SSS.yaml` | Hand corrections to the farsh: a place's text, its statements, or no place | edited by hand (Eisa or an agent), citing the page; applied last by both builds above | `farsh_books.combine`, `farsh_text` build | no |
 | `farsh/SSS.yaml` (1-7) | **Legacy** farsh table from al-Budūr | `python3 -m pipeline.farsh` | engine only with `farsh="budur"`; two checks; tests | no |
 | `counts.yaml` | ʿAdd al-āy: where the seven verse counts differ | *Nafāʾis al-Bayān*, al-Dānī's *al-Bayān*; `python3 -m pipeline.counts build` | engine (ruʾūs al-āy), `render/numbering.py`, `checks/counts.py` | yes |
 | `spine/slots.yaml` | Word slots some ruwāt add to or drop from Ḥafṣ's text | hand-maintained, found by `checks/spine.py` | engine (`spine.projection`) | yes |
@@ -331,8 +332,9 @@ The farsh (word-by-word differences) of one sūrah from the farsh chapters of al
 zero-padded sūrah number, 001-017 exist. Model readers write rows per page (`pipeline/prompt_farsh.md`, checked by
 `pipeline.farsh_books validate`) and `python3 -m pipeline.batch --surah N` combines them into this file
 (`farsh_books.combine`). This is the engine's default farsh source (`farsh_index("books")`). The file is built, never
-edited by hand: a fix goes in the rows or `pipeline/farsh_fixes.py`, a remark in its `NOTES` (written above the
-entry); `python3 -m pipeline.farsh_books stale` lists any built sūrah whose file `combine` no longer makes.
+edited by hand: a fix goes in the rows, `pipeline/farsh_fixes.py` (a remark in its `NOTES`, written above the entry)
+or [`farsh_edits/SSS.yaml`](#farsh_editssssyaml) (shown as `# edited in …` above the entry); `python3 -m
+pipeline.farsh_books stale` lists any built sūrah whose file `combine` no longer makes.
 
 An entry is one place:
 
@@ -375,11 +377,12 @@ An option:
 
 The text of each farsh word as each group of ruwāt reads it, before their uṣūl (the engine applies those). Sūrahs
 1-17. Model writers produce the cases (`pipeline/prompt_farsh_text.md`); `python3 -m pipeline.farsh_text build`
-writes the file. The engine reads it (`text_index()`, `Mushaf._groups`) with the `books` farsh source only;
+writes the file, with `farsh_edits/SSS.yaml` applied last; it is never edited by hand. The engine reads it (`text_index()`, `Mushaf._groups`) with the `books` farsh source only;
 `mushaf_data/farsh_features.py` defines and checks the features.
 
 The file maps slot id → entry: `hafs` (Ḥafṣ's word), `case` (the writer's case key, `k004`, from `farsh_text pack`),
-`status` (`written`: one model's writing, not reviewed) and `groups`, one per distinct text. A text keeps Ḥafṣ's
+`status` (`written`: one model's writing, not reviewed; `edited`: from `farsh_edits`) and `groups`, one per distinct
+text. A text keeps Ḥafṣ's
 letters (the rasm, Eisa 2026-12-04): a vowel, madd or hamzah change is shown with small marks (مُوَلَّىٰهَا), a letter
 the muṣḥaf adds or drops only at a slot listed in `pipeline/farsh_rasm.py`; `python3 -m checks.farsh_written` checks
 this and that each letter a reading names carries its mark:
@@ -403,6 +406,39 @@ this and that each letter a reading names carries its mark:
   - text: يُخَٰدِعُونَ
     readers:
     - qalun
+```
+
+## `farsh_edits/SSS.yaml`
+
+Hand corrections to the farsh of one sūrah (Eisa, 2026-12-06), by Eisa or by an agent. Both builds apply them last, so
+a correction survives every rebuild from the model rows: `farsh_books.combine` (a place's statements, or no place) and
+the `farsh_text` build (the texts). `pipeline/farsh_edits.py` reads and checks them; its docstring is the full
+reference.
+
+```bash
+python3 -m pipeline.farsh_edits show 9:19:2   # the place as the built files have it, as each kind of edit to copy
+python3 -m pipeline.farsh_edits apply 9       # rebuild data/farsh_books/009.yaml and data/farsh_text with the edits
+python3 tools/check.py                        # what the edit changes in every rāwī's reading
+```
+
+The file is a list of edits. Every edit has `at` (a slot id, quoted or not, or a list of slots) and `note` (why, with
+the pages; in English, since the repo is public), and exactly one of:
+
+| Key | Kind | Meaning |
+|---|---|---|
+| `text` | a text is wrong | mapping readers → the word as they read it. The readers are exactly a group of the place's texts other than Ḥafṣ's (as `show` prints them); its statements stay |
+| `options` | the place is wrong | its statements, replacing every entry the rows give the slot: `readers` (rāwī ids or qāriʾ names; `rest`: everyone no other option names), `khulf`, `reading` (the book's words, short), `cite` (`wafi 200`), and `text` (with `feature` where the letters cannot show it) for every option but Ḥafṣ's, or for none (a writer writes them at the next batch). With texts, each rāwī is in one option, or in several with khulf |
+| `remove: true` | there is no farsh here | the slot leaves every entry; `cite` is the page that shows it |
+
+A text keeps Ḥafṣ's letters and is checked as a writer's is. An edit with a problem (an unknown name, a slot off the
+spine, a rāwī with no reading, a text the checks refuse) stops `apply` and is a problem in `tools/check.py`.
+
+```yaml
+# Ibn Wardān's سقاة on Ḥafṣ's letters: idah 269, budur 134 (commit 4014d21, thaw 1205b)
+- at: '9:19:2'
+  note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero …
+  text:
+    ibn_wardan: سُقَايْةَ
 ```
 
 ## `farsh/SSS.yaml` (legacy)

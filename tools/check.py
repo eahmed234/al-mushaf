@@ -10,24 +10,28 @@ change in the readings?
 The stages, in order:
 
 1. **What changed.** The files that differ from the base (`git diff BASE` and untracked files), and the entries in them:
-   farsh places, farsh texts, uṣūl table entries (guard 2's comparison).
+   farsh places, farsh texts, farsh edits (data/farsh_edits), uṣūl table entries (guard 2's comparison).
 2. **Well formed.** Each kind of data file the edit touched is checked whole, at the base and now, and only what the
    base did not already have is reported (the built files have shapes a stricter check would call wrong, so the base is
    the measure): data/farsh_books (fields, rāwī ids, cites, places on the spine), data/farsh_text (all twenty ruwāt, one
    base group holding Ḥafṣ's word, khulf, each `from` still naming its option: an entry inserted above shifts the
-   indices), data/usul (wajh ids the table declares, cites, listed places `anchor --write` would change),
+   indices), data/farsh_edits (names, slots, one kind per edit, cites; pipeline/farsh_edits.py), data/usul (wajh ids
+   the table declares, cites, listed places `anchor --write` would change),
    data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
 3. **What it changes in the readings.** Every rāwī's reading of the sūrahs the edit can reach (a farsh file: its sūrah;
    an uṣūl table or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
    give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints.
 4. **Witnesses.** al-Futūḥ on each farsh word whose text changed (needs ../mushaf); guard 3 (farsh against uṣūl) and
-   checks.farsh_written on the farsh sūrahs; `farsh_books stale` where the rows may no longer make the built file.
+   checks.farsh_written on the farsh sūrahs. Then **stale**: each built farsh file the edit can reach against what its
+   rebuild makes now (data/farsh_books from the rows, fixes and edits; data/farsh_text from those and the written texts).
 5. **Tests**, with `--tests`: `tools/test.py --changed`. Off by default: a data edit runs the whole suite, which with
    the result cache cold takes minutes; run `python3 tools/test.py` before you commit.
 
 Problems (exit 1): a malformed file; a word that agreed with KFGQPC and now differs, unless data/kfgqpc_explained.yaml
-explains it; a guard-3 or farsh_written finding; a failing test (with `--tests`). To look at (exit 0): al-Futūḥ newly differing, a
-built farsh file the rows no longer make, a frozen file changed (an uṣūl thaw), a long Arabic run. The whole report is
+explains it; a guard-3 or farsh_written finding; a built farsh file that is not what its rebuild makes (a hand edit there
+is lost: make it in data/farsh_edits; or the edits want `python3 -m pipeline.farsh_edits apply`); an edit that does not
+apply; a failing test (with `--tests`). To look at (exit 0): al-Futūḥ newly differing, a frozen file changed (an uṣūl
+thaw), a long Arabic run. The whole report is
 build/check/report.md, and build/check/report.json for agents. Readings are cached per (tree, rāwī, sūrah) in
 build/cache/check/, so a second run on the same base costs only the reading of the edited tree.
 """
@@ -62,6 +66,7 @@ NOT_ENGINE = ("mushaf_data/cache.py", "mushaf_data/diff.py", "mushaf_data/paths.
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ-ݿࢠ-ࣿ]+)*")
 QURAN_KEYS = re.compile(r"^\s*(?:-\s*)?(?:hafs|text|words|value)\s*:")  # YAML lines holding Ḥafṣ's or a reading's words
 TEXT_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".ts", ".mjs", ".txt", ".tsv")
+FARSH_FILES = ("farsh_books", "farsh_text", "farsh_edits")  # kinds whose file is one sūrah's (SSS.yaml)
 
 
 # --- 1. what changed --------------------------------------------------------------------------------------------------
@@ -92,6 +97,8 @@ def kind(path: str) -> str:
         return "farsh_books"
     if re.fullmatch(r"data/farsh_text/\d{3}\.yaml", path):
         return "farsh_text"
+    if re.fullmatch(r"data/farsh_edits/\d{3}\.yaml", path):
+        return "farsh_edits"
     if path.startswith("data/usul/"):
         return "usul"
     if path.startswith("pipeline/out/"):
@@ -114,7 +121,7 @@ def surahs_to_read(files: list[dict]) -> list[int]:
         return ALL
     out: set[int] = set()
     for f in files:
-        if f["kind"] in ("farsh_books", "farsh_text"):
+        if f["kind"] in FARSH_FILES:
             out.add(int(Path(f["path"]).stem))
             out |= set(f.get("surahs") or ())
     return sorted(out)
@@ -147,10 +154,37 @@ def farsh_entry_changes(base_dir: Path, path: str) -> list[dict]:
     return out
 
 
+def _text_entry(e):
+    """A data/farsh_text entry without its bookkeeping: the case key, and the entry index in each `from` (an entry
+    inserted above shifts it)."""
+    if not isinstance(e, dict):
+        return e
+    groups = [{**g, "from": [re.sub(r"^(\d{3})#\d+ ", r"\1 ", str(r)) for r in g.get("from") or []]}
+              if isinstance(g, dict) else g for g in e.get("groups") or []]
+    return {**{k: v for k, v in e.items() if k != "case"}, "groups": groups}
+
+
 def farsh_text_changes(base_dir: Path, path: str) -> list[dict]:
     a, b = _load(base_dir / path) or {}, _load(ROOT / path) or {}
     return [{"file": path, "place": [s], "change": "added" if s not in a else "removed" if s not in b else "changed"}
-            for s in sorted(set(a) | set(b), key=_slot_key) if a.get(s) != b.get(s)]
+            for s in sorted(set(a) | set(b), key=_slot_key) if _text_entry(a.get(s)) != _text_entry(b.get(s))]
+
+
+def farsh_edit_changes(base_dir: Path, path: str) -> list[dict]:
+    """The edits of a data/farsh_edits file added, removed or changed, by the slots they are at."""
+    from pipeline.farsh_edits import slot_id
+
+    def by_at(raw):
+        d = {}
+        for e in raw if isinstance(raw, list) else []:
+            if isinstance(e, dict):
+                at = e.get("at")
+                d[tuple(slot_id(x) for x in (at if isinstance(at, list) else [at]))] = json.dumps(e, ensure_ascii=False,
+                                                                                               sort_keys=True, default=str)
+        return d
+    ka, kb = by_at(_load(base_dir / path)), by_at(_load(ROOT / path))
+    return [{"file": path, "place": list(k), "change": "added" if k not in ka else "removed" if k not in kb else "changed"}
+            for k in sorted(set(ka) | set(kb), key=lambda p: [_slot_key(x) for x in p]) if ka.get(k) != kb.get(k)]
 
 
 # --- 2. well formed ---------------------------------------------------------------------------------------------------
@@ -332,6 +366,16 @@ def farsh_text_findings(data: Path, ctx: Ctx) -> list[dict]:
                 if lost:
                     bad(f"group {gi} ({g.get('text')}): {' '.join(lost)} read this text, but data/farsh_books does not give "
                         "them the option its `from` names: the two files disagree on who reads what")
+    return out
+
+
+def farsh_edits_findings(data: Path, ctx: Ctx) -> list[dict]:
+    """data/farsh_edits (pipeline.farsh_edits.problems): names, slots, one kind per edit, cites, the options' readers."""
+    from pipeline.farsh_edits import problems
+    out = []
+    for where, msg in problems(data):
+        file, _, at = where.partition(" ")
+        out.append(_finding("farsh_edits", file, at, msg))
     return out
 
 
@@ -762,6 +806,8 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
             ch = farsh_entry_changes(base_dir, p)
         elif f["kind"] == "farsh_text":
             ch = farsh_text_changes(base_dir, p)
+        elif f["kind"] == "farsh_edits":
+            ch = farsh_edit_changes(base_dir, p)
         else:
             ch = []
         f["surahs"] = sorted({_sura(s) for c in ch for s in c["place"]})
@@ -782,6 +828,8 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         checks.append(farsh_books_findings)
     if kinds & {"farsh_books", "farsh_text", "farsh_rows", "farsh_code"}:
         checks.append(farsh_text_findings)
+    if kinds & {"farsh_edits", "farsh_books", "farsh_code"}:
+        checks.append(farsh_edits_findings)
     if "usul" in kinds:
         checks.append(usul_findings)
     for fn in checks:
@@ -832,7 +880,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         stage("readings", "skipped: the edit reaches no reading")
 
     # 4. witnesses
-    farsh_suras = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in ("farsh_books", "farsh_text")}
+    farsh_suras = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in FARSH_FILES}
                          | {s for f in rep["files"] for s in f.get("surahs") or []})
     if kinds & {"usul", "frozen", "engine"}:
         from pipeline.farsh_books import built
@@ -858,18 +906,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         rep["problems"] += found
         stage("guard 3 and farsh_written", f"sūrahs {_ranges(farsh_suras)}: {len(found)} new findings"
               + (f", {gone} of the base's gone" if gone else ""))
-    stale_for = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] == "farsh_books"})
-    if kinds & {"farsh_rows", "farsh_code"}:
-        stale_for = None  # every built sūrah (about 3 minutes)
-    if stale_for is None or stale_for:
-        from pipeline.farsh_books import stale
-        log("farsh_books stale " + ("(every built sūrah, about 3 minutes) …" if stale_for is None else _ranges(stale_for) + " …"))
-        for s in stale(stale_for):
-            rep["look_at"].append(_finding("stale", f"data/farsh_books/{s:03d}.yaml", "",
-                                           f"is not what the rows and pipeline/farsh_fixes.py make: the next `python3 -m "
-                                           f"pipeline.farsh_books combine {s}` would undo this edit unless it is moved into the "
-                                           "rows or farsh_fixes.py (or the rows / fixes changed and the file wants rebuilding)"))
-        stage("stale", "done")
+    stale_checks(rep, kinds, log, stage)
 
     # 5. tests
     if tests:
@@ -884,6 +921,49 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     rep["seconds"] = round(time.time() - t0)
     rep["ok"] = not rep["problems"]
     return rep
+
+
+def stale_checks(rep: dict, kinds: set, log, stage) -> None:
+    """The built farsh files are generated (Eisa 2026-12-06): one that is not what its rebuild makes now has a hand edit
+    the next rebuild loses, or wants the rebuild (`python3 -m pipeline.farsh_edits apply`). Both are problems."""
+    books_for = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in ("farsh_books", "farsh_edits")})
+    if kinds & {"farsh_rows", "farsh_code"}:
+        books_for = None  # every built sūrah (about 3 minutes)
+    if not (ROOT / "pipeline/out/farsh").is_dir():
+        if books_for is None or books_for or kinds & {"farsh_text"}:
+            stage("stale", "skipped: the farsh rows (pipeline/out, private) are not here")
+        return
+    if books_for is None or books_for:
+        from pipeline.farsh_books import stale
+        log("farsh_books stale " + ("(every built sūrah, about 3 minutes) …" if books_for is None else _ranges(books_for) + " …"))
+        bad = stale(books_for)
+        for s in bad:
+            rep["problems"].append(_finding(
+                "stale", f"data/farsh_books/{s:03d}.yaml", "",
+                f"is not what the rows, pipeline/farsh_fixes.py and data/farsh_edits/{s:03d}.yaml make. To rebuild it: "
+                f"`python3 -m pipeline.farsh_edits apply {s}`. A hand edit of this file is lost at the next rebuild: make it "
+                f"in data/farsh_edits/{s:03d}.yaml instead (`python3 -m pipeline.farsh_edits show SLOT` prints a place as "
+                "an edit)"))
+        stage("farsh_books stale", f"{len(bad)} of " + ("every built sūrah" if books_for is None else _ranges(books_for)))
+    if kinds & {"farsh_books", "farsh_text", "farsh_edits", "farsh_rows", "farsh_code"}:
+        if not (ROOT / "pipeline/work/farsh_text/keys.json").exists():
+            stage("farsh_text stale", "skipped: pipeline/work/farsh_text/keys.json is not here (run its pack)")
+            return
+        from pipeline.farsh_text import stale_slots
+        log("farsh_text stale …")
+        probs: list = []
+        bad = stale_slots(probs)
+        for where, msg in probs:
+            file, _, at = where.partition(" ")
+            rep["problems"].append(_finding("farsh_edits", file, at, msg))
+        for s, slots in bad.items():
+            some = ", ".join(slots[:6]) + (f" and {len(slots) - 6} more" if len(slots) > 6 else "")
+            rep["problems"].append(_finding(
+                "stale", f"data/farsh_text/{s:03d}.yaml", some,
+                "is not what the text build makes from data/farsh_books, the written texts and data/farsh_edits. To "
+                "rebuild it: `python3 -m pipeline.farsh_text build`. A hand edit of this file is lost at the next rebuild: "
+                f"make it in data/farsh_edits/{s:03d}.yaml instead (`python3 -m pipeline.farsh_edits show SLOT`)"))
+        stage("farsh_text stale", f"{len(bad)} sūrahs" + (f", {len(probs)} edits that do not apply" if probs else ""))
 
 
 def _ranges(xs: list[int]) -> str:

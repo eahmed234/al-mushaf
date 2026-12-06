@@ -3,7 +3,7 @@
     python3 -m pipeline.farsh_text pack 1 2 3     # pipeline/work/farsh_text/kNNN.md + keys.json; written cases carried over
     python3 -m pipeline.farsh_text fill           # the cases with no text: reused or from al-Futūḥ; the rest batched for writers
     python3 -m pipeline.farsh_text validate       # pipeline/out/farsh_text/kNNN.json
-    python3 -m pipeline.farsh_text build          # data/farsh_text/SSS.yaml
+    python3 -m pipeline.farsh_text build          # data/farsh_text/SSS.yaml, data/farsh_edits applied last (pipeline/farsh_edits.py)
     python3 -m pipeline.farsh_text measure KEYS.json   # what `fill` would give cases a writer wrote (held out)
 
 A case (key) is one Ḥafṣ word with one set of options (from data/farsh_books), apart where the
@@ -83,6 +83,7 @@ def cases(suras) -> list[dict]:
                 at[s].append((f"{n:03d}#{i}", e))
     qc: dict = {}
     by: dict[tuple, dict] = {}
+    eds = _edits()
     for s in sorted(at, key=lambda w: pos[w]):
         es = at[s]
         if all(o.get("base") for _, e in es for o in e["options"]):
@@ -95,13 +96,17 @@ def cases(suras) -> list[dict]:
                              "where": e.get("where")})
         i = pos[s]
         sakin = i + 1 < len(order) and h[order[i + 1]].startswith("\u0671")  # next word opens on a sākin
-        sig = (h[s], sakin, json.dumps([(o["entry"].split("#")[0], o["reading"], o["readers"], o["khulf"]) for o in opts],
-                                ensure_ascii=False))
+        e = eds.get(s)
+        own = e is not None and e["kind"] == "options" and all(p["text"] for p in e["options"])
+        sig = ("edit", s) if own else (h[s], sakin, json.dumps(
+            [(o["entry"].split("#")[0], o["reading"], o["readers"], o["khulf"]) for o in opts], ensure_ascii=False))
         if sig not in by:
             for k, o in enumerate(opts, 1):
                 o["n"] = k
                 o["quote"] = _quote(o, qc)
             by[sig] = {"slots": [], "hafs": h[s], "options": opts, "before_sakin": sakin}
+            if own:  # its texts are the edit's (data/farsh_edits): no writer, nothing carried
+                by[sig]["edit"] = s
         by[sig]["slots"].append(s)
     out = []
     for k, c in enumerate(by.values(), 1):
@@ -196,15 +201,25 @@ def check(c: dict, d: dict) -> list[str]:
 
 
 def validate() -> dict:
+    """The packed cases' written texts. A case whose texts are data/farsh_edits' (an edit's own case, or a case whose every
+    slot has a text edit) is counted as written: the build checks the edited result and refuses on a problem."""
     cs = {c["key"]: c for c in json.loads((WORK / "keys.json").read_text(encoding="utf-8"))}
-    rep = {"cases": len(cs), "done": 0, "bad": {}, "null_text": 0, "features": 0, "wanted": {}}
+    eds = _edits()
+    rep = {"cases": len(cs), "done": 0, "bad": {}, "null_text": 0, "features": 0, "wanted": {}, "edited": 0}
     for k, c in cs.items():
         f = OUT / f"{k}.json"
+        if c.get("edit"):
+            rep["done"] += 1
+            rep["edited"] += 1
+            continue
         if not f.exists():
             continue
         rep["done"] += 1
         d = json.loads(f.read_text(encoding="utf-8"))
         e = check(c, d)
+        if e and all((eds.get(s) or {}).get("kind") == "text" for s in c["slots"]):
+            rep["edited"] += 1
+            e = []  # every slot's text is corrected in data/farsh_edits
         rep["null_text"] += sum(1 for x in d["groups"] if not x.get("text"))
         rep["features"] += sum(1 for x in d["groups"] if x.get("feature"))
         for x in d["groups"]:
@@ -215,65 +230,171 @@ def validate() -> dict:
     return rep
 
 
-def entries() -> dict[int, dict[str, dict]]:
-    """sūrah → slot → {hafs, case, status, groups: [{text, feature, readers, khulf, base, from, note, wanted}]}, from the
-    written cases that validate (what build writes; checks read it without writing data/)."""
-    cs = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+def _edits() -> dict[str, dict]:
+    from .farsh_edits import index
+    return index()
+
+
+def _groups(c: dict, d: dict) -> list[dict]:
+    groups = []
+    for x in d["groups"]:
+        gr = {"text": x["text"]}
+        if x.get("feature"):
+            gr["feature"] = {k: x["feature"][k] for k in ("name", "at", "of", "into") if k in x["feature"]}
+        gr["readers"] = [r for r in RUWAT if r in x["readers"]]
+        if x.get("khulf"):
+            gr["khulf"] = [r for r in RUWAT if r in x["khulf"]]
+        if x.get("base"):
+            gr["base"] = True
+        gr["from"] = [f"{c['options'][i - 1]['entry']} {c['options'][i - 1]['cite']}: {c['options'][i - 1]['reading']}"
+                      for i in x.get("options") or []]
+        if x.get("note"):
+            gr["note"] = x["note"]
+        if x.get("wanted"):
+            gr["wanted"] = x["wanted"]
+        groups.append(gr)
+    return groups
+
+
+def _entries(cs: list[dict], outs: dict[str, dict], problems: list | None = None) -> dict[int, dict[str, dict]]:
+    """sūrah → slot → entry, from the cases and their written texts (key → case), with data/farsh_edits applied last: a
+    case of an edit's own takes its texts (`farsh_edits.written_case`), a text edit corrects its slot's groups
+    (`retext`); an edited slot is checked on its own and its problems go to `problems` as (where, message)."""
+    from .farsh_edits import retext, written_case
+    eds = _edits()
+    problems = [] if problems is None else problems
     per = defaultdict(dict)
     for c in cs:
-        f = OUT / f"{c['key']}.json"
-        if not f.exists():
-            continue
-        d = json.loads(f.read_text(encoding="utf-8"))
-        if check(c, d):
-            continue
-        groups = []
-        for x in d["groups"]:
-            gr = {"text": x["text"]}
-            if x.get("feature"):
-                gr["feature"] = {k: x["feature"][k] for k in ("name", "at", "of", "into") if k in x["feature"]}
-            gr["readers"] = [r for r in RUWAT if r in x["readers"]]
-            if x.get("khulf"):
-                gr["khulf"] = [r for r in RUWAT if r in x["khulf"]]
-            if x.get("base"):
-                gr["base"] = True
-            gr["from"] = [f"{c['options'][i - 1]['entry']} {c['options'][i - 1]['cite']}: {c['options'][i - 1]['reading']}"
-                          for i in x.get("options") or []]
-            if x.get("note"):
-                gr["note"] = x["note"]
-            if x.get("wanted"):
-                gr["wanted"] = x["wanted"]
-            groups.append(gr)
+        d, ok, shared = outs.get(c["key"]), None, None  # the slots of a case share its groups (YAML anchors in the file)
         for s in c["slots"]:
-            per[int(s.split(":")[0])][s] = {"hafs": c["hafs"], "case": c["key"], "status": "written", "groups": groups}
+            e = eds.get(s)
+            if c.get("edit"):
+                x = written_case(c, e) if e else None
+                if x is None:
+                    problems.append((e["where"] if e else s, f"{s}: data/farsh_books/{s.split(':')[0].zfill(3)}.yaml does "
+                                     "not have this edit's options: python3 -m pipeline.farsh_edits apply"))
+                    continue
+            elif e and e["kind"] == "text":
+                if d is None:
+                    problems.append((e["where"], f"{s}: no written text to correct (case {c['key']} is a writer's): give "
+                                     "the whole place with its texts (`options`)"))
+                    continue
+                groups, errs = retext(d["groups"], e)
+                problems += [(e["where"], f"{s}: {m}") for m in errs]
+                if errs:
+                    continue
+                x = {**d, "groups": groups}
+            else:
+                if d is None:
+                    continue
+                if ok is None:
+                    ok = not check(c, d)
+                if ok:
+                    shared = shared or _groups(c, d)
+                    per[int(s.split(":")[0])][s] = {"hafs": c["hafs"], "case": c["key"], "status": "written",
+                                                    "groups": shared}
+                continue
+            errs = check({**c, "slots": [s]}, x)
+            if errs:
+                problems += [(e["where"], f"{s}: {m}") for m in errs]
+                continue
+            per[int(s.split(":")[0])][s] = {"hafs": c["hafs"], "case": c["key"], "status": "edited", "groups": _groups(c, x)}
     return dict(per)
 
 
-def build() -> dict:
-    """data/farsh_text/SSS.yaml: slot → groups {text, feature, readers, khulf, base, from: [option refs], note, wanted}."""
-    per = entries()
-    n = sum(len(d) for d in per.values())
+def made(problems: list | None = None) -> dict[int, dict[str, dict]]:
+    """data/farsh_text as a rebuild makes it now: the cases of every built sūrah's data/farsh_books, packed in memory, the
+    written texts carried to them by signature (pipeline/work keys, pipeline/out texts), and the edits."""
+    from .farsh_books import built
+    old = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+    outs = written(old)
+    key = {signature(c): c["key"] for c in old}
+    n = max((int(c["key"][1:]) for c in old), default=0)
+    new = cases(built())
+    for c in new:  # a case keeps its packed key (no churn in data/farsh_text until the next pack); a new one gets the next
+        k = key.get(signature(c))
+        if k is None:
+            n += 1
+            k = f"k{n:03d}"
+        c["key"] = k
+    return _entries(new, {c["key"]: outs[c["key"]] for c in new if c["key"] in outs}, problems)
+
+
+def entries(problems: list | None = None) -> dict[int, dict[str, dict]]:
+    """sūrah → slot → {hafs, case, status, groups: [{text, feature, readers, khulf, base, from, note, wanted}]}: what build
+    writes (`made`); checks read it without writing data/."""
+    return made(problems)
+
+
+HEAD = ("# Option text: each farsh word as the twenty read it, grouped by text (the farsh only; the\n"
+        "# engine adds each rāwī's uṣūl). Written from data/farsh_books' options and the books' quotes\n"
+        "# (pipeline/prompt_farsh_text.md), checked by pipeline.farsh_text and checks.api (KFGQPC).\n"
+        "# Every group has letters; `feature` {name, at, of, into}: a reading the letters can't show (ishmām,\n"
+        "# ikhtilās) on the letter `at` (mushaf_data.farsh_features); `wanted`: what the text still lacks.\n"
+        "# status: written = one model writing, not reviewed; edited = from data/farsh_edits (a hand correction).\n"
+        "# Generated by `python3 -m pipeline.farsh_text build` (or `python3 -m pipeline.farsh_edits apply`).\n")
+
+
+def file_text(d: dict[str, dict]) -> str:
+    order = {w: i for i, w in enumerate(words())}
+    d = dict(sorted(d.items(), key=lambda kv: order[kv[0]]))
+    return HEAD + yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=140)
+
+
+def write(per: dict[int, dict[str, dict]]) -> list[str]:
+    """Write data/farsh_text/SSS.yaml for each sūrah; the files that changed."""
     out = DATA / "farsh_text"
     out.mkdir(exist_ok=True)
-    head = ("# Option text: each farsh word as the twenty read it, grouped by text (the farsh only; the\n"
-            "# engine adds each rāwī's uṣūl). Written from data/farsh_books' options and the books' quotes\n"
-            "# (pipeline/prompt_farsh_text.md), checked by pipeline.farsh_text and checks.api (KFGQPC).\n"
-            "# Every group has letters; `feature` {name, at, of, into}: a reading the letters can't show (ishmām,\n"
-            "# ikhtilās) on the letter `at` (mushaf_data.farsh_features); `wanted`: what the text still lacks.\n"
-            "# status: written = one model writing, not reviewed. Generated by `python3 -m pipeline.farsh_text build`.\n")
-    order = {w: i for i, w in enumerate(words())}
-    for su, d in per.items():
-        d = dict(sorted(d.items(), key=lambda kv: order[kv[0]]))
-        (out / f"{su:03d}.yaml").write_text(head + yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=140),
-                                           encoding="utf-8")
-    return {"slots": n, "suras": sorted(per)}
+    changed = []
+    for su, d in sorted(per.items()):
+        f, t = out / f"{su:03d}.yaml", file_text(d)
+        if not f.exists() or f.read_text(encoding="utf-8") != t:
+            f.write_text(t, encoding="utf-8")
+            changed.append(f"data/farsh_text/{f.name}")
+    return changed
+
+
+def stale_slots(problems: list | None = None) -> dict[int, list[str]]:
+    """sūrah → the slots whose data/farsh_text entry is not what a rebuild makes now (`made`), for each sūrah whose file
+    is not ([] when only the file's layout is): a hand edit of the built file, or a change to data/farsh_books, the
+    written texts or data/farsh_edits that it was not rebuilt after."""
+    from mushaf_data.spine import wid
+    per = made(problems)
+    d = DATA / "farsh_text"
+    have = {int(f.stem): f for f in d.glob("[0-9][0-9][0-9].yaml")}
+    out = {}
+    for su in sorted(set(have) | set(per)):
+        want = per.get(su, {})
+        now = have[su].read_text(encoding="utf-8") if su in have else None
+        if now is not None and su in per and file_text(want) == now:
+            continue
+        old = (yamlio.safe_load(now) or {}) if now is not None else {}
+        out[su] = sorted((k for k in set(old) | set(want) if old.get(k) != want.get(k)), key=wid)
+    return out
+
+
+def stale() -> list[int]:
+    return sorted(stale_slots())
+
+
+def build() -> dict:
+    """data/farsh_text/SSS.yaml: slot → groups {text, feature, readers, khulf, base, from: [option refs], note, wanted}.
+    Refuses when an edit in data/farsh_edits does not apply."""
+    probs: list = []
+    per = entries(probs)
+    if probs:
+        raise SystemExit("\n".join(f"{w}: {m}" for w, m in probs) + f"\n{len(probs)} problems in data/farsh_edits: not built")
+    changed = write(per)
+    return {"slots": sum(len(d) for d in per.values()), "suras": sorted(per), "rewritten": changed}
 
 
 # --- carrying written cases over a re-pack, and the fill before the writers (2026-12-02) ---------------
 
 def signature(c: dict) -> tuple:
     """What a written case answers: the Ḥafṣ word, a sākin after it, and its options (entry file, reading, readers,
-    khulf). Keys (kNNN) change with every re-pack; this doesn't."""
+    khulf). Keys (kNNN) change with every re-pack; this doesn't. A case of an edit's own is its slot."""
+    if c.get("edit"):
+        return ("edit", c["edit"])
     return (c["hafs"], c["before_sakin"], json.dumps([(o["entry"].split("#")[0], o["reading"], o["readers"], o["khulf"])
                                                       for o in c["options"]], ensure_ascii=False))
 
@@ -476,7 +597,7 @@ def fill(dry: bool = False, per_batch: int = 40) -> dict:
     cs = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
     done = written(cs)
     pool = {k: (c, done[k]) for c in cs if (k := c["key"]) in done}
-    todo = [c for c in cs if c["key"] not in done]
+    todo = [c for c in cs if c["key"] not in done and not c.get("edit")]  # an edit's own case has its texts
     suras = {int(s.split(":")[0]) for c in todo for s in c["slots"]}
     got, left = fill_cases(todo, pool, suras)
     if not dry:
@@ -543,7 +664,8 @@ def main():
         pack(a.suras, carry_over=not a.no_carry)
     elif a.cmd == "validate":
         r = validate()
-        print(f"{r['done']}/{r['cases']} cases written, {len(r['bad'])} with problems, {r['null_text']} groups with no text, "
+        print(f"{r['done']}/{r['cases']} cases written ({r['edited']} by data/farsh_edits), {len(r['bad'])} with problems, "
+              f"{r['null_text']} groups with no text, "
               f"{r['features']} with a feature, {sum(len(v) for v in r['wanted'].values())} flagged `wanted`")
         for k, e in r["bad"].items():
             print("  ", k, "; ".join(e))

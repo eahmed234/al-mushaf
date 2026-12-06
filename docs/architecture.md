@@ -10,6 +10,7 @@ One picture, then what each folder is and whether the web render depends on it.
         ▼                                        ▼
  data/  the facts, each with a page cite    sources/spine/hafs.jsonl  (the Ḥafṣ words)
    usul/  farsh_books/  farsh_text/              │
+   farsh_edits/ (hand fixes the builds apply)    │
    constraints, counts, layout/ …                │
         └──────────────┬─────────────────────────┘
                        ▼

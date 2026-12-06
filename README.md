@@ -103,7 +103,10 @@ How these fit together, and what the web render does and does not depend on:
 
 ## Contributing
 
-Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch. After
+Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch. A
+correction to the farsh goes in `data/farsh_edits/` (`python3 -m pipeline.farsh_edits show 9:19:2`
+prints a place as an edit to copy; `apply 9` rebuilds the sūrah's farsh files with it;
+[docs/data.md](docs/data.md#farsh_editssssyaml)). After
 an edit to the farsh or the uṣūl, by hand or by an agent, `python3 tools/check.py` checks the files
 you changed and shows what the edit changes in every rāwī's reading, with KFGQPC's and al-Futūḥ's
 verdicts ([docs/checks.md §4](docs/checks.md)). Run `python3 tools/test.py` before you finish, and

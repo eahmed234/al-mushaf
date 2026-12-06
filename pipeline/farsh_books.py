@@ -1132,7 +1132,8 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
         rs = [r for r in every_all if held.get(id(r)) == u and (r["sura"] == sura or r["where"] == "all")]
         problems.append({"usul_word": sorted({r["words"] for r in rs}), "table": u,
                          "cite": sorted({f"{r['book']} {r['page']}" for r in rs})})
-    return places, problems
+    from .farsh_edits import apply_books  # the hand corrections, last (data/farsh_edits; Eisa 2026-12-06)
+    return apply_books(sura, places), problems
 
 
 def compare(sura: int) -> dict:
@@ -1177,7 +1178,10 @@ def text(sura: int, places: list[dict], wafi: str = ALL, idah: str = ALL) -> str
     out = [f"# Farsh of surah {sura} from al-Wāfī ({wafi}) and al-Īḍāḥ ({idah}): pipeline/farsh_books.py\n"]
     for p in places:
         out += [f"# {line}\n" for line in NOTES.get(p["place"][0], [])]
-        out.append(yaml.safe_dump([p], allow_unicode=True, sort_keys=False, width=200, default_flow_style=None))
+        if p.get("_edit"):
+            out.append(f"# edited in {p['_edit']}\n")
+        out.append(yaml.safe_dump([{k: v for k, v in p.items() if not k.startswith("_")}], allow_unicode=True,
+                                  sort_keys=False, width=200, default_flow_style=None))
     return "".join(out)
 
 

@@ -122,6 +122,35 @@ class FarshText(DataCopy):
         self.assertTrue(any("shifts the indices" in x["message"] for x in now))
 
 
+class FarshEdits(DataCopy):
+    files = ("farsh_edits/009.yaml", "farsh_books/009.yaml")
+
+    def test_unchanged_copy_finds_nothing_new(self):
+        self.assertEqual(self.broken(C.farsh_edits_findings, "farsh_edits/009.yaml", lambda d: None), [])
+
+    def test_misspelt_rawi(self):
+        def change(d):
+            d[0]["text"] = {"ibn_wardaan": next(iter(d[0]["text"].values()))}
+        self.assertTrue(any("unknown name 'ibn_wardaan'" in m
+                            for m in self.broken(C.farsh_edits_findings, "farsh_edits/009.yaml", change)))
+
+    def test_slot_edited_twice(self):
+        def change(d):
+            d[1]["at"] = d[0]["at"]
+        self.assertTrue(any("edited twice" in m for m in self.broken(C.farsh_edits_findings, "farsh_edits/009.yaml", change)))
+
+    def test_changes_listed_by_slot(self):
+        from unittest import mock
+        now = Path(self.tmp.name) / "now"
+        (now / "data/farsh_edits").mkdir(parents=True)
+        d = self.load("farsh_edits/009.yaml")
+        d[0]["note"] = "another note"
+        dump(d[:1], now / "data/farsh_edits/009.yaml")
+        with mock.patch.object(C, "ROOT", now):
+            got = C.farsh_edit_changes(self.data.parent, "data/farsh_edits/009.yaml")
+        self.assertEqual([(c["place"], c["change"]) for c in got], [([d[0]["at"]], "changed"), ([d[1]["at"]], "removed")])
+
+
 class Usul(DataCopy):
     files = ("usul/munfasil.yaml",)
 
@@ -213,6 +242,7 @@ class WhatIsRead(unittest.TestCase):
     def test_kinds(self):
         self.assertEqual(C.kind("data/farsh_books/018.yaml"), "farsh_books")
         self.assertEqual(C.kind("data/farsh_text/018.yaml"), "farsh_text")
+        self.assertEqual(C.kind("data/farsh_edits/018.yaml"), "farsh_edits")
         self.assertEqual(C.kind("data/usul/imala.yaml"), "usul")
         self.assertEqual(C.kind("mushaf_data/api.py"), "frozen")
         self.assertEqual(C.kind("mushaf_data/farsh_features.py"), "engine")
@@ -224,8 +254,20 @@ class WhatIsRead(unittest.TestCase):
     def test_surahs(self):
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_books/018.yaml", "kind": "farsh_books", "surahs": [18]}]), [18])
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_text/002.yaml", "kind": "farsh_text", "surahs": [3]}]), [2, 3])
+        self.assertEqual(C.surahs_to_read([{"path": "data/farsh_edits/009.yaml", "kind": "farsh_edits", "surahs": [9]}]), [9])
         self.assertEqual(C.surahs_to_read([{"path": "data/usul/imala.yaml", "kind": "usul"}]), C.ALL)
         self.assertEqual(C.surahs_to_read([{"path": "docs/x.md", "kind": "other"}]), [])
+
+
+class TextBookkeeping(unittest.TestCase):
+    """A farsh_text entry whose case key or `from` entry index moved (a re-pack, an entry inserted above) is no change;
+    its groups' text is."""
+
+    def test_bookkeeping_is_no_change(self):
+        a = {"hafs": "x", "case": "k001", "groups": [{"text": "y", "from": ["009#5 idah 269: r"]}]}
+        b = {"hafs": "x", "case": "k007", "groups": [{"text": "y", "from": ["009#6 idah 269: r"]}]}
+        self.assertEqual(C._text_entry(a), C._text_entry(b))
+        self.assertNotEqual(C._text_entry(a), C._text_entry({**b, "groups": [{"text": "z", "from": ["009#6 idah 269: r"]}]}))
 
 
 class BookText(unittest.TestCase):

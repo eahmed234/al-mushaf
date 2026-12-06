@@ -125,7 +125,8 @@ the session starts; the command tells you which pages lack rows and which cases 
    | `NOTES` | a remark the built file shows above a place's entry: first slot → lines |
 
    These are farsh files and are not frozen. `pipeline/anchor.py`'s own pins (for the uṣūl tables' listed words) are.
-   `data/farsh_books/` is built, never edited by hand: a fix goes in a row or in these tables, a remark in `NOTES`.
+   `data/farsh_books/` is built, never edited by hand: a fix goes in a row or in these tables, a remark in `NOTES`;
+   a correction a row cannot make (a place's statements or text, or no place) goes in `data/farsh_edits/` (below).
    Without `--no-guards` the first half also rebuilds the other built sūrahs in memory and lists any whose file it no
    longer makes (`stale`, the report's "Stale farsh tables"): a change this batch made reaches them.
 7. **Rerun step 5** until the lists are read. `--no-guards` makes a rerun quick while fixing rows (the frozen-file check
@@ -135,7 +136,8 @@ the session starts; the command tells you which pages lack rows and which cases 
    letters cannot show carries a `feature` (closed set: `ishmam`, `ikhtilas`); a text that is not the whole reading
    says so in `wanted`. Writers also find table errors: read their notes.
 9. **Second half:** `python3 -m pipeline.batch --surah 16 17 --after`. Stages: `text check`
-   (`farsh_text validate`; any problem or unwritten case stops here), `text build` (writes `data/farsh_text/`),
+   (`farsh_text validate`; any problem or unwritten case stops here), `text build` (writes `data/farsh_text/`, with
+   `data/farsh_edits` applied last),
    `coverage` on the batch pages, `pilot` (`checks.futuh.footnote_pilot` on the batch), `budur`, `kfgqpc batch`,
    `kfgqpc frozen` (`checks.api` on the earlier sūrahs), then the guards (with guard 3) and the freeze verdict.
 10. **al-Budūr's verdicts.** The first `--after` writes a packet `pipeline/work/budur/<label>.md` (the pilot's differing
@@ -165,6 +167,23 @@ him with the pages. **al-Wāfī wins a disagreement** until he rules.
 - **No basmalah wujūh for now.** Each sūrah is written as ended on, the next as begun on its own; no engine thaw for it.
   The basmalah table's two listed entries with no places stay as they are.
 
+### Correcting the farsh by hand: `data/farsh_edits` (Eisa, 2026-12-06)
+
+From sūrah 18 on, the models draft a sūrah's farsh in its batch and Eisa reviews it against the page. A correction,
+his or an agent's, goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
+(the built files stay generated). The format is in [data.md](data.md#farsh_editssssyaml).
+
+```bash
+python3 -m pipeline.farsh_edits show 9:19:2   # the place as an edit to copy: (1) its texts, (2) its statements, (3) none
+python3 -m pipeline.farsh_edits apply 9       # rebuild data/farsh_books/009.yaml and data/farsh_text with the edits
+python3 tools/check.py                        # the edit's problems, and what it changes in every rāwī's reading
+```
+
+A wrong text: an edit of kind 1. A reader in the wrong statement, a missed khulf, a wrong cite: kind 2 with the place's
+statements (with texts, or without them for a writer at the next batch). A place the rows invented: kind 3. When the
+row itself is wrong and a later sūrah repeats it (a "wherever it occurs" row), fix the row too: an edit covers only
+the slots it names.
+
 ### The commands behind `batch`
 
 Each stage runs alone too:
@@ -178,7 +197,8 @@ python3 -m pipeline.gate --surah 16 17 [--data DIR] [--out FILE]    # the pre-wr
 python3 -m pipeline.farsh_text pack 1 2 … 17                         # cases of every built sūrah; written cases carried by signature
 python3 -m pipeline.farsh_text fill [--dry]                          # reuse, footnote brackets, farsh_ops' trusted rules; rest → batch_NN.md
 python3 -m pipeline.farsh_text validate                              # pipeline/out/farsh_text/kNNN.json
-python3 -m pipeline.farsh_text build                                 # data/farsh_text/SSS.yaml
+python3 -m pipeline.farsh_text build                                 # data/farsh_text/SSS.yaml (data/farsh_edits applied last)
+python3 -m pipeline.farsh_edits check | show SLOT | apply [N…]       # the hand corrections: check them, print a place as one, rebuild
 python3 -m pipeline.farsh_ops measure                                # each rule against every written case (which rules are trusted)
 python3 -m pipeline.coverage --book wafi --pages A-B [--rows farsh|rules] [--out FILE]
 python3 -m checks.budur_lookup --surah 16 17 --packet | --sort       # al-Budūr's packet / its sorted verdicts
@@ -283,6 +303,7 @@ current work).
 | `farsh_fixes.py` | the hand fixes `farsh_books` applies, each read on its page: `PINS`, `FORMS`, `UNPIN`, `NOTES`, and `EXTRA` loaded from `pipeline/out/farsh/extra.yaml` | live (data) |
 | `farsh_class.py` | `CHAPTERS` (farsh chapter pages per sūrah, read by `batch` and `gate`); its CLI classes places of `data/farsh/` as rule or farsh (`--write`) | live (`CHAPTERS`); CLI legacy |
 | `farsh_text.py` | option text: `pack`, `fill`, `validate`, `build`, `measure` → `data/farsh_text/` | live |
+| `farsh_edits.py` | the hand corrections in `data/farsh_edits/` (Eisa, 2026-12-06): checks them, applies them in `combine` and the text build; `show`, `apply`, `check` | live |
 | `farsh_ops.py` | single-change rules for option text; `TRUSTED` is used by `farsh_text fill`; `measure` | live |
 | `farsh_marks.py` | the (mark, letter) pairs a reading names, checked against a text; `READ` the page-read exceptions | live |
 | `farsh_rasm.py` | the rasm kept (Eisa, 2026-12-04): `skeleton`, `RASM` (the muṣḥafs' real differences, with pages), `OPEN` (waiting on Eisa) | live |

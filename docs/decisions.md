@@ -122,6 +122,12 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
 - **Roles:** cheaper sessions write; the auditor checks and commits. One session per batch or milestone. The
   rendering line touches only `render/`, `web/`, `data/layout/` and its tests; the frozen `mushaf_data/api.py` is
   built on, not changed, outside a thaw.
+- **Hand corrections to the farsh** (Eisa, 2026-12-06): a correction to a built sūrah's farsh, made by Eisa or by an
+  agent, goes in `data/farsh_edits/SSS.yaml` and is applied last on every rebuild (`combine` and the text build), so it
+  survives a rebuild from the model rows; `data/farsh_books` and `data/farsh_text` stay generated, never edited by
+  hand. `python3 -m pipeline.farsh_edits apply S` rebuilds them; `python3 tools/check.py` shows what the edit changed.
+- **Sūrahs 18 onwards** (Eisa, 2026-12-06): models draft the farsh in batches as before; Eisa reviews it against the
+  page and corrects it in `data/farsh_edits`.
 - The batch procedure is in [extraction.md](extraction.md).
 - **The repo for a human engineer** (Eisa, 2026-12-05, «do all 7»): a `pyproject.toml` and the repo's own `.venv`
   (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details
