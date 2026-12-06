@@ -59,7 +59,7 @@ class ChangedFiles(unittest.TestCase):
         root = Path(uf.__file__).resolve().parents[1]
         self.assertEqual([f for f in uf.FROZEN if not (root / f.rstrip("/")).exists()], [])
         for f in ("data/usul/", "mushaf_data/usul.py", "mushaf_data/usul_tables.py", "mushaf_data/cases.py", "pipeline/anchor.py",
-                  "pipeline/unify_gaps.py", "pipeline/unify_merge.py", "pipeline/unified/", "data/counts.yaml", "data/constraints.yaml"):
+                  "data/counts.yaml", "data/constraints.yaml"):
             self.assertIn(f, uf.FROZEN)
         for f in ("data/farsh_books/", "data/farsh_text/", "data/usul_problems.yaml", "pipeline/farsh_books.py"):
             self.assertNotIn(f, uf.FROZEN)

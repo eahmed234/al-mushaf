@@ -41,10 +41,7 @@ FROZEN = [
     "data/tahrir/",            # al-Budūr's and al-Ḍabbāʿ's taḥrīr tables (the API reads them)
     "data/counts.yaml",        # the verse ends per count: the ruʾūs al-āy (imālah) are read from them
     "data/spine/",             # the slots of Ḥafṣ's text every rule is anchored to
-    # how the tables are made (rerunning these rewrites data/usul)
-    "pipeline/unified/", "pipeline/open_sort.yaml",
-    "pipeline/unify.py", "pipeline/unify_answers.py", "pipeline/unify_fill.py", "pipeline/unify_gaps.py",
-    "pipeline/unify_merge.py", "pipeline/unify_profiles.py",
+    # data/usul is edited directly (the generator scripts were retired on 2026-12-05); anchor.py places its listed words
     "pipeline/anchor.py",      # places the listed entries (PINS): a wrong place is an uṣūl problem, not a farsh fix
     # the engine
     "mushaf_data/usul.py", "mushaf_data/usul_tables.py", "mushaf_data/cases.py", "mushaf_data/generate.py",

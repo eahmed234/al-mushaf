@@ -1,6 +1,7 @@
 """Anchor the listed words of every data/usul table to places of the Ḥafṣ text.
 
-    python3 -m pipeline.anchor [--show] [--flags]
+    python3 -m pipeline.anchor [--show] [--flags]     # report
+    python3 -m pipeline.anchor --write                # recompute every listed entry's places in data/usul, in place
 
 A table's `listed` entries name words, not places (al-Wāfī's "يؤده، نؤته…", al-Īḍāḥ's "النبي،
 النبيين"). Matching a bare word when the engine runs reached every occurrence (النهار at wafi 152
@@ -24,7 +25,8 @@ Narrowing, from the entry itself:
 - a count in the note ("both places", "the eight places of al-Naḥl"): checked, flagged if it differs.
 Where the book says "wherever it occurs", or names a word with no condition, every match is kept.
 
-Run by pipeline.unify_merge (all tables).
+data/usul is edited by hand (by review, with the page); after changing a listed entry's words, `--write` recomputes the
+places. On unchanged tables it rewrites every file byte for byte (tests/test_anchor_write.py).
 """
 from __future__ import annotations
 
@@ -38,7 +40,6 @@ from mushaf_data.occurrences import skel
 from mushaf_data.spine import words
 
 YA = ("ya_idafa", "ya_zaida")
-TABLES = None  # every table with a `listed` (kept for pipeline.unify_merge's import)
 PREFIX = "وفبلك"
 SHORT = 2           # a single word with a skeleton this short …
 MANY = 40           # … matching more places than this is flagged
@@ -601,6 +602,41 @@ def anchor(table: dict, name: str | None = None) -> dict:
     return dict(n)
 
 
+def header(text: str) -> str:
+    """A table file's leading comment lines (kept as they are when the file is rewritten)."""
+    lines = text.splitlines(keepends=True)
+    n = next((i for i, x in enumerate(lines) if not x.startswith("#")), len(lines))
+    return "".join(lines[:n])
+
+
+def dump(t: dict) -> str:
+    """A table as data/usul writes it: block style, no aliases, keys in their order."""
+    import yaml
+
+    class NoAliases(yaml.SafeDumper):
+        def ignore_aliases(self, data):
+            return True
+    return yaml.dump(t, Dumper=NoAliases, allow_unicode=True, sort_keys=False, width=140)
+
+
+def write(usul_dir=None) -> list[str]:
+    """Re-anchor every table with listed entries and rewrite it in place; returns the files whose text changed."""
+    from mushaf_data import yamlio
+    from mushaf_data.paths import DATA
+    changed = []
+    for f in sorted((usul_dir or DATA / "usul").glob("*.yaml")):
+        text = f.read_text(encoding="utf-8")
+        t = yamlio.safe_load(text)
+        if not t.get("listed"):
+            continue
+        anchor(t, f.stem)
+        new = header(text) + dump(t)
+        if new != text:
+            f.write_text(new, encoding="utf-8")
+            changed.append(f.name)
+    return changed
+
+
 def main():
     from mushaf_data import yamlio
 
@@ -608,7 +644,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--flags", action="store_true")
+    ap.add_argument("--write", action="store_true", help="recompute the places in data/usul and rewrite the files")
     a = ap.parse_args()
+    if a.write:
+        changed = write()
+        print("rewritten:", changed or "none (every table already anchored)")
+        return
     tot = defaultdict(int)
     for f in sorted((DATA / "usul").glob("*.yaml")):
         t = yamlio.safe_load(f.read_text(encoding="utf-8"))
