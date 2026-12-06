@@ -5,3 +5,6 @@ books/
 sources/
 pipeline/work/
 pipeline/out/
+.venv/
+.claude/worktrees/
+*.egg-info/

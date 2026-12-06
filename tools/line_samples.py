@@ -1,7 +1,7 @@
 """DigitalKhatt's line breaks against KFGQPC's on the 78 pages where they differ, beside Eisa's ʿĀṣim print.
 
-    ../mushaf/.venv/bin/python -I tools/line_samples.py views          # KFGQPC-line views of the 78 pages
-    ../mushaf/.venv/bin/python -I tools/line_samples.py all            # views, renders, print reading, table, sheets
+    .venv/bin/python -I tools/line_samples.py views          # KFGQPC-line views of the 78 pages
+    .venv/bin/python -I tools/line_samples.py all            # views, renders, print reading, table, sheets
 
 Outputs, all under build/print_sheets/lines/ (gitignored):
 - views/hafs_pNNN.json: Ḥafṣ's default view of the page (build/page/madinah15/) with its words re-cut into KFGQPC's

@@ -2,7 +2,7 @@
 
 Most tests build a page's lines from the spine (any run of words, cut anywhere, even mid-āyah); the real pages take
 theirs from data/layout/madinah15.json. All run with plain python3 except the shaping dump and the check that the dot
-letter's pattern is checks.sheets.render's, which need ../mushaf/.venv (uharfbuzz, pymupdf) and skip without it."""
+letter's pattern is checks.sheets.render's, which need the render extras (uharfbuzz, pymupdf; pyproject.toml) and skip without them."""
 import importlib.util
 import json
 import unittest
@@ -19,7 +19,7 @@ from tools import fetch_sources
 from .needs import sources
 
 venv = unittest.skipUnless(all(importlib.util.find_spec(x) for x in ("pymupdf", "uharfbuzz")),
-                           "needs ../mushaf/.venv (pymupdf, uharfbuzz)")
+                           "needs the render extras (pymupdf, uharfbuzz): .venv/bin/pip install -e \".[render]\"")
 
 
 def items(v: dict) -> list[dict]:

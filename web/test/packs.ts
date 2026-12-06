@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { bundleOf, type Bundle, type Pack } from "../src/pack.ts";
 import { need, REPO } from "../scripts/node.ts";
 
-export const PACK_HOW = "build the packs with: PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack build --jobs 8 && … -m render.pack vectors";
+export const PACK_HOW = "build the packs with: .venv/bin/python -m render.pack build --jobs 8 && … -m render.pack vectors";
 const bundles = new Map<string, Bundle>();
 export function loadPack(rawi: string, page: number): Pack {
   const f = join(need(join(REPO, "build/pack/madinah15", rawi), PACK_HOW), `${bundleOf(page)}.json`);

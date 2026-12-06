@@ -23,5 +23,5 @@ words.forEach((w, r) => feats.forEach((f, c) => {
 svg += "</svg>";
 const out = join(REPO, "build/justify_probe_words.svg");
 writeFileSync(out, svg);
-execFileSync(join(REPO, "../mushaf/.venv/bin/python"), ["-I", "-c", "import sys,pymupdf; d=pymupdf.open(sys.argv[1]); d[0].get_pixmap().save(sys.argv[2])", out, out.replace(".svg", ".png")]);
+execFileSync(join(REPO, ".venv/bin/python"), ["-I", "-c", "import sys,pymupdf; d=pymupdf.open(sys.argv[1]); d[0].get_pixmap().save(sys.argv[2])", out, out.replace(".svg", ".png")]);
 console.log(out);

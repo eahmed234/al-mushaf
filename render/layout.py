@@ -10,7 +10,7 @@ to the spine's. So: group the PDF's characters into rows by baseline, keep the 1
 put each line end at the spine word boundary nearest its running letter count; the āyah numbers
 printed in a row check the result (every āyah that ends on a line must end on that line).
 
-    PYTHONPATH=. ../mushaf/.venv/bin/python -m render.layout 19
+    .venv/bin/python -m render.layout 19
 """
 from __future__ import annotations
 

@@ -2,7 +2,7 @@
 the same rukūʿ (the 13-line Indo-Pak print). Everything written goes under build/ruku_draw/sheet/ (scan crops stay in
 build/, never committed).
 
-    ../mushaf/.venv/bin/python -I web/scripts/ruku_sheets.py      (from the repo root; needs pymupdf and pdftoppm)
+    .venv/bin/python -I web/scripts/ruku_sheets.py      (from the repo root; needs pymupdf and pdftoppm)
 
 Places come from data/layout/ruku_indopak13.json (the scan page and line) and the exported page views (our page and
 line); the scan's line slots from pipeline/work/ruku13/read/pNNN_lines.json (render.ruku's extraction).

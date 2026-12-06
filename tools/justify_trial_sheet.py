@@ -1,6 +1,6 @@
 """Justification trials beside the print: the same pages under each setting, and single lines under each setting.
 
-    ../mushaf/.venv/bin/python -I tools/justify_trial_sheet.py pages --rawi hafs --pages 3 145 579 \\
+    .venv/bin/python -I tools/justify_trial_sheet.py pages --rawi hafs --pages 3 145 579 \\
         --setting floor25='{"spaceFloor":25}' --setting floor50='{}' ...
         → build/print_sheets/justify/page_{rawi}_pNNN.png: the print | ours under each setting, each line our fit
           tightened (spaces below the natural space) or scaled marked at its left with its plain space (× the natural

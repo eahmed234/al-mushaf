@@ -1,7 +1,7 @@
 """The rukūʿ margin's top and bottom numbers before and after they were made smaller (2026-12-05), at desktop size and at
 a 375 px viewport, for judging by eye.
 
-    ../mushaf/.venv/bin/python -I tools/ruku_size_sheet.py [--rawi hafs] [--pages 7 604]
+    .venv/bin/python -I tools/ruku_size_sheet.py [--rawi hafs] [--pages 7 604]
         → build/print_sheets/ruku/stacks.png: one row a margin stack, columns before | after at desktop (the page
           1,096 px wide, 1:1), then before | after at a 375 px viewport (the demo draws the page 359 CSS px wide
           there) on a 2x screen and on a 1x screen, each at its device pixels
@@ -9,7 +9,7 @@ a 375 px viewport, for judging by eye.
         → build/print_sheets/ruku/sizes.json: the sizes (web/scripts/ruku_sizes.ts)
 
 "Before" is the same code with `--ruku-style '{"digitScale":1.9}'` (the size the numbers had); the ع and the āyāt count
-are the same in both (web/test/ruku.test.ts). Needs pymupdf (../mushaf/.venv), Node and rsvg-convert.
+are the same in both (web/test/ruku.test.ts). Needs pymupdf (the render extras, .venv), Node and rsvg-convert.
 """
 from __future__ import annotations
 

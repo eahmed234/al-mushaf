@@ -1,10 +1,10 @@
 """Justified pages beside KFGQPC's own typeset page: build/justify/{rawi}_pNNN.png and sheet_{rawi}_pNNN.png.
 
-    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py hafs:3 hafs:19 warsh:497 ...   (from the repo root)
+    .venv/bin/python -I web/scripts/justify_sheets.py hafs:3 hafs:19 warsh:497 ...   (from the repo root)
 
 Lines, before and after (build/justify_sheets/line_{rawi}_pNNN_LL.png and lines.png, all stacked):
 
-    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --lines hafs:579:3 bazzi:7:12 ...
+    .venv/bin/python -I web/scripts/justify_sheets.py --lines hafs:579:3 bazzi:7:12 ...
 
 each line as KFGQPC's row (Ḥafṣ's text, pages 3-604), DigitalKhatt's fit (`render --dk`) and the default fit, labelled
 with the scale and plain space from build/justify_opts/dk.json and build/justify_report.json. A page under another
@@ -14,8 +14,8 @@ The wider text block (build/justify_wide/): pages and lines under the old defaul
 15,437.65 units) beside the new (the default fit at 16,500), labelled from build/justify_wide/report_old_default_w15437.json
 and build/justify_report.json:
 
-    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide hafs:3 warsh:19 ...
-    ../mushaf/.venv/bin/python -I web/scripts/justify_sheets.py --wide-lines hafs:145:14 ...
+    .venv/bin/python -I web/scripts/justify_sheets.py --wide hafs:3 warsh:19 ...
+    .venv/bin/python -I web/scripts/justify_sheets.py --wide-lines hafs:145:14 ...
 
 Skipping the steps that would overflow (`skipOverflow`, build/justify_skip/): the default fit with it off (599c56e's
 default, `--fit '{"spaceFloor":50,"silahPad":60}'`, byte-identical on every exported view) beside the default, labelled

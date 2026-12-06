@@ -6,7 +6,7 @@ own letter); here it is shaped as ZWNJ tatweel U+06EC ZWNJ (so neighbours keep t
 non-joining forms), the tatweel is not drawn, and it gets the width `dot_advance`; the dot is
 centred in that width at mid-letter height.
 
-    ../mushaf/.venv/bin/python -m checks.sheets.render "TEXT" out.png
+    .venv/bin/python -m checks.sheets.render "TEXT" out.png
 """
 
 from __future__ import annotations

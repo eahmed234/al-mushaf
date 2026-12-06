@@ -24,7 +24,7 @@ const FONT_SOURCE = "https://github.com/DigitalKhatt/digitalkhatt-js, commit 783
 const views = join(repo, "build/page/madinah15");
 const packs = join(repo, "build/pack/madinah15");
 const options = join(repo, "build/pack/options");
-const PY = "PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python";
+const PY = ".venv/bin/python";
 const fail = (msg) => { console.error(`assets: ${msg}`); process.exit(1); };
 if (!existsSync(font)) fail(`missing ${font}\n  fetch it with: python3 tools/fetch_sources.py (from the repo root)`);
 if (!existsSync(fontLicenceText)) fail(`missing ${fontLicenceText}\n  fetch it with: python3 tools/fetch_sources.py (from the repo root)`);

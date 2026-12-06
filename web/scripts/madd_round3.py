@@ -1,6 +1,6 @@
 """Round 3 of the maddah's second form (src/madd_shapes.ts), the sheets for Eisa: build/print_sheets/madd/round3_*.png.
 
-    ../mushaf/.venv/bin/python -I web/scripts/madd_round3.py [--forms lined,twin,...] [--best lined,twin,wajib] [--quick]
+    .venv/bin/python -I web/scripts/madd_round3.py [--forms lined,twin,...] [--best lined,twin,wajib] [--quick]
         (from the repo root)
 
   round3_candidates.png      the print's line (the Warsh book, p. 3 line 10) and its key's one madd sign; then per

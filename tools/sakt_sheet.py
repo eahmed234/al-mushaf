@@ -1,7 +1,7 @@
 """Abū Jaʿfar's sakt sign on the openings, by eye: for each distinct opening shape, the print's word (above) and ours (below),
 cut from the same place of the same line and shown large, on one sheet.
 
-    ../mushaf/.venv/bin/python -I tools/sakt_sheet.py [--rawi ibn_wardan] [--tight UNITS] [--out build/print_sheets/sakt_openings.png]
+    .venv/bin/python -I tools/sakt_sheet.py [--rawi ibn_wardan] [--tight UNITS] [--out build/print_sheets/sakt_openings.png]
 
 Ours: web/scripts/sakt_crop.ts (the page laid out as the site draws it, justified; --tight narrows every line's width by
 UNITS to check the signs hold on a tight line). The print: the Abū Jaʿfar book in books/ (gitignored), muṣḥaf page n =

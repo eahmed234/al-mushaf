@@ -1,6 +1,6 @@
 """Review sheet for option text (data/farsh_text): each farsh word's texts beside the book's pages.
 
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m pipeline.farsh_text_sheet [--all]
+    .venv/bin/python -m pipeline.farsh_text_sheet [--all]
 
 Writes build/farsh_text_review.html. Each case shows the Ḥafṣ word in context, then one line per
 text: the text, its ruwāt (khulf marked), the options it realises (the book's words, page), and what

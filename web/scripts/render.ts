@@ -80,7 +80,7 @@ if (a.png) {
   try { execFileSync("rsvg-convert", ["--version"], { stdio: "ignore" }); } catch { rsvg = false; }
   if (rsvg) execFileSync("rsvg-convert", ["-z", "1.5", "-b", "white", "-o", png, out]);
   else {
-    const py = join(REPO, "../mushaf/.venv/bin/python");
+    const py = join(REPO, ".venv/bin/python");
     if (!existsSync(py)) throw new Error(`--png needs rsvg-convert, or pymupdf in ${py}`);
     if (dl.glyphs.some((g) => g.join)) console.log("  warning: no rsvg-convert; pymupdf draws each join over its whole glyph");
     execFileSync(py, ["-I", "-c",

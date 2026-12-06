@@ -1,6 +1,6 @@
 """Review sheet for the book profile table: each category's rows beside the book pages they cite.
 
-    PYTHONPATH=../mushaf ../mushaf/.venv/bin/python -m checks.sheets.review_profiles
+    .venv/bin/python -m checks.sheets.review_profiles
 
 Writes build/profile_review.html (one file, pages embedded as JPEG). Each row can be marked
 right / wrong with a note; "Copy answers" gives JSON to paste back.

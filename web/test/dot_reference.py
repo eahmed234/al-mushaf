@@ -1,7 +1,7 @@
 """Reference for the tas-hīl dot test: checks.sheets.render.Renderer.pieces on every dot-letter word in the shape
 dumps, written to web/test/dot_reference.json. Run from the repo root:
 
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python web/test/dot_reference.py
+    .venv/bin/python web/test/dot_reference.py
 """
 import glob
 import json

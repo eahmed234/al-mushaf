@@ -1,20 +1,20 @@
 """The printed muṣḥaf's page beside our rendered page: the by-eye check for rendering.
 
-    ../mushaf/.venv/bin/python -I tools/print_sheet.py RAWI PAGE [PAGE ...]   (from the repo root)
+    .venv/bin/python -I tools/print_sheet.py RAWI PAGE [PAGE ...]   (from the repo root)
         → build/print_sheets/{rawi}_pNNN.png: the print's page (left) beside ours (right), one PNG per page
     ... --suffix before          → {rawi}_pNNN_before.png (keep a sheet from before a change)
     ... --render-arg=--no-marks  → passes an argument through to `npm run render` (repeatable)
     ... --book kisai_2           → another book for the rāwī (al-Kisāʾī has two: the ijmālī and tafṣīlī madhhab)
-    ../mushaf/.venv/bin/python -I tools/print_sheet.py --key QARI   → build/print_sheets/key/{book}_NNN.png: the pages
+    .venv/bin/python -I tools/print_sheet.py --key QARI   → build/print_sheets/key/{book}_NNN.png: the pages
         after 604 (the colour key and the summary of the qāriʾ's uṣūl); QARI is a book id or a rāwī id
-    ../mushaf/.venv/bin/python -I tools/print_sheet.py --offsets    → build/print_sheets/offsets.png: the printed page
+    .venv/bin/python -I tools/print_sheet.py --offsets    → build/print_sheets/offsets.png: the printed page
         number at the foot of muṣḥaf pages 1, 302 and 604 of every book, to check the offsets by eye
 
 The books are Eisa's PDFs in books/ (gitignored, image-only). tools/print_books.json maps each to its file, its page
 offset and whose text its main lines follow; a rāwī whose differences stand in the margin (Qunbul, Rawḥ, …) is shown
 the same print page, labelled so. Ours is `npm run render -- --rawi R --page N --png` (justified, marks on) from
 build/page/madinah15/{rawi}_pNNN.json; a missing view is exported first with `render.page` (default reading).
-Needs pymupdf (the ../mushaf venv) and Node for web/.
+Needs pymupdf (the render extras, .venv) and Node for web/.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ MAP = ROOT / "tools/print_books.json"
 BOOKS = ROOT / "books"
 OUT = ROOT / "build/print_sheets"
 VIEWS = ROOT / "build/page/madinah15"
-VENV_PY = ROOT.parent / "mushaf/.venv/bin/python"
+VENV_PY = ROOT / ".venv/bin/python"
 H = 1600  # sheet height, px; both pages are scaled to it
 
 
@@ -94,7 +94,7 @@ def ensure_view(rawi, page):
     if view.exists():
         return
     py = VENV_PY if VENV_PY.exists() else Path(sys.executable)
-    env = dict(os.environ, PYTHONPATH=f"{ROOT}:{ROOT.parent / 'mushaf'}")
+    env = dict(os.environ, PYTHONPATH=str(ROOT))
     print(f"exporting {view.relative_to(ROOT)}", flush=True)
     r = subprocess.run([str(py), "-m", "render.page", "--pages", f"{page}-{page}", "--ruwat", rawi],
                        cwd=ROOT, env=env, capture_output=True, text=True)

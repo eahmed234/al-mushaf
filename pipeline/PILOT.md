@@ -56,7 +56,7 @@ taḥrīr; "جميع القراء" is ittifāq; quotes unique on the page), appl
 
 ## To review
 
-`PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m pipeline.sheet pipeline/out/sonnet-v2/budur --against pipeline/gold/budur`
+`.venv/bin/python -m pipeline.sheet pipeline/out/sonnet-v2/budur --against pipeline/gold/budur`
 → `build/extract_review.html`. Tick "differences only" for the 59 rows to judge: 45 only in the
 run, 14 only in the gold set.
 
