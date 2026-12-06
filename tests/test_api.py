@@ -181,3 +181,26 @@ class AgainstKFGQPC(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@sources
+class PublicFirstHalf(unittest.TestCase):
+    """render.pack and render.page use `prepare`, `farsh_texts` and `stop_word`, not the engine's private methods."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def test_prepare_is_reads_first_half(self):
+        p = self.m.prepare("warsh", "2:8-9")
+        self.assertEqual(tuple(p), self.m._prepare("warsh", "2:8-9", None, {}))
+        self.assertEqual(p.slots[0], "2:8:1")
+        self.assertIn("badal", p.avail)
+        with self.assertRaises(ValueError):                    # a farsh choice the slot doesn't have is still refused
+            self.m.prepare("warsh", "2:9", choice={"farsh:2:9:6": "no such text"})
+
+    def test_farsh_texts_and_stop_word(self):
+        self.assertEqual(self.m.farsh_texts("warsh", "2:9:6"), self.m._texts("warsh", "2:9:6"))
+        self.assertEqual(len(self.m.farsh_texts("warsh", "2:9:6")), 1)   # no khulf there
+        self.assertIsNone(self.m.stop_word("warsh", "2:9"))              # Warsh has no waqf form to choose
+        self.assertEqual(self.m.stop_word("hisham", "2:9"), self.m._stop_word("hisham", "2:9", None))

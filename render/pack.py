@@ -1,9 +1,9 @@
 """Reading packs: static tables from which a client with no engine computes the page view (render.page, schema 5) of
 any rāwī, page and choice by lookup and substitution alone.
 
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.pack vectors
+    .venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
+    .venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
+    .venv/bin/python -m render.pack vectors
 
 This module knows no qirāʾāt rule and writes no text of its own: every text, wajh, cite and constraint below is read
 from `mushaf_data.api` and data/. Output, under build/pack/:
@@ -19,7 +19,7 @@ A page pack (one rāwī, one page) is self-contained:
     {"page", "rawi",
      "view":  the default page view in pack form (below),
      "keys":  [[name, [wajh, …], kind], …]  every choice key the page's reading has, the default wajh first:
-              kind "u": an uṣūl key (Mushaf._prepare's `avail`, in its order: the order `allowed` sees them in; single-
+              kind "u": an uṣūl key (Mushaf.prepare's `avail`, in its order: the order `allowed` sees them in; single-
               wajh keys included, since a constraint binds on presence), "f": a farsh khulf (`farsh:{slot}`, its texts as
               Mushaf.choices gives them), "w": the waqf form at the page's stop word (`waqf`, the labels
               Mushaf.choices gives: mushaf_data.waqf.forms of the default reading; Ḥamzah's ruwāt and Hishām, where >1)
@@ -274,12 +274,12 @@ class PageReader:
         self.lines = P.page_lines(page)
         self.ref, stop = P.page_span(rawi, self.lines)   # as render.page.view reads the page
         self.hafs = P.hafs_read(m, rawi, self.lines)
-        sl, ws, st, sub, farsh, occs, avail = m._prepare(rawi, self.ref, stop, {})
+        sl, ws, st, sub, farsh, occs, avail = m.prepare(rawi, self.ref, stop)
         self.avail = avail
         keys = [[k, list(v), "u"] for k, v in avail.items()]
         self.cites = {k: {w: list(c or []) for w, c in v.items()} for k, v in avail.items()}
         for s in sl:
-            ts = m._texts(rawi, s)
+            ts = m.farsh_texts(rawi, s)
             if len(ts) > 1:
                 keys.append([f"farsh:{s}", list(ts), "f"])
                 self.cites[f"farsh:{s}"] = {t: list(o) for t, o in ts.items()}
@@ -306,7 +306,7 @@ class PageReader:
         its other categories and `waqf`, each row a pair of their wujūh and the stop's labels the engine allows
         (Mushaf.read checks the same). No rule here: the engine's `at_stop` and `allowed` decide every row."""
         from mushaf_data.constraints import allowed, at_stop
-        word = m._stop_word(rawi, self.ref, None) if waqf else None
+        word = m.stop_word(rawi, self.ref) if waqf else None
         if not word:
             return []
         u = {k: w for k, w, kind in self.keys if kind == "u"}
@@ -682,7 +682,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
                                   "data/usul (`labels_from`), else render.pack.LABELS",
                         "waqf": "table data/usul/hamz_waqf.yaml; cites per form: render.pack.WAQF_CITES, the pages "
                                 "mushaf_data/waqf.py's comments give",
-                        "cites": "Mushaf._prepare avail (uṣūl), data/farsh_text `from` (farsh)",
+                        "cites": "Mushaf.prepare avail (uṣūl), data/farsh_text `from` (farsh)",
                         "place_fixed": "data/place_wujuh.yaml (Mushaf.places)"}}
 
 
@@ -1012,7 +1012,7 @@ def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
     for p, pack in sorted(packs.items()):
         sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
               and k not in pack["tied"]]
-        word = (m._stop_word(rawi, P.covering_ref(P.page_lines(p)), None)
+        word = (m.stop_word(rawi, P.covering_ref(P.page_lines(p)))
                 if any(kind == "w" for _, _, kind in pack["keys"]) else None)
         sizes = [len(pack["keys"][i][1]) for i in sw]
         total = 1

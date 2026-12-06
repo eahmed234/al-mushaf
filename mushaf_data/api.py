@@ -29,6 +29,7 @@ import re
 from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
+from typing import NamedTuple
 
 from . import yamlio
 
@@ -264,6 +265,17 @@ class Word:
 
 BOTH_STATES = {"hadhf_damm", "ya_zaida_listed", "ha_jam_dropped", "naql_listed"}  # listed categories read at a stop on the word too (the transform decides; Ruways' hāʾ «وصلا ووقفا», idah 56; Ibn Wardān's ملء «في الحالين», idah 120)
 
+
+
+class Prepared(NamedTuple):
+    """What `Mushaf.prepare` returns (unpacks as the 7-tuple `_prepare` gives)."""
+    slots: list
+    words: list
+    stop: str | None
+    sub: dict
+    farsh: dict
+    occs: list
+    avail: dict
 
 class Mushaf:
     def __init__(self, edition: str = "sughra", options=(), farsh: str = "books"):
@@ -555,6 +567,22 @@ class Mushaf:
         `sw(choice)` → {slot: text} for every slot whose `Word.text` in `read(rawi, ref, choice, stop)` differs from the
         default reading's (the ValueError `read` raises, raised). Same result as reading the span again (mushaf_data.switches)."""
         return Switches(self, rawi, ref, stop)
+
+    # --- for renderers that tabulate every choice (render.pack, render.page): the first half of `read`, public -------
+
+    def prepare(self, rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None) -> Prepared:
+        """`read`'s first half: the span's slots and words, the stop, the farsh texts and options, the rule occurrences
+        and each choice key's wujūh with their cites (`avail`, in the order taḥrīr sees them)."""
+        return Prepared(*self._prepare(rawi, ref, stop, dict(choice or {})))
+
+    def farsh_texts(self, rawi: str, slot: str) -> dict[str, list[str]]:
+        """The rāwī's farsh readings at the slot: group key (the `farsh:<slot>` choice's value) → the options it realises."""
+        return self._texts(rawi, slot)
+
+    def stop_word(self, rawi: str, ref: str, stop: bool | None = None) -> str | None:
+        """The span's stop word as the default reading reads it, before its waqf form; None where there is no waqf form
+        to choose."""
+        return self._stop_word(rawi, ref, stop)
 
     def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
              marks: bool = False) -> list[Word]:

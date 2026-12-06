@@ -5,12 +5,12 @@ lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json:
 words as read and the rāwī's own āyah ends (render.numbering). Each rule on the page carries its letters as code-point ranges into the word's
 `text`, so a renderer never needs `mushaf_data.text.clusters`.
 
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --page 3 19 --ruwat hafs warsh susi [--all]
-    PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
+    .venv/bin/python -m render.page --page 3 19 --ruwat hafs warsh susi [--all]
+    .venv/bin/python -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 
 Writes build/page/{layout}/{rāwī}_pNNN.json; with --shape-dump, build/page/shape/{rāwī}_pNNN.json (HarfBuzz's
 output for every distinct word text on the page, for checking that the TypeScript renderer shapes the same).
-Plain python3 is enough for the views; the shape dump needs uharfbuzz (../mushaf/.venv).
+Plain python3 is enough for the views; the shape dump needs uharfbuzz (the render extras: .venv, pyproject.toml).
 
 Schema 5, per page:
 
@@ -657,7 +657,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                     it["overline"] = True
                 it = sajdah_out(pause_out(it, h.text if h is not None else None), w.slot in sig["sajdah"])
                 if farsh_place:
-                    farsh_mark(it, khulf=len(m._texts(rawi, w.slot)) > 1, differs=differ_ids)
+                    farsh_mark(it, khulf=len(m.farsh_texts(rawi, w.slot)) > 1, differs=differ_ids)
                 items.append(it)
             if b in ends:
                 n_ = ends[b]
