@@ -1,5 +1,5 @@
-"""The API thaw of 2026-12-03 (Eisa): a place-fixed wajh is its own choice (A), `Rule.at` indexes the stop word's waqf form (B),
-`choices()` lists `waqf` and `read()` refuses an unknown label (C)."""
+"""The choices the API offers: a place-fixed wajh is its own choice (PlaceWujuh), `Rule.at` indexes the stop word's waqf
+form (WaqfMarks), `choices()` lists `waqf` and `read()` refuses an unknown label (WaqfChoice). The API thaw of 2026-12-03 (Eisa)."""
 import unittest
 
 from mushaf_data import api, usul_tables

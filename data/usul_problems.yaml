@@ -73,7 +73,7 @@
     Thaw of 2026-12-05 (build/thaw_1205/proposal.md §3, the nine pages read on the images in build/thaw_1205/kabir/). One real miss:
     41:50:5-7 (the dāl of 41:50:6 into the ḍād of 41:50:7; wafi 62 gives the phrase among the merged examples, budur 286 lists it):
     the PINS entry of wafi 62's iẓhār examples had taken the Fuṣṣilat place with the Hūd one (11:10, a fatḥah after a sākin);
-    pipeline/anchor.py drops it, idgham_kabir.yaml loses 41:50:6-8, al-Sūsī merges (tests/test_thaw_1205_kabir.py). The other eleven
+    pipeline/anchor.py drops it, idgham_kabir.yaml loses 41:50:6-8, al-Sūsī merges (tests/test_idgham_kabir.py Places). The other eleven
     are the checker's: a list item whose words merge nowhere (no adjacent pair of a vowelled last and first letter, wafi 53) or a
     place cut by a list item's edge. checks.mudgham now reports those as no_pair and accepts a pair across an item's edge
     (tests/test_mudgham.py test_stray_and_cut_items_are_no_misses, with a cut engine place as the broken input). Missed 14 → 3:
@@ -296,7 +296,7 @@
   found: "the thaw of ya_idafa_hijr_anni_unplaced, 2026-12-03 (every pruned yāʾ-final slot listed; the others are neighbours: إلى، التي، الذي، أرى)"
   fix: >-
     Thaw of 2026-12-05: a PINS entry in pipeline/anchor.py puts the row at 41:50:19; ya_idafa.yaml 41:50:18 → 41:50:19
-    (tests/test_thaw_1205_fussilat.py). Six ruwāt read the yāʾ opened, Qālūn with the khulf (build/thaw_1205/diff.md, item 06).
+    (tests/test_ya_idafa.py Fussilat). Six ruwāt read the yāʾ opened, Qālūn with the khulf (build/thaw_1205/diff.md, item 06).
 
 - id: place_wujuh_leaks_to_span
   status: fixed
@@ -574,7 +574,7 @@
     The slots field names two of the 21; the full list is the row's places less the six. A fix is in the anchor (frozen) and needs a thaw.
   fix: >-
     Thaw of 2026-12-05: a PINS entry in pipeline/anchor.py keeps the row's six places; ya_idafa.yaml loses the 21
-    (tests/test_thaw_1205_lalli.py). 420 slot records lose the rule, no text changes (build/thaw_1205/diff.md, item 01).
+    (tests/test_ya_idafa.py Lalli). 420 slot records lose the rule, no text changes (build/thaw_1205/diff.md, item 01).
 
 # --- found by the thaw of 2026-12-05 (build/thaw_1205/proposal.md "Found during this work"), left open: not in the approved scope ---
 
@@ -611,7 +611,7 @@
     Ibn Wardān (idah 120), ردءا 28:34 Nāfiʿ and Abū Jaʿfar (wafi 109, idah 119; KFGQPC's Warsh and Qālūn print رِداٗ). Text:
     Ibn Dhakwān 10 slots, al-Dūrī ʿan al-Kisāʾī 6, تترا 23:44 for Khalaf, Khallād, Abū al-Ḥārith and Warsh (wafi 157), Ibn
     Wardān 2, Qālūn, Warsh, Ibn Jammāz 1 each (build/thaw_1205c/diff.md). Not read still: Abū Jaʿfar's tanwīn as alif in ردءا
-    in waṣl (idah 119 «وأبدل»), the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى. tests/test_thaw_1205c.py E1*.
+    in waṣl (idah 119 «وأبدل»), the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى. tests/test_listed_entries.py.
 
 - id: munfasil_on_opened_ya_idafa
   status: fixed
@@ -649,7 +649,7 @@
   fix: >-
     Third thaw of 2026-12-05: Mushaf._occs drops the munfaṣil where the rāwī's only wajh of the yāʾ is «opened»; where he has a
     khulf (Qālūn 41:50:19, al-Bazzī and Qunbul 28:78:6) `read` drops it when the yāʾ is opened (Mushaf._live). 990 + 8 (rāwī,
-    slot) pairs over 148 slots lose the rule, no text changes (build/thaw_1205c/diff.md). tests/test_thaw_1205c.py E2Munfasil.
+    slot) pairs over 148 slots lose the rule, no text changes (build/thaw_1205c/diff.md). tests/test_munfasil.py OpenedYaIdafa.
 
 - id: jaa_al_badal_free_of_ibdal
   status: fixed
@@ -673,8 +673,8 @@
     the alif is a badal (mughayyar) with qaṣr, tawassuṭ and madd; on the ibdāl the two alifs meet, one dropped gives qaṣr, both
     kept with a third ishbāʿ («يتعين»). So on an ibdāl wajh the word has no badal: Mushaf._live drops the badal occurrence on
     the word after a hamzatayn_kal_* chosen as ibdal_thaniya*. Not a constraint: the badal key is the span's and binds its
-    other badals. Five readings of the word, no stray badal rule; the default (tas-hīl) unchanged. tests/test_thaw_1205c.py
-    E3JaaAl.
+    other badals. Five readings of the word, no stray badal rule; the default (tas-hīl) unchanged. tests/test_badal.py
+    JaaAl.
 
 - id: alan_badal_one_choice
   status: fixed
@@ -700,7 +700,7 @@
     (13 with the span's other badal, the same tuples whether it is before, آمنتم 10:51, or after, آية 10:92); the lām keeps the
     ʿāriḍ and līn bindings it had as the span's badal (not the dhawāt al-yāʾ: dabba 246 n. 1). 10:51: 13 reachable, 10:91 alone
     7, 10:91-92 13; the rest refused. The order (qaṣr first, wafi 77 «وبعضهم») still waits on Eisa (STATUS Waits 1).
-    tests/test_thaw_1205c.py E4Alan.
+    tests/test_badal.py Alan.
 
 - id: idgham_kabir_label_mithlayn
   status: fixed
@@ -725,7 +725,7 @@
     Third thaw of 2026-12-05: usul.Occ.case names the table case where the category's own is not the word's; the mutaqārib
     merge sets «mutaqāribayn», and Mushaf.read takes the Rule's case from it. Label only: 8,818 (rāwī, slot) records (al-Sūsī's
     439 merges, the others' iẓhār at the same places) change case, no text, no wujūh (build/thaw_1205c/diff.md).
-    tests/test_thaw_1205c.py E5Kabir.
+    tests/test_idgham_kabir.py NearLetters.
 
 - id: abu_jafar_rid_tanwin_alif
   status: open

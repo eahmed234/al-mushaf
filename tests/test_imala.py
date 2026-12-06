@@ -1,5 +1,6 @@
-"""The thaw of 2026-12-04 (second): the alif before a sākin in waṣl (wafi 155-156, usul_problems imala_ruya_wasl_sakin) and the
-word-list imālah verbs with a ṣilah (wafi 150-151, imala_zad_silah). Each test fails on 414c561."""
+"""Imālah: the alif before a sākin in waṣl (wafi 155-156, usul_problems imala_ruya_wasl_sakin) and the
+word-list imālah verbs with a ṣilah (wafi 150-151, imala_zad_silah). The second thaw of 2026-12-04;
+each test fails on 414c561."""
 import unittest
 
 from mushaf_data import usul_tables
