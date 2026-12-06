@@ -342,11 +342,11 @@ def kfgqpc_check(layout_pages: list[dict]) -> dict:
 
 
 def old_method_check(layout_pages: list[dict]) -> dict:
-    """Pages 3 and 19 against render.layout's result in build/render_slice/."""
+    """Pages 3 and 19 against render.layout's result (tests/fixtures/old_renderer/)."""
     lw = line_words(layout_pages)
     out = {"compared": [], "differ": [], "missing": []}
     for p in (3, 19):
-        f = ROOT / "build" / "render_slice" / f"hafs15_p{p:03}.json"
+        f = ROOT / "tests" / "fixtures" / "old_renderer" / f"hafs15_p{p:03}.json"
         if not f.exists():
             out["missing"].append(p)
             continue

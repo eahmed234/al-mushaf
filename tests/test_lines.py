@@ -84,12 +84,10 @@ class Layout(unittest.TestCase):
         self.assertFalse([c for c in raw if "؀" <= c <= "ۿ" or "ݐ" <= c <= "ࣿ" or c == "͏"])
 
     def test_old_method_pages(self):
-        """Pages 3 and 19 equal render.layout's result (build/render_slice/, when it is there)."""
+        """Pages 3 and 19 equal render.layout's result (tests/fixtures/old_renderer/)."""
         lw = L.line_words(self.d["pages"])
         for p in (3, 19):
-            f = ROOT / "build" / "render_slice" / f"hafs15_p{p:03}.json"
-            if not f.exists():
-                self.skipTest("build/render_slice not made")
+            f = ROOT / "tests" / "fixtures" / "old_renderer" / f"hafs15_p{p:03}.json"
             self.assertEqual([x for x in lw[p] if isinstance(x, list)], json.loads(f.read_text(encoding="utf-8"))["lines"])
 
 

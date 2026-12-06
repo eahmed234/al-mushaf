@@ -25,10 +25,6 @@ class CaseNames(unittest.TestCase):
         for sub, (tab, k, _) in cases.SUBCATS.items():
             self.assertEqual(usul_tables.where()[sub], (tab, k))
 
-    def test_the_check_and_the_engine_share_it(self):
-        from pipeline import crosscheck_budur
-        self.assertIs(crosscheck_budur.case_for, cases.case_for)
-
 
 class FromTheWord(unittest.TestCase):
     def test_sakin_hamzah(self):

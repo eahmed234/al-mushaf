@@ -1,12 +1,12 @@
-/** Layout invariants over every exported page view, and line widths against render/slice.py's measures. */
+/** Layout invariants over every exported page view, and line widths against the retired render/slice.py's measures. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry, verseOf, type Item, type PageView, type ViewLine } from "../src/layout.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { loadShaper, loadView, SLICE, viewFiles } from "../scripts/node.ts";
+import { loadShaper, loadView, OLD_RENDERER, viewFiles } from "../scripts/node.ts";
 
 const shaper = await loadShaper();
 const views: PageView[] = viewFiles().map(({ rawi, page }) => loadView(rawi, page));
@@ -63,8 +63,8 @@ test("rules that differ and aren't placed get a bar; farsh words with no differi
   }
 });
 
-const measures = join(SLICE, "measures_p019.json");
-test("line natural widths equal render/slice.py's (Ḥafṣ, Warsh, al-Sūsī, page 19)", { skip: !existsSync(measures) && "no measures_p019.json" }, (t) => {
+const measures = join(OLD_RENDERER, "measures_p019_widths.json");
+test("line natural widths equal the retired render/slice.py's (Ḥafṣ, Warsh, al-Sūsī, page 19)", (t) => {
   const m = JSON.parse(readFileSync(measures, "utf8"));
   const sp = shaper.shapeWord(" ").advance;
   for (const rawi of ["hafs", "warsh", "susi"]) {

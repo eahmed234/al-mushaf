@@ -10,7 +10,7 @@ export const REPO = fileURLToPath(new URL("../../", import.meta.url));
 export const FONT = join(REPO, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
 export const VIEWS = join(REPO, "build/page/madinah15");
 export const SHAPES = join(REPO, "build/page/shape");
-export const SLICE = join(REPO, "build/render_slice");
+export const OLD_RENDERER = join(REPO, "tests/fixtures/old_renderer");
 
 export function need(path: string, how: string): string {
   if (!existsSync(path)) {
@@ -19,7 +19,7 @@ export function need(path: string, how: string): string {
   return path;
 }
 export const FONT_HOW = "fetch it with: python3 tools/fetch_sources.py (from the repo root)";
-export const VIEW_HOW = "export the page views with: PYTHONPATH=.:../mushaf ../mushaf/.venv/bin/python -m render.page --pages 1-604 --shape-dump";
+export const VIEW_HOW = "export the page views with: .venv/bin/python -m render.page --pages 1-604 --shape-dump";
 
 export function fontBytes(): Uint8Array {
   return readFileSync(need(FONT, FONT_HOW));

@@ -7,10 +7,10 @@ The tables (data/usul) have finer cases than the engine's categories: the hamzat
 maftūḥah / maksūrah / maḍmūmah, the sākin hamzah as fāʾ / ʿayn / lām of the word, imālah after a
 rāʾ, on the faʿlā words, or before a sākin in waṣl. The engine detects a category (usul.detect),
 and `refine` gives the occurrence the sub-category of its case (SUBCATS), keeping the detector's
-category as `base` (the transform). The al-Budūr crosscheck (pipeline.crosscheck_budur) reads the
-same `case_for`, so the check and the engine can't drift apart.
+category as `base` (the transform).
 
-Moved here from pipeline/crosscheck_budur (2026-11-28, docs/06 §3 item 2).
+Moved here from the al-Budūr crosscheck (pipeline/crosscheck_budur, 2026-11-28, docs/06 §3 item 2; that one-time
+check was retired on 2026-12-05).
 """
 from __future__ import annotations
 

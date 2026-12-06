@@ -96,10 +96,10 @@ class AslOrFarsh(unittest.TestCase):
 
 
 class CrosscheckCases(unittest.TestCase):
-    """The al-Budūr crosscheck picks the table case from the word (2026-11-27)."""
+    """The table case is picked from the word (mushaf_data.cases, 2026-11-27)."""
 
     def test_cases(self):
-        from pipeline.crosscheck_budur import WASL_SAKIN, case_for, key
+        from mushaf_data.cases import WASL_SAKIN, case_for, key
         self.assertEqual(case_for("imala_ya", "مُوسَىٰ", 3), 9)          # fuʿlā (wafi 150)
         self.assertEqual(case_for("imala_ya", "وَٱلۡأُنثَىٰ", 3), 9)
         self.assertEqual(case_for("imala_ya", "نَصَٰرَىٰ", 3), 4)          # after a rāʾ
@@ -277,6 +277,7 @@ class AlImran(unittest.TestCase):
         e = self.places()["3:39:1"]
         self.assertTrue(all(o.get("base") for o in e["options"] if o["readers"] == ["warsh"]))
 
+    @needs.books  # farsh_class reads the chapter pages of al-Wāfī
     def test_anchored_words_need_their_topic(self):
         """يكذبون 2:10 is a yāʾ zāʾidah only in al-Qaṣaṣ: still farsh here; وخافون 3:175 is the yāʾ."""
         from pipeline.farsh_class import classify
