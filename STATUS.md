@@ -19,7 +19,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
 | Listed entries | 319 open pairs in 34 entries (was 373 in 44), all documented in `usul_listed_open_after_thaw` | 2026-12-05 (third thaw) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 520 OK (56 modules); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
+| Tests | 545 OK (57 modules, with `tests/test_check.py`, 2026-12-06; about 7 min with the result cache cold); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
 | Uṣūl problems | 2 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 5 fixed by the thaw of 2026-12-05 and 5 by the third thaw | 2026-12-05 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -81,6 +81,12 @@ Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pa
   `tools/thaw_diff.py` generic (`--tables`, `--slots`); `render/` on the public `Mushaf.prepare`, `farsh_texts`,
   `stop_word`. Proof: `tools/golden.py` identical over 114 sūrahs × 20 and every check (guard 1 differs only in
   naming the farsh drift below as its cause); packs identical but for their input hash. Log: "The repo for a human engineer".
+- **`tools/check.py`** (Eisa, 2026-12-06; committed): one command after any edit to the farsh or the uṣūl, by hand or
+  by an agent: the changed files checked (problems the base did not have), every rāwī's reading at the base and now
+  with KFGQPC's and al-Futūḥ's verdicts, guard 3, farsh_written, stale; exit 1 on a problem. Tried on a wrong farsh edit
+  (Warsh moved to Ḥafṣ's group at 2:10:12: caught by the file check, KFGQPC and al-Futūḥ; about 1 min) and a misspelt
+  uṣūl wajh (Qālūn's munfaṣil: caught; 3,218 words counted; about 5½ min). `tests/test_check.py`; docs/checks.md §4.
+  Next of the ideas for hand editing (brainstorm of 2026-12-05): built farsh files editable, a shorthand, a slot finder.
 - **Farsh drift fixed (2026-12-05):** a rebuild of sūrah 5 gave wafi 224's الأكل row the verb أَكَلَ 5:3:17; the row
   now takes the noun only, as idah 209's (`farsh_fixes.UKUL`). 004's hand comment at 4:34:21 is `farsh_fixes.NOTES`.
   `python3 -m pipeline.farsh_books stale` (and a batch's first half) lists built sūrahs whose file combine no longer

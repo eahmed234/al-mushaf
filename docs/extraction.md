@@ -318,6 +318,7 @@ current work).
 | `test.py` | the test runner (checks.md §1) | live |
 | `golden.py` | golden snapshot of engine output and check output; `take`, `compare` | live (engine refactors) |
 | `thaw_diff.py` | every rāwī's 114 sūrahs before and after a thaw, grouped by what changed; `other: 0` is the proof | live (thaws) |
+| `check.py` | any edit to the farsh or the uṣūl, by hand or by an agent: its files checked, every rāwī's reading at the base and now with KFGQPC's and al-Futūḥ's verdicts, guard 3 ([checks.md §4](checks.md)) | live |
 
 ## 5. Sources and their roles
 

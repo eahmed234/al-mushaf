@@ -152,13 +152,45 @@ Rules:
 
 ## 4. What to run before finishing a change
 
+### After any edit to the farsh or the uṣūl: `tools/check.py`
+
+One command for an edit made by hand or by an agent: it finds what changed, checks those files, and reports what the
+edit changes in the readings, word by word, with KFGQPC's and al-Futūḥ's verdicts beside each change.
+
+```bash
+python3 tools/check.py                  # your uncommitted edits against HEAD
+python3 tools/check.py --base main      # everything since main, committed or not
+python3 tools/check.py --surah 18       # read these sūrahs, whatever the edit touched
+python3 tools/check.py --tests          # also run tools/test.py --changed (after a data edit: the whole suite, minutes)
+python3 tools/check.py --json           # the report as JSON (for an agent)
+```
+
+It prints a summary and writes the whole report to `build/check/report.md` (and `report.json`). Exit 1 means
+something to fix (**Problems**); **To look at** lists what a person should read but need not block (exit 0).
+
+| Stage | What it checks | Reported as |
+| --- | --- | --- |
+| What changed | `git diff BASE` and untracked files; changed farsh places, farsh texts, uṣūl entries (guard 2); farsh rows changed in `pipeline/out` | the list |
+| Well formed | `data/farsh_books` (fields, rāwī ids, cites, places on the spine and in the sūrah), `data/farsh_text` (all twenty, one base group with Ḥafṣ's word, khulf, each `from` naming an option whose readers include the group's: catches the two files disagreeing and an entry inserted above others), `data/usul` (wajh ids the table declares, cites), listed places `anchor --write` would change, `data/usul_problems.yaml` | a problem, only when the base did not already have it |
+| Readings | every rāwī's reading of the sūrahs the edit reaches (a farsh file: its sūrah; an uṣūl table or the engine: all 114), at the base and now: text, the texts of his other wujūh, rules, farsh statements; KFGQPC's verdict for the eight it prints | the changes, grouped by word; a word that agreed with KFGQPC and now differs (not in `kfgqpc_explained.yaml`) is a problem |
+| Witnesses | al-Futūḥ on each farsh word whose text changed (needs `../mushaf`); guard 3 and `checks.farsh_written` on the farsh sūrahs (all built ones after an uṣūl change); `farsh_books stale` for an edited built file (every built sūrah when rows or `pipeline/farsh_*.py` changed, about 3 min) | guard 3 / farsh_written: a new finding is a problem; al-Futūḥ newly differing and a stale file are to look at |
+| Book text | Arabic runs added to changed files: 15 words or more in `data/`, 6 or more elsewhere (Ḥafṣ's and a reading's words skipped) | to look at |
+| Tests (with `--tests`) | `tools/test.py --changed`: after a data edit the whole suite, about 7 min with the result cache cold, so off by default; run `python3 tools/test.py` before you commit | a failure is a problem |
+
+Timing on 8 cores: a farsh edit to one sūrah reads 20 (rāwī, sūrah) pairs at the base and now (sūrah 2: about 25 s
+each; the whole check about 1½ min); an uṣūl edit reads all 114 sūrahs twice (about 2 min each; the whole check
+about 5½ min). Readings and guard 3 are cached per tree in `build/cache/check/`: the base is read once, and a rerun with
+no further edit takes about 10 s. An uṣūl change lists every changed word, so the report counts them by kind of change
+first. A changed frozen file is reported as a thaw: the counts show what it touched, and the thaw's proof is still
+`tools/thaw_diff.py diff --tables …` ending `other: 0` (extraction.md §3).
+
 `python3 -m checks.api --quick` and `python3 tools/test.py --changed` are for between edits. Before you finish:
 
 | Change | Run | Also |
 | --- | --- | --- |
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
-| Farsh data (`data/farsh_books`, `data/farsh_text`, rows, `farsh_fixes.py` tables) | the batch's half that covers it (`pipeline.batch --surah … [--after]`), then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
-| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
+| Farsh data (`data/farsh_books`, `data/farsh_text`, rows, `farsh_fixes.py` tables) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
+| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
 | Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |

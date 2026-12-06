@@ -103,9 +103,11 @@ How these fit together, and what the web render does and does not depend on:
 
 ## Contributing
 
-Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch. Run
-`python3 tools/test.py` before you finish, and the checks [docs/checks.md](docs/checks.md) lists
-for your kind of change. Terms are in [docs/glossary.md](docs/glossary.md).
+Read [STATUS.md](STATUS.md) for what is open, then the doc for the part you want to touch. After
+an edit to the farsh or the uṣūl, by hand or by an agent, `python3 tools/check.py` checks the files
+you changed and shows what the edit changes in every rāwī's reading, with KFGQPC's and al-Futūḥ's
+verdicts ([docs/checks.md §4](docs/checks.md)). Run `python3 tools/test.py` before you finish, and
+the checks [docs/checks.md](docs/checks.md) lists for your kind of change. Terms are in [docs/glossary.md](docs/glossary.md).
 
 Sources and licences are listed in [`tools/sources.tsv`](tools/sources.tsv) and
 [`web/licenses/`](web/licenses/).
