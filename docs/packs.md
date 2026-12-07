@@ -56,8 +56,11 @@ the largest bundle 194 KB.
 ## Syncing
 
 1. **Fetch `pack/v5/index.json`.** It is small and changes with every deploy that changes a file. The site serves it
-   with `Cache-Control: max-age=0, must-revalidate` and an ETag, so a conditional request (`If-None-Match`) costs
-   almost nothing when nothing changed.
+   with `Cache-Control: max-age=0, must-revalidate` and an ETag, so revalidating it costs almost nothing when
+   nothing changed. From inside a web view, let the web view's cache do that (`fetch(url, {cache: "no-cache"})`) or
+   use the shell's native HTTP: a `fetch` that sets `If-None-Match` itself fails across origins (the site answers the
+   preflight with 405), and the ETag header is not readable from a cross-origin `fetch` (found by the mobile spike,
+   2026-12-07).
 2. **Work out what changed.** Compare the new index with the one the app last finished syncing, key by key: an
    entry whose `sha256` differs, or a key that is new, must be downloaded; a key that is gone is deleted. Only for the
    ruwāt the app keeps (one, several or all twenty: the app's choice).
