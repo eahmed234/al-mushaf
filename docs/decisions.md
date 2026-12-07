@@ -287,6 +287,14 @@ Places (Eisa):
   signed. Ordinary stops (sukūn, rawm, ishmām, the ʿāriḍ's length) carry no sign and show on the tap. The engine has
   no detector for either kind yet (`build/engine_gaps.md`); each needs a thaw.
 
+- **Mobile apps wrap the web renderer** (Eisa, 2026-12-07: «Wrap the web renderer»). The iOS and Android apps are
+  shells around `web/` (one resolver, one shaper, one layout); Yusuf does the Xcode side, the Android build may be
+  outsourced. No live API: the static reading packs stay the contract between the data and the apps, and the apps
+  download them from the site at runtime (by `index.json`'s hashes) rather than bundling them, so a change to the
+  uṣūl or farsh tables reaches the apps by a pack rebuild and deploy, with no app rebuild. Not yet done, and not yet
+  ruled in detail: a schema-versioned pack path so an old app keeps its schema, the shell technology, which ruwāt
+  ship inside the app. Native shaping may come later for one platform without changing the packs.
+
 ## No longer in force
 
 - "al-Futūḥ first for sūrahs 7-114" (Eisa, 2026-11-28): superseded 2026-12-01 by the books as farsh of record.

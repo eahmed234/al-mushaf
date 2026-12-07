@@ -182,8 +182,11 @@ Rendering (by eye; sheets in `build/`):
 4. **Rendering:** go through the render against the printed muṣḥafs with `tools/print_sheet.py` (one sheet a page);
    the disagreements found on the first four sheets are in the log (2026-12-04, print sheets): margin notes, waqf
    signs, the hāʾ al-sakt at a stop, the prints' Kūfī numbering; deploy and collect feedback; packs for each new batch
-   of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2); mobile shells. [docs/render.md](docs/render.md).
-5. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
+   of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2). [docs/render.md](docs/render.md).
+5. **Mobile** (Eisa, 2026-12-07: the apps wrap the web renderer and download the packs at runtime; decisions.md,
+   Rendering): packs for pages 294-604 and `render.pack prove` over them; a schema-versioned pack path and the
+   sync rule written down for Yusuf; the shell technology (not ruled); then the iOS shell (Yusuf) and Android.
+6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file
 
