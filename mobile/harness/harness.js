@@ -5,11 +5,13 @@
 //   a. Engine: the WASM and the font load, HarfBuzz shapes, the demo draws a page; errors are listed.
 //   b. Page turns: time to first page drawn and per page turn, for two ruwāt.
 //   c. Long run: many pages in a row; DOM size and (where the browser has it) JS heap; a crash marker.
-//   d. Download: fetch a pack bundle from the live site at runtime (plain fetch, and Capacitor's native HTTP), store it
-//      with the Filesystem plugin, read it back, compare hashes.
+//   d. Download: docs/packs.md's sync in small: the live pack index (plain fetch, and Capacitor's native HTTP), then a
+//      rāwī not in the app, every file checked against the live index, stored with the Filesystem plugin, read back.
 // e (rendering by eye) is done by hand: "Demo full screen", and Safari on the same device (mobile/README.md).
 //
-// URL parameters: ?turns=20&ruwat=hafs,warsh&start=3&long=100&longRawi=hafs&longStart=250&auto=1
+// Parameters, from the URL or from /spike/autorun.json (written by scripts/ci-autostart.mjs: Capacitor cannot start
+// the app on a URL with a query): turns=20 ruwat=hafs,warsh start=3 long=100 longRawi=hafs longStart=250 dlRawi=qalun
+// auto=1 (run all, export, set window.__spikeDone) only=a|b|c|d
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +20,7 @@ const T0 = performance.now();
 const RUN_KEY = "al-mushaf-spike:run";
 const DRAW_TIMEOUT = 60000;
 const results = { spike: 1, started: new Date().toISOString(), env: null, mirror: null, previousRun: null };
-let manifest = null, site = null;
+let manifest = null, site = null, packIndex = null;
 
 // ---- output ---------------------------------------------------------------------------------------------------
 
@@ -143,14 +145,16 @@ function onScreen() {
   if (!box) return { header: null, paths: 0, canvas: false };
   return { header: box.querySelector("h2")?.textContent ?? null, paths: box.querySelectorAll("svg path").length, canvas: !!box.querySelector("canvas") };
 }
+/** The mirrored pack index's bundles of a rāwī, as [first, last]. */
+const bundlesOf = (rawi) => Object.entries(packIndex.bundles).filter(([k]) => k.startsWith(rawi + "/")).map(([, e]) => e.pages);
 function pagesOf(rawi) {
   const ps = new Set();
-  for (const [, a, b] of site.packs.bundles[rawi] ?? []) for (let p = a; p <= b; p++) ps.add(p);
+  for (const [a, b] of bundlesOf(rawi)) for (let p = a; p <= b; p++) ps.add(p);
   for (const p of site.views.ruwat[rawi] ?? []) ps.add(p);
   return [...ps].sort((a, b) => a - b);
 }
 const run = (from, n, rawi) => { const ps = pagesOf(rawi), i = Math.max(0, ps.findIndex((p) => p >= from)); return ps.slice(i, i + n); };
-const hasPack = (rawi, p) => (site.packs.bundles[rawi] ?? []).some(([, a, b]) => p >= a && p <= b);
+const hasPack = (rawi, p) => bundlesOf(rawi).some(([a, b]) => p >= a && p <= b);
 
 // ---- a. engine ----------------------------------------------------------------------------------------------
 
@@ -263,87 +267,145 @@ async function checkC() {
 }
 
 // ---- d. download and storage ------------------------------------------------------------------------------
+// What docs/packs.md "Syncing" says an app does, in small: fetch the live pack index, work out what changed since the
+// mirror, download one rāwī the app does not have (its catalogue and every bundle), check each file's bytes and
+// sha256 against the live index (starting again from the index if a file is missing or wrong, at most three times),
+// store them with the Filesystem plugin, read them back and check them again.
 
-async function viaFetch(url) {
+const enc = new TextEncoder(), dec = new TextDecoder();
+/** GET with the web view's fetch: the exact bytes. */
+async function viaFetch(url, headers) {
   const t = performance.now();
   try {
-    const r = await fetch(url, { cache: "no-store" });
-    const text = await r.text();
-    return { ok: r.ok, status: r.status, type: r.type, contentType: r.headers.get("content-type"), ms: performance.now() - t, text };
+    const r = await fetch(url, { cache: "no-cache", headers });
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    return { ok: r.ok, status: r.status, type: r.type, contentType: r.headers.get("content-type"), etagVisible: r.headers.get("etag"),
+      ms: performance.now() - t, bytes, text: dec.decode(bytes) };
   } catch (e) { return { ok: false, ms: performance.now() - t, error: `${e.name}: ${e.message}` }; }
 }
-async function viaNative(url) {
+/** GET with Capacitor's native HTTP. A JSON answer comes back parsed (responseType is ignored for JSON), so its bytes
+ *  are those of JSON.stringify of it: the published files are written that way (checked on Linux for an index and a
+ *  bundle), and the sha256 check shows whether that held. */
+async function viaNative(url, headers) {
   const http = plugin("CapacitorHttp");
   if (!http) return { ok: false, error: "not run: not inside the native shell" };
   const t = performance.now();
   try {
-    const r = await http.request({ url, method: "GET", responseType: "text", headers: { "Cache-Control": "no-cache" } });
-    // a JSON answer comes back parsed (responseType is ignored for JSON): re-serialised, as assets.mjs wrote it
+    const r = await http.request({ url, method: "GET", responseType: "text", headers: { "Cache-Control": "no-cache", ...headers } });
     const text = typeof r.data === "string" ? r.data : JSON.stringify(r.data);
-    return { ok: r.status >= 200 && r.status < 300, status: r.status, ms: performance.now() - t, parsedByPlugin: typeof r.data !== "string", text };
+    const h = Object.fromEntries(Object.entries(r.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, ms: performance.now() - t, parsedByPlugin: typeof r.data !== "string",
+      etagVisible: h.etag ?? null, bytes: enc.encode(text), text };
   } catch (e) { return { ok: false, ms: performance.now() - t, error: errText(e) }; }
 }
+const brief = (r) => ({ ok: r.ok, status: r.status, ms: r.ms, bytes: r.bytes ? r.bytes.length : null, etagVisible: r.etagVisible ?? null,
+  parsedByPlugin: r.parsedByPlugin, error: r.error });
+
+/** Download every file of `entries` ([key, entry]) the given way; check each against its entry. */
+async function downloadAll(way, base, entries) {
+  const got = [], bad = [];
+  let i = 0;
+  const worker = async () => {
+    while (i < entries.length) {
+      const [key, e] = entries[i++];
+      const r = await way(base + e.file);
+      if (!r.ok) { bad.push({ key, error: r.error ?? `HTTP ${r.status}` }); continue; }
+      const h = await sha256(r.bytes);
+      if (r.bytes.length !== e.bytes || h !== e.sha256) { bad.push({ key, error: `${r.bytes.length} B sha256 ${h.slice(0, 16)}, the index says ${e.bytes} B ${e.sha256.slice(0, 16)}` }); continue; }
+      got.push({ key, e, text: r.text });
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return { got, bad };
+}
+
 async function checkD() {
   status("d. Download…");
   const d = { site: manifest.site, pass: false };
-  const ref = manifest.downloadTest;
-  if (!ref) { d.error = "the mirror recorded no download test (manifest.downloadTest)"; results.d = d; say("d. FAIL: " + d.error, "fail"); return; }
-  d.rawi = ref.rawi;
-  const first = ref.files[0], url = manifest.site + first.path;
-  // 1. one bundle, both ways
-  for (const [name, fn] of [["fetch", viaFetch], ["native", viaNative]]) {
-    const r = await fn(url);
-    const h = r.text ? await sha256(r.text) : null;
-    d[name] = { url, ok: r.ok, status: r.status, type: r.type, contentType: r.contentType, ms: r.ms, bytes: r.text ? new TextEncoder().encode(r.text).length : null,
-      sha256Matches: h ? h === first.sha256 : null, parsedByPlugin: r.parsedByPlugin, error: r.error };
-    say(`d. ${name}: ${r.ok ? `HTTP ${r.status}, ${d[name].bytes} B in ${ms(r.ms)}, sha256 ${d[name].sha256Matches ? "matches the mirror's" : "DIFFERS"}` : r.error}`,
-      r.ok && d[name].sha256Matches ? "" : r.error && r.error.startsWith("not run") ? "note" : "fail");
+  const idxUrl = manifest.site + manifest.packIndex, base = idxUrl.replace(/index\.json$/, "");
+  // 1. the live index, both ways
+  const idxFetch = await viaFetch(idxUrl), idxNative = await viaNative(idxUrl);
+  d.index = { url: idxUrl, fetch: brief(idxFetch), native: brief(idxNative) };
+  for (const [name, r] of [["fetch", idxFetch], ["native", idxNative]])
+    say(`d. index by ${name}: ${r.ok ? `HTTP ${r.status}, ${r.bytes.length} B in ${ms(r.ms)}${r.etagVisible ? `, ETag ${r.etagVisible}` : ", ETag not visible"}` : r.error}`,
+      r.ok ? "" : r.error && r.error.startsWith("not run") ? "note" : "fail");
+  d.cors = idxFetch.ok ? `plain fetch works from ${location.origin}` : `plain fetch failed from ${location.origin}: ${idxFetch.error ?? "HTTP " + idxFetch.status}`;
+  d.method = idxFetch.ok ? "fetch" : idxNative.ok ? "native" : null;
+  if (!d.method) { results.d = d; say("d. FAIL: the live index could not be fetched either way", "fail"); return; }
+  const way = d.method === "fetch" ? viaFetch : viaNative;
+  // a conditional request (If-None-Match): from the web view it needs a CORS preflight; natively it does not
+  const etag = idxNative.etagVisible ?? idxFetch.etagVisible ?? "\"spike\"";
+  const cf = await viaFetch(idxUrl, { "If-None-Match": etag }), cn = await viaNative(idxUrl, { "If-None-Match": etag });
+  d.conditional = { etag, fetch: { status: cf.status ?? null, error: cf.error }, native: { status: cn.status ?? null, error: cn.error } };
+  say(`d. If-None-Match: fetch ${cf.error ?? "HTTP " + cf.status}; native ${cn.error ?? "HTTP " + cn.status}`, "note");
+
+  let idx, attempt = 0, rawi, files, res;
+  for (;;) {
+    attempt++;
+    const r = attempt === 1 ? (d.method === "fetch" ? idxFetch : idxNative) : await way(idxUrl);
+    try { idx = JSON.parse(r.text); } catch (e) { d.error = `the live index is not JSON: ${errText(e)}`; break; }
+    if (idx.schema !== manifest.packSchema) { d.error = `the live index is schema ${idx.schema}, the app reads ${manifest.packSchema}`; break; }
+    // 2. what changed since the mirror, for the ruwāt in the app (docs/packs.md step 2)
+    if (attempt === 1) {
+      const old = await (await fetch("/spike/pack-index.full.json")).json();
+      const mine = (k) => manifest.ruwat.includes(k.split("/")[0]);
+      const keys = new Set([...Object.keys(old.bundles), ...Object.keys(idx.bundles)].filter(mine));
+      let changed = 0, added = 0, gone = 0;
+      for (const k of keys) {
+        if (!old.bundles[k]) added++; else if (!idx.bundles[k]) gone++; else if (old.bundles[k].sha256 !== idx.bundles[k].sha256) changed++;
+      }
+      for (const r2 of manifest.ruwat) if (old.options[r2]?.sha256 !== idx.options[r2]?.sha256) changed++;
+      d.sinceMirror = { changed, added, gone };
+      say(`d. since the mirror, for ${manifest.ruwat.join(", ")}: ${changed} files changed, ${added} new, ${gone} gone`);
+    }
+    // 3. one rāwī the app does not have: its catalogue and bundles, checked against the live index
+    const want = q.get("dlRawi");
+    rawi = want && idx.options[want] ? want : idx.options.qalun && !manifest.ruwat.includes("qalun") ? "qalun"
+      : Object.keys(idx.options).find((x) => !manifest.ruwat.includes(x));
+    if (!rawi) { d.error = "every rāwī of the live index is in the app"; break; }
+    files = [[`options/${rawi}`, idx.options[rawi]], ...Object.entries(idx.bundles).filter(([k]) => k.startsWith(rawi + "/"))];
+    const t = performance.now();
+    res = await downloadAll(way, base, files);
+    d.download = { rawi, attempt, files: files.length, bytes: res.got.reduce((a, x) => a + x.e.bytes, 0), seconds: (performance.now() - t) / 1000, bad: res.bad.slice(0, 10) };
+    say(`d. ${rawi}: ${res.got.length}/${files.length} files, ${(d.download.bytes / 1e6).toFixed(2)} MB in ${d.download.seconds.toFixed(1)} s by ${d.method}; ` +
+      `wrong or missing ${res.bad.length}${res.bad.length ? ` (first: ${res.bad[0].key}: ${res.bad[0].error})` : ""}`, res.bad.length ? "fail" : "");
+    if (!res.bad.length || attempt >= 3) break;
+    say(`d. starting again from the index (docs/packs.md step 4), attempt ${attempt + 1}`, "note");
   }
-  d.cors = d.fetch.ok ? "plain fetch works from this origin" : `plain fetch failed: ${d.fetch.error ?? "HTTP " + d.fetch.status}`;
-  d.method = d.fetch.ok && d.fetch.sha256Matches ? "fetch" : d.native.ok ? "native" : null;
-  // 2. the whole rāwī with the method that worked, stored and read back
+  if (d.error) { results.d = d; say(`d. FAIL: ${d.error}`, "fail"); return; }
+
+  // 4. store the index and the files, read them back, check them against the index again
   const fs = plugin("Filesystem");
-  if (!d.method) { results.d = d; say("d. FAIL: no way gave the bytes the mirror recorded (see above)", "fail"); return; }
-  const get = d.method === "fetch" ? viaFetch : viaNative;
-  const texts = [];
-  const tb = performance.now();
-  let bytes = 0, bad = 0;
-  for (const f of ref.files) {
-    const r = await get(manifest.site + f.path);
-    if (!r.ok || (await sha256(r.text)) !== f.sha256) bad++;
-    bytes += r.text ? new TextEncoder().encode(r.text).length : 0;
-    texts.push([f, r.text ?? ""]);
-  }
-  d.bulk = { files: ref.files.length, bytes, seconds: (performance.now() - tb) / 1000, hashMismatches: bad };
-  say(`d. ${d.rawi}: ${d.bulk.files} bundles, ${(bytes / 1e6).toFixed(2)} MB in ${d.bulk.seconds.toFixed(1)} s by ${d.method}; hash mismatches ${bad}`, bad ? "fail" : "");
   if (!fs) {
     d.storage = { error: "not run: not inside the native shell" };
     say("d. storage: not run (not inside the native shell)", "note");
   } else {
-    const dir = "LIBRARY_NO_CLOUD";
+    const dir = "LIBRARY_NO_CLOUD", root = `packs/v${manifest.packSchema}/`;
     try {
       const tw = performance.now();
-      for (const [f, text] of texts) await fs.writeFile({ path: "packs" + f.path, data: text, directory: dir, encoding: "utf8", recursive: true });
+      await fs.writeFile({ path: root + "index.json", data: JSON.stringify(idx), directory: dir, encoding: "utf8", recursive: true });
+      for (const x of res.got) await fs.writeFile({ path: root + x.e.file, data: x.text, directory: dir, encoding: "utf8", recursive: true });
       const tr = performance.now();
       let readBad = 0;
-      for (const [f] of texts) {
-        const r = await fs.readFile({ path: "packs" + f.path, directory: dir, encoding: "utf8" });
-        if ((await sha256(r.data)) !== f.sha256) readBad++;
+      for (const x of res.got) {
+        const r = await fs.readFile({ path: root + x.e.file, directory: dir, encoding: "utf8" });
+        const b = enc.encode(r.data);
+        if (b.length !== x.e.bytes || (await sha256(b)) !== x.e.sha256) readBad++;
       }
       const te = performance.now();
-      const st = await fs.stat({ path: "packs" + first.path, directory: dir });
-      const cache = await fs.writeFile({ path: "spike-probe.json", data: texts[0][1], directory: "CACHE", encoding: "utf8" });
-      d.storage = { directory: dir, writeSeconds: (tr - tw) / 1000, readSeconds: (te - tr) / 1000, readBackMismatches: readBad,
+      const st = await fs.stat({ path: root + res.got[0].e.file, directory: dir });
+      const cache = await fs.writeFile({ path: "spike-probe.json", data: res.got[0].text, directory: "CACHE", encoding: "utf8" });
+      d.storage = { directory: dir, files: res.got.length, writeSeconds: (tr - tw) / 1000, readSeconds: (te - tr) / 1000, readBackMismatches: readBad,
         firstFile: { uri: st.uri, size: st.size }, cacheUri: cache.uri };
       say(`d. stored in ${dir}: write ${d.storage.writeSeconds.toFixed(2)} s, read back ${d.storage.readSeconds.toFixed(2)} s, mismatches ${readBad}; ${st.uri}`, readBad ? "fail" : "");
     } catch (e) { d.storage = { error: errText(e) }; say(`d. storage: ${errText(e)}`, "fail"); }
   }
-  // 3. is the live site still the deploy that was mirrored? (for e: Safari shows the live site)
+  // 5. is the live site still the deploy that was mirrored? (for e: Safari shows the live site)
   const live = await viaFetch(manifest.site + "/");
   d.liveSameDeploy = live.ok ? live.text.includes(manifest.entry) : null;
   say(`d. live site ${d.liveSameDeploy === null ? "unreachable" : d.liveSameDeploy ? "is the deploy that was mirrored" : "HAS CHANGED since the mirror (re-run the mirror before comparing screenshots)"}`, d.liveSameDeploy === false ? "note" : "");
-  d.pass = d.method !== null && bad === 0 && (!d.storage || (!d.storage.error && d.storage.readBackMismatches === 0)) && !!fs;
-  say(`d. ${d.pass ? "PASS" : fs ? "FAIL" : "NOT COMPLETE (storage needs the native shell)"}`, d.pass ? "pass" : "fail");
+  d.pass = !!fs && res.bad.length === 0 && !d.storage.error && d.storage.readBackMismatches === 0;
+  say(`d. ${d.pass ? "PASS" : fs || res.bad.length ? "FAIL" : "NOT COMPLETE (the download passed; storage needs the native shell)"}`, d.pass ? "pass" : "fail");
   results.d = d;
 }
 
@@ -398,9 +460,20 @@ async function main() {
   try {
     manifest = await (await fetch("/spike/manifest.json")).json();
     site = await (await fetch("/site.json")).json();
-    results.mirror = { site: manifest.site, fetched: manifest.fetched, ruwat: manifest.ruwat, wasm: manifest.wasm, entry: manifest.entry, font: manifest.font.sha256 };
-    say(`Mirror of ${manifest.site} from ${manifest.fetched}: ruwāt ${manifest.ruwat.join(", ")}; download test: ${manifest.downloadTest?.rawi ?? "none"}`);
-  } catch (e) { say(`Cannot read the mirror's manifest or site.json: ${errText(e)}. Run npm run mirror, then npx cap sync.`, "fail"); return; }
+    packIndex = await (await fetch(manifest.packIndex)).json();
+    results.mirror = { site: manifest.site, fetched: manifest.fetched, ruwat: manifest.ruwat, packIndex: manifest.packIndex, wasm: manifest.wasm, entry: manifest.entry, font: manifest.font.sha256 };
+    say(`Mirror of ${manifest.site} from ${manifest.fetched}: ruwāt ${manifest.ruwat.join(", ")}, packs ${manifest.packIndex}`);
+  } catch (e) { say(`Cannot read the mirror's manifest, site.json or pack index: ${errText(e)}. Run npm run mirror, then npx cap sync.`, "fail"); return; }
+  // CI's automatic run: parameters from a file (a missing file is a failed fetch in the app, a 404 elsewhere)
+  try {
+    const r = await fetch("/spike/autorun.json", { cache: "no-store" });
+    if (r.ok) {
+      const auto = await r.json();
+      for (const [k, v] of Object.entries(auto)) q.set(k, String(v));
+      results.autorun = auto;
+      say(`Automatic run from /spike/autorun.json: ${JSON.stringify(auto)}`, "note");
+    }
+  } catch { /* no autorun.json: a manual run */ }
   for (const b of document.querySelectorAll("[data-run]")) b.addEventListener("click", () => runChecks(b.dataset.run));
   $("export").addEventListener("click", exportJSON);
   $("full").addEventListener("click", () => { location.href = "/index.html#r=hafs&p=3"; });

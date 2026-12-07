@@ -1,5 +1,6 @@
 // Run the spike harness in a headless desktop Chrome (no Capacitor), as a check of the mirror and the harness before
-// the app is built. Checks a-c must pass; d can only download (storage needs the native shell).
+// the app is built. Checks a-c must pass; of d, the download half (storage needs the native shell).
+// Without --url it opens the harness with ?auto=1; a www/spike/autorun.json (ci-autostart.mjs) also starts it.
 //   node scripts/serve.mjs &   then   node scripts/headless.mjs --chrome /path/to/chrome [--url URL] [--out DIR]
 // Writes <out>/headless-result.json and <out>/headless-demo.png (default out: www/spike-headless/, gitignored).
 import { spawn } from "node:child_process";
@@ -55,8 +56,10 @@ try {
   writeFileSync(join(out, "headless-result.json"), JSON.stringify(res, null, 1));
   writeFileSync(join(out, "headless-demo.png"), Buffer.from(shot.result.data, "base64"));
   console.log(lines);
-  const ok = ["a", "b", "c"].every((k) => res[k]?.pass) && res.d?.fetch?.ok && res.d?.fetch?.sha256Matches;
-  console.log(`headless: a ${res.a?.pass} · b ${res.b?.pass} · c ${res.c?.pass} · d fetch ${res.d?.fetch?.ok} (storage needs the native shell) → ${ok ? "OK" : "FAILED"}; ${out}`);
+  // d without the native shell: the live index and one rāwī downloaded and checked against it; storage is not run
+  const dl = !!(res.d?.method && res.d?.download && res.d.download.bad.length === 0 && !res.d.error);
+  const ok = ["a", "b", "c"].every((k) => res[k]?.pass) && dl;
+  console.log(`headless: a ${res.a?.pass} · b ${res.b?.pass} · c ${res.c?.pass} · d download ${dl} (storage needs the native shell) → ${ok ? "OK" : "FAILED"}; ${out}`);
   code = ok ? 0 : 1;
 } catch (e) {
   console.error(`headless: ${e.stack ?? e}`);

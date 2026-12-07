@@ -28,11 +28,12 @@ spike takes the web app exactly as it is deployed:
 
 | File | Does |
 | --- | --- |
-| `scripts/mirror.mjs` | Copies the deployed site into `www/` (the Capacitor web folder): `index.html`, every hashed JS / WASM file it reaches, the font and its licence, `site.json`, and the catalogue, packs and page views of the chosen ruwāt (default Ḥafṣ and Warsh, about 28 MB). It follows the paths in `site.json` and checks every file: it fails, and leaves `www/` as it was, if a file is missing, not valid JSON, the wrong size, a WASM file without the WASM header, a font whose sha256 is not the one the JS expects, or a pack or view for another rāwī or page than `site.json` says. It adds three things, listed in `www/spike/manifest.json`: the harness (`www/spike/`), one `<script src="/spike/probe.js">` line in `index.html`, and a `site.json` cut down to the mirrored ruwāt. |
+| `scripts/mirror.mjs` | Copies the deployed site into `www/` (the Capacitor web folder): `index.html`, every hashed JS / WASM file it reaches, the font and its licence, `site.json`, the pack index `pack/v5/index.json` ([docs/packs.md](../docs/packs.md)) and, for the chosen ruwāt (default Ḥafṣ and Warsh, about 24 MB), their catalogue and every pack bundle (pages 1-604). The schema in `pack/v5/` is read from the deployed JS, and file names come from the index. Every pack and catalogue is checked against the index's byte count and sha256; the run fails, and leaves `www/` as it was, if a file is missing, not what the index says, not valid JSON, a bundle of another rāwī or other pages, a WASM file without the WASM header, a font whose sha256 is not the one the JS expects, or if the index is missing or of another schema. It adds or changes four things, listed in `www/spike/manifest.json`: the harness (`www/spike/`), one `<script src="/spike/probe.js">` line in `index.html`, and the pack index and `site.json` cut down to the mirrored ruwāt (the demo builds its rāwī menu from the index; with the full index, picking a rāwī whose files are not there fails without a message). The deployed index and `site.json` are kept as `www/spike/pack-index.full.json` and `www/spike/site.full.json`. |
 | `harness/` | The spike harness (copied to `www/spike/`). The app opens on it (`server.appStartPath` in `capacitor.config.json`). It loads the demo in a frame and drives it through the URL (`#r=hafs&p=3`), the same way a link does. `probe.js` records errors and each drawn page. |
 | `scripts/serve.mjs` | Serves `www/` on <http://127.0.0.1:8798> to try the harness in a desktop browser. |
 | `scripts/headless.mjs` | Runs the harness in a headless desktop Chrome (used on Linux, where it passes a, b, c and the download half of d). |
-| `test/mirror.test.mjs` | The mirror script against a fake site, offline: one good case and 13 broken inputs it must reject. |
+| `scripts/ci-autostart.mjs`, `scripts/ci-simulator.sh` | CI only (see "What CI already checks"). |
+| `test/mirror.test.mjs` | The mirror script against a fake site laid out like the real one, offline: one good case, the schema finder, and 22 broken inputs it must reject. |
 | `capacitor.config.json` | App id `dev.almushaf.spike` (provisional, see "Signing"), name al-Mushaf, web folder `www`. |
 
 The native project (`ios/`) is not in git. You create it in step 5 with `npx cap add ios`: it is Capacitor's
@@ -81,15 +82,16 @@ Run these in order. Each step says what you should see. If a step fails, stop an
 
 2. **Install.** `npm ci`. It ends with "added N packages" (an `npm audit` notice about `tar` is expected, see above).
 
-3. **Test the mirror script.** `npm test`. Expected: `ℹ pass 14` and `ℹ fail 0`. No network needed.
+3. **Test the mirror script.** `npm test`. Expected: `ℹ pass 24` and `ℹ fail 0`. No network needed.
 
-4. **Mirror the site.** `npm run mirror`. Takes about 20 seconds on a good connection. Expected last line, with
-   other numbers:
+4. **Mirror the site.** `npm run mirror`. Takes a few seconds to a minute, depending on the connection. Expected last
+   two lines, with other numbers and names:
    ```
-   mirror: 712 files, 27.6 MB, ruwāt hafs, warsh of 20, from https://al-mushaf.pages.dev in 17.3 s → …/mobile/www (wasm /assets/harfbuzz-CODTKW78.wasm, font sha256 c99d91d61a17… matches the JS)
+   mirror: 170 files, 23.9 MB, ruwāt hafs, warsh of 20, from https://al-mushaf.pages.dev in 4.2 s → …/mobile/www
+   mirror: packs /pack/v5/index.json (schema 5, from the constant ta that packIndexPath defaults to in the JS), every file's bytes and sha256 as the index says; wasm /assets/harfbuzz-CODTKW78.wasm; font sha256 c99d91d61a17… matches the JS
    ```
    Lines starting `mirror: WARNING:` are to be copied into the report. A line starting `mirror: FAILED:` is a failure.
-   Options: `--ruwat hafs,qalun` (any set), `--ruwat all` (all twenty, about 20 × 3.7 MB of packs plus views).
+   Options: `--ruwat hafs,qalun` (any set), `--ruwat all` (all twenty, about 200 MB).
 
    Optional, and quick: `npm run serve`, then open <http://127.0.0.1:8798/spike/index.html> in Safari on the Mac and
    press "a. Engine". Desktop Safari is WebKit too, so this is an early sign. Stop the server with Ctrl-C.
@@ -157,17 +159,17 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
    same for Warsh.
    - Result: for each rāwī, the time to the first page drawn (from the frame's start) and the median, 90th
      percentile and largest time per turn, with the demo's own split into layout and paint.
-   - Pass: no failed turn. There is no time limit to meet: the numbers are the finding. For comparison, two runs in
-     headless desktop Chrome on a Linux PC gave a first page of 143-257 ms (Ḥafṣ) and a median turn of 81-134 ms
-     (Ḥafṣ) and 90-148 ms (Warsh).
+   - Pass: no failed turn. There is no time limit to meet: the numbers are the finding. For comparison, headless
+     desktop Chrome on a Linux PC gave a first page of 138-257 ms (Ḥafṣ) and a median turn of 78-134 ms (Ḥafṣ) and
+     90-148 ms (Warsh) over four runs.
    - Run it three times on the device; report all three. Also note the time from tapping the app icon to the harness
      appearing (by eye or a screen recording).
    - Evidence: `report/b-<device>-1.json` … `-3.json`.
 
 3. **c. Long run.** Before starting, open Instruments (Xcode > Open Developer Tool > Instruments), choose the
    "Activity Monitor" template, select the phone, record. Find the WebKit web content process (its name contains
-   `WebContent`) and the `App` process. Then press "c. Long run": 100 pages of Ḥafṣ, 250 to 350 (it crosses from
-   pack pages to view pages at 294).
+   `WebContent`) and the `App` process. Then press "c. Long run": 100 page turns of Ḥafṣ, 250 to 350 (all pack
+   pages, across 13 bundle files).
    - Write down the memory ("Real Mem" or "Memory") of both processes before and after the run. Xcode's own memory
      gauge (Debug navigator) shows only the `App` process, not the web content.
    - Pass: the harness prints `c. PASS`, the app does not crash, and the memory does not keep growing from run to run
@@ -177,14 +179,23 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
      Devices and Simulators > View Device Logs) into the report.
    - Evidence: `report/c-<device>.json`, a screenshot of Instruments after the run (`report/c-instruments.png`).
 
-4. **d. Download.** On Wi-Fi, press "d. Download". It downloads the first pack bundle of Qālūn (a rāwī that is not in
-   the app) from <https://al-mushaf.pages.dev> twice: with the web view's own `fetch`, and with Capacitor's native HTTP
-   (`CapacitorHttp`). Then it downloads all 37 of Qālūn's bundles the way that worked, writes them with the
-   Filesystem plugin into `LIBRARY_NO_CLOUD` (the app's Library folder, excluded from iCloud backup), reads them
-   back, and compares every file's sha256 with the one the mirror recorded.
-   - Result: whether plain `fetch` works from the app's origin (`capacitor://localhost`) or is blocked (CORS), the
-     bytes and seconds, the write and read times, the file's URI on the phone.
-   - Pass: `d. PASS`: at least one way downloads the right bytes, and every file reads back with the right hash.
+4. **d. Download.** On Wi-Fi, press "d. Download". It does what [docs/packs.md](../docs/packs.md) "Syncing" says an
+   app does, in small:
+   - fetches the live pack index (`https://al-mushaf.pages.dev/pack/v5/index.json`) twice: with the web view's own
+     `fetch`, and with Capacitor's native HTTP (`CapacitorHttp`);
+   - tries a conditional request (`If-None-Match`) both ways. From the web view this needs a CORS preflight, and on
+     2026-12-07 the site answered the preflight with 405 and no `Access-Control-Allow-Headers`, so it fails in
+     Chrome. Natively there is no preflight, and the expected answer is 304;
+   - counts what changed in the live index since the mirror, for the ruwāt in the app;
+   - downloads a rāwī that is not in the app (Qālūn: its catalogue and 76 bundles, about 12 MB) the way that worked,
+     and checks every file's byte count and sha256 against the live index. If any file is missing or wrong, it starts
+     again from the index, at most three times;
+   - writes the index and the files with the Filesystem plugin into `LIBRARY_NO_CLOUD` (the app's Library folder,
+     excluded from iCloud backup), reads them back and checks them again.
+   - Result: whether plain `fetch` works from the app's origin (`capacitor://localhost`) or is blocked (CORS), whether
+     the ETag can be read either way, the conditional request's answers, MB and seconds, the write and read times,
+     the file's URI on the phone.
+   - Pass: `d. PASS`: every file is what the live index says, both as downloaded and as read back.
    - Also note: "live site is the deploy that was mirrored" or "HAS CHANGED" (if it changed, run step 4 and 6 again
      before check e).
    - Optional: turn on Airplane mode and press d again; report the error text (that is how the app will see "offline").
@@ -198,8 +209,9 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
    | --- | --- |
    | Ḥafṣ page 3 | <https://al-mushaf.pages.dev/#r=hafs&p=3> |
    | Warsh page 3 | <https://al-mushaf.pages.dev/#r=warsh&p=3> |
-   | Ḥafṣ page 300 (a page view, not a pack page) | <https://al-mushaf.pages.dev/#r=hafs&p=300> |
+   | Ḥafṣ page 300 | <https://al-mushaf.pages.dev/#r=hafs&p=300> |
    | Warsh page 50 | <https://al-mushaf.pages.dev/#r=warsh&p=50> |
+   | Warsh page 600 | <https://al-mushaf.pages.dev/#r=warsh&p=600> |
 
    Take a screenshot of each in both (side button + volume up), same orientation, same zoom. Compare the line breaks,
    the letters and marks, the colours, the sūrah header, and look for missing glyphs (empty boxes) or text outside the
@@ -229,6 +241,7 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
    | White screen | Web Inspector console (step 10); check `ios/App/App/public/spike/index.html` exists (`npx cap sync ios`). |
    | a: WASM or font check fails, or 0 glyph paths | Copy the harness lines and the console. With 0 glyph paths and no error, the font did not load (the demo does not report that itself). |
    | d: `fetch` fails with a CORS or "Load failed" error | Expected to be possible; it is the finding. The native way should still work; report both. |
+   | d: `wrong or missing` after three attempts | Copy the line (it names the file, its bytes and sha256 and the index's). If the live site was deployed during the run, run d again. |
 
 3. Record it in the report, with what you tried. Do not work around a failure silently, and do not edit the mirrored
    web code (`www/`) to hide it. A fix that belongs to the shell (`capacitor.config.json`, the harness, the mirror
@@ -255,7 +268,8 @@ Every push that changes `mobile/` runs `.github/workflows/mobile.yml` on GitHub
 - **mirror** (Linux): `npm ci` and `npm test`.
 - **ios-simulator** (GitHub's Mac): mirrors the site, runs `npx cap add ios`, builds the app with `xcodebuild` for the
   simulator without signing, installs it in an iPhone simulator and lets the harness run checks a-d by itself
-  (`scripts/ci-autostart.mjs`, `scripts/ci-simulator.sh`). The run's artifact `ios-simulator` holds the harness's
+  (`scripts/ci-autostart.mjs` writes `www/spike/autorun.json`, which starts the run with a 40-page long run;
+  `scripts/ci-simulator.sh` collects the result). The run's artifact `ios-simulator` holds the harness's
   JSON, screenshots, the app's log and the full build log; the job's first step prints the macOS and Xcode versions
   it used.
 
@@ -282,12 +296,17 @@ Instruments.
 
 ## Notes for maintainers
 
-- The mirror follows `site.json` (`packs.file`, `options`, `views.file`, `packs.bundles`, `views.ruwat`) and
-  the files the deployed JS names, so a new pack path such as `pack/v5/…` or packs for pages 294-604 need no change
-  here. It stops with a clear message if a path template gains a placeholder other than `{rawi}`, `{bundle}`,
-  `{page3}`, if those fields disappear, if the JS stops naming exactly one `.otf` and one `.wasm`, or if bundles are
-  no longer named in `packs.bundles` as `[name, first, last]`. A new `site.json` schema number alone only warns.
-- The site publishes no hash index (`web/scripts/assets.mjs` drops each bundle's `hash` and does not publish
-  `index.json`), so check d compares against the hashes the mirror took.
+- The mirror reads the pack schema from the deployed JS (`packSchemaOf` in `scripts/mirror.mjs`): a literal
+  `pack/vN/index.json`, or the minified `const X=5, f=(t=X)=>\`pack/v${t}/index.json\`` that `web/src/pack.ts`
+  `packIndexPath` becomes. If neither is found it stops and asks for `--pack-schema N`. A new schema (`pack/v6/`)
+  needs no change here, as long as the index keeps the fields of [docs/packs.md](../docs/packs.md). The mirror stops
+  with a clear message if the index lacks `bundles` / `options`, an entry lacks `file` / `sha256` / `bytes` / `pages`, a
+  key is not `{rawi}/pAAA-BBB`, a file is not named by its sha256, if `site.json` loses `views` / `surahs` or a view
+  template gains a placeholder other than `{rawi}` and `{page3}`, or if the JS stops naming exactly one `.otf` and one
+  `.wasm`. A new `site.json` schema number alone only warns.
+- Check d compares against the live index's hashes, as an app would; the mirror checks against the index it fetched.
 - The harness reads the demo through the URL hash and `window.__last`; if the demo stops setting `__last`, every
   check times out (60 s) with "no page drawn".
+- Capacitor iOS cannot start on a path with a query (`server.appStartPath` is joined to a file path and checked for
+  existence; `"/spike/index.html?auto=1"` stops the app at launch), so CI passes its settings in
+  `www/spike/autorun.json`.

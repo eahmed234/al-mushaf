@@ -69,10 +69,12 @@ Evidence: `report/c-device.json`, `report/c-instruments.png`
 | | |
 | --- | --- |
 | Result (PASS / FAIL / not run) | |
-| Plain `fetch` from `capacitor://localhost`: works / blocked (error text) | |
-| `CapacitorHttp`: works / fails (error text) | |
-| Way used for the 37 bundles; MB; seconds; hash mismatches | |
-| Storage: directory, write s, read s, read-back mismatches | |
+| Live index by plain `fetch` from `capacitor://localhost`: works / blocked (error text); ETag visible? | |
+| Live index by `CapacitorHttp`: works / fails (error text); ETag visible? | |
+| `If-None-Match`: fetch answer / error; native answer (304 expected) | |
+| Changed since the mirror (changed, new, gone) | |
+| Rāwī downloaded; way; files; MB; seconds; wrong or missing; attempts | |
+| Storage: directory, files, write s, read s, read-back mismatches | |
 | File URI on the phone | |
 | Live site same deploy as the mirror | |
 | Airplane mode: error text (optional) | |
@@ -87,6 +89,7 @@ Evidence: `report/d-device.json`
 | Warsh p3 | | | |
 | Ḥafṣ p300 | | | |
 | Warsh p50 | | | |
+| Warsh p600 | | | |
 
 The demo's header under the status bar / notch in the app:
 
