@@ -1,0 +1,33 @@
+# Farsh of surah 99 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['99:6:2']
+  words: يَصۡدُرُ
+  where: listed
+  options:
+  - readers: [ruways]
+    khulf: []
+    reading: بإشمام الصاد زايا
+    cite: idah 232
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بإشمام الصاد زايا (كرويس، من الوفاق)
+    cite: idah 232
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, rawh]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: idah 232
+    book: idah
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإشمام الصاد زايا
+    cite: wafi 247
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 247
+    book: wafi
+    recurs: true
+    base: true

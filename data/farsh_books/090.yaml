@@ -1,0 +1,132 @@
+# Farsh of surah 90 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['90:5:1', '90:7:1']
+  words: أَيَحۡسَبُ أَيَحۡسَبُ
+  where: all
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بكسر السين
+    cite: wafi 227
+    book: wafi
+    recurs: true
+  - readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بفتح السين
+    cite: wafi 228
+    book: wafi
+    recurs: true
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح السين
+    cite: idah 219
+    book: idah
+    recurs: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بكسر السين
+    cite: idah 219
+    book: idah
+    recurs: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بكسر السين
+    cite: idah 220
+    book: idah
+    recurs: true
+- place: ['90:6:4']
+  words: لُّبَدًا
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد الباء
+    cite: idah 392
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالتخفيف
+    cite: idah 392
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 392
+    from: implied
+    base: true
+- place: ['90:13:1']
+  words: فَكُّ
+  where: here
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: برفع الكاف
+    cite: wafi 380
+    book: wafi
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الكاف
+    cite: wafi 380
+    book: wafi
+- place: ['90:13:1', '90:13:2']
+  words: فَكُّ رَقَبَةٍ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: كقراءة حفص
+    cite: idah 392
+    book: idah
+- place: ['90:13:2']
+  words: رَقَبَةٍ
+  where: here
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بخفض التاء
+    cite: wafi 380
+    book: wafi
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بنصب التاء
+    cite: wafi 380
+    book: wafi
+- place: ['90:14:2']
+  words: إِطۡعَٰمٞ
+  where: here
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بكسر الهمزة ومد العين وتنوين الميم ورفعها
+    cite: wafi 380
+    book: wafi
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الهمزة وقصر العين وحذف تنوين الميم وفتحها
+    cite: wafi 380
+    book: wafi
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: كقراءة حفص
+    cite: idah 392
+    book: idah
+- place: ['90:20:3']
+  words: مُّؤۡصَدَةُۢ
+  where: listed
+  options:
+  - readers: [duri_abuamr, susi, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بهمزة ساكنة بعد الميم
+    cite: wafi 380
+    book: wafi
+    as_asl: [ruways, rawh, ishaq, idris]
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالواو الساكنة في مكان الهمزة الساكنة
+    cite: wafi 380
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz]

@@ -739,3 +739,357 @@
   page: idah 119 (the Durrah's line on this word, and its footnote 2).
   cite: [idah 119, wafi 109]
   found: the orchestrator's audit of the third thaw, 2026-12-05 (the fixing agent listed it as not done)
+
+# batch 18-114 (2026-12-06): the uṣūl problems the batch met (the KFGQPC triage of sūrahs 18-114 and the uṣūl documentation
+# pass); open, for the uṣūl pass. Pages read with tools/book.py.
+
+- id: imala_fawatih_letters
+  status: open
+  category: imala
+  slots: ['19:1:1', '20:1:1', '26:1:1', '27:1:1', '28:1:1', '36:1:1', '40:1:1', '41:1:1', '42:1:1', '43:1:1', '44:1:1', '45:1:1', '46:1:1']
+  ruwat: [warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  engine: >-
+    The imala table has a case for the rāʾ of the openings only (imala_fawatih_ra, wafi 284); the other letters' alifs get no
+    rule, so كهيعص، طه، طسم، طس، يس and the seven حم are read with fatḥ for every rāwī. KFGQPC prints Shuʿbah's imālah on them
+    (كٓهٜيٜعٓصٓ، طٜهٜ، طٜسٓمٓ، يٜسٓ، حٜمٓ), al-Dūrī's and al-Sūsī's on the hāʾ of كهيعص and طه, Warsh's on the hāʾ and yāʾ of
+    كهيعص, the hāʾ of طه and the ḥāʾ of حم.
+  page: >-
+    wafi 284-285 (al-Yūnus farsh, the openings): the ṭāʾ of طه، طسم (al-Shuʿarāʾ, al-Qaṣaṣ)، طس and the yāʾ of يس: imālah for
+    Shuʿbah, Ḥamzah, al-Kisāʾī; the yāʾ of كهيعص: Ibn ʿĀmir, Shuʿbah, Ḥamzah, al-Kisāʾī (al-Sūsī's khulf off the ṭarīq: fatḥ); its
+    hāʾ: Shuʿbah, al-Kisāʾī, Abū ʿAmr; the hāʾ of طه: Warsh (imālah kubrā, his only one), Abū ʿAmr, Ḥamzah, al-Kisāʾī, Shuʿbah;
+    the ḥāʾ of the seven حم: Ibn Dhakwān, Shuʿbah, Ḥamzah, al-Kisāʾī, with taqlīl for Warsh and Abū ʿAmr; Nāfiʿ's taqlīl of the
+    hāʾ and yāʾ of كهيعص is Warsh's alone on the ṭarīq (Qālūn fatḥ).
+  cite: [wafi 284, wafi 285, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The Durrah's ruwāt not checked (no al-Īḍāḥ page read). Qālūn's openings and Warsh's openings without an imālah of his are
+    KFGQPC's letter-name vowels (kfgqpc_muqattaat); after a fix Warsh's and the others' will need that entry too.
+
+- id: imala_kisai_alone_unanchored
+  status: open
+  category: imala
+  slots: ['18:63:11', '20:73:6', '26:51:7', '29:12:14']
+  ruwat: [warsh, abul_harith, duri_kisai]
+  engine: >-
+    data/usul/imala.yaml's listed entry of the words al-Kisāʾī alone reads with imālah (imala_ya; abul_harith and duri_kisai
+    imala, warsh fath and taqlil) has أنسانيه and خطايا among its `unanchored` words, so at أَنسَىٰنِيهُ 18:63 and خَطَٰيَٰنَا /
+    خَطَٰيَٰنَآ / خَطَٰيَٰهُم 20:73, 26:51, 29:12:14 neither al-Kisāʾī's imālah nor Warsh's taqlīl is offered (2:58:18 and 29:12:9
+    are placed). KFGQPC's Warsh prints the taqlīl at all four.
+  page: >-
+    wafi 144-145 list the words al-Kisāʾī alone reads with imālah, خطايا and أنسانيه (al-Kahf) among them; wafi 148 gives Warsh
+    fatḥ and taqlīl in what al-Kisāʾī alone reads with imālah, except مرضاة، الربا، كلاهما، مشكاة.
+  cite: [wafi 144, wafi 145, wafi 148, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The same entry's `unanchored` also holds مرضاة، هدان، أتاني، آتاني، تلاها، طحاها، دحاها (not checked here). Was proposed by
+    the KFGQPC triage as imala_ansaniyhi_unanchored (18:63:11 only).
+
+- id: imala_ya_alif_spelling
+  status: open
+  category: imala
+  slots: ['20:122:2', '68:50:1', '22:4:5', '22:66:3', '23:37:7', '45:24:8', '48:29:19', '91:15:3']
+  ruwat: [warsh, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  engine: >-
+    No imālah rule at all on these final alifs of yāʾ origin written with an alif or a dagger alif (not ى): ٱجۡتَبَٰهُ 20:122,
+    فَٱجۡتَبَٰهُ 68:50, تَوَلَّاهُ 22:4, أَحۡيَاكُمۡ 22:66, وَنَحۡيَا 23:37 and 45:24, سِيمَاهُمۡ 48:29, عُقۡبَٰهَا 91:15 (the
+    same words spelt with ى, as ٱجۡتَبَىٰهُ 16:121 or بِسِيمَىٰهُمۡ 7:46, get the imala_ya / imala_alif_tanith cases). 22:66:3 is
+    also missing from the listed entry of the bare أحيا (places 2:28:6 … 45:5:11). KFGQPC prints Warsh's taqlīl at 20:122, 68:50,
+    22:4, 22:66, 23:37, 45:24, 48:29 and al-Dūrī's and al-Sūsī's at 48:29 and 91:15.
+  page: >-
+    wafi 140: Ḥamzah and al-Kisāʾī give imālah to the final alif of yāʾ origin whether the muṣḥaf writes it with yāʾ or with alif,
+    naming تولاه (al-Ḥajj) and سيماهم (al-Fatḥ) among those written with alif; wafi 141: fiʿlā (سيماهم) is an alif of taʾnīth;
+    wafi 144 names وهو الذي أحياكم among the bare أحيا that al-Kisāʾī alone tilts; wafi 148: Warsh fatḥ and taqlīl in what they
+    tilt (rus al-āy of the eleven sūrahs: taqlīl only, with ها fatḥ and taqlīl); wafi 149: Abū ʿAmr's taqlīl of fuʿlā and of the
+    rus al-āy of the eleven sūrahs (عقباها 91:15). نحيا is not named on the pages read.
+  cite: [wafi 140, wafi 141, wafi 144, wafi 148, wafi 149, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    Which ruwāt each word reaches is for the fix to read word by word; the list of ruwāt is the pages' (the Durrah's not checked).
+
+- id: imala_listed_ahya_ras_ay
+  status: open
+  category: imala
+  slots: ['53:44:4']
+  ruwat: [duri_abuamr, susi, warsh]
+  engine: >-
+    وَأَحۡيَا 53:44 is a verse end of al-Najm, but the listed entry of أحيا after wāw (Ḥamzah and al-Kisāʾī imala, warsh fath and
+    taqlil) decides the word: al-Dūrī and al-Sūsī get fatḥ, Warsh fatḥ or taqlīl. KFGQPC's al-Dūrī and al-Sūsī print taqlīl.
+  page: >-
+    wafi 144: the imālah of أحيا after wāw (al-Najm) for Ḥamzah and al-Kisāʾī; wafi 148-149: the rus al-āy of the eleven sūrahs:
+    Warsh taqlīl only, Abū ʿAmr taqlīl. Whether the listed word or the verse-end rule governs Abū ʿAmr and Warsh here is for the
+    ruling.
+  cite: [wafi 144, wafi 148, wafi 149, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: imala_wasl_sakin_across_sura_end
+  status: open
+  category: engine
+  slots: ['20:135:11']
+  ruwat: [duri_abuamr, susi, warsh, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  engine: >-
+    ٱهۡتَدَىٰ, the last word of Ṭāhā (a verse end of the eleven sūrahs), gets imala_wasl_sakin (fatḥ for all): the engine reads it
+    in waṣl with the next sūrah's ٱقۡتَرَبَ 21:1, though it reads each sūrah from its start and joins nothing across two sūrahs
+    (Decisions 7b). KFGQPC's al-Dūrī and al-Sūsī print taqlīl; its Warsh prints fatḥ (KFGQPC's Warsh joins sūrahs,
+    kfgqpc_sura_wasl).
+  page: >-
+    wafi 148-149: Warsh's and Abū ʿAmr's taqlīl of the rus al-āy of the eleven sūrahs; wafi 140: Ḥamzah's and al-Kisāʾī's imālah;
+    wafi 155-156: no imālah before a sākin in waṣl only; wafi 45, 47: the sakt between two sūrahs is preferred.
+  cite: [wafi 148, wafi 149, wafi 155, wafi 47, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: hamzatayn_kalimatayn_after_farsh_hamzah
+  status: open
+  category: hamzatayn_kalimatayn_mukhtalif
+  slots: ['19:3:1', '19:7:2']
+  ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi]
+  engine: >-
+    The rule of two hamzahs of different vowels across words reads Ḥafṣ's words, and Ḥafṣ's زَكَرِيَّآ has no hamzah: after the
+    farsh's زَكَرِيَّآءَ 19:2 and يَٰزَكَرِيَّآءُ 19:7 the next word's hamzah (إِذۡ 19:3, إِنَّا 19:7) is read with taḥqīq for
+    these six. KFGQPC prints the eased hamzah at 19:7:2 (اِ۪نَّا, all six). At 21:89:2 the farsh text writes the eased hamzah
+    itself (ا۬ذۡ).
+  page: >-
+    wafi 233: زكرياء with the hamzah in all places for all but Ḥafṣ, Ḥamzah and al-Kisāʾī; wafi 95-96: Nāfiʿ, Ibn Kathīr and Abū
+    ʿAmr change the second of two hamzahs of different vowels across words (a maftūḥah or maḍmūmah before a maksūrah: eased, or a
+    wāw after ḍamm for most).
+  cite: [wafi 233, wafi 95, wafi 96, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    19:7:1 has a farsh place since the KFGQPC triage of 2026-12-06 (FORMS) and no text yet; the Durrah's ruwāt not checked.
+
+- id: iltiqa_sakinayn_before_farsh_wasl
+  status: open
+  category: iltiqa_sakinayn
+  slots: ['18:95:12', '20:77:5', '26:52:4']
+  ruwat: [shuba, qalun, warsh, bazzi, qunbul, ibn_wardan, ibn_jammaz]
+  engine: >-
+    Where the farsh turns the next word's hamzat qaṭʿ into a hamzat waṣl, the sākin before it keeps its sukūn: أَنۡ before ٱسۡرِ
+    20:77 and 26:52 (Nāfiʿ, Ibn Kathīr; k1164) stays أَنۡ, and Shuʿbah's رَدۡمًا before ٱءۡتُونِي 18:96 (k1088) keeps its fatḥ
+    tanwīn. KFGQPC's Qālūn, Warsh, al-Bazzī and Qunbul print أَنِ.
+  page: >-
+    wafi 292: Nāfiʿ and Ibn Kathīr read أن اسر (Ṭāhā, al-Shuʿarāʾ) with the hamzat waṣl and the nūn of أن with kasr in waṣl; wafi
+    315: Shuʿbah reads ردما ائتوني with a sākin hamzah and the tanwīn of ردما with kasr for the two sākins, in waṣl.
+  cite: [wafi 292, wafi 315, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    k1088's note says the kasr. Abū Jaʿfar's two ruwāt read the waṣl at 20:77 with Nāfiʿ (the farsh place), not checked on idah.
+
+- id: idgham_saghir_akhadhtuha_unpinned
+  status: open
+  category: idgham_saghir
+  slots: ['22:48:9']
+  ruwat: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  engine: >-
+    أَخَذۡتُهَا 22:48 (the pronoun's tāʾ after a sākin dhāl) is not among the 17 places pipeline/anchor.py pins for the أخذت /
+    اتخذت entry, so no idghām is read there. KFGQPC's Qālūn, Warsh, al-Dūrī, al-Sūsī and Shuʿbah print أَخَذتُّهَا.
+  page: >-
+    wafi 137: Ḥafṣ and Ibn Kathīr read the dhāl before the tāʾ with iẓhār in اتخذتم and أخذتم however they come, a singular
+    pronoun included (its examples فأخذتهم، ثم أخذت); the rest merge.
+  cite: [wafi 137, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The Durrah's readers (idah 131-132 in the table's note: Abū Jaʿfar, Rawḥ, Khalaf idghām, Ruways iẓhār) not re-read. Other
+    pronoun forms of أخذ / اتخذ in 18-114 not searched.
+
+- id: ya_idafa_maiya_shuara_misplaced
+  status: open
+  category: ya_idafa
+  slots: ['26:62:4']
+  ruwat: [warsh]
+  engine: >-
+    The listed entry «ومن معي من المؤمنين» (Warsh and Ḥafṣ opened) is placed at 26:62:4 as well as 26:118:7, so Warsh opens the
+    yāʾ of مَعِيَ in إن معي ربي سيهدين 26:62. KFGQPC's Warsh prints it sākin.
+  page: >-
+    wafi 192: Ḥafṣ alone opens معي in its eight places, the first place of al-Shuʿarāʾ (إن معي ربي سيهدين) among them; Warsh opens
+    with Ḥafṣ only the second place of al-Shuʿarāʾ (ونجني ومن معي من المؤمنين).
+  cite: [wafi 192, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: ya_idafa_ya_ibadi_no_letter
+  status: open
+  category: ya_idafa
+  slots: ['43:68:1']
+  ruwat: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ruways]
+  engine: >-
+    The listed entry «يا عبادي لا خوف» is placed at 43:68:1, but Ḥafṣ's يَٰعِبَادِ has no yāʾ for the rule to act on, so no rāwī
+    gets one: the engine reads يَٰعِبَادِ for all. The entry also names only Shuʿbah (opened) and the Durrah's Rawḥ, Isḥāq, Idrīs
+    (dropped). KFGQPC prints Shuʿbah's يَٰعِبَادِيَ and the yāʾ for Qālūn, Warsh, al-Dūrī, al-Sūsī.
+  page: >-
+    wafi 192: Shuʿbah opens the yāʾ of يا عبادي لا خوف عليكم (al-Zukhruf) in waṣl and stills it at a stop; Ḥafṣ, Ḥamzah, al-Kisāʾī
+    and Ibn Kathīr drop it in both states; Nāfiʿ, Abū ʿAmr and Ibn ʿĀmir keep it sākin in both.
+  cite: [wafi 192, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    Ruways keeps it sākin per the table's note (idah 164, 168, not re-read).
+
+- id: ya_zaida_places_not_applied
+  status: open
+  category: ya_zaida
+  slots: ['27:36:8', '54:8:3']
+  ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+  engine: >-
+    Both places are in their entries' `places` (pipeline/anchor.py PINS: «فما آتاني الله» 27:36:8, «الداع» 54:8:3), but the engine
+    reads no ya_zaida rule at either: at ءَاتَىٰنِۦَ 27:36 every rāwī keeps Ḥafṣ's opened yāʾ (KFGQPC's al-Bazzī, Qunbul and
+    Shuʿbah drop it), and at ٱلدَّاعِ 54:8 no one gets the yāʾ (KFGQPC prints it for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī, al-
+    Sūsī). The entry of يوم يدع الداع applies at 54:6:5.
+  page: >-
+    wafi 195: فما آتاني الله (al-Naml): Nāfiʿ, Abū ʿAmr and Ḥafṣ keep the yāʾ opened in waṣl; Ibn Kathīr, Ibn ʿĀmir, Shuʿbah,
+    Ḥamzah and al-Kisāʾī drop it in both states. wafi 194: Nāfiʿ, Ibn Kathīr and Abū ʿAmr keep the yāʾ of مهطعين إلى الداع (al-
+    Qamar).
+  cite: [wafi 194, wafi 195, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The cause in the engine is not traced; idgham_saghir_yasin_nun_not_applied shows the same symptom (a placed listed entry with
+    no rule).
+
+- id: idgham_saghir_yasin_nun_not_applied
+  status: open
+  category: idgham_saghir
+  slots: ['36:1:1', '36:2:1', '68:1:1', '68:1:2']
+  ruwat: [warsh, hisham, ibn_dhakwan, shuba, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+  engine: >-
+    The listed entries «يس والقرآن الحكيم» and «ن والقلم» are placed (36:1:1, 36:2:1, 68:1:1, 68:1:2) but the engine reads no
+    idghām rule there: every rāwī has the nūn with iẓhār. KFGQPC's Warsh prints نُّٓ at 68:1 and no idghām sign at 36:1-2.
+  page: >-
+    wafi 136-137: Ḥafṣ, Ḥamzah, Ibn Kathīr, Abū ʿAmr and Qālūn show the nūn of يس before the wāw of والقرآن and of ن before the
+    wāw of والقلم; Warsh merges in يس without khulf and has both in ن; the rest merge.
+  cite: [wafi 136, wafi 137, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The Durrah's readers as the table has them (not re-read). Same symptom as ya_zaida_places_not_applied.
+
+- id: idgham_kabir_ya_zaida_between
+  status: open
+  category: idgham_kabir
+  slots: ['18:24:12']
+  ruwat: [susi]
+  engine: >-
+    al-Sūsī: يَهۡدِيَنِ before رَبِّي 18:24 gets both the yāʾ zāʾidah kept in waṣl and the idghām kabīr of the nūn into the rāʾ,
+    which drops the nūn's kasrah: يَهۡدِيَنۦ. KFGQPC's al-Sūsī prints يَهۡدِيَنِۦ (no idghām).
+  page: >-
+    wafi 194: Abū ʿAmr keeps the yāʾ of أن يهدين (al-Kahf) in waṣl, so in waṣl the nūn meets the yāʾ, not the rāʾ. No page read
+    says in so many words that a kept yāʾ zāʾidah stops the idghām kabīr.
+  cite: [wafi 194, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: hamzatayn_aajami_idkhal
+  status: open
+  category: hamzatayn
+  slots: ['41:44:9']
+  ruwat: [qalun, duri_abuamr, susi]
+  engine: >-
+    The listed entry «أعجمي» gives Qālūn, al-Dūrī and al-Sūsī tas-hīl of the second hamzah with no idkhāl (ءَا۬عۡجَمِيّٞ).
+    KFGQPC's three print the idkhāl alif (ءَٰا۬عۡجَمِيّٞ).
+  page: >-
+    wafi 85: Shuʿbah, Ḥamzah and al-Kisāʾī read أعجمي (Fuṣṣilat) with two hamzahs, Hishām drops the first, the rest ease the
+    second; it says nothing of an alif between. wafi 89: Abū ʿAmr, Qālūn and Hishām put an alif between two hamzahs of a word
+    before the second maftūḥah or maksūrah. Whether wafi 89's idkhāl reaches أعجمي is for the ruling.
+  cite: [wafi 85, wafi 89, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: naql_ada_ula_partial
+  status: open
+  category: naql
+  slots: ['53:50:3', '53:50:4']
+  ruwat: [qalun, warsh, duri_abuamr, susi]
+  engine: >-
+    The listed entry «عاداً الأولى» gives the naql (ٱلُاولَىٰ), but not the tanwīn of عَادًا merged into the lām, nor Qālūn's
+    sākin hamzah in place of the wāw. KFGQPC prints the merge (اَ۬لُّاولىٰ) for the four and Qālūn's اَ۬لُّاؤْلَىٰ.
+  page: >-
+    wafi 107-108: Nāfiʿ and Abū ʿAmr read عادا الأولى with the naql to the lām and the tanwīn merged into it in waṣl; Qālūn reads,
+    with the naql, a sākin hamzah in place of the wāw (in waṣl and when starting with the naql).
+  cite: [wafi 107, wafi 108, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The table's own `why` says the idghām of the tanwīn; the transform does not write it.
+
+- id: hamzah_idgham_saffat_dhariyat
+  status: open
+  category: idgham_kabir
+  slots: ['37:1:1', '37:1:2', '37:2:1', '37:2:2', '37:3:1', '37:3:2', '51:1:1', '51:1:2', '77:5:1', '77:5:2', '100:3:1', '100:3:2']
+  ruwat: [khalaf_an_hamzah, khallad]
+  engine: >-
+    Ḥamzah's two ruwāt read the tāʾ of وَٱلصَّٰٓفَّٰتِ، فَٱلزَّٰجِرَٰتِ، فَٱلتَّٰلِيَٰتِ 37:1-3 and وَٱلذَّٰرِيَٰتِ 51:1 with
+    iẓhār (idgham_kabir: izhar, the only wajh), and Khallād has no idghām wajh at فَٱلۡمُلۡقِيَٰتِ 77:5 and فَٱلۡمُغِيرَٰتِ 100:3.
+  page: >-
+    wafi 350: Ḥamzah merges the tāʾ into the next letter in والصافات صفا، فالزاجرات زجرا، فالتاليات ذكرا and والذاريات ذروا, a
+    full idghām with no rawm and with ishbāʿ of the madd; Khallād has a khulf (idghām and iẓhār) in فالملقيات ذكرا and فالمغيرات
+    صبحا, Khalaf iẓhār only.
+  cite: [wafi 350]
+  found: "batch 18-114, 2026-12-06"
+  note: >-
+    The Durrah's Khalaf (ishaq, idris) not checked.
+
+- id: silah_mim_hamza_next_word_farsh
+  status: open
+  category: silah_mim_hamza
+  slots: ['40:26:12']
+  ruwat: [warsh]
+  engine: >-
+    Warsh's ṣilah of mīm al-jamʿ before a hamzat qaṭʿ is decided on Ḥafṣ's next word: دِينَكُمۡ أَوۡ 40:26 gives him دِينَكُمُۥٓ,
+    though for him the next word is the farsh's وَ (وَأَن, no hamzah; RASM 40:26:13), so the mīm is before a mutaḥarrik with no
+    hamzah and stays sākin (KFGQPC's Warsh دِينَكُمْ).
+  page: >-
+    wafi 52: the ṣilah for Warsh only before a hamzat qaṭʿ; wafi 354: Nāfiʿ, Ibn Kathīr, Abū ʿAmr and Ibn ʿĀmir read وأن (the
+    hamzah dropped, the wāw with fatḥ), so Warsh's mīm meets a wāw here.
+  cite: [wafi 52, wafi 354, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: hamz_mufrad_yaltakum_added_hamzah
+  status: open
+  category: hamz_mufrad
+  slots: ['49:14:20']
+  ruwat: [duri_abuamr, susi]
+  engine: >-
+    data/usul/hamz_mufrad.yaml lists يلتكم at 49:14:20 (the added hamzah: al-Dūrī taḥqīq, al-Sūsī ibdāl to alif, the others none),
+    but Ḥafṣ's word has no hamzah for the rule to act on, so the engine reads يَلِتۡكُم for both (KFGQPC: al-Dūrī يَـٔۡلِتۡكُم,
+    al-Sūsī يَٰلِتۡكُم).
+  page: >-
+    wafi 102: Abū ʿAmr reads يلتكم (al-Ḥujurāt) with an added sākin hamzah after the yāʾ; al-Dūrī with taḥqīq, al-Sūsī with ibdāl.
+    A farsh place giving the two the hamzah's letter would give the engine something to act on; the listed entry then decides its
+    treatment.
+  cite: [wafi 102, wafi 103, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: imala_raa_ya_spelling_najm
+  status: open
+  category: imala
+  slots: ['53:11:5', '53:18:2']
+  ruwat: [warsh, duri_abuamr, susi, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+  engine: >-
+    رَأَىٰ spelt with a yāʾ (مَا رَأَىٰٓ 53:11, لَقَدۡ رَأَىٰ 53:18) is not taken for the table's case of رأى before a moving
+    letter; the engine gives imala_ras_ay (53:11, verse end) or imala_ya_ra (53:18): Shuʿbah and Ibn Dhakwān fatḥ, Warsh and Abū
+    ʿAmr taqlīl of the last alif only, Ḥamzah's and al-Kisāʾī's ruwāt imālah of the last alif only (KFGQPC's Shuʿbah رٜأٜىٰ; its
+    Warsh ر۪أ۪ىٰ, the rāʾ and the hamzah).
+  page: >-
+    wafi 260: before a moving letter Ibn Dhakwān, Shuʿbah, Ḥamzah and al-Kisāʾī tilt the rāʾ and the hamzah of رأى wherever it
+    comes, Abū ʿAmr the hamzah only (al-Sūsī's khulf in the rāʾ off the ṭarīq). Both places are followed by a moving letter (53:12
+    أَفَتُمَٰرُونَهُۥ, 53:18 مِنۡ). How the verse-end rule of 53:11 combines with this is for the ruling.
+  cite: [wafi 260, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: ibdal_sakin_luluu_56_23_unplaced
+  status: open
+  category: ibdal_sakin
+  slots: ['56:23:2']
+  ruwat: [shuba]
+  engine: >-
+    data/usul/ibdal_sakin.yaml's لؤلؤ entry (Shuʿbah ibdāl, anchor all) is placed at 22:23, 35:33, 52:24, 55:22, 76:19 but not at
+    ٱللُّؤۡلُوِٕ 56:23:2 (the second hamzah spelt on a kasrah seat), so the engine keeps the hamzah (KFGQPC ٱللُّولُوِٕ).
+  page: >-
+    wafi 102: Shuʿbah changes the first hamzah of لؤلؤ, indefinite or definite (ويخرج منهما اللؤلؤ its example): every occurrence.
+  cite: [wafi 102, KFGQPC]
+  found: "batch 18-114, 2026-12-06"
+
+- id: madd_lazim_silah_bazzi_tashdid
+  status: open
+  category: madd_lazim
+  slots: ['80:10:2']
+  ruwat: [bazzi]
+  engine: >-
+    عَنۡهُ before al-Bazzī's تَّلَهَّىٰ (farsh, k2375): the engine gives the hāʾ its ṣilah (عَنۡهُۥ) but no madd lāzim on it
+    before the shaddah, as it does on an alif (وَلَا تَّيَمَّمُواْ 2:267); KFGQPC's al-Bazzī عَنۡهُۥٓ.
+  page: >-
+    wafi 226: where a madd letter comes before al-Bazzī's doubled tāʾ it is kept and lengthened six ḥarakāt, عنه تلهى named among
+    them (the hāʾ's ṣilah kept and lengthened).
+  cite: [wafi 225, wafi 226, KFGQPC]
+  found: "batch 18-114, 2026-12-06"

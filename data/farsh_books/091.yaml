@@ -1,0 +1,18 @@
+# Farsh of surah 91 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['91:15:1']
+  words: وَلَا
+  where: here
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالفاء
+    cite: wafi 380
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz]
+  - readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالواو
+    cite: wafi 380
+    book: wafi
+    as_asl: [ruways, rawh, ishaq, idris]
+    base: true

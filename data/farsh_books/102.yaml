@@ -1,0 +1,17 @@
+# Farsh of surah 102 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['102:6:1']
+  words: لَتَرَوُنَّ
+  where: here
+  options:
+  - readers: [hisham, ibn_dhakwan, abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم التاء
+    cite: wafi 381
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح التاء
+    cite: wafi 381
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true

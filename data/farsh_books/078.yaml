@@ -1,0 +1,136 @@
+# Farsh of surah 78 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['78:19:1']
+  words: وَفُتِحَتِ
+  where: listed
+  options:
+  - readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتخفيف التاء
+    cite: wafi 354
+    book: wafi
+    as_asl: [ishaq, idris]
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بتشديد التاء
+    cite: wafi 354
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh]
+- place: ['78:23:1']
+  words: لَّٰبِثِينَ
+  where: here
+  options:
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بالقصر أي حذف الألف بعد اللام
+    cite: wafi 377
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai]
+    khulf: []
+    reading: بالمد أي إثبات الألف بعد اللام
+    cite: wafi 377
+    book: wafi
+    base: true
+  - readers: [rawh]
+    khulf: []
+    reading: بالقصر (حذف الألف بعد اللام)
+    cite: idah 386
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالمد (إثبات الألف)
+    cite: idah 386
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, ruways]
+    khulf: []
+    reading: بالمد من الوفاق كخلف
+    cite: idah 386
+    book: idah
+- place: ['78:25:3']
+  words: وَغَسَّاقٗا
+  where: listed
+  options:
+  - readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتشديد السين
+    cite: wafi 352
+    book: wafi
+    as_asl: [ishaq, idris]
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بتخفيف السين
+    cite: wafi 352
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh]
+- place: ['78:35:6']
+  words: كِذَّٰبٗا
+  where: here
+  options:
+  - readers: [abul_harith, duri_kisai]
+    khulf: []
+    reading: بتخفيف الذال
+    cite: wafi 377
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بتشديد الذال
+    cite: wafi 377
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['78:37:1']
+  words: رَّبِّ
+  where: here
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بخفض الباء
+    cite: wafi 377
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi]
+    khulf: []
+    reading: برفع الباء
+    cite: wafi 377
+    book: wafi
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالخفض
+    cite: idah 386
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالخفض من الوفاق
+    cite: idah 386
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالرفع من الوفاق
+    cite: idah 386
+    book: idah
+- place: ['78:37:6']
+  words: ٱلرَّحۡمَٰنِۖ
+  where: here
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بخفض النون
+    cite: wafi 377
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: برفع النون
+    cite: wafi 377
+    book: wafi
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالخفض
+    cite: idah 386
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بالرفع من الوفاق
+    cite: idah 386
+    book: idah

@@ -1,0 +1,46 @@
+# Farsh of surah 106 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['106:1:1']
+  words: لِإِيلَٰفِ
+  where: here
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء ساكنة بعد الهمزة
+    cite: wafi 381
+    book: wafi
+    base: true
+  - readers: [hisham, ibn_dhakwan]
+    khulf: []
+    reading: بحذف الياء بعد الهمزة
+    cite: wafi 381
+    book: wafi
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بياء ساكنة بعد اللام من غير همز قبلها
+    cite: idah 393
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالهمز
+    cite: idah 393
+    book: idah
+- place: ['106:2:1']
+  words: إِۦلَٰفِهِمۡ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: من غير ياء بعد الهمزة
+    cite: idah 393
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالهمز
+    cite: idah 393
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 393
+    from: implied
+    base: true

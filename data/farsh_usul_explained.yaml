@@ -1,0 +1,177 @@
+# Guard-3 findings (pipeline.usul_guard farsh: a farsh text read with the rāwī's uṣūl against Ḥafṣ's word) read on their page and found
+# right: the farsh changes the letters a rule needs, or the rule's loss is the reading. Read by pipeline/usul_guard.explained_farsh:
+# a list of groups (id, slots, ruwat, kind, cite; note says why). A (slot, rāwī, kind) not listed stays open. Started by batch 18-114
+# (2026-12-06), from the KFGQPC triage of sūrahs 18-114.
+- id: zakariyya_hamz_muttasil
+  kind: contradicts
+  slots:
+  - '19:2:5'
+  - 21:89:1
+  - '19:7:1'
+  ruwat:
+  - qalun
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  - ibn_wardan
+  - ibn_jammaz
+  - ruways
+  - rawh
+  cite:
+  - wafi 233
+  - wafi 73
+  - wafi 74
+  note: 'زكرياء with the hamzah in all its places (wafi 233): the madd before the hamzah is in the word, a muttaṣil, which the engine applies
+    to the farsh text; the munfaṣil of Ḥafṣ''s word before the next word''s hamzah is not there, so its qaṣr is rightly lost.
+    19:7:1 is the vocative يَٰزَكَرِيَّآ before إِنَّا, the same (FORMS wafi 233 «في جميع مواضعه»; finish 2026-12-07).'
+- id: susi_warq_iskan_no_idgham
+  kind: contradicts
+  slots:
+  - '18:19:23'
+  ruwat:
+  - susi
+  cite:
+  - wafi 59
+  - wafi 311
+  note: al-Sūsī merges the qāf into the kāf in a word only after a mutaḥarrik letter (wafi 59); Abū ʿAmr reads بورقكم with the rāʾ sākin (wafi
+    311), so no idghām on the farsh word.
+- id: hadhayn_small_ya
+  kind: contradicts
+  slots:
+  - 20:63:3
+  ruwat:
+  - duri_abuamr
+  - susi
+  cite:
+  - wafi 320
+  note: 'هذين with a sākin yāʾ in place of the alif (wafi 320): the small yāʾ with its sukūn is that yāʾ on Ḥafṣ''s skeleton, as KFGQPC''s al-Dūrī
+    and al-Sūsī print it, not a ṣilah.'
+- id: aalihatuna_no_idkhal
+  kind: contradicts
+  slots:
+  - '43:58:2'
+  ruwat:
+  - qalun
+  - duri_abuamr
+  - susi
+  - hisham
+  cite:
+  - wafi 358
+  note: 'ءَأَٰلِهَتُنَا: wafi 358 allows no idkhāl between the two hamzahs here for any reader, so the idkhāl the hamzatayn rule gives Qālūn,
+    Abū ʿAmr and Hishām on Ḥafṣ''s word is rightly lost.'
+- id: farsh_small_waw_akun
+  kind: contradicts
+  slots:
+  - '63:10:19'
+  ruwat:
+  - duri_abuamr
+  - susi
+  cite:
+  - wafi 370
+  note: 'Abū ʿAmr''s وأكون (wafi 370: a wāw after the kāf): the small wāw is the farsh''s own wāw written on Ḥafṣ''s rasm, not a ṣilah.'
+- id: farsh_small_waw_uqqitat
+  kind: contradicts
+  slots:
+  - '77:11:3'
+  ruwat:
+  - duri_abuamr
+  - susi
+  - ibn_wardan
+  - ibn_jammaz
+  cite:
+  - wafi 376
+  - idah 385
+  note: 'وقتت: the wāw in place of the hamzah (wafi 376, idah 385) is written as a small wāw on Ḥafṣ''s rasm (as KFGQPC''s al-Dūrī), the farsh''s
+    letter, not a ṣilah.'
+- id: yajuj_ibdal_masked
+  kind: masked
+  slots:
+  - 18:94:5
+  - 18:94:6
+  - 21:96:4
+  - 21:96:5
+  ruwat:
+  - warsh
+  - susi
+  - ibn_wardan
+  - ibn_jammaz
+  - ruways
+  - rawh
+  cite:
+  - wafi 315
+  - wafi 99
+  - idah 102
+  note: 'ياجوج وماجوج without the hamzah for all but ʿĀṣim (wafi 315); these ruwāt''s ibdāl of the sākin hamzah gives the same on Ḥafṣ''s word
+    (wafi 99: Warsh''s fāʾ al-kalimah, al-Sūsī''s every sākin hamzah; idah 102: Abū Jaʿfar''s every one, Yaʿqūb''s in these two words).'
+- id: dakka_no_muttasil
+  kind: feature_changed
+  slots:
+  - 18:98:11
+  ruwat:
+  - qalun
+  - warsh
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  - hisham
+  - ibn_dhakwan
+  - ibn_wardan
+  - ibn_jammaz
+  - ruways
+  - rawh
+  cite:
+  - wafi 274
+  note: 'دكا with tanwīn and no alif or hamzah (wafi 274, al-Kahf and al-Aʿrāf): no hamzah, so no muttaṣil.'
+- id: kabir_no_hamzah
+  kind: feature_changed
+  slots:
+  - '42:37:3'
+  - '53:32:3'
+  ruwat:
+  - khalaf_an_hamzah
+  - khallad
+  - abul_harith
+  - duri_kisai
+  - ishaq
+  - idris
+  cite:
+  - wafi 357
+  note: 'كبير for Ḥamzah and al-Kisāʾī here and in al-Najm (wafi 357; Khalaf with them): no alif and no hamzah, so no muttaṣil.'
+- id: qala_no_sakt_mafsul
+  kind: feature_changed
+  slots:
+  - '72:20:1'
+  ruwat:
+  - qalun
+  - warsh
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  - hisham
+  - ibn_dhakwan
+  - abul_harith
+  - duri_kisai
+  - ruways
+  - rawh
+  - ishaq
+  - idris
+  cite:
+  - wafi 374
+  - idah 380
+  note: 'قال for those not reading قل (wafi 374, idah 380): the lām moves, so there is no sākin before the hamzah for a sakt.'
+- id: al_suu_damm_madd
+  kind: feature_changed
+  slots:
+  - '48:6:12'
+  ruwat:
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  cite:
+  - wafi 283
+  note: 'السوء with ḍamm of the sīn (wafi 283): the wāw becomes a madd letter, so the līn rule goes and the muttaṣil takes its place (text k2031,
+    as k674 at 9:98).'

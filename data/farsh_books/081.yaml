@@ -1,0 +1,153 @@
+# Farsh of surah 81 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['81:6:3']
+  words: سُجِّرَتۡ
+  where: here
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, ruways, rawh]
+    khulf: []
+    reading: بتخفيف الجيم
+    cite: wafi 378
+    book: wafi
+    as_asl: [ruways, rawh]
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بتشديد الجيم
+    cite: wafi 378
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+- place: ['81:9:3']
+  words: قُتِلَتۡ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد التاء المكسورة
+    cite: idah 387
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالتخفيف من الوفاق
+    cite: idah 387
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 387
+    from: implied
+    base: true
+- place: ['81:10:3']
+  words: نُشِرَتۡ
+  where: here
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتشديد الشين
+    cite: wafi 378
+    book: wafi
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بتخفيف الشين
+    cite: wafi 378
+    book: wafi
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بتخفيف الشين
+    cite: idah 388
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتخفيف الشين من الوفاق
+    cite: idah 388
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالتشديد من الوفاق
+    cite: idah 388
+    book: idah
+- place: ['81:12:3']
+  words: سُعِّرَتۡ
+  where: here
+  options:
+  - readers: [qalun, warsh, ibn_dhakwan, hafs]
+    khulf: []
+    reading: بتشديد العين
+    cite: wafi 378
+    book: wafi
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتخفيف العين
+    cite: wafi 378
+    book: wafi
+  - readers: [ruways]
+    khulf: []
+    reading: بتشديد العين
+    cite: idah 387
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد العين من الوفاق
+    cite: idah 387
+    book: idah
+  - readers: [rawh, ishaq, idris]
+    khulf: []
+    reading: بالتخفيف من الوفاق
+    cite: idah 387
+    book: idah
+- place: ['81:24:2', '81:25:2', '81:27:2']
+  words: هُوَ هُوَ هُوَ
+  where: all
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz]
+    implied: [qalun, duri_abuamr, susi, abul_harith, duri_kisai]
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+    book: idah
+    recurs: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+    book: idah
+    recurs: true
+- place: ['81:24:5']
+  words: بِضَنِينٖ
+  where: here
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بالظاء
+    cite: wafi 378
+    book: wafi
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بالضاد
+    cite: wafi 378
+    book: wafi
+    base: true
+  - readers: [rawh]
+    khulf: []
+    reading: بالضاد في مكان الظاء
+    cite: idah 388
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بالضاد من الوفاق
+    cite: idah 388
+    book: idah
+  - readers: [ruways]
+    khulf: []
+    reading: بالظاء من الوفاق
+    cite: idah 388
+    book: idah

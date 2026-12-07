@@ -1,0 +1,217 @@
+# Farsh of surah 50 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['50:1:2', '50:45:10']
+  words: وَٱلۡقُرۡءَانِ بِٱلۡقُرۡءَانِ
+  where: all
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['50:3:2']
+  words: مِتۡنَا
+  where: all
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba]
+    khulf: []
+    reading: بضم الميم
+    cite: wafi 239
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بكسر الميم
+    cite: wafi 239
+    book: wafi
+    recurs: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بضم الميم
+    cite: idah 227
+    book: idah
+    recurs: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بكسر الميم
+    cite: idah 227
+    book: idah
+    recurs: true
+  - readers: [hafs]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: wafi 239
+    from: implied
+    base: true
+- place: ['50:11:6']
+  words: مَّيۡتٗاۚ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد الياء
+    cite: idah 204
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد الياء
+    cite: idah 205
+    book: idah
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالتخفيف
+    cite: idah 205
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 204
+    from: implied
+    base: true
+- place: ['50:30:2']
+  words: نَقُولُ
+  where: here
+  options:
+  - readers: [qalun, warsh, shuba]
+    khulf: []
+    reading: بالياء
+    cite: wafi 363
+    book: wafi
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بالنون
+    cite: wafi 363
+    book: wafi
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالنون
+    cite: idah 366
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالنون من الوفاق
+    cite: idah 366
+    book: idah
+- place: ['50:32:3']
+  words: تُوعَدُونَ
+  where: here
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بياء الغيب
+    cite: wafi 352
+    book: wafi
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بتاء الخطاب
+    cite: wafi 352
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['50:37:12']
+  words: وَهُوَ
+  where: all
+  options:
+  - readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام
+    cite: wafi 201
+    book: wafi
+    recurs: true
+  - readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    book: wafi
+    recurs: true
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: إسكان الهاء بعد الواو والفاء واللام
+    cite: idah 192
+    book: idah
+    recurs: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+    book: idah
+    recurs: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+    book: idah
+    recurs: true
+- place: ['50:40:4']
+  words: وَأَدۡبَٰرَ
+  where: here
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بكسر الهمزة
+    cite: wafi 363
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
+  - readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai, ruways, rawh]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: wafi 363
+    book: wafi
+    as_asl: [ruways, rawh]
+    base: true
+- place: ['50:41:3']
+  words: يُنَادِ
+  where: here
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: [bazzi, qunbul]
+    reading: بإثبات الياء وقفاً
+    cite: wafi 363
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [bazzi, qunbul]
+    reading: بحذف الياء وقفاً
+    cite: wafi 363
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['50:44:2']
+  words: تَشَقَّقُ
+  where: listed
+  options:
+  - readers: [duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتخفيف الشين
+    cite: wafi 331
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan]
+    khulf: []
+    reading: بتشديد الشين
+    cite: wafi 331
+    book: wafi
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بتشديد الشين
+    cite: idah 324
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتشديد الشين وفاقا لأصله
+    cite: idah 324
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بتخفيف الشين
+    cite: idah 324
+    book: idah

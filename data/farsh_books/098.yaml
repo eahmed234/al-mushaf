@@ -1,0 +1,41 @@
+# Farsh of surah 98 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['98:6:16']
+  words: ٱلۡبَرِيَّةِ
+  where: here
+  options:
+  - readers: [qalun, warsh, ibn_dhakwan]
+    khulf: []
+    reading: بهمزة مفتوحة بعد الياء الساكنة
+    cite: wafi 381
+    book: wafi
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء مشددة مفتوحة بعد الراء
+    cite: wafi 381
+    book: wafi
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بياء مشددة مفتوحة بعد الراء
+    cite: idah 393
+    book: idah
+- place: ['98:7:9']
+  words: ٱلۡبَرِيَّةِ
+  where: here
+  options:
+  - readers: [qalun, warsh, ibn_dhakwan]
+    khulf: []
+    reading: بهمزة مفتوحة بعد الياء الساكنة
+    cite: wafi 381
+    book: wafi
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء مشددة مفتوحة بعد الراء
+    cite: wafi 381
+    book: wafi
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بياء مشددة مفتوحة بعد الراء
+    cite: idah 393
+    book: idah

@@ -1,0 +1,249 @@
+# Farsh of surah 72 from al-Wāfī (all extracted pages) and al-Īḍāḥ (all extracted pages): pipeline/farsh_books.py
+- place: ['72:1:12']
+  words: قُرۡءَانًا
+  where: all
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+    book: wafi
+    recurs: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    book: wafi
+    recurs: true
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['72:3:1', '72:4:1', '72:6:1']
+  words: وَأَنَّهُۥ وَأَنَّهُۥ وَأَنَّهُۥ
+  where: listed
+  options:
+  - readers: [hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: wafi 373
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba]
+    khulf: []
+    reading: بكسر الهمزة
+    cite: wafi 373
+    book: wafi
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالفتح
+    cite: idah 379
+    book: idah
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالكسر
+    cite: idah 379
+    book: idah
+- place: ['72:3:1']
+  words: وَأَنَّهُۥ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: idah 379
+    book: idah
+- place: ['72:4:1']
+  words: وَأَنَّهُۥ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: idah 379
+    book: idah
+- place: ['72:5:1', '72:7:1', '72:8:1', '72:9:1', '72:10:1', '72:11:1', '72:12:1', '72:13:1', '72:14:1']
+  words: وَأَنَّا وَأَنَّهُمۡ وَأَنَّا وَأَنَّا وَأَنَّا وَأَنَّا
+  where: listed
+  options:
+  - readers: [hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: wafi 373
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بكسر الهمزة
+    cite: wafi 373
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz]
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالفتح
+    cite: idah 379
+    book: idah
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالكسر
+    cite: idah 379
+    book: idah
+- place: ['72:5:5']
+  words: تَقُولَ
+  where: here
+  options:
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بفتح القاف والواو مع تشديدها
+    cite: idah 380
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: (تقول) كالجماعة
+    cite: idah 380
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 380
+    from: implied
+    base: true
+- place: ['72:6:1']
+  words: وَأَنَّهُۥ
+  where: here
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: idah 379
+    book: idah
+- place: ['72:17:8']
+  words: يَسۡلُكۡهُ
+  where: here
+  options:
+  - readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء
+    cite: wafi 374
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan]
+    khulf: []
+    reading: بنون في مكان الياء
+    cite: wafi 374
+    book: wafi
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالياء التحتية
+    cite: idah 221
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالياء
+    cite: idah 221
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالنون
+    cite: idah 221
+    book: idah
+- place: ['72:18:1']
+  words: وَأَنَّ
+  where: here
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: wafi 373
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['72:19:1']
+  words: وَأَنَّهُۥ
+  where: here
+  options:
+  - readers: [qalun, warsh, shuba]
+    khulf: []
+    reading: بكسر الهمزة
+    cite: wafi 373
+    book: wafi
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: wafi 373
+    book: wafi
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الهمزة
+    cite: idah 379
+    book: idah
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالفتح
+    cite: idah 379
+    book: idah
+- place: ['72:19:10']
+  words: لِبَدٗا
+  where: here
+  options:
+  - readers: [hisham]
+    khulf: [hisham]
+    reading: بضم اللام
+    cite: wafi 374
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [hisham]
+    reading: بكسر اللام
+    cite: wafi 374
+    book: wafi
+    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+- place: ['72:20:1']
+  words: قُلۡ
+  where: here
+  options:
+  - readers: [shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: قل بصيغة الأمر
+    cite: wafi 374
+    book: wafi
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, abul_harith, duri_kisai]
+    khulf: []
+    reading: قال بصيغة الماضي
+    cite: wafi 374
+    book: wafi
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: قل بصيغة الأمر
+    cite: idah 380
+    book: idah
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: قال بصيغة الماضي
+    cite: idah 380
+    book: idah
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: قال بصيغة الماضي من الوفاق كخلف
+    cite: idah 380
+    book: idah
+- place: ['72:28:1']
+  words: لِّيَعۡلَمَ
+  where: here
+  options:
+  - readers: [ruways]
+    khulf: []
+    reading: بضم الياء
+    cite: idah 380
+    book: idah
+  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الياء
+    cite: idah 380
+    book: idah
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 380
+    from: implied
+    base: true

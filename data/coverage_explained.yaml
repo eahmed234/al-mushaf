@@ -1523,3 +1523,379 @@
   at: 308
   n: 3
   reason: 'يذكر in Maryam (19:67): the statement starts at the foot of wafi 308 and its readings are on wafi 309, whose quotes the rows (wafi 308, 309; sūrah 19, pending) carry (batch 5)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 311
+  verse: 46
+  at: null
+  n: null
+  reason: 'the running head of al-Kahf''s chapter over the end of the commentary on Ḥafṣ''s sakt (the poet''s wording explained, no reading); the rows are on wafi 310 (18:1) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 314
+  verse: 23
+  at: null
+  n: null
+  reason: 'verse 23 at the foot of the page; its commentary is at the top of wafi 315, whose rows hold it (18:94 and the al-Anbiyāʾ place, 18:93) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 315
+  verse: 25
+  at: null
+  n: null
+  reason: 'verses 25-28 printed together before their commentary; the rows are in the next unit (p315 v27, 18:95, 18:96) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 315
+  verse: 27
+  at: 315
+  n: 4
+  reason: 'the second place of 18:96 (Ḥamzah, and Shuʿbah with khulf): the statement starts at the foot of wafi 315 and its reading is on wafi 316, whose rows carry it (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 316
+  verse: 47
+  at: 316
+  n: 3
+  reason: 'the kasr of 19:8, 19:69, 19:70, 19:72 (Ḥafṣ, Ḥamzah, al-Kisāʾī): the statement starts at the foot of wafi 316 and its places and readers are on wafi 317, whose rows carry it (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 317
+  verse: 4
+  at: 317
+  n: 3
+  reason: 'Ḥamzah''s takhfīf at 19:25 stated, then restated with the vowels in the next sentence, whose row (wafi 317) holds it; Ḥafṣ''s and the others'' rows follow (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 318
+  verse: 11
+  at: null
+  n: null
+  reason: 'the yāʾāt al-iḍāfah of Maryam (their own table, not farsh rows) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 321
+  verse: 11
+  at: null
+  n: null
+  reason: 'verses 11-12 printed before their commentary, which follows verse 13; the rows are in that unit (20:87 onwards) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 322
+  verse: 2
+  at: null
+  n: null
+  reason: 'al-Anbiyāʾ verse 2 at the foot of the page; its commentary is on wafi 323, whose rows hold it (21:45, 27:80, 30:52) (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 323
+  verse: 4
+  at: 323
+  n: 5
+  reason: 'the reading of 21:95 restated in short form after the full statement, whose rows (wafi 323) hold it (triage 18-23)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 308
+  verse: 158
+  at: 308
+  n: 1
+  reason: 'Khalaf''s five places (19:77, 88, 91, 92; 43:81) are listed in this sentence and read in the next one, whose rows (idah 308) carry them (triage 18-23)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 363
+  verse: 10
+  at: null
+  n: null
+  reason: 'verses 10-12 printed in a run; their commentary and rows are in the next unit (the OCR reads v12 as 21: 52:21-37, 53:11, wafi 363-364) (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 364
+  verse: 69
+  at: null
+  n: null
+  reason: 'the heading of al-Raḥmān''s chapter and its verse 1 at the foot of the page; the commentary and rows (55:12) are on p365, under the running chapter title the OCR reads as v19 (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 365
+  verse: 2
+  at: null
+  n: null
+  reason: 'verses 2-5 printed in a run; their commentary and rows are in the next unit (p365 v4: 55:22-74) (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 369
+  verse: 71
+  at: null
+  n: null
+  reason: 'OCR: the running chapter title read as a verse; the rows are in the next unit (p369 v3) (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 369
+  verse: 5
+  at: 369
+  n: 1
+  reason: 'يفصل 60:3: the statement on ʿĀṣim''s fatḥ of the yāʾ is restated by the page''s summary of the four readings, whose rows (wafi 369) hold it (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 369
+  verse: 5
+  at: 369
+  n: 2
+  reason: 'يفصل 60:3: the statement on the Kufans'' kasr of the ṣād is restated by the page''s summary of the four readings, whose rows (wafi 369) hold it (triage 47-67)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 369
+  verse: null
+  at: 369
+  n: 3
+  reason: 'Abū Jaʿfar''s وحور عين 56:22: the statement starts at the foot of idah 369 and its reading is on idah 370, whose rows carry it (triage 47-67)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 369
+  verse: null
+  at: 372
+  n: 16
+  reason: 'the OCR sets the words that open Ruways''s reading of 58:8 on a line of their own; the reading and its rows are the next statement''s (idah 372-373) (triage 47-67)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 369
+  verse: null
+  at: null
+  n: null
+  reason: 'the heading of the chapter from al-Raḥmān to al-Mumtaḥanah and its verses (213-216), printed before their commentary; the rows are in the next unit (idah 369-373) (triage 47-67)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 328
+  verse: 1
+  at: null
+  n: null
+  reason: 'verses printed in a run at the head of al-Nūr''s chapter; their commentary and rows are in the next unit (wafi 328: 24:1, 24:2, 24:6) (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 328
+  verse: 2
+  at: 329
+  n: 9
+  reason: 'درى 24:35: the statement on the dāl is restated by the page''s summary of the three readings, whose rows (wafi 329) hold it (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 331
+  verse: 53
+  at: 331
+  n: 3
+  reason: 'يقتروا 25:67: the statement on the yāʾ is restated by the page''s summary of the three readings, whose rows (wafi 331) hold it (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 337
+  verse: 13
+  at: null
+  n: null
+  reason: 'al-Naml''s yāʾāt al-iḍāfah (their own table) (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 337
+  verse: 2
+  at: 338
+  n: 5
+  reason: 'الرهب 28:32: the statement on the rāʾ is restated by the page''s summary of the three readings, whose rows (wafi 338) hold it (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 338
+  verse: 7
+  at: null
+  n: null
+  reason: 'al-Qaṣaṣ''s yāʾāt al-iḍāfah (their own table) (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 339
+  verse: 2
+  at: 339
+  n: 1
+  reason: 'مودة 29:25: the statement on the tāʾ is restated by the page''s summary of the three readings, whose rows (wafi 339) hold it (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 339
+  verse: 4
+  at: 339
+  n: 2
+  reason: 'يرجعون 29:57: Shuʿbah''s statement starts at the foot of wafi 339 and its reading is on wafi 340, whose rows carry it (a duplicate row on 339 was taken out) (triage 24-33)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 335
+  verse: null
+  at: null
+  n: null
+  reason: 'the heading of the chapter of al-Aḥzāb, Sabaʾ and Fāṭir and its verses (182-186), printed before their commentary; the rows are in the next unit (idah 335-336) (triage 24-33)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 375
+  verse: 2
+  at: null
+  n: null
+  reason: 'verses printed in a run (the OCR numbers the second 2 as well); their commentary and rows are in the next unit (v4, wafi 375-376: سلاسلا 76:4 and قواريرا 76:15-16), triage 68-114'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 378
+  verse: 9
+  at: null
+  n: null
+  reason: 'the verse closes wafi 378; its commentary opens wafi 379 (محفوظ 85:22, المجيد 85:15, قدر 87:3), whose rows (wafi 379) carry it (triage 68-114)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 379
+  verse: 10
+  at: null
+  n: null
+  reason: 'verses 10-12 printed in a run; their commentary and rows are in the unit of v12 (wafi 379: 87:16 to 89:16), triage 68-114'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 381
+  verse: 4
+  at: 381
+  n: 4
+  reason: 'إيلافهم 106:2: the page says all seven read it with the yāʾ (as Ḥafṣ) and remarks on its spelling; an agreement, no farsh (triage 68-114)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 382
+  verse: 76
+  at: null
+  n: null
+  reason: 'Bāb al-Takbīr (wafi 382 on): not a farsh chapter; the farsh ends on wafi 381 (triage 68-114)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 391
+  verse: 231
+  at: null
+  n: null
+  reason: 'verses 231-234 printed in a run; their commentary and rows are in the unit of v234 (idah 391-394: 88:11 to 112:4), triage 68-114'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 395
+  verse: 2
+  at: null
+  n: null
+  reason: 'the Durrah''s closing verses (al-khātimah, idah 395): no readings (triage 68-114)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 349
+  verse: 3
+  at: 349
+  n: 1
+  reason: '36:49 يخصمون: the opening statement names the readers of the fatḥ; the next sentences split it by rāwī and carry the rows (wafi 349, triage 34-46)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 352
+  verse: 3
+  at: null
+  n: null
+  reason: 'the verse is printed at the foot of wafi 352; its commentary and rows (38:58, 38:63) are at the head of wafi 353 (triage 34-46)'
+- book: wafi
+  rows: farsh
+  kind: statement
+  page: 353
+  verse: 2
+  at: 354
+  n: 6
+  reason: 'a summary of 39:64 تأمروني; the readings are the unit''s other rows (wafi 354, triage 34-46)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 355
+  verse: 2
+  at: null
+  n: null
+  reason: 'verses printed in a run; their commentary and rows follow the next verse (wafi 355, triage 34-46)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 361
+  verse: 7
+  at: null
+  n: null
+  reason: 'al-Aḥqāf''s yāʾāt al-iḍāfah, carried by data/usul/ya_idafa.yaml (wafi 361, triage 34-46)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 343
+  verse: 189
+  at: null
+  n: null
+  reason: 'verses 189-192 printed in a run; their commentary and rows are in the unit of v192 (idah 343-347, triage 34-46)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 343
+  verse: 192
+  at: 346
+  n: 9
+  reason: 'Yaʿqūb''s reading as a whole; the next sentence splits it between Ruways and Rawḥ and carries the rows (idah 346, triage 34-46)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 343
+  verse: 192
+  at: 347
+  n: 14
+  reason: 'the end of the 46:33 statement begun on idah 346; its row is on 346 (triage 34-46)'
+- book: idah
+  rows: farsh
+  kind: statement
+  page: 347
+  verse: 193
+  at: 349
+  n: 8
+  reason: 'the tail of the sentence before, not a statement of its own (idah 349, triage 34-46)'
+- book: idah
+  rows: farsh
+  kind: unit
+  page: 363
+  verse: null
+  at: null
+  n: null
+  reason: 'chapter heading (al-Aḥqāf to al-Raḥmān); no readings in it (idah 363, triage 34-46)'
+- book: wafi
+  rows: farsh
+  kind: unit
+  page: 350
+  verse: 61
+  at: null
+  n: null
+  reason: 'al-Ṣāffāt''s chapter head and its verses 1-2: Ḥamzah''s idghām of the tāʾ in 37:1-3, 51:1 (Khallād''s khulf at 77:5, 100:3), an uṣūl reading (idghām), not farsh; the engine''s gap is data/usul_problems.yaml hamzah_idgham_saffat_dhariyat (wafi 350) (finish 2026-12-07)'
