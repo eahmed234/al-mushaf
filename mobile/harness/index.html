@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>al-Mushaf mobile spike</title>
+  <style>
+    :root { color-scheme: light; font: 14px/1.4 system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #f4f2ee; color: #222; }
+    header { padding: 10px 12px; background: #fff; border-bottom: 1px solid #ddd; }
+    header b { font-size: 15px; }
+    #env { color: #666; font-size: 12px; margin-top: 2px; word-break: break-all; }
+    .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+    button { font: inherit; min-height: 40px; padding: 0 12px; border: 1px solid #bbb; border-radius: 8px; background: #fff; }
+    button:disabled { opacity: .5; }
+    #status { padding: 0 12px 6px; font-weight: 600; }
+    #out { margin: 0 12px; padding: 8px; max-height: 32vh; overflow: auto; background: #fff; border: 1px solid #ddd;
+      border-radius: 6px; font: 11px/1.35 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+    .pass { color: #0b6e4f; } .fail { color: #a32020; } .note { color: #8a5a00; }
+    #json { display: block; width: calc(100% - 24px); margin: 8px 12px; height: 70px; font: 11px ui-monospace, Menlo, monospace; }
+    #demo { display: block; width: 100%; height: 70vh; border: 0; border-top: 1px solid #ddd; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>al-Mushaf mobile spike</b>
+    <div id="env"></div>
+  </header>
+  <div class="bar">
+    <button data-run="all">Run all (a-d)</button>
+    <button data-run="a">a. Engine</button>
+    <button data-run="b">b. Page turns</button>
+    <button data-run="c">c. Long run</button>
+    <button data-run="d">d. Download</button>
+    <button id="export">Export JSON</button>
+    <button id="full">Demo full screen</button>
+  </div>
+  <div id="status">Ready.</div>
+  <pre id="out"></pre>
+  <textarea id="json" readonly placeholder="The results as JSON appear here after a run (also in the Xcode console, line starting SPIKE_RESULT)."></textarea>
+  <iframe id="demo" title="the demo"></iframe>
+  <!-- capacitor.js: @capacitor/core's own browser build, copied here by the mirror step (registerPlugin, CapacitorHttp) -->
+  <script src="capacitor.js"></script>
+  <script src="harness.js"></script>
+</body>
+</html>
