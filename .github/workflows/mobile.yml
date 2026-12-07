@@ -27,7 +27,8 @@ jobs:
       - run: npm test
 
   ios-simulator:
-    runs-on: macos-latest
+    # GitHub's image with Xcode 27 (macos-latest has Xcode 26, too old for Capacitor 9)
+    runs-on: xcode-27
     timeout-minutes: 45
     defaults:
       run:
