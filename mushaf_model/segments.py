@@ -1,0 +1,115 @@
+"""The segment of the uṣūl model (docs/usul-model.md §5.1): one written letter of a word, with the rasm letter it
+stands on, the sound it carries and the ḍabṭ a reading has applied to it.
+
+A word is a list of `Seg`. `decode.decode` makes it from text, `write.write` makes text from it; nothing else knows
+which code point draws which state. The inventory below is what the Ḥafṣ spine and the twenty ruwāt's default
+readings (`Mushaf.read`) actually contain, found by surveying them (2026-12-07), not a list of every mark Unicode
+has: an unknown code point is an error (`decode.Unknown`).
+
+Kinds of segment (`Seg.kind`):
+
+  letter   a rasm letter (ب … ي, ة, ى, ا), alif al-waṣl (`wasl`), or a hamzah: on a seat (أ إ ؤ ئ, يٕ وٕ), on the line
+           (ء), or on a kashida (ـٔ). A hamzah with tas-hīl is still a hamzah; the writer leaves its head off.
+  small    a letter that is not in the rasm: `small` is "alif" (the small alif U+0670), "waw" / "ya" (U+06E5 / U+06E6,
+           the small wāw and yāʾ of ṣilah and of missing madd letters), "high_ya" (U+06E7), "high_nun" (U+06E8).
+           alif, high_ya and high_nun are drawn inside the cluster before them (`attached`), or on a kashida of their own.
+
+The fields are the state; `write.write` decides the glyphs. Where one state has two glyphs in the texts, the
+less common one is named in `alt` (see `ALTS`). Where the texts write a cluster's marks in an order the writer
+would not, `order` keeps the permutation (see decode.py); both are counted by checks so they stay rare.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, fields, replace
+
+VOWELS = ("a", "u", "i")
+TANWIN = ("closed", "open", "iqlab")     # closed: iẓhār (ًٌٍ); open: the staggered sign of idghām / ikhfāʾ (ٖٗٞ); iqlab: vowel + small mīm
+SILENT = ("always", "wasl")              # always: the round zero (U+0652) on a letter never read; wasl: the oblong zero (U+06E0), read at a stop only
+HAMZAH = ("above", "below", "line")
+SMALL = ("alif", "waw", "ya", "high_ya", "high_nun")
+PAUSE = ("sala", "qala", "lazim", "jaiz", "muanaqah")   # ۖ ۗ ۘ ۚ ۛ  (the stop signs after a word)
+ALTS = ("imala_lozenge",   # imālah drawn U+06EA (the spine's مَجۡر۪ىٰهَا, Warsh's يَٰبُشۡرٰ۪يَ) instead of the dot U+065C
+        "iqlab_low",       # the small mīm of iqlāb below (U+06ED) where the vowel would put it above, or above where it would be below
+        )
+SEATS = frozenset("اويى")  # rasm letters a hamzah stands on
+
+# rasm letters: the base characters that are a letter of the skeleton (hamzah forms are decoded to seat + hamzah)
+LETTERS = frozenset("ابتثجحخدذرزسشصضطظعغفقكلمنهويةى")
+
+
+@dataclass(frozen=True)
+class Seg:
+    rasm: str | None = None        # the rasm letter (seat of a hamzah included); None: ء, a kashida, or a small letter
+    hamzah: str | None = None      # HAMZAH: the hamzah this segment is, and where its head goes
+    wasl: bool = False             # alif al-waṣl (ٱ)
+    small: str | None = None       # SMALL: a letter not in the rasm
+    tatweel: bool = False          # drawn on a kashida of its own (ـٔ, ـۧ, ـٰ); otherwise a small alif/high yāʾ/high nūn is attached
+    shadda: bool = False
+    vowel: str | None = None       # VOWELS
+    tanwin: str | None = None      # TANWIN (with `vowel`)
+    sukun: bool = False            # the written sukūn (U+06E1); a sākin with no sign (madd letter, idghām, ikhfāʾ) has none
+    iqlab: bool = False            # nūn sākin turned to mīm (small mīm U+06E2 on a bare nūn)
+    silent: str | None = None      # SILENT
+    madd: bool = False             # the madd sign (U+0653)
+    imala: bool = False            # imālah (on a fatḥah the writer draws the dot instead of the fatḥah)
+    tashil: bool = False           # tas-hīl of this hamzah (the dot U+06EC; the head is not written)
+    ishmam: bool = False           # ishmām / ikhtilās drawn with the same dot (only تَأۡمَ۬نَّا 12:11 in the texts)
+    sakt: bool = False             # sakt after this letter (small sīn U+06DC, not on a ṣād)
+    sin: bool = False              # a ṣād that may be read as sīn (small sīn U+06DC on a ṣād that has no madd sign)
+    sajdah_line: bool = False      # the overline of a sajdah word (U+06E4 in the KFGQPC encoding), on its last letter
+    pause: str | None = None       # PAUSE: the stop sign written on this letter
+    sajdah: bool = False           # the sajdah sign ۩ (U+06E9) follows this letter
+    alt: frozenset = field(default_factory=frozenset)   # ALTS
+    order: tuple | None = None     # the written order of this cluster's marks where it is not the writer's (index permutation)
+
+    @property
+    def kind(self) -> str:
+        return "small" if self.small else "letter"
+
+    @property
+    def attached(self) -> bool:
+        """Drawn inside the cluster before it (a small alif, high yāʾ or high nūn not on a kashida)."""
+        return self.small in ("alif", "high_ya", "high_nun") and not self.tatweel
+
+    def but(self, **kw) -> "Seg":
+        """A copy with these fields changed (the segment is immutable)."""
+        return replace(self, **kw)
+
+    def __repr__(self) -> str:
+        d = {f.name: getattr(self, f.name) for f in fields(self)}
+        kept = {k: v for k, v in d.items() if v not in (None, False, frozenset())}
+        return "Seg(" + ", ".join(f"{k}={v!r}" for k, v in kept.items()) + ")"
+
+
+def check(s: Seg) -> None:
+    """Raise ValueError on a segment no text could have (the writer's precondition)."""
+    if s.vowel is not None and s.vowel not in VOWELS:
+        raise ValueError(f"vowel {s.vowel!r}")
+    if s.tanwin is not None and (s.tanwin not in TANWIN or s.vowel is None):
+        raise ValueError(f"tanwin {s.tanwin!r} needs a vowel")
+    if s.silent is not None and s.silent not in SILENT:
+        raise ValueError(f"silent {s.silent!r}")
+    if s.hamzah is not None and s.hamzah not in HAMZAH:
+        raise ValueError(f"hamzah {s.hamzah!r}")
+    if s.small is not None and s.small not in SMALL:
+        raise ValueError(f"small {s.small!r}")
+    if s.pause is not None and s.pause not in PAUSE:
+        raise ValueError(f"pause {s.pause!r}")
+    if not s.alt <= set(ALTS):
+        raise ValueError(f"alt {set(s.alt) - set(ALTS)}")
+    if s.small and s.rasm:
+        raise ValueError("a small letter has no rasm letter")
+    if s.small and s.hamzah and not (s.small == "alif" and s.tashil):
+        raise ValueError("the only small letter that is a hamzah is a small alif with tas-hīl (أَرَٰ۬يۡتَ)")
+    if s.rasm is not None and s.rasm not in LETTERS:
+        raise ValueError(f"rasm {s.rasm!r}")
+    if s.hamzah in ("above", "below") and not (s.rasm in SEATS or s.tatweel or s.small == "alif"):
+        raise ValueError("a hamzah above or below needs a seat")
+    if s.hamzah == "line" and (s.rasm or s.tatweel):
+        raise ValueError("a hamzah on the line has no seat")
+    if not s.small and not s.rasm and not s.hamzah and not s.tatweel:
+        raise ValueError("a letter segment needs a rasm letter, a hamzah or a kashida")
+    if s.wasl and s.rasm != "ا":
+        raise ValueError("waṣl is an alif's")
+    if s.iqlab and s.vowel:
+        raise ValueError("iqlāb of a voweled letter is tanwin='iqlab'")

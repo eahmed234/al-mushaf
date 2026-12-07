@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = ("mushaf_data", "checks", "pipeline", "render", "tests")
+PACKAGES = ("mushaf_data", "mushaf_model", "checks", "pipeline", "render", "tests")
 # changed files that no test reads (an edit there runs no test module)
 NO_TESTS = re.compile(r"^(docs/|build/|spike/REPORT\.md$|README\.md$|STATUS\.md$|\.gitignore$|\.claude/)")
 # the slowest first (measured, build/fast_tests.md), so the pool is not left waiting on one at the end

@@ -48,6 +48,7 @@ after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)). `tools/p
   them); the madd before a merged tāʾ; Shuʿbah's sākin yāʾ at a stop at 43:68:1 not under test; 6:80 هدان (wafi 145,
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Left by the batch of 18-114** (`build/batch_18-114.md`): combine's 20 lines; 22 places only al-Futūḥ states.
+  Hishām's text at 73:20:8 has two vowels on the thāʾ and none on the yāʾ (found by `tools/model_roundtrip.py`).
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
 ## Waits on Eisa
@@ -94,8 +95,9 @@ Rendering (by eye; sheets in `build/`):
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite, proposed** ([docs/usul-model.md](docs/usul-model.md); books `rawd`, `muradi` read for it): waits
-   on Eisa's go-ahead for the spike and the decisions in its §10. The engine gaps (`build/engine_gaps.md`: idghām
+2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md)): spike A done (`mushaf_model/`: segments, decoder,
+   writer; `python3 tools/model_roundtrip.py`: 1,626,015 of 1,626,016 words round-trip). Next: spike B (yāʾ
+   al-iḍāfah, ṣilah, madd to parity), then its §10 decisions. The engine gaps (`build/engine_gaps.md`: idghām
    ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء

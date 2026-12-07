@@ -259,6 +259,28 @@ package beside `mushaf_data/`.
 
 Kubrā data (sources, attributions, the new rule families) comes after step 6 and after Eisa's class.
 
+### Spike A, done 2026-12-07
+
+`mushaf_model/` holds the segment type, the decoder and the writer; `python3 tools/model_roundtrip.py` (about
+70 s; `--quick`) decodes and rewrites the spine and every rāwī's default reading. 1,626,016 words, one failure:
+Hishām's farsh text at 73:20:8, which has two vowels on one letter (a data fault, left open in STATUS).
+
+What it found, to carry into step 1's second half and §5.1:
+
+- The texts use 72 code points; an unknown one is an error.
+- 873 words keep a mark order the writer would not write (`Seg.order`): 863 from `data/farsh_text`, typed
+  with unsorted marks, and 10 from the old engine's imālah. Layer 2 written as segments removes them.
+- Two glyphs have two meanings: the tas-hīl dot is also the ishmām of 12:11, and the small sīn is sakt
+  except on a ṣād. The segment stores the meaning; the writer picks the glyph.
+- A hamzah with tas-hīl on a seat hides its vowel and which hamzah it was. So base words come from the spine
+  only, never from a reading's text.
+- Open or closed tanwīn and a missing sukūn depend on the next word. They belong to the idghām stratum, not
+  to the base word.
+- Pause and sajdah signs sit on a letter in the text. They should be properties of the word boundary that
+  the writer places; the old engine writes a ṣilah letter after the pause sign at 154 words.
+- A segment is now one written cluster; it should be one letter, with small letters as segments of their
+  own (the decoder already makes them so).
+
 ## 9. What this does not settle
 
 - Whether lexical tags are entered by hand, derived from a morphology source, or generated from today's
