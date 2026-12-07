@@ -1578,6 +1578,32 @@ writers on Sonnet, settling and triage on Opus, audit by the orchestrator. No fr
 16. 41:44: the idkhāl in أأعجمي for Qālūn and Abū ʿAmr (wafi 85, 89).
 17. `pipeline/farsh_fixes.py` keys at 55:74 and 55:78: Qurʾān-word skeletons that `tools/check.py` counts as book text.
 
+## The uṣūl pass (thaw of 2026-12-07)
+
+Eisa, 2026-12-07: «Ok, I approve the thaw. Fix all usul». The 23 open entries of `data/usul_problems.yaml`, each from
+the pages it cites; written by a subagent, audited by the orchestrator. Base 419c3f0.
+
+- **Fixed (22):** the openings' letters (six engine cases, all twenty ruwāt, wafi 284-285, idah 141, 144); al-Kisāʾī's
+  four places (anchor PINS, a new `also_slots` key); the yāʾ-spelt words with an alif (three listed entries) and the
+  imālah mark placed before a pronoun suffix (also moves the mark at 5:32:23, 41:39:15 أحياها and 17:23:15 كلاهما onto
+  the word's own alif, wafi 148); أحيا at 53:44; 20:135 across the sūrah's end (`cases.refine`); a new engine case
+  `iltiqa_sakinayn_kasr` (أَنِ 20:77, 26:52; also Abū Jaʿfar's مِنِ ٱجۡلِ 5:32:1, idah 239); أخذتها 22:48; معي 26:62; يا
+  عبادي 43:68 (all twenty, the yāʾ written where Ḥafṣ has none); the yāʾāt zawāʾid at 27:36 and 54:8; the label on يس and
+  ن; no idghām kabīr across a kept yāʾ zāʾidah (18:24); أأعجمي (idkhāl for Qālūn and Abū ʿAmr, settled by budur 284;
+  Hishām's isqāṭ written); عادا الأولى (the tanwīn merged, Qālūn's ؤ); Ḥamzah's idghām at 37:1-3, 51:1, 77:5, 100:3 (wafi
+  350, idah 68); 40:26 and 49:14 through two farsh edits (`data/farsh_edits/040.yaml`, `049.yaml`); رأى in al-Najm; لؤلؤ
+  56:23; al-Bazzī's ṣilah before his tāʾ (80:10); Abū Jaʿfar's ردا (idah 119). 19:3 / 19:7 were already right on the
+  base: a regression test only.
+- **Proof:** `build/thaw_1207/diff.md`, 753 changed (rāwī, slot) pairs at 63 slots, `other: 0`; every slot under its
+  entry in `build/thaw_1207/slots_by_entry.md`. Each fix has a test that fails on 419c3f0 (`tests/test_imala.py`,
+  `test_ya_idafa.py`, `test_idgham_kabir.py`, `test_engine_gaps_iltiqa.py`, `test_usul_problems_fixed.py`).
+- **KFGQPC**, all 114: 618,591 → 618,664 / 619,390 agree; 799 → 726 differ, explained 706 → 726, open 93 → 0; guard 4
+  8 → 2 words. 1-17 unchanged (300,064 / 300,340). `data/kfgqpc_explained.yaml`: kfgqpc_muqattaat 49 → 74 words (the
+  openings' marks), kfgqpc_tokens 64 → 58 (40:26:14 gone), kfgqpc_sura_wasl 8 → 9 (20:135:11).
+- **Listed entries:** 325 → 322 open pairs, 34 → 32 entries (`usul_listed_open_after_thaw` stays open as the standing list).
+- **Not done:** Abū Jaʿfar's wujūh in عادا الأولى (idah 117 does not name them); the madd before a merged tāʾ (Ḥamzah's
+  idghām, al-Sūsī's); Shuʿbah's sākin yāʾ at a stop at 43:68:1 is not under test (read refs are whole verses).
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

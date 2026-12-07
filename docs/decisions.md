@@ -235,6 +235,12 @@ Places (Eisa):
   - هزوا: the written texts carry the hamzah; the rows are left, since changing them would change sūrahs 2 and 5.
   - نكرا 18:87 is split from 18:74 as idah 211 has it.
   - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until Eisa rules on the yāʾ.
+- **The uṣūl pass, thaw of 2026-12-07** (Eisa, 2026-12-07: «Ok, I approve the thaw. Fix all usul»): the thaw that
+  batch 18-114 asked for. Scope: every `open` entry of `data/usul_problems.yaml` (23; 22 fixed, the standing
+  `usul_listed_open_after_thaw` updated), each from its own pages, in `data/usul/`, the engine (`mushaf_data/usul.py`,
+  `usul_tables.py`, `api.py`, `cases.py`), `pipeline/anchor.py` PINS, and two farsh edits (40:26:14, 49:14:20).
+  Settled under the precedent «al-Budūr confirms the books»: the idkhāl of Qālūn and Abū ʿAmr in أأعجمي 41:44
+  (wafi 89, budur 284), the question of the batch's list.
 
 ## Rendering
 
