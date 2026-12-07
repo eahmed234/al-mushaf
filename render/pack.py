@@ -34,10 +34,11 @@ A page pack (one rāwī, one page) is self-contained:
 
 Pack form of a view: the page view (schema 5) with the top-level `rules` and `notes` moved into the word that owns them (a rule's
 `slot`): a word item carries `rules` (its rules in order, without `id` and `slot`) and `notes` (the notes those rules
-raised, in order), and every rule reference (`marks[].rule`, `bars[]`, `notes[].rule`) is the stable id
+raised, in order); a rule `off_page` (its owner a word read before the page, its letters on it: al-Sūsī p355, 24:36:14)
+is carried first by the page's first word and keeps its `slot`, and every rule reference (`marks[].rule`, `bars[]`, `notes[].rule`) is the stable id
 "{owner slot}#{k}", k the rule's index among its owner's rules. `choice` is left out. Resolving (`resolve`): pick each
-word's item, then number the rules 1, 2, … in reading order of their owners (the order of the word items) and put the
-numbers back in. That is the whole client.
+word's item, then number the rules 1, 2, … in reading order of their owners (the order of the word items; a rule's
+`slot` is its word's unless it carries its own) and put the numbers back in. That is the whole client.
 
 Choice semantics (`resolve`, the same as Mushaf.read): a key not on the page is ignored; an uṣūl or farsh key on the
 page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; with no `waqf` label, or one
@@ -181,7 +182,7 @@ def resolve(pack: dict, choice: dict | None = None) -> dict:
     for w in words:
         for k, r in enumerate(w.get("rules", [])):
             ids[f"{w['slot']}#{k}"] = len(rules) + 1
-            rules.append({"id": len(rules) + 1, **r, "slot": w["slot"]})
+            rules.append({"id": len(rules) + 1, "slot": w["slot"], **r})   # an off-page rule keeps its own slot
     for w in words:
         notes += [{**n, "rule": ids[n["rule"]]} for n in w.get("notes", [])]
     for ln in out_lines:
@@ -208,9 +209,20 @@ def _numbered(it: dict, ids: dict) -> dict:
 def pack_form(v: dict) -> dict:
     """A schema-1 view in pack form (the module's docstring)."""
     ref, own = {}, {}
+    first = next((it["slot"] for ln in v["lines"] for it in ln.get("items", []) if it["t"] == "word"), None)
+    on_page = False
     for r in v["rules"]:
         if r.get("off_page"):
-            raise ValueError(f"page {v['page']}: rule {r['id']} of {r['slot']} is off the page (not in pack form)")
+            # owned by a word read before the page (render.page.page_span: a verse run over from the page before),
+            # its letters on this page: carried by the page's first word, ahead of its own rules, its owner kept as
+            # `slot`. The engine numbers it before every rule of the page, and so does `resolve`.
+            if on_page:
+                raise ValueError(f"page {v['page']}: off-page rule {r['id']} of {r['slot']} after a rule of the page")
+            lst = own.setdefault(first, [])
+            ref[r["id"]] = f"{first}#{len(lst)}"
+            lst.append({k: x for k, x in r.items() if k != "id"})
+            continue
+        on_page = True
         lst = own.setdefault(r["slot"], [])
         ref[r["id"]] = f"{r['slot']}#{len(lst)}"
         lst.append({k: x for k, x in r.items() if k not in ("id", "slot")})
@@ -291,7 +303,9 @@ class PageReader:
         self.keys = keys
         self.tied = api.tied(occs, avail)
         names = {k for k, _, kind in keys if kind == "u"}
-        self.as_base = {k: SUBCATS[k][2] for k in names if k in SUBCATS and SUBCATS[k][2]}
+        # in `keys` order: a dict made from the set would follow the process's string hash seed, and a bundle's bytes
+        # (its published sha256, docs/packs.md) would change on a rebuild that changes nothing in it
+        self.as_base = {k: SUBCATS[k][2] for k, _, kind in keys if kind == "u" and k in SUBCATS and SUBCATS[k][2]}
         have = names | set(self.as_base.values())
         live = [c for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in c["rawi"]]
         self.constraints = [{"id": c.get("id"), "cats": list(c["cats"]), "allowed": [list(t) for t in c["allowed"]],
@@ -964,15 +978,34 @@ def _first_diff(m, pack, ch):
     return [s for s in a if _cj(a[s]) != _cj(b.get(s))][:5]
 
 
+def built_pages(rawi: str) -> list[int]:
+    """The pages build/pack holds for the rāwī (its bundles in index.json)."""
+    f = OUT / LAYOUT / "index.json"
+    if not f.exists():
+        return []
+    bundles = json.loads(f.read_text())["bundles"]
+    return sorted(p for k, b in bundles.items() if k.split("/")[0] == rawi for p in b["pages"])
+
+
 def prove_pages(ruwat: list[str]) -> dict[str, list[int]]:
-    """Per rāwī: 40+ pages spread over the scope, and every page where a word depends on 3+ keys."""
-    scope = pages_in_scope()
-    spread = sorted(set(scope[int(i * (len(scope) - 1) / 41)] for i in range(42)))
+    """Per rāwī: pages spread over what is built for him (42, or one page in 7 where more are built), and every built
+    page where a word depends on 3+ keys.
+
+    The pages come from the built packs, not from `pages_in_scope()`: the scope follows data/farsh_books and runs ahead
+    of the packs whenever a batch of farsh lands before its packs are built (with the farsh of 18-114 it went from 293
+    pages to 604, and `prove` asked for bundles that were never built: FileNotFoundError). `prove` lists the scope's
+    pages that have no pack as `unbuilt`."""
     out = {}
     for r in ruwat:
+        built = built_pages(r)
+        if not built:
+            out[r] = []
+            continue
+        n = max(42, len(built) // 7 + 1)
+        spread = {built[int(i * (len(built) - 1) / (n - 1))] for i in range(n)}
         _, fx = load_rawi(r)
-        big = [p for p, f in fx.items() if f["largest"] >= 3]
-        out[r] = sorted(set(spread) | set(big))
+        big = {p for p, f in fx.items() if f["largest"] >= 3} & set(built)
+        out[r] = sorted(spread | big)
     return out
 
 
@@ -990,11 +1023,16 @@ def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
             o["failures"] += res["failures"]
             print(f"\r{k}/{len(todo)}", end="", file=sys.stderr, flush=True)
     print(file=sys.stderr)
-    cons = {r: constraint_proof(r) for r in ruwat}
+    with get_context("fork").Pool(jobs) as pool:
+        cons = dict(zip(ruwat, pool.map(constraint_proof, ruwat)))
+    scope = pages_in_scope()
+    unbuilt = {r: sorted(set(scope) - set(built_pages(r))) for r in ruwat}
     total = {"cases": sum(o["cases"] for o in out.values()), "refused": sum(o["refused"] for o in out.values()),
-             "failures": sum(len(o["failures"]) for o in out.values())}
+             "failures": sum(len(o["failures"]) for o in out.values()),
+             "constraint_mismatches": sum(c["mismatches"] for c in cons.values()),
+             "unbuilt": sum(len(u) for u in unbuilt.values())}
     return {"seconds": round(time.time() - t0, 1), "draws_per_page": draws, "seed": seed, "total": total,
-            "ruwat": out, "constraints": cons}
+            "ruwat": out, "constraints": cons, "unbuilt": {r: u for r, u in unbuilt.items() if u}}
 
 
 def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
@@ -1188,7 +1226,7 @@ def main(argv=None):
     elif a.cmd == "prove":
         s = prove(a.ruwat, a.draws, a.jobs, a.seed)
         (OUT / "proof.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(json.dumps({"seconds": s["seconds"], "total": s["total"],
+        print(json.dumps({"seconds": s["seconds"], "total": s["total"], "unbuilt": s["unbuilt"],
                           "per_rawi": {r: [o["cases"], o["refused"], len(o["failures"])] for r, o in s["ruwat"].items()},
                           "constraints": {r: [c["compared"], c["mismatches"]] for r, c in s["constraints"].items()}},
                          ensure_ascii=False))

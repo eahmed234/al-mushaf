@@ -1,8 +1,9 @@
 # Rendering: from the engine to the screen
 
 How a page of one [riwāyah](glossary.md) gets from `Mushaf.read()` ([api.md](api.md)) to pixels in the browser, which
-files take part, and the formats on the way. Everything here is checked against the code as of 2026-12-04. Field
-tables for the committed layout data are in [data.md](data.md).
+files take part, and the formats on the way. Everything here is checked against the code as of 2026-12-04 (§2, §4
+and §7 as of 2026-12-07). Field tables for the committed layout data are in [data.md](data.md). What the apps download,
+and the rule for syncing it: [packs.md](packs.md).
 
 Two rules hold on the whole path:
 
@@ -38,14 +39,16 @@ render/page.py  view() / page_view()                  page view, schema 5
         ▼
 web/scripts/assets.mjs  (npm run assets; run by predev and prebuild)
    uses web/src/publish.ts: reduce cites, slim catalogues, assertNoBookText, assertPublic
+   and web/scripts/pack_contract.ts: files named by content, the index, the tree checked against it
         │
         ▼
-web/public/  hb-madina.otf · site.json · pack/madinah15/… · options/{rawi}.json
+web/public/  hb-madina.otf · site.json · _headers
+             · pack/v5/index.json · pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json · pack/v5/options/{rawi}.{sha16}.json
              · page/madinah15/{rawi}_pNNN.json (only pages with no pack)
         │   vite dev (port 8795) or vite build → web/dist/ → wrangler pages deploy
         ▼
 browser: web/src/demo.ts
-   fetch hb-madina.otf + site.json → shape.ts Shaper.load (harfbuzzjs WASM)
+   fetch hb-madina.otf + site.json + pack/v5/index.json → shape.ts Shaper.load (harfbuzzjs WASM)
    per page: pack bundle → options.ts wholeChoice / globalConflicts → pack.ts resolve   (pages with a pack)
              or the published default view                                       (pages without one)
    → layout.ts layoutPage  (fitLine: justify.ts fitMadina | fitDigitalKhatt | layout.ts fitNatural;
@@ -57,10 +60,9 @@ Corrections to the usual picture:
 
 - `render.pack` does not read the exported views. It builds every page from the engine through `render.page.view`
   (`PageReader` in `render/pack.py`, which also uses the engine's `Mushaf.prepare`, `farsh_texts` and `stop_word`).
-- The browser draws from packs where they exist (pages 1-293, all twenty ruwāt). The exported views in
-  `build/page/` reach the site only for pages that have no pack: today pages 294-604 of Ḥafṣ, Warsh and al-Sūsī (and
-  any later page exported for another rāwī, e.g. for a print sheet). Those pages show the default reading only, with no
-  options.
+- The browser draws from packs where they exist: since 2026-12-07 every page, 1-604, of all twenty ruwāt. The
+  exported views in `build/page/` reach the site only for a page that has no pack (none today), and show the default
+  reading only, with no options.
 - The shape dump (`build/page/shape/`) is never published. It is the reference for the shaping parity test.
 
 ## 2. Commands
@@ -92,19 +94,21 @@ the repo root.
 python3 -I tools/fetch_sources.py
 python3 tools/build_spine.py
 
-# default page views + shape dump: 3 ruwāt × 604 pages, about 110 s (build/page/export_3x604.json)
+# default page views + shape dump (what the web tests and the corpus checks read; the site publishes a view only
+# for a page with no pack, and since 2026-12-07 every page of every rāwī has one):
+# 3 ruwāt × 604 pages, about 110 s alone (build/page/export_3x604.json)
 $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
-# optional, used by the web tests: all 20 ruwāt on pages 1-49, about 50 s
-$PY -m render.page --pages 1-49 --all --shape-dump
-# all 20 ruwāt on the pages of the newest packed sūrahs (16-17), so the corpus checks read them: about 20 s
-$PY -m render.page --pages 268-293 --all --shape-dump
+# all 20 ruwāt on pages 1-49, on 268-293 (the farsh of 16-17) and on 294-604 (the farsh of 18-114), so the corpus
+# checks and the shaping parity test read every rāwī's word texts there (pages 50-267: the three above only);
+# 17 ruwāt × 311 pages: about 6 min in three processes (export_time in build/mobile_packs/)
+$PY -m render.page --page 1-49 268-604 --all --shape-dump
 
-# reading packs and catalogues: 20 ruwāt × pages 1-293, 740 bundles, about 4 min wall
-# (build/pack/build.json: 216 s for all 740 with --jobs 8). Incremental by input hash. The pages are
+# reading packs and catalogues: 20 ruwāt × pages 1-604, 1,520 bundles, about 12 min wall with --jobs 8
+# (build/pack/build.json: 712 s, 5,578 worker-seconds). Incremental by input hash. The pages are
 # render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 8
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
-$PY -m render.pack prove            # optional: 16,922 random choices against the engine, about 150 s
+$PY -m render.pack prove            # optional: 35,079 random choices against the engine, about 11 min
 
 cd web
 npm ci
@@ -121,7 +125,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
 | `npm run deploy` | `npm run build`, then `npx wrangler pages deploy dist --project-name al-mushaf --branch main` (Cloudflare Pages; needs a wrangler login) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/options/` and `sources/`, so run the exports and `npm run assets` first |
+| `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
 
 The latest log entries each end "Not deployed". Whether the live site matches the current build: not verified.
 
@@ -213,7 +217,8 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 - **Check.** `node scripts/pause_collisions.ts [--word] [--list]` (`pauseCollisions`: every sign's ink box at least
   40 units from every other glyph's box), over every exported view: 2,717 pages, 20,680 signs; 3,335 within 40 units
   on 1,795 pages with the sign in the word, 0 in the gap (the closest 60 units, on lines the fit squeezes). After
-  the 16-17 packs (3,157 views: all twenty on pages 268-293 too): 23,528 signs, 0 in the gap.
+  the 16-17 packs (3,157 views: all twenty on pages 268-293 too): 23,528 signs, 0 in the gap. With the packs of
+  1-604 (2026-12-07; 8,412 views: all twenty on 1-49 and 268-604): 53,808 signs, 0 in the gap.
   DigitalKhatt's fit (sign in the word): 3,413. Sheets: `build/print_sheets/pause/` (print | before | after).
 - **Cost.** Ḥafṣ's 8,807 text lines: 2,331 scaled (was 2,002), mean scale 0.942 (was 0.944), 4,083 past the space
   cap (was 4,389).
@@ -236,7 +241,7 @@ colour, and its name (the catalogue's label) is in the legend, the word card and
   `BAR_GAP` 6 px; a bar over a glyph's ink, by outline). All twenty ruwāt, every pack page, the default
   choice and a worst case per rāwī (every offered key at a non-default wajh, kept while no constraint breaks). Pages
   1-267 (5,340 pages, 242 keys): before 3,384 (default) and 5,290 (worst), after 0 and 0; pages 1-293 (5,860 pages,
-  250 keys): 0 and 0. Sheets: `build/print_sheets/bars/`.
+  250 keys): 0 and 0; pages 1-604 (12,080 pages, 413 keys, 2026-12-07): 0 and 0. Sheets: `build/print_sheets/bars/`.
 
 **Colours.** A rule's letters (`marks`, rules with `differs`) take the rule's colour, a farsh word's `diff` letters the
 farsh colour (a rule's colour wins where both fall). A coloured letter also colours its entry stroke: in DigitalKhatt
@@ -305,7 +310,7 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 | File | Content |
 | --- | --- |
 | `madinah15/{rawi}/pAAA-BBB.json` | `{schema, rawi, layout, bundle, hash, pages: {"19": pack, …}}`, 8 pages a bundle (`bundle_of`) |
-| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, hash, widen, bytes}}}` |
+| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, hash, widen, bytes}}}`: the build's own record (`hash` is the input hash, below); the site and the apps read the published index instead (§7, [packs.md](packs.md)) |
 | `options/{rawi}.json` | the options catalogue |
 | `facts/{rawi}/pAAA-BBB.json` | per page: what the catalogue needs (tables, cites, stop word); remakes the catalogue without the engine (`render.pack catalogue`) |
 | `vectors/{rawi}.json` | 64 test cases per rāwī (default, single switches, farsh, multi-key, one disallowed, one unknown wajh), 10 with the whole expected view, the rest by sha256 |
@@ -316,7 +321,7 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 | Field | Meaning |
 | --- | --- |
 | `page`, `rawi` | |
-| `view` | the default page view in pack form: top-level `rules` and `notes` moved into the word that owns them; rule references (`marks[].rule`, `bars[]`, `notes[].rule`) become stable ids `"{owner slot}#{k}"`; no `choice` |
+| `view` | the default page view in pack form: top-level `rules` and `notes` moved into the word that owns them; rule references (`marks[].rule`, `bars[]`, `notes[].rule`) become stable ids `"{owner slot}#{k}"`; no `choice`. A rule `off_page` (owned by a word read before the page, its letters on it: al-Sūsī p355, the idghām of 24:36:14 on 24:37:1) is carried first by the page's first word and keeps its own `slot` |
 | `keys` | `[[name, [wajh, …], kind], …]`, default wajh first. Kind `u`: an [uṣūl](glossary.md) key (single-wajh keys included, since a constraint binds on presence); `f`: a farsh [khulf](glossary.md) `farsh:{slot}` whose wujūh are word texts; `w`: `waqf`, the forms at the page's stop word |
 | `tied` | `{key: parent}`: a finer case read with the category it refines; never offered, takes the parent's wajh |
 | `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds |
@@ -336,7 +341,8 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
    category itself, must satisfy every constraint whose `cats` are all present: the tuple of their wujūh, in `cats`
    order, must be in `allowed`. Otherwise `Disallowed` / `Refused` of kind `disallowed`, naming the constraints.
 3. **Substitution.** Each word with a `var` entry takes the item at `deps` joined by `"."`, or keeps the default.
-4. **Numbering.** Rules are numbered 1, 2, … in reading order of their owners. The `"slot#k"` references become those
+4. **Numbering.** Rules are numbered 1, 2, … in reading order of their owners (a rule's `slot` is its word's, unless
+   the rule carries its own: an off-page rule). The `"slot#k"` references become those
    numbers, and top-level `rules` and `notes` are rebuilt.
 
 It differs from the engine in two ways: a `farsh:` key for a slot on another page is not checked against that slot's
@@ -357,8 +363,9 @@ single switch of another key. `fill` then reads every allowed combination of a w
 (4096). That a word depends on nothing else is tested, not derived: `prove` draws random multi-key choices (20 per
 page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
 the engine and checks `violated` against `mushaf_data.constraints.allowed`. Last result
-(`build/pack/proof.json`, pages 1-293, 2026-12-04): 16,922 cases, 1,574 refused (all Warsh's), 0 failures. The
-refused count follows which pages the spread samples: the same data over pages 1-267 gives 16,908 / 1,764 / 0.
+(`build/pack/proof.json`, pages 1-604, 2026-12-07): 35,079 cases on 87-99 pages a rāwī, 2,703 refused (all Warsh's), 0
+failures; constraint proof 0 mismatches for every rāwī. The refused count follows which pages the spread samples
+(pages 1-293 on 2026-12-04: 16,922 / 1,574 / 0).
 
 **Vectors** are for another resolver (`web/test/pack.test.ts` runs `pack.ts` against all of them, with no tolerance).
 Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`,
@@ -366,7 +373,15 @@ UTF-8, sha256 hex. `pack.ts canonicalJSON` reproduces Python's key order by code
 
 **Incremental build.** A bundle is rebuilt when `input_hash` changes. The hash covers `data/`, `mushaf_data/*.py`,
 `render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, the spine, the font, and the pack-making
-functions of `pack.py`. The catalogue is remade on every build.
+functions of `pack.py`. The catalogue is remade on every build. The input hash is one value for every bundle of a
+build, so any edit rebuilds them all; a bundle's bytes are the same whenever its content is (no field follows the
+process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names each file by the sha256 of
+its bytes (§7), so an app downloads only what changed.
+
+**`prove` samples what is built** (`built_pages`, from `index.json`): 42 pages per rāwī, or one in seven where more
+are built, and every built page where a word depends on 3+ keys; the scope's pages with no pack are listed as
+`unbuilt`. (It sampled `pages_in_scope()` until 2026-12-07, which with the farsh of 18-114 became 604 pages while the
+packs ended at 293: FileNotFoundError.)
 
 ### The options catalogue (`build/pack/options/{rawi}.json`)
 
@@ -422,7 +437,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 
 | File | Does |
 | --- | --- |
-| `demo.ts` | the options preview: loads font and `site.json`, reads packs or views, options panel, refusals with fixes, word card, URL hash, timing line |
+| `demo.ts` | the options preview: loads font, `site.json` and `pack/v5/index.json`, reads packs or views, options panel, refusals with fixes, word card, URL hash, timing line |
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
 | `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`); optional `engine` for `shapeWord` (a trial, off) |
@@ -440,6 +455,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | File | Does | Status |
 | --- | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7) | live (predev, prebuild) |
+| `pack_contract.ts` | the published pack tree: `publishBundle`, files named by content (`named`), `packTree` (the index), `packTreeProblems` (the tree against its index), `cacheHeaders` ([packs.md](packs.md)) | live (assets) |
 | `node.ts` | Node helpers: font, views, shape dumps from `sources/` and `build/` | test and script helper |
 | `render.ts` | `npm run render`: a view to SVG (PNG via pymupdf) with no browser | dev tool |
 | `bench.ts` | `npm run bench`: cold start, layout and paint timings | dev tool |
@@ -468,10 +484,11 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against the old renderer's measures (`tests/fixtures/old_renderer/`) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
-| `labels.test.ts` | legend text is catalogue labels, no text under a word (needs `web/public/options`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |
+| `labels.test.ts` | legend text is catalogue labels, no text under a word (needs the published catalogues, `web/public/pack/v5/`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |
 | `fontlicence.test.ts` | the font's name table names the OFL 1.1 and the licence file carries its notice and the OFL text (broken inputs: another licence or none in ID 13, no copyright, a non-OFL text, no name table) |
 | `marks_layout.test.ts` | Eisa's Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
 | `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
+| `pack_contract.test.ts` | the pack contract: `pack/v{PACK_SCHEMA}/` (pack.py's schema equals pack.ts's), a bundle's sha256 and name unchanged when only the build's input hash changes and changed with its content; broken inputs: a byte changed, an unlisted file, a missing file, wrong pages, the index in another schema's folder; the published tree is its index and holds every built bundle |
 
 ## 7. What the site publishes, and the demo
 
@@ -481,12 +498,17 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | --- | --- | --- |
 | `hb-madina.otf` | `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` | sha256 `c99d91d6…`, as in `shape.ts MADINA` |
 | `hb-madina.otf.LICENSE.txt` | the font's name table and `sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE` | `fontlicence.ts`; the publish fails if the font does not name the OFL 1.1 |
-| `pack/madinah15/{rawi}/{bundle}.json` | `build/pack/madinah15/` | `hash` dropped, constraint cites reduced, compact JSON |
-| `options/{rawi}.json` | `build/pack/options/` | `slimCatalogue` |
+| `pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json` | `build/pack/madinah15/` | the build's input `hash` dropped, constraint cites reduced, compact JSON (`pack_contract.ts publishBundle`); named by the first 16 hex digits of its sha256 |
+| `pack/v5/options/{rawi}.{sha16}.json` | `build/pack/options/` | `slimCatalogue`; named the same way |
+| `pack/v5/index.json` | generated | `{schema, layout, bundles: {"rawi/pAAA-BBB": {file, pages: [first, last], sha256, bytes}}, options: {rawi: {file, sha256, bytes}}}` (`pack.ts PackIndex`); the folder is `v{PACK_SCHEMA}`; the publish fails if a bundle's schema is not `pack.ts PACK_SCHEMA` or the tree is not its index (`packTreeProblems`). The contract for the apps: [packs.md](packs.md) |
+| `_headers` | generated | Cloudflare Pages: the content-named files `Cache-Control: public, max-age=31536000, immutable`; the index keeps the default (`max-age=0, must-revalidate`) |
 | `page/madinah15/{rawi}_pNNN.json` | `build/page/madinah15/` | only pages no pack covers |
-| `site.json` | generated | `{schema: 1, packs: {file, bundles: {rawi: [[bundle, first, last]]}}, options, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, page}]}`; sūrahs from Ḥafṣ's `surah_header` lines |
+| `site.json` | generated | `{schema: 2, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, page}]}`; sūrahs from Ḥafṣ's `surah_header` lines (schema 1 also held the pack paths, now in the index) |
 
-The rāwī list is the ruwāt with packs. A rāwī's pages are his pack pages plus his published views.
+The rāwī list is the ruwāt with packs in the index. A rāwī's pages are his pack pages plus his published views. A
+bundle's sha256 is that of its published bytes, which hold no build hash: a rebuild that leaves a bundle's content the
+same leaves its name and sha256 the same (the build's `input_hash` is one value for every bundle and changes with any
+input, so publishing it would have made every bundle look changed on every rebuild).
 
 ### View options (header of `index.html`, handled in `demo.ts`)
 
@@ -513,7 +535,7 @@ Below 960 px the panel becomes a bottom sheet.
 
 | Item | State |
 | --- | --- |
-| Pack coverage | Pages 1-293 (every page holding a word of sūrahs 1-17, `pages_in_scope`), all twenty ruwāt. A page shared with the next sūrah is packed whole, its words of that sūrah read with no farsh built (page 293: 18:1-4). Pages 294-604: default views of Ḥafṣ, Warsh and al-Sūsī only, no options. The other seventeen ruwāt end at 293 |
+| Pack coverage | Pages 1-604, all twenty ruwāt (2026-12-07; every sūrah's farsh is built). Published under `pack/v5/` for the site and the apps ([packs.md](packs.md)); how long an older schema stays published is not decided |
 | Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
 | Margin | ḥizb and juzʾ names not drawn (no source on disk); only the rukūʿ margin exists |
 | Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |

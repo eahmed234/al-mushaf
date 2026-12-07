@@ -7,20 +7,20 @@ import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
 import { catalogueLabeller, missingFeatureLabels } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { loadShaper, loadView, REPO, viewFiles } from "../scripts/node.ts";
+import { loadShaper, loadView, publishedCatalogue, publishedIndex, REPO, viewFiles } from "../scripts/node.ts";
 
-const OPTS = join(REPO, "web/public/options");
+const published = publishedIndex();
 const shaper = await loadShaper();
 const geom = sliceGeometry(0.05, shaper.upem);
 const cats = new Map<string, SlimCatalogue>();
 const catOf = (rawi: string) => {
-  if (!cats.has(rawi)) cats.set(rawi, JSON.parse(readFileSync(join(OPTS, `${rawi}.json`), "utf8")));
+  if (!cats.has(rawi)) cats.set(rawi, publishedCatalogue(rawi)!);
   return cats.get(rawi)!;
 };
 
-test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !existsSync(OPTS) && "no web/public/options (npm run assets)" }, (t) => {
+test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "no published packs (npm run assets)" }, (t) => {
   let bars = 0, labelled = 0, unlabelled = new Map<string, number>();
-  const views: PageView[] = viewFiles().filter(({ rawi }) => existsSync(join(OPTS, `${rawi}.json`))).map(({ rawi, page }) => loadView(rawi, page));
+  const views: PageView[] = viewFiles().filter(({ rawi }) => published?.options[rawi]).map(({ rawi, page }) => loadView(rawi, page));
   for (const v of views) {
     const label = catalogueLabeller(catOf(v.rawi));
     // every drawn word is a label the catalogue gives (bar, or legend entry), or the farsh bar's or letters' own

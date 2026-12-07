@@ -10,6 +10,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [api.md](api.md) | call the engine: `Mushaf.read()`, choices, rules, refs, rāwī ids |
 | [data.md](data.md) | read or edit a file under `data/`: the schema of each |
 | [render.md](render.md) | build or change the page render: page view, reading packs, the web client |
+| [packs.md](packs.md) | build an app on the reading packs: what to download, how to sync, the schema |
 | [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |

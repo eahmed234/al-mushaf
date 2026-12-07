@@ -1,6 +1,7 @@
 /** The options preview: pick a rāwī and a page (or a sūrah), see it drawn, and switch every option the uṣūl or the
- *  farsh offer for that rāwī. Pages 1-293 (sūrahs 1-17) come from the reading packs (src/pack.ts resolves any choice by lookup);
- *  later pages, for the ruwāt that have them, are default views only. State lives in the URL hash. The page knows no
+ *  farsh offer for that rāwī. Pages come from the reading packs (pack/v{PACK_SCHEMA}/index.json, the files the apps
+ *  read too: docs/packs.md; src/pack.ts resolves any choice by lookup); a page with no pack, where a rāwī has one
+ *  exported, is a default view only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
@@ -8,7 +9,7 @@ import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
-import { bundleOf, changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
+import { changedSlots, defaultView, packIndexPath, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type PackIndex, type Refusal } from "./pack.ts";
 import { conflicts, placeOf, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -32,32 +33,39 @@ const NAMES: Record<string, string> = {
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 interface Site {
-  packs: { file: string; bundles: Record<string, [bundle: string, first: number, last: number][]> };
-  options: string;
   views: { file: string; ruwat: Record<string, number[]> };
   surahs: { n: number; name: string | null; page: number }[];
 }
 
 const t0 = performance.now();
-const [shaper, site] = await Promise.all([
+const [shaper, site, packIndex] = await Promise.all([
   fetch(`/${MADINA.file}`).then((r) => r.arrayBuffer()).then((b) => Shaper.load(b, MADINA)),
   fetch("/site.json").then((r) => r.json() as Promise<Site>),
+  fetch("/" + packIndexPath()).then((r) => r.json() as Promise<PackIndex>),
 ]);
+const PACK_DIR = packIndexPath().replace(/index\.json$/, "");
+/** Per rāwī: [bundle, first page, last page, file]. */
+const bundles: Record<string, [bundle: string, first: number, last: number, file: string][]> = {};
+for (const [key, e] of Object.entries(packIndex.bundles)) {
+  const [rawi, bundle] = key.split("/");
+  (bundles[rawi] ??= []).push([bundle, e.pages[0], e.pages[1], PACK_DIR + e.file]);
+}
 const coldStart = performance.now() - t0;
 
 // --- data, loaded lazily and cached -------------------------------------------------------------------
 
-const ruwat = Object.keys(site.packs.bundles).sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
+const ruwat = Object.keys(bundles).sort((a, b) => (a === "hafs" ? -1 : b === "hafs" ? 1 : a.localeCompare(b)));
 for (const r of ruwat) rawiSel.add(new Option(NAMES[r] ?? r, r));
 const pagesOf = new Map<string, number[]>();
 for (const r of ruwat) {
   const ps = new Set<number>();
-  for (const [, a, b] of site.packs.bundles[r]) for (let p = a; p <= b; p++) ps.add(p);
+  for (const [, a, b] of bundles[r]) for (let p = a; p <= b; p++) ps.add(p);
   for (const p of site.views.ruwat[r] ?? []) ps.add(p);
   pagesOf.set(r, [...ps].sort((a, b) => a - b));
 }
-const hasPack = (rawi: string, page: number) => site.packs.bundles[rawi]?.some(([, a, b]) => page >= a && page <= b) ?? false;
-const lastPackPage = (rawi: string) => Math.max(...site.packs.bundles[rawi].map((b) => b[2]));
+const bundleAt = (rawi: string, page: number) => bundles[rawi]?.find(([, a, b]) => page >= a && page <= b);
+const hasPack = (rawi: string, page: number) => bundleAt(rawi, page) !== undefined;
+const lastPackPage = (rawi: string) => Math.max(...bundles[rawi].map((b) => b[2]));
 
 const cache = new Map<string, Promise<unknown>>();
 function get<T>(file: string): Promise<T> {
@@ -69,15 +77,16 @@ function get<T>(file: string): Promise<T> {
   return cache.get(file) as Promise<T>;
 }
 async function loadPack(rawi: string, page: number): Promise<Pack | null> {
-  if (!hasPack(rawi, page)) return null;
-  const b = await get<Bundle>(site.packs.file.replace("{rawi}", rawi).replace("{bundle}", bundleOf(page)));
+  const at = bundleAt(rawi, page);
+  if (!at) return null;
+  const b = await get<Bundle>(at[3]);
   return b.pages[String(page)] ?? null;
 }
 const loadView = (rawi: string, page: number) =>
   get<PageView>(site.views.file.replace("{rawi}", rawi).replace("{page3}", String(page).padStart(3, "0")));
 const catalogues = new Map<string, Catalogue>();
 async function loadCat(rawi: string): Promise<Catalogue> {
-  const c = await get<Catalogue>(site.options.replace("{rawi}", rawi));
+  const c = await get<Catalogue>(PACK_DIR + packIndex.options[rawi].file);
   catalogues.set(rawi, c);
   return c;
 }
@@ -417,8 +426,8 @@ function paint() {
 function renderNotices(r: Reading) {
   const out: string[] = [];
   if (!r.pack) {
-    out.push(`<div class="notice info">Page ${r.page}: only the default reading of ${esc(NAMES[r.rawi])} is shown here. Farsh is not built ` +
-      `past page ${lastPackPage(r.rawi)} (sūrahs 1–15), so the options are unavailable on this page.</div>`);
+    out.push(`<div class="notice info">Page ${r.page}: only the default reading of ${esc(NAMES[r.rawi])} is shown here. No reading pack ` +
+      `covers it (the packs end at page ${lastPackPage(r.rawi)}), so the options are unavailable on this page.</div>`);
   }
   // a refusal is shown in the options panel (beside the choice that caused it); here only its one-line pointer
   if (r.refusal?.kind === "disallowed" || r.refusal?.kind === "global") {
@@ -541,7 +550,7 @@ function renderPanel(r: Reading) {
     group("Places (uṣūl)", rest.filter((k) => k.scope === "place" && k.kind === "usul")) +
     group("Farsh", rest.filter((k) => k.kind === "farsh")) + `</details>`;
   if (!r.pack) {
-    body = `<div class="psec"><h3>On this page</h3><div class="empty">Options are unavailable here: farsh is not built past page ${lastPackPage(rawi)}.</div></div>`;
+    body = `<div class="psec"><h3>On this page</h3><div class="empty">Options are unavailable here: no reading pack covers this page (the packs end at page ${lastPackPage(rawi)}).</div></div>`;
   } else {
     const rk = r.keys.filter((k) => k.cat.scope !== "place"), pl = r.keys.filter((k) => k.cat.scope === "place");
     body = `<div class="psec"><h3>On this page (${r.keys.length})</h3>` +

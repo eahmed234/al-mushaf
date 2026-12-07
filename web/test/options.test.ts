@@ -10,7 +10,7 @@ import { hitTest, layoutPage, verseOf, type PageView } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { resolve, Refused } from "../src/pack.ts";
-import { loadShaper, loadView, REPO, VIEWS } from "../scripts/node.ts";
+import { loadShaper, loadView, PUBLISHED_PACKS, REPO, VIEWS } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
 const OPT = join(REPO, "build/pack/options");
@@ -52,10 +52,10 @@ test("cites: reduced to book and page; no Arabic left in any published cite", ()
   assert.ok(arabicRaw > 0, "the build's catalogues do carry quotations: the sanitiser has work to do");
   assert.ok(out > 0 && raw > 0);
   // and what the assets script actually wrote, when it has run
-  const pub = join(REPO, "web/public/options");
+  const pub = join(PUBLISHED_PACKS, "options");
   let files: string[] = [];
   try { files = readdirSync(pub).filter((x) => x.endsWith(".json")); } catch { /* not built yet */ }
-  for (const f of files) assertNoBookText(JSON.parse(readFileSync(join(pub, f), "utf8")), `public/options/${f}`);
+  for (const f of files) assertNoBookText(JSON.parse(readFileSync(join(pub, f), "utf8")), `published options/${f}`);
 });
 
 test("public text: a published catalogue holds labels and cites only, no description, note or working note", () => {
@@ -85,13 +85,13 @@ test("public text: a published catalogue holds labels and cites only, no descrip
   assert.ok(raw > 0, "the build's catalogues do carry working notes: the publish step has work to do");
   assert.equal(labelled, keys, "every uṣūl and waqf key has a label");
   // and what the assets script actually wrote, when it has run
-  const pub = join(REPO, "web/public/options");
+  const pub = join(PUBLISHED_PACKS, "options");
   let files: string[] = [];
   try { files = readdirSync(pub).filter((x) => x.endsWith(".json")); } catch { /* not built yet */ }
   for (const f of files) {
     const text = readFileSync(join(pub, f), "utf8");
-    assertPublic(JSON.parse(text), `public/options/${f}`);
-    assert.ok(!/Eisa|20\d\d-\d\d-\d\d/u.test(text), `public/options/${f}`);
+    assertPublic(JSON.parse(text), `published options/${f}`);
+    assert.ok(!/Eisa|20\d\d-\d\d-\d\d/u.test(text), `published options/${f}`);
   }
 });
 

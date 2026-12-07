@@ -1,0 +1,116 @@
+# Reading packs for the apps
+
+For whoever builds the iOS or Android app. The apps wrap the web renderer (`web/src/`) and download the reading data
+from the site at runtime ([decisions.md](decisions.md), Rendering, "Mobile apps wrap the web renderer"). This page says
+what to download, how to tell what changed, and what the app must keep. It does not choose the shell technology.
+
+The data is a set of static files on the site (`https://al-mushaf.pages.dev`). There is no API and no login. A rebuild
+of the packs and a deploy of the site is how a correction to the readings reaches the apps; the app is not rebuilt for
+it.
+
+## What is published
+
+Everything for the apps sits under one folder per pack schema, today `pack/v5/`:
+
+```
+pack/v5/index.json                                     the index: fetch it first
+pack/v5/madinah15/{rawi}/{bundle}.{hash16}.json         reading packs, 8 pages a file (pAAA-BBB)
+pack/v5/options/{rawi}.{hash16}.json                    the options catalogue of one rāwī
+```
+
+`hash16` is the first 16 hex digits of the file's sha256. A file whose bytes change gets a new name; a file whose bytes
+do not change keeps its name from one deploy to the next, whatever else was rebuilt. Never build a file name yourself:
+take it from the index.
+
+The index (`PackIndex` in `web/src/pack.ts`):
+
+```json
+{"schema": 5, "layout": "madinah15",
+ "bundles": {
+   "hafs/p001-008": {"file": "madinah15/hafs/p001-008.88ac9f45052edb79.json",
+                     "sha256": "88ac9f45052edb79638dfbf505bcf6fa416244a7b91ec96e689e6e33590af6e6",
+                     "bytes": 103839, "pages": [1, 8]},
+   "…": {}},
+ "options": {
+   "hafs": {"file": "options/hafs.babd41d3789e76c2.json",
+            "sha256": "babd41d3789e76c2dfd2e3221fb806d398afea013b3e54b7303f51d33108bc2b", "bytes": 57062},
+   "…": {}}}
+```
+
+- `bundles`: one entry per rāwī and bundle, keyed `"{rawi}/pAAA-BBB"`. `pages` is the first and last page the file
+  holds (every page between them is in it). `file` is relative to the index's folder.
+- `options`: one catalogue per rāwī: the keys a reader can switch, their wujūh and labels, and the taḥrīr constraints
+  over the whole muṣḥaf ([render.md §4](render.md#4-reading-packs-and-the-options-catalogue)).
+- `sha256` and `bytes` are those of the file exactly as served.
+
+What a bundle and a catalogue hold is in [render.md §4](render.md#4-reading-packs-and-the-options-catalogue); the
+app does not read them itself. It hands them to the web renderer: `resolve(pack, choice)` in `web/src/pack.ts` gives
+the page view, `layoutPage` and `toSVG` / `toCanvas` draw it, `options.ts` checks a choice against the catalogue. The
+font (`hb-madina.otf`) belongs to the renderer and ships with it; it is not part of the sync.
+
+Sizes on 2026-12-07 (twenty ruwāt, pages 1-604): 1,520 bundles (76 a rāwī) and 20 catalogues, 1,541 files with the
+index; 195.7 MB as served uncompressed, 22.6 MB gzip-compressed (the site sends brotli or gzip). One rāwī: 9.1-12.3 MB,
+about 1.0-1.3 MB compressed, plus a catalogue of 57-185 KB. The largest file is the index, 289 KB (91 KB compressed);
+the largest bundle 194 KB.
+
+## Syncing
+
+1. **Fetch `pack/v5/index.json`.** It is small and changes with every deploy that changes a file. The site serves it
+   with `Cache-Control: max-age=0, must-revalidate` and an ETag, so a conditional request (`If-None-Match`) costs
+   almost nothing when nothing changed.
+2. **Work out what changed.** Compare the new index with the one the app last finished syncing, key by key: an
+   entry whose `sha256` differs, or a key that is new, must be downloaded; a key that is gone is deleted. Only for the
+   ruwāt the app keeps (one, several or all twenty: the app's choice).
+3. **Download each changed file** from `pack/v5/` + `file`. Check its byte count and sha256 against the entry. These
+   files never change once published, so any cache may keep them for good (the site sends `Cache-Control: public,
+   max-age=31536000, immutable`).
+4. **If a file is missing (404) or its sha256 is wrong**, the site was deployed after the index was fetched (a deploy
+   replaces every file at once, and the old names are gone). Start again from step 1. Give up after two or three
+   tries and keep what the app has.
+5. **Switch only when everything is in.** Keep reading the old files until every file of the new index (for the
+   ruwāt kept) is downloaded and checked; then store the new index as current and delete the files it no longer
+   lists. A bundle and a catalogue from two different deploys must not be used together: the catalogue's constraints
+   are worked out from all of that build's pages.
+
+A first install is the same steps with an empty store. An app that bundles some packs for offline first use ships
+them with the index they came from, and syncs from there.
+
+## What the app stores
+
+- The index it last finished syncing (the current one).
+- For each key of that index it keeps: the file's bytes (or anything made from them) and its sha256.
+- The reader's choices, per rāwī: `{key: wajh}`, as the web stores them. After a sync a stored choice can name a wajh
+  the new catalogue no longer offers; the web drops it and shows the refusal (`options.ts` `wholeChoice`,
+  `globalConflicts`). Keep the choices; do not reset them on a sync.
+
+## The schema
+
+The `5` in `pack/v5/` is the pack schema: `PACK_SCHEMA` in `render/pack.py` and in `web/src/pack.ts`, which must be
+equal (the publish fails otherwise, and `web/test/pack_contract.test.ts` checks it). An app is built for one schema
+and only ever reads that schema's folder: an app built for 5 asks for `pack/v5/index.json` whatever the site has
+moved on to.
+
+**Never changes within a schema:** the folder layout above, the index's fields and their meaning, the bundle key
+form `"{rawi}/pAAA-BBB"`, and every field the resolver or the renderer reads in a bundle, a page view or a catalogue
+(its name, type and meaning). Removing or renaming such a field, or changing what it means (as schema 5 changed what
+`farsh` on a word means), is a new schema.
+
+**Can change without a new schema:** the content (any reading, cite, constraint, label, any page's view), the number
+of pages in a bundle and the bundle names (take them from the index), new ruwāt, new keys and wujūh, and new fields
+that an older client can ignore.
+
+**A new schema** (say 6) is published in its own folder, `pack/v6/`, with its own index. A new build of the app reads
+it; an app built for 5 keeps reading `pack/v5/` for as long as the site publishes it. If `pack/v5/index.json` answers
+404, schema 5 has been retired: keep using what is stored and ask the reader to update the app.
+
+How long an old schema stays published, and where its files come from once the packs are built in the new schema, is
+not decided yet (STATUS.md, Waits on Eisa).
+
+## Checking
+
+- The publish (`npm run assets` in `web/`) fails if a published file is not what the index says
+  (`web/scripts/pack_contract.ts` `packTreeProblems`), if the packs' schema is not the resolver's, or if a cite still
+  holds book text.
+- `python -m render.pack vectors` writes test cases (a choice and the page view it must give, or its sha256) for each
+  rāwī; `web/test/pack.test.ts` runs the web resolver against all of them. A second resolver (a native one, later)
+  must pass the same vectors.

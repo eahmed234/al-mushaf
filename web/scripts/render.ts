@@ -23,7 +23,7 @@ import { fitDigitalKhatt, fitJustified, fitMadina, fitWidth, madinaGeometry } fr
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { catalogueLabeller } from "../src/labels.ts";
-import { loadShaper, loadView, REPO } from "./node.ts";
+import { loadShaper, loadView, publishedCatalogue, REPO } from "./node.ts";
 
 const { values: a } = parseArgs({
   options: {
@@ -57,9 +57,9 @@ const geometry = a.natural
 if (a.ruku) geometry.outer = +a.outer!;
 const ppu = geometry.fontSize / shaper.upem;
 const t2 = performance.now();
-// the bar labels are the published catalogue's (npm run assets writes public/options/); none without it
-const catFile = join(REPO, `web/public/options/${a.rawi}.json`);
-const label = existsSync(catFile) ? catalogueLabeller(JSON.parse(readFileSync(catFile, "utf8"))) : undefined;
+// the bar labels are the published catalogue's (npm run assets writes public/pack/v5/options/); none without it
+const cat = publishedCatalogue(a.rawi!);
+const label = cat ? catalogueLabeller(cat) : undefined;
 const style = a["ruku-style"] ? { ...SLICE_STYLE, ruku: { ...SLICE_STYLE.ruku, ...JSON.parse(a["ruku-style"]) } } : SLICE_STYLE;
 const dl = layoutPage(shaper, view, { style, geometry, marks: !a["no-marks"], label, ruku: a.ruku, ...(a.pause ? { pause: a.pause as "gap" | "word" } : {}), fitLine: a.natural ? fitNatural : a.dk ? fitDigitalKhatt : a.fit ? fitJustified(JSON.parse(a.fit)) : fitMadina });
 const t3 = performance.now();

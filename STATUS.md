@@ -20,15 +20,15 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | all 114: differ 726, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-07 (after the uṣūl pass) | `python3 -m checks.usul_debt` |
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 626 OK (61 modules; about 3 min); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` over pages 1-293: 16,914 cases, 1,604 refused, 0 failures, constraints 0 failures (packs 1-293 rebuilt after the uṣūl pass, deployed 2026-12-07; `prove` as shipped reads pages 1-604 since every sūrah has a farsh, so it was run with `last_surah` 17) | 2026-12-07 (the uṣūl pass) | `python3 tools/test.py` |
+| Tests | 628 OK (61 modules; about 3½ min); web `npm test` 93 (none skipped; about 6 min over 8,412 views), typecheck clean; mark overlaps 0, pause collisions 0 (packs 1-604); `render.pack prove` over pages 1-604: 35,079 cases, 2,703 refused, 0 failures, constraints 0 mismatches (packs 1-604, 2026-12-07, not deployed) | 2026-12-07 (the uṣūl pass; prove: packs 1-604) | `python3 tools/test.py` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed, the uṣūl pass's 22 committed e5894ba (audited) | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
 - Line breaks for all 604 Madinah pages (`data/layout/madinah15.json`). Page view schema 5 (pause signs, ḥizb /
   sajdah signs per rāwī, āyah ends and numbers per rāwī's count, rukūʿ marks; a farsh word marked only where its
-  reading differs from Ḥafṣ's, its differing letters in `diff`); 3,157 views exported (Ḥafṣ, Warsh, al-Sūsī pages
-  1-604; all twenty pages 1-49 and 268-293), 2026-12-04; pause signs and bar overlaps still 0 over all of them.
+  reading differs from Ḥafṣ's, its differing letters in `diff`); 8,412 views exported (Ḥafṣ, Warsh, al-Sūsī pages
+  1-604; all twenty pages 1-49 and 268-604), 2026-12-07, for the tests and corpus checks only (none published).
 - Colouring: a coloured letter's entry stroke (the previous glyph's connector) takes its colour (`layout.ts exitEnd`,
   `DrawGlyph.join`); farsh letters coloured, no bar where a letter differs. Committed 5672006.
 - **Pause signs in the gap** (Eisa, 2026-12-04): drawn between the words at the alif's height, the gap given a floor
@@ -41,11 +41,15 @@ Numbers are as recorded in the log; none was re-run for this file.
   → 0 / 0 (`node web/scripts/mark_overlaps.ts`); sheets `build/print_sheets/bars/`. Committed (948c203) and deployed 2026-12-04.
 - **Print sheets** (`tools/print_sheet.py`, `tools/print_books.json`): Eisa's twelve printed muṣḥafs (`books/*-ED-6.pdf`)
   beside the render; muṣḥaf page n is PDF page n + 4 in all twelve (checked at 1, 302, 604). [docs/checks.md §6](docs/checks.md).
-- Reading packs for all twenty ruwāt over **pages 1-293 (sūrahs 1-17)** (the range follows the built sūrahs,
-  `render.pack last_surah()`; page 293's 18:1-4 has no farsh yet); `render.pack prove`: 16,922 random choices equal the
-  engine, 1,574 refused, 0 failures; constraint proof 0 failures for every rāwī (Khallād 1,601 cases, the stop's form
-  included) (2026-12-05, after the thaw of 2026-12-05, packs rebuilt, not deployed). **Deployed 2026-12-04** (3c0f672). Sheets of 16-17
-  beside the prints: `build/print_sheets/s16-17/` (nine; the prints' mid-verse line breaks differ from ours on several pages).
+- **Reading packs for all twenty ruwāt over pages 1-604** (2026-12-07, audited, deployed): 1,520 bundles,
+  0 errors, 12 min with `--jobs 8`; `render.pack prove` (now sampling the built pages): 35,079 random choices equal
+  the engine, 2,703 refused (Warsh's), 0 failures; constraint proof 0 mismatches for every rāwī; mark overlaps 0 / 0
+  (12,080 pages, default and worst case), pause collisions 0 (53,808 signs). al-Sūsī p355 (an off-page rule of
+  24:36:14) packed by a pack-form extension; bundles byte-stable across rebuilds (`as_base` was in hash-seed order).
+  Sheets 294-604 beside the prints: `build/mobile_packs/sheets/`. Log: "Packs for the whole muṣḥaf and the pack contract".
+- **The pack contract** ([docs/packs.md](docs/packs.md), for Yusuf and Android): `pack/v5/index.json` (per bundle
+  file, pages, sha256, bytes; per rāwī the catalogue), files named by their content's sha256, cached for good; the web
+  app reads the same index. 1,541 files, 197.7 MB raw, 22.6 MB gzip (one rāwī about 1.1 MB gzip).
 - `web/`: options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix
   buttons, mobile bottom sheet, word card, rukūʿ toggle, justification with the 16,500-unit text block. Layers 4
   and 5, the rukūʿ marks and the justification changes and everything committed up to 5fba9de were **deployed 2026-12-04** (al-mushaf.pages.dev,
@@ -59,8 +63,8 @@ Numbers are as recorded in the log; none was re-run for this file.
   What the uṣūl tables got wrong at these sūrahs was listed (21 entries in `data/usul_problems.yaml`) and fixed in
   the uṣūl pass (thaw of 2026-12-07; log "The uṣūl pass"); guard 3's farsh-against-uṣūl places are in `data/farsh_usul_explained.yaml`. New in
   the pipeline: `farsh_books.mark_base` (Ḥafṣ's khulf: only his first wajh is base), `farsh_text.sakin_after`,
-  merged tanwīn read by `farsh_marks`, `tools/check.py` accepts a sūrah with no farsh. Not done: reading packs and
-  page views past page 293 (upper half). Log: "Farsh of sūrahs 18-114".
+  merged tanwīn read by `farsh_marks`, `tools/check.py` accepts a sūrah with no farsh. Packs and views past 293:
+  done 2026-12-07 (upper half, above). Log: "Farsh of sūrahs 18-114".
 
 Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
 
@@ -168,11 +172,17 @@ Rendering (by eye; sheets in `build/`):
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways (41:44's idkhāl settled by budur 284 in the
    uṣūl pass). Rulings made on the
    precedents, for Eisa to overrule: decisions.md, Reading rulings, 2026-12-07.
+15. **Old pack schemas** (docs/packs.md): when the pack schema becomes 6, how long `pack/v5/` stays published (until
+   a date, until no app built for 5 is in use, or for good), and where its files come from: (a) the last v5 build kept
+   as it is (old apps keep working, get no corrections); (b) the builder writes v5 beside v6 from the same data (old
+   apps get corrections; two formats kept up); (c) v5 dropped at the bump (old apps keep what they stored and ask
+   for an update). (a) and (b) need a home for the files, since `build/` is not kept and a deploy publishes only
+   `web/public/`: an archive (e.g. a release asset) that `assets.mjs` copies in, or a second Pages project or bucket.
 
 ## Next steps
 
-1. **Reading packs and page views for pages 294-604** (`render.pack`), and Eisa's review of 18-114 in
-   `tools/editor.py`. Still listed by the batch: combine's 20 lines, 22 places only al-Futūḥ states
+1. Eisa's review of 18-114 in `tools/editor.py` (packs and views for 294-604 built 2026-12-07; commit and deploy
+   them). Still listed by the batch: combine's 20 lines, 22 places only al-Futūḥ states
    (`build/batch_18-114.md`). Left by the uṣūl pass (log, "The uṣūl pass"): Abū Jaʿfar's wujūh in عادا الأولى 53:50
    (idah 117 does not name them); the madd before a merged tāʾ; 6:80 هدان (wafi 145, al-Kisāʾī alone) not checked for the same placement fault.
 2. **Engine gaps** the uṣūl tables have no detector for (idghām ṣaghīr across words, tarqīq, taghlīẓ, hāʾ al-taʾnīth,
@@ -184,8 +194,9 @@ Rendering (by eye; sheets in `build/`):
    signs, the hāʾ al-sakt at a stop, the prints' Kūfī numbering; deploy and collect feedback; packs for each new batch
    of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2). [docs/render.md](docs/render.md).
 5. **Mobile** (Eisa, 2026-12-07: the apps wrap the web renderer and download the packs at runtime; decisions.md,
-   Rendering): packs for pages 294-604 and `render.pack prove` over them; a schema-versioned pack path and the
-   sync rule written down for Yusuf; the shell technology (not ruled); then the iOS shell (Yusuf) and Android.
+   Rendering): packs 1-604 and the pack contract (`pack/v5/`, [docs/packs.md](docs/packs.md)) done 2026-12-07, to be
+   deployed; the old-schema policy (Waits on Eisa 15); the shell technology (not ruled); then the iOS shell (Yusuf) and
+   Android.
 6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file

@@ -15,9 +15,8 @@ Three things live here:
 ## Where it stands
 
 Uṣūl (the general rules) cover the whole Qurʾān for all twenty ruwāt. Farsh (the word-by-word
-differences) is built for sūrahs 1-17 so far, a few sūrahs per batch. The web demo shows pages
-1-293 (sūrahs 1-17) with options for all twenty ruwāt, and all 604 pages in the default reading of
-Ḥafṣ, Warsh and al-Sūsī. The day-to-day state, open questions and next steps are in
+differences) is built for all 114 sūrahs. The reading packs cover all 604 pages with options for
+all twenty ruwāt; the web demo and the apps read them ([docs/packs.md](docs/packs.md)). The day-to-day state, open questions and next steps are in
 [STATUS.md](STATUS.md).
 
 ## Quick start

@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { Shaper, MADINA } from "../src/shape.ts";
 import { DkHarfBuzz } from "../src/dkhb.ts";
 import type { PageView } from "../src/layout.ts";
+import { packIndexPath, type PackIndex } from "../src/pack.ts";
+import type { SlimCatalogue } from "../src/publish.ts";
 
 export const REPO = fileURLToPath(new URL("../../", import.meta.url));
 export const FONT = join(REPO, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
@@ -36,6 +38,18 @@ export async function loadShaper(): Promise<Shaper> {
   }
   if (process.env.HB_ENGINE) throw new Error(`HB_ENGINE=${process.env.HB_ENGINE}: only "dk" (or unset)`);
   return Shaper.load(font, MADINA);
+}
+/** The published pack folder (`npm run assets`), pack/v{PACK_SCHEMA}/ under web/public/. */
+export const PUBLISHED_PACKS = join(REPO, "web/public", packIndexPath().replace(/\/index\.json$/, ""));
+/** The published index, or null before `npm run assets`. */
+export function publishedIndex(): PackIndex | null {
+  const f = join(PUBLISHED_PACKS, "index.json");
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
+}
+/** A rāwī's published options catalogue, or null when none is published. */
+export function publishedCatalogue(rawi: string): SlimCatalogue | null {
+  const e = publishedIndex()?.options[rawi];
+  return e ? JSON.parse(readFileSync(join(PUBLISHED_PACKS, e.file), "utf8")) : null;
 }
 export function loadView(rawi: string, page: number): PageView {
   const f = join(need(VIEWS, VIEW_HOW), `${rawi}_p${String(page).padStart(3, "0")}.json`);

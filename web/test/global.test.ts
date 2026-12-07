@@ -99,8 +99,13 @@ test("Warsh: badal qaṣr with imala_ya taqlīl is refused everywhere, also on a
 
 test("Warsh: imala_ya reaches imala_alif_tanith on pages without imala_ya (tied: the whole choice)", () => {
   const c = cat("warsh");
-  assert.deepEqual(wholeChoice(c, { imala_ya: "taqlil" }), { imala_ya: "taqlil", imala_alif_tanith: "taqlil" });
-  assert.deepEqual(wholeChoice(c, { imala_ya: "taqlil", imala_alif_tanith: "fath" }), { imala_ya: "taqlil", imala_alif_tanith: "fath" });
+  // every key the catalogue ties to imala_ya takes its wajh: imala_alif_tanith, and since the packs of 294-604
+  // imala_ras_ay_ha too (pp584, 595: the engine's wujūh there are imala_ya's, api.tied)
+  const tiedToYa = Object.keys(c.tied).filter((k) => c.tied[k].includes("imala_ya")).sort();
+  assert.ok(tiedToYa.includes("imala_alif_tanith"), JSON.stringify(c.tied));
+  assert.deepEqual(wholeChoice(c, { imala_ya: "taqlil" }), { imala_ya: "taqlil", ...Object.fromEntries(tiedToYa.map((k) => [k, "taqlil"])) });
+  assert.deepEqual(wholeChoice(c, { imala_ya: "taqlil", imala_alif_tanith: "fath" }),
+    { imala_ya: "taqlil", ...Object.fromEntries(tiedToYa.map((k) => [k, "taqlil"])), imala_alif_tanith: "fath" });
   // allowed with tawassuṭ of the badal (and of the ʿāriḍ, warsh_badal_arid): no page refuses it, including the 37 with the faʿlā words alone
   assert.deepEqual(globalConflicts(c, { badal: "tawassut", imala_ya: "taqlil", madd_arid: "tawassut" }), []);
   assert.deepEqual(refusedOn(allPacks("warsh"), c, { badal: "tawassut", imala_ya: "taqlil", madd_arid: "tawassut" }), []);

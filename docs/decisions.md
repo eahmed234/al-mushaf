@@ -291,9 +291,9 @@ Places (Eisa):
   shells around `web/` (one resolver, one shaper, one layout); Yusuf does the Xcode side, the Android build may be
   outsourced. No live API: the static reading packs stay the contract between the data and the apps, and the apps
   download them from the site at runtime (by `index.json`'s hashes) rather than bundling them, so a change to the
-  uṣūl or farsh tables reaches the apps by a pack rebuild and deploy, with no app rebuild. Not yet done, and not yet
-  ruled in detail: a schema-versioned pack path so an old app keeps its schema, the shell technology, which ruwāt
-  ship inside the app. Native shaping may come later for one platform without changing the packs.
+  uṣūl or farsh tables reaches the apps by a pack rebuild and deploy, with no app rebuild. The schema-versioned pack
+  path and the sync rule are written down in [packs.md](packs.md) (2026-12-07). Not yet ruled: how long an old
+  schema stays published (STATUS, Waits on Eisa), which ruwāt ship inside the app. Native shaping may come later for one platform without changing the packs.
 - **The shell is Capacitor** (Eisa, 2026-12-07: «Lets do the capacitor»), without the Ionic UI framework for now
   (to be looked at again when the app's screens are designed). The renderer demo stays as the workbench; the app is
   a second entry point on the same renderer modules. First step: a spike on its own branch that Yusuf builds in

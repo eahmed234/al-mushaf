@@ -1604,6 +1604,52 @@ the pages it cites; written by a subagent, audited by the orchestrator. Base 419
 - **Not done:** Abū Jaʿfar's wujūh in عادا الأولى (idah 117 does not name them); the madd before a merged tāʾ (Ḥamzah's
   idghām, al-Sūsī's); Shuʿbah's sākin yāʾ at a stop at 43:68:1 is not under test (read refs are whole verses).
 
+## Packs for the whole muṣḥaf and the pack contract (2026-12-07)
+
+For the apps (Eisa, 2026-12-07: they wrap the web renderer and download the packs at runtime). Written by a subagent
+for the orchestrator to audit. No frozen file touched; no engine or data change.
+
+- **`render.pack prove` crashed** (FileNotFoundError near p393-400): it sampled `pages_in_scope()`, which follows
+  `data/farsh_books` and became 604 pages with the farsh of 18-114, while packs existed to 293. It now samples what is
+  built (`built_pages`, from `index.json`; 42 pages a rāwī or one in seven, plus every page with a word on 3+ keys)
+  and lists the scope's unbuilt pages. `tests/test_pack.py ProvePages` (fails on the old code: it asks for pages
+  past the 16 built).
+- **One page could not be packed:** al-Sūsī p355. His verse 24:36 runs over from p354 (`page_span`), and the idghām of
+  24:36:14 colours 24:37:1, the page's first word: a rule `off_page` in the view, which pack form refused. Not an
+  engine fault (the view is right). Pack form now carries such a rule first on the page's first word with its own
+  `slot`, and `resolve` (pack.py and pack.ts) keeps a rule's own `slot`; older packs have none, so an older resolver
+  reads them the same. Schema kept at 5 (no app exists yet; the web ships with the packs). `SAMPLE` gains ("susi", 355).
+- **Packs for pages 1-604**, twenty ruwāt: 1,520 bundles, 0 errors, 712 s wall with `--jobs 8` (5,578 worker-s).
+  `prove`: 35,079 cases, 2,703 refused (all Warsh's), 0 failures; constraint proof 0 mismatches for every rāwī
+  (Warsh 14,234 compared, Qālūn 11,717, …); unbuilt 0. `vectors`: 64 a rāwī.
+- **Views:** all twenty ruwāt exported on 294-604 too (and the older exports redone after the farsh of 18-114 and the
+  uṣūl pass: Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49, 268-293), with shape dumps, for the corpus checks and the
+  parity test; none is published (every page of every rāwī has a pack). 8,412 views. Pause signs: 53,808, 0 within
+  40 units of another glyph (`pause_collisions.ts`); mark overlaps over 12,080 pack pages, default and worst-case
+  choice (413 keys set): 0 and 0 (`mark_overlaps.ts`).
+- **A bundle's bytes followed the hash seed.** `as_base` was a dict made from a set, so two builds of the same content
+  could write it in different orders. It is now in the page's keys order. Proof: two full builds with different input
+  hashes (before and after the fix), 792 of 1,520 bundles byte-identical as published, and every one of the other 728
+  has a page with two `as_base` keys; against the deployed packs of 1-293 (a third input hash), 385 of 740 identical,
+  the other 355 all with such a page (the twenty p289-296 bundles also gained pages 294-296);
+  `tests/test_pack.py SameBytes` builds one page under two hash seeds (fails on the old code).
+- **The pack contract** ([packs.md](packs.md)): `web/public/pack/v5/index.json` (per bundle: file, pages, sha256,
+  bytes; per rāwī: the catalogue), files named by the first 16 hex digits of their sha256, `_headers` caching them for
+  good. The build's input hash is not published (it is one value for every bundle and changes with any edit). The
+  web app reads the same index (`pack.ts PACK_SCHEMA`, `packIndexPath`; `site.json` schema 2 keeps views and sūrahs).
+  The publish fails if a bundle's schema is not the resolver's or the tree is not its index (`pack_contract.ts
+  packTreeProblems`); `web/test/pack_contract.test.ts` with broken inputs.
+- **Sizes:** 1,541 files under `pack/v5/` (index, 1,520 bundles, 20 catalogues), 197.7 MB raw, 22.6 MB gzip; one rāwī
+  9.1-12.3 MB raw, 1.0-1.3 MB gzip; the index 289 KB (91 KB gzip); 1,545 files in `web/public/`.
+- **Sheets** (print beside ours): `build/mobile_packs/sheets/` (Ḥafṣ 400, Warsh 450, Qālūn 520, al-Dūrī 600, Ibn
+  Wardān 500, Khallād 350).
+- **A test's expectation moved with the data:** `web/test/global.test.ts` expected Warsh's `imala_ya` to fill only
+  `imala_alif_tanith`; over 1-604 the catalogue also ties `imala_ras_ay_ha` to it (pp584, 595, where the engine gives
+  the two the same wujūh, `api.tied`). The test now takes the ties from the catalogue. Not judged here.
+- **Test time:** `npm test` reads every exported view and shape dump (8,412 views, 953 MB of dumps): 93 tests pass, about
+  6 min (the layout and labels tests some 2 min each). Python: 628 tests OK (61 modules, 3½ min).
+- **Not decided:** how long an old schema stays published and where its files come from (STATUS, Waits on Eisa).
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

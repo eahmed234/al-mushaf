@@ -17,8 +17,10 @@ from .needs import sources
 # (rāwī, page): Warsh's badal taḥrīr (3, 19); a farsh khulf (Khallād p1: 1:6:2); waqf forms at the stop (Khallād p32:
 # taḥqīq/naql, sakt_al × waqf_al; Hishām p258: four); Qālūn p213 (munfaṣil changes a word only with ṣilah before a
 # hamzah: found by pairs, missed by single switches); al-Sūsī, Ḥafṣ
+# al-Sūsī p355: his verse 24:36 runs over from p354, and the idghām of 24:36:14 (on p354) colours 24:37:1, the page's
+# first word (a rule `off_page` in the view; pack form refused it until 2026-12-07, so the page had no pack)
 SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 32), ("hisham", 258), ("qalun", 213), ("susi", 19),
-          ("hafs", 3)]
+          ("hafs", 3), ("susi", 355)]
 
 
 @sources
@@ -133,8 +135,8 @@ class Packs(unittest.TestCase):
     def test_keys_are_the_engines(self):
         for (r, p), (pack, _) in self.built.items():
             with self.subTest(r=r, p=p):
-                ref = P.covering_ref(P.page_lines(p))
-                ch = self.m.choices(r, ref)
+                ref, stop = P.page_span(r, P.page_lines(p))   # as the page is read (a verse run over: no stop)
+                ch = self.m.choices(r, ref, stop=stop)
                 keys = {k: w for k, w, _ in pack["keys"]}
                 for k, w in ch.items():   # every choice the API lists, with its wujūh in its order (default first)
                     self.assertEqual(keys[k], list(w), k)
@@ -241,6 +243,61 @@ class Scope(unittest.TestCase):
             self.covers(K.pages_in_scope(short), last)
         with self.assertRaises(AssertionError):   # and the 1-15 scope against the 1-17 data, as the test began
             self.covers(K.pages_in_scope(15), 17)
+
+
+@sources
+class SameBytes(unittest.TestCase):
+    """A page pack's bytes do not depend on the process: the published sha256 of a bundle (docs/packs.md) changes only
+    when its content does. Broken input: two processes with different string hash seeds, under which a dict made from
+    a set comes out in different orders (abul_harith p35's `as_base`, made from a set until 2026-12-07: seed 1 gave
+    ibdal_sakin_lam first, seed 3 imala_alif_tanith)."""
+
+    def test_two_hash_seeds_give_the_same_pack(self):
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+        root = Path(K.__file__).resolve().parents[1]
+        code = ("from mushaf_data.api import Mushaf; from render import pack as K; "
+                "pk, fx = K.build_page(Mushaf(), 'abul_harith', 35); print(K._dump(pk) + K._dump(fx))")
+        out = [subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
+                              env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}).stdout
+               for seed in ("1", "3")]
+        import re
+        as_base = [re.search(r'"as_base":\{[^}]*\}', o).group(0) for o in out]
+        self.assertEqual(as_base[0], '"as_base":{"imala_alif_tanith":"imala_ya","ibdal_sakin_lam":"ibdal_sakin"}')
+        self.assertEqual(as_base[1], as_base[0])   # in the page's keys order, whatever the seed
+        self.assertTrue(out[0] == out[1], "the two processes built different bytes")
+
+
+class ProvePages(unittest.TestCase):
+    """`prove` samples the pages that are built, not the scope: with the farsh of 18-114 the scope became 604 pages
+    while packs existed to 293, and `prove` asked for bundles never built (FileNotFoundError at p393-400)."""
+
+    def test_only_built_pages_are_proved(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            # broken input: a build of pages 1-16 only, against a scope (data/farsh_books) of the whole muṣḥaf
+            idx = {"schema": K.PACK_SCHEMA, "bundles": {f"hafs/{K.bundle_of(a)}": {"pages": list(range(a, a + 8)),
+                                                                                 "hash": "x", "widen": 0, "bytes": 1}
+                                                        for a in (1, 9)}}
+            (out / K.LAYOUT / "hafs").mkdir(parents=True)
+            (out / "facts" / "hafs").mkdir(parents=True)
+            (out / K.LAYOUT / "index.json").write_text(json.dumps(idx))
+            for a in (1, 9):
+                b = K.bundle_of(a)
+                (out / K.LAYOUT / "hafs" / f"{b}.json").write_text(json.dumps({"pages": {str(p): {} for p in range(a, a + 8)}}))
+                (out / "facts" / "hafs" / f"{b}.json").write_text(json.dumps(
+                    {str(p): {"largest": 3 if p == 12 else 1} for p in range(a, a + 8)}))
+            with mock.patch.object(K, "OUT", out):
+                self.assertGreater(len(K.pages_in_scope()), 16)
+                got = K.prove_pages(["hafs", "warsh"])
+            self.assertEqual(got["hafs"], list(range(1, 17)))   # 42 spread over 16 built pages: all of them
+            self.assertEqual(got["warsh"], [])                    # nothing built for him: nothing to prove
 
 
 if __name__ == "__main__":

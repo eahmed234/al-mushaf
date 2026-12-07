@@ -40,6 +40,24 @@ export interface Bundle {
   pages: Record<string, Pack>;
 }
 
+/** The pack schema this resolver reads (render/pack.py `PACK_SCHEMA`). The site publishes each schema under its own
+ *  path, `pack/v{schema}/`, so a client built for one schema keeps reading that path (docs/packs.md). */
+export const PACK_SCHEMA = 5;
+/** Where the index of a schema's packs is published, relative to the site's root. */
+export const packIndexPath = (schema: number = PACK_SCHEMA) => `pack/v${schema}/index.json`;
+
+/** A published file: its path relative to the index's folder (its name carries the first 16 hex digits of its
+ *  sha256, so a changed file has a new URL), the sha256 of its bytes and their count. */
+export interface IndexFile { file: string; sha256: string; bytes: number }
+/** `pack/v{schema}/index.json`: every bundle (`"{rawi}/pAAA-BBB"`, its first and last page) and catalogue (per
+ *  rāwī). A file's sha256 changes only when its published bytes do. */
+export interface PackIndex {
+  schema: number;
+  layout: string;
+  bundles: Record<string, IndexFile & { pages: [first: number, last: number] }>;
+  options: Record<string, IndexFile>;
+}
+
 /** A choice the page refuses. `disallowed`: taḥrīr constraints (pack.py `Disallowed`); `no_wajh`: a key of the page
  *  given a wajh the page's key doesn't have (pack.py's ValueError). */
 export type Refusal =
@@ -134,7 +152,7 @@ export function resolve(pack: Pack, choice: Choice = {}): PageView {
   for (const w of words) {
     ((w.rules as Record<string, unknown>[] | undefined) ?? []).forEach((r, k) => {
       ids.set(`${w.slot}#${k}`, rules.length + 1);
-      rules.push({ id: rules.length + 1, ...r, slot: w.slot });
+      rules.push({ id: rules.length + 1, slot: w.slot, ...r });   // an off-page rule keeps its own slot (pack.py pack_form)
     });
   }
   for (const w of words) {
