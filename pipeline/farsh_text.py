@@ -186,6 +186,46 @@ def pack(suras, carry_over: bool = True) -> None:
               + ("" if changed else "; numbering unchanged, nothing rewritten"))
 
 
+@lru_cache(maxsize=1)
+def _slot_texts() -> dict[str, dict[str, list[str]]]:
+    """slot → rāwī → his farsh texts there: the written cases (pipeline/out, by keys.json's slots), else data/farsh_text."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for f in sorted((DATA / "farsh_text").glob("*.yaml")):
+        for s, e in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items():
+            out[str(s)] = _by_rawi(e.get("groups") or [])
+    if (WORK / "keys.json").exists():
+        cs = json.loads((WORK / "keys.json").read_text(encoding="utf-8"))
+        outs = written(cs)
+        for c in cs:
+            if c["key"] in outs:
+                for s in c["slots"]:
+                    out[s] = _by_rawi(outs[c["key"]].get("groups") or [])
+    return out
+
+
+def _by_rawi(groups: list[dict]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = defaultdict(list)
+    for g in groups:
+        if g.get("text"):
+            for r in g.get("readers") or []:
+                out[r].append(g["text"])
+    return dict(out)
+
+
+def sakin_after(c: dict, readers: list[str]) -> bool:
+    """Whether a reader of the group meets a sākin after the word: his own farsh text of the next slot where one is written
+    (بل 27:66:1: Ibn Kathīr's أَدۡرَكَ opens on a hamzat qaṭʿ, wafi 336), else the Ḥafṣ word after it (`before_sakin`)."""
+    order, pos = _positions()
+    for s in c.get("slots") or [None]:
+        i = pos.get(s)
+        own = _slot_texts().get(order[i + 1], {}) if i is not None and i + 1 < len(order) else {}
+        for r in readers or [None]:
+            ts = own.get(r)
+            if any(t.startswith("ٱ") for t in ts) if ts else c.get("before_sakin"):
+                return True
+    return False
+
+
 def check(c: dict, d: dict) -> list[str]:
     errs = []
     g = d.get("groups") or []
@@ -212,7 +252,7 @@ def check(c: dict, d: dict) -> list[str]:
             errs.append("a non-base group has the Ḥafṣ text (mark it base, or merge it)")
         if "wanted" in x and not (isinstance(x["wanted"], str) and x["wanted"].strip()):
             errs.append("`wanted` must say what the text lacks")
-        if t and c.get("before_sakin") and re.search("\u06e1[\u06d6-\u06dc]*$", t):
+        if t and re.search("\u06e1[\u06d6-\u06dc]*$", t) and sakin_after(c, x.get("readers") or []):
             errs.append("ends in a sukūn before a sākin: write the waṣl vowel (وَلَٰكِنِ ٱلشَّيَٰطِينُ)")
         if t:  # the rasm is kept (Eisa, 2026-12-04): Ḥafṣ's letters, the reading in small marks, unless the muṣḥaf differs
             errs += [p for s in c.get("slots") or [] for p in rasm_problems(s, c["hafs"], t)]

@@ -137,7 +137,8 @@ class ProblemsFile(unittest.TestCase):
 
 class BatchRefuses(unittest.TestCase):
     """pipeline.batch's main(): a frozen file changed → exit 2 before any stage runs; --thaw → runs, with the banner; a stop at
-    the end of the half → exit 3, unless thawed."""
+    the end of the half → exit 3, unless thawed. The stale stage (farsh_books.stale over every other built sūrah, minutes
+    once 18-114 were built) is mocked: the test checks that it runs, not what it finds (tests/test_farsh_rebuild.py)."""
 
     def run_main(self, argv, changed=(), stop=()):
         calls = []
@@ -153,6 +154,7 @@ class BatchRefuses(unittest.TestCase):
                 mock.patch.object(batch, "guards", lambda *a, **k: calls.append("guards")), \
                 mock.patch.object(batch, "freeze", fake_freeze), \
                 mock.patch.object(batch, "report", lambda rep: "report\n"), \
+                mock.patch("pipeline.farsh_books.stale", lambda ss: calls.append("stale") or []), \
                 mock.patch.object(batch, "BUILD", Path(tmp.name)), \
                 mock.patch("pipeline.gate.chapter_pages", lambda s: ([293], [283])), \
                 mock.patch.object(sys, "argv", ["batch", "--surah", "12", "13", *argv]), \
@@ -175,7 +177,7 @@ class BatchRefuses(unittest.TestCase):
     def test_thaw_goes_on_loudly(self):
         code, calls, out, err = self.run_main(["--thaw", "audited fix of wafi 94"], changed=["data/usul/imala.yaml"])
         self.assertEqual(code, 0)
-        self.assertEqual(calls, ["before", "guards"])
+        self.assertEqual(calls, ["before", "guards", "stale"])
         self.assertIn("THAW", out)
         self.assertIn("audited fix of wafi 94", out)
 
@@ -186,7 +188,7 @@ class BatchRefuses(unittest.TestCase):
 
     def test_clean_run(self):
         code, calls, out, err = self.run_main([])
-        self.assertEqual((code, calls), (0, ["before", "guards"]))
+        self.assertEqual((code, calls), (0, ["before", "guards", "stale"]))
         self.assertNotIn("THAW", out)
 
     def test_stop_at_the_end(self):

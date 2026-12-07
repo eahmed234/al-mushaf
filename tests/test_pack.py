@@ -232,8 +232,15 @@ class Scope(unittest.TestCase):
         self.covers(K.pages_in_scope(), last)
 
     def test_a_scope_one_surah_short_is_caught(self):
-        with self.assertRaises(AssertionError):   # broken input: the 1-15 scope against the 1-17 data
-            self.covers(K.pages_in_scope(K.last_surah() - 2), K.last_surah())
+        # broken input: a scope that stops short of the built sūrahs. With all 114 built, 112-114 share page 604, so a
+        # scope two sūrahs short packs the same pages; the scope that stops at the last sūrah ending on an earlier page is
+        # one page short (with 1-17 built it was the 1-15 scope)
+        last = K.last_surah()
+        short = next(s for s in range(last - 1, 0, -1) if max(K.pages_in_scope(s)) < max(K.pages_in_scope(last)))
+        with self.assertRaises(AssertionError):
+            self.covers(K.pages_in_scope(short), last)
+        with self.assertRaises(AssertionError):   # and the 1-15 scope against the 1-17 data, as the test began
+            self.covers(K.pages_in_scope(15), 17)
 
 
 if __name__ == "__main__":

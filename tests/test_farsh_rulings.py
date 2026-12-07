@@ -47,7 +47,37 @@ class RasmSettled(unittest.TestCase):
             self.assertEqual(farsh_rasm.problems(slot, h[slot], text(slot, r)), [], slot)
             self.assertTrue(farsh_rasm.problems(slot, h[slot], old), slot)
         self.assertIn("7:161:18", farsh_rasm.RASM)
-        self.assertEqual(set(farsh_rasm.OPEN), set())  # 9:19:2, 9:19:4 settled too (Eisa, the rasm's marks, 2026-12-05)
+        for slot in ("9:19:2", "9:19:4"):  # settled too (Eisa, the rasm's marks, 2026-12-05)
+            self.assertNotIn(slot, farsh_rasm.OPEN)
+
+
+def open_problems(table: dict) -> list:
+    """What OPEN is for: a farsh place whose rasm waits on Eisa, so each entry is a real slot (on the spine and a
+    place of a built data/farsh_books file), not settled in RASM, with the question put to him."""
+    h, out = words(), []
+    for slot, q in table.items():
+        if slot not in h:
+            out.append((slot, "not a slot"))
+            continue
+        f = DATA / "farsh_books" / f"{int(slot.split(':')[0]):03d}.yaml"
+        places = {str(p) for e in (yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []) for p in e["place"]}
+        if slot not in places:
+            out.append((slot, "not a farsh place"))
+        if slot in farsh_rasm.RASM:
+            out.append((slot, "settled in RASM"))
+        if not isinstance(q, str) or "?" not in q:
+            out.append((slot, "no question"))
+    return out
+
+
+class RasmOpen(unittest.TestCase):
+    def test_every_open_slot_is_a_farsh_place_with_a_question(self):
+        self.assertEqual(open_problems(farsh_rasm.OPEN), [])
+
+    def test_a_bad_entry_is_caught(self):
+        for bad, why in (({"99:99:99": "which?"}, "not a slot"), ({"1:1:1": "which?"}, "not a farsh place"),
+                         ({"7:161:18": "which?"}, "settled in RASM"), ({"19:19:6": "the yāʾ"}, "no question")):
+            self.assertIn(why, [w for _, w in open_problems(bad)], bad)
 
 
 if __name__ == "__main__":

@@ -49,10 +49,43 @@ RASM = {
         "16:123:7")},
     # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two; Eisa 2026-12-05)
     "7:161:18": "Abū ʿAmr's خطاياكم with one tooth (wafi 276; Abū ʿAmr's print p. 171)",
+    # sūrahs 56-114 (2026-12-06)
+    "61:14:5": "أنصارا with the tanwīn's alif (wafi 370, idah 375; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
+    "61:14:6": "لله without the alif (wafi 370, idah 375; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
+    "71:25:2": "Abū ʿAmr's خطاياهم with one tooth (wafi 276; Abū ʿAmr's print p. 571), as 7:161:18",
+    "81:24:5": "بظنين: KFGQPC writes ضظ, the prints a ḍād with a small ẓāʾ (wafi 378; Abū ʿAmr's print p. 586)",
+    "91:15:1": "فلا with fāʾ (wafi 380; KFGQPC Qālūn, Warsh)",
+    # sūrahs 34-55 (2026-12-06)
+    "36:35:5": "عملت without the hāʾ (wafi 348; KFGQPC Shuʿbah)",
+    "39:64:4": "Ibn ʿĀmir's تأمرونني with two nūns (wafi 354)",
+    "40:21:16": "Ibn ʿĀmir's منكم, kāf for hāʾ (wafi 354)",
+    "40:26:13": "وأن, the wāw without the alif before it (wafi 354; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
+    "42:30:5": "بما without the fāʾ (wafi 356; KFGQPC Qālūn, Warsh)",
+    "43:71:9": "تشتهي without the second hāʾ (wafi 358; KFGQPC Shuʿbah, Bazzī, Qunbul, Dūrī, Sūsī)",
+    "46:15:4": "حسنا without the hamzah's alif (wafi 360; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
+    "55:12:2": "Ibn ʿĀmir's ذا, the naṣb with an alif (wafi 365)",
+    "55:78:4": "Ibn ʿĀmir's ذو, with a wāw in the Shāmī muṣḥaf (wafi 366)",
+    # sūrahs 18-33 (2026-12-06)
+    "18:36:11": "منهما with the mīm (wafi 312; KFGQPC Qālūn, Warsh, Bazzī, Qunbul)",
+    "18:95:3": "Ibn Kathīr's مكنني with two nūns (wafi 315; KFGQPC Bazzī, Qunbul)",
+    "23:87:2": "الله with the alif, no lām (wafi 327; KFGQPC Dūrī, Sūsī)",
+    "23:89:2": "الله with the alif, no lām (wafi 327; KFGQPC Dūrī, Sūsī)",
+    "25:25:5": "Ibn Kathīr's وننزل with two nūns (wafi 330; KFGQPC Bazzī, Qunbul)",
+    "26:217:1": "فتوكل with fāʾ (wafi 333; KFGQPC Qālūn, Warsh)",
+    "27:21:7": "Ibn Kathīr's ليأتينني with two nūns (wafi 333; KFGQPC Bazzī, Qunbul)",
+    "28:37:1": "Ibn Kathīr's قال without wāw (wafi 338; KFGQPC Bazzī, Qunbul)",
+    # sūrahs 18-25, KFGQPC triage (2026-12-06): the letter dropped in the rāwī's own print, not kept with the round zero
+    "20:112:8": "Ibn Kathīr's يخف without the alif (wafi 322; Ibn Kathīr's print p. 319; KFGQPC Bazzī, Qunbul)",
+    "21:4:1": "قل without the alif (wafi 322; Qālūn's print p. 322; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī, Shuʿbah)",
+    "21:30:1": "Ibn Kathīr's ألم without the wāw (wafi 322; Ibn Kathīr's print p. 324; KFGQPC Bazzī, Qunbul)",
 }
 
 # Slots waiting on Eisa: the text stays as written until he rules (STATUS, Waits on Eisa). Slot → question.
-OPEN: dict[str, str] = {}
+OPEN: dict[str, str] = {
+    # sūrahs 18-33 (2026-12-06)
+    "19:19:6": "ليهب (wafi 317, idah 306) on the rasm لأهب: Warsh's and Abū ʿAmr's prints p. 306 keep لِأَهَبَ (the hamzah"
+               " coloured), KFGQPC Warsh لِاَهَبَ, Dūrī and Sūsī لِاَ۬هَبَ; how to write the yāʾ?",
+}
 # Settled 2026-12-05 (Eisa: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
 # and Ruways' سراط (22 slots) a ṣād with a small sīn (U+06DC, as KFGQPC's Qunbul; Ibn Kathīr and Yaʿqūb prints p1);
 # Ibn Dhakwān's 5:89:10 a dagger alif (Ibn ʿĀmir print p122, margin); Qunbul's 10:16:8 the alif kept with the

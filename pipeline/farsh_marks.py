@@ -17,7 +17,10 @@ import re
 from mushaf_data.text import clusters, normalize
 
 FATHA, DAMMA, KASRA, SUKUN, SHADDA = "َ", "ُ", "ِ", "ۡ", "ّ"
-TANWIN = {"ً": FATHA, "ࣰ": FATHA, "ٌ": DAMMA, "ࣱ": DAMMA, "ٍ": KASRA, "ࣲ": KASRA}
+TANWIN = {"ً": FATHA, "ࣰ": FATHA, "ٌ": DAMMA, "ࣱ": DAMMA, "ٍ": KASRA, "ࣲ": KASRA,
+          # KFGQPC's tanwīn before a letter it merges into or is hidden at (U+0657, U+065E, U+0656: سَلَٰمٗا، ءَايَٰتٞ،
+          # لِسَبَإٖ 34:15, whose «كسر الهمزة» the check had refused, 2026-12-06)
+          "ٗ": FATHA, "ٞ": DAMMA, "ٖ": KASRA}
 
 MARKS = {"فتح": FATHA, "الفتح": FATHA, "ضم": DAMMA, "الضم": DAMMA, "كسر": KASRA, "الكسر": KASRA,
          "إسكان": SUKUN, "الإسكان": SUKUN, "سكون": SUKUN, "السكون": SUKUN, "تسكين": SUKUN,

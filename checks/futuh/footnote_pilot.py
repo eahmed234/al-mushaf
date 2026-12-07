@@ -494,7 +494,9 @@ def main():
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     res = run(a.surah)
-    out = Path(a.out) if a.out else ROOT / "build" / f"footnote_pilot_{'-'.join(map(str, a.surah))}.md"
+    su = sorted(a.surah)  # a run of sūrahs as its ends (18-114 joined one by one is too long a file name)
+    name = f"{su[0]}-{su[-1]}" if len(su) > 2 and su == list(range(su[0], su[-1] + 1)) else "-".join(map(str, a.surah))
+    out = Path(a.out) if a.out else ROOT / "build" / f"footnote_pilot_{name}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(report(res, a.surah), encoding="utf-8")
     c = Counter(p["kind"] for p in res["pairs"])

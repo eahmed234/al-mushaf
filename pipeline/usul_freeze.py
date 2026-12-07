@@ -15,7 +15,7 @@ data/usul_problems.yaml instead of a fix.
    unless data/usul_problems.yaml has an open or ruled entry naming that slot and rāwī; after the writers (`--after`) an
    unread row (a word found on a farsh page by a search only) does too, since the batch has read its pages by then; and
    so does an open finding of guard 3 (farsh against uṣūl: restates, contradicts, double) without an entry or an
-   explanation in data/farsh_usul_explained.yaml (optional: not created until a first finding is read and found right).
+   explanation in data/farsh_usul_explained.yaml (findings read on their page and found right; started by batch 18-114).
 4. **KFGQPC on the batch** (after the writers; the blind spot of 3, closed 2026-12-02): every open row of `checks.api` in the
    batch's sūrahs (a word KFGQPC's print reads otherwise, not in data/kfgqpc_explained.yaml) that no open or ruled entry of
    data/usul_problems.yaml covers. `checks.usul_debt` counts a difference that changes a letter as farsh-like, so an uṣūl

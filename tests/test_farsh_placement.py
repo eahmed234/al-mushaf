@@ -56,7 +56,7 @@ class Sites(unittest.TestCase):
         from pipeline.farsh_books import listed_places, site_rows
         # as the reader wrote it (filed under al-Aʿrāf; the row fix of batch 1 refiled it as 16): Ḥafṣ's rafʿ of the last two
         # words in al-Naḥl, sites ["في النحل"]
-        hafs_rafc = dict(row("wafi", 272, 9), sura=7)
+        hafs_rafc = dict(row("wafi", 272, word="النجوم", readers=["hafs"]), sura=7)
         self.assertEqual([c["sura"] for c in site_rows(hafs_rafc)], [16])
         self.assertTrue(all(p.startswith("16:") for c in site_rows(hafs_rafc) for p in listed_places(c, 16)))
         planted = dict(hafs_rafc, sites=["هنا"])  # the reader's site read as al-Aʿrāf: Ḥafṣ's rafʿ at 7:54

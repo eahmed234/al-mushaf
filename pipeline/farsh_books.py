@@ -901,6 +901,25 @@ def all_pages(slug: str) -> list[int]:
     return sorted(int(f.stem[1:]) for f in (OUT / slug).glob("p*.json"))
 
 
+def mark_base(opts: list[dict]) -> list[dict]:
+    """`base: true` on the options that read Ḥafṣ's word: those he is among, except where he has a khulf across
+    options. There only his first wajh in the book's order is base (the book names the other «الوجه الثاني»: ضعف
+    30:54 wafi 281, المصيطرون 52:37 wafi 364, سلاسلا 76:4 wafi 375), so the other readers of his second wajh read its
+    own text, not his word; a later wajh of his stays base only where every reader of it reads the first too (تأمنا
+    12:11, wafi 294: all fourteen have both, and nobody reads it alone)."""
+    first = None
+    for o in opts:
+        if "hafs" not in o["readers"]:
+            continue
+        if "hafs" in (o.get("khulf") or []):
+            if first is None:
+                first = o
+            elif not set(o["readers"]) <= set(first["readers"]):
+                continue
+        o["base"] = True
+    return opts
+
+
 def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int] | None = None
             ) -> tuple[list[dict], list[dict]]:
     """Places of the sūrah: al-Wāfī's 14 and al-Īḍāḥ's 6, each Durrah rāwī the Durrah doesn't name
@@ -1121,9 +1140,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
             else:
                 opts.append({"readers": missing, "khulf": [], "reading": "كحفص (غير مذكورين)", "cite": opts[0]["cite"],
                              "from": "implied", "base": True})
-        for o in opts:
-            if "hafs" in o["readers"]:
-                o["base"] = True
+        mark_base(opts)
         place = {"place": list(key), "words": " ".join(h[w] for w in key[:6]), "where": rs[0]["where"], "options": opts}
         if by_usul:  # as Ḥafṣ in this table; the uṣūl table gives his reading
             place["usul"] = {d: u for d, u in sorted(by_usul.items(), key=lambda kv: RUWAT.index(kv[0]))}

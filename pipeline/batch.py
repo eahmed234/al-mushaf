@@ -47,6 +47,8 @@ from pathlib import Path
 
 from mushaf_data.paths import DATA
 
+from . import gate
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 
@@ -108,7 +110,7 @@ def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> Non
     with timer("gate"):
         g = gate.run(suras, wafi, idah, None, timed)
         rep["gate"] = {"counts": g["counts"], "timed": timed}
-        (BUILD / f"gate_{'-'.join(map(str, suras))}.md").write_text(gate.report(g), encoding="utf-8")
+        (BUILD / f"gate_{gate.label(suras)}.md").write_text(gate.report(g), encoding="utf-8")
         rep["judge"] = {"combine": g["combine"]["judge"], "footnotes_short": g["footnotes"]["short"],
                         "coverage": g["coverage"], "kfgqpc": g["kfgqpc"]}
     with timer("text"):
@@ -165,7 +167,7 @@ def budur(suras: list[int], rep: dict) -> None:
     with the footnote against the books: the three pages), to the auditor (something else, or not found). No reading changes
     on its strength."""
     from checks import budur_lookup as bl
-    label = "-".join(map(str, suras))
+    label = gate.label(suras)
     if not (bl.WORK / f"{label}.json").exists():
         rep["budur_packet"] = bl.packet(suras, label)
     srt = bl.sort_verdicts(label)
@@ -225,7 +227,7 @@ def guards(suras: list[int], frozen_suras: list[int], base: str, rep: dict, fars
         with timer("guard farsh"):
             fu = ug.farsh_vs_usul(suras)
             rep["guard_farsh"] = fu
-    (BUILD / f"guards_{'-'.join(map(str, suras))}.md").write_text(
+    (BUILD / f"guards_{gate.label(suras)}.md").write_text(
         ug.report({**rep["guard_frozen"], "words": rep.get("guard_frozen_words", [])} if "guard_frozen" in rep else None,
                   rep.get("guard_usul"), rep.get("guard_farsh")), encoding="utf-8")
 
@@ -316,7 +318,7 @@ def main():
     wafi, idah = _range(a.wafi) or cw, _range(a.idah) or ci
     if not wafi and not idah:
         sys.exit("no pages: add the sūrahs to pipeline/farsh_class.CHAPTERS or give --wafi / --idah")
-    label = "-".join(map(str, a.surah))
+    label = gate.label(a.surah)
     js = BUILD / f"batch_{label}.json"
     BUILD.mkdir(exist_ok=True)
     rep = json.loads(js.read_text(encoding="utf-8")) if a.after and js.exists() else {}

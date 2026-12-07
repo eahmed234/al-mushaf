@@ -56,6 +56,14 @@ class FarshBooks(DataCopy):
     def test_unchanged_copy_finds_nothing_new(self):
         self.assertEqual(self.broken(C.farsh_books_findings, "farsh_books/002.yaml", lambda d: None), [])
 
+    def test_surah_with_no_farsh_is_not_a_problem(self):
+        """combine writes only the header comment for a sūrah with no farsh (093): no finding; a mapping still is one."""
+        (self.data / "farsh_books" / "093.yaml").write_text("# Farsh of surah 93: nothing\n", encoding="utf-8")
+        self.assertEqual(C.farsh_books_findings(self.data, self.ctx), [])
+        (self.data / "farsh_books" / "093.yaml").write_text("a: 1\n", encoding="utf-8")
+        found = [x["message"] for x in C.farsh_books_findings(self.data, self.ctx)]
+        self.assertIn("is not a list of entries", found)
+
     def test_qari_name_for_rawi_ids(self):
         def change(d):
             d[1]["options"][0]["readers"].append("nafi")

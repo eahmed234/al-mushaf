@@ -263,6 +263,15 @@ def _range(s: str) -> list[int]:
     return list(range(int(a), int(b or a) + 1))
 
 
+def label(suras: list[int]) -> str:
+    """The sūrahs as a file-name label: "16-17", "4-7-10"; a run of three or more as its ends ("18-114"), which keeps a
+    whole-Qurʾān batch's report names short enough for the file system."""
+    s = sorted(suras)
+    if len(s) > 2 and s == list(range(s[0], s[-1] + 1)):
+        return f"{s[0]}-{s[-1]}"
+    return "-".join(map(str, suras))
+
+
 def chapter_pages(suras: list[int]) -> tuple[list[int], list[int]]:
     """The farsh chapters' pages of the sūrahs (pipeline.farsh_class.CHAPTERS), where they are listed."""
     from .farsh_class import CHAPTERS
@@ -287,7 +296,7 @@ def main():
     timed: dict = {}
     res = run(a.surah, wafi, idah, Path(a.data) if a.data else None, timed)
     res["timed"] = timed
-    out = Path(a.out) if a.out else ROOT / "build" / f"gate_{'-'.join(map(str, a.surah))}.md"
+    out = Path(a.out) if a.out else ROOT / "build" / f"gate_{label(a.surah)}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(report(res), encoding="utf-8")
     out.with_suffix(".json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

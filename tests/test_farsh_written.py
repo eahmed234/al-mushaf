@@ -43,6 +43,13 @@ class NamedLetter(unittest.TestCase):
         self.assertTrue(any("«إسكان العين»" in x and "sits on ش" in x for x in e), e)
         self.assertEqual(check(case(HAFS, "بإسكان العين"), groups(HAFS, "عۡشَرَ")), [])
 
+    def test_merged_tanwin_carries_its_vowel(self):
+        """لِسَبَإٖ 34:15 (KFGQPC's kasratān U+0656 before a letter it merges into): «كسر الهمزة» is on the hamzah."""
+        from pipeline.farsh_marks import misses
+        self.assertEqual(misses("لِسَبَإٖ", "بكسر الهمزة منونة"), [])
+        self.assertEqual(misses("ءَايَٰتٖ", "بكسر التاء"), [])
+        self.assertTrue(misses("لِسَبَأَ", "بكسر الهمزة منونة"))  # a fatḥah is not the kasrah
+
     def test_the_data_carries_every_named_mark(self):
         from pipeline.farsh_marks import scan
         self.assertEqual(scan(), [])

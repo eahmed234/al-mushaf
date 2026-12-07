@@ -221,6 +221,8 @@ def farsh_books_findings(data: Path, ctx: Ctx) -> list[dict]:
         except Exception as ex:  # noqa: BLE001 (a YAML error, reported as such)
             out.append(_finding("farsh_books", name, "", f"does not load: {ex}"))
             continue
+        if entries is None:  # a sūrah with no farsh: combine writes its header comment only
+            continue
         if not isinstance(entries, list):
             out.append(_finding("farsh_books", name, "", "is not a list of entries"))
             continue

@@ -203,7 +203,9 @@ def load(sura: int, data: Path | None = None) -> tuple[list[dict], list[tuple[st
             for p in parsed:
                 if not set(p["khulf"]) <= set(p["readers"]):
                     bad(f"khulf {sorted(set(p['khulf']) - set(p['readers']))} not among the option's readers")
-                p["base"] = "hafs" in p["readers"]  # as combine marks it
+                p["base"] = False
+            from .farsh_books import mark_base  # as combine marks it
+            mark_base(parsed)
             named = Counter(r for p in parsed for r in p["readers"])
             lone = sorted({r for p in parsed for r in p["khulf"] if named[r] == 1}, key=RUWAT.index)
             if lone:  # never so in the built books (0 of 186 khulf mentions, 2026-12-06)
