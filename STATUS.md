@@ -195,7 +195,11 @@ Rendering (by eye; sheets in `build/`):
    built and run unattended in the emulator here, all checks pass (offline start on the bundled packs, pages of six
    ruwāt, sync of changed files into device storage and reading them back, a wrong file refused); debug APK 38.4 MB
    (`mobile/README.md`, `mobile/report/android/result.json`; emulator only). The iOS spike passed on the simulator
-   (branch `mobile-spike`, not merged). Next: the iOS shell built and run on a GitHub Mac runner (Eisa's choice);
+   (branch `mobile-spike`, not merged). Next: the iOS shell built and run on a GitHub Mac runner (Eisa's choice): written on
+   branch `ios-shell` (6e096be: `.github/workflows/ios.yml`, `mobile/scripts/ios.mjs`, a test-only probe,
+   `web/scripts/assets_from_site.mjs`), tested on Linux only; **nothing has run on a Mac**: run 47899600743 sat
+   queued during a GitHub Actions incident (2026-12-07). When Actions works: read that run, fix what the first Mac
+   run turns up, look at the screenshots, add the iOS section to `mobile/README.md`, merge;
    the real app id (now the placeholder `dev.almushaf.app`); a release build and signing; a real device. No visual
    design yet (the app's interface follows the web app's).
 6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
