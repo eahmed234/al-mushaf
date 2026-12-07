@@ -107,7 +107,7 @@ Rendering (by eye; sheets in `build/`):
    add iOS to `mobile/README.md`, merge `ios-shell`. Both apps: the real app id (not `dev.almushaf.app`), release
    build and signing, a real device.
 6. **The app's visual design** (Eisa's "Madinah print": cream, deep green, dark ink, gold hairlines). Built
-   2026-12-07 from the critique in `.impeccable/critique/` (F1-F6, F26): ce72a3b and the commit after it. Left: the
+   2026-12-07 from the critique in the log ("The reader's critique of 2026-12-07"; F1-F6, F26): ce72a3b and the commit after it. Left: the
    other 22 findings (contrast and labels mostly done; dark / sepia theme, screen-reader text layer, first-run
    choice of rāwī), the sūrah header and rukūʿ margin (Waits on Eisa 10), the options sheet and word card restyled
    only, a real phone and the emulator, notch insets. The mock-ups are a Claude design canvas, not in the repo.

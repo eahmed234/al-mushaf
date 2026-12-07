@@ -1885,3 +1885,43 @@ book text is never committed here (pipeline/out and pipeline/work are gitignored
 - Before calling something taḥrīr, an omission, or a khulf, check the data first (dropped rows,
   colour-only marks, labels against text, footnotes). Ask only what the data can't answer.
 - Never write Qurʾānic text or qirāʾāt facts from memory; every fact cites a page.
+
+## The reader's critique of 2026-12-07: all findings
+
+The critique the reader's shell answers (18/40 on the old demo page; two independent passes, a design review and the
+detector). The skill keeps its snapshot untracked (`.impeccable/critique/`, ignored by its own `.gitignore`), so the
+table is kept here. Addressed on 2026-12-07 (ce72a3b, 29c170b, 4aed20f): F1-F6, F26, and F10, F11, F12, F13, F15, F16,
+F17, F18, F19, F20, F23, F27, F28 on the way. Open: F8 (first-run hint), F9 on a phone (now a switch; check), F14,
+F21, F22 (text layer, live region), F24, F25, F29 (dark / sepia).
+
+| ID | P | H | Where | What | Fix |
+|---|---|---|---|---|---|
+| F1 | P0 | 7/3 | demo.ts:162-170; index.html:61 | no swipe; pager only in a static header on phone | swipe, edge taps, bottom pager |
+| F2 | P1 | 8 | index.html:53/63/74/174 | page sized to width; never whole | fit to height by default |
+| F3 | P1 | 3 | demo.ts:100-136 | rāwī and page not persisted; opens Warsh p1 | store and resume; first-run rāwī |
+| F4 | P1 | 8 | index.html:18-20, 61-68 | phone header 169 px, 377 px with View | one compact bar; settings sheet |
+| F5 | P1 | 2/6 | demo.ts:28-33, 58-59 | rāwī list flat, by key, no qāriʾ | group by qāriʾ, canonical order, Arabic names |
+| F6 | P1 | 6/2 | index.html:206-213 | no juzʾ, ḥizb, āyah navigation | one Go to sheet |
+| F7 | P2 | 6 | demo.ts:148-155 | 114-item sūrah select, no Latin name, no search | searchable list |
+| F8 | P2 | 4 | index.html:208-210 | Next on the left unexplained | page-turn cues; first-run hint |
+| F9 | P2 | 4 | demo.ts:329; index.html:45 | side-by-side: Ḥafṣ first; rāwī off-screen on phone | chosen rāwī first; stack or swap on phone |
+| F10 | P2 | 2/8 | page SVG | line numbers 1-15 drawn | hide unless study mode |
+| F11 | P2 | 2/1 | demo.ts:371 | ref is Ḥafṣ word slots | sūrah and āyāt in the rāwī's count, juzʾ |
+| F12 | P2 | 3 | demo.ts:134 | replaceState on jumps; Back leaves | pushState on deliberate jumps |
+| F13 | P2 | 4/5 | demo.ts:165 | arrows ignored after a select/input has focus | blur after change |
+| F14 | P2 | 1 | demo.ts:156 | sūrah select can name the wrong sūrah | sūrah at the page top, or both |
+| F15 | P2 | 1 | demo.ts:316-331 | no loading feedback on a page turn | update pager at once; placeholder |
+| F16 | P2 | 8 | index.html:42, 222; demo.ts:350 | dev stats and Painter visible on desktop | behind ?dev |
+| F17 | P2 | 8 | index.html:204-226 | about 11 header controls, three rows | one row; View menu |
+| F18 | P3 | 5 | index.html:219 | Beside Ḥafṣ enabled for Ḥafṣ | disable, or Beside… picker |
+| F19 | P2 | 8 | demo.ts:368; index.html:49 | rise animation on every toggle | animate page turns only |
+| F20 | P3 | 8 | index.html:176-181 | fixed Options handle covers the page bottom | into the bottom bar |
+| F21 | P2 | 6/10 | index.html:208, 210 | shortcut only in a title; no aria-label | aria-label; one-time hint |
+| F22 | P2 | 1 | demo.ts:380-382 | page SVG unlabelled; turns not announced | role=img + label; text layer; live region |
+| F23 | P2 | 9 | demo.ts:355 | raw stack trace shown | plain message with Retry |
+| F24 | P3 | 9 | demo.ts:117 | unknown rāwī silently becomes Warsh | notice |
+| F25 | P2 | 10/2 | index.html:205-206 | colours unexplained; "options preview" | one line or first-run card |
+| F26 | P1 | 7 | demo.ts:329 | comparison fixed to Ḥafṣ | Compare with… picker |
+| F27 | P2 | a11y | index.html:12, 41, 52 | --muted 3.6:1 | darken to about #6f6a60 |
+| F28 | P2 | 3 | demo.ts:157 | page turn keeps window scroll | scroll to page top |
+| F29 | P3 | 8 | index.html:9 | light theme only | dark and sepia |
