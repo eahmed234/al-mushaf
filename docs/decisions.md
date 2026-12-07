@@ -309,6 +309,10 @@ Places (Eisa):
   downloaded from the site at runtime, so a data correction needs no app release, and a renderer fix does. The site
   stays as the web app and the packs' host. Follows from it: an installed app keeps asking for the pack schema it
   was built for (next item).
+- **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (Eisa, 2026-12-07: «bundle all
+  twenty with sync for updates»): the packs as built when the app was (about 22.6 MB compressed, the app about 26 MB)
+  are the starting copy, so every rāwī reads offline from the first launch; the same sync against the site's index
+  then replaces whatever has changed since. This settles "which ruwāt ship inside the app" above.
 - **An old pack schema stays published, frozen** (Eisa, 2026-12-07: «keep old versions as frozen for legacy
   support», if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
   apps built for 5 keep working; they get no further corrections and are told to update. Feasible, but not built:

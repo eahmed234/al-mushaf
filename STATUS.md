@@ -190,10 +190,10 @@ Rendering (by eye; sheets in `build/`):
    signs, the hāʾ al-sakt at a stop, the prints' Kūfī numbering; deploy and collect feedback; packs for each new batch
    of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2). [docs/render.md](docs/render.md).
 5. **Mobile** (decisions.md, Rendering: the apps wrap the web renderer in Capacitor, bundle the web build and
-   download the packs at runtime). The iOS spike passed on the simulator and is accepted without a phone run (branch
+   the packs of all twenty ruwāt, and sync the packs from the site for updates). The iOS spike passed on the simulator and is accepted without a phone run (branch
    `mobile-spike`, `mobile/SPIKE_REPORT.md`; not merged; 456f891 adds page screenshots to the unattended run, not
    yet run on a Mac). Next: the app's own entry point in `web/` on the renderer modules (a reader that opens
-   offline, downloads a rāwī's packs by `pack/v5/index.json` and stores them), then the iOS shell around it (Yusuf)
+   offline on the bundled packs and syncs changed files by `pack/v5/index.json`), then the iOS shell around it (Yusuf)
    and Android; no visual design yet (the app's interface follows the web app's). Not measured by the spike: a
    phone's draw speed, memory, the pages by eye.
 6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
