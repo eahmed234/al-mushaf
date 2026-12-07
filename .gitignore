@@ -8,3 +8,8 @@ pipeline/out/
 .venv/
 .claude/worktrees/
 *.egg-info/
+
+# impeccable (design skill): local state
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.claude/settings.local.json

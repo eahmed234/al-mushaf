@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-07T21:04:01.094Z",
+        "reason": "user confirmed: Eisa chose the 'Madinah print' look (cream paper, deep green, dark ink, gold) on 2026-12-07 when asked which look the app should have"
+      }
+    ]
+  }
+}
