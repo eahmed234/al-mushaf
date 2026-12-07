@@ -1,0 +1,20 @@
+{
+  "name": "al-mushaf-mobile-spike",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "mirror": "node scripts/mirror.mjs",
+    "serve": "node scripts/serve.mjs",
+    "headless": "node scripts/headless.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0"
+  }
+}

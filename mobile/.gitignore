@@ -1,0 +1,9 @@
+# the mirrored site (scripts/mirror.mjs, from the deployed site): Qurʾān packs and views, never committed
+/www/
+/www.tmp-*/
+node_modules/
+# the native projects: made on the Mac by `npx cap add ios` (README step 5) and not committed during the spike;
+# any change made to them by hand goes into SPIKE_REPORT.md as a diff
+/ios/
+/android/
+.DS_Store

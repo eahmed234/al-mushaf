@@ -1,0 +1,17 @@
+{
+  "appId": "dev.almushaf.spike",
+  "appName": "al-Mushaf",
+  "webDir": "www",
+  "server": {
+    "appStartPath": "/spike/index.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}
