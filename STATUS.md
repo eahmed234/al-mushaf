@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Uṣūl debt | all 114: differ 726, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-07 (after the uṣūl pass) | `python3 -m checks.usul_debt` |
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 628 OK (61 modules; about 3½ min); web `npm test` 93 (none skipped; about 6 min over 8,412 views), typecheck clean; mark overlaps 0, pause collisions 0 (packs 1-604); `render.pack prove` over pages 1-604: 35,079 cases, 2,703 refused, 0 failures, constraints 0 mismatches (packs 1-604, 2026-12-07, not deployed) | 2026-12-07 (the uṣūl pass; prove: packs 1-604) | `python3 tools/test.py` |
+| Tests | 628 OK (61 modules; about 3½ min); web `npm test` 111 (none skipped; about 6 min over 8,412 views; 110 run in full 2026-12-07, the 111th with `store.test.ts` alone), typecheck clean; mark overlaps 0, pause collisions 0 (packs 1-604); `render.pack prove` over pages 1-604: 35,079 cases, 2,703 refused, 0 failures, constraints 0 mismatches (packs 1-604, 2026-12-07, not deployed) | 2026-12-07 (the uṣūl pass; prove: packs 1-604) | `python3 tools/test.py` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed, the uṣūl pass's 22 committed e5894ba (audited) | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
@@ -189,13 +189,15 @@ Rendering (by eye; sheets in `build/`):
    the disagreements found on the first four sheets are in the log (2026-12-04, print sheets): margin notes, waqf
    signs, the hāʾ al-sakt at a stop, the prints' Kūfī numbering; deploy and collect feedback; packs for each new batch
    of sūrahs; the lower-half fixes above (with a thaw); marks design (docs/04 §2). [docs/render.md](docs/render.md).
-5. **Mobile** (decisions.md, Rendering: the apps wrap the web renderer in Capacitor, bundle the web build and
-   the packs of all twenty ruwāt, and sync the packs from the site for updates). The iOS spike passed on the simulator and is accepted without a phone run (branch
-   `mobile-spike`, `mobile/SPIKE_REPORT.md`; not merged; 456f891 adds page screenshots to the unattended run, not
-   yet run on a Mac). Next: the app's own entry point in `web/` on the renderer modules (a reader that opens
-   offline on the bundled packs and syncs changed files by `pack/v5/index.json`), then the iOS shell around it (Yusuf)
-   and Android; no visual design yet (the app's interface follows the web app's). Not measured by the spike: a
-   phone's draw speed, memory, the pages by eye.
+5. **Mobile** (decisions.md, Rendering: a Capacitor shell that bundles the web build and the packs of all twenty
+   ruwāt, and syncs changed packs from the site). Done 2026-12-07: the app entry (`web/src/app.ts`, `store.ts`;
+   `npm run build:app`, docs/render.md "The app entry") and the Android shell (`mobile/`, `node scripts/android.mjs`):
+   built and run unattended in the emulator here, all checks pass (offline start on the bundled packs, pages of six
+   ruwāt, sync of changed files into device storage and reading them back, a wrong file refused); debug APK 38.4 MB
+   (`mobile/README.md`, `mobile/report/android/result.json`; emulator only). The iOS spike passed on the simulator
+   (branch `mobile-spike`, not merged). Next: the iOS shell built and run on a GitHub Mac runner (Eisa's choice);
+   the real app id (now the placeholder `dev.almushaf.app`); a release build and signing; a real device. No visual
+   design yet (the app's interface follows the web app's).
 6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file

@@ -1,0 +1,354 @@
+{
+  "run": {
+    "started": "2026-12-07T18:56:24.585Z",
+    "note": "emulator only; numbers are emulator numbers",
+    "device": {
+      "model": "sdk_gphone64_x86_64",
+      "android": "17",
+      "sdk": "37",
+      "webview": "com.google.android.webview, 145.0.7632.218",
+      "startedByScript": true
+    },
+    "finished": "2026-12-07T18:59:52.867Z",
+    "seconds": 208
+  },
+  "build": {
+    "webBytes": 201006601,
+    "ipv6Retry": false,
+    "gradle": "BUILD SUCCESSFUL in 14s"
+  },
+  "sizes": {
+    "apkBytes": 38401552,
+    "webBytesRaw": 201006601,
+    "apkUncompressedBytes": 212166863,
+    "installedApkOnDeviceBytes": 38416384,
+    "installedApkOnDeviceNote": "du -sk of the package folder (base.apk and, if any, oat/lib), as the device reports it",
+    "appDataDirBytesAtEnd": 1212416,
+    "sizesNote": "apkBytes is the file; the JSON packs compress inside it (apkUncompressedBytes is the same archive unpacked)"
+  },
+  "checks": {
+    "a": {
+      "pass": true,
+      "pageUrl": "https://localhost/",
+      "header": "Qālūnpage 3 · 2:6:1–2:16:11",
+      "glyphPaths": 154,
+      "status": "Offline: using the readings built into the app.",
+      "liveSiteFromWebView": "ERR TypeError",
+      "bundleReadFromSeed": [
+        "/pack/v5/madinah15/qalun/p001-008.2341288466b5150b.json"
+      ],
+      "airplaneMode": "1",
+      "screenshot": "report/android/a_qalun_p3_offline.png"
+    },
+    "b": {
+      "pass": true,
+      "pages": [
+        {
+          "rawi": "hafs",
+          "page": 300,
+          "ok": true,
+          "header": "Ḥafṣpage 300 · 18:54:1–18:61:11",
+          "glyphPaths": 163,
+          "turnMs": 154,
+          "layoutMs": 63,
+          "paintMs": 61,
+          "screenshot": "report/android/b_hafs_p300.png"
+        },
+        {
+          "rawi": "warsh",
+          "page": 50,
+          "ok": true,
+          "header": "Warshpage 50 · 3:1:1–3:9:13",
+          "glyphPaths": 152,
+          "turnMs": 201,
+          "layoutMs": 43,
+          "paintMs": 106,
+          "screenshot": "report/android/b_warsh_p50.png"
+        },
+        {
+          "rawi": "warsh",
+          "page": 600,
+          "ok": true,
+          "header": "Warshpage 600 · 100:6:1–102:8:5",
+          "glyphPaths": 138,
+          "turnMs": 230,
+          "layoutMs": 45,
+          "paintMs": 155,
+          "screenshot": "report/android/b_warsh_p600.png"
+        },
+        {
+          "rawi": "khallad",
+          "page": 120,
+          "ok": true,
+          "header": "Khallādpage 120 · 5:71:1–5:77:23",
+          "glyphPaths": 163,
+          "turnMs": 199,
+          "layoutMs": 50,
+          "paintMs": 103,
+          "screenshot": "report/android/b_khallad_p120.png"
+        },
+        {
+          "rawi": "ibn_wardan",
+          "page": 400,
+          "ok": true,
+          "header": "Ibn Wardānpage 400 · 29:31:1–29:38:16",
+          "glyphPaths": 188,
+          "turnMs": 226,
+          "layoutMs": 100,
+          "paintMs": 72,
+          "screenshot": "report/android/b_ibn_wardan_p400.png"
+        },
+        {
+          "rawi": "hafs",
+          "page": 1,
+          "ok": true,
+          "header": "Ḥafṣpage 1 · 1:1:1–1:7:9",
+          "glyphPaths": 108,
+          "turnMs": 60,
+          "layoutMs": 8,
+          "paintMs": 34,
+          "screenshot": "report/android/b_hafs_p1.png"
+        }
+      ],
+      "note": "emulator numbers (software GPU, x86_64 emulation under KVM)",
+      "timeToFirstPageFromProcessStartMs": 5528,
+      "timeToFirstPageNote": "device clock; upper bound: first poll that saw the page drawn (every ~50 ms, after the devtools connection was up)",
+      "firstContentfulPaintFromProcessStartMs": 4879,
+      "largestContentfulPaintFromProcessStartMs": 5115,
+      "amStartTotalTimeMs": 1664,
+      "inPageColdStartMs": 74,
+      "pageTurnMs": {
+        "median": 201,
+        "min": 60,
+        "max": 230
+      },
+      "startupBundleReads": 2
+    },
+    "c": {
+      "pass": true,
+      "status": "Readings are up to date.",
+      "liveIndexHttp": 200,
+      "filesStoredOnDevice": 0,
+      "drawnPaths": 108,
+      "screenshot": "report/android/c_online_status.png",
+      "note": "the live site is the build the seed was made from"
+    },
+    "d1_sync_to_storage": {
+      "pass": true,
+      "status": "updated: 2 files downloaded (20 rāwī, 1540 files in all). Close and reopen the app to use them.",
+      "hostDiffersFromSeedIn": [
+        "warsh/p049-056",
+        "options/warsh"
+      ],
+      "requestsToHost": [
+        "index.json",
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json",
+        "options/warsh.c081eb23d0e71439.json"
+      ],
+      "filesInDeviceStorage": [
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json",
+        "options/warsh.c081eb23d0e71439.json",
+        "state.json"
+      ],
+      "storedBytesVsIndex": {
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json": {
+          "bytes": 147532,
+          "expected": 147532,
+          "sha256Ok": true
+        },
+        "options/warsh.c081eb23d0e71439.json": {
+          "bytes": 184992,
+          "expected": 184992,
+          "sha256Ok": true
+        }
+      },
+      "stateJson": {
+        "bytes": 289466,
+        "schema": 5,
+        "ruwat": 20,
+        "drop": [],
+        "hasSeedId": true,
+        "listsNewBundle": true,
+        "listsNewCatalogue": true
+      },
+      "readBackThroughPluginBase64": {
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json": {
+          "bytes": 147532,
+          "sha256": "5eef70fbe8863266170fa7fa072ac9ca2ddbfd107967bb433098ad4d57aa5cdc",
+          "type": "string"
+        },
+        "options/warsh.c081eb23d0e71439.json": {
+          "bytes": 184992,
+          "sha256": "c081eb23d0e7143915ec34a7d9dd8a89069428a78c93a199b734245d17cd272b",
+          "type": "string"
+        },
+        "state.json": {
+          "bytes": 289466,
+          "sha256": "173b86dd55c8eb24bb8c3f9455ed6880af3e83f676fc5c7c9b13bf181ca46461",
+          "type": "string"
+        }
+      },
+      "onlyTheTwoChangedFilesAndIndexRequested": true,
+      "screenshot": "report/android/d1_sync_status.png"
+    },
+    "d2_reopen_offline": {
+      "pass": true,
+      "statusAfterReopen": "Offline: using the readings built into the app.",
+      "page50": {
+        "header": "Warshpage 50 · 3:1:1–3:9:13",
+        "glyphPaths": 152,
+        "changedBundleNameNotRequestedFromAppAssets": true,
+        "seedCopyOfThatBundleNotRead": true
+      },
+      "page600": {
+        "header": "Warshpage 600 · 100:6:1–102:8:5",
+        "glyphPaths": 138,
+        "seedBundleRead": [
+          "/pack/v5/madinah15/warsh/p593-600.a45f8e774a1f8af5.json"
+        ]
+      },
+      "seedBundleReadsBeforePage50": 1,
+      "filesystemReadFileCallsForTheChangedBundle": 3,
+      "storageStillHolds": [
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json",
+        "options/warsh.c081eb23d0e71439.json",
+        "state.json"
+      ],
+      "screenshots": [
+        "report/android/d2_warsh_p50_from_storage_offline.png",
+        "report/android/d2_warsh_p600_from_seed_offline.png"
+      ],
+      "proof": "offline, the host not reachable, the page-50 bundle (only in device storage under its new name) drew with no read of the seed's copy of it, so it was read through CapacitorStorage.get"
+    },
+    "d3_reopen_online_current": {
+      "pass": true,
+      "status": "Readings are up to date.",
+      "requestsToHost": [
+        "index.json"
+      ]
+    },
+    "d5_second_update_then_cleanup": {
+      "pass": true,
+      "statusAfterSecondUpdate": "updated: 2 files downloaded (20 rāwī, 1540 files in all). Close and reopen the app to use them.",
+      "filesRightAfter": 5,
+      "dropListedInState": [
+        "madinah15/warsh/p049-056.5eef70fbe8863266.json",
+        "options/warsh.c081eb23d0e71439.json"
+      ],
+      "statusAfterReopen": "Readings are up to date.",
+      "filesAfterReopen": [
+        "madinah15/warsh/p049-056.223fafbc45cf7420.json",
+        "options/warsh.a6f95376d286fb0c.json",
+        "state.json"
+      ],
+      "newFilesOnly": true,
+      "note": "exercises CapacitorStorage.list (walk), delete and the state.json rewrite in open()"
+    },
+    "d4_bad_bytes": {
+      "pass": true,
+      "status": "Update failed: the site kept changing or a file stayed wrong after 3 tries (madinah15/warsh/p049-056.5eef70fbe8863266.json: 147532 bytes, sha256 not the index's)",
+      "filesInDeviceStorage": [
+        "options/warsh.c081eb23d0e71439.json"
+      ],
+      "badFileStored": false,
+      "stateJsonWritten": false,
+      "page50AfterFailure": {
+        "header": "Warshpage 50 · 3:1:1–3:9:13",
+        "glyphPaths": 152
+      },
+      "requestsToHostForTheBadFileDuringTheSync": 7,
+      "retryCacheExperiment": {
+        "afterPlainFetchOfTheSameUrl": 7,
+        "afterFetchWithCacheReload": 8,
+        "meaning": "a plain fetch is answered from the web view cache (no new request), cache:reload asks the host again"
+      },
+      "note": "the catalogue, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written",
+      "screenshot": "report/android/d4_bad_bytes_update_failed.png"
+    },
+    "e_capacitor_storage_calls": {
+      "pass": true,
+      "callsThatFailed": [],
+      "expectedFailures": {
+        "readdir missing directory": "OS-PLUG-FILE-0008 'readdir' failed because file at '<app files>' does not exist.",
+        "readFile missing file": "OS-PLUG-FILE-0008 'readFile' failed because file at '<app files>' does not exist.",
+        "deleteFile missing file": "OS-PLUG-FILE-0008 'deleteFile' failed because file at '<app files>' does not exist.",
+        "writeFile without recursive into a new directory": "OS-PLUG-FILE-0011 Missing parent directory – possibly recursive=false was passed or parent directory creation failed."
+      },
+      "readdirEntryShape": [
+        "name",
+        "type",
+        "size",
+        "mtime",
+        "ctime",
+        "uri"
+      ],
+      "directoryNamesAccepted": [
+        "writeFile directory=LIBRARY_NO_CLOUD (base64, recursive): …/files/probe-e-LIBRARY_NO_CLOUD/a/b.bin",
+        "writeFile directory=LIBRARY (base64, recursive): …/files/probe-e-LIBRARY/a/b.bin",
+        "writeFile directory=DATA (base64, recursive): …/files/probe-e-DATA/a/b.bin",
+        "writeFile directory=CACHE (base64, recursive): …/cache/probe-e-CACHE/a/b.bin"
+      ],
+      "evidence": "report/android/e_plugin_probe.json"
+    }
+  },
+  "pageErrors": [
+    {
+      "tag": "a",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…af.app/files/packs/v5/state.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d1",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…af.app/files/packs/v5/state.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d1",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…h/p049-056.5eef70fbe8863266.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d1",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…ions/warsh.c081eb23d0e71439.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d4",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…af.app/files/packs/v5/state.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d4",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…h/p049-056.5eef70fbe8863266.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d4",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…ions/warsh.c081eb23d0e71439.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d4",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…h/p049-056.5eef70fbe8863266.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "d4",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…h/p049-056.5eef70fbe8863266.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "e",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…af.app/files/packs/v5/state.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "e",
+      "text": "{message: 'readdir' failed because file at '/data/user/0/dev.almushaf.app/files/nonesuch/' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "e",
+      "text": "{message: 'readFile' failed because file at '/data/user/0/de…p/files/probe-e/v5/nonesuch.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "e",
+      "text": "{message: 'deleteFile' failed because file at '/data/user/0/…p/files/probe-e/v5/nonesuch.json' does not exist., code: OS-PLUG-FILE-0008}"
+    },
+    {
+      "tag": "e",
+      "text": "{message: Missing parent directory – possibly recursive=false was passed or parent directory creation failed., code: OS-PLUG-FILE-0011}"
+    }
+  ],
+  "pageErrorsCount": 14,
+  "pass": true
+}

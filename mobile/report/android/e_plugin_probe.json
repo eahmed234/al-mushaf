@@ -1,0 +1,113 @@
+{
+  "writeFile directory=LIBRARY_NO_CLOUD (base64, recursive)": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e-LIBRARY_NO_CLOUD/a/b.bin"
+    }
+  },
+  "writeFile directory=LIBRARY (base64, recursive)": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e-LIBRARY/a/b.bin"
+    }
+  },
+  "writeFile directory=DATA (base64, recursive)": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e-DATA/a/b.bin"
+    }
+  },
+  "writeFile directory=CACHE (base64, recursive)": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/cache/probe-e-CACHE/a/b.bin"
+    }
+  },
+  "writeFile 190000 bytes base64, recursive": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/madinah15/x/big.bin"
+    }
+  },
+  "readFile without encoding": {
+    "ok": true,
+    "value": {
+      "dataType": "string",
+      "bytes": 190000,
+      "equal": true
+    }
+  },
+  "writeFile options/ (second directory)": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/options/o.json"
+    }
+  },
+  "readdir root": {
+    "ok": true,
+    "value": {
+      "files": [
+        {
+          "name": "madinah15",
+          "type": "directory",
+          "size": 4096,
+          "mtime": 1796669992140,
+          "ctime": 1796669992140,
+          "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/madinah15"
+        },
+        {
+          "name": "options",
+          "type": "directory",
+          "size": 4096,
+          "mtime": 1796669992240,
+          "ctime": 1796669992240,
+          "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/options"
+        }
+      ]
+    }
+  },
+  "readdir subdirectory": {
+    "ok": true,
+    "value": {
+      "files": [
+        {
+          "name": "big.bin",
+          "type": "file",
+          "size": 190000,
+          "mtime": 1796669992144,
+          "ctime": 1796669992140,
+          "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/madinah15/x/big.bin"
+        }
+      ]
+    }
+  },
+  "readdir missing directory": {
+    "ok": false,
+    "code": "OS-PLUG-FILE-0008",
+    "message": "'readdir' failed because file at '/data/user/0/dev.almushaf.app/files/nonesuch/' does not exist."
+  },
+  "readFile missing file": {
+    "ok": false,
+    "code": "OS-PLUG-FILE-0008",
+    "message": "'readFile' failed because file at '/data/user/0/dev.almushaf.app/files/probe-e/v5/nonesuch.json' does not exist."
+  },
+  "deleteFile missing file": {
+    "ok": false,
+    "code": "OS-PLUG-FILE-0008",
+    "message": "'deleteFile' failed because file at '/data/user/0/dev.almushaf.app/files/probe-e/v5/nonesuch.json' does not exist."
+  },
+  "writeFile without recursive into a new directory": {
+    "ok": false,
+    "code": "OS-PLUG-FILE-0011",
+    "message": "Missing parent directory – possibly recursive=false was passed or parent directory creation failed."
+  },
+  "deleteFile existing": {
+    "ok": true
+  },
+  "getUri": {
+    "ok": true,
+    "value": {
+      "uri": "file:///data/user/0/dev.almushaf.app/files/probe-e/v5/"
+    }
+  }
+}

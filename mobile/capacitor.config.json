@@ -1,0 +1,17 @@
+{
+  "appId": "dev.almushaf.app",
+  "appName": "al-Mushaf",
+  "webDir": "../web/dist-app",
+  "android": {
+    "webContentsDebuggingEnabled": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

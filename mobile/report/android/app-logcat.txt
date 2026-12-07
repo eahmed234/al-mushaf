@@ -1,0 +1,332 @@
+12-07 12:58:00.766 I/Zygote  ( 3315): Process 3315 created for dev.almushaf.app
+12-07 12:58:00.767 I/ev.almushaf.app( 3315): Late-enabling -Xcheck:jni
+12-07 12:58:00.794 I/ev.almushaf.app( 3315): Using generational CollectorTypeCMC GC.
+12-07 12:58:00.795 W/ev.almushaf.app( 3315): Unexpected CPU variant for x86: x86_64.
+12-07 12:58:00.795 W/ev.almushaf.app( 3315): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:58:01.184 D/nativeloader( 3315): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:58:01.495 W/libc    ( 3315): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:01.527 W/HWUI    ( 3315): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:58:01.741 I/ev.almushaf.app( 3315): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:58:01.811 D/nativeloader( 3315): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:58:01.815 D/nativeloader( 3315): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:58:01.819 I/chromium( 3315): [1207/125801.818432:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:58:01.820 I/cr_VariationsUtils( 3315): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:58:01.820 I/chromium( 3315): [1207/125801.820499:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:58:01.820 I/cr_VariationsUtils( 3315): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed"
+12-07 12:58:01.914 W/chromium( 3315): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:58:01.929 W/chromium( 3315): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:58:01.987 D/Capacitor( 3315): Starting BridgeActivity
+12-07 12:58:01.999 D/Capacitor( 3315): Registering plugin instance: CapacitorCookies
+12-07 12:58:02.002 D/Capacitor( 3315): Registering plugin instance: WebView
+12-07 12:58:02.004 D/Capacitor( 3315): Registering plugin instance: CapacitorHttp
+12-07 12:58:02.006 D/Capacitor( 3315): Registering plugin instance: SystemBars
+12-07 12:58:02.009 D/Capacitor( 3315): Registering plugin instance: Filesystem
+12-07 12:58:02.040 W/Capacitor( 3315): Unable to read file at path public/plugins
+12-07 12:58:02.044 D/Capacitor( 3315): Loading app at https://localhost
+12-07 12:58:02.076 W/cr_media( 3315): BLUETOOTH_CONNECT permission is missing.
+12-07 12:58:02.076 W/cr_media( 3315): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:58:02.077 W/cr_media( 3315): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:58:02.081 W/libc    ( 3315): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:02.094 D/Capacitor( 3315): App started
+12-07 12:58:02.096 D/Capacitor( 3315): App resumed
+12-07 12:58:02.107 W/HWUI    ( 3315): Unknown dataspace 0
+12-07 12:58:02.120 W/libc    ( 3315): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:02.559 I/ImeTracker( 3315): dev.almushaf.app:27f11292: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:58:03.407 I/ev.almushaf.app( 3315): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:58:05.811 D/Capacitor( 3315): Sending plugin error: {"save":false,"callbackId":"19479076","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:09.061 D/ProfileInstaller( 3315): Installing profile for dev.almushaf.app
+12-07 12:58:12.786 I/ev.almushaf.app( 3315): Background concurrent mark compact GC freed 4559KB AllocSpace bytes, 34(1552KB) LOS objects, 49% free, 4207KB/8414KB, paused 143us,2.133ms total 125.385ms
+12-07 12:58:23.873 I/Zygote  ( 3625): Process 3625 created for dev.almushaf.app
+12-07 12:58:23.874 I/ev.almushaf.app( 3625): Late-enabling -Xcheck:jni
+12-07 12:58:23.911 I/ev.almushaf.app( 3625): Using generational CollectorTypeCMC GC.
+12-07 12:58:23.912 W/ev.almushaf.app( 3625): Unexpected CPU variant for x86: x86_64.
+12-07 12:58:23.912 W/ev.almushaf.app( 3625): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:58:24.092 D/nativeloader( 3625): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:58:24.482 W/libc    ( 3625): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:24.520 W/HWUI    ( 3625): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:58:24.735 I/ev.almushaf.app( 3625): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:58:24.897 D/nativeloader( 3625): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:58:24.899 D/nativeloader( 3625): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:58:25.107 W/chromium( 3625): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:58:25.111 W/chromium( 3625): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:58:25.215 D/Capacitor( 3625): Starting BridgeActivity
+12-07 12:58:25.227 D/Capacitor( 3625): Registering plugin instance: CapacitorCookies
+12-07 12:58:25.230 D/Capacitor( 3625): Registering plugin instance: WebView
+12-07 12:58:25.232 D/Capacitor( 3625): Registering plugin instance: CapacitorHttp
+12-07 12:58:25.233 D/Capacitor( 3625): Registering plugin instance: SystemBars
+12-07 12:58:25.235 D/Capacitor( 3625): Registering plugin instance: Filesystem
+12-07 12:58:25.260 W/Capacitor( 3625): Unable to read file at path public/plugins
+12-07 12:58:25.263 D/Capacitor( 3625): Loading app at https://localhost
+12-07 12:58:25.276 W/cr_media( 3625): BLUETOOTH_CONNECT permission is missing.
+12-07 12:58:25.277 W/cr_media( 3625): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:58:25.277 W/cr_media( 3625): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:58:25.286 W/libc    ( 3625): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:25.289 D/Capacitor( 3625): App started
+12-07 12:58:25.291 D/Capacitor( 3625): App resumed
+12-07 12:58:25.296 W/HWUI    ( 3625): Unknown dataspace 0
+12-07 12:58:25.311 W/libc    ( 3625): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:25.667 I/ImeTracker( 3625): dev.almushaf.app:726fb37d: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:58:26.589 I/ev.almushaf.app( 3625): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:58:28.696 D/Capacitor( 3625): Sending plugin error: {"save":false,"callbackId":"26197035","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:31.786 D/ProfileInstaller( 3625): Installing profile for dev.almushaf.app
+12-07 12:58:36.450 I/Zygote  ( 3788): Process 3788 created for dev.almushaf.app
+12-07 12:58:36.452 I/ev.almushaf.app( 3788): Late-enabling -Xcheck:jni
+12-07 12:58:36.492 I/ev.almushaf.app( 3788): Using generational CollectorTypeCMC GC.
+12-07 12:58:36.495 W/ev.almushaf.app( 3788): Unexpected CPU variant for x86: x86_64.
+12-07 12:58:36.495 W/ev.almushaf.app( 3788): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:58:37.090 D/nativeloader( 3788): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:58:37.162 W/libc    ( 3788): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:37.168 W/HWUI    ( 3788): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:58:37.198 I/ev.almushaf.app( 3788): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:58:37.243 D/nativeloader( 3788): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:58:37.245 D/nativeloader( 3788): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:58:37.247 I/chromium( 3788): [1207/125837.247531:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:58:37.247 I/cr_VariationsUtils( 3788): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:58:37.247 I/chromium( 3788): [1207/125837.247898:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:58:37.247 I/cr_VariationsUtils( 3788): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed"
+12-07 12:58:37.296 W/chromium( 3788): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:58:37.304 W/chromium( 3788): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:58:37.340 D/Capacitor( 3788): Starting BridgeActivity
+12-07 12:58:37.350 D/Capacitor( 3788): Registering plugin instance: CapacitorCookies
+12-07 12:58:37.354 D/Capacitor( 3788): Registering plugin instance: WebView
+12-07 12:58:37.356 D/Capacitor( 3788): Registering plugin instance: CapacitorHttp
+12-07 12:58:37.358 D/Capacitor( 3788): Registering plugin instance: SystemBars
+12-07 12:58:37.361 D/Capacitor( 3788): Registering plugin instance: Filesystem
+12-07 12:58:37.385 W/Capacitor( 3788): Unable to read file at path public/plugins
+12-07 12:58:37.388 D/Capacitor( 3788): Loading app at https://localhost
+12-07 12:58:37.397 W/cr_media( 3788): BLUETOOTH_CONNECT permission is missing.
+12-07 12:58:37.397 W/cr_media( 3788): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:58:37.398 W/cr_media( 3788): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:58:37.401 W/libc    ( 3788): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:37.411 D/Capacitor( 3788): App started
+12-07 12:58:37.413 D/Capacitor( 3788): App resumed
+12-07 12:58:37.421 W/HWUI    ( 3788): Unknown dataspace 0
+12-07 12:58:37.469 W/libc    ( 3788): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:37.789 I/ImeTracker( 3788): dev.almushaf.app:8eda0f53: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:58:38.054 D/Capacitor( 3788): Sending plugin error: {"save":false,"callbackId":"87134846","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:38.799 I/ev.almushaf.app( 3788): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:58:43.726 D/ProfileInstaller( 3788): Installing profile for dev.almushaf.app
+12-07 12:58:43.762 D/Capacitor( 3788): Sending plugin error: {"save":false,"callbackId":"85171344","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:43.957 D/Capacitor( 3788): Sending plugin error: {"save":false,"callbackId":"85171345","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:43.960 D/Capacitor( 3788): Sending plugin error: {"save":false,"callbackId":"85171346","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:58:46.657 I/ev.almushaf.app( 3788): Background concurrent mark compact GC freed 5722KB AllocSpace bytes, 71(9724KB) LOS objects, 49% free, 10072KB/19MB, paused 163us,2.056ms total 112.087ms
+12-07 12:58:50.852 I/Zygote  ( 3959): Process 3959 created for dev.almushaf.app
+12-07 12:58:50.852 I/ev.almushaf.app( 3959): Late-enabling -Xcheck:jni
+12-07 12:58:50.888 I/ev.almushaf.app( 3959): Using generational CollectorTypeCMC GC.
+12-07 12:58:50.889 W/ev.almushaf.app( 3959): Unexpected CPU variant for x86: x86_64.
+12-07 12:58:50.889 W/ev.almushaf.app( 3959): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:58:51.382 D/nativeloader( 3959): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:58:51.576 W/libc    ( 3959): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:51.581 W/HWUI    ( 3959): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:58:51.602 I/ev.almushaf.app( 3959): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:58:51.656 D/nativeloader( 3959): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:58:51.658 D/nativeloader( 3959): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:58:51.715 W/chromium( 3959): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:58:51.718 W/chromium( 3959): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:58:51.757 D/Capacitor( 3959): Starting BridgeActivity
+12-07 12:58:51.768 D/Capacitor( 3959): Registering plugin instance: CapacitorCookies
+12-07 12:58:51.771 D/Capacitor( 3959): Registering plugin instance: WebView
+12-07 12:58:51.773 D/Capacitor( 3959): Registering plugin instance: CapacitorHttp
+12-07 12:58:51.775 D/Capacitor( 3959): Registering plugin instance: SystemBars
+12-07 12:58:51.778 D/Capacitor( 3959): Registering plugin instance: Filesystem
+12-07 12:58:51.803 W/Capacitor( 3959): Unable to read file at path public/plugins
+12-07 12:58:51.806 D/Capacitor( 3959): Loading app at https://localhost
+12-07 12:58:51.822 W/cr_media( 3959): BLUETOOTH_CONNECT permission is missing.
+12-07 12:58:51.823 W/cr_media( 3959): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:58:51.823 W/cr_media( 3959): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:58:51.824 W/libc    ( 3959): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:51.832 D/Capacitor( 3959): App started
+12-07 12:58:51.833 D/Capacitor( 3959): App resumed
+12-07 12:58:51.843 W/HWUI    ( 3959): Unknown dataspace 0
+12-07 12:58:51.861 W/libc    ( 3959): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:58:52.256 I/ImeTracker( 3959): dev.almushaf.app:d8db965b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:58:53.409 I/ev.almushaf.app( 3959): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:58:58.624 D/ProfileInstaller( 3959): Installing profile for dev.almushaf.app
+12-07 12:59:03.930 I/ev.almushaf.app( 3959): Background concurrent mark compact GC freed 4773KB AllocSpace bytes, 79(11MB) LOS objects, 49% free, 4206KB/8412KB, paused 149us,1.645ms total 110.336ms
+12-07 12:59:05.636 I/Zygote  ( 4243): Process 4243 created for dev.almushaf.app
+12-07 12:59:05.636 I/ev.almushaf.app( 4243): Late-enabling -Xcheck:jni
+12-07 12:59:05.667 I/ev.almushaf.app( 4243): Using generational CollectorTypeCMC GC.
+12-07 12:59:05.668 W/ev.almushaf.app( 4243): Unexpected CPU variant for x86: x86_64.
+12-07 12:59:05.668 W/ev.almushaf.app( 4243): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:59:06.465 D/nativeloader( 4243): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:59:06.531 W/libc    ( 4243): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:06.536 W/HWUI    ( 4243): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:59:06.557 I/ev.almushaf.app( 4243): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:59:06.611 D/nativeloader( 4243): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:59:06.612 D/nativeloader( 4243): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:59:06.615 I/chromium( 4243): [1207/125906.614711:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:06.616 I/cr_VariationsUtils( 4243): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:59:06.679 W/chromium( 4243): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:59:06.686 W/chromium( 4243): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:59:06.716 D/Capacitor( 4243): Starting BridgeActivity
+12-07 12:59:06.727 D/Capacitor( 4243): Registering plugin instance: CapacitorCookies
+12-07 12:59:06.730 D/Capacitor( 4243): Registering plugin instance: WebView
+12-07 12:59:06.732 D/Capacitor( 4243): Registering plugin instance: CapacitorHttp
+12-07 12:59:06.733 D/Capacitor( 4243): Registering plugin instance: SystemBars
+12-07 12:59:06.736 D/Capacitor( 4243): Registering plugin instance: Filesystem
+12-07 12:59:06.758 W/Capacitor( 4243): Unable to read file at path public/plugins
+12-07 12:59:06.761 D/Capacitor( 4243): Loading app at https://localhost
+12-07 12:59:06.772 W/cr_media( 4243): BLUETOOTH_CONNECT permission is missing.
+12-07 12:59:06.773 W/cr_media( 4243): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:59:06.773 W/cr_media( 4243): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:59:06.774 W/libc    ( 4243): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:06.783 D/Capacitor( 4243): App started
+12-07 12:59:06.784 D/Capacitor( 4243): App resumed
+12-07 12:59:06.788 W/HWUI    ( 4243): Unknown dataspace 0
+12-07 12:59:06.797 W/libc    ( 4243): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:07.140 I/ImeTracker( 4243): dev.almushaf.app:54854385: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:59:08.109 I/ev.almushaf.app( 4243): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:59:12.111 I/Zygote  ( 4368): Process 4368 created for dev.almushaf.app
+12-07 12:59:12.111 I/ev.almushaf.app( 4368): Late-enabling -Xcheck:jni
+12-07 12:59:12.199 I/ev.almushaf.app( 4368): Using generational CollectorTypeCMC GC.
+12-07 12:59:12.203 W/ev.almushaf.app( 4368): Unexpected CPU variant for x86: x86_64.
+12-07 12:59:12.203 W/ev.almushaf.app( 4368): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:59:12.800 D/nativeloader( 4368): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:59:12.869 W/libc    ( 4368): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:12.874 W/HWUI    ( 4368): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:59:12.895 I/ev.almushaf.app( 4368): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:59:12.942 D/nativeloader( 4368): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:59:12.944 D/nativeloader( 4368): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:59:12.946 I/chromium( 4368): [1207/125912.946281:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:12.946 I/cr_VariationsUtils( 4368): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:59:13.005 W/chromium( 4368): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:59:13.009 W/chromium( 4368): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:59:13.039 D/Capacitor( 4368): Starting BridgeActivity
+12-07 12:59:13.049 D/Capacitor( 4368): Registering plugin instance: CapacitorCookies
+12-07 12:59:13.052 D/Capacitor( 4368): Registering plugin instance: WebView
+12-07 12:59:13.054 D/Capacitor( 4368): Registering plugin instance: CapacitorHttp
+12-07 12:59:13.056 D/Capacitor( 4368): Registering plugin instance: SystemBars
+12-07 12:59:13.058 D/Capacitor( 4368): Registering plugin instance: Filesystem
+12-07 12:59:13.081 W/Capacitor( 4368): Unable to read file at path public/plugins
+12-07 12:59:13.084 D/Capacitor( 4368): Loading app at https://localhost
+12-07 12:59:13.096 W/cr_media( 4368): BLUETOOTH_CONNECT permission is missing.
+12-07 12:59:13.096 W/cr_media( 4368): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:59:13.096 W/cr_media( 4368): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:59:13.108 W/libc    ( 4368): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:13.108 D/Capacitor( 4368): App started
+12-07 12:59:13.109 D/Capacitor( 4368): App resumed
+12-07 12:59:13.113 W/HWUI    ( 4368): Unknown dataspace 0
+12-07 12:59:13.129 W/libc    ( 4368): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:13.426 I/ImeTracker( 4368): dev.almushaf.app:d6ac40e8: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:59:14.380 I/ev.almushaf.app( 4368): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:59:16.913 D/Capacitor( 4368): Sending plugin error: {"save":false,"callbackId":"99396447","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:59:16.917 D/Capacitor( 4368): Sending plugin error: {"save":false,"callbackId":"99396448","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:59:20.707 D/ProfileInstaller( 4368): Installing profile for dev.almushaf.app
+12-07 12:59:22.484 I/Zygote  ( 4498): Process 4498 created for dev.almushaf.app
+12-07 12:59:22.485 I/ev.almushaf.app( 4498): Late-enabling -Xcheck:jni
+12-07 12:59:22.515 I/ev.almushaf.app( 4498): Using generational CollectorTypeCMC GC.
+12-07 12:59:22.516 W/ev.almushaf.app( 4498): Unexpected CPU variant for x86: x86_64.
+12-07 12:59:22.516 W/ev.almushaf.app( 4498): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:59:22.899 D/nativeloader( 4498): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:59:23.199 W/libc    ( 4498): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:23.260 W/HWUI    ( 4498): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:59:23.273 I/ev.almushaf.app( 4498): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:59:23.332 D/nativeloader( 4498): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:59:23.334 D/nativeloader( 4498): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:59:23.337 I/chromium( 4498): [1207/125923.337161:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:23.337 I/cr_VariationsUtils( 4498): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:59:23.410 W/chromium( 4498): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:59:23.411 W/chromium( 4498): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:59:23.447 D/Capacitor( 4498): Starting BridgeActivity
+12-07 12:59:23.459 D/Capacitor( 4498): Registering plugin instance: CapacitorCookies
+12-07 12:59:23.462 D/Capacitor( 4498): Registering plugin instance: WebView
+12-07 12:59:23.464 D/Capacitor( 4498): Registering plugin instance: CapacitorHttp
+12-07 12:59:23.466 D/Capacitor( 4498): Registering plugin instance: SystemBars
+12-07 12:59:23.468 D/Capacitor( 4498): Registering plugin instance: Filesystem
+12-07 12:59:23.492 W/Capacitor( 4498): Unable to read file at path public/plugins
+12-07 12:59:23.496 D/Capacitor( 4498): Loading app at https://localhost
+12-07 12:59:23.512 W/cr_media( 4498): BLUETOOTH_CONNECT permission is missing.
+12-07 12:59:23.512 W/cr_media( 4498): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:59:23.512 W/cr_media( 4498): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:59:23.515 W/libc    ( 4498): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:23.523 D/Capacitor( 4498): App started
+12-07 12:59:23.525 D/Capacitor( 4498): App resumed
+12-07 12:59:23.530 W/HWUI    ( 4498): Unknown dataspace 0
+12-07 12:59:23.549 W/libc    ( 4498): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:23.853 I/ImeTracker( 4498): dev.almushaf.app:131a82d3: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:59:24.961 I/ev.almushaf.app( 4498): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:59:29.057 I/Zygote  ( 4641): Process 4641 created for dev.almushaf.app
+12-07 12:59:29.057 I/ev.almushaf.app( 4641): Late-enabling -Xcheck:jni
+12-07 12:59:29.087 I/ev.almushaf.app( 4641): Using generational CollectorTypeCMC GC.
+12-07 12:59:29.096 W/ev.almushaf.app( 4641): Unexpected CPU variant for x86: x86_64.
+12-07 12:59:29.096 W/ev.almushaf.app( 4641): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:59:29.471 D/nativeloader( 4641): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:59:29.672 W/libc    ( 4641): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:29.718 W/HWUI    ( 4641): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:59:29.749 I/ev.almushaf.app( 4641): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:59:29.796 D/nativeloader( 4641): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:59:29.797 D/nativeloader( 4641): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:59:29.799 I/chromium( 4641): [1207/125929.799578:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:29.800 I/cr_VariationsUtils( 4641): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:59:29.800 I/chromium( 4641): [1207/125929.800067:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:29.800 I/cr_VariationsUtils( 4641): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed"
+12-07 12:59:29.861 W/chromium( 4641): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:59:29.867 W/chromium( 4641): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:59:29.907 D/Capacitor( 4641): Starting BridgeActivity
+12-07 12:59:29.917 D/Capacitor( 4641): Registering plugin instance: CapacitorCookies
+12-07 12:59:29.920 D/Capacitor( 4641): Registering plugin instance: WebView
+12-07 12:59:29.922 D/Capacitor( 4641): Registering plugin instance: CapacitorHttp
+12-07 12:59:29.924 D/Capacitor( 4641): Registering plugin instance: SystemBars
+12-07 12:59:29.927 D/Capacitor( 4641): Registering plugin instance: Filesystem
+12-07 12:59:29.950 W/Capacitor( 4641): Unable to read file at path public/plugins
+12-07 12:59:29.954 D/Capacitor( 4641): Loading app at https://localhost
+12-07 12:59:29.962 W/cr_media( 4641): BLUETOOTH_CONNECT permission is missing.
+12-07 12:59:29.963 W/cr_media( 4641): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:59:29.963 W/cr_media( 4641): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:59:29.965 W/libc    ( 4641): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:29.973 D/Capacitor( 4641): App started
+12-07 12:59:29.974 D/Capacitor( 4641): App resumed
+12-07 12:59:29.978 W/HWUI    ( 4641): Unknown dataspace 0
+12-07 12:59:30.002 W/libc    ( 4641): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:30.291 I/ImeTracker( 4641): dev.almushaf.app:97271532: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:59:30.452 W/ev.almushaf.app( 4641): Verification of kotlin.text.Regex kotlin.text.StringsKt__RegexExtensionsKt.toRegex(java.lang.String, kotlin.text.RegexOption) took 182.297ms (87.77 bytecodes/s) (0B arena alloc)
+12-07 12:59:31.437 I/ev.almushaf.app( 4641): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:59:33.317 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"104217614","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.
+12-07 12:59:36.360 D/ProfileInstaller( 4641): Installing profile for dev.almushaf.app
+12-07 12:59:36.365 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"1143566","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.al
+12-07 12:59:36.523 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"1143567","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.al
+12-07 12:59:36.542 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"1143568","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.al
+12-07 12:59:36.735 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"1143570","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.al
+12-07 12:59:38.263 D/Capacitor( 4641): Sending plugin error: {"save":false,"callbackId":"1143572","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.al
+12-07 12:59:43.687 I/Zygote  ( 4807): Process 4807 created for dev.almushaf.app
+12-07 12:59:43.687 I/ev.almushaf.app( 4807): Late-enabling -Xcheck:jni
+12-07 12:59:43.709 I/ev.almushaf.app( 4807): Using generational CollectorTypeCMC GC.
+12-07 12:59:43.710 W/ev.almushaf.app( 4807): Unexpected CPU variant for x86: x86_64.
+12-07 12:59:43.710 W/ev.almushaf.app( 4807): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-07 12:59:44.049 D/nativeloader( 4807): Configuring clns-9 for other apk /data/app/~~mXI7QLjKXqKgjKdAu7Mopw==/dev.almushaf.app-FvktrxaTHLyRKbG5ldxM-w==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~mXI7QLjKXqK
+12-07 12:59:44.291 W/libc    ( 4807): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:44.349 W/HWUI    ( 4807): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-07 12:59:44.411 I/ev.almushaf.app( 4807): hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domai
+12-07 12:59:44.513 D/nativeloader( 4807): Load /data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk!/lib/x86_64/libwebviewchromium.so using class loader ns clns-10 (caller=/data/app/~~-U
+12-07 12:59:44.515 D/nativeloader( 4807): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-10 (caller=/data/app/~~-Ux6ZzJPSU_Y4OstVFOjCg==/com.google.android.webview-aOXa8m-TI27bYoSAyDMEWw==/WebViewGoogle.apk
+12-07 12:59:44.517 I/chromium( 4807): [1207/125944.516943:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:44.517 I/cr_VariationsUtils( 4807): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed_new"
+12-07 12:59:44.517 I/chromium( 4807): [1207/125944.517422:INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+12-07 12:59:44.517 I/cr_VariationsUtils( 4807): Failed reading seed file "/data/user/0/dev.almushaf.app/app_webview/variations_seed"
+12-07 12:59:44.583 W/chromium( 4807): [WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-07 12:59:44.588 W/chromium( 4807): [WARNING:android_webview/browser/network_service/net_helpers.cc:137] HTTP Cache size is: 20971520
+12-07 12:59:44.629 D/Capacitor( 4807): Starting BridgeActivity
+12-07 12:59:44.641 D/Capacitor( 4807): Registering plugin instance: CapacitorCookies
+12-07 12:59:44.645 D/Capacitor( 4807): Registering plugin instance: WebView
+12-07 12:59:44.647 D/Capacitor( 4807): Registering plugin instance: CapacitorHttp
+12-07 12:59:44.650 D/Capacitor( 4807): Registering plugin instance: SystemBars
+12-07 12:59:44.652 D/Capacitor( 4807): Registering plugin instance: Filesystem
+12-07 12:59:44.677 W/Capacitor( 4807): Unable to read file at path public/plugins
+12-07 12:59:44.680 D/Capacitor( 4807): Loading app at https://localhost
+12-07 12:59:44.697 W/libc    ( 4807): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:44.697 W/cr_media( 4807): BLUETOOTH_CONNECT permission is missing.
+12-07 12:59:44.697 W/cr_media( 4807): getBluetoothAdapter() requires BLUETOOTH permission
+12-07 12:59:44.697 W/cr_media( 4807): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-07 12:59:44.705 D/Capacitor( 4807): App started
+12-07 12:59:44.706 D/Capacitor( 4807): App resumed
+12-07 12:59:44.711 W/HWUI    ( 4807): Unknown dataspace 0
+12-07 12:59:44.732 W/libc    ( 4807): Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-07 12:59:45.332 D/SharedPreferencesImpl( 4807): Time required to fsync /data/user/0/dev.almushaf.app/shared_prefs/AwOriginVisitLoggerPrefs.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <20
+12-07 12:59:46.273 I/ev.almushaf.app( 4807): Compiler allocated 5239KB to compile void android.view.ViewRootImpl.performTraversals(long)
+12-07 12:59:47.899 I/ImeTracker( 4807): dev.almushaf.app:673e3a7a: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-07 12:59:48.072 D/Capacitor( 4807): Sending plugin error: {"save":false,"callbackId":"91234648","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:59:52.018 D/ProfileInstaller( 4807): Installing profile for dev.almushaf.app
+12-07 12:59:52.268 D/Capacitor( 4807): Sending plugin error: {"save":false,"callbackId":"91234658","pluginId":"Filesystem","methodName":"readdir","success":false,"error":{"message":"'readdir' failed because file at '\/data\/user\/0\/dev.alm
+12-07 12:59:52.274 D/Capacitor( 4807): Sending plugin error: {"save":false,"callbackId":"91234659","pluginId":"Filesystem","methodName":"readFile","success":false,"error":{"message":"'readFile' failed because file at '\/data\/user\/0\/dev.a
+12-07 12:59:52.281 D/Capacitor( 4807): Sending plugin error: {"save":false,"callbackId":"91234660","pluginId":"Filesystem","methodName":"deleteFile","success":false,"error":{"message":"'deleteFile' failed because file at '\/data\/user\/0\/d
+12-07 12:59:52.289 D/Capacitor( 4807): Sending plugin error: {"save":false,"callbackId":"91234661","pluginId":"Filesystem","methodName":"writeFile","success":false,"error":{"message":"Missing parent directory – possibly recursive=false was 

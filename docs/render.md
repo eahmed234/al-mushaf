@@ -547,8 +547,8 @@ date, updated: N files downloaded (reopen the app), offline using the built-in c
 full seed nothing can be missing.
 
 Storage: `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at `window.Capacitor.Plugins.Filesystem`
-(`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). The Capacitor storage has not been run (only the
-iOS spike's utf8 calls are known to work); the shell session must run it. The site the updates come from is
+(`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). The Capacitor storage ran on the Android emulator unchanged
+([mobile/README.md](../mobile/README.md), `mobile/report/android/result.json`); not on iOS or a device. The site the updates come from is
 `https://al-mushaf.pages.dev`, `VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host on localhost only.
 
 Trying it (no shell needed): `npm run build:app`, then `node scripts/app_try.mjs --chrome /path/to/chrome` serves

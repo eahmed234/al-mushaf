@@ -1,0 +1,9 @@
+node_modules/
+# the native projects: made by `npx cap add android|ios` (scripts/android.mjs does it) and not committed for now
+/android/
+/ios/
+.DS_Store
+# run evidence: logcat and anything else with local paths stays out; the result JSON and screenshots are kept
+report/*/*.log
+report/*/*.tmp
+report/*/*.png
