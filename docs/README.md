@@ -14,6 +14,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android; iOS on branch `ios-shell`) |
 | [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
+| [usul-model.md](usul-model.md) | read the proposed rewrite of the lower half (not built): layers, the kubrā data shapes, the order of work |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |
 | [glossary.md](glossary.md) | look up a term |
 | [../STATUS.md](../STATUS.md) | know where the work stands today and what is next |

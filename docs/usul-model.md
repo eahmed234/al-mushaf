@@ -1,0 +1,284 @@
+# The uṣūl model: a proposed rewrite of the lower half
+
+**Status: proposal, 2026-12-07. Nothing here is built.** Today's engine is described in
+[architecture.md](architecture.md) and [api.md](api.md). This document says what is wrong with its model, what
+would replace it, and in what order. The decisions it needs from Eisa are listed in [§10](#10-decisions-for-eisa).
+
+## 1. Why
+
+Entering the furūsh forced the uṣūl to be re-proved again and again, which is why the freeze exists
+([extraction.md](extraction.md)). The kubrā (Ṭayyibah) will add ṭuruq, taḥrīrāt and new rules. Eisa studies it
+from January to June 2027; nothing kubrā is entered before then. The goal is that when it is, each addition is
+data with a small computed diff.
+
+**The test for this design:** a new ṭarīq, taḥrīr, wajh or rule can be added without re-reading twenty ruwāt
+over 114 sūrahs to prove nothing else moved.
+
+## 2. What causes the churn today
+
+Today a word goes: Ḥafṣ spine word → farsh text substitution → `usul.detect` (35 regex detectors on clusters in
+Ḥafṣ's ḍabṭ, plus listed places) → `cases.refine` → filters in `Mushaf._occs` → wujūh lookup → `usul.apply`
+(ordered transforms) → `waqf.forms` → the taḥrīr check `constraints.allowed`.
+
+Three properties of that pipeline cause the cost:
+
+1. **Rules are code that pattern-matches the whole Qurʾān.** A change to a detector can move any word of any
+   rāwī, so the only proof is to re-read everything (`tools/thaw_diff.py`, `tools/golden.py`). Of 197 commits,
+   32 touch `usul.py`, `api.py`, `usul_tables.py` or `cases.py`, and 27 touch `data/usul`.
+2. **The unit of choice is defined in code** (`WUJUH`, `SUBCATS`, `ENGINE_ONLY`, `where()`). Each finer
+   distinction a book made became an engine change.
+3. **Detection reads Ḥafṣ's ḍabṭ.** Farsh text written in that ḍabṭ handed the detectors inputs they had never
+   seen (restated, contradicted or doubled rules).
+
+Smaller leaks of the same kind:
+
+- A place exception can be expressed four ways: a listed entry, `place_wujuh`, a filter in `_occs`, or a
+  filter in `_live`.
+- Rules read each other's choices at eight places inside transforms (`munfasil` six times, `badal`,
+  `hamzatayn`).
+- A taḥrīr is a table of allowed tuples that binds only when all its categories occur in one span. One
+  recorded constraint (`madd_degrees`, budur 18-19) cannot be expressed that way.
+- The marks a rule caused are recovered by diffing the text before and after.
+
+## 3. What the books add
+
+Read for this design on 2026-12-07 (`python3 tools/book.py rawd PAGE`, `muradi PAGE`). About forty pages of
+the two books were read, from OCR text not yet checked against the PDFs. **These are the shapes of the data,
+not rulings**; no value from these pages is entered anywhere.
+
+### 3.1 Kubrā, from al-Mutawallī's al-Rawḍ al-Naḍīr (`rawd`)
+
+| The book has | Pages | So the model holds |
+|---|---|---|
+| Ṭuruq as a tree: rāwī → ṭarīq → sub-ṭarīq → book and reading chain; about a thousand, from 37 books | rawd 133-134, 41, 67 | sources (book + chain) as the unit, in a tree under each rāwī |
+| A wajh attributed to a list of books; a restriction derived by intersecting such lists | rawd 185, 336 | attributions as the data; restrictions computed |
+| Restrictions stated outright in the naẓm (one wajh requires, excludes or is confined to another) | rawd 172, 179, 394 | authored implications, used to check the computed result |
+| Numbered awjuh at a place | rawd 176, 185, 287 | test oracles |
+| Muḥarrirūn who differ, and hedged attributions | rawd 172, 234-235, 336, 394 | an authority and a certainty on each attribution; the muḥarrir followed is an option |
+| Books out of scope for a rāwī | rawd 176, 185 | scope of (book, rāwī) as data |
+| A general statement narrowed by a specific one | rawd 176 | "most specific wins" among attributions, as among statements |
+| Sakt in graded scopes (Ḥamzah, Idrīs, Ibn Dhakwān, Ḥafṣ) | rawd 206, 287, 336, 394 | ordered scope values, not a switch |
+| Al-Azraq's badal split by whether the hamzah is intact or altered | rawd 234-235 | a statement splittable by a tag, as data |
+| The waqf form on a hamzah bound to waṣl choices | rawd 287, 394 | waqf forms in the same relation as the uṣūl |
+| Farsh khulf bound to the ṭarīq | rawd 176, 336 | farsh variants in the same relation |
+| Rules the engine lacks: takbīr, ghunnah in lām and rāʾ, madd al-taʿẓīm, tawassuṭ of lā, hāʾ al-sakt for Yaʿqūb, rawm required at a stop | rawd 172, 176, 179, 185, 206 | new rule families (§5.3), each with statements |
+
+### 3.2 Waqf of Ḥamzah, from al-Murādī (`muradi`)
+
+| The book has | Pages |
+|---|---|
+| The kinds of takhfīf: tas-hīl, ibdāl, naql, and ḥadhf that follows the rasm only | muradi 71 |
+| Two madhhabs: by taṣrīf (qiyāsī) and by rasm | muradi 72 |
+| Hamz is initial, medial or final | muradi 72 |
+| A sākin hamz in nine classes; a mutaḥarrik after a mutaḥarrik in nine classes | muradi 79, 102 |
+| The three lengths of the ibdāl after alif, derived from two alifs meeting | muradi 94 |
+| When the rasm and the qiyās agree, differ, or cannot both be followed (al-Jaʿbarī's rule) | muradi 125 |
+| Counts built as products: takhfīf × stop mode × length, forms that sound alike merged | muradi 199, 221 |
+| Two hamzahs in a word: product within one madhhab; the mixed product doubted | muradi 225-226, 47 |
+| The waṣl choice on an earlier hamzah multiplying the count | muradi 224 |
+| Counting conventions that differ (a fourth length left out; al-Nashr's count against his) | muradi 224 |
+| Interaction with imālah, differing between Khalaf and Khallād | muradi 219 |
+| About fifty worked masāʾil with their counts | muradi 185-232 |
+
+## 4. The principle
+
+**The text of a word depends only on parameters local to it. A ṭarīq never changes how a parameter acts; it
+only restricts which combinations of parameters are valid.**
+
+So text and validity are separate problems. Adding a ṭarīq or a taḥrīr touches validity alone and cannot move
+a letter. Adding a wajh touches a known list of sites. Only a new or corrected rule can change text, and its
+effect is a diff of one table that does not depend on the rāwī.
+
+## 5. The layers
+
+| # | Layer | Is | Names a rāwī? | Changes when |
+|---|---|---|---|---|
+| 1 | Base words | data, generated once | no | never, once proved |
+| 2 | Variants | data | by reading group | a farsh place is entered |
+| 3 | Rules | Python code | no | a rule is added or corrected |
+| 4 | Statements | data | yes | a wajh or a finer distinction is entered |
+| 5 | Relation | data | yes (sources) | a ṭarīq or taḥrīr is entered |
+| 6 | Ḍabṭ writer | Python code | no | a mark convention changes |
+
+### 5.1 Base words
+
+Each spine word decoded into **segments**: the rasm letter, the sound it carries, and tags (hamzah and its
+seat, madd letter, sākin, tanwīn, word-final, āyah-final, and the lexical tags rules need, such as
+"dhāt al-yāʾ" or "yāʾ al-iḍāfah"). It is Ḥafṣ's word with his uṣūl un-applied: his madd, his ṣilah and his
+sakt are not in it.
+
+The rasm letter stays on the segment through every rule. Rules and the waqf of Ḥamzah both need it, and the
+writer needs it to place marks.
+
+**Proof:** Ḥafṣ is an ordinary rāwī here. His statements applied to the base words must regenerate the spine,
+all 77k words. That is the oracle for the decoder and the writer together.
+
+### 5.2 Variants
+
+A farsh place replaces segments of a base word for a group of readers. The replacement is written as
+segments, not as text in Ḥafṣ's ḍabṭ, so no rule ever sees a spelling convention. Today's `farsh_text` is
+decoded into this once, by the same decoder as the spine.
+
+### 5.3 Rules
+
+About 35 families (today's detectors, regrouped), each a function `pattern → action` over segments, with
+parameters. A rule:
+
+- never names a rāwī and never reads a place list;
+- reads its own word and its neighbours' edge segments only;
+- reports which segments it touched, so marks are exact and nothing is diffed;
+- runs in a fixed stratum. A rule may read what earlier strata left, never another rule's choice.
+
+Strata, in order: (a) word shape (variants, yāʾāt, hāʾ al-kināyah, mīm al-jamʿ); (b) hamz (single, double,
+naql, sakt, badal); (c) idghām; (d) imālah, rāʾ and lām; (e) madd, computed last from what is left: a madd
+letter before a hamzah that survived, or was altered, or before a sukūn. The eight cross-rule reads of today
+become reads of the segment state.
+
+Rules stay Python. A rule language in YAML would be a second engine to maintain.
+
+A site is `(rule, ref, segment)`. The full list of sites is a table computed from layers 1-3 with no rāwī in
+it. That table is what a rule change is diffed against.
+
+### 5.4 Statements
+
+One shape for everything a book says about a rule:
+
+```yaml
+- id: badal                    # the choice key
+  rule: madd_badal
+  where: {}                    # a selector over tags and places; empty = every site
+  values:
+    warsh: [qasr, tawassut, tul]
+    default: [qasr]
+  cite: wafi NN
+- id: badal@israil             # a narrower selector wins over a wider one
+  rule: madd_badal
+  where: {lemma: israil}
+  values: {warsh: [qasr]}
+  cite: wafi NN
+```
+
+(The values shown are placeholders for the shape, not data.)
+
+- **Most specific wins.** A place beats a lemma, a lemma beats a tag, a tag beats the empty selector. Two
+  statements of equal rank on one site are an error the build reports.
+- **Exceptions have three verbs and no others:** replace the input (a variant, layer 2); set a parameter at a
+  selector (a statement); trigger or block a rule at a selector (a statement whose value is on/off). These
+  replace listed entries, `place_wujuh` and the filters in `_occs` and `_live`.
+- **The statement id is the choice key.** A finer distinction (badal by intact or altered hamzah, rawd
+  234-235) is a new statement with a narrower selector, perhaps a new tag. No engine change, and text
+  identical until its values differ.
+- Ids are kept equal to today's keys wherever today's key exists, so the packs do not change.
+- Generated from today's tables (193 table cases, 421 listed entries, 6 options, 4 kubrā extras), not
+  re-read from the books.
+
+### 5.5 The relation
+
+What may be read together. Three kinds of row, all over statement values:
+
+1. **Sources.** A tree under each rāwī ending in leaves (book + chain). An attribution says: this value of
+   this statement is carried by these sources, according to this authority, with this certainty. A selection
+   is valid when at least one in-scope leaf carries every value in it. Restrictions fall out; nobody writes
+   them.
+2. **Implications.** "A requires B", "A excludes B", as the naẓm states them. With sources entered they are
+   checks on the computed result. Without sources (the ṣughrā today: 22 entries in `data/constraints.yaml`)
+   they are the data.
+3. **Equalities.** Statements that move together (today's `tied`).
+
+Farsh variants and waqf forms are statement values like any other, so both can be bound here (rawd 176, 287,
+336, 394). Ordered values (sakt's scopes, madd lengths) are declared ordered, so "at least" and "no longer
+than" can be said; that is what `madd_degrees` lacks today.
+
+The ṣughrā is the case where each rāwī has one source and the implications are few. Nothing in layers 1-4
+knows which case it is in.
+
+### 5.6 The ḍabṭ writer
+
+Segments → printed text and marks, for one muṣḥaf convention. It is the only place that knows how a madd, a
+tas-hīl or an imālah is drawn. The KFGQPC comparison (618,664 of 619,390 words agree today) stays as its
+external check.
+
+## 6. Waqf of Ḥamzah
+
+Rebuilt as a stratum of its own after (e), on the stopped word only. Today `mushaf_data/waqf.py` returns flat
+label strings from nested conditions, has no tawassuṭ, carries the madhhab only as a label prefix, and takes
+an unrestricted product across hamzahs. It is in the frozen list, so it is replaced with the rest, not
+patched.
+
+1. **Classify** each hamzah from its segment: position; sākin or its vowel; what precedes (alif, another madd
+   or līn letter, a sound sākin, a vowel); its rasm seat. The classes are the book's (muradi 72, 79, 102).
+2. **Each class yields derivations**, each a record: madhhab (qiyāsī / rasmī), takhfīf (ibdāl, tas-hīl,
+   naql, idghām, ḥadhf), stop mode (iskān, rawm, ishmām), length. Which stop modes a vowel allows is one
+   general table, not repeated per class.
+3. **Merge** derivations whose segments come out the same (muradi 199). The count shown is of distinct
+   results; each keeps the list of derivations behind it, which is what the word card can explain.
+4. **Combine** hamzahs of one word by product within one madhhab (muradi 225-226). The mixed product and the
+   extra length are options, since the books differ on them (muradi 47, 224).
+5. **Bind** to the waṣl choices (sakt, naql) through the relation, not in this code (muradi 224; rawd 287,
+   394).
+
+The recurring bundles become named sets of derivations: the three lengths of ibdāl after alif (muradi 94),
+the five that add tas-hīl with rawm (muradi 221), the rasm sets. A class refers to bundles; it does not list
+labels.
+
+**Proof:** al-Murādī's masāʾil (muradi 185-232) as a test file of (ref, count), read from the pages and
+checked against the PDF; and today's `waqf.forms` as oracle wherever the two are meant to agree, with each
+difference listed and explained.
+
+## 7. What a change costs
+
+| Change | Touches | Proof needed |
+|---|---|---|
+| New ṭarīq, source or taḥrīr | layer 5 | none on text; the valid selections before and after, diffed |
+| New wajh | layer 4 | the statement's sites, listed by the build |
+| Finer distinction | layer 4 (maybe a tag) | text identical; the build asserts it |
+| New rule | layer 3, then layer 4 | only sites the rule matches differ |
+| Rule correction | layer 3 | a diff of the site table, which has no rāwī in it |
+| New farsh place | layer 2 | the word and its two neighbours |
+
+The freeze is replaced by these typed diffs: each kind of change declares what it may move, and the build
+fails if anything else moved.
+
+## 8. Order of work
+
+The old engine stays in place and is the oracle throughout. Nothing frozen is edited; the new code is a new
+package beside `mushaf_data/`.
+
+1. **Spike.** Segments, the decoder, the writer, and the Ḥafṣ round trip over the whole spine. Then three
+   families that interact (yāʾ al-iḍāfah, ṣilah, madd) to word-for-word parity with the old engine for all
+   twenty ruwāt. The spike answers whether the segment model holds; if it does not, this document changes
+   before more is built.
+2. **Port the remaining families**, one stratum at a time, each to parity.
+3. **Generate tags and statements** from today's tables; the build reports any table row it could not
+   express.
+4. **The relation layer**, with today's 22 constraints as implications and the packs' refusals (2,703, all
+   Warsh's) as the check.
+5. **Waqf of Ḥamzah** as in §6.
+6. **Swap** the `Mushaf` facade onto the new package. Acceptance: the reading packs are byte-identical
+   (pack/v5), all checks in [checks.md](checks.md) pass. Then retire the old engine and the freeze.
+
+Kubrā data (sources, attributions, the new rule families) comes after step 6 and after Eisa's class.
+
+## 9. What this does not settle
+
+- Whether lexical tags are entered by hand, derived from a morphology source, or generated from today's
+  listed entries only. Step 3 will show how many tags are needed.
+- How the packs carry a relation with hundreds of sources. Today a pack tabulates every choice of a page;
+  with sources the valid set may need a different encoding. A pack schema bump is expected when kubrā
+  arrives, not before.
+- The engine gaps in `build/engine_gaps.md` (idghām ṣaghīr across words, tarqīq, taghlīẓ, …). They become
+  new rule families after the swap, at the cost in §7.
+
+## 10. Decisions for Eisa
+
+1. **Validity: per span or per reading.** Today a constraint binds only when its categories meet in the span
+   read. The book ties restrictions to the source a reading follows (rawd 133 fn 1, 336), which makes
+   validity a property of the whole selection. The design assumes the second; the app would then refuse a
+   combination even on a page where only one side of it occurs.
+2. **Which muḥarrir is the default** where they differ (rawd 235, 336), and whether the others are options
+   or left out. Not needed before the class.
+3. **Whether al-Rawḍ al-Naḍīr is the kubrā source**, or the class's own text. The design needs only that the
+   source lists books per wajh.
+4. **Waqf counting:** al-Murādī's regular way (product within a madhhab) as the default, with the mixed
+   product as an option or left out (muradi 225-226, 47).
+5. **Go-ahead for the spike** (§8 step 1), in a new package, by a writing session audited here.

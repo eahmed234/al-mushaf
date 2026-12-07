@@ -94,8 +94,9 @@ Rendering (by eye; sheets in `build/`):
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Engine gaps** the uṣūl tables have no detector for (idghām ṣaghīr across words, tarqīq, taghlīẓ, hāʾ al-taʾnīth,
-   waqf on the rasm, nūn sākinah, hāʾ al-sakt); `build/engine_gaps.md`. Each needs a thaw.
+2. **Lower-half rewrite, proposed** ([docs/usul-model.md](docs/usul-model.md); books `rawd`, `muradi` read for it): waits
+   on Eisa's go-ahead for the spike and the decisions in its §10. The engine gaps (`build/engine_gaps.md`: idghām
+   ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.
