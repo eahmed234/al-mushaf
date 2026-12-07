@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const chrome = opt("--chrome", process.env.CHROME);
 if (!chrome) { console.error("headless: give --chrome PATH (or CHROME=PATH)"); process.exit(2); }
-const url = opt("--url", "http://127.0.0.1:8798/spike/index.html?auto=1&turns=20&long=100");
+const url = opt("--url", "http://127.0.0.1:8798/spike/index.html?auto=1&turns=20&long=100&pages=hafs:3,warsh:3,hafs:300,warsh:50,warsh:600");
 const out = opt("--out", fileURLToPath(new URL("../www/spike-headless/", import.meta.url)));
 const width = +opt("--width", 390), height = +opt("--height", 844);
 
@@ -48,6 +48,7 @@ try {
     await sleep(500);
   }
   const res = JSON.parse(await evaluate("document.getElementById('json').value"));
+  res.e = await evaluate("window.__spikeE ?? null"); // the page-showing step runs after the export
   const lines = await evaluate("[...document.querySelectorAll('#out div')].map(d => d.textContent).join('\\n')");
   // the demo page on screen at the end, for a look
   await evaluate("document.getElementById('demo').scrollIntoView()");
@@ -60,6 +61,7 @@ try {
   const dl = !!(res.d?.method && res.d?.download && res.d.download.bad.length === 0 && !res.d.error);
   const ok = ["a", "b", "c"].every((k) => res[k]?.pass) && dl;
   console.log(`headless: a ${res.a?.pass} · b ${res.b?.pass} · c ${res.c?.pass} · d download ${dl} (storage needs the native shell) → ${ok ? "OK" : "FAILED"}; ${out}`);
+  console.log(`headless: e (pages on screen, not gated) ${res.e ? `${res.e.pages.filter((x) => x.ok).length}/${res.e.pages.length} shown${res.e.error ? ", " + res.e.error : ""}` : "not run"}`);
   code = ok ? 0 : 1;
 } catch (e) {
   console.error(`headless: ${e.stack ?? e}`);

@@ -29,11 +29,12 @@ spike takes the web app exactly as it is deployed:
 | File | Does |
 | --- | --- |
 | `scripts/mirror.mjs` | Copies the deployed site into `www/` (the Capacitor web folder): `index.html`, every hashed JS / WASM file it reaches, the font and its licence, `site.json`, the pack index `pack/v5/index.json` ([docs/packs.md](../docs/packs.md)) and, for the chosen ruwāt (default Ḥafṣ and Warsh, about 24 MB), their catalogue and every pack bundle (pages 1-604). The schema in `pack/v5/` is read from the deployed JS, and file names come from the index. Every pack and catalogue is checked against the index's byte count and sha256; the run fails, and leaves `www/` as it was, if a file is missing, not what the index says, not valid JSON, a bundle of another rāwī or other pages, a WASM file without the WASM header, a font whose sha256 is not the one the JS expects, or if the index is missing or of another schema. It adds or changes four things, listed in `www/spike/manifest.json`: the harness (`www/spike/`), one `<script src="/spike/probe.js">` line in `index.html`, and the pack index and `site.json` cut down to the mirrored ruwāt (the demo builds its rāwī menu from the index; with the full index, picking a rāwī whose files are not there fails without a message). The deployed index and `site.json` are kept as `www/spike/pack-index.full.json` and `www/spike/site.full.json`. |
-| `harness/` | The spike harness (copied to `www/spike/`). The app opens on it (`server.appStartPath` in `capacitor.config.json`). It loads the demo in a frame and drives it through the URL (`#r=hafs&p=3`), the same way a link does. `probe.js` records errors and each drawn page. |
+| `harness/` | The spike harness (copied to `www/spike/`). The app opens on it (`server.appStartPath` in `capacitor.config.json`). It loads the demo in a frame and drives it through the URL (`#r=hafs&p=3`), the same way a link does. `probe.js` records errors and each drawn page. `redact.js` replaces the user-name part of `/Users/<name>/` paths in everything the harness shows or exports. |
 | `scripts/serve.mjs` | Serves `www/` on <http://127.0.0.1:8798> to try the harness in a desktop browser. |
 | `scripts/headless.mjs` | Runs the harness in a headless desktop Chrome (used on Linux, where it passes a, b, c and the download half of d). |
-| `scripts/autostart.mjs`, `scripts/simulator.sh` | Optional: run checks a-d unattended in the iOS simulator (see "Running the checks unattended"). Never yet run on a Mac. |
+| `scripts/autostart.mjs`, `scripts/simulator.sh` | Optional: run checks a-d unattended in the iOS simulator, with screenshots of check e's pages (see "Running the checks unattended"). `redact.sed` is the path redaction `simulator.sh` applies to the files it collects. |
 | `test/mirror.test.mjs` | The mirror script against a fake site laid out like the real one, offline: one good case, the schema finder, and 22 broken inputs it must reject. |
+| `test/redact.test.mjs` | The home-path redaction (harness helper and `redact.sed` agree): paths it must change, text it must leave alone, and the committed reports must hold no user name. |
 | `capacitor.config.json` | App id `dev.almushaf.spike` (provisional, see "Signing"), name al-Mushaf, web folder `www`. |
 
 The native project (`ios/`) is not in git. You create it in step 5 with `npx cap add ios`: it is Capacitor's
@@ -265,11 +266,11 @@ There is no CI for this folder (a GitHub workflow was tried and dropped on 2026-
 in GitHub's queue). The checks are run by hand: on Linux or a Mac with `npm test` and the headless Chrome run
 (`npm run serve`, then `npm run headless -- --chrome /path/to/chrome`), and on the Mac in Xcode as the steps above say.
 
-To run checks a-d in the simulator without pressing buttons (useful for an assistant, or to repeat a run):
+To run checks a-d, and put check e's five pages on screen for screenshots, in the simulator without pressing buttons (useful for an assistant, or to repeat a run):
 
 ```sh
 npm run mirror
-node scripts/autostart.mjs          # writes www/spike/autorun.json: the harness starts by itself, 40-page long run
+node scripts/autostart.mjs          # writes www/spike/autorun.json: the harness starts by itself, 100-page long run, then check e's pages
 npx cap sync ios
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/spike-dd CODE_SIGNING_ALLOWED=NO build
@@ -282,6 +283,25 @@ failed or no result came. **These two scripts and the `xcodebuild` line were wri
 Mac**: if one fails, that is a finding about the script, not about the app; fix it in `mobile/` and say so in the
 report. Run `npm run mirror` and `npx cap sync ios` again afterwards to get the app back to its buttons. The simulator
 says nothing about a phone's timings or memory, about signing, or about check e.
+
+**Check e's pages.** `autostart.mjs` also writes a `pages` list (Ḥafṣ 3, Warsh 3, Ḥafṣ 300, Warsh 50, Warsh 600: the
+five of check e; the mirror holds all of them). After checks a-d and the JSON export, the harness makes the demo fill
+the screen (its frame, not the "Demo full screen" button, which leaves the harness page), loads each page, and when it
+is drawn writes a small marker file `spike-shot-<n>-<rawi>-p<page>.marker` into the app's Documents folder and
+holds the page for 5 seconds. `simulator.sh` polls for new markers and runs `xcrun simctl io <udid> screenshot` into
+`e-<rawi>-p<page>.png`, then stops at `spike-e-result.json` (copied as `e-result.json`) or after 150 seconds without a
+new marker. The outcome is under its own key (`e` in `window.__spikeE` and `e-result.json`); it is not in the result
+JSON, which is exported before this step, and it never changes a-d or the exit code. These screenshots show the demo
+in the iOS web view, but they are not the Safari comparison: check e by eye still needs the phone and Safari. **The
+screenshot step was written on Linux and has not run on a Mac**; on Linux only the harness side ran (headless Chrome
+shows all five pages and has no Filesystem plugin, so no markers).
+
+**Home paths.** The simulator's file URIs hold the Mac user's name (`/Users/<name>/Library/...`). The harness
+replaces that name with `<user>` in every line it shows and in the JSON it exports and prints, and `simulator.sh`
+does the same (with `scripts/redact.sed`) to `app-stdout.log`, `app-stderr.log`, `device.log` and the copied JSON,
+because Capacitor prints its own lines with the URIs. **That redaction in `simulator.sh` was written on Linux and has
+not run on a Mac.** Screenshots are not edited: the log text in them shows the path, so look at a screenshot before
+committing it. `report/simulator/final.png` and `report/simulator-2/final.png` both show it.
 
 ## Android
 

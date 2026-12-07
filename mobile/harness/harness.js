@@ -7,11 +7,14 @@
 //   c. Long run: many pages in a row; DOM size and (where the browser has it) JS heap; a crash marker.
 //   d. Download: docs/packs.md's sync in small: the live pack index (plain fetch, and Capacitor's native HTTP), then a
 //      rāwī not in the app, every file checked against the live index, stored with the Filesystem plugin, read back.
-// e (rendering by eye) is done by hand: "Demo full screen", and Safari on the same device (mobile/README.md).
+// e (rendering by eye) is done by hand: "Demo full screen", and Safari on the same device (mobile/README.md). In an
+// automatic run with a `pages` list (autorun.json, "hafs:3,warsh:3,..."), showPages() below, after the export, puts the demo
+// full screen at each page and leaves a marker file for scripts/simulator.sh to screenshot; its outcome is results.e
+// (not part of a-d's pass) and Documents/spike-e-result.json.
 //
 // Parameters, from the URL or from /spike/autorun.json (written by scripts/autostart.mjs: Capacitor cannot start
 // the app on a URL with a query): turns=20 ruwat=hafs,warsh start=3 long=100 longRawi=hafs longStart=250 dlRawi=qalun
-// auto=1 (run all, export, set window.__spikeDone) only=a|b|c|d
+// auto=1 (run all, export, show `pages`, set window.__spikeDone) only=a|b|c|d pages=hafs:3,warsh:50
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -27,6 +30,7 @@ let manifest = null, site = null, packIndex = null;
 function say(text, cls) {
   const line = document.createElement("div");
   if (cls) line.className = cls;
+  text = spikeRedact(text);
   line.textContent = text;
   $("out").append(line);
   $("out").scrollTop = $("out").scrollHeight;
@@ -413,9 +417,9 @@ async function checkD() {
 
 async function exportJSON() {
   results.finished = new Date().toISOString();
-  const text = JSON.stringify(results, null, 1);
+  const text = spikeRedact(JSON.stringify(results, null, 1));
   $("json").value = text;
-  console.log("SPIKE_RESULT " + JSON.stringify(results));
+  console.log("SPIKE_RESULT " + spikeRedact(JSON.stringify(results)));
   const fs = plugin("Filesystem");
   if (fs) {
     try {
@@ -426,6 +430,53 @@ async function exportJSON() {
   }
   try { await navigator.clipboard.writeText(text); say("results copied to the clipboard"); }
   catch { $("json").select(); say("select the text box and copy it (the clipboard is not available here)", "note"); }
+}
+
+// ---- e. pages on screen, for screenshots -------------------------------------------------------------------------
+// Not a pass/fail check: it only makes the pages visible so that scripts/simulator.sh can screenshot them (the by-eye
+// comparison with Safari stays manual). Per page: the demo fills the screen, loads fresh at the page, and when the page is
+// drawn (header says the page, glyph paths on screen) the harness writes Documents/spike-shot-<n>-<rawi>-p<page>.marker
+// and holds the page for SHOT_HOLD_MS. The script polls for markers. Without the Filesystem plugin (a desktop browser)
+// there is no marker and the hold is short.
+
+const SHOT_HOLD_MS = 5000;
+async function showPages(spec) {
+  const e = { pages: [], pass: false };
+  results.e = e;
+  const fs = plugin("Filesystem");
+  const write = (path, data) => fs.writeFile({ path, data: spikeRedact(data), directory: "DOCUMENTS", encoding: "utf8" });
+  try {
+    const list = String(spec).split(",").map((x) => x.trim()).filter(Boolean).map((x) => { const [r, p] = x.split(":"); return { rawi: r, page: +p }; });
+    status("e. pages on screen…");
+    frame().classList.add("full");
+    let n = 0;
+    for (const { rawi, page } of list) {
+      n++;
+      const x = { n, rawi, page, ok: false };
+      e.pages.push(x);
+      try {
+        if (!manifest.ruwat.includes(rawi) || !pagesOf(rawi).includes(page)) { x.error = "not in the mirror"; continue; }
+        const l = await loadDemo(rawi, page);
+        const s = l.ok ? onScreen() : null;
+        x.ok = !!(s && s.header && s.header.includes(`page ${page} `) && (s.paths > 20 || s.canvas));
+        x.header = s && s.header; x.paths = s && s.paths;
+        if (!x.ok) { x.error = l.ok ? `screen shows "${s && s.header}"` : l.error; say(`e. ${rawi} p${page}: ${x.error}`, "fail"); continue; }
+        let held = SHOT_HOLD_MS;
+        if (fs) {
+          try { await write(`spike-shot-${n}-${rawi}-p${page}.marker`, JSON.stringify({ n, rawi, page, at: new Date().toISOString() })); x.marker = true; }
+          catch (err) { x.markerError = errText(err); held = 500; }
+        } else { x.marker = false; held = 300; }
+        say(`e. ${rawi} p${page} on screen${x.marker ? ", marker written" : ""}`);
+        await sleep(held);
+      } catch (err) { x.error = errText(err); say(`e. ${rawi} p${page}: ${x.error}`, "fail"); }
+    }
+    e.pass = e.pages.length > 0 && e.pages.every((x) => x.ok);
+  } catch (err) { e.error = errText(err); say(`e. FAILED: ${e.error}`, "fail"); }
+  frame().classList.remove("full");
+  say(`e. ${e.pass ? "all pages shown" : "NOT ALL PAGES SHOWN"} (screenshots are taken by scripts/simulator.sh)`, e.pass ? "pass" : "note");
+  window.__spikeE = e;
+  if (fs) { try { await write("spike-e-result.json", JSON.stringify(e)); } catch (err) { say(`e. could not write spike-e-result.json: ${errText(err)}`, "note"); } }
+  return e;
 }
 
 // ---- start ------------------------------------------------------------------------------------------------------
@@ -477,6 +528,8 @@ async function main() {
   for (const b of document.querySelectorAll("[data-run]")) b.addEventListener("click", () => runChecks(b.dataset.run));
   $("export").addEventListener("click", exportJSON);
   $("full").addEventListener("click", () => { location.href = "/index.html#r=hafs&p=3"; });
-  if (q.get("auto") === "1") { await runChecks(q.get("only") ?? "all"); await exportJSON(); window.__spikeDone = true; }
+  if (q.get("auto") === "1") { await runChecks(q.get("only") ?? "all"); await exportJSON();
+    if (q.get("pages")) await showPages(q.get("pages")); // after the export, own key, cannot change a-d
+    window.__spikeDone = true; }
 }
 main();

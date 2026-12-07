@@ -616,10 +616,10 @@
    "readSeconds": 0.266,
    "readBackMismatches": 0,
    "firstFile": {
-    "uri": "file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/NoCloud/packs/v5/options/qalun.c26ee25d0fd3b86d.json",
+    "uri": "file:///Users/<user>/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/NoCloud/packs/v5/options/qalun.c26ee25d0fd3b86d.json",
     "size": 104390
    },
-   "cacheUri": "file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/Caches/spike-probe.json"
+   "cacheUri": "file:///Users/<user>/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/Caches/spike-probe.json"
   },
   "liveSameDeploy": true
  },

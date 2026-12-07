@@ -1,3 +1,3 @@
-2026-12-07 11:19:03.027 App[56774:5921590] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/Cookies/dev.almushaf.spike.binarycookies
+2026-12-07 11:19:03.027 App[56774:5921590] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/<user>/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/Cookies/dev.almushaf.spike.binarycookies
 2026-12-07 11:19:11.779 App[56774:5921859] [NSURLSession sharedSession] may not be invalidated
 2026-12-07 11:19:12.005 App[56774:5921858] [NSURLSession sharedSession] may not be invalidated

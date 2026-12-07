@@ -19,6 +19,8 @@
     .pass { color: #0b6e4f; } .fail { color: #a32020; } .note { color: #8a5a00; }
     #json { display: block; width: calc(100% - 24px); margin: 8px 12px; height: 70px; font: 11px ui-monospace, Menlo, monospace; }
     #demo { display: block; width: 100%; height: 70vh; border: 0; border-top: 1px solid #ddd; background: #fff; }
+    /* check e's screenshots: the demo fills the screen (the harness is still running behind it) */
+    #demo.full { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top); width: 100%; height: auto; z-index: 99; border: 0; }
   </style>
 </head>
 <body>
@@ -41,6 +43,7 @@
   <iframe id="demo" title="the demo"></iframe>
   <!-- capacitor.js: @capacitor/core's own browser build, copied here by the mirror step (registerPlugin, CapacitorHttp) -->
   <script src="capacitor.js"></script>
+  <script src="redact.js"></script>
   <script src="harness.js"></script>
 </body>
 </html>
