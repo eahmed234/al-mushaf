@@ -298,7 +298,17 @@ Places (Eisa):
   (to be looked at again when the app's screens are designed). The renderer demo stays as the workbench; the app is
   a second entry point on the same renderer modules. First step: a spike on its own branch that Yusuf builds in
   Xcode around the demo, to find the platform risks (shaping and font in the iOS web view, draw speed, pack download
-  and storage) before any screen is designed. Not ruled: whether the shell bundles the web build or loads the site.
+  and storage) before any screen is designed.
+- **The spike's result is accepted on the simulator; no phone run is required** (Eisa, 2026-12-07: «we are happy
+  enough that it works simulated»). Branch `mobile-spike`, `mobile/SPIKE_REPORT.md`: checks a-d pass twice on the
+  iOS 27.2 simulator (engine and font by hash, page turns, a 40-turn run, a rāwī downloaded and stored). Not
+  measured, and so to be watched in the first real build: a phone's draw speed, memory over a long run, the pages
+  by eye in the web view.
+- **The app bundles the web build** (Eisa, 2026-12-07: «Bundle it»), it does not load it from the site: the renderer
+  (about 3.4 MB: font, HarfBuzz, JS) ships inside the app, so it opens with no network; the packs are still
+  downloaded from the site at runtime, so a data correction needs no app release, and a renderer fix does. The site
+  stays as the web app and the packs' host. Follows from it: an installed app keeps asking for the pack schema it
+  was built for, so the old-schema policy (STATUS, Waits on Eisa) needs a ruling before the schema becomes 6.
 
 ## No longer in force
 
