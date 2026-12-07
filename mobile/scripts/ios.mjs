@@ -1,0 +1,305 @@
+// From a built web app to a result, unattended, on a Mac with Xcode (the GitHub-hosted runner in .github/workflows/ios.yml):
+// two web builds (site origin unreachable local host / live site) each with the test probe added, `cap add ios`, the
+// simulator build, then checks a-e in the iOS simulator; evidence goes to mobile/report/ios/.
+//   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e] [--port 8802] [--keep-sim]
+// Needs web/public/ (npm run assets, or node web/scripts/assets_from_site.mjs) and mobile/node_modules (npm ci).
+// Exit code 0 only if every check passed. The page is driven by mobile/ios-test/probe.js (TEST BUILDS ONLY), which talks
+// to this script through files in the app's Documents folder: this script writes phase.json, the probe writes
+// shot-<name>.marker (this script takes `simctl io screenshot`, writes ack-<name>) and result-<phase>.json.
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { pickDevice, run, san, sleep, xc } from "./lib/simctl.mjs";
+import { makeHost, serve } from "./lib/packhost.mjs";
+import { addProbe } from "./lib/probe.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const mobile = join(here, "..");
+const web = join(mobile, "..", "web");
+const iosDir = join(mobile, "ios");
+const out = join(mobile, "report", "ios");
+const build = join(mobile, "build", "ios");
+const args = process.argv.slice(2);
+const flag = (k) => args.includes(k);
+const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const only = new Set(opt("--only", "ab,c,d,e").split(","));
+const PORT = +opt("--port", 8802);
+const LOCAL = `http://localhost:${PORT}`;
+const LIVE = "https://al-mushaf.pages.dev";
+const ID = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
+const HOSTDIR = process.env.PACKHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "packhost-ios");
+const OFFLINE = "Offline: using the readings built into the app.";
+// check b's pages (the rāwī keys are the index's)
+const PAGES = [["hafs", 3], ["warsh", 3], ["hafs", 300], ["warsh", 50], ["warsh", 600], ["khallad", 120], ["ibn_wardan", 400]];
+const T0 = Date.now();
+const say = (s) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)}s] ${s}`);
+const sha256 = (b) => createHash("sha256").update(b).digest("hex");
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+
+mkdirSync(out, { recursive: true });
+const result = { run: { started: new Date().toISOString(), note: "iOS simulator on a Mac; numbers are simulator numbers" }, build: {}, sizes: {}, checks: {}, pageErrors: [] };
+const write = (name, data) => writeFileSync(join(out, name), san(typeof data === "string" ? data : JSON.stringify(data, null, 2) + "\n"));
+const check = (id, pass, detail) => { result.checks[id] = { pass: !!pass, ...detail }; say(`check ${id}: ${pass ? "PASS" : "FAIL"} ${san(JSON.stringify(detail)).slice(0, 400)}`); };
+const guard = async (id, f) => { try { await f(); } catch (e) { check(id, false, { error: san(e.stack ?? e.message ?? e).slice(0, 1500) }); } };
+
+// ---- web builds and the test app ------------------------------------------------------------------------------------------
+const www = (name) => join(build, `www-${name}`);
+const withProbe = (dir) => addProbe(dir, { pages: PAGES, localOrigin: LOCAL, liveOrigin: LIVE });
+async function webBuilds() {
+  for (const [name, env] of [["local", { VITE_SITE_ORIGIN: LOCAL }], ["live", { VITE_SITE_ORIGIN: "" }]]) {
+    say(`vite build --mode app (${name}: site origin ${env.VITE_SITE_ORIGIN || "the default, the live site"})`);
+    const r = await run("npx", ["vite", "build", "--mode", "app"], { cwd: web, env });
+    if (r.code !== 0) throw new Error(`vite build (${name}) failed:\n${r.tail}`);
+    rmSync(www(name), { recursive: true, force: true });
+    cpSync(join(web, "dist-app"), www(name), { recursive: true });
+    withProbe(www(name));
+  }
+  result.build.webBytes = dirSize(join(web, "dist-app"));
+}
+function dirSize(d) { let n = 0; for (const e of readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(join(d, e.name)) : statSync(join(d, e.name)).size; return n; }
+
+const appPath = join(build, "dd", "Build", "Products", "Debug-iphonesimulator", "App.app");
+const variantApp = (name) => join(build, `App-${name}.app`);
+async function nativeBuild() {
+  if (!existsSync(iosDir)) { say("npx cap add ios"); const r = await run("npx", ["cap", "add", "ios"], { cwd: mobile }); if (r.code) throw new Error(`cap add failed:\n${r.tail}`); }
+  // the test app's web content is the local-origin build with the probe (cap add copied the plain dist-app there)
+  const pub = join(iosDir, "App", "App", "public");
+  rmSync(pub, { recursive: true, force: true });
+  cpSync(www("local"), pub, { recursive: true });
+  say("xcodebuild (simulator, unsigned)");
+  const log = [];
+  const r = await run("xcodebuild", ["-project", join(iosDir, "App", "App.xcodeproj"), "-scheme", "App", "-configuration", "Debug", "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", join(build, "dd"), "CODE_SIGNING_ALLOWED=NO", "build"], { cwd: mobile, onLine: (s) => log.push(s) });
+  const tail = log.join("").split("\n").slice(-40).join("\n");
+  write("xcodebuild-tail.txt", tail);
+  result.build.xcodebuild = (tail.match(/\*\* BUILD (SUCCEEDED|FAILED) \*\*/) ?? ["no BUILD line"])[0];
+  if (r.code !== 0) throw new Error(`xcodebuild failed: ${result.build.xcodebuild}\n${san(tail)}`);
+}
+/** Two copies of the built .app that differ only in public/ (and Info.plist for the ATS exception, if needed): no code
+ *  signature covers resources here (CODE_SIGNING_ALLOWED=NO), so the web content can be swapped. */
+function makeVariants() {
+  rmSync(variantApp("local"), { recursive: true, force: true });
+  rmSync(variantApp("live"), { recursive: true, force: true });
+  cpSync(appPath, variantApp("local"), { recursive: true });
+  cpSync(appPath, variantApp("live"), { recursive: true });
+  rmSync(join(variantApp("live"), "public"), { recursive: true, force: true });
+  cpSync(www("live"), join(variantApp("live"), "public"), { recursive: true });
+  result.sizes.appBundleBytes = dirSize(variantApp("local"));
+  result.sizes.webBytesInAppBundle = dirSize(join(variantApp("local"), "public"));
+  result.sizes.note = "unsigned simulator .app, Debug, unpacked (an .ipa would be zipped); includes the probe's few kB";
+}
+
+// ---- the simulator ------------------------------------------------------------------------------------------------
+let dev, installed = null;
+const dataDir = () => xc(["simctl", "get_app_container", dev.udid, ID, "data"], { check: false }).trim() || null;
+const docs = () => join(dataDir(), "Documents");
+async function install(variant, fresh) {
+  if (fresh) xc(["simctl", "uninstall", dev.udid, ID], { check: false });
+  if (fresh || installed !== variant) { xc(["simctl", "install", dev.udid, variantApp(variant)]); installed = variant; }
+}
+const shotTo = (name) => { xc(["simctl", "io", dev.udid, "screenshot", "--type=png", join(out, name + ".png")]); return `report/ios/${name}.png`; };
+const stripDocs = () => { const d = dataDir(); if (!d || !existsSync(join(d, "Documents"))) return; for (const f of readdirSync(join(d, "Documents"))) if (/^(phase|result-|shot-|ack-|\.phase)/.test(f)) rmSync(join(d, "Documents", f), { force: true }); };
+
+/** Install (fresh: on an empty data folder), launch, tell the probe which phase to run, take a screenshot at each marker,
+ *  and return the probe's result JSON plus when the app was launched. */
+async function phase(name, params = {}, { variant = "local", fresh = false, timeoutMs = 420_000 } = {}) {
+  await install(variant, fresh);
+  xc(["simctl", "terminate", dev.udid, ID], { check: false });
+  await sleep(500);
+  stripDocs();
+  const logBase = join(out, `app-${name}`);   // absolute: a relative --stdout path fails the launch (spike report)
+  const launchedAt = Date.now();
+  xc(["simctl", "launch", `--stdout=${logBase}.stdout.log`, `--stderr=${logBase}.stderr.log`, dev.udid, ID]);
+  const launchReturnedAt = Date.now();
+  let data = null;
+  for (let i = 0; i < 120 && !data; i++) { data = dataDir(); if (!data) await sleep(500); }
+  if (!data) throw new Error("no data container for the app after launch");
+  const documents = join(data, "Documents");
+  mkdirSync(documents, { recursive: true });
+  const tmp = join(documents, ".phase.tmp");
+  writeFileSync(tmp, JSON.stringify({ phase: name, ...params }));
+  renameSync(tmp, join(documents, "phase.json"));
+  const seen = new Set();
+  const shots = [];
+  const t0 = Date.now();
+  for (;;) {
+    for (const f of readdirSync(documents)) {
+      const m = /^shot-(.+)\.marker$/.exec(f);
+      if (m && !seen.has(m[1])) { seen.add(m[1]); shots.push(shotTo(m[1])); writeFileSync(join(documents, `ack-${m[1]}`), "ok"); }
+    }
+    const rf = join(documents, `result-${name}.json`);
+    const ef = join(documents, "result-error.json");
+    if (existsSync(ef)) throw new Error(`phase ${name}: the probe failed before it had a phase: ${readFileSync(ef, "utf8").slice(0, 600)}`);
+    if (existsSync(rf)) {
+      await sleep(200);
+      const r = JSON.parse(readFileSync(rf, "utf8"));
+      for (const e of r.pageErrors ?? []) result.pageErrors.push({ tag: name, kind: e.kind, text: san(e.text) });
+      return { r, launchedAt, launchReturnedAt, shots, data };
+    }
+    if (Date.now() - t0 > timeoutMs) { const img = shotTo(`timeout_${name}`); throw new Error(`phase ${name}: no result in ${timeoutMs / 1000} s (${img}); markers seen: ${[...seen].join(", ") || "none"}`); }
+    await sleep(250);
+  }
+}
+const noteResult = (name, r) => { write(`phase_${name}.json`, r); return r; };
+
+/** Files below Library/NoCloud/packs/v5/ in the app's data folder, from the host's side (plain folder on the Mac). */
+function storedOnDisk(data) {
+  const root = join(data, "Library", "NoCloud", "packs", "v5");
+  const files = [];
+  const walk = (rel) => { if (!existsSync(join(root, rel))) return; for (const e of readdirSync(join(root, rel), { withFileTypes: true })) e.isDirectory() ? walk(`${rel}${e.name}/`) : files.push(rel + e.name); };
+  walk("");
+  return { root, files: files.sort(), bytes: (n) => readFileSync(join(root, n)) };
+}
+
+// ---- the checks ----------------------------------------------------------------------------------------------------
+async function checkAB() {
+  // nothing listens on the test build's site origin (localhost:PORT): the sync cannot reach a site, as if offline. The
+  // simulator shares the Mac's network, so airplane mode cannot be used.
+  const { r, launchedAt, shots } = await phase("ab", {}, { fresh: true });
+  noteResult("ab", r);
+  if (!r.ok) throw new Error(r.error);
+  check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && r.a.status === OFFLINE && /^ERR/.test(r.siteFetch),
+    { how: `offline simulated by an unreachable site origin (the test build's VITE_SITE_ORIGIN=${LOCAL}, nothing listening), not airplane mode`, header: r.a.header, selectedRawi: r.a.rawi, glyphPaths: r.a.glyphPaths, status: r.a.status, siteOriginFromWebView: r.siteFetch, screenshot: shots.find((s) => s.includes("a_qalun")) });
+  const turns = r.pages.map((p) => p.turnMs);
+  check("b", r.pages.length === PAGES.length && r.pages.every((p, i) => p.ok && p.selectedRawi === PAGES[i][0] && p.glyphPaths > 20 && !p.error), {
+    pages: r.pages.map((p) => ({ ...p, screenshot: `report/ios/b_${p.rawi}_p${p.page}.png` })), note: "iOS simulator numbers (Mac CPU, not a phone's)",
+    timeToFirstPageFromLaunchCommandMs: r.firstDrawn.epochMs - launchedAt, timeToFirstPageNote: "Mac clock; from just before `simctl launch` to the probe's first poll (every 50 ms) that saw the page drawn: an upper bound, simctl's own start-up included",
+    firstPageInPageClockMs: r.firstDrawn.perfMs, paintsInPageClockMs: r.firstDrawn.paint,
+    pageTurnMs: { median: median(turns), min: Math.min(...turns), max: Math.max(...turns) }, bundleReadsAtStart: r.bundleReadsAtStart });
+  result.run.userAgent = r.userAgent; result.run.pageOrigin = r.origin;
+}
+
+async function checkC() {
+  const { r, shots, data } = await phase("c", {}, { variant: "live", fresh: true });
+  noteResult("c", r);
+  if (!r.ok) throw new Error(r.error);
+  const up = r.status === "Readings are up to date.";
+  check("c", up, { status: r.status, liveIndexFromWebView: r.liveIndexFromWebView, filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: storedOnDisk(data).files.length, drawnPaths: r.drawnPaths, screenshot: shots[0], note: up ? "the live site is the build the seed was made from" : "the live site differs from the seed: see status" });
+}
+
+async function checkD() {
+  const SEED_PACK = join(www("live"), "pack", "v5");
+  const host = makeHost(SEED_PACK, HOSTDIR, "warsh", 50);
+  const index = JSON.parse(readFileSync(join(HOSTDIR, "pack", "v5", "index.json"), "utf8"));
+  const seedIndex = JSON.parse(readFileSync(join(SEED_PACK, "index.json"), "utf8"));
+  const diff = [...Object.keys(index.bundles).filter((k) => index.bundles[k].sha256 !== seedIndex.bundles[k]?.sha256), ...Object.keys(index.options).filter((k) => index.options[k].sha256 !== seedIndex.options[k]?.sha256).map((k) => "options/" + k)];
+  const nb = index.bundles[host.bundleKey], nc = index.options.warsh;
+  const expect = [{ file: nb.file, sha256: nb.sha256, bytes: nb.bytes }, { file: nc.file, sha256: nc.sha256, bytes: nc.bytes }];
+  const want = ["state.json", nb.file, nc.file].sort();
+  const changed = { rawi: "warsh", page: 50 };
+  let srv = await serve(HOSTDIR, PORT);
+  try {
+    // d1: sync into storage. If the first try never reaches the host, App Transport Security may be the cause: record it,
+    // add the narrowest exception (NSAllowsLocalNetworking) to the TEST app's Info.plist only, try again.
+    let ats = null;
+    let p = await phase("d1", { expect }, { fresh: true });
+    if (!/^updated:/.test(p.r.status ?? "") && srv.log.length === 0) {
+      ats = { firstAttempt: { status: p.r.status, requestsReachingTheHost: 0, pageErrors: result.pageErrors.filter((e) => e.tag === "d1").map((e) => e.text).slice(0, 5) } };
+      say("d1: the host saw no request; adding NSAllowsLocalNetworking to the test app's Info.plist and trying again");
+      const plist = join(variantApp("local"), "Info.plist");
+      for (const c of ["Add :NSAppTransportSecurity dict", "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"]) await run("/usr/libexec/PlistBuddy", ["-c", c, plist]);
+      installed = null;
+      p = await phase("d1", { expect }, { fresh: true });
+      ats.exceptionAdded = "NSAppTransportSecurity > NSAllowsLocalNetworking = true (test app only, added by scripts/ios.mjs to the built copy)";
+    }
+    const { r, shots, data } = p;
+    noteResult("d1", r);
+    if (!r.ok) throw new Error(r.error);
+    const disk = storedOnDisk(data);
+    const bytesOk = {};
+    for (const e of expect) { const b = disk.files.includes(e.file) ? disk.bytes(e.file) : null; bytesOk[e.file] = { bytes: b?.length ?? null, expected: e.bytes, sha256Ok: !!b && sha256(b) === e.sha256 }; }
+    let state = {}; try { state = JSON.parse(disk.files.includes("state.json") ? disk.bytes("state.json").toString("utf8") : "{}"); } catch { /* reported below */ }
+    const stateOk = state.schema === 5 && Array.isArray(state.ruwat) && state.ruwat.length === 20 && state.index?.bundles?.[host.bundleKey]?.file === nb.file && state.index?.options?.warsh?.file === nc.file && Array.isArray(state.drop) && state.drop.length === 0 && !!state.seed;
+    const back = r.readBackThroughPlugin;
+    const backOk = back[nb.file]?.sha256 === nb.sha256 && back[nc.file]?.sha256 === nc.sha256 && back[nb.file]?.bytes === nb.bytes && back[nc.file]?.bytes === nc.bytes;
+    const reqs = srv.log.map((x) => x.path.replace("/pack/v5/", ""));
+    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files, "state.json"].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
+      { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndIndexRequested: reqs.length === 3 && reqs.includes("index.json") && reqs.includes(nb.file) && reqs.includes(nc.file), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
+
+    // d2: the host is down, relaunch (data kept): the changed bundle must be read back from storage
+    await srv.close();
+    const p2 = await phase("d2", { changed, seedPage: 600 });
+    noteResult("d2", p2.r);
+    if (!p2.r.ok) throw new Error(p2.r.error);
+    const r2 = p2.r;
+    const oldB = host.changed[0].old.file;
+    const readsOld = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(oldB)), readsNew = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(nb.file));
+    const after = storedOnDisk(p2.data).files;
+    check("d2_reopen_offline", r2.status === OFFLINE && r2.changed.ok && r2.changed.glyphPaths > 20 && !readsOld && !readsNew && r2.seed.ok && r2.seed.glyphPaths > 20 && JSON.stringify(after) === JSON.stringify(want),
+      { statusAfterReopen: r2.status, page50: r2.changed, page600: r2.seed, seedCopyOfThePage50BundleNotRead: !readsOld, changedBundleNameNotRequestedFromAppAssets: !readsNew, resourceTimingEntriesForPackFiles: r2.resourceNamesAtEnd.length, storageStillHolds: after, screenshots: p2.shots,
+        proof: "offline, the host not reachable: the page-50 bundle exists only in device storage under its new name (the seed has the old name), so it drew by CapacitorStorage.get; page 600's bundle is unchanged, so it drew from the seed" });
+
+    // d3: the host is back, relaunch: the store sees nothing to do
+    srv = await serve(HOSTDIR, PORT);
+    const p3 = await phase("d3");
+    noteResult("d3", p3.r);
+    if (!p3.r.ok) throw new Error(p3.r.error);
+    check("d3_reopen_online_current", p3.r.status === "Readings are up to date." && srv.log.length === 1 && srv.log[0].path.endsWith("index.json"), { status: p3.r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")) });
+
+    // d4: the broken input: the host serves the changed bundle with one byte flipped (right length, sha256 not the index's)
+    await srv.close();
+    srv = await serve(HOSTDIR, PORT, { corrupt: [nb.file] });
+    const p4 = await phase("d4", { changed }, { fresh: true });
+    noteResult("d4", p4.r);
+    if (!p4.r.ok) throw new Error(p4.r.error);
+    const disk4 = storedOnDisk(p4.data).files;
+    check("d4_bad_bytes", /^Update failed/.test(p4.r.status) && !disk4.includes(nb.file) && !disk4.includes("state.json") && !p4.r.files.includes(nb.file) && p4.r.page.ok && p4.r.page.glyphPaths > 20,
+      { status: p4.r.status, filesOnDiskFromHost: disk4, badFileStored: disk4.includes(nb.file), stateJsonWritten: disk4.includes("state.json"), page50AfterFailure: p4.r.page, requestsToHostForTheBadFile: srv.log.filter((x) => x.path.endsWith(nb.file)).length, note: "the catalogue, which downloaded correctly, may be stored (only a file equal to its index entry is ever stored); state.json is the switch and is not written", screenshot: p4.shots[0] });
+  } finally { await srv.close().catch(() => {}); }
+}
+
+/** e: what CapacitorStorage's calls do on iOS: exact plugin results and error texts. */
+async function checkE() {
+  const { r } = await phase("e", {}, { fresh: true });
+  if (!r.ok) throw new Error(r.error);
+  noteResult("e", r);
+  const probe = Object.fromEntries(Object.entries(r).filter(([k]) => !["ok", "phase", "firstDrawn", "userAgent", "origin", "pageErrors"].includes(k)));
+  write("e_plugin_probe.json", probe);
+  const names = Object.keys(probe);
+  const must = ["writeFile 190000 bytes base64, recursive", "readFile without encoding", "readdir root", "readdir subdirectory"];
+  const eq = probe["readFile without encoding"]?.value;
+  const shape = probe["readdir root"]?.value?.files?.[0];
+  check("e_capacitor_storage_calls", must.every((k) => probe[k]?.ok) && eq?.equal === true && !!shape && typeof shape.name === "string",
+    { callsThatFailed: names.filter((k) => !probe[k].ok && !/missing|without recursive/.test(k)), expectedFailures: Object.fromEntries(names.filter((k) => !probe[k].ok).map((k) => [k, `${probe[k].code} ${probe[k].message}`])), readdirEntryShape: shape ?? null, directoryNamesAccepted: names.filter((k) => k.startsWith("writeFile directory=")).map((k) => `${k}: ${probe[k].ok ? probe[k].value.uri : probe[k].message}`), evidence: "report/ios/e_plugin_probe.json" });
+}
+
+// ---- main ------------------------------------------------------------------------------------------------------------
+let code = 1;
+let bootedBySelf = false;
+try {
+  result.run.xcode = xc(["xcodebuild", "-version"], { check: false }).trim().replace(/\n/g, "; ");
+  result.run.macos = (await run("sw_vers", [])).tail.trim().replace(/\n/g, "; ");
+  result.run.runtimes = xc(["simctl", "list", "runtimes"], { check: false }).trim().split("\n");
+  result.run.node = process.version;
+  say(`${result.run.xcode}`);
+  if (!flag("--no-web")) await webBuilds();
+  if (!flag("--no-build")) await nativeBuild();
+  makeVariants();
+  dev = pickDevice();
+  result.run.device = { name: dev.name, runtime: dev.runtime, udid: "<udid>" };
+  say(`simulator: ${dev.name}, ${dev.runtime}`);
+  if (!/Booted/.test(xc(["simctl", "list", "devices", dev.udid], { check: false }))) { bootedBySelf = true; xc(["simctl", "boot", dev.udid], { check: false }); }
+  xc(["simctl", "bootstatus", dev.udid, "-b"]);
+  if (only.has("ab")) await guard("a", checkAB);
+  if (only.has("c")) await guard("c", checkC);
+  if (only.has("d")) await guard("d", checkD);
+  if (only.has("e")) await guard("e", checkE);
+  const dd = dataDir();
+  if (dd) result.sizes.appDataFolderBytesAtEnd = dirSize(dd);
+  result.pageErrorsCount = result.pageErrors.length;
+  result.run.finished = new Date().toISOString();
+  result.run.seconds = Math.round((Date.now() - T0) / 1000);
+  const failed = Object.entries(result.checks).filter(([, v]) => !v.pass).map(([k]) => k);
+  result.pass = failed.length === 0 && Object.keys(result.checks).length > 0;
+  write("result.json", result);
+  say(result.pass ? "ALL CHECKS PASSED" : `FAILED: ${failed.join(", ")}`);
+  code = result.pass ? 0 : 1;
+} catch (e) {
+  result.error = san(e.stack ?? e.message ?? e);
+  write("result.json", result);
+  console.error(result.error);
+} finally {
+  if (dev && bootedBySelf && !flag("--keep-sim")) xc(["simctl", "shutdown", dev.udid], { check: false });
+  process.exit(code);
+}

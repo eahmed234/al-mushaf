@@ -1,0 +1,61 @@
+// Fill web/public/ for `vite build --mode app` from the deployed site instead of build/ and sources/ (which are not in
+// git): for a clean machine such as the CI runner that builds the iOS app (.github/workflows/ios.yml).
+//   node scripts/assets_from_site.mjs [--site https://al-mushaf.pages.dev] [--jobs 16]
+// Fetches the font and its licence, site.json, pack/v{schema}/index.json and every file the index lists, each checked
+// against the index's sha256 and byte count; any mismatch, missing file or wrong schema fails the script (exit 1).
+// It is the same data `npm run assets` publishes, so the app build made from it carries the live site's packs.
+// The local flow is unchanged: `npm run build:app` still runs assets.mjs first. `npm run build:app:site` is this one.
+import { createHash } from "node:crypto";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const site = opt("--site", "https://al-mushaf.pages.dev").replace(/\/$/, "");
+const jobs = +opt("--jobs", 16);
+const pub = fileURLToPath(new URL("../public/", import.meta.url));
+const PACK_SCHEMA = 5; // src/pack.ts PACK_SCHEMA; checked against the index below
+const fail = (m) => { console.error(`assets_from_site: ${m}`); process.exit(1); };
+const sha = (b) => createHash("sha256").update(b).digest("hex");
+
+async function get(path, tries = 4) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(`${site}/${path}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return Buffer.from(await r.arrayBuffer());
+    } catch (e) { last = e; await new Promise((ok) => setTimeout(ok, 500 * (i + 1))); }
+  }
+  fail(`${site}/${path}: ${last.message}`);
+}
+const put = (rel, bytes) => { const f = join(pub, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, bytes); };
+
+const t0 = Date.now();
+const small = {};
+for (const f of ["hb-madina.otf", "hb-madina.otf.LICENSE.txt", "site.json"]) small[f] = await get(f);
+
+const indexBytes = await get(`pack/v${PACK_SCHEMA}/index.json`);
+const index = JSON.parse(indexBytes.toString("utf8"));
+if (index.schema !== PACK_SCHEMA) fail(`the site's index is schema ${index.schema}; this build reads ${PACK_SCHEMA}`);
+rmSync(join(pub, "pack"), { recursive: true, force: true }); // only once the site has answered
+for (const [f, b] of Object.entries(small)) put(f, b);
+const entries = [...Object.entries(index.bundles), ...Object.entries(index.options)].map(([k, e]) => ({ k, ...e }));
+if (Object.keys(index.options).length !== 20 || Object.keys(index.bundles).length < 1000)
+  fail(`the index looks wrong: ${Object.keys(index.bundles).length} bundles, ${Object.keys(index.options).length} catalogues`);
+
+let next = 0, bytes = 0;
+const bad = [];
+await Promise.all(Array.from({ length: jobs }, async () => {
+  while (next < entries.length) {
+    const e = entries[next++];
+    const b = await get(`pack/v${PACK_SCHEMA}/${e.file}`);
+    if (b.length !== e.bytes || sha(b) !== e.sha256) { bad.push(`${e.file}: ${b.length} bytes sha256 ${sha(b)}, index says ${e.bytes} and ${e.sha256}`); continue; }
+    bytes += b.length;
+    put(`pack/v${PACK_SCHEMA}/${e.file}`, b);
+  }
+}));
+if (bad.length) fail(`${bad.length} files differ from the index:\n  ${bad.slice(0, 10).join("\n  ")}`);
+put(`pack/v${PACK_SCHEMA}/index.json`, indexBytes);
+console.log(`assets_from_site: ${site}: font, licence, site.json, index and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching the index, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

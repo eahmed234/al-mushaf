@@ -1,0 +1,58 @@
+name: iOS simulator
+
+# The Capacitor shell in mobile/ built for the iOS simulator and run there on a GitHub-hosted Mac, unattended: the same
+# checks as the Android emulator run (mobile/README.md). Nobody at a Mac: the web build's inputs come from the deployed
+# site (web/scripts/assets_from_site.mjs). Unsigned simulator build; no secrets.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-shell]
+    paths: ["mobile/**", "web/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  ios-simulator:
+    # GitHub's image with Xcode 27 and its iOS 27 simulator runtimes (macos-26 stops at Xcode 26; Capacitor 9 is built
+    # with Xcode 27), https://github.com/actions/runner-images
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            mobile/package-lock.json
+            web/package-lock.json
+      - name: Tools on this runner
+        run: |
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          xcrun simctl list runtimes
+          node -v
+      - name: Web build inputs from the deployed site
+        working-directory: web
+        run: |
+          npm ci
+          node scripts/assets_from_site.mjs
+          npx tsc --noEmit
+      - run: npm ci
+        working-directory: mobile
+      - name: Build the test app and run checks a-e in the simulator
+        working-directory: mobile
+        run: node scripts/ios.mjs
+      - name: Job summary
+        if: always()
+        working-directory: mobile
+        run: node scripts/ios_summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-report
+          path: mobile/report/ios
+          if-no-files-found: warn
