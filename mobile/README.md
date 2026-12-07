@@ -243,8 +243,26 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
    Never `www/`, `ios/`, `node_modules/`. Check with `git status` that nothing else is staged.
 3. Commit messages: a subject of at most 72 characters saying what changed ("Spike report: iPhone 15, iOS 27.1"),
    a blank line, then details in the body.
-4. Push the branch: `git push origin mobile-spike`. Without push access, fork the repo on GitHub, push to your fork
-   and open a pull request into `mobile-spike`.
+4. Push the branch: `git push origin mobile-spike` (Yusuf has push access to the repo). Push to this branch only,
+   never to `main`.
+5. Look at the "Mobile spike" run for your push (next section) and note its result in the report.
+
+## What CI already checks
+
+Every push that changes `mobile/` runs `.github/workflows/mobile.yml` on GitHub
+(<https://github.com/eahmed234/al-mushaf/actions/workflows/mobile.yml>, or `gh run list --workflow "Mobile spike"`):
+
+- **mirror** (Linux): `npm ci` and `npm test`.
+- **ios-simulator** (GitHub's Mac): mirrors the site, runs `npx cap add ios`, builds the app with `xcodebuild` for the
+  simulator without signing, installs it in an iPhone simulator and lets the harness run checks a-d by itself
+  (`scripts/ci-autostart.mjs`, `scripts/ci-simulator.sh`). The run's artifact `ios-simulator` holds the harness's
+  JSON, screenshots, the app's log and the full build log; the job's first step prints the macOS and Xcode versions
+  it used.
+
+So a build or package error, or a failure of a-d in WebKit, shows up there before anyone opens Xcode: read the latest
+run first, and if it is red start from its log. What CI cannot tell: timings and memory on a real phone (the
+simulator runs on the Mac's processor), signing and running on a device, eviction of stored files, and check e. Those
+are the work on the Mac.
 
 ## Android
 
