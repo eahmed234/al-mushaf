@@ -294,6 +294,11 @@ Places (Eisa):
   uṣūl or farsh tables reaches the apps by a pack rebuild and deploy, with no app rebuild. Not yet done, and not yet
   ruled in detail: a schema-versioned pack path so an old app keeps its schema, the shell technology, which ruwāt
   ship inside the app. Native shaping may come later for one platform without changing the packs.
+- **The shell is Capacitor** (Eisa, 2026-12-07: «Lets do the capacitor»), without the Ionic UI framework for now
+  (to be looked at again when the app's screens are designed). The renderer demo stays as the workbench; the app is
+  a second entry point on the same renderer modules. First step: a spike on its own branch that Yusuf builds in
+  Xcode around the demo, to find the platform risks (shaping and font in the iOS web view, draw speed, pack download
+  and storage) before any screen is designed. Not ruled: whether the shell bundles the web build or loads the site.
 
 ## No longer in force
 
