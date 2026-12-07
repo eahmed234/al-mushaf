@@ -7,7 +7,7 @@
     "mirror": "node scripts/mirror.mjs",
     "serve": "node scripts/serve.mjs",
     "headless": "node scripts/headless.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/core": "9.1.0",
