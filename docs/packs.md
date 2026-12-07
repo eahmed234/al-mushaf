@@ -106,8 +106,10 @@ that an older client can ignore.
 it; an app built for 5 keeps reading `pack/v5/` for as long as the site publishes it. If `pack/v5/index.json` answers
 404, schema 5 has been retired: keep using what is stored and ask the reader to update the app.
 
-How long an old schema stays published, and where its files come from once the packs are built in the new schema, is
-not decided yet (STATUS.md, Waits on Eisa).
+An old schema stays published, frozen (Eisa, 2026-12-07; decisions.md): the last build of `pack/v5/` is kept as it
+is, so an app built for 5 keeps working and gets no further corrections. Where that last build lives once the packs
+are built in the new schema is to be made at the first bump (`build/` is not kept; a deploy publishes only
+`web/public/`).
 
 ## Checking
 

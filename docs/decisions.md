@@ -308,7 +308,14 @@ Places (Eisa):
   (about 3.4 MB: font, HarfBuzz, JS) ships inside the app, so it opens with no network; the packs are still
   downloaded from the site at runtime, so a data correction needs no app release, and a renderer fix does. The site
   stays as the web app and the packs' host. Follows from it: an installed app keeps asking for the pack schema it
-  was built for, so the old-schema policy (STATUS, Waits on Eisa) needs a ruling before the schema becomes 6.
+  was built for (next item).
+- **An old pack schema stays published, frozen** (Eisa, 2026-12-07: «keep old versions as frozen for legacy
+  support», if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
+  apps built for 5 keep working; they get no further corrections and are told to update. Feasible, but not built:
+  `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an
+  archive that `assets.mjs` copies in, or a second Pages project or bucket), to be made at the first bump.
+- **No visual design for the app yet** (Eisa, 2026-12-07): the web app is worked on first and the app's interface is
+  unified with it; the app's entry point reuses the web app's screens as they are.
 
 ## No longer in force
 

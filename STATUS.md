@@ -172,12 +172,8 @@ Rendering (by eye; sheets in `build/`):
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways (41:44's idkhāl settled by budur 284 in the
    uṣūl pass). Rulings made on the
    precedents, for Eisa to overrule: decisions.md, Reading rulings, 2026-12-07.
-15. **Old pack schemas** (docs/packs.md): when the pack schema becomes 6, how long `pack/v5/` stays published (until
-   a date, until no app built for 5 is in use, or for good), and where its files come from: (a) the last v5 build kept
-   as it is (old apps keep working, get no corrections); (b) the builder writes v5 beside v6 from the same data (old
-   apps get corrections; two formats kept up); (c) v5 dropped at the bump (old apps keep what they stored and ask
-   for an update). (a) and (b) need a home for the files, since `build/` is not kept and a deploy publishes only
-   `web/public/`: an archive (e.g. a release asset) that `assets.mjs` copies in, or a second Pages project or bucket.
+15. (Ruled 2026-12-07: an old pack schema stays published, frozen. Left for the first bump: the home of the last
+   v5 build, since `build/` is not kept and a deploy publishes only `web/public/`; docs/packs.md, decisions.md.)
 
 ## Next steps
 
@@ -198,8 +194,8 @@ Rendering (by eye; sheets in `build/`):
    `mobile-spike`, `mobile/SPIKE_REPORT.md`; not merged; 456f891 adds page screenshots to the unattended run, not
    yet run on a Mac). Next: the app's own entry point in `web/` on the renderer modules (a reader that opens
    offline, downloads a rāwī's packs by `pack/v5/index.json` and stores them), then the iOS shell around it (Yusuf)
-   and Android. Not measured by the spike: a phone's draw speed, memory, the pages by eye. Waits on Eisa 15 (old
-   schemas) now matters before any schema bump.
+   and Android; no visual design yet (the app's interface follows the web app's). Not measured by the spike: a
+   phone's draw speed, memory, the pages by eye.
 6. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file
