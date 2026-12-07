@@ -42,13 +42,14 @@ no Mac tools; it has never been opened in Xcode.)
 ## Prerequisites
 
 Versions are from the Capacitor 9 docs (<https://capacitorjs.com/docs/getting-started/environment-setup>,
-<https://capacitorjs.com/docs/updating/9-0>, <https://capacitorjs.com/docs/ios>) and Apple's Xcode requirements
-(<https://developer.apple.com/support/xcode/>), read on 2026-12-07.
+<https://capacitorjs.com/docs/updating/9-0>, <https://capacitorjs.com/docs/ios>), read on 2026-12-07. The macOS and
+Apple silicon rows were taken second-hand, not from Apple's own page: confirm them at
+<https://developer.apple.com/support/xcode/> before updating anything.
 
 | Need | Version | Check with |
 | --- | --- | --- |
-| A Mac with Apple silicon | Xcode 27 runs on Apple silicon only | Apple menu > About This Mac |
-| macOS | Tahoe 26.6 or later (Xcode 27's requirement) | `sw_vers` |
+| A Mac that runs Xcode 27 | believed Apple silicon only; unconfirmed | Apple menu > About This Mac |
+| macOS | whatever Xcode 27 requires (believed Tahoe 26.6 or later; unconfirmed) | `sw_vers` |
 | Xcode | 27.0 or later (Capacitor 9's requirement) | `xcodebuild -version` |
 | Xcode command line tools | the ones of that Xcode | `xcode-select -p` (install: `xcode-select --install`) |
 | An iOS simulator runtime | iOS 16 or later (installed with Xcode, or Xcode > Settings > Components) | `xcrun simctl list runtimes` |
