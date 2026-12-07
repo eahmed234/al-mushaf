@@ -1,0 +1,340 @@
+⚡️  Loading app at capacitor://localhost/spike/index.html...
+⚡️  WebView loaded
+⚡️  [log] - [spike] Mirror of https://al-mushaf.pages.dev from 2026-12-07T17:00:57.562Z: ruwāt hafs, warsh, packs /pack/v5/index.json
+⚡️  [log] - [spike] Automatic run from /spike/autorun.json: {"auto":1,"turns":20,"long":40}
+⚡️  [log] - [spike] a. wasm 444394 B, application/wasm, sha256 matches, compile 2 ms, streaming ok
+⚡️  [log] - [spike] a. font 2396336 B, sha256 matches (crypto.subtle)
+⚡️  [log] - [spike] a. demo hafs p3: drawn in 594 ms from the frame's start, 152 glyph paths, "Ḥafṣpage 3 · 2:6:1–2:16:11"
+⚡️  [log] - [spike] a. PASS
+⚡️  [log] - [spike] b. hafs: first page 99 ms; 20 turns: median 56 ms, p90 68 ms, max 69 ms (layout median 9 ms, paint 19 ms); failed 0
+⚡️  [log] - [spike] b. warsh: first page 117 ms; 20 turns: median 80 ms, p90 97 ms, max 100 ms (layout median 10 ms, paint 38 ms); failed 0
+⚡️  [log] - [spike] b. PASS (no failures; the numbers are the result)
+⚡️  [log] - [spike] c. 40 pages in 2.2 s: median 54 ms, first ten 57 ms, last ten 50 ms; DOM 1890 → 1914 nodes; JS heap n/a; failed 0
+⚡️  [log] - [spike] c. PASS (no crash, no failed page; memory is read in Instruments)
+⚡️  To Native ->  CapacitorHttp request 115838166
+⚡️  TO JS {"status":200,"headers":{"date":"Mon, 07 Dec 2026 17:19:11 GMT","content-type":"application\/json","cache-control":"public, max-age=0, must-revalidate","etag":"W\/\"442a85008e3dddbdd4d6e8e34a3539de\"","server":"cloudflare","report-to":"{\"group\":\"cf-nel\
+⚡️  [log] - [spike] d. index by fetch: HTTP 200, 289145 B in 325 ms, ETag not visible
+⚡️  [log] - [spike] d. index by native: HTTP 200, 289145 B in 213 ms, ETag W/"442a85008e3dddbdd4d6e8e34a3539de"
+⚡️  To Native ->  CapacitorHttp request 115838167
+⚡️  TO JS {"headers":{"date":"Mon, 07 Dec 2026 17:19:11 GMT","server":"cloudflare","nel":"{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}","access-control-allow-origin":"*","report-to":"{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{
+⚡️  [log] - [spike] d. If-None-Match: fetch TypeError: Load failed; native HTTP 304
+⚡️  [log] - [spike] d. since the mirror, for hafs, warsh: 0 files changed, 0 new, 0 gone
+⚡️  [log] - [spike] d. qalun: 77/77 files, 12.41 MB in 1.1 s by fetch; wrong or missing 0
+⚡️  To Native ->  Filesystem writeFile 115838168
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/index.json"}
+⚡️  To Native ->  Filesystem writeFile 115838169
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/options\/qalun.c26ee25d0fd3b86d.
+⚡️  To Native ->  Filesystem writeFile 115838170
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p009-016.aebf7
+⚡️  To Native ->  Filesystem writeFile 115838171
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p017-024.72cca
+⚡️  To Native ->  Filesystem writeFile 115838172
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p001-008.23412
+⚡️  To Native ->  Filesystem writeFile 115838173
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p025-032.4ec04
+⚡️  To Native ->  Filesystem writeFile 115838174
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p049-056.317a0
+⚡️  To Native ->  Filesystem writeFile 115838175
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p033-040.73738
+⚡️  To Native ->  Filesystem writeFile 115838176
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p041-048.03c27
+⚡️  To Native ->  Filesystem writeFile 115838177
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p065-072.1e019
+⚡️  To Native ->  Filesystem writeFile 115838178
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p057-064.72a70
+⚡️  To Native ->  Filesystem writeFile 115838179
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p073-080.7bee4
+⚡️  To Native ->  Filesystem writeFile 115838180
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p081-088.803be
+⚡️  To Native ->  Filesystem writeFile 115838181
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p089-096.f677b
+⚡️  To Native ->  Filesystem writeFile 115838182
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p097-104.c685d
+⚡️  To Native ->  Filesystem writeFile 115838183
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p105-112.c1d0f
+⚡️  To Native ->  Filesystem writeFile 115838184
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p113-120.fb323
+⚡️  To Native ->  Filesystem writeFile 115838185
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p121-128.c9531
+⚡️  To Native ->  Filesystem writeFile 115838186
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p129-136.692cd
+⚡️  To Native ->  Filesystem writeFile 115838187
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p137-144.7984b
+⚡️  To Native ->  Filesystem writeFile 115838188
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p145-152.111e9
+⚡️  To Native ->  Filesystem writeFile 115838189
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p153-160.076fe
+⚡️  To Native ->  Filesystem writeFile 115838190
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p169-176.4a771
+⚡️  To Native ->  Filesystem writeFile 115838191
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p177-184.0fc13
+⚡️  To Native ->  Filesystem writeFile 115838192
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p161-168.fec03
+⚡️  To Native ->  Filesystem writeFile 115838193
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p185-192.423f7
+⚡️  To Native ->  Filesystem writeFile 115838194
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p193-200.b4e02
+⚡️  To Native ->  Filesystem writeFile 115838195
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p201-208.ae107
+⚡️  To Native ->  Filesystem writeFile 115838196
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p209-216.af322
+⚡️  To Native ->  Filesystem writeFile 115838197
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p217-224.503a9
+⚡️  To Native ->  Filesystem writeFile 115838198
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p225-232.c2cb7
+⚡️  To Native ->  Filesystem writeFile 115838199
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p233-240.a8dc1
+⚡️  To Native ->  Filesystem writeFile 115838200
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p241-248.5e6ad
+⚡️  To Native ->  Filesystem writeFile 115838201
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p265-272.1701a
+⚡️  To Native ->  Filesystem writeFile 115838202
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p249-256.7b835
+⚡️  To Native ->  Filesystem writeFile 115838203
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p257-264.26097
+⚡️  To Native ->  Filesystem writeFile 115838204
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p273-280.e24ff
+⚡️  To Native ->  Filesystem writeFile 115838205
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p289-296.e84db
+⚡️  To Native ->  Filesystem writeFile 115838206
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p297-304.ed6fa
+⚡️  To Native ->  Filesystem writeFile 115838207
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p305-312.8ac8d
+⚡️  To Native ->  Filesystem writeFile 115838208
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p313-320.d9a51
+⚡️  To Native ->  Filesystem writeFile 115838209
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p329-336.932f9
+⚡️  To Native ->  Filesystem writeFile 115838210
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p281-288.47b2a
+⚡️  To Native ->  Filesystem writeFile 115838211
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p321-328.15f0e
+⚡️  To Native ->  Filesystem writeFile 115838212
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p337-344.34338
+⚡️  To Native ->  Filesystem writeFile 115838213
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p345-352.c69c4
+⚡️  To Native ->  Filesystem writeFile 115838214
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p353-360.7d453
+⚡️  To Native ->  Filesystem writeFile 115838215
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p369-376.5242a
+⚡️  To Native ->  Filesystem writeFile 115838216
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p361-368.8e883
+⚡️  To Native ->  Filesystem writeFile 115838217
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p377-384.d05aa
+⚡️  To Native ->  Filesystem writeFile 115838218
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p385-392.afea1
+⚡️  To Native ->  Filesystem writeFile 115838219
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p393-400.7555a
+⚡️  To Native ->  Filesystem writeFile 115838220
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p409-416.ba8cf
+⚡️  To Native ->  Filesystem writeFile 115838221
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p401-408.94c5d
+⚡️  To Native ->  Filesystem writeFile 115838222
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p417-424.fffb5
+⚡️  To Native ->  Filesystem writeFile 115838223
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p433-440.91acb
+⚡️  To Native ->  Filesystem writeFile 115838224
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p425-432.1a45d
+⚡️  To Native ->  Filesystem writeFile 115838225
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p441-448.4cc66
+⚡️  To Native ->  Filesystem writeFile 115838226
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p449-456.c1154
+⚡️  To Native ->  Filesystem writeFile 115838227
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p457-464.574e7
+⚡️  To Native ->  Filesystem writeFile 115838228
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p465-472.09002
+⚡️  To Native ->  Filesystem writeFile 115838229
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p473-480.3c03b
+⚡️  To Native ->  Filesystem writeFile 115838230
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p481-488.a6fb7
+⚡️  To Native ->  Filesystem writeFile 115838231
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p497-504.81ce1
+⚡️  To Native ->  Filesystem writeFile 115838232
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p489-496.73414
+⚡️  To Native ->  Filesystem writeFile 115838233
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p505-512.284dd
+⚡️  To Native ->  Filesystem writeFile 115838234
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p513-520.99b5c
+⚡️  To Native ->  Filesystem writeFile 115838235
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p521-528.24bc0
+⚡️  To Native ->  Filesystem writeFile 115838236
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p529-536.15411
+⚡️  To Native ->  Filesystem writeFile 115838237
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p537-544.5b09a
+⚡️  To Native ->  Filesystem writeFile 115838238
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p545-552.a855d
+⚡️  To Native ->  Filesystem writeFile 115838239
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p553-560.ee713
+⚡️  To Native ->  Filesystem writeFile 115838240
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p561-568.8a0fe
+⚡️  To Native ->  Filesystem writeFile 115838241
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p569-576.fc87c
+⚡️  To Native ->  Filesystem writeFile 115838242
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p585-592.cef58
+⚡️  To Native ->  Filesystem writeFile 115838243
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p577-584.f608c
+⚡️  To Native ->  Filesystem writeFile 115838244
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p593-600.272f2
+⚡️  To Native ->  Filesystem writeFile 115838245
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/NoCloud\/packs\/v5\/madinah15\/qalun\/p601-608.a4ebb
+⚡️  To Native ->  Filesystem readFile 115838246
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"pages\":[1,604],\"keys\":[{\"key\":\"badal\",\"kind\":\"usul\",\"scope\":\"rawi\",\"wujuh\":[{\"wajh\":\"qasr\",\"cites\":[\"wafi 75\"]}],\"switchable\":false,\"pages\":526,\"visible_on\":[],\"category\":\"badal\
+⚡️  To Native ->  Filesystem readFile 115838247
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p009-016\",\"pages\":{\"9\":{\"page\":9,\"rawi\":\"qalun\",\"keys\":[[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"ibdal_sakin_lam\",[\"ta
+⚡️  To Native ->  Filesystem readFile 115838248
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p017-024\",\"pages\":{\"17\":{\"page\":17,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"ibdal
+⚡️  To Native ->  Filesystem readFile 115838249
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p001-008\",\"pages\":{\"1\":{\"page\":1,\"rawi\":\"qalun\",\"keys\":[[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"ha_jam_yaa\",[\"kasr_ha
+⚡️  To Native ->  Filesystem readFile 115838250
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p025-032\",\"pages\":{\"25\":{\"page\":25,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"imala_ra\",[\"fath\"],\"u\"],[\"munfasil\",
+⚡️  To Native ->  Filesystem readFile 115838251
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p049-056\",\"pages\":{\"49\":{\"page\":49,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"sakt_mafsul\",[\"no
+⚡️  To Native ->  Filesystem readFile 115838252
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p033-040\",\"pages\":{\"33\":{\"page\":33,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"muttasil\",[\"tawassut\"],\"u\"],[\"sakt_mafsul\",[\"none
+⚡️  To Native ->  Filesystem readFile 115838253
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p041-048\",\"pages\":{\"41\":{\"page\":41,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_ha\",[\"none\"],\"u\"],[\"idgham_kabir\",[\"izhar\"]
+⚡️  To Native ->  Filesystem readFile 115838254
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p065-072\",\"pages\":{\"65\":{\"page\":65,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim_hamza\",[\"sukun\",\"silah\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"silah_mim\",[\"su
+⚡️  To Native ->  Filesystem readFile 115838255
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p057-064\",\"pages\":{\"57\":{\"page\":57,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],[\"imala_alif_tanith\",[\"fath\
+⚡️  To Native ->  Filesystem readFile 115838256
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p073-080\",\"pages\":{\"73\":{\"page\":73,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"muttasil\",[\"tawas
+⚡️  To Native ->  Filesystem readFile 115838257
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p081-088\",\"pages\":{\"81\":{\"page\":81,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"
+⚡️  To Native ->  Filesystem readFile 115838258
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p089-096\",\"pages\":{\"89\":{\"page\":89,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"silah_mim_hamza\",[\"sukun\",\"sil
+⚡️  To Native ->  Filesystem readFile 115838259
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p097-104\",\"pages\":{\"97\":{\"page\":97,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim_hamza\",[\"sukun\",\"silah\"],\"u\"],[\"imala_alif_tanith\",[\"fath\"],\"u\"],[\"sakt_mafsul
+⚡️  To Native ->  Filesystem readFile 115838260
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p105-112\",\"pages\":{\"105\":{\"page\":105,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"imala_wasl_
+⚡️  To Native ->  Filesystem readFile 115838261
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p113-120\",\"pages\":{\"113\":{\"page\":113,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"
+⚡️  To Native ->  Filesystem readFile 115838262
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p121-128\",\"pages\":{\"121\":{\"page\":121,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"muttasil\",[\"tawassut\"],\"u\"],[\"imala_wasl_sakin\",
+⚡️  To Native ->  Filesystem readFile 115838263
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p129-136\",\"pages\":{\"129\":{\"page\":129,\"rawi\":\"qalun\",\"keys\":[[\"silah_ha\",[\"none\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"ha_jam_yaa\",[\"kasr_ha\
+⚡️  To Native ->  Filesystem readFile 115838264
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p137-144\",\"pages\":{\"137\":{\"page\":137,\"rawi\":\"qalun\",\"keys\":[[\"silah_ha\",[\"none\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"sakt_m
+⚡️  To Native ->  Filesystem readFile 115838265
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p145-152\",\"pages\":{\"145\":{\"page\":145,\"rawi\":\"qalun\",\"keys\":[[\"imala_ya_ra\",[\"fath\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"ibdal_sakin_lam\",[\"tahqi
+⚡️  To Native ->  Filesystem readFile 115838266
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p153-160\",\"pages\":{\"153\":{\"page\":153,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_ghun
+⚡️  To Native ->  Filesystem readFile 115838267
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p169-176\",\"pages\":{\"169\":{\"page\":169,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"imala_alif_tanith\",[\"fath\"],\"u\"],[\"ibdal_sakin_ay
+⚡️  To Native ->  Filesystem readFile 115838268
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p177-184\",\"pages\":{\"177\":{\"page\":177,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"sila
+⚡️  To Native ->  Filesystem readFile 115838269
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p161-168\",\"pages\":{\"161\":{\"page\":161,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_mim_h
+⚡️  To Native ->  Filesystem readFile 115838270
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p185-192\",\"pages\":{\"185\":{\"page\":185,\"rawi\":\"qalun\",\"keys\":[[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"idgham_kabir\",[
+⚡️  To Native ->  Filesystem readFile 115838271
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p193-200\",\"pages\":{\"193\":{\"page\":193,\"rawi\":\"qalun\",\"keys\":[[\"muttasil\",[\"tawassut\"],\"u\"],[\"hadhf_damm\",[\"tahqiq\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\
+⚡️  To Native ->  Filesystem readFile 115838272
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p201-208\",\"pages\":{\"201\":{\"page\":201,\"rawi\":\"qalun\",\"keys\":[[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"silah_mim\",[\"sukun\",\
+⚡️  To Native ->  Filesystem readFile 115838273
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p209-216\",\"pages\":{\"209\":{\"page\":209,\"rawi\":\"qalun\",\"keys\":[[\"muttasil\",[\"tawassut\"],\"u\"],[\"imala_alif_tanith\",[\"fath\"],\"u\"],[\"silah_mim\",[\"sukun\",
+⚡️  To Native ->  Filesystem readFile 115838274
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p217-224\",\"pages\":{\"217\":{\"page\":217,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"ha_jam_yaa\",[\"kasr_ha\"],\"u\"],[\"sakt_mafsul\",[\"no
+⚡️  To Native ->  Filesystem readFile 115838275
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p225-232\",\"pages\":{\"225\":{\"page\":225,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_ha\",
+⚡️  To Native ->  Filesystem readFile 115838276
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p233-240\",\"pages\":{\"233\":{\"page\":233,\"rawi\":\"qalun\",\"keys\":[[\"ibdal_sakin_ayn\",[\"tahqiq\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"idgham_kabir\",[\"iz
+⚡️  To Native ->  Filesystem readFile 115838277
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p241-248\",\"pages\":{\"241\":{\"page\":241,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"ibdal_sakin\",[\
+⚡️  To Native ->  Filesystem readFile 115838278
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p265-272\",\"pages\":{\"265\":{\"page\":265,\"rawi\":\"qalun\",\"keys\":[[\"silah_ha\",[\"none\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"sakt_mafsul\",[\"none\"]
+⚡️  To Native ->  Filesystem readFile 115838279
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p249-256\",\"pages\":{\"249\":{\"page\":249,\"rawi\":\"qalun\",\"keys\":[[\"imala_fawatih_ra\",[\"fath\"],\"u\"],[\"sakt_huruf\",[\"none\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],
+⚡️  To Native ->  Filesystem readFile 115838280
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p257-264\",\"pages\":{\"257\":{\"page\":257,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_mim_hamza\",[\"sukun\",\"silah\"],\"u\"],[\"sakt_m
+⚡️  To Native ->  Filesystem readFile 115838281
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p273-280\",\"pages\":{\"273\":{\"page\":273,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"badal\",[\"
+⚡️  To Native ->  Filesystem readFile 115838282
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p289-296\",\"pages\":{\"289\":{\"page\":289,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_ha\",[\"none\"],\"u\"],[\"silah_mim_hamza\",[\"su
+⚡️  To Native ->  Filesystem readFile 115838283
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p297-304\",\"pages\":{\"297\":{\"page\":297,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"imala_alif_tanith\"
+⚡️  To Native ->  Filesystem readFile 115838284
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p305-312\",\"pages\":{\"305\":{\"page\":305,\"rawi\":\"qalun\",\"keys\":[[\"imala_fawatih_ha_maryam\",[\"fath\"],\"u\"],[\"imala_fawatih_ya_maryam\",[\"fath\"],\"u\"],[\"sakt_h
+⚡️  To Native ->  Filesystem readFile 115838285
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p313-320\",\"pages\":{\"313\":{\"page\":313,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"imala_ras_ay\",[\"fath\"],\"u\"],[\"badal\",[\"qasr\"],
+⚡️  To Native ->  Filesystem readFile 115838286
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p329-336\",\"pages\":{\"329\":{\"page\":329,\"rawi\":\"qalun\",\"keys\":[[\"idgham_ghunna\",[\"ghunna\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"imala_ya\",[\"fat
+⚡️  To Native ->  Filesystem readFile 115838287
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p281-288\",\"pages\":{\"281\":{\"page\":281,\"rawi\":\"qalun\",\"keys\":[[\"muttasil\",[\"tawassut\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawa
+⚡️  To Native ->  Filesystem readFile 115838288
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p321-328\",\"pages\":{\"321\":{\"page\":321,\"rawi\":\"qalun\",\"keys\":[[\"badal\",[\"qasr\"],\"u\"],[\"imala_ras_ay\",[\"fath\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"
+⚡️  To Native ->  Filesystem readFile 115838289
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p337-344\",\"pages\":{\"337\":{\"page\":337,\"rawi\":\"qalun\",\"keys\":[[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"imala_ra\",[\"fath\
+⚡️  To Native ->  Filesystem readFile 115838290
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p345-352\",\"pages\":{\"345\":{\"page\":345,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"ibdal_sakin\",[\"tahqiq\"],\"u\"
+⚡️  To Native ->  Filesystem readFile 115838291
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p353-360\",\"pages\":{\"353\":{\"page\":353,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"ibdal_sakin\",[\"tahqiq\"],\"u\"],[\"idgham_kabir\",[\"
+⚡️  To Native ->  Filesystem readFile 115838292
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p369-376\",\"pages\":{\"369\":{\"page\":369,\"rawi\":\"qalun\",\"keys\":[[\"imala_jaa_shaa\",[\"fath\"],\"u\"],[\"muttasil\",[\"tawassut\"],\"u\"],[\"hamzatayn_maksurah\",[\"ta
+⚡️  To Native ->  Filesystem readFile 115838293
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p361-368\",\"pages\":{\"361\":{\"page\":361,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"sakt_mafsul
+⚡️  To Native ->  Filesystem readFile 115838294
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p377-384\",\"pages\":{\"377\":{\"page\":377,\"rawi\":\"qalun\",\"keys\":[[\"imala_fawatih_ta\",[\"fath\"],\"u\"],[\"sakt_huruf\",[\"none\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],
+⚡️  To Native ->  Filesystem readFile 115838295
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p385-392\",\"pages\":{\"385\":{\"page\":385,\"rawi\":\"qalun\",\"keys\":[[\"imala_jaa_shaa\",[\"fath\"],\"u\"],[\"muttasil\",[\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"s
+⚡️  To Native ->  Filesystem readFile 115838296
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p393-400\",\"pages\":{\"393\":{\"page\":393,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"sakt_al\",[
+⚡️  To Native ->  Filesystem readFile 115838297
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p409-416\",\"pages\":{\"409\":{\"page\":409,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],
+⚡️  To Native ->  Filesystem readFile 115838298
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p401-408\",\"pages\":{\"401\":{\"page\":401,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"imala_jaa_shaa\",[\"fath\"],\"u\"],[\"muttasil\",[\"tawa
+⚡️  To Native ->  Filesystem readFile 115838299
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p417-424\",\"pages\":{\"417\":{\"page\":417,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],
+⚡️  To Native ->  Filesystem readFile 115838300
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p433-440\",\"pages\":{\"433\":{\"page\":433,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"muttasil\",[\"tawas
+⚡️  To Native ->  Filesystem readFile 115838301
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p425-432\",\"pages\":{\"425\":{\"page\":425,\"rawi\":\"qalun\",\"keys\":[[\"muttasil\",[\"tawassut\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"ibdal_sakin\",[\"ta
+⚡️  To Native ->  Filesystem readFile 115838302
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p441-448\",\"pages\":{\"441\":{\"page\":441,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"imala_wasl_sakin\",[\"f
+⚡️  To Native ->  Filesystem readFile 115838303
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p449-456\",\"pages\":{\"449\":{\"page\":449,\"rawi\":\"qalun\",\"keys\":[[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"silah_ha\",[\"none\"],\"u\"],[\"naql\",[\"none\"],\"u\"],[\"sak
+⚡️  To Native ->  Filesystem readFile 115838304
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p457-464\",\"pages\":{\"457\":{\"page\":457,\"rawi\":\"qalun\",\"keys\":[[\"imala_ya_ra\",[\"fath\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"naql\",[\"none\"],\"u
+⚡️  To Native ->  Filesystem readFile 115838305
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p465-472\",\"pages\":{\"465\":{\"page\":465,\"rawi\":\"qalun\",\"keys\":[[\"idgham_kabir\",[\"izhar\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"
+⚡️  To Native ->  Filesystem readFile 115838306
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p473-480\",\"pages\":{\"473\":{\"page\":473,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"ibdal_sakin
+⚡️  To Native ->  Filesystem readFile 115838307
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p481-488\",\"pages\":{\"481\":{\"page\":481,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"badal\",[\"qasr\"],\
+⚡️  To Native ->  Filesystem readFile 115838308
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p497-504\",\"pages\":{\"497\":{\"page\":497,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],[\"idgham_ghunna\",[\"ghunna\"
+⚡️  To Native ->  Filesystem readFile 115838309
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p489-496\",\"pages\":{\"489\":{\"page\":489,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\
+⚡️  To Native ->  Filesystem readFile 115838310
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p505-512\",\"pages\":{\"505\":{\"page\":505,\"rawi\":\"qalun\",\"keys\":[[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"naql\",[\"none\"],\"u\"],[\"sakt
+⚡️  To Native ->  Filesystem readFile 115838311
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p513-520\",\"pages\":{\"513\":{\"page\":513,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_w
+⚡️  To Native ->  Filesystem readFile 115838312
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p521-528\",\"pages\":{\"521\":{\"page\":521,\"rawi\":\"qalun\",\"keys\":[[\"muttasil\",[\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"idgham_ghunna\",[\"g
+⚡️  To Native ->  Filesystem readFile 115838313
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p529-536\",\"pages\":{\"529\":{\"page\":529,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"naql_word\",[\"none\"],\"u\"],[\"naql\",[\"none\"],\"u\"
+⚡️  To Native ->  Filesystem readFile 115838314
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p537-544\",\"pages\":{\"537\":{\"page\":537,\"rawi\":\"qalun\",\"keys\":[[\"badal\",[\"qasr\"],\"u\"],[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"silah_mim\",[\"sukun\",\"s
+⚡️  To Native ->  Filesystem readFile 115838315
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p545-552\",\"pages\":{\"545\":{\"page\":545,\"rawi\":\"qalun\",\"keys\":[[\"ibdal_sakin\",[\"tahqiq\"],\"u\"],[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"bada
+⚡️  To Native ->  Filesystem readFile 115838316
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p553-560\",\"pages\":{\"553\":{\"page\":553,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],
+⚡️  To Native ->  Filesystem readFile 115838317
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p561-568\",\"pages\":{\"561\":{\"page\":561,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"badal\",[\"qasr\"],\"u\"],[\"imala_ya\",[\"fath\"],\"u\
+⚡️  To Native ->  Filesystem readFile 115838318
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p569-576\",\"pages\":{\"569\":{\"page\":569,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_ha\",[\"none\"],\"u\"],[\"ibdal_sakin\",[\"tahqiq\
+⚡️  To Native ->  Filesystem readFile 115838319
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p585-592\",\"pages\":{\"585\":{\"page\":585,\"rawi\":\"qalun\",\"keys\":[[\"munfasil\",[\"qasr\",\"tawassut\"],\"u\"],[\"imala_ras_ay\",[\"fath\"],\"u\"],[\"imala_jaa_shaa\",[\
+⚡️  To Native ->  Filesystem readFile 115838320
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p577-584\",\"pages\":{\"577\":{\"page\":577,\"rawi\":\"qalun\",\"keys\":[[\"silah_mim\",[\"sukun\",\"silah\"],\"u\"],[\"silah_mim_hamza\",[\"sukun\",\"silah\"],\"u\"],[\"sakt_m
+⚡️  To Native ->  Filesystem readFile 115838321
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p593-600\",\"pages\":{\"593\":{\"page\":593,\"rawi\":\"qalun\",\"keys\":[[\"imala_ya\",[\"fath\"],\"u\"],[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"munfasil\
+⚡️  To Native ->  Filesystem readFile 115838322
+⚡️  TO JS {"data":"{\"schema\":5,\"rawi\":\"qalun\",\"layout\":\"madinah15\",\"bundle\":\"p601-608\",\"pages\":{\"601\":{\"page\":601,\"rawi\":\"qalun\",\"keys\":[[\"naql\",[\"none\"],\"u\"],[\"sakt_al\",[\"none\"],\"u\"],[\"sakt_mafsul\",[\"none\"],\"u\"],[\"naql_w
+⚡️  To Native ->  Filesystem stat 115838323
+⚡️  TO JS {"size":104390,"ctime":1796663953166,"mtime":1796663953166,"type":"file","name":"qalun.c26ee25d0fd3b86d.json","uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/App
+⚡️  To Native ->  Filesystem writeFile 115838324
+⚡️  TO JS {"uri":"file:\/\/\/Users\/yusufiyoob\/Library\/Developer\/CoreSimulator\/Devices\/0BD0F017-8939-448B-AC32-07A439806BBB\/data\/Containers\/Data\/Application\/297CCBED-ADED-458A-9029-F2A24F8E47E2\/Library\/Caches\/spike-probe.json"}
+⚡️  [log] - [spike] d. stored in LIBRARY_NO_CLOUD: write 0.14 s, read back 0.27 s, mismatches 0; file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/NoCloud/packs/v5/options/qalun.c26ee25d0fd3b86d.json
+⚡️  [log] - [spike] d. live site is the deploy that was mirrored
+⚡️  [log] - [spike] d. PASS
+⚡️  [log] - SPIKE_RESULT {"spike":1,"started":"2026-12-07T17:19:04.832Z","env":{"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","platform":"ios","native":true,"origin":"capacitor://localhost","secureContext":true,"cryptoSubtle":true,"webAssembly":true,"dpr":3,"screen":"402x874","viewport":"402x874","harnessStartMs":180},"mirror":{"site":"https://al-mushaf.pages.dev","fetched":"2026-12-07T17:00:57.562Z","ruwat":["hafs","warsh"],"packIndex":"/pack/v5/index.json","wasm":"/assets/harfbuzz-CODTKW78.wasm","entry":"/assets/index-WVlnmfWz.js","font":"c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb"},"previousRun":null,"autorun":{"auto":1,"turns":20,"long":40},"a":{"pass":true,"wasm":{"path":"/assets/harfbuzz-CODTKW78.wasm","status":200,"contentType":"application/wasm","bytes":444394,"sha256Matches":true,"valid":true,"compileMs":2,"fetchMs":33,"streaming":"ok"},"font":{"path":"/hb-madina.otf","status":200,"contentType":"font/otf","bytes":2396336,"sha256Matches":true,"hashBy":"crypto.subtle"},"demo":{"rawi":"hafs","page":3,"ok":true,"firstDrawMs":594,"harnessMs":704,"log":[],"screen":{"header":"Ḥafṣpage 3 · 2:6:1–2:16:11","paths":152,"canvas":false}},"errors":[],"warnings":[]},"b":{"turns":20,"start":3,"ruwat":{"hafs":{"coldFirstDrawMs":99,"turn":{"n":20,"min":48,"median":56,"p90":68,"max":69,"mean":56.9},"layout":{"n":20,"min":3,"median":9,"p90":12,"max":20,"mean":8.85},"paint":{"n":20,"min":16,"median":19,"p90":25,"max":25,"mean":19.5},"failed":0,"pages":[{"page":4,"pack":true,"ok":true,"ms":69,"layout":11,"paint":25,"warnings":0},{"page":5,"pack":true,"ok":true,"ms":68,"layout":20,"paint":21,"warnings":0},{"page":6,"pack":true,"ok":true,"ms":60,"layout":7,"paint":23,"warnings":0},{"page":7,"pack":true,"ok":true,"ms":62,"layout":7,"paint":25,"warnings":0},{"page":8,"pack":true,"ok":true,"ms":54,"layout":9,"paint":20,"warnings":0},{"page":9,"pack":true,"ok":true,"ms":62,"layout":12,"paint":16,"warnings":0},{"page":10,"pack":true,"ok":true,"ms":58,"layout":9,"paint":19,"warnings":0},{"page":11,"pack":true,"ok":true,"ms":54,"layout":7,"paint":20,"warnings":0},{"page":12,"pack":true,"ok":true,"ms":55,"layout":10,"paint":19,"warnings":0},{"page":13,"pack":true,"ok":true,"ms":58,"layout":9,"paint":19,"warnings":0},{"page":14,"pack":true,"ok":true,"ms":56,"layout":9,"paint":17,"warnings":0},{"page":15,"pack":true,"ok":true,"ms":56,"layout":11,"paint":20,"warnings":0},{"page":16,"pack":true,"ok":true,"ms":53,"layout":11,"paint":16,"warnings":0},{"page":17,"pack":true,"ok":true,"ms":57,"layout":9,"paint":17,"warnings":0},{"page":18,"pack":true,"ok":true,"ms":55,"layout":7,"paint":19,"warnings":0},{"page":19,"pack":true,"ok":true,"ms":50,"layout":3,"paint":20,"warnings":0},{"page":20,"pack":true,"ok":true,"ms":55,"layout":7,"paint":19,"warnings":0},{"page":21,"pack":true,"ok":true,"ms":51,"layout":5,"paint":19,"warnings":0},{"page":22,"pack":true,"ok":true,"ms":57,"layout":8,"paint":18,"warnings":0},{"page":23,"pack":true,"ok":true,"ms":48,"layout":6,"paint":18,"warnings":0}]},"warsh":{"coldFirstDrawMs":117,"turn":{"n":20,"min":70,"median":80,"p90":97,"max":100,"mean":79.35},"layout":{"n":20,"min":4,"median":10,"p90":15,"max":15,"mean":9.8},"paint":{"n":20,"min":35,"median":38,"p90":44,"max":45,"mean":38.5},"failed":0,"pages":[{"page":4,"pack":true,"ok":true,"ms":77,"layout":12,"paint":39,"warnings":0},{"page":5,"pack":true,"ok":true,"ms":100,"layout":15,"paint":45,"warnings":0},{"page":6,"pack":true,"ok":true,"ms":73,"layout":7,"paint":37,"warnings":0},{"page":7,"pack":true,"ok":true,"ms":74,"layout":7,"paint":39,"warnings":0},{"page":8,"pack":true,"ok":true,"ms":80,"layout":11,"paint":39,"warnings":0},{"page":9,"pack":true,"ok":

@@ -6,6 +6,9 @@
 # half runs too: the Filesystem plugin is there).
 set -euo pipefail
 dd="$1"; out="$2"; mkdir -p "$out"
+# absolute: simctl launch's --stdout / --stderr with a relative path fails the launch ("Process failed to launch",
+# FBSOpenApplicationServiceErrorDomain code 3; Xcode 27.2, 2026-12-07)
+out=$(cd "$out" && pwd)
 app="$dd/Build/Products/Debug-iphonesimulator/App.app"
 if [ ! -d "$app" ]; then
   echo "simulator: no app at $app; .app bundles under $dd/Build/Products:"

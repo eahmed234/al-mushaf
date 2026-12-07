@@ -7,3 +7,5 @@ node_modules/
 /ios/
 /android/
 .DS_Store
+# the simulator's system log stream (scripts/simulator.sh): megabytes of OS logs with local paths
+report/*/device.log

@@ -1,0 +1,630 @@
+{
+ "spike": 1,
+ "started": "2026-12-07T17:19:04.832Z",
+ "env": {
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+  "platform": "ios",
+  "native": true,
+  "origin": "capacitor://localhost",
+  "secureContext": true,
+  "cryptoSubtle": true,
+  "webAssembly": true,
+  "dpr": 3,
+  "screen": "402x874",
+  "viewport": "402x874",
+  "harnessStartMs": 180
+ },
+ "mirror": {
+  "site": "https://al-mushaf.pages.dev",
+  "fetched": "2026-12-07T17:00:57.562Z",
+  "ruwat": [
+   "hafs",
+   "warsh"
+  ],
+  "packIndex": "/pack/v5/index.json",
+  "wasm": "/assets/harfbuzz-CODTKW78.wasm",
+  "entry": "/assets/index-WVlnmfWz.js",
+  "font": "c99d91d61a17d0a6ecc2f9e7eb565e0977b15ec18b9f4c284c7922c129f4dcbb"
+ },
+ "previousRun": null,
+ "autorun": {
+  "auto": 1,
+  "turns": 20,
+  "long": 40
+ },
+ "a": {
+  "pass": true,
+  "wasm": {
+   "path": "/assets/harfbuzz-CODTKW78.wasm",
+   "status": 200,
+   "contentType": "application/wasm",
+   "bytes": 444394,
+   "sha256Matches": true,
+   "valid": true,
+   "compileMs": 2,
+   "fetchMs": 33,
+   "streaming": "ok"
+  },
+  "font": {
+   "path": "/hb-madina.otf",
+   "status": 200,
+   "contentType": "font/otf",
+   "bytes": 2396336,
+   "sha256Matches": true,
+   "hashBy": "crypto.subtle"
+  },
+  "demo": {
+   "rawi": "hafs",
+   "page": 3,
+   "ok": true,
+   "firstDrawMs": 594,
+   "harnessMs": 704,
+   "log": [],
+   "screen": {
+    "header": "Ḥafṣpage 3 · 2:6:1–2:16:11",
+    "paths": 152,
+    "canvas": false
+   }
+  },
+  "errors": [],
+  "warnings": []
+ },
+ "b": {
+  "turns": 20,
+  "start": 3,
+  "ruwat": {
+   "hafs": {
+    "coldFirstDrawMs": 99,
+    "turn": {
+     "n": 20,
+     "min": 48,
+     "median": 56,
+     "p90": 68,
+     "max": 69,
+     "mean": 56.9
+    },
+    "layout": {
+     "n": 20,
+     "min": 3,
+     "median": 9,
+     "p90": 12,
+     "max": 20,
+     "mean": 8.85
+    },
+    "paint": {
+     "n": 20,
+     "min": 16,
+     "median": 19,
+     "p90": 25,
+     "max": 25,
+     "mean": 19.5
+    },
+    "failed": 0,
+    "pages": [
+     {
+      "page": 4,
+      "pack": true,
+      "ok": true,
+      "ms": 69,
+      "layout": 11,
+      "paint": 25,
+      "warnings": 0
+     },
+     {
+      "page": 5,
+      "pack": true,
+      "ok": true,
+      "ms": 68,
+      "layout": 20,
+      "paint": 21,
+      "warnings": 0
+     },
+     {
+      "page": 6,
+      "pack": true,
+      "ok": true,
+      "ms": 60,
+      "layout": 7,
+      "paint": 23,
+      "warnings": 0
+     },
+     {
+      "page": 7,
+      "pack": true,
+      "ok": true,
+      "ms": 62,
+      "layout": 7,
+      "paint": 25,
+      "warnings": 0
+     },
+     {
+      "page": 8,
+      "pack": true,
+      "ok": true,
+      "ms": 54,
+      "layout": 9,
+      "paint": 20,
+      "warnings": 0
+     },
+     {
+      "page": 9,
+      "pack": true,
+      "ok": true,
+      "ms": 62,
+      "layout": 12,
+      "paint": 16,
+      "warnings": 0
+     },
+     {
+      "page": 10,
+      "pack": true,
+      "ok": true,
+      "ms": 58,
+      "layout": 9,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 11,
+      "pack": true,
+      "ok": true,
+      "ms": 54,
+      "layout": 7,
+      "paint": 20,
+      "warnings": 0
+     },
+     {
+      "page": 12,
+      "pack": true,
+      "ok": true,
+      "ms": 55,
+      "layout": 10,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 13,
+      "pack": true,
+      "ok": true,
+      "ms": 58,
+      "layout": 9,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 14,
+      "pack": true,
+      "ok": true,
+      "ms": 56,
+      "layout": 9,
+      "paint": 17,
+      "warnings": 0
+     },
+     {
+      "page": 15,
+      "pack": true,
+      "ok": true,
+      "ms": 56,
+      "layout": 11,
+      "paint": 20,
+      "warnings": 0
+     },
+     {
+      "page": 16,
+      "pack": true,
+      "ok": true,
+      "ms": 53,
+      "layout": 11,
+      "paint": 16,
+      "warnings": 0
+     },
+     {
+      "page": 17,
+      "pack": true,
+      "ok": true,
+      "ms": 57,
+      "layout": 9,
+      "paint": 17,
+      "warnings": 0
+     },
+     {
+      "page": 18,
+      "pack": true,
+      "ok": true,
+      "ms": 55,
+      "layout": 7,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 19,
+      "pack": true,
+      "ok": true,
+      "ms": 50,
+      "layout": 3,
+      "paint": 20,
+      "warnings": 0
+     },
+     {
+      "page": 20,
+      "pack": true,
+      "ok": true,
+      "ms": 55,
+      "layout": 7,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 21,
+      "pack": true,
+      "ok": true,
+      "ms": 51,
+      "layout": 5,
+      "paint": 19,
+      "warnings": 0
+     },
+     {
+      "page": 22,
+      "pack": true,
+      "ok": true,
+      "ms": 57,
+      "layout": 8,
+      "paint": 18,
+      "warnings": 0
+     },
+     {
+      "page": 23,
+      "pack": true,
+      "ok": true,
+      "ms": 48,
+      "layout": 6,
+      "paint": 18,
+      "warnings": 0
+     }
+    ]
+   },
+   "warsh": {
+    "coldFirstDrawMs": 117,
+    "turn": {
+     "n": 20,
+     "min": 70,
+     "median": 80,
+     "p90": 97,
+     "max": 100,
+     "mean": 79.35
+    },
+    "layout": {
+     "n": 20,
+     "min": 4,
+     "median": 10,
+     "p90": 15,
+     "max": 15,
+     "mean": 9.8
+    },
+    "paint": {
+     "n": 20,
+     "min": 35,
+     "median": 38,
+     "p90": 44,
+     "max": 45,
+     "mean": 38.5
+    },
+    "failed": 0,
+    "pages": [
+     {
+      "page": 4,
+      "pack": true,
+      "ok": true,
+      "ms": 77,
+      "layout": 12,
+      "paint": 39,
+      "warnings": 0
+     },
+     {
+      "page": 5,
+      "pack": true,
+      "ok": true,
+      "ms": 100,
+      "layout": 15,
+      "paint": 45,
+      "warnings": 0
+     },
+     {
+      "page": 6,
+      "pack": true,
+      "ok": true,
+      "ms": 73,
+      "layout": 7,
+      "paint": 37,
+      "warnings": 0
+     },
+     {
+      "page": 7,
+      "pack": true,
+      "ok": true,
+      "ms": 74,
+      "layout": 7,
+      "paint": 39,
+      "warnings": 0
+     },
+     {
+      "page": 8,
+      "pack": true,
+      "ok": true,
+      "ms": 80,
+      "layout": 11,
+      "paint": 39,
+      "warnings": 0
+     },
+     {
+      "page": 9,
+      "pack": true,
+      "ok": true,
+      "ms": 82,
+      "layout": 13,
+      "paint": 35,
+      "warnings": 0
+     },
+     {
+      "page": 10,
+      "pack": true,
+      "ok": true,
+      "ms": 82,
+      "layout": 10,
+      "paint": 44,
+      "warnings": 0
+     },
+     {
+      "page": 11,
+      "pack": true,
+      "ok": true,
+      "ms": 70,
+      "layout": 7,
+      "paint": 35,
+      "warnings": 0
+     },
+     {
+      "page": 12,
+      "pack": true,
+      "ok": true,
+      "ms": 77,
+      "layout": 12,
+      "paint": 36,
+      "warnings": 0
+     },
+     {
+      "page": 13,
+      "pack": true,
+      "ok": true,
+      "ms": 82,
+      "layout": 15,
+      "paint": 37,
+      "warnings": 0
+     },
+     {
+      "page": 14,
+      "pack": true,
+      "ok": true,
+      "ms": 73,
+      "layout": 10,
+      "paint": 37,
+      "warnings": 0
+     },
+     {
+      "page": 15,
+      "pack": true,
+      "ok": true,
+      "ms": 82,
+      "layout": 11,
+      "paint": 40,
+      "warnings": 0
+     },
+     {
+      "page": 16,
+      "pack": true,
+      "ok": true,
+      "ms": 83,
+      "layout": 13,
+      "paint": 37,
+      "warnings": 0
+     },
+     {
+      "page": 17,
+      "pack": true,
+      "ok": true,
+      "ms": 97,
+      "layout": 12,
+      "paint": 37,
+      "warnings": 0
+     },
+     {
+      "page": 18,
+      "pack": true,
+      "ok": true,
+      "ms": 71,
+      "layout": 7,
+      "paint": 42,
+      "warnings": 0
+     },
+     {
+      "page": 19,
+      "pack": true,
+      "ok": true,
+      "ms": 71,
+      "layout": 4,
+      "paint": 38,
+      "warnings": 0
+     },
+     {
+      "page": 20,
+      "pack": true,
+      "ok": true,
+      "ms": 79,
+      "layout": 8,
+      "paint": 38,
+      "warnings": 0
+     },
+     {
+      "page": 21,
+      "pack": true,
+      "ok": true,
+      "ms": 73,
+      "layout": 7,
+      "paint": 38,
+      "warnings": 0
+     },
+     {
+      "page": 22,
+      "pack": true,
+      "ok": true,
+      "ms": 81,
+      "layout": 8,
+      "paint": 39,
+      "warnings": 0
+     },
+     {
+      "page": 23,
+      "pack": true,
+      "ok": true,
+      "ms": 80,
+      "layout": 7,
+      "paint": 38,
+      "warnings": 0
+     }
+    ]
+   }
+  },
+  "pass": true
+ },
+ "c": {
+  "rawi": "hafs",
+  "pages": 40,
+  "from": 250,
+  "to": 290,
+  "pass": true,
+  "seconds": 2.213,
+  "turn": {
+   "n": 40,
+   "min": 46,
+   "median": 54,
+   "p90": 66,
+   "max": 70,
+   "mean": 55.25
+  },
+  "firstTen": {
+   "n": 10,
+   "min": 50,
+   "median": 57,
+   "p90": 67,
+   "max": 67,
+   "mean": 57.8
+  },
+  "lastTen": {
+   "n": 10,
+   "min": 46,
+   "median": 50,
+   "p90": 66,
+   "max": 66,
+   "mean": 52.3
+  },
+  "failed": 0,
+  "samples": [
+   {
+    "i": 0,
+    "page": 250,
+    "domNodes": 1890,
+    "jsHeapUsed": null
+   },
+   {
+    "i": 10,
+    "page": 260,
+    "domNodes": 1905,
+    "jsHeapUsed": null
+   },
+   {
+    "i": 20,
+    "page": 270,
+    "domNodes": 1994,
+    "jsHeapUsed": null
+   },
+   {
+    "i": 30,
+    "page": 280,
+    "domNodes": 1834,
+    "jsHeapUsed": null
+   },
+   {
+    "i": 40,
+    "page": 290,
+    "domNodes": 1914,
+    "jsHeapUsed": null
+   }
+  ],
+  "domGrowth": 24,
+  "jsHeap": "not available in this web view (read memory in Instruments, mobile/README.md)"
+ },
+ "d": {
+  "site": "https://al-mushaf.pages.dev",
+  "pass": true,
+  "index": {
+   "url": "https://al-mushaf.pages.dev/pack/v5/index.json",
+   "fetch": {
+    "ok": true,
+    "status": 200,
+    "ms": 325,
+    "bytes": 289145,
+    "etagVisible": null
+   },
+   "native": {
+    "ok": true,
+    "status": 200,
+    "ms": 213,
+    "bytes": 289145,
+    "etagVisible": "W/\"442a85008e3dddbdd4d6e8e34a3539de\"",
+    "parsedByPlugin": true
+   }
+  },
+  "cors": "plain fetch works from capacitor://localhost",
+  "method": "fetch",
+  "conditional": {
+   "etag": "W/\"442a85008e3dddbdd4d6e8e34a3539de\"",
+   "fetch": {
+    "status": null,
+    "error": "TypeError: Load failed"
+   },
+   "native": {
+    "status": 304
+   }
+  },
+  "sinceMirror": {
+   "changed": 0,
+   "added": 0,
+   "gone": 0
+  },
+  "download": {
+   "rawi": "qalun",
+   "attempt": 1,
+   "files": 77,
+   "bytes": 12411349,
+   "seconds": 1.123,
+   "bad": []
+  },
+  "storage": {
+   "directory": "LIBRARY_NO_CLOUD",
+   "files": 77,
+   "writeSeconds": 0.138,
+   "readSeconds": 0.266,
+   "readBackMismatches": 0,
+   "firstFile": {
+    "uri": "file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/NoCloud/packs/v5/options/qalun.c26ee25d0fd3b86d.json",
+    "size": 104390
+   },
+   "cacheUri": "file:///Users/yusufiyoob/Library/Developer/CoreSimulator/Devices/0BD0F017-8939-448B-AC32-07A439806BBB/data/Containers/Data/Application/297CCBED-ADED-458A-9029-F2A24F8E47E2/Library/Caches/spike-probe.json"
+  },
+  "liveSameDeploy": true
+ },
+ "done": [
+  "all"
+ ],
+ "finished": "2026-12-07T17:19:13.585Z"
+}
