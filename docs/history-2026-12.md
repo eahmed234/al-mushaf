@@ -1490,6 +1490,19 @@ Each page re-read for this thaw (wafi 53, 74, 76-77, 94, 109, 145, 152-157; idah
 - **Proof:** `tools/thaw_diff.py --thaw 1205c` (`build/thaw_1205c/diff.md`), 114 sūrahs × 20, other 0. Tests:
   `tests/test_thaw_1205c.py` (14, all fail on 27360a5). Numbers in `build/thaw_1205c/` and STATUS. Not committed.
 
+## Render loose ends, and the questions prepared for Eisa (2026-12-05)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07; the commit is 31a8d71.
+
+- **Render loose ends closed** (audited): the stale `mark_on_waqf_form` note removed; a rāwī's verse that runs over the
+  page is read in waṣl (`render/page.py page_span`; 26 crossing pages, 2 word texts change, al-Sūsī 24:36:14 /
+  24:37:1, as his print's p355 opens); place keys show the rāwī's verse with Ḥafṣ's beside it; `farsh_feature`
+  labelled in `web/src/labels.ts`; the font's OFL 1.1 notice published beside it (`hb-madina.otf.LICENSE.txt`).
+  Recorded then as not deployed; the site deployed with the packs of 1-604 (2026-12-07) is built after it.
+- **Prepared for Eisa:** `build/eisa_questions/questions.md` (27 of the reading items settled from the pages and
+  prints, 7 questions left; `settled.md` lists the data changes implied). His rulings of that day are in
+  `docs/decisions.md`; `build/thaw_1205/proposal.md` was applied in the thaw of 2026-12-05.
+
 ## The repo for a human engineer (Eisa, 2026-12-05, «do all 7»)
 
 Eisa asked for the repo to suit a human engineer's workflow; seven changes from the review of that day, no reading changed.
@@ -1534,6 +1547,30 @@ Eisa asked for the repo to suit a human engineer's workflow; seven changes from 
   (`EXTRA` loaded from the file included), `farsh_books stale` 1-17 none. Still in the public repo: about 577 quoted
   Arabic phrases of three words or more elsewhere (prompts, `pipeline/anchor.py`, `data/usul`, the history files, …),
   and everything already pushed stays in git history. The subagent worktree of the cleanup removed.
+
+## Tools for hand edits: `tools/check.py`, `data/farsh_edits`, the farsh editor (Eisa, 2026-12-06)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07. Commits 5e422b4, a6bb036, ce4616a.
+
+- **`tools/check.py`** (5e422b4): one command after any edit to the farsh or the uṣūl, by hand or by an agent: the
+  changed files checked (problems the base did not have), every rāwī's reading at the base and now with KFGQPC's and
+  al-Futūḥ's verdicts, guard 3, farsh_written, stale; exit 1 on a problem. Tried on a wrong farsh edit (Warsh moved to
+  Ḥafṣ's group at 2:10:12: caught by the file check, KFGQPC and al-Futūḥ; about 1 min) and a misspelt uṣūl wajh
+  (Qālūn's munfaṣil: caught; 3,218 words counted; about 5½ min). `tests/test_check.py`; docs/checks.md §4.
+- **`data/farsh_edits/SSS.yaml`** (a6bb036): hand corrections by Eisa or an agent, applied last by `combine` and the
+  text build, so they survive any rebuild; three kinds (a group's text, a place's statements, no place). `python3 -m
+  pipeline.farsh_edits show SLOT | apply N | check`; `tools/check.py` reports a built file that is not what its
+  rebuild makes (a hand edit, or edits not applied) as a problem. First file: 009.yaml, the two 9:19 corrections of
+  4014d21, which a text rebuild had silently dropped (their written texts fail the rasm check); now status `edited`.
+  `tests/test_farsh_edits.py`; docs/data.md, extraction.md §2.
+- **The farsh editor, `.venv/bin/python tools/editor.py`** (ce4616a): a local page (127.0.0.1:8765) with each place
+  beside its book page and KFGQPC's word; forms for the three kinds, checked as typed (the file's rules and the
+  writers' checks, through `farsh_text.case_at` / `case_groups`); Save, Apply, Check in the page. Tried in the
+  browser: save → Apply → remove → Apply at 9:36:7 left `data/` byte-identical. Found on the way: a text with its
+  marks stripped passes the writers' check (a bare letter reads as sākin), so the editor warns at two bare letters
+  (no written text does); a rāwī with khulf in one option only is now refused (the books never have it, 0 of 186).
+  `tests/test_editor.py`. Next then: the review of sūrahs 18 on in it ("models draft, Eisa reviews", decisions.md),
+  then a qāriʾ shorthand in the rows if wanted.
 
 ## Farsh of sūrahs 18-114 (2026-12-06/07, one batch)
 
@@ -1649,6 +1686,26 @@ for the orchestrator to audit. No frozen file touched; no engine or data change.
 - **Test time:** `npm test` reads every exported view and shape dump (8,412 views, 953 MB of dumps): 93 tests pass, about
   6 min (the layout and labels tests some 2 min each). Python: 628 tests OK (61 modules, 3½ min).
 - **Not decided:** how long an old schema stays published and where its files come from (STATUS, Waits on Eisa).
+  (Ruled 2026-12-07: an old schema stays published, frozen; decisions.md.)
+- **Deployed:** the live site's `pack/v5/index.json` (al-mushaf.pages.dev) is byte-identical to the local
+  `web/public/pack/v5/index.json` (1,520 bundles to p604), checked 2026-12-07 at the STATUS cleanup; the Android run's
+  check c (`mobile/report/android/result.json`) found the live site to be the build its seed was made from.
+
+## The app entry and the mobile shells (2026-12-07)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07. Decisions: docs/decisions.md, Rendering (the apps wrap the web
+renderer in a Capacitor shell that bundles the web build and the packs of all twenty ruwāt, and syncs changed packs).
+
+- **The app entry** (9902d64, 6843f61): `web/src/app.ts`, `store.ts`; `npm run build:app` (docs/render.md "The app
+  entry"). Web `npm test` 111 (110 run in full, the 111th with `store.test.ts` alone), typecheck clean.
+- **The Android shell** (1686f72; `mobile/`, `node mobile/scripts/android.mjs`): built and run unattended in the
+  emulator, all checks pass (offline start on the bundled packs, pages of six ruwāt, sync of changed files into device
+  storage and reading them back, a wrong file refused); debug APK 38.4 MB (`mobile/README.md`,
+  `mobile/report/android/result.json`; emulator only).
+- **iOS:** the spike passed on the simulator (branch `mobile-spike`, not merged). The iOS shell, to be built and run on
+  a GitHub Mac runner (Eisa's choice), is written on branch `ios-shell` (6e096be: `.github/workflows/ios.yml`,
+  `mobile/scripts/ios.mjs`, a test-only probe, `web/scripts/assets_from_site.mjs`) and tested on Linux only; nothing
+  has run on a Mac: run 47899600743 sat queued during a GitHub Actions incident (2026-12-07).
 
 ## Waits on Eisa
 

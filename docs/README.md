@@ -11,6 +11,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [data.md](data.md) | read or edit a file under `data/`: the schema of each |
 | [render.md](render.md) | build or change the page render: page view, reading packs, the web client |
 | [packs.md](packs.md) | build an app on the reading packs: what to download, how to sync, the schema |
+| [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android; iOS on branch `ios-shell`) |
 | [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |
@@ -23,7 +24,7 @@ Kept as written at the time. Numbers and plans in them are superseded by the doc
 
 | Doc | About |
 | --- | --- |
-| [history-2026-12.md](history-2026-12.md) | the session log up to 2026-12-04 (the old STATUS.md, whole) |
+| [history-2026-12.md](history-2026-12.md) | the log of December 2026: the old STATUS.md of 2026-12-04, whole, then a dated entry per milestone |
 | [history.md](history.md) | the logs of 2026-11-24 to 2026-11-28: the spike, milestones 0-4, sūrahs 1-6 |
 | [01-landscape-and-postmortem.md](01-landscape-and-postmortem.md) | other projects in the field; why the earlier attempt (mushaflab) stalled |
 | [02-spike-reading-model.md](02-spike-reading-model.md) | the data-model spike's plan and day-by-day results |

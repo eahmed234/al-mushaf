@@ -78,9 +78,10 @@ books → pipeline/ → data/ → mushaf_data/ → render/ → web/
 | `data/` | the facts: uṣūl tables, farsh, taḥrīr constraints, verse counts, page layout | [docs/data.md](docs/data.md) |
 | `mushaf_data/` | the engine | [docs/api.md](docs/api.md) |
 | `render/`, `web/` | page views, reading packs, the TypeScript client and demo | [docs/render.md](docs/render.md) |
+| `mobile/` | the app's Capacitor shell around the web app build (Android; iOS on branch `ios-shell`) | [mobile/README.md](mobile/README.md) |
 | `pipeline/` | how book pages become `data/`: prompts, validators, builders, the farsh batch | [docs/extraction.md](docs/extraction.md) |
 | `checks/`, `tests/` | the engine against KFGQPC's eight published riwāyāt, al-Futūḥ and the books' lists | [docs/checks.md](docs/checks.md) |
-| `tools/` | fetch sources and books, build the spine, run tests, read a book page | |
+| `tools/` | fetch sources and books, build the spine, run tests, read a book page, the farsh editor, `check.py` | [docs/checks.md](docs/checks.md) |
 | `docs/` | reference docs, decisions, history | [docs/README.md](docs/README.md) |
 
 Not in git: `books/`, `sources/` (fetched), `build/`, `web/public/` (generated), `pipeline/out/`,

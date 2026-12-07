@@ -129,7 +129,8 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
 
-The latest log entries each end "Not deployed". Whether the live site matches the current build: not verified.
+The packs of pages 1-604 are live (the site's `pack/v5/index.json` equals the local one, checked 2026-12-07). Whether the
+site's web code is the current build: not verified.
 
 `.claude/launch.json` configurations: `web` (`npm run dev`, port 8795), `web-dist` (static server for `web/dist`,
 8796), `web-8797` (vite on 8797 without the `predev` asset refresh), `build` (static server for `build/`, 8794, for
@@ -595,7 +596,7 @@ Below 960 px the panel becomes a bottom sheet.
 | Taḥrīr | constraints with a `cond` are published as `exception: true` and not evaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (Eisa) |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
 | By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
-| Deployment | the latest entries say "Not deployed" |
+| Deployment | packs 1-604 live (2026-12-07); the web code's build not verified against `main` |
 
 ## 9. What is never published
 
