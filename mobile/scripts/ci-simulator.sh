@@ -1,23 +1,38 @@
 #!/bin/bash
-# CI only: install the built app in an iOS simulator, let the harness run by itself (ci-autostart.mjs), and collect its
-# result JSON, a screenshot and the app's log.   ci-simulator.sh DERIVED_DATA OUT_DIR
-# Exits 1 if no result appears in 10 minutes or a check other than d's storage half reports pass: false.
+# CI only: install the built app in an iOS simulator, let the harness run by itself (www/spike/autorun.json, written by
+# ci-autostart.mjs before the build), and collect its result JSON, screenshots and the app's output.
+#   ci-simulator.sh DERIVED_DATA OUT_DIR
+# Exits 1 if no result appears in 10 minutes or any of checks a-d reports pass: false (in the simulator d's storage
+# half runs too: the Filesystem plugin is there).
 set -euo pipefail
 dd="$1"; out="$2"; mkdir -p "$out"
 app="$dd/Build/Products/Debug-iphonesimulator/App.app"
-[ -d "$app" ] || { echo "ci-simulator: no app at $app"; exit 1; }
+if [ ! -d "$app" ]; then
+  echo "ci-simulator: no app at $app; .app bundles under $dd/Build/Products:"
+  find "$dd/Build/Products" -maxdepth 2 -name '*.app' -print || true
+  exit 1
+fi
 id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
+echo "ci-simulator: app $app, bundle id $id"
+# the newest available iOS runtime (compared as version numbers), its first iPhone
 udid=$(xcrun simctl list devices available -j | node -e '
   const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
-  const all = Object.entries(d).filter(([k]) => /iOS/.test(k)).sort().reverse().flatMap(([, v]) => v);
-  const p = all.find((x) => /^iPhone/.test(x.name)); if (!p) process.exit(1);
-  console.error("ci-simulator: using", p.name, p.udid); console.log(p.udid);')
-xcrun simctl boot "$udid" || true
+  const ver = (k) => (/iOS-(\d+)-(\d+)/.exec(k) || []).slice(1).map(Number);
+  const rts = Object.keys(d).filter((k) => /SimRuntime\.iOS-/.test(k) && ver(k)[0] >= 16)
+    .sort((a, b) => { const x = ver(a), y = ver(b); return y[0] - x[0] || y[1] - x[1]; });
+  for (const k of rts) {
+    const p = d[k].find((x) => /^iPhone/.test(x.name));
+    if (p) { console.error("ci-simulator: using", p.name, k, p.udid); console.log(p.udid); process.exit(0); }
+  }
+  console.error("ci-simulator: no available iPhone simulator with iOS 16 or later; runtimes:", Object.keys(d).join(", "));
+  process.exit(1);')
+xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
-xcrun simctl spawn "$udid" log stream --level debug --predicate 'eventMessage CONTAINS "SPIKE_RESULT" OR eventMessage CONTAINS "[spike]"' > "$out/device.log" 2>&1 &
+# the system log (WebKit, Capacitor's os_log lines) and the app's own output (Capacitor prints console lines to stdout)
+xcrun simctl spawn "$udid" log stream --level debug --predicate 'process == "App" OR process CONTAINS "WebContent"' > "$out/device.log" 2>&1 &
 logpid=$!
-xcrun simctl launch "$udid" "$id"
+xcrun simctl launch --stdout="$out/app-stdout.log" --stderr="$out/app-stderr.log" "$udid" "$id"
 data=$(xcrun simctl get_app_container "$udid" "$id" data)
 result=""
 for i in $(seq 1 120); do
@@ -28,17 +43,24 @@ for i in $(seq 1 120); do
 done
 xcrun simctl io "$udid" screenshot "$out/final.png" || true
 kill $logpid 2>/dev/null || true
-if [ -z "$result" ]; then echo "ci-simulator: the harness wrote no result in 10 minutes (see the screenshots and device.log)"; exit 1; fi
+if [ -z "$result" ]; then echo "ci-simulator: the harness wrote no result in 10 minutes (see the screenshots, app-stdout.log and device.log)"; exit 1; fi
 cp "$result" "$out/spike-result.json"
+# the field names are those harness/harness.js writes
 node -e '
   const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const ms = (x) => (x == null ? "n/a" : Math.round(x) + " ms");
   let bad = 0;
   console.log("env:", JSON.stringify(r.env));
+  console.log("mirror:", JSON.stringify(r.mirror), "autorun:", JSON.stringify(r.autorun ?? null));
+  if (r.previousRun) console.log("previous run did not finish:", JSON.stringify(r.previousRun));
   for (const k of ["a", "b", "c", "d"]) {
     const x = r[k]; if (!x) { console.log(k + ": not run"); bad++; continue; }
     console.log(k + ":", x.pass ? "PASS" : "FAIL", x.error ?? "");
     if (!x.pass) bad++;
   }
-  if (r.b?.ruwat) for (const [n, v] of Object.entries(r.b.ruwat)) console.log("b.", n, JSON.stringify({ cold: v.cold ?? v.first, median: v.median, p90: v.p90, max: v.max, failed: v.failed }));
-  if (r.d) console.log("d.", JSON.stringify({ method: r.d.method, fetch: r.d.fetch, native: r.d.native, storage: r.d.storage }).slice(0, 1500));
+  if (r.a) console.log("a.", JSON.stringify({ wasm: r.a.wasm, font: r.a.font, drawn: r.a.demo?.firstDrawMs, screen: r.a.demo?.screen, errors: r.a.errors }).slice(0, 1500));
+  if (r.b?.ruwat) for (const [n, v] of Object.entries(r.b.ruwat))
+    console.log("b.", n, "first page", ms(v.coldFirstDrawMs), "turn median", ms(v.turn?.median), "p90", ms(v.turn?.p90), "max", ms(v.turn?.max), "failed", v.failed, v.coldError ?? "");
+  if (r.c) console.log("c.", r.c.rawi, `p${r.c.from}-${r.c.to}`, "in", r.c.seconds?.toFixed?.(1), "s, turn median", ms(r.c.turn?.median), "failed", r.c.failed, r.c.error ?? "");
+  if (r.d) console.log("d.", JSON.stringify({ method: r.d.method, cors: r.d.cors, index: r.d.index, conditional: r.d.conditional, download: r.d.download, storage: r.d.storage, error: r.d.error }).slice(0, 2500));
   process.exit(bad ? 1 : 0);' "$out/spike-result.json"

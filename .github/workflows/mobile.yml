@@ -39,23 +39,30 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - name: Tools on this runner
+      - name: Tools on this runner (Capacitor 9 needs Xcode 27 or later)
         run: |
           sw_vers
           ls -d /Applications/Xcode*.app
+          newest=$(ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest"; fi
           xcodebuild -version
+          major=$(xcodebuild -version | awk 'NR==1 { split($2, v, "."); print v[1] }')
+          if [ "$major" -lt 27 ]; then echo "Xcode $major on this runner; Capacitor 9 needs 27 or later"; exit 1; fi
+          xcrun simctl list runtimes
           node -v
       - run: npm ci
       - name: Mirror the deployed site
         run: npm run mirror
-      - name: Start the app on the harness's automatic run
+      - name: Make the harness run by itself (www/spike/autorun.json)
         run: node scripts/ci-autostart.mjs
       - run: npx cap add ios
       - name: Build for the simulator
         run: |
           set -o pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -40
+          xcodebuild -list -project ios/App/App.xcodeproj
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | tail -40
       - name: Run the harness in the simulator
         run: bash scripts/ci-simulator.sh "$RUNNER_TEMP/dd" "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4
