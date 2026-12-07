@@ -221,6 +221,20 @@ Places (Eisa):
     will consult a book on the counts himself.
   - Madd signs (on hold with the shape): ṣilat al-mīm before a hamzah takes the munfaṣil's length for every rāwī who
     reads it; līn before a hamzah is not drawn, except Warsh's at tawassuṭ or ṭūl.
+- **Farsh of 18-114 in one batch, the uṣūl in one pass after it** (Eisa, 2026-12-06): every remaining sūrah's farsh
+  is extracted under the freeze; what it shows wrong in the uṣūl tables is listed in `data/usul_problems.yaml` and
+  fixed together in one thaw, which still needs his approval.
+- **Rulings made on the precedents in that batch (2026-12-07), for Eisa to overrule:**
+  - The verse's code over the prose where al-Budūr confirms it (batch 5's rule): Ibn Kathīr with the yāʾ at 22:47:14
+    (wafi 325's verse, budur 216, his print p. 338; the prose names two readers only); Abū ʿAmr with the khafḍ at
+    51:46:1 (wafi 363's verse, budur 304).
+  - A Durrah rāwī the Durrah does not name reads as his aṣl, not as Ḥamzah's wajh by default: Khalaf al-ʿĀshir at
+    19:7, 19:60, 19:69, 19:72, 20:10, 20:13, 20:80, 40:40 (idah 224, 305, 77, 309, 195, 337; al-Budūr agrees).
+  - Where Ḥafṣ has a khulf across two options, only his first wajh in the book's order is the base text (30:54,
+    52:37, 76:4); a later wajh is base only if all its readers read the first too (12:11).
+  - هزوا: the written texts carry the hamzah; the rows are left, since changing them would change sūrahs 2 and 5.
+  - نكرا 18:87 is split from 18:74 as idah 211 has it.
+  - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until Eisa rules on the yāʾ.
 
 ## Rendering
 

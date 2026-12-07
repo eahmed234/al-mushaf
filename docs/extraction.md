@@ -80,11 +80,11 @@ python3 tools/book.py wafi --pdf 74 p.png  # render a PDF page (needs pymupdf: t
 
 ## 2. The farsh batch
 
-One session does one batch of sūrahs. `data/farsh_books/` and `data/farsh_text/` hold sūrahs **1-17** (one file per
-sūrah, `001.yaml` … `017.yaml`); the next batch starts at sūrah 18. The chapter pages already registered end at
-al-Wāfī p. 310 and al-Īḍāḥ p. 297 (`pipeline.farsh_class.CHAPTERS`, Python ranges, end excluded; al-Kahf's heading is on
-wafi 310 and idah 299, idah 298 is blank). The old log puts the
-end of the farsh chapters at al-Wāfī p. 383 and al-Īḍāḥ p. 395 (not verified).
+One session does one batch of sūrahs. `data/farsh_books/` holds all 114 sūrahs (one file per sūrah, `001.yaml` …
+`114.yaml`; batch 18-114 built 18 on) and `data/farsh_text/` every sūrah with a farsh place. The chapter pages are
+registered for all 114 (`pipeline.farsh_class.CHAPTERS`, Python ranges, end excluded): al-Kahf's heading is on wafi 310
+and idah 299 (idah 298 is blank), and the last chapters end at al-Wāfī p. 382 and al-Īḍāḥ p. 395. The steps below
+are the same for a rerun of any range.
 
 `pipeline.batch` runs every mechanical step and writes one report. The readers and the writers are model subagents
 the session starts; the command tells you which pages lack rows and which cases need a writer.
@@ -129,6 +129,13 @@ the session starts; the command tells you which pages lack rows and which cases 
    a correction a row cannot make (a place's statements or text, or no place) goes in `data/farsh_edits/` (below).
    Without `--no-guards` the first half also rebuilds the other built sūrahs in memory and lists any whose file it no
    longer makes (`stale`, the report's "Stale farsh tables"): a change this batch made reaches them.
+
+   Two rules decide a case's text without a row. **The base** (`farsh_books.mark_base`): the options Ḥafṣ is among
+   read his word (`base: true`); where he has a khulf across options only his first wajh in the book's order is base, so
+   the other readers of his second wajh get their own text (ضعف 30:54, wafi 281). **A sākin after the word**
+   (`farsh_text.sakin_after`, used by the writers' check): a text ending in a sukūn is refused before a sākin, and the
+   next word is the rāwī's own farsh text there when one is written, else Ḥafṣ's (بل 27:66: the readers of أَدۡرَكَ with
+   a hamzat qaṭʿ keep the lām sākin, wafi 336, idah 327).
 7. **Rerun step 5** until the lists are read. `--no-guards` makes a rerun quick while fixing rows (the frozen-file check
    and `checks.usul_debt` still run; the run is marked incomplete).
 8. **Run the writers:** one Sonnet writer per `pipeline/work/farsh_text/batch_NN.md`, prompt
@@ -245,8 +252,8 @@ python3 -m pipeline.usul_freeze [--base HEAD]   # which frozen files differ from
 | End of `--after` | also: an unread debt row, an open guard-3 finding, or any open `checks.api` row of the batch's sūrahs | stops, exit 3 |
 
 A row does **not** stop the batch when `data/usul_problems.yaml` has an `open` or `ruled` entry naming its slot and
-rāwī (guard-3 findings may also be explained in `data/farsh_usul_explained.yaml`; that file does not exist yet, so no
-finding is explained there). The report's section "The uṣūl freeze" lists every stop, the problems the batch met and
+rāwī (guard-3 findings may also be explained in `data/farsh_usul_explained.yaml`, once read on their page and found
+right). The report's section "The uṣūl freeze" lists every stop, the problems the batch met and
 all entries.
 
 ### The guards (`pipeline/usul_guard.py`)

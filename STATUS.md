@@ -13,14 +13,15 @@ Numbers are as recorded in the log; none was re-run for this file.
 
 | What | State | As recorded on | Command |
 |---|---|---|---|
-| Farsh built | sūrahs 1-17 (`data/farsh_books/001-017.yaml`, `data/farsh_text`) | 2026-12-04 (batch 5, 414c561) | `ls data/farsh_books` |
+| Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 as of batch 5 (414c561), 18-114 in one batch: 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
 | Uṣūl | frozen for all 114 sūrahs; uṣūl debt closed; thaw of 2026-12-04 (sakt on the openings, Yaʿqūb's hāʾ, yāʾ of tanbīh) committed ab4aae2; second thaw of 2026-12-04 (imālah before a sākin, imālah verbs under a ṣilah) committed 9944965; thaw of 2026-12-05 (Eisa's rulings: لعلي, Khallād's stop, 41:50, 4:34, the rasm's open slots) committed 53107d1 (9:19 on the rasm 4014d21); third thaw of 2026-12-05 (the five usul_problems: listed entries read, no munfaṣil on an opened yāʾ, جاء آل, آلآن, the mutaqārib label; `build/thaw_1205c/diff.md`, other 0) committed edc288b | 2026-12-05 | `python3 -m pipeline.usul_freeze` |
 | KFGQPC, 1-17 | 300,064 / 300,340 words agree, open 0 (+1: Qunbul 10:16:8); unchanged by the third thaw (Warsh 28: open 11 → 10, رِدٗا 28:34) | 2026-12-05 (after the third thaw of 2026-12-05) | `python3 -m checks.api --surah $(seq 1 17)` |
+| KFGQPC, all 114 | 618,591 / 619,390 words agree; of the 799 that differ 706 explained (`data/kfgqpc_explained.yaml`), 93 open, every one under an open entry of `data/usul_problems.yaml` (the uṣūl pass); 28 unaligned | 2026-12-07 | `python3 -m checks.api` |
 | Uṣūl debt | 1-17: open 0, unread 0 (2026-12-05); all 114: unread 97 at 40 words by the 2026-12-04 run (not looked into) | 2026-12-05 | `python3 -m checks.usul_debt` |
 | Listed entries | 319 open pairs in 34 entries (was 373 in 44), all documented in `usul_listed_open_after_thaw` | 2026-12-05 (third thaw) | `python3 -m checks.usul_listed` |
 | Verse counts | 0 problems | 2026-12-02 | `python3 -m checks.counts` |
-| Tests | 588 OK (59 modules, with `tests/test_editor.py`, 2026-12-06; about 8 min with the result cache cold); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
-| Uṣūl problems | 2 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 5 fixed by the thaw of 2026-12-05 and 5 by the third thaw | 2026-12-05 | `python3 -m pipeline.usul_problems` |
+| Tests | 602 OK (61 modules, 2026-12-07; about 3 min); web `npm test` 88 (none skipped), typecheck clean; mark overlaps 0, pause collisions 0 (third thaw); `render.pack prove` 16,914 cases, 0 failures (third thaw) | 2026-12-05 (repo cleanup) | `python3 tools/test.py` |
+| Uṣūl problems | 23 open in `data/usul_problems.yaml`: 21 found by the farsh of 18-114 (63 slots; the list for the one uṣūl pass, which needs a thaw), and the two older ones (`usul_listed_open_after_thaw`; `abu_jafar_rid_tanwin_alif`, 28:34, idah 119); 31 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 
 **Upper half (render + web)**
 
@@ -51,6 +52,15 @@ Numbers are as recorded in the log; none was re-run for this file.
   `npm run deploy`).
 
 ## In flight / open
+
+- **Farsh of sūrahs 18-114 in one batch** (Eisa, 2026-12-06: all the farsh at once, the uṣūl table sorted in one go
+  afterwards; audited 2026-12-07): al-Wāfī pp. 310-383 and al-Īḍāḥ pp. 299-395 extracted, combined, written (2,448
+  cases) and read against al-Budūr and KFGQPC; the freeze passed with no frozen file touched and 1-17 byte-identical.
+  What the uṣūl tables get wrong at these sūrahs is not fixed but listed: 21 open entries in
+  `data/usul_problems.yaml`, guard 3's farsh-against-uṣūl places in the new `data/farsh_usul_explained.yaml`. New in
+  the pipeline: `farsh_books.mark_base` (Ḥafṣ's khulf: only his first wajh is base), `farsh_text.sakin_after`,
+  merged tanwīn read by `farsh_marks`, `tools/check.py` accepts a sūrah with no farsh. Not done: reading packs and
+  page views past page 293 (upper half). Log: "Farsh of sūrahs 18-114".
 
 Committed 5672006 (2026-12-04, audited): the print sheets tool, page view and pack schema 5 (farsh marks), letter joins; the farsh written text: Abū Jaʿfar's عشر 9:36:7, 12:4:9 (sukūn on the ʿayn) and اثنا 9:36:6 (idah 270), the rasm kept (Eisa's ruling) at 34 slots (class b), `checks.farsh_written` (named letter, rasm); sheet `build/farsh_written/print_vs_text.png`. Open problems known and documented, not yet fixed:
 
@@ -149,13 +159,22 @@ Rendering (by eye; sheets in `build/`):
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. (Ruled 2026-12-05: no basmalah wujūh for now; each sūrah as begun on its own.)
 12. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
-13. Nothing open on the rasm: `OPEN` is empty (9:19 settled), and the round zero is drawn (U+0652 → U+06DF in both
+13. The rasm: `OPEN` holds 19:19:6 (item 14); 9:19 settled, and the round zero is drawn (U+0652 → U+06DF in both
    font maps, 2026-12-05; sheets `build/print_sheets/round_zero/`; `web/test/round_zero.test.ts`).
+14. **Farsh of 18-114, what the pages do not settle** (data as noted; pages and details in the log, "Farsh of
+   sūrahs 18-114", questions): 19:19:6 لأهب's yāʾ on the rasm; 33:4:12 اللائي's tas-hīl spelling; 55:56 / 55:74
+   al-Kisāʾī's three ways; 19:41 / 19:51 نبيا for Abū Jaʿfar; 43:85:13 (budur 291 against idah 359); 69:42's dhāl;
+   81:24:5 بظنين's encoding; 57:24:10 the dropped هو; 80:25 Ruways' start; waqf-only forms; Shuʿbah's ishmām at
+   18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways; 41:44 idkhāl. Rulings made on the
+   precedents, for Eisa to overrule: decisions.md, Reading rulings, 2026-12-07.
 
 ## Next steps
 
-1. **Farsh batches** for sūrah 18 onwards (al-Wāfī pp. 310-383, al-Īḍāḥ pp. 299-395; idah 298 is blank), one session per batch, under
-   the freeze: [docs/extraction.md](docs/extraction.md).
+1. **The uṣūl pass** (one thaw, needs Eisa's approval): the 23 open entries of `data/usul_problems.yaml`, then
+   their groups in `data/kfgqpc_explained.yaml` / `data/farsh_usul_explained.yaml` retired and the 93 open KFGQPC
+   words re-counted. Then reading packs and page views for pages 294-604 (`render.pack`), and Eisa's review of
+   18-114 in `tools/editor.py`. Still listed by the batch: combine's 20 lines, 22 places only al-Futūḥ states
+   (`build/batch_18-114.md`).
 2. **Engine gaps** the uṣūl tables have no detector for (idghām ṣaghīr across words, tarqīq, taghlīẓ, hāʾ al-taʾnīth,
    waqf on the rasm, nūn sākinah, hāʾ al-sakt); `build/engine_gaps.md`. Each needs a thaw.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7, 5:32:2); KFGQPC's ikhtilās marks read as the feature;

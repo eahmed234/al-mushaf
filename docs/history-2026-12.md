@@ -1535,6 +1535,49 @@ Eisa asked for the repo to suit a human engineer's workflow; seven changes from 
   Arabic phrases of three words or more elsewhere (prompts, `pipeline/anchor.py`, `data/usul`, the history files, …),
   and everything already pushed stays in git history. The subagent worktree of the cleanup removed.
 
+## Farsh of sūrahs 18-114 (2026-12-06/07, one batch)
+
+Eisa: all the farsh in one go, the uṣūl table in one go afterwards. `python3 -m pipeline.batch --surah $(seq 18 114)`,
+writers on Sonnet, settling and triage on Opus, audit by the orchestrator. No frozen file changed; 1-17 byte-identical.
+
+- **Built:** 1,378 places; 2,448 written cases on 2,918 slots, validator 0 problems, 43 flagged `wanted`. Nine sūrahs
+  have no farsh (93, 95, 100, 103, 105, 109, 110, 113, 114).
+- **al-Budūr** (third reading, 388 verdicts): 308 confirmed. The disagreeing places were re-read on the pages; about
+  23 row errors fixed, most of them a Durrah rāwī given Ḥamzah's wajh where his aṣl stands.
+- **KFGQPC**, all 114: 618,591 / 619,390 agree; 706 explained, 93 open, all under open `usul_problems` entries.
+- **Guards:** guard 1: 0 differences in 1-17; guard 3: 40 contradictions and 42 feature changes, all explained
+  (`data/farsh_usul_explained.yaml`, new); guard 4: 8 words documented. Coverage: al-Wāfī 35, al-Īḍāḥ 12 explained, 0 open.
+- **Code:** `farsh_books.mark_base`; `farsh_text.sakin_after` (the rāwī's own next word decides the waṣl vowel,
+  27:66); `farsh_marks` reads KFGQPC's merged tanwīn; `tools/check.py` accepts a sūrah with no farsh; the pilot's
+  file name. Rasm entries for about 25 slots (`farsh_rasm.RASM`), each with its page.
+- **The uṣūl list** (open in `data/usul_problems.yaml`, 21 entries, 63 slots): imālah of the openings' letters; three
+  words al-Kisāʾī tilts alone; imālah on a yāʾ-spelt alif; أحيا at a verse end; imālah before a sākin across a sūrah's
+  end; two hamzahs after a farsh hamzah (19:3, 19:7); iltiqāʾ before a farsh waṣl; أخذتها 22:48; معي 26:62; يا عبادي
+  43:68; two yāʾāt zawāʾid (27:36, 54:8); the nūn of يس and ن; idghām kabīr across a yāʾ zāʾidah 18:24; أأعجمي; عادا
+  الأولى; Ḥamzah's idghām at 37:1-3, 51:1, 77:5, 100:3; ṣilah of the mīm before a farsh hamzah 40:26; يألتكم 49:14;
+  رأى in al-Najm; لؤلؤ 56:23; al-Bazzī's tāʾ 80:10.
+
+**Questions the pages do not settle** (data as stated; nothing here is a ruling):
+
+1. 19:19:6 لأهب: whether the yāʾ of Warsh and Abū ʿAmr (and Qālūn's khulf) is written on the rasm (wafi 317, idah 306). In `OPEN`.
+2. 33:4:12 اللائي: how the tas-hīl is spelt (wafi 342; KFGQPC's Warsh form), against 58:2 and 65:4.
+3. 55:56 / 55:74 يطمثهن: al-Kisāʾī's three ways tie two places (wafi 365-366, budur 311); only the first is built.
+4. 19:41:8, 19:51:10 نبيا for Abū Jaʿfar (idah 115; budur 120, 253).
+5. 43:85:13: budur 291 names the tāʾ and yāʾ the other way round from the books and gives Abū Jaʿfar a different
+   reading from idah 359-360; the data follows al-Īḍāḥ.
+6. 69:42: the dhāl applied from idah 327 fn 2, which states it at al-Naml.
+7. 81:24:5 بظنين: how the ẓāʾ is encoded (wafi 378, idah 388; Abū ʿAmr's print p. 586).
+8. 57:24:10: how a whole dropped word is stored (wafi 368).
+9. 80:25: Ruways' kasr at the start and fatḥ in waṣl (idah 287); the data has no start condition.
+10. Waqf-only forms (58:2, 58:4, 76:4, 76:15-16, 101:10, هاد / واق): whether they split a place's groups.
+11. Shuʿbah's ishmām on the sākin dāl (18:2, 18:76): a text mark or a feature.
+12. 46:17: how Hishām's idghām is marked (wafi 361).
+13. 29:32:10: which nūn wafi 304's kasr falls on.
+14. 47:7 (and 3:160:2): wafi 202's general sukūn row reaches jussive places.
+15. 46:12 al-Bazzī's khulf (wafi 350); 45:6 Ruways (idah 251 fn 4 against 360).
+16. 41:44: the idkhāl in أأعجمي for Qālūn and Abū ʿAmr (wafi 85, 89).
+17. `pipeline/farsh_fixes.py` keys at 55:74 and 55:78: Qurʾān-word skeletons that `tools/check.py` counts as book text.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ
