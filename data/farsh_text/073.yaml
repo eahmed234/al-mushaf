@@ -186,14 +186,14 @@
 '73:20:8':
   hafs: ثُلُثَيِ
   case: k2317
-  status: written
+  status: edited
   groups:
-  - text: ثُلۡثَِي
+  - text: ثُلۡثَيِ
     readers:
     - hisham
     from:
     - '073#5 wafi 374: بسكون ضم اللام'
-    note: al-Futūḥ (v6-p280-fn1, v6-p280-r2, v6-p280-r5, v6-p280-r6)
+    note: sukūn on the lām (wafi 374); the other marks as in Ḥafṣ's word, the writer's text had the kasrah misplaced
   - text: ثُلُثَيِ
     readers:
     - qalun

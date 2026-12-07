@@ -262,8 +262,8 @@ Kubrā data (sources, attributions, the new rule families) comes after step 6 an
 ### Spike A, done 2026-12-07
 
 `mushaf_model/` holds the segment type, the decoder and the writer; `python3 tools/model_roundtrip.py` (about
-70 s; `--quick`) decodes and rewrites the spine and every rāwī's default reading. 1,626,016 words, one failure:
-Hishām's farsh text at 73:20:8, which has two vowels on one letter (a data fault, left open in STATUS).
+70 s; `--quick`) decodes and rewrites the spine and every rāwī's default reading: 1,626,016 words, no failure. (The first run
+found one, a misplaced kasrah in Hishām's farsh text at 73:20:8, since fixed in `data/farsh_edits/073.yaml`.)
 
 What it found, to carry into step 1's second half and §5.1:
 

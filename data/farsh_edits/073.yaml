@@ -1,0 +1,7 @@
+# Hand corrections to the farsh of sūrah 73 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# Hishām's text had the kasrah of the yāʾ on the thāʾ, beside its fatḥah (found by tools/model_roundtrip.py)
+- at: '73:20:8'
+  note: sukūn on the lām (wafi 374); the other marks as in Ḥafṣ's word, the writer's text had the kasrah misplaced
+  text:
+    hisham: ثُلۡثَيِ

@@ -131,6 +131,8 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
 - **The farsh editor** (Eisa, 2026-12-06, «editing yaml by hand is yucky, make a nice interface»): a local page,
   `tools/editor.py`, writes `data/farsh_edits` from forms beside the book page and checks each edit as it is typed.
   The YAML file stays the record, so an agent edits the same file and either can continue the other's work.
+  The editor complements agents' corrections and does not replace them (Eisa, 2026-12-07): an agent that finds a
+  fault the pages settle fixes it in `data/farsh_edits` itself, citing the page, and reports it.
 - The batch procedure is in [extraction.md](extraction.md).
 - **The repo for a human engineer** (Eisa, 2026-12-05, «do all 7»): a `pyproject.toml` and the repo's own `.venv`
   (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details

@@ -36,7 +36,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
 
 **Tools:** `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
-([docs/data.md](docs/data.md#farsh_editssssyaml)); built farsh files are never edited by hand. `python3 tools/check.py`
+([docs/data.md](docs/data.md#farsh_editssssyaml)), as an agent does: the editor complements agents' fixes, it does not replace them. `python3 tools/check.py`
 after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)). `tools/print_sheet.py`: prints beside the render.
 
 ## Open
@@ -48,7 +48,6 @@ after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)). `tools/p
   them); the madd before a merged tāʾ; Shuʿbah's sākin yāʾ at a stop at 43:68:1 not under test; 6:80 هدان (wafi 145,
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Left by the batch of 18-114** (`build/batch_18-114.md`): combine's 20 lines; 22 places only al-Futūḥ states.
-  Hishām's text at 73:20:8 has two vowels on the thāʾ and none on the yāʾ (found by `tools/model_roundtrip.py`).
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
 ## Waits on Eisa
@@ -96,7 +95,7 @@ Rendering (by eye; sheets in `build/`):
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md)): spike A done (`mushaf_model/`: segments, decoder,
-   writer; `python3 tools/model_roundtrip.py`: 1,626,015 of 1,626,016 words round-trip). Next: spike B (yāʾ
+   writer; `python3 tools/model_roundtrip.py`: all 1,626,016 words round-trip). Next: spike B (yāʾ
    al-iḍāfah, ṣilah, madd to parity), then its §10 decisions. The engine gaps (`build/engine_gaps.md`: idghām
    ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
