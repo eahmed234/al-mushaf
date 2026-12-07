@@ -766,14 +766,14 @@ listed:
   case: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
   ruwat:
     qalun:
-    - tashil
+    - tashil_idkhal
     warsh:
     - tashil
     - ibdal
     duri_abuamr:
-    - tashil
+    - tashil_idkhal
     susi:
-    - tashil
+    - tashil_idkhal
     hisham:
     - isqat_ula
     ibn_dhakwan:
@@ -787,8 +787,11 @@ listed:
   cite:
   - wafi 85
   - wafi 84
+  - wafi 89
   - idah 88
   - budur 284
+  note: Qālūn and Abū ʿAmr put the alif between the two (the idkhāl of wafi 89, which names no exception for this word; budur 284 names it here
+    with Abū Jaʿfar's); Hishām drops the first and reads the second with taḥqīq (wafi 85, budur 284). Thaw of 2026-12-07, usul_problems hamzatayn_aajami_idkhal
   anchor: all
   places:
   - '41:44:9'

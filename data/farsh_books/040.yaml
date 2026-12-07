@@ -176,6 +176,22 @@
     reading: بواو مفتوحة بدون همزة قبلها
     cite: idah 354
     book: idah
+# edited in data/farsh_edits/040.yaml: the wāw of وأن joined to Ḥafṣ's أَن for the readers whose 40:26:13 is empty (wafi 354, idah 354; data/spine/slots.yaml)
+- place: ['40:26:14']
+  words: أَن
+  where: here
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بحذف الهمز وفتح الواو
+    cite: wafi 354
+    book: wafi
+  - readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بزيادة همز مفتوح قبل الواو مع تسكين الواو
+    cite: wafi 354
+    book: wafi
+    base: true
 - place: ['40:26:15']
   words: يُظۡهِرَ
   where: here

@@ -15,6 +15,9 @@ wujuh:
 - id: naql
   ar: النقل
   en: naql of the hamzah's vowel to the sākin before it, the hamzah dropped
+- id: naql_alif
+  ar: النقل مع إبدال التنوين ألفا
+  en: naql, and the tanwīn turned into an alif in both states (Abū Jaʿfar's ردءا)
 - id: begin_wasl
   ar: البدء بهمزة الوصل
   en: begin with hamzat al-waṣl
@@ -438,13 +441,14 @@ listed:
     warsh:
     - naql
     ibn_wardan:
-    - naql
+    - naql_alif
     ibn_jammaz:
-    - naql
+    - naql_alif
   cite:
   - wafi 109
   - idah 119
-  why: naql to the dāl
+  why: naql to the dāl; Abū Jaʿfar, alone, turns the tanwīn into an alif in both states (idah 119 and its footnote; thaw of 2026-12-07, usul_problems
+    abu_jafar_rid_tanwin_alif)
   anchor: all
   places:
   - '28:34:9'

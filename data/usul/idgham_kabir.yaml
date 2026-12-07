@@ -2981,6 +2981,62 @@ listed:
   anchor: all
   places:
   - '12:11:6'
+- words:
+  - والصافات صفا
+  - فالزاجرات زجرا
+  - فالتاليات ذكرا
+  - والذاريات ذروا
+  case: mutaqāribayn (and mutajānisayn) across two words, the sixteen letters
+  ruwat:
+    khalaf_an_hamzah:
+    - idgham
+    khallad:
+    - idgham
+    ishaq:
+    - izhar
+    idris:
+    - izhar
+  cite:
+  - wafi 350
+  - idah 68
+  note: Ḥamzah merges the tāʾ into the next word's first letter, a full idghām with no rawm and with the madd lengthened (wafi 350); Khalaf al-ʿĀshir
+    reads them with iẓhār against his riwāyah from Ḥamzah (idah 68). The madd before the merged tāʾ is not modelled (as al-Sūsī's is not). Thaw
+    of 2026-12-07, usul_problems hamzah_idgham_saffat_dhariyat
+  anchor: all
+  places:
+  - '37:1:1'
+  - '37:1:2'
+  - '37:2:1'
+  - '37:2:2'
+  - '37:3:1'
+  - '37:3:2'
+  - '51:1:1'
+  - '51:1:2'
+- words:
+  - فالملقيات ذكرا
+  - فالمغيرات صبحا
+  case: mutaqāribayn (and mutajānisayn) across two words, the sixteen letters
+  ruwat:
+    khalaf_an_hamzah:
+    - izhar
+    khallad:
+    - idgham
+    - izhar
+    ishaq:
+    - izhar
+    idris:
+    - izhar
+  cite:
+  - wafi 350
+  - idah 68
+  note: Khallād has a khulf, idghām and iẓhār, in the book's order; Khalaf ʿan Ḥamzah iẓhār only (wafi 350); Khalaf al-ʿĀshir iẓhār in فالمغيرات
+    (idah 68) and, by his riwāyah from Ḥamzah, in فالملقيات (idah 68's footnote). Thaw of 2026-12-07, usul_problems hamzah_idgham_saffat_dhariyat
+  anchor: all
+  places:
+  - '77:5:1'
+  - '77:5:2'
+  - '100:3:1'
+  - '100:3:2'
 filled_notes:
 - Cases 5-9 are stated for al-Sūsī only; every other rāwī is empty because the rows do not speak of them (the rawm/ishmām, madd and mīm rules
   are his).

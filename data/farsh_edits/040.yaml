@@ -1,0 +1,16 @@
+# Hand corrections to the farsh of sūrah 40 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# وَأَن 40:26 for the readers without the hamzah of أو (wafi 354, idah 354, budur 279): data/spine/slots.yaml empties 40:26:13
+# for them and joins their wāw to the next word, so the wāw is 40:26:14's farsh; the text written at 40:26:13 was never read,
+# and the engine had read أَن alone (the wāw lost, and Warsh's mīm al-jamʿ of دينكم given its ṣilah before the hamzah of أن:
+# usul_problems silah_mim_hamza_next_word_farsh, thaw of 2026-12-07)
+- at: '40:26:14'
+  note: the wāw of وأن joined to Ḥafṣ's أَن for the readers whose 40:26:13 is empty (wafi 354, idah 354; data/spine/slots.yaml)
+  options:
+  - readers: nafi ibn_kathir abu_amr ibn_amir abu_jafar
+    reading: بحذف الهمز وفتح الواو
+    cite: wafi 354
+    text: وَأَن
+  - readers: rest
+    reading: بزيادة همز مفتوح قبل الواو مع تسكين الواو
+    cite: wafi 354

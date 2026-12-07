@@ -131,5 +131,81 @@ class Sweep(unittest.TestCase):
         self.assertEqual({r["kind"] for r in rows}, {"applied"})
 
 
+def rule(w, cat):
+    return next((r for r in w.rules if r.cat == cat), None)
+
+
+class UsulPass(unittest.TestCase):
+    """The uṣūl pass of 2026-12-07 (Eisa's thaw): data/usul_problems.yaml's entries fixed from their pages. Each test fails on
+    419c3f0 unless it says otherwise."""
+
+    def test_rid_abu_jafar(self):  # abu_jafar_rid_tanwin_alif, idah 119, wafi 109: the naql and an alif for the tanwīn
+        for r in ("ibn_wardan", "ibn_jammaz"):
+            t = word(r, "28:34:9").text
+            self.assertTrue(no_hamzah(t) and t.endswith("\u064e\u0627"), (r, t))
+        self.assertTrue(word("warsh", "28:34:9").text.endswith("\u0657\u0627"))  # Nāfiʿ keeps the tanwīn
+
+    def test_aajami(self):  # hamzatayn_aajami_idkhal, wafi 85, 89
+        for r in ("qalun", "duri_abuamr", "susi"):
+            self.assertEqual(rule(word(r, "41:44:9"), "hamzatayn_listed").chosen, "tashil_idkhal", r)
+        t = word("hisham", "41:44:9").text                               # Hishām drops the first hamzah
+        self.assertEqual(rule(word("hisham", "41:44:9"), "hamzatayn_listed").chosen, "isqat_ula")
+        self.assertTrue(t.startswith("\u0623\u064e") and sum(c in HAMZAH for c in t) == 1, t)
+
+    def test_ada_ula(self):  # naql_ada_ula_partial, wafi 107-108: the tanwīn merges into the lām; Qālūn's hamzah on the wāw
+        w = word("qalun", "53:50:4")
+        self.assertEqual(rule(w, "hamz_mufrad_listed").chosen, "hamz_sakina_for_waw")
+        self.assertIn("\u0624\u06e1", w.text)
+        for r in ("warsh", "duri_abuamr"):
+            t = word(r, "53:50:4").text
+            self.assertTrue(no_hamzah(t) and "\u0644\u0651" in t, (r, t))
+        t = word("warsh", "3:198:21").text  # after a tanwīn, an article inside its word takes no shaddah (passes on 419c3f0)
+        self.assertEqual(t.count("\u0651"), 1, t)
+
+    def test_luluu_56_23(self):  # ibdal_sakin_luluu_56_23_unplaced, wafi 102: Shuʿbah's first hamzah, every occurrence
+        t = word("shuba", "56:23:2").text
+        self.assertNotIn("\u0624", t)
+        self.assertEqual(rule(word("shuba", "56:23:2"), "ibdal_sakin_ayn").chosen, "ibdal")
+        self.assertIn("\u0624", word("hafs", "56:23:2").text)
+
+    def test_bazzi_silah_before_tashdid(self):  # madd_lazim_silah_bazzi_tashdid, wafi 225-226
+        self.assertTrue(word("bazzi", "80:10:2").text.endswith("\u06e5\u0653"))
+
+    def test_farsh_wa_an_40_26(self):  # silah_mim_hamza_next_word_farsh, wafi 52, 354: the farsh's وَأَن
+        self.assertTrue(word("duri_abuamr", "40:26:14").text.startswith("\u0648"))
+        self.assertFalse(word("hafs", "40:26:14").text.startswith("\u0648"))
+        self.assertIsNone(rule(word("warsh", "40:26:12"), "silah_mim_hamza"))
+        self.assertIsNotNone(rule(word("hafs", "40:26:12"), "silah_mim_hamza"))
+
+    def test_yaltakum(self):  # hamz_mufrad_yaltakum_added_hamzah, wafi 102-103, budur 302
+        for r in ("duri_abuamr", "ruways", "rawh"):
+            self.assertFalse(no_hamzah(word(r, "49:14:20").text), r)
+        t = word("susi", "49:14:20").text
+        self.assertTrue(no_hamzah(t) and "\u064e\u0627" in t, t)
+        self.assertTrue(no_hamzah(word("hafs", "49:14:20").text))
+
+    def test_ya_zaida_places(self):  # ya_zaida_places_not_applied, wafi 194-195
+        self.assertIn("\u06e6", word("qalun", "27:36:8").text)
+        for r in ("hisham", "rawh"):  # dropped; Rawḥ's at the stop only
+            self.assertNotIn("\u06e6", word(r, "27:36:8").text, r)
+        self.assertEqual(rule(word("qalun", "54:8:3"), "ya_zaida_listed").chosen, "kept_wasl")
+        self.assertIn("\u06e6", word("qalun", "54:8:3").text)
+        self.assertNotIn("\u06e6", word("hafs", "54:8:3").text)
+
+    def test_yasin_nun(self):  # idgham_saghir_yasin_nun_not_applied, wafi 136-137: the label on the opening
+        self.assertEqual(rule(word("warsh", "36:1:1"), "idgham_saghir_word").chosen, "idgham")
+        self.assertEqual(rule(word("qalun", "36:1:1"), "idgham_saghir_word").chosen, "izhar")
+        self.assertEqual(rule(word("shuba", "68:1:1"), "idgham_saghir_word").chosen, "idgham")
+
+    def test_akhadhtuha(self):  # idgham_saghir_akhadhtuha_unpinned, wafi 137
+        self.assertIn("\u062a\u0651", word("qalun", "22:48:9").text)
+        for r in ("hafs", "bazzi"):
+            self.assertNotIn("\u062a\u0651", word(r, "22:48:9").text, r)
+
+    def test_kalimatayn_after_farsh_hamzah(self):  # hamzatayn_kalimatayn_after_farsh_hamzah, wafi 95-96: passes on 419c3f0
+        self.assertNotIn("\u0625", word("qalun", "19:7:2").text)
+        self.assertIn("\u0625", word("hisham", "19:7:2").text)
+
+
 if __name__ == "__main__":
     unittest.main()

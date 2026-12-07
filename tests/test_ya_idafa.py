@@ -53,5 +53,29 @@ class Lalli(unittest.TestCase):
             self.assertFalse([r for r in w.rules if r.table == "ya_idafa"], (rawi, slot))
 
 
+class MaiyaShuara(unittest.TestCase):
+    """al-Shuʿarāʾ's two مَعِيَ (usul_problems ya_idafa_maiya_shuara_misplaced; wafi 192): 26:62 is Ḥafṣ's alone, 26:118 Warsh's
+    and Ḥafṣ's. The uṣūl pass of 2026-12-07; fails on 419c3f0."""
+
+    def test_the_two_places(self):
+        self.assertTrue(word("hafs", "26:62:4").text.endswith(YA_FATHA))
+        self.assertFalse(word("warsh", "26:62:4").text.endswith(YA_FATHA))
+        self.assertTrue(word("warsh", "26:118:7").text.endswith(YA_FATHA))
+        self.assertFalse(word("qalun", "26:118:7").text.endswith(YA_FATHA))
+
+
+class YaIbadi(unittest.TestCase):
+    """يَٰعِبَادِ لَا خَوۡفٌ 43:68 (usul_problems ya_idafa_ya_ibadi_no_letter; wafi 192, idah 164-169): the muṣḥaf has no yāʾ, so a
+    rāwī who keeps it, opened or sākin, gets the letter. Fails on 419c3f0."""
+
+    def test_the_letter(self):
+        self.assertTrue(word("shuba", "43:68:1").text.endswith(YA_FATHA))
+        for r in ("qalun", "susi", "ibn_wardan"):
+            t = word(r, "43:68:1").text
+            self.assertTrue(t.endswith("\u064a") and not t.endswith(YA_FATHA), (r, t))
+        for r in ("hafs", "bazzi", "rawh"):
+            self.assertTrue(word(r, "43:68:1").text.endswith("\u062f\u0650"), r)
+
+
 if __name__ == "__main__":
     unittest.main()

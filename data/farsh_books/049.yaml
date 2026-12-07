@@ -195,6 +195,22 @@
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
+# edited in data/farsh_edits/049.yaml: the added sākin hamzah, on a tatweel as KFGQPC's al-Dūrī writes it (wafi 102; budur 302 for Yaʿqūb)
+- place: ['49:14:20']
+  words: يَلِتۡكُم
+  where: here
+  options:
+  - readers: [duri_abuamr, susi, ruways, rawh]
+    khulf: []
+    reading: بزيادة همزة ساكنة بعد الياء
+    cite: wafi 102
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بغير همز
+    cite: wafi 102
+    book: wafi
+    base: true
 - place: ['49:18:10']
   words: تَعۡمَلُونَ
   where: here

@@ -363,6 +363,41 @@
     base: true
     from:
     - '049#9 wafi 225: بتخفيف التاء'
+'49:14:20':
+  hafs: يَلِتۡكُم
+  case: k2450
+  status: edited
+  groups:
+  - text: يَـٔۡلِتۡكُم
+    readers:
+    - duri_abuamr
+    - susi
+    - ruways
+    - rawh
+    from:
+    - '049#10 wafi 102: بزيادة همزة ساكنة بعد الياء'
+    note: the added sākin hamzah, on a tatweel as KFGQPC's al-Dūrī writes it (wafi 102; budur 302 for Yaʿqūb)
+  - text: يَلِتۡكُم
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - hisham
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ishaq
+    - idris
+    base: true
+    from:
+    - '049#10 wafi 102: بغير همز'
 '49:18:10':
   hafs: تَعۡمَلُونَ
   case: k2056
@@ -373,7 +408,7 @@
     - bazzi
     - qunbul
     from:
-    - '049#10 wafi 363: بياء الغيب'
+    - '049#11 wafi 363: بياء الغيب'
     note: text of k027 (same word, same readings); Yāʾ in place of the tāʾ.
   - text: تَعۡمَلُونَ
     readers:
@@ -397,5 +432,5 @@
     - idris
     base: true
     from:
-    - '049#10 wafi 363: بتاء الخطاب'
+    - '049#11 wafi 363: بتاء الخطاب'
     note: text of k027 (same word, same readings)

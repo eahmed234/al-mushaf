@@ -53,11 +53,13 @@ CONDITION = re.compile(r"\b(?:second|third|last|only in|not in|when |with the ar
 #   surahs / ayat: restrict to these; nth: keep the nth match; flag: a question for Eisa
 #   also: more forms of the entry's word, from the page
 #   prefix / not_prefix: the Ḥafṣ word starts / doesn't start with it; jarr: its last letter has a
-#   kasrah; ayah_end: the āyah's last word; slots: these word ids
+#   kasrah; ayah_end: the āyah's last word; slots: these word ids; also_slots: these word ids added to the matches
+#   (a spelling the skeleton fold does not reach)
 OK = {"ok": True}
 PINS: dict[tuple[str, str], dict] = {
     # notes that explain the rule, not where it holds
     ("idgham_saghir", "وَالصَّتَفْتِ صَفًا"): OK, ("idgham_saghir", "أو يغلب فسوف"): OK,
+    ("idgham_kabir", "والصافات صفا"): OK,  # Ḥamzah's four (wafi 350; thaw of 2026-12-07)
     ("idgham_saghir", "ومن لم يتب فأولئك"): OK, ("idgham_saghir", "واصبر لحكم ربك"): OK,
     ("imala", "الأبرار"): OK,
     ("imala", "لدى الحناجر"): OK,  # wafi 142-143: the five words by name, wherever they occur
@@ -94,7 +96,15 @@ PINS: dict[tuple[str, str], dict] = {
     ("ya_zaida", "مـٔاب"): {"slots": ["13:36:25"]},  # idah 176 «[٣٦]», budur 171 (the other مآب carry a tanwīn or the article)  # budur 167 (the muṣḥaf writes مُّزۡجَىٰةٖ, which the skeleton of «مزجاة» misses)
     ("badal", "الآن جنت بالحق"): {"slots": ["2:71:18", "12:51:20"]},
     # wafi 145: خطايا, تقاة in their muṣḥaf spellings (خَطَٰيَٰكُمۡ 2:58, تُقَىٰةٗ 3:28), which the entries' words miss (round 2)
-    ("imala", "رؤياى"): {"also": ["خطيكم"]},
+    # wafi 144 (خطايا however it comes) and 145 (أنسانيه, al-Kahf): al-Kisāʾī alone; their muṣḥaf spellings خَطَٰيَٰنَا 20:73, 26:51,
+    # خَطَٰيَٰهُم 29:12 and أَنسَىٰنِيهُ 18:63, by slot (the skeleton خطين is also خَٰطِـِٔينَ's; thaw of 2026-12-07,
+    # usul_problems imala_kisai_alone_unanchored)
+    ("imala", "رؤياى"): {"also": ["خطيكم"], "also_slots": ["18:63:11", "20:73:6", "26:51:7", "29:12:14"]},
+    # thaw of 2026-12-07, usul_problems imala_ya_alif_spelling: dhawāt al-yāʾ written with an alif, by slot (the skeleton of
+    # اجتباه also takes ٱجۡتَبَىٰهُ 16:121, which the detector already reads)
+    ("imala", "اجتباه"): {"slots": ["20:122:2", "68:50:1", "22:4:5", "23:37:7", "45:24:8"]},
+    ("imala", "سيماهم"): {"slots": ["48:29:19"]},  # the one written with its alif (budur 298)
+    ("imala", "عقباها"): {"slots": ["91:15:3"]},
     ("imala", "هداي"): {"slots": ["2:38:11", "6:162:5", "12:5:5", "12:23:19", "20:123:14"]},  # wafi 145's five, by name (round 2)
     # wafi 86: آمنتم in al-Aʿrāf, Ṭāhā, al-Shuʿarāʾ (the entry had matched أَمِنتُمۡ, another word); Qunbul's wāw in al-Aʿrāf
     # (in waṣl, after فرعون) and his single hamzah in Ṭāhā (round 2)
@@ -113,6 +123,9 @@ PINS: dict[tuple[str, str], dict] = {
     # wafi 147: «ونأى بجانبه فى الإسراء وفصلت … وشعبة فى الإسراء» (17:83, 41:51); the entry was placed nowhere
     ("imala", "ونأى"): {"slots": ["17:83:6", "41:51:6"]},
     ("ibdal_sakin", "تسؤ"): {"also": ["تسؤهم", "تسؤكم"]},
+    # wafi 102: Shuʿbah's لؤلؤ wherever it comes; ٱللُّؤۡلُوِٕ 56:23 writes its second hamzah below a wāw, so the skeleton is لءلو (thaw
+    # of 2026-12-07, usul_problems ibdal_sakin_luluu_56_23_unplaced)
+    ("ibdal_sakin", "لؤلؤ"): {"also": ["اللؤلو"]},
     # yāʾāt al-zawāʾid (guard 4, 2026-12-02: the KFGQPC check now sees the small yāʾ). wafi 194: ahl samā's الداع is
     # «مهطعين إلى الداع بالقمر» (54:8), not al-Baqarah's, which is the دعان entry's (wafi 196: Warsh and Abū ʿAmr; «وليسا لقالون»);
     # wafi 195's verse «قد هدان» under Abū ʿAmr's code (6:80); wafi 196: «واخشون ولا تشتروا بالمائدة» (5:44), not 5:3 or 2:150
@@ -131,8 +144,9 @@ PINS: dict[tuple[str, str], dict] = {
     # al-Dūrī, al-Sūsī, Shuʿbah print the idghām; batch 2)
     # the pronoun's tāʾ after a sākin dhāl only (wafi 137, idah 131-132): not the feminine أَخَذَتۡ / ٱتَّخَذَتۡ, whose dhāl is moving
     ("idgham_saghir", "أَخَذْتُ"): {"slots": ["2:51:7", "2:80:9", "2:92:6", "3:81:22", "8:68:8", "11:92:8", "13:16:9", "13:32:10",
-                                              "18:77:22", "22:44:8", "23:110:1", "25:27:8", "26:29:3", "29:25:3", "35:26:2", "40:5:18",
-                                              "45:35:3"]},
+                                              "18:77:22", "22:44:8", "22:48:9", "23:110:1", "25:27:8", "26:29:3", "29:25:3", "35:26:2",
+                                              "40:5:18", "45:35:3"]},  # (22:48:9 أَخَذۡتُهَا: thaw of 2026-12-07, usul_problems
+                                              # idgham_saghir_akhadhtuha_unpinned)
     # (2026-12-02, usul_problems: the pronoun's tāʾ after a sākin dhāl only, not the feminine أَخَذَتۡ / ٱتَّخَذَتۡ, whose dhāl
     # moves: its 17 places, the two with a pronoun included; pinned, as the word's letters can't tell the tāʾ apart)
     # batch 2 audit: listed entries the anchor could not place, so the engine applied them nowhere. wafi 83: Warsh's wāw in سوءات
@@ -197,8 +211,11 @@ PINS: dict[tuple[str, str], dict] = {
     ("ya_idafa", "لعلي"): {"slots": ["12:46:17", "20:10:10", "23:100:1", "28:29:18", "28:38:19", "40:36:7"]},
     ("ya_idafa", "بيتي (نوح)"): {"slots": ["71:28:7"]},
     ("ya_idafa", "شركائي"): {"slots": ["41:47:22", "19:5:5"]},
-    ("ya_idafa", "ولي نعجة"): {"slots": ["38:23:8", "14:22:15", "38:69:3", "18:67:5", "18:72:7", "18:75:8", "21:24:12", "28:34:8"]},
-    ("ya_idafa", "ومن معي من المؤمنين"): {"slots": ["26:118:7", "26:62:4"]},
+    # wafi 192: إن معي ربي سيهدين 26:62 is one of Ḥafṣ's eight, the first of al-Shuʿarāʾ; ونجني ومن معي 26:118 the second, opened by
+    # Ḥafṣ and Warsh (thaw of 2026-12-07, usul_problems ya_idafa_maiya_shuara_misplaced)
+    ("ya_idafa", "ولي نعجة"): {"slots": ["38:23:8", "14:22:15", "38:69:3", "18:67:5", "18:72:7", "18:75:8", "21:24:12", "28:34:8",
+                                         "26:62:4"]},
+    ("ya_idafa", "ومن معي من المؤمنين"): {"slots": ["26:118:7"]},
     ("ya_idafa", "يا عبادي الذين آمنوا"): {"slots": ["29:56:1", "39:53:2"]},
     # idah 162, wafi 356: Fuṣṣilat 50: the yāʾ is on 41:50:19, not on 41:50:18, which ya_idafa_places kept as the run's
     # first yāʾ-final word (usul_problems ya_idafa_fussilat_rabbi_on_ila)
@@ -262,7 +279,8 @@ RESOLVING = {"prefix", "not_prefix", "jarr", "ayah_end", "slots", "nth", "surahs
 PINS_SECOND = {("imala", "أحيا"): {"not_prefix": "و",
                                    # (round 2: the forms with a pronoun, which the entry's bare word misses; wafi 144: al-Kisāʾī
                                    # alone where أحيا is not after a wāw)
-                                   "also": ["فأحيكم", "أحيهم", "أحياها", "فأحيا"]},
+                                   # (أَحۡيَاكُمۡ 22:66, written with its alif: thaw of 2026-12-07, usul_problems imala_ya_alif_spelling)
+                                   "also": ["فأحيكم", "أحيهم", "أحياها", "فأحيا", "أحيكم"]},
                 # wafi 145: al-Dūrī's «رؤياك، مثواى، محياى، مشكاة، هداى»: رؤياك 12:5, «أحسن مثواى» 12:23, ومحياي 6:162 of its places (the
                 # bare مثوى is Ḥamzah's and al-Kisāʾī's, not this entry's; مشكاة 24:35 and هداى 2:38, 20:123 stay unplaced; thaw of 2026-12-05, third)
                 ("imala", "رؤياك"): {"ayat": [[12, 5], [12, 23], [6, 162], [24, 35], [2, 38], [20, 123]]}}
@@ -525,7 +543,8 @@ def resolve(table: str, x: dict, second: bool = False) -> dict:
     found = [w for w, ms in hits.items() if ms and w not in also]
     hits_all = hits
     hits = {w: ms for w, ms in hits.items() if w not in also}
-    cands = sorted({p for ms in hits_all.values() for m in ms for p in m}, key=_key)
+    # (also_slots: places of the entry's words in a spelling whose skeleton is another word's too, خَطَٰيَٰنَا = خَٰطِـِٔينَ)
+    cands = sorted({p for ms in hits_all.values() for m in ms for p in m} | set(pin.get("also_slots") or []), key=_key)
     if pin.get("flag"):
         flags.append(pin["flag"])
     elif not pin.get("ok") and not RESOLVING & set(pin):

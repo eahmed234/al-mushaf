@@ -667,6 +667,113 @@ cases:
       - kasr
       cite:
       - wafi 215
+- case: 'the hamzat waṣl opens with kasr (its third letter has no ḍamm) after a sākin a reading writes sākin, the hamzat waṣl being that reading''s
+    own (أن اسر, Ṭāhā and al-Shuʿarāʾ, for Nāfiʿ, Ibn Kathīr and Abū Jaʿfar, wafi 292; Abū Jaʿfar''s من اجل 5:32, idah 239): kasr for all'
+  ruwat:
+    qalun:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    warsh:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    bazzi:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    qunbul:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    duri_abuamr:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    susi:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    hisham:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    ibn_dhakwan:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    shuba:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    hafs:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    khalaf_an_hamzah:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    khallad:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    abul_harith:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    duri_kisai:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    ibn_wardan:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+      - idah 239
+    ibn_jammaz:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+      - idah 239
+    ruways:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    rawh:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    ishaq:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+    idris:
+      wujuh:
+      - kasr
+      cite:
+      - wafi 292
+  note: 'wafi 292: the nūn of أن with kasr in waṣl, for the two sākins, where the reading makes the next word''s hamzah a hamzat waṣl (Ḥafṣ''s
+    text, with a hamzat qaṭʿ there, writes the nūn sākin). Every rāwī whose text meets it reads kasr. Thaw of 2026-12-07, usul_problems iltiqa_sakinayn_before_farsh_wasl'
 listed:
 - words:
   - برحمة ادخلوا

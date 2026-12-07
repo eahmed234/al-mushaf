@@ -463,6 +463,7 @@ listed:
   - الداع
   - دعوة الداع
   - أُجِيبُ دَعْوَةَ الدَّاع
+  - مهطعين إلى الداع
   case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
   ruwat:
     qalun:
@@ -490,6 +491,8 @@ listed:
   - idah 179
   - idah 181
   - idah 174
+  note: wafi 194 names it «مهطعين إلى الداع» (al-Qamar); with only the phrases with دعوة, the place's own context (إلى before it) had kept 54:8
+    from being read (thaw of 2026-12-07, usul_problems ya_zaida_places_not_applied)
   anchor: all
   places:
   - '54:8:3'

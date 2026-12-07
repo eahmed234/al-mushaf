@@ -451,13 +451,17 @@ class Mushaf:
         yāʾ: _occs); no badal on the alif after a second hamzah the choice turns into an alif (جَآءَ ءَالَ 15:61, 54:41): the two
         alifs meet, and dropping one makes it qaṣr, keeping both with a third ishbāʿ, «فعلى الوجه الأول … يتعين القصر : وعلى الوجه
         الثانى يتعين الإشباع» (wafi 94); the badal's three lengths are the tas-hīl's only. Thaw of 2026-12-05, third:
-        usul_problems munfasil_on_opened_ya_idafa, jaa_al_badal_free_of_ibdal."""
+        usul_problems munfasil_on_opened_ya_idafa, jaa_al_badal_free_of_ibdal. No idghām kabīr from a word whose yāʾ zāʾidah the
+        choice keeps in waṣl (يَهۡدِيَنِۦ رَبِّي 18:24, al-Sūsī: the yāʾ stands between the two letters; budur 192's list of his
+        merges in that rubʿ leaves it out; thaw of 2026-12-07, usul_problems idgham_kabir_ya_zaida_between)."""
         opened = {o.word for o in occs if o.cat in YA_IDAFA and ch.get(o.key or o.cat) == "opened"}
         ibdal = {o.nxt for o in occs if o.cat.startswith("hamzatayn_kal_") and o.nxt
                  and str(ch.get(o.key or o.cat, "")).startswith("ibdal_thaniya")}
-        if not opened and not ibdal:
+        zaida = {o.word for o in occs if o.cat == "ya_zaida_listed" and o.nxt and ch.get(o.key or o.cat) in ("kept_wasl", "kept_both")}
+        if not opened and not ibdal and not zaida:
             return occs
-        return [o for o in occs if not (o.cat == "munfasil" and o.word in opened) and not (o.cat == "badal" and o.word in ibdal)]
+        return [o for o in occs if not (o.cat == "munfasil" and o.word in opened) and not (o.cat == "badal" and o.word in ibdal)
+                and not (o.cat == "idgham_kabir" and o.word in zaida)]
 
     @staticmethod
     def _listed_occs(ws, stop) -> list[Occ]:

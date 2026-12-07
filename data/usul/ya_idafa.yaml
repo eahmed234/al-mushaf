@@ -2127,6 +2127,7 @@ listed:
   - 18:72:7
   - 18:75:8
   - '21:24:12'
+  - 26:62:4
   - '28:34:8'
   - '38:23:8'
   - 38:69:3
@@ -2142,7 +2143,6 @@ listed:
   - wafi 192
   anchor: all
   places:
-  - 26:62:4
   - 26:118:7
 - words:
   - لي فاعتزلون
@@ -2163,8 +2163,40 @@ listed:
   - يَعِبَادِ لَا خَوْفٌ عَلَيْكُمْ
   case: yāʾ al-iḍāfah not before a hamzah (the thirty)
   ruwat:
+    qalun:
+    - sukun
+    warsh:
+    - sukun
+    bazzi:
+    - dropped
+    qunbul:
+    - dropped
+    duri_abuamr:
+    - sukun
+    susi:
+    - sukun
+    hisham:
+    - sukun
+    ibn_dhakwan:
+    - sukun
     shuba:
     - opened
+    hafs:
+    - dropped
+    khalaf_an_hamzah:
+    - dropped
+    khallad:
+    - dropped
+    abul_harith:
+    - dropped
+    duri_kisai:
+    - dropped
+    ibn_wardan:
+    - sukun
+    ibn_jammaz:
+    - sukun
+    ruways:
+    - sukun
     rawh:
     - dropped
     ishaq:
@@ -2174,10 +2206,13 @@ listed:
   cite:
   - wafi 192
   - idah 164
+  - idah 167
   - idah 168
   - idah 169
-  note: Shuʿbah opens it in waṣl only; Rawḥ drops the yāʾ in both states; Ruways keeps it with sukūn in both states; Khalaf al-ʿĀshir drops it
-    in both states
+  note: 'Shuʿbah opens it in waṣl only (sākin at a stop); Ḥafṣ, Ḥamzah, al-Kisāʾī and Ibn Kathīr drop the yāʾ in both states; Nāfiʿ, Abū ʿAmr
+    and Ibn ʿĀmir keep it sākin in both (wafi 192). Rawḥ drops it in both states, Ruways keeps it sākin in both (idah 164, 168); Abū Jaʿfar reads
+    every yāʾ al-iḍāfah as Qālūn (idah 167); Khalaf al-ʿĀshir drops it in both states (idah 169). Ḥafṣ''s text has no yāʾ: the readers who keep
+    it read a full yāʾ after the dāl (thaw of 2026-12-07, usul_problems ya_idafa_ya_ibadi_no_letter)'
   anchor: some
   unanchored:
   - يَنعِبَادِ لَا خَوْفٌ عَلَيْكُمْ

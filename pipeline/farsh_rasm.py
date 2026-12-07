@@ -60,6 +60,8 @@ RASM = {
     "39:64:4": "Ibn ʿĀmir's تأمرونني with two nūns (wafi 354)",
     "40:21:16": "Ibn ʿĀmir's منكم, kāf for hāʾ (wafi 354)",
     "40:26:13": "وأن, the wāw without the alif before it (wafi 354; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
+    # (their 40:26:13 is empty, data/spine/slots.yaml: the wāw is read on 40:26:14, data/farsh_edits/040.yaml, thaw of 2026-12-07)
+    "40:26:14": "وأن, the wāw joined to أن (wafi 354; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī print one word)",
     "42:30:5": "بما without the fāʾ (wafi 356; KFGQPC Qālūn, Warsh)",
     "43:71:9": "تشتهي without the second hāʾ (wafi 358; KFGQPC Shuʿbah, Bazzī, Qunbul, Dūrī, Sūsī)",
     "46:15:4": "حسنا without the hamzah's alif (wafi 360; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",

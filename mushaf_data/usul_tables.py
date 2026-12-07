@@ -37,6 +37,9 @@ CASE = {"silah_ha": 1, "tarqiq_ra": 1}  # Ibn Kathīr's ṣilah after a sākin; 
 # case, the same rule as the article's (wafi 103); without it the engine read it as Ḥafṣ
 # ha_mim_jam's cases 0, 1, 4, 5 and 3 (its case 2, the mīm after a kāf or tāʾ, reads ḍamm for everyone: no text differs)
 ENGINE_ONLY = {"madd_lazim_haraka": ("madd_lazim", 3), "imala_fawatih_ra": ("imala", "imala_fawatih_ra:"), "imala_ras_ay_ha": ("imala", "imala_ras_ay_ha:"), "imala_adra": ("imala", "imala_adra:"),
+               "iltiqa_sakinayn_kasr": ("iltiqa_sakinayn", "the hamzat waṣl opens with kasr"),
+               **{c: ("imala", c + ":") for c in ("imala_fawatih_ta", "imala_fawatih_ya_yasin", "imala_fawatih_ya_maryam",
+                                                  "imala_fawatih_ha_maryam", "imala_fawatih_ha_taha", "imala_fawatih_ha_mim")},
                "silah_ha_mutaharrik": ("silah_ha", 0), "hamzatayn_wasl": ("hamzatayn", "hamzat al-waṣl of the article"),
                "imala_raa": ("imala", "رأى before a moving"), "imala_raa_sakin": ("imala", "رأى before a sākin"),
                "imala_raa_pronoun": ("imala", "رأى with an attached pronoun"),
@@ -202,7 +205,11 @@ def _ya_places() -> dict[str, list[str]]:
             # (the run rule, a place whose previous word is a place is a phrase's neighbour, goes: pipeline.anchor has stored the
             # yāʾ words alone since 2026-12-02, and the one pair it keeps side by side is two yāʾāt, عِبَادِيٓ أَنِّيٓ 15:49:2-3,
             # wafi 305; usul_problems ya_idafa_hijr_anni_unplaced, Eisa's thaw 2026-12-03)
-            if re.search("[\u064a\u0649][^\u0621-\u064a]*$", words().get(p, "")) \
+            # (or a word whose yāʾ Ḥafṣ drops, يَٰعِبَادِ 43:68, ending in its kasrah, where the entry has readers who drop it: the
+            # others' yāʾ is written by the transform; thaw of 2026-12-07, usul_problems ya_idafa_ya_ibadi_no_letter)
+            dropped = any("dropped" in (v or []) for v in (e.get("ruwat") or {}).values())
+            if (re.search("[\u064a\u0649][^\u0621-\u064a]*$", words().get(p, "")) or
+                    (dropped and re.search("\u0650[^\u0621-\u064a]*$", words().get(p, "")))) \
                     and cat not in out.setdefault(p, []):
                 out[p].append(cat)
     return out
@@ -212,12 +219,19 @@ def _ya_places() -> dict[str, list[str]]:
 def _saghir_word_places() -> set[str]:
     """The slots of idgham_saghir's named one-word entries (wafi 136-137, idah 130-133: أخذتم، اتخذتم، لبثت، أورثتموها، عذت،
     فنبذتها): a letter merging into the tāʾ of the same word. Only these are an engine category so far; the idghām across two
-    words is not modelled (STATUS)."""
+    words is not modelled (STATUS). Of a named pair whose first word is an opening (يس والقرآن، ن والقلم: wafi 136-137, idah
+    133-134), the opening is a place too: the nūn of the letter's name merges into the next word's wāw, which the muṣḥaf leaves
+    unmarked as it does in طسم (KFGQPC's Shuʿbah يٜسٓ وَٱلۡقُرۡءَانِ), so the rule is a label on the word (thaw of 2026-12-07,
+    usul_problems idgham_saghir_yasin_nun_not_applied)."""
+    from .spine import words
+    w = words()
     named = next(str(c["case"]) for c in tables()["idgham_saghir"]["cases"] if str(c["case"]).startswith("named words"))
     out = set()
     for e in tables()["idgham_saghir"].get("listed") or []:
-        if e.get("case") == named and all(" " not in str(w) for w in e.get("words") or []):
+        if e.get("case") == named and all(" " not in str(x) for x in e.get("words") or []):
             out |= set(e.get("places") or [])
+        elif e.get("case") == named:
+            out |= {p for p in e.get("places") or [] if p.endswith(":1:1") and not re.search("[\u064e-\u0652]", w.get(p, ""))}
     return out
 
 
@@ -272,6 +286,12 @@ def _ya_zaida_places() -> set[str]:
         for p in e.get("places") or []:
             h = re.sub("[\u06d6-\u06db]", "", w.get(p, ""))
             t = plain(h)
+            if re.search("\u0650\u06e6\u064e?$", h):
+                # a zāʾidah Ḥafṣ keeps, written small (ءَاتَىٰنِۦَ 27:36, wafi 195): the anchored word is the entry's (the skeleton has
+                # placed it; its letters, with Ḥafṣ's hamzah, are not the book's spelling; thaw of 2026-12-07, usul_problems
+                # ya_zaida_places_not_applied)
+                out.add(p)
+                continue
             if t not in toks or len(t) < 3 or not re.search("\u0650$", h) or re.search("\u064a\u0650?$", h):
                 # (len: a phrase's particle, وَمَنِ of «ومن اتبعن», is not the word with the yāʾ)
                 continue

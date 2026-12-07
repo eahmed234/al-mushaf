@@ -46,5 +46,33 @@ class NearLetters(unittest.TestCase):
         self.assertTrue(rule(word("susi", "2:255:27"), "idgham_kabir").case.startswith("mithlayn"))  # يَعۡلَمُ مَا
 
 
+class YaZaidaBetween(unittest.TestCase):
+    """A yāʾ zāʾidah kept in waṣl stands between the two letters (usul_problems idgham_kabir_ya_zaida_between; wafi 194):
+    al-Sūsī does not merge 18:24:12 يَهۡدِيَنِۦ. The uṣūl pass of 2026-12-07; fails on 419c3f0."""
+
+    def test_kept_yaa(self):
+        for r in ("susi", "duri_abuamr"):
+            w = word(r, "18:24:12")
+            self.assertIsNone(rule(w, "idgham_kabir"), r)
+            self.assertTrue(w.text.endswith("\u06e6"), (r, w.text))
+
+
+class HamzahSaffat(unittest.TestCase):
+    """Ḥamzah's idghām of the tāʾ (usul_problems hamzah_idgham_saffat_dhariyat; wafi 350, idah 68): والصافات صفا and its three
+    fellows for both his ruwāt; فالملقيات ذكرا and فالمغيرات صبحا Khallād's khulf. Khalaf al-ʿĀshir shows all. Fails on 419c3f0."""
+
+    def test_the_four(self):
+        for s in ("37:1:1", "37:2:1", "37:3:1", "51:1:1"):
+            for r in ("khalaf_an_hamzah", "khallad"):
+                self.assertEqual(rule(word(r, s), "idgham_kabir").chosen, "idgham", (r, s))
+            self.assertEqual(rule(word("ishaq", s), "idgham_kabir").chosen, "izhar", s)
+        self.assertTrue(word("khallad", "37:1:2").text.startswith("\u0635\u0651"))
+
+    def test_khallad_khulf(self):
+        for s in ("77:5:1", "100:3:1"):
+            self.assertEqual(list(rule(word("khallad", s), "idgham_kabir").wujuh), ["idgham", "izhar"], s)
+            self.assertEqual(list(rule(word("khalaf_an_hamzah", s), "idgham_kabir").wujuh), ["izhar"], s)
+
+
 if __name__ == "__main__":
     unittest.main()

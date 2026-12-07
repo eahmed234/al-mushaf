@@ -2350,6 +2350,675 @@ cases:
       cite:
       - idah 40
       via: asl
+- case: 'imala_fawatih_ta: the alif of the ṭāʾ''s name in the openings طه، طسم (al-Shuʿarāʾ, al-Qaṣaṣ) and طس (al-Naml)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    susi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 284-285: Shuʿbah, Ḥamzah and al-Kisāʾī; the rest fatḥ (wafi 285: whoever is not named opens). Abū Jaʿfar opens the whole chapter
+    (idah 144); Yaʿqūb tilts nothing but the words named for him (idah 144); Khalaf al-ʿĀshir as his aṣl, Ḥamzah (idah 141). usul_problems imala_fawatih_letters'
+- case: 'imala_fawatih_ya_yasin: the alif of the yāʾ''s name in the opening يس'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    susi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - imala
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 285: Shuʿbah, Ḥamzah and al-Kisāʾī; idah 144: Rawḥ too, against his aṣl. usul_problems imala_fawatih_letters'
+- case: 'imala_fawatih_ya_maryam: the alif of the yāʾ''s name in كهيعص (Maryam)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    susi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    hisham:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 285: Ibn ʿĀmir, Shuʿbah, Ḥamzah and al-Kisāʾī; al-Sūsī''s khulf is off the ṭarīq (fatḥ only); Nāfiʿ''s taqlīl is Warsh''s alone
+    on the ṭuruq (Qālūn fatḥ). usul_problems imala_fawatih_letters'
+- case: 'imala_fawatih_ha_maryam: the alif of the hāʾ''s name in كهيعص (Maryam)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    susi:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khallad:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - fath
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - fath
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 285: Shuʿbah, al-Kisāʾī and Abū ʿAmr; Warsh''s taqlīl (Qālūn''s off the ṭuruq); Ḥamzah is not named (fatḥ), so Khalaf al-ʿĀshir,
+    as his aṣl, opens too. usul_problems imala_fawatih_letters'
+- case: 'imala_fawatih_ha_taha: the alif of the hāʾ''s name in طه'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    susi:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 285: Warsh, Abū ʿAmr, Ḥamzah, al-Kisāʾī and Shuʿbah; Warsh''s one imālah kubrā. usul_problems imala_fawatih_letters'
+- case: 'imala_fawatih_ha_mim: the alif of the ḥāʾ''s name in حم (the seven sūrahs 40-46)'
+  ruwat:
+    qalun:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    warsh:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    bazzi:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    qunbul:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    duri_abuamr:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    susi:
+      wujuh:
+      - taqlil
+      cite:
+      - wafi 285
+    hisham:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    ibn_dhakwan:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    shuba:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    hafs:
+      wujuh:
+      - fath
+      cite:
+      - wafi 285
+    khalaf_an_hamzah:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    khallad:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    abul_harith:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    duri_kisai:
+      wujuh:
+      - imala
+      cite:
+      - wafi 284
+      - wafi 285
+    ibn_wardan:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ibn_jammaz:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ruways:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    rawh:
+      wujuh:
+      - fath
+      cite:
+      - idah 144
+    ishaq:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+    idris:
+      wujuh:
+      - imala
+      cite:
+      - idah 141
+      via: asl
+  note: 'wafi 285: Ibn Dhakwān, Shuʿbah, Ḥamzah and al-Kisāʾī; Warsh and Abū ʿAmr taqlīl. usul_problems imala_fawatih_letters'
 listed:
 - words:
   - رؤياك
@@ -4044,12 +4713,19 @@ listed:
     duri_kisai:
     - imala
     warsh:
-    - fath
     - taqlil
-  note: 'when joined with wāw; with fāʾ, thumma or bare: al-Kisāʾī only'
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+  note: 'when joined with wāw; with fāʾ, thumma or bare: al-Kisāʾī only. Its one place, وَأَحۡيَا 53:44, ends an āyah of al-Najm: Warsh''s taqlīl
+    without fatḥ and Abū ʿAmr''s taqlīl, as every verse end there (wafi 148-149; budur 309 names وأحيا among al-Najm''s fawāṣil; thaw of 2026-12-07,
+    usul_problems imala_listed_ahya_ras_ay)'
   cite:
   - wafi 144
   - wafi 148
+  - wafi 149
+  - budur 309
   anchor: all
   places:
   - '53:44:4'
@@ -4076,6 +4752,7 @@ listed:
   - '5:32:23'
   - '5:32:25'
   - 16:65:6
+  - 22:66:3
   - 29:63:8
   - '41:39:15'
   - '45:5:11'
@@ -4129,8 +4806,12 @@ listed:
   - 12:100:12
   - '14:36:12'
   - 17:60:10
+  - 18:63:11
   - '19:31:6'
+  - 20:73:6
+  - '26:51:7'
   - '29:12:9'
+  - '29:12:14'
   - 37:105:3
   - '45:21:13'
   - '48:27:5'
@@ -5009,6 +5690,110 @@ listed:
   anchor: all
   places:
   - 12:88:12
+- words:
+  - اجتباه
+  - فاجتباه
+  - تولاه
+  - ونحيا
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  ruwat:
+    khalaf_an_hamzah:
+    - imala
+    khallad:
+    - imala
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ishaq:
+    - imala
+    idris:
+    - imala
+    warsh:
+    - fath
+    - taqlil
+  note: 'dhawāt al-yāʾ written with an alif or its dagger before a pronoun or at the end (ٱجۡتَبَٰهُ 20:122, فَٱجۡتَبَٰهُ 68:50, تَوَلَّاهُ 22:4,
+    وَنَحۡيَا 23:37 and 45:24), which the detector of the final alif maqṣūrah misses: the aṣḥāb imālah, Warsh taqlīl with a khulf (al-Budūr at
+    each place). Thaw of 2026-12-07, usul_problems imala_ya_alif_spelling'
+  cite:
+  - wafi 140
+  - wafi 144
+  - wafi 148
+  - budur 209
+  - budur 214
+  - budur 294
+  - budur 326
+  anchor: all
+  places:
+  - 20:122:2
+  - '22:4:5'
+  - '23:37:7'
+  - '45:24:8'
+  - '68:50:1'
+- words:
+  - سيماهم
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  ruwat:
+    khalaf_an_hamzah:
+    - imala
+    khallad:
+    - imala
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ishaq:
+    - imala
+    idris:
+    - imala
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+    warsh:
+    - fath
+    - taqlil
+  note: 'سِيمَاهُمۡ 48:29, the fiʿlā of wafi 140''s examples written with a full alif: the aṣḥāb imālah, Abū ʿAmr taqlīl, Warsh taqlīl with a
+    khulf (budur 298). Thaw of 2026-12-07, usul_problems imala_ya_alif_spelling'
+  cite:
+  - wafi 140
+  - wafi 149
+  - budur 298
+  anchor: all
+  places:
+  - '48:29:19'
+- words:
+  - عقباها
+  case: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  ruwat:
+    khalaf_an_hamzah:
+    - imala
+    khallad:
+    - imala
+    abul_harith:
+    - imala
+    duri_kisai:
+    - imala
+    ishaq:
+    - imala
+    idris:
+    - imala
+    duri_abuamr:
+    - taqlil
+    susi:
+    - taqlil
+    warsh:
+    - fath
+    - taqlil
+  note: 'عُقۡبَٰهَا 91:15, the last of al-Shams''s fawāṣil (its alif a dagger before ها): al-Kisāʾī, Ḥamzah and Khalaf imālah, Abū ʿAmr taqlīl,
+    Warsh fatḥ and taqlīl as with every ها of these fawāṣil (budur 344). Thaw of 2026-12-07, usul_problems imala_ya_alif_spelling'
+  cite:
+  - wafi 148
+  - wafi 149
+  - budur 344
+  anchor: all
+  places:
+  - '91:15:3'
 filled_notes:
 - 'Words excluded from a rule by the book with no reading of their own in the rows: الحياة مناة (wafi 140), همساً ضنكا نسفاً علماً ظلماً عزماً
   (wafi 146), أجاءها أزاغ (wafi 150), تراءت الفئتان (wafi 147), ونمارق الحواريين تمار (wafi 151).'

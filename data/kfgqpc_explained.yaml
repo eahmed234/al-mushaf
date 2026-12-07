@@ -343,10 +343,11 @@
 - id: kfgqpc_muqattaat
   reason: 'KFGQPC''s Warsh and Qālūn print the separate letters (الٓمٓ, الٓمٓصٓ) with the vowels and the shaddah of their names; the spine writes them bare; same reading. Batch
     18-114: the same print convention at the openings Qālūn reads with fatḥ (wafi 284-285: Nāfiʿ''s taqlīl in كهيعص is Warsh''s alone on the ṭarīq) and Warsh''s openings with no imālah
-    of his (طسم، طس، الم، ص، عسق، ق); Qālūn''s ن 68:1 and يس 36:1 with iẓhār. Warsh''s كهيعص، طه، حم، يس، ن and the imālah of Shuʿbah and Abū ʿAmr are in data/usul_problems.yaml
-    (imala_fawatih_letters, idgham_saghir_yasin_nun_not_applied)'
+    of his (طسم، طس، الم، ص، عسق، ق); Qālūn''s ن 68:1 and يس 36:1 with iẓhār. The uṣūl pass (thaw of 2026-12-07, imala_fawatih_letters): Warsh''s كهيعص، طه، حم
+    with his taqlīl (the hāʾ of طه his imālah) and يس, ن with the names'' vowels, the imālah sign where the data has it (wafi 284-285); al-Dūrī''s and al-Sūsī''s حم
+    with KFGQPC''s low taqlīl sign under the ḥāʾ, which the check reads as an imālah sign only before an alif (the data''s حٜمٓ: their taqlīl, wafi 285)'
   cite: mechanical, wafi 284, wafi 285
-  words: 49
+  words: 74
   ruwat:
     qalun:
     - '2:1:1'
@@ -399,27 +400,52 @@
     - '38:1:1'
     - '42:2:1'
     - '50:1:1'
+    - '19:1:1'
+    - '20:1:1'
+    - '36:1:1'
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+    - '68:1:1'
+    duri_abuamr:
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+    susi:
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
 - id: kfgqpc_tokens
   reason: 'KFGQPC splits أَوَ / أَوۡ from the next word where the spine has one word (al-Sūsī''s أَوَلَا, أَوَكُلَّمَا, أَوَلَمۡ, أَوَمَن; أو أمن 7:98), so the check pairs the
     spine''s word with the second part. Batch 18-114: al-Sūsī''s أَوَلَمۡ, أَوَلَا, أَوَلَيۡسَ, أَوَمَن (28 places, 19:67-67:19); أَوَلَمۡ 21:30 (al-Sūsī); أَوَءَابَآؤُنَا 37:17
-    and 56:48 (KFGQPC splits أَوَ / أَوۡ; wafi 351); وَأَن 40:26 (one KFGQPC token where the data has وَ and أَن, wafi 354); وَأَلَّوِ 72:16 (KFGQPC prints وَأَن and لَّوِ apart)'
+    and 56:48 (KFGQPC splits أَوَ / أَوۡ; wafi 351); وَأَلَّوِ 72:16 (KFGQPC prints وَأَن and لَّوِ apart). (وَأَن 40:26 was here until the thaw of
+    2026-12-07: the data had lost its wāw, now 40:26:14''s farsh, data/farsh_edits/040.yaml)'
   cite: 'mechanical (STATUS: أَوۡ أَمِنَ as two tokens), wafi 351, wafi 354'
-  words: 64
+  words: 58
   ruwat:
     bazzi:
     - 7:98:1
     - '37:17:1'
-    - '40:26:14'
     qalun:
     - 7:98:1
     - '37:17:1'
-    - '40:26:14'
     - '56:48:1'
     - '72:16:1'
     qunbul:
     - 7:98:1
     - '37:17:1'
-    - '40:26:14'
     susi:
     - 2:100:1
     - 2:260:10
@@ -463,19 +489,16 @@
     - '67:19:1'
     - '21:30:1'
     - '37:17:1'
-    - '40:26:14'
     - '56:48:1'
     - '72:16:1'
     duri_abuamr:
     - '73:20:22'
     - '37:17:1'
-    - '40:26:14'
     - '72:16:1'
     shuba:
     - '37:17:1'
     warsh:
     - '37:17:1'
-    - '40:26:14'
     - '72:16:1'
 - id: kfgqpc_spelling
   reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت 5:28 with
@@ -809,9 +832,11 @@
   reason: 'KFGQPC''s Warsh prints a sūrah''s first hamzah with the naql of waṣl from the sūrah before (أَلَمۡ 94:1, 105:1 → اَلَمْ; إِنَّآ 97:1): the waṣl between two sūrahs
     is one of his wujūh, but «السكت … هو المختار المقدم على الوصل» for Warsh, Abū ʿAmr and Ibn ʿĀmir (wafi 47), and the API reads each sūrah from its start; same reading in waṣl.
     Batch 18-114: the last word of a sūrah printed joined to the next sūrah''s first word: فَحَدِّثَ 93:11 and وَاقْتَرِبِ 96:19 (naql), رَبَّهُۥٓ 98:8 (the munfaṣil); the first
-    word with naql from the sūrah before: أرأيت 107:1, أَلۡهَىٰكُمُ 102:1 (with its taqlīl, one of Warsh''s wujūh in the data, wafi 148, spelt ي)'
+    word with naql from the sūrah before: أرأيت 107:1, أَلۡهَىٰكُمُ 102:1 (with its taqlīl, one of Warsh''s wujūh in the data, wafi 148, spelt ي). The uṣūl
+    pass (thaw of 2026-12-07, imala_wasl_sakin_across_sura_end): ٱهۡتَدَىٰ 20:135, read by KFGQPC in waṣl before 21:1''s ٱقۡتَرَبَ (no imālah before a sākin, wafi
+    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209)'
   cite: wafi 45, wafi 47, wafi 103-104, wafi 148
-  words: 8
+  words: 9
   ruwat:
     warsh:
     - '94:1:1'
@@ -822,6 +847,7 @@
     - '96:19:5'
     - '98:8:21'
     - '102:1:1'
+    - '20:135:11'
 - id: kfgqpc_qunbul_amintum
   reason: 'Qunbul''s ءامنتم. Ṭāhā 20:71: wafi 86 «فأسقط الهمزة الأولى في موضع طه فيقرأ فيه بهمزة واحدة محققة» (the data); KFGQPC''s Qunbul prints two hamzahs with
     the second eased (ءَاٰ۬مَنتُمُۥ), the reading wafi 86 gives the others: KFGQPC differs from the page. al-Mulk 67:16: wafi 86 gives Qunbul the wāw for the first

@@ -199,7 +199,10 @@ def refine(occs: list, words: list[tuple[str, str]], stop: str | None = None, co
         if not (o.cat.startswith("imala") or o.cat in ("hamzatayn", "ibdal_sakin")) or o.cat.startswith("imala_raa"):
             continue  # (رأى has its own two cases, wafi 259-260)
         w = text.get(o.word, "")
-        nxt = "" if o.word == stop or not o.nxt else text.get(o.nxt, "")
+        # (a next word in the next sūrah is no waṣl: each sūrah is read from its start and nothing is joined across two (Decisions
+        # 7b; wafi 45, 47), so ٱهۡتَدَىٰ 20:135 keeps its verse-end imālah before 21:1's ٱقۡتَرَبَ: thaw of 2026-12-07, usul_problems
+        # imala_wasl_sakin_across_sura_end)
+        nxt = "" if o.word == stop or not o.nxt or o.nxt.split(":")[0] != o.word.split(":")[0] else text.get(o.nxt, "")
         if o.cat in ("imala_ya", "imala_alif_tanith") and ras_ay(o.word, count) and \
                 (getattr(o, "at", None) is not None or not nxt or case_for(o.cat, w, -1, nxt) < WASL_SAKIN):
             # a verse-end alif of the eleven sūrahs (wafi 146, 148-149), the verb يحيى 20:74 too; not one after a rāʾ (imala_ya_ra:

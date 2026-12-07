@@ -1,0 +1,15 @@
+# Hand corrections to the farsh of sūrah 49 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# يلتكم 49:14: Abū ʿAmr reads a sākin hamzah after the yāʾ (wafi 102, an uṣūl page, so no farsh row had it), al-Dūrī with taḥqīq
+# and al-Sūsī with his ibdāl; al-Budūr gives it to both Baṣrans, Yaʿqūb too (budur 302). Ḥafṣ's word has no hamzah for the
+# uṣūl to act on (usul_problems hamz_mufrad_yaltakum_added_hamzah, thaw of 2026-12-07)
+- at: '49:14:20'
+  note: the added sākin hamzah, on a tatweel as KFGQPC's al-Dūrī writes it (wafi 102; budur 302 for Yaʿqūb)
+  options:
+  - readers: abu_amr yaqub
+    reading: بزيادة همزة ساكنة بعد الياء
+    cite: wafi 102
+    text: يَـٔۡلِتۡكُم
+  - readers: rest
+    reading: بغير همز
+    cite: wafi 102

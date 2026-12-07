@@ -30,5 +30,26 @@ class AgainstKFGQPC(KFGQPCCase):
             self.assertIn("4:66:8", self.diffs("susi", 4))
 
 
+class BeforeAFarshWasl(unittest.TestCase):
+    """A sākin before a hamzat waṣl that only the farsh makes (usul_problems iltiqa_sakinayn_before_farsh_wasl; wafi 292): the
+    nūn of أَنۡ 20:77 and 26:52 takes kasr for those who read the next word with a hamzat waṣl, and stays sākin for those who
+    read a hamzat qaṭʿ. The uṣūl pass of 2026-12-07; fails on 419c3f0."""
+
+    def test_kasr(self):
+        from mushaf_data.api import Mushaf
+        m = Mushaf()
+
+        def text(rawi, slot):
+            su, ay = slot.split(":")[:2]
+            return next(w for w in m.read(rawi, f"{su}:{ay}") if w.slot == slot).text
+        for s in ("20:77:5", "26:52:4"):
+            for r in ("qalun", "bazzi", "ibn_wardan"):
+                self.assertTrue(text(r, s).endswith("\u0650"), (r, s))
+            for r in ("hafs", "susi"):
+                self.assertTrue(text(r, s).endswith("\u06e1"), (r, s))
+        self.assertTrue(text("ibn_wardan", "5:32:1").endswith("\u0650"))  # Abū Jaʿfar's من اجل (idah 239)
+        self.assertTrue(text("rawh", "5:32:1").endswith("\u06e1"))
+
+
 if __name__ == "__main__":
     unittest.main()

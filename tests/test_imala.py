@@ -91,3 +91,79 @@ class ListedCheckAtTheStop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FawatihLetters(unittest.TestCase):
+    """The openings' letters (usul_problems imala_fawatih_letters; wafi 284-285, idah 141, 144): each rāwī's fatḥ, taqlīl or
+    imālah of the letters of كهيعص, طه, طسم/طس, يس and حم. The uṣūl pass of 2026-12-07; fails on 419c3f0."""
+
+    def wujuh(self, rawi, slot, cat):
+        return rule(word(rawi, slot), cat)
+
+    def test_maryam(self):
+        w = word("warsh", "19:1:1")                                      # Warsh: taqlīl in hā and yā
+        self.assertEqual(w.text.count(DOT), 2, w.text)
+        self.assertEqual(rule(w, "imala_fawatih_ha_maryam").chosen, "taqlil")
+        self.assertEqual(rule(word("susi", "19:1:1"), "imala_fawatih_ha_maryam").chosen, "imala")  # Abū ʿAmr: the hā
+        self.assertEqual(rule(word("susi", "19:1:1"), "imala_fawatih_ya_maryam").chosen, "fath")
+        self.assertEqual(rule(word("khalaf_an_hamzah", "19:1:1"), "imala_fawatih_ha_maryam").chosen, "fath")
+        self.assertEqual(rule(word("ishaq", "19:1:1"), "imala_fawatih_ya_maryam").chosen, "imala")  # Khalaf al-ʿĀshir: his aṣl
+        self.assertNotIn(DOT, word("hafs", "19:1:1").text)
+
+    def test_the_other_openings(self):
+        self.assertEqual(word("shuba", "20:1:1").text.count(DOT), 2)                  # طه
+        self.assertEqual(rule(word("duri_abuamr", "20:1:1"), "imala_fawatih_ta").chosen, "fath")
+        self.assertIn(DOT, word("khalaf_an_hamzah", "26:1:1").text)                     # طسم
+        self.assertEqual(rule(word("rawh", "36:1:1"), "imala_fawatih_ya_yasin").chosen, "imala")  # يس
+        self.assertEqual(rule(word("duri_abuamr", "40:1:1"), "imala_fawatih_ha_mim").chosen, "taqlil")  # حم
+        for r in ("hafs", "ibn_wardan", "ruways"):
+            self.assertNotIn(DOT, word(r, "40:1:1").text, r)
+
+
+class KisaiAloneAndYaAlif(unittest.TestCase):
+    """Listed imālah words: al-Kisāʾī's alone at four more places (usul_problems imala_kisai_alone_unanchored; wafi 144-145, 148), the
+    yāʾ-spelt words with an alif in the muṣḥaf (imala_ya_alif_spelling; wafi 140-141, 148-149), the second أحيا at a ra's āyah
+    (imala_listed_ahya_ras_ay; wafi 148-149, budur 309). The suffix after the alif is no part of the word's mark. Fails on 419c3f0."""
+
+    def test_kisai_alone(self):
+        for s in ("18:63:11", "20:73:6", "26:51:7", "29:12:14"):
+            self.assertIn(DOT, word("duri_kisai", s).text, s)
+            self.assertNotIn(DOT, word("khalaf_an_hamzah", s).text, s)
+
+    def test_ya_alif_words(self):
+        for s in ("20:122:2", "22:4:5", "23:37:7", "45:24:8", "68:50:1", "91:15:3"):
+            self.assertEqual(rule(word("khallad", s), "imala_listed").chosen, "imala", s)
+        self.assertNotIn(DOT, word("hafs", "20:122:2").text)
+        self.assertEqual(rule(word("susi", "48:29:19"), "imala_listed").chosen, "taqlil")
+        t = word("duri_abuamr", "91:15:3").text                          # the mark on the bāʾ, not on the suffix's hāʾ
+        self.assertTrue(t.endswith("هَا") and DOT in t, t)
+        self.assertIn(DOT, word("duri_kisai", "22:66:3").text)
+        for r, sl, end in (("khallad", "17:23:15", "\u0645\u064e\u0627"), ("duri_kisai", "5:32:23", "\u0647\u064e\u0627")):
+            t = word(r, sl).text                                         # كلاهما (wafi 148), أحياها: the mark before the suffix
+            self.assertTrue(t.endswith(end) and DOT in t, (sl, t))
+        self.assertNotIn(DOT, word("khalaf_an_hamzah", "22:66:3").text)
+
+    def test_ahya_ras_ay(self):
+        for r in ("warsh", "duri_abuamr", "susi"):
+            self.assertEqual(rule(word(r, "53:44:4"), "imala_listed").chosen, "taqlil", r)
+
+
+class WaslSakinAcrossSuraEnd(unittest.TestCase):
+    """20:135:11 ends Ṭā Hā: the next sūrah's opening sākin drops no alif (usul_problems imala_wasl_sakin_across_sura_end; wafi 155).
+    Fails on 419c3f0."""
+
+    def test_taha_end(self):
+        w = word("duri_abuamr", "20:135:11")
+        self.assertIsNone(rule(w, "imala_wasl_sakin"))
+        self.assertEqual(rule(w, "imala_ras_ay").chosen, "taqlil")
+
+
+class RaaYaNajm(unittest.TestCase):
+    """رأى spelt with a yāʾ in al-Najm, 53:11 at the end of its āyah (usul_problems imala_raa_ya_spelling_najm; wafi 260, budur 307). Fails on
+    419c3f0."""
+
+    def test_najm(self):
+        for s in ("53:11:5", "53:18:2"):
+            self.assertEqual(rule(word("khalaf_an_hamzah", s), "imala_raa").chosen, "imala_both", s)
+            self.assertEqual(rule(word("susi", s), "imala_raa").chosen, "imala_hamza", s)
+            self.assertEqual(rule(word("warsh", s), "imala_raa").chosen, "taqlil_both", s)
