@@ -1,6 +1,6 @@
 // Run the spike harness in a headless desktop Chrome (no Capacitor), as a check of the mirror and the harness before
 // the app is built. Checks a-c must pass; of d, the download half (storage needs the native shell).
-// Without --url it opens the harness with ?auto=1; a www/spike/autorun.json (ci-autostart.mjs) also starts it.
+// Without --url it opens the harness with ?auto=1; a www/spike/autorun.json (autostart.mjs) also starts it.
 //   node scripts/serve.mjs &   then   node scripts/headless.mjs --chrome /path/to/chrome [--url URL] [--out DIR]
 // Writes <out>/headless-result.json and <out>/headless-demo.png (default out: www/spike-headless/, gitignored).
 import { spawn } from "node:child_process";

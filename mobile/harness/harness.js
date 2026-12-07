@@ -9,7 +9,7 @@
 //      rāwī not in the app, every file checked against the live index, stored with the Filesystem plugin, read back.
 // e (rendering by eye) is done by hand: "Demo full screen", and Safari on the same device (mobile/README.md).
 //
-// Parameters, from the URL or from /spike/autorun.json (written by scripts/ci-autostart.mjs: Capacitor cannot start
+// Parameters, from the URL or from /spike/autorun.json (written by scripts/autostart.mjs: Capacitor cannot start
 // the app on a URL with a query): turns=20 ruwat=hafs,warsh start=3 long=100 longRawi=hafs longStart=250 dlRawi=qalun
 // auto=1 (run all, export, set window.__spikeDone) only=a|b|c|d
 "use strict";
@@ -464,7 +464,7 @@ async function main() {
     results.mirror = { site: manifest.site, fetched: manifest.fetched, ruwat: manifest.ruwat, packIndex: manifest.packIndex, wasm: manifest.wasm, entry: manifest.entry, font: manifest.font.sha256 };
     say(`Mirror of ${manifest.site} from ${manifest.fetched}: ruwāt ${manifest.ruwat.join(", ")}, packs ${manifest.packIndex}`);
   } catch (e) { say(`Cannot read the mirror's manifest, site.json or pack index: ${errText(e)}. Run npm run mirror, then npx cap sync.`, "fail"); return; }
-  // CI's automatic run: parameters from a file (a missing file is a failed fetch in the app, a 404 elsewhere)
+  // The automatic run: parameters from a file (a missing file is a failed fetch in the app, a 404 elsewhere)
   try {
     const r = await fetch("/spike/autorun.json", { cache: "no-store" });
     if (r.ok) {

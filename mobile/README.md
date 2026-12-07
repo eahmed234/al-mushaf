@@ -32,7 +32,7 @@ spike takes the web app exactly as it is deployed:
 | `harness/` | The spike harness (copied to `www/spike/`). The app opens on it (`server.appStartPath` in `capacitor.config.json`). It loads the demo in a frame and drives it through the URL (`#r=hafs&p=3`), the same way a link does. `probe.js` records errors and each drawn page. |
 | `scripts/serve.mjs` | Serves `www/` on <http://127.0.0.1:8798> to try the harness in a desktop browser. |
 | `scripts/headless.mjs` | Runs the harness in a headless desktop Chrome (used on Linux, where it passes a, b, c and the download half of d). |
-| `scripts/ci-autostart.mjs`, `scripts/ci-simulator.sh` | CI only (see "What CI already checks"). |
+| `scripts/autostart.mjs`, `scripts/simulator.sh` | Optional: run checks a-d unattended in the iOS simulator (see "Running the checks unattended"). Never yet run on a Mac. |
 | `test/mirror.test.mjs` | The mirror script against a fake site laid out like the real one, offline: one good case, the schema finder, and 22 broken inputs it must reject. |
 | `capacitor.config.json` | App id `dev.almushaf.spike` (provisional, see "Signing"), name al-Mushaf, web folder `www`. |
 
@@ -258,25 +258,30 @@ Note the device model and iOS version (Settings > General > About), the Xcode ve
    a blank line, then details in the body.
 4. Push the branch: `git push origin mobile-spike` (Yusuf has push access to the repo). Push to this branch only,
    never to `main`.
-5. Look at the "Mobile spike" run for your push (next section) and note its result in the report.
 
-## What CI already checks
+## Running the checks unattended
 
-Every push that changes `mobile/` runs `.github/workflows/mobile.yml` on GitHub
-(<https://github.com/eahmed234/al-mushaf/actions/workflows/mobile.yml>, or `gh run list --workflow "Mobile spike"`):
+There is no CI for this folder (a GitHub workflow was tried and dropped on 2026-12-07: its Mac jobs waited too long
+in GitHub's queue). The checks are run by hand: on Linux or a Mac with `npm test` and the headless Chrome run
+(`npm run serve`, then `npm run headless -- --chrome /path/to/chrome`), and on the Mac in Xcode as the steps above say.
 
-- **mirror** (Linux): `npm ci` and `npm test`.
-- **ios-simulator** (GitHub's Mac): mirrors the site, runs `npx cap add ios`, builds the app with `xcodebuild` for the
-  simulator without signing, installs it in an iPhone simulator and lets the harness run checks a-d by itself
-  (`scripts/ci-autostart.mjs` writes `www/spike/autorun.json`, which starts the run with a 40-page long run;
-  `scripts/ci-simulator.sh` collects the result). The run's artifact `ios-simulator` holds the harness's
-  JSON, screenshots, the app's log and the full build log; the job's first step prints the macOS and Xcode versions
-  it used.
+To run checks a-d in the simulator without pressing buttons (useful for an assistant, or to repeat a run):
 
-So a build or package error, or a failure of a-d in WebKit, shows up there before anyone opens Xcode: read the latest
-run first, and if it is red start from its log. What CI cannot tell: timings and memory on a real phone (the
-simulator runs on the Mac's processor), signing and running on a device, eviction of stored files, and check e. Those
-are the work on the Mac.
+```sh
+npm run mirror
+node scripts/autostart.mjs          # writes www/spike/autorun.json: the harness starts by itself, 40-page long run
+npx cap sync ios
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/spike-dd CODE_SIGNING_ALLOWED=NO build
+bash scripts/simulator.sh /tmp/spike-dd report/simulator
+```
+
+`simulator.sh` boots the newest iPhone simulator, installs and starts the app, waits up to 10 minutes for the
+harness's result, and leaves the JSON, screenshots and the app's output in `report/simulator/`; it exits 1 if a check
+failed or no result came. **These two scripts and the `xcodebuild` line were written on Linux and have never run on a
+Mac**: if one fails, that is a finding about the script, not about the app; fix it in `mobile/` and say so in the
+report. Run `npm run mirror` and `npx cap sync ios` again afterwards to get the app back to its buttons. The simulator
+says nothing about a phone's timings or memory, about signing, or about check e.
 
 ## Android
 
@@ -308,5 +313,5 @@ Instruments.
 - The harness reads the demo through the URL hash and `window.__last`; if the demo stops setting `__last`, every
   check times out (60 s) with "no page drawn".
 - Capacitor iOS cannot start on a path with a query (`server.appStartPath` is joined to a file path and checked for
-  existence; `"/spike/index.html?auto=1"` stops the app at launch), so CI passes its settings in
+  existence; `"/spike/index.html?auto=1"` stops the app at launch), so `scripts/autostart.mjs` passes its settings in
   `www/spike/autorun.json`.

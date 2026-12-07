@@ -1,19 +1,19 @@
 #!/bin/bash
-# CI only: install the built app in an iOS simulator, let the harness run by itself (www/spike/autorun.json, written by
-# ci-autostart.mjs before the build), and collect its result JSON, screenshots and the app's output.
-#   ci-simulator.sh DERIVED_DATA OUT_DIR
+# Optional, for a Mac: install the built app in an iOS simulator, let the harness run by itself (www/spike/autorun.json, written by
+# autostart.mjs before the build), and collect its result JSON, screenshots and the app's output.
+#   simulator.sh DERIVED_DATA OUT_DIR
 # Exits 1 if no result appears in 10 minutes or any of checks a-d reports pass: false (in the simulator d's storage
 # half runs too: the Filesystem plugin is there).
 set -euo pipefail
 dd="$1"; out="$2"; mkdir -p "$out"
 app="$dd/Build/Products/Debug-iphonesimulator/App.app"
 if [ ! -d "$app" ]; then
-  echo "ci-simulator: no app at $app; .app bundles under $dd/Build/Products:"
+  echo "simulator: no app at $app; .app bundles under $dd/Build/Products:"
   find "$dd/Build/Products" -maxdepth 2 -name '*.app' -print || true
   exit 1
 fi
 id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
-echo "ci-simulator: app $app, bundle id $id"
+echo "simulator: app $app, bundle id $id"
 # the newest available iOS runtime (compared as version numbers), its first iPhone
 udid=$(xcrun simctl list devices available -j | node -e '
   const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
@@ -22,9 +22,9 @@ udid=$(xcrun simctl list devices available -j | node -e '
     .sort((a, b) => { const x = ver(a), y = ver(b); return y[0] - x[0] || y[1] - x[1]; });
   for (const k of rts) {
     const p = d[k].find((x) => /^iPhone/.test(x.name));
-    if (p) { console.error("ci-simulator: using", p.name, k, p.udid); console.log(p.udid); process.exit(0); }
+    if (p) { console.error("simulator: using", p.name, k, p.udid); console.log(p.udid); process.exit(0); }
   }
-  console.error("ci-simulator: no available iPhone simulator with iOS 16 or later; runtimes:", Object.keys(d).join(", "));
+  console.error("simulator: no available iPhone simulator with iOS 16 or later; runtimes:", Object.keys(d).join(", "));
   process.exit(1);')
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b
@@ -43,7 +43,7 @@ for i in $(seq 1 120); do
 done
 xcrun simctl io "$udid" screenshot "$out/final.png" || true
 kill $logpid 2>/dev/null || true
-if [ -z "$result" ]; then echo "ci-simulator: the harness wrote no result in 10 minutes (see the screenshots, app-stdout.log and device.log)"; exit 1; fi
+if [ -z "$result" ]; then echo "simulator: the harness wrote no result in 10 minutes (see the screenshots, app-stdout.log and device.log)"; exit 1; fi
 cp "$result" "$out/spike-result.json"
 # the field names are those harness/harness.js writes
 node -e '
