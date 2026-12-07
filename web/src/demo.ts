@@ -26,6 +26,7 @@ const card = $("card"), scrim = $("scrim"), errorBox = $("error");
 const optBtn = $<HTMLButtonElement>("options-open"), keyBtn = $<HTMLButtonElement>("key-open"), viewBtn = $<HTMLButtonElement>("view-open");
 const gotoBtn = $<HTMLButtonElement>("goto-open"), posBtn = $<HTMLButtonElement>("pos"), keyEl = $("key"), viewEl = $("view-menu");
 const rawiBtn = $<HTMLButtonElement>("rawi-open"), rawiSheet = $("rawi-sheet"), gotoEl = $("goto");
+const zoomBtn = $<HTMLButtonElement>("zoom-mode"), zoomMenu = $("zoom-menu");
 const cmpBtn = $<HTMLButtonElement>("cmp-open"), cmpDone = $<HTMLButtonElement>("cmp-done"), cmpA = $<HTMLButtonElement>("cmp-a"), cmpB = $<HTMLButtonElement>("cmp-b");
 /** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -140,8 +141,18 @@ let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
 const READER = "al-mushaf:reader:v1";
-let resumed: { rawi: string; page: number } | null = null;
+let resumed: { rawi: string; page: number; zoom?: Zoom } | null = null;
 try { resumed = JSON.parse(localStorage.getItem(READER) ?? "null"); } catch { /* storage off or bad */ }
+/** The page size (per device, kept with the reader's place, never in the hash). `null`: nothing chosen, the screen's
+ *  default (fitPages: the whole page; on a screen wider than a phone where that page would be narrower than 560 px, a
+ *  comfortable 680 px). `scale`: `f` times the fitted page's width. */
+type Zoom = { mode: "page" } | { mode: "width" } | { mode: "scale"; f: number };
+let zoom: Zoom | null = null;
+{
+  const z = resumed?.zoom as Partial<{ mode: string; f: number }> | undefined;
+  if (z?.mode === "page" || z?.mode === "width") zoom = { mode: z.mode };
+  else if (z?.mode === "scale" && Number.isFinite(z.f) && z.f! > 1 && z.f! < 20) zoom = { mode: "scale", f: z.f! };
+}
 /** The first visit: nothing stored and nothing in the URL (a one-line note names the rāwī shown). */
 const firstRun = !resumed && !/(?:^#|&)(?:r|p)=/.test(location.hash) && !new URLSearchParams(location.search).has("rawi");
 
@@ -177,7 +188,7 @@ function saveState(page: number) {
   stateHash = location.hash;
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices }));
-    localStorage.setItem(READER, JSON.stringify({ rawi, page }));
+    localStorage.setItem(READER, JSON.stringify({ rawi, page, ...(zoom ? { zoom } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -224,9 +235,15 @@ addEventListener("keydown", (e) => {
   }
   // the rāwī picker and Go to trap the focus and take their own keys: nothing in them turns the page
   if (isModal(openSheetName)) { if (e.key === "Tab") trapTab(e, openSheetName === "rawi" ? rawiSheet : gotoEl); return; }
-  if (t?.closest?.(".sheet, #panel, #card")) return;
+  if (t?.closest?.(".sheet, #panel, #card, #zoom-menu")) return;
   // a field that takes arrows itself; a select is blurred after a change (below), so the arrows turn pages again
   if (t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && t.type !== "checkbox")) return;
+  // the page size: + (or =) larger, − smaller, 0 the whole page; with Ctrl or ⌘ it stays the browser's own zoom
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomStep(1); return; }
+    if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomStep(-1); return; }
+    if (e.key === "0") { e.preventDefault(); setZoom({ mode: "page" }); return; }
+  }
   // a phone with the bars hidden: the keyboard brings them up, so that its focus has somewhere to go
   if (phone() && !bars() && (t === document.body || t === main) && (e.key === "Tab" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); setBars(true); (cmpRawi ? cmpA : rawiBtn).focus(); return; }
   // a muṣḥaf turns right to left: ← is the next page
@@ -273,7 +290,7 @@ function setBars(on: boolean) {
   document.body.classList.toggle("bars", on);
 }
 
-type SheetName = "options" | "key" | "view" | "rawi" | "goto" | null;
+type SheetName = "options" | "key" | "view" | "rawi" | "goto" | "zoom" | null;
 let openSheetName: SheetName = null;
 /** The rāwī picker and Go to: they hold the focus (a dialog) until closed, and give it back to what opened them. */
 const isModal = (w: SheetName): w is "rawi" | "goto" => w === "rawi" || w === "goto";
@@ -290,6 +307,10 @@ function openSheet(which: SheetName, focus?: HTMLElement | null, from?: HTMLElem
   viewEl.hidden = which !== "view";
   rawiSheet.hidden = which !== "rawi";
   gotoEl.hidden = which !== "goto";
+  zoomMenu.hidden = which !== "zoom";
+  zoomBtn.setAttribute("aria-expanded", String(which === "zoom"));
+  if (which === "zoom") (zoomMenu.querySelector<HTMLElement>("[aria-checked=true]") ?? zoomMenu.querySelector<HTMLElement>("button"))?.focus();
+  else if (was === "zoom" && zoomMenu.contains(document.activeElement)) zoomBtn.focus();
   optBtn.setAttribute("aria-expanded", String(which === "options"));
   keyBtn.setAttribute("aria-expanded", String(which === "key"));
   viewBtn.setAttribute("aria-expanded", String(which === "view"));
@@ -323,14 +344,46 @@ for (const el of [keyEl, viewEl, rawiSheet, gotoEl]) el.querySelector("[data-clo
 document.addEventListener("pointerdown", (e) => {
   if (openSheetName === null || openSheetName === "options") return;
   const t = e.target as Element;
-  if (t.closest(".sheet, #key-open, #view-open, #rawi-open, #cmp-open, #goto-open, #pos")) return;
+  if (t.closest(".sheet, #key-open, #view-open, #rawi-open, #cmp-open, #goto-open, #pos, #zoom")) return;
   openSheet(null);
 });
 const narrow = () => matchMedia("(max-width: 960px)").matches;
 scrim.addEventListener("click", () => openSheet(null));
 const fitHeader = () => document.documentElement.style.setProperty("--hh", `${$("bar").offsetHeight}px`);
-addEventListener("resize", fitHeader);
-fitHeader();
+const bar = $("bar");
+/** The bar's layout, by measuring (the rāwī's names differ in length, and Compare adds a name): on a wide screen one
+ *  row with the brand, then without it, then the rāwī's "ʿan qāriʾ" dropped, then his Arabic name; past that two rows
+ *  (index.html `#bar.rows`), the same steps again. On a phone the bar is one row: the rāwī's button gives way the same
+ *  way, his own name last (it is cut with an ellipsis only if even that does not fit). */
+function fitBar() {
+  // the rows the bar's controls take (by their centres; the dev timing line has a row of its own and is not counted)
+  const rows = () => {
+    const ys: number[] = [];
+    for (const c of bar.querySelectorAll<HTMLElement>(":scope > *, #pagebar .pager > *, #pagebar .actions > *")) {
+      if (c.id === "stats" || c.classList.contains("brk") || !c.offsetWidth) continue;
+      const cs = getComputedStyle(c);
+      if (cs.position === "absolute" || cs.display === "contents") continue;
+      const b = c.getBoundingClientRect(), y = b.top + b.height / 2;
+      if (!ys.some((v) => Math.abs(v - y) < 8)) ys.push(y);
+    }
+    return ys.length;
+  };
+  const steps: [two: boolean, brand: boolean, fit: string][] = phone()
+    ? [[false, false, ""], [false, false, "short"], [false, false, "shorter"]]
+    : [[false, true, ""], [false, false, ""], [false, false, "short"], [false, false, "shorter"], [true, false, ""], [true, false, "short"], [true, false, "shorter"]];
+  for (const [two, brand, fit] of steps) {
+    bar.classList.toggle("rows", two);
+    bar.classList.toggle("nobrand", !brand);
+    if (fit) rawiBtn.dataset.fit = fit; else delete rawiBtn.dataset.fit;
+    const rn = rawiBtn.querySelector<HTMLElement>(".rn")!;
+    const over = phone() ? rn.scrollWidth > rn.clientWidth + 1 : rows() > (two ? 2 : 1);
+    if (!over) break;
+  }
+  fitHeader();
+}
+// the window's width (a resize, an emulated viewport applied after load) and the UI font arriving both move the bar
+new ResizeObserver(() => fitBar()).observe(document.body);
+void document.fonts?.ready.then(() => fitBar());
 
 // the first visit: one line naming the rāwī shown and where to change it
 const firstRunBox = $("firstrun");
@@ -348,20 +401,29 @@ let pickMode: "read" | "compare" = "read";
 /** The bar's rāwī ("Warsh ʿan Nāfiʿ" and his Arabic name) and, comparing, the switch and the Compare button. */
 function showRawi() {
   const r = RAWI.get(rawiSel.value);
-  $("rawi-name").textContent = r?.full ?? rawiSel.value;
+  // his own name, then "ʿan qāriʾ" (fitBar drops that first where the bar is short of room)
+  const own = r?.label ?? rawiSel.value, full = r?.full ?? own;
+  rawiBtn.querySelector(".rn1")!.textContent = own;
+  rawiBtn.querySelector(".rn2")!.textContent = full.startsWith(own) ? full.slice(own.length) : "";
   $("rawi-ar").textContent = r?.ar ?? "";
   rawiBtn.setAttribute("aria-label", `Rāwī: ${r?.full ?? rawiSel.value}. Change`);
   document.body.classList.toggle("comparing", cmpRawi !== null);
   const c = cmpRawi ? RAWI.get(cmpRawi) : null;
   $("cmp-name").textContent = c?.label ?? "";
   cmpBtn.setAttribute("aria-label", c ? `Compared with ${c.full}. Change` : "Compare with another rāwī");
-  cmpA.textContent = r?.label ?? rawiSel.value;
-  cmpB.textContent = c?.label ?? "";
+  // the phone's switch: the short names where they tell the two apart (the two al-Dūrīs need their qāriʾ), the full
+  // name to a screen reader
+  const short = !!r && !!c && r.en !== c.en;
+  cmpA.textContent = (short ? r?.en : r?.label) ?? rawiSel.value;
+  cmpB.textContent = (short ? c?.en : c?.label) ?? "";
+  cmpA.setAttribute("aria-label", r?.full ?? rawiSel.value);
+  cmpB.setAttribute("aria-label", c?.full ?? "");
   cmpA.setAttribute("aria-pressed", String(!showCmp));
   cmpB.setAttribute("aria-pressed", String(showCmp));
   const k = $("key-cmp");
   k.hidden = !c;
   if (c) k.textContent = `Comparing ${r?.label} with ${c.label}: on each page the marks show where that reading differs from Ḥafṣ, not where the two differ from each other.`;
+  fitBar();
 }
 /** The other rāwī of the same qāriʾ. */
 const sibling = (id: string) => site.ruwat.find((x) => x.qari === RAWI.get(id)?.qari && x.id !== id)?.id ?? null;
@@ -780,7 +842,7 @@ function markedSlots(dl: DrawList): Set<string> {
 function placeholder(page: number) {
   const box = lastBox ?? { w: 360, h: 580 };
   main.classList.remove("two");
-  main.innerHTML = `<section class="page placeholder" aria-busy="true"><div class="rhead"></div>` +
+  main.innerHTML = `<section class="page placeholder" aria-busy="true" style="--pw:${box.w}px"><div class="rhead"></div>` +
     `<div class="surface" style="width:${box.w}px;height:${box.h}px"><span>Opening page ${page}…</span></div><div class="folio" lang="ar" aria-hidden="true">${arDigits(page)}</div></section>`;
 }
 
@@ -795,12 +857,13 @@ let drawn: { el: HTMLElement; r: Reading }[] = [];
 const shown = () => (current.length > 1 && phone() ? [current[showCmp ? 1 : 0]] : current);
 let shownTwo = false;
 function paint(turning = false) {
+  // the same page drawn again (a toggle, a word chosen): it keeps its place in a page larger than the screen
+  const keep = turning ? null : viewCentre();
   main.replaceChildren();
   const rs = shown();
   shownTwo = rs.length > 1;
   main.classList.toggle("two", shownTwo);
   drawn = [];
-  if (turning) { main.scrollTop = 0; scrollTo(0, 0); }   // F28: a turn starts at the page's top
   for (const r of rs) {
     const dl = r.dl!;
     const box = document.createElement("section");
@@ -835,20 +898,9 @@ function paint(turning = false) {
       const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"/>`).join("");
       surface.innerHTML = toSVG(dl, shaper, { extra, background: null });
     } else {
-      const c = document.createElement("canvas");
-      const dpr = devicePixelRatio || 1;
-      c.width = Math.ceil(dl.width * dpr);
-      c.height = Math.ceil(dl.height * dpr);
-      const ctx = c.getContext("2d")!;
-      ctx.scale(dpr, dpr);
-      ctx.translate(-dl.x0, 0);
-      for (const q of rects) {
-        ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 6);
-        if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
-        if (q.stroke !== "none") { ctx.strokeStyle = q.stroke; ctx.lineWidth = 2; ctx.stroke(); }
-      }
-      toCanvas(ctx, dl, shaper, null);
-      surface.append(c);
+      // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
+      surface.append(document.createElement("canvas"));
+      canvasJobs.set(surface, { dl, rects, w: 0 });
     }
     box.append(surface);
     const folio = document.createElement("div");
@@ -860,12 +912,52 @@ function paint(turning = false) {
     main.append(box);
     drawn.push({ el: surface, r });
   }
-  fitPages();
+  fitPages(keep);
+  if (turning) {
+    // F28: a turn starts at the page's top; a page wider than the area shows its right edge, where the lines begin
+    // (two pages: the left one, the rāwī read)
+    main.scrollTop = 0;
+    main.scrollLeft = rs.length === 1 ? main.scrollWidth : 0;
+    scrollTo(0, 0);
+  }
 }
 
-/** F2: each page at the largest size at which all of it fits the reading area's width and height (two pages share
- *  the width). The running head, the folio and a caption are taken from the height first. */
-function fitPages() {
+/** A canvas page (the ?dev Painter): its draw list and highlight boxes, and the CSS width it was last drawn for. */
+type Rect = { x: number; y: number; w: number; h: number; fill: string; stroke: string };
+const canvasJobs = new WeakMap<HTMLElement, { dl: DrawList; rects: Rect[]; w: number }>();
+function paintCanvas(surface: HTMLElement, cssW: number) {
+  const job = canvasJobs.get(surface), c = surface.querySelector("canvas");
+  if (!job || !c || job.w === cssW) return;
+  job.w = cssW;
+  const { dl, rects } = job;
+  const k = (cssW * (devicePixelRatio || 1)) / dl.width;
+  c.width = Math.ceil(dl.width * k);
+  c.height = Math.ceil(dl.height * k);
+  const ctx = c.getContext("2d")!;
+  ctx.scale(k, k);
+  ctx.translate(-dl.x0, 0);
+  for (const q of rects) {
+    ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 6);
+    if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
+    if (q.stroke !== "none") { ctx.strokeStyle = q.stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  toCanvas(ctx, dl, shaper, null);
+}
+
+/** The page sizes, CSS px of a page's width: Fit width stops at FIT_WIDTH_MAX (a longer line is hard to follow), the
+ *  steps at ZOOM_MAX; a screen wider than a phone whose fitted page would be narrower than COMFORT_MIN opens at
+ *  COMFORT (or the area's width) instead. */
+const FIT_WIDTH_MAX = 900, ZOOM_MAX = 1400, COMFORT_MIN = 560, COMFORT = 680;
+/** The steps of − and +, as times the fitted page's width: about 12% apart, rounded to 5%. */
+const ZOOM_STEPS = Array.from({ length: 24 }, (_, k) => Math.round(1.12 ** k * 20) / 20);
+/** What fitPages last found: the fitted page's width, the width shown, the widest the steps go, and the default. */
+let sizes = { w0: 0, w: 0, max: 0, def: 0 };
+
+/** F2, and the page size: each page is first fitted whole into the reading area (two pages share its width; the
+ *  running head, the folio and a caption are taken from the height first), then sized by the zoom: the fitted size,
+ *  Fit width, a step, or the screen's default. A page larger than the area scrolls inside it. `keep`: the point of the
+ *  page at the centre of the view, kept there across the size change. */
+function fitPages(keep: { x: number | null; y: number | null } | null = null) {
   const secs = [...main.querySelectorAll<HTMLElement>(".page:not(.placeholder)")];
   if (!secs.length) return;
   const cs = getComputedStyle(main);
@@ -876,15 +968,96 @@ function fitPages() {
     const sf = sec.querySelector<HTMLElement>(".surface")!;
     const pw = +sec.dataset.w!, ph = +sec.dataset.h!;
     const frame = sf.offsetWidth - sf.clientWidth;   // the surface's border
-    const extra = sec.offsetHeight - sf.offsetHeight + frame;
-    const s = Math.min((W - frame) / pw, (H - extra) / ph);
-    const w = Math.max(120, Math.floor(pw * s + frame));
+    // the running head and folio scale with the page: measured at the fitted size (two passes; the second settles it)
+    let w0 = 0;
+    for (let i = 0; i < 2; i++) {
+      const extra = sec.offsetHeight - sf.offsetHeight + frame;
+      w0 = Math.max(120, Math.floor(pw * Math.min((W - frame) / pw, (H - extra) / ph) + frame));
+      sec.style.setProperty("--pw", `${w0}px`);
+    }
+    const def = !phone() && w0 < COMFORT_MIN ? Math.max(w0, Math.floor(Math.min(W, COMFORT))) : w0;
+    const max = Math.max(w0, ZOOM_MAX);
+    const w = !zoom ? def : zoom.mode === "page" ? w0 : zoom.mode === "width" ? Math.max(w0, Math.floor(Math.min(W, FIT_WIDTH_MAX)))
+      : Math.min(max, Math.max(w0, Math.round(w0 * zoom.f)));
+    sec.style.setProperty("--pw", `${w}px`);
     sf.style.width = `${w}px`;
+    paintCanvas(sf, w - frame);
     lastBox = { w, h: Math.floor((w - frame) * ph / pw + frame) };
+    sizes = { w0, w, max, def };
+  }
+  // the browser pans a page larger than the area; a sideways swipe turns the page only while nothing scrolls sideways
+  main.dataset.over = main.scrollWidth > main.clientWidth + 1 ? "x" : main.scrollHeight > main.clientHeight + 1 ? "y" : "";
+  if (keep) {
+    main.scrollLeft = keep.x !== null ? keep.x * main.scrollWidth - main.clientWidth / 2 : secs.length === 1 ? main.scrollWidth : 0;
+    main.scrollTop = keep.y !== null ? keep.y * main.scrollHeight - main.clientHeight / 2 : 0;
+  }
+  showZoom();
+}
+/** The point of the pages at the centre of the reading area, as fractions of the scrolled size; per axis, null where
+ *  nothing scrolled that way (the whole page was in view: a larger page then starts at its top and right edge). */
+const viewCentre = () => ({
+  x: main.scrollWidth > main.clientWidth + 1 ? (main.scrollLeft + main.clientWidth / 2) / main.scrollWidth : null,
+  y: main.scrollHeight > main.clientHeight + 1 ? (main.scrollTop + main.clientHeight / 2) / main.scrollHeight : null,
+});
+
+/** The size as the controls say it: Fit page, Fit width, or a percentage of the fitted page. */
+function zoomLabel(): string {
+  const { w0, w } = sizes;
+  if (zoom?.mode === "width") return "Fit width";
+  if (!w0 || w <= w0) return "Fit page";
+  return `${Math.round((w / w0) * 100)}%`;
+}
+function showZoom() {
+  const { w0, w, max, def } = sizes;
+  const label = zoomLabel();
+  for (const el of document.querySelectorAll(".zl")) el.textContent = label;
+  zoomBtn.setAttribute("aria-label", `Page size: ${label}. Change`);
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.disabled = +b.dataset.step! < 0 ? w <= w0 : w >= max;
+  const mode = !zoom ? "default" : zoom.mode === "scale" ? "" : zoom.mode;
+  for (const b of zoomMenu.querySelectorAll<HTMLElement>("[data-zoom]")) b.setAttribute("aria-checked", String(b.dataset.zoom === mode));
+  for (const b of document.querySelectorAll<HTMLElement>(".zfit [data-zoom]")) b.setAttribute("aria-pressed", String(b.dataset.zoom === (zoom?.mode ?? (def > w0 ? "" : "page"))));
+  $("zoom-default-sub").textContent = def > w0 ? `On this screen: ${Math.round((def / w0) * 100)}%, scrolls` : "On this screen: Fit page";
+  $("zoom-sub").textContent = zoom?.mode === "width" ? "As wide as the screen allows" : w > w0 ? "Larger than the screen: scroll to read" : "The whole page in view";
+}
+/** A new page size: the point at the centre of the view stays there; kept on this device (not in the link). */
+function setZoom(z: Zoom | null) {
+  zoom = z;
+  fitPages(viewCentre());
+  saveState(+pageIn.value);
+}
+/** − and +: the next step down or up from the size shown; down to the fitted page, up to ZOOM_MAX. */
+function zoomStep(d: 1 | -1) {
+  const { w0, w, max } = sizes;
+  if (!w0) return;
+  const f = w / w0;
+  if (d > 0) {
+    if (w >= max) return;
+    const n = ZOOM_STEPS.find((x) => x > f * 1.02) ?? max / w0;
+    setZoom({ mode: "scale", f: Math.min(n, max / w0) });
+  } else {
+    const n = [...ZOOM_STEPS].reverse().find((x) => x < f / 1.02) ?? 1;
+    setZoom(n <= 1 ? { mode: "page" } : { mode: "scale", f: n });
   }
 }
+for (const b of document.querySelectorAll<HTMLButtonElement>(".zstep")) b.addEventListener("click", () => zoomStep(+b.dataset.step! as 1 | -1));
+for (const b of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) b.addEventListener("click", () => {
+  const z = b.dataset.zoom;
+  setZoom(z === "page" ? { mode: "page" } : z === "width" ? { mode: "width" } : null);
+  if (b.closest("#zoom-menu")) openSheet(null);
+});
+zoomBtn.addEventListener("click", () => openSheet(openSheetName === "zoom" ? null : "zoom"));
+// the menu: ↑ ↓ (Home, End) move among its three, Tab leaves it closed
+zoomMenu.addEventListener("keydown", (e) => {
+  const all = [...zoomMenu.querySelectorAll<HTMLElement>("button")], i = all.indexOf(document.activeElement as HTMLElement);
+  if (e.key === "Tab") { openSheet(null); return; }
+  const j = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (j === undefined) return;
+  e.preventDefault();
+  all[(j + all.length) % all.length].focus();
+});
+
 // crossing the phone's width while comparing changes how many pages are shown
-new ResizeObserver(() => { if (current.length > 1 && shownTwo !== (shown().length > 1)) paint(); else fitPages(); fitHeader(); }).observe(main);
+new ResizeObserver(() => { if (current.length > 1 && shownTwo !== (shown().length > 1)) paint(); else fitPages(viewCentre()); fitHeader(); }).observe(main);
 
 // --- taps, swipes and long presses on the page ---------------------------------------------------------------
 
@@ -1119,6 +1292,7 @@ function renderPanel(r: Reading) {
   optBtn.innerHTML = `Options<span class="n">${r.pack ? `${r.keys.length} here` : "none here"}</span>` +
     (refused ? `<span class="badge">refused</span>` : "");
   optBtn.setAttribute("aria-label", `Options: ${r.pack ? `${r.keys.length} on this page` : "none on this page"}${nSet ? `, ${nSet} set` : ""}${refused ? ", a choice refused" : ""}`);
+  if (narrow()) fitBar();   // the Options button's count changes its width
   panelBody.querySelector<HTMLButtonElement>("[data-reset-all]")?.addEventListener("click", () => { lastKey = null; choices[rawi] = {}; toggleAt = performance.now(); draw(); });
 }
 panelBody.addEventListener("click", (e) => {

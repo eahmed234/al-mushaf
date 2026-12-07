@@ -60,6 +60,13 @@ export const ayahPage = (ix: AyahIndex, surah: number, ayah: number): number | n
 
 // --- the sūrah search -----------------------------------------------------------------------------------------
 
+/** KFGQPC's Latin sūrah names write ʿayn as ‘ (U+2018) and hamzah as ’ (U+2019): "Āl-‘Imrān", "An-Nisā’". The app
+ *  writes them ʿ (U+02BF) and ʾ (U+02BE). Checked over all 114 names (2026-12-07): every ‘ is an ʿayn and every ’ a
+ *  hamzah (17 and 8 names), so the swap is one to one. Any other quote-like mark is left and reported by the caller. */
+export function latinMarks(s: string): string {
+  return s.replace(/‘/g, "ʿ").replace(/’/g, "ʾ");
+}
+
 /** A Latin name folded for search: no diacritics, no ʿ ʾ ’ ‘ marks, no leading article (al-, an-, ash-, …), no hyphens
  *  or spaces, lower case. "Āl-‘Imrān" → "alimran"; "An-Nisā’" → "nisa". */
 export function foldLatin(s: string): string {

@@ -30,7 +30,7 @@ import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree, packTreeProblems, publishBundle } from "./pack_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { defaultView } from "../src/pack.ts";
-import { ayahIndexProblems, ayahStarts } from "../src/nav.ts";
+import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
 import { buildRuwat, parseCountNames } from "../src/ruwat.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -112,7 +112,9 @@ let nv = 0;
 // KFGQPC's Ḥafṣ data: per āyah its juzʾ (`jozz`) and its sūrah's Latin name, for the running head (docs/render.md §7)
 const kf = existsSync(kfgqpcHafs) ? JSON.parse(readFileSync(kfgqpcHafs, "utf8")) : null;
 const juzOfAyah = new Map(kf?.map((a) => [`${a.sora}:${a.aya_no}`, a.jozz]) ?? []);
-const enOfSurah = new Map(kf?.map((a) => [a.sora, a.sora_name_en]) ?? []);
+// ‘ ’ in KFGQPC's names become the app's ʿ ʾ (nav.ts latinMarks); the publish fails on any other quote mark left
+const enOfSurah = new Map(kf?.map((a) => [a.sora, latinMarks(a.sora_name_en)]) ?? []);
+for (const [n, en] of enOfSurah) if (/['`‘’ʻʼ]/.test(en)) throw new Error(`site.json: sūrah ${n}'s Latin name "${en}" has a quote mark not mapped to ʿ or ʾ`);
 const juz = [];
 mkdirSync(join(pub, "page/madinah15"), { recursive: true });
 for (const f of readdirSync(views).sort()) {

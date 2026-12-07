@@ -1736,6 +1736,22 @@ side by side on a wide screen (the chosen one on the right), a two-segment switc
 arrow keys in a sheet never turn the page. Example from the indexes: al-Kahf 45 starts on p299 in Warsh's count, p298
 in Ḥafṣ's; al-Kahf has 105 āyāt in Warsh's count, 110 in Ḥafṣ's.
 
+## The reader's page size, and a polish of the shell (2026-12-07)
+
+Eisa, on a full-size screen: "the text is too small with no zoom option". At 1667x1040 (2000x1250 at 120%) the page
+fitted to the height was 404 CSS px wide beside the options panel; at 1280x800, 298 px. `web/index.html`,
+`web/src/demo.ts` (docs/render.md "The reader's shell", "View options"): a page size (− , Fit page / Fit width / Default,
++ in the bar; a row in the View sheet on a phone; keys + = − 0), kept per device in `al-mushaf:reader:v1`, not in the
+hash. With nothing chosen a screen wider than a phone opens at a comfortable width when the fitted page would be under
+560 px: now 680 px at 1667x1040 and at 1280x800 (169% and 228% of the fitted page), 554 px at 1024x768, 680 at 820x1000;
+a phone still opens on the whole page. A larger page scrolls inside the reading area (both ways), the bar stays; a turn
+starts at the top. The running head, folio and Compare captions scale with the page. The canvas painter (`?dev`) draws at
+the size shown. Pinch on the page was left out (the panning a zoomed page needs and a two-finger pinch cannot be told
+apart reliably with pointer events; the browser's own pinch stays). The wide bar measures itself (`fitBar`): one row,
+dropping the brand, then the rāwī's "ʿan qāriʾ", then his Arabic name; past that two deliberate rows. The rāwī's own name
+stays whole on a phone (his Arabic name gives way first). Sūrah Latin names: KFGQPC's ‘ ’ are written ʿ ʾ (`nav.ts latinMarks`, checked over all 114:
+17 names with ‘, all ʿayn; 8 with ’, all hamzah; the publish fails on any other quote mark).
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

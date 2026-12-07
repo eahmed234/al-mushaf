@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
-import { ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, matchSurahs } from "../src/nav.ts";
+import { ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMarks, matchSurahs } from "../src/nav.ts";
 import type { PageView } from "../src/layout.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
@@ -105,6 +105,10 @@ test("sūrah search: number, Latin name without marks or article, Arabic name wi
     { n: 18, name: "الكَهف", en: "Al-Kahf", page: 293 }, { n: 26, name: "الشُّعَرَاء", en: "Ash-Shu‘arā’", page: 367 },
   ];
   assert.equal(foldLatin("Ash-Shu‘arā’"), "shuara");
+  // KFGQPC's ‘ ’ become ʿ ʾ; the search folds either form the same way
+  assert.equal(latinMarks("Ash-Shu‘arā’"), "Ash-Shuʿarāʾ");
+  assert.equal(latinMarks("Al-Kahf"), "Al-Kahf");
+  assert.equal(foldLatin(latinMarks("Āl-‘Imrān")), foldLatin("Āl-‘Imrān"));
   assert.equal(foldArabic("الشُّعَرَاء"), "الشعراء");
   assert.deepEqual(matchSurahs(ss, "18").map((s) => s.n), [18]);
   assert.deepEqual(matchSurahs(ss, "2").map((s) => s.n), [2, 26]);
