@@ -445,7 +445,9 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `app.ts` | the app's entry: opens the pack store over the bundled seed, names it as the pack source, starts the background sync and its status line, then loads `demo.ts` |
 | `store.ts` | the pack store: `PackStore` (docs/packs.md's sync for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
-| `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
+| `ruwat.ts` | the picker's twenty ruwāt from `mushaf_data/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
+| `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`; the sūrah search (`foldLatin`, `foldArabic`, `matchSurahs`) |
+| `options.ts` | hash encode/decode (`cmp`; `side=1` is Ḥafṣ), `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`); optional `engine` for `shapeWord` (a trial, off) |
 | `dkhb.ts` | TRIAL, off: DigitalKhatt's `hb.wasm` (be4e771) as the shaping engine, own loader; node scripts with `HB_ENGINE=dk` (`scripts/node.ts loadShaper`); not in the web app |
 | `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); the pause sign in the gap (`PAUSE_SIGN`, `pauseFloor`, `placePause`, `pauseCollisions`); `drawnItem`, `verseOf`, `hitTest`, `fitNatural`, `sliceGeometry`, headers, tas-hīl dot, the sakt sīn (`SAKT`, `placeSakt`, `saktFault`: U+06DC the font leaves on the baseline, over a maddah or a bare letter, is set centred over its own letter at 0.7 size, `gap` 45 above the letter's marks, `clear` 90 from any other letter's sign and 120 from the pause sign, which stands to the left level with the highest sīn; where two would come closer the join gets a tatweel, or an unjoined letter `step` 40 of space, never a sign moved off its letter; only where the code point sits, no rule), rukūʿ marks |
@@ -485,7 +487,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `round_zero.test.ts` | every U+0652 of every exported view's words shapes to the font's round zero (U+06DF) and every U+06E1 to its sukūn (`zeroFaults`); the font still draws U+0652 sukūn-shaped; the oval zero untouched; broken input: `MADINA` without 0652 → 06DF |
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" |
-| `options.test.ts` | hash round trip, cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
+| `nav.test.ts` | the twenty ruwāt once each in order, paired, labels as before (broken inputs: a rāwī twice, a pair out of order, a rāwī with no name of his own, SEVEN splitting a qāriʾ); the āyah index (broken inputs: an end skipped, pages out of order, words after the last end, a hole); Ḥafṣ's index from the views equals KFGQPC's page at every āyah; the sūrah search |
+| `options.test.ts` | hash round trip (with `cmp=` and `side=1`), cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
 | `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |
 | `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
 | `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against the old renderer's measures (`tests/fixtures/old_renderer/`) |
@@ -511,7 +514,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `pack/v5/index.json` | generated | `{schema, layout, bundles: {"rawi/pAAA-BBB": {file, pages: [first, last], sha256, bytes}}, options: {rawi: {file, sha256, bytes}}}` (`pack.ts PackIndex`); the folder is `v{PACK_SCHEMA}`; the publish fails if a bundle's schema is not `pack.ts PACK_SCHEMA` or the tree is not its index (`packTreeProblems`). The contract for the apps: [packs.md](packs.md) |
 | `_headers` | generated | Cloudflare Pages: the content-named files `Cache-Control: public, max-age=31536000, immutable`; the index keeps the default (`max-age=0, must-revalidate`) |
 | `page/madinah15/{rawi}_pNNN.json` | `build/page/madinah15/` | only pages no pack covers |
-| `site.json` | generated | `{schema: 2, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, en, page}], juz: [j per page]}`; sūrahs from Ḥafṣ's `surah_header` lines; `en` (the Latin name) and `juz` (the juzʾ each page begins in: KFGQPC's `jozz` of the āyah of the page's first word) from `sources/kfgqpc/mirror/hafs/hafsData_v18.json`, both left out without it; the publish fails if `juz` does not run 1 to 30 over every page without a step back (schema 1 also held the pack paths, now in the index) |
+| `site.json` | generated | `{schema: 2, views: {file, ruwat: {rawi: [pages]}}, surahs: [{n, name, en, page}], juz: [j per page], ruwat: [{id, en, ar, full, label, qari, qariEn, group}], ayat: {rawi: {file, count, name, ruling?}}, juzStart: [page per juzʾ]}`; sūrahs from Ḥafṣ's `surah_header` lines; `en` (the Latin name) and `juz` (the juzʾ each page begins in: KFGQPC's `jozz` of the āyah of the page's first word) from `sources/kfgqpc/mirror/hafs/hafsData_v18.json`, both left out without it; the publish fails if `juz` does not run 1 to 30 over every page without a step back. `ruwat` (2026-12-07, `src/ruwat.ts buildRuwat`): the twenty in `mushaf_data/ruwat.py`'s order, paired by `QARI`, `group` seven/three from `SEVEN`, `ar` the first name in `data/readers.yaml ruwat:` that means that rāwī alone; the Latin names are `ruwat.ts`'s transliterations (`full` "Warsh ʿan Nāfiʿ"; `label` is the short name except the two al-Dūrīs and Khalaf ʿan Ḥamzah: the select's and the page heading's text, unchanged); the publish fails unless each of the twenty is there once and paired in order. `ayat`: per rāwī his numbering's index file, the count (`ayah_count` of his views), its name (`mushaf_data/counts.py NAMES`), `ruling: false` for the twelve kept on the Kūfī count with no ruling (`data/layout/numbering.yaml`). `juzStart`: the page of each juzʾ's first āyah (KFGQPC's `jozz`, Ḥafṣ's index; p121 and p502 are mid-page starts) (schema 1 also held the pack paths, now in the index) |
+| `ayat/{count}.json` | generated | `{schema: 1, count, surahs: [[page per āyah] per sūrah]}`: the page each āyah starts on in that numbering (`src/nav.ts ayahStarts` over the packs' default views: a word belongs to the verse after its sūrah's last āyah end); one file per distinct index, named by its count (four today: kufi, madani2, madani1, makki, about 24 KB each, 1.6 KB gzipped); the publish fails if an āyah end skips a number, an āyah has no page, or Ḥafṣ's index differs from KFGQPC's `page` at any āyah (0 differ). `build:app` ships them; the app does not sync them (like `site.json`) |
 
 The rāwī list is the ruwāt with packs in the index. A rāwī's pages are his pack pages plus his published views. A
 bundle's sha256 is that of its published bytes, which hold no build hash: a rebuild that leaves a bundle's content the
@@ -525,7 +529,7 @@ updates from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the
 these screens. The build for the shell is the same `index.html` and `demo.ts`, entered through `src/app.ts`:
 
 ```
-cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its licence, site.json, pack/v5/ (195 MB: the seed); no page/
+cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its licence, site.json, ayat/ (the āyah indexes), pack/v5/ (195 MB: the seed); no page/
 ```
 
 `vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
@@ -567,25 +571,47 @@ font); the marks' colours on the page are `style.ts`'s, unchanged. The mock-ups 
 Controls, Options, WordCard, Key).
 
 - **The page fits the screen** (`fitPages`): the page is drawn at the largest size at which all fifteen lines fit both
-  the width and the height left for it; two pages (Beside Ḥafṣ) share the width by the same rule. Above it a running
+  the width and the height left for it; two pages (Compare, a wide screen) share the width by the same rule. Above it a running
   head in Arabic (the sūrah of the page's first word on the right, the juzʾ the page begins in on the left, from
   `site.json`), below it the page number in Arabic digits. The page's `h2` ("Warsh · page 3 · Al-Baqarah", read by
   `mobile/scripts/android.mjs`) is visually hidden for one page and a caption over each of two.
 - **A phone** (narrower than 720 px): nothing but the page. A tap brings up two bars over it: at the top the rāwī
-  (`#rawi-open`) and View; at the bottom the pager (Next on the left with a left chevron, the position "Page N of 604 ·
-  Juzʾ J", Previous on the right) and Go to / Options / Key. Another tap, a swipe or an edge tap hides them; the bar's
-  own Next / Previous keep them. Go to (`#goto-open`, also the position) shows the page field and the sūrah list in the
-  bottom bar (step 2 replaces this row with a sheet). Options, Key and View are sheets from the bottom (rounded top,
-  grabber, gold hairline), with a scrim.
-- **A wide screen**: one top bar stays: rāwī, the pager with the page field, "of 604 · Juzʾ J", the sūrah list, Key,
-  View (and Options below 961 px, where the panel is a sheet). It wraps to two rows where it does not fit (about
-  720-1000 px). Key and View drop down under the bar.
+  (`#rawi-open`: "Warsh ʿan Nāfiʿ" and ورش), Compare and View; at the bottom the pager (Next on the left with a left
+  chevron, the position "Page N of 604 · Juzʾ J", Previous on the right) and Go to / Options / Key. Another tap, a swipe
+  or an edge tap hides them; the bar's own Next / Previous keep them. Options, Key, View, the rāwī picker and Go to are
+  sheets from the bottom (rounded top, grabber, gold hairline), with a scrim.
+- **A wide screen**: one top bar stays: rāwī, the pager with a compact page field, "of 604 · Juzʾ J", Go to, Compare,
+  Key, View (and Options below 961 px, where the panel is a sheet). It wraps to two rows where it does not fit (about
+  720-1000 px). Key, View, the picker and Go to drop down under the bar.
+- **The rāwī picker** (`#rawi-sheet`, step 2, F5): the twenty from `site.json ruwat`, two a row beside their qāriʾ,
+  under "The seven · al-Shāṭibiyyah" and "The three · al-Durrah"; each button the Latin and the Arabic name, the current
+  one filled green (`aria-current`). Arrow keys move in the grid (roving tabindex), Enter or Space chooses, Escape closes;
+  focus is trapped while open and goes back to the button that opened it. `<select id="rawi">` stays in the DOM, visually
+  hidden and out of the tab order, its option texts unchanged (the scripts read it). A rāwī change is a history entry.
+- **Go to** (`#goto`, F6, F7): three tabs (← → between them). Sūrah: a search (the number; the Latin name without
+  diacritics, ʿ ʾ marks or the article; the Arabic name without vowel marks: `nav.ts matchSurahs`), each row number,
+  Arabic name, Latin name and first page, the current one marked "you are here"; an optional Āyah field: with it, the page
+  that āyah starts on in the rāwī's own numbering (`ayat/` index, fetched when Go to opens); out of range, a plain line
+  ("Al-Kahf has 105 āyāt in Warsh's count: choose 1 to 105.") and no jump. A line under the fields names whose count the
+  numbers follow. Enter in either field takes the first sūrah listed. Juzʾ: thirty buttons to `juzStart` (the current one
+  marked). Page: a field 1-604 with Go, and a slider that sets the field. Example: al-Kahf 45 is p299 for Warsh, p298 for
+  Ḥafṣ.
+- **History** (F12): Go to, a sūrah, a juzʾ, the page field, a rāwī change and an example page (`data-go`, a refusal's
+  page link) push an entry (`pushState`), so Back returns; a page turn, a toggle and a compare change replace it.
+  `popstate` and `hashchange` both apply a hash the page did not write itself.
+- **Compare** (F26, F9; in place of Beside Ḥafṣ): Compare opens the picker for a second rāwī (focus starts on the
+  current one, else the other rāwī of the same qāriʾ; Ḥafṣ first as a shortcut; the rāwī read is not offered). A wide
+  screen draws the two side by side, the rāwī read on the left, the one chosen on the right, each captioned; the bar
+  shows "Compare with Qālūn" (change) and Done. A phone shows one page at a time and keeps the top bar up with a
+  two-segment switch (`#cmp-a`, `#cmp-b`) that flips the reading in place, Change and Done. Choosing as the rāwī read the
+  one compared swaps the two. The marks keep their meaning (difference from Ḥafṣ); the Key says so in one line.
 - **Turning the page**: dragging the page to the right brings the next page (a muṣḥaf opens right to left), to the
   left the previous; on a phone a tap in the left 15% of the reading area is the next page, in the right 15% the
   previous; ← and → as before (after a select or the page field is used too: they are blurred on change). The
   position updates at once; a page not read within 120 ms shows a placeholder ("Opening page N…"); a turn scrolls to
   the top and plays the short rise (only a turn: an option toggled on the same page does not; none with
-  `prefers-reduced-motion`).
+  `prefers-reduced-motion`). The rise moves the page only (no opacity), so a throttled or unfinished animation never
+  leaves it invisible. Arrow keys in a sheet, the panel or the card never turn the page.
 - **Taps on the page** (a phone): a word with a mark (a letter in a colour other than the ink, or a bar) opens its word
   card; a press of 500 ms on any word opens its card; any other tap toggles the bars (the edges turn the page; with a
   card open, the tap closes it). A wide screen keeps the click: a word opens its card, elsewhere closes it.
@@ -603,11 +629,11 @@ Controls, Options, WordCard, Key).
 
 | Control | Effect | Hash |
 | --- | --- | --- |
-| Rāwī, Page, Sūrah, Next / Previous (the bar) | which page (arrow keys, swipes and edge taps too) | `r=`, `p=` |
+| Rāwī (picker), Go to (sūrah and āyah, juzʾ, page), the page field, Next / Previous (the bar) | which page (arrow keys, swipes and edge taps too); jumps are history entries | `r=`, `p=` |
 | Options (panel on a wide screen, sheet below 961 px) | the reading choice; refusals listed with one-click fixes; the last valid choice is shown while refused | `c=key.wajh,…`; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word | |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
-| Beside Ḥafṣ (View) | draws Ḥafṣ's page next to the rāwī's (off for Ḥafṣ) | `side=1` |
+| Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (the older Beside Ḥafṣ link, still read and written) |
 | Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
 | Rukūʿ marks (View) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The top and bottom numbers are drawn at `SLICE_STYLE.ruku.digitScale` 1.3 (1.9 until 2026-12-05, Eisa: "just make the top and bottom numbers smaller"); the stack is still fitted at `frameScale` 1.9, so the ع and the āyāt count keep their size and place (`ruku.test.ts`; at a 375 px viewport the smallest number is a 6.7 CSS px tall digit, sheets `build/print_sheets/ruku/`) | `ruku=1` |
 | Lines: Justified (View) | `fitMadina` at `DEFAULT_TEXT_WIDTH` 16,500 font units (DEVIATIONs `spaceFloor` 50, `silahPad` 60, `skipOverflow`) | default, not written |
@@ -628,7 +654,7 @@ not a separate control: it follows the Lines setting. Pages are laid out 1,040 p
 | Pack coverage | Pages 1-604, all twenty ruwāt (2026-12-07; every sūrah's farsh is built). Published under `pack/v5/` for the site and the apps ([packs.md](packs.md)); how long an older schema stays published is not decided |
 | Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
 | Margin | ḥizb and juzʾ names not drawn in the margin; only the rukūʿ margin exists. The juzʾ each page begins in is in the reader's running head (`site.json juz`, from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
-| Reader shell | step 1 of 2 (2026-12-07): step 2 brings a Go to sheet (in place of the page field and sūrah list behind `#goto-open`), a grouped rāwī picker (in place of the select in `#rawi-open`) and "Compare with…" (in place of Beside Ḥafṣ). The bar on a 720-1000 px screen wraps to two rows. Swipes and taps were tried with synthetic pointer events in a desktop browser at 390x844, not on a phone |
+| Reader shell | steps 1 and 2 done (2026-12-07). The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). Swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser at 390x844 and 1280x800, not on a phone or with a screen reader. The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
 | Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |
 | Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb/sajdah places (`own: false`), no ruling yet |
 | Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; Eisa keeps DigitalKhatt's for now |

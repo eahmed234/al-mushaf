@@ -30,7 +30,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Reading packs | all twenty ruwāt, pages 1-604 (2200d78): 1,520 bundles, 0 errors; `render.pack prove` 35,079 cases, 2,703 refused (Warsh's), 0 failures; constraints 0 mismatches; mark overlaps 0 / 0 over 12,080 pages; pause collisions 0 of 53,808 | 2026-12-07 |
 | Pack contract | [docs/packs.md](docs/packs.md): `pack/v5/index.json`, files named by sha256, cached for good; 1,541 files, 197.7 MB raw, 22.6 MB gzip | 2026-12-07 |
 | Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): the live `pack/v5/index.json` equals the local one (checked 2026-12-07), so packs 1-604 are deployed; whether the web code of 9902d64 and later is live: not verified | 2026-12-07 |
-| Web app | options panel per rāwī and page, whole-muṣḥaf choice checked against all constraints, refusals with fix buttons, mobile bottom sheet, word card, rukūʿ toggle, justification, pause signs in the gap, colour-only bars with a measured legend; no visual design of its own yet (the apps use it as is) | 2026-12-05 |
+| Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
 | App entry | `web/src/app.ts`, `store.ts`, `npm run build:app` (docs/render.md "The app entry"): the reader on bundled packs, synced from the site | 2026-12-07 |
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
 | iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
@@ -106,9 +106,11 @@ Rendering (by eye; sheets in `build/`):
 5. **iOS:** when GitHub Actions works, read run 47899600743, fix what the first Mac run finds, look at the screenshots,
    add iOS to `mobile/README.md`, merge `ios-shell`. Both apps: the real app id (not `dev.almushaf.app`), release
    build and signing, a real device.
-6. **The app's visual design** started 2026-12-07 as a Claude design artifact, not yet in the repo: Eisa's choices
-   are the reading page, rāwī and options, word card and key; one polished direction; a "Madinah print" look (cream
-   paper, deep green, dark brown ink, muted gold).
+6. **The app's visual design** (Eisa's "Madinah print": cream, deep green, dark ink, gold hairlines). Built
+   2026-12-07 from the critique in `.impeccable/critique/` (F1-F6, F26): ce72a3b and the commit after it. Left: the
+   other 22 findings (contrast and labels mostly done; dark / sepia theme, screen-reader text layer, first-run
+   choice of rāwī), the sūrah header and rukūʿ margin (Waits on Eisa 10), the options sheet and word card restyled
+   only, a real phone and the emulator, notch insets. The mock-ups are a Claude design canvas, not in the repo.
 7. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file

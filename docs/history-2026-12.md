@@ -1720,6 +1720,22 @@ Try again (F23); Beside Ḥafṣ off for Ḥafṣ (F18). The juzʾ in the runnin
 (`site.json juz`, `assets.mjs`; it fails unless the juzʾ run 1 to 30 over the 604 pages). Step 2 (Go to sheet, grouped
 rāwī picker, Compare with…) is next.
 
+## The reader's shell, step 2 of 2 (2026-12-07)
+
+`web/index.html`, `web/src/demo.ts` (docs/render.md "The reader's shell"). A rāwī picker (F5): the twenty under their
+qāriʾ, two a row, the seven then the three, Latin and Arabic names, arrow keys in the grid; the bar reads "Warsh ʿan
+Nāfiʿ" with ورش. Order, pairs and Arabic names are published into `site.json` by `assets.mjs` from
+`mushaf_data/ruwat.py` and `data/readers.yaml` (`src/ruwat.ts`; the publish fails unless the twenty are there once);
+the hidden `<select id="rawi">` keeps its option texts. Go to (F6, F7): sūrah search with an optional āyah in the
+rāwī's own numbering (four indexes, kufi / madani2 / madani1 / makki, about 24 KB each, `ayat/`, built from the packs'
+default views; Ḥafṣ's equals KFGQPC's page at all 6,236 āyāt), a juzʾ grid (`juzStart`: p121 and p502 are mid-page
+starts that the per-page `juz` alone would have skipped), a page field and slider; an āyah out of range is said, never
+jumped. Deliberate jumps are history entries (F12). Compare with… (F26, F9) in place of Beside Ḥafṣ: any second rāwī,
+side by side on a wide screen (the chosen one on the right), a two-segment switch on a phone; `cmp=` in the hash,
+`side=1` still Ḥafṣ. The page's rise animates the transform only (a throttled animation left the page invisible), and
+arrow keys in a sheet never turn the page. Example from the indexes: al-Kahf 45 starts on p299 in Warsh's count, p298
+in Ḥafṣ's; al-Kahf has 105 āyāt in Warsh's count, 110 in Ḥafṣ's.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

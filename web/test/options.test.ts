@@ -21,7 +21,7 @@ test("URL hash: state round-trips, farsh wujūh as indices", () => {
   const wujuhOf = (k: string) => c.keys.find((x) => x.key === k)?.wujuh.map((w) => w.wajh);
   const farsh = c.keys.find((k) => k.kind === "farsh" && k.wujuh.length > 1)!;
   const s = {
-    rawi: "warsh", page: 19, highlight: true, marks: false, fit: "natural" as const, side: true,
+    rawi: "warsh", page: 19, highlight: true, marks: false, fit: "natural" as const, cmp: "qalun",
     choice: { badal: "tul", madd_arid: "ishba", [farsh.key]: farsh.wujuh[1].wajh, "lin_hamz@7:20:10": "tawassut" },
   };
   const h = encodeHash(s, wujuhOf);
@@ -32,6 +32,11 @@ test("URL hash: state round-trips, farsh wujūh as indices", () => {
   // defaults are left out; unknown parts are ignored
   assert.equal(encodeHash({ rawi: "qalun", page: 3, choice: {}, marks: true, fit: "justified" }, wujuhOf), "#r=qalun&p=3");
   assert.deepEqual(decodeHash("#r=qalun&zz=1&c=,x.", wujuhOf), { rawi: "qalun", choice: {} });
+  // compare: side=1 (the older "Beside Ḥafṣ") is Ḥafṣ and is still what Ḥafṣ is written as; another rāwī is cmp=
+  assert.ok(h.includes("cmp=qalun"), h);
+  assert.deepEqual(decodeHash("#r=warsh&side=1", wujuhOf), { rawi: "warsh", choice: {}, cmp: "hafs" });
+  assert.equal(encodeHash({ rawi: "warsh", choice: {}, cmp: "hafs" }, wujuhOf), "#r=warsh&side=1");
+  assert.deepEqual(decodeHash("#r=warsh&side=0&cmp=x%3Cy", wujuhOf), { rawi: "warsh", choice: {} });
 });
 
 test("cites: reduced to book and page; no Arabic left in any published cite", () => {

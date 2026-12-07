@@ -1,0 +1,119 @@
+/** The reader's navigation data: the twenty ruwāt the picker lists (src/ruwat.ts, from mushaf_data/ruwat.py and
+ *  data/readers.yaml), the page each āyah starts on (src/nav.ts, from the page views) and the sūrah search. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { buildRuwat, parseCountNames, parseReadersRuwat, parseRuwatPy, ruwatProblems } from "../src/ruwat.ts";
+import { ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, matchSurahs } from "../src/nav.ts";
+import type { PageView } from "../src/layout.ts";
+import { REPO, VIEWS } from "../scripts/node.ts";
+
+const RUWAT_PY = readFileSync(join(REPO, "mushaf_data/ruwat.py"), "utf8");
+const READERS = readFileSync(join(REPO, "data/readers.yaml"), "utf8");
+
+test("ruwāt: the twenty once each, in ruwat.py's order, paired, the seven before the three, full Arabic names", () => {
+  const rs = buildRuwat(RUWAT_PY, READERS);
+  assert.equal(rs.length, 20);
+  assert.equal(new Set(rs.map((r) => r.id)).size, 20);
+  assert.deepEqual(rs.map((r) => r.id), parseRuwatPy(RUWAT_PY).ruwat);
+  assert.equal(rs.filter((r) => r.group === "seven").length, 14);
+  // each qāriʾ's two ruwāt are adjacent
+  for (let i = 0; i < 20; i += 2) assert.equal(rs[i].qari, rs[i + 1].qari);
+  // the Arabic names are data/readers.yaml's and tell apart the two al-Dūrīs
+  const ar = Object.fromEntries(rs.map((r) => [r.id, r.ar]));
+  const names = parseReadersRuwat(READERS);
+  for (const r of rs) assert.ok(names.some(([n, ids]) => n === r.ar && ids.length === 1 && ids[0] === r.id), r.id);
+  assert.notEqual(ar.duri_abuamr, ar.duri_kisai);
+  assert.equal(new Set(Object.values(ar)).size, 20);
+  assert.equal(rs.find((r) => r.id === "warsh")!.full, "Warsh ʿan Nāfiʿ");
+  assert.equal(rs.find((r) => r.id === "duri_abuamr")!.full, "al-Dūrī ʿan Abī ʿAmr");
+  // the labels are the names the reader's select and page headings always used (mobile/scripts/android.mjs reads them)
+  const label = Object.fromEntries(rs.map((r) => [r.id, r.label]));
+  assert.deepEqual([label.warsh, label.hafs, label.duri_abuamr, label.duri_kisai, label.khalaf_an_hamzah, label.abul_harith],
+    ["Warsh", "Ḥafṣ", "al-Dūrī ʿan Abī ʿAmr", "al-Dūrī ʿan al-Kisāʾī", "Khalaf ʿan Ḥamzah", "Abū al-Ḥārith"]);
+});
+
+test("ruwāt: a broken ruwat.py or readers.yaml is refused", () => {
+  // a rāwī twice (and so one missing)
+  const twice = RUWAT_PY.replace(`"susi"`, `"warsh"`);
+  assert.throws(() => buildRuwat(twice, READERS), /warsh is in RUWAT 2 times/);
+  // a qāriʾ's pair out of RUWAT's order
+  const swapped = RUWAT_PY.replace(`"nafi": ["qalun", "warsh"]`, `"nafi": ["warsh", "qalun"]`);
+  assert.throws(() => buildRuwat(swapped, READERS), /not RUWAT in order/);
+  // a rāwī with no name of his own in readers.yaml (only the shared bare الدوري left)
+  const noName = READERS.replace(/^ {2}الدوري عن الكسائي: \[duri_kisai\]\n/mu, "").replace(/^ {2}دوري الكسائي: \[duri_kisai\]\n/mu, "").replace(/^ {2}دوري علي: \[duri_kisai\]\n/mu, "");
+  assert.notEqual(noName, READERS);
+  assert.throws(() => buildRuwat(RUWAT_PY, noName), /no name for duri_kisai alone/);
+  // SEVEN cutting a qāriʾ in two
+  assert.ok(ruwatProblems(parseRuwatPy(RUWAT_PY.replace("RUWAT[:14]", "RUWAT[:13]")), parseReadersRuwat(READERS)).some((p) => p.includes("SEVEN")));
+});
+
+test("count names come from counts.py", () => {
+  const n = parseCountNames(readFileSync(join(REPO, "mushaf_data/counts.py"), "utf8"));
+  assert.ok(n.kufi && n.madani2 && n.madani1 && n.makki);
+});
+
+const line = (items: object[]) => ({ n: 1, type: "text" as const, items: items as never });
+const w = (slot: string) => ({ t: "word", slot });
+const end = (slot: string, n: number) => ({ t: "ayah", slot, n });
+
+test("āyah index: a verse running over a page starts where its first word is", () => {
+  const pages: [number, Pick<PageView, "lines">][] = [
+    [1, { lines: [line([w("1:1:1"), w("1:1:2"), end("1:1:2", 1), w("1:2:1")])] }],
+    [2, { lines: [line([w("1:2:2"), end("1:2:2", 2), w("1:3:1"), end("1:3:1", 3)])] }],
+  ];
+  const ix = ayahStarts(pages);
+  assert.deepEqual(ix, [[1, 1, 2]]);
+  assert.equal(ayahPage(ix, 1, 3), 2);
+  assert.equal(ayahPage(ix, 1, 4), null);
+});
+
+test("āyah index: broken inputs are refused", () => {
+  // an āyah end missing: the next one skips a number
+  assert.throws(() => ayahStarts([[1, { lines: [line([w("1:1:1"), w("1:2:1"), end("1:2:1", 2)])] }]]), /after 1:0/);
+  // pages out of order
+  assert.throws(() => ayahStarts([[2, { lines: [] }], [1, { lines: [] }]]), /page order/);
+  // words after a sūrah's last āyah end
+  assert.throws(() => ayahStarts([[1, { lines: [line([w("1:1:1"), end("1:1:1", 1), w("1:2:1")])] }]]), /after its last āyah end/);
+  // an index with a hole and one going backwards
+  const bad = Array.from({ length: 114 }, () => [5]);
+  bad[1] = [5, 4];
+  bad[2] = [6, undefined as never, 7];
+  const p = ayahIndexProblems(bad);
+  assert.ok(p.some((x) => x.startsWith("2:2 ")), p.join("; "));
+  assert.ok(p.some((x) => x.startsWith("3:2 has no page")), p.join("; "));
+  assert.deepEqual(ayahIndexProblems(Array.from({ length: 114 }, () => [1])), []);
+});
+
+const hafsData = join(REPO, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
+test("āyah index: Ḥafṣ's from the page views is KFGQPC's page for every āyah; Warsh's count differs", { skip: !existsSync(hafsData) || !existsSync(join(VIEWS, "warsh_p604.json")) }, () => {
+  const of = (rawi: string) => ayahStarts(Array.from({ length: 604 }, (_, i) => [i + 1, JSON.parse(readFileSync(join(VIEWS, `${rawi}_p${String(i + 1).padStart(3, "0")}.json`), "utf8")) as PageView] as [number, PageView]));
+  const hafs = of("hafs"), warsh = of("warsh");
+  assert.deepEqual(ayahIndexProblems(hafs), []);
+  assert.deepEqual(ayahIndexProblems(warsh), []);
+  const kf = JSON.parse(readFileSync(hafsData, "utf8")) as { sora: number; aya_no: number; page: number }[];
+  assert.equal(kf.length, hafs.reduce((a, r) => a + r.length, 0));
+  assert.deepEqual(kf.filter((a) => ayahPage(hafs, a.sora, a.aya_no) !== a.page), []);
+  // al-Baqarah: one āyah fewer in Warsh's count (the views' own numbers, render/numbering.py)
+  assert.equal(hafs[1].length - warsh[1].length, 1);
+});
+
+test("sūrah search: number, Latin name without marks or article, Arabic name without vowels", () => {
+  const ss = [
+    { n: 2, name: "البَقَرَة", en: "Al-Baqarah", page: 2 }, { n: 3, name: "آل عِمران", en: "Āl-‘Imrān", page: 50 },
+    { n: 18, name: "الكَهف", en: "Al-Kahf", page: 293 }, { n: 26, name: "الشُّعَرَاء", en: "Ash-Shu‘arā’", page: 367 },
+  ];
+  assert.equal(foldLatin("Ash-Shu‘arā’"), "shuara");
+  assert.equal(foldArabic("الشُّعَرَاء"), "الشعراء");
+  assert.deepEqual(matchSurahs(ss, "18").map((s) => s.n), [18]);
+  assert.deepEqual(matchSurahs(ss, "2").map((s) => s.n), [2, 26]);
+  assert.deepEqual(matchSurahs(ss, "baqara").map((s) => s.n), [2]);
+  assert.deepEqual(matchSurahs(ss, "al-kahf").map((s) => s.n), [18]);
+  assert.deepEqual(matchSurahs(ss, "shuara").map((s) => s.n), [26]);
+  assert.deepEqual(matchSurahs(ss, "imran").map((s) => s.n), [3]);
+  assert.deepEqual(matchSurahs(ss, "بقرة").map((s) => s.n), [2]);
+  assert.deepEqual(matchSurahs(ss, "الكهف").map((s) => s.n), [18]);
+  assert.deepEqual(matchSurahs(ss, "zzz"), []);
+  assert.equal(matchSurahs(ss, " ").length, 4);
+});

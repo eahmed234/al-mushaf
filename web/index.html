@@ -61,17 +61,31 @@
     .brand { display: flex; align-items: baseline; gap: 8px; margin-right: 4px; white-space: nowrap; }
     .brand b { font-weight: 600; font-size: 15px; color: var(--green); }
     .brand span { color: var(--muted); font-size: 13px; }
-    #rawi-open { display: flex; align-items: center; gap: 8px; }
-    #rawi-open .lbl { color: var(--muted); }
-    #rawi { color: var(--green); font-weight: 600; min-width: 9em; }
+    /* the rāwī: "Warsh ʿan Nāfiʿ" and his Arabic name; the picker opens from it */
+    #rawi-open { justify-content: space-between; gap: 8px; min-width: 0; padding: 0 12px 0 14px; }
+    #rawi-open .rn { font-weight: 600; color: var(--green); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rawi-open .ra { color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; flex: none; }
+    #rawi-open svg { width: 16px; height: 16px; stroke: var(--green); }
+    #rawi-open[aria-expanded=true], #cmp-open[aria-expanded=true] { border-color: var(--green); background: var(--sel); }
+    /* compare: on a wide screen "Compare with Qālūn" and Done; on a phone a two-segment switch, Change and Done */
+    #cmp-open .c-on, #cmp-open .c-ph, #cmp-switch, #cmp-done { display: none; }
+    body.comparing #cmp-open .c-off { display: none; }
+    body.comparing #cmp-open .c-on { display: inline; }
+    body.comparing #cmp-open { border-color: var(--green); }
+    #cmp-open b { color: var(--green); font-weight: 600; }
+    body.comparing #cmp-done { display: inline-flex; color: var(--green); border-color: var(--green); font-weight: 600; }
+    #cmp-switch { gap: 4px; padding: 3px; border: 1px solid var(--outline); border-radius: 15px; background: var(--paper); }
+    #cmp-switch button { flex: 1 1 0; min-width: 0; height: 44px; border: 0; border-radius: 12px; background: none; font-size: 15px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    #cmp-switch button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
+    #cmp-switch button:hover:not([aria-pressed=true]) { background: var(--hair); }
     #pagebar { display: flex; align-items: center; gap: 8px 10px; flex: 1 1 auto; min-width: 0; }
-    #pagebar .pager, #pagebar #goto-row, #pagebar .actions { display: contents; }
-    #next { order: 1; } #goto-row .pg { order: 2; } #pageinfo { order: 3; } #prev { order: 4; } #goto-row .sr { order: 5; }
-    #key-open { order: 6; margin-left: auto; } #options-open { order: 7; }
-    #goto-row label { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; }
+    #pagebar .pager, #pagebar .actions { display: contents; }
+    #next { order: 1; } .pg { order: 2; } #pageinfo { order: 3; } #prev { order: 4; } #goto-open { order: 5; }
+    #cmp-open { order: 6; margin-left: auto; } #cmp-done { order: 7; } #key-open { order: 8; } #options-open { order: 9; }
+    .pg { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; }
     #pageinfo { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    #surah { max-width: 14em; }
-    #pos, #goto-open { display: none; }
+    #pos { display: none; }
     button.turn { font-weight: 600; }
     #next { color: var(--green); border-color: var(--green); }
     #options-open { white-space: nowrap; }
@@ -84,7 +98,7 @@
       /* one row where it fits; a narrower window wraps the bar rather than clip it */
       #bar { flex-wrap: wrap; }
       #pagebar { display: contents; }
-      .brand { order: -2; } #rawi-open { order: -1; } #view-open { order: 8; } #stats { order: 9; }
+      .brand { order: -2; } #rawi-open { order: -1; max-width: 22em; } #view-open { order: 10; } #stats { order: 11; }
     }
     @media (min-width: 720px) and (max-width: 1179.98px) { .brand { display: none; } }
     @media (min-width: 961px) { #options-open { display: none; } }
@@ -126,7 +140,8 @@
     #firstrun span { flex: 1 1 auto; }
     #pack-status { margin: 10px 20px 0; flex: none; }
 
-    @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+    /* transform only: the page at rest is fully visible whether or not the animation runs to its end */
+    @keyframes rise { from { transform: translateY(6px); } }
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
       .page.turn, .placeholder .surface span { animation: none; }
@@ -161,6 +176,73 @@
     @media (min-width: 720px) {
       .sheet { top: calc(var(--hh, 57px) + 6px); right: 16px; width: 360px; max-height: calc(100dvh - var(--hh, 57px) - 24px);
         border: 1px solid var(--outline); border-radius: 14px; box-shadow: 0 8px 28px rgba(42, 33, 24, .16); }
+    }
+
+    /* --- the rāwī picker and Go to: a sheet from the bottom (phone), a popover under the bar (wide) --- */
+    .modal .sh-b { gap: 8px; }
+    #rawi-body h3 { margin: 6px 0 0; padding-bottom: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--gold-text);
+      letter-spacing: .04em; border-bottom: 1px solid #D9C9A0; }
+    #rawi-body h3:first-child { margin-top: 0; }
+    .qrow { display: flex; align-items: center; gap: 10px; }
+    .qrow .qn { width: 76px; flex: none; font-size: 13px; line-height: 16px; color: var(--muted); }
+    .qrow .pair { display: flex; gap: 8px; flex: 1 1 0; min-width: 0; }
+    button.rw { height: 52px; flex: 1 1 0; min-width: 0; padding: 0 6px; flex-direction: column; gap: 0; border-radius: 10px; }
+    button.rw .en { font-size: 14px; line-height: 18px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    button.rw .ar { font-size: 13px; line-height: 19px; color: var(--muted); font-weight: 400; max-width: 100%; overflow: hidden; white-space: nowrap; }
+    button.rw[aria-current=true] { background: var(--green); border-color: var(--green); color: var(--paper); }
+    button.rw[aria-current=true] .ar { color: #DDE7D6; }
+    button.rw[aria-current=true]:focus-visible { outline-color: var(--green-dark); }
+    button.rw[aria-disabled=true] { border-style: dashed; color: var(--muted); cursor: default; background: none; }
+    button.rw[aria-disabled=true] .en::after { content: " · reading"; font-weight: 400; }
+    .shortcut { display: flex; align-items: center; gap: 10px; }
+    .shortcut button { flex: 1 1 auto; height: 44px; border-color: var(--green); color: var(--green); font-weight: 600; border-radius: 12px; }
+    .shortcut button .ar { font-weight: 400; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; padding: 3px; border: 1px solid var(--outline); border-radius: 25px; flex: none; }
+    .tabs button { height: 44px; flex: 1 1 0; border: 0; border-radius: 22px; background: none; font-size: 14px; font-weight: 500; }
+    .tabs button[aria-selected=true] { background: var(--green); color: var(--paper); font-weight: 600; }
+    .tabs button:hover:not([aria-selected=true]) { background: var(--hair); }
+    .gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .gp[hidden] { display: none; }
+    .fields { display: flex; gap: 8px; align-items: flex-end; }
+    .f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .f.grow { flex: 1 1 0; min-width: 0; }
+    .f.ay { width: 96px; flex: none; }
+    .modal input[type=search], .modal input[type=number] { height: 44px; width: 100%; text-align: left; padding: 0 12px; font-size: 16px;
+      border: 1px solid var(--grabber); border-radius: 10px; background: #FFFDF6; color: var(--ink); }
+    .modal input::placeholder { color: #6E6253; }
+    .modal input:hover { border-color: var(--green); }
+    .modal input[aria-invalid=true] { border-color: var(--refuse-line); }
+    button.primary { height: 44px; min-width: 72px; background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--green-dark); }
+    .msg { margin: 0; font-size: 13px; line-height: 18px; color: var(--refuse); }
+    .msg:empty { display: none; }
+    .hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .slist { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 0; min-height: 0; border-top: 1px solid var(--hair);
+      overscroll-behavior: contain; }
+    .slist button { width: 100%; height: auto; min-height: 46px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--hair);
+      border-radius: 0; background: none; justify-content: flex-start; gap: 12px; font-weight: 400; text-align: left; }
+    .slist button:hover { background: var(--hair); }
+    .slist button[aria-current=true] { background: var(--sel); }
+    .slist .no { width: 28px; flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slist .sa { font-size: 18px; line-height: 28px; font-weight: 600; }
+    .slist .se { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slist .here { font-size: 11px; font-weight: 600; color: var(--green); margin-left: 6px; }
+    .slist .sp { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .slist .empty { padding: 12px 10px; color: var(--muted); }
+    .juz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .juz-grid button { height: 48px; padding: 0; font-size: 16px; font-variant-numeric: tabular-nums; border-radius: 10px; }
+    .juz-grid button[aria-current=true] { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 600; }
+    #goto-range { width: 100%; height: 44px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .range-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -8px; }
+    #goto .sh-b.goto-b { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    #goto, #rawi-sheet { overflow: hidden; }
+    #rawi-sheet .sh-b { overflow-y: auto; overscroll-behavior: contain; }
+    #gp-surah { flex: 1 1 auto; }
+    #key-cmp { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+    @media (min-width: 720px) {
+      #rawi-sheet { left: 16px; right: auto; width: 460px; }
+      #goto { width: 420px; }
+      #goto.tall { height: min(620px, calc(100dvh - var(--hh, 57px) - 24px)); }
     }
 
     /* --- options: layout, panel / sheet, notices, word card --- */
@@ -276,19 +358,24 @@
         opacity: 0; visibility: hidden; transition: opacity .16s var(--ease), visibility 0s linear .16s; }
       body.bars #bar { opacity: 1; visibility: visible; transition: opacity .16s var(--ease); }
       .brand, #stats { display: none !important; }
-      #rawi-open { flex: 1 1 auto; min-width: 0; }
-      #rawi-open .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      #rawi { flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 12px; font-size: 15px; padding: 0 14px; }
-      #view-open { height: 44px; border-radius: 12px; padding: 0 14px; }
+      #rawi-open { flex: 1 1 auto; height: 44px; border-radius: 12px; font-size: 15px; }
+      #view-open, #cmp-open, #cmp-done { height: 44px; border-radius: 12px; padding: 0 12px; flex: none; }
+      #cmp-open { margin-left: 0; }
+      #view-open svg { display: none; }
+      #rawi-open { padding: 0 10px 0 12px; gap: 6px; }
+      /* comparing on a phone: the bar stays, with the switch in place of the rāwī and View */
+      body.comparing #bar { opacity: 1; visibility: visible; }
+      body.comparing #rawi-open, body.comparing #view-open { display: none; }
+      body.comparing #cmp-switch { display: flex; flex: 1 1 auto; min-width: 0; }
+      body.comparing #cmp-open .c-on { display: none; }
+      body.comparing #cmp-open .c-ph { display: inline; }
+      body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); }
+      body.comparing #notices, body.comparing #pack-status { top: 76px; }
       #pagebar { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 10px;
         padding: 10px 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: rgba(247, 241, 225, .97);
         border-top: 1px solid var(--gold); box-shadow: var(--bar-shadow); }
       #pagebar .pager, #pagebar .actions { display: flex; gap: 8px; align-items: center; }
-      #pagebar #goto-row { display: none; }
-      body.goto #pagebar #goto-row { display: flex; gap: 8px; align-items: center; }
-      #goto-row .sr { flex: 1 1 auto; min-width: 0; }
-      #goto-row .sr select { flex: 1 1 auto; min-width: 0; max-width: none; }
-      #goto-row .pg input { height: 44px; }
+      .pg, #pageinfo { display: none; }
       #pagebar button { height: 44px; border-radius: 12px; }
       #next, #prev { width: 92px; flex: none; }
       #next { order: 0; } #prev { order: 0; }
@@ -297,11 +384,10 @@
       #pos .p1 span { font-weight: 400; color: var(--muted); }
       #pos .p2 { font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 400; white-space: nowrap; }
       .actions button { flex: 1 1 0; padding: 0 8px; white-space: nowrap; min-width: 0; }
-      #key-open, #options-open { order: 0; }
-      #goto-open { display: inline-flex; }
+      #key-open, #options-open, #goto-open, #cmp-open, #cmp-done { order: 0; }
       #key-open { margin-left: 0; }
       body:not(.bars) #pagebar { visibility: hidden; }
-      body.goto #goto-open, body.goto #pos { color: var(--green); }
+      #goto-open[aria-expanded=true], #pos[aria-expanded=true] { color: var(--green); }
       main { padding: max(3px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom)); }
       .rhead { height: 20px; font-size: 13px; }
       .folio { height: 20px; font-size: 13px; }
@@ -317,26 +403,30 @@
       .sheet { left: 0; right: 0; bottom: 0; max-height: 80vh; border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0;
         box-shadow: var(--sheet-shadow); }
       .sheet .grab { display: block; }
+      #rawi-sheet { top: max(40px, env(safe-area-inset-top)); max-height: none; }
+      #goto { top: auto; max-height: calc(100dvh - 96px); }
+      #goto.tall { top: max(96px, calc(env(safe-area-inset-top) + 40px)); max-height: none; }
     }
   </style>
 </head>
 <body>
   <header id="bar">
     <div class="brand"><b>al-Mushaf</b><span class="dev-only">options preview</span></div>
-    <div id="rawi-open"><label class="lbl" for="rawi">Rāwī</label><select id="rawi"></select></div>
+    <button id="rawi-open" aria-haspopup="dialog" aria-controls="rawi-sheet" aria-expanded="false"><span class="rn" id="rawi-name"></span><span class="ra" id="rawi-ar" lang="ar" dir="rtl"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <label class="sr-only" for="rawi">Rāwī</label><select id="rawi" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+    <div id="cmp-switch" role="group" aria-label="Which reading to show"><button id="cmp-a" aria-pressed="true"></button><button id="cmp-b" aria-pressed="false"></button></div>
+    <button id="cmp-open" aria-haspopup="dialog" aria-controls="rawi-sheet" aria-expanded="false"><span class="c-off">Compare</span><span class="c-on">Compare with <b id="cmp-name"></b></span><span class="c-ph">Change</span></button>
+    <button id="cmp-done" title="Stop comparing">Done</button>
     <nav id="pagebar" aria-label="Pages">
-      <div id="goto-row">
-        <label class="pg">Page <input id="page" type="number" min="1" max="604" step="1" inputmode="numeric"></label>
-        <span id="pageinfo"></span>
-        <label class="sr">Sūrah <select id="surah"></select></label>
-      </div>
       <div class="pager">
         <button id="next" class="turn" aria-label="Next page" title="Next page (← key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="bt">Next</span></button>
-        <button id="pos" aria-controls="goto-row" aria-expanded="false" aria-label="Go to a page or sūrah"><span class="p1">Page <b id="pos-page"></b> <span id="pos-of"></span></span><span class="p2" id="pos-sub"></span></button>
+        <label class="pg">Page <input id="page" type="number" min="1" max="604" step="1" inputmode="numeric"></label>
+        <span id="pageinfo"></span>
+        <button id="pos" aria-haspopup="dialog" aria-controls="goto" aria-expanded="false" aria-label="Go to a sūrah, juzʾ or page"><span class="p1">Page <b id="pos-page"></b> <span id="pos-of"></span></span><span class="p2" id="pos-sub"></span></button>
         <button id="prev" class="turn" aria-label="Previous page" title="Previous page (→ key)"><span class="bt">Previous</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="actions">
-        <button id="goto-open" aria-controls="goto-row" aria-expanded="false">Go to</button>
+        <button id="goto-open" aria-haspopup="dialog" aria-controls="goto" aria-expanded="false">Go to</button>
         <button id="options-open" aria-controls="panel" aria-expanded="false">Options</button>
         <button id="key-open" aria-controls="key" aria-expanded="false">Key</button>
       </div>
@@ -362,6 +452,7 @@
       <button class="x" data-close aria-label="Close the key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sh-b">
       <div class="kinds"><span><span class="sw"></span>coloured letter</span><span><span class="sw bar"></span>bar under the word</span><span><span class="sw bar dash"></span>farsh word</span></div>
+      <p class="note" id="key-cmp" hidden></p>
       <ul id="legend"></ul>
       <p class="empty" id="legend-empty" hidden></p>
     </div>
@@ -372,12 +463,51 @@
       <button class="x" data-close aria-label="Close the view settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sh-b">
       <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
-      <label class="row"><span>Beside Ḥafṣ<small>Ḥafṣ's page next to this rāwī's</small></span><input type="checkbox" id="side"></label>
       <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
       <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf's: a small ع after the rukūʿ's last āyah, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
       <label class="row">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
       <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
       <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
+    </div>
+  </section>
+  <section id="rawi-sheet" class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="rawi-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><div><h2 id="rawi-h">Rāwī</h2><span class="sh-sub" id="rawi-sub">The qāriʾ on the left, his two ruwāt beside him</span></div>
+      <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b" id="rawi-body"></div>
+  </section>
+  <section id="goto" class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="goto-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><div><h2 id="goto-h">Go to</h2><span class="sh-sub">Sūrah and āyah, juzʾ, or page</span></div>
+      <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b goto-b">
+      <div class="tabs" role="tablist" aria-label="Go to by">
+        <button role="tab" id="tab-surah" aria-controls="gp-surah" aria-selected="true">Sūrah</button>
+        <button role="tab" id="tab-juz" aria-controls="gp-juz" aria-selected="false" tabindex="-1">Juzʾ</button>
+        <button role="tab" id="tab-page" aria-controls="gp-page" aria-selected="false" tabindex="-1">Page</button>
+      </div>
+      <div class="gp" id="gp-surah" role="tabpanel" aria-labelledby="tab-surah">
+        <div class="fields">
+          <label class="f grow">Sūrah, by name or number<input id="goto-q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. 18 or Kahf" aria-controls="goto-list"></label>
+          <label class="f ay">Āyah<input id="goto-ayah" type="number" inputmode="numeric" min="1" step="1" placeholder="1" aria-describedby="goto-msg goto-count"></label>
+        </div>
+        <p class="msg" id="goto-msg" role="status"></p>
+        <p class="hint" id="goto-count"></p>
+        <ul class="slist" id="goto-list" aria-label="Sūrahs"></ul>
+      </div>
+      <div class="gp" id="gp-juz" role="tabpanel" aria-labelledby="tab-juz" hidden>
+        <p class="hint">The first page of each juzʾ.</p>
+        <div class="juz-grid" id="goto-juz"></div>
+      </div>
+      <div class="gp" id="gp-page" role="tabpanel" aria-labelledby="tab-page" hidden>
+        <div class="fields">
+          <label class="f grow">Page, 1 to 604<input id="goto-page" type="number" inputmode="numeric" min="1" max="604" step="1"></label>
+          <button id="goto-go" class="primary">Go</button>
+        </div>
+        <p class="msg" id="goto-page-msg" role="status"></p>
+        <input id="goto-range" type="range" min="1" max="604" step="1" aria-label="Page">
+        <div class="range-ends" aria-hidden="true"><span>1</span><span id="goto-range-max">604</span></div>
+      </div>
     </div>
   </section>
   <div id="scrim"></div>
