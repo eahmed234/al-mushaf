@@ -101,9 +101,8 @@ const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 /** The Capacitor shell's storage: the Filesystem plugin, directory LIBRARY_NO_CLOUD (kept on the device, not backed
  *  up to iCloud), under `packs/v{schema}/`, as the iOS spike did (mobile-spike harness.js check d, whose
  *  writeFile / readFile / stat calls ran in the iOS simulator).
- *  NOT RUN: this class has never been run. The spike stored utf8 text; this one writes base64 (no `encoding`), which
- *  the plugin documents but nothing here has exercised, and `list` walks `readdir` (not used by the spike). The shell
- *  session must run it (docs/render.md "The app entry") before anything relies on it. */
+ *  Run on the Android emulator (2026-12-07, mobile/report/android/result.json: base64 write and read back, `list`,
+ *  `delete`, missing files; LIBRARY_NO_CLOUD is the app's files/ folder there). Not yet run on iOS. */
 export class CapacitorStorage implements FileStorage {
   private readonly dir: string;
   private readonly fs: CapFilesystem;
@@ -378,7 +377,9 @@ export class PackStore {
     let why = "";
     for (let t = 1; t <= this.o.fileTries; t++) {
       let r: Response;
-      try { r = await this.net(this.url(e.file)); } catch (x) { throw new Offline(`the connection broke while downloading ${e.file} (${(x as Error).message})`); }
+      // a retry goes past the web view's HTTP cache: pack files are served as immutable, so a plain fetch would be
+      // answered with the same wrong bytes again (seen in the Android emulator, 2026-12-07)
+      try { r = await this.net(this.url(e.file), t > 1 ? { cache: "reload" } : undefined); } catch (x) { throw new Offline(`the connection broke while downloading ${e.file} (${(x as Error).message})`); }
       if (r.status === 404) throw new Stale(`${e.file}: HTTP 404 (the site was deployed after the index was fetched)`);
       if (!r.ok) { why = `${e.file}: HTTP ${r.status}`; continue; }
       let b: Uint8Array;

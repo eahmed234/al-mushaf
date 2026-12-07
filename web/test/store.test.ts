@@ -101,6 +101,18 @@ test("a file that is wrong once and right on the retry is stored", async () => {
   assert.ok(s.available("a"));
 });
 
+test("a retry of a wrong file goes past the HTTP cache (a cached wrong answer would come back for ever)", async () => {
+  const site = new Site(CONTENT);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p001-008"].file;
+  const real = site.fetch;
+  // like a web view's cache holding wrong bytes for an immutable file: only a fetch that reloads gets the real ones
+  site.fetch = async (u, i) => (String(u).endsWith(f) && i?.cache !== "reload" ? new Response("garbage") : real(u, i));
+  const s = store(site);
+  assert.equal((await s.download("a")).status, "ok");
+  assert.ok(s.available("a"));
+});
+
 test("a download cut off after N files resumes and fetches only the files still missing", async () => {
   const site = new Site(CONTENT);
   const idx = (site.idx = await site.index());
