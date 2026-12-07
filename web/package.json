@@ -9,6 +9,8 @@
     "prebuild": "node scripts/assets.mjs",
     "build": "tsc --noEmit && vite build",
     "deploy": "npm run build && npx wrangler pages deploy dist --project-name al-mushaf --branch main",
+    "build:app": "tsc --noEmit && vite build --mode app",
+    "prebuild:app": "node scripts/assets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/",
     "render": "node scripts/render.ts",

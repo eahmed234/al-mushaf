@@ -2,7 +2,9 @@
 
 For whoever builds the iOS or Android app. The apps wrap the web renderer (`web/src/`) and download the reading data
 from the site at runtime ([decisions.md](decisions.md), Rendering, "Mobile apps wrap the web renderer"). This page says
-what to download, how to tell what changed, and what the app must keep. It does not choose the shell technology.
+what to download, how to tell what changed, and what the app must keep. It does not choose the shell technology. The
+app's own implementation of this page (`web/src/store.ts`, entered through `web/src/app.ts`) is described in
+[render.md](render.md#the-app-entry).
 
 The data is a set of static files on the site (`https://al-mushaf.pages.dev`). There is no API and no login. A rebuild
 of the packs and a deploy of the site is how a correction to the readings reaches the apps; the app is not rebuilt for

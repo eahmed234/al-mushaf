@@ -9,7 +9,8 @@ import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
-import { changedSlots, defaultView, packIndexPath, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type PackIndex, type Refusal } from "./pack.ts";
+import { changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
+import { packSource } from "./source.ts";
 import { conflicts, placeOf, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -38,17 +39,17 @@ interface Site {
 }
 
 const t0 = performance.now();
-const [shaper, site, packIndex] = await Promise.all([
+const [shaper, site, source] = await Promise.all([
   fetch(`/${MADINA.file}`).then((r) => r.arrayBuffer()).then((b) => Shaper.load(b, MADINA)),
   fetch("/site.json").then((r) => r.json() as Promise<Site>),
-  fetch("/" + packIndexPath()).then((r) => r.json() as Promise<PackIndex>),
+  packSource(),   // the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
 ]);
-const PACK_DIR = packIndexPath().replace(/index\.json$/, "");
+const packIndex = source.index;
 /** Per rāwī: [bundle, first page, last page, file]. */
 const bundles: Record<string, [bundle: string, first: number, last: number, file: string][]> = {};
 for (const [key, e] of Object.entries(packIndex.bundles)) {
   const [rawi, bundle] = key.split("/");
-  (bundles[rawi] ??= []).push([bundle, e.pages[0], e.pages[1], PACK_DIR + e.file]);
+  (bundles[rawi] ??= []).push([bundle, e.pages[0], e.pages[1], e.file]);
 }
 const coldStart = performance.now() - t0;
 
@@ -68,9 +69,10 @@ const hasPack = (rawi: string, page: number) => bundleAt(rawi, page) !== undefin
 const lastPackPage = (rawi: string) => Math.max(...bundles[rawi].map((b) => b[2]));
 
 const cache = new Map<string, Promise<unknown>>();
-function get<T>(file: string): Promise<T> {
+/** A file by name: a page view from the site (`url`), else a pack file (relative to the index) from the pack source. */
+function get<T>(file: string, url = false): Promise<T> {
   if (!cache.has(file)) {
-    const p = fetch("/" + file).then((r) => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); });
+    const p = url ? fetch("/" + file).then((r) => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); }) : source.json(file);
     p.catch(() => cache.delete(file));
     cache.set(file, p);
   }
@@ -83,10 +85,10 @@ async function loadPack(rawi: string, page: number): Promise<Pack | null> {
   return b.pages[String(page)] ?? null;
 }
 const loadView = (rawi: string, page: number) =>
-  get<PageView>(site.views.file.replace("{rawi}", rawi).replace("{page3}", String(page).padStart(3, "0")));
+  get<PageView>(site.views.file.replace("{rawi}", rawi).replace("{page3}", String(page).padStart(3, "0")), true);
 const catalogues = new Map<string, Catalogue>();
 async function loadCat(rawi: string): Promise<Catalogue> {
-  const c = await get<Catalogue>(PACK_DIR + packIndex.options[rawi].file);
+  const c = await get<Catalogue>(packIndex.options[rawi].file);
   catalogues.set(rawi, c);
   return c;
 }

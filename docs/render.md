@@ -87,6 +87,7 @@ the repo root.
 | `build/` | the commands below | views, shape dumps, packs, catalogues, vectors, proofs, reports, sheets |
 | `web/public/` | `npm run assets` | what the site fetches |
 | `web/dist/` | `npm run build` | the built site |
+| `web/dist-app/` | `npm run build:app` | the app entry's build: the same screens and the packs as the seed ([§7](#the-app-entry)) |
 
 ### From a clean checkout to the demo
 
@@ -123,6 +124,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | --- | --- |
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
+| `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (195 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run deploy` | `npm run build`, then `npx wrangler pages deploy dist --project-name al-mushaf --branch main` (Cloudflare Pages; needs a wrangler login) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
@@ -437,7 +439,10 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 
 | File | Does |
 | --- | --- |
-| `demo.ts` | the options preview: loads font, `site.json` and `pack/v5/index.json`, reads packs or views, options panel, refusals with fixes, word card, URL hash, timing line |
+| `demo.ts` | the options preview: loads font, `site.json` and the pack index (from a pack source, below), reads packs or views, options panel, refusals with fixes, word card, URL hash, timing line |
+| `source.ts` | `PackSource`: where the demo gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`) |
+| `app.ts` | the app's entry: opens the pack store over the bundled seed, names it as the pack source, starts the background sync and its status line, then loads `demo.ts` |
+| `store.ts` | the pack store: `PackStore` (docs/packs.md's sync for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
 | `options.ts` | hash encode/decode, `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; `MADINA` font config (same map and sha256 as `page.py`); optional `engine` for `shapeWord` (a trial, off) |
@@ -466,6 +471,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `line_samples.ts` | lays out page views given as files (PNG and per-line āyah-end places) for `tools/line_samples.py`: DigitalKhatt's lines against KFGQPC's beside the print, `build/print_sheets/lines/` | by-eye report |
 | `ruku_sizes.ts` | the rukūʿ stacks' sizes before and after the numbers were made smaller, for `tools/ruku_size_sheet.py` | by-eye report |
 | `ruku_proof.ts` | rukūʿ on/off draw-list proof over every view → `build/ruku_draw/draw_proof.json` | proof (not an npm script) |
+| `app_try.mjs` | tries `dist-app/` in a headless Chrome with no dependency: opens a page with the site blocked (drawn from the seed), then with the site reachable (the sync's status); a screenshot to `build/app_entry/` | by-eye check (not an npm script) |
 | `justify_probe.ts`, `justify_probe_words.ts` | shrink-feature investigation | one-off |
 | `justify_sheets.py`, `ruku_sheets.py` | side-by-side PNG sheets against KFGQPC's page or the rukūʿ scan | one-off report |
 | `sakt_crop.ts` | single words cut from a justified page, zoomed, with `saktFault` on the word as its line's fit shaped it (`--tight UNITS` for a tight line); feeds `tools/sakt_sheet.py` → `build/print_sheets/sakt_openings.png` (the Abū Jaʿfar print above, ours below, every opening shape) | by-eye report |
@@ -488,6 +494,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `fontlicence.test.ts` | the font's name table names the OFL 1.1 and the licence file carries its notice and the OFL text (broken inputs: another licence or none in ID 13, no copyright, a non-OFL text, no name table) |
 | `marks_layout.test.ts` | Eisa's Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
 | `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
+| `store.test.ts` | the app's pack store against an in-memory storage, a fake site and a fake seed; broken inputs: a file whose bytes or length are not the index's (never stored, rāwī not available), a download cut off (resumes, fetches only what is missing, a damaged stored file is fetched again), no network with a rāwī stored (still served) and with nothing stored (a value), index 404 (stored kept), a changed index (one file fetched, the old one removed only when the new set is in), a deploy under the download; with a seed: no network and an empty store still reads every rāwī, a seed file is never downloaded or copied, a changed bundle is read from the store and the rest from the seed, an app update with another seed drops the old state; the app build's `pack/v5/index.json` lists only files the build holds with the right sha256, and no `page/` (once built) |
 | `pack_contract.test.ts` | the pack contract: `pack/v{PACK_SCHEMA}/` (pack.py's schema equals pack.ts's), a bundle's sha256 and name unchanged when only the build's input hash changes and changed with its content; broken inputs: a byte changed, an unlisted file, a missing file, wrong pages, the index in another schema's folder; the published tree is its index and holds every built bundle |
 
 ## 7. What the site publishes, and the demo
@@ -509,6 +516,46 @@ The rāwī list is the ruwāt with packs in the index. A rāwī's pages are his 
 bundle's sha256 is that of its published bytes, which hold no build hash: a rebuild that leaves a bundle's content the
 same leaves its name and sha256 the same (the build's `input_hash` is one value for every bundle and changes with any
 input, so publishing it would have made every bundle look changed on every rebuild).
+
+### The app entry
+
+The mobile apps are a Capacitor shell that bundles a web build, carries the packs of all twenty ruwāt inside, and syncs
+updates from the site ([decisions.md](decisions.md), Rendering, 2026-12-07); the app has no design of its own: it shows
+these screens. The build for the shell is the same `index.html` and `demo.ts`, entered through `src/app.ts`:
+
+```
+cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its licence, site.json, pack/v5/ (195 MB: the seed); no page/
+```
+
+`vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
+with no public folder, copies in the font, its licence, `site.json` (the sūrah names and first pages) and `public/pack/`
+(from `npm run assets`). It fails if `site.json` lists a page view without a pack (`page/` is not shipped).
+
+Reading: the seed is the build's own `pack/v5/`, read same-origin. `store.ts`'s `PackStore` is the app's pack source
+(`source.ts`; the web demo's source is the site's `pack/v5/`, unchanged). Its current index starts as the seed's; a
+file is read from the store if the store holds it, else from the seed. The seed is never copied into storage.
+
+Syncing, in the background at launch (`PackStore.update`, `keepOld`; reading never waits on it): the live index is
+fetched (`no-cache`); if it differs from the current one, every file that is neither in the seed (by name: names carry
+the hash) nor already stored and correct is downloaded, each checked against sha256 and length (a wrong file is retried
+and never stored; a cut-off download resumes without refetching); only when all of them are in is `state.json` written
+(the switch, for the whole index, all twenty ruwāt together) and the files no longer listed removed. The page keeps
+reading the files it started with, so the removal waits for the next launch and what changed applies then. A state made
+over an older seed is dropped when an app update ships another seed. One plain status line (`#pack-status`) says: up to
+date, updated: N files downloaded (reopen the app), offline using the built-in copy, this version of the app is too old
+(the index answers 404: schema retired), or the failure. The Download / Try again UI of the first design was removed: with a
+full seed nothing can be missing.
+
+Storage: `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at `window.Capacitor.Plugins.Filesystem`
+(`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). The Capacitor storage has not been run (only the
+iOS spike's utf8 calls are known to work); the shell session must run it. The site the updates come from is
+`https://al-mushaf.pages.dev`, `VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host on localhost only.
+
+Trying it (no shell needed): `npm run build:app`, then `node scripts/app_try.mjs --chrome /path/to/chrome` serves
+`dist-app/` on 127.0.0.1:8801, opens a page of Warsh with the site blocked (drawn from the seed, status "Offline…"), then
+with the site reachable and prints the sync's status (screenshot in `build/app_entry/`). By hand: serve `dist-app/` with
+any static server and open it with `#r=warsh&p=3`; to try an update, serve another build's `web/public/` on another port
+and open the app with `?site=http://127.0.0.1:PORT`.
 
 ### View options (header of `index.html`, handled in `demo.ts`)
 
