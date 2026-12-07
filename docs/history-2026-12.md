@@ -1707,6 +1707,19 @@ renderer in a Capacitor shell that bundles the web build and the packs of all tw
   `mobile/scripts/ios.mjs`, a test-only probe, `web/scripts/assets_from_site.mjs`) and tested on Linux only; nothing
   has run on a Mac: run 47899600743 sat queued during a GitHub Actions incident (2026-12-07).
 
+## The reader's shell, step 1 of 2 (2026-12-07)
+
+From the critique of the web reader (`.impeccable/critique/2026-12-07T20-29-43Z__web-index-html.md`) and Eisa's
+"Madinah print" mock-ups of the same day. `web/index.html` and `web/src/demo.ts` (docs/render.md "The reader's
+shell"): the page fitted to the screen both ways (F2); on a phone the page alone with a running head and folio, two
+bars on a tap; on a wide screen one bar and a View menu (F4, F17); swipes, edge taps and a labelled pager in the muṣḥaf's
+direction (F1, F8, F21), arrows after a select (F13), scroll to the top and a placeholder on a turn (F15, F28); a
+marked word's card on a tap, any word's on a long press; resume of rāwī and page, a first-visit line (F3); line numbers,
+timings, Painter and the slot range behind `?dev` (F10, F16, F11); the rise only on a turn (F19); a plain error with
+Try again (F23); Beside Ḥafṣ off for Ḥafṣ (F18). The juzʾ in the running head comes from KFGQPC's Ḥafṣ data
+(`site.json juz`, `assets.mjs`; it fails unless the juzʾ run 1 to 30 over the 604 pages). Step 2 (Go to sheet, grouped
+rāwī picker, Compare with…) is next.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

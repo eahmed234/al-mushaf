@@ -20,7 +20,18 @@ const marks = $<HTMLInputElement>("marks"), side = $<HTMLInputElement>("side"), 
 const rukuBox = $<HTMLInputElement>("ruku");
 const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
-const handle = $<HTMLButtonElement>("sheet-handle"), card = $("card"), scrim = $("scrim");
+const card = $("card"), scrim = $("scrim"), errorBox = $("error");
+const optBtn = $<HTMLButtonElement>("options-open"), keyBtn = $<HTMLButtonElement>("key-open"), viewBtn = $<HTMLButtonElement>("view-open");
+const gotoBtn = $<HTMLButtonElement>("goto-open"), posBtn = $<HTMLButtonElement>("pos"), keyEl = $("key"), viewEl = $("view-menu");
+/** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
+const DEV = new URLSearchParams(location.search).has("dev");
+document.body.classList.toggle("dev", DEV);
+/** The page's style: the node scripts' default (style.ts), the margin line numbers only under ?dev. */
+const PAGE_STYLE = DEV ? SLICE_STYLE : { ...SLICE_STYLE, lineNumbers: null };
+/** A phone: the page alone, the bars summoned by a tap (index.html's 720 px break). */
+const phone = () => matchMedia("(max-width: 719.98px)").matches;
+const arDigits = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
  *  some 4% of the page's width, with the stack's own white beside it). */
@@ -35,7 +46,10 @@ const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g,
 
 interface Site {
   views: { file: string; ruwat: Record<string, number[]> };
-  surahs: { n: number; name: string | null; page: number }[];
+  /** `en`: KFGQPC's Latin name (assets.mjs; absent when its data was not on disk). */
+  surahs: { n: number; name: string | null; en?: string | null; page: number }[];
+  /** The juzʾ each page begins in, page 1 first (assets.mjs, from KFGQPC's Ḥafṣ data; absent without it). */
+  juz?: number[];
 }
 
 const t0 = performance.now();
@@ -108,17 +122,25 @@ let lastKey: string | null = null;
 let selected: string | null = null;
 let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
+/** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
+const READER = "al-mushaf:reader:v1";
+let resumed: { rawi: string; page: number } | null = null;
+try { resumed = JSON.parse(localStorage.getItem(READER) ?? "null"); } catch { /* storage off or bad */ }
+/** The first visit: nothing stored and nothing in the URL (a one-line note names the rāwī shown). */
+const firstRun = !resumed && !/(?:^#|&)(?:r|p)=/.test(location.hash) && !new URLSearchParams(location.search).has("rawi");
 
 const wujuhOf = (rawi: string) => (key: string) => catalogues.get(rawi)?.keys.find((k) => k.key === key)?.wujuh.map((w) => w.wajh);
 
 async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
-  const r0 = /(?:^#|&)r=([^&]+)/.exec(hash)?.[1] ?? q.get("rawi") ?? "warsh";
+  // nothing in the URL: where the reader left off (stored by saveState)
+  const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && pagesOf.has(resumed.rawi) ? resumed : null;
+  const r0 = /(?:^#|&)r=([^&]+)/.exec(hash)?.[1] ?? q.get("rawi") ?? resume?.rawi ?? "warsh";
   const rawi = pagesOf.has(r0) ? r0 : "warsh";
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
-  pageIn.value = String(s.page ?? q.get("page") ?? pagesOf.get(rawi)![0]);
+  pageIn.value = String(s.page ?? q.get("page") ?? resume?.page ?? pagesOf.get(rawi)![0]);
   if (/(?:^#|&)c=/.test(hash)) choices[rawi] = s.choice;
   hlBox.checked = s.highlight ?? false;
   marks.checked = s.marks ?? true;
@@ -132,7 +154,10 @@ function saveState(page: number) {
   const rawi = rawiSel.value;
   const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", side: side.checked, ruku: rukuBox.checked }, wujuhOf(rawi));
   if (h !== location.hash) history.replaceState(null, "", location.pathname + h);
-  try { localStorage.setItem(STORE, JSON.stringify({ choices })); } catch { /* private mode: the URL still holds it */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ choices }));
+    localStorage.setItem(READER, JSON.stringify({ rawi, page }));
+  } catch { /* private mode: the URL still holds it */ }
 }
 
 // --- pages and sūrahs -----------------------------------------------------------------------------------
@@ -148,22 +173,39 @@ function nearest(p: number): number {
 function fillSurahs() {
   const ps = new Set(pagesOf.get(rawiSel.value));
   surahSel.replaceChildren(...site.surahs.map((s) => {
-    const o = new Option(`${s.n} ${s.name ?? ""}`, String(s.n));
+    const o = new Option(s.en ? `${s.n}. ${s.en}` : `${s.n} ${s.name ?? ""}`, String(s.n));
     o.disabled = !ps.has(s.page);
     return o;
   }));
 }
 const surahAt = (page: number) => [...site.surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
-function go(page: number) { pageIn.value = String(page); selected = null; draw(); }
-function step(d: number) {
+/** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
+function go(page: number, fromPage = false) {
+  pageIn.value = String(page);
+  selected = null;
+  if (fromPage) setBars(false);
+  draw();
+}
+function step(d: number, fromPage = false) {
   const ps = pages(), k = ps.indexOf(+pageIn.value);
-  go(ps[Math.min(ps.length - 1, Math.max(0, (k < 0 ? ps.indexOf(nearest(+pageIn.value)) : k) + d))]);
+  const to = ps[Math.min(ps.length - 1, Math.max(0, (k < 0 ? ps.indexOf(nearest(+pageIn.value)) : k) + d))];
+  if (to !== +pageIn.value) go(to, fromPage);
 }
 prev.addEventListener("click", () => step(-1));
 next.addEventListener("click", () => step(1));
 addEventListener("keydown", (e) => {
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-  if (e.key === "Escape") { if (!card.hidden) closeCard(); else setSheet(false); return; }
+  const t = e.target;
+  // a field that takes arrows itself; a select is blurred after a change (below), so the arrows turn pages again
+  if (t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && t.type !== "checkbox")) return;
+  if (e.key === "Escape") {
+    if (!card.hidden) closeCard();
+    else if (openSheetName) openSheet(null);
+    else if (document.body.classList.contains("goto")) setGoto(false);
+    else setBars(false);
+    return;
+  }
+  // a phone with the bars hidden: the keyboard brings them up, so that its focus has somewhere to go
+  if (phone() && !bars() && (t === document.body || t === main) && (e.key === "Tab" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); setBars(true); rawiSel.focus(); return; }
   // a muṣḥaf turns right to left: ← is the next page
   if (e.key === "ArrowLeft") step(1);
   if (e.key === "ArrowRight") step(-1);
@@ -172,33 +214,77 @@ surahSel.addEventListener("change", () => {
   const s = site.surahs.find((x) => x.n === +surahSel.value);
   if (s) go(s.page);
 });
-rawiSel.addEventListener("change", async () => { await loadCat(rawiSel.value); fillSurahs(); lastKey = null; selected = null; draw(); });
+rawiSel.addEventListener("change", async () => { await loadCat(rawiSel.value); fillSurahs(); lastKey = null; selected = null; hideFirstRun(); draw(); });
 for (const el of [pageIn, marks, side, painter, fitSel, hlBox, rukuBox]) el.addEventListener("change", () => draw());
+// F13: a select or the page field keeps the focus after a change and would swallow the arrow keys
+for (const el of [rawiSel, surahSel, fitSel, painter, pageIn]) el.addEventListener("change", () => el.blur());
 addEventListener("hashchange", async () => { await applyHash(location.hash); fillSurahs(); draw(); });
 copyBtn.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(location.href); copyBtn.textContent = "Copied"; }
   catch { prompt("Copy this link:", location.href); }
   setTimeout(() => (copyBtn.textContent = "Copy link"), 1500);
 });
-handle.addEventListener("click", () => setSheet(!panel.classList.contains("open")));
-const moreBtn = $<HTMLButtonElement>("more");
-moreBtn.addEventListener("click", () => {
-  const open = document.querySelector("header")!.classList.toggle("more-open");
-  moreBtn.setAttribute("aria-expanded", String(open));
-  fitHeader();
-});
-/** The options as a sheet (narrow screens): opened by its handle, closed by the handle, its ✕, the scrim or Escape. */
-function setSheet(open: boolean) {
-  panel.classList.toggle("open", open);
-  scrim.classList.toggle("on", open);
-  handle.setAttribute("aria-expanded", String(open));
-  if (open && narrow()) card.hidden = true;   // the sheet and the card share the screen
+
+// --- the bars (phone), the sheets and drop-downs ------------------------------------------------------------
+
+const bars = () => document.body.classList.contains("bars");
+/** The phone's two bars over the page; on a wider screen the bar is always there and this changes nothing visible. */
+function setBars(on: boolean) {
+  document.body.classList.toggle("bars", on);
+  if (!on) setGoto(false);
 }
+/** The page field and the sūrah list in the bottom bar (a phone): the "Go to" of step 2 replaces this row. */
+function setGoto(on: boolean) {
+  document.body.classList.toggle("goto", on);
+  gotoBtn.setAttribute("aria-expanded", String(on));
+  posBtn.setAttribute("aria-expanded", String(on));
+}
+for (const b of [gotoBtn, posBtn]) b.addEventListener("click", () => setGoto(!document.body.classList.contains("goto")));
+
+type SheetName = "options" | "key" | "view" | null;
+let openSheetName: SheetName = null;
+/** One sheet at a time: the options (the panel, a sheet below 960 px), the key, the view settings (drop-downs on a wide
+ *  screen). Closed by its button, its ✕, the scrim, Escape or a click outside. */
+function openSheet(which: SheetName) {
+  openSheetName = which;
+  panel.classList.toggle("open", which === "options");
+  keyEl.hidden = which !== "key";
+  viewEl.hidden = which !== "view";
+  optBtn.setAttribute("aria-expanded", String(which === "options"));
+  keyBtn.setAttribute("aria-expanded", String(which === "key"));
+  viewBtn.setAttribute("aria-expanded", String(which === "view"));
+  scrim.classList.toggle("on", which !== null && (phone() || (which === "options" && narrow())));
+  if (which && narrow()) card.hidden = true;   // the sheet and the card share the screen
+  if (which === "key" || which === "view") (which === "key" ? keyEl : viewEl).querySelector<HTMLElement>("[data-close]")?.focus();
+}
+/** The options sheet (narrow screens), as before. */
+const setSheet = (open: boolean) => openSheet(open ? "options" : openSheetName === "options" ? null : openSheetName);
+optBtn.addEventListener("click", () => openSheet(openSheetName === "options" ? null : "options"));
+keyBtn.addEventListener("click", () => openSheet(openSheetName === "key" ? null : "key"));
+viewBtn.addEventListener("click", () => openSheet(openSheetName === "view" ? null : "view"));
+for (const el of [keyEl, viewEl]) el.querySelector("[data-close]")!.addEventListener("click", () => { openSheet(null); });
+// a click outside a drop-down closes it (wide screens; the scrim does it on a phone)
+document.addEventListener("pointerdown", (e) => {
+  if (openSheetName !== "key" && openSheetName !== "view") return;
+  const t = e.target as Element;
+  if (t.closest(".sheet, #key-open, #view-open")) return;
+  openSheet(null);
+});
 const narrow = () => matchMedia("(max-width: 960px)").matches;
-scrim.addEventListener("click", () => setSheet(false));
-const fitHeader = () => document.documentElement.style.setProperty("--hh", `${document.querySelector("header")!.offsetHeight}px`);
+scrim.addEventListener("click", () => openSheet(null));
+const fitHeader = () => document.documentElement.style.setProperty("--hh", `${$("bar").offsetHeight}px`);
 addEventListener("resize", fitHeader);
 fitHeader();
+
+// the first visit: one line naming the rāwī shown and where to change it
+const firstRunBox = $("firstrun");
+function hideFirstRun() { firstRunBox.hidden = true; }
+if (firstRun) {
+  $("firstrun-text").innerHTML = `Reading ${esc(NAMES[rawiSel.value] ?? rawiSel.value)}. <button class="link" id="firstrun-change">Change the rāwī here.</button>`;
+  firstRunBox.hidden = false;
+  $("firstrun-change").addEventListener("click", () => { hideFirstRun(); setBars(true); rawiSel.focus(); });
+  $("firstrun-x").addEventListener("click", hideFirstRun);
+}
 fillSurahs();
 
 // --- Qurʾān words drawn by the page's shaper (the panel, the card) -------------------------------------
@@ -274,6 +360,8 @@ interface Reading {
   pageChoice: Record<string, string>;
   keys: PageKey[];
   dl?: DrawList;
+  /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
+  marked?: Set<string>;
 }
 let current: Reading[] = [];
 
@@ -313,6 +401,29 @@ class GlobalRefusal extends Error {
 // --- drawing ----------------------------------------------------------------------------------------------
 
 let drawSeq = 0;
+/** What is on screen (rāwī, page, beside): a draw that changes it is a page turn (the rise; the scroll to the top). */
+let shownKey = "";
+/** The last page's drawn size, px, for the placeholder of the next. */
+let lastBox: { w: number; h: number } | null = null;
+
+/** The sūrahs on a page: the one its first word is in, and each that starts on it. */
+function surahsOn(v: PageView): number[] {
+  const out = [+v.ref.split(":")[0]];
+  for (const l of v.lines) if (l.type === "surah_header" && !out.includes(l.surah)) out.push(l.surah);
+  return out.filter((n) => n > 0);
+}
+const surahName = (n: number) => site.surahs.find((s) => s.n === n);
+const juzOf = (page: number) => site.juz?.[page - 1] ?? null;
+
+/** The pager's position, at once on a turn (before the page is read). */
+function showPosition(page: number, last: number) {
+  $("pos-page").textContent = String(page);
+  $("pos-of").textContent = `of ${last}`;
+  const j = juzOf(page);
+  $("pos-sub").textContent = j ? `Juzʾ ${j} · tap to go elsewhere` : "Tap to go elsewhere";
+  pageInfo.textContent = `of ${last}${j ? ` · Juzʾ ${j}` : ""}`;
+}
+
 async function draw() {
   const seq = ++drawSeq;
   const rawi = rawiSel.value;
@@ -322,13 +433,19 @@ async function draw() {
   pageIn.max = String(ps[ps.length - 1]);
   prev.disabled = page === ps[0];
   next.disabled = page === ps[ps.length - 1];
-  pageInfo.textContent = `of ${ps[ps.length - 1]}`;
+  showPosition(page, ps[ps.length - 1]);
+  side.disabled = rawi === "hafs";   // Ḥafṣ beside Ḥafṣ shows nothing more
   surahSel.value = String(surahAt(page));
   saveState(page);
+  const key = `${rawi}|${page}|${side.checked && rawi !== "hafs"}`;
+  const turning = key !== shownKey;
+  // a page that takes a moment to read: a light placeholder in its place (not for a toggle on the same page)
+  const wait = turning ? setTimeout(() => { if (seq === drawSeq) placeholder(page); }, 120) : 0;
   try {
     const ruw = side.checked && rawi !== "hafs" ? ["hafs", rawi] : [rawi];
     const rs = await Promise.all(ruw.map((r) => read(r, page)));
     if (seq !== drawSeq) return;
+    clearTimeout(wait);
     const tl = performance.now();
     const natural = fitSel.value === "natural";
     const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem, fitWidth(fitSel.value === "digitalkhatt"));
@@ -336,50 +453,98 @@ async function draw() {
     geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
     for (const r of rs) {
       const cat = catalogues.get(r.rawi) ?? await loadCat(r.rawi);
-      r.dl = layoutPage(shaper, r.view, { style: SLICE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+      r.dl = layoutPage(shaper, r.view, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+      r.marked = markedSlots(r.dl);
     }
     const tp = performance.now();
     current = rs;
-    paint();
+    paint(turning);
+    shownKey = key;
     const own = rs[rs.length - 1];
     renderNotices(own);
     renderPanel(own);
+    renderKey();
     if (selected) openCard(selected); else closeCard();
     const te = performance.now();
     if (toggleAt !== null) { lastToggleMs = te - toggleAt; toggleAt = null; }
     stats.textContent = `cold start ${coldStart.toFixed(0)} ms · layout ${(tp - tl).toFixed(1)} ms · paint ${(te - tp).toFixed(1)} ms` +
       (lastToggleMs !== null ? ` · last switch → page ${lastToggleMs.toFixed(0)} ms` : "");
     (window as any).__last = { layout: tp - tl, paint: te - tp, coldStart, toggle: lastToggleMs, changed: [...changed(own)], refusal: own.refusal, warnings: rs.flatMap((r) => r.dl!.warnings) };
-    $("error").textContent = "";
+    errorBox.replaceChildren();
   } catch (e) {
-    $("error").textContent = String(e instanceof Error ? e.stack ?? e.message : e);
+    clearTimeout(wait);
+    if (seq !== drawSeq) return;
+    // F23: a plain sentence and a way out; the stack goes to the console (and on the page under ?dev)
+    console.error(e);
+    const stack = e instanceof Error ? e.stack ?? e.message : String(e);
+    main.replaceChildren();
+    shownKey = "";
+    errorBox.innerHTML = `<p>Page ${page} could not be opened. If you are offline, reconnect and try again.</p>` +
+      `<button data-retry>Try again</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
+    errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { errorBox.replaceChildren(); draw(); });
   }
+}
+
+/** The words a mark is drawn on: a letter in another colour than the ink (or the grey of a word with no text), a bar. */
+function markedSlots(dl: DrawList): Set<string> {
+  const out = new Set<string>();
+  for (const g of dl.glyphs) if (g.slot && !g.mark && g.colour !== PAGE_STYLE.ink && g.colour !== PAGE_STYLE.missing) out.add(g.slot);
+  for (const d of dl.decorations) if (d.kind === "bar" && d.slot) out.add(d.slot);
+  return out;
+}
+
+function placeholder(page: number) {
+  const box = lastBox ?? { w: 360, h: 580 };
+  main.classList.remove("two");
+  main.innerHTML = `<section class="page placeholder" aria-busy="true"><div class="rhead"></div>` +
+    `<div class="surface" style="width:${box.w}px;height:${box.h}px"><span>Opening page ${page}…</span></div><div class="folio" lang="ar" aria-hidden="true">${arDigits(page)}</div></section>`;
 }
 
 function changed(r: Reading): Set<string> {
   return r.base && r.showing === "choice" ? changedSlots(r.base, r.view) : new Set();
 }
 
-function paint() {
+/** The surfaces drawn, for the taps: the element and its reading. */
+let drawn: { el: HTMLElement; r: Reading }[] = [];
+
+function paint(turning = false) {
   main.replaceChildren();
   main.classList.toggle("two", current.length > 1);
+  drawn = [];
+  if (turning) { main.scrollTop = 0; scrollTo(0, 0); }   // F28: a turn starts at the page's top
   for (const r of current) {
     const dl = r.dl!;
     const box = document.createElement("section");
-    box.className = "page";
-    box.style.setProperty("--pw", String(Math.ceil(dl.width)));
-    box.innerHTML = `<h2>${esc(NAMES[r.rawi] ?? r.rawi)}<span class="ref">page ${r.page} · ${esc(r.view.ref.replace("-", "–"))}</span></h2>`;
+    box.className = "page" + (turning ? " turn" : "");
+    box.dataset.w = String(dl.width);
+    box.dataset.h = String(dl.height);
+    // the heading: the rāwī, the page and its sūrahs (read by mobile/scripts/android.mjs: "<rāwī> · page N · …")
+    const sus = surahsOn(r.view).map(surahName).filter((s) => s !== undefined);
+    const names = sus.map((s) => s.en ?? s.name ?? `Sūrah ${s.n}`).join(", ");
+    box.innerHTML = `<h2>${esc(NAMES[r.rawi] ?? r.rawi)} · page ${r.page} · ${esc(names)}` +
+      (DEV ? ` <span class="ref">${esc(r.view.ref.replace("-", "–"))}</span>` : "") + `</h2>`;
+    // the running head, as the print has it: the sūrah on the right, the juzʾ on the left; the folio below the page
+    const first = sus[0], j = juzOf(r.page);
+    const head = document.createElement("div");
+    head.className = "rhead";
+    head.lang = "ar"; head.dir = "rtl";
+    head.setAttribute("aria-hidden", "true");
+    head.innerHTML = `<span>${first?.name ? `سورة ${esc(first.name.replace(/[ً-ٰٟۖ-ۭ]/g, ""))}` : ""}</span><span>${j ? `الجزء ${arDigits(j)}` : ""}</span>`;
+    box.append(head);
     // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
     const hl = hlBox.checked ? changed(r) : new Set<string>();
     const rects = dl.words.filter((w) => hl.has(w.slot) || w.slot === selected).map((w) => {
       const sel = w.slot === selected;
-      return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) ? "#fbe7a1" : "none", stroke: sel ? "#0b6e4f" : "none" };
+      return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) ? "#fbe7a1" : sel ? "rgba(176,141,60,0.12)" : "none", stroke: sel ? "#B08D3C" : "none" };
     });
     const surface = document.createElement("div");
     surface.className = "surface";
+    surface.setAttribute("role", "img");
+    surface.setAttribute("aria-label", `Page ${r.page} in ${NAMES[r.rawi] ?? r.rawi}'s reading${names ? `, ${names}` : ""}`);
+    if (lastBox) surface.style.width = `${lastBox.w}px`;
     if (painter.value === "svg") {
       const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"/>`).join("");
-      surface.innerHTML = toSVG(dl, shaper, { extra });
+      surface.innerHTML = toSVG(dl, shaper, { extra, background: null });
     } else {
       const c = document.createElement("canvas");
       const dpr = devicePixelRatio || 1;
@@ -388,8 +553,6 @@ function paint() {
       const ctx = c.getContext("2d")!;
       ctx.scale(dpr, dpr);
       ctx.translate(-dl.x0, 0);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(dl.x0, 0, dl.width, dl.height);
       for (const q of rects) {
         ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 6);
         if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
@@ -398,29 +561,125 @@ function paint() {
       toCanvas(ctx, dl, shaper, null);
       surface.append(c);
     }
-    surface.addEventListener("click", (e) => {
-      const el = surface.firstElementChild as HTMLElement, b = el.getBoundingClientRect();
-      const x = dl.x0 + (e.clientX - b.left) * dl.width / b.width, y = (e.clientY - b.top) * dl.height / b.height;
-      const slot = hitTest(dl, x, y);
-      selected = slot;
-      cardAt = { x: e.clientX, y: e.clientY, rawi: r.rawi };
-      paint();
-      if (slot) openCard(slot); else closeCard();
-    });
     box.append(surface);
-    if (dl.legend.length) {
-      // the colour key, wrapped by the browser: a square for coloured letters, a stroke for a word bar
-      const ul = document.createElement("ul");
-      ul.className = "legend";
-      ul.innerHTML = dl.legend.map((e) => {
-        const bar = e.how === "word bar", dash = bar && e.label.startsWith("farsh");
-        const sw = bar ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
-        return `<li>${sw}<span>${esc(e.label)} <span class="how">(${e.how})</span></span></li>`;
-      }).join("");
-      box.append(ul);
-    }
+    const folio = document.createElement("div");
+    folio.className = "folio";
+    folio.lang = "ar";
+    folio.setAttribute("aria-hidden", "true");
+    folio.textContent = arDigits(r.page);
+    box.append(folio);
     main.append(box);
+    drawn.push({ el: surface, r });
   }
+  fitPages();
+}
+
+/** F2: each page at the largest size at which all of it fits the reading area's width and height (two pages share
+ *  the width). The running head, the folio and a caption are taken from the height first. */
+function fitPages() {
+  const secs = [...main.querySelectorAll<HTMLElement>(".page:not(.placeholder)")];
+  if (!secs.length) return;
+  const cs = getComputedStyle(main);
+  const gap = parseFloat(cs.columnGap) || 0;
+  const W = (main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gap * (secs.length - 1)) / secs.length;
+  const H = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  for (const sec of secs) {
+    const sf = sec.querySelector<HTMLElement>(".surface")!;
+    const pw = +sec.dataset.w!, ph = +sec.dataset.h!;
+    const frame = sf.offsetWidth - sf.clientWidth;   // the surface's border
+    const extra = sec.offsetHeight - sf.offsetHeight + frame;
+    const s = Math.min((W - frame) / pw, (H - extra) / ph);
+    const w = Math.max(120, Math.floor(pw * s + frame));
+    sf.style.width = `${w}px`;
+    lastBox = { w, h: Math.floor((w - frame) * ph / pw + frame) };
+  }
+}
+new ResizeObserver(() => { fitPages(); fitHeader(); }).observe(main);
+
+// --- taps, swipes and long presses on the page ---------------------------------------------------------------
+
+/** The word under a point, and the reading it is in. */
+function wordAt(x: number, y: number): { slot: string; r: Reading } | null {
+  for (const { el, r } of drawn) {
+    const b = el.getBoundingClientRect();
+    if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
+    const dl = r.dl!;
+    const slot = hitTest(dl, dl.x0 + (x - b.left) * dl.width / b.width, (y - b.top) * dl.height / b.height);
+    return slot ? { slot, r } : null;
+  }
+  return null;
+}
+function showWord(hit: { slot: string; r: Reading } | null, x: number, y: number) {
+  selected = hit?.slot ?? null;
+  cardAt = { x, y, rawi: hit?.r.rawi ?? rawiSel.value };
+  paint();
+  if (selected) openCard(selected); else closeCard();
+}
+
+const LONG_PRESS = 500, SWIPE = 50, SLOP = 10;
+let gesture: { id: number; x: number; y: number; dx: number; dy: number; long: boolean; timer: number } | null = null;
+main.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  endGesture();   // a gesture whose pointerup went elsewhere
+  try { main.setPointerCapture(e.pointerId); } catch { /* a synthetic event: no capture */ }
+  const g = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, long: false, timer: 0 };
+  // a long press on any word opens its card
+  const hit = wordAt(e.clientX, e.clientY);
+  if (hit) g.timer = window.setTimeout(() => { g.long = true; showWord(hit, g.x, g.y); }, LONG_PRESS);
+  gesture = g;
+});
+main.addEventListener("pointermove", (e) => {
+  const g = gesture;
+  if (!g || e.pointerId !== g.id) return;
+  g.dx = e.clientX - g.x; g.dy = e.clientY - g.y;
+  if (Math.abs(g.dx) > SLOP || Math.abs(g.dy) > SLOP) clearTimeout(g.timer);
+  // the page follows a sideways drag a little
+  if (!g.long && Math.abs(g.dx) > SLOP && Math.abs(g.dx) > Math.abs(g.dy)) {
+    main.classList.add("dragging");
+    main.style.setProperty("--drag", `${(g.dx * 0.4).toFixed(1)}px`);
+  }
+});
+function endGesture() {
+  if (gesture) clearTimeout(gesture.timer);
+  gesture = null;
+  main.classList.remove("dragging");
+  main.style.removeProperty("--drag");
+}
+main.addEventListener("pointercancel", endGesture);
+main.addEventListener("pointerup", (e) => {
+  const g = gesture;
+  if (!g || e.pointerId !== g.id) return;
+  endGesture();
+  if (g.long) return;
+  // F1: a muṣḥaf opens right to left: the page dragged to the right brings the next page, to the left the previous
+  if (Math.abs(g.dx) > SWIPE && Math.abs(g.dx) > 1.5 * Math.abs(g.dy)) { step(g.dx > 0 ? 1 : -1, true); return; }
+  if (Math.abs(g.dx) > SLOP || Math.abs(g.dy) > SLOP) return;
+  const hit = wordAt(e.clientX, e.clientY);
+  // a wide screen: a click on a word opens its card, anywhere else closes it (as before)
+  if (!phone()) { showWord(hit, e.clientX, e.clientY); return; }
+  // a phone: a marked word opens its card; the edges turn the page (left: next, right: previous); else the bars
+  if (hit && hit.r.marked?.has(hit.slot)) { showWord(hit, e.clientX, e.clientY); return; }
+  const b = main.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width;
+  if (fx < 0.15) { step(1, true); return; }
+  if (fx > 0.85) { step(-1, true); return; }
+  if (!card.hidden) { closeCard(); return; }
+  setBars(!bars());
+});
+main.addEventListener("contextmenu", (e) => { if (phone()) e.preventDefault(); });
+
+// --- the key: the page's marks, wrapped by the browser (layout's own legend is off here) ------------------------------
+
+function renderKey() {
+  const seen = new Map<string, DrawList["legend"][number]>();
+  for (const r of current) for (const e of r.dl!.legend) seen.set(`${e.colour} ${e.label} ${e.how}`, e);
+  const ul = $("legend"), empty = $("legend-empty");
+  ul.innerHTML = [...seen.values()].map((e) => {
+    const bar = e.how === "word bar", dash = bar && e.label.startsWith("farsh");
+    const sw = bar ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
+    return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(e.label)}<span class="how">${esc(e.how)}</span></span></li>`;
+  }).join("");
+  empty.hidden = seen.size > 0;
+  empty.textContent = marks.checked ? "Nothing on this page is marked." : "Marks are off (View, Marks).";
 }
 
 // --- notices ----------------------------------------------------------------------------------------------
@@ -542,7 +801,7 @@ function renderPanel(r: Reading) {
   const rawi = r.rawi, cat = catalogues.get(rawi)!;
   const nSet = Object.keys(choices[rawi] ?? {}).length;
   const head = `<div class="ph"><b>${esc(NAMES[rawi] ?? rawi)}</b><span class="count">${nSet ? `${nSet} option${nSet > 1 ? "s" : ""} set` : "default reading"}</span>` +
-    `<button data-reset-all ${nSet ? "" : "disabled"}>Reset all</button><button class="close" data-close aria-label="Close the options">✕</button></div>`;
+    `<button data-reset-all ${nSet ? "" : "disabled"}>Reset all</button><button class="x close" data-close aria-label="Close the options">${CLOSE_ICON}</button></div>`;
   let body: string;
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   const rest = cat.keys.filter((k) => offered(k) && !onPage.has(k.key));
@@ -566,9 +825,10 @@ function renderPanel(r: Reading) {
   if (open !== undefined) panelBody.querySelector("details.all")?.toggleAttribute("open", open || !r.pack);
   panel.scrollTop = scroll;
   const refused = r.refusal?.kind === "disallowed" || r.refusal?.kind === "global";
-  handle.innerHTML = (r.pack ? `Options · ${r.keys.length} on this page${nSet ? ` · ${nSet} set` : ""}` : "Options · none on this page") +
+  // the Options button (the bar): how many options this page has, and a refusal
+  optBtn.innerHTML = `Options<span class="n">${r.pack ? `${r.keys.length} here` : "none here"}</span>` +
     (refused ? `<span class="badge">refused</span>` : "");
-  handle.classList.toggle("refused", refused);
+  optBtn.setAttribute("aria-label", `Options: ${r.pack ? `${r.keys.length} on this page` : "none on this page"}${nSet ? `, ${nSet} set` : ""}${refused ? ", a choice refused" : ""}`);
   panelBody.querySelector<HTMLButtonElement>("[data-reset-all]")?.addEventListener("click", () => { lastKey = null; choices[rawi] = {}; toggleAt = performance.now(); draw(); });
 }
 panelBody.addEventListener("click", (e) => {
@@ -657,7 +917,7 @@ function openCard(slot: string) {
   } else if (it.farsh) {
     items.push(`<li>A farsh word of ${esc(NAMES[r.rawi])} here (no choice).</li>`);
   }
-  card.innerHTML = `<div class="ch">${wordSVG(drawnText(it))}<span class="slot">${esc(slot)}</span><button aria-label="Close">✕</button></div>` +
+  card.innerHTML = `<div class="ch">${wordSVG(drawnText(it))}<span class="slot">${esc(slot)}</span><button class="x" aria-label="Close the word card">${CLOSE_ICON}</button></div>` +
     verseNote(r.view, slot) + rukuNote(r.view, slot) +
     (it.hafs && it.hafs !== it.text ? `<div class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</div>` : "") +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +

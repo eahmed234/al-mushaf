@@ -9,7 +9,10 @@
 //   _headers                               Cloudflare Pages: the content-named files cached for good
 //   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
 //   site.json                              the views per rāwī and the sūrahs (name and first page, from the Ḥafṣ views'
-//                                          surah_header lines)
+//                                          surah_header lines); each sūrah's Latin name (`en`) and the juzʾ each page
+//                                          begins in (`juz`, page 1 first), from KFGQPC's Ḥafṣ data (sources/kfgqpc/
+//                                          mirror/hafs/hafsData_v18.json: `jozz`, `sora_name_en` per āyah) over the
+//                                          first word of each Ḥafṣ view; both left out when that file is not on disk
 // Book text is never published: every cite is reduced to book and page, and this script fails if an Arabic letter is
 // left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font, the packs or the views are missing, if the packs' schema is not the resolver's
@@ -28,6 +31,7 @@ const font = join(repo, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
 const fontLicenceText = join(repo, "sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE");
 const FONT_SOURCE = "https://github.com/DigitalKhatt/digitalkhatt-js, commit 78372d7, apps/site-angular/src/assets/fonts/hb/madina.otf (tools/sources.tsv)";
 const views = join(repo, "build/page/madinah15");
+const kfgqpcHafs = join(repo, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
 const packs = join(repo, "build/pack/madinah15");
 const options = join(repo, "build/pack/options");
 const PY = ".venv/bin/python";
@@ -88,6 +92,11 @@ const nb = Object.keys(tree.index.bundles).length;
 const viewPages = {};
 const surahs = [];
 let nv = 0;
+// KFGQPC's Ḥafṣ data: per āyah its juzʾ (`jozz`) and its sūrah's Latin name, for the running head (docs/render.md §7)
+const kf = existsSync(kfgqpcHafs) ? JSON.parse(readFileSync(kfgqpcHafs, "utf8")) : null;
+const juzOfAyah = new Map(kf?.map((a) => [`${a.sora}:${a.aya_no}`, a.jozz]) ?? []);
+const enOfSurah = new Map(kf?.map((a) => [a.sora, a.sora_name_en]) ?? []);
+const juz = [];
 mkdirSync(join(pub, "page/madinah15"), { recursive: true });
 for (const f of readdirSync(views).sort()) {
   const m = /^(.+)_p(\d{3})\.json$/.exec(f);
@@ -95,7 +104,9 @@ for (const f of readdirSync(views).sort()) {
   const [, rawi, p3] = m, page = +p3;
   if (rawi === "hafs") {
     const v = JSON.parse(readFileSync(join(views, f), "utf8"));
-    for (const l of v.lines) if (l.type === "surah_header") surahs.push({ n: l.surah, name: l.name ?? null, page });
+    for (const l of v.lines) if (l.type === "surah_header") surahs.push({ n: l.surah, name: l.name ?? null, ...(kf ? { en: enOfSurah.get(l.surah) ?? null } : {}), page });
+    // the juzʾ the page begins in: its first word's āyah (the view's ref starts with it)
+    if (kf) juz[page - 1] = juzOfAyah.get(v.ref.split("-")[0].split(":").slice(0, 2).join(":")) ?? null;
   }
   const covered = (bundles[rawi] ?? []).some(([a, b]) => page >= a && page <= b);
   if (covered) continue;
@@ -104,10 +115,20 @@ for (const f of readdirSync(views).sort()) {
   nv++;
 }
 surahs.sort((a, b) => a.n - b.n);
+// the juzʾ: every page has one, they run 1 to 30 without a step back or a gap; else none is published
+if (kf) {
+  let bad = juz[juz.length - 1] !== 30;
+  for (let i = 0; i < juz.length; i++) {   // a loop, not .some: a page with no view is a hole .some would skip
+    const j = juz[i];
+    if (!Number.isInteger(j) || (i ? j < juz[i - 1] || j > juz[i - 1] + 1 : j !== 1)) bad = true;
+  }
+  if (bad) fail(`the juzʾ per page from ${kfgqpcHafs} do not run 1 to 30 over the Ḥafṣ views: ${JSON.stringify(juz)}`);
+}
 writeFileSync(join(pub, "site.json"), JSON.stringify({
   schema: 2,
   views: { file: "page/madinah15/{rawi}_p{page3}.json", ruwat: viewPages },
   surahs,
+  ...(kf ? { juz } : {}),
 }));
 console.log(`assets: font and its licence + pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
   `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs → web/public/ ` +
