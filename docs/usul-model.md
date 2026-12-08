@@ -491,3 +491,59 @@ Left for later: imālah (14,691 words skipped), rāʾ and lām, the waqf of Ḥa
 and Abū Jaʿfar's ikhfāʾ before غ خ (engine gaps, which need the statements layer), the mīm sākinah's ḍabṭ (still
 Ḥafṣ's in the base). Two farsh-text fixes are possible but not made, since the new model no longer reads those marks:
 the closed tanwīn typed before an idghām or ikhfāʾ letter (2:197 and the like), and the iqlāb typed at 104:8.
+
+### Imālah stratum, done 2026-12-08
+
+`mushaf_model/imala.py`, stratum (d): after idghām (c), before madd (e). One rule, `imala`, for every imālah category of
+the old engine: fatḥ, taqlīl and imālah of dhawāt al-yāʾ and al-rāʾ, the alif before a final rāʾ, the word lists (جاء،
+شاء، زاد, Ḥamzah's verbs, al-Dūrī ʿan al-Kisāʾī's words, التوراة, الناس, الكافرين), أدرى, the letters of the openings, رأى,
+the listed words, the ruʾūs al-āy of the eleven sūrahs and the alif before a sākin in waṣl. The word's class is a tag of
+its base word (`imala:<class>` on the letter that takes the sign, found by the old detectors in the word's own text); the
+rule decides the case from what is around it: a stop, a hamzat waṣl next, the verse count. Left out: the hāʾ al-taʾnīth
+at a stop (no engine category), rāʾ and lām. The tests are `tests/test_model_imala.py`.
+
+- **Ḥafṣ:** all 77,430 spine words; the round trip has 0 failures (his مجراها stays in his base word).
+- **Default choices:** 1,548,565 words compared (was 1,533,874); 21 skipped (was 14,712): variant_data 13, waqf 8, no
+  imālah. 1,542,942 equal, 1,303 order (was 575), 2,927 sign-only, 1,353 old-engine faults, 40 plain differences: the
+  same 40 farsh-madd words as before. No imālah word differs, and no imālah site is in one engine only. The faults are
+  the earlier headings; ghunna_alif is 1,080 (was 1,051), the same miss on words now compared.
+- **Non-default sample:** 71,566 compared (was 44,548), 0 plain differences, 38 faults (spike B's 18, the hamz
+  stratum's 6, `fault:dabt` 14 on words now compared). Every imālah key in the sample reached a value other than its
+  first.
+
+The verse count is the reading's, not the rule's: `Passage.count`, which the parity sets from the old engine's
+`RAS_COUNT` (Warsh's Madanī, Abū ʿAmr's Baṣrī). A test gives the rules the Kūfī count instead and sees the difference.
+
+One new fault heading, checked against the old text and KFGQPC:
+
+- `fault:stop_madd` (0 in both runs; found at 20:73:14 when the sample changed): an āyah's last word before an āyah
+  that opens with a hamzah, read at a stop. KFGQPC writes the munfaṣil's waṣl form there per rāwī: 20:73's last word
+  (its 20:72 in the Madanī count) with the madd sign for Ḥafṣ, Shuʿbah and Warsh, without it for Qālūn and al-Bazzī
+  (qaṣr, wafi 74). The old engine has no munfaṣil occurrence at a stop and keeps the spine's sign for everyone. The
+  munfaṣil rule now writes its sign at a stop too, but not after a sūrah's last word (tag `sura_end`). A test checks
+  that a broken munfaṣil value there (Ḥafṣ given qaṣr) is still a plain difference.
+
+Interactions the old engine handled by detecting on the text before any transform, which here follow from the class
+being a tag of the base word, and from the order:
+
+- al-Sūsī's idghām of a rāʾ with kasrah does not stop the imālah of the alif before it: the idghām is ʿāriḍ (wafi 65).
+  The class was read before stratum (c) took the kasrah off.
+- An eased, dropped or moved hamzah (ibdāl in المأوى, naql in الأولى) does not change the class; the tag stays on its
+  letter through stratum (b). The old `_imala` recomputed its cluster index after a naql; segments need not.
+- Idghām reads the next word's first letter with its fatḥah, not the sign; madd (e) reads a fatḥah with the sign as a
+  fatḥah (جاء's muttaṣil for Ḥamzah).
+- The old engine's filters are the rule's: the five words never tilted (wafi 142-143, tag `never_mumal`); a listed word
+  only where no class marks it and not at a stop; أدرى over dhawāt al-yāʾ (wafi 285); the alif before a sākin in waṣl
+  (wafi 155-156; al-Sūsī's khulf after a rāʾ, wafi 156); the ى after a tanwīn at a stop only.
+
+Found on the way:
+
+- The old engine writes the sign after a dagger alif (on الكافرين, ديارهم …), KFGQPC before it. The decoder now reads a
+  sign after a dagger whose letter has no vowel as the letter's (its fatḥah's place), keeping the order, so these words
+  compare as `order` (575 → 1,303); the writer puts the sign on the letter, as KFGQPC does.
+- 23:44:4 and 3:28:21 are listed words whose old transform marks no letter (the alif carries a fatḥ tanwīn); the rule
+  finds the site and changes nothing, as the old engine did (tag `…:void`).
+
+Left for later: rāʾ (tarqīq) and lām (taghlīẓ), next; the waqf of Ḥamzah (§6); the hāʾ al-taʾnīth at a stop
+(`data/usul/imala_ha_tanith.yaml`, not an engine category); whether a stopped reading should carry the munfaṣil's waṣl
+form at an āyah's end (KFGQPC's convention, followed here) is a print convention the statements layer should own.

@@ -204,5 +204,39 @@ class Inventory(unittest.TestCase):
             decode(w + W.PAUSE["qala"])
 
 
+def _unharmed(dec, text: str) -> bool:
+    """Whether `dec(text)` gives the same word after an earlier result was changed in place, as the rules change a
+    word (`ctx.word[k] = …`, a ṣilah letter appended, the pause sign set)."""
+    first = dec(text)
+    want = Word(first, first.pause, first.sajdah, first.pause_back, first.line, first.line_back)
+    first[0] = first[0].but(vowel="u" if first[0].vowel != "u" else "a")
+    first.append(Seg(small="ya"))
+    first.pause = "qala"
+    return dec(text) == want
+
+
+class DecodeCache(unittest.TestCase):
+    """decode keeps its work per text (decode._decoded); a word it hands out can be changed without changing the next."""
+
+    TEXT = "ب" + W.VOWEL["a"] + "ب" + W.PAUSE["sala"]
+
+    def test_a_changed_word_does_not_reach_the_cache(self):
+        from mushaf_model import decode as D
+        decode(self.TEXT)
+        self.assertGreater(D._decoded.cache_info().currsize, 0)
+        self.assertTrue(_unharmed(decode, self.TEXT))
+        self.assertIsNot(decode(self.TEXT), decode(self.TEXT))
+
+    def test_a_cache_that_hands_out_its_word_is_caught(self):
+        """The broken input: a cache that keeps the Word itself."""
+        kept = {}
+
+        def shared(text):
+            if text not in kept:
+                kept[text] = decode(text)
+            return kept[text]
+        self.assertFalse(_unharmed(shared, self.TEXT))
+
+
 if __name__ == "__main__":
     unittest.main()

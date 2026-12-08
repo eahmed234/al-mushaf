@@ -213,10 +213,16 @@ def derive(rawi: str) -> dict:
     k = kfgqpc_ends(rawi)
     got = set(k["ends"])
     surahs = sorted(kfgqpc_verses(rawi))
-    score = {}
+    def by_surah(ends) -> dict:
+        out = {}
+        for w in ends:
+            out.setdefault(wid(w)[0], set()).add(w)
+        return out
+    score, got_at = {}, by_surah(got)
     for c in C.COUNTS:
         want = C.ends(c)
-        exact = sum(1 for s in surahs if {w for w in want if wid(w)[0] == s} == {w for w in got if wid(w)[0] == s})
+        want_at = by_surah(want)
+        exact = sum(1 for s in surahs if want_at.get(s, set()) == got_at.get(s, set()))
         score[c] = {"surahs_exact": exact, "diff": len(got ^ want)}
     best = min(C.COUNTS, key=lambda c: (score[c]["diff"], -score[c]["surahs_exact"]))
     want = C.ends(best)

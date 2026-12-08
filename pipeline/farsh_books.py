@@ -109,13 +109,21 @@ def _sim(a: str, b: str) -> float:
 @lru_cache(maxsize=None)
 def _same(a: str, b: str) -> bool:
     """_sim's 1: equal but for prefixes and a pronoun suffix."""
-    pre = "^(?:[وفبكل]{0,2}ل?)"
     if a == b:
         return True
     short, long_ = sorted((a, b), key=len)
-    if len(short) >= 3 and re.fullmatch(pre + re.escape(short) + SUFFIX + "?", long_):
+    if len(short) >= 3 and _affixed(short).fullmatch(long_):
         return True
-    return len(short) == 2 and bool(re.fullmatch("[وفل]" + re.escape(short), long_))  # هو / وَهُوَ، لَهُوَ only
+    return len(short) == 2 and bool(_affixed(short).fullmatch(long_))  # هو / وَهُوَ، لَهُوَ only
+
+
+@lru_cache(maxsize=None)
+def _affixed(short: str) -> re.Pattern:
+    """_same's pattern of a word with its prefixes and pronoun suffix, compiled once per word (re's own cache is
+    too small for the farsh's words)."""
+    if len(short) == 2:
+        return re.compile("[وفل]" + re.escape(short))
+    return re.compile("^(?:[وفبكل]{0,2}ل?)" + re.escape(short) + SUFFIX + "?")
 
 
 def _alifs(w: str) -> int:

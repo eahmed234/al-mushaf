@@ -42,6 +42,25 @@ def tamper(keys, value=None, flip=None):
     return wrap
 
 
+def one_test_per_case(cases: str, name: str, label):
+    """A class decorator: for each entry of the class's list `cases`, a test method `name` + "__" + label(case) that
+    calls the class's `_<name>(*case)`. One test per case rather than one test looping over subTests, so that
+    tools/test.py can spread them over its processes and a failure names its case (build/fast_tests.md, 2026-12-08)."""
+    def add(cls):
+        check = getattr(cls, f"_{name}")
+        for case in getattr(cls, cases):
+            method = f"{name}__{label(case)}"
+            if hasattr(cls, method):
+                raise ValueError(f"two cases named {method}")
+
+            def test(self, case=case):
+                check(self, *case)
+            test.__name__, test.__qualname__, test.__doc__ = method, f"{cls.__qualname__}.{method}", check.__doc__
+            setattr(cls, method, test)
+        return cls
+    return add
+
+
 def statuses(rawi, ref, choice=None, t=None):
     out = P.compare(_mushaf(), rawi, ref, choice, tamper=t)
     return {s: (st, old, new) for s, st, _, old, new in out}
@@ -76,8 +95,11 @@ class BaseWords(unittest.TestCase):
 
 
 @spine
+@one_test_per_case("MADD", "test_broken_madd", lambda case: "_".join(sorted(case[0])))
 class Hafs(unittest.TestCase):
     """Base words + Ḥafṣ's values + the writer give the spine back; a broken value of each drawn rule does not."""
+
+    MADD = [({"muttasil"},), ({"munfasil"},), ({"madd_lazim"},), ({"madd_lazim_harfi"},)]   # (keys given qaṣr,)
 
     def test_the_whole_spine(self):
         r = P.part_hafs(list(range(1, 115)))
@@ -102,10 +124,8 @@ class Hafs(unittest.TestCase):
     def test_broken_silah_mim(self):
         self.assertTrue(self._broken(tamper({"silah_mim", "silah_mim_hamza"}, "silah")))
 
-    def test_broken_madd(self):
-        for keys in ({"muttasil"}, {"munfasil"}, {"madd_lazim"}, {"madd_lazim_harfi"}):
-            with self.subTest(keys=keys):
-                self.assertTrue(self._broken(tamper(keys, "qasr")))
+    def _test_broken_madd(self, keys):
+        self.assertTrue(self._broken(tamper(keys, "qasr")))
 
     def test_broken_input_a_lost_tag(self):
         """A broken input: the base words without the tag `pronoun_ha` (no ṣilah rule can find its hāʾ)."""

@@ -11,6 +11,7 @@ inventory (`Unknown`).
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import lru_cache
 
 from . import write as W
 from .segments import LETTERS, SEATS, Seg, Word
@@ -161,6 +162,11 @@ def _cluster(cl: str, word: str) -> list[Seg]:
                     segs[-1] = replace(cur, madd=False)
                     new = replace(new, madd=True)
                 segs.append(new)
+        elif MARKS[m] == "imala" and cur.small == "alif" and not cur.tatweel and len(segs) >= 2 \
+                and not segs[-2].small and segs[-2].vowel is None and not segs[-2].imala:
+            # the imālah sign after a dagger alif whose letter has no vowel (the old engine's كٰٜفِرِينَ, KFGQPC's كٰ۪فِرِينَ
+            # the other way round): the sign is in the letter's fatḥah's place, drawn after the dagger; the order is kept
+            segs[-2] = _mark(segs[-2], m, word)
         else:
             segs[-1] = _mark(cur, m, word)
         prev = m
@@ -187,7 +193,16 @@ def _cluster(cl: str, word: str) -> list[Seg]:
 def decode(word: str) -> Word:
     """The word's segments, and its boundary: the overline, the pause sign and the sajdah sign, which end the word (the
     sajdah sign must; an overline or pause sign written before something else is kept as `Word.line_back` /
-    `pause_back`)."""
+    `pause_back`). A new Word on every call: the rules change a word in place, so the cache keeps only what cannot be
+    changed (the segments are frozen, held in a tuple)."""
+    segs, pause, sajdah, pb, line, lb = _decoded(word)
+    return Word(segs, pause=pause, sajdah=sajdah, pause_back=pb, line=line, line_back=lb)
+
+
+@lru_cache(maxsize=1 << 18)
+def _decoded(word: str) -> tuple:
+    """decode's work, kept per text (the spine is decoded by the sign set, the base words, the variants and the parity
+    harness alike): (segments as a tuple, pause, sajdah, pause_back, line, line_back). An Undecodable is not kept."""
     sajdah = word.endswith(W.SAJDAH)
     body = word[:-1] if sajdah else word
     if W.SAJDAH in body:
@@ -208,7 +223,7 @@ def decode(word: str) -> Word:
     segs = _segs(body, word)
     pause, pb = marks.get("pause", (None, None))
     line, lb = marks.get("line", (None, None))
-    return Word(segs, pause=_PAUSE[pause] if pause else None, sajdah=sajdah, pause_back=pb, line=bool(line), line_back=lb)
+    return tuple(segs), _PAUSE[pause] if pause else None, sajdah, pb, bool(line), lb
 
 
 def _segs(body: str, word: str) -> list[Seg]:

@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 628 OK (61 modules; about 3½ min); web `npm test` 111 (none skipped; about 6 min over 8,412 views; 110 run in full, the 111th with `store.test.ts` alone), typecheck clean | 2026-12-07 | `python3 tools/test.py` |
+| Tests | 780 OK (67 modules; about 2½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -96,9 +96,10 @@ Rendering (by eye; sheets in `build/`):
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C, hamz, idghām (with the ḍabṭ
-   of the nūn sākinah), ha_mim_jam and ya_zaida done in `mushaf_model/`. `tools/model_parity.py`: 40 words differ,
-   each a madd its detectors miss in a farsh text. Eisa, 2026-12-07: finish the rewrite and move
-   the engine over (no thaw for the old engine's faults); push when that is done. Next: imālah, rāʾ, lām.
+   of the nūn sākinah), ha_mim_jam, ya_zaida and imālah (2026-12-08) done in `mushaf_model/`. `tools/model_parity.py`:
+   1,548,565 compared, 21 skipped, 40 differ (each a madd its detectors miss in a farsh text); sample 71,566, 0 differ.
+   Eisa, 2026-12-07: finish the rewrite and move the engine over (no thaw for the old engine's faults); push when that
+   is done. Next: rāʾ, lām.
    The engine gaps (`build/engine_gaps.md`: idghām ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each
    today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);

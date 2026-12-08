@@ -40,6 +40,7 @@ class Passage:
     of a hāʾ between two mutaḥarriks), and a rule that is waṣl-only checks `Ctx.stop`."""
     words: list[Word]
     stops: set[int] = field(default_factory=set)
+    count: str = "kufi"   # the verse count the reading follows (mushaf_data.counts.COUNTS): where the ruʾūs al-āy are
 
 
 @dataclass
@@ -315,10 +316,14 @@ def act_sign(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def find_munfasil(ctx: Ctx) -> list[Site]:
+    """A madd letter ending the word before the next word's hamzah. Written at a stop too, as the muṣḥaf writes the waṣl
+    form at an āyah's end (KFGQPC: Ḥafṣ, Shuʿbah, Warsh with the sign on 20:73's last word, Qālūn and al-Bazzī with
+    their qaṣr without it); not after a sūrah's last word (tag sura_end), nor after the passage's last word."""
     w = ctx.word
     out = [Site("munfasil", j) for j, s in enumerate(w) if "inner_munfasil" in s.tags]
     j = last_sounding(w)
-    if j is not None and madd_letter(w, j) and not ctx.stop and ctx.nxt is not None and ctx.nxt.hamzah is not None:
+    if j is not None and madd_letter(w, j) and ctx.nxt is not None and ctx.nxt.hamzah is not None \
+            and not (ctx.stop and any("sura_end" in x.tags for x in w)):
         out.append(Site("munfasil", j))
     return out
 
@@ -388,6 +393,7 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
 
 from .hamz import HAMZ_RULES  # noqa: E402  (hamz.py builds on the definitions above)
 from .idgham import IDGHAM_RULES  # noqa: E402
+from .imala import IMALA_RULES  # noqa: E402
 from .shape import SHAPE_RULES  # noqa: E402
 
 RULES = (
@@ -398,6 +404,7 @@ RULES = (
     *SHAPE_RULES,
     *HAMZ_RULES,
     *IDGHAM_RULES,
+    *IMALA_RULES,
     Rule("muttasil", "e", find_muttasil, act_sign),
     Rule("munfasil", "e", find_munfasil, act_sign),
     Rule("lazim", "e", find_lazim, act_sign),
@@ -405,11 +412,12 @@ RULES = (
 )
 # b: the hamz stratum inside a word; b2: across a word boundary (naql into the word before, two hamzahs of two words),
 # after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it; c: idghām (idgham.py),
-# the meeting of a word's last letter with the next word's first, once the hamzah has settled both
-STRATA = ("a", "b", "b2", "c", "e")
+# the meeting of a word's last letter with the next word's first, once the hamzah has settled both; d: imālah (imala.py),
+# read from the word's class (a tag), so an idghām that took a kasrah away does not stop it (wafi 65)
+STRATA = ("a", "b", "b2", "c", "d", "e")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
           "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES},
-          **{r.name: "idgham" for r in IDGHAM_RULES}, "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida"}
+          **{r.name: "idgham" for r in IDGHAM_RULES}, "imala": "imala", "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida"}
 
 
 def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:

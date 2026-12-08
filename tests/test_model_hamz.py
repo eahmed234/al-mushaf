@@ -10,8 +10,25 @@ from unittest import mock
 
 from mushaf_data.paths import SPINE
 from mushaf_model import base as B
-from tests.test_model_rules import _mushaf, spine, statuses, tamper
+from tests.test_model_rules import _mushaf, one_test_per_case, spine, statuses, tamper
 from tools import model_parity as P
+
+
+_OCCURRENCES: dict = {}   # (rāwī, sūrah) → occurrences(rāwī, sūrah), for the process (warm_places fills it too)
+
+
+def occurrences(rawi: str, sura: int) -> tuple:
+    """The old engine's occurrences in a whole sūrah for the rāwī, as (word, category, the default value, the word's
+    categories): what `places` reads, kept for the process (the old engine is not patched by any test here, and the
+    cases of one rāwī scan the same sūrahs). Its reading of the sūrahs is most of a model test's time."""
+    if (rawi, sura) not in _OCCURRENCES:
+        _, _, _, _, _, occs, avail = _mushaf().prepare(rawi, str(sura))
+        cats_at = {}
+        for o in occs:
+            cats_at.setdefault(o.word, set()).add(o.cat)
+        _OCCURRENCES[rawi, sura] = tuple((o.word, o.cat, next(iter(avail[o.key or o.cat])), frozenset(cats_at[o.word]))
+                                         for o in occs)
+    return _OCCURRENCES[rawi, sura]
 
 
 @lru_cache(maxsize=None)
@@ -20,18 +37,12 @@ def places(rawi: str, cats: tuple, value=None, also: str | None = None, n: int =
     default value is `value` ("*": any; None: anything but the category's first wajh), on a word that also has an
     occurrence of `also` if given."""
     from mushaf_data.usul import WUJUH
-    m = _mushaf()
     out = []
     for sura in range(1, 115):
-        _, _, _, _, _, occs, avail = m.prepare(rawi, str(sura))
-        cats_at = {}
-        for o in occs:
-            cats_at.setdefault(o.word, set()).add(o.cat)
-        for o in occs:
-            if o.cat in cats and (also is None or also in cats_at[o.word]):
-                v = next(iter(avail[o.key or o.cat]))
-                if value == "*" or ((v == value) if value else (v != WUJUH[o.cat][0])):
-                    s, a = o.word.split(":")[:2]
+        for word, cat, v, cats_at in occurrences(rawi, sura):
+            if cat in cats and (also is None or also in cats_at):
+                if value == "*" or ((v == value) if value else (v != WUJUH[cat][0])):
+                    s, a = word.split(":")[:2]
                     out.append(f"{s}:{a}")
                     break
         if len(out) >= n:
@@ -49,9 +60,58 @@ def differs(rawi, ref, t=None, choice=None) -> set:
     return {s for s, v in statuses(rawi, ref, choice, t=t).items() if v[0] == "differ"}
 
 
+def case_name(case) -> str:
+    """A case's name in its test's: the rule's keys and the rāwī."""
+    return "_".join(case[0]) + "__" + case[1]
+
+
+def warm_places(calls: list[tuple]) -> None:
+    """`places(*call)` for each of `calls`, the old engine's sūrahs read in parallel: a forked process per rāwī reads
+    his, and hands back the occurrences (`_OCCURRENCES`) it read. For tools/test.py's warm step (each model module's
+    `warm()`), which then forks the test processes from here: they find them read. A place not found is left to the
+    test that asks for it, which fails."""
+    import os
+    import pickle
+    import tempfile
+    by_rawi = {}
+    for c in calls:
+        by_rawi.setdefault(c[0], []).append(c)
+    kids = []
+    for group in by_rawi.values() if hasattr(os, "fork") else ():
+        out = tempfile.TemporaryFile()
+        pid = os.fork()
+        if pid == 0:   # the child: its rāwī's places, then the occurrences it read, to the file
+            code = 1
+            try:
+                had = set(_OCCURRENCES)
+                for c in group:
+                    try:
+                        places(*c)
+                    except AssertionError:
+                        pass
+                pickle.dump({k: v for k, v in _OCCURRENCES.items() if k not in had}, out)
+                out.flush()
+                code = 0
+            finally:
+                os._exit(code)
+        kids.append((pid, out))
+    for pid, out in kids:
+        _, status = os.waitpid(pid, 0)
+        if os.waitstatus_to_exitcode(status) == 0:
+            out.seek(0)
+            _OCCURRENCES.update(pickle.load(out))
+        out.close()
+    for c in calls:   # (here, from what the children read)
+        try:
+            places(*c)
+        except AssertionError:
+            pass
+
+
 @spine
+@one_test_per_case("CASES", "test_equal_and_broken", case_name)
 class Rules(unittest.TestCase):
-    """Each rule where the old engine applies it: equal, and a broken value differs."""
+    """Each rule where the old engine applies it: equal, and a broken value differs (a test per case)."""
 
     CASES = [  # (rule's keys, rāwī, the broken value, the default value looked for: None = not the first wajh)
         (("ibdal_sakin",), "warsh", "tahqiq", None),
@@ -72,15 +132,13 @@ class Rules(unittest.TestCase):
         (("sakt_huruf",), "ibn_wardan", "none", None),
     ]
 
-    def test_equal_and_broken(self):
+    def _test_equal_and_broken(self, keys, rawi, broken, value):
         """Equal at every place found; the broken value differs at one at least (at some places another rule leaves
         the rule nothing to do: a ṣilah before the hamzah blocks the naql)."""
-        for keys, rawi, broken, value in self.CASES:
-            with self.subTest(keys=keys, rawi=rawi):
-                refs = places(rawi, keys, value)
-                for ref in refs:
-                    self.assertEqual(differs(rawi, ref), set(), ref)
-                self.assertTrue(any(differs(rawi, ref, t=tamper(set(keys), broken)) for ref in refs), refs)
+        refs = places(rawi, keys, value)
+        for ref in refs:
+            self.assertEqual(differs(rawi, ref), set(), ref)
+        self.assertTrue(any(differs(rawi, ref, t=tamper(set(keys), broken)) for ref in refs), refs)
 
     def test_hafs_broken(self):
         """Ḥafṣ's own values give the spine (tools/model_parity.py part hafs); a broken one does not: his single hamzah
@@ -121,8 +179,19 @@ class Order(unittest.TestCase):
 
 
 @spine
+@one_test_per_case("LOST", "test_lost_tags", lambda case: case[0])
 class BrokenInputs(unittest.TestCase):
-    """A base word that lost a hamz tag: the rule that reads it misses its sites, and the comparison catches it."""
+    """A base word that lost a hamz tag: the rule that reads it misses its sites, and the comparison catches it (a test
+    per tag)."""
+
+    LOST = [  # (the tag lost, rāwī, the keys of the rule that reads it, the default value looked for)
+        ("hamz_ayn", "warsh", ("ibdal_sakin_ayn",), "tahqiq"),
+        ("fa_damm", "warsh", ("hamz_mufrad_fa_damm",), "*"),
+        ("wasl_istifham", "warsh", ("hamzatayn_wasl",), "*"),
+        ("hadhf_listed", "ibn_wardan", ("hadhf_damm",), "*"),
+        ("hamzatayn_listed", "qalun", ("hamzatayn_listed",), None),
+        ("fawatih", "ibn_wardan", ("sakt_huruf",), "*"),
+    ]
 
     def _lose(self, tag):
         real = B.base
@@ -132,17 +201,10 @@ class BrokenInputs(unittest.TestCase):
             return w.but([s.but(tags=s.tags - {tag}) for s in w])
         return mock.patch.object(B, "base", lost)
 
-    def test_lost_tags(self):
-        for tag, rawi, keys, value in (("hamz_ayn", "warsh", ("ibdal_sakin_ayn",), "tahqiq"),
-                                       ("fa_damm", "warsh", ("hamz_mufrad_fa_damm",), "*"),
-                                       ("wasl_istifham", "warsh", ("hamzatayn_wasl",), "*"),
-                                       ("hadhf_listed", "ibn_wardan", ("hadhf_damm",), "*"),
-                                       ("hamzatayn_listed", "qalun", ("hamzatayn_listed",), None),
-                                       ("fawatih", "ibn_wardan", ("sakt_huruf",), "*")):
-            with self.subTest(tag=tag):
-                ref = places(rawi, keys, value)[0] if tag != "hadhf_listed" else self._listed_hadhf()
-                with self._lose(tag):
-                    self.assertTrue(differs(rawi, ref), ref)
+    def _test_lost_tags(self, tag, rawi, keys, value):
+        ref = places(rawi, keys, value)[0] if tag != "hadhf_listed" else self._listed_hadhf()
+        with self._lose(tag):
+            self.assertTrue(differs(rawi, ref), ref)
 
     def _listed_hadhf(self):
         """An āyah of a hadhf_damm listed place that the tag alone reaches (no detector finds its hamzah)."""
@@ -178,6 +240,16 @@ class Sites(unittest.TestCase):
         with mock.patch.object(B, "base", broken):
             P.compare(_mushaf(), "qalun", "2:1-10", sites=sites)
         self.assertIn("ibdal_sakin", {x[1] for x in sites})
+
+
+def warm() -> None:
+    """The old engine's occurrences every case here looks its places up in (`occurrences`, about a minute of CPU in
+    all for the model modules): tools/test.py calls this once, before it forks the test_model_* modules, so their
+    tests share it instead of each reading the same sūrahs again."""
+    warm_places([(rawi, keys, value) for keys, rawi, _, value in Rules.CASES]
+                + [(rawi, keys, value) for _, rawi, keys, value in BrokenInputs.LOST]
+                + [("duri_abuamr", ("hamzatayn_kal_fath", "hamzatayn_kal_kasr"), "isqat_ula"),   # (Order's)
+                   ("warsh", ("silah_mim_hamza",), "silah"), ("warsh", ("naql",), "naql", "badal")])
 
 
 def offences(src: str) -> list[str]:

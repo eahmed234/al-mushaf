@@ -10,14 +10,15 @@ from unittest import mock
 
 from mushaf_model import base as B
 from mushaf_model import idgham as I
-from tests.test_model_hamz import differs, offences, places
-from tests.test_model_rules import _mushaf, spine, tamper
+from tests.test_model_hamz import case_name, differs, offences, places, warm_places
+from tests.test_model_rules import _mushaf, one_test_per_case, spine, tamper
 from tools import model_parity as P
 
 
 @spine
+@one_test_per_case("CASES", "test_equal_and_broken", case_name)
 class Rules(unittest.TestCase):
-    """Each rule where the old engine applies it: equal, and a broken value differs."""
+    """Each rule where the old engine applies it: equal, and a broken value differs (a test per case)."""
 
     CASES = [  # (rule's keys, rāwī, the broken value, the default value looked for: None = not the first wajh)
         (("idgham_kabir",), "susi", "izhar", "idgham"),
@@ -33,13 +34,11 @@ class Rules(unittest.TestCase):
         (("ya_zaida_listed",), "ruways", "dropped", None),
     ]
 
-    def test_equal_and_broken(self):
-        for keys, rawi, broken, value in self.CASES:
-            with self.subTest(keys=keys, rawi=rawi):
-                refs = places(rawi, keys, value)
-                for ref in refs:
-                    self.assertEqual(differs(rawi, ref), set(), ref)
-                self.assertTrue(any(differs(rawi, ref, t=tamper(set(keys), broken)) for ref in refs), refs)
+    def _test_equal_and_broken(self, keys, rawi, broken, value):
+        refs = places(rawi, keys, value)
+        for ref in refs:
+            self.assertEqual(differs(rawi, ref), set(), ref)
+        self.assertTrue(any(differs(rawi, ref, t=tamper(set(keys), broken)) for ref in refs), refs)
 
 
 @spine
@@ -117,6 +116,14 @@ class Faults(unittest.TestCase):
             st = {s: v for s, v, *_ in P.compare(_mushaf(), "qalun", str(sura))}
         self.assertNotIn("fault:dabt", [st[s] for s in hit])
         self.assertIn("differ", [st[s] for s in hit])
+
+
+def warm() -> None:
+    """As test_model_hamz.warm, for the places looked up here (tools/test.py calls it before forking the model
+    modules)."""
+    warm_places([(rawi, keys, value) for keys, rawi, _, value in Rules.CASES]
+                + [("warsh", ("naql_word",), "naql"), ("susi", ("ya_zaida_listed",), None, None, 20),
+                   ("khalaf_an_hamzah", ("idgham_ghunna",), None, None, 6)])
 
 
 @spine

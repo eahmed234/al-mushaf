@@ -23,7 +23,20 @@ python3 -m unittest tests.test_data tests.test_engine   # one or two modules alo
 ```
 
 `tools/test.py` reads the Ḥafṣ spine once and forks each module's process from there. It prints one line per module
-(tests, seconds, OK/FAILED), the output of any failed module, and a total; exit status 1 if anything failed.
+(tests, wall seconds, CPU seconds, OK/FAILED), the output of any failed module, and a total; exit status 1 if anything
+failed.
+
+A slow module does not hold the pool. Every run writes the seconds each test took to `build/test_times.json`
+(gitignored); a module that took 25 s or more last time is split, by test, into jobs that run in parallel in forked
+children, longest first (a class with a `setUpClass` stays whole; a module with `setUpModule` or `load_tests` is not
+split; a subTest loop inside one test cannot be). The line then ends "in N shards", and the run fails if the shards'
+tests do not add up to the module's. Until there are times, the modules in `HEAVY` (in `tools/test.py`) and every `test_model_*` are split.
+The `test_model_*` modules also share what they would each build for themselves (every base word, the sign set, the
+farsh variants, each rāwī's data files, and whatever a module's own `warm()` function looks up: the old engine's
+occurrences the cases' places come from): the runner builds it once, while the first modules run, and forks them from
+it. A case list (`CASES`) is one test per case, not a subTest loop (`one_test_per_case` in
+`tests/test_model_rules.py`), so its cases spread over the shards. A new slow module needs nothing added; it is split
+from its second run. `python3 -m unittest` does none of this and runs the same tests.
 
 `--changed` maps each file `git status` shows (changed or untracked, against `HEAD`) to the test modules that import
 it, through local imports too. A test module maps to itself. Docs, `build/`, the README and `STATUS.md` map to none.
@@ -124,7 +137,7 @@ Do not copy numbers into docs; run the command.
 | Listed entries not read | `checks.usul_listed`: `build/usul_listed.md` |
 | Coverage, open items | `pipeline.coverage`: the summary line ends with explained / open |
 | A batch's state | `build/batch_<label>.md` |
-| Test count | `python3 tools/test.py`: the total line |
+| Test count | `python3 tools/test.py`: the total line (each test counted once, shards included) |
 
 ## 3. The explained registers
 

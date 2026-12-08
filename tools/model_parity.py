@@ -1,6 +1,6 @@
 """Parity of the new model's rules with the old engine (docs/usul-model.md §8 step 1, second half): base words
 (mushaf_model/base.py), the rules ported so far (mushaf_model/rules.py: yāʾ al-iḍāfah, ṣilah, madd; hamz.py: the
-hamz stratum without the waqf of Ḥamzah) with each rāwī's values from the old tables
+hamz stratum without the waqf of Ḥamzah; shape.py, idgham.py, imala.py) with each rāwī's values from the old tables
 (mushaf_model/adapter.py), and the writer, against the spine and against `Mushaf.read()`.
 
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
@@ -43,7 +43,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from mushaf_data.usul import YA_IDAFA  # noqa: E402
+from mushaf_data.usul import WUJUH, YA_IDAFA  # noqa: E402
+
+# the imālah stratum's categories (mushaf_model/imala.py): every imala_* category of the old engine
+IMALA_CATS = tuple(c for c in WUJUH if c.startswith("imala_"))
 
 # the old engine's categories of the ported families (madd_arid and lin_hamz are madd too, drawn by no sign: not ported,
 # and never a reason to skip, since they change no text)
@@ -64,7 +67,8 @@ FAMILY_CATS = {**{c: "yaa" for c in YA_IDAFA},
                **{c: "idgham" for c in ("idgham_kabir", "idgham_kabir_mim", "idgham_kabir_word", "idgham_saghir_word",
                                         "idgham_ghunna")},
                **{c: "iltiqa_sakinayn" for c in ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw",
-                                                 "iltiqa_sakinayn_qul", "iltiqa_sakinayn_kasr")}}
+                                                 "iltiqa_sakinayn_qul", "iltiqa_sakinayn_kasr")},
+               **{c: "imala" for c in IMALA_CATS}}
 BOUNDARY = re.compile("[ۖ-ۛۤ۩]")
 COMPARED = ("equal", "order", "boundary", "differ")   # (and the FAULTS headings, counted as compared)
 
@@ -120,7 +124,21 @@ SITE_RULES = {"badal": ("badal",), "muttasil": ("muttasil",), "munfasil": ("munf
               "ha_jam": ("ha_jam_yaa", "ha_jam_yaqub", "ha_jam_dropped", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra",
                          "mim_jam_sakin"), "ya_zaida": ("ya_zaida_listed",),
               "iltiqa": ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw", "iltiqa_sakinayn_qul",
-                         "iltiqa_sakinayn_kasr")}
+                         "iltiqa_sakinayn_kasr"), "imala": IMALA_CATS}
+
+
+def _spine_order() -> tuple[list, dict]:
+    """The spine's slots in order and each slot's place in it, built once per spine (a slot's neighbour is looked up
+    for every word compared)."""
+    from mushaf_data.spine import words as spine
+    w = spine()
+    if _ORDER[0] is not w:
+        order = list(w)
+        _ORDER[:] = [w, order, {s: k for k, s in enumerate(order)}]
+    return _ORDER[1], _ORDER[2]
+
+
+_ORDER: list = [None, None, None]
 
 
 def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sites: list | None = None):
@@ -152,11 +170,11 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     # the passage: the words as the old engine reads them, and after a stop the next spine word (its first segment is
     # what the muṣḥaf's waṣl writing reads)
     slots = [s for s, _ in ws]
-    order = list(spine())
+    order, pos = _spine_order()
     stops = set()
     if st:
         stops.add(slots.index(st))
-        k = order.index(st.rstrip("abcdefgh")) if st.rstrip("abcdefgh") in spine() else None
+        k = pos.get(st.rstrip("abcdefgh"))
         if k is not None and k + 1 < len(order):
             slots.append(order[k + 1])
     pw, nodata = [], {}
@@ -170,7 +188,8 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
                 pw.append(bare(decode(sub[s][0])))
         else:
             pw.append(base(s) if s in spine() else bare(decode(dict(ws).get(s, ""))))
-    passage = Passage(pw, stops)
+    from mushaf_data.api import RAS_COUNT
+    passage = Passage(pw, stops, RAS_COUNT.get(rawi, ("kufi",))[0])
     params = Params(m, rawi, slots, live, ch, choice)
     hits = run(passage, tamper(params) if tamper else params)
     errs = {slots[h.word]: f"{h.key}={h.value}" for h in hits if h.error}
@@ -209,7 +228,7 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
         if st_ == "differ":
             asked = {(x[0], x[1]): x[2] for x in params.asked}   # the adapter's values, before any tamper
             st_ = _fault(s, at[s], w.text, pw, hits, by_word, nodata, old, ch,
-                         lambda: _read_on(m, rawi, s, choice), new, asked) or st_
+                         lambda: _read_on(m, rawi, s, choice), new, asked, stopped=s == st) or st_
         out.append((s, st_, by_word.get(s, []), w.text, new))
         if sites is not None:
             for rule, cats in SITE_RULES.items():
@@ -250,6 +269,11 @@ FAULTS = {
                   "first letter in the old text itself (iẓhār, iqlāb, ikhfāʾ, idghām: wafi 138), where the new text does: "
                   "the old engine keeps Ḥafṣ's ḍabṭ, or a farsh text's typed one, where the reading's next letter is "
                   "another (KFGQPC's Qālūn 12:76, 104:8, 11:111, 64:9, 8:18 and al-Dūrī 40:35 write the new one)",
+    "fault:stop_madd": "the munfaṣil's madd sign the spine writes on an āyah's last word before the next āyah's hamzah, "
+                       "kept by the old engine on that word read at a stop whatever the rāwī's munfaṣil: it has no "
+                       "munfaṣil occurrence at a stop, so a rāwī's qaṣr (wafi 74: Qālūn, al-Dūrī ʿan Abī ʿAmr, al-Sūsī, "
+                       "Ibn Kathīr) is not applied; KFGQPC's Qālūn and al-Bazzī write 20:73:14 without it, its Ḥafṣ and "
+                       "Warsh with it",
     "data:next_word": "the next word's text is on variants.problems, so the rule reads a guess-free neighbour it cannot "
                       "have (31:13:6 before 31:13:7)",
 }
@@ -258,9 +282,8 @@ FAULTS = {
 def _read_on(m, rawi: str, slot: str, choice: dict) -> str | None:
     """The old engine's text of `slot` read with its span run on into the next āyah (so it is not the span's last
     word), or None at the Qurʾān's end."""
-    from mushaf_data.spine import words as spine
-    order = list(spine())
-    k = order.index(slot)
+    order, pos = _spine_order()
+    k = pos[slot]
     if k + 1 >= len(order):
         return None
     su, ay = slot.split(":")[:2]
@@ -302,7 +325,19 @@ def _dabt_fits(segs, nxt) -> bool | None:
     return form == "open" and (n.shadda or n.rasm not in "رلمن")
 
 
-def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=None, new_text=None, asked=None):
+def _next_hamzah(slot: str) -> bool:
+    """The spine word after `slot`, in the same sūrah, opens with a hamzah."""
+    from mushaf_data.spine import words as spine
+    from mushaf_model.decode import decode
+    order, pos = _spine_order()
+    k = pos[slot]
+    if k + 1 >= len(order) or order[k + 1].split(":")[0] != slot.split(":")[0]:
+        return False
+    return decode(spine()[order[k + 1]])[0].hamzah is not None
+
+
+def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=None, new_text=None, asked=None,
+           stopped=False):
     """Which heading of FAULTS a difference falls under, or None (a plain difference). `read_on()`: the old engine's
     text of the word when it is not the span's last (the span-end fault holds only if the new text is that)."""
     from mushaf_data.spine import words as spine
@@ -360,6 +395,14 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
             and (asked or {}).get((prev, "idgham_ghunna")) == "bila_ghunna" \
             and pw[i - 1][-1].rasm in ("ا", "ى") and any(s.tanwin == "open" for s in pw[i - 1][-3:]):
         return "fault:ghunna_alif"
+    if stopped and only_madd and "munfasil" not in by_word.get(slot, []) and slot in spine() \
+            and all(a[j].madd and not b[j].madd for j in diff) and diff == [last_sounding(b)] \
+            and decode(spine()[slot])[diff[0]].madd and _next_hamzah(slot) \
+            and any(h.rule == "munfasil" and h.value == "qasr" and (asked or {}).get((slot, "munfasil")) == "qasr"
+                    for h in hits if h.word == i):
+        # (the stop word keeps the spine's madd sign of its waṣl into the next āyah whatever the rāwī's munfaṣil: the old
+        # engine has no munfaṣil occurrence at a stop; the new rule gave his qaṣr)
+        return "fault:stop_madd"
     munf = [h for h in hits if h.word == i and h.rule == "munfasil"]
     if only_madd and "munfasil" not in ch and munf \
             and all(h.value == "qasr" and (asked or {}).get((slot, "munfasil")) == "qasr" for h in munf):
