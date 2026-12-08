@@ -72,6 +72,8 @@ Readings (details and pages in the log entry named):
    81:24:5 بظنين's encoding; 57:24:10 the dropped هو; 80:25 Ruways' start; waqf-only forms; Shuʿbah's ishmām at
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Rulings made on the precedents, for Eisa
    to overrule: decisions.md, Reading rulings, 2026-12-07.
+   Farsh texts the model cannot read (docs/usul-model.md, spike C): 10:89:7 Ibn Dhakwān's madd sign (wafi 288),
+   39:56:4 Abū Jaʿfar's vowel on the high yāʾ, 43:58:2 the tas-hīl dot after a bare alif.
 
 Counts and numbering:
 
@@ -94,9 +96,9 @@ Rendering (by eye; sheets in `build/`):
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A and B done in `mushaf_model/`
-   (`tools/model_roundtrip.py` 0 failures; `tools/model_parity.py`: Ḥafṣ regenerates the spine, 38 words differ from
-   the old engine, 5 causes). Both differences that looked like rulings (99:8:6, 57:13:6) are old-engine faults. Next: farsh as segments. The engine gaps (`build/engine_gaps.md`: idghām
+2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C done in `mushaf_model/`
+   (segments, three rule families, farsh variants, sign set). `tools/model_parity.py`: 37 words differ from the old
+   engine, each a place its detectors misread a farsh text. Next: the remaining rule families, by stratum. The engine gaps (`build/engine_gaps.md`: idghām
    ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء

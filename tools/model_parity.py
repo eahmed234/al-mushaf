@@ -12,18 +12,23 @@ Parts:
   hafs     base words + Ḥafṣ's values + the writer regenerate the spine, read as one passage (a stop at each sūrah's end).
            Every word that does not come back is listed, with the families its rules touched.
   default  each rāwī, default choices, each sūrah read whole: a word is compared when every rule that changed it in the
-           old engine is of the three families. It is skipped, by family, when another family changed it (the old
-           engine's own `apply` with and without the other families' occurrences differs there), when its text is a farsh
-           text, or when its stop form differs (waqf). A word the new rules could not take (a value they do not model) is
-           skipped as `unsupported`.
+           old engine is of the three families. A farsh word is compared too: its segments are the variant of its
+           data/farsh_text group (mushaf_model/variants.py). A word is skipped, by family, when another family changed
+           it (the old engine's own `apply` with and without the other families' occurrences differs there), when its
+           stop form differs (waqf), when its farsh text has no written text (`farsh_no_text`) or is on
+           variants.problems (`variant_data`: a text that needs fixing in data/farsh_edits). A word the new rules could
+           not take (a value they do not model) is skipped as `unsupported`.
   wujuh    the non-default values of the three families' keys: for each rāwī and each key with more than one value, a
            sample of āyāt holding it (up to --sample per key, in different sūrahs), every combination of the āyah's keys
            of these families, compared the same way; a combination taḥrīr refuses is read with the first allowed values
            of the other keys, or counted as refused.
 
-A comparison is `equal`, `boundary` (the letters agree, a pause sign or overline does not: the old engine's silah_mim
-drops the pause sign of its mīm and its ṣilah of the hāʾ is written after the sign; the writer places them at the
-word's end) or `differ`. Exit status 1 if anything differs.
+The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
+same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
+`boundary` (the letters agree, a pause sign or overline does not: the old engine's silah_mim drops the pause sign of
+its mīm, its ṣilah of the hāʾ is written after the sign, and 14 farsh texts lack the spine's sign; the writer places
+them at the word's end), one of the `FAULTS` headings (an old-engine fault of docs/usul-model.md §8, or a neighbour's
+text on variants.problems: counted, not matched) or `differ`. Exit status 1 if anything differs.
 """
 from __future__ import annotations
 
@@ -45,6 +50,7 @@ FAMILY_CATS = {**{c: "yaa" for c in YA_IDAFA},
                **{c: "silah" for c in ("silah_ha", "silah_ha_mutaharrik", "silah_ha_listed", "silah_mim", "silah_mim_hamza")},
                **{c: "madd" for c in ("munfasil", "muttasil", "badal", "madd_lazim_haraka", "madd_arid", "lin_hamz")}}
 BOUNDARY = re.compile("[ۖ-ۛۤ۩]")
+COMPARED = ("equal", "order", "boundary", "differ")   # (and the FAULTS headings, counted as compared)
 
 
 def family_of(cat: str) -> str:
@@ -58,6 +64,25 @@ def family_of(cat: str) -> str:
         if cat.startswith(pre):
             return fam
     return cat
+
+
+def status(old: str, new: str) -> str:
+    """equal (the same text); order (the same segments and signs, the old text's marks in another order: a farsh text
+    typed unsorted, which the variant normalised); boundary (the same segments, a pause sign or overline differs);
+    differ."""
+    from mushaf_model.decode import Undecodable, decode
+    if new == old:
+        return "equal"
+    try:
+        a, b = decode(old), decode(new)
+    except Undecodable:
+        return "differ"
+    sa, sb = [x.but(order=None) for x in a], [x.but(order=None) for x in b]
+    if sa != sb:
+        return "differ"
+    if any(getattr(a, k) != getattr(b, k) for k in a.BOUNDARY):
+        return "boundary"
+    return "order"
 
 
 # --- one reading ----------------------------------------------------------------------------------------------------
@@ -75,9 +100,12 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     from mushaf_data.spine import words as spine
     from mushaf_data.usul import apply
     from mushaf_model.adapter import Params
-    from mushaf_model.base import base, make
+    from mushaf_model.base import base
     from mushaf_model.decode import decode
     from mushaf_model.rules import Passage, run
+    from mushaf_model.signs import bare
+    from mushaf_model.signs import spine as spine_signs
+    from mushaf_model.variants import lookup, problems
     from mushaf_model.write import write
 
     choice = dict(choice or {})
@@ -100,15 +128,17 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
         k = order.index(st.rstrip("abcdefgh")) if st.rstrip("abcdefgh") in spine() else None
         if k is not None and k + 1 < len(order):
             slots.append(order[k + 1])
-    pw = []
+    pw, nodata = [], {}
     for s in slots:
         if s in sub and sub[s][0]:
-            try:
-                pw.append(make(s, sub[s][0]))
-            except Exception:  # noqa: BLE001  (a farsh text a base word cannot take: its edges only)
-                pw.append(decode(sub[s][0]))
+            v = lookup(s, sub[s][2]) if sub[s][2] else None
+            if v is not None:
+                pw.append(v.segments())
+            else:   # a text the variants cannot take without a guess (variants.problems): its edges only, not compared
+                nodata[s] = next((f"{p.kind}" for p in problems() if p.slot == s and p.text == sub[s][0]), "no group")
+                pw.append(bare(decode(sub[s][0])))
         else:
-            pw.append(base(s) if s in spine() else decode(dict(ws).get(s, "")))
+            pw.append(base(s) if s in spine() else bare(decode(dict(ws).get(s, ""))))
     passage = Passage(pw, stops)
     params = Params(m, rawi, slots, live, ch, choice)
     hits = run(passage, tamper(params) if tamper else params)
@@ -123,8 +153,11 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     out = []
     for w in old:
         s = w.slot
-        if w.source != "hafs" or w.text is None:
-            out.append((s, "skip:farsh", None, w.text, None))
+        if w.source not in ("hafs", "farsh_text") or w.text is None:
+            out.append((s, "skip:farsh_no_text", None, w.text, None))
+            continue
+        if s in nodata:
+            out.append((s, "skip:variant_data", nodata[s], w.text, None))
             continue
         if w.text != full[s]:
             out.append((s, "skip:waqf" if s == st else "skip:farsh_feature", None, w.text, None))
@@ -138,13 +171,12 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
         if s in errs:
             out.append((s, "skip:unsupported", errs[s], w.text, None))
             continue
-        new = write(pw[at[s]])
-        if new == w.text:
-            st_ = "equal"
-        elif BOUNDARY.sub("", new) == BOUNDARY.sub("", w.text):
-            st_ = "boundary"
-        else:
-            st_ = "differ"
+        new = write(pw[at[s]], spine_signs().get(s))
+        st_ = status(w.text, new)
+        if st_ == "differ":
+            asked = {(x[0], x[1]): x[2] for x in params.asked}   # the adapter's values, before any tamper
+            st_ = _fault(s, at[s], w.text, pw, hits, by_word, nodata, old, ch,
+                         lambda: _read_on(m, rawi, s, choice), new, asked) or st_
         out.append((s, st_, by_word.get(s, []), w.text, new))
         if sites is not None:
             for rule, cat in SITE_RULES.items():
@@ -157,6 +189,69 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     return out
 
 
+# the old engine's faults of docs/usul-model.md §8 (spike B), counted under their own headings instead of matched, and
+# a difference that comes from a neighbour's text on variants.problems
+FAULTS = {
+    "fault:span_end": "a listed rule not applied to the last word of the span the old engine reads (99:8:6)",
+    "fault:farsh_munfasil": "a munfaṣil the next word's farsh text creates, which the old detector (it needs Ḥafṣ's madd "
+                            "sign) does not see (57:13:6)",
+    "fault:cross_read": "the madd sign of a ṣilah letter before a hamzah drawn from another rule's choice (munfaṣil read "
+                        "inside the ṣilah transform; None where the āyah has no munfaṣil)",
+    "data:next_word": "the next word's text is on variants.problems, so the rule reads a guess-free neighbour it cannot "
+                      "have (31:13:6 before 31:13:7)",
+}
+
+
+def _read_on(m, rawi: str, slot: str, choice: dict) -> str | None:
+    """The old engine's text of `slot` read with its span run on into the next āyah (so it is not the span's last
+    word), or None at the Qurʾān's end."""
+    from mushaf_data.spine import words as spine
+    order = list(spine())
+    k = order.index(slot)
+    if k + 1 >= len(order):
+        return None
+    su, ay = slot.split(":")[:2]
+    ns, na = order[k + 1].split(":")[:2]
+    if (ns, na) == (su, ay):
+        k = next((j for j in range(k, len(order)) if order[j].split(":")[:2] != [su, ay]), None)
+        if k is None:
+            return None
+        ns, na = order[k].split(":")[:2]
+    return next((w.text for w in m.read(rawi, f"{su}:{ay}-{ns}:{na}", choice) if w.slot == slot), None)
+
+
+def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=None, new_text=None, asked=None):
+    """Which heading of FAULTS a difference falls under, or None (a plain difference). `read_on()`: the old engine's
+    text of the word when it is not the span's last (the span-end fault holds only if the new text is that)."""
+    from mushaf_data.spine import words as spine
+    from mushaf_model.decode import Undecodable, decode
+    nxt = old_words[[w.slot for w in old_words].index(slot) + 1].slot \
+        if slot != old_words[-1].slot else None
+    if nxt in nodata:
+        return "data:next_word"
+    mine = [h for h in hits if h.word == i and h.touched]
+    try:
+        a = [x.but(order=None) for x in decode(old_text)]
+    except Undecodable:
+        return None
+    b = [x.but(tags=frozenset()) for x in pw[i]]
+    diff = [j for j in range(max(len(a), len(b))) if j >= len(a) or j >= len(b) or a[j] != b[j]]
+    only_madd = len(a) == len(b) and diff and all(a[j].but(madd=False) == b[j].but(madd=False) for j in diff)
+    if slot == old_words[-1].slot and any(h.rule == "silah_listed" for h in mine) and read_on is not None \
+            and read_on() == new_text:
+        return "fault:span_end"
+    munf = [h for h in hits if h.word == i and h.rule == "munfasil"]
+    if only_madd and all("silah" in pw[i][j].tags for j in diff) and "munfasil" not in ch and munf \
+            and all(h.value == "qasr" and (asked or {}).get((slot, "munfasil")) == "qasr" for h in munf):
+        # (the rāwī's own munfaṣil is qaṣr, the new rule applied it; the old transform read None as «not qaṣr»)
+        return "fault:cross_read"
+    if only_madd and any(h.rule == "munfasil" for h in mine) and "munfasil" not in by_word.get(slot, []) and nxt \
+            and next((w for w in old_words if w.slot == nxt)).source == "farsh_text" and nxt in spine() \
+            and decode(spine()[nxt])[0].hamzah is None:
+        return "fault:farsh_munfasil"
+    return None
+
+
 # --- the parts ------------------------------------------------------------------------------------------------------
 
 def part_hafs(suras: list[int], tamper=None) -> dict:
@@ -167,8 +262,10 @@ def part_hafs(suras: list[int], tamper=None) -> dict:
     from mushaf_model.adapter import Params
     from mushaf_model.base import base
     from mushaf_model.rules import FAMILY, Passage, run
+    from mushaf_model.signs import spine as spine_signs
     from mushaf_model.write import write
     W = words()
+    SG = spine_signs()
     keep = set(suras)
     slots = [s for s in W if int(s.split(":")[0]) in keep]
     ws = [base(s) for s in slots]
@@ -183,7 +280,8 @@ def part_hafs(suras: list[int], tamper=None) -> dict:
     for h in hits:
         if h.touched or h.error:
             fams[h.word].add(FAMILY[h.rule])
-    bad = [(s, W[s], write(w), sorted(fams.get(i, ()))) for i, (s, w) in enumerate(zip(slots, ws)) if write(w) != W[s]]
+    bad = [(s, W[s], write(w, SG.get(s)), sorted(fams.get(i, ()))) for i, (s, w) in enumerate(zip(slots, ws))
+           if write(w, SG.get(s)) != W[s]]
     errs = [h for h in hits if h.error]
     return {"words": len(slots), "bad": bad, "errors": errs, "sites": Counter(h.rule for h in hits),
             "touched": Counter(h.rule for h in hits if h.touched)}
@@ -198,7 +296,7 @@ def _rawi_default(args) -> tuple[str, dict]:
     for s in suras:
         for slot, status, detail, old, new in compare(m, rawi, str(s), sites=sites):
             cnt[status] += 1
-            if status in ("differ", "boundary") or (status == "skip:unsupported"):
+            if status in ("differ", "boundary", "skip:unsupported") or status in FAULTS:
                 ex[status].append((slot, old, new, detail))
         # the keys of these families with more than one value, and where (for the wujūh part)
         _, _, _, _, _, occs, avail = m.prepare(rawi, str(s))
@@ -250,7 +348,7 @@ def _rawi_wujuh(args) -> tuple[str, dict]:
                     hit[k].add(v)
                 for slot, status, detail, old, new in res:
                     cnt[status] += 1
-                    if status in ("differ", "boundary", "skip:unsupported"):
+                    if status in ("differ", "boundary", "skip:unsupported") or status in FAULTS:
                         ex[status].append((slot, old, new, (detail, c)))
     return rawi, {"count": cnt, "ex": dict(ex), "hit": {k: sorted(v) for k, v in hit.items()},
                   "want": {k: None for k in keys}, "refused": dict(refused)}
@@ -267,18 +365,23 @@ def _range(s: str) -> list[int]:
 def _table(results: dict, title: str) -> int:
     print(f"\n{title}")
     skips = sorted({k for r in results.values() for k in r["count"] if k.startswith("skip:")})
-    print(f"{'rāwī':18} {'compared':>9} {'equal':>8} {'boundary':>9} {'differ':>7} {'skipped':>8}  by family")
+    print(f"{'rāwī':18} {'compared':>9} {'equal':>8} {'order':>6} {'boundary':>9} {'fault':>6} {'differ':>7} {'skipped':>8}  by family")
     tot = Counter()
     for rawi, r in results.items():
         c = r["count"]
-        comp = c["equal"] + c["boundary"] + c["differ"]
+        comp = sum(c[k] for k in COMPARED + tuple(FAULTS))
         sk = sum(c[k] for k in skips)
         tot.update(c)
         detail = ", ".join(f"{k[5:]} {c[k]}" for k in skips if c[k])
-        print(f"{rawi:18} {comp:9} {c['equal']:8} {c['boundary']:9} {c['differ']:7} {sk:8}  {detail}")
-    comp = tot["equal"] + tot["boundary"] + tot["differ"]
-    print(f"{'total':18} {comp:9} {tot['equal']:8} {tot['boundary']:9} {tot['differ']:7} {sum(tot[k] for k in skips):8}  "
+        fl = sum(c[k] for k in FAULTS)
+        print(f"{rawi:18} {comp:9} {c['equal']:8} {c['order']:6} {c['boundary']:9} {fl:6} {c['differ']:7} {sk:8}  {detail}")
+    comp = sum(tot[k] for k in COMPARED + tuple(FAULTS))
+    print(f"{'total':18} {comp:9} {tot['equal']:8} {tot['order']:6} {tot['boundary']:9} {sum(tot[k] for k in FAULTS):6} "
+          f"{tot['differ']:7} {sum(tot[k] for k in skips):8}  "
           + ", ".join(f"{k[5:]} {tot[k]}" for k in skips if tot[k]))
+    for k, why in FAULTS.items():
+        if tot[k]:
+            print(f"  {k}: {tot[k]} — {why}")
     return tot["differ"]
 
 
@@ -314,7 +417,7 @@ def main(argv=None) -> int:
             if "default" in parts:
                 bad += _table(res, "Default choices, sūrahs " + (a.surah if not a.quick else "1-2,18") + " (each read whole):")
                 for rawi, r in res.items():
-                    for st in ("differ", "boundary", "skip:unsupported"):
+                    for st in ("differ", *FAULTS, "boundary", "skip:unsupported"):
                         for slot, old, new, d in r["ex"].get(st, [])[:a.show]:
                             print(f"  {st.upper()} {rawi} {slot} old {old} new {new}  {d}")
                 print("\nSites (badal, muttasil, munfasil) where one engine has the rule on a compared word and the other "
@@ -332,7 +435,7 @@ def main(argv=None) -> int:
                 if r["refused"]:
                     print(f"  {rawi:18} refused by taḥrīr whatever the other keys: {r['refused']}")
             for rawi, r in res.items():
-                for st in ("differ", "boundary", "skip:unsupported"):
+                for st in ("differ", *FAULTS, "boundary", "skip:unsupported"):
                     for slot, old, new, d in r["ex"].get(st, [])[:a.show]:
                         print(f"  {st.upper()} {rawi} {slot} old {old} new {new}  {d}")
     return 1 if bad else 0

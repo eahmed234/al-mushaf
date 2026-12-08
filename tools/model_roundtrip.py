@@ -1,5 +1,5 @@
 """The round trip of the new model's decoder and writer: `write(decode(w)) == w` byte for byte, for every word of the
-Ḥafṣ spine and every word `Mushaf.read()` returns for the twenty ruwāt (default choices, each sūrah read whole).
+Ḥafṣ spine (decoded bare and written with the spine's sign set, mushaf_model/signs.py) and every word `Mushaf.read()` returns for the twenty ruwāt (default choices, each sūrah read whole).
 
     python3 tools/model_roundtrip.py                  # all 114 sūrahs, all twenty (about a minute on 10 cores)
     python3 tools/model_roundtrip.py --quick          # sūrahs 1-2 and 18
@@ -21,15 +21,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mushaf_model.decode import Undecodable, decode  # noqa: E402
+from mushaf_model.signs import bare  # noqa: E402
+from mushaf_model.signs import spine as spine_signs  # noqa: E402
 from mushaf_model.write import write  # noqa: E402
 
 
-def trip(word: str) -> tuple[str | None, bool, frozenset, bool]:
+def trip(word: str, sign=False) -> tuple[str | None, bool, frozenset, bool]:
     """(failure or None, keeps a cluster's mark order (`Seg.order`), the glyph variants used, keeps the pause sign before
-    something else (`Word.pause_back`))."""
+    something else (`Word.pause_back`)). `sign`: a sign set's sign for the word (a `signs.Sign` or None): the word is
+    decoded, its own boundary taken off, and written with that sign instead (the spine with its own set)."""
     try:
         segs = decode(word)
-        out = write(segs)
+        out = write(segs) if sign is False else write(bare(segs), sign)
     except (Undecodable, ValueError) as e:
         return f"{type(e).__name__}: {e}", False, frozenset(), False
     if out != word:
@@ -38,16 +41,18 @@ def trip(word: str) -> tuple[str | None, bool, frozenset, bool]:
             segs.pause_back is not None)
 
 
-def check(words: list[tuple[str, str]], show: int = 0) -> dict:
-    """Round-trip (slot, text) pairs; distinct texts are decoded once."""
-    seen: dict[str, tuple] = {}
+def check(words: list[tuple[str, str]], show: int = 0, signs=None) -> dict:
+    """Round-trip (slot, text) pairs; distinct texts are decoded once. `signs`: a sign set the words are written with
+    (signs.spine() for the spine), instead of each text's own boundary."""
+    seen: dict[tuple, tuple] = {}
     fails, ordered, alts, paused = [], [], Counter(), []
     for slot, w in words:
         if w is None:
             continue
-        if w not in seen:
-            seen[w] = trip(w)
-        err, order, alt, pb = seen[w]
+        k = (w, signs.get(slot) if signs is not None else False)
+        if k not in seen:
+            seen[k] = trip(*k)
+        err, order, alt, pb = seen[k]
         if err:
             fails.append((slot, w, err))
         if order:
@@ -57,7 +62,7 @@ def check(words: list[tuple[str, str]], show: int = 0) -> dict:
         for a in alt:
             alts[a] += 1
     return {"words": sum(1 for _, w in words if w is not None), "none": sum(1 for _, w in words if w is None),
-            "distinct": len(seen), "fails": fails, "ordered": len(ordered), "ordered_ex": ordered[:show], "alt": dict(alts),
+            "distinct": len({k[0] for k in seen}), "fails": fails, "ordered": len(ordered), "ordered_ex": ordered[:show], "alt": dict(alts),
             "pause": len(paused), "pause_ex": paused[:show]}
 
 
@@ -94,7 +99,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     suras = _range("1-2,18") if a.quick else _range(a.surah)
     ruwat = a.rawi.split(",")
-    results = {"spine": check(_spine(suras), a.show)}
+    results = {"spine": check(_spine(suras), a.show, signs=spine_signs())}
     with ProcessPoolExecutor(a.jobs) as ex:
         for rawi, r in ex.map(_rawi, [(r, suras, a.show) for r in ruwat]):
             results[rawi] = r
@@ -106,6 +111,14 @@ def main(argv=None) -> int:
         bad += len(r["fails"])
     total = sum(r["words"] for r in results.values())
     print(f"{'total':18} {total:8}            {bad:6}")
+    from mushaf_model import variants as V
+    vs = [v for l in V.variants().values() for v in l if int(v.slot.split(":")[0]) in set(suras)]
+    ps = [p for p in V.problems() if int(p.slot.split(":")[0]) in set(suras)]
+    print(f"\nvariants (data/farsh_text as segments): {len(vs)} groups, {sum(v.normalised for v in vs)} with marks "
+          f"normalised to the writer's order, {sum(v.lexical for v in vs)} lexical, kept orders "
+          f"{sum(1 for v in vs for x in v.word if x.order)}, texts listed for data/farsh_edits {len(ps)}")
+    for p in ps[:a.show]:
+        print(f"problem {p.slot} {p.kind} {','.join(p.readers)} {p.text} {' '.join(p.codepoints)}")
     for name, r in results.items():
         for slot, w, err in r["fails"]:
             print(f"FAIL {name} {slot} {w}  {err}")

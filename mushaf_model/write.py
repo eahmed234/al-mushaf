@@ -141,11 +141,18 @@ def write_cluster(group: list[Seg], canonical: bool = False) -> str:
     return text
 
 
-def write(segs: list[Seg]) -> str:
-    """The word's text: its clusters, then the boundary's pause sign and sajdah sign (a `Word`'s; a plain list has
-    none), in the order overline, pause sign, sajdah sign. A kept `line_back` / `pause_back` writes the overline / the
-    pause sign that many code points before the end instead."""
+def write(segs: list[Seg], sign=None) -> str:
+    """The word's text: its clusters, then the boundary's pause sign and sajdah sign, in the order overline, pause sign,
+    sajdah sign. The boundary is `sign` (a `signs.Sign`, from the sign set the writer is given, §5.7), or else the
+    word's own (a `Word` decoded from a text that carries one; a plain list has none); a word with its own sign is not
+    given another. A kept `line_back` / `pause_back` writes the overline / the pause sign that many code points before
+    the end instead."""
     check_word(segs)
+    if sign is not None:
+        if any(getattr(segs, k, None) for k in ("line", "pause", "sajdah", "line_back", "pause_back")):
+            raise ValueError("a word that carries its own boundary sign is not given a set's sign as well")
+        from .segments import Word
+        segs = Word(segs, pause=sign.pause, sajdah=sign.sajdah, line=sign.line)
     text = "".join(write_cluster(g) for g in clusters(segs))
     for flag, glyph, back in ((getattr(segs, "line", False), SAJDAH_LINE, getattr(segs, "line_back", None)),
                               (getattr(segs, "pause", None), PAUSE.get(getattr(segs, "pause", None) or ""), getattr(segs, "pause_back", None))):

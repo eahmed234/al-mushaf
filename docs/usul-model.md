@@ -359,3 +359,34 @@ What it changes above:
   caused 17 of the 20 default differences.
 - The new rules find 17-25 muttaṣil sites a rāwī (a hamzah on a kashida) and a few badal sites the old
   detectors miss; no text changes, but the statements layer will carry them.
+
+### Spike C, done 2026-12-07
+
+`mushaf_model/signs.py` (the sign set of §5.7; the spine's is named `kfgqpc-hafs`) and `variants.py` (layer 2:
+5,801 reading groups at 2,920 places as segments, 2,881 of them not Ḥafṣ's). Base words and variants carry no
+boundary sign; the writer is given a set. `tools/model_parity.py` now compares farsh words.
+
+- **Default choices, after the farsh fixes below:** 1,514,969 words compared (33,617 skipped: another
+  family), 1,511,466 equal, 578 the same segments in another mark order, 2,885 sign-only, 3 old-engine faults
+  (99:8:6, 57:13:6), 37 plain differences. Non-default sample: 9,339 compared, 0 plain differences, 18 under
+  the cross-rule fault. Ḥafṣ still regenerates the spine; the round trip has 0 failures.
+- **Variants against Ḥafṣ's word:** 1,074 differ in letters, 1,589 in vowels only, 84 in ḍabṭ only, 134 only
+  by a feature (ishmām, ikhtilās).
+- **Farsh texts fixed:** 36 groups had a vowel or shaddah typed after the small alif, which no decoder can
+  read as meant. Fixed in `data/farsh_edits` (mark order only, 35 places). Left: 39:56:4 (Abū Jaʿfar, a vowel
+  on the high yāʾ, which the writer cannot draw yet) and 43:58:2 (a tas-hīl dot on a small alif after a bare
+  alif: whether that alif is the hamzah's seat is not on the page read).
+- **The plain differences left** are places where the old detectors misread a farsh text because it lacks
+  Ḥafṣ's marks: a madd lāzim before a shaddah the farsh creates (2:236:9, 2:237:6, 33:49:12, 17:23:10), a
+  munfaṣil the farsh creates (4:135:29, 10:11:8, 37:102:17), Abū Jaʿfar's ṣilah of the mīm before an idghām
+  (16:66:7, 23:21:7). Today's tables support the new text in each. One is a data question: Ibn Dhakwān's
+  text at 10:89:7 keeps a madd sign before his light nūn (wafi 288 states the light nūn only).
+
+What it changes above:
+
+- **§5.2:** a variant can be *lexical*: where two groups of a place differ only in a mark a rule owns
+  (6:90:6 with and without the ṣilah, 9:36:6 with and without the madd), the variant is itself the choice and
+  the rule is blocked there. Un-applying removes only marks some rule can write back.
+- **§5.7:** fourteen farsh texts lack the spine's sign and none carries another, so texts are validated
+  against the sign set, never read for signs.
+- **§5.6:** the writer cannot yet draw a vowel on an attached small letter.

@@ -9,6 +9,9 @@ Un-applied:
   yāʾ        at a yāʾ al-iḍāfah, the yāʾ has no vowel, no sukūn and no madd sign (neutral); where Ḥafṣ drops it (his word
              ends in the kasrah), a neutral yāʾ is added after the kasrah, so that dropping is a value like the others.
 
+No boundary sign: the pause signs, the sajdah sign and its overline are a sign set's (signs.py, §5.7); the writer is
+given the set.
+
 Everything else of Ḥafṣ's text stays as the spine writes it (his imālah of 11:41, his tas-hīl, his sakt, his idghām and
 ikhfāʾ marks): those are rule families outside the spike, and the round trip of `tools/model_parity.py` proves the base
 plus his values gives the spine back.
@@ -66,11 +69,18 @@ def _is_fawatih(slot: str, w: str) -> bool:
 
 
 def _inner_munfasil_seg(w: str, segs: list[Seg]) -> int | None:
-    """The segment of the old engine's inner munfaṣil (its cluster index mapped to the small alif drawn in it)."""
+    """The segment of the old engine's inner munfaṣil (its cluster index mapped to the small alif drawn in it). The old
+    pattern also asks for the madd sign on the small alif, which is the madd rule's own mark: a text written without it
+    (a farsh text: يا أبتَ) is read as if it had it, so the tag does not depend on the ḍabṭ being un-applied."""
     from mushaf_data.text import clusters
-    from mushaf_data.usul import _core, _inner_munfasil
+    from mushaf_data.usul import MADDAH, _core, _inner_munfasil
     cls = [c for c in (_core(c) for c in clusters(w)) if c]
     k = _inner_munfasil(cls)
+    for at in (0, 1):
+        if k is not None or at >= len(cls) or MADDAH in cls[at]:
+            continue
+        k = _inner_munfasil(cls[:at] + [cls[at] + MADDAH] + cls[at + 1:])
+        k = k if k == at else None
     if k is None:
         return None
     groups = seg_clusters(segs)
@@ -155,7 +165,7 @@ def make(slot: str, w: str) -> Word:
             segs[-1] = _tag(last.but(vowel=None, sukun=False, madd=False), "ya_idafa")
         elif last is not None and last.vowel == "i" and last.rasm != "ي":
             segs.append(Seg(rasm="ي", tags=frozenset({"ya_idafa", "ya_absent"})))
-    return word.but(segs)
+    return Word(segs)   # bare: the boundary signs are the sign set's (signs.py, §5.7), not the word's
 
 
 @lru_cache(maxsize=None)
