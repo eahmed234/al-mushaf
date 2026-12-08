@@ -94,9 +94,9 @@ Rendering (by eye; sheets in `build/`):
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md)): spike A done (`mushaf_model/`: segments, decoder,
-   writer; `python3 tools/model_roundtrip.py`: all 1,626,016 words round-trip). Next: spike B (yāʾ
-   al-iḍāfah, ṣilah, madd to parity), then its §10 decisions. The engine gaps (`build/engine_gaps.md`: idghām
+2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A and B done in `mushaf_model/`
+   (`tools/model_roundtrip.py` 0 failures; `tools/model_parity.py`: Ḥafṣ regenerates the spine, 38 words differ from
+   the old engine, 5 causes). Next: Eisa on 99:8:6 and 57:13:6, then farsh as segments and the other families. The engine gaps (`build/engine_gaps.md`: idghām
    ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء

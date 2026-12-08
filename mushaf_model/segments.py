@@ -1,7 +1,7 @@
 """The segment of the uṣūl model (docs/usul-model.md §5.1): one written letter of a word, with the rasm letter it
 stands on, the sound it carries and the ḍabṭ a reading has applied to it.
 
-A word is a list of `Seg`. `decode.decode` makes it from text, `write.write` makes text from it; nothing else knows
+A word is a list of `Seg` (a `Word`, which also holds the pause and sajdah signs of the boundary after it). `decode.decode` makes it from text, `write.write` makes text from it; nothing else knows
 which code point draws which state. The inventory below is what the Ḥafṣ spine and the twenty ruwāt's default
 readings (`Mushaf.read`) actually contain, found by surveying them (2026-12-07), not a list of every mark Unicode
 has: an unknown code point is an error (`decode.Unknown`).
@@ -27,7 +27,7 @@ TANWIN = ("closed", "open", "iqlab")     # closed: iẓhār (ًٌٍ); open: the 
 SILENT = ("always", "wasl")              # always: the round zero (U+0652) on a letter never read; wasl: the oblong zero (U+06E0), read at a stop only
 HAMZAH = ("above", "below", "line")
 SMALL = ("alif", "waw", "ya", "high_ya", "high_nun")
-PAUSE = ("sala", "qala", "lazim", "jaiz", "muanaqah")   # ۖ ۗ ۘ ۚ ۛ  (the stop signs after a word)
+PAUSE = ("sala", "qala", "lazim", "jaiz", "muanaqah")   # ۖ ۗ ۘ ۚ ۛ  (the stop signs after a word: `Word.pause`)
 ALTS = ("imala_lozenge",   # imālah drawn U+06EA (the spine's مَجۡر۪ىٰهَا, Warsh's يَٰبُشۡرٰ۪يَ) instead of the dot U+065C
         "iqlab_low",       # the small mīm of iqlāb below (U+06ED) where the vowel would put it above, or above where it would be below
         )
@@ -56,11 +56,9 @@ class Seg:
     ishmam: bool = False           # ishmām / ikhtilās drawn with the same dot (only تَأۡمَ۬نَّا 12:11 in the texts)
     sakt: bool = False             # sakt after this letter (small sīn U+06DC, not on a ṣād)
     sin: bool = False              # a ṣād that may be read as sīn (small sīn U+06DC on a ṣād that has no madd sign)
-    sajdah_line: bool = False      # the overline of a sajdah word (U+06E4 in the KFGQPC encoding), on its last letter
-    pause: str | None = None       # PAUSE: the stop sign written on this letter
-    sajdah: bool = False           # the sajdah sign ۩ (U+06E9) follows this letter
     alt: frozenset = field(default_factory=frozenset)   # ALTS
     order: tuple | None = None     # the written order of this cluster's marks where it is not the writer's (index permutation)
+    tags: frozenset = field(default_factory=frozenset)   # facts about the letter that rules read (base.TAGS); never written
 
     @property
     def kind(self) -> str:
@@ -81,6 +79,56 @@ class Seg:
         return "Seg(" + ", ".join(f"{k}={v!r}" for k, v in kept.items()) + ")"
 
 
+class Word(list):
+    """A word: its segments, and what stands at the boundary after it. The overline of a sajdah word (`line`, U+06E4 in
+    the KFGQPC encoding), the pause sign (`pause`, one of PAUSE) and the sajdah sign (`sajdah`) belong to the boundary,
+    not to a letter: the writer puts them after the last segment, in that order.
+    `pause_back` keeps a text that wrote the pause sign before something else (the old engine's فِيهِۖۦ: Ibn Kathīr's
+    ṣilah letter after the sign; farsh texts with the sign before a tanwīn): how many code points follow it; None is the
+    writer's place, the end. `line_back` is the same for the overline (counted without the pause sign). Like `Seg.order`,
+    it exists only so such a text comes back; checks count it."""
+
+    BOUNDARY = ("line", "pause", "sajdah", "line_back", "pause_back")
+
+    def __init__(self, segs=(), pause: str | None = None, sajdah: bool = False, pause_back: int | None = None,
+                 line: bool = False, line_back: int | None = None):
+        super().__init__(segs)
+        self.pause, self.sajdah, self.pause_back, self.line, self.line_back = pause, sajdah, pause_back, line, line_back
+
+    def copy(self) -> "Word":
+        return Word(self, self.pause, self.sajdah, self.pause_back, self.line, self.line_back)
+
+    def but(self, segs) -> "Word":
+        """Other segments, the same boundary (a kept `pause_back` or `line_back` is dropped: the writer's place)."""
+        return Word(segs, self.pause, self.sajdah, line=self.line)
+
+    def __eq__(self, other):
+        if isinstance(other, Word):
+            return list.__eq__(self, other) and all(getattr(self, k) == getattr(other, k) for k in self.BOUNDARY)
+        return list.__eq__(self, other) and not any(getattr(self, k) for k in self.BOUNDARY)
+
+    __hash__ = None
+
+    def __repr__(self) -> str:
+        extra = "".join(f", {k}={getattr(self, k)!r}" for k in self.BOUNDARY if getattr(self, k))
+        return f"Word({list.__repr__(self)}{extra})"
+
+
+def check_word(w) -> None:
+    """Raise ValueError on a word boundary no text could have."""
+    for s in w:
+        check(s)
+    pause = getattr(w, "pause", None)
+    if pause is not None and pause not in PAUSE:
+        raise ValueError(f"pause {pause!r}")
+    at = getattr(w, "pause_back", None)
+    if at is not None and not (pause and at > 0):
+        raise ValueError(f"pause_back {at} without a pause sign, or not after one")
+    lb = getattr(w, "line_back", None)
+    if lb is not None and not (getattr(w, "line", False) and lb > 0):
+        raise ValueError(f"line_back {lb} without the overline, or not after it")
+
+
 def check(s: Seg) -> None:
     """Raise ValueError on a segment no text could have (the writer's precondition)."""
     if s.vowel is not None and s.vowel not in VOWELS:
@@ -93,8 +141,6 @@ def check(s: Seg) -> None:
         raise ValueError(f"hamzah {s.hamzah!r}")
     if s.small is not None and s.small not in SMALL:
         raise ValueError(f"small {s.small!r}")
-    if s.pause is not None and s.pause not in PAUSE:
-        raise ValueError(f"pause {s.pause!r}")
     if not s.alt <= set(ALTS):
         raise ValueError(f"alt {set(s.alt) - set(ALTS)}")
     if s.small and s.rasm:

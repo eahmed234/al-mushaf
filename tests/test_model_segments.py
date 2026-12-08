@@ -10,7 +10,7 @@ from functools import lru_cache
 from mushaf_data.paths import SPINE
 from mushaf_model import write as W
 from mushaf_model.decode import INVENTORY, Undecodable, Unknown, decode, split
-from mushaf_model.segments import Seg, check
+from mushaf_model.segments import Seg, Word, check, check_word
 from mushaf_model.write import write
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
@@ -172,9 +172,36 @@ class Inventory(unittest.TestCase):
 
     def test_check_refuses_impossible_segments(self):
         for bad in (Seg(small="alif", rasm="ب"), Seg(vowel="a"), Seg(rasm="ب", tanwin="open"),
-                    Seg(rasm="ب", hamzah="above"), Seg(rasm="ب", wasl=True), Seg(rasm="ب", pause="x")):
+                    Seg(rasm="ب", hamzah="above"), Seg(rasm="ب", wasl=True)):
             with self.assertRaises(ValueError, msg=repr(bad)):
                 check(bad)
+        for bad in (Word([Seg(rasm="ب")], pause="x"), Word([Seg(rasm="ب"), Seg(rasm="ب")], pause_back=1),
+                    Word([Seg(rasm="ب"), Seg(rasm="ب")], pause="sala", pause_back=0)):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                check_word(bad)
+        with self.assertRaises(ValueError):
+            write(Word([Seg(rasm="ب"), Seg(rasm="ب")], pause="sala", pause_back=2))
+
+    @spine
+    def test_pause_and_sajdah_are_the_boundary(self):
+        """The pause sign and the sajdah sign are the word's, not a letter's: decoded off the end, written after the
+        last segment, whatever segments a rule appends (a ṣilah letter goes before the sign)."""
+        w = _words()["2:2:4"]   # ends in a pause sign
+        segs = decode(w)
+        self.assertIsNotNone(segs.pause)
+        self.assertEqual(write(segs.but(segs[:-1] + [segs[-1]])), w)
+        self.assertTrue(write(segs.but(list(segs) + [Seg(small="ya")])).endswith(W.SMALL["ya"] + W.PAUSE[segs.pause]))
+        sj = next(w for w in _words().values() if w.endswith(W.SAJDAH))
+        self.assertTrue(decode(sj).sajdah)
+        self.assertEqual(write(decode(sj)), sj)
+
+    def test_a_pause_sign_written_early_is_kept(self):
+        """A pause sign before a mark (farsh texts write one before the tanwīn) comes back where it was; two are an error."""
+        w = "ب" + W.VOWEL["a"] + "ب" + W.PAUSE["sala"] + W.OPEN["i"]
+        self.assertEqual(decode(w).pause_back, 1)
+        self.assertEqual(write(decode(w)), w)
+        with self.assertRaises(Undecodable):
+            decode(w + W.PAUSE["qala"])
 
 
 if __name__ == "__main__":

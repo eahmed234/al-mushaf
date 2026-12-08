@@ -10,7 +10,7 @@ source, and that order is kept.
 """
 from __future__ import annotations
 
-from .segments import SEATS, Seg, check
+from .segments import SEATS, Seg, check, check_word
 
 # --- the glyphs -------------------------------------------------------------------------------------------------
 
@@ -55,7 +55,7 @@ def _vowel(s: Seg) -> tuple[str, str]:
 
 def _tail(s: Seg) -> str:
     """Marks after the letter itself (and after any attached small letter's own marks): imālah, the dot, sakt, the
-    sajdah line, the pause sign."""
+    (The overline and the pause sign are the word boundary's: `write`.)"""
     out = ""
     if s.imala and not (s.vowel == "a" and not s.small and s.tanwin is None):
         out += IMALA_LOZENGE if "imala_lozenge" in s.alt else IMALA
@@ -63,10 +63,6 @@ def _tail(s: Seg) -> str:
         out += DOT
     if s.sakt or s.sin:
         out += SMALL_SIN
-    if s.sajdah_line:
-        out += SAJDAH_LINE
-    if s.pause:
-        out += PAUSE[s.pause]
     return out
 
 
@@ -137,18 +133,26 @@ def write_cluster(group: list[Seg], canonical: bool = False) -> str:
     text = (_small(head) if head.small else _letter(head)) + _tail(head)
     for s in group[1:]:
         text += _small(s) + _tail(s)
-    if any(s.sajdah for s in group[:-1]):
-        raise ValueError("the sajdah sign follows a cluster's last segment")
     if head.order and not canonical:
         marks = text[1:]
         if sorted(head.order) != list(range(len(marks))):
             raise ValueError(f"order {head.order} does not fit {len(marks)} marks")
         text = text[0] + "".join(marks[k] for k in head.order)
-    if group[-1].sajdah:
-        text += SAJDAH
     return text
 
 
 def write(segs: list[Seg]) -> str:
-    """The word's text."""
-    return "".join(write_cluster(g) for g in clusters(segs))
+    """The word's text: its clusters, then the boundary's pause sign and sajdah sign (a `Word`'s; a plain list has
+    none), in the order overline, pause sign, sajdah sign. A kept `line_back` / `pause_back` writes the overline / the
+    pause sign that many code points before the end instead."""
+    check_word(segs)
+    text = "".join(write_cluster(g) for g in clusters(segs))
+    for flag, glyph, back in ((getattr(segs, "line", False), SAJDAH_LINE, getattr(segs, "line_back", None)),
+                              (getattr(segs, "pause", None), PAUSE.get(getattr(segs, "pause", None) or ""), getattr(segs, "pause_back", None))):
+        if not flag:
+            continue
+        back = back or 0
+        if back > len(text) - 1:
+            raise ValueError(f"a boundary mark {back} code points before the end of a text of {len(text)}")
+        text = text[:len(text) - back] + glyph + text[len(text) - back:]
+    return text + (SAJDAH if getattr(segs, "sajdah", False) else "")

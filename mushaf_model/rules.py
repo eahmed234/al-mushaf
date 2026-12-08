@@ -1,0 +1,370 @@
+"""Rules (docs/usul-model.md §5.3) for the three families of the spike, as functions over segments.
+
+A rule has two halves: `find(ctx)` says where it applies in one word (its sites, each with the parameter key it needs,
+the old engine's category name so the spike's adapter can answer), and `act(ctx, site, value)` applies one value and
+returns the segments it touched. A rule never sees a rāwī or a place: `run` asks `params(key, word index)` for each
+site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
+a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`).
+
+Strata, in order (§5.3): (a) the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (e) madd, computed from the
+segments the earlier rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a
+hamzah (munfaṣil, the ṣilah letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal).
+The values the old engine draws differently: a madd sign for muttaṣil and lāzim always, for munfaṣil unless qaṣr;
+badal is never drawn (its sites are found, nothing is written).
+
+What each rule decides is the old engine's (mushaf_data/usul.py `_find_*`, `_apply_*`, `_ya_idafa`, `_silah_listed`,
+`_madd_pair`), restated over segments; where the old engine read another rule's choice, the rule here reads the
+segments the earlier stratum left.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+from .segments import Seg, Word
+
+
+SILAH = frozenset({"silah"})   # the tag of a ṣilah letter a rule wrote (the madd stratum reads it as any madd letter)
+
+
+class Unsupported(ValueError):
+    """A value the rule does not model (the site is then outside the spike)."""
+
+
+@dataclass
+class Passage:
+    """Words in reading order, each a `Word`; `stops`: indices of words with a stop after them (the boundary is not
+    read joined). The word after a stop is still the next word: the muṣḥaf writes some waṣl forms at a stop (the ṣilah
+    of a hāʾ between two mutaḥarriks), and a rule that is waṣl-only checks `Ctx.stop`."""
+    words: list[Word]
+    stops: set[int] = field(default_factory=set)
+
+
+@dataclass
+class Ctx:
+    """One word as a rule sees it."""
+    passage: Passage
+    i: int
+
+    @property
+    def word(self) -> Word:
+        return self.passage.words[self.i]
+
+    @property
+    def nxt(self) -> Seg | None:
+        """The next word's first segment (None after the last word)."""
+        ws = self.passage.words
+        return ws[self.i + 1][0] if self.i + 1 < len(ws) and ws[self.i + 1] else None
+
+    @property
+    def stop(self) -> bool:
+        return self.i in self.passage.stops or self.i + 1 >= len(self.passage.words)
+
+    def set_next(self, seg: Seg) -> None:
+        self.passage.words[self.i + 1][0] = seg
+
+
+@dataclass(frozen=True)
+class Site:
+    key: str          # the parameter it needs (the old engine's category, for the adapter)
+    seg: int          # the segment it is on
+
+
+@dataclass
+class Hit:
+    """One site and what was done there."""
+    word: int
+    rule: str
+    key: str
+    seg: int
+    value: str | None
+    touched: list      # [(word index, segment index)]
+    error: str | None = None
+
+
+# --- segment facts --------------------------------------------------------------------------------------------------
+
+def madd_letter(segs: list[Seg], j: int) -> bool:
+    """A madd letter: a small alif, wāw, yāʾ or high yāʾ with no vowel; an alif after a fatḥah, a wāw after a ḍammah, a
+    yāʾ after a kasrah, with no vowel, sukūn, shadda or hamzah; ى read as alif after a fatḥah (no small alif on it)."""
+    s = segs[j]
+    if s.vowel or s.shadda or s.sukun or s.silent or s.hamzah is not None or s.wasl:
+        return False
+    if s.small in ("alif", "waw", "ya", "high_ya"):
+        return True
+    if s.small or s.tatweel:
+        return False
+    p = _before(segs, j)
+    if p is None:
+        return False
+    if p.tanwin is not None:
+        return False
+    if s.rasm == "ا":
+        return p.vowel == "a"
+    if s.rasm == "و":
+        return p.vowel == "u"
+    if s.rasm == "ي":
+        return p.vowel == "i"
+    if s.rasm == "ى":
+        nxt_small = j + 1 < len(segs) and segs[j + 1].small == "alif" and segs[j + 1].attached
+        return p.vowel == "i" or (p.vowel == "a" and not nxt_small)
+    return False
+
+
+def _before(segs: list[Seg], j: int) -> Seg | None:
+    """The segment read before segment j (silent letters skipped: the alif of وَجِاْيٓءَ, the yāʾ of وَمَلَإِيْهِۦ)."""
+    k = j - 1
+    while k >= 0 and segs[k].silent:
+        k -= 1
+    return segs[k] if k >= 0 else None
+
+
+def last_sounding(segs: list[Seg]) -> int | None:
+    """The last segment that is read: trailing silent letters (the alif after a plural wāw) skipped."""
+    j = len(segs) - 1
+    while j >= 0 and segs[j].silent:
+        j -= 1
+    return j if j >= 0 else None
+
+
+def _sakin(s: Seg) -> bool:
+    """A consonant with no vowel: a sukūn, or a bare rasm letter (the sākin yāʾ after an alif)."""
+    return s.sukun or (s.rasm is not None and not s.small and s.vowel is None and not s.silent and s.hamzah is None
+                       and not s.wasl and not s.shadda)
+
+
+# --- the rules ------------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Rule:
+    name: str
+    stratum: str
+    find: Callable[[Ctx], list[Site]]
+    act: Callable[[Ctx, Site, str], list]
+
+
+def _ya_case(ctx: Ctx) -> str:
+    """The yāʾ al-iḍāfah's case, from what the next word starts with (the table's six cases, mushaf_data.usul.YA_IDAFA)."""
+    n = ctx.nxt
+    if n is None:
+        return "ya_idafa_other"
+    if n.hamzah is not None:
+        return {"a": "ya_idafa_fath", "i": "ya_idafa_kasr", "u": "ya_idafa_damm"}.get(n.vowel, "ya_idafa_other")
+    if n.wasl:
+        return "ya_idafa_lam" if "article" in n.tags else "ya_idafa_wasl"
+    return "ya_idafa_other"
+
+
+def find_ya_idafa(ctx: Ctx) -> list[Site]:
+    return [Site(_ya_case(ctx), j) for j, s in enumerate(ctx.word) if "ya_idafa" in s.tags]
+
+
+def act_ya_idafa(ctx: Ctx, site: Site, v: str) -> list:
+    w, j = ctx.word, site.seg
+    if v == "opened":
+        w[j] = w[j].but(vowel="a")
+    elif v == "sukun":
+        return []
+    elif v == "dropped":
+        del w[j]
+    else:
+        raise Unsupported(v)
+    return [(ctx.i, j)]
+
+
+def _waslable(ctx: Ctx) -> bool:
+    """A next word, read joined, not opening with a hamzat al-waṣl."""
+    return ctx.nxt is not None and not ctx.stop and not ctx.nxt.wasl
+
+
+def find_silah_mim(ctx: Ctx) -> list[Site]:
+    w = ctx.word
+    if not w or "mim_jam" not in w[-1].tags or not _waslable(ctx):
+        return []
+    return [Site("silah_mim_hamza" if ctx.nxt.hamzah is not None else "silah_mim", len(w) - 1)]
+
+
+def act_silah_mim(ctx: Ctx, site: Site, v: str) -> list:
+    if v == "sukun":
+        return []
+    if v != "silah":
+        raise Unsupported(v)
+    w, j = ctx.word, site.seg
+    w[j] = Seg(rasm=w[j].rasm, vowel="u", tags=w[j].tags)
+    w.insert(j + 1, Seg(small="waw", tags=SILAH))
+    touched = [(ctx.i, j), (ctx.i, j + 1)]
+    n = ctx.nxt
+    if n is not None and n.rasm == "م" and n.shadda:   # the mīm no longer merges into the next mīm
+        ctx.set_next(n.but(shadda=False))
+        touched.append((ctx.i + 1, 0))
+    return touched
+
+
+def _ha(ctx: Ctx) -> int | None:
+    w = ctx.word
+    return len(w) - 1 if w and "pronoun_ha" in w[-1].tags and "silah_listed" not in w[-1].tags else None
+
+
+def find_silah_ha(ctx: Ctx) -> list[Site]:
+    """After a sākin (silah_ha) or between two mutaḥarriks (silah_ha_mutaharrik), before a mutaḥarrik. The second is
+    written at a stop too (the muṣḥaf writes the ṣilah at an āyah's end)."""
+    j = _ha(ctx)
+    if j is None or j == 0:
+        return []
+    w, h, p, n = ctx.word, ctx.word[j], _before(ctx.word, j), ctx.nxt
+    if p is None or h.vowel not in ("i", "u") or n is None or n.wasl:
+        return []
+    after_sakin = (p.rasm in ("ي", "و", "ا", "ى") and p.vowel is None) or p.sukun or p.small == "alif" \
+        or (h.shadda and p.rasm == "ه" and p.vowel is None)
+    if after_sakin:
+        return [Site("silah_ha", j)] if not ctx.stop else []
+    if p.vowel is not None and n.vowel is not None:
+        return [Site("silah_ha_mutaharrik", j)]
+    return []
+
+
+def act_silah_ha(ctx: Ctx, site: Site, v: str) -> list:
+    if v == "none":
+        return []
+    if v != "silah":
+        raise Unsupported(v)
+    w, j = ctx.word, site.seg
+    w.insert(j + 1, Seg(small="ya" if w[j].vowel == "i" else "waw", tags=SILAH))
+    return [(ctx.i, j + 1)]
+
+
+def find_silah_listed(ctx: Ctx) -> list[Site]:
+    """A listed hāʾ, before a word read joined or at a stop (the muṣḥaf writes its waṣl form there too: يَرَهُۥ 99:8)."""
+    w = ctx.word
+    if ctx.nxt is None:
+        return []
+    return [Site("silah_ha_listed", j) for j, s in enumerate(w) if "silah_listed" in s.tags][-1:]
+
+
+def act_silah_listed(ctx: Ctx, site: Site, v: str) -> list:
+    """The listed hāʾ under its value (the old engine's _silah_listed): with or without a hamzah before it (أرجه), then
+    its ṣilah, its vowel alone, or sukūn."""
+    w, j = ctx.word, site.seg
+    rest, touched, hamz = v, [], False
+    if v.startswith(("hamz_", "nohamz_")):
+        hamz, rest = v.startswith("hamz_"), v.split("_", 1)[1]
+    if rest not in ("silah", "kasr_silah", "damm_silah", "none", "kasr_ha", "damm_qasr", "kasr_qasr", "sukun"):
+        raise Unsupported(v)
+    if hamz:
+        p = w[j - 1]
+        if hamz and not (p.rasm == "ي" and p.hamzah is not None):
+            w.insert(j, Seg(rasm="ي", hamzah="above", sukun=True))
+            touched.append((ctx.i, j))
+            j += 1
+    h, p = w[j], w[j - 1]
+    if rest == "sukun":
+        w[j] = h.but(vowel=None, sukun=True)
+        return touched + [(ctx.i, j)]
+    if rest.startswith("damm"):
+        vowel = "u"
+    elif rest.startswith("kasr") or p.vowel == "i" or (p.rasm == "ي" and p.hamzah is not None):
+        vowel = "i"
+    else:
+        vowel = h.vowel or ("u" if p.vowel in ("a", "u") else "i")
+    w[j] = h.but(vowel=vowel, sukun=False)
+    touched.append((ctx.i, j))
+    if rest in ("silah", "kasr_silah", "damm_silah"):
+        w.insert(j + 1, Seg(small="ya" if vowel == "i" else "waw", tags=SILAH))
+        touched.append((ctx.i, j + 1))
+    return touched
+
+
+def find_muttasil(ctx: Ctx) -> list[Site]:
+    """A madd letter before a hamzah with a vowel in its word (before a sākin hamzah the spine draws none: فَٱدَّٰرَٰءۡتُمۡ)."""
+    w = ctx.word
+    return [Site("muttasil", j) for j in range(len(w) - 1)
+            if madd_letter(w, j) and w[j + 1].hamzah is not None and not w[j + 1].sukun
+            and "inner_munfasil" not in w[j].tags]
+
+
+def act_sign(ctx: Ctx, site: Site, v: str) -> list:
+    """A madd sign on the site's letter, for any length but qaṣr."""
+    if v == "qasr":
+        return []
+    if v not in ("tawassut", "ishba", "tul"):
+        raise Unsupported(v)
+    w, j = ctx.word, site.seg
+    if w[j].madd:
+        return []
+    w[j] = w[j].but(madd=True)
+    return [(ctx.i, j)]
+
+
+def find_munfasil(ctx: Ctx) -> list[Site]:
+    w = ctx.word
+    out = [Site("munfasil", j) for j, s in enumerate(w) if "inner_munfasil" in s.tags]
+    j = last_sounding(w)
+    if j is not None and madd_letter(w, j) and not ctx.stop and ctx.nxt is not None and ctx.nxt.hamzah is not None:
+        out.append(Site("munfasil", j))
+    return out
+
+
+def find_lazim(ctx: Ctx) -> list[Site]:
+    w = ctx.word
+    out = [Site("madd_lazim_harfi", j) for j, s in enumerate(w) if "madd_harfi" in s.tags]
+    out += [Site("madd_lazim", j) for j in range(len(w) - 1)
+            if madd_letter(w, j) and (w[j + 1].shadda or _sakin(w[j + 1])) and w[j + 1].hamzah is None]
+    # across words: a madd letter ending the word before a doubled first letter (al-Bazzī's tāʾāt; wafi 79), not where
+    # the letter itself merged into it
+    j = last_sounding(w)
+    n = ctx.nxt
+    if j is not None and madd_letter(w, j) and not ctx.stop and n is not None and n.shadda and not n.wasl \
+            and n.rasm != w[j].rasm:
+        out.append(Site("madd_lazim", j))
+    return out
+
+
+def find_badal(ctx: Ctx) -> list[Site]:
+    """A hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا): the old engine's badal
+    (mushaf_data.usul._find_badal), one site per word; and a hamzah tagged `badal_listed`. (A wāw or yāʾ of madd after a hamzah, ءُو ءِي, and a hamzah on a
+    kashida are not its sites: see the spike's report.)"""
+    w = ctx.word
+    return [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or
+            w[j].hamzah in ("above", "below", "line") and not w[j].tatweel and w[j].rasm in ("ا", None)
+            and (w[j].madd or (w[j].vowel == "a" and w[j].tanwin is None and j + 1 < len(w) and w[j + 1].rasm == "ا"
+                               and madd_letter(w, j + 1)))][:1]
+
+
+def act_none(ctx: Ctx, site: Site, v: str) -> list:
+    """A length the muṣḥaf does not draw."""
+    return []
+
+
+RULES = (
+    Rule("ya_idafa", "a", find_ya_idafa, act_ya_idafa),
+    Rule("silah_listed", "a", find_silah_listed, act_silah_listed),
+    Rule("silah_ha", "a", find_silah_ha, act_silah_ha),
+    Rule("silah_mim", "a", find_silah_mim, act_silah_mim),
+    Rule("muttasil", "e", find_muttasil, act_sign),
+    Rule("munfasil", "e", find_munfasil, act_sign),
+    Rule("lazim", "e", find_lazim, act_sign),
+    Rule("badal", "e", find_badal, act_none),
+)
+STRATA = ("a", "e")
+FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
+          "munfasil": "madd", "lazim": "madd", "badal": "madd"}
+
+
+def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:
+    """Every rule over the passage, stratum by stratum, word by word. `params(key, word index)` gives each site's value.
+    A value the rule does not model leaves the word as it was before that rule and is reported in `Hit.error`."""
+    hits: list[Hit] = []
+    for stratum in STRATA:
+        for i in range(len(passage.words)):
+            ctx = Ctx(passage, i)
+            for r in rules:
+                if r.stratum != stratum:
+                    continue
+                for site in r.find(ctx):
+                    v = params(site.key, i)
+                    try:
+                        touched = r.act(ctx, site, v)
+                        hits.append(Hit(i, r.name, site.key, site.seg, v, touched))
+                    except Unsupported as e:
+                        hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}"))
+    return hits

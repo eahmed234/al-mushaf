@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from . import write as W
-from .segments import LETTERS, SEATS, Seg
+from .segments import LETTERS, SEATS, Seg, Word
 
 TATWEEL = W.TATWEEL
 
@@ -29,13 +29,14 @@ class Unknown(Undecodable):
 # every code point the texts use, and the field it decodes to
 BASES = {**{c: "rasm" for c in LETTERS}, W.WASL: "rasm+wasl", TATWEEL: "tatweel",
          **{b: "hamzah" for b, m in W.HAMZAH_BASE.values() if not m}, W.SMALL["waw"]: "small", W.SMALL["ya"]: "small",
-         W.SAJDAH: "sajdah"}
+         W.SAJDAH: "sajdah"}   # (the boundary's: decode() takes it off the end of the word)
 MARKS = {**{g: "vowel" for g in W.VOWEL.values()}, **{g: "vowel+tanwin" for g in W.CLOSED.values()},
          **{g: "vowel+tanwin" for g in W.OPEN.values()}, W.IQLAB_HIGH: "iqlab", W.IQLAB_LOW: "iqlab",
          W.SHADDA: "shadda", W.SUKUN: "sukun", W.SILENT["always"]: "silent", W.SILENT["wasl"]: "silent",
          W.MADD: "madd", W.HAMZA_ABOVE: "hamzah", W.HAMZA_BELOW: "hamzah", W.IMALA: "imala", W.IMALA_LOZENGE: "imala",
-         W.DOT: "tashil|ishmam", W.SMALL_SIN: "sakt|sin", W.SAJDAH_LINE: "sajdah_line",
-         **{g: "pause" for g in W.PAUSE.values()}, W.SMALL["alif"]: "small", W.SMALL["high_ya"]: "small",
+         W.DOT: "tashil|ishmam", W.SMALL_SIN: "sakt|sin", W.SAJDAH_LINE: "line",
+         **{g: "pause" for g in W.PAUSE.values()},   # (the boundary's, like the sajdah sign)
+         W.SMALL["alif"]: "small", W.SMALL["high_ya"]: "small",
          W.SMALL["high_nun"]: "small"}
 INVENTORY = {**BASES, **MARKS}   # code point → field
 
@@ -140,10 +141,6 @@ def _mark(cur: Seg, m: str, word: str) -> Seg:
         if cur.rasm == "ص" and not cur.madd:
             return _set(cur, word, sin=True)
         return _set(cur, word, sakt=True)
-    if kind == "sajdah_line":
-        return _set(cur, word, sajdah_line=True)
-    if kind == "pause":
-        return _set(cur, word, pause=_PAUSE[m])
     raise AssertionError(kind)
 
 
@@ -187,14 +184,35 @@ def _cluster(cl: str, word: str) -> list[Seg]:
     return segs
 
 
-def decode(word: str) -> list[Seg]:
-    """The word's segments."""
+def decode(word: str) -> Word:
+    """The word's segments, and its boundary: the overline, the pause sign and the sajdah sign, which end the word (the
+    sajdah sign must; an overline or pause sign written before something else is kept as `Word.line_back` /
+    `pause_back`)."""
+    sajdah = word.endswith(W.SAJDAH)
+    body = word[:-1] if sajdah else word
+    if W.SAJDAH in body:
+        raise Undecodable(f"{word!r}: the sajdah sign must end the word")
+    if sajdah and not body:
+        raise Undecodable(f"{word!r}: the sajdah sign must follow a letter")
+    marks = {}
+    for name, test in (("pause", lambda c: c in _PAUSE), ("line", lambda c: c == W.SAJDAH_LINE)):
+        ps = [k for k, c in enumerate(body) if test(c)]
+        if len(ps) > 1:
+            raise Undecodable(f"{word!r}: two {name} marks")
+        if ps:
+            k = ps[0]
+            if k == 0:
+                raise Undecodable(f"{word!r}: a mark with no letter before it")
+            marks[name] = (body[k], len(body) - k - 1 or None)
+            body = body[:k] + body[k + 1:]
+    segs = _segs(body, word)
+    pause, pb = marks.get("pause", (None, None))
+    line, lb = marks.get("line", (None, None))
+    return Word(segs, pause=_PAUSE[pause] if pause else None, sajdah=sajdah, pause_back=pb, line=bool(line), line_back=lb)
+
+
+def _segs(body: str, word: str) -> list[Seg]:
     segs: list[Seg] = []
-    for cl in split(word):
-        if cl[0] == W.SAJDAH:
-            if len(cl) > 1 or not segs or segs[-1].sajdah:
-                raise Undecodable(f"{word!r}: the sajdah sign must follow a letter and carry nothing")
-            segs[-1] = replace(segs[-1], sajdah=True)
-            continue
+    for cl in split(body):
         segs += _cluster(cl, word)
     return segs

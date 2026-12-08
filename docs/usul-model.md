@@ -304,3 +304,43 @@ What it found, to carry into step 1's second half and §5.1:
 4. **Waqf counting:** al-Murādī's regular way (product within a madhhab) as the default, with the mixed
    product as an option or left out (muradi 225-226, 47).
 5. **Go-ahead for the spike** (§8 step 1), in a new package, by a writing session audited here.
+
+### Spike B, done 2026-12-07
+
+`mushaf_model/base.py` (base words and tags), `rules.py` (yāʾ al-iḍāfah, ṣilah, madd; no rāwī id and no slot,
+which a test checks) and `adapter.py` (throwaway: each rāwī's values from today's tables).
+`python3 tools/model_parity.py` (about 4 min; `--quick`) compares with the old engine.
+
+- **Ḥafṣ:** base words + his values + the writer give all 77,430 spine words.
+- **Twenty ruwāt, default choices:** 1,492,102 words compared (56,484 skipped: another family or a farsh text
+  changed them), 1,489,326 equal, 2,756 differ only in where a pause sign is written, 20 differ.
+- **Non-default wujūh, sampled:** 9,244 compared, 18 differ.
+
+The 38 differences, none special-cased in a rule:
+
+1. 31:13:6, seventeen ruwāt: the next word is a farsh text typed with its marks out of order, so the rule sees
+   no vowel on it. Goes away when layer 2 is segments.
+2. 99:8:6, Hishām: the old engine applies no listed rule at a stop and prints Ḥafṣ's ṣilah; the new rule
+   writes Hishām's listed value. Which is wanted is Eisa's.
+3. 57:13:6, Ḥamzah's two ruwāt: their farsh text of the next word opens with a hamzah. The old munfaṣil
+   detector fires only where Ḥafṣ's text has a madd sign; the new rule sees the hamzah. For Eisa, on the page.
+4. Eighteen under non-default choices (Qālūn's ṣilah of the mīm before a hamzah at three places, Ibn Jammāz's
+   27:28:4): the old engine draws the madd sign or not depending on whether the āyah has another munfaṣil. That
+   is the cross-rule read this design removes.
+5. The pause-sign cases: the old engine drops or misplaces the sign beside a ṣilah letter.
+
+What it changes above:
+
+- **§5.3:** four of the eight cross-rule reads became reads of segment state (the three ṣilah kinds and
+  yāʾ al-iḍāfah → munfaṣil); the other four belong to families not yet ported. A rule may *write* a neighbour
+  only through the stratum that owns the mark (the ṣilah of a mīm removes the next word's idghām shaddah).
+- **§5.1:** the neighbour interface is the next word's first segment plus lexical tags on it (the article).
+  Nine tags so far; three come from patterns hidden in the old code (`ROOT_HA`, the mīm al-jamʿ regex,
+  `_inner_munfasil`), which step 3 must turn into data.
+- **§5.4:** which case a site falls in is a selector, not a fixed fact: four yāʾāt are filed under "before a
+  hamzah" where the next word has none.
+- **§5.6:** what a stop does to written forms needs stating: the spine writes waṣl forms at an āyah's end.
+- **§8:** layer 2 as segments should come before the remaining families, since one mis-typed farsh text
+  caused 17 of the 20 default differences.
+- The new rules find 17-25 muttaṣil sites a rāwī (a hamzah on a kashida) and a few badal sites the old
+  detectors miss; no text changes, but the statements layer will carry them.

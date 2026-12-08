@@ -6,8 +6,9 @@
     python3 tools/model_roundtrip.py --surah 2-5 --rawi warsh,hafs
     python3 tools/model_roundtrip.py --show 20        # list up to 20 words whose marks are kept out of order, per source
 
-Prints, per source: words, distinct words, failures, words whose cluster keeps a source order (`Seg.order`) and words
-using a glyph variant (`Seg.alt`). Every failure is listed with its slot. Exit status 1 if any word fails.
+Prints, per source: words, distinct words, failures, words whose cluster keeps a source order (`Seg.order`), words whose
+pause sign is written before something else (`Word.pause_back`; the writer puts it at the end) and words using a glyph
+variant (`Seg.alt`). Every failure is listed with its slot. Exit status 1 if any word fails.
 """
 from __future__ import annotations
 
@@ -23,36 +24,41 @@ from mushaf_model.decode import Undecodable, decode  # noqa: E402
 from mushaf_model.write import write  # noqa: E402
 
 
-def trip(word: str) -> tuple[str | None, bool, frozenset]:
-    """(failure or None, keeps an order, the glyph variants used)."""
+def trip(word: str) -> tuple[str | None, bool, frozenset, bool]:
+    """(failure or None, keeps a cluster's mark order (`Seg.order`), the glyph variants used, keeps the pause sign before
+    something else (`Word.pause_back`))."""
     try:
         segs = decode(word)
         out = write(segs)
     except (Undecodable, ValueError) as e:
-        return f"{type(e).__name__}: {e}", False, frozenset()
+        return f"{type(e).__name__}: {e}", False, frozenset(), False
     if out != word:
-        return f"comes back as {out!r}", False, frozenset()
-    return None, any(s.order for s in segs), frozenset().union(*(s.alt for s in segs)) if segs else frozenset()
+        return f"comes back as {out!r}", False, frozenset(), False
+    return (None, any(s.order for s in segs), frozenset().union(*(s.alt for s in segs)) if segs else frozenset(),
+            segs.pause_back is not None)
 
 
 def check(words: list[tuple[str, str]], show: int = 0) -> dict:
     """Round-trip (slot, text) pairs; distinct texts are decoded once."""
     seen: dict[str, tuple] = {}
-    fails, ordered, alts = [], [], Counter()
+    fails, ordered, alts, paused = [], [], Counter(), []
     for slot, w in words:
         if w is None:
             continue
         if w not in seen:
             seen[w] = trip(w)
-        err, order, alt = seen[w]
+        err, order, alt, pb = seen[w]
         if err:
             fails.append((slot, w, err))
         if order:
             ordered.append((slot, w))
+        if pb:
+            paused.append((slot, w))
         for a in alt:
             alts[a] += 1
     return {"words": sum(1 for _, w in words if w is not None), "none": sum(1 for _, w in words if w is None),
-            "distinct": len(seen), "fails": fails, "ordered": len(ordered), "ordered_ex": ordered[:show], "alt": dict(alts)}
+            "distinct": len(seen), "fails": fails, "ordered": len(ordered), "ordered_ex": ordered[:show], "alt": dict(alts),
+            "pause": len(paused), "pause_ex": paused[:show]}
 
 
 def _rawi(args) -> tuple[str, dict]:
@@ -92,10 +98,10 @@ def main(argv=None) -> int:
     with ProcessPoolExecutor(a.jobs) as ex:
         for rawi, r in ex.map(_rawi, [(r, suras, a.show) for r in ruwat]):
             results[rawi] = r
-    print(f"{'source':18} {'words':>8} {'distinct':>9} {'fails':>6} {'ordered':>8}  alt")
+    print(f"{'source':18} {'words':>8} {'distinct':>9} {'fails':>6} {'ordered':>8} {'pause':>6}  alt")
     bad = 0
     for name, r in results.items():
-        print(f"{name:18} {r['words']:8} {r['distinct']:9} {len(r['fails']):6} {r['ordered']:8}  {r['alt'] or ''}"
+        print(f"{name:18} {r['words']:8} {r['distinct']:9} {len(r['fails']):6} {r['ordered']:8} {r['pause']:6}  {r['alt'] or ''}"
               + (f"  (+{r['none']} without text)" if r["none"] else ""))
         bad += len(r["fails"])
     total = sum(r["words"] for r in results.values())
@@ -105,6 +111,8 @@ def main(argv=None) -> int:
             print(f"FAIL {name} {slot} {w}  {err}")
         for slot, w in r["ordered_ex"]:
             print(f"order {name} {slot} {w}")
+        for slot, w in r["pause_ex"]:
+            print(f"pause {name} {slot} {w}")
     return 1 if bad else 0
 
 
