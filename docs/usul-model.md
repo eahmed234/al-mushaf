@@ -547,3 +547,29 @@ Found on the way:
 Left for later: rāʾ (tarqīq) and lām (taghlīẓ), next; the waqf of Ḥamzah (§6); the hāʾ al-taʾnīth at a stop
 (`data/usul/imala_ha_tanith.yaml`, not an engine category); whether a stopped reading should carry the munfaṣil's waṣl
 form at an āyah's end (KFGQPC's convention, followed here) is a print convention the statements layer should own.
+
+### Rāʾ and lām, 2026-12-08: nothing to port
+
+The old engine has the two categories, `tarqiq_ra` and `taghliz_lam`, and nothing else. Their values are in
+`mushaf_data.usul.WUJUH` through `FEATURE_ONLY` (the categories that leave the text alone); no detector emits them,
+`usul_tables.listed_cats` reads none of their listed entries, and no transform writes them. Over the 114 sūrahs, each
+read whole, the twenty ruwāt have 627,120 occurrences and none of either, so `Mushaf.choices` never offers them and no
+text depends on them. No module and no test was added for them: two rules that find nothing would prove nothing. The
+parity numbers are the imālah stratum's, unchanged.
+
+After this, the only words the parity still skips for an unported family are the waqf of Ḥamzah's (`hamz_waqf_final`,
+`hamz_waqf_mid`, `hamz_waqf_zaid`; §6). `madd_lazim_haraka` is still on the hamz stratum's left-for-later list.
+
+Left for later: everything the books and the two tables say about the rāʾ and the lām, an engine gap (§9) that becomes a
+rule family after the swap. None of it changes the muṣḥaf's letters; it is a feature of the reading.
+
+- The rāʾ: Warsh's tarqīq after a sākin yāʾ or a joined kasrah (wafi 161-162), its exceptions (a ḥarf istiʿlāʾ between,
+  the foreign names, a repeated rāʾ: wafi 163-164) and its khulf words (wafi 164-165); a sākin rāʾ after a lāzim kasrah
+  for all, and before a ḥarf istiʿlāʾ (wafi 165-166); a kasrah in another word or ʿāriḍ (wafi 167); the rāʾ with kasrah,
+  and the rāʾ at a stop, by what is before it: a kasrah, a tilted letter, a sākin yāʾ, or rawm (wafi 168-170); Abū
+  Jaʿfar as Qālūn (idah 146), Yaʿqūb and Khalaf by agreement (idah 147).
+- The lām: Warsh's taghlīẓ after ṣ, ṭ, ẓ (wafi 171); his khulf with an alif between and on a final lām at a stop, and
+  the lām before an alif of dhawāt al-yāʾ, taghlīẓ with its fatḥ and tarqīq with its taqlīl (wafi 172); the lām of the
+  name Allāh after a kasrah, and after a fatḥah or ḍammah (wafi 173).
+- The data waiting for it: `data/usul/tarqiq_ra.yaml` (11 cases, 22 listed entries), `data/usul/taghliz_lam.yaml` (4
+  cases, 6 listed entries), and al-Ḍabbāʿ's taḥrīr rows that tie Warsh's tarqīq to his badal (`data/tahrir/dabba.yaml`).
