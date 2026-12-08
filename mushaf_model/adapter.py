@@ -63,10 +63,20 @@ def unanchored(rawi: str, key: str, slot: str) -> list[str] | None:
     return None
 
 
+# which hamzahs the stop changes (the waqf stratum's `waqf_hamz`, mushaf_model/waqf.py): the old engine's waqf chapter
+# (mushaf_data.generate.WAQF_RAWI, mushaf_data.waqf.forms): Ḥamzah's ruwāt the medial and the final hamzah, Hishām the
+# final only (wafi 116-117; muradi 72)
+WAQF_SCOPE = {"khalaf_an_hamzah": "all", "khallad": "all", "hisham": "final"}
+
+
 class Params:
-    def __init__(self, m, rawi: str, slots: list[str], occs=(), ch: dict | None = None, choice: dict | None = None):
+    def __init__(self, m, rawi: str, slots: list[str], occs=(), ch: dict | None = None, choice: dict | None = None,
+                 waqf: dict | None = None):
         self.m, self.rawi, self.slots = m, rawi, slots
         self.choice = dict(choice or {})
+        # slot → the old engine's waqf label of that stopped word (Word.waqf of `Mushaf.read`); a stop elsewhere takes
+        # `choice["waqf"]`, else the first result of mushaf_model.waqf.forms
+        self.waqf = dict(waqf or {})
         ch = ch or {}
         self.at = {(o.word, o.cat): ch.get(o.key or o.cat) for o in occs}
         self.asked: list[tuple[str, str, str, str]] = []   # (slot, key, value, where from)
@@ -80,6 +90,12 @@ class Params:
 
     def _value(self, key: str, slot: str) -> tuple[str, str]:
         key = self.place_key(key, slot)
+        if key == "waqf_hamz":
+            return WAQF_SCOPE.get(self.rawi, "none"), "the waqf chapter's ruwāt"
+        if key == "waqf":
+            if slot in self.waqf:
+                return self.waqf[slot], "the old engine's stop form"
+            return self.choice.get("waqf", ""), "choice" if "waqf" in self.choice else "the first result"
         if key in FIXED:
             return FIXED[key], "the same for every rāwī"
         if key in TABLE_CASES:
@@ -92,7 +108,8 @@ class Params:
         from mushaf_data.usul import WUJUH
         if key in WAQF_HAMZ_CATS and self.rawi in WAQF_RAWI:
             # the waqf chapter's ruwāt read the stop word's hamzah by mushaf_data.waqf (docs/usul-model.md §6), not by
-            # the waṣl rule: the old engine drops these occurrences (Mushaf._occs), so the rule leaves the word
+            # the waṣl rule: the old engine drops these occurrences (Mushaf._occs), so the rule leaves the word, and the
+            # waqf stratum (mushaf_model/waqf.py: keys waqf_hamz and waqf, above) writes its stop form
             return WUJUH[key][0], "waqf chapter"
         ws = unanchored(self.rawi, key, slot) or list(self.m._wujuh(self.rawi, key, slot))
         for k in (f"{key}@{slot}", key):

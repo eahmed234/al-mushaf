@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 780 OK (67 modules; about 2½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
+| Tests | 839 OK (68 modules; about 3 min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -96,12 +96,12 @@ Rendering (by eye; sheets in `build/`):
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C, hamz, idghām (with the ḍabṭ
-   of the nūn sākinah), ha_mim_jam, ya_zaida and imālah (2026-12-08) done in `mushaf_model/`; the old engine has
-   no detector or transform for the rāʾ and lām, so there was nothing to port (usul-model.md, "Rāʾ and lām").
-   `tools/model_parity.py`: 1,548,565 compared, 21 skipped, 40 differ (each a madd its detectors miss in a farsh
-   text); sample 71,566, 0 differ. Eisa, 2026-12-07: finish the rewrite and move the engine over (no thaw for the old
-   engine's faults); push when that is done. Next: the waqf of Ḥamzah (§6; `hamz_waqf_final`, `_mid`, `_zaid`, the
-   last the parity skips), then step 3.
+   of the nūn sākinah), ha_mim_jam, ya_zaida, imālah and the waqf of Ḥamzah and Hishām (§6, 2026-12-08: classes,
+   derivations, merging, product within one madhhab; step 5, binding to waṣl, waits for the relation layer) done in
+   `mushaf_model/`; nothing to port for the rāʾ and lām. `tools/model_parity.py`: 1,548,573 compared,
+   13 skipped (variant_data), 40 differ (farsh-madd); sample 71,587, 0 differ; waqf 730, 0; oracle 0 `differ`.
+   Eisa, 2026-12-07: finish the rewrite and move the engine over (no thaw for the old engine's faults); push when
+   that is done. Next: §8 step 3, tags and statements generated from today's tables.
    The engine gaps (`build/engine_gaps.md`: idghām ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each
    today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);

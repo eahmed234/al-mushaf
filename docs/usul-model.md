@@ -573,3 +573,81 @@ rule family after the swap. None of it changes the muṣḥaf's letters; it is a
   name Allāh after a kasrah, and after a fatḥah or ḍammah (wafi 173).
 - The data waiting for it: `data/usul/tarqiq_ra.yaml` (11 cases, 22 listed entries), `data/usul/taghliz_lam.yaml` (4
   cases, 6 listed entries), and al-Ḍabbāʿ's taḥrīr rows that tie Warsh's tarqīq to his badal (`data/tahrir/dabba.yaml`).
+
+### Waqf of Ḥamzah, done 2026-12-08
+
+`mushaf_model/waqf.py`, stratum (f): after madd (e), on the stopped word only, as §6 sets it out. The old engine read the
+three ruwāt's stopped word by `mushaf_data.waqf.forms` (its `hamz_waqf_*` categories are dropped for them and taḥqīq for
+everyone else), so that function is the stratum's oracle. The tests are `tests/test_model_waqf.py`.
+
+- **Classify:** each hamzah after the word's first letter (Hishām: the final one only) is a `Hamzah` computed from the
+  segments: position, own vowel, what is before it (alif, sākin, a vowel), seat, made medial by a zāʾid letter. Which
+  hamzahs a reader changes is a parameter, `waqf_hamz` (none / final / all), the adapter's, not a rāwī in the rule.
+- **Derive:** each class yields `Derivation` records (madhhab q / r / b, takhfīf, stop mode, length) with the clusters
+  they write; the modes a final result allows are one table (`MODES`), the lengths another (`LENGTHS`: three with iskān
+  and ishmām, muradi 94; two with rawm, muradi 207-208, 222). Al-Jaʿbarī's rule (muradi 125) settles the madhhab: a class
+  with no rasmī derivation is both madhhabs'. Bundles are named (`BUNDLES`: muradi 94, 221, the rasm wāw and yāʾ).
+- **Merge:** results with the same segments, modes and lengths are one (`forms`), each with every combination behind it:
+  the ḥadhf of a hamzah with no image after an alif sounds as the ibdāl with madd or qaṣr (muradi 225).
+- **Combine:** the product within one madhhab (muradi 225-226): هؤلاء 15 + 4 = 19 for Ḥamzah, 5 for Hishām; the mixed
+  product (25, muradi 226) is the option `mixed`, the madd for the sākin (muradi 222; left out of his poems, 224) the
+  option `extra_length`; both off.
+- **Bind (step 5): not built.** The relation layer does not exist yet. The stratum reads the stopped word as the earlier
+  strata left it and names only its own derivations (`Result.derivations`, each with an `id`); a relation row binding a
+  derivation id to a waṣl value (sakt, naql on an earlier hamzah: muradi 207, 224, 232) is the seam.
+- **The adapter:** `waqf` is the old label (`Word.waqf` of `Mushaf.read`, "+"-joined per hamzah). Every derivation the
+  old function has carries its label (`Derivation.old`); the rule takes the combination with that label (mixed ones too).
+
+Parity (`python3 tools/model_parity.py`; before and after in `build/waqf/`):
+
+- **Ḥafṣ:** still all 77,430 spine words; the round trip has 0 failures (Ḥafṣ's `waqf_hamz` is none).
+- **Default choices:** 1,548,573 words compared (was 1,548,565); 13 skipped (was 21), all variant_data: the 8 `waqf`
+  skips are now compared, all equal. 40 plain differences, the same farsh-madd words; 1,353 faults, the earlier headings.
+- **Non-default sample:** 71,587 compared (was 71,566), 0 skipped (was 21, all waqf), 0 plain differences, 38 faults as
+  before.
+- **The waqf part** (new): āyāt ending in a word the stop changes, up to 12 per shape (the old labels and the new classes), each
+  read with every stop form the old engine offers: 730 (word, form) pairs, 0 plain differences, 5 `fault:ghunna_alif` (the
+  word itself, not its hamzah), 20 `boundary`. Stopped words: Khalaf 182 and Khallād 182 (338 pairs each); Hishām 17, which
+  are all the āyah-final words whose final hamzah he changes (54 pairs).
+- **The oracle part** (new): every word with a hamzah after its first letter, through each rāwī's strata a-e, its old form set
+  against the new default set. Khalaf and Khallād 8,801 words each, 7,287 equal; Hishām 1,483, 533 equal. Every old label is
+  a new combination with the old text (0 `differ`); a word counts once under each reason it has: tawassuṭ after an alif
+  (muradi 94, 221) 881; the rasm letter of a medial hamzah after an alif (muradi 206, 208, 225) 609 (not Hishām);
+  two tas-hīls with different lengths (`budur65`: the old engine leaves them out, budur 65; al-Murādī keeps them, 225) 46
+  (not Hishām); ishmām after naql 44 and after idghām 39 (muradi 194, 199, 204); the rasm wāw's ishmām after a vowel
+  (muradi 192) 25; rawm with madd and tawassuṭ of a rasm letter after an alif (muradi 222) 25 each; `mixed` 0 (the old
+  function has almost no rasmī derivation, so its product never mixed); one new fault heading, `fault:imala_vowel`, 1 word
+  for each of Ḥamzah's ruwāt.
+
+The masāʾil (muradi 185-233, 32 headings, read from the pages by a sub-session, pp. 187, 192-194, 198, 218 as images;
+spot-checked here at pp. 206, 209, 222, 225-226). Counted
+here: the stop on the word (the distinct results × the stop's own modes and madd ʿāriḍ on the last letter), and where the
+book multiplies a waṣl choice on an earlier hamzah, its count divided by that (20:130 30 = 3 × 10; 8:34 60 = 3 × 20;
+3:15 27 = 3 × 9). Of 31 (place, count) entries in the test, 19 agree (with the options where the book's count is the option's: 5:29 15, 10:15
+  11, 2:31 25), among them 4:23 12, 5:18 24, 5:29 13, 2:31 19 and Hishām's 5, 20:130 10. 12 differ, each recorded in the
+  test with the model's count and the derivation it lacks: 19:74 and 17:60 (3 against 1: idghām after ibdāl, the rasm's
+  ḥadhf), 18:10 (2: taḥqīq, outside the qaṣīd), 2:67 (2 against 1: the rasm wāw after a sākin), 3:174 and 24:35 (8 against
+  6: madd or qaṣr of the wāw / yāʾ with naql), 4:142 (12 against 6: the following wāw as the hamzah's image), 8:34 (20
+  against 12: the view with no image), 26:61 (5 against 3: the final alif dropped, with imālah), 60:4 (16 against 13: the
+  second rasm hypothesis), 2:14 (16 against 9: tas-hīl kal-yāʾ, ḥadhf with kasr, the rasm wāw), 3:15 (9 against 2: the
+  second hamzah after the istifhām as zāʾid, the rasm wāw). Each needs a derivation, not a change of count; for Eisa
+  which of them (several are «outside the qaṣīd» or weak in the book itself) belong in the app.
+
+Found on the way:
+
+- `fault:imala_vowel`: the old function reads a hamzah whose fatḥah is drawn as the imālah sign as sākin, so its naql
+  and idghām move no vowel (ٱلسُّوٓأَىٰٓ 30:10 for Ḥamzah's ruwāt). The naql moves the hamzah's vowel (wafi 112-113; muradi
+  194). Not at an āyah's end, so the parity never meets it; the oracle counts it, and a test checks that a naql broken to
+  give another vowel there is still `differ`.
+- The old function counts a voweled و ف ب ل ك س before the hamzah as a zāʾid prefix whatever the word (لؤلؤ: its first
+  lām; كفؤا: its kāf and fāʾ), so it adds taḥqīq there. Kept, as the old engine's behaviour; whether a letter is zāʾid is a
+  lexical tag for step 3 (wafi 122-123 names the letters, not the words).
+- At an āyah's end the old engine drops the sajdah sign of the stopped word with its waqf form (22:18, 38:24, 13:15):
+  counted as `boundary`.
+- Only āyah ends are stops in the harness, and few end in a word the stop changes (Hishām: 17 in the Qurʾān; no rawm
+  form at all). The rawm, rasm and naql-with-rawm forms are proved by the oracle, which writes every old label over every
+  word.
+
+Left for later: the derivations of the masāʾil the model lacks (above); Akhfash's tas-hīl kal-yāʾ / kal-wāw as a form of its
+own; the zāʾid letters as tags; step 5, the binding through the relation layer; the farsh text in the oracle (it reads
+Ḥafṣ's base word through each rāwī's strata).

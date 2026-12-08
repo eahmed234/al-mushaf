@@ -7,7 +7,8 @@ returns the segments it touched. A rule never sees a rāwī or a place: `run` as
 site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
 a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`).
 
-Strata, in order (§5.3): (a) the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (b, b2) the hamzah inside a
+Strata, in order (§5.3; and f, the waqf of Ḥamzah and Hishām on the stopped word, waqf.py, §6): (a) the yāʾ al-iḍāfah,
+then the ṣilah of the hāʾ and of the mīm; (b, b2) the hamzah inside a
 word, then across words (hamz.py); (e) madd, computed from the
 segments the earlier rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a
 hamzah (munfaṣil, the ṣilah letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal).
@@ -395,6 +396,7 @@ from .hamz import HAMZ_RULES  # noqa: E402  (hamz.py builds on the definitions a
 from .idgham import IDGHAM_RULES  # noqa: E402
 from .imala import IMALA_RULES  # noqa: E402
 from .shape import SHAPE_RULES  # noqa: E402
+from .waqf import WAQF_RULES  # noqa: E402
 
 RULES = (
     Rule("ya_idafa", "a", find_ya_idafa, act_ya_idafa),
@@ -409,15 +411,19 @@ RULES = (
     Rule("munfasil", "e", find_munfasil, act_sign),
     Rule("lazim", "e", find_lazim, act_sign),
     Rule("badal", "e", find_badal, act_badal),
+    *WAQF_RULES,
 )
 # b: the hamz stratum inside a word; b2: across a word boundary (naql into the word before, two hamzahs of two words),
 # after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it; c: idghām (idgham.py),
 # the meeting of a word's last letter with the next word's first, once the hamzah has settled both; d: imālah (imala.py),
-# read from the word's class (a tag), so an idghām that took a kasrah away does not stop it (wafi 65)
-STRATA = ("a", "b", "b2", "c", "d", "e")
+# read from the word's class (a tag), so an idghām that took a kasrah away does not stop it (wafi 65); f: the waqf of
+# Ḥamzah and Hishām on the stopped word (waqf.py, docs/usul-model.md §6), after madd, as the old engine took its stop
+# forms from the word as read
+STRATA = ("a", "b", "b2", "c", "d", "e", "f")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
           "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES},
-          **{r.name: "idgham" for r in IDGHAM_RULES}, "imala": "imala", "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida"}
+          **{r.name: "idgham" for r in IDGHAM_RULES}, "imala": "imala", "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida",
+          "waqf_scope": "waqf", "waqf": "waqf"}
 
 
 def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:

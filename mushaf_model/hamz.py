@@ -21,7 +21,7 @@ hamzah, the hamzatayn's inside the naql across words) the rule here leaves a seg
   naql_after   the alif left opening a word whose first hamzah a naql moved into the word before: a madd letter, its
                vowel the one now ending that word
 
-Waqf of Ḥamzah (the stop forms of `hamz_waqf_*`, mushaf_data/waqf.py) is §6, not here. The feature-only sakt (sakt_al,
+Waqf of Ḥamzah (the stop forms of `hamz_waqf_*`, mushaf_data/waqf.py) is §6's stratum f, waqf.py, not here. The feature-only sakt (sakt_al,
 sakt_mafsul) changes no text: its rules find their sites only (act_none), so the site table can be compared.
 """
 from __future__ import annotations
