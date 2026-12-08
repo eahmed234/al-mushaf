@@ -637,11 +637,36 @@ def _imala_vowel(w, combo, old_text: str) -> bool:
         a[diff[0]].vowel in {v for t, v in vowels.items() if t in ("naql", "idgham")}
 
 
+def rawi_word(m, rawi: str, slot: str):
+    """The word at `slot` as the rāwī reads it, before any rule: the variant of his farsh text's group where he has one
+    (the group `Mushaf.prepare` hands over with the default choices, as `compare` builds the passage), else the base
+    word. None where his text is on variants.problems (`compare` skips it as variant_data)."""
+    from mushaf_model.base import base
+    from mushaf_model.variants import for_rawi, lookup
+    if not for_rawi(rawi, slot):
+        return base(slot)
+    sub = m.prepare(rawi, _ayah(slot))[3]
+    if slot in sub and sub[slot][0]:
+        v = lookup(slot, sub[slot][2]) if sub[slot][2] else None
+        return v.segments() if v is not None else None
+    return base(slot)
+
+
+def stopped_word(m, rawi: str, slot: str):
+    """`rawi_word` through the rāwī's strata a-e at a stop (the waqf stratum's input); None as `rawi_word`."""
+    from mushaf_model.adapter import Params
+    from mushaf_model.rules import RULES, Passage, run
+    w = rawi_word(m, rawi, slot)
+    if w is not None:
+        run(Passage([w], {0}), Params(m, rawi, [slot]), [r for r in RULES if r.stratum != "f"])
+    return w
+
+
 def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     """The old engine's stop forms (mushaf_data.waqf.forms) as the oracle of the waqf stratum's (mushaf_model.waqf), over
     every word of the chosen sūrahs with a hamzah after its first letter, for each rāwī of the waqf chapter: the word as
-    the new strata a-e leave it for the rāwī at a stop (Ḥafṣ's base word; a farsh text is not put in), written, is given
-    to the old function; the new forms are read from the segments. For each word: `equal` (the same combinations: every
+    the rāwī reads it (`rawi_word`: his farsh text's variant where he has one) through the new strata a-e at a stop,
+    written, is given to the old function; the new forms are read from the segments. For each word: `equal` (the same combinations: every
     old label is a combination of the new default forms with the old text, and every default combination has an old
     label), else each difference under a reason (`ORACLE`, or the `new` of the derivation the old engine lacks), or
     `differ` (an old label with no combination, or another text)."""
@@ -650,7 +675,6 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     from mushaf_data.waqf import forms as old_forms
     from mushaf_model import waqf as Q
     from mushaf_model.adapter import WAQF_SCOPE, Params
-    from mushaf_model.base import base
     from mushaf_model.rules import RULES, Passage, run
     from mushaf_model.write import write
     m = Mushaf()
@@ -662,7 +686,10 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
         for slot, t in words().items():
             if int(slot.split(":")[0]) not in suras:
                 continue
-            w = base(slot)
+            w = rawi_word(m, rawi, slot)
+            if w is None:
+                cnt["skip:variant_data"] += 1
+                continue
             if not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
                 continue
             run(Passage([w], {0}), Params(m, rawi, [slot]), rules)
@@ -827,6 +854,8 @@ def main(argv=None) -> int:
         res = waqf_oracle([x for x in ruwat if x in WAQF_SCOPE], suras)
         for rawi, r in res.items():
             print(f"  {rawi:18} {r['words']} words: equal {r['count']['equal']}; " +
+                  (f"skipped (variant_data) {r['count']['skip:variant_data']}; "
+                   if r['count']['skip:variant_data'] else "") +
                   "; ".join(f"{k} {v}" for k, v in r["why"].most_common()))
             for k, xs in r["ex"].items():
                 for x in xs[:a.show if k == "differ" else 3]:

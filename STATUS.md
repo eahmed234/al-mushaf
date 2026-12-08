@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 839 OK (68 modules; about 3 min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
+| Tests | 857 OK (68 modules; about 3 min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -73,6 +73,9 @@ Readings (details and pages in the log entry named):
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Rulings made on the precedents, for Eisa
    to overrule: decisions.md, Reading rulings, 2026-12-07.
    Lower-half rewrite: whether a taḥrīr binds per span or per whole reading (docs/usul-model.md §10.1).
+   Waqf of Ḥamzah (usul-model.md, "Waqf of Ḥamzah", Open): the rasm letter after an alif as a default form (muradi
+   206, 208, 225 give it; wafi 119 refuses it for the words it names; 608 words); the wāw merged into the yāʾ
+   (wafi 117 has it; muradi 118-119, 186 put it outside the qaṣīd; 7 words); the counting (§10.4); budur 65.
 
 Counts and numbering:
 
@@ -97,7 +100,8 @@ Rendering (by eye; sheets in `build/`):
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C, hamz, idghām (with the ḍabṭ
    of the nūn sākinah), ha_mim_jam, ya_zaida, imālah and the waqf of Ḥamzah and Hishām (§6, 2026-12-08: classes,
-   derivations, merging, product within one madhhab; step 5, binding to waṣl, waits for the relation layer) done in
+   derivations, merging, product within one madhhab; the masāʾil's derivations, 7 options off; the rāwī's farsh word;
+   30 of 33 masāʾil reach the book, open items in its report "Waqf of Ḥamzah"; step 5 waits for relations) done in
    `mushaf_model/`; nothing to port for the rāʾ and lām. `tools/model_parity.py`: 1,548,573 compared,
    13 skipped (variant_data), 40 differ (farsh-madd); sample 71,587, 0 differ; waqf 730, 0; oracle 0 `differ`.
    Eisa, 2026-12-07: finish the rewrite and move the engine over (no thaw for the old engine's faults); push when
