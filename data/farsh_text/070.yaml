@@ -219,7 +219,7 @@
 '70:33:3':
   hafs: بِشَهَٰدَٰتِهِمۡ
   case: k2296
-  status: written
+  status: edited
   groups:
   - text: بِشَهَٰدَٰتِهِمۡ
     readers:
@@ -230,7 +230,7 @@
     from:
     - '070#6 wafi 373: بإثبات ألف بعد الدال على الجمع'
     - '070#6 idah 377: بألف بعد الدال على الجمع'
-  - text: بِشَهَٰدَتِهِمۡ
+  - text: بِشَهَٰدَتِهِمۡ
     readers:
     - qalun
     - warsh
@@ -252,7 +252,7 @@
     from:
     - '070#6 wafi 373: بحذف الألف على الإفراد'
     - '070#6 idah 377: بالتوحيد'
-    note: al-Futūḥ (v6-p253-fn2, v6-p253-r3, v6-p253-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '70:42:5':
   hafs: يُلَٰقُواْ
   case: k2297

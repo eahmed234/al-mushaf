@@ -1,0 +1,7 @@
+# Hand corrections to the farsh of sūrah 47 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '47:4:32'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    abul_harith bazzi duri_kisai hisham ibn_dhakwan ibn_jammaz ibn_wardan idris ishaq khalaf_an_hamzah khallad qalun qunbul shuba warsh: قَٰتَلُواْ

@@ -1,0 +1,7 @@
+# Hand corrections to the farsh of sūrah 22 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '22:39:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    abul_harith bazzi duri_abuamr duri_kisai idris ishaq khalaf_an_hamzah khallad qunbul rawh ruways shuba susi: يُقَٰتِلُونَ

@@ -456,7 +456,7 @@
 '16:12:8':
   hafs: مُسَخَّرَٰتُۢ
   case: k931
-  status: written
+  status: edited
   groups:
   - text: مُسَخَّرَٰتُۢ
     readers:
@@ -466,7 +466,7 @@
     base: true
     from:
     - '016#12 wafi 272: بالرفع'
-  - text: مُسَخَّرَٰتِۭ
+  - text: مُسَخَّرَٰتِۭ
     readers:
     - qalun
     - warsh
@@ -487,7 +487,7 @@
     - idris
     from:
     - '016#12 wafi 272: بالنصب'
-    note: al-Futūḥ (v3-p229-fn2, v3-p230-r2)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '16:14:1':
   hafs: وَهُوَ
   case: k932

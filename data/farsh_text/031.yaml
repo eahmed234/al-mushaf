@@ -273,7 +273,7 @@
 '31:13:7':
   hafs: يَٰبُنَيَّ
   case: k1581
-  status: written
+  status: edited
   groups:
   - text: يَٰبُنَيَّ
     readers:
@@ -288,7 +288,7 @@
     from:
     - '031#7 wafi 290: بسكون الياء مخففة'
     note: al-Futūḥ (v4-p438-fn1, v4-p438-r6, v4-p438-r7)
-  - text: يَٰبُنَيِّ
+  - text: يَٰبُنَيِّ
     readers:
     - qalun
     - warsh
@@ -309,7 +309,7 @@
     - idris
     from:
     - '031#7 wafi 290: بكسر الياء'
-    note: al-Futūḥ (v4-p438-fn1, v4-p438-r6, v4-p438-r7)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '31:16:1':
   hafs: يَٰبُنَيَّ
   case: k1582
@@ -384,7 +384,7 @@
 '31:17:1':
   hafs: يَٰبُنَيَّ
   case: k1584
-  status: written
+  status: edited
   groups:
   - text: يَٰبُنَيَّ
     readers:
@@ -393,13 +393,13 @@
     base: true
     from:
     - '031#10 wafi 290: بفتح الياء'
-  - text: يَٰبُنَيۡ
+  - text: يَٰبُنَيۡ
     readers:
     - qunbul
     from:
     - '031#10 wafi 290: بسكون الياء مخففة'
-    note: al-Futūḥ (v4-p440-fn1, v4-p440-r13, v4-p440-r15, v4-p440-r8)
-  - text: يَٰبُنَيِّ
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: يَٰبُنَيِّ
     readers:
     - qalun
     - warsh
@@ -420,7 +420,7 @@
     - idris
     from:
     - '031#10 wafi 290: بكسر الياء'
-    note: al-Futūḥ (v4-p440-fn1, v4-p440-r13, v4-p440-r15, v4-p440-r8)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '31:18:2':
   hafs: تُصَعِّرۡ
   case: k1585

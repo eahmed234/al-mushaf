@@ -157,7 +157,7 @@
 '65:3:14':
   hafs: بَٰلِغُ
   case: k2238
-  status: written
+  status: edited
   groups:
   - text: بَٰلِغُ
     readers:
@@ -165,7 +165,7 @@
     base: true
     from:
     - '065#4 wafi 370: بحذف تنوين بالغ'
-  - text: بَٰلِغٌ
+  - text: بَٰلِغٌ
     readers:
     - qalun
     - warsh
@@ -188,7 +188,7 @@
     - idris
     from:
     - '065#4 wafi 370: بتنوين بالغ'
-    note: al-Futūḥ (v6-p197-fn2, v6-p197-r16)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '65:3:15':
   hafs: أَمۡرِهِۦۚ
   case: k2239

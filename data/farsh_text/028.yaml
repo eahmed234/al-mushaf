@@ -726,7 +726,7 @@
 '28:48:21':
   hafs: سِحۡرَانِ
   case: k1498
-  status: written
+  status: edited
   groups:
   - text: سِحۡرَانِ
     readers:
@@ -741,7 +741,7 @@
     base: true
     from:
     - '028#19 wafi 338: سحران بكسر السين وسكون الحاء'
-  - text: سَٰحِرَانِ
+  - text: سَٰحِرَانِ
     readers:
     - qalun
     - warsh
@@ -757,7 +757,7 @@
     - rawh
     from:
     - '028#19 wafi 338: ساحران بفتح السين وألف بعدها وكسر الحاء'
-    note: al-Futūḥ (v4-p345-fn1, v4-p345-r5, v4-p345-r8)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '28:49:7':
   hafs: هُوَ
   case: k1486

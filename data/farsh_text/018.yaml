@@ -160,7 +160,7 @@
 '18:17:5':
   hafs: تَّزَٰوَرُ
   case: k1027
-  status: written
+  status: edited
   groups:
   - text: تَّزۡوَرُّ
     readers:
@@ -186,7 +186,7 @@
     from:
     - '018#4 wafi 311: تزاور بفتح الزاي وتخفيفها وألف بعدها وتخفيف الراء'
     - '018#4 idah 299: تَزَاوَرُ بتخفيف الزاي وألف بعدها، من الموافقة'
-  - text: تَّزَّٰوَرُ
+  - text: تَّزَّٰوَرُ
     readers:
     - qalun
     - warsh
@@ -199,7 +199,7 @@
     from:
     - '018#4 wafi 311: تزاور بفتح الزاي وتشديدها وألف بعدها وتخفيف الراء'
     - '018#4 idah 299: تَزّاوَرُ بتشديد الزاي وألف بعدها، من الموافقة'
-    note: al-Futūḥ (v3-p354-fn1, v3-p354-r2, v3-p354-r4, v3-p354-r5, v3-p354-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '18:17:26':
   hafs: فَهُوَ
   case: k1028

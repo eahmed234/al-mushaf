@@ -293,9 +293,9 @@
 '24:9:1':
   hafs: وَٱلۡخَٰمِسَةَ
   case: k1319
-  status: written
+  status: edited
   groups:
-  - text: وَٱلۡخَٰمِسَةُ
+  - text: وَٱلۡخَٰمِسَةُ
     readers:
     - qalun
     - warsh
@@ -318,7 +318,7 @@
     - idris
     from:
     - '024#8 wafi 328: برفع التاء'
-    note: al-Futūḥ (v4-p129-fn2, v4-p129-r10, v4-p130-r3, v4-p130-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   - text: وَٱلۡخَٰمِسَةَ
     readers:
     - hafs

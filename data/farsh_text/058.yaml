@@ -8,8 +8,8 @@
 '58:2:2':
   hafs: يُظَٰهِرُونَ
   case: k2173
-  status: written
-  groups: &id001
+  status: edited
+  groups:
   - text: يُظَٰهِرُونَ
     readers:
     - shuba
@@ -17,7 +17,7 @@
     base: true
     from:
     - '058#0 wafi 343: بضم الياء وفتح الظاء مخففة وألف بعدها وكسر الهاء مخففة'
-  - text: يَظَّٰهَرُونَ
+  - text: يَظَّٰهَرُونَ
     readers:
     - hisham
     - ibn_dhakwan
@@ -33,7 +33,7 @@
     - '058#0 wafi 343: بفتح الياء والظاء وتشديدها وألف بعدها وفتح الهاء مخففة'
     - '058#0 idah 371: بفتح الياء والهاء وتشديد الظاء وألف بعدها'
     - '058#0 idah 372: بفتح الياء والهاء وتشديد الظاء وألف بعدها'
-    note: al-Futūḥ (v6-p115-fn2, v6-p115-r12, v6-p115-r9, v6-p116-r1)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   - text: يَظَّهَّرُونَ
     readers:
     - qalun
@@ -109,8 +109,46 @@
 '58:3:2':
   hafs: يُظَٰهِرُونَ
   case: k2173
-  status: written
-  groups: *id001
+  status: edited
+  groups:
+  - text: يُظَٰهِرُونَ
+    readers:
+    - shuba
+    - hafs
+    base: true
+    from:
+    - '058#0 wafi 343: بضم الياء وفتح الظاء مخففة وألف بعدها وكسر الهاء مخففة'
+  - text: يَظَّٰهَرُونَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ishaq
+    - idris
+    from:
+    - '058#0 wafi 343: بفتح الياء والظاء وتشديدها وألف بعدها وفتح الهاء مخففة'
+    - '058#0 idah 371: بفتح الياء والهاء وتشديد الظاء وألف بعدها'
+    - '058#0 idah 372: بفتح الياء والهاء وتشديد الظاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: يَظَّهَّرُونَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ruways
+    - rawh
+    from:
+    - '058#0 wafi 344: بفتح الياء والظاء والهاء وتشديدهما من غير ألف بعد الظاء'
+    - '058#0 idah 372: يَظْهَرُونَ'
+    note: al-Futūḥ (v6-p115-fn2, v6-p115-r12, v6-p115-r9, v6-p116-r1)
 '58:7:13':
   hafs: يَكُونُ
   case: k2175
@@ -151,7 +189,7 @@
   hafs: هُوَ
   case: k2176
   status: written
-  groups: &id002
+  groups: &id001
   - text: هُوَ
     readers:
     - qalun
@@ -184,7 +222,7 @@
   hafs: هُوَ
   case: k2176
   status: written
-  groups: *id002
+  groups: *id001
 '58:7:30':
   hafs: أَكۡثَرَ
   case: k2177
@@ -225,7 +263,7 @@
   hafs: هُوَ
   case: k2176
   status: written
-  groups: *id002
+  groups: *id001
 '58:8:13':
   hafs: وَيَتَنَٰجَوۡنَ
   case: k2178

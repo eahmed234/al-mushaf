@@ -129,7 +129,7 @@
   hafs: تُرۡجَعُونَ
   case: k007
   status: written
-  groups: &id020
+  groups: &id018
   - text: تَرۡجِعُونَ
     readers:
     - ruways
@@ -632,7 +632,7 @@
   hafs: ٱلنَّبِيِّـۧنَ
   case: k020
   status: written
-  groups: &id016
+  groups: &id014
   - text: ٱلنَّبِيٓـِٔۧنَ
     readers:
     - qalun
@@ -834,7 +834,7 @@
   hafs: هِيَ
   case: k025
   status: written
-  groups: &id011
+  groups: &id009
   - text: هِيَ
     readers:
     - qalun
@@ -1237,7 +1237,7 @@
   hafs: ٱلۡقُدُسِۗ
   case: k036
   status: written
-  groups: &id022
+  groups: &id020
   - text: ٱلۡقُدۡسِۗ
     readers:
     - bazzi
@@ -1312,7 +1312,7 @@
   hafs: وَهُوَ
   case: k038
   status: written
-  groups: &id009
+  groups: &id007
   - text: وَهۡوَ
     readers:
     - qalun
@@ -1387,7 +1387,7 @@
   hafs: يَأۡمُرُكُم
   case: k040
   status: written
-  groups: &id010
+  groups: &id008
   - text: يَأۡمُرۡكُم
     readers:
     - duri_abuamr
@@ -1945,9 +1945,9 @@
 2:124:3:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: &id007
-  - text: إِبۡرَٰهَـٰمَ
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
     readers:
     - hisham
     - ibn_dhakwan
@@ -1955,7 +1955,7 @@
     - ibn_dhakwan
     from:
     - '002#46 wafi 210: بفتح الهاء وألف بعدها'
-    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   - text: إِبۡرَٰهِـۧمَ
     readers:
     - qalun
@@ -2022,19 +2022,9 @@
 2:125:10:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
-2:125:14:
-  hafs: إِبۡرَٰهِـۧمَ
-  case: k054
-  status: written
-  groups: *id007
-2:126:3:
-  hafs: إِبۡرَٰهِـۧمُ
-  case: k056
-  status: written
-  groups: &id008
-  - text: إِبۡرَٰهَـٰمُ
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
     readers:
     - hisham
     - ibn_dhakwan
@@ -2042,7 +2032,87 @@
     - ibn_dhakwan
     from:
     - '002#46 wafi 210: بفتح الهاء وألف بعدها'
-    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
+2:125:14:
+  hafs: إِبۡرَٰهِـۧمَ
+  case: k054
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
+2:126:3:
+  hafs: إِبۡرَٰهِـۧمُ
+  case: k056
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   - text: إِبۡرَٰهِـۧمُ
     readers:
     - qalun
@@ -2107,9 +2177,9 @@
 2:127:3:
   hafs: إِبۡرَٰهِـۧمُ
   case: k058
-  status: written
+  status: edited
   groups:
-  - text: إِبۡرَٰهَـٰمُ
+  - text: إِبۡرَٰهَـٰمُ
     readers:
     - hisham
     - ibn_dhakwan
@@ -2117,7 +2187,7 @@
     - ibn_dhakwan
     from:
     - '002#46 wafi 210: بفتح الهاء وألف بعدها'
-    note: al-Futūḥ v1 p136 fn 1 bracket, with the slot's case vowel
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   - text: إِبۡرَٰهِـۧمُ
     readers:
     - qalun
@@ -2193,8 +2263,43 @@
 2:130:5:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:132:1:
   hafs: وَوَصَّىٰ
   case: k060
@@ -2233,23 +2338,163 @@
 2:132:3:
   hafs: إِبۡرَٰهِـۧمُ
   case: k056
-  status: written
-  groups: *id008
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:133:20:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:135:10:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:136:10:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:136:21:
   hafs: ٱلنَّبِيُّونَ
   case: k061
@@ -2290,7 +2535,7 @@
   hafs: وَهُوَ
   case: k038
   status: written
-  groups: *id009
+  groups: *id007
 2:139:5:
   hafs: وَهُوَ
   case: k009
@@ -2336,13 +2581,48 @@
 2:140:4:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:142:20:
   hafs: صِرَٰطٖ
   case: k063
   status: written
-  groups: &id017
+  groups: &id015
   - text: صِۜرَٰطٖ
     readers:
     - qunbul
@@ -2767,7 +3047,7 @@
   hafs: خُطُوَٰتِ
   case: k074
   status: written
-  groups: &id015
+  groups: &id013
   - text: خُطُوَٰتِ
     readers:
     - qunbul
@@ -2803,7 +3083,7 @@
   hafs: يَأۡمُرُكُم
   case: k040
   status: written
-  groups: *id010
+  groups: *id008
 2:170:2:
   hafs: قِيلَ
   case: k006
@@ -2921,7 +3201,7 @@
   hafs: وَلَٰكِنَّ
   case: k078
   status: written
-  groups: &id012
+  groups: &id010
   - text: وَلَٰكِنِ
     readers:
     - qalun
@@ -2957,7 +3237,7 @@
   hafs: ٱلۡبِرَّ
   case: k079
   status: written
-  groups: &id013
+  groups: &id011
   - text: ٱلۡبِرُّ
     readers:
     - qalun
@@ -3210,7 +3490,7 @@
   hafs: فَهُوَ
   case: k086
   status: written
-  groups: &id023
+  groups: &id021
   - text: فَهۡوَ
     readers:
     - qalun
@@ -3392,12 +3672,12 @@
   hafs: هِيَ
   case: k025
   status: written
-  groups: *id011
+  groups: *id009
 2:189:13:
   hafs: ٱلۡبُيُوتَ
   case: k091
   status: written
-  groups: &id014
+  groups: &id012
   - text: ٱلۡبِيُوتَ
     readers:
     - qalun
@@ -3434,17 +3714,17 @@
   hafs: وَلَٰكِنَّ
   case: k078
   status: written
-  groups: *id012
+  groups: *id010
 2:189:17:
   hafs: ٱلۡبِرَّ
   case: k079
   status: written
-  groups: *id013
+  groups: *id011
 2:189:21:
   hafs: ٱلۡبُيُوتَ
   case: k091
   status: written
-  groups: *id014
+  groups: *id012
 2:191:13:
   hafs: تُقَٰتِلُوهُمۡ
   case: k092
@@ -3748,7 +4028,7 @@
   hafs: خُطُوَٰتِ
   case: k074
   status: written
-  groups: *id015
+  groups: *id013
 2:210:11:
   hafs: وَٱلۡمَلَٰٓئِكَةُ
   case: k100
@@ -3825,7 +4105,7 @@
   hafs: ٱلنَّبِيِّـۧنَ
   case: k020
   status: written
-  groups: *id016
+  groups: *id014
 2:213:14:
   hafs: لِيَحۡكُمَ
   case: k102
@@ -3866,7 +4146,7 @@
   hafs: صِرَٰطٖ
   case: k063
   status: written
-  groups: *id017
+  groups: *id015
 2:214:18:
   hafs: يَقُولَ
   case: k103
@@ -4239,7 +4519,7 @@
   hafs: تَمَسُّوهُنَّ
   case: k112
   status: written
-  groups: &id019
+  groups: &id017
   - text: تَمَسُّوهُنَّ
     readers:
     - qalun
@@ -4274,7 +4554,7 @@
   hafs: قَدَرُهُۥ
   case: k113
   status: written
-  groups: &id018
+  groups: &id016
   - text: قَدَرُهُۥ
     readers:
     - ibn_dhakwan
@@ -4311,12 +4591,12 @@
   hafs: قَدَرُهُۥ
   case: k113
   status: written
-  groups: *id018
+  groups: *id016
 2:237:6:
   hafs: تَمَسُّوهُنَّ
   case: k112
   status: written
-  groups: *id019
+  groups: *id017
 2:240:6:
   hafs: وَصِيَّةٗ
   case: k114
@@ -4458,7 +4738,7 @@
   hafs: تُرۡجَعُونَ
   case: k007
   status: written
-  groups: *id020
+  groups: *id018
 2:246:13:
   hafs: لِنَبِيّٖ
   case: k117
@@ -4534,7 +4814,7 @@
   hafs: نَبِيُّهُمۡ
   case: k119
   status: written
-  groups: &id021
+  groups: &id019
   - text: نَبِيُّهُمۡ
     readers:
     - bazzi
@@ -4603,7 +4883,7 @@
   hafs: نَبِيُّهُمۡ
   case: k119
   status: written
-  groups: *id021
+  groups: *id019
 2:249:23:
   hafs: غُرۡفَةَۢ
   case: k121
@@ -4689,7 +4969,7 @@
   hafs: ٱلۡقُدُسِۗ
   case: k036
   status: written
-  groups: *id022
+  groups: *id020
 2:254:13:
   hafs: بَيۡعٞ
   case: k123
@@ -4804,17 +5084,87 @@
   hafs: وَهُوَ
   case: k038
   status: written
-  groups: *id009
+  groups: *id007
 2:258:6:
   hafs: إِبۡرَٰهِـۧمَ
   case: k054
-  status: written
-  groups: *id007
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:258:15:
   hafs: إِبۡرَٰهِـۧمُ
   case: k056
-  status: written
-  groups: *id008
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:258:21:
   hafs: أَنَا۠
   case: k126
@@ -4886,8 +5236,43 @@
 2:258:25:
   hafs: إِبۡرَٰهِـۧمُ
   case: k056
-  status: written
-  groups: *id008
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:259:6:
   hafs: وَهِيَ
   case: k128
@@ -5036,8 +5421,43 @@
 2:260:3:
   hafs: إِبۡرَٰهِـۧمُ
   case: k056
-  status: written
-  groups: *id008
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمُ
+    readers:
+    - hisham
+    - ibn_dhakwan
+    khulf:
+    - ibn_dhakwan
+    from:
+    - '002#46 wafi 210: بفتح الهاء وألف بعدها'
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  - text: إِبۡرَٰهِـۧمُ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    khulf:
+    - ibn_dhakwan
+    base: true
+    from:
+    - '002#46 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 2:260:5:
   hafs: أَرِنِي
   case: k132
@@ -5464,7 +5884,7 @@
   hafs: فَهُوَ
   case: k086
   status: written
-  groups: *id023
+  groups: *id021
 2:271:13:
   hafs: وَيُكَفِّرُ
   case: k142

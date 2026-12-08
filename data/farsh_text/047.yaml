@@ -47,7 +47,7 @@
 '47:4:32':
   hafs: قُتِلُواْ
   case: k2009
-  status: written
+  status: edited
   groups:
   - text: قُتِلُواْ
     readers:
@@ -59,7 +59,7 @@
     base: true
     from:
     - '047#2 wafi 361: بضم القاف وحذف الألف بعدها وكسر التاء'
-  - text: قَٰتَلُواْ
+  - text: قَٰتَلُواْ
     readers:
     - qalun
     - warsh
@@ -78,7 +78,7 @@
     - idris
     from:
     - '047#2 wafi 361: بفتح القاف وإثبات ألف بعدها وفتح التاء'
-    note: al-Futūḥ (v5-p382-fn1, v5-p382-r6, v5-p382-r8)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '47:7:7':
   hafs: يَنصُرۡكُمۡ
   case: k2010

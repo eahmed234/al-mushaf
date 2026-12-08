@@ -124,7 +124,7 @@
 '66:4:9':
   hafs: تَظَٰهَرَا
   case: k2251
-  status: written
+  status: edited
   groups:
   - text: تَظَٰهَرَا
     readers:
@@ -139,7 +139,7 @@
     base: true
     from:
     - '066#4 wafi 205: بتخفيف الظاء'
-  - text: تَظَّٰهَرَا
+  - text: تَظَّٰهَرَا
     readers:
     - qalun
     - warsh
@@ -155,7 +155,7 @@
     - rawh
     from:
     - '066#4 wafi 205: بتشديد الظاء'
-    note: al-Futūḥ (v6-p208-fn1, v6-p208-r1, v6-p208-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '66:4:13':
   hafs: هُوَ
   case: k2252

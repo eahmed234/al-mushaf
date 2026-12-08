@@ -558,7 +558,7 @@
 '10:23:16':
   hafs: مَّتَٰعَ
   case: k714
-  status: written
+  status: edited
   groups:
   - text: مَّتَٰعَ
     readers:
@@ -566,7 +566,7 @@
     base: true
     from:
     - '010#14 wafi 287: بنصب العين'
-  - text: مَّتَٰعُ
+  - text: مَّتَٰعُ
     readers:
     - qalun
     - warsh
@@ -589,7 +589,7 @@
     - idris
     from:
     - '010#14 wafi 287: برفع العين'
-    note: al-Futūḥ (v2-p453-fn1, v2-p453-r11, v2-p453-r8)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '10:25:10':
   hafs: صِرَٰطٖ
   case: k715

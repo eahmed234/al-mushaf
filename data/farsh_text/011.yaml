@@ -610,7 +610,7 @@
 '11:42:13':
   hafs: يَٰبُنَيَّ
   case: k773
-  status: written
+  status: edited
   groups:
   - text: يَٰبُنَيَّ
     readers:
@@ -619,7 +619,7 @@
     base: true
     from:
     - '011#16 wafi 290: بفتح الياء'
-  - text: يَٰبُنَيِّ
+  - text: يَٰبُنَيِّ
     readers:
     - qalun
     - warsh
@@ -641,7 +641,7 @@
     - idris
     from:
     - '011#16 wafi 290: بكسر الياء'
-    note: al-Futūḥ (v3-p028-fn3)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '11:44:1':
   hafs: وَقِيلَ
   case: k774

@@ -795,7 +795,7 @@
 '34:19:3':
   hafs: بَٰعِدۡ
   case: k1667
-  status: written
+  status: edited
   groups:
   - text: بَعِّدۡ
     readers:
@@ -826,13 +826,13 @@
     from:
     - '034#21 wafi 347: بالمد بإثبات الألف بعد الباء وتخفيف العين'
     - '034#21 idah 339: بإثبات ألف بعد الباء وكسر العين مخففة وإسكان الدال'
-  - text: بَٰعَدَ
+  - text: بَٰعَدَ
     readers:
     - ruways
     - rawh
     from:
     - '034#21 idah 338: بإثبات ألف بعد الباء مع فتح العين مخففة (باعد)'
-    note: al-Futūḥ (v5-p016-fn1, v5-p016-r10)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '34:20:2':
   hafs: صَدَّقَ
   case: k1668

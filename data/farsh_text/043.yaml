@@ -186,7 +186,7 @@
 '43:10:5':
   hafs: مَهۡدٗا
   case: k1909
-  status: written
+  status: edited
   groups:
   - text: مَهۡدٗا
     readers:
@@ -201,7 +201,7 @@
     base: true
     from:
     - '043#4 wafi 319: بالقصر'
-  - text: مِهَٰدٗا
+  - text: مِهَٰدٗا
     readers:
     - qalun
     - warsh
@@ -217,7 +217,7 @@
     - rawh
     from:
     - '043#4 wafi 320: بالمد (إثبات الألف بعد الهاء)'
-    note: al-Futūḥ (v5-p291-fn1, v5-p291-r18, v5-p292-r2, v5-p292-r3, v5-p292-r4, v5-p292-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '43:11:10':
   hafs: مَّيۡتٗاۚ
   case: k1910
@@ -1200,7 +1200,7 @@
 '43:53:4':
   hafs: أَسۡوِرَةٞ
   case: k1936
-  status: written
+  status: edited
   groups:
   - text: أَسۡوِرَةٞ
     readers:
@@ -1211,7 +1211,7 @@
     from:
     - '043#30 wafi 358: بسكون السين وبلا ألف بعدها'
     - '043#30 idah 358: بسكون السين'
-  - text: أَسَٰوِرَةٞ
+  - text: أَسَٰوِرَةٞ
     readers:
     - qalun
     - warsh
@@ -1233,7 +1233,7 @@
     from:
     - '043#30 wafi 358: بفتح السين وألف بعدها'
     - '043#30 idah 358: أساورة'
-    note: al-Futūḥ (v5-p308-fn1, v5-p308-r10, v5-p308-r11, v5-p308-r14, v5-p308-r15, v5-p308-r8, v5-p308-r9)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '43:56:2':
   hafs: سَلَفٗا
   case: k1937

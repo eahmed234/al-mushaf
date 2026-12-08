@@ -1211,7 +1211,7 @@
 23:92:1:
   hafs: عَٰلِمِ
   case: k1303
-  status: written
+  status: edited
   groups:
   - text: عَٰلِمِ
     readers:
@@ -1227,7 +1227,7 @@
     base: true
     from:
     - '023#31 wafi 327: بخفض الميم'
-  - text: عَٰلِمُ
+  - text: عَٰلِمُ
     readers:
     - qalun
     - warsh
@@ -1242,7 +1242,7 @@
     - idris
     from:
     - '023#31 wafi 327: برفع الميم'
-    note: al-Futūḥ (v4-p115-fn1, v4-p115-r3, v4-p115-r6)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 23:96:3:
   hafs: هِيَ
   case: k1285

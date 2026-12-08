@@ -285,7 +285,7 @@
 '30:22:13':
   hafs: لِّلۡعَٰلِمِينَ
   case: k1551
-  status: written
+  status: edited
   groups:
   - text: لِّلۡعَٰلِمِينَ
     readers:
@@ -293,7 +293,7 @@
     base: true
     from:
     - '030#6 wafi 340: بكسر اللام الأخيرة'
-  - text: لِّلۡعَٰلَمِينَ
+  - text: لِّلۡعَٰلَمِينَ
     readers:
     - qalun
     - warsh
@@ -316,7 +316,7 @@
     - idris
     from:
     - '030#6 wafi 340: بفتحها'
-    note: al-Futūḥ (v4-p415-fn1, v4-p415-r10, v4-p415-r8, v4-p415-r9)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '30:24:7':
   hafs: وَيُنَزِّلُ
   case: k1552

@@ -790,7 +790,7 @@
 '22:39:3':
   hafs: يُقَٰتَلُونَ
   case: k1246
-  status: written
+  status: edited
   groups:
   - text: يُقَٰتَلُونَ
     readers:
@@ -804,7 +804,7 @@
     base: true
     from:
     - '022#23 wafi 325: بفتح التاء'
-  - text: يُقَٰتِلُونَ
+  - text: يُقَٰتِلُونَ
     readers:
     - bazzi
     - qunbul
@@ -821,7 +821,7 @@
     - idris
     from:
     - '022#23 wafi 325: بكسر التاء'
-    note: al-Futūḥ (v4-p066-fn2, v4-p066-r9)
+    note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
 '22:40:13':
   hafs: دَفۡعُ
   case: k1247

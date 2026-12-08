@@ -1,0 +1,13 @@
+# Hand corrections to the farsh of sūrah 43 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '43:10:5'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    bazzi duri_abuamr hisham ibn_dhakwan ibn_jammaz ibn_wardan qalun qunbul rawh ruways susi warsh: مِهَٰدٗا
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '43:53:4'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    abul_harith bazzi duri_abuamr duri_kisai hisham ibn_dhakwan ibn_jammaz ibn_wardan idris ishaq khalaf_an_hamzah khallad qalun qunbul shuba susi warsh: أَسَٰوِرَةٞ
