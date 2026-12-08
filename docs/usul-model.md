@@ -320,10 +320,14 @@ The 38 differences, none special-cased in a rule:
 
 1. 31:13:6, seventeen ruwāt: the next word is a farsh text typed with its marks out of order, so the rule sees
    no vowel on it. Goes away when layer 2 is segments.
-2. 99:8:6, Hishām: the old engine applies no listed rule at a stop and prints Ḥafṣ's ṣilah; the new rule
-   writes Hishām's listed value. Which is wanted is Eisa's.
-3. 57:13:6, Ḥamzah's two ruwāt: their farsh text of the next word opens with a hamzah. The old munfaṣil
-   detector fires only where Ḥafṣ's text has a madd sign; the new rule sees the hamzah. For Eisa, on the page.
+2. 99:8:6, Hishām: the old engine applies no listed rule to the last word of the span it is asked to read,
+   so it prints Ḥafṣ's ṣilah there (and sukūn when the span runs on into sūrah 100). The new rule writes
+   Hishām's listed value. The page settles it for the new rule: sukūn in both words, joined and at a stop
+   (wafi 71). An old-engine fault, at any span's last word that has a listed rule.
+3. 57:13:6, Ḥamzah's two ruwāt: their farsh text of the next word opens with a hamzah (wafi 367). The old
+   munfaṣil detector fires only where Ḥafṣ's text has a madd sign; the new rule sees the hamzah. The books
+   say nothing of the madd here; the Ḥamzah print (books/, its page 539) draws the madd sign, as the new
+   rule does. An old-engine fault wherever a farsh text creates a munfaṣil Ḥafṣ does not have.
 4. Eighteen under non-default choices (Qālūn's ṣilah of the mīm before a hamzah at three places, Ibn Jammāz's
    27:28:4): the old engine draws the madd sign or not depending on whether the āyah has another munfaṣil. That
    is the cross-rule read this design removes.
