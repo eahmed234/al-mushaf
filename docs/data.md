@@ -35,6 +35,7 @@ frozen file differs from the base revision.
 | `layout/numbering.yaml` | Each rāwī's āyah numbering count and overrides | hand-maintained; `python3 -m render.numbering check` proves it | renderer (`render/numbering.py`) | no |
 | `layout/signs.json` | Ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | renderer (`render/marks.py`) | no |
 | `layout/ruku_indopak13.json` | Rukūʿ places of a 13-line Indo-Pak print | `python3 -m render.ruku build` | renderer (`render/ruku.py`, `ruku_marks.py`) | no |
+| `statements/*.yaml` | The new model's statements layer (docs/usul-model.md §5.4): each rāwī's values per rule key and selector, the keys, the lemmas, the place tags | generated: `python3 -m mushaf_model.statements_build` from `usul/`, `place_wujuh.yaml` and the engine's constants; never edited | `mushaf_model/statements.py`, `mushaf_model/base.py` (`tags.yaml`), `tools/model_parity.py` | no |
 
 ### Which files make a reading
 
@@ -680,6 +681,54 @@ and `render/ruku_marks.py` (an optional mark set of the page view, off by defaul
 ```json
 {"end": "1:7", "word": "1:7:9", "in_surah": 1, "in_juz": null, "juz": 1, "ayat": 7, "page": 2, "line": 12}
 ```
+
+## `statements/` (generated)
+
+The statements layer of the new model (docs/usul-model.md §5.4, §8 step 3). Written by `python3 -m
+mushaf_model.statements_build` from today's tables, never by hand: a test fails when a file differs from what the tables
+give now (`--check`). Read by the resolver, `mushaf_model/statements.py`, which imports nothing of `mushaf_data`. A
+statement holds no description, quote or note of its row: only its id, rule, selector, values, cite and the row it came
+from. Arabic appears only as a selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each.
+
+`<table>.yaml` (one per `usul/` table some key reads), `place_wujuh.yaml`, `engine.yaml`: a list of statements.
+
+| Key | Type | Meaning | Req. |
+|---|---|---|---|
+| `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `api.Mushaf._key`) | yes |
+| `rule` | str | a key a rule asks (`keys.yaml`), or `table:<name>`: every key whose `listed` is that table | yes |
+| `kind` | str | where it came from: `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (`place_wujuh.yaml`), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds, `Mushaf._occ_wujuh`), `engine` (a constant of the old engine or the adapter) | yes |
+| `where` | map | the selector: `{}` every site; `{place: [slot…]}`; `{lemma: [word…]}` (slots in `lemmas.yaml`); `{tag: [tag…]}` (the word carries one) | yes |
+| `when` | map | only with `{edition: kubra}` or `{option: <table>:<id>}` | no |
+| `values` | map | rāwī id → values in order (the first is the default); `default` → values for a rāwī it does not name (empty-selector statements only) | yes |
+| `as` | list of keys | `refile` only: at these places a key of the table that is not among them is read as the first (the table's own case of the place) | `refile` |
+| `own_key` | bool | the place's choice is its own whatever the values (آلآن's lām; a place entry a listed entry also covers) | no |
+| `cite` | list, or rāwī id → list | the row's cites as the table has them (book and page) | yes |
+| `row` | str | the row: `usul/badal cases[0]`, `usul/badal listed[5]`, `place_wujuh[2]`, or the constant's name | yes |
+
+Resolution (`Statements.resolve(rawi, key, slot)`): the statements whose rule is the key or its table and whose selector
+and `when` hold; of those naming the rāwī with a value the key takes (`keys.yaml` `values`), the most specific: place >
+lemma > tag > empty, then the key's own over its table's, then a `when` that holds over none. Two left: an error
+(`Conflict`; the build checks every site a selector names). None: the empty-selector statement's `default`. Where two
+rows of a table would be of equal rank on one site, the build keeps the old engine's precedence by splitting a
+statement and lists each split in its report.
+
+```yaml
+- id: '{key}@{place}'
+  rule: table:badal
+  kind: listed
+  values:
+    warsh: [qasr]
+  cite: [wafi 76]
+  row: usul/badal listed[0]
+  where:
+    place: ['2:40:2', '2:47:2']
+```
+
+| File | Holds |
+|---|---|
+| `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any) |
+| `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out (a listed word Ḥafṣ writes without it: `adapter.unanchored`) |
+| `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
 
 ## Not verified
 

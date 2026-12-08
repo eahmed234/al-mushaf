@@ -69,6 +69,55 @@ def unanchored(rawi: str, key: str, slot: str) -> list[str] | None:
 WAQF_SCOPE = {"khalaf_an_hamzah": "all", "khallad": "all", "hisham": "final"}
 
 
+_ALT: dict = {}
+
+
+def alt_wujuh(m=None) -> dict[tuple[str, str, str], tuple[str, list[str]]]:
+    """(rāwī, slot, category) → (the category on his second count, the occurrence's wujūh): where the rāwī's other count
+    of the ruʾūs al-āy (api.RAS_COUNT) puts the word in another imālah category, the old engine's occurrence adds that
+    category's wujūh (Mushaf._occ_wujuh; budur 203). Read from the old engine over the eleven sūrahs, each read whole
+    (an āyah read alone gives the same, 2026-12-08). The adapter's Params took these from the occurrence."""
+    if "v" not in _ALT:
+        from mushaf_data.api import Mushaf, RAS_COUNT
+        from mushaf_data.cases import ELEVEN
+        m = m or Mushaf()
+        out = {}
+        for rawi, (_, second) in RAS_COUNT.items():
+            if not second:
+                continue
+            for su in sorted(ELEVEN):
+                occs = m.prepare(rawi, str(su))[5]
+                for o in occs:
+                    if o.alt:
+                        out[rawi, o.word, o.cat] = (o.alt, list(m._occ_wujuh(rawi, o)))
+        _ALT["v"] = out
+    return _ALT["v"]
+
+
+def values(m, rawi: str, key: str, slot: str) -> tuple[list[str], str]:
+    """(the rāwī's values for `key` at `slot` as the old tables give them, the key read there): `Params._value`'s
+    path without the reader's choice, the old engine's occurrence or the waqf stop form. What the statements layer's
+    resolver (mushaf_model/statements.py) is checked against (`tools/model_parity.py --part statements`)."""
+    key = place_key(key, slot)
+    if key == "waqf_hamz":
+        return [WAQF_SCOPE.get(rawi, "none")], key
+    if key == "count":   # (the verse count, Passage.count: the parity's, from the old engine's RAS_COUNT)
+        from mushaf_data.api import RAS_COUNT
+        return [c for c in RAS_COUNT.get(rawi, ("kufi", None)) if c], key
+    if key in FIXED:
+        return [FIXED[key]], key
+    if key in TABLE_CASES:
+        t, k = TABLE_CASES[key]
+        return list((usul_tables.tables()[t]["cases"][k]["ruwat"].get(rawi) or {}).get("wujuh") or ["ishba"]), key
+    from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
+    from mushaf_data.usul import WUJUH
+    if key in WAQF_HAMZ_CATS and rawi in WAQF_RAWI:
+        return [WUJUH[key][0]], key
+    if (rawi, slot, key) in alt_wujuh(m) and m.edition == "sughra":
+        return alt_wujuh(m)[rawi, slot, key][1], key
+    return unanchored(rawi, key, slot) or list(m._wujuh(rawi, key, slot)), key
+
+
 class Params:
     def __init__(self, m, rawi: str, slots: list[str], occs=(), ch: dict | None = None, choice: dict | None = None,
                  waqf: dict | None = None):

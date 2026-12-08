@@ -683,3 +683,107 @@ Found on the way:
 
 Left for later: 8:34, 60:4, 17:83 and the open items above; the zāʾid letters (and the istifhām hamzah, a zāʾid wāw or
 yāʾ) as tags; step 5, the binding through the relation layer.
+
+### Step 3: statements, done 2026-12-08
+
+`python3 -m mushaf_model.statements_build` (about 10 s; `--check` says whether the files are current) reads today's tables
+and writes `data/statements/` (schema: [data.md](data.md), "statements/"): one file of statements per `data/usul` table some
+key reads, `place_wujuh.yaml`, `engine.yaml`, and `keys.yaml`, `lemmas.yaml`, `tags.yaml`. Its report (rows expressed, every
+row not expressed with its reason, every split) is printed; a copy is in `build/statements/report.txt`.
+`mushaf_model/statements.py` resolves a (rāwī, key, slot) from those files alone (it imports nothing of `mushaf_data`, which
+a test checks) and gives the rules their parameters (`statements.Params`). `tools/model_parity.py` now takes them from there;
+`--params adapter` gives the old way. The tests are `tests/test_model_statements.py`.
+
+- **Statements:** 587: case 91, listed 469, place 4, elsewhere 3, extra 2, refile 6, engine 11, count 1. Keys 97 (the 92 engine
+  categories, madd_lazim and madd_lazim_harfi, dabt, waqf_hamz, count); lemmas 3.
+- **Rows:** 628 (193 cases, 421 listed entries, 6 options, 4 kubrā extras, 4 place entries); 449 expressed (cases 86, listed
+  357, kubrā 2, place 4), 179 not:
+  - 107 cases no rule asks, so no rule can be named (waqf_rasm 20, idgham_saghir 19, tarqiq_ra 10, rawm_ishmam 6,
+    nun_sakina 6, idgham_kabir 6, basmalah 6, imala_ha_tanith 4, …): the engine gaps of §9 and the families not ported.
+  - 19 listed entries of tables no rule reads (waqf_rasm 8, imala_ha_tanith 3, madd_hamz_mughayyar 3, basmalah 2,
+    nun_sakina 2, istiadha 1).
+  - 18 listed entries that name no rāwī (no `ruwat`); 10 with no place and no word to match (flagged or unanchored).
+  - 12 hamz_waqf entries that name only the waqf chapter's ruwāt: the old engine reads their stop by
+    `mushaf_data.waqf.forms` and never these rows; the waqf stratum (§6) does not read them either.
+  - 5 entries wholly shadowed by an earlier entry of their table at every place (ha_mim_jam listed[4], idgham_kabir
+    listed[18], imala listed[26] and [36], ya_idafa listed[51]): `listed_wujuh` takes the first.
+  - 8 extras with no `adds` (the six options, kubrā `three_harakat` and `qalun_talaq`): not modelled by the engine.
+- **Values a key does not take:** 100 (ikhtilas, idgham_ishmam, izhar/idgham on idgham_kabir entries for rāwīs and
+  categories outside the key's list, hadhf, raf, …): left in the statements as the tables have them; the resolver
+  skips them, as `usul_tables` filters them through `WUJUH`.
+
+Selectors and devices needed, each the old engine's behaviour in data, none a rāwī in a rule:
+
+- **place** (listed entries, place entries, the per-key splits), **lemma** (al-Sūsī's أرجئه, `adapter.unanchored`: a word
+  matched with its hamzah left out; 3 lemmas), **empty** (cases, `elsewhere`, constants), and **when** ({edition: kubra}: Idrīs's
+  sakt, 2 statements). The **tag** selector is built and tested but no row needs it: the key a rule asks already names
+  the case (the old category).
+- **The rule names its table** (`table:<name>`): a listed entry speaks of every key of its table, as
+  `usul_tables.listed_wujuh` reads it; at equal selector rank the key's own statement beats its table's (place_wujuh's
+  entry over a listed entry at 2:31:12, 24:33:32, 2:20:17; the per-key splits).
+- **refile** (6 statements, `as`): the yāʾ's table case at its listed places where the next word gives another (ذريتي, تدعونني;
+  `adapter.place_key`). It sets which case the place is read as, a parameter at a selector.
+- **own_key**: the place's choice is its own (آلآن's lām, budur 146-147; Warsh's place entries at 2:31:12, 24:33:32, where
+  a listed entry also names him).
+- **count** (1 statement): the second count's wajh at a ruʾūs al-āy (below).
+- **The waqf chapter** and **the verse count** are statements of `engine.yaml` (`waqf_hamz`, `count`), so the parity takes
+  `Passage.count` and the waqf scope from them; the chapter's ruwāt are left out of the hamz_waqf table's rows.
+- **Splits** (93 lines in the report): where two rows would be of equal rank on one site, the old precedence is kept by
+  splitting: place entries' `elsewhere` over the case (3), the chapter over its table (5 cases and 17 entries), and an
+  earlier listed entry over a later at a shared place (74 statements, or one per key where the entries win for different
+  keys: 12:5:5 al-Dūrī ʿan Abī ʿAmr and al-Sūsī, 93:2:3 Warsh). The build checks every site a selector names: 0 conflicts.
+
+The checks (`python3 tools/model_parity.py`; before and after in `build/statements/`):
+
+- **Resolver against the adapter** (`--part statements`, about 2½ min): 2,008,256 (rāwī, key, site) compared, 0 differ in
+  values, their order or the key read: every site the rules ask over the whole spine for each rāwī (about 47,000 each),
+  every place the tables name (raw: flagged and filtered places too) with every key of its table, and every key away from
+  any place, in the ṣughrā and the kubrā. Choice keys against `Mushaf._key`: 1,726,467 compared, 0 differ (the waqf
+  chapter's keys of its ruwāt have no choice: `_occs` drops them). `tests/test_model_statements.py` runs a sample (seven
+  ruwāt, a few sūrahs each).
+- **Parity, the parameters from the statements:** today's numbers, unchanged (before and after in `build/statements/`):
+  Ḥafṣ 77,430 of 77,430; default choices 1,548,573 compared, 13 skipped (variant_data), 40 differ (farsh-madd), 1,353
+  faults; non-default sample 71,587 compared, 0 differ, 38 faults; waqf 730 pairs, 0 differ; oracle 0 `differ`.
+- **Broken inputs** the tests catch: a value reordered, a listed statement dropped, a place selector widened, a twin
+  statement of equal rank (`Conflict`, and the build's check lists it), a generated file edited or missing, three Arabic
+  words in a cite, a munfaṣil value changed (the parity's text differs), a tag's place taken out of `tags.yaml`.
+
+**Tags** (`base.KIND`; §9's first point). Of the 41 entries of `base.TAGS`, 14 are (a) the word's own segments or its place
+in the spine (mim_jam, article, madd_harfi, fawatih, wasl_istifham, before_basmalah, iltiqa_aw, iltiqa_qul,
+ya_zaida_hafs, imala_stop, ha_end, alif_end, sura_end, taraa); 14 are (b) a place list or a table, now read from
+`data/statements/tags.yaml` (`mushaf_model/base_tags.py`): silah_listed, ya_idafa (and ya_absent), badal_listed,
+hamz_mufrad_listed, hamzatayn_listed, naql_listed, hadhf_listed, kabir_listed, saghir_listed, ha_dropped, ya_zaida,
+the imala_listed class, verb_yahya (a place list in `cases.py`), ras_ay:<count> (counts.yaml); 13 are (c), an old-engine
+detector or lexical list called as it is, which step 6 must replace: pronoun_ha (`usul.ROOT_HA`), inner_munfasil
+(`_inner_munfasil`), hamz_ayn and hamz_lam (`cases.case_for`), fa_damm (`_fa_hamzah_after_damm`), wasl_damm (`_iltiqa`),
+sakin_stem (`_sakin_stems`), ha_yaa (`HA_YAA`), imala:<class> (the `_find_imala_*` detectors, `FAWATIH_LETTERS`,
+`_imala`), imala_hamza (`_raa_ya`), never_mumal (`occurrences.imala_excluded`), faala (`cases.faala`), stem_ra
+(`cases.stem`). So §9's answer for today: the listed entries give 14 tags mechanically; 13 are lexical knowledge in
+code (word lists and patterns) that has no table yet, and the imālah classes are most of it.
+
+Found on the way:
+
+- The lemma match (`adapter.unanchored`) is wider than أرجئه: its letters-without-the-hamzah test also matches هي (47
+  slots, for the entry's هيء) and Ḥafṣ's نبي (7 slots, for نبيء), giving al-Sūsī taḥqīq there. No rule finds a hamzah at
+  those words, so no text changes; kept, as the adapter's, and listed here.
+- Five listed entries are wholly shadowed by an earlier entry of the same table (above): duplicates or overlaps in
+  `data/usul` to look at; not changed.
+- The hamz_waqf table's listed entries for Ḥamzah's ruwāt and Hishām (12 rows whole, others in part) are read by neither
+  engine.
+- Two place entries carry no `cite` (place_wujuh[0], [1]: their `source` is free text): their statements' cite is empty.
+- The ruʾūs al-āy's second count (`_occ_wujuh`'s `alt`, budur 203) adds a wajh from the old engine's occurrence, not from
+  a row. The first parity run with the statements found it: 79:37:3 for al-Dūrī ʿan Abī ʿAmr and al-Sūsī (fatḥ besides
+  taqlīl, from imala_ya on the Madanī count) was missing, 2 plain differences in the non-default sample. It is now a
+  place statement of kind `count`, read from the old engine (`adapter.alt_wujuh`); the only site where the second count
+  adds a value (Warsh's 20:88:11 adds none).
+
+Judgement calls: the reader's selection is not a statement. The parity hands `statements.Params` the old engine's resolved
+choice (`Mushaf._resolve`: the choice, else the first value, the tied cases joined) as the selection; the values and their
+order come from the statements. Which selections are valid, and the ties, are the relation layer's (step 4). The `waqf`
+stop form stays the reader's choice (§6).
+
+Left for step 4: the 22 constraints and the `tied` cases as relation rows over statement ids, with the packs' 2,703 refusals as
+the check; the selection (defaults, ties) from the relation instead of the old `_resolve`. Left for step 6: the 13 (c) tags; the
+107 cases and 19 tables' entries no rule reads (new families, §9); the adapter, which only `--params adapter` and the
+direct check still use, and the build reads its constants (FIXED, TABLE_CASES, WAQF_SCOPE, `unanchored`'s matching,
+`alt_wujuh`): it can go with the old engine at step 6, once those constants are the build's own.

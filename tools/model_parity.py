@@ -1,12 +1,14 @@
 """Parity of the new model's rules with the old engine (docs/usul-model.md §8 step 1, second half): base words
 (mushaf_model/base.py), the rules ported so far (mushaf_model/rules.py: yāʾ al-iḍāfah, ṣilah, madd; hamz.py: the
 hamz stratum; shape.py, idgham.py, imala.py; waqf.py: the waqf of Ḥamzah and Hishām) with each rāwī's values from the old tables
-(mushaf_model/adapter.py), and the writer, against the spine and against `Mushaf.read()`.
+(the statements layer, mushaf_model/statements.py; `--params adapter`: the throwaway mushaf_model/adapter.py), and the
+writer, against the spine and against `Mushaf.read()`.
 
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
-    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh
+    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements
+    python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
 
 Parts:
 
@@ -29,6 +31,11 @@ Parts:
            sample of āyāt holding it (up to --sample per key, in different sūrahs), every combination of the āyah's keys
            of these families, compared the same way; a combination taḥrīr refuses is read with the first allowed values
            of the other keys, or counted as refused.
+  statements  the resolver (mushaf_model/statements.py) against the adapter (mushaf_model/adapter.values), value list
+           and order, for every rāwī at every site: each (key, slot) the rules ask over the whole spine, each place of
+           the tables (listed entries, place_wujuh, the yāʾ places, the lemmas) with every key of its table, and every
+           key away from any place (the kubrā edition too); and the choice key against the old engine's (Mushaf._key).
+           Not in the default --part list.
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -50,6 +57,44 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mushaf_data.usul import WUJUH, YA_IDAFA  # noqa: E402
+
+# where the rules' parameters come from: "statements" (mushaf_model/statements.py) or "adapter" (mushaf_model/adapter.py,
+# the throwaway it replaces; kept for comparison). An environment variable, so the worker processes see it.
+import os  # noqa: E402
+PARAMS_ENV = "MODEL_PARITY_PARAMS"
+
+
+def params_source() -> str:
+    return os.environ.get(PARAMS_ENV, "statements")
+
+
+def make_params(m, rawi: str, slots: list[str], words=None, occs=(), ch=None, choice=None, waqf=None):
+    """The rules' parameters for one passage. Statements: the reader's selection is `choice` with the old engine's
+    resolved choice `ch` over it (which selection is valid is step 4's relation layer); values from the statements.
+    Adapter: as before step 3."""
+    if params_source() == "adapter":
+        from mushaf_model.adapter import Params
+        return Params(m, rawi, slots, occs, ch, choice, waqf=waqf)
+    from mushaf_model.statements import Params
+    return Params(rawi, slots, {**(choice or {}), **(ch or {})}, waqf=waqf, words=words)
+
+
+def count_of(rawi: str) -> str:
+    """The rāwī's verse count (Passage.count): the `count` statement's first value (adapter: api.RAS_COUNT)."""
+    if params_source() == "adapter":
+        from mushaf_data.api import RAS_COUNT
+        return RAS_COUNT.get(rawi, ("kufi",))[0]
+    from mushaf_model.statements import count_of as c
+    return c(rawi)
+
+
+def waqf_scope(rawi: str) -> str:
+    """Which hamzahs the stop changes for the rāwī (the `waqf_hamz` statement; adapter: WAQF_SCOPE)."""
+    if params_source() == "adapter":
+        from mushaf_model.adapter import WAQF_SCOPE
+        return WAQF_SCOPE.get(rawi, "none")
+    from mushaf_model.statements import load
+    return load().values(rawi, "waqf_hamz", "")[0]
 
 # the imālah stratum's categories (mushaf_model/imala.py): every imala_* category of the old engine
 IMALA_CATS = tuple(c for c in WUJUH if c.startswith("imala_"))
@@ -157,7 +202,6 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     compared word where a rule of SITE_RULES has a site in one engine and not the other."""
     from mushaf_data.spine import words as spine
     from mushaf_data.usul import apply
-    from mushaf_model.adapter import Params
     from mushaf_model.base import base
     from mushaf_model.decode import decode
     from mushaf_model.rules import Passage, run
@@ -197,10 +241,9 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
                 pw.append(bare(decode(sub[s][0])))
         else:
             pw.append(base(s) if s in spine() else bare(decode(dict(ws).get(s, ""))))
-    from mushaf_data.api import RAS_COUNT
-    passage = Passage(pw, stops, RAS_COUNT.get(rawi, ("kufi",))[0])
+    passage = Passage(pw, stops, count_of(rawi))
     waqf = {w.slot: w.waqf for w in old if w.waqf is not None}   # the old engine's stop form of the stopped word
-    params = Params(m, rawi, slots, live, ch, choice, waqf=waqf)
+    params = make_params(m, rawi, slots, pw, live, ch, choice, waqf=waqf)
     hits = run(passage, tamper(params) if tamper else params)
     errs = {slots[h.word]: f"{h.key}={h.value}" for h in hits if h.error}
     at = {x: i for i, x in enumerate(slots)}
@@ -434,7 +477,6 @@ def part_hafs(suras: list[int], tamper=None) -> dict:
     as in `compare`."""
     from mushaf_data.api import Mushaf
     from mushaf_data.spine import words
-    from mushaf_model.adapter import Params
     from mushaf_model.base import base
     from mushaf_model.rules import FAMILY, Passage, run
     from mushaf_model.signs import spine as spine_signs
@@ -449,7 +491,7 @@ def part_hafs(suras: list[int], tamper=None) -> dict:
     order = list(W)
     k = order.index(slots[-1])
     ctx = [base(order[k + 1])] if k + 1 < len(order) else []
-    p = Params(Mushaf(), "hafs", slots + order[k + 1:k + 2])
+    p = make_params(Mushaf(), "hafs", slots + order[k + 1:k + 2], ws + ctx)
     hits = run(Passage(ws + ctx, stops), tamper(p) if tamper else p)
     fams = defaultdict(set)
     for h in hits:
@@ -535,7 +577,6 @@ def _waqf_ayat(rawi: str, suras: list[int], sample: int) -> list[str]:
     in different sūrahs where there are enough."""
     from mushaf_data.spine import words
     from mushaf_data.waqf import forms
-    from mushaf_model.adapter import WAQF_SCOPE
     from mushaf_model.decode import decode
     from mushaf_model.waqf import spots
     last: dict[str, str] = {}
@@ -546,7 +587,7 @@ def _waqf_ayat(rawi: str, suras: list[int], sample: int) -> list[str]:
     for ref, slot in last.items():
         labs = tuple(lab for lab, _ in forms(words()[slot], rawi))
         if labs != ("tahqiq",):   # (the shape: the old labels and the new classes of the spine word)
-            by_shape[labs + tuple(h.name for h in spots(decode(words()[slot]), WAQF_SCOPE[rawi]))].append(ref)
+            by_shape[labs + tuple(h.name for h in spots(decode(words()[slot]), waqf_scope(rawi)))].append(ref)
     picks = []
     for labs, refs in sorted(by_shape.items()):
         seen, pick = set(), []
@@ -654,11 +695,10 @@ def rawi_word(m, rawi: str, slot: str):
 
 def stopped_word(m, rawi: str, slot: str):
     """`rawi_word` through the rāwī's strata a-e at a stop (the waqf stratum's input); None as `rawi_word`."""
-    from mushaf_model.adapter import Params
     from mushaf_model.rules import RULES, Passage, run
     w = rawi_word(m, rawi, slot)
     if w is not None:
-        run(Passage([w], {0}), Params(m, rawi, [slot]), [r for r in RULES if r.stratum != "f"])
+        run(Passage([w], {0}), make_params(m, rawi, [slot], [w]), [r for r in RULES if r.stratum != "f"])
     return w
 
 
@@ -674,14 +714,13 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     from mushaf_data.spine import words
     from mushaf_data.waqf import forms as old_forms
     from mushaf_model import waqf as Q
-    from mushaf_model.adapter import WAQF_SCOPE, Params
     from mushaf_model.rules import RULES, Passage, run
     from mushaf_model.write import write
     m = Mushaf()
     rules = [r for r in RULES if r.stratum != "f"]
     out = {}
     for rawi in ruwat:
-        scope = WAQF_SCOPE[rawi]
+        scope = waqf_scope(rawi)
         words_n, cnt, why, ex = 0, Counter(), Counter(), defaultdict(list)
         for slot, t in words().items():
             if int(slot.split(":")[0]) not in suras:
@@ -692,7 +731,7 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
                 continue
             if not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
                 continue
-            run(Passage([w], {0}), Params(m, rawi, [slot]), rules)
+            run(Passage([w], {0}), make_params(m, rawi, [slot], [w]), rules)
             if not Q.spots(w, scope):
                 continue
             words_n += 1
@@ -743,6 +782,104 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     return out
 
 
+# --- the statements layer against the adapter (§8 step 3) -------------------------------------------------------------
+
+def table_places() -> dict[str, set[str]]:
+    """Every slot today's tables name, raw (flagged and filtered places included), by the keys it concerns: a listed
+    entry's places with every key of its table (as a case or as listed), place_wujuh's with its category, the yāʾ
+    places with every yāʾ key, and the lemma slots with the keys of their table."""
+    from mushaf_data import usul_tables as T
+    from mushaf_data import yamlio
+    from mushaf_data.paths import DATA
+    from mushaf_model.statements import load
+    S = load()
+    keys_of = {}
+    for k, v in S.keys.items():
+        for t in {v.get("table"), v.get("listed")} - {None}:
+            keys_of.setdefault(t, set()).add(k)
+    out: dict[str, set[str]] = {}
+    for t, tab in T.tables().items():
+        for e in tab.get("listed") or []:
+            for pl in e.get("places") or []:
+                out.setdefault(pl, set()).update(keys_of.get(t, ()))
+    for e in yamlio.safe_load((DATA / "place_wujuh.yaml").read_text(encoding="utf-8")) or []:
+        out.setdefault(e["word"], set()).add(e["category"])
+    for pl in T._ya_places():
+        out.setdefault(pl, set()).update(k for k in S.keys if k.startswith("ya_idafa_"))
+    for ss in S.lemma_slots.values():
+        for pl in ss:
+            out.setdefault(pl, set()).update(keys_of.get("ibdal_sakin", ()))
+    return out
+
+
+def _rawi_statements(args) -> tuple[str, dict]:
+    """For one rāwī: the resolver's values and choice key against the adapter's (adapter.values, Mushaf._key)."""
+    rawi, suras, places = args
+    from types import SimpleNamespace
+    from mushaf_data.api import Mushaf
+    from mushaf_data.spine import words
+    from mushaf_model import adapter as A
+    from mushaf_model.base import base
+    from mushaf_model.rules import Passage, run
+    from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
+    from mushaf_model.statements import Params, load
+    S = load()
+    m, mk = Mushaf(), Mushaf("kubra")
+    asked = set()
+    W = words()
+    slots = [x for x in W if int(x.split(":")[0]) in suras]
+
+    class Rec(Params):
+        def answer(self, key, i):
+            asked.add((key, self.slots[i]))
+            return super().answer(key, i)
+    ws = [base(x) for x in slots]
+    stops = {i for i in range(len(slots)) if i + 1 == len(slots) or slots[i].split(":")[0] != slots[i + 1].split(":")[0]}
+    run(Passage(ws, stops, S.values(rawi, "count", "")[0]), Rec(rawi, slots, words=ws))
+    sites = {(k, x) for k, x in asked if k != "waqf"}
+    n_run = len(sites)
+    sites |= {(k, x) for x, ks in places.items() for k in ks}
+    away = [(k, "") for k in S.keys]
+    cnt, bad, keybad = Counter(), [], []
+    for (k, x), mm, ed in [(s_, m, "sughra") for s_ in sorted(sites)] + [(s_, m, "sughra") for s_ in away] \
+            + [(s_, mk, "kubra") for s_ in away]:
+        old, oldkey = A.values(mm, rawi, k, x)
+        a = S.resolve(rawi, k, x, edition=ed)
+        cnt["compared"] += 1
+        if a.values != old:
+            bad.append((k, x, ed, old, a.values, a.statement.get("row") if a.statement else None))
+        if a.base != oldkey:
+            bad.append((k, x, ed, f"key read {oldkey}", f"key read {a.base}", None))
+        if oldkey in WUJUH and x and ed == "sughra" and not (rawi in WAQF_RAWI and oldkey in WAQF_HAMZ_CATS):
+            # (no choice exists for the waqf chapter's keys of its ruwāt: Mushaf._occs drops those occurrences)
+            o = SimpleNamespace(cat=oldkey, word=x, alt=A.alt_wujuh(m).get((rawi, x, oldkey), (None,))[0], key=None)
+            m._key(rawi, o)
+            cnt["keys"] += 1
+            if (o.key or o.cat) != a.key:
+                keybad.append((k, x, o.key or o.cat, a.key))
+    return rawi, {"count": cnt, "run": n_run, "bad": bad, "keybad": keybad}
+
+
+def part_statements(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) -> int:
+    places = table_places()
+    with ProcessPoolExecutor(jobs) as ex:
+        res = dict(ex.map(_rawi_statements, [(r, suras, places) for r in ruwat]))
+    tot, nb, nk = Counter(), 0, 0
+    print("\nThe statements layer against the adapter (values, their order, the key read; and the choice key):")
+    for rawi, r in res.items():
+        tot.update(r["count"])
+        nb += len(r["bad"])
+        nk += len(r["keybad"])
+        print(f"  {rawi:18} {r['count']['compared']:7} sites ({r['run']} asked by the rules), {len(r['bad'])} differ; "
+              f"choice keys {r['count']['keys']}, {len(r['keybad'])} differ")
+        for x in r["bad"][:show]:
+            print(f"      DIFFER {x}")
+        for x in r["keybad"][:show]:
+            print(f"      KEY {x}")
+    print(f"  total {tot['compared']} (rāwī, key, site) compared, {nb} differ; choice keys {tot['keys']}, {nk} differ")
+    return nb + nk
+
+
 def _range(s: str) -> list[int]:
     out = []
     for part in s.split(","):
@@ -784,8 +921,13 @@ def main(argv=None) -> int:
     ap.add_argument("--sample", type=int, default=6, help="āyāt per key in the wujūh part (in different sūrahs)")
     ap.add_argument("--waqf-sample", type=int, default=12, help="āyāt per stop shape in the waqf part")
     ap.add_argument("--jobs", type=int, default=None)
+    ap.add_argument("--params", choices=("statements", "adapter"), default=None,
+                    help="where the rules' parameters come from (default: statements)")
     ap.add_argument("--show", type=int, default=30, help="list up to this many differences and boundary cases per rāwī")
     a = ap.parse_args(argv)
+    if a.params:
+        os.environ[PARAMS_ENV] = a.params
+    print(f"parameters: {params_source()}")
     suras = _range("1-2,18") if a.quick else _range(a.surah)
     ruwat = a.rawi.split(",")
     parts = a.part.split(",")
@@ -832,8 +974,7 @@ def main(argv=None) -> int:
                     for slot, old, new, d in r["ex"].get(st, [])[:a.show]:
                         print(f"  {st.upper()} {rawi} {slot} old {old} new {new}  {d}")
         if "waqf" in parts:
-            from mushaf_model.adapter import WAQF_SCOPE
-            wr = [x for x in ruwat if x in WAQF_SCOPE]
+            wr = [x for x in ruwat if waqf_scope(x) != "none"]
             res = dict(ex.map(_rawi_waqf, [(x, suras, a.waqf_sample) for x in wr]))
             bad += _table(res, "The waqf stratum: stopped words with a hamzah, each stop form the old engine offers "
                                "(the stopped word only):")
@@ -847,11 +988,12 @@ def main(argv=None) -> int:
                 for st in sorted(k for k in r["ex"] if k.startswith("skip:") and k != "skip:unsupported"):
                     for slot, old, new, d in r["ex"][st][:5]:
                         print(f"  {st.upper()} {rawi} {slot} old {old}  {d}")
+    if "statements" in parts:
+        bad += part_statements(ruwat, suras, a.jobs, a.show)
     if "oracle" in parts:
-        from mushaf_model.adapter import WAQF_SCOPE
         print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter; a word counts under each "
               "reason it has):")
-        res = waqf_oracle([x for x in ruwat if x in WAQF_SCOPE], suras)
+        res = waqf_oracle([x for x in ruwat if waqf_scope(x) != "none"], suras)
         for rawi, r in res.items():
             print(f"  {rawi:18} {r['words']} words: equal {r['count']['equal']}; " +
                   (f"skipped (variant_data) {r['count']['skip:variant_data']}; "
