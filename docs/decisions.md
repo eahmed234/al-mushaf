@@ -226,6 +226,11 @@ Places (Eisa):
 - **Farsh of 18-114 in one batch, the uṣūl in one pass after it** (Eisa, 2026-12-06): every remaining sūrah's farsh
   is extracted under the freeze; what it shows wrong in the uṣūl tables is listed in `data/usul_problems.yaml` and
   fixed together in one thaw, which still needs his approval.
+- **10:89:7, Ibn Dhakwān** (Eisa, 2026-12-07): with the light nūn (wafi 288) the alif is madd aṣlī, qaṣr, no madd
+  sign; with the shaddah it is madd lāzim kalimī muthaqqal, ṭūl. His text lost its madd sign (`data/farsh_edits/010.yaml`).
+- **The lower half is rewritten, not patched** (Eisa, 2026-12-07: «lets finish the rewrite and transfer the engine
+  over»): the old engine's faults found by `tools/model_parity.py` get no thaw; they go when `mushaf_model/` takes
+  over. Nothing is pushed until then (Eisa: «lets push once the engine rewrite is done»).
 - **Rulings made on the precedents in that batch (2026-12-07), for Eisa to overrule:**
   - The verse's code over the prose where al-Budūr confirms it (batch 5's rule): Ibn Kathīr with the yāʾ at 22:47:14
     (wafi 325's verse, budur 216, his print p. 338; the prose names two readers only); Abū ʿAmr with the khafḍ at

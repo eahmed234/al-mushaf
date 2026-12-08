@@ -379,8 +379,9 @@ boundary sign; the writer is given a set. `tools/model_parity.py` now compares f
 - **The plain differences left** are places where the old detectors misread a farsh text because it lacks
   Ḥafṣ's marks: a madd lāzim before a shaddah the farsh creates (2:236:9, 2:237:6, 33:49:12, 17:23:10), a
   munfaṣil the farsh creates (4:135:29, 10:11:8, 37:102:17), Abū Jaʿfar's ṣilah of the mīm before an idghām
-  (16:66:7, 23:21:7). Today's tables support the new text in each. One is a data question: Ibn Dhakwān's
-  text at 10:89:7 keeps a madd sign before his light nūn (wafi 288 states the light nūn only).
+  (16:66:7, 23:21:7). Today's tables support the new text in each. The tenth, Ibn Dhakwān's 10:89:7, was
+  a data fault and is fixed: his nūn is light (wafi 288), so the alif is madd aṣlī and takes no madd sign;
+  where the nūn has a shaddah it is madd lāzim, read long (Eisa, 2026-12-07).
 
 What it changes above:
 

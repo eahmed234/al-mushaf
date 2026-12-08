@@ -1945,14 +1945,14 @@
 10:89:7:
   hafs: تَتَّبِعَآنِّ
   case: k748
-  status: written
+  status: edited
   groups:
-  - text: تَتَّبِعَآنِ
+  - text: تَتَّبِعَانِ
     readers:
     - ibn_dhakwan
     from:
     - '010#43 wafi 288: بتخفيف النون'
-    note: al-Futūḥ (v2-p495-fn1, v2-p495-r5)
+    note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (Eisa, 2026-12-07; Ibn ʿĀmir print p. 219 margin)
   - text: تَتَّبِعَآنِّ
     readers:
     - qalun

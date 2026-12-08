@@ -5,3 +5,9 @@
   note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   text:
     abul_harith bazzi duri_abuamr duri_kisai hisham ibn_dhakwan ibn_jammaz ibn_wardan idris ishaq khalaf_an_hamzah khallad qalun qunbul rawh ruways shuba susi warsh: مَّتَٰعُ
+
+# Ibn Dhakwān's light nūn leaves no sukūn after the alif, so no madd sign (found by tools/model_parity.py)
+- at: '10:89:7'
+  note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (Eisa, 2026-12-07; Ibn ʿĀmir print p. 219 margin)
+  text:
+    ibn_dhakwan: تَتَّبِعَانِ
