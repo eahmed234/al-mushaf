@@ -99,6 +99,7 @@ effect is a diff of one table that does not depend on the rāwī.
 | 4 | Statements | data | yes | a wajh or a finer distinction is entered |
 | 5 | Relation | data | yes (sources) | a ṭarīq or taḥrīr is entered |
 | 6 | Ḍabṭ writer | Python code | no | a mark convention changes |
+| 7 | Boundary signs | data, a set per print or madhhab | no | a print's signs are entered |
 
 ### 5.1 Base words
 
@@ -197,6 +198,16 @@ knows which case it is in.
 Segments → printed text and marks, for one muṣḥaf convention. It is the only place that knows how a madd, a
 tas-hīl or an imālah is drawn. The KFGQPC comparison (618,664 of 619,390 words agree today) stays as its
 external check.
+
+### 5.7 Boundary signs
+
+Pause signs and sajdah signs are not part of a reading. They differ between prints (the 13-line prints place
+more stops) and sajdah places differ by madhhab (Eisa, 2026-12-07). So they are not in the base words and no
+rule reads them. A **sign set** is its own table, `ref → sign`, named for the print or madhhab it follows; the
+writer is given one. The set in the spine is KFGQPC's for Ḥafṣ. Spike B already moved these signs off the
+letters onto the word's end; the next step takes them out of the word altogether.
+
+What a rule may need is whether the reader stops, which is a choice of the reader (`at_stop`), not a sign.
 
 ## 6. Waqf of Ḥamzah
 
