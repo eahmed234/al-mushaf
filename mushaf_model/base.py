@@ -63,6 +63,25 @@ TAGS = {
                         "(usul_tables._hamzatayn_listed_places: ءَامَنتُم)",
     "naql_listed": "the first letter of a word of the naql table's one-word entries (usul_tables._naql_listed_places: ردءا)",
     "hadhf_listed": "the first letter of a word of hadhf_damm's listed entries (usul_tables._hadhf_damm_places)",
+    # the idghām stratum (rules in idgham.py)
+    "before_basmalah": "the final nūn sākinah or tanwīn of a sūrah's last word, sūrahs 1-113 but 8: the spine writes its "
+                       "ḍabṭ for the basmalah's bāʾ (the iqlāb)",
+    "kabir_listed": "every letter of a word at a place of idgham_kabir's listed entries for al-Sūsī's idghām "
+                    "(mushaf_data.usul._mutaq_places): the table's letters merged only there",
+    "saghir_listed": "the first letter of a named word of the idghām ṣaghīr inside one word "
+                     "(usul_tables._saghir_word_places: لبثت، أخذتم …, and the openings يس، ن)",
+    "wasl_damm": "a hamzat waṣl whose third letter has a lāzim ḍamm, so that a sākin before it meets it (the next-word "
+                 "half of mushaf_data.usul._iltiqa: not the article, not an ʿāriḍ ḍamm, not the table's ʿāriḍ words)",
+    "sakin_stem": "a word's last letter that ends the word sākin elsewhere in the spine (mushaf_data.usul._sakin_stems): "
+                  "its kasrah before a hamzat waṣl is the iltiqāʾ's",
+    "iltiqa_aw": "the last letter of أو (the iltiqa_sakinayn table's own case)",
+    "iltiqa_qul": "the last letter of قل (the iltiqa_sakinayn table's own case)",
+    # the word-shape leftovers (rules in shape.py)
+    "ha_yaa": "the first letter of عليهم، إليهم، لديهم (mushaf_data.usul.HA_YAA, ha_mim_jam's case 0)",
+    "ha_dropped": "the first letter of a word at ha_mim_jam's listed places whose yāʾ the jazm dropped "
+                  "(usul_tables._ha_dropped_places)",
+    "ya_zaida": "the last letter of a word at the ya_zaida table's places (usul_tables._ya_zaida_places)",
+    "ya_zaida_hafs": "the same, where Ḥafṣ keeps the yāʾ written small (mushaf_data.usul._hafs_small_zaida: ءَاتَىٰنِۦَ)",
 }
 
 
@@ -189,6 +208,89 @@ def _hamz_tags(slot: str, w: str, segs: list[Seg], fawatih: bool) -> None:
             segs[0] = _tag(segs[0], tag)
 
 
+@lru_cache(maxsize=None)
+def _idgham_places() -> tuple[frozenset, frozenset, frozenset, frozenset]:
+    """The places of the idghām stratum's tags, and the spine words whose first letter's shaddah is the idghām of the
+    nūn sākinah or tanwīn ending the spine word before (taken off here: the dabt rule writes it)."""
+    from mushaf_data import usul_tables as T
+    from mushaf_data.spine import words
+    from mushaf_data.usul import _mutaq_places
+    from .idgham import final_nun
+    W = words()
+    order = list(W)
+    last = {}
+    for s in order:
+        last[s.split(":")[0]] = s
+    basmalah = frozenset(v for k, v in last.items() if int(k) <= 113 and k != "8")
+    after = set()
+    for a, b in zip(order, order[1:]):
+        if a.split(":")[:2] != b.split(":")[:2]:
+            continue   # (an āyah's first word keeps it: a passage may start there, without the word before)
+        pa = decode(W[a])
+        j = final_nun(list(pa))
+        if j is not None and not pa[j].sakt and not _is_fawatih(a, W[a]):
+            after.add(b)
+    return basmalah, frozenset(_mutaq_places()), frozenset(T._saghir_word_places()), frozenset(after)
+
+
+@lru_cache(maxsize=None)
+def _shape_places() -> tuple[frozenset, frozenset]:
+    from mushaf_data import usul_tables as T
+    return frozenset(T._ha_dropped_places()), frozenset(T._ya_zaida_places())
+
+
+def _shape_tags(slot: str, w: str, segs: list[Seg]) -> None:
+    from mushaf_data.usul import HA_YAA, _hafs_small_zaida, _plain
+    dropped, zaida = _shape_places()
+    if HA_YAA.match(_plain(w)):
+        segs[0] = _tag(segs[0], "ha_yaa")
+    if slot in dropped:
+        segs[0] = _tag(segs[0], "ha_dropped")
+    if slot in zaida:
+        segs[-1] = _tag(segs[-1], "ya_zaida", *(["ya_zaida_hafs"] if _hafs_small_zaida(slot) else []))
+
+
+def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
+    """The idghām stratum's tags (TAGS) and its neutral ḍabṭ, in place."""
+    from mushaf_data.text import clusters
+    from mushaf_data.usul import _core, _iltiqa, _plain, _sakin_stems
+    from .idgham import FULL, final_nun, neutral
+    basmalah, kabir, saghir, after = _idgham_places()
+    if not segs:
+        return
+    j = final_nun(segs)
+    if j is not None:
+        if not segs[j].sakt and not segs[j].alt:
+            segs[j] = neutral(segs[j])
+        if slot in basmalah:
+            segs[j] = _tag(segs[j], "before_basmalah")
+    if slot in after and segs[0].rasm in FULL and segs[0].shadda:
+        segs[0] = segs[0].but(shadda=False)
+    if slot in kabir:
+        segs[:] = [_tag(s, "kabir_listed") for s in segs]
+    if slot in saghir:
+        segs[0] = _tag(segs[0], "saghir_listed")
+    _shape_tags(slot, w, segs)
+    if segs[0].wasl and _iltiqa(["نٌ"], w) == "iltiqa_sakinayn_tanwin":
+        segs[0] = _tag(segs[0], "wasl_damm")
+    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    start = _cluster_start(w, segs) if cls else []
+    if len(cls) > 1 and cls[-1][0] in "\u06e5\u06e6" and cls[-2][0] == "\u0647":
+        cls, start = cls[:-1], start[:-1]   # (a written ṣilah letter is the ṣilah rule's: the hāʾ ends the word)
+    if cls:
+        k = start[-1]
+        tags = []
+        if "".join(cls[:-1]) + cls[-1][0] in _sakin_stems():
+            tags.append("sakin_stem")
+        p = _plain(w)
+        if p == "او":
+            tags.append("iltiqa_aw")
+        elif p == "قل":
+            tags.append("iltiqa_qul")
+        if tags:
+            segs[k] = _tag(segs[k], *tags)
+
+
 def make(slot: str, w: str) -> Word:
     """The base word of a spine word `w` at `slot`."""
     from mushaf_data.usul import ROOT_HA
@@ -196,6 +298,7 @@ def make(slot: str, w: str) -> Word:
     segs = list(word)
     fawatih = _is_fawatih(slot, w)
     _hamz_tags(slot, w, segs, fawatih)
+    _idgham_tags(slot, w, segs)
     inner = _inner_munfasil_seg(w, segs)
     if inner is not None:
         segs[inner] = _tag(segs[inner], "inner_munfasil")

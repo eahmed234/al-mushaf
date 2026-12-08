@@ -10,6 +10,9 @@ from __future__ import annotations
 
 from mushaf_data import usul_tables
 
+# keys whose rule has one value for every rāwī (the ḍabṭ of the nūn sākinah and tanwīn: nun_sakina's iẓhār, ikhfāʾ and
+# iqlāb as Ḥafṣ reads them; Abū Jaʿfar's ikhfāʾ before غ خ is not an engine category)
+FIXED = {"dabt": "hafs"}
 # keys a rule asks that are not engine categories: the madd_lazim table's cases (every rāwī has one value there)
 TABLE_CASES = {"madd_lazim": ("madd_lazim", 0), "madd_lazim_harfi": ("madd_lazim", 1)}
 
@@ -77,6 +80,8 @@ class Params:
 
     def _value(self, key: str, slot: str) -> tuple[str, str]:
         key = self.place_key(key, slot)
+        if key in FIXED:
+            return FIXED[key], "the same for every rāwī"
         if key in TABLE_CASES:
             t, k = TABLE_CASES[key]
             ws = (usul_tables.tables()[t]["cases"][k]["ruwat"].get(self.rawi) or {}).get("wujuh") or ["ishba"]

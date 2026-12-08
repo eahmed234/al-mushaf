@@ -56,7 +56,15 @@ FAMILY_CATS = {**{c: "yaa" for c in YA_IDAFA},
                                       "hamzatayn_waqf", "hamzatayn_listed", "hamzatayn_wasl", "hamz_mufrad_fa_damm",
                                       "hamz_mufrad_listed", "hadhf_damm", "sakt_huruf", "sakt_al", "sakt_mafsul",
                                       "hamzatayn_kal_fath", "hamzatayn_kal_kasr",
-                                      *(f"hamzatayn_kal_d{k}" for k in range(1, 6)))}}
+                                      *(f"hamzatayn_kal_d{k}" for k in range(1, 6)))},
+               # the word-shape leftovers (mushaf_model/shape.py) and the idghām stratum (idgham.py)
+               **{c: "ha_mim_jam" for c in ("ha_jam_yaa", "ha_jam_yaqub", "ha_jam_dropped", "ha_jam_sakin_yaa",
+                                            "ha_jam_sakin_kasra", "mim_jam_sakin")},
+               "ya_zaida_listed": "ya_zaida",
+               **{c: "idgham" for c in ("idgham_kabir", "idgham_kabir_mim", "idgham_kabir_word", "idgham_saghir_word",
+                                        "idgham_ghunna")},
+               **{c: "iltiqa_sakinayn" for c in ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw",
+                                                 "iltiqa_sakinayn_qul", "iltiqa_sakinayn_kasr")}}
 BOUNDARY = re.compile("[ۖ-ۛۤ۩]")
 COMPARED = ("equal", "order", "boundary", "differ")   # (and the FAULTS headings, counted as compared)
 
@@ -106,7 +114,13 @@ SITE_RULES = {"badal": ("badal",), "muttasil": ("muttasil",), "munfasil": ("munf
               "hamzatayn_kal": ("hamzatayn_kal_fath", "hamzatayn_kal_kasr", *(f"hamzatayn_kal_d{k}" for k in range(1, 6))),
               "fa_damm": ("hamz_mufrad_fa_damm",), "hamz_mufrad_listed": ("hamz_mufrad_listed",),
               "hadhf_damm": ("hadhf_damm",), "sakt_huruf": ("sakt_huruf",), "sakt_al": ("sakt_al",),
-              "sakt_mafsul": ("sakt_mafsul",)}
+              "sakt_mafsul": ("sakt_mafsul",),
+              "idgham_kabir": ("idgham_kabir", "idgham_kabir_mim"), "idgham_kabir_word": ("idgham_kabir_word",),
+              "idgham_saghir_word": ("idgham_saghir_word",), "ghunna": ("idgham_ghunna",),
+              "ha_jam": ("ha_jam_yaa", "ha_jam_yaqub", "ha_jam_dropped", "ha_jam_sakin_yaa", "ha_jam_sakin_kasra",
+                         "mim_jam_sakin"), "ya_zaida": ("ya_zaida_listed",),
+              "iltiqa": ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw", "iltiqa_sakinayn_qul",
+                         "iltiqa_sakinayn_kasr")}
 
 
 def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sites: list | None = None):
@@ -165,10 +179,10 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     # rule's choice instead of having an occurrence: not compared)
     from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
     new_sites = {(h.word + h.ask, h.rule) for h in hits
-                 if not (h.rule == "munfasil" and h.seg < len(pw[h.word]) and pw[h.word][h.seg].tags & {"silah", "ya_idafa"})
+                 if not (h.rule == "munfasil" and h.seg < len(pw[h.word]) and pw[h.word][h.seg].tags & {"silah", "ya_idafa", "ya_zaida_letter"})
                  and not (rawi in WAQF_RAWI and h.key in WAQF_HAMZ_CATS)}   # (the waqf chapter's: §6, dropped by the old)
     cross = {h.word for h in hits if h.rule == "munfasil" and h.seg < len(pw[h.word])
-             and pw[h.word][h.seg].tags & {"silah", "ya_idafa"}}
+             and pw[h.word][h.seg].tags & {"silah", "ya_idafa", "ya_zaida_letter"}}
     out = []
     for w in old:
         s = w.slot
@@ -229,6 +243,13 @@ FAULTS = {
     "fault:naql_wasl": "the article's hamzat al-waṣl after the istifhām written as its ibdāl alif whatever the chosen "
                        "hamzatayn_wasl wajh, where naql_word dropped the istifhām's hamzah (6:143:10; wafi 87 gives both "
                        "wujūh to every reader)",
+    "fault:ghunna_alif": "the wāw or yāʾ after a fatḥ tanwīn written before its alif (or ى) not doubled for an "
+                         "idghām without ghunnah: the old idgham_ghunna detector reads only the word's last written "
+                         "letter (wafi 138: Khalaf merges every nūn sākinah and tanwīn into wāw and yāʾ without ghunnah)",
+    "fault:dabt": "the ḍabṭ of a final nūn sākinah or tanwīn, or the shaddah after it, that does not fit the next word's "
+                  "first letter in the old text itself (iẓhār, iqlāb, ikhfāʾ, idghām: wafi 138), where the new text does: "
+                  "the old engine keeps Ḥafṣ's ḍabṭ, or a farsh text's typed one, where the reading's next letter is "
+                  "another (KFGQPC's Qālūn 12:76, 104:8, 11:111, 64:9, 8:18 and al-Dūrī 40:35 write the new one)",
     "data:next_word": "the next word's text is on variants.problems, so the rule reads a guess-free neighbour it cannot "
                       "have (31:13:6 before 31:13:7)",
 }
@@ -252,11 +273,41 @@ def _read_on(m, rawi: str, slot: str, choice: dict) -> str | None:
     return next((w.text for w in m.read(rawi, f"{su}:{ay}-{ns}:{na}", choice) if w.slot == slot), None)
 
 
+def _nun_end(segs) -> int | None:
+    """The index of a final tanwīn or vowel-less nūn (an alif or ى after a fatḥ tanwīn, silent letters passed over)."""
+    j = len(segs) - 1
+    while j >= 0 and (segs[j].silent or (segs[j].rasm in ("ا", "ى") and segs[j].vowel is None and not segs[j].small
+                                         and j and segs[j - 1].tanwin)):
+        j -= 1
+    if j >= 0 and (segs[j].tanwin or (segs[j].rasm == "ن" and segs[j].vowel is None and not segs[j].shadda
+                                      and not segs[j].small and not segs[j].madd)):
+        return j
+    return None
+
+
+def _dabt_fits(segs, nxt) -> bool | None:
+    """Whether the ḍabṭ of the word's final nūn sākinah or tanwīn fits the next word's first segment (wafi 138; an
+    independent restatement of the rule, so that a broken rule is not its own judge), or None if the word has none or
+    nothing follows."""
+    j = _nun_end(segs)
+    if j is None or not nxt:
+        return None
+    x, n = segs[j], nxt[0]
+    form = ("closed" if x.tanwin == "closed" else "iqlab" if x.tanwin == "iqlab" else "open") if x.tanwin else \
+        ("closed" if x.sukun else "iqlab" if x.iqlab else "open")
+    if n.hamzah is not None or n.wasl or n.rasm in "ءهعحغخ" or n.tags & {"seat"}:
+        return form == "closed"
+    if n.rasm == "ب":
+        return form == "iqlab"
+    return form == "open" and (n.shadda or n.rasm not in "رلمن")
+
+
 def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=None, new_text=None, asked=None):
     """Which heading of FAULTS a difference falls under, or None (a plain difference). `read_on()`: the old engine's
     text of the word when it is not the span's last (the span-end fault holds only if the new text is that)."""
     from mushaf_data.spine import words as spine
     from mushaf_model.decode import Undecodable, decode
+    from mushaf_model.rules import last_sounding
     nxt = old_words[[w.slot for w in old_words].index(slot) + 1].slot \
         if slot != old_words[-1].slot else None
     if nxt in nodata:
@@ -277,6 +328,38 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
             and len(a) == len(b) + 1 and a[1].small == "alif" and b[0] == a[0].but(hamzah="above", tashil=True) and a[2:] == b[1:]:
         # (the old naql_word wrote ءَآل as an alif with a dagger alif and hamzatayn_wasl, after it, found no seat)
         return "fault:naql_wasl"
+    prev = old_words[[w.slot for w in old_words].index(slot) - 1].slot if slot != old_words[0].slot else None
+    k = _nun_end(a)
+    dabt = [j for j in diff if j < len(a) and j < len(b) and
+            ((j == k and a[j].but(tanwin=None, sukun=False, iqlab=False) == b[j].but(tanwin=None, sukun=False, iqlab=False))
+             or (j == 0 and a[j].but(shadda=False) == b[j].but(shadda=False)))]
+    if len(a) == len(b) and diff and dabt == diff:
+        def segs_of(sl):
+            t = next((w.text for w in old_words if w.slot == sl), None)
+            try:
+                return decode(t) if t else None
+            except Undecodable:
+                return None
+        nxt = old_words[[w.slot for w in old_words].index(slot) + 1].slot if slot != old_words[-1].slot else None
+        old_next, old_prev = segs_of(nxt) if nxt else None, segs_of(prev) if prev else None
+        ok = True
+        if k is not None and k in diff:
+            new_next = pw[i + 1] if i + 1 < len(pw) else None
+            ok = _dabt_fits(a, old_next or new_next) is False and _dabt_fits(b, new_next) is True
+        if 0 in diff and ok:
+            # (a doubled first letter after a word whose last letter has its vowel: nothing merges into it)
+            voweled = lambda w: (j := last_sounding(w)) is not None and w[j].vowel and not w[j].tanwin  # noqa: E731
+            ok = i > 0 and old_prev is not None and (
+                _dabt_fits(old_prev, a) is False or (a[0].shadda and voweled(old_prev))) and (
+                _dabt_fits(pw[i - 1], b) is True or (not b[0].shadda and voweled(pw[i - 1])))
+        if ok:
+            return "fault:dabt"
+    if i and len(a) == len(b) and diff == [0] and b[0] == a[0].but(shadda=True) and prev \
+            and "idgham_ghunna" not in by_word.get(prev, []) \
+            and any(h.word == i - 1 and h.rule == "ghunna" and h.value == "bila_ghunna" for h in hits) \
+            and (asked or {}).get((prev, "idgham_ghunna")) == "bila_ghunna" \
+            and pw[i - 1][-1].rasm in ("ا", "ى") and any(s.tanwin == "open" for s in pw[i - 1][-3:]):
+        return "fault:ghunna_alif"
     munf = [h for h in hits if h.word == i and h.rule == "munfasil"]
     if only_madd and "munfasil" not in ch and munf \
             and all(h.value == "qasr" and (asked or {}).get((slot, "munfasil")) == "qasr" for h in munf):

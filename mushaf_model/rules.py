@@ -328,7 +328,7 @@ def find_lazim(ctx: Ctx) -> list[Site]:
     out = [Site("madd_lazim_harfi", j) for j, s in enumerate(w) if "madd_harfi" in s.tags]
     out += [Site("madd_lazim", j) for j in range(len(w) - 1)
             if madd_letter(w, j) and (w[j + 1].shadda or _sakin(w[j + 1]) or "naql_vowel" in w[j + 1].tags)
-            and w[j + 1].hamzah is None and "short" not in w[j].tags]
+            and w[j + 1].hamzah is None and "short" not in w[j].tags and "merged" not in w[j + 1].tags]
     # across words: a madd letter ending the word before a doubled first letter (al-Bazzī's tāʾāt; wafi 79), not where
     # the letter itself merged into it
     j = last_sounding(w)
@@ -387,23 +387,29 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
 
 
 from .hamz import HAMZ_RULES  # noqa: E402  (hamz.py builds on the definitions above)
+from .idgham import IDGHAM_RULES  # noqa: E402
+from .shape import SHAPE_RULES  # noqa: E402
 
 RULES = (
     Rule("ya_idafa", "a", find_ya_idafa, act_ya_idafa),
     Rule("silah_listed", "a", find_silah_listed, act_silah_listed),
     Rule("silah_ha", "a", find_silah_ha, act_silah_ha),
     Rule("silah_mim", "a", find_silah_mim, act_silah_mim),
+    *SHAPE_RULES,
     *HAMZ_RULES,
+    *IDGHAM_RULES,
     Rule("muttasil", "e", find_muttasil, act_sign),
     Rule("munfasil", "e", find_munfasil, act_sign),
     Rule("lazim", "e", find_lazim, act_sign),
     Rule("badal", "e", find_badal, act_badal),
 )
 # b: the hamz stratum inside a word; b2: across a word boundary (naql into the word before, two hamzahs of two words),
-# after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it
-STRATA = ("a", "b", "b2", "e")
+# after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it; c: idghām (idgham.py),
+# the meeting of a word's last letter with the next word's first, once the hamzah has settled both
+STRATA = ("a", "b", "b2", "c", "e")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
-          "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES}}
+          "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES},
+          **{r.name: "idgham" for r in IDGHAM_RULES}, "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida"}
 
 
 def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:

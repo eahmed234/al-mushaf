@@ -439,3 +439,55 @@ Found on the way:
 
 Left for later: hamz_waqf (§6); madd_lazim_haraka; the badal after a hamzah eased by hamzatayn_listed (42 sites
 "old only", no text change, since the badal is not drawn).
+
+### Idghām stratum, done 2026-12-07
+
+`mushaf_model/idgham.py`, stratum (c): after the hamz strata (b, b2) and before madd (e). It holds the ḍabṭ of a final
+nūn sākinah or tanwīn, the iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr (across words, the mīm before bāʾ, inside a
+word), the named idghām ṣaghīr inside one word, and Khalaf's idghām without ghunnah. `mushaf_model/shape.py` adds two
+word-shape families to stratum (a), the hāʾ and mīm of the plural pronoun and the yāʾāt al-zawāʾid. Neither was tied to
+waqf. The yāʾ zāʾidah had to come first: al-Sūsī's يَهۡدِيَنِۦ رَبِّي (18:24) has no idghām only because the kept yāʾ
+ends the word. Left out: imālah, rāʾ, lām, the waqf of Ḥamzah, and the idghām ṣaghīr across words (an engine gap). The
+tests are `tests/test_model_idgham.py`.
+
+The ḍabṭ that depends on the next word is now the stratum's (§5.1; spike A's finding). Base words carry a final nūn with
+sukūn and a tanwīn closed, and drop the shaddah that a nūn or tanwīn put on the next word's first letter within an
+āyah. The rule writes each back from the next word as the reading has it: iẓhār, iqlāb, ikhfāʾ, or idghām with the
+shaddah on ر ل م ن (wafi 138). It is the same for every rāwī; Abū Jaʿfar's ikhfāʾ before غ خ is not an engine
+category. Ḥafṣ's spine fits it with one exception, his sakt in مَنۡۜ رَاقٖ. A sūrah's last word is written for the
+basmalah's bāʾ (tag `before_basmalah`).
+
+- **Ḥafṣ:** all 77,430 spine words; the round trip has 0 failures.
+- **Default choices:** 1,533,874 words compared (was 1,525,943); 14,712 skipped (was 22,643), all imālah but 21.
+  1,529,009 equal, 575 order, 2,926 sign-only, 1,324 old-engine faults, 40 plain differences. 36 are spike C's
+  farsh-madd words; the other 4 are 27:36:5 (Ḥamzah's two ruwāt, Ruways, Rawḥ), the same kind: a madd lāzim before the
+  shaddah their farsh text creates, compared now that the yāʾ zāʾidah is ported.
+- **Non-default sample:** 44,548 compared, 0 plain differences, 26 faults (spike B's 18, the hamz stratum's 6, 2
+  `fault:dabt`).
+
+Two new fault headings, each checked against the old text itself:
+
+- `fault:ghunna_alif` (1,051 words, Khalaf ʿan Ḥamzah): the old idgham_ghunna detector reads only a word's last written
+  letter, so a fatḥ tanwīn written before its alif is never a site. wafi 138 gives Khalaf idghām without ghunnah for
+  every nūn sākinah and tanwīn before wāw and yāʾ. The same miss gives about 1,000 "new only" ghunna sites a rāwī,
+  where the text does not change.
+- `fault:dabt` (270 words): the old text breaks the nūn's rules against its own next word, and the new text keeps them.
+  The old engine kept Ḥafṣ's ḍabṭ where the reading's next letter is another (دَرَجَٰتِ مَن, Qālūn 12:76; مَن رَّاقٖ
+  for all but Ḥafṣ, 75:27), or a farsh text was typed with the closed tanwīn (رَفَثٞ وَلَا, 2:197). KFGQPC writes the
+  new text wherever its numbering lets the word be found: Qālūn 12:76, 104:8, 11:111, 64:9, 8:18, al-Bazzī and
+  al-Dūrī 2:197, al-Dūrī 40:35. A test checks that a broken ḍabṭ rule there still counts as a plain difference.
+
+Interactions the old engine handled with special cases or not at all, which now follow from the order:
+
+- A kept yāʾ zāʾidah before a hamzah is a munfaṣil. The old transform read the munfaṣil's choice; here stratum (e)
+  finds the small yāʾ.
+- Naql into a tanwīn leaves the next letter as the hamzah's seat, so the tanwīn keeps a hamzah's ḍabṭ.
+- The mīm's ṣilah ends the word in a madd letter. The hāʾ, mīm and in-word idghām sites the old detector found on
+  Ḥafṣ's sākin mīm (about 500 "old only after silah_mim") change no text.
+- Before al-Sūsī's merged letter, a madd letter takes madd, tawassuṭ or qaṣr (wafi 66), a madd not drawn. The merged
+  letter is tagged `merged` and the madd lāzim rule leaves it, as the old engine did.
+
+Left for later: imālah (14,691 words skipped), rāʾ and lām, the waqf of Ḥamzah (§6), the idghām ṣaghīr across words
+and Abū Jaʿfar's ikhfāʾ before غ خ (engine gaps, which need the statements layer), the mīm sākinah's ḍabṭ (still
+Ḥafṣ's in the base). Two farsh-text fixes are possible but not made, since the new model no longer reads those marks:
+the closed tanwīn typed before an idghām or ikhfāʾ letter (2:197 and the like), and the iqlāb typed at 104:8.

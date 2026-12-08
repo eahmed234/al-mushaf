@@ -95,10 +95,10 @@ Rendering (by eye; sheets in `build/`):
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C and the hamz stratum done in
-   `mushaf_model/` (no waqf of Ḥamzah yet). `tools/model_parity.py`: 36 words differ from the old engine, each a
-   place its detectors misread a farsh text; no hamz word differs. Eisa, 2026-12-07: finish the rewrite and move
-   the engine over (no thaw for the old engine's faults); push when that is done. Next: idghām, imālah, rāʾ, lām.
+2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8): spikes A-C, hamz, idghām (with the ḍabṭ
+   of the nūn sākinah), ha_mim_jam and ya_zaida done in `mushaf_model/`. `tools/model_parity.py`: 40 words differ,
+   each a madd its detectors miss in a farsh text. Eisa, 2026-12-07: finish the rewrite and move
+   the engine over (no thaw for the old engine's faults); push when that is done. Next: imālah, rāʾ, lām.
    The engine gaps (`build/engine_gaps.md`: idghām ṣaghīr across words, tarqīq, taghlīẓ, …) need a thaw each
    today, or wait for the rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
