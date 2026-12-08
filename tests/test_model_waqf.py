@@ -203,12 +203,14 @@ class Forms(unittest.TestCase):
 
     def test_within_one_madhhab(self):
         """هؤلاء for Ḥamzah: 15 on the qiyās and 4 on the rasm, 19 (muradi 225); the mixed product 25 (muradi 226); Hishām
-        5 (muradi 225)."""
+        5 (muradi 225). The rasm's 4 read the first hamzah as its wāw, a medial hamzah after an alif: option
+        rasm_letter (wafi 119; 2026-12-08), so 15 by default."""
         w = stopped("2:31:12", "khalaf_an_hamzah")
-        self.assertEqual(Q.count(w, "all"), 19)
-        self.assertEqual(Q.count(w, "all", mixed=True), 25)
+        self.assertEqual(Q.count(w, "all"), 15)
+        self.assertEqual(Q.count(w, "all", rasm_letter=True), 19)
+        self.assertEqual(Q.count(w, "all", mixed=True, rasm_letter=True), 25)
         self.assertEqual(Q.count(stopped("2:31:12", "hisham"), "final"), 5)
-        for r in Q.forms(w, "all"):
+        for r in Q.forms(w, "all", rasm_letter=True):
             for ds in r.derivations:
                 self.assertFalse({d.madhhab for d in ds} >= {"q", "r"}, ds)
 
@@ -265,15 +267,19 @@ MASAIL = [
     (18, 203, "2:178:20", "khalaf_an_hamzah", {}, 6, 6, 6, "marfūʿ: naql and idghām × three modes"),
     (18, 204, "2:20:24", "khalaf_an_hamzah", {}, 4, 4, 4, "majrūr"),
     (19, 204, "2:22:11", "khalaf_an_hamzah", {}, 2, 2, 2, "tas-hīl with madd or qaṣr (forms listed)"),
-    (21, 206, "4:23:37", "khalaf_an_hamzah", {}, 12, 12, 12, "tas-hīl or the rasm yāʾ × two lengths × three modes"),
-    (23, 209, "5:18:7", "khalaf_an_hamzah", {}, 24, 24, 24, "2 × 4 × three modes on the hāʾ"),
+    (21, 206, "4:23:37", "khalaf_an_hamzah", {"rasm_letter": True}, 12, 6, 12,
+     "tas-hīl or the rasm yāʾ × two lengths × three modes; the rasm yāʾ an option since 2026-12-08 (wafi 119)"),
+    (23, 209, "5:18:7", "khalaf_an_hamzah", {"rasm_letter": True}, 24, 12, 24,
+     "2 × 4 × three modes on the hāʾ; the rasm wāw of the second an option (wafi 119)"),
     (26, 223, "5:29:12", "khalaf_an_hamzah", {}, 13, 13, 13, "his poem: three lengths"),
     (26, 222, "5:29:12", "khalaf_an_hamzah", {"extra_length": True}, 15, 13, 15, "four lengths"),
     (27, 224, "10:15:24", "khalaf_an_hamzah", {}, 10, 10, 10, ""),
     (27, 224, "10:15:24", "khalaf_an_hamzah", {"extra_length": True}, 11, 10, 11, ""),
     (27, 224, "20:130:14", "khalaf_an_hamzah", {}, 10, 10, 10, "30 × w 3 (naql, sakt, neither on the first hamzah)"),
-    (28, 225, "2:31:12", "khalaf_an_hamzah", {}, 19, 19, 19, "within one madhhab: 15 + 4"),
-    (28, 226, "2:31:12", "khalaf_an_hamzah", {"mixed": True}, 25, 19, 25, "the mixed product: 5 × 5"),
+    (28, 225, "2:31:12", "khalaf_an_hamzah", {"rasm_letter": True}, 19, 15, 19,
+     "within one madhhab: 15 + 4, the 4 on the rasm wāw of the first hamzah (an option: wafi 119)"),
+    (28, 226, "2:31:12", "khalaf_an_hamzah", {"mixed": True, "rasm_letter": True}, 25, 15, 25,
+     "the mixed product: 5 × 5"),
     (28, 225, "2:31:12", "hisham", {}, 5, 5, 5, "ḥadhf merges"),
     # the twelve the model lacked before 2026-12-08 (docs/usul-model.md, "Waqf of Ḥamzah", the masāʾil)
     (1, 185, "19:74:9", "khalaf_an_hamzah", {}, 3, 3, 3, "ibdāl; idghām after it; the rasm's ḥadhf: all from the qaṣīd"),
@@ -285,10 +291,10 @@ MASAIL = [
     (14, 199, "24:35:28", "khalaf_an_hamzah", {}, 8, 8, 8, "the same, of the yāʾ"),
     (20, 205, "4:142:13", "khalaf_an_hamzah", {"next_letter_image": True}, 12, 6, 12,
      "tas-hīl, or the wāw as the hamzah's image, × the alif's two lengths × the three of the stop"),
-    (22, 208, "8:34:15", "khalaf_an_hamzah", {}, 20, 12, 12, "60 × w 3; the view that the hamzah has no image (ḥadhf, "
-                                                             "three lengths with iskān and ishmām, two with rawm: 8) "
-                                                             "is not derived: muradi 209 refuses it in 5:18's word, the "
-                                                             "same class, so it is the word's rasm, not the class's"),
+    (22, 208, "8:34:15", "khalaf_an_hamzah", {"rasm_letter": True}, 20, 6, 12,
+     "60 × w 3; the rasm wāw an option (wafi 119); the view that the hamzah has no image (ḥadhf, three lengths with "
+     "iskān and ishmām, two with rawm: 8) is not derived: muradi 209 refuses it in 5:18's word, the same class, so it "
+     "is the word's rasm, not the class's"),
     (24, 218, "26:61:2", "khalaf_an_hamzah", {}, 5, 5, 5, "tas-hīl with madd or qaṣr (the alif restored); the alif's "
                                                           "three lengths (the rasm)"),
     (24, 217, "26:61:2", "hisham", {}, 4, 4, 4, "taḥqīq (medial on the qiyās); the alif's three lengths (the rasm)"),
@@ -322,10 +328,11 @@ class Masail(unittest.TestCase):
         self.assertEqual(with_options == book, (slot, rawi) not in DIFFER, (n, page, book, note))
 
     def test_most_agree(self):
-        """Of 33 entries, 30 reach the book's count with their page's options, 23 with none."""
+        """Of 33 entries, 30 reach the book's count with their page's options, 20 with none (23 before the rasm letter
+        after an alif became an option, 2026-12-08)."""
         self.assertEqual(len(self.MASAIL), 33)
         self.assertEqual(sum(c[5] == c[7] for c in self.MASAIL), 30)
-        self.assertEqual(sum(c[5] == c[6] for c in self.MASAIL), 23)
+        self.assertEqual(sum(c[5] == c[6] for c in self.MASAIL), 20)
 
 
 # --- the derivations added from the masāʾil, each as a class -------------------------------------------------------------
@@ -349,6 +356,8 @@ ADDED = [
     ("tas-hīl toward the letter of the vowel before", "akhfash_tashil", "2:14:16", "khalaf_an_hamzah"),
     ("taḥqīq after the hamzah of istifhām", None, "3:15:2", "khalaf_an_hamzah"),
     ("the rasm letter of a medial hamzah after a vowel", "rasm_letter", "3:15:2", "khalaf_an_hamzah"),
+    ("the rasm letter of a medial hamzah after an alif", "rasm_letter", "4:23:37", "khalaf_an_hamzah"),
+    ("the rasm letter of a medial hamzah after an alif", "rasm_letter", "5:18:7", "khalaf_an_hamzah"),
 ]
 
 

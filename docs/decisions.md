@@ -248,6 +248,11 @@ Places (Eisa):
   `usul_tables.py`, `api.py`, `cases.py`), `pipeline/anchor.py` PINS, and two farsh edits (40:26:14, 49:14:20).
   Settled under the precedent «al-Budūr confirms the books»: the idkhāl of Qālūn and Abū ʿAmr in أأعجمي 41:44
   (wafi 89, budur 284), the question of the batch's list.
+- **The rasm letter of a medial hamzah after an alif is an option, off by default** (Eisa, 2026-12-08): in the waqf of
+  Ḥamzah, a medial hamzah after an alif written on a wāw or yāʾ read as that letter (muradi 206, 208, 225) goes behind
+  `rasm_letter` in `mushaf_model/waqf.py`, with the same letter after a vowel (al-Jaʿbarī's rule, muradi 125). wafi 119
+  follows the rasm only in transmitted words and names words of this class as not read so; the transmitted ones it
+  lists (wafi 119-120) are final hamzahs, which keep their rasm forms by default (`rasm_waw`, `rasm_ya`).
 
 ## Rendering
 

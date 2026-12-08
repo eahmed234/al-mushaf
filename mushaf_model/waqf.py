@@ -77,9 +77,10 @@ OPTIONS = {
                          "other of two rasm hypotheses (muradi 205, 231); wafi 119 and 121 give no such rasm form",
     "hadhf_kasr": "the ḥadhf of a ḍamm hamzah after a kasrah keeping the kasrah, which leaves no madd letter for the "
                   "madd of the stop: the qaṣīd calls it fallen (wafi 121; muradi 231)",
-    "rasm_letter": "the rasm letter of a medial hamzah after a vowel, written on a wāw or yāʾ that no other derivation "
-                   "gives (al-Jaʿbarī's rule, the rasm wherever it can be read: muradi 125; muradi 232): wafi 119 takes "
-                   "the rasm only in the words the transmission names",
+    "rasm_letter": "the rasm letter of a medial hamzah after a vowel or an alif, written on a wāw or yāʾ that no other "
+                   "derivation gives (al-Jaʿbarī's rule, the rasm wherever it can be read: muradi 125; after a vowel "
+                   "muradi 232, after an alif 206, 208, 225): wafi 119 takes the rasm only in the words the "
+                   "transmission names, and names words after an alif as not read so",
     "akhfash_tashil": "tas-hīl of a ḍamm hamzah after a kasrah toward the yāʾ, of a kasr hamzah after a ḍammah toward "
                       "the wāw: the qaṣīd calls the report muʿḍal and no imām took it (wafi 120-121; muradi 188, 230, "
                       "232)",
@@ -447,14 +448,16 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         return _settle(out)
     if hz.before == "alif":
         # medial after an alif: tas-hīl with madd or qaṣr (wafi 114; muradi 204-205); the rasm letter where the hamzah
-        # is written on a wāw or yāʾ (muradi 206, 208, 225)
+        # is written on a wāw or yāʾ (muradi 206, 208, 225), behind option rasm_letter: wafi 119 names words of this
+        # class as not read with the rasm letter (decisions.md, 2026-12-08)
         pa, pq = _with_madd(p), _no_madd(p)
         d("tashil", "q", None, "madd", [pa, _tashil(alif_seat)] + add, old="tashil_madd", cite="wafi 114; muradi 205")
         d("tashil", "q", None, "qasr", [pq, _tashil(alif_seat)] + add, old="tashil_qasr", cite="wafi 114; muradi 205")
-        if hz.seat in ("و", "ي") and not hz.tanwin_fath:
+        if hz.seat in ("و", "ي") and not hz.tanwin_fath and "rasm_letter" in on:
             for ln in ("madd", "qasr"):
                 d("ibdal", "r", None, ln, [pa if ln == "madd" else pq, _letter(hz.seat, hv)], letter=hz.seat,
-                  new="the rasm letter of a medial hamzah after an alif: muradi 206, 208, 225", cite="muradi 206")
+                  new="the rasm letter of a medial hamzah after an alif: muradi 206, 208, 225 (option rasm_letter)",
+                  cite="muradi 206, 208, 225")
         if waw_image:
             for ln in ("madd", "qasr"):
                 d("ibdal", "r", None, ln, [pa if ln == "madd" else pq, _letter("و", DAMMA)], letter="و",
