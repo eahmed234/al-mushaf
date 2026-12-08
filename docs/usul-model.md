@@ -391,3 +391,51 @@ What it changes above:
 - **§5.7:** fourteen farsh texts lack the spine's sign and none carries another, so texts are validated
   against the sign set, never read for signs.
 - **§5.6:** the writer cannot yet draw a vowel on an attached small letter.
+
+### Hamz stratum, done 2026-12-07
+
+`mushaf_model/hamz.py`: strata (b) inside a word, then (b2) across words, both before madd (e). Ported: ibdāl of a
+sākin hamzah, naql (the article, across words, the listed ones), two hamzahs in a word (with the listed and the
+article-after-istifhām cases), two hamzahs across words (agreeing and differing), the single hamzah's listed changes,
+the fāʾ after a ḍammah, ḥadhf of the ḍammah, sakt of the openings; sakt_al and sakt_mafsul write nothing, so their
+rules find sites only. Left out: the waqf of Ḥamzah (§6). The tests are `tests/test_model_hamz.py`.
+
+- **Ḥafṣ:** still all 77,430 spine words; the round trip has 0 failures.
+- **Default choices:** 1,525,943 words compared (was 1,514,969); 22,643 skipped (was 33,617), none for a hamz
+  family. 1,522,406 equal, 580 order, 2,918 sign-only, 3 old-engine faults, 36 plain differences. The 36 are
+  spike C's farsh-madd words (2:236:9, 2:237:6, 4:135:29, 10:11:8, 17:23:10, 33:49:12, 37:102:17, 16:66:7,
+  23:21:7). No hamz word differs.
+- **Non-default sample:** 39,572 compared, 0 plain differences. There are 24 old-engine faults: 18 cross-reads of
+  spike B's kind, and 6 under a new heading, `fault:naql_wasl`. At Warsh's 6:143:10 and 10:59:14, with tas-hīl
+  of the article's hamzat al-waṣl, the old naql_word writes the waṣl as its ibdāl alif whatever the wajh. The
+  page gives both wujūh to every reader (wafi 87).
+
+Each old special case below now follows from the order of the strata, not from code that names it:
+
+- A ṣilah letter before a hamzah blocks naql and sakt. The old transform checked the word before for a small
+  wāw or yāʾ. Here the ṣilah stratum has already run, so no sākin is left. About 8,800 naql and sakt sites
+  are "old only after silah_mim" over the twenty ruwāt: the old detector found them, its transform did nothing.
+  The reverse, where a listed sukūn ends the word (3:75, Ḥamzah's ruwāt and others), gives a few "new only" sites.
+- Isqāṭ of the first of two hamzahs leaves a munfaṣil, not a muttaṣil (wafi 92). The madd stratum sees the
+  word as it is now; about 140 sites over the twenty ruwāt move from muttaṣil to munfaṣil.
+- After naql, qaṣr of the badal drops the glyph of أٓ (tag `naql_madd`). The old transform read the badal's
+  choice inside the naql.
+- The ḥarakah naql gives is ʿāriḍ, so the madd lāzim before it stays (ءَآلَٰنَ). The sākin is tagged
+  `naql_vowel`.
+- Two hamzahs in a word are handled before naql across words, as the old "consumed" path did. The
+  hamzatayn_kal ibdāl of the second hamzah removes the badal (the old `_live`). The alif from an ibdāl is not
+  a badal (`from_hamzah`).
+
+Found on the way:
+
+- al-Sūsī's أرجئه (7:111:2, 26:36:2) is taḥqīq (wafi 100). The listed entry of `ibdal_sakin` has no places, and
+  its word has a hamzah the spine word lacks. The adapter matches it with the hamzah left out (`unanchored`); a
+  step-3 selector should carry this.
+- The old badal detector over-reaches at 6:54:18 (a tanwīn's alif) and 60:4:14 (the madd between two hamzahs).
+  The old ibdal_sakin detector misses 35:43:5 for Ḥamzah's ruwāt. The new rules find muttaṣil sites on kashida hamzahs,
+  as in spike B. These are site differences only; no text changes.
+- For Ḥamzah's two ruwāt and Hishām, the waqf chapter's categories come from §6's tables. The adapter answers
+  them with the chapter's first wajh, and the parity leaves those sites out of the comparison.
+
+Left for later: hamz_waqf (§6); madd_lazim_haraka; the badal after a hamzah eased by hamzatayn_listed (42 sites
+"old only", no text change, since the badal is not drawn).

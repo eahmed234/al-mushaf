@@ -1,5 +1,5 @@
-"""Parameters per rāwī, for the spike only (docs/usul-model.md §8 step 1): asks the old engine's tables which value a
-rāwī has at a site and hands it to the rule as a parameter. Throwaway: the statements layer (§5.4) replaces it.
+"""Parameters per rāwī, for the spike and the ported strata (docs/usul-model.md §8 steps 1-2): asks the old engine's
+tables which value a rāwī has at a site and hands it to the rule as a parameter. Throwaway: the statements layer (§5.4) replaces it.
 
     p = Params(m, rawi, slots, prepared, choice)
     p(key, word index)       the value: the old engine's own choice where it has an occurrence of that category at that
@@ -25,6 +25,41 @@ def place_key(key: str, slot: str) -> str:
     return key
 
 
+_HAMZAH = "\u0621\u0623\u0625\u0624\u0626\u0654\u0655"
+
+
+def _no_hamzah(word: str) -> str:
+    from mushaf_data.usul import _plain
+    import re
+    return _plain(re.sub("[\u0621\u0624\u0626\u0654\u0655]", "", word))
+
+
+# the tables whose hamzah another rule may write where Ḥafṣ has none (the ṣilah of أرجه writes أرجئه's sākin hamzah)
+UNANCHORED_TABLES = ("ibdal_sakin",)
+
+
+def unanchored(rawi: str, key: str, slot: str) -> list[str] | None:
+    """A listed entry's wujūh for the rāwī at a word the entry names but could not be anchored at, because Ḥafṣ's word
+    there has no hamzah (the rāwī's hamzah comes from another rule: أرجئه, whose hamzah the ṣilah of the listed hāʾ writes;
+    ibdal_sakin's entry, wafi 100, names it but has no place for it). Matched by the entry's own `words`, the hamzah
+    left out, against the spine word; only where the entry's word has a hamzah the spine word lacks. A place selector of the statements
+    layer; here the adapter's."""
+    import re
+    from mushaf_data.spine import words
+    from mushaf_data.usul import WUJUH
+    t = usul_tables.where().get(key, (None,))[0]
+    w = words().get(slot, "")
+    if t not in UNANCHORED_TABLES or not w:
+        return None
+    plain, n = _no_hamzah(w), len(re.findall(f"[{_HAMZAH}]", w))
+    for e in usul_tables.tables()[t].get("listed") or []:
+        vals = [v for v in ((e.get("ruwat") or {}).get(rawi) or []) if v in WUJUH.get(key, [])]
+        if vals and any(_no_hamzah(str(x)) == plain and len(re.findall(f"[{_HAMZAH}]", str(x))) > n
+                        for x in e.get("words") or []):
+            return vals
+    return None
+
+
 class Params:
     def __init__(self, m, rawi: str, slots: list[str], occs=(), ch: dict | None = None, choice: dict | None = None):
         self.m, self.rawi, self.slots = m, rawi, slots
@@ -48,7 +83,13 @@ class Params:
             return ws[0], f"table {t} case {k}"
         if (slot, key) in self.at and self.at[slot, key] is not None:
             return self.at[slot, key], "occurrence"
-        ws = list(self.m._wujuh(self.rawi, key, slot))
+        from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
+        from mushaf_data.usul import WUJUH
+        if key in WAQF_HAMZ_CATS and self.rawi in WAQF_RAWI:
+            # the waqf chapter's ruwāt read the stop word's hamzah by mushaf_data.waqf (docs/usul-model.md §6), not by
+            # the waṣl rule: the old engine drops these occurrences (Mushaf._occs), so the rule leaves the word
+            return WUJUH[key][0], "waqf chapter"
+        ws = unanchored(self.rawi, key, slot) or list(self.m._wujuh(self.rawi, key, slot))
         for k in (f"{key}@{slot}", key):
             if self.choice.get(k) in ws:
                 return self.choice[k], "choice"

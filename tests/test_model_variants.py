@@ -245,6 +245,11 @@ class FarshParity(unittest.TestCase):
                 self.assertEqual(self._st(rawi, ref)[slot][0], want)
         st = self._st("hisham", "99:8", tamper=tamper({"silah_ha_listed"}, "damm_qasr"))
         self.assertEqual(st["99:8:6"][0], "differ")
+        # naql_word before an eased hamzat al-waṣl (wafi 87: tas-hīl for every reader); a wrong wajh is a difference
+        ch = {"hamzatayn_wasl": "wasl_tashil", "madd_arid": "qasr"}
+        self.assertEqual(self._st("warsh", "6:143", choice=ch)["6:143:10"][0], "fault:naql_wasl")
+        st = self._st("warsh", "6:143", choice=ch, tamper=tamper({"hamzatayn_wasl"}, "wasl_ibdal_qasr"))
+        self.assertEqual(st["6:143:10"][0], "differ")
 
 
 if __name__ == "__main__":

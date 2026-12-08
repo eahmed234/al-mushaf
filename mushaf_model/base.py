@@ -1,5 +1,6 @@
 """Base words (docs/usul-model.md §5.1): each spine word's segments with Ḥafṣ's uṣūl un-applied for the three families
-of the spike (yāʾ al-iḍāfah, ṣilah, madd), and the tags the rules need.
+of the spike (yāʾ al-iḍāfah, ṣilah, madd), and the tags the rules need (the hamz stratum's too: his hamzahs are already
+the base, so nothing of it is un-applied).
 
 Un-applied:
 
@@ -13,7 +14,7 @@ No boundary sign: the pause signs, the sajdah sign and its overline are a sign s
 given the set.
 
 Everything else of Ḥafṣ's text stays as the spine writes it (his imālah of 11:41, his tas-hīl, his sakt, his idghām and
-ikhfāʾ marks): those are rule families outside the spike, and the round trip of `tools/model_parity.py` proves the base
+ikhfāʾ marks): those are rule families not un-applied, and the round trip of `tools/model_parity.py` proves the base
 plus his values gives the spine back.
 
 A tag is a fact about a letter, never about a rāwī (`TAGS` says where each comes from). Where the old engine knows a
@@ -48,6 +49,20 @@ TAGS = {
                     "usul_tables._badal_listed_places from data/usul/badal.yaml): the word's hamzah",
     "madd_harfi": "a letter of a sūrah's opening letters whose name the spine draws with a madd sign (the old engine's "
                   "sakt_huruf words: an āyah's first word with no vowel); the madd of the letter's name",
+    # the hamz stratum (rules in hamz.py)
+    "fawatih": "every letter of a sūrah's opening letters (the same words as madd_harfi: the sakt of the letters)",
+    "hamz_ayn": "the word's first sākin hamzah (not the first letter) is its ʿayn (mushaf_data.cases.case_for, the "
+                "ibdal_sakin table's case 1: بِئۡسَ)",
+    "hamz_lam": "the word's first sākin hamzah is its lām (case_for, the table's case 2: جِئۡتَ); neither tag: its fāʾ, case 0",
+    "fa_damm": "a maftūḥah hamzah on a wāw that is the word's fāʾ after a ḍammah (mushaf_data.usul._fa_hamzah_after_damm: "
+               "يُؤَاخِذُ; hamz_mufrad's case 0)",
+    "wasl_istifham": "the article's hamzat al-waṣl after the istifhām's hamzah, written as the alif with the madd sign "
+                     "(ءَآلذَّكَرَيۡنِ; the old detector's pattern, mushaf_data.usul._find_hamzatayn_wasl): the alif",
+    "hamz_mufrad_listed": "the first letter of a word of hamz_mufrad's listed entries (usul_tables._hamz_mufrad_places)",
+    "hamzatayn_listed": "the first letter of a word the hamzatayn table lists where Ḥafṣ reads one hamzah "
+                        "(usul_tables._hamzatayn_listed_places: ءَامَنتُم)",
+    "naql_listed": "the first letter of a word of the naql table's one-word entries (usul_tables._naql_listed_places: ردءا)",
+    "hadhf_listed": "the first letter of a word of hadhf_damm's listed entries (usul_tables._hadhf_damm_places)",
 }
 
 
@@ -123,12 +138,64 @@ def _mim_jam(w: str, segs: list[Seg]) -> bool:
     return pron and not _HUKM.search(_plain_text(w))
 
 
+@lru_cache(maxsize=1)
+def _listed_hamz() -> dict[str, frozenset]:
+    from mushaf_data import usul_tables as T
+    return {"hamz_mufrad_listed": frozenset(T._hamz_mufrad_places()),
+            "hamzatayn_listed": frozenset(T._hamzatayn_listed_places()),
+            "naql_listed": frozenset(T._naql_listed_places()),
+            "hadhf_listed": frozenset(T._hadhf_damm_places())}
+
+
+def _cluster_start(w: str, segs: list[Seg]) -> list[int]:
+    """For each text cluster of `w` (pause signs out, as the old detectors read it), its first segment's index."""
+    from mushaf_data.text import clusters
+    from mushaf_data.usul import _core
+    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    groups = seg_clusters(segs)
+    if len(groups) != len(cls):
+        raise AssertionError(f"{w!r}: {len(groups)} segment clusters, {len(cls)} text clusters")
+    out, k = [], 0
+    for g in groups:
+        out.append(k)
+        k += len(g)
+    return out
+
+
+def _hamz_tags(slot: str, w: str, segs: list[Seg], fawatih: bool) -> None:
+    """The hamz stratum's tags (TAGS), in place, from the word's text as the old engine's patterns read it."""
+    from mushaf_data.cases import case_for
+    from mushaf_data.text import clusters
+    from mushaf_data.usul import MADDAH, _core, _fa_hamzah_after_damm
+    if fawatih:
+        for i, s in enumerate(segs):
+            segs[i] = _tag(s, "fawatih")
+    j = next((j for j in range(1, len(segs)) if segs[j].hamzah is not None and segs[j].sukun), None)
+    if j is not None:
+        k = case_for("ibdal_sakin", w, -1)
+        if k in (1, 2):
+            segs[j] = _tag(segs[j], "hamz_ayn" if k == 1 else "hamz_lam")
+    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    start = None
+    k = _fa_hamzah_after_damm(cls)
+    if k is not None:
+        start = _cluster_start(w, segs)
+        segs[start[k]] = _tag(segs[start[k]], "fa_damm")
+    if len(cls) > 2 and cls[0][0] == "ء" and cls[1][0] == "ا" and MADDAH in cls[1] and cls[2][0] == "ل":
+        start = start or _cluster_start(w, segs)
+        segs[start[1]] = _tag(segs[start[1]], "wasl_istifham")
+    for tag, places in _listed_hamz().items():
+        if slot in places and segs:
+            segs[0] = _tag(segs[0], tag)
+
+
 def make(slot: str, w: str) -> Word:
     """The base word of a spine word `w` at `slot`."""
     from mushaf_data.usul import ROOT_HA
     word = decode(w)
     segs = list(word)
     fawatih = _is_fawatih(slot, w)
+    _hamz_tags(slot, w, segs, fawatih)
     inner = _inner_munfasil_seg(w, segs)
     if inner is not None:
         segs[inner] = _tag(segs[inner], "inner_munfasil")

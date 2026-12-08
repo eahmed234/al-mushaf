@@ -1,5 +1,6 @@
 """Parity of the new model's rules with the old engine (docs/usul-model.md §8 step 1, second half): base words
-(mushaf_model/base.py), the three families' rules (mushaf_model/rules.py) with each rāwī's values from the old tables
+(mushaf_model/base.py), the rules ported so far (mushaf_model/rules.py: yāʾ al-iḍāfah, ṣilah, madd; hamz.py: the
+hamz stratum without the waqf of Ḥamzah) with each rāwī's values from the old tables
 (mushaf_model/adapter.py), and the writer, against the spine and against `Mushaf.read()`.
 
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
@@ -12,13 +13,13 @@ Parts:
   hafs     base words + Ḥafṣ's values + the writer regenerate the spine, read as one passage (a stop at each sūrah's end).
            Every word that does not come back is listed, with the families its rules touched.
   default  each rāwī, default choices, each sūrah read whole: a word is compared when every rule that changed it in the
-           old engine is of the three families. A farsh word is compared too: its segments are the variant of its
+           old engine is of the ported families (FAMILY_CATS). A farsh word is compared too: its segments are the variant of its
            data/farsh_text group (mushaf_model/variants.py). A word is skipped, by family, when another family changed
            it (the old engine's own `apply` with and without the other families' occurrences differs there), when its
            stop form differs (waqf), when its farsh text has no written text (`farsh_no_text`) or is on
            variants.problems (`variant_data`: a text that needs fixing in data/farsh_edits). A word the new rules could
            not take (a value they do not model) is skipped as `unsupported`.
-  wujuh    the non-default values of the three families' keys: for each rāwī and each key with more than one value, a
+  wujuh    the non-default values of the ported families' keys: for each rāwī and each key with more than one value, a
            sample of āyāt holding it (up to --sample per key, in different sūrahs), every combination of the āyah's keys
            of these families, compared the same way; a combination taḥrīr refuses is read with the first allowed values
            of the other keys, or counted as refused.
@@ -44,11 +45,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mushaf_data.usul import YA_IDAFA  # noqa: E402
 
-# the old engine's categories of the three families (madd_arid and lin_hamz are madd too, drawn by no sign: not ported,
+# the old engine's categories of the ported families (madd_arid and lin_hamz are madd too, drawn by no sign: not ported,
 # and never a reason to skip, since they change no text)
 FAMILY_CATS = {**{c: "yaa" for c in YA_IDAFA},
                **{c: "silah" for c in ("silah_ha", "silah_ha_mutaharrik", "silah_ha_listed", "silah_mim", "silah_mim_hamza")},
-               **{c: "madd" for c in ("munfasil", "muttasil", "badal", "madd_lazim_haraka", "madd_arid", "lin_hamz")}}
+               **{c: "madd" for c in ("munfasil", "muttasil", "badal", "madd_lazim_haraka", "madd_arid", "lin_hamz")},
+               # the hamz stratum (mushaf_model/hamz.py); not the stop forms of the waqf chapter (hamz_waqf_*, §6)
+               **{c: "hamz" for c in ("ibdal_sakin", "ibdal_sakin_ayn", "ibdal_sakin_lam", "ibdal_sakin_waqf", "naql",
+                                      "naql_word", "naql_listed", "hamzatayn", "hamzatayn_maksurah", "hamzatayn_madmumah",
+                                      "hamzatayn_waqf", "hamzatayn_listed", "hamzatayn_wasl", "hamz_mufrad_fa_damm",
+                                      "hamz_mufrad_listed", "hadhf_damm", "sakt_huruf", "sakt_al", "sakt_mafsul",
+                                      "hamzatayn_kal_fath", "hamzatayn_kal_kasr",
+                                      *(f"hamzatayn_kal_d{k}" for k in range(1, 6)))}}
 BOUNDARY = re.compile("[ۖ-ۛۤ۩]")
 COMPARED = ("equal", "order", "boundary", "differ")   # (and the FAULTS headings, counted as compared)
 
@@ -57,7 +65,7 @@ def family_of(cat: str) -> str:
     """A label for an old category's family (for the skip counts)."""
     if cat in FAMILY_CATS:
         return FAMILY_CATS[cat]
-    for pre, fam in (("imala", "imala"), ("naql", "naql"), ("idgham", "idgham"), ("hamzatayn", "hamzatayn"),
+    for pre, fam in (("hamz_waqf", "hamz_waqf"), ("imala", "imala"), ("naql", "naql"), ("idgham", "idgham"), ("hamzatayn", "hamzatayn"),
                      ("hamz_", "hamz"), ("ibdal", "ibdal_sakin"), ("sakt", "sakt"), ("ha_jam", "ha_mim_jam"),
                      ("mim_jam", "ha_mim_jam"), ("iltiqa", "iltiqa_sakinayn"), ("ya_zaida", "ya_zaida"),
                      ("hadhf", "hamz"), ("tarqiq", "ra_lam"), ("taghliz", "ra_lam")):
@@ -87,9 +95,18 @@ def status(old: str, new: str) -> str:
 
 # --- one reading ----------------------------------------------------------------------------------------------------
 
-# the rules whose sites are compared with the old engine's occurrences (badal is never drawn, so its text cannot
-# show a missed site; muttaṣil and munfaṣil are drawn, and their sites are compared as well)
-SITE_RULES = {"badal": "badal", "muttasil": "muttasil", "munfasil": "munfasil"}
+# the rules whose sites are compared with the old engine's occurrences, rule → the old categories (badal is never
+# drawn, so its text cannot show a missed site; the others are drawn for some ruwāt only, so a site the rule misses
+# would show in the text of those ruwāt alone). A rule's site counts on the word whose parameter it asks (Site.ask).
+SITE_RULES = {"badal": ("badal",), "muttasil": ("muttasil",), "munfasil": ("munfasil",),
+              "ibdal_sakin": ("ibdal_sakin", "ibdal_sakin_ayn", "ibdal_sakin_lam", "ibdal_sakin_waqf"),
+              "naql": ("naql",), "naql_word": ("naql_word",), "naql_listed": ("naql_listed",),
+              "hamzatayn": ("hamzatayn", "hamzatayn_maksurah", "hamzatayn_madmumah", "hamzatayn_waqf"),
+              "hamzatayn_listed": ("hamzatayn_listed",), "hamzatayn_wasl": ("hamzatayn_wasl",),
+              "hamzatayn_kal": ("hamzatayn_kal_fath", "hamzatayn_kal_kasr", *(f"hamzatayn_kal_d{k}" for k in range(1, 6))),
+              "fa_damm": ("hamz_mufrad_fa_damm",), "hamz_mufrad_listed": ("hamz_mufrad_listed",),
+              "hadhf_damm": ("hadhf_damm",), "sakt_huruf": ("sakt_huruf",), "sakt_al": ("sakt_al",),
+              "sakt_mafsul": ("sakt_mafsul",)}
 
 
 def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sites: list | None = None):
@@ -146,8 +163,10 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     at = {x: i for i, x in enumerate(slots)}
     # (a munfaṣil on a ṣilah letter or a yāʾ al-iḍāfah the earlier stratum left is where the old engine read another
     # rule's choice instead of having an occurrence: not compared)
-    new_sites = {(h.word, h.rule) for h in hits
-                 if not (h.rule == "munfasil" and h.seg < len(pw[h.word]) and pw[h.word][h.seg].tags & {"silah", "ya_idafa"})}
+    from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
+    new_sites = {(h.word + h.ask, h.rule) for h in hits
+                 if not (h.rule == "munfasil" and h.seg < len(pw[h.word]) and pw[h.word][h.seg].tags & {"silah", "ya_idafa"})
+                 and not (rawi in WAQF_RAWI and h.key in WAQF_HAMZ_CATS)}   # (the waqf chapter's: §6, dropped by the old)
     cross = {h.word for h in hits if h.rule == "munfasil" and h.seg < len(pw[h.word])
              and pw[h.word][h.seg].tags & {"silah", "ya_idafa"}}
     out = []
@@ -179,14 +198,23 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
                          lambda: _read_on(m, rawi, s, choice), new, asked) or st_
         out.append((s, st_, by_word.get(s, []), w.text, new))
         if sites is not None:
-            for rule, cat in SITE_RULES.items():
-                a = cat in by_word.get(s, [])
+            for rule, cats in SITE_RULES.items():
+                a = any(c in cats for c in by_word.get(s, []))
                 if rule == "munfasil" and at[s] in cross:
                     continue
                 b = (at[s], rule) in new_sites
                 if a != b:
-                    sites.append((s, rule, "old only" if a else "new only"))
+                    sites.append((s, rule, ("old only" if a else "new only") + _moved(at[s], hits, pw)))
     return out
+
+
+def _moved(i: int, hits, pw) -> str:
+    """Why a site is in one engine only, where the new passage shows it: an earlier rule of the new model touched the
+    word or the end of the word before (a ṣilah letter written before the hamzah, a hamzah dropped or eased), so the
+    rule read the segments it left (the old detectors read Ḥafṣ's text). '' where nothing earlier touched it."""
+    near = sorted({h.rule for h in hits if h.touched and h.rule not in ("muttasil", "munfasil", "lazim", "badal")
+                   and any(w == i or (w == i - 1 and j >= len(pw[w]) - 2) for w, j in h.touched)})
+    return f" after {'+'.join(near)}" if near else ""
 
 
 # the old engine's faults of docs/usul-model.md §8 (spike B), counted under their own headings instead of matched, and
@@ -195,8 +223,12 @@ FAULTS = {
     "fault:span_end": "a listed rule not applied to the last word of the span the old engine reads (99:8:6)",
     "fault:farsh_munfasil": "a munfaṣil the next word's farsh text creates, which the old detector (it needs Ḥafṣ's madd "
                             "sign) does not see (57:13:6)",
-    "fault:cross_read": "the madd sign of a ṣilah letter before a hamzah drawn from another rule's choice (munfaṣil read "
-                        "inside the ṣilah transform; None where the āyah has no munfaṣil)",
+    "fault:cross_read": "the madd sign of a ṣilah letter before a hamzah, or of the madd before a first hamzah dropped "
+                        "(isqāṭ), drawn from another rule's choice (munfaṣil read inside the ṣilah or the hamzatayn "
+                        "transform; None where the āyah has no munfaṣil)",
+    "fault:naql_wasl": "the article's hamzat al-waṣl after the istifhām written as its ibdāl alif whatever the chosen "
+                       "hamzatayn_wasl wajh, where naql_word dropped the istifhām's hamzah (6:143:10; wafi 87 gives both "
+                       "wujūh to every reader)",
     "data:next_word": "the next word's text is on variants.problems, so the rule reads a guess-free neighbour it cannot "
                       "have (31:13:6 before 31:13:7)",
 }
@@ -240,10 +272,16 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
     if slot == old_words[-1].slot and any(h.rule == "silah_listed" for h in mine) and read_on is not None \
             and read_on() == new_text:
         return "fault:span_end"
+    cats = by_word.get(slot, [])
+    if "naql_word" in cats and "hamzatayn_wasl" in cats and ch.get("hamzatayn_wasl") == "wasl_tashil" \
+            and len(a) == len(b) + 1 and a[1].small == "alif" and b[0] == a[0].but(hamzah="above", tashil=True) and a[2:] == b[1:]:
+        # (the old naql_word wrote ءَآل as an alif with a dagger alif and hamzatayn_wasl, after it, found no seat)
+        return "fault:naql_wasl"
     munf = [h for h in hits if h.word == i and h.rule == "munfasil"]
-    if only_madd and all("silah" in pw[i][j].tags for j in diff) and "munfasil" not in ch and munf \
+    if only_madd and "munfasil" not in ch and munf \
             and all(h.value == "qasr" and (asked or {}).get((slot, "munfasil")) == "qasr" for h in munf):
-        # (the rāwī's own munfaṣil is qaṣr, the new rule applied it; the old transform read None as «not qaṣr»)
+        # (the rāwī's own munfaṣil is qaṣr, the new rule applied it; the old transform read None as «not qaṣr»: on a
+        # ṣilah letter, or on the madd before a first hamzah it dropped)
         return "fault:cross_read"
     if only_madd and any(h.rule == "munfasil" for h in mine) and "munfasil" not in by_word.get(slot, []) and nxt \
             and next((w for w in old_words if w.slot == nxt)).source == "farsh_text" and nxt in spine() \
@@ -420,11 +458,14 @@ def main(argv=None) -> int:
                     for st in ("differ", *FAULTS, "boundary", "skip:unsupported"):
                         for slot, old, new, d in r["ex"].get(st, [])[:a.show]:
                             print(f"  {st.upper()} {rawi} {slot} old {old} new {new}  {d}")
-                print("\nSites (badal, muttasil, munfasil) where one engine has the rule on a compared word and the other "
-                      "does not (not counted as differences: badal is never drawn; the others' text is compared above):")
+                print("\nSites (SITE_RULES) where one engine has the rule on a compared word and the other does not (not "
+                      "counted as differences: the text is compared above; «after R»: an earlier rule R of the new model "
+                      "changed the word or the end of the word before, and the rule read what it left):")
                 for rawi, r in res.items():
                     c = Counter((x[1], x[2]) for x in r["sites"])
-                    print(f"  {rawi:18} {dict(c) or 0}  " + " ".join(x[0] for x in r["sites"][:a.show]))
+                    print(f"  {rawi:18} {dict(c) or 0}")
+                    for (rule, kind), _ in sorted(c.items()):
+                        print(f"      {rule} {kind}: " + " ".join(x[0] for x in r["sites"] if (x[1], x[2]) == (rule, kind))[:a.show * 9])
         if "wujuh" in parts:
             res = dict(ex.map(_rawi_wujuh, [(x, keys.get(x, {}), a.sample) for x in ruwat]))
             bad += _table(res, "Non-default wujūh of these families (every combination of the sampled āyah's keys):")

@@ -1,4 +1,5 @@
-"""Rules (docs/usul-model.md §5.3) for the three families of the spike, as functions over segments.
+"""Rules (docs/usul-model.md §5.3) as functions over segments: the spike's three families here, the hamz stratum in
+hamz.py.
 
 A rule has two halves: `find(ctx)` says where it applies in one word (its sites, each with the parameter key it needs,
 the old engine's category name so the spike's adapter can answer), and `act(ctx, site, value)` applies one value and
@@ -6,7 +7,8 @@ returns the segments it touched. A rule never sees a rāwī or a place: `run` as
 site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
 a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`).
 
-Strata, in order (§5.3): (a) the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (e) madd, computed from the
+Strata, in order (§5.3): (a) the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (b, b2) the hamzah inside a
+word, then across words (hamz.py); (e) madd, computed from the
 segments the earlier rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a
 hamzah (munfaṣil, the ṣilah letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal).
 The values the old engine draws differently: a madd sign for muttaṣil and lāzim always, for munfaṣil unless qaṣr;
@@ -60,6 +62,18 @@ class Ctx:
     def stop(self) -> bool:
         return self.i in self.passage.stops or self.i + 1 >= len(self.passage.words)
 
+    @property
+    def next_word(self) -> Word | None:
+        """The next word itself (a rule of the hamz stratum across words changes its first letters: naql, two hamzahs)."""
+        ws = self.passage.words
+        return ws[self.i + 1] if self.i + 1 < len(ws) else None
+
+    @property
+    def prv(self) -> Word | None:
+        """The word before (None at the passage's start or after a stop): its last segments are an edge a rule reads."""
+        k = self.i - 1
+        return self.passage.words[k] if k >= 0 and k not in self.passage.stops else None
+
     def set_next(self, seg: Seg) -> None:
         self.passage.words[self.i + 1][0] = seg
 
@@ -68,6 +82,8 @@ class Ctx:
 class Site:
     key: str          # the parameter it needs (the old engine's category, for the adapter)
     seg: int          # the segment it is on
+    ask: int = 0      # the word whose parameter it is, relative to this one (1: the next word's, as for the naql of a
+                      # hamzah opening the next word into this word's last sākin)
 
 
 @dataclass
@@ -80,6 +96,7 @@ class Hit:
     value: str | None
     touched: list      # [(word index, segment index)]
     error: str | None = None
+    ask: int = 0       # Site.ask: the value was the word `word + ask`'s
 
 
 # --- segment facts --------------------------------------------------------------------------------------------------
@@ -88,15 +105,17 @@ def madd_letter(segs: list[Seg], j: int) -> bool:
     """A madd letter: a small alif, wāw, yāʾ or high yāʾ with no vowel; an alif after a fatḥah, a wāw after a ḍammah, a
     yāʾ after a kasrah, with no vowel, sukūn, shadda or hamzah; ى read as alif after a fatḥah (no small alif on it)."""
     s = segs[j]
-    if s.vowel or s.shadda or s.sukun or s.silent or s.hamzah is not None or s.wasl:
+    if s.vowel or s.shadda or s.sukun or s.silent or s.hamzah is not None or s.wasl or "seat" in s.tags:
         return False
+    if s.rasm == "ا" and j + 1 < len(segs) and segs[j + 1].attached and segs[j + 1].hamzah is not None:
+        return False   # the seat of an eased hamzah drawn on it (a small alif with the dot)
     if s.small in ("alif", "waw", "ya", "high_ya"):
         return True
     if s.small or s.tatweel:
         return False
     p = _before(segs, j)
     if p is None:
-        return False
+        return s.rasm == "ا" and "naql_after" in s.tags   # its vowel moved into the word before by naql
     if p.tanwin is not None:
         return False
     if s.rasm == "ا":
@@ -279,7 +298,7 @@ def find_muttasil(ctx: Ctx) -> list[Site]:
     w = ctx.word
     return [Site("muttasil", j) for j in range(len(w) - 1)
             if madd_letter(w, j) and w[j + 1].hamzah is not None and not w[j + 1].sukun
-            and "inner_munfasil" not in w[j].tags]
+            and not w[j].tags & {"inner_munfasil", "idkhal"}]
 
 
 def act_sign(ctx: Ctx, site: Site, v: str) -> list:
@@ -308,7 +327,8 @@ def find_lazim(ctx: Ctx) -> list[Site]:
     w = ctx.word
     out = [Site("madd_lazim_harfi", j) for j, s in enumerate(w) if "madd_harfi" in s.tags]
     out += [Site("madd_lazim", j) for j in range(len(w) - 1)
-            if madd_letter(w, j) and (w[j + 1].shadda or _sakin(w[j + 1])) and w[j + 1].hamzah is None]
+            if madd_letter(w, j) and (w[j + 1].shadda or _sakin(w[j + 1]) or "naql_vowel" in w[j + 1].tags)
+            and w[j + 1].hamzah is None and "short" not in w[j].tags]
     # across words: a madd letter ending the word before a doubled first letter (al-Bazzī's tāʾāt; wafi 79), not where
     # the letter itself merged into it
     j = last_sounding(w)
@@ -322,12 +342,43 @@ def find_lazim(ctx: Ctx) -> list[Site]:
 def find_badal(ctx: Ctx) -> list[Site]:
     """A hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا): the old engine's badal
     (mushaf_data.usul._find_badal), one site per word; and a hamzah tagged `badal_listed`. (A wāw or yāʾ of madd after a hamzah, ءُو ءِي, and a hamzah on a
-    kashida are not its sites: see the spike's report.)"""
+    kashida are not its sites: see the spike's report.) After the hamz stratum, the madd after a hamzah that was moved
+    away (naql): the alif a naql left with the madd glyph (`naql_madd`), or the small alif after the seat a naql left;
+    and after the second of two hamzahs across words made a wāw or yāʾ (`second_changed`: يَالِهَةٗ).
+    Not an alif the hamz stratum made of a second hamzah (`from_hamzah`): that alif is the hamzah itself."""
     w = ctx.word
-    return [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or
-            w[j].hamzah in ("above", "below", "line") and not w[j].tatweel and w[j].rasm in ("ا", None)
+    return [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or "naql_madd" in w[j].tags
+            or (w[j].small == "alif" and j and "seat" in w[j - 1].tags and not w[j - 1].vowel) or
+            (w[j].hamzah in ("above", "below", "line") and w[j].rasm in ("ا", None) or "second_changed" in w[j].tags)
+            and not w[j].tatweel
             and (w[j].madd or (w[j].vowel == "a" and w[j].tanwin is None and j + 1 < len(w) and w[j + 1].rasm == "ا"
-                               and madd_letter(w, j + 1)))][:1]
+                               and "from_hamzah" not in w[j + 1].tags and madd_letter(w, j + 1)
+                               and not _before_sakin(w, j + 1) and not _munfasil_end(ctx, j + 1)))][:1]
+
+
+def _munfasil_end(ctx: Ctx, j: int) -> bool:
+    """The madd letter ends its word before a hamzah, read joined (رَءَآ أَيۡدِيَهُمۡ): the munfaṣil's, not a badal (the old
+    detector saw the munfaṣil's madd sign there and did not take it)."""
+    n = ctx.nxt
+    return j == last_sounding(ctx.word) and not ctx.stop and n is not None and n.hamzah is not None
+
+
+def _before_sakin(w, j: int) -> bool:
+    """The madd letter is before a sākin or a doubled letter (ءَآمِّينَ): the lāzim's, not a badal (the old detector saw
+    Ḥafṣ's madd sign there and did not take it)."""
+    return j + 1 < len(w) and (w[j + 1].shadda or _sakin(w[j + 1])) and w[j + 1].hamzah is None
+
+
+def act_badal(ctx: Ctx, site: Site, v: str) -> list:
+    """A length the muṣḥaf does not draw, but for one shape: the alif a naql left with the madd glyph of أٓ (two alifs
+    written as one), whose glyph goes with qaṣr (the old engine's naql transform, which read the badal's choice)."""
+    w, j = ctx.word, site.seg
+    if v not in ("qasr", "tawassut", "tul"):
+        raise Unsupported(v)
+    if v == "qasr" and "naql_madd" in w[j].tags and w[j].madd:
+        w[j] = w[j].but(madd=False)
+        return [(ctx.i, j)]
+    return []
 
 
 def act_none(ctx: Ctx, site: Site, v: str) -> list:
@@ -335,19 +386,24 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
     return []
 
 
+from .hamz import HAMZ_RULES  # noqa: E402  (hamz.py builds on the definitions above)
+
 RULES = (
     Rule("ya_idafa", "a", find_ya_idafa, act_ya_idafa),
     Rule("silah_listed", "a", find_silah_listed, act_silah_listed),
     Rule("silah_ha", "a", find_silah_ha, act_silah_ha),
     Rule("silah_mim", "a", find_silah_mim, act_silah_mim),
+    *HAMZ_RULES,
     Rule("muttasil", "e", find_muttasil, act_sign),
     Rule("munfasil", "e", find_munfasil, act_sign),
     Rule("lazim", "e", find_lazim, act_sign),
-    Rule("badal", "e", find_badal, act_none),
+    Rule("badal", "e", find_badal, act_badal),
 )
-STRATA = ("a", "e")
+# b: the hamz stratum inside a word; b2: across a word boundary (naql into the word before, two hamzahs of two words),
+# after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it
+STRATA = ("a", "b", "b2", "e")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
-          "munfasil": "madd", "lazim": "madd", "badal": "madd"}
+          "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES}}
 
 
 def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:
@@ -361,10 +417,10 @@ def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> lis
                 if r.stratum != stratum:
                     continue
                 for site in r.find(ctx):
-                    v = params(site.key, i)
+                    v = params(site.key, i + site.ask)
                     try:
                         touched = r.act(ctx, site, v)
-                        hits.append(Hit(i, r.name, site.key, site.seg, v, touched))
+                        hits.append(Hit(i, r.name, site.key, site.seg, v, touched, ask=site.ask))
                     except Unsupported as e:
-                        hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}"))
+                        hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}", ask=site.ask))
     return hits
