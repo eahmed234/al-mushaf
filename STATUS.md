@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 978 OK (73 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
+| Tests | 992 OK (74 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -106,9 +106,10 @@ Rendering (by eye; sheets in `build/`):
    part 1 done 2026-12-09: sites of `madd_arid`, `lin_hamz`, `madd_lazim_haraka` (`--part sites`: 7,491 + 96,771, 0
    differ). Part 2 done 2026-12-09: the model's own passage (`mushaf_model/span.py`: slots, stop, farsh selection;
    `--part passage`: 151,471 spans incl. all 604 pages x 20, 0 differ; every part equal under `--passage model`).
-   Part 3a **paused, uncommitted in the working tree** (`mushaf_model/choices.py`: choices, resolved choice, defaults
-   and ties from the relation; `--part choices` 0 differ as its writer reports): left: the doc's per-reason list,
-   `tools/test.py`, the audit (`build/stage0_3a/PAUSE.md`). Then part 3b (per-word rule records). Taḥrīr binds per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
+   Part 3a done 2026-12-09: the model's own choices (`mushaf_model/choices.py`: keys and values, the resolved
+   choice, defaults and ties from the relation, refusals, stop forms; `--part choices` 0 differ, 77,948 explained,
+   the table in usul-model.md "Stage 0, part 3a" says what each changes in a pack; all parts equal under
+   `--passage model --choices model`). Next: part 3b (per-word rule records). Taḥrīr binds per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
    Found, not fixed (output would change; for the pack diff of stage 2): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);

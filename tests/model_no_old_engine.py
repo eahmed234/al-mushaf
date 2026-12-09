@@ -13,6 +13,12 @@ verdict on the selection with one implication's tuple replaced by one it does no
 with the statements' choice key and values there, and "passage" the span's slots, context word, stop, stop word, group
 read at each farsh word, `farsh:` keys with their values, and the farsh word's text under each non-default value read on
 its own. The test compares the texts, the sites and the passage with the old engine's.
+
+An argument `RAWI:REF@CHOICE` (CHOICE a JSON object) reads the passage from (rāwī, ref, choice) alone with
+mushaf_model/choices.py (docs/usul-model.md, "Stage 0, part 3a"): {"choices": Choices.choices() as key → values,
+"tied": {...}, "selection": the selection read, "waqf": the stop form, "text": {slot: text} (choices.read), "error":
+the ValueError's message where the choice is refused (a value not offered, a stop form the word lacks, taḥrīr), and
+"refused_by": the rows of a taḥrīr refusal}.
 """
 from __future__ import annotations
 
@@ -22,7 +28,7 @@ import sys
 
 MADD_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices")
 
 
 class NoOldEngine(importlib.abc.MetaPathFinder):
@@ -83,6 +89,22 @@ def read(rawi: str, ref: str) -> dict:
     return {"text": text, "refused": refused, "broken": broken, "sites": sites, "passage": passage}
 
 
+def read_choice(rawi: str, ref: str, choice: dict) -> dict:
+    """The passage read from (rāwī, ref, choice) alone (mushaf_model/choices.py)."""
+    from mushaf_model import choices as C
+    c = C.of(rawi, ref, None, choice)
+    out = {"choices": {k: list(v) for k, v in c.choices().items()}, "tied": dict(c.tied), "selection": None,
+           "waqf": None, "text": None, "error": None, "refused_by": []}
+    try:
+        r = c.resolve(choice)
+        out["selection"], out["waqf"] = r.selection, r.waqf
+        out["text"] = dict(C.read(rawi, ref, choice))
+    except ValueError as e:
+        out["error"] = str(e)
+        out["refused_by"] = sorted({x.row for x in getattr(e, "rows", [])})
+    return out
+
+
 def _product(doms):
     import itertools
     return itertools.product(*doms)
@@ -94,8 +116,9 @@ def main(argv: list[str]) -> int:
     mods = [importlib.import_module(f"mushaf_model.{m}").__name__ for m in RUNTIME]
     out = {"modules": mods}
     for arg in argv:
-        rawi, _, ref = arg.partition(":")
-        out[arg] = read(rawi, ref)
+        span, _, choice = arg.partition("@")
+        rawi, _, ref = span.partition(":")
+        out[arg] = read_choice(rawi, ref, json.loads(choice)) if choice else read(rawi, ref)
     out["old_engine_loaded"] = sorted(m for m in sys.modules if m.startswith("mushaf_data"))
     print(json.dumps(out, ensure_ascii=False))
     return 0

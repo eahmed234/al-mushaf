@@ -705,6 +705,7 @@ from. Arabic appears only as a selector (`where.lemma`, the keys of `lemmas.yaml
 | `as` | list of keys | `refile` only: at these places a key of the table that is not among them is read as the first (the table's own case of the place) | `refile` |
 | `own_key` | bool | the place's choice is its own whatever the values (آلآن's lām; a place entry a listed entry also covers) | no |
 | `cite` | list, or rāwī id → list | the row's cites as the table has them (book and page) | yes |
+| `cites` | rāwī id → value → list | where the old engine cites a value otherwise than `cite`: a case's per-value cites in its profile, `as_hafs` for a rāwī with no profile of the key (`Build.old_cites`), the second count's added value (`count`). Read by mushaf_model/choices.py for `Mushaf.choices`' cites; no rule reads it | no |
 | `row` | str | the row: `usul/badal cases[0]`, `usul/badal listed[5]`, `place_wujuh[2]`, or the constant's name | yes |
 
 Resolution (`Statements.resolve(rawi, key, slot)`): the statements whose rule is the key or its table and whose selector
@@ -728,7 +729,7 @@ statement and lists each split in its report.
 
 | File | Holds |
 |---|---|
-| `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any) |
+| `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any); for a choice key (an old engine category), `order`: [group, rank], the place the old engine lists it in (`Mushaf.prepare`'s `avail`: group 0 detected, 1 added at the stop, 2 listed; the rank its detector's; `class`: the group and rank of the site's letter's `imala:<class>`, a detector's class before `imala_listed`; keys of one word with one rank go by letter), `order_at`: [[condition, [group, rank]], …] for a key ranked by its site, the first condition that holds (`{seg: n}`: the site's segment; `{listed_only: t}`: the rule finds no site of the key on the word once the listed tag `t` is taken off, so the site is the listed place's alone; `{stop_tag: prefix}`: a tag of the site's letter at the stop), `waqf_form: true` for a key of the stop's hamzah, none for a rāwī whose stop forms are his choice there (`statements_build.KEY_ORDER_*`, `KEY_WAQF_FORM`; mushaf_model/choices.py) |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it: `statements_build.unanchored_slots`) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
 | `lexicon.yaml` | name → a word list the old engine kept in its code, read by the tags' patterns (`mushaf_model/patterns.py` through `base_tags.lexicon`; `base.KIND` c). Each has `from` (the old object, `mushaf_data.usul.ROOT_HA`), `cite` (book and page), and its list: `pattern` (the old regular expression's text: `root_ha`, `ha_yaa`), `words` (`faala`, `never_mumal`, with `only_at`: skeleton → the āyāt where the word counts, from the old function's output over the spine), `openings` (opening → [category, letter index]: `fawatih_letters`) or `entries` ([{category, pattern}]: `word_imala`) |

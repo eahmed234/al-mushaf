@@ -12,12 +12,15 @@ lemmas' matching, the second count's wujūh `alt_wujuh`), the old engine's waqf 
 WAQF_HAMZ_CATS) and its counts (mushaf_data.api.RAS_COUNT). mushaf_model/adapter.py, the throwaway these replaced, imports
 them from here.
 Nothing is re-read from the books: values, their order and the cites are the tables' as they are. No description,
-quote or note of a row is copied: a statement holds its id, rule, selector, values, cite and the row it came from.
+quote or note of a row is copied: a statement holds its id, rule, selector, values, cite (and `cites`, the old engine's
+per-value cites where they differ: its profiles, `Build.old_cites`, and the second count's) and the row it came from.
 
 Written (docs/data.md, "statements/"):
 
   keys.yaml        every parameter a rule asks (Site.key): its table and case, the table whose listed statements apply
-                   to it, and the values the rule takes (a statement's value outside them is not a value of that key)
+                   to it, and the values the rule takes (a statement's value outside them is not a value of that key);
+                   for a choice key, where the old engine lists it (`order`, `order_at`: KEY_ORDER_*) and whether the
+                   stop form replaces it (`waqf_form`), read by mushaf_model/choices.py
   <table>.yaml     one file per data/usul table that some key reads: its cases, listed entries, extras
   place_wujuh.yaml the place entries and their `elsewhere`
   engine.yaml      the old engine's constants and the build's own (not table rows): the ḍabṭ, the waqf chapter's ruwāt,
@@ -61,6 +64,69 @@ UNANCHORED_TABLES = ("ibdal_sakin",)
 _STRIP = re.compile("[ءؤئٕٔ]")
 _CACHE: dict = {}
 
+# The order the old engine lists a span's choice keys in (mushaf_data.api.Mushaf.prepare's `avail`, which Mushaf.choices,
+# render.pack's `keys` and taḥrīr's verdicts follow; docs/usul-model.md, "Stage 0, part 3a"), written to keys.yaml as
+# `order` ([group, rank]) so that mushaf_model/choices.py lists the keys the same way without the old engine. Group 0: the
+# occurrences its detectors find, word by word, each word's in the detectors' order (mushaf_data.usul._DETECTORS: one
+# entry per detector below, the categories it gives, then the finer cases mushaf_data.cases.refine makes of them in place,
+# the `_waqf` cases of the stop word included); group 1: those `detect` adds at the stop word after every other (the madd
+# ʿāriḍ, the tilted ى after a tanwīn, the stop's hamzah); group 2: the listed places' (Mushaf._listed_occs, in
+# usul_tables.listed_cats' order), word by word. A key that is no category of the old engine (dabt, the madd_lazim cases,
+# waqf_hamz, count) is no choice key: it has no `order`.
+KEY_ORDER_DETECTED = (
+    ("munfasil",), (), ("silah_mim_hamza", "silah_mim"),
+    ("ha_jam_sakin_yaa", "ha_jam_sakin_kasra", "mim_jam_sakin", "ha_jam_yaa"), ("ha_jam_yaqub",),
+    ("iltiqa_sakinayn", "iltiqa_sakinayn_tanwin", "iltiqa_sakinayn_aw", "iltiqa_sakinayn_qul"), ("iltiqa_sakinayn_kasr",),
+    ("imala_adra",), ("madd_lazim_haraka",), ("imala_fawatih_ra",),
+    ("imala_fawatih_ta", "imala_fawatih_ya_yasin", "imala_fawatih_ya_maryam", "imala_fawatih_ha_maryam",
+     "imala_fawatih_ha_taha", "imala_fawatih_ha_mim"),
+    ("hamzatayn_wasl",), ("silah_ha", "silah_ha_mutaharrik"),
+    ("ibdal_sakin", "ibdal_sakin_ayn", "ibdal_sakin_lam", "ibdal_sakin_waqf"), ("naql", "sakt_al"),
+    ("idgham_kabir", "idgham_kabir_mim"), ("idgham_kabir_word",), ("sakt_huruf",), ("badal",), ("naql_word",), (),
+    ("hamzatayn", "hamzatayn_maksurah", "hamzatayn_madmumah", "hamzatayn_waqf"),
+    ("hamzatayn_kal_fath", "hamzatayn_kal_kasr", *(f"hamzatayn_kal_d{k}" for k in range(1, 6))), ("idgham_ghunna",),
+    ("imala_ra",), ("imala_nas",), ("imala_kafirin",), ("imala_ya", "imala_ya_ra"), ("hamz_mufrad_fa_damm",),
+    ("hadhf_damm",), ("imala_jaa_shaa", "imala_zad", "imala_fiil", "imala_duri_kisai", "imala_tawrah"),
+    ("imala_raa", "imala_raa_pronoun", "imala_raa_sakin"), ("lin_hamz",), ("sakt_mafsul",), ("muttasil",))
+KEY_ORDER_STOP = ("madd_arid", "hamz_waqf_zaid", "hamz_waqf_final", "hamz_waqf_mid")
+KEY_ORDER_LISTED = ("ya_idafa_fath", "ya_idafa_kasr", "ya_idafa_damm", "ya_idafa_lam", "ya_idafa_wasl", "ya_idafa_other",
+                    "idgham_saghir_word", "silah_ha_listed", "hamz_mufrad_listed", "ya_zaida_listed", "imala_listed",
+                    "naql_listed", "hamzatayn_listed", "hadhf_damm", "ha_jam_dropped", "badal")
+# the finer cases refine makes of any imālah class: ranked as the class of the site's letter (rank "class": the rank of
+# the key its `imala:<class>` tag names)
+KEY_ORDER_CLASS = ("imala_alif_tanith", "imala_ras_ay", "imala_ras_ay_ha", "imala_wasl_sakin", "imala_wasl_sakin_ra")
+# keys ranked by their site, keys.yaml `order_at`: [[condition, [group, rank]], …], the first that holds, else `order`
+# (choices.py `order_of`). sakt_al on the yāʾ of shayʾ (the site's segment 1) is the detector of the līn's (before lin_hamz),
+# not the article's; a badal or ḥadhf of the ḍammah the rule finds only for the table's tag (`listed_only`: without
+# `badal_listed`, `hadhf_listed` the rule finds none on the word) is the listed places' (two keys both a detector and
+# listed_cats give; where the detector finds it too, the old engine's first occurrence is the detector's); an ى after a tanwīn tilted at the stop only (`imala_stop:` on the site's letter) is one `detect`
+# adds at the stop word.
+KEY_ORDER_AT = {"sakt_al": [[{"seg": 1}, [0, 31.99]]],
+                "badal": [[{"listed_only": "badal_listed"}, [2, KEY_ORDER_LISTED.index("badal")]]],
+                "hadhf_damm": [[{"listed_only": "hadhf_listed"}, [2, KEY_ORDER_LISTED.index("hadhf_damm")]]],
+                "imala_ya": [[{"stop_tag": "imala_stop:"}, [1, 0.5]]],
+                "imala_ya_ra": [[{"stop_tag": "imala_stop:"}, [1, 0.5]]]}
+# the stop's hamzah keys, which a rāwī whose waqf stratum changes the stop's hamzahs (WAQF_SCOPE) reads in the stop form
+# instead (mushaf_data.generate.WAQF_HAMZ_CATS, dropped by Mushaf._occs): keys.yaml `waqf_form: true`
+KEY_WAQF_FORM = ("ibdal_sakin_waqf", "hamzatayn_waqf", "hamz_waqf_final", "hamz_waqf_mid", "hamz_waqf_zaid")
+# categories no detector gives (the rāʾ and the lām: docs/usul-model.md, "Rāʾ and lām"): never a key of a span
+KEY_ORDER_NONE = ("tarqiq_ra", "taghliz_lam")
+
+
+def key_order(k: str):
+    """keys.yaml's `order` of a key: [group, rank] (rank "class": its site's imālah class's), None for no choice key."""
+    if k in KEY_ORDER_CLASS:
+        return [0, "class"]
+    for i, ks in enumerate(KEY_ORDER_DETECTED):
+        if k in ks:   # (the openings' detector yields its letters' keys letter by letter: one rank, choices.py sorts by
+            # the site's letter)
+            return [0, float(i) if ks[0].startswith("imala_fawatih_") else round(i + ks.index(k) / 100, 2)]
+    if k in KEY_ORDER_STOP:
+        return [1, KEY_ORDER_STOP.index(k)]
+    if k in KEY_ORDER_LISTED:
+        return [2, KEY_ORDER_LISTED.index(k)]
+    return None
+
 
 def _no_hamzah(word: str) -> str:
     """The word's letters with its hamzahs left out."""
@@ -99,15 +165,17 @@ def alt_wujuh(m=None) -> dict[tuple[str, str, str], tuple[str, list[str]]]:
         from mushaf_data.api import Mushaf, RAS_COUNT
         from mushaf_data.cases import ELEVEN
         m = m or Mushaf()
-        out = {}
+        out, cites = {}, {}
         for rawi, (_, second) in RAS_COUNT.items():
             if not second:
                 continue
             for su in sorted(ELEVEN):
                 for o in m.prepare(rawi, str(su))[5]:
                     if o.alt:
-                        out[rawi, o.word, o.cat] = (o.alt, list(m._occ_wujuh(rawi, o)))
-        _CACHE["alt"] = out
+                        w = m._occ_wujuh(rawi, o)
+                        out[rawi, o.word, o.cat] = (o.alt, list(w))
+                        cites[rawi, o.word, o.cat] = {str(v): [str(c) for c in x] for v, x in w.items()}
+        _CACHE["alt"], _CACHE["alt_cites"] = out, cites
     return _CACHE["alt"]
 
 
@@ -153,6 +221,19 @@ class Build:
             self.keys[k] = {"table": None, "case": None, "listed": None, "values": None}
         self.keys["waqf_hamz"] = {"table": None, "case": None, "listed": None, "values": ["none", "final", "all"]}
         self.keys["count"] = {"table": None, "case": None, "listed": None, "values": None}
+        from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
+        if set(KEY_WAQF_FORM) != WAQF_HAMZ_CATS or set(WAQF_SCOPE) != WAQF_RAWI:
+            raise ValueError("KEY_WAQF_FORM or WAQF_SCOPE differ from mushaf_data.generate's WAQF_HAMZ_CATS, WAQF_RAWI")
+        for k, v in self.keys.items():   # (the old engine's order of choice keys: KEY_ORDER_*)
+            o = key_order(k)
+            if o is not None:
+                v["order"] = o
+                if k in KEY_ORDER_AT:
+                    v["order_at"] = KEY_ORDER_AT[k]
+                if k in KEY_WAQF_FORM:
+                    v["waqf_form"] = True
+            elif k in W and k not in KEY_ORDER_NONE:
+                raise ValueError(f"category {k} has no place in KEY_ORDER_*")
         for k in where:
             if k not in self.keys:
                 self.notes.append(f"categories.yaml row {k} (usul/{where[k][0]} case {where[k][1]}): not an engine category "
@@ -187,6 +268,9 @@ class Build:
                     default = ["ishba"] if k in TABLE_CASES else [self.WUJUH[k][0]]
                     st = {"id": k, "rule": k, "kind": "case", "where": {}, "values": {**vals, "default": default},
                           "cite": _compact_cite(cites), "row": row}
+                    per = self.old_cites(k, vals, cites)
+                    if per:
+                        st["cites"] = per
                     self.files[t].append(st)
         # keys with no case of their own: the default only (the old engine reads such a key as Ḥafṣ, `_cat_wujuh`)
         for k, v in self.keys.items():
@@ -194,6 +278,23 @@ class Build:
                 self.files["engine"].append({"id": k, "rule": k, "kind": "engine", "where": {},
                                              "values": {"default": [self.WUJUH[k][0]]}, "cite": [],
                                              "row": "mushaf_data.usul.WUJUH (no table case: the first value, as Ḥafṣ)"})
+
+    def old_cites(self, k: str, vals: dict, cites: dict) -> dict:
+        """rāwī → {value: cites} where the old engine cites a case's values otherwise than the row's `cite` (its profile's
+        per-value cites, usul_tables.profiles; "as_hafs" where the rāwī has no profile of the key: Mushaf._cat_wujuh), for
+        Mushaf.choices' cites (mushaf_model/choices.py)."""
+        if k not in self.WUJUH:
+            return {}
+        prof = self.T.profiles()
+        out = {}
+        for r, ws in vals.items():
+            w = (prof[r].get(k) or {}).get("wujuh")
+            if not w and k == "silah_mim_hamza":
+                w = (prof[r].get("silah_mim") or {}).get("wujuh")
+            old = {str(v): [str(c) for c in x if c] for v, x in w.items()} if w else {self.WUJUH[k][0]: ["as_hafs"]}
+            if any(old.get(v, cites.get(r)) != cites.get(r) for v in ws):
+                out[r] = {v: old[v] for v in ws if v in old}
+        return out
 
     def _case_statement(self, k: str) -> dict | None:
         for f in self.files.values():
@@ -430,9 +531,10 @@ class Build:
         """Where a rāwī's second count of the ruʾūs al-āy puts the word in another imālah category, the old engine's
         occurrence adds that category's wujūh (Mushaf._occ_wujuh, budur 203): a place statement for the key, with the
         occurrence's values (alt_wujuh). Not a table row: it follows from data/counts.yaml and api.RAS_COUNT."""
-        by = defaultdict(dict)
+        by, per = defaultdict(dict), defaultdict(dict)
         for (r, slot, cat), (alt, ws) in sorted(alt_wujuh().items()):
             by[cat, slot][r] = ws
+            per[cat, slot][r] = _CACHE["alt_cites"][r, slot, cat]   # (the old engine's cites per value: `cites`)
         for (cat, slot), vals in sorted(by.items()):
             case = self._case_statement(cat)
             own = {r: [w for w in (case["values"].get(r) or case["values"].get("default") or []) if w in self.WUJUH[cat]]
@@ -440,7 +542,7 @@ class Build:
             if all(set(vals[r]) == set(own.get(r, [])) for r in vals):
                 continue   # (the second count adds nothing here)
             self.files["imala"].append({"id": "{key}@{place}", "rule": cat, "kind": "count", "where": {"place": [slot]},
-                                        "values": vals, "cite": ["budur 203"],
+                                        "values": vals, "cite": ["budur 203"], "cites": dict(per[cat, slot]),
                                         "row": "api.RAS_COUNT, data/counts.yaml (the second count's wajh, "
                                                "Mushaf._occ_wujuh)"})
             self.notes.append(f"{cat} at {slot}: {', '.join(sorted(vals))} read their second count's wajh as well "

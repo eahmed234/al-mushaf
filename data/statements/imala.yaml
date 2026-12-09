@@ -2301,6 +2301,13 @@
     duri_abuamr: [taqlil, fath]
     susi: [taqlil, fath]
   cite: [budur 203]
+  cites:
+    duri_abuamr:
+      taqlil: [wafi 149]
+      fath: [wafi 149, budur 203, data/counts.yaml]
+    susi:
+      taqlil: [wafi 149]
+      fath: [wafi 149, budur 203, data/counts.yaml]
   row: api.RAS_COUNT, data/counts.yaml (the second count's wajh, Mushaf._occ_wujuh)
 - id: '{key}@{place}'
   rule: imala_ra

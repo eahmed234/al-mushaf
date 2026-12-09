@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices")
 PARTS = 8   # the spine's comparison in this many tests (the runner runs them in parallel)
 
 
@@ -270,6 +270,28 @@ class BrokenDetectors(unittest.TestCase):
                     self.assertTrue(oracle().differences(pairs))
 
 
+def _choice_reads() -> list[tuple[str, str, str, dict]]:
+    """(what, rāwī, ref, choice) for WithoutTheOldEngine: found from the data with the old engine (tests/test_model_choices)."""
+    from mushaf_data.api import Mushaf
+    from tests.test_model_choices import _refused, _stop_forms, _tie
+    m = Mushaf()
+    nd = next((k, list(v)[1]) for k, v in m.choices("warsh", "2:1-7").items()
+              if len(v) > 1 and not k.startswith("farsh:") and _reads(m, "warsh", "2:1-7", {k: list(v)[1]}))
+    rawi, ref, _, p = _tie()
+    pv = list(m.prepare(rawi, ref).avail[p])[1]
+    sr, sref = _stop_forms()
+    return [("non-default", "warsh", "2:1-7", dict([nd])), ("tied", rawi, ref, {p: pv}),
+            ("refused", *_refused()), ("stop form", sr, sref, {"waqf": list(m.choices(sr, sref)["waqf"])[-1]})]
+
+
+def _reads(m, rawi, ref, ch) -> bool:
+    try:
+        m.read(rawi, ref, ch)
+        return True
+    except ValueError:
+        return False
+
+
 @spine
 class WithoutTheOldEngine(unittest.TestCase):
     """A fresh interpreter in which mushaf_data cannot be imported imports every run-time module and reads three
@@ -286,8 +308,10 @@ class WithoutTheOldEngine(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        out = subprocess.run([sys.executable, "-m", "tests.model_no_old_engine", *cls.READS], cwd=ROOT,
-                             capture_output=True, text=True, check=True)
+        cls.CHOICE_READS = _choice_reads()
+        out = subprocess.run([sys.executable, "-m", "tests.model_no_old_engine", *cls.READS,
+                              *(f"{r}:{ref}@{json.dumps(ch, ensure_ascii=False)}" for _, r, ref, ch in cls.CHOICE_READS)],
+                             cwd=ROOT, capture_output=True, text=True, check=True)
         cls.got = json.loads(out.stdout)
 
     def test_no_module_of_the_old_engine(self):
@@ -359,6 +383,38 @@ class WithoutTheOldEngine(unittest.TestCase):
                     khulf += 1
         self.assertTrue(added and empty and khulf, (added, empty, khulf))
         self.assertTrue(any(self.got[a]["passage"]["stop_word"] for a in self.READS))
+
+    def test_choice_reads(self):
+        """Passages read from (rāwī, ref, choice) alone (mushaf_model/choices.py, docs/usul-model.md "Stage 0, part 3a"):
+        a non-default value, a parent with a tied key (the key follows), a choice taḥrīr refuses (refused, with its
+        rows), and a stop form other than the first: the choice lists (the keys with more than one value), the text,
+        the refusal and the stop form are the old engine's."""
+        import model_parity as MP
+        from mushaf_data.api import Mushaf
+        m = Mushaf()
+        seen = set()
+        for what, rawi, ref, ch in self.CHOICE_READS:
+            got = self.got[f"{rawi}:{ref}@{json.dumps(ch, ensure_ascii=False)}"]
+            oc = {k: list(v) for k, v in m.choices(rawi, ref, None).items() if len(v) > 1}
+            self.assertEqual({k: v for k, v in got["choices"].items() if len(v) > 1}, oc, what)
+            try:
+                old = m.read(rawi, ref, ch)
+                err = None
+            except ValueError as e:
+                old, err = None, str(e)
+            self.assertEqual(MP._err_kind(got["error"]), MP._err_kind(err), what)
+            if old is not None:
+                o = {w.slot: w.text for w in old}
+                self.assertEqual({s: (o[s], got["text"][s]) for s in o
+                                  if MP.status(o[s], got["text"][s]) not in ("equal", "order")}, {}, what)
+                self.assertEqual(got["waqf"], next((w.waqf for w in old if w.stop), None), what)
+            seen.add(what)
+            if what == "tied":
+                k, p = next((k, p) for k, p in got["tied"].items() if p in ch)
+                self.assertEqual(got["selection"][k], ch[p])
+            if what == "refused":
+                self.assertTrue(got["error"].startswith("taḥrīr:") and got["refused_by"], got["error"])
+        self.assertEqual(seen, {"non-default", "tied", "refused", "stop form"})
 
     def test_validity(self):
         for arg in self.READS:

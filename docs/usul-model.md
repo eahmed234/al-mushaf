@@ -1196,3 +1196,124 @@ Old-engine behaviour copied, listed, not changed:
   khulf and the other reads the base), but nothing ties them.
 - The default group of a khulf is the first group in the file that has the rāwī, whatever its `khulf` list says (no group
   today lists him in `khulf` before one that does not).
+
+### Stage 0, part 3a, done 2026-12-09
+
+The choices: until now the parity took a passage's choice keys, the choice read and the stop form from the old engine
+(`Mushaf.choices`, `Mushaf.prepare`'s `avail`, `Mushaf._resolve`, `Word.waqf`, the built packs). Now the model has its
+own, `mushaf_model/choices.py`, and the parity can take them from there. Nothing frozen was edited; no rule, no value
+and no output changed. data/statements gained fields no rule reads (below).
+
+**What was added.**
+
+- `mushaf_model/choices.py` (a run-time module: no `mushaf_data`):
+  - `of(rawi, ref, stop=None, choice=None) → Choices`: the passage (span.py) run through strata a-e with the default
+    values, each site the rules ask recorded with its answer (statements.Params). `avail`: key → {value: cites}, every
+    choice key asked in the span, values in order (the statements'), in the old engine's order; `tied`: the relation's
+    `R.tied` over them; `farsh`: span.py's `farsh:` keys; `forms`: the stop word's forms (label, combination);
+    `choices()`: `Mushaf.choices`' dict (the untied keys, `farsh:`, `waqf` where there is more than one form).
+  - `Choices.resolve(choice) → Resolved`: each key at the value asked where it offers it, else its first; a tied key at
+    its parent's (the relation's `tied`, scope "span"); a value a key does not offer, a stop form the word lacks, a
+    `farsh:` text the rāwī lacks: `ValueError` with `Mushaf._resolve`'s and `Mushaf.read`'s messages; the stop form: the
+    one asked for, else the first the relation allows with the selection, else the first; then `R.check(scope="span")`:
+    a selection it refuses raises `Refused`, a `ValueError` whose message is `Mushaf.read`'s ("taḥrīr: {selection} is not
+    an allowed combination for {rawi}"), with `.rows` (the relation's refusals).
+  - `read(rawi, ref, choice=None, stop=None) → [(slot, text)]`: passage → choices → resolved choice → every stratum (the
+    stop form given to the waqf stratum) → the writer with the spine's signs (text only: the per-word records are 3b).
+- `data/statements/keys.yaml`: per choice key `order` ([group, rank]: group 0 detected, 1 added at the stop, 2 listed;
+  the rank its old detector's, `class` for imālah's finer cases), `order_at` (sakt_al on the yāʾ of shayʾ, a badal or ḥadhf
+  of the ḍammah found only by its listed tag, `listed_only`, the ى tilted at the stop only) and `waqf_form` (the five keys of the stop's hamzah), from
+  `statements_build.KEY_ORDER_*`, `KEY_WAQF_FORM` (checked against `mushaf_data.generate`'s sets at build). Statements
+  gained `cites` where the old engine cites a value otherwise than `cite` (a profile's per-value cites, `as_hafs`, the
+  second count's added value): 1 statement (imala `count` at 79:37:3).
+- `tools/model_parity.py --choices old|model` (default old) and `--part choices`; under `model`, `compare` resolves the
+  choice with the model (first: a choice it refuses is refused there), `_rawi_default`'s keys, the `wujuh` and `waqf`
+  parts' choice lists (`choices_of`) and `relations`' page keys, ties, stop forms and stop word text
+  (`_RelPage._from_choices`) are the model's. The docstring lists what the old engine still supplies with
+  `--passage model --choices model`: the old text and what tells which words to compare (its occurrences, resolved
+  choice and `apply`), the occurrences `sites` and `statements` compare with, the list of built page packs and the old
+  constraint verdict (`relations`), `waqf.forms` (`oracle`).
+
+**Judgement calls** (each listed, not changed):
+
+- *Which keys.* The sites asked in strata a-e of the default reading, on the span's slots and on the context word where
+  the passage reads on (not after a stop: the old engine has no context word then). Not a key: what keys.yaml gives no
+  `order` (dabt, the madd_lazim cases, waqf_hamz, count: engine parameters); a `waqf_form` key for a rāwī whose
+  `waqf_hamz` is not none (`Mushaf._occs` drops them for the old `WAQF_RAWI`); on the context word, the stop's keys
+  (group 1 and `waqf_form`: `rules.Ctx.stop` reads the run's last word as stopped).
+- *Munfaṣil on a letter a rule wrote* (a ṣilah letter, yāʾ al-iḍāfah, yāʾ zāʾidah): offered only where Ḥafṣ's reading of
+  the span has a munfaṣil on that word. A copied fault: the old engine detects it on Ḥafṣ's text, so it offers one where
+  Ḥafṣ writes the madd letter (the hāʾ's ṣilah, 2:109:27) and none where only the rāwī reads one (Qālūn's ṣilah of the
+  mīm), whose madd is then read from the span's munfaṣil choice (compare's `cross`). Checked against the old
+  occurrences in sūrahs 1, 2, 18: 790 sites, 0 differ.
+- *Cites.* The statement's `cite`, else the old labels: `as_hafs` (a value from a case statement's `default`, an
+  engine statement), `place_wujuh`, `usul/<table> listed`.
+- *Stop forms.* `waqf.combos` of the stopped word as strata a-e leave it, every option on, `prev` None (the old engine
+  reads the word alone: no form of a first hamzah after the word before), those with an old label (`waqf.label`), less
+  those an equality over the stop form refuses (budur 65), each label once; one form `tahqiq` where the word has no
+  hamzah the stop changes (as `waqf.forms`). Cites: the derivations' pages (the old engine cites `mushaf_data.waqf`; not
+  compared).
+- *Order* is the old engine's (`_occs`: detectors word by word in `_DETECTORS` order, then the stop's additions, then the
+  listed places), kept as data so the facade lists keys as today. Three refinements found by the proof: an imālah finer
+  case is placed with its class's group as well as rank (a listed `imala_listed` refined in place to imala_wasl_sakin,
+  5:32:25, stays among the listed places), a detector's class before `imala_listed` on one letter (5:46:4), and the
+  opening letters' keys go letter by letter; a badal or ḥadhf of the ḍammah is the listed places' only where the rule
+  finds nothing on the word without the listed tag (`listed_only`: at 26:61:2 the detector finds the listed badal too).
+
+**The proof** (`--part choices`; `build/stage0_3a/choices.txt`, 1,254 s, exit 0): every rāwī; each sūrah whole (2,280
+spans, 58,014 keys, 3,519 ties, 156 `farsh:` keys, 342 default stop forms), each page as render.page reads it (12,080
+spans, 214,314 keys, 49 `waqf` keys), each āyah alone (124,720 spans, 543,829 keys, 664 `waqf` keys with 1,434 forms,
+18,708 default stop forms), and 1,916 choices resolved by both (1,523 accepted; refused 38 by taḥrīr, 336 a value not
+offered, 19 a stop form the word lacks): **0 differ** in values and their order, cites, ties, `farsh:` keys, waqf
+labels, defaults, stop forms and refusals. 77,948 (span, key) differences have a stated cause and are counted under it,
+per reason and per rāwī. A built pack lists every uṣūl key of a page, one value or more (render.pack `keys`, kind "u"),
+so a single-valued key one engine has adds or drops a key with no choice in it on that page; taḥrīr reads such a key
+only where a row binds on its presence.
+
+| Reason | Count | At fault | In a built pack |
+|---|---|---|---|
+| site:silah_ha_mutaharrik | 43,746 | old: its detector skips a hāʾ whose ṣilah Ḥafṣ's text writes (it reads the written letter as text; `usul._find_silah_ha`) | a one-value key added on the page |
+| site:idgham_ghunna | 18,950 | old: its detector misses the nūn or tanwīn the model's ḍabṭ stratum marks (sites part, «new only after dabt») | a one-value key added |
+| order:sites | 5,089 | neither: follows from the site differences in this table (a key's first word moves); the ordering rule is the same | a key's position |
+| site:sakt_mafsul, site:naql_word | 2,683, 2,498 | old: detects on Ḥafṣ's text, where the mīm has no ṣilah; after the rāwī's ṣilah the word ends in a madd letter (sites part, «old only after silah_*») | a one-value key dropped |
+| site:munfasil | 890 | as the two munfasil rows below, with one value | a one-value key added or dropped |
+| site:hamz_waqf_zaid, _mid, _final | 867, 694, 214 | old: stop keys detected for ruwāt outside the waqf chapter at sites no rule of the model asks them (2:14:16, where the model asks hadhf_damm) | a one-value key dropped |
+| site:ha_jam_yaqub, site:idgham_kabir_word | 810, 317 | old: detected on Ḥafṣ's text before the mīm's ṣilah the rāwī reads | a one-value key dropped |
+| fault:span_end | 421 | old: `Mushaf._listed_occs` leaves the stop slot out unless BOTH_STATES (99:8:6, already FAULTS' span_end) | a one-value key added on a page ending on a listed word |
+| site:muttasil | 388 | the hamzatayn_kal seam (sites part, «muttasil old only after hamzatayn_kal») and kashida hamzahs («Hamz stratum») | a one-value key added or dropped |
+| site:ha_jam_dropped | 161 | model: asks the listed dropped yāʾ's hāʾ before a hamzat waṣl too (15:3:4, 24:32:11), where `_listed_occs` leaves the hāʾ to ha_jam_sakin_kasra (its comment cites idah 58-60); the model asks both there | a one-value key added |
+| munfasil:hamzatayn_kal | 125 | the seam: the old has a muttaṣil where hamzatayn_kal left the model a madd before the next hamzah (Qālūn, al-Dūrī; sites part) | the munfaṣil **choice** offered on an āyah alone where the old offers none (on a page the span has another munfaṣil) |
+| site:badal | 45 | old: the badal detector over-reaches (6:54:18, 60:4:14; «Hamz stratum», found on the way) | a one-value key dropped |
+| site:ibdal_sakin | 20 | old: al-Dūrī's farsh word with a hamzah the spine word lacks (7:111:2, 26:36:2; «Hamz stratum») | a one-value key added |
+| site:idgham_kabir | 13 | old on a kept yāʾ zāʾidah (18:24:12); model after ibdal_sakin (2:247:22, al-Sūsī) | a one-value key dropped or added |
+| order:word | 7 | the model's detection: the badal of the istifhām's hamzah at āl-ān (10:51:7, 10:91:1; Qālūn, Warsh, Ibn Wardān) is found by the model's badal rule itself (the hamz stratum has made the waṣl alif after it a madd letter, `wasl_istifham`), so it ranks with the detected keys; the old detector, on Ḥafṣ's text, has only the listed occurrence (group 2), after the stop's madd_arid | a key's position (badal before madd_arid) |
+| variant_data | 6 | data: 39:56:4 (Ibn Wardān, Ibn Jammāz) is on variants.problems, decoded bare (the parity's variant_data, 13 words) | a one-value key dropped until the text is fixed |
+| munfasil:silah_listed | 2 | old: 3:75:8, 3:75:16 (sites part, «old only after dabt+silah_listed») | the munfaṣil choice dropped on that āyah alone |
+| badal:old_overreach | 2 | old: 6:54:18, 60:4:14 with Warsh's three values | the badal choice dropped on that āyah alone |
+
+**The other parts under both modes**: (`build/stage0_3a/{full,sites,relations,passage,statements,tags}_{old,model}.txt`; model =
+`--passage model --choices model`): the same numbers line for line: Ḥafṣ 77,430 of 77,430; default 1,548,573 compared,
+0 differ (fault 1,393, 13 skipped variant_data); wujūh 71,587, waqf 730, oracle: 0 differ; sites 7,491 + 96,771, 0
+differ; relations 60,349 enumerated (9,011 refused) and 35,079 drawn (2,703 refused), 0 differ; passage, statements
+(2,006,934 sites) and tags: 0 differ. The textual differences (no number): the wujūh part's list of Warsh's
+combinations "refused by taḥrīr whatever the other keys" (396 both, the same combinations) prints each combination's
+keys in another order (the 26:61 combinations; the āyah's choice lists themselves are equal, the order comes from
+how the part gathers the keys); in an earlier run the oracle's lines also listed two reasons of equal count in another order (`Counter.most_common`, as in part 2). The relations part
+first differed under `model` (a few more enumerated combinations on 4 ruwāt): the model asked the madd ʿāriḍ on the
+context word of a page read on (24:32-24:36); fixed by leaving the stop's keys off the context word (above). `python3 -m
+checks.api --quick`: 3,474 of 3,481, 7 explained, open 0. `statements_build --check`, `relations_build --check`: as
+generated. Tests: 992 OK (74 modules), run after the last edit with `--part choices` (0 differ) and the full parity
+under `--passage model --choices model` (build/stage0_3a/status.txt, «after the pause»).
+
+**Broken inputs** the tests catch (`tests/test_model_choices.py`): a key dropped (`key old only`), a key's values
+reversed (`values`, and the default selection or its refusal), a default from the wrong row (a listed or place row's key
+given the case statement's values: `values`), a tie not followed (`tied`, and the resolved choice), a refused choice
+accepted (the relation's check emptied: `refusal`), the wrong stop form (labels reversed: `waqf labels`; the forms
+reversed in `stop_forms`: `default stop form`); `compare` gives the same under both `--choices`. **Without the old
+engine** (`tests/model_no_old_engine.py`, `RAWI:REF@CHOICE`): a non-default value, a tied key following its parent, a
+choice taḥrīr refuses (refused, with its rows) and a stop form other than the first, read from (rāwī, ref, choice) with
+`mushaf_data` refused; `WithoutTheOldEngine.test_choice_reads` holds the choice lists, text, refusal and stop form to the
+old engine's.
+
+**Still from the old engine** after this part: only what the model is compared against (the parity's docstring). Part
+3b is the per-word rule records.

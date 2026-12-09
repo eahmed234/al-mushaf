@@ -8,9 +8,10 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
     python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags,
-                                                   # sites, passage
+                                                   # sites, passage, choices
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
     python3 tools/model_parity.py --passage model  # the new pipeline's passage from mushaf_model/span.py (default: old)
+    python3 tools/model_parity.py --passage model --choices model   # and its choices from mushaf_model/choices.py
 
 Parts:
 
@@ -53,15 +54,33 @@ Parts:
            every `farsh:` key on its own (over its sūrah, āyah and page): the slots, the words before the uṣūl, the stop,
            the farsh options, text and group per slot, the `farsh:` keys and their values in order, the words given to
            the rules, the stop word (`passage_diff`). Not in the default list.
+  choices  the model's choices (mushaf_model/choices.py) against the old engine's, every rāwī: each sūrah read whole,
+           each page as render.page reads it, each āyah alone (stopped): the uṣūl keys (Mushaf.prepare's `avail`: which,
+           in what order, their values in order, their cites), the ties (api.tied), the `farsh:` keys, the `waqf` key's
+           labels in order, the default selection (Mushaf._resolve) and stop form (Word.waqf) (`choices_diff`); and a
+           sample of non-default choices per key (--per-key āyāt), values a key does not offer, choices taḥrīr refuses
+           and stop forms, each read by both (`resolve_diff`: accepted or refused and how, the selection, the stop form).
+           A difference with a cause stated (`choice_reason`, CHOICE_REASONS and CHOICE_SITE_KEYS: an old fault, a site
+           one engine has alone, the order that follows from one, a variant_data word) is counted under its reason, per
+           rāwī; the rest `differ` (exit 1). Not in the default list.
 
 Where the inputs come from. `--passage old` (the default): the new pipeline's passage (the span's slots, the context word,
 the stop, the farsh group read at each slot and the words built from it) is built from Mushaf.prepare's span
 (`_passage`). `--passage model`: it is mushaf_model/span.py's, in `compare`, `key_sites` (so `sites` and `relations`)
-and `rawi_word` (so `oracle`, `relations` and the waqf seam). Under both, these still come from the old engine: the
-occurrences and `avail` (which keys the span has, `_rawi_default`'s keys for `wujuh`), the resolved choice handed to the
+and `rawi_word` (so `oracle`, `relations` and the waqf seam). `--choices old` (the default): the choices come from the old
+engine: which keys the span has (`avail`, `_rawi_default`'s keys for `wujuh`), the resolved choice handed to the
 statements (`Mushaf._resolve`), the stop form chosen (`Word.waqf`), `Mushaf.choices` (the wujūh and waqf parts' choice
-lists), the stop word's text (the relations part's `Mushaf.stop_word`), the built packs (relations) and the old text
-itself (`Mushaf.read`, `usul.apply` on the old engine's own words): the oracle.
+lists), and in `relations` the built packs' keys, ties and stop labels and the stop word's text (`Mushaf.stop_word`).
+`--choices model`: all of these are mushaf_model/choices.py's (`choices_of`; `compare` resolves the choice with the
+model first, so a choice the model refuses is refused there; `_RelPage._from_choices` gives a page's keys, ties, stop
+forms, their combinations and the stop word's text from the model over render.page's span).
+
+With `--passage model --choices model` the old engine supplies only what the model is compared against, and the
+verdicts: the old text (`Mushaf.read`) and, to tell which words to compare, its occurrences, resolved choice and
+`usul.apply` on its own words (`compare`'s family skips and FAULTS: which old rule changed a word is a fact of the old
+text, not an input of the model); the old engine's occurrences in `sites` and `statements` (the thing compared); in
+`relations`, the list of built page packs (which pages, each page's first slot for the report) and the old constraint
+verdict (`constraints.allowed` on `at_stop`) the relation's is compared with; in `oracle`, `waqf.forms`.
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -124,6 +143,25 @@ def new_passage(rawi: str, ref: str, stop: bool | None, choice: dict | None, old
         return P.slots, P.stop, P.sub, P.all, P.words(), P.stops, P.nodata
     sl, ws, st, sub = old[:4]
     return (list(sl), st, sub, *_passage(ws, st, sub))
+
+
+# where the choices come from (the choice lists of the `wujuh`, `waqf` and `relations` parts, the keys the wujūh part samples,
+# the resolved choice handed to the statements and the stop form chosen): "old", the old engine's (Mushaf.choices,
+# Mushaf.prepare's avail, Mushaf._resolve, Word.waqf, the built packs' keys and ties); "model", mushaf_model/choices.py.
+# An environment variable, so the worker processes see it.
+CHOICES_ENV = "MODEL_PARITY_CHOICES"
+
+
+def choices_source() -> str:
+    return os.environ.get(CHOICES_ENV, "old")
+
+
+def choices_of(m, rawi: str, ref: str, stop: bool | None = None) -> dict:
+    """The span's choice lists (Mushaf.choices' dict) from the old engine or the model (`--choices`)."""
+    if choices_source() == "model":
+        from mushaf_model.choices import of
+        return of(rawi, ref, stop).choices()
+    return m.choices(rawi, ref, stop)
 
 
 def count_of(rawi: str) -> str:
@@ -285,19 +323,28 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
     from mushaf_model.write import write
 
     choice = dict(choice or {})
+    if choices_source() == "model":   # (first: a choice the model refuses raises here, as the old engine's read would)
+        from mushaf_model.choices import of
+        C = of(rawi, ref, None, choice)
+        r = C.resolve(choice)
     old = m.read(rawi, ref, choice)
     prep = m.prepare(rawi, ref, choice=choice)
     sl, ws, st, sub, _, occs, avail = prep
-    ch = m._resolve(rawi, choice, occs, avail)
-    live = m._live(occs, ch)
-    full = apply(ws, live, ch)   # (the old engine's text without the stop form: the oracle, on the old engine's words)
-    fam = apply(ws, [o for o in live if o.cat in FAMILY_CATS], ch)
+    ch_old = m._resolve(rawi, choice, occs, avail)
+    live = m._live(occs, ch_old)
+    full = apply(ws, live, ch_old)   # (the old engine's text without the stop form: the oracle, on the old engine's words)
+    fam = apply(ws, [o for o in live if o.cat in FAMILY_CATS], ch_old)
     by_word = defaultdict(list)
     for o in live:
         by_word[o.word].append(o.cat)
     _, st, _, slots, pw, stops, nodata = new_passage(rawi, ref, None, choice, prep)
     passage = Passage(pw, stops, count_of(rawi))
-    waqf = {w.slot: w.waqf for w in old if w.waqf is not None}   # the old engine's stop form of the stopped word
+    if choices_source() == "model":   # the model's resolved choice and stop form
+        ch = r.selection
+        waqf = {C.span.stop_word: r.waqf} if r.waqf is not None else {}
+    else:
+        ch = ch_old
+        waqf = {w.slot: w.waqf for w in old if w.waqf is not None}   # the old engine's stop form of the stopped word
     params = make_params(m, rawi, slots, pw, live, ch, choice, waqf=waqf)
     hits = run(passage, tamper(params) if tamper else params)
     errs = {slots[h.word]: f"{h.key}={h.value}" for h in hits if h.error}
@@ -336,7 +383,7 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
         st_ = status(w.text, new)
         if st_ == "differ":
             asked = {(x[0], x[1]): x[2] for x in params.asked}   # the adapter's values, before any tamper
-            st_ = _fault(s, at[s], w.text, pw, hits, by_word, nodata, old, ch,
+            st_ = _fault(s, at[s], w.text, pw, hits, by_word, nodata, old, ch_old,
                          lambda: _read_on(m, rawi, s, choice), new, asked, stopped=s == st) or st_
         out.append((s, st_, by_word.get(s, []), w.text, new))
         if sites is not None:
@@ -636,6 +683,14 @@ def _rawi_default(args) -> tuple[str, dict]:
             if status in ("differ", "boundary", "skip:unsupported") or status in FAULTS:
                 ex[status].append((slot, old, new, detail))
         # the keys of these families with more than one value, and where (for the wujūh part)
+        if choices_source() == "model":
+            from mushaf_model.choices import of
+            C = of(rawi, str(s))
+            for x in C.sites:
+                k = x.answer.key
+                if x.answer.base in FAMILY_CATS and len(C.avail[k]) > 1:
+                    keys[k].add(C.span.all[x.i])
+            continue
         _, _, _, _, _, occs, avail = m.prepare(rawi, str(s))
         for o in occs:
             k = o.key or o.cat
@@ -665,7 +720,7 @@ def _rawi_wujuh(args) -> tuple[str, dict]:
             if ref in done:
                 continue
             done.add(ref)
-            ch = m.choices(rawi, ref)
+            ch = choices_of(m, rawi, ref)
             fam = [k for k in ch if (k.split("@")[0] in FAMILY_CATS) and len(ch[k]) > 1]
             other = [k for k in ch if k not in fam and not k.startswith("farsh:") and k != "waqf" and len(ch[k]) > 1]
             for combo in itertools.product(*[list(ch[k]) for k in fam]):
@@ -734,7 +789,7 @@ def _rawi_waqf(args) -> tuple[str, dict]:
     cnt, ex, refused = Counter(), defaultdict(list), Counter()
     words_seen, pairs = set(), 0
     for ref in _waqf_ayat(rawi, suras, sample):
-        ch = m.choices(rawi, ref)
+        ch = choices_of(m, rawi, ref)
         labs = list(ch.get("waqf") or [""])
         other = [k for k in ch if k != "waqf" and not k.startswith("farsh:") and len(ch[k]) > 1]
         for lab in labs:
@@ -1048,12 +1103,15 @@ class _RelPage:
         self.model_bad: list = []
         if model_keys:
             self._from_model(m, P)
-        self.labels = next((list(w) for k, w, kind in pack["keys"] if kind == "w"), None)
-        self.sites = self._sites(m, need_tags)
-        self.word, self.combo = None, {}
-        if self.labels:
-            self.word = m.stop_word(rawi, P.covering_ref(P.page_lines(self.page)))
-            self.combo = self._combos()
+        if choices_source() == "model":
+            self._from_choices(P, need_tags)
+        else:
+            self.labels = next((list(w) for k, w, kind in pack["keys"] if kind == "w"), None)
+            self.sites = self._sites(m, need_tags)
+            self.word, self.combo = None, {}
+            if self.labels:
+                self.word = m.stop_word(rawi, P.covering_ref(P.page_lines(self.page)))
+                self.combo = self._combos()
         self.new_tied = R.tied(rawi, self.span, self.offered, self.sites)
         self.first = next((it["slot"] for ln in pack["view"]["lines"] for it in ln.get("items", []) if it["t"] == "word"),
                           "?")
@@ -1073,6 +1131,31 @@ class _RelPage:
         self.span = [k for k in self.span if k.split("@")[0] not in SITE_KEYS] + list(mk)
         self.offered = {**{k: v for k, v in self.offered.items() if k.split("@")[0] not in SITE_KEYS}, **mk}
         self.model_keys = len(mk)
+
+    def _from_choices(self, P, need: set) -> None:
+        """`--choices model`: the page's keys, ties, stop forms and sites from mushaf_model/choices.py over the page's span
+        as render.pack reads it, in place of the pack's (a copy of the pack with the model's `keys` and `tied`, which the
+        enumeration and the draws read): the uṣūl keys (`avail`, in its order), the `farsh:` keys, the `waqf` key where the
+        stop word has more than one form; the stop word's text is the model's (written with the spine's signs), which the
+        old verdict's at_stop reads."""
+        from mushaf_model.choices import of
+        from mushaf_model.signs import spine
+        from mushaf_model.write import write
+        ref, stop = P.page_span(self.rawi, P.page_lines(self.page))
+        C = of(self.rawi, ref, stop)
+        keys = [[k, list(v), "u"] for k, v in C.avail.items()] + [[k, list(v), "f"] for k, v in C.farsh.items()]
+        if len(C.forms) > 1:
+            keys.append(["waqf", [lab for lab, _ in C.forms], "w"])
+        self.pack = {**self.pack, "keys": keys, "tied": dict(C.tied)}
+        self.u = [(k, w) for k, w, kind in keys if kind == "u"]
+        self.span = [k for k, _ in self.u]
+        self.offered = {k: list(w) for k, w in self.u}
+        self.labels = [lab for lab, _ in C.forms] if len(C.forms) > 1 else None
+        self.sites = {k: v for k, v in C.tag_sites().items() if k in need}
+        self.word, self.combo = None, {}
+        if self.labels:
+            self.word = write(C.stop_text, spine().get(C.span.stop_word))
+            self.combo = {lab: c for lab, c in C.forms}
 
     def _sites(self, m, need: set) -> dict:
         """key → the tag sets of its sites' words, for the keys an equality row selects by tag (the rules of the page view:
@@ -1782,6 +1865,338 @@ def part_passage(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) 
     return nbad
 
 
+# --- the model's choices (docs/usul-model.md, "Stage 0, part 3a") ------------------------------------------------------
+
+def _old_stop_label(m, rawi: str, ref: str, stop, choice: dict):
+    """(the stop form Mushaf.read takes, or None; the error it raises, or None)."""
+    try:
+        ws = m.read(rawi, ref, choice, stop)
+    except ValueError as e:
+        return None, str(e)
+    return next((w.waqf for w in ws if w.stop), None), None
+
+
+def _err_kind(e: str | None) -> str | None:
+    """The kind of a refusal by its message (Mushaf.read's and mushaf_model.choices'): taḥrīr, a value a key does not
+    offer, a stop form the word lacks, a farsh text the rāwī lacks."""
+    if e is None:
+        return None
+    for k, pat in (("tahrir", "taḥrīr:"), ("waqf", "has no waqf"), ("farsh", "has no text"), ("value", "here; has")):
+        if pat in e:
+            return k
+    return "other: " + e[:80]
+
+
+def choices_diff(m, rawi: str, ref: str, stop=None, choice=None, cnt=None, C=None) -> list[tuple]:
+    """The model's choices (mushaf_model/choices.py `of`) against the old engine's for one span: the uṣūl keys
+    (Mushaf.prepare's `avail`: which keys, their order, each key's values in order and their cites), the ties (api.tied),
+    the `farsh:` keys, Mushaf.choices' dict (the untied keys, farsh, the `waqf` key's labels in order), the default
+    selection (Mushaf._resolve) and the default stop form (Word.waqf). [(kind, detail)] for each difference; `cnt`
+    counts what was compared."""
+    from mushaf_data.api import tied
+    from mushaf_model.choices import of
+    from mushaf_model.statements import load
+    S = load()
+    choice = dict(choice or {})
+    cnt = cnt if cnt is not None else Counter()
+    out = []
+    prep = m.prepare(rawi, ref, stop, choice)
+    occs, avail = prep.occs, prep.avail
+    C = C or of(rawi, ref, stop, choice)
+    cnt["spans"] += 1
+    ok, nk = list(avail), list(C.avail)
+    cnt["keys"] += len(ok)
+    nodata = set(C.span.nodata)
+    for k in ok:
+        if k not in C.avail:
+            at = [o.word for o in occs if (o.key or o.cat) == k]
+            out.append(("key old only" + (" (variant_data)" if set(at) <= nodata else ""), k, list(avail[k]), at))
+    for k in nk:
+        if k not in avail:
+            at = [C.span.all[s.i] for s in C.sites if s.answer.key == k]
+            stop_only = C.span.stop is not None and set(at) == {C.span.stop} and \
+                (S.keys.get(k.split("@")[0]) or {}).get("order", [0])[0] == 2   # (a listed key)
+            out.append(("key new only" + (" at the stop" if stop_only else " (variant_data)" if set(at) <= nodata
+                                          else ""), k, list(C.avail[k]), at))
+    a, b = [k for k in ok if k in C.avail], [k for k in nk if k in avail]
+    if a != b:
+        # over the (key, word) pairs both engines have, the order is the same: a site difference moved a key's first word
+        po = {((o.key or o.cat), o.word) for o in occs}
+        pn = {(x.answer.key, C.span.all[x.i]) for x in C.sites}
+        a2 = list(dict.fromkeys(o.key or o.cat for o in occs if ((o.key or o.cat), o.word) in pn
+                                and (o.key or o.cat) in avail))
+        b2 = list(dict.fromkeys(x.answer.key for x in C.sites if (x.answer.key, C.span.all[x.i]) in po))
+        if a2 == b2:
+            out.append(("order after sites", a, b))
+        else:   # the same first word for every key both have: the keys of one word ranked otherwise
+            fo = {k: next(o.word for o in occs if (o.key or o.cat) == k and (k, o.word) in pn) for k in a2}
+            fn = {k: C.span.all[next(x.i for x in C.sites if x.answer.key == k and (k, C.span.all[x.i]) in po)]
+                  for k in b2}
+            out.append(("order within a word" if fo == fn else "order", a, b))
+    for k in a:
+        if list(avail[k]) != list(C.avail[k]):
+            out.append(("values", k, list(avail[k]), list(C.avail[k])))
+        elif {v: list(c) for v, c in avail[k].items()} != C.avail[k]:
+            out.append(("cites", k, dict(avail[k]), C.avail[k]))
+    to = tied(occs, avail)
+    if {k: v for k, v in to.items() if k in C.avail} != {k: v for k, v in C.tied.items() if k in avail}:
+        out.append(("tied", to, C.tied))
+    cnt["tied"] += len(to)
+    fk = {k: v for k, v in C.farsh.items()}
+    fo = {f"farsh:{s}": m.farsh_texts(rawi, s) for s in prep.slots if len(m.farsh_texts(rawi, s)) > 1}
+    if fk != fo or list(fk) != list(fo):
+        out.append(("farsh keys", fo, fk))
+    cnt["farsh keys"] += len(fo)
+    if not choice:
+        oc, nc = m.choices(rawi, ref, stop), C.choices()
+        lo, ln = list(oc.get("waqf") or []), list(nc.get("waqf") or [])
+        cnt["waqf keys"] += bool(lo)
+        cnt["stop forms"] += len(lo)
+        if lo != ln:
+            out.append(("waqf labels", lo, ln))
+        ok_c = [k for k in oc if k in nc]
+        if ok_c != [k for k in nc if k in oc] and a == b:
+            out.append(("choices order", ok_c, [k for k in nc if k in oc]))
+    # the default selection and stop form
+    ch_old = m._resolve(rawi, choice, occs, avail)
+    try:
+        r = C.resolve(choice)
+        nerr = None
+    except ValueError as e:
+        r, nerr = None, str(e)
+    olab, oerr = _old_stop_label(m, rawi, ref, stop, choice) if C.span.stop_word else (None, None)
+    cnt["defaults"] += 1
+    if _err_kind(oerr) != _err_kind(nerr):
+        out.append(("default refused", oerr, nerr))
+    elif r is not None:
+        if {k: v for k, v in ch_old.items() if k in C.avail} != {k: v for k, v in r.selection.items() if k in avail}:
+            out.append(("default selection", ch_old, r.selection))
+        if C.span.stop_word and olab != r.waqf:
+            out.append(("default stop form", olab, r.waqf))
+        cnt["default stop forms"] += r.waqf is not None
+    return out
+
+
+def resolve_diff(m, rawi: str, ref: str, stop, choice: dict, cnt: Counter, C=None) -> list[tuple]:
+    """The resolved choice under a (non-default) `choice`: mushaf_model.choices' Choices.resolve against the old engine's
+    Mushaf.read (accepted or refused, and the kind of refusal: taḥrīr, a value not offered, a stop form the word lacks, a
+    farsh text the rāwī lacks), Mushaf._resolve's selection and the stop form read (Word.waqf)."""
+    from mushaf_model.choices import of
+    cnt["choices"] += 1
+    olab, oerr = _old_stop_label(m, rawi, ref, stop, choice)
+    try:
+        C = of(rawi, ref, stop, choice) if C is None or any(k.startswith("farsh:") for k in choice) else C
+        r, nerr = C.resolve(choice), None
+    except ValueError as e:
+        r, nerr = None, str(e)
+    ko, kn = _err_kind(oerr), _err_kind(nerr)
+    cnt[f"refused {ko}" if ko else "accepted"] += 1
+    if ko != kn:
+        return [("refusal", choice, oerr, nerr)]
+    if r is None:
+        return []
+    prep = m.prepare(rawi, ref, stop, choice)
+    ch = m._resolve(rawi, choice, prep.occs, prep.avail)
+    out = []
+    if {k: v for k, v in ch.items() if k in r.selection} != {k: v for k, v in r.selection.items() if k in ch}:
+        out.append(("selection", choice, ch, r.selection))
+    if olab != r.waqf:
+        out.append(("stop form", choice, olab, r.waqf))
+    return out
+
+
+def _resolve_samples(m, rawi: str, suras: list[int], per_key: int) -> list[tuple[str, dict]]:
+    """(āyah, choice) to resolve: per key with more than one value, up to `per_key` āyāt in different sūrahs, each with
+    every non-default value alone and a value the key does not offer; every key at its last value (often refused by
+    taḥrīr), and each of the first eight keys back at its first; per `farsh:` key, each other text; per stop word with
+    more than one form, each label with each value of each other key (up to 60) and a label it lacks."""
+    from mushaf_model.choices import of
+    from mushaf_data.spine import words
+    keep, seen, ayat = set(suras), set(), []
+    for x in words():
+        a, b, _ = x.split(":")
+        if int(a) in keep and (a, b) not in seen:
+            seen.add((a, b))
+            ayat.append(f"{a}:{b}")
+    got: dict = {}
+    out = []
+    for ref in ayat:
+        C = of(rawi, ref)
+        new = [k for k, v in C.choices().items()
+               if len(v) > 1 and len(got.setdefault(k.split(":")[0], set())) < per_key
+               and ref.split(":")[0] not in got[k.split(":")[0]]]
+        if not new:
+            continue
+        for k in new:
+            got[k.split(":")[0]].add(ref.split(":")[0])
+            vals = list(C.choices()[k])
+            for v in vals[1:]:
+                out.append((ref, {k: v}))
+            if not k.startswith("farsh:"):
+                out.append((ref, {k: "__none__"}))
+        last = {k: list(v)[-1] for k, v in C.avail.items() if len(v) > 1}
+        if last:
+            out.append((ref, last))
+            for k in list(last)[:8]:   # (each key back at its first value, the others at their last)
+                out.append((ref, {**last, k: next(iter(C.avail[k]))}))
+        labs = list(C.choices().get("waqf") or [])
+        if labs:   # (each stop form with each value of each other key: the rows over the stop form)
+            pairs = [(lab, k, v) for lab in labs for k, vs in C.avail.items() if len(vs) > 1 for v in vs]
+            out += [(ref, {"waqf": lab, k: v}) for lab, k, v in pairs[:60]]
+            out.append((ref, {"waqf": "__none__"}))
+    return out
+
+
+def _rawi_choices(args) -> tuple[str, dict]:
+    """One rāwī, one kind: `sura` (each whole), `page` (render.page's span), `ayah` (each alone, stopped), `resolve`
+    (non-default choices, _resolve_samples)."""
+    rawi, kind, suras, per_key = args
+    from mushaf_data.api import Mushaf
+    from mushaf_data.spine import words
+    m = Mushaf()
+    cnt, bad = Counter(), []
+    if kind == "sura":
+        for s in suras:
+            bad += [("sura", str(s), None, d) for d in choices_diff(m, rawi, str(s), cnt=cnt)]
+    elif kind == "page":
+        for p, ref, stop in _page_refs(rawi, suras):
+            bad += [(f"page {p}", ref, stop, d) for d in choices_diff(m, rawi, ref, stop, cnt=cnt)]
+    elif kind == "ayah":
+        keep, seen = set(suras), set()
+        for x in words():
+            a, b, _ = x.split(":")
+            if int(a) in keep and (a, b) not in seen:
+                seen.add((a, b))
+                bad += [("ayah", f"{a}:{b}", None, d) for d in choices_diff(m, rawi, f"{a}:{b}", cnt=cnt)]
+    elif kind == "resolve":
+        for ref, ch in _resolve_samples(m, rawi, suras, per_key):
+            bad += [("resolve", ref, None, d) for d in resolve_diff(m, rawi, ref, None, ch, cnt)]
+    return rawi, {"kind": kind, "count": cnt, "bad": bad}
+
+
+CHOICE_KINDS = ("sura", "page", "ayah", "resolve")
+
+
+# The differences of `--part choices` that have a reason, each counted under its id (docs/usul-model.md, "Stage 0, part
+# 3a", says for each which engine is at fault and what it changes in a built pack). "site:<key>": a key with one value
+# at a site one engine has alone (the sites part's differences: `--part sites`, SITE_RULES' «after R»); the text is
+# the reason there.
+CHOICE_SITE_KEYS = {
+    "silah_ha_mutaharrik": "new only: the old detector finds the ṣilah of a hāʾ after a mutaḥarrik only where Ḥafṣ's text "
+                           "writes no ṣilah letter (it reads the written one as text); the model asks on every such hāʾ",
+    "idgham_ghunna": "new only: the model asks the ghunnah on a nūn sākinah or tanwīn the ḍabṭ stratum marked, where the "
+                     "old detector has none (sites part: ghunna new only after dabt)",
+    "sakt_mafsul": "after a ṣilah of the mīm the model wrote, the word no longer ends in a sākin before the hamzah "
+                   "(sites part: old only after silah_*)",
+    "naql_word": "after a ṣilah of the mīm the model wrote (as sakt_mafsul)",
+    "ha_jam_yaqub": "old only: after the ṣilah of the mīm (silah_mim_hamza), which the model writes first",
+    "idgham_kabir_word": "old only: after the ṣilah of the mīm the model wrote",
+    "ibdal_sakin": "new only: al-Dūrī's farsh word with a hamzah the spine word lacks, 7:111:2 and 26:36:2, which the old "
+                   "detector reads on Ḥafṣ's text (docs/usul-model.md, «Hamz stratum», found on the way)",
+    "idgham_kabir": "old only: on a yāʾ zāʾidah kept (ya_zaida_listed, 18:24:12); new only: after ibdal_sakin "
+                    "(idgham_kabir@2:247:22, al-Sūsī)",
+    "ibdal_sakin_waqf": "new only: the model asks it at the stop where the old has none",
+    "hamz_waqf_mid": "old only: the old engine's stop key on a word whose hamzah the model reads as hadhf_damm (2:14:16)",
+    "hamz_waqf_final": "the stop's hamzah key at a site one engine has",
+    "hamz_waqf_zaid": "the stop's hamzah key at a site one engine has",
+    "muttasil": "a muttaṣil one engine finds (sites part: muttasil new only / old only after hamzatayn_kal)",
+    "munfasil": "a munfaṣil one engine finds (sites part: munfasil new only / old only after hamzatayn_kal, "
+                "silah_listed)",
+    "badal": "the old badal detector over-reaches at 6:54:18 and 60:4:14 (docs/usul-model.md, «Hamz stratum»)",
+    "hadhf_damm": "a ḥadhf of the ḍammah one engine finds",
+    "ha_jam_dropped": "the dropped yāʾ's hāʾ one engine lists",
+    "hamz_mufrad_listed": "a listed hamzah one engine reads",
+    "idgham_saghir_word": "a listed idghām ṣaghīr one engine reads",
+    "ya_idafa_wasl": "a yāʾ al-iḍāfah one engine reads",
+}
+CHOICE_REASONS = {
+    "fault:span_end": "a listed key on the stop word: Mushaf._listed_occs leaves the stop slot out unless BOTH_STATES "
+                      "(the old fault:span_end, 99:8:6); the model asks it there",
+    "order:sites": "key order: the same over the (key, word) pairs both engines have; a site one engine has alone moves "
+                   "a key's first word",
+    "order:word": "key order: each key's first shared word the same, the keys of one word ranked otherwise",
+    "munfasil:hamzatayn_kal": "munfaṣil with its values, new only: the second hamzah across words (hamzatayn_kal) left a "
+                              "madd before the next word's hamzah where the old engine has a muttaṣil (sites part: "
+                              "munfasil new only after hamzatayn_kal)",
+    "munfasil:silah_listed": "munfaṣil with its values, old only at 3:75:8 and 3:75:16 (sites part: munfasil old only after "
+                             "dabt+silah_listed)",
+    "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
+                           "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
+    "variant_data": "a key on a farsh word whose text is on variants.problems (the parity's variant_data: the model "
+                    "decodes it bare, Span.nodata)",
+}
+
+
+def choice_reason(d: tuple) -> str | None:
+    """The id of a choices_diff difference's reason (CHOICE_REASONS, or `site:<key>`), None where it has none."""
+    if d[0] == "order after sites":
+        return "order:sites"
+    if d[0] == "order within a word":
+        return "order:word"
+    if d[0] == "key new only at the stop":
+        return "fault:span_end"
+    if d[0].endswith("(variant_data)"):
+        return "variant_data"
+    if d[0] not in ("key old only", "key new only"):
+        return None
+    base = d[1].split("@")[0]
+    if len(d[2]) == 1:
+        return f"site:{base}" if base in CHOICE_SITE_KEYS else None
+    if base == "munfasil" and d[0] == "key new only":
+        return "munfasil:hamzatayn_kal"
+    if base == "munfasil" and set(d[3]) <= {"3:75:8", "3:75:16"}:
+        return "munfasil:silah_listed"
+    if base == "badal" and d[0] == "key old only" and set(d[3]) <= {"6:54:18", "60:4:14"}:
+        return "badal:old_overreach"
+    return None
+
+
+def reason_text(r: str) -> str:
+    return CHOICE_REASONS.get(r) or CHOICE_SITE_KEYS.get(r.removeprefix("site:"), "")
+
+
+def part_choices(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, per_key: int = 3) -> int:
+    """`--part choices`: the model's choices (mushaf_model/choices.py) against Mushaf.choices / Mushaf.prepare: each sūrah
+    whole, each page as render.page reads it, each āyah alone (stopped), and non-default choices (resolve)."""
+    import time
+    t0 = time.time()
+    res: dict[str, dict] = {}
+    with ProcessPoolExecutor(jobs) as ex:
+        for rawi, r in ex.map(_rawi_choices, [(x, k, suras, per_key) for x in ruwat for k in CHOICE_KINDS]):
+            res.setdefault(rawi, {})[r["kind"]] = r
+    print("\nThe choices without the old engine (mushaf_model/choices.py) against the old engine's: the uṣūl keys (which, "
+          "their order, their values in order, their cites), the ties, the farsh: keys, the waqf key's labels, the default "
+          "selection and stop form; and the choice read under non-default choices (accepted or refused, and how; the "
+          "selection; the stop form):")
+    tot = {k: Counter() for k in CHOICE_KINDS}
+    named, per, nbad = Counter(), defaultdict(Counter), 0
+    for rawi, rs in res.items():
+        line, b = [], []
+        for k in CHOICE_KINDS:
+            c = rs[k]["count"]
+            tot[k].update(c)
+            line.append(f"{k} {c['spans'] or c['choices']}")
+            for x in rs[k]["bad"]:
+                why = choice_reason(x[3])
+                if why:
+                    named[why] += 1
+                    per[why][rawi] += 1
+                else:
+                    b.append(x)
+        nbad += len(b)
+        print(f"  {rawi:18} {', '.join(line)}; {sum(per[w][rawi] for w in per)} under a reason; {len(b)} differ")
+        for x in b[:show]:
+            print(f"      DIFFER {str(x)[:400]}")
+    for k, c in tot.items():
+        print(f"  total {k:8}: " + ", ".join(f"{n} {v}" for n, v in sorted(c.items())))
+    print(f"  under a reason ({sum(named.values())}; each a difference of the engines with its cause, counted apart):")
+    for why, n in named.most_common():
+        print(f"    {n:6}  {why}: {reason_text(why)}")
+        print("            " + ", ".join(f"{r} {per[why][r]}" for r in res if per[why][r]))
+    print(f"  {nbad} differ ({time.time() - t0:.0f} s)")
+    return nbad
+
+
 def _tags_chunk(slots: list[str]) -> list[tuple[str, str, str]]:
     import model_tags_oracle as O
     from mushaf_data.spine import words
@@ -1854,12 +2269,17 @@ def main(argv=None) -> int:
     ap.add_argument("--show", type=int, default=30, help="list up to this many differences and boundary cases per rāwī")
     ap.add_argument("--passage", choices=("old", "model"), default=None,
                     help="where the new pipeline's passage comes from (default: old, built from Mushaf.prepare)")
+    ap.add_argument("--choices", choices=("old", "model"), default=None,
+                    help="where the choice lists, the resolved choice and the stop form come from (default: old)")
+    ap.add_argument("--per-key", type=int, default=3, help="āyāt per key in the choices part's non-default choices")
     a = ap.parse_args(argv)
     if a.params:
         os.environ[PARAMS_ENV] = a.params
     if a.passage:
         os.environ[PASSAGE_ENV] = a.passage
-    print(f"parameters: {params_source()}; passage: {passage_source()}")
+    if a.choices:
+        os.environ[CHOICES_ENV] = a.choices
+    print(f"parameters: {params_source()}; passage: {passage_source()}; choices: {choices_source()}")
     suras = _range("1-2,18") if a.quick else _range(a.surah)
     ruwat = a.rawi.split(",")
     parts = a.part.split(",")
@@ -1930,6 +2350,8 @@ def main(argv=None) -> int:
         bad += part_passage(ruwat, suras, a.jobs, a.show)
     if "tags" in parts:
         bad += part_tags(suras, a.jobs, a.show)
+    if "choices" in parts:
+        bad += part_choices(ruwat, suras, a.jobs, a.show, a.per_key)
     if "oracle" in parts:
         print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter, and, against forms_initial, "
               "every word opening with one after the sākin of the word before; a word counts under each reason it has):")
