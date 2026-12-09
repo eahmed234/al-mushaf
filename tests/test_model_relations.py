@@ -1,0 +1,252 @@
+"""The relation layer (docs/usul-model.md §5.5, §8 step 4): data/relations/ generated from data/constraints.yaml and the
+old engine's `tied` (mushaf_model/relations_build.py), the validity function (mushaf_model/relations.py), and its proof
+against the old engine's taḥrīr. The whole proof is `python3 tools/model_parity.py --part relations`; here a sample of
+it (for each enforced row, the first page whose pack carries it, and a few words of the waqf seam), and for each check
+a broken input it catches: a tuple removed from an allowed list, a row dropped, a rāwī removed from a row, an equality
+broken, a stale generated file, the scope flipped, book text in a generated file. No Arabic is typed here.
+"""
+import copy
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from functools import lru_cache
+from pathlib import Path
+
+from mushaf_model import relations as RL
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+PACKS = ROOT / "build" / "pack" / "madinah15" / "index.json"
+packs = unittest.skipUnless(PACKS.exists(), "build/pack not built: python3 -m render.pack build")
+ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿ]+(?:\s+[؀-ۿݐ-ݿ]+){2,}")
+
+
+@lru_cache(maxsize=1)
+def _generated():
+    from mushaf_model.relations_build import generate
+    return generate()
+
+
+def _fresh() -> RL.Relations:
+    """A Relations of its own (a broken copy may be made of its rows)."""
+    return RL.Relations(*copy.deepcopy(RL.read_dir()))
+
+
+def _row(R, rid):
+    return next(r for r in R.implications + R.equalities if r["id"] == rid)
+
+
+@lru_cache(maxsize=None)
+def _sample_pages(rawi: str) -> tuple[int, ...]:
+    """For each constraint a pack of the rāwī carries, the first page that carries it."""
+    from render.pack import load_rawi
+    out, seen = [], set()
+    for p, pk in sorted(load_rawi(rawi)[0].items()):
+        new = {c["id"] for c in pk["constraints"]} - seen
+        if new:
+            seen |= new
+            out.append(p)
+    return tuple(out)
+
+
+def _prove(rawi: str, R=None, scope="span", pages=None):
+    import model_parity as M
+    return M._rawi_relations((rawi, 4096, 2000, set(pages or _sample_pages(rawi)), scope), R=R)[1]
+
+
+class Generated(unittest.TestCase):
+    def test_files_are_current(self):
+        """data/relations is what data/constraints.yaml and the tie rule give now."""
+        from mushaf_model.relations_build import stale
+        self.assertEqual(stale(), [])
+
+    def test_a_stale_file_is_caught(self):
+        """A generated file changed by hand (or a source changed since) is reported stale; so is one missing."""
+        from mushaf_model.relations_build import stale
+        files, _ = _generated()
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in files.items():
+                (Path(d) / n).write_text(t, encoding="utf-8")
+            self.assertEqual(stale(Path(d)), [])
+            (Path(d) / "implications.yaml").write_text(files["implications.yaml"].replace("[tul, tul]", "[tul, qasr]", 1),
+                                                       encoding="utf-8")
+            (Path(d) / "equalities.yaml").unlink()
+            self.assertEqual(stale(Path(d)), ["equalities.yaml", "implications.yaml"])
+
+    def test_no_book_text(self):
+        """No run of three or more Arabic words in a generated file (the constraints' `source`, `note`, `cond` are never
+        copied); a quote slipped into a row is caught."""
+        files, _ = _generated()
+        for n, t in files.items():
+            self.assertIsNone(ARABIC_RUN.search(t), n)
+        from mushaf_data.spine import words
+        w = words()
+        three = " ".join(w[s] for s in ("2:255:1", "2:255:2", "2:255:3"))
+        self.assertIsNotNone(ARABIC_RUN.search(files["implications.yaml"] + f"\n# {three}\n"))
+
+    def test_every_constraint_accounted_for(self):
+        """Each of the 22 constraints is a row (implication or equality) or listed with its reason; each row keeps its
+        id, ruwāt, cite and today's flags; nothing quoted is copied."""
+        import yaml
+        from mushaf_model.relations_build import Build
+        cons = yaml.safe_load((ROOT / "data" / "constraints.yaml").read_text(encoding="utf-8"))
+        b = Build().run()
+        ids = {r["id"] for r in b.implications} | {r["id"] for r in b.equalities if "waqf" in r}
+        gone = {cid for cid, _ in b.not_expressed}
+        self.assertEqual(ids | gone, {c["id"] for c in cons})
+        self.assertFalse(ids & gone)
+        by = {c["id"]: c for c in cons}
+        for r in b.implications:
+            c = by[r["id"]]
+            self.assertEqual(r["ruwat"], c["rawi"])
+            self.assertEqual(r["enforced"], c.get("enforced", True))
+            self.assertEqual(r["status"], c["status"])
+            self.assertEqual("; ".join(r["cite"]), c["cite"])
+            self.assertFalse({"source", "note", "cond", "decision"} & set(r))
+
+    def test_cond_carried_by_keys(self):
+        """warsh_badal_dhawat_ya's cond: the keys it names are not bound by the row, and each place it names is read
+        under such a key (the packs' rules) or has its own key (the statements)."""
+        from mushaf_model.statements import load
+        row = _row(RL.load(), "warsh_badal_dhawat_ya")
+        bound = {k for p in row["over"] for k in [p.get("key")] + p.get("also", [])}
+        self.assertFalse(bound & set(row["not_keys"]))
+        S = load()
+        self.assertEqual(S.resolve("warsh", "badal", "10:51:7").key, "badal@10:51:7")
+        self.assertEqual(S.resolve("warsh", "badal", "10:91:1").key, "badal@10:91:1")
+
+    @packs
+    def test_cond_place_53_50(self):
+        from render.pack import load_rawi
+        row = _row(RL.load(), "warsh_badal_dhawat_ya")
+        cats = [r["cat"] for pk in load_rawi("warsh")[0].values() for ln in pk["view"]["lines"]
+                for it in ln.get("items", []) if it.get("slot") == "53:50:4" for r in it.get("rules", [])]
+        imala = [c for c in cats if c.startswith("imala")]
+        self.assertTrue(imala)
+        self.assertTrue(set(imala) <= set(row["not_keys"]))
+
+
+class Check(unittest.TestCase):
+    def test_imports_no_old_engine(self):
+        code = ("import sys; from mushaf_model import relations as R; R.load().check('warsh', {'badal': 'qasr'}); "
+                "print(sorted(m for m in sys.modules if m.startswith('mushaf_data')))")
+        out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.strip(), "[]")
+
+    def test_names_no_rawi(self):
+        import inspect
+        from mushaf_data.ruwat import RUWAT
+        src = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", inspect.getsource(RL))
+        self.assertEqual([r for r in RUWAT if re.search(rf"\b{r}\b", src)], [])
+
+    def test_a_tuple_refused_and_named(self):
+        R = RL.load()
+        bad = R.check("warsh", {"badal": "tawassut", "imala_ya": "fath"})
+        self.assertEqual([x.row for x in bad], ["warsh_badal_dhawat_ya"])
+        self.assertTrue(R.valid("warsh", {"badal": "tawassut", "imala_ya": "taqlil"}))
+        self.assertTrue(R.valid("hafs", {"badal": "tawassut", "imala_ya": "fath"}))   # (no row names him)
+
+    def test_as_base(self):
+        """A finer case stands for its category where the span has not the category itself, never beside it."""
+        R = RL.load()
+        self.assertFalse(R.valid("warsh", {"badal": "tawassut", "imala_alif_tanith": "fath"}))
+        sel = {"badal": "tawassut", "imala_ya": "taqlil", "imala_alif_tanith": "fath"}
+        def imp(**kw):
+            return [x.row for x in R.check("warsh", sel, **kw) if x.kind == "implication"]
+        self.assertEqual(imp(), [])                                  # (as the old engine: the category is there)
+        self.assertEqual(imp(scope="reading"), ["warsh_badal_dhawat_ya"])   # (each key of the class)
+
+    def test_scope(self):
+        """span: a row binds only where the span holds its keys; reading: the whole selection."""
+        R = RL.load()
+        sel = {"badal": "tawassut", "imala_ya": "fath"}
+        self.assertTrue(R.valid("warsh", sel, span=["badal"]))
+        self.assertFalse(R.valid("warsh", sel, span=["badal"], scope="reading"))
+        with self.assertRaises(ValueError):
+            R.check("warsh", sel, scope="page")
+
+    def test_tied(self):
+        """A finer case moves with its category where the span offers both the same values; by its word's class for the
+        waṣl before a sākin; an equality broken refuses."""
+        R = RL.load()
+        off = {"imala_alif_tanith": ["fath", "taqlil"], "imala_ya": ["fath", "taqlil"]}
+        self.assertEqual(R.tied("warsh", list(off), off), {"imala_alif_tanith": "imala_ya"})
+        self.assertEqual(R.tied("warsh", list(off), {**off, "imala_ya": ["fath"]}), {})
+        sel = {"imala_alif_tanith": "taqlil", "imala_ya": "fath"}
+        self.assertEqual([x.row for x in R.check("hafs", sel, offered=off)], ["tied:imala_alif_tanith=imala_ya"])
+        off = {"imala_wasl_sakin": ["fath"], "imala_ya": ["fath"], "imala_listed": ["fath"]}
+        both = {"imala_wasl_sakin": [frozenset({"imala:imala_ya", "imala:imala_listed"})]}
+        self.assertEqual(R.tied("hafs", list(off), off, both), {"imala_wasl_sakin": "imala_ya"})
+        listed = {"imala_wasl_sakin": [frozenset({"imala:imala_listed"})]}
+        self.assertEqual(R.tied("hafs", list(off), off, listed), {"imala_wasl_sakin": "imala_listed"})
+
+
+@packs
+class Proof(unittest.TestCase):
+    """The proof's sample: Warsh and Khallād, for each constraint their packs carry the first page carrying it, every
+    combination of the page's switchable keys, the old engine's verdict and the relation's, the refusing rows named."""
+
+    def _ok(self, r):
+        self.assertEqual(r["enum"]["differ"], 0, r["bad"][:3])
+        self.assertEqual(r["tie_bad"], [])
+
+    def test_warsh(self):
+        r = _prove("warsh")
+        self._ok(r)
+        self.assertGreater(r["enum"]["refused_old"], 0)
+
+    def test_khallad(self):
+        r = _prove("khallad")
+        self._ok(r)
+        self.assertGreater(r["refusals"]["enum:khallad_sakt_al_waqf"], 0)
+
+    def test_a_tuple_removed(self):
+        R = _fresh()
+        _row(R, "warsh_badal_lin")["allowed"].remove(["tul", "tul"])
+        self.assertGreater(_prove("warsh", R)["enum"]["differ"], 0)
+
+    def test_a_row_dropped(self):
+        R = _fresh()
+        R.implications = [r for r in R.implications if r["id"] != "warsh_badal_arid"]
+        self.assertGreater(_prove("warsh", R)["enum"]["differ"], 0)
+
+    def test_a_rawi_removed(self):
+        R = _fresh()
+        _row(R, "khallad_sakt_al_waqf")["ruwat"] = []
+        self.assertGreater(_prove("khallad", R)["enum"]["differ"], 0)
+
+    def test_an_equality_broken(self):
+        R = _fresh()
+        R.equalities = [r for r in R.equalities if r["id"] != "tied:imala_alif_tanith=imala_ya"]
+        self.assertTrue(_prove("warsh", R, pages=_sample_pages("warsh")[:3] + (55,))["tie_bad"])
+
+    def test_the_scope_flipped(self):
+        """The proof is of today's scope: judged with scope="reading" the same cases differ."""
+        self.assertGreater(_prove("warsh", scope="reading")["enum"]["differ"], 0)
+
+
+class Seam(unittest.TestCase):
+    """The stop rows over the waqf stratum's derivations against the old engine, on al-Fātiḥah and al-Baqarah."""
+
+    def _seam(self, R=None):
+        import model_parity as M
+        return M.waqf_seam(["khallad"], [1, 2], R)["khallad"]
+
+    def test_seam(self):
+        r = self._seam()
+        self.assertEqual(r["bad"], [])
+        self.assertGreater(r["count"]["sakt_al refused"], 0)
+        self.assertGreater(r["count"]["two_tashil refused"], 0)
+
+    def test_seam_rows_broken(self):
+        R = _fresh()
+        _row(R, "khallad_sakt_al_waqf")["allowed"].remove(["sakt", "tahqiq"])
+        R.equalities = [r for r in R.equalities if r["id"] != "hamzah_hishm_two_tashil"]
+        kinds = {x[0] for x in self._seam(R)["bad"]}
+        self.assertEqual(kinds, {"sakt_al", "two_tashil"})
+
+
+if __name__ == "__main__":
+    unittest.main()

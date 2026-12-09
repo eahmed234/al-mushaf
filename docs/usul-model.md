@@ -787,3 +787,61 @@ the check; the selection (defaults, ties) from the relation instead of the old `
 107 cases and 19 tables' entries no rule reads (new families, §9); the adapter, which only `--params adapter` and the
 direct check still use, and the build reads its constants (FIXED, TABLE_CASES, WAQF_SCOPE, `unanchored`'s matching,
 `alt_wujuh`): it can go with the old engine at step 6, once those constants are the build's own.
+
+### Step 4: the relation, done 2026-12-08
+
+`python3 -m mushaf_model.relations_build` (about 3 s; `--check` says whether the files are current) reads
+`data/constraints.yaml` (ids, ruwāt, `cats`, `allowed`, cites and flags only: never `source`, `note`, `cond` or `decision`)
+and the old engine's `tied` and writes `data/relations/` (schema: [data.md](data.md), "relations/"): `implications.yaml`,
+`equalities.yaml` and `sources.yaml`, the empty scaffold (the ṣughrā has one source per rāwī; none is entered). Its report
+is in `build/relations/report.txt`. `mushaf_model/relations.py` judges a selection from those files alone (it imports
+nothing of `mushaf_data` and names no rāwī; tests check both): `Relations.check(rawi, selection, scope=…, span=…,
+offered=…, sites=…, waqf=…)` gives the rows that refuse it, each named. The tests are `tests/test_model_relations.py`.
+
+- **Implications:** 17, all enforced (Warsh 16, Khallād 1): allowed tuples over statement keys as the constraints state
+  them. A constraint written for a category binds its finer case where the span has not the category itself (`also`:
+  today's `as_base`; only `imala_alif_tanith` for `imala_ya` is used). warsh_badal_dhawat_ya's `cond` is carried by keys:
+  the ruʾūs al-āy are `imala_ras_ay(_ha)`, 53:50:4 is read under `imala_ras_ay`, and آلآن's badal is its own key at 10:51:7
+  and 10:91:1 (`not_keys`, `cond_places`; a test checks each). No ordered values: no constraint of today needs "at least".
+- **Equalities:** 46. 45 are `tied` (a finer case moves with the category it refines where the span offers both the same
+  values): the five sub-categories with a base, the two ruʾūs al-āy cases, and the waṣl before a sākin with the word's
+  imālah class (a tag selector; the listed class only where no detector class marks the word). One is budur 65
+  (`hamzah_hishm_two_tashil`): the stop form's tas-hīl derivations take one length.
+- **Not expressed (4):** `khalaf_sakt_mafsul_waqf` (enforced false): `waqf_initial` is no derivation of the waqf stratum
+  (its `spots` skip a word's first letter and read no previous word); `khallad_sirat_sakt_al` (enforced false):
+  `sirat_1_6` is no statement key; `badal_equal` (implicit): holds by the one key `badal`; `madd_degrees` (decided, not
+  enforced): holds by itself under three lengths.
+- **data/tahrir/** (budur 69 rows, dabba 225): read by the old engine for display only (`Word.tahrir`, `explain`); it
+  refuses nothing, so nothing of it is a relation row.
+
+**The waqf seam (§6 step 5).** khallad_sakt_al_waqf is a row over `sakt_al` and the `takhfif` of the derivation of the
+hamzah after lām al-taʿrīf (`Hamzah.zaid`, `before: sakin`): the old `waqf_al` "naql" is takhfīf `naql`, the hamzah kept
+(`waqf_al` = the sakt_al value) is `tahqiq`. budur 65 is an equality over the derivations' `length`. Both are proved over
+every word with a hamzah (`waqf_seam`): Khallād 5,368 (word, stop label, sakt_al) cases, 1,342 refused, 0 differ; the
+two tas-hīls 1,201 combinations of words with two hamzahs or more for each of Ḥamzah's ruwāt, 92 refused, each exactly
+the old engine's missing label, 0 differ (Hishām changes one hamzah only). Missing: Khalaf's `waqf_initial` (above); the
+stopped word in the proof is decoded from the old engine's reading of it (step 6 gives it from the new strata).
+
+**The proof** (`python3 tools/model_parity.py --part relations`, about 50 s alone; on every built page pack):
+- render.pack's own enumeration (constraint_proof's: every combination of a page's switchable uṣūl and waqf keys up to
+  4,096, else 2,000 drawn): 60,349 compared (its recorded total), refused 9,011 by the old engine (Warsh 8,964, Khallād 47)
+  and 9,011 by the relation, the same rows named, 0 differ.
+- prove's random draws, replayed (its pages, seed 1, 20 cases a page, the old engine's verdict deciding a draw, the stop
+  form picked as `Mushaf.read` picks it): 35,079 cases, 2,703 refused (all Warsh's: badal_arid 1,261, badal_dhawat_ya
+  1,258, badal_lin 767), 0 differ: the recorded figures.
+- Ties: the equality rows give each pack's `tied` on all 12,080 pages (0 differ). The first runs found three faults of
+  mine, each a broken tie: `imala_ya_ra` is no sub-category (the detector names it, with no base); a listed word with a
+  detector class is that class; and a farsh word's class is read from the rāwī's variant (21:104:2 for Abū Jaʿfar).
+- Broken inputs the tests catch: a tuple removed, a row dropped, a rāwī removed from a row, an equality dropped, a stale
+  or missing file, the scope flipped, three Arabic words in a file, the seam's rows broken.
+
+**Scope (§10.1), for Eisa.** The same cases judged with `scope="reading"`: the page's selection made whole with the
+rāwī's other keys at their defaults (a key tied to one it follows takes its value). Only Warsh differs: 1,639 of the
+14,234 enumerated cases and 517 of the 4,422 draws are refused by the whole reading and allowed on the page; none the
+other way. By row (enumeration): badal_dhawat_ya 584, badal_arid 375, آلآن's lin rows 364 (lin_hamz ṭūl with the
+place's badal at its default qaṣr), and mixtures. Examples: p2 (2:1:1) badal tawassuṭ, madd_arid tawassuṭ: no imala_ya on
+the page, refused by badal_dhawat_ya with imala_ya fatḥ; p4 (2:17:1) badal ṭūl, lin_hamz ṭūl, madd_arid ishbāʿ: refused
+by warsh_alan_lin_10_51_7 and _10_91_1; p24 (2:154:1) lin_hamz ṭūl alone: also by badal_lin.
+
+Left: Khalaf's `waqf_initial` and `sirat_1_6` (neither enforced today); the selection's defaults from the relation instead
+of `_resolve` (step 6); sources when kubrā data comes.

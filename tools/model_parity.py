@@ -7,7 +7,7 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
-    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements
+    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
 
 Parts:
@@ -880,6 +880,342 @@ def part_statements(ruwat: list[str], suras: list[int], jobs=None, show: int = 3
     return nb + nk
 
 
+# --- the relation layer against the old engine's taḥrīr (§8 step 4) ---------------------------------------------------
+
+PROVE_SEED, PROVE_DRAWS = 1, 20   # render.pack prove's defaults, as build/pack/proof.json records them
+
+
+def _old_cons(rawi: str) -> list[dict]:
+    """The constraints the old engine checks for the rāwī (mushaf_data.constraints.allowed: with `cats`, not enforced
+    false)."""
+    from mushaf_data.constraints import CONSTRAINTS
+    return [c for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in c["rawi"]]
+
+
+class _RelPage:
+    """One built page pack of one rāwī, read for the relation proof: its keys, the span's sites and tags, the stop word and
+    each stop label's combination in the waqf stratum."""
+
+    def __init__(self, m, rawi: str, pack: dict, R, need_tags: set):
+        from render import page as P
+        self.rawi, self.pack, self.R = rawi, pack, R
+        self.page = pack["page"]
+        self.u = [(k, w) for k, w, kind in pack["keys"] if kind == "u"]
+        self.span = [k for k, _ in self.u]
+        self.offered = {k: list(w) for k, w in self.u}
+        self.labels = next((list(w) for k, w, kind in pack["keys"] if kind == "w"), None)
+        self.sites = self._sites(m, need_tags)
+        self.word, self.combo = None, {}
+        if self.labels:
+            self.word = m.stop_word(rawi, P.covering_ref(P.page_lines(self.page)))
+            self.combo = self._combos()
+        self.new_tied = R.tied(rawi, self.span, self.offered, self.sites)
+        self.first = next((it["slot"] for ln in pack["view"]["lines"] for it in ln.get("items", []) if it["t"] == "word"),
+                          "?")
+
+    def _sites(self, m, need: set) -> dict:
+        """key → the tag sets of its sites' words, for the keys an equality row selects by tag (the rules of the page view:
+        the old engine's category per slot, the key `cat@slot` where the page has one; the tags of the word as the rāwī
+        reads it, `rawi_word`: his farsh variant's, else the base word's)."""
+        from mushaf_model.base import base
+        out: dict[str, list] = {}
+        names = set(self.span)
+        for ln in self.pack["view"]["lines"]:
+            for it in ln.get("items", []):
+                if it["t"] != "word":
+                    continue
+                for r in it.get("rules", []):
+                    slot = r.get("slot", it["slot"])
+                    k = f"{r['cat']}@{slot}" if f"{r['cat']}@{slot}" in names else r["cat"]
+                    if k in need:
+                        w = rawi_word(m, self.rawi, slot)
+                        w = base(slot) if w is None else w
+                        out.setdefault(k, []).append(frozenset().union(*(s.tags for s in w)) if w else frozenset())
+        return out
+
+    def _combos(self) -> dict:
+        """stop label → its combination of (Hamzah, Derivation) in the waqf stratum, the stop word decoded from the old
+        engine's reading of it (every option and the mixed product on, as act_waqf looks a label up)."""
+        from mushaf_model import waqf as Q
+        from mushaf_model.decode import decode
+        w = decode(self.word)
+        out = {}
+        for c in Q.combos(w, waqf_scope(self.rawi), **Q.ALL_OPTIONS):
+            out.setdefault(Q.label(tuple(d for _, d in c)), c)
+        missing = [lab for lab in self.labels if lab not in out]
+        if missing:
+            raise AssertionError(f"{self.rawi} p{self.page}: stop labels with no combination: {missing}")
+        return out
+
+    def selection(self, assign: dict[int, int], tied: dict) -> dict:
+        """The uṣūl keys' values: `assign` (index into pack keys → wajh index; others the default), then `tied`."""
+        keys = self.pack["keys"]
+        ch = {}
+        for i, (k, w, kind) in enumerate(keys):
+            if kind == "u":
+                ch[k] = w[assign.get(i, 0)]
+        for k, p in tied.items():
+            if k in ch and p in ch:
+                ch[k] = ch[p]
+        return ch
+
+    # the two engines' verdicts: (label read at the stop, sorted ids of what refuses)
+    def old(self, ch: dict, lab: str | None, free: bool, cons: list[dict]):
+        from mushaf_data.constraints import allowed, at_stop
+        if self.labels and free:
+            lab = next((f for f in self.labels if allowed(self.rawi, at_stop(ch, self.word, f), cons)), self.labels[0])
+        x = at_stop(ch, self.word, lab) if self.labels else ch
+        return lab, sorted(c["id"] for c in cons if not allowed(self.rawi, x, [c]))
+
+    def new(self, ch: dict, lab: str | None, free: bool, scope: str = "span", reading: dict | None = None):
+        sel = reading if reading is not None else ch
+
+        def ref(lb):
+            return self.R.check(self.rawi, sel, scope=scope, span=self.span, offered=self.offered, sites=self.sites,
+                                waqf=self.combo.get(lb) if lb is not None else None)
+        if self.labels and free:
+            lab = next((f for f in self.labels if not ref(f)), self.labels[0])
+        return lab, sorted({r.row for r in ref(lab)})
+
+
+def _reading_selection(R, rawi: str, ch: dict, everything: dict) -> dict:
+    """The page's selection made whole for scope="reading": every key the rāwī has on any page (`everything`: key → its
+    values, default first) at its default, except a key an equality row (with no site selector) makes follow a key of the
+    selection that has the same values: that key's value (the reader chose it once)."""
+    out = dict(ch)
+    follow = {r["keys"][0]: r["keys"][1] for r in R.rows(rawi)[1] if "keys" in r and not (r.get("where") or {})}
+    for k, vals in everything.items():
+        if k in out:
+            continue
+        p = follow.get(k)
+        if p in out and set(everything.get(p, ())) == set(vals):
+            out[k] = out[p]
+        else:
+            out[k] = vals[0]
+    return out
+
+
+def _rawi_relations(args, R=None) -> tuple[str, dict]:
+    """One rāwī: every built page pack (render.pack's), with constraint_proof's enumeration and prove's random draws
+    (the same pages, seeds and order), each judged by the old engine (mushaf_data.constraints.allowed and at_stop, the
+    stop form as Mushaf.read picks it) and by the relation (mushaf_model.relations, `scope`: "span" is today's); the
+    equalities' ties against the pack's `tied`; and scope="reading" on the same cases. `pages_only`: those pages, and
+    no draws (the tests' sample); `R`: a Relations of the caller's (a broken copy)."""
+    rawi, limit, samples, pages_only, scope = args
+    import random
+    from mushaf_data.api import Mushaf
+    from mushaf_model.relations import load
+    from render.pack import load_rawi, prove_pages, random_choice
+    R = R or load()
+    m = Mushaf()
+    cons = _old_cons(rawi)
+    packs, _ = load_rawi(rawi)
+    if pages_only:
+        packs = {p: x for p, x in packs.items() if p in pages_only}
+    need = {r["keys"][0] for r in R.rows(rawi)[1] if "keys" in r and (r.get("where") or {}).get("tag")}
+    pages = {p: _RelPage(m, rawi, pk, R, need) for p, pk in sorted(packs.items())}
+    everything: dict[str, list] = {}
+    for pg in pages.values():
+        for k, w in pg.u:
+            everything.setdefault(k, list(w))
+    res = {"pages": len(pages), "tie_bad": [], "enum": Counter(), "draw": Counter(), "bad": [], "scope_ex": [],
+           "scope_rows": Counter(),
+           "waqf_pages": sum(1 for pg in pages.values() if pg.labels), "refusals": Counter()}
+
+    def judge(kind, pg, assign, choice_lab, free):
+        ch_old = pg.selection(assign, pg.pack["tied"])
+        ch_new = pg.selection(assign, pg.new_tied)
+        lo, old = pg.old(ch_old, choice_lab, free, cons)
+        whole = _reading_selection(R, rawi, ch_new, everything)
+        ln, new = pg.new(ch_new, choice_lab, free, scope=scope, reading=whole if scope == "reading" else None)
+        c = res[kind]
+        c["cases"] += 1
+        c["refused_old"] += bool(old)
+        c["refused_new"] += bool(new)
+        for x in old:
+            res["refusals"][f"{kind}:{x}"] += 1
+        if old != new or (lo != ln):
+            c["differ"] += 1
+            if len(res["bad"]) < 20:
+                res["bad"].append((kind, pg.page, pg.first, {k: v for k, v in ch_new.items()
+                                                             if v != pg.offered[k][0]}, lo, old, ln, new))
+        _, rd = pg.new(ch_new, choice_lab, free, scope="reading", reading=whole)
+        if bool(rd) != bool(new):
+            c["scope_differ"] += 1
+            c["span_only" if new else "reading_only"] += 1
+            why = tuple(sorted(set(rd) - set(new))) or tuple(new)
+            res["scope_rows"][f"{kind}:{'+'.join(why)}"] += 1
+            if len(res["scope_ex"]) < 3 and all(x[-1] != why for x in res["scope_ex"]):
+                res["scope_ex"].append((kind, pg.page, pg.first, {k: v for k, v in ch_new.items()
+                                                                  if v != pg.offered[k][0]}, why))
+        return bool(old)
+
+    # the ties
+    for p, pg in pages.items():
+        if pg.new_tied != pg.pack["tied"]:
+            res["tie_bad"].append((p, pg.pack["tied"], pg.new_tied))
+    # constraint_proof's enumeration (render.pack): every combination of the switchable uṣūl and waqf keys up to `limit`,
+    # else `samples` random ones, one rng for the rāwī in page order
+    rng = random.Random(rawi)
+    for p, pg in pages.items():
+        keys = pg.pack["keys"]
+        sw = [i for i, (k, w, kind) in enumerate(keys) if kind in ("u", "w") and len(w) > 1 and k not in pg.pack["tied"]]
+        sizes = [len(keys[i][1]) for i in sw]
+        total = 1
+        for s in sizes:
+            total *= s
+        combos = (itertools.product(*[range(s) for s in sizes]) if total <= limit
+                  else (tuple(rng.randrange(s) for s in sizes) for _ in range(samples)))
+        wi = next((i for i, k in enumerate(keys) if k[2] == "w"), None)
+        for combo in combos:
+            assign = dict(zip(sw, combo))
+            lab = keys[wi][1][assign.get(wi, 0)] if wi is not None else None
+            judge("enum", pg, assign, lab, False)
+    # prove's random draws: its pages (render.pack.prove_pages), four to a job, each job's rng seeded as _prove_job's; a
+    # draw is a case when the old engine accepts it, else counted refused, up to 20 cases or 100 draws a page
+    if not pages_only:
+        sel = prove_pages([rawi])[rawi]
+        for i in range(0, len(sel), 4):
+            chunk = sel[i:i + 4]
+            rng = random.Random(f"{PROVE_SEED}:{rawi}:{chunk[0]}")
+            for p in chunk:
+                pg = pages[p]
+                pos = {k[0]: j for j, k in enumerate(pg.pack["keys"])}
+                n = tries = 0
+                while n < PROVE_DRAWS and tries < PROVE_DRAWS * 5:
+                    tries += 1
+                    choice = random_choice(pg.pack, rng)
+                    assign = {pos[k]: pg.pack["keys"][pos[k]][1].index(v) for k, v in choice.items()
+                              if pg.pack["keys"][pos[k]][2] == "u"}
+                    lab = choice.get("waqf")
+                    free = pg.labels is not None and lab not in (pg.labels or ())
+                    if judge("draw", pg, assign, lab, free):
+                        res["draw"]["refused"] += 1
+                        continue
+                    n += 1
+                    res["draw"]["accepted"] += 1
+    return rawi, res
+
+
+def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
+    """The stop rows over the waqf stratum's derivations, against the old engine on every word of the chosen sūrahs:
+    khallad_sakt_al_waqf (each stop label of every word with a hamzah after lām al-taʿrīf, with sakt_al sakt and none:
+    the old at_stop + allowed against the row over the article hamzah's derivation), and hamzah_hishm_two_tashil (each
+    combination of a word with two hamzahs or more whose label the old engine has: offered by mushaf_data.waqf.forms
+    exactly when the equality row accepts it)."""
+    from mushaf_data.api import Mushaf
+    from mushaf_data.constraints import allowed, at_stop
+    from mushaf_data.spine import words
+    from mushaf_data.waqf import al_part, forms as old_forms
+    from mushaf_model import waqf as Q
+    from mushaf_model.relations import load
+    from mushaf_model.write import write
+    m, R = Mushaf(), R or load()
+    out = {}
+    for rawi in ruwat:
+        scope = waqf_scope(rawi)
+        cons = [c for c in _old_cons(rawi) if any(k == "waqf_al" for k in c["cats"])]
+        cnt, bad = Counter(), []
+        for slot in words():
+            if int(slot.split(":")[0]) not in suras:
+                continue
+            w = rawi_word(m, rawi, slot)
+            if w is None or not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
+                continue
+            w = stopped_word(m, rawi, slot)
+            hz = Q.spots(w, scope)
+            if not hz:
+                continue
+            text = write(w)
+            olds = {lab for lab, _ in old_forms(text, rawi)}
+            combos = Q.combos(w, scope, **Q.ALL_OPTIONS)
+            by_label = {}
+            for c in combos:
+                by_label.setdefault(Q.label(tuple(d for _, d in c)), c)
+            if cons and any(al_part(text, lab) is not None for lab in olds):
+                for lab in sorted(olds):
+                    for v in ("sakt", "none"):
+                        o = all(allowed(rawi, at_stop({"sakt_al": v}, text, lab), [c]) for c in cons)
+                        n = R.valid(rawi, {"sakt_al": v}, span=["sakt_al"], waqf=by_label[lab])
+                        cnt["sakt_al cases"] += 1
+                        cnt["sakt_al refused"] += not o
+                        if o != n:
+                            bad.append(("sakt_al", slot, lab, v, o, n))
+            if len(hz) > 1:
+                for c in combos:
+                    lab = Q.label(tuple(d for _, d in c))
+                    if lab is None:
+                        continue   # a derivation the old engine lacks: not the old engine's to judge
+                    o = lab in olds
+                    n = not [r for r in R.check(rawi, {}, waqf=c) if r.row == "hamzah_hishm_two_tashil"]
+                    cnt["two_tashil cases"] += 1
+                    cnt["two_tashil refused"] += not n
+                    if o != n:
+                        bad.append(("two_tashil", slot, lab, o, n))
+        out[rawi] = {"count": cnt, "bad": bad}
+    return out
+
+
+def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, seam: bool = True) -> int:
+    """`--part relations`: the relation layer (mushaf_model/relations.py) against the old engine's taḥrīr on every built
+    page pack, and the waqf seam over the spine (`waqf_seam`)."""
+    import time
+    t0 = time.time()
+    with ProcessPoolExecutor(jobs) as ex:
+        res = dict(ex.map(_rawi_relations, [(r, 4096, 2000, None, "span") for r in ruwat]))
+    print("\nThe relation layer against the old engine's taḥrīr (render.pack's proof enumeration on every built page; "
+          "prove's draws; scope span):")
+    tot = {"enum": Counter(), "draw": Counter()}
+    nbad = 0
+    for rawi, r in res.items():
+        e, d = r["enum"], r["draw"]
+        tot["enum"].update(e)
+        tot["draw"].update(d)
+        nbad += e["differ"] + d["differ"] + len(r["tie_bad"])
+        print(f"  {rawi:18} pages {r['pages']} (waqf {r['waqf_pages']}); enumeration {e['cases']} refused "
+              f"{e['refused_old']}/{e['refused_new']} differ {e['differ']}; draws {d['cases']} (accepted {d['accepted']}, "
+              f"refused {d['refused']}) differ {d['differ']}; ties differ {len(r['tie_bad'])}")
+        for x in r["bad"][:show]:
+            print(f"      DIFFER {x}")
+        for x in r["tie_bad"][:show]:
+            print(f"      TIE {x}")
+    e, d = tot["enum"], tot["draw"]
+    print(f"  total: enumeration {e['cases']} compared, refused {e['refused_old']} (old) / {e['refused_new']} (new), "
+          f"{e['differ']} differ; draws {d['accepted']} cases, {d['refused']} refused, {d['differ']} differ")
+    by = Counter()
+    for r in res.values():
+        by.update(r["refusals"])
+    print("  refusals by constraint (old engine): " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
+    print("\nScope (docs/usul-model.md §10.1, not decided): the same cases judged with scope=\"reading\" (the page's "
+          "selection made whole with the rāwī's defaults; a key tied to one it follows takes its value):")
+    for rawi, r in res.items():
+        e, d = r["enum"], r["draw"]
+        if e["scope_differ"] or d["scope_differ"]:
+            print(f"  {rawi:18} enumeration {e['scope_differ']} of {e['cases']} (refused by reading only "
+                  f"{e['reading_only']}, by span only {e['span_only']}); draws {d['scope_differ']} of {d['cases']} "
+                  f"({d['reading_only']} / {d['span_only']})")
+            print("      by row: " + ", ".join(f"{k} {v}" for k, v in sorted(r["scope_rows"].items())))
+            for x in r["scope_ex"]:
+                print(f"      e.g. {x}")
+    others = [rw for rw, r in res.items() if not (r["enum"]["scope_differ"] or r["draw"]["scope_differ"])]
+    print(f"  no difference: {', '.join(others)}")
+    if seam:
+        wr = [x for x in ruwat if waqf_scope(x) != "none"]
+        print("\nThe waqf seam (the stop rows over the waqf stratum's derivations, every word with a hamzah):")
+        with ProcessPoolExecutor(jobs) as ex:
+            sres = {}
+            for part in ex.map(waqf_seam, [[x] for x in wr], [suras] * len(wr)):
+                sres.update(part)
+        for rawi, r in sres.items():
+            print(f"  {rawi:18} " + (", ".join(f"{k} {v}" for k, v in sorted(r["count"].items())) or "no word a stop row binds") +
+                  f"; differ {len(r['bad'])}")
+            for x in r["bad"][:show]:
+                print(f"      DIFFER {x}")
+            nbad += len(r["bad"])
+    print(f"  ({time.time() - t0:.0f} s)")
+    return nbad
+
+
 def _range(s: str) -> list[int]:
     out = []
     for part in s.split(","):
@@ -990,6 +1326,8 @@ def main(argv=None) -> int:
                         print(f"  {st.upper()} {rawi} {slot} old {old}  {d}")
     if "statements" in parts:
         bad += part_statements(ruwat, suras, a.jobs, a.show)
+    if "relations" in parts:
+        bad += part_relations(ruwat, suras, a.jobs, a.show)
     if "oracle" in parts:
         print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter; a word counts under each "
               "reason it has):")

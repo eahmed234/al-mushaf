@@ -36,6 +36,7 @@ frozen file differs from the base revision.
 | `layout/signs.json` | Ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | renderer (`render/marks.py`) | no |
 | `layout/ruku_indopak13.json` | Rukūʿ places of a 13-line Indo-Pak print | `python3 -m render.ruku build` | renderer (`render/ruku.py`, `ruku_marks.py`) | no |
 | `statements/*.yaml` | The new model's statements layer (docs/usul-model.md §5.4): each rāwī's values per rule key and selector, the keys, the lemmas, the place tags | generated: `python3 -m mushaf_model.statements_build` from `usul/`, `place_wujuh.yaml` and the engine's constants; never edited | `mushaf_model/statements.py`, `mushaf_model/base.py` (`tags.yaml`), `tools/model_parity.py` | no |
+| `relations/*.yaml` | The new model's relation layer (docs/usul-model.md §5.5): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, budur 65), the empty sources scaffold | generated: `python3 -m mushaf_model.relations_build` from `constraints.yaml` and the old engine's `tied`; never edited | `mushaf_model/relations.py`, `tools/model_parity.py` | no |
 
 ### Which files make a reading
 
@@ -729,6 +730,48 @@ statement and lists each split in its report.
 | `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any) |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out (a listed word Ḥafṣ writes without it: `adapter.unanchored`) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
+
+## `relations/` (generated)
+
+The relation layer of the new model (docs/usul-model.md §5.5, §8 step 4): which statement values a rāwī may read together.
+Written by `python3 -m mushaf_model.relations_build` from `constraints.yaml` (its `id`, `rawi`, `cats`, `allowed`, `cite`,
+`enforced`, `status`; never `source`, `note`, `cond` or `decision`, which quote the books) and the old engine's `tied`
+(`mushaf_data.cases.SUBCATS`), never by hand: a test fails when a file differs from what the sources give now (`--check`).
+Read by `mushaf_model/relations.py`, which imports nothing of `mushaf_data`. The build reports every constraint it could
+not express, with the reason (`build/relations/report.txt`).
+
+`implications.yaml`: one row per constraint with `cats` that could be expressed.
+
+| Key | Type | Meaning | Req. |
+|---|---|---|---|
+| `id` | str | the constraint's id | yes |
+| `ruwat` | list | the ruwāt it names (its `rawi`) | yes |
+| `over` | list | the positions: `{key, also}` (a choice key; `also`: finer cases that stand for it where the span has not the key itself, `constraints.as_base`), or `{waqf: {Hamzah fields}, field}` (the stop form's derivation of the hamzah whose fields match, mushaf_model/waqf.py: its `field`) | yes |
+| `allowed` | list of lists | the tuples allowed, in `over` order; a stop position's value is the derivation field's (`waqf_al` "naql" → `naql`; the hamzah kept → `tahqiq`) | yes |
+| `cite` | list | book and page, split from the constraint's `cite` | yes |
+| `enforced`, `status` | bool, str | the constraint's flags (`enforced` true when the constraint has none) | yes |
+| `not_keys`, `cond_places` | list | a `cond` carried by keys: the keys it keeps out of the row and the places it names (a test checks each place is read under such a key) | no |
+
+`equalities.yaml`: two kinds of row.
+
+| Key | Type | Meaning | Req. |
+|---|---|---|---|
+| `id` | str | `tied:<a>=<b>[@<tag>]`, or the constraint's id | yes |
+| `keys` | [a, b] | `tied`: where the span holds both, `a` follows `b` | one of |
+| `where` | map | `{tag: [t], not_tag: [u]}`: only at a site of `a` whose word carries a tag `t` (or `t:…`) and no `u` (the word's imālah class) | with `keys` |
+| `when` | str | `same_values`: only where the span offers `a` and `b` the same values, as a set (the khulf convention) | with `keys` |
+| `waqf`, `field` | map, str | the stop form's derivations whose fields match (`{takhfif: tashil}`) take one value of `field` (`length`): budur 65 | one of |
+| `ruwat` | list | the ruwāt it binds (all twenty for `tied`) | yes |
+| `cite` | list | book and page (`tied`: none; `from` names the old rule) | yes |
+| `enforced`, `status` | bool, str | as above | `enforced` |
+
+`sources.yaml`: `[]`. The scaffold for §5.5's sources (a tree per rāwī ending in book + chain, with attributions); the
+ṣughrā has one source per rāwī and none is entered.
+
+Validity (`Relations.check(rawi, selection, scope=…, span=…, offered=…, sites=…, waqf=…)`): a list of `Refusal`s (row, keys,
+values), empty when the selection is valid. `scope="span"` (today's, the default): an implication binds only where the
+span holds every key it names; `scope="reading"`: on the whole selection (docs/usul-model.md §10.1, not decided).
+Equalities bind in the span under either scope.
 
 ## Not verified
 
