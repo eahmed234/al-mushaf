@@ -241,13 +241,25 @@ def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | No
 
 def find_kabir(ctx: Ctx) -> list[Site]:
     """mushaf_data.usul._find_idgham_kabir over the written clusters."""
+    return _find_kabir(ctx)[0]
+
+
+def kabir_case(ctx: Ctx) -> str | None:
+    """The case of the word's idgham_kabir site, as the old engine names it on its occurrence (usul.Occ.case):
+    "mutaqāribayn" for two near letters (the table's second row), None for two like ones or no site."""
+    sites, like = _find_kabir(ctx)
+    return "mutaqāribayn" if sites and sites[0].key == "idgham_kabir" and not like else None
+
+
+def _find_kabir(ctx: Ctx) -> tuple[list[Site], bool]:
+    """(find_kabir's sites, whether the site is of two like letters)."""
     nw = ctx.next_word
     if ctx.stop or not nw:
-        return []
+        return [], False
     cls, st = _clusters(ctx.word)
     ncl, _ = _clusters(nw)
     if not cls or not ncl:
-        return []
+        return [], False
     goes = _silah_goes(cls)
     m = len(cls) - 2 if goes else len(cls) - 1
     ml = cls[m]
@@ -257,10 +269,10 @@ def find_kabir(ctx: Ctx) -> list[Site]:
     if l1 == ncl[0][0] and not hamzah and set(ml[1:]) & {FATHA, DAMMA, KASRA} and ml[0] not in "اى" \
             and not ("tanwin" in ms and (set(ml[1:]) & TANWIN or _iqlab_tanwin(ml))) \
             and not ("shadda" in ms and SHADDA in ml) and not ({"taa_mukhbir", "taa_mukhatab"} & ms and _pronoun_taa(cls)):
-        return [Site("idgham_kabir", st[m])]
+        return [Site("idgham_kabir", st[m])], True
     listed = _listed(ctx.word, "kabir_listed") and _listed(nw, "kabir_listed")
     kind = _mutaqarib(listed, write(Word(list(ctx.word))), cls, ncl)
-    return [Site(kind, st[-1])] if kind else []
+    return ([Site(kind, st[-1])] if kind else []), False
 
 
 def act_kabir(ctx: Ctx, site: Site, v: str) -> list:

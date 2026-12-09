@@ -261,6 +261,11 @@ Places (Eisa):
   `scope="reading"` is the default of the validity function (`mushaf_model/relations.py`); the proof against the old
   engine, which judges by span, passes `scope="span"`. Nothing in `mushaf_data/`, `render/`, `web/` or the packs
   changes until the swap (usul-model.md §8 step 6), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
+- **Qālūn's ṣilah of the mīm is one choice** (Eisa, 2026-12-09): he reads the ṣilah before a hamzat al-qaṭʿ and
+  before any other mutaḥarrik, or neither (wafi 51 gives him the choice in every mīm al-jamʿ before a mutaḥarrik,
+  hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offer `silah_mim` and `silah_mim_hamza`
+  apart with no tie, so the site accepts one without the other. To fix with the engine switch (stage 4), not before:
+  a tie for Qālūn in `data/constraints.yaml` (a thaw), which changes his packs.
 
 ## Rendering
 

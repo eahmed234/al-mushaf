@@ -6,216 +6,255 @@ munfasil:
   listed: munfasil
   values: [qasr, tawassut, ishba]
   order: [0, 0.0]
+  record: {table: munfasil, case: 0}
 silah_mim:
   table: silah_mim
   case: 0
   listed: silah_mim
   values: [sukun, silah]
   order: [0, 2.01]
+  record: {table: silah_mim, case: 0}
 silah_mim_hamza:
   table: silah_mim_hamza
   case: 0
   listed: silah_mim_hamza
   values: [sukun, silah]
   order: [0, 2.0]
+  record: {table: silah_mim_hamza, case: 0}
 silah_ha:
   table: silah_ha
   case: 1
   listed: silah_ha
   values: [none, silah]
   order: [0, 12.0]
+  record: {table: silah_ha, case: 1}
 silah_ha_mutaharrik:
   table: silah_ha
   case: 0
   listed: silah_ha
   values: [silah, none]
   order: [0, 12.01]
+  record: {table: silah_ha, case: 0}
 ibdal_sakin:
   table: ibdal_sakin
   case: 0
   listed: ibdal_sakin
   values: [tahqiq, ibdal]
   order: [0, 13.0]
+  record: {table: ibdal_sakin, case: 0}
 naql:
   table: naql
   case: 0
   listed: naql
   values: [none, naql]
   order: [0, 14.0]
+  record: {table: naql, case: 0}
 naql_word:
   table: naql
   case: 0
   listed: naql
   values: [none, naql]
   order: [0, 19.0]
+  record: {table: naql, case: 0}
 ha_jam_yaa:
   table: ha_mim_jam
   case: 0
   listed: ha_mim_jam
   values: [kasr_ha, damm_ha]
   order: [0, 3.03]
+  record: {table: ha_mim_jam, case: 0}
 ha_jam_yaqub:
   table: ha_mim_jam
   case: 1
   listed: ha_mim_jam
   values: [kasr_ha, damm_ha]
   order: [0, 4.0]
+  record: {table: ha_mim_jam, case: 1}
 ha_jam_dropped:
   table: ha_mim_jam
   case: 1
   listed: ha_mim_jam
   values: [kasr_ha, damm_ha]
   order: [2, 14]
+  record: {table: ha_mim_jam, case: 1}
 ha_jam_sakin_yaa:
   table: ha_mim_jam
   case: 4
   listed: ha_mim_jam
   values: [kasr_ha, damm_ha]
   order: [0, 3.0]
+  record: {table: ha_mim_jam, case: 4}
 ha_jam_sakin_kasra:
   table: ha_mim_jam
   case: 5
   listed: ha_mim_jam
   values: [kasr_ha, damm_ha]
   order: [0, 3.01]
+  record: {table: ha_mim_jam, case: 5}
 mim_jam_sakin:
   table: ha_mim_jam
   case: 3
   listed: ha_mim_jam
   values: [damm_mim, kasr_mim, itbaa]
   order: [0, 3.02]
+  record: {table: ha_mim_jam, case: 3}
 ya_idafa_fath:
   table: ya_idafa
   case: 0
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 0]
+  record: {table: ya_idafa, case: 0}
 ya_idafa_kasr:
   table: ya_idafa
   case: 1
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 1]
+  record: {table: ya_idafa, case: 1}
 ya_idafa_damm:
   table: ya_idafa
   case: 2
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 2]
+  record: {table: ya_idafa, case: 2}
 ya_idafa_lam:
   table: ya_idafa
   case: 3
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 3]
+  record: {table: ya_idafa, case: 3}
 ya_idafa_wasl:
   table: ya_idafa
   case: 4
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 4]
+  record: {table: ya_idafa, case: 4}
 ya_idafa_other:
   table: ya_idafa
   case: 5
   listed: ya_idafa
   values: [opened, sukun, dropped]
   order: [2, 5]
+  record: {table: ya_idafa, case: 5}
 iltiqa_sakinayn:
   table: iltiqa_sakinayn
   case: 0
   listed: iltiqa_sakinayn
   values: [kasr, damm]
   order: [0, 5.0]
+  record: {table: iltiqa_sakinayn, case: 0}
 iltiqa_sakinayn_tanwin:
   table: iltiqa_sakinayn
   case: 1
   listed: iltiqa_sakinayn
   values: [kasr, damm]
   order: [0, 5.01]
+  record: {table: iltiqa_sakinayn, case: 1, drawn: false}
 iltiqa_sakinayn_aw:
   table: iltiqa_sakinayn
   case: 2
   listed: iltiqa_sakinayn
   values: [kasr, damm]
   order: [0, 5.02]
+  record: {table: iltiqa_sakinayn, case: 2}
 iltiqa_sakinayn_qul:
   table: iltiqa_sakinayn
   case: 3
   listed: iltiqa_sakinayn
   values: [kasr, damm]
   order: [0, 5.03]
+  record: {table: iltiqa_sakinayn, case: 3}
 iltiqa_sakinayn_kasr:
   table: iltiqa_sakinayn
   case: 6
   listed: iltiqa_sakinayn
   values: [kasr]
   order: [0, 6.0]
+  record: {table: iltiqa_sakinayn, case: 6}
 idgham_kabir:
   table: idgham_kabir
   case: 0
   listed: idgham_kabir
   values: [izhar, idgham]
   order: [0, 15.0]
+  record:
+    table: idgham_kabir
+    case: 0
+    cases: {mutaqāribayn: 2}
 idgham_kabir_mim:
   table: idgham_kabir
   case: 4
   listed: idgham_kabir
   values: [izhar, ikhfa_mim]
   order: [0, 15.01]
+  record: {table: idgham_kabir, case: 4}
 idgham_kabir_word:
   table: idgham_kabir
   case: 3
   listed: idgham_kabir
   values: [izhar, idgham]
   order: [0, 16.0]
+  record: {table: idgham_kabir, case: 3}
 sakt_huruf:
   table: sakt_huruf
   case: 0
   listed: sakt_huruf
   values: [none, sakt]
   order: [0, 17.0]
+  record: {table: sakt_huruf, case: 0}
 hamzatayn_kal_fath:
   table: hamzatayn_kalimatayn_muttafiq
   case: 0
   listed: hamzatayn_kalimatayn_muttafiq
   values: [tahqiq, isqat_ula, tashil_ula, ibdal_ula_waw_idgham, tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ya, ibdal_thaniya_ishba]
   order: [0, 22.0]
+  record: {table: hamzatayn_kalimatayn_muttafiq, case: 0}
 hamzatayn_kal_kasr:
   table: hamzatayn_kalimatayn_muttafiq
   case: 1
   listed: hamzatayn_kalimatayn_muttafiq
   values: [tahqiq, isqat_ula, tashil_ula, ibdal_ula_waw_idgham, tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ya, ibdal_thaniya_ishba]
   order: [0, 22.01]
+  record: {table: hamzatayn_kalimatayn_muttafiq, case: 1}
 hamzatayn_kal_d1:
   table: hamzatayn_kalimatayn_mukhtalif
   case: 0
   listed: hamzatayn_kalimatayn_mukhtalif
   values: [tahqiq, tashil_ya, tashil_waw, ibdal_waw, ibdal_ya]
   order: [0, 22.02]
+  record: {table: hamzatayn_kalimatayn_mukhtalif, case: 0}
 hamzatayn_kal_d2:
   table: hamzatayn_kalimatayn_mukhtalif
   case: 1
   listed: hamzatayn_kalimatayn_mukhtalif
   values: [tahqiq, tashil_ya, tashil_waw, ibdal_waw, ibdal_ya]
   order: [0, 22.03]
+  record: {table: hamzatayn_kalimatayn_mukhtalif, case: 1}
 hamzatayn_kal_d3:
   table: hamzatayn_kalimatayn_mukhtalif
   case: 2
   listed: hamzatayn_kalimatayn_mukhtalif
   values: [tahqiq, tashil_ya, tashil_waw, ibdal_waw, ibdal_ya]
   order: [0, 22.04]
+  record: {table: hamzatayn_kalimatayn_mukhtalif, case: 2}
 hamzatayn_kal_d4:
   table: hamzatayn_kalimatayn_mukhtalif
   case: 3
   listed: hamzatayn_kalimatayn_mukhtalif
   values: [tahqiq, tashil_ya, tashil_waw, ibdal_waw, ibdal_ya]
   order: [0, 22.05]
+  record: {table: hamzatayn_kalimatayn_mukhtalif, case: 3}
 hamzatayn_kal_d5:
   table: hamzatayn_kalimatayn_mukhtalif
   case: 4
   listed: hamzatayn_kalimatayn_mukhtalif
   values: [tahqiq, tashil_ya, tashil_waw, ibdal_waw, ibdal_ya]
   order: [0, 22.06]
+  record: {table: hamzatayn_kalimatayn_mukhtalif, case: 4}
 badal:
   table: badal
   case: 0
@@ -225,6 +264,7 @@ badal:
   order_at:
   - - {listed_only: badal_listed}
     - [2, 15]
+  record: {table: badal, case: 0}
 ibdal_sakin_waqf:
   table: hamz_waqf
   case: 4
@@ -232,6 +272,7 @@ ibdal_sakin_waqf:
   values: [tahqiq, ibdal]
   order: [0, 13.03]
   waqf_form: true
+  record: {table: hamz_waqf, case: 4}
 hamzatayn_waqf:
   table: hamz_waqf
   case: 3
@@ -239,6 +280,7 @@ hamzatayn_waqf:
   values: [tahqiq, tashil, tashil_idkhal, tahqiq_idkhal, ibdal]
   order: [0, 21.03]
   waqf_form: true
+  record: {table: hamz_waqf, case: 3}
 hamz_waqf_final:
   table: hamz_waqf
   case: 0
@@ -246,6 +288,7 @@ hamz_waqf_final:
   values: [tahqiq, ibdal_madd, ibdal_qasr, tashil_rawm_madd, tashil_rawm_qasr]
   order: [1, 2]
   waqf_form: true
+  record: {table: hamz_waqf, case: 0}
 hamz_waqf_mid:
   table: hamz_waqf
   case: 1
@@ -253,90 +296,105 @@ hamz_waqf_mid:
   values: [tahqiq, tashil, hadhf, ibdal_ya]
   order: [1, 3]
   waqf_form: true
+  record: {table: hamz_waqf, case: 1}
 hamzatayn:
   table: hamzatayn
   case: 0
   listed: hamzatayn
   values: [tahqiq, tashil, tashil_idkhal, tahqiq_idkhal, ibdal, ibdal_ula_waw]
   order: [0, 21.0]
+  record: {table: hamzatayn, case: 0}
 idgham_ghunna:
   table: idgham_ghunna
   case: 0
   listed: idgham_ghunna
   values: [ghunna, bila_ghunna]
   order: [0, 23.0]
+  record: {table: idgham_ghunna, case: 0}
 imala_ra:
   table: imala
   case: 0
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 24.0]
+  record: {table: imala, case: 0}
 imala_fawatih_ra:
   table: imala
   case: 14
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 9.0]
+  record: {table: imala, case: 14}
 imala_adra:
   table: imala
   case: 15
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 7.0]
+  record: {table: imala, case: 15}
 imala_fawatih_ta:
   table: imala
   case: 21
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 21}
 imala_fawatih_ya_yasin:
   table: imala
   case: 22
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 22}
 imala_fawatih_ya_maryam:
   table: imala
   case: 23
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 23}
 imala_fawatih_ha_maryam:
   table: imala
   case: 24
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 24}
 imala_fawatih_ha_taha:
   table: imala
   case: 25
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 25}
 imala_fawatih_ha_mim:
   table: imala
   case: 26
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 10.0]
+  record: {table: imala, case: 26}
 hamzatayn_wasl:
   table: hamzatayn
   case: 4
   listed: hamzatayn
   values: [wasl_ibdal_alif, wasl_ibdal_qasr, wasl_tashil]
   order: [0, 11.0]
+  record: {table: hamzatayn, case: 4}
 imala_nas:
   table: imala
   case: 2
   listed: imala
   values: [fath, imala]
   order: [0, 25.0]
+  record: {table: imala, case: 2}
 imala_kafirin:
   table: imala
   case: 1
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 26.0]
+  record: {table: imala, case: 1}
 imala_ya:
   table: imala
   case: 3
@@ -346,6 +404,7 @@ imala_ya:
   order_at:
   - - {stop_tag: 'imala_stop:'}
     - [1, 0.5]
+  record: {table: imala, case: 3}
 hadhf_damm:
   table: hadhf_damm
   case: 0
@@ -355,6 +414,7 @@ hadhf_damm:
   order_at:
   - - {listed_only: hadhf_listed}
     - [2, 13]
+  record: {table: hadhf_damm, case: 0}
 hamz_waqf_zaid:
   table: hamz_waqf
   case: 2
@@ -362,6 +422,7 @@ hamz_waqf_zaid:
   values: [tahqiq, tashil]
   order: [1, 1]
   waqf_form: true
+  record: {table: hamz_waqf, case: 2}
 imala_ya_ra:
   table: imala
   case: 4
@@ -371,90 +432,105 @@ imala_ya_ra:
   order_at:
   - - {stop_tag: 'imala_stop:'}
     - [1, 0.5]
+  record: {table: imala, case: 4}
 imala_jaa_shaa:
   table: imala
   case: 5
   listed: imala
   values: [fath, imala]
   order: [0, 30.0]
+  record: {table: imala, case: 5}
 imala_zad:
   table: imala
   case: 6
   listed: imala
   values: [fath, imala]
   order: [0, 30.01]
+  record: {table: imala, case: 6}
 imala_fiil:
   table: imala
   case: 7
   listed: imala
   values: [fath, imala]
   order: [0, 30.02]
+  record: {table: imala, case: 7}
 imala_duri_kisai:
   table: imala
   case: 8
   listed: imala
   values: [fath, imala]
   order: [0, 30.03]
+  record: {table: imala, case: 8}
 imala_tawrah:
   table: imala
   case: 13
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, 30.04]
+  record: {table: imala, case: 13}
 imala_raa:
   table: imala
   case: 18
   listed: imala
   values: [fath, imala_both, imala_hamza, imala_rah, taqlil_both]
   order: [0, 31.0]
+  record: {table: imala, case: 18}
 imala_raa_pronoun:
   table: imala
   case: 20
   listed: imala
   values: [fath, imala_both, imala_hamza, imala_rah, taqlil_both]
   order: [0, 31.01]
+  record: {table: imala, case: 20}
 imala_raa_sakin:
   table: imala
   case: 19
   listed: imala
   values: [fath, imala_both, imala_hamza, imala_rah, taqlil_both]
   order: [0, 31.02]
+  record: {table: imala, case: 19}
 idgham_saghir_word:
   table: idgham_saghir
   case: 19
   listed: idgham_saghir
   values: [izhar, idgham]
   order: [2, 6]
+  record: {table: idgham_saghir, case: 19}
 ya_zaida_listed:
   table: ya_zaida
   case: null
   listed: ya_zaida
   values: [dropped, kept_wasl, kept_both, kept_waqf]
   order: [2, 9]
+  record: {table: '', case: null}
 imala_listed:
   table: imala
   case: null
   listed: imala
   values: [fath, taqlil, imala]
   order: [2, 10]
+  record: {table: '', case: null}
 naql_listed:
   table: naql
   case: null
   listed: naql
   values: [none, naql, naql_alif]
   order: [2, 11]
+  record: {table: '', case: null}
 hamzatayn_listed:
   table: hamzatayn
   case: 0
   listed: hamzatayn
   values: [single_hamza, tahqiq, tashil, ibdal_ula_waw, ibdal, tashil_idkhal, isqat_ula]
   order: [2, 12]
+  record: {table: hamzatayn, case: 0}
 hamz_mufrad_fa_damm:
   table: hamz_mufrad
   case: 0
   listed: hamz_mufrad
   values: [tahqiq, ibdal_waw]
   order: [0, 28.0]
+  record: {table: hamz_mufrad, case: 0}
 hamz_mufrad_listed:
   table: hamz_mufrad
   case: 0
@@ -462,6 +538,7 @@ hamz_mufrad_listed:
   values: [tahqiq, ibdal_ya, ibdal_ya_maftuha, ibdal, ibdal_ya_idgham, hadhf_tashdid_zay, tashil_thaniya, tashil_hadhf_ya,
     tahqiq_hadhf_ya, hamz_sakina_for_waw]
   order: [2, 8]
+  record: {table: hamz_mufrad, case: 0}
 silah_ha_listed:
   table: silah_ha
   case: 0
@@ -469,12 +546,14 @@ silah_ha_listed:
   values: [silah, none, sukun, kasr_ha, hamz_damm_qasr, hamz_damm_silah, hamz_kasr_qasr, nohamz_kasr_qasr, nohamz_kasr_silah,
     nohamz_silah, nohamz_sukun]
   order: [2, 7]
+  record: {table: silah_ha, case: 0}
 muttasil:
   table: muttasil
   case: 0
   listed: muttasil
   values: [tawassut, ishba]
   order: [0, 34.0]
+  record: {table: muttasil, case: 0, drawn: false}
 sakt_al:
   table: sakt_al
   case: 0
@@ -484,12 +563,14 @@ sakt_al:
   order_at:
   - - {seg: 1}
     - [0, 31.99]
+  record: {table: sakt_al, case: 0, drawn: false}
 sakt_mafsul:
   table: sakt_mafsul
   case: 0
   listed: sakt_mafsul
   values: [none, sakt]
   order: [0, 33.0]
+  record: {table: sakt_mafsul, case: 0, drawn: false}
 tarqiq_ra:
   table: tarqiq_ra
   case: 1
@@ -506,72 +587,84 @@ lin_hamz:
   listed: lin_hamz
   values: [qasr, tawassut, tul]
   order: [0, 32.0]
+  record: {table: lin_hamz, case: 0, drawn: false}
 madd_arid:
   table: madd_arid
   case: 0
   listed: madd_arid
   values: [qasr, tawassut, ishba]
   order: [1, 0]
+  record: {table: madd_arid, case: 0, drawn: false}
 madd_lazim_haraka:
   table: madd_lazim
   case: 3
   listed: madd_lazim
   values: [ishba, qasr]
   order: [0, 8.0]
+  record: {table: madd_lazim, case: 3, drawn: false}
 hamzatayn_maksurah:
   table: hamzatayn
   case: 1
   listed: hamzatayn
   values: [tahqiq, tashil, tashil_idkhal, tahqiq_idkhal, ibdal, ibdal_ula_waw]
   order: [0, 21.01]
+  record: {table: hamzatayn, case: 1}
 hamzatayn_madmumah:
   table: hamzatayn
   case: 2
   listed: hamzatayn
   values: [tahqiq, tashil, tashil_idkhal, tahqiq_idkhal, ibdal, ibdal_ula_waw]
   order: [0, 21.02]
+  record: {table: hamzatayn, case: 2}
 ibdal_sakin_ayn:
   table: ibdal_sakin
   case: 1
   listed: ibdal_sakin
   values: [tahqiq, ibdal]
   order: [0, 13.01]
+  record: {table: ibdal_sakin, case: 1}
 ibdal_sakin_lam:
   table: ibdal_sakin
   case: 2
   listed: ibdal_sakin
   values: [tahqiq, ibdal]
   order: [0, 13.02]
+  record: {table: ibdal_sakin, case: 2}
 imala_alif_tanith:
   table: imala
   case: 9
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, class]
+  record: {table: imala, case: 9}
 imala_wasl_sakin:
   table: imala
   case: 11
   listed: null
   values: [fath, taqlil, imala]
   order: [0, class]
+  record: {table: imala, case: 11}
 imala_wasl_sakin_ra:
   table: imala
   case: 12
   listed: null
   values: [fath, taqlil, imala]
   order: [0, class]
+  record: {table: imala, case: 12}
 imala_ras_ay:
   table: imala
   case: 10
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, class]
+  record: {table: imala, case: 10}
 imala_ras_ay_ha:
   table: imala
   case: 16
   listed: imala
   values: [fath, taqlil, imala]
   order: [0, class]
+  record: {table: imala, case: 16}
 madd_lazim: {table: madd_lazim, case: 0, listed: null, values: null}
 madd_lazim_harfi: {table: madd_lazim, case: 1, listed: null, values: null}
 dabt: {table: null, case: null, listed: null, values: null}

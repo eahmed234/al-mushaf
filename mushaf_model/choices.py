@@ -224,6 +224,7 @@ class Choices:
     farsh: dict
     forms: list                 # [(label, combination)] (default reading)
     stop_text: list | None = None   # the stop word's segments as the default reading leaves them before the waqf stratum
+    hits: list = field(default_factory=list)   # the rules' hits of the default reading, strata a-e (rules.Hit)
 
     @property
     def stop_index(self) -> int | None:
@@ -323,6 +324,38 @@ def _hafs_munfasil(ref: str, stop) -> set:
     return {H.all[s.i] for s in p.sites if s.key == "munfasil"}
 
 
+def keeps(s: Site, P: SP.Span, p: Params, ref: str, stop) -> bool:
+    """Whether a site the rules asked is a choice key's (the module docstring, "The keys"): a key keys.yaml gives an
+    `order`, on a slot of the span or on the context word where the passage reads on (not its stop keys there), not a
+    key of the stop's hamzah for a rāwī of the waqf chapter, not a munfaṣil on a letter an earlier rule wrote unless
+    Ḥafṣ's reading has one on the word. Sets `s.stop`. (`p` must be the Params that asked: its `hafs` memo is kept on
+    it.)"""
+    S = statements()
+    n = len(P.slots)
+    s.stop = P.stop is not None and s.i == P.slots.index(P.stop)
+    k = S.keys.get(s.answer.base) or S.keys.get(s.key) or {}
+    if "order" not in k or (s.i >= n and P.stop is not None):
+        return False
+    if k.get("waqf_form") and p.answer("waqf_hamz", s.i).values[0] != "none":
+        return False
+    if s.i >= n and (k.get("waqf_form") or order_of(s, S.keys)[0] == 1):
+        return False   # (the context word is the run's last word, so the rules read it as stopped: not its stop keys)
+    if s.key == "munfasil" and s.seg_tags & NO_MUNFASIL:
+        hafs = getattr(p, "_hafs_munfasil", None)
+        if hafs is None:
+            hafs = p._hafs_munfasil = _hafs_munfasil(ref, stop)
+        if P.all[s.i] not in hafs:
+            return False
+    return True
+
+
+def sort_key(s: Site, keys: dict) -> tuple:
+    """The old engine's order of the kept sites: by group, then word, then rank (one rank, one word: by letter, as a
+    detector that finds several, the openings', yields them)."""
+    g, r = order_of(s, keys)
+    return g, s.i, r, s.seg
+
+
 def of(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None) -> Choices:
     """The passage's choices (module docstring); `choice`'s `farsh:` keys pick the groups read (its other keys are not
     read here: the keys and the stop forms are the default reading's, as Mushaf.choices and Mushaf.prepare give them)."""
@@ -330,31 +363,14 @@ def of(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None
     P = SP.read(rawi, ref, stop, choice)
     S = statements()
     ws, p, hits = _run(P, rawi, choice)
-    n = len(P.slots)
-    keep, hafs = [], None
-    for s in p.sites:
-        s.stop = P.stop is not None and s.i == P.slots.index(P.stop)
-        k = S.keys.get(s.answer.base) or S.keys.get(s.key) or {}
-        if "order" not in k or (s.i >= n and P.stop is not None):
-            continue
-        if k.get("waqf_form") and p.answer("waqf_hamz", s.i).values[0] != "none":
-            continue
-        if s.i >= n and (k.get("waqf_form") or order_of(s, S.keys)[0] == 1):
-            continue   # (the context word is the run's last word, so the rules read it as stopped: not its stop keys)
-        if s.key == "munfasil" and s.seg_tags & NO_MUNFASIL:
-            if hafs is None:
-                hafs = _hafs_munfasil(ref, stop)
-            if P.all[s.i] not in hafs:
-                continue
-        keep.append(s)
-    keep.sort(key=lambda s: (order_of(s, S.keys)[0], s.i, order_of(s, S.keys)[1], s.seg))   # (one rank, one word: by
-    # letter, as a detector that finds several, the openings', yields them)
+    keep = [s for s in p.sites if keeps(s, P, p, ref, stop)]
+    keep.sort(key=lambda s: sort_key(s, S.keys))
     avail: dict = {}
     for s in keep:
         a = s.answer
         if a.key not in avail:
             avail[a.key] = {v: _cite(a.statement, rawi, v) for v in a.values}
-    C = Choices(rawi, ref, P, keep, avail, {}, dict(P.keys), [])
+    C = Choices(rawi, ref, P, keep, avail, {}, dict(P.keys), [], hits=hits)
     C._stop = stop
     C.tied = relations().tied(rawi, list(avail), {k: list(v) for k, v in avail.items()}, C.tag_sites())
     if P.stop_word:

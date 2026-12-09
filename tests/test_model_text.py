@@ -21,7 +21,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices",
+           "records")
 PARTS = 8   # the spine's comparison in this many tests (the runner runs them in parallel)
 
 
@@ -309,8 +310,14 @@ class WithoutTheOldEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.CHOICE_READS = _choice_reads()
+        # the rule records (docs/usul-model.md, "Stage 0, part 3b"): defaults, a non-default value, a refusal and a stop
+        # form of a waqf rāwī (the choice reads'), and a span with differences under reasons (warsh 2:1-7)
+        cls.RECORD_READS = [("default", "susi", "1", {}), ("default", "hisham", "2:1-5", {}),
+                            ("reasons", "warsh", "2:1-7", {})] + \
+            [(w, r, ref, ch) for w, r, ref, ch in cls.CHOICE_READS if w != "tied"]
         out = subprocess.run([sys.executable, "-m", "tests.model_no_old_engine", *cls.READS,
-                              *(f"{r}:{ref}@{json.dumps(ch, ensure_ascii=False)}" for _, r, ref, ch in cls.CHOICE_READS)],
+                              *(f"{r}:{ref}@{json.dumps(ch, ensure_ascii=False)}" for _, r, ref, ch in cls.CHOICE_READS),
+                              *(f"+{r}:{ref}@{json.dumps(ch, ensure_ascii=False)}" for _, r, ref, ch in cls.RECORD_READS)],
                              cwd=ROOT, capture_output=True, text=True, check=True)
         cls.got = json.loads(out.stdout)
 
@@ -415,6 +422,43 @@ class WithoutTheOldEngine(unittest.TestCase):
             if what == "refused":
                 self.assertTrue(got["error"].startswith("taḥrīr:") and got["refused_by"], got["error"])
         self.assertEqual(seen, {"non-default", "tied", "refused", "stop form"})
+
+    def test_records(self):
+        """The rule records read with the old engine refused (mushaf_model/records.py) are the old engine's
+        (Mushaf.read(marks=True)): every word's fields and records equal, except where the parity names a reason
+        (`records_diff`, run here with both engines), and those are the in-process model's; a refusal is refused."""
+        import model_parity as MP
+        from dataclasses import asdict
+        from mushaf_data.api import Mushaf
+        from mushaf_model import records
+        m = Mushaf()
+        norm = lambda x: json.loads(json.dumps(x, ensure_ascii=False))  # noqa: E731
+        compared = rules = 0
+        for what, rawi, ref, ch in self.RECORD_READS:
+            got = self.got[f"+{rawi}:{ref}@{json.dumps(ch, ensure_ascii=False)}"]
+            try:
+                old, err = m.read(rawi, ref, ch or None, marks=True), None
+            except ValueError as e:
+                old, err = None, str(e)
+            self.assertEqual(MP._err_kind(got["error"]), MP._err_kind(err), what)
+            if old is None:
+                continue
+            diffs = MP.records_diff(m, rawi, ref, choice=ch)
+            self.assertEqual([d for d in diffs if d[0] is None], [], (what, rawi, ref))
+            named = {d[2] for d in diffs}
+            self.assertEqual(got["words"], norm([asdict(w) for w in records.read(rawi, ref, ch)]), what)
+            self.assertEqual([w["slot"] for w in got["words"]], [w.slot for w in old], what)
+            for a, b in zip(old, got["words"]):
+                if a.slot in named:
+                    continue
+                self.assertEqual(norm({f: getattr(a, f) for f in MP.WORD_FIELDS}),
+                                 {f: b[f] for f in MP.WORD_FIELDS}, (what, a.slot))
+                self.assertEqual(norm([MP._rule_view(r) for r in a.rules]), b["rules"], (what, a.slot))
+                compared += 1
+                rules += len(a.rules)
+            if what == "reasons":
+                self.assertTrue(named, what)
+        self.assertTrue(compared > 50 and rules > 50, (compared, rules))
 
     def test_validity(self):
         for arg in self.READS:

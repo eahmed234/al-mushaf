@@ -19,6 +19,9 @@ mushaf_model/choices.py (docs/usul-model.md, "Stage 0, part 3a"): {"choices": Ch
 "tied": {...}, "selection": the selection read, "waqf": the stop form, "text": {slot: text} (choices.read), "error":
 the ValueError's message where the choice is refused (a value not offered, a stop form the word lacks, taḥrīr), and
 "refused_by": the rows of a taḥrīr refusal}.
+
+An argument `+RAWI:REF@CHOICE` (CHOICE optional) reads the passage's per-word rule records (mushaf_model/records.py,
+docs/usul-model.md "Stage 0, part 3b"): {"words": [each Word as a dict, its rules as dicts], "error": the refusal}.
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ import sys
 
 MADD_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices", "records")
 
 
 class NoOldEngine(importlib.abc.MetaPathFinder):
@@ -105,6 +108,16 @@ def read_choice(rawi: str, ref: str, choice: dict) -> dict:
     return out
 
 
+def read_records(rawi: str, ref: str, choice: dict) -> dict:
+    """The passage's rule records (mushaf_model/records.py), each Word as a dict."""
+    from dataclasses import asdict
+    from mushaf_model import records
+    try:
+        return {"words": [asdict(w) for w in records.read(rawi, ref, choice)], "error": None}
+    except ValueError as e:
+        return {"words": None, "error": str(e)}
+
+
 def _product(doms):
     import itertools
     return itertools.product(*doms)
@@ -117,8 +130,11 @@ def main(argv: list[str]) -> int:
     out = {"modules": mods}
     for arg in argv:
         span, _, choice = arg.partition("@")
-        rawi, _, ref = span.partition(":")
-        out[arg] = read_choice(rawi, ref, json.loads(choice)) if choice else read(rawi, ref)
+        rawi, _, ref = span.lstrip("+").partition(":")
+        if arg.startswith("+"):
+            out[arg] = read_records(rawi, ref, json.loads(choice or "{}"))
+        else:
+            out[arg] = read_choice(rawi, ref, json.loads(choice)) if choice else read(rawi, ref)
     out["old_engine_loaded"] = sorted(m for m in sys.modules if m.startswith("mushaf_data"))
     print(json.dumps(out, ensure_ascii=False))
     return 0

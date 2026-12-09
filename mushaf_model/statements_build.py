@@ -20,7 +20,8 @@ Written (docs/data.md, "statements/"):
   keys.yaml        every parameter a rule asks (Site.key): its table and case, the table whose listed statements apply
                    to it, and the values the rule takes (a statement's value outside them is not a value of that key);
                    for a choice key, where the old engine lists it (`order`, `order_at`: KEY_ORDER_*) and whether the
-                   stop form replaces it (`waqf_form`), read by mushaf_model/choices.py
+                   stop form replaces it (`waqf_form`), read by mushaf_model/choices.py; what its rule record names
+                   (`record`: table, case index, own cases, drawn), read by mushaf_model/records.py
   <table>.yaml     one file per data/usul table that some key reads: its cases, listed entries, extras
   place_wujuh.yaml the place entries and their `elsewhere`
   engine.yaml      the old engine's constants and the build's own (not table rows): the ḍabṭ, the waqf chapter's ruwāt,
@@ -232,12 +233,30 @@ class Build:
                     v["order_at"] = KEY_ORDER_AT[k]
                 if k in KEY_WAQF_FORM:
                     v["waqf_form"] = True
+                v["record"] = self.record(k, where)
             elif k in W and k not in KEY_ORDER_NONE:
                 raise ValueError(f"category {k} has no place in KEY_ORDER_*")
         for k in where:
             if k not in self.keys:
                 self.notes.append(f"categories.yaml row {k} (usul/{where[k][0]} case {where[k][1]}): not an engine category "
                                   "and asked by no rule; its case is expressed through the other keys that read it, if any")
+
+    def record(self, k: str, where: dict) -> dict:
+        """keys.yaml's `record` of a choice key: what the old engine's rule record (mushaf_data.api.Rule) says of the
+        category, for mushaf_model/records.py: `table` and `case` (Mushaf.read: usul_tables.where's table and the index
+        of its case in data/usul/<table>.yaml, whose name the record carries; "" and none where it has no table), `cases`
+        (an occurrence's own case, usul.Occ.case → its index: al-Sūsī's mutaqāribayn) and `drawn: false` for a category
+        the text cannot show (usul.FEATURE_ONLY: Rule.text_visible). The names stay in data/usul (no text copied here)."""
+        from mushaf_data.usul import FEATURE_ONLY
+        t, c = where.get(k, ("", 0))
+        cases = self.tables[t]["cases"] if t else []
+        out = {"table": t, "case": c if t else None}
+        if k == "idgham_kabir":   # (usul.Occ.case: the only category whose occurrence names its case)
+            out["cases"] = {"mutaqāribayn": next(i for i, x in enumerate(cases)
+                                                 if str(x["case"]).startswith("mutaqāribayn"))}
+        if k in FEATURE_ONLY:
+            out["drawn"] = False
+        return out
 
     def table_keys(self, t: str) -> list[str]:
         return [k for k, v in self.keys.items() if v["listed"] == t]

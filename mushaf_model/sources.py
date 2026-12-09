@@ -8,6 +8,7 @@ tests/test_model_text.py holds each to it while the old engine is still here.
     usul_table(name)   one table of data/usul as it is (mushaf_data.usul_tables.tables()[name])
     slot_data()        the slots a farsh place adds or empties (data/spine/slots.yaml; mushaf_data.spine.slot_data)
     farsh_books()      slot → the farsh entries at it (data/farsh_books/*.yaml; mushaf_data.api.farsh_index("books"))
+    tahrir_budur()     slot → al-Budūr's taḥrīr statements there (data/tahrir/budur.yaml; mushaf_data.api.tahrir_index()[0])
     RUWAT              the twenty ruwāt in the order of the qurrāʾ (mushaf_data.ruwat.RUWAT)
 """
 from __future__ import annotations
@@ -111,4 +112,16 @@ def farsh_books() -> dict[str, list[dict]]:
         for w in (e.get("recurs") or {}).get("slots") or []:
             if w not in out:
                 out.setdefault(w, []).append(e)
+    return out
+
+
+@lru_cache(maxsize=1)
+def tahrir_budur() -> dict[str, list[dict]]:
+    """slot → al-Budūr's taḥrīr statements at it (data/tahrir/budur.yaml, each entry at every slot of its `place`): the
+    `tahrir` of a word record (mushaf_data.api.tahrir_index()[0]). Shared: callers must not change it."""
+    p = DATA / "tahrir" / "budur.yaml"
+    out: dict[str, list[dict]] = {}
+    for e in (load_yaml(p) if p.exists() else None) or []:
+        for w in e["place"]:
+            out.setdefault(w, []).append(e)
     return out

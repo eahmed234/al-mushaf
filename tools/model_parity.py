@@ -8,10 +8,11 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
     python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags,
-                                                   # sites, passage, choices
+                                                   # sites, passage, choices, records
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
     python3 tools/model_parity.py --passage model  # the new pipeline's passage from mushaf_model/span.py (default: old)
     python3 tools/model_parity.py --passage model --choices model   # and its choices from mushaf_model/choices.py
+    python3 tools/model_parity.py --engine model   # both, and the statements: the old engine only as what is compared
 
 Parts:
 
@@ -62,7 +63,18 @@ Parts:
            and stop forms, each read by both (`resolve_diff`: accepted or refused and how, the selection, the stop form).
            A difference with a cause stated (`choice_reason`, CHOICE_REASONS and CHOICE_SITE_KEYS: an old fault, a site
            one engine has alone, the order that follows from one, a variant_data word) is counted under its reason, per
-           rāwī; the rest `differ` (exit 1). Not in the default list.
+           rāwī; the rest `differ` (exit 1). Each reason holds only where the model's reading of the span shows its
+           condition at every word the key is at (`_site_holds`: e.g. the ṣilah of the mīm the model wrote, the
+           hamzatayn_kal seam, the named slots of the two-place reasons); a key's name alone names nothing. Not in the
+           default list.
+  records  the model's per-word rule records (mushaf_model/records.py) against Mushaf.read(marks=True), word by word,
+           every rāwī: each sūrah read whole, each page as render.page reads it, a sample of non-default choices
+           (--per-key) and each stop form of the waqf ruwāt: the word's fields (hafs, text, farsh, stop, waqf, tahrir,
+           source, wanted) and each record (which, in what order, and its table, case, wujuh, chosen, text_visible, at,
+           feature; RENDER_READS marks what render/ reads, the rest is reported apart). A difference under a reason
+           (`record_reason`: RECORD_REASONS, the default part's FAULTS and order/boundary, the choices part's reasons
+           tied to their conditions at the word) is counted under it; the rest `differ` (exit 1). Not in the default
+           list.
 
 Where the inputs come from. `--passage old` (the default): the new pipeline's passage (the span's slots, the context word,
 the stop, the farsh group read at each slot and the words built from it) is built from Mushaf.prepare's span
@@ -81,6 +93,30 @@ verdicts: the old text (`Mushaf.read`) and, to tell which words to compare, its 
 text, not an input of the model); the old engine's occurrences in `sites` and `statements` (the thing compared); in
 `relations`, the list of built page packs (which pages, each page's first slot for the report) and the old constraint
 verdict (`constraints.allowed` on `at_stop`) the relation's is compared with; in `oracle`, `waqf.forms`.
+
+`--engine model` (stage 0's acceptance): `--passage model --choices model` with the statements' parameters (it refuses
+`--params adapter`). The spine's words and the ruwāt come from mushaf_model.sources everywhere (the same data file the
+old engine reads; equal, checked). The calls into mushaf_data that remain, each on the side of what is compared:
+  api.Mushaf.read (the old text, records, stop form and refusal: every part's verdict), .prepare (the passage part's
+      span; `compare`'s old occurrences and words, to rebuild the old text without the stop form), .choices, ._resolve,
+      ._live, .farsh_texts, .stop_word and api.tied (the choices part, and `_fault`'s reading of the old choice), api.span
+      (the passage part's old spans)
+  usul.apply (`compare`: the old text without the stop form, and with the ported families only), usul.detect (the
+      sites part: the old detectors), usul.WUJUH and YA_IDAFA, generate.WAQF_HAMZ_CATS and WAQF_RAWI (the old engine's
+      category names, to read which old rule changed a word and to leave out the categories it drops for the waqf
+      chapter's ruwāt)
+  waqf.forms, forms_initial, al_part (the waqf and oracle parts: the old stop forms)
+  constraints.allowed, at_stop, CONSTRAINTS (the relations part: the old verdict)
+  usul_tables, yamlio, paths.DATA (the statements part: the old tables the statements are compared with)
+  api.RAS_COUNT (the adapter only: never under `--engine model`)
+Open items, still taken from the old engine under `--engine model` and not an oracle:
+  1. Which words the default, wujūh and waqf parts compare: `compare` skips a word another family changed by the old
+     engine's occurrences and `usul.apply` with and without them. Replacing it would take reading the skip from the
+     model's own hits (rules.Hit.touched per family) and accepting that the counts move; with every family ported, the
+     skip itself could go (each word compared, each difference under a reason).
+  2. Which spans are read as pages (the passage, choices and records parts' `page` kind; the relations part's packs):
+     render.page.page_span and render.numbering import mushaf_data (counts, spine, api.Mushaf). It would take the page
+     table read by mushaf_model (or render moved onto the model, stage 1).
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -269,7 +305,7 @@ SITE_RULES = {"badal": ("badal",), "muttasil": ("muttasil",), "munfasil": ("munf
 def _spine_order() -> tuple[list, dict]:
     """The spine's slots in order and each slot's place in it, built once per spine (a slot's neighbour is looked up
     for every word compared)."""
-    from mushaf_data.spine import words as spine
+    from mushaf_model.sources import words as spine
     w = spine()
     if _ORDER[0] is not w:
         order = list(w)
@@ -285,7 +321,7 @@ def _passage(ws, st, sub) -> tuple[list, list, set, dict]:
     words as the old engine reads them (the base word, or the variant of the rāwī's data/farsh_text group), and after a
     stop the next spine word (its first segment is what the muṣḥaf's waṣl writing reads). (slots, words, stops, nodata:
     slot → why a farsh text has no variant, variants.problems, its edges only, not compared)."""
-    from mushaf_data.spine import words as spine
+    from mushaf_model.sources import words as spine
     from mushaf_model.base import base
     from mushaf_model.decode import decode
     from mushaf_model.signs import bare
@@ -493,7 +529,7 @@ def _dabt_fits(segs, nxt) -> bool | None:
 
 def _next_hamzah(slot: str) -> bool:
     """The spine word after `slot`, in the same sūrah, opens with a hamzah."""
-    from mushaf_data.spine import words as spine
+    from mushaf_model.sources import words as spine
     from mushaf_model.decode import decode
     order, pos = _spine_order()
     k = pos[slot]
@@ -506,7 +542,7 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
            stopped=False):
     """Which heading of FAULTS a difference falls under, or None (a plain difference). `read_on()`: the old engine's
     text of the word when it is not the span's last (the span-end fault holds only if the new text is that)."""
-    from mushaf_data.spine import words as spine
+    from mushaf_model.sources import words as spine
     from mushaf_model.decode import Undecodable, decode
     from mushaf_model.rules import last_sounding
     nxt = old_words[[w.slot for w in old_words].index(slot) + 1].slot \
@@ -643,7 +679,7 @@ def part_hafs(suras: list[int], tamper=None) -> dict:
     """Base words + Ḥafṣ's values → the spine, one passage over the chosen sūrahs (a stop after each sūrah). `tamper`
     as in `compare`."""
     from mushaf_data.api import Mushaf
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_model.base import base
     from mushaf_model.rules import FAMILY, Passage, run
     from mushaf_model.signs import spine as spine_signs
@@ -750,7 +786,7 @@ def _waqf_ayat(rawi: str, suras: list[int], sample: int) -> list[str]:
     """Āyāt whose last word the waqf stratum changes for the rāwī at a stop: up to `sample` per shape of the stop (the
     old engine's labels for the spine word, mushaf_data.waqf.forms, and the classes of its hamzahs, mushaf_model.waqf),
     in different sūrahs where there are enough."""
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_data.waqf import forms
     from mushaf_model.decode import decode
     from mushaf_model.waqf import spots
@@ -900,7 +936,7 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     label), else each difference under a reason (`ORACLE`, or the `new` of the derivation the old engine lacks), or
     `differ` (an old label with no combination, or another text)."""
     from mushaf_data.api import Mushaf
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_data.waqf import forms as old_forms, forms_initial as old_forms_initial
     from mushaf_model import waqf as Q
     from mushaf_model.rules import RULES, Passage, run
@@ -1014,7 +1050,7 @@ def _rawi_statements(args) -> tuple[str, dict]:
     rawi, suras, places = args
     from types import SimpleNamespace
     from mushaf_data.api import Mushaf
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_model import adapter as A
     from mushaf_model.base import base
     from mushaf_model.rules import Passage, run
@@ -1357,7 +1393,7 @@ def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
     judged as if it were)."""
     from mushaf_data.api import Mushaf
     from mushaf_data.constraints import allowed, at_stop
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_data.waqf import al_part, forms as old_forms
     from mushaf_model import waqf as Q
     from mushaf_data.constraints import CONSTRAINTS
@@ -1578,7 +1614,7 @@ def _rawi_sites(args) -> tuple[str, dict]:
     with a stop at its end, the three keys' sites by both engines (`key_sites`)."""
     rawi, suras = args
     from mushaf_data.api import Mushaf
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     m = Mushaf()
     ayat: dict[int, list[str]] = {}
     for x in words():
@@ -1598,7 +1634,7 @@ def sites_words(suras: list[int]) -> dict:
     (mushaf_data.usul.detect with the word as the stop): every spine word of the sūrahs and every farsh group's text as
     data/farsh_text stores it (the old engine's input) against its variant's segments; a text with no variant
     (variants.problems) is listed with what the old detectors find in it."""
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     from mushaf_data.usul import detect
     from mushaf_model import base as B
     from mushaf_model.variants import problems, variants
@@ -1780,7 +1816,7 @@ def _rawi_passage(args) -> tuple[str, dict]:
     its own, over the sūrah, the āyah and the page that hold it)."""
     rawi, kind, suras = args
     from mushaf_data.api import Mushaf, span
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     m = Mushaf()
     cnt, bad = Counter(), []
 
@@ -2011,7 +2047,7 @@ def _resolve_samples(m, rawi: str, suras: list[int], per_key: int) -> list[tuple
     taḥrīr), and each of the first eight keys back at its first; per `farsh:` key, each other text; per stop word with
     more than one form, each label with each value of each other key (up to 60) and a label it lacks."""
     from mushaf_model.choices import of
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     keep, seen, ayat = set(suras), set(), []
     for x in words():
         a, b, _ = x.split(":")
@@ -2049,28 +2085,34 @@ def _resolve_samples(m, rawi: str, suras: list[int], per_key: int) -> list[tuple
 
 def _rawi_choices(args) -> tuple[str, dict]:
     """One rāwī, one kind: `sura` (each whole), `page` (render.page's span), `ayah` (each alone, stopped), `resolve`
-    (non-default choices, _resolve_samples)."""
+    (non-default choices, _resolve_samples). Each difference is (where, ref, stop, difference, its reason or None):
+    the reason is read here, where the model's reading of the span is (`choice_reason`)."""
     rawi, kind, suras, per_key = args
     from mushaf_data.api import Mushaf
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
+    from mushaf_model.choices import of
     m = Mushaf()
     cnt, bad = Counter(), []
+
+    def span(where, ref, stop=None):
+        C = of(rawi, ref, stop)
+        return [(where, ref, stop, d, choice_reason(d, C)) for d in choices_diff(m, rawi, ref, stop, cnt=cnt, C=C)]
     if kind == "sura":
         for s in suras:
-            bad += [("sura", str(s), None, d) for d in choices_diff(m, rawi, str(s), cnt=cnt)]
+            bad += span("sura", str(s))
     elif kind == "page":
         for p, ref, stop in _page_refs(rawi, suras):
-            bad += [(f"page {p}", ref, stop, d) for d in choices_diff(m, rawi, ref, stop, cnt=cnt)]
+            bad += span(f"page {p}", ref, stop)
     elif kind == "ayah":
         keep, seen = set(suras), set()
         for x in words():
             a, b, _ = x.split(":")
             if int(a) in keep and (a, b) not in seen:
                 seen.add((a, b))
-                bad += [("ayah", f"{a}:{b}", None, d) for d in choices_diff(m, rawi, f"{a}:{b}", cnt=cnt)]
+                bad += span("ayah", f"{a}:{b}")
     elif kind == "resolve":
         for ref, ch in _resolve_samples(m, rawi, suras, per_key):
-            bad += [("resolve", ref, None, d) for d in resolve_diff(m, rawi, ref, None, ch, cnt)]
+            bad += [("resolve", ref, None, d, None) for d in resolve_diff(m, rawi, ref, None, ch, cnt)]
     return rawi, {"kind": kind, "count": cnt, "bad": bad}
 
 
@@ -2084,30 +2126,48 @@ CHOICE_KINDS = ("sura", "page", "ayah", "resolve")
 CHOICE_SITE_KEYS = {
     "silah_ha_mutaharrik": "new only: the old detector finds the ṣilah of a hāʾ after a mutaḥarrik only where Ḥafṣ's text "
                            "writes no ṣilah letter (it reads the written one as text); the model asks on every such hāʾ",
+    "silah_mim": "new only: a farsh text that writes the mīm's ṣilah (23:8:3, 70:32:3, 16:66:6, 23:21:6): the old reads "
+                 "the written letter as text, as for silah_ha_mutaharrik",
     "idgham_ghunna": "new only: the model asks the ghunnah on a nūn sākinah or tanwīn the ḍabṭ stratum marked, where the "
-                     "old detector has none (sites part: ghunna new only after dabt)",
-    "sakt_mafsul": "after a ṣilah of the mīm the model wrote, the word no longer ends in a sākin before the hamzah "
-                   "(sites part: old only after silah_*)",
-    "naql_word": "after a ṣilah of the mīm the model wrote (as sakt_mafsul)",
+                     "old detector has none (sites part: ghunna new only after dabt); and on the tanwīn of a sūrah's "
+                     "last word read as the stop, which the spine writes for its waṣl into the next basmalah "
+                     "(85:22:3: the model asks a waṣl key at a stop)",
+    "sakt_mafsul": "old only: after a ṣilah of the mīm the model wrote, or a listed hāʾ the rāwī reads with a vowel "
+                   "where Ḥafṣ's is sākin (27:28:4), the word no longer ends in a sākin before the hamzah (sites part: "
+                   "old only after silah_*); new only: a listed hāʾ whose ṣilah (Ḥafṣ's madd letter, which the old "
+                   "detector reads) the rāwī drops (3:75, 90:7)",
+    "naql_word": "as sakt_mafsul (the naql into the word the ṣilah ends); new only also after Abū Jaʿfar's sakt on the "
+                 "opening letters, where the next word begins with a hamzah the old reads as Ḥafṣ's hamzat waṣl (3:2:1)",
     "ha_jam_yaqub": "old only: after the ṣilah of the mīm (silah_mim_hamza), which the model writes first",
     "idgham_kabir_word": "old only: after the ṣilah of the mīm the model wrote",
-    "ibdal_sakin": "new only: al-Dūrī's farsh word with a hamzah the spine word lacks, 7:111:2 and 26:36:2, which the old "
-                   "detector reads on Ḥafṣ's text (docs/usul-model.md, «Hamz stratum», found on the way)",
+    "ibdal_sakin": "new only: a hamzah the spine word lacks, which the old detector does not see (it reads Ḥafṣ's text): "
+                   "al-Dūrī's farsh word and the hamzah the listed ṣilah rule writes (arjiʾhu) at 7:111:2 and "
+                   "26:36:2; Ḥamzah's farsh word at 35:43:5, its hamzah a combining mark (docs/usul-model.md, «Hamz "
+                   "stratum»)",
     "idgham_kabir": "old only: on a yāʾ zāʾidah kept (ya_zaida_listed, 18:24:12); new only: after ibdal_sakin "
                     "(idgham_kabir@2:247:22, al-Sūsī)",
-    "ibdal_sakin_waqf": "new only: the model asks it at the stop where the old has none",
-    "hamz_waqf_mid": "old only: the old engine's stop key on a word whose hamzah the model reads as hadhf_damm (2:14:16)",
-    "hamz_waqf_final": "the stop's hamzah key at a site one engine has",
-    "hamz_waqf_zaid": "the stop's hamzah key at a site one engine has",
-    "muttasil": "a muttaṣil one engine finds (sites part: muttasil new only / old only after hamzatayn_kal)",
-    "munfasil": "a munfaṣil one engine finds (sites part: munfasil new only / old only after hamzatayn_kal, "
-                "silah_listed)",
-    "badal": "the old badal detector over-reaches at 6:54:18 and 60:4:14 (docs/usul-model.md, «Hamz stratum»)",
-    "hadhf_damm": "a ḥadhf of the ḍammah one engine finds",
-    "ha_jam_dropped": "the dropped yāʾ's hāʾ one engine lists",
-    "hamz_mufrad_listed": "a listed hamzah one engine reads",
-    "idgham_saghir_word": "a listed idghām ṣaghīr one engine reads",
-    "ya_idafa_wasl": "a yāʾ al-iḍāfah one engine reads",
+    "hamz_waqf_mid": "old only, at the stop: the old detector's stop key (usul.detect) with the one value of a rāwī "
+                     "outside the waqf chapter; the model has no such key, its stop hamzah being the stop form "
+                     "(statements' waqf_form, the waqf stratum)",
+    "hamz_waqf_final": "old only, at the stop (as hamz_waqf_mid)",
+    "hamz_waqf_zaid": "old only, at the stop (as hamz_waqf_mid)",
+    "muttasil": "the hamzatayn_kal seam (sites part); new only: a hamzah written as a combining mark on a kashida or a "
+                "yāʾ seat, which the old detector does not read (it reads the letters ءئؤأ: «Hamz stratum»); old only: "
+                "a listed hamzah the rāwī turns into a letter (hamz_mufrad_listed, 9:37:2), detected by the old on "
+                "Ḥafṣ's text; new only: a listed hamzah the rāwī eases, written with no hamzah letter (Warsh's "
+                "tashīl in al-lāʾī, 33:4:12, 58:2:12, 65:4)",
+    "munfasil": "one value: the hamzatayn_kal seam; the stop word (munfasil:stop); new only, a farsh text whose madd "
+                "letter carries no maddah (the old detector needs one: a dagger alif on alif maqṣūrah, 42:3:2), the "
+                "ṣilah of the mīm on a word where Ḥafṣ's reading has a munfaṣil (part 3a's judgement «Munfaṣil on a "
+                "letter a rule wrote», 3:119:1), or before a next word whose farsh text begins with a hamzah the "
+                "spine word lacks (57:13:6; the default part's fault:farsh_munfasil); old only, a listed hāʾ whose "
+                "ṣilah the rāwī drops (munfasil:silah_listed)",
+    "badal": "old only: the old detector over-reaches at 6:54:18 and 60:4:14 (docs/usul-model.md, «Hamz stratum»); after "
+             "a hamzah eased by hamzatayn_listed (the same doc: «Left for later», no text change); after al-Sūsī's "
+             "idghām kabīr the model wrote (15:59:2, 17:26:1, …: detected by the old on Ḥafṣ's text)",
+    "ha_jam_dropped": "new only: the listed hāʾ whose yāʾ the jazm dropped, before a hamzat waṣl: Mushaf._listed_occs "
+                      "leaves it out there (its ḥukm is then ha_jam_sakin_kasra's, idah 58-60); the model keeps the "
+                      "listed key (one value)",
 }
 CHOICE_REASONS = {
     "fault:span_end": "a listed key on the stop word: Mushaf._listed_occs leaves the stop slot out unless BOTH_STATES "
@@ -2118,8 +2178,18 @@ CHOICE_REASONS = {
     "munfasil:hamzatayn_kal": "munfaṣil with its values, new only: the second hamzah across words (hamzatayn_kal) left a "
                               "madd before the next word's hamzah where the old engine has a muttaṣil (sites part: "
                               "munfasil new only after hamzatayn_kal)",
-    "munfasil:silah_listed": "munfaṣil with its values, old only at 3:75:8 and 3:75:16 (sites part: munfasil old only after "
-                             "dabt+silah_listed)",
+    "munfasil:stop": "munfaṣil with its values, new only, on the stop word alone: the model asks it on the stop word's "
+                     "madd before the next āyah's hamzah, the old engine has no munfaṣil occurrence at a stop (the "
+                     "same place as the default part's fault:stop_madd; exposed in part 3b, part 3a counted it under "
+                     "munfasil:hamzatayn_kal by the key's name)",
+    "munfasil:silah_listed": "munfaṣil with its values, old only, on a listed hāʾ whose ṣilah (Ḥafṣ's madd letter, on "
+                             "which the old detects) the rāwī drops (3:75:8, 3:75:16; sites part: munfasil old only "
+                             "after dabt+silah_listed)",
+    "model:across_suras": "a rule the model reads over a sūrah's end inside a page read on: a key new only (naql_word "
+                          "into 94:1:1, idgham_kabir at 97:5:5), or a word's text (Warsh's naql at 93:11:4/94:1:1, "
+                          "102:1:1, 105:1:1, 107:1:1; al-Sūsī's idghām into 98:1:1; the ḍabṭ of 36:1:1 after "
+                          "35:45; the munfaṣil's madd at 98:8:21); the old drops an occurrence that joins two sūrahs "
+                          "(usul._across_suras). A model fault: it changes the text on pages that cross a sūrah",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
     "variant_data": "a key on a farsh word whose text is on variants.problems (the parity's variant_data: the model "
@@ -2127,26 +2197,34 @@ CHOICE_REASONS = {
 }
 
 
-def choice_reason(d: tuple) -> str | None:
-    """The id of a choices_diff difference's reason (CHOICE_REASONS, or `site:<key>`), None where it has none."""
-    if d[0] == "order after sites":
+def choice_reason(d: tuple, C) -> str | None:
+    """The id of a choices_diff difference's reason (CHOICE_REASONS, or `site:<key>`), None where it has none. Each holds
+    only where the model's default reading of the span (`C`, mushaf_model.choices.of: its span and its rules' hits) shows
+    what it describes at every word the key is at (`_site_holds`); a key's name alone names nothing."""
+    if d[0] == "order after sites":   # (the condition: choices_diff's, over the (key, word) pairs)
         return "order:sites"
     if d[0] == "order within a word":
         return "order:word"
-    if d[0] == "key new only at the stop":
-        return "fault:span_end"
-    if d[0].endswith("(variant_data)"):
+    if d[0] == "key new only at the stop":   # (choices_diff: the key's only word is the stop, the key listed)
+        return "fault:span_end" if d[1].split("@")[0] not in BOTH_STATES else None
+    if d[0].endswith("(variant_data)"):   # (choices_diff: every word of the key in Span.nodata)
         return "variant_data"
     if d[0] not in ("key old only", "key new only"):
         return None
-    base = d[1].split("@")[0]
+    base, kind, at = d[1].split("@")[0], d[0].removeprefix("key "), d[3]
+    holds = lambda name: bool(at) and all(_site_holds(C.hits, C.span, C.rawi, kind, s, name) for s in at)  # noqa: E731
+    if kind == "new only" and at and all(s in C.span.all and _across_suras(C.span, C.span.all.index(s), base)
+                                         for s in at):
+        return "model:across_suras"
     if len(d[2]) == 1:
-        return f"site:{base}" if base in CHOICE_SITE_KEYS else None
-    if base == "munfasil" and d[0] == "key new only":
+        return f"site:{base}" if base in CHOICE_SITE_KEYS and holds(base) else None
+    if base == "munfasil" and kind == "new only" and holds("munfasil:hamzatayn_kal"):
         return "munfasil:hamzatayn_kal"
-    if base == "munfasil" and set(d[3]) <= {"3:75:8", "3:75:16"}:
+    if base == "munfasil" and kind == "new only" and holds("munfasil:stop"):
+        return "munfasil:stop"
+    if base == "munfasil" and kind == "old only" and holds("munfasil:silah_listed"):
         return "munfasil:silah_listed"
-    if base == "badal" and d[0] == "key old only" and set(d[3]) <= {"6:54:18", "60:4:14"}:
+    if base == "badal" and kind == "old only" and holds("badal"):
         return "badal:old_overreach"
     return None
 
@@ -2177,7 +2255,7 @@ def part_choices(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, 
             tot[k].update(c)
             line.append(f"{k} {c['spans'] or c['choices']}")
             for x in rs[k]["bad"]:
-                why = choice_reason(x[3])
+                why = x[4]
                 if why:
                     named[why] += 1
                     per[why][rawi] += 1
@@ -2186,7 +2264,7 @@ def part_choices(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, 
         nbad += len(b)
         print(f"  {rawi:18} {', '.join(line)}; {sum(per[w][rawi] for w in per)} under a reason; {len(b)} differ")
         for x in b[:show]:
-            print(f"      DIFFER {str(x)[:400]}")
+            print(f"      DIFFER {str(x[:4])[:400]}")
     for k, c in tot.items():
         print(f"  total {k:8}: " + ", ".join(f"{n} {v}" for n, v in sorted(c.items())))
     print(f"  under a reason ({sum(named.values())}; each a difference of the engines with its cause, counted apart):")
@@ -2197,9 +2275,454 @@ def part_choices(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, 
     return nbad
 
 
+# --- the model's rule records (docs/usul-model.md, "Stage 0, part 3b") ---------------------------------------------------
+
+RULE_FIELDS = ("table", "case", "wujuh", "chosen", "text_visible", "at", "feature")
+WORD_FIELDS = ("hafs", "text", "farsh", "stop", "waqf", "tahrir", "source", "wanted")
+# what render/ reads of a record (render.page.view: the bars, marks and rule rows; render.pack.facts: the catalogue;
+# render.madd_place through the view's rows): the other fields are compared too, and reported apart
+RENDER_READS = {"rule": ("cat", "chosen", "text_visible", "at", "table", "case"),
+                "word": ("slot", "text", "stop", "farsh", "source")}   # (Word.waqf: the stop form's label, not read)
+
+
+def _rule_view(r) -> dict:
+    return {"cat": r.cat, "table": r.table, "case": r.case, "wujuh": {k: list(v) for k, v in r.wujuh.items()},
+            "chosen": r.chosen, "text_visible": r.text_visible, "at": r.at, "feature": r.feature}
+
+
+def records_diff(m, rawi: str, ref: str, stop=None, choice=None, cnt=None, tamper=None) -> list[tuple]:
+    """The model's records (mushaf_model/records.py) against Mushaf.read(marks=True) for one span, word by word:
+    [(reason or None, kind, slot, cat, old, new)] for each difference; `cnt` counts what was compared. A refusal is
+    compared by its kind. `tamper(run)` changes the model's run before the comparison (the tests' broken inputs)."""
+    from mushaf_model import records as RM
+    choice = dict(choice or {})
+    cnt = cnt if cnt is not None else Counter()
+    cnt["spans"] += 1
+    try:
+        old, oerr = m.read(rawi, ref, choice or None, stop, marks=True), None
+    except ValueError as e:
+        old, oerr = None, str(e)
+    try:
+        R, nerr = RM.run_records(rawi, ref, choice, stop), None
+    except ValueError as e:
+        R, nerr = None, str(e)
+    if _err_kind(oerr) != _err_kind(nerr):
+        return [(None, "refusal", None, None, oerr, nerr)]
+    if R is None:
+        cnt["refused"] += 1
+        return []
+    if tamper:
+        tamper(R)
+    new = R.words
+    if [w.slot for w in old] != [w.slot for w in new]:
+        return [(None, "slots", None, None, [w.slot for w in old], [w.slot for w in new])]
+    out = []
+    X = _RecordCtx(m, rawi, ref, stop, choice, R, old)
+    for a, b in zip(old, new):
+        cnt["words"] += 1
+        for f in WORD_FIELDS:
+            u, v = getattr(a, f), getattr(b, f)
+            if u != v:
+                out.append((X.reason("word." + f, a.slot, None, u, v), "word." + f, a.slot, None, u, v))
+        ca, cb = [r.cat for r in a.rules], [r.cat for r in b.rules]
+        cnt["rules"] += len(ca)
+        pairs, used_o, used_n = [], set(), set()
+        for same in (True, False):   # (by category in order: first the records that mark the same letters)
+            for i, x in enumerate(a.rules):
+                j = next((j for j, y in enumerate(b.rules) if j not in used_n and y.cat == x.cat
+                          and (not same or y.at == x.at)), None) if i not in used_o else None
+                if j is not None:
+                    pairs.append((i, j))
+                    used_o.add(i)
+                    used_n.add(j)
+        pairs.sort()
+        po, pn = {i for i, _ in pairs}, {j for _, j in pairs}
+        for i, r in enumerate(a.rules):
+            if i not in po:
+                out.append((X.reason("rule old only", a.slot, r.cat, _rule_view(r), None), "rule old only", a.slot, r.cat,
+                            _rule_view(r), None))
+        for j, r in enumerate(b.rules):
+            if j not in pn:
+                out.append((X.reason("rule new only", a.slot, r.cat, None, _rule_view(r)), "rule new only", a.slot, r.cat,
+                            None, _rule_view(r)))
+        if [j for _, j in pairs] != sorted(j for _, j in pairs):
+            out.append((X.reason("rule order", a.slot, None, ca, cb), "rule order", a.slot, None, ca, cb))
+        for i, j in pairs:
+            ra, rb = _rule_view(a.rules[i]), _rule_view(b.rules[j])
+            cnt["rules compared"] += 1
+            for f in RULE_FIELDS:
+                if ra[f] != rb[f]:
+                    k = f"rule.{f}"
+                    out.append((X.reason(k, a.slot, ra["cat"], ra[f], rb[f]), k, a.slot, ra["cat"], ra[f], rb[f]))
+            cnt["marks"] += bool(ra["at"])
+    return out
+
+
+class _RecordCtx:
+    """What a record difference's reason reads: the span, the model's run, the old words; `text_reason`: slot → the
+    reason of a word whose text differs (text:order, text:boundary, or the default part's FAULTS heading by `_fault`)."""
+
+    def __init__(self, m, rawi, ref, stop, choice, R, old):
+        from mushaf_model.statements import load
+        self.m, self.rawi, self.ref, self.stop, self.choice, self.R, self.old = m, rawi, ref, stop, choice, R, old
+        self.S = load()
+        self.at = {s: i for i, s in enumerate(R.span.all)}
+        self.oldw = {w.slot: w for w in old}
+        self.neww = {w.slot: w for w in R.words}
+        self.text_reason = {}
+        for a in old:
+            b = self.neww[a.slot]
+            if a.text != b.text and a.text is not None and b.text is not None:
+                st = status(a.text, b.text)
+                self.text_reason[a.slot] = f"text:{st}" if st in ("order", "boundary") else \
+                    self._fault(a.slot, a.text, b.text) or \
+                    ("fault:cross_read" if self._cross_read(a.slot, a.text, b.text) else None) or \
+                    ("model:across_suras" if _text_across(R, self.at[a.slot]) else None)
+
+    def _cross_read(self, slot, old_text, new_text) -> bool:
+        """fault:cross_read under a choice that leaves munfaṣil out: the old transform reads the missing key as «not
+        qaṣr» and draws the madd sign; the model read the rāwī's munfaṣil, qaṣr by his statement. The texts differ only
+        in madd signs the old has and the model lacks."""
+        from mushaf_model.decode import Undecodable, decode
+        try:
+            a, b = decode(old_text), decode(new_text)
+        except Undecodable:
+            return False
+        diff = [j for j in range(len(a)) if j >= len(b) or a[j] != b[j]]
+        return len(a) == len(b) and bool(diff) and "munfasil" not in (self.choice or {}) \
+            and all(a[j].madd and not b[j].madd and a[j].but(madd=False) == b[j] for j in diff) \
+            and (slot, "munfasil", "qasr", "statement") in {tuple(x[:4]) for x in self.R.asked}
+
+    def _fault(self, slot, old_text, new_text):
+        """The default part's FAULTS heading of a text difference (`_fault`, over the model's run), or None."""
+        m, R = self.m, self.R
+        if not hasattr(self, "_ch"):
+            prep = m.prepare(self.rawi, self.ref, self.stop, self.choice)
+            self._ch = m._resolve(self.rawi, self.choice, prep.occs, prep.avail)
+        by_word = {w.slot: [r.cat for r in w.rules if r.cat != "farsh_feature"] for w in self.old}
+        asked = {(x[0], x[1]): x[2] for x in R.asked}
+        return _fault(slot, self.at[slot], old_text, R.after, R.hits, by_word, R.span.nodata, self.old, self._ch,
+                      lambda: _read_on(m, self.rawi, slot, self.choice), new_text, asked,
+                      stopped=slot == R.span.stop)
+
+    def reason(self, kind, slot, cat, old, new) -> str | None:
+        return record_reason(self, kind, slot, cat, old, new)
+
+
+def _hit_on(hits, i: int, rules, value=None, touched: bool = False, near=(0,)) -> bool:
+    """A hit of one of `rules` (rules.Hit) on word i (+ each offset of `near`: the hit's word, its asked word, or with
+    `touched` a word it touched), with `value` (a value, or a predicate on it) and (`touched`) letters touched."""
+    want = {i + d for d in near}
+
+    def on(h):
+        return h.word in want or h.word + h.ask in want or (touched and any(w in want for w, _ in h.touched))
+    return any(h.rule in rules and on(h) and (value is None or (value(h.value) if callable(value) else h.value == value))
+               and (not touched or h.touched) for h in hits)
+
+
+SILAH_WRITTEN = re.compile("\u0647[\u064e-\u0650]\u0651?[\u06e5\u06e6]")   # a hāʾ with its ṣilah letter written after it
+SILAH_MIM_WRITTEN = re.compile("\u0645\u064f\u06e5")                       # a mīm with its ṣilah written after it
+# a hamzah written as a combining mark on a kashida or a yāʾ seat (the old detectors read the letters ءئؤأ only)
+HAMZAH_COMBINING = re.compile("[\u0640\u064a\u0649][\u064b-\u0653\u0656-\u065f\u06e1\u08f0-\u08f2]*[\u0654\u0655]")
+NOT_SILAH = lambda v: v != "silah"   # noqa: E731
+HAMZA_LETTERS = "\u0621\u0623\u0625\u0624\u0626\u0622"   # the hamzah letters (the old detectors' reading)
+
+
+def spine_words() -> dict:
+    from mushaf_model.sources import words
+    return words()
+
+
+# the keys whose site reads the next word (or, naql_word, is the hamzah's word read into the one before)
+JOINING_KEYS = ("naql_word", "idgham_kabir", "munfasil", "sakt_mafsul", "hamzatayn_kal", "hamzatayn_kal_kasr",
+                "hamzatayn_kal_fath", "hamzatayn_kal_damm", "silah_mim_hamza", "idgham_ghunna")
+
+
+def _across_suras(span, i: int, key: str) -> bool:
+    """A key whose site reads the neighbouring word, on a word whose neighbour in the span is of another sūrah (a page
+    read on over a sūrah's end)."""
+    su = lambda k: span.all[k].split(":")[0]   # noqa: E731
+    k = i - 1 if key == "naql_word" else i + 1
+    return key in JOINING_KEYS and 0 <= k < len(span.all) and su(k) != su(i)
+
+
+def _text_across(R, i: int) -> bool:
+    """A hit of the model's run that changed word i reads a word of another sūrah: its site, the word it asks, or a
+    letter it touched (a naql, an idghām, the ḍabṭ of a doubled first letter, a munfaṣil's madd over a sūrah's end)."""
+    su = lambda k: R.span.all[k].split(":")[0]   # noqa: E731
+    for h in R.hits:
+        ws = {h.word, h.word + h.ask} | {w for w, _ in h.touched}
+        if h.touched and i in {w for w, _ in h.touched} and (
+                len({su(w) for w in ws if 0 <= w < len(R.span.all)}) > 1 or _across_suras(R.span, i, h.key)):
+            return True
+    return False
+
+
+def _site_holds(hits, span, rawi: str, kind: str, slot: str, name: str) -> bool:
+    """Whether the model's reading of `span` (its rules' `hits`) shows, at `slot`, what the reason `name` (a
+    CHOICE_SITE_KEYS key, or a CHOICE_REASONS id) describes, for a key or record one engine has alone (`kind`: "new
+    only" or "old only"). The two-place reasons hold at their named slots only, and there only with their condition."""
+    i = span.all.index(slot) if slot in span.all else None
+    if i is None:
+        return False
+    orig = dict(span.texts).get(slot, "")
+    if name == "silah_ha_mutaharrik":   # the old detector skips a hāʾ whose ṣilah the text before the uṣūl writes
+        return kind == "new only" and bool(SILAH_WRITTEN.search(orig))
+    if name == "silah_mim":   # a farsh text that writes the mīm's ṣilah: the old reads the written letter as text
+        return kind == "new only" and slot in span.sub and bool(SILAH_MIM_WRITTEN.search(orig))
+    if name == "idgham_ghunna":   # the nūn or tanwīn the ḍabṭ stratum marked; the stop's tanwīn written for the basmalah
+        return kind == "new only" and (_hit_on(hits, i, ("dabt",), touched=True) or (
+            slot == span.stop and bool(span.words()[i]) and "before_basmalah" in span.words()[i][-1].tags))
+    if name in ("sakt_mafsul", "naql_word"):
+        # old only: after a ṣilah the model wrote (of the mīm, or a listed hāʾ's); new only: a listed hāʾ whose ṣilah
+        # (Ḥafṣ's, which the old detector reads) the rāwī drops
+        if kind == "old only":   # (the listed rule gives the hāʾ a vowel, with or without its ṣilah: 27:28:4)
+            return _hit_on(hits, i, ("silah_mim",), "silah", touched=True, near=(0, -1)) or \
+                _hit_on(hits, i, ("silah_listed",), touched=True, near=(0, -1))
+        return _hit_on(hits, i, ("silah_listed",), NOT_SILAH, near=(0, -1)) or \
+            (name == "naql_word" and _hit_on(hits, i, ("sakt_huruf",), touched=True, near=(0, -1)))
+    if name in ("ha_jam_yaqub", "idgham_kabir_word"):   # after the ṣilah of the mīm the model wrote
+        return kind == "old only" and _hit_on(hits, i, ("silah_mim",), "silah", touched=True, near=(0, -1))
+    if name == "muttasil":
+        # the hamzatayn_kal seam; new only: a hamzah written as a combining mark; old only: the listed hamzah the rāwī
+        # turns into a letter (hamz_mufrad_listed)
+        return _hit_on(hits, i, ("hamzatayn_kal",), touched=True, near=(0, -1, 1)) or \
+            (kind == "new only" and bool(HAMZAH_COMBINING.search(orig))) or \
+            (kind == "new only" and _hit_on(hits, i, ("hamz_mufrad_listed",))
+             and not any(c in orig for c in HAMZA_LETTERS)) or \
+            (kind == "old only" and _hit_on(hits, i, ("hamz_mufrad_listed",), touched=True))
+    if name == "munfasil":
+        # the seam, the stop word, a farsh text without the maddah, a listed hāʾ whose ṣilah the rāwī drops
+        nxt = span.all[i + 1] if i + 1 < len(span.all) else None
+        return _hit_on(hits, i, ("hamzatayn_kal",), touched=True, near=(0, 1)) or \
+            _site_holds(hits, span, rawi, kind, slot, "munfasil:stop") or \
+            (kind == "new only" and slot in span.sub and "\u0653" not in orig) or \
+            (kind == "new only" and _hit_on(hits, i, ("silah_mim",), "silah", touched=True)
+             and _hit_on(hits, i, ("munfasil",))) or \
+            (kind == "new only" and nxt in span.sub and dict(span.texts).get(nxt, "")[:1] in tuple(HAMZA_LETTERS)
+             and spine_words().get(nxt, "")[:1] not in tuple(HAMZA_LETTERS)) or \
+            _site_holds(hits, span, rawi, kind, slot, "munfasil:silah_listed")
+    if name == "munfasil:hamzatayn_kal":   # the hamzatayn_kal seam (the next word's first hamzah)
+        return kind == "new only" and _hit_on(hits, i, ("hamzatayn_kal",), touched=True, near=(0, 1))
+    if name == "munfasil:stop":   # the stop word's madd before the next āyah's hamzah
+        return kind == "new only" and slot == span.stop and _hit_on(hits, i, ("munfasil",))
+    if name == "munfasil:silah_listed":   # a listed hāʾ whose ṣilah (Ḥafṣ's madd letter) the rāwī drops
+        return kind == "old only" and _hit_on(hits, i, ("silah_listed",), NOT_SILAH)
+    if name == "badal":   # named slots; after a hamzah eased by hamzatayn_listed; after al-Sūsī's idghām kabīr
+        return kind == "old only" and (slot in ("6:54:18", "60:4:14")
+                                       or _hit_on(hits, i, ("hamzatayn_listed",), touched=True)
+                                       or _hit_on(hits, i, ("idgham_kabir",), "idgham", touched=True))
+    if name in ("hamz_waqf_zaid", "hamz_waqf_final", "hamz_waqf_mid"):   # the old's stop key: the model's is a stop form
+        return kind == "old only" and slot == span.stop
+    if name == "ha_jam_dropped":   # before a hamzat waṣl (Mushaf._listed_occs leaves the listed hāʾ out there)
+        nxt = span.all[i + 1] if i + 1 < len(span.all) else None
+        return kind == "new only" and nxt is not None and dict(span.texts).get(nxt, "").startswith("\u0671")
+    if name == "ibdal_sakin":
+        # al-Dūrī's farsh word with a hamzah the spine word lacks; the hamzah a listed ṣilah rule wrote (arjiʾhu); the
+        # combining hamzah of Ḥamzah's farsh word at 35:43:5
+        return kind == "new only" and (
+            (slot in ("7:111:2", "26:36:2") and (slot in span.sub or _hit_on(
+                hits, i, ("silah_listed",), lambda v: str(v).startswith("hamz"), touched=True)))
+            or (slot == "35:43:5" and bool(HAMZAH_COMBINING.search(orig))))
+    if name == "idgham_kabir":
+        return (kind == "old only" and slot == "18:24:12") or \
+            (kind == "new only" and slot == "2:247:22" and _hit_on(hits, i, ("ibdal_sakin",), touched=True,
+                                                                    near=(0, 1)))
+    return False
+
+
+def _cluster_marked(w, slot: str, k: int, but=None) -> bool:
+    return any(e["slot"] == slot and k in e["clusters"] for r in w.rules if r is not but for e in r.at)
+
+
+def _touched_by_other(X, slot: str, k: int, rule_cat: str) -> bool:
+    """Cluster k of the written word at `slot` holds a segment another rule's hit touched (a rule without a record:
+    madd_lazim; or another record's)."""
+    from mushaf_model.records import _cluster_of
+    i = X.at.get(slot)
+    if i is None:
+        return False
+    cl = _cluster_of(X.R.after[i])
+    return any(h.key != rule_cat and w == i and 0 <= j < len(cl) and cl[j] == k
+               for h in X.R.hits for w, j in h.touched)
+
+
+def _at_reason(X, slot: str, cat: str, old, new) -> str | None:
+    """The reason of a record whose marks differ (RECORD_REASONS `at:*`), where the word shows it."""
+    from mushaf_model.text import PAUSE, clusters
+    o = {(e["slot"], c) for e in old for c in e["clusters"]}
+    n = {(e["slot"], c) for e in new for c in e["clusters"]}
+    ow = X.oldw.get(slot)
+    for s in {x for x, _ in o ^ n}:   # (a word whose text differs under a reason)
+        if s in X.text_reason:
+            return "at:text"
+    extra, lost = n - o, o - n
+    rec = next((r for r in ow.rules if r.cat == cat and r.at == old), None) if ow else None
+    nrec = next((r for r in X.neww[slot].rules if r.cat == cat and r.at == new), None) if slot in X.neww else None
+    i = X.at.get(slot)
+    if cat in ("silah_mim", "silah_mim_hamza", "silah_ha_listed") and not lost and extra and all(
+            (s, c + 1) in o for s, c in extra) and i is not None and (
+            any(r.cat == "naql_word" for x in (slot, _next_slot(X, slot)) if x in X.oldw for r in X.oldw[x].rules)
+            or _hit_on(X.R.hits, i, ("ha_jam",))):
+        return "at:silah_vowel"
+    if lost and not extra and all(
+            any(ch in PAUSE for ch in (clusters(dict(X.R.span.texts).get(s, ""))[c:c + 1] or [""])[0])
+            and (s, c + 1) in o for s, c in lost):
+        return "at:pause_sign"
+    if cat == "munfasil" and not old and extra and i is not None and _hit_on(
+            X.R.hits, i, ("silah_listed", "silah_ha"), "silah", touched=True):
+        return "at:silah_letter"
+    if (extra or lost) and ow and \
+            all(s in X.oldw and _cluster_marked(X.oldw[s], s, c, but=rec) for s, c in extra) and \
+            all(s in X.neww and (_cluster_marked(X.neww[s], s, c, but=nrec) or _touched_by_other(X, s, c, cat))
+                for s, c in lost):
+        return "at:shared"
+    if extra and not lost and not old and ow and any(
+            r is not rec and r.cat != cat and family_of(r.cat) == family_of(cat) and not r.at for r in ow.rules):
+        return "at:alike"
+    return None
+
+
+def _next_slot(X, slot: str) -> str | None:
+    i = X.at.get(slot)
+    return X.R.span.all[i + 1] if i is not None and i + 1 < len(X.R.span.all) else None
+
+
+def record_reason(X, kind, slot, cat, old, new) -> str | None:
+    """The id of a record difference's reason (RECORD_REASONS, or a part 3a reason of CHOICE_REASONS /
+    CHOICE_SITE_KEYS), each only where the word shows what it describes; None where none holds."""
+    if kind == "word.text":
+        return X.text_reason.get(slot)
+    if kind in ("rule old only", "rule new only"):
+        k = kind.removeprefix("rule ")
+        if slot in X.R.span.nodata:
+            return "variant_data"
+        if k == "new only" and slot == X.R.span.stop and (X.S.keys.get(cat) or {}).get("order", [0])[0] == 2 \
+                and cat not in BOTH_STATES:
+            return "fault:span_end"
+        if k == "new only" and slot in X.at and _across_suras(X.R.span, X.at[slot], cat):
+            return "model:across_suras"
+        if cat in CHOICE_SITE_KEYS and _site_holds(X.R.hits, X.R.span, X.rawi, k, slot, cat):
+            return f"site:{cat}"
+        return None
+    if kind == "rule order":
+        if set(old) != set(new):   # (a record one engine has alone, in between)
+            return "order:sites"
+        return "order:same_key" if old == new else None   # (the same keys in the same order: two of one key swapped)
+    if kind == "rule.at":
+        return _at_reason(X, slot, cat, old, new)
+    return None
+
+
+# the listed categories the old engine reads at a stop too (mushaf_data.api.BOTH_STATES): fault:span_end's other side
+BOTH_STATES = ("hadhf_damm", "ya_zaida_listed", "ha_jam_dropped", "naql_listed")
+RECORD_REASONS = {
+    "text:order": "the word's text: the same segments, the old text's marks in another order (a farsh text typed "
+                  "unsorted; the default part's `order`)",
+    "text:boundary": "the word's text: the same segments, a pause sign or overline elsewhere (the default part's "
+                     "`boundary`)",
+    "at:text": "the marks of a word whose text differs between the engines under a reason above (its letters differ)",
+    "at:silah_vowel": "a ṣilah (of the mīm, or a listed hāʾ's): the model marks the letter before it too (its vowel, not "
+                      "Ḥafṣ's sukūn) and the ṣilah letter; the old only the ṣilah letter, since without its ṣilah "
+                      "occurrence another occurrence of the word (naql_word, which the model does not find after the "
+                      "ṣilah: site:naql_word; the hāʾ's ha_jam) still gives that letter its vowel",
+    "at:silah_letter": "a munfaṣil on a ṣilah letter a ṣilah rule wrote: the old marks nothing (its ṣilah transform "
+                       "writes the letter with the munfaṣil read from the choice, so without the munfaṣil occurrence "
+                       "the letter is the same: compare's `cross`), the model marks the letter against Ḥafṣ's value",
+    "at:pause_sign": "the old marks the letter that carries the pause sign in the text before the uṣūl when a letter is "
+                     "written after it (the sign moves to the word's end, so its text diff sees that letter change); "
+                     "the model's segments carry no sign (§5.7)",
+    "at:shared": "a letter two rules write: each engine marks it under one of them only (the old's with/without diff "
+                 "of one occurrence sees no change while the other writes the letter; the model marks the rule that "
+                 "wrote it, which may have no record: madd_lazim at 6:162:5, munfasil at 20:30:2)",
+    "order:same_key": "two records of one key on one word (the vocative's inner munfaṣil and the word's end, 12:17:2) "
+                      "listed in the other order",
+    "at:alike": "a letter two rules of one family would write alike: the old marks it under neither (without either "
+                "occurrence the other still writes it), the model under the one that wrote it",
+}
+
+
+def _rawi_records(args) -> tuple[str, dict]:
+    """One rāwī, one kind: `sura` (each whole), `page` (render.page's span), `resolve` (non-default choices and stop
+    forms, _resolve_samples, each āyah read with its choice)."""
+    rawi, kind, suras, per_key = args
+    from mushaf_data.api import Mushaf
+    m = Mushaf()
+    cnt, bad = Counter(), []
+    if kind == "sura":
+        for s in suras:
+            bad += [("sura", str(s), None, None, d) for d in records_diff(m, rawi, str(s), cnt=cnt)]
+    elif kind == "page":
+        for p, ref, stop in _page_refs(rawi, suras):
+            bad += [(f"page {p}", ref, stop, None, d) for d in records_diff(m, rawi, ref, stop, cnt=cnt)]
+    elif kind == "resolve":
+        for ref, ch in _resolve_samples(m, rawi, suras, per_key):
+            bad += [("resolve", ref, None, ch, d) for d in records_diff(m, rawi, ref, None, ch, cnt=cnt)]
+    return rawi, {"kind": kind, "count": cnt, "bad": bad}
+
+
+RECORD_KINDS = ("sura", "page", "resolve")
+
+
+def part_records(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, per_key: int = 3) -> int:
+    """`--part records`: the model's per-word rule records (mushaf_model/records.py) against Mushaf.read(marks=True)."""
+    import time
+    t0 = time.time()
+    res: dict[str, dict] = {}
+    with ProcessPoolExecutor(jobs) as ex:
+        for rawi, r in ex.map(_rawi_records, [(x, k, suras, per_key) for x in ruwat for k in RECORD_KINDS]):
+            res.setdefault(rawi, {})[r["kind"]] = r
+    print("\nThe rule records without the old engine (mushaf_model/records.py) against Mushaf.read(marks=True), word by "
+          "word: the word's fields (" + ", ".join(WORD_FIELDS) + ") and each rule record (which, in what order, and its "
+          + ", ".join(RULE_FIELDS) + "); render/ reads " + ", ".join(RENDER_READS["rule"]) + " of a record and "
+          + ", ".join(RENDER_READS["word"]) + " of a word:")
+    tot = {k: Counter() for k in RECORD_KINDS}
+    named, per, nbad, kinds, fields = Counter(), defaultdict(Counter), 0, Counter(), Counter()
+    for rawi, rs in res.items():
+        line, b = [], []
+        for k in RECORD_KINDS:
+            c = rs[k]["count"]
+            tot[k].update(c)
+            line.append(f"{k} {c['spans']}")
+            for x in rs[k]["bad"]:
+                fields[x[4][1]] += 1
+                why = x[4][0]
+                if why:
+                    named[why] += 1
+                    per[why][rawi] += 1
+                else:
+                    b.append(x)
+                    kinds[(x[4][1], x[4][3])] += 1
+        nbad += len(b)
+        print(f"  {rawi:18} {', '.join(line)}; {sum(per[w][rawi] for w in per)} under a reason; {len(b)} differ")
+        for x in b[:show]:
+            print(f"      DIFFER {str(x)[:600]}")
+    for k, c in tot.items():
+        print(f"  total {k:8}: " + ", ".join(f"{n} {v}" for n, v in sorted(c.items())))
+    print(f"  under a reason ({sum(named.values())}; each a difference of the engines with its cause, counted apart):")
+    for why, n in named.most_common():
+        print(f"    {n:6}  {why}: {record_reason_text(why)}")
+        print("            " + ", ".join(f"{r} {per[why][r]}" for r in res if per[why][r]))
+    if kinds:
+        print("  differ by kind: " + ", ".join(f"{k} {c} {n}" for (k, c), n in kinds.most_common()))
+    reads = {f"rule.{f}" for f in RENDER_READS["rule"]} | {f"word.{f}" for f in RENDER_READS["word"]}
+    print("  every difference by field (named or not), a field render/ reads first: "
+          + ", ".join(f"{k} {n}" for k, n in sorted(fields.items(), key=lambda kn: (kn[0] not in reads and
+                                                                                     kn[0].startswith(("rule.", "word."))
+                                                                                     , -kn[1])))
+          + "; in a field nothing reads: " + str(sum(n for k, n in fields.items()
+                                                    if k.startswith(("rule.", "word.")) and k not in reads)))
+    print(f"  {nbad} differ ({time.time() - t0:.0f} s)")
+    return nbad
+
+
+def record_reason_text(r: str) -> str:
+    return RECORD_REASONS.get(r) or FAULTS.get(r) or reason_text(r)
+
+
 def _tags_chunk(slots: list[str]) -> list[tuple[str, str, str]]:
     import model_tags_oracle as O
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     W = words()
     return O.differences([(s, W[s]) for s in slots])
 
@@ -2208,7 +2731,7 @@ def part_tags(suras: list[int], jobs=None, show: int = 30) -> int:
     """`--part tags`: the run-time tags against the oracle, every spine word of the sūrahs and every farsh text."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import model_tags_oracle as O
-    from mushaf_data.spine import words
+    from mushaf_model.sources import words
     keep = set(suras)
     slots = [s for s in words() if int(s.split(":")[0]) in keep]
     farsh = [(s, t) for s, t in O.farsh_inputs() if not s[0].isdigit() or int(s.split(":")[0]) in keep]
@@ -2255,7 +2778,7 @@ def _table(results: dict, title: str) -> int:
 
 
 def main(argv=None) -> int:
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_model.sources import RUWAT
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--surah", default="1-114")
     ap.add_argument("--quick", action="store_true", help="sūrahs 1-2 and 18")
@@ -2272,14 +2795,22 @@ def main(argv=None) -> int:
     ap.add_argument("--choices", choices=("old", "model"), default=None,
                     help="where the choice lists, the resolved choice and the stop form come from (default: old)")
     ap.add_argument("--per-key", type=int, default=3, help="āyāt per key in the choices part's non-default choices")
+    ap.add_argument("--engine", choices=("old", "model"), default=None,
+                    help="model: --passage model --choices model, the statements' parameters; the old engine gives only "
+                         "what is compared against (module docstring, «--engine model»)")
     a = ap.parse_args(argv)
+    if a.engine == "model":
+        if "old" in (a.passage, a.choices) or a.params == "adapter":
+            ap.error("--engine model takes the passage, the choices and the parameters from the model")
+        a.passage, a.choices, a.params = "model", "model", "statements"
     if a.params:
         os.environ[PARAMS_ENV] = a.params
     if a.passage:
         os.environ[PASSAGE_ENV] = a.passage
     if a.choices:
         os.environ[CHOICES_ENV] = a.choices
-    print(f"parameters: {params_source()}; passage: {passage_source()}; choices: {choices_source()}")
+    print(f"parameters: {params_source()}; passage: {passage_source()}; choices: {choices_source()}"
+          + ("; engine: model" if a.engine == "model" else ""))
     suras = _range("1-2,18") if a.quick else _range(a.surah)
     ruwat = a.rawi.split(",")
     parts = a.part.split(",")
@@ -2352,6 +2883,8 @@ def main(argv=None) -> int:
         bad += part_tags(suras, a.jobs, a.show)
     if "choices" in parts:
         bad += part_choices(ruwat, suras, a.jobs, a.show, a.per_key)
+    if "records" in parts:
+        bad += part_records(ruwat, suras, a.jobs, a.show, a.per_key)
     if "oracle" in parts:
         print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter, and, against forms_initial, "
               "every word opening with one after the sākin of the word before; a word counts under each reason it has):")

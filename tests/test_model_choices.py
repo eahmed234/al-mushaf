@@ -27,9 +27,9 @@ def _mushaf():
     return Mushaf()
 
 
-def _unnamed(diffs) -> list:
+def _unnamed(diffs, C) -> list:
     import model_parity as MP
-    return [d for d in diffs if MP.choice_reason(d) is None]
+    return [d for d in diffs if MP.choice_reason(d, C) is None]
 
 
 def _diff(rawi, ref, stop=None, C=None):
@@ -126,8 +126,10 @@ class Equal(unittest.TestCase):
              ("susi", "1", None), ("bazzi", "24:32-24:36", False), ("khalaf_an_hamzah", "2:19", None))
 
     def test_spans(self):
+        from mushaf_model.choices import of
         for rawi, ref, stop in self.SPANS:
-            self.assertEqual(_unnamed(_diff(rawi, ref, stop)), [], (rawi, ref))
+            C = of(rawi, ref, stop)
+            self.assertEqual(_unnamed(_diff(rawi, ref, stop, C), C), [], (rawi, ref))
 
     def test_tie_followed(self):
         rawi, ref, k, p = _tie()
@@ -238,6 +240,22 @@ class Broken(unittest.TestCase):
         real = MC.stop_forms
         with mock.patch.object(MC, "stop_forms", lambda *a: list(reversed(real(*a)))):
             self.assertIn("default stop form", [d[0] for d in _diff(rawi, ref)])
+
+    def test_reason_whose_condition_does_not_hold(self):
+        """A difference that matches a reason only by its key's name is unnamed: munfaṣil new only where no
+        hamzatayn_kal is at the word, a one-value key one engine has alone where its condition is absent."""
+        import model_parity as MP
+        from mushaf_model.choices import of
+        C = of("susi", "2:31")   # (al-Sūsī's hamzatayn_kal across words; part 3a's munfasil:hamzatayn_kal)
+        seam = next(C.span.all[h.word] for h in C.hits if h.rule == "hamzatayn_kal" and h.touched)
+        d = ("key new only", "munfasil", ["qasr", "tawassut"], [seam])
+        self.assertEqual(MP.choice_reason(d, C), "munfasil:hamzatayn_kal")
+        C.hits = [h for h in C.hits if h.rule != "hamzatayn_kal"]
+        self.assertIsNone(MP.choice_reason(d, C))
+        C = of("warsh", "2:1-10")
+        plain = next(s for s in C.span.all if not MP.SILAH_WRITTEN.search(dict(C.span.texts).get(s, "")))
+        self.assertIsNone(MP.choice_reason(("key new only", "silah_ha_mutaharrik", ["silah"], [plain]), C))
+        self.assertIsNone(MP.choice_reason(("key old only", "sakt_mafsul", ["none"], [C.span.all[0]]), C))
 
 
 @spine

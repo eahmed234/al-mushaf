@@ -1317,3 +1317,118 @@ old engine's.
 
 **Still from the old engine** after this part: only what the model is compared against (the parity's docstring). Part
 3b is the per-word rule records.
+
+### Stage 0, part 3b, done 2026-12-09
+
+The per-word rule records: until now `Mushaf.read(marks=True)` was the only source of what render/ draws from a word
+(its rule rows, bars and marks). Now the model has its own, `mushaf_model/records.py`, compared word by word. Nothing
+frozen was edited; no rule, no value and no text changed. data/statements gained fields no rule reads (below).
+
+**What was added.**
+
+- `mushaf_model/records.py` (a run-time module: no `mushaf_data`): `read(rawi, ref, choice=None, stop=None) → [Word]`
+  and `run_records` (the same with the run kept: span, choices, hits, marks). The passage, its choices and the
+  resolved choice (part 3a) are run through every stratum with the selection read; each site of a choice key that
+  `choices.keeps` keeps (on the span's slots, in `choices.sort_key`'s order) becomes a record, then a farsh text's
+  feature (data/farsh_text `feature`).
+- `data/statements/keys.yaml`: per choice key `record` — `table` and `case` (data/usul's table and the index of its
+  case: the old `usul_tables.where`; the case's name is read from data/usul at run time, so no text is copied),
+  `cases` (a site's own case by name: al-Sūsī's mutaqāribayn in idgham_kabir, found by `idgham.kabir_case`), `drawn:
+  false` (the old `usul.FEATURE_ONLY`); `statements_build.record`.
+- `mushaf_model/sources.py`: `tahrir_budur()` (data/tahrir/budur.yaml by slot, the Word's `tahrir`).
+- `mushaf_model/choices.py`: `keeps` and `sort_key` taken out of `of` (records reads the same filter and order);
+  `Choices.hits`. `mushaf_model/idgham.py`: `kabir_case`.
+- `tools/model_parity.py`: `--part records`, `--engine model`, the choices part's reasons tied to their conditions
+  (below); the spine's words and the ruwāt read from `mushaf_model.sources` everywhere (the same data file; equal).
+
+**The record.** Word: `slot`, `hafs`, `text` (at the stop the stop form; None for a farsh word with no written text),
+`farsh`, `rules`, `stop`, `waqf`, `tahrir`, `source`, `wanted`. Rule: `cat` (the statements' `Answer.base`), `table`,
+`case`, `wujuh` (value → cites: `Choices.avail`), `chosen`, `text_visible`, `at` ([{slot, clusters}]), `feature`.
+render/ reads of a word `slot`, `text`, `stop`, `farsh`, `source` (render.page `view`, `is_farsh`) and of a record
+`cat`, `chosen`, `text_visible`, `at` (render.page's bars and marks, render.madd_place through the view's rows),
+`table`, `case` (render.pack `facts`); nothing reads `hafs`, `waqf`, `tahrir`, `wanted`, `wujuh`, `feature`. All are
+compared; the report counts the differences by field, render's first.
+
+**Where a record marks.** The old engine diffs `apply` with and without the occurrence. The model runs the rule's
+`act` twice at the site: with the value read, and on a copy of the word and its neighbours with Ḥafṣ's value there
+(the statements', where Ḥafṣ's own reading of the span has the site: `hafs_sites`). The segments that differ are
+followed to the written word by an id tag and kept where the cluster differs from the word before the uṣūl (marks
+sorted). A site read with Ḥafṣ's value marks nothing, as in the old (it marks only what changed in the text it read).
+
+**Judgement calls** (each listed, not changed):
+
+- *Marks by Ḥafṣ's value*, not by the old with/without diff: the same where one rule writes a letter; where two do
+  (at:shared, at:alike, at:silah_vowel, at:silah_letter) the engines mark different letters, each counted.
+- *Which records.* The choice keys' sites (`choices.keeps`: Ḥafṣ's munfaṣil words for a munfaṣil on a written
+  letter, as part 3a), one record per site; the stop's waqf key and the engine keys make none.
+- *Table and case by index* in keys.yaml, the case's name read from data/usul at run time (no text copied).
+- *Pairing* in the comparison: by category in order, records that mark the same letters first.
+- *The parity reads the spine and the ruwāt from mushaf_model.sources* in every mode (the same file and list; equal).
+
+**The proof** (`--part records --engine model`; `build/stage0_3b/records.txt`, 1,397 s, exit 0): every rāwī; each
+sūrah whole (2,280 spans, 1,548,586 words, 627,514 old records of which 617,751 paired and compared, 90,269 with
+marks), each of the 604 pages as render.page reads it (12,080 spans, 1,549,146 words, 633,774 records, 90,192 with
+marks), and 1,916 non-default choices and stop forms of the waqf ruwāt (`_resolve_samples`, the choices part's: 25,124
+words, 13,613 records; 393 refused by both, by the same kind): **0 differ**. 165,087 differences have a stated cause and
+are counted under it, per reason and per rāwī. By field: a record one engine has alone 152,723 (new only 132,775, old
+only 19,948), the word's text 11,951, the marks 377, the order of a word's records 36; in a field nothing in render/
+reads: 0. In a built pack a record one engine has alone adds or drops a rule row on the page (render.page `view`; the
+catalogue's facts, render.pack), with a bar where the value is not Ḥafṣ's; a mark difference moves a highlighted
+letter.
+
+| Reason | Count | At fault | In a built pack |
+|---|---|---|---|
+| site:silah_ha_mutaharrik | 85,623 | old (as part 3a) | a rule row added (one value, Ḥafṣ's: no bar) |
+| site:idgham_ghunna | 44,713 | old (as part 3a); and 85:22:3, the stop's tanwīn the spine writes for the next basmalah: the model asks a waṣl key at a stop | a row added |
+| site:naql_word, site:sakt_mafsul | 9,073, 9,069 | old: detects on Ḥafṣ's text before the rāwī's ṣilah (of the mīm, or a listed hāʾ read with a vowel: 27:28:4); new only on a listed hāʾ whose ṣilah the rāwī drops (3:75, 90:7) and after Abū Jaʿfar's sakt on the opening letters (3:2:1) | a row dropped or added |
+| text:boundary, text:order | 5,919, 2,683 | neither: the default part's `boundary` and `order` (§5.7; a farsh text typed unsorted) | none (the same letters) |
+| fault:* (ghunna_alif 2,116, dabt 1,035, farsh_madd 72, cross_read 61, stop_madd 27, span_end 21, farsh_silah 8, naql_wasl 6, farsh_munfasil 4) | 3,350 | old: the default part's FAULTS, read on the model's run; cross_read also under a choice that leaves munfaṣil out (the old transform reads the missing key as «not qaṣr»; 2:6 for Qālūn with silah_mim_hamza silah) | the text |
+| site:muttasil | 1,434 | old: a hamzah written as a combining mark (kashida, yāʾ seat) or eased by a listed rule (al-lāʾī, Warsh), which its detector does not read; old only where a listed hamzah becomes a letter (9:37:2); the hamzatayn_kal seam | a row (muttaṣil is not drawn) |
+| site:ha_jam_yaqub, site:idgham_kabir_word | 846, 265 | old (as part 3a) | a row dropped |
+| model:across_suras | 649 | **model**: on a page read on over a sūrah's end it reads joining rules across it (Warsh's naql at 93:11:4/94:1:1, 102:1:1, 105:1:1, 107:1:1; al-Sūsī's idghām into 98:1:1; the ḍabṭ of 36:1:1; the munfaṣil's madd at 98:8:21; idgham_kabir and naql_word keys); the old drops occurrences that join two sūrahs (`usul._across_suras`) | **the text** of those words on those pages, and a row |
+| site:munfasil | 567 | the seam; the stop word; a farsh text without the maddah (42:3:2); the mīm's ṣilah on a word where Ḥafṣ has a munfaṣil (3:119:1, part 3a's copied fault); a next word whose farsh text begins with a hamzah (57:13:6); old only on a listed hāʾ whose ṣilah the rāwī drops (4:92:19, 7:83:2, …: the old detects on Ḥafṣ's madd letter) | a row, and the munfaṣil's bar |
+| site:badal | 197 | old: the over-reach (6:54:18, 60:4:14); the badal after a hamzah eased by hamzatayn_listed («Hamz stratum», left for later); after al-Sūsī's idghām kabīr | a row dropped (badal not drawn) |
+| at:pause_sign | 172 | neither: the old marks the letter the pause sign sits on when a letter is written after it; the model's segments carry no sign | one more highlighted letter in the old |
+| at:silah_letter | 122 | the old marks nothing for a munfaṣil on a ṣilah letter (its ṣilah transform writes the letter with the munfaṣil read, `cross`); the model marks it against Ḥafṣ's value | a highlight added |
+| site:ha_jam_dropped | 120 | as part 3a | a row added |
+| site:hamz_waqf_zaid, _mid, _final | 61, 21, 20 | as part 3a (the model's stop hamzah is a stop form) | a row dropped |
+| at:silah_vowel | 60 | the model marks the letter before a ṣilah too (its vowel is not Ḥafṣ's sukūn); the old only the ṣilah letter, another occurrence giving that vowel | a highlight added |
+| order:same_key | 36 | neither: two munfaṣil records of one word (the vocative's inner one and the end, 12:17:2, 12:81:5) listed otherwise | the order of two rows |
+| site:ibdal_sakin | 36 | old: a hamzah the spine word lacks (7:111:2, 26:36:2: al-Dūrī's farsh word, the listed ṣilah rule's arjiʾhu; 35:43:5 for Ḥamzah's ruwāt) | a row added |
+| at:shared | 19 | neither: a letter two rules write, marked under one of them (madd_lazim at 6:162:5, munfaṣil at 20:30:2) | the highlight under another row |
+| site:silah_mim | 16 | old: a farsh text that writes the mīm's ṣilah, read as text (23:8:3, 70:32:3, 16:66:6, 23:21:6) | a row added |
+| site:idgham_kabir | 8 | as part 3a | a row |
+| at:alike, variant_data | 4, 4 | as named | a highlight; a row until the text is fixed |
+
+**Part 3a's check tightened.** The five `CHOICE_SITE_KEYS` with no count (ibdal_sakin_waqf, hadhf_damm,
+hamz_mufrad_listed, idgham_saghir_word, ya_idafa_wasl) are gone. Every reason now holds only where the model's
+reading shows its condition at every word of the key (`_site_holds`; `choice_reason(d, C)` runs in the worker, with
+the span's `Choices`); a key's name alone names nothing. That exposed 995 differences in the first full run, each then
+tied to its condition: 222 munfaṣil keys with one value on a stop word (the āyah read alone), 86 with their values
+(`munfasil:stop`, new: part 3a had counted them under munfasil:hamzatayn_kal by name, which now keeps 39), 100
+`model:across_suras` (new: naql_word into 94:1:1, idgham_ghunna and idgham_kabir over a sūrah's end on a page), and
+the farsh, listed and combining-hamzah cases of the table above. `--part choices --engine model`
+(`build/stage0_3b/choices.txt`): the same spans, keys, ties, stop forms and refusals as part 3a, **0 differ**, 77,948
+under a reason (as before; idgham_ghunna 18,870 and naql_word 2,478 now that across_suras takes 80 and 20).
+
+**Broken inputs** the tests catch (`tests/test_model_records.py`): a record dropped (`rule old only`), a record on the
+wrong cluster or the wrong word (`rule.at`), a wrong value (`rule.chosen`), a wrong cite or case (`rule.wujuh`,
+`rule.case`), a wrong text (`word.text`), and a record under a reason whose condition does not hold (a ṣilah of the hāʾ
+on a word that writes none, a ghunnah on a word the ḍabṭ did not mark, a mark lost where no pause sign is: unnamed);
+`tests/test_model_choices.py` `test_reason_whose_condition_does_not_hold` (munfaṣil new only with the hamzatayn_kal
+hits taken away, a one-value key at a word without its condition: unnamed). **Without the old engine**
+(`tests/model_no_old_engine.py`, `+RAWI:REF@CHOICE`; `records` in RUNTIME): defaults, a non-default value, a refusal
+and a stop form of a waqf rāwī, and a span with reasons; `WithoutTheOldEngine.test_records` holds every word's fields
+and records to the old engine's where the parity names nothing, and to the in-process model's everywhere.
+
+**What the parity still takes from the old engine** under `--engine model`: only what is compared against, listed
+call by call in tools/model_parity.py's docstring («`--engine model`»), and two open items: which words the default,
+wujūh and waqf parts compare (`compare`'s family skips use the old occurrences and `usul.apply`; it would take the
+skip read from the model's hits, or dropped now that every family is ported), and which spans are pages
+(render.page.page_span and render.numbering import mushaf_data; it would take the page table read by the model, or
+render moved onto it). Full parity, both modes (`build/stage0_3b/full_{old,model}.txt`, run after the last edit, with every part below):
+the same totals line for line: Ḥafṣ 77,430 of 77,430; default 1,548,573 compared, 0 differ (fault 1,393, 13 skipped
+variant_data); wujūh 71,587, waqf 730, oracle: 0 differ. Under `--engine model`: choices 0 differ, passage 0, sites 0,
+statements 2,006,934 sites 0, relations 60,349 enumerated and 35,079 drawn 0, tags 0. `statements_build --check`,
+`relations_build --check`: as generated; `checks.api --quick`: 3,474 of 3,481, 7 explained, open 0. Tests: 1,004 OK
+(75 modules).
