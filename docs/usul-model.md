@@ -270,6 +270,21 @@ package beside `mushaf_data/`.
    (§10.1), but pack/v5 stores the taḥrīr per page, as constraints that bind where their keys occur, and the catalogue's
    `binds` by page, so those tables must be restated and the schema probably bumped; the other nineteen stay identical.) Then retire the old engine and the freeze.
 
+**Step 6 in stages** (the survey of 2026-12-08 found the model could not yet stand alone as an engine: the parity fed
+it the old engine's span, farsh selection, resolved choice and stop label, and three choice keys had no site). Each
+stage can ship and be undone alone; nothing reaches the site before stage 4, and the switch itself waits for Eisa.
+
+| Stage | What | Acceptance |
+|---|---|---|
+| 0 | Close the model's gaps, no output change: the three keys' sites (part 1, below); the slot projection and page stops; the farsh selection (khulf, the `farsh:` keys); each rule hit mapped to the per-word rule record the render draws from; the default selection and ties from the relation | the parity runs with no old-engine input |
+| 1 | A facade in the new package with today's call signature | old against new on every page of every rāwī: 0 unexplained differences |
+| 2 | Packs built from both engines and diffed | the pack diff equals a listed diff, page by page, each reason named |
+| 3 | Whole-reading validity in the packs | the web's global check equals the new validity function |
+| 4 | The checks moved over, KFGQPC re-baselined, push and deploy (with Eisa) | `docs/checks.md` passes |
+| 5 | The old engine and the freeze retired | — |
+
+Not in the swap: correcting the detectors kept as they were, new rule families, kubrā, new visible keys.
+
 Kubrā data (sources, attributions, the new rule families) comes after step 6 and after Eisa's class.
 
 ### Spike A, done 2026-12-07
@@ -1014,3 +1029,84 @@ for correction later with their pages:
 Left: nothing of the old engine on the run-time path. `tools/model_tags_oracle.py`, `adapter.py` and the generators go
 with the old engine at step 6; the generated `lexicon.yaml` and `tags.yaml` then need their lists kept as data by hand
 (or by a generator that reads the tables only).
+
+### Stage 0, part 1, done 2026-12-09
+
+The engine swap's stage 0 closes the gaps that keep the new model from standing alone, with no output changed (the old
+engine, the packs, the site). Part 1: the three choice keys only the old engine found, and the two farsh places behind the
+parity's 13 skipped words. Nothing frozen was edited; no statement or relation file changed.
+
+**1. The three madd keys that change no text.** `madd_arid` (at a stop), `lin_hamz` and `madd_lazim_haraka` had statements
+(`data/statements/madd_arid.yaml`, `lin_hamz.yaml`, `madd_lazim.yaml`) but no rule asked them, so the new model could not
+offer them, nor judge Warsh's taḥrīr rows over them (warsh_badal_lin, warsh_badal_arid, the five listed līn rows, the four
+آلآن rows) by itself. Added, from the model's own base words and statements:
+
+- **Tags** (`base.py`, kind a): `arid` on the madd letter or dagger alif before a word's last letter, not before a hamzah
+  (`patterns.madd_arid`, the madd_arid branch of the old `detect`), and `lin` on a word's first līn letter before a hamzah
+  (`patterns.lin_hamz`, the old `_find_sakt_shay_lin_hamz`); both read from the word's text before the uṣūl, as the old
+  detectors read it, so a farsh text gets them through `variants.make`. `base.NEW_TAGS` names them: the tags oracle
+  (`tools/model_tags_oracle.py`, the code of 123851c) leaves them out of its comparison.
+- **Rules** (`rules.MADD_KEY_RULES`, first in stratum a, `act_none`): `madd_arid` at a stopped word's `arid` letter;
+  `lin_hamz` at a `lin` letter; `lazim_haraka` at the last letter of a sūrah's opening letters when it is a mīm with
+  `madd_harfi`, read joined (not at a stop) before a word opening with a hamzat waṣl or a hamzah. On the spine that is 3:1:1
+  and 29:1:1 only, the two words the old detector names (every opening that ends in a mīm was checked). They run on the
+  word as given, before any rule, because the old engine finds them on the text before the uṣūl; a madd stratum (e) rule
+  would read what naql or the waqf left, which is a correction for later (below).
+- The values, their order and the choice key (`lin_hamz@<slot>` at Warsh's listed places) come from the statements as
+  for every other key.
+
+**The proof** (`python3 tools/model_parity.py --part sites`; output in `build/stage0_1/`):
+
+- The tags against the old detectors on the word alone (each word as the stop): 77,430 spine words (arid 18,321, lin 300), 0 differ; every farsh group's text as
+  data/farsh_text stores it against its variant's segments: 5,837 texts (arid 1,505, lin 8), 0 differ. The three texts with no variant
+  (`variants.problems`, task 2) have neither key.
+- The sites, for all twenty ruwāt and 114 sūrahs, against the old engine's occurrences (`Mushaf.prepare`; each
+  occurrence's own wujūh): each sūrah read whole (waṣl, a stop at its end): 7,491 sites (lin_hamz 6,011, madd_arid 1,440, madd_lazim_haraka 40); each āyah read alone with a stop
+  at its end: 96,771 (lin_hamz 6,011, madd_arid 90,760). Same slots, same choice keys, same values in the same order: 0 differ.
+- **The relation from the model's sites** (`--part relations`): for a rāwī with a row over one of these keys (Warsh), the
+  page's span and offered values of the three keys are the new model's (`_RelPage._from_model`, `key_sites` over the
+  page's span as render.pack reads it), not the pack's. Warsh: 708 (page, key) on 604 pages, 0 differ from the pack's; the verdicts as before, 60,349 enumerated (9,011 refused) and 35,079 drawn (2,703 refused), 0 differ.
+- **Without the old engine** (`tests/model_no_old_engine.py`): the scenario now also reads Warsh 3:1-3, 2:106 and 7:20-22,
+  and reports the three keys' sites with `mushaf_data` refused; `WithoutTheOldEngine.test_madd_key_sites` holds them to
+  the old engine's (each key found, and a listed līn's own key).
+- **Broken inputs** the tests catch (`tests/test_model_madd_keys.py`): the dagger alif's branch of `madd_arid` dropped and
+  a līn yāʾ not read (the tags against the old detectors); `madd_arid` found without a stop and `lazim_haraka` at a stop
+  (new-only sites); the lin_hamz rule dropped (old-only sites); madd_arid's values reversed; the model's lin_hamz sites
+  dropped in the relation proof (the pack's keys differ and the verdicts differ).
+
+Numbers that moved, none of them a text: the Ḥafṣ part's site counts (madd_arid 72, lin_hamz 300, lazim_haraka 2 added);
+the statements part compares more sites (2,005,054 → 2,006,934 (rāwī, key, site), choice keys 1,723,227 → 1,725,107, 0 differ: 94 a rāwī, as table_places already held 287 lin_hamz and 85 madd_lazim_haraka places), since the rules now ask these keys.
+
+Old-engine behaviour copied, for the corrections (listed, not changed):
+
+- `madd_lazim_haraka` at 29:1:1 is offered to every rāwī with the case's two values (all but Ibn Wardān and Ibn Jammāz),
+  though the table's case (madd_lazim case 3, wafi 80) names only the mīm before the name Allāh, and wafi 81 and 104 give
+  the two wujūh at 29:1-2 by Warsh's naql only (at 3:1-2 to every reader). Without the naql the mīm stays sākin there; the
+  old detector names the word for everyone.
+- The keys are found on the text before the uṣūl, never on what an earlier rule left (an eased or moved hamzah after a
+  līn; the yāʾ a rāwī adds or keeps at a stop before which a madd letter was the ʿāriḍ's).
+
+**2. The two farsh places behind the 13 skipped words** (`variants.problems`; the default part's `variant_data`). Both
+readings are right by their pages; each text is typed so that the decoder cannot read it without a guess. Not fixed: the
+fix is in `data/farsh_text`'s text, which the old engine reads as it is, so it would change the packs (stage 0 changes no
+output). For Eisa, with the proposed text:
+
+- **39:56:4** (Ibn Wardān 2 words, Ibn Jammāz 2 with 43:58:2): idah 353 has Abū Jaʿfar add a yāʾ after the alif, Ibn
+  Jammāz with fatḥ, Ibn Wardān with fatḥ or sukūn (a khulf; with the sukūn the alif before it is drawn out, mushbaʿ). The
+  two texts write the added yāʾ as U+06E7 (the small high yāʾ, which the spine uses only over a tatweel, with no vowel)
+  with the fatḥah or sukūn after it, which the decoder gives to an attached small letter (`small_vowel`). Proposed: U+06E6,
+  the small yāʾ the spine writes with a vowel once (27:36:8, Ḥafṣ's kept yāʾ zāʾidah): both texts then load as variants.
+  What would change: Ibn Wardān's and Ibn Jammāz's word at 39:56:4 on page 464 (one code point), and Ibn Wardān's two
+  `farsh:39:56:4` choice labels there (the group keys are the texts). Whether to type it so is a convention question.
+- **43:58:2** (Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī ʿan Abī ʿAmr, al-Sūsī, Hishām, Ibn Dhakwān, Ibn Wardān, Ibn Jammāz,
+  Ruways: 11 words): wafi 358 has the second hamzah eased between the two (tas-hīl); the group's note says the alif seat
+  carries U+06EC. The text has the dagger alif before U+06EC, so the dot is the small alif's and the bare alif reads as a
+  madd letter (`tashil_after_alif`). KFGQPC's six prints of this group write U+06EC before U+0670 (the seat's dot, then
+  the small alif). Proposed: the two marks in KFGQPC's order, which loads as a variant (the seat a hamzah with tas-hīl,
+  then the small alif). What would change: the eleven ruwāt's word at 43:58:2 on page 493 (two marks swapped; it renders
+  the same and is KFGQPC's own order).
+
+Parity (all parts; output in `build/stage0_1/`): Ḥafṣ 77,430 of 77,430; default 1,548,573 compared, 13 skipped
+(variant_data: the two places above), 0 differ; sample 71,587, waqf 730, oracle, statements, relations, tags (77,430 +
+5,702) and sites: 0 differ, every part exit 0. `python3 -m checks.api --quick`: unchanged (3,474 of 3,481, 7 explained,
+open 0). Tests: 960 OK (72 modules).

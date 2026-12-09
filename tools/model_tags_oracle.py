@@ -401,13 +401,21 @@ def _made(fn, slot: str, w: str):
         return f"{type(e).__name__}: {e}"
 
 
+def without_new_tags(word: Word) -> Word:
+    """The run-time base word without the tags added after 123851c (mushaf_model.base.NEW_TAGS: the madd keys' `arid` and
+    `lin`, docs/usul-model.md "Stage 0, part 1"), which this oracle does not compute: they are proved against the old
+    engine's occurrences by `tools/model_parity.py --part sites`."""
+    from mushaf_model.base import NEW_TAGS
+    return Word([s.but(tags=s.tags - NEW_TAGS) if s.tags & NEW_TAGS else s for s in word])
+
+
 def differences(pairs) -> list[tuple[str, str, str]]:
     """(slot, text, what differs) for each (slot, text) whose base word the run-time model (mushaf_model.base.make) builds
-    otherwise than this oracle: other segments, or other tags on a segment."""
+    otherwise than this oracle: other segments, or other tags on a segment (the tags added since, NEW_TAGS, left out)."""
     from mushaf_model import base
     out = []
     for slot, w in pairs:
-        a, b = _made(make, slot, w), _made(base.make, slot, w)
+        a, b = _made(make, slot, w), _made(lambda s_, w_: without_new_tags(base.make(s_, w_)), slot, w)
         if a == b:
             continue
         if isinstance(a, str) or isinstance(b, str) or len(a) != len(b):

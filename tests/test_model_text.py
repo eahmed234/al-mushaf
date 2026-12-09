@@ -184,7 +184,7 @@ class Tags(unittest.TestCase):
         from mushaf_model import base
         W = _spine()
         slots = list(W)[k::PARTS]
-        bad = [s for s in slots if oracle().make(s, W[s]) != base._base(s)]
+        bad = [s for s in slots if oracle().make(s, W[s]) != oracle().without_new_tags(base._base(s))]
         self.assertEqual(bad, [], f"{len(bad)} of {len(slots)}")
         return len(slots)
 
@@ -275,9 +275,11 @@ class WithoutTheOldEngine(unittest.TestCase):
     """A fresh interpreter in which mushaf_data cannot be imported imports every run-time module and reads three
     passages (tests/model_no_old_engine.py): its text is the old engine's reading word for word (or the same segments
     with the old text's marks in another order, the parity's `order`), the default selection is valid, and a tuple an
-    implication does not allow is refused by it."""
+    implication does not allow is refused by it. The sites of the three madd keys that change no text (madd_arid,
+    lin_hamz, madd_lazim_haraka; docs/usul-model.md, "Stage 0, part 1") are found there too: the old engine's, with the
+    same choice keys and values (3:1, the opening letters before the name Allāh; 7:20-22, listed līn of Warsh)."""
 
-    READS = ("warsh:2:1-7", "susi:1", "khallad:2:1-7")
+    READS = ("warsh:2:1-7", "susi:1", "khallad:2:1-7", "warsh:3:1-3", "warsh:2:106", "warsh:7:20-22")
 
     @classmethod
     def setUpClass(cls):
@@ -308,6 +310,21 @@ class WithoutTheOldEngine(unittest.TestCase):
             self.assertEqual({s: (old[s], new[s]) for s in old if MP.status(old[s], new[s]) not in ("equal", "order")},
                              {}, arg)
             self.assertTrue(any(old[s] != base for s, base in _spine().items() if s in old), arg)   # (not Ḥafṣ's text)
+
+    def test_madd_key_sites(self):
+        import model_parity as MP
+        from mushaf_data.api import Mushaf
+        m = Mushaf()
+        seen = set()
+        for arg in self.READS:
+            rawi, _, ref = arg.partition(":")
+            old, _, skip = MP.key_sites(m, rawi, ref)
+            self.assertEqual(skip, {}, arg)
+            new = {(s, k): v for s, k, v in self.got[arg]["sites"]}
+            self.assertEqual(new, old, arg)
+            seen |= {k for _, k in new}
+        self.assertTrue({"madd_arid", "lin_hamz", "madd_lazim_haraka"} <= seen, seen)
+        self.assertTrue(any(k.startswith("lin_hamz@") for k in seen), seen)   # (a listed place's own key)
 
     def test_validity(self):
         for arg in self.READS:

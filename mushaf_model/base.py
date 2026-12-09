@@ -34,7 +34,7 @@ from . import sources
 from .base_tags import places, ras_ay_tags
 from .decode import decode
 from .segments import Seg, Word
-from .text import HAMZA_ABOVE, MADDAH, TANWIN, letters, plain
+from .text import DAGGER, HAMZA_ABOVE, MADDAH, TANWIN, letters, plain
 from .write import clusters as seg_clusters
 
 # tag → where it comes from
@@ -115,6 +115,11 @@ TAGS = {
                 "default, the basmalah or the sakt; waṣl there is a wajh of some readers, wafi 47), so the munfaṣil's "
                 "waṣl form is not written across it",
     "taraa": "تراءا (26:61's word): the listed imālah of its rāʾ in waṣl (wafi 146), not the waṣl case",
+    # the two madd keys that change no text (rules in rules.py; docs/usul-model.md, "Stage 0, part 1")
+    "arid": "the madd letter (or dagger alif) before a word's last letter, not before a hamzah: a stop on the word makes "
+            "the madd ʿāriḍ there (patterns.madd_arid: the madd_arid branch of mushaf_data.usul.detect)",
+    "lin": "a līn letter (a sākin wāw or yāʾ after a fatḥah) before a hamzah in its word, the word's first (patterns.lin_hamz: "
+           "mushaf_data.usul._find_sakt_shay_lin_hamz)",
 }
 
 
@@ -146,6 +151,8 @@ KIND = {
     "faala": "c: lexicon faala, patterns.faala (was c: cases.faala)", "verb_yahya": "b",
     "ras_ay:<count>": "b", "ha_end": "a", "stem_ra": "a: patterns.stem (was c: cases.stem)", "alif_end": "a",
     "sura_end": "a", "taraa": "a",
+    "arid": "a: patterns.madd_arid (added after 123851c: not in tools/model_tags_oracle.py)",
+    "lin": "a: patterns.lin_hamz (added after 123851c: not in tools/model_tags_oracle.py)",
 }
 
 
@@ -409,6 +416,27 @@ def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
         put(_imala_target("imala_listed", list(cls), None), "imala:imala_listed")
 
 
+# the tags added after 123851c, which tools/model_tags_oracle.py (the code of 123851c) does not compute: its comparison
+# leaves them out, and `tools/model_parity.py --part sites` proves them against the old engine's occurrences
+NEW_TAGS = frozenset({"arid", "lin"})
+
+
+def _madd_tags(w: str, segs: list[Seg]) -> None:
+    """The tags of the two madd keys that change no text (`arid`, `lin`), in place, from the word's text as the old
+    engine's detectors read it (before the uṣūl)."""
+    cls = letters(w)
+    ka, kl = P.madd_arid(cls), P.lin_hamz(cls)
+    if ka is None and kl is None:
+        return
+    start = _cluster_start(w, segs)
+    if ka is not None:
+        group = range(start[ka], start[ka + 1] if ka + 1 < len(start) else len(segs))
+        j = next((j for j in group if segs[j].small == "alif"), start[ka]) if DAGGER in cls[ka] else start[ka]
+        segs[j] = _tag(segs[j], "arid")
+    if kl is not None:
+        segs[start[kl]] = _tag(segs[start[kl]], "lin")
+
+
 def make(slot: str, w: str) -> Word:
     """The base word of a spine word `w` at `slot`."""
     word = decode(w)
@@ -417,6 +445,7 @@ def make(slot: str, w: str) -> Word:
     _imala_tags(slot, w, segs)
     _hamz_tags(slot, w, segs, fawatih)
     _idgham_tags(slot, w, segs)
+    _madd_tags(w, segs)
     inner = _inner_munfasil_seg(w, segs)
     if inner is not None:
         segs[inner] = _tag(segs[inner], "inner_munfasil")

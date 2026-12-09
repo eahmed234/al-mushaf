@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 947 OK (71 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
+| Tests | 960 OK (72 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -72,7 +72,9 @@ Readings (details and pages in the log entry named):
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Precedent rulings to overrule:
    decisions.md, Reading rulings, 2026-12-07. Lower-half rewrite: waqf of Ḥamzah ("Waqf of Ḥamzah", Open): the wāw
    merged into the yāʾ (wafi 117 has it; muradi 118-119, 186 put it outside the qaṣīd; 7 words); the rasm wāw of
-   5:18:5, 40:47:6 (not on wafi 119-120's list); the counting (§10.4); budur 65.
+   5:18:5, 40:47:6 (not on wafi 119-120's list); the counting (§10.4); budur 65. Typing of two farsh texts the new
+   decoder cannot read (13 words skipped; usul-model.md "Stage 0, part 1"): 39:56:4's small yāʾ with a vowel (idah
+   353; U+06E6 as the spine's 27:36:8, a visible change on page 464); 43:58:2's mark order (wafi 358; as KFGQPC's).
 
 Counts and numbering:
 
@@ -100,8 +102,12 @@ Rendering (by eye; sheets in `build/`):
    constants in `statements_build.py`; part 2: the run-time model imports no `mushaf_data` (`text.py`, `sources.py`,
    `patterns.py`, `data/statements/lexicon.yaml`; tags of 77,430 words + 5,702 farsh texts equal the old code's).
    Parity 0 differ (default 1,548,573, 13 skipped; all parts). Eisa, 2026-12-07: finish, move the engine over, push.
-   Next: step 6, the `Mushaf` swap; defaults from the relation. Taḥrīr binds per whole reading (§10.1): Warsh's packs
-   will NOT stay byte-identical (pack/v5): restate §8's acceptance, bump schema. Gaps (`build/engine_gaps.md`).
+   Step 6 goes in stages 0-5 (§8's table); **the switch itself (stage 4) waits for Eisa** (2026-12-09). Stage 0,
+   part 1 done 2026-12-09: sites of `madd_arid`, `lin_hamz`, `madd_lazim_haraka` (`--part sites`: 7,491 + 96,771, 0
+   differ). Next: part 2 (slot projection, page stops, farsh selection), part 3 (rule records, defaults and ties from
+   the relation). Taḥrīr binds per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
+   Found, not fixed (output would change; for the pack diff of stage 2): `madd_lazim_haraka` offered at 29:1:1 to
+   readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

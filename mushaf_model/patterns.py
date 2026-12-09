@@ -59,6 +59,34 @@ def hafs_small_zaida(slot: str) -> bool:
     return bool(re.search("ِۦَ?[ۖ-ۜ۞۩]*$", sources.words().get(slot, "")))
 
 
+# the two madd keys that change no text (docs/usul-model.md, "Stage 0, part 1"): the old engine finds them on the word's
+# text before the uṣūl, and so do these (base.py tags the letter; the rules in rules.py ask the key)
+
+def madd_arid(cls: list[str]) -> int | None:
+    """The index of the cluster before the last when a stop on the word makes a madd ʿāriḍ there: a madd letter (or a
+    dagger alif) before the last letter, which the stop makes sākin (ٱلۡعَٰلَمِينَ, نَسۡتَعِينُ); not before a hamzah (that
+    is muttaṣil); else None. (the madd_arid branch of mushaf_data.usul.detect)"""
+    if len(cls) >= 3 and cls[-1][0] not in "ءأؤئ" and HAMZA_ABOVE not in cls[-1]:
+        pm, pp = cls[-2], cls[-3]
+        if (pm[0] == "ا" and not set(pm[1:]) & VOWELS and FATHA in pp) or \
+                (pm[0] == "و" and not set(pm[1:]) & VOWELS and SUKUN not in pm and DAMMA in pp) or \
+                (pm[0] == "ي" and not set(pm[1:]) & VOWELS and SUKUN not in pm and KASRA in pp) or \
+                (DAGGER in pm):
+            return len(cls) - 2
+    return None
+
+
+def lin_hamz(cls: list[str]) -> int | None:
+    """The index of the first līn letter before a hamzah in its word (شَيۡءٍ, سَوۡءَةَ): a sākin wāw or yāʾ after a fatḥah,
+    before a hamzah letter, or a hamzah on a tatweel; else None. (the lin_hamz half of
+    mushaf_data.usul._find_sakt_shay_lin_hamz)"""
+    for k in range(1, len(cls) - 1):
+        if cls[k][0] in "وي" and SUKUN in cls[k] and FATHA in cls[k - 1] and \
+                (cls[k + 1][0] in "ءأئؤـ" and (HAMZA_ABOVE in cls[k + 1] or cls[k + 1][0] != "ـ")):
+            return k
+    return None
+
+
 # --- the hamz stratum -------------------------------------------------------------------------------------------------
 
 def fa_hamzah_after_damm(cls: list[str]) -> int | None:

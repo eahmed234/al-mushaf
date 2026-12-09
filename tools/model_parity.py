@@ -7,7 +7,8 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
-    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags
+    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags,
+                                                   # sites
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
 
 Parts:
@@ -38,7 +39,13 @@ Parts:
            Not in the default --part list.
   tags     the base words' tags without the old engine (mushaf_model/base.py, patterns.py, base_tags.lexicon) against the
            code of 123851c that called the old engine's detectors and lists (tools/model_tags_oracle.py): every spine word
-           and every text a farsh variant hands base.make; segments and tags equal, or listed. Not in the default list.
+           and every text a farsh variant hands base.make; segments and tags equal, or listed (the tags added since,
+           base.NEW_TAGS, left out). Not in the default list.
+  sites    the three madd keys that change no text (madd_arid, lin_hamz, madd_lazim_haraka; rules.MADD_KEY_RULES): the
+           tags their rules read against the old detectors on every spine word and farsh text alone, and for each rāwī
+           their sites (slot, choice key, values in order) against the old engine's occurrences, each sūrah read whole
+           and each āyah read alone with a stop. Not in the default list. (`relations` takes these keys' sites from the
+           new model for a rāwī with a row over them.)
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -102,8 +109,8 @@ def waqf_scope(rawi: str) -> str:
 # the imālah stratum's categories (mushaf_model/imala.py): every imala_* category of the old engine
 IMALA_CATS = tuple(c for c in WUJUH if c.startswith("imala_"))
 
-# the old engine's categories of the ported families (madd_arid and lin_hamz are madd too, drawn by no sign: not ported,
-# and never a reason to skip, since they change no text)
+# the old engine's categories of the ported families (madd_arid, lin_hamz and madd_lazim_haraka are madd too, drawn by no
+# sign: never a reason to skip, since they change no text; their sites are `--part sites`'s)
 FAMILY_CATS = {**{c: "yaa" for c in YA_IDAFA},
                **{c: "silah" for c in ("silah_ha", "silah_ha_mutaharrik", "silah_ha_listed", "silah_mim", "silah_mim_hamza")},
                **{c: "madd" for c in ("munfasil", "muttasil", "badal", "madd_lazim_haraka", "madd_arid", "lin_hamz")},
@@ -198,33 +205,16 @@ def _spine_order() -> tuple[list, dict]:
 _ORDER: list = [None, None, None]
 
 
-def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sites: list | None = None):
-    """The old engine's reading of `ref` and the new pipeline's, word by word: a list of (slot, status, detail, old text,
-    new text) where status is equal / boundary / differ / skip:<family>. `tamper(params) -> params` replaces the
-    adapter (the tests' broken parameters). `sites`, a list, receives (slot, rule, "old only" | "new only") for each
-    compared word where a rule of SITE_RULES has a site in one engine and not the other."""
+def _passage(ws, st, sub) -> tuple[list, list, set, dict]:
+    """The new model's passage for the old engine's prepared span (`Mushaf.prepare`'s ws, stop and farsh texts): the
+    words as the old engine reads them (the base word, or the variant of the rāwī's data/farsh_text group), and after a
+    stop the next spine word (its first segment is what the muṣḥaf's waṣl writing reads). (slots, words, stops, nodata:
+    slot → why a farsh text has no variant, variants.problems, its edges only, not compared)."""
     from mushaf_data.spine import words as spine
-    from mushaf_data.usul import apply
     from mushaf_model.base import base
     from mushaf_model.decode import decode
-    from mushaf_model.rules import Passage, run
     from mushaf_model.signs import bare
-    from mushaf_model.signs import spine as spine_signs
     from mushaf_model.variants import lookup, problems
-    from mushaf_model.write import write
-
-    choice = dict(choice or {})
-    old = m.read(rawi, ref, choice)
-    sl, ws, st, sub, _, occs, avail = m.prepare(rawi, ref, choice=choice)
-    ch = m._resolve(rawi, choice, occs, avail)
-    live = m._live(occs, ch)
-    full = apply(ws, live, ch)
-    fam = apply(ws, [o for o in live if o.cat in FAMILY_CATS], ch)
-    by_word = defaultdict(list)
-    for o in live:
-        by_word[o.word].append(o.cat)
-    # the passage: the words as the old engine reads them, and after a stop the next spine word (its first segment is
-    # what the muṣḥaf's waṣl writing reads)
     slots = [s for s, _ in ws]
     order, pos = _spine_order()
     stops = set()
@@ -244,6 +234,30 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
                 pw.append(bare(decode(sub[s][0])))
         else:
             pw.append(base(s) if s in spine() else bare(decode(dict(ws).get(s, ""))))
+    return slots, pw, stops, nodata
+
+
+def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sites: list | None = None):
+    """The old engine's reading of `ref` and the new pipeline's, word by word: a list of (slot, status, detail, old text,
+    new text) where status is equal / boundary / differ / skip:<family>. `tamper(params) -> params` replaces the
+    adapter (the tests' broken parameters). `sites`, a list, receives (slot, rule, "old only" | "new only") for each
+    compared word where a rule of SITE_RULES has a site in one engine and not the other."""
+    from mushaf_data.usul import apply
+    from mushaf_model.rules import Passage, run
+    from mushaf_model.signs import spine as spine_signs
+    from mushaf_model.write import write
+
+    choice = dict(choice or {})
+    old = m.read(rawi, ref, choice)
+    sl, ws, st, sub, _, occs, avail = m.prepare(rawi, ref, choice=choice)
+    ch = m._resolve(rawi, choice, occs, avail)
+    live = m._live(occs, ch)
+    full = apply(ws, live, ch)
+    fam = apply(ws, [o for o in live if o.cat in FAMILY_CATS], ch)
+    by_word = defaultdict(list)
+    for o in live:
+        by_word[o.word].append(o.cat)
+    slots, pw, stops, nodata = _passage(ws, st, sub)
     passage = Passage(pw, stops, count_of(rawi))
     waqf = {w.slot: w.waqf for w in old if w.waqf is not None}   # the old engine's stop form of the stopped word
     params = make_params(m, rawi, slots, pw, live, ch, choice, waqf=waqf)
@@ -982,13 +996,16 @@ class _RelPage:
     """One built page pack of one rāwī, read for the relation proof: its keys, the span's sites and tags, the stop word and
     each stop label's combination in the waqf stratum."""
 
-    def __init__(self, m, rawi: str, pack: dict, R, need_tags: set):
+    def __init__(self, m, rawi: str, pack: dict, R, need_tags: set, model_keys: bool = False):
         from render import page as P
         self.rawi, self.pack, self.R = rawi, pack, R
         self.page = pack["page"]
         self.u = [(k, w) for k, w, kind in pack["keys"] if kind == "u"]
         self.span = [k for k, _ in self.u]
         self.offered = {k: list(w) for k, w in self.u}
+        self.model_bad: list = []
+        if model_keys:
+            self._from_model(m, P)
         self.labels = next((list(w) for k, w, kind in pack["keys"] if kind == "w"), None)
         self.sites = self._sites(m, need_tags)
         self.word, self.combo = None, {}
@@ -998,6 +1015,22 @@ class _RelPage:
         self.new_tied = R.tied(rawi, self.span, self.offered, self.sites)
         self.first = next((it["slot"] for ln in pack["view"]["lines"] for it in ln.get("items", []) if it["t"] == "word"),
                           "?")
+
+    def _from_model(self, m, P) -> None:
+        """The three madd keys that change no text (SITE_KEYS) in the span and their values from the new model's own sites
+        (`key_sites` over the page's span as render.pack reads it), in place of the pack's: the relation then judges the
+        rows over them from the model. `model_bad`: each key whose values the pack and the model give otherwise, or that
+        one of them has and the other not."""
+        ref, stop = P.page_span(self.rawi, P.page_lines(self.page))
+        _, new, _ = key_sites(m, self.rawi, ref, stop)
+        mk: dict[str, list] = {}
+        for (_, k), v in new.items():
+            mk.setdefault(k, v)
+        pk = {k: list(w) for k, w in self.u if k.split("@")[0] in SITE_KEYS}
+        self.model_bad = [(k, pk.get(k), mk.get(k)) for k in sorted(set(pk) | set(mk)) if pk.get(k) != mk.get(k)]
+        self.span = [k for k in self.span if k.split("@")[0] not in SITE_KEYS] + list(mk)
+        self.offered = {**{k: v for k, v in self.offered.items() if k.split("@")[0] not in SITE_KEYS}, **mk}
+        self.model_keys = len(mk)
 
     def _sites(self, m, need: set) -> dict:
         """key → the tag sets of its sites' words, for the keys an equality row selects by tag (the rules of the page view:
@@ -1099,14 +1132,20 @@ def _rawi_relations(args, R=None) -> tuple[str, dict]:
     if pages_only:
         packs = {p: x for p, x in packs.items() if p in pages_only}
     need = {r["keys"][0] for r in R.rows(rawi)[1] if "keys" in r and (r.get("where") or {}).get("tag")}
-    pages = {p: _RelPage(m, rawi, pk, R, need) for p, pk in sorted(packs.items())}
+    # a rāwī with a row over a key of SITE_KEYS (Warsh): those keys from the new model's sites, not the pack's
+    imps, eqs = R.rows(rawi)
+    named = [p.get("key", "") for r in imps for p in r["over"]] + [k for r in eqs for k in r.get("keys", [])]
+    model_keys = any(k.split("@")[0] in SITE_KEYS for k in named)
+    pages = {p: _RelPage(m, rawi, pk, R, need, model_keys) for p, pk in sorted(packs.items())}
     everything: dict[str, list] = {}
     for pg in pages.values():
         for k, w in pg.u:
             everything.setdefault(k, list(w))
     res = {"pages": len(pages), "tie_bad": [], "enum": Counter(), "draw": Counter(), "bad": [], "scope_ex": [],
            "scope_rows": Counter(),
-           "waqf_pages": sum(1 for pg in pages.values() if pg.labels), "refusals": Counter()}
+           "waqf_pages": sum(1 for pg in pages.values() if pg.labels), "refusals": Counter(),
+           "model": (sum(getattr(pg, "model_keys", 0) for pg in pages.values()),
+                     [(p, x) for p, pg in pages.items() for x in pg.model_bad]) if model_keys else None}
 
     def judge(kind, pg, assign, choice_lab, free):
         ch_old = pg.selection(assign, pg.pack["tied"])
@@ -1124,7 +1163,7 @@ def _rawi_relations(args, R=None) -> tuple[str, dict]:
             c["differ"] += 1
             if len(res["bad"]) < 20:
                 res["bad"].append((kind, pg.page, pg.first, {k: v for k, v in ch_new.items()
-                                                             if v != pg.offered[k][0]}, lo, old, ln, new))
+                                                             if v != pg.offered.get(k, [None])[0]}, lo, old, ln, new))
         _, rd = pg.new(ch_new, choice_lab, free, scope="reading", reading=whole)
         if bool(rd) != bool(new):
             c["scope_differ"] += 1
@@ -1133,7 +1172,7 @@ def _rawi_relations(args, R=None) -> tuple[str, dict]:
             res["scope_rows"][f"{kind}:{'+'.join(why)}"] += 1
             if len(res["scope_ex"]) < 3 and all(x[-1] != why for x in res["scope_ex"]):
                 res["scope_ex"].append((kind, pg.page, pg.first, {k: v for k, v in ch_new.items()
-                                                                  if v != pg.offered[k][0]}, why))
+                                                                  if v != pg.offered.get(k, [None])[0]}, why))
         return bool(old)
 
     # the ties
@@ -1310,6 +1349,13 @@ def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30
             print(f"      DIFFER {x}")
         for x in r["tie_bad"][:show]:
             print(f"      TIE {x}")
+        if r.get("model") is not None:
+            n, mb = r["model"]
+            nbad += len(mb)
+            print(f"      {', '.join(SITE_KEYS)} from the new model's sites: {n} (page, key) on {r['pages']} pages, "
+                  f"{len(mb)} differ from the pack's")
+            for x in mb[:show]:
+                print(f"      MODEL {x}")
     e, d = tot["enum"], tot["draw"]
     print(f"  total: enumeration {e['cases']} compared, refused {e['refused_old']} (old) / {e['refused_new']} (new), "
           f"{e['differ']} differ; draws {d['accepted']} cases, {d['refused']} refused, {d['differ']} differ")
@@ -1344,6 +1390,157 @@ def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30
                 print(f"      DIFFER {x}")
             nbad += len(r["bad"])
     print(f"  ({time.time() - t0:.0f} s)")
+    return nbad
+
+
+# --- the three madd keys that change no text (docs/usul-model.md, "Stage 0, part 1") ---------------------------------
+
+SITE_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
+
+
+def key_sites(m, rawi: str, ref: str, stop: bool | None = None, keys=SITE_KEYS, tamper=None, rules=None):
+    """The sites of `keys` in one span by both engines: `old` {(slot, choice key): values} from Mushaf.prepare's
+    occurrences (each occurrence's own wujūh, `_occ_wujuh`, in order); `new` the same from the new rules' hits over the
+    passage `_passage` builds (the site's slot; the statements' answer there: its choice key and values; the reader's
+    first value everywhere); `skip` {slot: reason} for the span's words the new model is not compared on: a farsh word
+    with no written text (`farsh_no_text`: the old engine keeps no rule on it) and a text on variants.problems
+    (`variant_data`). Sites on the word after the stop (context only) are not the span's. `tamper(params) -> params` and
+    `rules` (in place of mushaf_model.rules.RULES): the tests' broken parameters and rules."""
+    from mushaf_model.rules import Passage, run
+    from mushaf_model.statements import Params
+    sl, ws, st, sub, _, occs, avail = m.prepare(rawi, ref, stop)
+    old = {}
+    for o in occs:
+        if o.cat in keys:
+            old.setdefault((o.word, o.key or o.cat), list(m._occ_wujuh(rawi, o)))
+    slots, pw, stops, nodata = _passage(ws, st, sub)
+    p = Params(rawi, slots, {}, words=pw)
+    if tamper:
+        p = tamper(p)
+    hits = run(Passage(pw, stops, count_of(rawi)), p, *([rules] if rules is not None else []))
+    span = set(sl)
+    new = {}
+    for h in hits:
+        i = h.word + h.ask
+        if h.key in keys and slots[i] in span:
+            a = p.answer(h.key, i)
+            new.setdefault((slots[i], a.key), list(a.values))
+    skip = {x: "variant_data" for x in nodata}
+    skip.update({x: "farsh_no_text" for x in sl if sub.get(x, ("", ""))[1] == "none"})
+    return old, new, skip
+
+
+def _cmp_sites(where: str, old: dict, new: dict, skip: dict, cnt: Counter, bad: list, skipped: list) -> None:
+    for k in sorted(set(old) | set(new)):
+        slot, key = k
+        if slot in skip:
+            cnt["skip:" + skip[slot]] += 1
+            skipped.append((where, slot, key, skip[slot], "old" if k in old else "", "new" if k in new else ""))
+            continue
+        cnt["compared"] += 1
+        cnt["key:" + key.split("@")[0]] += 1
+        if k not in old:
+            bad.append((where, slot, key, "new only", new[k]))
+        elif k not in new:
+            bad.append((where, slot, key, "old only", old[k]))
+        elif old[k] != new[k]:
+            bad.append((where, slot, key, old[k], new[k]))
+
+
+def _rawi_sites(args) -> tuple[str, dict]:
+    """One rāwī: each sūrah read whole (waṣl, the stop at its end: `Mushaf.read`'s default) and each āyah read alone
+    with a stop at its end, the three keys' sites by both engines (`key_sites`)."""
+    rawi, suras = args
+    from mushaf_data.api import Mushaf
+    from mushaf_data.spine import words
+    m = Mushaf()
+    ayat: dict[int, list[str]] = {}
+    for x in words():
+        a, b, _ = x.split(":")
+        if int(a) in suras and f"{a}:{b}" not in ayat.setdefault(int(a), []):
+            ayat[int(a)].append(f"{a}:{b}")
+    res = {"sura": Counter(), "ayah": Counter(), "bad": [], "skipped": []}
+    for s in suras:
+        _cmp_sites(str(s), *key_sites(m, rawi, str(s)), res["sura"], res["bad"], res["skipped"])
+        for ref in ayat.get(s, []):
+            _cmp_sites(ref + " stop", *key_sites(m, rawi, ref, True), res["ayah"], res["bad"], res["skipped"])
+    return rawi, res
+
+
+def sites_words(suras: list[int]) -> dict:
+    """The tags the three keys' rules read (`arid`, `lin`) against the old engine's detectors on the word alone
+    (mushaf_data.usul.detect with the word as the stop): every spine word of the sūrahs and every farsh group's text as
+    data/farsh_text stores it (the old engine's input) against its variant's segments; a text with no variant
+    (variants.problems) is listed with what the old detectors find in it."""
+    from mushaf_data.spine import words
+    from mushaf_data.usul import detect
+    from mushaf_model import base as B
+    from mushaf_model.variants import problems, variants
+    pairs = (("arid", "madd_arid"), ("lin", "lin_hamz"))
+    cnt, bad, nov = Counter(), [], []
+
+    def one(slot, text, w, what):
+        tags = set().union(*(x.tags for x in w)) if w else set()
+        cats = {o.cat for o in detect([(slot, text)], stop=slot)}
+        cnt[what] += 1
+        for tag, cat in pairs:
+            cnt[f"{what} {tag}"] += tag in tags
+            if (tag in tags) != (cat in cats):
+                bad.append((what, slot, text, tag, "old" if cat in cats else "new"))
+    for slot, text in words().items():
+        if int(slot.split(":")[0]) in suras:
+            one(slot, text, B._base(slot), "spine")
+    for slot, vs in variants().items():
+        if slot[0].isdigit() and int(slot.split(":")[0]) not in suras:
+            continue
+        for v in vs:
+            one(slot, v.text, v.word, "farsh")
+    for pr in problems():
+        cats = {o.cat for o in detect([(pr.slot, pr.text)], stop=pr.slot)}
+        nov.append((pr.slot, pr.kind, ",".join(pr.readers), sorted(c for _, c in pairs if c in cats)))
+    return {"count": cnt, "bad": bad, "no_variant": nov}
+
+
+def part_sites(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) -> int:
+    """`--part sites`: the three madd keys that change no text (madd_arid, lin_hamz, madd_lazim_haraka), the new rules'
+    sites against the old engine's occurrences."""
+    import time
+    t0 = time.time()
+    w = sites_words(suras)
+    c = w["count"]
+    print("\nThe three madd keys that change no text (madd_arid, lin_hamz, madd_lazim_haraka): the rules' tags against the "
+          "old detectors on the word alone (every spine word as a stop, every farsh text):")
+    print(f"  spine words {c['spine']} (arid {c['spine arid']}, lin {c['spine lin']}); farsh texts {c['farsh']} (arid "
+          f"{c['farsh arid']}, lin {c['farsh lin']}); {len(w['bad'])} differ")
+    for x in w["bad"][:show]:
+        print(f"      DIFFER {x}")
+    for x in w["no_variant"]:
+        print(f"  no variant (variants.problems): {x[0]} {x[1]} ({x[2]}); the old detectors find {x[3] or 'neither'} in it")
+    res: dict[str, dict] = {}
+    with ProcessPoolExecutor(jobs) as ex:   # (three jobs a rāwī, every third sūrah each: the āyāt are most of the time)
+        for rawi, r in ex.map(_rawi_sites, [(r, [s for s in suras if s % 3 == k]) for r in ruwat for k in range(3)]):
+            t = res.setdefault(rawi, {"sura": Counter(), "ayah": Counter(), "bad": [], "skipped": []})
+            for k, v in r.items():
+                t[k] += v
+    print("\nTheir sites and values by both engines (each sūrah read whole; each āyah alone with a stop at its end): "
+          "same (slot, choice key), same values in the same order:")
+    tot = {"sura": Counter(), "ayah": Counter()}
+    nbad = len(w["bad"])
+    for rawi, r in res.items():
+        tot["sura"].update(r["sura"])
+        tot["ayah"].update(r["ayah"])
+        nbad += len(r["bad"])
+        sk = Counter(x[3] for x in r["skipped"])
+        print(f"  {rawi:18} sūrahs {r['sura']['compared']} sites, āyāt {r['ayah']['compared']}; {len(r['bad'])} differ"
+              + (f"; skipped {dict(sk)}: " + " ".join(sorted({f'{x[1]} {x[2]}' for x in r['skipped']})) if sk else ""))
+        for x in r["bad"][:show]:
+            print(f"      DIFFER {x}")
+    for kind, t in tot.items():
+        keys = ", ".join(f"{k[4:]} {v}" for k, v in sorted(t.items()) if k.startswith("key:"))
+        skips = ", ".join(f"{k[5:]} {v}" for k, v in sorted(t.items()) if k.startswith("skip:"))
+        print(f"  total, {'each sūrah whole' if kind == 'sura' else 'each āyah, stopped'}: {t['compared']} compared "
+              f"({keys})" + (f"; skipped {skips}" if skips else ""))
+    print(f"  {nbad} differ ({time.time() - t0:.0f} s)")
     return nbad
 
 
@@ -1485,6 +1682,8 @@ def main(argv=None) -> int:
         bad += part_statements(ruwat, suras, a.jobs, a.show)
     if "relations" in parts:
         bad += part_relations(ruwat, suras, a.jobs, a.show)
+    if "sites" in parts:
+        bad += part_sites(ruwat, suras, a.jobs, a.show)
     if "tags" in parts:
         bad += part_tags(suras, a.jobs, a.show)
     if "oracle" in parts:

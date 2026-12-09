@@ -6,8 +6,10 @@ Before anything else it puts a finder on `sys.meta_path` that refuses `mushaf_da
 then imports every run-time module of mushaf_model and reads each passage end to end: the base words or the rāwī's farsh
 variant, the rules with the statements' values (his first value at every site), the writer with the spine's signs, and
 the relation's verdict on the selection read. It prints JSON: {"RAWI:REF": {"text": {slot: text}, "refused": [row ids],
-"broken": [row ids]}, "modules": [...]}, where "broken" is the verdict on the selection with one implication's tuple
-replaced by one it does not allow (the relation must refuse it). The test compares the texts with the old engine's.
+"broken": [row ids], "sites": [[slot, choice key, values]]}, "modules": [...]}, where "broken" is the verdict on the
+selection with one implication's tuple replaced by one it does not allow (the relation must refuse it), and "sites" the
+sites of the three madd keys that change no text (MADD_KEYS: docs/usul-model.md, "Stage 0, part 1"), each with the
+statements' choice key and values there. The test compares the texts and the sites with the old engine's.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import importlib.abc
 import json
 import sys
 
+MADD_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
            "imala", "waqf", "statements", "relations", "text", "sources", "patterns")
 
@@ -60,9 +63,13 @@ def read(rawi: str, ref: str) -> dict:
     text = {s: write(w, sg.get(s)) for s, w in zip(slots, ws)}
     selection = {}   # choice key → the value read at its first site
     at = {s: i for i, s in enumerate(slots + ctx)}
+    sites = []
     for slot, key, value, _ in p.asked:
         if key != "waqf":
-            selection.setdefault(p.answer(key, at[slot]).key, value)
+            a = p.answer(key, at[slot])
+            selection.setdefault(a.key, value)
+            if key in MADD_KEYS and slot in slots and [slot, a.key, a.values] not in sites:
+                sites.append([slot, a.key, a.values])
     R = relations.load()
     refused = [x.row for x in R.check(rawi, selection)]
     broken = []
@@ -76,7 +83,7 @@ def read(rawi: str, ref: str) -> dict:
         if bad is not None:
             broken = [x.row for x in R.check(rawi, {**selection, **dict(zip(keys, bad))}) if x.row == row["id"]]
             break
-    return {"text": text, "refused": refused, "broken": broken}
+    return {"text": text, "refused": refused, "broken": broken, "sites": sites}
 
 
 def _product(doms):

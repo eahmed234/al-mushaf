@@ -7,9 +7,10 @@ returns the segments it touched. A rule never sees a rāwī or a place: `run` as
 site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
 a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`).
 
-Strata, in order (§5.3; and f, the waqf of Ḥamzah and Hishām on the stopped word, waqf.py, §6): (a) the yāʾ al-iḍāfah,
-then the ṣilah of the hāʾ and of the mīm; (b, b2) the hamzah inside a
-word, then across words (hamz.py); (e) madd, computed from the
+Strata, in order (§5.3; and f, the waqf of Ḥamzah and Hishām on the stopped word, waqf.py, §6): (a) first the three
+madd keys that change no text (madd_arid at a stop, lin_hamz, madd_lazim_haraka: found on the word as given, as the old
+engine finds them before the uṣūl; nothing drawn), the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (b, b2)
+the hamzah inside a word, then across words (hamz.py); (e) madd, computed from the
 segments the earlier rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a
 hamzah (munfaṣil, the ṣilah letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal).
 The values the old engine draws differently: a madd sign for muttaṣil and lāzim always, for munfaṣil unless qaṣr;
@@ -392,6 +393,46 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
     return []
 
 
+# --- the three madd keys that change no text (docs/usul-model.md, "Stage 0, part 1") ---------------------------------
+# Found on the word as given (the base word or the rāwī's variant), before any rule has changed it: they run first in
+# stratum a, as the old engine finds them on the text before the uṣūl. No value is drawn (`act_none`).
+
+def find_madd_arid(ctx: Ctx) -> list[Site]:
+    """At a stop: the madd letter (or dagger alif) before the last letter that base.py tags `arid` (patterns.madd_arid;
+    the madd_arid branch of mushaf_data.usul.detect: «madd ʿāriḍ li-l-sukūn», wafi 79-80, idah 85)."""
+    if not ctx.stop:
+        return []
+    return [Site("madd_arid", j) for j, s in enumerate(ctx.word) if "arid" in s.tags][:1]
+
+
+def find_lin_hamz(ctx: Ctx) -> list[Site]:
+    """The līn letter before a hamzah in its word that base.py tags `lin` (patterns.lin_hamz;
+    mushaf_data.usul._find_sakt_shay_lin_hamz: wafi 82-83, idah 84)."""
+    return [Site("lin_hamz", j) for j, s in enumerate(ctx.word) if "lin" in s.tags][:1]
+
+
+def find_lazim_haraka(ctx: Ctx) -> list[Site]:
+    """The mīm ending a sūrah's opening letters (its name drawn with a madd: `madd_harfi`), read joined (not at a stop)
+    before a word that opens with a hamzat waṣl or a hamzah: the mīm moved with a ḥarakah not its own (wafi 80-81). On
+    the spine these are الٓمٓ before ٱللَّهُ (3:1-2) and before أَحَسِبَ (29:1-2), the two words the old detector names
+    (mushaf_data.usul._find_madd_lazim_haraka); the opening letters ending in a mīm before any other word do not
+    qualify."""
+    w, n = ctx.word, ctx.nxt
+    if ctx.stop or not w or n is None or not all("fawatih" in s.tags for s in w):
+        return []
+    j = len(w) - 1
+    if w[j].rasm == "م" and "madd_harfi" in w[j].tags and (n.wasl or n.hamzah is not None):
+        return [Site("madd_lazim_haraka", j)]
+    return []
+
+
+MADD_KEY_RULES = (
+    Rule("madd_arid", "a", find_madd_arid, act_none),
+    Rule("lin_hamz", "a", find_lin_hamz, act_none),
+    Rule("lazim_haraka", "a", find_lazim_haraka, act_none),
+)
+
+
 from .hamz import HAMZ_RULES  # noqa: E402  (hamz.py builds on the definitions above)
 from .idgham import IDGHAM_RULES  # noqa: E402
 from .imala import IMALA_RULES  # noqa: E402
@@ -399,6 +440,7 @@ from .shape import SHAPE_RULES  # noqa: E402
 from .waqf import WAQF_RULES  # noqa: E402
 
 RULES = (
+    *MADD_KEY_RULES,   # (first: on the word as given)
     Rule("ya_idafa", "a", find_ya_idafa, act_ya_idafa),
     Rule("silah_listed", "a", find_silah_listed, act_silah_listed),
     Rule("silah_ha", "a", find_silah_ha, act_silah_ha),
@@ -421,7 +463,8 @@ RULES = (
 # forms from the word as read
 STRATA = ("a", "b", "b2", "c", "d", "e", "f")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",
-          "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "hamz" for r in HAMZ_RULES},
+          "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "madd" for r in MADD_KEY_RULES},
+          **{r.name: "hamz" for r in HAMZ_RULES},
           **{r.name: "idgham" for r in IDGHAM_RULES}, "imala": "imala", "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida",
           "waqf_scope": "waqf", "waqf": "waqf"}
 
