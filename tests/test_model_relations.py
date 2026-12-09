@@ -303,6 +303,33 @@ class Seam(unittest.TestCase):
         kinds = {x[0] for x in self._seam(R)["bad"]}
         self.assertEqual(kinds, {"sakt_al", "two_tashil"})
 
+    def _initial(self, R=None):
+        import model_parity as M
+        return M.waqf_seam(["khalaf_an_hamzah"], [2], R)["khalaf_an_hamzah"]
+
+    def test_initial(self):
+        """khalaf_sakt_mafsul_waqf (wafi 106-107; budur 21): expressed over the first hamzah's derivation, still not
+        enforced; judged as if it were, it refuses no stop form with either sakt_mafsul value, as the constraint's own
+        tuples do not (the sakt before the stopped word is the sakt_mafsul site itself)."""
+        row = _row(RL.load(), "khalaf_sakt_mafsul_waqf")
+        self.assertIs(row["enforced"], False)
+        self.assertEqual(row["over"][1]["waqf"], {"position": "initial", "before": "sakin"})
+        r = self._initial()
+        self.assertEqual(r["bad"], [])
+        self.assertGreater(r["count"]["initial words"], 0)
+        self.assertGreater(r["count"]["sakt_mafsul cases"], 0)
+        self.assertEqual(r["count"]["sakt_mafsul refused"], 0)
+
+    def test_initial_row_broken(self):
+        """A broken input: the row without (sakt, tahqiq) refuses the taḥqīq after the sakt, which the constraint allows;
+        and enforcing stays off (the default check, enforced rows only, refuses nothing)."""
+        R = _fresh()
+        _row(R, "khalaf_sakt_mafsul_waqf")["allowed"].remove(["sakt", "tahqiq"])
+        bad = self._initial(R)["bad"]
+        self.assertTrue(bad)
+        self.assertEqual({(x[0], x[3]) for x in bad}, {("sakt_mafsul", "sakt")})
+        self.assertNotIn("khalaf_sakt_mafsul_waqf", {r["id"] for r in R.rows("khalaf_an_hamzah")[0]})
+
 
 if __name__ == "__main__":
     unittest.main()

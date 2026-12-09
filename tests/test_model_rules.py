@@ -6,13 +6,13 @@ here the whole spine for Ḥafṣ, a sample of readings, and for each rule a bro
 parity check catches. No Arabic is typed here: words come from the spine or from `Mushaf.read`, values from the old
 tables through the adapter.
 """
+import re
 import unittest
 from functools import lru_cache
 from unittest import mock
 
 from mushaf_data.paths import SPINE
 from mushaf_model import base as B
-from mushaf_model.adapter import place_key
 from mushaf_model.rules import RULES, Passage, madd_letter, run
 from tools import model_parity as P
 
@@ -59,6 +59,11 @@ def one_test_per_case(cases: str, name: str, label):
             setattr(cls, method, test)
         return cls
     return add
+
+
+def _imports_adapter(src: str) -> bool:
+    return bool(re.search(r"^\s*(from\s+mushaf_model\.adapter\s+import|from\s+mushaf_model\s+import\s+.*\badapter\b|"
+                          r"import\s+mushaf_model\.adapter)", src, re.M))
 
 
 def statuses(rawi, ref, choice=None, t=None):
@@ -213,11 +218,19 @@ class Rules(unittest.TestCase):
         self.assertEqual({r.name for r in RULES}, set(FAMILY))
         self.assertTrue(all(r.stratum in STRATA for r in RULES))
 
-    @spine
-    def test_place_key(self):
-        """The adapter's place selector: the table's case of 2:124 where the next word gives another."""
-        self.assertEqual(place_key("ya_idafa_other", "2:124:14"), "ya_idafa_kasr")
-        self.assertEqual(place_key("munfasil", "2:124:14"), "munfasil")
+    def test_the_adapter_is_imported_only_by_the_comparison(self):
+        """mushaf_model/adapter.py (throwaway) is imported only by the parity's `--params adapter` and statements
+        comparison (tools/model_parity.py) and that comparison's test sample (tests/test_model_statements.py): the
+        build and the resolver read nothing of it. A broken input, an import of it in another source, is caught."""
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        allowed = {"tools/model_parity.py", "tests/test_model_statements.py", "mushaf_model/adapter.py"}
+        srcs = {str(p.relative_to(root)): p.read_text(encoding="utf-8")
+                for d in ("mushaf_model", "mushaf_data", "tools", "tests", "render", "checks", "pipeline")
+                for p in (root / d).rglob("*.py")}
+        self.assertEqual(sorted(f for f, t in srcs.items() if f not in allowed and _imports_adapter(t)), [])
+        self.assertTrue(_imports_adapter("x = 1\nfrom mushaf_model.adapter import FIXED\n"))
+        self.assertTrue(_imports_adapter("    from mushaf_model import adapter as A\n"))
 
     def test_unsupported_value_is_reported(self):
         """A value a rule does not model leaves the word and is reported, not guessed."""

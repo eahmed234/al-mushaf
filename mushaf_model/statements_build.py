@@ -7,8 +7,10 @@ site, as data in data/statements/, read by mushaf_model/statements.py (the resol
 
 Read, never written: data/usul/*.yaml (cases, listed entries, options, kubrā extras), data/place_wujuh.yaml,
 data/categories.yaml and data/profiles.yaml (through mushaf_data.usul_tables.where), the old engine's value lists
-(mushaf_data.usul.WUJUH), and the adapter's constants (mushaf_model/adapter.py: FIXED, TABLE_CASES, WAQF_SCOPE; the
-old engine's waqf chapter, mushaf_data.generate.WAQF_RAWI / WAQF_HAMZ_CATS; its counts, mushaf_data.api.RAS_COUNT).
+(mushaf_data.usul.WUJUH), the constants below that no table holds (FIXED, TABLE_CASES, WAQF_SCOPE, the unanchored
+lemmas' matching, the second count's wujūh `alt_wujuh`), the old engine's waqf chapter (mushaf_data.generate.WAQF_RAWI /
+WAQF_HAMZ_CATS) and its counts (mushaf_data.api.RAS_COUNT). mushaf_model/adapter.py, the throwaway these replaced, imports
+them from here.
 Nothing is re-read from the books: values, their order and the cites are the tables' as they are. No description,
 quote or note of a row is copied: a statement holds its id, rule, selector, values, cite and the row it came from.
 
@@ -18,8 +20,8 @@ Written (docs/data.md, "statements/"):
                    to it, and the values the rule takes (a statement's value outside them is not a value of that key)
   <table>.yaml     one file per data/usul table that some key reads: its cases, listed entries, extras
   place_wujuh.yaml the place entries and their `elsewhere`
-  engine.yaml      the old engine's and the adapter's constants (not table rows): the ḍabṭ, the waqf chapter's ruwāt,
-                   the verse count (and in imala.yaml, kind `count`: the wajh a second count adds, adapter.alt_wujuh)
+  engine.yaml      the old engine's constants and the build's own (not table rows): the ḍabṭ, the waqf chapter's ruwāt,
+                   the verse count (and in imala.yaml, kind `count`: the wajh a second count adds, alt_wujuh)
   lemmas.yaml      lemma → the spine slots whose word it is (the selector of a listed word with no place)
   tags.yaml        the base words' tags that come from a place list or a table (base.TAGS kind b): tag → slots
 
@@ -40,6 +42,72 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "statements"
 
 _HAMZAH = "ءأإؤئٕٔ"
+
+
+# --- constants no table holds (the build's own; mushaf_model/adapter.py imports them from here) ------------------------
+
+# keys whose rule has one value for every rāwī (the ḍabṭ of the nūn sākinah and tanwīn: nun_sakina's iẓhār, ikhfāʾ and
+# iqlāb as Ḥafṣ reads them; Abū Jaʿfar's ikhfāʾ before غ خ is not an engine category)
+FIXED = {"dabt": "hafs"}
+# keys a rule asks that are not engine categories: the madd_lazim table's cases (every rāwī has one value there)
+TABLE_CASES = {"madd_lazim": ("madd_lazim", 0), "madd_lazim_harfi": ("madd_lazim", 1)}
+# which hamzahs the stop changes (the waqf stratum's `waqf_hamz`, mushaf_model/waqf.py): the old engine's waqf chapter
+# (mushaf_data.generate.WAQF_RAWI, mushaf_data.waqf.forms): Ḥamzah's ruwāt the medial and the final hamzah, Hishām the
+# final only (wafi 116-117; muradi 72)
+WAQF_SCOPE = {"khalaf_an_hamzah": "all", "khallad": "all", "hisham": "final"}
+# the tables whose hamzah another rule may write where Ḥafṣ has none (the ṣilah of أرجه writes أرجئه's sākin hamzah)
+UNANCHORED_TABLES = ("ibdal_sakin",)
+_STRIP = re.compile("[ءؤئٕٔ]")
+_CACHE: dict = {}
+
+
+def _no_hamzah(word: str) -> str:
+    """The word's letters with its hamzahs left out."""
+    from mushaf_data.usul import _plain
+    return _plain(_STRIP.sub("", word))
+
+
+def unanchored_slots(t: str, word: str) -> list[str]:
+    """The spine slots a listed word of table `t` (UNANCHORED_TABLES) names but cannot be anchored at, because Ḥafṣ's
+    word there has no hamzah and the rāwī's comes from another rule: the spine word is the listed word with its
+    hamzah left out, and the slot is a place of a listed entry of another table (the rule that writes the hamzah: the
+    ṣilah of أرجه, silah_ha's entry). The letters alone also match هي for هيء (47 slots) and Ḥafṣ's نبي for نبيء
+    (7), where nothing writes a hamzah (docs/usul-model.md, "Before the swap, part 1")."""
+    from mushaf_data.spine import words
+    W = words()
+    if "plain" not in _CACHE:
+        idx = defaultdict(list)
+        for s, w in W.items():
+            idx[_no_hamzah(w)].append(s)
+        _CACHE["plain"] = idx
+    if ("listed", t) not in _CACHE:
+        from mushaf_data import usul_tables as T
+        _CACHE["listed", t] = {p for u, tab in T.tables().items() if u != t
+                               for e in tab.get("listed") or [] for p in e.get("places") or []}
+    n = len(re.findall(f"[{_HAMZAH}]", word))
+    return [s for s in _CACHE["plain"].get(_no_hamzah(word), [])
+            if len(re.findall(f"[{_HAMZAH}]", W[s])) < n and s in _CACHE["listed", t]]
+
+
+def alt_wujuh(m=None) -> dict[tuple[str, str, str], tuple[str, list[str]]]:
+    """(rāwī, slot, category) → (the category on his second count, the occurrence's wujūh): where the rāwī's other count
+    of the ruʾūs al-āy (api.RAS_COUNT) puts the word in another imālah category, the old engine's occurrence adds that
+    category's wujūh (Mushaf._occ_wujuh; budur 203). Read from the old engine over the eleven sūrahs, each read whole
+    (an āyah read alone gives the same, 2026-12-08), as the build reads RAS_COUNT."""
+    if "alt" not in _CACHE:
+        from mushaf_data.api import Mushaf, RAS_COUNT
+        from mushaf_data.cases import ELEVEN
+        m = m or Mushaf()
+        out = {}
+        for rawi, (_, second) in RAS_COUNT.items():
+            if not second:
+                continue
+            for su in sorted(ELEVEN):
+                for o in m.prepare(rawi, str(su))[5]:
+                    if o.alt:
+                        out[rawi, o.word, o.cat] = (o.alt, list(m._occ_wujuh(rawi, o)))
+        _CACHE["alt"] = out
+    return _CACHE["alt"]
 
 
 def _cite(v: dict) -> list[str]:
@@ -71,7 +139,6 @@ class Build:
 
     # --- the keys ------------------------------------------------------------------------------------------------
     def build_keys(self):
-        from mushaf_model.adapter import FIXED, TABLE_CASES
         T, W = self.T, self.WUJUH
         where = T.where()
         for k in W:
@@ -79,7 +146,7 @@ class Build:
             listed = None if k in T.WASL_SAKIN_CATS else where.get(k, (T.LISTED_ONLY.get(k),))[0]
             self.keys[k] = {"table": t, "case": case, "listed": listed, "values": list(W[k])}
         for k, (t, case) in TABLE_CASES.items():
-            # (the adapter reads the case only: no listed entry, no vocabulary, default ishbāʿ)
+            # (read as the case only: no listed entry, no vocabulary, default ishbāʿ)
             self.keys[k] = {"table": t, "case": case, "listed": None, "values": None}
         for k in FIXED:
             self.keys[k] = {"table": None, "case": None, "listed": None, "values": None}
@@ -95,7 +162,6 @@ class Build:
 
     # --- cases ---------------------------------------------------------------------------------------------------
     def build_cases(self):
-        from mushaf_model.adapter import TABLE_CASES
         used = defaultdict(list)
         for k, v in self.keys.items():
             t, case = v["table"], v["case"]
@@ -197,13 +263,11 @@ class Build:
     # --- listed entries --------------------------------------------------------------------------------------------
     def build_listed(self):
         from mushaf_data.spine import words
-        from mushaf_model.adapter import UNANCHORED_TABLES, _no_hamzah
         W = words()
         order = list(W)
         nxt = dict(zip(order, order[1:]))
         prv = dict(zip(order[1:], order))
         read = {v["listed"] for v in self.keys.values() if v["listed"]}
-        plain_index = None
         self.lemmas: dict[str, list[str]] = {}
         alan = self.T.alan_places()
         for t, tab in self.tables.items():
@@ -235,17 +299,12 @@ class Build:
                     made = True
                 if t in UNANCHORED_TABLES:
                     # a listed word that names a hamzah Ḥafṣ's word lacks (al-Sūsī's أرجئه, wafi 100): matched by its
-                    # letters without the hamzah (adapter.unanchored), as a lemma selector
-                    if plain_index is None:
-                        plain_index = defaultdict(list)
-                        for s, w in W.items():
-                            plain_index[_no_hamzah(w)].append(s)
+                    # letters without the hamzah where another rule writes the hamzah (unanchored_slots), as a lemma
+                    # selector
                     lem = []
                     for x in e.get("words") or []:
                         x = str(x)
-                        n = len(re.findall(f"[{_HAMZAH}]", x))
-                        slots = [s for s in plain_index.get(_no_hamzah(x), [])
-                                 if len(re.findall(f"[{_HAMZAH}]", W[s])) < n]
+                        slots = unanchored_slots(t, x)
                         if slots:
                             self.lemmas.setdefault(x, [])
                             self.lemmas[x] = sorted(set(self.lemmas[x]) | set(slots), key=order.index)
@@ -294,14 +353,13 @@ class Build:
     def build_engine(self):
         from mushaf_data.api import RAS_COUNT
         from mushaf_data.generate import WAQF_HAMZ_CATS, WAQF_RAWI
-        from mushaf_model.adapter import FIXED, WAQF_SCOPE
         E = self.files["engine"]
         for k, v in FIXED.items():
             E.append({"id": k, "rule": k, "kind": "engine", "where": {}, "values": {"default": [v]}, "cite": [],
-                      "row": "mushaf_model.adapter.FIXED (one value for every rāwī)"})
+                      "row": "mushaf_model.statements_build.FIXED (one value for every rāwī)"})
         E.append({"id": "waqf_hamz", "rule": "waqf_hamz", "kind": "engine", "where": {},
                   "values": {**{r: [v] for r, v in sorted(WAQF_SCOPE.items())}, "default": ["none"]},
-                  "cite": ["wafi 116-117", "muradi 72"], "row": "mushaf_model.adapter.WAQF_SCOPE"})
+                  "cite": ["wafi 116-117", "muradi 72"], "row": "mushaf_model.statements_build.WAQF_SCOPE"})
         E.append({"id": "count", "rule": "count", "kind": "engine", "where": {},
                   "values": {**{r: [c for c in v if c] for r, v in sorted(RAS_COUNT.items())}, "default": ["kufi"]},
                   "cite": [], "row": "mushaf_data.api.RAS_COUNT (the rāwī's verse count; the second, where there is "
@@ -370,8 +428,7 @@ class Build:
     def build_second_count(self):
         """Where a rāwī's second count of the ruʾūs al-āy puts the word in another imālah category, the old engine's
         occurrence adds that category's wujūh (Mushaf._occ_wujuh, budur 203): a place statement for the key, with the
-        occurrence's values (adapter.alt_wujuh). Not a table row: it follows from data/counts.yaml and api.RAS_COUNT."""
-        from mushaf_model.adapter import alt_wujuh
+        occurrence's values (alt_wujuh). Not a table row: it follows from data/counts.yaml and api.RAS_COUNT."""
         by = defaultdict(dict)
         for (r, slot, cat), (alt, ws) in sorted(alt_wujuh().items()):
             by[cat, slot][r] = ws
@@ -452,8 +509,8 @@ class Build:
                                            "(usul_tables.listed_wujuh takes the first)")
 
     def split_lemma_overlaps(self):
-        """adapter.unanchored takes the first entry that names the rāwī; a later lemma statement leaves him out where
-        an earlier one's lemma covers the same slot."""
+        """The first lemma entry that names the rāwī wins (as adapter.unanchored takes it); a later lemma statement
+        leaves him out where an earlier one's lemma covers the same slot."""
         for t, f in list(self.files.items()):
             lem = [s for s in f if s["kind"] == "listed" and "lemma" in s["where"]]
             seen = defaultdict(set)   # slot → ruwāt already named

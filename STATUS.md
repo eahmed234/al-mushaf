@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 904 OK (70 modules; about 5 min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
+| Tests | 922 OK (70 modules; about 7 min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-08 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -94,14 +94,14 @@ Rendering (by eye; sheets in `build/`):
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8), `mushaf_model/`, done: spikes A-C, the strata,
-   step 3 (`data/statements/`: 587 statements; equal to the adapter at 2,008,256 sites), step 4, 2026-12-08
-   (`data/relations/`: 17 implications, 46 equalities, 4 constraints listed; the old verdicts at 60,349 enumerated and
-   35,079 + 2,703 drawn page cases, 0 differ). Parity: 1,548,573 compared, 13 skipped, 40 differ (farsh-madd); sample
-   71,587, waqf 730, oracle: 0 differ. Eisa, 2026-12-07: finish, move the engine over, push then. Next: step 6, the
-   `Mushaf` swap; in its way the 13 tags calling old detectors, the 40 farsh-madd differences, the adapter's constants,
-   defaults from the relation, Khalaf's `waqf_initial`. Taḥrīr binds per whole reading (Eisa, 2026-12-08, §10.1):
-   Warsh's packs will NOT stay byte-identical (pack/v5 stores constraints and `binds` per page, docs/packs.md):
-   restate §8's acceptance, likely bump the schema. Engine gaps (`build/engine_gaps.md`): a thaw each or rewrite.
+   step 3 (`data/statements/`: 587 statements, equal to the adapter at 2,005,054 sites), step 4 (`data/relations/`: 18
+   implications, 46 equalities; old verdicts at 60,349 + 35,079 cases, 0 differ); the swap's part 1, 2026-12-08: the
+   40 differences are old faults (`fault:farsh_madd` 36, `farsh_silah` 4), Khalaf's `waqf_initial` built and expressed
+   (unenforced; refuses 0), the adapter's constants moved to `statements_build.py`. Parity: 1,548,573 compared, 13
+   skipped, 0 differ; sample, waqf, oracle, statements, relations 0 differ. Eisa, 2026-12-07: finish, move the engine
+   over, push then. Next: step 6, the `Mushaf` swap; in its way the 13 tags calling old detectors, defaults from the
+   relation. Taḥrīr binds per whole reading (Eisa, 2026-12-08, §10.1): Warsh's packs will NOT stay byte-identical
+   (pack/v5, docs/packs.md): restate §8's acceptance, likely bump schema. Gaps (`build/engine_gaps.md`): thaw/rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

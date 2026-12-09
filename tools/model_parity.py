@@ -328,6 +328,16 @@ FAULTS = {
                        "munfaṣil occurrence at a stop, so a rāwī's qaṣr (wafi 74: Qālūn, al-Dūrī ʿan Abī ʿAmr, al-Sūsī, "
                        "Ibn Kathīr) is not applied; KFGQPC's Qālūn and al-Bazzī write 20:73:14 without it, its Ḥafṣ and "
                        "Warsh with it",
+    "fault:farsh_madd": "the madd sign on a farsh text's own madd letter left off: before a letter sākin or doubled in "
+                        "both states (lāzim, every reader: wafi 73, 79; idah 85) or before the next word's hamzah, the "
+                        "vocative's included, where the rāwī's munfaṣil is not qaṣr (wafi 73-74; idah 83). The old engine "
+                        "takes a farsh text's madd signs as typed: its munfaṣil detector needs the sign already there and "
+                        "it has no lāzim detector inside a word (Ḥafṣ's text carries them); KFGQPC prints none of these "
+                        "ruwāt, and draws the sign in the same shapes (Ḥafṣ 6:80:4 and 4:135:29, Warsh 37:102:17)",
+    "fault:farsh_silah": "the first mīm of a word left doubled (Ḥafṣ's idghām of the mīm al-jamʿ into it) after a farsh "
+                         "text that writes that mīm with its ṣilah, so nothing merges (ṣilah before a mutaḥarrik: wafi 51, "
+                         "idah 57; KFGQPC's al-Bazzī writes 16:66:7 and 23:21:7 undoubled after his ṣilah, its Qālūn, "
+                         "without it, doubled)",
     "data:next_word": "the next word's text is on variants.problems, so the rule reads a guess-free neighbour it cannot "
                       "have (31:13:6 before 31:13:7)",
 }
@@ -467,7 +477,62 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
             and next((w for w in old_words if w.slot == nxt)).source == "farsh_text" and nxt in spine() \
             and decode(spine()[nxt])[0].hamzah is None:
         return "fault:farsh_munfasil"
+    word = next(w for w in old_words if w.slot == slot)
+    if only_madd and word.source == "farsh_text" and all(not a[j].madd and b[j].madd for j in diff):
+        old_next = next((w.text for w in old_words if w.slot == nxt), None) if nxt else None
+        try:
+            first = decode(old_next)[0] if old_next else None
+        except Undecodable:
+            first = None
+        munfasil = (asked or {}).get((slot, "munfasil"))
+        if all(_farsh_madd(a, j, first, munfasil) for j in diff):
+            return "fault:farsh_madd"
+    if diff == [0] and len(a) == len(b) and a[0].shadda and b[0] == a[0].but(shadda=False) and a[0].rasm == "م" \
+            and prev and prev in spine():
+        p = next(w for w in old_words if w.slot == prev)
+        try:
+            ps = decode(p.text)
+        except Undecodable:
+            ps = None
+        hafs_prev = decode(spine()[prev])
+        if ps and p.source == "farsh_text" and _silah_mim_end(ps) and hafs_prev[-1].rasm == "م" \
+                and hafs_prev[-1].vowel is None:
+            return "fault:farsh_silah"
     return None
+
+
+def _farsh_madd(a, j: int, first, munfasil: str | None) -> bool:
+    """`fault:farsh_madd` at segment j of the old text `a` (restated from the pages, not from the rules, so that a broken
+    rule is not its own judge): j is a madd letter of the old text itself, and what follows it in that text makes a
+    madd every reader draws (a letter sākin or doubled in both states: wafi 73, 79) or, where the rāwī's munfaṣil is
+    not qaṣr, a hamzah (the next word's `first`, or the hamzah after the vocative's yāʾ or the hāʾ of tanbīh: wafi 73-74)."""
+    s = a[j]
+    if s.vowel or s.shadda or s.sukun or s.silent or s.hamzah is not None or s.wasl or s.tanwin:
+        return False
+    k = j - 1
+    while k >= 0 and a[k].silent:
+        k -= 1
+    if s.small not in ("alif", "waw", "ya"):
+        if k < 0 or a[k].tanwin or not ((s.rasm in ("ا", "ى") and a[k].vowel == "a") or (s.rasm == "و" and a[k].vowel == "u")
+                                         or (s.rasm == "ي" and a[k].vowel == "i")):
+            return False
+    n = j + 1
+    while n < len(a) and a[n].silent:
+        n += 1
+    long_munfasil = munfasil not in (None, "qasr")
+    if n == len(a):
+        return first is not None and first.hamzah is not None and long_munfasil
+    x = a[n]
+    if x.hamzah is not None:
+        return long_munfasil and s.small == "alif" and k >= 0 and a[k].rasm in ("ي", "ه") and a[k].vowel == "a" \
+            and (k == 0 or (k == 1 and a[0].rasm in ("و", "ف")))
+    return x.shadda or x.sukun or (x.rasm is not None and not x.small and x.vowel is None and not x.wasl)
+
+
+def _silah_mim_end(segs) -> bool:
+    """The word ends in a mīm with ḍammah and the ṣilah's wāw after it (small or written)."""
+    return len(segs) >= 2 and segs[-1].vowel is None and (segs[-1].small == "waw" or segs[-1].rasm == "و") \
+        and segs[-2].rasm == "م" and segs[-2].vowel == "u"
 
 
 # --- the parts ------------------------------------------------------------------------------------------------------
@@ -702,9 +767,19 @@ def stopped_word(m, rawi: str, slot: str):
     return w
 
 
+def _prev_slot(slot: str) -> str | None:
+    """The spine word before `slot` in its sūrah (the word read joined to it), or None at a sūrah's start."""
+    order, pos = _spine_order()
+    k = pos.get(slot)
+    if not k or order[k - 1].split(":")[0] != slot.split(":")[0]:
+        return None
+    return order[k - 1]
+
+
 def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     """The old engine's stop forms (mushaf_data.waqf.forms) as the oracle of the waqf stratum's (mushaf_model.waqf), over
-    every word of the chosen sūrahs with a hamzah after its first letter, for each rāwī of the waqf chapter: the word as
+    every word of the chosen sūrahs with a hamzah after its first letter, or opening with one after the sākin that ends
+    the word before (waqf.initial_spot, against mushaf_data.waqf.forms_initial), for each rāwī of the waqf chapter: the word as
     the rāwī reads it (`rawi_word`: his farsh text's variant where he has one) through the new strata a-e at a stop,
     written, is given to the old function; the new forms are read from the segments. For each word: `equal` (the same combinations: every
     old label is a combination of the new default forms with the old text, and every default combination has an old
@@ -712,7 +787,7 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
     `differ` (an old label with no combination, or another text)."""
     from mushaf_data.api import Mushaf
     from mushaf_data.spine import words
-    from mushaf_data.waqf import forms as old_forms
+    from mushaf_data.waqf import forms as old_forms, forms_initial as old_forms_initial
     from mushaf_model import waqf as Q
     from mushaf_model.rules import RULES, Passage, run
     from mushaf_model.write import write
@@ -729,18 +804,26 @@ def waqf_oracle(ruwat: list[str], suras: list[int]) -> dict:
             if w is None:
                 cnt["skip:variant_data"] += 1
                 continue
-            if not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
+            ps = _prev_slot(slot)
+            prev = rawi_word(m, rawi, ps) if ps and w and w[0].hamzah is not None else None
+            if prev is None and not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
                 continue
-            run(Passage([w], {0}), make_params(m, rawi, [slot], [w]), rules)
-            if not Q.spots(w, scope):
+            if prev is not None:   # (the word before, read joined to it: the first hamzah's class, waqf.initial_spot)
+                run(Passage([prev, w], {1}), make_params(m, rawi, [ps, slot], [prev, w]), rules)
+            else:
+                run(Passage([w], {0}), make_params(m, rawi, [slot], [w]), rules)
+            hz = Q.spots(w, scope, prev)
+            if not hz:
                 continue
             words_n += 1
+            initial = hz[0].position == "initial"
+            cnt["initial"] += initial
             text = write(w)
-            old = old_forms(text, rawi)
+            old = old_forms_initial(text, rawi) if initial else old_forms(text, rawi)
             every = {}
-            for c in Q.combos(w, scope, mixed=True, extra_length=True):
+            for c in Q.combos(w, scope, mixed=True, extra_length=True, prev=prev):
                 every.setdefault(Q.label(tuple(d for _, d in c)), c)
-            results = Q.forms(w, scope)
+            results = Q.forms(w, scope, prev=prev)
             keys = {}
             for r in results:
                 for ds in r.derivations:
@@ -1102,24 +1185,37 @@ def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
     khallad_sakt_al_waqf (each stop label of every word with a hamzah after lām al-taʿrīf, with sakt_al sakt and none:
     the old at_stop + allowed against the row over the article hamzah's derivation), and hamzah_hishm_two_tashil (each
     combination of a word with two hamzahs or more whose label the old engine has: offered by mushaf_data.waqf.forms
-    exactly when the equality row accepts it)."""
+    exactly when the equality row accepts it), and khalaf_sakt_mafsul_waqf (`_initial_seam`: each default stop form of every
+    word opening with a hamzah after the sākin of the word before, with sakt_mafsul sakt and none; not enforced today, so
+    judged as if it were)."""
     from mushaf_data.api import Mushaf
     from mushaf_data.constraints import allowed, at_stop
     from mushaf_data.spine import words
     from mushaf_data.waqf import al_part, forms as old_forms
     from mushaf_model import waqf as Q
+    from mushaf_data.constraints import CONSTRAINTS
     from mushaf_model.relations import load
+    from mushaf_model.rules import RULES, Passage, run
     from mushaf_model.write import write
     m, R = Mushaf(), R or load()
+    rules = [r for r in RULES if r.stratum != "f"]
     out = {}
     for rawi in ruwat:
         scope = waqf_scope(rawi)
         cons = [c for c in _old_cons(rawi) if any(k == "waqf_al" for k in c["cats"])]
+        # the rows over the first hamzah after the word before's sākin (khalaf_sakt_mafsul_waqf: not enforced today, so
+        # both sides are judged as if it were, to say what enforcing it would refuse)
+        ini_ids = {r["id"] for r in R.implications if rawi in (r.get("ruwat") or [])
+                   and any((p.get("waqf") or {}).get("position") == "initial" for p in r["over"])}
+        ini_cons = [dict(c, enforced=True) for c in CONSTRAINTS if "cats" in c and "waqf_initial" in c["cats"]
+                    and rawi in c["rawi"]]
         cnt, bad = Counter(), []
         for slot in words():
             if int(slot.split(":")[0]) not in suras:
                 continue
             w = rawi_word(m, rawi, slot)
+            if ini_ids and w and w[0].hamzah is not None:
+                _initial_seam(m, rawi, slot, scope, rules, R, ini_ids, ini_cons, cnt, bad)
             if w is None or not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
                 continue
             w = stopped_word(m, rawi, slot)
@@ -1154,6 +1250,38 @@ def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
                         bad.append(("two_tashil", slot, lab, o, n))
         out[rawi] = {"count": cnt, "bad": bad}
     return out
+
+
+def _initial_seam(m, rawi, slot, scope, rules, R, ini_ids, ini_cons, cnt, bad) -> None:
+    """`waqf_seam` for a word opening with a hamzah after the sākin that ends the word before (waqf.initial_spot): each
+    default combination of its stop forms with sakt_mafsul sakt and none, the relation's rows over that hamzah (not
+    enforced: `enforced=False`) against the constraint's tuples read as the old at_stop reads waqf_al (the stop's value
+    naql where the hamzah's vowel moves, else the sakt_mafsul value; the old engine has no such stop form, so the
+    derivation says which it is)."""
+    from mushaf_data.constraints import allowed
+    from mushaf_model import waqf as Q
+    from mushaf_model.rules import Passage, run
+    ps = _prev_slot(slot)
+    prev = rawi_word(m, rawi, ps) if ps else None
+    w = rawi_word(m, rawi, slot)
+    if prev is None or w is None:
+        return
+    run(Passage([prev, w], {1}), make_params(m, rawi, [ps, slot], [prev, w]), rules)
+    hz = Q.spots(w, scope, prev)
+    if not hz or hz[0].position != "initial":
+        return
+    cnt["initial words"] += 1
+    for c in Q.combos(w, scope, prev=prev):
+        first = c[0][1]
+        for v in ("sakt", "none"):
+            oc = {"sakt_mafsul": v, "waqf_initial": "naql" if first.takhfif == "naql" else v}
+            o = all(allowed(rawi, oc, [x]) for x in ini_cons)
+            n = not [x for x in R.check(rawi, {"sakt_mafsul": v}, span=["sakt_mafsul"], scope="span", waqf=c,
+                                        enforced=False) if x.row in ini_ids]
+            cnt["sakt_mafsul cases"] += 1
+            cnt["sakt_mafsul refused"] += not n
+            if o != n:
+                bad.append(("sakt_mafsul", slot, "+".join(d.id for _, d in c), v, o, n))
 
 
 def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, seam: bool = True) -> int:
@@ -1329,11 +1457,12 @@ def main(argv=None) -> int:
     if "relations" in parts:
         bad += part_relations(ruwat, suras, a.jobs, a.show)
     if "oracle" in parts:
-        print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter; a word counts under each "
-              "reason it has):")
+        print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter, and, against forms_initial, "
+              "every word opening with one after the sākin of the word before; a word counts under each reason it has):")
         res = waqf_oracle([x for x in ruwat if waqf_scope(x) != "none"], suras)
         for rawi, r in res.items():
-            print(f"  {rawi:18} {r['words']} words: equal {r['count']['equal']}; " +
+            print(f"  {rawi:18} {r['words']} words ({r['count']['initial']} opening with a hamzah after a sākin): "
+                  f"equal {r['count']['equal']}; " +
                   (f"skipped (variant_data) {r['count']['skip:variant_data']}; "
                    if r['count']['skip:variant_data'] else "") +
                   "; ".join(f"{k} {v}" for k, v in r["why"].most_common()))

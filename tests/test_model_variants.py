@@ -15,6 +15,7 @@ from mushaf_model import write as W
 from mushaf_model.base import base
 from mushaf_model.decode import decode
 from mushaf_model.write import write
+from tests.test_model_rules import one_test_per_case
 from tools import model_parity as P
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
@@ -250,6 +251,61 @@ class FarshParity(unittest.TestCase):
         self.assertEqual(self._st("warsh", "6:143", choice=ch)["6:143:10"][0], "fault:naql_wasl")
         st = self._st("warsh", "6:143", choice=ch, tamper=tamper({"hamzatayn_wasl"}, "wasl_ibdal_qasr"))
         self.assertEqual(st["6:143:10"][0], "differ")
+
+
+def _ref(slot: str) -> str:
+    return ":".join(slot.split(":")[:2])
+
+
+def _madd_on_voweled_before_doubled():
+    """A broken madd rule: a voweled letter before a doubled one counts as a madd letter (the lāzim's sign lands on
+    it)."""
+    from mushaf_model import rules as R
+    real = R.madd_letter
+    return mock.patch.object(R, "madd_letter", lambda s, j: real(s, j) or (
+        j + 1 < len(s) and s[j + 1].shadda and s[j].vowel is not None))
+
+
+def _case_label(case) -> str:
+    return case[0] + "_" + case[1].replace(":", "_")
+
+
+@spine
+@one_test_per_case("FAULTS", "test_fault", _case_label)
+@one_test_per_case("BROKEN", "test_broken", _case_label)
+class FarshFaults(unittest.TestCase):
+    """The old engine's faults at farsh texts (docs/usul-model.md, "Before the swap, part 1"): the new text is right and
+    counted under its heading, checked against the old text itself; a broken rule at such a word is a plain
+    difference. Slots only: the words come from data/farsh_text and the old engine."""
+
+    # (rāwī, slot, heading): one per shape (lāzim after an alif, after a wāw before a merged nūn; munfaṣil at a word's
+    # end, the vocative's; the ṣilah before a doubled mīm)
+    FAULTS = [("idris", "2:236:9", "fault:farsh_madd"), ("khallad", "27:36:5", "fault:farsh_madd"),
+              ("hisham", "4:135:29", "fault:farsh_madd"), ("ibn_dhakwan", "37:102:17", "fault:farsh_madd"),
+              ("ibn_wardan", "16:66:7", "fault:farsh_silah")]
+    # (rāwī, slot, how it is broken)
+    BROKEN = [("ibn_wardan", "37:102:17", "munfasil"),      # his munfaṣil is qaṣr (idah 83): a sign there is wrong
+              ("idris", "2:236:9", "madd_letter"), ("rawh", "27:36:5", "madd_letter"),
+              ("qalun", "16:66:7", "silah_mim")]           # no ṣilah in his text: the mīm stays doubled
+
+    def _st(self, rawi, slot, **kw):
+        return {s: st for s, st, *_ in P.compare(_mushaf(), rawi, _ref(slot), **kw)}[slot]
+
+    def _test_fault(self, rawi, slot, heading):
+        self.assertEqual(self._st(rawi, slot), heading)
+
+    def _test_broken(self, rawi, slot, how):
+        from tests.test_model_rules import tamper
+        if how == "madd_letter":
+            with _madd_on_voweled_before_doubled():
+                st = self._st(rawi, slot)
+        elif how == "munfasil":
+            self.assertEqual(self._st(rawi, slot), "equal")
+            st = self._st(rawi, slot, tamper=tamper({"munfasil"}, "tawassut"))
+        else:
+            self.assertEqual(self._st(rawi, slot), "equal")
+            st = self._st(rawi, slot, tamper=tamper({"silah_mim"}, "silah"))
+        self.assertEqual(st, "differ")
 
 
 if __name__ == "__main__":

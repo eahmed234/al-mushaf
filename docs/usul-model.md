@@ -850,3 +850,75 @@ by warsh_alan_lin_10_51_7 and _10_91_1; p24 (2:154:1) lin_hamz ṭūl alone: als
 
 Left: Khalaf's `waqf_initial` and `sirat_1_6` (neither enforced today); the selection's defaults from the relation instead
 of `_resolve` (step 6); sources when kubrā data comes.
+
+### Before the swap, part 1, done 2026-12-08
+
+Three of the things in step 6's way (the fourth, the 13 tags that still call old detectors, is not here).
+
+**1. The 40 plain differences at default choices.** Eisa, 2026-12-07: no thaw for the old engine's faults; the rewrite
+carries the right text. Each was read from its farsh place, the madd or ṣilah rule on its page, and KFGQPC where it prints
+the shape. In all 40 the new text is right; they are two old-engine faults, now headings of the parity:
+
+- `fault:farsh_madd`, 36: a farsh text's own madd letter without its madd sign. The old engine takes a farsh text's signs
+  as typed: its munfaṣil detector needs the sign already there, and it has no lāzim detector inside a word (Ḥafṣ's text
+  carries them). Lāzim (every reader: wafi 73, 79; idah 85): 2:236:9, 2:237:6, 33:49:12 (wafi 220) and 17:23:10 (wafi
+  307) for Ḥamzah's, al-Kisāʾī's and Khalaf al-ʿĀshir's six ruwāt; 27:36:5 for Khalaf, Khallād, Ruways and Rawḥ (wafi 335;
+  idah 67; the shape of wafi 73's example of 6:80). Munfaṣil, where the rāwī's is not qaṣr (wafi 74; idah 83): 4:135:29
+  for Hishām, Ibn Dhakwān, Khalaf, Khallād (wafi 249); 10:11:8 (wafi 286; idah 274) and the vocative's 37:102:17 (wafi
+  293; idah 283) for Hishām and Ibn Dhakwān (Ruways, Rawḥ and Abū Jaʿfar there read qaṣr: equal). KFGQPC prints none of
+  these ruwāt; it draws the sign in the same shapes (Ḥafṣ 6:80:4, 4:135:29; Warsh 37:102:17).
+- `fault:farsh_silah`, 4: 16:66:7 and 23:21:7 for Ibn Wardān and Ibn Jammāz: Abū Jaʿfar's farsh text before them writes
+  the mīm al-jamʿ with its ṣilah (idah 57; the farsh, idah 291), and the old engine keeps Ḥafṣ's doubled mīm after it.
+  KFGQPC's al-Bazzī, with the ṣilah, writes both undoubled; its Qālūn, without it, doubled.
+
+Each is checked against the old text itself, restated from the pages and not from the rules (`_farsh_madd`: the letter
+is a madd letter in the old text and what follows it there makes the madd; `fault:farsh_silah`: the old text of the word
+before ends in the voweled mīm and its ṣilah, Ḥafṣ's in a sākin mīm). `tests/test_model_variants.py` `FarshFaults`: one
+place per shape under its heading, and a broken rule there a plain difference (a sign for a qaṣr rāwī; a madd letter
+read before a doubled letter where there is none; Qālūn's ṣilah given where his text has none).
+
+Found on the way, farsh texts typed against their siblings, not edited (the reading is right, the engine computes the
+sign; for the auditor): 37:102:17's text drops Ḥafṣ's maddah, which 12:4 and 19:42's keep (wafi 293 and idah 283 name
+the fatḥ of the tāʾ only); 4:135:29's drops it (wafi 249 names the wāw and the lām's ḍamm only); 16:66:6 and 23:21:6
+write Abū Jaʿfar's ṣilah, an uṣūl feature (idah 291 names the tāʾ only; docs/data.md: a text is before the uṣūl). Whether
+a farsh text should carry such a sign at all is the open convention question; the old engine needs it, the new does not.
+
+**2. Khalaf's stop on a word that starts with a hamzah after a sākin** (`waqf_initial`). The pages: wafi 105-107 (the
+khulf of the qaṣīd at a stop: naql or not; Khalaf three, naql, sakt on the mafṣūl by Abū al-Fatḥ's way, neither by Ibn
+Ghalbūn's; Khallād naql or taḥqīq; with the sakt read in waṣl, the stop has sakt or naql, without it naql or taḥqīq;
+not after the mīm al-jamʿ, wafi 105 n. 1); budur 21 (the same at 2:10); muradi 72-73 (the initial hamzah is not eased but
+by that naql; al-Ḍabbī's taḥqīq always and Abū al-ʿAlāʾ's easing after any letter are other madhhabs).
+
+- `mushaf_model/waqf.py`: a class `initial` (`initial_spot`): the stopped word opens with a voweled hamzah, the word
+  before, read joined (`Ctx.prv`), ends in the sākin or tanwīn Warsh's naql takes (hamz `_sakin_end`), not the mīm
+  al-jamʿ; only under `waqf_hamz` all. Two derivations, both default (both the qaṣīd's), taḥqīq first as the old
+  `forms_initial` lists them: taḥqīq (with or without the sakt: the sakt_mafsul site's own value) and naql (the word
+  written without its hamzah, as the old function writes it; the vowel the sākin takes is not written on the word
+  before, as there). Combined with the word's other hamzahs by product; labels as the old function's (`naql+…`). Not
+  built: Abū al-ʿAlāʾ's easing after a vowel (muradi 73, outside the qaṣīd).
+- Text parity: the oracle part now gives these words to `forms_initial`: every old form is a new combination with the
+  old text.
+- The relation: `khalaf_sakt_mafsul_waqf` is a row over sakt_mafsul and the initial hamzah's `takhfif` (as waqf_al's: naql,
+  or the sakt_mafsul value → tahqiq), `enforced: false` kept. Its four tuples become (sakt, naql), (sakt, tahqiq), (none,
+  naql), (none, tahqiq): every combination. The two the constraint leaves out (taḥqīq at the stop with a sakt other than
+  the waṣl's) cannot be made, since the sakt before the stopped word is the sakt_mafsul site itself. So enforcing it
+  would refuse nothing: the seam (`_initial_seam`), judging it as if enforced, finds Khalaf's 2,209 such words, 9,580
+  (word, stop form, sakt_mafsul) cases, 0 refused, 0 differ from the constraint's own tuples. Tests: `Initial` in
+  test_model_waqf.py (the class, its two forms, not after a stop, not for Hishām's scope, not after the mīm al-jamʿ; a
+  broken naql caught by the oracle), `Seam.test_initial*` in test_model_relations.py (a tuple removed is caught).
+
+**3. The adapter's constants.** FIXED, TABLE_CASES, WAQF_SCOPE, UNANCHORED_TABLES, the hamzah-less matching and
+`alt_wujuh` are `statements_build.py`'s now; `adapter.py` imports them from there. The unanchored lemma is tightened: a
+slot whose word is the listed word without its hamzah counts only where another table's listed entry names the place
+(the rule that writes the hamzah: silah_ha's at 7:111:2, 26:36:2). Lemmas 3 → 1 (أرجئه); هيء (47 slots) and نبيء (7) are
+gone, the adapter's `unanchored` tightened the same way. No rule asked ibdal_sakin at those 54 slots, so no text moved.
+What imports `adapter.py` now: `tools/model_parity.py` (`--params adapter`, and `--part statements`, the resolver
+against it) and `tests/test_model_statements.py` (that comparison's sample). A test in test_model_rules.py checks it, with
+a broken import caught.
+
+Parity (`python3 tools/model_parity.py`, all parts; output in `build/blockers/`): Ḥafṣ 77,430 of 77,430; default 1,548,573
+compared, 13 skipped, 0 differ (fault 1,393: farsh_madd 36, farsh_silah 4 new), exit 0; sample 71,587, waqf 730, oracle
+(Khalaf and Khallād 10,912 words, 2,209 of them initial; Hishām 1,503), statements (2,005,054 sites: 3,202 fewer, the
+dropped lemma slots' ibdal_sakin keys; choice keys 1,723,227), relations (60,349 enumerated, 35,079 drawn): 0 differ.
+
+Tests: 922 OK (70 modules); `python3 -m checks.api --quick` clean.

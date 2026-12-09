@@ -5,7 +5,8 @@ Four steps, as §6 sets them out:
 
 1. **Classify** each hamzah the stop changes from the word's segments (`Hamzah`): its position (mid or final: the book's
    three kinds, initial, medial, final, muradi 72; initial is never changed but where a zāʾid letter makes it medial,
-   muradi 72, wafi 122-123), its own vowel or sukūn, what is before it (an alif, a sākin wāw or yāʾ, another sākin, a
+   muradi 72, wafi 122-123, or by its naql onto the sākin ending the word before, read joined: wafi 105-107, muradi
+   72-73, `initial_spot`), its own vowel or sukūn, what is before it (an alif, a sākin wāw or yāʾ, another sākin, a
    vowel: the sākin's nine classes, muradi 79, and the mutaḥarrik's after a mutaḥarrik, muradi 102) and its seat in the
    rasm (alif, wāw, yāʾ, none).
 2. **Derive**: each class yields `Derivation` records, each a madhhab (qiyāsī «q» by taṣrīf, rasmī «r», or both «b»
@@ -20,9 +21,9 @@ Four steps, as §6 sets them out:
    `mixed`; the fourth length, the madd for the sākin on the qaṣr branch of a rasm letter (muradi 222, left out of his
    poems: muradi 224), is the option `extra_length`. Both are off by default.
 5. **Binding** to the waṣl choices (sakt and naql before the hamzah, muradi 224; rawd 287, 394) is the relation
-   layer's (§5.5), not built yet: this module takes the stopped word as the earlier strata left it, and its results
-   name only the stop's own derivations. A relation row would bind a waqf derivation's id to a waṣl value; the seam is
-   `Result.derivations` (the ids) and `Ctx.prv`, never a choice read here.
+   layer's (§5.5, data/relations/: rows over a derivation's fields, khallad_sakt_al_waqf, khalaf_sakt_mafsul_waqf):
+   this module takes the stopped word as the earlier strata left it, and its results name only the stop's own
+   derivations; the seam is `Result.derivations` and `Ctx.prv` (read for the class only), never a choice read here.
 
 Which hamzahs a reader changes at a stop (Ḥamzah's: medial and final; Hishām's: final) is a parameter of the reading,
 `waqf_hamz` (none / final / all), never a rāwī named here.
@@ -91,7 +92,8 @@ OPTIONS = {
 class Hamzah:
     """Step 1: one hamzah the stop changes, classified from the segments."""
     cl: int                 # its cluster in the word (clusters as written: a letter and the small letters drawn on it)
-    position: str           # "mid" | "final"
+    position: str           # "mid" | "final" | "initial" (the word's first letter after the sākin that ends the word
+                            # before, read joined to it: `initial_spot`)
     vowel: str | None       # its own vowel (a fatḥ tanwīn at the end: "a", the hamzah then medial before the alif)
     before: str             # "alif" | "sakin" (a sākin letter) | "a" / "u" / "i" (the vowel of the letter before)
     seat: str | None        # "ا" | "و" | "ي" | None (on the line or a kashida)
@@ -123,6 +125,7 @@ class Derivation:
     eat: int = field(default=0, compare=False, repr=False)      # clusters after the hamzah `rep` replaces too (idghām)
     vowel: str | None = None    # the vowel a ḥadhf leaves on the letter before, where it is not the usual one
     arid: bool = True           # False: no madd letter is left for the madd of the stop (muradi 231)
+    initial: bool = False       # of a word's first hamzah after the sākin of the word before (`initial_spot`)
 
     @property
     def id(self) -> str:
@@ -147,6 +150,12 @@ def label(combo) -> str | None:
     it is the new model's only."""
     if not combo:
         return "tahqiq"
+    if combo[0].initial:
+        # (mushaf_data.waqf.forms_initial: the word's own label, behind "naql+" where the first hamzah's vowel moves)
+        rest = label(combo[1:])
+        if combo[0].old is None or rest is None:
+            return None
+        return f"{combo[0].old}+{rest}" if combo[0].old else rest
     if any(d.old is None for d in combo):
         return None
     return "+".join(d.old for d in combo)
@@ -260,8 +269,23 @@ def _letter(rasm: str, vowel: str | None = None) -> list:
 
 # --- step 1 and 2 ----------------------------------------------------------------------------------------------------
 
-def spots(segs, scope: str) -> list[Hamzah]:
-    """Step 1: every hamzah of the word the stop changes under `scope` (all: medial and final; final: the last only)."""
+def initial_spot(segs, prev) -> bool:
+    """The word opens with a voweled hamzah and the word before it, read joined to it (`prev`, None after a stop),
+    ends in the sākin or tanwīn that Warsh's naql takes (mushaf_model.hamz `_sakin_end`, `_opens_with_hamzah`): the
+    stop on it has the naql of that hamzah onto the sākin, or its taḥqīq (wafi 105-107; budur 21; muradi 72-73: the
+    initial hamzah is not eased but by this naql). Not after the mīm al-jamʿ, onto which neither Warsh nor Ḥamzah moves a
+    vowel (wafi 105 n. 1)."""
+    from .hamz import _opens_with_hamzah, _sakin_end
+    if not prev or not segs or not _opens_with_hamzah(segs):
+        return False
+    j = _sakin_end(prev)
+    return j is not None and "mim_jam" not in prev[j].tags
+
+
+def spots(segs, scope: str, prev=None) -> list[Hamzah]:
+    """Step 1: every hamzah of the word the stop changes under `scope` (all: medial and final; final: the last only);
+    with `prev` (the word before, read joined), under `all` also the word's first hamzah after its sākin
+    (`initial_spot`)."""
     if scope not in SCOPES:
         raise Unsupported(scope)
     if scope == "none":
@@ -270,6 +294,10 @@ def spots(segs, scope: str) -> list[Hamzah]:
     last = _last_real(cls)
     pre = _prefix_end(cls)
     out = []
+    if scope == "all" and initial_spot(segs, prev):
+        h = cls[0]
+        seat = "ا" if h[0].rasm == "ا" else None
+        out.append(Hamzah(0, "initial", _vowel(h), "sakin", seat))
     for k, c in enumerate(cls):
         if k == 0 or not _is_hamzah(c):
             continue
@@ -366,6 +394,19 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
                               tuple(tuple(c) for c in rep) if rep else (), **kw))
 
     nxt = cls[k + 1] if k + 1 < len(cls) else None
+    if hz.position == "initial":
+        # the word's first hamzah after the sākin of the word before: its taḥqīq, with the sakt on that sākin or without
+        # it as in waṣl (the sakt_mafsul site's value; Khalaf's two ways, wafi 106-107), or its naql onto the sākin
+        # (wafi 105-107; budur 21; muradi 72-73). Both are the qaṣīd's: default forms, taḥqīq first as the old engine
+        # lists them (mushaf_data.waqf.forms_initial). The naql writes the word without its hamzah: the alif after
+        # it, or an alif with the hamzah's vowel (the old function's text; the vowel the sākin takes in the word before
+        # is not written here, as there)
+        cite = "wafi 105-107; budur 21; muradi 72-73"
+        out.append(Derivation("tahqiq", "b", None, None, old="", cite=cite, initial=True))
+        v = next((s.vowel for s in h if s.vowel), None)
+        out.append(Derivation("naql", "b", None, None, old="naql", cite=cite, rep=((Seg(rasm="ا", vowel=v),),),
+                              initial=True))
+        return out
     # the madd wāw after a ḍamm hamzah with no image (يراءون، مستهزءون): read as its image on the second of two rasm
     # hypotheses, the other wāw kept (muradi 205, 231; option next_letter_image)
     waw_image = "next_letter_image" in on and hz.position == "mid" and hz.seat is None and hz.vowel == DAMMA \
@@ -552,6 +593,15 @@ def apply(segs, combo) -> list[Seg]:
         if not dv.rep:
             continue   # taḥqīq
         k = hz.cl
+        if dv.initial:
+            # (no cluster before it in the word: the span is the hamzah alone, which goes where an alif follows it in
+            # the word as the other hamzahs' derivations left it, an eased second hamzah's seat too: 2:140:14)
+            nx = cls[k + 1][0] if k + 1 < len(cls) else None
+            if nx is not None and nx.rasm == "ا" and not nx.wasl and (nx.hamzah is None or nx.tashil):
+                del cls[k]
+            else:
+                cls[k:k + 1] = [list(c) for c in dv.rep]
+            continue
         tail = 1
         while k + tail < len(cls) and _plain(cls[k + tail], "ا") and _silent_alif(cls[k + tail]):
             tail += 1   # جزؤا: the rasm alif after the hamzah goes with it
@@ -559,10 +609,11 @@ def apply(segs, combo) -> list[Seg]:
     return _flat(cls)
 
 
-def combos(segs, scope: str, mixed: bool = False, extra_length: bool = False, **opts):
+def combos(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts):
     """Step 4: the combinations of one derivation per hamzah (`spots` order): within one madhhab (all q or b, then all r
-    or b), or every combination with `mixed`. Each is a tuple of (Hamzah, Derivation). `opts`: the other OPTIONS."""
-    hzs = spots(segs, scope)
+    or b), or every combination with `mixed`. Each is a tuple of (Hamzah, Derivation). `opts`: the other OPTIONS;
+    `prev`: the word before, read joined (`spots`)."""
+    hzs = spots(segs, scope, prev)
     if not hzs:
         return [()]
     per = [[(hz, dv) for dv in derive(segs, hz, extra_length, **opts)] for hz in hzs]
@@ -584,11 +635,11 @@ def _key(segs, combo) -> tuple:
             tuple((dv.mode, dv.length if dv.length != "madd_sakin" else "madd_sakin") for _, dv in combo))
 
 
-def forms(segs, scope: str, mixed: bool = False, extra_length: bool = False, **opts) -> list[Result]:
+def forms(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts) -> list[Result]:
     """Step 3: the distinct results of the stop on the word (in the order of their first combination), each with the
     combinations behind it. A word with nothing to change has one result, itself."""
     out: dict = {}
-    for c in combos(segs, scope, mixed, extra_length, **opts):
+    for c in combos(segs, scope, mixed, extra_length, prev, **opts):
         w = apply(segs, c)
         k = _key(w, c)
         if k not in out:
@@ -617,22 +668,23 @@ def stop_factor(segs, changed_final: bool, arid: bool = True) -> int:
     return sum(3 if arid and m != "rawm" else 1 for m in modes)
 
 
-def count(segs, scope: str, mixed: bool = False, extra_length: bool = False, **opts) -> int:
+def count(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts) -> int:
     """The number of distinct readings of the stop on the word: each result × the stop's own factor (`stop_factor`)."""
-    hzs = spots(segs, scope)
+    hzs = spots(segs, scope, prev)
     final = any(h.position == "final" for h in hzs)
     # (the stop's own factor read on the word before the waqf: a medial hamzah eased does not take the madd ʿāriḍ away;
     # a derivation that leaves no madd letter there does)
     return sum(stop_factor(segs, final, all(d.arid for d in r.derivations[0]))
-               for r in forms(segs, scope, mixed, extra_length, **opts))
+               for r in forms(segs, scope, mixed, extra_length, prev, **opts))
 
 
 # --- the rules -------------------------------------------------------------------------------------------------------
 
 def find_scope(ctx: Ctx) -> list[Site]:
-    """The stopped word, if it has a hamzah after its first letter: which hamzahs the reader changes at a stop."""
+    """The stopped word, if it has a hamzah after its first letter or opens with one after the sākin of the word before
+    (`initial_spot`): which hamzahs the reader changes at a stop."""
     w = ctx.word
-    if not ctx.stop or not w or not any(_is_hamzah(c) for c in clusters(w)[1:]):
+    if not ctx.stop or not w or not (any(_is_hamzah(c) for c in clusters(w)[1:]) or initial_spot(w, ctx.prv)):
         return []
     return [Site("waqf_hamz", len(w) - 1)]
 
@@ -651,7 +703,7 @@ def _scope(w) -> str:
 
 def find_waqf(ctx: Ctx) -> list[Site]:
     w = ctx.word
-    if not ctx.stop or not w or not spots(w, _scope(w)):
+    if not ctx.stop or not w or not spots(w, _scope(w), ctx.prv):
         return []
     return [Site("waqf", len(w) - 1)]
 
@@ -663,10 +715,10 @@ def act_waqf(ctx: Ctx, site: Site, v: str) -> list:
     w = ctx.word
     scope = _scope(w)
     if v in ("", None):
-        new = forms(w, scope)[0].segments
+        new = forms(w, scope, prev=ctx.prv)[0].segments
     else:
         hit = None
-        for c in combos(w, scope, **ALL_OPTIONS):
+        for c in combos(w, scope, prev=ctx.prv, **ALL_OPTIONS):
             ds = tuple(dv for _, dv in c)
             if label(ds) == v or "+".join(dv.id for dv in ds) == v:
                 hit = c

@@ -183,8 +183,7 @@ def stopped(slot: str, rawi: str):
 
 
 def scope(rawi: str) -> str:
-    from mushaf_model.adapter import WAQF_SCOPE
-    return WAQF_SCOPE[rawi]
+    return P.waqf_scope(rawi)   # (the waqf_hamz statement)
 
 
 @spine
@@ -410,6 +409,88 @@ class RawisOwnWord(unittest.TestCase):
         from mushaf_model.base import base
         self.assertTrue(Q.spots(stopped("2:67:13", "khalaf_an_hamzah"), "all"))
         self.assertFalse(Q.spots(base("2:67:13"), "all"))
+
+
+def joined(slot: str, rawi: str):
+    """(the word before, the word) as the rāwī reads them joined, with a stop after the word, through strata a-e."""
+    from mushaf_model.rules import RULES, Passage, run
+    m, ps = _mushaf(), P._prev_slot(slot)
+    prev, w = P.rawi_word(m, rawi, ps), P.rawi_word(m, rawi, slot)
+    run(Passage([prev, w], {1}), P.make_params(m, rawi, [ps, slot], [prev, w]), [r for r in RULES if r.stratum != "f"])
+    return prev, w
+
+
+@lru_cache(maxsize=None)
+def _initial_slots(rawi: str = "khalaf_an_hamzah") -> tuple:
+    """(a word of sūrah 2 opening with a hamzah after a sākin, with no other hamzah; one after the mīm al-jamʿ)."""
+    from mushaf_data.spine import words
+    from mushaf_model.hamz import _opens_with_hamzah, _sakin_end
+    plain = after_mim = None
+    for slot in words():
+        if not slot.startswith("2:") or P._prev_slot(slot) is None:
+            continue
+        prev, w = joined(slot, rawi)
+        if not w or not _opens_with_hamzah(w):
+            continue
+        j = _sakin_end(prev)
+        if j is None:
+            continue
+        if "mim_jam" in prev[j].tags:
+            after_mim = after_mim or slot
+        elif plain is None and not any(Q._is_hamzah(c) for c in Q.clusters(w)[1:]):
+            plain = slot
+        if plain and after_mim:
+            return plain, after_mim
+    raise AssertionError("no such words in sūrah 2")
+
+
+@spine
+class Initial(unittest.TestCase):
+    """The stop on a word opening with a hamzah after the sākin that ends the word before (wafi 105-107; budur 21; muradi
+    72-73): taḥqīq (with or without the sakt as in waṣl: the sakt_mafsul site's) and naql, both default, taḥqīq first;
+    only read joined to the word before, only for a reader who changes the medial hamzah; not after the mīm al-jamʿ (wafi
+    105 n. 1)."""
+
+    def test_two_default_forms(self):
+        slot, _ = _initial_slots()
+        prev, w = joined(slot, "khalaf_an_hamzah")
+        hz = Q.spots(w, "all", prev)
+        self.assertEqual([h.position for h in hz], ["initial"])
+        ds = Q.derive(w, hz[0])
+        self.assertEqual([d.takhfif for d in ds], ["tahqiq", "naql"])
+        rs = Q.forms(w, "all", prev=prev)
+        self.assertEqual(len(rs), 2)
+        self.assertEqual(rs[0].segments, list(w))                 # taḥqīq first: the word unchanged
+        self.assertNotEqual(rs[1].segments, list(w))
+        self.assertEqual(rs[1].labels, ["naql+tahqiq"])            # (mushaf_data.waqf.forms_initial's label)
+
+    def test_not_without_the_word_before_nor_for_the_final_hamzah_only(self):
+        slot, _ = _initial_slots()
+        prev, w = joined(slot, "khalaf_an_hamzah")
+        self.assertEqual(Q.spots(w, "all"), [])                    # after a stop: nothing read joined
+        self.assertEqual(Q.spots(w, "final", prev), [])            # (Hishām's scope)
+
+    def test_not_after_mim_jam(self):
+        _, slot = _initial_slots()
+        prev, w = joined(slot, "khalaf_an_hamzah")
+        self.assertNotIn("initial", [h.position for h in Q.spots(w, "all", prev)])
+
+    def test_oracle_and_a_broken_naql(self):
+        """The oracle compares these words with mushaf_data.waqf.forms_initial: 0 differ; a naql broken to keep the
+        hamzah's seat is caught."""
+        r = P.waqf_oracle(["khallad"], [2])["khallad"]
+        self.assertGreater(r["count"]["initial"], 0)
+        self.assertEqual(r["why"]["differ"], 0, r["ex"].get("differ"))
+        real = Q.derive
+
+        def broken(segs, hz, extra_length=False, **o):
+            out = real(segs, hz, extra_length, **o)
+            return [Q.Derivation(d.takhfif, d.madhhab, d.mode, d.length, d.letter, d.old, d.new, d.cite,
+                                 (tuple(Q.clusters(segs)[0]),), initial=True)
+                    if d.initial and d.takhfif == "naql" else d for d in out]
+        with mock.patch.object(Q, "derive", broken):
+            r = P.waqf_oracle(["khallad"], [2])["khallad"]
+        self.assertGreater(r["why"]["differ"], 0)
 
 
 class Source(unittest.TestCase):

@@ -42,6 +42,20 @@
   cite: [wafi 106, budur 41, budur 25]
   enforced: true
   status: candidate
+- id: khalaf_sakt_mafsul_waqf
+  ruwat: [khalaf_an_hamzah]
+  over:
+  - {key: sakt_mafsul}
+  - waqf: {position: initial, before: sakin}
+    field: takhfif
+  allowed:
+  - [sakt, naql]
+  - [sakt, tahqiq]
+  - [none, naql]
+  - [none, tahqiq]
+  cite: [wafi 106, budur 21]
+  enforced: false
+  status: candidate
 - id: warsh_badal_arid
   ruwat: [warsh]
   over:

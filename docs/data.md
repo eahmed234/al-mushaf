@@ -697,7 +697,7 @@ from. Arabic appears only as a selector (`where.lemma`, the keys of `lemmas.yaml
 |---|---|---|---|
 | `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `api.Mushaf._key`) | yes |
 | `rule` | str | a key a rule asks (`keys.yaml`), or `table:<name>`: every key whose `listed` is that table | yes |
-| `kind` | str | where it came from: `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (`place_wujuh.yaml`), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds, `Mushaf._occ_wujuh`), `engine` (a constant of the old engine or the adapter) | yes |
+| `kind` | str | where it came from: `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (`place_wujuh.yaml`), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds, `Mushaf._occ_wujuh`), `engine` (a constant of the old engine or of the build, `statements_build.FIXED`, `WAQF_SCOPE`) | yes |
 | `where` | map | the selector: `{}` every site; `{place: [slot…]}`; `{lemma: [word…]}` (slots in `lemmas.yaml`); `{tag: [tag…]}` (the word carries one) | yes |
 | `when` | map | only with `{edition: kubra}` or `{option: <table>:<id>}` | no |
 | `values` | map | rāwī id → values in order (the first is the default); `default` → values for a rāwī it does not name (empty-selector statements only) | yes |
@@ -728,7 +728,7 @@ statement and lists each split in its report.
 | File | Holds |
 |---|---|
 | `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any) |
-| `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out (a listed word Ḥafṣ writes without it: `adapter.unanchored`) |
+| `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it: `statements_build.unanchored_slots`) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
 
 ## `relations/` (generated)

@@ -42,9 +42,14 @@ FILES = ("implications.yaml", "equalities.yaml", "sources.yaml")
 #            to "naql" when the stop form's part for that hamzah is naql, else to the rāwī's sakt_al value (the hamzah
 #            kept, with or without the sakt as in waṣl). So a tuple (s, "naql") is (s, takhfif naql) and (s, s) is
 #            (s, takhfif tahqiq); a tuple (s, t) with t neither is one at_stop never makes.
+#   waqf_initial: the word's first hamzah after the sākin that ends the word before (Hamzah.position "initial",
+#            waqf.initial_spot); its value is "naql", or the rāwī's sakt_mafsul value (the hamzah kept, with the sakt on
+#            that sākin or without it as in waṣl: wafi 106-107, budur 21), as waqf_al's is sakt_al's.
 STOP_FIELDS = {
     "waqf_al": {"hamzah": {"zaid": True, "before": "sakin"}, "field": "takhfif", "naql": "naql", "mirror": "sakt_al",
                 "kept": "tahqiq"},
+    "waqf_initial": {"hamzah": {"position": "initial", "before": "sakin"}, "field": "takhfif", "naql": "naql",
+                     "mirror": "sakt_mafsul", "kept": "tahqiq"},
 }
 # The two constraints with no `cats` that the old engine enforces (or that hold by construction), as rows or as reasons.
 # hamzah_hishm_two_tashil: enforced inside mushaf_data/waqf.forms (two tas-hīls after an alif in one word take the same
@@ -132,12 +137,6 @@ class Build:
                     f = STOP_FIELDS[cat]
                     over.append({"waqf": dict(f["hamzah"]), "field": f["field"]})
                     continue
-                if cat == "waqf_initial":
-                    why = ("waqf_initial (the stop on a word whose first letter is a hamzah after the sākin that ends the "
-                           "word before) is no derivation of the waqf stratum: mushaf_model/waqf.py `spots` "
-                           "skips a word's first letter and reads no previous word (`Ctx.prv`), so neither the naql of "
-                           "that hamzah onto the sākin nor its sakt at a stop has a Hamzah or a Derivation id to bind")
-                    break
                 bad = [r for r in ruwat if self.key_values(r, cat) is None]
                 if bad:
                     why = (f"{cat} is no statement key of {', '.join(bad)} (data/statements/keys.yaml has no rule that "
