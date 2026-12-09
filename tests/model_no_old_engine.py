@@ -3,13 +3,16 @@ tests/test_model_text.py, run as `python3 -m tests.model_no_old_engine RAWI:REF 
 part 2").
 
 Before anything else it puts a finder on `sys.meta_path` that refuses `mushaf_data` (an ImportError naming the module),
-then imports every run-time module of mushaf_model and reads each passage end to end: the base words or the rāwī's farsh
-variant, the rules with the statements' values (his first value at every site), the writer with the spine's signs, and
+then imports every run-time module of mushaf_model and reads each passage end to end: the passage itself (the rāwī's slots,
+the stop and the farsh group read at each farsh word: mushaf_model/span.py, docs/usul-model.md "Stage 0, part 2"), the
+base words or the rāwī's farsh variant, the rules with the statements' values (his first value at every site), the writer with the spine's signs, and
 the relation's verdict on the selection read. It prints JSON: {"RAWI:REF": {"text": {slot: text}, "refused": [row ids],
-"broken": [row ids], "sites": [[slot, choice key, values]]}, "modules": [...]}, where "broken" is the verdict on the
-selection with one implication's tuple replaced by one it does not allow (the relation must refuse it), and "sites" the
-sites of the three madd keys that change no text (MADD_KEYS: docs/usul-model.md, "Stage 0, part 1"), each with the
-statements' choice key and values there. The test compares the texts and the sites with the old engine's.
+"broken": [row ids], "sites": [[slot, choice key, values]], "passage": {...}}, "modules": [...]}, where "broken" is the
+verdict on the selection with one implication's tuple replaced by one it does not allow (the relation must refuse it),
+"sites" the sites of the three madd keys that change no text (MADD_KEYS: docs/usul-model.md, "Stage 0, part 1"), each
+with the statements' choice key and values there, and "passage" the span's slots, context word, stop, stop word, group
+read at each farsh word, `farsh:` keys with their values, and the farsh word's text under each non-default value read on
+its own. The test compares the texts, the sites and the passage with the old engine's.
 """
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ import sys
 
 MADD_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span")
 
 
 class NoOldEngine(importlib.abc.MetaPathFinder):
@@ -29,46 +32,32 @@ class NoOldEngine(importlib.abc.MetaPathFinder):
         return None
 
 
-def slots_of(ref: str) -> list[str]:
-    """A sūrah ("1") or a span of āyāt ("2:1-7"), as the spine's slots."""
-    from mushaf_model.sources import words
-    sura, _, ayat = ref.partition(":")
-    lo, _, hi = ayat.partition("-")
-    out = []
-    for s in words():
-        a, b, _ = s.split(":")
-        if a == sura and (not ayat or int(lo) <= int(b) <= int(hi or lo)):
-            out.append(s)
-    return out
+def _text_of(rawi: str, ref: str, choice: dict) -> tuple[dict, object]:
+    """The passage's text with the statements' first values (the reader's selection `choice` over them), and the Params."""
+    from mushaf_model import signs
+    from mushaf_model.rules import Passage, run
+    from mushaf_model.span import read as span
+    from mushaf_model.statements import Params, count_of
+    from mushaf_model.write import write
+    P = span(rawi, ref, None, choice)
+    ws = P.words()
+    p = Params(rawi, P.all, choice, words=ws)
+    run(Passage(ws, P.stops, count_of(rawi)), p)
+    sg = signs.spine()
+    return {s: write(w, sg.get(s)) for s, w in zip(P.slots, ws)}, p, P
 
 
 def read(rawi: str, ref: str) -> dict:
-    from mushaf_model import relations, signs, variants
-    from mushaf_model.base import base
-    from mushaf_model.rules import Passage, run
-    from mushaf_model.sources import words
-    from mushaf_model.statements import Params, count_of
-    from mushaf_model.write import write
-    slots = slots_of(ref)
-    order = list(words())
-    k = order.index(slots[-1])
-    ctx = order[k + 1:k + 2]   # (the word after the stop: the muṣḥaf's waṣl writing reads its first letter)
-    ws = []
-    for s in slots + ctx:
-        vs = [v for v in variants.for_rawi(rawi, s) if rawi not in v.khulf] or variants.for_rawi(rawi, s)
-        ws.append(vs[0].segments() if vs else base(s))
-    p = Params(rawi, slots + ctx, {}, words=ws)
-    run(Passage(ws, {len(slots) - 1}, count_of(rawi)), p)
-    sg = signs.spine()
-    text = {s: write(w, sg.get(s)) for s, w in zip(slots, ws)}
+    from mushaf_model import relations
+    text, p, P = _text_of(rawi, ref, {})
     selection = {}   # choice key → the value read at its first site
-    at = {s: i for i, s in enumerate(slots + ctx)}
+    at = {s: i for i, s in enumerate(P.all)}
     sites = []
     for slot, key, value, _ in p.asked:
         if key != "waqf":
             a = p.answer(key, at[slot])
             selection.setdefault(a.key, value)
-            if key in MADD_KEYS and slot in slots and [slot, a.key, a.values] not in sites:
+            if key in MADD_KEYS and slot in P.slots and [slot, a.key, a.values] not in sites:
                 sites.append([slot, a.key, a.values])
     R = relations.load()
     refused = [x.row for x in R.check(rawi, selection)]
@@ -83,7 +72,15 @@ def read(rawi: str, ref: str) -> dict:
         if bad is not None:
             broken = [x.row for x in R.check(rawi, {**selection, **dict(zip(keys, bad))}) if x.row == row["id"]]
             break
-    return {"text": text, "refused": refused, "broken": broken, "sites": sites}
+    # the passage itself (mushaf_model/span.py): its slots, stop and farsh keys, and each non-default value of each
+    # farsh: key read on its own (the slot's text then)
+    farsh = {}
+    for k, vs in P.keys.items():
+        for v in list(vs)[1:]:
+            farsh.setdefault(k, {})[v] = _text_of(rawi, ref, {k: v})[0].get(k[6:])
+    passage = {"slots": P.slots, "context": P.context, "stop": P.stop, "stop_word": P.stop_word,
+               "chosen": P.chosen, "keys": {k: list(v) for k, v in P.keys.items()}, "farsh": farsh}
+    return {"text": text, "refused": refused, "broken": broken, "sites": sites, "passage": passage}
 
 
 def _product(doms):

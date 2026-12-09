@@ -6,6 +6,8 @@ tests/test_model_text.py holds each to it while the old engine is still here.
     passage()          the spike's passage with the basmalah slots B:2:1-4 (mushaf_data.spine.passage)
     farsh_texts()      slot → {hafs, groups} (data/farsh_text/*.yaml; mushaf_data.api.text_index)
     usul_table(name)   one table of data/usul as it is (mushaf_data.usul_tables.tables()[name])
+    slot_data()        the slots a farsh place adds or empties (data/spine/slots.yaml; mushaf_data.spine.slot_data)
+    farsh_books()      slot → the farsh entries at it (data/farsh_books/*.yaml; mushaf_data.api.farsh_index("books"))
     RUWAT              the twenty ruwāt in the order of the qurrāʾ (mushaf_data.ruwat.RUWAT)
 """
 from __future__ import annotations
@@ -83,3 +85,30 @@ def farsh_texts() -> dict[str, dict]:
 def usul_table(name: str) -> dict:
     """data/usul/<name>.yaml as it is (shared: callers must not change it)."""
     return load_yaml(DATA / "usul" / f"{name}.yaml") or {}
+
+
+@lru_cache(maxsize=1)
+def slot_data() -> dict:
+    """data/spine/slots.yaml as it is: `added` (a slot a farsh place adds after a spine word, for its readers) and
+    `empty` (a spine word a farsh place drops for its readers). Shared: callers must not change it."""
+    return load_yaml(DATA / "spine" / "slots.yaml") or {}
+
+
+@lru_cache(maxsize=1)
+def farsh_books() -> dict[str, list[dict]]:
+    """slot → the farsh entries at it (al-Wāfī and al-Īḍāḥ, data/farsh_books), each with its file's name (`file`): an
+    entry's `place` and `also`, and a recurring entry (`recurs`) at its other slots where no entry of their own stands.
+    Shared: callers must not change it."""
+    out: dict[str, list[dict]] = {}
+    rec = []
+    for f in sorted((DATA / "farsh_books").glob("*.yaml")):
+        for e in load_yaml(f) or []:
+            e = {**e, "file": f.name}
+            rec.append(e)
+            for w in dict.fromkeys(e["place"] + e.get("also", [])):
+                out.setdefault(w, []).append(e)
+    for e in rec:
+        for w in (e.get("recurs") or {}).get("slots") or []:
+            if w not in out:
+                out.setdefault(w, []).append(e)
+    return out

@@ -1110,3 +1110,89 @@ Parity (all parts; output in `build/stage0_1/`): Ḥafṣ 77,430 of 77,430; defa
 (variant_data: the two places above), 0 differ; sample 71,587, waqf 730, oracle, statements, relations, tags (77,430 +
 5,702) and sites: 0 differ, every part exit 0. `python3 -m checks.api --quick`: unchanged (3,474 of 3,481, 7 explained,
 open 0). Tests: 960 OK (72 modules).
+
+### Stage 0, part 2, done 2026-12-09
+
+The passage: until now the parity fed the new rules the old engine's span (`Mushaf.prepare`: its slots, the word after
+them, the stop, the farsh text chosen at each slot). Now the model has its own, `mushaf_model/span.py`, and the parity can
+take it from there. Nothing frozen was edited; no data file changed; no output changed.
+
+**What was added.**
+
+- `mushaf_model/span.py` (a run-time module: no `mushaf_data`), `read(rawi, ref, stop=None, choice=None) → Span`, a
+  restatement of `Mushaf.prepare`'s first half (`_span`, `_keyed`, `_context`, `_farsh`, `_groups`, `_texts`,
+  `_base_texts`, and `stop_word`'s choice of word) and of the parity's `_passage`, each copied as it is:
+  - **the slot projection**: the rāwī's slots (`projection`, from data/spine/slots.yaml: a slot added for him is in it, a
+    spine word empty for him is not), the span's run of them (`span`, any reference `parse_ref` takes), and the context
+    word: Ḥafṣ's spine word after the last slot, read joined where the passage does not stop and for its first letter
+    after a stop (`Span.all`, the slots the rules read);
+  - **the stops**: `stop` None (on the last slot where the span ends an āyah), True, False; the page as render.page
+    asks for it is a reference `S:A-S:A` with `stop` None or False (`page_span`; the page span itself stays render's: it
+    needs the layout and the verse ends); `Span.stop_word`, the stop slot where the rāwī chooses a stop form there (a rāwī
+    whose `waqf_hamz` statement is not `none`, the old `WAQF_RAWI`; not a farsh word with no text) — the word
+    `Mushaf.stop_word` reads; its text is the rules';
+  - **the farsh selection**: each slot's options from data/farsh_books (`Span.farsh`, `Mushaf._farsh`'s), and at a farsh
+    word the group read (`Span.sub`, `chosen`: the `farsh:<slot>` value, else the first of his groups in the file's
+    order, which is his default in a khulf), a value he lacks refused as `prepare` refuses it; the span's `farsh:` keys
+    with their values (group keys) and options in order (`Span.keys`, what `Mushaf.choices` and render.pack list); the
+    words the rules run on (`Span.words()`: the base word, or the variant of the group, `variants.lookup`; a text on
+    `variants.problems` decoded bare and named in `Span.nodata`).
+- `mushaf_model/sources.py`: `slot_data()` (data/spine/slots.yaml) and `farsh_books()` (data/farsh_books, the old
+  `farsh_index("books")`), the files the old engine reads. Only the books' farsh: al-Budūr's legacy table
+  (`Mushaf(farsh="budur")`) is not read by the model.
+- `tools/model_parity.py --passage old|model` (default old): under `model`, `compare`, `key_sites` and `rawi_word` take
+  the slots, the stop, the farsh selection and the words from span.py instead of `Mushaf.prepare`; and `--part passage`.
+
+**The proof** (`python3 tools/model_parity.py --part passage`; output in `build/stage0_2/passage.txt`, 335 s), every
+rāwī, compared with `Mushaf.prepare` (`passage_diff`: the slots, the words before the uṣūl, the stop, each slot's farsh
+options, the text, source and group read at each farsh word, the `farsh:` keys with their values and options in order,
+the words given to the rules (slots, segments, stops, the texts with no variant) and the stop word), 0 differ in every
+kind:
+
+- each sūrah read whole: 2,280 spans, 1,548,586 slots (2 added, 16 empty), 342 stop words, 23,310 farsh words (13 with
+  no variant: the two places of part 1), 156 `farsh:` keys;
+- each of the 604 pages as render.page reads it (`page_span`): 12,080 spans, 1,549,146 slots, 12,054 stopped and 26 read
+  on (a verse of the rāwī runs over the page), 1,812 stop words;
+- each āyah alone: 124,720 spans (18,708 stop words);
+- ranges (`_sample_refs`: in each sūrah its first half, a run to its end read on, one āyah read on, one stopped, its
+  last āyah into the next sūrah's first two; and around the added and empty slots, each stop): 11,920 spans, 1,963,500
+  slots (20 added, 160 empty), 7,180 stopped;
+- every non-default value of every `farsh:` key on its own (157 values of 156 keys, Abū ʿAmr al-Dūrī's 7:157:13 with
+  three), each over its sūrah, its āyah and its page: 471 spans.
+
+**The other parts under both passages** (`build/stage0_2/full_*.txt`, `sites_*`, `relations_*`): the same numbers under
+`--passage old` and `--passage model`, line for line: Ḥafṣ 77,430 of 77,430; default 1,548,573 compared, 13 skipped
+(variant_data), 0 differ (fault 1,393); sample 71,587, waqf 730, oracle: 0 differ; sites 7,491 + 96,771, 0 differ;
+relations 60,349 enumerated (9,011 refused) and 35,079 drawn (2,703 refused), Warsh's 708 (page, key) from the model's
+sites, 0 differ. The one textual difference of the two full outputs is the order of two reasons with the same count (25)
+in the oracle's line for Hishām: `Counter.most_common` keeps ties in the order first seen, and that order already varied
+between earlier runs under the old passage (build/stage0_1 against build/blockers2). Statements (2,006,934 sites, choice
+keys 1,725,107) and tags (77,430 + 5,702) read no passage: 0 differ. `python3 -m checks.api --quick`: unchanged (3,474 of
+3,481, 7 explained, open 0). Tests: 978 OK (73 modules).
+
+**Broken inputs** the tests catch (`tests/test_model_span.py`): an added slot dropped and an empty slot kept (the slots
+differ), the wrong group read for a khulf (`sub` and `chosen`), a `farsh:` key's values reversed (`keys`), the stop moved
+on an āyah and on a page read on (`stop`), the context word dropped (`passage`), a stop word given to a rāwī outside the
+waqf chapter (`stop_word`), a loader that indexes an entry at its first slot only; under `--passage model` a group
+reversed in span.py changes `compare`'s result, and `compare`, `key_sites` and `rawi_word` give the same under both
+passages. **Without the old engine** (`tests/model_no_old_engine.py`, now reading through span.py): al-Bazzī 9:100 (an
+added slot), Qālūn 40:26 (an empty slot), Hishām 6:80 (a farsh khulf, at a stop he chooses a stop form on) and Warsh
+39:38 (a khulf) are read with `mushaf_data` refused; `WithoutTheOldEngine.test_passage` holds the slots, stop, stop word,
+groups read, `farsh:` keys and each non-default value's text to the old engine's.
+
+**Still from the old engine** after this part (the parity's docstring, "Where the inputs come from"): the occurrences and
+`avail` (which keys a span has), the resolved choice handed to the statements, the stop form chosen (`Word.waqf`),
+`Mushaf.choices` (the wujūh and waqf parts' choice lists), the stop word's text (the relations part), the built packs,
+and the old text itself (the oracle). Part 3 is the rule records and the defaults and ties from the relation.
+
+Old-engine behaviour copied, listed, not changed:
+
+- The context word is Ḥafṣ's spine word after the span, never the rāwī's farsh text there, nor skipped where it is empty
+  for him: a span that does not stop reads the next word's first letter from Ḥafṣ's text.
+- The default stop compares the āyah number of the last slot and the next word, not (sūrah, āyah); no sūrah has one āyah,
+  so it never misreads a sūrah's end.
+- A `farsh:` key is listed wherever data/farsh_text gives the rāwī more than one group, while the text read comes from
+  data/farsh_text only where data/farsh_books gives him a non-base option: the two agree today (0 slots where one has a
+  khulf and the other reads the base), but nothing ties them.
+- The default group of a khulf is the first group in the file that has the rāwī, whatever its `khulf` list says (no group
+  today lists him in `khulf` before one that does not).

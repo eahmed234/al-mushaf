@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span")
 PARTS = 8   # the spine's comparison in this many tests (the runner runs them in parallel)
 
 
@@ -279,7 +279,10 @@ class WithoutTheOldEngine(unittest.TestCase):
     lin_hamz, madd_lazim_haraka; docs/usul-model.md, "Stage 0, part 1") are found there too: the old engine's, with the
     same choice keys and values (3:1, the opening letters before the name Allāh; 7:20-22, listed līn of Warsh)."""
 
-    READS = ("warsh:2:1-7", "susi:1", "khallad:2:1-7", "warsh:3:1-3", "warsh:2:106", "warsh:7:20-22")
+    # (the last four: a slot added for al-Bazzī, a slot empty for Qālūn, a farsh khulf of Hishām at a stop he chooses a
+    # stop form on, and one of Warsh: data/spine/slots.yaml and data/farsh_text; docs/usul-model.md, "Stage 0, part 2")
+    READS = ("warsh:2:1-7", "susi:1", "khallad:2:1-7", "warsh:3:1-3", "warsh:2:106", "warsh:7:20-22", "bazzi:9:100",
+             "qalun:40:26", "hisham:6:80", "warsh:39:38")
 
     @classmethod
     def setUpClass(cls):
@@ -325,6 +328,37 @@ class WithoutTheOldEngine(unittest.TestCase):
             seen |= {k for _, k in new}
         self.assertTrue({"madd_arid", "lin_hamz", "madd_lazim_haraka"} <= seen, seen)
         self.assertTrue(any(k.startswith("lin_hamz@") for k in seen), seen)   # (a listed place's own key)
+
+    def test_passage(self):
+        """The passage read with the old engine refused (mushaf_model/span.py) is the old engine's: the slots (an added
+        one, an empty one dropped), the stop and stop word, the `farsh:` keys with their values in order, the group read
+        by default, and the farsh word's text under each non-default value read on its own."""
+        import model_parity as MP
+        from mushaf_data.api import Mushaf
+        from mushaf_data.farsh_features import group_key
+        m = Mushaf()
+        added = empty = khulf = 0
+        for arg in self.READS:
+            rawi, _, ref = arg.partition(":")
+            got = self.got[arg]["passage"]
+            sl, _, st, sub, _, _, _ = m.prepare(rawi, ref)
+            self.assertEqual(got["slots"], list(sl), arg)
+            self.assertEqual(got["stop"], st, arg)
+            self.assertEqual(got["stop_word"], st if m.stop_word(rawi, ref) is not None else None, arg)
+            self.assertEqual(got["chosen"], {s: group_key(t[2]) for s, t in sub.items() if t[2]}, arg)
+            keys = {f"farsh:{s}": list(m.farsh_texts(rawi, s)) for s in sl if len(m.farsh_texts(rawi, s)) > 1}
+            self.assertEqual(got["keys"], keys, arg)
+            hafs = m.prepare("hafs", ref)[0]
+            added += len(set(sl) - set(hafs))
+            empty += len(set(hafs) - set(sl))
+            for k, vals in got["farsh"].items():
+                self.assertEqual(list(vals), keys[k][1:], arg)
+                for v, new in vals.items():
+                    old = next(w.text for w in m.read(rawi, ref, {k: v}) if w.slot == k[6:])
+                    self.assertIn(MP.status(old, new), ("equal", "order"), (arg, k))
+                    khulf += 1
+        self.assertTrue(added and empty and khulf, (added, empty, khulf))
+        self.assertTrue(any(self.got[a]["passage"]["stop_word"] for a in self.READS))
 
     def test_validity(self):
         for arg in self.READS:

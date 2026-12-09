@@ -8,8 +8,9 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
     python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags,
-                                                   # sites
+                                                   # sites, passage
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
+    python3 tools/model_parity.py --passage model  # the new pipeline's passage from mushaf_model/span.py (default: old)
 
 Parts:
 
@@ -46,6 +47,21 @@ Parts:
            their sites (slot, choice key, values in order) against the old engine's occurrences, each sūrah read whole
            and each āyah read alone with a stop. Not in the default list. (`relations` takes these keys' sites from the
            new model for a rāwī with a row over them.)
+  passage  the model's passage (mushaf_model/span.py) against Mushaf.prepare, every rāwī: each sūrah read whole, each of
+           the 604 pages as render.page reads it (page_span: its ref and stop), each āyah alone, a sample of ranges (each
+           stop, across sūrahs, around the slots data/spine/slots.yaml adds or empties), and every non-default value of
+           every `farsh:` key on its own (over its sūrah, āyah and page): the slots, the words before the uṣūl, the stop,
+           the farsh options, text and group per slot, the `farsh:` keys and their values in order, the words given to
+           the rules, the stop word (`passage_diff`). Not in the default list.
+
+Where the inputs come from. `--passage old` (the default): the new pipeline's passage (the span's slots, the context word,
+the stop, the farsh group read at each slot and the words built from it) is built from Mushaf.prepare's span
+(`_passage`). `--passage model`: it is mushaf_model/span.py's, in `compare`, `key_sites` (so `sites` and `relations`)
+and `rawi_word` (so `oracle`, `relations` and the waqf seam). Under both, these still come from the old engine: the
+occurrences and `avail` (which keys the span has, `_rawi_default`'s keys for `wujuh`), the resolved choice handed to the
+statements (`Mushaf._resolve`), the stop form chosen (`Word.waqf`), `Mushaf.choices` (the wujūh and waqf parts' choice
+lists), the stop word's text (the relations part's `Mushaf.stop_word`), the built packs (relations) and the old text
+itself (`Mushaf.read`, `usul.apply` on the old engine's own words): the oracle.
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -87,6 +103,27 @@ def make_params(m, rawi: str, slots: list[str], words=None, occs=(), ch=None, ch
         return Params(m, rawi, slots, occs, ch, choice, waqf=waqf)
     from mushaf_model.statements import Params
     return Params(rawi, slots, {**(choice or {}), **(ch or {})}, waqf=waqf, words=words)
+
+
+# where the new pipeline's passage comes from (the span's slots, the context word, the stop and the farsh text chosen at
+# each slot, and the words the rules run on): "old" builds it from Mushaf.prepare's span (`_passage`); "model" is the
+# model's own (mushaf_model/span.py). An environment variable, so the worker processes see it.
+PASSAGE_ENV = "MODEL_PARITY_PASSAGE"
+
+
+def passage_source() -> str:
+    return os.environ.get(PASSAGE_ENV, "old")
+
+
+def new_passage(rawi: str, ref: str, stop: bool | None, choice: dict | None, old) -> tuple:
+    """The new pipeline's passage for one span: (span slots, stop slot, sub, slots read, words, stops, nodata). `old` is
+    Mushaf.prepare's result for the same arguments (used under `--passage old` only)."""
+    if passage_source() == "model":
+        from mushaf_model.span import read
+        P = read(rawi, ref, stop, choice)
+        return P.slots, P.stop, P.sub, P.all, P.words(), P.stops, P.nodata
+    sl, ws, st, sub = old[:4]
+    return (list(sl), st, sub, *_passage(ws, st, sub))
 
 
 def count_of(rawi: str) -> str:
@@ -249,15 +286,16 @@ def compare(m, rawi: str, ref: str, choice: dict | None = None, tamper=None, sit
 
     choice = dict(choice or {})
     old = m.read(rawi, ref, choice)
-    sl, ws, st, sub, _, occs, avail = m.prepare(rawi, ref, choice=choice)
+    prep = m.prepare(rawi, ref, choice=choice)
+    sl, ws, st, sub, _, occs, avail = prep
     ch = m._resolve(rawi, choice, occs, avail)
     live = m._live(occs, ch)
-    full = apply(ws, live, ch)
+    full = apply(ws, live, ch)   # (the old engine's text without the stop form: the oracle, on the old engine's words)
     fam = apply(ws, [o for o in live if o.cat in FAMILY_CATS], ch)
     by_word = defaultdict(list)
     for o in live:
         by_word[o.word].append(o.cat)
-    slots, pw, stops, nodata = _passage(ws, st, sub)
+    _, st, _, slots, pw, stops, nodata = new_passage(rawi, ref, None, choice, prep)
     passage = Passage(pw, stops, count_of(rawi))
     waqf = {w.slot: w.waqf for w in old if w.waqf is not None}   # the old engine's stop form of the stopped word
     params = make_params(m, rawi, slots, pw, live, ch, choice, waqf=waqf)
@@ -768,7 +806,11 @@ def rawi_word(m, rawi: str, slot: str):
     from mushaf_model.variants import for_rawi, lookup
     if not for_rawi(rawi, slot):
         return base(slot)
-    sub = m.prepare(rawi, _ayah(slot))[3]
+    if passage_source() == "model":
+        from mushaf_model.span import read
+        sub = read(rawi, _ayah(slot)).sub
+    else:
+        sub = m.prepare(rawi, _ayah(slot))[3]
     if slot in sub and sub[slot][0]:
         v = lookup(slot, sub[slot][2]) if sub[slot][2] else None
         return v.segments() if v is not None else None
@@ -1408,12 +1450,13 @@ def key_sites(m, rawi: str, ref: str, stop: bool | None = None, keys=SITE_KEYS, 
     `rules` (in place of mushaf_model.rules.RULES): the tests' broken parameters and rules."""
     from mushaf_model.rules import Passage, run
     from mushaf_model.statements import Params
-    sl, ws, st, sub, _, occs, avail = m.prepare(rawi, ref, stop)
+    prep = m.prepare(rawi, ref, stop)
+    occs = prep.occs
     old = {}
     for o in occs:
         if o.cat in keys:
             old.setdefault((o.word, o.key or o.cat), list(m._occ_wujuh(rawi, o)))
-    slots, pw, stops, nodata = _passage(ws, st, sub)
+    sl, _, sub, slots, pw, stops, nodata = new_passage(rawi, ref, stop, None, prep)
     p = Params(rawi, slots, {}, words=pw)
     if tamper:
         p = tamper(p)
@@ -1544,6 +1587,201 @@ def part_sites(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) ->
     return nbad
 
 
+# --- the passage: mushaf_model/span.py against Mushaf.prepare --------------------------------------------------------
+
+def passage_diff(m, rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None, tamper=None,
+                 cnt: Counter | None = None) -> list[tuple]:
+    """The model's passage (mushaf_model.span.read) against the old engine's for one span: [(what, old, new)] for each
+    part that differs. Compared: the span's slots; the words before the uṣūl (Mushaf.prepare's `ws`, the context word
+    with them where the passage does not stop); the stop; each slot's farsh options (data/farsh_books) and the farsh text,
+    source and group read there (`sub`); the group key read at each farsh word; the `farsh:` keys of the span with their
+    values and options in order (Mushaf.farsh_texts, as Mushaf.choices and render.pack list them); the words the rules
+    are given (`_passage` over the old span: slots, segments, stops, the texts without a variant); and the stop word
+    (Mushaf.stop_word: whether there is one, and that it is the stop slot). `tamper(span) -> span`: the tests' broken
+    passage. `cnt` receives what was compared."""
+    from mushaf_model import span as S
+    from mushaf_model.variants import group_key
+    sl, ws, st, sub, farsh, _, _ = m.prepare(rawi, ref, stop, choice)
+    P = S.read(rawi, ref, stop, choice)
+    if tamper:
+        P = tamper(P)
+    out = []
+
+    def cmp(what, a, b):
+        if a != b:
+            out.append((what, a, b))
+
+    cmp("slots", list(sl), P.slots)
+    cmp("texts", list(ws), P.texts)
+    cmp("stop", st, P.stop)
+    cmp("farsh", list(farsh.items()), list(P.farsh.items()))
+    cmp("sub", list(sub.items()), list(P.sub.items()))
+    cmp("chosen", {s: group_key(t[2]) for s, t in sub.items() if t[2]}, P.chosen)
+    okeys = [(f"farsh:{s}", list(m.farsh_texts(rawi, s).items())) for s in sl if len(m.farsh_texts(rawi, s)) > 1]
+    cmp("keys", okeys, [(k, list(v.items())) for k, v in P.keys.items()])
+    oslots, opw, ostops, onodata = _passage(ws, st, sub)
+    cmp("passage", oslots, P.all)
+    cmp("stops", ostops, P.stops)
+    cmp("nodata", onodata, P.nodata)
+    pw = P.words()
+    if len(opw) == len(pw):
+        for s, a, b in zip(oslots, opw, pw):
+            if a != b:
+                out.append(("words", s, (a, b)))
+    else:
+        out.append(("words", len(opw), len(pw)))
+    sw = m.stop_word(rawi, ref, stop)
+    cmp("stop_word", st if sw is not None else None, P.stop_word)
+    if cnt is not None:
+        hafs = set(S.span("hafs", ref))
+        cnt["spans"] += 1
+        cnt["slots"] += len(sl)
+        cnt["added"] += sum(1 for s in sl if s not in hafs)
+        cnt["empty"] += len(hafs - set(sl))
+        cnt["stops"] += st is not None
+        cnt["stop words"] += sw is not None
+        cnt["context"] += len(oslots) > len(sl)
+        cnt["farsh words"] += len(sub)
+        cnt["no text"] += sum(1 for t in sub.values() if t[1] == "none")
+        cnt["khulf keys"] += len(okeys)
+        cnt["no variant"] += len(onodata)
+    return out
+
+
+def _sample_refs(suras: list[int]) -> list[tuple[str, bool | None]]:
+    """Āyah ranges for the passage part: in each sūrah its first half (the default stop), a run to its end read on
+    (stop False), its last āyah into the next sūrah's first two (a stop), one āyah alone read on and one stopped; and the
+    āyāt and ranges around the slots data/spine/slots.yaml adds or empties (a span ending on one, beginning after one,
+    each stop)."""
+    from mushaf_model import sources
+    from mushaf_model.span import parse_ref
+    n: dict[int, int] = {}
+    for x in sources.words():
+        a, b, _ = x.split(":")
+        n[int(a)] = max(n.get(int(a), 0), int(b))
+    out = []
+    for s in suras:
+        k = n[s]
+        out += [(f"{s}:1-{max(1, k // 2)}", None), (f"{s}:{max(1, k // 3)}-{s}:{k}", False), (f"{s}:{(k + 1) // 2}", False),
+                (f"{s}:{max(1, k // 4)}", True)]
+        if s + 1 in n:
+            out.append((f"{s}:{k}-{s + 1}:2", True))
+    d = sources.slot_data()
+    for x in [a["after"] for a in d.get("added") or []] + [e["slot"] for e in d.get("empty") or []]:
+        s, a, _ = (int(y) for y in x.split(":"))
+        if s not in suras:
+            continue
+        for ref in (f"{s}:{a}", f"{s}:{max(1, a - 1)}-{a}", f"{s}:{a}-{min(n[s], a + 1)}"):
+            out += [(ref, st) for st in (None, True, False)]
+    seen = set()
+    return [r for r in out if not (r in seen or seen.add(r)) and parse_ref(r[0])]
+
+
+def _page_refs(rawi: str, suras: list[int]) -> list[tuple[int, str, bool | None]]:
+    """Each page of the 604 whose āyāt touch the sūrahs, as render.page reads it for the rāwī (page_span: ref and stop)."""
+    from render import page as P
+    keep = set(suras)
+    out = []
+    for p in range(1, 605):
+        lines = P.page_lines(p)
+        tw = P.text_words(lines)
+        if int(tw[0][0].split(":")[0]) in keep or int(tw[-1][-1].split(":")[0]) in keep:
+            ref, stop = P.page_span(rawi, lines)
+            out.append((p, ref, stop))
+    return out
+
+
+def _rawi_passage(args) -> tuple[str, dict]:
+    """One rāwī, one kind of span: `sura` (each read whole), `page` (each page as the render reads it), `ayah` (each āyah
+    alone, the default stop), `range` (_sample_refs), `choice` (every non-default value of every `farsh:` key, each on
+    its own, over the sūrah, the āyah and the page that hold it)."""
+    rawi, kind, suras = args
+    from mushaf_data.api import Mushaf, span
+    from mushaf_data.spine import words
+    m = Mushaf()
+    cnt, bad = Counter(), []
+
+    def one(where, ref, stop=None, choice=None):
+        for d in passage_diff(m, rawi, ref, stop, choice, cnt=cnt):
+            bad.append((where, ref, stop, choice, *d))
+
+    if kind == "sura":
+        for s in suras:
+            one("sura", str(s))
+    elif kind == "page":
+        for p, ref, stop in _page_refs(rawi, suras):
+            one(f"page {p}", ref, stop)
+    elif kind == "ayah":
+        keep, seen = set(suras), set()
+        for x in words():
+            a, b, _ = x.split(":")
+            if int(a) in keep and (a, b) not in seen:
+                seen.add((a, b))
+                one("ayah", f"{a}:{b}")
+    elif kind == "range":
+        for ref, stop in _sample_refs(suras):
+            one("range", ref, stop)
+    elif kind == "choice":
+        page_of = {}
+        for p, ref, stop in _page_refs(rawi, suras):
+            from render import page as P
+            for ln in P.text_words(P.page_lines(p)):
+                for w in ln:
+                    page_of[w] = (p, ref, stop)
+        for s in suras:
+            for slot in span(rawi, str(s)):
+                ts = list(m.farsh_texts(rawi, slot))
+                if len(ts) < 2:
+                    continue
+                cnt["keys"] += 1
+                for v in ts[1:]:
+                    c = {f"farsh:{slot}": v}
+                    cnt["values"] += 1
+                    one("choice sura", str(s), None, c)
+                    one("choice ayah", _ayah(slot), None, c)
+                    if slot in page_of:
+                        p, ref, stop = page_of[slot]
+                        one(f"choice page {p}", ref, stop, c)
+    return rawi, {"kind": kind, "count": cnt, "bad": bad}
+
+
+PASSAGE_KINDS = ("sura", "page", "ayah", "range", "choice")
+
+
+def part_passage(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) -> int:
+    """`--part passage`: the model's passage (mushaf_model/span.py) against Mushaf.prepare, every rāwī, each kind of span."""
+    import time
+    t0 = time.time()
+    res: dict[str, dict] = {}
+    with ProcessPoolExecutor(jobs) as ex:
+        for rawi, r in ex.map(_rawi_passage, [(x, k, suras) for x in ruwat for k in PASSAGE_KINDS]):
+            res.setdefault(rawi, {})[r["kind"]] = r
+    print("\nThe passage without the old engine (mushaf_model/span.py) against Mushaf.prepare: slots, words before the "
+          "uṣūl, stop, farsh options, farsh text and group per slot, the farsh: keys and their values in order, the words "
+          "given to the rules, the stop word:")
+    tot = {k: Counter() for k in PASSAGE_KINDS}
+    nbad = 0
+    for rawi, rs in res.items():
+        line = []
+        for k in PASSAGE_KINDS:
+            c = rs[k]["count"]
+            tot[k].update(c)
+            line.append(f"{k} {c['spans']}")
+        b = [x for k in PASSAGE_KINDS for x in rs[k]["bad"]]
+        nbad += len(b)
+        ch = rs["choice"]["count"]
+        print(f"  {rawi:18} spans: {', '.join(line)}; farsh: keys {ch['keys']}, values {ch['values']}; {len(b)} differ")
+        for x in b[:show]:
+            print(f"      DIFFER {str(x)[:400]}")
+    for k, c in tot.items():
+        print(f"  total {k:6}: {c['spans']} spans, {c['slots']} slots (added {c['added']}, empty {c['empty']}), stops "
+              f"{c['stops']} (stop words {c['stop words']}), context words {c['context']}, farsh words {c['farsh words']} "
+              f"(no text {c['no text']}, no variant {c['no variant']}), farsh: keys {c['khulf keys']}"
+              + (f"; non-default farsh: values {c['values']} of {c['keys']} keys" if k == "choice" else ""))
+    print(f"  {nbad} differ ({time.time() - t0:.0f} s)")
+    return nbad
+
+
 def _tags_chunk(slots: list[str]) -> list[tuple[str, str, str]]:
     import model_tags_oracle as O
     from mushaf_data.spine import words
@@ -1614,10 +1852,14 @@ def main(argv=None) -> int:
     ap.add_argument("--params", choices=("statements", "adapter"), default=None,
                     help="where the rules' parameters come from (default: statements)")
     ap.add_argument("--show", type=int, default=30, help="list up to this many differences and boundary cases per rāwī")
+    ap.add_argument("--passage", choices=("old", "model"), default=None,
+                    help="where the new pipeline's passage comes from (default: old, built from Mushaf.prepare)")
     a = ap.parse_args(argv)
     if a.params:
         os.environ[PARAMS_ENV] = a.params
-    print(f"parameters: {params_source()}")
+    if a.passage:
+        os.environ[PASSAGE_ENV] = a.passage
+    print(f"parameters: {params_source()}; passage: {passage_source()}")
     suras = _range("1-2,18") if a.quick else _range(a.surah)
     ruwat = a.rawi.split(",")
     parts = a.part.split(",")
@@ -1684,6 +1926,8 @@ def main(argv=None) -> int:
         bad += part_relations(ruwat, suras, a.jobs, a.show)
     if "sites" in parts:
         bad += part_sites(ruwat, suras, a.jobs, a.show)
+    if "passage" in parts:
+        bad += part_passage(ruwat, suras, a.jobs, a.show)
     if "tags" in parts:
         bad += part_tags(suras, a.jobs, a.show)
     if "oracle" in parts:
