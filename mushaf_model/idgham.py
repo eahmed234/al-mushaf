@@ -18,14 +18,17 @@ The merged letter is tagged `merged`: the madd stratum does not read it as the s
 merged letter the madd letter has madd, tawassuṭ or qaṣr, wafi 66, a madd not drawn).
 
 Like rules.py, a rule names no rāwī and no place: places the tables list are tags (base.TAGS: kabir_listed,
-saghir_listed). The letter tables are data about letters, read from mushaf_data.usul_tables. Site finding reads the
-words as written clusters (`_clusters`) with the old engine's own pure helpers, so that a site is the old detector's
-wherever the letters are the same; the old detectors' place lookups are replaced by the tags.
+saghir_listed). The letter tables are data about letters, read from data/usul/idgham_kabir.yaml as it is
+(sources.usul_table). Site finding reads the words as written clusters (`_clusters`) with the old engine's own pure
+helpers, copied below unchanged (mushaf_data.usul at 123851c), so that a site is the old detector's wherever the letters
+are the same; the old detectors' place lookups are replaced by the tags.
 """
 from __future__ import annotations
 
+from . import sources
 from .rules import Ctx, Rule, Site
 from .segments import Seg, Word
+from .text import DAGGER, DAMMA, FATHA, KASRA, SHADDA, SMALL_WAW, SMALL_YEH, SUKUN, TANWIN, letters, plain
 from .write import clusters as seg_clusters
 from .write import write
 
@@ -38,11 +41,9 @@ PART = frozenset("وي")       # idghām written without the shaddah (with ghunn
 
 def _clusters(segs) -> tuple[list[str], list[int]]:
     """The word's text clusters as the old detectors read them (pause signs out) and each one's first segment."""
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import _core
     if not segs:
         return [], []
-    cls = [c for c in (_core(c) for c in clusters(write(Word(list(segs))))) if c]
+    cls = letters(write(Word(list(segs))))
     starts, k = [], 0
     for g in seg_clusters(list(segs)):
         starts.append(k)
@@ -123,7 +124,6 @@ def act_dabt(ctx: Ctx, site: Site, v: str) -> list:
 # --- iltiqāʾ al-sākinayn ----------------------------------------------------------------------------------------------
 
 def find_iltiqa(ctx: Ctx) -> list[Site]:
-    from mushaf_data.usul import DAMMA, SUKUN, TANWIN
     nw = ctx.next_word
     if ctx.stop or not nw or not nw[0].wasl:
         return []
@@ -164,11 +164,53 @@ def act_iltiqa(ctx: Ctx, site: Site, v: str) -> list:
 
 # --- idghām kabīr -------------------------------------------------------------------------------------------------------
 
+# The table's parts (data/usul/idgham_kabir.yaml, read as it is) and the old engine's helpers, copied from mushaf_data.usul.
+
+def _kabir_table() -> dict:
+    return sources.usul_table("idgham_kabir")
+
+
+def _mutaq_table() -> dict:
+    """The table's mutaqāribayn: each letter, the letters it merges into, where, what it needs, the stops (wafi 59-65).
+    (mushaf_data.usul._mutaq_table)"""
+    return _kabir_table().get("mutaqaribayn") or {}
+
+
+def _mithlayn_rule(key: str) -> str | None:
+    """A rule of the like letters (`mithlayn`): taa_marbutah, hamzah. (mushaf_data.usul._mithlayn_rule)"""
+    return ((_kabir_table().get("mithlayn") or {}).get(key) or {}).get("rule")
+
+
+def _mithlayn_stops() -> set[str]:
+    """The stops of two like letters across two words (wafi 54-55). (mushaf_data.usul._mithlayn_stops)"""
+    return {x["id"] for x in (_kabir_table().get("mithlayn") or {}).get("stops") or []}
+
+
+def _silah_goes(cls: list[str]) -> bool:
+    """The word ends in a hāʾ with its ṣilah and the table drops a mudgham hāʾ's ṣilah (`silah`: wafi 53, budur 53): the
+    hāʾ is then the letter that merges. (mushaf_data.usul._silah_goes)"""
+    return len(cls) >= 2 and cls[-1][0] in (SMALL_WAW, SMALL_YEH) and cls[-2][0] == "\u0647" and \
+        (_kabir_table().get("silah") or {}).get("rule") == "dropped"
+
+
+def _pronoun_taa(cls: list[str]) -> bool:
+    """A final tāʾ (not a tāʾ marbūṭah) after a sākin consonant or a sākin yāʾ: the speaker's or the addressee's tāʾ,
+    which the idghām kabīr leaves (wafi 54-55, 60, 63; budur 335); after an alif, a dagger alif or a wāw not (wafi 63).
+    Telling it from a noun's tāʾ this way is the engine's, not the page's. (mushaf_data.usul._pronoun_taa)"""
+    if len(cls) < 2 or cls[-1][0] != "ت":
+        return False
+    prev = cls[-2]
+    return not set(prev[1:]) & {FATHA, DAMMA, KASRA} and DAGGER not in prev and prev[0] not in "اوى"
+
+
+def _iqlab_tanwin(c: str) -> bool:
+    """A tanwīn written for its iqlāb: the vowel and a small mīm. (mushaf_data.usul._iqlab_tanwin)"""
+    return bool(set(c[1:]) & {FATHA, DAMMA, KASRA}) and bool(set(c[1:]) & {"\u06e2", "\u06ed"})
+
+
 def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | None:
     """mushaf_data.usul._mutaqarib with the place lookup replaced by `listed` (both words tagged kabir_listed)."""
     import re
-    from mushaf_data.usul import DAGGER, DAMMA, FATHA, KASRA, SHADDA, TANWIN, _iqlab_tanwin, _mutaq_table, _plain, \
-        _pronoun_taa
     tab = _mutaq_table()
     last, first = cls[-1], ncl[0]
     if not tab or not set(last[1:]) & {FATHA, DAMMA, KASRA} or not set(first[1:]) & {FATHA, DAMMA, KASRA}:
@@ -181,7 +223,7 @@ def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | No
     sakin_before = not prev or not set(prev[1:]) & {FATHA, DAMMA, KASRA} or DAGGER in prev
     if "taa_mukhatab" in stops and _pronoun_taa(cls) and not listed:
         return None
-    word = re.sub("^[وف]", "", _plain(w))
+    word = re.sub("^[وف]", "", plain(w))
     for row in tab["letters"]:
         if row["first"] != l1 or l2 not in row["into"]:
             continue
@@ -199,8 +241,6 @@ def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | No
 
 def find_kabir(ctx: Ctx) -> list[Site]:
     """mushaf_data.usul._find_idgham_kabir over the written clusters."""
-    from mushaf_data.usul import DAMMA, FATHA, KASRA, SHADDA, TANWIN, _iqlab_tanwin, _mithlayn_rule, _mithlayn_stops, \
-        _pronoun_taa, _silah_goes
     nw = ctx.next_word
     if ctx.stop or not nw:
         return []
@@ -245,7 +285,6 @@ def act_kabir(ctx: Ctx, site: Site, v: str) -> list:
 
 def _word_pair(listed: bool, cls: list[str]) -> int | None:
     """mushaf_data.usul._word_pair with the place lookup replaced by `listed` (the word tagged kabir_listed)."""
-    from mushaf_data.usul import DAGGER, DAMMA, FATHA, KASRA, SHADDA, _mutaq_table
     rows = _mutaq_table().get("in_word") or []
     for k in range(1, len(cls) - 1):
         a, b = cls[k], cls[k + 1]

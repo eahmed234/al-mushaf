@@ -7,7 +7,7 @@ writer, against the spine and against `Mushaf.read()`.
     python3 tools/model_parity.py                  # all three parts, 114 sūrahs, twenty ruwāt (a few minutes on 10 cores)
     python3 tools/model_parity.py --quick          # sūrahs 1-2 and 18
     python3 tools/model_parity.py --surah 2-5 --rawi warsh,hafs --show 20
-    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations
+    python3 tools/model_parity.py --part hafs      # one part: hafs, default, wujuh, waqf, oracle, statements, relations, tags
     python3 tools/model_parity.py --params adapter # the rules' parameters from the old tables through the adapter
 
 Parts:
@@ -36,6 +36,9 @@ Parts:
            the tables (listed entries, place_wujuh, the yāʾ places, the lemmas) with every key of its table, and every
            key away from any place (the kubrā edition too); and the choice key against the old engine's (Mushaf._key).
            Not in the default --part list.
+  tags     the base words' tags without the old engine (mushaf_model/base.py, patterns.py, base_tags.lexicon) against the
+           code of 123851c that called the old engine's detectors and lists (tools/model_tags_oracle.py): every spine word
+           and every text a farsh variant hands base.make; segments and tags equal, or listed. Not in the default list.
 
 The new words are written with the spine's sign set (mushaf_model/signs.py). A comparison is `equal`, `order` (the
 same segments, the old text's marks in another order: a farsh text typed unsorted, which its variant normalised),
@@ -1344,6 +1347,32 @@ def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30
     return nbad
 
 
+def _tags_chunk(slots: list[str]) -> list[tuple[str, str, str]]:
+    import model_tags_oracle as O
+    from mushaf_data.spine import words
+    W = words()
+    return O.differences([(s, W[s]) for s in slots])
+
+
+def part_tags(suras: list[int], jobs=None, show: int = 30) -> int:
+    """`--part tags`: the run-time tags against the oracle, every spine word of the sūrahs and every farsh text."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import model_tags_oracle as O
+    from mushaf_data.spine import words
+    keep = set(suras)
+    slots = [s for s in words() if int(s.split(":")[0]) in keep]
+    farsh = [(s, t) for s, t in O.farsh_inputs() if not s[0].isdigit() or int(s.split(":")[0]) in keep]
+    chunks = [slots[k:k + 2000] for k in range(0, len(slots), 2000)]
+    with ProcessPoolExecutor(jobs) as ex:
+        bad = [d for r in ex.map(_tags_chunk, chunks) for d in r]
+    bad_f = O.differences(farsh)
+    print(f"\nTags without the old engine against the code of 123851c (tools/model_tags_oracle.py): spine words "
+          f"{len(slots)} compared, {len(bad)} differ; farsh texts {len(farsh)} compared, {len(bad_f)} differ")
+    for slot, w, d in (bad + bad_f)[:show]:
+        print(f"  DIFFER {slot} {w}  {d}")
+    return len(bad) + len(bad_f)
+
+
 def _range(s: str) -> list[int]:
     out = []
     for part in s.split(","):
@@ -1456,6 +1485,8 @@ def main(argv=None) -> int:
         bad += part_statements(ruwat, suras, a.jobs, a.show)
     if "relations" in parts:
         bad += part_relations(ruwat, suras, a.jobs, a.show)
+    if "tags" in parts:
+        bad += part_tags(suras, a.jobs, a.show)
     if "oracle" in parts:
         print("\nThe old waqf.forms as oracle (every word with a hamzah after its first letter, and, against forms_initial, "
               "every word opening with one after the sākin of the word before; a word counts under each reason it has):")

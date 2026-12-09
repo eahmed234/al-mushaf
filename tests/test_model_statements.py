@@ -295,7 +295,7 @@ class Tags(unittest.TestCase):
         self.assertTrue(any(t.startswith("ras_ay:") for t in _all()))
 
     def test_base_reads_no_place_function(self):
-        """base.py no longer calls the old engine's place functions (they are the build's, base_tags.generate)."""
+        """base.py no longer calls the old engine's place functions (they are the build's, statements_build.tag_places)."""
         src = (ROOT / "mushaf_model" / "base.py").read_text(encoding="utf-8")
         code = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", src)
         code = re.sub(r"TAGS = \{[\s\S]*?\n\}\n", "", code)

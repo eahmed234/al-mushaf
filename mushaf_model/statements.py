@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "statements"
-META = ("keys.yaml", "lemmas.yaml", "tags.yaml")
+META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml")   # the files that hold no statements
 RANK = {"place": 3, "lemma": 2, "tag": 1}
 
 

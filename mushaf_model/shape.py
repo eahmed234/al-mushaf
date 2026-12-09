@@ -14,23 +14,45 @@ nūn meeting a rāʾ).
                 stop, takes its fatḥah off.
 
 The rules read the word's written clusters with the old engine's own helpers (mushaf_data.usul `_plural_ha`,
-`_yaqub_ha`), as idgham.py does; the places are tags (base.TAGS).
+`_yaqub_ha`, copied below unchanged), as idgham.py does; the places are tags (base.TAGS).
 """
 from __future__ import annotations
 
 from .idgham import _clusters, _listed
 from .rules import Ctx, Rule, Site
 from .segments import Seg
+from .text import DAMMA, FATHA, KASRA, SHADDA, SUKUN, VOWELS
 
 
 def _vowelled(c: str) -> bool:
-    from mushaf_data.usul import DAMMA, FATHA, KASRA
     return bool(set(c[1:]) & {FATHA, DAMMA, KASRA})
+
+
+def _plural_ha(cls: list[str]) -> int:
+    """The index of the plural pronoun's hāʾ (the one before the final mīm). (mushaf_data.usul._plural_ha)"""
+    return max(k for k, c in enumerate(cls[:-1]) if c[0] == "\u0647" and cls[k + 1][0] == "\u0645")
+
+
+def _yaqub_ha(cls: list[str]) -> int | None:
+    """The index of the hāʾ in a word that ends with the plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا) pronoun right
+    after a sākin yāʾ, else None (idah 55: not the singular, not after another letter or a moving yāʾ); the mīm sākin, or
+    bare where Ḥafṣ's text writes no sukūn on it before a bāʾ or a mīm. (mushaf_data.usul._yaqub_ha)"""
+    n = len(cls)
+    for k in (n - 2, n - 3):
+        if k < 1 or cls[k][0] != "\u0647" or KASRA not in cls[k]:
+            continue
+        rest = cls[k + 1:]
+        plural = len(rest) == 1 and rest[0][0] == "\u0645" and (SUKUN in rest[0] or not set(rest[0][1:]) & VOWELS)
+        fem = len(rest) == 1 and rest[0][0] == "\u0646" and SHADDA in rest[0]
+        dual = len(rest) == 2 and rest[0][0] == "\u0645" and FATHA in rest[0] and rest[1][0] == "\u0627"
+        y = cls[k - 1]
+        if (plural or fem or dual) and y[0] == "\u064a" and not set(y[1:]) & {FATHA, DAMMA, KASRA, SHADDA}:
+            return k
+    return None
 
 
 def find_ha_jam(ctx: Ctx) -> list[Site]:
     """mushaf_data.usul._find_ha_mim_jam, _find_ha_jam_yaqub and the ha_jam_dropped places, over the clusters."""
-    from mushaf_data.usul import DAMMA, KASRA, SUKUN, VOWELS, _plural_ha, _yaqub_ha
     w = ctx.word
     cls, st = _clusters(w)
     if not cls:

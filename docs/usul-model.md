@@ -922,3 +922,95 @@ compared, 13 skipped, 0 differ (fault 1,393: farsh_madd 36, farsh_silah 4 new), 
 dropped lemma slots' ibdal_sakin keys; choice keys 1,723,227), relations (60,349 enumerated, 35,079 drawn): 0 differ.
 
 Tests: 922 OK (70 modules); `python3 -m checks.api --quick` clean.
+
+### Before the swap, part 2, done 2026-12-08
+
+The run-time model imports nothing of `mushaf_data` now: base.py, base_tags.py, decode.py, segments.py, write.py, signs.py,
+variants.py, rules.py, shape.py, hamz.py, idgham.py, imala.py, waqf.py, statements.py, relations.py and the three new
+modules below. What still imports the old engine is the oracle and the build: `statements_build.py`, `relations_build.py`,
+`adapter.py`, `tools/model_parity.py`, `tools/model_tags_oracle.py` and the tests. Nothing frozen was edited.
+
+**The inventory** (the names the run-time modules imported at 123851c, by kind; about 45 import lines):
+
+- (i) **helpers and constants**, 17: `text.clusters`, `usul._plain`, `_core`, the ten mark constants (MADDAH … HAMZA_ABOVE),
+  `farsh_features.group_key`, `ruwat.RUWAT`, `usul._iqlab_tanwin`, `_plural_ha`. Copied unchanged: the marks and helpers
+  into `mushaf_model/text.py` (with `normalize`, `fold`, `skel`, which the loaders and patterns need), `group_key` into
+  variants.py, `RUWAT` into sources.py, `_iqlab_tanwin` into idgham.py, `_plural_ha` into shape.py.
+- (ii) **loaders**, 6: `spine.words`, `spine.passage`, `api.text_index`, and the idghām table's readers `usul._mutaq_table`,
+  `_mithlayn_rule`, `_mithlayn_stops`. `mushaf_model/sources.py` reads the same files itself (`sources/spine/hafs.jsonl`,
+  `data/farsh_text/*.yaml`, `data/usul/<table>.yaml`); the table readers are idgham.py's over `sources.usul_table`. And
+  `base_tags.generate` (5 imports: the place functions, `cases.VERB_YAHYA`, `ras_ay`, `counts.COUNTS`, the spine), build
+  code in a run-time module, moved to `statements_build.tag_places`.
+- (iii) **lexical lists**, 6: `usul.ROOT_HA`, `HA_YAA`, `FAWATIH_LETTERS`, `WORD_IMALA`, `cases.FAALA` (inside `faala`) and
+  `occurrences.NEVER_MUMAL_PLAIN` (inside `imala_excluded`). Now data: `data/statements/lexicon.yaml`, written by the
+  statements build from the old objects (a pattern is the old regular expression's text; nothing added), read through
+  `base_tags.lexicon`; `--check` and the stale test cover it. imala_excluded's one place in code (زكى only at 24:21) is
+  the list's `only_at`, taken from the old function's output over the spine, so no tag code names a place.
+- (iv) **detectors**, 21: `usul._inner_munfasil`, `_fa_hamzah_after_damm`, `cases.case_for` (ibdal_sakin: `sakin_hamzah`,
+  `LAM_TAIL`), the next-word half of `_iltiqa` (with `_iltiqa_arid`'s table read), `_sakin_stems`, `_hafs_small_zaida`,
+  the seven imālah finders (`_find_imala_adra`, `_fawatih_ra`, `_ra`, `_nas`, `_kafirin`, `_ya` with
+  `_dagger_faala_pronoun` and `_ya_before_pronoun`, `_word_lists`), `_raa_ya`, `_imala`, `cases.faala`, `cases.stem`,
+  `occurrences.imala_excluded`, and the rules' `_yaqub_ha`, `_pronoun_taa`, `_silah_goes`. Restated in
+  `mushaf_model/patterns.py` (the tags'; idgham.py and shape.py keep their rules' own), each a copy of the old function
+  over the word's written clusters, its source named in its docstring, with the citations and none of the quotations.
+
+What became data and what was restated: the six named lists became data; every detector was restated, none became places.
+The finders that match a handful of words (أدرى, the two openings with الر, الناس, the kāf of الكافرين, الحوايا, رأى and
+رءا, the الجوار / تمار exclusion) are lexical facts in disguise, but each also reads marks (the genitive kasrah, the
+dagger on the kāf, the spelling of رأى) and must work on a farsh text at any slot, which a list of spine places would
+not: they stay patterns with their words in the code, as the old ones are, and are listed here. They were restated over
+the written clusters, not over segments: the segments are decoded from the same text, and a rewrite over segments would
+change the code with nothing to gain in this step; that can come with the corrections.
+
+`base.KIND` says where each of the 41 tags comes from now: (a) 23 (10 of them a pattern of patterns.py), (b) 14 as before,
+(c) 4 a word list of lexicon.yaml with its pattern (pronoun_ha, ha_yaa, never_mumal, faala; imala:<class>, an (a), reads
+two lists too). None calls the old engine; the 13 that did are marked «was c».
+
+**The proof.**
+
+- `python3 tools/model_parity.py --part tags` (about 30 s): every spine word's base word, segments and tags, against the
+  code of 123851c kept as `tools/model_tags_oracle.py` (base.py's `make` then, its imports absolute, every detector the old
+  engine's): 77,430 compared, 0 differ; and every text the farsh variants hand `base.make` (each group's text as
+  `variants.make` and `variants.lexical` build it): 5,702 compared, 0 differ. `tests/test_model_text.py` runs the same over
+  the whole spine (eight tests, a slice each) and the farsh texts.
+- Broken inputs it catches (`BrokenDetectors`): each moved detector broken in turn (root_ha, ha_yaa, inner_munfasil,
+  hafs_small_zaida, fa_hamzah_after_damm, ibdal_sakin_case, wasl_damm, iltiqa_arid, sakin_stems, raa_ya, fawatih_letters,
+  imala_mark, stem, faala, never_mumal, word_imala, and each of the twelve classes the finders give dropped), each changes
+  the base word of words that carry its tag and the comparison sees it. The copies themselves are held to their
+  originals over the whole spine (`Copies`: clusters, normalize, plain, fold, skel, the loaders, every usul table,
+  group_key, the idghām and shape helpers, the spine-wide lists, the lexicon against the old objects), each with a
+  broken copy caught; a module with an import of `mushaf_data` in its code is caught (`Imports`), and so is a place in
+  the tags' code.
+- **Without the old engine** (`WithoutTheOldEngine`, `tests/model_no_old_engine.py`): a fresh interpreter puts a finder on
+  `sys.meta_path` that refuses `mushaf_data`, imports all 18 run-time modules and reads Warsh 2:1-7, al-Sūsī 1 and
+  Khallād 2:1-7 end to end: base words or the rāwī's variant, the rules with the statements' first values, the writer
+  with the spine's signs, the relation's verdict. Its text is the old engine's `Mushaf.read` word for word (or the same
+  segments with the marks in another order, the parity's `order`); the default selection is refused by no row, and a
+  tuple warsh_badal_lin does not allow is refused by it. No module of `mushaf_data` is loaded there.
+- **Full parity** (all parts with tags; output in `build/blockers2/`): Ḥafṣ 77,430 of 77,430; default 1,548,573 compared, 13
+  skipped, 0 differ, 1,393 faults; sample 71,587, 0 differ; waqf 730, 0 differ; oracle 0 differ; statements 2,005,054 sites,
+  0 differ (choice keys 1,723,227); relations 60,349 enumerated, 35,079 drawn, 0 differ; tags 77,430 + 5,702, 0 differ;
+  exit 0. `python3 -m checks.api --quick`: unchanged (3,474 of 3,481, 7 explained, open 0).
+- Performance: the whole spine's base words build in 8.5 s (10.4 s before; the warm step reads the spine a second time,
+  1.1 s, for the new loader); `python3 tools/test.py -k test_model` takes 89.9 s (77.9 s before): the
+  new module test_model_text (319 tests, 25 new; about 45 s of CPU in five shards) is the difference.
+
+Tests: 947 OK (71 modules)..
+
+Behaviour kept though known wrong or unproved (the old code's own notes: usul debt, or "the engine's, not the page's"),
+for correction later with their pages:
+
+- the sākin hamzah's fāʾ / ʿayn / lām (`sakin_hamzah`) told by stripping prefixes by their letters and vowels, not by
+  the word's root;
+- `_pronoun_taa`: the speaker's or addressee's tāʾ told from a noun's by the letter before it;
+- `faala`: a skeleton suffix match with at most three prefix letters of وفبلكي, and أَوۡلَىٰ excluded by its spelling;
+- the five never-tilted words by their letters, زكى by its āyah;
+- `imala_ra`'s exclusions (الجوار, تمار, a sākin root letter after the rāʾ, a root letter with a tanwīn) and `imala_nas`
+  (the word itself in the genitive), each a usul-debt note;
+- `sakin_stems`: a final kasrah is the iltiqāʾ's only if Ḥafṣ writes the same word sākin elsewhere (a word only a farsh
+  text has is not found);
+- `ROOT_HA`: a closed list of words.
+
+Left: nothing of the old engine on the run-time path. `tools/model_tags_oracle.py`, `adapter.py` and the generators go
+with the old engine at step 6; the generated `lexicon.yaml` and `tags.yaml` then need their lists kept as data by hand
+(or by a generator that reads the tables only).

@@ -27,6 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 
+from . import sources
 from .decode import Undecodable, decode
 from .segments import Word, check_word
 from .signs import bare, has_sign
@@ -48,7 +49,7 @@ def codepoints(text: str) -> list[str]:
 @dataclass(frozen=True)
 class Variant:
     slot: str
-    key: str                 # the group's key (mushaf_data.farsh_features.group_key): its text, and its feature
+    key: str                 # the group's key (`group_key`): its text, and its feature
     readers: frozenset
     khulf: frozenset
     base: bool               # the group that holds Ḥafṣ
@@ -150,8 +151,7 @@ def lexical(slot: str, text: str) -> Word:
 def check(v: Variant) -> None:
     """Raise ValueError on a variant no load could give: an unknown rāwī, a boundary sign, a kept order, an impossible
     segment."""
-    from mushaf_data.ruwat import RUWAT
-    bad = sorted(set(v.readers) - set(RUWAT))
+    bad = sorted(set(v.readers) - set(sources.RUWAT))
     if bad:
         raise VariantError("unknown_rawi", v.slot, v.text, f"unknown rāwī {bad}", v.readers)
     if not v.khulf <= v.readers:
@@ -163,9 +163,15 @@ def check(v: Variant) -> None:
     check_word(v.word)
 
 
+def group_key(g: dict) -> str:
+    """The text, and the feature where there is one (`text +name@at`): what tells one group's reading from another's, the
+    key of the API's farsh choice. (mushaf_data.farsh_features.group_key)"""
+    f = g.get("feature")
+    return g["text"] if not f else f"{g['text']} +{f['name']}@{f['at']}"
+
+
 def from_group(slot: str, g: dict) -> Variant:
     """One data/farsh_text group as a Variant. Raises VariantError."""
-    from mushaf_data.farsh_features import group_key
     text = g.get("text")
     if not text:
         raise VariantError("undecodable", slot, "", "a group with no text")
@@ -182,10 +188,9 @@ def from_group(slot: str, g: dict) -> Variant:
 
 @lru_cache(maxsize=1)
 def _load() -> tuple[dict, list]:
-    from mushaf_data.api import text_index
     out: dict[str, list[Variant]] = {}
     probs: list[Problem] = []
-    for slot, e in text_index().items():
+    for slot, e in sources.farsh_texts().items():
         vs = []
         for g in e.get("groups") or []:
             try:
@@ -223,7 +228,6 @@ def problems() -> list[Problem]:
 
 def lookup(slot: str, group: dict) -> Variant | None:
     """The Variant of a data/farsh_text group (None: the group is a Problem)."""
-    from mushaf_data.farsh_features import group_key
     k = group_key(group)
     return next((v for v in variants().get(slot, []) if v.key == k), None)
 

@@ -35,7 +35,7 @@ frozen file differs from the base revision.
 | `layout/numbering.yaml` | Each rāwī's āyah numbering count and overrides | hand-maintained; `python3 -m render.numbering check` proves it | renderer (`render/numbering.py`) | no |
 | `layout/signs.json` | Ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | renderer (`render/marks.py`) | no |
 | `layout/ruku_indopak13.json` | Rukūʿ places of a 13-line Indo-Pak print | `python3 -m render.ruku build` | renderer (`render/ruku.py`, `ruku_marks.py`) | no |
-| `statements/*.yaml` | The new model's statements layer (docs/usul-model.md §5.4): each rāwī's values per rule key and selector, the keys, the lemmas, the place tags | generated: `python3 -m mushaf_model.statements_build` from `usul/`, `place_wujuh.yaml` and the engine's constants; never edited | `mushaf_model/statements.py`, `mushaf_model/base.py` (`tags.yaml`), `tools/model_parity.py` | no |
+| `statements/*.yaml` | The new model's statements layer (docs/usul-model.md §5.4): each rāwī's values per rule key and selector, the keys, the lemmas, the place tags, the word lists of the tags' patterns | generated: `python3 -m mushaf_model.statements_build` from `usul/`, `place_wujuh.yaml` and the engine's constants; never edited | `mushaf_model/statements.py`, `mushaf_model/base.py` (`tags.yaml`), `mushaf_model/patterns.py` (`lexicon.yaml`), `tools/model_parity.py` | no |
 | `relations/*.yaml` | The new model's relation layer (docs/usul-model.md §5.5): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, budur 65), the empty sources scaffold | generated: `python3 -m mushaf_model.relations_build` from `constraints.yaml` and the old engine's `tied`; never edited | `mushaf_model/relations.py`, `tools/model_parity.py` | no |
 
 ### Which files make a reading
@@ -689,7 +689,8 @@ The statements layer of the new model (docs/usul-model.md §5.4, §8 step 3). Wr
 mushaf_model.statements_build` from today's tables, never by hand: a test fails when a file differs from what the tables
 give now (`--check`). Read by the resolver, `mushaf_model/statements.py`, which imports nothing of `mushaf_data`. A
 statement holds no description, quote or note of its row: only its id, rule, selector, values, cite and the row it came
-from. Arabic appears only as a selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each.
+from. Arabic appears only as a selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, and in
+`lexicon.yaml`'s word lists (Qurʾānic words and the old engine's patterns over them, copied from its code).
 
 `<table>.yaml` (one per `usul/` table some key reads), `place_wujuh.yaml`, `engine.yaml`: a list of statements.
 
@@ -730,6 +731,7 @@ statement and lists each split in its report.
 | `keys.yaml` | key → `table` and `case` (the case statement it reads), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any) |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it: `statements_build.unanchored_slots`) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
+| `lexicon.yaml` | name → a word list the old engine kept in its code, read by the tags' patterns (`mushaf_model/patterns.py` through `base_tags.lexicon`; `base.KIND` c). Each has `from` (the old object, `mushaf_data.usul.ROOT_HA`), `cite` (book and page), and its list: `pattern` (the old regular expression's text: `root_ha`, `ha_yaa`), `words` (`faala`, `never_mumal`, with `only_at`: skeleton → the āyāt where the word counts, from the old function's output over the spine), `openings` (opening → [category, letter index]: `fawatih_letters`) or `entries` ([{category, pattern}]: `word_imala`) |
 
 ## `relations/` (generated)
 

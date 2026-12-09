@@ -74,9 +74,8 @@ def has_sign(word) -> bool:
 
 @lru_cache(maxsize=1)
 def _spine() -> SignSet:
-    from mushaf_data.spine import words
-
     from .decode import decode
+    from .sources import words
     out = {}
     for slot, w in words().items():
         s = of(decode(w))

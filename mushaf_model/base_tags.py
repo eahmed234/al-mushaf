@@ -2,8 +2,11 @@
 once by the statements build (mushaf_model/statements_build.py) as data/statements/tags.yaml, tag → spine slots, and
 read here by base.py instead of the old engine's place functions.
 
-    generate()     tag → slots, from today's tables (the old engine's place functions; the build's only use of them)
-    places(tag)    the slots of a tag, from data/statements/tags.yaml (no old-engine import)
+    places(tag)    the slots of a tag, from data/statements/tags.yaml
+    lexicon(name)  a word list of the old engine's code, from data/statements/lexicon.yaml (patterns.py reads it)
+
+Both files are written by the statements build (statements_build.tag_places, statements_build.lexicon: the build's only
+use of the old engine's place functions and lists); this module imports nothing of the old engine.
 
 The tags (each the place function it is generated from, and the table behind it):
 
@@ -24,6 +27,15 @@ The tags (each the place function it is generated from, and the table behind it)
 
 A slot list is the place function's result as it is (its filters included); the test that the generated files are
 current (tests/test_model_statements.py) is what keeps this file and the functions the same.
+
+The word lists (lexicon.yaml; docs/usul-model.md, "Before the swap, part 2"), each copied from the old engine as it is:
+
+  root_ha          usul.ROOT_HA              a hāʾ of the root, not the pronoun (wafi 68): a pattern of words
+  ha_yaa           usul.HA_YAA               عليهم، إليهم، لديهم (wafi 51): a pattern of words
+  faala            cases.FAALA               the fuʿlā / faʿlā / fiʿlā words (wafi 150)
+  never_mumal      occurrences.NEVER_MUMAL_PLAIN  the five words never tilted, by their letters (wafi 142-143)
+  fawatih_letters  usul.FAWATIH_LETTERS      the openings' letters whose name's alif is tilted (wafi 284-285; idah 141, 144)
+  word_imala       usul.WORD_IMALA           the word-list imālah categories and their patterns (wafi 150-151, 153-154, 230)
 """
 from __future__ import annotations
 
@@ -32,32 +44,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TAGS_FILE = ROOT / "data" / "statements" / "tags.yaml"
+LEXICON_FILE = ROOT / "data" / "statements" / "lexicon.yaml"
 
 PLACE_TAGS = ("silah_listed", "ya_idafa", "badal_listed", "hamz_mufrad_listed", "hamzatayn_listed", "naql_listed",
               "hadhf_listed", "kabir_listed", "saghir_listed", "ha_dropped", "ya_zaida", "imala_listed", "verb_yahya")
-
-
-def generate() -> dict[str, list[str]]:
-    """tag → slots in the spine's order, from the old engine's place functions over today's tables."""
-    from mushaf_data import usul_tables as T
-    from mushaf_data.cases import VERB_YAHYA, ras_ay
-    from mushaf_data.counts import COUNTS
-    from mushaf_data.spine import words
-    from mushaf_data.usul import _mutaq_places
-    fns = {"silah_listed": T._silah_listed_places, "ya_idafa": lambda: T._ya_places().keys(),
-           "badal_listed": T._badal_listed_places, "hamz_mufrad_listed": T._hamz_mufrad_places,
-           "hamzatayn_listed": T._hamzatayn_listed_places, "naql_listed": T._naql_listed_places,
-           "hadhf_listed": T._hadhf_damm_places, "kabir_listed": _mutaq_places,
-           "saghir_listed": T._saghir_word_places, "ha_dropped": T._ha_dropped_places,
-           "ya_zaida": T._ya_zaida_places, "imala_listed": T._imala_listed_places, "verb_yahya": lambda: VERB_YAHYA}
-    order = list(words())
-    out = {}
-    for tag in PLACE_TAGS:
-        got = set(fns[tag]())
-        out[tag] = [s for s in order if s in got] + sorted(got - set(order))
-    for c in COUNTS:
-        out[f"ras_ay:{c}"] = [s for s in order if ras_ay(s, c)]
-    return out
 
 
 @lru_cache(maxsize=1)
@@ -75,3 +65,15 @@ def places(tag: str) -> frozenset:
 
 def ras_ay_tags() -> list[str]:
     return [t for t in _all() if t.startswith("ras_ay:")]
+
+
+@lru_cache(maxsize=1)
+def _lexicon() -> dict:
+    import yaml
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    return yaml.load(LEXICON_FILE.read_text(encoding="utf-8"), Loader=loader) or {}
+
+
+def lexicon(name: str) -> dict:
+    """One word list of data/statements/lexicon.yaml (its `from`, `cite` and its words or pattern); KeyError if absent."""
+    return _lexicon()[name]

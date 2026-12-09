@@ -20,32 +20,36 @@ plus his values gives the spine back.
 A tag is a fact about a letter, never about a rāwī (`TAGS` says where each comes from; `KIND` sorts them, §8 step 3).
 Where the old engine knows a fact only from a listed place or a table, the places are read from
 data/statements/tags.yaml (mushaf_model/base_tags.py; generated from the tables by the statements build); where it
-knows it from a pattern in its code, the pattern is reused as it is (mushaf_data.usul). Nothing here is typed from
-memory.
+knows it from a pattern in its code, the pattern is restated in mushaf_model/patterns.py, unchanged, and the word lists
+it reads are data/statements/lexicon.yaml (generated from the old engine's lists). This module imports nothing of the
+old engine (docs/usul-model.md, "Before the swap, part 2"). Nothing here is typed from memory.
 """
 from __future__ import annotations
 
 import re
 from functools import lru_cache
 
+from . import patterns as P
+from . import sources
 from .base_tags import places, ras_ay_tags
 from .decode import decode
 from .segments import Seg, Word
+from .text import HAMZA_ABOVE, MADDAH, TANWIN, letters, plain
 from .write import clusters as seg_clusters
 
 # tag → where it comes from
 TAGS = {
     "pronoun_ha": "a word-final hāʾ the spine writes a ṣilah letter after; a word-final hāʾ with a vowel (no tanwīn) that "
-                  "is not a root hāʾ (mushaf_data.usul.ROOT_HA, the old engine's list of root hāʾ words); and the hāʾ of "
+                  "is not a root hāʾ (lexicon root_ha, the old engine's list of root hāʾ words); and the hāʾ of "
                   "every silah_ha listed place (usul_tables._silah_listed_places)",
     "silah_listed": "the pronoun hāʾ of a silah_ha listed place (يؤده، فألقه، أرجه …; usul_tables._silah_listed_places from "
                     "data/usul/silah_ha.yaml)",
     "mim_jam": "a word-final mīm of the plural pronoun: sākin, after a kāf or tāʾ with ḍammah or a hāʾ with ḍammah or "
-               "kasrah, not the verb حكم (the old engine's detector, mushaf_data.usul._find_silah_mim)",
+               "kasrah, not the verb حكم (the old engine's detector mushaf_data.usul._find_silah_mim, on segments)",
     "ya_idafa": "the yāʾ of a yāʾ al-iḍāfah listed place (usul_tables._ya_places from data/usul/ya_idafa.yaml)",
     "ya_absent": "a yāʾ al-iḍāfah Ḥafṣ drops (his word ends in its kasrah): the yāʾ is added neutral (the same list)",
     "inner_munfasil": "the small alif of the vocative yāʾ or the hāʾ of tanbīh, joined in writing to a hamzah "
-                      "(mushaf_data.usul._inner_munfasil): a madd across a word boundary inside one written word",
+                      "(patterns.inner_munfasil): a madd across a word boundary inside one written word",
     "article": "a hamzat al-waṣl followed by a lām (ٱل…): the yāʾ al-iḍāfah's case «before hamzat waṣl with lām al-taʿrīf» "
                "reads it from the next word's first segment",
     "badal_listed": "a badal the old engine finds only from the badal table's listed entries (الآن، آلآن after the naql; "
@@ -54,10 +58,10 @@ TAGS = {
                   "sakt_huruf words: an āyah's first word with no vowel); the madd of the letter's name",
     # the hamz stratum (rules in hamz.py)
     "fawatih": "every letter of a sūrah's opening letters (the same words as madd_harfi: the sakt of the letters)",
-    "hamz_ayn": "the word's first sākin hamzah (not the first letter) is its ʿayn (mushaf_data.cases.case_for, the "
+    "hamz_ayn": "the word's first sākin hamzah (not the first letter) is its ʿayn (patterns.ibdal_sakin_case, the "
                 "ibdal_sakin table's case 1: بِئۡسَ)",
     "hamz_lam": "the word's first sākin hamzah is its lām (case_for, the table's case 2: جِئۡتَ); neither tag: its fāʾ, case 0",
-    "fa_damm": "a maftūḥah hamzah on a wāw that is the word's fāʾ after a ḍammah (mushaf_data.usul._fa_hamzah_after_damm: "
+    "fa_damm": "a maftūḥah hamzah on a wāw that is the word's fāʾ after a ḍammah (patterns.fa_hamzah_after_damm: "
                "يُؤَاخِذُ; hamz_mufrad's case 0)",
     "wasl_istifham": "the article's hamzat al-waṣl after the istifhām's hamzah, written as the alif with the madd sign "
                      "(ءَآلذَّكَرَيۡنِ; the old detector's pattern, mushaf_data.usul._find_hamzatayn_wasl): the alif",
@@ -74,19 +78,21 @@ TAGS = {
     "saghir_listed": "the first letter of a named word of the idghām ṣaghīr inside one word "
                      "(usul_tables._saghir_word_places: لبثت، أخذتم …, and the openings يس، ن)",
     "wasl_damm": "a hamzat waṣl whose third letter has a lāzim ḍamm, so that a sākin before it meets it (the next-word "
-                 "half of mushaf_data.usul._iltiqa: not the article, not an ʿāriḍ ḍamm, not the table's ʿāriḍ words)",
-    "sakin_stem": "a word's last letter that ends the word sākin elsewhere in the spine (mushaf_data.usul._sakin_stems): "
+                 "half of the old _iltiqa, patterns.wasl_damm: not the article, not an ʿāriḍ ḍamm, not the table's "
+                 "ʿāriḍ words)",
+    "sakin_stem": "a word's last letter that ends the word sākin elsewhere in the spine (patterns.sakin_stems): "
                   "its kasrah before a hamzat waṣl is the iltiqāʾ's",
     "iltiqa_aw": "the last letter of أو (the iltiqa_sakinayn table's own case)",
     "iltiqa_qul": "the last letter of قل (the iltiqa_sakinayn table's own case)",
     # the word-shape leftovers (rules in shape.py)
-    "ha_yaa": "the first letter of عليهم، إليهم، لديهم (mushaf_data.usul.HA_YAA, ha_mim_jam's case 0)",
+    "ha_yaa": "the first letter of عليهم، إليهم، لديهم (lexicon ha_yaa, ha_mim_jam's case 0)",
     "ha_dropped": "the first letter of a word at ha_mim_jam's listed places whose yāʾ the jazm dropped "
                   "(usul_tables._ha_dropped_places)",
     "ya_zaida": "the last letter of a word at the ya_zaida table's places (usul_tables._ya_zaida_places)",
-    "ya_zaida_hafs": "the same, where Ḥafṣ keeps the yāʾ written small (mushaf_data.usul._hafs_small_zaida: ءَاتَىٰنِۦَ)",
+    "ya_zaida_hafs": "the same, where Ḥafṣ keeps the yāʾ written small (patterns.hafs_small_zaida: ءَاتَىٰنِۦَ)",
     # the imālah stratum (rules in imala.py): on the letter that takes the imālah sign, the word's lexical class as the old
-    # engine's detectors find it in the word's own text (mushaf_data.usul._find_imala_*), and the facts its case needs
+    # engine's detectors find it in the word's own text (patterns.imala_finds: mushaf_data.usul._find_imala_*), and the
+    # facts its case needs
     "imala:<class>": "the letter whose fatḥah the imālah sign replaces (or the letter of a name in the openings), for one "
                      "class: the old detector's category (imala_ya, imala_ya_ra, imala_ra, imala_nas, imala_kafirin, "
                      "imala_adra, imala_fawatih_*, imala_jaa_shaa, imala_zad, imala_fiil, imala_duri_kisai, imala_tawrah), "
@@ -94,15 +100,16 @@ TAGS = {
                      "pronoun), imala_listed (a word of the imālah table's listed entries, usul_tables._imala_listed_places); "
                      "«:at» where the alif is inside the word (before a pronoun, the old occurrence's `at`); «:void» where the old "
                      "transform marks no letter (the tag is then on the word's first letter). The target "
-                     "letter is the one the old transform (mushaf_data.usul._imala and the other _apply_imala_*) marks",
+                     "letter is the one the old transform marks (patterns.imala_mark: mushaf_data.usul._imala, and "
+                     "the other _apply_imala_*)",
     "imala_stop:<class>": "the letter before a final ى after a tanwīn (هُدٗى): imālah at a stop only (mushaf_data.usul.detect)",
     "imala_hamza": "the hamzah of the verb رأى (its second letter taking imālah)",
-    "never_mumal": "the five words whose alif is never tilted (wafi 142-143; mushaf_data.occurrences.imala_excluded)",
-    "faala": "a word of the fuʿlā / faʿlā / fiʿlā list (wafi 150; mushaf_data.cases.faala): alif al-taʾnīth",
+    "never_mumal": "the five words whose alif is never tilted (wafi 142-143; lexicon never_mumal, patterns.never_mumal)",
+    "faala": "a word of the fuʿlā / faʿlā / fiʿlā list (wafi 150; lexicon faala, patterns.faala): alif al-taʾnīth",
     "verb_yahya": "the verb يحيى (mushaf_data.cases.VERB_YAHYA), dhawāt al-yāʾ and not the fuʿlā name",
     "ras_ay:<count>": "an āyah's last word in one of the eleven sūrahs (wafi 146) by that verse count (cases.ras_ay)",
     "ha_end": "a word whose letters end in ها (the feminine pronoun of the ruʾūs al-āy, wafi 148-149)",
-    "stem_ra": "the word's stem has a rāʾ before its last letter (cases.case_for: after a rāʾ, ذوات الراء)",
+    "stem_ra": "the word's stem has a rāʾ before its last letter (patterns.stem; cases.case_for: after a rāʾ, ذوات الراء)",
     "alif_end": "the word ends in an alif or ى (cases.case_for: the alif dropped before a sākin in waṣl, wafi 155-156)",
     "sura_end": "every letter of a sūrah's last word: the reading joins nothing across two sūrahs (the old engine's "
                 "default, the basmalah or the sakt; waṣl there is a wajh of some readers, wafi 47), so the munfaṣil's "
@@ -111,30 +118,39 @@ TAGS = {
 }
 
 
-# §8 step 3's inventory of TAGS (docs/usul-model.md, "Step 3: statements"): where each tag's fact comes from.
-#   a  the word's own segments or letters, or its place in the spine (computed here)
-#   b  a place list or a table: read from data/statements/tags.yaml (base_tags.py), generated by the statements build
-#   c  an old-engine detector or lexical list in mushaf_data, called as it is: what step 6 must still replace
+# §8 step 3's inventory of TAGS (docs/usul-model.md, "Step 3: statements"; "Before the swap, part 2"): where each tag's
+# fact comes from. None calls the old engine (the 13 tags that did until 2026-12-08 are marked «was c»).
+#   a  the word's own segments or letters, or its place in the spine: computed here, or by a pattern of patterns.py (an
+#      old-engine detector restated unchanged; the name in brackets is the original)
+#   b  a place list or a table: read from data/statements/tags.yaml (base_tags.places), generated by the statements build
+#   c  a word list of the old engine's code: read from data/statements/lexicon.yaml (base_tags.lexicon), generated by the
+#      statements build, with the pattern of patterns.py that reads it
 KIND = {
-    "pronoun_ha": "c: usul.ROOT_HA (and b: silah_listed's places; a: a written ṣilah letter)",
+    "pronoun_ha": "c: lexicon root_ha (was c: usul.ROOT_HA; and b: silah_listed's places; a: a written ṣilah letter)",
     "silah_listed": "b", "mim_jam": "a", "ya_idafa": "b", "ya_absent": "b (ya_idafa's places, the word's last vowel)",
-    "inner_munfasil": "c: usul._inner_munfasil", "article": "a", "badal_listed": "b", "madd_harfi": "a",
-    "fawatih": "a", "hamz_ayn": "c: cases.case_for", "hamz_lam": "c: cases.case_for",
-    "fa_damm": "c: usul._fa_hamzah_after_damm", "wasl_istifham": "a", "hamz_mufrad_listed": "b",
-    "hamzatayn_listed": "b", "naql_listed": "b", "hadhf_listed": "b", "before_basmalah": "a", "kabir_listed": "b",
-    "saghir_listed": "b", "wasl_damm": "c: usul._iltiqa", "sakin_stem": "c: usul._sakin_stems",
-    "iltiqa_aw": "a", "iltiqa_qul": "a", "ha_yaa": "c: usul.HA_YAA", "ha_dropped": "b", "ya_zaida": "b",
-    "ya_zaida_hafs": "a (usul._hafs_small_zaida reads the spine word's own small yāʾ)",
-    "imala:<class>": "c: usul._find_imala_*, _raa_ya, FAWATIH_LETTERS, _imala (b: the class imala_listed)",
-    "imala_stop:<class>": "a", "imala_hamza": "c: usul._raa_ya (the رأى class's hamzah)",
-    "never_mumal": "c: occurrences.imala_excluded", "faala": "c: cases.faala", "verb_yahya": "b",
-    "ras_ay:<count>": "b", "ha_end": "a", "stem_ra": "c: cases.stem", "alif_end": "a", "sura_end": "a", "taraa": "a",
+    "inner_munfasil": "a: patterns.inner_munfasil (was c: usul._inner_munfasil)", "article": "a", "badal_listed": "b",
+    "madd_harfi": "a", "fawatih": "a",
+    "hamz_ayn": "a: patterns.ibdal_sakin_case (was c: cases.case_for)",
+    "hamz_lam": "a: patterns.ibdal_sakin_case (was c: cases.case_for)",
+    "fa_damm": "a: patterns.fa_hamzah_after_damm (was c: usul._fa_hamzah_after_damm)", "wasl_istifham": "a",
+    "hamz_mufrad_listed": "b", "hamzatayn_listed": "b", "naql_listed": "b", "hadhf_listed": "b", "before_basmalah": "a",
+    "kabir_listed": "b", "saghir_listed": "b",
+    "wasl_damm": "a: patterns.wasl_damm, its ʿāriḍ words from data/usul/iltiqa_sakinayn.yaml (was c: usul._iltiqa)",
+    "sakin_stem": "a: patterns.sakin_stems, over the spine (was c: usul._sakin_stems)",
+    "iltiqa_aw": "a", "iltiqa_qul": "a", "ha_yaa": "c: lexicon ha_yaa (was c: usul.HA_YAA)", "ha_dropped": "b",
+    "ya_zaida": "b", "ya_zaida_hafs": "a: patterns.hafs_small_zaida, the spine word's own small yāʾ",
+    "imala:<class>": "a: patterns.imala_finds, raa_ya, imala_mark; c: lexicon word_imala, fawatih_letters (was c: "
+                     "usul._find_imala_*, _raa_ya, FAWATIH_LETTERS, _imala); b: the class imala_listed",
+    "imala_stop:<class>": "a", "imala_hamza": "a: patterns.raa_ya, the رأى class's hamzah (was c: usul._raa_ya)",
+    "never_mumal": "c: lexicon never_mumal, patterns.never_mumal (was c: occurrences.imala_excluded)",
+    "faala": "c: lexicon faala, patterns.faala (was c: cases.faala)", "verb_yahya": "b",
+    "ras_ay:<count>": "b", "ha_end": "a", "stem_ra": "a: patterns.stem (was c: cases.stem)", "alif_end": "a",
+    "sura_end": "a", "taraa": "a",
 }
 
 
 def _plain_text(w: str) -> str:
-    from mushaf_data.usul import _plain
-    return _plain(w)
+    return plain(w)
 
 
 def _tag(s: Seg, *names: str) -> Seg:
@@ -143,9 +159,8 @@ def _tag(s: Seg, *names: str) -> Seg:
 
 def _is_fawatih(slot: str, w: str) -> bool:
     """The old engine's sakt_huruf words (mushaf_data.usul._find_sakt_huruf): an āyah's first word with no vowel."""
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import DAGGER, SHADDA, SUKUN, VOWELS, _core
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    from .text import DAGGER, SHADDA, SUKUN, VOWELS
+    cls = letters(w)
     return slot.endswith(":1") and not any(set(c[1:]) & (VOWELS | {SUKUN, "ْ", SHADDA, DAGGER}) for c in cls)
 
 
@@ -153,14 +168,12 @@ def _inner_munfasil_seg(w: str, segs: list[Seg]) -> int | None:
     """The segment of the old engine's inner munfaṣil (its cluster index mapped to the small alif drawn in it). The old
     pattern also asks for the madd sign on the small alif, which is the madd rule's own mark: a text written without it
     (a farsh text: يا أبتَ) is read as if it had it, so the tag does not depend on the ḍabṭ being un-applied."""
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import MADDAH, _core, _inner_munfasil
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
-    k = _inner_munfasil(cls)
+    cls = letters(w)
+    k = P.inner_munfasil(cls)
     for at in (0, 1):
         if k is not None or at >= len(cls) or MADDAH in cls[at]:
             continue
-        k = _inner_munfasil(cls[:at] + [cls[at] + MADDAH] + cls[at + 1:])
+        k = P.inner_munfasil(cls[:at] + [cls[at] + MADDAH] + cls[at + 1:])
         k = k if k == at else None
     if k is None:
         return None
@@ -204,9 +217,7 @@ def _listed_hamz() -> dict[str, frozenset]:
 
 def _cluster_start(w: str, segs: list[Seg]) -> list[int]:
     """For each text cluster of `w` (pause signs out, as the old detectors read it), its first segment's index."""
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import _core
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    cls = letters(w)
     groups = seg_clusters(segs)
     if len(groups) != len(cls):
         raise AssertionError(f"{w!r}: {len(groups)} segment clusters, {len(cls)} text clusters")
@@ -219,20 +230,17 @@ def _cluster_start(w: str, segs: list[Seg]) -> list[int]:
 
 def _hamz_tags(slot: str, w: str, segs: list[Seg], fawatih: bool) -> None:
     """The hamz stratum's tags (TAGS), in place, from the word's text as the old engine's patterns read it."""
-    from mushaf_data.cases import case_for
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import MADDAH, _core, _fa_hamzah_after_damm
     if fawatih:
         for i, s in enumerate(segs):
             segs[i] = _tag(s, "fawatih")
     j = next((j for j in range(1, len(segs)) if segs[j].hamzah is not None and segs[j].sukun), None)
     if j is not None:
-        k = case_for("ibdal_sakin", w, -1)
+        k = P.ibdal_sakin_case(w)
         if k in (1, 2):
             segs[j] = _tag(segs[j], "hamz_ayn" if k == 1 else "hamz_lam")
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    cls = letters(w)
     start = None
-    k = _fa_hamzah_after_damm(cls)
+    k = P.fa_hamzah_after_damm(cls)
     if k is not None:
         start = _cluster_start(w, segs)
         segs[start[k]] = _tag(segs[start[k]], "fa_damm")
@@ -248,9 +256,8 @@ def _hamz_tags(slot: str, w: str, segs: list[Seg], fawatih: bool) -> None:
 def _idgham_places() -> tuple[frozenset, frozenset, frozenset, frozenset]:
     """The places of the idghām stratum's tags, and the spine words whose first letter's shaddah is the idghām of the
     nūn sākinah or tanwīn ending the spine word before (taken off here: the dabt rule writes it)."""
-    from mushaf_data.spine import words
     from .idgham import final_nun
-    W = words()
+    W = sources.words()
     order = list(W)
     last = {}
     for s in order:
@@ -272,20 +279,17 @@ def _shape_places() -> tuple[frozenset, frozenset]:
 
 
 def _shape_tags(slot: str, w: str, segs: list[Seg]) -> None:
-    from mushaf_data.usul import HA_YAA, _hafs_small_zaida, _plain
     dropped, zaida = _shape_places()
-    if HA_YAA.match(_plain(w)):
+    if P.ha_yaa(w):
         segs[0] = _tag(segs[0], "ha_yaa")
     if slot in dropped:
         segs[0] = _tag(segs[0], "ha_dropped")
     if slot in zaida:
-        segs[-1] = _tag(segs[-1], "ya_zaida", *(["ya_zaida_hafs"] if _hafs_small_zaida(slot) else []))
+        segs[-1] = _tag(segs[-1], "ya_zaida", *(["ya_zaida_hafs"] if P.hafs_small_zaida(slot) else []))
 
 
 def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
     """The idghām stratum's tags (TAGS) and its neutral ḍabṭ, in place."""
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import _core, _iltiqa, _plain, _sakin_stems
     from .idgham import FULL, final_nun, neutral
     basmalah, kabir, saghir, after = _idgham_places()
     if not segs:
@@ -303,18 +307,18 @@ def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
     if slot in saghir:
         segs[0] = _tag(segs[0], "saghir_listed")
     _shape_tags(slot, w, segs)
-    if segs[0].wasl and _iltiqa(["نٌ"], w) == "iltiqa_sakinayn_tanwin":
+    if segs[0].wasl and P.wasl_damm(w):
         segs[0] = _tag(segs[0], "wasl_damm")
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    cls = letters(w)
     start = _cluster_start(w, segs) if cls else []
     if len(cls) > 1 and cls[-1][0] in "\u06e5\u06e6" and cls[-2][0] == "\u0647":
         cls, start = cls[:-1], start[:-1]   # (a written ṣilah letter is the ṣilah rule's: the hāʾ ends the word)
     if cls:
         k = start[-1]
         tags = []
-        if "".join(cls[:-1]) + cls[-1][0] in _sakin_stems():
+        if "".join(cls[:-1]) + cls[-1][0] in P.sakin_stems():
             tags.append("sakin_stem")
-        p = _plain(w)
+        p = plain(w)
         if p == "او":
             tags.append("iltiqa_aw")
         elif p == "قل":
@@ -331,27 +335,18 @@ def _imala_targets(w: str, cls: list[str]) -> list[tuple[str, int | None, int | 
     """(class, at, the cluster the old transform marks, the hamzah's cluster for رأى) for each imālah detector of the old
     engine that finds the word, read with a next word that is not a hamzat waṣl (the class is the detector's category,
     before mushaf_data.cases.refine; the verb رءا is found with any next word, so its class is the pattern's)."""
-    import re
-    from mushaf_data import usul as U
-    out = []
-    x = U._Word([("w", w), ("n", "ب")], 0, "w", w, "n", "ب", cls, cls[-1], set(cls[-1][1:]) & U.TANWIN)
-    finds = (U._find_imala_adra, U._find_imala_fawatih_ra, U._find_imala_ra, U._find_imala_nas, U._find_imala_kafirin,
-             U._find_imala_ya, U._find_imala_word_lists)
-    for f in finds:
-        for o in f(x):
-            out.append((o.cat, o.at, _imala_target(o.cat, list(cls), o.at), None))
+    out = [(cat, at, _imala_target(cat, list(cls), at), None) for cat, at in P.imala_finds(w, cls)]
     kr = next((k for k, c in enumerate(cls) if c[0] == "ر"), None)
-    if U._raa_ya(w):
+    if P.raa_ya(w):
         out.append(("raa_ya", None, kr, _raa_hamzah(cls, kr)))
-    elif re.fullmatch("[وف]?رءا(?:[كه]|ها|هم|ك)?", U._plain(w).replace("ي", "ا")) and cls[0][0] in "روف":
-        pron = bool(re.search("(?:ك|ه|ها|هم)$", U._plain(w)))
+    elif re.fullmatch("[وف]?رءا(?:[كه]|ها|هم|ك)?", plain(w).replace("ي", "ا")) and cls[0][0] in "روف":
+        pron = bool(re.search("(?:ك|ه|ها|هم)$", plain(w)))
         out.append(("raa_verb_pronoun" if pron else "raa_verb", None, kr, _raa_hamzah(cls, kr)))
     return out
 
 
 def _raa_hamzah(cls: list[str], kr: int | None) -> int | None:
     """The hamzah of رأى after its rāʾ (mushaf_data.usul._apply_imala_raa)."""
-    from mushaf_data.usul import HAMZA_ABOVE
     if kr is None:
         return None
     return next((k for k in range(kr + 1, len(cls)) if cls[k][0] in "ءأ" or HAMZA_ABOVE in cls[k]), None)
@@ -360,13 +355,12 @@ def _raa_hamzah(cls: list[str], kr: int | None) -> int | None:
 def _imala_target(cat: str, cls: list[str], at: int | None) -> int | None:
     """The cluster the old transform of `cat` marks in `cls` (mushaf_data.usul._apply_imala_ra_name, _apply_imala_fawatih_letter,
     _imala), or None where it marks none."""
-    from mushaf_data.usul import _imala
     if cat in ("imala_fawatih_ra", "imala_adra"):
         return next((k for k, c in enumerate(cls) if c[0] == "ر"), None)
     if cat.startswith("imala_fawatih_"):
         return at if at is not None and at < len(cls) else None
     try:
-        new = _imala(cat, list(cls), at)
+        new = P.imala_mark(cat, list(cls), at)
     except StopIteration:
         return None
     ks = [k for k in range(len(cls)) if new[k] != cls[k]]
@@ -377,17 +371,12 @@ def _imala_target(cat: str, cls: list[str], at: int | None) -> int | None:
 
 def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
     """The imālah stratum's tags (TAGS), in place, from the word's text as the old engine's detectors read it."""
-    import re
-    from mushaf_data.cases import faala, stem
-    from mushaf_data.occurrences import imala_excluded
-    from mushaf_data.text import clusters
-    from mushaf_data.usul import FAWATIH_LETTERS, TANWIN, _core, _plain
-    cls = [c for c in (_core(c) for c in clusters(w)) if c]
+    cls = letters(w)
     if not cls or not segs:
         return
     found = _imala_targets(w, cls)
     if slot.count(":") == 2 and slot.split(":")[1:] == ["1", "1"]:   # an opening is the sūrah's first word
-        for cat, k in FAWATIH_LETTERS.get(_plain(w), ()):
+        for cat, k in P.fawatih_letters(w):
             found.append((cat, k, _imala_target(cat, list(cls), k), None))
     stop_ya = None
     if len(cls) >= 2 and cls[-1][0] == "ى" and set(cls[-2][1:]) & TANWIN:
@@ -396,11 +385,10 @@ def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
     if not found and stop_ya is None and not listed:
         return
     start = _cluster_start(w, segs)
-    from mushaf_data.spine import passage, words
-    gate = passage().get(slot) or words().get(slot, "")   # (the old gate reads Ḥafṣ's word, mushaf_data.generate.book_gate)
-    word = {"never_mumal": imala_excluded(gate, slot), "faala": faala(w), "verb_yahya": slot in places("verb_yahya"),
+    gate = sources.passage().get(slot) or sources.words().get(slot, "")   # (the old gate reads Ḥafṣ's word, mushaf_data.generate.book_gate)
+    word = {"never_mumal": P.never_mumal(gate, slot), "faala": P.faala(w), "verb_yahya": slot in places("verb_yahya"),
             "ha_end": re.sub("[^ء-ي]", "", w).endswith("ها"),
-            "stem_ra": stem(w)[-2:-1] == "ر",
+            "stem_ra": P.stem(w)[-2:-1] == "ر",
             "alif_end": bool(re.search("[ىا][ٰ]?[ً-ٟۖ-ۭ]*$", w)),
             "taraa": bool(re.fullmatch("[وف]?ترا?ءا", re.sub("[^ء-ي]", "", w)))}
     facts = {k for k, v in word.items() if v}
@@ -423,7 +411,6 @@ def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
 
 def make(slot: str, w: str) -> Word:
     """The base word of a spine word `w` at `slot`."""
-    from mushaf_data.usul import ROOT_HA
     word = decode(w)
     segs = list(word)
     fawatih = _is_fawatih(slot, w)
@@ -446,7 +433,7 @@ def make(slot: str, w: str) -> Word:
         segs = segs[:-1]   # (the spine writes its ṣilah: a pronoun, whatever ROOT_HA says: فِتۡنَتَهُۥ 5:41)
         segs[-1] = _tag(segs[-1], "pronoun_ha")
     elif segs and segs[-1].rasm == "ه" and (segs[-1].vowel in ("i", "u") or listed_ha) and segs[-1].tanwin is None \
-            and (not ROOT_HA.search(_plain_text(w)) or listed_ha):
+            and (not P.root_ha(w) or listed_ha):
         segs[-1] = _tag(segs[-1], "pronoun_ha")
     if listed_ha:   # neutral: no sukūn (the rule gives the hāʾ its vowel, or sukūn); Ḥafṣ's vowel stays as the lexical one
         k = max(i for i, s in enumerate(segs) if s.rasm == "ه")
@@ -473,17 +460,15 @@ def make(slot: str, w: str) -> Word:
 
 @lru_cache(maxsize=1)
 def _sura_ends() -> frozenset[str]:
-    from mushaf_data.spine import words
     last = {}
-    for s in words():
+    for s in sources.words():
         last[s.split(":")[0]] = s
     return frozenset(last.values())
 
 
 @lru_cache(maxsize=None)
 def _base(slot: str) -> Word:
-    from mushaf_data.spine import words
-    return make(slot, words()[slot])
+    return make(slot, sources.words()[slot])
 
 
 def base(slot: str) -> Word:
@@ -493,10 +478,9 @@ def base(slot: str) -> Word:
 
 def tag_counts(slots=None) -> dict[str, int]:
     """How many spine words carry each tag (all of them, or `slots`)."""
-    from mushaf_data.spine import words
     out = {t: 0 for t in TAGS}
     families = {t.split("<")[0]: t for t in TAGS if "<" in t}   # (imala:<class>: every tag that starts imala:)
-    for s in slots or words():
+    for s in slots or sources.words():
         seen = set().union(*(x.tags for x in _base(s))) if _base(s) else set()
         for t in seen | {families[f] for t in seen for f in families if t.startswith(f)}:
             if t in out:
