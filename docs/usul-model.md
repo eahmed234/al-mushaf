@@ -266,7 +266,9 @@ package beside `mushaf_data/`.
    Warsh's) as the check.
 5. **Waqf of Ḥamzah** as in §6.
 6. **Swap** the `Mushaf` facade onto the new package. Acceptance: the reading packs are byte-identical
-   (pack/v5), all checks in [checks.md](checks.md) pass. Then retire the old engine and the freeze.
+   (pack/v5), all checks in [checks.md](checks.md) pass. (Warsh's packs will not be: validity is now per whole reading
+   (§10.1), but pack/v5 stores the taḥrīr per page, as constraints that bind where their keys occur, and the catalogue's
+   `binds` by page, so those tables must be restated and the schema probably bumped; the other nineteen stay identical.) Then retire the old engine and the freeze.
 
 Kubrā data (sources, attributions, the new rule families) comes after step 6 and after Eisa's class.
 
@@ -304,7 +306,8 @@ What it found, to carry into step 1's second half and §5.1:
 
 ## 10. Decisions for Eisa
 
-1. **Validity: per span or per reading.** Today a constraint binds only when its categories meet in the span
+1. **Decided 2026-12-08 (Eisa): per whole reading** (decisions.md, Reading rulings; `scope="reading"` is the default).
+   **Validity: per span or per reading.** Today a constraint binds only when its categories meet in the span
    read. The book ties restrictions to the source a reading follows (rawd 133 fn 1, 336), which makes
    validity a property of the whole selection. The design assumes the second; the app would then refuse a
    combination even on a page where only one side of it occurs.
@@ -796,7 +799,9 @@ and the old engine's `tied` and writes `data/relations/` (schema: [data.md](data
 `equalities.yaml` and `sources.yaml`, the empty scaffold (the ṣughrā has one source per rāwī; none is entered). Its report
 is in `build/relations/report.txt`. `mushaf_model/relations.py` judges a selection from those files alone (it imports
 nothing of `mushaf_data` and names no rāwī; tests check both): `Relations.check(rawi, selection, scope=…, span=…,
-offered=…, sites=…, waqf=…)` gives the rows that refuse it, each named. The tests are `tests/test_model_relations.py`.
+offered=…, sites=…, waqf=…)` gives the rows that refuse it, each named. `scope` defaults to `"reading"` (§10.1, decided
+2026-12-08); the proof against the old engine, which judges by span, passes `scope="span"` explicitly. The tests are
+`tests/test_model_relations.py`.
 
 - **Implications:** 17, all enforced (Warsh 16, Khallād 1): allowed tuples over statement keys as the constraints state
   them. A constraint written for a category binds its finer case where the span has not the category itself (`also`:
@@ -835,7 +840,7 @@ stopped word in the proof is decoded from the old engine's reading of it (step 6
 - Broken inputs the tests catch: a tuple removed, a row dropped, a rāwī removed from a row, an equality dropped, a stale
   or missing file, the scope flipped, three Arabic words in a file, the seam's rows broken.
 
-**Scope (§10.1), for Eisa.** The same cases judged with `scope="reading"`: the page's selection made whole with the
+**Scope (§10.1), decided by Eisa 2026-12-08: the whole reading.** The same cases judged with `scope="reading"`: the page's selection made whole with the
 rāwī's other keys at their defaults (a key tied to one it follows takes its value). Only Warsh differs: 1,639 of the
 14,234 enumerated cases and 517 of the 4,422 draws are refused by the whole reading and allowed on the page; none the
 other way. By row (enumeration): badal_dhawat_ya 584, badal_arid 375, آلآن's lin rows 364 (lin_hamz ṭūl with the

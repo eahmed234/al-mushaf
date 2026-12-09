@@ -253,6 +253,14 @@ Places (Eisa):
   `rasm_letter` in `mushaf_model/waqf.py`, with the same letter after a vowel (al-Jaʿbarī's rule, muradi 125). wafi 119
   follows the rasm only in transmitted words and names words of this class as not read so; the transmitted ones it
   lists (wafi 119-120) are final hamzahs, which keep their rasm forms by default (`rasm_waw`, `rasm_ya`).
+- **A taḥrīr binds per whole reading, not per span** (Eisa, 2026-12-08, usul-model.md §10.1): a selection is valid or
+  not as a whole, and the app will refuse a combination even on a page where only one side of it occurs. Decided from
+  the proof's numbers: only Warsh changes; by whole reading 1,639 of his 14,234 enumerated (page, selection) cases and
+  517 of his 4,422 random draws are refused that the span allows, none the other way (by constraint, enumeration:
+  warsh_badal_dhawat_ya 584, warsh_badal_arid 375, the آلآن līn rows 364, the rest mixtures). In the new model
+  `scope="reading"` is the default of the validity function (`mushaf_model/relations.py`); the proof against the old
+  engine, which judges by span, passes `scope="span"`. Nothing in `mushaf_data/`, `render/`, `web/` or the packs
+  changes until the swap (usul-model.md §8 step 6), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
 
 ## Rendering
 

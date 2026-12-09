@@ -70,9 +70,7 @@ Readings (details and pages in the log entry named):
    al-Kisāʾī's three ways; 19:41 / 19:51 نبيا for Abū Jaʿfar; 43:85:13 (budur 291 against idah 359); 69:42's dhāl;
    81:24:5 بظنين's encoding; 57:24:10 the dropped هو; 80:25 Ruways' start; waqf-only forms; Shuʿbah's ishmām at
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Precedent rulings to overrule:
-   decisions.md, Reading rulings, 2026-12-07. Lower-half rewrite: a taḥrīr binds per span or per whole reading
-   (usul-model.md §10.1; "Step 4": only Warsh differs, the whole reading refuses 1,639 of 14,234 enumerated page cases
-   and 517 of 4,422 draws the page allows, none the other way); waqf of Ḥamzah ("Waqf of Ḥamzah", Open): the wāw
+   decisions.md, Reading rulings, 2026-12-07. Lower-half rewrite: waqf of Ḥamzah ("Waqf of Ḥamzah", Open): the wāw
    merged into the yāʾ (wafi 117 has it; muradi 118-119, 186 put it outside the qaṣīd; 7 words); the rasm wāw of
    5:18:5, 40:47:6 (not on wafi 119-120's list); the counting (§10.4); budur 65.
 
@@ -101,7 +99,9 @@ Rendering (by eye; sheets in `build/`):
    35,079 + 2,703 drawn page cases, 0 differ). Parity: 1,548,573 compared, 13 skipped, 40 differ (farsh-madd); sample
    71,587, waqf 730, oracle: 0 differ. Eisa, 2026-12-07: finish, move the engine over, push then. Next: step 6, the
    `Mushaf` swap; in its way the 13 tags calling old detectors, the 40 farsh-madd differences, the adapter's constants,
-   defaults from the relation, Khalaf's `waqf_initial`. Engine gaps (`build/engine_gaps.md`): a thaw each or rewrite.
+   defaults from the relation, Khalaf's `waqf_initial`. Taḥrīr binds per whole reading (Eisa, 2026-12-08, §10.1):
+   Warsh's packs will NOT stay byte-identical (pack/v5 stores constraints and `binds` per page, docs/packs.md):
+   restate §8's acceptance, likely bump the schema. Engine gaps (`build/engine_gaps.md`): a thaw each or rewrite.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

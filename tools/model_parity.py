@@ -1136,7 +1136,7 @@ def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
                 for lab in sorted(olds):
                     for v in ("sakt", "none"):
                         o = all(allowed(rawi, at_stop({"sakt_al": v}, text, lab), [c]) for c in cons)
-                        n = R.valid(rawi, {"sakt_al": v}, span=["sakt_al"], waqf=by_label[lab])
+                        n = R.valid(rawi, {"sakt_al": v}, span=["sakt_al"], scope="span", waqf=by_label[lab])
                         cnt["sakt_al cases"] += 1
                         cnt["sakt_al refused"] += not o
                         if o != n:
@@ -1147,7 +1147,7 @@ def waqf_seam(ruwat: list[str], suras: list[int], R=None) -> dict:
                     if lab is None:
                         continue   # a derivation the old engine lacks: not the old engine's to judge
                     o = lab in olds
-                    n = not [r for r in R.check(rawi, {}, waqf=c) if r.row == "hamzah_hishm_two_tashil"]
+                    n = not [r for r in R.check(rawi, {}, scope="span", waqf=c) if r.row == "hamzah_hishm_two_tashil"]
                     cnt["two_tashil cases"] += 1
                     cnt["two_tashil refused"] += not n
                     if o != n:
@@ -1186,7 +1186,7 @@ def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30
     for r in res.values():
         by.update(r["refusals"])
     print("  refusals by constraint (old engine): " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
-    print("\nScope (docs/usul-model.md §10.1, not decided): the same cases judged with scope=\"reading\" (the page's "
+    print("\nScope (docs/usul-model.md §10.1, decided: reading): the same cases judged with scope=\"reading\" (the page's "
           "selection made whole with the rāwī's defaults; a key tied to one it follows takes its value):")
     for rawi, r in res.items():
         e, d = r["enum"], r["draw"]

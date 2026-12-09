@@ -769,8 +769,8 @@ not express, with the reason (`build/relations/report.txt`).
 ṣughrā has one source per rāwī and none is entered.
 
 Validity (`Relations.check(rawi, selection, scope=…, span=…, offered=…, sites=…, waqf=…)`): a list of `Refusal`s (row, keys,
-values), empty when the selection is valid. `scope="span"` (today's, the default): an implication binds only where the
-span holds every key it names; `scope="reading"`: on the whole selection (docs/usul-model.md §10.1, not decided).
+values), empty when the selection is valid. `scope="reading"` (the default, decided 2026-12-08, docs/usul-model.md §10.1): an implication binds on the whole
+selection; `scope="span"` (the old engine's, which the proof passes explicitly): only where the span holds every key it names.
 Equalities bind in the span under either scope.
 
 ## Not verified

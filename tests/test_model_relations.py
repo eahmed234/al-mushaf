@@ -6,6 +6,7 @@ a broken input it catches: a tuple removed from an allowed list, a row dropped, 
 broken, a stale generated file, the scope flipped, book text in a generated file. No Arabic is typed here.
 """
 import copy
+import itertools
 import re
 import subprocess
 import sys
@@ -155,15 +156,16 @@ class Check(unittest.TestCase):
         sel = {"badal": "tawassut", "imala_ya": "taqlil", "imala_alif_tanith": "fath"}
         def imp(**kw):
             return [x.row for x in R.check("warsh", sel, **kw) if x.kind == "implication"]
-        self.assertEqual(imp(), [])                                  # (as the old engine: the category is there)
+        self.assertEqual(imp(scope="span"), [])                      # (as the old engine: the category is there)
         self.assertEqual(imp(scope="reading"), ["warsh_badal_dhawat_ya"])   # (each key of the class)
 
     def test_scope(self):
         """span: a row binds only where the span holds its keys; reading: the whole selection."""
         R = RL.load()
         sel = {"badal": "tawassut", "imala_ya": "fath"}
-        self.assertTrue(R.valid("warsh", sel, span=["badal"]))
+        self.assertTrue(R.valid("warsh", sel, span=["badal"], scope="span"))
         self.assertFalse(R.valid("warsh", sel, span=["badal"], scope="reading"))
+        self.assertFalse(R.valid("warsh", sel, span=["badal"]))      # (the default: the whole reading, 2026-12-08)
         with self.assertRaises(ValueError):
             R.check("warsh", sel, scope="page")
 
@@ -175,7 +177,7 @@ class Check(unittest.TestCase):
         self.assertEqual(R.tied("warsh", list(off), off), {"imala_alif_tanith": "imala_ya"})
         self.assertEqual(R.tied("warsh", list(off), {**off, "imala_ya": ["fath"]}), {})
         sel = {"imala_alif_tanith": "taqlil", "imala_ya": "fath"}
-        self.assertEqual([x.row for x in R.check("hafs", sel, offered=off)], ["tied:imala_alif_tanith=imala_ya"])
+        self.assertEqual([x.row for x in R.check("hafs", sel, offered=off)], ["tied:imala_alif_tanith=imala_ya"])   # (either scope)
         off = {"imala_wasl_sakin": ["fath"], "imala_ya": ["fath"], "imala_listed": ["fath"]}
         both = {"imala_wasl_sakin": [frozenset({"imala:imala_ya", "imala:imala_listed"})]}
         self.assertEqual(R.tied("hafs", list(off), off, both), {"imala_wasl_sakin": "imala_ya"})
@@ -223,8 +225,62 @@ class Proof(unittest.TestCase):
         self.assertTrue(_prove("warsh", R, pages=_sample_pages("warsh")[:3] + (55,))["tie_bad"])
 
     def test_the_scope_flipped(self):
-        """The proof is of today's scope: judged with scope="reading" the same cases differ."""
+        """The proof is of the old engine's scope: judged with scope="reading" the same cases differ."""
         self.assertGreater(_prove("warsh", scope="reading")["enum"]["differ"], 0)
+
+    def test_the_scopes_differ_only_for_warsh_and_one_way(self):
+        """On the sample pages the whole reading refuses what the span allows for Warsh, never the other way; for the
+        others (Khallād, with his stop rows, and Qālūn) the two scopes judge alike."""
+        w = _prove("warsh")["enum"]
+        self.assertGreater(w["reading_only"], 0)
+        self.assertEqual(w["span_only"], 0)
+        for rawi in ("khallad", "qalun"):
+            self.assertEqual(_prove(rawi)["enum"]["scope_differ"], 0, rawi)
+
+
+@packs
+class Default(unittest.TestCase):
+    """§10.1, decided 2026-12-08: a taḥrīr binds per whole reading. A case from Warsh's pack of page 2, found by
+    enumerating the page's switchable keys: a selection the span allows (only the page's own keys read) and the whole
+    reading refuses; the default must be the whole reading's."""
+
+    @classmethod
+    def setUpClass(cls):
+        import model_parity as M
+        from mushaf_data.api import Mushaf
+        from render.pack import load_rawi
+        cls.R = RL.load()
+        packs_, _ = load_rawi("warsh")
+        need = {r["keys"][0] for r in cls.R.rows("warsh")[1] if "keys" in r and (r.get("where") or {}).get("tag")}
+        m = Mushaf()
+        pages = {p: M._RelPage(m, "warsh", pk, cls.R, need) for p, pk in packs_.items()}
+        everything: dict = {}
+        for pg in pages.values():
+            for k, w in pg.u:
+                everything.setdefault(k, list(w))
+        pg = pages[2]
+        keys = pg.pack["keys"]
+        sw = [i for i, (k, w, kd) in enumerate(keys) if kd == "u" and len(w) > 1 and k not in pg.pack["tied"]]
+        cls.case = None
+        for combo in itertools.product(*[range(len(keys[i][1])) for i in sw]):
+            ch = pg.selection(dict(zip(sw, combo)), pg.new_tied)
+            whole = M._reading_selection(cls.R, "warsh", ch, everything)
+            kw = dict(span=pg.span, offered=pg.offered, sites=pg.sites)
+            if cls.R.valid("warsh", ch, scope="span", **kw) and not cls.R.valid("warsh", whole, scope="reading", **kw):
+                cls.case = (ch, whole, kw)
+                break
+
+    def test_a_case_is_found(self):
+        self.assertIsNotNone(self.case)
+
+    def test_default_is_the_whole_reading(self):
+        ch, whole, kw = self.case
+        R = self.R
+        self.assertTrue(R.valid("warsh", ch, scope="span", **kw))
+        self.assertEqual([x.row for x in R.check("warsh", whole, **kw)], ["warsh_badal_dhawat_ya"])
+        self.assertTrue(R.valid("warsh", whole, scope="span", **kw))       # (the span cannot see it: the default is not span)
+        self.assertEqual(R.check("warsh", whole, **kw), R.check("warsh", whole, scope="reading", **kw))
+        self.assertTrue(R.valid("hafs", whole, **kw))                       # (no row names another rāwī)
 
 
 class Seam(unittest.TestCase):
