@@ -2189,6 +2189,12 @@ CHOICE_REASONS = {
     "munfasil:silah_listed": "munfaṣil with its values, old only, on a listed hāʾ whose ṣilah (Ḥafṣ's madd letter, on "
                              "which the old detects) the rāwī drops (3:75:8, 3:75:16; sites part: munfasil old only "
                              "after dabt+silah_listed)",
+    "sakt_mafsul:sura_end": "sakt_mafsul (a record, or the key where the page has no other) old only on a sūrah's last word that ends in a sākin, on a page read on into a "
+                            "sūrah opening with a hamzah (93:11:4): the old engine's _across_suras does not drop "
+                            "sakt_mafsul, so it keeps the one join over a sūrah's end its detector finds (it finds "
+                            "none after a tanwīn written for the basmalah: 101:11:2, 104:9:3, 106:4:7). The sakt is "
+                            "of waṣl (wafi 46), and the model joins no sūrah to the next; the way between two "
+                            "sūrahs is to be an option (docs/decisions.md, 2026-12-09)",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
     "variant_data": "a key on a farsh word whose text is on variants.problems (the parity's variant_data: the model "
@@ -2212,6 +2218,8 @@ def choice_reason(d: tuple, C) -> str | None:
         return None
     base, kind, at = d[1].split("@")[0], d[0].removeprefix("key "), d[3]
     holds = lambda name: bool(at) and all(_site_holds(C.hits, C.span, C.rawi, kind, s, name) for s in at)  # noqa: E731
+    if base == "sakt_mafsul" and kind == "old only" and at and all(_sura_end_read_on(C.span, s) for s in at):
+        return "sakt_mafsul:sura_end"
     if len(d[2]) == 1:
         return f"site:{base}" if base in CHOICE_SITE_KEYS and holds(base) else None
     if base == "munfasil" and kind == "new only" and holds("munfasil:hamzatayn_kal"):
@@ -2558,14 +2566,11 @@ def _next_slot(X, slot: str) -> str | None:
     return X.R.span.all[i + 1] if i is not None and i + 1 < len(X.R.span.all) else None
 
 
-def _basmalah_tanwin(span, slot: str) -> bool:
-    """A sūrah's last word ending in a tanwīn the spine writes for the basmalah's bāʾ (tag before_basmalah), with the
-    span reading on into the next sūrah, no stop after it (a page)."""
+def _sura_end_read_on(span, slot: str) -> bool:
+    """A sūrah's last word with the span reading on into the next sūrah, no stop after it (a page)."""
     i = span.all.index(slot) if slot in span.all else None
-    if i is None or slot == span.stop or i + 1 >= len(span.all) or span.all[i + 1].split(":")[0] == slot.split(":")[0]:
-        return False
-    w = span.words()[i]
-    return any("before_basmalah" in x.tags and x.tanwin is not None for x in w)
+    return i is not None and slot != span.stop and i + 1 < len(span.all) \
+        and span.all[i + 1].split(":")[0] != slot.split(":")[0]
 
 
 def record_reason(X, kind, slot, cat, old, new) -> str | None:
@@ -2580,8 +2585,8 @@ def record_reason(X, kind, slot, cat, old, new) -> str | None:
         if k == "new only" and slot == X.R.span.stop and (X.S.keys.get(cat) or {}).get("order", [0])[0] == 2 \
                 and cat not in BOTH_STATES:
             return "fault:span_end"
-        if k == "new only" and cat == "sakt_mafsul" and _basmalah_tanwin(X.R.span, slot):
-            return "sakt_mafsul:basmalah_tanwin"
+        if k == "old only" and cat == "sakt_mafsul" and _sura_end_read_on(X.R.span, slot):
+            return "sakt_mafsul:sura_end"
         if cat in CHOICE_SITE_KEYS and _site_holds(X.R.hits, X.R.span, X.rawi, k, slot, cat):
             return f"site:{cat}"
         return None
@@ -2597,12 +2602,6 @@ def record_reason(X, kind, slot, cat, old, new) -> str | None:
 # the listed categories the old engine reads at a stop too (mushaf_data.api.BOTH_STATES): fault:span_end's other side
 BOTH_STATES = ("hadhf_damm", "ya_zaida_listed", "ha_jam_dropped", "naql_listed")
 RECORD_REASONS = {
-    "sakt_mafsul:basmalah_tanwin": "sakt_mafsul new only on a sūrah's last word that ends in a tanwīn, on a page read "
-                                   "on into a sūrah opening with a hamzah (101:11:2, 104:9:3, 106:4:7): the spine "
-                                   "writes that tanwīn for the basmalah's bāʾ (iqlāb, tag before_basmalah), which the "
-                                   "old detector's TANWIN does not hold, so it finds none; after a sākin it keeps one "
-                                   "(93:11:4), and its _across_suras does not drop sakt_mafsul. Neither engine "
-                                   "joins the two sūrahs otherwise",
     "text:order": "the word's text: the same segments, the old text's marks in another order (a farsh text typed "
                   "unsorted; the default part's `order`)",
     "text:boundary": "the word's text: the same segments, a pause sign or overline elsewhere (the default part's "

@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,006 OK (75 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
+| Tests | 1,007 OK (75 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -106,15 +106,15 @@ Rendering (by eye; sheets in `build/`):
    done 2026-12-09** (usul-model.md "Stage 0, part 1" to "part 3c"): the model's own sites of the three madd keys,
    passage (`span.py`), choices (`choices.py`) and per-word rule records (`records.py`); no join over a sūrah's end
    (`rules.Ctx.sura_end`). `tools/model_parity.py --engine model` runs with no old-engine input, the old engine only
-   as what is compared: every part 0 differ; records 164,321 and choices 77,898 differences each under a reason
+   as what is compared: every part 0 differ; records 164,281 and choices 77,918 differences each under a reason
    with its condition at the word. Next: stage 1, the facade in the new package beside the old engine. Taḥrīr binds
    per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
    Found, not fixed (output would change; for the pack diff of stage 2): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
    `silah_mim_hamza` can be chosen apart in both engines (no tie; wafi 51 gives him one choice before any
    mutaḥarrik, hamzah or not; Eisa 2026-12-09: both or neither, fix with the switch; decisions.md); `sakt_mafsul`
-   over a sūrah's end: the old engine has it after a sākin (93:11:4) and not after a tanwīn (101:11:2, 104:9:3,
-   106:4:7, pages 600-602), the model at all four; whether it belongs there at all is Eisa's (wafi 45-47).
+   kept by the old engine over a sūrah's end at 93:11:4 (page 596), not by the model. Eisa 2026-12-09: the way
+   between two sūrahs becomes an option (no connection, or waṣl; wafi 45-47), after the swap; decisions.md.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

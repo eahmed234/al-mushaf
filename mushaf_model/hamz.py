@@ -529,9 +529,11 @@ def act_naql_word(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def find_sakt_mafsul(ctx: Ctx) -> list[Site]:
-    """sakt_mafsul (feature only): a sākin or tanwīn ending the word before a hamzah opening the next."""
+    """sakt_mafsul (feature only): a sākin or tanwīn ending the word before a hamzah opening the next. Not over a
+    sūrah's end: the sakt is of waṣl (wafi 46 gives Khalaf's on 93:11:4 as his waṣl of the two sūrahs), and the reading
+    here joins no sūrah to the next (rules.Ctx.joined)."""
     w, n = ctx.word, ctx.nxt
-    if not w or n is None or ctx.stop:
+    if not w or n is None or not ctx.joined:
         return []
     j = _head(w, len(w) - 1)
     s = w[j]

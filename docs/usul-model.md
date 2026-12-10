@@ -1451,7 +1451,7 @@ reads on into the next one with no stop after it (a page). `Ctx.joined` is true 
 and it is not at a sūrah's end. Each rule that joins a word to the next reads `joined` (or `sura_end`) instead of
 `stop`:
 
-- naql_word and hamzatayn_kal (hamz.py);
+- naql_word, hamzatayn_kal and sakt_mafsul (hamz.py);
 - idgham_kabir (`idgham._find_kabir`) and the ghunnah (`find_ghunna`, which is asked at a stop as before);
 - the munfaṣil (`rules.find_munfasil`), which tested the tag only at a stop and now tests it whatever follows.
 
@@ -1476,23 +1476,26 @@ takes the next letter's class (bāʾ: iqlāb), and no joining rule fires. No pag
 186), so it was checked on the range 8:75-9:1 (`records_diff`, Warsh, al-Sūsī, Khalaf ʿan Ḥamzah, Ḥafṣ, Qālūn): nothing
 differs at 8:75:22 or 9:1:1, before the fix or after.
 
-**What still differs at a sūrah's end: sakt_mafsul** (60 records: 101:11:2, 104:9:3 and 106:4:7, each of the
-twenty ruwāt, on pages 600-602). `_JOINING` does not hold sakt_mafsul, so the old engine keeps it across a sūrah's
-end: after a sākin it has one (Warsh's 93:11:4, in both engines). After a tanwīn it has none. The spine writes a
-sūrah's last tanwīn for the basmalah's bāʾ (iqlāb, tag `before_basmalah`), and the old detector's `TANWIN` set does not
-hold that form. The model reads the tanwīn as a tanwīn and finds the site. This is an old detector's reading of the
-written form, not a joining rule, so the model keeps sakt_mafsul as the old `_JOINING` does. The parity names it
-`sakt_mafsul:basmalah_tanwin` (RECORD_REASONS). Its condition, at the word: a record new only, on a word with a
-`before_basmalah` tanwīn, with no stop after it and the span reading on into the next sūrah (`_basmalah_tanwin`).
-Whether sakt_mafsul belongs across a sūrah's end at all, when the default reading joins nothing there, is a question
-for Eisa (wafi 45-47); it is not changed here.
+**sakt_mafsul at a sūrah's end** (changed the same day, after Eisa's ruling). The old `_JOINING` does not hold
+sakt_mafsul, so the old engine keeps it across a sūrah's end where its detector finds it: after a sākin (93:11:4
+before 94:1:1), not after a tanwīn, since the spine writes a sūrah's last tanwīn for the basmalah's bāʾ and the old
+`TANWIN` set does not hold that form (101:11:2, 104:9:3, 106:4:7). The first version of this part kept the site as the
+old engine does and so found all four (60 records new only, `sakt_mafsul:basmalah_tanwin`). Put to Eisa, he ruled
+that the way between two sūrahs is to be an option (no connection, or waṣl: docs/decisions.md, 2026-12-09); wafi 46
+gives Khalaf's sakt on 93:11:4 as part of his waṣl of the two sūrahs. The reading shown until that option exists joins
+nothing, so `hamz.find_sakt_mafsul` now reads `Ctx.joined` like the other joining rules, and the model has no
+sakt_mafsul on a sūrah's last word read on. What is left is the old engine's one site: `sakt_mafsul:sura_end`
+(RECORD_REASONS), a record old only, on a sūrah's last word with no stop after it and the span reading on into the
+next sūrah (`_sura_end_read_on`). In a pack: the sakt_mafsul record at 93:11:4 on page 596 goes, for every rāwī (a
+choice for Khalaf, one value for the others).
 
 **The parity.** The reason `model:across_suras` is gone, along with `JOINING_KEYS`, `_across_suras` and `_text_across`
 (nothing else used them). `tests/test_model_records.py` `test_across_suras`: on the page from 93 into 94 (Warsh), the
 records equal the old engine's at both words. With `Ctx.sura_end` mocked to False (the boundary taken away), the naql
-across it differs and no reason names it. `test_basmalah_tanwin`: the page from 101 into 102 names its sakt_mafsul
-under the new reason. Broken: the condition does not hold after a sākin (93:11:4), on the word at its stop (sūrah 101
-read whole), or with the `before_basmalah` tag taken away.
+across it differs and no reason names it. `test_sakt_sura_end`: on that page the old engine's sakt_mafsul at 93:11:4
+is named `sakt_mafsul:sura_end`, and the page from 101 into 102 shows no difference at 101:11:2. Broken: the condition
+does not hold on the word at its stop (sūrah 93 read whole) or on a word inside the sūrah; with the boundary taken away
+the model finds the site again.
 
 **The proof** (targeted, `build/stage0_3c/`; the sūrahs on the 24 pages the fix changes, 4-5, 8-9, 17-20, 24-25,
 34-36, 38-39, 48-49, 54-55, 67-68, 73-74, 76-79, 84-87, 90-94, 96-114). Every one of those pages for each of the twenty
@@ -1525,6 +1528,14 @@ only where the word and the neighbour it reads are of one sūrah (`tests/test_mo
 `test_dabt_across_suras`: Ḥafṣ's page from 101 into 102; with the boundary taken away the text of 101:11:2 differs
 and no reason names it; with the new condition taken out, `fault:dabt` names it and the test fails). The records part
 run again after that change: the same counts, 568 under `fault:dabt`, 0 differ (`build/stage0_3c/audit2/`).
+
+**After the ruling on sakt_mafsul** (the change described above; `build/stage0_3d/`, every command exit 0).
+`--part records --engine model`: **0 differ**, 164,281 under a reason (the 60 of `sakt_mafsul:basmalah_tanwin` gone,
+20 under `sakt_mafsul:sura_end`: 93:11:4 for each rāwī). `--part choices --engine model`: **0 differ**, 77,918 under a
+reason (20 more: on the page from 93 into 94 the old engine has the sakt_mafsul key and the model does not, the
+same reason, `choice_reason`; `tests/test_model_choices.py` `test_sakt_sura_end`). Relations, statements, sites and
+`--quick` under `--engine model`: 0 differ, the totals unchanged. The counts in the acceptance below and in STATUS.md
+are these.
 
 **Stage 0's acceptance** (§8's table: «the parity runs with no old-engine input»). Met: under `--engine model` the
 model reads its own span, stop, farsh selection, choices, defaults, ties and per-word records from `mushaf_model/`

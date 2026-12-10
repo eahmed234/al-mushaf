@@ -257,6 +257,25 @@ class Broken(unittest.TestCase):
         self.assertIsNone(MP.choice_reason(("key new only", "silah_ha_mutaharrik", ["silah"], [plain]), C))
         self.assertIsNone(MP.choice_reason(("key old only", "sakt_mafsul", ["none"], [C.span.all[0]]), C))
 
+    def test_sakt_sura_end(self):
+        """The old engine's sakt_mafsul key on a sūrah's last word, on a page read on into the next sūrah (93:11:4 on
+        the page into 94; the model joins no sūrah to the next): named sakt_mafsul:sura_end, for a rāwī with one value
+        and for Khalaf's two. Broken: unnamed on a word inside the sūrah, on the same word at its stop (sūrah 93 read
+        whole), and as a key new only."""
+        import model_parity as MP
+        from render import page as P
+        from mushaf_model.choices import of
+        p = next(p for p in range(590, 605) if "94:1:1" in {w for ws in P.text_words(P.page_lines(p)) for w in ws})
+        for rawi in ("hafs", "khalaf_an_hamzah"):
+            ref, stop = P.page_span(rawi, P.page_lines(p))
+            C = of(rawi, ref, stop=stop)
+            ds = [d for d in MP.choices_diff(_mushaf(), rawi, ref, stop, C=C) if d[1] == "sakt_mafsul"]
+            self.assertEqual([(d[0], d[3]) for d in ds], [("key old only", ["93:11:4"])], rawi)
+            self.assertEqual(MP.choice_reason(ds[0], C), "sakt_mafsul:sura_end")
+            self.assertIsNone(MP.choice_reason((ds[0][0], "sakt_mafsul", ds[0][2], ["93:11:3"]), C))
+            self.assertIsNone(MP.choice_reason(("key new only", "sakt_mafsul", ds[0][2], ["93:11:4"]), C))
+            self.assertIsNone(MP.choice_reason(ds[0], of(rawi, "93")))
+
 
 @spine
 class Modes(unittest.TestCase):

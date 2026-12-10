@@ -80,14 +80,14 @@ class Equal(unittest.TestCase):
         ends = {"93:11:4", "94:1:1"}
         d = MP.records_diff(_mushaf(), "warsh", ref, stop)
         self.assertEqual(_unnamed(d), [])
-        self.assertEqual({x[2] for x in d} & ends, set())
+        self.assertEqual({(x[0], x[2]) for x in d if x[2] in ends}, {("sakt_mafsul:sura_end", "93:11:4")})
         with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
             broken = MP.records_diff(_mushaf(), "warsh", ref, stop)
         self.assertTrue(ends <= {x[2] for x in _unnamed(broken)}, _unnamed(broken)[:4])
 
     def test_dabt_across_suras(self):
         """The ḍabṭ of a sūrah's last tanwīn on a page read on (Ḥafṣ, 101 into 102): written for the basmalah in both
-        engines, so nothing differs at 101:11:2 but its sakt_mafsul; broken: with the boundary taken away the model
+        engines, so nothing differs at 101:11:2; broken: with the boundary taken away the model
         writes it for 102:1:1's hamzah, and fault:dabt (an old engine's fault) does not name that."""
         from unittest import mock
         import model_parity as MP
@@ -96,34 +96,40 @@ class Equal(unittest.TestCase):
         p = next(p for p in range(590, 605) if "102:1:1" in {w for ws in P.text_words(P.page_lines(p)) for w in ws})
         ref, stop = P.page_span("hafs", P.page_lines(p))
         d = MP.records_diff(_mushaf(), "hafs", ref, stop)
-        self.assertEqual({x[0] for x in d if x[2] == "101:11:2"}, {"sakt_mafsul:basmalah_tanwin"})
+        self.assertEqual([x for x in d if x[2] == "101:11:2"], [])
         with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
             broken = MP.records_diff(_mushaf(), "hafs", ref, stop)
         self.assertIn("101:11:2", {x[2] for x in _unnamed(broken)}, [x for x in broken if x[2] == "101:11:2"])
         self.assertNotIn("fault:dabt", {x[0] for x in broken if x[2] == "101:11:2"})
 
-    def test_basmalah_tanwin(self):
-        """sakt_mafsul new only on a sūrah's last tanwīn on a page read on into a sūrah opening with a hamzah (101 into
-        102): named sakt_mafsul:basmalah_tanwin; broken: its condition does not hold after a sākin (93:11:4), nor on
-        the same word with the span ending there, nor with the before_basmalah tag taken away."""
+    def test_sakt_sura_end(self):
+        """sakt_mafsul on a sūrah's last word, on a page read on into a sūrah opening with a hamzah: the model has none
+        (it joins no sūrah to the next), the old engine one after a sākin (Warsh's page from 93 into 94), named
+        sakt_mafsul:sura_end, and none after a tanwīn (101 into 102: no difference). Broken: the reason's condition
+        does not hold on the same word with the span ending there, nor on a word inside the sūrah; and with the
+        boundary taken away the model finds the site (its finder reads rules.Ctx.joined)."""
         from unittest import mock
         import model_parity as MP
         from render import page as P
+        from mushaf_model import records, rules
         from mushaf_model.span import read
-        p = next(p for p in range(590, 605) if "102:1:1" in {w for ws in P.text_words(P.page_lines(p)) for w in ws})
-        ref, stop = P.page_span("warsh", P.page_lines(p))
+        page = lambda slot: next(p for p in range(590, 605)   # noqa: E731
+                                 if slot in {w for ws in P.text_words(P.page_lines(p)) for w in ws})
+        ref, stop = P.page_span("warsh", P.page_lines(page("94:1:1")))
         d = MP.records_diff(_mushaf(), "warsh", ref, stop)
         self.assertEqual(_unnamed(d), [])
-        self.assertEqual({x[2] for x in d if x[0] == "sakt_mafsul:basmalah_tanwin"}, {"101:11:2"})
-        self.assertFalse(MP._basmalah_tanwin(read("warsh", "93:11-94:1"), "93:11:4"))
-        self.assertFalse(MP._basmalah_tanwin(read("warsh", "101"), "101:11:2"))   # (its stop: the next word is context)
-        S = read("warsh", "101:11-102:1")
-        self.assertTrue(MP._basmalah_tanwin(S, "101:11:2"))
-        ws = S.words()
-        for w in ws:
-            w[:] = [x.but(tags=x.tags - {"before_basmalah"}) for x in w]
-        with mock.patch.object(type(S), "words", lambda self: ws):
-            self.assertFalse(MP._basmalah_tanwin(S, "101:11:2"))
+        self.assertEqual({x[2] for x in d if x[0] == "sakt_mafsul:sura_end"}, {"93:11:4"})
+        ref2, stop2 = P.page_span("warsh", P.page_lines(page("102:1:1")))
+        self.assertEqual([x for x in MP.records_diff(_mushaf(), "warsh", ref2, stop2) if x[2] == "101:11:2"], [])
+        S = read("warsh", "93:11-94:1")
+        self.assertTrue(MP._sura_end_read_on(S, "93:11:4"))
+        self.assertFalse(MP._sura_end_read_on(S, "93:11:3"))
+        self.assertFalse(MP._sura_end_read_on(read("warsh", "93"), "93:11:4"))   # (its stop: the next word is context)
+        has = lambda: any(r.cat == "sakt_mafsul" for w in records.read("warsh", ref, stop=stop)   # noqa: E731
+                          if w.slot == "93:11:4" for r in w.rules)
+        self.assertFalse(has())
+        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
+            self.assertTrue(has())
 
     def test_equal_where_unnamed(self):
         """A span with no reason at all: every word's fields and records equal, the marks included."""

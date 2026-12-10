@@ -266,6 +266,17 @@ Places (Eisa):
   hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offer `silah_mim` and `silah_mim_hamza`
   apart with no tie, so the site accepts one without the other. To fix with the engine switch (stage 4), not before:
   a tie for Qālūn in `data/constraints.yaml` (a thaw), which changes his packs.
+- **The way between two sūrahs is to be an option** (Eisa, 2026-12-09), asked over the sakt on a sūrah's last word
+  before a sūrah opening with a hamzah (93:11:4 into 94:1:1). His example, Ḥamzah: the two sūrahs read as two
+  sittings (no connection), or pure waṣl with no basmalah. The pages: Qālūn, al-Kisāʾī, ʿĀṣim and Ibn Kathīr read the
+  basmalah between two sūrahs, Ḥamzah joins them without it (wafi 45-46); Ibn ʿĀmir, Warsh and Abū ʿAmr have waṣl
+  or sakt without it, by the shuyūkh's choice and not by a naṣṣ, with a khilāf in the basmalah (wafi 46), the sakt
+  preferred, and the basmalah chosen by some before four sūrahs (wafi 47); Khalaf's sakt on 93:11:4 belongs to
+  that waṣl alone (wafi 46). The three of al-Durrah are not read for this yet. Until the option exists the reading
+  shown is the first, as before («No joining rule crosses two sūrahs», Data model): nothing joins over a sūrah's
+  end, the sakt included. Mine, to confirm: «no connection» stays the default for every rāwī. A new visible key,
+  so after the engine swap (usul-model.md §8, «Not in the swap»); `rules.Ctx.sura_end` is the one place the new
+  engine asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596) until the switch.
 
 ## Rendering
 
