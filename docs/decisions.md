@@ -315,6 +315,9 @@ Places (Eisa):
   commit it was built from, and that is where a pack version is looked up (the last pack/v5 build before a schema
   bump included). How the built files themselves are kept beside the tag is to be set at the switch (mine: a
   tarball attached to the tag's release, since `build/` is not in git).
+  Set up 2026-12-10 (the orchestrating session's, for review): annotated tags `pack-v5-DATE` on the commit a
+  published build was made from: `pack-v5-2026-12-07` (4aed20f, the old engine's last) and `pack-v5-2026-12-10`
+  (34a6962, the model's first). No files are attached to a tag yet.
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only
   (`render/page.py` → a JSON page view, its docstring the contract); `web/` (TypeScript, harfbuzzjs) shapes, lays out
