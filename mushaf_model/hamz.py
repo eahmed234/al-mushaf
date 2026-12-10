@@ -484,7 +484,7 @@ def find_naql_word(ctx: Ctx) -> list[Site]:
     out = []
     if len(w) > 3 and w[0].rasm == "ا" and w[1].rasm == "و" and w[1].sukun and _alif_hamzah(w[2]):
         out.append(Site("naql_word", 1))
-    if ctx.stop or ctx.nxt is None:
+    if not ctx.joined or ctx.nxt is None:
         return out
     if _opens_with_hamzah(ctx.next_word):
         j = _sakin_end(w)
@@ -563,7 +563,7 @@ def _last_hamzah(w) -> int | None:
 def find_hamzatayn_kal(ctx: Ctx) -> list[Site]:
     """Two hamzahs at the meeting of two words, read joined: the key by the two vowels (the same: fath / kasr; else
     the five kinds)."""
-    if ctx.stop:
+    if not ctx.joined:
         return []
     w, n = ctx.word, ctx.nxt
     j = _last_hamzah(w)

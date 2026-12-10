@@ -108,7 +108,7 @@ def find_dabt(ctx: Ctx) -> list[Site]:
 def act_dabt(ctx: Ctx, site: Site, v: str) -> list:
     w, j = ctx.word, site.seg
     x = neutral(w[j])
-    c = "iqlab" if ctx.stop and "before_basmalah" in x.tags else next_class(ctx.nxt)
+    c = "iqlab" if not ctx.joined and "before_basmalah" in x.tags else next_class(ctx.nxt)
     if c == "iqlab":
         x = x.but(tanwin="iqlab") if x.tanwin else x.but(sukun=False, iqlab=True)
     elif c != "izhar":
@@ -254,7 +254,7 @@ def kabir_case(ctx: Ctx) -> str | None:
 def _find_kabir(ctx: Ctx) -> tuple[list[Site], bool]:
     """(find_kabir's sites, whether the site is of two like letters)."""
     nw = ctx.next_word
-    if ctx.stop or not nw:
+    if not ctx.joined or not nw:
         return [], False
     cls, st = _clusters(ctx.word)
     ncl, _ = _clusters(nw)
@@ -364,7 +364,7 @@ def act_saghir_word(ctx: Ctx, site: Site, v: str) -> list:
 def find_ghunna(ctx: Ctx) -> list[Site]:
     j = final_nun(ctx.word)
     n = ctx.nxt
-    if j is None or n is None or n.rasm not in PART or n.shadda or ctx.word[j].sukun:
+    if j is None or n is None or n.rasm not in PART or n.shadda or ctx.word[j].sukun or ctx.sura_end:
         return []
     return [Site("idgham_ghunna", j)]
 

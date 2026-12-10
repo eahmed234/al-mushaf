@@ -112,8 +112,8 @@ TAGS = {
     "stem_ra": "the word's stem has a rāʾ before its last letter (patterns.stem; cases.case_for: after a rāʾ, ذوات الراء)",
     "alif_end": "the word ends in an alif or ى (cases.case_for: the alif dropped before a sākin in waṣl, wafi 155-156)",
     "sura_end": "every letter of a sūrah's last word: the reading joins nothing across two sūrahs (the old engine's "
-                "default, the basmalah or the sakt; waṣl there is a wajh of some readers, wafi 47), so the munfaṣil's "
-                "waṣl form is not written across it",
+                "default, the basmalah or the sakt; waṣl there is a wajh of some readers, wafi 47): rules.Ctx.sura_end, "
+                "read by every rule that joins a word to the next (the munfaṣil, idghām, ghunnah, naql, two hamzahs)",
     "taraa": "تراءا (26:61's word): the listed imālah of its rāʾ in waṣl (wafi 146), not the waṣl case",
     # the two madd keys that change no text (rules in rules.py; docs/usul-model.md, "Stage 0, part 1")
     "arid": "the madd letter (or dagger alif) before a word's last letter, not before a hamzah: a stop on the word makes "

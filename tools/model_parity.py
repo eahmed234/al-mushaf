@@ -579,14 +579,18 @@ def _fault(slot, i, old_text, pw, hits, by_word, nodata, old_words, ch, read_on=
                 return None
         nxt = old_words[[w.slot for w in old_words].index(slot) + 1].slot if slot != old_words[-1].slot else None
         old_next, old_prev = segs_of(nxt) if nxt else None, segs_of(prev) if prev else None
+        # (not over a sūrah's end: neither engine writes a word for the next sūrah's first letter, so a difference
+        # there is no fault of the old engine's ḍabṭ: part 3c, 467 of the model's own were counted here)
+        same_sura = lambda s: s is not None and s.split(":")[0] == slot.split(":")[0]   # noqa: E731
         ok = True
         if k is not None and k in diff:
             new_next = pw[i + 1] if i + 1 < len(pw) else None
-            ok = _dabt_fits(a, old_next or new_next) is False and _dabt_fits(b, new_next) is True
+            ok = (nxt is None or same_sura(nxt)) and \
+                _dabt_fits(a, old_next or new_next) is False and _dabt_fits(b, new_next) is True
         if 0 in diff and ok:
             # (a doubled first letter after a word whose last letter has its vowel: nothing merges into it)
             voweled = lambda w: (j := last_sounding(w)) is not None and w[j].vowel and not w[j].tanwin  # noqa: E731
-            ok = i > 0 and old_prev is not None and (
+            ok = i > 0 and old_prev is not None and same_sura(prev) and (
                 _dabt_fits(old_prev, a) is False or (a[0].shadda and voweled(old_prev))) and (
                 _dabt_fits(pw[i - 1], b) is True or (not b[0].shadda and voweled(pw[i - 1])))
         if ok:
@@ -2185,11 +2189,6 @@ CHOICE_REASONS = {
     "munfasil:silah_listed": "munfaṣil with its values, old only, on a listed hāʾ whose ṣilah (Ḥafṣ's madd letter, on "
                              "which the old detects) the rāwī drops (3:75:8, 3:75:16; sites part: munfasil old only "
                              "after dabt+silah_listed)",
-    "model:across_suras": "a rule the model reads over a sūrah's end inside a page read on: a key new only (naql_word "
-                          "into 94:1:1, idgham_kabir at 97:5:5), or a word's text (Warsh's naql at 93:11:4/94:1:1, "
-                          "102:1:1, 105:1:1, 107:1:1; al-Sūsī's idghām into 98:1:1; the ḍabṭ of 36:1:1 after "
-                          "35:45; the munfaṣil's madd at 98:8:21); the old drops an occurrence that joins two sūrahs "
-                          "(usul._across_suras). A model fault: it changes the text on pages that cross a sūrah",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
     "variant_data": "a key on a farsh word whose text is on variants.problems (the parity's variant_data: the model "
@@ -2213,9 +2212,6 @@ def choice_reason(d: tuple, C) -> str | None:
         return None
     base, kind, at = d[1].split("@")[0], d[0].removeprefix("key "), d[3]
     holds = lambda name: bool(at) and all(_site_holds(C.hits, C.span, C.rawi, kind, s, name) for s in at)  # noqa: E731
-    if kind == "new only" and at and all(s in C.span.all and _across_suras(C.span, C.span.all.index(s), base)
-                                         for s in at):
-        return "model:across_suras"
     if len(d[2]) == 1:
         return f"site:{base}" if base in CHOICE_SITE_KEYS and holds(base) else None
     if base == "munfasil" and kind == "new only" and holds("munfasil:hamzatayn_kal"):
@@ -2376,8 +2372,7 @@ class _RecordCtx:
                 st = status(a.text, b.text)
                 self.text_reason[a.slot] = f"text:{st}" if st in ("order", "boundary") else \
                     self._fault(a.slot, a.text, b.text) or \
-                    ("fault:cross_read" if self._cross_read(a.slot, a.text, b.text) else None) or \
-                    ("model:across_suras" if _text_across(R, self.at[a.slot]) else None)
+                    ("fault:cross_read" if self._cross_read(a.slot, a.text, b.text) else None)
 
     def _cross_read(self, slot, old_text, new_text) -> bool:
         """fault:cross_read under a choice that leaves munfaṣil out: the old transform reads the missing key as «not
@@ -2431,31 +2426,6 @@ HAMZA_LETTERS = "\u0621\u0623\u0625\u0624\u0626\u0622"   # the hamzah letters (t
 def spine_words() -> dict:
     from mushaf_model.sources import words
     return words()
-
-
-# the keys whose site reads the next word (or, naql_word, is the hamzah's word read into the one before)
-JOINING_KEYS = ("naql_word", "idgham_kabir", "munfasil", "sakt_mafsul", "hamzatayn_kal", "hamzatayn_kal_kasr",
-                "hamzatayn_kal_fath", "hamzatayn_kal_damm", "silah_mim_hamza", "idgham_ghunna")
-
-
-def _across_suras(span, i: int, key: str) -> bool:
-    """A key whose site reads the neighbouring word, on a word whose neighbour in the span is of another sūrah (a page
-    read on over a sūrah's end)."""
-    su = lambda k: span.all[k].split(":")[0]   # noqa: E731
-    k = i - 1 if key == "naql_word" else i + 1
-    return key in JOINING_KEYS and 0 <= k < len(span.all) and su(k) != su(i)
-
-
-def _text_across(R, i: int) -> bool:
-    """A hit of the model's run that changed word i reads a word of another sūrah: its site, the word it asks, or a
-    letter it touched (a naql, an idghām, the ḍabṭ of a doubled first letter, a munfaṣil's madd over a sūrah's end)."""
-    su = lambda k: R.span.all[k].split(":")[0]   # noqa: E731
-    for h in R.hits:
-        ws = {h.word, h.word + h.ask} | {w for w, _ in h.touched}
-        if h.touched and i in {w for w, _ in h.touched} and (
-                len({su(w) for w in ws if 0 <= w < len(R.span.all)}) > 1 or _across_suras(R.span, i, h.key)):
-            return True
-    return False
 
 
 def _site_holds(hits, span, rawi: str, kind: str, slot: str, name: str) -> bool:
@@ -2588,6 +2558,16 @@ def _next_slot(X, slot: str) -> str | None:
     return X.R.span.all[i + 1] if i is not None and i + 1 < len(X.R.span.all) else None
 
 
+def _basmalah_tanwin(span, slot: str) -> bool:
+    """A sūrah's last word ending in a tanwīn the spine writes for the basmalah's bāʾ (tag before_basmalah), with the
+    span reading on into the next sūrah, no stop after it (a page)."""
+    i = span.all.index(slot) if slot in span.all else None
+    if i is None or slot == span.stop or i + 1 >= len(span.all) or span.all[i + 1].split(":")[0] == slot.split(":")[0]:
+        return False
+    w = span.words()[i]
+    return any("before_basmalah" in x.tags and x.tanwin is not None for x in w)
+
+
 def record_reason(X, kind, slot, cat, old, new) -> str | None:
     """The id of a record difference's reason (RECORD_REASONS, or a part 3a reason of CHOICE_REASONS /
     CHOICE_SITE_KEYS), each only where the word shows what it describes; None where none holds."""
@@ -2600,8 +2580,8 @@ def record_reason(X, kind, slot, cat, old, new) -> str | None:
         if k == "new only" and slot == X.R.span.stop and (X.S.keys.get(cat) or {}).get("order", [0])[0] == 2 \
                 and cat not in BOTH_STATES:
             return "fault:span_end"
-        if k == "new only" and slot in X.at and _across_suras(X.R.span, X.at[slot], cat):
-            return "model:across_suras"
+        if k == "new only" and cat == "sakt_mafsul" and _basmalah_tanwin(X.R.span, slot):
+            return "sakt_mafsul:basmalah_tanwin"
         if cat in CHOICE_SITE_KEYS and _site_holds(X.R.hits, X.R.span, X.rawi, k, slot, cat):
             return f"site:{cat}"
         return None
@@ -2617,6 +2597,12 @@ def record_reason(X, kind, slot, cat, old, new) -> str | None:
 # the listed categories the old engine reads at a stop too (mushaf_data.api.BOTH_STATES): fault:span_end's other side
 BOTH_STATES = ("hadhf_damm", "ya_zaida_listed", "ha_jam_dropped", "naql_listed")
 RECORD_REASONS = {
+    "sakt_mafsul:basmalah_tanwin": "sakt_mafsul new only on a sūrah's last word that ends in a tanwīn, on a page read "
+                                   "on into a sūrah opening with a hamzah (101:11:2, 104:9:3, 106:4:7): the spine "
+                                   "writes that tanwīn for the basmalah's bāʾ (iqlāb, tag before_basmalah), which the "
+                                   "old detector's TANWIN does not hold, so it finds none; after a sākin it keeps one "
+                                   "(93:11:4), and its _across_suras does not drop sakt_mafsul. Neither engine "
+                                   "joins the two sūrahs otherwise",
     "text:order": "the word's text: the same segments, the old text's marks in another order (a farsh text typed "
                   "unsorted; the default part's `order`)",
     "text:boundary": "the word's text: the same segments, a pause sign or overline elsewhere (the default part's "

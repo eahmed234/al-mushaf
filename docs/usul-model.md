@@ -1385,7 +1385,7 @@ letter.
 | fault:* (ghunna_alif 2,116, dabt 1,035, farsh_madd 72, cross_read 61, stop_madd 27, span_end 21, farsh_silah 8, naql_wasl 6, farsh_munfasil 4) | 3,350 | old: the default part's FAULTS, read on the model's run; cross_read also under a choice that leaves munfaṣil out (the old transform reads the missing key as «not qaṣr»; 2:6 for Qālūn with silah_mim_hamza silah) | the text |
 | site:muttasil | 1,434 | old: a hamzah written as a combining mark (kashida, yāʾ seat) or eased by a listed rule (al-lāʾī, Warsh), which its detector does not read; old only where a listed hamzah becomes a letter (9:37:2); the hamzatayn_kal seam | a row (muttaṣil is not drawn) |
 | site:ha_jam_yaqub, site:idgham_kabir_word | 846, 265 | old (as part 3a) | a row dropped |
-| model:across_suras | 649 | **model**: on a page read on over a sūrah's end it reads joining rules across it (Warsh's naql at 93:11:4/94:1:1, 102:1:1, 105:1:1, 107:1:1; al-Sūsī's idghām into 98:1:1; the ḍabṭ of 36:1:1; the munfaṣil's madd at 98:8:21; idgham_kabir and naql_word keys); the old drops occurrences that join two sūrahs (`usul._across_suras`) | **the text** of those words on those pages, and a row |
+| model:across_suras | 649 | **model**, fixed in part 3c (the reason is gone): on a page read on over a sūrah's end it read joining rules across it (Warsh's naql at 93:11:4/94:1:1, 102:1:1, 105:1:1, 107:1:1; al-Sūsī's idghām into 98:1:1; the ḍabṭ of 36:1:1; the munfaṣil's madd at 98:8:21; idgham_kabir and naql_word keys); the old drops occurrences that join two sūrahs (`usul._across_suras`) | was **the text** of those words on those pages, and a row |
 | site:munfasil | 567 | the seam; the stop word; a farsh text without the maddah (42:3:2); the mīm's ṣilah on a word where Ḥafṣ has a munfaṣil (3:119:1, part 3a's copied fault); a next word whose farsh text begins with a hamzah (57:13:6); old only on a listed hāʾ whose ṣilah the rāwī drops (4:92:19, 7:83:2, …: the old detects on Ḥafṣ's madd letter) | a row, and the munfaṣil's bar |
 | site:badal | 197 | old: the over-reach (6:54:18, 60:4:14); the badal after a hamzah eased by hamzatayn_listed («Hamz stratum», left for later); after al-Sūsī's idghām kabīr | a row dropped (badal not drawn) |
 | at:pause_sign | 172 | neither: the old marks the letter the pause sign sits on when a letter is written after it; the model's segments carry no sign | one more highlighted letter in the old |
@@ -1406,7 +1406,7 @@ reading shows its condition at every word of the key (`_site_holds`; `choice_rea
 the span's `Choices`); a key's name alone names nothing. That exposed 995 differences in the first full run, each then
 tied to its condition: 222 munfaṣil keys with one value on a stop word (the āyah read alone), 86 with their values
 (`munfasil:stop`, new: part 3a had counted them under munfasil:hamzatayn_kal by name, which now keeps 39), 100
-`model:across_suras` (new: naql_word into 94:1:1, idgham_ghunna and idgham_kabir over a sūrah's end on a page), and
+`model:across_suras` (new: naql_word into 94:1:1, idgham_ghunna and idgham_kabir over a sūrah's end on a page; fixed in part 3c), and
 the farsh, listed and combining-hamzah cases of the table above. `--part choices --engine model`
 (`build/stage0_3b/choices.txt`): the same spans, keys, ties, stop forms and refusals as part 3a, **0 differ**, 77,948
 under a reason (as before; idgham_ghunna 18,870 and naql_word 2,478 now that across_suras takes 80 and 20).
@@ -1432,3 +1432,104 @@ variant_data); wujūh 71,587, waqf 730, oracle: 0 differ. Under `--engine model`
 statements 2,006,934 sites 0, relations 60,349 enumerated and 35,079 drawn 0, tags 0. `statements_build --check`,
 `relations_build --check`: as generated; `checks.api --quick`: 3,474 of 3,481, 7 explained, open 0. Tests: 1,004 OK
 (75 modules).
+
+### Stage 0, part 3c, done 2026-12-09
+
+Part 3b found a model fault, `model:across_suras`: on a span that runs over a sūrah's end (a page), the model's joining
+rules read the next sūrah's first word. Warsh's naql joined 93:11:4 to 94:1:1 (and 102:1:1, 105:1:1, 107:1:1), al-Sūsī's
+idghām kabīr ran into 98:1:1, the ḍabṭ of 36:1:1 followed 35:45's last tanwīn, and the munfaṣil's madd sat on
+98:8:21. The old engine drops every occurrence that joins two sūrahs (`usul._across_suras`; docs/decisions.md, «No
+joining rule crosses two sūrahs», 2026-12-02). Its ground: between two
+sūrahs the basmalah readers read the basmalah (wafi 45); Ḥamzah joins the two sūrahs, and Ibn ʿĀmir, Warsh and Abū ʿAmr
+either join or pause (wafi 46); the pause is preferred over joining (wafi 47). So the default reading joins neither
+word to the other. A ṣilah before the boundary stays, because the next sūrah and the basmalah both open with a
+mutaḥarrik.
+
+**The design.** The passage already knows where a sūrah ends: the spine tags every letter of a sūrah's last word
+`sura_end`. `rules.Ctx` now reads that tag once. `Ctx.sura_end` is true when the word ends its sūrah and the passage
+reads on into the next one with no stop after it (a page). `Ctx.joined` is true when there is no stop after the word
+and it is not at a sūrah's end. Each rule that joins a word to the next reads `joined` (or `sura_end`) instead of
+`stop`:
+
+- naql_word and hamzatayn_kal (hamz.py);
+- idgham_kabir (`idgham._find_kabir`) and the ghunnah (`find_ghunna`, which is asked at a stop as before);
+- the munfaṣil (`rules.find_munfasil`), which tested the tag only at a stop and now tests it whatever follows.
+
+`sura_end` leaves a stop to `Ctx.stop`, so a sūrah read whole (its last word a stop, the next sūrah's first word only
+context) reads as before: nothing moves outside a span that runs over a sūrah's end. One consequence kept: the ghunnah
+is still asked on a sūrah's last tanwīn at its stop (85:22:3; 3b's site:idgham_ghunna, «the model asks a waṣl key at a
+stop»). Dropping `not stop` from `sura_end` would drop that too, a change outside this part.
+
+The ḍabṭ (`act_dabt`) keeps its `before_basmalah` branch from the whole-sūrah read, now on `not joined`. At a sūrah end
+on a page, the last word is written for the basmalah's bāʾ, as the spine writes it, and the next sūrah's first letter
+gets no shadda from it. The rules that only read whether the next word opens with a mutaḥarrik or a hamzah do not read
+`joined`, and the ṣilah stays (the old docstring's point).
+
+I chose this over making the sūrah's end a stop. A stop changes more than joining: madd ʿāriḍ, the stop forms, the
+waqf of Ḥamzah and Hishām. The old engine does none of that at a sūrah end inside a page: it reads the last word in
+waṣl, unjoined. The rule is stated once, in `Ctx`, and the tag it reads is the one the whole-sūrah read already uses.
+
+**8:75 → 9:1** (no basmalah: `before_basmalah` is not on 8:75:22). The old engine joins nothing there either:
+`_across_suras` tests only that the sūrah differs, not whether a basmalah follows. It writes 8:75:22 as the spine does,
+with the iqlāb sign before 9:1:1's bāʾ, and 9:1:1 with no rule from the word before. The model does the same: the ḍabṭ
+takes the next letter's class (bāʾ: iqlāb), and no joining rule fires. No page reads across this end (8:75 ends page
+186), so it was checked on the range 8:75-9:1 (`records_diff`, Warsh, al-Sūsī, Khalaf ʿan Ḥamzah, Ḥafṣ, Qālūn): nothing
+differs at 8:75:22 or 9:1:1, before the fix or after.
+
+**What still differs at a sūrah's end: sakt_mafsul** (60 records: 101:11:2, 104:9:3 and 106:4:7, each of the
+twenty ruwāt, on pages 600-602). `_JOINING` does not hold sakt_mafsul, so the old engine keeps it across a sūrah's
+end: after a sākin it has one (Warsh's 93:11:4, in both engines). After a tanwīn it has none. The spine writes a
+sūrah's last tanwīn for the basmalah's bāʾ (iqlāb, tag `before_basmalah`), and the old detector's `TANWIN` set does not
+hold that form. The model reads the tanwīn as a tanwīn and finds the site. This is an old detector's reading of the
+written form, not a joining rule, so the model keeps sakt_mafsul as the old `_JOINING` does. The parity names it
+`sakt_mafsul:basmalah_tanwin` (RECORD_REASONS). Its condition, at the word: a record new only, on a word with a
+`before_basmalah` tanwīn, with no stop after it and the span reading on into the next sūrah (`_basmalah_tanwin`).
+Whether sakt_mafsul belongs across a sūrah's end at all, when the default reading joins nothing there, is a question
+for Eisa (wafi 45-47); it is not changed here.
+
+**The parity.** The reason `model:across_suras` is gone, along with `JOINING_KEYS`, `_across_suras` and `_text_across`
+(nothing else used them). `tests/test_model_records.py` `test_across_suras`: on the page from 93 into 94 (Warsh), the
+records equal the old engine's at both words. With `Ctx.sura_end` mocked to False (the boundary taken away), the naql
+across it differs and no reason names it. `test_basmalah_tanwin`: the page from 101 into 102 names its sakt_mafsul
+under the new reason. Broken: the condition does not hold after a sākin (93:11:4), on the word at its stop (sūrah 101
+read whole), or with the `before_basmalah` tag taken away.
+
+**The proof** (targeted, `build/stage0_3c/`; the sūrahs on the 24 pages the fix changes, 4-5, 8-9, 17-20, 24-25,
+34-36, 38-39, 48-49, 54-55, 67-68, 73-74, 76-79, 84-87, 90-94, 96-114). Every one of those pages for each of the twenty
+ruwāt, `records_diff` (`pages.txt`): 0 unnamed, 60 under sakt_mafsul:basmalah_tanwin, nothing under a sūrah-end reason
+otherwise. `--part default` over the sūrahs, against the same run on 7e24767 (`default.txt`, `before_default.txt`):
+identical, 0 differ.
+
+**The audit** (the full run, `build/stage0_3c/audit/`, every command exit 0). `tools/test.py`: 1,005 OK.
+`--part records --engine model`: **0 differ**, 164,321 under a reason (3b: 165,087). `--part choices --engine model`:
+**0 differ**, 77,898 under a reason (3b: 77,948). Every other part under `--engine model` and the whole parity in the
+old mode print what they printed for part 3b (default 1,548,573 compared, 13 skipped, 0 differ; passage, sites,
+statements, relations and tags 0 differ). `checks.api --quick` 3,474 / 3,481, open 0; `statements_build --check` and
+`relations_build --check` as generated.
+
+What moved between the two audits, reason by reason; nothing else changed by one:
+
+| reason | 3b | 3c | why |
+|---|---|---|---|
+| model:across_suras (records) | 649 | gone | 359 fixed; 290 were the ghunnah on a sūrah's last tanwīn at its stop (below), which this reason took first because the next sūrah's first word is in the span as context |
+| site:idgham_ghunna (records) | 44,713 | 45,003 | those 290, back under the reason part 3a gave them |
+| fault:dabt (records) | 1,035 | 568 | 467 were not the old engine's fault: on a page read on over a sūrah's end the model wrote the last tanwīn or nūn for the next sūrah's first letter, and the reason's condition (the new text fits the next word, the old does not) held across the end. Ḥafṣ had 23 of them and now has none |
+| sakt_mafsul:basmalah_tanwin (records) | – | 60 | new, above |
+| model:across_suras (choices) | 100 | gone | 20 fixed (naql_word into a sūrah's first word); 80 the stop's ghunnah |
+| site:idgham_ghunna (choices) | 18,870 | 18,950 | those 80, as in part 3a |
+| order:sites (choices) | 5,089 | 5,059 | the key order that followed from the 20 keys now gone |
+
+The 467 under `fault:dabt` are the lesson of this part: a reason whose condition reads the next word must not read it
+over a sūrah's end, or it hides a fault of the model under a fault of the old engine. `_fault` now holds `fault:dabt`
+only where the word and the neighbour it reads are of one sūrah (`tests/test_model_records.py`
+`test_dabt_across_suras`: Ḥafṣ's page from 101 into 102; with the boundary taken away the text of 101:11:2 differs
+and no reason names it; with the new condition taken out, `fault:dabt` names it and the test fails). The records part
+run again after that change: the same counts, 568 under `fault:dabt`, 0 differ (`build/stage0_3c/audit2/`).
+
+**Stage 0's acceptance** (§8's table: «the parity runs with no old-engine input»). Met: under `--engine model` the
+model reads its own span, stop, farsh selection, choices, defaults, ties and per-word records from `mushaf_model/`
+and `data/`, and the old engine is called only for the side that is compared (the list is in the docstring of
+`tools/model_parity.py`). Two things the parity itself still takes from old code, neither an input of the model:
+`compare`'s family skips read the old occurrences (the records part compares every word's text with no skip), and
+the page spans come from `render.page`, which imports `mushaf_data` (stage 1's matter: the facade is what the render
+will call).

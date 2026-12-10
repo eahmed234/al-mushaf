@@ -5,7 +5,9 @@ A rule has two halves: `find(ctx)` says where it applies in one word (its sites,
 the old engine's category name so the spike's adapter can answer), and `act(ctx, site, value)` applies one value and
 returns the segments it touched. A rule never sees a rāwī or a place: `run` asks `params(key, word index)` for each
 site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
-a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`).
+a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`). A rule that joins a word to the
+next (the idghām and its ḍabṭ, the ghunnah, the naql and the two hamzahs across words, the munfaṣil) reads `Ctx.joined`:
+not at a stop and not over a sūrah's end (`Ctx.sura_end`), which a passage over two sūrahs (a page) reads unjoined.
 
 Strata, in order (§5.3; and f, the waqf of Ḥamzah and Hishām on the stopped word, waqf.py, §6): (a) first the three
 madd keys that change no text (madd_arid at a stop, lin_hamz, madd_lazim_haraka: found on the word as given, as the old
@@ -64,6 +66,21 @@ class Ctx:
     @property
     def stop(self) -> bool:
         return self.i in self.passage.stops or self.i + 1 >= len(self.passage.words)
+
+    @property
+    def sura_end(self) -> bool:
+        """The word ends its sūrah (the spine's tag `sura_end`) and the passage reads on into the next sūrah with no
+        stop after it (a page; at a stop `Ctx.stop` already says the word is not joined). Between two sūrahs the
+        basmalah readers read the basmalah (wafi 45), Ḥamzah joins, and Warsh, Abū ʿAmr and Ibn ʿĀmir join or pause
+        (wafi 46), the pause preferred (wafi 47): the default reading, as the old engine's (`usul._across_suras`),
+        joins neither word to the other. The spine writes the last word for what follows it (`before_basmalah`)."""
+        return not self.stop and any("sura_end" in x.tags for x in self.word)
+
+    @property
+    def joined(self) -> bool:
+        """The word is read joined to the next: no stop after it and no sūrah's end (a rule across the boundary reads
+        this; a ṣilah, whose letter the basmalah's and the next sūrah's first mutaḥarrik both keep, does not)."""
+        return not self.stop and not self.sura_end
 
     @property
     def next_word(self) -> Word | None:
@@ -320,12 +337,13 @@ def act_sign(ctx: Ctx, site: Site, v: str) -> list:
 def find_munfasil(ctx: Ctx) -> list[Site]:
     """A madd letter ending the word before the next word's hamzah. Written at a stop too, as the muṣḥaf writes the waṣl
     form at an āyah's end (KFGQPC: Ḥafṣ, Shuʿbah, Warsh with the sign on 20:73's last word, Qālūn and al-Bazzī with
-    their qaṣr without it); not after a sūrah's last word (tag sura_end), nor after the passage's last word."""
+    their qaṣr without it); not after a sūrah's last word (tag sura_end: at a stop, or read on into the next sūrah,
+    `Ctx.sura_end`), nor after the passage's last word."""
     w = ctx.word
     out = [Site("munfasil", j) for j, s in enumerate(w) if "inner_munfasil" in s.tags]
     j = last_sounding(w)
     if j is not None and madd_letter(w, j) and ctx.nxt is not None and ctx.nxt.hamzah is not None \
-            and not (ctx.stop and any("sura_end" in x.tags for x in w)):
+            and not any("sura_end" in x.tags for x in w):
         out.append(Site("munfasil", j))
     return out
 
