@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,065 OK (78 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-10 | `python3 tools/test.py` |
+| Tests | 1,065 OK (78 modules; about 3½ min, slow modules split by test); web `npm test` and typecheck as run 2026-12-10 (docs/usul-model.md "Stage 3"; `seat.test.ts` added with the small alif and tas-hīl dot fix) | 2026-12-10 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -90,9 +90,9 @@ Rendering (by eye; sheets in `build/`):
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
 12. Decided 2026-12-10: published packs are versioned by git tags (decisions.md, Rendering); to set up at the switch.
-    Open from 2026-12-10: the thaw for 39:56:4 (yāʾ on the rasm, as 12:19:8); the drawing of the tas-hīl dot with a
-    small alif (43:58:2 and 35 farsh texts; sheets in `build/eisa_493/`), then 43:58:2's typing; Warsh's آلآن and
-    the līn (dabba 177-183, 201-202; decisions.md, Reading rulings).
+    Open from 2026-12-10: 43:58:2's typing (it draws right in either mark order since the fix of 2026-12-10,
+    docs/render.md §8; the new decoder loads it only in KFGQPC's order); Warsh's آلآن and the līn (dabba 177-183,
+    201-202; decisions.md, Reading rulings).
 
 ## Next steps
 
@@ -123,8 +123,8 @@ Rendering (by eye; sheets in `build/`):
    packs byte-identical), and the web judges the whole choice by them when the field is there (`readingConflicts`;
    catalogues without it, the live site's, go the old way). Proved on every selection: Warsh 93,312 (91,627
    refused), Khallād 24; `binds` alone differs on 12, all `warsh_alan_lin_10_91_1` (Waits on Eisa 12).
-   **Next: stage 4, the switch, with Eisa.** Before it, approved or asked 2026-12-10: the thaw of 39:56:4; the
-   merge of the tas-hīl dot drawing fix (branch `claude/quizzical-austin-f68962`, uncommitted in its worktree).
+   **Next: stage 4, the switch, with Eisa.** Right after it (Eisa, decisions.md): the badal detector, then
+   39:56:4 retyped with the yāʾ on the rasm (`data/farsh_edits/039.yaml`; approved 2026-12-10).
    Found, not fixed (output would change): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
    `silah_mim_hamza` can be chosen apart in both engines (no tie; wafi 51 gives him one choice before any

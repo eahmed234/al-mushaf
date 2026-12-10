@@ -671,7 +671,10 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
   const tatweel = shaper.glyphOf(0x0640);
   const wordWidth = (w: number, feats: Map<number, Feat[]> | null) => {
     const run = runs[w], dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
-    if (dot?.length || run.text.includes("\u06DC")) return shape(w, feats).advance;
+    // (the small alif with the tas-h\u012Bl dot is shaped through `pieces` too: layout.ts SEAT)
+    if (dot?.length || run.text.includes("\u06DC") || (run.text.includes("\u06EC") && run.text.includes("\u0670"))) {
+      return shape(w, feats).advance;
+    }
     const wi = li.wordInfos[w];
     const fs: FeatureRange[] = [...globalFeatures, ...(wordFeatures.get(w) ?? [])];
     if (feats) {

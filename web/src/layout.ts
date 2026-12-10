@@ -403,6 +403,38 @@ const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
 export const SAKT = { gap: 45, scale: 0.7, clear: 90, pauseClear: 120, step: 40, tries: 24 } as const;
 const SMALL_SIN = 0x06dc;
 
+/** The tas-hīl dot (U+06EC) on a letter that also carries the small alif (U+0670), in either order. HarfBuzz sorts a
+ *  letter's marks by combining class (U+0670 35 before U+06EC 230), so both orders reach the font as one; the font
+ *  turns the small alif after a letter that joins nothing into its spacing glyph (raised, about 150-450 units up) and
+ *  anchors the dot on that glyph at about 249 units, over its ink: a dot at mid height and no small alif to be seen
+ *  (Eisa, 2026-12-10: Qālūn p493 43:58:2). `pieces` draws them as the prints do (Qālūn pp. 132, 493):
+ *  - on an alif (43:58:2; 7:123:3, 20:71:2, 26:49:2): the dot over the alif, the small alif after it as the font
+ *    draws it. The letter is shaped as alif, its other marks, U+06EC, CGJ, U+0670: the combining grapheme joiner
+ *    stops the sort, so the font anchors the dot on the alif (its own anchor); the joiner's glyph is not drawn.
+ *  - on any other letter (a rāʾ: 6:40:2 and the 33 like it): the small alif is the dot's seat. The letter is shaped
+ *    with the dot last (the sorted order, so its glyph keeps its own cluster), then the small alif's spacing glyph is
+ *    set on the line and the dot centred over its ink `gap` units above it (the print: about 80-100 units).
+ *  Only where the two code points stand on one letter, not a tas-hīl dot letter (a tatweel's); no rule. */
+export const SEAT = { gap: 90 } as const;
+const DAGGER = 0x0670, ALIF = 0x0627, CGJ = "\u034f";
+
+/** The letters carrying both the small alif and the tas-hīl dot: letter index → code-point indices of its base, the
+ *  small alif and the dot. */
+export function seatLetters(cps: readonly string[], letter: readonly number[]): Map<number, { base: number; dagger: number; dot: number }> {
+  const out = new Map<number, { base: number; dagger: number; dot: number }>();
+  cps.forEach((c, k) => {
+    if (MARK.test(c) || c.codePointAt(0) === TATWEEL) return;
+    let dagger = -1, dot = -1;
+    for (let j = k + 1; j < cps.length && letter[j] === letter[k]; j++) {
+      const cp = cps[j].codePointAt(0);
+      if (cp === DAGGER) dagger = j;
+      else if (cp === DOT_SIGN) dot = j;
+    }
+    if (dagger >= 0 && dot >= 0) out.set(letter[k], { base: k, dagger, dot });
+  });
+  return out;
+}
+
 // Arabic joining types (Unicode ArabicShaping.txt), for the letters the spine and the engine write. Dual-joining
 // (tatweel left out: here it is only the tas-hīl dot letter's, which joins nothing) and right-joining letters.
 const DUAL_JOINING = /^[\u0626\u0628\u062a-\u062e\u0633-\u063a\u0641-\u0647\u0649\u064a\u066e\u066f\u0678-\u0687\u069a-\u06bf\u06c1\u06c2\u06cc\u06ce\u06d0\u06d1\u06fa-\u06fc\u06ff]$/u;
@@ -573,6 +605,32 @@ export function saktFault(shaper: Pick<Shaper, "inkBounds" | "glyphOf">, text: s
   return null;
 }
 
+/** A word's small alif with the tas-hīl dot as drawn (SEAT), checked: on an alif, the dot above the alif (its ink's
+ *  centre over the alif's ink) and the small alif after it (left of the alif's ink); on another letter, the small alif's
+ *  foot on the line and the dot above it, centred; the dot overlapping no other glyph's box. Returns what fails, else
+ *  null. */
+export function seatFault(shaper: Pick<Shaper, "inkBounds">, text: string, ps: readonly Piece[]): string | null {
+  const cps = Array.from(text);
+  const box = (q: Piece) => { const [a, b, c, d] = shaper.inkBounds(q.g); return [q.x + a * q.scale, q.y + b * q.scale, q.x + c * q.scale, q.y + d * q.scale]; };
+  for (const [lt, s] of seatLetters(cps, letterIndex(cps))) {
+    const dot = ps.find((q) => q.ch === s.dot), dagger = ps.find((q) => q.ch === s.dagger);
+    const onAlif = cps[s.base].codePointAt(0) === ALIF;
+    const seat = onAlif ? ps.find((q) => q.ch === s.base) : dagger;
+    if (!dot || !dagger || !seat) return `${text}: letter ${lt} lacks its dot, small alif or seat`;
+    const [d0, e0, d1] = box(dot), [s0, t0, s1, t1] = box(seat);
+    if (e0 < t1) return `${text}: the dot of letter ${lt} is not above its ${onAlif ? "alif" : "small alif"}`;
+    if ((d0 + d1) / 2 < s0 || (d0 + d1) / 2 > s1) return `${text}: the dot of letter ${lt} is off its ${onAlif ? "alif" : "small alif"}`;
+    if (onAlif && box(dagger)[2] > s0 + 1) return `${text}: the small alif of letter ${lt} is not after its alif`;
+    if (!onAlif && Math.abs(t0) > 1) return `${text}: the small alif of letter ${lt} is not on the line`;
+    for (const o of ps) {
+      if (o === dot) continue;
+      const [a0, b0, a1, b1] = box(o);
+      if (a1 > d0 && a0 < box(dot)[2] && b1 > e0 && b0 < box(dot)[3]) return `${text}: the dot of letter ${lt} overlaps glyph ${o.g}`;
+    }
+  }
+  return null;
+}
+
 /** Abū Jaʿfar's sakt signs (SAKT): every small sīn of the word over its own letter, and room between letters where a
  *  sīn would come within `clear` of another glyph. `shapeWith(kash)` shapes the word with tatweels after some letters. */
 function placeSakt(shaper: Shaper, sinG: number, cps: readonly string[], letter: readonly number[],
@@ -641,16 +699,37 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   const [dx0, dy0, dx1, dy1] = shaper.inkBounds(dotG);
   const dotW = (dx1 - dx0) * p.dotScale, dotH = (dy1 - dy0) * p.dotScale;
   const dotBottom = p.dotMid - dotH / 2, dotTop = p.dotMid + dotH / 2;
+  // the small alif and the tas-hīl dot on one letter (SEAT): on an alif, reordered for the font; else set by hand
+  const seats = seatLetters(cps, letter);
+  // each such letter goes to the font in one order, whichever was typed (a sort by HarfBuzz would merge the two marks'
+  // clusters): on an alif, the dot before a CGJ and the small alif after it; else the dot last (the sorted order)
+  const reorder = new Map<number, number[]>(), onDagger: { dagger: number; dot: number }[] = [];
+  for (const [lt, s] of seats) {
+    const alif = cps[s.base].codePointAt(0) === ALIF, marks: number[] = [];
+    for (let j = s.base + 1; j < cps.length && letter[j] === lt; j++) if (j !== (alif ? s.dagger : s.dot)) marks.push(j);
+    reorder.set(lt, alif ? [s.base, ...marks, -1, s.dagger] : [s.base, ...marks, s.dot]);  // -1: the CGJ
+    if (!alif) onDagger.push(s);
+  }
 
   // shape the word, with `kash[k]` tatweels after letter k (room for the sakt signs; none otherwise)
   const shapeWith = (kash: ReadonlyMap<number, number>) => {
     // wrap each standalone-dot letter in ZWNJs; `at` maps the shaped text's code points back to `text`'s
-    const src: string[] = [], at: number[] = [], added = new Set<number>();
+    const src: string[] = [], at: number[] = [], added = new Set<number>(), joiner = new Set<number>();
     let last = 0;
     const put = (k: number) => {
-      src.push(cps[k]); at.push(k);
+      const end = k + 1 === cps.length || letter[k + 1] !== letter[k];
+      const reo = reorder.get(letter[k]);
+      if (!reo) { src.push(cps[k]); at.push(k); }
+      else if (end) {
+        // the whole letter at its last code point, in the order above
+        const dagger = reo[reo.length - 1];
+        for (const j of reo) {
+          if (j < 0) { joiner.add(src.length); src.push(CGJ); at.push(dagger); }
+          else { src.push(cps[j]); at.push(j); }
+        }
+      }
       const n = kash.get(letter[k]) ?? 0;
-      if (n && (k + 1 === cps.length || letter[k + 1] !== letter[k])) {
+      if (n && end) {
         const b = letter.indexOf(letter[k]);  // (the tatweel counts as its letter's base: its colour, not a mark)
         for (let j = 0; j < n; j++) { added.add(src.length); src.push(String.fromCodePoint(TATWEEL)); at.push(b); }
       }
@@ -663,7 +742,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
       last = e;
     }
     for (let k = last; k < cps.length; k++) put(k);
-    const wrapped = src.length !== cps.length;
+    const wrapped = src.length !== cps.length || at.some((t, i) => t !== i);
     const feats = wrapped && features ? remapFeatures(features, at) : features;
     const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
     const dotLetters = new Set<number>();
@@ -678,9 +757,20 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
         slotAt.set(lt, ps.length);
         continue;
       }
+      if (joiner.has(g.cl) && g.ax === 0) continue;  // the CGJ's glyph (SEAT): nothing to draw
       ps.push({ g: g.g, x: x + g.dx, y: g.dy, letter: lt, ax: g.ax, ch, free: g.g === sinG && g.dx === 0 && g.dy === 0,
         kash: added.has(g.cl) });
       x += g.ax;
+    }
+    // the small alif as the dot's seat (SEAT): its spacing glyph on the line, the dot centred over it
+    for (const s of onDagger) {
+      const d = ps.find((q) => q.ch === s.dagger), o = ps.find((q) => q.ch === s.dot);
+      if (!d || !o) continue;
+      const [ax0, ay0, ax1, ay1] = shaper.inkBounds(d.g);
+      if (d.ax > 0) d.y = -ay0;
+      const [ox0, oy0, ox1] = shaper.inkBounds(o.g);
+      o.x = d.x + (ax0 + ax1) / 2 - (ox0 + ox1) / 2;
+      o.y = d.y + ay1 + SEAT.gap - oy0;
     }
     return { ps, x, slotAt };
   };

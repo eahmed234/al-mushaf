@@ -286,8 +286,11 @@ Places (Eisa):
   the yāʾ's shape, so the yāʾ is that letter with its vowel after the dagger alif, as the non-Kūfīs' 12:19:8 is typed
   in `data/farsh_text`, and not a small high yāʾ (U+06E7) added beside it. The print of Abū Jaʿfar draws it so
   (page 464: the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah
-  353). Both texts typed so load in the new decoder. A thaw of `data/farsh_text/039.yaml`, to be approved; it
-  changes page 464 for Ibn Wardān and Ibn Jammāz in both engines.
+  353). Both texts typed so load in the new decoder. Approved by Eisa 2026-12-10, to be done right after the
+  engine switch (his choice the same day): the farsh is not frozen, so it is an edit in `data/farsh_edits/039.yaml`
+  (`pipeline.farsh_edits apply 39`), but before the switch the word is the engine comparisons' example of a text
+  the decoder cannot read, and the old-engine baseline would have to be rebuilt. It changes page 464 for Ibn
+  Wardān and Ibn Jammāz; with it the model writes the madd of Ibn Wardān's sukūn wajh.
 - **43:58:2 is not ruled on its typing yet** (Eisa, 2026-12-10): the word cannot be read as drawn. The print draws
   a full alif, the tas-hīl dot above it, and the small alif after it (Qālūn, page 493); ours draws the dot beside a
   thin alif, in either order of the two marks. The same holds for the other farsh texts with a small alif and the
