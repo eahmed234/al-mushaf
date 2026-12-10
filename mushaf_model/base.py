@@ -50,6 +50,9 @@ TAGS = {
     "ya_absent": "a yāʾ al-iḍāfah Ḥafṣ drops (his word ends in its kasrah): the yāʾ is added neutral (the same list)",
     "inner_munfasil": "the small alif of the vocative yāʾ or the hāʾ of tanbīh, joined in writing to a hamzah "
                       "(patterns.inner_munfasil): a madd across a word boundary inside one written word",
+    "idkhal": "the small alif a farsh text writes between a word's first hamzah (with a vowel) and a second hamzah: the "
+              "alif al-faṣl of an idkhāl, as hamz.py's hamzatayn act writes it: not a muttaṣil (rules.find_muttasil); "
+              "none in the spine (FARSH_ONLY)",
     "article": "a hamzat al-waṣl followed by a lām (ٱل…): the yāʾ al-iḍāfah's case «before hamzat waṣl with lām al-taʿrīf» "
                "reads it from the next word's first segment",
     "badal_listed": "a badal the old engine finds only from the badal table's listed entries (الآن، آلآن after the naql; "
@@ -133,7 +136,7 @@ TAGS = {
 KIND = {
     "pronoun_ha": "c: lexicon root_ha (was c: usul.ROOT_HA; and b: silah_listed's places; a: a written ṣilah letter)",
     "silah_listed": "b", "mim_jam": "a", "ya_idafa": "b", "ya_absent": "b (ya_idafa's places, the word's last vowel)",
-    "inner_munfasil": "a: patterns.inner_munfasil (was c: usul._inner_munfasil)", "article": "a", "badal_listed": "b",
+    "inner_munfasil": "a: patterns.inner_munfasil (was c: usul._inner_munfasil)", "idkhal": "a", "article": "a", "badal_listed": "b",
     "madd_harfi": "a", "fawatih": "a",
     "hamz_ayn": "a: patterns.ibdal_sakin_case (was c: cases.case_for)",
     "hamz_lam": "a: patterns.ibdal_sakin_case (was c: cases.case_for)",
@@ -417,8 +420,11 @@ def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
 
 
 # the tags added after 123851c, which tools/model_tags_oracle.py (the code of 123851c) does not compute: its comparison
-# leaves them out, and `tools/model_parity.py --part sites` proves them against the old engine's occurrences
-NEW_TAGS = frozenset({"arid", "lin"})
+# leaves them out, and `tools/model_parity.py --part sites` proves them against the old engine's occurrences (idkhal:
+# facade_parity's farsh kind, the muttaṣil the old engine does not read there)
+NEW_TAGS = frozenset({"arid", "lin", "idkhal"})
+# the tags only a farsh text's word carries (no spine word has the letters they read): idkhal
+FARSH_ONLY = frozenset({"idkhal"})
 
 
 def _madd_tags(w: str, segs: list[Seg]) -> None:
@@ -449,6 +455,9 @@ def make(slot: str, w: str) -> Word:
     inner = _inner_munfasil_seg(w, segs)
     if inner is not None:
         segs[inner] = _tag(segs[inner], "inner_munfasil")
+    if len(segs) > 2 and segs[0].hamzah is not None and segs[0].vowel and segs[1].small == "alif" \
+            and segs[2].hamzah is not None:   # (an idkhāl a farsh text writes: TAGS)
+        segs[1] = _tag(segs[1], "idkhal")
     # madd: off every letter but a hamzah (أٓ: the alif after it)
     for i, s in enumerate(segs):
         if s.madd and s.hamzah is None:

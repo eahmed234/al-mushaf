@@ -43,6 +43,9 @@ marks are read on the word in waṣl and moved to the stop form by its letters (
 """
 from __future__ import annotations
 
+import dataclasses
+from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
@@ -265,14 +268,79 @@ class Run:
     asked: list = field(default_factory=list)   # statements.Params.asked: (slot, key, value, where from)
 
 
+# --- the memo: what run_records reads again for every reading of a span ---------------------------------------------
+# A page build reads one span many times (render.pack: the default, each key's values, prepare), and each run_records
+# ran choices.of and Ḥafṣ's run of the span again, though neither reads the choice beyond its farsh part (measured in
+# stage 2: 137 calls of choices.of for 22 distinct keys, 137 of Ḥafṣ's run for 5, on 16 pages). Both are kept here,
+# keyed on all they read (`_of_key`, `_hafs_key`); the rules, statements and data they also read do not change in a
+# process. Bounded (MEMO entries each, least recently used dropped first); per process, so a forked pool worker has
+# its own copy. A test that patches what they read clears it (`clear_memo`).
+MEMO = 32
+_OFS: OrderedDict = OrderedDict()
+_HAFS: OrderedDict = OrderedDict()
+
+
+def clear_memo() -> None:
+    """Empty the memo (a test that patches the rules, the statements or the data they read)."""
+    _OFS.clear()
+    _HAFS.clear()
+
+
+@contextmanager
+def fresh():
+    """The memo emptied on entering and on leaving: `with mock.patch…(…), fresh():` reads under the patch, and nothing
+    read under it is left for a later reading."""
+    clear_memo()
+    try:
+        yield
+    finally:
+        clear_memo()
+
+
+def _memo(cache: OrderedDict, key: tuple, make):
+    if key in cache:
+        cache.move_to_end(key)
+        return cache[key]
+    v = cache[key] = make()
+    while len(cache) > MEMO:
+        cache.popitem(last=False)
+    return v
+
+
+def _of_key(rawi: str, ref: str, stop, choice: dict) -> tuple:
+    """What choices.of reads: the rāwī, the span, the stop and the `farsh:` part of the choice (no other key)."""
+    return rawi, ref, stop, tuple(sorted((k, v) for k, v in choice.items() if k.startswith("farsh:")))
+
+
+def _hafs_key(ref: str, stop) -> tuple:
+    """What Ḥafṣ's run of the span reads: the span and the stop (his default reading, no choice)."""
+    return ref, stop
+
+
+def _choices(rawi: str, ref: str, stop, choice: dict):
+    """choices.of for a run, memoised. Each run gets its own shallow copy (dataclasses.replace), so a caller that sets
+    a field of its Run's `choices` (a test sets `hits` or `forms`) changes no other run's; its lists and dicts are
+    shared and no caller changes them in place (api.Mushaf.prepare copies `avail`)."""
+    return dataclasses.replace(_memo(_OFS, _of_key(rawi, ref, stop, choice), lambda: of(rawi, ref, stop, choice)))
+
+
+def _hafs_run(ref: str, stop) -> tuple[frozenset, frozenset]:
+    """(Ḥafṣ's munfaṣil words, his sites as (slot, key)) for the span's default reading, memoised, frozen."""
+    def make():
+        H = SP.read("hafs", ref, stop)
+        _, hp, _ = _run(H, "hafs", {})
+        return (frozenset(H.all[x.i] for x in hp.sites if x.key == "munfasil"),
+                frozenset((H.all[x.i], x.key) for x in hp.sites))
+    return _memo(_HAFS, _hafs_key(ref, stop), make)
+
+
 def hafs_sites(ref: str, stop, p=None) -> set:
     """{(slot, key)}: the sites Ḥafṣ's default reading of the span asks (strata a-e); `p`, the Params of the rāwī's run,
-    is given his munfaṣil words (choices.keeps reads them from the same run)."""
-    H = SP.read("hafs", ref, stop)
-    _, hp, _ = _run(H, "hafs", {})
+    is given his munfaṣil words (choices.keeps reads them from the same run). Fresh sets from the memo (`_hafs_run`)."""
+    munfasil, sites = _hafs_run(ref, stop)
     if p is not None:
-        p._hafs_munfasil = {H.all[x.i] for x in hp.sites if x.key == "munfasil"}
-    return {(H.all[x.i], x.key) for x in hp.sites}
+        p._hafs_munfasil = set(munfasil)
+    return set(sites)
 
 
 def _record_info(cat: str) -> dict:
@@ -291,7 +359,7 @@ def _case_name(cat: str, own: str | None = None):
 def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> Run:
     """The reading and its records (module docstring)."""
     choice = dict(choice or {})
-    C = of(rawi, ref, stop, choice)
+    C = _choices(rawi, ref, stop, choice)
     r = C.resolve(choice)
     P = C.span
     S = statements()

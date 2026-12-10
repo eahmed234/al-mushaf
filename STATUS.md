@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,034 OK (76 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
+| Tests | 1,055 OK (77 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-10 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -110,9 +110,16 @@ Rendering (by eye; sheets in `build/`):
    with its condition at the word. **Stage 1 done 2026-12-09**: the facade `mushaf_model/api.py` (the old call
    signature over the model; nothing calls it yet), `tools/facade_parity.py`: every page and sūrah of every rāwī
    and the choices sample, call by call, 0 unexplained, 364,691 under a reason (usul-model.md "Stage 1": what each
-   changes in a pack). Next: stage 2, the packs built from both engines and diffed. Taḥrīr binds
+   changes in a pack; with the farsh kind added in stage 2, 368,807). **Stage 2 done 2026-12-10**: the pack build
+   reads either engine (`render/engine.py`, `--engine model --out DIR`; the default build is unchanged),
+   `tools/pack_diff.py` compares the two builds page by page: all 20 ruwāt, pages 1-604, 112,854 differences, each
+   under one of stage 1's reasons, 0 unnamed (usul-model.md "Stage 2": the table says what a reader sees for each).
+   Four model faults it found are fixed (the writer on 39:56:4, the idkhāl alif of a farsh text at 43:19:8, the
+   facade's munfaṣil hide, and `records.run_records` memoised: the model build is about 36 min against 11).
+   Next: stage 3, the page's constraint rows from the whole reading's validity (today the model build still takes
+   them from `mushaf_data.constraints`). Taḥrīr binds
    per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
-   Found, not fixed (output would change; for the pack diff of stage 2): `madd_lazim_haraka` offered at 29:1:1 to
+   Found, not fixed (output would change): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
    `silah_mim_hamza` can be chosen apart in both engines (no tie; wafi 51 gives him one choice before any
    mutaḥarrik, hamzah or not; Eisa 2026-12-09: both or neither, fix with the switch; decisions.md); `sakt_mafsul`

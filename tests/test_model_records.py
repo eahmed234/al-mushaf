@@ -12,6 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from mushaf_data.paths import SPINE
+from mushaf_model import records
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -81,7 +82,7 @@ class Equal(unittest.TestCase):
         d = MP.records_diff(_mushaf(), "warsh", ref, stop)
         self.assertEqual(_unnamed(d), [])
         self.assertEqual({(x[0], x[2]) for x in d if x[2] in ends}, {("sakt_mafsul:sura_end", "93:11:4")})
-        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
+        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)), records.fresh():
             broken = MP.records_diff(_mushaf(), "warsh", ref, stop)
         self.assertTrue(ends <= {x[2] for x in _unnamed(broken)}, _unnamed(broken)[:4])
 
@@ -97,7 +98,7 @@ class Equal(unittest.TestCase):
         ref, stop = P.page_span("hafs", P.page_lines(p))
         d = MP.records_diff(_mushaf(), "hafs", ref, stop)
         self.assertEqual([x for x in d if x[2] == "101:11:2"], [])
-        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
+        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)), records.fresh():
             broken = MP.records_diff(_mushaf(), "hafs", ref, stop)
         self.assertIn("101:11:2", {x[2] for x in _unnamed(broken)}, [x for x in broken if x[2] == "101:11:2"])
         self.assertNotIn("fault:dabt", {x[0] for x in broken if x[2] == "101:11:2"})
@@ -128,7 +129,7 @@ class Equal(unittest.TestCase):
         has = lambda: any(r.cat == "sakt_mafsul" for w in records.read("warsh", ref, stop=stop)   # noqa: E731
                           if w.slot == "93:11:4" for r in w.rules)
         self.assertFalse(has())
-        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)):
+        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)), records.fresh():
             self.assertTrue(has())
 
     def test_equal_where_unnamed(self):
@@ -218,6 +219,68 @@ class Broken(unittest.TestCase):
             w, r = _first(R, lambda w, r: r.at and any(e["clusters"] for e in r.at))
             r.at = [{"slot": e["slot"], "clusters": e["clusters"][1:]} for e in r.at]
         self.assertIn("rule.at", [d[1] for d in _unnamed(_diff("susi", "1", tamper=pause))])
+
+
+@spine
+class Memo(unittest.TestCase):
+    """run_records' memo of choices.of and Ḥafṣ's run (records.MEMO) changes no reading: keyed on all each reads.
+    Broken inputs: a key without the farsh choice, or without the stop, makes the records comparison differ (unnamed);
+    Ḥafṣ's key without the stop gives the stopped span another span's sites."""
+
+    def _broken(self, name, key):
+        from unittest import mock
+        return mock.patch.object(records, name, key)
+
+    def test_farsh_choice_in_the_key(self):
+        import model_parity as MP
+        from mushaf_model import span as SP
+        k = list(SP.texts("qalun", "43:19:8"))[1]   # (Qālūn's second text there: a farsh choice of the span)
+        diff = lambda: MP.records_diff(_mushaf(), "qalun", "43:19", choice={"farsh:43:19:8": k})   # noqa: E731
+        with records.fresh():
+            records.read("qalun", "43:19")
+            self.assertEqual(_unnamed(diff()), [])
+        with self._broken("_of_key", lambda r, ref, stop, ch: (r, ref, stop)), records.fresh():
+            records.read("qalun", "43:19")   # (the default's Choices, then given to the farsh choice)
+            self.assertNotEqual(_unnamed(diff()), [])
+
+    def test_stop_in_the_key(self):
+        import model_parity as MP
+        rawi, ref = "khallad", "2:14"   # (a stop word with two stop forms: tests/test_model_choices._stop_forms)
+        with records.fresh():
+            records.read(rawi, ref, stop=False)
+            self.assertEqual(_unnamed(MP.records_diff(_mushaf(), rawi, ref, True)), [])
+        key = lambda r, ref, stop, ch: (r, ref, tuple(sorted(ch.items())))   # noqa: E731
+        with self._broken("_of_key", key), records.fresh():
+            records.read(rawi, ref, stop=False)
+            self.assertNotEqual(_unnamed(MP.records_diff(_mushaf(), rawi, ref, True)), [])
+
+    def test_hafs_key(self):
+        """No read comparison tells Ḥafṣ's key without its stop (the sites the stop decides, madd_arid at the stop word
+        and its kind, decide no mark there), so the memo is compared with his run itself."""
+        from mushaf_model import span as SP
+        from mushaf_model.choices import _run
+
+        def direct(ref, stop):
+            H = SP.read("hafs", ref, stop)
+            return {(H.all[x.i], x.key) for x in _run(H, "hafs", {})[1].sites}
+        ref = "2:29"
+        with records.fresh():
+            records.hafs_sites(ref, False)
+            self.assertEqual(records.hafs_sites(ref, True), direct(ref, True))
+        self.assertNotEqual(direct(ref, True), direct(ref, False))
+        with self._broken("_hafs_key", lambda ref, stop: (ref,)), records.fresh():
+            records.hafs_sites(ref, False)
+            self.assertNotEqual(records.hafs_sites(ref, True), direct(ref, True))
+
+    def test_each_run_its_own_choices(self):
+        """A field a caller sets on its Run's Choices is not seen by the next run of the same key."""
+        with records.fresh():
+            a = records.run_records("warsh", "1:1-3")
+            a.choices.hits = []
+            b = records.run_records("warsh", "1:1-3")
+            self.assertIsNot(a.choices, b.choices)
+            self.assertNotEqual(b.choices.hits, [])
+            self.assertIs(a.choices.span, b.choices.span)   # (shared: no caller changes it)
 
 
 if __name__ == "__main__":

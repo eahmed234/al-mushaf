@@ -765,7 +765,8 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
            minify: bool = False) -> dict:
     """Write the views (and shape dumps); returns a summary: files, bytes, seconds, and per page the errors and the
     census of pages with notes or null texts."""
-    m = Mushaf()
+    from . import engine
+    m = engine.Mushaf()   # (the engine render.engine picks: --engine, MUSHAF_ENGINE)
     t0 = time.time()
     summary = {"pages": len(pages), "ruwat": ruwat, "files": 0, "bytes": {"views": 0, "shape": 0},
                "errors": [], "census": []}
@@ -828,7 +829,11 @@ def main(argv=None):
     ap.add_argument("--shape-dump", action="store_true", help="also write build/page/shape/")
     ap.add_argument("--minify", action="store_true", help="no indentation")
     ap.add_argument("--summary", default=None, help="write the export summary (JSON) here")
+    ap.add_argument("--engine", choices=("old", "model"), default=None,
+                    help="the engine read (render.engine; default $MUSHAF_ENGINE, else old)")
     a = ap.parse_args(argv)
+    from . import engine
+    engine.use(a.engine)
     ruwat = list(RUWAT) if a.all else a.ruwat
     bad = [r for r in ruwat if r not in RUWAT]
     if bad:

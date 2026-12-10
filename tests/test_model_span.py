@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest import mock
 
 from mushaf_data.paths import SPINE
+from mushaf_model import records
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -38,6 +39,7 @@ def _clear():
     from mushaf_model import span as S
     for f in (S.all_slots, S.projection, S._keyed, S.span, S._added_text, S._waqf_rawi):
         f.cache_clear()
+    records.clear_memo()   # (run_records' memo of the spans read)
 
 
 @contextmanager

@@ -18,6 +18,10 @@ Kinds (`--kind`, default all three):
            per key up to --per-key āyāt, values not offered, the waqf ruwāt's stop forms): `read(rawi, ref, choice,
            marks=True)` (accepted or refused, and how), `prepare(rawi, ref, choice=choice)` and
            `switches(rawi, ref)(choice)`.
+  farsh    the choices stage 1's resolve sample missed (stage 2: a second farsh text, a non-default value on a farsh
+           word): each āyah with a farsh word of the rāwī read with every text of each `farsh:` key there, and with
+           every non-default value of each key with a site on a farsh word there (`farsh_samples`): `read(rawi, ref,
+           choice, marks=True)` and `prepare`, as resolve.
   Also once: `places`.
 
 A difference is counted under a reason, or it differs (exit 1). The reasons are tools/model_parity.py's, with their
@@ -46,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import model_parity as MP  # noqa: E402
 
-KINDS = ("page", "sura", "resolve")
+KINDS = ("page", "sura", "resolve", "farsh")
 
 
 # --- read -------------------------------------------------------------------------------------------------------------
@@ -381,6 +385,8 @@ def _jobs(ruwat: list[str], kinds, suras: list[int], per_key: int) -> list[tuple
                 out += [(r, k, suras, per_key, c) for c in PAGE_CHUNKS]
             elif k == "sura":
                 out += [(r, k, [s for s in suras if s % 2 == j], per_key, None) for j in (0, 1)]
+            elif k == "farsh":   # (a rāwī's farsh āyāt in four jobs)
+                out += [(r, k, [s for s in suras if s % 4 == j], per_key, None) for j in range(4)]
             else:
                 out.append((r, k, suras, per_key, None))
     return [j for j in out if j[2]]
@@ -409,7 +415,39 @@ def _job(args) -> tuple:
             bad += [("resolve", ref, None, ch, d) for d in d1]
             bad += [("resolve", ref, None, ch, d) for d in prepare_diff(m, F, rawi, ref, None, ch, cnt=cnt)]
             bad += [("resolve", ref, None, ch, d) for d in switches_diff(m, F, rawi, ref, ch, texts, cnt=cnt)]
+    elif kind == "farsh":
+        for ref, ch in farsh_samples(rawi, suras):
+            cnt["farsh choices"] += 1
+            bad += [("farsh", ref, None, ch, d) for d in read_diff(m, F, rawi, ref, None, ch, marks=True, cnt=cnt)]
+            bad += [("farsh", ref, None, ch, d) for d in prepare_diff(m, F, rawi, ref, None, ch, cnt=cnt)]
     return rawi, kind, cnt, bad
+
+
+def farsh_samples(rawi: str, suras: list[int]) -> list[tuple[str, dict]]:
+    """(āyah, choice) for the farsh kind: per āyah of `suras` with a farsh word the rāwī reads from data/farsh_text, each
+    other text of each `farsh:` key there, and each non-default value of each multi-valued key with a site on such a
+    word (Choices.sites), alone."""
+    from mushaf_model.choices import of
+    from mushaf_model.sources import words
+    keep, seen, out = set(suras), set(), []
+    for x in words():
+        a, b, _ = x.split(":")
+        if int(a) not in keep or (a, b) in seen:
+            continue
+        seen.add((a, b))
+        ref = f"{a}:{b}"
+        C = of(rawi, ref)
+        fw = {i for i, s in enumerate(C.span.all) if C.span.sub.get(s, ("", ""))[1] == "farsh_text"}
+        if not fw:
+            continue
+        ch = C.choices()
+        for k, vs in ch.items():
+            if k.startswith("farsh:"):
+                out += [(ref, {k: v}) for v in list(vs)[1:]]
+        for k in dict.fromkeys(st.answer.key for st in C.sites if st.i in fw):
+            if k in ch and len(ch[k]) > 1:
+                out += [(ref, {k: v}) for v in list(ch[k])[1:]]
+    return out
 
 
 def places_diff() -> list[tuple]:

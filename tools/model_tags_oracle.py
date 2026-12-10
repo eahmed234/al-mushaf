@@ -403,7 +403,7 @@ def _made(fn, slot: str, w: str):
 
 def without_new_tags(word: Word) -> Word:
     """The run-time base word without the tags added after 123851c (mushaf_model.base.NEW_TAGS: the madd keys' `arid` and
-    `lin`, docs/usul-model.md "Stage 0, part 1"), which this oracle does not compute: they are proved against the old
+    `lin`, and `idkhal` of a farsh text, docs/usul-model.md "Stage 0, part 1"), which this oracle does not compute: they are proved against the old
     engine's occurrences by `tools/model_parity.py --part sites`."""
     from mushaf_model.base import NEW_TAGS
     return Word([s.but(tags=s.tags - NEW_TAGS) if s.tags & NEW_TAGS else s for s in word])

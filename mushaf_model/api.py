@@ -127,9 +127,11 @@ def _munfasil_stop(C, s) -> bool:
 
 
 def _munfasil_seam(C, s) -> bool:
-    """A munfaṣil left by the second hamzah across words (hamzatayn_kal) on this word or the next, where the old engine
-    has a muttaṣil."""
-    return _hits_on(C, s.i, ("hamzatayn_kal",), near=(0, 1), touched=True)
+    """A munfaṣil left by the second hamzah across words (hamzatayn_kal), where the old engine has a muttaṣil: the site
+    is the segment the rule touched (the madd letter its dropped hamzah leaves at the word's end: 7:34:5). Not another
+    munfaṣil of the word or the word before, which the old engine has as well: the inner munfaṣil of the hāʾ al-tanbīh
+    (25:17:12) or of the vocative (27:29:2), a ṣilah before the seam's word (46:32:13)."""
+    return any(h.rule == "hamzatayn_kal" and (s.i, s.seg) in h.touched for h in C.hits)
 
 
 # key (statements.Answer.base) → [(case, condition on a site)]: a multi-valued key whose every site meets one of its

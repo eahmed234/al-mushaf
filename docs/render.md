@@ -108,6 +108,9 @@ $PY -m render.page --page 1-49 268-604 --all --shape-dump
 # (build/pack/build.json: 712 s, 5,578 worker-seconds). Incremental by input hash. The pages are
 # render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 8
+# the same from the uṣūl model (render/engine.py; --engine or MUSHAF_ENGINE, `old` by default), elsewhere than
+# build/pack (docs/usul-model.md, stage 2: about 36 min wall with --jobs 8)
+$PY -m render.pack --engine model --out build/stage2/pack_model build --jobs 8
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
 $PY -m render.pack prove            # optional: 35,079 random choices against the engine, about 11 min
 
@@ -375,8 +378,8 @@ Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, so
 UTF-8, sha256 hex. `pack.ts canonicalJSON` reproduces Python's key order by code point.
 
 **Incremental build.** A bundle is rebuilt when `input_hash` changes. The hash covers `data/`, `mushaf_data/*.py`,
-`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, the spine, the font, and the pack-making
-functions of `pack.py`. The catalogue is remade on every build. The input hash is one value for every bundle of a
+`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, `engine.py`, the spine, the font, and the
+pack-making functions of `pack.py`; built from the model, also `mushaf_model/*.py` and the engine's name. The catalogue is remade on every build. The input hash is one value for every bundle of a
 build, so any edit rebuilds them all; a bundle's bytes are the same whenever its content is (no field follows the
 process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names each file by the sha256 of
 its bytes (§7), so an app downloads only what changed.

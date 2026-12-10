@@ -2197,8 +2197,10 @@ CHOICE_REASONS = {
                             "sūrahs is to be an option (docs/decisions.md, 2026-12-09)",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
-    "variant_data": "a key on a farsh word whose text is on variants.problems (the parity's variant_data: the model "
-                    "decodes it bare, Span.nodata)",
+    "variant_data": "a key, a record or the text of a farsh word whose text is on variants.problems (the parity's "
+                    "variant_data: the model decodes it bare, Span.nodata, and runs the uṣūl on it as on any word: "
+                    "Ibn Wardān's sukūn at 39:56:4 takes the madd lāzim before it, idah 353, which the old engine "
+                    "does not write)",
 }
 
 
@@ -2379,6 +2381,7 @@ class _RecordCtx:
             if a.text != b.text and a.text is not None and b.text is not None:
                 st = status(a.text, b.text)
                 self.text_reason[a.slot] = f"text:{st}" if st in ("order", "boundary") else \
+                    ("variant_data" if a.slot in R.span.nodata else None) or \
                     self._fault(a.slot, a.text, b.text) or \
                     ("fault:cross_read" if self._cross_read(a.slot, a.text, b.text) else None)
 
@@ -2558,7 +2561,30 @@ def _at_reason(X, slot: str, cat: str, old, new) -> str | None:
     if extra and not lost and not old and ow and any(
             r is not rec and r.cat != cat and family_of(r.cat) == family_of(cat) and not r.at for r in ow.rules):
         return "at:alike"
+    if lost and not extra and not new and _farsh_hafs_value(X, slot, cat, lost):
+        return "at:farsh_hafs_value"
     return None
+
+
+def _farsh_hafs_value(X, slot: str, cat: str, lost: set) -> bool:
+    """at:farsh_hafs_value at the word: a farsh word (data/farsh_text), read with Ḥafṣ's value of the key (the
+    statements' first for him at the slot, where his reading has the site), whose lost marks are on letters the farsh
+    text as typed writes otherwise than the text read (11:69:3 typed without the madd sign the munfaṣil writes)."""
+    from mushaf_model.records import ID, hafs_sites
+    from mushaf_model.text import clusters
+    span = X.R.span
+    if span.sub.get(slot, ("", ""))[1] != "farsh_text" or slot not in X.neww or X.neww[slot].text is None:
+        return False
+    asked = [(k, v) for s, k, v, *_ in X.R.asked if s == slot and k.split(":")[0] == cat]
+    if len(asked) != 1:
+        return False
+    key, v = asked[0]
+    i = X.at[slot]
+    tags = frozenset(t for x in X.R.after[i] for t in x.tags if not t.startswith(ID))
+    if (slot, key) not in hafs_sites(X.ref, X.stop) or X.S.resolve("hafs", key, slot, tags=tags).values[0] != v:
+        return False
+    typed, read = clusters(dict(span.texts).get(slot, "")), clusters(X.neww[slot].text)
+    return all(s == slot and c < len(read) and (typed[c:c + 1] or [""])[0] != read[c] for s, c in lost)
 
 
 def _next_slot(X, slot: str) -> str | None:
@@ -2624,6 +2650,11 @@ RECORD_REASONS = {
                       "listed in the other order",
     "at:alike": "a letter two rules of one family would write alike: the old marks it under neither (without either "
                 "occurrence the other still writes it), the model under the one that wrote it",
+    "at:farsh_hafs_value": "a farsh word read with Ḥafṣ's value of the key (al-Dūrī ʿan Abī ʿAmr's munfaṣil tawassuṭ on "
+                           "11:69:3, 29:31:3, 43:45:7): the model marks nothing, as on every spine word read with "
+                           "Ḥafṣ's value (records: the letters are as Ḥafṣ reads them); the old marks the letter its "
+                           "rule writes because the farsh text was typed without it (no madd sign), so its with/without "
+                           "diff sees a change: an old-engine fault (it marks by how the text was typed)",
 }
 
 

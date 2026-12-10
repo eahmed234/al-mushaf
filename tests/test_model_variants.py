@@ -9,6 +9,7 @@ from functools import lru_cache
 from unittest import mock
 
 from mushaf_data.paths import SPINE
+from mushaf_model import records
 from mushaf_model import signs as S
 from mushaf_model import variants as V
 from mushaf_model import write as W
@@ -188,6 +189,43 @@ class Variants(unittest.TestCase):
             V.make(slot, w.replace("ا" + W.DOT, "ا" + W.SMALL["alif"] + W.DOT, 1))
         self.assertEqual(e.exception.kind, "tashil_after_alif")
 
+    def test_problem_texts_read_under_every_choice(self):
+        """Every text on variants.problems is read (bare, Span.nodata) by every rāwī it has, under each farsh choice of
+        its place, without the writer raising: Ibn Wardān's sukūn at 39:56:4 takes the madd lāzim after decode kept the
+        source's order of three marks (idah 353), and the cluster is written in the writer's order. Broken input: a
+        kept order that is no permutation of the cluster's marks still raises."""
+        from mushaf_model import span as SP
+        from mushaf_model.api import Mushaf
+        from mushaf_model.sources import RUWAT
+        F = Mushaf()
+        for slot in sorted({p.slot for p in V.problems()}):
+            ref = slot.rsplit(":", 1)[0]
+            for rawi in RUWAT:
+                for k in SP.texts(rawi, slot):
+                    F.read(rawi, ref, {f"farsh:{slot}": k}, marks=True)   # (raised before the fix: 39:56:4)
+        seg = next(x for x in decode(_words()["39:56:4"]) if x.vowel or x.sukun or x.shadda)
+        marks = len(W.write_cluster([seg], canonical=True)) - 1
+        self.assertEqual(W.write_cluster([seg.but(order=tuple(range(marks + 1)))]),
+                         W.write_cluster([seg], canonical=True))   # (a mark added: the writer's order)
+        with self.assertRaises(ValueError):
+            W.write_cluster([seg.but(order=(0,) * marks)] if marks > 1 else [seg.but(order=(1,))])
+
+    def test_idkhal_alif_is_no_muttasil(self):
+        """The alif al-faṣl a farsh text writes between two hamzahs (Qālūn's khulf at 43:19:8, wafi 357) is tagged
+        `idkhal`, as hamz.py's own idkhāl alif is (wafi 84, 89-90: Qālūn's idkhāl in one word), so no muttaṣil is read
+        on it. Broken input: the tag taken off, find_muttasil finds a site there."""
+        from mushaf_model import rules as R
+        from mushaf_model import span as SP
+        from mushaf_model.api import Mushaf
+        k = list(SP.texts("qalun", "43:19:8"))[1]
+        w = V.make("43:19:8", k)[0]
+        self.assertIn("idkhal", w[1].tags)
+        self.assertEqual(R.find_muttasil(R.Ctx(R.Passage([w]), 0)), [])
+        bare = type(w)([x.but(tags=x.tags - {"idkhal"}) for x in w])
+        self.assertEqual([x.seg for x in R.find_muttasil(R.Ctx(R.Passage([bare]), 0))], [1])
+        got = {x.slot: x for x in Mushaf().read("qalun", "43:19", {"farsh:43:19:8": k}, marks=True)}["43:19:8"]
+        self.assertNotIn("muttasil", [r.cat for r in got.rules])
+
     def test_counts(self):
         """Each non-base variant differs from Ḥafṣ's base word in letters, vowels only, ḍabṭ only, or only in what the
         three families own."""
@@ -225,7 +263,7 @@ class FarshParity(unittest.TestCase):
         def broken(s, g):
             v = real(s, g)
             return v and V.Variant(v.slot, v.key, v.readers, v.khulf, v.base, v.text, base(s), False)
-        with mock.patch.object(V, "lookup", broken):
+        with mock.patch.object(V, "lookup", broken), records.fresh():
             self.assertEqual(self._st(rawi, ref)[slot][0], "differ")
 
     def test_a_listed_text_is_not_compared(self):
@@ -297,7 +335,7 @@ class FarshFaults(unittest.TestCase):
     def _test_broken(self, rawi, slot, how):
         from tests.test_model_rules import tamper
         if how == "madd_letter":
-            with _madd_on_voweled_before_doubled():
+            with _madd_on_voweled_before_doubled(), records.fresh():
                 st = self._st(rawi, slot)
         elif how == "munfasil":
             self.assertEqual(self._st(rawi, slot), "equal")

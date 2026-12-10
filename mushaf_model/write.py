@@ -135,6 +135,12 @@ def write_cluster(group: list[Seg], canonical: bool = False) -> str:
         text += _small(s) + _tail(s)
     if head.order and not canonical:
         marks = text[1:]
+        if len(head.order) != len(marks):
+            # A rule added or took a mark after decode kept the source's order (a text on variants.problems is read
+            # bare with its order: Span.words; Ibn Wardān's sukūn at 39:56:4 gets the madd lāzim, idah 353): that
+            # order was a permutation of the marks the source wrote, not of these, so the cluster is written in the
+            # writer's order.
+            return text
         if sorted(head.order) != list(range(len(marks))):
             raise ValueError(f"order {head.order} does not fit {len(marks)} marks")
         text = text[0] + "".join(marks[k] for k in head.order)

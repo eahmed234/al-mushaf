@@ -1696,3 +1696,302 @@ missing; the old engine imported (the facade reads with `mushaf_data` refused, a
 - The pack diff of stage 2 is this proof's reasons, page by page (the table above gives what each changes in a pack).
 
 Also run for this stage: `tools/test.py` 1,034 OK (76 modules); `checks.api --quick` 3,474 / 3,481, open 0.
+
+### Stage 2: packs from both engines, diffed, done 2026-12-10
+
+Done 2026-12-10. The pack build can read either engine; all twenty ruwāt, pages 1-604, were built from each and compared
+at the level of what a pack holds. In round 1, every difference but 21 was named by a stage-1 reason. The 21 came
+from three findings stage 1 did not predict. Round 2 settled them: two were faults of the model, now fixed, and one
+was a fault of the old engine, now a reason. A wider sample found a fourth fault of the model, also fixed (below).
+After round 2, all 112,854 differences are named (`tools/pack_diff.py` exits 0).
+
+#### The factory
+
+`render/engine.py` picks the engine: `old` (`mushaf_data.api`, the default) or `model` (`mushaf_model.api`). It reads
+the environment variable `MUSHAF_ENGINE`, which `--engine` on `render.pack` and `render.page` sets, so a forked build
+worker reads the same engine as its parent. It gives `Mushaf()`, `tied(occs, avail)` and `hash_files()`.
+
+The engine is created through the factory in render/pack.py's `_worker`, `_prove_job`, `constraint_proof`, `vectors`
+and `catalogue` (for `places`), and in render/page.py's `export`. `PageReader.tied` is the engine's own `tied`. For the
+model, that is the ties `prepare` read from the relation. `render.pack --out DIR` writes somewhere other than
+build/pack/.
+
+`input_hash` hashes render/engine.py too. For the model it also hashes `mushaf_model/*.py` and the engine's name.
+Nothing else changed in render/: 39 lines in pack.py and 7 in page.py.
+
+**The old default is unchanged.** At HEAD (edad1be) a sample was built with the old engine: all 20 ruwāt × bundles
+p001-008, p297-304 and p593-600 (60 bundles, their facts and catalogues), vectors for three ruwāt, and `render.page`
+views of pages 1, 3, 297 and 596 for every rāwī. The same sample was built again after the change (build/stage2/
+sample_build.py) and 224 files compared:
+
+- 163 are byte-identical as written: catalogues, vectors and views.
+- The 60 bundles are byte-identical once the new input hash string is replaced by the old one.
+- index.json is equal as parsed JSON after the same replacement. Its key order is the pool's completion order, which
+  varied from run to run before the change too.
+
+The input hash changes because the hashed pack code changed (PageReader's tie line, page.py, engine.py). The next
+build of build/pack therefore rebuilds every bundle once. The published bundles hold no build hash (docs/render.md §7),
+so their names and sha256 stay the same. The full old build in build/stage2/pack_old also equals the HEAD sample's 60
+bundles and facts after the same replacement.
+
+#### What the model build still takes from mushaf_data
+
+The engine object and `tied` come from the facade. Everything below still comes from mushaf_data. Stage 3 replaces the
+constraint rows with the whole reading's validity.
+
+- **render/pack.py:**
+  - `constraints.CONSTRAINTS`: the page's constraint rows, in PageReader and the catalogue.
+  - `constraints.allowed` and `constraints.at_stop`: the rows on a key the stop adds (`_at_stop`, `constraint_proof`).
+  - `cases.SUBCATS`: `as_base`, in PageReader and the catalogue.
+  - `usul_tables` (`tables`, `LISTED_ONLY`), `yamlio` and `paths.DATA`: the catalogue's labels and `what`.
+  - `paths.SPINE`: the input hash.
+  - `ruwat.RUWAT`: the CLI's default list.
+- **render/page.py:**
+  - `api.Mushaf` and `api.Word`: type hints only; the module is imported, no old engine is made.
+  - `paths` (BUILD, SOURCES), `ruwat.RUWAT`, `spine` (wid, words), `text.clusters` and `usul.PAUSE`.
+- **render/lines.py, numbering.py, marks.py, ruku_marks.py:** `spine`, `paths`, `ruwat`, and `counts` (numbering).
+
+As far as the diff can see, keeping the old constraint rows made no page wrong or impossible to build. The build's one
+error is not a refusal (below). If the model refused a combination that the old rows allow, and the old item there
+differs from the default, the diff would show the refusal as a difference stage 1 leaves unnamed. There is none. The
+prove and vectors steps were not run on the model build.
+
+#### Builds
+
+| | old | model |
+|---|---|---|
+| wall, before the memo (`--jobs 7`, `nice`, cores 0-6) | 648 s | 5,721 s (8.8×) |
+| worker seconds, before the memo | 4,435 | 39,935 |
+| with the memo (round 3; the audit's build, `--jobs 8`) | | 2,185 s wall, 17,359 worker seconds (3.9× the old engine's worker seconds) |
+| bundles / errors | 1,520 / 0 | 1,520 / 1 in round 1 (Ibn Wardān p464, below); 0 after round 2's rebuild |
+| packs, raw / gzip | 196,135,966 / 22,199,584 B | 202,820,939 / 22,490,787 B (+3.4% / +1.3%) |
+| catalogues, raw / gzip | 3,376,459 / 439,572 B | 3,403,094 / 439,709 B |
+
+**Why the model build is slower (measured, not optimised).** Sixteen pages (Qālūn, Warsh, al-Dūrī and Khalaf; pages
+100, 250, 400 and 550) took 10.5 s with the old engine and 45.5 s with the model, for the same 110 reads. Almost all of
+the model's time is in `records.run_records` (96% under cProfile), which the facade calls once per read and once for
+`prepare`. That is 126 calls on these pages, about 0.8 s each under the profiler. Each call runs the rules over the
+whole span about five times:
+
+- the call's own two passes (strata a-e, then f);
+- `choices.of`, inside `run_records` (35% of the time). It depends only on the rāwī, the span, the stop and the farsh
+  part of the choice, yet it is run again for every read: 137 calls, 22 distinct;
+- `hafs_sites`, Ḥafṣ's default run of the span (19%). It depends only on the span, yet it is run again for every read
+  and every rāwī: 137 calls, 5 distinct.
+
+The cheapest fix is to memoise those two per key inside `run_records`. `hafs_sites` must still set the run's
+`_hafs_munfasil`. With both memoised as a measurement only (no code changed), the same pages take 23.2 s: 2.2× the old
+engine's time, not 4.3×. What remains is the rule passes themselves: `Seg.but` (`dataclasses.replace`), and `write()`
+called from inside the finders (idgham's `_clusters`, about 30,000 calls per page).
+
+**The fix (round 3).** `records.run_records` now memoises both reruns:
+
+- `choices.of`, keyed on the rāwī, span, stop and farsh part of the choice (`_of_key`);
+- Ḥafṣ's run, keyed on the span and stop (`_hafs_key`).
+
+Each memo holds at most `MEMO` = 32 entries and drops the least recently used. Each process has its own, so a forked
+pool worker keeps its own copy. Nothing a caller can change is shared:
+
+- each run gets a shallow copy of the memoised `Choices` (`dataclasses.replace`), so setting a field on a Run's
+  `choices` does not reach the next run. No caller changes its lists or dicts in place: `prepare` copies `avail`;
+- Ḥafṣ's sets are frozen in the memo, and `hafs_sites` and `_hafs_munfasil` hand out fresh sets.
+
+Tests that patch what the memo depends on wrap the patch in `records.fresh()`, which empties the memo when the patch
+starts and ends.
+
+**Proof that nothing changed.**
+
+- `test_model_records.Memo` uses broken inputs. A key without the farsh choice, or without the stop, makes the records
+  comparison differ (Qālūn 43:19 under his second text; Khallād 2:14 at its stop). No read comparison catches Ḥafṣ's
+  key without the stop: the sites the stop decides (madd_arid at the stop word and its kind) decide no mark. So that
+  test compares the memo with his run directly.
+- `facade_parity --quick` (all four kinds) and `--kind farsh` give the same output, line for line apart from the
+  times.
+- `model_parity --engine model --quick` gives the same output, apart from the order of two count-1 items in two lines.
+- 76 sample bundles were rebuilt: the 16 profiled pages, and pages 464, 490 and 596 for all 20 ruwāt. Each is
+  byte-identical to its pre-change build apart from the input-hash string, and a tampered copy is caught.
+
+**New timing** (the 16 pages, warm, quiet machine, two runs): old engine 3.7 s; model before the memo 18.4-18.6 s
+(5.0×); model with it 10.6 s (2.9×). Stage 2's figures (10.5 / 45.5 / 23.2 s) were taken with a diff running.
+
+#### The diff: tools/pack_diff.py
+
+Each page pack is compared rāwī by rāwī, part by part:
+
+- **The view:** its fields and lines; for each word item, its fields, rule rows, row order, marks, bars and notes. A
+  row is identified by its owner, category and rank, so an added row does not renumber the others.
+- **Keys:** presence, kind, values in order, and the order of the keys both packs have. For the waqf key, its labels.
+- **`tied`, `as_base` and the constraints.**
+- **Var items:** each word's item under every choice either pack's tables name, looked up the way the client looks it
+  up.
+- **On a whole run, the catalogue and the index.**
+
+A difference takes the reason of the stage-1 difference it comes from. The tool runs stage 1's comparisons
+(facade_parity's `read_diff`, `prepare_diff`, `choices_call_diff`, `farsh_texts_diff` and `stop_word_diff`) on the
+page's own span. A match needs the same word, or the rule's owner, and a stage-1 kind that makes that part of the pack
+(`ASPECT_KINDS`). A var item takes the reason found by the read of its own choice. The exception is an item that differs
+exactly as the default item does, which takes the default's reason (`carried`). The tool writes no reason of its own.
+
+The tool also checks the other direction: stage-1 differences on the page that the pack should show but no pack
+difference took. Its output is build/stage2/diff/:
+
+- summary.txt
+- pages/pNNN.txt: every difference on the page, per rāwī, old and new
+- catalogue.txt
+- diff.json
+
+Its tests are in tests/test_pack_diff.py (12 tests, 10 s). Each tampers a pack and checks the tool catches it:
+
+- a text, including on a word where stage 1 names only a rule row
+- a rule row and a mark
+- a key's values, and a key dropped
+- a var item
+- a constraint added, and one of its rows removed
+- a catalogue field
+
+Two more tests: the old pack against itself is equal, and a carried difference is named while a difference in the var
+item alone is caught.
+
+#### Stage 1's prediction against the packs
+
+**Prediction.** The packs would differ only where stage 1's comparisons of the same page spans differ, under the
+reasons of stage 1's table (its 37 reasons). The calls they would show are the marked read, Ḥafṣ's read over the span,
+the keys and the ties. Anything else would be a finding.
+
+**Result (round 1).** There were 112,863 differences:
+
+- 112,842 were under a reason: 108,716 named directly and 4,126 carried into var items.
+
+**After round 2** (pages 457-464 of Ibn Wardān and 489-496 of Qālūn rebuilt from the fixed model, then one full run, 30
+min with 7 jobs): there are 112,854 differences, all under a reason (108,728 named directly, 4,126 carried), with no
+pages missing. They fall under 37 reasons: round 1's 36 and the new `at:farsh_hafs_value` (6, al-Dūrī under a choice).
+Round 1's 21 unnamed differences are gone. Ibn Wardān's page 464 adds 11 named ones, and 43:19:8's muttaṣil
+differences are gone. The other direction is unchanged: the 2 `text:boundary` differences at 41:38:12.
+- The reasons are 36 of stage 1's 37. The missing one, `fault:span_end`, comes only from a whole sūrah read or
+  `stop_word`, never from a page view.
+- No reason appears that stage 1 did not list.
+- In the other direction, 2 stage-1 differences are not in the packs. Both are `text:boundary` on Khalaf's and
+  Khallād's word at 41:38:12 (p480), which differ only in the sajdah sign. The view always takes that sign out of the
+  text.
+
+**Unpredicted in round 1: 21, three findings, settled in round 2.** Each was judged from the code and the pages:
+
+1. **Ibn Wardān, page 464: no model pack (a fault of the model's writer).** A chosen farsh text on
+   `variants.problems` already took the default text's path (read bare with its kept mark order, `Span.nodata`). The
+   writer raised because a rule then added a mark: his sukūn text at 39:56:4 takes the madd lāzim (idah 353), so the
+   cluster had four marks while the kept order (from decode) was a permutation of three. `write.write_cluster` now
+   writes the writer's order when a rule changed the mark count, and still raises on an order that does not fit the
+   marks the source wrote. A text difference on a `Span.nodata` word is named `variant_data`. Every text on
+   `variants.problems` (39:56:4, 43:58:2) was read under each farsh choice of its place by every rāwī: all equal or
+   `variant_data`. The typing of both texts still waits on Eisa. Page 464 now builds; its diff is 11 differences, all
+   named (6 `variant_data`, 5 `site:silah_ha_mutaharrik`).
+2. **Qālūn, 43:19:8, his second farsh text (a fault of the model).** The text writes the alif al-faṣl between the two
+   hamzahs. wafi 357 gives Qālūn the madd between the two hamzahs with a khulf (idkhāl and its omission). wafi 84 and
+   89-90 give Qālūn's idkhāl in one word (tashīl of the second with an alif between). When the uṣūl write that alif
+   (hamz.py), it is tagged `idkhal` and `find_muttasil` skips it: 2:6:6, 3:15:2 and 27:60:21 have no muttaṣil in either
+   engine. The farsh text's alif had no tag, so the model read a muttaṣil. `base.make` now tags it (TAGS and KIND
+   `idkhal`; no spine word has it; 43:19:8 is the only farsh text that does). The page's diff has no muttaṣil left.
+3. **Al-Dūrī, munfaṣil tawassuṭ, 11:69:3, 29:31:3, 43:45:7 (a fault of the old engine).** Tawassuṭ is Ḥafṣ's value,
+   and the model marks no letter for a site read with Ḥafṣ's value (records: the letters are as Ḥafṣ reads them). It
+   does the same on every spine word, where the old engine also marks nothing. Al-Dūrī's farsh text (sukūn of the sīn)
+   is typed without the madd sign, so the old engine's with/without diff sees the sign appear and marks it. New reason
+   `at:farsh_hafs_value`, which holds only where all of these are true at the word:
+   - it is a farsh word;
+   - the model marks nothing and the old engine's lost marks are on letters the typed text writes otherwise than the
+     text read;
+   - the model's value is Ḥafṣ's first value for the key at that slot, and Ḥafṣ's reading has the site.
+
+**The widened sample.** `tools/facade_parity.py --kind farsh` reads each āyah that has a farsh word of the rāwī. It
+reads it with every other text of each `farsh:` key there, and with every non-default value of each multi-valued key
+that has a site on such a word, one choice at a time (`read` with marks, and `prepare`): 3,126 choices over the 20
+ruwāt, 3 min with 6 jobs. Before the fixes, 9 differed: al-Dūrī's 3 (finding 3) and 6 for Qālūn, `hidden key … the
+old engine has it` at 25:17, 33:45 and 34:40. That was a fourth fault of the model: `api._munfasil_seam` hid every
+munfaṣil on a word that had a hamzatayn_kal hit on it or on the next word. So with the seam it also hid the inner
+munfaṣil of هَٰٓؤُلَآءِ and يَٰٓأَيُّهَا, and a ṣilah before the seam's word. All of these the old engine offers. The seam is
+now only the site the rule touched. Of all 473 āyāt with two hamzahs across words, read alone, 22 wrong hides
+are gone (Qālūn 11, al-Dūrī 11) and the 45 right ones stay. A scan of all 604 page spans of both ruwāt shows no
+page's hidden keys change, so no pack changes. After the fixes the farsh kind has 0 differences.
+
+#### The listed diff
+
+In the table:
+
+- **count:** default view / under a choice / catalogue.
+- **pages:** how many pages, or which.
+- **aspects:** the main ones.
+- **reader sees:** what changes on the site.
+
+| reason | count | split | ruwāt | pages | aspects | reader sees |
+|---|---|---|---|---|---|---|
+| site:silah_ha_mutaharrik | 54,600 | 53,573 / 1,007 / 20 | 20 | 558 | row+ 43,423, key+ 11,156 | a ṣilah-of-hāʾ row on the word card and a one-value option; no text, mark or bar changes (1 bar) |
+| site:idgham_ghunna | 26,884 | 24,451 / 2,413 / 20 | 20 | 428 | row+ 24,925, mark 1,071, bar 321, key+ 343 | an idghām row on the nūn/tanwīn word; some new highlights and bars |
+| site:naql_word | 7,762 | 5,493 / 2,264 / 5 | 19 | 426 | row− 6,568, bar 1,042, key− 130 | after a ṣilah of the mīm: a naql row and its bar gone |
+| site:sakt_mafsul | 6,716 | 4,653 / 2,052 / 11 | 19 | 425 | row− 6,485, key− 180 | the same words: the sakt row and option gone |
+| text:boundary | 3,864 | 2,940 / 914 / 10 | 19 | 390 | pause 3,840 | the pause sign stands at another index in the word (`pause.at`) |
+| order:sites | 3,137 | 3,137 / 0 / 0 | 20 | 259 | key order | options listed in another order |
+| fault:ghunna_alif | 2,186 | 2,111 / 72 / 3 | Khalaf | 399 | text 1,071, hafs 1,035 | Khalaf's wāw/yāʾ after a fatḥ tanwīn written doubled (the old text was wrong) |
+| text:order | 1,678 | 1,387 / 224 / 67 | 19 | 237 | text 1,515, diff 96 | the same glyphs, marks in another code-point order; some farsh colouring ranges |
+| at:shared | 1,332 | 13 / 1,319 / 0 | 6 | 179 | mark 448, placed 443, bar 441 | under some choices a letter two rules write is highlighted under the other rule (mark ↔ bar) |
+| site:muttasil | 1,031 | 879 / 132 / 20 | 20 | 86 | row+ 575, row− 254, bar 152 | muttaṣil rows added or gone, with their bars |
+| site:ha_jam_yaqub | 885 | 734 / 146 / 5 | 6 | 81 | row− 559, key− 317 | a row and option gone after the ṣilah of the mīm |
+| site:munfasil | 790 | 567 / 223 / 0 | 20 | 66 | row+ 349, bar 219, mark 142 | munfaṣil rows, bars and highlights added (seam, farsh text) |
+| fault:dabt | 465 | 461 / 4 / 0 | 19 | 29 | text 266, diff 99, hafs 86 | the nūn/tanwīn ḍabṭ fits the next letter (the old text was wrong) |
+| site:idgham_kabir_word | 295 | 250 / 40 / 5 | 6 | 29 | row− 171, key− 119 | a row and option gone after the ṣilah of the mīm |
+| at:silah_letter | 183 | 183 / 0 / 0 | 9 | 11 | mark, placed, bar 61 each | the munfaṣil on a ṣilah letter highlighted instead of a bar |
+| site:ha_jam_dropped | 145 | 123 / 0 / 22 | 20 | 262, 354, 468 | key+ 60, row+ 60 | a row and one-value option |
+| site:badal | 127 | 100 / 26 / 1 | 20 | 9 | row− 114, bar 10 | badal rows gone where the old detector over-reached |
+| site:hamz_waqf_zaid | 119 | 102 / 0 / 17 | 17 | 511, 527, 579 | key− 51, row− 51 | a one-value stop option and row gone |
+| site:hamz_waqf_mid | 97 | 46 / 34 / 17 | 17 | 270, 308 | row− 55, key− 21 | the same |
+| at:pause_sign | 86 | 84 / 2 / 0 | 12 | 28, 52, 137, 292, 295, 301, 318, 335, 494, 529 | mark 86 | a highlight on another letter |
+| fault:farsh_madd | 80 | 76 / 0 / 4 | 10 | 38, 100, 209, 284, 380, 424, 449 | text 36, diff 36 | a farsh word's madd sign written |
+| fault:cross_read | 74 | 52 / 22 / 0 | 5 | 55, 194, 461, 498, 513 | text 37, mark 37 | a madd sign gone |
+| sakt_mafsul:sura_end | 50 | 41 / 1 / 8 | 20 | 596 | row− 21, key− 20 | no sakt option at 93:11:4 |
+| fault:stop_madd | 48 | 48 / 0 / 0 | 9 | 313, 526, 597 | text 27, hafs 21 | no madd sign on the stop word |
+| site:hamz_waqf_final | 45 | 30 / 0 / 15 | 15 | 258 | key− 15, row− 15 | a one-value stop option gone |
+| site:ibdal_sakin | 40 | 38 / 0 / 2 | 10 | 164, 368, 439 | row+ 18, bar 18 | a row and bar added |
+| order:same_key | 36 | 36 / 0 / 0 | 9 | 237, 245 | mark 36 | two munfaṣil rows of one word in the other order (the same highlights) |
+| at:silah_vowel | 31 | 30 / 1 / 0 | Warsh | 29 | mark 31 | the letter before a ṣilah highlighted too |
+| site:silah_mim | 16 | 16 / 0 / 0 | 4 | 274, 342, 343, 569 | row+ 8, bar 4, mark 4 | a ṣilah row on a farsh text |
+| site:idgham_kabir | 10 | 9 / 0 / 1 | 4 | 40 | row+ 4, bar 4 | an idghām row |
+| fault:farsh_silah | 8 | 8 / 0 / 0 | 2 | 274, 343 | text 4, hafs 4 | a mīm left undoubled |
+| at:alike | 8 | 8 / 0 / 0 | 2 | 295 | mark, placed, bar, diff 2 each | a highlight instead of a bar |
+| fault:farsh_munfasil | 4 | 4 / 0 / 0 | Ḥamzah's two | 539 | text 2, hafs 2 | a madd sign written |
+| variant_data | 11 | 6 / 3 / 2 | Ibn Wardān, Ibn Jammāz | 464 | key−, row−, bar, text | 39:56:4 read bare (round 2: Ibn Wardān's page) |
+| at:farsh_hafs_value | 6 | 0 / 6 / 0 | al-Dūrī | 229, 400, 492 | mark | under munfaṣil tawassuṭ, no highlight on the farsh word (round 2) |
+| fault:naql_wasl | 3 | 0 / 3 / 0 | Warsh | 147, 215 | text 3 | under a choice, the hamzat al-waṣl's form |
+| order:word | 2 | 2 / 0 / 0 | Warsh | 214, 219 | key order | two options of one word in the other order |
+
+#### For stage 3
+
+- **The constraint rows** are the page's from the whole reading's validity (`relations.check`). Today they come from
+  `mushaf_data.constraints`, along with `allowed`/`at_stop` in `_at_stop` and `constraint_proof`, and `SUBCATS` in
+  `as_base` and the catalogue.
+- **39:56:4 and 43:58:2:** the typing still waits on Eisa. Until then the model reads them bare (`variant_data`).
+- **Rebuilding part of a model build:** a bundle whose input hash changed is rebuilt from the pages asked only. So
+  `--pages` on a stale bundle drops its other pages: rebuild whole bundles.
+- **Build time:** with the memo the model build is about 36 min with 8 workers (the old engine's: 11 min with 7), and
+  any change to `mushaf_model/*.py` rebuilds every bundle. What remains is the rule passes themselves (`Seg.but`,
+  `write()` inside the finders). The prove step (`render.pack prove`) and `vectors` have not been run against the model
+  build.
+- **Re-checking:** after any engine change, `tools/pack_diff.py` with both builds rebuilt, about 27 min with 8
+  workers.
+- **The parity's `munfasil:hamzatayn_kal` reason** still holds on the wide condition (a hamzatayn_kal hit on the
+  word or the next); only the facade's hide was narrowed to the site the rule touched.
+
+#### The audit (2026-12-10, on the final code with the memo)
+
+One run, every step exit 0:
+
+- `tools/test.py`: 1,055 OK (77 modules). `checks.api --quick`: 3,474 / 3,481, open 0. `pipeline.usul_freeze`: 23
+  paths, none changed.
+- `tools/model_parity.py --engine model`: the full run and the parts tags, passage, sites, statements, relations,
+  records and choices, each 0 differ. The default read is 1,548,573 compared, 13 skipped. Records 164,281 and choices
+  77,918 under a reason: the counts per reason are stage 0's, line for line (only two reasons' wording changed).
+- `tools/facade_parity.py`: 0 differ, 368,807 under a reason. That is stage 1's 364,691 plus the 4,116 of the new
+  farsh kind (3,126 choices).
+- A fresh model build of all 1,520 bundles, 0 errors. Every bundle is byte-identical to the build made before the
+  memo apart from the input-hash string, and the facts and catalogues are identical as written. So the memo changed
+  no output on any page of any rāwī.
+- `tools/pack_diff.py`, the old build against the fresh one: 112,854 differences, all under a reason (108,728 named
+  directly, 4,126 carried), 37 reasons, no page missing. The table above holds this run's counts.
+

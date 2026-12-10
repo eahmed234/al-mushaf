@@ -13,6 +13,7 @@ from unittest import mock
 
 from mushaf_data.paths import SPINE
 from mushaf_model import base as B
+from mushaf_model import records
 from mushaf_model.rules import RULES, Passage, madd_letter, run
 from tools import model_parity as P
 
@@ -88,7 +89,11 @@ class BaseWords(unittest.TestCase):
         """Every tag is documented; every listed yāʾ al-iḍāfah place whose yāʾ is not doubled carries the tag."""
         counts = B.tag_counts()
         self.assertEqual(set(counts), set(B.TAGS))
-        self.assertTrue(all(counts.values()), counts)
+        self.assertTrue(all(v for k, v in counts.items() if k not in B.FARSH_ONLY), counts)
+        from mushaf_model.variants import variants   # (a farsh-only tag: none in the spine, some farsh text has it)
+        for t in B.FARSH_ONLY:
+            self.assertEqual(counts[t], 0, t)
+            self.assertTrue(any(t in x.tags for vs in variants().values() for v in vs for x in v.word), t)
         missing = [s for s in B._ya_places() if not any("ya_idafa" in x.tags for x in B.base(s))
                    and not any(x.shadda and x.rasm == "ي" for x in B.base(s))]
         self.assertEqual(missing, [])
@@ -139,7 +144,7 @@ class Hafs(unittest.TestCase):
         def lost(slot):
             w = real(slot)
             return w.but([s.but(tags=s.tags - {"pronoun_ha"}) for s in w])
-        with mock.patch.object(B, "base", lost):
+        with mock.patch.object(B, "base", lost), records.fresh():
             self.assertTrue(self._broken(None, suras=(2,)))
 
 
@@ -196,7 +201,7 @@ class Readings(unittest.TestCase):
         def broken(slot):
             w = real(slot)
             return w.but([s.but(madd=False) for s in w])
-        with mock.patch.object(B, "base", broken):
+        with mock.patch.object(B, "base", broken), records.fresh():
             P.compare(_mushaf(), "qalun", "2:4", sites=sites)
         self.assertIn("old only", {x[2] for x in sites if x[1] == "badal"})
 

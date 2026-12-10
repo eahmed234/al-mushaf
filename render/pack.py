@@ -4,6 +4,10 @@ any rāwī, page and choice by lookup and substitution alone.
     .venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
     .venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
     .venv/bin/python -m render.pack vectors
+    .venv/bin/python -m render.pack --engine model --out build/stage2/pack_model build …
+
+`--engine` (or MUSHAF_ENGINE) picks the engine read (render.engine: `old`, mushaf_data.api, the default; `model`,
+mushaf_model.api); `--out` the directory written instead of build/pack/.
 
 This module knows no qirāʾāt rule and writes no text of its own: every text, wajh, cite and constraint below is read
 from `mushaf_data.api` and data/. Output, under build/pack/:
@@ -66,7 +70,8 @@ allowed combination of its deps, read whole. That the item depends on nothing el
 `prove` draws random many-key choices on 40+ pages per rāwī and compares with the engine.
 
 Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_data/*.py, render/page.py and
-lines.py, the spine, the font, and the code of this file that makes a pack) changed; the catalogue is remade each run.
+lines.py, render/engine.py and, for the model, mushaf_model/*.py and the engine's name, the spine, the font, and the
+code of this file that makes a pack) changed; the catalogue is remade each run.
 
 Canonical JSON (vectors, proofs): the view without its `choice` key, `json.dumps(v, ensure_ascii=False,
 sort_keys=True, separators=(",", ":"))`, encoded as UTF-8; sha256 of those bytes, hex. Numbers in a view are integers
@@ -277,10 +282,9 @@ class PageReader:
     """One rāwī's page read by the engine, any choice; reads cached."""
 
     def __init__(self, m, rawi: str, page: int):
-        from mushaf_data import api
         from mushaf_data.constraints import CONSTRAINTS
         from mushaf_data.cases import SUBCATS
-        from . import page as P
+        from . import engine, page as P
 
         self.m, self.rawi, self.page, self.P = m, rawi, page, P
         self.lines = P.page_lines(page)
@@ -301,7 +305,7 @@ class PageReader:
         if waqf:
             keys.append(["waqf", list(waqf), "w"])
         self.keys = keys
-        self.tied = api.tied(occs, avail)
+        self.tied = engine.tied(occs, avail)
         names = {k for k, _, kind in keys if kind == "u"}
         # in `keys` order: a dict made from the set would follow the process's string hash seed, and a bundle's bytes
         # (its published sha256, docs/packs.md) would change on a rebuild that changes nothing in it
@@ -570,7 +574,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
     from . import numbering
     from mushaf_data import yamlio
-    from mushaf_data.api import Mushaf
+    from .engine import Mushaf
     from mushaf_data.constraints import CONSTRAINTS
     from mushaf_data.cases import SUBCATS
     from mushaf_data import usul_tables
@@ -780,9 +784,13 @@ def pages_in_scope(last: int | None = None) -> list[int]:
 def input_hash() -> str:
     """Everything a pack is made from: data/, the engine, render's page code and this file, the spine."""
     from mushaf_data.paths import SPINE
+    from . import engine
     h = hashlib.sha256()
+    if engine.name() != "old":   # (the engine read: render.engine)
+        h.update(f"engine={engine.name()}".encode())
     files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
     files += sorted((ROOT / "mushaf_data").glob("*.py"))
+    files += engine.hash_files()
     files += [ROOT / "render" / f for f in ("page.py", "lines.py", "numbering.py", "marks.py", "ruku_marks.py")]
     files += [SPINE] if SPINE.exists() else []
     from . import page as P
@@ -808,9 +816,9 @@ _M = None
 def _worker(job):
     global _M
     rawi, pages, widen = job
-    from mushaf_data.api import Mushaf
+    from . import engine
     if _M is None:
-        _M = Mushaf()
+        _M = engine.Mushaf()
     t0 = time.time()
     packs, fx, errors = {}, {}, []
     for p in pages:
@@ -877,7 +885,8 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
         packs, fx = load_rawi(r)
         if packs:
             (cat_dir / f"{r}.json").write_text(_dump(catalogue(r, packs, fx)) + "\n", encoding="utf-8")
-    return {"bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
+    from . import engine
+    return {"engine": engine.name(), "bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
             "wall_seconds": round(time.time() - t0, 1), "hash": h}
 
 
@@ -945,7 +954,7 @@ def isinstance_dis(msg: str | None) -> bool:
 def _prove_job(job):
     global _M
     rawi, pages, draws, seed = job
-    from mushaf_data.api import Mushaf
+    from .engine import Mushaf
     if _M is None:
         _M = Mushaf()
     rng = random.Random(f"{seed}:{rawi}:{pages[0]}")
@@ -1039,7 +1048,7 @@ def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
     """`violated` (the data) against mushaf_data.constraints.allowed on every built page of the rāwī: every
     combination of the page's switchable uṣūl and waqf keys where there are at most `limit`, else `samples` random ones;
     the engine's side with the keys the stop adds (constraints.at_stop, the page's stop word as Mushaf reads it)."""
-    from mushaf_data.api import Mushaf
+    from .engine import Mushaf
     from mushaf_data.constraints import allowed, at_stop
     from . import page as P
     m = Mushaf()
@@ -1082,7 +1091,7 @@ def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000) -> dict:
 def vectors(rawi: str, n: int = 64, full: int = 10, seed: int = 7) -> dict:
     """At least `n` cases for one rāwī: the default, single switches, multi-key random choices, farsh khulf
     choices, a disallowed one where the rāwī has a constraint; `full` of them with the whole expected view."""
-    from mushaf_data.api import Mushaf
+    from .engine import Mushaf
     m = Mushaf()
     packs, _ = load_rawi(rawi)
     rng = random.Random(f"{seed}:{rawi}")
@@ -1193,8 +1202,13 @@ def _pages(spec: str | None) -> list[int]:
 
 
 def main(argv=None):
+    global OUT
     from mushaf_data.ruwat import RUWAT
+    from . import engine
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--engine", choices=engine.ENGINES, default=None,
+                    help=f"the engine read (render.engine; default ${engine.VAR}, else old)")
+    ap.add_argument("--out", type=Path, default=None, help=f"the output directory (default {OUT.relative_to(ROOT)})")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--ruwat", nargs="+", default=list(RUWAT))
@@ -1215,6 +1229,9 @@ def main(argv=None):
     sub.add_parser("labels", help="per rāwī: every catalogue key or wajh with no label, and labels taken from "
                                   "another table")
     a = ap.parse_args(argv)
+    engine.use(a.engine)
+    if a.out is not None:
+        OUT = a.out.resolve()
     if a.cmd == "build":
         s = build(a.ruwat, _pages(a.pages), a.jobs, a.widen, a.force)
         s["sizes"] = sizes()

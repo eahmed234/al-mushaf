@@ -324,6 +324,24 @@ class Hide(unittest.TestCase):
         self.assertEqual(_unnamed(d), [])
         self.assertTrue(any(x[0] == "munfasil:stop" and x[2] == "key new only" for x in d), d)
 
+    def test_seam_is_the_touched_letter(self):
+        """munfasil:hamzatayn_kal hides only a munfaṣil on the letter hamzatayn_kal touched (7:34:5), not the inner
+        munfaṣil of the hāʾ al-tanbīh on the seam's word (25:17:12), which the old engine shows; broken input: the
+        condition widened back to any hamzatayn_kal hit on the word or the next hides it, and prepare_diff says the old
+        engine has it."""
+        from mushaf_model import api
+        F = _new()
+        self.assertEqual(api.hidden(F.choices_of("qalun", "7:34")), {"munfasil": "munfasil:hamzatayn_kal"})
+        self.assertIn("munfasil", F.prepare("qalun", "25:17").avail)
+        self.assertEqual(_unnamed(_FP().prepare_diff(_old(), F, "qalun", "25:17")), [])
+        wide = [("munfasil:hamzatayn_kal", lambda C, s: api._hits_on(C, s.i, ("hamzatayn_kal",), near=(0, 1),
+                                                                      touched=True))]
+        with mock.patch.dict(api.HIDE, {"munfasil": wide}):
+            F = _new()
+            self.assertNotIn("munfasil", F.prepare("qalun", "25:17").avail)
+            d = _unnamed(_FP().prepare_diff(_old(), F, "qalun", "25:17"))
+        self.assertTrue(any(x[2] == "hidden key" and x[5] == "the old engine has it" for x in d), d)
+
     def test_hidden_where_old_has_it(self):
         from mushaf_model import api
         rawi, ref = "qalun", "2:1-10"
@@ -332,6 +350,40 @@ class Hide(unittest.TestCase):
             self.assertNotIn("munfasil", F.choices(rawi, ref))
             d = _unnamed(_FP().prepare_diff(_old(), F, rawi, ref))
         self.assertTrue(any(x[2] == "hidden key" and x[5] == "the old engine has it" for x in d), d)
+
+
+@spine
+class VariantData(unittest.TestCase):
+    """A farsh word whose text is on variants.problems (Ibn Wardān's second text at 39:56:4, idah 353) is read bare and
+    its text difference named variant_data. Broken input: the same run with Span.nodata empty, the text unnamed."""
+
+    def test_text_named_and_broken(self):
+        from mushaf_model import span as SP
+        FP, F = _FP(), _new()
+        k = list(SP.texts("ibn_wardan", "39:56:4"))[1]
+        args = ("ibn_wardan", "39:56", None, {"farsh:39:56:4": k})
+        d = FP.read_diff(_old(), F, *args)
+        self.assertIn(("variant_data", "word.text", "39:56:4"), [(x[0], x[2], x[3]) for x in d])
+        self.assertEqual(_unnamed(d), [])
+        with mock.patch.object(SP.Span, "nodata", property(lambda self: {})):   # (F's run is cached: the reason only)
+            d = FP.read_diff(_old(), F, *args)
+        self.assertIn((None, "word.text", "39:56:4"), [(x[0], x[2], x[3]) for x in d])
+
+
+@spine
+class FarshHafsValue(unittest.TestCase):
+    """at:farsh_hafs_value: al-Dūrī's munfaṣil tawassuṭ (Ḥafṣ's value) on the farsh word 11:69:3, typed without
+    the madd sign: the old marks the alif, the model nothing. Broken input: Ḥafṣ's reading without the site (the
+    condition at the word fails), and the difference is unnamed."""
+
+    def test_named_and_broken(self):
+        from mushaf_model import records
+        FP, F, choice = _FP(), _new(), {"munfasil": "tawassut"}
+        d = [x for x in FP.read_diff(_old(), F, "duri_abuamr", "11:69", None, choice) if x[2] == "rule.at"]
+        self.assertEqual([(x[0], x[3], x[4]) for x in d], [("at:farsh_hafs_value", "11:69:3", "munfasil")])
+        with mock.patch.object(records, "hafs_sites", lambda *a, **k: set()):   # (F's run is cached: the reason only)
+            d = [x for x in FP.read_diff(_old(), F, "duri_abuamr", "11:69", None, choice) if x[2] == "rule.at"]
+        self.assertEqual([(x[0], x[3]) for x in d], [(None, "11:69:3")])
 
 
 @spine
