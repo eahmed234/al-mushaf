@@ -89,8 +89,10 @@ Rendering (by eye; sheets in `build/`):
 9. **Justification:** the space floor; the `skipOverflow` sheets (`build/justify_skip/`); the print's page images.
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
-12. For the first pack schema bump: where the last v5 build is kept, since `build/` is not kept and a deploy publishes
-    only `web/public/` (docs/packs.md, decisions.md).
+12. Decided 2026-12-10: published packs are versioned by git tags (decisions.md, Rendering); to set up at the switch.
+    Open from 2026-12-10: the thaw for 39:56:4 (yāʾ on the rasm, as 12:19:8); the drawing of the tas-hīl dot with a
+    small alif (43:58:2 and 35 farsh texts; sheets in `build/eisa_493/`), then 43:58:2's typing; Warsh's آلآن and
+    the līn (dabba 177-183, 201-202; decisions.md, Reading rulings).
 
 ## Next steps
 

@@ -274,7 +274,7 @@ Places (Eisa):
   preferred, and the basmalah chosen by some before four sūrahs (wafi 47); Khalaf's sakt on 93:11:4 belongs to
   that waṣl alone (wafi 46). The three of al-Durrah are not read for this yet. Until the option exists the reading
   shown is the first, as before («No joining rule crosses two sūrahs», Data model): nothing joins over a sūrah's
-  end, the sakt included. Mine, to confirm: «no connection» stays the default for every rāwī. A new visible key,
+  end, the sakt included. «No connection» is the default for all twenty ruwāt (Eisa, 2026-12-10). A new visible key,
   so after the engine swap (usul-model.md §8, «Not in the swap»); `rules.Ctx.sura_end` is the one place the new
   engine asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596) until the switch.
 - **Badal after a hamzah with a wāw or a yāʾ: fixed right after the switch** (Eisa, 2026-12-09, from Warsh's 20:48:3
@@ -282,8 +282,27 @@ Places (Eisa):
   `data/usul/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
   engine for it: the first fix on the new engine after the switch, as its own change with its own diff, with the
   exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word).
+- **39:56:4, Abū Jaʿfar's added yāʾ is typed on the rasm** (Eisa, 2026-12-10): the word's last letter is already
+  the yāʾ's shape, so the yāʾ is that letter with its vowel after the dagger alif, as the non-Kūfīs' 12:19:8 is typed
+  in `data/farsh_text`, and not a small high yāʾ (U+06E7) added beside it. The print of Abū Jaʿfar draws it so
+  (page 464: the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah
+  353). Both texts typed so load in the new decoder. A thaw of `data/farsh_text/039.yaml`, to be approved; it
+  changes page 464 for Ibn Wardān and Ibn Jammāz in both engines.
+- **43:58:2 is not ruled on its typing yet** (Eisa, 2026-12-10): the word cannot be read as drawn. The print draws
+  a full alif, the tas-hīl dot above it, and the small alif after it (Qālūn, page 493); ours draws the dot beside a
+  thin alif, in either order of the two marks. The same holds for the other farsh texts with a small alif and the
+  dot (35 texts, the أرأيت family among them). The drawing is fixed first (Rendering), the typing ruled after.
+- **Warsh's آلآن and the līn** (Eisa, 2026-12-10): the rows `warsh_alan_lin_10_51_7` / `_10_91_1` stand only if
+  dabba says it plainly. Read: dabba 201-202 give the rule between the badal and the līn in general and name no
+  آلآن; dabba 177-183 treat آلآن against the other badal only, and there the lām may be short beside a long badal.
+  Put back to Eisa with these pages; no change until he rules.
 
 ## Rendering
+
+- **Published packs are versioned by git tags** (Eisa, 2026-12-10): each published pack build has a tag on the
+  commit it was built from, and that is where a pack version is looked up (the last pack/v5 build before a schema
+  bump included). How the built files themselves are kept beside the tag is to be set at the switch (mine: a
+  tarball attached to the tag's release, since `build/` is not in git).
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only
   (`render/page.py` → a JSON page view, its docstring the contract); `web/` (TypeScript, harfbuzzjs) shapes, lays out
