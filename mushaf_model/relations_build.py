@@ -1,6 +1,7 @@
 """The relation layer (docs/usul-model.md §5.5, §8 step 4), generated from today's validity rules: data/constraints.yaml
 (the 22 taḥrīr constraints), the old engine's `tied` rule (mushaf_data.api.tied: a finer case read with the category it
-refines) and its `as_base` (mushaf_data.constraints.as_base: a constraint written for a category binds its finer case),
+refines) and its `as_base` (mushaf_data.constraints.as_base: a constraint written for a category binds its finer case;
+the equality rows of those pairs carry `as_base: true`, which render/pack.py reads for a page's `as_base`),
 into data/relations/, read by mushaf_model/relations.py without the old engine.
 
     python3 -m mushaf_model.relations_build            # write data/relations/ and print the report
@@ -218,6 +219,7 @@ class Build:
                 # find_imala; the old engine's occurrence there is the detector's)
                 not_tag = [f"imala:{c}" for c in classes if c != cls] if cls == "imala_listed" else []
                 pairs.append((cat, cls, {"tag": [f"imala:{cls}"], **({"not_tag": not_tag} if not_tag else {})}))
+        as_base = {cat: to for cat, (_, _, to) in SUBCATS.items() if to}
         for cat, base, where in pairs:
             missing = [k for k in (cat, base) if k not in keys]
             if missing:
@@ -226,7 +228,14 @@ class Build:
             row = {"id": f"tied:{cat}={base}" + (f"@{where['tag'][0]}" if where else ""), "keys": [cat, base],
                    "where": where, "when": "same_values", "ruwat": list(self.RUWAT), "cite": [],
                    "from": "mushaf_data.api.tied", "enforced": True}
+            if not where and as_base.get(cat) == base:
+                # (mushaf_data.constraints.as_base: a row written for `base` also binds `cat` where the span has not
+                # `base` itself; the pack's `as_base`, render/pack.py)
+                row["as_base"] = True
             self.equalities.append(row)
+        missing = sorted(set(as_base.items()) - {tuple(r["keys"]) for r in self.equalities if r.get("as_base")})
+        if missing:
+            self.not_expressed.append(("as_base", f"pairs with no equality row: {missing}"))
         self.expressed.append(f"tied ({len(pairs)} rows)")
         for c in self.constraints:
             cid = c.get("id")

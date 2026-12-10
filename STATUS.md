@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,055 OK (77 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-10 | `python3 tools/test.py` |
+| Tests | 1,065 OK (78 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-10 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -118,9 +118,13 @@ Rendering (by eye; sheets in `build/`):
    under one of stage 1's reasons, 0 unnamed (usul-model.md "Stage 2": the table says what a reader sees for each).
    Four model faults it found are fixed (the writer on 39:56:4, the idkhāl alif of a farsh text at 43:19:8, the
    facade's munfaṣil hide, and `records.run_records` memoised: the model build is about 36 min against 11).
-   Next: stage 3, the page's constraint rows from the whole reading's validity (today the model build still takes
-   them from `mushaf_data.constraints`). Taḥrīr binds
-   per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
+   **Stage 3 done 2026-12-10**: the model build takes its validity rows from `data/relations`
+   (`render/validity.py`), its catalogue carries the whole reading's rows (`relations`, pack schema still 5, page
+   packs byte-identical), and the web judges the whole choice by them when the field is there (`readingConflicts`;
+   catalogues without it, the live site's, go the old way). Proved on every selection: Warsh 93,312 (91,627
+   refused), Khallād 24; `binds` alone differs on 12, all `warsh_alan_lin_10_91_1` (Waits on Eisa 12).
+   **Next: stage 4, the switch, with Eisa.** Before it, approved or asked 2026-12-10: the thaw of 39:56:4; the
+   merge of the tas-hīl dot drawing fix (branch `claude/quizzical-austin-f68962`, uncommitted in its worktree).
    Found, not fixed (output would change): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
    `silah_mim_hamza` can be chosen apart in both engines (no tie; wafi 51 gives him one choice before any

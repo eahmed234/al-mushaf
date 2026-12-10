@@ -767,6 +767,7 @@ not express, with the reason (`build/relations/report.txt`).
 | `ruwat` | list | the ruwāt it binds (all twenty for `tied`) | yes |
 | `cite` | list | book and page (`tied`: none; `from` names the old rule) | yes |
 | `enforced`, `status` | bool, str | as above | `enforced` |
+| `as_base` | bool | on a `tied` row from `mushaf_data.cases.SUBCATS`: a row written for `b` also binds `a` where the span has not `b` itself (the packs' `as_base`, `Relations.as_base`) | no |
 
 `sources.yaml`: `[]`. The scaffold for §5.5's sources (a tree per rāwī ending in book + chain, with attributions); the
 ṣughrā has one source per rāwī and none is entered.

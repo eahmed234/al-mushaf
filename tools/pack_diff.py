@@ -532,6 +532,30 @@ def _strip(v, gone: frozenset):
     return v
 
 
+# Stage 3 (docs/usul-model.md, "Stage 3"): the model build writes the catalogue's `constraints` part and its `relations`
+# field from data/relations (render/validity.py). A catalogue difference there is named STAGE3 when the new catalogue's
+# part is exactly what render.validity writes from the relation now (the restatement: a stop row over the derivation's
+# field, a `cond` carried by keys, the rows the relation does not hold left out of `not_evaluated`, the new field), and
+# an entry's `binds` are the old catalogue's; anything else stays unpredicted.
+STAGE3 = "stage3:relation"
+STAGE3_TEXT = ("the catalogue's constraint part and `relations` field written from data/relations (render/validity.py): "
+               "a stop row over the derivation's field, a cond carried by keys, `not_evaluated` the relation's, the whole "
+               "reading's rows")
+
+
+def _stage3(b: dict) -> dict | None:
+    """What render.validity writes for the new catalogue's rāwī: {"enforced": {id: entry}, "rest": {...}, "relations"}
+    (binds taken from `b` itself; compared apart)."""
+    if not b.get("rawi") or "relations" not in b:
+        return None
+    from render import validity
+    binds = {c["id"]: c.get("binds", []) for c in b["constraints"]["enforced"]}
+    part = validity.catalogue_constraints(b["rawi"], binds, b["constraints"].get("rule"), b["constraints"].get("whole"))
+    return {"enforced": {c["id"]: c for c in part["enforced"]},
+            "rest": {k: v for k, v in part.items() if k != "enforced"},
+            "relations": validity.reading(b["rawi"], b["keys"])}
+
+
 def catalogue_diff(a: dict | None, b: dict | None, key_reasons: dict[str, Counter],
                    gone: frozenset = frozenset()) -> list[dict]:
     """The options catalogue of one rāwī: each key's presence and fields, and the tied and constraints parts. A
@@ -573,22 +597,30 @@ def catalogue_diff(a: dict | None, b: dict | None, key_reasons: dict[str, Counte
     for k in sorted(set(a["tied"]) | set(b["tied"])):
         if a["tied"].get(k) != b["tied"].get(k):
             add("catalogue tied", k, a["tied"].get(k), b["tied"].get(k), why(k))
+    s3 = _stage3(b)
     ca = {c["id"]: c for c in a["constraints"]["enforced"]}
     cb = {c["id"]: c for c in b["constraints"]["enforced"]}
     for i in sorted(set(ca) | set(cb), key=str):
         if ca.get(i) != cb.get(i):
             c = ca.get(i) or cb.get(i)
             own = key_reasons.get(f"constraint:{i}")
-            w = own.most_common(1)[0][0] if own else next((why(x) for x in c["cats"] if why(x)), None)
+            if (s3 and i in ca and i in cb and cb[i] == s3["enforced"].get(i)
+                    and ca[i].get("binds") == cb[i].get("binds")):
+                # (tested first: with the same `binds`, the entry differs by the restatement alone, whatever page
+                # differences its keys have)
+                w = STAGE3
+            else:
+                w = own.most_common(1)[0][0] if own else next((why(x) for x in c["cats"] if why(x)), None)
             add("catalogue constraint", i, ca.get(i), cb.get(i), w)
     for f in sorted(set(a) | set(b)):
         if f in ("keys", "tied", "constraints"):
             continue
         if a.get(f) != b.get(f):
-            add(f"catalogue {f}", None, a.get(f), b.get(f), None)
+            w = STAGE3 if f == "relations" and s3 and a.get(f) is None and b.get(f) == s3["relations"] else None
+            add(f"catalogue {f}", None, a.get(f), b.get(f), w)
     rest = lambda c: {k: v for k, v in c["constraints"].items() if k != "enforced"}  # noqa: E731
     if rest(a) != rest(b):
-        add("catalogue constraints", None, rest(a), rest(b), None)
+        add("catalogue constraints", None, rest(a), rest(b), STAGE3 if s3 and rest(b) == s3["rest"] else None)
     return out
 
 
@@ -732,7 +764,7 @@ def report(diffs, absent, missing, ruwat, pages, old_root, new_root, out_dir: Pa
     p(f"\n  under a reason ({sum(e['n'] for e in per.values())}); per reason: count (default view / under a choice / "
       "catalogue), aspects, ruwāt, pages:")
     for why, e in sorted(per.items(), key=lambda kv: -kv[1]["n"]):
-        p(f"    {e['n']:7}  {why} ({e['default']} / {e['choice']} / {e['catalogue']}): {MP.record_reason_text(why)[:150]}")
+        p(f"    {e['n']:7}  {why} ({e['default']} / {e['choice']} / {e['catalogue']}): {(STAGE3_TEXT if why == STAGE3 else MP.record_reason_text(why))[:150]}")
         p("             aspects: " + ", ".join(f"{k} {v}" for k, v in e["aspects"].most_common()))
         p("             ruwāt: " + ", ".join(f"{r} {e['ruwat'][r]}" for r in ruwat if e["ruwat"][r]))
         p(f"             pages ({len(e['pages'])}): {_ranges(e['pages'])[:600]}")

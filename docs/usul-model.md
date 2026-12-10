@@ -1995,3 +1995,186 @@ One run, every step exit 0:
 - `tools/pack_diff.py`, the old build against the fresh one: 112,854 differences, all under a reason (108,728 named
   directly, 4,126 carried), 37 reasons, no page missing. The table above holds this run's counts.
 
+### Stage 3: whole-reading validity in the packs, 2026-12-10
+
+The model build now takes every validity row from the relation (`data/relations/`). The catalogue it writes also
+carries the rows of the whole reading. The web judges a choice by those rows when the catalogue has them, and by
+`binds` as before when it does not. Page packs are unchanged. The schema stays 5. The old engine's build path and
+its output do not change. The survey this follows, with its probes and counts, is in `build/stage3/SURVEY.md`.
+
+#### What changed
+
+- **`data/relations/`**: the five `tied` rows from `mushaf_data.cases.SUBCATS` carry `as_base: true`.
+  `Relations.as_base(rawi)` reads them. These are the pairs a page's `as_base` lists; the other `tied` rows
+  (`imala_ras_ay`, `imala_ras_ay_ha`, …) carry no flag. `mushaf_model/relations_build.py` writes the field and reports any pair left without a row.
+- **`render/validity.py`** (new) holds everything the model build needs for validity:
+  - `page_rows`: a page's `as_base` and constraint rows.
+  - `catalogue_constraints`: the catalogue's `constraints` part.
+  - `reading`: the catalogue's new `relations` field.
+  - `judge` and `vectors`: the validity vectors.
+
+  `render/engine.py` hashes `render/validity.py` into a model build's input hash.
+- **The page rows** (`page_rows`):
+  - An implication over choice keys binds on the page where every key it names is there. A key also counts as its
+    `as_base` category where the page lacks the category. This is span scope, the old rule.
+  - The stop row (`khallad_sakt_al_waqf`) is written on the page's own keys and `waqf`. Each tuple is a combination
+    of its keys' wujūh and a stop label. A tuple is written when the row, judged in span scope with that label's
+    derivations, allows it; the derivations come from the facade's `choices_of(...).forms`. The row is written only
+    where some label's derivations have the hamzah it names.
+- **`render/pack.py`**: `PageReader` takes `as_base` and the rows from `validity.page_rows` in a model build, and from
+  `_old_rows` otherwise. `_old_rows` is the old code moved into a method, unchanged.
+- **The catalogue** (model build):
+  - `as_base` comes from the relation.
+  - The `constraints` part comes from the relation. A stop row's `cats` name the derivation's field
+    (`sakt_al`, `waqf.takhfif`). `warsh_badal_dhawat_ya`'s `cond` is the keys that carry it (`not_keys`,
+    `cond_places`) instead of the prose. `not_evaluated` lists the relation's rows the client is not given:
+    `khalaf_sakt_mafsul_waqf` (not enforced) and the budur 65 equality.
+  - New field `relations`: `{scope: "reading", rule, rows}`. The rows are the rāwī's enforced implications over
+    choice keys: Warsh 16, everyone else 0. Khallād's stop row stays with its pages.
+  - `reading` raises ValueError when a row names a key whose wujūh differ by page, because such a key has no single
+    default for the whole reading. No such key exists today.
+- **`render.pack` commands**:
+  - `constraint_proof` (`prove`) on a model build compares `violated` with the relation's implications in span scope
+    (`_relation_proof`). The stop label's derivations come from the facade. It takes `pages=`.
+  - New: `render.pack --engine model --out DIR validity` writes `DIR/vectors/validity.json`. For each rāwī with an
+    enforced implication, it covers every selection of the offered keys the rows name. For a rāwī with a stop row it
+    also covers every stop label, with "unset" first. Each selection is judged by the relation alone (`judge`). The
+    file also holds the refusing rows of every 31st selection, and 2,000 random partial choices that leave each key
+    unset half the time.
+- **Web**:
+  - `publish.ts slimCatalogue` passes `relations` through, with cites reduced.
+  - `options.ts` gets three new functions:
+    - `readingChoice`: `wholeChoice`, then every uṣūl key the choice leaves unset at the catalogue's first wajh.
+    - `readingConflicts`: the implication loop of `Relations.check(scope="reading")`. A position reads its key and each
+      `also` key present. A position that reads nothing leaves the row unbound. Otherwise the row refuses at the first
+      tuple, in product order, that `allowed` lacks.
+    - `globalConflicts`: with `relations`, the rows plus the `binds` that carry `at_stop`. Without, every `binds` as
+      before (`bindsConflicts`, the old loop unchanged).
+  - `GlobalConflict.binding` is now optional. A whole-reading conflict's `pages` are the pages its `binds` name, if
+    any.
+  - `globalFixes` works unchanged on both kinds of conflict.
+- **`tools/pack_diff.py`**: a catalogue difference in the constraint part or the `relations` field is named
+  `stage3:relation` when the new catalogue's part is exactly what `render/validity.py` writes from the relation now,
+  and an entry's `binds` are the old catalogue's. Anything else stays unpredicted.
+
+**Unset keys** keep today's behaviour: an unset key reads at its default, and a refused choice is offered fixes. This
+is reversible and was decided by the orchestrating session; Eisa is asked separately.
+
+**The facade stays at span scope.** `choices.Choices.resolve` judges one read in span scope, and the pack build reads
+its tables through it. A whole reading is a verdict over the catalogue, not over one read. Suppose the facade judged
+a read in reading scope, with the keys off the page at their defaults. Then `fill` would lose every `var` entry that
+no assignment of the page's own keys makes valid: 1,383 of the 5,012 entries on a key a row names, on 394 Warsh
+pages. All `lin_hamz` ṭūl items would go, because the badal of 10:51:7 and 10:91:1 defaults to qaṣr
+(`build/stage3/p6_trap.txt`).
+
+#### What the whole reading changes
+
+The survey (`build/stage3/SURVEY.md`; probes in `build/stage3/probe/`) compared the web's check before stage 3, which
+used `binds` alone, with `Relations.check(scope="reading")` on the whole selection:
+
+| rāwī | selections | refused before | refused by the whole reading | differ |
+|---|---|---|---|---|
+| Warsh (every selection of the 13 offered keys the rows name) | 93,312 | 91,615 | 91,627 | 12, all `warsh_alan_lin_10_91_1` |
+| Khallād (sakt_al × the stop label, unset or each of the catalogue's 11) | 24 | 1 | 1 | 0 (the pages refusing are the same) |
+| the other eighteen | no enforced implication | | | 0 |
+
+- **The 12 selections.** `warsh_alan_lin_10_91_1` (`badal@10:91:1` × `lin_hamz`; cite as the data gives it: dabba
+  201-202) binds on no page: page 219 has no `lin_hamz`. So `binds` never refused it, and the site allowed līn ṭūl
+  with 10:91:1's badal at qaṣr or tawassuṭ. The whole reading refuses these 12, as the data stands (the row is
+  enforced).
+- **This waits on Eisa.** Whether the badal's taḥrīr with the līn binds the lām of آلآن: dabba 201-202 give the
+  general rule and name no آلآن; dabba 177-183 treat آلآن against the other badal only (decisions.md, Reading
+  rulings, 2026-12-10). Until he rules the rows stand as the data has them.
+- **The page tables need nothing.** No combination a page refuses has a valid whole reading (0 of 10,974 on 601 Warsh
+  pages). No `var` entry is beyond every valid whole reading (0 of 5,012). 115 combinations on 46 pages are allowed by
+  the page alone and by no whole reading, and the global check already refused them before.
+- **The stop row.** It reads a stop word on exactly its 16 binding pages. (The survey counted 26 Khallād selections over the 12 labels the facade gives on any page; `ibdal` is on no page with more than one form, so the catalogue does not offer it and the vectors take the 11 it offers.) The whole reading and `binds` agree on every
+  label.
+
+#### Proofs
+
+- **The old engine's build is unchanged.** At HEAD, before any edit, a sample was built with the old engine and
+  built again after the change (`build/stage2/sample_build.py`). The sample is 20 ruwāt × p001-008, p297-304 and
+  p593-600: 60 bundles with their facts and catalogues, vectors for three ruwāt, and `render.page` views of pages 1,
+  3, 297 and 596. All 224 files compare equal, the catalogues among them byte-identical. Only the 60 bundles differ,
+  and only in the input-hash string; index.json is equal as parsed JSON after the same replacement
+  (`build/stage3/old_sample_cmp.txt`).
+- **The model's packs are unchanged.** A model sample was built:
+  - Warsh p001-020, p214 and p219. That includes every Warsh page with a constraint among p001-020, and p8, 10, 11
+    and 14, where `imala_alif_tanith` stands for `imala_ya`.
+  - Khallād's 16 stop-binding pages.
+  - Khalaf p189 and Hishām p258, which are waqf pages.
+
+  All 40 page packs are byte-identical to `build/stage2/audit/pack_model` (`build/stage3/model_sample_cmp.txt`).
+- **The model catalogues** were remade over the stage-2 model packs (`render.pack --engine model --out
+  build/stage3/pack_model catalogue`). Compared with the old build's, every difference is `stage3:relation`. Keys and
+  `tied` are equal.
+- **The web.** `web/test/reading.test.ts` was run with `MODEL_PACK=build/stage3/pack_model` against all the vectors.
+  `globalConflicts` equals the whole reading on all 93,312 Warsh selections and 2,000 partial choices, and on
+  Khallād's 24 and 2,000. The refusing rows are equal on the 3,011 + 1 sampled selections and every partial choice.
+  On the real rows, each broken input fails:
+  - the check over `binds` alone (12 of 93,312 differ);
+  - unset keys skipped (partial choices differ);
+  - `warsh_alan_lin_10_91_1` dropped;
+  - a tuple of `warsh_badal_lin` removed.
+
+  The small catalogues of the same file each catch their own broken input. The field-less catalogue keeps the
+  `binds` path, and `global.test.ts` still proves it equal to "refused on some built page" on build/pack.
+- **`tests/test_pack_relations.py`**:
+  - **Page rows.** On Warsh p2, p8 and p214 and Khallād p32, read by the model's facade, `page_rows` equals the old
+    rows (`_old_rows`) row for row. Broken inputs: a row dropped, a tuple removed, the `as_base` pair dropped (p8),
+    and a stop-row tuple removed (p32).
+  - **Span proof.** `_relation_proof` on the same pages finds 0 mismatches. Broken inputs: a row dropped from the
+    pack, a tuple cut, and a stop-row tuple added.
+  - **`as_base`.** It equals `SUBCATS`'s pairs; a pair dropped is caught.
+  - **The `relations` field.** Warsh has 16 rows. A key with wujūh that vary by page is refused.
+  - **The 12.** `judge` refuses only by `warsh_alan_lin_10_91_1`, and the same selection passes in span scope.
+- **`tests/test_pack_diff.py`**: `test_stage3_relation` names the model catalogue's restatement, and a `relations`
+  field tampered with stays unpredicted.
+
+#### Commands
+
+```
+python3 -m mushaf_model.relations_build --check                         # data/relations as generated
+python3 -m unittest tests.test_pack_relations tests.test_model_relations tests.test_pack_diff tests.test_pack
+python3 -m render.pack --engine model --out DIR build --jobs 7          # full model build (about 36 min)
+python3 -m render.pack --engine model --out DIR validity                # vectors/validity.json (about 30 s)
+python3 -m render.pack --engine model --out DIR prove --jobs 7          # constraint proof against the relation
+python3 tools/pack_diff.py --new DIR                                    # every difference named; catalogue: stage3:relation
+(cd web && MODEL_PACK=DIR npm test && npm run typecheck)
+```
+
+#### For stage 4
+
+- When the site switches to the model's packs, the web's check becomes the whole reading. The 12 Warsh selections
+  above are then refused. An app built before stage 3 keeps reading `binds` and allows them.
+- The slim catalogue still publishes `exception: true` on `warsh_badal_dhawat_ya`. The options panel then says the
+  data notes an exception not checked, but in the model build the relation carries that `cond` by keys. The text
+  belongs to stage 4's look at the panel.
+- `validity.json` covers the rāwī-wide and place keys the rows name. A new row kind (ordered values, sources) needs
+  its port in `readingConflicts` and its own vectors. Kubrā's sources would come as a new row kind in `relations`
+  (§9; the survey's option C).
+
+#### The audit (2026-12-10, seven cores)
+
+One run on the final code; every step exit 0 unless said:
+
+- `tools/test.py`: 1,065 OK (78 modules). `checks.api --quick`: 3,474 / 3,481, open 0. `pipeline.usul_freeze`: none
+  changed. `relations_build --check`: as generated.
+- `tools/model_parity.py --engine model`: the full run 0 differ (default 1,548,573 compared, 13 skipped); the
+  relations part 0 differ. `tools/facade_parity.py --quick`: 0 differ.
+- The old engine's build of p001-008 for all 20 ruwāt: the 20 bundles identical to `build/stage2/pack_old` apart from
+  the input-hash string.
+- A fresh model build of all 1,520 bundles (1,944 s with 7 jobs), 0 errors: every bundle byte-identical to stage 2's
+  apart from the input-hash string. The catalogues differ from stage 2's only in `relations` (all 20) and in the
+  `constraints` part (Warsh, Khallād, Khalaf, Hishām).
+- `render.pack validity`: Warsh 93,312 selections, 91,627 refused; Khallād 24, 1 refused.
+- `render.pack prove` on the model build: 35,079 random choices, 2,703 refused (all Warsh's), 0 failures, 0
+  constraint mismatches.
+- `tools/pack_diff.py`: 112,880 differences, 0 not named: stage 2's 112,854 and 26 in the catalogues. The run named
+  24 of the 26 `stage3:relation` and two restated entries (`warsh_badal_dhawat_ya`, `khallad_sakt_al_waqf`) by a
+  page reason of their keys, because the fallback was tried first. The stage-3 condition is now tested first
+  (`test_stage3_relation` has the case); the catalogue comparison re-run for those ruwāt names all 26
+  `stage3:relation`. The full diff was not run again after that three-line change.
+- `web`: `MODEL_PACK=<the fresh build> npm test`: 126 pass, none skipped; `npm run typecheck` clean.
+

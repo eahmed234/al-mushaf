@@ -42,7 +42,9 @@ The index (`PackIndex` in `web/src/pack.ts`):
 - `bundles`: one entry per rāwī and bundle, keyed `"{rawi}/pAAA-BBB"`. `pages` is the first and last page the file
   holds (every page between them is in it). `file` is relative to the index's folder.
 - `options`: one catalogue per rāwī: the keys a reader can switch, their wujūh and labels, and the taḥrīr constraints
-  over the whole muṣḥaf ([render.md §4](render.md#4-reading-packs-and-the-options-catalogue)).
+  over the whole muṣḥaf ([render.md §4](render.md#4-reading-packs-and-the-options-catalogue)). A catalogue built from
+  the model also holds `relations`, the rows of the whole reading (docs/usul-model.md, "Stage 3"); a client that knows
+  the field judges a choice by it, one that does not keeps reading `binds`.
 - `sha256` and `bytes` are those of the file exactly as served.
 
 What a bundle and a catalogue hold is in [render.md §4](render.md#4-reading-packs-and-the-options-catalogue); the
@@ -103,6 +105,12 @@ form `"{rawi}/pAAA-BBB"`, and every field the resolver or the renderer reads in 
 **Can change without a new schema:** the content (any reading, cite, constraint, label, any page's view), the number
 of pages in a bundle and the bundle names (take them from the index), new ruwāt, new keys and wujūh, and new fields
 that an older client can ignore.
+
+The catalogue's `relations` (stage 3, built from the model) is such a field. `binds` keep their meaning beside it, so
+an app built before the field reads a model build as it reads an old one: it refuses what some built page refuses,
+which allows the selections the whole reading refuses through a row whose keys never meet on a page (12 of Warsh's
+93,312 selections of the keys the rows name, row `warsh_alan_lin_10_91_1`). A client that knows the field refuses
+those too.
 
 **A new schema** (say 6) is published in its own folder, `pack/v6/`, with its own index. A new build of the app reads
 it; an app built for 5 keeps reading `pack/v5/` for as long as the site publishes it. If `pack/v5/index.json` answers

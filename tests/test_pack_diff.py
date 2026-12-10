@@ -2,7 +2,7 @@
 the model by stage 1's reasons, or reports it. Here one page (Qālūn's 596, a sūrah's end read on into the next) built
 by both engines (render.pack.build_page), and for each check a pack tampered with that it catches: a word's text (also
 where stage 1 has a reason for another part of the same word), a rule row, a key's values and a key dropped, a mark, a
-var item under a choice, a constraint row, a catalogue field; the old engine's own pack against itself is equal; a
+var item under a choice, a constraint row, a catalogue field, the stage-3 `relations` field; the old engine's own pack against itself is equal; a
 default item's difference carried into a choice's item takes the default's reason. No Arabic is typed here.
 """
 import copy
@@ -193,6 +193,38 @@ class Catalogue(unittest.TestCase):
         self.assertEqual([(x["aspect"], x["how"]) for x in d], [("catalogue.what", "unpredicted")])
         d = PD.catalogue_diff(a, b, {"k": Counter({"site:x": 2})})
         self.assertEqual([x["reason"] for x in d], ["site:x"])
+
+    def test_stage3_relation(self):
+        """Stage 3: the model catalogue's `relations` field and constraint part, as render/validity.py writes them from
+        data/relations, are named; the field tampered with is not."""
+        PD = _PD()
+        from render import validity
+        keys = [{"key": "badal", "kind": "usul", "wujuh": [{"wajh": "qasr"}], "pages": [1]}]
+        a = {"rawi": "warsh", "keys": keys, "tied": {},
+             "constraints": {"rule": "r", "whole": "w", "enforced": [], "as_base": {}, "not_evaluated": []}}
+        b = copy.deepcopy(a)
+        b["constraints"] = validity.catalogue_constraints("warsh", {}, "r", "w")
+        a["constraints"]["enforced"] = [{**c, "cond": "prose"} if "cond" in c else c for c in b["constraints"]["enforced"]]
+        b["relations"] = validity.reading("warsh", keys)
+        d = PD.catalogue_diff(a, b, {})
+        self.assertTrue(d)
+        self.assertEqual({(x["aspect"], x["reason"]) for x in d},
+                         {("catalogue constraint", PD.STAGE3), ("catalogue relations", PD.STAGE3),
+                          ("catalogue constraints", PD.STAGE3)})
+        # the restated entry is stage 3's whatever page differences its keys have (the audit of 2026-12-10: named by
+        # the fallback first, two entries took a page reason of their keys); with other `binds` it is not stage 3's
+        page = {k: Counter({"at:shared": 3}) for c in b["constraints"]["enforced"] for k in c["cats"]}
+        d = PD.catalogue_diff(a, b, page)
+        self.assertEqual({x["reason"] for x in d if x["aspect"] == "catalogue constraint"}, {PD.STAGE3})
+        moved = copy.deepcopy(b)
+        for c in moved["constraints"]["enforced"]:
+            if "cond" in c:
+                c["binds"] = [{"pages": [1]}]
+        d = PD.catalogue_diff(a, moved, page)
+        self.assertEqual({x["reason"] for x in d if x["aspect"] == "catalogue constraint"}, {"at:shared"})
+        b["relations"]["rows"] = b["relations"]["rows"][1:]
+        d = PD.catalogue_diff(a, b, {})
+        self.assertEqual([x["how"] for x in d if x["aspect"] == "catalogue relations"], ["unpredicted"])
 
 
 if __name__ == "__main__":

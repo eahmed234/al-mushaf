@@ -9,6 +9,7 @@
   cite: []
   from: mushaf_data.api.tied
   enforced: true
+  as_base: true
 - id: tied:hamzatayn_madmumah=hamzatayn
   keys: [hamzatayn_madmumah, hamzatayn]
   where: {}
@@ -18,6 +19,7 @@
   cite: []
   from: mushaf_data.api.tied
   enforced: true
+  as_base: true
 - id: tied:ibdal_sakin_ayn=ibdal_sakin
   keys: [ibdal_sakin_ayn, ibdal_sakin]
   where: {}
@@ -27,6 +29,7 @@
   cite: []
   from: mushaf_data.api.tied
   enforced: true
+  as_base: true
 - id: tied:ibdal_sakin_lam=ibdal_sakin
   keys: [ibdal_sakin_lam, ibdal_sakin]
   where: {}
@@ -36,6 +39,7 @@
   cite: []
   from: mushaf_data.api.tied
   enforced: true
+  as_base: true
 - id: tied:imala_alif_tanith=imala_ya
   keys: [imala_alif_tanith, imala_ya]
   where: {}
@@ -45,6 +49,7 @@
   cite: []
   from: mushaf_data.api.tied
   enforced: true
+  as_base: true
 - id: tied:imala_ras_ay=imala_ya
   keys: [imala_ras_ay, imala_ya]
   where: {}

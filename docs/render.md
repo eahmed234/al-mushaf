@@ -330,8 +330,8 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 | `view` | the default page view in pack form: top-level `rules` and `notes` moved into the word that owns them; rule references (`marks[].rule`, `bars[]`, `notes[].rule`) become stable ids `"{owner slot}#{k}"`; no `choice`. A rule `off_page` (owned by a word read before the page, its letters on it: al-Sūsī p355, the idghām of 24:36:14 on 24:37:1) is carried first by the page's first word and keeps its own `slot` |
 | `keys` | `[[name, [wajh, …], kind], …]`, default wajh first. Kind `u`: an [uṣūl](glossary.md) key (single-wajh keys included, since a constraint binds on presence); `f`: a farsh [khulf](glossary.md) `farsh:{slot}` whose wujūh are word texts; `w`: `waqf`, the forms at the page's stop word |
 | `tied` | `{key: parent}`: a finer case read with the category it refines; never offered, takes the parent's wajh |
-| `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds |
-| `constraints` | `[{id, cats, allowed, cite}]`: enforced [taḥrīr](glossary.md) constraints of `data/constraints.yaml` that can bind on this page |
+| `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds (old engine: `mushaf_data.cases.SUBCATS`; model: the equality rows of `data/relations/` marked `as_base`) |
+| `constraints` | `[{id, cats, allowed, cite}]`: enforced [taḥrīr](glossary.md) constraints that can bind on this page (old engine: `data/constraints.yaml`; model: the implications of `data/relations/`, `render/validity.py`, the same rows) |
 | `var` | `{slot: [deps, {"i.j…": item}]}`: per word a choice can change, the key indices it depends on and, per combination of their wajh indices, the word item in pack form (only where it differs from the default) |
 
 ### Resolving a choice
@@ -355,7 +355,9 @@ It differs from the engine in two ways: a `farsh:` key for a slot on another pag
 texts, and an unknown `waqf` label reads as no label (step 1), so one global waqf choice resolves on every page.
 A constraint on a key the stop adds (`constraints.at_stop`: `waqf_al`, Khallād's sakt at the stop) is written on the
 page's own keys, its `cats` ending in `waqf` and its rows the engine's verdicts (`PageReader._at_stop`); the catalogue's
-binding carries them as `at_stop`.
+binding carries them as `at_stop`. Built from the model, the rows are the relation's (`render/validity.py page_rows`:
+`khallad_sakt_al_waqf` over the takhfīf of the article's hamzah, each label's derivations from the facade's stop forms),
+equal row for row (`tests/test_pack_relations.py`).
 
 **Whole-muṣḥaf choice.** The site keeps one choice per rāwī for every page. A constraint binds only on pages where
 all its categories occur, so a choice could pass on one page and fail on the next. The catalogue therefore lists
@@ -364,11 +366,26 @@ under `constraints.enforced[].binds` every distinct way each constraint binds on
 and `globalFixes` proposes changes. `web/test/global.test.ts` proves that the global check refuses exactly the choices
 some built page refuses.
 
+**The whole reading** (built from the model; docs/usul-model.md §10.1 and "Stage 3"). Validity is a property of the
+whole reading, so a row binds even where its keys never meet on one page (`warsh_alan_lin_10_91_1`: no page has both
+keys, and `binds` never refuses it). A catalogue built from the model carries `relations` (`render/validity.py
+reading`): `{scope: "reading", rule, rows: [{id, over: [{key, also?}], allowed, cite}]}`, the rāwī's enforced
+implications over choice keys. `options.ts readingConflicts` judges the choice made whole (`readingChoice`: `wholeChoice`,
+then every uṣūl key not set at the catalogue's first wajh) by them, a port of `Relations.check(scope="reading")`; rows
+on the stop stay with their pages (`binds` with `at_stop`). `globalConflicts` takes that path when the catalogue has
+`relations` and keeps the `binds` path for a catalogue without (pack/v5 as the old engine builds it, which the site
+deploys today). The proof: `python3 -m render.pack --engine model --out DIR validity` writes `vectors/validity.json`
+(every selection of the offered keys a row names, with every stop label for a rāwī with a stop row, judged by the
+relation alone; 2,000 random partial choices each), and `web/test/reading.test.ts` (with `MODEL_PACK=DIR`) checks
+`globalConflicts` against all of them, and that the binds-only check, unset keys skipped, a row dropped or a tuple
+removed would each fail. Warsh: 93,312 selections, 91,627 refused; the binds-only check differs on 12.
+
 **How the tables are made.** `find_deps` compares each key's wujūh two at a time, from the default and from every
 single switch of another key. `fill` then reads every allowed combination of a word's deps, at most `PRODUCT_CAP`
 (4096). That a word depends on nothing else is tested, not derived: `prove` draws random multi-key choices (20 per
 page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
-the engine and checks `violated` against `mushaf_data.constraints.allowed`. Last result
+the engine and checks `violated` against `mushaf_data.constraints.allowed` (built from the model: against the relation's
+implications in span scope, `_relation_proof`, the stop label's derivations from the facade). Last result
 (`build/pack/proof.json`, pages 1-604, 2026-12-07): 35,079 cases on 87-99 pages a rāwī, 2,703 refused (all Warsh's), 0
 failures; constraint proof 0 mismatches for every rāwī. The refused count follows which pages the spread samples
 (pages 1-293 on 2026-12-04: 16,922 / 1,574 / 0).
@@ -391,13 +408,16 @@ packs ended at 293: FileNotFoundError.)
 
 ### The options catalogue (`build/pack/options/{rawi}.json`)
 
-`{schema, rawi, layout, pages: [first, last], keys, tied, constraints, sources}`. Each key row has `key`, `kind`
+`{schema, rawi, layout, pages: [first, last], keys, tied, constraints, relations (model only), sources}`. Each key row has `key`, `kind`
 (`usul` / `farsh` / `waqf`), `scope` (`rawi`, `place` for `cat@slot` and `farsh:` keys, `stop` for `waqf`),
 `wujuh: [{wajh, cites}]`, `switchable`, `pages`, `visible_on`, and where they apply: `category`, `table`, `case`,
 `what`, `labels` (`{wajh: {ar, en}}` from `data/usul`), `as_base`, `tied_to`, `slot`, `word`, `verse` (the place's
 verse number in the rāwī's own numbering, `render.numbering.verses`; the slot's own is Ḥafṣ's), `wujuh_vary` (the wujūh
 differ between pages), `stops`, `place_fixed`, `labels_from`, `tables_seen`. `constraints` holds `rule` and `whole`
 (prose), `enforced` (with `binds`), `as_base` and `not_evaluated` (constraints with no `cats` or `enforced: false`).
+Built from the model these come from the relation: a stop row's `cats` name the derivation's field (`waqf.takhfif`), a
+`cond` is the keys that carry it (`not_keys`, `cond_places`), and `not_evaluated` lists the relation's rows the client is
+not given (an implication not enforced; the budur 65 equality over the stop form, which the stop forms offered keep).
 Waqf cites come from `WAQF_CITES` in `pack.py`. `python -m render.pack labels` lists keys or wujūh with no label.
 
 The site gets a slimmed copy (`publish.ts slimCatalogue`): `label` and `sublabel` cut from `what` and `case` by
@@ -489,7 +509,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
 | `round_zero.test.ts` | every U+0652 of every exported view's words shapes to the font's round zero (U+06DF) and every U+06E1 to its sukūn (`zeroFaults`); the font still draws U+0652 sukūn-shaped; the oval zero untouched; broken input: `MADINA` without 0652 → 06DF |
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
-| `global.test.ts` | whole-choice refusal equals "refused on some built page" |
+| `global.test.ts` | whole-choice refusal equals "refused on some built page" (a catalogue without `relations`) |
+| `reading.test.ts` | the whole reading (`relations`): small catalogues for each rule and its broken input (binds alone, an unset key skipped, `also`, a row dropped, a tuple removed, the stop rows by `binds`); with `MODEL_PACK=DIR`, `globalConflicts` against every validity vector of a model build (skipped, and says so, where `DIR` has none) |
 | `nav.test.ts` | the twenty ruwāt once each in order, paired, labels as before (broken inputs: a rāwī twice, a pair out of order, a rāwī with no name of his own, SEVEN splitting a qāriʾ); the āyah index (broken inputs: an end skipped, pages out of order, words after the last end, a hole); Ḥafṣ's index from the views equals KFGQPC's page at every āyah; the sūrah search |
 | `options.test.ts` | hash round trip (with `cmp=` and `side=1`), cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
 | `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |

@@ -6,6 +6,7 @@ It imports nothing of the old engine (`mushaf_data`); a test checks that.
     R.check(rawi, selection, span=keys, offered=..., sites=..., waqf=combo)   # [Refusal]: empty when valid
     R.valid(rawi, selection, ...)                                             # bool
     R.tied(rawi, span, offered, sites)                                        # {key: key it moves with} in the span
+    R.as_base(rawi)                                                           # {finer key: category} (rows `as_base`)
 
 A selection is {choice key: value} (choice keys are statement ids as the resolver gives them: `badal`, `badal@10:51:7`).
 The stop form is not a statement value but the waqf stratum's result: `waqf` is the combination the reader stops with, a
@@ -88,6 +89,13 @@ class Relations:
             if set(offered.get(a, ())) != set(offered.get(b, ())):
                 return False
         return True
+
+    def as_base(self, rawi: str | None = None) -> dict[str, str]:
+        """{finer key: the category it stands for}: the equality rows marked `as_base` (a row written for the category
+        also binds the finer key where the span has not the category itself; the packs' `as_base`), for the rāwī or,
+        with None, for any."""
+        return {r["keys"][0]: r["keys"][1] for r in self.equalities
+                if r.get("as_base") and "keys" in r and (rawi is None or rawi in (r.get("ruwat") or []))}
 
     def tied(self, rawi: str, span, offered: dict | None = None, sites: dict | None = None,
              enforced: bool = True) -> dict[str, str]:

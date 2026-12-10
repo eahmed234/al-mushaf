@@ -7,8 +7,9 @@ render.page's `--engine` set, so a forked build worker reads the same engine as 
     engine.tied(occs, avail)            # that engine's ties (Mushaf.prepare's occurrences)
     engine.hash_files()                 # the source files a pack built with it depends on
 
-The model build still reads a few things from mushaf_data (render.pack: the constraint rows, SUBCATS, the uṣūl tables
-for the catalogue's labels; render.page: the spine, the text clusters, PAUSE, RUWAT); docs/usul-model.md, stage 2.
+The model build still reads a few things from mushaf_data (render.pack: the uṣūl tables for the catalogue's labels;
+render.page: the spine, the text clusters, PAUSE, RUWAT); docs/usul-model.md, stages 2 and 3. Its constraint rows and
+`as_base` come from the relation (render/validity.py).
 """
 from __future__ import annotations
 
@@ -54,8 +55,8 @@ def tied(occs, avail: dict) -> dict[str, str]:
 
 def hash_files() -> list[Path]:
     """The engine's own code, beyond mushaf_data/*.py (which render.pack.input_hash always hashes: the model build
-    reads mushaf_data too): the model's modules, and this file."""
+    reads mushaf_data too): the model's modules and render/validity.py, and this file."""
     out = [Path(__file__)]
     if name() == "model":
-        out += sorted((ROOT / "mushaf_model").glob("*.py"))
+        out += sorted((ROOT / "mushaf_model").glob("*.py")) + [ROOT / "render" / "validity.py"]
     return out

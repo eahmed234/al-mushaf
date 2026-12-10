@@ -75,7 +75,15 @@ export interface SlimCatalogue {
   keys: SlimKey[];
   tied: Record<string, string[]>;
   constraints: { enforced: SlimConstraint[] };
+  /** The whole reading's rows (render/validity.py `reading`; docs/usul-model.md, "Stage 3"): present in a catalogue
+   *  built from the model. A catalogue without it (pack/v5 as built by the old engine) is judged by `binds` alone. */
+  relations?: SlimRelations;
 }
+/** A position of a row: its key, and the finer keys that stand for it (`also`). */
+export interface RelationPosition { key: string; also?: string[] }
+/** An implication of the relation (data/relations/implications.yaml): the tuples of its positions' wujūh it allows. */
+export interface RelationRow { id: string; over: RelationPosition[]; allowed: string[][]; cite: string[] }
+export interface SlimRelations { scope: "reading"; rows: RelationRow[] }
 /** Where a constraint binds on the built pages: the page keys that supply its categories, as a small page pack
  *  (render/pack.py `bindings`). */
 export interface Binding {
@@ -117,6 +125,12 @@ export function slimCatalogue(c: any): SlimCatalogue {
         ...(x.cond ? { exception: true as const } : {}), binds: x.binds ?? [],
       })),
     },
+    ...(c.relations ? {
+      relations: {
+        scope: c.relations.scope,
+        rows: c.relations.rows.map((r: any) => ({ id: r.id, over: r.over, allowed: r.allowed, cite: reduceCites(r.cite ?? []) })),
+      },
+    } : {}),
   };
 }
 
