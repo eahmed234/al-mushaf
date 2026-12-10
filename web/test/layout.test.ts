@@ -14,14 +14,34 @@ const geom = sliceGeometry(0.05, shaper.upem);
 const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewLine, { type: "text" }> => l.type === "text");
 const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
 
+/** Each differing rule of a word whose mark colours no glyph with its rule: `under` names the later differing mark of
+ *  the word that covers all its letters (layout.ts gives a letter the last mark's colour: one colour a letter), null
+ *  when none does (a fault). Since stage 4 (the model's views) 10 words have two differing rules on one letter:
+ *  al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the
+ *  hamzatayn (2:140:14, 58:13:1); how to show both is for Eisa (docs/render.md, known limits). */
+function undrawn(v: PageView, dl: ReturnType<typeof layoutPage>): { where: string; under: number | null }[] {
+  const rules = new Map(v.rules.map((r) => [r.id, r]));
+  const out: { where: string; under: number | null }[] = [];
+  for (const it of items(v)) {
+    if (it.t !== "word") continue;
+    const ms = (drawnItem(it, "gap").marks ?? []).filter((m) => rules.get(m.rule)?.differs);
+    ms.forEach((m, i) => {
+      if (dl.glyphs.some((g) => g.slot === it.slot && g.rule === m.rule)) return;
+      const later = ms.slice(i + 1).find((x) => x.rule !== m.rule && m.cp.every(([a, b]) => x.cp.some(([c, d]) => c <= a && b <= d)));
+      out.push({ where: `${v.rawi} p${v.page} ${it.slot} rule ${m.rule} (${rules.get(m.rule)!.cat})`, under: later?.rule ?? null });
+    });
+  }
+  return out;
+}
+
 test("every word item yields glyphs; every cp mark range colours a glyph", (t) => {
   let words = 0, ranges = 0;
+  const shadowed: string[] = [];
   for (const v of views) {
     const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
     assert.deepEqual(dl.warnings, [], `${v.rawi} p${v.page}`);
     const bySlot = new Map<string, number>();
     for (const g of dl.glyphs) if (g.slot) bySlot.set(g.slot, (bySlot.get(g.slot) ?? 0) + 1);
-    const rules = new Map(v.rules.map((r) => [r.id, r]));
     for (const ln of textLines(v)) for (const it of ln.items) {
       if (it.t !== "word") continue;
       words++;
@@ -34,14 +54,28 @@ test("every word item yields glyphs; every cp mark range colours a glyph", (t) =
           const run = lineRuns(shaper, { ...ln, items: [it] })[0];
           assert.ok(run.pieces.some((p) => p.ch >= a && p.ch < b),
             `${v.rawi} p${v.page} ${it.slot} rule ${m.rule} [${a},${b}) colours no glyph`);
-          if (rules.get(m.rule)!.differs) {
-            assert.ok(dl.glyphs.some((g) => g.slot === it.slot && g.rule === m.rule), `${v.rawi} ${it.slot} rule ${m.rule} not drawn`);
-          }
         }
       }
     }
+    // every differing rule is drawn, or lies under a later differing rule's colour on the same letters
+    for (const u of undrawn(v, dl)) {
+      assert.ok(u.under !== null, `${u.where} not drawn`);
+      shadowed.push(`${u.where} under rule ${u.under}`);
+    }
   }
-  t.diagnostic(`${views.length} views, ${words} word items, ${ranges} mark ranges`);
+  t.diagnostic(`${views.length} views, ${words} word items, ${ranges} mark ranges; ${shadowed.length} differing rules ` +
+    `under a later one's colour: ${shadowed.join("; ")}`);
+});
+
+test("undrawn: a rule under a later rule's colour is named; a differing rule left in ink is a fault", () => {
+  const v = loadView("duri_abuamr", 6);
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
+  const u = undrawn(v, dl);
+  assert.ok(u.length > 0 && u.every((x) => x.under !== null), JSON.stringify(u));   // 2:31:12: the munfaṣil under the isqāṭ
+  // broken input: the layout leaves a drawn differing rule's letters without their rule
+  const r = dl.glyphs.find((g) => g.rule !== undefined)!.rule!;
+  const broken = { ...dl, glyphs: dl.glyphs.map((g) => (g.rule === r ? { ...g, rule: undefined } : g)) };
+  assert.ok(undrawn(v, broken).some((x) => x.under === null && x.where.includes(`rule ${r} `)));
 });
 
 test("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", () => {

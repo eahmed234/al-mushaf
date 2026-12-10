@@ -271,6 +271,18 @@ function bindingPack(cat: SlimCatalogue, c: SlimConstraint, b: Binding): Pack {
 }
 
 /**
+ * The options panel's note on a refused constraint whose data states a condition (`exception`: publish.ts keeps the
+ * flag, not the text). A catalogue with `relations` (built from the model) is judged by the relation, whose row
+ * carries that condition by keys (render/validity.py: `not_keys`, `cond_places`), on the page and on the whole
+ * reading: the refusal already leaves the excepted places out. A catalogue without it (pack/v5 as the old engine
+ * builds it) is judged by `binds`, and the condition is not evaluated here. No flag: no note.
+ */
+export function exceptionNote(cat: Pick<SlimCatalogue, "relations">, c: { exception?: true } | undefined): string | null {
+  if (!c?.exception) return null;
+  return cat.relations ? "the data's exceptions to this rule are taken into account" : "the data notes an exception not checked here";
+}
+
+/**
  * Every constraint of the rāwī the whole choice breaks, whatever page is shown. A catalogue with `relations` (built
  * from the model, docs/usul-model.md "Stage 3"): its rows on the whole reading (`readingConflicts`), and the rows on
  * the stop on their pages (`binds` with `at_stop`). A catalogue without (pack/v5 as the old engine builds it): every

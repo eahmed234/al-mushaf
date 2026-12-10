@@ -5,7 +5,8 @@
 
 `take` writes build/golden/<label>/:
 
-- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through `mushaf_data.api.Mushaf` (books farsh, the sughrā):
+- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through the engine render.engine picks (the model by default
+  since stage 4; MUSHAF_ENGINE=old for the old one: take both labels with the same engine) (books farsh, the sughrā):
   the whole sūrah read with marks (`read(stop=False, marks=True)`: every word's text, farsh, rules with table, case, wujūh,
   chosen wajh and `at`, waqf, taḥrīr), the sūrah read at its end (`read()`), `choices()`, `checks.api.candidates` per slot,
   and every reading `candidates` asks for (each single switch, the pairs, the taḥrīr fallbacks): its choice and, per word
@@ -58,8 +59,8 @@ _M = None
 
 def _init() -> None:
     global _M
-    from mushaf_data.api import Mushaf
-    _M = Mushaf()
+    from render import engine   # (public calls only: either engine)
+    _M = engine.Mushaf()
 
 
 def _w(w) -> dict:

@@ -10,7 +10,7 @@ text changed`, and counted per rāwī. A thaw says what it may touch: `--tables`
 `--slots` (places whose text alone may change; `@FILE` reads one slot per line). A changed slot is expected when it is one of
 `--slots`, or when every category that changed on it matches `--tables`; any other changed slot is `other`, listed in full,
 and the exit code is 1. Without `--tables` and `--slots` the changes are only reported. A thaw's proof is `other: 0`
-(docs/extraction.md §3).
+(docs/extraction.md §3). The engine is render.engine's (the model by default since stage 4; MUSHAF_ENGINE=old).
 """
 from __future__ import annotations
 
@@ -31,11 +31,13 @@ _M = None
 
 
 def _init(root: str) -> None:
+    """The engine of the tree at `root`, as render.engine picks it (MUSHAF_ENGINE; the model by default since stage 4):
+    take both snapshots with the same engine. Public calls only."""
     global _M
     sys.path.insert(0, root)
     os.chdir(root)
-    from mushaf_data.api import Mushaf
-    _M = Mushaf()
+    from render import engine
+    _M = engine.Mushaf()
 
 
 def _job(pair):
@@ -48,6 +50,9 @@ def _job(pair):
 
 
 def snap(out: str, root: str, jobs: int) -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from render import engine
+    engine.use(engine.name())   # (this tree's choice, set for `root`'s workers, whatever `root`'s factory's default)
     sys.path.insert(0, root)
     from mushaf_data.ruwat import RUWAT
     res: dict = {}

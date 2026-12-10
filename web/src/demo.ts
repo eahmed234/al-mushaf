@@ -13,7 +13,7 @@ import { changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, t
 import { packSource } from "./source.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
 import type { RawiEntry } from "./ruwat.ts";
-import { conflicts, placeOf, decodeHash, encodeHash, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
+import { conflicts, placeOf, decodeHash, encodeHash, exceptionNote, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
@@ -1205,7 +1205,8 @@ function refusalBox(r: Reading): string {
       meta.push(ps.includes(r.page) ? `on this page${ps.length > 1 ? ` and ${ps.length - 1} more` : ""}`
         : `on ${ps.length} page${ps.length > 1 ? "s" : ""}, e.g. <button class="link" data-go-page="${ps[0]}">page ${ps[0]}</button>`);
     }
-    if (pc?.exception) meta.push(`the data notes an exception not checked here`);
+    const note = exceptionNote(cat, pc);
+    if (note) meta.push(note);
     return `<li><div class="what-not">${what}</div><div class="meta">${meta.join(" · ")}</div></li>`;
   });
   const plain = (k: CatKey | undefined, w: string) => `${k?.label ?? "option"} to ${k?.labels?.[w]?.en ?? k?.labels?.[w]?.ar ?? w}`;

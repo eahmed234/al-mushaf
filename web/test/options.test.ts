@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { decodeHash, encodeHash, fixes, pageKeys, placeOf, type Catalogue } from "../src/options.ts";
+import { decodeHash, encodeHash, exceptionNote, fixes, pageKeys, placeOf, type Catalogue } from "../src/options.ts";
 import { ARABIC, allCites, assertNoBookText, assertPublic, publicLabel, reduceCite, slimCatalogue } from "../src/publish.ts";
 import { hitTest, layoutPage, verseOf, type PageView } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
@@ -175,4 +175,20 @@ test("place keys name the rāwī's own verse (catalogue `verse`), Ḥafṣ's bes
   }
   assert.ok(checked > 50, `${checked} place keys checked against the views`);
   assert.ok(differ > 0, "some place key's verse differs from Ḥafṣ's");
+});
+
+test("options panel: an exception's note says whether the condition is checked, by the kind of catalogue", () => {
+  const rel = { scope: "reading", rule: "", rows: [] } as unknown as NonNullable<Catalogue["relations"]>;
+  // pack/v5 as the old engine builds it: judged by `binds`, the condition not evaluated here
+  assert.equal(exceptionNote({}, { exception: true }), "the data notes an exception not checked here");
+  // with `relations` (the model's build): the relation's row carries the condition by keys
+  assert.equal(exceptionNote({ relations: rel }, { exception: true }), "the data's exceptions to this rule are taken into account");
+  assert.equal(exceptionNote({ relations: rel }, {}), null);
+  assert.equal(exceptionNote({}, undefined), null);
+  // the real catalogue: Warsh's badal with dhawāt al-yāʾ carries its condition, and the build says which kind it is
+  const c = cat("warsh");
+  const pc = c.constraints.enforced.find((x) => x.id === "warsh_badal_dhawat_ya");
+  assert.ok(pc?.exception, "warsh_badal_dhawat_ya keeps its exception flag");
+  assert.equal(exceptionNote(c, pc), c.relations ? "the data's exceptions to this rule are taken into account"
+    : "the data notes an exception not checked here");
 });

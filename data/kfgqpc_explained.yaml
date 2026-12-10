@@ -834,9 +834,13 @@
     Batch 18-114: the last word of a sūrah printed joined to the next sūrah''s first word: فَحَدِّثَ 93:11 and وَاقْتَرِبِ 96:19 (naql), رَبَّهُۥٓ 98:8 (the munfaṣil); the first
     word with naql from the sūrah before: أرأيت 107:1, أَلۡهَىٰكُمُ 102:1 (with its taqlīl, one of Warsh''s wujūh in the data, wafi 148, spelt ي). The uṣūl
     pass (thaw of 2026-12-07, imala_wasl_sakin_across_sura_end): ٱهۡتَدَىٰ 20:135, read by KFGQPC in waṣl before 21:1''s ٱقۡتَرَبَ (no imālah before a sākin, wafi
-    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209)'
-  cite: wafi 45, wafi 47, wafi 103-104, wafi 148
-  words: 9
+    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209). Stage 4 (2026-12-10, the uṣūl model):
+    أَمۡثَٰلَكُم 47:38 printed with the ṣilah of the mīm and its madd, joined to 48:1''s hamzah; Warsh''s ṣilah comes only before a hamzat
+    al-qaṭʿ and only in waṣl, the mīm sākin at a stop (wafi 52), and between two sūrahs he has waṣl or the sakt, the sakt preferred
+    (wafi 46-47); the data reads the sūrah''s end unjoined («no connection», decisions.md, Reading rulings, 2026-12-10), as on page 510.
+    The old engine wrote the ṣilah with its madd there'
+  cite: wafi 45, wafi 46, wafi 47, wafi 52, wafi 103-104, wafi 148
+  words: 10
   ruwat:
     warsh:
     - '94:1:1'
@@ -848,6 +852,7 @@
     - '98:8:21'
     - '102:1:1'
     - '20:135:11'
+    - '47:38:29'
 - id: kfgqpc_qunbul_amintum
   reason: 'Qunbul''s ءامنتم. Ṭāhā 20:71: wafi 86 «فأسقط الهمزة الأولى في موضع طه فيقرأ فيه بهمزة واحدة محققة» (the data); KFGQPC''s Qunbul prints two hamzahs with
     the second eased (ءَاٰ۬مَنتُمُۥ), the reading wafi 86 gives the others: KFGQPC differs from the page. al-Mulk 67:16: wafi 86 gives Qunbul the wāw for the first

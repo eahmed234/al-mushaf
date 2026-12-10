@@ -43,7 +43,7 @@ The index (`PackIndex` in `web/src/pack.ts`):
   holds (every page between them is in it). `file` is relative to the index's folder.
 - `options`: one catalogue per rāwī: the keys a reader can switch, their wujūh and labels, and the taḥrīr constraints
   over the whole muṣḥaf ([render.md §4](render.md#4-reading-packs-and-the-options-catalogue)). A catalogue built from
-  the model also holds `relations`, the rows of the whole reading (docs/usul-model.md, "Stage 3"); a client that knows
+  the model (the default build since stage 4, 2026-12-10) also holds `relations`, the rows of the whole reading (docs/usul-model.md, "Stage 3"); a client that knows
   the field judges a choice by it, one that does not keeps reading `binds`.
 - `sha256` and `bytes` are those of the file exactly as served.
 

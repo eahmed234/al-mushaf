@@ -4,9 +4,10 @@
     r = cache.get("api", ("books", rawi, surah), lambda: check(rawi, surah, m))
 
 The key is coarse on purpose: one hash (`inputs_key`) of every file a reading or a check can read (data/, sources/, books/,
-and the code: mushaf_data/, checks/, pipeline/, tools/), by content, and the Python version. Any change to any of them (an uṣūl
-table, the farsh of any sūrah, a line of the engine) is a miss for everything, so a stale entry cannot be read: no finer key is
-tried, since a farsh entry can place a word in another sūrah (`also`, `recurs`) and the engine reads tables whole.
+and the code: mushaf_data/, mushaf_model/, checks/, pipeline/, tools/), by content, and the Python version. Any change to
+any of them (an uṣūl table, the farsh of any sūrah, a line of either engine) is a miss for everything, so a stale entry
+cannot be read: no finer key is tried, since a farsh entry can place a word in another sūrah (`also`, `recurs`) and the
+engine reads tables whole. A caller that reads either engine puts the engine's name in its parts (checks.api).
 
 Off with `--no-cache` (the checks and the guard pass it on as `MUSHAF_NO_CACHE=1`, which their worker processes inherit) or
 `enabled(False)`. Entries are JSON, written to a temporary file and renamed into place, so parallel workers never read half a
@@ -24,7 +25,7 @@ from pathlib import Path
 from .paths import ROOT
 
 CACHE = ROOT / "build" / "cache"
-TREES = ("data", "sources", "books", "mushaf_data", "checks", "pipeline", "tools")
+TREES = ("data", "sources", "books", "mushaf_data", "mushaf_model", "checks", "pipeline", "tools")
 SKIP_DIRS = {"__pycache__", "work", "out", "reviews", "gold"}  # pipeline's scratch and outputs (no reading depends on them)
 _on: bool | None = None
 

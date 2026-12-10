@@ -10,7 +10,8 @@ import { loadPack, PACK_HOW as HOW } from "./packs.ts";
 
 const PACK = join(REPO, "build/pack");
 interface Case { kind: string; page: number; choice: Record<string, string>; expect: { sha256?: string; view?: unknown; disallowed?: string[]; error?: string } }
-const vecFiles = readdirSync(need(join(PACK, "vectors"), HOW)).filter((f) => f.endsWith(".json")).sort();
+// one file per rāwī; vectors/validity.json (render.pack validity, read by reading.test.ts) is not one of them
+const vecFiles = readdirSync(need(join(PACK, "vectors"), HOW)).filter((f) => f.endsWith(".json") && f !== "validity.json").sort();
 
 test("every vector of every rāwī", async () => {
   const tally = { ruwat: 0, cases: 0, full: 0, hashed: 0, disallowed: 0, error: 0 };

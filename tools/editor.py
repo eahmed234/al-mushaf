@@ -367,23 +367,24 @@ JOBS = Jobs()
 
 def kfgqpc(n: int) -> dict:
     """slot → rāwī → [agree|differ, KFGQPC's word] at the sūrah's farsh places, for the eight ruwāt KFGQPC prints
-    (checks.api: the engine's reading, uṣūl included, against KFGQPC's). Cached by the inputs (mushaf_data.cache)."""
+    (checks.api: the engine's reading, uṣūl included, against KFGQPC's; the engine render.engine picks, the model by
+    default). Cached by the inputs and the engine (mushaf_data.cache)."""
     from checks.api import check
     from checks.kfgqpc import FILES
     from mushaf_data import cache
-    from mushaf_data.api import Mushaf
+    from render import engine
 
     def run():
         books, _ = FE._book_files(n)
         places = {str(p) for e in books for p in e["place"]}
-        m = Mushaf()
+        m = engine.Mushaf()
         out: dict = {}
         for r in FILES:
             for s, v in check(r, n, m)["status"].items():
                 if s in places:
                     out.setdefault(s, {})[r] = list(v)
         return out
-    return cache.get("editor_kfgqpc", (n,), run)
+    return cache.get("editor_kfgqpc", (engine.name(), n), run)
 
 
 # --- the server -------------------------------------------------------------------------------------------------------

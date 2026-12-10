@@ -4,10 +4,10 @@ any rāwī, page and choice by lookup and substitution alone.
     .venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
     .venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
     .venv/bin/python -m render.pack vectors
-    .venv/bin/python -m render.pack --engine model --out build/stage2/pack_model build …
+    .venv/bin/python -m render.pack --engine old --out build/stage2/pack_old build …
 
-`--engine` (or MUSHAF_ENGINE) picks the engine read (render.engine: `old`, mushaf_data.api, the default; `model`,
-mushaf_model.api); `--out` the directory written instead of build/pack/.
+`--engine` (or MUSHAF_ENGINE) picks the engine read (render.engine: `model`, mushaf_model.api, the default since stage 4;
+`old`, mushaf_data.api); `--out` the directory written instead of build/pack/.
 
 This module knows no qirāʾāt rule and writes no text of its own: every text, wajh, cite and constraint below is read
 from `mushaf_data.api` and data/. Output, under build/pack/:
@@ -1286,8 +1286,7 @@ def main(argv=None):
     from mushaf_data.ruwat import RUWAT
     from . import engine
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--engine", choices=engine.ENGINES, default=None,
-                    help=f"the engine read (render.engine; default ${engine.VAR}, else old)")
+    engine.add_argument(ap)
     ap.add_argument("--out", type=Path, default=None, help=f"the output directory (default {OUT.relative_to(ROOT)})")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")

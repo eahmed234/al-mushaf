@@ -18,8 +18,8 @@ import re
 from checks.api import check
 from checks.kfgqpc import FILES
 from checks.sheets.review_profiles import RAWI_AR, TEMPLATE, page_img
-from mushaf_data.api import Mushaf
 from mushaf_data.paths import BUILD
+from render import engine
 
 from .farsh_text import WORK
 
@@ -31,7 +31,7 @@ def esc(s) -> str:
 
 
 def verdicts(suras) -> dict[tuple[str, str], tuple[str, str]]:
-    m = Mushaf()
+    m = engine.Mushaf()   # (checks.api's verdicts on the engine render.engine picks: the model by default)
     out = {}
     for s in suras:
         for r in FILES:

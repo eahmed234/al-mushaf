@@ -2,6 +2,7 @@
 
     python3 -m checks.api [--surah 1 2 3] [--rawi warsh ...] [--farsh books|budur] [--show N] [--jobs N]
     python3 -m checks.api --quick        # between edits: one rāwī (warsh), one sūrah (3), a few seconds
+    python3 -m checks.api --engine old   # the old engine (default: render.engine's, the model since stage 4)
 
 The (sūrah, rāwī) jobs are independent, so they run in parallel (`--jobs N`, default the CPU count;
 `--jobs 1` runs them in this process). Lines and totals come out in the same order and are the
@@ -12,6 +13,10 @@ projection; checks.spine shows they align without gaps). A word agrees when KFGQ
 API's text under some choice the rāwī has: the default reading, or one category switched to another
 of his wujūh (a khulf). `unknown`: the API has no text (a farsh reading stored only as the book's
 words). KFGQPC reads one wajh throughout, which the single switches cover.
+
+The engine is render.engine's (`--engine`, MUSHAF_ENGINE; the model by default since stage 4, 2026-12-10): both have
+one call signature, and the result cache keys each engine's rows apart (`check_rows`). `_occs_once` speeds the old
+engine only (it memoises the old engine's own `_occs`); the model's facade memoises its runs itself.
 """
 from __future__ import annotations
 
@@ -24,13 +29,17 @@ import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
-from mushaf_data.api import Mushaf
+from typing import TYPE_CHECKING
 
 from mushaf_data.usul import TANWIN
+from render import engine
 
 from .kfgqpc import FILES, key, keys, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
+
+if TYPE_CHECKING:
+    from mushaf_model.api import Mushaf   # either engine's (render.engine): one call signature
 
 
 def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
@@ -98,11 +107,13 @@ def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> li
 
 @contextlib.contextmanager
 def _occs_once(m: Mushaf):
-    """For one check: the engine's detection (Mushaf._occs) run once per word list and stop, not once per
+    """For one check: the old engine's detection (Mushaf._occs) run once per word list and stop, not once per
     reading (a sūrah's default, each single switch, Ḥafṣ's words and the tanwīn features all detect on the
     same words). Each call gets fresh copies of the occurrences, since a reading sets their `key`; nothing
-    is kept after the check, so a patch made between checks is always seen (build/fast_tests.md)."""
-    real, seen = m._occs, {}
+    is kept after the check, so a patch made between checks is always seen (build/fast_tests.md). The model's
+    facade has no `_occs` (it memoises its runs itself): there only the default reading is read once."""
+    has_occs = hasattr(m, "_occs")
+    real, seen = (m._occs if has_occs else None), {}
     real_read, got = m.read, {}
 
     def occs(rawi, ws, stop):
@@ -120,11 +131,15 @@ def _occs_once(m: Mushaf):
         if k not in got:
             got[k] = real_read(rawi, ref, stop=stop)
         return got[k]
-    m._occs, m.read = occs, read
+    if has_occs:
+        m._occs = occs
+    m.read = read
     try:
         yield
     finally:
-        del m._occs, m.read
+        if has_occs:
+            del m._occs
+        del m.read
 
 
 def check(rawi: str, surah: int, m: Mushaf) -> dict:
@@ -198,22 +213,24 @@ _M: Mushaf | None = None
 
 def _init(farsh: str) -> None:
     global _M
-    _M = Mushaf(farsh=farsh)
+    _M = engine.Mushaf(farsh=farsh)
 
 
 def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
     """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_data.cache: any change to an
-    input file is a miss) or computed."""
+    input file is a miss) or computed. The key names the engine (render.engine.of), so one engine's rows are never
+    served for the other's."""
     from mushaf_data import cache
     m = m or _M
+    eng = engine.of(m)
 
     def run():
         r = check(rawi, surah, m)
         return {"counts": {k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")}, "rows": r["rows"]}
-    if type(m) is not Mushaf:  # (a subclass reads otherwise: never cached)
+    if eng is None:  # (a subclass reads otherwise: never cached)
         r = run()
         return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
-    r = cache.get("api", (m.source, m.edition, ",".join(m.options), rawi, surah), run)
+    r = cache.get("api", (eng, m.source, m.edition, ",".join(m.options), rawi, surah), run)
     return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
 
 
@@ -238,7 +255,9 @@ def main():
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
     ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
+    engine.add_argument(ap)
     a = ap.parse_args()
+    engine.use(a.engine)   # (before the pool: its workers inherit MUSHAF_ENGINE)
     if a.no_cache:
         from mushaf_data import cache
         cache.enabled(False)
@@ -265,6 +284,7 @@ def main():
     print(f"small wāw / yāʾ (ṣilah, yāʾāt al-zawāʾid; guard 4): {tot['small_differ']} words agree on the key and differ on them")
     print(f"tanwīn's vowel (KFGQPC's vowel on the next word's alif): {tot['tanwin_tested']} places tested, "
           f"{tot['tanwin_differ']} differ")
+    print(f"engine: {engine.name()} (render.engine)")
 
 
 if __name__ == "__main__":

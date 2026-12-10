@@ -89,7 +89,8 @@ def coverage_lists(wafi: list[int], idah: list[int]) -> dict:
 
 class _UsulOnly:
     """The engine's reading of a rāwī with no farsh at all: his uṣūl on Ḥafṣ's words (what he would read where
-    the books' table has nothing)."""
+    the books' table has nothing). Pinned to the old engine (stage 4, 2026-12-10): `NoFarsh` overrides the old engine's
+    own `_farsh` and `_groups`, which the model's facade does not have (STATUS.md, stage 5)."""
 
     def __init__(self):
         from mushaf_data.api import Mushaf

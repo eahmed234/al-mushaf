@@ -1,6 +1,7 @@
 # The uṣūl model: a proposed rewrite of the lower half
 
-**Status: proposal, 2026-12-07. Nothing here is built.** Today's engine is described in
+**Status: built; the engine since stage 4 (2026-12-10).** Proposed 2026-12-07; §8 and the dated sections below say
+what was built and how it was proved. The old engine, frozen and still selectable until stage 5, is described in
 [architecture.md](architecture.md) and [api.md](api.md). This document says what is wrong with its model, what
 would replace it, and in what order. The decisions it needs from Eisa are listed in [§10](#10-decisions-for-eisa).
 
@@ -280,8 +281,8 @@ stage can ship and be undone alone; nothing reaches the site before stage 4, and
 | 1 | A facade in the new package with today's call signature | old against new on every page of every rāwī: 0 unexplained differences |
 | 2 | Packs built from both engines and diffed | the pack diff equals a listed diff, page by page, each reason named |
 | 3 | Whole-reading validity in the packs | the web's global check equals the new validity function |
-| 4 | The checks moved over, KFGQPC re-baselined, push and deploy (with Eisa) | `docs/checks.md` passes |
-| 5 | The old engine and the freeze retired | — |
+| 4 | The checks moved over, KFGQPC re-baselined, push and deploy (with Eisa) | `docs/checks.md` passes (done 2026-12-10: "Stage 4", below) |
+| 5 | The old engine and the freeze retired, the checks still pinned to it ported or retired ("Stage 4", "For stage 5") | — |
 
 Not in the swap: correcting the detectors kept as they were, new rule families, kubrā, new visible keys.
 
@@ -2146,6 +2147,8 @@ python3 tools/pack_diff.py --new DIR                                    # every 
 
 #### For stage 4
 
+(Done in stage 4: the switch, the panel's text, the checks; "Stage 4: the switch", below.)
+
 - When the site switches to the model's packs, the web's check becomes the whole reading. The 12 Warsh selections
   above are then refused. An app built before stage 3 keeps reading `binds` and allows them.
 - The slim catalogue still publishes `exception: true` on `warsh_badal_dhawat_ya`. The options panel then says the
@@ -2178,3 +2181,192 @@ One run on the final code; every step exit 0 unless said:
   `stage3:relation`. The full diff was not run again after that three-line change.
 - `web`: `MODEL_PACK=<the fresh build> npm test`: 126 pass, none skipped; `npm run typecheck` clean.
 
+### Stage 4: the switch, 2026-12-10
+
+Eisa, 2026-12-10: "The checks moved over, KFGQPC re-baselined, push and deploy; acceptance: `docs/checks.md` passes".
+The engine everything reads is now the model's facade (`mushaf_model.api.Mushaf`). The old engine (`mushaf_data.api`)
+stays, frozen, selectable by name until stage 5. Nothing frozen was edited (`pipeline.usul_freeze`: none changed).
+The writer's outputs are under `build/stage4/`; the commit, the tag, the push and the deploy are the orchestrator's.
+
+#### Part 1: the three newly open words
+
+The orchestrator's measurement before the switch: `checks.api` on the model, all 8 ruwāt × 114 sūrahs, 618,661 agree /
+729 differ / open 3; the old engine 618,664 / 726 / 0. The three open words are a sūrah's last word read the way
+`checks.api` reads a sūrah: whole, `stop=False`, so the passage runs on into the next sūrah's first word.
+
+| word | rāwī | `stop=False` before | default stop; on the page | verdict |
+|---|---|---|---|---|
+| 20:135:11 | al-Dūrī ʿan Abī ʿAmr, al-Sūsī | no imālah (`imala_wasl_sakin`) | `imala_ras_ay`, as the old engine and KFGQPC; page 321 ends with it (stop) | (a) a fault of the model in that mode |
+| 47:38:29 | Warsh | the ṣilah of the mīm without its madd (`silah_mim_hamza`) | sukūn, as the old engine; page 510 ends with it (stop) | (a) then (b) |
+
+- **20:135:11.** The imālah stratum read the next sūrah's hamzat al-waṣl as joined: `imala._case` took `wasl` from
+  `not ctx.stop`, not from `Ctx.joined`, so the alif dropped before 21:1's sākin (wafi 155: it drops only in waṣl; at
+  the end of the word, each reader's own way). Nothing joins over a sūrah's end (decisions.md, «no connection», Eisa
+  2026-12-10; `rules.Ctx.sura_end`). The old engine had the same fault and lost it in the uṣūl pass
+  (`imala_wasl_sakin_across_sura_end`, thaw of 2026-12-07); the model, ported before, had kept it. Fixed: both places in
+  `imala.py` read `Ctx.joined`. Both ruwāt now agree with KFGQPC, which prints their imālah there. Warsh's 20:135:11
+  stays explained (`kfgqpc_sura_wasl`: KFGQPC prints his waṣl into 21:1).
+- **47:38:29.** `find_silah_mim` keyed the site `silah_mim_hamza` from the next sūrah's hamzah, while `find_munfasil`
+  rightly reads no hamzah over a sūrah's end, so Warsh got the ṣilah without its madd: a form no wajh reads. His ṣilah
+  comes only before a hamzat al-qaṭʿ and only in waṣl, the mīm sākin at a stop (wafi 52); between two sūrahs he has
+  waṣl or the sakt, the sakt preferred (wafi 46-47). Fixed: on a sūrah's last word the next sūrah's hamzah is not read,
+  so the site is `silah_mim` (the ṣilah before a mutaḥarrik stays, as decided 2026-12-02: «No joining rule crosses two
+  sūrahs»), and Warsh, whose `silah_mim` is sukūn, reads the mīm sākin. Al-Bazzī keeps his ṣilah. What remains is (b):
+  KFGQPC's Warsh prints the waṣl into 48:1 (the ṣilah with its madd), as at the group's other words; 47:38:29 joins
+  `kfgqpc_sura_wasl` in `data/kfgqpc_explained.yaml` (cite wafi 46, 47, 52).
+- **The test.** `tests/test_model_api.SuraEndUnjoined`: on the model, both words read with `stop=False` as at their
+  stop, Warsh without `silah_mim_hamza`, al-Bazzī with `silah_mim` and his ṣilah. It fails without the fix (run with
+  the two files put back: 1 failure). Broken input: `Ctx.sura_end` never true brings back `imala_wasl_sakin` and
+  Warsh's `silah_mim_hamza`.
+- **Nothing else moved.** `tools/model_parity.py --engine model` (`build/stage4/model_parity.txt`) prints the same
+  lines as stage 3's audit (`build/stage3/audit/full_model.txt`) once the times are dropped and the lines sorted: only
+  the order of some example lines in the oracle part differs. Default read: 1,548,573 compared, 0 differ, 13 skipped.
+  `tools/facade_parity.py --quick` (`build/stage4/facade_quick.txt`): 0 differ, the same lines as stage 3's. The pack
+  diff (part 3) covers every page.
+- The choice is recorded as the session's for Eisa's review (decisions.md, Reading rulings, 2026-12-10).
+
+#### Part 2: the checks on the model
+
+**One place picks the engine:** `render/engine.py` (kept where it was; checks and tools import it). `name()` reads
+`MUSHAF_ENGINE`, default `model`; `use(n)` sets it for the process and the workers it forks; `add_argument(ap)` gives a
+command `--engine model|old`; `of(m)` names the engine of an object (None for a subclass, such as a test's patched
+engine). `render.pack`, `render.page` and `checks.api` take `--engine`.
+
+**Moved to the default engine** (public calls only):
+
+- `checks.api`: `_init` makes `engine.Mushaf()`. `_occs_once` patches `_occs` only where the engine has it (the old
+  one); on the model it only reads the default reading once. `check_rows`' cache key names the engine (`engine.of`),
+  and a subclass is still never cached. `mushaf_data.cache` now hashes `mushaf_model/` too, so a change to the model's
+  code is a miss. The last line of the output names the engine.
+- `checks.usul_debt` (reads `checks.api.check_rows` and `_init`: it follows).
+- `tools/check.py`: the readings of both trees (`_init`; the key names the engine; the engine is set in the
+  environment before the trees are read, so a base whose factory defaults to the old engine reads the same one).
+  `mushaf_model/` counts as an engine file (all 114 read).
+- `tools/editor.py` (`kfgqpc`: its cache key names the engine), `tools/golden.py`, `tools/thaw_diff.py`,
+  `pipeline.farsh_text_sheet`.
+- `pipeline.usul_guard` guard 1 (the snapshot): its trees now hold `mushaf_model/` and `render/` too; the snapshot key
+  names the engine; `mushaf_model/` is watched for causes.
+
+**Pinned to the old engine**, each by name in its docstring, for stage 5:
+
+| check | what it reaches into | why the facade does not answer it |
+|---|---|---|
+| `checks.usul_listed` | `StopAt._context`; mushaf_data/usul.py's detectors (`engine_tables`) | a stop inside an āyah: `span.parse_ref` takes āyāt, not words |
+| `checks.mudgham` | `_context`, `_occs`, `_wujuh` | every detected occurrence with all its wujūh, not a reading |
+| `pipeline.usul_guard` guard 3, `pipeline.gate._UsulOnly` | `NoFarsh` overriding `_base_texts`, `_farsh`, `_groups` | a reading with no farsh is no public call |
+| `checks.futuh.fill` | the kubrā edition, `tied` | the model reads the sughrā only |
+
+No call was added to the facade.
+
+**Tests.** The tests that test the old engine import `mushaf_data.api` by name and stay on it. New:
+`tests/test_engine_switch.py`: the factory's default and `use` (a bad name refused); `of`; the cache keeps the two
+engines' rows apart (broken input: a key without the engine serves the old rows to the model); `checks.api.check` on
+the model catches the planted vowel error of `tests.test_api` (sūrah 1 for speed) and `_occs_once` patches only what
+the engine has. `tests/test_check.py`: `mushaf_model/` is an engine file. `tests/test_pack.py`'s `Packs` builds
+from the old engine and compares with `mushaf_data.constraints`: it now sets `MUSHAF_ENGINE=old` while it runs (it
+failed under the new default, the model's rows asked of the old engine's object).
+
+**Runs on the model** (`build/stage4/`):
+
+| run | line printed | file |
+|---|---|---|
+| `checks.api --surah $(seq 1 114)` (model, 8 ruwāt) | `total: 618663/619390 agree (99.9%), 0 unknown, 28 unaligned`; `of the 727 that differ: explained 727 …, open 0`; guard 4: 2; tanwīn 414 tested, 8 differ (9 min with 7 jobs) | `api_model.txt` |
+| the same, `--engine old` | `total: 618664/619390 agree`; `of the 726 that differ: explained 726 …, open 0`: the recorded baseline | `api_old.txt` |
+| sūrahs 1-17 of the model's run | 300,064 / 300,340 agree, as recorded for the old engine | `api_model.txt` |
+| `checks.usul_debt` | `differ: 727; explained: 727`; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | `usul_debt.txt`, `usul_debt.md` |
+| `checks.usul_listed` (old engine, pinned) | `all`: 322 open pairs in 32 entries, as recorded (exit 1, the standing list) | `usul_listed.txt`, `usul_listed.md` |
+| `checks.counts` | `114 sūrahs, 276 differing places, 0 problems` | `counts.txt` |
+| `pipeline.usul_freeze` | `frozen files as at HEAD: 23 paths, none changed` | `freeze.txt` |
+| `mushaf_model.relations_build --check` | `data/relations: as generated` | `relbuild.txt` |
+
+Against the old engine the model agrees on one word fewer: 47:38:29, Warsh (part 1, now explained). The two other
+words open before the fix (20:135:11, al-Dūrī and al-Sūsī) now agree. The orchestrator's comparison of the rows
+before the fix found 14 more rows whose status is the same and whose text differs (a pause sign kept, a mark's code
+point: the kinds stage 1 calls `text:boundary` and `text:order`; not re-checked row by row here).
+
+#### Part 3: the packs
+
+`python3 -m render.pack build --jobs 7`, with no `--engine`, built build/pack from the model (`build.json`: engine
+`model`, 1,520 bundles, 0 errors, 1,915 s wall, 13,311 worker seconds; packs 202,820,939 B raw / 22,486,401 B gzip).
+build/stage2/pack_old, the old engine's full build, stays as it was: the pack diff's other side.
+
+- **The same as stage 3's audited model build.** Every bundle (1,520), facts file (1,520) and catalogue (20) of
+  build/pack equals build/stage3/audit/pack_model byte for byte once the input-hash string is put back, so part 1's
+  fix changed nothing on any page of any rāwī; a tampered copy is caught (`build/stage4/same_as_stage3.py`,
+  `same_as_stage3.txt`). `vectors/validity.json` is byte-identical to stage 3's.
+- `render.pack validity`: Warsh 93,312 selections, 91,627 refused; Khallād 24, 1 refused (`validity.txt`).
+- `render.pack vectors`: 20 ruwāt written (`vectors.txt`).
+- `render.pack prove --jobs 7`: 35,079 cases, 2,703 refused (all Warsh's), 0 failures, 0 constraint mismatches, 0
+  unbuilt; 386 s (`prove.txt`).
+- `tools/pack_diff.py --old build/stage2/pack_old --new build/pack --out build/stage4/diff`: `112880 differences:
+  112880 under a reason, 0 not`, no page missing, `0 not named` (1,390 s; `pack_diff.txt`). The count is stage 3's
+  112,880, and every reason's count is stage 3's but three: two restated catalogue entries (Khallād's under
+  `site:idgham_ghunna`, Warsh's under `at:shared`, 1 each) are now named `stage3:relation` (24 → 26), as stage 3's
+  audit expected after its three-line change to the order the reasons are tried. Nothing moved because the bundles
+  are stage 3's (above); the diff's own code is unchanged since that change.
+- **The exported views** (what the web tests and the corpus checks read; the site does not publish them):
+  build/page re-exported from the model, 8,412 views with their shape dumps, 0 errors, 361 s wall in 7 processes
+  (`build/stage4/page_export/`: `run.sh`, the 38 single views in `extra_cmds.txt`, one summary a process). The old
+  engine's export of 2026-12-07 is in build/stage2/page_old. Why: `labels.test.ts` lays the exported views out with
+  the published catalogue's labels, now the model's, and 4 bars of the old views (`hamz_waqf_mid:tahqiq`, as at
+  16:34:10 on Ḥafṣ's p270) have no label there: the model's views have no such rule. The census: 70 views carry a
+  `mark_off_page` note, where the old export had 2. 68 are Khalaf ʿan Ḥamzah's idghām bilā ghunnah of a page's last
+  word into the next page's first word (the model's rule also marks the letter merged into, and the next page's view
+  draws that part); 2 are al-Sūsī's 24:36:14, as before. `build/stage4/views_diff.py` compares the two exports
+  (`views_diff.txt`), but the old one predates the uṣūl pass and the changes since, so the engines' comparison is the
+  pack diff above.
+- **`web/test/pack.test.ts`** read every file in `build/pack/vectors/` as a rāwī's vectors. Stage 3 wrote
+  `validity.json` only into the model's build, which that test did not read; now build/pack is that build, and the
+  test stopped at it (`vec.cases is not iterable`). It skips `validity.json`; its count of 20 ruwāt still catches a
+  missing rāwī.
+- **`web/test/layout.test.ts`** asserted that every differing rule colours a glyph. On the model's views 10 words
+  have two differing rules on the same letters, and a letter takes the last mark's colour (`layout.ts`): al-Dūrī's
+  and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah (2:31:12, 17:102:6, 34:40:7, 38:15:3) and Warsh's naql
+  under the hamzatayn (2:140:14, 58:13:1). The old engine's views had none (`build/stage4/mark_overlap_differs.txt`);
+  the pack diff names them (`site:munfasil` and `site:muttasil`; Warsh's `at:shared`). The drawing is unchanged. The
+  test now lets a rule lie under a later differing rule's colour over all its letters, names each such rule in its
+  output, and still fails on a differing rule left in ink (`undrawn`; broken input: a drawn rule's glyphs stripped of
+  it). How to show both is a question for Eisa (docs/render.md §8, "Two differing rules on one letter").
+- **web** (after `npm run assets`, which copies build/pack to `web/public`), with no `MODEL_PACK`: `npm test` 133
+  tests, 133 pass, 0 skipped (`build/stage4/npm_test.txt`): `reading.test.ts` checks build/pack's validity vectors
+  (Warsh 93,312 selections, 91,627 refused; binds alone differ on 12); `pack.test.ts` 20 ruwāt, 1,280 cases;
+  `labels.test.ts` 8,412 views, 16,637 rule bars, all labelled. `npm run typecheck` clean (`typecheck.txt`).
+
+#### The options panel's exception text (part 3)
+
+`web/src/demo.ts` said "the data notes an exception not checked here" for every constraint with `exception: true`.
+In a catalogue with `relations` (the model's) the relation's row carries the condition by keys (`not_keys`,
+`cond_places`), on the page and on the whole reading, so the refusal already leaves the excepted places out.
+`options.ts exceptionNote(cat, constraint)` now says "the data's exceptions to this rule are taken into account" for
+such a catalogue and keeps the old text for one without (`web/test/options.test.ts`: both kinds, no flag, and the real
+Warsh catalogue; the old unconditional text fails the `relations` case).
+
+#### Commands
+
+```
+N="nice -n 19 taskset -c 0-6"
+$N python3 tools/model_parity.py --engine model --jobs 7          # part 1: as stage 3's, sorted (about 20 min)
+$N python3 tools/facade_parity.py --quick --jobs 7                 # part 1: 0 differ (about 4 min)
+$N python3 -m checks.api --surah $(seq 1 114) --jobs 7             # the model (9 min): `total: …`, `of the N …`
+$N python3 -m checks.api --engine old --surah $(seq 1 114) --jobs 7   # the old engine's baseline
+$N python3 -m checks.usul_debt --jobs 7; $N python3 -m checks.usul_listed --jobs 7; python3 -m checks.counts
+python3 -m pipeline.usul_freeze; python3 -m mushaf_model.relations_build --check
+$N python3 -m render.pack build --jobs 7                           # build/pack from the model (32 min)
+python3 -m render.pack validity; python3 -m render.pack vectors; $N python3 -m render.pack prove --jobs 7
+python3 build/stage4/same_as_stage3.py                             # build/pack against stage 3's model build
+$N python3 tools/pack_diff.py --old build/stage2/pack_old --new build/pack --out build/stage4/diff --jobs 7
+build/stage4/page_export/run.sh                                    # build/page (views, shape) from the model
+(cd web && npm run assets && npm test && npm run typecheck)        # no MODEL_PACK: build/pack is the model's
+```
+
+#### Final runs
+
+`python3 tools/test.py -j 7` on the final code: 1,074 tests, 79 modules, all OK, none skipped, 214 s
+(`build/stage4/tests_final.txt`); `checks.api --quick` (model): 3,474 / 3,481 agree, 7 explained, open 0
+(`api_quick.txt`, from the result cache).
+
+#### For stage 5
+
+- Retire the old engine and the freeze: the pinned checks above need their port (a stop inside an āyah, the
+  occurrences with their wujūh, a reading with no farsh, the kubrā edition) or their retirement.
+- `checks.api --quick` takes about 1½ min on the model (seconds on the old engine).

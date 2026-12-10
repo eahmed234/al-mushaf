@@ -14,7 +14,8 @@ One picture, then what each folder is and whether the web render depends on it.
    constraints, counts, layout/ …                │
         └──────────────┬─────────────────────────┘
                        ▼
- mushaf_data/   the engine:  Mushaf.read(rawi, ref, choice) → words + rules      docs/api.md
+ mushaf_model/  the engine:  Mushaf.read(rawi, ref, choice) → words + rules      docs/api.md, usul-model.md
+                (render/engine.py picks it; the old engine mushaf_data/ with --engine old)
                        │
                        ▼
  render/        page.py → page view JSON (one rāwī, one page)                    docs/render.md
@@ -34,7 +35,8 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 | Folder | What it is | On the path to the web render? |
 | --- | --- | --- |
 | `data/` | The facts: uṣūl tables, farsh places and their text, taḥrīr constraints, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
-| `mushaf_data/` | The engine. `api.py` is the entry point (`Mushaf`); `usul.py` detects where each rule applies and transforms the text; `usul_tables.py`, `cases.py`, `profiles.py`, `constraints.py`, `counts.py`, `waqf.py`, `spine.py` load the data. [api.md](api.md) | yes |
+| `mushaf_model/` | The engine since stage 4 (2026-12-10): the uṣūl model, and `api.py`, its facade with the old engine's call signature. `render/engine.py` picks the engine for render, the checks and the tools (`MUSHAF_ENGINE`, `--engine old`). [usul-model.md](usul-model.md) | yes |
+| `mushaf_data/` | The old engine (frozen; selectable until stage 5) and the loaders both read (spine, paths, cache, ruwāt). `api.py` is its entry point (`Mushaf`); `usul.py` detects where each rule applies and transforms the text; `usul_tables.py`, `cases.py`, `profiles.py`, `constraints.py`, `counts.py`, `waqf.py`, `spine.py` load the data. [api.md](api.md) | yes |
 | `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`layout.py`, off the live path, recovers KFGQPC's line breaks for `tools/line_samples.py`; the old renderer's reference outputs are in `tests/fixtures/old_renderer/`) |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |

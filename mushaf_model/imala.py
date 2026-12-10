@@ -56,8 +56,10 @@ def _classes(ctx: Ctx) -> list[tuple[int, str, bool, set]]:
 
 
 def _case(ctx: Ctx, cls: str, at: bool, tags: set) -> str | None:
-    """The old engine's category for a class in this context (mushaf_data.cases.refine; None: no site)."""
-    wasl = not ctx.stop and ctx.nxt is not None and ctx.nxt.wasl
+    """The old engine's category for a class in this context (mushaf_data.cases.refine; None: no site). The next
+    word's hamzat al-waṣl counts only where the word is joined to it (`Ctx.joined`): not over a sūrah's end, where
+    the alif is read as ended on (wafi 155: dropped only in waṣl; decisions.md, «no connection» between two sūrahs)."""
+    wasl = ctx.joined and ctx.nxt is not None and ctx.nxt.wasl
     if cls == "raa_ya":
         return "imala_raa"
     if cls in ("raa_verb", "raa_verb_pronoun"):
@@ -96,7 +98,7 @@ def find_imala(ctx: Ctx) -> list[Site]:
             detected.append((key, j, tags))
     if not ctx.stop and not detected:
         for j, tags in listed:   # (a detector's class marks the word already: the listed entry adds nothing)
-            wasl = ctx.nxt is not None and ctx.nxt.wasl
+            wasl = ctx.joined and ctx.nxt is not None and ctx.nxt.wasl
             key = ("imala_wasl_sakin_ra" if "stem_ra" in tags else "imala_wasl_sakin") \
                 if wasl and "alif_end" in tags and "taraa" not in tags else "imala_listed"
             detected.append((key, j, tags))

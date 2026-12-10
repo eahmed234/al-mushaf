@@ -74,6 +74,15 @@ The web tests read the page views and packs under `build/`: build them first (§
 
 ## 2. The checks
 
+**The engine they read** (stage 4, 2026-12-10): `checks.api` and what reads its rows or calls the engine through public
+calls (`checks.usul_debt`, `tools/check.py`, `tools/editor.py`, `tools/golden.py`, `tools/thaw_diff.py`, guard 1 of
+`pipeline.usul_guard`, `pipeline.farsh_text_sheet`) read the engine `render/engine.py` picks: the uṣūl model by default,
+the old engine with `--engine old` (on `checks.api`, `render.pack`, `render.page`) or `MUSHAF_ENGINE=old`. The checks
+that reach into the old engine's own methods stay on it by name until stage 5: `checks.usul_listed` (a stop inside an
+āyah), `checks.mudgham` (`_context`, `_occs`, `_wujuh`), `checks.futuh.fill` (the kubrā edition), guard 3 of
+`pipeline.usul_guard` and `pipeline.gate` (`NoFarsh`). The model reads the books' farsh and the sughrā only:
+`checks.api --farsh budur` needs `--engine old`. docs/usul-model.md, "Stage 4".
+
 Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
 subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
 "Inputs" beyond `data/` and the code: `S` = `sources/` (spine, KFGQPC), `B` = `books/`, `M` = `../mushaf` (al-Futūḥ's
@@ -83,8 +92,8 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
 | Command | Compares | Inputs | Status |
 | --- | --- | --- | --- |
-| `python3 -m checks.api [--surah N …] [--rawi R …] [--farsh books\|budur] [--show N] [--jobs N] [--no-cache]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
-| `python3 -m checks.api --quick` | the same for warsh, sūrah 3 (seconds) | S | between edits |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--farsh books\|budur] [--show N] [--jobs N] [--no-cache] [--engine model\|old]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
+| `python3 -m checks.api --quick` | the same for warsh, sūrah 3 (on the model about 1½ min cold, the old engine seconds) | S | between edits |
 | `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference: uṣūl-only (the engine's or a table's debt) or farsh-like; groups by cause; default all 114 | S | gate (the freeze, on the batch's sūrahs) |
 | `python3 -m checks.usul_listed [--table T …] [--out build/usul_listed]` | every listed entry of `data/usul` with places, read through the API: applied, other, not read, misanchored …; exit 1 when an entry is not applied | S | gate after any change to `data/usul` or the engine |
 | `python3 -m checks.farsh --books --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). Without `--books`: `data/farsh` (al-Budūr); `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | gate (inside `pipeline.gate`) |
@@ -207,7 +216,7 @@ first. A changed frozen file is reported as a thaw: the counts show what it touc
 | Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
 | Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
-| Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
+| Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 

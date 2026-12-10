@@ -20,6 +20,11 @@ tables) and sorted:
 An entry whose every wajh for the rāwī is his reading anyway is still `not_read` when no rule carries it: the report says so
 (`same_as_case`), since a later change of the case would not reach the place. Writes <out>.md (per table, then every entry that is
 not applied everywhere) and <out>.json. Exit status 1 when an entry is not applied at a place and not `same_as_case`.
+
+Pinned to the old engine (stage 4, 2026-12-10): a waqf table's place is read stopped on an inner word (StopAt overrides the
+old engine's own `_context`), and the model's facade has no public call for a stop inside an āyah (`span.parse_ref` takes
+āyāt, not words); the categories it expects are read from mushaf_data/usul.py's detectors (`engine_tables`). STATUS.md,
+stage 5.
 """
 from __future__ import annotations
 

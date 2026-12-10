@@ -372,7 +372,9 @@ def align(L: list[dict], R: list[list[str]]) -> dict[int, int]:
 
 def engine_places(m: Mushaf | None = None, rawi: str = "susi", surahs=range(1, 115)) -> list[dict]:
     """Every place the API merges for the rāwī (any wajh of his an idghām or the mīm's ikhfāʾ): word, next word,
-    category, wujūh."""
+    category, wujūh. Pinned to the old engine (stage 4, 2026-12-10): it reads the old engine's own `_context`, `_occs`
+    and `_wujuh` (every detected occurrence with all its wujūh, whatever the default), which the model's facade does not
+    give through a public call (STATUS.md, stage 5)."""
     m = m or Mushaf(farsh="books")
     out = []
     for s in surahs:

@@ -299,6 +299,15 @@ Places (Eisa):
   dabba says it plainly. Read: dabba 201-202 give the rule between the badal and the līn in general and name no
   آلآن; dabba 177-183 treat آلآن against the other badal only, and there the lām may be short beside a long badal.
   Put back to Eisa with these pages; no change until he rules.
+- **A sūrah's last word read on into the next sūrah is read unjoined in the model** (the session's, 2026-12-10, stage
+  4; for Eisa's review; reversible, `mushaf_model/`). Where a passage runs over a sūrah's end (`stop=False`, as
+  `checks.api` reads a sūrah), the imālah stratum no longer drops the alif before the next sūrah's hamzat al-waṣl
+  (20:135:11 keeps the ruʾūs' imālah of al-Dūrī, al-Sūsī and Warsh as at the sūrah's end; wafi 155: the alif drops
+  only in waṣl), and the next sūrah's hamzah no longer calls Warsh's ṣilah of the mīm (47:38:29: only before a hamzat
+  al-qaṭʿ and only in waṣl, wafi 52; between two sūrahs he has waṣl or the sakt, the sakt preferred, wafi 46-47). The
+  ṣilah before a mutaḥarrik stays («No joining rule crosses two sūrahs», Data model). The model had read 47:38:29 with
+  the ṣilah and without its madd, a form no wajh reads. KFGQPC's Warsh prints the waṣl there (`kfgqpc_sura_wasl`).
+  No page changes: on pages 321 and 510 both words end the page and are read at their stop.
 
 ## Rendering
 

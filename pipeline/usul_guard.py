@@ -8,7 +8,8 @@
 
 1. **Frozen sūrahs.** The base (a git revision, default HEAD: the audited state) is unpacked with `git archive` into
    build/usul_guard/base/ and every rāwī's whole text of the frozen sūrahs read there and in the working tree through
-   `mushaf_data`'s API: per slot the default text, every other text a single switch of his wujūh gives (checks.api's
+   the engine render.engine picks (the model by default since stage 4; MUSHAF_ENGINE=old for the old one, the same
+   engine in both trees): per slot the default text, every other text a single switch of his wujūh gives (checks.api's
    `candidates`), and the rules (category, chosen wajh, wujūh). A hash per rāwī per sūrah; where one differs the words are
    listed (rāwī, slot, old, new) and each change is put to the file that caused it: the working tree is copied with one
    changed file put back as the base has it, and the words that return are that file's.
@@ -24,6 +25,8 @@
        or a rule changes a letter the farsh text had already changed and the same rule acts on Ḥafṣ's word.
    Items read on their page and found right go in data/farsh_usul_explained.yaml (started by batch 18-114; explained_farsh
    reads a list of groups: id, slots, ruwat, kind, cite, and a note saying why).
+   Guard 3 stays on the old engine (stage 4, 2026-12-10): its `NoFarsh` overrides the old engine's own `_base_texts`,
+   which the model's facade does not have (STATUS.md, stage 5).
 """
 from __future__ import annotations
 
@@ -42,8 +45,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARD = ROOT / "build" / "usul_guard"
-TREES = ("data", "mushaf_data", "checks", "tools")  # what a reading depends on (checks: `candidates`; tools: book.py)
-WATCHED = ("data", "mushaf_data")          # where a cause is looked for
+# what a reading depends on (checks: `candidates`; tools: book.py; render: the engine factory, render.engine)
+TREES = ("data", "mushaf_data", "mushaf_model", "render", "checks", "tools")
+WATCHED = ("data", "mushaf_data", "mushaf_model")          # where a cause is looked for
 
 
 def _range(s) -> list[int]:
@@ -59,7 +63,8 @@ def _range(s) -> list[int]:
 # --- guard 1: the frozen sūrahs -------------------------------------------------------------------
 
 def base_tree(rev: str = "HEAD") -> tuple[Path, str]:
-    """The base revision's data/, mushaf_data/ and checks/ unpacked (cached by their tree ids), sources/ linked."""
+    """The base revision's TREES (data/, both engines, render/, checks/, tools/) unpacked (cached by their tree ids),
+    sources/ linked. A base before the model (2026-12-07) has no mushaf_model/: read it with MUSHAF_ENGINE=old."""
     ids = [subprocess.run(["git", "rev-parse", f"{rev}:{t}"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
            for t in TREES]
     tid = hashlib.sha1("".join(ids).encode()).hexdigest()[:12]
@@ -81,10 +86,13 @@ _M = None
 
 
 def _init(root: str) -> None:
+    """The engine of the tree at `root`: render.engine's (MUSHAF_ENGINE, inherited from the guard's process, so the base
+    and the working tree read the same engine; the model by default since stage 4). The snapshot uses public calls only
+    (checks.api's `candidates`, `read`, the rules' cat, chosen and wujūh)."""
     global _M
     sys.path.insert(0, root)
-    from mushaf_data.api import Mushaf
-    _M = Mushaf()
+    from render import engine
+    _M = engine.Mushaf()
 
 
 def _snap_job(pair: tuple[str, int]) -> tuple[str, int, dict]:
@@ -125,8 +133,10 @@ def snapshot(root: Path, pairs: list[tuple[str, int]], out: Path, jobs: int | No
     out.parent.mkdir(parents=True, exist_ok=True)
     res: dict = {}
     # (the tree's inputs, and this file, whose `_snap_job` reads them: the base tree has none of pipeline/)
-    key = hashlib.sha256((cache.inputs_key(Path(root).resolve()) + hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-                         .encode()).hexdigest()[:20] if cache.enabled() else None
+    from render import engine   # (the engine's name: one engine's snapshot is never served for the other's)
+    engine.use(engine.name())   # (set for the tree's process: a base whose factory has another default reads this one)
+    key = hashlib.sha256((cache.inputs_key(Path(root).resolve()) + hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+                          + engine.name()).encode()).hexdigest()[:20] if cache.enabled() else None
     where = lambda r, s: cache.CACHE / key / "guard_snap" / f"{r}_{s}.json"  # noqa: E731
     todo = [(r, s) for r, s in pairs if not (key and where(r, s).exists())]
     if todo:
@@ -311,6 +321,8 @@ def usul_diff(rev: str = "HEAD") -> list[dict]:
 # --- guard 3: farsh against uṣūl ------------------------------------------------------------------
 
 def _no_farsh_class():
+    """The old engine with the farsh of some slots left out. Pinned to the old engine (stage 4): it overrides the old
+    engine's own `_base_texts`; the model's facade reads no farsh-free word through a public call (stage 5)."""
     from mushaf_data.api import Mushaf
 
     class NoFarsh(Mushaf):

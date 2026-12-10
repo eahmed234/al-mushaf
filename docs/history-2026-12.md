@@ -1752,6 +1752,35 @@ dropping the brand, then the rāwī's "ʿan qāriʾ", then his Arabic name; past
 stays whole on a phone (his Arabic name gives way first). Sūrah Latin names: KFGQPC's ‘ ’ are written ʿ ʾ (`nav.ts latinMarks`, checked over all 114:
 17 names with ‘, all ʿayn; 8 with ’, all hamzah; the publish fails on any other quote mark).
 
+## The engine switch: stage 4 of the uṣūl model (2026-12-10)
+
+Eisa, present: "The checks moved over, KFGQPC re-baselined, push and deploy; acceptance: `docs/checks.md` passes". The
+details, the commands and the numbers are in docs/usul-model.md, "Stage 4: the switch".
+
+- **The engine is the model.** `render/engine.py` picks the engine for everything: `mushaf_model.api` by default,
+  `mushaf_data.api` with `--engine old` (`render.pack`, `render.page`, `checks.api`) or `MUSHAF_ENGINE=old`. `checks.api`,
+  `checks.usul_debt`, `tools/check.py`, `tools/editor.py`, `tools/golden.py`, `tools/thaw_diff.py`, guard 1 and
+  `pipeline.farsh_text_sheet` follow it; the result caches name the engine. Pinned to the old engine until stage 5:
+  `checks.usul_listed`, `checks.mudgham`, guard 3 and `pipeline.gate` (`NoFarsh`), `checks.futuh.fill`.
+- **Three words that opened on the model, all a sūrah's last word read on into the next** (`stop=False`):
+  20:135:11 (al-Dūrī, al-Sūsī) lost its imālah before 21:1's hamzat al-waṣl, and 47:38:29 (Warsh) got the ṣilah of
+  the mīm without its madd. Both were the model joining over a sūrah's end against its own rule; fixed in
+  `mushaf_model/imala.py` and `rules.py` (wafi 46-47, 52, 155; decisions.md, Reading rulings, the session's, for
+  Eisa's review). 47:38:29 is now explained with KFGQPC's other waṣl prints (`kfgqpc_sura_wasl`). No page changed.
+- **KFGQPC re-baselined on the model:** 618,663 / 619,390 agree, 727 differ, all explained, open 0 (the old engine,
+  `--engine old`: 618,664 / 619,390, open 0, as recorded).
+- **The packs:** build/pack is the model's build: 1,520 bundles, 0 errors, 1,915 s with 7 jobs, equal to
+  stage 3's audited model build apart from the input-hash string; `prove`: 35,079 cases, 2,703 refused, 0 failures,
+  0 mismatches; `pack_diff` against the old engine's build: 112,880 differences, 0 not named. The exported views
+  (build/page, for the tests and corpus checks) are the model's too; the old ones are in build/stage2/page_old.
+- **The options panel** says "the data's exceptions to this rule are taken into account" for a constraint with a
+  condition when the catalogue has `relations`, and keeps "the data notes an exception not checked here" for one
+  without (`options.ts exceptionNote`).
+- **Two differing rules on one letter** show one colour, the later rule's (10 words on the model's views: al-Dūrī's
+  and al-Sūsī's munfaṣil under the isqāṭ, Warsh's naql under the hamzatayn). `layout.test.ts` names them; how to
+  show both waits on Eisa (docs/render.md §8).
+- Not done here (the orchestrator's): the commit, the tag, the push and the deploy.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

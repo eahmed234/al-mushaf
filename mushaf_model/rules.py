@@ -217,10 +217,16 @@ def _waslable(ctx: Ctx) -> bool:
 
 
 def find_silah_mim(ctx: Ctx) -> list[Site]:
+    """The mīm al-jamʿ before a mutaḥarrik (wafi 51), before a hamzat al-qaṭʿ its own key (Warsh's ṣilah, wafi 52). On
+    a sūrah's last word (`Ctx.sura_end`) the ṣilah stays (the basmalah and the next sūrah open with a mutaḥarrik;
+    decisions.md, «No joining rule crosses two sūrahs») but the next sūrah's hamzah is not read: nothing joins over a
+    sūrah's end, so a ṣilah there is the one before a mutaḥarrik, and Warsh's, which only a hamzah calls, does not
+    come (it came without its madd, a form no wajh reads: wafi 46-47, 52)."""
     w = ctx.word
     if not w or "mim_jam" not in w[-1].tags or not _waslable(ctx):
         return []
-    return [Site("silah_mim_hamza" if ctx.nxt.hamzah is not None else "silah_mim", len(w) - 1)]
+    hamzah = ctx.nxt.hamzah is not None and not ctx.sura_end
+    return [Site("silah_mim_hamza" if hamzah else "silah_mim", len(w) - 1)]
 
 
 def act_silah_mim(ctx: Ctx, site: Site, v: str) -> list:

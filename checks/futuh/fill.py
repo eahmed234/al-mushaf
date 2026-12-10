@@ -9,7 +9,8 @@ al-Futūḥ's jamʿ labels don't name everyone a row holds ("قالون واند
   3. "الجميع عدا من سيأتي" leaves out the later rows' readers only for the wajh those rows give.
 
 For each piece (segment) and each rāwī the engine (mushaf_data.api's tables, kubrā edition, so
-every wajh al-Futūḥ may print) generates every combination of his wujūh over each row's words. He
+every wajh al-Futūḥ may print; pinned to the old engine at stage 4, 2026-12-10: the model reads the sughrā only, and
+this check reads `_occs`-level wujūh through the old engine's own calls; STATUS.md, stage 5) generates every combination of his wujūh over each row's words. He
 fits a row when one combination prints the row's text and carries the features its label states
 (readings.row_features: madd degree, sakt, imālah…). A reading that another row surely naming him
 already gives (text and stated features) doesn't also put him in this row (ruling 3).

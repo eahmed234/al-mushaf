@@ -6,6 +6,12 @@ passage, word by word, and why. It applies the rāwī's [uṣūl](glossary.md) (
 choice, and returns each word's text with the rules, citations and alternatives behind it. The web
 renderer (`render/page.py`, `render/pack.py`) and the checks (`checks/api.py`) are built on it.
 
+**Two engines, one call signature.** Since stage 4 (2026-12-10) render, the checks and the tools read the uṣūl model's
+facade, `mushaf_model.api.Mushaf`, which answers the calls documented here from the model (docs/usul-model.md,
+"Stage 1" and "Stage 4"); `render/engine.py` picks it (`MUSHAF_ENGINE`, `--engine old` for this one). This document
+describes the old engine, `mushaf_data.api.Mushaf`, frozen and kept selectable until stage 5. The facade reads the
+sughrā edition with no options and the books' farsh only; its rule records name the old engine's categories.
+
 ## Minimal example
 
 ```python

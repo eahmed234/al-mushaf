@@ -2,10 +2,16 @@
 
 Builds a few page packs here (not from build/pack) and checks them against render.page.page_view: the default, every
 single switch, random multi-key choices; the constraints as data against mushaf_data.constraints.allowed; the
-catalogue's invariants. The big sampled proof is `python -m render.pack prove` (build/pack/proof.json)."""
+catalogue's invariants. The big sampled proof is `python -m render.pack prove` (build/pack/proof.json).
+
+`Packs` tests the old engine's pack path by name (stage 4, 2026-12-10): it builds from `mushaf_data.api.Mushaf` and
+compares with `mushaf_data.constraints`, so it sets MUSHAF_ENGINE=old while it runs (render.pack reads the engine's
+name for the constraint rows). The model's path: tests/test_pack_relations.py, and `render.pack prove` on build/pack."""
 import itertools
+import os
 import random
 import unittest
+from unittest import mock
 
 from mushaf_data import api
 from mushaf_data.constraints import allowed, at_stop
@@ -27,6 +33,10 @@ SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 32), ("hisham
 class Packs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from render import engine
+        cls._old = mock.patch.dict(os.environ, {engine.VAR: "old"})
+        cls._old.start()
+        cls.addClassCleanup(cls._old.stop)
         cls.m = api.Mushaf()
         cls.built = {(r, p): K.build_page(cls.m, r, p) for r, p in SAMPLE}
 

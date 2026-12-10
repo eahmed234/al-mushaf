@@ -6,7 +6,7 @@ The handoff: where things are, what is open, what comes next. Overview [README.m
 
 ## State
 
-Numbers are as recorded in the log; none was re-run for this file.
+Numbers as recorded in the log or docs/usul-model.md "Stage 4" (since 2026-12-10 the engine is the uṣūl model).
 
 **Lower half (data + engine)**
 
@@ -14,20 +14,20 @@ Numbers are as recorded in the log; none was re-run for this file.
 |---|---|---|---|
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 by batch 5 (414c561), 18-114 in one batch (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
 | Uṣūl | frozen for all 114 sūrahs; thaws, each with its log entry and `build/thaw_*/diff.md` (other 0): 2026-12-04 ab4aae2 and 9944965; 2026-12-05 53107d1, 4014d21, edc288b; **the uṣūl pass, 2026-12-07, e5894ba** (753 pairs at 63 slots) | 2026-12-07 | `python3 -m pipeline.usul_freeze` |
-| KFGQPC, 1-17 | 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-07 (after the uṣūl pass) | `python3 -m checks.api --surah $(seq 1 17)` |
-| KFGQPC, all 114 | 618,664 / 619,390 words agree; of the 726 that differ all 726 explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-07 (after the uṣūl pass) | `python3 -m checks.api` |
-| Uṣūl debt | all 114: differ 726, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-07 (after the uṣūl pass) | `python3 -m checks.usul_debt` |
-| Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
+| KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
+| KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words. Old engine (`--engine old`): 618,664 / 619,390, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
+| Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
+| Listed entries | 322 open pairs in 32 entries, all documented in `usul_listed_open_after_thaw` (old engine: the check is pinned to it until stage 5) | 2026-12-10 (stage 4) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
-| Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,065 OK (78 modules; about 3½ min, slow modules split by test); web `npm test` and typecheck as run 2026-12-10 (docs/usul-model.md "Stage 3"; `seat.test.ts` added with the small alif and tas-hīl dot fix) | 2026-12-10 | `python3 tools/test.py` |
+| Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
+| Tests | 1,074 OK (79 modules, none skipped; about 3½ min, slow modules split by test); web `npm test` 133 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (docs/usul-model.md "Stage 4") | 2026-12-10 (stage 4) | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
 | What | State | As recorded on |
 |---|---|---|
-| Layout and views | line breaks for all 604 Madinah pages (`data/layout/madinah15.json`); page view schema 5; 8,412 views exported (Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49 and 268-604), for tests and corpus checks only | 2026-12-07 |
-| Reading packs | all twenty ruwāt, pages 1-604 (2200d78): 1,520 bundles, 0 errors; `render.pack prove` 35,079 cases, 2,703 refused (Warsh's), 0 failures; constraints 0 mismatches; mark overlaps 0 / 0 over 12,080 pages; pause collisions 0 of 53,808 | 2026-12-07 |
+| Layout and views | line breaks for all 604 Madinah pages (`data/layout/madinah15.json`); page view schema 5; 8,412 views exported from the model (Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49 and 268-604; 38 more), for tests and corpus checks only | 2026-12-10 (stage 4) |
+| Reading packs | build/pack is the model's (stage 4): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors, equal to stage 3's audited model build; `render.pack prove` 35,079 cases, 2,703 refused (Warsh's), 0 failures, 0 constraint mismatches; `validity`: Warsh 93,312 selections, 91,627 refused. Mark overlaps 0 / 0 over 12,080 pages and pause collisions 0 of 53,808 as of 2026-12-07 (old build) | 2026-12-10 |
 | Pack contract | [docs/packs.md](docs/packs.md): `pack/v5/index.json`, files named by sha256, cached for good; 1,541 files, 197.7 MB raw, 22.6 MB gzip | 2026-12-07 |
 | Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-07 from 4aed20f (the reader's shell with its page size control, packs 1-604, `ayat/` indexes) | 2026-12-07 |
 | Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
@@ -47,6 +47,8 @@ Numbers are as recorded in the log; none was re-run for this file.
 - **Left by the uṣūl pass** (log, "The uṣūl pass"): Abū Jaʿfar's wujūh in عادا الأولى 53:50 (idah 117 does not name
   them); the madd before a merged tāʾ; Shuʿbah's sākin yāʾ at a stop at 43:68:1 not under test; 6:80 هدان (wafi 145,
   al-Kisāʾī alone) not checked for the same placement fault.
+- **Found in the rewrite, not fixed:** `madd_lazim_haraka` offered at 29:1:1 to readers without naql (wafi 80-81,
+  104); the way between two sūrahs as an option (no connection, or waṣl; wafi 45-47; decisions.md, 2026-12-09).
 - **Left by the batch of 18-114** (`build/batch_18-114.md`): combine's 20 lines; 22 places only al-Futūḥ states.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
@@ -72,9 +74,7 @@ Readings (details and pages in the log entry named):
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Precedent rulings to overrule:
    decisions.md, Reading rulings, 2026-12-07. Lower-half rewrite: waqf of Ḥamzah ("Waqf of Ḥamzah", Open): the wāw
    merged into the yāʾ (wafi 117 has it; muradi 118-119, 186 put it outside the qaṣīd; 7 words); the rasm wāw of
-   5:18:5, 40:47:6 (not on wafi 119-120's list); the counting (§10.4); budur 65. Typing of two farsh texts the new
-   decoder cannot read (13 words skipped; usul-model.md "Stage 0, part 1"): 39:56:4's small yāʾ with a vowel (idah
-   353; U+06E6 as the spine's 27:36:8, a visible change on page 464); 43:58:2's mark order (wafi 358; as KFGQPC's).
+   5:18:5, 40:47:6 (not on wafi 119-120's list); the counting (§10.4); budur 65.
 
 Counts and numbering:
 
@@ -89,71 +89,34 @@ Rendering (by eye; sheets in `build/`):
 9. **Justification:** the space floor; the `skipOverflow` sheets (`build/justify_skip/`); the print's page images.
 10. **Sūrah header** design (`build/layer4/`) and the **rukūʿ margin** placement and sizes (`build/ruku_draw/sheet/`).
 11. Unclear rulings listed at the end of [docs/decisions.md](docs/decisions.md).
-12. Decided 2026-12-10: published packs are versioned by git tags (decisions.md, Rendering); to set up at the switch.
-    Open from 2026-12-10: 43:58:2's typing (it draws right in either mark order since the fix of 2026-12-10,
-    docs/render.md §8; the new decoder loads it only in KFGQPC's order); Warsh's آلآن and the līn (dabba 177-183,
-    201-202; decisions.md, Reading rulings).
+12. Open from 2026-12-10: 43:58:2's typing (wafi 358; draws right in either mark order, docs/render.md §8; the new
+    decoder loads it only in KFGQPC's order); Warsh's آلآن and the līn (dabba 177-183, 201-202; decisions.md).
+    For review (the session's, stage 4; decisions.md, Reading rulings): a sūrah's last word read on into the next is
+    read unjoined (20:135:11, 47:38:29; wafi 46-47, 52, 155). Packs versioned by git tags: set up at the switch.
+    Two differing rules on one letter show one colour (10 words since stage 4; docs/render.md §8): how to show both.
 
 ## Next steps
 
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8), `mushaf_model/`, done: spikes A-C, the strata,
-   step 3 (`data/statements/`: 587 statements, equal to the adapter at 2,005,054 sites), step 4 (`data/relations/`: 18
-   implications, 46 equalities; old verdicts at 60,349 + 35,079 cases, 0 differ); the swap's part 1, 2026-12-08: 40
-   differences are old faults (`fault:farsh_madd` 36, `farsh_silah` 4), Khalaf's `waqf_initial`, the adapter's
-   constants in `statements_build.py`; part 2: the run-time model imports no `mushaf_data` (`text.py`, `sources.py`,
-   `patterns.py`, `data/statements/lexicon.yaml`; tags of 77,430 words + 5,702 farsh texts equal the old code's).
-   Parity 0 differ (default 1,548,573, 13 skipped; all parts). Eisa, 2026-12-07: finish, move the engine over, push.
-   Step 6 goes in stages 0-5 (§8's table); **the switch itself (stage 4) waits for Eisa** (2026-12-09). **Stage 0
-   done 2026-12-09** (usul-model.md "Stage 0, part 1" to "part 3c"): the model's own sites of the three madd keys,
-   passage (`span.py`), choices (`choices.py`) and per-word rule records (`records.py`); no join over a sūrah's end
-   (`rules.Ctx.sura_end`). `tools/model_parity.py --engine model` runs with no old-engine input, the old engine only
-   as what is compared: every part 0 differ; records 164,281 and choices 77,918 differences each under a reason
-   with its condition at the word. **Stage 1 done 2026-12-09**: the facade `mushaf_model/api.py` (the old call
-   signature over the model; nothing calls it yet), `tools/facade_parity.py`: every page and sūrah of every rāwī
-   and the choices sample, call by call, 0 unexplained, 364,691 under a reason (usul-model.md "Stage 1": what each
-   changes in a pack; with the farsh kind added in stage 2, 368,807). **Stage 2 done 2026-12-10**: the pack build
-   reads either engine (`render/engine.py`, `--engine model --out DIR`; the default build is unchanged),
-   `tools/pack_diff.py` compares the two builds page by page: all 20 ruwāt, pages 1-604, 112,854 differences, each
-   under one of stage 1's reasons, 0 unnamed (usul-model.md "Stage 2": the table says what a reader sees for each).
-   Four model faults it found are fixed (the writer on 39:56:4, the idkhāl alif of a farsh text at 43:19:8, the
-   facade's munfaṣil hide, and `records.run_records` memoised: the model build is about 36 min against 11).
-   **Stage 3 done 2026-12-10**: the model build takes its validity rows from `data/relations`
-   (`render/validity.py`), its catalogue carries the whole reading's rows (`relations`, pack schema still 5, page
-   packs byte-identical), and the web judges the whole choice by them when the field is there (`readingConflicts`;
-   catalogues without it, the live site's, go the old way). Proved on every selection: Warsh 93,312 (91,627
-   refused), Khallād 24; `binds` alone differs on 12, all `warsh_alan_lin_10_91_1` (Waits on Eisa 12).
-   **Next: stage 4, the switch, with Eisa.** Right after it (Eisa, decisions.md): the badal detector, then
-   39:56:4 retyped with the yāʾ on the rasm (`data/farsh_edits/039.yaml`; approved 2026-12-10).
-   Found, not fixed (output would change): `madd_lazim_haraka` offered at 29:1:1 to
-   readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
-   `silah_mim_hamza` can be chosen apart in both engines (no tie; wafi 51 gives him one choice before any
-   mutaḥarrik, hamzah or not; Eisa 2026-12-09: both or neither, fix with the switch; decisions.md); `sakt_mafsul`
-   kept by the old engine over a sūrah's end at 93:11:4 (page 596), not by the model. Eisa 2026-12-09: the way
-   between two sūrahs becomes an option (no connection, or waṣl; wafi 45-47), after the swap; decisions.md.
-   **Badal after a hamzah is found only where the madd is an alif** (Eisa on the site, 2026-12-09, Warsh 20:48:3):
-   both engines' detectors miss the wāw and the yāʾ (wafi 76 names both, after a naql too); about 280 words by a
-   rough count, no text change (the word card's row and the badal option on those words). Eisa: the first fix
-   after the switch, as its own change (decisions.md).
+2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8, `mushaf_model/`): stages 0-4 done (the switch
+   2026-12-10: render, checks and tools read the model; `render/engine.py`, `--engine old` until stage 5). Left:
+   Qālūn's `silah_mim` and `silah_mim_hamza` tied (wafi 51; Eisa 2026-12-09: both or neither); the badal detector
+   (wafi 76, about 280 words); 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old
+   engine and the freeze retired, the checks pinned to the old engine ported or retired (usul-model.md "Stage 4").
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.
 4. **Rendering:** the render against the printed muṣḥafs, one `tools/print_sheet.py` sheet a page; the first four
    sheets' disagreements (log, 2026-12-04, print sheets): margin notes, waqf signs, the hāʾ al-sakt at a stop, the
    prints' Kūfī numbering; deploy, collect feedback; marks design (docs/04 §2). [docs/render.md](docs/render.md).
-   **Imālah that holds only at a stop is not shown** (Eisa on the site, 2026-12-09, Khalaf ʿan Ḥamzah page 312):
-   the page is read in waṣl, where the alif drops before a sākin or a tanwīn (20:4:6, 20:7:7, 20:10:18; wafi
-   156); read stopped, the engine gives the imālah at all three. The Ḥamzah print marks such words with their own
-   colour and a small circle. Eisa: on the word card (what the word becomes at a stop), a waqf toggle later;
-   after the switch (decisions.md, Rendering).
+   **Imālah that holds only at a stop is not shown** (Eisa, 2026-12-09, Khalaf p312: 20:4:6, 20:7:7, 20:10:18; wafi
+   156): on the word card (the word at a stop), a waqf toggle later (decisions.md, Rendering).
 5. **iOS:** when GitHub Actions works, read run 47899600743, fix what the first Mac run finds, look at the screenshots,
    add iOS to `mobile/README.md`, merge `ios-shell`. Both apps: the real app id (not `dev.almushaf.app`), release
    build and signing, a real device.
-6. **The app's visual design** ("Madinah print": cream, deep green, dark ink, gold hairlines; mock-ups a Claude design
-   canvas, not in the repo): F1-F6, F26 of the log's "The reader's critique of 2026-12-07" in ce72a3b and the next
-   commit. Left: 22 findings (dark / sepia theme, screen-reader text layer, first-run rāwī choice; contrast, labels
-   mostly done), sūrah header, rukūʿ margin (Waits on Eisa 10), options sheet and word card (restyled only), a real
-   phone and the emulator, notch insets.
+6. **The app's visual design** ("Madinah print"; mock-ups a Claude design canvas): left of the log's "The reader's
+   critique of 2026-12-07", 22 findings (dark / sepia theme, screen-reader text layer, first-run rāwī choice), sūrah
+   header, rukūʿ margin (Waits on Eisa 10), options sheet and word card, a real phone, notch insets.
 7. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 
 ## How to update this file

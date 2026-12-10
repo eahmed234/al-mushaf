@@ -96,23 +96,26 @@ python3 -I tools/fetch_sources.py
 python3 tools/build_spine.py
 
 # default page views + shape dump (what the web tests and the corpus checks read; the site publishes a view only
-# for a page with no pack, and since 2026-12-07 every page of every rāwī has one):
-# 3 ruwāt × 604 pages, about 110 s alone (build/page/export_3x604.json)
+# for a page with no pack, and since 2026-12-07 every page of every rāwī has one). Read from the model since stage 4
+# (2026-12-10): the two commands below, split by pages into 7 processes on cores 0-6, took 361 s wall
+# (build/stage4/page_export/run.sh, 0 errors); one process alone takes about 0.25 s a view. 38 more views of single
+# ruwāt on pages 50-267 (build/stage4/page_export/extra_cmds.txt) were exported for corpus checks, 8,412 in all.
 $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 # all 20 ruwāt on pages 1-49, on 268-293 (the farsh of 16-17) and on 294-604 (the farsh of 18-114), so the corpus
-# checks and the shaping parity test read every rāwī's word texts there (pages 50-267: the three above only);
-# 17 ruwāt × 311 pages: about 6 min in three processes (export_time in build/mobile_packs/)
+# checks and the shaping parity test read every rāwī's word texts there (pages 50-267: the three above only)
 $PY -m render.page --page 1-49 268-604 --all --shape-dump
 
-# reading packs and catalogues: 20 ruwāt × pages 1-604, 1,520 bundles, about 12 min wall with --jobs 8
-# (build/pack/build.json: 712 s, 5,578 worker-seconds). Incremental by input hash. The pages are
-# render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of data/farsh_books/NNN.yaml)
-$PY -m render.pack build --jobs 8
-# the same from the uṣūl model (render/engine.py; --engine or MUSHAF_ENGINE, `old` by default), elsewhere than
-# build/pack (docs/usul-model.md, stage 2: about 36 min wall with --jobs 8)
-$PY -m render.pack --engine model --out build/stage2/pack_model build --jobs 8
+# reading packs and catalogues from the uṣūl model (render/engine.py: the default since stage 4, 2026-12-10):
+# 20 ruwāt × pages 1-604, 1,520 bundles, about 32 min wall with --jobs 7 (build/pack/build.json: 1,915 s, 13,311
+# worker-seconds, 2026-12-10). Incremental by input hash; any change to mushaf_model/*.py rebuilds every bundle.
+# The pages are render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of
+# data/farsh_books/NNN.yaml)
+$PY -m render.pack build --jobs 7
+# the same from the old engine (--engine old or MUSHAF_ENGINE=old; about 11 min), elsewhere than build/pack
+$PY -m render.pack --engine old --out build/stage2/pack_old build --jobs 7
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
-$PY -m render.pack prove            # optional: 35,079 random choices against the engine, about 11 min
+$PY -m render.pack validity         # build/pack/vectors/validity.json, needed by web/test/reading.test.ts
+$PY -m render.pack prove            # optional: 35,079 random choices against the engine and the relation
 
 cd web
 npm ci
@@ -374,10 +377,10 @@ implications over choice keys. `options.ts readingConflicts` judges the choice m
 then every uṣūl key not set at the catalogue's first wajh) by them, a port of `Relations.check(scope="reading")`; rows
 on the stop stay with their pages (`binds` with `at_stop`). `globalConflicts` takes that path when the catalogue has
 `relations` and keeps the `binds` path for a catalogue without (pack/v5 as the old engine builds it, which the site
-deploys today). The proof: `python3 -m render.pack --engine model --out DIR validity` writes `vectors/validity.json`
+deployed until stage 4). The proof: `python3 -m render.pack --engine model --out DIR validity` writes `vectors/validity.json`
 (every selection of the offered keys a row names, with every stop label for a rāwī with a stop row, judged by the
-relation alone; 2,000 random partial choices each), and `web/test/reading.test.ts` (with `MODEL_PACK=DIR`) checks
-`globalConflicts` against all of them, and that the binds-only check, unset keys skipped, a row dropped or a tuple
+relation alone; 2,000 random partial choices each), and `web/test/reading.test.ts` (build/pack, or `MODEL_PACK=DIR`)
+checks `globalConflicts` against all of them, and that the binds-only check, unset keys skipped, a row dropped or a tuple
 removed would each fail. Warsh: 93,312 selections, 91,627 refused; the binds-only check differs on 12.
 
 **How the tables are made.** `find_deps` compares each key's wujūh two at a time, from the default and from every
@@ -508,15 +511,15 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | --- | --- |
 | `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
 | `round_zero.test.ts` | every U+0652 of every exported view's words shapes to the font's round zero (U+06DF) and every U+06E1 to its sukūn (`zeroFaults`); the font still draws U+0652 sukūn-shaped; the oval zero untouched; broken input: `MADINA` without 0652 → 06DF |
-| `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every vector |
+| `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every rāwī's vectors (`vectors/validity.json` is `reading.test.ts`'s) |
 | `global.test.ts` | whole-choice refusal equals "refused on some built page" (a catalogue without `relations`) |
-| `reading.test.ts` | the whole reading (`relations`): small catalogues for each rule and its broken input (binds alone, an unset key skipped, `also`, a row dropped, a tuple removed, the stop rows by `binds`); with `MODEL_PACK=DIR`, `globalConflicts` against every validity vector of a model build (skipped, and says so, where `DIR` has none) |
+| `reading.test.ts` | the whole reading (`relations`): small catalogues for each rule and its broken input (binds alone, an unset key skipped, `also`, a row dropped, a tuple removed, the stop rows by `binds`); `globalConflicts` against every validity vector of a model build: build/pack's since stage 4, or `MODEL_PACK=DIR` (skipped, and says so, where it has none) |
 | `nav.test.ts` | the twenty ruwāt once each in order, paired, labels as before (broken inputs: a rāwī twice, a pair out of order, a rāwī with no name of his own, SEVEN splitting a qāriʾ); the āyah index (broken inputs: an end skipped, pages out of order, words after the last end, a hole); Ḥafṣ's index from the views equals KFGQPC's page at every āyah; the sūrah search |
 | `options.test.ts` | hash round trip (with `cmp=` and `side=1`), cite sanitiser on real catalogues, page keys, fixes, hit-testing; place keys name the rāwī's own verse (`placeOf`, the catalogue's `verse` against the views' āyah ends; broken input: no `verse` gives Ḥafṣ's) |
 | `pause_gap.test.ts` | the pause sign in the gap: no sign near another glyph on the sheets' pages (broken inputs: the sign in the word, moved over its letter or onto the next word), centred past its word and before the next, at its height; every fit keeps the floor; DigitalKhatt's fit keeps it in the word; both painters draw it |
 | `sakt_sign.test.ts` | Abū Jaʿfar's sakt sīn over its own letter and marks on every opening shape, clear of the others (`saktFault`); broken inputs: two signs overlapping, a sīn off its letter, the pause sign stacked; كهيعص widens with a tatweel; a sīn the font anchors left alone |
 | `seat.test.ts` | the small alif with the tas-hīl dot on every exported view's words, shaped and as its line's fit shapes it (`seatFault`); both mark orders draw alike and as wide as the font shapes the word; broken inputs: the font's own placement, a dot moved back level with the small alif, a small alif left raised, a small alif before its alif |
-| `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view; tas-hīl dot against Python; widths against the old renderer's measures (`tests/fixtures/old_renderer/`) |
+| `layout.test.ts` (+ `dot_reference.json` from `dot_reference.py`) | layout invariants over every exported view (a differing rule is drawn, or lies under a later one's colour on its letters: §8, `undrawn` names them); tas-hīl dot against Python; widths against the old renderer's measures (`tests/fixtures/old_renderer/`) |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
 | `labels.test.ts` | legend text is catalogue labels, no text under a word (needs the published catalogues, `web/public/pack/v5/`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |
@@ -709,7 +712,8 @@ not a separate control: it follows the Lines setting. Pages are laid out 1,040 p
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features (`shr2`, `sch1`) run in neither stock HarfBuzz nor DigitalKhatt's `hb.wasm` (plain HarfBuzz 10.4.0, same glyphs and advances, tried 2026-12-05: `build/print_sheets/justify/dk_hb/`); the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
 | Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from frozen `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
 | Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
-| Taḥrīr | constraints with a `cond` are published as `exception: true` and not evaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (Eisa) |
+| Taḥrīr | constraints with a `cond` are published as `exception: true`. Since stage 4 the published catalogues are the model's, with `relations`: a relation's row holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out, and the options panel says so (`options.ts exceptionNote`); a catalogue without `relations` (the old engine's) leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (Eisa) |
+| Two differing rules on one letter | a letter takes the last mark's colour (`layout.ts`), so where two rules that differ mark the same letters one colour shows; the word card names both. Since stage 4 (the model's views and packs) 10 words: al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the hamzatayn (2:140:14, 58:13:1); the old engine had none (`build/stage4/mark_overlap_differs.txt`; `layout.test.ts` names them). How to show both is for Eisa |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
 | By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
 | Small alif with the tas-hīl dot | fixed 2026-12-10 (Eisa: Qālūn p493 43:58:2 unreadable). HarfBuzz sorts a letter's marks by combining class (U+0670 35 before U+06EC 230), so swapping the two in the text changes nothing; the font makes the small alif after a non-joining letter a spacing glyph (`glyph00103`, raised, ink 150-449) and anchors U+06EC on it at about 249 units, over its ink: a dot at mid height and the small alif hidden. The font has a dot anchor on the alif (the dot over it) but none above its small alif. `pieces` now shapes such a letter in one order (`SEAT`): 4 places on an alif (7:123:3, 20:71:2, 26:49:2, 43:58:2) and 34 on a rāʾ, 145 words over the exported views; only the dot and the small alif moved, no other word on 512 pages (`build/tashil_alif/`: print beside ours before and after, `drawlist_diff.txt`). The prints agree for Qālūn, Warsh, al-Bazzī, Qunbul, al-Sūsī, Hishām, Ibn Wardān and Ruways. The data is unchanged (U+0670 then U+06EC, as typed) |

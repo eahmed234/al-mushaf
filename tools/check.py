@@ -107,7 +107,7 @@ def kind(path: str) -> str:
         return "register"
     if any(path == f or (f.endswith("/") and path.startswith(f)) for f in FROZEN):
         return "frozen"
-    if path.startswith(("data/", "mushaf_data/")):
+    if path.startswith(("data/", "mushaf_data/", "mushaf_model/")):   # (the model: the engine since stage 4)
         return "engine"
     if re.match(r"pipeline/farsh\w*\.py$", path):
         return "farsh_code"
@@ -505,11 +505,13 @@ _M = None
 
 
 def _init(root: str) -> None:
+    """The engine of the tree at `root`: render.engine's (MUSHAF_ENGINE, inherited from this process, so the base and the
+    working tree read the same engine; the model by default since stage 4). The readings use public calls only."""
     global _M
     sys.path.insert(0, root)
     os.chdir(root)
-    from mushaf_data.api import Mushaf
-    _M = Mushaf()
+    from render import engine
+    _M = engine.Mushaf()
 
 
 def _read_job(pair: tuple[str, int]):
@@ -560,7 +562,9 @@ def read_tree(tree: Path, pairs: list[tuple[str, int]], label: str, jobs: int, u
     """{rāwī: {sūrah: {slot: record}}} of the tree at `tree`, each (rāwī, sūrah) from the cache when the tree's inputs and
     this file are as they were."""
     from mushaf_data import cache
-    key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash()).encode()).hexdigest()[:20]
+    from render import engine   # (one engine's readings are never served for the other's)
+    engine.use(engine.name())   # (set for the tree's process: a base whose factory has another default reads this one)
+    key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash() + engine.name()).encode()).hexdigest()[:20]
     where = lambda r, s: CACHE / key / f"{r}_{s}.json"  # noqa: E731
     todo = [(r, s) for r, s in pairs if not (use_cache and where(r, s).exists())]
     res: dict = {}

@@ -402,6 +402,45 @@ class Reasons(unittest.TestCase):
 
 
 @spine
+class SuraEndUnjoined(unittest.TestCase):
+    """Stage 4 (docs/usul-model.md, "Stage 4", part 1): a sūrah's last word read on into the next sūrah (`stop=False`,
+    checks.api's mode) is not joined to it (rules.Ctx.sura_end; decisions.md, «no connection» between two sūrahs):
+    20:135:11 keeps the imālah of the ruʾūs as at its end (the alif drops before the next sūrah's sākin only in waṣl,
+    wafi 155), and Warsh's ṣilah of 47:38:29, which only a hamzah calls (wafi 52), does not come; the ṣilah before a
+    mutaḥarrik stays (al-Bazzī). Broken input: `Ctx.sura_end` never true brings back the imālah's drop and Warsh's
+    ṣilah without its madd, a form no wajh reads."""
+
+    @staticmethod
+    def _word(m, rawi, ref, slot, stop):
+        return next(w for w in m.read(rawi, ref, stop=stop) if w.slot == slot)
+
+    def _check(self, m):
+        for rawi in ("duri_abuamr", "susi", "warsh"):
+            on, end = (self._word(m, rawi, "20:135", "20:135:11", s) for s in (False, True))
+            self.assertEqual(on.text, end.text, rawi)
+            self.assertEqual([r.cat for r in on.rules], ["imala_ras_ay"], rawi)
+        on, end = (self._word(m, "warsh", "47:38", "47:38:29", s) for s in (False, True))
+        self.assertEqual(on.text, end.text)
+        self.assertNotIn("silah_mim_hamza", [r.cat for r in on.rules])
+        bazzi = self._word(m, "bazzi", "47:38", "47:38:29", False)
+        self.assertEqual([r.cat for r in bazzi.rules], ["silah_mim"])
+        self.assertNotEqual(bazzi.text, self._word(m, "bazzi", "47:38", "47:38:29", True).text)   # (the ṣilah stays)
+
+    def test_unjoined(self):
+        self._check(_new())
+
+    def test_broken(self):
+        from mushaf_model import records, rules
+        with mock.patch.object(rules.Ctx, "sura_end", property(lambda self: False)), records.fresh():
+            with self.assertRaises(AssertionError):
+                self._check(_new())
+            m = _new()
+            self.assertEqual([r.cat for r in self._word(m, "susi", "20:135", "20:135:11", False).rules],
+                             ["imala_wasl_sakin"])
+            self.assertIn("silah_mim_hamza", [r.cat for r in self._word(m, "warsh", "47:38", "47:38:29", False).rules])
+
+
+@spine
 class Standalone(unittest.TestCase):
     """The facade reads with the old engine unimportable, and refuses what it does not model."""
 
