@@ -31,7 +31,8 @@ import sys
 
 MADD_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
-           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices", "records")
+           "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices", "records",
+           "api")
 
 
 class NoOldEngine(importlib.abc.MetaPathFinder):

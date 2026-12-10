@@ -20,7 +20,7 @@ Numbers are as recorded in the log; none was re-run for this file.
 | Listed entries | 322 open pairs in 32 entries (325 in 34 on 419c3f0), all documented in `usul_listed_open_after_thaw` | 2026-12-07 (the uṣūl pass) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-07 | `python3 -m checks.counts` |
-| Tests | 1,007 OK (75 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
+| Tests | 1,034 OK (76 modules; about 3½ min, slow modules split by test); web `npm test` 118 as run 2026-12-08, typecheck clean as recorded 2026-12-07 | 2026-12-09 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -107,7 +107,10 @@ Rendering (by eye; sheets in `build/`):
    passage (`span.py`), choices (`choices.py`) and per-word rule records (`records.py`); no join over a sūrah's end
    (`rules.Ctx.sura_end`). `tools/model_parity.py --engine model` runs with no old-engine input, the old engine only
    as what is compared: every part 0 differ; records 164,281 and choices 77,918 differences each under a reason
-   with its condition at the word. Next: stage 1, the facade in the new package beside the old engine. Taḥrīr binds
+   with its condition at the word. **Stage 1 done 2026-12-09**: the facade `mushaf_model/api.py` (the old call
+   signature over the model; nothing calls it yet), `tools/facade_parity.py`: every page and sūrah of every rāwī
+   and the choices sample, call by call, 0 unexplained, 364,691 under a reason (usul-model.md "Stage 1": what each
+   changes in a pack). Next: stage 2, the packs built from both engines and diffed. Taḥrīr binds
    per whole reading (§10.1): Warsh's packs will not stay byte-identical (stage 3).
    Found, not fixed (output would change; for the pack diff of stage 2): `madd_lazim_haraka` offered at 29:1:1 to
    readers without naql (wafi 80-81, 104); 39:56:4 and 43:58:2 (Waits on Eisa 5); Qālūn's `silah_mim` and
@@ -115,12 +118,21 @@ Rendering (by eye; sheets in `build/`):
    mutaḥarrik, hamzah or not; Eisa 2026-12-09: both or neither, fix with the switch; decisions.md); `sakt_mafsul`
    kept by the old engine over a sūrah's end at 93:11:4 (page 596), not by the model. Eisa 2026-12-09: the way
    between two sūrahs becomes an option (no connection, or waṣl; wafi 45-47), after the swap; decisions.md.
+   **Badal after a hamzah is found only where the madd is an alif** (Eisa on the site, 2026-12-09, Warsh 20:48:3):
+   both engines' detectors miss the wāw and the yāʾ (wafi 76 names both, after a naql too); about 280 words by a
+   rough count, no text change (the word card's row and the badal option on those words). Eisa: the first fix
+   after the switch, as its own change (decisions.md).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.
 4. **Rendering:** the render against the printed muṣḥafs, one `tools/print_sheet.py` sheet a page; the first four
    sheets' disagreements (log, 2026-12-04, print sheets): margin notes, waqf signs, the hāʾ al-sakt at a stop, the
    prints' Kūfī numbering; deploy, collect feedback; marks design (docs/04 §2). [docs/render.md](docs/render.md).
+   **Imālah that holds only at a stop is not shown** (Eisa on the site, 2026-12-09, Khalaf ʿan Ḥamzah page 312):
+   the page is read in waṣl, where the alif drops before a sākin or a tanwīn (20:4:6, 20:7:7, 20:10:18; wafi
+   156); read stopped, the engine gives the imālah at all three. The Ḥamzah print marks such words with their own
+   colour and a small circle. Eisa: on the word card (what the word becomes at a stop), a waqf toggle later;
+   after the switch (decisions.md, Rendering).
 5. **iOS:** when GitHub Actions works, read run 47899600743, fix what the first Mac run finds, look at the screenshots,
    add iOS to `mobile/README.md`, merge `ios-shell`. Both apps: the real app id (not `dev.almushaf.app`), release
    build and signing, a real device.

@@ -277,6 +277,11 @@ Places (Eisa):
   end, the sakt included. Mine, to confirm: «no connection» stays the default for every rāwī. A new visible key,
   so after the engine swap (usul-model.md §8, «Not in the swap»); `rules.Ctx.sura_end` is the one place the new
   engine asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596) until the switch.
+- **Badal after a hamzah with a wāw or a yāʾ: fixed right after the switch** (Eisa, 2026-12-09, from Warsh's 20:48:3
+  on the site). The rule covers the three madd letters, after a hamzah kept or changed, a naql included (wafi 75-76);
+  `data/usul/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
+  engine for it: the first fix on the new engine after the switch, as its own change with its own diff, with the
+  exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word).
 
 ## Rendering
 
@@ -356,6 +361,13 @@ Places (Eisa):
   archive that `assets.mjs` copies in, or a second Pages project or bucket), to be made at the first bump.
 - **No visual design for the app yet** (Eisa, 2026-12-07): the web app is worked on first and the app's interface is
   unified with it; the app's entry point reuses the web app's screens as they are.
+
+- **What a word becomes at a stop goes on the word card; a waqf toggle later** (Eisa, 2026-12-09, from Khalaf ʿan
+  Ḥamzah's page 312, where the imālah of 20:4:6, 20:7:7 and 20:10:18 holds only at a stop: wafi 156). The page stays
+  read in waṣl. One mechanism for everything that differs at a stop (imālah on an alif dropped in waṣl, Ḥamzah's waqf
+  on a hamzah, a stop with hāʾ against the rasm), not a mark for each: the card of a word shows its stopped form or
+  forms with their rules and pages. A toggle that redraws a page with its āyah ends stopped comes after. The packs
+  carry the stopped reading only for a page's last word today, so this is a pack-format change, after the switch.
 
 ## No longer in force
 

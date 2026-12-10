@@ -1544,3 +1544,155 @@ and `data/`, and the old engine is called only for the side that is compared (th
 `compare`'s family skips read the old occurrences (the records part compares every word's text with no skip), and
 the page spans come from `render.page`, which imports `mushaf_data` (stage 1's matter: the facade is what the render
 will call).
+
+### Stage 1: the facade, done 2026-12-09
+
+The old engine's call signature over the model: `mushaf_model/api.py` answers the calls render/ and the pack build make
+on `mushaf_data.api.Mushaf`, from span.py, choices.py and records.py. It imports nothing of `mushaf_data`. Nothing calls
+it yet: the default engine everywhere is still the old one, and nothing in render/, web/ or `mushaf_data/` changed.
+Nothing frozen was edited; no data file changed.
+
+**The survey** (what render/ and the pack build call; build/stage1/NOTES.md lists every caller):
+
+- render/page.py: `Mushaf()`, `read(rawi, ref, choice, stop, marks=True)` (the rāwī's words), `read("hafs", ref,
+  stop)` (Ḥafṣ's words over the rāwī's page span, without marks), `farsh_texts(rawi, slot)`; of a word `slot`, `text`,
+  `rules`, `farsh` (each option's `base`), `source`, `stop`; of a record `cat`, `chosen`, `at`, `text_visible`.
+- render/pack.py: `prepare(rawi, ref, stop)` unpacked as the 7-tuple (it uses the slots, the stop, `occs` and `avail`:
+  the page's uṣūl keys in order with every value and its cites), `mushaf_data.api.tied(occs, avail)`, `farsh_texts`,
+  `read(..., marks=True)`, `choices(...)["waqf"]` (its labels), `stop_word(rawi, ref)` (no stop given), `places`
+  (data/place_wujuh.yaml, for the catalogue); of a record `table` and `case`.
+- checks/ and tools/ call `read`, `choices`, `switches` and, in checks/api.py, checks/mudgham.py and checks/futuh/fill.py,
+  the old engine's private methods (`_occs`, `_context`, `_key`, `_wujuh`, `_resolve`, `_live`) and the kubrā edition.
+  Nothing outside the old engine's own command line calls `count`, `who` or `explain`.
+
+**What the facade covers.** `Mushaf()` (edition sughrā, no options, the books' farsh) with `read`, `prepare`
+(`Prepared`, the same 7-tuple), `choices`, `farsh_texts`, `stop_word`, `switches`, `places`; the module's `tied(occs,
+avail)`, `Word`, `Rule`, `Prepared`, `span`, `parse_ref`, `hafs_text`, `FARSH_FEATURE`.
+
+- `read`: records.py's words. Without `marks` every rule's `at` is empty but a farsh feature's, whose letter is the one
+  in the word before its stop form, as the old engine gives it.
+- `prepare`: the passage (span.py) and the default reading's choices under the `farsh:` part of the choice
+  (choices.py). The model has no occurrences; `occs` is a list of one `Occ` (category, word, next word, key, the key it
+  is tied to) per site of a choice key, carrying the relation's ties. The old `mushaf_data.api.tied` gives the same ties
+  from it, so render.pack runs unchanged.
+- `choices`: the untied keys, the `farsh:` keys and the `waqf` key, its labels in the old order (each label's cites
+  are the pages of its derivations; the old engine names its module there; render reads the labels only).
+- `stop_word`: the stop word after strata a-e of the default reading, written with the spine's signs.
+- `switches`: the reading read again under the choice and compared with the default (the old one promises the same).
+
+**What it does not cover, and why.** `count`, `who` and `explain` (no caller in render/, checks/ or tools/); the old
+engine's private methods (checks/ call them; stage 4 moves the checks); the kubrā edition, options and al-Budūr's farsh
+table (`Mushaf(edition=…, options=…, farsh=…)` raises ValueError: the model's choices and records read the sughrā
+statements and the books' farsh only). The other `mushaf_data` modules render/ imports (paths, ruwat, spine, text,
+usul's letter constants, constraints, cases.SUBCATS, usul_tables, counts) are not the facade's: stage 2 lists them.
+
+**Hidden keys.** Where the model has a key with more than one value and the old engine has none, the facade hides it
+(§8: no new visible keys). The key is left out of `choices()` and of `prepare`'s `avail` and `occs` (render.pack lists a
+page's keys from `avail`), and a choice of it is ignored, as the old engine ignores a key its span lacks. The rules still
+read it at its first value, and its records stay. `HIDE` lists each case with its condition, read on the model's own
+run: `munfasil:stop` (every site on the stop word) and `munfasil:hamzatayn_kal` (every site left by the second hamzah
+across words). The comparison checks each hidden key against the old engine: the old engine must lack it, and the
+parity's own reason for that must hold. In the proof below no key was hidden: on a page, a sūrah or the sample every
+munfaṣil key has a site of its own besides these. The cases arise on shorter spans (Qālūn's 93:5 read alone:
+`munfasil:stop`, checked in the tests).
+
+**The proof** (`python3 tools/facade_parity.py --jobs 7`; build/stage1/audit2/facade_full.txt, 2,083 s; exit 0). Old against new,
+call by call, for every rāwī:
+
+- each of the 604 pages as render.page reads it (`page_span`): 12,080 spans, 1,549,146 words, 633,774 records
+  (623,914 paired and compared, 90,192 with marks), each read with and without marks; Ḥafṣ over the rāwī's span where
+  it is not Ḥafṣ's own page, 46 spans; `prepare` 214,314 keys and 6,629 ties; `choices` 207,890 keys and 49 `waqf`
+  keys; `farsh_texts` 58,420 calls; `stop_word` 24,160 calls (3,624 stop words);
+- each sūrah read whole: 2,280 spans, 1,548,586 words, 627,514 records (617,751 compared, 90,269 with marks);
+  `prepare` 58,014 keys and 3,519 ties; `choices` 54,659 keys and 8 `waqf` keys; `stop_word` 4,560 calls (684 stop
+  words);
+- the choices part's sample of non-default choices and stop forms (`_resolve_samples`): 1,916 choices (393 refused by
+  both, by the same kind), 25,124 words, 13,613 records; `prepare` 13,004 keys; `switches` 1,916 calls.
+
+Compared on each page and sūrah: `read` with and without marks (every field of every word and record), Ḥafṣ's read over
+the rāwī's span where it is not Ḥafṣ's own page, `prepare` (slots, words, stop, sub, farsh, the keys of `avail` with their
+order, values and cites, the ties through each engine's `tied`), `choices` (keys, values, cites, the `waqf` labels),
+`farsh_texts` at each slot, `stop_word` with and without the span's stop; under each sample choice `read`, `prepare` and
+`switches`; once, `places` (equal). **0 unexplained** (the first full run found 8, below). Each difference with a
+cause is counted under a reason whose condition
+is tested at the word on the model's run of the same span. The reasons are tools/model_parity.py's (`record_reason`,
+`choice_reason`, the default part's FAULTS); `choice_reason` gained the key-level `sakt_mafsul:sura_end` (the sakt_mafsul
+key at 93:11:4 on page 596, where the page has no other).
+
+**The stop word.** The first full run (build/stage1/audit/) found 8 differences of `stop_word` with no reason, all named since: Hishām's 99:8:6 (sūrah 99
+read whole, with and without the stop given) is `fault:span_end`. The old engine leaves the listed rule of the hāʾ off
+the span's last word (`_listed_occs`: silah_ha_listed is not in BOTH_STATES), so its stop word keeps Ḥafṣ's ṣilah.
+Hishām reads that hāʾ sākin in both states (wafi 71; data: `sukun`, wafi 71, idah 79). Khalaf ʿan Ḥamzah's stop words
+of pages 119 and 420 and sūrah 99 (5:70:19, 33:22:18, 99:8:6) are `fault:ghunna_alif`. After a fatḥ tanwīn written
+before its alif, read without ghunnah, the model doubles the stop word's first letter; the old engine's detector reads
+only the word's last written letter. Khalaf merges the tanwīn into wāw and yāʾ without ghunnah (wafi 138).
+`stop_word_reason` names such a difference by `_fault`, the function the read's text reasons come from, with its
+condition tested at the stop word before its stop form (the model's words before the waqf stratum). The tests take each
+condition away and the difference is unnamed. After the fix, `--surah 5,33,99 --rawi hisham,khalaf_an_hamzah`
+(build/stage1/affected.txt): 0 differ, stop_word 8 named.
+
+Differences by call: read 164,281, read without marks 162,162, prepare 19,448, choices 18,359, Ḥafṣ's read over the
+rāwī's span 354, switches 77, stop_word 10. The reasons (364,691 differences under one). A difference
+counts once per call that shows it, so one word read with and without marks counts twice:
+
+| Reason | Count | In a built pack |
+|---|---|---|
+| site:silah_ha_mutaharrik | 197,539 | a one-value key and a rule row added (Ḥafṣ's value: no bar) |
+| site:idgham_ghunna | 90,624 | a one-value key and a row added |
+| site:sakt_mafsul, site:naql_word | 18,442, 18,335 | a key and a row dropped or added |
+| text:boundary, text:order | 11,803, 5,329 | none (the same letters) |
+| order:sites | 7,510 | a key's position in the page's key list |
+| fault:ghunna_alif | 4,238 | the text: the wāw or yāʾ doubled (Khalaf ʿan Ḥamzah) |
+| site:muttasil | 2,915 | a one-value key and a row (muttaṣil is not drawn) |
+| site:ha_jam_yaqub | 2,538 | a one-value key and a row dropped |
+| site:munfasil | 1,131 | a row, and the munfaṣil's bar |
+| fault:dabt | 1,102 | the text: the ḍabṭ before the next word's letter |
+| site:idgham_kabir_word | 916 | a key and a row dropped |
+| site:ha_jam_dropped | 448 | a one-value key and a row added |
+| site:badal | 401 | a key and a row dropped (badal is not drawn) |
+| site:hamz_waqf_zaid, _mid, _final | 227, 84, 72 | a one-value key and a row dropped at the stop |
+| at:pause_sign | 172 | one highlighted letter fewer (the old marks the letter under the pause sign) |
+| fault:farsh_madd | 144 | the text: a farsh word's madd sign |
+| at:silah_letter | 122 | a highlight added on the ṣilah letter |
+| fault:cross_read | 103 | the text: a madd sign |
+| sakt_mafsul:sura_end | 80 | the sakt_mafsul row at 93:11:4 on page 596 goes (and its key where the page has no other: a choice for Khalaf ʿan Ḥamzah, one value for the others) |
+| site:ibdal_sakin | 76 | a key and a row added |
+| at:silah_vowel | 60 | a highlight added on the letter before a ṣilah |
+| fault:stop_madd | 54 | the text: the stop word's madd sign |
+| fault:span_end | 46 | the text of 99:8:6 at a span's end; a one-value key added on a page ending on a listed word |
+| order:same_key | 36 | the order of two rows of one key |
+| site:silah_mim | 32 | a row added |
+| site:idgham_kabir | 20 | a key and a row |
+| at:shared | 19 | a highlight under another row |
+| order:word | 17 | a key's position |
+| fault:farsh_silah, variant_data | 16, 16 | the text; a row until the farsh text is fixed |
+| fault:naql_wasl, fault:farsh_munfasil, at:alike | 12, 8, 4 | the text; the text; a highlight |
+
+**Broken inputs** the tests catch (`tests/test_model_api.py`): a word's text, a record dropped, its marks moved, its
+value changed (`read`); a rule's letters left on a read without marks; a key's values reversed, a key dropped, the ties
+emptied, the slots cut (`prepare`); a key added to `choices()` and the stop forms reversed; the stop word cut; the farsh
+texts reversed; a switch with an extra word; a stop word under `fault:span_end` with the old text read on made
+another, under `fault:ghunna_alif` with the ghunnah's hit taken away, and a doubled first letter planted on a stop word
+with no such neighbour (each unnamed); a key hidden that the old engine shows (`hidden key`); the key-level
+`sakt_mafsul:sura_end` at its stop (sūrah 93 read whole) and inside the sūrah (unnamed; now in
+tests/test_model_choices.py); `places` with an entry
+missing; the old engine imported (the facade reads with `mushaf_data` refused, and a planted import fails there).
+
+**Stage 2** (what pointing render/ at the facade takes; not done here):
+
+- render/page.py already takes the engine as an argument (`view`, `page_view`, `hafs_read`); `export` builds
+  `Mushaf()` itself. render/pack.py builds it in `_worker`, `_prove_job`, `constraint_proof`, `vectors` and
+  `catalogue` (`Mushaf().places`). One engine factory (an argument or an environment variable, old by default) for those
+  six places is the switch.
+- render/pack.py imports `mushaf_data.api.tied` (works on the facade's occs as they are; better the engine's own
+  `tied`), and `mushaf_data.constraints` (`CONSTRAINTS`, `allowed`, `at_stop`) for the page's constraint rows and the
+  rows over the stop's keys (`PageReader._at_stop`, `constraint_proof`): the model's relation (`relations.load().check`
+  with the stop form's combination) is the replacement, and stage 3's whole-reading validity changes these tables anyway.
+- `input_hash` hashes `mushaf_data/*.py`; with the model it must hash `mushaf_model/*.py` (data/statements and
+  data/relations are under data/ already).
+- Type and helper imports render/ takes from mushaf_data (Word for annotations, text.clusters, usul.PAUSE and the letter
+  constants in render.madd_place, spine.words/wid, ruwat.RUWAT, paths, counts in render.numbering) have model
+  counterparts in part (mushaf_model.sources, .text, .span) and can move module by module; none is the engine.
+- The pack diff of stage 2 is this proof's reasons, page by page (the table above gives what each changes in a pack).
+
+Also run for this stage: `tools/test.py` 1,034 OK (76 modules); `checks.api --quick` 3,474 / 3,481, open 0.

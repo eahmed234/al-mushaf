@@ -22,7 +22,7 @@ spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_so
 
 RUNTIME = ("base", "base_tags", "decode", "segments", "write", "signs", "variants", "rules", "shape", "hamz", "idgham",
            "imala", "waqf", "statements", "relations", "text", "sources", "patterns", "span", "choices",
-           "records")
+           "records", "api")
 PARTS = 8   # the spine's comparison in this many tests (the runner runs them in parallel)
 
 
