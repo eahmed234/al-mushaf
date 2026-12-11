@@ -28,7 +28,7 @@ The tags (each the place function it is generated from, and the table behind it)
 A slot list is the place function's result as it is (its filters included); the test that the generated files are
 current (tests/test_model_statements.py) is what keeps this file and the functions the same.
 
-The word lists (lexicon.yaml; docs/usul-model.md, "Before the swap, part 2"), each copied from the old engine as it is:
+The word lists (lexicon.yaml; docs/history-usul-model.md, "Before the swap, part 2"), each copied from the old engine as it is:
 
   root_ha          usul.ROOT_HA              a hāʾ of the root, not the pronoun (wafi 68): a pattern of words
   ha_yaa           usul.HA_YAA               عليهم، إليهم، لديهم (wafi 51): a pattern of words

@@ -23,7 +23,7 @@ Rows:
                values must be equal. `waqf: {derivation fields}, field`: the field of every such derivation in the stop
                form is the same.
 
-Scope (docs/usul-model.md §10.1, decided by Eisa 2026-12-08): `scope="reading"` (the default) binds an implication on
+Scope (docs/usul-model.md §10.1, decided 2026-12-08): `scope="reading"` (the default) binds an implication on
 the whole selection, each key of a position (the key and every `also` the selection has) in turn; `scope="span"` (the
 old engine's, which the proof against it passes explicitly) binds it only where every key it names occurs in the span
 read (`span`, the span's keys in reading order; keys of the selection outside it are ignored). Equalities are about sites: they bind in the span under either scope.

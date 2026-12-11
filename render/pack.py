@@ -49,7 +49,7 @@ word's item, then number the rules 1, 2, … in reading order of their owners (t
 Choice semantics (`resolve`, the same as Mushaf.read): a key not on the page is ignored; an uṣūl or farsh key on the
 page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; with no `waqf` label, or one
 the stop word doesn't have, the stop takes its first form the page's constraints allow with the other keys, else its
-first (Mushaf.read the same: Khallād with no sakt on al- stops on ٱلۡأَرۡضِ with naql, Eisa 2026-12-05). The resolved
+first (Mushaf.read the same: Khallād with no sakt on al- stops on ٱلۡأَرۡضِ with naql, ruled 2026-12-05). The resolved
 uṣūl wujūh (every "u" key, in `keys` order, and the "w" key's label) are put through `as_base` (a finer key's wajh also
 counts as its category's where the page doesn't have the category itself; the first such key in `keys` order wins) and must satisfy every constraint whose `cats` are all present: their wujūh, in `cats`
 order, one of `allowed`. Otherwise `Disallowed` (a ValueError) names the constraints. Two differences from the engine:
@@ -306,7 +306,7 @@ class PageReader:
             keys.append(["waqf", list(waqf), "w"])
         self.keys = keys
         self.tied = engine.tied(occs, avail)
-        if engine.name() == "model":   # the relation's rows (render/validity.py; docs/usul-model.md, "Stage 3")
+        if engine.name() == "model":   # the relation's rows (render/validity.py; docs/history-usul-model.md, "Stage 3")
             from . import validity
             self.as_base, self.constraints = validity.page_rows(m, rawi, keys, self.ref, stop)
         else:
@@ -592,7 +592,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     from mushaf_data.paths import DATA
 
     model = engine.name() == "model"
-    if model:   # the relation's (render/validity.py; docs/usul-model.md, "Stage 3")
+    if model:   # the relation's (render/validity.py; docs/history-usul-model.md, "Stage 3")
         from mushaf_model.relations import load as relations
         as_base = relations().as_base()
     else:

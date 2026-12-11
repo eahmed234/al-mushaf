@@ -1,6 +1,6 @@
 """Where a madd's sign goes: for a word of a reading and one of its madd rules, the letter (cluster) the maddah sits on.
 
-A rendering aid on top of the page view (Eisa, 2026-12-04: the page shows the madd length read by the sign, not by bars).
+A rendering aid on top of the page view (ruled 2026-12-04: the page shows the madd length read by the sign, not by bars).
 It reads nothing the engine decides: the rule's category and wajh come from the view; this module only says which
 letter of the reading's text carries the sign. Each kind has one stated rule, on the reading's own text (the view's
 `text`, else `hafs`), split into letters by the engine's `clusters`:
@@ -29,7 +29,7 @@ one letter (آ, أٓ) counts as hamzah and madd letter at once.
 `place` returns the [start, end) code-point range of that letter in the text, or None with the reason.
 
 Lengths (`ALIFS`): the reading names the decision of 2026-11-25 gives a number for, docs/decisions.md «Madd lengths are
-three»: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; and «Ishbāʿ is ṭūl» (Eisa, 2026-12-04): `ishba` 3. No other name is mapped
+three»: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; and «Ishbāʿ is ṭūl» (ruled 2026-12-04): `ishba` 3. No other name is mapped
 (the ṣilah's own `silah`): those places are left as the text has them. Form: 1 alif none, 2 form A (the maddah), 3 form B.
 
   python3 -m render.madd_place [--out build/madd]    the check over every pack (twenty ruwāt) and the side files
@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # docs/decisions.md, «Madd lengths are three» (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs
 ALIFS = {"qasr": 1, "tawassut": 2, "tul": 3,
-         # «Ishbāʿ is ṭūl» (Eisa, 2026-12-04; docs/decisions.md under «Madd lengths are three»): one length, 3 alifs
+         # «Ishbāʿ is ṭūl» (ruled 2026-12-04; docs/decisions.md under «Madd lengths are three»): one length, 3 alifs
          "ishba": 3}
 FORM = {1: None, 2: "A", 3: "B"}
 # the madd keys whose length the sign shows (their wujuh are lengths)

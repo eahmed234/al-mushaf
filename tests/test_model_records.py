@@ -1,4 +1,4 @@
-"""The model's per-word rule records (docs/usul-model.md, "Stage 0, part 3b"): mushaf_model/records.py, what
+"""The model's per-word rule records (docs/history-usul-model.md, "Stage 0, part 3b"): mushaf_model/records.py, what
 Mushaf.read(marks=True) gives each word (its fields, and per rule its category, table, case, values with cites, the
 value chosen, whether the text shows it, the letters it marks). The whole proof is `python3 tools/model_parity.py
 --part records` (every rāwī: each sūrah, each page as the render reads it, a sample of non-default choices and stop

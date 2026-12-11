@@ -12,7 +12,7 @@ from . import needs
 @needs.futuh
 class Rows(unittest.TestCase):
     """The sughrā leaves out Idrīs's sakt from al-Mubhij, which al-Futūḥ prints (8 rows); the kubrā
-    edition has it (Eisa 2026-11-26: other ṭuruq go to the kubrā). These two read the rows afresh
+    edition has it (ruled 2026-11-26: other ṭuruq go to the kubrā). These two read the rows afresh
     (test_futuh's Rows holds the plain run the others compare with)."""
 
     @classmethod

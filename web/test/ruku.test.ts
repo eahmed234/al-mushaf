@@ -135,7 +135,7 @@ test("the option is kept in the URL hash", () => {
   assert.equal(decodeHash(encodeHash({ rawi: "warsh", page: 7, choice: {} }, () => undefined), () => undefined).ruku, undefined);
 });
 
-// --- the stack's top and bottom numbers (2026-12-05, Eisa: "just make the top and bottom numbers smaller") ------------
+// --- the stack's top and bottom numbers (2026-12-05, feedback: "just make the top and bottom numbers smaller") ------------
 
 /** The demo's page width at a 375 px viewport, CSS px (measured in the demo: the 1,096-unit page drawn 359 px wide). */
 const PAGE_AT_375 = 359;

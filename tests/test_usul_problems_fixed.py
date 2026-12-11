@@ -1,4 +1,4 @@
-"""data/usul_problems.yaml's entries fixed from their pages (the orchestrator's audited thaw, 2026-12-02), and checks.usul_listed,
+"""data/usul_problems.yaml's entries fixed from their pages (a reviewed thaw, 2026-12-02), and checks.usul_listed,
 the sweep that reports a listed entry the engine places and never reads."""
 import unittest
 from types import SimpleNamespace as NS
@@ -136,7 +136,7 @@ def rule(w, cat):
 
 
 class UsulPass(unittest.TestCase):
-    """The uṣūl pass of 2026-12-07 (Eisa's thaw): data/usul_problems.yaml's entries fixed from their pages. Each test fails on
+    """The uṣūl pass of 2026-12-07 (the thaw): data/usul_problems.yaml's entries fixed from their pages. Each test fails on
     419c3f0 unless it says otherwise."""
 
     def test_rid_abu_jafar(self):  # abu_jafar_rid_tanwin_alif, idah 119, wafi 109: the naql and an alif for the tanwīn

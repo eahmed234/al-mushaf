@@ -1,4 +1,4 @@
-"""Round 3 of the maddah's second form (src/madd_shapes.ts), the sheets for Eisa: build/print_sheets/madd/round3_*.png.
+"""Round 3 of the maddah's second form (src/madd_shapes.ts), the sheets: build/print_sheets/madd/round3_*.png.
 
     .venv/bin/python -I web/scripts/madd_round3.py [--forms lined,twin,...] [--best lined,twin,wajib] [--quick]
         (from the repo root)
@@ -11,7 +11,7 @@
   round3_warsh_p003.png      the print's page beside the page in the best three (--best)
 
 The renders are web/scripts/madd_sheet.ts's (--shapes and --spec, into build/print_sheets/madd/raw3/); the choice is
-Eisa's link (HASH). The counts are read from build/madd/corpus_round3/clearance_warsh.json (made by
+the linked page (HASH). The counts are read from build/madd/corpus_round3/clearance_warsh.json (made by
 `node scripts/madd_sheet.ts --corpus warsh --hash HASH --forms ... --out ../build/madd/corpus_round3`, one run per form
 is fine: the files are merged from corpus_round3/*/clearance_warsh.json too). The print is books/ (gitignored,
 image-only; tools/print_books.json). A precedent not in books/ is named and linked under its candidate, not shown.
@@ -35,7 +35,7 @@ RAWI, PAGE, LINE = "warsh", 3, 10
 REFS = ["double", "tick"]
 # what each derives from, and the precedent (ASCII: the sheet's labels are set in Helvetica)
 FROM = {
-    "double": ("reference (round 1): the font's maddah twice, the second 50 units above. Eisa: the clearest, the ugliest.", ""),
+    "double": ("reference (round 1): the font's maddah twice, the second 50 units above. Judged the clearest, the ugliest.", ""),
     "tick": ("reference (round 1): the font's maddah and a short stroke over its middle. Risks reading as a sign of its own.", ""),
     "lined": ("the font's maddah kept whole, a hairline riding its back from the foot over the head to short of the tip, a narrow white gap between.",
               "Printed: the Tunis Qalun mushaf's sign for its madd lazim (three alifs) beside the plain maddah for the muttasil "
@@ -192,7 +192,7 @@ def corpus_counts() -> dict:
     out = {}
     for k, v in tot.items():
         there = f"; the font's maddah in the same places: {v['thereWithin']} near / {v['thereTouching']} touching" if k != "double" else ""
-        out[k] = f"Warsh pp. 1-267 (Eisa's link): {v['within']} near / {v['touching']} touching of {v['signs']} signs, closest {v['min']:.0f} units{there}"
+        out[k] = f"Warsh pp. 1-267 (the linked page): {v['within']} near / {v['touching']} touching of {v['signs']} signs, closest {v['min']:.0f} units{there}"
     return out
 
 
@@ -233,7 +233,7 @@ def main() -> None:
     # --- the candidates at reading size
     S = 0.42  # the large shapes (1 font unit = 0.75 px x S)
     sh = Sheet(2100)
-    sh.text("Round 3: the maddah's second form (form B, a tul). Warsh p. 3 line 10, Eisa's link: badal tawassut = form A (the font's "
+    sh.text("Round 3: the maddah's second form (form B, a tul). Warsh p. 3 line 10, the linked page: badal tawassut = form A (the font's "
             "maddah), munfasil / muttasil ishba = form B (here on kama x2, qaluu, as-sufahaa).", size=18)
     sh.text("What the print does: one maddah for every length (the Warsh book, p. 3 line 10; the badal's in green). Its key (p. 609, first "
             "row, 'al-madd al-zaid') gives one sign for every added madd; none of the twelve books in books/ draws a length by the shape.", size=13)
@@ -280,7 +280,7 @@ def main() -> None:
     best = a.best.split(",")
     H = 1900
     sh = Sheet(1000)
-    sh.text(f"Warsh p. 3, Eisa's link (badal tawassut, hamzatayn ibdal, imala_ya taqlil, madd_arid ishba): the print, then the page in {', '.join(best)}. "
+    sh.text(f"Warsh p. 3, the linked page (badal tawassut, hamzatayn ibdal, imala_ya taqlil, madd_arid ishba): the print, then the page in {', '.join(best)}. "
             "Length by the sign: qasr none, tawassut the maddah, tul the second form; the madd kinds' bars off.", size=17)
     y0, x = sh.y + 22, 24
     pp = print_page(H)

@@ -1,6 +1,6 @@
 """The word patterns the base words' tags are read with (base.py, `base.KIND` "a: patterns"): the old engine's
 detectors, restated here over the word's written clusters so that the run-time model imports nothing of `mushaf_data`
-(docs/usul-model.md, "Before the swap, part 2").
+(docs/history-usul-model.md, "Before the swap, part 2").
 
 Each function is a copy of the old one named in its docstring (at 123851c), unchanged in behaviour: the same sites,
 also where the old detector is known to be wrong (the list is in the report). The word lists they read (the books'
@@ -59,7 +59,7 @@ def hafs_small_zaida(slot: str) -> bool:
     return bool(re.search("ِۦَ?[ۖ-ۜ۞۩]*$", sources.words().get(slot, "")))
 
 
-# the two madd keys that change no text (docs/usul-model.md, "Stage 0, part 1"): the old engine finds them on the word's
+# the two madd keys that change no text (docs/history-usul-model.md, "Stage 0, part 1"): the old engine finds them on the word's
 # text before the uṣūl, and so do these (base.py tags the letter; the rules in rules.py ask the key)
 
 def madd_arid(cls: list[str]) -> int | None:

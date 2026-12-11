@@ -22,7 +22,7 @@ Where the old engine knows a fact only from a listed place or a table, the place
 data/statements/tags.yaml (mushaf_model/base_tags.py; generated from the tables by the statements build); where it
 knows it from a pattern in its code, the pattern is restated in mushaf_model/patterns.py, unchanged, and the word lists
 it reads are data/statements/lexicon.yaml (generated from the old engine's lists). This module imports nothing of the
-old engine (docs/usul-model.md, "Before the swap, part 2"). Nothing here is typed from memory.
+old engine (docs/history-usul-model.md, "Before the swap, part 2"). Nothing here is typed from memory.
 """
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ TAGS = {
                 "default, the basmalah or the sakt; waṣl there is a wajh of some readers, wafi 47): rules.Ctx.sura_end, "
                 "read by every rule that joins a word to the next (the munfaṣil, idghām, ghunnah, naql, two hamzahs)",
     "taraa": "تراءا (26:61's word): the listed imālah of its rāʾ in waṣl (wafi 146), not the waṣl case",
-    # the two madd keys that change no text (rules in rules.py; docs/usul-model.md, "Stage 0, part 1")
+    # the two madd keys that change no text (rules in rules.py; docs/history-usul-model.md, "Stage 0, part 1")
     "arid": "the madd letter (or dagger alif) before a word's last letter, not before a hamzah: a stop on the word makes "
             "the madd ʿāriḍ there (patterns.madd_arid: the madd_arid branch of mushaf_data.usul.detect)",
     "lin": "a līn letter (a sākin wāw or yāʾ after a fatḥah) before a hamzah in its word, the word's first (patterns.lin_hamz: "

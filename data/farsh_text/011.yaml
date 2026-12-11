@@ -154,7 +154,7 @@
     - idris
     from:
     - '011#3 wafi 254: ساحر بفتح السين وألف بعدها وكسر الحاء'
-    note: 'text of k388 (same word, same readings); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'text of k388 (same word, same readings); rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 '11:14:13':
   hafs: هُوَۖ
   case: k761
@@ -358,7 +358,7 @@
     from:
     - '011#9 wafi 257: بتسهيل الهمزة الثانية بين بين'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَٰٓيۡتُمۡ
     readers:
     - warsh
@@ -367,7 +367,7 @@
     from:
     - '011#9 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَءَيۡتُمۡ
     readers:
     - bazzi
@@ -946,7 +946,7 @@
     from:
     - '011#23 wafi 50: بالسين'
     - '011#23 idah 53: بالسين كقنبل'
-    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:

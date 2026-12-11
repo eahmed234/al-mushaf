@@ -1,6 +1,6 @@
 """Each rāwī's āyah ends and numbers on the page: the count of ʿadd al-āy his muṣḥaf numbers by (data/layout/numbering.yaml).
 
-The owner's rule (Eisa, 2026-12-03): a rāwī's āyah numbering follows the count KFGQPC's own print of his riwāyah uses.
+The owner's rule (ruled 2026-12-03): a rāwī's āyah numbering follows the count KFGQPC's own print of his riwāyah uses.
 KFGQPC prints eight (sources/kfgqpc/mirror/); for them the count is not taken on trust but derived here from the print's
 verse ends, and every place where the print departs from the count's default is an explicit override in the data file,
 so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt keep the Kūfī (Ḥafṣ's) numbering, marked

@@ -1,4 +1,4 @@
-"""A farsh reading the letters can't show: its text plus a feature on one letter (Eisa, 2026-12-01).
+"""A farsh reading the letters can't show: its text plus a feature on one letter (ruled 2026-12-01).
 
 data/farsh_text keeps, per farsh place, the twenty grouped by the text each reads. Every group has
 letters. A reading whose difference the letters can't carry (Khalaf's ishmām of the ṣād, Hishām's

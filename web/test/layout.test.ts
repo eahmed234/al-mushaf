@@ -18,7 +18,7 @@ const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
  *  the word that covers all its letters (layout.ts gives a letter the last mark's colour: one colour a letter), null
  *  when none does (a fault). Since stage 4 (the model's views) 10 words have two differing rules on one letter:
  *  al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the
- *  hamzatayn (2:140:14, 58:13:1); how to show both is for Eisa (docs/render.md, known limits). */
+ *  hamzatayn (2:140:14, 58:13:1); how to show both is to be decided (docs/render.md, known limits). */
 function undrawn(v: PageView, dl: ReturnType<typeof layoutPage>): { where: string; under: number | null }[] {
   const rules = new Map(v.rules.map((r) => [r.id, r]));
   const out: { where: string; under: number | null }[] = [];

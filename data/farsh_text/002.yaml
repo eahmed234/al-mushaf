@@ -776,7 +776,7 @@
     - idris
     from:
     - '002#19 wafi 204: بإسكان الزاي'
-    note: 'إسكان الزاي مع الهمز (الباقون بالهمز); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'إسكان الزاي مع الهمز (الباقون بالهمز); rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: هُزُؤٗاۖ
     readers:
     - qalun
@@ -1490,7 +1490,7 @@
     - idris
     from:
     - '002#37 wafi 207: بفتح الجيم والراء وهمزة مكسورة بعد الراء مع إثبات الياء'
-    note: 'جَبۡرَئِيلَ; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'جَبۡرَئِيلَ; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: لِّجَبۡرَئِلَ
     readers:
     - shuba
@@ -1535,7 +1535,7 @@
     - idris
     from:
     - '002#37 wafi 207: بفتح الجيم والراء وهمزة مكسورة بعد الراء مع إثبات الياء'
-    note: 'جَبۡرَئِيلَ; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'جَبۡرَئِيلَ; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: وَجَبۡرَئِلَ
     readers:
     - shuba
@@ -1758,7 +1758,7 @@
     - susi
     from:
     - '002#42 wafi 208: بفتح النون والسين وزيادة همز ساكن بعدها'
-    note: 'نَنسَأۡهَا: nūn and sīn fatḥah, sākin hamzah on an alif seat after the sīn.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton
+    note: 'نَنسَأۡهَا: nūn and sīn fatḥah, sākin hamzah on an alif seat after the sīn.; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton
       as the print writes it'
   - text: نُنسِهَا
     readers:
@@ -2630,7 +2630,7 @@
     from:
     - '002#52 wafi 50: بالسين'
     - '002#52 idah 53: بالسين كقنبل'
-    note: 'Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
+    note: 'Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam
@@ -2686,7 +2686,7 @@
     - idris
     from:
     - '002#53 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton
+    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton
       as the print writes it'
   - text: لَرَءُوفٞ
     readers:
@@ -2757,7 +2757,7 @@
     from:
     - '002#55 wafi 212: بفتح اللام (مولاها)'
     note: 'Fatḥah on the lām, the yāʾ read as alif (مولاها); the book gives the form مولاها, the exact written orthography (ىٰ) is not stated.;
-      rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: مُوَلِّيهَاۖ
     readers:
     - qalun
@@ -3973,7 +3973,7 @@
     - idris
     from:
     - '002#53 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print
+    note: 'Qaṣr: the book says the madd letter after the hamzah is dropped.; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print
       writes it'
   - text: رَءُوفُۢ
     readers:
@@ -4408,7 +4408,7 @@
     from:
     - '002#19 wafi 204: بإسكان الزاي'
     note: 'Iskān of the zāy (option 1). wafi 204-205: Ḥamzah hamzes in waṣl (his naql is in waqf, uṣūl), so the hamzah stays on the line after
-      the sākin zāy; option 4''s الباقون.; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      the sākin zāy; option 4''s الباقون.; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: هُزُوٗاۚ
     readers:
     - hafs
@@ -5346,7 +5346,7 @@
     from:
     - '002#120 wafi 223: بحذف الهاء'
     - '002#120 idah 153: بحذف الهاء وصلا'
-    note: 'rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 2:259:53:
   hafs: نُنشِزُهَا
   case: k130
@@ -5812,7 +5812,7 @@
     - '002#130 wafi 227: بكسر النون'
     - '002#130 wafi 227: بإخفاء (اختلاس) كسر العين'
     note: 'ikhtilas on letter 2 (عِ) of the letters it is read on (the Ḥafṣ word); wafi 227: «قالون وأبا عمرو وشعبة يقرءون بكسر النون واختلاس
-      كسرة العين» Second wajh, after the ikhtilās (Eisa 2026-12-01: «Ikhtilās first»; wafi 227: the verse gives the ikhtilās, the iskān is «ورد
+      كسرة العين» Second wajh, after the ikhtilās (ruled 2026-12-01: «Ikhtilās first»; wafi 227: the verse gives the ikhtilās, the iskān is «ورد
       النص»).'
   - text: فَنِعۡمَّا
     readers:
@@ -5832,7 +5832,7 @@
     - '002#130 wafi 227: بإسكان العين'
     - '002#130 idah 219: بإسكان العين مع تشديد الميم'
     note: 'Sukūn on the ʿayn (mīm keeps its shaddah). Two texts for Qālūn, Abū ʿAmr (Dūrī, Sūsī) and Shuʿbah (sukūn / ikhtilās). Abū Jaʿfar''s
-      is an unconditional sukūn.; the default wajh for Qālūn, Abū ʿAmr''s two and Shuʿbah (Eisa 2026-12-01: «Ikhtilās first»)'
+      is an unconditional sukūn.; the default wajh for Qālūn, Abū ʿAmr''s two and Shuʿbah (ruled 2026-12-01: «Ikhtilās first»)'
   - text: فَنَعِمَّا
     readers:
     - hisham

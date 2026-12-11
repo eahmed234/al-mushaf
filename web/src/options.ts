@@ -284,7 +284,7 @@ export function exceptionNote(cat: Pick<SlimCatalogue, "relations">, c: { except
 
 /**
  * Every constraint of the rāwī the whole choice breaks, whatever page is shown. A catalogue with `relations` (built
- * from the model, docs/usul-model.md "Stage 3"): its rows on the whole reading (`readingConflicts`), and the rows on
+ * from the model, docs/history-usul-model.md "Stage 3"): its rows on the whole reading (`readingConflicts`), and the rows on
  * the stop on their pages (`binds` with `at_stop`). A catalogue without (pack/v5 as the old engine builds it): every
  * constraint by its `binds`, as before (`bindsConflicts`; equal to "some page refuses it", web/test/global.test.ts).
  */

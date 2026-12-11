@@ -1020,7 +1020,7 @@
     from:
     - '043#25 wafi 50: بالسين'
     - '043#25 idah 53: بالسين كقنبل'
-    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
@@ -1396,7 +1396,7 @@
     from:
     - '043#25 wafi 50: بالسين'
     - '043#25 idah 53: بالسين كقنبل'
-    note: 'text of k191 (same word, same readings);  Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
+    note: 'text of k191 (same word, same readings);  Spelt as the rāwī''s print writes it (ruled 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٞ
     feature:
       name: ishmam

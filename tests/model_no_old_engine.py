@@ -1,27 +1,27 @@
 """Read passages with the run-time model in an interpreter where the old engine cannot be imported (a helper of
-tests/test_model_text.py, run as `python3 -m tests.model_no_old_engine RAWI:REF ...`; docs/usul-model.md, "Before the swap,
+tests/test_model_text.py, run as `python3 -m tests.model_no_old_engine RAWI:REF ...`; docs/history-usul-model.md, "Before the swap,
 part 2").
 
 Before anything else it puts a finder on `sys.meta_path` that refuses `mushaf_data` (an ImportError naming the module),
 then imports every run-time module of mushaf_model and reads each passage end to end: the passage itself (the rāwī's slots,
-the stop and the farsh group read at each farsh word: mushaf_model/span.py, docs/usul-model.md "Stage 0, part 2"), the
+the stop and the farsh group read at each farsh word: mushaf_model/span.py, docs/history-usul-model.md "Stage 0, part 2"), the
 base words or the rāwī's farsh variant, the rules with the statements' values (his first value at every site), the writer with the spine's signs, and
 the relation's verdict on the selection read. It prints JSON: {"RAWI:REF": {"text": {slot: text}, "refused": [row ids],
 "broken": [row ids], "sites": [[slot, choice key, values]], "passage": {...}}, "modules": [...]}, where "broken" is the
 verdict on the selection with one implication's tuple replaced by one it does not allow (the relation must refuse it),
-"sites" the sites of the three madd keys that change no text (MADD_KEYS: docs/usul-model.md, "Stage 0, part 1"), each
+"sites" the sites of the three madd keys that change no text (MADD_KEYS: docs/history-usul-model.md, "Stage 0, part 1"), each
 with the statements' choice key and values there, and "passage" the span's slots, context word, stop, stop word, group
 read at each farsh word, `farsh:` keys with their values, and the farsh word's text under each non-default value read on
 its own. The test compares the texts, the sites and the passage with the old engine's.
 
 An argument `RAWI:REF@CHOICE` (CHOICE a JSON object) reads the passage from (rāwī, ref, choice) alone with
-mushaf_model/choices.py (docs/usul-model.md, "Stage 0, part 3a"): {"choices": Choices.choices() as key → values,
+mushaf_model/choices.py (docs/history-usul-model.md, "Stage 0, part 3a"): {"choices": Choices.choices() as key → values,
 "tied": {...}, "selection": the selection read, "waqf": the stop form, "text": {slot: text} (choices.read), "error":
 the ValueError's message where the choice is refused (a value not offered, a stop form the word lacks, taḥrīr), and
 "refused_by": the rows of a taḥrīr refusal}.
 
 An argument `+RAWI:REF@CHOICE` (CHOICE optional) reads the passage's per-word rule records (mushaf_model/records.py,
-docs/usul-model.md "Stage 0, part 3b"): {"words": [each Word as a dict, its rules as dicts], "error": the refusal}.
+docs/history-usul-model.md "Stage 0, part 3b"): {"words": [each Word as a dict, its rules as dicts], "error": the refusal}.
 """
 from __future__ import annotations
 

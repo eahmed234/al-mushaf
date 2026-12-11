@@ -95,7 +95,7 @@
     from:
     - '007#2 wafi 50: بالسين'
     - '007#2 idah 53: بالسين كقنبل'
-    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings) Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'round 2: carried from HEAD data/farsh_text (relabelled options, same readings) Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطَكَ
     feature:
@@ -1456,7 +1456,7 @@
     - idris
     from:
     - '007#36 wafi 273: بزيادة همزة الاستفهام'
-    note: 'composed: استفهام hamzah added before the Ḥafṣ word; the book says only «بزيادة همزة الاستفهام»; rasm kept (Eisa, 2026-12-04): spelt
+    note: 'composed: استفهام hamzah added before the Ḥafṣ word; the book says only «بزيادة همزة الاستفهام»; rasm kept (ruled 2026-12-04): spelt
       on the Ḥafṣ skeleton as the print writes it'
   - text: إِنَّكُمۡ
     readers:
@@ -1485,7 +1485,7 @@
     from:
     - '007#2 wafi 50: بالسين'
     - '007#2 idah 53: بالسين كقنبل'
-    note: 'text of k062 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k062 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
@@ -1812,7 +1812,7 @@
     - idris
     from:
     - '007#43 wafi 273: بهمزتين الأولى مفتوحة للاستفهام'
-    note: 'composed: بهمزتين, the first for الاستفهام, the second the original hamzah (kasrah); the book gives no tas-hīl detail; rasm kept (Eisa,
+    note: 'composed: بهمزتين, the first for الاستفهام, the second the original hamzah (kasrah); the book gives no tas-hīl detail; rasm kept (ruled
       2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: إِنَّ
     readers:
@@ -2633,7 +2633,7 @@
     - ibn_dhakwan
     from:
     - '007#64 wafi 275: بفتح الهمزة ومدها وفتح الصاد ومدها على الجمع'
-    note: 'al-Futūḥ (v2-p275-fn2, v2-p275-r15, v2-p275-r16); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'al-Futūḥ (v2-p275-fn2, v2-p275-r15, v2-p275-r16); rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: إِصۡرَهُمۡ
     readers:
     - qalun

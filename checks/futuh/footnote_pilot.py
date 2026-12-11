@@ -252,7 +252,7 @@ def claims(surahs) -> tuple[dict[str, list[dict]], list[dict], list[dict]]:
                                    "rest": bool(g.get("rest"))})
                 if len(groups) == 1 and len(groups[0]["readers"]) == len(RUWAT):
                     # one group of all twenty states no contrast: a "الجميع" statement, or a row "الجميع عدا من
-                    # سيأتي" whose readers footnotes.row_entries can't narrow (Eisa's ruling 3 needs the filler)
+                    # سيأتي" whose readers footnotes.row_entries can't narrow (ruling 3 needs the filler)
                     problems.append({"fn": e["cite"], "head": e["words"], "surah": su,
                                      "problem": f"one group of all twenty: {slot}"})
                     continue

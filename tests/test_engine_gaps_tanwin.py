@@ -15,7 +15,7 @@ class AgainstKFGQPC(KFGQPCCase):
 
     def test_iltiqa_sakinayn_tanwin_is_a_checked_feature(self):
         """4:49:14 فَتِيلًا ٱنظُرۡ: the tanwīn's ḍamm (Nāfiʿ, wafi 216) is a feature, the text unchanged; KFGQPC's Warsh prints it on the
-        next word's alif (اُ۟نظُرْ), and the check reads it there (Eisa 2026-12-01). Ḥafṣ and al-Bazzī print no vowel: not compared."""
+        next word's alif (اُ۟نظُرْ), and the check reads it there (ruled 2026-12-01). Ḥafṣ and al-Bazzī print no vowel: not compared."""
         from .shared import kfgqpc_check as check  # checks.api.check, once per process while nothing is patched
         w = self.m.read("warsh", "4:49", stop=False)[13]
         self.assertEqual((w.slot, w.text), ("4:49:14", w.hafs))

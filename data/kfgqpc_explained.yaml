@@ -1000,7 +1000,7 @@
     qunbul:
     - '28:27:8'
 - id: rasm_kept_round_zero
-  reason: 'A reading that drops a letter of Ḥafṣ''s rasm is written on the rasm with the round zero U+0652 on the letter never read (Eisa 2026-12-04, 2026-12-05; pipeline/farsh_rasm.py);
+  reason: 'A reading that drops a letter of Ḥafṣ''s rasm is written on the rasm with the round zero U+0652 on the letter never read (ruled 2026-12-04, 2026-12-05; pipeline/farsh_rasm.py);
     KFGQPC''s prints drop the letter: Abū ʿAmr''s أَتَىٰكُمۡ 57:23 (qaṣr, wafi 368: data ءَاْتَىٰكُمۡ), and دَبَرَ 74:33 after إِذَا (wafi 374: the alif of أدبر kept with the
     zero; KFGQPC joins it to إذا). The same reading'
   cite: wafi 368, wafi 374
@@ -1029,7 +1029,7 @@
     susi:
     - '63:10:19'
 - id: kfgqpc_open_rasm_lihab
-  reason: 'لأهب 19:19: wafi 317 gives Warsh and Abū ʿAmr (Qālūn with a khulf) the yāʾ in place of the hamzah; the data writes the yāʾ, KFGQPC keeps the rasm''s alif (لِاَهَبَ, al-Dūrī and al-Sūsī with U+06EC), as their prints p306 keep the alif. The same reading; how to write the yāʾ on the rasm waits on Eisa (pipeline/farsh_rasm.py OPEN). Remove when he rules.'
+  reason: 'لأهب 19:19: wafi 317 gives Warsh and Abū ʿAmr (Qālūn with a khulf) the yāʾ in place of the hamzah; the data writes the yāʾ, KFGQPC keeps the rasm''s alif (لِاَهَبَ, al-Dūrī and al-Sūsī with U+06EC), as their prints p306 keep the alif. The same reading; how to write the yāʾ on the rasm needs a ruling (pipeline/farsh_rasm.py OPEN). Remove when he rules.'
   cite: wafi 317, idah 306, prints p306
   words: 3
   ruwat:

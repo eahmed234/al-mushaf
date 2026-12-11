@@ -1,4 +1,4 @@
-"""The three madd keys that change no text (docs/usul-model.md, "Stage 0, part 1"): madd_arid (at a stop), lin_hamz and
+"""The three madd keys that change no text (docs/history-usul-model.md, "Stage 0, part 1"): madd_arid (at a stop), lin_hamz and
 madd_lazim_haraka, found by the new model's rules (mushaf_model/rules.py MADD_KEY_RULES, the tags `arid` and `lin` of
 base.py from patterns.py) and valued by the statements. The whole proof is `python3 tools/model_parity.py --part sites`
 (and `--part relations`, which judges Warsh's rows over these keys from the model's sites); here a sample of each, and

@@ -10,7 +10,7 @@
     .venv/bin/python -I tools/print_sheet.py --offsets    → build/print_sheets/offsets.png: the printed page
         number at the foot of muṣḥaf pages 1, 302 and 604 of every book, to check the offsets by eye
 
-The books are Eisa's PDFs in books/ (gitignored, image-only). tools/print_books.json maps each to its file, its page
+The books are the PDFs in books/ (gitignored, image-only). tools/print_books.json maps each to its file, its page
 offset and whose text its main lines follow; a rāwī whose differences stand in the margin (Qunbul, Rawḥ, …) is shown
 the same print page, labelled so. Ours is `npm run render -- --rawi R --page N --png` (justified, marks on) from
 build/page/madinah15/{rawi}_pNNN.json; a missing view is exported first with `render.page` (default reading).
@@ -77,7 +77,7 @@ def open_pdf(book, books_dir=BOOKS):
     path = books_dir / book["file"]
     if not path.exists():
         raise Missing(f"missing {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}: "
-                      f"put Eisa's PDF there (books/ is gitignored)")
+                      f"put the PDF there (books/ is gitignored)")
     import pymupdf
     return pymupdf.open(path)
 

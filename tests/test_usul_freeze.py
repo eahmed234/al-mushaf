@@ -1,4 +1,4 @@
-"""The uṣūl freeze (pipeline.usul_freeze, Eisa 2026-12-02): `pipeline.batch` refuses to run when a frozen file differs from the
+"""The uṣūl freeze (pipeline.usul_freeze, ruled 2026-12-02): `pipeline.batch` refuses to run when a frozen file differs from the
 base, stops at the end of a half on a changed frozen word or an undocumented uṣūl-only difference, and lets `--thaw "reason"`
 past both, loudly; data/usul_problems.yaml documents a difference so that it no longer stops the batch."""
 import contextlib
@@ -73,7 +73,7 @@ PROB = [{"id": "p1", "status": "open", "category": "imala", "slots": ["12:1:1"],
          "cite": ["wafi 1"], "found": "test"},
         {"id": "p2", "status": "fixed", "commit": "abc", "category": "imala", "slots": ["12:2:1"], "ruwat": ["all"], "engine": "e",
          "page": "p", "cite": ["wafi 1"], "found": "test"},
-        {"id": "p3", "status": "ruled", "ruling": "Eisa", "category": "imala", "slots": ["12:3:1"], "ruwat": ["all"], "engine": "e",
+        {"id": "p3", "status": "ruled", "ruling": "maintainer", "category": "imala", "slots": ["12:3:1"], "ruwat": ["all"], "engine": "e",
          "page": "p", "cite": ["wafi 1"], "found": "test"}]
 
 

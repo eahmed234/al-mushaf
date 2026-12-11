@@ -66,7 +66,7 @@ _STRIP = re.compile("[ءؤئٕٔ]")
 _CACHE: dict = {}
 
 # The order the old engine lists a span's choice keys in (mushaf_data.api.Mushaf.prepare's `avail`, which Mushaf.choices,
-# render.pack's `keys` and taḥrīr's verdicts follow; docs/usul-model.md, "Stage 0, part 3a"), written to keys.yaml as
+# render.pack's `keys` and taḥrīr's verdicts follow; docs/history-usul-model.md, "Stage 0, part 3a"), written to keys.yaml as
 # `order` ([group, rank]) so that mushaf_model/choices.py lists the keys the same way without the old engine. Group 0: the
 # occurrences its detectors find, word by word, each word's in the detectors' order (mushaf_data.usul._DETECTORS: one
 # entry per detector below, the categories it gives, then the finer cases mushaf_data.cases.refine makes of them in place,
@@ -110,7 +110,7 @@ KEY_ORDER_AT = {"sakt_al": [[{"seg": 1}, [0, 31.99]]],
 # the stop's hamzah keys, which a rāwī whose waqf stratum changes the stop's hamzahs (WAQF_SCOPE) reads in the stop form
 # instead (mushaf_data.generate.WAQF_HAMZ_CATS, dropped by Mushaf._occs): keys.yaml `waqf_form: true`
 KEY_WAQF_FORM = ("ibdal_sakin_waqf", "hamzatayn_waqf", "hamz_waqf_final", "hamz_waqf_mid", "hamz_waqf_zaid")
-# categories no detector gives (the rāʾ and the lām: docs/usul-model.md, "Rāʾ and lām"): never a key of a span
+# categories no detector gives (the rāʾ and the lām: docs/history-usul-model.md, "Rāʾ and lām"): never a key of a span
 KEY_ORDER_NONE = ("tarqiq_ra", "taghliz_lam")
 
 
@@ -140,7 +140,7 @@ def unanchored_slots(t: str, word: str) -> list[str]:
     word there has no hamzah and the rāwī's comes from another rule: the spine word is the listed word with its
     hamzah left out, and the slot is a place of a listed entry of another table (the rule that writes the hamzah: the
     ṣilah of أرجه, silah_ha's entry). The letters alone also match هي for هيء (47 slots) and Ḥafṣ's نبي for نبيء
-    (7), where nothing writes a hamzah (docs/usul-model.md, "Before the swap, part 1")."""
+    (7), where nothing writes a hamzah (docs/history-usul-model.md, "Before the swap, part 1")."""
     from mushaf_data.spine import words
     W = words()
     if "plain" not in _CACHE:

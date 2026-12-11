@@ -97,7 +97,7 @@ export function indices(pack: Pack, choice: Choice): number[] {
 
 /** With no `waqf` label in the choice, or one the page's stop lacks, the stop takes its first form the page's
  *  constraints allow with the other keys, else its first (pack.py `indices`, Mushaf.read: Khallād with no sakt on al-
- *  stops on an al- word with naql by itself, Eisa 2026-12-05). Sets the waqf key's index in `ix`. */
+ *  stops on an al- word with naql by itself, ruled 2026-12-05). Sets the waqf key's index in `ix`. */
 export function stopForm(pack: Pack, ix: number[], choice: Choice): void {
   const w = pack.keys.findIndex(([, , kind]) => kind === "w");
   if (w < 0) return;

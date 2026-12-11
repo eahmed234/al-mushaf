@@ -1,4 +1,4 @@
-"""The farsh from al-Wāfī and al-Īḍāḥ's farsh chapters (Eisa 2026-11-27: shorter and more targeted
+"""The farsh from al-Wāfī and al-Īḍāḥ's farsh chapters (ruled 2026-11-27: shorter and more targeted
 than al-Budūr's per-place commentary).
 
     python3 -m pipeline.farsh_books validate pipeline/out/farsh/wafi     check the readers' rows
@@ -1140,7 +1140,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
                 o.setdefault("as_asl", []).append(d)
                 taken.append(o)
         missing = [x for x in RUWAT if x not in {y for o in opts for y in o["readers"]} and x not in named]
-        if missing:  # unstated: as Ḥafṣ (Eisa 2026-11-26), with Ḥafṣ's option when he is named
+        if missing:  # unstated: as Ḥafṣ (ruled 2026-11-26), with Ḥafṣ's option when he is named
             o = next((o for o in opts if "hafs" in o["readers"]), None)
             if o:
                 o["readers"] = sorted(set(o["readers"]) | set(missing), key=RUWAT.index)
@@ -1157,7 +1157,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
         rs = [r for r in every_all if held.get(id(r)) == u and (r["sura"] == sura or r["where"] == "all")]
         problems.append({"usul_word": sorted({r["words"] for r in rs}), "table": u,
                          "cite": sorted({f"{r['book']} {r['page']}" for r in rs})})
-    from .farsh_edits import apply_books  # the hand corrections, last (data/farsh_edits; Eisa 2026-12-06)
+    from .farsh_edits import apply_books  # the hand corrections, last (data/farsh_edits; ruled 2026-12-06)
     return apply_books(sura, places), problems
 
 

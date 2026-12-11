@@ -1,10 +1,10 @@
 # Each rāwī's āyah numbering on the page (render/numbering.py reads it; `python3 -m render.numbering check` proves it).
-# Owner's rule (Eisa, 2026-12-03): a rāwī's numbering follows the count KFGQPC's own print of his riwāyah uses. For the eight
+# Owner's rule (ruled 2026-12-03): a rāwī's numbering follows the count KFGQPC's own print of his riwāyah uses. For the eight
 # printed riwāyāt the count below was derived from the print's verse ends aligned to the spine (build/numbering_check.md: the
 # count with the fewest differing slots; every difference is listed there), not taken from STATUS (they agree).
 # `count` is a count of data/counts.yaml (its default side at a khulf place); `overrides` are the khulf places where KFGQPC's
 # print takes the other side (end: true = a verse ends after the slot): followed so the numbers are KFGQPC's. Which side to
-# take at a khulf place: ruled by Eisa on 2026-12-03, follow the print at all five (books read for it: faraid 33, 69, 70,
+# take at a khulf place: ruled on 2026-12-03, follow the print at all five (books read for it: faraid 33, 69, 70,
 # 72-73; bayan 143, 257, 262, 275; al-Mukhallalātī's sharḥ of Nāẓimat al-Zuhr, Aljam3 16495, pp. 175, 329, 335, 347; Maʿālim
 # al-Yusr pp. 17, 79, 202, 206, 211. Counting 73:15:11 is called the sound report from the Makkī by bayan 257 and Maʿālim
 # al-Yusr 202; at the other four no book prefers a side).
@@ -103,10 +103,10 @@ ruwat:
       count: "every count ends after نَارٗا 71:25:5 (counts.yaml: faraid 68, bayan 255), and KFGQPC's own al-Dūrī print (DooriData_v09.json) does too; no khulf in the table. The page follows the count; the verse numbers are the same either way (26 ends one word later)."
   hisham:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   ibn_dhakwan:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   shuba:
     count: kufi
     source:
@@ -119,31 +119,31 @@ ruwat:
       derived: "kufi (2026-12-03, render.numbering check: equal to the print at every verse end)"
   khalaf_an_hamzah:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   khallad:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   abul_harith:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   duri_kisai:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   ibn_wardan:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   ibn_jammaz:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   ruways:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   rawh:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   ishaq:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))
   idris:
     count: kufi
-    ruling: none   # no KFGQPC print; no ruling yet (Waits on Eisa, verse counts (2))
+    ruling: none   # no KFGQPC print; no ruling yet (Needs a ruling, verse counts (2))

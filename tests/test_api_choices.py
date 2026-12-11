@@ -1,5 +1,5 @@
 """The choices the API offers: a place-fixed wajh is its own choice (PlaceWujuh), `Rule.at` indexes the stop word's waqf
-form (WaqfMarks), `choices()` lists `waqf` and `read()` refuses an unknown label (WaqfChoice). The API thaw of 2026-12-03 (Eisa)."""
+form (WaqfMarks), `choices()` lists `waqf` and `read()` refuses an unknown label (WaqfChoice). The API thaw of 2026-12-03 (ruled)."""
 import unittest
 
 from mushaf_data import api, usul_tables

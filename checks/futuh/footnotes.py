@@ -25,7 +25,7 @@ read it.
 The head word is anchored to the slots of the rows that refer to the footnote (and the rows of
 their pieces), by its letters; a word met twice in the piece gives both places.
 
-صحاب / صحبة (Eisa, 2026-11-29): decided per word from the footnote. The symbols name readers of the
+صحاب / صحبة (ruled 2026-11-29): decided per word from the footnote. The symbols name readers of the
 seven only (v1 p42), so where the footnote itself says only صحاب, the Durrah three stay possible
 (`maybe`), reported, not guessed.
 """

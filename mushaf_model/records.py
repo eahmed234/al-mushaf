@@ -1,4 +1,4 @@
-"""The per-word rule records of a reading, without the old engine (docs/usul-model.md, "Stage 0, part 3b"): what
+"""The per-word rule records of a reading, without the old engine (docs/history-usul-model.md, "Stage 0, part 3b"): what
 `mushaf_data.api.Mushaf.read(..., marks=True)` returns for each word, and what the render draws from (render.page's
 bars and marks, render.madd_place, render.pack's catalogue facts). It imports nothing of `mushaf_data`; a test checks
 that.

@@ -38,7 +38,7 @@ export interface Style {
    *  stack (its height as a fraction of the line box; digit sizes and gaps relative to the ع, font units; where the
    *  āyāt count sits in the ع's ink box: `insideX` from its left, `insideY` down from its top, fractions).
    *  `frameScale` is the top and bottom numbers' size the stack is fitted to its line box and column with (so the ع
-   *  and the āyāt count keep their size); `digitScale` is the size they are drawn at (2026-12-05, Eisa: "just make the
+   *  and the āyāt count keep their size); `digitScale` is the size they are drawn at (2026-12-05, feedback: "just make the
    *  top and bottom numbers smaller": 1.9 → 1.3; 1.9, equal to `frameScale`, draws them as before). */
   ruku: { colour: string; textScale: number; textGap: number; height: number; frameScale: number; digitScale: number;
     insideScale: number; stackGap: number; sideGap: number; insideX: number; insideY: number };

@@ -1,7 +1,7 @@
 """The new engine behind the old engine's call signature (docs/usul-model.md §8, step 6, stage 1): `Mushaf` here takes
 the calls render/ and the pack build make on `mushaf_data.api.Mushaf` and answers them from the model (span.py,
-choices.py, records.py). It imports nothing of `mushaf_data`; a test checks that. Nothing calls it yet: the default
-engine everywhere is still the old one (stage 2 points render/ at it).
+choices.py, records.py). It imports nothing of `mushaf_data`; a test checks that. It is the default engine since
+2026-12-10, picked by `render/engine.py`.
 
     m = Mushaf()                                   # edition "sughra", no options, farsh "books": the only ones modelled
     m.read(rawi, ref, choice=None, stop=None, marks=False)   # [Word], as Mushaf.read (records.run_records)

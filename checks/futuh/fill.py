@@ -3,7 +3,7 @@
     python3 -m checks.futuh.fill --surah 7 [--show N]
 
 al-Futūḥ's jamʿ labels don't name everyone a row holds ("قالون واندرج من اندرج: بالتوسط",
-"الجميع عدا من سيأتي", unlisted readers). Eisa's rulings (2026-11-29):
+"الجميع عدا من سيأتي", unlisted readers). The rulings (2026-11-29):
   1. a rāwī is in every row one of his wujūh (uṣūl + farsh) reproduces, text and stated features;
   2. a rāwī the box doesn't list goes into the row his wujūh reproduce (none: "fits no row");
   3. "الجميع عدا من سيأتي" leaves out the later rows' readers only for the wajh those rows give.

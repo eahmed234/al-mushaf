@@ -406,7 +406,7 @@ class FarshBooksArafToTawbah(unittest.TestCase):
 
 
 class FarshTextFeatures(unittest.TestCase):
-    """Text plus a feature (Eisa, 2026-12-01): every farsh_text group has letters; a reading they can't show
+    """Text plus a feature (ruled 2026-12-01): every farsh_text group has letters; a reading they can't show
     carries a feature from a closed set on a letter its text has. Each check with its planted twin."""
 
     HAFS = "قِيلَ"  # قِيلَ

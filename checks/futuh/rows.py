@@ -223,7 +223,7 @@ def load_rows(pred=in_passage) -> list[Row]:
             quoted=_quoted_words(r, flags), flags=flags,
             fn=[re.sub(r"-r\d+$", f"-fn{n}", r["id"]) for n in r.get("fn_refs") or []],
         ))
-        for e in PRINT_ERRORS.get(r["id"], []):  # print errors Eisa confirmed
+        for e in PRINT_ERRORS.get(r["id"], []):  # print errors confirmed
             for w in rows[-1].quoted:
                 if w.t == normalize(e["printed"]):
                     w.t = normalize(e["read"])

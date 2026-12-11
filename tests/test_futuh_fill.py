@@ -1,5 +1,5 @@
 """al-Futūḥ's footnote farsh (checks.futuh.footnotes) and the filler of its jamʿ labels
-(checks.futuh.fill), on the examples of Eisa's label rulings (STATUS, Decisions, 2026-11-29). Each
+(checks.futuh.fill), on the examples of the label rulings (STATUS, Decisions, 2026-11-29). Each
 test has a planted error that it must catch. Needs ../mushaf."""
 import copy
 import unittest

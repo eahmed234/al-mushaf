@@ -1569,7 +1569,7 @@ def part_relations(ruwat: list[str], suras: list[int], jobs=None, show: int = 30
     return nbad
 
 
-# --- the three madd keys that change no text (docs/usul-model.md, "Stage 0, part 1") ---------------------------------
+# --- the three madd keys that change no text (docs/history-usul-model.md, "Stage 0, part 1") ---------------------------------
 
 SITE_KEYS = ("madd_arid", "lin_hamz", "madd_lazim_haraka")
 
@@ -1916,7 +1916,7 @@ def part_passage(ruwat: list[str], suras: list[int], jobs=None, show: int = 30) 
     return nbad
 
 
-# --- the model's choices (docs/usul-model.md, "Stage 0, part 3a") ------------------------------------------------------
+# --- the model's choices (docs/history-usul-model.md, "Stage 0, part 3a") ------------------------------------------------------
 
 def _old_stop_label(m, rawi: str, ref: str, stop, choice: dict):
     """(the stop form Mushaf.read takes, or None; the error it raises, or None)."""
@@ -2134,7 +2134,7 @@ def _rawi_choices(args) -> tuple[str, dict]:
 CHOICE_KINDS = ("sura", "page", "ayah", "resolve")
 
 
-# The differences of `--part choices` that have a reason, each counted under its id (docs/usul-model.md, "Stage 0, part
+# The differences of `--part choices` that have a reason, each counted under its id (docs/history-usul-model.md, "Stage 0, part
 # 3a", says for each which engine is at fault and what it changes in a built pack). "site:<key>": a key with one value
 # at a site one engine has alone (the sites part's differences: `--part sites`, SITE_RULES' «after R»); the text is
 # the reason there.
@@ -2157,7 +2157,7 @@ CHOICE_SITE_KEYS = {
     "idgham_kabir_word": "old only: after the ṣilah of the mīm the model wrote",
     "ibdal_sakin": "new only: a hamzah the spine word lacks, which the old detector does not see (it reads Ḥafṣ's text): "
                    "al-Dūrī's farsh word and the hamzah the listed ṣilah rule writes (arjiʾhu) at 7:111:2 and "
-                   "26:36:2; Ḥamzah's farsh word at 35:43:5, its hamzah a combining mark (docs/usul-model.md, «Hamz "
+                   "26:36:2; Ḥamzah's farsh word at 35:43:5, its hamzah a combining mark (docs/history-usul-model.md, «Hamz "
                    "stratum»)",
     "idgham_kabir": "old only: on a yāʾ zāʾidah kept (ya_zaida_listed, 18:24:12); new only: after ibdal_sakin "
                     "(idgham_kabir@2:247:22, al-Sūsī)",
@@ -2177,7 +2177,7 @@ CHOICE_SITE_KEYS = {
                 "letter a rule wrote», 3:119:1), or before a next word whose farsh text begins with a hamzah the "
                 "spine word lacks (57:13:6; the default part's fault:farsh_munfasil); old only, a listed hāʾ whose "
                 "ṣilah the rāwī drops (munfasil:silah_listed)",
-    "badal": "old only: the old detector over-reaches at 6:54:18 and 60:4:14 (docs/usul-model.md, «Hamz stratum»); after "
+    "badal": "old only: the old detector over-reaches at 6:54:18 and 60:4:14 (docs/history-usul-model.md, «Hamz stratum»); after "
              "a hamzah eased by hamzatayn_listed (the same doc: «Left for later», no text change); after al-Sūsī's "
              "idghām kabīr the model wrote (15:59:2, 17:26:1, …: detected by the old on Ḥafṣ's text)",
     "ha_jam_dropped": "new only: the listed hāʾ whose yāʾ the jazm dropped, before a hamzat waṣl: Mushaf._listed_occs "
@@ -2207,9 +2207,9 @@ CHOICE_REASONS = {
                             "of waṣl (wafi 46), and the model joins no sūrah to the next; the way between two "
                             "sūrahs is to be an option (docs/decisions.md, 2026-12-09)",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
-                           "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
+                           "tanwīn's alif; the madd between two hamzahs: docs/history-usul-model.md, «Hamz stratum»)",
     "badal:waw_ya": "badal, new only: a wāw or yāʾ of madd after a hamzah kept, eased, made a letter or moved by naql "
-                    "(wafi 75-76; Eisa 2026-12-09, docs/decisions.md), which the model finds after the switch "
+                    "(wafi 75-76; ruled 2026-12-09, docs/decisions.md), which the model finds after the switch "
                     "(mushaf_model/rules.py `_badal_waw_ya`) and the old detector does not (it reads the alif only); "
                     "the condition: the model's badal site on the word is gone when that detection is planted out "
                     "(`_waw_ya_slots`)",
@@ -2317,7 +2317,7 @@ def part_choices(ruwat: list[str], suras: list[int], jobs=None, show: int = 30, 
     return nbad
 
 
-# --- the model's rule records (docs/usul-model.md, "Stage 0, part 3b") ---------------------------------------------------
+# --- the model's rule records (docs/history-usul-model.md, "Stage 0, part 3b") ---------------------------------------------------
 
 RULE_FIELDS = ("table", "case", "wujuh", "chosen", "text_visible", "at", "feature")
 WORD_FIELDS = ("hafs", "text", "farsh", "stop", "waqf", "tahrir", "source", "wanted")

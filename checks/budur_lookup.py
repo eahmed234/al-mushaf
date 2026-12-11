@@ -1,12 +1,12 @@
 """al-Budūr's sentence for a place: where to read the tiebreaker (STATUS, the plan of 2026-12-01: al-Budūr is only looked up
 where the books and al-Futūḥ's footnotes disagree, or only one of them states a place). No model call in the tool; nothing in
-data/ changes. Eisa, 2026-12-02: a required stage of every batch (`pipeline.batch --after`): the tool finds the sentences, a
-Sonnet reader (pipeline/prompt_budur.md) judges each place, the verdicts are sorted; no reading changes on its strength.
+data/ changes. Ruled 2026-12-02: a required stage of every batch (`pipeline.batch --after`): the tool finds the sentences, a
+model reader (pipeline/prompt_budur.md) judges each place, the verdicts are sorted; no reading changes on its strength.
 
     python3 -m checks.budur_lookup --surah 7 8 9                 # the pilot's differing places and the places only the books state
     python3 -m checks.budur_lookup --places 8:11:6 9:107:1        # these places
     python3 -m checks.budur_lookup --surah 7 8 9 --hits           # the hit rate only
-    python3 -m checks.budur_lookup --surah 7 8 9 --packet         # the Sonnet reader's packet (pipeline/work/budur/7-8-9.md)
+    python3 -m checks.budur_lookup --surah 7 8 9 --packet         # the reader's packet (pipeline/work/budur/7-8-9.md)
     python3 -m checks.budur_lookup --surah 7 8 9 --sort           # its verdicts (pipeline/out/budur_verdicts/7-8-9.json), sorted
 
 For each place: the rubʿ of the Ḥafṣ text it is in, and al-Budūr's pages for that rubʿ (checks.mudgham ties each of the
@@ -139,7 +139,7 @@ def default_places(surahs: list[int]) -> dict[str, list[str]]:
     return {"differ": differ, "books_only": res["books_only"]}
 
 
-# --- the reader's stage (Eisa, 2026-12-02: al-Budūr is a targeted third reading in every batch) ----------------------
+# --- the reader's stage (ruled 2026-12-02: al-Budūr is a targeted third reading in every batch) ----------------------
 
 WORK = Path(__file__).resolve().parents[1] / "pipeline" / "work" / "budur"
 VERDICTS = Path(__file__).resolve().parents[1] / "pipeline" / "out" / "budur_verdicts"
@@ -260,7 +260,7 @@ def check_verdicts(label: str) -> dict:
 
 
 def sort_verdicts(label: str) -> dict:
-    """confirmed (al-Budūr sides with the books: settled without Eisa), to_eisa (it sides with the footnote against the
+    """confirmed (al-Budūr sides with the books: settled without a ruling), to_eisa (it sides with the footnote against the
     books: the three pages), usul (al-Futūḥ differs from the books on uṣūl only: not farsh), to_auditor (it says something
     else, or nothing was found); and no_difference, the places not sent to the reader (every rāwī has the base text)."""
     places = {x["slot"]: x for x in json.loads((WORK / f"{label}.json").read_text(encoding="utf-8"))}
@@ -277,7 +277,7 @@ def sort_verdicts(label: str) -> dict:
         if v["verdict"] == "books":
             out["confirmed"].append(item)
         elif v["verdict"] == "footnote" and x.get("usul_only"):
-            out["usul"].append(item)  # al-Futūḥ differs from the books on uṣūl only: not farsh, not for Eisa
+            out["usul"].append(item)  # al-Futūḥ differs from the books on uṣūl only: not farsh, not for a ruling
         elif v["verdict"] == "footnote":
             out["to_eisa"].append(item)
         else:

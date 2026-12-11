@@ -13,7 +13,7 @@ from . import needs
 @needs.futuh
 class Rows(unittest.TestCase):
     """The sughrā leaves out Idrīs's sakt from al-Mubhij, which al-Futūḥ prints (8 rows); the kubrā
-    edition has it (Eisa 2026-11-26: other ṭuruq go to the kubrā)."""
+    edition has it (ruled 2026-11-26: other ṭuruq go to the kubrā)."""
     KUBRA_ONLY = {("idris", "sakt_al=sakt"), ("idris", "sakt_mafsul=sakt")}
 
     @classmethod

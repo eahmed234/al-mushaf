@@ -374,7 +374,7 @@
     - '022#9 wafi 50: بالسين'
     - '022#9 idah 53: بالسين كقنبل'
     note: 'text of k874 (same word, same readings); ص replaced by س (wafi 50 "بالسين"; Ruways "كقنبل" idah 53) Spelt as the rāwī''s print writes
-      it (Eisa 2026-12-05): a ṣād with a small sīn.'
+      it (ruled 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطِ
     feature:
       name: ishmam
@@ -1275,7 +1275,7 @@
     from:
     - '022#9 wafi 50: بالسين'
     - '022#9 idah 53: بالسين كقنبل'
-    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
@@ -1537,7 +1537,7 @@
     - idris
     from:
     - '022#37 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'text of k064 (same word, same readings); Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).; rasm kept (Eisa,
+    note: 'text of k064 (same word, same readings); Qaṣr: the book says the madd letter after the hamzah is dropped (لَرَءُفٞ).; rasm kept (ruled
       2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: لَرَءُوفٞ
     readers:

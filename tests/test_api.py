@@ -20,7 +20,7 @@ class Reading(unittest.TestCase):
     def test_khallad_sakt_al_waqf(self):
         """wafi 106, budur 25: Khallād stopping on an al- word (ٱلۡأَسۡبَابُ 2:166): naql or sakt with sakt on al- in waṣl,
         naql only without it; the plain taḥqīq is refused, by `read`, `switches` and `count`. With no sakt and no stop form
-        chosen, the stop takes naql by itself (Eisa 2026-12-05). Not on شيء (no al-)."""
+        chosen, the stop takes naql by itself (ruled 2026-12-05). Not on شيء (no al-)."""
         from mushaf_data.waqf import al_part
         default = self.m.read("khallad", "2:166", stop=True)[-1]
         naql = self.m.read("khallad", "2:166", {"sakt_al": "none", "waqf": "naql"}, stop=True)[-1]
@@ -96,7 +96,7 @@ class Reading(unittest.TestCase):
 
     def test_farsh_feature_has_text_and_a_letter(self):
         """Khalaf's ishmām of the ṣād at 1:7:1 (wafi 50): the letters, his uṣūl run on them, and the feature as a
-        rule on the ṣād, the shape Rule.at gives uṣūl marks (Eisa 2026-12-01: text plus a feature)."""
+        rule on the ṣād, the shape Rule.at gives uṣūl marks (ruled 2026-12-01: text plus a feature)."""
         w = next(w for w in self.m.read("khalaf_an_hamzah", "1:7") if w.slot == "1:7:1")
         self.assertEqual((w.text, w.source), ("صِرَٰطَ", "farsh_text"))
         f = next(r for r in w.rules if r.cat == api.FARSH_FEATURE)

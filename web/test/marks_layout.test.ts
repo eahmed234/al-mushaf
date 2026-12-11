@@ -1,4 +1,4 @@
-/** The marks under the words and the colour key (Eisa, 2026-12-04: "the underlines and keys overlap horribly"): no text
+/** The marks under the words and the colour key (feedback, 2026-12-04: "the underlines and keys overlap horribly"): no text
  *  is painted under a word (the colour carries it; the legend and the word card name it, as the prints key their
  *  colours on their own pages), a bar stops short of its word's ends so neighbouring bars stand apart, and the
  *  legend is measured cells that wrap (`legendCells`). `markOverlaps` checks all of it; the whole corpus, default and
@@ -32,10 +32,10 @@ function page(rawi: string, p: number, hash = ""): DrawList {
   const view: PageView = resolve(pack, pageChoice(pack, wholeChoice(c, want)).choice);
   return layoutPage(shaper, view, { style: SLICE_STYLE, geometry: geom, label: catalogueLabeller(c) });
 }
-const EISA = "#r=warsh&p=3&c=badal.tawassut,hamzatayn.ibdal,imala_ya.taqlil,madd_arid.ishba";
+const PAGE3_HASH = "#r=warsh&p=3&c=badal.tawassut,hamzatayn.ibdal,imala_ya.taqlil,madd_arid.ishba";
 
-test("Eisa's Warsh p3 and the sheets' pages: no text under a word, bars apart, the legend's cells apart", { skip: !ok && "no packs" }, () => {
-  for (const [r, p, h] of [["warsh", 3, EISA], ["khalaf_an_hamzah", 3, ""], ["susi", 3, ""], ["ibn_wardan", 235, ""]] as const) {
+test("The Warsh p3 and the sheets' pages: no text under a word, bars apart, the legend's cells apart", { skip: !ok && "no packs" }, () => {
+  for (const [r, p, h] of [["warsh", 3, PAGE3_HASH], ["khalaf_an_hamzah", 3, ""], ["susi", 3, ""], ["ibn_wardan", 235, ""]] as const) {
     const dl = page(r, p, h);
     assert.deepEqual(markOverlaps(shaper, dl), [], `${r} p${p}`);
     const bars = dl.decorations.filter((d) => d.kind === "bar");
@@ -47,7 +47,7 @@ test("Eisa's Warsh p3 and the sheets' pages: no text under a word, bars apart, t
 });
 
 test("broken inputs: a label under a word over its neighbour's, bars end to end, a bar on a letter, legend cells on each other", { skip: !ok && "no packs" }, () => {
-  const dl = page("warsh", 3, EISA);
+  const dl = page("warsh", 3, PAGE3_HASH);
   const bars = dl.decorations.filter((d): d is Extract<Decoration, { kind: "bar" }> => d.kind === "bar");
   const add = (...ds: Decoration[]): DrawList => ({ ...dl, decorations: [...dl.decorations, ...ds] });
   const kinds = (x: DrawList) => new Set(markOverlaps(shaper, x).map((o) => o.kind));
@@ -87,7 +87,7 @@ test("legendCells: long entries wrap, no two cells share space, every cell insid
 });
 
 test("the SVG carries a bar's name as its tooltip, and no text under the words", { skip: !ok && "no packs" }, () => {
-  const dl = page("warsh", 3, EISA);
+  const dl = page("warsh", 3, PAGE3_HASH);
   const svg = toSVG(dl, shaper);
   const named = dl.decorations.filter((d) => d.kind === "bar" && d.name);
   assert.ok(named.length > 0);

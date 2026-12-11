@@ -1,5 +1,5 @@
 """Text helpers and mark constants the model reads a written word with: copies of the old engine's, unchanged in
-behaviour (docs/usul-model.md, "Before the swap, part 2"), so that the run-time model imports nothing of `mushaf_data`.
+behaviour (docs/history-usul-model.md, "Before the swap, part 2"), so that the run-time model imports nothing of `mushaf_data`.
 
 Each says where it was copied from (at 123851c). A test (tests/test_model_text.py) holds each copy to its original
 over the whole spine while the old engine is still here.

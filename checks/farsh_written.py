@@ -6,7 +6,7 @@
    has that mark on that letter in the group's text. Found by عشر 9:36:7 and 12:4:9 (2026-12-04): the sukūn was on
    the shīn.
 2. The rasm (pipeline.farsh_rasm): a group keeps Ḥafṣ's skeleton unless the slot is listed as a rasm difference of
-   the rāwī's muṣḥaf (RASM) or waits on Eisa (OPEN). Eisa's ruling of 2026-12-04 (docs/decisions.md).
+   the rāwī's muṣḥaf (RASM) or needs a ruling (OPEN). The ruling of 2026-12-04 (docs/decisions.md).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def run(out=print) -> int:
     out(f"named letter: {len(marks)} groups lack a mark their reading names")
     for m in marks:
         out(f"  {m['slot']} {m['text']} ({' '.join(m['readers'])}) {m['option']}: {'; '.join(m['misses'])}")
-    out(f"rasm: {len(rasm)} groups change Ḥafṣ's skeleton outside the listed slots; {len(OPEN)} slots wait on Eisa")
+    out(f"rasm: {len(rasm)} groups change Ḥafṣ's skeleton outside the listed slots; {len(OPEN)} slots need a ruling")
     for p in rasm:
         out("  " + p)
     return len(marks) + len(rasm)

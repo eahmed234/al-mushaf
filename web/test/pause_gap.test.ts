@@ -1,4 +1,4 @@
-/** The pause sign in the gap after its word (Eisa, 2026-12-04: "there should be a way to have it be between the words
+/** The pause sign in the gap after its word (feedback, 2026-12-04: "there should be a way to have it be between the words
  *  rather than on the last letter"): its own glyph (`DrawGlyph.mark: "pause"`) at `PAUSE_SIGN.foot`, clear of every
  *  other glyph (`pauseCollisions`), the gap kept at its floor by every fit; DigitalKhatt's fit keeps it in the word.
  *  The whole corpus: node scripts/pause_collisions.ts (and --word for the count before). */

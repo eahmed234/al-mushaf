@@ -1,11 +1,11 @@
-"""One farsh batch, after the Sonnet readers' rows exist (2026-12-02): every mechanical step of the books' route in one
-command, timed, with one report of what needs a reader's or Eisa's judgement.
+"""One farsh batch, after the the readers' rows exist (2026-12-02): every mechanical step of the books' route in one
+command, timed, with one report of what needs a reader's or a maintainer's judgement.
 
     python3 -m pipeline.batch --surah 10 11                 # before the writers: validate, combine, gate, text fill
     python3 -m pipeline.batch --surah 10 11 --after         # after the writers: text check and build, the checks
 
 Pages: the sūrahs' farsh chapters in `pipeline.farsh_class.CHAPTERS` (add the batch's sūrahs there first, as each batch
-did), or `--wafi A-B --idah C-D`. The readers and writers stay Sonnet subagents the session starts (prompts
+did), or `--wafi A-B --idah C-D`. The readers and writers stay model readers and writers (prompts
 `pipeline/prompt_farsh.md`, `pipeline/prompt_farsh_text.md`); this command says exactly which pages lack rows (and stops)
 and which cases need a writer (work/farsh_text/batch_NN.md, one writer call each).
 
@@ -18,21 +18,21 @@ Before the writers (default):
 After the writers (`--after`):
   5. text check  `farsh_text validate` (any problem stops here) and `farsh_text build`
   6. checks      `pipeline.coverage` on the batch pages, `checks.futuh.footnote_pilot` on the batch, then al-Budūr (required,
-                 Eisa 2026-12-02): `checks.budur_lookup` writes a packet of the pilot's differing places and the places only the
-                 books state; a Sonnet reader (pipeline/prompt_budur.md) writes pipeline/out/budur_verdicts/<label>.json; rerun
-                 `--after` to sort them (confirmed / to Eisa / to the auditor); `checks.api` on the batch and on 1-6
-  7. guards     the uṣūl guards (`pipeline.usul_guard`, Eisa 2026-12-02), run after both halves: (1) every word of the frozen
+                 ruled 2026-12-02): `checks.budur_lookup` writes a packet of the pilot's differing places and the places only the
+                 books state; a model reader (pipeline/prompt_budur.md) writes pipeline/out/budur_verdicts/<label>.json; rerun
+                 `--after` to sort them (confirmed / for a ruling / to the reviewer); `checks.api` on the batch and on 1-6
+  7. guards     the uṣūl guards (`pipeline.usul_guard`, ruled 2026-12-02), run after both halves: (1) every word of the frozen
                  sūrahs (`--frozen`, default 1 to the batch's first sūrah less one) for all twenty against the base revision
                  (`--base`, default HEAD), each change with the file that caused it; (2) every changed entry of data/usul; (3, after
                  the writers) the batch's farsh texts against the engine's uṣūl (restates / contradicts / double). The KFGQPC
                  check's small wāw / yāʾ (guard 4) is in `checks.api`'s own line.
-  8. freeze    the uṣūl freeze (`pipeline.usul_freeze`, Eisa 2026-12-02), both halves: the batch refuses to start when a
+  8. freeze    the uṣūl freeze (`pipeline.usul_freeze`, ruled 2026-12-02), both halves: the batch refuses to start when a
                  frozen file (data/usul, the engine, the table builders: `usul_freeze.FROZEN`) differs from `--base`, and
                  stops at the end (exit 3, the report's "uṣūl freeze" section) when guard 1 finds a changed word of the
                  frozen sūrahs, or `checks.usul_debt` an open uṣūl-only row of the batch's sūrahs (after the writers also an
                  unread one, an open guard-3 finding, or an open checks.api row of the batch) that data/usul_problems.yaml does
                  not document. `--thaw "reason"`
-                 is the only way past: for the orchestrator's audited fixes, printed loudly, recorded in the report.
+                 is the only way past: for reviewed fixes, printed loudly, recorded in the report.
 Report: build/batch_SSS.md and .json (stage wall times, counts, the short lists); `--after` adds to the same report.
 """
 from __future__ import annotations
@@ -90,7 +90,7 @@ def before(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> Non
     miss = missing_pages(wafi, idah)
     rep["readers_needed"] = {b: ps for b, ps in miss.items() if ps}
     if rep["readers_needed"]:
-        print("Readers needed first (pipeline/prompt_farsh.md, one Sonnet reader per 7-9 pages):",
+        print("Readers needed first (pipeline/prompt_farsh.md, one reader per 7-9 pages):",
               "; ".join(f"{b} pages {', '.join(map(str, ps))}" for b, ps in rep["readers_needed"].items()))
         return
     with timer("validate"):
@@ -161,10 +161,10 @@ def after(suras: list[int], wafi: list[int], idah: list[int], rep: dict) -> None
 
 
 def budur(suras: list[int], rep: dict) -> None:
-    """al-Budūr as the third reading (Eisa, 2026-12-02; required): the pilot's differing places and the places only the books
-    state, the tool's candidate sentences in a packet for a Sonnet reader (pipeline/prompt_budur.md), its verdicts
-    (pipeline/out/budur_verdicts/<label>.json) checked and sorted: confirmed (settled without Eisa), to Eisa (al-Budūr sides
-    with the footnote against the books: the three pages), to the auditor (something else, or not found). No reading changes
+    """al-Budūr as the third reading (ruled 2026-12-02; required): the pilot's differing places and the places only the books
+    state, the tool's candidate sentences in a packet for a model reader (pipeline/prompt_budur.md), its verdicts
+    (pipeline/out/budur_verdicts/<label>.json) checked and sorted: confirmed (settled without a ruling), for a ruling (al-Budūr sides
+    with the footnote against the books: the three pages), to the reviewer (something else, or not found). No reading changes
     on its strength."""
     from checks import budur_lookup as bl
     label = gate.label(suras)
@@ -175,7 +175,7 @@ def budur(suras: list[int], rep: dict) -> None:
     if c.get("missing") or c.get("missing_places") or c.get("bad"):
         rep["budur_needed"] = {"packet": str(bl.WORK / f"{label}.md"), "places": c["places"],
                                "verdicts": str(bl.VERDICTS / f"{label}.json"), "check": c}
-        print(f"A Sonnet reader is needed for al-Budūr's verdicts: {c['places']} places in {bl.WORK / f'{label}.md'} "
+        print(f"A model reader is needed for al-Budūr's verdicts: {c['places']} places in {bl.WORK / f'{label}.md'} "
               f"(prompt pipeline/prompt_budur.md) → {bl.VERDICTS / f'{label}.json'}; then rerun --after")
         return
     rep.pop("budur_needed", None)
@@ -262,13 +262,13 @@ def report(rep: dict) -> str:
         L += ["## al-Budūr: a reader is needed", "", "```", json.dumps(rep["budur_needed"], ensure_ascii=False, indent=1), "```", ""]
     if "budur" in rep:
         b = rep["budur"]
-        L += [f"## al-Budūr's verdicts: confirmed {len(b['confirmed'])}, to Eisa {len(b['to_eisa'])}, uṣūl {len(b['usul'])}, "
-              f"to the auditor {len(b['to_auditor'])}, no difference {len(b['no_difference'])}", ""]
+        L += [f"## al-Budūr's verdicts: confirmed {len(b['confirmed'])}, for a ruling {len(b['to_eisa'])}, uṣūl {len(b['usul'])}, "
+              f"to the reviewer {len(b['to_auditor'])}, no difference {len(b['no_difference'])}", ""]
         L += ["### no difference at this place (not sent to the reader)", "", ", ".join(f"{x['slot']} {x['hafs']}" for x in b["no_difference"]), ""]
-        for k, title in (("to_eisa", "al-Budūr sides with the footnote against the books (to Eisa: the three pages)"),
+        for k, title in (("to_eisa", "al-Budūr sides with the footnote against the books (for a ruling: the three pages)"),
                          ("usul", "al-Futūḥ differs from the books on uṣūl only (not farsh)"),
-                         ("to_auditor", "al-Budūr says something else, or nothing found (to the auditor)"),
-                         ("confirmed", "confirmed by al-Budūr (settled without Eisa)")):
+                         ("to_auditor", "al-Budūr says something else, or nothing found (to the reviewer)"),
+                         ("confirmed", "confirmed by al-Budūr (settled without a ruling)")):
             L += [f"### {title}", ""]
             L += [f"- **{x['slot']}** {x['hafs']} ({x['kind']}, {x['verdict']}): {x['budur'] or 'no sentence'}; books {', '.join(x['books'])}"
                   + (f"; al-Futūḥ {', '.join(x['footnote'])}" if x["footnote"] else "") + (f" — {x['note']}" if x["note"] else "")
@@ -301,7 +301,7 @@ def main():
     ap.add_argument("--base", default="HEAD", help="the git revision the frozen sūrahs and data/usul are compared with")
     ap.add_argument("--no-guards", action="store_true", help="skip guards 1-3 (a quick rerun while fixing rows; the frozen files "
                     "and checks.usul_debt still run, and the run is marked incomplete)")
-    ap.add_argument("--thaw", default=None, metavar="REASON", help="let the run past the uṣūl freeze (the orchestrator's audited "
+    ap.add_argument("--thaw", default=None, metavar="REASON", help="let the run past the uṣūl freeze (a reviewed "
                     "fixes only): printed loudly and recorded in the report")
     a = ap.parse_args()
     from . import usul_freeze as uf

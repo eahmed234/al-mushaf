@@ -1,4 +1,4 @@
-"""Uṣūl guards for every farsh batch (Eisa, 2026-12-02: the uṣūl must stay consistent while furūsh are added).
+"""Uṣūl guards for every farsh batch (ruled 2026-12-02: the uṣūl must stay consistent while furūsh are added).
 
     python3 -m pipeline.usul_guard frozen --surah 1-9 [--base HEAD]     # guard 1: every word of the frozen sūrahs, base vs now
     python3 -m pipeline.usul_guard usul [--base HEAD]                   # guard 2: changed entries of data/usul

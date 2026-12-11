@@ -1,4 +1,4 @@
-/** The whole reading (docs/usul-model.md, "Stage 3"): a catalogue with `relations` is judged by its rows on the whole
+/** The whole reading (docs/history-usul-model.md, "Stage 3"): a catalogue with `relations` is judged by its rows on the whole
  *  choice (src/options.ts `readingConflicts`, the port of mushaf_model/relations.py `check`, scope "reading"), and its
  *  rows on the stop by their `binds`; a catalogue without the field (pack/v5 as the old engine builds it) by `binds`
  *  alone, as before. Small catalogues made here for each rule, with the broken input each catches; then the validity

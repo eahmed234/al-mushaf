@@ -457,7 +457,7 @@
     from:
     - '005#17 wafi 50: بالسين'
     - '005#17 idah 53: بالسين كقنبل'
-    note: 'Sīn for the ṣād. Spelt as the rāwī''s print writes it (Eisa 2026-12-05): a ṣād with a small sīn.'
+    note: 'Sīn for the ṣād. Spelt as the rāwī''s print writes it (ruled 2026-12-05): a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
       name: ishmam
@@ -1368,7 +1368,7 @@
     - '005#39 wafi 253: بالجمع بإثبات ألف بعد اللام وكسر التاء'
     - '005#39 idah 241: بألف بعد اللام مع كسر التاء على الجمع'
     note: 'round 2 (2026-12-02): written from the page''s reading and the same word''s texts (KFGQPC''s spelling for the hamz of النبيء); rasm
-      kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: رِسَالَتَهُۥۚ
     readers:
     - bazzi
@@ -1565,7 +1565,7 @@
     from:
     - '005#43 wafi 253: بتخفيف القاف'
     - '005#43 wafi 253: بإثبات ألف بعد العين'
-    note: Qāf without shaddah.; Alif after the ʿayn. Spelt with a dagger alif, as his print's margin (Ibn ʿĀmir print p122; Eisa 2026-12-05).
+    note: Qāf without shaddah.; Alif after the ʿayn. Spelt with a dagger alif, as his print's margin (Ibn ʿĀmir print p122; ruled 2026-12-05).
   - text: عَقَدتُّمُ
     readers:
     - shuba
@@ -2050,7 +2050,7 @@
     from:
     - '005#56 idah 225: بألف بعد الطاء وهمزة مكسورة بينهما وبين الراء'
     note: 'Alif and kasrah-hamzah between the ṭāʾ and the rāʾ (الطائر). maddah fixed 2026-12-02 (full coverage of 1-9): muttaṣil marked as the
-      spine marks it / no madd lāzim without the shaddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      spine marks it / no madd lāzim without the shaddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 5:110:37:
   hafs: طَيۡرَۢا
   case: k387
@@ -2088,7 +2088,7 @@
     - '005#57 wafi 235: طائرا بألف وهمزة مكسورة بين الطاء والراء'
     - '005#57 idah 225: بألف بعد الطاء وهمزة مكسورة بينها وبين الراء'
     note: 'as Nāfiʿ''s text at 3:49:21 (wafi 235 ''في الموضعين''; KFGQPC Warsh and Qālūn 5:112 read طائرا) maddah fixed 2026-12-02 (full coverage
-      of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton
+      of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton
       as the print writes it'
 5:110:62:
   hafs: سِحۡرٞ
@@ -2124,7 +2124,7 @@
     - idris
     from:
     - '005#58 wafi 254: ساحر بفتح السين وألف بعدها وكسر الحاء'
-    note: 'rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
 5:112:8:
   hafs: يَسۡتَطِيعُ
   case: k389

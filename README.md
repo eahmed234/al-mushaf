@@ -7,10 +7,9 @@ browser. Built by Eisa and Yusuf, with Claude.
 Three things live here:
 
 - **Data** (`data/`): what each rāwī reads, taken from the qirāʾāt books, every row with its page.
-- **An engine** (`mushaf_model/`, the uṣūl model, since 2026-12-10): `Mushaf.read(rawi, passage, choice)` gives
-  the text of that reading, word by word, with the rules that made it. The old engine (`mushaf_data/`, frozen) has
-  the same call signature and stays selectable (`--engine old`) until it is retired
-  ([docs/usul-model.md](docs/usul-model.md), stage 5).
+- **An engine** (`mushaf_model/`, the uṣūl model): `Mushaf.read(rawi, passage, choice)` gives the text of that
+  reading, word by word, with the rules that made it ([docs/usul-model.md](docs/usul-model.md)). The old engine
+  (`mushaf_data/`, frozen) has the same call signature and stays selectable (`--engine old`) until it is retired.
 - **A renderer** (`render/`, `web/`): the reading laid out on the 15-line Madinah page with
   HarfBuzz and the DigitalKhatt font, with an options panel.
 
@@ -40,15 +39,19 @@ python3 tools/build_spine.py        # the Ḥafṣ word spine → sources/spine/
 ```
 
 ```bash
-python3 -m mushaf_data.api warsh 1:1-3
+.venv/bin/python -c "
+from render import engine
+m = engine.Mushaf()                       # the model; MUSHAF_ENGINE=old reads the old engine
+for w in m.read('warsh', '1:1-3'): print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
+"
 ```
 
-The last command prints Warsh's reading of 1:1-3, one word a line, with the choices it took. From
-Python:
+The last command prints Warsh's reading of 1:1-3, one word a line, with the rules that applied and the wajh each
+took. From Python:
 
 ```python
-from mushaf_data.api import Mushaf
-m = Mushaf()
+from render import engine
+m = engine.Mushaf()
 m.read("warsh", "2:1-5")      # the words, each with its text and rules
 m.choices("warsh", "2:1-5")   # the options this passage has
 ```
@@ -70,7 +73,7 @@ new data or to read a page a row cites: `python3 tools/book.py wafi 74`.
 ## Map of the repo
 
 ```
-books → pipeline/ → data/ → mushaf_data/ → render/ → web/
+books → pipeline/ → data/ → mushaf_model/ → render/ → web/
                               ▲
                      checks/, tests/
 ```
@@ -79,7 +82,7 @@ books → pipeline/ → data/ → mushaf_data/ → render/ → web/
 | --- | --- | --- |
 | `data/` | the facts: uṣūl tables, farsh, taḥrīr constraints, verse counts, page layout | [docs/data.md](docs/data.md) |
 | `mushaf_model/` | the engine: the uṣūl model and its facade `api.py` | [docs/usul-model.md](docs/usul-model.md), [docs/api.md](docs/api.md) |
-| `mushaf_data/` | the old engine (frozen; `--engine old`) and the shared loaders (spine, paths, cache) | [docs/api.md](docs/api.md) |
+| `mushaf_data/` | the old engine (frozen; `--engine old`), and what the build still takes from it (spine, paths, cache) | [docs/api.md](docs/api.md) |
 | `render/`, `web/` | page views, reading packs, the TypeScript client and demo | [docs/render.md](docs/render.md) |
 | `mobile/` | the app's Capacitor shell around the web app build (Android; iOS on branch `ios-shell`) | [mobile/README.md](mobile/README.md) |
 | `pipeline/` | how book pages become `data/`: prompts, validators, builders, the farsh batch | [docs/extraction.md](docs/extraction.md) |
@@ -100,8 +103,8 @@ How these fit together, and what the web render does and does not depend on:
 - **The books are the record; everything else is a test.** al-Wāfī and al-Īḍāḥ give the uṣūl and
   farsh. KFGQPC's texts and *al-Futūḥ al-Bāhira* are what the engine is checked against.
 - **Uṣūl are frozen** while farsh is being extracted: the old engine and the uṣūl data change only in
-  an audited thaw ([docs/extraction.md](docs/extraction.md)); the model's code (`mushaf_model/`) is not frozen.
-- **Decisions are Eisa's**, for Eisa and Yusuf. They are listed by topic in
+  a reviewed thaw ([docs/extraction.md](docs/extraction.md)); the model's code (`mushaf_model/`) is not frozen.
+- **Decisions on readings are recorded**, with their pages and dates, by topic in
   [docs/decisions.md](docs/decisions.md).
 
 ## Contributing

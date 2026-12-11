@@ -1,11 +1,11 @@
-"""The rasm is kept (Eisa, 2026-12-04): a farsh text changes the letters of Ḥafṣ's word only where the rāwī's muṣḥaf does.
+"""The rasm is kept (ruled 2026-12-04): a farsh text changes the letters of Ḥafṣ's word only where the rāwī's muṣḥaf does.
 
 A reading that changes only a vowel, a madd or a hamzah is written on Ḥafṣ's skeleton with the small marks the prints
 use: a dagger alif on a dotless yāʾ (مُوَلَّىٰهَا 2:148, Ibn ʿĀmir's print p. 23), a dagger alif for an added alif
 (سَٰحِرٞ, دَٰرَسۡتَ), a small yāʾ (أَفۡـِٔـۧدَةٗ), a small zero on a letter not read in waṣl (يَتَسَنَّه۠), the hamzah on
 the rasm's own seat or on the line (رَؤُفٞ, هُزۡؤٗا, جَبۡرَءِيلَ), and the round zero on a letter of the rasm the
-reading never reads (U+0652, KFGQPC's code point for it; Eisa 2026-12-05, 9:19, 10:16). A full letter that is not in
-Ḥafṣ's skeleton is allowed only where the rāwī's muṣḥaf has it (`RASM`, with the print or page that shows it) or while Eisa decides
+reading never reads (U+0652, KFGQPC's code point for it; ruled 2026-12-05, 9:19, 10:16). A full letter that is not in
+Ḥafṣ's skeleton is allowed only where the rāwī's muṣḥaf has it (`RASM`, with the print or page that shows it) or while a ruling is pending
 (`OPEN`).
 
 `skeleton` is the rasm as compared here: the letters only (no marks, no small letters, no tatweel), the hamzah's seats
@@ -47,7 +47,7 @@ RASM = {
     **{s: "Hishām's إبراهام with no yāʾ (wafi 210; Ibn ʿĀmir's print p. 98)" for s in
        ("4:125:12", "4:125:16", "4:163:13", "6:161:11", "9:114:4", "9:114:20", "14:35:3", "16:120:2",
         "16:123:7")},
-    # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two; Eisa 2026-12-05)
+    # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two; ruled 2026-12-05)
     "7:161:18": "Abū ʿAmr's خطاياكم with one tooth (wafi 276; Abū ʿAmr's print p. 171)",
     # sūrahs 56-114 (2026-12-06)
     "61:14:5": "أنصارا with the tanwīn's alif (wafi 370, idah 375; KFGQPC Qālūn, Warsh, Bazzī, Qunbul, Dūrī, Sūsī)",
@@ -82,18 +82,18 @@ RASM = {
     "21:30:1": "Ibn Kathīr's ألم without the wāw (wafi 322; Ibn Kathīr's print p. 324; KFGQPC Bazzī, Qunbul)",
 }
 
-# Slots waiting on Eisa: the text stays as written until he rules (STATUS, Waits on Eisa). Slot → question.
+# Slots needing a ruling: the text stays as written until it is ruled (STATUS, Needs a ruling). Slot → question.
 OPEN: dict[str, str] = {
     # sūrahs 18-33 (2026-12-06)
     "19:19:6": "ليهب (wafi 317, idah 306) on the rasm لأهب: Warsh's and Abū ʿAmr's prints p. 306 keep لِأَهَبَ (the hamzah"
                " coloured), KFGQPC Warsh لِاَهَبَ, Dūrī and Sūsī لِاَ۬هَبَ; how to write the yāʾ?",
 }
-# Settled 2026-12-05 (Eisa: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
+# Settled 2026-12-05 (ruled: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
 # and Ruways' سراط (22 slots) a ṣād with a small sīn (U+06DC, as KFGQPC's Qunbul; Ibn Kathīr and Yaʿqūb prints p1);
 # Ibn Dhakwān's 5:89:10 a dagger alif (Ibn ʿĀmir print p122, margin); Qunbul's 10:16:8 the alif kept with the
 # never-read mark (U+0652, KFGQPC's own for a letter not read: 27:21:5; Ibn Kathīr print p210); 8:42:29 the small yāʾ
 # (KFGQPC Qālūn's encoding; the prints p182). These keep Ḥafṣ's skeleton and left OPEN; 7:161:18 went to RASM.
-# Settled 2026-12-05 (Eisa, "the rasm's marks": a wajh on the ʿUthmānī rasm, a letter never read with the round zero, an
+# Settled 2026-12-05 (ruled, "the rasm's marks": a wajh on the ʿUthmānī rasm, a letter never read with the round zero, an
 # alif the rasm lacks a dagger alif): Ibn Wardān's 9:19:2 سقاة and 9:19:4 عمرة (idah 269, budur 134; the khulf's order
 # as the data has it) on Ḥafṣ's letters, the yāʾ and the alif after the mīm with the round zero. The round zero is
 # U+0652 in this repo's text, as in KFGQPC's (the wāw of 2:5:1, the alif of 27:21:5: 3,988 letters of Ḥafṣ's text;

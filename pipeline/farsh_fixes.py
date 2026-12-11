@@ -93,7 +93,7 @@ FORMS = {("idah", 191, "يرجع"): re.compile("^[وف]?[تي]ُرۡجَعُ"),
          # wafi 206: every muḍāriʿ of ينزل with ḍamm on its first letter, the passive too: in al-Tawbah also the passive تُنَزَّلَ
          # (9:64); keyed by sūrah, as above. Āl ʿImrān and al-Nisāʾ too (full-coverage pass, 2026-12-02): the page names
          # 3:93 and 4:153, the tāʾ forms the row's word missed;
-         # their entries were spliced into data/farsh_books 003 / 004 alone (a rebuild of 1-6 brings the changes STATUS lists for Eisa)
+         # their entries were spliced into data/farsh_books 003 / 004 alone (a rebuild of 1-6 brings the changes STATUS lists for review)
          **{("wafi", 206, "ينزل", s): re.compile("^(?:[\u0648\u0641]\u064e)?[\u064a\u062a\u0646]\u064f\u0646\u064e\u0632\u0651[\u064e\u0650]\u0644")
             for s in (3, 4, 9)},
          # wafi 342-343: the word ٱلَّٰٓـِٔي in the four places the page lists (33:4, 58:2, 65:4 twice); its key
@@ -459,7 +459,7 @@ PINS = {("wafi", 211, ("م", "يقولون")): ["2:140:2"],
         }
 
 # A remark written above a place's entry in data/farsh_books/SSS.yaml: first slot of the place → lines.
-NOTES = {"4:34:21": ["Yaʿqūb's and Khalaf's ruwāt read rafʿ (Eisa 2026-12-05: budur 79; their prints' p84); idah 232 fn 3's",
+NOTES = {"4:34:21": ["Yaʿqūb's and Khalaf's ruwāt read rafʿ (ruled 2026-12-05: budur 79; their prints' p84); idah 232 fn 3's",
                      "row for them was taken out of pipeline/out/farsh/idah/p232.json"]}
 
 # EXTRA: farsh an uṣūl chapter states and the farsh chapters don't repeat (65 rows). They are whole rows like a reader's,

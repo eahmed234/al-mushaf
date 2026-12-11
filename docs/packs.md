@@ -43,7 +43,7 @@ The index (`PackIndex` in `web/src/pack.ts`):
   holds (every page between them is in it). `file` is relative to the index's folder.
 - `options`: one catalogue per rāwī: the keys a reader can switch, their wujūh and labels, and the taḥrīr constraints
   over the whole muṣḥaf ([render.md §4](render.md#4-reading-packs-and-the-options-catalogue)). A catalogue built from
-  the model (the default build since stage 4, 2026-12-10) also holds `relations`, the rows of the whole reading (docs/usul-model.md, "Stage 3"); a client that knows
+  the model (the default build since 2026-12-10) also holds `relations`, the rows of the whole reading (docs/usul-model.md §5.5); a client that knows
   the field judges a choice by it, one that does not keeps reading `binds`.
 - `sha256` and `bytes` are those of the file exactly as served.
 
@@ -106,7 +106,7 @@ form `"{rawi}/pAAA-BBB"`, and every field the resolver or the renderer reads in 
 of pages in a bundle and the bundle names (take them from the index), new ruwāt, new keys and wujūh, and new fields
 that an older client can ignore.
 
-The catalogue's `relations` (stage 3, built from the model) is such a field. `binds` keep their meaning beside it, so
+The catalogue's `relations` (built from the model since 2026-12-10) is such a field. `binds` keep their meaning beside it, so
 an app built before the field reads a model build as it reads an old one: it refuses what some built page refuses,
 which allows the selections the whole reading refuses through a row whose keys never meet on a page (12 of Warsh's
 93,312 selections of the keys the rows name, row `warsh_alan_lin_10_91_1`). A client that knows the field refuses
@@ -116,7 +116,7 @@ those too.
 it; an app built for 5 keeps reading `pack/v5/` for as long as the site publishes it. If `pack/v5/index.json` answers
 404, schema 5 has been retired: keep using what is stored and ask the reader to update the app.
 
-An old schema stays published, frozen (Eisa, 2026-12-07; decisions.md): the last build of `pack/v5/` is kept as it
+An old schema stays published, frozen (decided 2026-12-07; decisions.md): the last build of `pack/v5/` is kept as it
 is, so an app built for 5 keeps working and gets no further corrections. Where that last build lives once the packs
 are built in the new schema is to be made at the first bump (`build/` is not kept; a deploy publishes only
 `web/public/`).

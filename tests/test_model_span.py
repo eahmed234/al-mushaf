@@ -1,4 +1,4 @@
-"""The passage without the old engine (docs/usul-model.md, "Stage 0, part 2"): mushaf_model/span.py, the rāwī's slots for a
+"""The passage without the old engine (docs/history-usul-model.md, "Stage 0, part 2"): mushaf_model/span.py, the rāwī's slots for a
 span (his added and empty slots), the context word, the stop and the stop word, and the farsh text he reads at each
 farsh word (his khulf, the `farsh:` keys and their values in order), with the words the rules run on. The whole proof
 is `python3 tools/model_parity.py --part passage` (every rāwī: each sūrah, each page as the render reads it, each āyah,

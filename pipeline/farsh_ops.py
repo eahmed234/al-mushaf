@@ -2,7 +2,7 @@
 
     python3 -m pipeline.farsh_ops measure      # every written case of pipeline/out/farsh_text against the rules
 
-A rule is trusted (TRUSTED) only when, over every written case (sūrahs 1-9: 681 cases, written by Sonnet writers or
+A rule is trusted (TRUSTED) only when, over every written case (sūrahs 1-9: 681 cases, written by model writers or
 by hand and checked against KFGQPC), it gives the written text every time it applies. `pipeline.farsh_text fill` uses a
 trusted rule only where every option of a case is the Ḥafṣ word or one trusted rule, the options are a clean partition
 of the twenty (no khulf) and no reading needs a feature.

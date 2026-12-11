@@ -9,7 +9,7 @@
  *   `width` (pages 1-2, short last lines) gets that fraction of the line and is centred. A fit may scale its line
  *   horizontally (`xScale`): glyphs then carry `sx`.
  * - Āyah ends are drawn from the item's `text` (U+06DD and the number), shaped as one run.
- * - A word's pause sign (`pause`) is drawn in the gap after the word, not on its last letter (Eisa, 2026-12-04: "The
+ * - A word's pause sign (`pause`) is drawn in the gap after the word, not on its last letter (feedback, 2026-12-04: "The
  *   waqf signs are colliding a lot … there should be a way to have it be between the words"): its own glyph at the
  *   font's size, its foot `PAUSE_SIGN.foot` units up (about the alif's top: where the font and the print raise it),
  *   centred in the gap, `clear` units from any ink at its height on either side; the gap gets a floor that makes that
@@ -30,7 +30,7 @@
  * - `empty` items draw nothing and take no space.
  * - Marks: a glyph whose cluster lies in a mark's `cp` range takes the rule's colour, for rules with
  *   `differs: true` only. The word's `bars` (rules that differ but placed no letter) are bars under it. No text is
- *   written under a word (Eisa, 2026-12-04: "the underlines and keys overlap horribly"; the prints key their colours
+ *   written under a word (feedback, 2026-12-04: "the underlines and keys overlap horribly"; the prints key their colours
  *   on their own pages, after 604): the colour carries the rule, the legend and the word card name it (the bar's
  *   `name`, from the published catalogue via `LayoutOptions.label`, src/labels.ts, is a tooltip only; no key or wajh
  *   id is ever drawn). A bar stops `style.bar.inset` px short of each end of its word, so neighbouring words' bars
@@ -399,7 +399,7 @@ const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
  *  rather than the sign moving off its letter: a tatweel in the join between them (joined letters), else `step` units
  *  of space, repeated up to `tries` times. A pause sign stands left of them, its foot level with the highest sīn's and
  *  `pauseClear` units from any glyph at that height, past the word's end if need be.
- *  (Thaw of 2026-12-04: the sign had been drawn on the line; Eisa: "too cluttered, more spacing".) */
+ *  (Thaw of 2026-12-04: the sign had been drawn on the line; feedback: "too cluttered, more spacing".) */
 export const SAKT = { gap: 45, scale: 0.7, clear: 90, pauseClear: 120, step: 40, tries: 24 } as const;
 const SMALL_SIN = 0x06dc;
 
@@ -407,7 +407,7 @@ const SMALL_SIN = 0x06dc;
  *  letter's marks by combining class (U+0670 35 before U+06EC 230), so both orders reach the font as one; the font
  *  turns the small alif after a letter that joins nothing into its spacing glyph (raised, about 150-450 units up) and
  *  anchors the dot on that glyph at about 249 units, over its ink: a dot at mid height and no small alif to be seen
- *  (Eisa, 2026-12-10: Qālūn p493 43:58:2). `pieces` draws them as the prints do (Qālūn pp. 132, 493):
+ *  (ruled 2026-12-10: Qālūn p493 43:58:2). `pieces` draws them as the prints do (Qālūn pp. 132, 493):
  *  - on an alif (43:58:2; 7:123:3, 20:71:2, 26:49:2): the dot over the alif, the small alif after it as the font
  *    draws it. The letter is shaped as alif, its other marks, U+06EC, CGJ, U+0670: the combining grapheme joiner
  *    stops the sort, so the font anchors the dot on the alif (its own anchor); the joiner's glyph is not drawn.

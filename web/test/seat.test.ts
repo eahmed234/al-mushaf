@@ -1,4 +1,4 @@
-/** The small alif (U+0670) with the tas-hīl dot (U+06EC) on one letter (layout.ts SEAT; Eisa, 2026-12-10, Qālūn p493
+/** The small alif (U+0670) with the tas-hīl dot (U+06EC) on one letter (layout.ts SEAT; ruled 2026-12-10, Qālūn p493
  *  43:58:2): HarfBuzz sorts the two marks into one order and the font anchors the dot on the small alif's glyph at mid
  *  height, over its ink. `pieces` draws them as the prints do (build/tashil_alif/): on an alif the dot over the alif
  *  and the small alif after it; on another letter the small alif on the line with the dot over it. The words are read

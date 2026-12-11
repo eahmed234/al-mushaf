@@ -381,7 +381,7 @@ def find_badal(ctx: Ctx) -> list[Site]:
     (`second_changed`: يَالِهَةٗ). Not an alif the hamz stratum made of a second hamzah (`from_hamzah`): that alif is
     the hamzah itself.
 
-    The wāw and the yāʾ (`_badal_waw_ya`; Eisa 2026-12-09, docs/decisions.md): where the word has no alif site."""
+    The wāw and the yāʾ (`_badal_waw_ya`; ruled 2026-12-09, docs/decisions.md): where the word has no alif site."""
     w = ctx.word
     alif = [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or "naql_madd" in w[j].tags
             or (w[j].small == "alif" and j and "seat" in w[j - 1].tags and not w[j - 1].vowel) or
@@ -487,7 +487,7 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
     return []
 
 
-# --- the three madd keys that change no text (docs/usul-model.md, "Stage 0, part 1") ---------------------------------
+# --- the three madd keys that change no text (docs/history-usul-model.md, "Stage 0, part 1") ---------------------------------
 # Found on the word as given (the base word or the rāwī's variant), before any rule has changed it: they run first in
 # stratum a, as the old engine finds them on the text before the uṣūl. No value is drawn (`act_none`).
 

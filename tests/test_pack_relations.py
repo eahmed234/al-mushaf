@@ -1,4 +1,4 @@
-"""Stage 3 (docs/usul-model.md, "Stage 3"): the packs built from the model take their validity from the relation
+"""Stage 3 (docs/history-usul-model.md, "Stage 3"): the packs built from the model take their validity from the relation
 (render/validity.py), not from mushaf_data.constraints. Here, on a few pages read by the model's facade: the page's
 `as_base` and constraint rows equal the old rows (render.pack PageReader._old_rows, mushaf_data.constraints) row for
 row; the pack's rows agree with the relation in span scope on every combination (render.pack `_relation_proof`); the

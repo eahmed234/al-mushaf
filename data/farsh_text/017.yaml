@@ -87,8 +87,8 @@
     - duri_kisai
     from:
     - '017#2 wafi 307: بالنون وفتح الهمزة'
-    note: 'batch 5 (orchestrating session): spelt as KFGQPC''s Shuʿbah prints 17:7 (لِيَسُوٓأَ), one of this group''s readers; al-Kisāʾī''s the
-      same with the nūn (wafi 307 «بالنون وفتح الهمزة»)'
+    note: 'batch 5 (reviewed): spelt as KFGQPC''s Shuʿbah prints 17:7 (لِيَسُوٓأَ), one of this group''s readers; al-Kisāʾī''s the same with the
+      nūn (wafi 307 «بالنون وفتح الهمزة»)'
   - text: لِيَسُوٓأَ
     readers:
     - hisham
@@ -100,8 +100,8 @@
     - idris
     from:
     - '017#2 wafi 307: بالياء وفتح الهمزة'
-    note: 'batch 5 (orchestrating session): KFGQPC''s Shuʿbah prints 17:7 لِيَسُوٓأَ (wafi 307 «بالياء وفتح الهمزة»); the writer''s text had kept
-      the rasm''s wāw-alif, flagged wanted'
+    note: 'batch 5 (reviewed): KFGQPC''s Shuʿbah prints 17:7 لِيَسُوٓأَ (wafi 307 «بالياء وفتح الهمزة»); the writer''s text had kept the rasm''s
+      wāw-alif, flagged wanted'
   - text: لِيَسُـُٔواْ
     readers:
     - qalun
@@ -1784,8 +1784,8 @@
     - rawh
     from:
     - '017#41 wafi 207: بتخفيف الزاي'
-    note: 'batch 5 (orchestrating session): written as k325 (تُنزِلَ 4:153, the same word, wafi 206-207''s takhfīf from أنزل: the nūn sākin, hidden
-      before the zāy); the writer had kept the nūn''s fatḥah and flagged wanted'
+    note: 'batch 5 (reviewed): written as k325 (تُنزِلَ 4:153, the same word, wafi 206-207''s takhfīf from أنزل: the nūn sākin, hidden before
+      the zāy); the writer had kept the nūn''s fatḥah and flagged wanted'
   - text: تُنَزِّلَ
     readers:
     - qalun

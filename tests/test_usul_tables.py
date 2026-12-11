@@ -43,7 +43,7 @@ class Tables(unittest.TestCase):
 
 
 class Editions(unittest.TestCase):
-    """Options (ahl al-adāʾ views, off by default) and the kubrā (other ṭuruq), Eisa 2026-11-26."""
+    """Options (ahl al-adāʾ views, off by default) and the kubrā (other ṭuruq), ruled 2026-11-26."""
 
     def test_sughra_leaves_out_the_kubra(self):
         self.assertEqual(set(usul_tables.profiles()["idris"]["sakt_al"]["wujuh"]), {"none"})

@@ -1,5 +1,5 @@
 /**
- * The round zero (Eisa, 2026-12-05, "The rasm's marks" in docs/decisions.md): a letter written and never read carries
+ * The round zero (ruled 2026-12-05, "The rasm's marks" in docs/decisions.md): a letter written and never read carries
  * the round zero. The data writes it U+0652 (KFGQPC's code point); hb-madina draws U+0652 as its sukūn and has the round
  * zero at U+06DF, so MADINA.map carries 0652 → 06DF. `zeroFaults` is the check: every U+0652 of a word must shape to
  * the font's round zero and none to its sukūn. Its broken input is MADINA with that map entry taken out.

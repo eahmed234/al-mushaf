@@ -77,7 +77,7 @@ def rows_in(upto: int, start: int = 1) -> list[dict]:
 
 
 # "الجميع عدا من سيأتي" still covers a rawi named in a following row for his *other* wajh
-# (Eisa, 2026-11-24: at 2:3 row 1 includes Qalun's iskan, though row 2 names him for silah).
+# (ruled 2026-11-24: at 2:3 row 1 includes Qalun's iskan, though row 2 names him for silah).
 # Filled by `khulf_convention` from a first pass of the profiles: row id -> rawis to add.
 EXTRA_READERS: dict[str, set[str]] = {}
 
@@ -113,7 +113,7 @@ def khulf_convention(prof, upto: int, start: int = 1) -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     for k, r in enumerate(rows):
         if "الجميع عدا" not in r["label"]:
-            continue  # "الجميع عدا من سيأتي", and "الجميع عدا أصحاب X" (Eisa: 2:18 includes Qalun)
+            continue  # "الجميع عدا من سيأتي", and "الجميع عدا أصحاب X" (ruled: 2:18 includes Qalun)
         ok1 = matches[r["id"]]
         if not ok1:
             continue

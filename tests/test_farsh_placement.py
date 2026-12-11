@@ -201,7 +201,7 @@ if __name__ == "__main__":
 
 @needs.books
 class BudurStage(unittest.TestCase):
-    """The al-Budūr stage (Eisa, 2026-12-02): the tool finds the three settled places' sentences, and the verdict check rejects
+    """The al-Budūr stage (ruled 2026-12-02): the tool finds the three settled places' sentences, and the verdict check rejects
     a verdict that quotes the book or gives no span, each with its planted twin."""
 
     def test_settled_places_found(self):

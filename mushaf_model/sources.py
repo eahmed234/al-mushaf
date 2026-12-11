@@ -1,4 +1,4 @@
-"""The source files the model reads, read here without the old engine (docs/usul-model.md, "Before the swap, part 2").
+"""The source files the model reads, read here without the old engine (docs/history-usul-model.md, "Before the swap, part 2").
 The files do not move and are not edited; each loader says which old loader it copies (at 123851c), and
 tests/test_model_text.py holds each to it while the old engine is still here.
 

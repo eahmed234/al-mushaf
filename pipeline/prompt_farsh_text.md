@@ -7,7 +7,7 @@ Write **the word as each option's readers read it**, grouped by text, for all tw
 
 Use only the options and quotes given. Add nothing you know about the qirāʾāt.
 
-**Every group has letters; `text` is never `null`** (Eisa, 2026-12-01: an app draws every reading, and
+**Every group has letters; `text` is never `null`** (ruled 2026-12-01: an app draws every reading, and
 the engine runs a rāwī's uṣūl only on letters).
 
 - **A reading the letters can't show** (ishmām, ikhtilās) is the letters it is pronounced on plus a
@@ -50,7 +50,7 @@ the engine runs a rāwī's uṣūl only on letters).
 - **The mark goes on the letter the reading names.** «بإسكان العين» puts the sukūn on the ʿayn
   (عَشَرَ → عۡشَرَ), not on the letter after it; «بفتح الياء وكسر الزاي» the fatḥah on the yāʾ and the
   kasrah on the zāy. The validator refuses a named letter without its mark.
-- **The rasm is kept** (Eisa, 2026-12-04). A reading that changes only a vowel, a madd or a hamzah keeps
+- **The rasm is kept** (ruled 2026-12-04). A reading that changes only a vowel, a madd or a hamzah keeps
   every letter of the Ḥafṣ word and shows the change with small marks, as the printed muṣḥafs do: an alif
   read for a yāʾ is a dagger alif on the dotless yāʾ (مُوَلِّيهَا → مُوَلَّىٰهَا, U+0649 U+0670); an added
   alif is a dagger alif (سِحۡرٞ → سَٰحِرٞ); an added yāʾ is a small yāʾ (أَفۡـِٔـۧدَةٗ, U+06E7); a letter not read

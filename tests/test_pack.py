@@ -125,7 +125,7 @@ class Packs(unittest.TestCase):
 
     def test_khallad_sakt_al_waqf_binds_at_the_stop(self):
         """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 32's stop
-        word. With no stop form chosen the pack takes naql by itself, as the engine does (Eisa 2026-12-05); the stop's
+        word. With no stop form chosen the pack takes naql by itself, as the engine does (ruled 2026-12-05); the stop's
         taḥqīq chosen with it is refused by both; the default (sakt) passes."""
         pack, _ = self.built[("khallad", 32)]
         self.assertIn("khallad_sakt_al_waqf", [c["id"] for c in pack["constraints"]])

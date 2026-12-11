@@ -312,7 +312,7 @@ def _case_label(case) -> str:
 @one_test_per_case("FAULTS", "test_fault", _case_label)
 @one_test_per_case("BROKEN", "test_broken", _case_label)
 class FarshFaults(unittest.TestCase):
-    """The old engine's faults at farsh texts (docs/usul-model.md, "Before the swap, part 1"): the new text is right and
+    """The old engine's faults at farsh texts (docs/history-usul-model.md, "Before the swap, part 1"): the new text is right and
     counted under its heading, checked against the old text itself; a broken rule at such a word is a plain
     difference. Slots only: the words come from data/farsh_text and the old engine."""
 

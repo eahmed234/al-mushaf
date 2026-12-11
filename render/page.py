@@ -89,7 +89,7 @@ Items of a text line, in reading order (right to left is the renderer's business
   after Ḥafṣ's 2:2, since the Madanī does not count الٓمٓ 2:1:1: its item is {"n": 1, "slot": "2:2:7"}). A renderer needs nothing more; a word card that shows the rāwī's verse takes it from the items
   (the `n` of the next "ayah" item of the word's sūrah; web/src/layout.ts `verseOf`).
 
-Āyah numbering (render.numbering; Eisa, 2026-12-03): a rāwī's ends and numbers are those of the count KFGQPC's own
+Āyah numbering (render.numbering; ruled 2026-12-03): a rāwī's ends and numbers are those of the count KFGQPC's own
 print of his riwāyah uses, derived from the print and proven equal to it (build/numbering_check.md): Ḥafṣ and Shuʿbah
 the Kūfī, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī, al-Dūrī and al-Sūsī the Madanī awwal; at a
 khulf place of the count the side the print takes (73:15, 78:40, 91:14 for the Makkī; 3:92, 3:97 for the Madanī
@@ -169,7 +169,7 @@ LAYOUTS = ("madinah15",)
 #   code point stays in `text` so the words shape as before;
 # - KFGQPC writes the round zero (a letter written and never read: the wāw of أُولَٰٓئِكَ, the plural's alif, the rasm's
 #   letters a wajh does not read, 9:19 and 10:16) as U+0652; DigitalKhatt draws U+0652 as its sukūn (U+06E1's outline)
-#   and has the round zero at U+06DF (Eisa, 2026-12-05, "The rasm's marks" in docs/decisions.md). No text the engine
+#   and has the round zero at U+06DF (ruled 2026-12-05, "The rasm's marks" in docs/decisions.md). No text the engine
 #   makes has U+06DF of its own (2026-12-05: all twenty ruwāt over the packs' pages and the exported views), so the
 #   two do not meet. The oval zero (U+06E0, أَنَا۠) is the font's own and stays.
 FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",

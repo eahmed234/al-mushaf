@@ -43,7 +43,7 @@ class MudghamLists(unittest.TestCase):
         self.assertIn("2:58:8", miss(r))
 
     def test_the_taa_marbutah_places_of_the_lists(self):
-        """budur 200 lists النخلة تساقط (19:25); Eisa 2026-12-01: merged. Planted: the ruling cut → a miss again."""
+        """budur 200 lists النخلة تساقط (19:25); ruled 2026-12-01: merged. Planted: the ruling cut → a miss again."""
         miss = lambda r: {x["run"][0] for x in r["missed"]}  # noqa: E731
         self.assertNotIn("19:25:4", miss(self.compare((19,))))
         t = copy.deepcopy(usul_tables.tables())

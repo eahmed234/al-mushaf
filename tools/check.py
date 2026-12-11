@@ -930,7 +930,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
 
 
 def stale_checks(rep: dict, kinds: set, log, stage) -> None:
-    """The built farsh files are generated (Eisa 2026-12-06): one that is not what its rebuild makes now has a hand edit
+    """The built farsh files are generated (ruled 2026-12-06): one that is not what its rebuild makes now has a hand edit
     the next rebuild loses, or wants the rebuild (`python3 -m pipeline.farsh_edits apply`). Both are problems."""
     books_for = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in ("farsh_books", "farsh_edits")})
     if kinds & {"farsh_rows", "farsh_code"}:

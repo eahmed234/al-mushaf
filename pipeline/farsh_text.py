@@ -11,7 +11,7 @@ next word opens on a sākin (the end is written as read in waṣl): the 509 fars
 sūrahs 1-3 are 280 cases. A writer (pipeline/prompt_farsh_text.md) groups the twenty by the text
 they read; build stores, per slot, the groups with the options (entry, reading, cite) they realise.
 
-Every group has letters (Eisa, 2026-12-01: text plus a feature). A reading the letters can't show
+Every group has letters (ruled 2026-12-01: text plus a feature). A reading the letters can't show
 (ishmām, ikhtilās) is the letters it is pronounced on plus `feature: {name, at, of, into}`
 (mushaf_data.farsh_features). A group whose stored text is still not the whole reading carries
 `wanted`: what is missing and why (a change in the next or previous word); the validator lists them.
@@ -254,7 +254,7 @@ def check(c: dict, d: dict) -> list[str]:
             errs.append("`wanted` must say what the text lacks")
         if t and re.search("\u06e1[\u06d6-\u06dc]*$", t) and sakin_after(c, x.get("readers") or []):
             errs.append("ends in a sukūn before a sākin: write the waṣl vowel (وَلَٰكِنِ ٱلشَّيَٰطِينُ)")
-        if t:  # the rasm is kept (Eisa, 2026-12-04): Ḥafṣ's letters, the reading in small marks, unless the muṣḥaf differs
+        if t:  # the rasm is kept (ruled 2026-12-04): Ḥafṣ's letters, the reading in small marks, unless the muṣḥaf differs
             errs += [p for s in c.get("slots") or [] for p in rasm_problems(s, c["hafs"], t)]
         if t and set(t) - chars():
             errs.append(f"characters outside the spine's: {[hex(ord(ch)) for ch in set(t) - chars()]}")

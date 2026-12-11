@@ -1,4 +1,4 @@
-"""Class each farsh place as true farsh or covered by an uṣūl rule (Eisa 2026-11-25: aṣl vs farsh
+"""Class each farsh place as true farsh or covered by an uṣūl rule (ruled 2026-11-25: aṣl vs farsh
 comes from al-Wāfī / al-Īḍāḥ, not from al-Budūr, which states a rule once).
 
     python3 -m pipeline.farsh_class 002 [--write]
@@ -119,7 +119,7 @@ CHAPTERS = {"001": {"wafi": range(50, 53), "idah": range(52, 56)},  # سورة �
             **{f"{s:03d}": {"wafi": range(380, 383), "idah": range(391, 396)} for s in range(96, 115)}}
 # Places whose readings an uṣūl table gives (checked by hand, 2026-11-26): place → [(table, case
 # prefix)]. al-Budūr states these at the place; the books' uṣūl chapters hold the rule.
-YA = "Eisa (category review 2026-11-26): the yāʾāt could be farsh; the tables list them word by word"
+YA = "ruled 2026-11-26 (category review): the yāʾāt could be farsh; the tables list them word by word"
 RULES = {"001": {"1:7:4": [("ha_mim_jam", "hāʾ after a sākin yāʾ")]},  # the books state the rule in this chapter
          "002": {
     "2:6:5": [("ha_mim_jam", "hāʾ after a sākin yāʾ")], "2:38:14": [("ha_mim_jam", "hāʾ after a sākin yāʾ")],

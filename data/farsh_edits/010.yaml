@@ -8,6 +8,6 @@
 
 # Ibn Dhakwān's light nūn leaves no sukūn after the alif, so no madd sign (found by tools/model_parity.py)
 - at: '10:89:7'
-  note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (Eisa, 2026-12-07; Ibn ʿĀmir print p. 219 margin)
+  note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (ruled 2026-12-07; Ibn ʿĀmir print p. 219 margin)
   text:
     ibn_dhakwan: تَتَّبِعَانِ

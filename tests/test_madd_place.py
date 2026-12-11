@@ -79,7 +79,7 @@ class MaddPlace(unittest.TestCase):
         self.assertIsNone(M.form("badal", "qasr"))
         self.assertEqual(M.form("badal", "tawassut"), "A")
         self.assertEqual(M.form("badal", "tul"), "B")
-        self.assertEqual(M.form("munfasil", "ishba"), "B")  # Ishbāʿ is ṭūl (Eisa, 2026-12-04)
+        self.assertEqual(M.form("munfasil", "ishba"), "B")  # Ishbāʿ is ṭūl (ruled 2026-12-04)
         self.assertIs(M.form("silah_mim_hamza", "silah"), False)
 
 

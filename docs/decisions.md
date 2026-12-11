@@ -1,9 +1,9 @@
 # Decisions
 
-The project's standing rules, by topic, as they stand on 2026-12-04. Each says the rule, its date, who decided
-where the log says, and where it lives. The reasons and the story are in [history-2026-12.md](history-2026-12.md)
-(from 2026-12-01) and [history.md](history.md) (to 2026-11-28); search there by the date. Decisions are Eisa's, for
-Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](../STATUS.md), not here.
+The project's standing rules, by topic. Each says the rule, its date and where it lives. A reading is "ruled" and an
+engineering or design choice "decided", each with its date. The reasons and the story are in
+[history-2026-12.md](history-2026-12.md) (from 2026-12-01) and [history.md](history.md) (to 2026-11-28); search there by
+the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 
 ## Scope and product
 
@@ -13,9 +13,9 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   reading as default (first case: Idrīs's sakt). The data stays ṭarīq-aware; a kubrā version comes later.
   `data/profiles.yaml` (`option: true`).
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
-  four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (Eisa, 2026-12-04): the tables keep each book's
+  four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
-- **Marks, not bars** (Eisa, 2026-12-04; a direction, the design is still open): the page shows what you chose to
+- **Marks, not bars** (decided 2026-12-04; a direction, the design is still open): the page shows what you chose to
   recite by signs in the text. No "either is allowed" signs and no mark that an option exists (the menu says so). The
   madd length is shown by the maddah: qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second shape of our own (the
   doubled maddah reads best but is ugly; shape not chosen); finer grades by a digit or colour when a choice needs
@@ -34,10 +34,10 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   profile, the reviewed wujūh stand (recorded under `disagreements`).
 - **aṣl versus farsh** is taken from al-Wāfī's and al-Īḍāḥ's uṣūl sections, not from al-Budūr's places. Idghām ṣaghīr
   and the yāʾāt are per word; مالك / الصراط are farsh.
-- **Farsh of record for 7-114: al-Wāfī and al-Īḍāḥ** (Eisa, 2026-12-01). **al-Wāfī wins a disagreement** between the
-  books (and against al-Futūḥ, e.g. 6:33 يحزن) unless Eisa rules otherwise. 1-6 were built from the three books.
+- **Farsh of record for 7-114: al-Wāfī and al-Īḍāḥ** (ruled 2026-12-01). **al-Wāfī wins a disagreement** between the
+  books (and against al-Futūḥ, e.g. 6:33 يحزن) unless ruled otherwise. 1-6 were built from the three books.
   `data/farsh_books/`, `data/farsh_text/`; the API reads these two, not `data/farsh/`.
-- **al-Budūr is a targeted third reading per batch** (Eisa, 2026-12-02), not extracted in full: `checks.budur_lookup`
+- **al-Budūr is a targeted third reading per batch** (decided 2026-12-02), not extracted in full: `checks.budur_lookup`
   finds the sentences, a reader gives verdicts (`pipeline/prompt_budur.md`, `pipeline/out/budur_verdicts/`),
   `pipeline.batch --after` sorts them. No reading changes on al-Budūr alone. Read al-Budūr's terms page first
   (budur 11).
@@ -53,26 +53,26 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
 - **Verse counts:** al-Qāḍī's نفائس البيان (`faraid`) is the main source, al-Dānī's al-Bayān (`bayan`) the second
   witness, مرشد الخلان (`murshid`) a third check. Where faraid and bayan disagree the table keeps faraid, both pages
   in the cite.
-- **Rukūʿāt:** Eisa's scan of a 13-line Indo-Pak muṣḥaf (`sources/indopak13/`); its rukūʿāt are the Waterval
-  edition's (Eisa, 2026-12-03).
+- **Rukūʿāt:** a private scan of a 13-line Indo-Pak muṣḥaf (`sources/indopak13/`); its rukūʿāt are the Waterval
+  edition's (ruled 2026-12-03).
 
 ## Data model
 
 - **Farsh / uṣūl / taḥrīr:** farsh per place (`data/farsh_books`, `data/farsh_text`), uṣūl per category
   (`data/usul/`), taḥrīr as allowed tuples (`data/constraints.yaml`, `data/tahrir/`), wujūh tied to one place
   (`data/place_wujuh.yaml`).
-- **Text plus a feature** (Eisa, 2026-12-01): every farsh group has letters; a reading the letters can't show
+- **Text plus a feature** (decided 2026-12-01): every farsh group has letters; a reading the letters can't show
   carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`.
   Tas-hīl is not a feature (U+06EC on the seat). A group whose text is not yet the whole reading says so in
   `wanted`. `mushaf_data/farsh_features.py`; validated by `pipeline.farsh_text validate`.
-- **The rasm is kept** (Eisa, 2026-12-04, on 2:148:4 مولاها for Ibn ʿĀmir): a farsh text keeps the letters of
+- **The rasm is kept** (ruled 2026-12-04, on 2:148:4 مولاها for Ibn ʿĀmir): a farsh text keeps the letters of
   Ḥafṣ's word; a reading that changes only a vowel, a madd or a hamzah is written with the small marks the printed
   muṣḥafs use (a dagger alif on the dotless yāʾ مُوَلَّىٰهَا, as Ibn ʿĀmir's print p. 23 and KFGQPC's texts write
   such words; a dagger alif, a small yāʾ, a small zero, the hamzah on the line or the word's own seat). A full letter
   Ḥafṣ's word lacks (or a letter dropped) only where the rāwī's muṣḥaf differs, each slot listed with its page or
-  print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Waits on Eisa). Enforced by
-  `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed by
-  Eisa on the print sheet the same day.
+  print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Needs a ruling). Enforced by
+  `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed on the
+  print sheet the same day.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span. `mushaf_data/api.py`.
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
@@ -80,9 +80,9 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
 - **Ruʾūs al-āy by count** (2026-12-02): Warsh by the Madanī akhīr, al-Dūrī and al-Sūsī by the Baṣrī (budur 203
   «أرجح وعليه العمل»), each with the Madanī awwal as a second wajh where it adds one (its own choice `cat@slot`);
   everyone else by the Kūfī. `mushaf_data/api.py` `RAS_COUNT`.
-- **Āyah numbering per rāwī** (Eisa, 2026-12-03): the eight riwāyāt KFGQPC prints follow its numbering: Ḥafṣ and
+- **Āyah numbering per rāwī** (ruled 2026-12-03): the eight riwāyāt KFGQPC prints follow its numbering: Ḥafṣ and
   Shuʿbah Kūfī, Warsh and Qālūn Madanī akhīr, al-Bazzī and Qunbul Makkī, al-Dūrī and al-Sūsī Madanī awwal. At the
-  five khulf places the page follows the print (Eisa, 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
+  five khulf places the page follows the print (ruled 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
   after 91:14:2; Madanī awwal an end after 3:92:7, none after 3:97:5. KFGQPC's al-Sūsī end at 71:25:4 is not
   followed (`known_differences`). `render/numbering.py`, `data/layout/numbering.yaml`.
 - **No joining rule crosses two sūrahs** (2026-12-02): idghām kabīr, naql and two hamzahs across words stop at a
@@ -102,13 +102,13 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   khulf.
 - **No book text in the public repo.** `pipeline/out/` and `pipeline/work/` are gitignored; `pipeline/out/` is the
   private `al-mushaf-extractions` repo (commit and push there after each extraction run). The site publishes cites
-  as book and page only (`web/src/publish.ts` `assertPublic` fails a publish on prose, "Eisa", "Yusuf" or a date).
-- **Uṣūl are frozen for all 114 sūrahs** (Eisa, 2026-12-02), enforced by `pipeline.batch`
+  as book and page only (`web/src/publish.ts` `assertPublic` fails a publish on prose, the maintainers' names or a date).
+- **Uṣūl are frozen for all 114 sūrahs** (decided 2026-12-02), enforced by `pipeline.batch`
   (`pipeline/usul_freeze.py`, `FROZEN`): it refuses to start on a changed frozen file (exit 2) and stops (exit 3)
   on a changed frozen word, an undocumented open uṣūl-only or "no farsh place" row, an open `checks.api` row of the
   batch, or a guard-3 finding. An uṣūl problem met in a batch is documented in `data/usul_problems.yaml`, not
   fixed there.
-- **Thaws:** `--thaw "reason"` is the only way past the freeze, for audited fixes with Eisa's approval. A table fix is
+- **Thaws:** `--thaw "reason"` is the only way past the freeze, for reviewed fixes with the maintainers' approval. A table fix is
   an edit of `data/usul/*.yaml` citing its page (then `pipeline.anchor --write` if listed words changed); it is proven
   with `tools/thaw_diff.py` (`other: 0`) and a test that fails on the base, sets the problem's status to fixed, and is
   followed by `python3 -m checks.usul_listed`.
@@ -116,25 +116,26 @@ Eisa and Yusuf, who decide jointly. Questions still open are in [../STATUS.md](.
   base, `after` with the cache off, `compare`: identical).
 - **The uṣūl guards run with every batch** (`pipeline/usul_guard.py`): any changed frozen word, changed `data/usul`
   entry or guard-3 finding is a deliberate fix with its page, or a bug. KFGQPC's small wāw / yāʾ line stays 0.
-- **Settled without Eisa:** footnote and books agree, or al-Budūr confirms the books. **Sent to Eisa with the pages:**
-  they disagree, or only one states the place and KFGQPC can't confirm it. Reviewed data stands until Eisa rules.
-- **Show by eye:** anything judged by eye goes to Eisa as the PDF crop beside the output.
-- **Roles:** cheaper sessions write; the auditor checks and commits. One session per batch or milestone. The
-  rendering line touches only `render/`, `web/`, `data/layout/` and its tests; the frozen `mushaf_data/api.py` is
+- **Settled by the pages:** footnote and books agree, or al-Budūr confirms the books. **Put for a ruling, with the
+  pages:** they disagree, or only one states the place and KFGQPC can't confirm it. Reviewed data stands until a
+  ruling is made.
+- **Show by eye:** anything judged by eye is shown as the PDF crop beside the output.
+- **Review:** work is done in batch- or milestone-sized pieces and reviewed before it is committed. The rendering
+  work touches only `render/`, `web/`, `data/layout/` and its tests; the frozen `mushaf_data/api.py` is
   built on, not changed, outside a thaw.
-- **Hand corrections to the farsh** (Eisa, 2026-12-06): a correction to a built sūrah's farsh, made by Eisa or by an
+- **Hand corrections to the farsh** (decided 2026-12-06): a correction to a built sūrah's farsh, made by hand or by an
   agent, goes in `data/farsh_edits/SSS.yaml` and is applied last on every rebuild (`combine` and the text build), so it
   survives a rebuild from the model rows; `data/farsh_books` and `data/farsh_text` stay generated, never edited by
   hand. `python3 -m pipeline.farsh_edits apply S` rebuilds them; `python3 tools/check.py` shows what the edit changed.
-- **Sūrahs 18 onwards** (Eisa, 2026-12-06): models draft the farsh in batches as before; Eisa reviews it against the
-  page and corrects it in `data/farsh_edits`.
-- **The farsh editor** (Eisa, 2026-12-06, «editing yaml by hand is yucky, make a nice interface»): a local page,
+- **Sūrahs 18 onwards** (decided 2026-12-06): models draft the farsh in batches as before; it is reviewed against the
+  page and corrected in `data/farsh_edits`.
+- **The farsh editor** (decided 2026-12-06; the requirement: no hand-editing of YAML, a form interface): a local page,
   `tools/editor.py`, writes `data/farsh_edits` from forms beside the book page and checks each edit as it is typed.
   The YAML file stays the record, so an agent edits the same file and either can continue the other's work.
-  The editor complements agents' corrections and does not replace them (Eisa, 2026-12-07): an agent that finds a
+  The editor complements agents' corrections and does not replace them (decided 2026-12-07): an agent that finds a
   fault the pages settle fixes it in `data/farsh_edits` itself, citing the page, and reports it.
 - The batch procedure is in [extraction.md](extraction.md).
-- **The repo for a human engineer** (Eisa, 2026-12-05, «do all 7»): a `pyproject.toml` and the repo's own `.venv`
+- **The repo for a human engineer** (decided 2026-12-05): a `pyproject.toml` and the repo's own `.venv`
   (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details
   in the body; `data/usul/` is the edited source (the unify scripts and drafts retired); hand fixes as data beside the
   code (`pipeline/farsh_fixes.py`); dead code deleted, not archived (git keeps it); tests named for the behaviour, not
@@ -156,7 +157,7 @@ al-Futūḥ's conventions (they govern the row test):
   tolerance `naql_print` in `checks/futuh/readings.py`). 2:11 row 10's shadda is a print error
   (`data/corrections/futuh_print_errors.yaml`). 2:8:11 بِمُؤۡمِنِين has no final fatḥah (a pausal form).
 
-Uṣūl rulings (Eisa, 2026-12-01, from the auditor's check of the engine gaps):
+Uṣūl rulings (2026-12-01, from the reviewer's check of the engine gaps):
 
 - `data/usul/ya_idafa.yaml` rows are read from the page (wafi 185-192, idah 161-169); `as_hafs` is not a wajh.
 - `ha_mim_jam` case 0 is two cases: Ḥamzah's ḍamm in عليهم إليهم لديهم (wafi 51); Yaʿqūb's ḍamm of the hāʾ of a
@@ -169,7 +170,7 @@ Uṣūl rulings (Eisa, 2026-12-01, from the auditor's check of the engine gaps):
 - Ruways: no idghām kabīr except a khulf at the places al-Īḍāḥ lists (2:20). `data/place_wujuh.yaml`.
 - Ibn Dhakwān's زَادَ: uṣūl with khulf in the whole Qurʾān; imālah only at 2:10 (a place entry). (README)
 
-Places (Eisa):
+Places:
 
 - **نعما** 2:271:4, 4:58:18 (2026-12-01; wafi 227): ikhtilās first for Qālūn, al-Dūrī, al-Sūsī, Shuʿbah; iskān the
   other. al-Dūrī's بارئكم / يأمركم / ينصركم / أرنا stay iskān first (wafi 202-203).
@@ -188,16 +189,16 @@ Places (Eisa):
   Abū Jaʿfar without the wāw (budur 139); رءوف 2:143, 2:207, 9:117, 9:128 Yaʿqūb qaṣr (budur 42).
 - 10:94 فسأل: Khalaf al-ʿĀshir's naql in the imperative of السؤال after wāw or fāʾ is a general farsh rule
   (idah 120-121; budur 151): `EXTRA` rows (`pipeline/out/farsh/extra.yaml`).
-- 15:49:3 أنّي (audited thaw with Eisa's approval, 2026-12-03): fatḥ for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī,
+- 15:49:3 أنّي (reviewed thaw, approved 2026-12-03): fatḥ for Qālūn, Warsh, al-Bazzī, Qunbul, al-Dūrī,
   al-Sūsī, Ibn Wardān, Ibn Jammāz (wafi 185-187, idah 161-168).
-- **The yāʾ of tanbīh (and the hāʾ of tanbīh) is munfaṣil only** (Eisa, 2026-12-04; wafi 73 «يا أيها» its example of
+- **The yāʾ of tanbīh (and the hāʾ of tanbīh) is munfaṣil only** (ruled 2026-12-04; wafi 73 «يا أيها» its example of
   the munfaṣil; budur 28, 65): يَٰٓأَيُّهَا، يَٰٓأَبَتِ، هَٰٓأَنتُمۡ carry no muttaṣil; هَٰٓؤُلَآءِ keeps the muttaṣil of its last
   alif. Applied in the thaw of 2026-12-04 (`usul_problems` ya_tanbih_muttasil); no text changed.
-- **Abū Jaʿfar's sakt on the openings** (thaw of 2026-12-04, Eisa's approval; idah 188, budur 16 and each opening's
+- **Abū Jaʿfar's sakt on the openings** (thaw of 2026-12-04, approved; idah 188, budur 16 and each opening's
   place): every one of the twenty-nine openings and عسق, a single letter too, the small sīn on every letter, the
   last included, drawn over the letter and its maddah (the Abū Jaʿfar print).
 
-- **Eisa's rulings of 2026-12-05** (the collated list; pages in `build/eisa_questions/` and `build/thaw_1205/`):
+- **Rulings of 2026-12-05** (the collated list; pages in `build/eisa_questions/` and `build/thaw_1205/`):
   - Order of wujūh, as the data had it: Ibn Dhakwān's ولنجزين 16:96 nūn first (budur 182; wafi 306 names the yāʾ
     first); Khallād's ضعافا 4:9 and آتيك 27:39-40 fatḥ first; Ibn Wardān's سقاة / عمرة 9:19 first (idah 269, budur
     134; his print's order is the reverse); Warsh's أرأيتم tashīl first (his print's line has the ibdāl).
@@ -212,26 +213,26 @@ Places (Eisa):
   - The rasm's open slots take the rāwī's own print's spelling: سراط for Qunbul and Ruways as a ṣād with a small sīn;
     Ibn Dhakwān's عاقدتم 5:89 with a dagger alif; Qunbul's ولأدراكم 10:16 keeps the alif with a small zero; حيي 8:42
     with the small yāʾ.
-  - The rasm's marks (Eisa, 2026-12-05, on 9:19 and 10:16): a wajh is written on the ʿUthmānī rasm, never respelt
+  - The rasm's marks (ruled 2026-12-05, on 9:19 and 10:16): a wajh is written on the ʿUthmānī rasm, never respelt
     in full letters. A letter of the rasm the wajh does not read at all carries the round zero (the circle sukūn); an
     alif the wajh reads that the rasm does not have is a dagger alif. So Ibn Wardān's سقاة / عمرة 9:19 sit on the
     rasm's letters, and Qunbul's ولأدراكم 10:16 has the round zero on its alif. The data's code point for the round
     zero is U+0652, as KFGQPC writes it; the font's round zero is U+06DF, so the font map must carry 0652 → 06DF.
   - Thaw approved for: لعلي's 21 wrong places, al-Sūsī's 41:50:6-7, the profile cites, 41:50:19, and Khallād's
     constraint as ruled above.
-  - Verse counts (the Madanī awwal and Makkī khulf defaults, the twelve ruwāt's numbering): left as they are; Eisa
-    will consult a book on the counts himself.
+  - Verse counts (the Madanī awwal and Makkī khulf defaults, the twelve ruwāt's numbering): left as they are; a
+    maintainer will consult a book on the counts.
   - Madd signs (on hold with the shape): ṣilat al-mīm before a hamzah takes the munfaṣil's length for every rāwī who
     reads it; līn before a hamzah is not drawn, except Warsh's at tawassuṭ or ṭūl.
-- **Farsh of 18-114 in one batch, the uṣūl in one pass after it** (Eisa, 2026-12-06): every remaining sūrah's farsh
+- **Farsh of 18-114 in one batch, the uṣūl in one pass after it** (decided 2026-12-06): every remaining sūrah's farsh
   is extracted under the freeze; what it shows wrong in the uṣūl tables is listed in `data/usul_problems.yaml` and
-  fixed together in one thaw, which still needs his approval.
-- **10:89:7, Ibn Dhakwān** (Eisa, 2026-12-07): with the light nūn (wafi 288) the alif is madd aṣlī, qaṣr, no madd
+  fixed together in one thaw, which still needs approval.
+- **10:89:7, Ibn Dhakwān** (ruled 2026-12-07): with the light nūn (wafi 288) the alif is madd aṣlī, qaṣr, no madd
   sign; with the shaddah it is madd lāzim kalimī muthaqqal, ṭūl. His text lost its madd sign (`data/farsh_edits/010.yaml`).
-- **The lower half is rewritten, not patched** (Eisa, 2026-12-07: «lets finish the rewrite and transfer the engine
-  over»): the old engine's faults found by `tools/model_parity.py` get no thaw; they go when `mushaf_model/` takes
-  over. Nothing is pushed until then (Eisa: «lets push once the engine rewrite is done»).
-- **Rulings made on the precedents in that batch (2026-12-07), for Eisa to overrule:**
+- **The lower half is rewritten, not patched** (decided 2026-12-07: finish the rewrite and transfer the engine
+  over): the old engine's faults found by `tools/model_parity.py` get no thaw; they go when `mushaf_model/` takes
+  over. Nothing is pushed until then (decided: push once the engine rewrite is done).
+- **Provisional rulings made on the precedents in that batch (2026-12-07), to be reviewed:**
   - The verse's code over the prose where al-Budūr confirms it (batch 5's rule): Ibn Kathīr with the yāʾ at 22:47:14
     (wafi 325's verse, budur 216, his print p. 338; the prose names two readers only); Abū ʿAmr with the khafḍ at
     51:46:1 (wafi 363's verse, budur 304).
@@ -241,27 +242,27 @@ Places (Eisa):
     52:37, 76:4); a later wajh is base only if all its readers read the first too (12:11).
   - هزوا: the written texts carry the hamzah; the rows are left, since changing them would change sūrahs 2 and 5.
   - نكرا 18:87 is split from 18:74 as idah 211 has it.
-  - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until Eisa rules on the yāʾ.
-- **The uṣūl pass, thaw of 2026-12-07** (Eisa, 2026-12-07: «Ok, I approve the thaw. Fix all usul»): the thaw that
+  - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until the yāʾ is ruled on.
+- **The uṣūl pass, thaw of 2026-12-07** (approved 2026-12-07: fix all uṣūl): the thaw that
   batch 18-114 asked for. Scope: every `open` entry of `data/usul_problems.yaml` (23; 22 fixed, the standing
   `usul_listed_open_after_thaw` updated), each from its own pages, in `data/usul/`, the engine (`mushaf_data/usul.py`,
   `usul_tables.py`, `api.py`, `cases.py`), `pipeline/anchor.py` PINS, and two farsh edits (40:26:14, 49:14:20).
   Settled under the precedent «al-Budūr confirms the books»: the idkhāl of Qālūn and Abū ʿAmr in أأعجمي 41:44
   (wafi 89, budur 284), the question of the batch's list.
-- **The rasm letter of a medial hamzah after an alif is an option, off by default** (Eisa, 2026-12-08): in the waqf of
+- **The rasm letter of a medial hamzah after an alif is an option, off by default** (ruled 2026-12-08): in the waqf of
   Ḥamzah, a medial hamzah after an alif written on a wāw or yāʾ read as that letter (muradi 206, 208, 225) goes behind
   `rasm_letter` in `mushaf_model/waqf.py`, with the same letter after a vowel (al-Jaʿbarī's rule, muradi 125). wafi 119
   follows the rasm only in transmitted words and names words of this class as not read so; the transmitted ones it
   lists (wafi 119-120) are final hamzahs, which keep their rasm forms by default (`rasm_waw`, `rasm_ya`).
-- **A taḥrīr binds per whole reading, not per span** (Eisa, 2026-12-08, usul-model.md §10.1): a selection is valid or
+- **A taḥrīr binds per whole reading, not per span** (decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): a selection is valid or
   not as a whole, and the app will refuse a combination even on a page where only one side of it occurs. Decided from
   the proof's numbers: only Warsh changes; by whole reading 1,639 of his 14,234 enumerated (page, selection) cases and
   517 of his 4,422 random draws are refused that the span allows, none the other way (by constraint, enumeration:
   warsh_badal_dhawat_ya 584, warsh_badal_arid 375, the آلآن līn rows 364, the rest mixtures). In the new model
   `scope="reading"` is the default of the validity function (`mushaf_model/relations.py`); the proof against the old
   engine, which judges by span, passes `scope="span"`. Nothing in `mushaf_data/`, `render/`, `web/` or the packs
-  changes until the swap (usul-model.md §8 step 6), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
-- **Qālūn's ṣilah of the mīm is one choice** (Eisa, 2026-12-09): he reads the ṣilah before a hamzat al-qaṭʿ and
+  changes until the swap (history-usul-model.md, "Stage 2"), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
+- **Qālūn's ṣilah of the mīm is one choice** (ruled 2026-12-09): he reads the ṣilah before a hamzat al-qaṭʿ and
   before any other mutaḥarrik, or neither (wafi 51 gives him the choice in every mīm al-jamʿ before a mutaḥarrik,
   hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offered `silah_mim` and `silah_mim_hamza`
   apart with no tie, so the site accepted one without the other. Done 2026-12-10, after the switch, in the model
@@ -269,44 +270,44 @@ Places (Eisa):
   `data/relations/equalities.yaml` by `mushaf_model.relations_build`. Qālūn is offered `silah_mim` alone and
   `silah_mim_hamza` follows it; his default (sukūn, the first of both keys' wujūh) is unchanged. Warsh keeps the two
   keys. The old engine, being retired, is left without it (`tie:model_only` in the parity tools).
-- **The way between two sūrahs is to be an option** (Eisa, 2026-12-09), asked over the sakt on a sūrah's last word
-  before a sūrah opening with a hamzah (93:11:4 into 94:1:1). His example, Ḥamzah: the two sūrahs read as two
+- **The way between two sūrahs is to be an option** (ruled 2026-12-09), asked over the sakt on a sūrah's last word
+  before a sūrah opening with a hamzah (93:11:4 into 94:1:1). The example given, Ḥamzah: the two sūrahs read as two
   sittings (no connection), or pure waṣl with no basmalah. The pages: Qālūn, al-Kisāʾī, ʿĀṣim and Ibn Kathīr read the
   basmalah between two sūrahs, Ḥamzah joins them without it (wafi 45-46); Ibn ʿĀmir, Warsh and Abū ʿAmr have waṣl
   or sakt without it, by the shuyūkh's choice and not by a naṣṣ, with a khilāf in the basmalah (wafi 46), the sakt
   preferred, and the basmalah chosen by some before four sūrahs (wafi 47); Khalaf's sakt on 93:11:4 belongs to
   that waṣl alone (wafi 46). The three of al-Durrah are not read for this yet. Until the option exists the reading
   shown is the first, as before («No joining rule crosses two sūrahs», Data model): nothing joins over a sūrah's
-  end, the sakt included. «No connection» is the default for all twenty ruwāt (Eisa, 2026-12-10). A new visible key,
-  so after the engine swap (usul-model.md §8, «Not in the swap»); `rules.Ctx.sura_end` is the one place the new
-  engine asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596) until the switch.
-- **Badal after a hamzah with a wāw or a yāʾ: fixed right after the switch** (Eisa, 2026-12-09, from Warsh's 20:48:3
+  end, the sakt included. «No connection» is the default for all twenty ruwāt (ruled 2026-12-10). A new visible key,
+  so it waits for after the engine swap (history-usul-model.md, "Stage 4", done 2026-12-10); `rules.Ctx.sura_end` is the one place the model
+  asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596).
+- **Badal after a hamzah with a wāw or a yāʾ: fixed right after the switch** (ruled 2026-12-09, from Warsh's 20:48:3
   on the site). The rule covers the three madd letters, after a hamzah kept or changed, a naql included (wafi 75-76);
   `data/usul/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
   engine for it: the first fix on the new engine after the switch, as its own change with its own diff, with the
   exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word). **Done 2026-12-11** in
-  the model alone (`mushaf_model/rules.py` `_badal_waw_ya`; docs/usul-model.md, "After the switch: the badal's wāw
+  the model alone (`mushaf_model/rules.py` `_badal_waw_ya`; docs/history-usul-model.md, "After the switch: the badal's wāw
   and yāʾ"): 336 more words for Warsh (293 with his three wujūh; إسرائيل's 43 with his qaṣr by the listed row); a
   hamzah kept after a sākin ṣaḥīḥ in its word gives no site (7:18:4, 37:24:3, مسئولا); no text changes.
-- **39:56:4, Abū Jaʿfar's added yāʾ is typed on the rasm** (Eisa, 2026-12-10): the word's last letter is already
+- **39:56:4, Abū Jaʿfar's added yāʾ is typed on the rasm** (ruled 2026-12-10): the word's last letter is already
   the yāʾ's shape, so the yāʾ is that letter with its vowel after the dagger alif, as the non-Kūfīs' 12:19:8 is typed
   in `data/farsh_text`, and not a small high yāʾ (U+06E7) added beside it. The print of Abū Jaʿfar draws it so
   (page 464: the yāʾ with a fatḥah in the line; Ibn Wardān's other wajh, sukūn with the madd, in the margin; idah
-  353). Both texts typed so load in the new decoder. Approved by Eisa 2026-12-10, to be done right after the
-  engine switch (his choice the same day): the farsh is not frozen, so it is an edit in `data/farsh_edits/039.yaml`
+  353). Both texts typed so load in the new decoder. Approved 2026-12-10, to be done right after the
+  engine switch (chosen the same day): the farsh is not frozen, so it is an edit in `data/farsh_edits/039.yaml`
   (`pipeline.farsh_edits apply 39`), but before the switch the word is the engine comparisons' example of a text
   the decoder cannot read, and the old-engine baseline would have to be rebuilt. It changes page 464 for Ibn
   Wardān and Ibn Jammāz; with it the model writes the madd of Ibn Wardān's sukūn wajh.
-- **43:58:2 is not ruled on its typing yet** (Eisa, 2026-12-10): the word cannot be read as drawn. The print draws
+- **43:58:2 is not ruled on its typing yet** (2026-12-10): the word cannot be read as drawn. The print draws
   a full alif, the tas-hīl dot above it, and the small alif after it (Qālūn, page 493); ours draws the dot beside a
   thin alif, in either order of the two marks. The same holds for the other farsh texts with a small alif and the
   dot (35 texts, the أرأيت family among them). The drawing is fixed first (Rendering), the typing ruled after.
-- **Warsh's آلآن and the līn** (Eisa, 2026-12-10): the rows `warsh_alan_lin_10_51_7` / `_10_91_1` stand only if
+- **Warsh's آلآن and the līn** (2026-12-10): the rows `warsh_alan_lin_10_51_7` / `_10_91_1` stand only if
   dabba says it plainly. Read: dabba 201-202 give the rule between the badal and the līn in general and name no
   آلآن; dabba 177-183 treat آلآن against the other badal only, and there the lām may be short beside a long badal.
-  Put back to Eisa with these pages; no change until he rules.
-- **A sūrah's last word read on into the next sūrah is read unjoined in the model** (the session's, 2026-12-10, stage
-  4; for Eisa's review; reversible, `mushaf_model/`). Where a passage runs over a sūrah's end (`stop=False`, as
+  Put for a ruling with these pages; no change until it is made.
+- **A sūrah's last word read on into the next sūrah is read unjoined in the model** (provisional, 2026-12-10, stage
+  4; to be reviewed; reversible, `mushaf_model/`). Where a passage runs over a sūrah's end (`stop=False`, as
   `checks.api` reads a sūrah), the imālah stratum no longer drops the alif before the next sūrah's hamzat al-waṣl
   (20:135:11 keeps the ruʾūs' imālah of al-Dūrī, al-Sūsī and Warsh as at the sūrah's end; wafi 155: the alif drops
   only in waṣl), and the next sūrah's hamzah no longer calls Warsh's ṣilah of the mīm (47:38:29: only before a hamzat
@@ -317,34 +318,34 @@ Places (Eisa):
 
 ## Rendering
 
-- **Published packs are versioned by git tags** (Eisa, 2026-12-10): each published pack build has a tag on the
+- **Published packs are versioned by git tags** (decided 2026-12-10): each published pack build has a tag on the
   commit it was built from, and that is where a pack version is looked up (the last pack/v5 build before a schema
-  bump included). How the built files themselves are kept beside the tag is to be set at the switch (mine: a
+  bump included). How the built files themselves are kept beside the tag is to be set at the switch (proposed: a
   tarball attached to the tag's release, since `build/` is not in git).
-  Set up 2026-12-10 (the orchestrating session's, for review): annotated tags `pack-v5-DATE` on the commit a
+  Set up 2026-12-10 (provisional, to be reviewed): annotated tags `pack-v5-DATE` on the commit a
   published build was made from: `pack-v5-2026-12-07` (4aed20f, the old engine's last) and `pack-v5-2026-12-10`
   (34a6962, the model's first). No files are attached to a tag yet.
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only
   (`render/page.py` → a JSON page view, its docstring the contract); `web/` (TypeScript, harfbuzzjs) shapes, lays out
   to a draw list and paints SVG / Canvas. See [render.md](render.md).
-- **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. Eisa keeps
-  DigitalKhatt's lines on the 78 pages where they differ from KFGQPC's "for now" (2026-12-03).
+- **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's
+  lines are kept on the 78 pages where they differ from KFGQPC's "for now" (2026-12-03).
 - **Justification:** a port of DigitalKhatt's justifier (`web/src/justify.ts`, MIT, pinned be4e771) with marked
-  deviations on by default: `spaceFloor` 50, `silahPad` 60, `skipOverflow` (Eisa, 2026-12-03).
+  deviations on by default: `spaceFloor` 50, `silahPad` 60, `skipOverflow` (decided 2026-12-03).
   DigitalKhatt's exact fit stays selectable and byte-identical.
-- **Default text width 16,500 units** (Eisa, 2026-12-03, on `build/justify_rule/`): `DEFAULT_TEXT_WIDTH`;
+- **Default text width 16,500 units** (decided 2026-12-03, on `build/justify_rule/`): `DEFAULT_TEXT_WIDTH`;
   DigitalKhatt's fit keeps its own 15,437.65.
-- **Rukūʿ marks** (Eisa, 2026-12-03): for all twenty ruwāt, a view option off by default (`ruku=1` in the URL hash);
+- **Rukūʿ marks** (decided 2026-12-03): for all twenty ruwāt, a view option off by default (`ruku=1` in the URL hash);
   a small ع over the āyah end and the print's margin ع with its three numbers; where a rāwī's count has no āyah end
   there, the mark stays after the same word. `render/ruku.py`, `render/ruku_marks.py`,
   `data/layout/ruku_indopak13.json`, page view schema 4.
 - **Ḥizb and sajdah signs** per rāwī from KFGQPC's eight prints: `data/layout/signs.json` (`render/marks.py`).
 - **Public text:** only labels (from `data/usul`, none written by hand) and book-and-page cites are published.
-- **Eisa, 2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
+- **2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
   pages past the built sūrahs are not rendered for a rāwī until their farsh is in; justification and the 78 differing
   pages wait on sample sheets.
-- **Stops, the details** (Eisa, 2026-12-05; pages in `build/thaw_stops/proposal.md`):
+- **Stops, the details** (ruled 2026-12-05; pages in `build/thaw_stops/proposal.md`):
   - al-Bazzī at لم / عم / فيم / مم / بم: the hāʾ al-sakt first (wafi 183; his print has the plain stop in the line).
   - The stops made only when tested or forced (مال، أيا ما، ويكأن، كأين) are offered on a tap. ويكأن: the whole word
     first. مال and أيا ما: either part for every rāwī (al-Nashr, as wafi 181 and 183 quote it). None of the three
@@ -356,53 +357,51 @@ Places (Eisa):
     Ḥamzah's stops are everywhere).
   - The open-tāʾ word list comes from a sharḥ of al-Muqaddimah al-Jazariyyah (Mullā ʿAlī al-Qārī's or its like), its
     chapter on the tāʾāt, cited by page.
-- **Justification** (Eisa, 2026-12-05): the space floor stays; DigitalKhatt's newer elongation order is tried as an
+- **Justification** (decided 2026-12-05): the space floor stays; DigitalKhatt's newer elongation order is tried as an
   option; shortened letters added to the font is an idea kept for later; neither DigitalKhatt build is adopted.
-- **Deploys** (Eisa, 2026-12-05): push and deploy at the end of each audited step, without asking.
-- **Line breaks** (Eisa, 2026-12-05): the app keeps DigitalKhatt's lines on the 78 pages where KFGQPC's differ (his
+- **Deploys** (decided 2026-12-05): push and deploy at the end of each reviewed step.
+- **Line breaks** (decided 2026-12-05): the app keeps DigitalKhatt's lines on the 78 pages where KFGQPC's differ (the
   Ḥafṣ print sides with DigitalKhatt on most; `build/print_sheets/lines/summary.md`). The rukūʿ numbers at digitScale
   1.3 are accepted. The space floor waits on the trial of DigitalKhatt's own shaping build.
-- **Stops** (Eisa, 2026-12-05): tap a word to stop on it: the word is redrawn in its stop form and the next word as a
+- **Stops** (decided 2026-12-05): tap a word to stop on it: the word is redrawn in its stop form and the next word as a
   fresh start. A word whose stop goes against the rasm or takes a hāʾ al-sakt carries the prints' circled sign over
   its end. Where the rāwī has a choice at the stop, the choice is in the menu and only the chosen form is drawn and
   signed. Ordinary stops (sukūn, rawm, ishmām, the ʿāriḍ's length) carry no sign and show on the tap. The engine has
   no detector for either kind yet (`build/engine_gaps.md`); each needs a thaw.
 
-- **Mobile apps wrap the web renderer** (Eisa, 2026-12-07: «Wrap the web renderer»). The iOS and Android apps are
-  shells around `web/` (one resolver, one shaper, one layout); Yusuf does the Xcode side, the Android build may be
+- **Mobile apps wrap the web renderer** (decided 2026-12-07). The iOS and Android apps are
+  shells around `web/` (one resolver, one shaper, one layout); the iOS side is built in Xcode, the Android build may be
   outsourced. No live API: the static reading packs stay the contract between the data and the apps, and the apps
   download them from the site at runtime (by `index.json`'s hashes) rather than bundling them, so a change to the
   uṣūl or farsh tables reaches the apps by a pack rebuild and deploy, with no app rebuild. The schema-versioned pack
   path and the sync rule are written down in [packs.md](packs.md) (2026-12-07). Not yet ruled: how long an old
-  schema stays published (STATUS, Waits on Eisa), which ruwāt ship inside the app. Native shaping may come later for one platform without changing the packs.
-- **The shell is Capacitor** (Eisa, 2026-12-07: «Lets do the capacitor»), without the Ionic UI framework for now
+  schema stays published (STATUS, Needs a ruling), which ruwāt ship inside the app. Native shaping may come later for one platform without changing the packs.
+- **The shell is Capacitor** (decided 2026-12-07), without the Ionic UI framework for now
   (to be looked at again when the app's screens are designed). The renderer demo stays as the workbench; the app is
-  a second entry point on the same renderer modules. First step: a spike on its own branch that Yusuf builds in
+  a second entry point on the same renderer modules. First step: a spike on its own branch built in
   Xcode around the demo, to find the platform risks (shaping and font in the iOS web view, draw speed, pack download
   and storage) before any screen is designed.
-- **The spike's result is accepted on the simulator; no phone run is required** (Eisa, 2026-12-07: «we are happy
-  enough that it works simulated»). Branch `mobile-spike`, `mobile/SPIKE_REPORT.md`: checks a-d pass twice on the
+- **The spike's result is accepted on the simulator; no phone run is required** (decided 2026-12-07: it works
+  simulated, which is enough). Branch `mobile-spike`, `mobile/SPIKE_REPORT.md`: checks a-d pass twice on the
   iOS 27.2 simulator (engine and font by hash, page turns, a 40-turn run, a rāwī downloaded and stored). Not
   measured, and so to be watched in the first real build: a phone's draw speed, memory over a long run, the pages
   by eye in the web view.
-- **The app bundles the web build** (Eisa, 2026-12-07: «Bundle it»), it does not load it from the site: the renderer
+- **The app bundles the web build** (decided 2026-12-07), it does not load it from the site: the renderer
   (about 3.4 MB: font, HarfBuzz, JS) ships inside the app, so it opens with no network; the packs are still
   downloaded from the site at runtime, so a data correction needs no app release, and a renderer fix does. The site
   stays as the web app and the packs' host. Follows from it: an installed app keeps asking for the pack schema it
   was built for (next item).
-- **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (Eisa, 2026-12-07: «bundle all
-  twenty with sync for updates»): the packs as built when the app was (about 22.6 MB compressed, the app about 26 MB)
+- **The app ships with the packs of all twenty ruwāt inside, and syncs for updates** (decided 2026-12-07): the packs as built when the app was (about 22.6 MB compressed, the app about 26 MB)
   are the starting copy, so every rāwī reads offline from the first launch; the same sync against the site's index
   then replaces whatever has changed since. This settles "which ruwāt ship inside the app" above.
-- **An old pack schema stays published, frozen** (Eisa, 2026-12-07: «keep old versions as frozen for legacy
-  support», if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
+- **An old pack schema stays published, frozen** (decided 2026-12-07, if feasible): when the schema becomes 6, the last `pack/v5/` build is kept as it is and stays served, so
   apps built for 5 keep working; they get no further corrections and are told to update. Feasible, but not built:
   `build/` is not kept and a deploy publishes only `web/public/`, so the last build of a schema needs a home (an
   archive that `assets.mjs` copies in, or a second Pages project or bucket), to be made at the first bump.
-- **No visual design for the app yet** (Eisa, 2026-12-07): the web app is worked on first and the app's interface is
+- **No visual design for the app yet** (decided 2026-12-07): the web app is worked on first and the app's interface is
   unified with it; the app's entry point reuses the web app's screens as they are.
 
-- **What a word becomes at a stop goes on the word card; a waqf toggle later** (Eisa, 2026-12-09, from Khalaf ʿan
+- **What a word becomes at a stop goes on the word card; a waqf toggle later** (decided 2026-12-09, from Khalaf ʿan
   Ḥamzah's page 312, where the imālah of 20:4:6, 20:7:7 and 20:10:18 holds only at a stop: wafi 156). The page stays
   read in waṣl. One mechanism for everything that differs at a stop (imālah on an alif dropped in waṣl, Ḥamzah's waqf
   on a hamzah, a stop with hāʾ against the rasm), not a mark for each: the card of a word shows its stopped form or
@@ -411,7 +410,7 @@ Places (Eisa):
 
 ## No longer in force
 
-- "al-Futūḥ first for sūrahs 7-114" (Eisa, 2026-11-28): superseded 2026-12-01 by the books as farsh of record.
+- "al-Futūḥ first for sūrahs 7-114" (2026-11-28): superseded 2026-12-01 by the books as farsh of record.
   What stays from it: al-Wāfī wins over al-Futūḥ.
 - "Farsh from al-Budūr first, al-Wāfī / al-Īḍāḥ second" (data-layer plan, 2026-11): for 7-114 al-Budūr is only the
   third reading; `data/farsh/` is read only with `Mushaf(farsh="budur")`, never by default.
@@ -422,6 +421,6 @@ Places (Eisa):
   `data/layout/madinah15.json`.
 - Page view schemas 0-3: the current schema is 4.
 
-## Unclear — needs Eisa
+## Unclear — needs a ruling
 
-- Nothing recorded as unclear after Eisa's rulings of 2026-12-05 (below, under Reading rulings and Rendering).
+- Nothing recorded as unclear after the rulings of 2026-12-05 (below, under Reading rulings and Rendering).

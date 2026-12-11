@@ -1,5 +1,5 @@
 """The base words' tags as the code at 123851c computed them, with the old engine (`mushaf_data`): the oracle of
-`python3 tools/model_parity.py --part tags` and tests/test_model_text.py (docs/usul-model.md, "Before the swap, part 2").
+`python3 tools/model_parity.py --part tags` and tests/test_model_text.py (docs/history-usul-model.md, "Before the swap, part 2").
 
 This is mushaf_model/base.py's `make` at 123851c, unchanged but for its imports (absolute) and the tag tables (TAGS,
 KIND) left out: every detector and list it calls is the old engine's. The run-time model computes the same tags without
@@ -403,7 +403,7 @@ def _made(fn, slot: str, w: str):
 
 def without_new_tags(word: Word) -> Word:
     """The run-time base word without the tags added after 123851c (mushaf_model.base.NEW_TAGS: the madd keys' `arid` and
-    `lin`, and `idkhal` of a farsh text, docs/usul-model.md "Stage 0, part 1"), which this oracle does not compute: they are proved against the old
+    `lin`, and `idkhal` of a farsh text, docs/history-usul-model.md "Stage 0, part 1"), which this oracle does not compute: they are proved against the old
     engine's occurrences by `tools/model_parity.py --part sites`."""
     from mushaf_model.base import NEW_TAGS
     return Word([s.but(tags=s.tags - NEW_TAGS) if s.tags & NEW_TAGS else s for s in word])

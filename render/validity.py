@@ -1,4 +1,4 @@
-"""Validity in a pack built from the model (docs/usul-model.md, "Stage 3"): the page's `as_base` and constraint rows, the
+"""Validity in a pack built from the model (docs/history-usul-model.md, "Stage 3"): the page's `as_base` and constraint rows, the
 catalogue's constraint part and its `relations` field, and the validity vectors, all from the relation layer
 (data/relations/, mushaf_model/relations.py). The old engine's build does not come here: render/pack.py keeps reading
 mushaf_data.constraints for it, unchanged.
@@ -16,7 +16,7 @@ label's derivations (the facade's `choices_of(...).forms`), where some label's d
 These are the rows render.pack wrote from mushaf_data.constraints before; tests/test_pack_relations.py compares the two
 row for row.
 
-**The whole reading** (decided by Eisa 2026-12-08, §10.1). The catalogue's `relations` lists the rāwī's enforced
+**The whole reading** (decided 2026-12-08, §10.1). The catalogue's `relations` lists the rāwī's enforced
 implications over choice keys, for the client to judge the whole choice with (`scope: reading`): every key the catalogue
 has takes the reader's wajh, a key the catalogue ties to one the reader set takes that one's, any other its default
 (the catalogue's first wajh); each row's positions read their key and each `also` key present; the row refuses when a

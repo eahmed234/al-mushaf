@@ -1,4 +1,4 @@
-"""The documented uṣūl problems (data/usul_problems.yaml; Eisa, 2026-12-02: the uṣūl are frozen during a farsh batch).
+"""The documented uṣūl problems (data/usul_problems.yaml; ruled 2026-12-02: the uṣūl are frozen during a farsh batch).
 
     python3 -m pipeline.usul_problems                    # validate and list (id, status, slots, ruwāt)
     python3 -m pipeline.usul_problems --slot 12:90:2     # the entries that name a slot
@@ -12,7 +12,7 @@ entry covers nothing (the fix should have closed it) and names its commit.
 Fields: `id` (unique, snake_case), `status` (open | ruled | fixed), `category` (a data/usul table, or `engine`), `slots`
 (spine word ids; [] where the problem has no place yet), `ruwat` (ids, or [all]), `engine` (what the engine reads),
 `page` (what the page or KFGQPC says), `cite` (pages: "wafi 94", "idah 56", "KFGQPC", "STATUS 2026-12-02 …"), `found`
-(how and when), `ruling` (status ruled: Eisa's ruling and date), `commit` (status fixed), `note` (optional).
+(how and when), `ruling` (status ruled: the ruling and date), `commit` (status fixed), `note` (optional).
 """
 from __future__ import annotations
 

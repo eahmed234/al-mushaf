@@ -1,7 +1,7 @@
 """Which engine everything reads: the uṣūl model (`mushaf_model.api`, the default since stage 4, 2026-12-10) or the old
 one (`mushaf_data.api`, frozen, still selectable until stage 5). Both have one call signature. Chosen by the environment
 variable MUSHAF_ENGINE (`model` or `old`), which `--engine` on render.pack, render.page and checks.api sets (`use`), so
-a forked worker reads the same engine as its parent. docs/usul-model.md, "Stage 4".
+a forked worker reads the same engine as its parent. docs/history-usul-model.md, "Stage 4".
 
     from render import engine
     m = engine.Mushaf()                 # the engine object
@@ -17,7 +17,7 @@ own methods stays on the old engine by name (checks.usul_listed, checks.mudgham,
 guards, checks.futuh.fill, tools/golden.py, tools/thaw_diff.py; STATUS.md, stage 5).
 
 The model build still reads a few things from mushaf_data (render.pack: the uṣūl tables for the catalogue's labels;
-render.page: the spine, the text clusters, PAUSE, RUWAT); docs/usul-model.md, stages 2 and 3. Its constraint rows and
+render.page: the spine, the text clusters, PAUSE, RUWAT); docs/history-usul-model.md, stages 2 and 3. Its constraint rows and
 `as_base` come from the relation (render/validity.py).
 """
 from __future__ import annotations

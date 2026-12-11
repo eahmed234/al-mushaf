@@ -1,4 +1,4 @@
-"""Stage 4, the switch (docs/usul-model.md, "Stage 4"): one place picks the engine (render/engine.py), the model by
+"""Stage 4, the switch (docs/history-usul-model.md, "Stage 4"): one place picks the engine (render/engine.py), the model by
 default and the old engine by name; checks.api reads either, keeps each engine's rows apart in its result cache, and
 catches a planted error on the model as it does on the old engine. Each check has a broken input it catches. No
 Arabic is typed here."""

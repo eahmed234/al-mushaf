@@ -1,4 +1,4 @@
-"""The choices of a passage and the choice read, without the old engine (docs/usul-model.md, "Stage 0, part 3a"): what a
+"""The choices of a passage and the choice read, without the old engine (docs/history-usul-model.md, "Stage 0, part 3a"): what a
 facade needs between the passage (span.py) and the text. It imports nothing of `mushaf_data`; a test checks that.
 
     C = of(rawi, ref, stop=None, choice=None)    # the passage's choices (its `farsh:` keys from `choice`)
@@ -22,7 +22,7 @@ them, generate.WAQF_HAMZ_CATS). A munfaṣil the rules find on a letter an earli
 yāʾ of yāʾ al-iḍāfah or of a yāʾ zāʾidah: NO_MUNFASIL) counts only where Ḥafṣ's reading of the span has a munfaṣil on
 that word: the old engine detects the munfaṣil on Ḥafṣ's text, so it has an occurrence where Ḥafṣ writes the madd letter
 (the hāʾ's written ṣilah, 2:109:27) and none where only the rāwī reads one (Qālūn's ṣilah of the mīm al-jamʿ), reading the span's munfaṣil
-choice there (compare's `cross` in tools/model_parity.py). A copied fault of the old engine, listed in docs/usul-model.md
+choice there (compare's `cross` in tools/model_parity.py). A copied fault of the old engine, listed in docs/history-usul-model.md
 ("Stage 0, part 3a"). The keys are listed as the old engine lists them
 (keys.yaml `order`, statements_build.KEY_ORDER_*): by group (detected, added at the stop, listed), then word, then rank.
 

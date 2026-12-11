@@ -378,7 +378,7 @@
     from:
     - '010#10 wafi 286: بحذف الألف التي بعد اللام'
     note: 'wafi 286 بحذف الألف التي بعد اللام: the lām joins the next word (لأدراكم) The alif kept with the never-read mark, as the Ibn Kathīr
-      print p210 (Eisa 2026-12-05).'
+      print p210 (ruled 2026-12-05).'
     wanted: the lām is read joined to the next word, أَدۡرَىٰكُم, as one word
   - text: وَلَآ
     readers:
@@ -602,7 +602,7 @@
     from:
     - '010#15 wafi 50: بالسين'
     - '010#15 idah 53: بالسين كقنبل'
-    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:
@@ -1114,7 +1114,7 @@
     from:
     - '010#26 wafi 257: بتسهيل الهمزة الثانية بين بين'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَٰٓيۡتُمۡ
     readers:
     - warsh
@@ -1123,7 +1123,7 @@
     from:
     - '010#26 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَءَيۡتُمۡ
     readers:
     - bazzi
@@ -1391,7 +1391,7 @@
     - warsh
     from:
     - '010#26 wafi 257: بتسهيل الهمزة الثانية بين بين'
-    note: 'tas-hīl between بين بين: the hamzah on an alif seat with U+06EC and no vowel, as k420; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ
+    note: 'tas-hīl between بين بين: the hamzah on an alif seat with U+06EC and no vowel, as k420; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ
       skeleton as the print writes it'
   - text: أَرَٰٓيۡتُم
     readers:
@@ -1400,7 +1400,7 @@
     - warsh
     from:
     - '010#26 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
-    note: 'إبدال الهمزة الثانية ألفا: alif with maddah, as k420; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes
+    note: 'إبدال الهمزة الثانية ألفا: alif with maddah, as k420; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes
       it'
   - text: أَرَءَيۡتُم
     readers:
@@ -1952,7 +1952,7 @@
     - ibn_dhakwan
     from:
     - '010#43 wafi 288: بتخفيف النون'
-    note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (Eisa, 2026-12-07; Ibn ʿĀmir print p. 219 margin)
+    note: light nūn (wafi 288), so the alif is madd aṣlī with no madd sign (ruled 2026-12-07; Ibn ʿĀmir print p. 219 margin)
   - text: تَتَّبِعَآنِّ
     readers:
     - qalun

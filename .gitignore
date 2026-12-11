@@ -16,6 +16,7 @@ pipeline/out/
 
 # the impeccable design skill, installed locally (third-party; not part of this repo)
 .claude/agents/
+.claude/hooks/
 .claude/skills/
 .github/agents/
 .github/hooks/

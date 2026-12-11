@@ -14,7 +14,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android; iOS on branch `ios-shell`) |
 | [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
-| [usul-model.md](usul-model.md) | read the proposed rewrite of the lower half (not built): layers, the kubrā data shapes, the order of work |
+| [usul-model.md](usul-model.md) | read the design of the engine (`mushaf_model/`): the layers, the strata of rules, statements and relation, the waqf of Ḥamzah, what a change costs, what is left |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |
 | [glossary.md](glossary.md) | look up a term |
 | [../STATUS.md](../STATUS.md) | know where the work stands today and what is next |
@@ -27,6 +27,7 @@ Kept as written at the time. Numbers and plans in them are superseded by the doc
 | --- | --- |
 | [history-2026-12.md](history-2026-12.md) | the log of December 2026: the old STATUS.md of 2026-12-04, whole, then a dated entry per milestone |
 | [history.md](history.md) | the logs of 2026-11-24 to 2026-11-28: the spike, milestones 0-4, sūrahs 1-6 |
+| [history-usul-model.md](history-usul-model.md) | the build log of the engine rewrite (the uṣūl model), 2026-12-07 to 2026-12-10: spikes, strata, the facade, the switch |
 | [01-landscape-and-postmortem.md](01-landscape-and-postmortem.md) | other projects in the field; why the earlier attempt (mushaflab) stalled |
 | [02-spike-reading-model.md](02-spike-reading-model.md) | the data-model spike's plan and day-by-day results |
 | [03-usul-sources.md](03-usul-sources.md) | the uṣūl books and the checking sources, as first surveyed |

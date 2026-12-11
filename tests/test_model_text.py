@@ -1,4 +1,4 @@
-"""The run-time model without the old engine (docs/usul-model.md, "Before the swap, part 2"): the copies of the old
+"""The run-time model without the old engine (docs/history-usul-model.md, "Before the swap, part 2"): the copies of the old
 engine's helpers, loaders and lists (mushaf_model/text.py, sources.py, patterns.py, data/statements/lexicon.yaml) against
 their originals; every base word's tags against the code of 123851c that called the old engine
 (tools/model_tags_oracle.py), over the whole spine and every farsh text, with a broken detector caught for each one
@@ -299,18 +299,18 @@ class WithoutTheOldEngine(unittest.TestCase):
     passages (tests/model_no_old_engine.py): its text is the old engine's reading word for word (or the same segments
     with the old text's marks in another order, the parity's `order`), the default selection is valid, and a tuple an
     implication does not allow is refused by it. The sites of the three madd keys that change no text (madd_arid,
-    lin_hamz, madd_lazim_haraka; docs/usul-model.md, "Stage 0, part 1") are found there too: the old engine's, with the
+    lin_hamz, madd_lazim_haraka; docs/history-usul-model.md, "Stage 0, part 1") are found there too: the old engine's, with the
     same choice keys and values (3:1, the opening letters before the name Allāh; 7:20-22, listed līn of Warsh)."""
 
     # (the last four: a slot added for al-Bazzī, a slot empty for Qālūn, a farsh khulf of Hishām at a stop he chooses a
-    # stop form on, and one of Warsh: data/spine/slots.yaml and data/farsh_text; docs/usul-model.md, "Stage 0, part 2")
+    # stop form on, and one of Warsh: data/spine/slots.yaml and data/farsh_text; docs/history-usul-model.md, "Stage 0, part 2")
     READS = ("warsh:2:1-7", "susi:1", "khallad:2:1-7", "warsh:3:1-3", "warsh:2:106", "warsh:7:20-22", "bazzi:9:100",
              "qalun:40:26", "hisham:6:80", "warsh:39:38")
 
     @classmethod
     def setUpClass(cls):
         cls.CHOICE_READS = _choice_reads()
-        # the rule records (docs/usul-model.md, "Stage 0, part 3b"): defaults, a non-default value, a refusal and a stop
+        # the rule records (docs/history-usul-model.md, "Stage 0, part 3b"): defaults, a non-default value, a refusal and a stop
         # form of a waqf rāwī (the choice reads'), and a span with differences under reasons (warsh 2:1-7)
         cls.RECORD_READS = [("default", "susi", "1", {}), ("default", "hisham", "2:1-5", {}),
                             ("reasons", "warsh", "2:1-7", {})] + \
@@ -392,7 +392,7 @@ class WithoutTheOldEngine(unittest.TestCase):
         self.assertTrue(any(self.got[a]["passage"]["stop_word"] for a in self.READS))
 
     def test_choice_reads(self):
-        """Passages read from (rāwī, ref, choice) alone (mushaf_model/choices.py, docs/usul-model.md "Stage 0, part 3a"):
+        """Passages read from (rāwī, ref, choice) alone (mushaf_model/choices.py, docs/history-usul-model.md "Stage 0, part 3a"):
         a non-default value, a parent with a tied key (the key follows), a choice taḥrīr refuses (refused, with its
         rows), and a stop form other than the first: the choice lists (the keys with more than one value), the text,
         the refusal and the stop form are the old engine's."""

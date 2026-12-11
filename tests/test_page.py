@@ -473,7 +473,7 @@ if __name__ == "__main__":
 
 
 class FarshMark(unittest.TestCase):
-    """Schema 5: a farsh place is marked only where the reading differs from Ḥafṣ's (Eisa, 2026-12-04: Yaʿqūb's وَهُوَ
+    """Schema 5: a farsh place is marked only where the reading differs from Ḥafṣ's (ruled 2026-12-04: Yaʿqūb's وَهُوَ
     2:29:16, Ḥafṣ's text, had the farsh bar), and `diff` holds the letters that differ."""
 
     @classmethod

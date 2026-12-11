@@ -1,5 +1,5 @@
 """The farsh written text against its readings (2026-12-04): the letter a reading names carries the mark, and the rasm is
-kept (Eisa's ruling). Each check with the broken input it catches, and the data passing both."""
+kept (a ruling). Each check with the broken input it catches, and the data passing both."""
 import unittest
 
 from mushaf_data import yamlio
@@ -92,7 +92,7 @@ class Rasm(unittest.TestCase):
         self.assertTrue(problems("2:91:1", "وَقَالُواْ", "قَالُواْ"))
 
     def test_planted_full_letters_at_9_19(self):
-        """Ibn Wardān's سقاة / عمرة 9:19 as written before Eisa's ruling of 2026-12-05 (the rasm's marks): in full
+        """Ibn Wardān's سقاة / عمرة 9:19 as written before the ruling of 2026-12-05 (the rasm's marks): in full
         letters, the yāʾ and the alif dropped. Refused now that the slots are out of OPEN; the rasm spelling, the
         unread letter with the round zero (U+0652), passes, and the data has it."""
         from pipeline.farsh_rasm import OPEN, problems

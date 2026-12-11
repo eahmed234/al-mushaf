@@ -1,6 +1,6 @@
 """The rukūʿ marks of the 13-line Indo-Pak scan: data/layout/ruku_indopak13.json.
 
-Source: sources/indopak13/complete_quran_13line.pdf (848 A4 pages of 1-bit images, no text layer; supplied by Eisa,
+Source: sources/indopak13/complete_quran_13line.pdf (848 A4 pages of 1-bit images, no text layer; supplied by the maintainer,
 2026-12-03). How the edition marks a rukūʿ (read from the pages, see `HOW` below) and every place come from the scan:
 each page was read by a vision reader into pipeline/out/ruku13/pNNN.json (prompt: pipeline/prompt_ruku13.md, page
 images: pipeline/ruku13_prep.py), and every reading a check rejected was looked at again at full resolution and either

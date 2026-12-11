@@ -1,4 +1,4 @@
-"""Hand corrections to the farsh (Eisa, 2026-12-06): `data/farsh_edits/SSS.yaml`, made by Eisa or by an agent and
+"""Hand corrections to the farsh (ruled 2026-12-06): `data/farsh_edits/SSS.yaml`, made by hand or by an agent and
 applied last on every rebuild of the sūrah's `data/farsh_books` (`farsh_books.combine`) and of `data/farsh_text` (the
 text build), so a correction survives any rebuild from the model rows. The built files are never edited by hand.
 
@@ -37,7 +37,7 @@ reading, give the whole place (kind 2). In kind 2 the texts are given for every 
 the statements speak of two things, as 2:67:13's zāy and hamz, so no option is one text) a writer writes them at the
 next batch and a kind-1 edit corrects them. With texts, each rāwī is in one option, or in several with khulf. A
 rāwī with khulf reads two ways, so two options name him (the built books never name him once). A text
-keeps Ḥafṣ's letters (the rasm, Eisa 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
+keeps Ḥafṣ's letters (the rasm, ruled 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
 letters can't show takes `feature: {name: ishmam|ikhtilas, at, of, into}`, as in data/farsh_text.
 """
 from __future__ import annotations

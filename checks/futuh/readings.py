@@ -226,7 +226,7 @@ PLACE_WUJUH = place_wujuh()
 
 def sakt_print(word: str) -> str:
     """How al-Futūḥ prints a word with sakt on al-: the hamzah after ٱلۡ with its fatḥah and no
-    maddah (ٱلۡأٓخِرِ → ٱلۡأَخِرِ). A print convention (Eisa 2026-11-24), applied only when comparing."""
+    maddah (ٱلۡأٓخِرِ → ٱلۡأَخِرِ). A print convention (ruled 2026-11-24), applied only when comparing."""
     return re.sub("(\u0671\u0644\u06e1)\u0623\u0653", "\\1\u0623\u064e", word)
 
 

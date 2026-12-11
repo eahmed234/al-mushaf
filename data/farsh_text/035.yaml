@@ -624,7 +624,7 @@
     from:
     - '035#15 wafi 257: بتسهيل الهمزة الثانية بين بين'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَٰٓيۡتُمۡ
     readers:
     - warsh
@@ -633,7 +633,7 @@
     from:
     - '035#15 wafi 257: بإبدال الهمزة الثانية ألفاً مع المد المشبع'
     note: 'text of k420 (same word, same readings); round 2: from the reading (wafi 235 / 257 / 204, idah 113-114): tas-hīl on the alif seat (U+06EC),
-      ibdāl as an alif with its maddah; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+      ibdāl as an alif with its maddah; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: أَرَءَيۡتُمۡ
     readers:
     - bazzi

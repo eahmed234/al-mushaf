@@ -1,5 +1,5 @@
 # The Python side of al-Mushaf. Nothing is installed as a package: every command runs from the repo root
-# (`python -m mushaf_data.api …`, `python tools/test.py`). This file only pins what those commands need.
+# (`python -m checks.api --quick`, `python tools/test.py`). This file only pins what those commands need.
 #
 #   python3 -m venv .venv
 #   .venv/bin/pip install -e ".[render]"     # or just -e . for the engine, the pipeline and the checks

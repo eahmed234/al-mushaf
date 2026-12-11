@@ -1,10 +1,10 @@
-"""The uṣūl freeze (Eisa, 2026-12-02): a farsh batch does not change the uṣūl; an uṣūl problem it meets becomes an entry of
+"""The uṣūl freeze (ruled 2026-12-02): a farsh batch does not change the uṣūl; an uṣūl problem it meets becomes an entry of
 data/usul_problems.yaml instead of a fix.
 
     python3 -m pipeline.usul_freeze [--base HEAD]          # which frozen files differ from the base (exit 1 if any)
 
 `pipeline.batch` (both halves) runs the three checks below and stops when one fails; `--thaw "reason"` is the only way past
-(for the orchestrator's audited fixes; it is printed loudly and recorded in the batch report).
+(for reviewed fixes; it is printed loudly and recorded in the batch report).
 
 1. **Frozen files** (`FROZEN`, below): any of them that differs from the base revision (`--base`, default HEAD: the audited
    state), tracked or new, stops the batch before it does anything. Byte for byte, by git.
@@ -72,17 +72,17 @@ def changed(base: str = "HEAD", root: Path = ROOT, frozen: list[str] = FROZEN) -
 
 
 def refuse_message(files: list[str], base: str) -> str:
-    return ("\nSTOPPED by the uṣūl freeze (Eisa, 2026-12-02): frozen files differ from " + base + ":\n"
+    return ("\nSTOPPED by the uṣūl freeze (ruled 2026-12-02): frozen files differ from " + base + ":\n"
             + "".join(f"  - {f}\n" for f in files)
             + "A farsh batch does not change the uṣūl. Put the change back (git diff " + base + " -- <file>) and write the problem in\n"
-              "data/usul_problems.yaml instead (python3 -m pipeline.usul_problems). Only the orchestrator's audited fix may pass, with\n"
+              "data/usul_problems.yaml instead (python3 -m pipeline.usul_problems). Only a reviewed fix may pass, with\n"
               "--thaw \"reason\".\n")
 
 
 def thaw_message(reason: str, files: list[str]) -> str:
     return (f"\n{THAW_BANNER}\n!!! THAW: the uṣūl freeze is overridden (--thaw): {reason}\n"
             + (f"!!! frozen files changed: {', '.join(files)}\n" if files else "!!! no frozen file changed\n")
-            + "!!! Every stop of the freeze is reported but does not stop this run. For the orchestrator's audited fixes only.\n"
+            + "!!! Every stop of the freeze is reported but does not stop this run. For a reviewed fixes only.\n"
             + f"{THAW_BANNER}\n")
 
 

@@ -13,11 +13,11 @@ reasons behind a decision.
 - **Uṣūl are frozen.** Do not change a file in `pipeline/usul_freeze.py`'s `FROZEN` (most of
   `mushaf_data/`, `data/usul/`, `data/constraints.yaml`, …) without an approved thaw. Rendering
   needs go in new modules on top of `Mushaf.read()`. See `docs/extraction.md`.
-- **Check the data before calling something taḥrīr, khulf or an omission.** Put to Eisa only what
+- **Check the data before calling something taḥrīr, khulf or an omission.** Ask the maintainer only what
   the pages cannot answer, neutrally, with the page numbers.
 - **Anything judged by eye is shown as an image**: the print beside the output.
 - **Every check needs a broken input it catches.**
-- Decisions are Eisa's (for Eisa and Yusuf). Record one in `docs/decisions.md`.
+- Decisions on readings are the maintainer's. Record one in `docs/decisions.md`, with its date and pages.
 
 ## Before finishing
 
@@ -26,6 +26,23 @@ reasons behind a decision.
   `docs/checks.md` before finishing.
 - A `web/` change: `npm test` and `npm run typecheck` in `web/`.
 - Update `STATUS.md` by replacing lines, not appending. Fix any doc your change made wrong.
-- Leave commits to the orchestrating session unless told otherwise.
+- A delegated agent leaves commits to whoever briefed it.
 - **Commit messages**: a subject of at most 72 characters saying what changed ("Farsh of sūrahs 18-19"), a blank
   line, then the details (pages, counts, proofs) in the body. `git log --oneline` must stay readable.
+
+## Delegating
+
+Size the worker to the work, and say so on every call: a subagent or session always gets a `model` and an
+`effort`, never the caller's own by default.
+
+| Work | Model, effort |
+|---|---|
+| Mechanical, with a rule and a check that proves it (renames, repointing cites, running a listed command) | Haiku, medium |
+| Docs, tests, tools, ordinary render / web / pipeline code | Sonnet, medium or high |
+| Engine or data-model changes; reading book pages for a qirāʾāt question | Opus, medium (high only when stuck) |
+| Auditing a diff, deciding what a page settles, the brief itself | the orchestrating session |
+
+- A brief names the files, what done looks like, and the checks to run. It gives no rule from memory: the
+  worker reads the page.
+- Workers run `tools/test.py --changed`; the full suite runs once, by whoever commits.
+- Two workers never edit the same files at once.

@@ -802,7 +802,7 @@
     - ibn_dhakwan
     from:
     - '023#21 wafi 315: بإسكان الراء وحذف الألف بعدها (خرج)'
-    note: 'sukūn on the rāʾ, the alif not read (wafi 315): the alif kept with the round zero U+0652, as Ibn ʿĀmir''s print p. 346 writes it (Eisa
+    note: 'sukūn on the rāʾ, the alif not read (wafi 315): the alif kept with the round zero U+0652, as Ibn ʿĀmir''s print p. 346 writes it (ruled
       2026-12-05, the rasm''s marks)'
   - text: فَخَرَاجُ
     readers:
@@ -878,7 +878,7 @@
     from:
     - '023#24 wafi 50: بالسين'
     - '023#24 idah 53: بالسين كقنبل'
-    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (Eisa 2026-12-05):
+    note: 'text of k063 (same word, same readings); Sīn for ṣād (سِرَٰطٖ); Ruways like Qunbul. Spelt as the rāwī''s print writes it (ruled 2026-12-05):
       a ṣād with a small sīn.'
   - text: صِرَٰطٖ
     feature:

@@ -280,7 +280,7 @@ MASAIL = [
     (28, 226, "2:31:12", "khalaf_an_hamzah", {"mixed": True, "rasm_letter": True}, 25, 15, 25,
      "the mixed product: 5 × 5"),
     (28, 225, "2:31:12", "hisham", {}, 5, 5, 5, "ḥadhf merges"),
-    # the twelve the model lacked before 2026-12-08 (docs/usul-model.md, "Waqf of Ḥamzah", the masāʾil)
+    # the twelve the model lacked before 2026-12-08 (docs/history-usul-model.md, "Waqf of Ḥamzah", the masāʾil)
     (1, 185, "19:74:9", "khalaf_an_hamzah", {}, 3, 3, 3, "ibdāl; idghām after it; the rasm's ḥadhf: all from the qaṣīd"),
     (2, 186, "17:60:10", "khalaf_an_hamzah", {}, 3, 3, 3, "the same; the idghām of the wāw into the yāʾ by wafi 117 "
                                                           "(muradi 186: outside the qaṣīd)"),
@@ -338,7 +338,7 @@ class Masail(unittest.TestCase):
 # (the start of its `Derivation.new`, the option it is behind or None for a default one, a masʾalah's slot, rāwī).
 # Each is checked on its masʾalah's word: present by default iff it is a default one, present with its option, and
 # taken away (a broken derive) the count with the options changes. The words of each class over the spine are counted
-# in docs/usul-model.md ("Waqf of Ḥamzah").
+# in docs/history-usul-model.md ("Waqf of Ḥamzah").
 
 ADDED = [
     ("idghām after the ibdāl", None, "19:74:9", "khalaf_an_hamzah"),

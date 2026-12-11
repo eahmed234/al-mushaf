@@ -579,7 +579,7 @@ def _strip(v, gone: frozenset):
     return v
 
 
-# Stage 3 (docs/usul-model.md, "Stage 3"): the model build writes the catalogue's `constraints` part and its `relations`
+# Stage 3 (docs/history-usul-model.md, "Stage 3"): the model build writes the catalogue's `constraints` part and its `relations`
 # field from data/relations (render/validity.py). A catalogue difference there is named STAGE3 when the new catalogue's
 # part is exactly what render.validity writes from the relation now (the restatement: a stop row over the derivation's
 # field, a `cond` carried by keys, the rows the relation does not hold left out of `not_evaluated`, the new field), and

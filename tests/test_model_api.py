@@ -403,7 +403,7 @@ class Reasons(unittest.TestCase):
 
 @spine
 class SuraEndUnjoined(unittest.TestCase):
-    """Stage 4 (docs/usul-model.md, "Stage 4", part 1): a sūrah's last word read on into the next sūrah (`stop=False`,
+    """Stage 4 (docs/history-usul-model.md, "Stage 4", part 1): a sūrah's last word read on into the next sūrah (`stop=False`,
     checks.api's mode) is not joined to it (rules.Ctx.sura_end; decisions.md, «no connection» between two sūrahs):
     20:135:11 keeps the imālah of the ruʾūs as at its end (the alif drops before the next sūrah's sākin only in waṣl,
     wafi 155), and Warsh's ṣilah of 47:38:29, which only a hamzah calls (wafi 52), does not come; the ṣilah before a

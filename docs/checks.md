@@ -70,18 +70,18 @@ cd web && npm test          # node --test test/ (the client: layout, justificati
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). The Node version needed to run `.ts` tests directly is not verified here.
+The web tests read the page views and packs under `build/`: build them first (§5). CI runs them on Node 24 (`.github/workflows/ci.yml`).
 
 ## 2. The checks
 
-**The engine they read** (stage 4, 2026-12-10): `checks.api` and what reads its rows or calls the engine through public
+**The engine they read** (since 2026-12-10): `checks.api` and what reads its rows or calls the engine through public
 calls (`checks.usul_debt`, `tools/check.py`, `tools/editor.py`, `tools/golden.py`, `tools/thaw_diff.py`, guard 1 of
 `pipeline.usul_guard`, `pipeline.farsh_text_sheet`) read the engine `render/engine.py` picks: the uṣūl model by default,
 the old engine with `--engine old` (on `checks.api`, `render.pack`, `render.page`) or `MUSHAF_ENGINE=old`. The checks
 that reach into the old engine's own methods stay on it by name until stage 5: `checks.usul_listed` (a stop inside an
 āyah), `checks.mudgham` (`_context`, `_occs`, `_wujuh`), `checks.futuh.fill` (the kubrā edition), guard 3 of
 `pipeline.usul_guard` and `pipeline.gate` (`NoFarsh`). The model reads the books' farsh and the sughrā only:
-`checks.api --farsh budur` needs `--engine old`. docs/usul-model.md, "Stage 4".
+`checks.api --farsh budur` needs `--engine old`. See [usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved).
 
 Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
 subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
@@ -106,7 +106,7 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 | `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
 | `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot and the gate) |
 | `python3 -m checks.futuh.farsh_text [--surah N …] [--rawi R] [--show N]` | the written option text against the forms al-Futūḥ's rows print for each rāwī (uṣūl folded); the only check for the twelve ruwāt KFGQPC lacks; `strict_same` is used by `usul_debt` | S, M | occasional |
-| `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting on Eisa); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
+| `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting for a ruling); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
 | `python3 -m checks.futuh.readings --upto A [--test A-B] [--book] [--vs-rows] [--show]` | every row/rāwī pair of al-Futūḥ's 1:1-2:20 reproduced by the engine (`--book`: from `data/profiles.yaml`) | S, M | occasional (the row test) |
 | `python3 -m checks.futuh.fill_check --surah N … [--futuh] [--out FILE]` | the filler against the books' farsh text (1-6), or al-Futūḥ alone (7-); `build/fill_check.json` | S, M | frozen (with `fill`) |
 | `python3 -m checks.futuh.fill --surah N [--show N]` | fills al-Futūḥ's jamʿ rows with the ruwāt the engine places in them | S, M | frozen (library still imported by the pilot and `fill_check`) |
@@ -155,7 +155,7 @@ A difference a check finds is **open** until someone reads it on its page and de
 | Finding | Goes to |
 | --- | --- |
 | an error in a farsh row or text | a fix in `pipeline/out/` or the `pipeline/farsh_fixes.py` tables, rebuilt (extraction.md §2) |
-| an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); fixed only in an audited thaw (extraction.md §3) |
+| an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); fixed only in a reviewed thaw (extraction.md §3) |
 | not an error: the print's convention, or a limit of the check | an entry in an explained register, with a cite and a reason |
 
 | Register | Read by | Entry | Rule |
@@ -168,8 +168,8 @@ A difference a check finds is **open** until someone reads it on its page and de
 Rules:
 
 1. Never add an explained entry to make a number go down. The entry must name a page or a print and say why.
-2. Explained registers are not frozen: an entry there hides a difference from every check, so the auditor reviews each
-   new one.
+2. Explained registers are not frozen: an entry there hides a difference from every check, so each new one needs a
+   review.
 3. No book text in a register: page, verse number and an English reason only.
 4. When a fix makes an explained difference agree, remove the entry.
 
@@ -215,7 +215,7 @@ first. A changed frozen file is reported as a thaw: the counts show what it touc
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
 | Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
 | Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
-| An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
+| An explained register | `python3 tools/test.py`; the check that reads it | the entry is reviewed |
 | Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
@@ -252,7 +252,7 @@ The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the
 
 ## 6. The by-eye check for rendering: print sheets
 
-Eisa's printed muṣḥafs (`books/*-ED-6.pdf`, gitignored, image-only, one per qāriʾ, two for al-Kisāʾī) are the main
+The printed muṣḥafs (`books/*-ED-6.pdf`, gitignored, image-only, one per qāriʾ, two for al-Kisāʾī) are the main
 thing a render is checked against by eye. Each is the Madinah 15-line page with the letters that differ from Ḥafṣ
 coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the qāriʾ's uṣūl.
 

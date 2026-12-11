@@ -1,4 +1,4 @@
-"""The model's choices (docs/usul-model.md, "Stage 0, part 3a"): mushaf_model/choices.py, a passage's choice keys with
+"""The model's choices (docs/history-usul-model.md, "Stage 0, part 3a"): mushaf_model/choices.py, a passage's choice keys with
 their values in order and cites, the ties, the `farsh:` keys and the stop forms (Mushaf.choices / Mushaf.prepare's
 `avail`), and the choice read under a (partial) choice: defaults, tied keys following their parent, a value refused, a
 selection taḥrīr refuses (Mushaf.read's ValueError), the stop form chosen. The whole proof is `python3

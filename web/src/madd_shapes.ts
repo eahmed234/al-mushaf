@@ -1,5 +1,5 @@
 /**
- * Candidate shapes for the maddah's second form (form B, a ṭūl; src/madd.ts), a mockup for Eisa (2026-12-04: doubled
+ * Candidate shapes for the maddah's second form (form B, a ṭūl; src/madd.ts), a mockup (2026-12-04: doubled
  * is the clearest but the ugliest; a shape of our own). Each sits where the font's maddah sits (its glyph's own frame,
  * font units, y up) and reads as "a maddah, more of it".
  *

@@ -141,7 +141,7 @@ test("Khallād without sakt on al- stops on an al- word with naql only (wafi 106
   const c = cat("khallad"), packs = allPacks("khallad");
   const binds = c.constraints.enforced.find((x) => x.id === "khallad_sakt_al_waqf")?.binds ?? [];
   assert.ok(binds.length > 0 && binds.every((b) => b.at_stop?.cats.includes("waqf")), "the constraint binds on no stop");
-  // no stop form chosen: naql by itself (Eisa 2026-12-05), nowhere refused
+  // no stop form chosen: naql by itself (ruled 2026-12-05), nowhere refused
   assert.deepEqual(refusedOn(packs, c, { sakt_al: "none" }), []);
   assert.deepEqual(globalConflicts(c, { sakt_al: "none" }), []);
   assert.deepEqual(globalConflicts(c, {}), []);   // the default (sakt) passes

@@ -1,4 +1,4 @@
-"""The passage a rāwī reads, without the old engine (docs/usul-model.md, "Stage 0, part 2"): for a rāwī, a reference and a
+"""The passage a rāwī reads, without the old engine (docs/history-usul-model.md, "Stage 0, part 2"): for a rāwī, a reference and a
 choice, the slots he reads, the word after them that the rules read, where the passage stops, and the farsh text he
 reads at each farsh word, with the words the rules run on. It restates the first half of `mushaf_data.api.Mushaf.prepare`
 (`_span`, `_keyed`, `_context`, `_farsh`, `_groups`, `_texts`, `_base_texts`) over the model's loaders (sources.py: the

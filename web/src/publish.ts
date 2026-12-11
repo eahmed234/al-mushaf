@@ -31,7 +31,7 @@ export function reduceCites(cs: readonly string[] | null | undefined): string[] 
 
 /**
  * A label cut from a data description: the text before its first gloss, " (", ";" or ":" (and "," when `comma`),
- * after any leading "some_id: " prefix. "madd al-badal (lengths: …; Eisa 2026-11-25)" → "madd al-badal";
+ * after any leading "some_id: " prefix. "madd al-badal (lengths: …; ruled 2026-11-25)" → "madd al-badal";
  * "imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)" → "the final alif from yāʾ or written with yāʾ".
  * Nothing is added: the label is a prefix of the data's own words.
  */
@@ -75,7 +75,7 @@ export interface SlimCatalogue {
   keys: SlimKey[];
   tied: Record<string, string[]>;
   constraints: { enforced: SlimConstraint[] };
-  /** The whole reading's rows (render/validity.py `reading`; docs/usul-model.md, "Stage 3"): present in a catalogue
+  /** The whole reading's rows (render/validity.py `reading`; docs/history-usul-model.md, "Stage 3"): present in a catalogue
    *  built from the model. A catalogue without it (pack/v5 as built by the old engine) is judged by `binds` alone. */
   relations?: SlimRelations;
 }

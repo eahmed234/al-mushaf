@@ -441,7 +441,7 @@
     cite: wafi 246
     book: wafi
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh]
-# Yaʿqūb's and Khalaf's ruwāt read rafʿ (Eisa 2026-12-05: budur 79; their prints' p84); idah 232 fn 3's
+# Yaʿqūb's and Khalaf's ruwāt read rafʿ (ruled 2026-12-05: budur 79; their prints' p84); idah 232 fn 3's
 # row for them was taken out of pipeline/out/farsh/idah/p232.json
 - place: ['4:34:21']
   words: ٱللَّهُۚ

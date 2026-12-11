@@ -161,7 +161,7 @@
     - ibn_wardan
     from:
     - '009#5 idah 269: سقاة بضم السين من غير ياء'
-    note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero (U+0652, KFGQPC's never-read mark) (Eisa 2026-12-05)
+    note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero (U+0652, KFGQPC's never-read mark) (ruled 2026-12-05)
   - text: سِقَايَةَ
     readers:
     - qalun
@@ -203,7 +203,7 @@
     from:
     - '009#6 idah 269: عمرة بفتح العين من غير ألف بعد الميم'
     note: fatḥah on the ʿayn and the mīm, the alif after the mīm not read; on the rasm, the alif with the round zero (U+0652, KFGQPC's never-read
-      mark) (Eisa 2026-12-05)
+      mark) (ruled 2026-12-05)
   - text: وَعِمَارَةَ
     readers:
     - qalun
@@ -1919,7 +1919,7 @@
     - rawh
     from:
     - '009#46 idah 273: بتخفيف اللام على أنها حرف جر (إلى)'
-    note: 'al-Futūḥ (v2-p420-fn1, v2-p420-r7, v2-p420-r8); rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'al-Futūḥ (v2-p420-fn1, v2-p420-r7, v2-p420-r8); rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: إِلَّآ
     readers:
     - qalun
@@ -2295,7 +2295,7 @@
     - idris
     from:
     - '009#55 wafi 211: بالقصر أي حذف حرف المد بعد الهمزة'
-    note: 'wāw after the hamzah dropped; rasm kept (Eisa, 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
+    note: 'wāw after the hamzah dropped; rasm kept (ruled 2026-12-04): spelt on the Ḥafṣ skeleton as the print writes it'
   - text: رَءُوفٞ
     readers:
     - qalun

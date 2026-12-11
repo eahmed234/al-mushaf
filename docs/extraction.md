@@ -34,7 +34,7 @@ Three lines of work run on this flow:
 | Line | Prompt | Rows | Builders | Output | State |
 | --- | --- | --- | --- | --- | --- |
 | Uṣūl tables | `prompt_rules.md` (a second, unifying prompt and its scripts were retired on 2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | built once from the rows (2026-11-26); since 2026-12-05 `data/usul/` is edited by hand, citing the page, and `anchor --write` places its listed words | `data/usul/` | **frozen** (section 3) |
-| Farsh | `prompt_farsh.md` (readers), `prompt_farsh_text.md` (writers), `prompt_budur.md` (al-Budūr verdicts) | `pipeline/out/farsh/{wafi,idah}/`, `pipeline/out/farsh_text/`, `pipeline/out/budur_verdicts/` | `farsh_books`, `farsh_text`, `farsh_ops`, `gate`, `coverage`, all driven by `batch` | `data/farsh_books/`, `data/farsh_text/` | **live**: one batch of sūrahs per session (section 2) |
+| Farsh | `prompt_farsh.md` (readers), `prompt_farsh_text.md` (writers), `prompt_budur.md` (al-Budūr verdicts) | `pipeline/out/farsh/{wafi,idah}/`, `pipeline/out/farsh_text/`, `pipeline/out/budur_verdicts/` | `farsh_books`, `farsh_text`, `farsh_ops`, `gate`, `coverage`, all driven by `batch` | `data/farsh_books/`, `data/farsh_text/` | **live**: one batch of sūrahs at a time (section 2) |
 | Smaller lines | see below | | | | mostly done |
 
 The smaller lines:
@@ -66,7 +66,7 @@ A reader gets one page file: `# <slug> page N`, then `## PAGE` (the page text fr
 `## NEXT PAGE BEGINS (context only)` (the first 600 characters of the next page). `python3 -m pipeline.pack budur A-B`
 writes these for al-Budūr only, with the Ḥafṣ words the page speaks of; for any other book it raises
 `NotImplementedError`. No command in the repo writes the al-Wāfī and al-Īḍāḥ farsh packs: they are written in that
-format by a short script of the session's own (the old log's instruction; the script is not committed). `pipeline.tahrir
+format by a short script (not committed). `pipeline.tahrir
 pack` writes al-Ḍabbāʿ's.
 
 TXT page *n* = PDF page *n* = Aljam3 page *n*; for al-Wāfī and al-Īḍāḥ it is also the printed page.
@@ -80,14 +80,14 @@ python3 tools/book.py wafi --pdf 74 p.png  # render a PDF page (needs pymupdf: t
 
 ## 2. The farsh batch
 
-One session does one batch of sūrahs. `data/farsh_books/` holds all 114 sūrahs (one file per sūrah, `001.yaml` …
+A batch is a run of sūrahs taken through the steps below together. `data/farsh_books/` holds all 114 sūrahs (one file per sūrah, `001.yaml` …
 `114.yaml`; batch 18-114 built 18 on) and `data/farsh_text/` every sūrah with a farsh place. The chapter pages are
 registered for all 114 (`pipeline.farsh_class.CHAPTERS`, Python ranges, end excluded): al-Kahf's heading is on wafi 310
 and idah 299 (idah 298 is blank), and the last chapters end at al-Wāfī p. 382 and al-Īḍāḥ p. 395. The steps below
 are the same for a rerun of any range.
 
 `pipeline.batch` runs every mechanical step and writes one report. The readers and the writers are model subagents
-the session starts; the command tells you which pages lack rows and which cases need a writer.
+started by hand or by an agent; the command tells you which pages lack rows and which cases need a writer.
 
 ### Steps
 
@@ -155,18 +155,18 @@ the session starts; the command tells you which pages lack rows and which cases 
 
     | Group | Action |
     | --- | --- |
-    | confirmed (al-Budūr with the books) | settled without Eisa |
-    | to Eisa (al-Budūr with al-Futūḥ's footnote against the books) | send with the three pages; al-Wāfī stands until he rules |
+    | confirmed (al-Budūr with the books) | settled by the pages |
+    | for a ruling (al-Budūr with al-Futūḥ's footnote against the books) | put with the three pages; al-Wāfī stands until it is ruled |
     | uṣūl (al-Futūḥ differs on uṣūl only) | not a farsh question |
-    | to the auditor (something else, or no sentence found) | the auditor reads the pages |
+    | for review (something else, or no sentence found) | the reviewer reads the pages |
 
     No reading changes on al-Budūr's verdict alone.
 11. **Finish:** `python3 tools/test.py` (checks.md §4); commit `pipeline/out/` in its own repo, then the data here.
 
-Settled without Eisa: al-Futūḥ's footnote and the books agree, or al-Budūr confirms the books. Everything else goes to
-him with the pages. **al-Wāfī wins a disagreement** until he rules.
+Settled by the pages: al-Futūḥ's footnote and the books agree, or al-Budūr confirms the books. Everything else is put
+for a ruling with the pages. **al-Wāfī wins a disagreement** until it is ruled.
 
-### For batch 18 (al-Kahf) on (Eisa, 2026-12-05; `docs/decisions.md`)
+### For batch 18 (al-Kahf) on (ruled 2026-12-05; `docs/decisions.md`)
 
 - **Ḥafṣ's four sakt places are farsh, not uṣūl** (wafi 310, the first verses of al-Kahf's farsh; budur 190): 18:1, 36:52,
   75:27, 83:14. Each is a farsh row whose other readers, the nineteen besides Ḥafṣ, read without the sakt. The rows come
@@ -174,10 +174,10 @@ him with the pages. **al-Wāfī wins a disagreement** until he rules.
 - **No basmalah wujūh for now.** Each sūrah is written as ended on, the next as begun on its own; no engine thaw for it.
   The basmalah table's two listed entries with no places stay as they are.
 
-### Correcting the farsh by hand: `data/farsh_edits` (Eisa, 2026-12-06)
+### Correcting the farsh by hand: `data/farsh_edits` (decided 2026-12-06)
 
-From sūrah 18 on, the models draft a sūrah's farsh in its batch and Eisa reviews it against the page. A correction,
-his or an agent's, goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
+From sūrah 18 on, the models draft a sūrah's farsh in its batch and a person reviews it against the page. A correction,
+a person's or an agent's, goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
 (the built files stay generated). The format is in [data.md](data.md#farsh_editssssyaml).
 
 The farsh editor writes the file for you: `.venv/bin/python tools/editor.py` opens a page with each place of a sūrah,
@@ -277,13 +277,13 @@ and the report's last section.
 ### Rules for contributors
 
 1. Never edit a frozen file inside a batch. If the batch refuses to start, put the file back
-   (`git diff HEAD -- <file>`) or commit the audited change first.
+   (`git diff HEAD -- <file>`) or commit the reviewed change first.
 2. When the batch stops at the end, decide for each item: a farsh error (fix the row, rerun) or an uṣūl problem.
 3. For an uṣūl problem, add an entry to `data/usul_problems.yaml` and rerun. Fields: `id` (unique, snake_case),
    `status` (`open` | `ruled` | `fixed`), `category` (a `data/usul` table, or `engine`), `slots`, `ruwat`, `engine`
    (what the engine reads), `page` (what the page or KFGQPC says), `cite`, `found` are required; `ruling` (for
-   `ruled`: Eisa's ruling and date), `commit` (for `fixed`), `note` are optional. A `fixed` entry covers nothing. Check with `python3 -m pipeline.usul_problems [--slot S:A:W] [--status open]`.
-4. An uṣūl fix happens only in an audited thaw: `python3 -m pipeline.batch … --thaw "reason"` (a banner at start and
+   `ruled`: the ruling and its date), `commit` (for `fixed`), `note` are optional. A `fixed` entry covers nothing. Check with `python3 -m pipeline.usul_problems [--slot S:A:W] [--status open]`.
+4. An uṣūl fix happens only in a reviewed thaw: `python3 -m pipeline.batch … --thaw "reason"` (a banner at start and
    end, the reason in the report). A table fix is an edit of its `data/usul/*.yaml` file, citing the page; if a
    listed entry's words changed, `python3 -m pipeline.anchor --write` recomputes its places. Prove what the fix changed:
    `python3 tools/thaw_diff.py snap` before and after (every rāwī, 114 sūrahs), then
@@ -317,10 +317,10 @@ current work).
 | `farsh_fixes.py` | the hand fixes `farsh_books` applies, each read on its page: `PINS`, `FORMS`, `UNPIN`, `NOTES`, and `EXTRA` loaded from `pipeline/out/farsh/extra.yaml` | live (data) |
 | `farsh_class.py` | `CHAPTERS` (farsh chapter pages per sūrah, read by `batch` and `gate`); its CLI classes places of `data/farsh/` as rule or farsh (`--write`) | live (`CHAPTERS`); CLI legacy |
 | `farsh_text.py` | option text: `pack`, `fill`, `validate`, `build`, `measure` → `data/farsh_text/` | live |
-| `farsh_edits.py` | the hand corrections in `data/farsh_edits/` (Eisa, 2026-12-06): checks them, applies them in `combine` and the text build; `show`, `apply`, `check` | live |
+| `farsh_edits.py` | the hand corrections in `data/farsh_edits/` (decided 2026-12-06): checks them, applies them in `combine` and the text build; `show`, `apply`, `check` | live |
 | `farsh_ops.py` | single-change rules for option text; `TRUSTED` is used by `farsh_text fill`; `measure` | live |
 | `farsh_marks.py` | the (mark, letter) pairs a reading names, checked against a text; `READ` the page-read exceptions | live |
-| `farsh_rasm.py` | the rasm kept (Eisa, 2026-12-04): `skeleton`, `RASM` (the muṣḥafs' real differences, with pages), `OPEN` (waiting on Eisa) | live |
+| `farsh_rasm.py` | the rasm kept (ruled 2026-12-04): `skeleton`, `RASM` (the muṣḥafs' real differences, with pages), `OPEN` (waiting for a ruling) | live |
 | `gate.py` | the pre-writer gate; `build/gate_*.md` | live |
 | `coverage.py` | matn verses / statements with no kept row; reads `data/coverage_explained.yaml` | live |
 | `validate.py` | quote-on-page checks, quotes → offsets; library for `coverage`, `farsh_books`, `score` | live (library) |
@@ -359,7 +359,7 @@ current work).
 
 | Source | Slug | Role |
 | --- | --- | --- |
-| al-Wāfī (al-Qāḍī), on the Shāṭibiyyah | `wafi` | **record** for the uṣūl of the seven and, with al-Īḍāḥ, the farsh; aṣl versus farsh comes from its uṣūl sections; wins a disagreement until Eisa rules |
+| al-Wāfī (al-Qāḍī), on the Shāṭibiyyah | `wafi` | **record** for the uṣūl of the seven and, with al-Īḍāḥ, the farsh; aṣl versus farsh comes from its uṣūl sections; wins a disagreement until it is ruled |
 | al-Īḍāḥ (al-Qāḍī), on the Durrah | `idah` | **record** for the uṣūl and farsh of the three |
 | al-Budūr al-Zāhirah (al-Qāḍī) | `budur` | farsh of 1-6 was built with it; since 2026-12-02 a targeted third reading per batch (looked up, never extracted in full); its per-rubʿ lists feed `checks.mudgham` and the imālah lists |
 | al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah | `dabba` | taḥrīr of the Shāṭibiyyah (`data/tahrir/`) |

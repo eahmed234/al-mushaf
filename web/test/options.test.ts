@@ -64,7 +64,7 @@ test("cites: reduced to book and page; no Arabic left in any published cite", ()
 });
 
 test("public text: a published catalogue holds labels and cites only, no description, note or working note", () => {
-  assert.equal(publicLabel("madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; Eisa 2026-11-25)"), "madd al-badal");
+  assert.equal(publicLabel("madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)"), "madd al-badal");
   assert.equal(publicLabel("imala_zad: زاد", { colon: false }), "زاد");
   assert.equal(publicLabel("two hamzahs across words, same vowel", { comma: true }), "two hamzahs across words");
   assert.throws(() => assertPublic({ keys: [{ what: "x" }] }, "t"), /prose field/);

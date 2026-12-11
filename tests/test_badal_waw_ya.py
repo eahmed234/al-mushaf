@@ -1,4 +1,4 @@
-"""The badal's wāw and yāʾ (docs/decisions.md, «Badal after a hamzah with a wāw or a yāʾ», Eisa 2026-12-09; wafi 75-77):
+"""The badal's wāw and yāʾ (docs/decisions.md, «Badal after a hamzah with a wāw or a yāʾ», ruled 2026-12-09; wafi 75-77):
 the model's badal rule finds a wāw or yāʾ of madd after a hamzah as it finds the alif (mushaf_model/rules.py,
 `_badal_waw_ya`). Warsh is the one rāwī with more than one wajh (qaṣr, tawassuṭ, ṭūl; wafi 75), so his sites are the
 choice `badal`. One word per class of the survey (build/badal/survey_warsh.txt: the hamzah kept, on a kashida, moved
@@ -15,7 +15,7 @@ from mushaf_model import rules as R
 THREE = ["qasr", "tawassut", "tul"]
 # (slot, class): one word of each class of the survey, Warsh's three wujūh at each
 CLASSES = [
-    ("20:48:3", "wāw after a hamzah moved into the word before by naql (Eisa's word)"),
+    ("20:48:3", "wāw after a hamzah moved into the word before by naql (the ruled word)"),
     ("2:14:16", "wāw after a hamzah kept"),
     ("2:255:46", "wāw after a hamzah kept, on a kashida"),
     ("2:93:24", "yāʾ after a hamzah kept"),
@@ -63,7 +63,7 @@ class Classes(unittest.TestCase):
     def test_classes(self):
         self.check_classes()
 
-    def test_eisas_word_record(self):
+    def test_ruled_word_record(self):
         """20:48:3 for Warsh: the word card's badal row, its three wujūh cited wafi 75, qaṣr read by default; Ḥafṣ has
         the row with qaṣr alone."""
         _, rs = _records("warsh", "20:48:3")

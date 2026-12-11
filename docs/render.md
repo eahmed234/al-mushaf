@@ -1,20 +1,20 @@
 # Rendering: from the engine to the screen
 
 How a page of one [riwāyah](glossary.md) gets from `Mushaf.read()` ([api.md](api.md)) to pixels in the browser, which
-files take part, and the formats on the way. Everything here is checked against the code as of 2026-12-04 (§2, §4
-and §7 as of 2026-12-07). Field tables for the committed layout data are in [data.md](data.md). What the apps download,
+files take part, and the formats on the way. Figures carry the date they were recorded on (§2, §4 and §7 were last checked against the code in December 2026). Field tables for the committed layout data are in [data.md](data.md). What the apps download,
 and the rule for syncing it: [packs.md](packs.md).
 
 Two rules hold on the whole path:
 
 - **The renderer knows no [qirāʾāt](glossary.md) rule.** Python reshapes engine output into plain JSON at build time.
   The browser only looks things up, shapes, lays out and paints.
-- **No book text is published.** Cites reach the site as book and page only (see [What is never published](#what-is-never-published)).
+- **No book text is published.** Cites reach the site as book and page only (see [What is never published](#9-what-is-never-published)).
 
 ## 1. The path
 
 ```
-Mushaf.read(rawi, ref, choice, marks=True)            mushaf_data/api.py (the engine)
+Mushaf.read(rawi, ref, choice, marks=True)            mushaf_model/api.py (render/engine.py picks it;
+                                                      mushaf_data/api.py with --engine old)
         │
         ▼
 render/page.py  view() / page_view()                  page view, schema 5
@@ -71,10 +71,10 @@ Corrections to the usual picture:
 
 | What | Needs | Why |
 | --- | --- | --- |
-| Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | `mushaf_data/yamlio.py` imports `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
+| Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | the engine's loaders import `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
 | `render.page --shape-dump` | `uharfbuzz` | The `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its dumps). |
 | `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | The same extras. |
-| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `node --test test/` on `.ts` files. This machine has Node v26.14.0. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
+| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `node --test test/` on `.ts` files. Developed on Node 26; CI uses Node 24. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
 
 Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from
 the repo root.
@@ -115,7 +115,7 @@ $PY -m render.pack build --jobs 7
 $PY -m render.pack --engine old --out build/stage2/pack_old build --jobs 7
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
 $PY -m render.pack validity         # build/pack/vectors/validity.json, needed by web/test/reading.test.ts
-$PY -m render.pack prove            # optional: 35,079 random choices against the engine and the relation
+$PY -m render.pack prove            # optional: random choices against the engine and the relation (about 35,000)
 
 cd web
 npm ci
@@ -135,8 +135,8 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
 
-The packs of pages 1-604 are live (the site's `pack/v5/index.json` equals the local one, checked 2026-12-07). Whether the
-site's web code is the current build: not verified.
+The packs of pages 1-604 are live; deploys are recorded in STATUS.md and tagged `pack-v5-DATE`. Whether the site's web
+code is the current build is not checked here.
 
 `.claude/launch.json` configurations: `web` (`npm run dev`, port 8795), `web-dist` (static server for `web/dist`,
 8796), `web-8797` (vite on 8797 without the `predev` asset refresh), `build` (static server for `build/`, 8794, for
@@ -168,7 +168,7 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 | `ref` | str | first and last spine (Ḥafṣ) word id on the page, `"2:6:1-2:16:11"` |
 | `ayah_count` | str | the count ([ʿadd al-āy](glossary.md)) whose ends and numbers the `ayah` items carry: `kufi`, `madani2`, `makki`, … (`render.numbering`) |
 | `choice` | object | the choice passed to the API; `{}` is the default reading |
-| `font` | object | `file`, `sha256`, `map`: code-point remapping to apply before shaping, one to one (`render/page.py FONT_MAP`, `web/src/shape.ts MADINA.map`): KFGQPC's open tanwīn U+0656 / 0657 / 065E → the font's U+08F2 / 08F0 / 08F1; the imālah sign U+06EA → U+065C; the sajdah-overline mark U+06E4 → U+034F (draws nothing); the round zero U+0652 (a letter never read) → U+06DF, since the font draws U+0652 as its sukūn (Eisa, 2026-12-05; `web/test/round_zero.test.ts`). The oval zero U+06E0 is not mapped |
+| `font` | object | `file`, `sha256`, `map`: code-point remapping to apply before shaping, one to one (`render/page.py FONT_MAP`, `web/src/shape.ts MADINA.map`): KFGQPC's open tanwīn U+0656 / 0657 / 065E → the font's U+08F2 / 08F0 / 08F1; the imālah sign U+06EA → U+065C; the sajdah-overline mark U+06E4 → U+034F (draws nothing); the round zero U+0652 (a letter never read) → U+06DF, since the font draws U+0652 as its sukūn (ruled 2026-12-05; `web/test/round_zero.test.ts`). The oval zero U+06E0 is not mapped |
 | `signs` | object | `file`: the KFGQPC print whose ḥizb and sajdah places the page carries; `own: false` when the rāwī has no print and Ḥafṣ's is used |
 | `ruku` | object | schema 4. `set` (`"indopak13"`), `file`, `marks`: `{spine word id: {in_surah, ayat, in_juz}}` for each rukūʿ ending after a word of the page. `in_juz` is null where the print has none. Not a reading: no choice changes it |
 | `lines` | array | 15 lines (8 on pages 1-2), below |
@@ -204,7 +204,7 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 
 **Drawn text.** A renderer shapes `text` (else `hafs`) with the sajdah sign put back at `sajdah` as one run, and shifts
 `marks`, `dot` and `diff` by one at and after the insertion. The pause sign is drawn apart, in the gap after the word
-(web/ since 2026-12-04, Eisa: "between the words rather than on the last letter"; the view is unchanged):
+(web/ since 2026-12-04, on feedback that it should stand between the words rather than on the last letter; the view is unchanged):
 
 - **Where.** Its own glyph at the font's size, its foot `PAUSE_SIGN.foot` = 850 units up (the alif is 783 high; the
   font and the prints raise the sign about there over the last letter), centred between the two words' ink over the
@@ -232,7 +232,7 @@ One page of one reading as plain JSON. The contract is the docstring of `render/
 - **Cost.** Ḥafṣ's 8,807 text lines: 2,331 scaled (was 2,002), mean scale 0.942 (was 0.944), 4,083 past the space
   cap (was 4,389).
 
-**Bars and the key** (2026-12-04; Eisa: "the underlines and keys overlap horribly"). The prints write nothing under
+**Bars and the key** (2026-12-04; feedback: the underlines and keys overlapped). The prints write nothing under
 a word: they key their colours on their own pages after 604 (an underline, where they draw one, points to a margin
 note). So the page writes no text under a word either: a rule that differs but placed no letter is a bar in its
 colour, and its name (the catalogue's label) is in the legend, the word card and the bar's SVG tooltip.
@@ -345,7 +345,7 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
    name one of its wujūh on this page, else an error (Python `ValueError`, TypeScript `Refused` of kind `no_wajh`). Any
    other key takes 0. A tied key copies its parent's index. When the choice names no stop form the stop word has, the
    `w` key takes the first form the page's constraints allow with the other keys, else 0 (`indices` / `stopForm`; the
-   engine the same): Khallād with no sakt on al- stops on an al- word with naql (Eisa, 2026-12-05).
+   engine the same): Khallād with no sakt on al- stops on an al- word with naql (ruled 2026-12-05).
 2. **Constraints.** The resolved `u` wujūh and the `w` key's form, plus each `as_base` key's wajh for its category where the page lacks the
    category itself, must satisfy every constraint whose `cats` are all present: the tuple of their wujūh, in `cats`
    order, must be in `allowed`. Otherwise `Disallowed` / `Refused` of kind `disallowed`, naming the constraints.
@@ -369,7 +369,7 @@ under `constraints.enforced[].binds` every distinct way each constraint binds on
 and `globalFixes` proposes changes. `web/test/global.test.ts` proves that the global check refuses exactly the choices
 some built page refuses.
 
-**The whole reading** (built from the model; docs/usul-model.md §10.1 and "Stage 3"). Validity is a property of the
+**The whole reading** (built from the model; docs/usul-model.md §5.5, §10). Validity is a property of the
 whole reading, so a row binds even where its keys never meet on one page (`warsh_alan_lin_10_91_1`: no page has both
 keys, and `binds` never refuses it). A catalogue built from the model carries `relations` (`render/validity.py
 reading`): `{scope: "reading", rule, rows: [{id, over: [{key, also?}], allowed, cite}]}`, the rāwī's enforced
@@ -389,7 +389,7 @@ single switch of another key. `fill` then reads every allowed combination of a w
 page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
 the engine and checks `violated` against `mushaf_data.constraints.allowed` (built from the model: against the relation's
 implications in span scope, `_relation_proof`, the stop label's derivations from the facade). Last result
-(`build/pack/proof.json`, pages 1-604, 2026-12-07): 35,079 cases on 87-99 pages a rāwī, 2,703 refused (all Warsh's), 0
+(`build/pack/proof.json`, pages 1-604, 2026-12-11): 35,017 cases, 2,795 refused (all Warsh's), 0
 failures; constraint proof 0 mismatches for every rāwī. The refused count follows which pages the spread samples
 (pages 1-293 on 2026-12-04: 16,922 / 1,574 / 0).
 
@@ -436,7 +436,7 @@ Field tables: [data.md](data.md). All four are keyed by spine word id and hold n
 | `madinah15.json` | 604 pages of rows: `text` (`first`, `last` slot, optional `width`), `surah_header`, `basmalah` | `render.lines build` | DigitalKhatt's `quran_text_madina.ts` and `qurantext.service.ts` widths, pinned at be4e771, parsed as text. Three spine words DigitalKhatt splits are joined back (`TOKEN_RULES`) |
 | `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places, `known_differences`; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
 | `signs.json` | per print: ḥizb, sajdah and overline places; per rāwī: which print (`own`) | `render.marks build` | KFGQPC's prints, aligned to the spine by consonantal skeleton |
-| `ruku_indopak13.json` | 558 rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | `render.ruku build` | `sources/indopak13/complete_quran_13line.pdf` (Eisa's scan, not in `tools/sources.tsv`), read page by page by a vision reader, then checked |
+| `ruku_indopak13.json` | 558 rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | `render.ruku build` | `sources/indopak13/complete_quran_13line.pdf` (a private scan, not in `tools/sources.tsv`), read page by page by a vision reader, then checked |
 
 ## 6. Modules
 
@@ -524,7 +524,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 | `overline.test.ts` | the sajdah line on every Ḥafṣ line that has one |
 | `labels.test.ts` | legend text is catalogue labels, no text under a word (needs the published catalogues, `web/public/pack/v5/`); every farsh feature of `mushaf_data/farsh_features.py` has a `FEATURE_LABELS` name (broken input: a name it lacks) |
 | `fontlicence.test.ts` | the font's name table names the OFL 1.1 and the licence file carries its notice and the OFL text (broken inputs: another licence or none in ID 13, no copyright, a non-OFL text, no name table) |
-| `marks_layout.test.ts` | Eisa's Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
+| `marks_layout.test.ts` | the Warsh p3 choice and the sheets' pages have no overlap (`markOverlaps`); broken inputs: a sentence under two bars, bars end to end, a bar across a line's letters, two legend cells on one; `legendCells` wraps; bar names as SVG tooltips; `legend: false` lists but draws none |
 | `ruku.test.ts` | rukūʿ marks: text unchanged on/off, placement, no collisions |
 | `store.test.ts` | the app's pack store against an in-memory storage, a fake site and a fake seed; broken inputs: a file whose bytes or length are not the index's (never stored, rāwī not available), a download cut off (resumes, fetches only what is missing, a damaged stored file is fetched again), no network with a rāwī stored (still served) and with nothing stored (a value), index 404 (stored kept), a changed index (one file fetched, the old one removed only when the new set is in), a deploy under the download; with a seed: no network and an empty store still reads every rāwī, a seed file is never downloaded or copied, a changed bundle is read from the store and the rest from the seed, an app update with another seed drops the old state; the app build's `pack/v5/index.json` lists only files the build holds with the right sha256, and no `page/` (once built) |
 | `pack_contract.test.ts` | the pack contract: `pack/v{PACK_SCHEMA}/` (pack.py's schema equals pack.ts's), a bundle's sha256 and name unchanged when only the build's input hash changes and changed with its content; broken inputs: a byte changed, an unlisted file, a missing file, wrong pages, the index in another schema's folder; the published tree is its index and holds every built bundle |
@@ -592,13 +592,13 @@ and open the app with `?site=http://127.0.0.1:PORT`.
 
 ### The reader's shell (`index.html`, `demo.ts`; 2026-12-07)
 
-Look ("Madinah print", Eisa, 2026-12-07): CSS custom properties in `index.html` `:root`: ground `#F7F1E1`, paper
+Look ("Madinah print", chosen 2026-12-07): CSS custom properties in `index.html` `:root`: ground `#F7F1E1`, paper
 `#FBF7EC`, green `#1F5B45` (what acts, the selected), ink `#2A2118`, muted text `#5E5345`, gold `#B08D3C` for hairlines
 only, outlines `#C9B98F`, selected fill `#E1EADB`, refusal `#8A2F1B` on `#F8E9E1`. A system UI font stack (no web
 font); the marks' colours on the page are `style.ts`'s, unchanged. The mock-ups were 390x844 phone screens (Main,
 Controls, Options, WordCard, Key).
 
-- **The page size** (`fitPages`, 2026-12-07, Eisa: "on full size computer screen the text is too small with no zoom
+- **The page size** (`fitPages`, 2026-12-07; feedback: "on full size computer screen the text is too small with no zoom
   option"): first the page is fitted whole (Fit page: the largest size at which all fifteen lines fit the width and the
   height left for it; two pages, Compare on a wide screen, share the width), then sized by the zoom: Fit page; Fit width
   (as wide as the reading area, at most 900 CSS px a page: a longer line is hard to follow); or a step of − / +, about
@@ -608,7 +608,7 @@ Controls, Options, WordCard, Key).
   − smaller, 0 Fit page (not in a field or a sheet; Ctrl/⌘ with them stays the browser's own zoom, and Ctrl+wheel is not
   taken). Kept per device in `al-mushaf:reader:v1` (`zoom`), never in the hash. **Default** (nothing chosen): the fitted
   page, except on a screen 720 px or wider where it would be narrower than 560 px: then min(the area's width, 680 px).
-  Measured: 1667x1040 (Eisa's 2000x1250 at 120%) 404 px before, 680 now; 1280x800 298 before, 680 now; 1024x768 554;
+  Measured: 1667x1040 (a 2000x1250 screen at 120%) 404 px before, 680 now; 1280x800 298 before, 680 now; 1024x768 554;
   820x1000 680; 390x844 349 (the whole page, as before). Comparing: both pages take the same size (Fit page fits two,
   Fit width two side by side). A page larger than the reading area scrolls inside it, both ways (the bar stays put); a
   size change keeps the point at the centre of the view where it was scrolled, else starts at the top (and at the right
@@ -685,7 +685,7 @@ Controls, Options, WordCard, Key).
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (the older Beside Ḥafṣ link, still read and written) |
 | Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
-| Rukūʿ marks (View) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The top and bottom numbers are drawn at `SLICE_STYLE.ruku.digitScale` 1.3 (1.9 until 2026-12-05, Eisa: "just make the top and bottom numbers smaller"); the stack is still fitted at `frameScale` 1.9, so the ع and the āyāt count keep their size and place (`ruku.test.ts`; at a 375 px viewport the smallest number is a 6.7 CSS px tall digit, sheets `build/print_sheets/ruku/`) | `ruku=1` |
+| Rukūʿ marks (View) | small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The top and bottom numbers are drawn at `SLICE_STYLE.ruku.digitScale` 1.3 (1.9 until 2026-12-05; feedback: make the top and bottom numbers smaller); the stack is still fitted at `frameScale` 1.9, so the ع and the āyāt count keep their size and place (`ruku.test.ts`; at a 375 px viewport the smallest number is a 6.7 CSS px tall digit, sheets `build/print_sheets/ruku/`) | `ruku=1` |
 | Lines: Justified (View) | `fitMadina` at `DEFAULT_TEXT_WIDTH` 16,500 font units (DEVIATIONs `spaceFloor` 50, `silahPad` 60, `skipOverflow`) | default, not written |
 | Lines: Justified (DigitalKhatt exact) | `fitDigitalKhatt` at DigitalKhatt's 15,437.65 units | `fit=digitalkhatt` |
 | Lines: Natural | no justification; font size so the widest line fits 1000 px | `fit=natural` |
@@ -705,19 +705,19 @@ not a separate control: it follows the Lines setting. Pages are laid out 1,040 p
 | Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
 | Margin | ḥizb and juzʾ names not drawn in the margin; only the rukūʿ margin exists. The juzʾ each page begins in is in the reader's running head (`site.json juz`, from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
 | Reader shell | steps 1 and 2 done (2026-12-07). The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). Swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser at 390x844 and 1280x800, not on a phone or with a screen reader. The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
-| Sūrah header | drawn frame with the name, provisional design (waits on Eisa's eye) |
+| Sūrah header | drawn frame with the name, provisional design (waits on a review by eye) |
 | Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb/sajdah places (`own: false`), no ruling yet |
-| Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; Eisa keeps DigitalKhatt's for now |
+| Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; DigitalKhatt's are kept for now (decisions.md) |
 | Verse across a page | where the rāwī's verse runs over the page (Warsh, Qālūn p85, 317, 354, 355; al-Bazzī, Qunbul p34, 85, 354, 355; al-Dūrī, al-Sūsī p34, 85, 258, 354, 355: `render.numbering crossing_pages`) the page's last word is read in waṣl and the next page from that verse's start (`render.page.page_span`); the only text changes over the exported views are al-Sūsī's idghām kabīr 24:36:14 → 24:37:1 (p354-355). The earlier words read with the next page are context: a rule of theirs is kept only where its letters land on the page |
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features (`shr2`, `sch1`) run in neither stock HarfBuzz nor DigitalKhatt's `hb.wasm` (plain HarfBuzz 10.4.0, same glyphs and advances, tried 2026-12-05: `build/print_sheets/justify/dk_hb/`); the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
 | Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from frozen `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
 | Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
-| Taḥrīr | constraints with a `cond` are published as `exception: true`. Since stage 4 the published catalogues are the model's, with `relations`: a relation's row holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out, and the options panel says so (`options.ts exceptionNote`); a catalogue without `relations` (the old engine's) leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (Eisa) |
-| Two differing rules on one letter | a letter takes the last mark's colour (`layout.ts`), so where two rules that differ mark the same letters one colour shows; the word card names both. Since stage 4 (the model's views and packs) 10 words: al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the hamzatayn (2:140:14, 58:13:1); the old engine had none (`build/stage4/mark_overlap_differs.txt`; `layout.test.ts` names them). How to show both is for Eisa |
+| Taḥrīr | constraints with a `cond` are published as `exception: true`. Since stage 4 the published catalogues are the model's, with `relations`: a relation's row holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out, and the options panel says so (`options.ts exceptionNote`); a catalogue without `relations` (the old engine's) leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (ruled 2026-12-05) |
+| Two differing rules on one letter | a letter takes the last mark's colour (`layout.ts`), so where two rules that differ mark the same letters one colour shows; the word card names both. Since stage 4 (the model's views and packs) 10 words: al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the hamzatayn (2:140:14, 58:13:1); the old engine had none (`build/stage4/mark_overlap_differs.txt`; `layout.test.ts` names them). How to show both is open |
 | Colours | `SLICE_STYLE` colour table is provisional. The prints colour a whole differing word red with the differing letter blue; the render colours only the letters (rules and farsh `diff`) |
-| By-eye check | `tools/print_sheet.py`: Eisa's printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
-| Small alif with the tas-hīl dot | fixed 2026-12-10 (Eisa: Qālūn p493 43:58:2 unreadable). HarfBuzz sorts a letter's marks by combining class (U+0670 35 before U+06EC 230), so swapping the two in the text changes nothing; the font makes the small alif after a non-joining letter a spacing glyph (`glyph00103`, raised, ink 150-449) and anchors U+06EC on it at about 249 units, over its ink: a dot at mid height and the small alif hidden. The font has a dot anchor on the alif (the dot over it) but none above its small alif. `pieces` now shapes such a letter in one order (`SEAT`): 4 places on an alif (7:123:3, 20:71:2, 26:49:2, 43:58:2) and 34 on a rāʾ, 145 words over the exported views; only the dot and the small alif moved, no other word on 512 pages (`build/tashil_alif/`: print beside ours before and after, `drawlist_diff.txt`). The prints agree for Qālūn, Warsh, al-Bazzī, Qunbul, al-Sūsī, Hishām, Ibn Wardān and Ruways. The data is unchanged (U+0670 then U+06EC, as typed) |
-| Deployment | packs 1-604 live (2026-12-07); the web code's build not verified against `main` |
+| By-eye check | `tools/print_sheet.py`: the printed muṣḥafs beside the render ([checks.md §6](checks.md#6-the-by-eye-check-for-rendering-print-sheets)) |
+| Small alif with the tas-hīl dot | fixed 2026-12-10 (feedback: Qālūn p493 43:58:2 unreadable). HarfBuzz sorts a letter's marks by combining class (U+0670 35 before U+06EC 230), so swapping the two in the text changes nothing; the font makes the small alif after a non-joining letter a spacing glyph (`glyph00103`, raised, ink 150-449) and anchors U+06EC on it at about 249 units, over its ink: a dot at mid height and the small alif hidden. The font has a dot anchor on the alif (the dot over it) but none above its small alif. `pieces` now shapes such a letter in one order (`SEAT`): 4 places on an alif (7:123:3, 20:71:2, 26:49:2, 43:58:2) and 34 on a rāʾ, 145 words over the exported views; only the dot and the small alif moved, no other word on 512 pages (`build/tashil_alif/`: print beside ours before and after, `drawlist_diff.txt`). The prints agree for Qālūn, Warsh, al-Bazzī, Qunbul, al-Sūsī, Hishām, Ibn Wardān and Ruways. The data is unchanged (U+0670 then U+06EC, as typed) |
+| Deployment | packs 1-604 live; each deploy is recorded in STATUS.md (the site row) and tagged `pack-v5-DATE`; whether the site's web code is the current build is not checked here |
 
 ## 9. What is never published
 
@@ -728,8 +728,7 @@ Book text (quotations from al-Wāfī, al-Budūr and the others) stays out of the
 - `assets.mjs` reduces every pack constraint cite and runs `assertNoBookText` on every pack bundle and catalogue: any
   `cite` / `cites` field with an Arabic character fails the publish.
 - `assertPublic` fails if a published catalogue keeps a prose field (`what`, `case`, `description`, `note(s)`, `cond`,
-  `rule`, `whole`, `why`, `sources`, `labels_from`, `tables_seen`, `not_evaluated`, …) or any string with "Eisa",
-  "Yusuf" or a date.
+  `rule`, `whole`, `why`, `sources`, `labels_from`, `tables_seen`, `not_evaluated`, …) or any string with the maintainers' names or a date.
 - Farsh wujūh, place words and stop-word texts are Qurʾānic word texts and are published.
 - `data/layout/` holds no source text: `tests/test_lines.py` checks that `madinah15.json` has no Arabic character.
 
@@ -740,6 +739,6 @@ Licences in use:
 | `hb-madina.otf` (DigitalKhatt New Madina, digitalkhatt-js 78372d7) | OFL-1.1 (the font's own name table, IDs 0, 13, 14: copyright Amine Anane and Tarteel Inc., OFL 1.1) | `tools/sources.tsv`; `assets.mjs` publishes `hb-madina.otf.LICENSE.txt` beside the font: its name-table notice and the OFL text of `fonts-madina/LICENSE` (`web/src/fontlicence.ts`; the publish fails if the font does not name the OFL 1.1) |
 | `web/src/justify.ts` (port of `just.service.ts` and page geometry, be4e771) | MIT | `web/licenses/digitalkhatt-js-MIT.txt`, header of `justify.ts` |
 | `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
-| KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; "treated as redistributable (Eisa, 2026-10-21)" | `tools/sources.tsv` |
+| KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; treated as redistributable by the maintainers (2026-10-21) | `tools/sources.tsv` |
 | harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
 | Indo-Pak 13-line scan (rukūʿ places) | not in `tools/sources.tsv`; only places and numbers are committed | `render/ruku.py` |
