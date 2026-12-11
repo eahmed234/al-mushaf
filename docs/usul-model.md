@@ -1824,7 +1824,9 @@ Each page pack is compared rāwī by rāwī, part by part:
 - **Keys:** presence, kind, values in order, and the order of the keys both packs have. For the waqf key, its labels.
 - **`tied`, `as_base` and the constraints.**
 - **Var items:** each word's item under every choice either pack's tables name, looked up the way the client looks it
-  up.
+  up. A choice one pack's constraints refuse and the other's take is one `refused` difference (the reader gets the
+  refusal there), named by stage 1's refusal of it; one both refuse, the items of the first assignment of the
+  constraint partners both take (since 2026-12-11).
 - **On a whole run, the catalogue and the index.**
 
 A difference takes the reason of the stage-1 difference it comes from. The tool runs stage 1's comparisons
@@ -2400,6 +2402,62 @@ facade_parity `--quick` 114, 0 differ; model_parity `--engine model` part wujūh
 differ (its other parts 0 differ); `--part relations`: ties differ 0 for every rāwī (Qālūn: 6,843 enumerated, 1,740
 draws, differ 0). `checks.api --rawi qalun`, all 114: 77,270 / 77,419 agree, the 149 that differ all explained, open
 0 (his default reading is unchanged). Python tests 1,081 (80 modules), web `npm test` 134 pass, typecheck clean.
+
+#### After the switch: the badal's wāw and yāʾ (2026-12-11)
+
+Eisa's ruling of 2026-12-09 (docs/decisions.md, «Badal after a hamzah with a wāw or a yāʾ»; wafi 75-77), on the model
+alone. `find_badal` (mushaf_model/rules.py) keeps its alif sites as they were and, on a word with none, asks
+`_badal_waw_ya`: a wāw of madd after a hamzah with a ḍammah or a yāʾ of madd after one with a kasrah, the hamzah kept,
+eased, made a letter (`second_changed`) or moved by naql (the article's, or into the word before: 20:48:3). Unlike the
+alif's, a hamzah on a kashida counts (wafi 76's own examples are written on one). As the alif's: not before a sākin or
+a doubled letter, not a madd letter ending its word before a hamzah (the munfaṣil's: 9:64:12, 12:16:1), not a letter
+made of a hamzah. Exceptions (wafi 76-77): a hamzah kept after a sākin ṣaḥīḥ in its word gives no site (`_after_sahih`;
+7:18:4, 37:24:3 and the listed row's four words; the article's lām is not of the word); إسرائيل's yāʾ is a site whose
+listed statement gives Warsh qaṣr alone (`badal@<slot>`, one value: no choice); يؤاخذ has no site (Warsh's wāw is the
+hamzah); the madd after hamzat al-waṣl is read joined (no site); the tanwīn's alif at the stop is the alif's. Left out,
+a question: a letter a rule writes that is not in the word (the ṣilah, the yāʾ zāʾidah of 14:40:9). No new key, no
+frozen file, the old engine untouched; the badal is not drawn, so no text changes. The parity tools name the old
+engine's missing sites `badal:waw_ya` (tools/model_parity.py CHOICE_REASONS; its condition `_waw_ya_slots`: the
+model's badal sites under the reading's choice less those with `_badal_waw_ya` planted out). facade_parity names by it
+a choice of badal the model alone refuses where the old engine has no badal key in the span (`refusal_reason`: the new
+sites bring Warsh's badal rows onto the span), and pack_diff compares a choice one pack refuses as the reader gets it
+(§8, Var items). Tests: `tests/test_badal_waw_ya.py` (20:48:3's record; a word of each class; a word of each exception
+without a site; the detection planted out; the reason's condition), `tests/test_pack_diff.py` `test_refused`.
+
+```
+PYTHONPATH=. python3 build/badal/survey.py warsh        # survey_warsh.txt / .tsv (before), .after.* (after)
+PYTHONPATH=<checkout> python3 build/badal/dump_texts.py DIR --jobs 7; python3 build/badal/dump_texts.py --compare A B
+python3 -m unittest tests.test_badal_waw_ya
+N="nice -n 19 taskset -c 0-6"
+$N python3 -m render.pack build --jobs 7; python3 -m render.pack validity; python3 -m render.pack vectors
+$N python3 -m render.pack prove --jobs 7
+$N python3 tools/pack_diff.py --old build/stage2/pack_old --new build/pack --out build/badal/diff --jobs 7
+python3 build/badal/against_live.py                  # build/pack against build/badal/pack_live (the tie's, live)
+$N python3 tools/facade_parity.py --quick --jobs 7; $N python3 tools/model_parity.py --engine model --jobs 7
+$N python3 -m checks.api --jobs 7 --surah $(seq 1 114) --rawi warsh
+```
+
+Numbers (outputs in `build/badal/`). The survey (Warsh, before): 1,925 words with a madd letter after a hamzah, 1,334
+with a site, 589 without: 345 with a wāw or yāʾ and 244 alifs (not changed, a question for Eisa: 205 after a hamzah on
+a kashida, 12 after ؤَ or with a dagger alif, 2 more with a dagger alif, 9 muttaṣil, Warsh's ibdāl forms of يؤاخذ).
+After: 1,670, +336 (wāw kept 183, wāw by naql 30, yāʾ kept 103 with إسرائيل's 43, yāʾ by naql 20), none lost; left
+without a site 9 (the six ṣaḥīḥ, 9:64:12, 12:16:1, 14:40:9). The text and stop form of every word of all twenty ruwāt
+over the 114 sūrahs as at HEAD (`texts_compare.txt`: 0 differ; badal records added 273-336 per rāwī, none dropped or
+changed; a planted letter is caught). The build 1,520 bundles, 0 errors (1,849 s); `prove` 35,017 cases, 2,795 refused
+(2,703: Warsh's, where his rows now bind), 0 failures, 0 constraint mismatches; `validity` as before (Warsh 93,312
+selections, 91,627 refused); `vectors` the same lines. Against the live build (`against_live.txt`): 1,496 of 1,520
+bundles (75 of 76 per rāwī; Ibn Wardān and Ibn Jammāz 73), their facts files and the twenty catalogues; page fields
+view 4,401, keys 1,786, var 734, constraints 19; no page's default text. The badal key is new on 21-25 pages per rāwī
+(Warsh's three wujūh on 21); his rows over badal now bind on 19 of them (`constraints_pages.txt`: 9, 30, 53, 74, 115,
+129, 147, 164, 222, 261, 272, 277, 296, 314, 379, 462, 489, 511, 567). Warsh's catalogue: badal on 547 pages (526
+before), 43 keys `badal@<slot>` for إسرائيل (qaṣr, not switchable). `badal:waw_ya`: pack_diff 9,046 (6,940 default
+view / 2,039 under a choice / 67 catalogue; 57 of them `refused`), 0 not named of 146,637 (the other direction 423, as
+before); facade_parity `--quick` 2,912, 0 differ; model_parity `--engine model` 0 differ in each part (the new sites
+are in its site list, not counted: the badal is not drawn). `checks.api --rawi warsh`, all 114: 77,233 / 77,420 agree,
+the 187 that differ all explained, open 0 (per sūrah as stage 4's). Python tests 1,092 (81 modules), web `npm test`
+134 pass, typecheck clean; `pipeline.usul_freeze` none changed; `relations_build --check` as generated. The page views
+re-exported (build/page, 8,412). For Eisa: `build/badal/warsh_p314_20-48-3.png` (the print's line with 20:48:3 above
+ours under qaṣr and under ṭūl).
 
 #### For stage 5
 

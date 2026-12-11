@@ -1791,6 +1791,19 @@ engine changed. The packs were rebuilt: only Qālūn's files changed (75 bundles
 `var` on 421 pages, no default view). The old engine's missing tie is the parity tools' `tie:model_only`. Details and
 numbers: docs/usul-model.md, "After the switch: Qālūn's ṣilah tie".
 
+## The badal's wāw and yāʾ (2026-12-11)
+
+Eisa's ruling of 2026-12-09 (decisions.md, Reading rulings; wafi 75-77), on the model after the switch. The badal rule
+finds a wāw or yāʾ of madd after a hamzah as it finds the alif (`_badal_waw_ya` in mushaf_model/rules.py), with wafi
+76-77's exceptions: no site where the hamzah follows a sākin ṣaḥīḥ in its word, إسرائيل with Warsh's qaṣr by its
+listed row. A survey first (build/badal/survey_warsh.txt): 345 such words without a site for Warsh; the fix gives 336
+of them one (293 with his three wujūh), and leaves the ṣaḥīḥ six, two munfaṣil and 14:40:9 (a question). The same
+survey found alifs the old detector never read (205 after a hamzah on a kashida, 12 more, and القرآن offered the three
+against wafi 76): reported to Eisa, not changed. No text changes; the old engine's missing sites are the parity tools'
+`badal:waw_ya` (pack_diff 9,046, 0 not named; facade_parity `--quick` 2,912, 0 differ). `prove` 0 failures, 0
+constraint mismatches; Warsh's rows over badal now bind on 19 pages; `checks.api` for Warsh as before (77,233 /
+77,420, open 0). Details: docs/usul-model.md, "After the switch: the badal's wāw and yāʾ".
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

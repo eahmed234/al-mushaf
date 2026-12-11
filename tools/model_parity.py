@@ -2208,6 +2208,11 @@ CHOICE_REASONS = {
                             "sūrahs is to be an option (docs/decisions.md, 2026-12-09)",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
+    "badal:waw_ya": "badal, new only: a wāw or yāʾ of madd after a hamzah kept, eased, made a letter or moved by naql "
+                    "(wafi 75-76; Eisa 2026-12-09, docs/decisions.md), which the model finds after the switch "
+                    "(mushaf_model/rules.py `_badal_waw_ya`) and the old detector does not (it reads the alif only); "
+                    "the condition: the model's badal site on the word is gone when that detection is planted out "
+                    "(`_waw_ya_slots`)",
     "tie:model_only": "a tie the model has and the old engine has not: a row of data/ties.yaml (decided after the "
                       "old engine's `tied`: Qālūn's silah_mim_hamza follows silah_mim, wafi 51, docs/decisions.md "
                       "2026-12-09) for the rāwī, both keys offered in the span with the same wujūh; every other tie "
@@ -2251,6 +2256,8 @@ def choice_reason(d: tuple, C) -> str | None:
     holds = lambda name: bool(at) and all(_site_holds(C.hits, C.span, C.rawi, kind, s, name) for s in at)  # noqa: E731
     if base == "sakt_mafsul" and kind == "old only" and at and all(_sura_end_read_on(C.span, s) for s in at):
         return "sakt_mafsul:sura_end"
+    if base == "badal" and kind == "new only" and holds("badal:waw_ya"):
+        return "badal:waw_ya"
     if len(d[2]) == 1:
         return f"site:{base}" if base in CHOICE_SITE_KEYS and holds(base) else None
     if base == "munfasil" and kind == "new only" and holds("munfasil:hamzatayn_kal"):
@@ -2493,6 +2500,34 @@ def _hit_on(hits, i: int, rules, value=None, touched: bool = False, near=(0,)) -
                and (not touched or h.touched) for h in hits)
 
 
+_WY_LAST: list = [None, None, set()]
+
+
+def _waw_ya_slots(span, rawi: str, choice: dict | None = None) -> set:
+    """badal:waw_ya's condition: the words of the span whose badal site the model finds by its wāw and yāʾ detection
+    alone (mushaf_model/rules.py `_badal_waw_ya`, 2026-12-11): the badal hits of the reading under `choice` (default:
+    the default reading; a choice that keeps a hamzah, as Ibn Wardān's tahqiq at 56:72:6, can make the site), less
+    those of the same reading with that detection planted out. The last answer is kept (a span's differences come
+    together)."""
+    choice = dict(choice or {})
+    if _WY_LAST[0] is span and _WY_LAST[1] == (rawi, sorted(choice.items())):
+        return _WY_LAST[2]
+    from mushaf_model import choices as CH, rules as R
+
+    def sites() -> set:
+        _, _, hits = CH._run(span, rawi, choice)
+        return {span.all[h.word + h.ask] for h in hits if h.rule == "badal"}
+    found = sites()
+    keep = R._badal_waw_ya
+    R._badal_waw_ya = lambda ctx: []
+    try:
+        out = found - sites()
+    finally:
+        R._badal_waw_ya = keep
+    _WY_LAST[:] = [span, (rawi, sorted(choice.items())), out]
+    return out
+
+
 SILAH_WRITTEN = re.compile("\u0647[\u064e-\u0650]\u0651?[\u06e5\u06e6]")   # a hāʾ with its ṣilah letter written after it
 SILAH_MIM_WRITTEN = re.compile("\u0645\u064f\u06e5")                       # a mīm with its ṣilah written after it
 # a hamzah written as a combining mark on a kashida or a yāʾ seat (the old detectors read the letters ءئؤأ only)
@@ -2506,7 +2541,7 @@ def spine_words() -> dict:
     return words()
 
 
-def _site_holds(hits, span, rawi: str, kind: str, slot: str, name: str) -> bool:
+def _site_holds(hits, span, rawi: str, kind: str, slot: str, name: str, choice: dict | None = None) -> bool:
     """Whether the model's reading of `span` (its rules' `hits`) shows, at `slot`, what the reason `name` (a
     CHOICE_SITE_KEYS key, or a CHOICE_REASONS id) describes, for a key or record one engine has alone (`kind`: "new
     only" or "old only"). The two-place reasons hold at their named slots only, and there only with their condition."""
@@ -2556,6 +2591,8 @@ def _site_holds(hits, span, rawi: str, kind: str, slot: str, name: str) -> bool:
         return kind == "new only" and slot == span.stop and _hit_on(hits, i, ("munfasil",))
     if name == "munfasil:silah_listed":   # a listed hāʾ whose ṣilah (Ḥafṣ's madd letter) the rāwī drops
         return kind == "old only" and _hit_on(hits, i, ("silah_listed",), NOT_SILAH)
+    if name == "badal:waw_ya":   # the model's wāw or yāʾ of the badal (after the switch; the old reads the alif only)
+        return kind == "new only" and slot in _waw_ya_slots(span, rawi, choice)
     if name == "badal":   # named slots; after a hamzah eased by hamzatayn_listed; after al-Sūsī's idghām kabīr
         return kind == "old only" and (slot in ("6:54:18", "60:4:14")
                                        or _hit_on(hits, i, ("hamzatayn_listed",), touched=True)
@@ -2680,6 +2717,8 @@ def record_reason(X, kind, slot, cat, old, new) -> str | None:
             return "fault:span_end"
         if k == "old only" and cat == "sakt_mafsul" and _sura_end_read_on(X.R.span, slot):
             return "sakt_mafsul:sura_end"
+        if cat == "badal" and _site_holds(X.R.hits, X.R.span, X.rawi, k, slot, "badal:waw_ya", X.choice):
+            return "badal:waw_ya"
         if cat in CHOICE_SITE_KEYS and _site_holds(X.R.hits, X.R.span, X.rawi, k, slot, cat):
             return f"site:{cat}"
         return None

@@ -14,7 +14,9 @@ What is compared (render.pack's docstring says what each part is):
   keys      each key's presence, kind, values in order (the waqf key: its labels), and the order of the keys both have
   tied, as_base, constraints (by id: presence, cats, rows, cite)
   var       per word, its item under every choice a table of either pack names (the client's lookup: render.pack
-            `indices`, the table's entry or the default item)
+            `indices`, the table's entry or the default item). A choice one pack's constraints refuse and the other's
+            take is one difference `refused` (there the reader gets the refusal, not a page); a choice both refuse,
+            the items of the first assignment of the constraint partners both packs take (`fill_both`)
   catalogue options/{rawi}.json, key by key and field by field, and its tied and constraints parts (on a run of
             pages 1-604 only: it is made from every page)
   index     the pages each bundle holds (the same)
@@ -128,6 +130,31 @@ def items_at(pack: dict, choice: dict) -> dict[str, dict]:
                 it = table.get(".".join(str(ix[d]) for d in deps), it)
             out[it["slot"]] = it
     return out
+
+
+def refused(pack: dict, choice: dict) -> list[str]:
+    """The constraints of the page that refuse `choice` (render.pack `violated`; the client's Refused)."""
+    from render import pack as RP
+    names = {k for k, _, _ in pack["keys"]}
+    return RP.violated(pack, RP.indices(pack, {k: v for k, v in choice.items() if k in names}))
+
+
+def fill_both(O: dict, N: dict, choice: dict) -> dict | None:
+    """`choice` with the first assignment of the constraint partners (render.pack `_bases`, the old pack's partners,
+    then the model's) that neither pack refuses, as stage 1 reads a choice both engines refuse; None if none."""
+    from render import pack as RP
+    for pk in (O, N):
+        pos = {k[0]: i for i, k in enumerate(pk["keys"])}
+        fixed = {pos[k]: pk["keys"][pos[k]][1].index(v) for k, v in choice.items()
+                 if k in pos and v in pk["keys"][pos[k]][1]}
+        shim = SimpleNamespace(keys=pk["keys"], tied=pk["tied"], constraints=pk["constraints"], as_base=pk["as_base"])
+        for n, b in enumerate(RP._bases(shim, fixed)):
+            if n >= 32:
+                break
+            ch = {**choice, **{pk["keys"][i][0]: pk["keys"][i][1][j] for i, j in b.items()}}
+            if not refused(O, ch) and not refused(N, ch):
+                return ch
+    return None
 
 
 def var_choices(pack: dict) -> list[dict]:
@@ -344,6 +371,17 @@ class Stage1:
             return None, "unnamed"
         return None, "unpredicted" + (f" ({note})" if note else "")
 
+    def name_refusal(self, choice: dict) -> tuple[str | None, str]:
+        """(reason, how) of a choice one pack refuses and the other takes: stage 1's refusal of it by one engine."""
+        reads, _ = self.read(choice)
+        found = [d for d in reads if d[2] == "refusal"]
+        for d in found:
+            self.used.add(id(d))
+        named = [d[0] for d in found if d[0]]
+        if named:
+            return named[0], "named"
+        return (None, "unnamed") if found else (None, "unpredicted")
+
     def name_key(self, aspect: str, key: str | None, one_only: dict) -> tuple[str | None, str]:
         """(reason, how) of a key-level difference; `one_only`: key → its membership reason (keys in one pack)."""
         K = self.keys()
@@ -498,6 +536,15 @@ def page_diff(S: Stage1, O: dict, N: dict) -> list[dict]:
             add(key, "choice", None, None, k, str(e), None,
                 (S.name_key("key.values", k, {}) if k else (None, "unpredicted")))
             continue
+        ro, rn = refused(O, ch), refused(N, ch)
+        if bool(ro) != bool(rn):   # one pack refuses it: the reader gets the refusal there, not a page
+            add(key, "refused", None, None, ",".join(ro or rn), ro or None, rn or None, S.name_refusal(ch))
+            continue
+        if ro:   # both refuse it: the items of the first assignment both take (the read stage 1 names them by)
+            ch = fill_both(O, N, ch)
+            if ch is None:
+                continue   # (no page of either pack under it)
+            xo, xn = items_at(O, ch), items_at(N, ch)
         no, nn = rule_names(xo), rule_names(xn)
         for s in xo:
             if s not in xn or xo[s] == xn[s] or (xo[s] is io.get(s) and xn[s] is inn.get(s)):

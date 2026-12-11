@@ -371,20 +371,90 @@ def find_lazim(ctx: Ctx) -> list[Site]:
 
 
 def find_badal(ctx: Ctx) -> list[Site]:
-    """A hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا): the old engine's badal
-    (mushaf_data.usul._find_badal), one site per word; and a hamzah tagged `badal_listed`. (A wāw or yāʾ of madd after a hamzah, ءُو ءِي, and a hamzah on a
-    kashida are not its sites: see the spike's report.) After the hamz stratum, the madd after a hamzah that was moved
-    away (naql): the alif a naql left with the madd glyph (`naql_madd`), or the small alif after the seat a naql left;
-    and after the second of two hamzahs across words made a wāw or yāʾ (`second_changed`: يَالِهَةٗ).
-    Not an alif the hamz stratum made of a second hamzah (`from_hamzah`): that alif is the hamzah itself."""
+    """A madd letter after a hamzah kept or changed (wafi 75-76), one site per word.
+
+    The alif: a hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا): the old engine's badal
+    (mushaf_data.usul._find_badal); and a hamzah tagged `badal_listed`. (A hamzah on a kashida before an alif is not
+    its site: see the spike's report, and build/badal/survey_warsh.txt for the alifs it leaves.) After the hamz stratum,
+    the madd after a hamzah that was moved away (naql): the alif a naql left with the madd glyph (`naql_madd`), or the
+    small alif after the seat a naql left; and after the second of two hamzahs across words made a wāw or yāʾ
+    (`second_changed`: يَالِهَةٗ). Not an alif the hamz stratum made of a second hamzah (`from_hamzah`): that alif is
+    the hamzah itself.
+
+    The wāw and the yāʾ (`_badal_waw_ya`; Eisa 2026-12-09, docs/decisions.md): where the word has no alif site."""
     w = ctx.word
-    return [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or "naql_madd" in w[j].tags
+    alif = [Site("badal", j) for j in range(len(w)) if "badal_listed" in w[j].tags or "naql_madd" in w[j].tags
             or (w[j].small == "alif" and j and "seat" in w[j - 1].tags and not w[j - 1].vowel) or
             (w[j].hamzah in ("above", "below", "line") and w[j].rasm in ("ا", None) or "second_changed" in w[j].tags)
             and not w[j].tatweel
             and (w[j].madd or (w[j].vowel == "a" and w[j].tanwin is None and j + 1 < len(w) and w[j + 1].rasm == "ا"
                                and "from_hamzah" not in w[j + 1].tags and madd_letter(w, j + 1)
                                and not _before_sakin(w, j + 1) and not _munfasil_end(ctx, j + 1)))][:1]
+    return alif or _badal_waw_ya(ctx)[:1]
+
+
+WAW_YA = {"و": "u", "ي": "i", "ى": "i", "waw": "u", "ya": "i", "high_ya": "i"}   # the letter → the vowel it lengthens
+NOT_THE_WORDS = frozenset({"silah", "ya_zaida_letter"})   # a letter a rule wrote that is not in every reading's word
+
+
+def _badal_waw_ya(ctx: Ctx) -> list[Site]:
+    """A wāw of madd after a hamzah with a ḍammah, a yāʾ of madd after one with a kasrah (wafi 75-76: آمن… أوتوا,
+    يؤوسا, رءوف, متكئون, متكئين, لإيلاف; وأوحي, أوتيتم): the hamzah kept or eased (the site is the hamzah's segment),
+    made a letter (`second_changed`), or moved away by a naql (the site is the madd letter's: قَدُ اوتِيتَ, قُلِ اِي,
+    ٱلُاولَىٰ, لِلِيمَٰنِ). A hamzah on a kashida counts here (wafi 76 names يؤوسا, متكئون, متكئين, written on one).
+    As the alif's: not a madd letter before a sākin or a doubled letter (`_before_sakin`), nor one ending its word
+    before a hamzah (`_munfasil_end`: جَآءُوٓ أَبَاهُمۡ, the munfaṣil's), nor a letter made of a hamzah (`from_hamzah`).
+    Not the badal's (wafi 76: Warsh reads them with qaṣr only, as every qāriʾ, so they are no choice): a hamzah kept after
+    a sākin ṣaḥīḥ in its word (مَذۡءُومٗا, مَسۡـُٔولٗا, مَّسۡـُٔولُونَ; the article's lām is not of the word: من آمن, wafi
+    76). إسرائيل's yāʾ is the listed row's (data/usul/badal.yaml, wafi 76: Warsh's qaṣr at its places). A letter a rule
+    wrote that is not in the word (`NOT_THE_WORDS`: the ṣilah, the yāʾ zāʾidah of دُعَآءِۦ 14:40) is left: its badal is
+    not stated on wafi 75-77. The madd letter after hamzat al-waṣl at a start (ٱئۡتِ, wafi 77) is no site: the model
+    reads the word joined, where that letter is the hamzah itself (`from_hamzah`) or the hamzah stays."""
+    w = ctx.word
+    out = []
+    for k in range(1, len(w)):
+        s = w[k]
+        want = WAW_YA.get(s.small) if s.small else WAW_YA.get(s.rasm)
+        if want is None or s.silent or s.wasl or s.tags & NOT_THE_WORDS or "from_hamzah" in s.tags:
+            continue
+        h = k - 1
+        while h >= 0 and w[h].silent:
+            h -= 1
+        if h < 0:
+            continue
+        p = w[h]
+        if "seat" in p.tags:   # (the article's naql leaves the vowel on the lām before the seat; across words on the seat)
+            vowel = p.vowel or (w[h - 1].vowel if h > 0 else None)
+            site = k
+        elif p.hamzah is not None or "second_changed" in p.tags:
+            vowel, site = p.vowel, h
+            if p.hamzah is not None and _after_sahih(w, h):
+                continue
+        else:
+            continue
+        if vowel != want or p.tanwin is not None or s.vowel or s.shadda or s.sukun or s.hamzah is not None:
+            continue
+        if _before_sakin(w, k) or _munfasil_end(ctx, k):
+            continue
+        out.append(Site("badal", site))
+    return out
+
+
+def _after_sahih(w, h: int) -> bool:
+    """The hamzah at h follows a sākin ṣaḥīḥ joined to it in its word (wafi 76): not a madd or līn letter, not the
+    article's lām (ٱلۡ, لِلۡ: for this rule the sākin of another word, as in wafi 76's من آمن)."""
+    b = h - 1
+    while b >= 0 and w[b].silent:
+        b -= 1
+    if b < 0:
+        return False
+    s = w[b]
+    if s.rasm is None or s.rasm in ("ا", "و", "ي", "ى") or s.vowel or s.shadda or s.small or s.hamzah is not None \
+            or s.wasl or s.tanwin is not None:
+        return False
+    if s.rasm == "ل" and b > 0 and (w[b - 1].wasl or w[b - 1].rasm == "ل"):
+        return False
+    return True
 
 
 def _munfasil_end(ctx: Ctx, j: int) -> bool:

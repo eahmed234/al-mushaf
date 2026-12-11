@@ -55,6 +55,28 @@ KINDS = ("page", "sura", "resolve", "farsh")
 
 # --- read -------------------------------------------------------------------------------------------------------------
 
+def refusal_reason(m, F, rawi: str, ref: str, stop, choice: dict, oerr, nerr) -> str | None:
+    """The reason of a refusal one engine makes alone: `badal:waw_ya` where the model refuses by taḥrīr a choice the
+    old engine takes, every row that refuses it reading `badal`, and the old engine has no badal key in the span while
+    every badal site of the model's is one of its wāw and yāʾ (tools/model_parity.py `_waw_ya_slots`): those sites
+    bring the model's rows over badal onto the span (warsh_badal_arid, warsh_badal_dhawat_ya, warsh_badal_lin), so a
+    choice of badal, or of the other key with badal's default, can be refused there. None otherwise."""
+    from mushaf_model.choices import Refused
+    if oerr is not None or MP._err_kind(nerr) != "tahrir":
+        return None
+    if "badal" in m.choices(rawi, ref, stop):
+        return None
+    C = F.choices_of(rawi, ref, stop, choice)
+    at = {C.span.all[s.i] for s in C.sites if s.answer.key == "badal"}
+    if not at or not at <= MP._waw_ya_slots(C.span, rawi):
+        return None
+    try:
+        C.resolve(dict(choice or {}))
+    except Refused as e:
+        return "badal:waw_ya" if e.rows and all("badal" in r.keys for r in e.rows) else None
+    return None
+
+
 def read_diff(m, F, rawi: str, ref: str, stop=None, choice=None, marks: bool = True, cnt=None, tamper=None,
               call: str = "read") -> list[tuple]:
     """`read` of both engines for one span, word by word (tools/model_parity.py records_diff's comparison, on the
@@ -72,7 +94,7 @@ def read_diff(m, F, rawi: str, ref: str, stop=None, choice=None, marks: bool = T
     except ValueError as e:
         new, nerr = None, str(e)
     if MP._err_kind(oerr) != MP._err_kind(nerr):
-        return [(None, call, "refusal", None, None, oerr, nerr)]
+        return [(refusal_reason(m, F, rawi, ref, stop, choice, oerr, nerr), call, "refusal", None, None, oerr, nerr)]
     if new is None:
         cnt[f"{call} refused"] += 1
         return []
@@ -154,7 +176,7 @@ def prepare_diff(m, F, rawi: str, ref: str, stop=None, choice=None, cnt=None, ta
     except ValueError as e:
         p, nerr = None, str(e)
     if MP._err_kind(oerr) != MP._err_kind(nerr):
-        return [(None, "prepare", "refusal", oerr, nerr)]
+        return [(refusal_reason(m, F, rawi, ref, stop, choice, oerr, nerr), "prepare", "refusal", oerr, nerr)]
     if p is None:
         cnt["prepare refused"] += 1
         return []
@@ -346,7 +368,8 @@ def switches_diff(m, F, rawi: str, ref: str, choice: dict, texts: dict, cnt=None
             return None, str(e)
     (a, oerr), (b, nerr) = one(m), one(F)
     if MP._err_kind(oerr) != MP._err_kind(nerr):
-        return [(None, "switches", "refusal", ref, choice, oerr, nerr)]
+        return [(refusal_reason(m, F, rawi, ref, None, choice, oerr, nerr), "switches", "refusal", ref, choice, oerr,
+                 nerr)]
     if a is None:
         return []
     out = []

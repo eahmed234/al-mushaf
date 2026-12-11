@@ -102,16 +102,19 @@ def _stop_forms() -> tuple:
 @lru_cache(maxsize=None)
 def _wrong_row() -> tuple:
     """(rāwī, sūrah, key) of a key whose first site's statement is a place or listed row whose values differ from the
-    key's case statement's for the rāwī (the row read there matters)."""
+    key's case statement's for the rāwī (the row read there matters), a key the old engine has too (not a badal site
+    of the model's alone, as Isrāʾīl's at 2:40:2: badal:waw_ya)."""
     from mushaf_model.choices import of
     from mushaf_model.statements import load
     S = load()
+    m = _mushaf()
     for rawi in ("warsh", "qalun", "duri_abuamr"):
         for s in range(1, 8):
             C = of(rawi, str(s))
+            old = m.choices(rawi, str(s))
             for x in C.sites:
                 st = x.answer.statement or {}
-                if st.get("kind") in ("place", "listed") and x.answer.key in C.avail:
+                if st.get("kind") in ("place", "listed") and x.answer.key in C.avail and x.answer.key in old:
                     case = S.resolve(rawi, x.answer.base, None)   # (no slot: the case statement's)
                     if list(case.values) != list(C.avail[x.answer.key]):
                         return rawi, str(s), x.answer.key, list(case.values)

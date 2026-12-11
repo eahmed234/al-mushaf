@@ -2,7 +2,7 @@
 the model by stage 1's reasons, or reports it. Here one page (Qālūn's 596, a sūrah's end read on into the next) built
 by both engines (render.pack.build_page), and for each check a pack tampered with that it catches: a word's text (also
 where stage 1 has a reason for another part of the same word), a rule row, a key's values and a key dropped, a mark, a
-var item under a choice, a constraint row, a catalogue field, the stage-3 `relations` field; the old engine's own pack against itself is equal; a
+var item under a choice, a choice one pack refuses, a constraint row, a catalogue field, the stage-3 `relations` field; the old engine's own pack against itself is equal; a
 default item's difference carried into a choice's item takes the default's reason. No Arabic is typed here.
 """
 import copy
@@ -176,8 +176,33 @@ class Tampered(unittest.TestCase):
         change(O, _stage1())
         T = copy.deepcopy(O)
         T["constraints"][-1]["allowed"].pop()
-        d = _PD().page_diff(_stage1(), O, T)
-        self.assertEqual([(x["aspect"], x["how"]) for x in d], [("constraint", "unpredicted")])
+        d = _PD().page_diff(_stage1(), O, T)   # (with its only row gone the row refuses every choice: `refused` too)
+        self.assertEqual([(x["aspect"], x["how"]) for x in d if x["aspect"] != "refused"],
+                         [("constraint", "unpredicted")])
+        self.assertEqual({x["how"] for x in d}, {"unpredicted"})
+
+    def test_refused(self):
+        """A choice a table names that one pack's constraints refuse and the other's take is one `refused` difference,
+        named by stage 1's refusal of it only (here stage 1 has none: caught); refused by both, the items of the
+        first assignment both take are compared (here equal: no difference but the constraint's own)."""
+        PD = _PD()
+        O = _packs()[0]
+        ch = next(c for c in PD.var_choices(O) if len(c) == 1)
+        (k, v), = ch.items()
+        w = next(x[1] for x in O["keys"] if x[0] == k)
+        row = {"id": "test", "cats": [k], "allowed": [[x] for x in w if x != v], "cite": None}
+
+        def change(T, S):
+            T["constraints"].append(copy.deepcopy(row))
+        d = self.diff(change)
+        ref = [x for x in d if x["aspect"] == "refused"]
+        self.assertEqual(len(ref), 1, d)
+        self.assertCaught(ref, "refused")
+        self.assertEqual(PD.refused(O, ch), [])
+        both = copy.deepcopy(O)
+        both["constraints"].append(copy.deepcopy(row))
+        self.assertEqual(PD.refused(both, ch), ["test"])
+        self.assertEqual(PD.page_diff(_stage1(), both, copy.deepcopy(both)), [])
 
 
 class Catalogue(unittest.TestCase):

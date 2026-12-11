@@ -284,7 +284,10 @@ Places (Eisa):
   on the site). The rule covers the three madd letters, after a hamzah kept or changed, a naql included (wafi 75-76);
   `data/usul/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
   engine for it: the first fix on the new engine after the switch, as its own change with its own diff, with the
-  exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word).
+  exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word). **Done 2026-12-11** in
+  the model alone (`mushaf_model/rules.py` `_badal_waw_ya`; docs/usul-model.md, "After the switch: the badal's wāw
+  and yāʾ"): 336 more words for Warsh (293 with his three wujūh; إسرائيل's 43 with his qaṣr by the listed row); a
+  hamzah kept after a sākin ṣaḥīḥ in its word gives no site (7:18:4, 37:24:3, مسئولا); no text changes.
 - **39:56:4, Abū Jaʿfar's added yāʾ is typed on the rasm** (Eisa, 2026-12-10): the word's last letter is already
   the yāʾ's shape, so the yāʾ is that letter with its vowel after the dagger alif, as the non-Kūfīs' 12:19:8 is typed
   in `data/farsh_text`, and not a small high yāʾ (U+06E7) added beside it. The print of Abū Jaʿfar draws it so
