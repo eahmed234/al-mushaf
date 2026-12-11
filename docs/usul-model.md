@@ -2365,6 +2365,42 @@ build/stage4/page_export/run.sh                                    # build/page 
 (`build/stage4/tests_final.txt`); `checks.api --quick` (model): 3,474 / 3,481 agree, 7 explained, open 0
 (`api_quick.txt`, from the result cache).
 
+#### After the switch: Qālūn's ṣilah tie (2026-12-10)
+
+Eisa's ruling of 2026-12-09 (docs/decisions.md, «Qālūn's ṣilah of the mīm is one choice»; wafi 51: his two wujūh,
+ṣilah and sukūn, in every mīm al-jamʿ before a mutaḥarrik, hamzah or not), on the model alone. `data/ties.yaml` (new,
+not frozen) holds the row `qalun_silah_mim`: for `qalun`, `silah_mim_hamza` follows `silah_mim`, cite wafi 51.
+`mushaf_model.relations_build` makes it the equality row `tie:qalun_silah_mim` (`when: same_values`), only where every
+rāwī it names has both keys with the same wujūh in the same order: Qālūn's are [sukun, silah] under both, so his
+default (sukūn) did not change. Warsh (sukūn / ṣilah, wafi 52) keeps two one-wajh keys. `data/constraints.yaml` and
+the old engine are untouched; the parity tools name the old engine's missing tie `tie:model_only`
+(`tools/model_parity.py` CHOICE_REASONS, its condition `_model_only_ties`). Tests: `tests/test_qalun_silah_tie.py`
+(2:6 holds both keys for Qālūn; the row removed, a tie over unequal wujūh), web `global.test.ts` «Qālūn:
+silah_mim_hamza is tied».
+
+```
+python3 -m mushaf_model.relations_build --check
+N="nice -n 19 taskset -c 0-6"
+$N python3 -m render.pack build --jobs 7          # every bundle rebuilt (the input hash changed)
+python3 -m render.pack validity; python3 -m render.pack vectors; $N python3 -m render.pack prove --jobs 7
+$N python3 tools/pack_diff.py --old build/stage2/pack_old --new build/pack --out build/tie/diff --jobs 7
+python3 build/tie/against_live.py                  # build/pack against build/stage3/audit/pack_model (live)
+```
+
+Numbers (outputs in `build/tie/`): the build 1,520 bundles, 0 errors (2,086 s); `prove` 35,019 cases (35,079 before:
+the tied key is no longer enumerated), 2,703 refused (Warsh's), 0 failures, 0 constraint mismatches; `validity` as
+before (Warsh 93,312 selections, 91,627 refused). Against the live build (`against_live.txt`): Qālūn's alone, 75 of
+his 76 bundles, their 75 facts files and his catalogue; in the bundles only `tied` and `var` (the tied key's words now
+look up silah_mim's index) on 421 pages; no page's default view changed (Qālūn's view of page 3, re-exported, is
+byte-identical, so the exported views were left). The catalogue: `silah_mim_hamza` gets `tied_to: [silah_mim]`,
+`switchable: false`, `visible_on` [305, 597] (the two pages with the hamzah's key and no other mīm al-jamʿ: untied
+there, the whole choice gives it silah_mim's wajh). A byte planted in a copy of a Warsh bundle is caught.
+`tie:model_only`: pack_diff 18,759 (421 default view / 18,334 under a choice / 4 catalogue), 0 not named;
+facade_parity `--quick` 114, 0 differ; model_parity `--engine model` part wujūh 96 (counted as a fault heading), 0
+differ (its other parts 0 differ); `--part relations`: ties differ 0 for every rāwī (Qālūn: 6,843 enumerated, 1,740
+draws, differ 0). `checks.api --rawi qalun`, all 114: 77,270 / 77,419 agree, the 149 that differ all explained, open
+0 (his default reading is unchanged). Python tests 1,081 (80 modules), web `npm test` 134 pass, typecheck clean.
+
 #### For stage 5
 
 - Retire the old engine and the freeze: the pinned checks above need their port (a stop inside an āyah, the

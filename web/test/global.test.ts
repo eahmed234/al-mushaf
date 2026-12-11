@@ -97,6 +97,32 @@ test("Warsh: badal qaṣr with imala_ya taqlīl is refused everywhere, also on a
   for (const f of fx) assert.ok(!Object.hasOwn(f.set, "imala_ya"), "a fix keeps the user's last switch when it can");
 });
 
+test("Qālūn: silah_mim_hamza is tied to silah_mim (one choice, data/ties.yaml); Warsh keeps the two keys", () => {
+  const c = cat("qalun");
+  const key = (cc: Catalogue, k: string) => cc.keys.find((x) => x.key === k)!;
+  assert.deepEqual(c.tied.silah_mim_hamza, ["silah_mim"]);
+  assert.equal(offered(key(c, "silah_mim_hamza")), false);
+  assert.equal(offered(key(c, "silah_mim")), true);
+  assert.equal(wholeChoice(c, { silah_mim: "silah" }).silah_mim_hamza, "silah");
+  const packs = allPacks("qalun");
+  assert.deepEqual(refusedOn(packs, c, { silah_mim: "silah" }), []);
+  // a page with both keys: the hamzah's key takes silah_mim's wajh (the page's own tie)
+  const both = packs.find((p) => p.tied.silah_mim_hamza === "silah_mim")!;
+  const pos = (k: string) => both.keys.findIndex((x) => x[0] === k);
+  const ix = indices(both, pageChoice(both, wholeChoice(c, { silah_mim: "silah" })).choice);
+  assert.equal(both.keys[pos("silah_mim_hamza")][1][ix[pos("silah_mim_hamza")]], "silah");
+  // broken input: the catalogue without the tie (as before it: switchable, no tied_to) offers the key and leaves it
+  const broken = structuredClone(c);
+  delete key(broken, "silah_mim_hamza").tied_to;
+  key(broken, "silah_mim_hamza").switchable = true;
+  delete broken.tied.silah_mim_hamza;
+  assert.equal(offered(key(broken, "silah_mim_hamza")), true);
+  assert.notEqual(wholeChoice(broken, { silah_mim: "silah" }).silah_mim_hamza, "silah");
+  const w = cat("warsh");
+  assert.ok(!Object.hasOwn(w.tied, "silah_mim_hamza"), JSON.stringify(w.tied));
+  assert.ok(key(w, "silah_mim_hamza") && key(w, "silah_mim"));
+});
+
 test("Warsh: imala_ya reaches imala_alif_tanith on pages without imala_ya (tied: the whole choice)", () => {
   const c = cat("warsh");
   // every key the catalogue ties to imala_ya takes its wajh: imala_alif_tanith, and since the packs of 294-604

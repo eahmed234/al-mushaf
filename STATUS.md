@@ -20,14 +20,14 @@ Numbers as recorded in the log or docs/usul-model.md "Stage 4" (since 2026-12-10
 | Listed entries | 322 open pairs in 32 entries, all documented in `usul_listed_open_after_thaw` (old engine: the check is pinned to it until stage 5) | 2026-12-10 (stage 4) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,074 OK (79 modules, none skipped; about 3½ min, slow modules split by test); web `npm test` 133 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (docs/usul-model.md "Stage 4") | 2026-12-10 (stage 4) | `python3 tools/test.py` |
+| Tests | 1,081 OK (80 modules, none skipped; about 5 min, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean | 2026-12-10 (Qālūn's tie) | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
 | What | State | As recorded on |
 |---|---|---|
 | Layout and views | line breaks for all 604 Madinah pages (`data/layout/madinah15.json`); page view schema 5; 8,412 views exported from the model (Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49 and 268-604; 38 more), for tests and corpus checks only | 2026-12-10 (stage 4) |
-| Reading packs | build/pack is the model's (stage 4): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors, equal to stage 3's audited model build; `render.pack prove` 35,079 cases, 2,703 refused (Warsh's), 0 failures, 0 constraint mismatches; `validity`: Warsh 93,312 selections, 91,627 refused. Mark overlaps 0 / 0 over 12,080 pages and pause collisions 0 of 53,808 as of 2026-12-07 (old build) | 2026-12-10 |
+| Reading packs | build/pack is the model's with Qālūn's ṣilah tie (not deployed yet): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors; against the live build only Qālūn's files differ (`build/tie/`); `render.pack prove` 35,019 cases, 2,703 refused (Warsh's), 0 failures, 0 constraint mismatches; `validity`: Warsh 93,312 selections, 91,627 refused. Mark overlaps 0 / 0 over 12,080 pages and pause collisions 0 of 53,808 as of 2026-12-07 (old build) | 2026-12-10 |
 | Pack contract | [docs/packs.md](docs/packs.md): `pack/v5/index.json`, files named by sha256, cached for good; 1,541 files, 197.7 MB raw, 22.6 MB gzip | 2026-12-07 |
 | Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-10 from 34a6962, the model's packs (tag `pack-v5-2026-12-10`; the old engine's last, from 4aed20f, is `pack-v5-2026-12-07`); live index, a catalogue (`relations` present) and a bundle checked by sha256 | 2026-12-10 |
 | Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
@@ -100,9 +100,8 @@ Rendering (by eye; sheets in `build/`):
 1. Eisa's review of 18-114 in `tools/editor.py`; then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8, `mushaf_model/`): stages 0-4 done (the switch
    2026-12-10: render, checks and tools read the model; `render/engine.py`, `--engine old` until stage 5). Left:
-   Qālūn's `silah_mim` and `silah_mim_hamza` tied (wafi 51; Eisa 2026-12-09: both or neither); the badal detector
-   (wafi 76, about 280 words); 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old
-   engine and the freeze retired, the checks pinned to the old engine ported or retired (usul-model.md "Stage 4").
+   the badal detector (wafi 76, about 280 words); 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10);
+   stage 5: the old engine and the freeze retired, the checks pinned to the old engine ported or retired.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

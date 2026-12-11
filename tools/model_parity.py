@@ -445,6 +445,9 @@ def _moved(i: int, hits, pw) -> str:
 # the old engine's faults of docs/usul-model.md §8 (spike B), counted under their own headings instead of matched, and
 # a difference that comes from a neighbour's text on variants.problems
 FAULTS = {
+    "tie:model_only": "a word at a site of a key the model ties to another by data/ties.yaml (Qālūn's silah_mim_hamza "
+                      "to silah_mim, wafi 51, decided 2026-12-09), or the word after it, under a choice the old engine, "
+                      "which has no such tie, reads with the key apart (CHOICE_REASONS, `_tie_slots`)",
     "fault:span_end": "a listed rule not applied to the last word of the span the old engine reads (99:8:6)",
     "fault:farsh_munfasil": "a munfaṣil the next word's farsh text creates, which the old detector (it needs Ḥafṣ's madd "
                             "sign) does not see (57:13:6)",
@@ -768,7 +771,8 @@ def _rawi_wujuh(args) -> tuple[str, dict]:
                 res = None
                 for oc in itertools.islice(itertools.product(*[list(ch[k]) for k in other]), 64):
                     try:
-                        res = compare(m, rawi, ref, {**c, **dict(zip(other, oc))})
+                        sel = {**c, **dict(zip(other, oc))}
+                        res = compare(m, rawi, ref, sel)
                         break
                     except ValueError as e:
                         if "taḥrīr" not in str(e):
@@ -778,7 +782,14 @@ def _rawi_wujuh(args) -> tuple[str, dict]:
                     continue
                 for k, v in c.items():
                     hit[k].add(v)
+                ts = None
                 for slot, status, detail, old, new in res:
+                    if status == "differ":   # (a key the old engine reads apart: tie:model_only, `_tie_slots`)
+                        if ts is None:
+                            from mushaf_model.choices import of
+                            ts = _tie_slots(rawi, sel, of(rawi, ref))
+                        if slot in ts:
+                            status = "tie:model_only"
                     cnt[status] += 1
                     if status in ("differ", "boundary", "skip:unsupported") or status in FAULTS:
                         ex[status].append((slot, old, new, (detail, c)))
@@ -2197,11 +2208,27 @@ CHOICE_REASONS = {
                             "sūrahs is to be an option (docs/decisions.md, 2026-12-09)",
     "badal:old_overreach": "badal with its values, old only at 6:54:18 and 60:4:14: the old detector over-reaches (a "
                            "tanwīn's alif; the madd between two hamzahs: docs/usul-model.md, «Hamz stratum»)",
+    "tie:model_only": "a tie the model has and the old engine has not: a row of data/ties.yaml (decided after the "
+                      "old engine's `tied`: Qālūn's silah_mim_hamza follows silah_mim, wafi 51, docs/decisions.md "
+                      "2026-12-09) for the rāwī, both keys offered in the span with the same wujūh; every other tie "
+                      "the same in both",
     "variant_data": "a key, a record or the text of a farsh word whose text is on variants.problems (the parity's "
                     "variant_data: the model decodes it bare, Span.nodata, and runs the uṣūl on it as on any word: "
                     "Ibn Wardān's sukūn at 39:56:4 takes the madd lāzim before it, idah 353, which the old engine "
                     "does not write)",
 }
+
+
+def _model_only_ties(old: dict, new: dict, C) -> bool:
+    """tie:model_only's condition: the ties the model has beyond the old engine's are rows of data/ties.yaml naming the
+    rāwī, each with both keys offered in the span (`C.avail`) with the same wujūh in the same order; the old engine's
+    ties over the span's keys are all the model's."""
+    from mushaf_model.relations import load
+    own = {tuple(r["keys"]) for r in load().rows(C.rawi)[1] if r.get("from") == "data/ties.yaml"}
+    extra = {(k, v) for k, v in new.items() if old.get(k) != v}
+    gone = {(k, v) for k, v in old.items() if new.get(k) != v and k in C.avail}
+    return bool(extra) and not gone and all(
+        (k, v) in own and list(C.avail.get(k) or ()) == list(C.avail.get(v) or ()) != [] for k, v in extra)
 
 
 def choice_reason(d: tuple, C) -> str | None:
@@ -2216,6 +2243,8 @@ def choice_reason(d: tuple, C) -> str | None:
         return "fault:span_end" if d[1].split("@")[0] not in BOTH_STATES else None
     if d[0].endswith("(variant_data)"):   # (choices_diff: every word of the key in Span.nodata)
         return "variant_data"
+    if d[0] == "tied":   # (old ties, new ties): the new has more, each one of data/ties.yaml's rows that binds here
+        return "tie:model_only" if _model_only_ties(d[1], d[2], C) else None
     if d[0] not in ("key old only", "key new only"):
         return None
     base, kind, at = d[1].split("@")[0], d[0].removeprefix("key "), d[3]
@@ -2412,7 +2441,45 @@ class _RecordCtx:
                       stopped=slot == R.span.stop)
 
     def reason(self, kind, slot, cat, old, new) -> str | None:
-        return record_reason(self, kind, slot, cat, old, new)
+        r = record_reason(self, kind, slot, cat, old, new)
+        if r is None and slot in self.tie_slots:
+            return "tie:model_only"
+        return r
+
+    @property
+    def tie_slots(self) -> set:
+        if not hasattr(self, "_tie_slots"):
+            self._tie_slots = _tie_slots(self.rawi, self.choice, self.R.choices)
+        return self._tie_slots
+
+
+def _own_ties(rawi: str, C) -> dict:
+    """{key: the key it follows} of the model's ties in the span (`C.tied`) that are rows of data/ties.yaml for the
+    rāwī, with both keys offered the same wujūh in the same order (tie:model_only's condition on a key)."""
+    from mushaf_model.relations import load
+    own = {tuple(r["keys"]) for r in load().rows(rawi)[1] if r.get("from") == "data/ties.yaml"}
+    return {k: p for k, p in (C.tied or {}).items() if (k, p) in own and k in C.avail and p in C.avail
+            and list(C.avail[k]) == list(C.avail[p])}
+
+
+def _tie_slots(rawi: str, choice: dict | None, C) -> set:
+    """tie:model_only's condition on a record or word difference under a choice: the words of the sites of a key that
+    follows another by a row of data/ties.yaml for the rāwī (the model's `C.tied`), where the key's value as the old
+    engine reads the choice (the choice's own, else the first) differs from the model's (the key it follows: the
+    choice's, else the first), and the word after each such site (the hamzah after the mīm)."""
+    from mushaf_model.relations import load
+    choice = choice or {}
+    own = {tuple(r["keys"]) for r in load().rows(rawi)[1] if r.get("from") == "data/ties.yaml"}
+    out = set()
+    for k, p in (C.tied or {}).items():
+        if (k, p) not in own or k not in C.avail or p not in C.avail:
+            continue
+        if choice.get(k, next(iter(C.avail[k]))) == choice.get(p, next(iter(C.avail[p]))):
+            continue
+        for s in C.sites:
+            if s.answer.key == k:
+                out |= {C.span.all[j] for j in (s.i, s.i + 1) if j < len(C.span.all)}
+    return out
 
 
 def _hit_on(hits, i: int, rules, value=None, touched: bool = False, near=(0,)) -> bool:

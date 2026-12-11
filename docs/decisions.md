@@ -263,9 +263,12 @@ Places (Eisa):
   changes until the swap (usul-model.md §8 step 6), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
 - **Qālūn's ṣilah of the mīm is one choice** (Eisa, 2026-12-09): he reads the ṣilah before a hamzat al-qaṭʿ and
   before any other mutaḥarrik, or neither (wafi 51 gives him the choice in every mīm al-jamʿ before a mutaḥarrik,
-  hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offer `silah_mim` and `silah_mim_hamza`
-  apart with no tie, so the site accepts one without the other. To fix with the engine switch (stage 4), not before:
-  a tie for Qālūn in `data/constraints.yaml` (a thaw), which changes his packs.
+  hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offered `silah_mim` and `silah_mim_hamza`
+  apart with no tie, so the site accepted one without the other. Done 2026-12-10, after the switch, in the model
+  alone: `data/ties.yaml` row `qalun_silah_mim` (not frozen), made the equality row `tie:qalun_silah_mim` of
+  `data/relations/equalities.yaml` by `mushaf_model.relations_build`. Qālūn is offered `silah_mim` alone and
+  `silah_mim_hamza` follows it; his default (sukūn, the first of both keys' wujūh) is unchanged. Warsh keeps the two
+  keys. The old engine, being retired, is left without it (`tie:model_only` in the parity tools).
 - **The way between two sūrahs is to be an option** (Eisa, 2026-12-09), asked over the sakt on a sūrah's last word
   before a sūrah opening with a hamzah (93:11:4 into 94:1:1). His example, Ḥamzah: the two sūrahs read as two
   sittings (no connection), or pure waṣl with no basmalah. The pages: Qālūn, al-Kisāʾī, ʿĀṣim and Ibn Kathīr read the

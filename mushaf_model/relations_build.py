@@ -1,8 +1,9 @@
 """The relation layer (docs/usul-model.md §5.5, §8 step 4), generated from today's validity rules: data/constraints.yaml
 (the 22 taḥrīr constraints), the old engine's `tied` rule (mushaf_data.api.tied: a finer case read with the category it
 refines) and its `as_base` (mushaf_data.constraints.as_base: a constraint written for a category binds its finer case;
-the equality rows of those pairs carry `as_base: true`, which render/pack.py reads for a page's `as_base`),
-into data/relations/, read by mushaf_model/relations.py without the old engine.
+the equality rows of those pairs carry `as_base: true`, which render/pack.py reads for a page's `as_base`), and the
+model's own ties (data/ties.yaml: two keys a rāwī reads as one choice, decided after the switch; the old engine has
+none of them), into data/relations/, read by mushaf_model/relations.py without the old engine.
 
     python3 -m mushaf_model.relations_build            # write data/relations/ and print the report
     python3 -m mushaf_model.relations_build --check    # exit 1 if the files are not what the sources give now
@@ -18,7 +19,7 @@ Written (docs/data.md, "relations/"):
 
   implications.yaml  allowed tuples over statement keys (and, for a stop, over a field of the waqf stratum's derivation
                      of one hamzah), each with its constraint's id, ruwāt, cite and flags
-  equalities.yaml    keys that move together (`tied`), and fields of the stop's derivations that must be equal (budur 65)
+  equalities.yaml    keys that move together (`tied`, and data/ties.yaml's rows `tie:<id>`), and fields of the stop's derivations that must be equal (budur 65)
   sources.yaml       the scaffold for sources (§5.5 kind 1): empty. The ṣughrā has one source per rāwī; none is entered
 
 Nothing is re-read from the books and no constraint is corrected: a row is the constraint's tuples as they are, or it is
@@ -35,6 +36,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "relations"
 CONSTRAINTS = ROOT / "data" / "constraints.yaml"
+TIES = ROOT / "data" / "ties.yaml"     # the model's own ties (decided after the old engine's `tied`; not frozen)
 FILES = ("implications.yaml", "equalities.yaml", "sources.yaml")
 
 # A constraint's category that is no statement key but a fact of the stop (mushaf_data.constraints.at_stop), as a field
@@ -89,10 +91,11 @@ def _flags(c: dict) -> dict:
 
 
 class Build:
-    def __init__(self, constraints: list[dict] | None = None):
+    def __init__(self, constraints: list[dict] | None = None, ties: list[dict] | None = None):
         from mushaf_data.ruwat import RUWAT
         from mushaf_model.statements import load
         self.constraints = constraints if constraints is not None else (yaml.safe_load(CONSTRAINTS.read_text("utf-8")) or [])
+        self.ties = ties if ties is not None else (yaml.safe_load(TIES.read_text("utf-8")) or [])
         self.RUWAT = list(RUWAT)
         self.S = load()
         self.implications: list[dict] = []
@@ -237,6 +240,7 @@ class Build:
         if missing:
             self.not_expressed.append(("as_base", f"pairs with no equality row: {missing}"))
         self.expressed.append(f"tied ({len(pairs)} rows)")
+        self.build_ties()
         for c in self.constraints:
             cid = c.get("id")
             if cid in WAQF_EQUAL:
@@ -244,6 +248,24 @@ class Build:
                                         "field": WAQF_EQUAL[cid]["field"], "ruwat": list(c.get("rawi") or []),
                                         "cite": _cites(c), **_flags(c)})
                 self.expressed.append(cid)
+
+    def build_ties(self):
+        """The model's own ties (data/ties.yaml): an equality row each, for its ruwāt, where every one of them has both
+        keys with the same wujūh in the same order (the first is the default of both); else reported, no row."""
+        for t in self.ties:
+            a, b = t["keys"]
+            bad = []
+            for r in t["ruwat"]:
+                va, vb = self.key_values(r, a), self.key_values(r, b)
+                if va is None or vb is None or va != vb:
+                    bad.append(f"{r}: {a}={va}, {b}={vb}")
+            if bad:
+                self.not_expressed.append((f"tie:{t['id']}", "not the same wujūh in the same order: " + "; ".join(bad)))
+                continue
+            self.equalities.append({"id": f"tie:{t['id']}", "keys": [a, b], "where": {}, "when": "same_values",
+                                    "ruwat": list(t["ruwat"]), "cite": _cites(t), "from": "data/ties.yaml",
+                                    "decision": t["decision"], "enforced": True})
+            self.expressed.append(f"tie:{t['id']}")
 
     def tahrir_note(self):
         for name in ("budur", "dabba"):
@@ -266,7 +288,8 @@ class Build:
         n_c = len(self.constraints)
         lines = [f"Constraints: {n_c} in data/constraints.yaml; implication rows {len(self.implications)} "
                  f"(enforced {sum(1 for r in self.implications if r.get('enforced') is True)}); equality rows "
-                 f"{len(self.equalities)} (tied {sum(1 for r in self.equalities if 'keys' in r)}, waqf "
+                 f"{len(self.equalities)} (tied {sum(1 for r in self.equalities if 'keys' in r)}, of them from "
+                 f"data/ties.yaml {sum(1 for r in self.equalities if r.get('from') == 'data/ties.yaml')}, waqf "
                  f"{sum(1 for r in self.equalities if 'waqf' in r)}); sources 0",
                  "", f"Not expressed ({len(self.not_expressed)}):"]
         lines += [f"  {cid}: {why}" for cid, why in self.not_expressed] or ["  none"]
@@ -278,8 +301,8 @@ class Build:
         return "\n".join(lines) + "\n"
 
 
-HEADER = ("# Generated by `python3 -m mushaf_model.relations_build` from data/constraints.yaml and the old engine's `tied` "
-          "(docs/usul-model.md §5.5,\n# §8 step 4). Do not edit: change the source and regenerate. Schema: docs/data.md, "
+HEADER = ("# Generated by `python3 -m mushaf_model.relations_build` from data/constraints.yaml, data/ties.yaml and the old "
+          "engine's `tied`\n# (docs/usul-model.md §5.5, §8 step 4). Do not edit: change the source and regenerate. Schema: docs/data.md, "
           "\"relations/\".\n")
 
 
@@ -287,8 +310,8 @@ def dump(doc) -> str:
     return HEADER + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, default_flow_style=None, width=120)
 
 
-def generate(constraints: list[dict] | None = None) -> tuple[dict[str, str], str]:
-    b = Build(constraints).run()
+def generate(constraints: list[dict] | None = None, ties: list[dict] | None = None) -> tuple[dict[str, str], str]:
+    b = Build(constraints, ties).run()
     return {n: dump(d) for n, d in b.documents().items()}, b.report()
 
 

@@ -36,7 +36,8 @@ frozen file differs from the base revision.
 | `layout/signs.json` | Ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | renderer (`render/marks.py`) | no |
 | `layout/ruku_indopak13.json` | Rukūʿ places of a 13-line Indo-Pak print | `python3 -m render.ruku build` | renderer (`render/ruku.py`, `ruku_marks.py`) | no |
 | `statements/*.yaml` | The new model's statements layer (docs/usul-model.md §5.4): each rāwī's values per rule key and selector, the keys, the lemmas, the place tags, the word lists of the tags' patterns | generated: `python3 -m mushaf_model.statements_build` from `usul/`, `place_wujuh.yaml` and the engine's constants; never edited | `mushaf_model/statements.py`, `mushaf_model/base.py` (`tags.yaml`), `mushaf_model/patterns.py` (`lexicon.yaml`), `tools/model_parity.py` | no |
-| `relations/*.yaml` | The new model's relation layer (docs/usul-model.md §5.5): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, budur 65), the empty sources scaffold | generated: `python3 -m mushaf_model.relations_build` from `constraints.yaml` and the old engine's `tied`; never edited | `mushaf_model/relations.py`, `tools/model_parity.py` | no |
+| `relations/*.yaml` | The new model's relation layer (docs/usul-model.md §5.5): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, `ties.yaml`'s rows, budur 65), the empty sources scaffold | generated: `python3 -m mushaf_model.relations_build` from `constraints.yaml`, `ties.yaml` and the old engine's `tied`; never edited | `mushaf_model/relations.py`, `tools/model_parity.py` | no |
+| `ties.yaml` | The model's own ties: two choice keys a rāwī reads as one choice, decided after the switch (Qālūn's ṣilah of the mīm, wafi 51) | by hand, one row per decision in `decisions.md` | `mushaf_model/relations_build.py` (→ `relations/equalities.yaml`) | no |
 
 ### Which files make a reading
 
@@ -759,7 +760,7 @@ not express, with the reason (`build/relations/report.txt`).
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
-| `id` | str | `tied:<a>=<b>[@<tag>]`, or the constraint's id | yes |
+| `id` | str | `tied:<a>=<b>[@<tag>]`, `tie:<id>` (from `ties.yaml`), or the constraint's id | yes |
 | `keys` | [a, b] | `tied`: where the span holds both, `a` follows `b` | one of |
 | `where` | map | `{tag: [t], not_tag: [u]}`: only at a site of `a` whose word carries a tag `t` (or `t:…`) and no `u` (the word's imālah class) | with `keys` |
 | `when` | str | `same_values`: only where the span offers `a` and `b` the same values, as a set (the khulf convention) | with `keys` |
@@ -768,6 +769,13 @@ not express, with the reason (`build/relations/report.txt`).
 | `cite` | list | book and page (`tied`: none; `from` names the old rule) | yes |
 | `enforced`, `status` | bool, str | as above | `enforced` |
 | `as_base` | bool | on a `tied` row from `mushaf_data.cases.SUBCATS`: a row written for `b` also binds `a` where the span has not `b` itself (the packs' `as_base`, `Relations.as_base`) | no |
+
+A row from `ties.yaml` has `id` `tie:<its id>`, `keys` [follows, leads], `where: {}`, `when: same_values`, its `ruwat`
+and `cite`, `from: data/ties.yaml`, its `decision` (title and date), `enforced: true`. The builder writes it only where
+every rāwī it names has both keys with the same wujūh in the same order (else the report lists it, no row).
+
+`ties.yaml` (by hand; not frozen): a list of `{id, ruwat, keys: [a, b], cite, decision}`; `a` follows `b` for those
+ruwāt (the reader is offered `b` alone). No book text.
 
 `sources.yaml`: `[]`. The scaffold for §5.5's sources (a tree per rāwī ending in book + chain, with attributions); the
 ṣughrā has one source per rāwī and none is entered.

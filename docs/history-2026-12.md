@@ -1781,6 +1781,16 @@ details, the commands and the numbers are in docs/usul-model.md, "Stage 4: the s
   show both waits on Eisa (docs/render.md §8).
 - Not done here (the orchestrator's): the commit, the tag, the push and the deploy.
 
+## Qālūn's ṣilah of the mīm made one choice (2026-12-10)
+
+Eisa's ruling of 2026-12-09 (decisions.md, Reading rulings; wafi 51), on the model after the switch. A new hand-kept
+file, `data/ties.yaml` (not frozen), holds one row, `qalun_silah_mim`; `mushaf_model.relations_build` makes it the
+equality row `tie:qalun_silah_mim` (silah_mim_hamza follows silah_mim, Qālūn only). His wujūh under both keys are
+[sukun, silah], so the default (sukūn) did not change; Warsh keeps his two keys. No frozen file and not the old
+engine changed. The packs were rebuilt: only Qālūn's files changed (75 bundles, 75 facts, the catalogue; `tied` and
+`var` on 421 pages, no default view). The old engine's missing tie is the parity tools' `tie:model_only`. Details and
+numbers: docs/usul-model.md, "After the switch: Qālūn's ṣilah tie".
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

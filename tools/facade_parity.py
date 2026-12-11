@@ -219,7 +219,8 @@ def prepare_diff(m, F, rawi: str, ref: str, stop=None, choice=None, cnt=None, ta
     to, tn = old_tied(q.occs, avail), new_tied(p.occs, navail)
     cnt["prepare tied"] += len(to)
     if {k: v for k, v in to.items() if k in navail} != {k: v for k, v in tn.items() if k in avail}:
-        add(("tied", to, tn))
+        d = ("tied", to, tn)
+        add(d, key_reason(d, C))   # (tie:model_only: a row of data/ties.yaml)
     return out
 
 
@@ -241,8 +242,11 @@ def choices_call_diff(m, F, rawi: str, ref: str, stop, prep: list, cnt=None, tam
     nc = F.choices(rawi, ref, stop)
     if tamper:
         nc = tamper(nc)
-    hid = hidden(F.choices_of(rawi, ref, stop))
+    Cm = F.choices_of(rawi, ref, stop)
+    hid = hidden(Cm)
     keyed = {d[3]: d[0] for d in prep if d[2].startswith("key ")}   # key → its prepare difference's reason
+    for k in MP._own_ties(rawi, Cm):   # a key the model ties by data/ties.yaml: not offered; the old engine offers it
+        keyed.setdefault(k, "tie:model_only")
     out = []
 
     def add(d, reason=None):
