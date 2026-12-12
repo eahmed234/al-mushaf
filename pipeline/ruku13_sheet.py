@@ -12,7 +12,7 @@ import sys
 
 from PIL import Image
 
-from mushaf_data.paths import BUILD
+from mushaf_core.paths import BUILD
 from render import ruku as R
 
 from .ruku13_prep import READ, hi

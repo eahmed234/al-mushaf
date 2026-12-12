@@ -6,7 +6,7 @@ key without the stop. No Arabic is typed here; the places are found from the dat
 """
 import unittest
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from mushaf_model import records
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")

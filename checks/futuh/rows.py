@@ -22,12 +22,12 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.text import drop_shadda_first, normalize
+from mushaf_core.text import drop_shadda_first, normalize
 
-from mushaf_data.paths import BUILD, DATA, ROOT, SPINE
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import in_passage, wid
-from mushaf_data.spine import passage as load_hafs
+from mushaf_core.paths import BUILD, DATA, ROOT, SPINE
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import in_passage, wid
+from mushaf_core.spine import passage as load_hafs
 
 # al-Futūḥ's rows come from the extractor in ../mushaf (optional: only the checks need it; its
 # output can't be copied here because the book isn't redistributable)
@@ -233,7 +233,7 @@ def load_rows(pred=in_passage) -> list[Row]:
 
 
 def _print_errors() -> dict[str, list[dict]]:
-    from mushaf_data import yamlio
+    from mushaf_core import yamlio
     out: dict[str, list[dict]] = {}
     for e in yamlio.safe_load((DATA / "corrections" / "futuh_print_errors.yaml").read_text()) or []:
         out.setdefault(e["row"], []).append(e)

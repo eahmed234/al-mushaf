@@ -2,8 +2,8 @@
 every rāwī, from data/layout/ruku_indopak13.json."""
 import unittest
 
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import words
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 from render import numbering
 from render import page as P

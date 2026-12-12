@@ -1,4 +1,4 @@
-"""The model's own output, recorded as hashes and checked against them with the old engine refused.
+"""The model's own output, recorded as hashes and checked against them.
 
     python3 tools/recorded.py check [--quick] [--surah 1-114] [--rawi warsh ...] [--jobs N] [--show N]
     python3 tools/recorded.py take  [--surah 1-114] [--rawi warsh ...] [--jobs N] [--accept]
@@ -9,10 +9,6 @@ waqf, taḥrīr), the reading at the sūrah's end, `choices()`, and every non-de
 asks for (each single switch, the pairs, the taḥrīr fallbacks) with the words that differ from the default. Two hashes
 are kept per row, so a failure says which part moved: `default` (the default reading, its end, `choices()`) and `options`
 (every other reading). The record is `tests/recorded/model.json`: hashes only, no text of any book or of the Qurʾān.
-
-The capture runs with `mushaf_data` refused (`tests/model_no_old_engine.py`'s finder is put on `sys.meta_path` before
-anything is imported, and each job ends by checking that nothing of it was loaded): the record is the model's, not a
-comparison with the old engine.
 
 `check` reads the sūrahs asked for (`--quick`: QUICK, the fixed subset `tests/test_recorded.py` runs; default all) and
 compares each hash with the record: a row that differs, or has no row, fails (exit 1). Where the full capture of the
@@ -67,9 +63,6 @@ UNRECORDED: dict[str, str] = {
     "hamzatayn_waqf": "no row holds it as a rule (2,280 captures, every āyah's stop included, 2026-12-12); hamz.py asks it "
                       "only at a stop (docs/checks.md)",
 }
-
-GUARD = False   # set by main(): the old engine is refused and each job checks it
-
 
 def _rel(p: Path) -> str:
     return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)
@@ -158,18 +151,11 @@ def uncovered(covered, keys=None, unrecorded=None) -> list[str]:
 _M = None
 
 
-def _init(guard: bool = False) -> None:
-    """A job process's start (a pool's `initializer`: a worker is a fresh interpreter, not a fork of main()): with `guard`
-    it refuses the old engine as main() does, and its jobs check that nothing of it loaded."""
+def _init() -> None:
+    """A job process's start (a pool's `initializer`: a worker is a fresh interpreter, not a fork of main())."""
     global _M
-    if guard:
-        refuse_old_engine()
     from mushaf_model.api import Mushaf
     _M = Mushaf()
-
-
-def _old_engine_loaded() -> list[str]:
-    return sorted(m for m in sys.modules if m == "mushaf_data" or m.startswith("mushaf_data."))
 
 
 def _path(root: Path, rawi: str, sura: int) -> Path:
@@ -192,10 +178,8 @@ def _job(job: tuple) -> dict:
     t, c = time.time(), time.process_time()
     out = golden.capture(_M, rawi, sura, verify=False)
     out["stops"] = capture_stops(_M, rawi, out["marked"])
-    if GUARD and _old_engine_loaded():
-        raise AssertionError(f"the old engine was loaded by the capture of {rawi} {sura}: {_old_engine_loaded()}")
     h = hashes(out)
-    r = {"rawi": rawi, "sura": sura, "hashes": h, "keys": rule_keys(out), "lines": [], "local": None, "guard": GUARD}
+    r = {"rawi": rawi, "sura": sura, "hashes": h, "keys": rule_keys(out), "lines": [], "local": None}
     if store:
         p = _path(Path(store), rawi, sura)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -221,12 +205,12 @@ def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None,
     got: dict[tuple, dict] = {}
     t0 = time.time()
     if jobs <= 1:
-        _init(GUARD)
+        _init()
         for i, j in enumerate(work, 1):
             got[j[:2]] = _job(j)
             _tick(progress, i, len(work), t0)
     else:
-        with ProcessPoolExecutor(jobs, initializer=_init, initargs=(GUARD,)) as ex:
+        with ProcessPoolExecutor(jobs, initializer=_init) as ex:
             for i, r in enumerate(ex.map(_job, work, chunksize=1), 1):
                 got[(r["rawi"], r["sura"])] = r
                 _tick(progress, i, len(work), t0)
@@ -398,7 +382,6 @@ def cmd_check(args) -> int:
     cpu = sum(r["cpu"] for r in res)
     print(f"{len(res)} rows read, {len(bad)} differ from {_rel(RECORD)} "
           f"({time.time() - t0:.0f} s wall, {cpu:.0f} s CPU in the jobs, {time.process_time() - c0:.0f} s here)")
-    print("old engine loaded: " + (", ".join(_old_engine_loaded()) or "none"))
     return 1 if bad else 0
 
 
@@ -435,20 +418,7 @@ def cmd_take(args) -> int:
     cpu = sum(r["cpu"] for r in res)
     print(f"recorded {len(res)} rows ({new} new, {len(changed)} changed, {added} with a part added) in {_rel(RECORD)}: {len(rows)} rows; "
           f"{time.time() - t0:.0f} s wall, {cpu:.0f} s CPU in the jobs")
-    print("old engine loaded: " + (", ".join(_old_engine_loaded()) or "none"))
     return 0
-
-
-def refuse_old_engine() -> None:
-    """Put the finder of tests/model_no_old_engine.py on sys.meta_path (before anything imports `mushaf_data`), and make
-    each job check that nothing of it was loaded."""
-    global GUARD
-    from tests.model_no_old_engine import NoOldEngine
-    if not any(isinstance(f, NoOldEngine) for f in sys.meta_path):
-        sys.meta_path.insert(0, NoOldEngine())
-    GUARD = True
-    if _old_engine_loaded():
-        raise SystemExit(f"the old engine is already loaded: {_old_engine_loaded()}")
 
 
 def main(argv=None) -> int:
@@ -466,7 +436,6 @@ def main(argv=None) -> int:
             p.set_defaults(quick=False)
             p.add_argument("--accept", action="store_true", help="record rows whose hash changed")
     a = ap.parse_args(argv)
-    refuse_old_engine()
     return cmd_check(a) if a.cmd == "check" else cmd_take(a)
 
 

@@ -2,8 +2,8 @@
 import json
 import unittest
 
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import words
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words
 from render import marks as M
 
 from .needs import sources

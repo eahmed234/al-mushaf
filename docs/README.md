@@ -12,7 +12,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [render.md](render.md) | build or change the page render: page view, reading packs, the web client |
 | [packs.md](packs.md) | build an app on the reading packs: what to download, how to sync, the schema |
 | [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android; iOS on branch `ios-shell`) |
-| [extraction.md](extraction.md) | add data from the books: the farsh batch, the uṣūl freeze, the pipeline modules |
+| [extraction.md](extraction.md) | add data from the books: the farsh import and its hand corrections, changing the uṣūl, the pipeline modules |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
 | [usul-model.md](usul-model.md) | read the design of the engine (`mushaf_model/`): the layers, the strata of rules, statements and relation, the waqf of Ḥamzah, what a change costs, what is left |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |

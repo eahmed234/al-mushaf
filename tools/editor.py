@@ -35,9 +35,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mushaf_data import yamlio  # noqa: E402
-from mushaf_data.paths import BOOKS, DATA, SOURCES  # noqa: E402
-from mushaf_data.ruwat import QARI, RUWAT  # noqa: E402
+from mushaf_core import yamlio  # noqa: E402
+from mushaf_core.paths import BOOKS, DATA, SOURCES  # noqa: E402
+from mushaf_core.ruwat import QARI, RUWAT  # noqa: E402
 from pipeline import farsh_edits as FE  # noqa: E402
 
 STATIC = ROOT / "tools" / "editor"
@@ -129,7 +129,7 @@ def _row(s: str, h: dict, books: list, texts: dict, edit: dict | None) -> dict:
 
 def sura(n: int) -> dict:
     """A sūrah's farsh places in the order of the text, each with its entries, texts and edit; the āyāt they are in."""
-    from mushaf_data.spine import wid, words
+    from mushaf_core.spine import wid, words
     h = words()
     books, texts = FE._book_files(n)
     eds, probs = FE.load(n)
@@ -149,7 +149,7 @@ def sura(n: int) -> dict:
 
 def slot(s: str) -> dict:
     """Any word of the spine, farsh place or not (to add a place where the rows missed one)."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     h = words()
     s = FE.slot_id(s.strip())
     if s not in h:
@@ -168,7 +168,7 @@ def marks() -> list[dict]:
     """The marks the spine writes, most used first: the palette for typing a text (a text may use no other character)."""
     from collections import Counter
 
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     c = Counter(ch for w in words().values() for ch in w if unicodedata.category(ch) == "Mn")
     return [{"ch": ch, "name": unicodedata.name(ch, hex(ord(ch))).lower(), "uses": k} for ch, k in c.most_common()]
 
@@ -189,7 +189,7 @@ def deep(n: int, e: dict) -> list[str]:
     characters), before it is built: a text edit on the place's written groups, a statements edit with texts on its own
     statements."""
     from pipeline import farsh_text as FT
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     h = words()
     books, texts = FE._book_files(n)
     out = []
@@ -217,7 +217,7 @@ def unmarked(hafs: str, text: str) -> list[str]:
     letter. The writers' check reads a bare letter as sākin (farsh_marks._has), so a word typed without its marks
     would pass it. One bare letter is common and right (a madd letter, an ikhfāʾ nūn: 25 of the 1270 written texts),
     so it takes two."""
-    from mushaf_data.text import clusters
+    from mushaf_core.text import clusters
     a, b = clusters(hafs), clusters(text)
     if len(a) != len(b):
         return []
@@ -227,7 +227,7 @@ def unmarked(hafs: str, text: str) -> list[str]:
 
 
 def warnings(e: dict) -> list[str]:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     hafs = words().get(e["at"][0], "")
     texts = [t for _, t in e["text"]] if e["kind"] == "text" else \
         [p["text"] for p in e["options"] if p["text"] and p["text"] != hafs] if e["kind"] == "options" else []
@@ -367,10 +367,10 @@ JOBS = Jobs()
 
 def kfgqpc(n: int) -> dict:
     """slot → rāwī → [agree|differ, KFGQPC's word] at the sūrah's farsh places, for the eight ruwāt KFGQPC prints
-    (checks.api: the model's reading, uṣūl included, against KFGQPC's). Cached by the inputs (mushaf_data.cache)."""
+    (checks.api: the model's reading, uṣūl included, against KFGQPC's). Cached by the inputs (mushaf_core.cache)."""
     from checks.api import check
     from checks.kfgqpc import FILES
-    from mushaf_data import cache
+    from mushaf_core import cache
     from mushaf_model.api import Mushaf
 
     def run():

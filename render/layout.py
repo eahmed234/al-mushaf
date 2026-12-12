@@ -22,8 +22,8 @@ import unicodedata
 import zipfile
 from functools import lru_cache
 
-from mushaf_data.paths import BUILD, SOURCES
-from mushaf_data.spine import wid, words
+from mushaf_core.paths import BUILD, SOURCES
+from mushaf_core.spine import wid, words
 
 ZIP = SOURCES / "kfgqpc/official/UthmanicHafs_v2-0.zip"
 PDF = "UthmanicHafs_v2-0 font/uthmanic_hafs_v2-0.pdf"

@@ -18,9 +18,9 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from mushaf_data import counts as C
-from mushaf_data.paths import BUILD
-from mushaf_data.spine import wid, words
+from mushaf_core import counts as C
+from mushaf_core.paths import BUILD
+from mushaf_core.spine import wid, words
 
 from .kfgqpc import FILES, MIRROR
 

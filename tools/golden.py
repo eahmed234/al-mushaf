@@ -74,7 +74,7 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
 def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
     """One (rāwī, sūrah), read the slow way: every choice `candidates` tries is a whole-sūrah `Mushaf.read`. `verify` also
     runs the engine's own fast path (`candidates` on `m`, `Mushaf.switches` against each whole read) and raises if it differs;
-    tools/recorded.py leaves it off (the same capture at half the cost, with no import of the old engine)."""
+    tools/recorded.py leaves it off (the same capture at half the cost)."""
     from checks.candidates import candidates
     ref = str(sura)
     calls: list = []
@@ -139,7 +139,7 @@ def _sorted(calls: list) -> list:
 
 
 def take_engine(dest: Path, suras: list[int], jobs: int) -> dict:
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     (dest / "engine").mkdir(parents=True, exist_ok=True)
     todo = sorted(((r, s) for r in RUWAT for s in suras), key=lambda p: (p[1] > 9, p[1]))  # the long sūrahs first
     res: dict = {r: {} for r in RUWAT}

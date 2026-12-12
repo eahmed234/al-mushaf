@@ -6,7 +6,7 @@ twenty, and the only one for the twelve ruwāt KFGQPC has no text for.
 al-Futūḥ is not by al-Qāḍī, so it can catch what al-Budūr and al-Wāfī / al-Īḍāḥ agreeing can't: an
 error in the books themselves, or one the extraction made twice. For each farsh word with written
 text and each rāwī, the forms al-Futūḥ prints for him there (every row that names him and quotes the
-word) are compared with his written text(s), after folding what mushaf_data.diff explains as uṣūl
+word) are compared with his written text(s), after folding what mushaf_core.diff explains as uṣūl
 (the written text is the farsh only; al-Futūḥ prints it with his uṣūl applied):
 
   agree         every written text is printed, and nothing else is
@@ -33,8 +33,8 @@ import argparse
 import re
 from collections import Counter, defaultdict
 
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import words
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words
 
 from ..farsh import differs, prep
 
@@ -110,13 +110,13 @@ def same(text: str, form: str, last: bool) -> bool:
 
 
 def strict_same(a: str, b: str, last: bool) -> bool:
-    """No farsh difference, by mushaf_data.diff without folding a shadda away (`same` excuses any
+    """No farsh difference, by mushaf_core.diff without folding a shadda away (`same` excuses any
     shadda as idghām, so تُفۡتَحُ / تُفَتَّحُ would be one). Only a first letter's shadda, the idghām of
     the word before, is set aside. (Moved here from farsh_futuh, unchanged, 2026-12-01.) It still
     folds any vowel next to a hamzah as "hamz" (شَنۡـَٔانُ / شَنَـَٔانُ are one): checks.futuh.footnote_pilot
     adds the vowel-aware key (checks.kfgqpc.key) on top."""
-    from mushaf_data.diff import classify
-    from mushaf_data.text import drop_shadda_first
+    from mushaf_core.diff import classify
+    from mushaf_core.text import drop_shadda_first
     for x, y in ((a, b), (drop_shadda_first(a), drop_shadda_first(b))):
         kinds, residue = classify(prep(x), prep(y))
         if not residue and (last or "final_vowel" not in kinds or {"silah", "idgham"} & kinds):

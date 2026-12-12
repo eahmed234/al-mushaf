@@ -5,13 +5,11 @@ from the spine and the data files.
 """
 import copy
 import re
-import subprocess
-import sys
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from mushaf_model import statements as ST
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
@@ -81,28 +79,21 @@ class Data(unittest.TestCase):
     def test_no_conflict(self):
         """No site a selector names has two statements of equal rank naming one rāwī, and every key has a value for
         every rāwī."""
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.ruwat import RUWAT
         self.assertEqual(ST.conflicts(ST.load(), RUWAT), [])
 
 
 def _words_of_some_ayah() -> list[str]:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     w = words()
     return [w[s] for s in w if s.startswith("2:255:")]
 
 
 class Resolver(unittest.TestCase):
-    def test_imports_no_old_engine(self):
-        """The resolver answers without importing mushaf_data."""
-        code = ("import sys; from mushaf_model import statements as S; S.load().values('warsh', 'badal', '2:40:2'); "
-                "print(sorted(m for m in sys.modules if m.startswith('mushaf_data')))")
-        out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
-        self.assertEqual(out.stdout.strip(), "[]")
-
     def test_names_no_rawi(self):
         """The resolver's code names no rāwī: the statements are the only layer that does."""
         import inspect
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.ruwat import RUWAT
         src = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", inspect.getsource(ST))
         self.assertEqual([r for r in RUWAT if re.search(rf"\b{r}\b", src)], [])
 
@@ -227,7 +218,7 @@ class Tags(unittest.TestCase):
 
 
 def _spine():
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words()
 
 

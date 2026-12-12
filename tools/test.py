@@ -52,7 +52,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = ("mushaf_data", "mushaf_model", "checks", "pipeline", "render", "tests")
+PACKAGES = ("mushaf_core", "mushaf_model", "checks", "pipeline", "render", "tests")
 # changed files that no test reads (an edit there runs no test module)
 NO_TESTS = re.compile(r"^(docs/|build/|spike/REPORT\.md$|README\.md$|STATUS\.md$|\.gitignore$|\.claude/)")
 # last run's seconds per test (gitignored): orders the jobs and says which modules to split. A test not in it counts 1 s.
@@ -84,7 +84,7 @@ def warm() -> None:
     file as it is now; it lives only as long as this run (build/fast_tests.md)."""
     sys.path.insert(0, str(ROOT))
     try:
-        from mushaf_data import spine
+        from mushaf_core import spine
         spine.words()
     except (ImportError, OSError):
         pass  # not set up here: each module finds out for itself, as with --isolated
@@ -97,20 +97,20 @@ def warm_model(modules: list[str] = ()) -> None:
     loads. Then each of `modules` that has a `warm()` function runs it: what its tests all look up first.
     Only the modules forked after this get it."""
     try:
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         from mushaf_model import base, signs, variants
         signs.spine()
         for slot in words():
             base.base(slot)
         variants.variants()
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.ruwat import RUWAT
         from mushaf_model.api import Mushaf
         for rawi in RUWAT:   # the first reading of each rāwī loads his data files (a few seconds of YAML in all)
             Mushaf().prepare(rawi, "1")
     except (ImportError, OSError):
         return  # as in warm()
     import importlib
-    from mushaf_data.paths import SPINE
+    from mushaf_core.paths import SPINE
     for name in modules if SPINE.exists() else ():
         try:
             getattr(importlib.import_module(f"tests.{name}"), "warm", lambda: None)()

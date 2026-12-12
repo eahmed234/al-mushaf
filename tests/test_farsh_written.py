@@ -2,9 +2,9 @@
 kept (a ruling). Each check with the broken input it catches, and the data passing both."""
 import unittest
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA
-from mushaf_data.ruwat import RUWAT
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
+from mushaf_core.ruwat import RUWAT
 
 AJ = ["ibn_wardan", "ibn_jammaz"]
 REST = [r for r in RUWAT if r not in AJ]

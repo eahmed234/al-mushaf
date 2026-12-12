@@ -75,7 +75,7 @@ def _rawi(args) -> tuple[str, dict]:
 
 
 def _spine(suras) -> list[tuple[str, str]]:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     keep = set(suras)
     return [(k, w) for k, w in words().items() if int(k.split(":")[0]) in keep]
 
@@ -89,7 +89,7 @@ def _range(s: str) -> list[int]:
 
 
 def main(argv=None) -> int:
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--surah", default="1-114")
     ap.add_argument("--quick", action="store_true", help="sūrahs 1-2 and 18")

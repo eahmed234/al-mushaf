@@ -35,8 +35,8 @@ def load(path: Path = PATH) -> list[dict]:
 
 def validate(entries: list[dict]) -> list[str]:
     """Problems with the file itself (empty when it is well formed)."""
-    from mushaf_data.ruwat import RUWAT
-    from mushaf_data.spine import words
+    from mushaf_core.ruwat import RUWAT
+    from mushaf_core.spine import words
     W = words()
     out, seen = [], set()
     for i, e in enumerate(entries):

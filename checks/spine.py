@@ -4,7 +4,7 @@ KFGQPC's eight align without gaps").
     python3 -m checks.spine [--show]
 
 Per sūrah (the riwāyāt count āyāt differently, so āyah numbers aren't used), each riwāyah's KFGQPC
-words are aligned by skeleton with the slots of its projection (mushaf_data.spine.projection). Where
+words are aligned by skeleton with the slots of its projection (mushaf_core.spine.projection). Where
 they don't pair one to one, a block of slots and words is still aligned when it is KFGQPC writing the
 same rasm in more or fewer tokens: أَوَ لَمۡ for أَوَلَمۡ, مَا لِي for مَالِيَ, وَنَـَٔابِجَانِبِهِۦ for
 وَنَـَٔا بِجَانِبِهِۦ (the joined letters agree). Anything else is a gap: a slot the spine lacks or has
@@ -23,7 +23,7 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
-from mushaf_data.spine import _projection, projection, slot_data, words
+from mushaf_core.spine import _projection, projection, slot_data, words
 
 from mushaf_model.text import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 

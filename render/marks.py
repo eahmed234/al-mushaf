@@ -35,9 +35,9 @@ import json
 import re
 import sys
 
-from mushaf_data.paths import BUILD, DATA, SOURCES
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import items, wid, words
+from mushaf_core.paths import BUILD, DATA, SOURCES
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import items, wid, words
 
 from . import numbering
 from .numbering import skel, spine_by_surah

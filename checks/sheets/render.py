@@ -20,8 +20,8 @@ import pymupdf
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 
-from mushaf_data.paths import BUILD, ROOT, SOURCES
-from mushaf_data.text import clusters
+from mushaf_core.paths import BUILD, ROOT, SOURCES
+from mushaf_core.text import clusters
 from ..futuh.rows import FUTUH, MUSHAF, RUWAT
 
 DK = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"
@@ -87,7 +87,7 @@ class Renderer:
                vowel_gap: int = 50, min_open: int = 0) -> tuple[list[tuple], float]:
         """The shaped text as drawn: [(gid, x, y, scale, char, letter)] in font units and its advance
         width. `char` is the code-point index in `text`, `letter` the index of its letter
-        (mushaf_data.text.clusters). The standalone dot stands between its neighbours, `gap` font
+        (mushaf_core.text.clusters). The standalone dot stands between its neighbours, `gap` font
         units from the whole ink of each (it takes the width it needs, at least `min_open`); the
         softened hamza's vowel goes above it."""
         infos, poss = self.shape(text)

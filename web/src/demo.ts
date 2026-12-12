@@ -49,7 +49,7 @@ interface Site {
   surahs: { n: number; name: string | null; en?: string | null; page: number }[];
   /** The juzʾ each page begins in, page 1 first (assets.mjs, from KFGQPC's Ḥafṣ data; absent without it). */
   juz?: number[];
-  /** The twenty ruwāt in the canonical order (assets.mjs, src/ruwat.ts: mushaf_data/ruwat.py, data/readers.yaml). */
+  /** The twenty ruwāt in the canonical order (assets.mjs, src/ruwat.ts: mushaf_core/ruwat.py, data/readers.yaml). */
   ruwat: RawiEntry[];
   /** Per rāwī: the āyah index of his numbering (src/nav.ts), the count's id and name; `ruling: false` for Ḥafṣ's count
    *  kept with no ruling yet (data/layout/numbering.yaml). */

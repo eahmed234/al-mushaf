@@ -13,8 +13,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
 from pipeline import farsh_edits as FE
 from tools import editor as E
 

@@ -18,7 +18,7 @@ import re
 from checks.api import check
 from checks.kfgqpc import FILES
 from checks.sheets.review_profiles import RAWI_AR, TEMPLATE, page_img
-from mushaf_data.paths import BUILD
+from mushaf_core.paths import BUILD
 
 from .farsh_text import WORK
 
@@ -41,8 +41,8 @@ def verdicts(suras) -> dict[tuple[str, str], tuple[str, str]]:
 
 
 def build(show_all: bool = False) -> tuple[str, int]:
-    from mushaf_data import yamlio
-    from mushaf_data.paths import DATA
+    from mushaf_core import yamlio
+    from mushaf_core.paths import DATA
     cases = {c["key"]: c for c in json.loads((WORK / "keys.json").read_text(encoding="utf-8"))}
     texts = {}
     for f in sorted((DATA / "farsh_text").glob("*.yaml")):
@@ -71,7 +71,7 @@ def build(show_all: bool = False) -> tuple[str, int]:
             note = f'<div class="quote">{esc(g["note"])}</div>' if g.get("note") else ""
             text = esc(g["text"]) if g.get("text") else '<span class="bad">no text</span>'
             f = g.get("feature")
-            if f:  # a reading the letters can't show: the feature on its letter (mushaf_data.farsh_features)
+            if f:  # a reading the letters can't show: the feature on its letter (mushaf_core.farsh_features)
                 text += (f'<div class="en">+ {esc(f["name"])} on letter {f["at"]}'
                          + (f' ({esc(f["of"])} → {esc(f["into"])})' if f.get("of") else "") + "</div>")
             if g.get("wanted"):

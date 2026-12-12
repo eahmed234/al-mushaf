@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 import re
 
-from mushaf_data.text import clusters
+from mushaf_core.text import clusters
 
 LETTER = {"الباء": "ب", "التاء": "ت", "الثاء": "ث", "الجيم": "ج", "الحاء": "ح", "الخاء": "خ", "الدال": "د", "الذال": "ذ",
           "الراء": "ر", "الزاي": "ز", "السين": "س", "الشين": "ش", "الصاد": "ص", "الضاد": "ض", "الطاء": "ط", "الظاء": "ظ",
@@ -91,7 +91,7 @@ def apply(reading: str, hafs: str, prev: str = "") -> tuple[str, str] | None:
 
 def _prev(slot: str) -> str:
     """The word before the slot (a nūn or tanwīn at its end merges into a new yāʾ or nūn)."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     i = _pos().get(slot, 0)
     return words()[list(words())[i - 1]] if i else ""
 
@@ -101,7 +101,7 @@ _POS: dict[str, int] = {}
 
 def _pos() -> dict[str, int]:
     if not _POS:
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         _POS.update({w: i for i, w in enumerate(words())})
     return _POS
 

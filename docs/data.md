@@ -4,7 +4,7 @@ This is the schema reference for every tracked file under `data/`: what each fil
 reads it, and what its fields mean. Qirāʾāt terms (uṣūl, farsh, wajh, rāwī, taḥrīr, khulf, aṣl …) are explained in
 [the glossary](glossary.md).
 
-The engine is `mushaf_model/` (`mushaf_model.api.Mushaf`; the old engine `mushaf_data/` is retired, tag `old-engine-final`). The page renderer is `render/`. The
+The engine is `mushaf_model/` (`mushaf_model.api.Mushaf`). `mushaf_core/` is the shared base (spine, paths, ruwāt, YAML, text, verse counts, farsh features). The page renderer is `render/`. The
 builders that write most of these files are in `pipeline/`. The checks are in `checks/`.
 
 ## Overview
@@ -13,17 +13,17 @@ builders that write most of these files are in `pipeline/`. The checks are in `c
 |---|---|---|---|
 | `statements/*.yaml` | The model's statements layer ([usul-model.md §5.4](usul-model.md#54-statements)): each rāwī's values per rule key and selector, the keys, the case names, the lemmas, the place tags, the word lists of the tags' patterns, the idghām kabīr letter tables | edited by hand, citing the page; checked by `python3 -m mushaf_model.validate` | `mushaf_model/statements.py`, `base.py` (`tags.yaml`), `patterns.py` (`lexicon.yaml`), `idgham.py` (`kabir_letters.yaml`), `records.py` (`cases.yaml`), `pipeline/farsh_books.py` |
 | `relations/*.yaml` | The model's relation layer ([usul-model.md §5.5](usul-model.md#55-the-relation)): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, the ties, budur 65), the empty sources scaffold | edited by hand, citing the page; checked by `python3 -m mushaf_model.validate` | `mushaf_model/relations.py` |
-| `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | built once (`pipeline/tahrir.py`, retired with the old engine) | the model's records attach `budur.yaml`'s rows to results; nothing reads `dabba.yaml` |
+| `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | built once by a model reader; the builder is gone | the model's records attach `budur.yaml`'s rows to results; nothing reads `dabba.yaml` |
 | `farsh_books/SSS.yaml` | The farsh per sūrah: places, options, readers | al-Wāfī, al-Īḍāḥ farsh chapters; `farsh_books.combine` | the model (farsh source) |
 | `farsh_text/SSS.yaml` | The written text of each farsh option, readers grouped by text | `python3 -m pipeline.farsh_text build` | the model |
-| `farsh_edits/SSS.yaml` | Hand corrections to the farsh: a place's text, its statements, or no place | edited by hand (a person or an agent), citing the page; applied last by both builds above | `farsh_books.combine`, `farsh_text` build |
-| `labels.yaml` | Per rule table: its `what` and the Arabic and English label of each of its wujūh, for the options catalogue | hand-maintained | `render/pack.py` (`catalogue`) |
-| `counts.yaml` | ʿAdd al-āy: where the seven verse counts differ | *Nafāʾis al-Bayān*, al-Dānī's *al-Bayān*; `python3 -m pipeline.counts build` | the model (ruʾūs al-āy), `render/numbering.py`, `checks/counts.py` |
+| `farsh_edits/SSS.yaml` | Hand corrections to the farsh: a place's text, its statements, or no place | edited by hand or with the farsh editor, citing the page; applied last by both builds above | `farsh_books.combine`, `farsh_text` build |
+| `labels.yaml` | Per rule table: its `what` and the Arabic and English label of each of its wujūh, for the options catalogue ([below](#labelsyaml)) | hand-maintained | `render/pack.py` (`catalogue`) |
+| `counts.yaml` | ʿAdd al-āy: where the seven verse counts differ | *Nafāʾis al-Bayān*, al-Dānī's *al-Bayān*; `python3 -m pipeline.counts build` | the model (the `ras_ay:<count>` tags of `mushaf_model/base_tags.py`), `render/numbering.py`, `checks/counts.py` |
 | `spine/slots.yaml` | Word slots some ruwāt add to or drop from Ḥafṣ's text | hand-maintained, found by `checks/spine.py` | the model (spine projection) |
 | `readers.yaml` | How al-Budūr names the ruwāt (Arabic name → ids) | hand-maintained | extraction prompt (`pipeline/prompt.md`), `web/scripts/assets.mjs`, tests |
 | `corrections/futuh_print_errors.yaml` | Confirmed typesetting errors in al-Futūḥ's print | hand-maintained | `checks/futuh/rows.py` |
 | `kfgqpc_explained.yaml` | KFGQPC differences that are not errors | hand-maintained | `checks/api.py`, `checks/usul_debt.py` |
-| `usul_problems.yaml` | Documented uṣūl problems (the freeze register) | hand-maintained; `python3 -m pipeline.usul_problems` validates | `pipeline/usul_problems.py`, `tools/check.py` |
+| `usul_problems.yaml` | Documented uṣūl problems: a register of known faults (most entries describe faults of the old engine and its tables, all but one fixed) | hand-maintained; `python3 -m pipeline.usul_problems` validates | `pipeline/usul_problems.py`, `tools/check.py` |
 | `layout/madinah15.json` | Line breaks of the 15-line Madinah muṣḥaf, as slot ranges | DigitalKhatt; `python3 -m render.lines build` | renderer (`render/lines.py`, `page.py`, `pack.py`) |
 | `layout/numbering.yaml` | Each rāwī's āyah numbering count and overrides | hand-maintained; `python3 -m render.numbering check` proves it | renderer (`render/numbering.py`) |
 | `layout/signs.json` | Ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | renderer (`render/marks.py`) |
@@ -46,7 +46,7 @@ the pages.
 
 | Path | What | Built by | Needed by |
 |---|---|---|---|
-| `sources/spine/hafs.jsonl` | The Ḥafṣ word spine: one JSON line per word, āyah end and rubʿ sign (`{"id", "kind", "clusters": [{"id", "cps"}]}`) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` (from KFGQPC's `UthmanicHafs_v2-0.zip`) | everything; `mushaf_data/spine.py` raises `FileNotFoundError` without it |
+| `sources/spine/hafs.jsonl` | The Ḥafṣ word spine: one JSON line per word, āyah end and rubʿ sign (`{"id", "kind", "clusters": [{"id", "cps"}]}`) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` (from KFGQPC's `UthmanicHafs_v2-0.zip`) | everything; `mushaf_core/spine.py` raises `FileNotFoundError` without it |
 | `sources/kfgqpc/mirror/*/` | KFGQPC's eight printed riwāyāt (text, fonts) | `tools/fetch_sources.py` (`tools/sources.tsv`) | `checks/api.py`; the `render.numbering` and `render.marks` builds |
 | `books/` | Local copies of the books, read page by page with `tools/book.py` | `tools/fetch_books.py` (`tools/books.tsv`) | pipeline and checks, not the engine |
 | `sources/indopak13/complete_quran_13line.pdf` | The 13-line scan | supplied by hand | `render.ruku build` only |
@@ -58,7 +58,7 @@ spine's id. A word some ruwāt add after a Ḥafṣ word has a letter suffix (`"
 `hafs.jsonl` a rubʿ sign is `surah:ayah:0`. In YAML a slot id is quoted where it would otherwise parse as a YAML 1.1
 base-60 number (`'2:13:13'` is quoted, `2:235:10` is not); both load as strings.
 
-**Rāwī ids.** The twenty ids of `mushaf_data/ruwat.py` `RUWAT`, in the order of the qurrāʾ: `qalun warsh bazzi
+**Rāwī ids.** The twenty ids of `mushaf_core/ruwat.py` `RUWAT`, in the order of the qurrāʾ: `qalun warsh bazzi
 qunbul duri_abuamr susi hisham ibn_dhakwan shuba hafs khalaf_an_hamzah khallad abul_harith duri_kisai ibn_wardan
 ibn_jammaz ruways rawh ishaq idris`. The first fourteen (`SEVEN`) are the Shāṭibiyyah's, covered by al-Wāfī; the last
 six are the Durrah's, covered by al-Īḍāḥ. `QARI` maps each qāriʾ to his two ruwāt. Reader lists in the data are in
@@ -75,7 +75,7 @@ Arabic and English labels. `relations/` and `tahrir/dabba.yaml` use the same ids
 
 **Choice keys.** A key is a name in `statements/keys.yaml` (`munfasil`, `imala_ya`, `hamzatayn_madmumah`). A key
 `key@slot` (`lin_hamz@7:20:10`) is that key at one place, where the values there differ from what the rāwī reads
-elsewhere (`Mushaf._key`).
+elsewhere (`mushaf_model/statements.py`).
 
 **Hand-edited files.** `statements/` and `relations/` are edited by hand; their headers say so. `python3 -m mushaf_model.validate` checks them.
 
@@ -85,7 +85,7 @@ elsewhere (`Mushaf._key`).
 
 Taḥrīr statements a model read from the books, kept as candidates for `relations/`; nothing enforces them.
 `dabba.yaml` has 225 rows from al-Ḍabbāʿ, *Sharḥ Itḥāf al-Bariyyah* (pp. 153-296); `budur.yaml` has 69 rows from
-al-Budūr's places (pp. 15-75). Both were written by `pipeline/tahrir.py` (retired with the old engine). The model's records put al-Budūr's rows on `Word.tahrir` by slot; nothing reads `dabba.yaml`.
+al-Budūr's places (pp. 15-75). Both were written once by a model reader (the builder is gone). The model's records put al-Budūr's rows on `Word.tahrir` by slot; nothing reads `dabba.yaml`.
 
 A `budur.yaml` row has `place` (slot ids, `[]` for a general statement), `readers`, `khulf`, `reading` (the book's
 words), `condition` (`null` \| `wasl` \| `waqf`), `cite` (`budur <page>`), `quote` (`{page, at, len}`: character
@@ -166,8 +166,8 @@ An option:
 
 The text of each farsh word as each group of ruwāt reads it, before their uṣūl (the engine applies those). One file per
 sūrah that has a farsh place (105 of the 114). Model writers produce the cases (`pipeline/prompt_farsh_text.md`); `python3 -m pipeline.farsh_text build`
-writes the file, with `farsh_edits/SSS.yaml` applied last; it is never edited by hand. The engine reads it (`text_index()`, `Mushaf._groups`) with the `books` farsh source only;
-`mushaf_data/farsh_features.py` defines and checks the features.
+writes the file, with `farsh_edits/SSS.yaml` applied last; it is never edited by hand. The engine reads it through `mushaf_model/span.py` and `variants.py`;
+`mushaf_core/farsh_features.py` defines and checks the features.
 
 The file maps slot id → entry: `hafs` (Ḥafṣ's word), `case` (the writer's case key, `k004`, from `farsh_text pack`),
 `status` (`written`: one model's writing, not reviewed; `edited`: from `farsh_edits`) and `groups`, one per distinct
@@ -182,7 +182,7 @@ this and that each letter a reading names carries its mark:
 | `readers`, `khulf` | lists of rāwī ids | who reads this text; those of them who also have another group | `readers` |
 | `base` | bool | the group that holds Ḥafṣ | one per entry |
 | `from` | list of str | the `farsh_books` options it realises: `"<SSS>#<entry index> <cite>: <reading>"` | yes |
-| `feature` | `{name, at, of, into}` | a difference the letters cannot show: `name` `ishmam` (with `of`, `into`) or `ikhtilas`; `at` is a cluster index (`mushaf_data.text.clusters`) | no |
+| `feature` | `{name, at, of, into}` | a difference the letters cannot show: `name` `ishmam` (with `of`, `into`) or `ikhtilas`; `at` is a cluster index (`mushaf_core.text.clusters`) | no |
 | `wanted` | str | what the stored text still lacks (a change in a neighbouring word) | no |
 | `note` | str | the writer's remark | no |
 
@@ -199,7 +199,7 @@ this and that each letter a reading names carries its mark:
 
 ## `farsh_edits/SSS.yaml`
 
-Hand corrections to the farsh of one sūrah (decided 2026-12-06), by a person or by an agent. Both builds apply them last, so
+Hand corrections to the farsh of one sūrah (decided 2026-12-06). Both builds apply them last, so
 a correction survives every rebuild from the model rows: `farsh_books.combine` (a place's statements, or no place) and
 the `farsh_text` build (the texts). `pipeline/farsh_edits.py` reads and checks them; its docstring is the full
 reference. The farsh editor (`.venv/bin/python tools/editor.py`, [README](../README.md#contributing)) writes this file
@@ -217,14 +217,14 @@ the pages; in English, since the repo is public), and exactly one of:
 | Key | Kind | Meaning |
 |---|---|---|
 | `text` | a text is wrong | mapping readers → the word as they read it. The readers are exactly a group of the place's texts other than Ḥafṣ's (as `show` prints them); its statements stay |
-| `options` | the place is wrong | its statements, replacing every entry the rows give the slot: `readers` (rāwī ids or qāriʾ names; `rest`: everyone no other option names), `khulf`, `reading` (the book's words, short), `cite` (`wafi 200`), and `text` (with `feature` where the letters cannot show it) for every option but Ḥafṣ's, or for none (a writer writes them at the next batch). With texts, each rāwī is in one option, or in several with khulf. A rāwī with khulf is in two options or more |
+| `options` | the place is wrong | its statements, replacing every entry the rows give the slot: `readers` (rāwī ids or qāriʾ names; `rest`: everyone no other option names), `khulf`, `reading` (the book's words, short), `cite` (`wafi 200`), and `text` (with `feature` where the letters cannot show it) for every option but Ḥafṣ's, or for none (a writer fills them in). With texts, each rāwī is in one option, or in several with khulf. A rāwī with khulf is in two options or more |
 | `remove: true` | there is no farsh here | the slot leaves every entry; `cite` is the page that shows it |
 
 A text keeps Ḥafṣ's letters and is checked as a writer's is. An edit with a problem (an unknown name, a slot off the
 spine, a rāwī with no reading, a text the checks refuse) stops `apply` and is a problem in `tools/check.py`.
 
 ```yaml
-# Ibn Wardān's سقاة on Ḥafṣ's letters: idah 269, budur 134 (commit 4014d21, thaw 1205b)
+# Ibn Wardān's سقاة on Ḥafṣ's letters: idah 269, budur 134
 - at: '9:19:2'
   note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero …
   text:
@@ -234,10 +234,10 @@ spine, a rāwī with no reading, a text the checks refuse) stops `apply` and is 
 ## `counts.yaml`
 
 ʿAdd al-āy: the places where the seven verse counts (`madani1`, `madani2`, `makki`, `basri`, `dimashqi`, `himsi`,
-`kufi`; `mushaf_data/counts.py` `COUNTS`) disagree on a verse end. The spine is in the Kūfī numbering, so agreed ends
+`kufi`; `mushaf_core/counts.py` `COUNTS`) disagree on a verse end. The spine is in the Kūfī numbering, so agreed ends
 have no entry. Main source *Nafāʾis al-Bayān* (`faraid`), second witness al-Dānī's *al-Bayān* (`bayan`). Built by
 `python3 -m pipeline.counts build` from readers' files in `pipeline/out/counts/`. The engine uses it to place the
-ruʾūs al-āy of the eleven sūrahs for imālah (`mushaf_data/api.py` `RAS_COUNT`); the renderer numbers āyāt by it
+ruʾūs al-āy of the eleven sūrahs for imālah (the `count` statement and `mushaf_model/base_tags.py`); the renderer numbers āyāt by it
 (`render/numbering.py`); `checks/counts.py` checks it.
 
 `surahs` maps each of the 114 sūrah numbers to `totals` (count → verses, from al-Bayān; no `himsi`), `cite`, optional
@@ -262,7 +262,7 @@ ruʾūs al-āy of the eleven sūrahs for imālah (`mushaf_data/api.py` `RAS_COUN
 ## `spine/slots.yaml`
 
 The whole words some ruwāt add to Ḥafṣ's text or drop from it, so that each rāwī's text is a projection of one slot
-sequence (`mushaf_data/spine.py` `slots()`, `projection(rawi)`). Hand-maintained; places found by aligning KFGQPC's
+sequence (`mushaf_core/spine.py` `slots()`, `projection(rawi)`). Hand-maintained; places found by aligning KFGQPC's
 other riwāyāt with the spine (`checks/spine.py`), readers from the books. A letter added or dropped inside a word is
 farsh, not a slot.
 
@@ -309,7 +309,7 @@ These files tell a check which of its findings are already explained. They never
 ### `kfgqpc_explained.yaml`
 
 Words where the engine's text differs from KFGQPC's print for a reason that is not an error in the data or the
-engine (25 groups). `checks/api.py` `explained()` reads it into `(rāwī, slot) → group id` and counts those words as
+engine (33 groups). `checks/api.py` `explained()` reads it into `(rāwī, slot) → group id` and counts those words as
 explained rather than open; `checks/usul_debt.py` sets them aside too. There are no
 patterns: a word not listed stays open. A group has `id`, `reason` (why the print differs), `cite`, `words` (the
 number of pairs listed) and `ruwat` (rāwī → list of slot ids).
@@ -325,7 +325,7 @@ number of pairs listed) and `ruwat` (rāwī → list of slot ids).
 
 ### `usul_problems.yaml`
 
-The register of uṣūl problems (18 entries). An uṣūl problem found while entering the farsh is recorded here. An `open` or `ruled` entry covers its (rāwī, slot) pairs; a `fixed` entry covers nothing. `python3 -m pipeline.usul_problems` validates and lists it.
+The register of uṣūl problems (54 entries, one open; most describe faults of the old engine's tables, found while entering the farsh). An uṣūl problem found while entering the farsh is recorded here. An `open` or `ruled` entry covers its (rāwī, slot) pairs; a `fixed` entry covers nothing. `python3 -m pipeline.usul_problems` validates and lists it.
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
@@ -374,7 +374,7 @@ of the full width and centred.
 Each rāwī's āyah numbering on the page. By the rule of 2026-12-03 it follows the count KFGQPC's print of that
 riwāyah uses. Hand-maintained; `python3 -m render.numbering check` derives the counts from the prints and compares
 (`derive` prints the overrides the file should hold). Read by `render/numbering.py`. Display only: the count the
-engine uses for imālah is `mushaf_data/api.py` `RAS_COUNT`.
+engine uses for imālah is the `count` statement's (`statements/`).
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -436,9 +436,9 @@ selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, i
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
-| `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `api.Mushaf._key`) | yes |
+| `id` | str | the choice key: a key (`badal`), or a template, `{key}` (the key asked) and `{key}@{place}` (`<key>@<slot>` where the values differ, as a set, from what the rāwī reads there without it: `mushaf_model/statements.py`) | yes |
 | `rule` | str | a key a rule asks (`keys.yaml`), or `table:<name>`: every key whose `listed` is that table | yes |
-| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds, `Mushaf._occ_wujuh`), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
+| `kind` | str | `case` (a table case), `listed` (a listed entry), `place` and `elsewhere` (a rāwī's wujūh at one named place, and at the key's other places), `extra` (an option or kubrā entry with `adds`), `refile`, `count` (the wajh a second count of the ruʾūs al-āy adds), `fixed` (a key with no table case: the first value, as Ḥafṣ; `fixed.yaml`) | yes |
 | `where` | map | the selector: `{}` every site; `{place: [slot…]}`; `{lemma: [word…]}` (slots in `lemmas.yaml`); `{tag: [tag…]}` (the word carries one) | yes |
 | `when` | map | only with `{edition: kubra}` or `{option: <table>:<id>}` | no |
 | `values` | map | rāwī id → values in order (the first is the default); `default` → values for a rāwī it does not name (empty-selector statements only) | yes |
@@ -448,7 +448,7 @@ selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, i
 | `source` | list | pages not shown in the packs, on a statement whose `cite` is empty (the four `place_wujuh.yaml` place statements) | no |
 | `unread` | map | rāwī id → values the table stated that no key takes: kept for the record, never read (20 statements) | no |
 | `case` | str | on a listed statement of `ha_mim_jam`, `hamz_mufrad`, `ya_idafa`, `ya_zaida`: the name of the case it belongs to, as `pipeline/farsh_books.py` writes it in a farsh file's `usul` note | no |
-| `cites` | rāwī id → value → list | where a value is cited otherwise than `cite`: a case's per-value cites, `as_hafs` for a rāwī with no profile of the key, the second count's added value (`count`). Read by `mushaf_model/choices.py` for `Mushaf.choices`' cites; no rule reads it. To do ([usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved)) | no |
+| `cites` | rāwī id → value → list | where a value is cited otherwise than `cite`: a case's per-value cites, `as_hafs` for a rāwī with no profile of the key, the second count's added value (`count`). Read by `mushaf_model/choices.py` for `Mushaf.choices`' cites; no rule reads it. Left to do ([STATUS.md](../STATUS.md), Next steps) | no |
 
 Resolution (`Statements.resolve(rawi, key, slot)`): the statements whose rule is the key or its table and whose selector
 and `when` hold; of those naming the rāwī with a value the key takes (`keys.yaml` `values`), the most specific: place >
@@ -471,9 +471,11 @@ lemma > tag > empty, then the key's own over its table's, then a `when` that hol
 | `keys.yaml` | key → `table` and `case` (the case statement it reads; `cases.yaml` names it), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any); `hidden`: the conditions under which a multi-valued key is not shown in the packs (`munfasil`: `[stop, hamzatayn_kal]`; `api.HIDE` is built from it, the conditions are `api.HIDDEN_WHEN`); for a choice key, `order`: [group, rank], the place the key is listed in (`Mushaf.prepare`'s `avail`: group 0 detected, 1 added at the stop, 2 listed; the rank its detector's; `class`: the group and rank of the site's letter's `imala:<class>`, a detector's class before `imala_listed`; keys of one word with one rank go by letter), `order_at`: [[condition, [group, rank]], …] for a key ranked by its site, the first condition that holds (`{seg: n}`: the site's segment; `{listed_only: t}`: the rule finds no site of the key on the word once the listed tag `t` is taken off, so the site is the listed place's alone; `{stop_tag: prefix}`: a tag of the site's letter at the stop), `waqf_form: true` for a key of the stop's hamzah, none for a rāwī whose stop forms are his choice there (mushaf_model/choices.py); `record`: what a word's rule record names (mushaf_model/records.py): `table` and `case` (the table and the number of its case in `cases.yaml`), `cases` (a site's own case by name: idgham_kabir's mutaqāribayn), `drawn: false` for a key the text cannot show |
 | `cases.yaml` | META (no statements): table → case number → the case's name, the record's `case` that `records.py` and the catalogue show, and the case a farsh reading is held by (`pipeline/farsh_books.py` `usul_row`). Names carry bracketed Arabic examples |
 | `kabir_letters.yaml` | META: al-Sūsī's idghām kabīr letter tables read by `mushaf_model/idgham.py`: `mutaqaribayn` (each first letter, the letters it merges into, `scope` all or places, `needs`, `except`; `in_word` the same inside one word; `stops` the conditions that stop it), `mithlayn` (the stops and rules of two like letters) and `silah` (a merged hāʾ's ṣilah rule) |
+| `place_wujuh.yaml` | statements of kind `place`: a rāwī's wujūh at one named place (four today; `Mushaf.places` lists them) |
+| `fixed.yaml` | statements of kind `fixed`: a key with no table case, read as `values.default`, its first value (Ḥafṣ's), for every rāwī; no cite |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it) |
 | `tags.yaml` | tag → slots: the base words' tags that come from a place list or a table (`mushaf_model/base_tags.py`; `base.KIND` b) |
-| `lexicon.yaml` | name → a word list read by the tags' patterns (`mushaf_model/patterns.py` through `base_tags.lexicon`; `base.KIND` c). Each has `from` (where the list first came from), `cite` (book and page), and its list: `pattern` (a regular expression's text: `root_ha`, `ha_yaa`), `words` (`faala`, `never_mumal`, `iltiqa_arid`: the ʿāriḍ-ḍamm words of iltiqāʾ al-sākinayn; `only_at`: skeleton → the āyāt where the word counts), `openings` (opening → [category, letter index]: `fawatih_letters`) or `entries` ([{category, pattern}]: `word_imala`) |
+| `lexicon.yaml` | name → a word list read by the tags' patterns (`mushaf_model/patterns.py` through `base_tags.lexicon`; `base.KIND` c). Each has `cite` (book and page) and its list: `pattern` (a regular expression's text: `root_ha`, `ha_yaa`), `words` (`faala`, `never_mumal`, `iltiqa_arid`: the ʿāriḍ-ḍamm words of iltiqāʾ al-sākinayn; `only_at`: skeleton → the āyāt where the word counts), `openings` (opening → [category, letter index]: `fawatih_letters`) or `entries` ([{category, pattern}]: `word_imala`) |
 
 **The validator** (`python3 -m mushaf_model.validate`; module `mushaf_model/validate.py`, test `tests/test_validate.py`; run
 by `tools/check.py` as the stage `statements` whenever `data/statements`, `data/relations` or `mushaf_model` change). It
@@ -525,6 +527,47 @@ A tie is a row whose `keys` are [follows, leads], `where: {}`, `when: same_value
 Validity (`Relations.check(rawi, selection, scope=…, span=…, offered=…, sites=…, waqf=…)`): a list of `Refusal`s (row, keys,
 values), empty when the selection is valid. `scope="reading"` (the default, decided 2026-12-08, [usul-model.md §10](usul-model.md#10-decisions)): an implication binds on the whole
 selection; `scope="span"`: only where the span holds every key it names. Equalities bind in the span under either scope.
+
+## `labels.yaml`
+
+The names the options catalogue shows ([packs.md](packs.md)). A map from a rule table (a `table` of `statements/keys.yaml`) to
+`what` (one line saying what the table governs) and `wujuh`, a list of `{id, ar, en}`: the Arabic and English label of each wajh id. A
+key's labels come from its own table; a wajh id its table does not label is taken from the first other table (in name
+order) that labels the same id, then from `LABELS` in `render/pack.py` (empty now); `python3 -m render.pack labels` lists
+the wujūh nothing labels. Edited by hand; a new wajh id of a statement needs its label here before the packs are built.
+
+## How to add a wajh by hand
+
+An example of the steps, with a placeholder place: it is not a ruling. The case is a rāwī who reads a second wajh at a
+place a listed statement already covers.
+
+1. **Read the page.** `python3 tools/book.py wafi 76` prints the page the statement cites. The wajh and its order come
+   from the page, never from memory.
+2. **Find the statement.** The key is a name in `statements/keys.yaml` (here `badal`); `grep -n "2:40:2" data/statements/badal.yaml`
+   finds the listed statement that holds the place. Its `values` are `rāwī: [wujūh]`, the first being the default.
+3. **Edit it.** Add the wajh after the others, and its page to `cite`:
+
+   ```yaml
+   - id: '{key}@{place}'
+     rule: table:badal
+     kind: listed
+     values:
+       warsh: [qasr, tawassut]      # was [qasr]
+     cite: [wafi 76]                # add the page of the new wajh
+     where:
+       place: ['2:40:2', '2:47:2']
+   ```
+
+   A wajh must be one the key takes (`values` of `badal` in `keys.yaml`: `qasr`, `tawassut`, `tul`). A new wajh id is added
+   to `keys.yaml` first, with its label in `labels.yaml`. If the place needs different values from the table's other
+   places, give it its own statement (a narrower `where`) rather than changing a shared one.
+4. **Validate.** `python3 -m mushaf_model.validate` fails on a wajh the key does not take (`'bogus' is not a value of
+   table:badal`), an unknown key, rāwī or slot, a statement with no cite, and two statements of equal rank on one site.
+5. **See what moved.** `python3 tools/recorded.py check --quick` reads 22 rows; a place those rows do not read needs its
+   own: `python3 tools/recorded.py check --rawi warsh --surah 61`. It prints `DIFFERS warsh 61: default, options, stops` and
+   the words that differ. Read them against the page; when they are the intended change, `python3 tools/recorded.py take
+   --accept --rawi warsh --surah 61` records them (all rows, for a change that reaches every sūrah).
+6. **Test.** Add a test that fails without the edit in the module for that behaviour, then `python3 tools/test.py`.
 
 ## Not verified
 

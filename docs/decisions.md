@@ -11,7 +11,7 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   one valid reading of any passage. See [../README.md](../README.md).
 - **Ikhtilāf is an option.** Where ṭuruq or commentators differ, the wajh is an app option with the book's preferred
   reading as default (first case: Idrīs's sakt). The data stays ṭarīq-aware; a kubrā version comes later.
-  `data/profiles.yaml` (`option: true`).
+  (The old engine's `profiles.yaml` held it as `option: true`; it is deleted, tag `old-engine-final`.)
 - **Madd lengths are three** (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs (al-Shāṭibī's way, budur 18). The
   four-degree way waits for the kubrā version. **Ishbāʿ is ṭūl** (ruled 2026-12-04): the tables keep each book's
   word (`ishba` for munfaṣil, muttaṣil and their like; `tul` for badal and līn), one length, 3 alifs.
@@ -29,22 +29,20 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 ## Sources and their roles
 
 - **Uṣūl of record:** al-Wāfī (`wafi`) for the seven, al-Īḍāḥ (`idah`) for the three; one set of rules for both
-  poems (2026-11-26): `data/categories.yaml` (37 categories), `data/usul/` one table per category for all twenty. An
+  poems (2026-11-26): 37 categories, one table each for all twenty (now `data/statements/`, one file per table and `keys.yaml`). An
   unstated reading is Ḥafṣ's (a Durrah rāwī: his aṣl, idah 40). Where a fresh reading disagreed with the reviewed
   profile, the reviewed wujūh stand (recorded under `disagreements`).
 - **aṣl versus farsh** is taken from al-Wāfī's and al-Īḍāḥ's uṣūl sections, not from al-Budūr's places. Idghām ṣaghīr
   and the yāʾāt are per word; مالك / الصراط are farsh.
 - **Farsh of record for 7-114: al-Wāfī and al-Īḍāḥ** (ruled 2026-12-01). **al-Wāfī wins a disagreement** between the
   books (and against al-Futūḥ, e.g. 6:33 يحزن) unless ruled otherwise. 1-6 were built from the three books.
-  `data/farsh_books/`, `data/farsh_text/`; the API reads these two, not `data/farsh/`.
+  `data/farsh_books/`, `data/farsh_text/`; the API reads these two.
 - **al-Budūr is a targeted third reading per batch** (decided 2026-12-02), not extracted in full: `checks.budur_lookup`
   finds the sentences, a reader gives verdicts (`pipeline/prompt_budur.md`, `pipeline/out/budur_verdicts/`),
-  `pipeline.batch --after` sorts them. No reading changes on al-Budūr alone. Read al-Budūr's terms page first
+  `checks.budur_lookup --sort` sorts them. No reading changes on al-Budūr alone. Read al-Budūr's terms page first
   (budur 11).
 - **al-Futūḥ al-Bāhira is a test** (2026-12-01): its footnotes are the second reading of the farsh
-  (`checks.futuh.footnote_pilot`), its rows a test only (`checks.futuh.readings`). `checks/futuh/fill.py` and
-  `checks/futuh/farsh_futuh.py` are frozen (no new work, never `--write` on new sūrahs); `data/farsh_futuh/` was
-  deleted 2026-12-02.
+  (`checks.futuh.footnote_pilot`), its rows a test only. `data/farsh_futuh/` was deleted 2026-12-02.
 - **KFGQPC's eight prints are a test**, compared word by word and vowel-aware (`checks.api`, `checks/kfgqpc.py`).
   A difference that is the print's own convention is listed with a cite in `data/kfgqpc_explained.yaml`; a batch adds
   an entry there only for a print convention.
@@ -59,12 +57,12 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 ## Data model
 
 - **Farsh / uṣūl / taḥrīr:** farsh per place (`data/farsh_books`, `data/farsh_text`), uṣūl per category
-  (`data/usul/`), taḥrīr as allowed tuples (`data/constraints.yaml`, `data/tahrir/`), wujūh tied to one place
-  (`data/place_wujuh.yaml`).
+  (`data/statements/`), taḥrīr as allowed tuples (`data/relations/`; `data/tahrir/` holds the books' statements), wujūh tied to one place
+  (`data/statements/place_wujuh.yaml`).
 - **Text plus a feature** (decided 2026-12-01): every farsh group has letters; a reading the letters can't show
   carries `feature: {name, at, of, into}` on one letter, `name` from a closed set: `ishmam`, `ikhtilas`.
   Tas-hīl is not a feature (U+06EC on the seat). A group whose text is not yet the whole reading says so in
-  `wanted`. `mushaf_data/farsh_features.py`; validated by `pipeline.farsh_text validate`.
+  `wanted`. `mushaf_core/farsh_features.py`; validated by `pipeline.farsh_text validate`.
 - **The rasm is kept** (ruled 2026-12-04, on 2:148:4 مولاها for Ibn ʿĀmir): a farsh text keeps the letters of
   Ḥafṣ's word; a reading that changes only a vowel, a madd or a hamzah is written with the small marks the printed
   muṣḥafs use (a dagger alif on the dotless yāʾ مُوَلَّىٰهَا, as Ibn ʿĀmir's print p. 23 and KFGQPC's texts write
@@ -74,12 +72,12 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed on the
   print sheet the same day.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
-  span. `mushaf_data/api.py`.
+  span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
-  spine slot), loader `mushaf_data/counts.py`, check `python3 -m checks.counts`.
+  spine slot), loader `mushaf_core/counts.py`, check `python3 -m checks.counts`.
 - **Ruʾūs al-āy by count** (2026-12-02): Warsh by the Madanī akhīr, al-Dūrī and al-Sūsī by the Baṣrī (budur 203
   «أرجح وعليه العمل»), each with the Madanī awwal as a second wajh where it adds one (its own choice `cat@slot`);
-  everyone else by the Kūfī. `mushaf_data/api.py` `RAS_COUNT`.
+  everyone else by the Kūfī (the `count` statement, `data/statements/`).
 - **Āyah numbering per rāwī** (ruled 2026-12-03): the eight riwāyāt KFGQPC prints follow its numbering: Ḥafṣ and
   Shuʿbah Kūfī, Warsh and Qālūn Madanī akhīr, al-Bazzī and Qunbul Makkī, al-Dūrī and al-Sūsī Madanī awwal. At the
   five khulf places the page follows the print (ruled 2026-12-03): Makkī an end after 73:15:11 and 78:40:4, none
@@ -103,26 +101,26 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **No book text in the public repo.** `pipeline/out/` and `pipeline/work/` are gitignored; `pipeline/out/` is the
   private `al-mushaf-extractions` repo (commit and push there after each extraction run). The site publishes cites
   as book and page only (`web/src/publish.ts` `assertPublic` fails a publish on prose, the maintainers' names or a date).
-- **Uṣūl are frozen for all 114 sūrahs** (decided 2026-12-02), enforced by `pipeline.batch`
+- **Uṣūl are frozen for all 114 sūrahs** (decided 2026-12-02; **ended 2026-12-11**: the freeze, `pipeline.batch`, its guards and the old engine were removed, tag `old-engine-final`; `tools/recorded.py` now shows which rāwī and sūrah a change moved), enforced by `pipeline.batch`
   (`pipeline/usul_freeze.py`, `FROZEN`): it refuses to start on a changed frozen file (exit 2) and stops (exit 3)
   on a changed frozen word, an undocumented open uṣūl-only or "no farsh place" row, an open `checks.api` row of the
   batch, or a guard-3 finding. An uṣūl problem met in a batch is documented in `data/usul_problems.yaml`, not
   fixed there.
-- **Thaws:** `--thaw "reason"` is the only way past the freeze, for reviewed fixes with the maintainers' approval. A table fix is
+- **Thaws** (ended 2026-12-11 with the freeze): `--thaw "reason"` was the only way past the freeze, for reviewed fixes with the maintainers' approval. A table fix was
   an edit of `data/usul/*.yaml` citing its page (then `pipeline.anchor --write` if listed words changed); it is proven
   with `tools/thaw_diff.py` (`other: 0`) and a test that fails on the base, sets the problem's status to fixed, and is
   followed by `python3 -m checks.usul_listed`.
 - **An engine change meant to change no reading** is proven with `tools/golden.py` (`take` before from a copy of the
   base, `after` with the cache off, `compare`: identical).
-- **The uṣūl guards run with every batch** (`pipeline/usul_guard.py`): any changed frozen word, changed `data/usul`
+- **The uṣūl guards ran with every batch** (`pipeline/usul_guard.py`, removed 2026-12-11): any changed frozen word, changed `data/usul`
   entry or guard-3 finding is a deliberate fix with its page, or a bug. KFGQPC's small wāw / yāʾ line stays 0.
 - **Settled by the pages:** footnote and books agree, or al-Budūr confirms the books. **Put for a ruling, with the
   pages:** they disagree, or only one states the place and KFGQPC can't confirm it. Reviewed data stands until a
   ruling is made.
 - **Show by eye:** anything judged by eye is shown as the PDF crop beside the output.
 - **Review:** work is done in batch- or milestone-sized pieces and reviewed before it is committed. The rendering
-  work touches only `render/`, `web/`, `data/layout/` and its tests; the frozen `mushaf_data/api.py` is
-  built on, not changed, outside a thaw.
+  work touches only `render/`, `web/`, `data/layout/` and its tests; the facade (`mushaf_model/api.py`) is
+  built on, with new modules on top.
 - **Hand corrections to the farsh** (decided 2026-12-06): a correction to a built sūrah's farsh, made by hand or by an
   agent, goes in `data/farsh_edits/SSS.yaml` and is applied last on every rebuild (`combine` and the text build), so it
   survives a rebuild from the model rows; `data/farsh_books` and `data/farsh_text` stay generated, never edited by
@@ -137,7 +135,7 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - The batch procedure is in [extraction.md](extraction.md).
 - **The repo for a human engineer** (decided 2026-12-05): a `pyproject.toml` and the repo's own `.venv`
   (no `../mushaf` venv); CI on every push (`.github/workflows/ci.yml`); commit subjects of 72 characters at most, details
-  in the body; `data/usul/` is the edited source (the unify scripts and drafts retired); hand fixes as data beside the
+  in the body; `data/statements/` is the edited source (the unify scripts and drafts retired); hand fixes as data beside the
   code (`pipeline/farsh_fixes.py`); dead code deleted, not archived (git keeps it); tests named for the behaviour, not
   the thaw; `render/` uses only the engine's public methods.
 
@@ -159,15 +157,15 @@ al-Futūḥ's conventions (they govern the row test):
 
 Uṣūl rulings (2026-12-01, from the reviewer's check of the engine gaps):
 
-- `data/usul/ya_idafa.yaml` rows are read from the page (wafi 185-192, idah 161-169); `as_hafs` is not a wajh.
+- `data/statements/ya_idafa.yaml` rows are read from the page (wafi 185-192, idah 161-169); `as_hafs` is not a wajh.
 - `ha_mim_jam` case 0 is two cases: Ḥamzah's ḍamm in عليهم إليهم لديهم (wafi 51); Yaʿqūb's ḍamm of the hāʾ of a
   plural, feminine-plural or dual pronoun after a sākin yāʾ (idah 54-55).
-- Iltiqāʾ al-sākinayn is its own category (`data/usul/iltiqa_sakinayn.yaml`, wafi 213-216, idah 206).
-- al-Sūsī's mutaqāribayn across two words are read from `data/usul/idgham_kabir.yaml` key `mutaqaribayn`
+- Iltiqāʾ al-sākinayn is its own category (`data/statements/iltiqa_sakinayn.yaml`, wafi 213-216, idah 206).
+- al-Sūsī's mutaqāribayn across two words are read from `data/statements/kabir_letters.yaml` key `mutaqaribayn`
   (wafi 59-65); the ṣilah of a mudgham hāʾ is dropped and the idghām stands (wafi 53, 68).
 - al-Sūsī's idghām kabīr: at 19:27 جئتِ شيئا idghām first, iẓhār the other wajh (budur 200); a tāʾ marbūṭah before a
   tāʾ is two like letters (budur's ten places); the hamzah is never in the idghām kabīr.
-- Ruways: no idghām kabīr except a khulf at the places al-Īḍāḥ lists (2:20). `data/place_wujuh.yaml`.
+- Ruways: no idghām kabīr except a khulf at the places al-Īḍāḥ lists (2:20). `data/statements/place_wujuh.yaml`.
 - Ibn Dhakwān's زَادَ: uṣūl with khulf in the whole Qurʾān; imālah only at 2:10 (a place entry). (README)
 
 Places:
@@ -175,9 +173,9 @@ Places:
 - **نعما** 2:271:4, 4:58:18 (2026-12-01; wafi 227): ikhtilās first for Qālūn, al-Dūrī, al-Sūsī, Shuʿbah; iskān the
   other. al-Dūrī's بارئكم / يأمركم / ينصركم / أرنا stay iskān first (wafi 202-203).
 - **التوراة for Qālūn** (2026-12-02): fatḥ first, taqlīl the option (wafi 230's order; budur 60 has the other).
-  `data/usul/imala.yaml` `qalun: [fath, taqlil]`.
+  `data/statements/imala.yaml` (Qālūn: fatḥ, taqlīl).
 - **فبشر عباد 39:17 for al-Sūsī** (2026-12-02): ḥadhf in both states first; the open yāʾ in waṣl the option
-  (wafi 197). `data/usul/ya_zaida.yaml` `susi: [dropped, kept_both]`.
+  (wafi 197). `data/statements/ya_zaida.yaml` (al-Sūsī: dropped, kept_both).
 - **آتيك 27:39-40 and ضعافا 4:9** (2026-12-02): al-Budūr is right, al-Wāfī had been misread (wafi 153-154,
   budur 76, 237). Khalaf ʿan Ḥamzah imālah; Khallād fatḥ and imālah, fatḥ first (a judgement call: no page
   orders them); Khalaf al-ʿĀshir imālah at آتيك, fatḥ at ضعافا (idah 140).
@@ -230,7 +228,7 @@ Places:
 - **10:89:7, Ibn Dhakwān** (ruled 2026-12-07): with the light nūn (wafi 288) the alif is madd aṣlī, qaṣr, no madd
   sign; with the shaddah it is madd lāzim kalimī muthaqqal, ṭūl. His text lost its madd sign (`data/farsh_edits/010.yaml`).
 - **The lower half is rewritten, not patched** (decided 2026-12-07: finish the rewrite and transfer the engine
-  over): the old engine's faults found by `tools/model_parity.py` get no thaw; they go when `mushaf_model/` takes
+  over): the old engine's faults, found by comparing the two, got no thaw; they go when `mushaf_model/` takes
   over. Nothing is pushed until then (decided: push once the engine rewrite is done).
 - **Provisional rulings made on the precedents in that batch (2026-12-07), to be reviewed:**
   - The verse's code over the prose where al-Budūr confirms it (batch 5's rule): Ibn Kathīr with the yāʾ at 22:47:14
@@ -245,8 +243,7 @@ Places:
   - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until the yāʾ is ruled on.
 - **The uṣūl pass, thaw of 2026-12-07** (approved 2026-12-07: fix all uṣūl): the thaw that
   batch 18-114 asked for. Scope: every `open` entry of `data/usul_problems.yaml` (23; 22 fixed, the standing
-  `usul_listed_open_after_thaw` updated), each from its own pages, in `data/usul/`, the engine (`mushaf_data/usul.py`,
-  `usul_tables.py`, `api.py`, `cases.py`), `pipeline/anchor.py` PINS, and two farsh edits (40:26:14, 49:14:20).
+  `usul_listed_open_after_thaw` updated), each from its own pages, in the old tables, the old engine (its `usul`, `usul_tables`, `api` and `cases` modules), the anchor `PINS` (both since deleted), and two farsh edits (40:26:14, 49:14:20).
   Settled under the precedent «al-Budūr confirms the books»: the idkhāl of Qālūn and Abū ʿAmr in أأعجمي 41:44
   (wafi 89, budur 284), the question of the batch's list.
 - **The rasm letter of a medial hamzah after an alif is an option, off by default** (ruled 2026-12-08): in the waqf of
@@ -260,16 +257,16 @@ Places:
   517 of his 4,422 random draws are refused that the span allows, none the other way (by constraint, enumeration:
   warsh_badal_dhawat_ya 584, warsh_badal_arid 375, the آلآن līn rows 364, the rest mixtures). In the new model
   `scope="reading"` is the default of the validity function (`mushaf_model/relations.py`); the proof against the old
-  engine, which judges by span, passes `scope="span"`. Nothing in `mushaf_data/`, `render/`, `web/` or the packs
+  engine, which judges by span, passes `scope="span"`. Nothing in `mushaf_core/`, `render/`, `web/` or the packs
   changes until the swap (history-usul-model.md, "Stage 2"), which must restate the packs' per-page constraint lists and `binds` (docs/packs.md).
 - **Qālūn's ṣilah of the mīm is one choice** (ruled 2026-12-09): he reads the ṣilah before a hamzat al-qaṭʿ and
   before any other mutaḥarrik, or neither (wafi 51 gives him the choice in every mīm al-jamʿ before a mutaḥarrik,
   hamzah or not; the split of wafi 52 matters for Warsh alone). The engines offered `silah_mim` and `silah_mim_hamza`
   apart with no tie, so the site accepted one without the other. Done 2026-12-10, after the switch, in the model
-  alone: `data/ties.yaml` row `qalun_silah_mim` (not frozen), made the equality row `tie:qalun_silah_mim` of
-  `data/relations/equalities.yaml` by `mushaf_model.relations_build`. Qālūn is offered `silah_mim` alone and
+  alone: the equality row `tie:qalun_silah_mim` of
+  `data/relations/equalities.yaml`. Qālūn is offered `silah_mim` alone and
   `silah_mim_hamza` follows it; his default (sukūn, the first of both keys' wujūh) is unchanged. Warsh keeps the two
-  keys. The old engine, being retired, is left without it (`tie:model_only` in the parity tools).
+  keys. The old engine was left without it.
 - **The way between two sūrahs is to be an option** (ruled 2026-12-09), asked over the sakt on a sūrah's last word
   before a sūrah opening with a hamzah (93:11:4 into 94:1:1). The example given, Ḥamzah: the two sūrahs read as two
   sittings (no connection), or pure waṣl with no basmalah. The pages: Qālūn, al-Kisāʾī, ʿĀṣim and Ibn Kathīr read the
@@ -283,7 +280,7 @@ Places:
   asks, and the option will set it. The old engine keeps the sakt at 93:11:4 (page 596).
 - **Badal after a hamzah with a wāw or a yāʾ: fixed right after the switch** (ruled 2026-12-09, from Warsh's 20:48:3
   on the site). The rule covers the three madd letters, after a hamzah kept or changed, a naql included (wafi 75-76);
-  `data/usul/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
+  `data/statements/badal.yaml` says so, but both engines' detectors find the badal only before an alif. No thaw of the old
   engine for it: the first fix on the new engine after the switch, as its own change with its own diff, with the
   exceptions of wafi 76 (the two listed words, and a hamzah after a sākin ṣaḥīḥ in its word). **Done 2026-12-11** in
   the model alone (`mushaf_model/rules.py` `_badal_waw_ya`; docs/history-usul-model.md, "After the switch: the badal's wāw
@@ -341,7 +338,7 @@ Places:
   there, the mark stays after the same word. `render/ruku.py`, `render/ruku_marks.py`,
   `data/layout/ruku_indopak13.json`, page view schema 4.
 - **Ḥizb and sajdah signs** per rāwī from KFGQPC's eight prints: `data/layout/signs.json` (`render/marks.py`).
-- **Public text:** only labels (from `data/usul`, none written by hand) and book-and-page cites are published.
+- **Public text:** only labels (from `data/labels.yaml`) and book-and-page cites are published.
 - **2026-12-05:** the sūrah header stays as it is; the rukūʿ margin's top and bottom numbers are made smaller;
   pages past the built sūrahs are not rendered for a rāwī until their farsh is in; justification and the 78 differing
   pages wait on sample sheets.
@@ -413,10 +410,10 @@ Places:
 - "al-Futūḥ first for sūrahs 7-114" (2026-11-28): superseded 2026-12-01 by the books as farsh of record.
   What stays from it: al-Wāfī wins over al-Futūḥ.
 - "Farsh from al-Budūr first, al-Wāfī / al-Īḍāḥ second" (data-layer plan, 2026-11): for 7-114 al-Budūr is only the
-  third reading; `data/farsh/` is read only with `Mushaf(farsh="budur")`, never by default.
+  third reading; `data/farsh/` (deleted) was read only with `Mushaf(farsh="budur")`, never by default.
 - The hand-placed `ras_ay_count` entries (79:37, 20:131) and the 20:88 note: retired 2026-12-02 by `data/counts.yaml`.
 - The repeated-istifhām entries in `hamzatayn.yaml`: retired 2026-12-02; the pairs are farsh (`EXTRA` rows, idah 94).
-- The naql listed entry for واسأل / فاسأل in `data/usul/naql.yaml`: retired 2026-12-02; farsh rows are its home.
+- The naql listed entry for واسأل / فاسأل in `data/statements/naql.yaml`: retired 2026-12-02; farsh rows are its home.
 - Ḥafṣ's line breaks from KFGQPC's own PDF (`render/layout.py`, the rendering slice): replaced by
   `data/layout/madinah15.json`.
 - Page view schemas 0-3: the current schema is 4.

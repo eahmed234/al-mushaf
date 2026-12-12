@@ -1,4 +1,4 @@
-"""The span index against the projection scan (mushaf_model.api.span), and the result cache (mushaf_data.cache) against a
+"""The span index against the projection scan (mushaf_model.api.span), and the result cache (mushaf_core.cache) against a
 changed input."""
 import os
 import tempfile
@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from mushaf_data import cache
-from mushaf_data.spine import _projection, wid
+from mushaf_core import cache
+from mushaf_core.spine import _projection, wid
 from mushaf_model import api
 
 
@@ -28,20 +28,20 @@ class Cache(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "data" / "usul").mkdir(parents=True)
-            (root / "mushaf_data").mkdir()
+            (root / "mushaf_core").mkdir()
             f = root / "data" / "usul" / "x.yaml"
             f.write_text("a: 1\n")
-            (root / "mushaf_data" / "e.py").write_text("x = 1\n")
+            (root / "mushaf_core" / "e.py").write_text("x = 1\n")
             k1 = cache.inputs_key.__wrapped__(root)
             f.write_text("a: 2\n")
             k2 = cache.inputs_key.__wrapped__(root)
-            (root / "mushaf_data" / "e.py").write_text("x = 2\n")
+            (root / "mushaf_core" / "e.py").write_text("x = 2\n")
             k3 = cache.inputs_key.__wrapped__(root)
             (root / "data" / "new.yaml").write_text("")
             k4 = cache.inputs_key.__wrapped__(root)
             self.assertEqual(len({k1, k2, k3, k4}), 4)
             f.write_text("a: 1\n")
-            (root / "mushaf_data" / "e.py").write_text("x = 1\n")
+            (root / "mushaf_core" / "e.py").write_text("x = 1\n")
             (root / "data" / "new.yaml").unlink()
             self.assertEqual(cache.inputs_key.__wrapped__(root), k1)  # by content, not by time
 

@@ -8,7 +8,7 @@ HAMZAH = set("\u0621\u0654\u0623\u0625\u0624\u0626")
 
 
 def hafs(slot):
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words()[slot]
 
 

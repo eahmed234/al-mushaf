@@ -24,7 +24,7 @@ import re
 import sys
 from functools import lru_cache
 
-from mushaf_data.spine import items, wid
+from mushaf_core.spine import items, wid
 
 COUNTS = ("madani1", "madani2", "makki", "basri", "dimashqi", "himsi", "kufi")
 TOTALED = ("madani1", "madani2", "makki", "basri", "dimashqi", "kufi")
@@ -166,7 +166,7 @@ FIXES: dict[tuple[int, str], dict] = {}
 DROP: dict[tuple[int, str], str] = {}
 
 HEADER = """\
-# ʿAdd al-āy: where the seven counts end a verse (mushaf_data/counts.py reads it; checks/counts.py checks it).
+# ʿAdd al-āy: where the seven counts end a verse (mushaf_core/counts.py reads it; checks/counts.py checks it).
 # Built by `python3 -m pipeline.counts build` from the readers' files (pipeline/out/counts/, gitignored) and the audit's
 # FIXES in pipeline/counts.py. Main source al-Qāḍī, «نفائس البيان شرح الفرائد الحسان» (faraid, Aljam3 3509/8429), page by
 # page; second witness al-Dānī, «البيان في عد آي القرآن» (bayan, Aljam3 3482/8369), whose sūrah sections give the totals.
@@ -181,8 +181,8 @@ HEADER = """\
 def cmd_build(args):
     import glob
     import yaml
-    from mushaf_data.counts import PATH
-    from mushaf_data.spine import words
+    from mushaf_core.counts import PATH
+    from mushaf_core.spine import words
     W = words()
     surahs = {}
     for f in sorted(glob.glob("pipeline/out/counts/*.json")):

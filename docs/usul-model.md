@@ -1,15 +1,13 @@
 # The uṣūl model: the engine
 
 **Status: built, and the engine since 2026-12-10.** Proposed 2026-12-07 as a rewrite of the lower half; the switch
-(stage 4) made it the engine that render, the checks and the tools read. This document is the design as built. The
-dated record of how it was built and proved is in [history-usul-model.md](history-usul-model.md). The old engine
-(`mushaf_data/`) is frozen and selectable with `--engine old` until it is retired (stage 5, [§8](#8-how-it-was-built-and-proved));
-it is described in [architecture.md](architecture.md) and [api.md](api.md).
+made it the engine that render, the checks and the tools read. This document is the design as built. The dated record
+of how it was built and proved is in [history-usul-model.md](history-usul-model.md). The old engine was deleted on
+2026-12-11; it is under the git tag `old-engine-final`.
 
 ## 1. Why
 
-Entering the furūsh forced the uṣūl to be re-proved again and again, which is why the freeze exists
-([extraction.md](extraction.md)). The kubrā (Ṭayyibah) will add ṭuruq, taḥrīrāt and new rules; its data waits until the
+Entering the furūsh forced the uṣūl to be re-proved again and again. The kubrā (Ṭayyibah) will add ṭuruq, taḥrīrāt and new rules; its data waits until the
 maintainers have studied the book (January to June 2027). The goal is that when it is entered, each addition is data
 with a small computed diff.
 
@@ -23,7 +21,7 @@ plus listed places) → `cases.refine` → filters in `Mushaf._occs` → wujūh 
 `waqf.forms` → the taḥrīr check `constraints.allowed`. Three properties of that pipeline caused the cost:
 
 1. **Rules were code that pattern-matched the whole Qurʾān.** A change to a detector could move any word of any rāwī,
-   so the only proof was to re-read everything (`tools/thaw_diff.py`, `tools/golden.py`).
+   so the only proof was to re-read everything.
 2. **The unit of choice was defined in code** (`WUJUH`, `SUBCATS`, `ENGINE_ONLY`, `where()`). Each finer distinction a
    book made became an engine change.
 3. **Detection read Ḥafṣ's ḍabṭ.** Farsh text written in that ḍabṭ handed the detectors inputs they had never seen.
@@ -82,9 +80,9 @@ one table that does not depend on the rāwī.
 
 Above the layers, the facade turns them into the engine's answers: `span.py` (the passage a rāwī reads: slots, stop,
 farsh selection, context word), `choices.py` (the choice keys of a passage, the default selection, ties, refusals,
-stop forms), `records.py` (the per-word rule records render draws from) and `api.py` (the call signature of the old
-engine). `sources.py` reads the data files and `text.py` holds the mark constants; the run-time modules import nothing of
-`mushaf_data`, and a test checks that.
+stop forms), `records.py` (the per-word rule records render draws from) and `api.py` (the call surface render and the pack build
+use). `sources.py` reads the data files and `text.py` holds the mark constants; the run-time modules import nothing of
+`mushaf_core`.
 
 ### 5.1 Base words
 
@@ -110,7 +108,6 @@ letter that takes the sign.
 
 **Proof:** Ḥafṣ is an ordinary rāwī here. His values applied to the base words and written by the writer regenerate the
 whole spine (77,430 words). `tools/model_roundtrip.py` (`--quick`) also decodes and rewrites every rāwī's default reading.
-`tools/model_parity.py --part tags` holds every tag to the old detectors' answer over the spine and the farsh texts.
 
 ### 5.2 Variants
 
@@ -193,7 +190,7 @@ What may be read together, over statement values. Three kinds of row (`data/rela
    writes them. **Not built**: `sources.yaml` is the empty scaffold (the ṣughrā has one source per rāwī).
 2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh has 16 enforced rows and Khallād one (his sakt_al against the stop form of the hamzah
    after lām al-taʿrīf); Khalaf's is not enforced. With sources entered they would become checks on the computed result.
-3. **Equalities** (`equalities.yaml`): choices that move together. The old engine's `tied` (a finer case follows the
+3. **Equalities** (`equalities.yaml`): choices that move together. `tied` (a finer case follows the
    category it refines where the span offers both the same values), al-Budūr 65 (the stop form's tas-hīl derivations
    take one length), and the model's own ties, rows with a `decision` (`tie:qalun_silah_mim`: Qālūn's ṣilah of the
    mīm is one choice, wafi 51).
@@ -204,7 +201,7 @@ today needs them, and `madd_degrees` holds by itself under three lengths.
 
 **Scope.** `Relations.check(rawi, selection, scope=…)` judges a selection. The default is `scope="reading"`: validity is
 a property of the whole selection, with the rāwī's other keys at their defaults, so the app refuses a combination even
-on a page where only one side of it occurs (decided 2026-12-08). `scope="span"` is the old engine's rule (a row binds
+on a page where only one side of it occurs (decided 2026-12-08). `scope="span"` is the narrower rule (a row binds
 only where the span holds every key it names). The facade judges one read in span scope, because the packs read their
 tables through it. The whole-reading verdict is carried in each rāwī's catalogue (the `relations` field) and judged by
 the web (`readingConflicts` in `web/src/options.ts`); see [packs.md](packs.md) and [render.md](render.md).
@@ -248,8 +245,7 @@ changes is a parameter (`waqf_hamz`: none, final, all), a statement, not a rāw�
 not offer them yet (`Mushaf(options=…)` raises).
 
 **Proofs.** `tests/test_model_waqf.py`: al-Murādī's masāʾil (muradi 185-233) as a test table of (place, count),
-read from the pages, with the options the page takes; a test per derivation that takes it away and sees the count change;
-and the old `mushaf_data.waqf.forms` as oracle wherever the two are meant to agree, every difference named.
+read from the pages, with the options the page takes; and a test per derivation that takes it away and sees the count change.
 
 **Not matched by the masāʾil, kept as the model has them:** 8:34 (12 against 20), 60:4 (13 against 16), 17:83 (2 against
 4); the reasons are in the build log ("Waqf of Ḥamzah, done 2026-12-08"). Open for a ruling: the wāw merged into the yāʾ
@@ -259,89 +255,52 @@ or yāʾ (بريء، قروء), and the taḥqīq of رئيا (muradi 119, 186; 
 
 ## 7. What a change costs
 
-| Change | Touches | What shows it |
+| Change | Touches | What shows it (`python3 tools/recorded.py check`) |
 |---|---|---|
-| New ṭarīq, source or taḥrīr | layer 5 | no text moves; the valid selections before and after, diffed |
-| New wajh | layer 4 | the statement's sites, listed by the build |
-| Finer distinction | layer 4 (maybe a tag) | the text is identical; the parity run shows it |
-| New rule | layer 3, then layer 4 | only the sites the rule matches differ |
-| Rule correction | layer 3 | a diff of the site table, which has no rāwī in it |
-| New farsh place | layer 2 | the word and its two neighbours |
+| New ṭarīq, source or taḥrīr | layer 5 | no text moves: the check shows the choices' and options' hashes, not the default's |
+| New wajh | layer 4 | the rows that read the statement's sites differ in `options`, and in `default` if it changes the default |
+| Finer distinction | layer 4 (maybe a tag) | the text is identical: no row differs in `default` |
+| New rule | layer 3, then layer 4 | only the rows with a site the rule matches differ, with their words |
+| Rule correction | layer 3 | the rows the rule reaches, word by word, the same for every rāwī who reads it |
+| New farsh place | layer 2 | the word and its two neighbours, in the rāwī's rows of that sūrah |
 
-The aim is that each kind of change declares what it may move and the build fails if anything else moved, in place of
-the freeze. That is stage 5. Today the proofs are the parity tools of §8, which name every difference.
+`check` names each row that differs (rāwī, sūrah), the part that moved (`default`, `options`, `stops`) and the words
+that differ (slot, field, before → after) where the capture of the recorded state is on disk; `take --accept` records
+a change once it is read ([checks.md](checks.md)). The tests, the validator and `checks.api` against KFGQPC cover the
+rest.
 
-## 8. How it was built and proved
+## 8. How it is proved
 
-**What was built differently from the proposal.**
+The record, KFGQPC, the validator and the tests prove the model; no other engine does.
 
-- The facade (`mushaf_model/api.py`) answers the old engine's call signature, so render and the pack build were not
-  rewritten: `read`, `prepare`, `choices`, `farsh_texts`, `stop_word`, `switches`, `places`, `tied`. It reads the
-  sughrā edition with no options and the books' farsh only; `count`, `who`, `explain`, the old private methods and the
-  kubrā edition are not there ([api.md](api.md)).
-- **Hidden keys.** Where the model has a key with more than one value and the old engine had none, the facade hides it
-  (`hidden` in `keys.yaml`, read into `api.HIDE`; the conditions are `api.HIDDEN_WHEN`), so no new choice appeared in
-  the packs at the switch; the rules still read it at its first value.
-- **Records.** The rule records render draws from (`records.py`) mark letters by running the rule's `act` with the
-  value read and with Ḥafṣ's value, and keeping the letters that differ.
-- **The model's packs** are built with `render.pack` (`render/engine.py` picks the engine). Validity rows and `as_base`
-  come from the relation (`render/validity.py`); the catalogue carries the `relations` field, and the web judges
-  the whole reading by it. Page packs did not change (schema 5, [packs.md](packs.md)).
-- The model build of the packs still takes a few helpers from `mushaf_data` (paths, the spine, `text.clusters`); the
-  catalogue's labels come from `data/labels.yaml`.
+- **The record** (`tools/recorded.py`, `tests/recorded/model.json`): hashes of the model's own output for every
+  (rāwī, sūrah): the default reading with marks, the reading at the sūrah's end, `choices()`, every other reading
+  `checks.candidates` asks for, and each āyah's stops. A change to a rule, a statement or a relation shows which
+  rāwī and sūrah moved and the words; the record is retaken once the change is read ([checks.md](checks.md)).
+- **KFGQPC** (`checks.api`, `checks.usul_debt`): the model's text against the eight riwāyāt KFGQPC prints, word by word;
+  every difference is explained in `data/kfgqpc_explained.yaml` with a page or a print convention, or is open.
+- **The validator** (`python3 -m mushaf_model.validate`): `data/statements/` and `data/relations/` are well formed
+  (known keys, rules, rāwī ids, slots, values, cites; no two statements of equal rank on one site).
+- **The tests** (`tests/test_model_*.py` and the rest of `tests/`): each stratum with broken inputs that must fail, the
+  decoder and writer round trip, and the pack and page tests on top ([checks.md](checks.md)).
 
-**Stages of the switch** (each could ship and be undone alone):
+The facade (`mushaf_model/api.py`) keeps the call signature render and the pack build use: `read`, `prepare`,
+`choices`, `farsh_texts`, `stop_word`, `switches`, `places`, `tied` ([api.md](api.md)). Where the model has a key with
+more than one value that no earlier build offered, the facade hides it (`hidden` in `keys.yaml`, read into `api.HIDE`;
+the conditions are `api.HIDDEN_WHEN`); the rules still read it at its first value. The rule records render draws from
+(`records.py`) mark letters by running the rule's `act` with the value read and with Ḥafṣ's value, and keeping the
+letters that differ. Validity rows and `as_base` in the packs come from the relation (`render/validity.py`); the
+catalogue carries the `relations` field, and the web judges the whole reading by it (schema 5, [packs.md](packs.md)).
 
-| Stage | What | State |
-|---|---|---|
-| 0 | the model's own passage, choices and records, with no old-engine input | done 2026-12-09 |
-| 1 | the facade; old against new on every page of every rāwī | done 2026-12-09 |
-| 2 | packs built from both engines and diffed; every difference named | done 2026-12-10 |
-| 3 | whole-reading validity in the packs and the web | done 2026-12-10 |
-| 4 | the checks moved over, KFGQPC re-baselined, push and deploy | done 2026-12-10 |
-| 5 | the old engine and the freeze retired; the pinned checks ported or retired | open |
+**History.** The model was built beside the old engine in stages 0 to 4 (2026-12-07 to 2026-12-10): the passage, choices
+and records; the facade; packs built from both engines and diffed; whole-reading validity; the checks moved over; then, on 2026-12-11,
+the old engine, the parity tools and the freeze were deleted. Until the switch the old engine was the oracle, and each
+difference between the two was named by a reason; the figures per stage are in
+[history-usul-model.md](history-usul-model.md). The old engine's code and tables are under the git tag
+`old-engine-final`.
 
-**How it was proved.** The old engine was the oracle throughout, and each difference between the two is named by a
-reason whose condition the parity tool tests at the word. A reason is either a fault of the old engine (headings
-`fault:…`, each checked against the pages; the model carries the right text and the old engine got no thaw) or a
-difference in what the packs show (a one-value key, a rule row). At the switch there were no unexplained differences in
-the 1.5 million words of the default readings, the non-default samples, the facade calls on every page, or the 1,520
-bundles of the packs (112,880 differences, all under a reason). The tools:
-
-| Tool | Compares |
-|---|---|
-| `tools/model_roundtrip.py` | decoder and writer: `write(decode(w)) == w` for every spine word and every reading |
-| `tools/model_parity.py` | the model's rules, statements, relations, passage, choices and records against the old engine (`--part`, `--engine`) |
-| `tools/facade_parity.py` | the facade against the old engine, call by call, for the calls render makes |
-| `tools/pack_diff.py` | packs built from each engine, page by page |
-| `tests/test_model_*.py`, `tests/model_no_old_engine.py` | each stratum, with broken inputs; the run-time model read with `mushaf_data` refused |
-
-The figures per stage, and the lists of reasons, are in [history-usul-model.md](history-usul-model.md).
-
-**Checks on the model.** `render/engine.py` picks the engine for render, the checks and the tools (`MUSHAF_ENGINE`,
-default `model`; `--engine old`). Four things stay pinned to the old engine by name because they reach into its private
-methods: `checks.usul_listed` (a stop inside an āyah), `checks.mudgham` (every detected occurrence with its wujūh),
-`pipeline.usul_guard` guard 3 and `pipeline.gate` (a reading with no farsh), and `checks.futuh.fill` (the kubrā edition).
-
-**Stage 5.**
-
-Decided 2026-12-11: the model is no longer held to the old engine's output. What proves it is its own recorded output
-(`tools/recorded.py`: a change shows which rāwī and sūrah moved, and the record is retaken once the change is
-accepted), KFGQPC's prints (`checks.api`) and the pages.
-
-- The old engine, the parity tools, `adapter.py` and the freeze go, after a tag (`old-engine-final`) on the last commit
-  that has them. Tests of the old engine's internals go with it; a test of a fact is kept on the model.
-- The pinned checks: a stop inside an āyah, the occurrences with their wujūh and a reading with no farsh are ported or
-  retired; the kubrā edition's check is parked until the kubrā is rebuilt on the model.
-- `data/statements/` and `data/relations/` are the authored record. **Done:** the uṣūl tables, `categories.yaml`,
-  `profiles.yaml`, `constraints.yaml` and `ties.yaml` left the tree; the generators are gone and both directories are
-  edited by hand and checked by `mushaf_model.validate`; statements lost `row` and `kind: engine` (now `kind: fixed`,
-  `fixed.yaml`); relations rows lost `from`. **To do:** statements lose `cites`; the old listing order (`order`) and the
-  record names (`record`) in `keys.yaml` leave once nothing needs them.
-- The hidden keys stay hidden and the list is in data (`hidden` in `keys.yaml`); showing one is a ruling on a reading.
-- The shared base (spine, paths, ruwāt, YAML, text, cache, counts) moves to its own package.
-- `checks.api --quick` takes about 1½ min on the model (seconds on the old engine); a full model pack build is about
-  30 to 35 minutes with seven workers, the old engine's about 11.
+Left from the rewrite ([STATUS.md](../STATUS.md), Next steps): statements still carry `cites`, and `keys.yaml` still
+holds the old listing order (`order`) and the record names (`record`); `who` and `explain` are not on the model.
 
 ## 9. What this does not settle
 
@@ -353,7 +312,7 @@ accepted), KFGQPC's prints (`checks.api`) and the pages.
   of root hāʾ words. Whether a letter is zāʾid (the istifhām hamzah, a zāʾid wāw or yāʾ) is a tag still to enter.
 - **Engine gaps.** Categories with a table but no rule: tarqīq of the rāʾ and taghlīẓ of the lām, idghām ṣaghīr across
   words, Abū Jaʿfar's ikhfāʾ before غ and خ, the hāʾ al-taʾnīth at a stop (`imala_ha_tanith`), waqf_rasm, rawm/ishmām,
-  the basmalah (`build/engine_gaps.md`; the statements build lists them). They become new rule families, at the cost in §7.
+  the basmalah (the `unread` values of the statements keep what their tables stated). They become new rule families, at the cost in §7.
 - **Packs with sources.** Today a pack tabulates every choice of a page; with hundreds of sources the valid set may need
   another encoding. A pack schema bump is expected when the kubrā arrives, not before.
 - **Found in the rewrite, not fixed.** `madd_lazim_haraka` is offered at 29:1:1 to every rāwī, though the table names

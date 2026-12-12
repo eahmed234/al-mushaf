@@ -1,26 +1,21 @@
 # Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
 root_ha:
-  from: mushaf_data.usul.ROOT_HA
   cite: [wafi 68]
   pattern: ^(?:[وفلب]|ا|ء)?(?:وجه|وجوه|الوجوه|اله|لله|الله|بالله|تالله|نفقه|ينته|تنته|فوكه)$
 ha_yaa:
-  from: mushaf_data.usul.HA_YAA
   cite: [wafi 51]
   pattern: ^[وف]?(?:عليهم|اليهم|لديهم)$
 faala:
-  from: mushaf_data.cases.FAALA
   cite: [wafi 150]
   words: [موسى, أنثى, الدنيا, قربى, الوسطى, القصوى, العزى, الوثقى, الحسنى, الأولى, السفلى, العليا, الرؤيا, طوبى, المثلى, السوأى,
     زلفى, سقيا, الرجعى, عقبى, السلوى, الموتى, التقوى, النجوى, القتلى, مرضى, دعوى, شتى, صرعى, طغوى, يحيى, سيما, إحدى, ضيزى,
     عيسى]
 never_mumal:
-  from: mushaf_data.occurrences.NEVER_MUMAL_PLAIN
   cite: [wafi 142-143]
   words: [الي, حتي, زكي, علي, لدي]
   only_at:
     زكي: ['24:21']
 fawatih_letters:
-  from: mushaf_data.usul.FAWATIH_LETTERS
   cite: [wafi 284-285, idah 141, idah 144]
   openings:
     كهيعص:
@@ -38,7 +33,6 @@ fawatih_letters:
     حم:
     - [imala_fawatih_ha_mim, 0]
 word_imala:
-  from: mushaf_data.usul.WORD_IMALA
   cite: [wafi 150-151, wafi 153-154, wafi 230]
   entries:
   - {category: imala_jaa_shaa, pattern: '^[وف]?(?:ل)?(?:جا|شا)ء(?:وا|ت|تا)?(?:هم|هما|كم|كما|نا|ه|ها|ك|ني|هن|كن)?$'}
@@ -47,6 +41,5 @@ word_imala:
   - {category: imala_duri_kisai, pattern: '^[وف]?(?:ب|ل)?(?:(?:ء?ا)ذان(?:هم|نا)|طغين(?:هم|ه)|انصاري|سارعوا|نسارع|يسرعون|يسارعون|الباري|بارئكم|الجوار)$'}
   - {category: imala_tawrah, pattern: '^[وفب]?ٱلتورىة$'}
 iltiqa_arid:
-  from: iltiqa_sakinayn listed, the case of an ʿāriḍ ḍamm
   cite: [wafi 215]
   words: [امشوا, اقضوا, امرؤ, اسمه, ابن, اتقوا]

@@ -2,7 +2,7 @@
 import unittest
 
 from checks import counts as check
-from mushaf_data import counts as C
+from mushaf_core import counts as C
 from mushaf_model.api import Mushaf
 
 

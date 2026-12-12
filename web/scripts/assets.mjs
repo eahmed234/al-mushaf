@@ -14,7 +14,7 @@
 //                                          mirror/hafs/hafsData_v18.json: `jozz`, `sora_name_en` per āyah) over the
 //                                          first word of each Ḥafṣ view; both left out when that file is not on disk;
 //                                          the twenty ruwāt for the picker (`ruwat`: src/ruwat.ts, from
-//                                          mushaf_data/ruwat.py and data/readers.yaml), each rāwī's āyah numbering
+//                                          mushaf_core/ruwat.py and data/readers.yaml), each rāwī's āyah numbering
 //                                          (`ayat`) and the first page of each juzʾ (`juzStart`, with KFGQPC's data)
 //   ayat/{count}.json                      the page each āyah starts on, one file per numbering in use (src/nav.ts
 //                                          ayahStarts, over the packs' default views); Ḥafṣ's must equal KFGQPC's pages
@@ -149,13 +149,13 @@ if (kf) {
 
 // the twenty ruwāt (src/ruwat.ts: order, pairs and Arabic names from the repo's data; fails unless each is there once)
 let ruwat;
-try { ruwat = buildRuwat(readFileSync(join(repo, "mushaf_data/ruwat.py"), "utf8"), readFileSync(join(repo, "data/readers.yaml"), "utf8")); }
+try { ruwat = buildRuwat(readFileSync(join(repo, "mushaf_core/ruwat.py"), "utf8"), readFileSync(join(repo, "data/readers.yaml"), "utf8")); }
 catch (e) { fail(e.message); }
 const missing = Object.keys(bundles).filter((r) => !ruwat.some((x) => x.id === r));
-if (missing.length) fail(`ruwāt with packs but not in mushaf_data/ruwat.py: ${missing.join(", ")}`);
+if (missing.length) fail(`ruwāt with packs but not in mushaf_core/ruwat.py: ${missing.join(", ")}`);
 
 // the page each āyah starts on, per numbering (src/nav.ts); one file per distinct index, named by its count
-const countNames = parseCountNames(readFileSync(join(repo, "mushaf_data/counts.py"), "utf8"));
+const countNames = parseCountNames(readFileSync(join(repo, "mushaf_core/counts.py"), "utf8"));
 // the twelve ruwāt with no KFGQPC print keep the Kūfī numbering with no ruling yet (data/layout/numbering.yaml `ruling: none`)
 const numberingText = readFileSync(join(repo, "data/layout/numbering.yaml"), "utf8");
 const noRuling = new Set([...numberingText.matchAll(/^  (\w+):\n    count: \w+\n    ruling: none/gm)].map((m) => m[1]));

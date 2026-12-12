@@ -1,4 +1,4 @@
-# How the books name the twenty ruwāt: a name or group → ruwāt ids (mushaf_data/ruwat.py).
+# How the books name the twenty ruwāt: a name or group → ruwāt ids (mushaf_core/ruwat.py).
 # Terminology, not qirāʾāt facts. This is al-Budūr's usage (its "مصطلح الكتاب", p. 11); books
 # differ: a bare "خلف" is Khalaf al-ʿĀshir in al-Budūr but Khalaf ʿan Ḥamzah in al-Futūḥ
 # (../mushaf/futuh/readers.yaml). Each book read by the pipeline gets its own section or file.

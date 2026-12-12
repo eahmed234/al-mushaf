@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mushaf_data import yamlio
+from mushaf_core import yamlio
 from tools import check as C
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,10 +218,10 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.kind("data/farsh_edits/018.yaml"), "farsh_edits")
         self.assertEqual(C.kind("data/statements/imala.yaml"), "engine")
         self.assertEqual(C.kind("data/relations/implications.yaml"), "engine")
-        self.assertEqual(C.kind("mushaf_data/api.py"), "engine")
-        self.assertEqual(C.kind("mushaf_data/farsh_features.py"), "engine")
+        self.assertEqual(C.kind("mushaf_core/api.py"), "engine")
+        self.assertEqual(C.kind("mushaf_core/farsh_features.py"), "engine")
         self.assertEqual(C.kind("mushaf_model/rules.py"), "engine")   # (the engine since stage 4: all 114 read)
-        self.assertEqual(C.kind("mushaf_data/cache.py"), "register")
+        self.assertEqual(C.kind("mushaf_core/cache.py"), "register")
         self.assertEqual(C.kind("data/kfgqpc_explained.yaml"), "register")
         self.assertEqual(C.kind("pipeline/farsh_fixes.py"), "farsh_code")
         self.assertEqual(C.kind("docs/checks.md"), "other")

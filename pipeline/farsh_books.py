@@ -17,7 +17,7 @@ from pathlib import Path
 
 from functools import lru_cache
 
-from mushaf_data.ruwat import RUWAT
+from mushaf_core.ruwat import RUWAT
 from mushaf_model.text import skel
 from tools import book
 
@@ -121,7 +121,7 @@ def _key(w: str) -> str:
 
 @lru_cache(maxsize=None)
 def _sura_words(sura: int) -> list[tuple[str, str]]:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return [(w, _key(t)) for w, t in words().items() if int(w.split(":")[0]) == sura]
 
 
@@ -275,7 +275,7 @@ def _pattern(hafs: str, book: str, last: bool = False) -> tuple | None:
     (the iʿrāb's, or a pronoun's) unless `last`: نَعَمۡ (a, a), وَنِعۡمَ (i, 0), ٱلۡأَنۡعَٰمِ (0, a). A word of one or
     two key letters counts every letter, the hamzah and alifs too: أَنَا۠ (ءa, نa), إِنَّآ (ءi, نa~). None where the
     letters can't be lined up."""
-    from mushaf_data.text import clusters
+    from mushaf_core.text import clusters
 
     def vow(c: str) -> str:
         v = next((VOWEL[m] for m in c if m in VOWEL), "")
@@ -334,7 +334,7 @@ def _ref_patterns(r: dict) -> set | None:
     """The patterns of the places a general row quotes in its own sūrah (its best run), None when it has none."""
     k = _refkey(r)
     if k not in _REF:
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         _REF[k] = None
         _, info = _anchor_full(r, r["sura"])
         ref = info.get("ref") or []
@@ -357,7 +357,7 @@ def _anchor_full(r: dict, sura: int | None = None) -> tuple[list[str], dict]:
     ليبيننه for لَتُبَيِّنُنَّهُۥ), or the first when all match. Runs tying for best are all returned.
     Narrowed to the āyah when given. A row "wherever it occurs" takes every run whose word is its own
     in a form `_form_ok` and `_pattern` accept (its neighbours choose only the place it quotes)."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     info: dict = {}
     sura = sura or r["sura"]
     ws = _sura_words(sura)
@@ -469,12 +469,12 @@ def _word_suras(word: str) -> list[int]:
     wk = _key(word)
     if len(wk) < 2:
         return []
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return sorted({int(w.split(":")[0]) for w, t in words().items() if _same(wk, _key(t))})
 
 
 def _sura_words_text(w: str) -> str:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words()[w]
 
 
@@ -633,7 +633,7 @@ def _cores(k: str) -> set[str]:
 def _spine_index():
     from collections import defaultdict
 
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     order = list(words())
     keys = [_key(words()[w]) for w in order]
     idx = defaultdict(list)
@@ -729,7 +729,7 @@ _LREF: dict[tuple, set | None] = {}
 
 def _listed_ref(r: dict) -> set | None:
     """The forms (`_pattern`) of a listed row's word at its places in its own sūrah."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     own = r.get("_from", r["sura"])
     k = (r.get("book"), r.get("page"), r.get("row"), str(r["words"]), own)
     if k not in _LREF:
@@ -766,7 +766,7 @@ def listed_places(r: dict, sura: int) -> list[str]:
         if alone and len(ps) > 1:  # the word alone: its form must be the one the row's own place has (نِعِمَّا, not أَنۡعَمَ)
             ref = _listed_ref(r)
             if ref:
-                from mushaf_data.spine import words
+                from mushaf_core.spine import words
                 ps = [w for w in ps if _pattern(words()[w], str(r["word"])) in ref]
         if st["nth"] is not None and ps:  # "الموضع الثاني", "المواضع الثلاثة الأخيرة"
             k = st["count"] or 1
@@ -811,7 +811,7 @@ def _usul_entries() -> list[dict]:
     places}]. A case is a key's statement of kind `case` (keys.yaml `table`, `case`), named by
     data/statements/cases.yaml; its keys are the words in its name's brackets (عليهم، إليهم، لديهم). A listed
     statement's places are its `where`, its keys the words at them, its case its `case`."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     from mushaf_model.statements import load, meta
     S, names, W = load(), meta("cases"), words()
     out = []
@@ -944,7 +944,7 @@ def order_window(allrows: list[dict], anchors: dict, infos: dict, pinned: set, s
 
 def pending(built: set[int] | None = None) -> list[dict]:
     """Listed rows naming a sūrah whose farsh is not built yet (no data/farsh_books/SSS.yaml): applied when it is."""
-    from mushaf_data.paths import DATA
+    from mushaf_core.paths import DATA
     if built is None:
         built = {int(f.stem) for f in (DATA / "farsh_books").glob("*.yaml")}
     out = []
@@ -990,7 +990,7 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
     sūrah that no row of its own speaks of (`recurs`). Returns (places, problems)."""
     from collections import defaultdict
 
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
 
     h = words()
     by: dict[tuple, list[dict]] = defaultdict(list)
@@ -1232,14 +1232,14 @@ def text(sura: int, places: list[dict], wafi: str = ALL, idah: str = ALL) -> str
 
 
 def built(data: Path | None = None) -> list[int]:
-    from mushaf_data.paths import DATA
+    from mushaf_core.paths import DATA
     return sorted(int(f.stem) for f in ((data or DATA) / "farsh_books").glob("*.yaml"))
 
 
 def stale(suras: list[int] | None = None, data: Path | None = None) -> list[int]:
     """The built sūrahs whose file is not what combine makes from today's rows and fixes: a hand edit of the built
     file, or a change to the rows, the fixes or this builder that the sūrah was not rebuilt after."""
-    from mushaf_data.paths import DATA
+    from mushaf_core.paths import DATA
     d = (data or DATA) / "farsh_books"
     return [s for s in (built(data) if suras is None else suras)
             if text(s, combine(s)[0]) != (d / f"{s:03d}.yaml").read_text(encoding="utf-8")]
@@ -1264,7 +1264,7 @@ def main():
         print(f"stale: {', '.join(map(str, bad))} (rebuild: python3 -m pipeline.farsh_books combine N)" if bad
               else "every built sūrah is as combine makes it")
         sys.exit(1 if bad else 0)
-    from mushaf_data.paths import DATA
+    from mushaf_core.paths import DATA
     sura = int(a.dir_or_sura)
     places, problems = combine(sura, parse_pages(a.wafi) if a.wafi else None, parse_pages(a.idah) if a.idah else None)
     a.wafi, a.idah = a.wafi or ALL, a.idah or ALL

@@ -12,7 +12,7 @@ Add an entry with its page in a comment; rebuild with `python3 -m pipeline.farsh
 import re
 from pathlib import Path
 
-from mushaf_data import yamlio
+from mushaf_core import yamlio
 
 # Rows "wherever it occurs" whose word the book gives in every form (checked by hand): (book, page,
 # the row's word) → the Ḥafṣ words it covers. idah 191: Yaʿqūb's يرجع in any form — opening with the

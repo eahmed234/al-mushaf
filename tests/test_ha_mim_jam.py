@@ -6,7 +6,7 @@ dropped-yāʾ places (idah 56).
 HamzahHa: Ḥamzah's عليهم، إليهم، لديهم (wafi 51), the same bare-mīm cause."""
 import unittest
 
-from mushaf_data.spine import words
+from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 
 

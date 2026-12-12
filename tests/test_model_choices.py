@@ -9,7 +9,7 @@ import unittest
 from functools import lru_cache
 from unittest import mock
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
@@ -25,8 +25,8 @@ def _tie() -> tuple:
     """(rāwī, āyah, tied key, its parent) of the first tie whose parent offers more than one value, in an āyah read alone
     where the parent's second value is read ."""
     from mushaf_model.api import tied
-    from mushaf_data.ruwat import RUWAT
-    from mushaf_data.spine import words
+    from mushaf_core.ruwat import RUWAT
+    from mushaf_core.spine import words
     m = _mushaf()
     for rawi in RUWAT:
         for s in range(1, 10):
@@ -66,7 +66,7 @@ def _refused() -> tuple:
 @lru_cache(maxsize=None)
 def _stop_forms() -> tuple:
     """(rāwī, āyah) of the first stop word with more than one form ."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     m = _mushaf()
     seen = set()
     for x in words():

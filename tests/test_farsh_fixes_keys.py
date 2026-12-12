@@ -4,7 +4,7 @@ triage). The checker reads the source with ast, keys of `**{… for …}` compre
 import ast
 import unittest
 
-from mushaf_data.paths import ROOT
+from mushaf_core.paths import ROOT
 
 TABLES = ("PINS", "FORMS", "UNPIN", "NOTES")
 

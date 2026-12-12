@@ -7,19 +7,13 @@ alternatives behind it. The web renderer (`render/page.py`, `render/pack.py`) an
 built on it.
 
 **One engine.** The engine is the uṣūl model's facade, `mushaf_model.api.Mushaf` ([usul-model.md](usul-model.md)); the
-render, the checks and the tools all use it. The old engine, `mushaf_data.api.Mushaf`, is no longer selectable and goes
-in stage 5. The model keeps its call signature; the table marks what only the old engine had:
+render, the checks and the tools all use it. It answers `read`, `prepare`, `choices`, `farsh_texts`, `stop_word`,
+`switches`, `places`, `tied`, `parse_ref`, `span` and `hafs_text`. It has no `count`, `who`, `explain` or `show`, and no
+command line. `edition="kubra"`, `options` and `farsh="budur"` raise `ValueError`: it reads the sughrā statements and
+the books' farsh only.
 
-| | model (`mushaf_model.api`) | old (`mushaf_data.api`) |
-|---|---|---|
-| `read`, `prepare`, `choices`, `farsh_texts`, `stop_word`, `switches`, `places`, `tied`, `parse_ref`, `span`, `hafs_text` | yes | yes |
-| `count`, `who`, `explain`, `show`, the command line | no | yes |
-| `edition="kubra"`, `options`, `farsh="budur"` | `ValueError` | yes |
-| the choice keys | statement ids (`data/statements/keys.yaml`) | the categories of `usul.WUJUH` |
-| the private methods `checks/` once patched (`_occs`, `_context`, `_wujuh`, …) | no | yes |
-
-The model offers a few single-valued keys the old engine did not, and hides (`api.HIDE`) the multi-valued keys the old
-engine lacked, so a page's keys were the same in both ([usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved)).
+The model offers a few single-valued keys, and hides (`api.HIDE`) multi-valued keys whose every site is one its own
+reading shows to be none ([usul-model.md §8](usul-model.md#8-how-it-is-proved)).
 
 ## Minimal example
 
@@ -31,7 +25,7 @@ for w in m.read("warsh", "2:4"):
     print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
 ```
 
-Real output, trimmed (the first call in a process loads the data and takes several seconds):
+Real output, trimmed (the first call in a process loads the data and takes a while):
 
 ```
 2:4:2 يُومِنُونَ [('ibdal_sakin', 'ibdal')]
@@ -42,8 +36,7 @@ Real output, trimmed (the first call in a process loads the data and takes sever
 2:4:12 يُوقِنُونَ [('madd_arid', 'qasr')]
 ```
 
-`(cat, wajh)` is a rule and the wajh taken. The old engine also has a command line,
-`python3 -m mushaf_data.api RAWI REF` (see [Command line](#command-line)); the model has none.
+`(cat, wajh)` is a rule and the wajh taken.
 
 ## Setup
 
@@ -65,7 +58,7 @@ A change to a statement or a relation row reaches the model at once; the validat
 `sources/kfgqpc/` (also from `tools/fetch_sources.py`) is not read by the API; `checks/api.py` and
 the tests marked `@sources` need it. `books/` is not read by the API. Python needs PyYAML.
 
-The first call in a process loads and indexes the data (several seconds); indexes are cached per process, so reuse one
+The first call in a process loads and indexes the data; indexes are cached per process, so reuse one
 `Mushaf` and one process.
 
 ### Constructor
@@ -76,18 +69,18 @@ Mushaf(edition: str = "sughra", options=(), farsh: str = "books")
 
 | Argument | Values | Meaning |
 | --- | --- | --- |
-| `edition` | `"sughra"`, `"kubra"` | Model: only `"sughra"`. Old engine: `kubra` switches on the uṣūl tables' `kubra` extras (see [glossary](glossary.md): ṭuruq); the only modelled ones are `sakt_al:idris_sakt` and `sakt_mafsul:idris_sakt` (Idrīs). Any other value raises `ValueError`. |
-| `options` | iterable of `"<table>:<id>"` | Model: none accepted. Old engine: extra wujūh named in the tables' `options` lists (`badal:aadan_ula_qasr`, `basmalah:arba_zuhr`, `hamz_waqf:rasm`, `hamzatayn_kalimatayn_muttafiq:warsh_ya`, `imala_ha_tanith:kisai_all_letters`, `rawm_ishmam:ha_damir_rawm_ishmam`); none has an `adds` entry, so none changes a reading. An unknown name raises `ValueError`. |
-| `farsh` | `"books"`, `"budur"` | where farsh comes from. `books`: `data/farsh_books` (al-Wāfī and al-Īḍāḥ) with written text from `data/farsh_text`; the only source the model reads. `budur` (old engine only): `data/farsh` (al-Budūr, sūrahs 1-7), which has no written text, so its farsh words come back with `text=None`. Anything else raises `ValueError`. |
+| `edition` | `"sughra"` | the only value; any other raises `ValueError` (the kubrā edition is not modelled) |
+| `options` | `()` | none is accepted; a non-empty value raises `ValueError` |
+| `farsh` | `"books"` | where farsh comes from: `data/farsh_books` (al-Wāfī and al-Īḍāḥ) with written text from `data/farsh_text`; any other value raises `ValueError` |
 
-The model's `Mushaf.places` is the place statements of `data/statements/place_wujuh.yaml`. The old engine's object also exposes `edition`,
-`options`, `source`, `profiles`, `constraints`; treat them as read-only.
+`Mushaf.places` is the list of place statements of `data/statements/place_wujuh.yaml`; `edition`, `options` and
+`source` are read-only attributes.
 
 ## Identifiers
 
 ### Rāwī ids
 
-From `mushaf_data/ruwat.py` (`RUWAT`; the model has its own copy in `mushaf_model/sources.py`; in the order of the qurrāʾ; `QARI` maps each qāriʾ to his two).
+From `mushaf_core/ruwat.py` (`RUWAT`; `mushaf_model/sources.py` has a copy; in the order of the qurrāʾ; `QARI` maps each qāriʾ to his two).
 The first fourteen (`SEVEN`) are the Shāṭibiyyah's, the last six the Durrah's.
 
 | Qāriʾ (`QARI` key) | Rāwī ids |
@@ -134,7 +127,7 @@ read is an *empty* slot for him and is missing from his span. Both lists live in
 
 | Key | Values | Where it appears |
 | --- | --- | --- |
-| an uṣūl category, e.g. `badal`, `madd_arid`, `imala_zad` | that category's wujūh, e.g. `qasr`, `tawassut`, `tul` | every key a rule asks in the span, one choice for the whole span. The model's keys and their values are `data/statements/keys.yaml` and the statements; the old engine's are `mushaf_data.usul.WUJUH`. |
+| an uṣūl category, e.g. `badal`, `madd_arid`, `imala_zad` | that category's wujūh, e.g. `qasr`, `tawassut`, `tul` | every key a rule asks in the span, one choice for the whole span. The keys and their values are `data/statements/keys.yaml` and the statements. |
 | `<category>@<slot>`, e.g. `imala_zad@2:10:4` | that place's own wujūh | a place whose wujūh differ from the category's elsewhere (see [Place-fixed wujūh](#place-fixed-wujūh)) |
 | `farsh:<slot>`, e.g. `farsh:1:6:2` | the text keys of the rāwī's farsh groups at that slot | a farsh word where the rāwī has more than one reading ([khulf](glossary.md)); books source only |
 | `waqf` | waqf form labels, e.g. `tashil`, `ibdal_ya`, `hadhf` | the stop word of `khalaf_an_hamzah`, `khallad`, `hisham` when it has more than one [waqf](glossary.md) form |
@@ -163,7 +156,7 @@ One reading of the span: one `Word` per slot of `span(rawi, ref)`, in order.
 | `ref` | a reference (see above) |
 | `choice` | `{key: wajh}` (see [Choice keys](#choice-keys)); missing keys take the default |
 | `stop` | `True`: stop ([waqf](glossary.md)) on the last word; `False`: read it joined ([waṣl](glossary.md)) to the next word, which is used as context but not returned; `None`: stop when the span ends at an āyah end, which for a whole-āyah reference is always |
-| `marks` | fill `Rule.at` with the letters each rule changed (about 75% slower) |
+| `marks` | fill `Rule.at` with the letters each rule changed |
 
 `Word` fields:
 
@@ -188,8 +181,8 @@ reading), `khulf` (True: this rāwī has it with a khulf), `aspect`, `entry` (`"
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `cat` | `str` | a choice key (`data/statements/keys.yaml`), or `"farsh_feature"` (`api.FARSH_FEATURE`) |
-| `table` | `str` | the table of the key in `data/statements/keys.yaml` that gives it (`"farsh_text"` for a farsh feature) |
-| `case` | `str` | the table's case description |
+| `table` | `str` | the table of the key (`table` in `data/statements/keys.yaml`; `"farsh_text"` for a farsh feature) |
+| `case` | `str` | the case's name: `data/statements/cases.yaml`, by table and the key's `case` (or `record`) number in `keys.yaml` |
 | `wujuh` | `dict` | `{wajh: [cites]}` available to this rāwī here (for a farsh feature: `{group key: [cites]}`) |
 | `chosen` | `str` | the wajh taken (for a farsh feature: the feature name, e.g. `ishmam`) |
 | `text_visible` | `bool` | False: the text cannot show it (the `*` in the CLI) |
@@ -226,9 +219,8 @@ farsh_text group's `from` list.
 
 ```
 >>> m.choices("warsh", "2:1-5")          # trimmed
-{"sakt_huruf": {"none": ["idah 188"]}, "silah_ha": {"none": ["wafi 68"]}, …,
+{"sakt_huruf": {"none": ["idah 188"]}, "silah_ha": {"none": ["wafi 68"]}, "idgham_kabir": {"izhar": ["wafi 53"]}, …,
  "badal": {"qasr": ["wafi 75"], "tawassut": ["wafi 75"], "tul": ["wafi 75"]},
- "muttasil": {"ishba": ["wafi 73"]},
  "madd_arid": {"qasr": ["wafi 79", "wafi 80"], "tawassut": [...], "ishba": [...]}}
 >>> list(m.choices("khalaf_an_hamzah", "2:14")["waqf"])
 ["tashil", "ibdal_ya", "hadhf"]
@@ -236,19 +228,7 @@ farsh_text group's `from` list.
 
 The `waqf` forms are those of the stop word in the *default* reading. Another choice that changes the
 stop word can give it other forms; `read` then raises for a label that word does not have. A `waqf` value cites the
-pages of its derivations in the model, `mushaf_data.waqf` in the old engine.
-
-### `count(rawi, ref, stop=None, limit=200_000) -> dict` (old engine only)
-
-How many readings the span's choices make.
-
-| Key | Meaning |
-| --- | --- |
-| `categories` | number of keys `choices()` returned (single-wajh ones included) |
-| `product` | product of the number of values per key |
-| `exact` | how many of those combinations taḥrīr allows (`farsh:` keys are not checked); `None` when `product > limit` |
-
-`m.count("warsh", "2:1-5")` → `{"categories": 11, "product": 9, "exact": 6}`.
+pages of its derivations.
 
 ### `switches(rawi, ref, stop=None) -> Switches`
 
@@ -263,42 +243,7 @@ default, the same result as `read(rawi, ref, choice, stop)` compared word by wor
 {"2:4:10": "وَبِٱلَآخِرَةِ"}
 ```
 
-The old engine reruns only the steps the changed keys reach (`mushaf_data/switches.py`; a choice with a `farsh:` or
-`waqf` key, or a span where the recorded walk cannot be reused, is read whole with `read`). The model has no recorded
-walk: it reads the span again under the choice and compares it with the default.
-
-### `who(slot) -> list[dict]` (old engine only)
-
-The twenty ruwāt grouped by what they read at one slot.
-
-With `farsh="books"` and a `data/farsh_text` entry for the slot, each group is
-`{text, feature, readers, khulf, base, from, note}` (plus `wanted` where set):
-
-```
->>> m.who("1:4:1")                        # trimmed
-[{"text": "مَٰلِكِ", "feature": null, "readers": ["shuba", "hafs", …], "khulf": [], "base": true, "from": [...], "note": null},
- {"text": "مَلِكِ", "feature": null, "readers": ["qalun", "warsh", …], "khulf": [], "base": false, …}]
-```
-
-Otherwise groups are built from the farsh entries' book words:
-`{reading, cite, base, aspect, readers, khulf}`, with `reading` `"as the muṣḥaf (no farsh here)"` for
-ruwāt with no farsh at the slot, and a group `{reading: "the word isn't in his reading", readers}` for
-ruwāt for whom the slot is empty. Readers in every case add up to twenty.
-
-### `explain(slot) -> dict` (old engine only)
-
-Everything stored about one word, for debugging and review:
-
-| Key | Meaning |
-| --- | --- |
-| `slot`, `hafs` | the slot and Ḥafṣ's text |
-| `spine` | `data/spine/slots.yaml` entries (empty or added) for this slot |
-| `farsh` | `{"books": [...], "budur": [...]}`: entries of both farsh tables at the slot (`place`, `words`, `where`, `class`, `options`, `file`) |
-| `rules` | `{category: {table, case, ruwat: {rawi: wujuh}}}`: each rāwī's default reading of the āyah, per rule at this slot |
-| `tahrir` | al-Budūr's statements at the slot |
-| `tahrir_rules` | `{category: [{cite, note}]}`: al-Ḍabbāʿ's rows about the categories found |
-
-`explain` reads the whole āyah for each of the twenty, so it costs twenty `read` calls.
+`switches` reads the span again under the choice and compares it with the default.
 
 ### For renderers: `prepare`, `farsh_texts`, `stop_word`
 
@@ -310,9 +255,8 @@ Everything stored about one word, for debugging and review:
 | `farsh_texts(rawi, slot) -> dict[str, list[str]]` | the rāwī's farsh readings at the slot: each text (a `farsh:<slot>` choice value) → the options it realises |
 | `stop_word(rawi, ref, stop=None) -> str \| None` | the span's stop word as the default reading reads it, before its waqf form; `None` where there is no waqf form to choose (not a rāwī of the waqf chapter, no stop, a farsh word with no text) |
 
-The old engine's `occs` are its rule occurrences. The model has none: its `occs` is a list of one `Occ` (category, word,
-next word, key, the key it is tied to) per site of a choice key, carrying the relation's ties, and `tied(occs, avail)` reads
-them. `tests/test_api.py` (`PublicFirstHalf`) checks `prepare` against `read`.
+`occs` is a list of one `Occ` (category, word, next word, key, the key it is tied to) per site of a choice key,
+carrying the relation's ties, and `tied(occs, avail)` reads them. `tests/test_api.py` (`PublicFirstHalf`) checks `prepare` against `read`.
 
 ### Module-level helpers
 
@@ -322,7 +266,6 @@ them. `tests/test_api.py` (`PublicFirstHalf`) checks `prepare` against `read`.
 | `span(rawi, ref)` | the rāwī's slots in the reference |
 | `hafs_text(slot)` | Ḥafṣ's text of a slot (added slots: their stored text) |
 | `tied(occs, avail)` | finer cases folded into their parent category (used by `render/pack.py`) |
-| `show(words)` | the CLI's text table for a `read` result (old engine only) |
 | `FARSH_FEATURE` | `"farsh_feature"`, the `Rule.cat` of a farsh feature |
 
 ## How a reading is made
@@ -353,12 +296,6 @@ In the model ([usul-model.md](usul-model.md) has the design):
    ignored. Without a stop the next word (outside the span) is context, so rules across the word boundary (naql, idghām)
    apply. Nothing joins over a sūrah's end.
 
-**The old engine** (`mushaf_data`, not selectable) got the same answers by another path: `usul.detect` finds every occurrence
-in the words (35 regex detectors on Ḥafṣ's ḍabṭ, plus the places the tables list), each gets its wujūh in this order (a
-`place_wujuh.yaml` entry (data the old engine read, no longer in the tree), a listed entry anchored at the word, the place entry's `elsewhere`, the rāwī's profile),
-`usul.apply` applies the chosen wujūh as ordered text transforms, `waqf.forms` gives the stop forms, and
-`constraints.allowed` checks the selection (a constraint binds only when the choice holds every category it names).
-
 ### Place-fixed wujūh
 
 The place statements of `data/statements/place_wujuh.yaml` (four today) fix a rāwī's wujūh at one word. Where they differ from
@@ -366,43 +303,26 @@ the category's wujūh elsewhere, the place becomes its own key `<category>@<slot
 category never reaches the place and vice versa, whatever the span's order. From `m.choices("ibn_dhakwan",
 "2:10")`: `"imala_zad@2:10:4": {"imala": ["place_wujuh"]}`. The same `@` key is used where a listed
 uṣūl entry gives a word its own wujūh, and where the second count of the ruʾūs al-āy adds a wajh to an
-imālah (Warsh, al-Dūrī ʿan Abī ʿAmr, al-Sūsī: the `count` statement; `RAS_COUNT` in the old engine).
+imālah (Warsh, al-Dūrī ʿan Abī ʿAmr, al-Sūsī: the `count` statement).
 
 ## Command line
 
-Only the old engine has one:
-
-```
-python3 -m mushaf_data.api RAWI REF [--farsh {books,budur}] [--edition EDITION] [--explain SLOT] [--json]
-```
-
-| Flag | Effect |
-|---|---|
-| `RAWI REF` | print `read(RAWI, REF)` as a table (default reading, default stop), then a line from `count` |
-| `--farsh` | farsh source (default `books`) |
-| `--edition` | `sughra` (default) or `kubra` |
-| `--json` | print `read`'s words as JSON (`dataclasses.asdict`) instead of the table |
-| `--explain SLOT` | print `explain(SLOT)` as JSON and nothing else; `RAWI` and `REF` are still required but unused |
-
-There are no flags for `choice`, `stop`, `options` or `marks`; use Python for those. The model is read from Python
-(`from mushaf_model.api import Mushaf`), or through the page views (`python3 -m render.page`, [render.md](render.md)).
+None. The model is read from Python (`from mushaf_model.api import Mushaf`), or through the page views
+(`python3 -m render.page`, [render.md](render.md)).
 
 ## Known limits
 
-- **Farsh is built for all 114 sūrahs** (`data/farsh_books/`, `data/farsh_text/`), but the batch of 18-114 is
-  not yet reviewed against the pages: [STATUS.md](../STATUS.md). `data/farsh/` (al-Budūr's, sūrahs 1-7) is the old
-  engine's `farsh="budur"` only.
-- **`farsh="budur"`** (old engine) gives no written text: every non-muṣḥaf farsh word comes back `text=None`.
-- **`options`** are accepted by the old engine but none is modelled yet, so they change nothing; the model accepts none.
-- **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode; `Word.tahrir` and
-  `explain()["tahrir_rules"]` are statements for a reader, not checks.
+- **Farsh is built for all 114 sūrahs** (`data/farsh_books/`, `data/farsh_text/`); the sūrahs from 18 on are not yet reviewed
+  against the pages: [STATUS.md](../STATUS.md).
+- **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode; `Word.tahrir` is a
+  statement for a reader, not a check.
 - **Private use.** `checks/api.py` patches `read` on an instance to read the default reading once. `render/` uses only
   the public methods.
 
 ## Adding to the API
 
-The uṣūl are not frozen (decided 2026-12-11; [extraction.md](extraction.md) section 3). A new need (a new view, a new output
-shape) goes in a module built on top of the API, as `render/page.py` and `render/pack.py` are.
+A new need (a new view, a new output shape) goes in a module built on top of the API, as `render/page.py` and
+`render/pack.py` are.
 
 See also: [glossary.md](glossary.md), [architecture.md](architecture.md), [usul-model.md](usul-model.md),
-[06-api-spike.md](06-api-spike.md) (the first-cut note; superseded by this page).
+[06-api-spike.md](06-api-spike.md) (history: the first-cut note, superseded by this page).

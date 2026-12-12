@@ -2,7 +2,7 @@
 import unittest
 
 from checks.kfgqpc import key
-from mushaf_data.spine import words
+from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 
 IMALA, MADDAH = "\u065c", "\u0653"

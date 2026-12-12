@@ -9,7 +9,7 @@
  *   there is no English one.
  * - `legend`: the key's label, then the same wajh label ("madd al-badal · tawassuṭ").
  *
- * A farsh feature (`farsh_feature`: ishmām, ikhtilās; mushaf_data/farsh_features.py) is no choice, so the catalogue
+ * A farsh feature (`farsh_feature`: ishmām, ikhtilās; mushaf_core/farsh_features.py) is no choice, so the catalogue
  * has no key for it and data/labels.yaml no label: its labels are this module's
  * `FEATURE_LABELS`, the feature's name transliterated, nothing more ("farsh · ishmām"). `missingFeatureLabels` lists
  * a name of the engine's closed set that has none (web/test/labels.test.ts reads the set from the Python file).
@@ -24,7 +24,7 @@ export interface RuleLabel {
 }
 export type RuleLabeller = (r: { cat: string; wajh: string; slot: string }) => RuleLabel | null;
 
-/** The farsh features' names (mushaf_data/farsh_features.py FARSH_FEATURES): the rule's wajh is the name. */
+/** The farsh features' names (mushaf_core/farsh_features.py FARSH_FEATURES): the rule's wajh is the name. */
 export const FEATURE_CAT = "farsh_feature";
 export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishmām", ikhtilas: "ikhtilās" };
 

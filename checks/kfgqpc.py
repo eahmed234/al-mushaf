@@ -11,7 +11,7 @@ import json
 import re
 from functools import lru_cache
 
-from mushaf_data.paths import SOURCES
+from mushaf_core.paths import SOURCES
 
 MIRROR = SOURCES / "kfgqpc/mirror"
 FILES = {"hafs": "hafs/hafsData_v18.json", "shuba": "shouba/ShoubaData08.json",

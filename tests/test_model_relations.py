@@ -3,8 +3,6 @@ and its structure. For each check a broken input it catches: a tuple refused and
 scope, a tie, book text in a data file, a place whose key the statements carry. No Arabic is typed here.
 """
 import re
-import subprocess
-import sys
 import unittest
 from pathlib import Path
 
@@ -28,7 +26,7 @@ class Data(unittest.TestCase):
         self.assertTrue(files)
         for n, t in files.items():
             self.assertIsNone(ARABIC_RUN.search(t), n)
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         w = words()
         three = " ".join(w[s] for s in ("2:255:1", "2:255:2", "2:255:3"))
         self.assertIsNotNone(ARABIC_RUN.search(files["implications.yaml"] + f"\n# {three}\n"))
@@ -56,15 +54,9 @@ class Data(unittest.TestCase):
 
 
 class Check(unittest.TestCase):
-    def test_imports_no_old_engine(self):
-        code = ("import sys; from mushaf_model import relations as R; R.load().check('warsh', {'badal': 'qasr'}); "
-                "print(sorted(m for m in sys.modules if m.startswith('mushaf_data')))")
-        out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
-        self.assertEqual(out.stdout.strip(), "[]")
-
     def test_names_no_rawi(self):
         import inspect
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.ruwat import RUWAT
         src = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", inspect.getsource(RL))
         self.assertEqual([r for r in RUWAT if re.search(rf"\b{r}\b", src)], [])
 

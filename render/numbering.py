@@ -9,7 +9,7 @@ so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt kee
     python3 -m render.numbering check     # derive from KFGQPC, compare with the data file, write build/numbering_check.md
     python3 -m render.numbering derive    # the same, and print the overrides the data file should hold
 
-Verse ends come only from data/counts.yaml (`mushaf_data.counts.ends`) and KFGQPC's files; this module decides nothing.
+Verse ends come only from data/counts.yaml (`mushaf_core.counts.ends`) and KFGQPC's files; this module decides nothing.
 
     ends(rawi)      the slots after which his numbering ends a verse
     numbers(rawi)   slot → his verse number for each of those ends
@@ -35,10 +35,10 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data import counts as C
-from mushaf_data.paths import BUILD, DATA, SOURCES
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid, words
+from mushaf_core import counts as C
+from mushaf_core.paths import BUILD, DATA, SOURCES
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import wid, words
 
 PATH = DATA / "layout" / "numbering.yaml"
 NUM = re.compile("[٠-٩۰-۹]+|[ۖ-۞]")

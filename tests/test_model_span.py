@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from unittest import mock
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from mushaf_model import records
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
@@ -90,8 +90,8 @@ def _read_on_page() -> tuple:
 class Loaders(unittest.TestCase):
     @spine
     def test_loaders_are_the_bases(self):
-        """The model's slot data and projection are the shared base's (mushaf_data.spine) own."""
-        from mushaf_data import spine as OS
+        """The model's slot data and projection are the shared base's (mushaf_core.spine) own."""
+        from mushaf_core import spine as OS
         from mushaf_model import sources, span as S
         self.assertTrue(sources.slot_data() == OS.slot_data())
         for r in sources.RUWAT:

@@ -70,7 +70,7 @@ first assignment of the constraint's other keys that allows both readings is tak
 allowed combination of its deps, read whole. That the item depends on nothing else is not derived but tested:
 `prove` draws random many-key choices on 40+ pages per rāwī and compares with the engine.
 
-Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_data/*.py, render/page.py and
+Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_core/*.py, render/page.py and
 lines.py, mushaf_model/*.py and render/validity.py, the spine, the font, and the
 code of this file that makes a pack) changed; the catalogue is remade each run.
 
@@ -545,10 +545,10 @@ def label_of(wajh: str, table: str | None, tables: dict) -> tuple[dict | None, s
 def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
     from . import numbering, validity
-    from mushaf_data import yamlio
+    from mushaf_core import yamlio
     from mushaf_model.api import Mushaf
     from mushaf_model.relations import load as relations
-    from mushaf_data.paths import DATA
+    from mushaf_core.paths import DATA
 
     as_base = relations().as_base()   # the relation's (render/validity.py; docs/history-usul-model.md, "Stage 3")
     tables = yamlio.safe_load((DATA / "labels.yaml").read_text(encoding="utf-8"))   # per table: what, wujuh
@@ -745,10 +745,10 @@ def pages_in_scope(last: int | None = None) -> list[int]:
 
 def input_hash() -> str:
     """Everything a pack is made from: data/, the engine, render's page code and this file, the spine."""
-    from mushaf_data.paths import SPINE
+    from mushaf_core.paths import SPINE
     h = hashlib.sha256()
     files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
-    files += sorted((ROOT / "mushaf_data").glob("*.py"))
+    files += sorted((ROOT / "mushaf_core").glob("*.py"))
     files += sorted((ROOT / "mushaf_model").glob("*.py")) + [ROOT / "render" / "validity.py"]
     files += [ROOT / "render" / f for f in ("page.py", "lines.py", "numbering.py", "marks.py", "ruku_marks.py")]
     files += [SPINE] if SPINE.exists() else []
@@ -1181,7 +1181,7 @@ def _pages(spec: str | None) -> list[int]:
 
 def main(argv=None):
     global OUT
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=None, help=f"the output directory (default {OUT.relative_to(ROOT)})")
     sub = ap.add_subparsers(dest="cmd", required=True)

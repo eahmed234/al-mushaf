@@ -4,7 +4,7 @@ pack of the twenty ruwāt: python3 -m render.madd_place."""
 import unittest
 from collections import Counter
 
-from mushaf_data.spine import words
+from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 from render import madd_place as M
 

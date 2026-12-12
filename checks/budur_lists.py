@@ -22,8 +22,8 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
-from mushaf_data.paths import SPINE
-from mushaf_data.spine import words
+from mushaf_core.paths import SPINE
+from mushaf_core.spine import words
 from mushaf_model.text import skel
 from tools import book
 

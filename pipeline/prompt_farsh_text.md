@@ -83,7 +83,7 @@ One JSON file per case, `{"key": "k001", "groups": [...]}`, each group:
 | `note` | why, where it isn't obvious (a condition not met, "على أصله"); else `""` |
 | `wanted` | only where the text is not yet the whole reading: what is missing and why; else leave it out |
 
-`feature` (mushaf_data/farsh_features.py): `name` is one of
+`feature` (mushaf_core/farsh_features.py): `name` is one of
 - `ishmam`: a letter or vowel mixed with another; `of` is what is mixed (the letter ص, or the vowel
   mark ِ), `into` what it is mixed with (ز, or ُ), as the quote says ("إشمام الصاد صوت الزاي",
   "إشمام كسر الحرف الأول ضما");

@@ -1,4 +1,4 @@
-/** The reader's navigation data: the twenty ruwāt the picker lists (src/ruwat.ts, from mushaf_data/ruwat.py and
+/** The reader's navigation data: the twenty ruwāt the picker lists (src/ruwat.ts, from mushaf_core/ruwat.py and
  *  data/readers.yaml), the page each āyah starts on (src/nav.ts, from the page views) and the sūrah search. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { ayahIndexProblems, ayahPage, ayahStarts, foldArabic, foldLatin, latinMa
 import type { PageView } from "../src/layout.ts";
 import { REPO, VIEWS } from "../scripts/node.ts";
 
-const RUWAT_PY = readFileSync(join(REPO, "mushaf_data/ruwat.py"), "utf8");
+const RUWAT_PY = readFileSync(join(REPO, "mushaf_core/ruwat.py"), "utf8");
 const READERS = readFileSync(join(REPO, "data/readers.yaml"), "utf8");
 
 test("ruwāt: the twenty once each, in ruwat.py's order, paired, the seven before the three, full Arabic names", () => {
@@ -50,7 +50,7 @@ test("ruwāt: a broken ruwat.py or readers.yaml is refused", () => {
 });
 
 test("count names come from counts.py", () => {
-  const n = parseCountNames(readFileSync(join(REPO, "mushaf_data/counts.py"), "utf8"));
+  const n = parseCountNames(readFileSync(join(REPO, "mushaf_core/counts.py"), "utf8"));
   assert.ok(n.kufi && n.madani2 && n.madani1 && n.makki);
 });
 

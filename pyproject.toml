@@ -16,7 +16,7 @@ version = "0.1.0"
 description = "A muṣḥaf for the twenty riwāyāt: data, engine and renderer"
 requires-python = ">=3.12"
 dependencies = [
-    "PyYAML>=6.0",          # data/ (mushaf_data/yamlio.py)
+    "PyYAML>=6.0",          # data/ (mushaf_core/yamlio.py)
 ]
 
 [project.optional-dependencies]

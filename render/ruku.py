@@ -27,8 +27,8 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.paths import DATA, ROOT, SOURCES
-from mushaf_data.spine import items, wid
+from mushaf_core.paths import DATA, ROOT, SOURCES
+from mushaf_core.spine import items, wid
 
 OUT = DATA / "layout" / "ruku_indopak13.json"
 PDF = SOURCES / "indopak13" / "complete_quran_13line.pdf"

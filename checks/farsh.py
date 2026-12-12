@@ -3,13 +3,13 @@
     python3 -m checks.farsh [--surah 2] [--upto AYAH] [--show N]
 
 For each of KFGQPC's riwāyāt other than Ḥafṣ, its words are aligned with the spine (as in
-checks.kfgqpc) and each is compared with the Ḥafṣ word (mushaf_data.diff): a difference the uṣūl
+checks.kfgqpc) and each is compared with the Ḥafṣ word (mushaf_core.diff): a difference the uṣūl
 kinds don't explain is a farsh difference. The table says a rāwī may differ from Ḥafṣ at a place
 when one of his options there doesn't include Ḥafṣ. The two should agree:
 
   both          KFGQPC differs, and the table has the rāwī in a non-Ḥafṣ option
   kfgqpc only   KFGQPC differs, the table doesn't say so (farsh missed, or an uṣūl difference
-                mushaf_data.diff doesn't recognise)
+                mushaf_core.diff doesn't recognise)
   table only    the table says he differs, KFGQPC's text doesn't (a difference the text can't
                 show, like ishmām, or KFGQPC's wajh is the Ḥafṣ one)
 """
@@ -19,12 +19,12 @@ import argparse
 import difflib
 from collections import defaultdict
 
-from mushaf_data import yamlio
+from mushaf_core import yamlio
 
-from mushaf_data.diff import classify
-from mushaf_data.paths import DATA
-from mushaf_data.spine import words
-from mushaf_data.text import normalize
+from mushaf_core.diff import classify
+from mushaf_core.paths import DATA
+from mushaf_core.spine import words
+from mushaf_core.text import normalize
 
 from .kfgqpc import FILES, kwords, skel
 
@@ -71,7 +71,7 @@ def fold_idgham(w: str) -> str:
 
 
 def differs(a: str, b: str, final: bool = False) -> bool:
-    """A farsh difference: one mushaf_data.diff can't explain, even with idghām folded. With
+    """A farsh difference: one mushaf_core.diff can't explain, even with idghām folded. With
     `final` (KFGQPC prints waṣl, so a word inside an ayah keeps its last vowel), a different last
     vowel counts too: yāʾ al-iḍāfah, jazm against rafʿ."""
     k1, r1 = classify(a, b)
@@ -135,13 +135,13 @@ ALIGNED: dict[tuple[str, str], str] = {}  # (rāwī, word id) → KFGQPC's word,
 
 def kfgqpc_farsh(rawi: str, ids: list[str], listed: set[str] = frozenset(), surah: int | None = None) -> set[str]:
     """Word ids where the rāwī's KFGQPC text differs from Ḥafṣ by farsh. At a word where the farsh
-    table has this rāwī differ (`listed`), any difference mushaf_data.diff sees counts: a farsh word's change can look
+    table has this rāwī differ (`listed`), any difference mushaf_core.diff sees counts: a farsh word's change can look
     like hamz, madd or a last vowel (ٱلنَّبِيٓـِٕۧنَ, بَارِئۡكُمۡ, إِنِّيَ)."""
     h = words()
     if surah is None:
         kw = kwords(rawi)
     else:  # one sūrah, the rāwī's projection of the spine (an added slot has no Ḥafṣ word: left out)
-        from mushaf_data.spine import projection
+        from mushaf_core.spine import projection
 
         from .spine import kwords as kw_surah
         kw = kw_surah(rawi)[surah]
@@ -191,7 +191,7 @@ def futuh_farsh(surah: int) -> dict[str, set[str]]:
 
 # Disagreements read word by word (2026-11-27) and found not to be farsh disagreements:
 # (word id, kfgqpc_only | table_only) → why. The report lists them apart; a new one is unexplained.
-USUL = "an uṣūl difference mushaf_data.diff doesn't recognise"
+USUL = "an uṣūl difference mushaf_core.diff doesn't recognise"
 KNOWN = {
     **{(w, "kfgqpc_only"): f"{USUL}: hamzatayn" for w in ("2:6:6", "2:140:14", "2:31:12")},
     **{(w, "kfgqpc_only"): f"{USUL}: Warsh's naql shows as a kasrah on the wāw (خلوِا إلى، تولوِا إلا)" for w in ("2:14:8", "2:246:48")},
@@ -254,7 +254,7 @@ def check(surah: int = 2, upto: int | None = None, source: str = "kfgqpc") -> di
     tab = table(surah)
     res = {"both": [], "kfgqpc_only": [], "table_only": []}
     fu = futuh_farsh(surah) if source == "futuh" else None
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     for rawi in (RUWAT if fu is not None else FILES):
         if rawi == "hafs":
             continue
@@ -292,7 +292,7 @@ def check(surah: int = 2, upto: int | None = None, source: str = "kfgqpc") -> di
 
 def report(surah: int, r: dict, who: str) -> None:
     """Markdown list of the disagreements: per word, which ruwāt, and (for KFGQPC) their text."""
-    from mushaf_data.paths import BUILD
+    from mushaf_core.paths import BUILD
 
     h = words()
     lines = [f"# Farsh of surah {surah} against {who}", "",

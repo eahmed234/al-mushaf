@@ -186,7 +186,7 @@ class Packs(unittest.TestCase):
                         self.assertEqual(k["table"], "hamz_waqf")
                         for w in k["wujuh"]:
                             self.assertTrue(w["cites"], w)
-                            self.assertNotIn("mushaf_data", " ".join(w["cites"]))
+                            self.assertNotIn("mushaf_core", " ".join(w["cites"]))
 
     def test_pack_form_round_trips(self):
         for (r, p), (pack, _) in self.built.items():

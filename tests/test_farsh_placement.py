@@ -245,8 +245,8 @@ class FollowUps(unittest.TestCase):
         self.assertEqual(listed_places(p, 9), ["9:70:12", "9:114:4", "9:114:20"])
 
     def test_the_data_follows(self):
-        from mushaf_data import yamlio
-        from mushaf_data.paths import DATA
+        from mushaf_core import yamlio
+        from mushaf_core.paths import DATA
         t9 = yamlio.safe_load((DATA / "farsh_text" / "009.yaml").read_text(encoding="utf-8"))
         self.assertNotIn("9:70:12", t9)  # all twenty read the yāʾ form there
         self.assertTrue(any("hisham" in g["readers"] and g["text"] != t9["9:114:4"]["hafs"] for g in t9["9:114:4"]["groups"]))

@@ -1,8 +1,8 @@
 /** The twenty ruwāt as the rāwī picker shows them, built by scripts/assets.mjs into site.json from the repo's own data:
- *  the order, the pairing under each qāriʾ and the Shāṭibiyyah / Durrah split from mushaf_data/ruwat.py (`RUWAT`,
+ *  the order, the pairing under each qāriʾ and the Shāṭibiyyah / Durrah split from mushaf_core/ruwat.py (`RUWAT`,
  *  `QARI`, `SEVEN`), the Arabic name from data/readers.yaml (`ruwat:`: the first name there that means that rāwī
  *  alone, so the two al-Dūrīs and Khalaf ʿan Ḥamzah get their full forms), the count names from
- *  mushaf_data/counts.py `NAMES`. Only the Latin transliterations are written here. Both files are read as text: the
+ *  mushaf_core/counts.py `NAMES`. Only the Latin transliterations are written here. Both files are read as text: the
  *  parse is narrow on purpose and fails loudly (`ruwatProblems`) rather than guess. */
 
 export interface RawiEntry {
@@ -21,7 +21,7 @@ export interface RawiEntry {
   group: "seven" | "three";
 }
 
-/** The qurrāʾ's names transliterated from mushaf_data/ruwat.py QARI's keys; `gen` is the form after ʿan. */
+/** The qurrāʾ's names transliterated from mushaf_core/ruwat.py QARI's keys; `gen` is the form after ʿan. */
 export const QARI_LATIN: Record<string, { en: string; gen: string }> = {
   nafi: { en: "Nāfiʿ", gen: "Nāfiʿ" }, ibn_kathir: { en: "Ibn Kathīr", gen: "Ibn Kathīr" },
   abu_amr: { en: "Abū ʿAmr", gen: "Abī ʿAmr" }, ibn_amir: { en: "Ibn ʿĀmir", gen: "Ibn ʿĀmir" },
@@ -44,7 +44,7 @@ export const SAY_QARI = new Set(["duri_abuamr", "duri_kisai", "khalaf_an_hamzah"
 
 const quoted = (s: string) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 
-/** RUWAT, SEVEN's length and QARI from the text of mushaf_data/ruwat.py. */
+/** RUWAT, SEVEN's length and QARI from the text of mushaf_core/ruwat.py. */
 export function parseRuwatPy(text: string): { ruwat: string[]; seven: number; qari: [string, string[]][] } {
   const list = /^RUWAT\s*=\s*\[([^\]]*)\]/m.exec(text);
   const seven = /^SEVEN\s*=\s*RUWAT\[:(\d+)\]/m.exec(text);
@@ -68,7 +68,7 @@ export function parseReadersRuwat(text: string): [string, string[]][] {
   return out;
 }
 
-/** mushaf_data/counts.py NAMES: count id → its name ("madani2" → "al-Madanī al-akhīr"). */
+/** mushaf_core/counts.py NAMES: count id → its name ("madani2" → "al-Madanī al-akhīr"). */
 export function parseCountNames(text: string): Record<string, string> {
   const dict = /^NAMES\s*=\s*\{([\s\S]*?)\}/m.exec(text);
   if (!dict) throw new Error("counts.py: NAMES not found");

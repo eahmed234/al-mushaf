@@ -3,8 +3,8 @@ import csv
 import json
 import unittest
 
-from mushaf_data import spine
-from mushaf_data.paths import ROOT, SOURCES
+from mushaf_core import spine
+from mushaf_core.paths import ROOT, SOURCES
 from tools import build_spine, fetch_sources
 
 from . import needs

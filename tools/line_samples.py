@@ -55,14 +55,14 @@ def kind_of(page: int) -> str:
 # --- KFGQPC's lines -------------------------------------------------------------------------------
 
 def _hafs_data():
-    from mushaf_data.paths import SOURCES
+    from mushaf_core.paths import SOURCES
     return json.loads((SOURCES / "kfgqpc/mirror/hafs/hafsData_v18.json").read_text(encoding="utf-8"))
 
 
 def kfgqpc_lines(page: int, data=None) -> dict:
     """{'text': {line: [word ids]}, 'header': [line, ...], 'basmalah': [line, ...]} on KFGQPC's page."""
     from render.layout import pdf_rows, _letters
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     data = data or _hafs_data()
     ayahs = [x for x in data if int(x["page"]) == page]
     text = words()

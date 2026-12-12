@@ -11,8 +11,8 @@ from unittest import mock
 
 import yaml
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA, ROOT
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA, ROOT
 from pipeline import farsh_edits as FE
 
 from . import needs
@@ -163,7 +163,7 @@ class Books(unittest.TestCase):
         self.assertIn("test", at[0]["_edit"])
         rest = next(e for e in got if e["place"] == self.multi["place"][:-1])
         self.assertEqual(rest["options"], self.multi["options"])
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         pos = {w: i for i, w in enumerate(words())}
         self.assertEqual([pos[e["place"][0]] for e in got], sorted(pos[e["place"][0]] for e in got))
         from pipeline.farsh_books import text

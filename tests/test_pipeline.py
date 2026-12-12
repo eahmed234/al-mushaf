@@ -3,10 +3,10 @@ import json
 import unittest
 from pathlib import Path
 
-from mushaf_data import yamlio
+from mushaf_core import yamlio
 
-from mushaf_data.paths import DATA
-from mushaf_data.ruwat import RUWAT
+from mushaf_core.paths import DATA
+from mushaf_core.ruwat import RUWAT
 
 from . import needs
 
@@ -414,7 +414,7 @@ class FarshTextFeatures(unittest.TestCase):
     def test_ishmam_of_every_sakin_sad_before_a_dal(self):
         """wafi 247: Ḥamzah's and al-Kisāʾī's ishmām of "كل صاد … ساكنة ووقعت قبل دال", not only the ومن أصدق the row quotes;
         a moving ṣād (صَدَقَةٗ) or one before another letter (فَٱصۡفَحۡ) is not it."""
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         from pipeline.farsh_books import anchor
         r = {"book": "wafi", "page": 247, "sura": 4, "ayah": None, "word": "أصدق", "words": "ومن أصدق", "where": "all"}
         self.assertEqual(anchor(r, 6), ["6:46:23", "6:157:28", "6:157:35"])

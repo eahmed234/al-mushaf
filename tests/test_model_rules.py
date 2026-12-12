@@ -7,7 +7,7 @@ import unittest
 from functools import lru_cache
 from unittest import mock
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from mushaf_model import base as B
 from mushaf_model import records
 from mushaf_model.rules import RULES, Passage, madd_letter, run
@@ -22,7 +22,7 @@ def _mushaf():
 
 
 def _words():
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words()
 
 
@@ -124,7 +124,7 @@ class Rules(unittest.TestCase):
         """A rule's code holds no rāwī id and no slot (the design's rule; checked on the source)."""
         import inspect
         import re
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.ruwat import RUWAT
         from mushaf_model import rules
         src = inspect.getsource(rules)
         for r in RUWAT:

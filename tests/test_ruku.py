@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from render import ruku as R
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")

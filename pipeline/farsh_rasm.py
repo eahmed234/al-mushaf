@@ -114,8 +114,8 @@ def problems(slot: str, hafs: str, text: str) -> list[str]:
 def scan(per: dict | None = None) -> list[str]:
     """Every group of data/farsh_text (or `per`: sūrah → slot → entry) that changes the rasm outside RASM and OPEN."""
     if per is None:
-        from mushaf_data import yamlio
-        from mushaf_data.paths import DATA
+        from mushaf_core import yamlio
+        from mushaf_core.paths import DATA
         per = {int(f.stem): yamlio.safe_load(f.read_text(encoding="utf-8")) or {}
                for f in sorted((DATA / "farsh_text").glob("*.yaml"))}
     return [p for _, d in sorted(per.items()) for s, e in d.items() for g in e["groups"]

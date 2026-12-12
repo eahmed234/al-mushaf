@@ -15,7 +15,7 @@ class CheckCache(unittest.TestCase):
 
     def _rows(self):
         from checks import api as A
-        from mushaf_data import cache
+        from mushaf_core import cache
         from mushaf_model.api import Mushaf as New
 
         class Patched(New):

@@ -68,5 +68,5 @@ def _lexicon() -> dict:
 
 
 def lexicon(name: str) -> dict:
-    """One word list of data/statements/lexicon.yaml (its `from`, `cite` and its words or pattern); KeyError if absent."""
+    """One word list of data/statements/lexicon.yaml (its `cite` and its words or pattern); KeyError if absent."""
     return _lexicon()[name]

@@ -36,7 +36,7 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 | --- | --- | --- |
 | `data/` | The facts: what each rāwī reads (statements), which wujūh go together (relations), farsh places and their text, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
 | `mushaf_model/` | The engine (since 2026-12-10): the uṣūl model, and `api.py`, its facade (`Mushaf`). [usul-model.md](usul-model.md) | yes |
-| `mushaf_data/` | What is left of the old engine (retired, tag `old-engine-final`): the shared base the model, the build and the render still take (spine, paths, cache, ruwāt, YAML, text, counts, farsh features). [api.md](api.md) | yes |
+| `mushaf_core/` | The shared base the model, the build and the render take: the spine, paths, cache, ruwāt, YAML, text, verse counts, farsh features. It holds no rule | yes |
 | `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`layout.py`, off the live path, recovers KFGQPC's line breaks for `tools/line_samples.py`; the old renderer's reference outputs are in `tests/fixtures/old_renderer/`) |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
@@ -68,7 +68,7 @@ marks and options; the checks compare the text with KFGQPC's.
 `data/statements/` and `data/relations/` are edited by hand, each value with its page; `python3 -m mushaf_model.validate`
 checks them ([data.md](data.md#statements)).
 
-**The old engine** (`mushaf_data/`, retired; its code and tables are under the tag `old-engine-final`) took another path to the same
+**The old engine** (replaced on 2026-12-10, deleted since; it is under the git tag `old-engine-final`) took another path to the same
 answers: it detected where each rule applies on Ḥafṣ's ḍabṭ, looked up the rāwī's wujūh in its uṣūl tables and applied them to the text.
 
 ## Two rules that shape everything

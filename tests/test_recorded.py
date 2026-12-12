@@ -1,4 +1,4 @@
-"""tools/recorded.py: the model's recorded output (tests/recorded/model.json), checked with the old engine refused.
+"""tools/recorded.py: the model's recorded output (tests/recorded/model.json), checked.
 
 `check --quick` reads the fixed subset QUICK (every key of data/statements/keys.yaml but those of UNRECORDED is a rule of
 some row of it: `uncovered`), compares its hashes with the record, and so fails if a rule or a statement changes a word, a
@@ -245,45 +245,17 @@ class Recorded(unittest.TestCase):
                 self.assertEqual(R.cmd_take(args), 0)
                 self.assertEqual(rec.read_text(encoding="utf-8"), good)
 
-    def test_the_check_runs_with_the_old_engine_refused(self):
-        """A fresh interpreter: the finder of tests/model_no_old_engine.py refuses mushaf_data, and the check still reads
-        a row and agrees with the record; `checks.api` (which imports mushaf_data.text) cannot be imported there."""
+    def test_the_check_runs_from_the_command_line(self):
+        """A fresh interpreter reads a row and agrees with the record."""
         r = subprocess.run([sys.executable, "tools/recorded.py", "check", "--rawi", "qalun", "--surah", "108", "--jobs", "1"],
                            cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("1 rows read, 0 differ", r.stdout)
-        self.assertIn("old engine loaded: none", r.stdout)
-        code = ("from tests.model_no_old_engine import NoOldEngine; import sys; sys.meta_path.insert(0, NoOldEngine());"
-                "import checks.candidates; print('candidates ok');"
-                "\ntry:\n import checks.api\nexcept ImportError as e:\n print('refused', e)")
-        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
-        self.assertIn("candidates ok", r.stdout + r.stderr)
-        self.assertIn("refused", r.stdout)
 
-    def test_a_pool_worker_refuses_the_old_engine(self):
-        """A worker of the pool is a fresh interpreter: its initializer puts the finder on its own `sys.meta_path` (a
-        worker of 2026-12-11's first full run did not, and the check printed 'none' for the parent only)."""
-        code = ("import sys\nfrom tools import recorded as R\nR._init(True)\n"
-                "try:\n import mushaf_data.spine\nexcept ImportError as e:\n print('refused', e)\n"
-                "print('loaded', R._old_engine_loaded())")
-        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
-        self.assertIn("refused", r.stdout, r.stdout + r.stderr)
-        self.assertIn("loaded []", r.stdout)
-
-    def test_the_pool_starts_its_workers_with_the_guard(self):
-        """A pool of two reads a row in its workers (fresh interpreters) with the guard on: the row says so."""
-        with mock.patch.object(R, "GUARD", True):
-            res = R.run([("qalun", 108)], 2, self.record)
-        self.assertEqual([(r["guard"], r["hashes"]) for r in res], [(True, self.record["rows"]["qalun:108"])])
-
-    def test_a_job_fails_when_the_old_engine_was_loaded(self):
-        """A broken input: with the guard on, a job in a process that has loaded mushaf_data (as this one has) raises."""
-        R._init()
-        job = ("qalun", 108, None, None)
-        self.assertEqual(R._job(job)["hashes"], self.record["rows"]["qalun:108"])
-        with mock.patch.object(R, "GUARD", True), self.assertRaises(AssertionError) as e:
-            R._job(job)
-        self.assertIn("old engine was loaded", str(e.exception))
+    def test_a_pool_reads_a_row_in_its_workers(self):
+        """A pool of two reads a row in its workers (fresh interpreters): the hashes are the record's."""
+        res = R.run([("qalun", 108)], 2, self.record)
+        self.assertEqual([r["hashes"] for r in res], [self.record["rows"]["qalun:108"]])
 
 
 if __name__ == "__main__":

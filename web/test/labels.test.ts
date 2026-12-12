@@ -69,10 +69,10 @@ test("the labeller: a place key before its category, the wajh label cut at its f
 });
 
 test("every farsh feature of the engine's closed set has a label", () => {
-  // mushaf_data/farsh_features.py: FARSH_FEATURES = {"name": (...), ...}
-  const py = readFileSync(join(REPO, "mushaf_data/farsh_features.py"), "utf8");
+  // mushaf_core/farsh_features.py: FARSH_FEATURES = {"name": (...), ...}
+  const py = readFileSync(join(REPO, "mushaf_core/farsh_features.py"), "utf8");
   const block = /^FARSH_FEATURES = \{([\s\S]*?)^\}/m.exec(py);
-  assert.ok(block, "FARSH_FEATURES not found in mushaf_data/farsh_features.py");
+  assert.ok(block, "FARSH_FEATURES not found in mushaf_core/farsh_features.py");
   const names = [...block[1].matchAll(/^\s*"([a-z_]+)":/gm)].map((m) => m[1]);
   assert.ok(names.includes("ishmam") && names.includes("ikhtilas"), `parsed ${names}`);
   assert.deepEqual(missingFeatureLabels(names), []);

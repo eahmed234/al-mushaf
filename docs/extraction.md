@@ -18,7 +18,7 @@ Two rules hold everywhere in this document:
                                               │   tools/book.py: print a page, search, render a PDF page
                                               ▼
                         page packs: pipeline/work/<slug>/pNNN.txt       (gitignored; rebuilt, never committed)
-                                              │   model readers (Sonnet subagents), one prompt per job
+                                              │   model readers, one prompt per job
                                               ▼
                         rows: pipeline/out/<job>/<slug>/pNNN.json        (private repo al-mushaf-extractions)
                                               │   validate (quote on the page, known ruwāt, fields)
@@ -33,7 +33,7 @@ Two lines of work ran on this flow:
 
 | Line | Prompt | Rows | Builders | Output | State |
 | --- | --- | --- | --- | --- | --- |
-| Uṣūl tables | `prompt_rules.md` (a second, unifying prompt and its scripts were retired on 2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | built once from the rows (2026-11-26); the tables are gone; their statements, `data/statements/`, are edited by hand, citing the page | `data/statements/` | section 3 |
+| Uṣūl statements | the readers' prompts were retired (2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | none: `data/statements/` is edited by hand, citing the page | `data/statements/` | section 3 |
 | Farsh | `prompt_farsh.md` (readers), `prompt_farsh_text.md` (writers), `prompt_budur.md` (al-Budūr verdicts) | `pipeline/out/farsh/{wafi,idah}/`, `pipeline/out/farsh_text/`, `pipeline/out/budur_verdicts/` | `farsh_books`, `farsh_text`, `farsh_ops` | `data/farsh_books/`, `data/farsh_text/` | the import is finished (all 114 sūrahs); corrections by hand (section 2) |
 | Smaller lines | see below | | | | mostly done |
 
@@ -41,14 +41,14 @@ The smaller lines:
 
 | Line | Prompt | Rows | Builder | Output | State |
 | --- | --- | --- | --- | --- | --- |
-| Verse counts | `prompt_counts.md` | `pipeline/out/counts/*.json` | `python3 -m pipeline.counts check FILE` / `build` | `data/counts.yaml` | done; output frozen |
+| Verse counts | `prompt_counts.md` | `pipeline/out/counts/*.json` | `python3 -m pipeline.counts check FILE` / `build` | `data/counts.yaml` | done |
 | Rukūʿ marks (13-line scan) | `prompt_ruku13.md` (vision reader) | `pipeline/out/ruku13/pNNN.json` | `pipeline.ruku13_prep` (page images), `python3 -m render.ruku build` | `data/layout/ruku_indopak13.json` | done |
 
 ### Prompts
 
 | File | Job |
 | --- | --- |
-| `pipeline/prompt.md` (+ `schema.json`) | one page of al-Budūr → rows (the pilot's extraction prompt, frozen; its builders `pack`, `validate`, `gold`, `score` were retired) |
+| `pipeline/prompt.md` (+ `schema.json`) | one page of al-Budūr → rows (the pilot's extraction prompt, kept as it was; its builders `pack`, `validate`, `gold`, `score` were retired) |
 | `pipeline/prompt_farsh.md` | one page of a farsh chapter of al-Wāfī or al-Īḍāḥ → farsh rows |
 | `pipeline/prompt_farsh_text.md` | a writer batch (`pipeline/work/farsh_text/batch_NN.md`) → the option text of each farsh case |
 | `pipeline/prompt_budur.md` | a lookup packet (`pipeline/work/budur/<label>.md`) → al-Budūr's verdict per place |
@@ -108,21 +108,21 @@ alone (`checks.budur_lookup`: a packet of the places to look up, `pipeline/promp
 
 - **Ḥafṣ's four sakt places are farsh, not uṣūl** (wafi 310, the first verses of al-Kahf's farsh; budur 190): 18:1, 36:52,
   75:27, 83:14. Each is a farsh row whose other readers, the nineteen besides Ḥafṣ, read without the sakt. The rows come
-  from the readers at each sūrah's batch (al-Kahf's at batch 18); no uṣūl rule and no engine change.
-- **No basmalah wujūh for now.** Each sūrah is written as ended on, the next as begun on its own; no engine thaw for it.
+  from the readers when the sūrah was imported; no uṣūl rule and no engine change.
+- **No basmalah wujūh for now.** Each sūrah is written as ended on, the next as begun on its own; no engine change for it.
   The basmalah table's two listed entries with no places stay as they are.
 
 ### Correcting the farsh by hand: `data/farsh_edits` (decided 2026-12-06)
 
-From sūrah 18 on, the models drafted a sūrah's farsh and a person reviews it against the page. A correction,
-a person's or an agent's, goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
+From sūrah 18 on, the models drafted a sūrah's farsh and a person reviews it against the page. A correction
+goes in `data/farsh_edits/SSS.yaml`, which both builds apply last, so it survives every rebuild
 (the built files stay generated). The format is in [data.md](data.md#farsh_editssssyaml).
 
 The farsh editor writes the file for you: `.venv/bin/python tools/editor.py` opens a page with each place of a sūrah,
 its statements and texts, KFGQPC's word, and the cited book page. It checks an edit as it is typed (the file's rules,
 and the writers' checks on its texts) and warns on a text that lost its marks, which the writers' check would read as
 sākin. **Apply** rebuilds the sūrah, **Check** runs `tools/check.py`; a place whose edit was taken out shows as not
-built until Apply. An agent edits the same file, so either can pick up where the other left off.
+built until Apply. The file can also be edited by hand: the editor and the hand edits share it.
 
 ```bash
 .venv/bin/python tools/editor.py              # the editor (http://127.0.0.1:8765)
@@ -132,7 +132,7 @@ python3 tools/check.py                        # the edit's problems, and what it
 ```
 
 A wrong text: an edit of kind 1. A reader in the wrong statement, a missed khulf, a wrong cite: kind 2 with the place's
-statements (with texts, or without them for a writer at the next batch). A place the rows invented: kind 3. When the
+statements (with texts, or without them for a writer to fill in). A place the rows invented: kind 3. When the
 row itself is wrong and a later sūrah repeats it (a "wherever it occurs" row), fix the row too: an edit covers only
 the slots it names.
 
@@ -155,7 +155,7 @@ python3 -m checks.budur_lookup --surah 16 17 --packet | --sort       # al-Budūr
 
 ## 3. Changing the uṣūl
 
-The uṣūl are not frozen (decided 2026-12-11). What shows a change is `tools/recorded.py` (the model's own recorded output:
+A change to the uṣūl is an edit of a data file like any other. What shows it is `tools/recorded.py` (the model's own recorded output:
 which rāwī and sūrah moved), `checks.api` against KFGQPC, and the pages ([usul-model.md](usul-model.md) §8).
 
 1. A fix is an edit of a statement in `data/statements/` (or a row of `data/relations/`), citing the page; a listed
@@ -173,7 +173,7 @@ which rāwī and sūrah moved), `checks.api` against KFGQPC, and the pages ([usu
    3 min, the whole run about 20 (the module's own estimate). It writes `build/golden/<label>/`.
 5. `checks.api` and `checks.usul_debt` cache results in `build/cache/` keyed by one hash of every input file
    (`data/`, `sources/`, `books/`, and the code). Any change recomputes everything; `--no-cache` forces it;
-   `python3 -m mushaf_data.cache clear` empties it.
+   `python3 -m mushaf_core.cache clear` empties it.
 
 ## 4. Modules
 
@@ -212,7 +212,9 @@ current work).
 | `build_spine.py` | the Ḥafṣ spine `sources/spine/hafs.jsonl` from KFGQPC's official text | live (setup) |
 | `test.py` | the test runner (checks.md §1) | live |
 | `golden.py` | golden snapshot of engine output and check output; `take`, `compare` | live (engine refactors) |
-| `check.py` | any edit to the farsh or the uṣūl, by hand or by an agent: its files checked, every rāwī's reading at the base and now with KFGQPC's and al-Futūḥ's verdicts ([checks.md §4](checks.md)) | live |
+| `check.py` | an edit to the farsh or the statements: its files checked, every rāwī's reading at the base and now with KFGQPC's and al-Futūḥ's verdicts ([checks.md §4](checks.md)) | live |
+| `recorded.py` | the model's own output as hashes: `check [--quick]`, `take`; shows which rāwī and sūrah moved ([checks.md](checks.md)) | live |
+| `editor.py` | the farsh editor, `.venv/bin/python tools/editor.py` | live |
 
 ## 5. Sources and their roles
 

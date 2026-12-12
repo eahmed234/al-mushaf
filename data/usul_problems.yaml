@@ -86,7 +86,7 @@
   slots: []
   ruwat: [all]
   engine: >-
-    data/usul/ya_idafa.yaml's listed entries still store 213 places whose Ḥafṣ word does not end in a yāʾ (the quoted neighbour words:
+    the old ya_idafa table's listed entries still store 213 places whose Ḥafṣ word does not end in a yāʾ (the quoted neighbour words:
     خلقنا for «خلقني», أنظر for «أرني أنظر» …); the engine ignores them (a yāʾ al-iḍāfah place must end in a yāʾ), so no reading changes.
   page: >-
     The entries' own pages (wafi 185-192, idah 161-169) name the yāʾ word; the neighbour is context.
@@ -105,8 +105,8 @@
           '52:20:1', '55:54:1', '55:76:1', '56:16:1', '56:72:6', '76:13:1']
   ruwat: [ibn_wardan, ibn_jammaz]
   engine: >-
-    The engine detects Abū Jaʿfar's ḥadhf only for a maḍmūmah hamzah after a kasrah (مُسۡتَهۡزِءُونَ, mushaf_data/usul.py, idah 110);
-    data/usul/hadhf_damm.yaml's other listed entries are placed but never applied, so at these 17 places Ibn Wardān and Ibn Jammāz
+    The engine detects Abū Jaʿfar's ḥadhf only for a maḍmūmah hamzah after a kasrah (مُسۡتَهۡزِءُونَ, the old engine, idah 110);
+    the old hadhf_damm table's other listed entries are placed but never applied, so at these 17 places Ibn Wardān and Ibn Jammāz
     keep the hamzah: مُتَّكَـٔٗا 12:31:8, خَٰطِـِٔينَ 12:29:10, 12:91:9, 12:97:8, مُتَّكِـِٔينَ, ٱلۡمُسۡتَهۡزِءِينَ 15:95, يَطَـُٔونَ 9:120:32
     (a frozen sūrah), تَطَـُٔوهَا …
   page: >-
@@ -140,7 +140,7 @@
   slots: ['29:41:9', '29:41:16']
   ruwat: [ruways, rawh]
   engine: >-
-    data/usul/hamzatayn.yaml has a case «repeated istifhām» (as_hafs, no transform for any rāwī) and three Durrah listed entries (idah
+    the old hamzatayn table has a case «repeated istifhām» (as_hafs, no transform for any rāwī) and three Durrah listed entries (idah
     92-94): «العنكبوت» is anchored on the word ٱلۡعَنكَبُوتِ 29:41:9 and 29:41:16 (the sūrah's name, not the pair at 29:28-29), «النمل» and
     the Wāqiʿah / Ṣāffāt entry are unplaced. Which clause carries the istifhām is read nowhere by the engine.
   page: >-
@@ -150,7 +150,7 @@
     Durrah departures of idah 92-94 (al-Naml, al-ʿAnkabūt, al-Wāqiʿah, al-Ṣāffāt) need their places when those sūrahs are built, from
     the table (moved to the farsh or placed) or the farsh: the reviewer's call.
   cite: [idah 92, idah 93, idah 94, wafi 298, wafi 299, wafi 300]
-  found: batch 3, reading wafi 299's rows against data/usul, 2026-12-02
+  found: batch 3, reading wafi 299's rows against the old tables, 2026-12-02
   fix: "the reviewer's call: farsh. The table's «العنكبوت», «النمل», «أبذا … (الواقعة)، أول الذبح» entries retired with a note in hamzatayn.yaml; the Durrah's readings of the eleven pairs from idah 94 as farsh EXTRA rows (pipeline/farsh_books.py, applied as each sūrah is built)"
 
 - id: ibdal_sakin_dhib_warsh
@@ -210,7 +210,7 @@
   slots: ['12:90:2']
   ruwat: [ibn_wardan, ibn_jammaz]
   engine: >-
-    data/usul/hamzatayn.yaml's listed entry «أعنك لأنت يوسف» gives Abū Jaʿfar single_hamza (idah 90), but at 12:90:2 the general
+    the old hamzatayn table's listed entry «أعنك لأنت يوسف» gives Abū Jaʿfar single_hamza (idah 90), but at 12:90:2 the general
     detector (hamzatayn_maksurah, tas-hīl with idkhāl) applies instead; the engine's single_hamza only labels words that already have one
     hamzah (أذهبتم 46:20, آمنتم), it drops no letter.
   page: >-
@@ -265,7 +265,7 @@
   slots: ['15:49:3']
   ruwat: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
   engine: >-
-    أَنِّيٓ 15:49:3 (نَبِّئۡ عِبَادِيٓ أَنِّيٓ أَنَا) is read with the yāʾ sākinah for every rāwī. data/usul/ya_idafa.yaml's entry «ربي أحسن»
+    أَنِّيٓ 15:49:3 (نَبِّئۡ عِبَادِيٓ أَنِّيٓ أَنَا) is read with the yāʾ sākinah for every rāwī. the old ya_idafa table's entry «ربي أحسن»
     (case «yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah», wafi 303, 305 among its cites) names 15:49:3 in its `note` but its `places`
     stop at 15:49:2, so the case never reaches the word; at 15:49:2 (عِبَادِيَ) the same entry gives fatḥ to the eight ruwāt listed here.
   page: >-
@@ -276,9 +276,9 @@
   found: "batch 4 (sūrahs 14-15), 2026-12-03, by the freeze (a letter differs, no farsh place; checks.api 15:49:3, six ruwāt)"
   fix: >-
     Not the table: the PINS slot list of «ربي أحسن» (pipeline/anchor.py) names 15:49:3, and two run rules dropped it as the neighbour of
-    عِبَادِيٓ 15:49:2: pipeline.anchor.ya_idafa_places on storing, mushaf_data.usul_tables._ya_places on reading. A slot a pin names
+    عِبَادِيٓ 15:49:2: the old engine's yāʾ-places list on storing and on reading. A slot a pin names
     is now kept; the reader's run rule is gone (anchor has stored the yāʾ words alone since 2026-12-02; no other entry has two places side
-    by side). unify_gaps.apply() then unify_merge: data/usul/ya_idafa.yaml gains '15:49:3' and nothing else. Pages read again: wafi 185
+    by side). unify_gaps.apply() then unify_merge: the old ya_idafa table gains '15:49:3' and nothing else. Pages read again: wafi 185
     (ahl samā fatḥ before a hamzat qaṭʿ maftūḥah; the four excepted for all), wafi 186-187 (the named exceptions: أني أنا 15:49 not among
     them; «إني أنا أخوك» kept by the rule), idah 161 and 167 (Abū Jaʿfar as Qālūn; his three exceptions not this), idah 162 and 168
     (Yaʿqūb sākin in the whole bāb), idah 168 (Khalaf as Ḥamzah: sākin before a hamzat qaṭʿ). checks.api 1-15 open 0.
@@ -333,7 +333,7 @@
   ruwat: [khalaf_an_hamzah, khallad, hisham]
   engine: >-
     read(marks=True) filled `Rule.at` with cluster indices of the stop word as read in waṣl, then replaced the word's text by its
-    waqf form (mushaf_data.waqf), so an index could point past or beside its letter in `Word.text`.
+    waqf form (the old engine's waqf module), so an index could point past or beside its letter in `Word.text`.
   page: >-
     Not a reading: the API's own contract (`at` indexes `Word.text` as returned). render/page.py notes «mark_on_waqf_form» on every
     mark of such a word (STATUS 2026-12-03, 2:118:24 for Khalaf).
@@ -351,7 +351,7 @@
   slots: []
   ruwat: [khalaf_an_hamzah, khallad, hisham]
   engine: >-
-    read() took choice["waqf"] (a mushaf_data.waqf label at the stop word) but choices() never listed it, and an unknown label was
+    read() took choice["waqf"] (a waqf label of the old engine at the stop word) but choices() never listed it, and an unknown label was
     silently read as the first form.
   page: >-
     Not a reading: the API's contract (every choice a reading takes is listed by choices()). render/pack.py computed the labels itself.
@@ -602,7 +602,7 @@
     imala_ya, imala_ra or imala_fiil and its ruwāt give al-Dūrī ʿan al-Kisāʾī imālah (or a named-words case). Ibn Dhakwān's entries
     give al-Kisāʾī nothing, and al-Dūrī's أنصاري entry is the imala_duri_kisai case, so none becomes an occurrence, and no detector
     finds them (no majrūr rāʾ after the alif). ملء sits in a naql listed entry and usul_tables.listed_cats has no naql listing; the
-    naql_word detector does not fire because the hamzah is in the same word. A fix is in mushaf_data/usul_tables.py (frozen).
+    naql_word detector does not fire because the hamzah is in the same word. The fix was in the old engine's tables (then frozen).
     usul_listed_open_after_thaw counts these pairs among its 373.
   fix: >-
     Third thaw of 2026-12-05 (ruled, «fix all»). Imālah: usul_tables._imala_listed_places admits an entry that gives any rāwī
@@ -646,7 +646,7 @@
   cite: [wafi 74, wafi 185, build/thaw_1205/proposal.md]
   found: the thaw of 2026-12-05 (measured on Qālūn in the proposal; counted for every rāwī here)
   note: >-
-    Cause (traced, not fixed): mushaf_data/usul.py finds the munfaṣil on Ḥafṣ's text (the maddah on the yāʾ), and nothing drops the
+    Cause (traced, not fixed): the old engine finds the munfaṣil on Ḥafṣ's text (the maddah on the yāʾ), and nothing drops the
     occurrence when ya_idafa opens the yāʾ; where Ḥafṣ himself opens the yāʾ there is no maddah and no occurrence. A fix is in the
     engine (frozen). Not checked: whether the packs offer the munfaṣil choice at these words.
   fix: >-
@@ -720,8 +720,8 @@
   cite: [wafi 53, wafi 62]
   found: the thaw of 2026-12-05 (proposal "Found during this work" 3; item 3's work)
   note: >-
-    Cause (traced, not fixed): mushaf_data/usul.py _mutaqarib returns the category idgham_kabir, the mithlayn's own, and
-    mushaf_data/api.py takes a rule's case from usul_tables.where(), one (table, case) per category, so a mutaqārib place gets the
+    Cause (traced, not fixed): the old engine's mutaqārib detector returns the category idgham_kabir, the mithlayn's own, and
+    the old engine's api took a rule's case from its tables, one (table, case) per category, so a mutaqārib place gets the
     table's first case. A fix gives the mutaqārib its own category or case (engine, frozen). The slots are two examples; every
     mutaqārib merge has it.
   fix: >-
@@ -747,8 +747,8 @@
 # batch 18-114 (2026-12-06): the uṣūl problems the batch met (the KFGQPC triage of sūrahs 18-114 and the uṣūl documentation
 # pass); open, for the uṣūl pass. Pages read with tools/book.py.
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). New naql_listed wajh naql_alif (mushaf_data/usul.py _apply_naql_listed: the
-    tanwīn becomes a fatḥah before the alif); data/usul/naql.yaml «ردءا» gives Ibn Wardān and Ibn Jammāz naql_alif (idah 119, wafi 109).
+    The uṣūl pass (thaw of 2026-12-07). New naql_listed wajh naql_alif (the old engine's naql-listed step: the
+    tanwīn becomes a fatḥah before the alif); the old naql table «ردءا» gives Ibn Wardān and Ibn Jammāz naql_alif (idah 119, wafi 109).
     28:34:9 reads رِدَا for both; Nāfiʿ keeps the tanwīn. tests/test_usul_problems_fixed.py UsulPass.test_rid_abu_jafar.
 
 - id: imala_fawatih_letters
@@ -774,7 +774,7 @@
     The Durrah's ruwāt not checked (no al-Īḍāḥ page read). Qālūn's openings and Warsh's openings without an imālah of his are
     KFGQPC's letter-name vowels (kfgqpc_muqattaat); after a fix Warsh's and the others' will need that entry too.
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). Six engine cases in data/usul/imala.yaml: imala_fawatih_ta, _ya_yasin, _ya_maryam,
+    The uṣūl pass (thaw of 2026-12-07). Six engine cases in the old imala table: imala_fawatih_ta, _ya_yasin, _ya_maryam,
     _ha_maryam, _ha_taha, _ha_mim, all twenty ruwāt from wafi 284-285 and idah 141, 144 (Khalaf al-ʿĀshir as Ḥamzah, his aṣl;
     Rawḥ imālah in يس). Detector usul._find_imala_fawatih_letters (an opening at S:1:1), transform _apply_imala_fawatih_letter (the mark
     on the letter); usul_tables.ENGINE_ONLY. 13 openings (19, 20, 26, 27, 28, 36, 40-46). kfgqpc_muqattaat gains 25 (rāwī,
@@ -787,7 +787,7 @@
   slots: ['18:63:11', '20:73:6', '26:51:7', '29:12:14']
   ruwat: [warsh, abul_harith, duri_kisai]
   engine: >-
-    data/usul/imala.yaml's listed entry of the words al-Kisāʾī alone reads with imālah (imala_ya; abul_harith and duri_kisai
+    the old imala table's listed entry of the words al-Kisāʾī alone reads with imālah (imala_ya; abul_harith and duri_kisai
     imala, warsh fath and taqlil) has أنسانيه and خطايا among its `unanchored` words, so at أَنسَىٰنِيهُ 18:63 and خَطَٰيَٰنَا /
     خَطَٰيَٰنَآ / خَطَٰيَٰهُم 20:73, 26:51, 29:12:14 neither al-Kisāʾī's imālah nor Warsh's taqlīl is offered (2:58:18 and 29:12:9
     are placed). KFGQPC's Warsh prints the taqlīl at all four.
@@ -827,7 +827,7 @@
   note: >-
     Which ruwāt each word reaches is for the fix to read word by word; the list of ruwāt is the pages' (the Durrah's not checked).
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). Three listed entries in data/usul/imala.yaml, each pinned in pipeline/anchor.py:
+    The uṣūl pass (thaw of 2026-12-07). Three listed entries in the old imala table, each pinned in pipeline/anchor.py:
     «اجتباه، فاجتباه، تولاه، ونحيا» (20:122, 22:4, 23:37, 45:24, 68:50), «سيماهم» (48:29), «عقباها» (91:15); the second «أحيا» entry
     gains 22:66:3 (PINS also أحيكم). The imala_listed transform marks the alif before the longest pronoun suffix (was: the last alif):
     عقباها, خطايانا, and outside the entry's slots al-Kisāʾī's أحياها 5:32:23 and 41:39:15 and the كلاهما 17:23:15 of Ḥamzah's and
@@ -870,7 +870,7 @@
   cite: [wafi 148, wafi 149, wafi 155, wafi 47, KFGQPC]
   found: "batch 18-114, 2026-12-06"
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). mushaf_data/cases.refine ignores a next word in another sūrah, so 20:135:11
+    The uṣūl pass (thaw of 2026-12-07). the old engine's case refinement ignored a next word in another sūrah, so 20:135:11
     takes its ra's-āyah case, not imala_wasl_sakin. kfgqpc_sura_wasl gains Warsh 20:135:11 (KFGQPC reads it joined to 21:1).
     tests/test_imala.py WaslSakinAcrossSuraEnd.
 
@@ -916,7 +916,7 @@
   note: >-
     k1088's note says the kasr. Abū Jaʿfar's two ruwāt read the waṣl at 20:77 with Nāfiʿ (the farsh place), not checked on idah.
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). New engine case iltiqa_sakinayn_kasr (data/usul/iltiqa_sakinayn.yaml, wafi 292):
+    The uṣūl pass (thaw of 2026-12-07). New engine case iltiqa_sakinayn_kasr (the old iltiqa_sakinayn table, wafi 292):
     a word-final sākin that is not a madd letter or a mīm, before the reading's own hamzat waṣl whose third letter has no ḍamm, takes
     kasr. 20:77:5 and 26:52:4 read أَنِ for Nāfiʿ, Ibn Kathīr and Abū Jaʿfar; it also gives Abū Jaʿfar's مِنِ ٱجۡلِ 5:32:1, which
     idah 239 describes as the hamzah's kasrah moved onto the nūn (same text). Shuʿbah's رَدۡمًا 18:95:12 is unchanged: the muṣḥaf
@@ -940,7 +940,7 @@
     The Durrah's readers (idah 131-132 in the table's note: Abū Jaʿfar, Rawḥ, Khalaf idghām, Ruways iẓhār) not re-read. Other
     pronoun forms of أخذ / اتخذ in 18-114 not searched.
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). PINS slots of «أَخَذْتُ» gain 22:48:9 (wafi 137); data/usul/idgham_saghir.yaml
+    The uṣūl pass (thaw of 2026-12-07). PINS slots of «أَخَذْتُ» gain 22:48:9 (wafi 137); the old idgham_saghir table
     places it. tests/test_usul_problems_fixed.py UsulPass.test_akhadhtuha.
 
 - id: ya_idafa_maiya_shuara_misplaced
@@ -1106,7 +1106,7 @@
   note: >-
     The Durrah's Khalaf (ishaq, idris) not checked.
   fix: >-
-    The uṣūl pass (thaw of 2026-12-07). Two listed entries in data/usul/idgham_kabir.yaml (wafi 350, idah 68): «والصافات صفا،
+    The uṣūl pass (thaw of 2026-12-07). Two listed entries in the old idgham_kabir table (wafi 350, idah 68): «والصافات صفا،
     فالزاجرات زجرا، فالتاليات ذكرا، والذاريات ذروا» idghām for Khalaf and Khallād; «فالملقيات ذكرا، فالمغيرات صبحا» Khallād idghām then
     iẓhār, Khalaf iẓhār; Khalaf al-ʿĀshir iẓhār in all (idah 68); PINS OK for the first. tests/test_idgham_kabir.py HamzahSaffat.
 
@@ -1138,7 +1138,7 @@
   slots: ['49:14:20']
   ruwat: [duri_abuamr, susi]
   engine: >-
-    data/usul/hamz_mufrad.yaml lists يلتكم at 49:14:20 (the added hamzah: al-Dūrī taḥqīq, al-Sūsī ibdāl to alif, the others none),
+    the old hamz_mufrad table lists يلتكم at 49:14:20 (the added hamzah: al-Dūrī taḥqīq, al-Sūsī ibdāl to alif, the others none),
     but Ḥafṣ's word has no hamzah for the rule to act on, so the engine reads يَلِتۡكُم for both (KFGQPC: al-Dūrī يَـٔۡلِتۡكُم,
     al-Sūsī يَٰلِتۡكُم).
   page: >-
@@ -1180,7 +1180,7 @@
   slots: ['56:23:2']
   ruwat: [shuba]
   engine: >-
-    data/usul/ibdal_sakin.yaml's لؤلؤ entry (Shuʿbah ibdāl, anchor all) is placed at 22:23, 35:33, 52:24, 55:22, 76:19 but not at
+    the old ibdal_sakin table's لؤلؤ entry (Shuʿbah ibdāl, anchor all) is placed at 22:23, 35:33, 52:24, 55:22, 76:19 but not at
     ٱللُّؤۡلُوِٕ 56:23:2 (the second hamzah spelt on a kasrah seat), so the engine keeps the hamzah (KFGQPC ٱللُّولُوِٕ).
   page: >-
     wafi 102: Shuʿbah changes the first hamzah of لؤلؤ, indefinite or definite (ويخرج منهما اللؤلؤ its example): every occurrence.

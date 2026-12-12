@@ -6,7 +6,7 @@ import html
 
 import pymupdf
 
-from mushaf_data.paths import BOOKS
+from mushaf_core.paths import BOOKS
 from ..futuh.rows import RUWAT
 
 RAWI_AR = dict(zip(RUWAT, ["قالون", "ورش", "البزي", "قنبل", "الدوري (أبو عمرو)", "السوسي", "هشام",

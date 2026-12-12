@@ -1,7 +1,7 @@
 """The model's reading API (mushaf_model/api.py): readings, choices, marks, the first half; against KFGQPC."""
 import unittest
 
-from mushaf_data.spine import words
+from mushaf_core.spine import words
 from mushaf_model import api
 
 from .needs import sources
@@ -68,7 +68,7 @@ class Reading(unittest.TestCase):
     def test_rule_at_gives_the_letters_it_changed(self):
         """Rule.at (render slice, 2026-12-01): the letters a rule changed, for marks on a page. Warsh's
         naql in ٱلۡأٓخِرِ changes the lām and the alif; al-Sūsī's idghām kabīr marks both words."""
-        from mushaf_data.text import clusters
+        from mushaf_core.text import clusters
         w = next(w for w in self.m.read("warsh", "2:8", marks=True) if w.slot == "2:8:8")
         naql = next(r for r in w.rules if r.cat == "naql")
         self.assertEqual(naql.at, [{"slot": "2:8:8", "clusters": [1, 2]}])

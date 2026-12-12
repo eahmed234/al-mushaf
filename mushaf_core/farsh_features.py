@@ -10,7 +10,7 @@ ishmām of قِيلَ, al-Dūrī's ikhtilās in بَارِئِكُمۡ) is the l
 
 - `name`: one of FARSH_FEATURES, the closed set the farsh of sūrahs 1-6 uses (no other occurs there;
   tas-hīl is not one: the letters carry it, U+06EC on the hamzah's seat, as KFGQPC and the engine write it).
-- `at`: the letter, an index into `text.clusters(text)`, the same indexing as `Rule.at` (mushaf_data.api),
+- `at`: the letter, an index into `text.clusters(text)`, the same indexing as `Rule.at` (mushaf_model.records),
   so a renderer marks farsh features and uṣūl features alike.
 - `of` / `into` (ishmām only): what is mixed with what, as the page states it. The same name covers a
   letter mixed with a letter's sound (the ṣād with the zāy: wafi 50, 247) and a vowel mixed with a vowel

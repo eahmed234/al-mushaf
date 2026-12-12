@@ -45,11 +45,11 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from mushaf_data import yamlio
-from mushaf_data.farsh_features import group_key
-from mushaf_data.paths import DATA
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import words
+from mushaf_core import yamlio
+from mushaf_core.farsh_features import group_key
+from mushaf_core.paths import DATA
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words
 
 from ..kfgqpc import key
 from .farsh_text import strict_same

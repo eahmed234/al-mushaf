@@ -1,17 +1,17 @@
 """A result cache for the checks and the guards, per (what, rāwī, sūrah), under build/cache/.
 
-    from mushaf_data import cache
+    from mushaf_core import cache
     r = cache.get("api", ("books", rawi, surah), lambda: check(rawi, surah, m))
 
 The key is coarse on purpose: one hash (`inputs_key`) of every file a reading or a check can read (data/, sources/, books/,
-and the code: mushaf_data/, mushaf_model/, checks/, pipeline/, tools/), by content, and the Python version. Any change to
+and the code: mushaf_core/, mushaf_model/, checks/, pipeline/, tools/), by content, and the Python version. Any change to
 any of them (an uṣūl table, the farsh of any sūrah, a line of either engine) is a miss for everything, so a stale entry
 cannot be read: no finer key is tried, since a farsh entry can place a word in another sūrah (`also`, `recurs`) and the
 engine reads tables whole. A caller that reads either engine puts the engine's name in its parts (checks.api).
 
 Off with `--no-cache` (the checks and the guard pass it on as `MUSHAF_NO_CACHE=1`, which their worker processes inherit) or
 `enabled(False)`. Entries are JSON, written to a temporary file and renamed into place, so parallel workers never read half a
-file; two workers computing the same entry write the same bytes. `python3 -m mushaf_data.cache clear` empties it.
+file; two workers computing the same entry write the same bytes. `python3 -m mushaf_core.cache clear` empties it.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 from .paths import ROOT
 
 CACHE = ROOT / "build" / "cache"
-TREES = ("data", "sources", "books", "mushaf_data", "mushaf_model", "checks", "pipeline", "tools")
+TREES = ("data", "sources", "books", "mushaf_core", "mushaf_model", "checks", "pipeline", "tools")
 SKIP_DIRS = {"__pycache__", "work", "out", "reviews", "gold"}  # pipeline's scratch and outputs (no reading depends on them)
 _on: bool | None = None
 

@@ -8,20 +8,20 @@ The handoff: where things are, what is open, what comes next. Overview [README.m
 ## State
 
 Numbers as recorded in the log or [docs/history-usul-model.md](docs/history-usul-model.md) "Stage 4" (the engine has
-been the uṣūl model since 2026-12-10).
+been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-11, tag `old-engine-final`).
 
 **Lower half (data + engine)**
 
 | What | State | As recorded on | Command |
 |---|---|---|---|
-| Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 by batch 5 (414c561), 18-114 in one batch (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
-| Uṣūl | the tables left the tree: `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate` (2026-12-11); no longer frozen (decided 2026-12-11); the thaws before it, each with its log entry: 2026-12-04 ab4aae2 and 9944965; 2026-12-05 53107d1, 4014d21, edc288b; **the uṣūl pass, 2026-12-07, e5894ba** (753 pairs at 63 slots) | 2026-12-07 | `python3 tools/recorded.py check --quick` |
+| Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
+| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows, 22 in `--quick`) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
-| Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
+| Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,092 OK (81 modules, none skipped; about 5 min, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean | 2026-12-11 (the badal's wāw and yāʾ) | `python3 tools/test.py` |
+| Tests | 699 OK (71 modules; 154 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-11) | 2026-12-11 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -37,20 +37,20 @@ been the uṣūl model since 2026-12-10).
 | iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
 
 **Tools:** `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
-([docs/data.md](docs/data.md#farsh_editssssyaml)) as an agent does, beside agents' fixes, not instead of them.
+([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
 `python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`.
 
 ## Open
 
 - **Book quotes:** about 577 quoted Arabic phrases of 3+ words remain in the public repo (prompts,
   `data/statements/cases.yaml` (case names with bracketed examples), the history files, …); everything already pushed stays in git history.
-- **Uṣūl not read** (third thaw of 2026-12-05; `usul_problems.yaml`): the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
+- **Uṣūl not read** (2026-12-05; `usul_problems.yaml`): the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
 - **Left by the uṣūl pass** (log, "The uṣūl pass"): Abū Jaʿfar's wujūh in عادا الأولى 53:50 (idah 117 does not name
   them); the madd before a merged tāʾ; Shuʿbah's sākin yāʾ at a stop at 43:68:1 not under test; 6:80 هدان (wafi 145,
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Found in the rewrite, not fixed:** `madd_lazim_haraka` offered at 29:1:1 to readers without naql (wafi 80-81,
   104); the way between two sūrahs as an option (no connection, or waṣl; wafi 45-47; decisions.md, 2026-12-09).
-- **Left by the batch of 18-114** (`build/batch_18-114.md`): combine's 20 lines; 22 places only al-Futūḥ states.
+- **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
 ## Needs a ruling
@@ -97,17 +97,20 @@ Rendering (by eye; sheets in `build/`):
 
 ## Next steps
 
-1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above from the batch and the uṣūl pass.
-2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`): stages 0-4 done (the switch
-   2026-12-10: render, checks and tools read the model). Stage 5, phase 1a, 2026-12-11: the freeze and its guards, the farsh
-   batch import (`pipeline/batch.py`, `gate.py`), `tools/pack_diff.py`, `thaw_diff.py` and `--engine old` removed (tag
-   `old-engine-final` has them). Phase 2, 2026-12-11: nothing outside `mushaf_data/` imports the ten engine modules (`render/engine.py`,
-   `pipeline/anchor.py`, `farsh_class.py`, `farsh.py`, `data/farsh/` and the checks pinned to the old engine are removed;
-   the catalogue's labels are `data/labels.yaml`). Phase 3, 2026-12-11: the uṣūl tables, `categories.yaml`, `profiles.yaml`,
-   `constraints.yaml` and `ties.yaml` left the tree; `pipeline/farsh_books.py` reads the statements.
-   Left: 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the shared base of `mushaf_data/` to its
-   own package; `cites`, `order`, `record` and the lexicon shapes (docs/usul-model.md §8). Step 1 done 2026-12-11: the model's own output is recorded
-   (`python3 tools/recorded.py check [--quick]`, `tests/recorded/model.json`, docs/checks.md; the stop forms mid-text are not in it).
+1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above.
+2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
+   they are worth doing:
+   - 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); 43:58:2's typing (Needs a ruling 12).
+   - Statement fields that mirror the old listing order and `cites`: `order`, `order_at`, `record` in `keys.yaml` and
+     the per-value `cites` of statements; each leaves once nothing reads it.
+   - `who` and `explain` on the model (the old engine had them).
+   - The per-rāwī export.
+   - The farsh file merge (`farsh_books` and `farsh_text`).
+   - The pack rebuild hash: the packs' input hash covers every `mushaf_model/*.py`, so any engine edit rebuilds all.
+   - The three expected-failure tests awaiting review (`tests/test_api.py`, `test_engine_gaps.py`, `test_page.py`).
+   - The 20 statements with `unread` values (what their tables stated that no key takes: `docs/data.md`), each read on
+     its page: a new rule family, a key, or dropped.
+   - The shared base `mushaf_core/` to its own package.
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.

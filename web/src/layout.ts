@@ -530,7 +530,7 @@ function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number
   return [h, ys.length ? ys[ys.length - 1] : -Infinity];
 }
 
-/** Letter index per code point: a base and the marks (category Mn) after it (mushaf_data.text.clusters). */
+/** Letter index per code point: a base and the marks (category Mn) after it (mushaf_core.text.clusters). */
 export function letterIndex(cps: readonly string[]): number[] {
   const out: number[] = [];
   let k = -1;

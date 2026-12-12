@@ -6,7 +6,7 @@ import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 
-from mushaf_data.ruwat import RUWAT
+from mushaf_core.ruwat import RUWAT
 from tools import print_sheet as PS
 
 

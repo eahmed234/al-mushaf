@@ -3,8 +3,8 @@ their projections without gaps."""
 import unittest
 from unittest import mock
 
-from mushaf_data import spine
-from mushaf_data.ruwat import RUWAT
+from mushaf_core import spine
+from mushaf_core.ruwat import RUWAT
 
 from . import needs
 

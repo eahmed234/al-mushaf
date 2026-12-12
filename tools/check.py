@@ -59,12 +59,12 @@ SHOW = 30  # lines per list on the terminal; the report has them all
 
 # files no reading depends on
 NO_READING = ("data/layout/", "data/corrections/", "data/kfgqpc_explained.yaml", "data/usul_problems.yaml")
-NOT_ENGINE = ("mushaf_data/cache.py", "mushaf_data/diff.py", "mushaf_data/paths.py")  # helpers no reading goes through
+NOT_ENGINE = ("mushaf_core/cache.py", "mushaf_core/diff.py", "mushaf_core/paths.py")  # helpers no reading goes through
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ-ݿࢠ-ࣿ]+)*")
 QURAN_KEYS = re.compile(r"^\s*(?:-\s*)?(?:hafs|text|words|value)\s*:")  # YAML lines holding Ḥafṣ's or a reading's words
 TEXT_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".ts", ".mjs", ".txt", ".tsv")
 FARSH_FILES = ("farsh_books", "farsh_text", "farsh_edits")  # kinds whose file is one sūrah's (SSS.yaml)
-TREES = ("data", "mushaf_data", "mushaf_model", "render", "checks", "tools")   # what a reading of a revision needs
+TREES = ("data", "mushaf_core", "mushaf_model", "render", "checks", "tools")   # what a reading of a revision needs
 
 
 # --- 1. what changed --------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ def base_tree(rev: str = "HEAD") -> tuple[Path, str]:
     ids = [git("rev-parse", f"{rev}:{x}").strip() for x in TREES]
     tid = hashlib.sha1("".join(ids).encode()).hexdigest()[:12]
     d = OUT / "base" / tid
-    if not (d / "mushaf_data").exists():
+    if not (d / "mushaf_core").exists():
         tmp = d.with_name(tid + ".tmp")
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
@@ -118,7 +118,7 @@ def kind(path: str) -> str:
         return "farsh_rows"
     if path.startswith(NO_READING) or path in NOT_ENGINE:
         return "register"
-    if path.startswith(("data/", "mushaf_data/", "mushaf_model/")):   # (the model: the engine since stage 4)
+    if path.startswith(("data/", "mushaf_core/", "mushaf_model/")):   # (the model: the engine since stage 4)
         return "engine"
     if re.match(r"pipeline/farsh\w*\.py$", path):
         return "farsh_code"
@@ -139,7 +139,7 @@ def surahs_to_read(files: list[dict]) -> list[int]:
 
 
 def _load(path: Path):
-    from mushaf_data import yamlio
+    from mushaf_core import yamlio
     return yamlio.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
@@ -204,8 +204,8 @@ class Ctx:
     """What the file checks look things up in: the spine's slots and words, the book slugs."""
 
     def __init__(self):
-        from mushaf_data.spine import slots, words
-        from mushaf_data.ruwat import RUWAT
+        from mushaf_core.spine import slots, words
+        from mushaf_core.ruwat import RUWAT
         self.slots = set(slots())
         self.words = words()
         self.ruwat = list(RUWAT)
@@ -272,7 +272,7 @@ def farsh_books_findings(data: Path, ctx: Ctx) -> list[dict]:
                     bad(f"option {j} has no readers")
                 unknown = [r for r in readers if r not in ctx.ruwat]
                 if unknown:
-                    bad(f"option {j}: unknown rāwī ids {unknown} (the ids are in mushaf_data/ruwat.py; a qāriʾ is his two ruwāt)")
+                    bad(f"option {j}: unknown rāwī ids {unknown} (the ids are in mushaf_core/ruwat.py; a qāriʾ is his two ruwāt)")
                 for k in ("khulf", "as_asl", "implied"):
                     extra = [r for r in o.get(k) or [] if r not in readers]
                     if extra:
@@ -499,7 +499,7 @@ def _self_hash() -> str:
 def read_tree(tree: Path, pairs: list[tuple[str, int]], label: str, jobs: int, use_cache: bool, log) -> dict:
     """{rāwī: {sūrah: {slot: record}}} of the tree at `tree`, each (rāwī, sūrah) from the cache when the tree's inputs and
     this file are as they were."""
-    from mushaf_data import cache
+    from mushaf_core import cache
     key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash()).encode()).hexdigest()[:20]
     where = lambda r, s: CACHE / key / f"{r}_{s}.json"  # noqa: E731
     todo = [(r, s) for r, s in pairs if not (use_cache and where(r, s).exists())]
@@ -538,7 +538,7 @@ def word_changes(old: dict, new: dict) -> list[dict]:
                 if (x or [None] * 4)[:4] != (y or [None] * 4)[:4]:
                     out.append({"rawi": r, "slot": slot, "old": x[:4] if x else None, "new": y[:4] if y else None,
                                 "kfgqpc": [(x or [None] * 5)[4], (y or [None] * 5)[4]]})
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     order = {r: i for i, r in enumerate(RUWAT)}
     return sorted(out, key=lambda c: (_slot_key(c["slot"]), order.get(c["rawi"], 99)))
 
@@ -689,7 +689,7 @@ def _witness_main(root: str, out: str) -> None:
 
 def witnesses(tree: Path, label: str, use_cache: bool, log) -> list[dict]:
     """checks.farsh_written on the tree's data (cached like the readings)."""
-    from mushaf_data import cache
+    from mushaf_core import cache
     code = "".join(hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in WITNESS_CODE)
     key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash() + code).encode()).hexdigest()[:20]
     where = CACHE / key / "witness_farsh_written.json"
@@ -710,7 +710,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         use_cache: bool = True, log=print) -> dict:
     sys.path.insert(0, str(ROOT))
     os.chdir(ROOT)
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     jobs = jobs or os.cpu_count() or 1
     t0 = time.time()
     rep: dict = {"base": base, "files": [], "surahs": [], "changed": [], "problems": [], "look_at": [], "readings": None,
@@ -765,7 +765,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
 
     # 3. the readings
     if rep["surahs"]:
-        from mushaf_data.spine import words
+        from mushaf_core.spine import words
         hafs = words()
         size = Counter(_sura(s) for s in hafs)
         pairs = [(r, s) for s in sorted(rep["surahs"], key=lambda s: -size[s]) for r in RUWAT]

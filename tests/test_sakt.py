@@ -3,7 +3,7 @@ every letter, the last included, after its maddah and before a pause sign (usul_
 2026-12-04)."""
 import unittest
 
-from mushaf_data.text import clusters
+from mushaf_core.text import clusters
 from mushaf_model.api import Mushaf
 
 

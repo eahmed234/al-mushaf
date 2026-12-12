@@ -2,7 +2,7 @@
 form (WaqfMarks), `choices()` lists `waqf` and `read()` refuses an unknown label (WaqfChoice). The API thaw of 2026-12-03 (ruled)."""
 import unittest
 
-from mushaf_data.text import clusters
+from mushaf_core.text import clusters
 from mushaf_model import api
 
 from .needs import sources

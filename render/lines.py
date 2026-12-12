@@ -134,7 +134,7 @@ def skel_of(token: str) -> str:
 
 def spine_order():
     """Spine words in order, the set of words that end an āyah, and the āyahs with a ḥizb sign before them."""
-    from mushaf_data import spine
+    from mushaf_core import spine
     order, ends, hizb = [], set(), set()
     for it in spine.items():
         if it["kind"] == "word":
@@ -149,7 +149,7 @@ def spine_order():
 
 def build(text_src: Path = TEXT_SRC, token_rules: dict[str, int] | None = None) -> tuple[dict, dict]:
     TOKEN_RULES = globals()["TOKEN_RULES"] if token_rules is None else token_rules
-    from mushaf_data.spine import wid, words
+    from mushaf_core.spine import wid, words
     pages = parse_pages(text_src.read_text(encoding="utf-8"))
     widths = parse_widths(WIDTH_SRC.read_text(encoding="utf-8"))
     W = words()
@@ -294,7 +294,7 @@ def _kind(a: str, b: str) -> str:
 
 def line_words(layout_pages: list[dict]) -> dict[int, list[list[str] | dict]]:
     """page → its lines: a text line as its spine word ids, other lines as their row."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     order = list(words())
     pos = {w: k for k, w in enumerate(order)}
     out = {}

@@ -8,7 +8,7 @@ books are the reference for what they mean in the science itself.
 | Term | Meaning here |
 | --- | --- |
 | qāriʾ / qurrāʾ | one of the ten readers |
-| rāwī / ruwāt, riwāyah | a transmitter of a qāriʾ's reading / that transmission. The twenty ruwāt are the unit of the app; their ids are in [`mushaf_data/ruwat.py`](../mushaf_data/ruwat.py) |
+| rāwī / ruwāt, riwāyah | a transmitter of a qāriʾ's reading / that transmission. The twenty ruwāt are the unit of the app; their ids are in [`mushaf_core/ruwat.py`](../mushaf_core/ruwat.py) |
 | farsh | readings tied to particular words (a different word, vowel or letter at one place) |
 | uṣūl | rule categories that apply wherever their conditions hold (madd, imālah, hamz, …). Their statements are in `data/statements/` |
 | wajh / wujūh | one of the allowed ways to read a place |
@@ -34,10 +34,7 @@ books are the reference for what they mean in the science itself.
 | al-Futūḥ | *al-Futūḥ al-Bāhira*, a jamʿ book extracted in the sibling repo `../mushaf`. A test here, never a source |
 | KFGQPC | the King Fahd Complex's published texts of eight riwāyāt. The Ḥafṣ one is the spine; all eight are a word-by-word test |
 | explained / open | a difference from a test source is *explained* when a register entry accounts for it (a print convention, say), otherwise *open* |
-| lower half / upper half | the data and engine (`data/`, `mushaf_model/`, `pipeline/`, `checks/`; `mushaf_data/` is the frozen old engine) / the rendering (`render/`, `web/`) |
+| lower half / upper half | the data and engine (`data/`, `mushaf_model/`, `pipeline/`, `checks/`; `mushaf_core/` is the shared base) / the rendering (`render/`, `web/`) |
 | page view | the JSON `render.page` makes for one rāwī and one page: lines, words, marks. See [render.md](render.md) |
 | reading pack | static tables from which the browser computes any choice's page view with no engine. See [render.md](render.md) |
-| batch | one run of the farsh extraction over a few sūrahs. See [extraction.md](extraction.md) |
-| uṣūl freeze, thaw | the files that decide an uṣūl reading may not change during a batch; a thaw is a reviewed exception. See [extraction.md](extraction.md) |
-| guard | a check a batch runs to prove the frozen sūrahs' readings did not change |
 | sheet | an HTML page that puts a print beside the output, for review by eye |

@@ -7,9 +7,9 @@ import importlib.util
 import json
 import unittest
 
-from mushaf_data import counts as C
-from mushaf_data.spine import wid, words
-from mushaf_data.text import clusters
+from mushaf_core import counts as C
+from mushaf_core.spine import wid, words
+from mushaf_core.text import clusters
 from mushaf_model import api
 from render import numbering as N
 from render import page as P

@@ -24,9 +24,9 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.paths import BUILD, DATA
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid, words
+from mushaf_core.paths import BUILD, DATA
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import wid, words
 
 from . import numbering
 

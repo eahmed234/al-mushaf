@@ -7,7 +7,7 @@ import unittest
 def offences(src: str) -> list[str]:
     """A rāwī id, a slot, or an āyah in a string, in a module's code (comments and docstrings left out)."""
     import re
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     code = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", src)
     return [r for r in RUWAT if re.search(rf"\b{r}\b", code)] + re.findall(r"\b\d+:\d+:\d+\b", code) + \
         re.findall(r"[\"']\d+:\d+", code)

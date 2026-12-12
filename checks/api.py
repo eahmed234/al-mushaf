@@ -28,9 +28,9 @@ from concurrent.futures import ProcessPoolExecutor
 
 from typing import TYPE_CHECKING
 
-from mushaf_data.text import TANWIN
+from mushaf_core.text import TANWIN
 
-from .candidates import candidates  # noqa: F401 (lives apart so tools/recorded.py can use it with mushaf_data refused)
+from .candidates import candidates  # noqa: F401 (lives apart so tools/recorded.py can use it with mushaf_core refused)
 from .kfgqpc import FILES, key, keys, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
@@ -145,7 +145,7 @@ def explained() -> dict[tuple[str, str], str]:
     global _EXPLAINED
     if _EXPLAINED is None:
         import yaml
-        from mushaf_data.paths import DATA
+        from mushaf_core.paths import DATA
         f = DATA / "kfgqpc_explained.yaml"
         groups = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
         _EXPLAINED = {(r, s): g["id"] for g in groups or [] for r, ss in g["ruwat"].items() for s in ss}
@@ -162,10 +162,10 @@ def _init(farsh: str) -> None:
 
 
 def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
-    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_data.cache: any change to an
+    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_core.cache: any change to an
     input file is a miss) or computed. An object that is not the model's own `Mushaf` (a test's subclass) reads
     otherwise: its rows are never cached."""
-    from mushaf_data import cache
+    from mushaf_core import cache
     m = m or _M
     own = type(m).__module__ == "mushaf_model.api" and type(m).__name__ == "Mushaf"
 
@@ -199,10 +199,10 @@ def main():
     ap.add_argument("--farsh", default="books")
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
-    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
+    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_core.cache: build/cache/)")
     a = ap.parse_args()
     if a.no_cache:
-        from mushaf_data import cache
+        from mushaf_core import cache
         cache.enabled(False)
     surahs = a.surah or ([3] if a.quick else [1, 2, 3])
     ruwat = a.rawi or (["warsh"] if a.quick else list(FILES))

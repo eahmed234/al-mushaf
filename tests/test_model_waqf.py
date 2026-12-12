@@ -292,7 +292,7 @@ def joined(slot: str, rawi: str):
 @lru_cache(maxsize=None)
 def _initial_slots(rawi: str = "khalaf_an_hamzah") -> tuple:
     """(a word of sūrah 2 opening with a hamzah after a sākin, with no other hamzah; one after the mīm al-jamʿ)."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     from mushaf_model.hamz import _opens_with_hamzah, _sakin_end
     plain = after_mim = None
     for slot in words():

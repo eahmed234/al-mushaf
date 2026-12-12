@@ -42,7 +42,7 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from mushaf_data.text import (DAGGER, DAMMA, FATHA, HAMZA_ABOVE, IMALA, KASRA, MADDAH, SMALL_WAW, SMALL_YEH, SUKUN, TASHIL, VOWELS,
+from mushaf_core.text import (DAGGER, DAMMA, FATHA, HAMZA_ABOVE, IMALA, KASRA, MADDAH, SMALL_WAW, SMALL_YEH, SUKUN, TASHIL, VOWELS,
                               clusters, core as _core)
 
 ROOT = Path(__file__).resolve().parents[1]

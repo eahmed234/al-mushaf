@@ -5,8 +5,8 @@ import unittest
 
 import yaml
 
-from mushaf_data.paths import DATA
-from mushaf_data.spine import words
+from mushaf_core.paths import DATA
+from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 from pipeline import farsh_rasm
 

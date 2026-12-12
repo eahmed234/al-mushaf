@@ -7,7 +7,7 @@ word comes from the spine or from `Mushaf.read`.
 import unittest
 from functools import lru_cache
 
-from mushaf_data.paths import SPINE
+from mushaf_core.paths import SPINE
 from mushaf_model import write as W
 from mushaf_model.decode import INVENTORY, Undecodable, Unknown, decode, split
 from mushaf_model.segments import Seg, Word, check, check_word
@@ -17,7 +17,7 @@ spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_so
 
 
 def _words():
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words()
 
 

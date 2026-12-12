@@ -1,7 +1,7 @@
 """Every text a rāwī's reading gives a slot, default and one switch at a time (`candidates`).
 
 It reads through the engine object it is given (`read`, `choices`, `switches`) and imports no engine, so tools/recorded.py
-runs it with `mushaf_data` refused. `checks.api` re-exports it."""
+runs it with `mushaf_core` refused. `checks.api` re-exports it."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

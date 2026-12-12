@@ -29,8 +29,8 @@ from bisect import bisect_right
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.paths import BUILD
-from mushaf_data.spine import words
+from mushaf_core.paths import BUILD
+from mushaf_core.spine import words
 from tools import book
 
 from .budur_lists import WORD, _same, align, lists, rubs
@@ -147,8 +147,8 @@ KINDS = ("books", "footnote", "other", "not_found")
 
 
 def _book_groups(slot: str) -> list[dict]:
-    from mushaf_data import yamlio
-    from mushaf_data.paths import DATA
+    from mushaf_core import yamlio
+    from mushaf_core.paths import DATA
     su = int(slot.split(":")[0])
     e = (yamlio.safe_load((DATA / "farsh_text" / f"{su:03d}.yaml").read_text(encoding="utf-8")) or {}).get(slot) or {}
     out = []
@@ -165,7 +165,7 @@ USUL_DESC = re.compile("تسهيل|إدخال|ادخال|بالإدخال|صلة
 
 def _usul_only(slot: str, rawi: str, res: dict) -> bool:
     """al-Futūḥ's difference from the books for this rāwī is uṣūl only: its word for him differs from the books' text by
-    uṣūl alone (mushaf_data.diff: the ṣilah of the mīm, tas-hīl …), or it only describes an uṣūl matter (the two hamzahs'
+    uṣūl alone (mushaf_core.diff: the ṣilah of the mīm, tas-hīl …), or it only describes an uṣūl matter (the two hamzahs'
     tas-hīl and idkhāl, the ṣilah, madd, ibdāl, naql, imālah)."""
     from .futuh.farsh_text import strict_same
     from .futuh.footnote_pilot import FARSH

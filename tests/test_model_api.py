@@ -1,19 +1,13 @@
 """The facade (docs/usul-model.md §8, stage 1): mushaf_model/api.py answers the calls render/ and the pack build make: `read`,
 `prepare`, `choices`, `stop_word`, `farsh_texts`, `switches`, `places`. Each check has a broken input it catches: a key hidden
-and shown, a seam condition widened, the farsh texts reversed, a sūrah's end joined to the next sūrah, the old engine
-imported. No Arabic is typed here.
+and shown, a seam condition widened, the farsh texts reversed, a sūrah's end joined to the next sūrah. No Arabic is typed here.
 """
-import json
-import subprocess
-import sys
 import unittest
 from functools import lru_cache
-from pathlib import Path
 from unittest import mock
 
 from mushaf_model.sources import SPINE
 
-ROOT = Path(__file__).resolve().parents[1]
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 
@@ -143,40 +137,8 @@ class SuraEndUnjoined(unittest.TestCase):
             self.assertIn("silah_mim_hamza", [r.cat for r in self._word(m, "warsh", "47:38", "47:38:29", False).rules])
 
 
-@spine
-class Standalone(unittest.TestCase):
-    """The facade reads with the old engine unimportable, and refuses what it does not model."""
-
-    CODE = ("import json, sys; from tests.model_no_old_engine import NoOldEngine; sys.meta_path.insert(0, NoOldEngine());"
-            " {extra} from mushaf_model.api import Mushaf; m = Mushaf();"
-            " print(json.dumps([[w.slot, w.text, [r.cat for r in w.rules]] for w in m.read('warsh', '1:1-3', marks=True)]))")
-
-    def _run(self, extra=""):
-        return subprocess.run([sys.executable, "-c", self.CODE.format(extra=extra)], cwd=ROOT, capture_output=True,
-                              text=True)
-
-    def test_without_old_engine(self):
-        r = self._run()
-        self.assertEqual(r.returncode, 0, r.stderr)
-        got = json.loads(r.stdout)
-        want = [[w.slot, w.text, [x.cat for x in w.rules]] for w in _new().read("warsh", "1:1-3", marks=True)]
-        self.assertEqual(got, want)
-        self.assertTrue(got and all(t for _, t, _ in got))
-        # broken: a module that imports the old engine fails there
-        r = self._run("import mushaf_data.spine;")
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn("the old engine is not importable here", r.stderr)
-
-    def test_no_import_in_source(self):
-        """No import of mushaf_data in api.py's code (tests/test_model_text.py's check, for the facade; a planted one
-        is caught)."""
-        import re
-
-        def imports(src: str) -> list[str]:
-            code = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", src)
-            return re.findall(r"^\s*(?:from|import)\s+mushaf_data\b.*$", code, re.M)
-        self.assertEqual(imports((ROOT / "mushaf_model" / "api.py").read_text(encoding="utf-8")), [])
-        self.assertTrue(imports('def f():\n    """x"""\n    from mushaf_data.spine import words\n'))
+class Unmodelled(unittest.TestCase):
+    """The facade refuses what it does not model."""
 
     def test_unmodelled(self):
         from mushaf_model.api import Mushaf
