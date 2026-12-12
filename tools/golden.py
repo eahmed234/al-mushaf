@@ -68,12 +68,17 @@ def _w(w) -> dict:
 
 
 def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
-    """One (rāwī, sūrah), read the slow way: every choice `candidates` tries is a whole-sūrah `Mushaf.read`."""
-    from checks import api
     rawi, sura = pair
     t = time.time()
+    return rawi, sura, capture(_M, rawi, sura), time.time() - t
+
+
+def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
+    """One (rāwī, sūrah), read the slow way: every choice `candidates` tries is a whole-sūrah `Mushaf.read`. `verify` also
+    runs the engine's own fast path (`candidates` on `m`, `Mushaf.switches` against each whole read) and raises if it differs;
+    tools/recorded.py leaves it off (the same capture at half the cost, with no import of the old engine)."""
+    from checks.candidates import candidates
     ref = str(sura)
-    m = _M
     calls: list = []
     marked = [_w(w) for w in m.read(rawi, ref, stop=False, marks=True)]
     plain = [_w(w) for w in m.read(rawi, ref, stop=False)]
@@ -105,10 +110,10 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
                 return {w.slot: w.text for w in self.read(rawi_, ref_, choice=choice, stop=stop) if w.text != base[w.slot]}
             return sw
 
-    slow = api.candidates(Rec(), rawi, ref)  # every choice read whole (the record, `switches`)
-    if hasattr(m, "switches"):
+    slow = candidates(Rec(), rawi, ref)  # every choice read whole (the record, `switches`)
+    if verify and hasattr(m, "switches"):
         # the engine's own fast path: candidates as the checks get them, and each recorded choice against its whole read
-        cand = api.candidates(m, rawi, ref)
+        cand = candidates(m, rawi, ref)
         sw = m.switches(rawi, ref, stop=False)
         base = {w.slot: w.text for w in m.read(rawi, ref, stop=False)}
         for c in calls:
@@ -126,7 +131,7 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
         raise AssertionError(f"candidates differ from the whole reads: {rawi} {ref}")
     out = {"marked": marked, "plain_sha": hashlib.sha1(json.dumps(plain, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
            "at_end": at_end, "choices": choices, "candidates": {s: sorted(v) for s, v in cand.items()}, "switches": _sorted(calls)}
-    return rawi, sura, out, time.time() - t
+    return out
 
 
 def _sorted(calls: list) -> list:

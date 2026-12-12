@@ -132,7 +132,38 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 | `python3 -m mushaf_data.occurrences` | al-Budūr's imālah lists against the detectors | S, B | occasional |
 | `python3 -m mushaf_data.profiles` | the profile table, expanded and validated | — | occasional |
 | `python3 -m render.ruku check` | the committed rukūʿ data against the print's own counts and numbering | S | occasional |
+| `python3 tools/recorded.py check [--quick] [--surah …] [--rawi …] [--jobs N]` / `take [--accept]` | the model's own output against `tests/recorded/model.json`, with the old engine refused (§ "The model's recorded output") | S | gate for any change to a rule, a statement or the data they read |
 | `python3 tools/golden.py take` / `compare` | engine output and check output, byte for byte, before and after a refactor | S, M | gate for refactors meant to change nothing |
+
+### The model's recorded output (`tools/recorded.py`)
+
+What it proves: the model's reading of every sūrah for every rāwī is what it was when the record was taken, and it needs
+no other engine to say so. For each (rāwī, sūrah) the capture is `tools/golden.py`'s (`golden.capture`: every word read
+with marks, the reading at the sūrah's end, `choices()`, and every non-default reading `checks.candidates.candidates`
+asks for: single switches, pairs, taḥrīr fallbacks, each read whole). `tests/recorded/model.json` holds two hashes per row
+(2,280 rows, about 125 KB): `default` (the default reading, its end, `choices()`) and `options` (every other reading),
+so a failure says which moved. The file holds hashes only, no text. The capture runs with `mushaf_data` refused (the
+finder of `tests/model_no_old_engine.py`), and each job checks that nothing of it loaded.
+
+```bash
+python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 19 rows, about 45 s of CPU
+nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 28 min
+python3 tools/recorded.py check --rawi warsh --surah 2   # one rāwī or sūrah (--rawi, --surah take lists and ranges)
+nice taskset -c 0-6 python3 tools/recorded.py take --accept --jobs 7   # re-record after an intended change
+```
+
+`tests/test_recorded.py` runs the quick subset inside `tools/test.py`, with broken rules and statements it must fail on.
+`QUICK` is chosen so that every key of `data/statements/keys.yaml` is a rule of some row of it (the test asserts this
+with `uncovered`); the keys no row of the record holds as a rule at all are named in `UNRECORDED`, with the reason:
+the stop-form keys `hamz_waqf_final`, `hamz_waqf_mid`, `hamz_waqf_zaid` and `hamzatayn_waqf` (the capture reads a stop only
+at a sūrah's end: `choices(stop=False)`), `taghliz_lam` and `tarqiq_ra` (no rule yet), and keys with no values or no table.
+A change to what reads those is not caught by the record.
+
+After an intended change: `check` prints every row that differs and, where the full capture of the recorded state is on
+disk (`build/recorded/<rāwī>/<sūrah>.json.gz`, written by `take`, gitignored), the words: rāwī, sūrah, slot, field,
+before → after. Read them (a shown image for anything judged by eye), then `take --accept` for the rows touched (all if
+unsure). `take` without `--accept` prints the rows whose hash changed and writes nothing. Commit the new
+`tests/recorded/model.json` with the change that moved it; a diff of that file lists the (rāwī, sūrah) rows.
 
 ### Where the headline numbers print
 
@@ -216,7 +247,7 @@ first. A changed frozen file is reported as a thaw: the counts show what it touc
 | Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
 | Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the entry is reviewed |
-| Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
+| Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `python3 tools/recorded.py check --quick` between edits, the full `check` before finishing; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 

@@ -323,10 +323,19 @@ methods: `checks.usul_listed` (a stop inside an āyah), `checks.mudgham` (every 
 
 **Stage 5.**
 
-- Retire the old engine and the freeze: port the pinned checks (a stop inside an āyah, the occurrences with their wujūh,
-  a reading with no farsh, the kubrā edition) or retire them.
-- Move what the build still takes from `mushaf_data` into the model's own modules, and keep `tags.yaml` and
-  `lexicon.yaml` as data by hand (or by a generator that reads the tables only).
+Decided 2026-12-11: the model is no longer held to the old engine's output. What proves it is its own recorded output
+(`tools/recorded.py`: a change shows which rāwī and sūrah moved, and the record is retaken once the change is
+accepted), KFGQPC's prints (`checks.api`) and the pages.
+
+- The old engine, the parity tools, `adapter.py` and the freeze go, after a tag (`old-engine-final`) on the last commit
+  that has them. Tests of the old engine's internals go with it; a test of a fact is kept on the model.
+- The pinned checks: a stop inside an āyah, the occurrences with their wujūh and a reading with no farsh are ported or
+  retired; the kubrā edition's check is parked until the kubrā is rebuilt on the model.
+- `data/statements/` and `data/relations/` become the authored record. `data/usul/`, `categories.yaml`,
+  `profiles.yaml` and `constraints.yaml` leave the tree with the old engine. Statements lose what only mirrored it
+  (`row`, `kind: engine`, `cites`; the old listing order and record names in `keys.yaml`).
+- The hidden keys (`api.HIDE`) stay hidden and the list moves into data; showing one is a ruling on a reading.
+- The shared base (spine, paths, ruwāt, YAML, text, cache, counts) moves to its own package.
 - `checks.api --quick` takes about 1½ min on the model (seconds on the old engine); a full model pack build is about
   30 to 35 minutes with seven workers, the old engine's about 11.
 

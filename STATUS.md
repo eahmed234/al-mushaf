@@ -102,7 +102,8 @@ Rendering (by eye; sheets in `build/`):
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`): stages 0-4 done (the switch
    2026-12-10: render, checks and tools read the model; `render/engine.py`, `--engine old` until stage 5). Left:
    39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old engine and the freeze retired,
-   the checks pinned to the old engine ported or retired.
+   the checks pinned to the old engine ported or retired. Step 1 done 2026-12-11: the model's own output is recorded
+   (`python3 tools/recorded.py check [--quick]`, `tests/recorded/model.json`, docs/checks.md; the stop forms mid-text are not in it).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء
    texts; `combine`'s `unplaced_*` lines for 1-6. Log: "Next steps, in order", items 0-1.
