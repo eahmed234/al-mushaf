@@ -92,6 +92,17 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
+- **Stop forms are named from their parts** (Eisa, 2026-12-12; not built). Every derivation of the stop on a hamzah
+  gets a name composed of what the hamzah becomes, the stop mode and the length, so none can be derived without a
+  name; the 25 hand-written labels are renamed to the same scheme and `Derivation.old` goes. The print audit found
+  about 1,400 derived forms that no choice could name. Packs, label texts and the record change once.
+- **Zāʾid letters come from a table, not from a guess** (Eisa, 2026-12-12; not built). A file in `data/statements/`
+  lists every word form with a candidate letter before a hamzah and how many of its letters are zāʾid, each
+  correction citing its page; the validator fails on such a word that is not listed. Stripping و ف ب ل ك س was wrong
+  for root letters (the بئس, سأل, فئة kind: muradi 74, 144; wafi 122-123). The Quranic Arabic Corpus morphology is
+  a cross-check only, read from a local gitignored copy when present: its terms (GNU licence, verbatim copies) keep
+  it out of the repo, it covers Ḥafṣ's words only, and where it differs from the pages (the كأن family, muradi
+  152-156) the pages decide. Tested against it on 2026-12-12: 2,967 words agree, 228 (60 forms) to review.
 
 ## Process rules
 

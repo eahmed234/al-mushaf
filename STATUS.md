@@ -103,6 +103,8 @@ Rendering (by eye; sheets in `build/`):
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
    - The eight stop rulings of 2026-12-12 (decisions.md, Reading rulings, with their pages): not built yet.
+   - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
+     the zāʾid letters from a table, the corpus morphology a local cross-check.
    - The causes of the print audit, in the order: the stop-form faults the pages settle, the small waṣl patterns, the
      page's opening word, labels for the unlabelled stop forms, the idghām ṣaghīr rule family (log entry above).
    - 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); 43:58:2's typing (Needs a ruling 12).
