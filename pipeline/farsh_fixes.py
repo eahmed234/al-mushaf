@@ -7,7 +7,7 @@
   private rows repo (pipeline/out/farsh/extra.yaml) and loaded here.
 - NOTES: a remark written above a place's entry in data/farsh_books (the built file is never edited by hand).
 
-Add an entry with its page in a comment; rerun `python3 -m pipeline.batch --surah …` (docs/extraction.md §2).
+Add an entry with its page in a comment; rebuild with `python3 -m pipeline.farsh_edits apply SURAH` (docs/extraction.md §2).
 """
 import re
 from pathlib import Path

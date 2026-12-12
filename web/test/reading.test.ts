@@ -2,7 +2,7 @@
  *  choice (src/options.ts `readingConflicts`, the port of mushaf_model/relations.py `check`, scope "reading"), and its
  *  rows on the stop by their `binds`; a catalogue without the field (pack/v5 as the old engine builds it) by `binds`
  *  alone, as before. Small catalogues made here for each rule, with the broken input each catches; then the validity
- *  vectors (`render.pack --engine model validity`) of a model build, if one is there, against `globalConflicts`, with
+ *  vectors (`render.pack validity`) of a model build, if one is there, against `globalConflicts`, with
  *  the same broken inputs run on the real rows. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -88,8 +88,8 @@ test("rows on the stop still bind by their pages (`at_stop`) when the catalogue 
 // --- the validity vectors of a model build -------------------------------------------------------------------
 
 const MODEL = process.env.MODEL_PACK ?? join(REPO, "build/pack");
-const HOW = "build the model packs and their vectors: python3 -m render.pack --engine model --out DIR build (or " +
-  "catalogue, over built packs) && python3 -m render.pack --engine model --out DIR validity; then MODEL_PACK=DIR npm test";
+const HOW = "build the model packs and their vectors: python3 -m render.pack --out DIR build (or " +
+  "catalogue, over built packs) && python3 -m render.pack --out DIR validity; then MODEL_PACK=DIR npm test";
 interface Vec { keys: [string, string[]][]; waqf: string[] | null; count: number; refused: string; rows: Record<string, string[]>; partial: [Record<string, string>, string[]][] }
 
 function vectorData(): { cats: Map<string, Catalogue>; vec: Record<string, Vec> } | null {

@@ -1,7 +1,7 @@
 """The new model's segments, decoder and ḍabṭ writer (mushaf_model/, docs/usul-model.md §5.1, §5.6).
 
 The full round trip (the spine and all twenty ruwāt over 114 sūrahs) is `python3 tools/model_roundtrip.py`; here the
-whole spine, a sample of readings, and state changes whose text the old engine writes. No Arabic is typed here: every
+whole spine, a sample of readings, and state changes whose text the writer gives. No Arabic is typed here: every
 word comes from the spine or from `Mushaf.read`.
 """
 import unittest
@@ -23,12 +23,12 @@ def _words():
 
 @lru_cache(maxsize=None)
 def _mushaf():
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf
     return Mushaf()
 
 
 def _read(rawi: str, slot: str) -> str:
-    """The old engine's text at a slot, read joined to what follows (as inside a whole-sūrah reading)."""
+    """The model's text at a slot, read joined to what follows (as inside a whole-sūrah reading)."""
     s, a, _ = slot.split(":")
     return {w.slot: w.text for w in _mushaf().read(rawi, f"{s}:{a}", stop=False)}[slot]
 
@@ -58,15 +58,18 @@ class RoundTrip(unittest.TestCase):
                         self.assertEqual(write(decode(w.text)), w.text, (rawi, w.slot))
 
     def test_an_order_the_writer_does_not_use_is_kept(self):
-        """al-Qunbul's ṣirāṭ (farsh_text) writes the small sīn before the ṣād's kasrah; the order comes back."""
+        """A word whose small sīn (U+06DC) is typed before the ṣād's kasrah, not after it as the writer draws it: the
+        order comes back."""
         w = _read("qunbul", "1:6:2")
-        segs = decode(w)
+        typed = w.replace("\u0650\u06dc", "\u06dc\u0650")
+        self.assertNotEqual(typed, w)
+        segs = decode(typed)
         self.assertTrue(any(s.order for s in segs))
-        self.assertEqual(write(segs), w)
+        self.assertEqual(write(segs), typed)
         # the same segments in the writer's order are a different text with the same marks
         plain = write([s.but(order=None) for s in segs])
-        self.assertNotEqual(plain, w)
-        self.assertEqual(sorted(plain), sorted(w))
+        self.assertEqual(plain, w)
+        self.assertEqual(sorted(plain), sorted(typed))
 
 
 @spine

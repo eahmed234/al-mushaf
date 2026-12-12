@@ -1,20 +1,13 @@
 """Reading packs (render/pack.py): a client with no engine resolves any choice on a page to the engine's own page view.
 
-Builds a few page packs here (not from build/pack) and checks them against render.page.page_view: the default, every
-single switch, random multi-key choices; the constraints as data against mushaf_data.constraints.allowed; the
-catalogue's invariants. The big sampled proof is `python -m render.pack prove` (build/pack/proof.json).
-
-`Packs` tests the old engine's pack path by name (stage 4, 2026-12-10): it builds from `mushaf_data.api.Mushaf` and
-compares with `mushaf_data.constraints`, so it sets MUSHAF_ENGINE=old while it runs (render.pack reads the engine's
-name for the constraint rows). The model's path: tests/test_pack_relations.py, and `render.pack prove` on build/pack."""
+Builds a few page packs here (not from build/pack) with the model (mushaf_model.api) and checks them against
+render.page.page_view: the default, every single switch, random multi-key choices; the catalogue's invariants. The big
+sampled proof is `python -m render.pack prove` (build/pack/proof.json)."""
 import itertools
-import os
 import random
 import unittest
-from unittest import mock
 
-from mushaf_data import api
-from mushaf_data.constraints import allowed, at_stop
+from mushaf_model import api
 from render import page as P
 from render import pack as K
 
@@ -33,10 +26,6 @@ SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 32), ("hisham
 class Packs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from render import engine
-        cls._old = mock.patch.dict(os.environ, {engine.VAR: "old"})
-        cls._old.start()
-        cls.addClassCleanup(cls._old.stop)
         cls.m = api.Mushaf()
         cls.built = {(r, p): K.build_page(cls.m, r, p) for r, p in SAMPLE}
 
@@ -106,22 +95,6 @@ class Packs(unittest.TestCase):
         with self.assertRaises(ValueError):
             K.resolve(pack, {"badal": "no_such_wajh"})
         self.same(pack, {"no_such_key": "x"})   # a key not on the page is ignored
-
-    def test_constraints_as_data_equal_allowed(self):
-        for (r, p), (pack, _) in self.built.items():
-            sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
-                  and k not in pack["tied"]]
-            word = self.m._stop_word(r, P.covering_ref(P.page_lines(p)), None)
-            pos = {k[0]: i for i, k in enumerate(pack["keys"])}
-            for combo in itertools.product(*[range(len(pack["keys"][i][1])) for i in sw]):
-                ix = [0] * len(pack["keys"])
-                for i, j in zip(sw, combo):
-                    ix[i] = j
-                for k, par in pack["tied"].items():
-                    ix[pos[k]] = ix[pos[par]]
-                ch = {k: w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "u"}
-                lab = next((w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "w"), None)
-                self.assertEqual(not K.violated(pack, ix), allowed(r, at_stop(ch, word, lab)), (r, p, ch, lab))
 
     def test_khallad_sakt_al_waqf_binds_at_the_stop(self):
         """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 32's stop
@@ -198,7 +171,7 @@ class Packs(unittest.TestCase):
 
     def test_catalogue_labels(self):
         """Every uṣūl and waqf key has a `what` and every wajh a label, from data/usul (render.pack.LABELS is empty);
-        the waqf forms carry the pages of mushaf_data.waqf, not the module's name."""
+        the waqf forms carry the pages of the books, not a module's name."""
         self.assertEqual(K.LABELS, {})
         for (r, p), (pk, fx) in self.built.items():
             cat = K.catalogue(r, {p: pk}, {p: fx})
@@ -214,7 +187,6 @@ class Packs(unittest.TestCase):
                         for w in k["wujuh"]:
                             self.assertTrue(w["cites"], w)
                             self.assertNotIn("mushaf_data", " ".join(w["cites"]))
-        self.assertEqual(K.label_of("naql", "hamz_waqf", __import__("mushaf_data.usul_tables", fromlist=["x"]).tables())[1], "naql")
 
     def test_pack_form_round_trips(self):
         for (r, p), (pack, _) in self.built.items():
@@ -268,7 +240,7 @@ class SameBytes(unittest.TestCase):
         import sys
         from pathlib import Path
         root = Path(K.__file__).resolve().parents[1]
-        code = ("from mushaf_data.api import Mushaf; from render import pack as K; "
+        code = ("from mushaf_model.api import Mushaf; from render import pack as K; "
                 "pk, fx = K.build_page(Mushaf(), 'abul_harith', 35); print(K._dump(pk) + K._dump(fx))")
         out = [subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
                               env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}).stdout

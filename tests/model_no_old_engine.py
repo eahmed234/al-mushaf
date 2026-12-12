@@ -12,7 +12,7 @@ verdict on the selection with one implication's tuple replaced by one it does no
 "sites" the sites of the three madd keys that change no text (MADD_KEYS: docs/history-usul-model.md, "Stage 0, part 1"), each
 with the statements' choice key and values there, and "passage" the span's slots, context word, stop, stop word, group
 read at each farsh word, `farsh:` keys with their values, and the farsh word's text under each non-default value read on
-its own. The test compares the texts, the sites and the passage with the old engine's.
+its own. The test compares the texts, the sites and the passage with the in-process model's.
 
 An argument `RAWI:REF@CHOICE` (CHOICE a JSON object) reads the passage from (rāwī, ref, choice) alone with
 mushaf_model/choices.py (docs/history-usul-model.md, "Stage 0, part 3a"): {"choices": Choices.choices() as key → values,

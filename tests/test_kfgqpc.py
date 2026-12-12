@@ -52,3 +52,13 @@ class VowelKey(unittest.TestCase):
         self.assertEqual(key("طَعَامٖ"), key("طَعَامٍ"))        # open and stacked tanwīn
         from checks.kfgqpc import vowels
         self.assertEqual(vowels("ٱلۡهُدَىٰ"), vowels("الْهُد۪ىٰ"))  # the imālah mark stands for the fatḥah
+
+
+class SmallMarks(unittest.TestCase):
+    """The small wāw / yāʾ (a ṣilah, a yāʾ zāʾidah) are not in `key` but are counted by `small` (checks.api's guard 4)."""
+
+    def test_small(self):
+        from checks.kfgqpc import key, small
+        self.assertEqual(key("مِنۡهُ"), key("مِنۡهُۥ"))  # the key never saw it
+        self.assertNotEqual(small("مِنۡهُ"), small("مِنۡهُۥ"))
+        self.assertEqual(small("ٱلدَّاعِۦ"), (0, 1))

@@ -10,9 +10,9 @@ reasons behind a decision.
   Qurʾānic text or a qirāʾāt fact from memory.
 - **This repo is public: never commit book text.** Quotes stay in `pipeline/out/` and
   `pipeline/work/` (gitignored).
-- **Uṣūl are frozen.** Do not change a file in `pipeline/usul_freeze.py`'s `FROZEN` (most of
-  `mushaf_data/`, `data/usul/`, `data/constraints.yaml`, …) without an approved thaw. Rendering
-  needs go in new modules on top of `Mushaf.read()`. See `docs/extraction.md`.
+- **A change to the engine or the uṣūl data is shown by the record.** `python3 tools/recorded.py check` names the rāwī
+  and sūrah whose reading moved and the words; a moved reading is accepted by the maintainer before the record is retaken
+  (`take --accept`). The old engine is under the tag `old-engine-final`.
 - **Check the data before calling something taḥrīr, khulf or an omission.** Ask the maintainer only what
   the pages cannot answer, neutrally, with the page numbers.
 - **Anything judged by eye is shown as an image**: the print beside the output.

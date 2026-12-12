@@ -13,8 +13,7 @@ Two rules hold on the whole path:
 ## 1. The path
 
 ```
-Mushaf.read(rawi, ref, choice, marks=True)            mushaf_model/api.py (render/engine.py picks it;
-                                                      mushaf_data/api.py with --engine old)
+Mushaf.read(rawi, ref, choice, marks=True)            mushaf_model/api.py
         │
         ▼
 render/page.py  view() / page_view()                  page view, schema 5
@@ -105,14 +104,12 @@ $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 # checks and the shaping parity test read every rāwī's word texts there (pages 50-267: the three above only)
 $PY -m render.page --page 1-49 268-604 --all --shape-dump
 
-# reading packs and catalogues from the uṣūl model (render/engine.py: the default since stage 4, 2026-12-10):
+# reading packs and catalogues from the uṣūl model (the only engine since stage 4, 2026-12-10):
 # 20 ruwāt × pages 1-604, 1,520 bundles, about 32 min wall with --jobs 7 (build/pack/build.json: 1,915 s, 13,311
 # worker-seconds, 2026-12-10). Incremental by input hash; any change to mushaf_model/*.py rebuilds every bundle.
 # The pages are render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of
 # data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 7
-# the same from the old engine (--engine old or MUSHAF_ENGINE=old; about 11 min), elsewhere than build/pack
-$PY -m render.pack --engine old --out build/stage2/pack_old build --jobs 7
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
 $PY -m render.pack validity         # build/pack/vectors/validity.json, needed by web/test/reading.test.ts
 $PY -m render.pack prove            # optional: random choices against the engine and the relation (about 35,000)
@@ -333,8 +330,8 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 | `view` | the default page view in pack form: top-level `rules` and `notes` moved into the word that owns them; rule references (`marks[].rule`, `bars[]`, `notes[].rule`) become stable ids `"{owner slot}#{k}"`; no `choice`. A rule `off_page` (owned by a word read before the page, its letters on it: al-Sūsī p355, the idghām of 24:36:14 on 24:37:1) is carried first by the page's first word and keeps its own `slot` |
 | `keys` | `[[name, [wajh, …], kind], …]`, default wajh first. Kind `u`: an [uṣūl](glossary.md) key (single-wajh keys included, since a constraint binds on presence); `f`: a farsh [khulf](glossary.md) `farsh:{slot}` whose wujūh are word texts; `w`: `waqf`, the forms at the page's stop word |
 | `tied` | `{key: parent}`: a finer case read with the category it refines; never offered, takes the parent's wajh |
-| `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds (old engine: `mushaf_data.cases.SUBCATS`; model: the equality rows of `data/relations/` marked `as_base`) |
-| `constraints` | `[{id, cats, allowed, cite}]`: enforced [taḥrīr](glossary.md) constraints that can bind on this page (old engine: `data/constraints.yaml`; model: the implications of `data/relations/`, `render/validity.py`, the same rows) |
+| `as_base` | `{key: category}`: page keys that a constraint written for `category` also binds (the equality rows of `data/relations/` marked `as_base`) |
+| `constraints` | `[{id, cats, allowed, cite}]`: enforced [taḥrīr](glossary.md) constraints that can bind on this page (the implications of `data/relations/`, `render/validity.py`, the same rows) |
 | `var` | `{slot: [deps, {"i.j…": item}]}`: per word a choice can change, the key indices it depends on and, per combination of their wajh indices, the word item in pack form (only where it differs from the default) |
 
 ### Resolving a choice
@@ -356,9 +353,9 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 
 It differs from the engine in two ways: a `farsh:` key for a slot on another page is not checked against that slot's
 texts, and an unknown `waqf` label reads as no label (step 1), so one global waqf choice resolves on every page.
-A constraint on a key the stop adds (`constraints.at_stop`: `waqf_al`, Khallād's sakt at the stop) is written on the
-page's own keys, its `cats` ending in `waqf` and its rows the engine's verdicts (`PageReader._at_stop`); the catalogue's
-binding carries them as `at_stop`. Built from the model, the rows are the relation's (`render/validity.py page_rows`:
+A constraint on a key the stop adds (`waqf_al`, Khallād's sakt at the stop) is written on the
+page's own keys, its `cats` ending in `waqf` and its rows the engine's verdicts; the catalogue's
+binding carries them as `at_stop`. The rows are the relation's (`render/validity.py page_rows`:
 `khallad_sakt_al_waqf` over the takhfīf of the article's hamzah, each label's derivations from the facade's stop forms),
 equal row for row (`tests/test_pack_relations.py`).
 
@@ -377,7 +374,7 @@ implications over choice keys. `options.ts readingConflicts` judges the choice m
 then every uṣūl key not set at the catalogue's first wajh) by them, a port of `Relations.check(scope="reading")`; rows
 on the stop stay with their pages (`binds` with `at_stop`). `globalConflicts` takes that path when the catalogue has
 `relations` and keeps the `binds` path for a catalogue without (pack/v5 as the old engine builds it, which the site
-deployed until stage 4). The proof: `python3 -m render.pack --engine model --out DIR validity` writes `vectors/validity.json`
+deployed until stage 4). The proof: `python3 -m render.pack --out DIR validity` writes `vectors/validity.json`
 (every selection of the offered keys a row names, with every stop label for a rāwī with a stop row, judged by the
 relation alone; 2,000 random partial choices each), and `web/test/reading.test.ts` (build/pack, or `MODEL_PACK=DIR`)
 checks `globalConflicts` against all of them, and that the binds-only check, unset keys skipped, a row dropped or a tuple
@@ -387,8 +384,8 @@ removed would each fail. Warsh: 93,312 selections, 91,627 refused; the binds-onl
 single switch of another key. `fill` then reads every allowed combination of a word's deps, at most `PRODUCT_CAP`
 (4096). That a word depends on nothing else is tested, not derived: `prove` draws random multi-key choices (20 per
 page by default) on 40+ pages per rāwī, plus every page where a word depends on 3+ keys. It compares `resolve` with
-the engine and checks `violated` against `mushaf_data.constraints.allowed` (built from the model: against the relation's
-implications in span scope, `_relation_proof`, the stop label's derivations from the facade). Last result
+the engine and checks `violated` against the relation's
+implications in span scope (`_relation_proof`, the stop label's derivations from the facade). Last result
 (`build/pack/proof.json`, pages 1-604, 2026-12-11): 35,017 cases, 2,795 refused (all Warsh's), 0
 failures; constraint proof 0 mismatches for every rāwī. The refused count follows which pages the spread samples
 (pages 1-293 on 2026-12-04: 16,922 / 1,574 / 0).
@@ -398,8 +395,8 @@ Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, so
 UTF-8, sha256 hex. `pack.ts canonicalJSON` reproduces Python's key order by code point.
 
 **Incremental build.** A bundle is rebuilt when `input_hash` changes. The hash covers `data/`, `mushaf_data/*.py`,
-`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, `engine.py`, the spine, the font, and the
-pack-making functions of `pack.py`; built from the model, also `mushaf_model/*.py` and the engine's name. The catalogue is remade on every build. The input hash is one value for every bundle of a
+`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, `validity.py`, `mushaf_model/*.py`, the spine, the font, and the
+pack-making functions of `pack.py`. The catalogue is remade on every build. The input hash is one value for every bundle of a
 build, so any edit rebuilds them all; a bundle's bytes are the same whenever its content is (no field follows the
 process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names each file by the sha256 of
 its bytes (§7), so an app downloads only what changed.
@@ -710,7 +707,7 @@ not a separate control: it follows the Lines setting. Pages are laid out 1,040 p
 | Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; DigitalKhatt's are kept for now (decisions.md) |
 | Verse across a page | where the rāwī's verse runs over the page (Warsh, Qālūn p85, 317, 354, 355; al-Bazzī, Qunbul p34, 85, 354, 355; al-Dūrī, al-Sūsī p34, 85, 258, 354, 355: `render.numbering crossing_pages`) the page's last word is read in waṣl and the next page from that verse's start (`render.page.page_span`); the only text changes over the exported views are al-Sūsī's idghām kabīr 24:36:14 → 24:37:1 (p354-355). The earlier words read with the next page are context: a rule of theirs is kept only where its letters land on the page |
 | Justification | at 16,500 units 22.8% of Ḥafṣ's lines are still scaled horizontally (worst about 0.77, p579:3); the font's shrink features (`shr2`, `sch1`) run in neither stock HarfBuzz nor DigitalKhatt's `hb.wasm` (plain HarfBuzz 10.4.0, same glyphs and advances, tried 2026-12-05: `build/print_sheets/justify/dk_hb/`); the ṣilah small wāw sits close to the next word (`silahPad` mitigates) |
-| Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from frozen `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
+| Labels | `farsh_feature` (ishmām, ikhtilās) is no catalogue key (no choice; the catalogue's labels come from `data/usul`): its labels are `web/src/labels.ts` `FEATURE_LABELS`, the feature's name transliterated ("farsh · ishmām") |
 | Bar colours | Several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`) |
 | Taḥrīr | constraints with a `cond` are published as `exception: true`. Since stage 4 the published catalogues are the model's, with `relations`: a relation's row holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out, and the options panel says so (`options.ts exceptionNote`); a catalogue without `relations` (the old engine's) leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form since the thaw of 2026-12-05 (above); the stop on شيء stays outside it (ruled 2026-12-05) |
 | Two differing rules on one letter | a letter takes the last mark's colour (`layout.ts`), so where two rules that differ mark the same letters one colour shows; the word card names both. Since stage 4 (the model's views and packs) 10 words: al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah (2:31:12, 17:102:6, 34:40:7, 38:15:3), Warsh's naql under the hamzatayn (2:140:14, 58:13:1); the old engine had none (`build/stage4/mark_overlap_differs.txt`; `layout.test.ts` names them). How to show both is open |

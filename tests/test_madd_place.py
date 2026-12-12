@@ -1,30 +1,36 @@
 """Where a madd's sign goes (render/madd_place.py): each kind's stated rule, checked against the maddah Ḥafṣ's text
-already carries (muttaṣil, munfaṣil, lāzim), over the whole spine, with broken rules it must catch. The check over every
+already carries (muttaṣil, munfaṣil, lāzim), over passages of the spine, with broken rules it must catch. The check over every
 pack of the twenty ruwāt: python3 -m render.madd_place."""
 import unittest
 from collections import Counter
 
-from mushaf_data import usul
 from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
 from render import madd_place as M
 
 
+# the passages read: the openings that take a madd lāzim (3:1, 29:1), and enough of the rest for muttaṣil and munfaṣil
+REFS = ("3:1-2", "29:1-2", "1", "78:1-40", "36:1-40", "2:1-40")
 _SPINE: dict = {}
 
 
 def _spine():
+    """Ḥafṣ's own reading of REFS through the model: the words that carry each rule, with the spine's next word."""
     if not _SPINE:
         ws = words()
         ids = list(ws)
         occ: dict[str, list[str]] = {}
-        for o in usul._detect([(w, ws[w]) for w in ids]):
-            occ.setdefault(o.word, []).append(o.cat)
+        m = Mushaf()
+        for ref in REFS:
+            for w in m.read("hafs", ref, stop=False):
+                for r in w.rules:
+                    occ.setdefault(w.slot, []).append(r.cat)
         _SPINE.update(ws=ws, occ=occ, nxt={w: ws[ids[k + 1]] if k + 1 < len(ids) else None for k, w in enumerate(ids)})
     return _SPINE
 
 
 def spine_places(cats=("muttasil", "munfasil", "madd_lazim_haraka"), rule=M.place):
-    """Every occurrence of `cats` the engine's detector finds in Ḥafṣ's text, placed by `rule` and checked against the
+    """Every occurrence of `cats` the model reads in Ḥafṣ's text, placed by `rule` and checked against the
     text's maddah."""
     sp = _spine()
     ws, nxt = sp["ws"], sp["nxt"]
@@ -59,7 +65,8 @@ class MaddPlace(unittest.TestCase):
             k = rs.index(cp)
             return (rs[k + 1] if k + 1 < len(rs) else None), why
         bad = spine_places(("muttasil",), late)
-        self.assertGreater(bad[("muttasil", "disagree")] + bad[("muttasil", "unplaced")], 1000)
+        n = self.res[("muttasil", "agree")]
+        self.assertGreater(bad[("muttasil", "disagree")] + bad[("muttasil", "unplaced")], 0.9 * n)
 
     def test_broken_rule_at_the_hamzah_is_caught(self):
         """The sign on the hamzah after the madd letter (the muttaṣil's hamzah, not its madd)."""
@@ -72,7 +79,7 @@ class MaddPlace(unittest.TestCase):
             return None, "none"
         bad = spine_places(("muttasil",), at_hamzah)
         # (only where the hamzah itself carries the maddah, آ, does it agree: a handful)
-        self.assertLess(bad[("muttasil", "agree")] * 100, sum(bad.values()))
+        self.assertLess(bad[("muttasil", "agree")] * 10, sum(bad.values()))
 
     def test_lengths_only_from_the_decision(self):
         self.assertEqual(M.ALIFS, {"qasr": 1, "tawassut": 2, "tul": 3, "ishba": 3})

@@ -6,7 +6,7 @@ NearLetters (idgham_kabir_label_mithlayn; fails on 27360a5): his merge of two ne
 (wafi 53, 62)."""
 import unittest
 
-from mushaf_data.api import Mushaf
+from mushaf_model.api import Mushaf
 
 
 M = None

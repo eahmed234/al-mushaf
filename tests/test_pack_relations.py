@@ -1,10 +1,9 @@
 """Stage 3 (docs/history-usul-model.md, "Stage 3"): the packs built from the model take their validity from the relation
-(render/validity.py), not from mushaf_data.constraints. Here, on a few pages read by the model's facade: the page's
-`as_base` and constraint rows equal the old rows (render.pack PageReader._old_rows, mushaf_data.constraints) row for
-row; the pack's rows agree with the relation in span scope on every combination (render.pack `_relation_proof`); the
-catalogue's `relations` field; the whole reading's verdict of the validity vectors. Each check with a broken input it
-catches: an `as_base` pair dropped, a row dropped, a tuple removed or altered (also on the stop row), a key with wujūh
-that differ by page, the scope of a row flipped to the page's. No Arabic is typed here.
+(render/validity.py). Here, on a few pages read by the model's facade: the page's `as_base` and constraint rows; the pack's
+rows agree with the relation in span scope on every combination (render.pack `_relation_proof`); the catalogue's
+`relations` field; the whole reading's verdict of the validity vectors. Each check with a broken input it catches: an
+`as_base` pair dropped, a row dropped, a tuple removed or altered (also on the stop row), a key with wujūh that differ by
+page, the scope of a row flipped to the page's. No Arabic is typed here.
 """
 import copy
 import unittest
@@ -52,14 +51,6 @@ def _page(rawi: str, page: int):
     return keys, ref, stop, waqf, tied(occs, avail)
 
 
-def _old(rawi, page):
-    from render.pack import PageReader
-    keys, ref, _, waqf, _ = _page(rawi, page)
-    r = object.__new__(PageReader)
-    r.keys, r.ref = keys, ref
-    return r._old_rows(_m(), rawi, keys, waqf)
-
-
 def _new(rawi, page, R=None):
     from render import validity
     keys, ref, stop, _, _ = _page(rawi, page)
@@ -73,34 +64,30 @@ def _meta(rawi, page, R=None):
 
 
 class AsBase(unittest.TestCase):
-    def test_the_relation_holds_the_old_pairs(self):
-        from mushaf_data.cases import SUBCATS
-        self.assertEqual(RL.load().as_base(), {k: v[2] for k, v in SUBCATS.items() if v[2]})
+    def test_the_relation_holds_the_pairs(self):
         self.assertEqual(RL.load().as_base("warsh")["imala_alif_tanith"], "imala_ya")
+        self.assertTrue(RL.load().as_base())
 
     def test_a_pair_dropped_is_caught(self):
-        from mushaf_data.cases import SUBCATS
         R = _fresh()
         del _row(R, "tied:imala_alif_tanith=imala_ya")["as_base"]
-        self.assertNotEqual(R.as_base(), {k: v[2] for k, v in SUBCATS.items() if v[2]})
+        self.assertNotIn("imala_alif_tanith", R.as_base("warsh"))
 
 
 @spine
 class PageRows(unittest.TestCase):
-    """The rows the model build writes equal the old build's, row for row (as JSON: ids, cats, tuples, cites, order)."""
+    """The rows the model build writes for a page (as JSON: ids, cats, tuples, cites, order)."""
 
-    def test_equal_to_the_old_rows(self):
-        for rawi, page in PAGES:
-            with self.subTest(rawi=rawi, page=page):
-                self.assertEqual(_new(rawi, page), _old(rawi, page))
+    def test_rows(self):
         self.assertTrue(_new("warsh", 8)[0], "p8 has an as_base key")
         self.assertTrue(any(c["cats"][-1] == "waqf" for c in _new("khallad", 32)[1]), "p32 has the stop row")
+        self.assertTrue(any(c["id"] == "warsh_badal_arid" for c in _new("warsh", 2)[1]))
 
     def test_broken_rows_are_caught(self):
         def broken(rawi, page, f):
             R = _fresh()
             f(R)
-            return _new(rawi, page, R) != _old(rawi, page)
+            return _new(rawi, page, R) != _new(rawi, page)
         self.assertTrue(broken("warsh", 2, lambda R: R.implications.remove(_row(R, "warsh_badal_arid"))))
         self.assertTrue(broken("warsh", 2, lambda R: _row(R, "warsh_badal_arid")["allowed"].pop()))
         self.assertTrue(broken("warsh", 8, lambda R: _row(R, "tied:imala_alif_tanith=imala_ya").pop("as_base")))

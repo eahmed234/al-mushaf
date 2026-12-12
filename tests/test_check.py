@@ -252,7 +252,7 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.kind("data/farsh_text/018.yaml"), "farsh_text")
         self.assertEqual(C.kind("data/farsh_edits/018.yaml"), "farsh_edits")
         self.assertEqual(C.kind("data/usul/imala.yaml"), "usul")
-        self.assertEqual(C.kind("mushaf_data/api.py"), "frozen")
+        self.assertEqual(C.kind("mushaf_data/api.py"), "engine")
         self.assertEqual(C.kind("mushaf_data/farsh_features.py"), "engine")
         self.assertEqual(C.kind("mushaf_model/rules.py"), "engine")   # (the engine since stage 4: all 114 read)
         self.assertEqual(C.kind("mushaf_data/cache.py"), "register")

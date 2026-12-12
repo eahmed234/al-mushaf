@@ -3,8 +3,7 @@ import unittest
 
 from checks import counts as check
 from mushaf_data import counts as C
-from mushaf_data.api import RAS_COUNT, Mushaf
-from mushaf_data.cases import ELEVEN
+from mushaf_model.api import Mushaf
 
 
 class TestTable(unittest.TestCase):
@@ -46,11 +45,6 @@ class TestRasAy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.m = Mushaf()
-
-    def test_counts_named(self):
-        self.assertEqual(RAS_COUNT["warsh"], ("madani2", "madani1"))
-        self.assertEqual(RAS_COUNT["duri_abuamr"], ("basri", "madani1"))
-        self.assertEqual(ELEVEN, {20, 53, 91, 87, 92, 93, 96, 79, 80, 75, 70})
 
     def test_79_37(self):
         # من طغى: Baṣrī, Shāmī, Kūfī count it, the Madanīs and the Makkī not (budur 337; faraid, bayan)

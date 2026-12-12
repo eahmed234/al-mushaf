@@ -1,38 +1,24 @@
-"""The passage without the old engine (docs/history-usul-model.md, "Stage 0, part 2"): mushaf_model/span.py, the rāwī's slots for a
-span (his added and empty slots), the context word, the stop and the stop word, and the farsh text he reads at each
-farsh word (his khulf, the `farsh:` keys and their values in order), with the words the rules run on. The whole proof
-is `python3 tools/model_parity.py --part passage` (every rāwī: each sūrah, each page as the render reads it, each āyah,
-a sample of ranges, every non-default `farsh:` value); here a sample, and for each check a broken input it catches: an
-added slot dropped, an empty slot kept, the wrong group read for a khulf, a `farsh:` key's values reversed, the stop
-moved (on an āyah and on a page read on), the context word dropped, the stop word given to a rāwī outside the waqf
-chapter, a broken loader. And the parity's `--passage model` gives what `--passage old` gives. No Arabic is typed here;
-the places are found from the data.
+"""The passage of the model (docs/history-usul-model.md, "Stage 0, part 2"): mushaf_model/span.py, the rāwī's slots for a
+span (his added and empty slots), the stop and the stop word, and the farsh text he reads at each farsh word (his khulf, the
+`farsh:` keys and their values in order). A sample, and for each check a broken input it catches: an added slot dropped, an
+empty slot kept, the wrong group read for a khulf, a `farsh:` key's values reversed, the stop word given to a rāwī outside
+the waqf chapter, a broken loader. No Arabic is typed here; the places are found from the data.
 """
-import dataclasses
-import sys
 import unittest
 from contextlib import contextmanager
 from functools import lru_cache
-from pathlib import Path
 from unittest import mock
 
 from mushaf_data.paths import SPINE
 from mushaf_model import records
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 
 @lru_cache(maxsize=1)
 def _mushaf():
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf
     return Mushaf()
-
-
-def _diff(rawi, ref, stop=None, choice=None, tamper=None):
-    import model_parity as MP
-    return MP.passage_diff(_mushaf(), rawi, ref, stop, choice, tamper)
 
 
 def _clear():
@@ -103,12 +89,24 @@ def _read_on_page() -> tuple:
 
 class Loaders(unittest.TestCase):
     @spine
-    def test_loaders_are_the_old_engines(self):
-        from mushaf_data import api, spine as OS
-        from mushaf_model import sources
+    def test_loaders_are_the_bases(self):
+        """The model's slot data and projection are the shared base's (mushaf_data.spine) own."""
+        from mushaf_data import spine as OS
+        from mushaf_model import sources, span as S
         self.assertTrue(sources.slot_data() == OS.slot_data())
-        self.assertTrue(sources.farsh_books() == api.farsh_index("books"))
+        for r in sources.RUWAT:
+            self.assertEqual(S.projection(r), OS._projection(r), r)
+        self.assertNotEqual(S.projection(_added()[0]), S.projection("hafs"))
+        # a broken loader: the slot data without its added slots
+        with _slot_data(lambda d: {**d, "added": []}):
+            self.assertNotEqual(S.projection(_added()[0]), OS._projection(_added()[0]))
+
+    @spine
+    def test_farsh_books_indexed_at_every_place(self):
+        from mushaf_model import sources
         real = sources.load_yaml
+        books = sources.farsh_books()
+        self.assertTrue(books)
 
         def first_place(path):   # (a broken copy: an entry indexed at its first slot only)
             x = real(path)
@@ -116,34 +114,24 @@ class Loaders(unittest.TestCase):
         with mock.patch.object(sources, "load_yaml", first_place):
             sources.farsh_books.cache_clear()
             try:
-                self.assertTrue(sources.farsh_books() != api.farsh_index("books"))
+                self.assertTrue(sources.farsh_books() != books)
             finally:
                 sources.farsh_books.cache_clear()
-
-    @spine
-    def test_projection(self):
-        from mushaf_data import spine as OS
-        from mushaf_model import sources, span as S
-        for r in sources.RUWAT:
-            self.assertEqual(S.projection(r), OS._projection(r), r)
-        self.assertNotEqual(S.projection(_added()[0]), S.projection("hafs"))
 
 
 @spine
 class Equal(unittest.TestCase):
-    """The model's passage is the old engine's on a sample (the full run: --part passage)."""
+    """The span's facts on a sample, from the data."""
 
     def test_added_and_empty_slots(self):
+        from mushaf_model import span as S
         r, ref = _added()
         for stop in (None, True, False):
-            self.assertEqual(_diff(r, ref, stop), [], (r, ref, stop))
-        from mushaf_model import span as S
-        self.assertTrue(set(S.read(r, ref).slots) - set(S.read("hafs", ref).slots))
+            self.assertTrue(set(S.read(r, ref, stop).slots) - set(S.read("hafs", ref, stop).slots), (r, ref, stop))
         r, ref, slot = _empty()
         for stop in (None, True, False):
-            self.assertEqual(_diff(r, ref, stop), [], (r, ref, stop))
-        self.assertNotIn(slot, S.read(r, ref).slots)
-        self.assertIn(slot, S.read("hafs", ref).slots)
+            self.assertNotIn(slot, S.read(r, ref, stop).slots)
+            self.assertIn(slot, S.read("hafs", ref, stop).slots)
 
     def test_khulf_each_value(self):
         from mushaf_model import span as S
@@ -152,21 +140,18 @@ class Equal(unittest.TestCase):
             key = f"farsh:{slot}"
             self.assertIn(key, P.keys)
             self.assertEqual(P.chosen[slot], next(iter(P.keys[key])))
-            self.assertEqual(_diff(r, _ayah(slot)), [], (r, slot))
             for v in list(P.keys[key])[1:]:
-                self.assertEqual(_diff(r, _ayah(slot), None, {key: v}), [], (r, slot, v))
                 self.assertEqual(S.read(r, _ayah(slot), None, {key: v}).chosen[slot], v)
 
     def test_page_read_on(self):
         r, p, ref = _read_on_page()
-        self.assertEqual(_diff(r, ref, False), [], (r, p))
         from mushaf_model import span as S
         self.assertIsNone(S.read(r, ref, False).stop)
+        self.assertIsNotNone(S.read(r, ref, True).stop)
 
     def test_stop_word(self):
         from mushaf_model import span as S
         hisham = next(s for r, s in _khulf() if r == "hisham")
-        self.assertEqual(_diff("hisham", _ayah(hisham)), [])
         P = S.read("hisham", _ayah(hisham))
         self.assertEqual(P.stop_word, P.stop)
         self.assertIsNone(S.read("warsh", _ayah(hisham)).stop_word)
@@ -184,91 +169,52 @@ class Equal(unittest.TestCase):
 
 @spine
 class Broken(unittest.TestCase):
-    """Each broken input is a difference."""
-
-    def assertCaught(self, diffs, *what):
-        self.assertTrue(diffs, "not caught")
-        self.assertTrue({d[0] for d in diffs} & set(what), diffs)
+    """Each broken input changes what the span gives."""
 
     def test_added_slot_dropped(self):
+        from mushaf_model import span as S
         r, ref = _added()
+        real = S.read(r, ref).slots
         with _slot_data(lambda d: {**d, "added": [{**a, "readers": []} for a in d["added"]]}):
-            self.assertCaught(_diff(r, ref), "slots")
+            self.assertNotEqual(S.read(r, ref).slots, real)
 
     def test_empty_slot_kept(self):
-        r, ref, _ = _empty()
+        from mushaf_model import span as S
+        r, ref, slot = _empty()
+        self.assertNotIn(slot, S.read(r, ref).slots)
         with _slot_data(lambda d: {**d, "empty": []}):
-            self.assertCaught(_diff(r, ref), "slots")
+            self.assertIn(slot, S.read(r, ref).slots)
 
     def test_wrong_group_for_a_khulf(self):
         from mushaf_model import span as S
         r, slot = _khulf()[0]
         real = S.groups
+        good = S.read(r, _ayah(slot))
+        _clear()
         with mock.patch.object(S, "groups", lambda *a: dict(reversed(list(real(*a).items())))):
-            self.assertCaught(_diff(r, _ayah(slot)), "sub", "chosen")
+            bad = S.read(r, _ayah(slot))
+        _clear()
+        self.assertNotEqual((bad.chosen, bad.keys), (good.chosen, good.keys))
 
     def test_farsh_values_reversed(self):
         from mushaf_model import span as S
         r, slot = _khulf()[0]
         real = S.texts
+        good = S.read(r, _ayah(slot))
+        _clear()
         with mock.patch.object(S, "texts", lambda *a: dict(reversed(list(real(*a).items())))):
-            self.assertCaught(_diff(r, _ayah(slot)), "keys")
-
-    def test_stop_moved(self):
-        r, ref = _added()
-        self.assertCaught(_diff(r, ref, None, None, lambda P: dataclasses.replace(P, stop=P.slots[-2])), "stop")
-        r, p, ref = _read_on_page()
-        self.assertCaught(_diff(r, ref, False, None, lambda P: dataclasses.replace(P, stop=P.slots[-1])), "stop")
-
-    def test_context_dropped(self):
-        r, ref = _added()
-        self.assertCaught(_diff(r, ref, False, None, lambda P: dataclasses.replace(P, context=None)), "passage")
+            bad = S.read(r, _ayah(slot))
+        _clear()
+        self.assertNotEqual([list(v) for v in bad.keys.values()], [list(v) for v in good.keys.values()])
 
     def test_stop_word_outside_the_waqf_chapter(self):
         from mushaf_model import span as S
         hisham = next(s for r, s in _khulf() if r == "hisham")
+        self.assertIsNotNone(S.read("hisham", _ayah(hisham)).stop_word)
+        _clear()
         with mock.patch.object(S, "_waqf_rawi", lambda: frozenset(["warsh"])):
-            self.assertCaught(_diff("warsh", _ayah(hisham)), "stop_word")
-
-
-@spine
-class Modes(unittest.TestCase):
-    """tools/model_parity.py's `--passage model` gives what `--passage old` gives (compare, key_sites, rawi_word)."""
-
-    def _both(self, f):
-        import model_parity as MP
-        out = {}
-        for mode in ("old", "model"):
-            with mock.patch.dict("os.environ", {MP.PASSAGE_ENV: mode}):
-                self.assertEqual(MP.passage_source(), mode)
-                out[mode] = f(MP)
-        return out
-
-    def test_compare(self):
-        r, slot = next(x for x in _khulf() if x[0] == "hisham")
-        key = f"farsh:{slot}"
-        for rawi, ref, choice in ((*_added(), None), (_empty()[0], _empty()[1], None), (r, _ayah(slot), None),
-                                  (r, _ayah(slot), {key: list(_mushaf().farsh_texts(r, slot))[1]})):
-            got = self._both(lambda MP: MP.compare(_mushaf(), rawi, ref, choice))
-            self.assertEqual(got["model"], got["old"], (rawi, ref, choice))
-            self.assertTrue(got["old"])
-
-    def test_key_sites_and_rawi_word(self):
-        r, slot = next(x for x in _khulf() if x[0] == "warsh")
-        got = self._both(lambda MP: (MP.key_sites(_mushaf(), r, _ayah(slot)), MP.rawi_word(_mushaf(), r, slot)))
-        self.assertEqual(got["model"], got["old"])
-
-    def test_a_broken_passage_is_seen(self):
-        """Under `--passage model` the comparison reads the model's passage: a group reversed there changes it."""
-        import model_parity as MP
-        from mushaf_model import span as S
-        r, slot = next(x for x in _khulf() if x[0] == "hisham")
-        real = S.groups
-        with mock.patch.dict("os.environ", {MP.PASSAGE_ENV: "model"}), \
-                mock.patch.object(S, "groups", lambda *a: dict(reversed(list(real(*a).items())))):
-            broken = MP.compare(_mushaf(), r, _ayah(slot))
-        with mock.patch.dict("os.environ", {MP.PASSAGE_ENV: "model"}):
-            self.assertNotEqual(broken, MP.compare(_mushaf(), r, _ayah(slot)))
+            self.assertIsNone(S.read("hisham", _ayah(hisham)).stop_word)
+        _clear()
 
 
 if __name__ == "__main__":

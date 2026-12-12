@@ -1,13 +1,11 @@
-"""The documented uṣūl problems (data/usul_problems.yaml; ruled 2026-12-02: the uṣūl are frozen during a farsh batch).
+"""The documented uṣūl problems (data/usul_problems.yaml), validated.
 
     python3 -m pipeline.usul_problems                    # validate and list (id, status, slots, ruwāt)
     python3 -m pipeline.usul_problems --slot 12:90:2     # the entries that name a slot
     python3 -m pipeline.usul_problems --status open
 
-One entry per uṣūl problem a batch meets (or that STATUS already knew and left): what the engine reads, what the page or
-KFGQPC says, with cites, how it was found, and where it stands. An open or ruled entry covers its (rāwī, slot) pairs: an
-uṣūl-only difference there no longer stops `pipeline.batch` (`pipeline.usul_freeze`); one without an entry does. A fixed
-entry covers nothing (the fix should have closed it) and names its commit.
+One entry per uṣūl problem met (or that STATUS already knew and left): what the engine reads, what the page or
+KFGQPC says, with cites, how it was found, and where it stands. A fixed entry names its commit.
 
 Fields: `id` (unique, snake_case), `status` (open | ruled | fixed), `category` (a data/usul table, or `engine`), `slots`
 (spine word ids; [] where the problem has no place yet), `ruwat` (ids, or [all]), `engine` (what the engine reads),
@@ -69,37 +67,10 @@ def validate(entries: list[dict]) -> list[str]:
     return out
 
 
-def covers(entries: list[dict]) -> dict[tuple[str, str], str]:
-    """(rāwī, slot) → the id of the open or ruled entry that documents it."""
-    from mushaf_data.ruwat import RUWAT
-    out = {}
-    for e in entries:
-        if e.get("status") not in ("open", "ruled"):
-            continue
-        ruwat = RUWAT if "all" in (e.get("ruwat") or []) else e.get("ruwat") or []
-        for s in e.get("slots") or []:
-            for r in ruwat:
-                out.setdefault((r, str(s)), e["id"])
-    return out
-
-
 def line(e: dict) -> str:
     sl = e.get("slots") or []
     return (f"{e['id']} [{e['status']}] {e.get('category')}: {', '.join(map(str, sl[:6]))}{' …' if len(sl) > 6 else ''}"
             f" ({len(sl)} slots); {', '.join(e.get('ruwat') or [])}; {', '.join(map(str, e.get('cite') or []))}")
-
-
-def section(entries: list[dict], ids: set[str] | None = None) -> str:
-    """The batch report's section: the entries (all, or those the batch met)."""
-    es = [e for e in entries if ids is None or e["id"] in ids]
-    L = [f"### Documented uṣūl problems (data/usul_problems.yaml): {len(es)}"
-         + (f" met by this batch, {len(entries)} in the file" if ids is not None else ""), ""]
-    for e in es:
-        L.append(f"- **{e['id']}** [{e['status']}] {e.get('category')}, {', '.join(e.get('ruwat') or [])} at "
-                 f"{', '.join(map(str, (e.get('slots') or [])[:8]))}{' …' if len(e.get('slots') or []) > 8 else ''}: "
-                 f"engine: {e['engine']} — page: {e['page']} ({', '.join(map(str, e['cite']))}); found: {e['found']}"
-                 + (f"; ruling: {e['ruling']}" if e.get("ruling") else "") + (f"; fixed in {e['commit']}" if e.get("commit") else ""))
-    return "\n".join(L) + "\n"
 
 
 def main():

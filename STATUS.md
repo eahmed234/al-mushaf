@@ -1,7 +1,7 @@
 # STATUS
 
 The handoff: where things are, what is open, what comes next. Overview [README.md](README.md); log
-[docs/history-2026-12.md](docs/history-2026-12.md); engine [docs/usul-model.md](docs/usul-model.md); batches
+[docs/history-2026-12.md](docs/history-2026-12.md); engine [docs/usul-model.md](docs/usul-model.md); extraction
 [docs/extraction.md](docs/extraction.md); render [docs/render.md](docs/render.md); apps
 [mobile/README.md](mobile/README.md); [docs/decisions.md](docs/decisions.md).
 
@@ -15,9 +15,9 @@ been the uṣūl model since 2026-12-10).
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 by batch 5 (414c561), 18-114 in one batch (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
-| Uṣūl | frozen for all 114 sūrahs; thaws, each with its log entry and `build/thaw_*/diff.md` (other 0): 2026-12-04 ab4aae2 and 9944965; 2026-12-05 53107d1, 4014d21, edc288b; **the uṣūl pass, 2026-12-07, e5894ba** (753 pairs at 63 slots) | 2026-12-07 | `python3 -m pipeline.usul_freeze` |
+| Uṣūl | no longer frozen (decided 2026-12-11); the thaws before it, each with its log entry: 2026-12-04 ab4aae2 and 9944965; 2026-12-05 53107d1, 4014d21, edc288b; **the uṣūl pass, 2026-12-07, e5894ba** (753 pairs at 63 slots) | 2026-12-07 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
-| KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words. Old engine (`--engine old`): 618,664 / 619,390, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
+| KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Listed entries | 322 open pairs in 32 entries, all documented in `usul_listed_open_after_thaw` (old engine: the check is pinned to it until stage 5) | 2026-12-10 (stage 4) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
@@ -44,7 +44,7 @@ been the uṣūl model since 2026-12-10).
 ## Open
 
 - **Book quotes:** about 577 quoted Arabic phrases of 3+ words remain in the public repo (prompts, `pipeline/anchor.py`,
-  `data/usul`, the history files, …; some frozen); everything already pushed stays in git history.
+  `data/usul`, the history files, …); everything already pushed stays in git history.
 - **Uṣūl not read** (third thaw of 2026-12-05; `usul_problems.yaml`): the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
 - **Left by the uṣūl pass** (log, "The uṣūl pass"): Abū Jaʿfar's wujūh in عادا الأولى 53:50 (idah 117 does not name
   them); the madd before a merged tāʾ; Shuʿbah's sākin yāʾ at a stop at 43:68:1 not under test; 6:80 هدان (wafi 145,
@@ -100,8 +100,12 @@ Rendering (by eye; sheets in `build/`):
 
 1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above from the batch and the uṣūl pass.
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`): stages 0-4 done (the switch
-   2026-12-10: render, checks and tools read the model; `render/engine.py`, `--engine old` until stage 5). Left:
-   39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old engine and the freeze retired,
+   2026-12-10: render, checks and tools read the model). Stage 5, phase 1a, 2026-12-11: the freeze and its guards, the farsh
+   batch import (`pipeline/batch.py`, `gate.py`), `tools/pack_diff.py`, `thaw_diff.py` and `--engine old` removed (tag
+   `old-engine-final` has them). Still held: `tools/model_parity.py`, `facade_parity.py`, `model_tags_oracle.py` (by
+   `tests/test_model_*.py` and two more); `render/engine.py` (by `tools/recorded.py`, `tests/test_pack.py`);
+   `pipeline/anchor.py`, `farsh_class.py` (by `farsh_books`, `checks.mudgham`, `tools/check.py`, `pipeline/farsh.py`).
+   Left: 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old engine and `data/usul`,
    the checks pinned to the old engine ported or retired. Step 1 done 2026-12-11: the model's own output is recorded
    (`python3 tools/recorded.py check [--quick]`, `tests/recorded/model.json`, docs/checks.md; the stop forms mid-text are not in it).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);

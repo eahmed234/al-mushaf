@@ -1,5 +1,6 @@
 """checks.usul_debt: the uṣūl-only split and its grouping (usul debt, 2026-12-02)."""
 import unittest
+from unittest import mock
 
 from checks import usul_debt as ud
 
@@ -23,6 +24,20 @@ class Split(unittest.TestCase):
         self.assertEqual(ud.farsh_seen("26:75:2", "أَفَرَءَيۡتُم"), "wafi 257")
         self.assertEqual(ud.farsh_seen("40:26:14", "أَن"), "wafi 354")
         self.assertIsNone(ud.farsh_seen("2:2:1", "ذَٰلِكَ"))
+
+
+class SplitFarsh(unittest.TestCase):
+    """A letter-changing difference at a word of a built sūrah with no farsh place is apart from the farsh-like ones."""
+
+    def test_letter_no_farsh(self):
+        base = {"explained": None, "farsh_row": None, "farsh_page": None, "farsh_read": None}
+        rows = [{**base, "rawi": "warsh", "slot": "12:13:10", "surah": 12, "usul_only": False},   # built, no farsh place
+                {**base, "rawi": "warsh", "slot": "12:19:8", "surah": 12, "usul_only": False},    # built, a farsh place
+                {**base, "rawi": "warsh", "slot": "40:1:1", "surah": 40, "usul_only": False}]     # not built
+        with mock.patch.object(ud, "built", lambda: {12}), mock.patch.object(ud, "farsh_slots", lambda: frozenset({"12:19:8"})):
+            sp = ud.split(rows)
+        self.assertEqual([r["slot"] for r in sp["letter_no_farsh"]], ["12:13:10"])
+        self.assertEqual([r["slot"] for r in sp["farsh_like"]], ["12:19:8", "40:1:1"])
 
 
 class Run(unittest.TestCase):

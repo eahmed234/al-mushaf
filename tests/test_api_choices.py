@@ -2,8 +2,8 @@
 form (WaqfMarks), `choices()` lists `waqf` and `read()` refuses an unknown label (WaqfChoice). The API thaw of 2026-12-03 (ruled)."""
 import unittest
 
-from mushaf_data import api, usul_tables
 from mushaf_data.text import clusters
+from mushaf_model import api
 
 from .needs import sources
 
@@ -64,8 +64,6 @@ class PlaceWujuh(unittest.TestCase):
             if set(p["wujuh"]) != set(p.get("elsewhere") or []):
                 self.assertEqual(list(ch[key]), p["wujuh"], p)
             else:  # (Warsh's البغاء إن, هؤلاء إن: their own key comes from the listed entry, as before the thaw)
-                if key in ch:
-                    self.assertTrue(usul_tables.listed_wujuh(p["rawi"], p["category"], p["word"]), p)
                 self.assertEqual(set((ch.get(key) or ch[p["category"]])), set(p["wujuh"]), p)
 
     def test_switches_follow(self):
@@ -98,44 +96,6 @@ class WaqfMarks(unittest.TestCase):
         for rawi, ref in CASES_B:
             self.check(rawi, ref)
 
-    def test_mapped_from_wasl(self):
-        """The same reading with no waqf form: every other word's `at` the same, the stop word's mapped by _map_cluster."""
-        from unittest import mock
-        moved = 0
-        for rawi, ref in CASES_B:
-            a = self.check(rawi, ref)
-            st = a[-1]
-            with mock.patch.object(api, "waqf_forms", lambda t, r: []):
-                b = self.m.read(rawi, ref, marks=True)
-            wasl = b[-1].text
-            for x, y in zip(a, b):
-                for ra, rb in zip(x.rules, y.rules):
-                    self.assertEqual(len(ra.at), len(rb.at))
-                    for ea, eb in zip(ra.at, rb.at):
-                        if ea["slot"] != st.slot:
-                            self.assertEqual(ea, eb)
-                        else:
-                            m = sorted({api._map_cluster(clusters(wasl), clusters(st.text), i) for i in eb["clusters"]})
-                            self.assertEqual(ea["clusters"], m, (rawi, ref, x.slot, ra.cat))
-                            moved += ea["clusters"] != eb["clusters"]
-        # (none moves in these spans, nor at any āyah end of the Qurʾān under any waqf label: build/thaw_api_diff.md)
-
-    def test_mapping_when_the_form_shifts_letters(self):
-        """A waqf form that adds a letter before the marked one, or drops the marked one (patched forms: no real form does
-        either before a mark today): 2:118:24's idghām mark (cluster 0, from 2:118:23) moves to 1, or stays where it stood."""
-        from unittest import mock
-        base = self.m.read("khalaf_an_hamzah", "2:118", marks=True)
-        mark = [e for r in base[-2].rules for e in r.at if e["slot"] == "2:118:24"]
-        self.assertEqual(mark, [{"slot": "2:118:24", "clusters": [0]}])
-        t = base[-1].text
-        for form, want in (("ا" + t, [1]), ("".join(clusters(t)[1:]), [0])):
-            with mock.patch.object(api, "waqf_forms", lambda w, r, f=form: [("x", f)]):
-                ws = self.m.read("khalaf_an_hamzah", "2:118", marks=True)
-            self.assertEqual(ws[-1].text, form)
-            self.assertEqual([e["clusters"] for r in ws[-2].rules for e in r.at if e["slot"] == "2:118:24"], [want])
-            self.assertEqual([[e for e in r.at if e["slot"] != "2:118:24"] for w in ws for r in w.rules],
-                             [[e for e in r.at if e["slot"] != "2:118:24"] for w in base for r in w.rules])
-
 
 @sources
 class WaqfChoice(unittest.TestCase):
@@ -159,12 +119,6 @@ class WaqfChoice(unittest.TestCase):
             self.m.switches("khalaf_an_hamzah", "2:14")({"waqf": "naql"})
         # no stop: nothing to choose, the key is ignored (as a category the span doesn't hold)
         self.m.read("khalaf_an_hamzah", "2:14", choice={"waqf": "naql"}, stop=False)
-
-    def test_count_includes_it(self):
-        c = self.m.count("khalaf_an_hamzah", "2:14")
-        n = self.m.count("khalaf_an_hamzah", "2:14", stop=False)
-        self.assertGreaterEqual(c["product"], 3)
-        self.assertIsNotNone(n["product"])
 
 
 CASES_B = [("khalaf_an_hamzah", "2:118"), ("khalaf_an_hamzah", "2:14"), ("khallad", "2:14"), ("hisham", "97")]

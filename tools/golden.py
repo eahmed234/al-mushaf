@@ -5,24 +5,22 @@
 
 `take` writes build/golden/<label>/:
 
-- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through the engine render.engine picks (the model by default
-  since stage 4; MUSHAF_ENGINE=old for the old one: take both labels with the same engine) (books farsh, the sughrā):
+- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through the model (books farsh, the sughrā):
   the whole sūrah read with marks (`read(stop=False, marks=True)`: every word's text, farsh, rules with table, case, wujūh,
   chosen wajh and `at`, waqf, taḥrīr), the sūrah read at its end (`read()`), `choices()`, `checks.api.candidates` per slot,
   and every reading `candidates` asks for (each single switch, the pairs, the taḥrīr fallbacks): its choice and, per word
   whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah `read`
   per choice (`Mushaf.read` itself, never a shortcut), so later fast paths are checked against it.
-- `checks/*.txt|md|json`: the checks as the batch and the freeze run them (`checks.api` 1-13 and 14-114 with every row,
-  `checks.usul_debt` on all 114, `checks.usul_listed`, `checks.counts`, `checks.farsh --books` 12-13, guard 1 over 1-13,
-  guard 3 on 12-13, `pipeline.gate.footnote_lists` 12-13). A line holding a run time is normalised (`(N s)` → `(… s)`).
+- `checks/*.txt|md|json`: the checks (`checks.api` 1-13 and 14-114 with every row, `checks.usul_debt` on all 114,
+  `checks.usul_listed`, `checks.counts`, `checks.farsh --books` 12-13). A line holding a run time is normalised
+  (`(N s)` → `(… s)`).
 - `timings.json`: wall time per step.
 
 `compare` is byte for byte, after two normalisations that `take` also applies: a check's output loses the paths of the tree
 and folder it ran in, and the recorded readings are sorted (`candidates` walks a set of category pairs, whose order follows
 Python's hash seed). Take `before` from a clean checkout of the base (a copy of the tree, so later edits don't reach its
 worker processes) and `after` with the cache off: `MUSHAF_NO_CACHE=1 python3 tools/golden.py take --label after` (about 20 min,
-most of it the deliberately slow whole reads of the engine part; `--only checks` about 3 min). The footnote list needs
-../mushaf (al-Futūḥ's rows) beside the tree.
+most of it the deliberately slow whole reads of the engine part; `--only checks` about 3 min).
 """
 from __future__ import annotations
 
@@ -59,8 +57,8 @@ _M = None
 
 def _init() -> None:
     global _M
-    from render import engine   # (public calls only: either engine)
-    _M = engine.Mushaf()
+    from mushaf_model.api import Mushaf   # (public calls only)
+    _M = Mushaf()
 
 
 def _w(w) -> dict:
@@ -158,24 +156,6 @@ def take_engine(dest: Path, suras: list[int], jobs: int) -> dict:
 
 # --- the checks ---------------------------------------------------------------------------------------------------------
 
-def _footnotes() -> str:
-    from pipeline.gate import footnote_lists
-    return json.dumps(footnote_lists([12, 13]), ensure_ascii=False, indent=1, sort_keys=True)
-
-
-def _guard3() -> str:
-    from pipeline.usul_guard import farsh_vs_usul
-    return json.dumps(farsh_vs_usul([12, 13]), ensure_ascii=False, indent=1, sort_keys=True, default=str)
-
-
-def _guard1() -> str:
-    from pipeline.usul_guard import frozen
-    fr = frozen(list(range(1, 14)), "HEAD")
-    fr.pop("base_tree", None)  # (the base's tree id: the same tree reads the same, whatever its id)
-    fr.pop("changed_files", None)  # (what differs from HEAD at the time: the refactor itself)
-    return json.dumps(fr, ensure_ascii=False, indent=1, sort_keys=True, default=str)
-
-
 TIME = re.compile(r"\((\d+) s\)|, (\d+) s\)")
 
 
@@ -216,11 +196,6 @@ def take_checks(dest: Path, extra: list[str]) -> dict:
             (d / f"{name}.md").write_text(_norm(files.with_suffix(".md").read_text(encoding="utf-8")), encoding="utf-8")
             (d / f"{name}.json").write_bytes(files.with_suffix(".json").read_bytes())
         print(f"  {name}: {secs[name]} s (exit {r.returncode})", flush=True)
-    for name, fn in (("guard1_1-13.json", _guard1), ("guard3_12-13.json", _guard3), ("footnotes_12-13.json", _footnotes)):
-        t = time.time()
-        (d / name).write_text(fn(), encoding="utf-8")
-        secs[name] = round(time.time() - t, 1)
-        print(f"  {name}: {secs[name]} s", flush=True)
     return secs
 
 

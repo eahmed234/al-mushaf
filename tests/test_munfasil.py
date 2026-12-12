@@ -6,9 +6,7 @@ OpenedYaIdafa: no munfaṣil on a yāʾ al-iḍāfah the rāwī opens (wafi 74, 
 the third thaw of 2026-12-05, fails on 27360a5)."""
 import unittest
 
-from mushaf_data import usul
-from mushaf_data.api import Mushaf
-from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
 
 
 M = None
@@ -34,20 +32,7 @@ def cats(w):
     return {r.cat: r.chosen for r in w.rules}
 
 
-def occs(pairs):
-    return {(o.cat, o.word) for o in usul._detect(pairs)}
-
-
 class YaTanbih(unittest.TestCase):
-    def test_munfasil_only(self):
-        for w_ in ("يَٰٓأَيُّهَا", "يَٰٓأَبَتِ", "هَٰٓأَنتُمۡ", "وَيَٰٓأَيُّهَا"):
-            o = {c for c, _ in occs([("x:1:1", w_), ("x:1:2", "ٱلنَّاسُ")])}
-            self.assertIn("munfasil", o, w_)
-            self.assertNotIn("muttasil", o, w_)
-        o = [c for c, _ in occs([("x:1:1", words()["2:31:12"]), ("x:1:2", "قَوۡمُنَا")]) if c == "muttasil"]
-        self.assertEqual(o, ["muttasil"])                                         # the alif of أولاء (budur 28)
-        self.assertIn("muttasil", {c for c, _ in occs([("x:1:1", "\u062c\u064e\u0627\u0653\u0621\u064e")])})  # جَآءَ: a plain muttaṣil
-
     def test_text_unchanged(self):
         for rawi in ("qalun", "warsh", "khalaf_an_hamzah", "hafs"):
             w = word(rawi, "12:4:5", stop=False)

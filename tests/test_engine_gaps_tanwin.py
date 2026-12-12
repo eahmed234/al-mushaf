@@ -1,9 +1,6 @@
 """The engine's uṣūl gaps against KFGQPC (split from test_engine_gaps, build/fast_tests.md): iltiqāʾ al-sākinayn: the tanwīn's vowel, a checked feature (al-Nisāʾ).
-Each test runs the KFGQPC check over whole sūrahs with the rule in place and planted out."""
+Each test runs the KFGQPC check over whole sūrahs."""
 import unittest
-from unittest import mock
-
-from mushaf_data import usul_tables
 
 from .engine_gaps_kfgqpc import KFGQPCCase
 from .needs import sources
@@ -11,7 +8,7 @@ from .needs import sources
 
 @sources
 class AgainstKFGQPC(KFGQPCCase):
-    """The KFGQPC check over the sūrahs each rule closes, with the rule planted out."""
+    """The KFGQPC check over the sūrahs each rule closes."""
 
     def test_iltiqa_sakinayn_tanwin_is_a_checked_feature(self):
         """4:49:14 فَتِيلًا ٱنظُرۡ: the tanwīn's ḍamm (Nāfiʿ, wafi 216) is a feature, the text unchanged; KFGQPC's Warsh prints it on the
@@ -24,13 +21,6 @@ class AgainstKFGQPC(KFGQPCCase):
         self.assertEqual(tested, {"warsh": [("4:49:14", "damm")], "qalun": [("4:49:14", "damm")], "susi": [("4:49:14", "kasr")],
                                   "hafs": [], "bazzi": []})
         self.assertNotIn("4:50:1", self.diffs("warsh", 4))
-        real = usul_tables.listed_wujuh
-        plant = lambda r, c, s: {"kasr": ["planted"]} if (r, s) == ("warsh", "4:49:14") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: Warsh given kasr
-            self.assertIn("4:50:1", self.diffs("warsh", 4))
-        plant = lambda r, c, s: {"damm": ["planted"]} if (r, s) == ("susi", "4:49:14") else real(r, c, s)  # noqa: E731
-        with mock.patch.object(usul_tables, "listed_wujuh", plant):  # planted: al-Sūsī given ḍamm
-            self.assertIn("4:50:1", self.diffs("susi", 4))
 
 
 if __name__ == "__main__":

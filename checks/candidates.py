@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mushaf_model.api import Mushaf   # either engine's (render.engine): one call signature
+    from mushaf_model.api import Mushaf
 
 
 def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:

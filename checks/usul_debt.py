@@ -247,7 +247,7 @@ def split(rows: list[dict]) -> dict[str, list[dict]]:
     by a search only), `read` (read as farsh on its page, FARSH_SEEN), `farsh_row` (a general farsh row of the books reaches
     it), `letter_no_farsh` (KFGQPC differs from Ḥafṣ by a letter, the sūrah's farsh is built, and no farsh place is at the
     word: an uṣūl rule that changes a letter, as Warsh's الذيب, al-Sūsī's رويا hid in batch 3), `farsh_like` (the rest),
-    `explained`. pipeline.usul_freeze stops a batch on `open` and `letter_no_farsh` (and on `unread` after the writers)."""
+    `explained`."""
     open_ = [r for r in rows if not r["explained"]]
     b, fs = built(), farsh_slots()
     lnf = [r for r in open_ if not r["usul_only"] and r["surah"] in b and r["slot"].rstrip("abcdefgh") not in fs]

@@ -3,9 +3,7 @@ word-list imālah verbs with a ṣilah (wafi 150-151, imala_zad_silah). The seco
 each test fails on 414c561."""
 import unittest
 
-from mushaf_data import usul_tables
-from mushaf_data.api import Mushaf
-from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
 
 M = Mushaf()
 DOT = "ٜ"  # the engine's taqlīl / imālah mark
@@ -43,17 +41,6 @@ class WaslSakin(unittest.TestCase):
         self.assertEqual(list(rule(w, "imala_wasl_sakin").wujuh), ["fath"])
         self.assertIn(DOT, word("duri_kisai", "5:32:23").text)  # أَحۡيَاهَا, not before a sākin: imālah as before
 
-    def test_listed_wujuh_never_for_the_wasl_case(self):
-        self.assertIsNone(usul_tables.listed_wujuh("susi", "imala_wasl_sakin", "17:60:10"))
-        self.assertIsNotNone(usul_tables.listed_wujuh("susi", "imala_alif_tanith", "17:60:10"))
-
-    def test_the_stop_keeps_the_asl(self):
-        ws = [("17:60:10", words()["17:60:10"])]
-        for r, wj in (("susi", "taqlil"), ("ishaq", "imala"), ("duri_kisai", "imala")):
-            occ = [o for o in M._occs(r, ws, "17:60:10") if o.cat.startswith("imala")]
-            self.assertEqual([o.cat for o in occ], ["imala_alif_tanith"], r)
-            self.assertEqual(list(M._wujuh(r, occ[0].cat, "17:60:10")), [wj], r)
-
     def test_what_the_pages_keep(self):
         self.assertIn(DOT, word("khallad", "26:61:2").text)  # تَرَٰٓءَا: Ḥamzah's rāʾ in waṣl (wafi 146)
         w = word("susi", "2:55:8")  # نَرَى ٱللَّهَ: al-Sūsī's khulf on the rāʾ (wafi 156)
@@ -76,17 +63,6 @@ class SilahWordList(unittest.TestCase):
             self.assertEqual(rule(w, "imala_jaa_shaa").chosen, "imala", r)
             self.assertIn(DOT, w.text, r)
         self.assertNotIn(DOT, word("hafs", "2:275:27").text)
-
-
-class ListedCheckAtTheStop(unittest.TestCase):
-    """checks.usul_listed reads an imālah entry at a waṣl-before-a-sākin place at the stop, where its wujūh are read."""
-
-    def test_stop_reading(self):
-        from checks import usul_listed as ul
-        ul._init()
-        x = {"table": "imala", "case": "", "words": "", "cite": [], "slot": "17:60:10", "rawi": "susi"}
-        self.assertEqual(ul._job([{**x, "wujuh": ["taqlil"]}])[0]["kind"], "applied")
-        self.assertEqual(ul._job([{**x, "wujuh": ["imala"]}])[0]["kind"], "other")  # a wajh the stop does not give
 
 
 if __name__ == "__main__":

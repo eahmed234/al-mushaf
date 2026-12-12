@@ -68,7 +68,7 @@ def check(words: list[tuple[str, str]], show: int = 0, signs=None) -> dict:
 
 def _rawi(args) -> tuple[str, dict]:
     rawi, suras, show = args
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf
     m = Mushaf()
     words = [(w.slot, w.text) for s in suras for w in m.read(rawi, str(s))]
     return rawi, check(words, show)

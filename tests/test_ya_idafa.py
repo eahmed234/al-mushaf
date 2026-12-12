@@ -6,8 +6,7 @@ Lalli (ya_idafa_lalli_wrong_places): the لعلي row of ya_idafa (wafi 187: six
 at the 21 other words the anchor's skeleton folding gave it."""
 import unittest
 
-from mushaf_data import usul_tables
-from mushaf_data.api import Mushaf
+from mushaf_model.api import Mushaf
 
 
 M = None
@@ -41,9 +40,10 @@ class Fussilat(unittest.TestCase):
 
 
 class Lalli(unittest.TestCase):
-    def test_the_entry_has_the_six_places(self):
-        e = next(x for x in usul_tables.tables()["ya_idafa"]["listed"] if (x.get("words") or [""])[0] == "لعلي")
-        self.assertEqual(set(e["places"]), SIX)
+    def test_the_six_places_carry_the_rule(self):
+        for r in ("qalun", "hafs"):
+            for s in sorted(SIX):
+                self.assertTrue([x for x in word(r, s).rules if x.table == "ya_idafa"], (r, s))
 
     def test_no_yaa_rule_on_other_words(self):
         m = Mushaf()

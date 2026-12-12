@@ -9,7 +9,7 @@ Three things live here:
 - **Data** (`data/`): what each rāwī reads, taken from the qirāʾāt books, every row with its page.
 - **An engine** (`mushaf_model/`, the uṣūl model): `Mushaf.read(rawi, passage, choice)` gives the text of that
   reading, word by word, with the rules that made it ([docs/usul-model.md](docs/usul-model.md)). The old engine
-  (`mushaf_data/`, frozen) has the same call signature and stays selectable (`--engine old`) until it is retired.
+  (`mushaf_data/`) is no longer selectable and is to be retired.
 - **A renderer** (`render/`, `web/`): the reading laid out on the 15-line Madinah page with
   HarfBuzz and the DigitalKhatt font, with an options panel.
 
@@ -40,8 +40,8 @@ python3 tools/build_spine.py        # the Ḥafṣ word spine → sources/spine/
 
 ```bash
 .venv/bin/python -c "
-from render import engine
-m = engine.Mushaf()                       # the model; MUSHAF_ENGINE=old reads the old engine
+from mushaf_model.api import Mushaf
+m = Mushaf()
 for w in m.read('warsh', '1:1-3'): print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
 "
 ```
@@ -50,8 +50,8 @@ The last command prints Warsh's reading of 1:1-3, one word a line, with the rule
 took. From Python:
 
 ```python
-from render import engine
-m = engine.Mushaf()
+from mushaf_model.api import Mushaf
+m = Mushaf()
 m.read("warsh", "2:1-5")      # the words, each with its text and rules
 m.choices("warsh", "2:1-5")   # the options this passage has
 ```
@@ -82,10 +82,10 @@ books → pipeline/ → data/ → mushaf_model/ → render/ → web/
 | --- | --- | --- |
 | `data/` | the facts: uṣūl tables, farsh, taḥrīr constraints, verse counts, page layout | [docs/data.md](docs/data.md) |
 | `mushaf_model/` | the engine: the uṣūl model and its facade `api.py` | [docs/usul-model.md](docs/usul-model.md), [docs/api.md](docs/api.md) |
-| `mushaf_data/` | the old engine (frozen; `--engine old`), and what the build still takes from it (spine, paths, cache) | [docs/api.md](docs/api.md) |
+| `mushaf_data/` | the old engine (to be retired), and what the build still takes from it (spine, paths, cache) | [docs/api.md](docs/api.md) |
 | `render/`, `web/` | page views, reading packs, the TypeScript client and demo | [docs/render.md](docs/render.md) |
 | `mobile/` | the app's Capacitor shell around the web app build (Android; iOS on branch `ios-shell`) | [mobile/README.md](mobile/README.md) |
-| `pipeline/` | how book pages become `data/`: prompts, validators, builders, the farsh batch | [docs/extraction.md](docs/extraction.md) |
+| `pipeline/` | how book pages become `data/`: prompts, validators, builders, the farsh builds | [docs/extraction.md](docs/extraction.md) |
 | `checks/`, `tests/` | the engine against KFGQPC's eight published riwāyāt, al-Futūḥ and the books' lists | [docs/checks.md](docs/checks.md) |
 | `tools/` | fetch sources and books, build the spine, run tests, read a book page, the farsh editor, `check.py` | [docs/checks.md](docs/checks.md) |
 | `docs/` | reference docs, decisions, history | [docs/README.md](docs/README.md) |
@@ -102,8 +102,8 @@ How these fit together, and what the web render does and does not depend on:
 - **This repo is public; book text is never committed.** Data holds cites, not quotations.
 - **The books are the record; everything else is a test.** al-Wāfī and al-Īḍāḥ give the uṣūl and
   farsh. KFGQPC's texts and *al-Futūḥ al-Bāhira* are what the engine is checked against.
-- **Uṣūl are frozen** while farsh is being extracted: the old engine and the uṣūl data change only in
-  a reviewed thaw ([docs/extraction.md](docs/extraction.md)); the model's code (`mushaf_model/`) is not frozen.
+- **A change to a reading is shown, then accepted**: `tools/recorded.py` shows which rāwī and sūrah moved
+  ([docs/extraction.md](docs/extraction.md) section 3).
 - **Decisions on readings are recorded**, with their pages and dates, by topic in
   [docs/decisions.md](docs/decisions.md).
 

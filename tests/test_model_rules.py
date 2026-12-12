@@ -1,12 +1,8 @@
-"""The new model's base words, rules and the spike's adapter (mushaf_model/base.py, rules.py, adapter.py;
-docs/usul-model.md §5.1, §5.3, §8 step 1).
-
-The full proof is `python3 tools/model_parity.py` (the spine, twenty ruwāt over 114 sūrahs, the non-default wujūh);
-here the whole spine for Ḥafṣ, a sample of readings, and for each rule a broken parameter or a broken input that the
-parity check catches. No Arabic is typed here: words come from the spine or from `Mushaf.read`, values from the old
-tables through the adapter.
+"""The model's base words and rules (mushaf_model/base.py, rules.py; docs/usul-model.md §5.1, §5.3): the base words of the
+whole spine, the tags, Ḥafṣ's own reading of a sample giving the spine back, and the rules' structure. For each check a broken
+input it catches: a base word that lost a tag, a rule's code naming a rāwī or a place, a value no rule models. No Arabic is
+typed here: words come from the spine or from `Mushaf.read`.
 """
-import re
 import unittest
 from functools import lru_cache
 from unittest import mock
@@ -15,14 +11,13 @@ from mushaf_data.paths import SPINE
 from mushaf_model import base as B
 from mushaf_model import records
 from mushaf_model.rules import RULES, Passage, madd_letter, run
-from tools import model_parity as P
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
 
 @lru_cache(maxsize=None)
 def _mushaf():
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf
     return Mushaf()
 
 
@@ -62,16 +57,6 @@ def one_test_per_case(cases: str, name: str, label):
     return add
 
 
-def _imports_adapter(src: str) -> bool:
-    return bool(re.search(r"^\s*(from\s+mushaf_model\.adapter\s+import|from\s+mushaf_model\s+import\s+.*\badapter\b|"
-                          r"import\s+mushaf_model\.adapter)", src, re.M))
-
-
-def statuses(rawi, ref, choice=None, t=None):
-    out = P.compare(_mushaf(), rawi, ref, choice, tamper=t)
-    return {s: (st, old, new) for s, st, _, old, new in out}
-
-
 @spine
 class BaseWords(unittest.TestCase):
     def test_no_mark_of_the_three_families_left(self):
@@ -104,38 +89,24 @@ class BaseWords(unittest.TestCase):
         self.assertTrue(B.base("1:1:1"))
 
 
+def hafs_bad(refs) -> list:
+    """The slots where Ḥafṣ's reading of `refs` (the model's: base words, his values, the writer) is not the spine's word."""
+    from mushaf_model.api import Mushaf
+    spine_words, m = _words(), Mushaf()   # (a new facade: its own read cache would answer a read made before a patch)
+    return [w.slot for ref in refs for w in m.read("hafs", ref) if w.text != spine_words[w.slot]]
+
+
 @spine
-@one_test_per_case("MADD", "test_broken_madd", lambda case: "_".join(sorted(case[0])))
 class Hafs(unittest.TestCase):
-    """Base words + Ḥafṣ's values + the writer give the spine back; a broken value of each drawn rule does not."""
+    """Base words + Ḥafṣ's values + the writer give the spine back; a base word without its tags does not."""
 
-    MADD = [({"muttasil"},), ({"munfasil"},), ({"madd_lazim"},), ({"madd_lazim_harfi"},)]   # (keys given qaṣr,)
+    REFS = ("1", "2:1-30", "36:1-20", "114")
 
-    def test_the_whole_spine(self):
-        r = P.part_hafs(list(range(1, 115)))
-        self.assertEqual(r["bad"], [])
-        self.assertEqual(r["errors"], [])
+    def _bad(self):
+        return hafs_bad(self.REFS)
 
-    def _broken(self, t, suras=(1, 2, 3)):
-        return P.part_hafs(list(suras), tamper=t)["bad"]
-
-    def test_broken_yaa(self):
-        self.assertTrue(self._broken(tamper({k for k in P.FAMILY_CATS if k.startswith("ya_idafa")},
-                                            flip={"opened": "sukun", "sukun": "opened"})))
-
-    def test_broken_silah_ha(self):
-        self.assertTrue(self._broken(tamper({"silah_ha_mutaharrik"}, "none")))
-
-    def test_broken_silah_listed(self):
-        bad = self._broken(tamper({"silah_ha_listed"}, "sukun"))
-        self.assertTrue(bad)
-        self.assertTrue(all(s in B._silah_places() for s, *_ in bad))
-
-    def test_broken_silah_mim(self):
-        self.assertTrue(self._broken(tamper({"silah_mim", "silah_mim_hamza"}, "silah")))
-
-    def _test_broken_madd(self, keys):
-        self.assertTrue(self._broken(tamper(keys, "qasr")))
+    def test_a_sample_gives_the_spine(self):
+        self.assertEqual(self._bad(), [])
 
     def test_broken_input_a_lost_tag(self):
         """A broken input: the base words without the tag `pronoun_ha` (no ṣilah rule can find its hāʾ)."""
@@ -145,65 +116,7 @@ class Hafs(unittest.TestCase):
             w = real(slot)
             return w.but([s.but(tags=s.tags - {"pronoun_ha"}) for s in w])
         with mock.patch.object(B, "base", lost), records.fresh():
-            self.assertTrue(self._broken(None, suras=(2,)))
-
-
-@spine
-class Readings(unittest.TestCase):
-    """The new pipeline against Mushaf.read() for other ruwāt, default and non-default values."""
-
-    def assertParity(self, rawi, ref, choice=None):
-        st = statuses(rawi, ref, choice)
-        bad = {s: v for s, v in st.items() if v[0] == "differ"}
-        self.assertEqual(bad, {}, (rawi, ref, choice))
-        self.assertTrue(any(v[0] == "equal" for v in st.values()))
-        return st
-
-    def test_default_sample(self):
-        for rawi in ("qalun", "warsh", "bazzi", "duri_abuamr", "hisham", "shuba", "khalaf_an_hamzah", "ibn_jammaz"):
-            for ref in ("1", "2:1-30"):
-                self.assertParity(rawi, ref)
-
-    def test_non_default(self):
-        self.assertParity("qalun", "2:1-30", {"munfasil": "tawassut", "silah_mim": "silah", "silah_mim_hamza": "silah"})
-        self.assertParity("warsh", "2:1-10", {"badal": "tul", "madd_arid": "ishba"})
-
-    def test_boundary_only(self):
-        """The old engine drops the pause sign of a ṣilah mīm (silah_mim's transform rewrites the cluster); the writer
-        keeps it at the word's end. The letters agree."""
-        st = statuses("bazzi", "2:7")
-        self.assertIn("boundary", {v[0] for v in st.values()})
-
-    def test_broken_parameters_against_the_old_engine(self):
-        cases = [("bazzi", "2:7", tamper({"silah_mim", "silah_mim_hamza"}, "sukun")),
-                 ("bazzi", "2:2", tamper({"silah_ha"}, "none")),
-                 ("bazzi", "2:4", tamper({"munfasil"}, "tawassut")),
-                 ("qalun", "2:30", tamper({k for k in P.FAMILY_CATS if k.startswith("ya_idafa")}, flip={"opened": "sukun"}))]
-        for rawi, ref, t in cases:
-            with self.subTest(rawi=rawi, ref=ref):
-                st = statuses(rawi, ref, t=t)
-                self.assertIn("differ", {v[0] for v in st.values()})
-
-    def test_the_silah_madd_is_the_munfasil(self):
-        """The ṣilah letter's madd before a hamzah comes from the munfaṣil rule reading the segment the ṣilah left
-        (the old engine read munfaṣil's choice inside silah_mim): a broken munfaṣil value moves it."""
-        st = statuses("warsh", "2:6", t=tamper({"munfasil"}, "qasr"))
-        self.assertIn("differ", {v[0] for v in st.values()})
-
-    def test_badal_sites_against_the_old_engine(self):
-        """badal is never drawn, so its sites are compared: a broken input (no madd sign on the hamzah's alif, أٓ)
-        loses a site the old engine has."""
-        sites = []
-        P.compare(_mushaf(), "qalun", "2:4", sites=sites)
-        self.assertEqual([x for x in sites if x[1] == "badal"], [])
-        real = B.base
-
-        def broken(slot):
-            w = real(slot)
-            return w.but([s.but(madd=False) for s in w])
-        with mock.patch.object(B, "base", broken), records.fresh():
-            P.compare(_mushaf(), "qalun", "2:4", sites=sites)
-        self.assertIn("old only", {x[2] for x in sites if x[1] == "badal"})
+            self.assertTrue(self._bad())
 
 
 class Rules(unittest.TestCase):
@@ -222,20 +135,6 @@ class Rules(unittest.TestCase):
         from mushaf_model.rules import FAMILY, STRATA
         self.assertEqual({r.name for r in RULES}, set(FAMILY))
         self.assertTrue(all(r.stratum in STRATA for r in RULES))
-
-    def test_the_adapter_is_imported_only_by_the_comparison(self):
-        """mushaf_model/adapter.py (throwaway) is imported only by the parity's `--params adapter` and statements
-        comparison (tools/model_parity.py) and that comparison's test sample (tests/test_model_statements.py): the
-        build and the resolver read nothing of it. A broken input, an import of it in another source, is caught."""
-        from pathlib import Path
-        root = Path(__file__).resolve().parents[1]
-        allowed = {"tools/model_parity.py", "tests/test_model_statements.py", "mushaf_model/adapter.py"}
-        srcs = {str(p.relative_to(root)): p.read_text(encoding="utf-8")
-                for d in ("mushaf_model", "mushaf_data", "tools", "tests", "render", "checks", "pipeline")
-                for p in (root / d).rglob("*.py")}
-        self.assertEqual(sorted(f for f, t in srcs.items() if f not in allowed and _imports_adapter(t)), [])
-        self.assertTrue(_imports_adapter("x = 1\nfrom mushaf_model.adapter import FIXED\n"))
-        self.assertTrue(_imports_adapter("    from mushaf_model import adapter as A\n"))
 
     def test_unsupported_value_is_reported(self):
         """A value a rule does not model leaves the word and is reported, not guessed."""

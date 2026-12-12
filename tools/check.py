@@ -10,7 +10,7 @@ change in the readings?
 The stages, in order:
 
 1. **What changed.** The files that differ from the base (`git diff BASE` and untracked files), and the entries in them:
-   farsh places, farsh texts, farsh edits (data/farsh_edits), uṣūl table entries (guard 2's comparison).
+   farsh places, farsh texts, farsh edits (data/farsh_edits).
 2. **Well formed.** Each kind of data file the edit touched is checked whole, at the base and now, and only what the
    base did not already have is reported (the built files have shapes a stricter check would call wrong, so the base is
    the measure): data/farsh_books (fields, rāwī ids, cites, places on the spine), data/farsh_text (all twenty ruwāt, one
@@ -21,17 +21,15 @@ The stages, in order:
 3. **What it changes in the readings.** Every rāwī's reading of the sūrahs the edit can reach (a farsh file: its sūrah;
    an uṣūl table or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
    give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints.
-4. **Witnesses.** al-Futūḥ on each farsh word whose text changed (needs ../mushaf); guard 3 (farsh against uṣūl) and
-   checks.farsh_written on the farsh sūrahs. Then **stale**: each built farsh file the edit can reach against what its
+4. **Witnesses.** al-Futūḥ on each farsh word whose text changed (needs ../mushaf); checks.farsh_written. Then **stale**: each built farsh file the edit can reach against what its
    rebuild makes now (data/farsh_books from the rows, fixes and edits; data/farsh_text from those and the written texts).
 5. **Tests**, with `--tests`: `tools/test.py --changed`. Off by default: a data edit runs the whole suite, which with
    the result cache cold takes minutes; run `python3 tools/test.py` before you commit.
 
 Problems (exit 1): a malformed file; a word that agreed with KFGQPC and now differs, unless data/kfgqpc_explained.yaml
-explains it; a guard-3 or farsh_written finding; a built farsh file that is not what its rebuild makes (a hand edit there
+explains it; a farsh_written finding; a built farsh file that is not what its rebuild makes (a hand edit there
 is lost: make it in data/farsh_edits; or the edits want `python3 -m pipeline.farsh_edits apply`); an edit that does not
-apply; a failing test (with `--tests`). To look at (exit 0): al-Futūḥ newly differing, a frozen file changed (an uṣūl
-thaw), a long Arabic run. The whole report is
+apply; a failing test (with `--tests`). To look at (exit 0): al-Futūḥ newly differing, a long Arabic run. The whole report is
 build/check/report.md, and build/check/report.json for agents. Readings are cached per (tree, rāwī, sūrah) in
 build/cache/check/, so a second run on the same base costs only the reading of the edited tree.
 """
@@ -44,6 +42,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -67,12 +66,31 @@ ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ
 QURAN_KEYS = re.compile(r"^\s*(?:-\s*)?(?:hafs|text|words|value)\s*:")  # YAML lines holding Ḥafṣ's or a reading's words
 TEXT_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".ts", ".mjs", ".txt", ".tsv")
 FARSH_FILES = ("farsh_books", "farsh_text", "farsh_edits")  # kinds whose file is one sūrah's (SSS.yaml)
+TREES = ("data", "mushaf_data", "mushaf_model", "render", "checks", "tools")   # what a reading of a revision needs
 
 
 # --- 1. what changed --------------------------------------------------------------------------------------------------
 
 def git(*args: str, cwd: Path = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def base_tree(rev: str = "HEAD") -> tuple[Path, str]:
+    """The base revision's TREES unpacked (cached by their tree ids in build/check/base/), sources/ and books/ linked."""
+    ids = [git("rev-parse", f"{rev}:{x}").strip() for x in TREES]
+    tid = hashlib.sha1("".join(ids).encode()).hexdigest()[:12]
+    d = OUT / "base" / tid
+    if not (d / "mushaf_data").exists():
+        tmp = d.with_name(tid + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        arch = subprocess.run(["git", "archive", rev, *TREES], cwd=ROOT, capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(tmp)], input=arch, check=True)
+        for ln in ("sources", "books"):
+            (tmp / ln).symlink_to(ROOT / ln)
+        shutil.rmtree(d, ignore_errors=True)
+        tmp.rename(d)
+    return d, tid
 
 
 def changed_files(base: str) -> list[str]:
@@ -92,7 +110,6 @@ def rows_changed() -> list[str]:
 
 
 def kind(path: str) -> str:
-    from pipeline.usul_freeze import FROZEN
     if re.fullmatch(r"data/farsh_books/\d{3}\.yaml", path):
         return "farsh_books"
     if re.fullmatch(r"data/farsh_text/\d{3}\.yaml", path):
@@ -105,8 +122,6 @@ def kind(path: str) -> str:
         return "farsh_rows"
     if path.startswith(NO_READING) or path in NOT_ENGINE:
         return "register"
-    if any(path == f or (f.endswith("/") and path.startswith(f)) for f in FROZEN):
-        return "frozen"
     if path.startswith(("data/", "mushaf_data/", "mushaf_model/")):   # (the model: the engine since stage 4)
         return "engine"
     if re.match(r"pipeline/farsh\w*\.py$", path):
@@ -117,7 +132,7 @@ def kind(path: str) -> str:
 def surahs_to_read(files: list[dict]) -> list[int]:
     """The sūrahs whose readings the edit can change: all 114 for the uṣūl or the engine, else the farsh files' own."""
     kinds = {f["kind"] for f in files}
-    if kinds & {"usul", "frozen", "engine"}:
+    if kinds & {"usul", "engine"}:
         return ALL
     out: set[int] = set()
     for f in files:
@@ -505,13 +520,12 @@ _M = None
 
 
 def _init(root: str) -> None:
-    """The engine of the tree at `root`: render.engine's (MUSHAF_ENGINE, inherited from this process, so the base and the
-    working tree read the same engine; the model by default since stage 4). The readings use public calls only."""
+    """The model of the tree at `root`. The readings use public calls only."""
     global _M
     sys.path.insert(0, root)
     os.chdir(root)
-    from render import engine
-    _M = engine.Mushaf()
+    from mushaf_model.api import Mushaf
+    _M = Mushaf()
 
 
 def _read_job(pair: tuple[str, int]):
@@ -562,9 +576,7 @@ def read_tree(tree: Path, pairs: list[tuple[str, int]], label: str, jobs: int, u
     """{rāwī: {sūrah: {slot: record}}} of the tree at `tree`, each (rāwī, sūrah) from the cache when the tree's inputs and
     this file are as they were."""
     from mushaf_data import cache
-    from render import engine   # (one engine's readings are never served for the other's)
-    engine.use(engine.name())   # (set for the tree's process: a base whose factory has another default reads this one)
-    key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash() + engine.name()).encode()).hexdigest()[:20]
+    key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash()).encode()).hexdigest()[:20]
     where = lambda r, s: CACHE / key / f"{r}_{s}.json"  # noqa: E731
     todo = [(r, s) for r, s in pairs if not (use_cache and where(r, s).exists())]
     res: dict = {}
@@ -737,54 +749,35 @@ def futuh_changes(base_dir: Path, suras: list[int]) -> list[dict] | None:
     return out
 
 
-WITNESS_CODE = ("pipeline/usul_guard.py", "pipeline/farsh_marks.py", "pipeline/farsh_rasm.py", "checks/farsh_written.py")
+WITNESS_CODE = ("pipeline/farsh_marks.py", "pipeline/farsh_rasm.py", "checks/farsh_written.py")
 
 
-def _paths(root: str) -> None:
-    """A tree first on sys.path, this checkout's pipeline/ behind it (the base tree has none: guard 3 and the farsh_written
-    scans are run from here on the tree's engine and data)."""
+def _witness_main(root: str, out: str) -> None:
+    """checks.farsh_written on the tree's data, run from this checkout's pipeline/ and checks/ (the base tree has none)."""
     sys.path[:0] = [root, str(ROOT)]
     os.chdir(root)
-
-
-def _guard3_job(sura: int) -> list[dict]:
-    from pipeline.usul_guard import farsh_vs_usul
-    return [_finding("guard 3", it["slot"], it["rawi"],
-                     f"{it.get('kind')}: {it.get('detail') or ''} (farsh text {it.get('text', '')}, read {it.get('uf', '')})")
-            for it in farsh_vs_usul([sura])["items"]]
-
-
-def _witness_main(root: str, suras: list[int], out: str, jobs: int) -> None:
-    _paths(root)
-    res = {}
-    if suras:
-        with ProcessPoolExecutor(max(1, min(jobs, len(suras))), initializer=_paths, initargs=(root,)) as ex:
-            res = dict(zip(map(str, suras), ex.map(_guard3_job, suras, chunksize=1)))
     from checks.farsh_written import run
     lines: list[str] = []
     run(out=lines.append)
-    res["farsh_written"] = [_finding("farsh_written", "", "", ln.strip()) for ln in lines if ln.startswith("  ")]
-    Path(out).write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    Path(out).write_text(json.dumps([_finding("farsh_written", "", "", ln.strip()) for ln in lines if ln.startswith("  ")],
+                                    ensure_ascii=False), encoding="utf-8")
 
 
-def witnesses(tree: Path, suras: list[int], label: str, jobs: int, use_cache: bool, log) -> list[dict]:
-    """Guard 3 on the sūrahs and checks.farsh_written, on the tree's engine and data (cached like the readings)."""
+def witnesses(tree: Path, label: str, use_cache: bool, log) -> list[dict]:
+    """checks.farsh_written on the tree's data (cached like the readings)."""
     from mushaf_data import cache
     code = "".join(hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in WITNESS_CODE)
     key = hashlib.sha256((cache.inputs_key(tree.resolve()) + _self_hash() + code).encode()).hexdigest()[:20]
-    where = lambda s: CACHE / key / f"witness_{s}.json"  # noqa: E731
-    todo = [s for s in suras if not (use_cache and where(s).exists())]
-    if todo or not (use_cache and where("farsh_written").exists()):
-        log(f"guard 3 on {len(todo)} sūrahs and farsh_written {label} …")
+    where = CACHE / key / "witness_farsh_written.json"
+    if not (use_cache and where.exists()):
+        log(f"farsh_written {label} …")
         OUT.mkdir(parents=True, exist_ok=True)
         tmp = OUT / f"witness_{label.split()[-1]}.json"
-        subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "_witness", "--root", str(tree), "--out", str(tmp),
-                        "--jobs", str(jobs), "--surahs", *map(str, todo)], cwd=str(tree), check=True)
-        got = json.loads(tmp.read_text(encoding="utf-8"))
-        for s, v in got.items():
-            where(s).parent.mkdir(parents=True, exist_ok=True)
-            where(s).write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
-    return [f for s in [*suras, "farsh_written"] for f in json.loads(where(s).read_text(encoding="utf-8"))]
+        subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "_witness", "--root", str(tree), "--out", str(tmp)],
+                       cwd=str(tree), check=True)
+        where.parent.mkdir(parents=True, exist_ok=True)
+        where.write_text(tmp.read_text(encoding="utf-8"), encoding="utf-8")
+    return json.loads(where.read_text(encoding="utf-8"))
 
 
 # --- the run ----------------------------------------------------------------------------------------------------------
@@ -794,7 +787,6 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     sys.path.insert(0, str(ROOT))
     os.chdir(ROOT)
     from mushaf_data.ruwat import RUWAT
-    from pipeline.usul_guard import base_tree
     jobs = jobs or os.cpu_count() or 1
     t0 = time.time()
     rep: dict = {"base": base, "files": [], "surahs": [], "changed": [], "problems": [], "look_at": [], "readings": None,
@@ -820,10 +812,6 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         rep["changed"] += ch
         rep["files"].append(f)
     kinds = {f["kind"] for f in rep["files"]}
-    if "usul" in kinds:
-        from pipeline.usul_guard import usul_diff
-        rep["changed"] += [{"file": f"data/usul/{d['category']}.yaml", "place": [], "change": d["change"],
-                            "entry": d["entry"], "cite": d["cite"]} for d in usul_diff(base)]
     rep["surahs"] = sorted(set(surahs)) if surahs else surahs_to_read(rep["files"])
     stage("what changed", f"{len(paths)} files")
 
@@ -855,12 +843,6 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     found = book_text_findings(base, [p for p in paths if not p.startswith("pipeline/out/")])
     rep["look_at"] += found
     stage("book text", f"{len(found)} long Arabic runs added")
-    frozen = [f["path"] for f in rep["files"] if f["kind"] in ("frozen", "usul")]
-    if frozen:
-        rep["look_at"].append(_finding("freeze", "", "", "frozen files changed (an uṣūl change: a thaw, docs/extraction.md §3): "
-                                       + ", ".join(frozen) + ". The reading changes below show what it touched; its proof is "
-                                       "`tools/thaw_diff.py diff --tables …` ending `other: 0`. Record the ruling in "
-                                       "docs/decisions.md and the problem in data/usul_problems.yaml"))
 
     # 3. the readings
     if rep["surahs"]:
@@ -888,7 +870,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     # 4. witnesses
     farsh_suras = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in FARSH_FILES}
                          | {s for f in rep["files"] for s in f.get("surahs") or []})
-    if kinds & {"usul", "frozen", "engine"}:
+    if kinds & {"usul", "engine"}:
         from pipeline.farsh_books import built
         farsh_suras = sorted(set(farsh_suras) | set(built()))
     if farsh_suras:
@@ -904,14 +886,13 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
                                                f"{'، '.join(x['forms'] or []) or 'nothing'}"))
             stage("al-Futūḥ", f"{len(fu)} (word, rāwī) compared, {len(worse)} newly differ")
         try:
-            wb = witnesses(base_dir, farsh_suras, f"at {base}", jobs, use_cache, log)
-        except subprocess.CalledProcessError:  # (a base too old for today's guard: every finding is reported)
+            wb = witnesses(base_dir, f"at {base}", use_cache, log)
+        except subprocess.CalledProcessError:  # (a base too old for today's check: every finding is reported)
             wb = []
-            stage("guard 3 at the base", "could not run: every finding below is reported, old or new")
-        found, gone = new_only(wb, witnesses(ROOT, farsh_suras, "now", jobs, use_cache, log))
+            stage("farsh_written at the base", "could not run: every finding below is reported, old or new")
+        found, gone = new_only(wb, witnesses(ROOT, "now", use_cache, log))
         rep["problems"] += found
-        stage("guard 3 and farsh_written", f"sūrahs {_ranges(farsh_suras)}: {len(found)} new findings"
-              + (f", {gone} of the base's gone" if gone else ""))
+        stage("farsh_written", f"{len(found)} new findings" + (f", {gone} of the base's gone" if gone else ""))
     stale_checks(rep, kinds, log, stage)
 
     # 5. tests
@@ -1040,12 +1021,11 @@ def main(argv=None) -> int:
         ap.add_argument("--out", required=True)
         ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
         ap.add_argument("--pairs", nargs="+")
-        ap.add_argument("--surahs", type=int, nargs="*", default=[])
         a = ap.parse_args()
         if a.cmd == "_read":
             _read_main(a.root, a.pairs, a.out, a.jobs)
         else:
-            _witness_main(a.root, a.surahs, a.out, a.jobs)
+            _witness_main(a.root, a.out)
         return 0
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", default="HEAD", help="the revision to compare with (default HEAD: your uncommitted edits)")

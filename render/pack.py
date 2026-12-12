@@ -4,13 +4,12 @@ any rāwī, page and choice by lookup and substitution alone.
     .venv/bin/python -m render.pack build [--ruwat …] [--pages A-B] [--jobs N]
     .venv/bin/python -m render.pack prove [--ruwat …] [--pages …] [--draws 20]
     .venv/bin/python -m render.pack vectors
-    .venv/bin/python -m render.pack --engine old --out build/stage2/pack_old build …
+    .venv/bin/python -m render.pack --out build/stage2/pack build …
 
-`--engine` (or MUSHAF_ENGINE) picks the engine read (render.engine: `model`, mushaf_model.api, the default since stage 4;
-`old`, mushaf_data.api); `--out` the directory written instead of build/pack/.
+`--out` is the directory written instead of build/pack/.
 
 This module knows no qirāʾāt rule and writes no text of its own: every text, wajh, cite and constraint below is read
-from `mushaf_data.api` and data/. Output, under build/pack/:
+from `mushaf_model.api` and data/. Output, under build/pack/:
 
     madinah15/{rawi}/{bundle}.json   one bundle of page packs ({"schema", "rawi", "bundle", "pages": {"19": pack}})
     madinah15/index.json             the bundles: per rāwī, which pages each holds; the input hash of each
@@ -31,9 +30,9 @@ A page pack (one rāwī, one page) is self-contained:
      "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
      "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
               can bind on this page (each named key or category present); one on a key the stop adds
-              (constraints.at_stop: `waqf_al`) is written on the page's `waqf` key, its rows the engine's verdicts.
-              Built from the model, `as_base` and these rows are the relation's (render/validity.py, the same rows), and
-              the catalogue adds `relations`, the rows of the whole reading (docs/render.md §4)
+              (`waqf_al`) is written on the page's `waqf` key, its rows the engine's verdicts. `as_base` and these rows
+              are the relation's (render/validity.py, the same rows), and the catalogue adds `relations`, the rows of
+              the whole reading (docs/render.md §4)
      "var":   {slot: [[key index, …], {"i.j…": item, …}]}  per word that a choice can change: the keys it depends on
               (`deps`, indices into `keys`) and, per combination of their wujūh (indices into each key's list, joined
               by "."), the word item in pack form, only where it differs from the default's}
@@ -72,7 +71,7 @@ allowed combination of its deps, read whole. That the item depends on nothing el
 `prove` draws random many-key choices on 40+ pages per rāwī and compares with the engine.
 
 Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_data/*.py, render/page.py and
-lines.py, render/engine.py and, for the model, mushaf_model/*.py and the engine's name, the spine, the font, and the
+lines.py, mushaf_model/*.py and render/validity.py, the spine, the font, and the
 code of this file that makes a pack) changed; the catalogue is remade each run.
 
 Canonical JSON (vectors, proofs): the view without its `choice` key, `json.dumps(v, ensure_ascii=False,
@@ -284,7 +283,8 @@ class PageReader:
     """One rāwī's page read by the engine, any choice; reads cached."""
 
     def __init__(self, m, rawi: str, page: int):
-        from . import engine, page as P
+        from mushaf_model.api import tied
+        from . import page as P, validity
 
         self.m, self.rawi, self.page, self.P = m, rawi, page, P
         self.lines = P.page_lines(page)
@@ -305,51 +305,11 @@ class PageReader:
         if waqf:
             keys.append(["waqf", list(waqf), "w"])
         self.keys = keys
-        self.tied = engine.tied(occs, avail)
-        if engine.name() == "model":   # the relation's rows (render/validity.py; docs/history-usul-model.md, "Stage 3")
-            from . import validity
-            self.as_base, self.constraints = validity.page_rows(m, rawi, keys, self.ref, stop)
-        else:
-            self.as_base, self.constraints = self._old_rows(m, rawi, keys, waqf)
+        self.tied = tied(occs, avail)
+        # the relation's rows (render/validity.py; docs/history-usul-model.md, "Stage 3")
+        self.as_base, self.constraints = validity.page_rows(m, rawi, keys, self.ref, stop)
         self.default = self.view({})
         self._cache: dict[str, dict | None] = {}
-
-    def _old_rows(self, m, rawi: str, keys: list, waqf) -> tuple[dict, list[dict]]:
-        """(as_base, constraints) from mushaf_data.constraints: the old engine's build."""
-        from mushaf_data.constraints import CONSTRAINTS
-        from mushaf_data.cases import SUBCATS
-        names = {k for k, _, kind in keys if kind == "u"}
-        # in `keys` order: a dict made from the set would follow the process's string hash seed, and a bundle's bytes
-        # (its published sha256, docs/packs.md) would change on a rebuild that changes nothing in it
-        as_base = {k: SUBCATS[k][2] for k, _, kind in keys if kind == "u" and k in SUBCATS and SUBCATS[k][2]}
-        have = names | set(as_base.values())
-        live = [c for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in c["rawi"]]
-        constraints = [{"id": c.get("id"), "cats": list(c["cats"]), "allowed": [list(t) for t in c["allowed"]],
-                        "cite": c.get("cite")}
-                       for c in live if all(k in have for k in c["cats"])]
-        constraints += self._at_stop(m, rawi, [c for c in live if not all(k in have for k in c["cats"])], waqf)
-        return as_base, constraints
-
-    def _at_stop(self, m, rawi: str, cons: list[dict], waqf) -> list[dict]:
-        """A constraint on a key the stop adds (constraints.at_stop: `waqf_al` on ٱلۡأَرۡضِ), written on the page's own keys:
-        its other categories and `waqf`, each row a pair of their wujūh and the stop's labels the engine allows
-        (Mushaf.read checks the same). No rule here: the engine's `at_stop` and `allowed` decide every row."""
-        from mushaf_data.constraints import allowed, at_stop
-        word = m.stop_word(rawi, self.ref) if waqf else None
-        if not word:
-            return []
-        u = {k: w for k, w, kind in self.keys if kind == "u"}
-        labels = list(waqf)
-        added = set(at_stop({k: v[0] for k, v in u.items()}, word, labels[0])) - set(u)
-        out = []
-        for c in cons:
-            own = [k for k in c["cats"] if k not in added]
-            if not set(c["cats"]) & added or not all(k in u for k in own):
-                continue
-            rows = [[*combo, lab] for combo in itertools.product(*[u[k] for k in own]) for lab in labels
-                    if allowed(rawi, at_stop({**dict(zip(own, combo)), "waqf": lab}, word, lab), [c])]
-            out.append({"id": c.get("id"), "cats": own + ["waqf"], "allowed": rows, "cite": c.get("cite")})
-        return out
 
     @property
     def meta(self) -> dict:
@@ -583,21 +543,15 @@ def label_of(wajh: str, table: str | None, tables: dict) -> tuple[dict | None, s
 
 def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     """The options catalogue of one rāwī over the built pages (see `options` in the report)."""
-    from . import numbering
+    from . import numbering, validity
     from mushaf_data import yamlio
-    from . import engine
-    from .engine import Mushaf
+    from mushaf_model.api import Mushaf
+    from mushaf_model.relations import load as relations
     from mushaf_data import usul_tables
     from mushaf_data.usul_tables import LISTED_ONLY
     from mushaf_data.paths import DATA
 
-    model = engine.name() == "model"
-    if model:   # the relation's (render/validity.py; docs/history-usul-model.md, "Stage 3")
-        from mushaf_model.relations import load as relations
-        as_base = relations().as_base()
-    else:
-        from mushaf_data.cases import SUBCATS
-        as_base = {k: v[2] for k, v in SUBCATS.items() if v[2]}
+    as_base = relations().as_base()   # the relation's (render/validity.py; docs/history-usul-model.md, "Stage 3")
     cats_yaml = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
     tables = usul_tables.tables()
     places = [p for p in (Mushaf().places or []) if p["rawi"] == rawi]
@@ -691,23 +645,11 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
         out.append(row)
     out.sort(key=lambda x: ({"usul": 0, "farsh": 1, "waqf": 2}[x["kind"]], x["key"]))
     binds = bindings(packs)
-    if model:
-        from . import validity
-        cons_part = validity.catalogue_constraints(rawi, binds, CONS_RULE, CONS_WHOLE)
-    else:
-        from mushaf_data.constraints import CONSTRAINTS
-        cons = [{"id": c.get("id"), "cats": c["cats"], "allowed": c["allowed"], "cite": c.get("cite"),
-                 **({"cond": c["cond"]} if c.get("cond") else {}), "binds": binds.get(c.get("id"), [])}
-                for c in CONSTRAINTS if "cats" in c and c.get("enforced") is not False and rawi in (c.get("rawi") or [])]
-        not_data = [{"id": c.get("id"), "why": ("no cats: " + str(c.get("note") or "")) if "cats" not in c
-                     else "enforced: false"}
-                    for c in CONSTRAINTS if rawi in (c.get("rawi") or []) and ("cats" not in c or c.get("enforced") is False)]
-        cons_part = {"rule": CONS_RULE, "whole": CONS_WHOLE, "enforced": cons, "as_base": as_base,
-                     "not_evaluated": not_data}
+    cons_part = validity.catalogue_constraints(rawi, binds, CONS_RULE, CONS_WHOLE)
     return {"schema": PACK_SCHEMA, "rawi": rawi, "layout": LAYOUT, "pages": [min(packs), max(packs)],
             "keys": out, "tied": {k: sorted(v) for k, v in sorted(tied.items())},
             "constraints": cons_part,
-            **({"relations": validity.reading(rawi, out)} if model else {}),
+            "relations": validity.reading(rawi, out),
             "sources": {"what": "data/categories.yaml `what` of the key's data/usul table",
                         "labels": "data/usul/{table}.yaml `wujuh` (ar, en); else the same wajh id in another table of "
                                   "data/usul (`labels_from`), else render.pack.LABELS",
@@ -752,7 +694,7 @@ def bindings(packs: dict[int, dict]) -> dict[str, list[dict]]:
             ctx = {"keys": sorted([k, w] for k, w in u if k in need),
                    "tied": {k: v for k, v in sorted(pk["tied"].items()) if k in need},
                    "as_base": {k: pk["as_base"][k] for k in sorted(need) if k in pk["as_base"]}}
-            if "waqf" in c["cats"]:  # written on the page's keys (PageReader._at_stop): the binding carries its rows
+            if "waqf" in c["cats"]:  # written on the page's keys (render/validity.py `page_rows`): the binding carries its rows
                 ctx["at_stop"] = {"cats": c["cats"], "allowed": c["allowed"]}
             out.setdefault(c["id"], {}).setdefault(_cj(ctx), {**ctx, "pages": []})["pages"].append(p)
     return {cid: list(v.values()) for cid, v in out.items()}
@@ -808,13 +750,10 @@ def pages_in_scope(last: int | None = None) -> list[int]:
 def input_hash() -> str:
     """Everything a pack is made from: data/, the engine, render's page code and this file, the spine."""
     from mushaf_data.paths import SPINE
-    from . import engine
     h = hashlib.sha256()
-    if engine.name() != "old":   # (the engine read: render.engine)
-        h.update(f"engine={engine.name()}".encode())
     files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
     files += sorted((ROOT / "mushaf_data").glob("*.py"))
-    files += engine.hash_files()
+    files += sorted((ROOT / "mushaf_model").glob("*.py")) + [ROOT / "render" / "validity.py"]
     files += [ROOT / "render" / f for f in ("page.py", "lines.py", "numbering.py", "marks.py", "ruku_marks.py")]
     files += [SPINE] if SPINE.exists() else []
     from . import page as P
@@ -840,9 +779,9 @@ _M = None
 def _worker(job):
     global _M
     rawi, pages, widen = job
-    from . import engine
+    from mushaf_model.api import Mushaf
     if _M is None:
-        _M = engine.Mushaf()
+        _M = Mushaf()
     t0 = time.time()
     packs, fx, errors = {}, {}, []
     for p in pages:
@@ -909,8 +848,7 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
         packs, fx = load_rawi(r)
         if packs:
             (cat_dir / f"{r}.json").write_text(_dump(catalogue(r, packs, fx)) + "\n", encoding="utf-8")
-    from . import engine
-    return {"engine": engine.name(), "bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
+    return {"bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
             "wall_seconds": round(time.time() - t0, 1), "hash": h}
 
 
@@ -978,7 +916,7 @@ def isinstance_dis(msg: str | None) -> bool:
 def _prove_job(job):
     global _M
     rawi, pages, draws, seed = job
-    from .engine import Mushaf
+    from mushaf_model.api import Mushaf
     if _M is None:
         _M = Mushaf()
     rng = random.Random(f"{seed}:{rawi}:{pages[0]}")
@@ -1069,51 +1007,15 @@ def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
 
 
 def constraint_proof(rawi: str, limit: int = 4096, samples: int = 2000, pages=None) -> dict:
-    """`violated` (the data) against mushaf_data.constraints.allowed on every built page of the rāwī (`pages`: those
-    only): every combination of the page's switchable uṣūl and waqf keys where there are at most `limit`, else
-    `samples` random ones; the engine's side with the keys the stop adds (constraints.at_stop, the page's stop word as
-    Mushaf reads it). Built from the model: against the relation instead (`_relation_verdict`)."""
-    from . import engine
-    from .engine import Mushaf
-    from . import page as P
+    """`violated` (the page's rows) against the relation's verdict (`_relation_proof`) on every built page of the rāwī
+    (`pages`: those only): every combination of the page's switchable uṣūl and waqf keys where there are at most `limit`,
+    else `samples` random ones."""
+    from mushaf_model.api import Mushaf
     m = Mushaf()
     packs, _ = load_rawi(rawi)
     if pages is not None:
         packs = {p: x for p, x in packs.items() if p in set(pages)}
-    if engine.name() == "model":
-        return _relation_proof(m, rawi, packs, limit, samples)
-    from mushaf_data.constraints import allowed, at_stop
-    rng = random.Random(rawi)
-    n = bad = 0
-    examples = []
-    for p, pack in sorted(packs.items()):
-        sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
-              and k not in pack["tied"]]
-        word = (m.stop_word(rawi, P.covering_ref(P.page_lines(p)))
-                if any(kind == "w" for _, _, kind in pack["keys"]) else None)
-        sizes = [len(pack["keys"][i][1]) for i in sw]
-        total = 1
-        for s in sizes:
-            total *= s
-        combos = (itertools.product(*[range(s) for s in sizes]) if total <= limit
-                  else (tuple(rng.randrange(s) for s in sizes) for _ in range(samples)))
-        pos = {k[0]: i for i, k in enumerate(pack["keys"])}
-        for combo in combos:
-            ix = [0] * len(pack["keys"])
-            for i, j in zip(sw, combo):
-                ix[i] = j
-            for k, par in pack["tied"].items():
-                ix[pos[k]] = ix[pos[par]]
-            ch = {name: wujuh[i] for (name, wujuh, kind), i in zip(pack["keys"], ix) if kind == "u"}
-            lab = next((wujuh[i] for (_, wujuh, kind), i in zip(pack["keys"], ix) if kind == "w"), None)
-            a = allowed(rawi, at_stop(ch, word, lab))
-            d = not violated(pack, ix)
-            n += 1
-            if a != d:
-                bad += 1
-                if len(examples) < 5:
-                    examples.append({"page": p, "choice": ch, "allowed": a, "data": d})
-    return {"compared": n, "mismatches": bad, "examples": examples}
+    return _relation_proof(m, rawi, packs, limit, samples)
 
 
 def _combos(pack: dict, limit: int, samples: int, rng):
@@ -1171,7 +1073,7 @@ def _relation_proof(m, rawi: str, packs: dict, limit: int, samples: int, R=None)
 def vectors(rawi: str, n: int = 64, full: int = 10, seed: int = 7) -> dict:
     """At least `n` cases for one rāwī: the default, single switches, multi-key random choices, farsh khulf
     choices, a disallowed one where the rāwī has a constraint; `full` of them with the whole expected view."""
-    from .engine import Mushaf
+    from mushaf_model.api import Mushaf
     m = Mushaf()
     packs, _ = load_rawi(rawi)
     rng = random.Random(f"{seed}:{rawi}")
@@ -1284,9 +1186,7 @@ def _pages(spec: str | None) -> list[int]:
 def main(argv=None):
     global OUT
     from mushaf_data.ruwat import RUWAT
-    from . import engine
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    engine.add_argument(ap)
     ap.add_argument("--out", type=Path, default=None, help=f"the output directory (default {OUT.relative_to(ROOT)})")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
@@ -1303,7 +1203,7 @@ def main(argv=None):
     ve = sub.add_parser("vectors")
     ve.add_argument("--ruwat", nargs="+", default=list(RUWAT))
     va = sub.add_parser("validity", help="validity vectors (vectors/validity.json): every selection of the keys the "
-                                         "relation's rows name, judged by the whole reading (built from the model)")
+                                         "relation's rows name, judged by the whole reading")
     va.add_argument("--ruwat", nargs="+", default=list(RUWAT))
     sub.add_parser("sizes")
     ca = sub.add_parser("catalogue", help="remake the options catalogues from the built packs (no engine)")
@@ -1311,7 +1211,6 @@ def main(argv=None):
     sub.add_parser("labels", help="per rāwī: every catalogue key or wajh with no label, and labels taken from "
                                   "another table")
     a = ap.parse_args(argv)
-    engine.use(a.engine)
     if a.out is not None:
         OUT = a.out.resolve()
     if a.cmd == "build":
@@ -1340,10 +1239,9 @@ def main(argv=None):
                 kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
             print(r, len(v["cases"]), kinds)
     elif a.cmd == "validity":
-        if engine.name() != "model":
-            raise SystemExit("validity: the vectors are the relation's: --engine model")
+        from mushaf_model.api import Mushaf
         from . import validity
-        m = engine.Mushaf()
+        m = Mushaf()
         out = {"schema": 1, "what": validity.vectors.__doc__.split("\n\n")[0].replace("\n    ", " "), "ruwat": {}}
         for r in a.ruwat:
             f = OUT / "options" / f"{r}.json"

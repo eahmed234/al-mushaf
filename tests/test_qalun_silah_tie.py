@@ -1,9 +1,9 @@
 """Qālūn's ṣilah of the mīm al-jamʿ is one choice (docs/decisions.md, 2026-12-09; wafi 51: his two wujūh, ṣilah and
-sukūn, in every mīm al-jamʿ before a mutaḥarrik, hamzah or not): data/ties.yaml's row `qalun_silah_mim`, made an
-equality row by mushaf_model/relations_build.py, ties silah_mim_hamza to silah_mim for him alone. Warsh keeps the two
+sukūn, in every mīm al-jamʿ before a mutaḥarrik, hamzah or not): data/ties.yaml's row `qalun_silah_mim`, a tie
+row of data/relations, ties silah_mim_hamza to silah_mim for him alone. Warsh keeps the two
 keys (wafi 52's split is his). Al-Baqarah 2:6 has both for Qālūn: a mīm al-jamʿ before a hamzat al-qaṭʿ and one before
 another mutaḥarrik. Broken inputs: the row removed (no tie, the mixed selection accepted, the hamzah's mīm left
-unread), the tie given to a rāwī whose wujūh differ (no row). No Arabic is typed here.
+unread). No Arabic is typed here.
 """
 import copy
 import unittest
@@ -86,38 +86,6 @@ class QalunTie(unittest.TestCase):
         self.assertTrue(by.get("silah_mim_hamza") and by.get("silah_mim"), by)
         self.assertNotIn("silah_mim_hamza", C.tied)
         self.assertEqual([r["id"] for r in RL.load().rows("warsh")[1] if r.get("from") == "data/ties.yaml"], [])
-
-    def test_broken_tie_with_other_wujuh_is_no_row(self):
-        """A tie for Warsh (sukūn under one key, ṣilah under the other) is reported, never a row."""
-        from mushaf_model.relations_build import Build
-        b = Build(ties=[{"id": "x", "ruwat": ["warsh"], "keys": ["silah_mim_hamza", "silah_mim"], "cite": "wafi 52",
-                         "decision": "test"}]).run()
-        self.assertFalse([r for r in b.equalities if r["id"] == "tie:x"])
-        self.assertIn("tie:x", [cid for cid, _ in b.not_expressed])
-
-
-class Parity(unittest.TestCase):
-    def test_reason_names_the_tie(self):
-        """tools/model_parity.py's tie:model_only names the old engine's missing tie on 2:6 for Qālūn; with a tie that is
-        no row of data/ties.yaml it names nothing."""
-        import sys
-        from pathlib import Path
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-        import model_parity as MP
-        from mushaf_model.choices import of
-        C = of("qalun", REF)
-        self.assertEqual(MP.choice_reason(("tied", {}, dict(C.tied)), C), "tie:model_only")
-        self.assertIsNone(MP.choice_reason(("tied", {}, {"silah_mim": "silah_mim_hamza"}), C))
-        # a word under a choice the two engines read apart: the sites of the tied key (and the word after each)
-        _, by = _sites("qalun")
-        for ch in ({"silah_mim_hamza": "silah"}, {"silah_mim": "silah"}):
-            self.assertTrue(set(by["silah_mim_hamza"]) <= MP._tie_slots("qalun", ch, C), ch)
-        self.assertEqual(MP._tie_slots("qalun", {"silah_mim": "silah", "silah_mim_hamza": "silah"}, C), set())
-        self.assertEqual(MP._own_ties("qalun", C), {"silah_mim_hamza": "silah_mim"})
-        with mock.patch("mushaf_model.relations.load", _without_row):
-            self.assertEqual(MP._own_ties("qalun", C), {})
-            self.assertIsNone(MP.choice_reason(("tied", {}, {"silah_mim_hamza": "silah_mim"}), C))
-            self.assertEqual(MP._tie_slots("qalun", {"silah_mim_hamza": "silah"}, C), set())
 
 
 if __name__ == "__main__":

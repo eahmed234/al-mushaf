@@ -7,7 +7,6 @@ listed إسرائيل, with Warsh's qaṣr alone). The broken input: the new det
 No Arabic is typed here: the words are named by their slots.
 """
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from mushaf_model import rules as R
@@ -112,45 +111,6 @@ class BrokenInput(unittest.TestCase):
         """The ṣaḥīḥ condition removed: 7:18:4 gets Warsh's three wujūh (the exception test would fail)."""
         with mock.patch.object(R, "_after_sahih", lambda w, h: False):
             self.assertEqual(_badal("warsh", "7:18:4"), {"badal": THREE})
-
-
-class ParityReason(unittest.TestCase):
-    """The parity tools' `badal:waw_ya` (tools/model_parity.py `_waw_ya_slots`): it holds at the words whose site the
-    wāw and yāʾ detection alone gives, not at an alif's; with the detection planted out it holds nowhere."""
-
-    def test_holds_at_the_new_words_only(self):
-        from mushaf_model.choices import of
-        from tools import model_parity as P
-        P._WY_LAST[:] = [None, None, set()]
-        C = of("warsh", "20:48")
-        self.assertEqual(P._waw_ya_slots(C.span, "warsh"), {"20:48:3"})
-        C = of("warsh", "2:8")
-        self.assertEqual(P._waw_ya_slots(C.span, "warsh"), set())   # 2:8:5, 2:8:8: the alif's
-        with mock.patch.object(R, "_badal_waw_ya", lambda ctx: []):
-            P._WY_LAST[:] = [None, None, set()]
-            C = of("warsh", "20:48")
-            self.assertEqual(P._waw_ya_slots(C.span, "warsh"), set())
-        P._WY_LAST[:] = [None, None, set()]
-
-    def test_refusal_named(self):
-        """tools/facade_parity.py `refusal_reason`: in 2:61 the new words bring Warsh's badal rows, so the model
-        refuses {badal: tawassut} and {imala_ya: taqlil} with the other keys' defaults while the old engine (no badal
-        key there) reads them: named badal:waw_ya; with the condition planted out, not named."""
-        import sys
-        from collections import Counter
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-        import facade_parity as FP
-        from mushaf_data.api import Mushaf as Old
-        from mushaf_model.api import Mushaf as New
-        from tools import model_parity as P
-        m, F = Old(), New()
-        for ch in ({"badal": "tawassut"}, {"imala_ya": "taqlil"}):
-            d = FP.read_diff(m, F, "warsh", "2:61", None, ch, cnt=Counter())
-            self.assertEqual([(x[0], x[2]) for x in d], [("badal:waw_ya", "refusal")], ch)
-        with mock.patch.object(FP.MP, "_waw_ya_slots", lambda *a, **k: set()), \
-                mock.patch.object(P, "_waw_ya_slots", lambda *a, **k: set()):
-            d = FP.read_diff(m, F, "warsh", "2:61", None, {"badal": "tawassut"}, cnt=Counter())
-        self.assertEqual([(x[0], x[2]) for x in d], [(None, "refusal")])
 
 
 if __name__ == "__main__":

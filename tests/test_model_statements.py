@@ -1,23 +1,18 @@
-"""The statements layer (docs/usul-model.md §5.4, §8 step 3): data/statements/ generated from today's tables
-(mushaf_model/statements_build.py), the resolver (mushaf_model/statements.py), and the parity's parameters taken from
-it. The whole-Qurʾān comparison of the resolver with the adapter is `python3 tools/model_parity.py --part statements`;
-here a sample of it, and for each check a broken input it catches: a value changed, a row dropped, a selector widened,
-two statements of equal rank on one site, a stale generated file, book text in a generated file. No Arabic is typed
-here: words come from the spine and the generated files.
+"""The statements layer (docs/usul-model.md §5.4, §8 step 3): data/statements/, the resolver (mushaf_model/statements.py) and
+the tags read from it. For each check a broken input it catches: a value changed, a row dropped, a selector widened, two
+statements of equal rank on one site, book text in a data file, a tag's place dropped. No Arabic is typed here: words come
+from the spine and the data files.
 """
 import copy
 import re
 import subprocess
 import sys
-import tempfile
 import unittest
-from functools import lru_cache
 from pathlib import Path
 from unittest import mock
 
 from mushaf_data.paths import SPINE
 from mushaf_model import statements as ST
-from tests.test_model_rules import one_test_per_case
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,37 +22,20 @@ SELECTOR_WORD_FIELDS = ("where.lemma", "lemmas.yaml keys")
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿ]+(?:\s+[؀-ۿݐ-ݿ]+){2,}")
 
 
-@lru_cache(maxsize=1)
-def _generated():
-    from mushaf_model.statements_build import generate
-    return generate()
-
-
-@lru_cache(maxsize=None)
-def _mushaf(edition="sughra"):
-    from mushaf_data.api import Mushaf
-    return Mushaf(edition)
-
-
 def _fresh() -> ST.Statements:
     """A Statements of its own (a broken copy may be made of its lists)."""
     sts, keys, lemmas = ST.read_dir()
     return ST.Statements(copy.deepcopy(sts), keys, lemmas)
 
 
-def _differs(S, rawi, sites, edition="sughra") -> list:
-    """(key, slot, adapter's values, resolver's values) where the two differ, or where the resolver refuses."""
-    from mushaf_model import adapter as A
+def _values(S, rawi, sites) -> list:
+    """The resolver's values at each (key, slot), or the error it refuses with."""
     out = []
     for k, x in sites:
-        old, base = A.values(_mushaf(edition), rawi, k, x)
         try:
-            new = S.resolve(rawi, k, x, edition=edition).values
+            out.append(S.resolve(rawi, k, x).values)
         except (ST.Conflict, ST.NoValue) as e:
-            out.append((k, x, old, str(e)))
-            continue
-        if new != old:
-            out.append((k, x, old, new))
+            out.append(str(e))
     return out
 
 
@@ -81,29 +59,13 @@ def arabic_runs(doc, path="") -> list[tuple[str, str]]:
     return out
 
 
-class Generated(unittest.TestCase):
-    def test_files_are_current(self):
-        """data/statements is what the tables give now."""
-        from mushaf_model.statements_build import stale
-        self.assertEqual(stale(), [])
-
-    def test_a_stale_file_is_caught(self):
-        """A generated file changed by hand (or a table changed since) is reported stale; so is one missing."""
-        from mushaf_model.statements_build import stale
-        files, _ = _generated()
-        with tempfile.TemporaryDirectory() as d:
-            for n, t in files.items():
-                (Path(d) / n).write_text(t, encoding="utf-8")
-            self.assertEqual(stale(Path(d)), [])
-            (Path(d) / "badal.yaml").write_text(files["badal.yaml"].replace("tul", "qasr", 1), encoding="utf-8")
-            (Path(d) / "naql.yaml").unlink()
-            self.assertEqual(stale(Path(d)), ["badal.yaml", "naql.yaml"])
-
+class Data(unittest.TestCase):
     def test_no_book_text(self):
-        """No run of three or more Arabic words in a generated file outside the selector-word fields
+        """No run of three or more Arabic words in a file of data/statements outside the selector-word fields
         (SELECTOR_WORD_FIELDS); a quote slipped into a cite is caught."""
         import yaml
-        files, _ = _generated()
+        files = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "data" / "statements").glob("*.yaml"))}
+        self.assertTrue(files)
         for n, t in files.items():
             doc = yaml.safe_load(t)
             self.assertEqual(arabic_runs(doc, n if n == "lemmas.yaml" else ""), [], n)
@@ -111,21 +73,6 @@ class Generated(unittest.TestCase):
         broken = [{"id": "x", "rule": "badal", "where": {}, "values": {}, "cite": [" ".join(words[:3])]}]
         self.assertTrue(arabic_runs(broken))
         self.assertFalse(arabic_runs([{"where": {"lemma": [" ".join(words[:3])]}}]))
-
-    def test_report_accounts_for_every_row(self):
-        """Every row of today's tables is either expressed or listed with its reason: 193 cases, 421 listed entries,
-        6 options, 4 kubrā extras, and the place entries."""
-        from mushaf_data import usul_tables as T
-        from mushaf_data import yamlio
-        from mushaf_data.paths import DATA
-        from mushaf_model.statements_build import Build
-        b = Build().run()
-        t = T.tables()
-        rows = sum(len(x.get(k) or []) for x in t.values() for k in ("cases", "listed", "options", "kubra"))
-        rows += len(yamlio.safe_load((DATA / "place_wujuh.yaml").read_text(encoding="utf-8")))
-        self.assertEqual(sum(b.expressed.values()) + len(b.not_expressed), rows)
-        self.assertTrue(all(reason for _, _, reason in b.not_expressed))
-        self.assertFalse([s for s in b.splits if s.startswith("UNRESOLVED")])
 
     def test_no_conflict(self):
         """No site a selector names has two statements of equal rank naming one rāwī, and every key has a value for
@@ -194,40 +141,15 @@ class Resolver(unittest.TestCase):
 
     @spine
     def test_refile(self):
-        """The table's own case at a place where the rule reads another (2:124's yāʾ, the adapter's place_key)."""
+        """The table's own case at a place where the rule reads another (2:124's yāʾ)."""
         a = ST.load().resolve("qalun", "ya_idafa_other", "2:124:14")
         self.assertEqual(a.base, "ya_idafa_kasr")
         self.assertEqual(ST.load().resolve("qalun", "munfasil", "2:124:14").base, "munfasil")
 
 
 @spine
-@one_test_per_case("SAMPLE", "test_resolver_equals_adapter", lambda c: c[0])
-class Sample(unittest.TestCase):
-    """The whole-Qurʾān comparison (`tools/model_parity.py --part statements`) on a sample: values, their order and
-    the choice key."""
-
-    # (rāwī, sūrahs): the rules' sites over those sūrahs and the tables' places in them, resolver against the adapter
-    SAMPLE = [("warsh", (1, 2, 7)), ("susi", (2, 7, 26)), ("khallad", (2, 18)), ("hisham", (2, 26)),
-              ("ruways", (2, 3)), ("idris", (1, 2)), ("duri_kisai", (12, 93))]
-
-    def _test_resolver_equals_adapter(self, rawi, suras):
-        from tools import model_parity as P
-        places = {x: ks for x, ks in _table_places().items() if int(x.split(":")[0]) in suras}
-        _, r = P._rawi_statements((rawi, list(suras), places))
-        self.assertGreater(r["count"]["compared"], 1000)
-        self.assertEqual(r["bad"], [])
-        self.assertEqual(r["keybad"], [])
-
-
-@lru_cache(maxsize=1)
-def _table_places():
-    from tools import model_parity as P
-    return P.table_places()
-
-
-@spine
 class Broken(unittest.TestCase):
-    """Each broken statement set is caught by the comparison with the adapter."""
+    """Each broken statement set gives other values (or a refusal) at the sites it touches."""
 
     def _sites(self, st, rawi):
         S = ST.load()
@@ -237,25 +159,24 @@ class Broken(unittest.TestCase):
 
     def test_a_value_changed(self):
         S = _fresh()
-        st = next(s for s in S.statements if s["rule"] == "badal" and s["kind"] == "case")
-        self.assertEqual(_differs(S, "warsh", [("badal", "")]), [])
+        st = next(s for s in S.statements if s["rule"] == "badal" and s["kind"] == "case"
+                  and len(set(s["values"]["warsh"])) > 1)
+        before = _values(S, "warsh", [("badal", "")])
         st["values"]["warsh"] = list(reversed(st["values"]["warsh"]))
-        self.assertTrue(_differs(ST.Statements(S.statements, S.keys), "warsh", [("badal", "")]))
+        self.assertNotEqual(_values(ST.Statements(S.statements, S.keys), "warsh", [("badal", "")]), before)
 
     def test_a_row_dropped(self):
-        """A listed entry's statement left out: the sites where it gave the rāwī other values than the case differ."""
+        """A listed entry's statement left out: the sites where it gave the rāwī other values than the case change."""
         S = _fresh()
         lem = {w: list(v) for w, v in S.lemma_slots.items()}
         for st in [s for s in S.statements if s["kind"] == "listed" and s["row"].startswith("usul/ya_zaida")]:
             rawi = next(iter(st["values"]))
             sites = self._sites(st, rawi)[:3]
             S2 = ST.Statements([s for s in S.statements if s is not st], S.keys, lem)
-            if any(S.values(rawi, k, x) != S2.values(rawi, k, x) for k, x in sites):
+            if _values(S, rawi, sites) != _values(S2, rawi, sites):
                 break
         else:
             self.fail("no ya_zaida statement changes a value")
-        self.assertEqual(_differs(S, rawi, sites), [])
-        self.assertTrue(_differs(S2, rawi, sites))
 
     def test_a_selector_widened(self):
         """A place entry's selector made empty: it now meets its `elsewhere` at equal rank, or gives its values away
@@ -263,23 +184,10 @@ class Broken(unittest.TestCase):
         S = _fresh()
         st = next(s for s in S.statements if s["kind"] == "place" and s["rule"] == "idgham_kabir")
         rawi = next(iter(st["values"]))
+        sites = [("idgham_kabir", ""), ("idgham_kabir", "2:20:17")]
+        before = _values(S, rawi, sites)
         st["where"] = {}
-        S2 = ST.Statements(S.statements, S.keys)
-        self.assertTrue(_differs(S2, rawi, [("idgham_kabir", ""), ("idgham_kabir", "2:20:17")]))
-
-    def test_parity_reads_the_statements(self):
-        """The parity's parameters are the statements': Warsh's munfaṣil given qaṣr there makes his text differ."""
-        from tools import model_parity as P
-        S = _fresh()
-        st = next(s for s in S.statements if s["rule"] == "munfasil" and s["kind"] == "case")
-        self.assertNotEqual(st["values"]["warsh"][0], "qasr")
-        st["values"]["warsh"] = ["qasr"]
-        S2 = ST.Statements(S.statements, S.keys)
-        ok = {s for s, status, *_ in P.compare(_mushaf(), "warsh", "2:4") if status == "differ"}
-        self.assertEqual(ok, set())
-        with mock.patch.object(ST, "load", lambda: S2):
-            bad = {s for s, status, *_ in P.compare(_mushaf(), "warsh", "2:4") if status == "differ"}
-        self.assertTrue(bad)
+        self.assertNotEqual(_values(ST.Statements(S.statements, S.keys), rawi, sites), before)
 
 
 class Tags(unittest.TestCase):
@@ -295,7 +203,7 @@ class Tags(unittest.TestCase):
         self.assertTrue(any(t.startswith("ras_ay:") for t in _all()))
 
     def test_base_reads_no_place_function(self):
-        """base.py no longer calls the old engine's place functions (they are the build's, statements_build.tag_places)."""
+        """base.py no longer calls the old engine's place functions (they are data now: data/statements/tags.yaml)."""
         src = (ROOT / "mushaf_model" / "base.py").read_text(encoding="utf-8")
         code = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", src)
         code = re.sub(r"TAGS = \{[\s\S]*?\n\}\n", "", code)
@@ -304,7 +212,7 @@ class Tags(unittest.TestCase):
 
     @spine
     def test_a_tag_dropped_is_caught(self):
-        """A b tag's place taken out of tags.yaml changes the base word there (the round trip and parity see it)."""
+        """A b tag's place taken out of tags.yaml changes the base word there (the round trip sees it)."""
         from mushaf_model import base as B
         from mushaf_model import base_tags as BT
         slot = sorted(BT.places("badal_listed"))[0]
@@ -320,10 +228,8 @@ def _spine():
 
 
 def warm() -> None:
-    """The statements and the tables' places, once for the forked test processes (tools/test.py)."""
+    """The statements, once for the forked test processes (tools/test.py)."""
     ST.load()
-    _table_places()
-    _generated()
 
 
 if __name__ == "__main__":

@@ -2,9 +2,10 @@
 import unittest
 
 from checks.kfgqpc import key
-from mushaf_data import usul
-from mushaf_data.api import Mushaf
 from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
+
+IMALA, MADDAH = "\u065c", "\u0653"
 
 
 class Batch2(unittest.TestCase):
@@ -19,16 +20,16 @@ class Batch2(unittest.TestCase):
         """wafi 284: the alif of الر / المر tilted for Abū ʿAmr, Ibn ʿĀmir, Shuʿbah, Ḥamzah, al-Kisāʾī; Warsh bayna bayna; idah 143-144:
         Yaʿqūb and Abū Jaʿfar open; Khalaf his aṣl."""
         for r in ("duri_abuamr", "shuba", "hisham", "khallad", "warsh", "ishaq"):
-            self.assertIn(usul.IMALA, self.text(r, "10:1", "10:1:1"), r)
+            self.assertIn(IMALA, self.text(r, "10:1", "10:1:1"), r)
         for r in ("qalun", "bazzi", "hafs", "ibn_wardan", "ruways"):
-            self.assertNotIn(usul.IMALA, self.text(r, "11:1", "11:1:1"), r)
+            self.assertNotIn(IMALA, self.text(r, "11:1", "11:1:1"), r)
 
     def test_adra(self):
         """wafi 285: أدرى «حيث ورد وكيف نزل» for Abū ʿAmr, Ibn Dhakwān (khulf), Shuʿbah, Ḥamzah, al-Kisāʾī (KFGQPC's Shuʿbah prints it)."""
-        self.assertIn(usul.IMALA, self.text("shuba", "10:16", "10:16:9"))
-        self.assertNotIn(usul.IMALA, self.text("hafs", "10:16", "10:16:9"))
-        self.assertNotIn(usul.IMALA, self.text("ibn_dhakwan", "10:16", "10:16:9"))  # his first wajh, fatḥ
-        self.assertIn(usul.IMALA, self.text("ibn_dhakwan", "10:16", "10:16:9", {"imala_adra": "imala"}))
+        self.assertIn(IMALA, self.text("shuba", "10:16", "10:16:9"))
+        self.assertNotIn(IMALA, self.text("hafs", "10:16", "10:16:9"))
+        self.assertNotIn(IMALA, self.text("ibn_dhakwan", "10:16", "10:16:9"))  # his first wajh, fatḥ
+        self.assertIn(IMALA, self.text("ibn_dhakwan", "10:16", "10:16:9", {"imala_adra": "imala"}))
 
     def test_alan(self):
         """wafi 87, 107: Nāfiʿ's naql in آلآن; the ibdāl then takes madd or qaṣr (KFGQPC: Qālūn ءَآلَٰنَ, Warsh ءَالَٰنَ)."""
@@ -47,12 +48,12 @@ class Batch2(unittest.TestCase):
 
     def test_tarik_not_imala(self):
         """تَارِكُۢ 11:12: the kāf with its tanwīn is not a pronoun after the rāʾ (KFGQPC's Warsh, al-Dūrī)."""
-        self.assertNotIn(usul.IMALA, self.text("duri_abuamr", "11:12", "11:12:2"))
+        self.assertNotIn(IMALA, self.text("duri_abuamr", "11:12", "11:12:2"))
 
     def test_ibdal_no_madd_before_mutaharrik(self):
         """ءَأَلِدُ 11:72, Warsh's ibdāl: no lāzim madd before a mutaḥarrik (KFGQPC ءَالِدُ); ءَأَنذَرۡتَهُمۡ keeps it."""
         self.assertEqual(key(self.text("warsh", "11:72", "11:72:3", {"hamzatayn": "ibdal"})), key("ءَالِدُ"))
-        self.assertIn(usul.MADDAH, self.text("warsh", "2:6", "2:6:6", {"hamzatayn": "ibdal"})[:4])
+        self.assertIn(MADDAH, self.text("warsh", "2:6", "2:6:6", {"hamzatayn": "ibdal"})[:4])
 
     def test_rasm_alif_before_second_hamzah(self):
         """نَشَٰٓؤُاْ إِنَّكَ 11:87: two hamzahs across words though an alif of the rasm stands between (KFGQPC eases the second)."""
@@ -79,14 +80,6 @@ class Batch2(unittest.TestCase):
         self.m.read("warsh", "7:26", choice={**base, "lin_hamz@7:26:8": "tawassut", "badal": "tawassut"})
         with self.assertRaises(ValueError):
             self.m.read("warsh", "7:26", choice={**base, "lin_hamz@7:26:8": "tawassut", "badal": "tul"})
-
-    def test_coverage_rule_placed(self):
-        """pipeline.coverage: an uṣūl row naming words counts only if its data/usul entry has places (batch 2 audit)."""
-        from pipeline.coverage import rule_placed
-        self.assertTrue(rule_placed({"scope": "listed", "category": "lin_hamz", "words": ["سوءات"]}))
-        # (تراءى was the unplaced example until the usul debt placed it at 26:61; ولو أراكهم is carried by its case, placed nowhere)
-        self.assertFalse(rule_placed({"scope": "listed", "category": "imala", "words": ["ولو أراكهم"]}))
-        self.assertTrue(rule_placed({"scope": "general", "category": "imala", "words": []}))
 
 
 if __name__ == "__main__":

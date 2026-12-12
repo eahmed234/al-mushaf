@@ -1,6 +1,6 @@
 """The page view (schema 5): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
-This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
+This module reshapes `mushaf_model.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
 words as read and the rāwī's own āyah ends (render.numbering). Each rule on the page carries its letters as code-point ranges into the word's
 `text`, so a renderer never needs `mushaf_data.text.clusters`.
@@ -143,7 +143,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.api import Mushaf, Word
+from mushaf_model.api import Mushaf, Word
 from mushaf_data.paths import BUILD, SOURCES
 from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import wid, words
@@ -765,8 +765,8 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
            minify: bool = False) -> dict:
     """Write the views (and shape dumps); returns a summary: files, bytes, seconds, and per page the errors and the
     census of pages with notes or null texts."""
-    from . import engine
-    m = engine.Mushaf()   # (the engine render.engine picks: --engine, MUSHAF_ENGINE)
+    from mushaf_model.api import Mushaf
+    m = Mushaf()
     t0 = time.time()
     summary = {"pages": len(pages), "ruwat": ruwat, "files": 0, "bytes": {"views": 0, "shape": 0},
                "errors": [], "census": []}
@@ -829,10 +829,7 @@ def main(argv=None):
     ap.add_argument("--shape-dump", action="store_true", help="also write build/page/shape/")
     ap.add_argument("--minify", action="store_true", help="no indentation")
     ap.add_argument("--summary", default=None, help="write the export summary (JSON) here")
-    from . import engine
-    engine.add_argument(ap)
     a = ap.parse_args(argv)
-    engine.use(a.engine)
     ruwat = list(RUWAT) if a.all else a.ruwat
     bad = [r for r in ruwat if r not in RUWAT]
     if bad:

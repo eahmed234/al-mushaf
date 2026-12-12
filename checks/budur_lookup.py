@@ -1,6 +1,6 @@
 """al-Budūr's sentence for a place: where to read the tiebreaker (STATUS, the plan of 2026-12-01: al-Budūr is only looked up
 where the books and al-Futūḥ's footnotes disagree, or only one of them states a place). No model call in the tool; nothing in
-data/ changes. Ruled 2026-12-02: a required stage of every batch (`pipeline.batch --after`): the tool finds the sentences, a
+data/ changes. Ruled 2026-12-02: the tool finds the sentences, a
 model reader (pipeline/prompt_budur.md) judges each place, the verdicts are sorted; no reading changes on its strength.
 
     python3 -m checks.budur_lookup --surah 7 8 9                 # the pilot's differing places and the places only the books state

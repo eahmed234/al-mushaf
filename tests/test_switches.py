@@ -1,66 +1,14 @@
-"""The fast paths of the verification cycle (2026-12-03) against the slow ones they replace: a switched choice
-(mushaf_data.switches, Mushaf.switches) against reading the span again, the span index against the projection scan, and the
-result cache (mushaf_data.cache) against a changed input. tools/golden.py checks the same over every sūrah and rāwī."""
-import itertools
+"""The span index against the projection scan (mushaf_model.api.span), and the result cache (mushaf_data.cache) against a
+changed input."""
 import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from mushaf_data import api, cache, switches, usul
+from mushaf_data import cache
 from mushaf_data.spine import _projection, wid
-
-from .needs import sources
-
-CASES = [("qalun", "1"), ("warsh", "12:1-40"), ("khallad", "18:1-30"), ("susi", "11:1-50"), ("ibn_wardan", "36"),
-         ("hisham", "97"), ("shuba", "98"), ("bazzi", "2:1-60"), ("abul_harith", "6:150-165")]
-
-
-def _choices(ch: dict) -> list[dict]:
-    one = [{c: w} for c, ws in ch.items() for w in list(ws)[1:]]
-    two = [{a: wa, b: wb} for a, b in itertools.combinations(list(ch), 2) for wa in list(ch[a])[1:2] for wb in list(ch[b])[1:2]]
-    return one + two[:12]
-
-
-@sources
-class Switches(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.m = api.Mushaf()
-
-    def test_same_as_reading_again(self):
-        """Every single switch and some pairs: the slots whose text differs from the default, or the same refusal."""
-        n = 0
-        for rawi, ref in CASES:
-            for stop in (False, None):
-                base = {w.slot: w.text for w in self.m.read(rawi, ref, stop=stop)}
-                sw = self.m.switches(rawi, ref, stop=stop)
-                self.assertEqual(sw.default, base)
-                for c in _choices(self.m.choices(rawi, ref, stop=stop)):
-                    try:
-                        want = {w.slot: w.text for w in self.m.read(rawi, ref, choice=c, stop=stop) if w.text != base[w.slot]}
-                    except ValueError as e:
-                        with self.assertRaises(ValueError) as got:
-                            sw(c)
-                        self.assertEqual(str(got.exception), str(e))
-                        continue
-                    self.assertEqual(sw(c), want, (rawi, ref, stop, c))
-                    n += 1
-        self.assertGreater(n, 20)  # (the refusals are compared too; tools/golden.py takes every switch)
-
-    def test_trace_is_apply(self):
-        """The recorded walk gives apply's own text, and a switch of every key at once reruns everything right."""
-        m = self.m
-        for rawi, ref in CASES[:5]:
-            sl, ws, st, sub, _, occs, avail = m._prepare(rawi, ref, False, {})
-            ch = m._resolve(rawi, {}, occs, avail)
-            tr = switches.trace(ws, occs, ch)
-            self.assertTrue(tr.ok)
-            self.assertEqual(tr.text(), usul.apply(ws, occs, ch))
-            other = {k: list(v)[-1] for k, v in avail.items()}
-            full = usul.apply(ws, occs, other)
-            self.assertEqual({s: t for s, t in full.items() if t != tr.text()[s]}, switches.switched(tr, other))
+from mushaf_model import api
 
 
 class Span(unittest.TestCase):
@@ -70,9 +18,9 @@ class Span(unittest.TestCase):
             return tuple(s for s in _projection(rawi) if not ((wid(s.rstrip("abcdefgh"))[:2] < (s1, a1)) or
                          wid(s.rstrip("abcdefgh"))[0] > s2 or (wid(s.rstrip("abcdefgh"))[0] == s2 and a2 is not None and
                                                                 wid(s.rstrip("abcdefgh"))[1] > a2)))
-        for rawi in ("hafs", "bazzi", "warsh", "hamzah_khalaf" if "hamzah_khalaf" in api.RUWAT else "khallad"):
+        for rawi in ("hafs", "bazzi", "warsh", "khallad"):
             for ref in ("1", "2", "114", "2:255", "2:1-20", "1:1-2:20", "9:100", "9:129", "3:0", "2:286-300", "113:5-114:3"):
-                self.assertEqual(api._span(rawi, ref), scan(rawi, ref), (rawi, ref))
+                self.assertEqual(tuple(api.span(rawi, ref)), scan(rawi, ref), (rawi, ref))
 
 
 class Cache(unittest.TestCase):

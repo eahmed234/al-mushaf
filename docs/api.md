@@ -6,11 +6,9 @@ text, picks one [wajh](glossary.md) per open choice, and returns each word's tex
 alternatives behind it. The web renderer (`render/page.py`, `render/pack.py`) and the checks (`checks/api.py`) are
 built on it.
 
-**Two engines, one call signature.** The engine is the uṣūl model's facade, `mushaf_model.api.Mushaf`
-([usul-model.md](usul-model.md)). The old engine, `mushaf_data.api.Mushaf`, is frozen and selectable until it is
-retired. Both answer the calls below, and `render/engine.py` picks one: the environment variable `MUSHAF_ENGINE`
-(`model`, the default, or `old`), or `--engine` on `render.pack`, `render.page` and `checks.api`. This page documents
-the shared signature and marks what only the old engine has:
+**One engine.** The engine is the uṣūl model's facade, `mushaf_model.api.Mushaf` ([usul-model.md](usul-model.md)); the
+render, the checks and the tools all use it. The old engine, `mushaf_data.api.Mushaf`, is no longer selectable and goes
+in stage 5. The model keeps its call signature; the table marks what only the old engine had:
 
 | | model (`mushaf_model.api`) | old (`mushaf_data.api`) |
 |---|---|---|
@@ -21,14 +19,14 @@ the shared signature and marks what only the old engine has:
 | the private methods `checks/` once patched (`_occs`, `_context`, `_wujuh`, …) | no | yes |
 
 The model offers a few single-valued keys the old engine did not, and hides (`api.HIDE`) the multi-valued keys the old
-engine lacked, so a page's keys are the same in both ([usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved)).
+engine lacked, so a page's keys were the same in both ([usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved)).
 
 ## Minimal example
 
 ```python
-from render import engine          # picks the model unless MUSHAF_ENGINE=old
+from mushaf_model.api import Mushaf
 
-m = engine.Mushaf()                # sughrā edition, no options, farsh from the books
+m = Mushaf()                       # sughrā edition, no options, farsh from the books
 for w in m.read("warsh", "2:4"):
     print(w.slot, w.text, [(r.cat, r.chosen) for r in w.rules])
 ```
@@ -317,8 +315,7 @@ Everything stored about one word, for debugging and review:
 
 The old engine's `occs` are its rule occurrences. The model has none: its `occs` is a list of one `Occ` (category, word,
 next word, key, the key it is tied to) per site of a choice key, carrying the relation's ties, and `tied(occs, avail)` reads
-them. `tests/test_api.py` (`PublicFirstHalf`) checks the old engine's `prepare` against `read`; `tests/test_model_api.py`
-and `tools/facade_parity.py` check the model's against the old engine.
+them. `tests/test_api.py` (`PublicFirstHalf`) checks `prepare` against `read`.
 
 ### Module-level helpers
 
@@ -359,7 +356,7 @@ In the model ([usul-model.md](usul-model.md) has the design):
    ignored. Without a stop the next word (outside the span) is context, so rules across the word boundary (naql, idghām)
    apply. Nothing joins over a sūrah's end.
 
-**The old engine** (`mushaf_data`, frozen) gets the same answers by another path: `usul.detect` finds every occurrence
+**The old engine** (`mushaf_data`, not selectable) got the same answers by another path: `usul.detect` finds every occurrence
 in the words (35 regex detectors on Ḥafṣ's ḍabṭ, plus the places the tables list), each gets its wujūh in this order (a
 `place_wujuh.yaml` entry, a listed entry anchored at the word, the place entry's `elsewhere`, the rāwī's profile),
 `usul.apply` applies the chosen wujūh as ordered text transforms, `waqf.forms` gives the stop forms, and
@@ -391,7 +388,7 @@ python3 -m mushaf_data.api RAWI REF [--farsh {books,budur}] [--edition EDITION] 
 | `--explain SLOT` | print `explain(SLOT)` as JSON and nothing else; `RAWI` and `REF` are still required but unused |
 
 There are no flags for `choice`, `stop`, `options` or `marks`; use Python for those. The model is read from Python
-(`from render import engine`), or through the page views (`python3 -m render.page`, [render.md](render.md)).
+(`from mushaf_model.api import Mushaf`), or through the page views (`python3 -m render.page`, [render.md](render.md)).
 
 ## Known limits
 
@@ -402,17 +399,12 @@ There are no flags for `choice`, `stop`, `options` or `marks`; use Python for th
 - **`options`** are accepted by the old engine but none is modelled yet, so they change nothing; the model accepts none.
 - **Taḥrīr** covers only what `data/constraints.yaml` encodes (the relation is generated from it); `Word.tahrir` and
   `explain()["tahrir_rules"]` are statements for a reader, not checks.
-- **Private use.** `checks/api.py` patches the old engine's private methods on an instance (`_occs`, `read`); on the model
-  it only reads the default reading once. `render/` uses only the public methods.
+- **Private use.** `checks/api.py` patches `read` on an instance to read the default reading once. `render/` uses only
+  the public methods.
 
-## The uṣūl freeze
+## Adding to the API
 
-The old engine (`mushaf_data/api.py`, `switches.py`, `usul.py`, `usul_tables.py`, `cases.py`, `generate.py`,
-`occurrences.py`, `waqf.py`, `constraints.py`, `profiles.py`, `counts.py`, `ruwat.py`, `spine.py`, `text.py`) and the
-uṣūl data (`data/usul/`, `data/profiles.yaml`, `data/place_wujuh.yaml`, `data/constraints.yaml`, `data/tahrir/`,
-`data/counts.yaml`, `data/spine/`…) are listed in `FROZEN` in `pipeline/usul_freeze.py`. `python3 -m pipeline.usul_freeze`
-reports any frozen file that differs from `HEAD`, and a farsh batch stops on one. Changing them needs the procedure in
-[extraction.md](extraction.md). The model's code (`mushaf_model/`) is not frozen. A new need (a new view, a new output
+The uṣūl are not frozen (decided 2026-12-11; [extraction.md](extraction.md) section 3). A new need (a new view, a new output
 shape) goes in a module built on top of the API, as `render/page.py` and `render/pack.py` are.
 
 See also: [glossary.md](glossary.md), [architecture.md](architecture.md), [usul-model.md](usul-model.md),

@@ -1,9 +1,5 @@
-"""The waqf stratum of the new model (mushaf_model/waqf.py; docs/usul-model.md §6, §8 "Waqf of Ḥamzah").
-
-The full proof is `python3 tools/model_parity.py` (parts `waqf` and `oracle`). Here: for each stop form the old engine
-offers at an āyah's end, a place found from the old engine's own forms (never typed), the new stratum equal there and a
-broken value or input that the comparison catches; the old forms as oracle over a sūrah, and a broken derivation it
-catches; the form sets of §6 (merging, the product within one madhhab, the options); and al-Murādī's masāʾil as
+"""The waqf stratum of the model (mushaf_model/waqf.py; docs/usul-model.md §6, §8 "Waqf of Ḥamzah"): the form sets of §6
+(merging, the product within one madhhab, the options), the initial hamzah after a sākin, and al-Murādī's masāʾil as
 (place, count), read from the pages (muradi 185-233). No Arabic is typed here: words come from the spine by slot.
 """
 import unittest
@@ -12,165 +8,45 @@ from unittest import mock
 
 from mushaf_model import waqf as Q
 from tests.test_model_hamz import offences
-from tests.test_model_rules import _mushaf, one_test_per_case, spine, statuses
-from tools import model_parity as P
+from tests.test_model_rules import one_test_per_case, spine
 
 
-@lru_cache(maxsize=None)
-def _last_words() -> dict:
-    """āyah → its last spine slot."""
-    from mushaf_data.spine import words
-    out = {}
-    for s in words():
-        out[P._ayah(s)] = s
-    return out
+@lru_cache(maxsize=1)
+def _order() -> tuple:
+    from mushaf_model.sources import words
+    order = list(words())
+    return order, {s: k for k, s in enumerate(order)}
 
 
-@lru_cache(maxsize=None)
-def ayat_with(rawi: str, label: str, n: int = 3) -> tuple:
-    """Up to n āyāt whose last word the old engine (mushaf_data.waqf.forms on the spine word) offers `label` for."""
-    from mushaf_data.spine import words
-    from mushaf_data.waqf import forms
-    out = []
-    for ref, slot in _last_words().items():
-        labs = [lab for lab, _ in forms(words()[slot], rawi)]
-        if label in labs and labs != ["tahqiq"]:
-            out.append(ref)
-        if len(out) >= n:
-            break
-    if not out:
-        raise AssertionError(f"no āyah ends in a word with {label} for {rawi}")
-    return tuple(out)
+def _prev_slot(slot: str):
+    """The spine word before `slot` in its sūrah (the word read joined to it), or None at a sūrah's start."""
+    order, pos = _order()
+    k = pos.get(slot)
+    if not k or order[k - 1].split(":")[0] != slot.split(":")[0]:
+        return None
+    return order[k - 1]
 
 
-def _swap(keys_values: dict):
-    """A params wrapper giving fixed values for some keys (a broken parameter)."""
-    def wrap(params):
-        def p(key, i):
-            v = params(key, i)
-            return keys_values.get(key, v)
-        return p
-    return wrap
+def _rawi_word(rawi: str, slot: str):
+    """The word at `slot` as the rāwī reads it, before any rule: the variant of his farsh text's group where he has one,
+    else the base word."""
+    from mushaf_model.base import base
+    from mushaf_model.span import read
+    from mushaf_model.variants import for_rawi, lookup
+    if not for_rawi(rawi, slot):
+        return base(slot)
+    sub = read(rawi, ":".join(slot.split(":")[:2])).sub
+    if slot in sub and sub[slot][0]:
+        v = lookup(slot, sub[slot][2]) if sub[slot][2] else None
+        return v.segments() if v is not None else None
+    return base(slot)
 
 
-def _stop_status(rawi, ref, choice=None, t=None):
-    st = statuses(rawi, ref, choice, t=t)
-    slot = _last_words()[ref]
-    return st.get(slot, (None,))[0]
-
-
-def _read(rawi, refs, label):
-    """The first of refs where the old engine reads `label` among two forms or more (taḥrīr may refuse it with the
-    default choices), else where it reads it alone."""
-    alone = None
-    for ref in refs:
-        try:
-            ws = _mushaf().choices(rawi, ref).get("waqf") or {}
-        except ValueError:
-            continue
-        if label in ws:
-            return ref, {"waqf": label}
-        alone = alone or ref
-    return alone or refs[0], {}
-
-
-@spine
-@one_test_per_case("CASES", "test_equal_and_broken", lambda case: case[0] + "__" + case[1])
-class Rules(unittest.TestCase):
-    """Each stop form the old engine offers at an āyah's end, per rāwī: the new stratum gives its text, and another form of
-    the same word given instead differs (a test per case). The forms that occur at no āyah's end (rawm, the rasm wāw and
-    yāʾ) are the oracle's (`Oracle`)."""
-
-    CASES = [  # (old label, rāwī)
-        ("ibdal_madd", "khalaf_an_hamzah"), ("ibdal_qasr", "khallad"), ("tashil_rawm_madd", "hisham"),
-        ("tashil_rawm_qasr", "khalaf_an_hamzah"), ("ibdal", "khallad"), ("tashil", "khalaf_an_hamzah"),
-        ("ibdal_ya", "khallad"), ("hadhf", "khalaf_an_hamzah"), ("naql", "hisham"), ("idgham", "khallad"),
-        ("tashil_madd", "khalaf_an_hamzah"), ("tashil_qasr", "hisham"), ("tahqiq", "khallad"), ("naql", "khalaf_an_hamzah"),
-    ]
-
-    def _test_equal_and_broken(self, label, rawi):
-        ref, choice = _read(rawi, ayat_with(rawi, label, 12), label)
-        self.assertIn(_stop_status(rawi, ref, choice), ("equal", "boundary", "order"), (ref, label))
-        other = next((x for x in (_mushaf().choices(rawi, ref).get("waqf") or {}) if x != label), None)
-        # (a word with one stop form: the stop form taken away)
-        broken = {"waqf": other} if other else {"waqf_hamz": "none"}
-        self.assertEqual(_stop_status(rawi, ref, choice, t=_swap(broken)), "differ", (ref, label, broken))
-
-
-@spine
-class BrokenInputs(unittest.TestCase):
-    """The scope of the stop (which hamzahs it changes) is the stratum's input: taken away, or widened for Hishām, the
-    stopped word differs."""
-
-    def test_no_stop_form(self):
-        ref, choice = _read("khalaf_an_hamzah", ayat_with("khalaf_an_hamzah", "ibdal_madd"), "ibdal_madd")
-        self.assertEqual(_stop_status("khalaf_an_hamzah", ref, choice), "equal")
-        self.assertEqual(_stop_status("khalaf_an_hamzah", ref, choice, t=_swap({"waqf_hamz": "none"})), "differ")
-
-    def test_hisham_given_the_medial_hamzah(self):
-        """Hishām changes the final hamzah only (wafi 116-117): an āyah ending in a word with a medial one only, read with
-        Ḥamzah's scope, differs."""
-        from mushaf_data.spine import words
-        from mushaf_model.decode import decode
-        ref = next(r for r, s in _last_words().items()
-                   if Q.spots(decode(words()[s]), "all") and not Q.spots(decode(words()[s]), "final"))
-        self.assertIn(_stop_status("hisham", ref), ("equal", "boundary", "order"))
-        self.assertEqual(_stop_status("hisham", ref, t=_swap({"waqf_hamz": "all", "waqf": ""})), "differ")
-
-    def test_an_unknown_form_is_unsupported(self):
-        ref, choice = _read("khallad", ayat_with("khallad", "ibdal_madd"), "ibdal_madd")
-        self.assertEqual(_stop_status("khallad", ref, choice, t=_swap({"waqf": "no_such_form"})), "skip:unsupported")
-
-
-@spine
-class Oracle(unittest.TestCase):
-    """The old waqf.forms as oracle (tools/model_parity.py `waqf_oracle`): over sūrah 2, every old form is a new
-    combination with the old text, and every new result's difference has a reason; a derivation broken to write the madd
-    sign for qaṣr is caught as `differ`."""
-
-    def test_surah_2(self):
-        r = P.waqf_oracle(["khalaf_an_hamzah", "hisham"], [2])
-        for rawi in r:
-            self.assertGreater(r[rawi]["words"], 100)
-            self.assertEqual(r[rawi]["why"]["differ"], 0, r[rawi]["ex"].get("differ"))
-            self.assertGreater(r[rawi]["count"]["equal"], 0)
-
-    def test_broken_derivation(self):
-        real = Q.derive
-
-        def broken(segs, hz, extra_length=False, **o):
-            out = real(segs, hz, extra_length, **o)
-            fa = next((d.rep for d in out if d.old == "ibdal_madd"), None)
-            return [Q.Derivation(d.takhfif, d.madhhab, d.mode, d.length, d.letter, d.old, d.new, d.cite, fa)
-                    if d.old == "ibdal_qasr" and fa else d for d in out]
-        with mock.patch.object(Q, "derive", broken):
-            r = P.waqf_oracle(["hisham"], [2])
-        self.assertGreater(r["hisham"]["why"]["differ"], 0)
-
-
-@spine
-class FaultImalaVowel(unittest.TestCase):
-    """`fault:imala_vowel` (tools/model_parity.py ORACLE): the old function moves no vowel by naql from a hamzah whose
-    fatḥah is drawn as the imālah sign. It holds only where the new letter has that hamzah's own vowel: a naql broken to
-    give another vowel there is still a plain difference."""
-
-    def test_counted_and_broken(self):
-        r = P.waqf_oracle(["khallad"], [30])["khallad"]
-        self.assertEqual(r["why"]["fault:imala_vowel"], 1)
-        self.assertEqual(r["why"]["differ"], 0)
-        real = Q.derive
-
-        def broken(segs, hz, extra_length=False, **o):
-            out = real(segs, hz, extra_length, **o)
-            if hz.vowel != "a":
-                return out
-            return [Q.Derivation(d.takhfif, d.madhhab, d.mode, d.length, d.letter, d.old, d.new, d.cite,
-                                 tuple(tuple(x.but(vowel="i") if x.vowel == "a" and j == 0 and i == 0 else x
-                                             for j, x in enumerate(c)) for i, c in enumerate(d.rep)))
-                    if d.takhfif == "naql" else d for d in out]
-        with mock.patch.object(Q, "derive", broken):
-            r = P.waqf_oracle(["khallad"], [30])["khallad"]
-        self.assertGreater(r["why"]["differ"], 0)
+def _strata_a_to_e(rawi: str, slots: list, words: list, stops: set) -> None:
+    """The rāwī's strata a-e over the words, with his first value at every site."""
+    from mushaf_model.rules import RULES, Passage, run
+    from mushaf_model.statements import Params
+    run(Passage(words, stops), Params(rawi, slots, {}, words=words), [r for r in RULES if r.stratum != "f"])
 
 
 # --- the form sets of §6 -----------------------------------------------------------------------------------------------
@@ -178,12 +54,16 @@ class FaultImalaVowel(unittest.TestCase):
 @lru_cache(maxsize=None)
 def stopped(slot: str, rawi: str):
     """The word at `slot` as the rāwī reads it at a stop, before the waqf stratum: his farsh text's variant where he has
-    one (mushaf_model.variants), else the base word, through strata a-e with his values (the adapter)."""
-    return P.stopped_word(_mushaf(), rawi, slot)   # (the oracle's own input)
+    one (mushaf_model.variants), else the base word, through strata a-e with his values."""
+    w = _rawi_word(rawi, slot)
+    if w is not None:
+        _strata_a_to_e(rawi, [slot], [w], {0})
+    return w
 
 
 def scope(rawi: str) -> str:
-    return P.waqf_scope(rawi)   # (the waqf_hamz statement)
+    from mushaf_model.statements import load
+    return load().values(rawi, "waqf_hamz", "")[0]   # (the waqf_hamz statement)
 
 
 @spine
@@ -228,16 +108,6 @@ class Forms(unittest.TestCase):
                 self.assertFalse(any(d.mode == "rawm" and d.length == "tawassut" for d in ds))
         with mock.patch.dict(Q.LENGTHS, {"rawm": ("madd", "tawassut", "qasr")}):
             self.assertGreater(Q.count(w, "all"), 13)
-
-    def test_every_old_label_is_a_combination(self):
-        """The adapter's way in: every label the old engine offers for a word names one combination (mixed ones too)."""
-        from mushaf_data.waqf import forms
-        from mushaf_model.write import write
-        for slot in ("2:31:12", "5:29:12", "2:14:16", "2:20:24", "10:4:8"):
-            w = stopped(slot, "khalaf_an_hamzah")
-            labs = {Q.label(tuple(d for _, d in c)) for c in Q.combos(w, "all", mixed=True, extra_length=True)}
-            for lab, _ in forms(write(w), "khalaf_an_hamzah"):
-                self.assertIn(lab, labs, slot)
 
     def test_nothing_to_change(self):
         """A word with no hamzah after its first letter, or Hishām's medial one: one result, the word itself."""
@@ -413,10 +283,9 @@ class RawisOwnWord(unittest.TestCase):
 
 def joined(slot: str, rawi: str):
     """(the word before, the word) as the rāwī reads them joined, with a stop after the word, through strata a-e."""
-    from mushaf_model.rules import RULES, Passage, run
-    m, ps = _mushaf(), P._prev_slot(slot)
-    prev, w = P.rawi_word(m, rawi, ps), P.rawi_word(m, rawi, slot)
-    run(Passage([prev, w], {1}), P.make_params(m, rawi, [ps, slot], [prev, w]), [r for r in RULES if r.stratum != "f"])
+    ps = _prev_slot(slot)
+    prev, w = _rawi_word(rawi, ps), _rawi_word(rawi, slot)
+    _strata_a_to_e(rawi, [ps, slot], [prev, w], {1})
     return prev, w
 
 
@@ -427,7 +296,7 @@ def _initial_slots(rawi: str = "khalaf_an_hamzah") -> tuple:
     from mushaf_model.hamz import _opens_with_hamzah, _sakin_end
     plain = after_mim = None
     for slot in words():
-        if not slot.startswith("2:") or P._prev_slot(slot) is None:
+        if not slot.startswith("2:") or _prev_slot(slot) is None:
             continue
         prev, w = joined(slot, rawi)
         if not w or not _opens_with_hamzah(w):
@@ -462,7 +331,7 @@ class Initial(unittest.TestCase):
         self.assertEqual(len(rs), 2)
         self.assertEqual(rs[0].segments, list(w))                 # taḥqīq first: the word unchanged
         self.assertNotEqual(rs[1].segments, list(w))
-        self.assertEqual(rs[1].labels, ["naql+tahqiq"])            # (mushaf_data.waqf.forms_initial's label)
+        self.assertEqual(rs[1].labels, ["naql+tahqiq"])            # (the label of the form)
 
     def test_not_without_the_word_before_nor_for_the_final_hamzah_only(self):
         slot, _ = _initial_slots()
@@ -475,37 +344,11 @@ class Initial(unittest.TestCase):
         prev, w = joined(slot, "khalaf_an_hamzah")
         self.assertNotIn("initial", [h.position for h in Q.spots(w, "all", prev)])
 
-    def test_oracle_and_a_broken_naql(self):
-        """The oracle compares these words with mushaf_data.waqf.forms_initial: 0 differ; a naql broken to keep the
-        hamzah's seat is caught."""
-        r = P.waqf_oracle(["khallad"], [2])["khallad"]
-        self.assertGreater(r["count"]["initial"], 0)
-        self.assertEqual(r["why"]["differ"], 0, r["ex"].get("differ"))
-        real = Q.derive
-
-        def broken(segs, hz, extra_length=False, **o):
-            out = real(segs, hz, extra_length, **o)
-            return [Q.Derivation(d.takhfif, d.madhhab, d.mode, d.length, d.letter, d.old, d.new, d.cite,
-                                 (tuple(Q.clusters(segs)[0]),), initial=True)
-                    if d.initial and d.takhfif == "naql" else d for d in out]
-        with mock.patch.object(Q, "derive", broken):
-            r = P.waqf_oracle(["khallad"], [2])["khallad"]
-        self.assertGreater(r["why"]["differ"], 0)
-
 
 class Source(unittest.TestCase):
     def test_waqf_rules_name_no_rawi_and_no_place(self):
         import inspect
         self.assertEqual(offences(inspect.getsource(Q)), [])
-
-
-def warm() -> None:
-    """The āyah-final words' old forms every case here looks its places up in."""
-    for label, rawi in Rules.CASES:
-        try:
-            ayat_with(rawi, label)
-        except AssertionError:
-            pass
 
 
 if __name__ == "__main__":

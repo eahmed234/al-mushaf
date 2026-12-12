@@ -1,23 +1,22 @@
 """Boundary signs and farsh variants of the new model (mushaf_model/signs.py, variants.py; docs/usul-model.md §5.2,
-§5.7), and the parity check on farsh words (tools/model_parity.py).
+§5.7).
 
 No Arabic is typed here: words come from the spine, from data/farsh_text or from `Mushaf.read`; a broken text is made
 by moving or adding a code point the writer's own tables name.
 """
+import re
 import unittest
 from functools import lru_cache
-from unittest import mock
 
 from mushaf_data.paths import SPINE
-from mushaf_model import records
 from mushaf_model import signs as S
 from mushaf_model import variants as V
 from mushaf_model import write as W
 from mushaf_model.base import base
 from mushaf_model.decode import decode
 from mushaf_model.write import write
-from tests.test_model_rules import one_test_per_case
-from tools import model_parity as P
+
+BOUNDARY = re.compile("[ۖ-ۛۤ۩]")   # the pause signs and the sajdah overline: a word's boundary signs
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
 
@@ -29,7 +28,7 @@ def _words():
 
 @lru_cache(maxsize=None)
 def _mushaf():
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf
     return Mushaf()
 
 
@@ -60,8 +59,8 @@ class Signs(unittest.TestCase):
             changed = {k for k, w in _words().items() if write(S.bare(decode(w)), other.get(k)) != w}
             self.assertEqual(changed, {k for k in _words() if sg.get(k) != other.get(k)}, other.name)
             for k in list(changed)[:200]:
-                self.assertEqual(P.BOUNDARY.sub("", write(S.bare(decode(_words()[k])), other.get(k))),
-                                 P.BOUNDARY.sub("", _words()[k]))
+                self.assertEqual(BOUNDARY.sub("", write(S.bare(decode(_words()[k])), other.get(k))),
+                                 BOUNDARY.sub("", _words()[k]))
 
     def test_broken_inputs(self):
         """A word that carries its own sign is not given a set's as well; a sign that is not a pause sign; an empty sign."""
@@ -158,8 +157,8 @@ class Variants(unittest.TestCase):
             V.check(ordered)
 
     def _group(self, slot, pred):
-        from mushaf_data.api import text_index
-        return next(g for g in text_index()[slot]["groups"] if pred(g))
+        from mushaf_model import sources
+        return next(g for g in sources.farsh_texts()[slot]["groups"] if pred(g))
 
     def test_lexical_groups_stay_apart(self):
         """Where two groups of a place differ only in a family's mark (6:90:6 with and without the ṣilah, 9:36:6 with
@@ -235,115 +234,15 @@ class Variants(unittest.TestCase):
 
 
 @spine
-class FarshParity(unittest.TestCase):
-    """Farsh words are compared with the old engine, not skipped."""
-
-    def _st(self, rawi, ref, **kw):
-        return {s: (st, old, new) for s, st, _, old, new in P.compare(_mushaf(), rawi, ref, **kw)}
-
-    def _farsh_slot(self, rawi, ref):
-        return next(w.slot for w in _mushaf().read(rawi, ref) if w.source == "farsh_text")
-
-    def test_a_farsh_word_is_compared(self):
-        from mushaf_data.api import text_index
+class FarshWord(unittest.TestCase):
+    def test_a_farsh_word_reads_its_text(self):
+        """A rāwī whose group at a farsh place is not Ḥafṣ's reads that group's text; Ḥafṣ reads the spine's."""
+        from mushaf_model import sources
         for slot in ("2:9:6", "2:10:12"):
-            rawi = next(r for g in text_index()[slot]["groups"] if not g.get("base") for r in g["readers"])
+            rawi = next(r for g in sources.farsh_texts()[slot]["groups"] if not g.get("base") for r in g["readers"])
             ref = ":".join(slot.split(":")[:2])
-            self.assertEqual({w.slot: w.source for w in _mushaf().read(rawi, ref)}[slot], "farsh_text")
-            st = self._st(rawi, ref)
-            self.assertIn(st[slot][0], P.COMPARED, (rawi, slot, st[slot]))
-            self.assertNotEqual(st[slot][0], "differ", (rawi, slot, st[slot]))
-
-    def test_broken_variant_is_caught(self):
-        """A broken input: the variants table hands back Ḥafṣ's base word for every farsh text."""
-        rawi, ref = "qalun", "2:9"
-        slot = self._farsh_slot(rawi, ref)
-        real = V.lookup
-
-        def broken(s, g):
-            v = real(s, g)
-            return v and V.Variant(v.slot, v.key, v.readers, v.khulf, v.base, v.text, base(s), False)
-        with mock.patch.object(V, "lookup", broken), records.fresh():
-            self.assertEqual(self._st(rawi, ref)[slot][0], "differ")
-
-    def test_a_listed_text_is_not_compared(self):
-        """A text on variants.problems is counted as `skip:variant_data`, not compared against a guess."""
-        p = next(iter(V.problems()), None)
-        if p is None:
-            self.skipTest("no farsh text is listed today")
-        st = self._st(p.readers[0], ":".join(p.slot.split(":")[:2]))
-        self.assertEqual(st[p.slot][0], "skip:variant_data")
-
-    def test_faults_have_their_own_heading(self):
-        """The old engine's faults of docs/usul-model.md §8 are counted under their heading, not as a difference and not
-        as equal; a broken parameter on the same word is a plain difference."""
-        from tests.test_model_rules import tamper
-        cases = [("hisham", "99:8", "99:8:6", "fault:span_end"), ("khallad", "57:13", "57:13:6", "fault:farsh_munfasil")]
-        for rawi, ref, slot, want in cases:
-            with self.subTest(slot=slot):
-                self.assertEqual(self._st(rawi, ref)[slot][0], want)
-        st = self._st("hisham", "99:8", tamper=tamper({"silah_ha_listed"}, "damm_qasr"))
-        self.assertEqual(st["99:8:6"][0], "differ")
-        # naql_word before an eased hamzat al-waṣl (wafi 87: tas-hīl for every reader); a wrong wajh is a difference
-        ch = {"hamzatayn_wasl": "wasl_tashil", "madd_arid": "qasr"}
-        self.assertEqual(self._st("warsh", "6:143", choice=ch)["6:143:10"][0], "fault:naql_wasl")
-        st = self._st("warsh", "6:143", choice=ch, tamper=tamper({"hamzatayn_wasl"}, "wasl_ibdal_qasr"))
-        self.assertEqual(st["6:143:10"][0], "differ")
-
-
-def _ref(slot: str) -> str:
-    return ":".join(slot.split(":")[:2])
-
-
-def _madd_on_voweled_before_doubled():
-    """A broken madd rule: a voweled letter before a doubled one counts as a madd letter (the lāzim's sign lands on
-    it)."""
-    from mushaf_model import rules as R
-    real = R.madd_letter
-    return mock.patch.object(R, "madd_letter", lambda s, j: real(s, j) or (
-        j + 1 < len(s) and s[j + 1].shadda and s[j].vowel is not None))
-
-
-def _case_label(case) -> str:
-    return case[0] + "_" + case[1].replace(":", "_")
-
-
-@spine
-@one_test_per_case("FAULTS", "test_fault", _case_label)
-@one_test_per_case("BROKEN", "test_broken", _case_label)
-class FarshFaults(unittest.TestCase):
-    """The old engine's faults at farsh texts (docs/history-usul-model.md, "Before the swap, part 1"): the new text is right and
-    counted under its heading, checked against the old text itself; a broken rule at such a word is a plain
-    difference. Slots only: the words come from data/farsh_text and the old engine."""
-
-    # (rāwī, slot, heading): one per shape (lāzim after an alif, after a wāw before a merged nūn; munfaṣil at a word's
-    # end, the vocative's; the ṣilah before a doubled mīm)
-    FAULTS = [("idris", "2:236:9", "fault:farsh_madd"), ("khallad", "27:36:5", "fault:farsh_madd"),
-              ("hisham", "4:135:29", "fault:farsh_madd"), ("ibn_dhakwan", "37:102:17", "fault:farsh_madd"),
-              ("ibn_wardan", "16:66:7", "fault:farsh_silah")]
-    # (rāwī, slot, how it is broken)
-    BROKEN = [("ibn_wardan", "37:102:17", "munfasil"),      # his munfaṣil is qaṣr (idah 83): a sign there is wrong
-              ("idris", "2:236:9", "madd_letter"), ("rawh", "27:36:5", "madd_letter"),
-              ("qalun", "16:66:7", "silah_mim")]           # no ṣilah in his text: the mīm stays doubled
-
-    def _st(self, rawi, slot, **kw):
-        return {s: st for s, st, *_ in P.compare(_mushaf(), rawi, _ref(slot), **kw)}[slot]
-
-    def _test_fault(self, rawi, slot, heading):
-        self.assertEqual(self._st(rawi, slot), heading)
-
-    def _test_broken(self, rawi, slot, how):
-        from tests.test_model_rules import tamper
-        if how == "madd_letter":
-            with _madd_on_voweled_before_doubled(), records.fresh():
-                st = self._st(rawi, slot)
-        elif how == "munfasil":
-            self.assertEqual(self._st(rawi, slot), "equal")
-            st = self._st(rawi, slot, tamper=tamper({"munfasil"}, "tawassut"))
-        else:
-            self.assertEqual(self._st(rawi, slot), "equal")
-            st = self._st(rawi, slot, tamper=tamper({"silah_mim"}, "silah"))
-        self.assertEqual(st, "differ")
+            self.assertEqual({w.slot: w.source for w in _mushaf().read(rawi, ref)}[slot], "farsh_text", (rawi, slot))
+            self.assertNotEqual({w.slot: w.source for w in _mushaf().read("hafs", ref)}[slot], "farsh_text", slot)
 
 
 if __name__ == "__main__":
