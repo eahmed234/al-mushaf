@@ -10,7 +10,6 @@ inventory (`Unknown`).
 """
 from __future__ import annotations
 
-from dataclasses import replace
 from functools import lru_cache
 
 from . import write as W
@@ -72,7 +71,7 @@ def _set(s: Seg, word: str, **kw) -> Seg:
             raise Undecodable(f"{word!r}: {k} written twice ({old!r}, {v!r})")
         if old == v and v not in (None, False):
             raise Undecodable(f"{word!r}: {k}={v!r} written twice")
-    return replace(s, **kw)
+    return s.but(**kw)
 
 
 def _seat(s: Seg) -> bool:
@@ -100,7 +99,7 @@ def _mark(cur: Seg, m: str, word: str) -> Seg:
         if s.iqlab:   # the small mīm was written before the vowel: a tanwīn of iqlāb after all
             low = ("iqlab_low" in s.alt) != False  # noqa: E712  (no vowel yet: the high mīm was expected)
             alt = s.alt - {"iqlab_low"} | ({"iqlab_low"} if low != (s.vowel == "i") else set())
-            s = replace(s, iqlab=False, tanwin="iqlab", alt=frozenset(alt))
+            s = s.but(iqlab=False, tanwin="iqlab", alt=frozenset(alt))
         return s
     if kind == "vowel+tanwin":
         v, t = _TANWIN[m]
@@ -112,8 +111,8 @@ def _mark(cur: Seg, m: str, word: str) -> Seg:
         if cur.vowel:
             if cur.tanwin is not None:
                 raise Undecodable(f"{word!r}: iqlāb on a tanwīn already written")
-            return replace(cur, tanwin="iqlab", alt=alt)
-        return replace(_set(cur, word, iqlab=True), alt=alt)
+            return cur.but(tanwin="iqlab", alt=alt)
+        return _set(cur, word, iqlab=True).but(alt=alt)
     if kind == "shadda":
         return _set(cur, word, shadda=True)
     if kind == "sukun":
@@ -129,14 +128,14 @@ def _mark(cur: Seg, m: str, word: str) -> Seg:
     if kind == "imala":
         s = _set(cur, word, imala=True)
         if m == W.IMALA_LOZENGE:
-            s = replace(s, alt=s.alt | {"imala_lozenge"})
+            s = s.but(alt=s.alt | {"imala_lozenge"})
         if not s.small and s.vowel is None:
-            s = replace(s, vowel="a")   # the imālah sign stands in the fatḥah's place
+            s = s.but(vowel="a")   # the imālah sign stands in the fatḥah's place
         return s
     if kind == "tashil|ishmam":
         if _seat(cur):
             hamzah = cur.hamzah or ("below" if cur.vowel == "i" else "above")
-            return replace(_set(cur, word, tashil=True), hamzah=hamzah)
+            return _set(cur, word, tashil=True).but(hamzah=hamzah)
         return _set(cur, word, ishmam=True)
     if kind == "sakt|sin":
         if cur.rasm == "ص" and not cur.madd:
@@ -155,12 +154,12 @@ def _cluster(cl: str, word: str) -> list[Seg]:
         if m in _SMALL:   # a small alif, high yāʾ or high nūn
             name = _SMALL[m]
             if cur.tatweel and not cur.small and cur.hamzah is None and not cur.tashil and len(segs) == 1:
-                segs[-1] = replace(cur, small=name)   # the kashida is the small letter's own seat
+                segs[-1] = cur.but(small=name)   # the kashida is the small letter's own seat
             else:
                 new = Seg(small=name)
                 if name == "alif" and prev == W.MADD and cur.madd:
-                    segs[-1] = replace(cur, madd=False)
-                    new = replace(new, madd=True)
+                    segs[-1] = cur.but(madd=False)
+                    new = new.but(madd=True)
                 segs.append(new)
         elif MARKS[m] == "imala" and cur.small == "alif" and not cur.tatweel and len(segs) >= 2 \
                 and not segs[-2].small and segs[-2].vowel is None and not segs[-2].imala:
@@ -186,7 +185,7 @@ def _cluster(cl: str, word: str) -> list[Seg]:
             k = marks.index(c, pos.get(c, 0))
             pos[c] = k + 1
             order.append(k)
-        segs[0] = replace(segs[0], order=tuple(order))
+        segs[0] = segs[0].but(order=tuple(order))
     return segs
 
 

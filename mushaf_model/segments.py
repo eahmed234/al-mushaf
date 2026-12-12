@@ -70,13 +70,40 @@ class Seg:
         return self.small in ("alif", "high_ya", "high_nun") and not self.tatweel
 
     def but(self, **kw) -> "Seg":
-        """A copy with these fields changed (the segment is immutable)."""
-        return replace(self, **kw)
+        """A copy with these fields changed (the segment is immutable). As dataclasses.replace, without its per-call
+        field walk: the copy's own cache (`wk`) is kept where only the tags change, which the writer does not read."""
+        for k in kw:
+            if k not in _FIELDS:
+                raise TypeError(f"Seg has no field {k!r}")
+        new = object.__new__(Seg)
+        d = new.__dict__
+        d.update(self.__dict__)
+        d.update(kw)
+        if "_wk" in d and (len(kw) != 1 or "tags" not in kw):
+            del d["_wk"]
+        return new
+
+    @property
+    def wk(self) -> tuple:
+        """The fields the writer and `check` read (all but `tags`), as a tuple: a key for their caches, kept on the
+        segment (it is immutable)."""
+        d = self.__dict__
+        k = d.get("_wk")
+        if k is None:
+            k = d["_wk"] = tuple(d[f] for f in _WRITTEN)
+        return k
+
+    def __getstate__(self):
+        return {k: v for k, v in self.__dict__.items() if k != "_wk"}
 
     def __repr__(self) -> str:
         d = {f.name: getattr(self, f.name) for f in fields(self)}
         kept = {k: v for k, v in d.items() if v not in (None, False, frozenset())}
         return "Seg(" + ", ".join(f"{k}={v!r}" for k, v in kept.items()) + ")"
+
+
+_FIELDS = frozenset(f.name for f in fields(Seg))
+_WRITTEN = tuple(f.name for f in fields(Seg) if f.name != "tags")
 
 
 class Word(list):
@@ -129,8 +156,21 @@ def check_word(w) -> None:
         raise ValueError(f"line_back {lb} without the overline, or not after it")
 
 
+_CHECKED: set = set()   # Seg.wk of the segments `check` passed (it reads no tag)
+
+
 def check(s: Seg) -> None:
     """Raise ValueError on a segment no text could have (the writer's precondition)."""
+    k = s.wk
+    if k in _CHECKED:
+        return
+    _check(s)
+    if len(_CHECKED) > 500_000:
+        _CHECKED.clear()
+    _CHECKED.add(k)
+
+
+def _check(s: Seg) -> None:
     if s.vowel is not None and s.vowel not in VOWELS:
         raise ValueError(f"vowel {s.vowel!r}")
     if s.tanwin is not None and (s.tanwin not in TANWIN or s.vowel is None):

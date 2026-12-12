@@ -125,8 +125,22 @@ def clusters(segs: list[Seg]) -> list[list[Seg]]:
     return out
 
 
+_WRITTEN: dict = {}   # (the segments' Seg.wk, canonical) → write_cluster's text (the writer reads no tag)
+
+
 def write_cluster(group: list[Seg], canonical: bool = False) -> str:
     """One cluster's text. `canonical`: ignore a kept `order` (decode uses it to find the permutation)."""
+    k = (tuple(s.wk for s in group), canonical)
+    t = _WRITTEN.get(k)
+    if t is None:
+        t = _write_cluster(group, canonical)
+        if len(_WRITTEN) > 500_000:
+            _WRITTEN.clear()
+        _WRITTEN[k] = t
+    return t
+
+
+def _write_cluster(group: list[Seg], canonical: bool) -> str:
     for s in group:
         check(s)
     head = group[0]
@@ -147,7 +161,24 @@ def write_cluster(group: list[Seg], canonical: bool = False) -> str:
     return text
 
 
+_WORDS: dict = {}   # (Seg.wk of each segment, the word's boundary, sign) → write's text (the writer reads no tag)
+
+
 def write(segs: list[Seg], sign=None) -> str:
+    """The word's text (`_write`), cached on what it reads."""
+    k = (tuple(s.wk for s in segs), getattr(segs, "line", False), getattr(segs, "pause", None),
+         getattr(segs, "sajdah", False), getattr(segs, "line_back", None), getattr(segs, "pause_back", None),
+         None if sign is None else (sign.line, sign.pause, sign.sajdah))
+    t = _WORDS.get(k)
+    if t is None:
+        t = _write(segs, sign)
+        if len(_WORDS) > 300_000:
+            _WORDS.clear()
+        _WORDS[k] = t
+    return t
+
+
+def _write(segs: list[Seg], sign=None) -> str:
     """The word's text: its clusters, then the boundary's pause sign and sajdah sign, in the order overline, pause sign,
     sajdah sign. The boundary is `sign` (a `signs.Sign`, from the sign set the writer is given, §5.7), or else the
     word's own (a `Word` decoded from a text that carries one; a plain list has none); a word with its own sign is not

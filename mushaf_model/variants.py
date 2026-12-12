@@ -190,15 +190,30 @@ def from_group(slot: str, g: dict) -> Variant:
 def _load() -> tuple[dict, list]:
     out: dict[str, list[Variant]] = {}
     probs: list[Problem] = []
-    for slot, e in sources.farsh_texts().items():
-        vs = []
-        for g in e.get("groups") or []:
-            try:
-                vs.append(from_group(slot, g))
-            except VariantError as x:
-                probs.append(Problem(slot, tuple(sorted(g.get("readers") or ())), x.text, x.kind, x.detail))
-        out[slot] = _lexical(slot, vs)
+    for slot in sources.farsh_texts():
+        vs, ps = _slot(slot)
+        probs += ps
+        out[slot] = vs
     return out, probs
+
+
+@lru_cache(maxsize=None)
+def _slot(slot: str) -> tuple[list, list]:
+    """One place's (variants, problems), loaded on first use (a read needs only its span's places; `_load` gathers
+    every place from here, so both give the same Variant objects)."""
+    probs: list[Problem] = []
+    vs = []
+    for g in sources.farsh_texts()[slot].get("groups") or []:
+        try:
+            vs.append(from_group(slot, g))
+        except VariantError as x:
+            probs.append(Problem(slot, tuple(sorted(g.get("readers") or ())), x.text, x.kind, x.detail))
+    return _lexical(slot, vs), probs
+
+
+def _of_slot(slot: str) -> list:
+    """variants().get(slot, []) without loading every place."""
+    return _slot(slot)[0] if slot in sources.farsh_texts() else []
 
 
 def _bare_segs(w: Word) -> list:
@@ -229,12 +244,12 @@ def problems() -> list[Problem]:
 def lookup(slot: str, group: dict) -> Variant | None:
     """The Variant of a data/farsh_text group (None: the group is a Problem)."""
     k = group_key(group)
-    return next((v for v in variants().get(slot, []) if v.key == k), None)
+    return next((v for v in _of_slot(slot) if v.key == k), None)
 
 
 def for_rawi(rawi: str, slot: str) -> list[Variant]:
     """The rāwī's variants at the slot, base group included where he is in it alongside another (khulf)."""
-    vs = [v for v in variants().get(slot, []) if rawi in v.readers]
+    vs = [v for v in _of_slot(slot) if rawi in v.readers]
     return [] if all(v.base for v in vs) else vs
 
 

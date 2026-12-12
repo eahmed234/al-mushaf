@@ -318,10 +318,10 @@ def stop_forms(segs, scope: str, rawi: str) -> list[tuple[str, tuple]]:
 
 
 def _hafs_munfasil(ref: str, stop) -> set:
-    """The words of the span where Ḥafṣ's reading has a munfaṣil (the old engine detects it on Ḥafṣ's text)."""
-    H = SP.read("hafs", ref, stop)
-    _, p, _ = _run(H, "hafs", {})
-    return {H.all[s.i] for s in p.sites if s.key == "munfasil"}
+    """The words of the span where Ḥafṣ's reading has a munfaṣil (the old engine detects it on Ḥafṣ's text): from
+    Ḥafṣ's run of the span that records.py keeps (`records._hafs_run`, keyed on the span and the stop)."""
+    from .records import _hafs_run
+    return set(_hafs_run(ref, stop)[0])
 
 
 def keeps(s: Site, P: SP.Span, p: Params, ref: str, stop) -> bool:
@@ -332,7 +332,7 @@ def keeps(s: Site, P: SP.Span, p: Params, ref: str, stop) -> bool:
     it.)"""
     S = statements()
     n = len(P.slots)
-    s.stop = P.stop is not None and s.i == P.slots.index(P.stop)
+    s.stop = P.stop is not None and s.i == P.stop_index
     k = S.keys.get(s.answer.base) or S.keys.get(s.key) or {}
     if "order" not in k or (s.i >= n and P.stop is not None):
         return False
@@ -363,6 +363,9 @@ def of(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None
     P = SP.read(rawi, ref, stop, choice)
     S = statements()
     ws, p, hits = _run(P, rawi, choice)
+    if rawi == "hafs" and not choice:   # (this is Ḥafṣ's run of the span that records.hafs_sites reads: kept for it)
+        from .records import _put_hafs_run
+        _put_hafs_run(ref, stop, P, p)
     keep = [s for s in p.sites if keeps(s, P, p, ref, stop)]
     keep.sort(key=lambda s: sort_key(s, S.keys))
     avail: dict = {}

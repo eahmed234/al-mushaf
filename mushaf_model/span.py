@@ -186,8 +186,19 @@ class Span:
         return self.slots + ([self.context] if self.context is not None else [])
 
     @property
+    def stop_index(self) -> int | None:
+        """The index of `stop` in `slots` (None without a stop), kept on the span for its slots and stop as they are."""
+        if self.stop is None:
+            return None
+        k = (self.stop, id(self.slots), len(self.slots))
+        c = self.__dict__.get("_stop_index")
+        if c is None or c[0] != k:
+            c = self.__dict__["_stop_index"] = (k, self.slots.index(self.stop))
+        return c[1]
+
+    @property
     def stops(self) -> set[int]:
-        return {self.slots.index(self.stop)} if self.stop is not None else set()
+        return {self.stop_index} if self.stop is not None else set()
 
     @property
     def stop_word(self) -> str | None:

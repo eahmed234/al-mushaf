@@ -47,7 +47,9 @@ rules still read it at its first value, and its records stay (their `wujuh` list
 from __future__ import annotations
 
 import copy
+import gc
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -164,6 +166,46 @@ def hidden(C) -> dict[str, str]:
 
 # --- the facade -------------------------------------------------------------------------------------------------------
 
+@contextmanager
+def _no_gc():
+    """The cyclic garbage collector paused for one run of the rules (it allocates many short-lived objects that hold no
+    cycle; the collector's passes over the caches cost a fifth of a run). Restored as it was, also on an exception."""
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was:
+            gc.enable()
+
+
+_ATOMS = (str, int, float, bool, type(None))
+
+
+def _dc(x):
+    """copy.deepcopy for the plain data a Word holds (str, numbers, lists, dicts, tuples); anything else deepcopied."""
+    t = type(x)
+    if t in _ATOMS:
+        return x
+    if t is list:
+        return [_dc(y) for y in x]
+    if t is dict:
+        return {_dc(k): _dc(v) for k, v in x.items()}
+    if t is tuple:
+        return tuple(_dc(y) for y in x)
+    return copy.deepcopy(x)
+
+
+def _copy_rule(r: Rule) -> Rule:
+    return Rule(r.cat, r.table, _dc(r.case), _dc(r.wujuh), _dc(r.chosen), _dc(r.text_visible), _dc(r.at), _dc(r.feature))
+
+
+def _copy_word(w: Word) -> Word:
+    """A copy of a run's Word that shares nothing a caller could change with the cached run (`read` hands these out)."""
+    return Word(w.slot, w.hafs, w.text, _dc(w.farsh), [_copy_rule(r) for r in w.rules], _dc(w.stop), _dc(w.waqf),
+                _dc(w.tahrir), w.source, _dc(w.wanted))
+
+
 def _key(rawi, ref, stop, choice) -> tuple:
     return rawi, ref, stop, tuple(sorted((k, str(v)) for k, v in (choice or {}).items()))
 
@@ -197,7 +239,8 @@ class Mushaf:
         if k in self._runs:
             self._runs.move_to_end(k)
             return self._runs[k]
-        R = self._put(self._runs, k, RM.run_records(rawi, ref, choice, stop))
+        with _no_gc():
+            R = self._put(self._runs, k, RM.run_records(rawi, ref, choice, stop))
         fk = _key(rawi, ref, stop, {c: v for c, v in choice.items() if c.startswith("farsh:")})
         if fk not in self._ofs:
             self._put(self._ofs, fk, R.choices)
@@ -223,14 +266,15 @@ class Mushaf:
         except ValueError:
             if k in self._ofs:
                 return self._ofs[k]
-            return self._put(self._ofs, k, CH.of(rawi, ref, stop, fc))
+            with _no_gc():
+                return self._put(self._ofs, k, CH.of(rawi, ref, stop, fc))
 
     # -- the calls -----------------------------------------------------------------------------------------------------
     def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
              marks: bool = False) -> list[Word]:
         """One reading of the span: per word its text and the records that made it (Mushaf.read)."""
         R = self.run(rawi, ref, choice, stop)
-        out = copy.deepcopy(R.words)
+        out = [_copy_word(w) for w in R.words]
         if not marks:
             sg = spine()
             for i, w in enumerate(out):

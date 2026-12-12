@@ -39,18 +39,38 @@ PART = frozenset("وي")       # idghām written without the shaddah (with ghunn
 
 # --- the written clusters ---------------------------------------------------------------------------------------------
 
+_CLUSTERS: dict = {}   # the segments' Seg.wk → _clusters' answer, as tuples (it reads no tag)
+
+
 def _clusters(segs) -> tuple[list[str], list[int]]:
     """The word's text clusters as the old detectors read them (pause signs out) and each one's first segment."""
     if not segs:
         return [], []
-    cls = letters(write(Word(list(segs))))
-    starts, k = [], 0
-    for g in seg_clusters(list(segs)):
-        starts.append(k)
-        k += len(g)
-    if len(starts) != len(cls):
-        return [], []
-    return cls, starts
+    v = _cached(segs)
+    return list(v[0]), list(v[1])
+
+
+def _written(segs) -> str:
+    """write(Word(list(segs))): the word's text with no boundary sign (cached as `_clusters`)."""
+    return _cached(segs)[2] if segs else write(Word([]))
+
+
+def _cached(segs) -> tuple:
+    k = tuple(s.wk for s in segs)
+    v = _CLUSTERS.get(k)
+    if v is None:
+        text = write(Word(list(segs)))
+        cls = letters(text)
+        starts, n = [], 0
+        for g in seg_clusters(list(segs)):
+            starts.append(n)
+            n += len(g)
+        if len(starts) != len(cls):
+            cls, starts = [], []
+        if len(_CLUSTERS) > 200_000:
+            _CLUSTERS.clear()
+        v = _CLUSTERS[k] = (tuple(cls), tuple(starts), text)
+    return v
 
 
 def _listed(w, tag: str) -> bool:
@@ -271,7 +291,7 @@ def _find_kabir(ctx: Ctx) -> tuple[list[Site], bool]:
             and not ("shadda" in ms and SHADDA in ml) and not ({"taa_mukhbir", "taa_mukhatab"} & ms and _pronoun_taa(cls)):
         return [Site("idgham_kabir", st[m])], True
     listed = _listed(ctx.word, "kabir_listed") and _listed(nw, "kabir_listed")
-    kind = _mutaqarib(listed, write(Word(list(ctx.word))), cls, ncl)
+    kind = _mutaqarib(listed, _written(ctx.word), cls, ncl)
     return ([Site(kind, st[-1])] if kind else []), False
 
 

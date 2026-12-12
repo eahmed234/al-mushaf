@@ -237,7 +237,7 @@ def _track(rules, log: list, ids: _Ids, found: list, own: dict, slots: list, haf
                             refs.append(ref)
             log.append(refs)
             return touched
-        out.append(RuleFn(r.name, r.stratum, find, act))
+        out.append(RuleFn(r.name, r.stratum, find if r.name == "idgham_kabir" else r.find, act))
     return tuple(out)
 
 
@@ -324,14 +324,26 @@ def _choices(rawi: str, ref: str, stop, choice: dict):
     return dataclasses.replace(_memo(_OFS, _of_key(rawi, ref, stop, choice), lambda: of(rawi, ref, stop, choice)))
 
 
+def _hafs_of(H, hp) -> tuple[frozenset, frozenset]:
+    return (frozenset(H.all[x.i] for x in hp.sites if x.key == "munfasil"),
+            frozenset((H.all[x.i], x.key) for x in hp.sites))
+
+
 def _hafs_run(ref: str, stop) -> tuple[frozenset, frozenset]:
     """(Ḥafṣ's munfaṣil words, his sites as (slot, key)) for the span's default reading, memoised, frozen."""
     def make():
         H = SP.read("hafs", ref, stop)
         _, hp, _ = _run(H, "hafs", {})
-        return (frozenset(H.all[x.i] for x in hp.sites if x.key == "munfasil"),
-                frozenset((H.all[x.i], x.key) for x in hp.sites))
+        return _hafs_of(H, hp)
     return _memo(_HAFS, _hafs_key(ref, stop), make)
+
+
+def _put_hafs_run(ref: str, stop, H, hp) -> None:
+    """Keep Ḥafṣ's run of the span made elsewhere (choices.of for Ḥafṣ with no farsh choice: the same run `_hafs_run`
+    makes) in the memo, where it is not there yet."""
+    k = _hafs_key(ref, stop)
+    if k not in _HAFS:
+        _memo(_HAFS, k, lambda: _hafs_of(H, hp))
 
 
 def hafs_sites(ref: str, stop, p=None) -> set:
@@ -385,7 +397,8 @@ def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | No
 
     sg = spine()
     orig = dict(P.texts)
-    bt = [write(_untag(w), sg.get(s)) for s, w in zip(P.all, before)]
+    bare = [_untag(w) for w in before]
+    bt = [write(w, sg.get(s)) for s, w in zip(P.all, bare)]
     changed = [diff(_sorted(clusters(orig.get(s, ""))), _sorted(clusters(t))) for s, t in zip(P.all, bt)]
     pos = [{_id(x): j for j, x in reversed(list(enumerate(w)))} for w in before]
     cl = [_cluster_of(w) for w in before]
@@ -444,7 +457,7 @@ def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | No
                             if e["slot"] == s:
                                 e["clusters"] = sorted({map_cluster(a_, b_, c) for c in e["clusters"]})
         out.append(w)
-    return Run(P, C, r, [_untag(w) for w in before], after, p.sites, hits, kept, marks, out, p.asked)
+    return Run(P, C, r, bare, after, p.sites, hits, kept, marks, out, p.asked)
 
 
 def read(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> list[Word]:

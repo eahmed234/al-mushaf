@@ -568,11 +568,12 @@ def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> lis
     A value the rule does not model leaves the word as it was before that rule and is reported in `Hit.error`."""
     hits: list[Hit] = []
     for stratum in STRATA:
+        rs = [r for r in rules if r.stratum == stratum]
+        if not rs:
+            continue
         for i in range(len(passage.words)):
             ctx = Ctx(passage, i)
-            for r in rules:
-                if r.stratum != stratum:
-                    continue
+            for r in rs:
                 for site in r.find(ctx):
                     v = params(site.key, i + site.ask)
                     try:
