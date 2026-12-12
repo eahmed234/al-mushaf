@@ -140,14 +140,16 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 What it proves: the model's reading of every sūrah for every rāwī is what it was when the record was taken, and it needs
 no other engine to say so. For each (rāwī, sūrah) the capture is `tools/golden.py`'s (`golden.capture`: every word read
 with marks, the reading at the sūrah's end, `choices()`, and every non-default reading `checks.candidates.candidates`
-asks for: single switches, pairs, taḥrīr fallbacks, each read whole). `tests/recorded/model.json` holds two hashes per row
-(2,280 rows, about 125 KB): `default` (the default reading, its end, `choices()`) and `options` (every other reading),
-so a failure says which moved. The file holds hashes only, no text. The capture runs with `mushaf_data` refused (the
+asks for: single switches, pairs, taḥrīr fallbacks, each read whole) and, for the stops, each āyah read as its own passage
+stopping on its last word (default choice, with marks; and once per label of the `waqf` choice where `choices()` offers
+one). `tests/recorded/model.json` holds three hashes per row (2,280 rows, format 2, about 175 KB): `default` (the default reading,
+its end, `choices()`), `options` (every other reading) and `stops` (the āyah-by-āyah stops, every rāwī: madd ʿāriḍ, hāʾ
+al-taʾnīth, tanwīn and the stop forms of the hamzah), so a failure says which moved. The file holds hashes only, no text. The capture runs with `mushaf_data` refused (the
 finder of `tests/model_no_old_engine.py`), and each job checks that nothing of it loaded.
 
 ```bash
-python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 19 rows, about 45 s of CPU
-nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 28 min
+python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 22 rows, about 70 s of CPU
+nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 60 min on 7 cores (the take: 3,616 s wall, 17,941 s CPU)
 python3 tools/recorded.py check --rawi warsh --surah 2   # one rāwī or sūrah (--rawi, --surah take lists and ranges)
 nice taskset -c 0-6 python3 tools/recorded.py take --accept --jobs 7   # re-record after an intended change
 ```
@@ -155,9 +157,10 @@ nice taskset -c 0-6 python3 tools/recorded.py take --accept --jobs 7   # re-reco
 `tests/test_recorded.py` runs the quick subset inside `tools/test.py`, with broken rules and statements it must fail on.
 `QUICK` is chosen so that every key of `data/statements/keys.yaml` is a rule of some row of it (the test asserts this
 with `uncovered`); the keys no row of the record holds as a rule at all are named in `UNRECORDED`, with the reason:
-the stop-form keys `hamz_waqf_final`, `hamz_waqf_mid`, `hamz_waqf_zaid` and `hamzatayn_waqf` (the capture reads a stop only
-at a sūrah's end: `choices(stop=False)`), `taghliz_lam` and `tarqiq_ra` (no rule yet), and keys with no values or no table.
-A change to what reads those is not caught by the record.
+`taghliz_lam` and `tarqiq_ra` (no rule yet), `hamzatayn_waqf` (no capture, stops included, holds it as a rule) and keys with no values or no table. A change to what reads those is not
+caught by the record. The stop-form keys `hamz_waqf_final`, `hamz_waqf_mid`, `hamz_waqf_zaid` have no `Rule` (the waqf
+stratum writes the word's `waqf` label): a row holds one where an āyah's stop forms change a hamzah of that class
+(`stop_keys`: final, made medial by a zāʾid letter, medial).
 
 After an intended change: `check` prints every row that differs and, where the full capture of the recorded state is on
 disk (`build/recorded/<rāwī>/<sūrah>.json.gz`, written by `take`, gitignored), the words: rāwī, sūrah, slot, field,

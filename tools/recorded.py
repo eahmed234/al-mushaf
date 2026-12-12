@@ -41,19 +41,20 @@ sys.path.insert(0, str(ROOT))
 
 RECORD = Path(os.environ.get("RECORDED_FILE") or ROOT / "tests" / "recorded" / "model.json")
 LOCAL = Path(os.environ.get("RECORDED_DIR") or ROOT / "build" / "recorded")
-FORMAT = 1
-PARTS = ("default", "options")
+FORMAT = 2
+PARTS = ("default", "options", "stops")
 
-# The fixed subset `check --quick` and tests/test_recorded.py read (about 45 s of CPU): every key of data/statements/keys.yaml
+# The fixed subset `check --quick` and tests/test_recorded.py read (about 70 s of CPU): every key of data/statements/keys.yaml
 # but those of UNRECORDED is a rule of some row of it (`uncovered`; the test asserts it). The first sixteen are a greedy cover
-# of the keys by the cheapest rows; the last three are small sūrahs where the rāwī has non-default readings, so that the
+# of the keys by the cheapest rows; the next three are small sūrahs where the rāwī has non-default readings, so that the
 # `options` hash is read too.
 QUICK: list[tuple[str, int]] = [
     ("bazzi", 44), ("susi", 36), ("bazzi", 53), ("bazzi", 14), ("susi", 90), ("hisham", 33), ("bazzi", 61), ("shuba", 19),
     ("bazzi", 20), ("bazzi", 91), ("bazzi", 17), ("bazzi", 54), ("susi", 28), ("bazzi", 29), ("bazzi", 23), ("shuba", 27),
     ("qalun", 108), ("warsh", 103), ("warsh", 114),
+    ("khalaf_an_hamzah", 105), ("khallad", 108), ("hisham", 14),   # the stop forms: hamz_waqf_mid, _zaid, _final
 ]
-# Keys of keys.yaml that no row of the whole record (2,280 captures, 2026-12-11) holds as a rule, so no subset can cover
+# Keys of keys.yaml that no row of the whole record (2,280 captures, 2026-12-12) holds as a rule, so no subset can cover
 # them; a change to what reads them is not caught by this record.
 UNRECORDED: dict[str, str] = {
     "count": "no table and no values: the verse count is read by code, not drawn as a rule",
@@ -63,10 +64,8 @@ UNRECORDED: dict[str, str] = {
     "madd_lazim_harfi": "no values in keys.yaml: a record case of the madd table, not a choice",
     "taghliz_lam": "engine gap: a table and statements but no rule (docs/usul-model.md §9)",
     "tarqiq_ra": "engine gap: a table and statements but no rule (docs/usul-model.md §9)",
-    "hamz_waqf_final": "read only at a stop form chosen mid-text, which the capture does not read (`choices(stop=False)`)",
-    "hamz_waqf_mid": "read only at a stop form chosen mid-text, which the capture does not read (`choices(stop=False)`)",
-    "hamz_waqf_zaid": "read only at a stop form chosen mid-text, which the capture does not read (`choices(stop=False)`)",
-    "hamzatayn_waqf": "read only at a stop form chosen mid-text, which the capture does not read (`choices(stop=False)`)",
+    "hamzatayn_waqf": "no row holds it as a rule (2,280 captures, every āyah's stop included, 2026-12-12); hamz.py asks it "
+                      "only at a stop (docs/checks.md)",
 }
 
 GUARD = False   # set by main(): the old engine is refused and each job checks it
@@ -95,15 +94,50 @@ def digest(x) -> str:
 
 
 def hashes(out: dict) -> list[str]:
-    """[default, options]: the default reading with marks, its end and `choices()`; every other reading `candidates` asks
-    for (golden.capture's `candidates` and `switches`)."""
+    """[default, options, stops]: the default reading with marks, its end and `choices()`; every other reading `candidates`
+    asks for (golden.capture's `candidates` and `switches`); every āyah read as its own passage (`capture_stops`)."""
     return [digest({k: out[k] for k in ("marked", "plain_sha", "at_end", "choices")}),
-            digest({k: out[k] for k in ("candidates", "switches")})]
+            digest({k: out[k] for k in ("candidates", "switches")}),
+            digest(out["stops"])]
+
+
+def capture_stops(m, rawi: str, marked: list[dict]) -> list[dict]:
+    """Each āyah of the sūrah read as its own passage, stopping on its last word (the default choice, with marks), and once
+    per label of the `waqf` choice where `choices()` offers one (the words that differ from the default stop). The capture
+    of the sūrah reads a stop only at its last word; this is what reads the stop of every other āyah (madd ʿāriḍ, hāʾ
+    al-taʾnīth, tanwīn, the stop forms of the hamzah)."""
+    from tools import golden
+    sura = marked[0]["slot"].split(":")[0]
+    out = []
+    for a in dict.fromkeys(w["slot"].split(":")[1] for w in marked):
+        ref = f"{sura}:{a}"
+        base = [golden._w(w) for w in m.read(rawi, ref, marks=True)]
+        plain = {w["slot"]: w for w in base}
+        waqf = {}
+        for label in sorted(m.choices(rawi, ref).get("waqf", {})):
+            try:
+                ws = [golden._w(w) for w in m.read(rawi, ref, choice={"waqf": label}, marks=True)]
+            except ValueError as e:
+                waqf[label] = {"error": str(e)}
+                continue
+            waqf[label] = {w["slot"]: w for w in ws if w != plain.get(w["slot"])}
+        out.append({"ayah": int(a), "words": base, "waqf": waqf, "keys": stop_keys(m.choices_of(rawi, ref).forms)})
+    return out
+
+
+def stop_keys(forms) -> list[str]:
+    """The stop-form keys of keys.yaml a stop's forms are of. The waqf stratum records no rule (`Rule.cat`) for a stop form
+    (it writes the word's `waqf` label), so the key is read from the class of each hamzah a form changes (`waqf.Hamzah`):
+    a final one is `hamz_waqf_final`, one made medial by a zāʾid letter `hamz_waqf_zaid`, a medial one `hamz_waqf_mid`
+    (keys.yaml's cases 0, 2, 1 of the table hamz_waqf). `hamzatayn_waqf` is a rule (hamz.py) and is in the words' rules."""
+    return sorted({"hamz_waqf_final" if hz.position == "final" else "hamz_waqf_zaid" if hz.zaid else "hamz_waqf_mid"
+                   for _, combo in forms for hz, _ in combo if hz.position in ("final", "mid")})
 
 
 def rule_keys(out: dict) -> list[str]:
-    """The keys of keys.yaml the default reading and the reading at the sūrah's end record as a rule somewhere (Rule.cat)."""
-    return sorted({r["cat"] for k in ("marked", "at_end") for w in out[k] for r in w["rules"]})
+    """The keys of keys.yaml the default reading, the reading at the sūrah's end and each āyah's stop record as a rule somewhere (Rule.cat)."""
+    return sorted({r["cat"] for ws in (out["marked"], out["at_end"], *(a["words"] for a in out["stops"])) for w in ws
+                   for r in w["rules"]} | {k for a in out["stops"] for k in a["keys"]})
 
 
 def all_keys() -> list[str]:
@@ -159,6 +193,7 @@ def _job(job: tuple) -> dict:
     rawi, sura, want, store = job
     t, c = time.time(), time.process_time()
     out = golden.capture(_M, rawi, sura, verify=False)
+    out["stops"] = capture_stops(_M, rawi, out["marked"])
     if GUARD and _old_engine_loaded():
         raise AssertionError(f"the old engine was loaded by the capture of {rawi} {sura}: {_old_engine_loaded()}")
     h = hashes(out)
@@ -248,6 +283,31 @@ def diff(old: dict, new: dict) -> list[str]:
                 out += _word_lines(f"option {k}", wa, wb)
     if not out and old["candidates"] != new["candidates"]:
         out.append("candidates differ")
+    out += diff_stops(old.get("stops"), new.get("stops"))
+    return out
+
+
+def diff_stops(old: list | None, new: list | None) -> list[str]:
+    """What differs between two captures' `stops`, by āyah: the default stop, then each `waqf` label."""
+    if old is None or new is None:
+        return []
+    A, B = {a["ayah"]: a for a in old}, {a["ayah"]: a for a in new}
+    out = []
+    for n in sorted(set(A) | set(B)):
+        if n not in A or n not in B:
+            out.append(f"stop āyah {n}: read only {'after' if n not in A else 'before'}")
+            continue
+        out += _word_lines(f"stop {n}", A[n]["words"], B[n]["words"])
+        for lab in sorted(set(A[n]["waqf"]) | set(B[n]["waqf"])):
+            a, b = A[n]["waqf"].get(lab), B[n]["waqf"].get(lab)
+            if a is None or b is None:
+                out.append(f"stop {n} waqf {lab}: offered only {'after' if a is None else 'before'}")
+            elif "error" in a or "error" in b:
+                if a != b:
+                    out.append(f"stop {n} waqf {lab}: {_short(a.get('error') or 'read')} → {_short(b.get('error') or 'read')}")
+            else:
+                out += _word_lines(f"stop {n} waqf {lab}", [{"slot": k, **v} for k, v in sorted(a.items())],
+                                   [{"slot": k, **v} for k, v in sorted(b.items())])
     return out
 
 
@@ -258,12 +318,13 @@ def sort_key(row: str) -> tuple:
     return rawi, int(sura)
 
 
-def load_record(path: Path | None = None) -> dict:
+def load_record(path: Path | None = None, old_format: int | None = None) -> dict:
+    """The record; `old_format` (take's migration) also accepts a record of that format, whose rows have fewer hashes."""
     path = path or RECORD
     if not path.exists():
         return {"format": FORMAT, "rows": {}}
     r = json.loads(path.read_text(encoding="utf-8"))
-    if r.get("format") != FORMAT:
+    if r.get("format") not in (FORMAT, old_format):
         raise SystemExit(f"{path}: format {r.get('format')!r}, this tool reads {FORMAT}")
     return r
 
@@ -273,7 +334,7 @@ def save_record(rows: dict, path: Path | None = None) -> None:
     path = path or RECORD
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = ["{", f'"format": {FORMAT},',
-             '"about": "tools/recorded.py: per rawi:surah, sha256[:16] of [default, options] of the model\'s own capture (hashes only)",',
+             '"about": "tools/recorded.py: per rawi:surah, sha256[:16] of [default, options, stops] of the model\'s own capture (hashes only)",',
              '"rows": {']
     ks = sorted(rows, key=sort_key)
     for i, k in enumerate(ks):
@@ -344,7 +405,7 @@ def cmd_check(args) -> int:
 
 
 def cmd_take(args) -> int:
-    rec = load_record()
+    rec = load_record(old_format=FORMAT - 1)
     pairs = pairs_for(args)
     stage = LOCAL / ".take"
     shutil.rmtree(stage, ignore_errors=True)
@@ -352,8 +413,14 @@ def cmd_take(args) -> int:
     res = run(pairs, args.jobs, None, store=stage, progress=True)
     rows = dict(rec["rows"])
     now = {f"{r['rawi']}:{r['sura']}": r["hashes"] for r in res}
+    if rec.get("format") != FORMAT and set(rows) - set(now):
+        shutil.rmtree(stage, ignore_errors=True)
+        raise SystemExit(f"the record is of format {rec.get('format')}: take all of its rows at once to move to {FORMAT}")
     new = sum(k not in rows for k in now)
-    changed = [(k, [p for p, a, b in zip(PARTS, rows[k], h) if a != b]) for k, h in now.items() if k in rows and rows[k] != h]
+    # (a row with fewer hashes than PARTS, from an older format, gains the parts it lacks: they are `added`, not changed)
+    changed = [(k, [p for p, a, b in zip(PARTS, rows[k], h) if a != b]) for k, h in now.items() if k in rows]
+    changed = [(k, parts) for k, parts in changed if parts]
+    added = sum(k in rows and len(rows[k]) < len(PARTS) for k in now)
     for k, parts in changed:
         print(f"CHANGED {k}: {', '.join(parts)}  {rows[k]} → {now[k]}")
     if changed and not args.accept:
@@ -368,7 +435,7 @@ def cmd_take(args) -> int:
     shutil.rmtree(stage, ignore_errors=True)
     save_record(rows)
     cpu = sum(r["cpu"] for r in res)
-    print(f"recorded {len(res)} rows ({new} new, {len(changed)} changed) in {_rel(RECORD)}: {len(rows)} rows; "
+    print(f"recorded {len(res)} rows ({new} new, {len(changed)} changed, {added} with a part added) in {_rel(RECORD)}: {len(rows)} rows; "
           f"{time.time() - t0:.0f} s wall, {cpu:.0f} s CPU in the jobs")
     print("old engine loaded: " + (", ".join(_old_engine_loaded()) or "none"))
     return 0
