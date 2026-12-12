@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def dump(obj, path: Path) -> None:
-    from pipeline.anchor import dump as yaml_dump
-    path.write_text(yaml_dump(obj), encoding="utf-8")
+    import yaml
+    path.write_text(yaml.safe_dump(obj, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
 
 
 class DataCopy(unittest.TestCase):
@@ -178,32 +178,6 @@ class Usul(DataCopy):
             d["cases"][0]["ruwat"]["warsh"].pop("via", None)
         found = self.broken(C.usul_findings, "usul/munfasil.yaml", change)
         self.assertTrue(any("warsh has no `cite`" in m for m in found), found)
-
-
-class Anchor(unittest.TestCase):
-    """A listed entry whose places are not what its words give (the words edited, `anchor --write` not run)."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / "data/usul").mkdir(parents=True)
-        self.name = "data/usul/hadhf_damm.yaml"
-        shutil.copyfile(ROOT / self.name, self.root / self.name)
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def test_places_as_written(self):
-        self.assertEqual(C.anchor_findings([self.name], self.root), [])
-
-    def test_places_dropped(self):
-        t = yamlio.safe_load((self.root / self.name).read_text(encoding="utf-8"))
-        x = next(x for x in t["listed"] if x.get("places"))
-        x["places"] = []
-        dump(t, self.root / self.name)
-        found = C.anchor_findings([self.name], self.root)
-        self.assertEqual(len(found), 1)
-        self.assertIn("anchor --write", found[0]["message"])
 
 
 def rec(text, alts=(), rules=(), farsh=(), kf=None):

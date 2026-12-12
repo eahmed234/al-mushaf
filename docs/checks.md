@@ -74,14 +74,11 @@ The web tests read the page views and packs under `build/`: build them first (§
 
 ## 2. The checks
 
-**The engine they read** (since 2026-12-10): `checks.api` and what reads its rows or calls the engine through public
-calls (`checks.usul_debt`, `tools/check.py`, `tools/editor.py`, `tools/golden.py`, `tools/thaw_diff.py`, guard 1 of
-`pipeline.usul_guard`, `pipeline.farsh_text_sheet`) read the engine `render/engine.py` picks: the uṣūl model by default,
-the old engine with `--engine old` (on `checks.api`, `render.pack`, `render.page`) or `MUSHAF_ENGINE=old`. The checks
-that reach into the old engine's own methods stay on it by name until stage 5: `checks.usul_listed` (a stop inside an
-āyah), `checks.mudgham` (`_context`, `_occs`, `_wujuh`), `checks.futuh.fill` (the kubrā edition), guard 3 of
-`pipeline.usul_guard` and `pipeline.gate` (`NoFarsh`). The model reads the books' farsh and the sughrā only:
-`checks.api --farsh budur` needs `--engine old`. See [usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved).
+**The engine they read:** the uṣūl model (`mushaf_model.api.Mushaf`). `checks.api`, `checks.usul_debt`, `tools/check.py`,
+`tools/editor.py`, `tools/golden.py`, guard 1 of `pipeline.usul_guard` and `pipeline.farsh_text_sheet` call it directly.
+The model reads the books' farsh and the sughrā only. The old engine (`mushaf_data/`, git tag `old-engine-final`) is retired:
+the checks that reached into its methods (a stop inside an āyah, the occurrences with their wujūh, the kubrā edition) went
+with it. See [usul-model.md §8](usul-model.md#8-how-it-was-built-and-proved).
 
 Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
 subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
@@ -92,28 +89,21 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
 | Command | Compares | Inputs | Status |
 | --- | --- | --- | --- |
-| `python3 -m checks.api [--surah N …] [--rawi R …] [--farsh books\|budur] [--show N] [--jobs N] [--no-cache] [--engine model\|old]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N] [--no-cache]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
 | `python3 -m checks.api --quick` | the same for warsh, sūrah 3 (on the model about 1½ min cold, the old engine seconds) | S | between edits |
 | `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference: uṣūl-only (the engine's or a table's debt) or farsh-like; groups by cause; default all 114 | S | gate (the freeze, on the batch's sūrahs) |
-| `python3 -m checks.usul_listed [--table T …] [--out build/usul_listed]` | every listed entry of `data/usul` with places, read through the API: applied, other, not read, misanchored …; exit 1 when an entry is not applied | S | gate after any change to `data/usul` or the engine |
-| `python3 -m checks.farsh --books --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). Without `--books`: `data/farsh` (al-Budūr); `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | gate (inside `pipeline.gate`) |
+| `python3 -m checks.farsh --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | gate (inside `pipeline.gate`) |
 | `python3 -m checks.budur_lookup --surah N … [--places S:A:W …] [--hits] [--packet] [--sort] [--label L]` | finds al-Budūr's sentences for places the books and al-Futūḥ do not settle; `--packet` writes the reader's packet, `--sort` sorts the verdicts. No model call | B, M, O | gate (`batch --after`) |
 | `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's eight prints; `build/counts.md` | S | occasional (counts or spine change) |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | occasional (spine change) |
-| `python3 -m checks.mudgham [--show N]` | al-Sūsī's idghām kabīr places in the engine against al-Budūr's per-rubʿ lists, whole Qurʾān; a list item with no pair that can merge (wafi 53) is reported apart (`no_pair`), not as a miss; `build/mudgham_check.md` | S, B | occasional (idghām change) |
-| `python3 -m checks.kfgqpc [--show N]` | the spike's generator against KFGQPC on 1:1-2:20; also the alignment and normalising helpers `checks.api` uses | S (M for the CLI: not verified) | legacy CLI; live library |
-| `python3 -m checks.waqf [--show N] [--rawi R]` | `mushaf_data.waqf` against every waqf form al-Futūḥ prints for Ḥamzah's ruwāt and Hishām (docstring names it `checks.waqf_check`: stale) | S, M | occasional (waqf change) |
+| `checks/kfgqpc.py` | KFGQPC's texts, the key a word is compared by and the normalising helpers `checks.api` uses | S | live library |
+| `checks/budur_lists.py` | al-Budūr's per-rubʿ "المدغم" lists tied to the spine's rubʿs (the library of `checks.budur_lookup`) | S, B | live library |
 | `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
 | `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot and the gate) |
 | `python3 -m checks.futuh.farsh_text [--surah N …] [--rawi R] [--show N]` | the written option text against the forms al-Futūḥ's rows print for each rāwī (uṣūl folded); the only check for the twelve ruwāt KFGQPC lacks; `strict_same` is used by `usul_debt` | S, M | occasional |
 | `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting for a ruling); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
-| `python3 -m checks.futuh.readings --upto A [--test A-B] [--book] [--vs-rows] [--show]` | every row/rāwī pair of al-Futūḥ's 1:1-2:20 reproduced by the engine (`--book`: from `data/profiles.yaml`) | S, M | occasional (the row test) |
-| `python3 -m checks.futuh.fill_check --surah N … [--futuh] [--out FILE]` | the filler against the books' farsh text (1-6), or al-Futūḥ alone (7-); `build/fill_check.json` | S, M | frozen (with `fill`) |
-| `python3 -m checks.futuh.fill --surah N [--show N]` | fills al-Futūḥ's jamʿ rows with the ruwāt the engine places in them | S, M | frozen (library still imported by the pilot and `fill_check`) |
-| `python3 -m checks.futuh.farsh_futuh --surah N … [--write]` | farsh from al-Futūḥ alone; `--write` made `data/farsh_futuh/` (deleted) | S, M | frozen: never `--write` on new sūrahs |
 | `python3 -m checks.futuh.rows [--show]` | loads al-Futūḥ's rows for the spike passage, rebuilds elided rows; `build/rows.jsonl` | M | live library; CLI legacy |
-| `python3 -m checks.futuh.learn [--upto A] [--show]` | profiles learned from rows (the spike's first approach). Docstring says `checks.profile`: stale | M | legacy (library of `readings`) |
-| `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy (library of `readings`) |
+| `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy |
 | `checks/sheets/review_profiles.py` | the profile review sheet; its template and page images are reused by the `pipeline/` sheets | M, E2 | live library; CLIs legacy |
 | `checks/sheets/render.py` | a small HarfBuzz preview renderer | E2 | live library (`render/page.py`, `tests/test_page.py`) |
 
@@ -121,7 +111,6 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
 | Command | Compares | Inputs | Status |
 | --- | --- | --- | --- |
-| `python3 -m pipeline.coverage [--book wafi idah] [--pages A-B] [--rows farsh\|rules] [--out FILE]` | every matn verse and reading statement of the books' chapters with no kept row; reads `data/coverage_explained.yaml` | B, O | gate |
 | `python3 -m pipeline.gate --surah N …` | the pre-writer gate (extraction.md §2) | S, B, M, O | gate |
 | `python3 -m pipeline.usul_freeze`, `pipeline.usul_guard frozen\|usul\|farsh` | frozen files; words of the frozen sūrahs; `data/usul` entries; farsh against uṣūl (extraction.md §3) | S | gate |
 | `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | gate |
@@ -177,8 +166,6 @@ Do not copy numbers into docs; run the command.
 | KFGQPC agreement, explained and open | `checks.api`: lines `total: …`, `of the N that differ: explained … open …` |
 | Guard 4 (small wāw / yāʾ) | `checks.api`: line `small wāw / yāʾ …` (must be 0) |
 | Uṣūl debt | `checks.usul_debt`: counts at the top of `build/usul_debt.md` |
-| Listed entries not read | `checks.usul_listed`: `build/usul_listed.md` |
-| Coverage, open items | `pipeline.coverage`: the summary line ends with explained / open |
 | A batch's state | `build/batch_<label>.md` |
 | Test count | `python3 tools/test.py`: the total line (each test counted once, shards included) |
 
@@ -195,7 +182,6 @@ A difference a check finds is **open** until someone reads it on its page and de
 | Register | Read by | Entry | Rule |
 | --- | --- | --- | --- |
 | `data/kfgqpc_explained.yaml` | `checks.api` (and `usul_debt`, the freeze) | a group: `id`, `reason`, `cite`, `words` (a count), `ruwat` (rāwī → slots) | a (rāwī, slot) is explained only if listed; there are no patterns, so a new word stays open. A batch adds an entry only for a print convention. |
-| `data/coverage_explained.yaml` | `pipeline.coverage` | `book`, `rows` (farsh \| rules), `kind` (unit \| statement \| unplaced), `page`, `verse`, `at`, `n`, `reason` | the item was read on its page and needs no row (an introduction, a rule a table already carries, a row in the next unit …) |
 | `data/farsh_usul_explained.yaml` | guard 3, the freeze | a list of groups: `id`, `slots`, `ruwat`, `kind`, `cite` (`pipeline/usul_guard.py` `explained_farsh`) | a guard-3 finding read on its page and found right (the farsh changes the letters a rule needs, or the rule's loss is the reading); a `note` says why. Started by batch 18-114 |
 | `data/usul_problems.yaml` | the freeze | see extraction.md §3 | `open`/`ruled` entries cover their (rāwī, slot) pairs so the batch can go on; it is a list of known problems, not of explanations |
 
@@ -247,10 +233,10 @@ first. A changed frozen file is reported as a thaw: the counts show what it touc
 | Change | Run | Also |
 | --- | --- | --- |
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
-| Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
-| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
+| Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
+| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the entry is reviewed |
-| Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `python3 tools/recorded.py check --quick` between edits, the full `check` before finishing; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
+| Engine (`mushaf_model/`; the old `mushaf_data/` only in a thaw) | `python3 tools/test.py`; `python3 tools/recorded.py check --quick` between edits, the full `check` before finishing; `checks.api` on every built sūrah; `checks.usul_debt`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 
@@ -281,7 +267,7 @@ The al-Futūḥ checks (`checks/futuh`, optional) also import al-Futūḥ's read
 | `tools/print_sheet.py` | pymupdf (run it as `.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
 | `tests/test_page.py` glyph tests | skip unless the environment is there |
 
-The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
+The checks that read al-Futūḥ (`checks.futuh.*`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
 (built there by `./rebuild.sh`) but run under plain `python3`: they add `../mushaf` to the path themselves.
 
 ## 6. The by-eye check for rendering: print sheets

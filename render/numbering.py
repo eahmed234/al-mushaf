@@ -17,7 +17,7 @@ Verse ends come only from data/counts.yaml (`mushaf_data.counts.ends`) and KFGQP
     count(rawi)     the count name ("kufi", "madani2", ...)
 
 This is only the numbering printed on the page. The count by which a rāwī reads the ruʾūs al-āy (imālah) is the
-engine's (`mushaf_data.api.RAS_COUNT`) and is not touched.
+model's own and is not touched.
 
 Alignment (KFGQPC's words to the spine's, per sūrah): both sides reduced to a consonantal skeleton (letters only, alif,
 wāw, yāʾ and hamzah seats dropped, so a farsh word of the riwāyah still pairs with Ḥafṣ's); difflib's opcodes; a print

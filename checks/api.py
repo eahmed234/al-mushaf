@@ -28,7 +28,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from typing import TYPE_CHECKING
 
-from mushaf_data.usul import TANWIN
+from mushaf_data.text import TANWIN
 
 from .candidates import candidates  # noqa: F401 (lives apart so tools/recorded.py can use it with mushaf_data refused)
 from .kfgqpc import FILES, key, keys, small, wasl_vowel

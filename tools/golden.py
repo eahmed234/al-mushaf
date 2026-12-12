@@ -12,7 +12,7 @@
   whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah `read`
   per choice (`Mushaf.read` itself, never a shortcut), so later fast paths are checked against it.
 - `checks/*.txt|md|json`: the checks (`checks.api` 1-13 and 14-114 with every row, `checks.usul_debt` on all 114,
-  `checks.usul_listed`, `checks.counts`, `checks.farsh --books` 12-13). A line holding a run time is normalised
+  `checks.counts`, `checks.farsh` 12-13). A line holding a run time is normalised
   (`(N s)` → `(… s)`).
 - `timings.json`: wall time per step.
 
@@ -179,10 +179,9 @@ def take_checks(dest: Path, extra: list[str]) -> dict:
         ("api_1-13.txt", ["checks.api", "--surah", *s13, "--show", "1000000", *extra], None),
         ("api_14-114.txt", ["checks.api", "--surah", *s14, "--show", "1000000", *extra], None),
         ("usul_debt", ["checks.usul_debt", "--out", str(tmp / "usul_debt"), *extra], tmp / "usul_debt"),
-        ("usul_listed", ["checks.usul_listed", "--out", str(tmp / "usul_listed"), *extra], tmp / "usul_listed"),
         ("counts.txt", ["checks.counts"], None),
-        ("farsh_books_12.txt", ["checks.farsh", "--books", "--surah", "12", "--show", "100000"], None),
-        ("farsh_books_13.txt", ["checks.farsh", "--books", "--surah", "13", "--show", "100000"], None),
+        ("farsh_books_12.txt", ["checks.farsh", "--surah", "12", "--show", "100000"], None),
+        ("farsh_books_13.txt", ["checks.farsh", "--surah", "13", "--show", "100000"], None),
     ]
     secs = {}
     for name, args, files in cmds:

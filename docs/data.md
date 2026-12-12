@@ -4,8 +4,7 @@ This is the schema reference for every tracked file under `data/`: what each fil
 reads it, and what its fields mean. Qirāʾāt terms (uṣūl, farsh, wajh, rāwī, taḥrīr, khulf, aṣl …) are explained in
 [the glossary](glossary.md).
 
-The engine is `mushaf_model/` (`mushaf_model.api.Mushaf`, picked by `render/engine.py`; the frozen old engine `mushaf_data/` is
-selectable with `--engine old`). The page renderer is `render/`. The
+The engine is `mushaf_model/` (`mushaf_model.api.Mushaf`; the old engine `mushaf_data/` is retired, tag `old-engine-final`). The page renderer is `render/`. The
 builders that write most of these files are in `pipeline/`. The checks are in `checks/`.
 
 ## Overview
@@ -18,22 +17,22 @@ of the uṣūl files at run time: it reads the `statements/` and `relations/` ge
 
 | File | Holds | Source / built by | Read by | Frozen |
 |---|---|---|---|---|
-| `usul/*.yaml` (37) | One uṣūl rule table per category: wujūh, cases per rāwī, listed words and their places, options | al-Wāfī, al-Īḍāḥ; edited by hand, citing the page; `python3 -m pipeline.anchor --write` places listed words | engine (`usul_tables`, `usul`) | yes |
-| `categories.yaml` | The category list: which old row names belong to which table | hand-maintained (reviewed 2026-11-26) | engine (`usul_tables.where`), `render/pack.py`, `pipeline/tahrir.py` | yes |
+| `usul/*.yaml` (37) | One uṣūl rule table per category: wujūh, cases per rāwī, listed words and their places, options | al-Wāfī, al-Īḍāḥ; edited by hand, citing the page | engine (`usul_tables`, `usul`) | yes |
+| `categories.yaml` | The category list: which old row names belong to which table | hand-maintained (reviewed 2026-11-26) | engine (`usul_tables.where`) | yes |
 | `profiles.yaml` | The reviewed rāwī × category profiles (the older form of the uṣūl) | hand-maintained, reviewed 2026-11-24 | engine reads only its category names; tests and `checks/futuh` read the rows | yes |
 | `place_wujuh.yaml` | Wujūh fixed at one named place | hand-maintained | engine (`Mushaf.places`, `generate`), `checks/futuh` | yes |
 | `constraints.yaml` | Taḥrīr: which wujūh of different categories go together | hand-maintained | engine (`constraints.allowed`) | yes |
-| `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | `python3 -m pipeline.tahrir build` | engine attaches them to results (`tahrir_index`) | yes |
+| `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | built once (`pipeline/tahrir.py`, retired with the old engine) | engine attaches them to results (`tahrir_index`) | yes |
 | `farsh_books/SSS.yaml` | The farsh per sūrah: places, options, readers | al-Wāfī, al-Īḍāḥ farsh chapters; `pipeline.batch` (`farsh_books.combine`) | engine (default farsh source) | no |
 | `farsh_text/SSS.yaml` | The written text of each farsh option, readers grouped by text | `python3 -m pipeline.farsh_text build` | engine (`text_index`) | no |
 | `farsh_edits/SSS.yaml` | Hand corrections to the farsh: a place's text, its statements, or no place | edited by hand (a person or an agent), citing the page; applied last by both builds above | `farsh_books.combine`, `farsh_text` build | no |
-| `farsh/SSS.yaml` (1-7) | **Legacy** farsh table from al-Budūr | `python3 -m pipeline.farsh` | engine only with `farsh="budur"`; two checks; tests | no |
+| `labels.yaml` | Per rule table: its `what` and the Arabic and English label of each of its wujūh, for the options catalogue | hand-maintained | `render/pack.py` (`catalogue`) | no |
 | `counts.yaml` | ʿAdd al-āy: where the seven verse counts differ | *Nafāʾis al-Bayān*, al-Dānī's *al-Bayān*; `python3 -m pipeline.counts build` | engine (ruʾūs al-āy), `render/numbering.py`, `checks/counts.py` | yes |
 | `spine/slots.yaml` | Word slots some ruwāt add to or drop from Ḥafṣ's text | hand-maintained, found by `checks/spine.py` | engine (`spine.projection`) | yes |
 | `readers.yaml` | How al-Budūr names the ruwāt (Arabic name → ids) | hand-maintained | extraction prompt (`pipeline/prompt.md`), one test | no |
 | `corrections/futuh_print_errors.yaml` | Confirmed typesetting errors in al-Futūḥ's print | hand-maintained | `checks/futuh/rows.py` | no |
 | `kfgqpc_explained.yaml` | KFGQPC differences that are not errors | hand-maintained | `checks/api.py`, `checks/usul_debt.py`, `pipeline/usul_freeze.py` | no |
-| `coverage_explained.yaml` | Coverage items that need no row | hand-maintained | `pipeline/coverage.py` | no |
+| `coverage_explained.yaml` | Coverage items that need no row | hand-maintained | nothing (`pipeline/coverage.py` was retired with the old engine) | no |
 | `usul_problems.yaml` | Documented uṣūl problems (the freeze register) | hand-maintained; `python3 -m pipeline.usul_problems` validates | `pipeline.batch`, `pipeline.usul_freeze` | no |
 | `layout/madinah15.json` | Line breaks of the 15-line Madinah muṣḥaf, as slot ranges | DigitalKhatt; `python3 -m render.lines build` | renderer (`render/lines.py`, `page.py`, `pack.py`) | no |
 | `layout/numbering.yaml` | Each rāwī's āyah numbering count and overrides | hand-maintained; `python3 -m render.numbering check` proves it | renderer (`render/numbering.py`) | no |
@@ -59,7 +58,7 @@ of the uṣūl files at run time: it reads the `statements/` and `relations/` ge
   `corrections/futuh_print_errors.yaml`. They decide what a check counts as open and never change a reading.
 - **Reference only**: `readers.yaml` (extraction prompts and one test).
 - **Legacy**: `farsh/` (al-Budūr's farsh, sūrahs 1-7). Only the old engine reads it, with `Mushaf(farsh="budur")`; the
-  default is `"books"` (`mushaf_data/api.py` `FARSH_SOURCES = {"books": "farsh_books", "budur": "farsh"}`). Some
+  default is `"books"` (`farsh_books`). Some
   headers still call `data/farsh` the farsh store (`spine/slots.yaml`); read that as `farsh_books`.
 
 ### Inputs outside `data/` (gitignored)
@@ -110,7 +109,7 @@ rebuild; do not edit it by hand.
 One file per uṣūl category (37), each giving the rule for all twenty ruwāt, from the uṣūl chapters of al-Wāfī (the
 seven) and al-Īḍāḥ (the three). They were built once from the model rows (2026-11-26); since 2026-12-05 they are the
 source and are edited directly, by review, citing the page (a change is a thaw: extraction.md §3). After changing a
-listed entry's words, `python3 -m pipeline.anchor --write` recomputes its places (and rewrites nothing else). The engine reads them through `mushaf_data/usul_tables.py` (`tables()`, `profiles()`, `listed_at()`,
+listed entry's words, its places are written by hand. The old engine read them through `mushaf_data/usul_tables.py` (`tables()`, `profiles()`, `listed_at()`,
 `extras()`); `idgham_kabir.yaml`'s extra blocks are read by `mushaf_data/usul.py`.
 
 Top level:
@@ -146,7 +145,7 @@ row states it; read as Ḥafṣ, ruled 2026-11-26); `as_wasl`, `wasl` (a stop re
 reviewed profile, see `disagreements`); `model_qalun`, `model_yaqub` (read as Qālūn's / Yaʿqūb's; labelled كقالون /
 كيعقوب on the review sheet of 2026-11-26). The engine does not read `via`; it uses it only as a cite when `cite` is empty.
 
-A listed entry (`listed[]`): words the book names one by one, with the slots `pipeline/anchor.py` found for them.
+A listed entry (`listed[]`): words the book names one by one, with the slots found for them (`places`; `pipeline.farsh_books` reads them for the tables it holds).
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
@@ -213,7 +212,7 @@ listed:
 
 The category list of the reading model, hand-maintained from the review of 2026-11-26. It has 38 keys: the 37
 table names of `usul/` and `to_farsh` (rows moved to the farsh, no table and no `kind`). `usul_tables.where()` uses
-`rows` to map the older `profiles.yaml` names onto a table case; `render/pack.py` shows `what` as a source label.
+`rows` to map the older `profiles.yaml` names onto a table case; `render/pack.py` now takes `what` from `labels.yaml`.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -236,7 +235,7 @@ istiadha:
 The reviewed uṣūl profiles: for 35 categories, rows of rāwī → wujūh read from al-Wāfī and al-Īḍāḥ, reviewed on
 2026-11-24. It is the older form of the uṣūl, which `usul/` was checked against when it was built. At read time the
 engine uses only its category names (`usul_tables.where()`). `mushaf_data.profiles.load()` expands the rows to every
-rāwī and raises on a missing or doubled rāwī; `checks/futuh/readings.py` and tests call it.
+rāwī and raises on a missing or doubled rāwī; tests call it.
 
 Top level: `review` (status, reviewer, date, comments), `durrah_rule` (`aṣl`: each Durrah rāwī's aṣl, e.g.
 `ibn_wardan: nafi`; `cite`), `categories` (category → list of rows), `not_read_yet` (list of str). A row:
@@ -259,7 +258,7 @@ plus stray keys (`89`, `116-117`), losing the pages after the first comma; none 
 ## `place_wujuh.yaml`
 
 Wujūh tied to one place, overriding a rāwī's category there (four entries), each confirmed against its page. Read by the engine
-(`Mushaf.places`, `mushaf_data.generate`) and `checks/futuh/readings.py`.
+(`Mushaf.places`).
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
@@ -307,13 +306,13 @@ Taḥrīr as data: allowed tuples of wujūh across categories for a rāwī, each
 
 Taḥrīr statements a model read from the books, kept as candidates for `constraints.yaml`; nothing enforces them.
 `dabba.yaml` has 225 rows from al-Ḍabbāʿ, *Sharḥ Itḥāf al-Bariyyah* (pp. 153-296); `budur.yaml` has 69 rows from
-al-Budūr's places (pp. 15-75). Both are written by `python3 -m pipeline.tahrir build`. The engine's `tahrir_index()`
+al-Budūr's places (pp. 15-75). Both were written by `pipeline/tahrir.py` (retired with the old engine). The engine's `tahrir_index()`
 puts al-Budūr's rows on `Word.tahrir` by slot and shows al-Ḍabbāʿ's in `Mushaf.explain` by category.
 
 A `budur.yaml` row has `place` (slot ids, `[]` for a general statement), `readers`, `khulf`, `reading` (the book's
 words), `condition` (`null` \| `wasl` \| `waqf`), `cite` (`budur <page>`), `quote` (`{page, at, len}`: character
 offsets of the statement in the page text) and `status` (`checked`: from reviewed pages \| `extracted`: one model
-reading). A `dabba.yaml` row (allowed values from `pipeline/tahrir.py` `KINDS`, `CONDITIONS`, `SOURCES`):
+reading). A `dabba.yaml` row (`kind`: combination, restriction, place; `condition`: wasl, waqf, start, junction; `source`: commentary, verse, footnote):
 
 | Key | Type | Meaning | Req. |
 |---|---|---|---|
@@ -455,27 +454,6 @@ spine, a rāwī with no reading, a text the checks refuse) stops `apply` and is 
     ibn_wardan: سُقَايْةَ
 ```
 
-## `farsh/SSS.yaml` (legacy)
-
-The first farsh table, from al-Budūr al-Zāhirah, sūrahs 1-7, last changed 2026-11-28; written by `python3 -m
-pipeline.farsh budur <pages>`. `farsh_books/` replaced it as the default (decided 2026-11-27). Read only by
-`Mushaf(farsh="budur")`, `checks/farsh.py`, `checks/futuh/footnote_pilot.py` and `tests/test_farsh.py`. It has no
-`farsh_text`, so a farsh word read from it has `text: None`.
-
-Fields as in `farsh_books`, except: `scope` (`here` \| `all`) for `where`; `also` (the same word elsewhere in the
-sūrah); `status` (`checked`: pages reviewed by a person \| `extracted`); `class` (`{kind: rule | farsh | unclear, rule, farsh,
-note, recurs_from}`: whether an uṣūl table or a farsh chapter of al-Wāfī / al-Īḍāḥ treats the place,
-`pipeline/farsh_class.py`); `recurs` (`{forms, cite, slots}`: every place of the word, stored at build time). Options
-add `from` (`gold` \| `run` \| `implied`), `condition` (`wasl` \| `waqf`), `aspect` (one part of a word chosen on its
-own) and `second` (ruwāt al-Budūr leaves unstated, added from al-Wāfī / al-Īḍāḥ, per the file header).
-
-```yaml
-- place: ['2:6:5']
-  words: عَلَيۡهِمۡ
-  scope: here
-  status: checked
-```
-
 ## `counts.yaml`
 
 ʿAdd al-āy: the places where the seven verse counts (`madani1`, `madani2`, `makki`, `basri`, `dimashqi`, `himsi`,
@@ -571,7 +549,7 @@ number of pairs listed) and `ruwat` (rāwī → list of slot ids).
 ### `coverage_explained.yaml`
 
 Items of the coverage report (verses of the matn whose commentary produced no kept row) that were read on the page
-and need no row (184 entries). `pipeline/coverage.py` lists them apart and counts only open items. No book text.
+and need no row (184 entries). `pipeline/coverage.py` (retired) listed them apart and counted only open items. No book text.
 
 | Key | Type | Meaning |
 |---|---|---|

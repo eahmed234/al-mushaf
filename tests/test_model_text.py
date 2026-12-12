@@ -38,7 +38,7 @@ class Imports(unittest.TestCase):
             return re.findall(r"^\s*(?:from|import)\s+mushaf_data\b.*$", code, re.M)
         for m in RUNTIME:
             self.assertEqual(imports((ROOT / "mushaf_model" / f"{m}.py").read_text(encoding="utf-8")), [], m)
-        self.assertTrue(imports('def f():\n    """x"""\n    from mushaf_data.usul import _plain\n'))
+        self.assertTrue(imports('def f():\n    """x"""\n    from mushaf_data.spine import words\n'))
 
     def test_tags_name_no_rawi_and_no_place(self):
         """The tags' code (base.py, patterns.py, text.py) names no rāwī and no place: places are data (tags.yaml,
@@ -152,7 +152,7 @@ class WithoutTheOldEngine(unittest.TestCase):
 
     def test_the_finder_refuses(self):
         code = ("import sys; from tests.model_no_old_engine import NoOldEngine; sys.meta_path.insert(0, NoOldEngine()); "
-                "import mushaf_data.usul")
+                "import mushaf_data.spine")
         out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("not importable", out.stderr)

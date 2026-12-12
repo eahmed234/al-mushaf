@@ -164,10 +164,8 @@ def _init(guard: bool = False) -> None:
     global _M
     if guard:
         refuse_old_engine()
-    from render import engine
-    engine.use("model")   # (MUSHAF_ENGINE=old in the environment would read the old engine)
-    _M = engine.Mushaf()
-    assert engine.of(_M) == "model"
+    from mushaf_model.api import Mushaf
+    _M = Mushaf()
 
 
 def _old_engine_loaded() -> list[str]:

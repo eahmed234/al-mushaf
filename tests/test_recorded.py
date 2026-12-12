@@ -247,7 +247,7 @@ class Recorded(unittest.TestCase):
 
     def test_the_check_runs_with_the_old_engine_refused(self):
         """A fresh interpreter: the finder of tests/model_no_old_engine.py refuses mushaf_data, and the check still reads
-        a row and agrees with the record; `checks.api` (which imports mushaf_data.usul) cannot be imported there."""
+        a row and agrees with the record; `checks.api` (which imports mushaf_data.text) cannot be imported there."""
         r = subprocess.run([sys.executable, "tools/recorded.py", "check", "--rawi", "qalun", "--surah", "108", "--jobs", "1"],
                            cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -264,7 +264,7 @@ class Recorded(unittest.TestCase):
         """A worker of the pool is a fresh interpreter: its initializer puts the finder on its own `sys.meta_path` (a
         worker of 2026-12-11's first full run did not, and the check printed 'none' for the parent only)."""
         code = ("import sys\nfrom tools import recorded as R\nR._init(True)\n"
-                "try:\n import mushaf_data.api\nexcept ImportError as e:\n print('refused', e)\n"
+                "try:\n import mushaf_data.spine\nexcept ImportError as e:\n print('refused', e)\n"
                 "print('loaded', R._old_engine_loaded())")
         r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
         self.assertIn("refused", r.stdout, r.stdout + r.stderr)

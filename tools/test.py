@@ -29,8 +29,7 @@ Two things keep one slow module from holding the pool (build/fast_tests.md, 2026
   with `setUpModule` or `load_tests` is not split. Nothing is listed by hand: a new slow module is sharded from
   its second run.
 * Warming. Modules named `test_model_*` all read the whole spine through the new model (`mushaf_model`: every
-  base word, the sign set and the farsh variants), and most look their places up in the old engine's occurrences
-  (a module's own `warm()`: tests/test_model_hamz.py's `warm_places`). The runner builds that once, while the
+  base word, the sign set and the farsh variants; a module's own `warm()` adds what only it reads). The runner builds that once, while the
   first modules already run, and forks the model modules from the result. WARM_MODEL says which modules.
 
 The same file orders the jobs: the slowest first, from last run's times, else HEAVY.
@@ -61,10 +60,9 @@ TIMES = ROOT / "build" / "test_times.json"
 SHARD_OVER = 25.0     # seconds: a module that took this long last time is split into parallel jobs
 # the slowest first, measured 2026-12-08: the order, and the modules to split, until TIMES says better
 HEAVY = ("test_model_hamz", "test_model_rules", "test_model_idgham", "test_model_variants", "test_page",
-         "test_farsh_edits", "test_engine_gaps_susi", "test_mudgham", "test_farsh_rebuild", "test_pack", "test_switches",
-         "test_kfgqpc", "test_pipeline", "test_model_segments", "test_futuh", "test_engine_gaps_iltiqa",
-         "test_futuh_editions", "test_api", "test_engine_gaps_ya", "test_farsh_kfgqpc", "test_futuh_fill",
-         "test_engine_gaps_tanwin", "test_spine", "test_futuh_waqf", "test_footnote_pilot")
+         "test_farsh_edits", "test_engine_gaps_susi", "test_farsh_rebuild", "test_pack", "test_switches",
+         "test_pipeline", "test_model_segments", "test_engine_gaps_iltiqa", "test_api", "test_engine_gaps_ya",
+         "test_farsh_kfgqpc", "test_engine_gaps_tanwin", "test_spine", "test_footnote_pilot")
 WARM_MODEL = "test_model_"   # modules with this prefix are forked after the model's whole-spine caches are built
 
 
@@ -96,8 +94,8 @@ def warm_model(modules: list[str] = ()) -> None:
     """What the test_model_* modules would each build for themselves, built once: the new model's base word of every
     spine slot, the spine's sign set and the farsh variants (`mushaf_model/base.py`, `signs.py`, `variants.py`;
     `lru_cache`d pure functions of the sources, about a minute of CPU), and the data files each rāwī's first reading
-    loads. Then each of `modules` that has a `warm()` function runs it: what its tests all look up first (the old
-    engine's occurrences their places come from: test_model_hamz.warm). Only the modules forked after this get it."""
+    loads. Then each of `modules` that has a `warm()` function runs it: what its tests all look up first.
+    Only the modules forked after this get it."""
     try:
         from mushaf_data.spine import words
         from mushaf_model import base, signs, variants
@@ -105,8 +103,8 @@ def warm_model(modules: list[str] = ()) -> None:
         for slot in words():
             base.base(slot)
         variants.variants()
-        from mushaf_data.api import Mushaf
         from mushaf_data.ruwat import RUWAT
+        from mushaf_model.api import Mushaf
         for rawi in RUWAT:   # the first reading of each rāwī loads his data files (a few seconds of YAML in all)
             Mushaf().prepare(rawi, "1")
     except (ImportError, OSError):
@@ -299,7 +297,7 @@ def _imports(mod: str, path: Path, known: set[str]) -> set[str]:
                 base = ".".join(up + ([base] if base else []))
             names = [base] + [f"{base}.{a.name}" for a in n.names]
         elif isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.split(".")[0] in PACKAGES:
-            # a module named in a string: mock.patch("pipeline.anchor.find"), __import__("pipeline.farsh_text");
+            # a module named in a string: mock.patch("pipeline.farsh_books.anchor"), __import__("pipeline.farsh_text");
             # a docstring that names one counts too (more modules run, never fewer)
             names = re.findall(r"\b(?:" + "|".join(PACKAGES) + r")(?:\.\w+)+", n.value)
         else:

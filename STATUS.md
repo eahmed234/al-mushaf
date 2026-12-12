@@ -19,7 +19,6 @@ been the uṣūl model since 2026-12-10).
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
-| Listed entries | 322 open pairs in 32 entries, all documented in `usul_listed_open_after_thaw` (old engine: the check is pinned to it until stage 5) | 2026-12-10 (stage 4) | `python3 -m checks.usul_listed` |
 | Uṣūl problems | 1 open in `data/usul_problems.yaml` (`usul_listed_open_after_thaw`, the standing list); 53 fixed | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
 | Tests | 1,092 OK (81 modules, none skipped; about 5 min, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean | 2026-12-11 (the badal's wāw and yāʾ) | `python3 tools/test.py` |
@@ -43,7 +42,7 @@ been the uṣūl model since 2026-12-10).
 
 ## Open
 
-- **Book quotes:** about 577 quoted Arabic phrases of 3+ words remain in the public repo (prompts, `pipeline/anchor.py`,
+- **Book quotes:** about 577 quoted Arabic phrases of 3+ words remain in the public repo (prompts,
   `data/usul`, the history files, …); everything already pushed stays in git history.
 - **Uṣūl not read** (third thaw of 2026-12-05; `usul_problems.yaml`): the unplaced آذانهم، آذاننا، البارى، مشكاة، هداى.
 - **Left by the uṣūl pass** (log, "The uṣūl pass"): Abū Jaʿfar's wujūh in عادا الأولى 53:50 (idah 117 does not name
@@ -67,7 +66,7 @@ Readings (details and pages in the log entry named):
    idah 266 fn 3 (يحسبن 8:59, not extracted); 7:142 وواعدنا (box v2 pp261-262). Log: its open-questions section.
 4. **Older items from 1-6** (docs/history.md, 2026-11-28 entries): يطهرن 2:222, ترجع 2:210, خطوات 2:208, 3:195 قاتلوا /
    قتلوا, نغفر 2:58; ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48 يقبل; the spelling of Nāfiʿ's hamz where the book says only
-   "بالهمز"; Yaʿqūb's حصرةً 4:90; the flagged listed entries (`python3 -m pipeline.anchor --flags`).
+   "بالهمز"; Yaʿqūb's حصرةً 4:90; the flagged listed entries of `data/usul`.
 5. **Farsh of 18-114, what the pages do not settle** (data as noted; pages in the log, "Farsh of sūrahs 18-114",
    questions): 19:19:6 لأهب's yāʾ on the rasm (in `OPEN`); 33:4:12 اللائي's tas-hīl spelling; 55:56 / 55:74
    al-Kisāʾī's three ways; 19:41 / 19:51 نبيا for Abū Jaʿfar; 43:85:13 (budur 291 against idah 359); 69:42's dhāl;
@@ -102,11 +101,12 @@ Rendering (by eye; sheets in `build/`):
 2. **Lower-half rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`): stages 0-4 done (the switch
    2026-12-10: render, checks and tools read the model). Stage 5, phase 1a, 2026-12-11: the freeze and its guards, the farsh
    batch import (`pipeline/batch.py`, `gate.py`), `tools/pack_diff.py`, `thaw_diff.py` and `--engine old` removed (tag
-   `old-engine-final` has them). Still held: `tools/model_parity.py`, `facade_parity.py`, `model_tags_oracle.py` (by
-   `tests/test_model_*.py` and two more); `render/engine.py` (by `tools/recorded.py`, `tests/test_pack.py`);
-   `pipeline/anchor.py`, `farsh_class.py` (by `farsh_books`, `checks.mudgham`, `tools/check.py`, `pipeline/farsh.py`).
-   Left: 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: the old engine and `data/usul`,
-   the checks pinned to the old engine ported or retired. Step 1 done 2026-12-11: the model's own output is recorded
+   `old-engine-final` has them). Phase 2, 2026-12-11: nothing outside `mushaf_data/` imports the ten engine modules (`render/engine.py`,
+   `pipeline/anchor.py`, `farsh_class.py`, `farsh.py`, `data/farsh/` and the checks pinned to the old engine are removed;
+   the catalogue's labels are `data/labels.yaml`). Still held: `data/usul` (`pipeline/farsh_books.py` reads four
+   of its tables, `usul_row` and `usul_covers`).
+   Left: 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); stage 5: `git rm` of the old engine's ten
+   modules and the data only they read. Step 1 done 2026-12-11: the model's own output is recorded
    (`python3 tools/recorded.py check [--quick]`, `tests/recorded/model.json`, docs/checks.md; the stop forms mid-text are not in it).
 3. **Leftovers from 1-6:** the two `wanted` groups (4:81:7; 5:32:2, whose nūn the engine now reads, 5:32:1 مِنِ);
    KFGQPC's ikhtilās marks read as the feature; النبيء at six places of 1-6 and the maddah in the writers' النبيء

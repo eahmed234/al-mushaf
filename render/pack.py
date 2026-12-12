@@ -25,7 +25,7 @@ A page pack (one rāwī, one page) is self-contained:
               kind "u": an uṣūl key (Mushaf.prepare's `avail`, in its order: the order `allowed` sees them in; single-
               wajh keys included, since a constraint binds on presence), "f": a farsh khulf (`farsh:{slot}`, its texts as
               Mushaf.choices gives them), "w": the waqf form at the page's stop word (`waqf`, the labels
-              Mushaf.choices gives: mushaf_data.waqf.forms of the default reading; Ḥamzah's ruwāt and Hishām, where >1)
+              Mushaf.choices gives: the model's forms of the default reading; Ḥamzah's ruwāt and Hishām, where >1)
      "tied":  {key: parent}  a finer case read with the category it refines (api.tied): never offered, takes the parent's
      "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
      "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
@@ -495,10 +495,9 @@ def _place(key: str) -> str | None:
 
 # --- the catalogue -------------------------------------------------------------------------------
 
-# The pages the forms of mushaf_data.waqf rest on, per form label (a label "a+b" is a word with two hamzahs: both
-# forms' pages). Copied from that module's comments, which cite the page of each rule (the line of waqf.py after
-# each); data/usul/hamz_waqf.yaml cites the same pages for ibdal_* / tashil_rawm_* ("wafi 114-115") and the mid and
-# prefixed cases ("wafi 116, 118", "wafi 123"). A label not here is published without a cite.
+# The pages the stop forms rest on, per form label (a label "a+b" is a word with two hamzahs: both forms' pages): the
+# pages of mushaf_model/waqf.py's rules (ibdal_* / tashil_rawm_* "wafi 114-115", the mid and prefixed cases "wafi 116, 118",
+# "wafi 123"). A label not here is published without a cite.
 WAQF_CITES = {
     "tahqiq": ["wafi 122-123"],                         # made mid by a prefix: taḥqīq or takhfīf (forms, pp. 122-123)
     "ibdal_madd": ["wafi 114-115"], "ibdal_qasr": ["wafi 114-115"],     # after an alif at the end (_options_)
@@ -516,14 +515,16 @@ WAQF_CITES = {
 }
 # The table the waqf forms are the wujūh of (its `what` and labels), for every waqf rāwī.
 WAQF_TABLE = "hamz_waqf"
-# Labels for wujūh no table of data/usul labels under the same id. Empty while every wajh in scope has one; an entry
+# The categories read from a table's listed entries only (a rule of them names no table), with that table.
+LISTED_ONLY = {"ya_zaida_listed": "ya_zaida", "imala_listed": "imala", "naql_listed": "naql"}
+# Labels for wujūh no table of data/labels.yaml labels under the same id. Empty while every wajh in scope has one; an entry
 # needs its term's source beside it (render.pack labels lists what is missing).
 LABELS: dict[str, dict[str, str]] = {}
 
 
 def label_of(wajh: str, table: str | None, tables: dict) -> tuple[dict | None, str | None]:
     """(the labels of a wajh id, the table they come from): its own table's; else the first other table of
-    data/usul (in name order) that labels the same id; else this module's LABELS; a label "a+b" (a waqf form with
+    data/labels.yaml (in name order) that labels the same id; else this module's LABELS; a label "a+b" (a waqf form with
     two hamzahs) joins its parts'. (None, None) when nothing labels it."""
     def one(w):
         for t in [table] + sorted(x for x in tables if x != table):
@@ -547,13 +548,10 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
     from mushaf_data import yamlio
     from mushaf_model.api import Mushaf
     from mushaf_model.relations import load as relations
-    from mushaf_data import usul_tables
-    from mushaf_data.usul_tables import LISTED_ONLY
     from mushaf_data.paths import DATA
 
     as_base = relations().as_base()   # the relation's (render/validity.py; docs/history-usul-model.md, "Stage 3")
-    cats_yaml = yamlio.safe_load((DATA / "categories.yaml").read_text(encoding="utf-8"))
-    tables = usul_tables.tables()
+    tables = yamlio.safe_load((DATA / "labels.yaml").read_text(encoding="utf-8"))   # per table: what, wujuh
     places = [p for p in (Mushaf().places or []) if p["rawi"] == rawi]
     keys: dict[str, dict] = {}
     tied: dict[str, set] = {}
@@ -594,11 +592,10 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
             row["category"] = cat
             if tbls:
                 t, case, _c = json.loads(tbls[0][0])
-                # "": the API's Rule names no table; a category read from a table's listed entries only names it in
-                # usul_tables.LISTED_ONLY
+                # "": the Rule names no table; a category read from a table's listed entries only names it in LISTED_ONLY
                 t = t or LISTED_ONLY.get(cat) or ""
                 row["table"], row["case"] = t or None, case or None
-                row["what"] = (cats_yaml.get(t) or {}).get("what")
+                row["what"] = (tables.get(t) or {}).get("what")
                 if len(tbls) > 1:
                     row["tables_seen"] = [{"table": json.loads(k)[0], "case": json.loads(k)[1], "pages": v[:5]}
                                           for k, v in tbls]
@@ -612,7 +609,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
             if fixed:
                 row["place_fixed"] = fixed
         if e["kind"] == "waqf":
-            row["table"], row["what"] = WAQF_TABLE, (cats_yaml.get(WAQF_TABLE) or {}).get("what")
+            row["table"], row["what"] = WAQF_TABLE, (tables.get(WAQF_TABLE) or {}).get("what")
             for w in {w for k in seen for w in json.loads(k[0])}:
                 e["cites"][w] = list(dict.fromkeys(c for part in w.split("+") for c in WAQF_CITES.get(part, [])))
         if e["kind"] in ("usul", "waqf"):
@@ -650,11 +647,10 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
             "keys": out, "tied": {k: sorted(v) for k, v in sorted(tied.items())},
             "constraints": cons_part,
             "relations": validity.reading(rawi, out),
-            "sources": {"what": "data/categories.yaml `what` of the key's data/usul table",
-                        "labels": "data/usul/{table}.yaml `wujuh` (ar, en); else the same wajh id in another table of "
-                                  "data/usul (`labels_from`), else render.pack.LABELS",
-                        "waqf": "table data/usul/hamz_waqf.yaml; cites per form: render.pack.WAQF_CITES, the pages "
-                                "mushaf_data/waqf.py's comments give",
+            "sources": {"what": "data/labels.yaml `what` of the key's table",
+                        "labels": "data/labels.yaml {table}.wujuh (ar, en); else the same wajh id in another table of "
+                                  "data/labels.yaml (`labels_from`), else render.pack.LABELS",
+                        "waqf": "table hamz_waqf of data/labels.yaml; cites per form: render.pack.WAQF_CITES",
                         "cites": "Mushaf.prepare avail (uṣūl), data/farsh_text `from` (farsh)",
                         "place_fixed": "data/place_wujuh.yaml (Mushaf.places)"}}
 

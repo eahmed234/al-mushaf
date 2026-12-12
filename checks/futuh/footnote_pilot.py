@@ -5,14 +5,13 @@
 
 Footnote side: checks.futuh.footnotes only, as it parses them: the "(W) قرأها X …، والباقون …" items
 and the row labels that state a reading ("بقراءة (W)"). The rows are used there only to find the head
-word's place in its piece; nobody is filled (checks.futuh.fill and farsh_futuh are not used). A rāwī
+word's place in its piece; nobody is filled (the filler is not used). A rāwī
 in "والباقون", or left out where only the readers who differ are named (the muṣḥaf's word, `implied`),
 is stated by the footnote. A rāwī the footnote leaves `maybe` (صحاب / صحبة: the Durrah three) is
 reported as `maybe`, never as agreement.
 
 Book side: data/farsh_text (each rāwī's farsh text at the place, from al-Wāfī / al-Īḍāḥ, what the
-engine reads); for a pair that differs, the pages it cites, and whether al-Budūr's table
-(data/farsh) puts him with the footnote's group or apart from it.
+engine reads); for a pair that differs, the pages it cites.
 
 Comparison (`same`): the vowel-aware key of checks.kfgqpc (letters, shaddas, ḥarakāt; madd, imālah
 and tas-hīl marks set aside), else checks.futuh.farsh_text.strict_same (uṣūl folded, a shadda kept),
@@ -146,29 +145,14 @@ def book_texts(surahs) -> dict[str, dict]:
     return out
 
 
-def budur(surahs) -> dict[str, list[dict]]:
-    """slot → al-Budūr's options (data/farsh): [{readers, cite}] (aspects kept apart)."""
-    out = defaultdict(list)
-    for su in surahs:
-        f = DATA / "farsh" / f"{su:03d}.yaml"
-        if not f.exists():
-            continue
-        for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
-            for s in e["place"]:
-                out[s].append({"options": [{"readers": set(o["readers"]), "cite": o.get("cite")} for o in e["options"]],
-                               "aspect": e.get("aspect")})
-    return out
-
-
 def other_book_slots(surahs) -> set[str]:
-    """Slots data/farsh or data/farsh_books state, with or without text."""
+    """Slots data/farsh_books states, with or without text."""
     s = set()
-    for d in ("farsh", "farsh_books"):
-        for su in surahs:
-            f = DATA / d / f"{su:03d}.yaml"
-            if f.exists():
-                for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
-                    s |= set(e["place"])
+    for su in surahs:
+        f = DATA / "farsh_books" / f"{su:03d}.yaml"
+        if f.exists():
+            for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
+                s |= set(e["place"])
     return s
 
 
@@ -395,7 +379,6 @@ def options_apart(entries: list[list[set]], r: str, others: set) -> bool:
 def run(surahs, books: dict | None = None) -> dict:
     """The pilot over the sūrahs; `books` (slot → book_texts entry) stands in for data/farsh_text."""
     books = book_texts(surahs) if books is None else books
-    bud = budur(surahs)
     bopts = book_options(surahs)
     other = other_book_slots(surahs)
     cl, problems, skipped = claims(surahs)
@@ -417,7 +400,7 @@ def run(surahs, books: dict | None = None) -> dict:
             kind, fw, c = min(js, key=lambda x: RANK[x[0]])
             pairs.append({"slot": slot, "rawi": r, "kind": kind, "footnote": fw, "books": b["texts"].get(r, []),
                           "ref": _ref(c["cite"]), "source": c["source"], "cites": b["cites"].get(r, []),
-                          "budur": budur_side(bud.get(slot, []), r, c), "problem_item": c["problem"],
+                          "problem_item": c["problem"],
                           "hafs": b["hafs"]})
     fn_only = sorted(set(cl) - set(books), key=lambda s: list(map(int, s.split(":"))))
     bk_only = sorted(set(books) - set(cl), key=lambda s: list(map(int, s.split(":"))))
@@ -426,32 +409,13 @@ def run(surahs, books: dict | None = None) -> dict:
             "skipped": skipped, "claims": cl, "hafs": {s: hafs.get(s) for s in fn_only + bk_only}}
 
 
-def budur_side(entries: list[dict], r: str, c: dict) -> str:
-    """Whether al-Budūr's table puts the rāwī with the other members of his footnote group: 'with
-    footnote', 'apart', or '' (no entry, or not in it)."""
-    mates = set()
-    for g in c["groups"]:
-        if r in g["readers"]:
-            mates |= g["readers"] - {r}
-    if not mates:
-        return ""
-    for e in entries:
-        mine = [o for o in e["options"] if r in o["readers"]]
-        if not mine:
-            continue
-        cite = mine[0]["cite"] or ""
-        together = sum(1 for m in mates if any(m in o["readers"] for o in mine))
-        return f"{'with footnote' if together * 2 > len(mates) else 'apart'} ({cite})"
-    return ""
-
-
 # --- report ------------------------------------------------------------------------------------
 
 def report(res: dict, surahs) -> str:
     c = Counter(p["kind"] for p in res["pairs"])
     L = [f"# al-Futūḥ's footnotes against the books' farsh, sūrahs {', '.join(map(str, surahs))}", "",
          "`python3 -m checks.futuh.footnote_pilot`. Footnote side: checks.futuh.footnotes (no rows filled, no engine);",
-         "book side: data/farsh_text, with al-Budūr's table (data/farsh) beside each difference. Words are the single",
+         "book side: data/farsh_text. Words are the single",
          "word at issue; refs are al-Futūḥ's volume, PDF page and footnote or row; book refs are pages.", "",
          "| | count |", "|---|---|",
          f"| places both state | {len(res['both'])} |",
@@ -470,10 +434,10 @@ def report(res: dict, surahs) -> str:
          ""]
     for kind in ("differ", "partial", "text_same", "aspect", "maybe", "unstated"):
         ps = [p for p in res["pairs"] if p["kind"] == kind]
-        L += [f"## {kind} ({len(ps)})", "", "| place | rāwī | footnote | books | al-Futūḥ | book pages | al-Budūr | |", "|---|---|---|---|---|---|---|---|"]
+        L += [f"## {kind} ({len(ps)})", "", "| place | rāwī | footnote | books | al-Futūḥ | book pages | |", "|---|---|---|---|---|---|---|"]
         for p in ps:
             L.append(f"| {p['slot']} | {p['rawi']} | {' / '.join(p['footnote'])} | {' / '.join(p['books'])} | {p['ref']} ({p['source']}) "
-                     f"| {', '.join(p['cites'])} | {p['budur']} | {'problem item' if p['problem_item'] else ''} |")
+                     f"| {', '.join(p['cites'])} | {'problem item' if p['problem_item'] else ''} |")
         L.append("")
     L += ["## Places only the footnotes state", ""]
     for s in res["footnote_only"]:

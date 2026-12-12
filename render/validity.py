@@ -1,7 +1,6 @@
 """Validity in a pack built from the model (docs/history-usul-model.md, "Stage 3"): the page's `as_base` and constraint rows, the
 catalogue's constraint part and its `relations` field, and the validity vectors, all from the relation layer
-(data/relations/, mushaf_model/relations.py). The old engine's build does not come here: render/pack.py keeps reading
-mushaf_data.constraints for it, unchanged.
+(data/relations/, mushaf_model/relations.py).
 
     page_rows(m, rawi, keys, ref, stop)       # (as_base, constraints) of a page, as PageReader writes them
     catalogue_constraints(rawi, binds)        # the catalogue's `constraints` part
@@ -13,8 +12,7 @@ it names is there (a key also counts as its `as_base` category where the page ha
 a position on the stop form (khallad_sakt_al_waqf: the takhfīf of the hamzah after lām al-taʿrīf) is written on the
 page's own keys and `waqf`: one tuple per combination of its keys' wujūh and stop label that the row allows with that
 label's derivations (the facade's `choices_of(...).forms`), where some label's derivations have the hamzah it names.
-These are the rows render.pack wrote from mushaf_data.constraints before; tests/test_pack_relations.py compares the two
-row for row.
+These are the rows render.pack wrote from the old engine's constraints before; tests/test_pack_relations.py holds them.
 
 **The whole reading** (decided 2026-12-08, §10.1). The catalogue's `relations` lists the rāwī's enforced
 implications over choice keys, for the client to judge the whole choice with (`scope: reading`): every key the catalogue

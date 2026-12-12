@@ -9,10 +9,10 @@ model reader (pipeline/prompt_budur.md) judges each place, the verdicts are sort
     python3 -m checks.budur_lookup --surah 7 8 9 --packet         # the reader's packet (pipeline/work/budur/7-8-9.md)
     python3 -m checks.budur_lookup --surah 7 8 9 --sort           # its verdicts (pipeline/out/budur_verdicts/7-8-9.json), sorted
 
-For each place: the rubʿ of the Ḥafṣ text it is in, and al-Budūr's pages for that rubʿ (checks.mudgham ties each of the
+For each place: the rubʿ of the Ḥafṣ text it is in, and al-Budūr's pages for that rubʿ (checks.budur_lists ties each of the
 book's per-rubʿ "المدغم" lists to a rubʿ of the spine; a rubʿ's farsh notes are the pages before its list, back to the
 previous list), then every sentence on those pages (split at "." and line ends) with a word that is the place's Ḥafṣ word
-(checks.mudgham._same: the skeleton, a prefix allowed, the alif key for short words) heading a statement of who reads it:
+(checks.budur_lists._same: the skeleton, a prefix allowed, the alif key for short words) heading a statement of who reads it:
 the word stands before "قرأ" (or "الباقون", a reading's verb) and within a few words of it; a word of one or two letters
 (هو، هي) also needs a neighbour of the place in the sentence. Sentences that also have the neighbours rank first. A word al-Budūr states
 once for all its places ("حيث وقع", رءوف at 2:143) is searched in the earlier pages when the rubʿ's own pages have none.
@@ -33,7 +33,7 @@ from mushaf_data.paths import BUILD
 from mushaf_data.spine import words
 from tools import book
 
-from .mudgham import WORD, _same, align, lists, rubs
+from .budur_lists import WORD, _same, align, lists, rubs
 
 STATEMENT = re.compile("قرأ|قرا |الباقون|الباقين|وافق|بالياء|بالتاء|بالنون|بفتح|بضم|بكسر|بإسكان|باسكان|بالتشديد|بتشديد|بالتخفيف|"
                        "بتخفيف|بالمد|بالقصر|بالهمز|بالجمع|بالإفراد|بالافراد|بحذف|بإثبات|باثبات|بالرفع|بالنصب|بالخفض|بالجر")

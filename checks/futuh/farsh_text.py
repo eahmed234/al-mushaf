@@ -56,14 +56,11 @@ def _unread():
     return lambda label: ":" in label and bool(parse_head(lex, head_of(label))["unread"])
 
 
-def printed(surah: int, filled: tuple[dict, dict] | None = None, rows=None) -> tuple[dict, dict]:
+def printed(surah: int, rows=None) -> tuple[dict, dict]:
     """Two maps from (slot, rāwī). The first: {(form, last)}, every form al-Futūḥ surely gives him at the word
     (elided rows rebuilt); `last` when it is the row's last quoted word (where the row may stop, so its last
     vowel isn't compared). The second: {row id: {(form, last)}} for the rows that only may name him, left out
-    where a row that may hold anyone quotes the word.
-
-    `filled`: (row id → ruwāt surely in it, row id → ruwāt who may be) from checks.futuh.fill; the
-    rows' own labels are then not read for who (rows it doesn't cover keep them)."""
+    where a row that may hold anyone quotes the word."""
     from .rows import load_rows, rebuild
 
     out = defaultdict(set)
@@ -87,14 +84,6 @@ def printed(surah: int, filled: tuple[dict, dict] | None = None, rows=None) -> t
         others = set().union(*(may_by_row[x.id] for x in box[r.segment] if x is not r)) if jamii else set()
         readers = r.ruwat or (sorted(set(r.ruwat_max) - set(r.parse.get("excluded_maybe", [])) - others) if jamii else r.ruwat_min)
         q = [w for w in (r.full or r.quoted) if w.id]
-        if filled and r.id in filled[0]:
-            for i, w in enumerate(q):
-                for t in w.alts or [w.t]:
-                    for x in filled[0][r.id]:
-                        out[(w.id, x)].add((t, i == len(q) - 1))
-                    for x in filled[1].get(r.id, ()):
-                        maybe[(w.id, x)][r.id].add((t, i == len(q) - 1))
-            continue
         anyone = not (r.ruwat or r.ruwat_min or r.ruwat_max) or unread(r.label) or "unparsed" in r.parse
         for i, w in enumerate(q):
             for t in w.alts or [w.t]:
@@ -155,9 +144,8 @@ def judge(texts: list[str], forms: set[tuple[str, bool]], maybe: dict | None = N
     return "agree" if len(seen) == len(texts) else "khulf_unseen"
 
 
-def check(surahs=(1, 2, 3), entries: dict | None = None, filled: dict | None = None, rows: dict | None = None) -> list[dict]:
-    """One result per (slot, rāwī) with written text: slot, rawi, kind, texts, forms. `filled`:
-    sūrah → (members, maybe) from checks.futuh.fill; `rows`: sūrah → its rebuilt rows."""
+def check(surahs=(1, 2, 3), entries: dict | None = None, rows: dict | None = None) -> list[dict]:
+    """One result per (slot, rāwī) with written text: slot, rawi, kind, texts, forms. `rows`: sūrah → its rebuilt rows."""
     if entries is None:
         from pipeline.farsh_text import entries as load
         entries = load()
@@ -166,7 +154,7 @@ def check(surahs=(1, 2, 3), entries: dict | None = None, filled: dict | None = N
         e = entries.get(su) or {}
         if not e:
             continue
-        pr, mb = printed(su, (filled or {}).get(su), (rows or {}).get(su))
+        pr, mb = printed(su, (rows or {}).get(su))
         for slot, ent in e.items():
             for rawi in RUWAT:
                 texts = [g["text"] for g in ent["groups"] if rawi in g["readers"] and g.get("text")]

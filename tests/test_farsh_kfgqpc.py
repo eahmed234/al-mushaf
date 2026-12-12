@@ -1,5 +1,5 @@
-"""The farsh table against KFGQPC where KFGQPC can show it (split from test_farsh, build/fast_tests.md). Numbers are
-al-Baqarah's at milestone 2; a drop is a regression."""
+"""The farsh table (data/farsh_books) against KFGQPC where KFGQPC can show it. Numbers are al-Baqarah's as the books'
+table has them; a drop is a regression."""
 import unittest
 from unittest import mock
 
@@ -9,11 +9,13 @@ from . import needs
 @needs.sources
 class AgainstKFGQPC(unittest.TestCase):
     def test_al_baqarah(self):
-        """Every disagreement read: none left unexplained (checks.farsh.KNOWN), 2026-11-27."""
+        """No place the table has that KFGQPC does not show differing; the places KFGQPC shows and the table leaves to the uṣūl
+        (19 pairs, 6 words) are counted, not read."""
         from checks import farsh
         r = farsh.check(2)
-        self.assertGreaterEqual(len(r["both"]), 418)
-        self.assertEqual((r["kfgqpc_only"], r["table_only"]), ([], []))
+        self.assertGreaterEqual(len(r["both"]), 397)
+        self.assertEqual(r["table_only"], [])
+        self.assertEqual(len({w for w, _ in r["kfgqpc_only"]}), 6)
 
     def test_al_fatiha(self):
         from checks import farsh

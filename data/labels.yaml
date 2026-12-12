@@ -1,0 +1,725 @@
+# Names for the options catalogue (render/pack.py `catalogue`): per rule table, `what` (one line saying what it governs)
+# and `wujuh` (the label of each wajh id, Arabic `ar` and English `en`). A key's labels come from its own table; a wajh id
+# its table does not label is taken from the first other table here (in name order) that does (`labels_from`). Edit by hand.
+badal:
+  what: 'madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: tul
+    ar: المد (ست حركات)
+    en: ṭūl, 3 alifs (6 ḥarakāt)
+basmalah:
+  what: the basmalah between surahs and at a surah's start; al-Anfāl/Barāʾah; the start of a juzʾ (one wording for all twenty)
+  wujuh:
+  - id: basmala
+    ar: البسملة
+    en: basmalah between the two
+  - id: sakt
+    ar: السكت بلا بسملة
+    en: sakt without basmalah
+  - id: wasl
+    ar: الوصل بلا بسملة
+    en: waṣl without basmalah
+  - id: waqf
+    ar: الوقف على آخر السورة
+    en: waqf at the end of the surah
+  - id: no_basmala
+    ar: ترك البسملة
+    en: no basmalah
+ha_mim_jam:
+  what: 'the hāʾ and mīm of the plural pronoun: the hāʾ''s vowel after yāʾ (عليهم، إليهم، لديهم…) and both before a sākin (عليهمُ القتال، قلوبهمِ
+    العجل; itbāʿ)'
+  wujuh:
+  - id: kasr_ha
+    ar: كسر الهاء
+    en: kasr of the hāʾ
+  - id: damm_ha
+    ar: ضم الهاء
+    en: ḍamm of the hāʾ
+  - id: damm_mim
+    ar: ضم الميم من غير صلة
+    en: ḍamm of the mīm without ṣilah
+  - id: kasr_mim
+    ar: كسر الميم
+    en: kasr of the mīm
+  - id: itbaa
+    ar: إتباع حركة الهاء
+    en: the mīm follows the vowel of the hāʾ (itbāʿ)
+  - id: sukun_mim
+    ar: إسكان الميم
+    en: sukūn of the mīm (waqf)
+hadhf_damm:
+  what: dropping the hamzah of مستهزءون and the like
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزة
+    en: the hamzah pronounced (ithbāt)
+  - id: hadhf
+    ar: حذف الهمزة
+    en: the hamzah dropped
+hamz_mufrad:
+  what: the single moving hamzah's listed words (مؤجلا، لئلا، النبيء، اللائي…)
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزة
+    en: the hamzah pronounced
+  - id: ibdal_waw
+    ar: إبدال الهمزة واوا
+    en: the hamzah turned into a pure wāw
+  - id: ibdal_ya
+    ar: إبدال الهمزة ياء محضة
+    en: the hamzah turned into a pure yāʾ
+  - id: ibdal_ya_maftuha
+    ar: إبدال الهمزة ياء مفتوحة
+    en: the hamzah turned into a yāʾ with fatḥah
+  - id: ibdal
+    ar: الإبدال
+    en: ibdāl (the book does not name the letter)
+  - id: ibdal_waw_idgham
+    ar: إبدال الهمزة واوا مفتوحة وإدغام الواو قبلها فيها
+    en: the hamzah turned into wāw and the preceding wāw merged into it
+  - id: ibdal_ya_idgham
+    ar: إبدال الهمزة ياء وإدغام الياء قبلها فيها
+    en: the hamzah turned into yāʾ and the preceding yāʾ merged into it
+  - id: hadhf_tashdid_zay
+    ar: حذف الهمزة مع تشديد الزاي
+    en: the hamzah dropped with the zāy doubled
+  - id: tashil
+    ar: تسهيل الهمزة
+    en: the hamzah eased
+  - id: tashil_thaniya
+    ar: تسهيل الهمزة الثانية
+    en: the second hamzah of the word eased
+  - id: ibdal_waw_sakina
+    ar: إبدال الهمزة واوا ساكنة
+    en: the hamzah turned into a sākin wāw
+  - id: hamz_sakina_for_waw
+    ar: همزة ساكنة مكان الواو
+    en: a sākin hamzah in place of the wāw
+  - id: tashil_madd
+    ar: تسهيل بين بين مع المد
+    en: tashīl between with madd
+  - id: tashil_qasr
+    ar: تسهيل بين بين مع القصر
+    en: tashīl between with qaṣr
+  - id: ibdal_ya_sakina
+    ar: إبدال ياء ساكنة مع المد المشبع
+    en: turned into a sākin yāʾ with full madd
+  - id: hadhf
+    ar: حذف الهمزة
+    en: the hamzah dropped
+  - id: ibdal_alif
+    ar: إبدال الهمزة ألفا
+    en: the hamzah turned into an alif
+  - id: tashil_hadhf_ya
+    ar: تسهيل الهمزة بين بين مع حذف الياء بعدها
+    en: the hamzah eased, the yāʾ after it dropped (اللائي)
+  - id: tahqiq_hadhf_ya
+    ar: تحقيق الهمزة مع حذف الياء بعدها
+    en: the hamzah kept, the yāʾ after it dropped (اللائي)
+hamz_waqf:
+  what: 'Ḥamzah''s and Hishām''s stop on the hamzah: sākin, final, middle, after a prefix, two hamzahs; rawm/ishmām; following the rasm'
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزة
+    en: the hamzah pronounced as in wasl
+  - id: tashil
+    ar: تسهيل بين بين
+    en: tashīl between (also takhfīf in the middle-hamzah case)
+  - id: hadhf
+    ar: حذف الهمزة
+    en: the hamzah dropped
+  - id: ibdal_ya
+    ar: إبدال الهمزة ياء
+    en: the hamzah turned into yāʾ
+  - id: ibdal_waw
+    ar: إبدال الهمزة واوا
+    en: the hamzah turned into wāw
+  - id: ibdal
+    ar: إبدال الهمزة حرف مد
+    en: the hamzah turned into a madd letter matching the vowel before it
+  - id: ibdal_madd
+    ar: إبدال ألفا مع المد
+    en: ibdāl into a madd letter with madd (long)
+  - id: ibdal_tawassut
+    ar: إبدال ألفا مع التوسط
+    en: ibdāl into a madd letter with tawassuṭ
+  - id: ibdal_qasr
+    ar: إبدال ألفا مع القصر
+    en: ibdāl into a madd letter with qaṣr
+  - id: tashil_rawm_madd
+    ar: تسهيل بالروم مع المد
+    en: tashīl with rawm and madd
+  - id: tashil_rawm_tawassut
+    ar: تسهيل بالروم مع التوسط
+    en: tashīl with rawm and tawassuṭ
+  - id: tashil_rawm_qasr
+    ar: تسهيل بالروم مع القصر
+    en: tashīl with rawm and qaṣr
+  - id: tahqiq_idkhal
+    ar: تحقيق مع إدخال ألف
+    en: taḥqīq with an alif inserted between the two hamzahs
+  - id: tashil_idkhal
+    ar: تسهيل مع إدخال ألف
+    en: tashīl with an alif inserted between the two hamzahs
+  - id: naql_hadhf
+    ar: نقل حركة الهمز إلى الساكن قبله وحذفه
+    en: the hamzah's vowel moved onto the sākin before it and the hamzah dropped
+  - id: ibdal_idgham
+    ar: إبدال من جنس ما قبله وإدغامه
+    en: ibdāl into the kind of the letter before it and merging into it
+  - id: izhar
+    ar: إظهار الحرف المبدل
+    en: the letter substituted for the hamzah kept apart
+  - id: idgham
+    ar: إدغام الحرف المبدل فيما بعده
+    en: the substituted letter merged into the one after it
+  - id: qalb_waw_idgham
+    ar: قلب الواو ياء وإدغامها
+    en: the substituted wāw turned into yāʾ and merged
+  - id: kasr_ha
+    ar: كسر الهاء
+    en: kasrah on the hāʾ (أنبئهم)
+  - id: damm_ha
+    ar: ضم الهاء
+    en: ḍammah on the hāʾ
+  - id: tashil_madd
+    ar: تسهيل الهمزة مع المد
+    en: the hamzah eased, with madd
+  - id: tashil_qasr
+    ar: تسهيل الهمزة مع القصر
+    en: the hamzah eased, with qaṣr
+hamzatayn:
+  what: two hamzahs in one word, with hamzat al-waṣl, istifhām/ikhbār (listed words)
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزة الثانية
+    en: the second hamzah fully pronounced, no alif between
+  - id: tashil
+    ar: تسهيل الثانية بين بين
+    en: the second hamzah eased between, no alif between
+  - id: tashil_idkhal
+    ar: تسهيل الثانية مع إدخال ألف
+    en: the second hamzah eased, with an alif inserted between the two
+  - id: tahqiq_idkhal
+    ar: تحقيق الثانية مع إدخال ألف
+    en: the second hamzah pronounced, with an alif inserted between
+  - id: ibdal
+    ar: إبدال الثانية ألفا
+    en: the second hamzah turned into an alif
+  - id: single_hamza
+    ar: همزة واحدة
+    en: one hamzah only (the khabar reading, no istifhām hamzah)
+  - id: isqat_ula
+    ar: إسقاط الأولى وتحقيق الثانية
+    en: the first hamzah dropped, the second pronounced
+  - id: ibdal_ula_waw
+    ar: إبدال الأولى واوا وتسهيل الثانية
+    en: the first hamzah turned into wāw, the second eased
+  - id: wasl_ibdal_alif
+    ar: إبدال همزة الوصل ألفا مع المد المشبع
+    en: the hamzat al-waṣl turned into an alif with full madd
+  - id: wasl_tashil
+    ar: تسهيل همزة الوصل بين بين
+    en: the hamzat al-waṣl eased between
+  - id: tashil_alif
+    ar: التسهيل مع إثبات الألف
+    en: tashīl with the alif kept (هأنتم)
+  - id: ikhbar_istifham
+    ar: الإخبار في الأول والاستفهام في الثاني
+    en: khabar in the first of the repeated pair, istifhām in the second
+  - id: istifham_ikhbar
+    ar: الاستفهام في الأول والإخبار في الثاني
+    en: istifhām in the first, khabar in the second
+  - id: istifham_istifham
+    ar: الاستفهام في الأول والثاني معا
+    en: istifhām in both
+  - id: wasl_ibdal_qasr
+    ar: إبدال همزة الوصل ألفا مع القصر (بعد النقل)
+    en: the hamzat al-waṣl turned into an alif, with qaṣr (after the naql moves the lām)
+hamzatayn_kalimatayn_mukhtalif:
+  what: two hamzahs across words, different vowels
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزتين
+    en: both hamzahs fully pronounced
+  - id: tashil_ya
+    ar: تسهيل الثانية بين الهمزة والياء
+    en: the second hamzah eased between hamzah and yāʾ
+  - id: tashil_waw
+    ar: تسهيل الثانية بين الهمزة والواو
+    en: the second hamzah eased between hamzah and wāw
+  - id: ibdal_waw
+    ar: إبدال الثانية واوا محضة
+    en: the second hamzah turned into a pure wāw
+  - id: ibdal_ya
+    ar: إبدال الثانية ياء محضة
+    en: the second hamzah turned into a pure yāʾ
+hamzatayn_kalimatayn_muttafiq:
+  what: two hamzahs across words, same vowel
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزتين
+    en: both hamzahs fully pronounced
+  - id: isqat_ula
+    ar: إسقاط الهمزة الأولى
+    en: the first hamzah dropped
+  - id: tashil_ula
+    ar: تسهيل الأولى بين بين
+    en: the first hamzah eased between
+  - id: ibdal_ula_waw_idgham
+    ar: إبدال الأولى واوا وإدغام الواو قبلها فيها
+    en: the first hamzah turned into wāw and the preceding wāw merged into it
+  - id: tashil_thaniya
+    ar: تسهيل الثانية بين بين
+    en: the second hamzah eased between
+  - id: ibdal_thaniya
+    ar: إبدال الثانية حرف مد مجانسا لحركة الأولى
+    en: the second hamzah turned into a madd letter matching the vowel of the first
+  - id: ibdal_thaniya_ya
+    ar: إبدال الثانية ياء مكسورة
+    en: the second hamzah turned into a kasrah yāʾ
+  - id: ibdal_thaniya_ishba
+    ar: إبدال الثانية ألفا مع إثبات الألفين والإشباع
+    en: 'the second hamzah turned into an alif, both alifs kept, with ishbāʿ (an alif after it: جاء آل)'
+ibdal_sakin:
+  what: ibdāl of the sākin hamzah, and its listed exceptions
+  wujuh:
+  - id: tahqiq
+    ar: تحقيق الهمزة الساكنة
+    en: the sākin hamzah pronounced
+  - id: ibdal
+    ar: إبدال الهمزة الساكنة حرف مد
+    en: the sākin hamzah turned into a madd letter matching the vowel before it
+idgham_ghunna:
+  what: idghām of nūn/tanwīn into و ي with or without ghunnah
+  wujuh:
+  - id: ghunna
+    ar: إدغام مع الغنة
+    en: idghām with ghunnah
+  - id: bila_ghunna
+    ar: إدغام بلا غنة
+    en: idghām without ghunnah
+idgham_kabir:
+  what: 'idghām kabīr (al-Sūsī, Yaʿqūb''s places): what merges, rawm/ishmām, the madd before it'
+  wujuh:
+  - id: izhar
+    ar: الإظهار
+    en: iẓhār
+  - id: idgham
+    ar: الإدغام الكبير
+    en: idghām kabīr
+  - id: ikhfa_rawm
+    ar: الإخفاء (الروم) بعد ساكن صحيح
+    en: ikhfāʾ (rawm) after a sākin ṣaḥīḥ
+  - id: rawm
+    ar: الروم
+    en: rawm of the mudgham's vowel
+  - id: ishmam
+    ar: الإشمام
+    en: ishmām of the mudgham's damma
+  - id: ikhfa_mim
+    ar: إسكان الميم وإخفاؤها
+    en: mīm made sākin and ikhfāʾ before bāʾ
+  - id: qasr
+    ar: القصر
+    en: qaṣr
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ
+  - id: ishba
+    ar: المد
+    en: madd (ṭūl)
+  - id: idgham_ishmam
+    ar: الإدغام مع الإشمام
+    en: idghām with ishmām
+  - id: ikhtilas
+    ar: الإخفاء (الاختلاس)
+    en: ikhfāʾ of the vowel (ikhtilās)
+idgham_saghir:
+  what: 'idghām ṣaghīr: إذ، قد، tāʾ al-taʾnīth، هل وبل، close letters, mithlayn'
+  wujuh:
+  - id: izhar
+    ar: إظهار
+    en: izhār (clear pronunciation)
+  - id: idgham
+    ar: إدغام
+    en: idghām (assimilation)
+  - id: raf
+    ar: رفع (فلا إدغام ولا إظهار)
+    en: read raised (marfūʿ), so no idghām/izhār of the jazm form
+iltiqa_sakinayn:
+  what: 'iltiqāʾ al-sākinayn: the ḍamm or kasr of a word''s final sākin (a letter or a tanwīn) before a hamzat waṣl that opens with ḍamm (فمن
+    اضطر، قل ادعوا، أو انقص)'
+  wujuh:
+  - id: damm
+    ar: ضم أول الساكنين
+    en: ḍamm of the first sākin
+  - id: kasr
+    ar: كسر أول الساكنين
+    en: kasr of the first sākin
+imala:
+  what: 'imālah and taqlīl, one rule table: the existing imala_* parts and the named words'
+  wujuh:
+  - id: fath
+    ar: فتح
+    en: fatḥ
+  - id: taqlil
+    ar: تقليل
+    en: taqlīl
+  - id: imala
+    ar: إمالة
+    en: imālah
+  - id: imala_both
+    ar: إمالة الراء والهمزة
+    en: imālah of the rāʾ and the hamzah
+  - id: imala_hamza
+    ar: إمالة الهمزة
+    en: imālah of the hamzah only
+  - id: imala_rah
+    ar: إمالة الراء
+    en: imālah of the rāʾ only
+  - id: taqlil_both
+    ar: تقليل الراء والهمزة
+    en: taqlīl of the rāʾ and the hamzah
+imala_ha_tanith:
+  what: al-Kisāʾī's imālah of hāʾ al-taʾnīth at a stop
+  wujuh:
+  - id: fath
+    ar: لا يميلها (فتح)
+    en: no imālah (fatḥ)
+  - id: imala
+    ar: إمالة
+    en: imālah
+istiadha:
+  what: 'the istiʿādhah: its wording, aloud or silent'
+  wujuh:
+  - id: audhu_billah
+    ar: أعوذ بالله من الشيطان الرجيم
+    en: the wording أعوذ بالله من الشيطان الرجيم
+  - id: jahr
+    ar: الجهر بالتعوذ
+    en: istiʿādhah aloud
+  - id: ikhfa
+    ar: إخفاء التعوذ
+    en: istiʿādhah silent
+lin_hamz:
+  what: 'līn before a hamzah (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: tul
+    ar: الطول
+    en: ṭūl, 3 alifs (6 ḥarakāt)
+madd_arid:
+  what: 'madd ʿāriḍ at a stop (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif (2 ḥarakāt)
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: ishba
+    ar: المد المشبع / الطول
+    en: ṭūl / ishbāʿ, 3 alifs (6 ḥarakāt)
+madd_hamz_mughayyar:
+  what: the madd before a changed hamzah
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif (2 ḥarakāt)
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: ishba
+    ar: المد المشبع / الطول
+    en: ṭūl / ishbāʿ, 3 alifs (6 ḥarakāt)
+madd_lazim:
+  what: madd lāzim and the openings' letters
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif (2 ḥarakāt)
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: ishba
+    ar: المد المشبع
+    en: ishbāʿ / ṭūl, 3 alifs (6 ḥarakāt)
+munfasil:
+  what: 'madd munfaṣil (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
+  wujuh:
+  - id: qasr
+    ar: القصر
+    en: qaṣr, 1 alif (2 ḥarakāt)
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: ishba
+    ar: المد المشبع / الطول
+    en: ṭūl / ishbāʿ, 3 alifs (6 ḥarakāt)
+muttasil:
+  what: 'madd muttaṣil (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)'
+  wujuh:
+  - id: tawassut
+    ar: التوسط
+    en: tawassuṭ, 2 alifs (4 ḥarakāt)
+  - id: ishba
+    ar: الطول / المد المشبع
+    en: ṭūl, 3 alifs (6 ḥarakāt)
+naql:
+  what: naql of a hamzah's vowel to the sākin before it (mafṣūl ʿām and khāṣ), beginning after naql
+  wujuh:
+  - id: none
+    ar: ترك النقل (التحقيق)
+    en: no naql, the hamzah kept
+  - id: naql
+    ar: النقل
+    en: naql of the hamzah's vowel to the sākin before it, the hamzah dropped
+  - id: naql_alif
+    ar: النقل مع إبدال التنوين ألفا
+    en: naql, and the tanwīn turned into an alif in both states (Abū Jaʿfar's ردءا)
+  - id: begin_wasl
+    ar: البدء بهمزة الوصل
+    en: begin with hamzat al-waṣl
+  - id: begin_lam
+    ar: البدء باللام
+    en: begin with the lām
+  - id: izhar
+    ar: الإظهار
+    en: iẓhār
+  - id: idgham
+    ar: الإدغام
+    en: idghām
+nun_sakina:
+  what: 'nūn sākinah and tanwīn: iẓhār, iqlāb, ikhfāʾ'
+  wujuh:
+  - id: izhar
+    ar: إظهار
+    en: iẓhār
+  - id: ikhfa
+    ar: إخفاء (مع الغنة)
+    en: ikhfāʾ (with ghunnah)
+  - id: iqlab
+    ar: قلب ميما
+    en: iqlāb to mīm
+rawm_ishmam:
+  what: rawm and ishmām at a stop
+  wujuh:
+  - id: sukun
+    ar: الإسكان المجرد
+    en: bare sukūn
+  - id: ishmam
+    ar: الإشمام
+    en: ishmām
+  - id: rawm
+    ar: الروم
+    en: rawm
+sakt_al:
+  what: 'sakt on the mafṣūl khāṣ: lām al-taʿrīf and شيء'
+  wujuh:
+  - id: none
+    ar: ترك السكت
+    en: no sakt
+  - id: sakt
+    ar: السكت
+    en: sakt
+sakt_huruf:
+  what: sakt on the ḥurūf of the openings (Abū Jaʿfar)
+  wujuh:
+  - id: none
+    ar: ترك السكت
+    en: no sakt
+  - id: sakt
+    ar: السكت
+    en: sakt on the opening letters
+sakt_mafsul:
+  what: sakt on the mafṣūl ʿām; for the Durrah, no sakt at all
+  wujuh:
+  - id: none
+    ar: ترك السكت
+    en: no sakt
+  - id: sakt
+    ar: السكت
+    en: sakt
+silah_ha:
+  what: 'hāʾ al-kināyah: ṣilah, qaṣr, iskān; its listed words'
+  wujuh:
+  - id: none
+    ar: قصر الهاء / ترك الصلة
+    en: 'no ṣilah: hāʾ with its vowel (qaṣr)'
+  - id: silah
+    ar: صلة الهاء (إشباع)
+    en: ṣilah (ishbāʿ), a wāw or yāʾ after the hāʾ
+  - id: sukun
+    ar: إسكان الهاء
+    en: sukūn of the hāʾ
+  - id: hamz_damm_qasr
+    ar: همز ساكن مع ضم الهاء وقصرها
+    en: sākin hamzah, ḍamm of the hāʾ, qaṣr (أرجئه)
+  - id: nohamz_kasr_qasr
+    ar: ترك الهمز مع كسر الهاء وقصرها
+    en: no hamzah, kasr of the hāʾ, qaṣr (أرجئه)
+  - id: hamz_kasr_qasr
+    ar: همز ساكن مع كسر الهاء وقصرها
+    en: sākin hamzah, kasr of the hāʾ, qaṣr (أرجئه)
+  - id: nohamz_silah
+    ar: ترك الهمز مع صلة الهاء
+    en: no hamzah, ṣilah (أرجئه)
+  - id: nohamz_sukun
+    ar: ترك الهمز مع إسكان الهاء
+    en: no hamzah, sukūn of the hāʾ (أرجئه)
+  - id: kasr_ha
+    ar: كسر الهاء
+    en: kasr of the hāʾ (أهله)
+  - id: hamz_damm_silah
+    ar: همز ساكن مع ضم الهاء وصلتها
+    en: sākin hamzah, ḍamm of the hāʾ, ṣilah
+  - id: nohamz_kasr_silah
+    ar: ترك الهمز مع كسر الهاء وصلتها
+    en: no hamzah, kasr of the hāʾ, ṣilah
+silah_mim:
+  what: ṣilah of mīm al-jamʿ before a consonant (and with an attached pronoun)
+  wujuh:
+  - id: sukun
+    ar: إسكان الميم
+    en: sukūn of the mīm, no ṣilah
+  - id: silah
+    ar: صلة الميم بواو
+    en: ṣilah of the mīm with a wāw
+silah_mim_hamza:
+  what: ṣilah of mīm al-jamʿ before hamzat al-qaṭʿ
+  wujuh:
+  - id: sukun
+    ar: إسكان الميم
+    en: sukūn of the mīm, no ṣilah
+  - id: silah
+    ar: صلة الميم بواو
+    en: ṣilah of the mīm with a wāw
+taghliz_lam:
+  what: 'the lām: Warsh''s taghlīẓ, the lām of ٱللَّه'
+  wujuh:
+  - id: tarqiq
+    ar: ترقيق
+    en: tarqīq
+  - id: taghliz
+    ar: تغليظ
+    en: taghlīẓ
+tarqiq_ra:
+  what: 'the rāʾ: tarqīq and tafkhīm, for all twenty (Warsh''s tarqīq is part of it)'
+  wujuh:
+  - id: tafkhim
+    ar: تفخيم
+    en: tafkhīm
+  - id: tarqiq
+    ar: ترقيق
+    en: tarqīq
+  - id: as_wasl
+    ar: كحكمها عند الوصل
+    en: as in waṣl (rawm)
+waqf_rasm:
+  what: 'stops on the rasm: hāʾ al-sakt, tāʾ written tāʾ, مال، ويكأن، كأين، أيا ما، أيه، dropped yāʾ'
+  wujuh:
+  - id: follow_rasm
+    ar: الوقف على الرسم (اتباع خط المصحف)
+    en: stop as the rasm is written
+  - id: on_lam
+    ar: الوقف على اللام (مال)
+    en: stop on the lām (مال)
+  - id: on_ma_mal
+    ar: الوقف على ما (مال)
+    en: stop on ما (مال)
+  - id: ta
+    ar: الوقف بالتاء
+    en: stop with tāʾ
+  - id: ha
+    ar: الوقف بالهاء
+    en: stop with hāʾ
+  - id: nun
+    ar: الوقف بالنون (كأين)
+    en: stop on the nūn (كأين)
+  - id: ya_kaayyin
+    ar: الوقف بالياء (كأين)
+    en: stop on the yāʾ (كأين)
+  - id: whole_word
+    ar: الوقف على الكلمة كما في الرسم (ويكأن)
+    en: stop at the end of the word (ويكأن)
+  - id: on_ya_wayka
+    ar: الوقف على الياء (ويكأن)
+    en: stop on the yāʾ (ويكأن)
+  - id: on_kaf
+    ar: الوقف على الكاف (ويكأن)
+    en: stop on the kāf (ويكأن)
+  - id: on_ma_ayya
+    ar: الوقف على ما (أيا ما)
+    en: stop on ما (أيا ما)
+  - id: on_ayya
+    ar: الوقف على أيا (أيا ما)
+    en: stop on أيا (أيا ما)
+  - id: alif_ayyuha
+    ar: الوقف بالألف (أيه)
+    en: stop with alif (أيه)
+  - id: fath_ha
+    ar: فتح الهاء وصلا
+    en: fatḥ of the hāʾ in waṣl
+  - id: damm_ha
+    ar: ضم الهاء وصلا
+    en: ḍamm of the hāʾ in waṣl
+  - id: no_ha_sakt
+    ar: حذف الهاء على الرسم
+    en: no hāʾ al-sakt, as the rasm
+  - id: ha_sakt
+    ar: هاء السكت
+    en: hāʾ al-sakt
+  - id: ha_sakt_waqf_only
+    ar: إثبات الهاء وقفا وحذفها وصلا
+    en: hāʾ kept at a stop, dropped in waṣl
+  - id: ha_sakt_both
+    ar: إثبات هاء السكت في الحالين
+    en: hāʾ kept in both
+  - id: ha_dropped_wasl
+    ar: حذف هاء السكت وصلا
+    en: hāʾ al-sakt dropped in waṣl
+  - id: ya_ithbat
+    ar: الوقف بإثبات الياء
+    en: stop with the yāʾ restored
+  - id: ya_hadhf
+    ar: حذف الياء
+    en: yāʾ dropped (at a stop, or in both states)
+ya_idafa:
+  what: 'yāʾāt al-iḍāfah: opened or sukūn'
+  wujuh:
+  - id: opened
+    ar: فتح
+    en: yāʾ opened (maftūḥah)
+  - id: sukun
+    ar: إسكان
+    en: 'yāʾ with sukūn (including: kept sākinah)'
+  - id: dropped
+    ar: حذف الياء
+    en: the yāʾ dropped
+ya_zaida:
+  what: 'yāʾāt al-zawāʾid: kept or dropped'
+  wujuh:
+  - id: kept_wasl
+    ar: إثبات الياء وصلا وحذفها وقفا
+    en: kept in waṣl, dropped in waqf
+  - id: kept_both
+    ar: إثبات الياء في الحالين
+    en: kept in waṣl and in waqf
+  - id: dropped
+    ar: حذف الياء في الحالين
+    en: dropped in both states
+  - id: kept_waqf
+    ar: حذف الياء وصلا وإثباتها وقفا
+    en: dropped in waṣl, kept in waqf

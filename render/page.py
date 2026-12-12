@@ -56,7 +56,7 @@ Items of a text line, in reading order (right to left is the renderer's business
   the sign stands, len(text) when it ends the word (always so in the spine; the API may put a ṣilah letter ۥ / ۦ
   after it, 138 word items of the packs). A renderer shapes text[:k] + mark + text[k:] as one run (`drawn`): the sign
   is a mark on the letter before it, and shaping it apart would change the word. The pause signs are
-  mushaf_data.usul's PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9 (below).
+  mushaf_data.text.PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9 (below).
   `sajdah` (schema 3) is the code-point index k of the bare drawn text where the sajdah sign U+06E9 stands, given where
   the rāwī's print (`signs`) has a sajdah at the word: the sign's place in the engine's text, else the word's end. The
   sign is never in `text` or `hafs`: where the print has none (Warsh and Qālūn have 11 of Ḥafṣ's 15 places, and one
@@ -147,8 +147,7 @@ from mushaf_model.api import Mushaf, Word
 from mushaf_data.paths import BUILD, SOURCES
 from mushaf_data.ruwat import RUWAT
 from mushaf_data.spine import wid, words
-from mushaf_data.text import clusters
-from mushaf_data.usul import PAUSE as _PAUSE
+from mushaf_data.text import PAUSE as _PAUSE, clusters
 
 from . import lines as layout_file
 from . import marks as signs_file
@@ -178,9 +177,8 @@ FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheet
 # the standalone tas-hīl dot letter: checks.sheets.render._DOT_LETTER (tests check they are the same)
 DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-# The pause signs (the small waqf marks over a word's end, U+06D6-06DB), from the engine's own list (mushaf_data.usul
-# PAUSE, the same as mushaf_data.waqf and mushaf_data.diff) without the ḥizb sign U+06DE and the sajdah sign U+06E9,
-# which stay in `text` (schema 2 does not take them out yet).
+# The pause signs (the small waqf marks over a word's end, U+06D6-06DB): mushaf_data.text.PAUSE without the ḥizb sign U+06DE
+# and the sajdah sign U+06E9, which stay in `text` (schema 2 does not take them out yet).
 PAUSE_SIGNS = frozenset(_PAUSE) - {"\u06de", "\u06e9"}
 HIZB_SIGN, SAJDAH_SIGN = "\u06de", "\u06e9"
 
@@ -601,7 +599,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                 if bad:
                     notes.append({"kind": "mark_cluster_out_of_range", "rule": rid, "slot": a["slot"], "clusters": bad})
                 # a stop word in its waqf form (tw.waqf) needs no note: since the API thaw of 2026-12-03 (B) `Rule.at`
-                # indexes the waqf form (mushaf_data.api `_map_cluster`); a cluster past it is still caught above
+                # indexes the waqf form (the model's records); a cluster past it is still caught above
                 if cp:
                     marks.setdefault(a["slot"], []).append({"rule": rid, "cp": cp})
                     placed = True

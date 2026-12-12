@@ -163,7 +163,7 @@ class Standalone(unittest.TestCase):
         self.assertEqual(got, want)
         self.assertTrue(got and all(t for _, t, _ in got))
         # broken: a module that imports the old engine fails there
-        r = self._run("import mushaf_data.api;")
+        r = self._run("import mushaf_data.spine;")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("the old engine is not importable here", r.stderr)
 
@@ -176,7 +176,7 @@ class Standalone(unittest.TestCase):
             code = re.sub(r"#.*|\"\"\"[\s\S]*?\"\"\"", "", src)
             return re.findall(r"^\s*(?:from|import)\s+mushaf_data\b.*$", code, re.M)
         self.assertEqual(imports((ROOT / "mushaf_model" / "api.py").read_text(encoding="utf-8")), [])
-        self.assertTrue(imports('def f():\n    """x"""\n    from mushaf_data.api import tied\n'))
+        self.assertTrue(imports('def f():\n    """x"""\n    from mushaf_data.spine import words\n'))
 
     def test_unmodelled(self):
         from mushaf_model.api import Mushaf

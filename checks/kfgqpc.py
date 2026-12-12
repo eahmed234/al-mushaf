@@ -1,30 +1,17 @@
-"""Day 5: generate 1:1-2:20 for the eight riwāyāt KFGQPC publishes and compare with their texts.
+"""KFGQPC's texts for the eight riwāyāt it publishes, and the key words are compared by (`checks.api` makes the comparison).
 
-An independent source (not al-Futūḥ) and whole text (not per-box rows). KFGQPC numbers ayahs by
-each riwāyah's count and writes in its own conventions, so the comparison aligns word by word on
-letters and compares what a reading changes:
+An independent source (not al-Futūḥ) and whole text (not per-box rows). KFGQPC numbers ayahs by each riwāyah's count and
+writes in its own conventions, so a comparison aligns word by word on letters and compares what a reading changes:
 
   letters (hamzah as a letter, ṣilah's small wāw/yāʾ included), maddahs (madd), shaddas (idghām),
   imālah marks (our U+065C dot; KFGQPC's U+06EA under a dagger alif), tas-hīl dots,
   and the ḥarakāt in order (vowels(): a vowel against a sukūn or another vowel is a difference).
-
-For each ayah the engine's readings for the rāwī are tried and the closest kept (KFGQPC prints one
-wajh per place); what still differs is listed by kind.
-
-    python3 -m checks.kfgqpc [--show N]
 """
-import argparse
-import collections
-import difflib
 import json
 import re
 from functools import lru_cache
-from pathlib import Path
 
-from .futuh.readings import full_profiles, generate, confirmed_occurrences
 from mushaf_data.paths import SOURCES
-
-from .futuh.rows import load_hafs
 
 MIRROR = SOURCES / "kfgqpc/mirror"
 FILES = {"hafs": "hafs/hafsData_v18.json", "shuba": "shouba/ShoubaData08.json",
@@ -169,66 +156,3 @@ def kind(a: tuple, b: tuple) -> str:
 @lru_cache(maxsize=1 << 18)  # a pure function of the word; the checks ask it of the same words again and again
 def skel(w: str) -> str:
     return re.sub("[\u0621\u0627\u06e5\u06e6\u0648\u064a]", "", letters(norm(w)))
-
-
-def run(show: int = 0, out=print) -> dict:
-    """{rawi: (words that agree, words compared)} and "all": the total."""
-    hafs = load_hafs()
-    ids = [w for w in hafs if not w.startswith("B:")]
-    full, _, _, _ = full_profiles(20, book=True)
-    conf = confirmed_occurrences()
-    ayahs = collections.OrderedDict()
-    for w in ids:
-        s, ay, _ = w.split(":")
-        ayahs.setdefault((s, ay), []).append(w)
-    total = collections.Counter()
-    res = {}
-    for rawi in FILES:
-        kw = kwords(rawi)
-        # align the spine's words with KFGQPC's on letters
-        sm = difflib.SequenceMatcher(None, [skel(hafs[w]) for w in ids], [skel(x) for x in kw], autojunk=False)
-        pair = {}
-        for tag, i1, i2, j1, j2 in sm.get_opcodes():
-            if tag in ("equal", "replace") and i2 - i1 == j2 - j1:
-                for k in range(i2 - i1):
-                    pair[ids[i1 + k]] = kw[j1 + k]
-        same = diff = unaligned = 0
-        kinds = collections.Counter()
-        shown = []
-        for (s, ay), span in ayahs.items():
-            gens = generate(rawi, span, full, conf) if rawi != "hafs" else [({}, {w: hafs[w] for w in span})]
-
-            def cost(g):
-                return sum(key(g[w]) != key(pair[w]) for w in span if w in pair)
-            ch, g = min(gens, key=lambda cg: cost(cg[1]))
-            for w in span:
-                if w not in pair:
-                    unaligned += 1
-                    continue
-                if key(g[w]) == key(pair[w]):
-                    same += 1
-                else:
-                    diff += 1
-                    kd = kind(key(g[w]), key(pair[w]))
-                    kinds[kd] += 1
-                    shown.append((w, g[w], pair[w], kd))
-        n = same + diff
-        res[rawi] = (same, n)
-        out(f"{rawi:12} {same}/{n} words agree ({same / n:.1%}); {unaligned} unaligned; differences: {dict(kinds)}")
-        for x in shown[:show]:
-            out("     ", *x)
-        total.update({"same": same, "diff": diff})
-    res["all"] = (total["same"], total["same"] + total["diff"])
-    out(f"all eight: {res['all'][0]}/{res['all'][1]} words agree")
-    return res
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--show", type=int, default=0)
-    a = ap.parse_args()
-    run(a.show)
-
-
-if __name__ == "__main__":
-    main()

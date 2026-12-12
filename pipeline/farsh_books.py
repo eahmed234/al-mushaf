@@ -5,8 +5,7 @@ than al-Budūr's per-place commentary).
     python3 -m pipeline.farsh_books anchor wafi 231-242                  rows → places, report
 
 Rows (pipeline/prompt_farsh.md) name a word by sūrah, āyah (al-Īḍāḥ) and the book's own words; no
-word lists go to the reader. `anchor` finds the places (pipeline.anchor.find within the sūrah,
-narrowed by the āyah when given).
+word lists go to the reader. `anchor` finds the places (within the sūrah, narrowed by the āyah when given).
 """
 from __future__ import annotations
 
@@ -16,16 +15,51 @@ import re
 import sys
 from pathlib import Path
 
-from mushaf_data.ruwat import RUWAT
-
 from functools import lru_cache
 
-from .pack import parse_pages
-from .validate import locate
+from mushaf_data.ruwat import RUWAT
+from mushaf_model.text import skel
+from tools import book
 
 OUT = Path(__file__).with_name("out") / "farsh"
 READERS = {"wafi": set(RUWAT[:14]), "idah": set(RUWAT[14:])}
 FIELDS = ("sura", "ayah", "word", "words", "where", "sites", "readers", "khulf", "reading", "condition", "quote")
+
+
+def parse_pages(spec: str) -> list[int]:
+    """"3-5,9" as [3, 4, 5, 9]."""
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
+def _squash(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+@lru_cache(maxsize=4)
+def _squashed_pages(slug: str) -> list[str]:
+    return [_squash(p) for p in book.pages(slug)]
+
+
+def locate(slug: str, page: int, quote: str):
+    """[page, start, end] of the quote on the page (or the next page's start), or None."""
+    q = _squash(quote)
+    if not q:
+        return None
+    ps = _squashed_pages(slug)
+    k = ps[page].find(q)
+    if k >= 0:
+        if ps[page].find(q, k + 1) >= 0:
+            return None  # on the page twice: which place it reads from is unclear
+        return [page, k, k + len(q)]
+    if page + 1 < len(ps):
+        k = ps[page + 1].find(q)
+        if 0 <= k < 700:
+            return [page + 1, k, k + len(q)]
+    return None
 
 
 def check_row(r: dict, slug: str, page: int) -> list[str]:
@@ -82,7 +116,6 @@ def rows(slug: str, pages: list[int]) -> list[dict]:
 @lru_cache(maxsize=None)
 def _key(w: str) -> str:
     """A skeleton without the hamzah (ءَاتَيۡتُكُم and آتيتكم)."""
-    from mushaf_data.occurrences import skel
     return skel(w).replace("ء", "")
 
 
@@ -504,12 +537,23 @@ SURA_ALIAS = {"قتل": 47, "لقتل": 47, "برءة": 9, "سبحن": 17, "لم
               "لظلة": 26, "عمرن": 3, "لسجدة": 32}
 
 
+@lru_cache(maxsize=1)
+def _sura_names() -> dict[str, int]:
+    """{Arabic skeleton: sūrah} from KFGQPC's Ḥafṣ file (sora_name_ar)."""
+    from checks.kfgqpc import FILES, MIRROR
+    ar = {}
+    for a in json.loads((MIRROR / FILES["hafs"]).read_text(encoding="utf-8")):
+        s = int(a["sora"])
+        k = skel(a["sora_name_ar"])
+        ar.setdefault(k, s)
+        if k.startswith("ل") and len(k) > 3:
+            ar.setdefault(k[1:], s)  # (skel keeps the article's lām: النمل → لنمل)
+    return ar
+
+
 def _sura_of(tok: str) -> int | None:
     """The sūrah a token of a site names (الأنفال، بالأنفال، والطلاق، وق، يس), else None."""
-    from mushaf_data.occurrences import skel
-
-    from .anchor import _names
-    ar = {**_names()[1], **SURA_ALIAS}
+    ar = {**_sura_names(), **SURA_ALIAS}
     k = skel(tok)
     for c in (k, k[1:] if k[:1] in "وفب" else "", k[2:] if k[:2] in ("وب", "وف", "فب") else ""):
         if c and c in ar and (len(c) > 1 or tok[:1] in "وفب" or tok == c):
@@ -755,7 +799,7 @@ def _flat(k: str) -> str:
 
 
 ARABIC = re.compile(r"[ء-يٰ-ۓً-ْ]+")
-# what a farsh reading must speak of for an uṣūl table to hold it (as farsh_class.TOPIC)
+# what a farsh reading must speak of for an uṣūl table to hold it 
 # hamz_mufrad also takes a reading about the zāy before the hamzah: Abū Jaʿfar's جزءا (idah 110: the hamzah
 # dropped, the zāy doubled) decides the zāy that al-Wāfī's ضم / إسكان الزاي speak of (2:260, wafi 223)
 USUL_TOPIC = {"ha_mim_jam": "الهاء|الميم", "hamz_mufrad": "همز|الزاي", "ya_idafa": "الياء|ياء", "ya_zaida": "الياء|ياء"}
@@ -801,14 +845,14 @@ def usul_row(r: dict) -> str | None:
 def usul_covers(slot: str, hafs: str, rawi: str, reading: str) -> str | None:
     """"table: case" when a listed entry of data/usul gives this rāwī's reading of the word on the
     matter the farsh reading speaks of (Abū Jaʿfar's النبيء family: hamz_mufrad, idah 115). An
-    entry covers its stored places only (pipeline.anchor; a flagged entry its candidates): يكذبون
+    entry covers its stored places only (its `places`; a flagged entry its candidates): يكذبون
     is a yāʾ zāʾidah in al-Qaṣaṣ, not at 2:10."""
-    from .farsh_class import END  # how a yāʾ word ends: the anchored places match any form
+    from .farsh_chapters import END  # how a yāʾ word ends: the anchored places match any form
     for e in _usul_entries():
         if e["table"] in END and not re.search(END[e["table"]], hafs):
             continue
         if e["listed"] and rawi in e["ruwat"] and re.search(USUL_TOPIC[e["table"]], reading) and \
-                slot in e["places"]:  # stored slots (pipeline.anchor); a flagged entry: its candidates
+                slot in e["places"]:  # stored slots; a flagged entry: its candidates
             return f"{e['table']}: {e['case']}"
     return None
 
@@ -861,7 +905,7 @@ def order_window(allrows: list[dict], anchors: dict, infos: dict, pinned: set, s
     word between them (wafi 269 تذكرون: 7:3, not 7:57 or 7:201; wafi 275 وتغفر لنا: 7:149, not 7:23). Changes `anchors`;
     returns what it did (`by_order`) and a row whose one place lies outside its neighbours (`out_of_order`, not moved).
     `settled`: rows placed by the other rows of their quote, left as they are."""
-    from .farsh_class import CHAPTERS
+    from .farsh_chapters import CHAPTERS
     chap = CHAPTERS.get(f"{sura:03d}", {})
     seq = sorted((r for r in allrows if r.get("row") is not None and r["where"] == "here" and r.get("_from", r["sura"]) == sura
                   and r["page"] in chap.get(r["book"], ())), key=lambda r: (r["book"], r["page"], r["row"]))
@@ -1161,38 +1205,6 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
     return apply_books(sura, places), problems
 
 
-def compare(sura: int) -> dict:
-    """(place word, rāwī) pairs the two farsh tables say differ from Ḥafṣ: the books' (data/farsh_books)
-    against al-Budūr's (data/farsh, its uṣūl places left out). Stops are left out of both."""
-    import yaml
-    from collections import defaultdict
-
-    from checks.farsh import waqf_only
-    from mushaf_data.paths import DATA
-
-    def differ(path: Path, skip_rule: bool) -> set:
-        out = set()
-        if not path.exists():
-            return out
-        for e in yamlio.safe_load(path.read_text(encoding="utf-8")) or []:
-            if skip_rule and (e.get("class") or {}).get("kind") == "rule":
-                continue
-            for o in e["options"]:
-                if o.get("base") or "hafs" in o["readers"] or waqf_only(o):
-                    continue
-                out |= {(w, r) for w in e["place"] for r in o["readers"]}
-        return out
-
-    a = differ(DATA / "farsh" / f"{sura:03d}.yaml", True)
-    b = differ(DATA / "farsh_books" / f"{sura:03d}.yaml", False)
-    by = defaultdict(list)
-    for w, r in a - b:
-        by[("budur only", w)].append(r)
-    for w, r in b - a:
-        by[("books only", w)].append(r)
-    return {"both": len(a & b), "budur_only": len(a - b), "books_only": len(b - a), "by": dict(by)}
-
-
 ALL = "all extracted pages"
 
 
@@ -1226,8 +1238,8 @@ def stale(suras: list[int] | None = None, data: Path | None = None) -> list[int]
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["validate", "combine", "compare", "stale"])
-    ap.add_argument("dir_or_sura", nargs="?", help="a directory (validate), a sūrah (combine, compare; stale: default all built)")
+    ap.add_argument("cmd", choices=["validate", "combine", "stale"])
+    ap.add_argument("dir_or_sura", nargs="?", help="a directory (validate), a sūrah (combine; stale: default all built)")
     ap.add_argument("--wafi", default="")
     ap.add_argument("--idah", default="")
     a = ap.parse_args()
@@ -1245,14 +1257,6 @@ def main():
         sys.exit(1 if bad else 0)
     from mushaf_data.paths import DATA
     sura = int(a.dir_or_sura)
-    if a.cmd == "compare":
-        from mushaf_data.spine import words
-        c = compare(sura)
-        print(f"surah {sura}: {c['both']} (place, rāwī) pairs in both tables, {c['budur_only']} only al-Budūr's, "
-              f"{c['books_only']} only the books'")
-        for (k, w), rs in sorted(c["by"].items(), key=lambda x: tuple(map(int, x[0][1].split(":")))):
-            print(f"  {k:10} {w:10} {words()[w]}  {','.join(sorted(rs))}")
-        return
     places, problems = combine(sura, parse_pages(a.wafi) if a.wafi else None, parse_pages(a.idah) if a.idah else None)
     a.wafi, a.idah = a.wafi or ALL, a.idah or ALL
     d = DATA / "farsh_books"

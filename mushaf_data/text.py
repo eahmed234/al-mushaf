@@ -14,6 +14,22 @@ from functools import lru_cache
 TATWEEL = "ـ"
 SHADDA = "ّ"
 
+# The marks the render and the checks name (the spine's code points).
+MADDAH, SUKUN = "ٓ", "ۡ"
+FATHA, DAMMA, KASRA = "َ", "ُ", "ِ"
+TANWIN = {"ً", "ٌ", "ٍ", "ࣰ", "ࣱ", "ࣲ", "ٖ", "ٗ", "ٞ"}  # incl. KFGQPC open tanwin
+VOWELS = {FATHA, DAMMA, KASRA} | TANWIN
+DAGGER, IMALA, TASHIL = "ٰ", "ٜ", "۬"
+HAMZA_ABOVE = "ٔ"
+SMALL_WAW, SMALL_YEH = "ۥ", "ۦ"
+# the pause signs, with the ḥizb sign U+06DE and the sajdah sign U+06E9; not U+06DC, the sign of sakt
+PAUSE = frozenset("ۖۗۘۙۚۛ۞۩")
+
+
+def core(cl: str) -> str:
+    """A cluster without pause signs."""
+    return "".join(c for c in cl if c not in PAUSE)
+
 # Mark order inside one letter: KFGQPC writes shadda before the vowel (U+0651 U+064E), which
 # is the reverse of Unicode canonical order, so NFC/NFD can't be used. We sort marks into
 # these ranks, keeping the source order within a rank.

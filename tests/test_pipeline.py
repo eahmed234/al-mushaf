@@ -1,8 +1,5 @@
-"""The extraction pipeline's checks: the validator rejects what it should, the scorer counts
-what it should, and the gold set is consistent (needs books/)."""
-import copy
+"""The extraction pipeline's checks: the reader table, and the farsh built from al-Wāfī and al-Īḍāḥ (pipeline/farsh_books.py)."""
 import json
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,8 +7,6 @@ from mushaf_data import yamlio
 
 from mushaf_data.paths import DATA
 from mushaf_data.ruwat import RUWAT
-from pipeline import score, validate
-from pipeline.gold import GOLD
 
 from . import needs
 
@@ -22,58 +17,6 @@ class Readers(unittest.TestCase):
         for section in d.values():
             for name, ids in section.items():
                 self.assertTrue(ids and set(ids) <= set(RUWAT), name)
-
-
-@needs.books
-class Validator(unittest.TestCase):
-    def row(self, **k):
-        r = {"place": [], "kind": "farsh", "category": None, "readers": ["shuba", "hafs"], "khulf": [],
-             "reading": "x", "condition": None, "scope": "here", "quote": "قرأ الكوفيون بفتح الياء وسكون الكاف وتخفيف الذال"}
-        r.update(k)
-        return r
-
-    def test_good_row(self):
-        self.assertEqual(validate.check_row(self.row(), "budur", 21, set()), [])
-
-    def test_planted_invented_quote(self):
-        bad = validate.check_row(self.row(quote="قرأ الكوفيون بضم الياء"), "budur", 21, set())
-        self.assertIn("quote not on the page", bad)
-
-    def test_planted_khulf_outside_readers(self):
-        self.assertIn("khulf not within readers", validate.check_row(self.row(khulf=["warsh"]), "budur", 21, set()))
-
-    def test_planted_unknown_rawi(self):
-        self.assertTrue(any(b.startswith("rāwī") for b in validate.check_row(self.row(readers=["asim"]), "budur", 21, set())))
-
-
-@needs.books
-class Gold(unittest.TestCase):
-    PAGES = list(range(16, 26))
-
-    def test_spans_are_on_their_pages(self):
-        texts = validate.pages("budur")
-        for f in sorted((GOLD / "budur").glob("p*.json")):
-            for r in json.loads(f.read_text(encoding="utf-8"))["rows"]:
-                pg, a, b = r["span"]
-                self.assertTrue(0 <= a < b <= len(texts[pg]), (f.name, r["span"]))
-                self.assertTrue(set(r["khulf"]) <= set(r["readers"]) <= set(RUWAT))
-
-    def test_gold_scores_itself_fully(self):
-        s = score.score(GOLD / "budur", self.PAGES)
-        self.assertEqual((s["recall"], s["precision"]), (1.0, 1.0))
-
-    def test_planted_wrong_readers_are_caught(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            for f in (GOLD / "budur").glob("p*.json"):
-                d = json.loads(f.read_text(encoding="utf-8"))
-                if d["page"] == 21:  # يكذبون: one rāwī moved between the two groups
-                    for r in d["rows"]:
-                        if "2:10:12" in r["place"]:
-                            r["readers"] = [x for x in r["readers"] if x != "shuba"] if "hafs" in r["readers"] else r["readers"] + ["shuba"]
-                Path(tmp, f.name).write_text(json.dumps(d, ensure_ascii=False))
-            s = score.score(Path(tmp), self.PAGES)
-        self.assertEqual(len(s["missed"]), 1)  # Shuʿbah's unit moved from one group to the other
-        self.assertLess(s["recall"], 1.0)
 
 
 class FarshBooks(unittest.TestCase):
@@ -167,11 +110,7 @@ class FarshBooksCombine(unittest.TestCase):
     @needs.sources
     def test_against_kfgqpc_nothing_contradicted_in_al_imran(self):
         from checks import farsh
-        try:
-            farsh.FARSH = DATA / "farsh_books"
-            r = farsh.check(3)
-        finally:
-            farsh.FARSH = DATA / "farsh"
+        r = farsh.check(3)
         self.assertGreaterEqual(len(r["both"]), 230)
         self.assertEqual(r["table_only"], [])
 
@@ -240,16 +179,12 @@ class FarshBooksNisaToAnam(unittest.TestCase):
     @needs.sources
     def test_against_kfgqpc_nothing_contradicted(self):
         from checks import farsh
-        try:
-            farsh.FARSH = DATA / "farsh_books"
-            # al-Anʿām 333 → 331 (2026-12-01): 6:34:21 نَبَإِي left wafi 204's النبيء (UNPIN); Warsh's and Qālūn's KFGQPC
-            # print differed there only by its yāʾ (ے), which counts at a listed word
-            for s, n in ((4, 158), (5, 115), (6, 331)):
-                r = farsh.check(s)
-                self.assertGreaterEqual(len(r["both"]), n, s)
-                self.assertEqual(r["table_only"], [], s)
-        finally:
-            farsh.FARSH = DATA / "farsh"
+        # al-Anʿām 333 → 331 (2026-12-01): 6:34:21 نَبَإِي left wafi 204's النبيء (UNPIN); Warsh's and Qālūn's KFGQPC
+        # print differed there only by its yāʾ (ے), which counts at a listed word
+        for s, n in ((4, 158), (5, 115), (6, 331)):
+            r = farsh.check(s)
+            self.assertGreaterEqual(len(r["both"]), n, s)
+            self.assertEqual(r["table_only"], [], s)
 
 
 class FarshBooksAnchorDrop(unittest.TestCase):
@@ -395,14 +330,10 @@ class FarshBooksArafToTawbah(unittest.TestCase):
         # the ṣād the others read); 9:14 وَيَنصُرۡكُمۡ is jussive, so Abū ʿAmr's iskān (wafi 203) changes nothing
         known = {7: {("7:69:22", r) for r in ("shuba", "warsh", "qalun", "bazzi")},
                  8: set(), 9: {("9:14:6", "duri_abuamr"), ("9:14:6", "susi")}}
-        try:
-            farsh.FARSH = DATA / "farsh_books"
-            for s, n in ((7, 174), (8, 88), (9, 123)):
-                r = farsh.check(s)
-                self.assertGreaterEqual(len(r["both"]), n, s)
-                self.assertEqual(set(map(tuple, r["table_only"])), known[s], s)
-        finally:
-            farsh.FARSH = DATA / "farsh"
+        for s, n in ((7, 174), (8, 88), (9, 123)):
+            r = farsh.check(s)
+            self.assertGreaterEqual(len(r["both"]), n, s)
+            self.assertEqual(set(map(tuple, r["table_only"])), known[s], s)
 
 
 class FarshTextFeatures(unittest.TestCase):

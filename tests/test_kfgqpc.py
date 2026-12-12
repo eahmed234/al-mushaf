@@ -1,36 +1,6 @@
-"""KFGQPC's eight riwāyāt, word by word, for 1:1-2:20. (The profiles still come from the
-al-Futūḥ check's merge, so this needs ../mushaf too.)"""
+"""KFGQPC's key: what a difference is, and what only a writing convention is (checks/kfgqpc.py). The word-by-word comparison with
+the model is checks.api's (tests/test_check_api.py)."""
 import unittest
-from unittest import mock
-
-from . import needs
-
-
-@needs.sources
-@needs.futuh
-class KFGQPC(unittest.TestCase):
-    def test_eight_riwayat(self):
-        from checks import kfgqpc
-        r = kfgqpc.run(out=lambda *a: None)
-        self.assertEqual(r["all"], (2042, 2056))  # 2047 before the key saw vowels (2041 once it did; 2042 with the engine's uṣūl gaps closed, build/engine_gaps.md); the six are Warsh/Qālūn, Ibn Kathīr, al-Dūrī and al-Sūsī's uṣūl
-        self.assertEqual(r["hafs"][0], r["hafs"][1])
-        self.assertEqual(r["shuba"][0], r["shuba"][1])
-
-    def test_planted_text_error_is_caught(self):
-        from checks import kfgqpc
-        real = kfgqpc.kwords
-
-        def wrong(rawi):  # one maddah lost in Warsh's text
-            ws = real(rawi)
-            k = next(i for i, w in enumerate(ws) if "ٓ" in w)
-            return ws[:k] + [ws[k].replace("ٓ", "", 1)] + ws[k + 1:]
-
-        only_warsh = {"warsh": kfgqpc.FILES["warsh"]}
-        with mock.patch.object(kfgqpc, "FILES", only_warsh):
-            base = kfgqpc.run(out=lambda *a: None)["warsh"]
-            with mock.patch.object(kfgqpc, "kwords", wrong):
-                r = kfgqpc.run(out=lambda *a: None)["warsh"]
-        self.assertEqual(r[0], base[0] - 1)
 
 
 class VowelKey(unittest.TestCase):

@@ -16,8 +16,7 @@ The stages, in order:
    the measure): data/farsh_books (fields, rāwī ids, cites, places on the spine), data/farsh_text (all twenty ruwāt, one
    base group holding Ḥafṣ's word, khulf, each `from` still naming its option: an entry inserted above shifts the
    indices), data/farsh_edits (names, slots, one kind per edit, cites; pipeline/farsh_edits.py), data/usul (wajh ids
-   the table declares, cites, listed places `anchor --write` would change),
-   data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
+   the table declares, cites), data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
 3. **What it changes in the readings.** Every rāwī's reading of the sūrahs the edit can reach (a farsh file: its sūrah;
    an uṣūl table or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
    give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints.
@@ -36,7 +35,6 @@ build/cache/check/, so a second run on the same base costs only the reading of t
 from __future__ import annotations
 
 import argparse
-import copy
 import gzip
 import hashlib
 import json
@@ -58,8 +56,8 @@ CACHE = ROOT / "build" / "cache" / "check"
 ALL = list(range(1, 115))
 SHOW = 30  # lines per list on the terminal; the report has them all
 
-# files no reading depends on (data/farsh: al-Budūr's legacy table, read only with farsh="budur")
-NO_READING = ("data/layout/", "data/farsh/", "data/corrections/", "data/kfgqpc_explained.yaml",
+# files no reading depends on
+NO_READING = ("data/layout/", "data/corrections/", "data/kfgqpc_explained.yaml",
               "data/coverage_explained.yaml", "data/farsh_usul_explained.yaml", "data/usul_problems.yaml")
 NOT_ENGINE = ("mushaf_data/cache.py", "mushaf_data/diff.py", "mushaf_data/paths.py")  # helpers no reading goes through
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ-ݿࢠ-ࣿ]+)*")
@@ -455,25 +453,6 @@ def usul_findings(data: Path, ctx: Ctx) -> list[dict]:
     return out
 
 
-def anchor_findings(paths: list[str], root: Path = ROOT) -> list[dict]:
-    """Changed tables whose listed places are not what `anchor --write` finds for their words (words edited, places not)."""
-    from pipeline.anchor import anchor
-    out = []
-    for p in paths:
-        t = _load(root / p)
-        if not isinstance(t, dict) or not t.get("listed"):
-            continue
-        t2 = copy.deepcopy(t)
-        anchor(t2, Path(p).stem)
-        for x, y in zip(t["listed"], t2["listed"]):
-            if list(map(str, x.get("places") or [])) != list(map(str, y.get("places") or [])):
-                words = "، ".join(map(str, x.get("words") or []))
-                out.append(_finding("anchor", p, f"listed ({words[:30]})",
-                                    f"places {x.get('places')} but its words give {y.get('places')}: "
-                                    "run `python3 -m pipeline.anchor --write`"))
-    return out
-
-
 def arabic_runs(text: str, path: str) -> Counter:
     """Arabic runs long enough to be a book's sentence: 15 words or more in data/ (a farsh `reading` is the book's words
     for a reading, up to 14 in the built files), 6 or more elsewhere. Lines holding Ḥafṣ's or a reading's words skipped."""
@@ -830,11 +809,6 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         found, gone = new_only(fn(base_dir / "data", ctx), fn(ROOT / "data", ctx))
         rep["problems"] += found
         stage(fn.__name__.replace("_findings", ""), f"{len(found)} new problems" + (f", {gone} of the base's gone" if gone else ""))
-    usul_paths = [f["path"] for f in rep["files"] if f["kind"] == "usul" and (ROOT / f["path"]).exists()]
-    if usul_paths:
-        found = anchor_findings(usul_paths)
-        rep["problems"] += found
-        stage("anchor", f"{len(found)} listed entries to re-anchor")
     if "data/usul_problems.yaml" in paths:
         from pipeline.usul_problems import load, validate
         found = [_finding("usul_problems", "data/usul_problems.yaml", "", m) for m in validate(load())]

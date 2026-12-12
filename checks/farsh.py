@@ -1,4 +1,4 @@
-"""The farsh table (data/farsh/) against KFGQPC's eight riwāyāt.
+"""The farsh table (data/farsh_books/, al-Wāfī and al-Īḍāḥ) against KFGQPC's eight riwāyāt.
 
     python3 -m checks.farsh [--surah 2] [--upto AYAH] [--show N]
 
@@ -108,7 +108,7 @@ def places(surah: int) -> dict[str, dict]:
     return out
 
 
-FARSH = DATA / "farsh"  # --books: data/farsh_books (al-Wāfī and al-Īḍāḥ, from Āl ʿImrān on)
+FARSH = DATA / "farsh_books"
 
 
 def waqf_only(o: dict) -> bool:
@@ -330,11 +330,7 @@ def main():
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--source", choices=["kfgqpc", "futuh"], default="kfgqpc")
     ap.add_argument("--report", action="store_true", help="write build/farsh_check_SSS.md")
-    ap.add_argument("--books", action="store_true", help="check data/farsh_books (al-Wāfī, al-Īḍāḥ)")
     a = ap.parse_args()
-    if a.books:
-        global FARSH
-        FARSH = DATA / "farsh_books"
     r = check(a.surah, a.upto, a.source)
     h = words()
     who = "seven KFGQPC riwāyāt" if a.source == "kfgqpc" else "al-Futūḥ's rows, all twenty"

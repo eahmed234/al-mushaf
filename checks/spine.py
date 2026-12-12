@@ -25,7 +25,7 @@ from functools import lru_cache
 
 from mushaf_data.spine import _projection, projection, slot_data, words
 
-from mushaf_data.occurrences import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
+from mushaf_model.text import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
 from .kfgqpc import FILES, MIRROR
 
