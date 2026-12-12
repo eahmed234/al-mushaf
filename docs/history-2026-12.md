@@ -1804,6 +1804,57 @@ against wafi 76): reported to Eisa, not changed. No text changes; the old engine
 constraint mismatches; Warsh's rows over badal now bind on 19 pages; `checks.api` for Warsh as before (77,233 /
 77,420, open 0). Details: docs/usul-model.md, "After the switch: the badal's wāw and yāʾ".
 
+## Khalaf ʿan Ḥamzah against the print (2026-12-12)
+
+`tools/print_audit.py` (docs/checks.md §6, "The engine's page beside the print"; 13 tests) writes the engine's reading
+of a print page in words, with the stop forms of every word, and the print's page in two halves. Used on 67 pages of the
+printed Ḥamzah muṣḥaf against `khalaf_an_hamzah` (every tenth page from 3 to 603, and 1, 2, 50, 312, 440, 604): 95
+differences; each cause was then counted over all 604 pages from the dumps and read on the book pages. Baselines for
+the fixes: `build/print_audit/baseline/{khalaf_an_hamzah,khallad,hisham}/` (dumps at 16125a5, not in git).
+- **Farsh:** no difference on the 67 pages.
+- **Rendering** (11 sheets): every `hafs=` and waṣl rule of the dump is drawn; no missing glyph, wrong join or misplaced
+  mark. Differences that are the print's: line breaks on most pages and the page boundary at 123, 533, 583, 593; stop
+  readings only on the page's last word; tight lines; two stacked bars read as one line.
+- **Not errors:** the default takes the sakt on the separated sākin, the print's text takes none (its own description,
+  printed p615).
+- **Waṣl, idghām ṣaghīr across words has no rule** (usul-model.md §9): about 163 places for Khalaf by letter pattern
+  (قد 99, feminine tāʾ 26, إذ 22, هل/بل 16); wafi 130-134, idah 128.
+- **Listed idghām places that fire no rule:** 28 of Khalaf's 66 listed slots (3:145 twice, the six places of the 2:284
+  kind, 69:28-29, one more); wafi 135, 137; idah 130, 134, 135.
+- **No imālah on جاء before a pronoun wāw:** 22 places (wafi 151); none on الربوا: 7 places (wafi 145).
+- **No sakt on شيء with a prefix:** about 8 places (wafi 105, budur 38 name the word, not the prefix); none on the word
+  of 38:13 and 26:176 read with lām al-taʿrīf (wafi 332; budur 232-233).
+- **A page's opening word is read without the word before it:** on 96 of Khalaf's pages it lacks the shaddah of the
+  idghām without ghunnah from the previous page's last word (the page view, not the engine: read joined it has it).
+- **3:1:** the two wujūh of the mīm are not offered (wafi 80-81; the `madd_lazim_haraka` item of STATUS "Found in the
+  rewrite").
+- **Stop on a hamzah** (Ḥamzah's two ruwāt and Hishām share the chapter):
+  - a root letter taken for a zāʾid prefix (the بئس, بأس, كأس, سأل, سؤل, بئر words): about 88 words offered the kept
+    hamzah, and first; muradi 74, 144; wafi 122-123.
+  - the hamzah after a zāʾid yāʾ or wāw (النسيء, بريء): naql is first; wafi 115; budur 101, 105, 145; muradi 100.
+  - a final hamzah after an alif with fatḥ tanwīn written with the iqlāb sign: 9 places give ibdāl, the other 68
+    tas-hīl; wafi 114; muradi 204-205.
+  - the final ḍamm hamzah after a kasrah on a yāʾ (the يستهزئ kind): about 50 words lack the rasm yāʾ with rawm and
+    ishmām; budur 22-23; muradi 192-193.
+  - the hamzah after istifhām plus fāʾ (أفأنت kind): only the eased form; muradi 156; budur 70, 217.
+  - 20:10:2: ibdāl first, the tas-hīl unlabelled; the stop is not named on the pages (parallel: muradi 219-220).
+  - `choices.stop_forms` does not pass the word before to the waqf derivation, while the waqf rules do: at an āyah end
+    whose last word opens with a hamzah after a sākin (2:84:2 cut there) the listed stop forms and the rules can differ.
+- **Stop forms the engine derives but that carry no label**, so no choice can name them (counts by form pattern,
+  approximate): the tawassuṭ beside madd and qaṣr about 1,019 words (wafi 115; muradi 94-95); the kept hamzah after
+  istifhām 160 (muradi 156); ishmām after naql or idghām and on the rasm wāw about 250 (wafi 113, 124-125; muradi 161,
+  192, 203-204); the rasm wāw of the هزؤا / كفؤا kind 12 (muradi 195-198; budur 34, 349).
+- **Needs a ruling** (the books differ; STATUS, Needs a ruling 13):
+  - يومئذ / حينئذ, 71 words, the kept hamzah first now (budur 72 tas-hīl only; wafi 116, 122; muradi 145).
+  - a sākin hamzah after a true zāʾid, about 25 words, kept first now (wafi 123, muradi 155 both; budur 24, 190 ibdāl
+    only).
+  - the sākin hamzah after hamzat al-waṣl when the word before ends in a vowel, 18:96:16 (wafi 123, muradi 159-160;
+    budur 57, 104, 119, 136).
+  - which book governs the stop where al-Budūr gives one reading and al-Wāfī and al-Murādī two.
+  - between two sūrahs Ḥamzah joins without basmalah (wafi 45-46; budur 14) while the reading shown joins nothing and
+    keeps the sūrah-final sign (decisions.md 2026-12-09).
+- Nothing in the engine or the data changed; the order for the fixes is in STATUS, Next steps 2.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

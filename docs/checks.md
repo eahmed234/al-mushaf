@@ -252,6 +252,7 @@ The al-Futūḥ checks (`checks/futuh`, optional) also import al-Futūḥ's read
 | `tools/book.py SLUG --pdf PAGE OUT.png` | pymupdf |
 | `render.page … --shape-dump`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
 | `tools/print_sheet.py` | pymupdf (run it as `.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
+| `tools/print_audit.py` | pymupdf for the print images (none with `--no-images`; §6) |
 | `tests/test_page.py` glyph tests | skip unless the environment is there |
 
 The checks that read al-Futūḥ (`checks.futuh.*`, the pilot) need `../mushaf/out/vol1-6.jsonl`
@@ -281,3 +282,22 @@ rāwī of the margin gets the same print page, labelled so. A missing PDF is a o
 series' colour key (muṣḥaf p612 in each): black is Ḥafṣ and what agrees with him; red with blue marks a word that
 differs from Ḥafṣ, the blue on the letter that differs.
 
+### The engine's page beside the print
+
+`tools/print_audit.py` writes, for a rāwī and pages, the engine's reading of the print's page in words and the print's
+page in two halves, for reading the one against the other (13 tests in `tests/test_print_audit.py`):
+
+```bash
+.venv/bin/python -I tools/print_audit.py khalaf_an_hamzah 3 19      # build/print_audit/khalaf_an_hamzah/p003.txt, …
+.venv/bin/python -I tools/print_audit.py hisham --pages 100-110 --jobs 7 --no-images   # the dumps only
+```
+
+`pNNN.txt` has one row per word in the page's 15 lines: the waṣl text, `hafs=` where Ḥafṣ's differs, `farsh`, the waṣl
+rules that differ from Ḥafṣ's. `stop:` is how the word reads if the reader stops on it, also in the middle of an āyah:
+each stop form with its label, the first being the default, then the forms the engine derives that carry no label as
+`(unlabelled)`, `forms=` the number of distinct results and `n=` the count of readings. `pNNN_top.png` and
+`pNNN_bottom.png` are the print's page (margin included), lines 1-8 and 8-15. The mid-āyah stop is the tool's own
+construction (the span cut after the word; the engine is unchanged); its test proves it only at āyah ends, where the
+facade gives the same forms. A dump kept before a change, compared with one after, is the way to see stop forms move
+in the middle of an āyah: `tools/recorded.py` records only each āyah's last word at a stop.
+About 11 s a page on one core.

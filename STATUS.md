@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 699 OK (71 modules; 154 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-11) | 2026-12-11 | `python3 tools/test.py` |
+| Tests | 712 OK (72 modules; 142 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-11) | 2026-12-12 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -38,7 +38,8 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 
 **Tools:** `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
-`python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`.
+`python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`;
+`tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)).
 
 ## Open
 
@@ -50,6 +51,10 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Found in the rewrite, not fixed:** `madd_lazim_haraka` offered at 29:1:1 to readers without naql (wafi 80-81,
   104); the way between two sūrahs as an option (no connection, or waṣl; wafi 45-47; decisions.md, 2026-12-09).
+- **Khalaf against the print (2026-12-12; log entry of that name):** idghām ṣaghīr across words has no rule (~163
+  places); 28 of 66 listed idghām slots fire none; no imālah on جاء (22) or الربوا (7); no sakt on شيء with a
+  prefix (~8); 96 pages open without the previous word's shaddah; stop-on-hamzah faults (~88, ~50 words, 9 places)
+  and ~1,400 stop forms with no label.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
@@ -94,12 +99,18 @@ Rendering (by eye; sheets in `build/`):
     read unjoined (20:135:11, 47:38:29; wafi 46-47, 52, 155). Pack tags (`pack-v5-DATE`) are set; where the built
     files are kept is open.
     Two differing rules on one letter show one colour (10 words since stage 4; docs/render.md §8): how to show both.
+13. **Stop on a hamzah, Khalaf and Hishām** (log, "Khalaf ʿan Ḥamzah against the print"): يومئذ / حينئذ, kept hamzah
+    first now (budur 72; wafi 116, 122; muradi 145); sākin hamzah after a true zāʾid (wafi 123, muradi 155; budur 24,
+    190); after hamzat al-waṣl, 18:96:16 (wafi 123, muradi 159-160; budur 57, 104, 119, 136); which book governs
+    where al-Budūr gives one stop and the others two; no basmalah between two sūrahs (wafi 45-46; budur 14).
 
 ## Next steps
 
 1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above.
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
+   - The causes of the print audit, in the order: the stop-form faults the pages settle, the small waṣl patterns, the
+     page's opening word, labels for the unlabelled stop forms, the idghām ṣaghīr rule family (log entry above).
    - 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); 43:58:2's typing (Needs a ruling 12).
    - Statement fields that mirror the old listing order and `cites`: `order`, `order_at`, `record` in `keys.yaml` and
      the per-value `cites` of statements; each leaves once nothing reads it.
