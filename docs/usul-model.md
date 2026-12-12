@@ -248,7 +248,8 @@ not offer them yet (`Mushaf(options=…)` raises).
 read from the pages, with the options the page takes; and a test per derivation that takes it away and sees the count change.
 
 **Not matched by the masāʾil, kept as the model has them:** 8:34 (12 against 20), 60:4 (13 against 16), 17:83 (2 against
-4); the reasons are in the build log ("Waqf of Ḥamzah, done 2026-12-08"). Open for a ruling: the wāw merged into the yāʾ
+4); the reasons are in the build log ("Waqf of Ḥamzah, done 2026-12-08"). Ruled on 2026-12-12 and not built yet (decisions.md, Reading rulings: the wāw merged into the yāʾ is a second
+stop form, the two rasm wāws stay, a zāʾid wāw or yāʾ takes idghām first). As first put for a ruling: the wāw merged into the yāʾ
 (wafi 117; muradi 118-119, 186 put it outside the qaṣīd), the final rasm wāw at 5:18:5 and 40:47:6, أئمة, the zāʾid wāw
 or yāʾ (بريء، قروء), and the taḥqīq of رئيا (muradi 119, 186; not built). Abū al-ʿAlāʾ's easing after a vowel
 (muradi 73) is outside the qaṣīd and not built.

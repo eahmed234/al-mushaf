@@ -312,6 +312,27 @@ Places:
   ṣilah before a mutaḥarrik stays («No joining rule crosses two sūrahs», Data model). The model had read 47:38:29 with
   the ṣilah and without its madd, a form no wajh reads. KFGQPC's Warsh prints the waṣl there (`kfgqpc_sura_wasl`).
   No page changes: on pages 321 and 510 both words end the page and are read at their stop.
+- **The stop on a hamzah, Ḥamzah's two ruwāt and Hishām: eight rulings** (Eisa, 2026-12-12, after the Ḥamzah print
+  was read against `khalaf_an_hamzah`; log, "Khalaf ʿan Ḥamzah against the print"). The rule behind them: where the
+  books differ, both readings are offered and the takhfīf is the default.
+  1. A sākin hamzah after a true zāʾid (the فأتوا, وأمر kind) and the sākin hamzah after hamzat al-waṣl when the word
+     before ends in a vowel (18:96:16 and the five of wafi 123): ibdāl first, then taḥqīq (wafi 123, muradi 155,
+     159-160 give both; budur 24, 190, 57, 104, 119, 136 the ibdāl alone).
+  2. يومئذ and حينئذ: tas-hīl first, then taḥqīq (wafi 116, 122 with fn. 1; muradi 144-145; budur 72 tas-hīl only).
+  3. A vowelled hamzah after a true zāʾid (the وإذ, بإذن, كأنهم kind): takhfīf first, then taḥqīq (muradi 143-156;
+     wafi 122-123; budur 45, 48, 72, 73; no page orders them). It was taḥqīq first.
+  4. A hamzah after a zāʾid yāʾ or wāw (النسيء, بريء, قروء): idghām first, then naql (wafi 115; budur 101, 105, 145
+     idghām only; muradi 100 reports the naql as weak). It was naql first.
+  5. The رؤيا kind: the ibdāl first, then the wāw merged into the yāʾ as a second stop form (wafi 117; muradi 118-119,
+     186 put it outside the qaṣīd). The taḥqīq of رئيا for the meaning (muradi 119, 186) stays unbuilt.
+  6. The rasm wāw of a final hamzah after an alif stays a default at 5:18:5 and 40:47:6, though wafi 119-120's list
+     does not name the two words.
+  7. Two eased hamzahs after alifs in one word: the equal lengths first, the unequal pairs offered after them (budur
+     65 the equal ones; muradi 225 both). The unequal pairs were refused.
+  8. Between two sūrahs for Ḥamzah (waṣl without basmalah: wafi 45-46; budur 14): the pages stay unjoined by default;
+     the join becomes a choice the reader can turn on. Not built.
+  Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
+  wafi 122-123); the counting stays al-Murādī's regular way with the mixed product an option (muradi 225-226).
 
 ## Rendering
 

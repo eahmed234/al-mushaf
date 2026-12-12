@@ -77,10 +77,7 @@ Readings (details and pages in the log entry named):
    al-Kisāʾī's three ways; 19:41 / 19:51 نبيا for Abū Jaʿfar; 43:85:13 (budur 291 against idah 359); 69:42's dhāl;
    81:24:5 بظنين's encoding; 57:24:10 the dropped هو; 80:25 Ruways' start; waqf-only forms; Shuʿbah's ishmām at
    18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Precedent rulings to confirm or change:
-   decisions.md, Reading rulings, 2026-12-07. Waqf of Ḥamzah ([usul-model.md §6](docs/usul-model.md#6-waqf-of-ḥamzah)):
-   the wāw merged into the yāʾ (wafi 117 has it; muradi 118-119, 186 put it outside the qaṣīd; 7 words); the rasm wāw
-   of 5:18:5, 40:47:6 (not on wafi 119-120's list); the counting ([usul-model.md §10](docs/usul-model.md#10-decisions));
-   budur 65.
+   decisions.md, Reading rulings, 2026-12-07.
 
 Counts and numbering:
 6. **The twelve ruwāt KFGQPC does not print:** numbering (now `kufi`), ḥizb / sajdah places (now Ḥafṣ's,
@@ -99,16 +96,13 @@ Rendering (by eye; sheets in `build/`):
     read unjoined (20:135:11, 47:38:29; wafi 46-47, 52, 155). Pack tags (`pack-v5-DATE`) are set; where the built
     files are kept is open.
     Two differing rules on one letter show one colour (10 words since stage 4; docs/render.md §8): how to show both.
-13. **Stop on a hamzah, Khalaf and Hishām** (log, "Khalaf ʿan Ḥamzah against the print"): يومئذ / حينئذ, kept hamzah
-    first now (budur 72; wafi 116, 122; muradi 145); sākin hamzah after a true zāʾid (wafi 123, muradi 155; budur 24,
-    190); after hamzat al-waṣl, 18:96:16 (wafi 123, muradi 159-160; budur 57, 104, 119, 136); which book governs
-    where al-Budūr gives one stop and the others two; no basmalah between two sūrahs (wafi 45-46; budur 14).
 
 ## Next steps
 
 1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above.
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
+   - The eight stop rulings of 2026-12-12 (decisions.md, Reading rulings, with their pages): not built yet.
    - The causes of the print audit, in the order: the stop-form faults the pages settle, the small waṣl patterns, the
      page's opening word, labels for the unlabelled stop forms, the idghām ṣaghīr rule family (log entry above).
    - 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); 43:58:2's typing (Needs a ruling 12).
