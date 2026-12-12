@@ -7,7 +7,7 @@
 One entry per uṣūl problem met (or that STATUS already knew and left): what the engine reads, what the page or
 KFGQPC says, with cites, how it was found, and where it stands. A fixed entry names its commit.
 
-Fields: `id` (unique, snake_case), `status` (open | ruled | fixed), `category` (a data/usul table, or `engine`), `slots`
+Fields: `id` (unique, snake_case), `status` (open | ruled | fixed), `category` (a rule table, data/statements/keys.yaml `table`, or `engine`), `slots`
 (spine word ids; [] where the problem has no place yet), `ruwat` (ids, or [all]), `engine` (what the engine reads),
 `page` (what the page or KFGQPC says), `cite` (pages: "wafi 94", "idah 56", "KFGQPC", "STATUS 2026-12-02 …"), `found`
 (how and when), `ruling` (status ruled: the ruling and date), `commit` (status fixed), `note` (optional).

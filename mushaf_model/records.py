@@ -1,7 +1,6 @@
-"""The per-word rule records of a reading, without the old engine (docs/history-usul-model.md, "Stage 0, part 3b"): what
-`mushaf_data.api.Mushaf.read(..., marks=True)` returns for each word, and what the render draws from (render.page's
-bars and marks, render.madd_place, render.pack's catalogue facts). It imports nothing of `mushaf_data`; a test checks
-that.
+"""The per-word rule records of a reading: what
+`Mushaf.read(..., marks=True)` returns for each word, and what the render draws from (render.page's
+bars and marks, render.madd_place, render.pack's catalogue facts).
 
     ws = read(rawi, ref, choice=None, stop=None)      # [Word], one per slot of the span; raises as choices.Choices.resolve
 
@@ -10,22 +9,21 @@ that.
                 from data/farsh_books: span.options), .rules ([Rule]), .stop, .waqf (the stop form's label: Ḥamzah's
                 ruwāt and Hishām), .tahrir (al-Budūr's statements at the slot, data/tahrir/budur.yaml), .source (hafs |
                 farsh_text | none), .wanted (the farsh group's `wanted`)
-    Rule.cat    the key read at the site (statements.Answer.base: the old engine's category), or "farsh_feature"
-    Rule.table, .case   data/usul's table and the name of its case (keys.yaml `record`: the old engine's
-                usul_tables.where; an occurrence's own case, al-Sūsī's mutaqāribayn, from `record.cases`)
+    Rule.cat    the key read at the site (statements.Answer.base), or "farsh_feature"
+    Rule.table, .case   the statements table and the name of its case (keys.yaml `record`; cases.yaml; an occurrence's own case, al-Sūsī's mutaqāribayn, from `record.cases`)
     Rule.wujuh  value → cites: the choice key's values in the passage (choices.Choices.avail)
     Rule.chosen the value read (the selection's, a tied key its parent's)
-    Rule.text_visible   False for a key the text cannot show (keys.yaml `record.drawn`; the old usul.FEATURE_ONLY)
+    Rule.text_visible   False for a key the text cannot show (keys.yaml `record.drawn`)
     Rule.at     [{slot, clusters}]: the letters (text.clusters indices of the word as read) the rule changed, in its
                 word or a neighbour
     Rule.feature        farsh_feature only: data/farsh_text's {name, at, of, into}
 
 **Which rules.** A record is a site the rules asked with the selection read (strata a-e: choices.keeps, the sites of
-the choice keys, on the span's slots only), in the old engine's order (choices.sort_key); then a farsh text's feature
+the choice keys, on the span's slots only), in the order of choices.sort_key; then a farsh text's feature
 (data/farsh_text `feature`) after them. The site is the word whose value it asks (rules.Site.ask: a naql into the word
 before is the hamzah's word's).
 
-**Where a rule marks** (`at`). The old engine marks what its rule changes: the text with the occurrence against the
+**Where a rule marks** (`at`). A rule marks what it changes: the text with the occurrence against the
 text without it. Here, at each site of a recorded key whose value read is not Ḥafṣ's there (Ḥafṣ's value from the
 statements, on a site Ḥafṣ's own reading of the span has: `hafs_sites`), the rule's `act` is run twice: on the words
 with the value read, and on a copy of the site's word and its neighbours (one before, two after) with Ḥafṣ's value (or,
@@ -34,12 +32,11 @@ ids left out) are the rule's marks; a site read with Ḥafṣ's value marks noth
 read: the segments carry an id (a tag "#…", given before the rules run and to any segment a rule writes when it is
 marked; never written, and left out of the tags the statements read), so a later insertion or deletion does not move
 the mark. A marked segment's cluster in the written word (write.clusters, one per text.clusters cluster) is kept where
-that cluster differs from the word as written before the uṣūl (the old engine marks only what changed in the text it
-read: Ḥafṣ's text or the farsh text, so a sign Ḥafṣ already writes is no mark), compared cluster by cluster with the
+that cluster differs from the word as written before the uṣūl (only what changed in the text read is marked:
+Ḥafṣ's text or the farsh text, so a sign Ḥafṣ already writes is no mark), compared cluster by cluster with the
 marks of a cluster sorted (`diff`, `_sorted`); only the rule's word and its two neighbours are marked. At the stop the
-marks are read on the word in waṣl and moved to the stop form by its letters (`map_cluster`, the old `_map_cluster`), as
-`Mushaf.read` moves them. Where the two engines still mark otherwise, tools/model_parity.py `--part records` names why
-(RECORD_REASONS: a pause sign, a letter two rules write, …).
+marks are read on the word in waṣl and moved to the stop form by its letters (`map_cluster`), as
+`Mushaf.read` moves them.
 """
 from __future__ import annotations
 
@@ -53,13 +50,13 @@ from . import span as SP
 from .choices import _Recorder, _cite, _run, _watch, keeps, of, sort_key
 from .rules import RULES, Passage, Rule as RuleFn, run
 from .signs import spine
-from .sources import farsh_texts, tahrir_budur, usul_table
-from .statements import Answer, count_of, load as statements
+from .sources import farsh_texts, tahrir_budur
+from .statements import Answer, count_of, load as statements, meta
 from .text import clusters
 from .variants import group_key
 from .write import clusters as seg_clusters, write
 
-FARSH_FEATURE = "farsh_feature"   # Rule.cat of a farsh reading's feature (mushaf_data.api.FARSH_FEATURE)
+FARSH_FEATURE = "farsh_feature"   # Rule.cat of a farsh reading's feature
 ID = "#"                          # the prefix of a segment's id tag
 
 
@@ -89,10 +86,10 @@ class Word:
     wanted: str | None = None
 
 
-# --- the old engine's cluster comparisons, restated -----------------------------------------------------------------
+# --- cluster comparisons -----------------------------------------------------------------
 
 def diff(a: list[str], b: list[str]) -> set[int]:
-    """The clusters of `b` that differ from `a` (mushaf_data.api._changed's `diff`): replaced and inserted ones, and for a
+    """The clusters of `b` that differ from `a`: replaced and inserted ones, and for a
     deleted cluster the index where it stood (the next, or the last)."""
     ks = set()
     for tag, a1, a2, b1, b2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
@@ -104,7 +101,7 @@ def diff(a: list[str], b: list[str]) -> set[int]:
 
 
 def map_cluster(before: list[str], after: list[str], i: int) -> int:
-    """Cluster i of `before` → its index in `after`, aligned on the base letters (mushaf_data.api._map_cluster)."""
+    """Cluster i of `before` → its index in `after`, aligned on the base letters."""
     for tag, a1, a2, b1, b2 in SequenceMatcher(None, [c[0] for c in before], [c[0] for c in after],
                                                autojunk=False).get_opcodes():
         if a1 <= i < a2:
@@ -114,7 +111,7 @@ def map_cluster(before: list[str], after: list[str], i: int) -> int:
 
 def _sorted(cls: list[str]) -> list[str]:
     """Clusters with their marks in one order (a farsh text typed in another order than the writer's is the same
-    letter: the parity's `order`)."""
+    letter)."""
     return [c[0] + "".join(sorted(c[1:])) for c in cls]
 
 
@@ -254,7 +251,7 @@ def _cluster_of(w) -> list[int]:
 
 @dataclass
 class Run:
-    """One reading run with its records' raw material (for the parity's conditions)."""
+    """One reading run with its records' raw material (for the conditions of a record)."""
     span: SP.Span
     choices: object
     resolved: object
@@ -365,7 +362,7 @@ def _case_name(cat: str, own: str | None = None):
     if not t:
         return "", ""
     k = (r.get("cases") or {}).get(own, r.get("case")) if own else r.get("case")
-    return t, usul_table(t)["cases"][k]["case"]
+    return t, meta("cases")[t][k]
 
 
 def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> Run:

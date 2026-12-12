@@ -1,0 +1,94 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: ya_zaida_listed
+  rule: ya_zaida_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [dropped]
+  cite: []
+- id: imala_listed
+  rule: imala_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [fath]
+  cite: []
+- id: naql_listed
+  rule: naql_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [none]
+  cite: []
+- id: dabt
+  rule: dabt
+  kind: fixed
+  where: {}
+  values:
+    default: [hafs]
+  cite: []
+- id: waqf_hamz
+  rule: waqf_hamz
+  kind: fixed
+  where: {}
+  values:
+    hisham: [final]
+    khalaf_an_hamzah: [all]
+    khallad: [all]
+    default: [none]
+  cite: [wafi 116-117, muradi 72]
+- id: count
+  rule: count
+  kind: fixed
+  where: {}
+  values:
+    duri_abuamr: [basri, madani1]
+    susi: [basri, madani1]
+    warsh: [madani2, madani1]
+    default: [kufi]
+  cite: []
+- id: hamz_waqf_final
+  rule: hamz_waqf_final
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamz_waqf_mid
+  rule: hamz_waqf_mid
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamz_waqf_zaid
+  rule: hamz_waqf_zaid
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamzatayn_waqf
+  rule: hamzatayn_waqf
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: ibdal_sakin_waqf
+  rule: ibdal_sakin_waqf
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []

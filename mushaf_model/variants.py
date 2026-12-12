@@ -165,7 +165,7 @@ def check(v: Variant) -> None:
 
 def group_key(g: dict) -> str:
     """The text, and the feature where there is one (`text +name@at`): what tells one group's reading from another's, the
-    key of the API's farsh choice. (mushaf_data.farsh_features.group_key)"""
+    key of the API's farsh choice."""
     f = g.get("feature")
     return g["text"] if not f else f"{g['text']} +{f['name']}@{f['at']}"
 

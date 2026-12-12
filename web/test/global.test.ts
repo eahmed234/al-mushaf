@@ -97,7 +97,7 @@ test("Warsh: badal qaṣr with imala_ya taqlīl is refused everywhere, also on a
   for (const f of fx) assert.ok(!Object.hasOwn(f.set, "imala_ya"), "a fix keeps the user's last switch when it can");
 });
 
-test("Qālūn: silah_mim_hamza is tied to silah_mim (one choice, data/ties.yaml); Warsh keeps the two keys", () => {
+test("Qālūn: silah_mim_hamza is tied to silah_mim (one choice, data/relations/equalities.yaml); Warsh keeps the two keys", () => {
   const c = cat("qalun");
   const key = (cc: Catalogue, k: string) => cc.keys.find((x) => x.key === k)!;
   assert.deepEqual(c.tied.silah_mim_hamza, ["silah_mim"]);

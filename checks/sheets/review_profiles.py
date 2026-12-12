@@ -1,78 +1,17 @@
-"""Review sheet for the book profile table: each category's rows beside the book pages they cite.
-
-    .venv/bin/python -m checks.sheets.review_profiles
-
-Writes build/profile_review.html (one file, pages embedded as JPEG). Each row can be marked
-right / wrong with a note; "Copy answers" gives JSON to paste back.
+"""What the review sheets share (pipeline/farsh_text_sheet.py): the ruwāt's Arabic names, a book page as an embedded
+JPEG, and the page template (rows marked right / wrong with a note; "Copy answers" gives JSON to paste back).
 """
 import base64
 import html
-import json
-import re
-from pathlib import Path
 
 import pymupdf
-from mushaf_data import yamlio
 
-from mushaf_data.paths import BUILD, ROOT, SOURCES
-from ..futuh.rows import FUTUH, MUSHAF, RUWAT
+from mushaf_data.paths import BOOKS
+from ..futuh.rows import RUWAT
 
-from mushaf_data.paths import BOOKS, DATA
-
-OUT = BUILD / "profile_review.html"
-TABLE = DATA / "profiles.yaml"
-
-BOOK_NAMES = {"wafi": "الوافي", "idah": "الإيضاح", "budur": "البدور الزاهرة", "ghayth-1": "غيث النفع"}
 RAWI_AR = dict(zip(RUWAT, ["قالون", "ورش", "البزي", "قنبل", "الدوري (أبو عمرو)", "السوسي", "هشام",
                            "ابن ذكوان", "شعبة", "حفص", "خلف (عن حمزة)", "خلاد", "أبو الحارث",
                            "الدوري (الكسائي)", "ابن وردان", "ابن جماز", "رويس", "روح", "إسحاق", "إدريس"]))
-WAJH_AR = {
-    "qasr": "قصر", "tawassut": "توسط", "ishba": "إشباع", "tul": "طول", "silah": "صلة", "sukun": "إسكان",
-    "none": "ترك", "ibdal": "إبدال", "tahqiq": "تحقيق", "naql": "نقل", "sakt": "سكت", "idgham": "إدغام",
-    "izhar": "إظهار", "ghunna": "بغنة", "bila_ghunna": "بلا غنة", "tashil": "تسهيل",
-    "tashil_idkhal": "تسهيل مع الإدخال", "tahqiq_idkhal": "تحقيق مع الإدخال", "fath": "فتح",
-    "taqlil": "تقليل", "imala": "إمالة", "tafkhim": "تفخيم", "tarqiq": "ترقيق", "taghliz": "تغليظ",
-    "hadhf": "حذف", "ibdal_ya": "إبدال ياء", "isqat_ula": "إسقاط الأولى", "tashil_thaniya": "تسهيل الثانية",
-    "ibdal_thaniya": "إبدال الثانية", "taghyir_thaniya": "تغيير الثانية", "ibdal_madd": "إبدال مع المد",
-    "ibdal_qasr": "إبدال مع القصر", "tashil_rawm_madd": "تسهيل بالروم مع المد",
-    "tashil_rawm_qasr": "تسهيل بالروم مع القصر",
-}
-CAT_AR = {
-    "munfasil": "المد المنفصل", "muttasil": "المد المتصل", "badal": "مد البدل", "lin_hamz": "مد اللين المهموز",
-    "silah_mim": "صلة ميم الجمع قبل متحرك", "silah_mim_hamza": "صلة ميم الجمع قبل همز القطع",
-    "silah_ha": "صلة هاء الكناية", "ibdal_sakin": "إبدال الهمز الساكن", "naql": "النقل",
-    "sakt_al": "السكت على أل وشيء", "sakt_mafsul": "السكت على المفصول", "idgham_kabir": "الإدغام الكبير",
-    "idgham_ghunna": "الغنة في الواو والياء", "hamzatayn": "الهمزتان من كلمة",
-    "hamzatayn_kalimatayn_muttafiq": "الهمزتان من كلمتين: المتفقتان",
-    "hamzatayn_kalimatayn_mukhtalif": "الهمزتان من كلمتين: المختلفتان",
-    "imala_ra": "الألف قبل راء متطرفة مكسورة", "imala_kafirin": "كافرين", "imala_nas": "الناس المجرور",
-    "imala_ya": "ذوات الياء", "imala_jaa_shaa": "جاء وشاء", "imala_zad": "زاد",
-    "imala_fiil": "خاب خاف طاب ضاق حاق زاغ", "imala_duri_kisai": "ما انفرد بإمالته الدوري عن الكسائي",
-    "hadhf_damm": "حذف الهمزة المضمومة بعد كسر", "sakt_huruf": "السكت على حروف الهجاء",
-    "tarqiq_ra": "ترقيق الراءات", "taghliz_lam": "تغليظ اللامات",
-    "ibdal_sakin_waqf": "وقفاً: الهمز الساكن", "hamzatayn_waqf": "وقفاً: الهمزتان من كلمة",
-    "hamz_waqf_zaid": "وقفاً: المتوسط بزائد", "hamz_waqf_final": "وقفاً: المتطرف بعد ألف",
-    "hamz_waqf_mid": "وقفاً: المتوسط المتحرك بعد متحرك",
-}
-SKIP_PAGES = {("idah", p) for p in range(40, 44)}  # the Durrah rule, shown once at the top
-
-
-def parse_cite(cite):
-    """'wafi 84, 89; budur 22' -> [('wafi', 84), ('wafi', 89), ('budur', 22)]."""
-    out = []
-    for part in str(cite).split(";"):
-        part = re.sub(r"\bn\. ?\d+", "", part).strip()
-        m = re.match(r"([a-z\-0-9]+?)\s+(.*)", part)
-        if not m or m.group(1) not in BOOK_NAMES:
-            continue
-        for rng in m.group(2).split(","):
-            nums = [int(x) for x in re.findall(r"\d+", rng)]
-            if len(nums) == 1:
-                out.append((m.group(1), nums[0]))
-            elif len(nums) == 2:
-                out += [(m.group(1), p) for p in range(nums[0], nums[1] + 1)]
-    return out
-
 
 _DOCS = {}
 
@@ -85,73 +24,6 @@ def page_img(book, n, zoom=1.35):
 
 def esc(s):
     return html.escape(str(s))
-
-
-def main():
-    data = yamlio.safe_load(TABLE.read_text(encoding="utf-8"))
-    seven = RUWAT[:14]
-    sections, imgs, n_rows = [], {}, 0
-
-    def figure(book, p):
-        key = f"{book}-{p}"
-        if key not in imgs:
-            imgs[key] = page_img(book, p)
-        return (f'<figure><figcaption>{esc(BOOK_NAMES[book])} ص {p}</figcaption>'
-                f'<img loading="lazy" data-src="{key}" alt="{esc(book)} p. {p}"></figure>')
-
-    for cat, rows in data["categories"].items():
-        seen, trs, pages = [], [], []
-        for i, row in enumerate(rows):
-            who = row["who"]
-            if who == "rest7":
-                who = [r for r in seven if r not in seen]
-            elif who == "rest_as_wasl":
-                who = [r for r in RUWAT if r not in seen]
-            seen += who
-            rid = f"{cat}#{i}"
-            n_rows += 1
-            wujuh = row.get("wujuh") or ([f"as waṣl ({row['wasl']})"] if row.get("wasl") else [])
-            wj = " / ".join(f'{esc(WAJH_AR.get(w, w))} <span class="en">{esc(w)}</span>' for w in wujuh)
-            extra = []
-            for k in ("cond", "place", "note"):
-                if row.get(k):
-                    extra.append(f'<div class="{k}"><b>{k}</b> {esc(row[k])}</div>')
-            flags = []
-            if row.get("option"):
-                flags.append('<span class="tag opt">option</span>')
-            if row.get("inherited"):
-                flags.append('<span class="tag inh">inherited from aṣl</span>')
-            cite = row.get("cite", "")
-            for bp in parse_cite(cite):
-                if bp not in SKIP_PAGES and bp not in pages:
-                    pages.append(bp)
-            trs.append(
-                f'<tr data-id="{esc(rid)}"><td class="who">{"، ".join(esc(RAWI_AR[r]) for r in who)}'
-                f'<div class="en">{esc(", ".join(who))}</div></td>'
-                f'<td class="wj">{wj} {"".join(flags)}<div class="cite">{esc(cite)}</div>{"".join(extra)}</td>'
-                f'<td class="mark"><label><input type="radio" name="{esc(rid)}" value="ok"> ✓</label>'
-                f'<label><input type="radio" name="{esc(rid)}" value="wrong"> ✗</label>'
-                f'<textarea placeholder="note" rows="1"></textarea></td></tr>')
-        figs = "".join(figure(b, p) for b, p in pages)
-        sections.append(
-            f'<section id="{esc(cat)}"><h2>{esc(CAT_AR.get(cat, cat))} <span class="en">{esc(cat)}</span></h2>'
-            f'<div class="split"><table><thead><tr><th>الرواة</th><th>الأوجه</th><th>review</th></tr></thead>'
-            f'<tbody>{"".join(trs)}</tbody></table><div class="pages">{figs}</div></div></section>')
-
-    rule = data["durrah_rule"]
-    intro = (f'<section id="durrah_rule"><h2>منهج الدرة <span class="en">the Durrah rule, rows marked '
-             f'"inherited"</span></h2><div class="split"><div class="rule">{esc(json.dumps(rule["aṣl"], ensure_ascii=False))}'
-             f'<div class="en">cite: {esc(rule["cite"])}</div></div><div class="pages">'
-             f'{"".join(figure("idah", p) for p in range(40, 44))}</div></div></section>')
-    nav = "".join(f'<a href="#{esc(c)}">{esc(CAT_AR.get(c, c))}</a>' for c in data["categories"])
-    not_read = "".join(f"<li>{esc(x)}</li>" for x in data.get("not_read_yet", []))
-    page = TEMPLATE.format(nav=nav, intro=intro, sections="".join(sections), n_rows=n_rows,
-                           n_cats=len(data["categories"]), not_read=not_read,
-                           imgs=json.dumps(imgs))
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(page, encoding="utf-8")
-    print(f"{OUT}: {n_rows} rows, {len(data['categories'])} categories, {len(imgs)} pages, "
-          f"{OUT.stat().st_size / 1e6:.1f} MB")
 
 
 TEMPLATE = """<!doctype html>
@@ -206,7 +78,7 @@ ul {{ font:13px system-ui,sans-serif; direction:ltr; text-align:left; color:var(
 <button id="copy">Copy answers</button></header>
 <nav><a href="#durrah_rule">منهج الدرة</a>{nav}</nav>
 <main>
-<p class="intro">{n_cats} categories, {n_rows} rows from <code>data/profiles.yaml</code>, each beside the
+<p class="intro">{n_cats} sections, {n_rows} rows, each beside the
 pages it cites (file page = printed page). Mark each row ✓ or ✗ and add a note where needed; marks are kept in
 this browser. "Copy answers" puts them on the clipboard as JSON to paste back to Claude.
 Pages from al-Īḍāḥ pp. 40–43 (the Durrah rule) are shown once, below.</p>
@@ -247,6 +119,3 @@ document.getElementById("copy").addEventListener("click", async () => {{
 count();
 </script></body></html>
 """
-
-if __name__ == "__main__":
-    main()

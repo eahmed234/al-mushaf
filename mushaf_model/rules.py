@@ -1,8 +1,7 @@
-"""Rules (docs/usul-model.md §5.3) as functions over segments: the spike's three families here, the hamz stratum in
-hamz.py.
+"""Rules (docs/usul-model.md §5.3) as functions over segments (the hamz stratum is in hamz.py).
 
-A rule has two halves: `find(ctx)` says where it applies in one word (its sites, each with the parameter key it needs,
-the old engine's category name so the spike's adapter can answer), and `act(ctx, site, value)` applies one value and
+A rule has two halves: `find(ctx)` says where it applies in one word (its sites, each with the parameter key it needs, the
+category name), and `act(ctx, site, value)` applies one value and
 returns the segments it touched. A rule never sees a rāwī or a place: `run` asks `params(key, word index)` for each
 site's value. A rule reads its own word, the first segment of the next word and whether the boundary after its word is
 a stop (`Ctx`); the only neighbour it writes is that first segment (`Ctx.set_next`). A rule that joins a word to the
@@ -10,17 +9,15 @@ next (the idghām and its ḍabṭ, the ghunnah, the naql and the two hamzahs ac
 not at a stop and not over a sūrah's end (`Ctx.sura_end`), which a passage over two sūrahs (a page) reads unjoined.
 
 Strata, in order (§5.3; and f, the waqf of Ḥamzah and Hishām on the stopped word, waqf.py, §6): (a) first the three
-madd keys that change no text (madd_arid at a stop, lin_hamz, madd_lazim_haraka: found on the word as given, as the old
-engine finds them before the uṣūl; nothing drawn), the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (b, b2)
+madd keys that change no text (madd_arid at a stop, lin_hamz, madd_lazim_haraka: found on the word as given, before the
+uṣūl; nothing drawn), the yāʾ al-iḍāfah, then the ṣilah of the hāʾ and of the mīm; (b, b2)
 the hamzah inside a word, then across words (hamz.py); (e) madd, computed from the
 segments the earlier rules left: a madd letter before a hamzah in its word (muttaṣil), at its word's end before a
 hamzah (munfaṣil, the ṣilah letter included), before a sākin or a doubled letter (lāzim), and after a hamzah (badal).
-The values the old engine draws differently: a madd sign for muttaṣil and lāzim always, for munfaṣil unless qaṣr;
+The values drawn: a madd sign for muttaṣil and lāzim always, for munfaṣil unless qaṣr;
 badal is never drawn (its sites are found, nothing is written).
 
-What each rule decides is the old engine's (mushaf_data/usul.py `_find_*`, `_apply_*`, `_ya_idafa`, `_silah_listed`,
-`_madd_pair`), restated over segments; where the old engine read another rule's choice, the rule here reads the
-segments the earlier stratum left.
+Where a rule depends on another rule's choice, it reads the segments the earlier stratum left.
 """
 from __future__ import annotations
 
@@ -34,7 +31,7 @@ SILAH = frozenset({"silah"})   # the tag of a ṣilah letter a rule wrote (the m
 
 
 class Unsupported(ValueError):
-    """A value the rule does not model (the site is then outside the spike)."""
+    """A value the rule does not model (the site is then not modelled)."""
 
 
 @dataclass
@@ -44,7 +41,7 @@ class Passage:
     of a hāʾ between two mutaḥarriks), and a rule that is waṣl-only checks `Ctx.stop`."""
     words: list[Word]
     stops: set[int] = field(default_factory=set)
-    count: str = "kufi"   # the verse count the reading follows (mushaf_data.counts.COUNTS): where the ruʾūs al-āy are
+    count: str = "kufi"   # the verse count the reading follows (data/counts.yaml): where the ruʾūs al-āy are
 
 
 @dataclass
@@ -72,7 +69,7 @@ class Ctx:
         """The word ends its sūrah (the spine's tag `sura_end`) and the passage reads on into the next sūrah with no
         stop after it (a page; at a stop `Ctx.stop` already says the word is not joined). Between two sūrahs the
         basmalah readers read the basmalah (wafi 45), Ḥamzah joins, and Warsh, Abū ʿAmr and Ibn ʿĀmir join or pause
-        (wafi 46), the pause preferred (wafi 47): the default reading, as the old engine's (`usul._across_suras`),
+        (wafi 46), the pause preferred (wafi 47): the default reading
         joins neither word to the other. The spine writes the last word for what follows it (`before_basmalah`)."""
         return not self.stop and any("sura_end" in x.tags for x in self.word)
 
@@ -100,7 +97,7 @@ class Ctx:
 
 @dataclass(frozen=True)
 class Site:
-    key: str          # the parameter it needs (the old engine's category, for the adapter)
+    key: str          # the parameter it needs (the category)
     seg: int          # the segment it is on
     ask: int = 0      # the word whose parameter it is, relative to this one (1: the next word's, as for the naql of a
                       # hamzah opening the next word into this word's last sākin)
@@ -183,7 +180,7 @@ class Rule:
 
 
 def _ya_case(ctx: Ctx) -> str:
-    """The yāʾ al-iḍāfah's case, from what the next word starts with (the table's six cases, mushaf_data.usul.YA_IDAFA)."""
+    """The yāʾ al-iḍāfah's case, from what the next word starts with (the table's six cases)."""
     n = ctx.nxt
     if n is None:
         return "ya_idafa_other"
@@ -287,7 +284,7 @@ def find_silah_listed(ctx: Ctx) -> list[Site]:
 
 
 def act_silah_listed(ctx: Ctx, site: Site, v: str) -> list:
-    """The listed hāʾ under its value (the old engine's _silah_listed): with or without a hamzah before it (أرجه), then
+    """The listed hāʾ under its value: with or without a hamzah before it (أرجه), then
     its ṣilah, its vowel alone, or sukūn."""
     w, j = ctx.word, site.seg
     rest, touched, hamz = v, [], False
@@ -373,9 +370,8 @@ def find_lazim(ctx: Ctx) -> list[Site]:
 def find_badal(ctx: Ctx) -> list[Site]:
     """A madd letter after a hamzah kept or changed (wafi 75-76), one site per word.
 
-    The alif: a hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا): the old engine's badal
-    (mushaf_data.usul._find_badal); and a hamzah tagged `badal_listed`. (A hamzah on a kashida before an alif is not
-    its site: see the spike's report, and build/badal/survey_warsh.txt for the alifs it leaves.) After the hamz stratum,
+    The alif: a hamzah on an alif or on the line followed by the alif of a madd (أٓ, or ءَا); and a hamzah tagged `badal_listed`. (A hamzah on a kashida before an alif is not
+    its site: see build/badal/survey_warsh.txt for the alifs it leaves.) After the hamz stratum,
     the madd after a hamzah that was moved away (naql): the alif a naql left with the madd glyph (`naql_madd`), or the
     small alif after the seat a naql left; and after the second of two hamzahs across words made a wāw or yāʾ
     (`second_changed`: يَالِهَةٗ). Not an alif the hamz stratum made of a second hamzah (`from_hamzah`): that alif is
@@ -406,7 +402,7 @@ def _badal_waw_ya(ctx: Ctx) -> list[Site]:
     before a hamzah (`_munfasil_end`: جَآءُوٓ أَبَاهُمۡ, the munfaṣil's), nor a letter made of a hamzah (`from_hamzah`).
     Not the badal's (wafi 76: Warsh reads them with qaṣr only, as every qāriʾ, so they are no choice): a hamzah kept after
     a sākin ṣaḥīḥ in its word (مَذۡءُومٗا, مَسۡـُٔولٗا, مَّسۡـُٔولُونَ; the article's lām is not of the word: من آمن, wafi
-    76). إسرائيل's yāʾ is the listed row's (data/usul/badal.yaml, wafi 76: Warsh's qaṣr at its places). A letter a rule
+    76). إسرائيل's yāʾ is the listed row's (badal.yaml, wafi 76: Warsh's qaṣr at its places). A letter a rule
     wrote that is not in the word (`NOT_THE_WORDS`: the ṣilah, the yāʾ zāʾidah of دُعَآءِۦ 14:40) is left: its badal is
     not stated on wafi 75-77. The madd letter after hamzat al-waṣl at a start (ٱئۡتِ, wafi 77) is no site: the model
     reads the word joined, where that letter is the hamzah itself (`from_hamzah`) or the hamzah stays."""
@@ -458,21 +454,19 @@ def _after_sahih(w, h: int) -> bool:
 
 
 def _munfasil_end(ctx: Ctx, j: int) -> bool:
-    """The madd letter ends its word before a hamzah, read joined (رَءَآ أَيۡدِيَهُمۡ): the munfaṣil's, not a badal (the old
-    detector saw the munfaṣil's madd sign there and did not take it)."""
+    """The madd letter ends its word before a hamzah, read joined (رَءَآ أَيۡدِيَهُمۡ): the munfaṣil's, not a badal."""
     n = ctx.nxt
     return j == last_sounding(ctx.word) and not ctx.stop and n is not None and n.hamzah is not None
 
 
 def _before_sakin(w, j: int) -> bool:
-    """The madd letter is before a sākin or a doubled letter (ءَآمِّينَ): the lāzim's, not a badal (the old detector saw
-    Ḥafṣ's madd sign there and did not take it)."""
+    """The madd letter is before a sākin or a doubled letter (ءَآمِّينَ): the lāzim's, not a badal."""
     return j + 1 < len(w) and (w[j + 1].shadda or _sakin(w[j + 1])) and w[j + 1].hamzah is None
 
 
 def act_badal(ctx: Ctx, site: Site, v: str) -> list:
     """A length the muṣḥaf does not draw, but for one shape: the alif a naql left with the madd glyph of أٓ (two alifs
-    written as one), whose glyph goes with qaṣr (the old engine's naql transform, which read the badal's choice)."""
+    written as one), whose glyph goes with qaṣr."""
     w, j = ctx.word, site.seg
     if v not in ("qasr", "tawassut", "tul"):
         raise Unsupported(v)
@@ -487,13 +481,13 @@ def act_none(ctx: Ctx, site: Site, v: str) -> list:
     return []
 
 
-# --- the three madd keys that change no text (docs/history-usul-model.md, "Stage 0, part 1") ---------------------------------
+# --- the three madd keys that change no text ---------------------------------
 # Found on the word as given (the base word or the rāwī's variant), before any rule has changed it: they run first in
-# stratum a, as the old engine finds them on the text before the uṣūl. No value is drawn (`act_none`).
+# stratum a, on the text before the uṣūl. No value is drawn (`act_none`).
 
 def find_madd_arid(ctx: Ctx) -> list[Site]:
     """At a stop: the madd letter (or dagger alif) before the last letter that base.py tags `arid` (patterns.madd_arid;
-    the madd_arid branch of mushaf_data.usul.detect: «madd ʿāriḍ li-l-sukūn», wafi 79-80, idah 85)."""
+    «madd ʿāriḍ li-l-sukūn», wafi 79-80, idah 85)."""
     if not ctx.stop:
         return []
     return [Site("madd_arid", j) for j, s in enumerate(ctx.word) if "arid" in s.tags][:1]
@@ -501,15 +495,14 @@ def find_madd_arid(ctx: Ctx) -> list[Site]:
 
 def find_lin_hamz(ctx: Ctx) -> list[Site]:
     """The līn letter before a hamzah in its word that base.py tags `lin` (patterns.lin_hamz;
-    mushaf_data.usul._find_sakt_shay_lin_hamz: wafi 82-83, idah 84)."""
+    wafi 82-83, idah 84)."""
     return [Site("lin_hamz", j) for j, s in enumerate(ctx.word) if "lin" in s.tags][:1]
 
 
 def find_lazim_haraka(ctx: Ctx) -> list[Site]:
     """The mīm ending a sūrah's opening letters (its name drawn with a madd: `madd_harfi`), read joined (not at a stop)
     before a word that opens with a hamzat waṣl or a hamzah: the mīm moved with a ḥarakah not its own (wafi 80-81). On
-    the spine these are الٓمٓ before ٱللَّهُ (3:1-2) and before أَحَسِبَ (29:1-2), the two words the old detector names
-    (mushaf_data.usul._find_madd_lazim_haraka); the opening letters ending in a mīm before any other word do not
+    the spine these are الٓمٓ before ٱللَّهُ (3:1-2) and before أَحَسِبَ (29:1-2), the two words it names; the opening letters ending in a mīm before any other word do not
     qualify."""
     w, n = ctx.word, ctx.nxt
     if ctx.stop or not w or n is None or not all("fawatih" in s.tags for s in w):
@@ -553,7 +546,7 @@ RULES = (
 # after every word's own hamz, so that it reads the word's hamzah as the word's own rules left it; c: idghām (idgham.py),
 # the meeting of a word's last letter with the next word's first, once the hamzah has settled both; d: imālah (imala.py),
 # read from the word's class (a tag), so an idghām that took a kasrah away does not stop it (wafi 65); f: the waqf of
-# Ḥamzah and Hishām on the stopped word (waqf.py, docs/usul-model.md §6), after madd, as the old engine took its stop
+# Ḥamzah and Hishām on the stopped word (waqf.py, docs/usul-model.md §6), after madd, taking its stop
 # forms from the word as read
 STRATA = ("a", "b", "b2", "c", "d", "e", "f")
 FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "silah_mim": "silah", "muttasil": "madd",

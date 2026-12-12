@@ -10,7 +10,7 @@
  * - `legend`: the key's label, then the same wajh label ("madd al-badal · tawassuṭ").
  *
  * A farsh feature (`farsh_feature`: ishmām, ikhtilās; mushaf_data/farsh_features.py) is no choice, so the catalogue
- * has no key for it and data/usul no label (the catalogue is made from frozen data): its labels are this module's
+ * has no key for it and data/labels.yaml no label: its labels are this module's
  * `FEATURE_LABELS`, the feature's name transliterated, nothing more ("farsh · ishmām"). `missingFeatureLabels` lists
  * a name of the engine's closed set that has none (web/test/labels.test.ts reads the set from the Python file).
  *

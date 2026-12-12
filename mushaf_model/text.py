@@ -1,15 +1,11 @@
-"""Text helpers and mark constants the model reads a written word with: copies of the old engine's, unchanged in
-behaviour (docs/history-usul-model.md, "Before the swap, part 2"), so that the run-time model imports nothing of `mushaf_data`.
+"""Text helpers and mark constants the model reads a written word with.
 
-Each says where it was copied from (at 123851c). A test (tests/test_model_text.py) holds each copy to its original
-over the whole spine while the old engine is still here.
-
-    clusters(word)      one base character and the marks after it (mushaf_data.text.clusters)
-    normalize(word)     the internal encoding of one word (mushaf_data.text.normalize)
-    plain(word)         the word's letters only, hamzah forms as alif, ى as ي (mushaf_data.usul._plain)
-    core(cluster)       a cluster without pause signs (mushaf_data.usul._core)
-    letters(word)       the word's clusters without pause signs, empty ones dropped: what the old detectors read
-    fold(s), skel(word) the letters a book word is matched by (tools.book.fold, mushaf_data.occurrences.skel)
+    clusters(word)      one base character and the marks after it
+    normalize(word)     the internal encoding of one word
+    plain(word)         the word's letters only, hamzah forms as alif, ى as ي
+    core(cluster)       a cluster without pause signs
+    letters(word)       the word's clusters without pause signs, empty ones dropped: what the patterns read
+    fold(s), skel(word) the letters a book word is matched by (tools.book.fold)
 """
 from __future__ import annotations
 
@@ -17,7 +13,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-# the marks (mushaf_data.usul's constants)
+# the marks
 MADDAH, SHADDA, SUKUN = "ٓ", "ّ", "ۡ"
 FATHA, DAMMA, KASRA = "َ", "ُ", "ِ"
 TANWIN = {"ً", "ٌ", "ٍ", "ࣰ", "ࣱ", "ࣲ", "ٖ", "ٗ", "ٞ"}  # incl. KFGQPC open tanwīn
@@ -29,7 +25,7 @@ PAUSE = set("ۖۗۘۙۚۛ۞۩")  # not U+06DC, the sign of sakt
 TATWEEL = "ـ"
 
 
-# --- mushaf_data.text -------------------------------------------------------------------------------------------------
+# --- clusters and encoding -------------------------------------------------------------------------------------------------
 
 # Mark order inside one letter: KFGQPC writes shadda before the vowel (U+0651 U+064E), the reverse of Unicode's canonical
 # order, so NFC/NFD can't be used; marks are sorted into these ranks, the source order kept within a rank.
@@ -83,25 +79,25 @@ def normalize(word: str) -> str:
     return "".join(_sort_marks(cl) for cl in clusters("".join(kept)))
 
 
-# --- mushaf_data.usul -------------------------------------------------------------------------------------------------
+# --- letters and clusters -------------------------------------------------------------------------------------------------
 
 def plain(w: str) -> str:
-    """The word's letters only (hamzah forms as alif, alif maqṣūrah as yāʾ). (mushaf_data.usul._plain)"""
+    """The word's letters only (hamzah forms as alif, alif maqṣūrah as yāʾ)."""
     w = re.sub("[ً-ٰٟۖ-ۭـ]", "", w)
     return re.sub("[أإآٱ]", "ا", w).replace("ى", "ي")
 
 
 def core(cl: str) -> str:
-    """A cluster without pause signs. (mushaf_data.usul._core)"""
+    """A cluster without pause signs."""
     return "".join(c for c in cl if c not in PAUSE)
 
 
 def letters(w: str) -> list[str]:
-    """The word's clusters as the old detectors read them: pause signs out, empty clusters dropped."""
+    """The word's clusters as the patterns read them: pause signs out, empty clusters dropped."""
     return [c for c in (core(c) for c in clusters(w)) if c]
 
 
-# --- tools.book.fold, mushaf_data.occurrences.skel ----------------------------------------------------------------------
+# --- fold and skeleton ----------------------------------------------------------------------
 
 _MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")
 _ALIF = str.maketrans("أإآٱى", "ااااي")
@@ -113,7 +109,7 @@ def fold(s: str) -> str:
 
 
 def skel(w: str) -> str:
-    """Letters for matching a book word with a Ḥafṣ word: no marks, alifs, hamzah or tatweel. (mushaf_data.occurrences.skel)"""
+    """Letters for matching a book word with a Ḥafṣ word: no marks, alifs, hamzah or tatweel."""
     w = fold(w).replace("ى", "ي")
     w = re.sub("[أإؤئآ]", "ء", w)  # one hamzah, any seat
     return re.sub("[^ء-ي]|[اـ]", "", w)

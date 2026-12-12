@@ -1,15 +1,12 @@
-"""The source files the model reads, read here without the old engine (docs/history-usul-model.md, "Before the swap, part 2").
-The files do not move and are not edited; each loader says which old loader it copies (at 123851c), and
-tests/test_model_text.py holds each to it while the old engine is still here.
+"""The source files the model reads.
 
-    words()            slot → Ḥafṣ's word, the whole Qurʾān (sources/spine/hafs.jsonl; mushaf_data.spine.words)
-    passage()          the spike's passage with the basmalah slots B:2:1-4 (mushaf_data.spine.passage)
-    farsh_texts()      slot → {hafs, groups} (data/farsh_text/*.yaml; mushaf_data.api.text_index)
-    usul_table(name)   one table of data/usul as it is (mushaf_data.usul_tables.tables()[name])
-    slot_data()        the slots a farsh place adds or empties (data/spine/slots.yaml; mushaf_data.spine.slot_data)
-    farsh_books()      slot → the farsh entries at it (data/farsh_books/*.yaml; mushaf_data.api.farsh_index("books"))
-    tahrir_budur()     slot → al-Budūr's taḥrīr statements there (data/tahrir/budur.yaml; mushaf_data.api.tahrir_index()[0])
-    RUWAT              the twenty ruwāt in the order of the qurrāʾ (mushaf_data.ruwat.RUWAT)
+    words()            slot → Ḥafṣ's word, the whole Qurʾān (sources/spine/hafs.jsonl)
+    passage()          the spike's passage with the basmalah slots B:2:1-4
+    farsh_texts()      slot → {hafs, groups} (data/farsh_text/*.yaml)
+    slot_data()        the slots a farsh place adds or empties (data/spine/slots.yaml)
+    farsh_books()      slot → the farsh entries at it (data/farsh_books/*.yaml)
+    tahrir_budur()     slot → al-Budūr's taḥrīr statements there (data/tahrir/budur.yaml)
+    RUWAT              the twenty ruwāt in the order of the qurrāʾ
 """
 from __future__ import annotations
 
@@ -31,7 +28,7 @@ RUWAT = [
     "ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris",
 ]
 
-_Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)   # libyaml's C loader where PyYAML has it (mushaf_data.yamlio)
+_Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)   # libyaml's C loader where PyYAML has it
 
 
 def load_yaml(path: Path):
@@ -82,12 +79,6 @@ def farsh_texts() -> dict[str, dict]:
     return out
 
 
-@lru_cache(maxsize=None)
-def usul_table(name: str) -> dict:
-    """data/usul/<name>.yaml as it is (shared: callers must not change it)."""
-    return load_yaml(DATA / "usul" / f"{name}.yaml") or {}
-
-
 @lru_cache(maxsize=1)
 def slot_data() -> dict:
     """data/spine/slots.yaml as it is: `added` (a slot a farsh place adds after a spine word, for its readers) and
@@ -118,7 +109,7 @@ def farsh_books() -> dict[str, list[dict]]:
 @lru_cache(maxsize=1)
 def tahrir_budur() -> dict[str, list[dict]]:
     """slot → al-Budūr's taḥrīr statements at it (data/tahrir/budur.yaml, each entry at every slot of its `place`): the
-    `tahrir` of a word record (mushaf_data.api.tahrir_index()[0]). Shared: callers must not change it."""
+    `tahrir` of a word record. Shared: callers must not change it."""
     p = DATA / "tahrir" / "budur.yaml"
     out: dict[str, list[dict]] = {}
     for e in (load_yaml(p) if p.exists() else None) or []:

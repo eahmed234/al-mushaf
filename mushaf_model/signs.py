@@ -10,7 +10,7 @@ rule may need is whether the reader stops, which is the passage's (`rules.Passag
     bare(word)         the word without its boundary (what base words and variants are)
     of(word)           the sign a decoded text carries, or None
 
-A `Word` decoded from a text still holds that text's own boundary (the round trip needs it: the old engine's texts
+A `Word` decoded from a text still holds that text's own boundary (the round trip needs it: some texts
 place some signs where no set would); it is never given a set's sign as well (`write` refuses both).
 """
 from __future__ import annotations

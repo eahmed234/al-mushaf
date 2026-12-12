@@ -1,9 +1,9 @@
-"""The choices of a passage and the choice read, without the old engine (docs/history-usul-model.md, "Stage 0, part 3a"): what a
-facade needs between the passage (span.py) and the text. It imports nothing of `mushaf_data`; a test checks that.
+"""The choices of a passage and the choice read: what a
+facade needs between the passage (span.py) and the text.
 
     C = of(rawi, ref, stop=None, choice=None)    # the passage's choices (its `farsh:` keys from `choice`)
     C.avail       key → {value: cites}: every uṣūl choice key the rules ask in the span, read with the default values,
-                  in the old engine's order (Mushaf.prepare's `avail`); single-valued keys included
+                  in the listing order (keys.yaml `order`; Mushaf.prepare's `avail`); single-valued keys included
     C.tied        {key: the key it follows}: the relation's equalities that bind in the span (api.tied)
     C.farsh       `farsh:<slot>` → {group key: options} (span.Span.keys)
     C.forms       [(label, combination)]: the stop forms of the stop word as the default reading reads it
@@ -13,33 +13,29 @@ facade needs between the passage (span.py) and the text. It imports nothing of `
 
 **The keys.** A key is the choice key (`Answer.key`) of a site the rules ask (statements.Params) in the default reading of
 the passage (strata a-e; the waqf stratum asks only `waqf_hamz` and `waqf`, which are no choice keys): on its slots,
-and on the context word where the passage does not stop (the old engine detects on the word read joined after the span,
+and on the context word where the passage does not stop (detected on the word read joined after the span,
 never after a stop), less the keys of the stop there (group 1 of the order, and `waqf_form`): the rules read the run's
 last word as stopped. A key that keys.yaml gives no `order` is a parameter of the engine, not a reader's choice (dabt,
 the madd_lazim cases, waqf_hamz, count). A key of the stop's hamzah (keys.yaml `waqf_form`) is none for a rāwī whose
-waqf stratum changes the stop's hamzahs (`waqf_hamz` not none): the stop form is his choice there (Mushaf._occs drops
-them, generate.WAQF_HAMZ_CATS). A munfaṣil the rules find on a letter an earlier rule wrote (a ṣilah letter, the
+waqf stratum changes the stop's hamzahs (`waqf_hamz` not none): the stop form is his choice there. A munfaṣil the rules find on a letter an earlier rule wrote (a ṣilah letter, the
 yāʾ of yāʾ al-iḍāfah or of a yāʾ zāʾidah: NO_MUNFASIL) counts only where Ḥafṣ's reading of the span has a munfaṣil on
-that word: the old engine detects the munfaṣil on Ḥafṣ's text, so it has an occurrence where Ḥafṣ writes the madd letter
+that word: the munfaṣil is detected on Ḥafṣ's text, so there is a site where Ḥafṣ writes the madd letter
 (the hāʾ's written ṣilah, 2:109:27) and none where only the rāwī reads one (Qālūn's ṣilah of the mīm al-jamʿ), reading the span's munfaṣil
-choice there (compare's `cross` in tools/model_parity.py). A copied fault of the old engine, listed in docs/history-usul-model.md
-("Stage 0, part 3a"). The keys are listed as the old engine lists them
-(keys.yaml `order`, statements_build.KEY_ORDER_*): by group (detected, added at the stop, listed), then word, then rank.
+choice there. The keys are listed in the order of keys.yaml `order`: by group (detected, added at the stop, listed), then word, then rank.
 
 **Values and cites** are the statements' (statements.Answer, the default first). The cites of a value: the statement's
-`cites` for the rāwī and value where the build wrote one (the old engine's profile's per-value cites,
-statements_build.Build.old_cites), else its `cite`; a value read from a case statement's `default` (the rāwī has no
-value of his own the key takes), and a statement with no cite, are labelled as the old engine labels such a value
+`cites` for the rāwī and value where it has one, else its `cite`; a value read from a case statement's `default` (the rāwī has no
+value of his own the key takes), and a statement with no cite, are labelled by `CITE_LABEL`
 (`as_hafs`; `CITE_LABEL`: `place_wujuh`, `usul/<table> listed`).
 
 **The stop forms** (Ḥamzah's ruwāt and Hishām, span.Span.stop_word): the waqf stratum's combinations of the stopped
-word as the strata before it left it (waqf.combos, every option on), those the old engine offers (each derivation with
-an old label, waqf.label; the word read alone, `prev` None: the old engine has no stop form of a first hamzah after the
+word as the strata before it left it (waqf.combos, every option on), those that have a label (each derivation with
+a label, waqf.label; the word read alone, `prev` None: no stop form of a first hamzah after the
 word before), less those an equality over the stop form refuses (budur 65, hamzah_hishm_two_tashil), each label once,
 in the combinations' order. A label's cites: its derivations' pages.
 
 **The choice read** (`Choices.resolve`): every key at the value asked for where the key offers it, else its first; a
-tied key at its parent's; a key asked a value it does not offer refused (ValueError, as Mushaf._resolve); a `farsh:`
+tied key at its parent's; a key asked a value it does not offer refused (ValueError); a `farsh:`
 value the rāwī lacks refused (ValueError, span.read). The stop form: the label asked for (ValueError where the stop
 word as read has no such form, as Mushaf.read), else the first form the relation allows with the selection, else the
 first. Then the relation judges the selection with the stop form (`scope="span"`: a row binds where its keys occur in
@@ -57,10 +53,10 @@ from .rules import RULES, Passage, Rule, run
 from .statements import Params, count_of, load as statements
 
 STRATA_BEFORE_STOP = tuple(r for r in RULES if r.stratum != "f")
-# the old engine's label for a value whose statement has no cite (Mushaf._cat_wujuh's "as_hafs", _wujuh's place entry
-# without a `cite`, usul_tables.listed_wujuh's listed entry without one)
-CITE_LABEL = {"engine": "as_hafs", "place": "place_wujuh", "elsewhere": "place_wujuh"}
-# the letters a munfaṣil on which is no choice (the old engine has no occurrence there): written by an earlier rule
+# the label for a value whose statement has no cite ("as_hafs", a place entry without a `cite`, a listed entry without
+# one)
+CITE_LABEL = {"fixed": "as_hafs", "place": "place_wujuh", "elsewhere": "place_wujuh"}
+# the letters a munfaṣil on which is no choice (no site there): written by an earlier rule
 NO_MUNFASIL = frozenset({"silah", "ya_idafa", "ya_zaida_letter"})
 
 
@@ -99,8 +95,8 @@ def _cite(st: dict | None, rawi: str, value: str) -> list[str]:
     if not st:
         return []
     own = (st.get("values") or {}).get(rawi)
-    if st.get("kind") in ("case", "engine") and (own is None or value not in own):
-        return ["as_hafs"]   # (the statement's `default`: the old engine's value for a rāwī with none of his own)
+    if st.get("kind") in ("case", "fixed") and (own is None or value not in own):
+        return ["as_hafs"]   # (the statement's `default`: the value for a rāwī with none of his own)
     per = (st.get("cites") or {}).get(rawi) or (st.get("cites") or {}).get("default")
     if per and value in per:
         return list(per[value])
@@ -115,7 +111,7 @@ def _cite(st: dict | None, rawi: str, value: str) -> list[str]:
 
 
 def order_of(site: Site, keys: dict) -> tuple:
-    """(group, rank) of a site's key in the old engine's order (keys.yaml `order`, `order_at`; statements_build)."""
+    """(group, rank) of a site's key in the order of keys.yaml (`order`, `order_at`)."""
     k = keys.get(site.answer.base) or keys.get(site.key) or {}
     o = k.get("order")
     for cond, at in k.get("order_at") or []:
@@ -166,7 +162,7 @@ def _listed_tags() -> frozenset:
 
 def _alone(ctx, f, sites, tags) -> list[frozenset]:
     """For each site: the listed tags without which the rule finds no site of its key on the word (the site is the
-    listed place's alone, not also its detector's: the old engine's listed occurrence, Mushaf._listed_occs)."""
+    listed place's alone, not also its detector's)."""
     w = ctx.passage.words[ctx.i]
     out = [set() for _ in sites]
     for t in tags:
@@ -218,7 +214,7 @@ class Choices:
     rawi: str
     ref: str
     span: SP.Span
-    sites: list                 # [Site] of the choice keys, in the old engine's order
+    sites: list                 # [Site] of the choice keys, in the listing order
     avail: dict                 # key → {value: cites}
     tied: dict
     farsh: dict
@@ -297,9 +293,9 @@ def form_cites(combo) -> list[str]:
 
 
 def stop_forms(segs, scope: str, rawi: str) -> list[tuple[str, tuple]]:
-    """The stop forms the old engine offers on the stopped word (module docstring): [(label, combination)], each label
+    """The stop forms offered on the stopped word (module docstring): [(label, combination)], each label
     once, in the combinations' order. [] for a rāwī the stop changes no hamzah of (`waqf_hamz` none) and a word with no
-    text; [("tahqiq", ())] for a word with no hamzah the stop changes (the old engine's one form there, waqf.forms)."""
+    text; [("tahqiq", ())] for a word with no hamzah the stop changes (its one form, waqf.forms)."""
     if not segs or scope == "none":
         return []
     if not Q.spots(segs, scope):
@@ -318,7 +314,7 @@ def stop_forms(segs, scope: str, rawi: str) -> list[tuple[str, tuple]]:
 
 
 def _hafs_munfasil(ref: str, stop) -> set:
-    """The words of the span where Ḥafṣ's reading has a munfaṣil (the old engine detects it on Ḥafṣ's text): from
+    """The words of the span where Ḥafṣ's reading has a munfaṣil (detected on Ḥafṣ's text): from
     Ḥafṣ's run of the span that records.py keeps (`records._hafs_run`, keyed on the span and the stop)."""
     from .records import _hafs_run
     return set(_hafs_run(ref, stop)[0])
@@ -350,7 +346,7 @@ def keeps(s: Site, P: SP.Span, p: Params, ref: str, stop) -> bool:
 
 
 def sort_key(s: Site, keys: dict) -> tuple:
-    """The old engine's order of the kept sites: by group, then word, then rank (one rank, one word: by letter, as a
+    """The order of the kept sites: by group, then word, then rank (one rank, one word: by letter, as a
     detector that finds several, the openings', yields them)."""
     g, r = order_of(s, keys)
     return g, s.i, r, s.seg

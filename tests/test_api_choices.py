@@ -10,7 +10,7 @@ from .needs import sources
 
 @sources
 class PlaceWujuh(unittest.TestCase):
-    """data/place_wujuh.yaml: a place whose wujūh differ from the category's elsewhere is `cat@slot`; the span's other
+    """data/statements/place_wujuh.yaml: a place whose wujūh differ from the category's elsewhere is `cat@slot`; the span's other
     occurrences keep the `elsewhere` / profile wujūh whatever the span's order."""
 
     @classmethod

@@ -75,8 +75,8 @@ one table that does not depend on the rāwī.
 | 1 | Base words | built from the spine at run time | no | `base.py`, `decode.py`, `segments.py`; tags: `patterns.py`, `data/statements/tags.yaml`, `lexicon.yaml` |
 | 2 | Variants | built from `data/farsh_text` at run time | by reading group | `variants.py` |
 | 3 | Rules | Python code, in strata | no | `rules.py`, `shape.py`, `hamz.py`, `idgham.py`, `imala.py`, `waqf.py` |
-| 4 | Statements | data, generated | yes | `data/statements/`, `statements.py` |
-| 5 | Relation | data, generated | yes | `data/relations/`, `data/ties.yaml`, `relations.py` |
+| 4 | Statements | data, edited by hand | yes | `data/statements/`, `statements.py` |
+| 5 | Relation | data, edited by hand | yes | `data/relations/`, `relations.py` |
 | 6 | Ḍabṭ writer | Python code | no | `write.py` |
 | 7 | Boundary signs | data, a set per print | no | `signs.py` |
 
@@ -104,8 +104,8 @@ write:
 
 A **tag** is a fact about a letter, never about a rāwī (`base.TAGS` says where each comes from; `base.KIND` sorts them).
 Three sources: the word's own segments or a pattern over its written clusters (`patterns.py`, restated from the old
-detectors, with their known faults kept: §9); a place list taken from a `data/usul` table (`data/statements/tags.yaml`);
-a word list the old engine kept in code (`data/statements/lexicon.yaml`). The imālah class of a word is a tag on the
+detectors, with their known faults kept: §9); a place list a table gives (`data/statements/tags.yaml`);
+a word list (`data/statements/lexicon.yaml`). The imālah class of a word is a tag on the
 letter that takes the sign.
 
 **Proof:** Ḥafṣ is an ordinary rāwī here. His values applied to the base words and written by the writer regenerate the
@@ -156,31 +156,33 @@ between two sūrahs is to be an option").
 **The verse count** is the reading's, not the rule's: `Passage.count`, set from the `count` statement (Warsh's Madanī,
 Abū ʿAmr's Baṣrī, the Kūfī otherwise).
 
-**Not ruled by a rule.** The rāʾ (tarqīq) and the lām (taghlīẓ) have tables (`data/usul/tarqiq_ra.yaml`,
-`taghliz_lam.yaml`) but the old engine never emitted them, so there is nothing to port: no occurrence of either in the
+**Not ruled by a rule.** The rāʾ (tarqīq) and the lām (taghlīẓ) have tables (`data/statements/tarqiq_ra.yaml`,
+`taghliz_lam.yaml`, statements files like the others) but no rule reads them: no occurrence of either in the
 whole Qurʾān reaches `Mushaf.choices`. They are new rule families (§9).
 
 ### 5.4 Statements
 
 One shape for everything a book says about a rule: a statement has an `id` (the choice key), a `rule` (a key a rule
 asks, or `table:<name>`: every key of that table), a `where` selector, `values` per rāwī (the first is the default) and a
-`cite`. The schema is in [data.md](data.md#statements-generated).
+`cite`. The schema is in [data.md](data.md#statements).
 
 - **Most specific wins.** A place beats a lemma, a lemma beats a tag, a tag beats the empty selector; a key's own
   statement beats its table's. Two statements of equal rank on one site are an error (`statements.Conflict`), and the
-  build checks every site a selector names.
+  validator checks every site a selector names.
 - **Exceptions have three verbs:** replace the input (a variant, layer 2); set a parameter at a selector (a statement);
   trigger or block a rule at a selector (a statement whose value is on/off). Where a listed entry and a case of the
-  same table meet at equal rank, the old precedence is kept by splitting the statement; the build lists each split.
+  same table meet at equal rank, the statement is split so that no two are of equal rank on one site.
 - **The statement id is the choice key**, equal to the old engine's key wherever there was one, so the packs keep their
   keys. A finer distinction is a new statement with a narrower selector, perhaps a new tag: no engine change, and the
   text is identical until its values differ.
-- **Generated, not typed.** `python3 -m mushaf_model.statements_build` writes `data/statements/` from `data/usul/`,
-  `place_wujuh.yaml` and a few constants (`--check` says whether the files are current; a test fails when they are
-  not). To change what a rāwī reads, edit the table and rebuild. The build reports every table row it could not express
-  (cases no rule asks: the engine gaps of §9).
-- `keys.yaml` also carries what the facade needs from the old engine's behaviour as data: the order in which a span
-  lists its keys (`order`), the record's table and case (`record`), and which keys belong to the stop's hamzah.
+- **Edited by hand, and checked.** `data/statements/` is the authored record: to change what a rāwī reads, edit the
+  statement and cite the page. `python3 -m mushaf_model.validate` (stage `statements` of `tools/check.py`) fails on an
+  unknown key, rule or rāwī, a value a key cannot take, a slot not on the spine, a statement with no cite and two
+  statements of equal rank on one site ([data.md](data.md#statements)). What a table stated that no key takes is kept in
+  the statement's `unread`, and never read (the engine gaps of §9).
+- `keys.yaml` also carries what the facade needs as data: the order in which a span lists its keys (`order`), the
+  record's table and case (`record`, named in `cases.yaml`), which keys belong to the stop's hamzah and which keys the
+  packs do not show (`hidden`).
 
 ### 5.5 The relation
 
@@ -189,12 +191,12 @@ What may be read together, over statement values. Three kinds of row (`data/rela
 1. **Sources**: a tree under each rāwī ending in leaves (book + chain); an attribution says which sources carry a value;
    a selection is valid when at least one in-scope leaf carries every value in it, so restrictions fall out and nobody
    writes them. **Not built**: `sources.yaml` is the empty scaffold (the ṣughrā has one source per rāwī).
-2. **Implications** (`implications.yaml`): "this tuple of values may be read together", generated from
-   `data/constraints.yaml`. Warsh has 16 enforced rows and Khallād one (his sakt_al against the stop form of the hamzah
+2. **Implications** (`implications.yaml`): "this tuple of values may be read together", each row with its page. Warsh has 16 enforced rows and Khallād one (his sakt_al against the stop form of the hamzah
    after lām al-taʿrīf); Khalaf's is not enforced. With sources entered they would become checks on the computed result.
 3. **Equalities** (`equalities.yaml`): choices that move together. The old engine's `tied` (a finer case follows the
    category it refines where the span offers both the same values), al-Budūr 65 (the stop form's tas-hīl derivations
-   take one length), and `data/ties.yaml`, the model's own ties (Qālūn's ṣilah of the mīm is one choice, wafi 51).
+   take one length), and the model's own ties, rows with a `decision` (`tie:qalun_silah_mim`: Qālūn's ṣilah of the
+   mīm is one choice, wafi 51).
 
 Farsh variants and waqf forms are values like any other, so both can be bound here. The stop form's derivations are
 positions in a row (the waqf seam of §6). Ordered values ("at least", "no longer than") are not built: no constraint of
@@ -278,15 +280,15 @@ the freeze. That is stage 5. Today the proofs are the parity tools of §8, which
   sughrā edition with no options and the books' farsh only; `count`, `who`, `explain`, the old private methods and the
   kubrā edition are not there ([api.md](api.md)).
 - **Hidden keys.** Where the model has a key with more than one value and the old engine had none, the facade hides it
-  (`api.HIDE`), so no new choice appeared in the packs at the switch; the rules still read it at its first value.
+  (`hidden` in `keys.yaml`, read into `api.HIDE`; the conditions are `api.HIDDEN_WHEN`), so no new choice appeared in
+  the packs at the switch; the rules still read it at its first value.
 - **Records.** The rule records render draws from (`records.py`) mark letters by running the rule's `act` with the
   value read and with Ḥafṣ's value, and keeping the letters that differ.
 - **The model's packs** are built with `render.pack` (`render/engine.py` picks the engine). Validity rows and `as_base`
   come from the relation (`render/validity.py`); the catalogue carries the `relations` field, and the web judges
   the whole reading by it. Page packs did not change (schema 5, [packs.md](packs.md)).
-- `statements_build`, `relations_build`, `adapter.py` and the parity tools still import the old engine (they read its
-  tables and compare against its text); nothing on the run-time path does. The model build of the packs still takes a few
-  helpers from `mushaf_data` (paths, the spine, `text.clusters`, the uṣūl tables for the catalogue's labels).
+- The model build of the packs still takes a few helpers from `mushaf_data` (paths, the spine, `text.clusters`); the
+  catalogue's labels come from `data/labels.yaml`.
 
 **Stages of the switch** (each could ship and be undone alone):
 
@@ -331,10 +333,12 @@ accepted), KFGQPC's prints (`checks.api`) and the pages.
   that has them. Tests of the old engine's internals go with it; a test of a fact is kept on the model.
 - The pinned checks: a stop inside an āyah, the occurrences with their wujūh and a reading with no farsh are ported or
   retired; the kubrā edition's check is parked until the kubrā is rebuilt on the model.
-- `data/statements/` and `data/relations/` become the authored record. `data/usul/`, `categories.yaml`,
-  `profiles.yaml` and `constraints.yaml` leave the tree with the old engine. Statements lose what only mirrored it
-  (`row`, `kind: engine`, `cites`; the old listing order and record names in `keys.yaml`).
-- The hidden keys (`api.HIDE`) stay hidden and the list moves into data; showing one is a ruling on a reading.
+- `data/statements/` and `data/relations/` are the authored record. **Done:** the uṣūl tables, `categories.yaml`,
+  `profiles.yaml`, `constraints.yaml` and `ties.yaml` left the tree; the generators are gone and both directories are
+  edited by hand and checked by `mushaf_model.validate`; statements lost `row` and `kind: engine` (now `kind: fixed`,
+  `fixed.yaml`); relations rows lost `from`. **To do:** statements lose `cites`; the old listing order (`order`) and the
+  record names (`record`) in `keys.yaml` leave once nothing needs them.
+- The hidden keys stay hidden and the list is in data (`hidden` in `keys.yaml`); showing one is a ruling on a reading.
 - The shared base (spine, paths, ruwāt, YAML, text, cache, counts) moves to its own package.
 - `checks.api --quick` takes about 1½ min on the model (seconds on the old engine); a full model pack build is about
   30 to 35 minutes with seven workers, the old engine's about 11.

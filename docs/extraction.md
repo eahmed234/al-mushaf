@@ -33,7 +33,7 @@ Two lines of work ran on this flow:
 
 | Line | Prompt | Rows | Builders | Output | State |
 | --- | --- | --- | --- | --- | --- |
-| Uṣūl tables | `prompt_rules.md` (a second, unifying prompt and its scripts were retired on 2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | built once from the rows (2026-11-26); since 2026-12-05 `data/usul/` is edited by hand, citing the page, its listed words' places too | `data/usul/` | goes with the old engine (stage 5, [usul-model.md](usul-model.md) §8); section 3 |
+| Uṣūl tables | `prompt_rules.md` (a second, unifying prompt and its scripts were retired on 2026-12-05) | `pipeline/out/rules/`, `pipeline/out/unified/` | built once from the rows (2026-11-26); the tables are gone; their statements, `data/statements/`, are edited by hand, citing the page | `data/statements/` | section 3 |
 | Farsh | `prompt_farsh.md` (readers), `prompt_farsh_text.md` (writers), `prompt_budur.md` (al-Budūr verdicts) | `pipeline/out/farsh/{wafi,idah}/`, `pipeline/out/farsh_text/`, `pipeline/out/budur_verdicts/` | `farsh_books`, `farsh_text`, `farsh_ops` | `data/farsh_books/`, `data/farsh_text/` | the import is finished (all 114 sūrahs); corrections by hand (section 2) |
 | Smaller lines | see below | | | | mostly done |
 
@@ -156,17 +156,16 @@ python3 -m checks.budur_lookup --surah 16 17 --packet | --sort       # al-Budūr
 ## 3. Changing the uṣūl
 
 The uṣūl are not frozen (decided 2026-12-11). What shows a change is `tools/recorded.py` (the model's own recorded output:
-which rāwī and sūrah moved), `checks.api` against KFGQPC, and the pages ([usul-model.md](usul-model.md) §8). The old engine
-and `data/usul/` go in stage 5; until then:
+which rāwī and sūrah moved), `checks.api` against KFGQPC, and the pages ([usul-model.md](usul-model.md) §8).
 
-1. A table fix is an edit of its `data/usul/*.yaml` file, citing the page; a listed entry's places are written
-   by hand. Add a test that fails without the fix, in the test module
+1. A fix is an edit of a statement in `data/statements/` (or a row of `data/relations/`), citing the page; a listed
+   statement's places are written by hand. `python3 -m mushaf_model.validate` checks the files. Add a test that fails without the fix, in the test module
    for that behaviour (`tests/test_imala.py`, `tests/test_badal.py`, …).
 2. A known uṣūl problem is an entry of `data/usul_problems.yaml` (fields: `id` (unique, snake_case), `status` (`open` |
-   `ruled` | `fixed`), `category` (a `data/usul` table, or `engine`), `slots`, `ruwat`, `engine` (what the engine reads),
+   `ruled` | `fixed`), `category` (a rule table of `data/statements/keys.yaml`, or `engine`), `slots`, `ruwat`, `engine` (what the engine reads),
    `page` (what the page or KFGQPC says), `cite`, `found` are required; `ruling` (for `ruled`: the ruling and its date),
    `commit` (for `fixed`), `note` are optional). Check with `python3 -m pipeline.usul_problems [--slot S:A:W] [--status open]`.
-3. After any change to `data/usul` or the engine, run `python3 tools/recorded.py check` and `python3 -m checks.api` on the sūrahs it reaches.
+3. After any change to `data/statements`, `data/relations` or the engine, run `python3 tools/recorded.py check` and `python3 -m checks.api` on the sūrahs it reaches.
 4. An engine change meant to change no reading is proven with `tools/golden.py`:
    `python3 tools/golden.py take --label before` in a clean checkout of the base (`git worktree add`), copied into this
    checkout's `build/golden/before`, then `MUSHAF_NO_CACHE=1 python3 tools/golden.py take --label after`, then

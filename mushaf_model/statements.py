@@ -1,6 +1,5 @@
 """The statements layer's resolver (docs/usul-model.md §5.4): which values a rāwī has for a rule's key at a site, from
-data/statements/ alone (written by mushaf_model/statements_build.py from today's tables). It imports nothing of the old
-engine (`mushaf_data`); a test checks that.
+data/statements/ alone (edited by hand).
 
     S = load()                                   # data/statements, once per process
     a = S.resolve(rawi, key, slot)               # Answer: values (first = default), the choice key, the statement
@@ -11,7 +10,9 @@ A statement: `id` (the choice key; "{key}" and "{place}" stand for the key asked
 asks, or `table:<name>`: every key whose `listed` table it is, keys.yaml), `where` (a selector: {} every
 site, {place: [slots]}, {lemma: [words]} (lemmas.yaml gives each word's slots), {tag: [tags]} the site's word carries
 one), `when` (optional: {edition: kubra} or {option: <table>:<id>}), `values` (rāwī → values in order, first the
-default; `default` for a rāwī the statement does not name), `cite`, `row` (where it came from). Two kinds act on the
+default; `default` for a rāwī the statement does not name), `cite` (a list, or rāwī → list), and optionally `source`
+(pages not shown in the packs), `unread` (rāwī → values the table states that no key takes: kept, not read), `case`
+and `words` (a listed statement: the case it is listed under, its words). Two kinds act on the
 key rather than its values: `refile` (`as`: at these places a key of the table that is not among `as` is read as the
 first of them, the table's own case of the place) and `own_key` (the place's choice is its own whatever the values).
 
@@ -21,9 +22,9 @@ without. A statement counts for a rāwī only if it names him with a value the k
 statements of the same rank naming the rāwī on one site raise `Conflict`. No statement naming him: the `default` of the
 key's empty-selector statement.
 
-The choice key (the id: today's key, so the packs do not change): the winning statement's id, "{key}@{place}" read as
-`<key>@<slot>` only where its values differ, as a set, from what the rāwī reads there without the statements of its
-rank and above (api.Mushaf._key), or where it is `own_key`; else the key.
+The choice key: the winning statement's id, "{key}@{place}" read as `<key>@<slot>` only where its values differ, as a
+set, from what the rāwī reads there without the statements of its rank and above, or where it is `own_key`; else the key.
+mushaf_model/validate.py checks the files.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "statements"
-META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml")   # the files that hold no statements
+META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml", "cases.yaml", "kabir_letters.yaml")   # no statements
 RANK = {"place": 3, "lemma": 2, "tag": 1}
 
 
@@ -51,6 +52,13 @@ class Answer:
     key: str                     # the choice key
     base: str                    # the key read (the asked key, or the table's own case at a refiled place)
     statement: dict | None = field(default=None, repr=False)
+
+
+def _name(s: dict) -> str:
+    """A statement as a message names it: its rule and kind, and its first place or lemma."""
+    w = s.get("where") or {}
+    at = (w.get("place") or w.get("lemma") or w.get("tag") or [""])[0]
+    return f"{s.get('rule')} {s.get('kind')}{' ' + str(at) if at else ''}"
 
 
 def _load_yaml(path: Path):
@@ -139,7 +147,7 @@ class Statements:
         top = max(r for r, _, _ in named)
         win = [x for x in named if x[0] == top]
         if len(win) > 1:
-            raise Conflict(f"{rawi} {key}: {len(win)} statements of rank {top} ({', '.join(x[1]['row'] for x in win)})")
+            raise Conflict(f"{rawi} {key}: {len(win)} statements of rank {top} ({', '.join(_name(x[1]) for x in win)})")
         return win[0]
 
     def _default(self, rawi, key, cands, below=None):
@@ -204,9 +212,15 @@ def load() -> Statements:
     return Statements(*read_dir())
 
 
+@lru_cache(maxsize=None)
+def meta(name: str):
+    """data/statements/<name>.yaml, a file of META, as it is (shared: callers must not change it)."""
+    return _load_yaml(DIR / f"{name}.yaml") or {}
+
+
 def conflicts(S: Statements, ruwat) -> list[str]:
     """Every site a selector names where two statements of equal rank name one rāwī, and every key whose rāwī has no
-    value (the build's check)."""
+    value."""
     out = []
     for k, p in sorted(S.sites()):
         for r in ruwat:
@@ -225,7 +239,7 @@ def conflicts(S: Statements, ruwat) -> list[str]:
 
 
 class Params:
-    """The rules' parameters from the statements (replaces mushaf_model/adapter.py's Params).
+    """The rules' parameters from the statements.
 
     p = Params(rawi, slots, choice, waqf=..., words=..., edition=..., options=...)
     p(key, i)     the value at word i: the reader's choice where it names one of the statement's values (`<key>@<slot>`,
@@ -233,7 +247,7 @@ class Params:
     p.asked       [(slot, key, value, where from)]
 
     `choice` is the reader's selection (choice key → value). Which selections are valid is the relation layer's (§5.5,
-    step 4); the parity hands over the old engine's resolved choice. `waqf` (slot → stop-form label) and the `waqf`
+    step 4). `waqf` (slot → stop-form label) and the `waqf`
     key are the stop form the reader chose (mushaf_model/waqf.py), not a statement. `words` (the passage's words) give
     a tag selector its site's tags."""
 

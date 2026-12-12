@@ -34,7 +34,7 @@ NO_SITE = [
     ("12:16:1", "a wāw ending its word before a hamzah: the munfaṣil's, as for the alif"),
     ("14:40:9", "the yāʾ zāʾidah a rule writes: not stated on wafi 75-77, left (a question)"),
 ]
-LISTED_QASR = "2:40:2"   # إسرائيل (wafi 76): the site, with Warsh's qaṣr alone (data/usul/badal.yaml listed[0])
+LISTED_QASR = "2:40:2"   # إسرائيل (wafi 76): the site, with Warsh's qaṣr alone (a listed statement of data/statements/badal.yaml)
 
 
 def _badal(rawi: str, slot: str) -> dict:

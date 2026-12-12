@@ -5,8 +5,8 @@
  * cite. Farsh wujūh and place words are Qurʾānic word texts and stay.
  *
  * Public text only: of the catalogue's free text the site gets the key's label and each wajh's label, nothing else.
- * A key's label is cut from data (`publicLabel`): the head of its table's `what` (data/categories.yaml) and of its
- * case (data/usul), before any gloss, example list or working note; no description, note, condition or rule prose
+ * A key's label is cut from data (`publicLabel`): the head of its table's `what` (data/labels.yaml) and of its
+ * case (data/statements/cases.yaml), before any gloss, example list or working note; no description, note, condition or rule prose
  * is published (`assertPublic` fails the publish if one is left).
  */
 

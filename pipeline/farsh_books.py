@@ -807,32 +807,42 @@ USUL_TOPIC = {"ha_mim_jam": "الهاء|الميم", "hamz_mufrad": "همز|ال
 
 @lru_cache(maxsize=1)
 def _usul_entries() -> list[dict]:
-    """data/usul's cases and listed entries for the tables in USUL_TOPIC: [{table, case, keys,
-    cites, ruwat}]. A case's keys are the words in its name's brackets (عليهم، إليهم، لديهم)."""
-    import yaml
-    from mushaf_data import yamlio
-
-    from mushaf_data.paths import DATA
+    """The statements of the tables in USUL_TOPIC (data/statements): [{table, case, keys, cites, ruwat, listed,
+    places}]. A case is a key's statement of kind `case` (keys.yaml `table`, `case`), named by
+    data/statements/cases.yaml; its keys are the words in its name's brackets (عليهم، إليهم، لديهم). A listed
+    statement's places are its `where`, its keys the words at them, its case its `case`."""
+    from mushaf_data.spine import words
+    from mushaf_model.statements import load, meta
+    S, names, W = load(), meta("cases"), words()
     out = []
     for t in USUL_TOPIC:
-        tab = yamlio.safe_load((DATA / "usul" / f"{t}.yaml").read_text(encoding="utf-8"))
-        for c in tab.get("cases") or []:
-            name = str(c.get("case", ""))
+        cases: dict[int, dict] = {}
+        for s in S.statements:
+            k = S.keys.get(s["rule"]) or {}
+            if s.get("kind") != "case" or k.get("table") != t:
+                continue
+            e = cases.setdefault(k["case"], {"cites": set(), "ruwat": set()})
+            c = s.get("cite") or []
+            e["cites"] |= {x for v in (c.values() if isinstance(c, dict) else [c]) for x in v or []}
+            e["ruwat"] |= set(s.get("values") or {}) - {"default"}
+        for n, e in sorted(cases.items()):
+            name = str(names[t][n])
             ex = " ".join(re.findall(r"\(([^)]*)\)", name))
-            ru = c.get("ruwat") or {}
-            cites = {x for v in ru.values() for x in (v or {}).get("cite") or []} | set(c.get("cite") or [])
             out.append({"table": t, "case": name, "keys": {_flat(_key(w)) for w in ARABIC.findall(ex)} - {""},
-                        "cites": cites, "ruwat": set(ru), "listed": False})
-        for x in tab.get("listed") or []:
-            ws = [w for v in x.get("words") or [] for w in ARABIC.findall(str(v))]
-            out.append({"table": t, "case": str(x.get("case", "")), "keys": {_flat(_key(w)) for w in ws} - {""},
-                        "cites": set(x.get("cite") or []), "ruwat": set(x.get("ruwat") or {}), "listed": True,
-                        "places": set(x.get("places") or x.get("candidates") or [])})
+                        "cites": e["cites"], "ruwat": e["ruwat"], "listed": False})
+        for s in S.statements:
+            if s.get("kind") != "listed" or s["rule"] != f"table:{t}":
+                continue
+            places = (s.get("where") or {}).get("place") or []
+            out.append({"table": t, "case": str(s.get("case", "")), "keys": {_flat(_key(W[p])) for p in places if p in W} - {""},
+                        "cites": set(s.get("cite") or []),
+                        "ruwat": (set(s.get("values") or {}) | set(s.get("unread") or {})) - {"default"},
+                        "listed": True, "places": set(places)})
     return out
 
 
 def usul_row(r: dict) -> str | None:
-    """"table: case" when an uṣūl table holds the row: a case or listed entry of data/usul cites the
+    """"table: case" when an uṣūl table holds the row: a case or listed statement of data/statements cites the
     row's own page and names its word (عليهم، إليهم، لديهم: wafi 51 states hāʾ al-jamʿ in
     al-Fātiḥah's chapter, and ha_mim_jam cites it). Such words take no farsh entry."""
     cite, k = f"{r.get('book')} {r.get('page')}", _flat(_key(str(r["words"])))
@@ -843,16 +853,15 @@ def usul_row(r: dict) -> str | None:
 
 
 def usul_covers(slot: str, hafs: str, rawi: str, reading: str) -> str | None:
-    """"table: case" when a listed entry of data/usul gives this rāwī's reading of the word on the
-    matter the farsh reading speaks of (Abū Jaʿfar's النبيء family: hamz_mufrad, idah 115). An
-    entry covers its stored places only (its `places`; a flagged entry its candidates): يكذبون
-    is a yāʾ zāʾidah in al-Qaṣaṣ, not at 2:10."""
+    """"table: case" when a listed statement of data/statements gives this rāwī's reading of the word on the
+    matter the farsh reading speaks of (Abū Jaʿfar's النبيء family: hamz_mufrad, idah 115). A
+    statement covers its places only: يكذبون is a yāʾ zāʾidah in al-Qaṣaṣ, not at 2:10."""
     from .farsh_chapters import END  # how a yāʾ word ends: the anchored places match any form
     for e in _usul_entries():
         if e["table"] in END and not re.search(END[e["table"]], hafs):
             continue
         if e["listed"] and rawi in e["ruwat"] and re.search(USUL_TOPIC[e["table"]], reading) and \
-                slot in e["places"]:  # stored slots; a flagged entry: its candidates
+                slot in e["places"]:
             return f"{e['table']}: {e['case']}"
     return None
 
@@ -995,15 +1004,15 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
     # the sakt of the opening letters is uṣūl (sakt_huruf), not farsh (its الم took لَمۡ، فَلَمَّآ)
     every = [r for r in every if not (r["where"] == "all" and re.search("السكت|بسكت", r["reading"]))]
     # the imālah of رأى (wafi 259-261, in al-Anʿām's chapter) is imālah: the farsh text doesn't write
-    # it and the engine's imālah takes it (data/usul has no رأى yet: a gap, STATUS)
+    # it and the engine's imālah takes it (no statement has رأى yet: a gap, STATUS)
     every = [r for r in every if not (r.get("book") == "wafi" and r.get("page") in (259, 260, 261)
                                       and _key(str(r["word"])) == "ري")]
-    # so is the imālah of التوراة (wafi 230 "أمالوا الألف من لفظ التوراة حيث وقع"; data/usul/imala.yaml has
+    # so is the imālah of التوراة (wafi 230 "أمالوا الألف من لفظ التوراة حيث وقع"; data/statements/imala.yaml has
     # only the Durrah's, idah 142, unanchored): no farsh entry, reported (a gap, STATUS)
     imala_words = [r for r in every if r.get("book") == "wafi" and r.get("page") == 230 and _key(str(r["word"])) == "لتورة"]
     if imala_words and any(r["sura"] == sura for r in imala_words):
         problems.append({"imala_word": "التوراة", "rows": len(imala_words), "cite": "wafi 230",
-                         "note": "imālah, not farsh; data/usul/imala.yaml lacks the fourteen's"})
+                         "note": "imālah, not farsh; data/statements/imala.yaml lacks the fourteen's"})
     every = [r for r in every if not any(r is x for x in imala_words)]
     every = [x for r in every for x in site_rows(r)]  # a listed row in every sūrah its sites name
     allrows = [r for r in every if r["sura"] == sura]

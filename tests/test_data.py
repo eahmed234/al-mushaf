@@ -1,4 +1,4 @@
-"""data/place_wujuh.yaml (the places whose wujūh differ from the category's elsewhere) names real ruwāt and keys."""
+"""data/statements/place_wujuh.yaml (the places whose wujūh differ from the category's elsewhere) names real ruwāt and keys."""
 import unittest
 
 from mushaf_data.ruwat import RUWAT

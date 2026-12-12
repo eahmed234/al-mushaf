@@ -9,13 +9,13 @@ One picture, then what each folder is and whether the web render depends on it.
         │ pipeline/  model readers + builders     │ tools/build_spine.py
         ▼                                        ▼
  data/  the facts, each with a page cite    sources/spine/hafs.jsonl  (the Ḥafṣ words)
-   usul/  farsh_books/  farsh_text/              │
-   farsh_edits/ (hand fixes the builds apply)    │
-   constraints, counts, layout/ …                │
+   statements/  relations/ (edited by hand)      │
+   farsh_books/  farsh_text/  farsh_edits/       │
+   counts, layout/ …                             │
         └──────────────┬─────────────────────────┘
                        ▼
  mushaf_model/  the engine:  Mushaf.read(rawi, ref, choice) → words + rules      docs/api.md, usul-model.md
-                reads data/statements, data/relations (generated from data/usul, constraints)
+                reads data/statements, data/relations, the farsh files
                        │
                        ▼
  render/        page.py → page view JSON (one rāwī, one page)                    docs/render.md
@@ -34,9 +34,9 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 
 | Folder | What it is | On the path to the web render? |
 | --- | --- | --- |
-| `data/` | The facts: uṣūl tables, farsh places and their text, taḥrīr constraints, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
+| `data/` | The facts: what each rāwī reads (statements), which wujūh go together (relations), farsh places and their text, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
 | `mushaf_model/` | The engine (since 2026-12-10): the uṣūl model, and `api.py`, its facade (`Mushaf`). [usul-model.md](usul-model.md) | yes |
-| `mushaf_data/` | The old engine (no longer selectable; to be retired) and what the build and render still take from it (spine, paths, cache, ruwāt, the uṣūl tables the generators read). `api.py` is its entry point (`Mushaf`); `usul.py` detects where each rule applies and transforms the text; `usul_tables.py`, `cases.py`, `profiles.py`, `constraints.py`, `counts.py`, `waqf.py`, `spine.py` load the data. [api.md](api.md) | yes |
+| `mushaf_data/` | What is left of the old engine (retired, tag `old-engine-final`): the shared base the model, the build and the render still take (spine, paths, cache, ruwāt, YAML, text, counts, farsh features). [api.md](api.md) | yes |
 | `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`layout.py`, off the live path, recovers KFGQPC's line breaks for `tools/line_samples.py`; the old renderer's reference outputs are in `tests/fixtures/old_renderer/`) |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
@@ -65,14 +65,11 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 The result is the word's text plus the list of rules that made it, each with its cite. The renderer turns rules into
 marks and options; the checks compare the text with KFGQPC's.
 
-`data/statements/` and `data/relations/` are generated from `data/usul/`, `data/place_wujuh.yaml` and
-`data/constraints.yaml`: edit a table, then run the builds (`python3 -m mushaf_model.statements_build`,
-`python3 -m mushaf_model.relations_build`; [data.md](data.md)).
+`data/statements/` and `data/relations/` are edited by hand, each value with its page; `python3 -m mushaf_model.validate`
+checks them ([data.md](data.md#statements)).
 
-**The old engine** (`mushaf_data/`) took another path to the same answers: for each word it took the
-Ḥafṣ word, substituted the farsh text, detected where each rule applies (`usul.detect`, 35 detectors on Ḥafṣ's ḍabṭ,
-plus the words the tables list), looked up the rāwī's wujūh in `data/usul/`, applied them to the text, checked
-`data/constraints.yaml` and applied the stop forms. Nothing selects it any more; it will be retired (stage 5).
+**The old engine** (`mushaf_data/`, retired; its code and tables are under the tag `old-engine-final`) took another path to the same
+answers: it detected where each rule applies on Ḥafṣ's ḍabṭ, looked up the rāwī's wujūh in its uṣūl tables and applied them to the text.
 
 ## Two rules that shape everything
 

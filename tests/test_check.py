@@ -32,8 +32,8 @@ class DataCopy(unittest.TestCase):
         for f in self.files:
             (self.data / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / "data" / f, self.data / f)
-        (self.data / "usul").mkdir(exist_ok=True)
-        (self.data / "usul" / "hamz_mufrad.yaml").touch()  # (a farsh `usul` note names this table)
+        (self.data / "statements").mkdir(exist_ok=True)   # (a farsh `usul` note names a table of keys.yaml)
+        shutil.copyfile(ROOT / "data" / "statements" / "keys.yaml", self.data / "statements" / "keys.yaml")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -159,25 +159,16 @@ class FarshEdits(DataCopy):
         self.assertEqual([(c["place"], c["change"]) for c in got], [([d[0]["at"]], "changed"), ([d[1]["at"]], "removed")])
 
 
-class Usul(DataCopy):
-    files = ("usul/munfasil.yaml",)
-
-    def test_unchanged_copy_finds_nothing_new(self):
-        self.assertEqual(self.broken(C.usul_findings, "usul/munfasil.yaml", lambda d: None), [])
-
-    def test_misspelt_wajh(self):
-        """A wajh id the table does not declare: the engine would silently drop it."""
-        def change(d):
-            d["cases"][0]["ruwat"]["qalun"]["wujuh"][-1] += "x"
-        found = self.broken(C.usul_findings, "usul/munfasil.yaml", change)
-        self.assertTrue(any("qalun: wajh" in m and "the engine would drop it" in m for m in found), found)
-
-    def test_cite_removed(self):
-        def change(d):
-            d["cases"][0]["ruwat"]["warsh"]["cite"] = []
-            d["cases"][0]["ruwat"]["warsh"].pop("via", None)
-        found = self.broken(C.usul_findings, "usul/munfasil.yaml", change)
-        self.assertTrue(any("warsh has no `cite`" in m for m in found), found)
+class Statements(unittest.TestCase):
+    def test_validator_findings(self):
+        """statements_findings reports mushaf_model.validate's problems for the data directory it is given (the
+        validator's own broken inputs are tests/test_validate.py's)."""
+        from unittest import mock
+        seen = []
+        with mock.patch("mushaf_model.validate.problems", lambda st, rel: seen.append((st, rel)) or ["a problem"]):
+            got = C.statements_findings(Path("/x/data"), None)
+        self.assertEqual(seen, [(Path("/x/data/statements"), Path("/x/data/relations"))])
+        self.assertEqual(got, [{"check": "statements", "where": "data/statements", "message": "a problem"}])
 
 
 def rec(text, alts=(), rules=(), farsh=(), kf=None):
@@ -225,7 +216,8 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.kind("data/farsh_books/018.yaml"), "farsh_books")
         self.assertEqual(C.kind("data/farsh_text/018.yaml"), "farsh_text")
         self.assertEqual(C.kind("data/farsh_edits/018.yaml"), "farsh_edits")
-        self.assertEqual(C.kind("data/usul/imala.yaml"), "usul")
+        self.assertEqual(C.kind("data/statements/imala.yaml"), "engine")
+        self.assertEqual(C.kind("data/relations/implications.yaml"), "engine")
         self.assertEqual(C.kind("mushaf_data/api.py"), "engine")
         self.assertEqual(C.kind("mushaf_data/farsh_features.py"), "engine")
         self.assertEqual(C.kind("mushaf_model/rules.py"), "engine")   # (the engine since stage 4: all 114 read)
@@ -238,7 +230,7 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_books/018.yaml", "kind": "farsh_books", "surahs": [18]}]), [18])
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_text/002.yaml", "kind": "farsh_text", "surahs": [3]}]), [2, 3])
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_edits/009.yaml", "kind": "farsh_edits", "surahs": [9]}]), [9])
-        self.assertEqual(C.surahs_to_read([{"path": "data/usul/imala.yaml", "kind": "usul"}]), C.ALL)
+        self.assertEqual(C.surahs_to_read([{"path": "data/statements/imala.yaml", "kind": "engine"}]), C.ALL)
         self.assertEqual(C.surahs_to_read([{"path": "docs/x.md", "kind": "other"}]), [])
 
 

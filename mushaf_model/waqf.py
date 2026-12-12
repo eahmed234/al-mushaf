@@ -28,10 +28,9 @@ Four steps, as §6 sets them out:
 Which hamzahs a reader changes at a stop (Ḥamzah's: medial and final; Hishām's: final) is a parameter of the reading,
 `waqf_hamz` (none / final / all), never a rāwī named here.
 
-What each derivation writes is the old engine's (mushaf_data/waqf.py `_options_`), restated over segments, so that the
-stratum gives the old text for every form the old engine offers (`Derivation.old` keeps its label, for the adapter); the
-derivations the old engine lacks are marked with `new`, the reason and page (the three faults §6 names: no tawassuṭ, the
-madhhab only a label, an unrestricted product across hamzahs).
+Each derivation is written over segments (`Derivation.old` keeps its stop-form label); the derivations without a label
+are marked with `new`, the reason and page (the three faults §6 names: no tawassuṭ, the madhhab only a label, an
+unrestricted product across hamzahs).
 """
 from __future__ import annotations
 
@@ -55,7 +54,7 @@ MODES = {DAMMA: ("iskan", "rawm", "ishmam"), KASRA: ("iskan", "rawm"), FATHA: ("
 LENGTHS = {"iskan": ("madd", "tawassut", "qasr"), "ishmam": ("madd", "tawassut", "qasr"), "rawm": ("madd", "qasr"),
            None: ("madd", "qasr")}
 
-# the named bundles of §6 (a class refers to them; the labels of each are the old engine's where it has one)
+# the named bundles of §6 (a class refers to them; each has its labels where it has any)
 BUNDLES = {
     "ibdal_alif": "ibdāl after an alif with the three lengths of two alifs meeting (muradi 94)",
     "five": "the three of ibdal_alif and tas-hīl with rawm, madd or qaṣr (muradi 221)",
@@ -66,7 +65,7 @@ BUNDLES = {
 }
 
 # the options: derivations the books give with a reservation, each off by default, one per kind of derivation (never
-# per place). `combos`, `forms` and `count` take them as keywords; the adapter's lookup by label or id takes all of them.
+# per place). `combos`, `forms` and `count` take them as keywords; the lookup by label or id takes all of them.
 OPTIONS = {
     "mixed": "the product across hamzahs not held to one madhhab (muradi 226, his second poem; muradi 225 holds the "
              "first, within one madhhab)",
@@ -118,8 +117,8 @@ class Derivation:
     mode: str | None        # the stop mode of a final hamzah's result: iskan, rawm, ishmam (None: a medial hamzah)
     length: str | None      # of the madd letter before it: madd, tawassut, qasr, madd_sakin (None: no madd letter)
     letter: str | None = None   # what an ibdāl or idghām makes of it: ا و ي
-    old: str | None = None  # the old engine's label (mushaf_data.waqf), None where it lacks this derivation
-    new: str | None = None  # why the old engine lacks it (a §6 fault, with its page)
+    old: str | None = None  # the stop-form label, None where this derivation has none
+    new: str | None = None  # why it has no label (a §6 fault, with its page)
     cite: str = ""
     rep: tuple = field(default=(), compare=False, repr=False)   # the clusters that replace the hamzah's span
     eat: int = field(default=0, compare=False, repr=False)      # clusters after the hamzah `rep` replaces too (idghām)
@@ -141,17 +140,17 @@ class Result:
 
     @property
     def labels(self) -> list[str]:
-        """The old engine's label of each combination behind it ("+"-joined per hamzah), where it has one."""
+        """The label of each combination behind it ("+"-joined per hamzah), where it has one."""
         return [lab for c in self.derivations if (lab := label(c)) is not None]
 
 
 def label(combo) -> str | None:
-    """The old engine's label of a combination ("tahqiq" for a word with nothing to change), None if one derivation in
-    it is the new model's only."""
+    """The label of a combination ("tahqiq" for a word with nothing to change), None if one derivation in
+    it has no label."""
     if not combo:
         return "tahqiq"
     if combo[0].initial:
-        # (mushaf_data.waqf.forms_initial: the word's own label, behind "naql+" where the first hamzah's vowel moves)
+        # (the word's own label, behind "naql+" where the first hamzah's vowel moves)
         rest = label(combo[1:])
         if combo[0].old is None or rest is None:
             return None
@@ -178,7 +177,7 @@ def _flat(cls) -> list[Seg]:
 
 
 def _is_hamzah(c) -> bool:
-    """A hamzah not already eased (an eased one is written without its head: the old engine's text has no hamzah)."""
+    """A hamzah not already eased (an eased one is written without its head: no hamzah)."""
     return c[0].hamzah is not None and not c[0].tashil
 
 
@@ -214,7 +213,7 @@ def _last_real(cls) -> int:
 
 
 def _prefix_end(cls) -> int:
-    """The first cluster after the zāʾid prefixes (wafi 123; mushaf_data.waqf._prefix_end), -1 if none."""
+    """The first cluster after the zāʾid prefixes (wafi 123), -1 if none."""
     i = 0
     if len(cls) > 2 and cls[0][0].rasm in ("ه", "ي") and _dagger(cls[0]):   # the ها of tanbīh, the يا of the vocative
         return 1
@@ -233,7 +232,7 @@ def _idh(cls, k: int) -> bool:
     return k + 1 == len(cls) - 1 and cls[k][0].rasm == "ي" and cls[k][0].hamzah == "above" and cls[k + 1][0].rasm == "ذ"
 
 
-# --- segment builders (the old engine's replacement clusters) ---------------------------------------------------------
+# --- segment builders (the replacement clusters) ---------------------------------------------------------
 
 def _with_madd(p):
     if any(s.madd for s in p):
@@ -327,7 +326,7 @@ def _alif_after(cls, k: int) -> bool:
 
 def _classify(cls, k: int, final: bool, zaid: bool) -> Hamzah:
     h, p = cls[k], cls[k - 1]
-    tf = final and h[0].tanwin in ("closed", "open") and h[0].vowel == FATHA   # (not the iqlāb's: the old engine's)
+    tf = final and h[0].tanwin in ("closed", "open") and h[0].vowel == FATHA   # (not the iqlāb's)
     if tf:
         final = False   # the fatḥ tanwīn becomes an alif at the stop: the hamzah is medial before it (muradi 204-205)
     silent = _silent_alif(p) and _plain(p, "ا") and k >= 2     # مِاْئَةٗ: a rasm alif not read
@@ -349,7 +348,7 @@ def _options(opts: dict) -> frozenset:
     return frozenset(k for k, v in opts.items() if v)
 
 
-ALL_OPTIONS = {k: True for k in OPTIONS}   # (the adapter's lookup by label or id)
+ALL_OPTIONS = {k: True for k in OPTIONS}   # (the lookup by label or id)
 ALIF_RESTORED = "the final alif read at the stop, the hamzah medial (the qiyās): muradi 109, 210, 219"
 
 
@@ -385,7 +384,7 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
     alif_seat = hz.seat == "ا"
     rawm_ok = final and hv in (DAMMA, KASRA)
     out: list[Derivation] = []
-    # a fatḥ tanwīn at the end becomes an alif at the stop (mushaf_data.waqf._options): written after the span unless the
+    # a fatḥ tanwīn at the end becomes an alif at the stop: written after the span unless the
     # word already has it (خطـٔا)
     add = [] if not hz.tanwin_fath or (k + 1 < len(cls) and _plain(cls[k + 1], "ا")) else [[Seg(rasm="ا")]]
 
@@ -397,9 +396,8 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
     if hz.position == "initial":
         # the word's first hamzah after the sākin of the word before: its taḥqīq, with the sakt on that sākin or without
         # it as in waṣl (the sakt_mafsul site's value; Khalaf's two ways, wafi 106-107), or its naql onto the sākin
-        # (wafi 105-107; budur 21; muradi 72-73). Both are the qaṣīd's: default forms, taḥqīq first as the old engine
-        # lists them (mushaf_data.waqf.forms_initial). The naql writes the word without its hamzah: the alif after
-        # it, or an alif with the hamzah's vowel (the old function's text; the vowel the sākin takes in the word before
+        # (wafi 105-107; budur 21; muradi 72-73). Both are the qaṣīd's: default forms, taḥqīq first. The naql writes the word without its hamzah: the alif after
+        # it, or an alif with the hamzah's vowel (the vowel the sākin takes in the word before
         # is not written here, as there)
         cite = "wafi 105-107; budur 21; muradi 72-73"
         out.append(Derivation("tahqiq", "b", None, None, old="", cite=cite, initial=True))
@@ -709,8 +707,8 @@ def find_waqf(ctx: Ctx) -> list[Site]:
 
 
 def act_waqf(ctx: Ctx, site: Site, v: str) -> list:
-    """The result named by `v`: an old label ("+"-joined per hamzah, taken from every combination, the mixed ones too,
-    so that every form the old engine offers can be asked for), a derivation id path ("/" fields, "+" per hamzah; every
+    """The result named by `v`: a label ("+"-joined per hamzah, taken from every combination, the mixed ones too,
+    so that every labelled form can be asked for), a derivation id path ("/" fields, "+" per hamzah; every
     option on), or "" for the first result of `forms`."""
     w = ctx.word
     scope = _scope(w)

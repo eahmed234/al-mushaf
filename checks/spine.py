@@ -11,7 +11,7 @@ same rasm in more or fewer tokens: أَوَ لَمۡ for أَوَلَمۡ, مَ�
 in excess for that riwāyah.
 
 The basmalah of al-Fātiḥah is left out of the files whose count doesn't number it (Qālūn, Warsh,
-al-Dūrī, al-Sūsī): an āyah count, not a word they don't read (data/usul basmalah: obligatory at a
+al-Dūrī, al-Sūsī): an āyah count, not a word they don't read (the basmalah: obligatory at a
 sūrah's start, wafi 49). Counts are milestone 7.
 """
 from __future__ import annotations

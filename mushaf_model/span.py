@@ -1,9 +1,6 @@
-"""The passage a rāwī reads, without the old engine (docs/history-usul-model.md, "Stage 0, part 2"): for a rāwī, a reference and a
+"""The passage a rāwī reads: for a rāwī, a reference and a
 choice, the slots he reads, the word after them that the rules read, where the passage stops, and the farsh text he
-reads at each farsh word, with the words the rules run on. It restates the first half of `mushaf_data.api.Mushaf.prepare`
-(`_span`, `_keyed`, `_context`, `_farsh`, `_groups`, `_texts`, `_base_texts`) over the model's loaders (sources.py: the
-same files), and the passage tools/model_parity.py built from that half (`_passage`): the old engine's behaviour, copied
-as it is (no new stop kind, nothing corrected).
+reads at each farsh word, with the words the rules run on. It reads through the model's loaders (sources.py).
 
     p = read(rawi, ref, stop=None, choice=None)
 
@@ -47,8 +44,7 @@ SUFFIX = "abcdefgh"   # an added slot's letter after its spine word's id (9:100:
 
 
 def parse_ref(ref: str) -> tuple[tuple[int, int], tuple[int, int | None]]:
-    """"2" | "2:255" | "2:1-20" | "1:1-2:20" → ((sūrah, āyah), (sūrah, āyah or None for the end)).
-    (mushaf_data.api.parse_ref)"""
+    """"2" | "2:255" | "2:1-20" | "1:1-2:20" → ((sūrah, āyah), (sūrah, āyah or None for the end))."""
     a, _, b = ref.partition("-")
     s1, _, a1 = a.partition(":")
     start = (int(s1), int(a1) if a1 else 1)
@@ -67,7 +63,7 @@ def wid(s: str) -> tuple[int, int, int]:
 
 @lru_cache(maxsize=1)
 def all_slots() -> tuple[str, ...]:
-    """Every slot in order: Ḥafṣ's word ids with each added slot after its `after` (mushaf_data.spine.slots)."""
+    """Every slot in order: Ḥafṣ's word ids with each added slot after its `after`."""
     after: dict[str, list[str]] = {}
     for a in sources.slot_data().get("added") or []:
         after.setdefault(a["after"], []).append(a["id"])
@@ -80,8 +76,7 @@ def all_slots() -> tuple[str, ...]:
 
 @lru_cache(maxsize=None)
 def projection(rawi: str) -> tuple[str, ...]:
-    """The slots the rāwī reads, in order: Ḥafṣ's words but those empty for him, and the added slots he reads
-    (mushaf_data.spine._projection)."""
+    """The slots the rāwī reads, in order: Ḥafṣ's words but those empty for him, and the added slots he reads."""
     if rawi not in sources.RUWAT:
         raise ValueError(f"unknown rāwī {rawi}")
     d = sources.slot_data()
@@ -93,7 +88,7 @@ def projection(rawi: str) -> tuple[str, ...]:
 
 @lru_cache(maxsize=None)
 def _keyed(rawi: str) -> tuple[tuple[str, ...], list[tuple[int, int]], bool]:
-    """The rāwī's projection, each slot's (sūrah, āyah), and whether those are in order (mushaf_data.api._keyed)."""
+    """The rāwī's projection, each slot's (sūrah, āyah), and whether those are in order."""
     proj = projection(rawi)
     keys = [wid(s.rstrip(SUFFIX))[:2] for s in proj]
     return proj, keys, all(a <= b for a, b in zip(keys, keys[1:]))
@@ -101,7 +96,7 @@ def _keyed(rawi: str) -> tuple[tuple[str, ...], list[tuple[int, int]], bool]:
 
 @lru_cache(maxsize=256)
 def span(rawi: str, ref: str) -> tuple[str, ...]:
-    """The rāwī's slots in the reference, in order (mushaf_data.api._span)."""
+    """The rāwī's slots in the reference, in order."""
     (s1, a1), (s2, a2) = parse_ref(ref)
     proj, keys, ordered = _keyed(rawi)
     if ordered:
@@ -123,7 +118,7 @@ def _added_text() -> dict[str, str]:
 
 
 def hafs_text(slot: str) -> str:
-    """Ḥafṣ's word at a spine slot, or an added slot's own text (mushaf_data.api.hafs_text)."""
+    """Ḥafṣ's word at a spine slot, or an added slot's own text."""
     return sources.words().get(slot) or _added_text().get(slot, "")
 
 
@@ -159,7 +154,7 @@ def texts(rawi: str, slot: str) -> dict[str, list[str]]:
 
 @lru_cache(maxsize=1)
 def _waqf_rawi() -> frozenset:
-    """The ruwāt of the waqf chapter: those whose `waqf_hamz` statement is not `none` (mushaf_data.generate.WAQF_RAWI)."""
+    """The ruwāt of the waqf chapter: those whose `waqf_hamz` statement is not `none`."""
     from .statements import load
     S = load()
     return frozenset(r for r in sources.RUWAT if S.values(r, "waqf_hamz", "")[0] != "none")

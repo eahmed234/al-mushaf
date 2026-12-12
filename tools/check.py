@@ -15,10 +15,11 @@ The stages, in order:
    base did not already have is reported (the built files have shapes a stricter check would call wrong, so the base is
    the measure): data/farsh_books (fields, rāwī ids, cites, places on the spine), data/farsh_text (all twenty ruwāt, one
    base group holding Ḥafṣ's word, khulf, each `from` still naming its option: an entry inserted above shifts the
-   indices), data/farsh_edits (names, slots, one kind per edit, cites; pipeline/farsh_edits.py), data/usul (wajh ids
-   the table declares, cites), data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
+   indices), data/farsh_edits (names, slots, one kind per edit, cites; pipeline/farsh_edits.py), data/statements and
+   data/relations (mushaf_model/validate.py: keys, values, ruwāt, slots, lemmas, tags, cites, two statements on one
+   site), data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
 3. **What it changes in the readings.** Every rāwī's reading of the sūrahs the edit can reach (a farsh file: its sūrah;
-   an uṣūl table or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
+   the statements, the relations or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
    give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints.
 4. **Witnesses.** al-Futūḥ on each farsh word whose text changed (needs ../mushaf); checks.farsh_written. Then **stale**: each built farsh file the edit can reach against what its
    rebuild makes now (data/farsh_books from the rows, fixes and edits; data/farsh_text from those and the written texts).
@@ -57,8 +58,7 @@ ALL = list(range(1, 115))
 SHOW = 30  # lines per list on the terminal; the report has them all
 
 # files no reading depends on
-NO_READING = ("data/layout/", "data/corrections/", "data/kfgqpc_explained.yaml",
-              "data/coverage_explained.yaml", "data/farsh_usul_explained.yaml", "data/usul_problems.yaml")
+NO_READING = ("data/layout/", "data/corrections/", "data/kfgqpc_explained.yaml", "data/usul_problems.yaml")
 NOT_ENGINE = ("mushaf_data/cache.py", "mushaf_data/diff.py", "mushaf_data/paths.py")  # helpers no reading goes through
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ-ݿࢠ-ࣿ]+)*")
 QURAN_KEYS = re.compile(r"^\s*(?:-\s*)?(?:hafs|text|words|value)\s*:")  # YAML lines holding Ḥafṣ's or a reading's words
@@ -114,8 +114,6 @@ def kind(path: str) -> str:
         return "farsh_text"
     if re.fullmatch(r"data/farsh_edits/\d{3}\.yaml", path):
         return "farsh_edits"
-    if path.startswith("data/usul/"):
-        return "usul"
     if path.startswith("pipeline/out/"):
         return "farsh_rows"
     if path.startswith(NO_READING) or path in NOT_ENGINE:
@@ -128,9 +126,9 @@ def kind(path: str) -> str:
 
 
 def surahs_to_read(files: list[dict]) -> list[int]:
-    """The sūrahs whose readings the edit can change: all 114 for the uṣūl or the engine, else the farsh files' own."""
+    """The sūrahs whose readings the edit can change: all 114 for the engine and its data, else the farsh files' own."""
     kinds = {f["kind"] for f in files}
-    if kinds & {"usul", "engine"}:
+    if "engine" in kinds:
         return ALL
     out: set[int] = set()
     for f in files:
@@ -203,7 +201,7 @@ def farsh_edit_changes(base_dir: Path, path: str) -> list[dict]:
 # --- 2. well formed ---------------------------------------------------------------------------------------------------
 
 class Ctx:
-    """What the file checks look things up in: the spine's slots and words, the book slugs, the uṣūl tables."""
+    """What the file checks look things up in: the spine's slots and words, the book slugs."""
 
     def __init__(self):
         from mushaf_data.spine import slots, words
@@ -226,7 +224,7 @@ def _finding(check: str, file: str, at: str, message: str) -> dict:
 
 def farsh_books_findings(data: Path, ctx: Ctx) -> list[dict]:
     out = []
-    tables = {p.stem for p in (data / "usul").glob("*.yaml")}
+    tables = {v["table"] for v in (_load(data / "statements" / "keys.yaml") or {}).values() if v.get("table")}
     for f in sorted((data / "farsh_books").glob("*.yaml")):
         name = f"data/farsh_books/{f.name}"
         try:
@@ -292,7 +290,7 @@ def farsh_books_findings(data: Path, ctx: Ctx) -> list[dict]:
                 if r not in ctx.ruwat:
                     bad(f"`usul` names an unknown rāwī {r!r}")
                 if str(v).split(":")[0] not in tables:
-                    bad(f"`usul` {r}: {v!r} names no data/usul table")
+                    bad(f"`usul` {r}: {v!r} names no rule table (data/statements/keys.yaml `table`)")
     return out
 
 
@@ -394,63 +392,10 @@ def farsh_edits_findings(data: Path, ctx: Ctx) -> list[dict]:
     return out
 
 
-def usul_findings(data: Path, ctx: Ctx) -> list[dict]:
-    out = []
-    for f in sorted((data / "usul").glob("*.yaml")):
-        name = f"data/usul/{f.name}"
-
-        def bad(at, msg):
-            out.append(_finding("usul", name, at, msg))
-        try:
-            t = _load(f)
-        except Exception as ex:  # noqa: BLE001
-            bad("", f"does not load: {ex}")
-            continue
-        if not isinstance(t, dict):
-            bad("", "is not a mapping")
-            continue
-        if t.get("category") != f.stem:
-            bad("", f"`category` is {t.get('category')!r}, not the file's name")
-        ids = {w.get("id") for w in t.get("wujuh") or [] if isinstance(w, dict)}
-        if not ids:
-            bad("", "declares no `wujuh`")
-        for ci, c in enumerate(t.get("cases") or [], 1):
-            at = f"case {ci}"
-            for r, v in ((c or {}).get("ruwat") or {}).items():
-                if r not in ctx.ruwat:
-                    bad(at, f"unknown rāwī id {r!r}")
-                    continue
-                ws = (v or {}).get("wujuh") if isinstance(v, dict) else None
-                if not ws:
-                    bad(at, f"{r} has no `wujuh`")
-                    continue
-                odd = [w for w in ws if w not in ids]
-                if odd:
-                    bad(at, f"{r}: wajh {odd} is not one the table declares {sorted(ids)} (the engine would drop it)")
-                cite = v.get("cite") or []
-                if not cite and not v.get("via"):
-                    bad(at, f"{r} has no `cite` (nor `via`)")
-                for x in cite:
-                    if not _cite_ok(x, ctx.books):
-                        bad(at, f"{r}: cite {x!r} is not '<book> <page>'")
-        for li, x in enumerate(t.get("listed") or [], 1):
-            words = "، ".join(map(str, (x or {}).get("words") or []))
-            at = f"listed {li} ({words[:30]})"
-            if not (x or {}).get("words"):
-                bad(at, "no `words`")
-            for r, ws in ((x or {}).get("ruwat") or {}).items():
-                if r not in ctx.ruwat:
-                    bad(at, f"unknown rāwī id {r!r}")
-                odd = [w for w in ws or [] if w not in ids]
-                if odd:
-                    bad(at, f"{r}: wajh {odd} is not one the table declares")
-            for p in (x or {}).get("places") or []:
-                if str(p) not in ctx.slots:
-                    bad(at, f"place {p} is not a slot of the spine")
-            for c in (x or {}).get("cite") or []:
-                if not _cite_ok(c, ctx.books):
-                    bad(at, f"cite {c!r} is not '<book> <page>'")
-    return out
+def statements_findings(data: Path, ctx: Ctx) -> list[dict]:
+    """data/statements and data/relations (mushaf_model.validate.problems)."""
+    from mushaf_model.validate import problems
+    return [_finding("statements", "data/statements", "", m) for m in problems(data / "statements", data / "relations")]
 
 
 def arabic_runs(text: str, path: str) -> Counter:
@@ -803,8 +748,8 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         checks.append(farsh_text_findings)
     if kinds & {"farsh_edits", "farsh_books", "farsh_code"}:
         checks.append(farsh_edits_findings)
-    if "usul" in kinds:
-        checks.append(usul_findings)
+    if any(f["path"].startswith(("data/statements/", "data/relations/", "mushaf_model/")) for f in rep["files"]):
+        checks.append(statements_findings)
     for fn in checks:
         found, gone = new_only(fn(base_dir / "data", ctx), fn(ROOT / "data", ctx))
         rep["problems"] += found
@@ -844,7 +789,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     # 4. witnesses
     farsh_suras = sorted({int(Path(f["path"]).stem) for f in rep["files"] if f["kind"] in FARSH_FILES}
                          | {s for f in rep["files"] for s in f.get("surahs") or []})
-    if kinds & {"usul", "engine"}:
+    if "engine" in kinds:
         from pipeline.farsh_books import built
         farsh_suras = sorted(set(farsh_suras) | set(built()))
     if farsh_suras:

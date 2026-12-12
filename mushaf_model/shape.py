@@ -1,6 +1,5 @@
 """The word-shape leftovers of stratum (a) (docs/usul-model.md §5.3): the hāʾ and mīm of the plural pronoun
-(data/usul/ha_mim_jam.yaml) and the yāʾāt al-zawāʾid (ya_zaida.yaml). Run after the ṣilah of the hāʾ and the mīm (as
-the old engine's transforms are ordered), before the hamzah, the idghām and the madd: the madd stratum reads a kept
+(ha_mim_jam.yaml) and the yāʾāt al-zawāʾid (ya_zaida.yaml). Run after the ṣilah of the hāʾ and the mīm, before the hamzah, the idghām and the madd: the madd stratum reads a kept
 yāʾ before a hamzah as a munfaṣil, and the idghām stratum sees the word's real last letter (يَهۡدِيَنِۦ رَبِّي is not a
 nūn meeting a rāʾ).
 
@@ -13,8 +12,8 @@ nūn meeting a rāʾ).
                 kasrah. Where Ḥafṣ keeps it written small (ءَاتَىٰنِۦَ, tag ya_zaida_hafs) the value drops it or, at a
                 stop, takes its fatḥah off.
 
-The rules read the word's written clusters with the old engine's own helpers (mushaf_data.usul `_plural_ha`,
-`_yaqub_ha`, copied below unchanged), as idgham.py does; the places are tags (base.TAGS).
+The rules read the word's written clusters with the helpers `_plural_ha` and
+`_yaqub_ha` below, as idgham.py does; the places are tags (base.TAGS).
 """
 from __future__ import annotations
 
@@ -29,14 +28,14 @@ def _vowelled(c: str) -> bool:
 
 
 def _plural_ha(cls: list[str]) -> int:
-    """The index of the plural pronoun's hāʾ (the one before the final mīm). (mushaf_data.usul._plural_ha)"""
+    """The index of the plural pronoun's hāʾ (the one before the final mīm)."""
     return max(k for k, c in enumerate(cls[:-1]) if c[0] == "\u0647" and cls[k + 1][0] == "\u0645")
 
 
 def _yaqub_ha(cls: list[str]) -> int | None:
     """The index of the hāʾ in a word that ends with the plural (هِمۡ), feminine-plural (هِنَّ) or dual (هِمَا) pronoun right
     after a sākin yāʾ, else None (idah 55: not the singular, not after another letter or a moving yāʾ); the mīm sākin, or
-    bare where Ḥafṣ's text writes no sukūn on it before a bāʾ or a mīm. (mushaf_data.usul._yaqub_ha)"""
+    bare where Ḥafṣ's text writes no sukūn on it before a bāʾ or a mīm."""
     n = len(cls)
     for k in (n - 2, n - 3):
         if k < 1 or cls[k][0] != "\u0647" or KASRA not in cls[k]:
@@ -52,7 +51,7 @@ def _yaqub_ha(cls: list[str]) -> int | None:
 
 
 def find_ha_jam(ctx: Ctx) -> list[Site]:
-    """mushaf_data.usul._find_ha_mim_jam, _find_ha_jam_yaqub and the ha_jam_dropped places, over the clusters."""
+    """The ha_jam sites (the plural pronoun, ha_jam_yaqub, the ha_jam_dropped places), over the clusters."""
     w = ctx.word
     cls, st = _clusters(w)
     if not cls:
@@ -107,7 +106,7 @@ def find_ya_zaida(ctx: Ctx) -> list[Site]:
 
 
 def act_ya_zaida(ctx: Ctx, site: Site, v: str) -> list:
-    """mushaf_data.usul._apply_ya_zaida, the munfaṣil's madd sign left to the madd stratum."""
+    """The ya_zaida value, the munfaṣil's madd sign left to the madd stratum."""
     w = ctx.word
     kept = (v in ("kept_wasl", "kept_both") and not ctx.stop) or (v in ("kept_both", "kept_waqf") and ctx.stop)
     j = len(w) - 1

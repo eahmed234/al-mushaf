@@ -170,7 +170,7 @@ class Packs(unittest.TestCase):
                     self.assertEqual(mine, theirs, (p, ch))
 
     def test_catalogue_labels(self):
-        """Every uṣūl and waqf key has a `what` and every wajh a label, from data/usul (render.pack.LABELS is empty);
+        """Every uṣūl and waqf key has a `what` and every wajh a label, from data/labels.yaml (render.pack.LABELS is empty);
         the waqf forms carry the pages of the books, not a module's name."""
         self.assertEqual(K.LABELS, {})
         for (r, p), (pk, fx) in self.built.items():

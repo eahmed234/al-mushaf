@@ -1,6 +1,5 @@
 """The relation layer (docs/usul-model.md §5.5): which selections of statement values a rāwī may read together, from
-data/relations/ alone (written by mushaf_model/relations_build.py from data/constraints.yaml and the old engine's `tied`).
-It imports nothing of the old engine (`mushaf_data`); a test checks that.
+data/relations/ alone.
 
     R = load()
     R.check(rawi, selection, span=keys, offered=..., sites=..., waqf=combo)   # [Refusal]: empty when valid
@@ -24,8 +23,7 @@ Rows:
                form is the same.
 
 Scope (docs/usul-model.md §10.1, decided 2026-12-08): `scope="reading"` (the default) binds an implication on
-the whole selection, each key of a position (the key and every `also` the selection has) in turn; `scope="span"` (the
-old engine's, which the proof against it passes explicitly) binds it only where every key it names occurs in the span
+the whole selection, each key of a position (the key and every `also` the selection has) in turn; `scope="span"` binds it only where every key it names occurs in the span
 read (`span`, the span's keys in reading order; keys of the selection outside it are ignored). Equalities are about sites: they bind in the span under either scope.
 """
 from __future__ import annotations

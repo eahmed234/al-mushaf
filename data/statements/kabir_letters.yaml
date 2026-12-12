@@ -1,0 +1,130 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+# al-Sūsī's idghām kabīr by letters (mushaf_model/idgham.py): `mutaqaribayn` (each first letter, the letters it
+# merges into, `scope` all or places (the places are the tag kabir_listed), `needs`, `except`; `in_word` the same inside
+# one word; `stops` the conditions that stop it), `mithlayn` (the stops of two like letters; the tāʾ marbūṭah before a
+# tāʾ and the hamzah), `silah` (a merged hāʾ's ṣilah).
+mutaqaribayn:
+  stops:
+  - id: tanwin
+    cite: [wafi 60]
+  - id: taa_mukhatab
+    cite: [wafi 60]
+  - id: jazm
+    cite: [wafi 60]
+  - id: shadda
+    cite: [wafi 60]
+  letters:
+  - first: ح
+    into: [ع]
+    scope: places
+    cite: [wafi 61]
+  - first: ق
+    into: [ك]
+    scope: all
+    needs: [prev_vowelled]
+    cite: [wafi 61]
+  - first: ك
+    into: [ق]
+    scope: all
+    needs: [prev_vowelled]
+    cite: [wafi 61]
+  - first: ج
+    into: [ت, ش]
+    scope: places
+    cite: [wafi 61]
+  - first: ش
+    into: [س]
+    scope: places
+    cite: [wafi 62]
+  - first: ض
+    into: [ش]
+    scope: places
+    cite: [wafi 62]
+  - first: س
+    into: [ز, ش]
+    scope: places
+    cite: [wafi 62]
+  - first: د
+    into: [ت, س, ذ, ش, ض, ث, ز, ص, ظ, ج]
+    scope: all
+    needs: [not_fatha_after_sakin]
+    except:
+    - into: [ت]
+    cite: [wafi 62]
+  - first: ت
+    into: [ث, س, ذ, ش, ض, ز, ص, ظ, ج, ط]
+    scope: all
+    cite: [wafi 62, wafi 63]
+  - first: ث
+    into: [ت, س, ذ, ش, ض]
+    scope: all
+    cite: [wafi 63]
+  - first: ذ
+    into: [س, ص]
+    scope: places
+    cite: [wafi 63]
+  - first: ر
+    into: [ل]
+    scope: all
+    needs: [not_fatha_after_sakin]
+    cite: [wafi 64]
+  - first: ل
+    into: [ر]
+    scope: all
+    needs: [not_fatha_after_sakin]
+    except:
+    - word: قال
+    cite: [wafi 64]
+  - first: ن
+    into: [ر, ل]
+    scope: all
+    needs: [prev_vowelled]
+    except:
+    - word: نحن
+      into: [ل]
+    cite: [wafi 64]
+  - first: م
+    into: [ب]
+    scope: all
+    needs: [prev_vowelled]
+    kind: ikhfa_mim
+    cite: [wafi 64]
+  - first: ب
+    into: [م]
+    scope: places
+    cite: [wafi 64, wafi 65]
+  in_word:
+  - first: ك
+    into: [ك]
+    scope: places
+    cite: [wafi 54]
+  - first: ق
+    into: [ك]
+    scope: all
+    follows: mim_jam
+    needs: [prev_vowelled]
+    cite: [wafi 59]
+  - first: ق
+    into: [ك]
+    scope: places
+    cite: [wafi 59, wafi 60]
+  cite: [wafi 59, wafi 60, wafi 61, wafi 62, wafi 63, wafi 64, wafi 65]
+mithlayn:
+  stops:
+  - id: taa_mukhbir
+    cite: [wafi 54, wafi 55]
+  - id: taa_mukhatab
+    cite: [wafi 54, wafi 55]
+  - id: tanwin
+    cite: [wafi 54, wafi 55]
+  - id: shadda
+    cite: [wafi 55]
+  cite: [wafi 54, wafi 55]
+  taa_marbutah:
+    rule: like_letters
+    cite: [budur 130, budur 169, budur 200, budur 228, budur 237, budur 246, budur 259, budur 278, budur 309, budur 337]
+  hamzah:
+    rule: excluded
+silah:
+  rule: dropped
+  cite: [wafi 53, wafi 68, ghayth-1 40, budur 53]

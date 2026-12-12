@@ -51,7 +51,7 @@ def tanwin_features(m: Mushaf, rawi: str, ref: str) -> dict[str, list[str]]:
 def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> list[tuple]:
     """Every word after a tanwīn whose first letter is Ḥafṣ's hamzat waṣl and on whose alif KFGQPC prints a vowel: (tanwīn slot,
     next slot, KFGQPC's word, its vowel, the wujūh the rāwī has there). Where the engine finds no ḍamm case the tanwīn is kasr
-    (data/usul/iltiqa_sakinayn.yaml cases 4 and 5, and every other hamzat waṣl: the first sākin's kasr)."""
+    (the iltiqa_sakinayn statements, and every other hamzat waṣl: the first sākin's kasr)."""
     out = []
     for i in range(1, len(slots)):
         p, s = slots[i - 1], slots[i]

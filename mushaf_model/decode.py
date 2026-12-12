@@ -163,7 +163,7 @@ def _cluster(cl: str, word: str) -> list[Seg]:
                 segs.append(new)
         elif MARKS[m] == "imala" and cur.small == "alif" and not cur.tatweel and len(segs) >= 2 \
                 and not segs[-2].small and segs[-2].vowel is None and not segs[-2].imala:
-            # the imālah sign after a dagger alif whose letter has no vowel (the old engine's كٰٜفِرِينَ, KFGQPC's كٰ۪فِرِينَ
+            # the imālah sign after a dagger alif whose letter has no vowel (as in كٰٜفِرِينَ; KFGQPC's كٰ۪فِرِينَ
             # the other way round): the sign is in the letter's fatḥah's place, drawn after the dagger; the order is kept
             segs[-2] = _mark(segs[-2], m, word)
         else:
@@ -200,8 +200,7 @@ def decode(word: str) -> Word:
 
 @lru_cache(maxsize=1 << 18)
 def _decoded(word: str) -> tuple:
-    """decode's work, kept per text (the spine is decoded by the sign set, the base words, the variants and the parity
-    harness alike): (segments as a tuple, pause, sajdah, pause_back, line, line_back). An Undecodable is not kept."""
+    """decode's work, kept per text (the spine is decoded by the sign set, the base words and the variants alike): (segments as a tuple, pause, sajdah, pause_back, line, line_back). An Undecodable is not kept."""
     sajdah = word.endswith(W.SAJDAH)
     body = word[:-1] if sajdah else word
     if W.SAJDAH in body:

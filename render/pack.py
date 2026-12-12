@@ -28,7 +28,7 @@ A page pack (one rāwī, one page) is self-contained:
               Mushaf.choices gives: the model's forms of the default reading; Ḥamzah's ruwāt and Hishām, where >1)
      "tied":  {key: parent}  a finer case read with the category it refines (api.tied): never offered, takes the parent's
      "as_base": {key: category}  the page's keys that a constraint written for `category` also binds (constraints.as_base)
-     "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced taḥrīr constraints of data/constraints.yaml that
+     "constraints": [{"id", "cats", "allowed", "cite"}]  the enforced implications of data/relations that
               can bind on this page (each named key or category present); one on a key the stop adds
               (`waqf_al`) is written on the page's `waqf` key, its rows the engine's verdicts. `as_base` and these rows
               are the relation's (render/validity.py, the same rows), and the catalogue adds `relations`, the rows of
@@ -652,7 +652,7 @@ def catalogue(rawi: str, packs: dict[int, dict], fx: dict[int, dict]) -> dict:
                                   "data/labels.yaml (`labels_from`), else render.pack.LABELS",
                         "waqf": "table hamz_waqf of data/labels.yaml; cites per form: render.pack.WAQF_CITES",
                         "cites": "Mushaf.prepare avail (uṣūl), data/farsh_text `from` (farsh)",
-                        "place_fixed": "data/place_wujuh.yaml (Mushaf.places)"}}
+                        "place_fixed": "data/statements/place_wujuh.yaml (Mushaf.places)"}}
 
 
 CONS_RULE = ("a constraint binds on a page when every key or category in `cats` is present there (a key also counts as "

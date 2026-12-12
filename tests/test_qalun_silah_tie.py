@@ -1,6 +1,6 @@
 """Qālūn's ṣilah of the mīm al-jamʿ is one choice (docs/decisions.md, 2026-12-09; wafi 51: his two wujūh, ṣilah and
-sukūn, in every mīm al-jamʿ before a mutaḥarrik, hamzah or not): data/ties.yaml's row `qalun_silah_mim`, a tie
-row of data/relations, ties silah_mim_hamza to silah_mim for him alone. Warsh keeps the two
+sukūn, in every mīm al-jamʿ before a mutaḥarrik, hamzah or not): the row `tie:qalun_silah_mim` of
+data/relations/equalities.yaml ties silah_mim_hamza to silah_mim for him alone. Warsh keeps the two
 keys (wafi 52's split is his). Al-Baqarah 2:6 has both for Qālūn: a mīm al-jamʿ before a hamzat al-qaṭʿ and one before
 another mutaḥarrik. Broken inputs: the row removed (no tie, the mixed selection accepted, the hamzah's mīm left
 unread). No Arabic is typed here.
@@ -35,10 +35,10 @@ def _texts(choice):
 
 
 class QalunTie(unittest.TestCase):
-    def test_row_generated(self):
+    def test_row(self):
         row = next(r for r in RL.load().equalities if r["id"] == ROW)
-        self.assertEqual((row["keys"], row["ruwat"], row["when"], row["cite"], row["from"]),
-                         (["silah_mim_hamza", "silah_mim"], ["qalun"], "same_values", ["wafi 51"], "data/ties.yaml"))
+        self.assertEqual((row["keys"], row["ruwat"], row["when"], row["cite"]),
+                         (["silah_mim_hamza", "silah_mim"], ["qalun"], "same_values", ["wafi 51"]))
 
     def test_one_choice_moves_both(self):
         """Qālūn is offered silah_mim alone; choosing its ṣilah writes the mīm before the hamzah and before the other
@@ -85,7 +85,7 @@ class QalunTie(unittest.TestCase):
         C, by = _sites("warsh")
         self.assertTrue(by.get("silah_mim_hamza") and by.get("silah_mim"), by)
         self.assertNotIn("silah_mim_hamza", C.tied)
-        self.assertEqual([r["id"] for r in RL.load().rows("warsh")[1] if r.get("from") == "data/ties.yaml"], [])
+        self.assertEqual([r["id"] for r in RL.load().rows("warsh")[1] if r["id"].startswith("tie:")], [])
 
 
 if __name__ == "__main__":

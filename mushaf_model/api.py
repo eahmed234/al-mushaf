@@ -1,7 +1,5 @@
-"""The new engine behind the old engine's call signature (docs/usul-model.md §8, step 6, stage 1): `Mushaf` here takes
-the calls render/ and the pack build make on `mushaf_data.api.Mushaf` and answers them from the model (span.py,
-choices.py, records.py). It imports nothing of `mushaf_data`; a test checks that. It is the default engine since
-2026-12-10, picked by `render/engine.py`.
+"""The engine's call surface (docs/usul-model.md): `Mushaf` takes the calls render/ and the pack build make and answers
+them from the model (span.py, choices.py, records.py).
 
     m = Mushaf()                                   # edition "sughra", no options, farsh "books": the only ones modelled
     m.read(rawi, ref, choice=None, stop=None, marks=False)   # [Word], as Mushaf.read (records.run_records)
@@ -10,38 +8,34 @@ choices.py, records.py). It imports nothing of `mushaf_data`; a test checks that
     m.farsh_texts(rawi, slot)                      # group key → the options it realises
     m.stop_word(rawi, ref, stop=None)              # the stop word as the default reading reads it, before its stop form
     m.switches(rawi, ref, stop=None)(choice)       # {slot: text} where the choice's reading differs from the default
-    m.places                                       # data/place_wujuh.yaml's entries
-    tied(occs, avail)                              # {key: the key it follows}, as mushaf_data.api.tied
+    m.places                                       # data/statements/place_wujuh.yaml's place statements
+    tied(occs, avail)                              # {key: the key it follows}
 
 **What each answer is.**
 
-- `read`: the reading's words with their rule records (records.py; Word and Rule have the old fields). `marks` False
-  gives each rule `at == []` but a farsh feature's (which the old engine always gives: the letter it sits on, in the
-  word before its stop form), as the old engine does; the records are the same.
+- `read`: the reading's words with their rule records (records.py). `marks` False gives each rule `at == []` but a
+  farsh feature's (always given: the letter it sits on, in the word before its stop form); the records are the same.
 - `prepare`: the passage (span.py: `slots`, `words` the texts before the uṣūl with the context word, `stop`, `sub`,
   `farsh`) and the choices of its default reading under the `farsh:` part of `choice` (choices.of: `avail`, every key
-  asked, one value or more, in the old order). `occs` is not the old engine's occurrences (the model has none): an
+  asked, one value or more). `occs` is an
   `Occs` list of one `Occ` per site of a choice key (choices.Choices.sites: cat, word, nxt, key, base) that carries the
-  relation's ties (`Occs.tied`); `tied(occs, avail)` reads them. An `Occ`'s `base` is the key it is tied to, so the old
-  `mushaf_data.api.tied` gives the same ties from it where the tied key is a category.
-- `choices`: choices.Choices.choices(): the untied keys of `avail`, the `farsh:` keys, `waqf` (its labels in the old
-  order; each label's cites are the pages of its derivations, where the old engine names its module) — less the keys
+  relation's ties (`Occs.tied`); `tied(occs, avail)` reads them. An `Occ`'s `base` is the key it is tied to.
+- `choices`: choices.Choices.choices(): the untied keys of `avail`, the `farsh:` keys, `waqf` (each label's cites are the pages of
+  its derivations) — less the keys
   HIDE hides (below; so are `prepare`'s).
 - `stop_word`: the stop word's segments after strata a-e of the default reading (choices.Choices.stop_text), written with
   the spine's signs; None where the rāwī chooses no stop form there (span.Span.stop_word).
-- `switches`: the reading read again under the choice (the old Switches promises the same result as reading again; the
+- `switches`: the reading read again under the choice (the same result as reading again; the
   model has no recorded walk), compared with the default reading.
 
-**Not here** (no caller in render/ or the pack build): `count`, `who`, `explain`; the old engine's private methods
-(`_occs`, `_context`, `_key`, `_wujuh`, `_resolve`, `_live`), which checks/ and the parity's oracle call; the kubrā
+**Not here** (no caller in render/ or the pack build): `count`, `who`, `explain`; the kubrā
 edition, options and al-Budūr's farsh table (`Mushaf(edition=..., options=..., farsh=...)` other than the default
 raise ValueError: the model's choices and records read the sughrā statements and the books' farsh only).
 
-**HIDE.** A key the model asks where the old engine shows none would be a new visible choice (§8: not in the swap). The
-facade hides such a key where the span gives it more than one value and every site of it is one the old engine lacks
-for a reason the model's own reading shows (`hidden`; each case with its condition in HIDE, counted and checked against
-the old engine by tools/facade_parity.py): it is not in `choices()`, nor in `prepare`'s `avail` and `occs` (render.pack
-lists a page's keys from `avail`), and a choice of it is ignored, as the old engine ignores a key the span lacks. The
+**HIDE.** A key the model asks but that is not offered as a choice is hidden where the span gives it more than one
+value and every site of it is one the model's own reading shows to be none (`hidden`; each case with its condition in
+HIDE): it is not in `choices()`, nor in `prepare`'s `avail` and `occs` (render.pack lists a page's keys from `avail`),
+and a choice of it is ignored, as a key the span lacks is. The
 rules still read it at its first value, and its records stay (their `wujuh` list its values).
 """
 from __future__ import annotations
@@ -58,7 +52,8 @@ from . import records as RM
 from . import span as SP
 from .records import FARSH_FEATURE, Rule, Word, map_cluster
 from .signs import spine
-from .sources import DATA, load_yaml
+from .sources import load_yaml
+from .statements import DIR
 from .text import clusters
 from .write import write
 
@@ -72,12 +67,12 @@ EDITIONS = ("sughra",)
 
 
 def span(rawi: str, ref: str) -> list[str]:
-    """The rāwī's slots in the reference, in order (mushaf_data.api.span)."""
+    """The rāwī's slots in the reference, in order."""
     return list(SP.span(rawi, ref))
 
 
 class Prepared(NamedTuple):
-    """What `Mushaf.prepare` returns (unpacks as the old 7-tuple)."""
+    """What `Mushaf.prepare` returns (a 7-tuple)."""
     slots: list
     words: list
     stop: str | None
@@ -89,7 +84,7 @@ class Prepared(NamedTuple):
 
 @dataclass
 class Occ:
-    """One site of a choice key in the span (choices.Site), in the shape render/ reads of an old occurrence: `cat` the
+    """One site of a choice key in the span (choices.Site), in the shape render/ reads: `cat` the
     category (statements.Answer.base), `word` its slot, `nxt` the slot after it, `key` the choice key where it is not the
     category (`cat@slot`), `base` the key it is tied to (the relation's tie) or None."""
     cat: str
@@ -105,9 +100,9 @@ class Occs(list):
 
 
 def tied(occs, avail: dict) -> dict[str, str]:
-    """{key: the key it follows} over `avail` (mushaf_data.api.tied's answer): the ties `prepare` read from the relation."""
+    """{key: the key it follows} over `avail` : the ties `prepare` read from the relation."""
     t = getattr(occs, "tied", None)
-    if t is None:   # (a plain list of occurrences: the old engine's formula)
+    if t is None:   # (a plain list of occurrences)
         return {o.cat: o.base for o in occs if o.base and not o.key and o.cat in avail and o.base in avail
                 and set(avail[o.cat]) == set(avail[o.base])}
     return {k: p for k, p in t.items() if k in avail and p in avail}
@@ -122,25 +117,26 @@ def _hits_on(C, i: int, rules, near=(0,), touched: bool = False) -> bool:
                and (not touched or h.touched) for h in C.hits)
 
 
-def _munfasil_stop(C, s) -> bool:
-    """A munfaṣil on the stop word: the madd before the next āyah's hamzah read as a stop (the old engine has no munfaṣil
-    occurrence at a stop)."""
+def _at_stop(C, s) -> bool:
+    """A munfaṣil on the stop word: the madd before the next āyah's hamzah read as a stop (no munfaṣil site is offered
+    at a stop)."""
     return s.stop
 
 
-def _munfasil_seam(C, s) -> bool:
-    """A munfaṣil left by the second hamzah across words (hamzatayn_kal), where the old engine has a muttaṣil: the site
+def _hamzatayn_seam(C, s) -> bool:
+    """A munfaṣil left by the second hamzah across words (hamzatayn_kal), where a muttaṣil is offered: the site
     is the segment the rule touched (the madd letter its dropped hamzah leaves at the word's end: 7:34:5). Not another
-    munfaṣil of the word or the word before, which the old engine has as well: the inner munfaṣil of the hāʾ al-tanbīh
+    munfaṣil of the word or the word before, which is offered as well: the inner munfaṣil of the hāʾ al-tanbīh
     (25:17:12) or of the vocative (27:29:2), a ṣilah before the seam's word (46:32:13)."""
     return any(h.rule == "hamzatayn_kal" and (s.i, s.seg) in h.touched for h in C.hits)
 
 
-# key (statements.Answer.base) → [(case, condition on a site)]: a multi-valued key whose every site meets one of its
-# conditions is hidden from choices() (module docstring)
-HIDE = {
-    "munfasil": [("munfasil:stop", _munfasil_stop), ("munfasil:hamzatayn_kal", _munfasil_seam)],
-}
+# the conditions on a site that keys.yaml `hidden` names
+HIDDEN_WHEN = {"stop": _at_stop, "hamzatayn_kal": _hamzatayn_seam}
+# key (statements.Answer.base) → [(case, condition on a site)], from keys.yaml `hidden`: a multi-valued key whose every
+# site meets one of its conditions is hidden from choices() (module docstring)
+HIDE = {k: [(f"{k}:{c}", HIDDEN_WHEN[c]) for c in v["hidden"]]
+        for k, v in (load_yaml(DIR / "keys.yaml") or {}).items() if v.get("hidden")}
 
 
 def hidden(C) -> dict[str, str]:
@@ -211,7 +207,7 @@ def _key(rawi, ref, stop, choice) -> tuple:
 
 
 class Mushaf:
-    """The old engine's call signature over the model (module docstring)."""
+    """The call surface over the model (module docstring)."""
 
     CACHE = 16
 
@@ -247,7 +243,7 @@ class Mushaf:
         return R
 
     def _unhidden(self, rawi: str, ref: str, stop, choice: dict | None) -> dict:
-        """`choice` without the keys HIDE hides in the span (the old engine ignores a key the span does not have)."""
+        """`choice` without the keys HIDE hides in the span (a key the span does not have is ignored)."""
         choice = dict(choice or {})
         if not any(k.split("@")[0] in HIDE for k in choice):
             return choice
@@ -282,7 +278,7 @@ class Mushaf:
                     if r.cat != FARSH_FEATURE:
                         r.at = []
                     elif w.waqf is not None and w.text is not None:   # (the feature's letter in the word before its
-                        # stop form: the old engine moves the marks to the stop form only with `marks`)
+                        # stop form: the marks move to the stop form only with `marks`)
                         before = write(R.before[i], sg.get(w.slot))
                         g = R.span.sub[w.slot][2]
                         r.at = [{"slot": w.slot, "clusters": [map_cluster(clusters(g["text"]), clusters(before),
@@ -335,7 +331,7 @@ class Mushaf:
 
     @property
     def places(self) -> list[dict]:
-        """data/place_wujuh.yaml's entries (Mushaf.places)."""
+        """data/statements/place_wujuh.yaml's place statements (Mushaf.places)."""
         return _places()
 
 
@@ -343,8 +339,19 @@ _PLACES: list = []
 
 
 def _places() -> list[dict]:
+    """One entry per place statement of data/statements/place_wujuh.yaml: {rawi, category, word, wujuh, elsewhere,
+    cite}, `elsewhere` the values of the file's statement for the rest of the category (kind `elsewhere`), `cite` the
+    statement's pages joined (None where it has none)."""
     if not _PLACES:
-        _PLACES.extend(load_yaml(DATA / "place_wujuh.yaml") or [])
+        sts = load_yaml(DIR / "place_wujuh.yaml") or []
+        rest = {(s["rule"], r): v for s in sts if s.get("kind") == "elsewhere" for r, v in s["values"].items()}
+        for s in sts:
+            if s.get("kind") != "place":
+                continue
+            for r, v in s["values"].items():
+                for w in s["where"]["place"]:
+                    _PLACES.append({"rawi": r, "category": s["rule"], "word": w, "wujuh": list(v),
+                                    "elsewhere": list(rest.get((s["rule"], r), v)), "cite": ", ".join(s.get("cite") or []) or None})
     return _PLACES
 
 

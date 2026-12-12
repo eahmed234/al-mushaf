@@ -6,9 +6,8 @@ hamzah's changes, sakt of the opening letters), then `b2` across a word boundary
 hamzahs of two words), which reads each word's own hamzah as `b` left it.
 
 Like rules.py, a rule names no rāwī and no place: its sites come from segments and tags (base.TAGS), its values from
-`params`. What each rule does is the old engine's (mushaf_data/usul.py `_find_*`, `_apply_*`), restated over segments;
-where the old transform read another rule's choice (the badal's inside the naql, the munfaṣil's inside the dropped
-hamzah, the hamzatayn's inside the naql across words) the rule here leaves a segment state that the later rule reads:
+`params`. Where a rule reads another rule's choice (the badal's inside the naql, the munfaṣil's inside the dropped
+hamzah, the hamzatayn's inside the naql across words) the earlier rule leaves a segment state that the later rule reads:
 
   seat         the alif a naql left of a hamzah's seat (ٱلَارۡضِ): not a madd letter
   naql_madd    the alif a naql left of أٓ, with the madd glyph: the badal rule drops the glyph for qaṣr
@@ -21,7 +20,7 @@ hamzah, the hamzatayn's inside the naql across words) the rule here leaves a seg
   naql_after   the alif left opening a word whose first hamzah a naql moved into the word before: a madd letter, its
                vowel the one now ending that word
 
-Waqf of Ḥamzah (the stop forms of `hamz_waqf_*`, mushaf_data/waqf.py) is §6's stratum f, waqf.py, not here. The feature-only sakt (sakt_al,
+Waqf of Ḥamzah (the stop forms of `hamz_waqf_*`) is §6's stratum f, waqf.py, not here. The feature-only sakt (sakt_al,
 sakt_mafsul) changes no text: its rules find their sites only (act_none), so the site table can be compared.
 """
 from __future__ import annotations

@@ -1,0 +1,130 @@
+"""The statements and relations files checked (docs/data.md, "statements/", "relations/"): they are edited by hand.
+
+    python3 -m mushaf_model.validate      # every problem, one per line; exit 1 when there is one
+    problems()                            # the same, as a list (tools/check.py runs it)
+
+A problem: an unknown key or rule (keys.yaml), a value a key cannot take (its `values`; a table's: any of its keys'),
+an unknown rāwī, a slot not on the spine, a lemma or tag that names nothing, a statement with no cite (kinds `fixed` and
+`refile` excepted, and one whose `source` gives its pages), an unknown kind, selector or `when`, and two statements of
+equal rank naming one rāwī on one site (statements.conflicts). In the relations: an unknown rāwī or key, an `allowed`
+row of the wrong length or with a value its key cannot take, a tag that names nothing.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from .statements import DIR, Statements, _load_yaml, _name, conflicts, read_dir
+
+KINDS = ("case", "listed", "fixed", "refile", "place", "elsewhere", "extra", "count")
+NO_CITE = ("fixed", "refile")   # kinds that state no book's value: the first value, as Ḥafṣ; a key read as another
+
+
+def _known_tag(t: str, tags: set) -> bool:
+    """A tag base.py gives a word (base.TAGS; `imala:<class>` and the like by their prefix) or data/statements/tags.yaml."""
+    from .base import TAGS
+    return t in TAGS or t in tags or any(k.endswith(">") and t.startswith(k.split(":")[0] + ":") for k in TAGS)
+
+
+def problems(path: Path = DIR, relations_dir: Path | None = None, conflicts_too: bool = True) -> list[str]:
+    """What is wrong in the statements and relations files (module docstring); empty when nothing is."""
+    from .relations import DIR as RDIR, read_dir as read_relations
+    from .sources import RUWAT, slot_data, words
+    sts, keys, lemmas = read_dir(path)
+    tags = set(_load_yaml(path / "tags.yaml") or {})
+    spine = set(words()) | {a["id"] for a in slot_data().get("added") or []}
+    ruwat = set(RUWAT)
+    tables = {}
+    for k, v in keys.items():
+        if v.get("listed"):
+            tables.setdefault(v["listed"], set()).update(v.get("values") or [])
+    out = []
+    for lem, slots in (lemmas or {}).items():
+        out += [f"lemmas.yaml {lem}: slot {s} is not on the spine" for s in slots or [] if s not in spine]
+    for t, slots in (_load_yaml(path / "tags.yaml") or {}).items():
+        out += [f"tags.yaml {t}: slot {s} is not on the spine" for s in slots or [] if s not in spine]
+    for s in sts:
+        name = _name(s)
+        rule = str(s.get("rule", ""))
+        if rule.startswith("table:"):
+            voc = tables.get(rule[6:])
+            if voc is None:
+                out.append(f"{name}: rule {rule} is no key's `listed` table (keys.yaml)")
+        elif rule not in keys:
+            out.append(f"{name}: unknown key {rule!r} (keys.yaml)")
+            voc = None
+        else:
+            voc = set(keys[rule].get("values") or []) or None
+        if s.get("kind") not in KINDS:
+            out.append(f"{name}: kind {s.get('kind')!r} is not one of {', '.join(KINDS)}")
+        for r, vs in (s.get("values") or {}).items():
+            if r != "default" and r not in ruwat:
+                out.append(f"{name}: unknown rāwī {r!r}")
+            if not vs:
+                out.append(f"{name}: {r} has no value")
+            elif voc is not None:
+                out += [f"{name}: {r}: {v!r} is not a value of {rule} ({', '.join(sorted(voc))})" for v in vs if v not in voc]
+        out += [f"{name}: `unread` names an unknown rāwī {r!r}" for r in s.get("unread") or {} if r not in ruwat]
+        cite = s.get("cite") or []
+        if isinstance(cite, dict):
+            out += [f"{name}: cite names an unknown rāwī {r!r}" for r in cite if r != "default" and r not in ruwat]
+            cite = [c for v in cite.values() for c in v or []]
+        if not cite and not s.get("source") and s.get("kind") not in NO_CITE:
+            out.append(f"{name}: no cite")
+        w = s.get("where") or {}
+        for k in w:
+            if k not in ("place", "lemma", "tag"):
+                out.append(f"{name}: selector {k!r} is not place, lemma or tag")
+        out += [f"{name}: place {p} is not on the spine" for p in w.get("place") or [] if p not in spine]
+        out += [f"{name}: lemma {x!r} is not in lemmas.yaml" for x in w.get("lemma") or [] if x not in (lemmas or {})]
+        out += [f"{name}: tag {x!r} names no tag" for x in w.get("tag") or [] if not _known_tag(x, tags)]
+        when = s.get("when") or {}
+        if when and not (when.get("edition") in ("sughra", "kubra") or "option" in when):
+            out.append(f"{name}: `when` {when} is neither an edition (sughra, kubra) nor an option")
+    imps, eqs, srcs = read_relations(relations_dir or RDIR)
+
+    def key_ok(k):
+        return str(k).split("@")[0] in keys
+
+    for r in imps + eqs:
+        name = f"relations {r.get('id')}"
+        out += [f"{name}: unknown rāwī {x!r}" for x in r.get("ruwat") or [] if x not in ruwat]
+        for pos in r.get("over") or []:
+            for k in ([pos["key"]] if "key" in pos else []) + list(pos.get("also") or []):
+                if not key_ok(k):
+                    out.append(f"{name}: unknown key {k!r}")
+        for i, tup in enumerate(r.get("allowed") or []):
+            over = r.get("over") or []
+            if len(tup) != len(over):
+                out.append(f"{name}: allowed row {i} has {len(tup)} values for {len(over)} positions")
+                continue
+            for v, pos in zip(tup, over):
+                if "key" not in pos:
+                    continue
+                voc = set().union(*[set((keys.get(str(k).split("@")[0]) or {}).get("values") or [])
+                                    for k in [pos["key"]] + list(pos.get("also") or [])])
+                if voc and v not in voc:
+                    out.append(f"{name}: {v!r} is not a value of {pos['key']}")
+        out += [f"{name}: unknown key {k!r}" for k in list(r.get("keys") or []) + list(r.get("not_keys") or [])
+                if not key_ok(k)]
+        w = r.get("where") or {}
+        out += [f"{name}: tag {x!r} names no tag" for x in list(w.get("tag") or []) + list(w.get("not_tag") or [])
+                if not _known_tag(x, tags)]
+    if conflicts_too:
+        out += conflicts(Statements(sts, keys, lemmas), RUWAT)
+    return out
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description="Check data/statements and data/relations.")
+    ap.parse_args(argv)
+    bad = problems()
+    for m in bad:
+        print(m)
+    print(f"data/statements, data/relations: {len(bad)} problems")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

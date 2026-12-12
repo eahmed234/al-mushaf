@@ -10,7 +10,7 @@ books are the reference for what they mean in the science itself.
 | qāriʾ / qurrāʾ | one of the ten readers |
 | rāwī / ruwāt, riwāyah | a transmitter of a qāriʾ's reading / that transmission. The twenty ruwāt are the unit of the app; their ids are in [`mushaf_data/ruwat.py`](../mushaf_data/ruwat.py) |
 | farsh | readings tied to particular words (a different word, vowel or letter at one place) |
-| uṣūl | rule categories that apply wherever their conditions hold (madd, imālah, hamz, …). One table per category in `data/usul/` |
+| uṣūl | rule categories that apply wherever their conditions hold (madd, imālah, hamz, …). Their statements are in `data/statements/` |
 | wajh / wujūh | one of the allowed ways to read a place |
 | khulf | a rāwī has more than one wajh at a place or for a rule |
 | ikhtilāf | disagreement between the ṭuruq of one rāwī; shown in the app as an option, the book's preferred wajh first |

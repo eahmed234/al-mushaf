@@ -6,17 +6,15 @@ place of the fatḥah of the letter before it (or on the letter of a name in the
     through the earlier strata: the letter is the one the hamz strata left (ٱلۡمَأۡوَىٰ after ibdāl, ٱلۡأُولَىٰ after naql),
     and an eased or moved hamzah does not change the class;
   - al-Sūsī's merge of a rāʾ with kasrah does not stop the imālah of the alif before it: the idghām is
-    ʿāriḍ, so the kasrah counts as present (wafi 65). The class was read before the idghām stratum took the kasrah off; the
-    old engine did the same by detecting on the text before any transform;
-  - idghām reads the next word's first letter with its fatḥah, not the imālah sign (the old detectors read the text
-    before the imālah transform);
+    ʿāriḍ, so the kasrah counts as present (wafi 65). The class was read before the idghām stratum took the kasrah off;
+  - idghām reads the next word's first letter with its fatḥah, not the imālah sign;
   - madd (e) reads a fatḥah with the imālah sign as a fatḥah (جَآءَ's muttaṣil for Ḥamzah).
 
-One rule, `imala`. The word's class is a tag of base words (base.TAGS `imala:<class>`: the old engine's detectors, run on
+One rule, `imala`. The word's class is a tag of base words (base.TAGS `imala:<class>`, read from
 the word's own text). What the rule decides is the case, from what is around the word:
 
   stop         the rāʾ verb رءا has no case at a stop (it needs a next word); a ى after a tanwīn has one at a stop only
-               (هُدٗى: `imala_stop`); the listed words have none at a stop (the old engine reads the table's places in waṣl).
+               (هُدٗى: `imala_stop`); the listed words have none at a stop (the table's places are read in waṣl).
   waṣl before a hamzat waṣl, the word ending in its alif (wafi 155-156): imala_wasl_sakin (after a rāʾ: _ra, al-Sūsī's khulf)
                instead of the word's class; for رءا, imala_raa_sakin.
   the count    the ruʾūs al-āy of the eleven sūrahs (wafi 146, 148-149) by the verse count the reading follows
@@ -26,8 +24,7 @@ the word's own text). What the rule decides is the case, from what is around the
                never tilted (never_mumal, wafi 142-143) have no site but a listed one; a listed word has no site where a
                detector class already marks the word.
 
-The key of each site is the old engine's category for that case (mushaf_data.cases.refine, Mushaf._occs), so that the
-adapter answers it. Values: fath (nothing), taqlil and imala (the sign: the muṣḥaf draws the two alike); for the verb رأى,
+The key of each site is its category (the case names are in data/statements/cases.yaml). Values: fath (nothing), taqlil and imala (the sign: the muṣḥaf draws the two alike); for the verb رأى,
 imala_rah (the rāʾ), imala_hamza (the hamzah), imala_both and taqlil_both (both).
 
 A rule names no rāwī and no place: places are tags (base.py), the count is the reading's (Passage.count).
@@ -56,7 +53,7 @@ def _classes(ctx: Ctx) -> list[tuple[int, str, bool, set]]:
 
 
 def _case(ctx: Ctx, cls: str, at: bool, tags: set) -> str | None:
-    """The old engine's category for a class in this context (mushaf_data.cases.refine; None: no site). The next
+    """The category for a class in this context (None: no site). The next
     word's hamzat al-waṣl counts only where the word is joined to it (`Ctx.joined`): not over a sūrah's end, where
     the alif is read as ended on (wafi 155: dropped only in waṣl; decisions.md, «no connection» between two sūrahs)."""
     wasl = ctx.joined and ctx.nxt is not None and ctx.nxt.wasl
@@ -104,12 +101,12 @@ def find_imala(ctx: Ctx) -> list[Site]:
             detected.append((key, j, tags))
     if any(k == "imala_adra" for k, _, _ in detected):   # أدرى's own case (wafi 285)
         detected = [x for x in detected if x[0] not in ("imala_ya", "imala_ya_ra", "imala_listed")]
-    # (a class whose old transform marks no letter: a site that changes nothing, as the old engine's occurrence there)
+    # (a class that marks no letter: a site that changes nothing)
     return [Site(k, j) for k, j, _ in detected]
 
 
 def _void(s) -> bool:
-    """The letter carries only classes whose old transform marks no letter (the tag is on the word's first letter)."""
+    """The letter carries only classes that mark no letter (the tag is on the word's first letter)."""
     cls = [t for t in s.tags if t.startswith(("imala:", "imala_stop:"))]
     return bool(cls) and all(t.endswith(":void") for t in cls)
 

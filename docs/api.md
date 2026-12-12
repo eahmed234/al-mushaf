@@ -54,16 +54,13 @@ The API reads only files inside the repo:
 | `sources/spine/hafs.jsonl` | no (gitignored) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` | the Ḥafṣ word spine: every word id and its text. Missing → `FileNotFoundError` on the first read. |
 | `data/spine/slots.yaml` | yes | — | slots added or emptied per rāwī (the projection) |
 | `data/farsh_books/`, `data/farsh_text/` | yes | — | farsh entries and their written text |
-| `data/statements/` | yes (generated) | `python3 -m mushaf_model.statements_build` | what each rāwī reads at each site: values, keys, tags, word lists ([data.md](data.md#statements-generated)) |
-| `data/relations/` | yes (generated) | `python3 -m mushaf_model.relations_build` | [taḥrīr](glossary.md): which wujūh may go together, and which choices move together ([data.md](data.md#relations-generated)) |
-| `data/usul/` | yes | — | the model reads the tables of a few word-shape lists directly (`sources.usul_table`) |
+| `data/statements/` | yes (edited by hand) | `python3 -m mushaf_model.validate` checks it | what each rāwī reads at each site: values, keys, tags, word lists, the idghām kabīr letter tables; its place statements give `Mushaf.places` ([data.md](data.md#statements)) |
+| `data/relations/` | yes (edited by hand) | `python3 -m mushaf_model.validate` checks it | [taḥrīr](glossary.md): which wujūh may go together, and which choices move together ([data.md](data.md#relations)) |
 | `data/tahrir/budur.yaml` | yes | — | taḥrīr statements, returned as information (optional: missing → empty) |
-| `data/place_wujuh.yaml` | yes | — | `Mushaf.places`, for the catalogue |
+| `data/counts.yaml` | yes | — | the seven verse counts |
 
-The old engine reads instead `data/usul/`, `data/categories.yaml`, `data/profiles.yaml`, `data/place_wujuh.yaml`,
-`data/constraints.yaml`, `data/counts.yaml` and, with `farsh="budur"`, `data/farsh/`. The model's `data/statements/` and
-`data/relations/` are generated from those tables, so a change to a table reaches the model only after the two builds
-(`--check` says whether they are current; a test fails when they are not).
+A change to a statement or a relation row reaches the model at once; the validator and the recorded output
+(`tools/recorded.py`) show what it moved.
 
 `sources/kfgqpc/` (also from `tools/fetch_sources.py`) is not read by the API; `checks/api.py` and
 the tests marked `@sources` need it. `books/` is not read by the API. Python needs PyYAML.
@@ -83,7 +80,7 @@ Mushaf(edition: str = "sughra", options=(), farsh: str = "books")
 | `options` | iterable of `"<table>:<id>"` | Model: none accepted. Old engine: extra wujūh named in the tables' `options` lists (`badal:aadan_ula_qasr`, `basmalah:arba_zuhr`, `hamz_waqf:rasm`, `hamzatayn_kalimatayn_muttafiq:warsh_ya`, `imala_ha_tanith:kisai_all_letters`, `rawm_ishmam:ha_damir_rawm_ishmam`); none has an `adds` entry, so none changes a reading. An unknown name raises `ValueError`. |
 | `farsh` | `"books"`, `"budur"` | where farsh comes from. `books`: `data/farsh_books` (al-Wāfī and al-Īḍāḥ) with written text from `data/farsh_text`; the only source the model reads. `budur` (old engine only): `data/farsh` (al-Budūr, sūrahs 1-7), which has no written text, so its farsh words come back with `text=None`. Anything else raises `ValueError`. |
 
-The model's `Mushaf.places` is `data/place_wujuh.yaml`'s entries. The old engine's object also exposes `edition`,
+The model's `Mushaf.places` is the place statements of `data/statements/place_wujuh.yaml`. The old engine's object also exposes `edition`,
 `options`, `source`, `profiles`, `constraints`; treat them as read-only.
 
 ## Identifiers
@@ -190,8 +187,8 @@ reading), `khulf` (True: this rāwī has it with a khulf), `aspect`, `entry` (`"
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `cat` | `str` | engine category (a key of `usul.WUJUH`), or `"farsh_feature"` (`api.FARSH_FEATURE`) |
-| `table` | `str` | the `data/usul` table that gives it (`"farsh_text"` for a farsh feature) |
+| `cat` | `str` | a choice key (`data/statements/keys.yaml`), or `"farsh_feature"` (`api.FARSH_FEATURE`) |
+| `table` | `str` | the table of the key in `data/statements/keys.yaml` that gives it (`"farsh_text"` for a farsh feature) |
 | `case` | `str` | the table's case description |
 | `wujuh` | `dict` | `{wajh: [cites]}` available to this rāwī here (for a farsh feature: `{group key: [cites]}`) |
 | `chosen` | `str` | the wajh taken (for a farsh feature: the feature name, e.g. `ishmam`) |
@@ -358,13 +355,13 @@ In the model ([usul-model.md](usul-model.md) has the design):
 
 **The old engine** (`mushaf_data`, not selectable) got the same answers by another path: `usul.detect` finds every occurrence
 in the words (35 regex detectors on Ḥafṣ's ḍabṭ, plus the places the tables list), each gets its wujūh in this order (a
-`place_wujuh.yaml` entry, a listed entry anchored at the word, the place entry's `elsewhere`, the rāwī's profile),
+`place_wujuh.yaml` entry (data the old engine read, no longer in the tree), a listed entry anchored at the word, the place entry's `elsewhere`, the rāwī's profile),
 `usul.apply` applies the chosen wujūh as ordered text transforms, `waqf.forms` gives the stop forms, and
 `constraints.allowed` checks the selection (a constraint binds only when the choice holds every category it names).
 
 ### Place-fixed wujūh
 
-`data/place_wujuh.yaml` (four entries today) fixes a rāwī's wujūh at one word. Where they differ from
+The place statements of `data/statements/place_wujuh.yaml` (four today) fix a rāwī's wujūh at one word. Where they differ from
 the category's wujūh elsewhere, the place becomes its own key `<category>@<slot>`, so a choice for the
 category never reaches the place and vice versa, whatever the span's order. From `m.choices("ibn_dhakwan",
 "2:10")`: `"imala_zad@2:10:4": {"imala": ["place_wujuh"]}`. The same `@` key is used where a listed
@@ -397,7 +394,7 @@ There are no flags for `choice`, `stop`, `options` or `marks`; use Python for th
   engine's `farsh="budur"` only.
 - **`farsh="budur"`** (old engine) gives no written text: every non-muṣḥaf farsh word comes back `text=None`.
 - **`options`** are accepted by the old engine but none is modelled yet, so they change nothing; the model accepts none.
-- **Taḥrīr** covers only what `data/constraints.yaml` encodes (the relation is generated from it); `Word.tahrir` and
+- **Taḥrīr** covers only what `data/relations/implications.yaml` and `equalities.yaml` encode; `Word.tahrir` and
   `explain()["tahrir_rules"]` are statements for a reader, not checks.
 - **Private use.** `checks/api.py` patches `read` on an instance to read the default reading once. `render/` uses only
   the public methods.

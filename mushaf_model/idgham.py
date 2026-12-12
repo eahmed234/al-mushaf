@@ -9,7 +9,7 @@ after the hamzah (b, b2: naql and the two hamzahs have settled the letters that 
   iltiqa        the final sākin before a hamzat waṣl whose third letter has a lāzim ḍamm: ḍamm or kasr (the tanwīn's
                 vowel is not drawn: its site is found only); a written sukūn before a hamzat waṣl opening with kasr
                 (a farsh text's): kasr.
-  idgham_kabir  two vowelled letters across words, like or near (al-Sūsī's table, mushaf_data idgham_kabir.yaml): the
+  idgham_kabir  two vowelled letters across words, like or near (al-Sūsī's table, kabir_letters.yaml): the
                 first loses its vowel, the second takes a shaddah; the mīm before bāʾ only loses its vowel.
   idgham_kabir_word, idgham_saghir_word   the same inside one word (the table's in_word rows; the named words).
   ghunna        the nūn sākinah or tanwīn before wāw or yāʾ without ghunnah: the wāw or yāʾ takes a shaddah.
@@ -18,16 +18,15 @@ The merged letter is tagged `merged`: the madd stratum does not read it as the s
 merged letter the madd letter has madd, tawassuṭ or qaṣr, wafi 66, a madd not drawn).
 
 Like rules.py, a rule names no rāwī and no place: places the tables list are tags (base.TAGS: kabir_listed,
-saghir_listed). The letter tables are data about letters, read from data/usul/idgham_kabir.yaml as it is
-(sources.usul_table). Site finding reads the words as written clusters (`_clusters`) with the old engine's own pure
-helpers, copied below unchanged (mushaf_data.usul at 123851c), so that a site is the old detector's wherever the letters
-are the same; the old detectors' place lookups are replaced by the tags.
+saghir_listed). The letter tables are data about letters, read from data/statements/kabir_letters.yaml.
+Site finding reads the words as written clusters (`_clusters`) with the pure helpers below; the places the tables list
+are read from the tags.
 """
 from __future__ import annotations
 
-from . import sources
 from .rules import Ctx, Rule, Site
 from .segments import Seg, Word
+from .statements import meta
 from .text import DAGGER, DAMMA, FATHA, KASRA, SHADDA, SMALL_WAW, SMALL_YEH, SUKUN, TANWIN, letters, plain
 from .write import clusters as seg_clusters
 from .write import write
@@ -43,7 +42,7 @@ _CLUSTERS: dict = {}   # the segments' Seg.wk → _clusters' answer, as tuples (
 
 
 def _clusters(segs) -> tuple[list[str], list[int]]:
-    """The word's text clusters as the old detectors read them (pause signs out) and each one's first segment."""
+    """The word's text clusters as the site finders read them (pause signs out) and each one's first segment."""
     if not segs:
         return [], []
     v = _cached(segs)
@@ -184,31 +183,30 @@ def act_iltiqa(ctx: Ctx, site: Site, v: str) -> list:
 
 # --- idghām kabīr -------------------------------------------------------------------------------------------------------
 
-# The table's parts (data/usul/idgham_kabir.yaml, read as it is) and the old engine's helpers, copied from mushaf_data.usul.
+# The table's parts (data/statements/kabir_letters.yaml) and the helpers that read them.
 
 def _kabir_table() -> dict:
-    return sources.usul_table("idgham_kabir")
+    return meta("kabir_letters")
 
 
 def _mutaq_table() -> dict:
-    """The table's mutaqāribayn: each letter, the letters it merges into, where, what it needs, the stops (wafi 59-65).
-    (mushaf_data.usul._mutaq_table)"""
+    """The table's mutaqāribayn: each letter, the letters it merges into, where, what it needs, the stops (wafi 59-65)."""
     return _kabir_table().get("mutaqaribayn") or {}
 
 
 def _mithlayn_rule(key: str) -> str | None:
-    """A rule of the like letters (`mithlayn`): taa_marbutah, hamzah. (mushaf_data.usul._mithlayn_rule)"""
+    """A rule of the like letters (`mithlayn`): taa_marbutah, hamzah."""
     return ((_kabir_table().get("mithlayn") or {}).get(key) or {}).get("rule")
 
 
 def _mithlayn_stops() -> set[str]:
-    """The stops of two like letters across two words (wafi 54-55). (mushaf_data.usul._mithlayn_stops)"""
+    """The stops of two like letters across two words (wafi 54-55)."""
     return {x["id"] for x in (_kabir_table().get("mithlayn") or {}).get("stops") or []}
 
 
 def _silah_goes(cls: list[str]) -> bool:
     """The word ends in a hāʾ with its ṣilah and the table drops a mudgham hāʾ's ṣilah (`silah`: wafi 53, budur 53): the
-    hāʾ is then the letter that merges. (mushaf_data.usul._silah_goes)"""
+    hāʾ is then the letter that merges."""
     return len(cls) >= 2 and cls[-1][0] in (SMALL_WAW, SMALL_YEH) and cls[-2][0] == "\u0647" and \
         (_kabir_table().get("silah") or {}).get("rule") == "dropped"
 
@@ -216,7 +214,7 @@ def _silah_goes(cls: list[str]) -> bool:
 def _pronoun_taa(cls: list[str]) -> bool:
     """A final tāʾ (not a tāʾ marbūṭah) after a sākin consonant or a sākin yāʾ: the speaker's or the addressee's tāʾ,
     which the idghām kabīr leaves (wafi 54-55, 60, 63; budur 335); after an alif, a dagger alif or a wāw not (wafi 63).
-    Telling it from a noun's tāʾ this way is the engine's, not the page's. (mushaf_data.usul._pronoun_taa)"""
+    Telling it from a noun's tāʾ this way is the engine's, not the page's."""
     if len(cls) < 2 or cls[-1][0] != "ت":
         return False
     prev = cls[-2]
@@ -224,12 +222,12 @@ def _pronoun_taa(cls: list[str]) -> bool:
 
 
 def _iqlab_tanwin(c: str) -> bool:
-    """A tanwīn written for its iqlāb: the vowel and a small mīm. (mushaf_data.usul._iqlab_tanwin)"""
+    """A tanwīn written for its iqlāb: the vowel and a small mīm."""
     return bool(set(c[1:]) & {FATHA, DAMMA, KASRA}) and bool(set(c[1:]) & {"\u06e2", "\u06ed"})
 
 
 def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | None:
-    """mushaf_data.usul._mutaqarib with the place lookup replaced by `listed` (both words tagged kabir_listed)."""
+    """The mutaqāribayn case of two words, `listed` being both words tagged kabir_listed."""
     import re
     tab = _mutaq_table()
     last, first = cls[-1], ncl[0]
@@ -260,12 +258,12 @@ def _mutaqarib(listed: bool, w: str, cls: list[str], ncl: list[str]) -> str | No
 
 
 def find_kabir(ctx: Ctx) -> list[Site]:
-    """mushaf_data.usul._find_idgham_kabir over the written clusters."""
+    """The idgham_kabir sites over the written clusters."""
     return _find_kabir(ctx)[0]
 
 
 def kabir_case(ctx: Ctx) -> str | None:
-    """The case of the word's idgham_kabir site, as the old engine names it on its occurrence (usul.Occ.case):
+    """The case of the word's idgham_kabir site:
     "mutaqāribayn" for two near letters (the table's second row), None for two like ones or no site."""
     sites, like = _find_kabir(ctx)
     return "mutaqāribayn" if sites and sites[0].key == "idgham_kabir" and not like else None
@@ -316,7 +314,7 @@ def act_kabir(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def _word_pair(listed: bool, cls: list[str]) -> int | None:
-    """mushaf_data.usul._word_pair with the place lookup replaced by `listed` (the word tagged kabir_listed)."""
+    """The pair of letters merged inside one word, `listed` being the word tagged kabir_listed."""
     rows = _mutaq_table().get("in_word") or []
     for k in range(1, len(cls) - 1):
         a, b = cls[k], cls[k + 1]
@@ -366,7 +364,7 @@ def find_saghir_word(ctx: Ctx) -> list[Site]:
 
 
 def act_saghir_word(ctx: Ctx, site: Site, v: str) -> list:
-    """A sākin ث ذ د before the tāʾ of the same word merges into it (mushaf_data.usul._apply_idgham_saghir_word)."""
+    """A sākin ث ذ د before the tāʾ of the same word merges into it."""
     w = ctx.word
     if v != "idgham":
         return []

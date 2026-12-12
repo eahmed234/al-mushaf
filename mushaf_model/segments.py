@@ -110,7 +110,7 @@ class Word(list):
     """A word: its segments, and what stands at the boundary after it. The overline of a sajdah word (`line`, U+06E4 in
     the KFGQPC encoding), the pause sign (`pause`, one of PAUSE) and the sajdah sign (`sajdah`) belong to the boundary,
     not to a letter: the writer puts them after the last segment, in that order.
-    `pause_back` keeps a text that wrote the pause sign before something else (the old engine's فِيهِۖۦ: Ibn Kathīr's
+    `pause_back` keeps a text that wrote the pause sign before something else (as in فِيهِۖۦ: Ibn Kathīr's
     ṣilah letter after the sign; farsh texts with the sign before a tanwīn): how many code points follow it; None is the
     writer's place, the end. `line_back` is the same for the overline (counted without the pause sign). Like `Seg.order`,
     it exists only so such a text comes back; checks count it."""
