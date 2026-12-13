@@ -280,6 +280,33 @@ def _cj(x) -> str:
 
 # --- building (the engine) -----------------------------------------------------------------------
 
+def _page_keys(rawi: str, avail: dict, own: set) -> set:
+    """The keys of a page: `own`, those with a site on a page word or beside one, and the keys of the context a row of the
+    relation couples to them. The engine judges a read in span scope (a row binds where the span holds every key it
+    names, a finer case counting as its parent), and the span runs into the āyah before the page and the word after it;
+    a row over a page key and a key that only the context has binds there, so the pack must hold that key for its rows
+    to bind as the engine's do (Warsh p62: 3:91's imala_ya and the page's badal, `warsh_badal_dhawat_ya`)."""
+    from . import validity
+    R = validity._R()
+    ab = R.as_base(rawi)
+    rows = [[p["key"] for p in r["over"] if "key" in p] for r in R.rows(rawi)[0]]
+    cat = lambda k: {k, ab.get(k, k)}
+    keep = set(own)
+    grew = True
+    while grew:
+        grew = False
+        for names in rows:
+            if not names or not all(any(n in cat(k) for k in avail) for n in names):
+                continue   # the span lacks a key of the row: it does not bind
+            if not any(n in cat(k) for n in names for k in keep):
+                continue   # no key of the page in it
+            for k in avail:
+                if k not in keep and any(n in cat(k) for n in names):
+                    keep.add(k)
+                    grew = True
+    return keep
+
+
 class PageReader:
     """One rāwī's page read by the engine, any choice; reads cached."""
 
@@ -299,7 +326,7 @@ class PageReader:
         for o in occs:
             seen[o.key or o.cat] = seen.get(o.key or o.cat, False) or P.base(o.word) in on_page \
                 or (o.nxt is not None and P.base(o.nxt) in on_page)
-        avail = {k: v for k, v in avail.items() if seen.get(k, True)}
+        avail = {k: v for k, v in avail.items() if k in _page_keys(rawi, avail, {k for k in avail if seen.get(k, True)})}
         sl = [x for x in sl if P.base(x) in on_page]
         self.avail = avail
         keys = [[k, list(v), "u"] for k, v in avail.items()]
@@ -769,7 +796,7 @@ def input_hash() -> str:
         h.update(hashlib.sha256(f.read_bytes()).digest())
     import inspect   # this file's code that makes a pack (the catalogue, proof and vectors are remade every run)
     for x in (PACK_SCHEMA, PRODUCT_CAP, BUNDLE, canonical, indices, violated, pack_form, word_items, _skeleton, _cj,
-              PageReader, _partners, _bases, switchable, find_deps, fill, build_page, facts, _place):
+              PageReader, _page_keys, _partners, _bases, switchable, find_deps, fill, build_page, facts, _place):
         h.update((inspect.getsource(x) if callable(x) else repr(x)).encode())
     return h.hexdigest()
 

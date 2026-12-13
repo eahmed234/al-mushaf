@@ -103,8 +103,9 @@ test("public text: a published catalogue holds labels and cites only, no descrip
 test("page keys and fixes: Warsh p19, badal tawassuṭ alone is refused; every fix offered resolves", () => {
   const pack = loadPack("warsh", 19);
   const keys = pageKeys(pack, cat("warsh"));
-  assert.deepEqual(keys.map((k) => k.cat.key), ["badal", "imala_ya", "lin_hamz", "madd_arid"]);
-  assert.ok(keys.find((k) => k.cat.key === "madd_arid")!.stopOnly);
+  // (the page end is read joined: no stop-only key here; a page that ends a sūrah has them, p349)
+  assert.deepEqual(keys.map((k) => k.cat.key), ["badal", "imala_ya", "lin_hamz"]);
+  assert.ok(pageKeys(loadPack("warsh", 349), cat("warsh")).find((k) => k.cat.key === "madd_arid")!.stopOnly);
   const choice = { badal: "tawassut" };
   let ids: string[] = [];
   try { resolve(pack, choice); } catch (e) { if (e instanceof Refused && e.refusal.kind === "disallowed") ids = e.refusal.ids; }

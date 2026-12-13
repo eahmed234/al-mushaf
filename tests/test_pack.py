@@ -116,6 +116,29 @@ class Packs(unittest.TestCase):
         self.same(pack, {"waqf": "naql"})
         self.assertEqual(K.indices(pack, {})[w], 0)
 
+    def test_a_context_key_a_row_couples_to_a_page_key_is_kept(self):
+        """Warsh p62 is read from 3:91, whose imala_ya site is not on the page. The engine judges a read in span scope, so
+        `warsh_badal_dhawat_ya` (badal × imala_ya) binds there and refuses badal=tawassut with imala_ya at its default; the
+        pack holds the key, so its row binds and refuses the same. Dropping every key with no site on the page (the first form
+        of the filter) left the row unbound: the pack read the choice, the engine refused it."""
+        from render import pack as PK
+        pack = PK.build_page(self.m, "warsh", 62)[0]
+        names = [k[0] for k in pack["keys"]]
+        ref, stop = P.page_span("warsh", P.page_lines(62))
+        on_page = {b for ln in P.text_words(P.page_lines(62)) for b in ln}
+        occs = self.m.prepare("warsh", ref, stop)[5]
+        self.assertFalse([o for o in occs if (o.key or o.cat) == "imala_ya" and (
+            P.base(o.word) in on_page or (o.nxt and P.base(o.nxt) in on_page))])    # a context key
+        self.assertIn("imala_ya", names)
+        self.assertIn("warsh_badal_dhawat_ya", [c["id"] for c in pack["constraints"]])
+        with self.assertRaises(K.Disallowed):
+            K.resolve(pack, {"badal": "tawassut"})
+        with self.assertRaisesRegex(ValueError, "taḥrīr"):
+            P.page_view(self.m, "warsh", 62, choice={"badal": "tawassut"})
+        # a context key no row couples to a page key is not the page's (the engine's span has them, the page does not)
+        self.assertTrue({"naql", "naql_listed"} <= set(self.m.prepare("warsh", ref, stop)[6]))
+        self.assertFalse({"naql", "naql_listed"} & set(names))
+
     def test_keys_are_the_engines(self):
         for (r, p), (pack, _) in self.built.items():
             with self.subTest(r=r, p=p):
