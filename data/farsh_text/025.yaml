@@ -439,8 +439,8 @@
     note: text of k806 (same word, same readings); Hamzah dropped, its fatḥah moved onto the rāʾ (KFGQPC Bazzi/Qunbul text agrees)
 '25:31:4':
   hafs: نَبِيٍّ
-  case: k1378
-  status: written
+  case: k2457
+  status: edited
   groups:
   - text: نَبِيٍّ
     readers:
@@ -456,6 +456,8 @@
     - khallad
     - abul_harith
     - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
     - ruways
     - rawh
     - ishaq
@@ -463,16 +465,15 @@
     base: true
     from:
     - '025#12 wafi 204: بإبدال الهمزة ياء مع الإدغام'
-    note: text of k1257 (same word, same readings)
+    - '025#12 idah 115: بإبدال الهمزة ياء وإدغام الياء قبلها فيها'
   - text: نَبِيٓءٍ
     readers:
     - qalun
     - warsh
-    - ibn_wardan
-    - ibn_jammaz
     from:
     - '025#12 wafi 204: بالهمز'
-    note: text of k1257 (same word, same readings); al-Futūḥ (v4-p072-r12, v4-p072-r13)
+    note: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven
+      keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
 '25:32:7':
   hafs: ٱلۡقُرۡءَانُ
   case: k1379

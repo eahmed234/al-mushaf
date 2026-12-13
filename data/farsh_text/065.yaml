@@ -228,8 +228,8 @@
 '65:4:1':
   hafs: وَٱلَّٰٓـِٔي
   case: k2240
-  status: written
-  groups: &id001
+  status: edited
+  groups:
   - text: وَٱلَّٰٓـِٔي
     readers:
     - hisham
@@ -261,7 +261,7 @@
     from:
     - '065#6 wafi 342: بياء ساكنة بعد الألف من غير همز'
     note: yāʾ sākinah after the alif, no hamzah (the hamzah on its tatweel dropped); khulf for all three (wafi 342)
-  - text: وَٱلَّٰٓـ۬يْ
+  - text: وَٱلَّٰٓى۬
     readers:
     - warsh
     - bazzi
@@ -274,7 +274,9 @@
     from:
     - '065#6 wafi 342: بحذف الياء بعد الهمزة مع تسهيل الهمزة بين بين'
     - '065#6 wafi 342: بإبدال الهمزة ياء ساكنة عند الوقف'
-    note: tas-hīl of the hamzah (U+06EC on its tatweel), the yāʾ after it not read (round zero U+0652); option 4 is waqf only
+    note: 'the tas-hīl group (wafi 342: Warsh, and Abū ʿAmr and al-Bazzī by their second way) spelt as at 33:4:12, the rasm''s yāʾ as the dotless
+      seat with the tas-hīl mark, no tatweel and no unread yāʾ after it: Warsh''s print draws the word so at all four places wafi 342 lists (p.
+      418 line 6, p. 542 line 5, p. 558 lines 11 and 13)'
     wanted: 'option 4: at waqf the hamzah becomes a sākin yāʾ (warsh, bazzi, abuamr, susi); no waṣl text'
   - text: وَٱلَّٰٓـِٔيْ
     readers:
@@ -286,13 +288,68 @@
 '65:4:12':
   hafs: وَٱلَّٰٓـِٔي
   case: k2240
-  status: written
-  groups: *id001
+  status: edited
+  groups:
+  - text: وَٱلَّٰٓـِٔي
+    readers:
+    - hisham
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    base: true
+    from:
+    - '065#6 wafi 342: بهمزة مكسورة بعد الألف وبعدها ياء ساكنة مدية'
+  - text: وَٱلَّٰٓيۡ
+    readers:
+    - bazzi
+    - duri_abuamr
+    - susi
+    khulf:
+    - bazzi
+    - duri_abuamr
+    - susi
+    from:
+    - '065#6 wafi 342: بياء ساكنة بعد الألف من غير همز'
+    note: yāʾ sākinah after the alif, no hamzah (the hamzah on its tatweel dropped); khulf for all three (wafi 342)
+  - text: وَٱلَّٰٓى۬
+    readers:
+    - warsh
+    - bazzi
+    - duri_abuamr
+    - susi
+    khulf:
+    - bazzi
+    - duri_abuamr
+    - susi
+    from:
+    - '065#6 wafi 342: بحذف الياء بعد الهمزة مع تسهيل الهمزة بين بين'
+    - '065#6 wafi 342: بإبدال الهمزة ياء ساكنة عند الوقف'
+    note: 'the tas-hīl group (wafi 342: Warsh, and Abū ʿAmr and al-Bazzī by their second way) spelt as at 33:4:12, the rasm''s yāʾ as the dotless
+      seat with the tas-hīl mark, no tatweel and no unread yāʾ after it: Warsh''s print draws the word so at all four places wafi 342 lists (p.
+      418 line 6, p. 542 line 5, p. 558 lines 11 and 13)'
+    wanted: 'option 4: at waqf the hamzah becomes a sākin yāʾ (warsh, bazzi, abuamr, susi); no waṣl text'
+  - text: وَٱلَّٰٓـِٔيْ
+    readers:
+    - qalun
+    - qunbul
+    from:
+    - '065#6 wafi 343: بحذف الياء الساكنة بعد الهمز مع تحقيق الهمز'
+    note: hamzah kept with its kasrah, the yāʾ after it not read (round zero U+0652)
 '65:4:28':
   hafs: يُسۡرٗا
   case: k2241
   status: written
-  groups: &id002
+  groups: &id001
   - text: يُسُرٗا
     readers:
     - ibn_wardan
@@ -400,7 +457,7 @@
   hafs: يُسۡرٗا
   case: k2241
   status: written
-  groups: *id002
+  groups: *id001
 '65:8:1':
   hafs: وَكَأَيِّن
   case: k2244

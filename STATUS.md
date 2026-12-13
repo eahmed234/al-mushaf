@@ -14,14 +14,14 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 
 | What | State | As recorded on | Command |
 |---|---|---|---|
-| Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts) | 2026-12-07 | `python3 -m pipeline.farsh_books stale` |
+| Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts); 57 hand edits in `data/farsh_edits` | 2026-12-13 | `python3 -m pipeline.farsh_books stale` |
 | Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows, 22 in `--quick`) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 730 OK (73 modules; 188 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-12) | 2026-12-12 | `python3 tools/test.py` |
+| Tests | 731 OK (73 modules; 164 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-12) | 2026-12-13 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -57,6 +57,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the
   37:2, 51:1, 100:3 entries; the merges inside the opening letters.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
+  Ruways' start at 80:25 (idah 287) has no start condition.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
 ## Needs a ruling
@@ -73,12 +74,11 @@ Readings (details and pages in the log entry named):
 4. **Older items from 1-6** (docs/history.md, 2026-11-28 entries): يطهرن 2:222, ترجع 2:210, خطوات 2:208, 3:195 قاتلوا /
    قتلوا, نغفر 2:58; ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48 يقبل; the spelling of Nāfiʿ's hamz where the book says only
    "بالهمز"; Yaʿqūb's حصرةً 4:90; the flagged listed statements.
-5. **Farsh of 18-114, what the pages do not settle** (data as noted; pages in the log, "Farsh of sūrahs 18-114",
-   questions): 19:19:6 لأهب's yāʾ on the rasm (in `OPEN`); 33:4:12 اللائي's tas-hīl spelling; 55:56 / 55:74
-   al-Kisāʾī's three ways; 19:41 / 19:51 نبيا for Abū Jaʿfar; 43:85:13 (budur 291 against idah 359); 69:42's dhāl;
-   81:24:5 بظنين's encoding; 57:24:10 the dropped هو; 80:25 Ruways' start; waqf-only forms; Shuʿbah's ishmām at
-   18:2, 18:76; 46:17 Hishām; 29:32:10; 47:7; 46:12 al-Bazzī, 45:6 Ruways. Precedent rulings to confirm or change:
-   decisions.md, Reading rulings, 2026-12-07.
+5. **Farsh of 18-114, what the prints do not settle** (the rest was settled on 2026-12-12: decisions.md, Reading
+   rulings, "Five places of 18-114 against the prints"; sheets `build/farsh_questions/`): 55:56 / 55:74 al-Kisāʾī
+   (his print: both ruwāt two wujūh, tied; the data one each; wafi 365-366); Shuʿbah's ishmām at 18:2, 18:76 (the
+   print: a mark on the dāl, and ikhtilās as a second wajh, which wafi 311 does not state); 57:24:10 the dropped هو
+   (the print leaves it out); 46:17 Hishām (the print: shaddah on the nūn, a madd on the alif); waqf-only forms.
 
 Counts and numbering:
 6. **The twelve ruwāt KFGQPC does not print:** numbering (now `kufi`), ḥizb / sajdah places (now Ḥafṣ's,
@@ -100,7 +100,8 @@ Rendering (by eye; sheets in `build/`):
 
 ## Next steps
 
-1. Review of 18-114 in the farsh editor (`tools/editor.py`); then the open items above.
+1. The open items above. 18-114 is not reviewed by hand (2026-12-12): its checks are to be automated; the farsh
+   editor (`tools/editor.py`, a place at `#S:A:W`) stays for looking at a place.
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
    - The eight stop rulings of 2026-12-12 (decisions.md, Reading rulings, with their pages): not built yet.

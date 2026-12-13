@@ -83,11 +83,10 @@ RASM = {
 }
 
 # Slots needing a ruling: the text stays as written until it is ruled (STATUS, Needs a ruling). Slot → question.
-OPEN: dict[str, str] = {
-    # sūrahs 18-33 (2026-12-06)
-    "19:19:6": "ليهب (wafi 317, idah 306) on the rasm لأهب: Warsh's and Abū ʿAmr's prints p. 306 keep لِأَهَبَ (the hamzah"
-               " coloured), KFGQPC Warsh لِاَهَبَ, Dūrī and Sūsī لِاَ۬هَبَ; how to write the yāʾ?",
-}
+OPEN: dict[str, str] = {}
+# Settled 2026-12-12 (approved): 19:19:6 ليهب (wafi 317, idah 306) on the rasm لأهب, the alif kept with a small yāʾ
+# above it carrying the fatḥah (U+0627 U+06E7 U+064E), as Warsh's, Abū ʿAmr's and Yaʿqūb's prints p. 306 draw it (KFGQPC
+# Warsh لِاَهَبَ, Dūrī and Sūsī لِاَ۬هَبَ keep the alif too); data/farsh_edits/019.yaml.
 # Settled 2026-12-05 (ruled: each slot takes the rāwī's own print's spelling; sheets build/eisa_questions/13a-13f): Qunbul's
 # and Ruways' سراط (22 slots) a ṣād with a small sīn (U+06DC, as KFGQPC's Qunbul; Ibn Kathīr and Yaʿqūb prints p1);
 # Ibn Dhakwān's 5:89:10 a dagger alif (Ibn ʿĀmir print p122, margin); Qunbul's 10:16:8 the alif kept with the

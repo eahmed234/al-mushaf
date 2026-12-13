@@ -1,0 +1,83 @@
+# Hand corrections to the farsh of sūrah 19 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# لِأَهَبَ 19:19: the yāʾ of ليهب typed on the rasm's alif as the prints draw it (approved 2026-12-12)
+- at: '19:19:6'
+  note: >-
+    the yāʾ reading (wafi 317; idah 306 Yaʿqūb with it) typed on Ḥafṣ's letters as the prints draw it: the alif kept
+    with a small yāʾ above it carrying the fatḥah (Warsh's, Abū ʿAmr's and Yaʿqūb's prints p. 306 line 8; Qālūn's
+    margin p. 306), by the ruling that an open slot takes the rāwī's print's spelling, the small yāʾ for a yāʾ the
+    rasm lacks typed as at 8:42:29 (docs/decisions.md, 2026-12-05); the alif is the small yāʾ's seat there, so no
+    round zero
+  text:
+    nafi abu_amr yaqub: لِاَۧهَبَ
+
+# نبيا 19:41, 19:51: Abū Jaʿfar reads the yāʾ with idghām, against his aṣl (approved 2026-12-12)
+- at: '19:41:8'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl. Abū Jaʿfar's print
+    p. 308 line 3 is black here
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَّبِيًّا
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَّبِيٓـًٔا
+- at: '19:51:10'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl. Abū Jaʿfar's print
+    p. 308 line 15 is black here
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَّبِيّٗا
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَّبِيٓـٗٔا
+
+# نبيا 19:30, 19:49, 19:53, 19:54, 19:56: Abū Jaʿfar reads the yāʾ with idghām, against his aṣl (approved 2026-12-13)
+- at: ['19:30:8', '19:49:14', '19:53:7']
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+    Abū Jaʿfar's print p. 307 is black at 19:30
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَبِيّٗا
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَبِيٓـٗٔا
+- at: ['19:54:11', '19:56:8']
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَّبِيّٗا
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَّبِيٓـٗٔا

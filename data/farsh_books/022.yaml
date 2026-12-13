@@ -644,25 +644,27 @@
     reading: بألف بعد العين وتخفيف الجيم
     cite: idah 316
     book: idah
+# edited in data/farsh_edits/022.yaml: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl. Abū Jaʿfar's print p. 338 is black here
 - place: ['22:52:8']
   words: نَبِيٍّ
-  where: all
+  where: here
   options:
   - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بإبدال الهمزة ياء مع الإدغام
     cite: wafi 204
     book: wafi
-    recurs: true
-    as_asl: [ruways, rawh, ishaq, idris]
     base: true
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    book: idah
+  - readers: [qalun, warsh]
     khulf: []
     reading: بالهمز
     cite: wafi 204
     book: wafi
-    recurs: true
-    as_asl: [ibn_wardan, ibn_jammaz]
 - place: ['22:52:15']
   words: أُمۡنِيَّتِهِۦ
   where: all

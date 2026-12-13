@@ -1,0 +1,19 @@
+# Hand corrections to the farsh of sūrah 25 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# نبي 25:31: Abū Jaʿfar reads the yāʾ with idghām, against his aṣl (approved 2026-12-13)
+- at: '25:31:4'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَبِيٍّ
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَبِيٓءٍ

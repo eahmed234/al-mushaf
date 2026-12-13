@@ -34,6 +34,7 @@ class RasmSettled(unittest.TestCase):
         "5:89:10": ("ibn_dhakwan", "عَٰ", "عَاقَدتُّمُ"),
         "10:16:8": ("qunbul", "اْ", "وَلَ"),
         "8:42:29": ("qalun", "ـۧ", "حَيِيَ"),
+        "19:19:6": ("warsh", "اَۧ", "لِيَهَبَ"),  # the alif kept, the small yāʾ on it (2026-12-12)
     }
 
     def test_written_as_the_prints(self):

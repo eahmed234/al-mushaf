@@ -837,8 +837,8 @@
   groups: *id003
 37:112:3:
   hafs: نَبِيّٗا
-  case: k1765
-  status: written
+  case: k2459
+  status: edited
   groups:
   - text: نَبِيّٗا
     readers:
@@ -854,6 +854,8 @@
     - khallad
     - abul_harith
     - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
     - ruways
     - rawh
     - ishaq
@@ -861,15 +863,15 @@
     base: true
     from:
     - '037#25 wafi 204: بإبدال الهمزة ياء مع الإدغام'
+    - '037#25 idah 115: بإبدال الهمزة ياء وإدغام الياء قبلها فيها'
   - text: نَبِيٓـٗٔا
     readers:
     - qalun
     - warsh
-    - ibn_wardan
-    - ibn_jammaz
     from:
     - '037#25 wafi 204: بالهمز'
-    note: al-Futūḥ (v5-p113-r11, v5-p113-r13)
+    note: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven
+      keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl. Abū Jaʿfar's print p. 450 is black here
 37:118:2:
   hafs: ٱلصِّرَٰطَ
   case: k1766

@@ -1160,8 +1160,8 @@
     - '022#30 idah 316: بألف بعد العين وتخفيف الجيم'
 '22:52:8':
   hafs: نَبِيٍّ
-  case: k1256
-  status: written
+  case: k2456
+  status: edited
   groups:
   - text: نَبِيٍّ
     readers:
@@ -1177,6 +1177,8 @@
     - khallad
     - abul_harith
     - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
     - ruways
     - rawh
     - ishaq
@@ -1184,15 +1186,15 @@
     base: true
     from:
     - '022#31 wafi 204: بإبدال الهمزة ياء مع الإدغام'
+    - '022#31 idah 115: بإبدال الهمزة ياء وإدغام الياء قبلها فيها'
   - text: نَبِيٓءٍ
     readers:
     - qalun
     - warsh
-    - ibn_wardan
-    - ibn_jammaz
     from:
     - '022#31 wafi 204: بالهمز'
-    note: al-Futūḥ (v4-p072-r12, v4-p072-r13)
+    note: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven
+      keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl. Abū Jaʿfar's print p. 338 is black here
 '22:52:15':
   hafs: أُمۡنِيَّتِهِۦ
   case: k1257

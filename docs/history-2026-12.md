@@ -1878,6 +1878,26 @@ the fixes: `build/print_audit/baseline/{khalaf_an_hamzah,khallad,hisham}/` (dump
   pages only (accepted; the stop of any tapped word is to come).
 - **Left:** Warsh's 69:28 with his naql at 69:19-20 (budur 327); 4:81; 37:2, 51:1, 100:3; the opening letters.
 
+## The open questions of 18-114 against the prints (2026-12-12/13)
+
+The seventeen questions the farsh batch of 18-114 left ("Farsh of sūrahs 18-114", above) were put beside the printed
+muṣḥafs (`books/*-ED-6.pdf`) and KFGQPC, the line of each place in the muṣḥaf of every qāriʾ the question names; the
+cited page was read where print and data disagreed. Sheets: `build/farsh_questions/`.
+
+- **Settled, the data wrong (5), corrected in `data/farsh_edits/`:** 19:41:8, 19:51:10 and ten more places of the
+  same word (Abū Jaʿfar as Ḥafṣ: idah 115, wafi 204); 43:85:13 (idah 359 fn 4, wafi 358); 19:19:6 (the alif kept
+  with a small yāʾ; `farsh_rasm.OPEN` is empty); the tas-hīl's spelling at 58:2:12, 65:4:1, 65:4:12 as 33:4:12
+  (wafi 342); 29:32:10 (the nūn bare, as three prints, against wafi 304's wording). decisions.md, Reading rulings.
+- **Settled, the data stands (6):** 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways; 47:7; 46:12 and 45:6; 41:44.
+- **The print answers, not ruled (4):** 55:56 / 55:74; Shuʿbah's ishmām at 18:2, 18:76; 57:24:10; 46:17 Hishām.
+- **Not a print matter (2):** the waqf-only forms; the `farsh_fixes.py` keys `tools/check.py` counts as book text.
+- **Typing only:** Nāfiʿ's hamzah between the yāʾ and a following letter typed on the join at 19:41:8, 19:51:10,
+  19:54:11, 19:56:8, 3:80:6, 4:163:8; a standalone hamzah broke the word in the render.
+- **Proof:** `farsh_edits check` 57 edits, 0 problems; `tools/check.py` no problems, KFGQPC 0 new differences;
+  the record retaken for sūrahs 3, 4, 19, 22, 25, 29, 37, 40, 43, 49, 58, 65 after the moved readings were accepted.
+- **Left:** the twelve per-place edits for Abū Jaʿfar could be one list in `data/statements/hamz_mufrad.yaml`;
+  al-Budūr 291's print has the tāʾ and yāʾ of 43:85 the other way round.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

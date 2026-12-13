@@ -246,14 +246,15 @@ class Rebuild(unittest.TestCase):
 
     def test_validate_counts_the_corrected_cases(self):
         """The batch's text check stops on a case with problems: k637 and k638's written texts (9:19) fail the rasm check,
-        and their edits correct them, so they are not problems while the edits are there."""
+        and their edits correct them, so they are not problems while the edits are there; so does 19:19:6's written
+        لِيَهَبَ since the slot left farsh_rasm.OPEN (2026-12-12; data/farsh_edits/019.yaml)."""
         import json
         from pipeline import farsh_text as FT
         self.assertEqual(FT.validate()["bad"], {})
         cs = {c["key"]: c for c in json.loads((FT.WORK / "keys.json").read_text(encoding="utf-8"))}
         with mock.patch.object(FE, "DIR", self.data / "none"):
             bad = FT.validate()["bad"]
-        self.assertEqual({s for k in bad for s in cs[k]["slots"]}, {"9:19:2", "9:19:4"})
+        self.assertEqual({s for k in bad for s in cs[k]["slots"]}, {"9:19:2", "9:19:4", "19:19:6"})
 
     def test_hand_edit_of_the_built_file_is_stale(self):
         t = _load(self.data / "farsh_text/009.yaml")

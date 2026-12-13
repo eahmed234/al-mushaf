@@ -5,3 +5,22 @@
   note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   text:
     abul_harith bazzi duri_abuamr duri_kisai idris ishaq khalaf_an_hamzah khallad qunbul rawh ruways shuba susi: يُقَٰتِلُونَ
+
+# نبي 22:52: Abū Jaʿfar reads the yāʾ with idghām, against his aṣl (approved 2026-12-13)
+- at: '22:52:8'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+    Abū Jaʿfar's print p. 338 is black here
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَبِيٍّ
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَبِيٓءٍ

@@ -251,7 +251,7 @@ Places:
     52:37, 76:4); a later wajh is base only if all its readers read the first too (12:11).
   - هزوا: the written texts carry the hamzah; the rows are left, since changing them would change sūrahs 2 and 5.
   - نكرا 18:87 is split from 18:74 as idah 211 has it.
-  - 19:19:6 stays in `farsh_rasm.OPEN` with Ḥafṣ's letters until the yāʾ is ruled on.
+  - 19:19:6 stayed in `farsh_rasm.OPEN` until 2026-12-12 (below: five places of 18-114 against the prints).
 - **The uṣūl pass, thaw of 2026-12-07** (approved 2026-12-07: fix all uṣūl): the thaw that
   batch 18-114 asked for. Scope: every `open` entry of `data/usul_problems.yaml` (23; 22 fixed, the standing
   `usul_listed_open_after_thaw` updated), each from its own pages, in the old tables, the old engine (its `usul`, `usul_tables`, `api` and `cases` modules), the anchor `PINS` (both since deleted), and two farsh edits (40:26:14, 49:14:20).
@@ -344,6 +344,26 @@ Places:
      the join becomes a choice the reader can turn on. Not built.
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123); the counting stays al-Murādī's regular way with the mixed product an option (muradi 225-226).
+- **Five places of 18-114 against the prints** (Eisa, 2026-12-12: fix the five; `data/farsh_edits/` 019, 029, 043,
+  058, 065; sheets `build/farsh_questions/`). Each open question of the batch was put beside the printed muṣḥafs and
+  KFGQPC; where they and the page showed the data wrong it was corrected:
+  1. 19:41:8, 19:51:10: Abū Jaʿfar reads as Ḥafṣ, not with Nāfiʿ's hamz (idah 115; wafi 204; his print p308). The
+     same at the ten other places of 18-114 that had it (2026-12-13: 19:30:8, 19:49:14, 19:53:7, 19:54:11, 19:56:8,
+     22:52:8, 25:31:4, 37:112:3, 43:6:4, 43:7:4; his print p307, p338, p450).
+  2. 43:85:13: idah 359 fn 4 ties Khalaf to Ruways and Abū Jaʿfar to Rawḥ in the verb's first letter only; the fatḥ
+     and kasr are Yaʿqūb's rule (wafi 358; prints p495). al-Budūr 291 has the two letters the other way round.
+  3. 19:19:6: the yāʾ reading is typed on Ḥafṣ's alif with a small yāʾ above it (wafi 317, idah 306; prints p306;
+     KFGQPC keeps the alif), as the small yāʾ of 8:42:29; no round zero on the alif. `farsh_rasm.OPEN` is empty.
+  4. The tas-hīl of the word at 33:4:12, 58:2:12, 65:4:1, 65:4:12 (wafi 342) has one spelling, 33:4:12's, as Warsh's
+     print draws all four (p418, p542, p558).
+  5. 29:32:10: the nūn before the light jīm is written bare, as the prints of Ḥamzah, al-Kisāʾī and Yaʿqūb have it
+     (p400), though wafi 304's wording names a kasrah there (idah 248 does not name the nūn's vowel).
+  Typing only (2026-12-13): Nāfiʿ's hamzah between the yāʾ and a following letter is typed on the join (tatweel),
+  not as a standalone letter, so the word joins as his prints draw it: 19:41:8, 19:51:10, 19:54:11, 19:56:8, 3:80:6,
+  4:163:8, as the word already was at 19:30:8 and 3:81:5 (Warsh's print p308, p60).
+  Settled with no change: 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways (the start condition is not built); 47:7;
+  46:12 al-Bazzī; 45:6 Ruways. Not ruled: 55:56 / 55:74, Shuʿbah's ishmām (18:2, 18:76), 57:24:10, 46:17 Hishām,
+  the waqf-only forms.
 - **Idghām ṣaghīr across two words: two defaults** (Eisa, 2026-12-12, with the rule family built that day). Qālūn
   at 7:176:20 and 11:42:14: idghām first, then iẓhār (wafi 137; budur 127, 156 give both without order; his KFGQPC
   print merges). 69:28-29: both wujūh for all (wafi 135), the default as KFGQPC prints for the eight it prints

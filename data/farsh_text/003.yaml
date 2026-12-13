@@ -1548,7 +1548,7 @@
 3:80:6:
   hafs: وَٱلنَّبِيِّـۧنَ
   case: k200
-  status: written
+  status: edited
   groups:
   - text: وَٱلنَّبِيِّـۧنَ
     readers:
@@ -1573,14 +1573,14 @@
     base: true
     from:
     - '003#6 wafi 204: بإبدال الهمزة ياء مع الإدغام'
-  - text: وَٱلنَّبِيٓءِـۧنَ
+  - text: وَٱلنَّبِيٓـِٔۧنَ
     readers:
     - qalun
     - warsh
     from:
     - '003#6 wafi 204: بالهمز'
-    note: 'Nāfiʿ: hamzah (النبيءين); spelled as the earlier writing of this word (the book says only بالهمز) maddah fixed 2026-12-02 (full coverage
-      of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah'
+    note: 'mark order and seat only: the hamzah typed on the join (tatweel) as the same word at 3:81:5, not as a standalone letter, so the word
+      joins as Warsh''s print draws it (p. 60 line 8); no reading changed'
 3:80:8:
   hafs: أَيَأۡمُرُكُم
   case: k201
