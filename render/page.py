@@ -103,12 +103,16 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   none puts a marker more on that line, and a Kūfī end the count lacks one fewer: justification absorbs both (the line
   is set to its width with one run more or less; no line is re-broken).
 - No Kūfī āyah crosses a page (render.lines proves it), but a verse of another count can: where the page's last word is
-  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page. The page is
-  read through the API as whole Kūfī āyahs (the spine's references are the API's), with a stop on its last word only
-  where the rāwī's verse ends there: where it runs on, the word is read in waṣl into the next page's first word, and
-  the next page is read from the start of that verse, so its first word is read after the word before it
-  (`page_span`; the earlier words are context, not drawn). Ḥafṣ's reading the view compares with is read over the
-  same span with the same stop (`hafs_read`).
+  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page.
+- A page end is read as a verse end inside the page is (ruled 2026-12-12), whatever the rāwī's count: in waṣl. The page
+  is read through the API as whole Kūfī āyahs (the spine's references are the API's), begun one āyah before the page and
+  with no stop on its last word, so the last word is joined to the next page's first (the API reads the word after the
+  span as context, not returned) and the first word is read after the last word of the page before: the tanwīn's
+  idghām of Khalaf ʿan Ḥamzah's 67:12:9 into 67:13:1 (page 562-563), al-Sūsī's idghām kabīr of 2:105:25 into 2:106:1
+  (16-17), Warsh's naql of 3:121:11 into 3:122:1 (65-66). A last word carries no stop-only rule (madd ʿāriḍ, the hamzah
+  at a stop) and has no stop forms in the view. The words before the page are context, not drawn. Only a sūrah's last
+  word is read at its stop, and a page that opens a sūrah begins fresh: nothing joins across two sūrahs
+  (`page_span`). Ḥafṣ's reading the view compares with is read over the same span with the same stop (`hafs_read`).
 
 Changed from schema 4 (schema 5): `farsh` is set only where the reading is marked (above; schema 4 set it on every
 farsh place, 680-1,150 words a rāwī in sūrahs 1-15 whose text is Ḥafṣ's), and `diff` is new. Every other key is as
@@ -486,20 +490,21 @@ def ref_last(lines: list) -> str:
 
 
 def page_span(rawi: str, lines: list) -> tuple[str, bool | None]:
-    """(ref, stop): how the page is read for `rawi` (Mushaf.read's `ref` and `stop`), so that a verse of his that runs
-    over a page is read whole, as it would be anywhere else (render.numbering: only the six ruwāt whose count is not
-    the Kūfī have such pages, `numbering.crossing_pages`; for the others this is `covering_ref` and None).
+    """(ref, stop): how the page is read for `rawi` (Mushaf.read's `ref` and `stop`). A page end is read as any verse end
+    inside a page is (ruled 2026-12-12): in waṣl, the last word joined to the first word of the next page, and the
+    first word of a page read after the last word of the page before. Nothing joins across two sūrahs, and a sūrah's
+    last word is read at its stop, as the model reads it.
 
-    - `ref`: the covering āyahs (`covering_ref`), begun earlier while the word before them is in the same sūrah and no
-      verse end of his: the previous page's last word then runs into this page's first in waṣl (al-Sūsī's idghām kabīr
-      of 24:36:14 into 24:37:1, page 355), so it is read with it. The words before the page are context only: the view
-      keeps the page's words, and a rule of an earlier word only where its letters land on the page (`off_page`).
-    - `stop`: None, the API's default (a stop on the covering āyahs' last word), where his numbering ends a verse after
-      that word; False where it does not: his verse runs on over the page, and the word is read in waṣl into the next
-      one, as every other word inside a verse of his is."""
+    - `ref`: the covering āyahs (`covering_ref`), begun one āyah earlier while the page's first word is not its sūrah's
+      first. The words before the page are context only: the view keeps the page's words, and a rule of an earlier word
+      only where its letters land on the page (`off_page`: Khalaf ʿan Ḥamzah's idghām of a tanwīn on 67:13:1, al-Sūsī's
+      idghām kabīr of 24:36:14 on 24:37:1). A page cut mid-āyah (tests, another layout) begins at its āyah's start.
+    - `stop`: False where a word of the same sūrah follows the covering āyahs: the last word is read in waṣl into the
+      next page's first word, which the API reads as context and does not return. None, the API's default (a stop on
+      the last word), where the last āyah ends the sūrah. The same for every rāwī (`page_stop`), whatever his count."""
     order, pos = _order()
-    ends = numbering.ends(rawi)
-    i = pos[text_words(lines)[0][0]]
+    first = text_words(lines)[0][0]
+    i = pos[first]
 
     def ayah_start(k: int) -> int:
         while k > 0 and wid(order[k - 1])[:2] == wid(order[k])[:2]:
@@ -507,16 +512,18 @@ def page_span(rawi: str, lines: list) -> tuple[str, bool | None]:
         return k
 
     i = ayah_start(i)
-    while i > 0 and wid(order[i - 1])[0] == wid(order[i])[0] and order[i - 1] not in ends:
+    if i > 0 and wid(order[i - 1])[0] == wid(order[i])[0] and pos[first] == i:
         i = ayah_start(i - 1)
     s1, a1, _ = wid(order[i])
     s2, a2, _ = wid(text_words(lines)[-1][-1])
-    return f"{s1}:{a1}-{s2}:{a2}", (None if ref_last(lines) in ends else False)
+    return f"{s1}:{a1}-{s2}:{a2}", page_stop(rawi, lines)
 
 
 def page_stop(rawi: str, lines: list) -> bool | None:
-    """`page_span`'s stop."""
-    return page_span(rawi, lines)[1]
+    """`page_span`'s stop: False (read on into the next word) unless the page's last āyah ends its sūrah, then None."""
+    order, pos = _order()
+    i = pos[ref_last(lines)]
+    return False if i + 1 < len(order) and wid(order[i + 1])[0] == wid(order[i])[0] else None
 
 
 def hafs_read(m: Mushaf, rawi: str, lines: list, *, marks: bool = False) -> list[Word]:
@@ -782,7 +789,8 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
     for p in pages:
         try:
             lines = page_lines(p, layout)
-            hafs = m.read("hafs", covering_ref(lines), marks=True)
+            href, hstop = page_span("hafs", lines)
+            hafs = m.read("hafs", href, stop=hstop, marks=True)
         except Exception as e:   # noqa: BLE001 - reported, not hidden
             summary["errors"].append({"page": p, "rawi": "*", "error": f"{type(e).__name__}: {e}"})
             continue

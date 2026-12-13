@@ -229,8 +229,10 @@ class MutaqaribaynSusi(unittest.TestCase):
     def test_19_27_idgham_first(self):
         """ruled 2026-12-01: at 19:27 جِئۡتِ شَيۡـٔٗا al-Sūsī's khulf has idghām first (the default)."""
         self.assertEqual(list(rule(word("susi", "19:27:8"), "idgham_kabir").wujuh), ["idgham", "izhar"])
-        self.assertEqual(word("susi", "19:27:8").text, "جِيت")  # (and his ibdāl of the sākin hamzah)
-        self.assertEqual(word("susi", "19:27:8", {"idgham_kabir@19:27:8": "izhar"}).text, "جِيتِ")
+        # (and his ibdāl of the sākin hamzah; the jīm's shaddah is the dāl of لقد merged into it, the idghām ṣaghīr
+        # of قد before ج, wafi 131; KFGQPC's al-Sūsī prints لَقَد جِّيت)
+        self.assertEqual(word("susi", "19:27:8").text, "\u062c\u0651\u0650\u064a\u062a")   # جِّيت
+        self.assertEqual(word("susi", "19:27:8", {"idgham_kabir@19:27:8": "izhar"}).text, "\u062c\u0651\u0650\u064a\u062a\u0650")
 
     def test_the_tables_row(self):
         self.assertEqual(list(rule(word("susi", "2:255:27"), "idgham_kabir").wujuh), ["idgham"])

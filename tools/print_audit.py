@@ -117,13 +117,6 @@ def context_start(P, k: int, ends: frozenset) -> int:
     return j
 
 
-def back_ref(ref: str) -> str:
-    """`ref` begun one āyah earlier in its sūrah (none before a sūrah's first āyah): the span the cuts are made from."""
-    from mushaf_model.span import parse_ref
-    (s1, a1), (s2, a2) = parse_ref(ref)
-    return f"{s1}:{max(a1 - 1, 1)}-{s2}:{a2}"
-
-
 def forward_ref(rawi: str, ref: str) -> str:
     """`ref` ended at the āyah after it (the word after the span's last is then read on, not stopped on): where a page's
     last word is read as any word is. `ref` itself where nothing follows."""
@@ -323,7 +316,7 @@ def dump_page(rawi: str, page: int, m=None) -> str:
     lines = RP.page_lines(page)
     ref, stop = RP.page_span(rawi, lines)
     words, hwords = page_reads(m, rawi, ref)
-    cref = back_ref(ref)
+    cref = ref   # page_span begins one āyah before the page (the previous verse's last word, joined), none at a sūrah's first
     P0 = read_span(rawi, cref)
     H0 = read_span("hafs", cref)
     ends = numbering.ends(rawi)

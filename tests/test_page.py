@@ -22,6 +22,12 @@ venv = unittest.skipUnless(all(importlib.util.find_spec(x) for x in ("pymupdf", 
                            "needs the render extras (pymupdf, uharfbuzz): .venv/bin/pip install -e \".[render]\"")
 
 
+def page_read(m, rawi: str, lines, **kw):
+    """The page's words as the view reads them (`page_span`: from the āyah before, joined to the next page's first word)."""
+    ref, stop = P.page_span(rawi, lines)
+    return m.read(rawi, ref, stop=stop, **kw)
+
+
 def items(v: dict) -> list[dict]:
     return [it for ln in v["lines"] for it in ln.get("items", [])]
 
@@ -64,7 +70,7 @@ class PageView(unittest.TestCase):
 
     def check_marks(self, rawi: str, v: dict, lines):
         """Every range lies in its word's text and covers exactly the clusters Rule.at named there."""
-        ws = self.m.read(rawi, P.covering_ref(lines), marks=True)
+        ws = page_read(self.m, rawi, lines, marks=True)
         here = {base for ln in P.text_words(lines) for base in ln}
         on_page = {w.slot for w in ws if P.base(w.slot) in here}
         expected = []   # (rule row, its Rule), in the order the view numbers rules
@@ -269,7 +275,7 @@ class RealPages(unittest.TestCase):
             v = P.view(self.m, r, lines, page=page)
             sig = marks.signs(r)
             self.assertEqual(v["signs"], marks.source(r))
-            api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
+            api_text = {w.slot: w.text for w in page_read(self.m, r, lines)}
             on_page = {b for ln in P.text_words(lines) for b in ln}
             self.assertEqual({it["slot"] for it in items(v) if it["t"] == "hizb"}, sig["hizb"] & on_page, (r, page))
             for ln in v["lines"]:
@@ -302,7 +308,7 @@ class RealPages(unittest.TestCase):
             lines = P.page_lines(page)
             v = P.view(self.m, r, lines, page=page)
             self.assertEqual(v["schema"], 5)
-            api_text = {w.slot: w.text for w in self.m.read(r, P.covering_ref(lines))}
+            api_text = {w.slot: w.text for w in page_read(self.m, r, lines)}
             for it in items(v):
                 for f in ("text", "hafs"):
                     self.assertFalse(set(it.get(f) or "") & P.PAUSE_SIGNS, (r, it))
@@ -523,7 +529,7 @@ class FarshMark(unittest.TestCase):
     def test_real_pages(self):
         for r, page in (("ruways", 5), ("rawh", 5), ("warsh", 3), ("ibn_wardan", 235), ("khallad", 1), ("hafs", 5)):
             v = P.page_view(self.m, r, page)
-            texts = {w.slot: w for w in self.m.read(r, P.covering_ref(P.page_lines(page)))}
+            texts = {w.slot: w for w in page_read(self.m, r, P.page_lines(page))}
             for it in word_items(v):
                 with self.subTest(rawi=r, slot=it["slot"]):
                     if not it.get("farsh"):
@@ -558,18 +564,24 @@ class VerseOverThePage(unittest.TestCase):
             if N.count(r) == "kufi":
                 self.assertEqual(crossing[r], set(), r)
         self.assertEqual(sum(map(len, crossing.values())), 26)   # 4 each for Warsh, Qālūn, al-Bazzī, Qunbul; 5 for al-Dūrī, al-Sūsī
+        order = list(words())
+        nxt = {a: wid(b)[0] for a, b in zip(order, order[1:])}   # the sūrah of the word after
         for p in range(1, 605):
             lines = P.page_lines(p)
             cov = P.covering_ref(lines).split("-")
+            first = P.text_words(lines)[0][0]
+            opens_surah = wid(first)[1:] == (1, 1)
             for r in ruwat:
                 ref, stop = P.page_span(r, lines)
-                self.assertEqual(stop is False, p in crossing[r], (r, p))
-                # the ref starts before the page's covering āyahs exactly after a crossing page
-                self.assertEqual(ref.split("-")[0] != cov[0], p - 1 in crossing[r], (r, p))
+                # (2026-12-12) the page end is read on into the next word, whatever the rāwī's count, unless it ends a sūrah
+                self.assertEqual(stop, P.page_stop(r, lines))
+                self.assertEqual(stop is None, nxt.get(P.ref_last(lines)) != wid(P.ref_last(lines))[0], (r, p))
+                # the ref begins one āyah before the page's first, in the same sūrah, none before a sūrah's first
+                want = cov[0] if opens_surah else f"{wid(first)[0]}:{wid(first)[1] - 1}"
+                self.assertEqual(ref.split("-")[0], want, (r, p))
                 self.assertEqual(ref.split("-")[1], cov[1], (r, p))
-        l34 = P.page_lines(34)
-        self.assertEqual(P.page_span("susi", l34), (P.covering_ref(l34), False))
-        self.assertEqual(P.page_span("hafs", l34), (P.covering_ref(l34), None))
+        self.assertEqual(P.page_span("susi", P.page_lines(34)), ("2:215-2:219", False))
+        self.assertEqual(P.page_span("hafs", P.page_lines(34)), ("2:215-2:219", False))
         self.assertEqual(P.page_span("susi", P.page_lines(35))[0].split("-")[0], "2:219")
 
     def test_susi_24_36_into_24_37(self):
@@ -602,8 +614,8 @@ class VerseOverThePage(unittest.TestCase):
                 self.assertFalse(cats & {"madd_arid", "hamz_waqf_final"}, cats)
                 # Ḥafṣ, read without the stop too, has the same iẓhār: no difference, no bar
                 self.assertFalse([x for x in v["rules"] if x["slot"] == last and x["cat"] == "idgham_kabir" and x["differs"]])
-                # Ḥafṣ's own page keeps its stop (his verse ends there)
-                self.assertIsNone(P.page_stop("hafs", P.page_lines(p)))
+                # every rāwī's page end is read on, whatever his count (ruled 2026-12-12)
+                self.assertIs(P.page_stop("hafs", P.page_lines(p)), False)
 
     def test_a_read_of_another_span_is_refused(self):
         """Broken input: the page's default (stopped) Ḥafṣ read passed for al-Sūsī p354, or his own read of the Kūfī
@@ -612,6 +624,8 @@ class VerseOverThePage(unittest.TestCase):
         stopped = self.m.read("hafs", P.covering_ref(lines))
         with self.assertRaises(ValueError):
             P.view(self.m, "susi", lines, page=354, hafs=stopped)
+        with self.assertRaises(ValueError):   # the right ref with a stop on its last word
+            P.view(self.m, "susi", lines, page=354, hafs=self.m.read("hafs", P.page_span("susi", lines)[0], marks=True))
         with self.assertRaises(ValueError):
             P.view(self.m, "susi", P.page_lines(355), page=355,
                    words=self.m.read("susi", P.covering_ref(P.page_lines(355)), marks=True))
@@ -619,16 +633,106 @@ class VerseOverThePage(unittest.TestCase):
 
 
 @sources
+class JunctionAcrossPages(unittest.TestCase):
+    """A page end is read as a verse end inside the page is (ruled 2026-12-12): the page's last word joined to the next
+    page's first word, the first word read after the last word of the page before, in the same sūrah. Khalaf ʿan Ḥamzah's
+    idghām of a tanwīn (67:12:9 into 67:13:1 on 562-563, 9:99 into 9:100:1 on 202-203, 25:32 into 25:33:1 on 362-363),
+    al-Sūsī's idghām kabīr (2:105:25 into 2:106:1 on 16-17) and Warsh's naql (3:121:11 into 3:122:1 on 65-66) were read
+    with the last word stopped and the next page's first word begun fresh."""
+
+    KHALAF = "khalaf_an_hamzah"
+    # (rāwī, last page, its last word, first page, its first word)
+    CASES = (("khalaf_an_hamzah", 562, "67:12:9", 563, "67:13:1"), ("khalaf_an_hamzah", 202, "9:99:27", 203, "9:100:1"),
+             ("khalaf_an_hamzah", 362, "25:32:15", 363, "25:33:1"), ("susi", 16, "2:105:25", 17, "2:106:1"),
+             ("warsh", 65, "3:121:11", 66, "3:122:1"))
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = api.Mushaf()
+
+    def word(self, rawi: str, page: int, slot: str) -> dict:
+        return next(it for it in word_items(P.page_view(self.m, rawi, page)) if it["slot"] == slot)
+
+    def running_text(self, rawi: str, slot: str, after: str | None = None) -> dict:
+        """The word as the engine reads it in running text over the verse before the verse of `slot` and the verse itself
+        (`slot` the verse's first word) or, for the last word of a verse, over it and the verse after (`after`)."""
+        s, a, _ = wid(slot)
+        ref = f"{s}:{a - 1}-{s}:{a}" if after is None else f"{s}:{a}-{wid(after)[0]}:{wid(after)[1]}"
+        return next(w for w in self.m.read(rawi, ref, marks=True) if w.slot == slot)
+
+    def test_both_words_are_the_running_reading(self):
+        for rawi, lp, last, fp, first in self.CASES:
+            with self.subTest(rawi=rawi, pages=(lp, fp)):
+                self.assertEqual(P.text_words(P.page_lines(lp))[-1][-1], last)
+                self.assertEqual(P.text_words(P.page_lines(fp))[0][0], first)
+                alone = next(w for w in self.m.read(rawi, ":".join(first.split(":")[:2])) if w.slot == first)
+                j_first = self.running_text(rawi, first)
+                self.assertNotEqual(P.split_pause(alone.text)[0], P.split_pause(j_first.text)[0])   # the junction gives it something
+                self.assertEqual(self.word(rawi, fp, first)["text"], P.split_pause(j_first.text)[0])
+                j_last = self.running_text(rawi, last, after=first)
+                self.assertEqual(self.word(rawi, lp, last)["text"], P.split_pause(j_last.text)[0])
+                # the rules of the last word on its page are the running ones: none that only a stop has
+                cats = {r["cat"] for r in P.page_view(self.m, rawi, lp)["rules"] if r["slot"] == last}
+                self.assertEqual(cats, {r.cat for r in j_last.rules})
+                self.assertFalse(cats & {"madd_arid", "hamz_waqf_final"}, cats)
+                self.assertEqual(P.page_span(rawi, P.page_lines(fp))[0].split("-")[0],
+                                 f"{wid(first)[0]}:{wid(first)[1] - 1}")
+                self.assertFalse(P.page_view(self.m, rawi, lp)["notes"] and
+                                 [n for n in P.page_view(self.m, rawi, lp)["notes"] if n["kind"] != "mark_off_page"])
+
+    def test_the_junction_rule_is_carried_and_marked(self):
+        """563: the idghām of 67:12:9's tanwīn is an off-page rule of the word before, its letter marked on 67:13:1, and
+        562 shows the same rule on its last word."""
+        v562, v563 = (P.page_view(self.m, self.KHALAF, p) for p in (562, 563))
+        last = "67:12:9"
+        on562 = [(r["cat"], r["wajh"]) for r in v562["rules"] if r["slot"] == last and r["cat"] == "idgham_ghunna"]
+        off = [r for r in v563["rules"] if r.get("off_page")]
+        self.assertEqual([(r["cat"], r["wajh"], r["slot"], r["placed"]) for r in off],
+                         [("idgham_ghunna", "bila_ghunna", last, True)])
+        self.assertEqual(on562, [(off[0]["cat"], off[0]["wajh"])])
+        self.assertEqual([m_["rule"] for m_ in self.word(self.KHALAF, 563, "67:13:1")["marks"]], [off[0]["id"]])
+        self.assertNotIn(last, {x["slot"] for x in word_items(v563)})      # context, not drawn
+        # al-Sūsī's idghām kabīr of 16-17 is on both pages too, and Ḥafṣ reads the same words alone
+        v16, v17 = (P.page_view(self.m, "susi", p) for p in (16, 17))
+        self.assertIn(("idgham_kabir", "2:105:25"), {(r["cat"], r["slot"]) for r in v16["rules"]})
+        self.assertEqual([(r["cat"], r["slot"]) for r in v17["rules"] if r.get("off_page")], [("idgham_kabir", "2:105:25")])
+
+    def test_a_sura_end_and_a_sura_start_stay_as_they_were(self):
+        """No joining crosses two sūrahs: a page that ends a sūrah reads its last word at its stop (the stop-only rules are
+        there), a page that opens one begins at its own first āyah and reads its first word as the plain verse."""
+        ends = [p for p in range(1, 605) if P.page_stop("hafs", P.page_lines(p)) is None]
+        self.assertEqual(len(ends), 50)       # the pages whose last āyah ends its sūrah (604 among them)
+        for p in ends:
+            lines = P.page_lines(p)
+            last = P.text_words(lines)[-1][-1]
+            for r in ("hafs", self.KHALAF, "susi", "warsh"):
+                self.assertEqual(P.page_stop(r, lines), None, (r, p))
+        v = P.page_view(self.m, self.KHALAF, 49)
+        self.assertIn("madd_arid", {r["cat"] for r in v["rules"] if r["slot"] == P.text_words(P.page_lines(49))[-1][-1]})
+        opens = [p for p in range(2, 605) if wid(P.text_words(P.page_lines(p))[0][0])[1:] == (1, 1)]
+        self.assertEqual(len(opens), 49)
+        for p in opens:
+            lines = P.page_lines(p)
+            self.assertEqual(P.page_span(self.KHALAF, lines)[0], P.covering_ref(lines), p)
+        slot = P.text_words(P.page_lines(opens[0]))[0][0]
+        alone = next(w for w in self.m.read(self.KHALAF, f"{wid(slot)[0]}:1") if w.slot == slot)
+        self.assertEqual(self.word(self.KHALAF, opens[0], slot)["text"], P.split_pause(alone.text)[0])
+        # the page end that is not a sūrah's is read on for every rāwī, whatever his count
+        self.assertTrue(all(P.page_stop(r, P.page_lines(563)) is False for r in ("hafs", self.KHALAF, "susi", "warsh")))
+
+
+@sources
 class WaqfFormMarks(unittest.TestCase):
     """The stale `mark_on_waqf_form` note is gone (the API thaw of 2026-12-03 (B) maps `Rule.at` onto the waqf form):
-    Khalaf's pages 36, 273, 275 had one each. A mark that does not fit the waqf form is still reported."""
+    Khalaf's pages 36, 273, 275 had one each. Since 2026-12-12 only a sūrah's last word is read at its stop, so the
+    pages are those that end a sūrah (321: 20:135:11, 584: 79:46:9). A mark that does not fit the waqf form is still reported."""
 
     @classmethod
     def setUpClass(cls):
         cls.m = api.Mushaf()
 
     def test_marks_fit_the_waqf_form(self):
-        for p, slot in ((36, "2:230:30"), (273, "16:64:14"), (275, "16:79:18")):
+        for p, slot in ((321, "20:135:11"), (584, "79:46:9")):
             with self.subTest(page=p):
                 v = P.page_view(self.m, "khalaf_an_hamzah", p)
                 self.assertEqual(v["notes"], [])
@@ -640,16 +744,16 @@ class WaqfFormMarks(unittest.TestCase):
     def test_a_mark_past_the_waqf_form_is_reported(self):
         """Broken input: a rule's `at` one cluster past the stop word's waqf form → `mark_cluster_out_of_range`."""
         import copy
-        lines = P.page_lines(36)
+        lines = P.page_lines(321)
         ref, stop = P.page_span("khalaf_an_hamzah", lines)
         ws = copy.deepcopy(self.m.read("khalaf_an_hamzah", ref, stop=stop, marks=True))
-        last = next(w for w in ws if w.slot == "2:230:30")
+        last = next(w for w in ws if w.slot == "20:135:11")
         self.assertTrue(last.waqf)
         r = next(r for w in ws for r in w.rules if any(a["slot"] == last.slot and a["clusters"] for a in r.at or []))
         for a in r.at:
             if a["slot"] == last.slot:
                 a["clusters"] = [len(clusters(last.text))]
-        v = P.view(self.m, "khalaf_an_hamzah", lines, page=36, words=ws)
+        v = P.view(self.m, "khalaf_an_hamzah", lines, page=321, words=ws)
         self.assertEqual([n["kind"] for n in v["notes"]], ["mark_cluster_out_of_range"])
 
 

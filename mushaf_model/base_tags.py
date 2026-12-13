@@ -15,6 +15,7 @@ The tags (each with the table behind it):
   hadhf_listed        hadhf_damm.yaml listed
   kabir_listed        idgham_kabir.yaml listed (al-Sūsī's idghām)
   saghir_listed       idgham_saghir.yaml listed (inside one word)
+  saghir_pair         idgham_saghir.yaml listed (a named pair across two words: both words)
   ha_dropped          ha_mim_jam.yaml listed (Ruways' fifteen)
   ya_zaida            ya_zaida.yaml listed
   imala_listed        imala.yaml listed
@@ -40,7 +41,8 @@ TAGS_FILE = ROOT / "data" / "statements" / "tags.yaml"
 LEXICON_FILE = ROOT / "data" / "statements" / "lexicon.yaml"
 
 PLACE_TAGS = ("silah_listed", "ya_idafa", "badal_listed", "hamz_mufrad_listed", "hamzatayn_listed", "naql_listed",
-              "hadhf_listed", "kabir_listed", "saghir_listed", "ha_dropped", "ya_zaida", "imala_listed", "verb_yahya")
+              "hadhf_listed", "kabir_listed", "saghir_listed", "saghir_pair",
+              "ha_dropped", "ya_zaida", "imala_listed", "verb_yahya")
 
 
 @lru_cache(maxsize=1)

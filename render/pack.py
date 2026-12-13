@@ -56,11 +56,12 @@ a `farsh:` key for a slot on another page is not checked against that slot's tex
 `waqf` label the page's stop word doesn't have, which Mushaf.read refuses (ValueError, since the API thaw of 2026-12-03),
 is read as if no label were given (above), so one global waqf choice still resolves on every page.
 
-Span: a page is read as `render.page` reads it, its covering āyahs with a stop on the page's last word, unless the
-rāwī's own verse runs on over the page (`render.page.page_span`: then no stop, the word read in waṣl, and the next page
-read from that verse's start, its keys those of the whole span); the stop forms
-(waqf, madd ʿāriḍ at the stop, …) are those of that word. A global choice holds on every page; only the keys a page has
-matter there, and the stop-only ones only on the page whose last word asks for them.
+Span: a page is read as `render.page` reads it (`page_span`, ruled 2026-12-12): its covering āyahs begun one āyah before
+the page, the last word read in waṣl into the next page's first (the API reads the word after the span as context), a
+stop only on the last word of a sūrah. The words before the page and the word after are context: the page's keys are those
+with a site on a page word or beside one (`PageReader`), not the context's. The stop forms (waqf, madd ʿāriḍ at the stop,
+…) are those of a sūrah's last word, so only the pages that end a sūrah have a `waqf` key. A global choice holds on every
+page; only the keys a page has matter there, and the stop-only ones only on the page whose last word asks for them.
 
 How the tables are made (`find_deps`, `fill`): a word's `deps` are the keys whose switch changes its item, found by
 reading the page with each key's wujūh compared two at a time, from the default reading and from every single switch of
@@ -291,6 +292,15 @@ class PageReader:
         self.ref, stop = P.page_span(rawi, self.lines)   # as render.page.view reads the page
         self.hafs = P.hafs_read(m, rawi, self.lines)
         sl, ws, st, sub, farsh, occs, avail = m.prepare(rawi, self.ref, stop)
+        # the span runs one āyah before the page and reads the word after it as context (render.page.page_span): a key
+        # whose every site is on those words, and none beside a word of the page, is not the page's
+        on_page = {b for ln in P.text_words(self.lines) for b in ln}
+        seen: dict[str, bool] = {}
+        for o in occs:
+            seen[o.key or o.cat] = seen.get(o.key or o.cat, False) or P.base(o.word) in on_page \
+                or (o.nxt is not None and P.base(o.nxt) in on_page)
+        avail = {k: v for k, v in avail.items() if seen.get(k, True)}
+        sl = [x for x in sl if P.base(x) in on_page]
         self.avail = avail
         keys = [[k, list(v), "u"] for k, v in avail.items()]
         self.cites = {k: {w: list(c or []) for w, c in v.items()} for k, v in avail.items()}

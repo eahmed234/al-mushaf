@@ -1855,6 +1855,29 @@ the fixes: `build/print_audit/baseline/{khalaf_an_hamzah,khallad,hisham}/` (dump
     keeps the sūrah-final sign (decisions.md 2026-12-09).
 - Nothing in the engine or the data changed; the order for the fixes is in STATUS, Next steps 2.
 
+## Idghām ṣaghīr across two words; the page end joined (2026-12-12)
+
+- **The rule family** (`mushaf_model/idgham.py` `find_saghir`, `data/statements/saghir_letters.yaml`, 16 keys): the
+  sākin letter of إذ, قد, the feminine tāʾ, هل and بل, the sākin rāʾ before lām, and the named pairs, each class read
+  on wafi 129-137 and idah 126-136; the place overrides checked on the same pages; 67:3 and 69:8 added (wafi 133).
+  The 13 listed places of the rāʾ before lām became the class (52 places; wafi 136, idah 130); 2:85:31-32 left its
+  listing (wafi 136). 11:42:14 and 7:176:20, merged in Ḥafṣ's text, are unmerged in the base words so that each
+  rāwī's own value writes them.
+- **Sites in the default reading:** al-Dūrī and al-Sūsī 235, Abū al-Ḥārith 202, al-Dūrī ʿan al-Kisāʾī 195, Hishām
+  178, Khallād 176, Khalaf ʿan Ḥamzah 167, Isḥāq and Idrīs 145, Ibn Dhakwān 37, Warsh 23, Qālūn 2, al-Bazzī, Ibn
+  Wardān, Ibn Jammāz 2, Qunbul 1, the rest none. Khalaf's 604 pages against the dump taken before: 429 words
+  differ, each a merge's first or second word or a page's opening word.
+- **Rulings** (decisions.md): Qālūn idghām first at 7:176 and 11:42; 69:28-29 built for the 16 who keep the hāʾ
+  (wafi 135; budur 326-327; idah 152), the default as each KFGQPC print has it, sakt first for the other twelve.
+- **Against KFGQPC's eight prints** (merged or not at 276 places each; `checks.api` does not see a word's first
+  shaddah): 493 differences before, 1 after (al-Dūrī 43:78:1, where the print has a sukūn and a shaddah).
+- **The page end** (`render/page.py` `page_span`, `page_stop`; `render/pack.py`): a page is read from one āyah
+  before and joined to the next page within a sūrah; a sūrah's last word alone is read at its stop. First words
+  changed: Khalaf 92 pages, Warsh 26, al-Sūsī 3; last words: Khalaf 43, Warsh 22, Ibn Wardān 25, al-Sūsī 26; Ḥafṣ
+  no word. A page's pack keeps only keys with a site on the page. Stop forms are in the packs on the 50 sūrah-end
+  pages only (accepted; the stop of any tapped word is to come).
+- **Left:** Warsh's 69:28 with his naql at 69:19-20 (budur 327); 4:81; 37:2, 51:1, 100:3; the opening letters.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

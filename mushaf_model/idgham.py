@@ -12,13 +12,18 @@ after the hamzah (b, b2: naql and the two hamzahs have settled the letters that 
   idgham_kabir  two vowelled letters across words, like or near (al-Sūsī's table, kabir_letters.yaml): the
                 first loses its vowel, the second takes a shaddah; the mīm before bāʾ only loses its vowel.
   idgham_kabir_word, idgham_saghir_word   the same inside one word (the table's in_word rows; the named words).
+  idgham_saghir the sākin letter ending a word before the next word's first letter (saghir_letters.yaml): the classes
+                (the dhāl of إذ, the dāl of قد, the feminine tāʾ, the lām of هل and بل, the sākin rāʾ before lām), one key
+                per group of letters met; and the near pairs the chapter names at listed places. The first letter loses
+                its sukūn, the second takes a shaddah.
   ghunna        the nūn sākinah or tanwīn before wāw or yāʾ without ghunnah: the wāw or yāʾ takes a shaddah.
 
 The merged letter is tagged `merged`: the madd stratum does not read it as the sākin of a madd lāzim (before al-Sūsī's
 merged letter the madd letter has madd, tawassuṭ or qaṣr, wafi 66, a madd not drawn).
 
 Like rules.py, a rule names no rāwī and no place: places the tables list are tags (base.TAGS: kabir_listed,
-saghir_listed). The letter tables are data about letters, read from data/statements/kabir_letters.yaml.
+saghir_listed, saghir_pair). The letter tables are data about letters, read from data/statements/kabir_letters.yaml and
+saghir_letters.yaml.
 Site finding reads the words as written clusters (`_clusters`) with the pure helpers below; the places the tables list
 are read from the tags.
 """
@@ -359,8 +364,24 @@ def act_kabir_word(ctx: Ctx, site: Site, v: str) -> list:
     return [(ctx.i, j), (ctx.i, k)]
 
 
+def _word_pair_saghir(w) -> tuple[int, int] | None:
+    """A sākin ث ذ د and the tāʾ after it in the same word (the segments), or None."""
+    for j in range(len(w) - 1):
+        k = _letter_after(w, j)
+        if w[j].rasm in ("ث", "ذ", "د") and w[j].sukun and k < len(w) and w[k].rasm == "ت":
+            return j, k
+    return None
+
+
 def find_saghir_word(ctx: Ctx) -> list[Site]:
-    return [Site("idgham_saghir_word", 0)] if _listed(ctx.word, "saghir_listed") else []
+    """A named word of the idghām ṣaghīr inside one word: its pair of letters, or the label on an opening (the fawātiḥ
+    write nothing). A listed word with neither is a word of a named pair across two words (find_saghir)."""
+    w = ctx.word
+    if not _listed(w, "saghir_listed"):
+        return []
+    if _word_pair_saghir(w) is None and not any("fawatih" in s.tags for s in w):
+        return []
+    return [Site("idgham_saghir_word", 0)]
 
 
 def act_saghir_word(ctx: Ctx, site: Site, v: str) -> list:
@@ -368,13 +389,71 @@ def act_saghir_word(ctx: Ctx, site: Site, v: str) -> list:
     w = ctx.word
     if v != "idgham":
         return []
-    for j in range(len(w) - 1):
-        k = _letter_after(w, j)
-        if w[j].rasm in ("ث", "ذ", "د") and w[j].sukun and k < len(w) and w[k].rasm == "ت":
-            w[j] = w[j].but(sukun=False)
-            w[k] = w[k].but(shadda=True)
-            return [(ctx.i, j), (ctx.i, k)]
-    return []
+    p = _word_pair_saghir(w)
+    if p is None:
+        return []
+    j, k = p
+    w[j] = w[j].but(sukun=False)
+    w[k] = w[k].but(shadda=True)
+    return [(ctx.i, j), (ctx.i, k)]
+
+
+# --- idghām ṣaghīr across two words -----------------------------------------------------------------------------------
+
+def _saghir_table() -> dict:
+    """data/statements/saghir_letters.yaml: the classes (a word's last sākin letter, the words it ends, the key each
+    letter met asks) and the named pairs (wafi 129-137, idah 125-131)."""
+    return meta("saghir_letters")
+
+
+def saghir_key(w: str, cls: list[str], ncl: list[str], listed: bool) -> str | None:
+    """The key of the idghām ṣaghīr between a word (its text `w`, clusters `cls`) and the next (`ncl`), `listed` being
+    both words tagged saghir_pair: the class whose last letter and word the first word ends with and whose keys name
+    the next word's first letter; else, at a listed pair (both words tagged saghir_pair), the named pairs' key. None where the first word's last letter
+    is not sākin (a written sukūn), or the next word's first letter has no vowel or already a shaddah."""
+    import re
+    if not cls or not ncl or SUKUN not in cls[-1]:
+        return None
+    last, first = cls[-1][0], ncl[0]
+    if SHADDA in first or not set(first[1:]) & {FATHA, DAMMA, KASRA}:
+        return None
+    tab = _saghir_table()
+    word = re.sub("^[وف]", "", plain(w))
+    for c in tab.get("classes") or []:
+        if c["last"] != last or ("words" in c and word not in c["words"]):
+            continue
+        if c.get("after") == "fatha" and not (len(cls) > 1 and FATHA in cls[-2]):
+            continue
+        for key, into in (c.get("keys") or {}).items():
+            if first[0] in into:
+                return key
+    named = tab.get("named") or {}
+    if listed and [last, first[0]] in (named.get("pairs") or []):
+        return named["key"]
+    return None
+
+
+def find_saghir(ctx: Ctx) -> list[Site]:
+    nw = ctx.next_word
+    if not ctx.joined or not nw or ctx.nxt is None or ctx.nxt.wasl or ctx.nxt.hamzah is not None:
+        return []
+    cls, st = _clusters(ctx.word)
+    ncl, _ = _clusters(nw)
+    listed = _listed(ctx.word, "saghir_pair") and _listed(nw, "saghir_pair")
+    key = saghir_key(_written(ctx.word), cls, ncl, listed)
+    return [Site(key, st[-1])] if key else []
+
+
+def act_saghir(ctx: Ctx, site: Site, v: str) -> list:
+    """idgham: the first letter loses its sukūn (and the sakt of the hāʾ of ماليه, wafi 135), the next word's first
+    letter takes a shaddah (the letters of these classes keep no ghunnah or iṭbāq to draw). izhar writes nothing: the
+    hāʾ of ماليه keeps the sakt Ḥafṣ's text writes."""
+    if v != "idgham":
+        return []
+    x = ctx.word[site.seg]
+    ctx.word[site.seg] = x.but(sukun=False, sakt=False, tags=x.tags | {"merged"})   # (ماليه هلك: no sakt with idghām)
+    ctx.set_next(ctx.nxt.but(shadda=True))
+    return [(ctx.i, site.seg), (ctx.i + 1, 0)]
 
 
 # --- the ghunnah --------------------------------------------------------------------------------------------------------
@@ -400,5 +479,6 @@ IDGHAM_RULES = (
     Rule("idgham_kabir", "c", find_kabir, act_kabir),
     Rule("idgham_kabir_word", "c", find_kabir_word, act_kabir_word),
     Rule("idgham_saghir_word", "c", find_saghir_word, act_saghir_word),
+    Rule("idgham_saghir", "c", find_saghir, act_saghir),
     Rule("ghunna", "c", find_ghunna, act_ghunna),
 )

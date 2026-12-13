@@ -344,6 +344,10 @@ Places:
      the join becomes a choice the reader can turn on. Not built.
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123); the counting stays al-Murādī's regular way with the mixed product an option (muradi 225-226).
+- **Idghām ṣaghīr across two words: two defaults** (Eisa, 2026-12-12, with the rule family built that day). Qālūn
+  at 7:176:20 and 11:42:14: idghām first, then iẓhār (wafi 137; budur 127, 156 give both without order; his KFGQPC
+  print merges). 69:28-29: both wujūh for all (wafi 135), the default as KFGQPC prints for the eight it prints
+  (sakt: Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul; idghām: Warsh, Qālūn, al-Dūrī, al-Sūsī), sakt first for the other twelve.
 
 ## Rendering
 
@@ -436,6 +440,14 @@ Places:
   on a hamzah, a stop with hāʾ against the rasm), not a mark for each: the card of a word shows its stopped form or
   forms with their rules and pages. A toggle that redraws a page with its āyah ends stopped comes after. The packs
   carry the stopped reading only for a page's last word today, so this is a pack-format change, after the switch.
+- **A page end on a verse end is read joined** (Eisa, 2026-12-12), like any other verse end inside a page: the
+  page's last word is read before the next page's first word and that word after it, in the same sūrah. A sūrah's
+  last word stays unjoined. Before, the last word was read at a stop and the next page began afresh, so a joining
+  rule showed on neither side or on one (Khalaf's idghām of the tanwīn on 96 pages, Warsh's naql on 28, al-Sūsī's
+  idghām kabīr on 3).
+  Accepted with it (Eisa, same day): the packs carry a stop reading only for a sūrah's last word (50 pages), so the
+  stop forms leave the word card and the options elsewhere; this replaces the decision of 2026-12-09 that a page's
+  last word carries the stopped reading. To come: the stop reading of any word the reader taps.
 
 ## No longer in force
 

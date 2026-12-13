@@ -1245,7 +1245,7 @@ function optRow(rawi: string, k: CatKey, pk: PageKey | null, r: Reading): string
       `${wajhLabel(k, w)}${isDef ? `<span class="def">default${here && here[0] !== k.wujuh[0].wajh ? " on this page" : ""}</span>` : ""}</button>`;
   }).join("");
   const notes: string[] = [];
-  if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on the page's last word only: each page is read with a stop there (unless the rāwī's verse runs on over the page).`);
+  if (k.kind === "waqf" || pk?.stopOnly) notes.push(`Acts on a sūrah's last word only: a page is read joined to the next, and stopped where the sūrah ends.`);
   if (pk && pk.slots.length === 0) notes.push(`No word on this page changes with it alone (it may matter for a constraint, or with another option).`);
   if (!k.switchable) notes.push(`<span class="warn">Offered on ${k.wujuh_vary?.filter((v) => v.wujuh.length > 1).reduce((a, v) => a + v.pages.length, 0) ?? 0} page(s) only; elsewhere it has one wajh.</span>`);
   if (k.wujuh_vary) notes.push(`<span class="warn">Its wujūh differ by page: ${k.wujuh_vary.map((v) => `${v.wujuh.map((w) => wajhText(k, w)).join(" / ")} on ${v.pages.length} page${v.pages.length > 1 ? "s" : ""}`).join("; ")}.</span>`);

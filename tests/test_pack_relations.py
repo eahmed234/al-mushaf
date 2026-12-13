@@ -13,9 +13,10 @@ from mushaf_model import relations as RL
 from mushaf_model.sources import SPINE
 
 spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_sources.py, tools/build_spine.py")
-# Warsh: p2 (badal × madd_arid), p8 (imala_alif_tanith without imala_ya: as_base), p214 (10:51:7's rows);
-# Khallād: p32 (the stop row on the article's hamzah)
-PAGES = (("warsh", 2), ("warsh", 8), ("warsh", 214), ("khallad", 32))
+# Warsh: p349 (badal × madd_arid, at the stop of a sūrah's last word: since 2026-12-12 only that is read at a stop),
+# p8 (imala_alif_tanith without imala_ya: as_base), p214 (10:51:7's rows);
+# Khallād: p261 (the stop row on the article's hamzah, the last word of its sūrah)
+PAGES = (("warsh", 349), ("warsh", 8), ("warsh", 214), ("khallad", 261))
 
 
 def _fresh() -> RL.Relations:
@@ -80,18 +81,18 @@ class PageRows(unittest.TestCase):
 
     def test_rows(self):
         self.assertTrue(_new("warsh", 8)[0], "p8 has an as_base key")
-        self.assertTrue(any(c["cats"][-1] == "waqf" for c in _new("khallad", 32)[1]), "p32 has the stop row")
-        self.assertTrue(any(c["id"] == "warsh_badal_arid" for c in _new("warsh", 2)[1]))
+        self.assertTrue(any(c["cats"][-1] == "waqf" for c in _new("khallad", 261)[1]), "p261 has the stop row")
+        self.assertTrue(any(c["id"] == "warsh_badal_arid" for c in _new("warsh", 349)[1]))
 
     def test_broken_rows_are_caught(self):
         def broken(rawi, page, f):
             R = _fresh()
             f(R)
             return _new(rawi, page, R) != _new(rawi, page)
-        self.assertTrue(broken("warsh", 2, lambda R: R.implications.remove(_row(R, "warsh_badal_arid"))))
-        self.assertTrue(broken("warsh", 2, lambda R: _row(R, "warsh_badal_arid")["allowed"].pop()))
+        self.assertTrue(broken("warsh", 349, lambda R: R.implications.remove(_row(R, "warsh_badal_arid"))))
+        self.assertTrue(broken("warsh", 349, lambda R: _row(R, "warsh_badal_arid")["allowed"].pop()))
         self.assertTrue(broken("warsh", 8, lambda R: _row(R, "tied:imala_alif_tanith=imala_ya").pop("as_base")))
-        self.assertTrue(broken("khallad", 32, lambda R: _row(R, "khallad_sakt_al_waqf")["allowed"].pop()))
+        self.assertTrue(broken("khallad", 261, lambda R: _row(R, "khallad_sakt_al_waqf")["allowed"].pop()))
 
 
 @spine
@@ -111,16 +112,16 @@ class SpanProof(unittest.TestCase):
                 self.assertEqual(r["mismatches"], 0, r["examples"])
 
     def test_a_row_dropped_or_altered_in_the_pack_is_caught(self):
-        meta = copy.deepcopy(_meta("warsh", 2))
+        meta = copy.deepcopy(_meta("warsh", 349))
         meta["constraints"] = [c for c in meta["constraints"] if c["id"] != "warsh_badal_arid"]
-        self.assertGreater(self._proof("warsh", 2, meta)["mismatches"], 0)
-        meta = copy.deepcopy(_meta("warsh", 2))
+        self.assertGreater(self._proof("warsh", 349, meta)["mismatches"], 0)
+        meta = copy.deepcopy(_meta("warsh", 349))
         meta["constraints"][0]["allowed"] = meta["constraints"][0]["allowed"][1:]
-        self.assertGreater(self._proof("warsh", 2, meta)["mismatches"], 0)
-        meta = copy.deepcopy(_meta("khallad", 32))
+        self.assertGreater(self._proof("warsh", 349, meta)["mismatches"], 0)
+        meta = copy.deepcopy(_meta("khallad", 261))
         stop = next(c for c in meta["constraints"] if c["cats"][-1] == "waqf")
         stop["allowed"] = stop["allowed"] + [["none", meta["keys"][-1][1][0]]]
-        self.assertGreater(self._proof("khallad", 32, meta)["mismatches"], 0)
+        self.assertGreater(self._proof("khallad", 261, meta)["mismatches"], 0)
 
 
 def _cat(R=None):

@@ -46,7 +46,23 @@ idgham_kabir:
   3: qāf before kāf inside one word, kāf followed by mīm al-jamʿ (يرزقكم)
   4: mīm after a vowelled letter, before bāʾ (أعلم بكم)
 idgham_saghir:
+  0: the dhāl of إذ before ت
+  1: the dhāl of إذ before د
+  2: the dhāl of إذ before ج
+  3: the dhāl of إذ before ز ص س
+  5: the dāl of قد before ض ظ
+  6: the dāl of قد before ذ ز
+  7: the dāl of قد before س ج ص ش
+  9: the feminine tāʾ before ث
+  10: the feminine tāʾ before ص
+  11: the feminine tāʾ before ظ
+  12: the feminine tāʾ before ج ز س
+  14: the lām of هل and بل before ث س
+  15: the lām of هل and بل before ت
+  16: the lām of هل and بل before ن ض
+  17: the lām of هل and بل before ظ ز ط
   19: named words with no general class (each word below states its own readers)
+  20: the sākin rāʾ before ل
 iltiqa_sakinayn:
   0: the first sākin a letter, before a hamzat waṣl that opens with ḍamm and whose third letter has a lāzim ḍamm (فمن اضطر،
     ولقد استهزئ، وقالت اخرج، أن اعبدوا)

@@ -86,12 +86,12 @@ export interface PageKey {
   here: string[];
   /** Slots of this page's words that the key can change (the pack's variant tables). */
   slots: string[];
-  /** Every such slot is the page's last word (the page is read with a stop there, unless the rāwī's verse runs on
-   *  over the page: render/page.py `page_span`). */
+  /** Every such slot is the page's last word where it ends a sūrah: only there is the page read with a stop
+   *  (render/page.py `page_span`). */
   stopOnly: boolean;
 }
 
-/** The page's last word (where the page is read with a stop, unless the rāwī's verse runs on over the page). */
+/** The page's last word (read with a stop only where it ends a sūrah). */
 export function lastWord(pack: Pack): string | null {
   let last: string | null = null;
   for (const ln of pack.view.lines) for (const it of ln.items ?? []) if (it.t === "word") last = it.slot!;

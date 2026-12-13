@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 712 OK (72 modules; 142 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-11) | 2026-12-12 | `python3 tools/test.py` |
+| Tests | 730 OK (73 modules; 188 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-11) | 2026-12-12 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -51,10 +51,11 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Found in the rewrite, not fixed:** `madd_lazim_haraka` offered at 29:1:1 to readers without naql (wafi 80-81,
   104); the way between two sūrahs as an option (no connection, or waṣl; wafi 45-47; decisions.md, 2026-12-09).
-- **Khalaf against the print (2026-12-12; log entry of that name):** idghām ṣaghīr across words has no rule (~163
-  places); 28 of 66 listed idghām slots fire none; no imālah on جاء (22) or الربوا (7); no sakt on شيء with a
-  prefix (~8); 96 pages open without the previous word's shaddah; stop-on-hamzah faults (~88, ~50 words, 9 places)
-  and ~1,400 stop forms with no label.
+- **Khalaf against the print (2026-12-12; log entry of that name), left:** no imālah on جاء (22) or الربوا (7); no
+  sakt on شيء with a prefix (~8); stop-on-hamzah faults (~88, ~50 words, 9 places) and ~1,400 stop forms with no
+  label. Done that day: idghām ṣaghīr across words (all ruwāt), the page end read joined.
+- **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the
+  37:2, 51:1, 100:3 entries; the merges inside the opening letters.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
 
@@ -103,10 +104,12 @@ Rendering (by eye; sheets in `build/`):
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
    - The eight stop rulings of 2026-12-12 (decisions.md, Reading rulings, with their pages): not built yet.
+   - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
+     joined, the packs carry stop forms on the 50 sūrah-end pages only.
    - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
      the zāʾid letters from a table, the corpus morphology a local cross-check.
-   - The causes of the print audit, in the order: the stop-form faults the pages settle, the small waṣl patterns, the
-     page's opening word, labels for the unlabelled stop forms, the idghām ṣaghīr rule family (log entry above).
+   - The causes of the print audit, in the order: the table of zāʾid and root letters, the way between
+     two sūrahs as a choice, the stop-form faults and rulings, the composed names, the small waṣl patterns.
    - 39:56:4 retyped with the yāʾ on the rasm (approved 2026-12-10); 43:58:2's typing (Needs a ruling 12).
    - Statement fields that mirror the old listing order and `cites`: `order`, `order_at`, `record` in `keys.yaml` and
      the per-value `cites` of statements; each leaves once nothing reads it.

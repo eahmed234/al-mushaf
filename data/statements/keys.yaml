@@ -489,6 +489,125 @@ imala_raa_sakin:
   values: [fath, imala_both, imala_hamza, imala_rah, taqlil_both]
   order: [0, 31.02]
   record: {table: imala, case: 19}
+idgham_idh_ta:
+  table: idgham_saghir
+  case: 0
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.10]
+  record: {table: idgham_saghir, case: 0}
+idgham_idh_dal:
+  table: idgham_saghir
+  case: 1
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.11]
+  record: {table: idgham_saghir, case: 1}
+idgham_idh_jim:
+  table: idgham_saghir
+  case: 2
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.12]
+  record: {table: idgham_saghir, case: 2}
+idgham_idh_zay_sad_sin:
+  table: idgham_saghir
+  case: 3
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.13]
+  record: {table: idgham_saghir, case: 3}
+idgham_qad_dad_za:
+  table: idgham_saghir
+  case: 5
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.14]
+  record: {table: idgham_saghir, case: 5}
+idgham_qad_dhal_zay:
+  table: idgham_saghir
+  case: 6
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.15]
+  record: {table: idgham_saghir, case: 6}
+idgham_qad_sin_jim_sad_shin:
+  table: idgham_saghir
+  case: 7
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.16]
+  record: {table: idgham_saghir, case: 7}
+idgham_taa_tha:
+  table: idgham_saghir
+  case: 9
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.17]
+  record: {table: idgham_saghir, case: 9}
+idgham_taa_sad:
+  table: idgham_saghir
+  case: 10
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.18]
+  record: {table: idgham_saghir, case: 10}
+idgham_taa_za:
+  table: idgham_saghir
+  case: 11
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.19]
+  record: {table: idgham_saghir, case: 11}
+idgham_taa_jim_zay_sin:
+  table: idgham_saghir
+  case: 12
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.20]
+  record: {table: idgham_saghir, case: 12}
+idgham_hal_bal_tha_sin:
+  table: idgham_saghir
+  case: 14
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.21]
+  record: {table: idgham_saghir, case: 14}
+idgham_hal_bal_ta:
+  table: idgham_saghir
+  case: 15
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.22]
+  record: {table: idgham_saghir, case: 15}
+idgham_hal_bal_nun_dad:
+  table: idgham_saghir
+  case: 16
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.23]
+  record: {table: idgham_saghir, case: 16}
+idgham_hal_bal_za_zay_tah:
+  table: idgham_saghir
+  case: 17
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.24]
+  record: {table: idgham_saghir, case: 17}
+idgham_ra_lam:
+  table: idgham_saghir
+  case: 20
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.25]
+  record: {table: idgham_saghir, case: 20}
+idgham_saghir:
+  table: idgham_saghir
+  case: 19
+  listed: idgham_saghir
+  values: [izhar, idgham]
+  order: [0, 15.26]
+  record: {table: idgham_saghir, case: 19}
 idgham_saghir_word:
   table: idgham_saghir
   case: 19

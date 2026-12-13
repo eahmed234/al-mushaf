@@ -40,13 +40,14 @@ LOCAL = Path(os.environ.get("RECORDED_DIR") or ROOT / "build" / "recorded")
 FORMAT = 2
 PARTS = ("default", "options", "stops")
 
-# The fixed subset `check --quick` and tests/test_recorded.py read (about 70 s of CPU): every key of data/statements/keys.yaml
-# but those of UNRECORDED is a rule of some row of it (`uncovered`; the test asserts it). The first sixteen are a greedy cover
-# of the keys by the cheapest rows; the next three are small sūrahs where the rāwī has non-default readings, so that the
-# `options` hash is read too.
+# The fixed subset `check --quick` and tests/test_recorded.py read (about 75 s of CPU): every key of data/statements/keys.yaml
+# but those of UNRECORDED is a rule of some row of it (`uncovered`; the test asserts it). The first eighteen are a cover of
+# the keys by cheap rows (chosen again 2026-12-12 for the keys of the idghām ṣaghīr across two words); the next three are
+# small sūrahs where the rāwī has non-default readings, so that the `options` hash is read too.
 QUICK: list[tuple[str, int]] = [
-    ("bazzi", 44), ("susi", 36), ("bazzi", 53), ("bazzi", 14), ("susi", 90), ("hisham", 33), ("bazzi", 61), ("shuba", 19),
-    ("bazzi", 20), ("bazzi", 91), ("bazzi", 17), ("bazzi", 54), ("susi", 28), ("bazzi", 29), ("bazzi", 23), ("shuba", 27),
+    ("bazzi", 44), ("susi", 36), ("bazzi", 54), ("bazzi", 91), ("bazzi", 17), ("susi", 83), ("hisham", 21), ("susi", 67),
+    ("bazzi", 20), ("hisham", 33), ("shuba", 19), ("susi", 48), ("susi", 51), ("susi", 28), ("bazzi", 22), ("bazzi", 29),
+    ("shuba", 27), ("bazzi", 23),
     ("qalun", 108), ("warsh", 103), ("warsh", 114),
     ("khalaf_an_hamzah", 105), ("khallad", 108), ("hisham", 14),   # the stop forms: hamz_waqf_mid, _zaid, _final
 ]

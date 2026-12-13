@@ -11,7 +11,7 @@ builders that write most of these files are in `pipeline/`. The checks are in `c
 
 | File | Holds | Source / built by | Read by |
 |---|---|---|---|
-| `statements/*.yaml` | The model's statements layer ([usul-model.md §5.4](usul-model.md#54-statements)): each rāwī's values per rule key and selector, the keys, the case names, the lemmas, the place tags, the word lists of the tags' patterns, the idghām kabīr letter tables | edited by hand, citing the page; checked by `python3 -m mushaf_model.validate` | `mushaf_model/statements.py`, `base.py` (`tags.yaml`), `patterns.py` (`lexicon.yaml`), `idgham.py` (`kabir_letters.yaml`), `records.py` (`cases.yaml`), `pipeline/farsh_books.py` |
+| `statements/*.yaml` | The model's statements layer ([usul-model.md §5.4](usul-model.md#54-statements)): each rāwī's values per rule key and selector, the keys, the case names, the lemmas, the place tags, the word lists of the tags' patterns, the idghām kabīr and ṣaghīr letter tables | edited by hand, citing the page; checked by `python3 -m mushaf_model.validate` | `mushaf_model/statements.py`, `base.py` (`tags.yaml`), `patterns.py` (`lexicon.yaml`), `idgham.py` (`kabir_letters.yaml`, `saghir_letters.yaml`), `records.py` (`cases.yaml`), `pipeline/farsh_books.py` |
 | `relations/*.yaml` | The model's relation layer ([usul-model.md §5.5](usul-model.md#55-the-relation)): implications (allowed tuples over statement keys and stop derivations), equalities (`tied`, the ties, budur 65), the empty sources scaffold | edited by hand, citing the page; checked by `python3 -m mushaf_model.validate` | `mushaf_model/relations.py` |
 | `tahrir/budur.yaml`, `tahrir/dabba.yaml` | Taḥrīr statements from al-Budūr and al-Ḍabbāʿ (candidates, not enforced) | built once by a model reader; the builder is gone | the model's records attach `budur.yaml`'s rows to results; nothing reads `dabba.yaml` |
 | `farsh_books/SSS.yaml` | The farsh per sūrah: places, options, readers | al-Wāfī, al-Īḍāḥ farsh chapters; `farsh_books.combine` | the model (farsh source) |
@@ -430,7 +430,7 @@ The statements layer of the model ([usul-model.md §5.4](usul-model.md#54-statem
 page; `python3 -m mushaf_model.validate` checks it (below). Read by the resolver, `mushaf_model/statements.py`. A
 statement holds no description or quote of a book: its id, rule, selector, values and cite. Arabic appears only as a
 selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, in the case names of `cases.yaml`, and in
-`lexicon.yaml`'s and `kabir_letters.yaml`'s word lists.
+`lexicon.yaml`'s, `kabir_letters.yaml`'s and `saghir_letters.yaml`'s word and letter lists.
 
 `<table>.yaml` (one per rule table some key reads), `place_wujuh.yaml`, `fixed.yaml`: a list of statements.
 
@@ -471,6 +471,7 @@ lemma > tag > empty, then the key's own over its table's, then a `when` that hol
 | `keys.yaml` | key → `table` and `case` (the case statement it reads; `cases.yaml` names it), `listed` (the table whose listed statements apply; null: none), `values` (the values the rule takes; null: any); `hidden`: the conditions under which a multi-valued key is not shown in the packs (`munfasil`: `[stop, hamzatayn_kal]`; `api.HIDE` is built from it, the conditions are `api.HIDDEN_WHEN`); for a choice key, `order`: [group, rank], the place the key is listed in (`Mushaf.prepare`'s `avail`: group 0 detected, 1 added at the stop, 2 listed; the rank its detector's; `class`: the group and rank of the site's letter's `imala:<class>`, a detector's class before `imala_listed`; keys of one word with one rank go by letter), `order_at`: [[condition, [group, rank]], …] for a key ranked by its site, the first condition that holds (`{seg: n}`: the site's segment; `{listed_only: t}`: the rule finds no site of the key on the word once the listed tag `t` is taken off, so the site is the listed place's alone; `{stop_tag: prefix}`: a tag of the site's letter at the stop), `waqf_form: true` for a key of the stop's hamzah, none for a rāwī whose stop forms are his choice there (mushaf_model/choices.py); `record`: what a word's rule record names (mushaf_model/records.py): `table` and `case` (the table and the number of its case in `cases.yaml`), `cases` (a site's own case by name: idgham_kabir's mutaqāribayn), `drawn: false` for a key the text cannot show |
 | `cases.yaml` | META (no statements): table → case number → the case's name, the record's `case` that `records.py` and the catalogue show, and the case a farsh reading is held by (`pipeline/farsh_books.py` `usul_row`). Names carry bracketed Arabic examples |
 | `kabir_letters.yaml` | META: al-Sūsī's idghām kabīr letter tables read by `mushaf_model/idgham.py`: `mutaqaribayn` (each first letter, the letters it merges into, `scope` all or places, `needs`, `except`; `in_word` the same inside one word; `stops` the conditions that stop it), `mithlayn` (the stops and rules of two like letters) and `silah` (a merged hāʾ's ṣilah rule) |
+| `saghir_letters.yaml` | META: the idghām ṣaghīr across two words read by `mushaf_model/idgham.py` (`find_saghir`): `classes` (each class's last sākin letter, the words it ends, `after`, and the key each letter it meets asks: إذ، قد، the feminine tāʾ، هل وبل، the rāʾ before lām) and `named` (the near pairs the chapter names, and the hāʾ before hāʾ of ماليه هلك, merged only where both words carry the tag `saghir_pair`; at ماليه the idghām also drops the sakt) |
 | `place_wujuh.yaml` | statements of kind `place`: a rāwī's wujūh at one named place (four today; `Mushaf.places` lists them) |
 | `fixed.yaml` | statements of kind `fixed`: a key with no table case, read as `values.default`, its first value (Ḥafṣ's), for every rāwī; no cite |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it) |
@@ -563,7 +564,7 @@ place a listed statement already covers.
    places, give it its own statement (a narrower `where`) rather than changing a shared one.
 4. **Validate.** `python3 -m mushaf_model.validate` fails on a wajh the key does not take (`'bogus' is not a value of
    table:badal`), an unknown key, rāwī or slot, a statement with no cite, and two statements of equal rank on one site.
-5. **See what moved.** `python3 tools/recorded.py check --quick` reads 22 rows; a place those rows do not read needs its
+5. **See what moved.** `python3 tools/recorded.py check --quick` reads 24 rows; a place those rows do not read needs its
    own: `python3 tools/recorded.py check --rawi warsh --surah 61`. It prints `DIFFERS warsh 61: default, options, stops` and
    the words that differ. Read them against the page; when they are the intended change, `python3 tools/recorded.py take
    --accept --rawi warsh --surah 61` records them (all rows, for a change that reaches every sūrah).

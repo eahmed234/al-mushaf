@@ -31,7 +31,7 @@ from . import sources
 from .base_tags import places, ras_ay_tags
 from .decode import decode
 from .segments import Seg, Word
-from .text import DAGGER, HAMZA_ABOVE, MADDAH, TANWIN, letters, plain
+from .text import DAGGER, HAMZA_ABOVE, MADDAH, SHADDA, TANWIN, letters, plain
 from .write import clusters as seg_clusters
 
 # tag → where it comes from
@@ -76,6 +76,8 @@ TAGS = {
                     "the table's letters merged only there",
     "saghir_listed": "the first letter of a named word of the idghām ṣaghīr inside one word "
                      "(لبثت، أخذتم …, and the openings يس، ن)",
+    "saghir_pair": "the first letter of either word of a named pair of the idghām ṣaghīr across two words "
+                   "(يرد ثواب، اركب معنا …: saghir_letters.yaml `named`)",
     "wasl_damm": "a hamzat waṣl whose third letter has a lāzim ḍamm, so that a sākin before it meets it (the next-word "
                  "half of the iltiqāʾ, patterns.wasl_damm: not the article, not an ʿāriḍ ḍamm, not the table's "
                  "ʿāriḍ words)",
@@ -132,7 +134,7 @@ KIND = {
     "hamz_lam": "a: patterns.ibdal_sakin_case",
     "fa_damm": "a: patterns.fa_hamzah_after_damm", "wasl_istifham": "a",
     "hamz_mufrad_listed": "b", "hamzatayn_listed": "b", "naql_listed": "b", "hadhf_listed": "b", "before_basmalah": "a",
-    "kabir_listed": "b", "saghir_listed": "b",
+    "kabir_listed": "b", "saghir_listed": "b", "saghir_pair": "b",
     "wasl_damm": "a: patterns.wasl_damm, its ʿāriḍ words from lexicon iltiqa_arid",
     "sakin_stem": "a: patterns.sakin_stems, over the spine",
     "iltiqa_aw": "a", "iltiqa_qul": "a", "ha_yaa": "c: lexicon ha_yaa", "ha_dropped": "b",
@@ -274,6 +276,27 @@ def _idgham_places() -> tuple[frozenset, frozenset, frozenset, frozenset]:
     return basmalah, places("kabir_listed"), places("saghir_listed"), frozenset(after)
 
 
+@lru_cache(maxsize=None)
+def _saghir_merged() -> tuple[frozenset, frozenset]:
+    """The named pairs of the idghām ṣaghīr across two words (saghir_letters.yaml `named`, both words saghir_pair) that
+    Ḥafṣ's text writes merged (اركب معنا 11:42, يلهث ذلك 7:176): (the first words, whose last letter takes its sukūn
+    here, and the second words, whose first letter's shaddah is taken off here); the rule writes the idghām."""
+    from .idgham import _saghir_table
+    W = sources.words()
+    order = list(W)
+    saghir = places("saghir_pair")
+    pairs = (_saghir_table().get("named") or {}).get("pairs") or []
+    firsts, seconds = set(), set()
+    for a, b in zip(order, order[1:]):
+        if a not in saghir or b not in saghir or a.split(":")[0] != b.split(":")[0]:
+            continue
+        la, lb = letters(W[a]), letters(W[b])
+        if la and lb and len(la[-1]) == 1 and SHADDA in lb[0] and [la[-1], lb[0][0]] in pairs:
+            firsts.add(a)
+            seconds.add(b)
+    return frozenset(firsts), frozenset(seconds)
+
+
 def _shape_places() -> tuple[frozenset, frozenset]:
     return places("ha_dropped"), places("ya_zaida")
 
@@ -306,6 +329,13 @@ def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
         segs[:] = [_tag(s, "kabir_listed") for s in segs]
     if slot in saghir:
         segs[0] = _tag(segs[0], "saghir_listed")
+    if slot in places("saghir_pair"):
+        segs[0] = _tag(segs[0], "saghir_pair")
+        firsts, seconds = _saghir_merged()
+        if slot in firsts and not segs[-1].vowel and not segs[-1].sukun:
+            segs[-1] = segs[-1].but(sukun=True)
+        if slot in seconds and segs[0].shadda:
+            segs[0] = segs[0].but(shadda=False)
     _shape_tags(slot, w, segs)
     if segs[0].wasl and P.wasl_damm(w):
         segs[0] = _tag(segs[0], "wasl_damm")

@@ -13,12 +13,13 @@ from render import pack as K
 
 from .needs import sources
 
-# (rāwī, page): Warsh's badal taḥrīr (3, 19); a farsh khulf (Khallād p1: 1:6:2); waqf forms at the stop (Khallād p32:
-# taḥqīq/naql, sakt_al × waqf_al; Hishām p258: four); Qālūn p213 (munfaṣil changes a word only with ṣilah before a
+# (rāwī, page): Warsh's badal taḥrīr (3, 19); a farsh khulf (Khallād p1: 1:6:2); waqf forms at the stop (since 2026-12-12
+# only a sūrah's last word is read at its stop, so a page that ends one: Khallād p261: taḥqīq/naql, sakt_al × waqf_al;
+# Hishām has no stop form on such a page; his p258 stays for the other checks); Qālūn p213 (munfaṣil changes a word only with ṣilah before a
 # hamzah: found by pairs, missed by single switches); al-Sūsī, Ḥafṣ
 # al-Sūsī p355: his verse 24:36 runs over from p354, and the idghām of 24:36:14 (on p354) colours 24:37:1, the page's
 # first word (a rule `off_page` in the view; pack form refused it until 2026-12-07, so the page had no pack)
-SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 32), ("hisham", 258), ("qalun", 213), ("susi", 19),
+SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 261), ("hisham", 258), ("qalun", 213), ("susi", 19),
           ("hafs", 3), ("susi", 355)]
 
 
@@ -68,7 +69,7 @@ class Packs(unittest.TestCase):
         self.same(pack, {"munfasil": "tawassut", "silah_mim_hamza": "silah"})
 
     def test_waqf_forms(self):
-        for r, p in (("khallad", 32), ("hisham", 258)):
+        for r, p in (("khallad", 261),):
             pack, _ = self.built[(r, p)]
             labels = next(w for k, w, kind in pack["keys"] if kind == "w")
             self.assertGreater(len(labels), 1)
@@ -97,10 +98,10 @@ class Packs(unittest.TestCase):
         self.same(pack, {"no_such_key": "x"})   # a key not on the page is ignored
 
     def test_khallad_sakt_al_waqf_binds_at_the_stop(self):
-        """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 32's stop
-        word. With no stop form chosen the pack takes naql by itself, as the engine does (ruled 2026-12-05); the stop's
+        """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 261's stop
+        word (the last of its sūrah). With no stop form chosen the pack takes naql by itself, as the engine does (ruled 2026-12-05); the stop's
         taḥqīq chosen with it is refused by both; the default (sakt) passes."""
-        pack, _ = self.built[("khallad", 32)]
+        pack, _ = self.built[("khallad", 261)]
         self.assertIn("khallad_sakt_al_waqf", [c["id"] for c in pack["constraints"]])
         w = next(i for i, k in enumerate(pack["keys"]) if k[2] == "w")
         first = pack["keys"][w][1][0]
@@ -108,7 +109,7 @@ class Packs(unittest.TestCase):
         with self.assertRaises(K.Disallowed):
             K.resolve(pack, {"sakt_al": "none", "waqf": first})
         with self.assertRaisesRegex(ValueError, "taḥrīr"):
-            P.page_view(self.m, "khallad", 32, choice={"sakt_al": "none", "waqf": first})
+            P.page_view(self.m, "khallad", 261, choice={"sakt_al": "none", "waqf": first})
         self.assertEqual(pack["keys"][w][1][K.indices(pack, {"sakt_al": "none"})[w]], "naql")
         self.same(pack, {"sakt_al": "none"})
         self.same(pack, {"sakt_al": "none", "waqf": "naql"})
@@ -121,8 +122,14 @@ class Packs(unittest.TestCase):
                 ref, stop = P.page_span(r, P.page_lines(p))   # as the page is read (a verse run over: no stop)
                 ch = self.m.choices(r, ref, stop=stop)
                 keys = {k: w for k, w, _ in pack["keys"]}
+                on_page = {b for ln in P.text_words(P.page_lines(p)) for b in ln}
+                occs = self.m.prepare(r, ref, stop)[5]
                 for k, w in ch.items():   # every choice the API lists, with its wujūh in its order (default first)
-                    self.assertEqual(keys[k], list(w), k)
+                    if k in keys:
+                        self.assertEqual(keys[k], list(w), k)
+                    else:   # a key whose sites are all in the context āyah before or the word after (`PageReader`) is not the page's
+                        self.assertFalse([o for o in occs if (o.key or o.cat) == k and (
+                            P.base(o.word) in on_page or (o.nxt and P.base(o.nxt) in on_page))], k)
 
     def test_catalogue_invariants(self):
         by_rawi = {}

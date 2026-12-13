@@ -136,7 +136,7 @@ Rules stay Python. A rule language in YAML would be a second engine to maintain.
 |---|---|---|
 | a | word shape: the three madd keys that change no text (`madd_arid`, `lin_hamz`, `madd_lazim_haraka`), yāʾ al-iḍāfah, the ṣilah of the hāʾ and the mīm, the plural pronoun's hāʾ and mīm, the yāʾāt al-zawāʾid | `rules.py`, `shape.py` |
 | b, b2 | hamz inside a word (ibdāl of a sākin hamzah, two hamzahs, the article's naql, the single hamzah's changes, sakt of the openings), then across words (naql into the word before, two hamzahs of two words) | `hamz.py` |
-| c | idghām: the ḍabṭ of a final nūn or tanwīn, iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word, Khalaf's idghām without ghunnah | `idgham.py` |
+| c | idghām: the ḍabṭ of a final nūn or tanwīn, iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`), Khalaf's idghām without ghunnah | `idgham.py` |
 | d | imālah: one rule for every imālah category (fatḥ, taqlīl, imālah) | `imala.py` |
 | e | madd, computed last from what is left: muttaṣil, munfaṣil (a ṣilah letter included), lāzim, badal (its sites are found; nothing is drawn) | `rules.py` |
 | f | the waqf of Ḥamzah and Hishām, on the stopped word only (§6) | `waqf.py` |
@@ -311,8 +311,8 @@ holds the old listing order (`order`) and the record names (`record`); `who` and
   from a noun's by the letter before it; `faala` by a skeleton suffix; the five never-tilted words by their letters;
   the exclusions of `imala_ra` and `imala_nas`; `sakin_stems` (a word only a farsh text has is not found); a closed list
   of root hāʾ words. Whether a letter is zāʾid (the istifhām hamzah, a zāʾid wāw or yāʾ) is a tag still to enter.
-- **Engine gaps.** Categories with a table but no rule: tarqīq of the rāʾ and taghlīẓ of the lām, idghām ṣaghīr across
-  words, Abū Jaʿfar's ikhfāʾ before غ and خ, the hāʾ al-taʾnīth at a stop (`imala_ha_tanith`), waqf_rasm, rawm/ishmām,
+- **Engine gaps.** Categories with a table but no rule: tarqīq of the rāʾ and taghlīẓ of the lām, Abū Jaʿfar's ikhfāʾ
+  before غ and خ, the hāʾ al-taʾnīth at a stop (`imala_ha_tanith`), waqf_rasm, rawm/ishmām,
   the basmalah (the `unread` values of the statements keep what their tables stated). They become new rule families, at the cost in §7.
 - **Packs with sources.** Today a pack tabulates every choice of a page; with hundreds of sources the valid set may need
   another encoding. A pack schema bump is expected when the kubrā arrives, not before.
