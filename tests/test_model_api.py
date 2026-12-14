@@ -21,41 +21,46 @@ def _shared_new():
     return _new()
 
 
-def _stop_forms() -> tuple:
-    from tests.test_model_choices import _stop_forms as sf
-    return sf()
-
-
 @spine
 class Choices(unittest.TestCase):
     """`choices`, `stop_word`, `farsh_texts`."""
 
     def test_waqf_labels(self):
-        rawi, ref = _stop_forms()
+        """Khallad stopping on the last word of 2:14 is offered three forms, the tashīl first (the default)."""
         F = _shared_new()
-        self.assertGreater(len(F.choices(rawi, ref)["waqf"]), 1)
-        self.assertNotIn("waqf", F.choices(rawi, ref, stop=False))
+        self.assertEqual(list(F.choices("khallad", "2:14")["waqf"]), ["tashil", "ibdal_ya", "hadhf"])
+        self.assertNotIn("waqf", F.choices("khallad", "2:14", stop=False))
+        # a key the facade lists no stop form for: Warsh's stop changes no hamzah
+        self.assertNotIn("waqf", F.choices("warsh", "2:9"))
 
     def test_stop_word(self):
-        rawi, ref = _stop_forms()
+        from mushaf_core.spine import words
         F = _shared_new()
-        self.assertTrue(F.stop_word(rawi, ref))
-        self.assertTrue(F.stop_word(rawi, ref, True))
+        want = words()["2:14:16"]   # (the last word of 2:14: the default reading leaves its hamzah as Ḥafṣ writes it)
+        self.assertEqual(F.choices_of("khallad", "2:14").span.stop_word, "2:14:16")
+        self.assertEqual(F.stop_word("khallad", "2:14"), want)
+        self.assertEqual(F.stop_word("khallad", "2:14", True), want)
+        self.assertIsNone(F.stop_word("khallad", "2:14", False))   # read on, not stopped
         self.assertIsNone(F.stop_word("warsh", "2:9"))   # Warsh chooses no stop form
 
     def test_farsh_texts(self):
+        """The facade's farsh texts at a slot are the groups `choices` offers there, in the same order; a reader of
+        `span.texts` that lists them in another order is told apart by that comparison."""
+        from mushaf_model import span
         from mushaf_model.choices import of
         rawi, ref = "warsh", "39:38"
         slots = [k[6:] for k in of(rawi, ref).farsh]
-        self.assertTrue(slots)
+        self.assertEqual(slots, ["39:38:10"])
         F = _new()
         for s in slots:
-            self.assertEqual(list(F.farsh_texts(rawi, s)), list(F.choices(rawi, ref)[f"farsh:{s}"]), s)
-        real = F.farsh_texts
+            texts = list(F.farsh_texts(rawi, s))
+            self.assertEqual(len(texts), 2, s)
+            self.assertEqual(texts, list(F.choices(rawi, ref)[f"farsh:{s}"]), s)
+        real = span.texts
         reversed_ = lambda r, s: dict(reversed(list(real(r, s).items())))  # noqa: E731
-        with mock.patch.object(F, "farsh_texts", reversed_):   # broken: the texts in another order
-            self.assertTrue(any(list(F.farsh_texts(rawi, s)) != list(F.choices(rawi, ref)[f"farsh:{s}"]) for s in slots
-                                if len(F.choices(rawi, ref)[f"farsh:{s}"]) > 1))
+        with mock.patch.object(span, "texts", reversed_):   # broken: the facade's source lists them in another order
+            for s in slots:
+                self.assertNotEqual(list(F.farsh_texts(rawi, s)), list(F.choices(rawi, ref)[f"farsh:{s}"]), s)
 
 
 @spine

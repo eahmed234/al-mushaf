@@ -9,6 +9,8 @@ import unittest
 
 from mushaf_model.api import Mushaf
 
+from .shared import kfgqpc_word, same_as_kfgqpc
+
 M = None
 
 
@@ -38,10 +40,17 @@ def cats(w):
     return [r.cat for r in w.rules]
 
 
+def kfgqpc(test, rawi, *slots, choice=None):
+    """Each slot as the rāwī reads it by default is KFGQPC's printed word (the vowel-aware key)."""
+    for slot in slots:
+        t = word(rawi, slot, choice).text
+        test.assertTrue(same_as_kfgqpc(t, rawi, slot), (rawi, slot, t, kfgqpc_word(rawi, slot)))
+
+
 class NaqlAcrossWords(unittest.TestCase):
     def test_the_sakin_takes_the_hamzahs_vowel(self):
         self.assertEqual(word("warsh", "2:33:9").text, "أَلَمَ")  # fatḥah of the hamzah
-        self.assertNotIn("أ", word("warsh", "2:33:10").text)
+        kfgqpc(self, "warsh", "2:33:10")  # (KFGQPC's Warsh: the hamzah gone)
         self.assertEqual(word("warsh", "2:94:1").text, "قُلِ")  # kasrah of the hamzah
 
     def test_the_waw_of_the_plural_takes_it_over_the_silent_alif(self):
@@ -60,12 +69,20 @@ class SilahMim(unittest.TestCase):
     def test_kam_is_not_a_plural_mim(self):
         self.assertIsNone(rule(word("bazzi", "2:211:4"), "silah_mim"))
         self.assertEqual(word("bazzi", "2:211:4").text, word("hafs", "2:211:4").text)
+        kfgqpc(self, "bazzi", "2:211:4")
+
+    def test_a_plural_mim_is(self):
+        """The positive case the old detector test had: a plural mīm before a mutaḥarrik (عَلَيۡهِمۡ غَيۡرِ 1:7)."""
+        self.assertEqual(rule(word("bazzi", "1:7:4"), "silah_mim").chosen, "silah")
+        kfgqpc(self, "bazzi", "1:7:4")
 
 
 class IdghamKabir(unittest.TestCase):
     def test_not_after_a_tanwin_or_a_shadda(self):
         self.assertIsNone(rule(word("susi", "2:79:1"), "idgham_kabir"))  # فويل للذين: wafi 54-55
         self.assertEqual(rule(word("susi", "2:255:27"), "idgham_kabir").chosen, "idgham")  # يعلم ما
+        self.assertIsNone(rule(word("susi", "18:37:11"), "idgham_kabir"))  # ثُمَّ مِن: a shaddah (wafi 54-55)
+        kfgqpc(self, "susi", "2:79:1", "2:255:27", "18:37:11")
 
 
 class HaMimJam(unittest.TestCase):
@@ -79,6 +96,20 @@ class HaMimJam(unittest.TestCase):
         self.assertEqual([r.cat for r in w.rules], ["ha_jam_sakin_yaa", "mim_jam_sakin"])
         self.assertEqual(w.text, "عَلَيۡهِمِ")  # his kasr of the mīm
         self.assertEqual(word("hafs", "2:61:38").text, "عَلَيۡهِمُ")
+
+    def test_the_mim_follows_the_ha(self):
+        """itbāʿ: the mīm takes the hāʾ's vowel. Ruways and Rawḥ (mim_jam_sakin itbāʿ): ḍamm of the hāʾ after a yāʾ (2:61:38),
+        kasr after a kasrah (2:93:17)."""
+        for r in ("ruways", "rawh"):
+            w = word(r, "2:61:38")
+            self.assertEqual((rule(w, "ha_jam_sakin_yaa").chosen, rule(w, "mim_jam_sakin").chosen), ("damm_ha", "itbaa"), r)
+            self.assertEqual(w.text, "عَلَيۡهُمُ", r)
+            w = word(r, "2:93:17")
+            self.assertEqual(rule(w, "mim_jam_sakin").chosen, "itbaa", r)
+            self.assertEqual(w.text, "قُلُوبِهِمِ", r)
+        w = word("duri_abuamr", "2:93:17")
+        self.assertEqual(cats(w), ["ha_jam_sakin_kasra", "mim_jam_sakin"])
+        kfgqpc(self, "duri_abuamr", "2:93:17", "2:61:38")
 
 
 class HaMimJamYaqub(unittest.TestCase):
@@ -132,12 +163,56 @@ class HaMimJamYaqub(unittest.TestCase):
 class YaIdafa(unittest.TestCase):
     def test_listed_entries_name_who_opens(self):
         """wafi 188: Nāfiʿ alone opens بناتي إن … ستجدني إن (3:52:8 أنصاري إلى); Abū ʿAmr leaves his rule."""
-        at = lambda r: list(rule(word(r, "3:52:8"), "ya_idafa_kasr").wujuh)  # noqa: E731
+        at = lambda r, s="3:52:8": list(next(x for x in word(r, s).rules if x.cat.startswith("ya_idafa")).wujuh)  # noqa: E731
         self.assertEqual(at("qalun"), ["opened"])
         self.assertEqual(at("warsh"), ["opened"])
         self.assertEqual(at("duri_abuamr"), ["sukun"])
         self.assertEqual(at("hafs"), ["sukun"])
         self.assertEqual(at("ibn_wardan"), ["opened"])  # = Qālūn (idah 161, 167)
+        # wafi 188: Ibn Kathīr, Shuʿbah, Ḥamzah and al-Kisāʾī are sākin at وأمي إلهين (5:116:11); everyone else opens
+        self.assertEqual(at("hafs", "5:116:11"), ["opened"])
+        self.assertEqual(at("bazzi", "5:116:11"), ["sukun"])
+
+    # one place of each class that no listed or place statement names (the class's own rule reaches it)
+    KASR, FATH, LAM = "2:249:19", "2:30:24", "2:258:16"   # مِنِّيٓ إِلَّا, إِنِّيٓ أَعۡلَمُ, رَبِّيَ ٱلَّذِي
+
+    def test_the_classes_rows(self):
+        """The old profile rows of each class (wafi 185-192, idah 161, 167), read at a place of the class's own rule."""
+        at = lambda r, s, cat: list(rule(word(r, s), cat).wujuh)  # noqa: E731
+        # before hamzat al-qaṭʿ maksūrah (wafi 188): Nāfiʿ and Abū ʿAmr open, the others are sākin
+        self.assertEqual(at("warsh", self.KASR, "ya_idafa_kasr"), ["opened"])
+        self.assertEqual(at("duri_abuamr", self.KASR, "ya_idafa_kasr"), ["opened"])
+        self.assertEqual(at("hafs", self.KASR, "ya_idafa_kasr"), ["sukun"])
+        self.assertEqual(at("bazzi", self.KASR, "ya_idafa_kasr"), ["sukun"])
+        # before hamzat al-qaṭʿ maftūḥah (wafi 185): Nāfiʿ, Ibn Kathīr, Abū ʿAmr open
+        self.assertEqual(at("bazzi", self.FATH, "ya_idafa_fath"), ["opened"])
+        self.assertEqual(at("shuba", self.FATH, "ya_idafa_fath"), ["sukun"])
+        # before hamzat waṣl with the lām (wafi 189): Ḥamzah sākin, the rest open
+        self.assertEqual(at("shuba", self.LAM, "ya_idafa_lam"), ["opened"])
+        self.assertEqual(at("khallad", self.LAM, "ya_idafa_lam"), ["sukun"])
+
+    def test_abu_jafar_other_class(self):
+        """Abū Jaʿfar reads like Qālūn in every class (idah 161, 167): sākin in the class before other letters. (Every place of
+        that class in the sūrahs looked at is a listed one, so the class's own statement is read.)"""
+        from mushaf_model.statements import read_dir
+        case = next(st for st in read_dir()[0] if st["rule"] == "ya_idafa_other" and st.get("kind") == "case")
+        self.assertEqual(case["values"]["ibn_wardan"], ["sukun"])
+
+    def test_every_row_cites_a_page(self):
+        """No ya_idafa statement leaves a rāwī it names without a cite, and none cites `as_hafs` (ruled 2026-12-01)."""
+        from mushaf_model.statements import read_dir
+        bad = []
+        for st in read_dir()[0]:
+            if not (st["rule"].startswith("ya_idafa") or st["rule"] == "table:ya_idafa"):
+                continue
+            c = st.get("cite")
+            for r in st.get("values") or {}:
+                if r == "default":
+                    continue
+                cs = c.get(r) if isinstance(c, dict) else c
+                if not cs or "as_hafs" in cs:
+                    bad.append((st["id"], st["rule"], r, cs))
+        self.assertEqual(bad, [])
 
     def test_a_listed_run_starts_at_its_first_word(self):
         """نعمتي التي: the yāʾ word is the first; ٱلَّتِيٓ is not the pronoun's yāʾ."""
@@ -168,9 +243,15 @@ class IltiqaSakinayn(unittest.TestCase):
             "5:3:51": "iltiqa_sakinayn", "5:49:1": "iltiqa_sakinayn", "5:117:8": "iltiqa_sakinayn", "6:10:1": "iltiqa_sakinayn",
             "6:145:30": "iltiqa_sakinayn", "6:65:21": "iltiqa_sakinayn_tanwin", "6:99:32": "iltiqa_sakinayn_tanwin"}
 
+    HAFS_1_6 = {**HAFS, "4:49:14": "iltiqa_sakinayn_tanwin"}
+
     def test_the_places_of_sura_1_to_6(self):
         for slot, cat in self.HAFS.items():
             self.assertIsNotNone(rule(word("hafs", slot), cat), (slot, cat))
+        # exactly these: no other word of sūrahs 1-6 carries an iltiqāʾ rule for Ḥafṣ
+        got = {w.slot: r.cat for s in range(1, 7) for w in m().read("hafs", str(s), stop=False) for r in w.rules
+               if r.cat.startswith("iltiqa")}
+        self.assertEqual(got, self.HAFS_1_6)
         w = word("hafs", "4:66:5")
         self.assertEqual([r.cat for r in w.rules if r.cat.startswith("iltiqa")], ["iltiqa_sakinayn"])
 
@@ -188,8 +269,13 @@ class IltiqaSakinayn(unittest.TestCase):
         self.assertEqual(word("hafs", "4:66:8").text, "أَوِ")
 
     def test_the_tables_rows(self):
-        for r in ("hafs", "shuba", "khalaf_an_hamzah", "khallad", "duri_abuamr", "susi"):
-            self.assertEqual(list(rule(word(r, "2:173:13"), "iltiqa_sakinayn").wujuh), ["kasr"], r)
+        from mushaf_core.ruwat import RUWAT
+        # wafi 214: kasr for Ḥamzah, ʿĀṣim, Abū ʿAmr; idah 206: Yaʿqūb kasr. Exactly these eight read kasr alone at 2:173:13
+        kasr = sorted(r for r in RUWAT if (x := rule(word(r, "2:173:13"), "iltiqa_sakinayn")) and list(x.wujuh) == ["kasr"])
+        self.assertEqual(kasr, sorted(["hafs", "shuba", "khalaf_an_hamzah", "khallad", "duri_abuamr", "susi", "ruways", "rawh"]))
+        # idah 206: Yaʿqūb's kasr in قل (قُلِ ٱدۡعُواْ 17:110, 7:195)
+        for s in ("17:110:1", "7:195:20"):
+            self.assertEqual(list(rule(word("ruways", s), "iltiqa_sakinayn_qul").wujuh), ["kasr"], s)
         self.assertEqual(list(rule(word("ruways", "4:66:8"), "iltiqa_sakinayn_aw").wujuh), ["damm"])
         self.assertEqual(list(rule(word("ibn_dhakwan", "6:65:21"), "iltiqa_sakinayn_tanwin").wujuh), ["kasr"])
         self.assertEqual(list(rule(word("hisham", "6:65:21"), "iltiqa_sakinayn_tanwin").wujuh), ["damm"])
@@ -237,6 +323,55 @@ class MutaqaribaynSusi(unittest.TestCase):
     def test_the_tables_row(self):
         self.assertEqual(list(rule(word("susi", "2:255:27"), "idgham_kabir").wujuh), ["idgham"])
         self.assertEqual(list(rule(word("duri_abuamr", "2:255:27"), "idgham_kabir").wujuh), ["izhar"])
+        self.assertEqual(list(rule(word("susi", "3:36:9"), "idgham_kabir_mim").wujuh), ["ikhfa_mim"])
+
+    # The old unit cases (made-up slots through the detector), at the real places the old test or its page named. Each is
+    # the rule present or absent, and both words as KFGQPC's al-Sūsī prints them.
+    def merged(self, a, b, cat="idgham_kabir", chosen="idgham"):
+        self.assertEqual(rule(word("susi", a), cat).chosen, chosen, a)
+        kfgqpc(self, "susi", a, b)
+
+    def kept(self, a):
+        self.assertFalse([r for r in word("susi", a).rules if r.cat.startswith("idgham_kabir")], a)
+        kfgqpc(self, "susi", a)
+
+    def test_pairs_from_the_old_unit_cases(self):
+        self.merged("24:45:2", "24:45:3")    # خَلَقَ كُلَّ: ق into ك (wafi 61)
+        self.merged("2:200:14", "2:200:15")  # يَقُولُ رَبَّنَآ: ل into ر
+        self.merged("3:36:9", "3:36:10", "idgham_kabir_mim", "ikhfa_mim")  # أَعۡلَمُ بِمَا: م before ب hidden, no shaddah
+        self.merged("2:35:10", "2:35:11")    # حَيۡثُ شِئۡتُمَا: ث into ش (wafi 63)
+        self.merged("2:52:5", "2:52:6")      # بَعۡدِ ذَٰلِكَ: د into ذ, kasrah after a sākin (wafi 62)
+        self.merged("3:14:1", "3:14:2")      # زُيِّنَ لِلنَّاسِ: ن into ل after a vowelled letter
+
+    def test_stops_and_conditions(self):
+        """wafi 57-64: the stops (tanwīn, shaddah, the addressee's tāʾ) and the conditions on each letter."""
+        self.kept("34:46:19")                # نَذِيرٞ لَّكُم: tanwīn (wafi 60)
+        self.kept("2:200:9")                 # أَشَدَّ ذِكۡرٗا: shaddah
+        self.kept("28:45:8")                 # كُنتَ ثَاوِيٗا: the addressee's tāʾ (wafi 60)
+        self.kept("62:11:8")                 # وَتَرَكُوكَ قَآئِمٗا: ك into ق only after a mutaḥarrik (wafi 61)
+        self.kept("38:30:2")                 # لِدَاوُۥدَ سُلَيۡمَٰنَ: a fatḥah dāl after a sākin (wafi 62)
+        self.kept("2:178:33")                # بَعۡدَ ذَٰلِكَ
+        self.merged("16:91:9", "16:91:10")   # بَعۡدَ تَوۡكِيدِهَا: except into tāʾ (wafi 62)
+        self.kept("16:50:1")                 # يَخَافُونَ رَبَّهُم: ن after a sākin (wafi 64)
+        self.merged("2:133:25", "2:133:26")  # وَنَحۡنُ لَهُۥ: except نحن
+        self.kept("3:35:4")                  # عِمۡرَٰنَ رَبِّ: after a dagger alif (a sākin)
+        self.merged("3:38:5", "3:38:6")      # قَالَ رَبِّ: a fatḥah lām after a sākin, except قال (wafi 64)
+        self.merged("19:24:7", "19:24:8")    # جَعَلَ رَبُّكِ
+
+    def test_the_waw_and_yaa_of_a_mithlayn(self):
+        self.merged("2:249:32", "2:249:33")  # هُوَ وَٱلَّذِينَ (wafi 57)
+        self.merged("2:254:10", "2:254:11")  # يَأۡتِيَ يَوۡمٞ (wafi 58)
+
+    def test_inside_one_word(self):
+        self.merged("2:21:6", "2:21:6", "idgham_kabir_word")    # خَلَقَكُمۡ (wafi 59)
+        self.kept("2:63:3")                                      # مِيثَٰقَكُمۡ: a sākin before the qāf
+        self.kept("20:132:10")                                   # نَرۡزُقُكَ: no mīm
+        self.merged("2:200:3", "2:200:3", "idgham_kabir_word")  # مَّنَٰسِكَكُمۡ
+
+    def test_a_silah_before_another_letter(self):
+        self.merged("19:65:8", "19:65:9")    # لِعِبَٰدَتِهِۦ هَلۡ: merged, the ṣilah goes
+        self.kept("10:68:8")                 # لَهُۥ مَا: a ṣilah before another letter, nothing
+        self.kept("26:22:2")                 # نِعۡمَةٞ تَمُنُّهَا: a tanwīn still stops a tāʾ marbūṭah
 
 
 if __name__ == "__main__":

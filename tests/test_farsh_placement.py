@@ -195,10 +195,6 @@ class Order(unittest.TestCase):
             self.assertGreater(q["7:149:14"], q["7:23:7"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @needs.books
 class BudurStage(unittest.TestCase):
     """The al-Budūr stage (ruled 2026-12-02): the tool finds the three settled places' sentences, and the verdict check rejects
@@ -244,6 +240,11 @@ class FollowUps(unittest.TestCase):
         (p,) = site_rows(dict(r, sites=["في التوبة"]))  # planted: the restriction lost
         self.assertEqual(listed_places(p, 9), ["9:70:12", "9:114:4", "9:114:20"])
 
+
+class FollowUpsData(unittest.TestCase):
+    """The audit's follow-ups (2026-12-02) as the committed data holds them: reads only data/farsh_text, so it needs neither
+    the spine nor the readers' rows."""
+
     def test_the_data_follows(self):
         from mushaf_core import yamlio
         from mushaf_core.paths import DATA
@@ -256,3 +257,7 @@ class FollowUps(unittest.TestCase):
             base = next(g for g in t["groups"] if g.get("base"))
             self.assertIn("ibn_wardan", base["readers"], slot)
             self.assertNotIn("ibn_wardan", next(g for g in t["groups"] if "qalun" in g["readers"])["readers"], slot)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -77,6 +77,25 @@ class HamzahHa(unittest.TestCase):
                 self.assertEqual(cats(w).get("ha_jam_yaqub"), "kasr_ha", (rawi, s))
             self.assertIn(self.DAMM, word("ruways", s).text, s)                    # Yaʿqūb's ḍamm stays (idah 55)
 
+    def test_entry_not_anchored_at_the_dual(self):
+        """Ḥamzah's listed entry of عليهم، إليهم، لديهم (wafi 51) has its 264 places and none of the eight duals (the old
+        anchor's skeleton dropped the dual's alif and took all eight)."""
+        from mushaf_model.statements import read_dir
+        e = [st for st in read_dir()[0] if st["rule"] == "table:ha_mim_jam" and st.get("kind") == "listed"
+             and set(st.get("values") or {}) >= {"khalaf_an_hamzah", "khallad"}]
+        self.assertEqual(len(e), 1)
+        places = set(e[0]["where"]["place"])
+        self.assertEqual(len(places), 264)
+        self.assertFalse(places & set(self.DUALS))
+
+    def test_the_three_words_only(self):
+        """The old detector cases at real places: the three words before a mutaḥarrik carry ha_jam_yaa (عَلَيۡهِم بِٱلۡإِثۡمِ 2:85,
+        عَلَيۡهِمۡ غَيۡرِ 1:7); فِيهِمۡ (not one of the three, 2:129:3) and the dual عَلَيۡهِمَا (2:229:31) do not."""
+        for s in ("2:85:12", "1:7:4"):
+            self.assertIn("ha_jam_yaa", cats(word("khallad", s)), s)
+        for s in ("2:129:3", "2:229:31"):
+            self.assertNotIn("ha_jam_yaa", cats(word("khallad", s)), s)
+
 
 if __name__ == "__main__":
     unittest.main()

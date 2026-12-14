@@ -17,6 +17,9 @@ reasons behind a decision.
   the pages cannot answer, neutrally, with the page numbers.
 - **Anything judged by eye is shown as an image**: the print beside the output.
 - **Every check needs a broken input it catches.**
+- **Frozen tests (`tests/frozen.lock`) are never edited to make a change pass.** A failing frozen test means the change
+  is wrong, or the maintainer thaws it in a terminal (`tools/frozen.py thaw`); `freeze` adds protection any time. See
+  [`docs/checks.md`](../docs/checks.md) section 7.
 - Decisions on readings are the maintainer's. Record one in `docs/decisions.md`, with its date and pages.
 
 ## Before finishing

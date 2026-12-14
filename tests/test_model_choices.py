@@ -123,17 +123,26 @@ class Equal(unittest.TestCase):
         import unicodedata
         from mushaf_model.choices import of, read
         m = _mushaf()
+        ran, refused = [], []
+        nfd = lambda t: unicodedata.normalize("NFD", t or "")  # noqa: E731
         for rawi, ref in (("warsh", "2:1-7"), ("khallad", "2:1-7")):
             C = of(rawi, ref)
             k = next(k for k, v in C.choices().items() if len(v) > 1 and not k.startswith("farsh:"))
             for ch in ({}, {k: list(C.avail[k])[1]}):
                 try:
                     want = {w.slot: w.text for w in m.read(rawi, ref, ch)}
-                except ValueError:
+                except ValueError:   # a combination the taḥrīr refuses: it is read by neither
+                    refused.append((rawi, ch))
+                    with self.assertRaises(ValueError):
+                        read(rawi, ref, ch)
                     continue
                 got = dict(read(rawi, ref, ch))
-                nfd = lambda t: unicodedata.normalize("NFD", t or "")  # noqa: E731
+                ran.append((rawi, bool(ch), {s: want[s] for s in want}))
                 self.assertEqual({s: (want[s], got[s]) for s in want if nfd(want[s]) != nfd(got[s])}, {}, (rawi, ref, ch))
+        # at least one case ran for each rāwī, and one under a non-default choice (khallad's)
+        self.assertEqual({r for r, _, _ in ran}, {"warsh", "khallad"})
+        self.assertEqual([r for r, c, _ in ran if c], ["khallad"])
+        self.assertEqual([r for r, _ in refused], ["warsh"])   # (today the one refused is Warsh's non-default badal)
 
 
 @spine
@@ -146,13 +155,17 @@ class Broken(unittest.TestCase):
         C = of(rawi, ref)
         v = list(C.avail[p])[1]
         followed = C.resolve({p: v}).selection[k]
+        self.assertEqual(followed, v)
         C.tied = {}
         from mushaf_model.choices import Refused
-        try:
-            left = C.resolve({p: v}).selection[k]
-        except Refused:   # (the tie's own equality row refuses the selection that moves one key and not the other)
-            return
-        self.assertNotEqual(left, followed)   # a key left untied keeps its own default
+        # The tie's own equality row refuses the selection that moves one key and not the other: with the tie broken
+        # the selection is Refused (not read), and it names `k` at its own default, not at `v`.
+        with self.assertRaises(Refused) as e:
+            C.resolve({p: v})
+        default = list(C.avail[k])[0]
+        self.assertNotEqual(default, v)
+        self.assertIn(f"'{k}': '{default}'", str(e.exception))
+        self.assertIn(f"'{p}': '{v}'", str(e.exception))
 
     def test_refused_choice_accepted(self):
         rawi, ref, ch = _refused()
@@ -169,9 +182,13 @@ class Broken(unittest.TestCase):
         from mushaf_model.choices import of
         C = of(rawi, ref)
         labs = [lab for lab, _ in C.forms]
+        # The first form listed is the default reading's: what `resolve` reads with no choice of the stop.
+        self.assertEqual(list(C.choices()["waqf"]), labs)
+        self.assertEqual(C.resolve({}).waqf, labs[0])
         C.forms = list(reversed(C.forms))
-        self.assertNotEqual([lab for lab, _ in C.forms], labs)   # (the order is the first-listed default)
-        self.assertEqual([lab for lab, _ in of(rawi, ref).forms], labs)
+        self.assertEqual(list(C.choices()["waqf"]), labs[::-1])
+        self.assertNotEqual(list(C.choices()["waqf"])[0], C.resolve({}).waqf)   # the broken listing names another default
+        self.assertEqual(list(of(rawi, ref).choices()["waqf"]), labs)   # (a fresh Choices is not the broken one)
 
 
 if __name__ == "__main__":

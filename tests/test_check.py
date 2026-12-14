@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from mushaf_core import yamlio
+from tests import needs
 from tools import check as C
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,6 +170,30 @@ class Statements(unittest.TestCase):
             got = C.statements_findings(Path("/x/data"), None)
         self.assertEqual(seen, [(Path("/x/data/statements"), Path("/x/data/relations"))])
         self.assertEqual(got, [{"check": "statements", "where": "data/statements", "message": "a problem"}])
+
+    @needs.sources
+    def test_a_really_broken_copy_is_found(self):
+        """No mock: a copy of data/statements and data/relations is read by the real validator, with a rāwī that does not
+        exist put in one statement and a wajh no key has in one relation row: the findings name each and nothing else
+        (the files as they are have none: tests/test_validate.py)."""
+        with tempfile.TemporaryDirectory() as d:
+            data = Path(d) / "data"
+            for sub in ("statements", "relations"):
+                shutil.copytree(ROOT / "data" / sub, data / sub)
+            f = data / "statements" / "fixed.yaml"
+            st = yamlio.safe_load(f.read_text(encoding="utf-8"))
+            st[0]["values"]["nobody"] = ["dropped"]
+            dump(st, f)
+            g = data / "relations" / "implications.yaml"
+            imp = yamlio.safe_load(g.read_text(encoding="utf-8"))
+            imp[0]["allowed"][0][0] = "no_such_wajh"
+            dump(imp, g)
+            got = C.statements_findings(data, None)
+        msgs = [x["message"] for x in got]
+        self.assertEqual({x["check"] for x in got}, {"statements"})
+        self.assertEqual(len(msgs), 2, msgs)
+        self.assertTrue(any("unknown rāwī 'nobody'" in m for m in msgs), msgs)
+        self.assertTrue(any("'no_such_wajh' is not a value of" in m for m in msgs), msgs)
 
 
 def rec(text, alts=(), rules=(), farsh=(), kf=None):

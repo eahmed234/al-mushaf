@@ -1,8 +1,9 @@
 """The engine's uṣūl gaps against KFGQPC (split from test_engine_gaps, build/fast_tests.md): iltiqāʾ al-sākinayn: the tanwīn's vowel, a checked feature (al-Nisāʾ).
-Each test runs the KFGQPC check over whole sūrahs."""
+Each test runs the KFGQPC check over whole sūrahs, and a planted twin: the other vowel planted at the tanwīn, the vowel no
+longer KFGQPC's."""
 import unittest
 
-from .engine_gaps_kfgqpc import KFGQPCCase
+from .engine_gaps_kfgqpc import KFGQPCCase, plant
 from .needs import sources
 
 
@@ -21,6 +22,28 @@ class AgainstKFGQPC(KFGQPCCase):
         self.assertEqual(tested, {"warsh": [("4:49:14", "damm")], "qalun": [("4:49:14", "damm")], "susi": [("4:49:14", "kasr")],
                                   "hafs": [], "bazzi": []})
         self.assertNotIn("4:50:1", self.diffs("warsh", 4))
+        # the default wajh is the vowel KFGQPC prints on the next word's alif (not only one of the wujūh)
+        from checks.kfgqpc import wasl_vowel
+
+        from .shared import kfgqpc_word
+        for r in ("warsh", "qalun", "susi", "duri_abuamr"):
+            w = next(w for w in self.m.read(r, "4:49", stop=False) if w.slot == "4:49:14")
+            self.assertEqual([x.chosen for x in w.rules if x.cat == "iltiqa_sakinayn_tanwin"],
+                             [wasl_vowel(kfgqpc_word(r, "4:50:1"))], r)
+
+    def test_planted_twins(self):
+        """Warsh given kasr, al-Sūsī given ḍamm at 4:49:14: the wujūh checks.api compares with KFGQPC's vowel no longer hold it."""
+        from checks.api import tanwin_features
+        from checks.kfgqpc import wasl_vowel
+        from mushaf_model import records
+        from mushaf_model.api import Mushaf
+
+        from .shared import kfgqpc_word
+        for r, wrong in (("warsh", "kasr"), ("susi", "damm")):
+            want = wasl_vowel(kfgqpc_word(r, "4:50:1"))
+            self.assertIn(want, tanwin_features(self.m, r, "4:49")["4:49:14"], r)
+            with plant(r, "4:49:14", "iltiqa_sakinayn_tanwin", [wrong]), records.fresh():
+                self.assertNotIn(want, tanwin_features(Mushaf(), r, "4:49")["4:49:14"], r)
 
 
 if __name__ == "__main__":

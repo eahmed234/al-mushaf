@@ -19,6 +19,18 @@ spine = unittest.skipUnless(SPINE.exists(), "sources/ not set up: tools/fetch_so
 PAGES = (("warsh", 349), ("warsh", 8), ("warsh", 214), ("khallad", 261))
 
 
+AS_BASE = {"hamzatayn_maksurah": "hamzatayn", "hamzatayn_madmumah": "hamzatayn", "ibdal_sakin_ayn": "ibdal_sakin",
+           "ibdal_sakin_lam": "ibdal_sakin", "imala_alif_tanith": "imala_ya"}
+# The rows (id, the keys they bind) of each page of PAGES, as the model's validity writes them on 2026-12-14.
+ROWS = {("warsh", 349): [("warsh_badal_dhawat_ya", ["badal", "imala_ya"]), ("warsh_badal_arid", ["badal", "madd_arid"])],
+        ("warsh", 8): [("warsh_badal_lin", ["badal", "lin_hamz"]), ("warsh_badal_dhawat_ya", ["badal", "imala_ya"])],
+        ("warsh", 214): [("warsh_badal_lin", ["badal", "lin_hamz"]), ("warsh_badal_dhawat_ya", ["badal", "imala_ya"]),
+                         ("warsh_alan_10_51_7", ["hamzatayn_wasl@10:51:7", "badal@10:51:7"]),
+                         ("warsh_alan_badal_10_51_7", ["badal", "hamzatayn_wasl@10:51:7", "badal@10:51:7"]),
+                         ("warsh_alan_lin_10_51_7", ["badal@10:51:7", "lin_hamz"])],
+        ("khallad", 261): [("khallad_sakt_al_waqf", ["sakt_al", "waqf"])]}
+
+
 def _fresh() -> RL.Relations:
     return RL.Relations(*copy.deepcopy(RL.read_dir()))
 
@@ -67,7 +79,10 @@ def _meta(rawi, page, R=None):
 class AsBase(unittest.TestCase):
     def test_the_relation_holds_the_pairs(self):
         self.assertEqual(RL.load().as_base("warsh")["imala_alif_tanith"], "imala_ya")
-        self.assertTrue(RL.load().as_base())
+        # the `as_base` pairs of data/relations/equalities.yaml, as they stand on 2026-12-14 (a pair added or dropped is a
+        # change of the data, with its reason in the commit)
+        self.assertEqual(RL.load().as_base(), AS_BASE)
+        self.assertEqual(RL.load().as_base("warsh"), AS_BASE)
 
     def test_a_pair_dropped_is_caught(self):
         R = _fresh()
@@ -80,9 +95,12 @@ class PageRows(unittest.TestCase):
     """The rows the model build writes for a page (as JSON: ids, cats, tuples, cites, order)."""
 
     def test_rows(self):
-        self.assertTrue(_new("warsh", 8)[0], "p8 has an as_base key")
-        self.assertTrue(any(c["cats"][-1] == "waqf" for c in _new("khallad", 261)[1]), "p261 has the stop row")
-        self.assertTrue(any(c["id"] == "warsh_badal_arid" for c in _new("warsh", 349)[1]))
+        self.assertEqual(_new("warsh", 8)[0], {"imala_alif_tanith": "imala_ya"})   # p8 has an as_base key
+        for rawi, page in PAGES:
+            if (rawi, page) != ("warsh", 8):
+                self.assertEqual(_new(rawi, page)[0], {}, (rawi, page))
+            self.assertEqual([(c["id"], c["cats"]) for c in _new(rawi, page)[1]], ROWS[rawi, page], (rawi, page))
+        self.assertEqual(_new("khallad", 261)[1][0]["cats"][-1], "waqf")   # p261 has the stop row
 
     def test_broken_rows_are_caught(self):
         def broken(rawi, page, f):

@@ -33,6 +33,31 @@ OPENINGS = ["2:1:1", "3:1:1", "7:1:1", "10:1:1", "11:1:1", "12:1:1", "13:1:1", "
 
 
 class Sakt(unittest.TestCase):
+    @staticmethod
+    def found():
+        """Every slot of the spine whose base word the sakt_huruf rule finds (hamz.find_sakt_huruf on the base word, Ḥafṣ's
+        text: the whole spine; reading all of Ibn Wardān's sūrahs through the API takes minutes)."""
+        import types
+
+        from mushaf_core.spine import words
+        from mushaf_model import base, hamz
+        return {s for s in words() if hamz.find_sakt_huruf(types.SimpleNamespace(word=base._base(s)))}
+
+    def test_detector_finds_the_thirty(self):
+        self.assertEqual(self.found(), set(OPENINGS))
+
+    def test_detector_broken_input(self):
+        """Planted: the old detector's kind of fault, every āyah's first word taken for an opening; the thirty no longer hold."""
+        from unittest import mock
+
+        from mushaf_model import base
+        base._base.cache_clear()
+        try:
+            with mock.patch.object(base, "_is_fawatih", lambda slot, w: slot.endswith(":1")):
+                self.assertNotEqual(self.found(), set(OPENINGS))
+        finally:
+            base._base.cache_clear()
+
     def test_every_letter_the_last_too(self):
         for s in OPENINGS:
             for rawi in ("ibn_wardan", "ibn_jammaz"):

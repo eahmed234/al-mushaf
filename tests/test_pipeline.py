@@ -10,6 +10,15 @@ from mushaf_core.ruwat import RUWAT
 
 from . import needs
 
+# checks.farsh.check(sūrah) read against KFGQPC: (words both agree on, words only KFGQPC differs at, words only the table
+# differs at), pinned 2026-12-14 from today's data and code; a count may only change with a reason in the commit (these were
+# floors until then, and a loss of words below a floor went unseen).
+CHECK = {3: (272, 8, 0), 4: (166, 23, 0), 5: (131, 15, 0), 6: (334, 18, 0), 7: (177, 21, 4), 8: (88, 6, 0), 9: (123, 15, 2)}
+
+
+def counts(r) -> tuple:
+    return len(r["both"]), len(r["kfgqpc_only"]), len(r["table_only"])
+
 
 class Readers(unittest.TestCase):
     def test_reader_table_names_real_ruwat(self):
@@ -111,7 +120,7 @@ class FarshBooksCombine(unittest.TestCase):
     def test_against_kfgqpc_nothing_contradicted_in_al_imran(self):
         from checks import farsh
         r = farsh.check(3)
-        self.assertGreaterEqual(len(r["both"]), 230)
+        self.assertEqual(counts(r), CHECK[3])
         self.assertEqual(r["table_only"], [])
 
 
@@ -181,9 +190,9 @@ class FarshBooksNisaToAnam(unittest.TestCase):
         from checks import farsh
         # al-Anʿām 333 → 331 (2026-12-01): 6:34:21 نَبَإِي left wafi 204's النبيء (UNPIN); Warsh's and Qālūn's KFGQPC
         # print differed there only by its yāʾ (ے), which counts at a listed word
-        for s, n in ((4, 158), (5, 115), (6, 331)):
+        for s in (4, 5, 6):
             r = farsh.check(s)
-            self.assertGreaterEqual(len(r["both"]), n, s)
+            self.assertEqual(counts(r), CHECK[s], s)
             self.assertEqual(r["table_only"], [], s)
 
 
@@ -330,10 +339,15 @@ class FarshBooksArafToTawbah(unittest.TestCase):
         # the ṣād the others read); 9:14 وَيَنصُرۡكُمۡ is jussive, so Abū ʿAmr's iskān (wafi 203) changes nothing
         known = {7: {("7:69:22", r) for r in ("shuba", "warsh", "qalun", "bazzi")},
                  8: set(), 9: {("9:14:6", "duri_abuamr"), ("9:14:6", "susi")}}
-        for s, n in ((7, 174), (8, 88), (9, 123)):
+        for s in (7, 8, 9):
             r = farsh.check(s)
-            self.assertGreaterEqual(len(r["both"]), n, s)
+            self.assertEqual(counts(r), CHECK[s], s)
             self.assertEqual(set(map(tuple, r["table_only"])), known[s], s)
+
+
+def null_text(data) -> list[str]:
+    """The slots of a farsh_text file with a group that holds no text."""
+    return [slot for slot, e in data.items() if any(not g.get("text") for g in e["groups"])]
 
 
 class FarshTextFeatures(unittest.TestCase):
@@ -394,10 +408,20 @@ class FarshTextFeatures(unittest.TestCase):
         self.assertTrue(any("base group has a feature" in x for x in check(self.CASE, d)))
 
     def test_the_data_has_no_null_text(self):
-        for f in sorted((DATA / "farsh_text").glob("*.yaml")):
-            for slot, e in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items():
-                for g in e["groups"]:
-                    self.assertTrue(g.get("text"), slot)
+        files = sorted((DATA / "farsh_text").glob("*.yaml"))
+        self.assertEqual(len(files), 105)   # pinned 2026-12-14 ; may only change with a reason in the commit
+        seen = 0
+        for f in files:
+            data = yamlio.safe_load(f.read_text(encoding="utf-8")) or {}
+            seen += sum(len(e["groups"]) for e in data.values())
+            self.assertEqual(null_text(data), [], f.name)
+        self.assertGreater(seen, 0)
+
+    def test_planted_null_text_in_the_data_is_found(self):
+        """The data's check on a file with an empty text, a missing one and a good one: only the first two are named."""
+        data = {"1:1:1": {"groups": [{"text": "x"}, {"text": None}]}, "1:1:2": {"groups": [{}]},
+                "1:1:3": {"groups": [{"text": "y"}]}}
+        self.assertEqual(null_text(data), ["1:1:1", "1:1:2"])
 
     @needs.sources
     def test_anchor_fixes_read_on_the_page(self):

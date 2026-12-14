@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # tests/test_frozen.py compares tests/frozen.lock with HEAD^
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -22,8 +24,9 @@ jobs:
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
       - run: python -I tools/fetch_sources.py
       - run: python tools/build_spine.py
-      # books/ and ../mushaf are not here: the tests that need them skip (tests/needs.py)
-      - run: python tools/test.py -j 4
+      # books/, ../mushaf, pipeline/out and build/ are not here: the tests that need them skip (tests/needs.py).
+      # --strict fails on any skipped test tests/ci_skips.txt does not list, and on a module where no test ran
+      - run: python tools/test.py -j 4 --strict
 
   web:
     runs-on: ubuntu-latest

@@ -18,12 +18,17 @@ def text(slot: str, rawi: str) -> str:
     return next(g["text"] for g in d[slot]["groups"] if rawi in g["readers"])
 
 
+HA, SMALL_JEEM = "\u0647", "\u06da"   # the word ends with the hāʾ, its vowel and the pause sign (U+06DA) the print writes there
+
+
 class HafizaAllah(unittest.TestCase):
+    def tail(self, rawi: str) -> str:
+        w = next(w for w in Mushaf().read(rawi, "4:34") if w.slot == "4:34:21")
+        return w.text[-3:]
+
     def test_raf_for_yaqub_and_khalaf(self):
-        m = Mushaf()
         for r, vowel in (("ruways", DAMMA), ("rawh", DAMMA), ("ishaq", DAMMA), ("idris", DAMMA), ("ibn_wardan", FATHA)):
-            w = next(w for w in m.read(r, "4:34") if w.slot == "4:34:21")
-            self.assertIn(vowel, w.text[-3:], r)
+            self.assertEqual(self.tail(r), HA + vowel + SMALL_JEEM, r)
 
 
 class RasmSettled(unittest.TestCase):

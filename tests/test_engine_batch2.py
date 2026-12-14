@@ -5,6 +5,8 @@ from checks.kfgqpc import key
 from mushaf_core.spine import words
 from mushaf_model.api import Mushaf
 
+from .shared import kfgqpc_word, same_as_kfgqpc
+
 IMALA, MADDAH = "\u065c", "\u0653"
 
 
@@ -15,6 +17,11 @@ class Batch2(unittest.TestCase):
 
     def text(self, rawi, ref, slot, choice=None):
         return next(w.text for w in self.m.read(rawi, ref, stop=False, choice=choice) if w.slot == slot)
+
+    def kfgqpc(self, rawi, ref, slot, choice=None):
+        """The word as read (under `choice`: the wujūh KFGQPC's print reads) is KFGQPC's printed word (vowel-aware key)."""
+        t = self.text(rawi, ref, slot, choice)
+        self.assertTrue(same_as_kfgqpc(t, rawi, slot), (rawi, slot, t, kfgqpc_word(rawi, slot)))
 
     def test_fawatih_ra(self):
         """wafi 284: the alif of الر / المر tilted for Abū ʿAmr, Ibn ʿĀmir, Shuʿbah, Ḥamzah, al-Kisāʾī; Warsh bayna bayna; idah 143-144:
@@ -39,25 +46,31 @@ class Batch2(unittest.TestCase):
 
     def test_two_hamzahs_only_zukhruf(self):
         """idah 89: the istifhām's آلهتنا is al-Zukhruf's; 11:53 بتاركي آلهتنا has one hamzah."""
-        self.assertEqual(self.text("ibn_wardan", "11:53", "11:53:9"), self.text("hafs", "11:53", "11:53:9"))
+        self.assertEqual(self.text("ibn_wardan", "11:53", "11:53:9"), words()["11:53:9"])
 
     def test_silah_after_farsh(self):
         """wafi 68 (the third state, every qāriʾ): بِهِ before Abū ʿAmr's ءآلسحر stands between two mutaḥarriks (KFGQPC's al-Dūrī بِهِۦٓ)."""
         self.assertTrue(self.text("duri_abuamr", "10:81", "10:81:7").startswith("بِهِۦ"))
+        self.kfgqpc("duri_abuamr", "10:81", "10:81:7", {"munfasil": "tawassut"})  # (his print's munfaṣil: tawassuṭ)
         self.assertEqual(self.text("hafs", "10:81", "10:81:7"), "بِهِ")
 
     def test_tarik_not_imala(self):
         """تَارِكُۢ 11:12: the kāf with its tanwīn is not a pronoun after the rāʾ (KFGQPC's Warsh, al-Dūrī)."""
         self.assertNotIn(IMALA, self.text("duri_abuamr", "11:12", "11:12:2"))
+        for r in ("duri_abuamr", "warsh"):
+            self.kfgqpc(r, "11:12", "11:12:2")
 
     def test_ibdal_no_madd_before_mutaharrik(self):
         """ءَأَلِدُ 11:72, Warsh's ibdāl: no lāzim madd before a mutaḥarrik (KFGQPC ءَالِدُ); ءَأَنذَرۡتَهُمۡ keeps it."""
         self.assertEqual(key(self.text("warsh", "11:72", "11:72:3", {"hamzatayn": "ibdal"})), key("ءَالِدُ"))
         self.assertIn(MADDAH, self.text("warsh", "2:6", "2:6:6", {"hamzatayn": "ibdal"})[:4])
+        self.kfgqpc("warsh", "2:6", "2:6:6", {"hamzatayn": "ibdal"})
 
     def test_rasm_alif_before_second_hamzah(self):
         """نَشَٰٓؤُاْ إِنَّكَ 11:87: two hamzahs across words though an alif of the rasm stands between (KFGQPC eases the second)."""
         self.assertNotEqual(self.text("qalun", "11:87", "11:87:17"), words()["11:87:17"])
+        for r in ("qalun", "warsh", "duri_abuamr"):
+            self.kfgqpc(r, "11:87", "11:87:17")
         self.assertEqual(self.text("hafs", "11:87", "11:87:17"), words()["11:87:17"])
 
 

@@ -34,10 +34,29 @@ def cats(w):
 
 class YaTanbih(unittest.TestCase):
     def test_text_unchanged(self):
+        from mushaf_core.spine import words
+
+        from .shared import same_as_kfgqpc
         for rawi in ("qalun", "warsh", "khalaf_an_hamzah", "hafs"):
             w = word(rawi, "12:4:5", stop=False)
             self.assertIn("munfasil", cats(w))
             self.assertNotIn("muttasil", cats(w))
+            if rawi == "khalaf_an_hamzah":   # (no KFGQPC print: his munfaṣil keeps Ḥafṣ's maddah, the text is Ḥafṣ's)
+                self.assertEqual(w.text, words()["12:4:5"])
+            else:                            # KFGQPC's word (Qālūn's qaṣr drops the maddah)
+                self.assertTrue(same_as_kfgqpc(w.text, rawi, "12:4:5"), (rawi, w.text))
+
+    def test_munfasil_only(self):
+        """The old unit test's words at real places: يَٰٓأَيُّهَا 2:21:1, يَٰٓأَبَتِ 12:4:5, هَٰٓأَنتُمۡ 3:66:1 carry the munfaṣil and no
+        muttaṣil; هَٰٓؤُلَآءِ 2:31:12 both (the alif of أولاء, budur 28); جَآءَ a plain muttaṣil (6:160:2)."""
+        for s in ("2:21:1", "12:4:5", "3:66:1"):
+            c = cats(word("hafs", s, stop=False))
+            self.assertIn("munfasil", c, s)
+            self.assertNotIn("muttasil", c, s)
+        c = [r.cat for r in word("hafs", "2:31:12", stop=False).rules]
+        self.assertEqual(c.count("muttasil"), 1)
+        self.assertIn("munfasil", c)
+        self.assertIn("muttasil", cats(word("hafs", "6:160:2", stop=False)))
 
 
 class OpenedYaIdafa(unittest.TestCase):

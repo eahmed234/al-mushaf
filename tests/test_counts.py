@@ -1,5 +1,6 @@
 """The verse-count table (data/counts.yaml), its loader, and the ruʾūs al-āy read from it."""
 import unittest
+from unittest import mock
 
 from checks import counts as check
 from mushaf_core import counts as C
@@ -9,6 +10,38 @@ from mushaf_model.api import Mushaf
 class TestTable(unittest.TestCase):
     def test_arithmetic_closes(self):
         self.assertEqual(check.arithmetic(range(1, 115)), [])
+
+    def test_planted_breaks_in_the_arithmetic_are_named(self):
+        """Each broken input to the check: a total one too many, a Kūfī total that is not the spine's, a place that is
+        not a word of the sūrah, a place twice, a place the Kūfī ends where the spine does not."""
+        real_totals, real_places = C.totals, C.places
+
+        def totals(s):
+            t = real_totals(s)
+            if s == 2:
+                t["basri"] += 1
+            if s == 3:
+                t["kufi"] += 1
+            return t
+        with mock.patch.object(C, "totals", totals):
+            self.assertEqual(check.arithmetic([2]), ["2: basri total 288 ≠ computed 287"])
+            self.assertEqual(check.arithmetic([3]), ["3: Kūfī total 201 ≠ spine 200"])
+            self.assertEqual(check.arithmetic([1]), [])
+
+        def places(s=None):
+            ps = [dict(p) for p in real_places(s)]
+            if s == 1:
+                ps.append({**ps[0], "slot": "1:99:1"})
+                ps.append(dict(ps[1]))
+            if s == 2:
+                ps.append({**ps[0], "slot": real_places(2)[0]["slot"], "ends": ["makki"]})
+            return ps
+        with mock.patch.object(C, "places", places):
+            got = check.arithmetic([1])
+            self.assertIn("1: 1:99:1 not in the spine", got)
+            self.assertIn("1: 1:7:4 twice", got)
+            got = check.arithmetic([2])
+            self.assertTrue(any("Kūfī does not end here, the spine does" in e or "twice" in e for e in got), got)
 
     def test_all_surahs(self):
         self.assertEqual(sorted(C.table()["surahs"]), list(range(1, 115)))
@@ -25,7 +58,11 @@ class TestTable(unittest.TestCase):
         self.assertEqual(got["madani2"], 6214)
         self.assertEqual(got["makki"], 6219)  # bayan 81: «في قول المكيين» 6219; 6210 is Ubayy's (faraid 26 gives that one)
         self.assertEqual(got["basri"], 6204)
-        self.assertIn(got["dimashqi"], (6226, 6227))
+        # Dimashqī: faraid 26 says 6227 "or" 6226; this table has 6226, the sum of al-Bayān's totals for it (data/counts.yaml
+        # `totals`, sūrahs 1-114), and none of its places is a khulf of the Dimashqī, so no side of a khulf gives 6227
+        self.assertEqual(got["dimashqi"], 6226)
+        self.assertEqual(sum((C.totals(s).get("dimashqi") or 0) for s in range(1, 115)), 6226)
+        self.assertEqual({len(C.ends("dimashqi", khulf=k)) for k in (True, False)}, {6226})
         self.assertEqual(got["madani1"], 6217)
 
     def test_places(self):
@@ -49,28 +86,55 @@ class TestRasAy(unittest.TestCase):
     def test_79_37(self):
         # من طغى: Baṣrī, Shāmī, Kūfī count it, the Madanīs and the Makkī not (budur 337; faraid, bayan)
         susi = {k: list(v) for k, v in self.m.choices("susi", "79:37").items() if k.startswith("imala")}
-        self.assertIn(["taqlil", "fath"], list(susi.values()))
+        self.assertEqual(susi, {"imala_ras_ay@79:37:3": ["taqlil", "fath"]})
         warsh = {k: list(v) for k, v in self.m.choices("warsh", "79:37").items() if k.startswith("imala")}
-        self.assertIn(["fath", "taqlil"], list(warsh.values()))
+        self.assertEqual(warsh, {"imala_ya": ["fath", "taqlil"]})
 
     def test_20_131(self):
         warsh = {k: list(v) for k, v in self.m.choices("warsh", "20:131").items() if k.startswith("imala")}
-        self.assertIn(["taqlil"], list(warsh.values()))
+        self.assertEqual(warsh, {"imala_ras_ay": ["taqlil"]})
+
+
+ODD = {"bazzi": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]}, "qunbul": {73: ["73:15:11"], 78: ["78:40:4"], 91: ["91:14:2"]},
+       "duri_abuamr": {3: ["3:92:7", "3:97:5"]}, "susi": {3: ["3:92:7", "3:97:5"]}}   # pinned 2026-12-14; each is a khulf place
 
 
 class TestKfgqpc(unittest.TestCase):
-    def test_prints_follow_their_count(self):
-        # each print's verse ends equal its count's in every sūrah but the table's khulf places (and one print slip, al-Sūsī 71:26)
-        want = {"hafs": "kufi", "shuba": "kufi", "warsh": "madani2", "qalun": "madani2", "bazzi": "makki", "qunbul": "makki",
-                "duri_abuamr": "madani1", "susi": "madani1"}
-        khulf = {p["slot"] for p in C.places() if p.get("khulf")}
-        for r, c in want.items():
+    WANT = {"hafs": "kufi", "shuba": "kufi", "warsh": "madani2", "qalun": "madani2", "bazzi": "makki", "qunbul": "makki",
+            "duri_abuamr": "madani1", "susi": "madani1"}
+
+    def odd(self):
+        """rāwī → {sūrah: the slots where his print's verse end and his count's differ} (al-Sūsī's 71:26 print slip left out)."""
+        out = {}
+        for r, c in self.WANT.items():
             for s in range(1, 115):
                 plus, minus = check.diff(r, c, s)
                 odd = set(plus) | set(minus)
                 if r == "susi" and s == 71:
                     odd -= {"71:25:4", "71:25:5"}
-                self.assertLessEqual(odd, khulf, (r, s, plus, minus))
+                if odd:
+                    out.setdefault(r, {})[s] = sorted(odd, key=lambda x: tuple(map(int, x.split(":"))))
+        return out
+
+    def test_prints_follow_their_count(self):
+        # each print's verse ends equal its count's in every sūrah but the table's khulf places (and one print slip, al-Sūsī 71:26)
+        khulf = {p["slot"] for p in C.places() if p.get("khulf")}
+        odd = self.odd()
+        self.assertEqual(odd, ODD)
+        for r, by in odd.items():
+            for s, slots in by.items():
+                self.assertLessEqual(set(slots), khulf, (r, s))
+
+    def test_planted_print_slip_is_named(self):
+        """A broken input: al-Fātiḥah's print (Ḥafṣ) with a verse end after the first word, and one fewer at the last."""
+        real = check.print_ends("hafs")
+        n, ends = real[1]
+        last = max(ends, key=lambda x: tuple(map(int, x.split(":"))))
+        self.assertEqual(check.diff("hafs", "kufi", 1), ([], []))
+        planted = {**real, 1: (n, (ends - {last}) | {"1:2:1"})}
+        with mock.patch.object(check, "print_ends", lambda r: planted):
+            plus, minus = check.diff("hafs", "kufi", 1)
+        self.assertEqual((plus, minus), (["1:2:1"], [last]))
 
 
 if __name__ == "__main__":

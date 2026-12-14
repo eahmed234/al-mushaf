@@ -7,6 +7,7 @@
     python3 tools/test.py --changed          # only the modules that import what `git status` shows changed
     python3 tools/test.py --changed --dry    # say what --changed would run, and why, without running it
     python3 tools/test.py --isolated         # each module in a fresh interpreter instead of forked from the runner
+    python3 tools/test.py --strict           # CI: fail on any skipped test not listed in tests/ci_skips.txt
 
 --changed reads the changed and untracked files from git (against HEAD) and maps each to the test
 modules that exercise it: a test module itself; a Python module of the project, to every test module
@@ -34,9 +35,18 @@ Two things keep one slow module from holding the pool (build/fast_tests.md, 2026
 
 The same file orders the jobs: the slowest first, from last run's times, else HEAVY.
 
-Prints one line per module as it finishes (tests run, seconds, OK/FAILED), the output of any
-module that failed, and a total. Exit status 1 if anything failed. Plain `python3 -m unittest`
-runs the same tests in one process and still works; this is the same suite, spread over the cores.
+Prints one line per module as it finishes (tests run, `(S skipped, X expected failures)` when either is not zero,
+seconds, OK/FAILED), the output of any module that failed, and a total (ran, skipped, expected failures). After the
+total: the skipped tests by reason, and the expected failures by name. Exit status 1 if anything failed, and also if:
+
+* a module ran nothing (no test selected, or every test skipped: `NOTHING RAN`);
+* an @expectedFailure test passes (unexpected success);
+* a `-k` or a module name matches no module (`--changed` selecting none still exits 0);
+* with --strict, a test skipped that tests/ci_skips.txt does not list (the tests that cannot run where the private
+  inputs are absent: GitHub's runner). A listed test that did not skip is only a note. With --strict a module whose
+  every skip is listed is `NOTHING RAN` but does not fail.
+
+Plain `python3 -m unittest` runs the same tests in one process and still works; this is the same suite, spread over the cores.
 """
 from __future__ import annotations
 
@@ -47,6 +57,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import textwrap
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -64,18 +76,51 @@ HEAVY = ("test_model_hamz", "test_model_rules", "test_model_idgham", "test_model
          "test_pipeline", "test_model_segments", "test_engine_gaps_iltiqa", "test_api", "test_engine_gaps_ya",
          "test_farsh_kfgqpc", "test_engine_gaps_tanwin", "test_spine", "test_footnote_pilot")
 WARM_MODEL = "test_model_"   # modules with this prefix are forked after the model's whole-spine caches are built
+CI_SKIPS = ROOT / "tests" / "ci_skips.txt"   # --strict: the tests allowed to skip (one id per line, # comments)
 
 
-def run(name: str) -> tuple[str, int, float, int, str]:
-    """One module in a fresh interpreter, as `python3 -m unittest tests.NAME` (--isolated)."""
+def run(name: str, pkg: str = "tests") -> tuple[dict, int, str]:
+    """One module in a fresh interpreter (--isolated): this file's --child mode, which runs what
+    `python3 -m unittest tests.NAME` runs and writes the same result record as a forked job."""
     t = time.time()
-    r = subprocess.run([sys.executable, "-m", "unittest", f"tests.{name}"], cwd=ROOT, capture_output=True, text=True)
-    return name, _ran(r.stderr), time.time() - t, r.returncode, r.stderr
+    with tempfile.NamedTemporaryFile("w+", encoding="utf-8") as secs:
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--child", f"{pkg}.{name}", secs.name],
+                           cwd=ROOT, capture_output=True, text=True)
+        secs.seek(0)
+        info = _read_info(secs, t, r.stderr + r.stdout)
+    return info, r.returncode, r.stderr + r.stdout
 
 
 def _ran(err: str) -> int:
     m = re.search(r"^Ran (\d+) tests?", err, re.M)
     return int(m.group(1)) if m else 0
+
+
+def _read_info(secs, t0: float, err: str) -> dict:
+    """The child's result record; when it left none (it died), what the output says."""
+    try:
+        info = json.load(secs)
+        info.setdefault("tests", {})
+        return info
+    except ValueError:
+        return {"wall": time.time() - t0, "tests": {}, "count": _ran(err), "skipped": [], "xfail": [], "unexpected": []}
+
+
+_HOLDER = re.compile(r"^(setUpClass|tearDownClass|setUpModule|tearDownModule) \((.+)\)$")
+
+
+def _tid(test) -> str:
+    """A test as `module.Class.test` (no package; a subTest as its test; a skipped fixture as `module.Class.setUpClass`)."""
+    s = test.id()
+    if m := _HOLDER.match(s):
+        s = f"{m[2]}.{m[1]}"
+    s = s.split(" (")[0]
+    return s.split(".", 1)[1] if "." in s else s
+
+
+def read_skip_list(text: str) -> set[str]:
+    """The ids in tests/ci_skips.txt: one per line, blank lines and `#` comments (whole-line or trailing) ignored."""
+    return {line.split("#")[0].strip() for line in text.splitlines() if line.split("#")[0].strip()}
 
 
 def warm() -> None:
@@ -121,8 +166,8 @@ def warm_model(modules: list[str] = ()) -> None:
 class Job:
     """One child process: a whole module (`ids` None), or some of its tests (by id), and what it should weigh."""
 
-    def __init__(self, module: str, ids: list[str] | None, weight: float):
-        self.module, self.ids, self.weight = module, ids, weight
+    def __init__(self, module: str, ids: list[str] | None, weight: float, pkg: str = "tests"):
+        self.module, self.ids, self.weight, self.pkg = module, ids, weight, pkg
         self.model = module.startswith(WARM_MODEL)
 
 
@@ -149,11 +194,11 @@ def save_times(new: dict[str, float]) -> None:
     tmp.replace(TIMES)
 
 
-def module_seconds(name: str, times: dict[str, float]) -> float:
-    return sum(v for k, v in times.items() if k.startswith(f"tests.{name}."))
+def module_seconds(name: str, times: dict[str, float], pkg: str = "tests") -> float:
+    return sum(v for k, v in times.items() if k.startswith(f"{pkg}.{name}."))
 
 
-def plan(name: str, times: dict[str, float], jobs: int, shard: bool) -> tuple[list[Job], int | None]:
+def plan(name: str, times: dict[str, float], jobs: int, shard: bool, pkg: str = "tests") -> tuple[list[Job], int | None]:
     """The jobs for one module, and the number of tests it has when it was split (None: run whole).
 
     A split module is cut into units: a test, or a whole class that has a `setUpClass` (its fixture is built once,
@@ -161,11 +206,11 @@ def plan(name: str, times: dict[str, float], jobs: int, shard: bool) -> tuple[li
     cut. A module with `setUpModule`, `load_tests` or an import error is not split."""
     import importlib
     import unittest
-    whole = [Job(name, None, module_seconds(name, times) or 1.0)]
+    whole = [Job(name, None, module_seconds(name, times, pkg) or 1.0, pkg)]
     if not shard:
         return whole, None
     try:
-        mod = importlib.import_module(f"tests.{name}")
+        mod = importlib.import_module(f"{pkg}.{name}")
         if hasattr(mod, "setUpModule") or hasattr(mod, "load_tests"):
             return whole, None
         tests = list(_flatten(unittest.defaultTestLoader.loadTestsFromModule(mod)))
@@ -189,7 +234,7 @@ def plan(name: str, times: dict[str, float], jobs: int, shard: bool) -> tuple[li
         b[0] += w
         b[1] += ids
     order = {t.id(): k for k, t in enumerate(tests)}
-    return [Job(name, sorted(ids, key=order.get), w) for w, ids in bins], len(tests)
+    return [Job(name, sorted(ids, key=order.get), w, pkg) for w, ids in bins], len(tests)
 
 
 def _flatten(suite):
@@ -201,9 +246,11 @@ def _flatten(suite):
             yield t
 
 
-def _run_job(job: Job, seconds_file) -> int:
+def _run_job(job: Job, seconds_file, stream=None) -> int:
     """In the child: what `python3 -m unittest tests.NAME` runs (or just the tests in `job.ids`), with the seconds
-    each test took (the time since the one before ended, so a class's fixture is counted in its first test)."""
+    each test took (the time since the one before ended, so a class's fixture is counted in its first test), and
+    what the run found: tests run, the skipped ones with their reasons (`[id, reason, counted]`: a skipped
+    setUpClass/setUpModule is not a counted test), the expected failures and the unexpected successes."""
     import unittest
 
     class Timed(unittest.TextTestResult):
@@ -217,15 +264,19 @@ def _run_job(job: Job, seconds_file) -> int:
             self.seconds[test.id()], self.mark = now - self.mark, now
 
     t0, loader = time.time(), unittest.defaultTestLoader
-    suite = loader.loadTestsFromNames([f"tests.{job.module}"] if job.ids is None else job.ids)
-    result = unittest.TextTestRunner(resultclass=Timed).run(suite)
-    json.dump({"wall": time.time() - t0, "tests": result.seconds}, seconds_file)   # (the runner may reap late)
+    suite = loader.loadTestsFromNames([f"{job.pkg}.{job.module}"] if job.ids is None else job.ids)
+    result = unittest.TextTestRunner(stream=stream, resultclass=Timed).run(suite)
+    json.dump({"wall": time.time() - t0, "tests": result.seconds, "count": result.testsRun,
+               "skipped": [[_tid(t), r, type(t).__name__ != "_ErrorHolder"] for t, r in result.skipped],
+               "xfail": [_tid(t) for t, _ in result.expectedFailures],
+               "unexpected": [_tid(t) for t in result.unexpectedSuccesses]}, seconds_file)   # (the runner may reap late)
+    seconds_file.flush()
     return 0 if result.wasSuccessful() else 1
 
 
 def run_forked(todo: list[Job], jobs: int, done, warm_hook=None) -> None:
     """Each job in a child forked from this (warm) process, at most `jobs` at once, the heaviest first; `done` gets
-    (job, tests run, wall seconds, cpu seconds, exit status, output, seconds per test) as each finishes.
+    (job, the child's result record, cpu seconds, exit status, output) as each finishes.
     Jobs of a test_model_* module wait for `warm_hook` (warm_model), which runs here once the pool is full of the
     others (one process fewer meanwhile: this one is busy), so it overlaps their work."""
     import tempfile
@@ -263,13 +314,9 @@ def run_forked(todo: list[Job], jobs: int, done, warm_hook=None) -> None:
         job, t, out, secs = live.pop(pid)
         out.seek(0), secs.seek(0)
         err = out.read()
-        try:
-            seconds = json.load(secs)
-        except ValueError:
-            seconds = {"wall": time.time() - t, "tests": {}}
+        info = _read_info(secs, t, err)
         out.close(), secs.close()
-        done(job, _ran(err), seconds["wall"], usage.ru_utime + usage.ru_stime,
-             os.waitstatus_to_exitcode(status), err, seconds["tests"])
+        done(job, info, usage.ru_utime + usage.ru_stime, os.waitstatus_to_exitcode(status), err)
 
 
 # -- --changed: which test modules a change reaches -----------------------------------------------
@@ -363,7 +410,144 @@ def select_changed(all_names: list[str]) -> tuple[list[str], list[str]]:
     return [n for n in all_names if n in picked], why
 
 
-def main() -> int:
+# -- what a module's jobs found, and the run's report -----------------------------------------------
+
+def summarise(infos: list[dict], want: int | None, allowed: set[str] | None = None) -> dict:
+    """One module's result record from its jobs' (a shard each, else one). `ran` is the tests that were not skipped
+    (an expected failure ran); `problems` is why the module fails even if its processes exited 0: shards that do not
+    add up to the module's tests, an unexpected success, nothing ran, and (when `allowed` is a set: --strict) a skip
+    it does not list. A module in which nothing ran but every skip is listed is `nothing` and does not fail."""
+    count = sum(i["count"] for i in infos)
+    skipped = [(sid, reason) for i in infos for sid, reason, _ in i["skipped"]]
+    ran = count - sum(1 for i in infos for *_, counted in i["skipped"] if counted)
+    xfail = sorted(x for i in infos for x in i["xfail"])
+    unexpected = sorted(x for i in infos for x in i["unexpected"])
+    unlisted = sorted(sid for sid, _ in skipped if allowed is not None and sid not in allowed)
+    problems = []
+    if want is not None and count != want:
+        problems.append(f"SHARDS RAN {count} TESTS, THE MODULE HAS {want}")
+    if unexpected:
+        problems.append("UNEXPECTED SUCCESS (an @expectedFailure test passes; take the decorator off): " + ", ".join(unexpected))
+    nothing = ran <= 0
+    if nothing and not (allowed is not None and skipped and not unlisted):
+        problems.append(f"NOTHING RAN: {count} tests selected, {len(skipped)} skipped, none ran" if skipped or count
+                        else "NOTHING RAN: the module selects no test")
+    if unlisted:
+        problems.append("UNLISTED SKIP (not in tests/ci_skips.txt): " + ", ".join(unlisted))
+    return {"count": count, "ran": ran, "skipped": skipped, "xfail": xfail, "unexpected": unexpected,
+            "nothing": nothing, "problems": problems}
+
+
+def _wrap(text: str, indent: str = "    ") -> str:
+    return textwrap.fill(text, width=118, initial_indent=indent, subsequent_indent=indent + "  ", break_on_hyphens=False)
+
+
+def report(skipped: list[tuple[str, str]], xfail: list[str], note: list[str] = ()) -> None:
+    """After the total: the skipped tests grouped by reason (reason, count, then the tests by class), the expected
+    failures by name, and any note."""
+    if skipped:
+        print(f"skipped ({len(skipped)}):")
+        by_reason: dict[str, list[str]] = {}
+        for sid, reason in skipped:
+            by_reason.setdefault(reason, []).append(sid)
+        for reason, ids in sorted(by_reason.items(), key=lambda kv: -len(kv[1])):
+            print(f"  {reason} ({len(ids)})")
+            by_class: dict[str, list[str]] = {}
+            for sid in sorted(ids):
+                head, _, leaf = sid.rpartition(".")
+                by_class.setdefault(head, []).append(leaf)
+            print(_wrap("; ".join(f"{c}: {' '.join(ts)}" for c, ts in by_class.items())))
+    if xfail:
+        print(f"expected failures ({len(xfail)}), known and open (a pass would fail the run):")
+        for x in sorted(xfail):
+            print(f"  {x}")
+    for line in note:
+        print(line)
+
+
+def execute(names: list[str], jobs: int, *, isolated: bool = False, allowed: set[str] | None = None,
+            pkg: str = "tests", times: dict[str, float] | None = None, save: bool = True) -> int:
+    """Run the modules `names` of package `pkg`, print the lines and the report, return the exit status.
+    `allowed` (a set of test ids, or None) is --strict; `save` writes build/test_times.json."""
+    times = load_times() if times is None else times
+    last = {n: module_seconds(n, times, pkg) for n in names}
+    names = sorted(names, key=lambda n: (-last[n], HEAVY.index(n) if n in HEAVY else len(HEAVY), n))
+    t0, ran, failed, bad = time.time(), 0, [], []
+    skipped: list[tuple[str, str]] = []
+    xfail: list[str] = []
+    mine: dict[str, dict] = {}   # a module's results, until its last job is in
+    new_times: dict[str, float] = {}   # seconds per test of the modules that passed, for TIMES
+
+    def say(name, st):
+        nonlocal ran
+        sm = summarise([r[0] for r in st["got"]], st["want"], allowed)
+        code = max(r[2] for r in st["got"])
+        err = "".join(r[3] for r in st["got"])
+        problems = sm["problems"] + ([f"EXIT STATUS {code}"] if code and not sm["problems"] and not err.strip() else [])
+        ran += sm["ran"]
+        skipped.extend(sm["skipped"])
+        xfail.extend(sm["xfail"])
+        secs = max(r[0]["wall"] for r in st["got"])   # the longest shard: what the module held the pool for
+        shards = f" in {len(st['got'])} shards" if len(st["got"]) > 1 else ""
+        cpu = sum(r[1] for r in st["got"])
+        extra = f" ({len(sm['skipped'])} skipped, {len(sm['xfail'])} expected failures)" if sm["skipped"] or sm["xfail"] else ""
+        bad_run = bool(code or sm["problems"])
+        status = ("NOTHING RAN" if sm["nothing"] else "FAILED") if bad_run else "OK"
+        if sm["nothing"] and not bad_run:
+            status = "NOTHING RAN (skips listed)"
+        print(f"{name:28} {sm['ran']:4} tests{extra} {secs:6.1f}s  cpu {cpu:6.1f}s  {status}{shards}", flush=True)
+        if bad_run:
+            failed.append(name)
+            bad.append(f"===== {name} =====\n{err}" + "".join(f"\n{p}" for p in problems) + "\n")
+        new_times.update(st["seconds"])   # a failed module's tests took their time too
+
+    def done(job, info, cpu, code, err):
+        st = mine[job.module]
+        st["got"].append((info, cpu, code, err))
+        st["seconds"].update(info["tests"])
+        if len(st["got"]) == st["jobs"]:
+            say(job.module, st)
+
+    if isolated or not hasattr(os, "fork"):
+        def one(n):
+            info, code, err = run(n, pkg)
+            mine[n] = {"got": [(info, 0.0, code, err)], "want": None, "jobs": 1, "seconds": {}}
+            say(n, mine[n])
+        with ThreadPoolExecutor(jobs) as ex:
+            for f in as_completed([ex.submit(one, n) for n in names]):
+                f.result()
+    else:
+        warm()
+        todo = []
+        for n in names:
+            js, want = plan(n, times, jobs, shard=last[n] >= SHARD_OVER or (not last[n] and (n in HEAVY or n.startswith(WARM_MODEL))), pkg=pkg)
+            mine[n] = {"got": [], "want": want, "jobs": len(js), "seconds": {}}
+            todo += js
+        model = sorted({j.module for j in todo if j.model})
+        run_forked(todo, jobs, done, (lambda: warm_model(model)) if model else None)
+        if save:
+            save_times(new_times)
+    for b in bad:
+        print(b)
+    print(f"total: {ran} tests ran, {len(skipped)} skipped, {len(xfail)} expected failures in {time.time() - t0:.1f}s, "
+          f"{len(names)} modules, " + (f"FAILED: {', '.join(failed)}" if failed else "all OK"))
+    note = []
+    if allowed is not None:
+        did = {sid for sid, _ in skipped}
+        free = sorted(i for i in allowed - did if i.split(".")[0] in names)
+        if free:
+            note = [f"note: {len(free)} tests listed in tests/ci_skips.txt did not skip here (right when the inputs are present): "
+                    + ", ".join(f"{m}: {sum(1 for i in free if i.split('.')[0] == m)}" for m in sorted({i.split('.')[0] for i in free}))]
+    report(skipped, xfail, note)
+    return 1 if failed else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--child"]:   # --isolated's interpreter: one module, its result record to the file named
+        sys.path[0:1] = [str(ROOT)]
+        with open(argv[2], "w", encoding="utf-8") as f:
+            return _run_job(Job(argv[1].partition(".")[2], None, 0.0, argv[1].partition(".")[0]), f)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("modules", nargs="*", help="test module names (default: all of tests/test_*.py)")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
@@ -371,72 +555,30 @@ def main() -> int:
     ap.add_argument("--changed", action="store_true", help="only the modules the changed files reach (else everything)")
     ap.add_argument("--isolated", action="store_true",
                     help="each module in a fresh interpreter (python3 -m unittest), not forked from a warm runner")
+    ap.add_argument("--strict", action="store_true",
+                    help="CI: fail on any skipped test that tests/ci_skips.txt does not list")
     ap.add_argument("--dry", action="store_true", help="print the modules that would run, and why, and stop")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     all_names = sorted(p.stem for p in (ROOT / "tests").glob("test_*.py"))
     names = [n.removeprefix("tests.").removesuffix(".py") for n in a.modules] or list(all_names)
+    unknown = [n for n in names if n not in all_names]
+    if unknown:
+        print(f"no such test module: {', '.join(unknown)} (tests/test_*.py)")
+        return 1
     if a.k:
         names = [n for n in names if any(k in n for k in a.k)]
     if a.changed:
         sel, why = select_changed(all_names)
         print("--changed:", *why, sep="\n  ")
         names = [n for n in names if n in sel]
+    if not names and not a.changed:
+        print(f"0 modules: {' '.join(a.modules + [f'-k {k}' for k in a.k])} matches no test module")
+        return 1
     if a.dry or not names:
         print(f"{len(names)} modules: {' '.join(names) if names else '(none)'}")
         return 0
-    times = load_times()
-    last = {n: module_seconds(n, times) for n in names}
-    names.sort(key=lambda n: (-last[n], HEAVY.index(n) if n in HEAVY else len(HEAVY), n))
-    t0, total, failed, bad = time.time(), 0, [], []
-    mine: dict[str, dict] = {}   # a module's results, until its last job is in
-    new_times: dict[str, float] = {}   # seconds per test of the modules that passed, for TIMES
-
-    def say(name, st):
-        nonlocal total
-        n, code, err = sum(r[0] for r in st["got"]), max(r[3] for r in st["got"]), "".join(r[4] for r in st["got"])
-        if st["want"] is not None and n != st["want"]:   # shards that do not add up to the module's tests
-            code, err = 1, err + f"\nSHARDS RAN {n} TESTS, THE MODULE HAS {st['want']}\n"
-        total += n
-        secs = max(r[1] for r in st["got"])   # the longest shard: what the module held the pool for
-        shards = f" in {len(st['got'])} shards" if len(st["got"]) > 1 else ""
-        cpu = sum(r[2] for r in st["got"])
-        print(f"{name:28} {n:4} tests {secs:6.1f}s  cpu {cpu:6.1f}s  {'OK' if code == 0 else 'FAILED'}{shards}", flush=True)
-        if code:
-            failed.append(name)
-            bad.append(f"===== {name} =====\n{err}")
-        new_times.update(st["seconds"])   # a failed module's tests took their time too
-
-    def done(job, n, secs, cpu, code, err, seconds):
-        st = mine[job.module]
-        st["got"].append((n, secs, cpu, code, err))
-        st["seconds"].update(seconds)
-        if len(st["got"]) == st["jobs"]:
-            say(job.module, st)
-
-    if a.isolated or not hasattr(os, "fork"):
-        def one(r):
-            name, n, secs, code, err = r
-            mine[name] = {"got": [(n, secs, 0.0, code, err)], "want": None, "jobs": 1, "seconds": {}}
-            say(name, mine[name])
-        with ThreadPoolExecutor(a.jobs) as ex:
-            for f in as_completed([ex.submit(run, n) for n in names]):
-                one(f.result())
-    else:
-        warm()
-        todo = []
-        for n in names:
-            js, want = plan(n, times, a.jobs, shard=last[n] >= SHARD_OVER or (not last[n] and (n in HEAVY or n.startswith(WARM_MODEL))))
-            mine[n] = {"got": [], "want": want, "jobs": len(js), "seconds": {}}
-            todo += js
-        model = sorted({j.module for j in todo if j.model})
-        run_forked(todo, a.jobs, done, (lambda: warm_model(model)) if model else None)
-        if not a.isolated:
-            save_times(new_times)
-    for b in bad:
-        print(b)
-    print(f"total: {total} tests in {time.time() - t0:.1f}s, {len(names)} modules, "
-          + (f"FAILED: {', '.join(failed)}" if failed else "all OK"))
-    return 1 if failed else 0
+    allowed = read_skip_list(CI_SKIPS.read_text(encoding="utf-8")) if a.strict else None
+    return execute(names, a.jobs, isolated=a.isolated, allowed=allowed)
 
 
 if __name__ == "__main__":

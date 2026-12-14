@@ -25,6 +25,13 @@ def cats(w):
     return {r.cat: list(r.wujuh) for r in w.rules}
 
 
+def as_kfgqpc(test, rawi, slot):
+    """The default reading of the slot is KFGQPC's printed word for the rāwī (vowel-aware key)."""
+    from .shared import kfgqpc_word, same_as_kfgqpc
+    t = word(rawi, slot).text
+    test.assertTrue(same_as_kfgqpc(t, rawi, slot), (rawi, slot, t, kfgqpc_word(rawi, slot)))
+
+
 class HadhfDamm(unittest.TestCase):
     """Abū Jaʿfar's ḥadhf, idah 108-110: the listed words read, the hamzah on a tatweel included, at a stop too."""
 
@@ -52,12 +59,15 @@ class HadhfDamm(unittest.TestCase):
 class FromThePages(unittest.TestCase):
     def test_warsh_dhib(self):  # wafi 102
         self.assertTrue(no_hamzah(word("warsh", "12:13:10").text))
+        as_kfgqpc(self, "warsh", "12:13:10")
         self.assertEqual(word("qalun", "12:13:10").text, hafs("12:13:10"))
 
     def test_abu_amr_taqlil_in_ruya(self):  # wafi 149-150, budur 160-167
         for r in ("duri_abuamr", "susi"):
             self.assertIn("taqlil", sum((v for k, v in cats(word(r, "12:5:5")).items() if k.startswith("imala")), []))
         self.assertEqual(cats(word("warsh", "12:5:5"))["imala_listed"], ["fath", "taqlil"])
+        # (al-Sūsī's 12:5:5 against KFGQPC is in data/kfgqpc_explained.yaml)
+        as_kfgqpc(self, "duri_abuamr", "12:5:5")
 
     def test_mizjah(self):  # budur 167
         self.assertEqual(cats(word("warsh", "12:88:12"))["imala_listed"], ["fath", "taqlil"])
@@ -144,6 +154,9 @@ class UsulPass(unittest.TestCase):
         t = word("susi", "49:14:20").text
         self.assertTrue(no_hamzah(t) and "\u064e\u0627" in t, t)
         self.assertTrue(no_hamzah(word("hafs", "49:14:20").text))
+        for r in ("duri_abuamr", "susi"):
+            as_kfgqpc(self, r, "49:14:20")
+        self.assertEqual(word("hafs", "49:14:20").text, hafs("49:14:20"))
 
     def test_ya_zaida_places(self):  # ya_zaida_places_not_applied, wafi 194-195
         self.assertIn("\u06e6", word("qalun", "27:36:8").text)
@@ -165,6 +178,7 @@ class UsulPass(unittest.TestCase):
 
     def test_kalimatayn_after_farsh_hamzah(self):  # hamzatayn_kalimatayn_after_farsh_hamzah, wafi 95-96: passes on 419c3f0
         self.assertNotIn("\u0625", word("qalun", "19:7:2").text)
+        as_kfgqpc(self, "qalun", "19:7:2")
         self.assertIn("\u0625", word("hisham", "19:7:2").text)
 
 

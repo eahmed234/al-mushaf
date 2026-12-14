@@ -44,12 +44,31 @@ class ListedImala(unittest.TestCase):
         self.assertIsNone(rule(word("susi", "39:75:2"), "imala_listed"))
         self.assertIsNone(rule(word("duri_kisai", "42:51:18"), "imala_listed"))
 
+    def test_the_qahhar_entry_has_its_three_places(self):
+        """idah 140, wafi 153: Ḥamzah's taqlīl of القهار, the majrūr: the entry's places exactly 14:48:10, 40:16:15 and 14:28:12
+        (the entry the old table held under القهار), and the rule on each of them."""
+        from mushaf_model.statements import read_dir
+        e = [st for st in read_dir()[0] if st["rule"] == "table:imala" and "40:16:15" in ((st.get("where") or {}).get("place") or [])]
+        self.assertEqual(len(e), 1)
+        self.assertEqual(set(e[0]["where"]["place"]), {"14:28:12", "14:48:10", "40:16:15"})
+        for s in ("14:28:12", "14:48:10", "40:16:15"):   # (read under its own key there, imala_ra)
+            self.assertTrue([r for r in word("khallad", s).rules if r.table == "imala"], s)
+
+    def test_admission_names_any_rawi(self):
+        """An entry no detector reaches becomes an occurrence whatever rāwī it names: the four places of the old test carry the
+        listed imālah for a rāwī the entry names."""
+        for r, s in (("ibn_dhakwan", "3:37:14"), ("ibn_dhakwan", "3:33:9"), ("duri_kisai", "3:52:8"), ("duri_kisai", "23:44:4")):
+            self.assertIsNotNone(rule(word(r, s), "imala_listed"), (r, s))
+
 
 class ListedNaql(unittest.TestCase):
     def test_mil_ibn_wardan(self):
         # idah 120: Ibn Wardān's naql in ملء 3:91; Ibn Jammāz keeps the hamzah
         self.assertEqual(word("ibn_wardan", "3:91:11").text, "مِلُ")
         self.assertEqual(word("ibn_jammaz", "3:91:11").text, "مِلۡءُ")
+
+    # (The old test_at_the_stop_too stopped on 3:91:11 (idah 120, «في الحالين»), which is inside its āyah; the API stops only at
+    # the end of a reference of whole āyāt, so it is not restored.)
 
     def test_rida_as_kfgqpc(self):
         # wafi 109: Nāfiʿ's naql in ردءا 28:34; KFGQPC's Warsh and Qālūn print رِداٗ

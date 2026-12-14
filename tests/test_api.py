@@ -47,7 +47,8 @@ class Reading(unittest.TestCase):
     def test_naql_across_words_reaches_warsh(self):
         w = next(w for w in self.m.read("warsh", "2:10") if w.slot == "2:10:9")
         self.assertEqual([r.chosen for r in w.rules if r.cat == "naql_word"], ["naql"])
-        self.assertNotIn("أ", w.text)
+        from .shared import kfgqpc_word, same_as_kfgqpc
+        self.assertTrue(same_as_kfgqpc(w.text, "warsh", "2:10:9"), (w.text, kfgqpc_word("warsh", "2:10:9")))
 
     def test_choices_and_taḥrīr(self):
         ch = self.m.choices("warsh", "2:1-20")
@@ -130,16 +131,16 @@ class Reading(unittest.TestCase):
 @sources
 class AgainstKFGQPC(unittest.TestCase):
     def test_al_fatihah_and_al_baqarah(self):
-        from checks.api import check
+        """Every difference from KFGQPC is explained (data/kfgqpc_explained.yaml): none open (it was a ratio, > 0.97)."""
+        from checks.api import check, explained
         m = api.Mushaf()
-        ag = n = 0
+        ex = explained()
         for rawi in ("warsh", "qalun", "susi"):
             for s in (1, 2):
                 r = check(rawi, s, m)
-                ag += r.get("agree", 0)
-                n += r.get("agree", 0) + r.get("differ", 0)
                 self.assertEqual(r.get("unaligned", 0), 0)
-        self.assertGreater(ag / n, 0.97)  # 0.98 before the key saw vowels
+                self.assertGreater(r.get("agree", 0), 0)
+                self.assertEqual([x for x in r["rows"] if (x[0], x[1]) not in ex], [], (rawi, s))
 
     def test_planted_vowel_error_is_caught(self):
         """KFGQPC's Ḥafṣ with one final vowel changed (وَٱلۡأَرۡحَامَ → وَٱلۡأَرۡحَامِ, 4:1:23): the
@@ -186,5 +187,7 @@ class PublicFirstHalf(unittest.TestCase):
 
     def test_farsh_texts_and_stop_word(self):
         self.assertEqual(len(self.m.farsh_texts("warsh", "2:9:6")), 1)   # no khulf there
+        from .shared import same_as_kfgqpc
+        self.assertTrue(same_as_kfgqpc(next(iter(self.m.farsh_texts("warsh", "2:9:6"))), "warsh", "2:9:6"))  # KFGQPC's Warsh
         self.assertIsNone(self.m.stop_word("warsh", "2:9"))              # Warsh has no waqf form to choose
         self.assertTrue(self.m.stop_word("hisham", "2:9"))               # Hishām's is a word he may change at the stop

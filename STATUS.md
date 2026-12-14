@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 731 OK (73 modules; 164 s on 7 cores, slow modules split by test); web `npm test` 134 pass, 0 skipped, on build/pack and the model's views (no `MODEL_PACK`), typecheck clean (as of 2026-12-12) | 2026-12-13 | `python3 tools/test.py` |
+| Tests | 920 ran, 6 expected failures (79 modules; 192 s on 7 cores); 3 skip here (render extras under the system python; the frozen lock not committed yet); 36 files frozen (`tests/frozen.lock`, [docs/checks.md §7](docs/checks.md)); web `npm test` 134 pass (as of 2026-12-12, not run by CI) | 2026-12-14 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -56,6 +56,12 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   label. Done that day: idghām ṣaghīr across words (all ruwāt), the page end read joined.
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the
   37:2, 51:1, 100:3 entries; the merges inside the opening letters.
+- **Found by the test audit (2026-12-14; the first is an expected failure, named on every test run):** nine case
+  statements leave a rāwī to `default:` or to a row with no cite (`tests/test_data.py`, 21 problems); the al-Futūḥ row
+  test (`checks.futuh.readings`, decisions.md "al-Futūḥ al-Bāhira is a test") and al-Sūsī's idghām kabīr against
+  al-Budūr's lists (`checks.mudgham`) were deleted with the old engine and not ported; 45 `tied:` rows of
+  `data/relations/equalities.yaml` have no cite; the record (`tools/recorded.py`) is the only net under most uṣūl of
+  the twelve ruwāt KFGQPC does not print, and only its 22 quick rows run in the suite; CI cannot run the web tests.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   Ruways' start at 80:25 (idah 287) has no start condition.
   **In flight:** the iOS shell's first Mac run (Next steps 5).
@@ -74,6 +80,10 @@ Readings (details and pages in the log entry named):
 4. **Older items from 1-6** (docs/history.md, 2026-11-28 entries): يطهرن 2:222, ترجع 2:210, خطوات 2:208, 3:195 قاتلوا /
    قتلوا, نغفر 2:58; ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48 يقبل; the spelling of Nāfiʿ's hamz where the book says only
    "بالهمز"; Yaʿqūb's حصرةً 4:90; the flagged listed statements.
+0. **From the test audit (2026-12-14):** Warsh at 2:31:12 and 24:33:32: two wujūh offered (`place_wujuh.yaml`, wafi
+   93-94); a listed statement gives a third, `ibdal_thaniya_ya` (wafi 94), never offered
+   (`tests/test_api_choices.py`). al-Dūrī at 2:128:10: decisions.md (2026-12-01) says iskān first; the data gives him
+   ikhtilās alone and wafi 202-203 do not name the word (`tests/test_open_findings.py`).
 5. **Farsh of 18-114, what the prints do not settle** (the rest was settled on 2026-12-12: decisions.md, Reading
    rulings, "Five places of 18-114 against the prints"; sheets `build/farsh_questions/`): 55:56 / 55:74 al-Kisāʾī
    (his print: both ruwāt two wujūh, tied; the data one each; wafi 365-366); Shuʿbah's ishmām at 18:2, 18:76 (the
@@ -118,7 +128,8 @@ Rendering (by eye; sheets in `build/`):
    - The per-rāwī export.
    - The farsh file merge (`farsh_books` and `farsh_text`).
    - The pack rebuild hash: the packs' input hash covers every `mushaf_model/*.py`, so any engine edit rebuilds all.
-   - The three expected-failure tests awaiting review (`tests/test_api.py`, `test_engine_gaps.py`, `test_page.py`).
+   - The three expected-failure tests left by the engine switch (`tests/test_api.py`, `test_engine_gaps.py`,
+     `test_page.py`): each passed on the old engine; a ruling or a fix per test.
    - The 20 statements with `unread` values (what their tables stated that no key takes: `docs/data.md`), each read on
      its page: a new rule family, a key, or dropped.
    - The shared base `mushaf_core/` to its own package.

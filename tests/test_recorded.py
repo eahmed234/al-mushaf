@@ -20,6 +20,16 @@ from tools import recorded as R
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# The quick subset and the keys no row records, as literals (pinned 2026-12-14 from tools/recorded.py): shrinking or
+# growing either needs an edit here, with the reason in the commit. A key leaving UNRECORDED means a row now holds it.
+QUICK_LITERAL = [
+    ("bazzi", 44), ("susi", 36), ("bazzi", 54), ("bazzi", 91), ("bazzi", 17), ("susi", 83), ("hisham", 21), ("susi", 67),
+    ("bazzi", 20), ("hisham", 33), ("shuba", 19), ("susi", 48), ("susi", 51), ("susi", 28), ("bazzi", 22), ("bazzi", 29),
+    ("shuba", 27), ("bazzi", 23), ("qalun", 108), ("warsh", 103), ("warsh", 114),
+    ("khalaf_an_hamzah", 105), ("khallad", 108), ("hisham", 14),
+]
+UNRECORDED_LITERAL = {"count", "dabt", "waqf_hamz", "madd_lazim", "madd_lazim_harfi", "taghliz_lam", "tarqiq_ra", "hamzatayn_waqf"}
+
 # A few small rows where the broken inputs below show: bazzi 106 and 44 read the ṣilah of the mīm and the muttaṣil madd,
 # qalun 108 the munfaṣil with two values, warsh 114 has non-default readings and reads neither.
 SMALL = [("bazzi", 106), ("bazzi", 44), ("qalun", 108), ("warsh", 114)]
@@ -57,6 +67,31 @@ class Patches:
     def __exit__(self, *a):
         for p in reversed(self.ps):
             p.stop()
+
+
+def drift(quick, unrecorded) -> list[str]:
+    """How `quick` and the keys of `unrecorded` differ from the literals above (empty when they are the same)."""
+    out = []
+    if list(quick) != QUICK_LITERAL:
+        out.append(f"QUICK dropped {[r for r in QUICK_LITERAL if r not in quick]}, added {[r for r in quick if r not in QUICK_LITERAL]}"
+                   if set(quick) != set(QUICK_LITERAL) else "QUICK is in another order")
+    if set(unrecorded) != UNRECORDED_LITERAL:
+        out.append(f"UNRECORDED dropped {sorted(UNRECORDED_LITERAL - set(unrecorded))}, added {sorted(set(unrecorded) - UNRECORDED_LITERAL)}")
+    return out
+
+
+class Lists(unittest.TestCase):
+    def test_quick_and_unrecorded_are_the_literals_of_this_file(self):
+        self.assertEqual(drift(R.QUICK, R.UNRECORDED), [])
+
+    def test_planted_changes_are_named(self):
+        """A broken input each: a row dropped, a row added, the rows reordered, a key added, a key dropped."""
+        self.assertEqual(drift(R.QUICK[:-1], R.UNRECORDED), ["QUICK dropped [('hisham', 14)], added []"])
+        self.assertEqual(drift([*R.QUICK, ("qalun", 1)], R.UNRECORDED), ["QUICK dropped [], added [('qalun', 1)]"])
+        self.assertEqual(drift(R.QUICK[1:] + R.QUICK[:1], R.UNRECORDED), ["QUICK is in another order"])
+        self.assertEqual(drift(R.QUICK, {**R.UNRECORDED, "imala": "x"}), ["UNRECORDED dropped [], added ['imala']"])
+        self.assertEqual(drift(R.QUICK, {k: v for k, v in R.UNRECORDED.items() if k != "count"}),
+                         ["UNRECORDED dropped ['count'], added []"])
 
 
 @needs.sources

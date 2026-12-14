@@ -32,8 +32,10 @@ NO_SITE = [
     ("10:15:11", "the madd after hamzat al-waṣl at a start (wafi 77): read joined, no madd after a hamzah"),
     ("18:56:18", "the alif of a tanwīn after a hamzah at the stop (wafi 77)"),
     ("12:16:1", "a wāw ending its word before a hamzah: the munfaṣil's, as for the alif"),
-    ("14:40:9", "the yāʾ zāʾidah a rule writes: not stated on wafi 75-77, left (a question)"),
 ]
+# NOT SETTLED BY A PAGE (not asserted): 14:40:9, the yāʾ zāʾidah a rule writes after a hamzah (دُعَآءِ). wafi 75-77 do not say
+# whether it is a badal site; the model reads none there today. A question for the maintainer, not a test.
+NOT_SETTLED = ["14:40:9"]
 LISTED_QASR = "2:40:2"   # إسرائيل (wafi 76): the site, with Warsh's qaṣr alone (a listed statement of data/statements/badal.yaml)
 
 

@@ -205,14 +205,20 @@ class PageView(unittest.TestCase):
 
     def test_choice_is_recorded(self):
         ch = self.m.choices("warsh", "2:17-20")
+        v = None
+        refused = []
         for cat, wajh in ((c, w) for c, ws in ch.items() if not c.startswith("farsh:") for w in list(ws)[1:]):
             try:
                 v = P.view(self.m, "warsh", self.lines, choice={cat: wajh})
                 break
             except ValueError:  # a combination taḥrīr forbids
-                continue
+                refused.append((cat, wajh))
+        self.assertIsNotNone(v, f"every non-default wajh was refused: {refused}")   # (a view was made and recorded its choice)
         self.assertEqual(v["choice"], {cat: wajh})
         self.assertEqual(self.v["warsh"]["choice"], {})
+        # a choice the view is not given is not recorded, and one it refuses raises
+        with self.assertRaises(ValueError):
+            P.view(self.m, "warsh", self.lines, choice={cat: "no_such_wajh"})
 
 
 @sources
@@ -486,10 +492,6 @@ class Numbering(unittest.TestCase):
                 self.assertEqual(slot in N.kfgqpc_ends(r)["ends"], end)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class FarshMark(unittest.TestCase):
     """Schema 5: a farsh place is marked only where the reading differs from Ḥafṣ's (ruled 2026-12-04: Yaʿqūb's وَهُوَ
     2:29:16, Ḥafṣ's text, had the farsh bar), and `diff` holds the letters that differ."""
@@ -526,23 +528,30 @@ class FarshMark(unittest.TestCase):
                            "marks": [{"rule": 7, "cp": [[0, 6]]}]}, khulf=False, differs=set())
         self.assertEqual(it["diff"], [[0, 2], [4, 6]])
 
+    # The marked words of each sample page, by the reason each is marked (`farsh_mark`'s four: letters that differ, no written
+    # text, an added word, a farsh choice at the slot): pinned 2026-12-14 from the page views. A page whose count moves is a
+    # change to read, not a floor passed.
+    MARKED = {("ruways", 5): {("diff",): 1}, ("rawh", 5): {("diff",): 1}, ("warsh", 3): {("diff",): 2},
+              ("ibn_wardan", 235): {("diff",): 3}, ("khallad", 1): {("diff",): 1, ("khulf",): 1}, ("hafs", 5): {}}
+
     def test_real_pages(self):
-        for r, page in (("ruways", 5), ("rawh", 5), ("warsh", 3), ("ibn_wardan", 235), ("khallad", 1), ("hafs", 5)):
+        from collections import Counter
+        for (r, page), want in self.MARKED.items():
             v = P.page_view(self.m, r, page)
             texts = {w.slot: w for w in page_read(self.m, r, P.page_lines(page))}
+            got = Counter()
             for it in word_items(v):
                 with self.subTest(rawi=r, slot=it["slot"]):
                     if not it.get("farsh"):
                         self.assertNotIn("diff", it)
                         continue
-                    # marked: letters differ, or no text, an added word, or a farsh choice at the slot
                     khulf = len(self.m.farsh_texts(r, it["slot"])) > 1
-                    self.assertTrue(it.get("diff") or it["text"] is None or it.get("added") or khulf, it)
+                    got[tuple(k for k, ok in (("diff", bool(it.get("diff"))), ("no_text", it["text"] is None),
+                                              ("added", bool(it.get("added"))), ("khulf", khulf)) if ok)] += 1
                     for a, b in it.get("diff", []):
                         self.assertTrue(0 <= a < b <= len(it["text"]))
                     self.assertTrue(P.is_farsh(texts[it["slot"]]))
-            if r == "hafs":
-                self.assertFalse([it for it in word_items(v) if it.get("farsh")])
+            self.assertEqual(dict(got), want, (r, page))
         words_ = {it["slot"]: it for it in word_items(P.page_view(self.m, "ruways", 5))}
         self.assertNotIn("farsh", words_["2:29:16"])          # وَهُوَ, Ḥafṣ's text
         self.assertEqual(words_["2:28:13"]["diff"], [[0, 2], [4, 6]])
@@ -783,3 +792,7 @@ class RawiVerse(unittest.TestCase):
         # al-Sūsī: 2:219:17 ends a verse of his, so 2:219:26 is in his next one (which runs over page 34)
         self.assertEqual(N.verses("susi")["2:219:26"], N.verses("susi")["2:219:17"] + 1)
         self.assertEqual(len(N.verses("warsh")), len(words()))
+
+
+if __name__ == "__main__":
+    unittest.main()

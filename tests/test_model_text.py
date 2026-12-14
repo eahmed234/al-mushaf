@@ -37,7 +37,8 @@ class Copies(unittest.TestCase):
         from mushaf_model import sources, text as T
         self.assertEqual((T.TATWEEL, T._RANK), (OT.TATWEEL, OT._RANK))
         self.assertEqual(sources.RUWAT, ruwat.RUWAT)
-        self.assertNotEqual(sources.RUWAT[::-1], ruwat.RUWAT)
+        self.assertEqual(len(sources.RUWAT), 20)
+        # (no twin: a reversed copy differing from the original would test list reversal, not a copy)
 
     @spine
     def test_text_helpers(self):
@@ -60,8 +61,11 @@ class Copies(unittest.TestCase):
         self.assertEqual(len(sources.words()), 77430)
         self.assertEqual(sources.passage(), OS.passage())
         item = {"clusters": [{"cps": "U+0628 U+064E"}]}
-        with mock.patch.object(sources, "normalize", lambda w: w[::-1]):   # (a broken normalisation)
-            self.assertNotEqual(sources.normalize(sources._text(item)), OS.normalize(OS._text(item)))
+        self.assertEqual(sources._text(item), OS._text(item))
+        # A broken input: the loader reads the spine again (past its cache) with a broken normalisation; its words differ.
+        with mock.patch.object(sources, "normalize", lambda w: w[::-1]):
+            self.assertNotEqual(sources.words.__wrapped__(), OS.words())
+        self.assertEqual(sources.words.__wrapped__(), OS.words())   # (and the loader itself, uncached, is the original)
 
     @spine
     def test_group_key(self):

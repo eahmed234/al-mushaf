@@ -31,9 +31,14 @@ class InTheReading(unittest.TestCase):
         self.assertIn("maḍmūmah", r.case)
 
     def test_abu_amr_faala_taqlil(self):
-        # wafi 150: al-Dūrī ʿan Abī ʿAmr's taqlīl on the faʿlā words (مُوسَى at a stop: the āyah's end 2:92)
-        w = self.word("duri_abuamr", "2:51", "2:51:3")
-        self.assertIn("imala_alif_tanith", {r.cat for r in w.rules})
+        # wafi 150: al-Dūrī ʿan Abī ʿAmr's taqlīl on the faʿlā words (مُوسَىٰ 2:51:3, 2:92:3), as KFGQPC's al-Dūrī prints it
+        # (his print reads the munfaṣil's tawassuṭ)
+        from .shared import kfgqpc_word, same_as_kfgqpc
+        for ref, slot in (("2:51", "2:51:3"), ("2:92", "2:92:3")):
+            w = self.word("duri_abuamr", ref, slot)
+            self.assertEqual([r.chosen for r in w.rules if r.cat == "imala_alif_tanith"], ["taqlil"], slot)
+            t = next(x.text for x in self.m.read("duri_abuamr", ref, choice={"munfasil": "tawassut"}) if x.slot == slot)
+            self.assertTrue(same_as_kfgqpc(t, "duri_abuamr", slot), (slot, t, kfgqpc_word("duri_abuamr", slot)))
 
     def test_a_case_tied_to_its_category(self):
         # one wajh per span: Warsh's taqlīl on ذوات الياء and on the faʿlā words is one choice

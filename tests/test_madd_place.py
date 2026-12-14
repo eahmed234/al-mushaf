@@ -50,6 +50,11 @@ class MaddPlace(unittest.TestCase):
     def setUpClass(cls):
         cls.res = spine_places()
 
+    def test_the_passages_counts(self):
+        """The six passages hold exactly these sites (pinned 2026-12-14; the old test read the whole spine through the old
+        detector in seconds, the model's whole-spine read of Ḥafṣ takes about two minutes, so the passages are pinned instead)."""
+        self.assertEqual(dict(self.res), {("madd_lazim_haraka", "agree"): 2, ("munfasil", "agree"): 63, ("muttasil", "agree"): 43})
+
     def test_every_hafs_place_lands_on_its_maddah(self):
         for cat in ("muttasil", "munfasil", "madd_lazim_haraka"):
             self.assertGreater(self.res[(cat, "agree")], 0, cat)
@@ -66,7 +71,7 @@ class MaddPlace(unittest.TestCase):
             return (rs[k + 1] if k + 1 < len(rs) else None), why
         bad = spine_places(("muttasil",), late)
         n = self.res[("muttasil", "agree")]
-        self.assertGreater(bad[("muttasil", "disagree")] + bad[("muttasil", "unplaced")], 0.9 * n)
+        self.assertEqual(bad[("muttasil", "disagree")] + bad[("muttasil", "unplaced")], n)   # every one caught
 
     def test_broken_rule_at_the_hamzah_is_caught(self):
         """The sign on the hamzah after the madd letter (the muttaṣil's hamzah, not its madd)."""
@@ -79,7 +84,8 @@ class MaddPlace(unittest.TestCase):
             return None, "none"
         bad = spine_places(("muttasil",), at_hamzah)
         # (only where the hamzah itself carries the maddah, آ, does it agree: a handful)
-        self.assertLess(bad[("muttasil", "agree")] * 10, sum(bad.values()))
+        self.assertEqual(bad[("muttasil", "agree")], 0)   # (no آ in the passages' muttaṣil)
+        self.assertEqual(sum(bad.values()), self.res[("muttasil", "agree")])
 
     def test_lengths_only_from_the_decision(self):
         self.assertEqual(M.ALIFS, {"qasr": 1, "tawassut": 2, "tul": 3, "ishba": 3})

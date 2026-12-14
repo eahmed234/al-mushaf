@@ -46,7 +46,10 @@ class RukuMarks(unittest.TestCase):
         self.assertEqual(vs[0]["ruku"], vs[2]["ruku"])
         self.assertEqual(sorted(vs[0]["ruku"]["marks"]), ["2:39:10", "2:46:8"])
         self.assertIn("2:39:10", R.by_word())
-        self.assertEqual(set(RUWAT) >= {"hafs", "warsh", "khallad"}, True)
+        self.assertEqual([v["rawi"] for v in vs], ["hafs", "warsh", "khallad"])   # (three different readers' views)
+        self.assertEqual({v["page"] for v in vs}, {7})
+        self.assertEqual(len(RUWAT), 20)
+        self.assertEqual(sorted(set(RUWAT) & {"hafs", "warsh", "khallad"}), ["hafs", "khallad", "warsh"])
 
 
 if __name__ == "__main__":

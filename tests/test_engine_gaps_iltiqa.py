@@ -1,8 +1,9 @@
 """The engine's uṣūl gaps against KFGQPC (split from test_engine_gaps, build/fast_tests.md): iltiqāʾ al-sākinayn: the first sākin's ḍamm before a hamzat waṣl (al-Baqarah and al-Nisāʾ).
-Each test runs the KFGQPC check over whole sūrahs."""
+Each test runs the KFGQPC check over whole sūrahs (the default reading must be KFGQPC's word: engine_gaps_kfgqpc), and a
+planted twin: the wrong vowel planted at the place, the default reading no longer KFGQPC's."""
 import unittest
 
-from .engine_gaps_kfgqpc import KFGQPCCase
+from .engine_gaps_kfgqpc import KFGQPCCase, plant
 from .needs import sources
 
 
@@ -13,10 +14,16 @@ class AgainstKFGQPC(KFGQPCCase):
     def test_iltiqa_sakinayn_damm_before_hamzat_wasl(self):
         """2:173:13 فَمَنِ ٱضۡطُرَّ: Nāfiʿ and Ibn Kathīr give the first sākin ḍamm (wafi 214); 4:66:8 أَوِ: Abū ʿAmr too (wafi 216)."""
         for r in ("warsh", "qalun", "bazzi", "qunbul"):
-            self.assertNotIn("2:173:13", self.diffs(r))
-        self.assertNotIn("4:66:8", self.diffs("duri_abuamr", 4))
-        self.assertNotIn("4:66:8", self.diffs("susi", 4))
-        self.assertNotIn("2:173:13", self.diffs("hafs"))
+            self.assertAgrees(r, "2:173:13")
+        self.assertAgrees("duri_abuamr", "4:66:8")
+        self.assertAgrees("susi", "4:66:8")
+        self.assertAgrees("hafs", "2:173:13")
+
+    def test_planted_twins(self):
+        self.assertCaught("warsh", "2:173:13", plant("warsh", "2:173:13", "iltiqa_sakinayn", ["kasr"]))  # Warsh given kasr
+        self.assertCaught("qalun", "2:173:13", plant("qalun", "2:173:13", "iltiqa_sakinayn", ["kasr"]))  # the rule's ḍamm out
+        self.assertCaught("susi", "4:66:8", plant("susi", "4:66:8", "iltiqa_sakinayn_aw", ["kasr"]))
+        self.assertCaught("hafs", "2:173:13", plant("hafs", "2:173:13", "iltiqa_sakinayn", ["damm"]))
 
 
 class BeforeAFarshWasl(unittest.TestCase):

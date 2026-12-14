@@ -18,13 +18,23 @@ python3 tools/test.py -k engine_gaps      # only modules whose name contains it 
 python3 tools/test.py --changed           # only the modules the changed files reach (between edits)
 python3 tools/test.py --changed --dry     # what --changed would run, and why; runs nothing
 python3 tools/test.py --isolated          # each module in a fresh interpreter instead of forked from the runner
+python3 tools/test.py --strict            # CI: also fail on any skipped test that tests/ci_skips.txt does not list
 python3 -m unittest                       # the same tests in one process (slower)
 python3 -m unittest tests.test_data tests.test_api   # one or two modules alone
 ```
 
 `tools/test.py` reads the Ḥafṣ spine once and forks each module's process from there. It prints one line per module
-(tests, wall seconds, CPU seconds, OK/FAILED), the output of any failed module, and a total; exit status 1 if anything
-failed.
+(tests that ran, then `(S skipped, X expected failures)` when either is not zero, wall seconds, CPU seconds, OK/FAILED),
+the output of any failed module, and a total: `total: N tests ran, S skipped, X expected failures in …`. After the total
+come the skipped tests grouped by reason (the reason, its count, then the tests by class) and the expected failures by
+name. Exit status 1 if anything failed, and also when:
+
+- a module ran nothing: it selects no test, or every test skipped (`NOTHING RAN`);
+- an `@expectedFailure` test passes (`UNEXPECTED SUCCESS`: take the decorator off, the bug is fixed);
+- a `-k` or a module name matches no module (`--changed` that selects none exits 0 with "0 modules");
+- with `--strict`, a test skipped that `tests/ci_skips.txt` does not list (`UNLISTED SKIP`).
+
+So "N tests, all OK" cannot hide a test that did not run: a skip is counted and named, and a module that ran nothing fails.
 
 A slow module does not hold the pool. Every run writes the seconds each test took to `build/test_times.json`
 (gitignored); a module that took 25 s or more last time is split, by test, into jobs that run in parallel in forked
@@ -49,9 +59,25 @@ Anything under `data/`, `sources/` or `tools/`, a test helper, or a Python file 
 | `needs.sources` | `sources/spine/hafs.jsonl` and `sources/kfgqpc/` | `python3 -I tools/fetch_sources.py`, `python3 tools/build_spine.py` | most engine, KFGQPC, farsh and render tests skip |
 | `needs.books` | `books/budur.txt` | `python3 -I tools/fetch_books.py` | tests that read book pages skip (coverage, placement, al-Budūr lookups …) |
 | `needs.futuh` | the spine and al-Futūḥ's rows `../mushaf/out/vol1.jsonl` … `vol6.jsonl` | the sibling repo `../mushaf`, `./rebuild.sh` there | al-Futūḥ tests skip (`test_futuh*`, footnote pilot, waqf) |
+| `needs.rows` | `pipeline/out/farsh/wafi` | the private extractions repo at `pipeline/out` | the farsh rebuild and edit tests skip |
 
-`tests/test_page.py`'s glyph tests also skip without the render extras (uharfbuzz, pymupdf; §5). A run with skips is not a
-full run: say so when you report it.
+A few tests carry their own guard for one input: `pipeline/work/farsh_text` with `pipeline/out`, the ruku scan and its
+page readings (`pipeline/out/ruku13`), `build/pack`, the render extras (uharfbuzz, pymupdf; §5), the DigitalKhatt and
+KFGQPC sources for `test_lines`.
+
+On a machine with every input, a full run reports 0 skipped. A run with skips is not a full run: say so when you report it.
+
+**On GitHub's runner** (`.github/workflows/ci.yml`: `python tools/test.py -j 4 --strict`) `sources/` is fetched and the
+spine built, and nothing private is there, so the tests that need `books/`, `../mushaf`, `pipeline/out`, `pipeline/work`
+or `build/` skip. `tests/ci_skips.txt` lists exactly those tests, one `module.Class.test` per line, grouped under a
+comment naming the missing input. With `--strict`:
+
+- a skipped test that is not listed fails the run (a new skip must be a decision: add the line, with its input);
+- a listed test that did not skip is only a note (right on a machine with the inputs);
+- a module in which no test ran fails unless every one of its skips is listed.
+
+`tests/test_runner.py` plants each of these in throwaway modules and asserts the runner catches it, and checks that
+every id in `tests/ci_skips.txt` names a test that exists.
 
 ### The planted-error twin
 
@@ -69,7 +95,7 @@ cd web && npm test          # node --test test/ (the client: layout, justificati
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). CI runs them on Node 24 (`.github/workflows/ci.yml`).
+The web tests read the page views and packs under `build/`: build them first (§5). CI does not run them (it has no `build/`): its web job only typechecks, on Node 24 (`.github/workflows/ci.yml`). Run `npm test` here before a `web/` change is committed.
 
 ## 2. The checks
 
@@ -301,3 +327,46 @@ construction (the span cut after the word; the engine is unchanged); its test pr
 facade gives the same forms. A dump kept before a change, compared with one after, is the way to see stop forms move
 in the middle of an āyah: `tools/recorded.py` records only each āyah's last word at a stop.
 About 11 s a page on one core.
+
+## 7. Frozen tests
+
+A frozen file is one whose content may not change without the maintainer: the tests that hold a rule fixed, and the
+freeze's own files. The point is an agent that edits a test so its own change passes: a failing frozen test means the
+change is wrong, not the test. `tests/frozen.lock` lists the files (JSON, sorted: path to the sha256 of its bytes);
+`tests/frozen.log` is the tracked record of every thaw (date, paths, reason). Frozen from the start: `tools/frozen.py`,
+`tools/frozen_hook.py`, `tests/test_frozen.py` and `.claude/settings.json`.
+
+```bash
+python3 tools/frozen.py check                    # every listed file exists with its hash (exit 1 names each that does not)
+python3 tools/frozen.py check --history          # also: the lock against HEAD and HEAD^ and the log (below)
+python3 tools/frozen.py freeze tests/test_x.py   # add protection: any time, by anyone, no terminal needed
+python3 tools/frozen.py list                     # the frozen paths
+python3 tools/frozen.py thaw tests/test_x.py --reason "why"            # maintainer, in a terminal: re-hash after a change
+python3 tools/frozen.py thaw tests/test_x.py --remove --reason "why"   # maintainer: drop the entry
+```
+
+`freeze` adds files not yet listed and never changes an entry (an already-listed file that has changed is refused).
+`thaw` refuses unless stdin and stdout are both a terminal, shows `git diff --stat HEAD` of each file, asks for the word
+`thaw` and today's date, then writes the new hash and one line to `tests/frozen.log`. No flag or environment variable
+skips the terminal check, on purpose: an agent that needs a frozen file changed asks the maintainer to run it.
+
+What stands in the way, from the soft end to the hard one:
+
+- `tools/frozen_hook.py` is a Claude Code `PreToolUse` hook (`.claude/settings.json`, with matching `permissions.deny`
+  rules). It refuses Edit, Write and NotebookEdit of a frozen path, the lock, the log, the two tools and the settings
+  file, and a shell command that mentions `frozen` with `thaw` or that names such a file with a writing form (a
+  redirect into it, `tee`, `sed -i`, `mv`, `rm`, `cp`, `git checkout`/`restore`/`apply`, `truncate`, `perl -pi`,
+  python run with `-c` or a heredoc). Reading and running tests pass. It is a speed bump: it is blunt, it gives false
+  refusals, and it only sees what the agent's own tools do.
+- `python3 tools/frozen.py check` fails on a changed or missing file, and on a malformed lock or one that names a path
+  outside the repo. `tests/test_frozen.py` runs it, so the full test run and CI do.
+- A lock rewritten to match a tampered file has the right hashes, so `check` cannot see it. `tests/test_frozen.py` also
+  compares the lock with the one in `HEAD` and in `HEAD^` (a pull request's merge commit has the base as `HEAD^`): an
+  entry whose hash changed or that is gone must have a line in `tests/frozen.log` gained since, naming its path, and no
+  older log line may disappear. When git or a committed lock is missing the test skips and says why in the reason.
+
+What it cannot stop: someone with a shell can still edit the lock, the log and the files together, delete the hook, or
+set `disableAllHooks` in a local settings file; a script that builds its path at run time passes the hook; a thaw can be
+driven through a pseudo-terminal by a program that knows the word. None of that is silent: it shows in git as a change to
+`tests/frozen.lock` or `.claude/settings.json`, and the lock-against-history test fails unless the log names the path.
+Read a diff that touches either as a request for the maintainer's attention.

@@ -66,6 +66,24 @@ class PlaceWujuh(unittest.TestCase):
             else:  # (Warsh's البغاء إن, هؤلاء إن: their own key comes from the listed entry, as before the thaw)
                 self.assertEqual(set((ch.get(key) or ch[p["category"]])), set(p["wujuh"]), p)
 
+    # The place entries' wujūh as their pages state them (sets: the pages list them, they do not all rank them):
+    # idah 63-64: Ruways' khulf at لَذَهَبَ بِسَمۡعِهِمۡ, both idghām and iẓhār; wafi 151: Ibn Dhakwān's imālah of زاد at its
+    # first place (فزادهم الله مرضا), a khulf at the rest; wafi 94: Warsh at هؤلاء إن 2:31 and البغاء إن 24:33, tas-hīl of the
+    # second, its ibdāl as a madd letter, and (some ahl al-adāʾ) its ibdāl as a yāʾ maksūrah.
+    PAGES = {("ruways", "idgham_kabir", "2:20:17"): {"izhar", "idgham"},
+             ("ibn_dhakwan", "imala_zad", "2:10:4"): {"imala"},
+             ("warsh", "hamzatayn_kal_kasr", "2:31:12"): {"tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ya"},
+             ("warsh", "hamzatayn_kal_kasr", "24:33:32"): {"tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ya"}}
+
+    @unittest.expectedFailure   # open finding (2026-12-14): warsh at 2:31:12 and 24:33:32 is offered two wujūh; wafi 94 states a third (ibdal_thaniya_ya, in hamzatayn_kalimatayn_muttafiq.yaml, never offered). STATUS.md, Needs a ruling
+    def test_every_place_entry_as_its_page(self):
+        """The place entries are these four, and each place offers the wujūh its page states (not the yaml's own list)."""
+        self.assertEqual({(p["rawi"], p["category"], p["word"]) for p in self.m.places}, set(self.PAGES))
+        for (rawi, cat, slot), want in self.PAGES.items():
+            su, ay, _ = slot.split(":")
+            ch = self.m.choices(rawi, f"{su}:{ay}", stop=False)
+            self.assertEqual(set(ch.get(f"{cat}@{slot}") or ch[cat]), want, (rawi, cat, slot))
+
     def test_switches_follow(self):
         sw = self.m.switches("ruways", "2:17-2:30")
         c = {"idgham_kabir@2:20:17": "idgham"}

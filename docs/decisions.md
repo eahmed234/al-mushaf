@@ -117,6 +117,11 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   on a changed frozen word, an undocumented open uṣūl-only or "no farsh place" row, an open `checks.api` row of the
   batch, or a guard-3 finding. An uṣūl problem met in a batch is documented in `data/usul_problems.yaml`, not
   fixed there.
+- **Non-negotiable tests are frozen** (2026-12-14, after an audit of the tests): the files in `tests/frozen.lock` (the
+  reading rulings' test, the page-cited uṣūl tests, the KFGQPC and spine checks, the registers' ceilings, the runner's
+  and the record's guards) change only through `tools/frozen.py` in the maintainer's terminal, logged in
+  `tests/frozen.log`; a test that states a finding not yet fixed is an expected failure outside the frozen files
+  ([checks.md §7](checks.md)).
 - **Thaws** (ended 2026-12-11 with the freeze): `--thaw "reason"` was the only way past the freeze, for reviewed fixes with the maintainers' approval. A table fix was
   an edit of `data/usul/*.yaml` citing its page (then `pipeline.anchor --write` if listed words changed); it is proven
   with `tools/thaw_diff.py` (`other: 0`) and a test that fails on the base, sets the problem's status to fixed, and is

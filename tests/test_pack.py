@@ -37,13 +37,17 @@ class Packs(unittest.TestCase):
         self.assertEqual(got["choice"], v["choice"])
 
     def test_default_is_the_page_view(self):
+        ran = 0
         for (r, p), (pack, _) in self.built.items():
             with self.subTest(r=r, p=p):
                 v = P.page_view(self.m, r, p)
                 self.assertEqual(K.resolve(pack, {}), v)
                 self.assertEqual(K.resolve(pack, None), v)
+                ran += 1
+        self.assertEqual(ran, len(SAMPLE))
 
     def test_every_single_switch(self):
+        n = {}
         for (r, p), (pack, _) in self.built.items():
             for name, wujuh, _kind in pack["keys"]:
                 if len(wujuh) < 2 or name in pack["tied"]:
@@ -52,6 +56,19 @@ class Packs(unittest.TestCase):
                     with self.subTest(r=r, p=p, key=name, wajh=w):
                         c = K.check(self.m, pack, {name: w})
                         self.assertTrue(c["ok"], c)
+                        n[r, p] = n.get((r, p), 0) + 1
+        # the pages the sample holds for a switch each have one at least (the others, whose keys offer a wajh each, have none)
+        for page in (("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 261), ("qalun", 213)):
+            self.assertGreater(n.get(page, 0), 0, page)
+
+    def test_a_broken_pack_fails_the_single_switch_check(self):
+        """A broken input: a pack whose page view is changed (a word's text) is not what the engine reads under a switch."""
+        import copy
+        pack = copy.deepcopy(self.built[("warsh", 3)][0])
+        name, wujuh, _ = next(k for k in pack["keys"] if len(k[1]) > 1 and k[0] not in pack["tied"])
+        self.assertTrue(K.check(self.m, pack, {name: wujuh[1]})["ok"])
+        pack["var"] = {}   # the switch's words are no longer in the pack: the client would show the default
+        self.assertFalse(K.check(self.m, pack, {name: wujuh[1]})["ok"])
 
     def test_random_choices(self):
         rng = random.Random(5)
@@ -63,6 +80,7 @@ class Packs(unittest.TestCase):
                 c = K.check(self.m, pack, ch)
                 self.assertTrue(c["ok"], (r, p, ch, c))
                 n += not c.get("engine")
+            self.assertEqual(n, 8, (r, p, tries))   # eight choices the engine reads were checked on every page
 
     def test_a_switch_that_needs_another(self):
         pack, _ = self.built[("qalun", 213)]
@@ -72,7 +90,7 @@ class Packs(unittest.TestCase):
         for r, p in (("khallad", 261),):
             pack, _ = self.built[(r, p)]
             labels = next(w for k, w, kind in pack["keys"] if kind == "w")
-            self.assertGreater(len(labels), 1)
+            self.assertEqual(labels, ["tahqiq", "naql"])
             for w in labels:
                 self.same(pack, {"waqf": w})
             # a label the stop word doesn't have: the engine refuses it (API thaw 2026-12-03); the client reads the first form
@@ -242,7 +260,8 @@ class Scope(unittest.TestCase):
 
     def test_scope_is_every_page_of_the_built_surahs(self):
         last = K.last_surah()
-        self.assertGreaterEqual(last, 17)   # farsh of 1-17 built (data/farsh_books)
+        self.assertEqual(last, 114)   # farsh of 1-114 built (data/farsh_books)
+        self.assertEqual(K.pages_in_scope(), list(range(1, 605)))
         self.covers(K.pages_in_scope(), last)
 
     def test_a_scope_one_surah_short_is_caught(self):
@@ -306,7 +325,7 @@ class ProvePages(unittest.TestCase):
                 (out / "facts" / "hafs" / f"{b}.json").write_text(json.dumps(
                     {str(p): {"largest": 3 if p == 12 else 1} for p in range(a, a + 8)}))
             with mock.patch.object(K, "OUT", out):
-                self.assertGreater(len(K.pages_in_scope()), 16)
+                self.assertEqual(len(K.pages_in_scope()), 604)
                 got = K.prove_pages(["hafs", "warsh"])
             self.assertEqual(got["hafs"], list(range(1, 17)))   # 42 spread over 16 built pages: all of them
             self.assertEqual(got["warsh"], [])                    # nothing built for him: nothing to prove

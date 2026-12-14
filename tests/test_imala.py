@@ -88,8 +88,13 @@ class FawatihLetters(unittest.TestCase):
 
     def test_the_other_openings(self):
         self.assertEqual(word("shuba", "20:1:1").text.count(DOT), 2)                  # طه
+        # (the dot cannot tell taqlīl from imālah: wafi 284 states the imālah of the ṭāʾ of طه and طسم for Shuʿbah, Ḥamzah and
+        # al-Kisāʾī; wafi 285 the hāʾ of طه for Shuʿbah among others)
+        self.assertEqual(rule(word("shuba", "20:1:1"), "imala_fawatih_ta").chosen, "imala")
+        self.assertEqual(rule(word("shuba", "20:1:1"), "imala_fawatih_ha_taha").chosen, "imala")
         self.assertEqual(rule(word("duri_abuamr", "20:1:1"), "imala_fawatih_ta").chosen, "fath")
         self.assertIn(DOT, word("khalaf_an_hamzah", "26:1:1").text)                     # طسم
+        self.assertEqual(rule(word("khalaf_an_hamzah", "26:1:1"), "imala_fawatih_ta").chosen, "imala")
         self.assertEqual(rule(word("rawh", "36:1:1"), "imala_fawatih_ya_yasin").chosen, "imala")  # يس
         self.assertEqual(rule(word("duri_abuamr", "40:1:1"), "imala_fawatih_ha_mim").chosen, "taqlil")  # حم
         for r in ("hafs", "ibn_wardan", "ruways"):
@@ -104,6 +109,8 @@ class KisaiAloneAndYaAlif(unittest.TestCase):
     def test_kisai_alone(self):
         for s in ("18:63:11", "20:73:6", "26:51:7", "29:12:14"):
             self.assertIn(DOT, word("duri_kisai", s).text, s)
+            # wafi 144-145: al-Kisāʾī alone tilts these (خطايا and أنسانيه among his words), and the page calls it imālah
+            self.assertEqual(rule(word("duri_kisai", s), "imala_listed").chosen, "imala", s)
             self.assertNotIn(DOT, word("khalaf_an_hamzah", s).text, s)
 
     def test_ya_alif_words(self):
@@ -122,6 +129,18 @@ class KisaiAloneAndYaAlif(unittest.TestCase):
     def test_ahya_ras_ay(self):
         for r in ("warsh", "duri_abuamr", "susi"):
             self.assertEqual(rule(word(r, "53:44:4"), "imala_listed").chosen, "taqlil", r)
+
+
+class ZakaAlNur(unittest.TestCase):
+    """wafi 142-143: زَكَىٰ at al-Nūr 21 is spelt with a yāʾ but not mumāl (its alif is from a wāw); the doubled زَكَّىٰ is (91:9
+    زَكَّىٰهَا, the only other word of those letters in the spine). For Ḥamzah's and al-Kisāʾī's ruwāt."""
+
+    def test_excluded_only_at_al_nur_21(self):
+        for r in ("khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"):
+            w = word(r, "24:21:22")
+            self.assertNotIn(DOT, w.text, r)
+            self.assertFalse([x for x in w.rules if x.table == "imala" and x.chosen != "fath"], r)
+            self.assertIn(DOT, word(r, "91:9:4").text, r)
 
 
 class WaslSakinAcrossSuraEnd(unittest.TestCase):

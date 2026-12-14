@@ -44,6 +44,22 @@ class MunfasilSilahAndInner(unittest.TestCase):
         self.assertEqual(text("qalun", "2:21:1", {"munfasil": "qasr"}), nfd("يَٰأَيُّهَا"))
         self.assertEqual(text("hafs", "2:21:1"), nfd("يَٰٓأَيُّهَا"))
 
+    def test_vocative_and_tanbih(self):
+        """The yāʾ of the vocative and the hāʾ of tanbīh inside one word (budur 28: a munfaṣil): the qaṣr drops their maddah.
+        The old unit test's words at their real places: يَٰٓـَٔادَمُ is 2:33:2. At هَٰٓؤُلَآءِ 2:31:12 every rāwī with the munfaṣil's
+        qaṣr also changes the hamzah before إِن (two hamzahs across words), so only the old expectation's part before that hamzah
+        is asserted: the munfaṣil's maddah gone, the muttaṣil's kept."""
+        self.assertEqual(text("qalun", "2:33:2", {"munfasil": "qasr"}), nfd("يَٰـَٔادَمُ"))
+        for r in ("qalun", "bazzi"):
+            self.assertTrue(text(r, "2:31:12", {"munfasil": "qasr"} if r == "qalun" else None).startswith(nfd("هَٰؤُلَآ")), r)
+
+    def test_planted_twins_untouched(self):
+        """A dagger alif with a maddah inside a word that is not a vocative or tanbīh (ٱلۡمَلَٰٓئِكَةِ 2:31:8: a muttaṣil) keeps it
+        under the qaṣr; so do the words around (فَقَالَ 2:31:9)."""
+        self.assertEqual(text("qalun", "2:31:8", {"munfasil": "qasr"}), nfd("ٱلۡمَلَٰٓئِكَةِ"))
+        self.assertEqual(text("qalun", "2:31:9", {"munfasil": "qasr"}), nfd("فَقَالَ"))
+        self.assertNotIn("munfasil", [r.cat for r in rules("qalun", "2:31:8")])
+
     def test_a_silah_not_before_a_hamzah_has_no_munfasil(self):
         self.assertIn("munfasil", [r.cat for r in rules("qalun", "2:26:37")])    # بِهِۦٓ إِلَّا
         self.assertNotIn("munfasil", [r.cat for r in rules("qalun", "2:26:30")])  # بِهِۦ كَثِيرٗا
@@ -51,6 +67,14 @@ class MunfasilSilahAndInner(unittest.TestCase):
 
 class HamzataynAcrossWords(unittest.TestCase):
     """wafi 92-96: two hamzahs across words (the engine had none)."""
+
+    def test_kinds_and_the_stop(self):
+        """ٱلسُّفَهَآءُ أَلَآ 2:13:12-13 read joined: the third kind (a maḍmūmah, then a maftūḥah). A tanwīn between is not two
+        hamzahs meeting (سَوَآءٌ أَنذَرۡتَ 2:6:4). (The old test's other half, none when stopping on 2:13:12 (wafi 97), cannot be
+        read: the API stops only at the end of a reference, and a reference is whole āyāt.)"""
+        for r in ("hafs", "qalun"):
+            self.assertIn("hamzatayn_kal_d3", [x.cat for x in rules(r, "2:13:12")], r)
+            self.assertFalse([x for x in rules(r, "2:6:4") if x.cat.startswith("hamzatayn_kal")], r)
 
     def test_isqat_and_the_munfasil_madd(self):
         self.assertEqual(text("qalun", "4:43:27", {"munfasil": "qasr"}), nfd("جَا"))
