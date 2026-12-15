@@ -771,8 +771,10 @@
     - '10:59:14'
     - '58:13:1'
 - id: kfgqpc_hamzah_unmarked
-  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn print the second hamzah in full (ئِ) with no sign of the tas-hīl Nāfiʿ has in every second maksūrah hamzah of a word (wafi
-    87-88; Qālūn''s idkhāl, wafi 88, KFGQPC does print). Batch 18-114: أَئِفۡكًا 37:86 (Qālūn''s idkhāl printed)'
+  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn type the eased second hamzah of a word as ئِ, and their fonts draw ئِ after the
+    أَ as a yāʾ with the tas-hīl dot under it (the hamzah of قَآئِمَةٞ is drawn in full), so the sign is in the font, not in the code
+    points the key reads. The Warsh and Qālūn prints mark the dot at all 14 places (Warsh print p609, its key; p619), with
+    Qālūn''s idkhāl where the data has it. Batch 18-114: أَئِفۡكًا 37:86 (Qālūn''s idkhāl printed)'
   cite: wafi 87, wafi 88
   words: 28
   ruwat:

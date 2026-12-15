@@ -177,6 +177,9 @@ LAYOUTS = ("madinah15",)
 #   two do not meet. The oval zero (U+06E0, أَنَا۠) is the font's own and stays.
 FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",
                           "\u06ea": "\u065c", "\u06e4": "\u034f", "\u0652": "\u06df"})
+# An eased hamzah on a yāʾ seat: a bare seat with the dot under it, as KFGQPC (Ibn Kathīr, Abū ʿAmr) and the printed muṣḥafs
+# draw it (the font sets U+06EC on the baseline, over the next letter). web/src/shape.ts `easedYa`, the same rule.
+EASED_YA = re.compile("[\u064a\u0649][\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec")
 FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheets.render.DK
 # the standalone tas-hīl dot letter: checks.sheets.render._DOT_LETTER (tests check they are the same)
 DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
@@ -185,6 +188,11 @@ AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 # and the sajdah sign U+06E9, which stay in `text` (schema 2 does not take them out yet).
 PAUSE_SIGNS = frozenset(_PAUSE) - {"\u06de", "\u06e9"}
 HIZB_SIGN, SAJDAH_SIGN = "\u06de", "\u06e9"
+
+
+def font_text(text: str) -> str:
+    """`text` as given to the font, one code point to one: the eased yāʾ seat, then FONT_MAP."""
+    return EASED_YA.sub(lambda m: "\u0649" + m[0][1:].replace("\u06ec", "\u065c", 1), text).translate(FONT_MAP)
 
 
 def ayah_text(n: int) -> str:
@@ -726,7 +734,7 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
 
         def add(text: str, slot: str):
             if text not in seen:
-                mapped = text.translate(FONT_MAP)
+                mapped = font_text(text)
                 seen[text] = {"text": text, "shaped": mapped, "slots": [], **shape(mapped)}
             seen[text]["slots"].append(slot)
 

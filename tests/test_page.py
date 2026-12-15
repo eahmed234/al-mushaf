@@ -352,6 +352,18 @@ class RealPages(unittest.TestCase):
             P.parse_pages(["600-605"])
 
 
+class FontText(unittest.TestCase):
+    """What the font is given: the eased yāʾ seat bare with a low dot (web/src/shape.ts `easedYa`), one code point to one."""
+
+    def test_eased_ya(self):
+        self.assertEqual(P.font_text("\u0623\u064e\u064a\u06ec\u0646"), "\u0623\u064e\u0649\u065c\u0646")
+        self.assertNotEqual("\u064a\u06ec".translate(P.FONT_MAP), P.font_text("\u064a\u06ec"))   # the map alone misses it
+
+    def test_other_seats_and_a_plain_ya_stay(self):
+        for w in ("\u0627\u06ec", "\u0648\u06ec", "\u0640\u0650\u06ec", "\u064a\u0627\u06ec"):
+            self.assertEqual(P.font_text(w), w)
+
+
 @sources
 @venv
 class Shaping(unittest.TestCase):
@@ -373,7 +385,7 @@ class Shaping(unittest.TestCase):
         texts |= set(v["warsh"]["lines"][6]["text"].split(" "))
         self.assertEqual({w["text"] for w in d["warsh"]["words"]}, texts)
         for w in d["warsh"]["words"]:
-            self.assertEqual(w["shaped"], w["text"].translate(P.FONT_MAP))
+            self.assertEqual(w["shaped"], P.font_text(w["text"]))
             self.assertTrue(all(0 <= g["cl"] < len(w["shaped"]) and g["g"] for g in w["glyphs"]), w["text"])
             self.assertEqual(w["advance"], sum(g["ax"] for g in w["glyphs"]))
         self.assertEqual(d["warsh"]["font"]["sha256"], v["warsh"]["font"]["sha256"])

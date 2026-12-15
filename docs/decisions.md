@@ -89,6 +89,10 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   ink, 80 units each side, dot at 85%, vowel above). The tanwīn's vowel before a hamzat waṣl opening with ḍamm
   (4:49:14) is a feature of the reading (`iltiqa_sakinayn_tanwin`), the text unchanged. Glyph 135 is the tas-hīl
   dot, glyph 383 lām-alif with maddah, #76923c the imālah green.
+- **The eased hamzah on a yāʾ seat is drawn as KFGQPC draws it** (2026-12-15): a bare seat with the dot under it (أئنكم,
+  أئمة), as KFGQPC's Ibn Kathīr and Abū ʿAmr and the printed muṣḥafs (Warsh print p609); one form for every rāwī, though
+  KFGQPC's Warsh and Qālūn keep the yāʾ's two dots beside it. Drawing only (`web/src/shape.ts` `easedYa`); the text
+  stays ي + U+06EC.
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
