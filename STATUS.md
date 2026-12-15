@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 953 ran, 6 expected failures (81 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 36 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 134 pass (as of 2026-12-12, not run by CI) | 2026-12-14 | `python3 tools/test.py` |
+| Tests | 980 ran, 4 expected failures (82 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 134 pass (as of 2026-12-12, not run by CI) | 2026-12-15 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -51,9 +51,11 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   al-Kisāʾī alone) not checked for the same placement fault.
 - **Found in the rewrite, not fixed:** `madd_lazim_haraka` offered at 29:1:1 to readers without naql (wafi 80-81,
   104); the way between two sūrahs as an option (no connection, or waṣl; wafi 45-47; decisions.md, 2026-12-09).
-- **Khalaf against the print (2026-12-12; log entry of that name), left:** no imālah on جاء (22) or الربوا (7); no
-  sakt on شيء with a prefix (~8); stop-on-hamzah faults (~88, ~50 words, 9 places) and ~1,400 stop forms with no
-  label. Done that day: idghām ṣaghīr across words (all ruwāt), the page end read joined.
+- **Khalaf against the print (2026-12-12; log entry of that name), left:** stop-on-hamzah faults (~88, ~50 words, 9
+  places) and ~1,400 stop forms with no label. The imālah and sakt were fixed on 2026-12-15 (log, "Imālah and sakt
+  missing"); seen then, not fixed: 30:39:4's imālah at a stop, a dead Warsh statement (wafi 148), 23:44 for Abū ʿAmr.
+- **Two hamzahs with kasrah across words, as drawn** (2026-12-15; crops `build/khalaf_fix/7_*.png`): the ibdāl is a
+  bare alif where Warsh's print adds a small yāʾ; at 2:31 it also lacks the maddah of its ishbāʿ (wafi 94).
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the
   37:2, 51:1, 100:3 entries; the merges inside the opening letters.
 - **Found by the test audit (2026-12-14; the first is an expected failure, named on every test run):** nine case
@@ -69,21 +71,10 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 ## Needs a ruling
 
 Readings (details and pages in the log entry named):
-1. **Warsh's آلآن** 10:51, 10:91: [qaṣr, tawassuṭ, ṭūl], qaṣr first (now), or qaṣr only (the «بعض» view; wafi 76-77;
-   log "The documented uṣūl problems fixed (2026-12-02)"). The lām is its own key (budur 147); whether the badal's
-   taḥrīr with the ʿāriḍ (budur 21-22) and the līn (dabba 201-202) binds it is not on budur 146-147.
-2. **Farsh where al-Futūḥ and the books differ** (data follows the books): 7:169 تعقلون Yaʿqūb (idah 245 vs v2 p285 fn
-   1); 5:69 الصابئون (wafi 204, budur 95 vs v2 p20 fn 1); 6:161 قيما Yaʿqūb (v2 p171); 3:37:13 زكرياء Yaʿqūb (v1 p298
-   fn 2). Log: its open-questions section.
-3. **Judgement calls:** 7:49 لا خوف Yaʿqūb (idah 194); 8:9 مردفين Qunbul (wafi 278); 9:117 العسرة Abū Jaʿfar (idah 46);
-   idah 266 fn 3 (يحسبن 8:59, not extracted); 7:142 وواعدنا (box v2 pp261-262). Log: its open-questions section.
-4. **Older items from 1-6** (docs/history.md, 2026-11-28 entries): يطهرن 2:222, ترجع 2:210, خطوات 2:208, 3:195 قاتلوا /
-   قتلوا, نغفر 2:58; ٱطۡمَأۡنَنتُمۡ 4:103; Yaʿqūb at 2:48 يقبل; the spelling of Nāfiʿ's hamz where the book says only
-   "بالهمز"; Yaʿqūb's حصرةً 4:90; the flagged listed statements.
-0. **From the test audit (2026-12-14):** Warsh at 2:31:12 and 24:33:32: two wujūh offered (`place_wujuh.yaml`, wafi
-   93-94); a listed statement gives a third, `ibdal_thaniya_ya` (wafi 94), never offered
-   (`tests/test_api_choices.py`). al-Dūrī at 2:128:10: decisions.md (2026-12-01) says iskān first; the data gives him
-   ikhtilās alone and wafi 202-203 do not name the word (`tests/test_open_findings.py`).
+1. **Warsh's آلآن** 10:51, 10:91: the three lengths on the lām stand (budur 146-147); whether the badal's taḥrīr with
+   the ʿāriḍ (budur 21-22) and the līn (dabba 201-202) binds the lām is not on those pages.
+2. **The flagged listed statements** of 1-6: the tool that listed them is gone; not a print matter. The other questions
+   of 1-17 were settled on 2026-12-15 (log, "The older ruling questions against the prints").
 5. **Farsh of 18-114, what the prints do not settle** (the rest was settled on 2026-12-12: decisions.md, Reading
    rulings, "Five places of 18-114 against the prints"; sheets `build/farsh_questions/`): 55:56 / 55:74 al-Kisāʾī
    (his print: both ruwāt two wujūh, tied; the data one each; wafi 365-366); Shuʿbah's ishmām at 18:2, 18:76 (the

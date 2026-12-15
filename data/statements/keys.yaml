@@ -626,7 +626,7 @@ imala_listed:
   table: imala
   case: null
   listed: imala
-  values: [fath, taqlil, imala]
+  values: [fath, taqlil, imala, imala_both]
   order: [2, 10]
   record: {table: '', case: null}
 naql_listed:

@@ -63,26 +63,75 @@ class PlaceWujuh(unittest.TestCase):
             key = f"{p['category']}@{p['word']}"
             if set(p["wujuh"]) != set(p.get("elsewhere") or []):
                 self.assertEqual(list(ch[key]), p["wujuh"], p)
-            else:  # (Warsh's البغاء إن, هؤلاء إن: their own key comes from the listed entry, as before the thaw)
+            else:  # (a rāwī the file's `elsewhere` does not name: Qunbul at 33:32, his other places from the case)
                 self.assertEqual(set((ch.get(key) or ch[p["category"]])), set(p["wujuh"]), p)
 
-    # The place entries' wujūh as their pages state them (sets: the pages list them, they do not all rank them):
-    # idah 63-64: Ruways' khulf at لَذَهَبَ بِسَمۡعِهِمۡ, both idghām and iẓhār; wafi 151: Ibn Dhakwān's imālah of زاد at its
-    # first place (فزادهم الله مرضا), a khulf at the rest; wafi 94: Warsh at هؤلاء إن 2:31 and البغاء إن 24:33, tas-hīl of the
-    # second, its ibdāl as a madd letter, and (some ahl al-adāʾ) its ibdāl as a yāʾ maksūrah.
-    PAGES = {("ruways", "idgham_kabir", "2:20:17"): {"izhar", "idgham"},
-             ("ibn_dhakwan", "imala_zad", "2:10:4"): {"imala"},
-             ("warsh", "hamzatayn_kal_kasr", "2:31:12"): {"tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ya"},
-             ("warsh", "hamzatayn_kal_kasr", "24:33:32"): {"tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ya"}}
+    # The place entries' wujūh as their pages state them, in order (the first the default): idah 63-64: Ruways' khulf at
+    # لَذَهَبَ بِسَمۡعِهِمۡ, both idghām and iẓhār; wafi 151: Ibn Dhakwān's imālah of زاد at its first place (فزادهم الله مرضا), a
+    # khulf at the rest. wafi 93-94 (budur 28, 223, 256-257), two hamzahs of the same vowel across words, tas-hīl of the
+    # second first: Warsh at هؤلاء إن 2:31 its ibdāl as a madd letter (long before the sākin nūn), and (some ahl al-adāʾ)
+    # a yāʾ maksūrah; where the sākin after it is moved in waṣl, ibdāl with madd then with qaṣr (wafi's order at these
+    # places; at جاء آل 15:61, 54:41 it is qaṣr then ishbāʿ, wafi 94): Warsh by naql at البغاء إن 24:33 (and the yāʾ
+    # maksūrah last) and للنبي إن 33:50, Warsh and Qunbul by the kasrah against two sākins at النساء إن 33:32.
+    PAGES = {("ruways", "idgham_kabir", "2:20:17"): ["izhar", "idgham"],
+             ("ibn_dhakwan", "imala_zad", "2:10:4"): ["imala"],
+             ("warsh", "hamzatayn_kal_kasr", "2:31:12"): ["tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ya"],
+             ("warsh", "hamzatayn_kal_kasr", "24:33:32"): ["tashil_thaniya", "ibdal_thaniya_ishba", "ibdal_thaniya",
+                                                          "ibdal_thaniya_ya"],
+             ("warsh", "hamzatayn_kal_kasr", "33:32:6"): ["tashil_thaniya", "ibdal_thaniya_ishba", "ibdal_thaniya"],
+             ("qunbul", "hamzatayn_kal_kasr", "33:32:6"): ["tashil_thaniya", "ibdal_thaniya_ishba", "ibdal_thaniya"],
+             ("warsh", "hamzatayn_kal_kasr", "33:50:33"): ["tashil_thaniya", "ibdal_thaniya_ishba", "ibdal_thaniya"]}
+    # Where these places are not place entries: Qunbul at 2:31 and 24:33 has no naql, so his ibdāl stays long, two wujūh
+    # (wafi 93, 94); he reads النبي without a hamzah, so 33:50 has no key for him.
+    OTHERS = {("qunbul", "hamzatayn_kal_kasr", "2:31:12"): ["tashil_thaniya", "ibdal_thaniya"],
+              ("qunbul", "hamzatayn_kal_kasr", "24:33:32"): ["tashil_thaniya", "ibdal_thaniya"],
+              ("qunbul", "hamzatayn_kal_kasr", "33:50:33"): None}
 
-    @unittest.expectedFailure   # open finding (2026-12-14): warsh at 2:31:12 and 24:33:32 is offered two wujūh; wafi 94 states a third (ibdal_thaniya_ya, in hamzatayn_kalimatayn_muttafiq.yaml, never offered). STATUS.md, Needs a ruling
+    @staticmethod
+    def offered(ch, cat, slot):
+        """The wujūh a span's choices offer at the slot: its own key's, else the category's (None: neither)."""
+        w = ch.get(f"{cat}@{slot}") or ch.get(cat)
+        return list(w) if w is not None else None
+
     def test_every_place_entry_as_its_page(self):
-        """The place entries are these four, and each place offers the wujūh its page states (not the yaml's own list)."""
+        """The place entries are these, and each place offers the wujūh its page states, in its order."""
         self.assertEqual({(p["rawi"], p["category"], p["word"]) for p in self.m.places}, set(self.PAGES))
-        for (rawi, cat, slot), want in self.PAGES.items():
+        for (rawi, cat, slot), want in {**self.PAGES, **self.OTHERS}.items():
             su, ay, _ = slot.split(":")
             ch = self.m.choices(rawi, f"{su}:{ay}", stop=False)
-            self.assertEqual(set(ch.get(f"{cat}@{slot}") or ch[cat]), want, (rawi, cat, slot))
+            self.assertEqual(self.offered(ch, cat, slot), want, (rawi, cat, slot))
+
+    def test_every_place_entry_order_breaks(self):
+        """The check above catches a wrong order and a dropped wajh: 15:61's order (qaṣr first) and the old two wujūh."""
+        ch = {"hamzatayn_kal_kasr@24:33:32": ["tashil_thaniya", "ibdal_thaniya", "ibdal_thaniya_ishba", "ibdal_thaniya_ya"]}
+        self.assertNotEqual(self.offered(ch, "hamzatayn_kal_kasr", "24:33:32"),
+                            self.PAGES["warsh", "hamzatayn_kal_kasr", "24:33:32"])
+        ch = {"hamzatayn_kal_kasr@2:31:12": ["tashil_thaniya", "ibdal_thaniya"]}
+        self.assertNotEqual(self.offered(ch, "hamzatayn_kal_kasr", "2:31:12"),
+                            self.PAGES["warsh", "hamzatayn_kal_kasr", "2:31:12"])
+
+    def test_the_wujuh_as_written(self):
+        """Each wajh at the new places reads as the print draws its length (build/khalaf_fix/7_*.png): the ibdāl with
+        madd a maddah on the alif, with qaṣr none; the yāʾ maksūrah a yāʾ; tas-hīl the eased alif. The default reading
+        does not move."""
+        words = {"2:31:12": "2:31:13", "24:33:32": "24:33:33", "33:32:6": "33:32:7", "33:50:33": "33:50:34"}
+        for (rawi, cat, slot), want in self.PAGES.items():
+            if slot not in words:
+                continue
+            su, ay, _ = slot.split(":")
+            nxt = {}
+            for v in want:
+                w = {x.slot: x.text for x in self.m.read(rawi, f"{su}:{ay}", choice={f"{cat}@{slot}": v}, stop=False)}
+                nxt[v] = w[words[slot]]
+            default = {x.slot: x.text for x in self.m.read(rawi, f"{su}:{ay}", stop=False)}[words[slot]]
+            self.assertEqual(default, nxt["tashil_thaniya"], (rawi, slot))
+            self.assertIn("\u06ec", nxt["tashil_thaniya"], (rawi, slot))
+            if "ibdal_thaniya_ishba" in nxt:
+                self.assertTrue(nxt["ibdal_thaniya_ishba"].startswith("\u0627\u0653"), (rawi, slot, nxt))
+            self.assertTrue(nxt["ibdal_thaniya"].startswith("\u0627") and "\u0653" not in nxt["ibdal_thaniya"][:2]
+                            and "\u06ec" not in nxt["ibdal_thaniya"], (rawi, slot, nxt))
+            if "ibdal_thaniya_ya" in nxt:
+                self.assertTrue(nxt["ibdal_thaniya_ya"].startswith("\u064a\u0650"), (rawi, slot, nxt))
 
     def test_switches_follow(self):
         sw = self.m.switches("ruways", "2:17-2:30")
@@ -90,6 +139,28 @@ class PlaceWujuh(unittest.TestCase):
         want = {w.slot: w.text for w in self.m.read("ruways", "2:17-2:30", choice=c) if w.text != sw.default[w.slot]}
         self.assertIn("2:20:17", want)
         self.assertEqual(sw(c), want)
+
+
+class Shadowed(unittest.TestCase):
+    """mushaf_model.validate.shadowed: a value a place statement states that a statement of the same rank shadows. The
+    files have none; planted, the listed statement that once gave Warsh's yāʾ maksūrah at 2:31:12 and 24:33:32 beside
+    the place entries (the key's own statement won, and the value was never offered) is named."""
+
+    def test_none_and_planted(self):
+        from mushaf_model.sources import RUWAT
+        from mushaf_model.statements import Statements, read_dir
+        from mushaf_model.validate import shadowed
+        sts, keys, lemmas = read_dir()
+        self.assertEqual(shadowed(Statements(sts, keys, lemmas), RUWAT), [])
+        old = {"id": "{key}@{place}", "rule": "table:hamzatayn_kalimatayn_muttafiq", "kind": "listed",
+               "values": {"warsh": ["ibdal_thaniya_ya"]}, "cite": ["wafi 94"], "where": {"place": ["2:31:12", "24:33:32"]}}
+        place = next(s for s in sts if s.get("kind") == "place" and s["where"]["place"] == ["2:31:12"])
+        planted = [dict(place, values={"warsh": ["tashil_thaniya", "ibdal_thaniya"]}) if s is place else s for s in sts]
+        got = shadowed(Statements(planted + [old], keys, lemmas), RUWAT)
+        self.assertEqual(len(got), 1, got)
+        self.assertTrue(got[0].startswith("2:31:12 warsh hamzatayn_kal_kasr") and "ibdal_thaniya_ya" in got[0], got)
+        # the same value stated by both (today's files with the listed statement added back) is no loss
+        self.assertEqual([g for g in shadowed(Statements(sts + [old], keys, lemmas), RUWAT) if g.startswith("2:31:12")], [])
 
 
 @sources

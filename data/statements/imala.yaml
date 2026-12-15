@@ -1505,7 +1505,42 @@
     warsh: [fath, taqlil]
   cite: [wafi 145, wafi 148]
   where:
-    place: ['3:28:21', '11:66:17', '22:40:34', '22:74:8', '27:39:15', '28:26:9', '42:19:8', '53:5:3', '93:1:1']
+    place: ['11:66:17', '22:40:34', '22:74:8', '27:39:15', '28:26:9', '42:19:8', '53:5:3', '93:1:1']
+- id: '{key}@{place}'
+  rule: table:imala
+  kind: listed
+  values:
+    khalaf_an_hamzah: [imala]
+    khallad: [imala]
+    abul_harith: [imala]
+    duri_kisai: [imala]
+    ishaq: [imala]
+    idris: [imala]
+    warsh: [fath, taqlil]
+  cite:
+    khalaf_an_hamzah: [wafi 145, wafi 148]
+    khallad: [wafi 145, wafi 148]
+    abul_harith: [wafi 145, wafi 148]
+    duri_kisai: [wafi 145, wafi 148]
+    warsh: [wafi 145, wafi 148]
+    ishaq: [budur 11, budur 62]
+    idris: [budur 11, budur 62]
+  where:
+    place: ['3:28:21']
+- id: '{key}@{place}'
+  rule: table:imala
+  kind: listed
+  values:
+    khalaf_an_hamzah: [imala]
+    khallad: [imala]
+    abul_harith: [imala]
+    duri_kisai: [imala]
+    ishaq: [imala]
+    idris: [imala]
+    warsh: [fath]
+  cite: [wafi 145, wafi 148, budur 11, budur 57, budur 87]
+  where:
+    place: ['2:275:3', '2:275:20', '2:275:25', '2:276:3', '2:278:10', '3:130:6', '4:161:2']
 - id: '{key}@{place}'
   rule: table:imala
   kind: listed
@@ -1517,7 +1552,18 @@
     warsh: [taqlil]
     duri_abuamr: [taqlil]
     susi: [taqlil]
-  cite: [wafi 144, wafi 148, wafi 149, budur 309]
+    ishaq: [imala]
+    idris: [imala]
+  cite:
+    khalaf_an_hamzah: [wafi 144, wafi 148, wafi 149, budur 309]
+    khallad: [wafi 144, wafi 148, wafi 149, budur 309]
+    abul_harith: [wafi 144, wafi 148, wafi 149, budur 309]
+    duri_kisai: [wafi 144, wafi 148, wafi 149, budur 309]
+    warsh: [wafi 144, wafi 148, wafi 149, budur 309]
+    duri_abuamr: [wafi 144, wafi 148, wafi 149, budur 309]
+    susi: [wafi 144, wafi 148, wafi 149, budur 309]
+    ishaq: [budur 11, budur 309]
+    idris: [budur 11, budur 309]
   where:
     place: ['53:44:4']
 - id: '{key}@{place}'
@@ -1559,15 +1605,48 @@
   rule: table:imala
   kind: listed
   values:
-    khalaf_an_hamzah: [imala]
+    khalaf_an_hamzah: [imala_both]
     khallad: [imala]
-    abul_harith: [imala]
-    duri_kisai: [imala]
+    abul_harith: [imala_both]
+    duri_kisai: [imala_both]
     shuba: [imala]
     warsh: [fath, taqlil]
-  cite: [wafi 147, wafi 148]
+    ishaq: [imala_both]
+    idris: [imala_both]
+  cite:
+    khalaf_an_hamzah: [wafi 147, budur 189]
+    khallad: [wafi 147, budur 189]
+    abul_harith: [wafi 147, budur 189]
+    duri_kisai: [wafi 147, budur 189]
+    shuba: [wafi 147, budur 189]
+    warsh: [wafi 147, wafi 148, budur 189]
+    ishaq: [budur 11, budur 189]
+    idris: [budur 11, budur 189]
   where:
-    place: ['17:83:6', '41:51:6']
+    place: ['17:83:6']
+- id: '{key}@{place}'
+  rule: table:imala
+  kind: listed
+  values:
+    khalaf_an_hamzah: [imala_both]
+    khallad: [imala]
+    abul_harith: [imala_both]
+    duri_kisai: [imala_both]
+    shuba: [fath]
+    warsh: [fath, taqlil]
+    ishaq: [imala_both]
+    idris: [imala_both]
+  cite:
+    khalaf_an_hamzah: [wafi 147, budur 286]
+    khallad: [wafi 147, budur 286]
+    abul_harith: [wafi 147, budur 286]
+    duri_kisai: [wafi 147, budur 286]
+    shuba: [wafi 147]
+    warsh: [wafi 147, wafi 148, budur 286]
+    ishaq: [budur 11, budur 286]
+    idris: [budur 11, budur 286]
+  where:
+    place: ['41:51:6']
 - id: '{key}@{place}'
   rule: table:imala
   kind: listed
@@ -1589,7 +1668,15 @@
     khallad: [imala]
     abul_harith: [imala]
     duri_kisai: [imala]
-  cite: [wafi 148]
+    ishaq: [imala]
+    idris: [imala]
+  cite:
+    khalaf_an_hamzah: [wafi 148]
+    khallad: [wafi 148]
+    abul_harith: [wafi 148]
+    duri_kisai: [wafi 148]
+    ishaq: [budur 11, budur 186]
+    idris: [budur 11, budur 186]
   where:
     place: ['17:23:15']
 - id: '{key}@{place}'
@@ -1854,7 +1941,16 @@
     abul_harith: [imala]
     duri_kisai: [imala]
     warsh: [taqlil]
-  cite: [wafi 157]
+    ishaq: [imala]
+    idris: [imala]
+  cite:
+    khalaf_an_hamzah: [wafi 157]
+    khallad: [wafi 157]
+    abul_harith: [wafi 157]
+    duri_kisai: [wafi 157]
+    warsh: [wafi 157]
+    ishaq: [budur 11, budur 219]
+    idris: [budur 11, budur 219]
   where:
     place: ['23:44:4']
 - id: '{key}@{place}'

@@ -285,8 +285,8 @@ hamzatayn_kalimatayn_muttafiq:
     ar: إبدال الثانية ياء مكسورة
     en: the second hamzah turned into a kasrah yāʾ
   - id: ibdal_thaniya_ishba
-    ar: إبدال الثانية ألفا مع إثبات الألفين والإشباع
-    en: 'the second hamzah turned into an alif, both alifs kept, with ishbāʿ (an alif after it: جاء آل)'
+    ar: إبدال الثانية حرف مد مع الإشباع
+    en: 'the second hamzah turned into a madd letter with ishbāʿ (an alif after it, جاء آل: both alifs kept)'
 ibdal_sakin:
   what: ibdāl of the sākin hamzah, and its listed exceptions
   wujuh:
@@ -376,8 +376,8 @@ imala:
     ar: إمالة
     en: imālah
   - id: imala_both
-    ar: إمالة الراء والهمزة
-    en: imālah of the rāʾ and the hamzah
+    ar: إمالة الحرفين
+    en: imālah of both letters
   - id: imala_hamza
     ar: إمالة الهمزة
     en: imālah of the hamzah only

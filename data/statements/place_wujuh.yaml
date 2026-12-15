@@ -39,8 +39,8 @@
   where:
     place: ['2:31:12']
   values:
-    warsh: [tashil_thaniya, ibdal_thaniya]
-  cite: &id003 [wafi 93-94]
+    warsh: [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ya]
+  cite: [wafi 93-94, budur 28]
   own_key: true
 - id: '{key}'
   rule: hamzatayn_kal_kasr
@@ -48,13 +48,32 @@
   where: {}
   values:
     warsh: [tashil_thaniya, ibdal_thaniya]
-  cite: *id003
+  cite: [wafi 93-94]
 - id: '{key}@{place}'
   rule: hamzatayn_kal_kasr
   kind: place
   where:
     place: ['24:33:32']
   values:
-    warsh: [tashil_thaniya, ibdal_thaniya]
-  cite: [wafi 93-94]
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya, ibdal_thaniya_ya]
+  cite: [wafi 93-94, budur 223]
+  own_key: true
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['33:32:6']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+    qunbul: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+  cite: [wafi 93-94, budur 256]
+  own_key: true
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['33:50:33']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+  cite: [wafi 93, budur 256-257]
   own_key: true

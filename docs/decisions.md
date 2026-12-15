@@ -187,7 +187,14 @@ Uṣūl rulings (2026-12-01, from the reviewer's check of the engine gaps):
 Places:
 
 - **نعما** 2:271:4, 4:58:18 (2026-12-01; wafi 227): ikhtilās first for Qālūn, al-Dūrī, al-Sūsī, Shuʿbah; iskān the
-  other. al-Dūrī's بارئكم / يأمركم / ينصركم / أرنا stay iskān first (wafi 202-203).
+  other. al-Dūrī's بارئكم / يأمركم / ينصركم stay iskān first (wafi 202-203).
+- **أرنا / أرني for al-Dūrī** (2026-12-15; 2:128:10, 2:260:5, 4:153:17, 7:143:9, 41:29:5): ikhtilās alone, no khulf
+  (wafi 211; budur 40; Abū ʿAmr's print, margin; KFGQPC). It corrects the line of 2026-12-01, which listed the word
+  with بارئكم as iskān first on pages that do not name it.
+- **Warsh's two hamzahs with kasrah in two words** (2026-12-15; wafi 93-94), in al-Wāfī's order, tas-hīl first:
+  2:31:12 tas-hīl, ibdāl, the yāʾ with kasrah; 24:33:32 tas-hīl, ibdāl with madd and with qaṣr, the yāʾ with kasrah;
+  33:50 and 33:32 (there Qunbul too) tas-hīl, ibdāl with madd and with qaṣr. His print has the yāʾ as its main text
+  at the first two (p6, p354); the default stays al-Wāfī's first.
 - **التوراة for Qālūn** (2026-12-02): fatḥ first, taqlīl the option (wafi 230's order; budur 60 has the other).
   `data/statements/imala.yaml` (Qālūn: fatḥ, taqlīl).
 - **فبشر عباد 39:17 for al-Sūsī** (2026-12-02): ḥadhf in both states first; the open yāʾ in waṣl the option

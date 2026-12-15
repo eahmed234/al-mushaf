@@ -14,7 +14,9 @@ One rule, `imala`. The word's class is a tag of base words (base.TAGS `imala:<cl
 the word's own text). What the rule decides is the case, from what is around the word:
 
   stop         the rāʾ verb رءا has no case at a stop (it needs a next word); a ى after a tanwīn has one at a stop only
-               (هُدٗى: `imala_stop`); the listed words have none at a stop (the table's places are read in waṣl).
+               (هُدٗى: `imala_stop`); a listed word keeps its value at a stop: the stop's sukūn does not take away
+               an imālah read in waṣl (wafi 155), each reader stops on his own aṣl (wafi 155-157), and the
+               ruʾūs al-āy are listed tilted (وأحيا budur 309, عقباها budur 344).
   waṣl before a hamzat waṣl, the word ending in its alif (wafi 155-156): imala_wasl_sakin (after a rāʾ: _ra, al-Sūsī's khulf)
                instead of the word's class; for رءا, imala_raa_sakin.
   the count    the ruʾūs al-āy of the eleven sūrahs (wafi 146, 148-149) by the verse count the reading follows
@@ -25,7 +27,9 @@ the word's own text). What the rule decides is the case, from what is around the
                detector class already marks the word.
 
 The key of each site is its category (the case names are in data/statements/cases.yaml). Values: fath (nothing), taqlil and imala (the sign: the muṣḥaf draws the two alike); for the verb رأى,
-imala_rah (the rāʾ), imala_hamza (the hamzah), imala_both and taqlil_both (both).
+imala_rah (the rāʾ), imala_hamza (the hamzah), imala_both and taqlil_both (both). A listed word's imala_both marks its
+letter and the letter with a fatḥah before it: ونأى's nūn with its hamzah (wafi 147; budur 189, 286), where imala and
+taqlil mark the hamzah only.
 
 A rule names no rāwī and no place: places are tags (base.py), the count is the reading's (Passage.count).
 """
@@ -93,7 +97,7 @@ def find_imala(ctx: Ctx) -> list[Site]:
         key = _case(ctx, cls, at, tags)
         if key is not None:
             detected.append((key, j, tags))
-    if not ctx.stop and not detected:
+    if not detected:
         for j, tags in listed:   # (a detector's class marks the word already: the listed entry adds nothing)
             wasl = ctx.joined and ctx.nxt is not None and ctx.nxt.wasl
             key = ("imala_wasl_sakin_ra" if "stem_ra" in tags else "imala_wasl_sakin") \
@@ -123,6 +127,11 @@ def act_imala(ctx: Ctx, site: Site, v: str) -> list:
         h = next((k for k in range(j + 1, len(w)) if "imala_hamza" in w[k].tags), None)
         ks = [j] if v == "imala_rah" else [h] if v == "imala_hamza" else [j, h]
         return [_mark(ctx, k) for k in ks if k is not None]
+    if v == "imala_both" and site.key == "imala_listed":   # ونأى: the nūn with the hamzah (wafi 147; budur 189, 286)
+        k = j - 1
+        if k < 0 or not w[k].rasm or w[k].vowel != "a":
+            raise Unsupported(v)
+        return [_mark(ctx, k), _mark(ctx, j)]
     if v not in VALUES:
         raise Unsupported(v)
     if v == "fath":

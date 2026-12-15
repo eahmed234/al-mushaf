@@ -104,14 +104,6 @@
   rule: table:hamzatayn_kalimatayn_muttafiq
   kind: listed
   values:
-    warsh: [ibdal_thaniya_ya]
-  cite: [wafi 94]
-  where:
-    place: ['2:31:12', '2:31:13', '24:33:32', '24:33:33']
-- id: '{key}@{place}'
-  rule: table:hamzatayn_kalimatayn_muttafiq
-  kind: listed
-  values:
     warsh: [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ishba]
     qunbul: [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ishba]
   cite: [wafi 94]

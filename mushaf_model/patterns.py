@@ -15,6 +15,9 @@ from .text import (DAGGER, DAMMA, FATHA, IMALA, KASRA, MADDAH, SHADDA, SMALL_WAW
                    VOWELS, HAMZA_ABOVE, letters, plain, skel)
 
 
+SILENT_ALIF = "\u0652"   # the round zero on an alif never read (write.SILENT["always"])
+
+
 @lru_cache(maxsize=None)
 def _rx(name: str) -> re.Pattern:
     return re.compile(lexicon(name)["pattern"])
@@ -302,11 +305,14 @@ def imala_mark(cat: str, cls: list[str], at: int | None = None) -> list[str]:
     if cat == "imala_listed":   # the word's last alif (or dagger or ى) before the longest pronoun ending
         letters_from = lambda b: "".join(c[0] for c in cls[b:] if c[0] not in (SMALL_WAW, SMALL_YEH))  # noqa: E731
         body = next((b for b in range(1, len(cls)) if PRONOUN.match(letters_from(b))), len(cls))
+        # not a silent alif (the one after the rasm wāw of الربوا); a dagger on a letter with no vowel of its own (that
+        # rasm wāw) is the alif after the letter before, which takes the sign (the Ḥamzah print, p47: 2:275)
         ks = [k for k in range(body) if (k or DAGGER in cls[k]) and (cls[k][0] in "اى" or DAGGER in cls[k])
-              and not (cls[k][0] == "ا" and k and set(cls[k - 1][1:]) & TANWIN)]
+              and not (cls[k][0] == "ا" and k and set(cls[k - 1][1:]) & TANWIN)
+              and not (cls[k][0] == "ا" and k and DAGGER in cls[k - 1] and SILENT_ALIF in cls[k])]
         if ks:
             k = ks[-1]
-            dot(k if DAGGER in cls[k] and cls[k][0] not in "اى" else k - 1)
+            dot(k if DAGGER in cls[k] and cls[k][0] not in "اى" and set(cls[k][1:]) & VOWELS else k - 1)
         return cls
     if at is not None:
         k = ya_before_pronoun(cls)

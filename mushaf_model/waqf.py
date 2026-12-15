@@ -222,8 +222,8 @@ def _prefix_end(cls) -> int:
         i += 1
     if i + 1 < len(cls) and cls[i][0].wasl and _plain(cls[i + 1], "ل") and cls[i + 1][0].sukun:
         i += 2
-    elif i and _plain(cls[i], "ل") and cls[i][0].sukun:
-        i += 1
+    elif _plain(cls[i], "ل") and cls[i][0].sukun and (i or (len(cls) > 1 and _is_hamzah(cls[1]))):   # (i == 0: لۡـَٔيۡكَةِ, the article
+        i += 1                                                                    # with no written hamzat al-waṣl)
     return i if i else -1
 
 

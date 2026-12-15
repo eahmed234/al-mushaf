@@ -6,7 +6,8 @@
 A problem: an unknown key or rule (keys.yaml), a value a key cannot take (its `values`; a table's: any of its keys'),
 an unknown rāwī, a slot not on the spine, a lemma or tag that names nothing, a statement with no cite (kinds `fixed` and
 `refile` excepted, and one whose `source` gives its pages), an unknown kind, selector or `when`, and two statements of
-equal rank naming one rāwī on one site (statements.conflicts). In the relations: an unknown rāwī or key, an `allowed`
+equal rank naming one rāwī on one site (statements.conflicts), and a value a place or lemma statement states that a statement
+of the same selector rank shadows (`shadowed`). In the relations: an unknown rāwī or key, an `allowed`
 row of the wrong length or with a value its key cannot take, a tag that names nothing.
 """
 from __future__ import annotations
@@ -111,8 +112,33 @@ def problems(path: Path = DIR, relations_dir: Path | None = None, conflicts_too:
         out += [f"{name}: tag {x!r} names no tag" for x in list(w.get("tag") or []) + list(w.get("not_tag") or [])
                 if not _known_tag(x, tags)]
     if conflicts_too:
-        out += conflicts(Statements(sts, keys, lemmas), RUWAT)
+        S = Statements(sts, keys, lemmas)
+        out += conflicts(S, RUWAT) + shadowed(S, RUWAT)
     return out
+
+
+def shadowed(S: Statements, ruwat) -> list[str]:
+    """Every value a place or lemma statement gives a rāwī at a site that is never read: a statement of the same
+    selector rank and the same `when` wins there (its rule the key, where the shadowed one's is the key's table) and
+    does not offer the value (an edition's or option's statement replacing another is meant, and not named). (Warsh's third wajh at 2:31:12 was stated by a listed statement and dropped this way.)"""
+    out = set()
+    for k, p in sorted(S.sites()):
+        for ed in ("sughra", "kubra"):
+            base = S._read_as(k, p)
+            cands = [(rank, s) for rank, s in S._candidates(base, p, frozenset(), ed, ()) if rank[0] > 0]
+            if len(cands) < 2:
+                continue
+            for r in ruwat:
+                named = [(rank, s, v) for rank, s in cands if (v := S._vals(s, r, base))]
+                if len(named) < 2:
+                    continue
+                top = max(x[0] for x in named)
+                win = next(x for x in named if x[0] == top)
+                for rank, s, vals in named:
+                    lost = [v for v in vals if v not in win[2]]
+                    if rank != top and rank[0] == top[0] and rank[2] == top[2] and lost:
+                        out.add(f"{p} {r} {base}: {_name(s)} states {', '.join(lost)}, never read ({_name(win[1])} wins)")
+    return sorted(out)
 
 
 def main(argv=None) -> int:

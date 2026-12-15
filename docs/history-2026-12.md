@@ -1898,6 +1898,46 @@ cited page was read where print and data disagreed. Sheets: `build/farsh_questio
 - **Left:** the twelve per-place edits for Abū Jaʿfar could be one list in `data/statements/hamz_mufrad.yaml`;
   al-Budūr 291's print has the tāʾ and yāʾ of 43:85 the other way round.
 
+## The older ruling questions against the prints (2026-12-15)
+
+The questions STATUS still held from 1-6 and the farsh of 7-17, put beside the printed muṣḥafs, KFGQPC and the pages.
+Sheets: `build/ruling_questions/`.
+
+- **Settled, the data stands:** Warsh's آلآن 10:51, 10:91, three lengths on the lām (budur 146-147; qaṣr only is the
+  view of some, wafi 77); 7:169 (idah 245); 5:69 (wafi 204, budur 95); 6:161 (budur 113); 3:37:13 (budur 62); 7:49
+  (idah 194, budur 117); 8:9 (wafi 278); 9:117 (idah 46, budur 141); 8:59 (idah 266, fn 3); 7:142 (budur 123, idah
+  194); 2:222 (budur 49); 2:210 (budur 48); 2:208 (wafi 213, budur 43); 3:195 (wafi 242, budur 75); 2:58 (wafi 203,
+  budur 32); 2:48 (budur 32); 4:90 (idah 233; its stop with hāʾ is a waqf-only form); 4:103 (prints and KFGQPC; the
+  page not reread); the spelling of Nāfiʿ's hamz (prints and KFGQPC).
+- **Settled, wujūh missing:** Warsh at 2:31:12 and 24:33:32, and the second ibdāl length at 33:32 and 33:50 (wafi
+  93-94). decisions.md, Reading rulings. A listed statement held the yāʾ with kasrah, but the place entry beside it had
+  the same rank and won, so it was never offered; each place now has one statement, and `mushaf_model.validate` names
+  any value lost this way (`shadowed`).
+- **A ruling corrected:** al-Dūrī's أرنا / أرني is ikhtilās alone (wafi 211, budur 40).
+- **Left:** whether the taḥrīr of the ʿāriḍ and the līn binds the lām of آلآن; the flagged listed statements (the tool
+  that listed them is gone).
+
+## Imālah and sakt missing for Khalaf and others (2026-12-15)
+
+Found beside the Ḥamzah print on 2026-12-12; each fixed at its cause, for every rāwī it touched. Crops:
+`build/khalaf_fix/`. Tests: `tests/test_imala_sakt_words.py`.
+
+- **جاء and زاد with the plural wāw** (22 and 3 places): the word pattern asked for an alif after the wāw, which the
+  rasm drops before a pronoun. Imālah for Ḥamzah and Ibn Dhakwān (زاد with his khulf), جاء for Khalaf al-ʿĀshir (wafi
+  150-151; idah 141).
+- **الربا** (7): no statement covered it. Ḥamzah, al-Kisāʾī, Khalaf al-ʿĀshir (wafi 145; budur 11, 57, 87); the sign
+  goes on the bāʾ, not on the rasm wāw.
+- **شيء with a one-letter prefix** (11) and **الأيكة** at 26:176, 38:13 (2): the sakt asked for the shīn, or a letter
+  before the article's lām, as the word's start (wafi 105-106, 332; budur 38, 232-233).
+- **Khalaf al-ʿĀshir** at 3:28, 17:23, 17:83, 23:44, 41:51, 53:44: listed imālah with no value for him (budur 62, 186,
+  189, 219, 286, 309). The other 50 words he reads unlike Khalaf ʿan Ḥamzah each have a page (idah 140-141; budur 105).
+- **ونأى** 17:83, 41:51: the nūn is tilted with the hamzah for Khalaf, al-Kisāʾī and Khalaf al-ʿĀshir, the hamzah alone
+  for Khallād, and for Shuʿbah at 17:83 only (wafi 147; budur 189, 286).
+- **At a stop** a listed word lost its imālah: 26:130, 38:21, 53:44, 55:27, 55:78, 88:5, 91:15 (wafi 155-157).
+- **Seen, not fixed:** 30:39:4, tilted at a stop only, has no letter for the sign; the Warsh fatḥ statement citing wafi
+  148 names slots of other words (4:161:6, 5:62:8, 5:63:8, 10:99:8, 15:30:3, 19:95:1, 26:80:2, 38:73:3) and does
+  nothing; 23:44 for Abū ʿAmr at a stop has two wujūh (budur 219), fatḥ offered.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

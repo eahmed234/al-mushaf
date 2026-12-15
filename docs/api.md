@@ -298,7 +298,7 @@ In the model ([usul-model.md](usul-model.md) has the design):
 
 ### Place-fixed wujūh
 
-The place statements of `data/statements/place_wujuh.yaml` (four today) fix a rāwī's wujūh at one word. Where they differ from
+The place statements of `data/statements/place_wujuh.yaml` (six today) fix a rāwī's wujūh at one word. Where they differ from
 the category's wujūh elsewhere, the place becomes its own key `<category>@<slot>`, so a choice for the
 category never reaches the place and vice versa, whatever the span's order. From `m.choices("ibn_dhakwan",
 "2:10")`: `"imala_zad@2:10:4": {"imala": ["place_wujuh"]}`. The same `@` key is used where a listed

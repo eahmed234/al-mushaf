@@ -30,6 +30,7 @@ from .segments import Seg
 
 SEAT_OF = {"a": "ا", "u": "و", "i": "ي"}
 NONE = (None, "tahqiq", "none")
+SHAY_PREFIXES = "بلوفك"   # a one-letter prefix of شيء (sakt_al)
 
 
 def _t(s: Seg, *names: str) -> Seg:
@@ -334,11 +335,16 @@ def act_hadhf_damm(ctx: Ctx, site: Site, v: str) -> list:
 
 def _article_lam(w, j: int) -> bool:
     """The article's sākin lām before a hamzah: after its hamzat al-waṣl, after the preposition's lām (لِلۡ), or after
-    the istifhām's hamzah and the alif (ءَآلۡـَٰٔنَ)."""
-    if not (0 < j < len(w) - 1 and w[j].rasm == "ل" and w[j].sukun):
+    the istifhām's hamzah and the alif (ءَآلۡـَٰٔنَ); or first in the word, its hamzat al-waṣl not written (لۡـَٔيۡكَةِ, 26:176
+    and 38:13 for those who read the article: wafi 332; budur 232-233)."""
+    if not (0 <= j < len(w) - 1 and w[j].rasm == "ل" and w[j].sukun):
         return False
-    p, n = w[j - 1], w[j + 1]
-    before = p.wasl or p.rasm == "ل" or (j == 2 and w[0].hamzah == "line" and w[1].rasm == "ا")
+    n = w[j + 1]
+    if j == 0:
+        before = True
+    else:
+        p = w[j - 1]
+        before = p.wasl or p.rasm == "ل" or (j == 2 and w[0].hamzah == "line" and w[1].rasm == "ا")
     return before and (_alif_hamzah(n) or _line(n) or (n.tatweel and n.hamzah == "above" and not n.tashil))
 
 
@@ -378,12 +384,14 @@ def act_naql(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def find_sakt_al(ctx: Ctx) -> list[Site]:
-    """sakt_al (feature only): the article's lām before a hamzah, and the sākin yāʾ of شَيۡء before its hamzah."""
+    """sakt_al (feature only): the article's lām before a hamzah, and the sākin yāʾ of شَيۡء before its hamzah, also
+    after a one-letter prefix with its vowel (بِشَيۡءٍ، لَشَيۡءٌ، وَشَيۡءٍ: the word شيء in any case, wafi 105-106; budur 38)."""
     w = ctx.word
     if any(_article_lam(w, j) for j in range(len(w))):
         return [Site("sakt_al", 0)]
-    if len(w) >= 3 and w[0].rasm == "ش" and w[1].rasm == "ي" and w[1].sukun and (w[2].hamzah is not None):
-        return [Site("sakt_al", 1)]
+    p = 1 if len(w) >= 4 and w[1].rasm == "ش" and w[0].rasm and w[0].rasm in SHAY_PREFIXES and w[0].vowel else 0
+    if len(w) >= p + 3 and w[p].rasm == "ش" and w[p + 1].rasm == "ي" and w[p + 1].sukun and w[p + 2].hamzah is not None:
+        return [Site("sakt_al", p + 1)]
     return []
 
 
