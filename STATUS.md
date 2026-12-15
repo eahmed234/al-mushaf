@@ -15,13 +15,13 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts); 57 hand edits in `data/farsh_edits` | 2026-12-13 | `python3 -m pipeline.farsh_books stale` |
-| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows, 22 in `--quick`) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
+| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows, about 8 min on 7 cores; 24 in `--quick`) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 948 ran, 6 expected failures (81 modules; 121 s on 7 cores, 754 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 36 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 134 pass (as of 2026-12-12, not run by CI) | 2026-12-14 | `python3 tools/test.py` |
+| Tests | 953 ran, 6 expected failures (81 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 36 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 134 pass (as of 2026-12-12, not run by CI) | 2026-12-14 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 

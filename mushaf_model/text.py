@@ -64,6 +64,7 @@ def _sort_marks(cl: str) -> str:
     return base + "".join(sorted(marks, key=lambda m: _RANK.get(m, 3)))
 
 
+@lru_cache(maxsize=1 << 17)   # (a pure function of the text: the spine's 77,430 words have about 18,000 forms)
 def normalize(word: str) -> str:
     """Internal encoding of one word: a precomposed alif with maddah (U+0622) as alif + maddah; a tatweel used as a
     stretch dropped (one that carries a mark kept); the marks inside a letter in one order (shadda, vowel / sukūn /
@@ -81,6 +82,7 @@ def normalize(word: str) -> str:
 
 # --- letters and clusters -------------------------------------------------------------------------------------------------
 
+@lru_cache(maxsize=1 << 17)   # (pure: the base words and the rules ask it of the same few thousand texts)
 def plain(w: str) -> str:
     """The word's letters only (hamzah forms as alif, alif maqṣūrah as yāʾ)."""
     w = re.sub("[ً-ٰٟۖ-ۭـ]", "", w)
@@ -93,8 +95,14 @@ def core(cl: str) -> str:
 
 
 def letters(w: str) -> list[str]:
-    """The word's clusters as the patterns read them: pause signs out, empty clusters dropped."""
-    return [c for c in (core(c) for c in clusters(w)) if c]
+    """The word's clusters as the patterns read them: pause signs out, empty clusters dropped (a new list each call;
+    the work is kept per text, `_letters`)."""
+    return list(_letters(w))
+
+
+@lru_cache(maxsize=1 << 17)
+def _letters(w: str) -> tuple[str, ...]:
+    return tuple(c for c in (core(c) for c in clusters(w)) if c)
 
 
 # --- fold and skeleton ----------------------------------------------------------------------

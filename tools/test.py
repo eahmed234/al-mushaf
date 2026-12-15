@@ -135,9 +135,11 @@ def read_skip_list(text: str) -> set[str]:
 
 def warm() -> None:
     """Load once, in the runner, what nearly every module reads first: the Ḥafṣ spine (sources/spine/hafs.jsonl,
-    about 1.3 s per process) and KFGQPC's prints (`checks.spine.kwords`, `render.numbering.kfgqpc_verses`: plain parses of
-    the sources, read-only for the tests). The modules' processes are forked from here and get it already parsed, from the
-    file as it is now; it lives only as long as this run (build/fast_tests.md)."""
+    about 1.3 s per process), KFGQPC's prints (`checks.spine.kwords`, `render.numbering.kfgqpc_verses`: plain parses of
+    the sources, read-only for the tests) and the model's tables every first reading loads (the spine words, the
+    statements, the relations, the farsh files, the sign set: one reading of al-Fātiḥah, about 3 s per process). The
+    modules' processes are forked from here and get it already parsed, from the files as they are now; it lives only as
+    long as this run (build/fast_tests.md)."""
     sys.path.insert(0, str(ROOT))
     try:
         from mushaf_core import spine
@@ -150,7 +152,12 @@ def warm() -> None:
             kwords(rawi)
             kfgqpc_verses(rawi)
     except (ImportError, OSError, ValueError, KeyError):
-        pass  # not set up here: each module finds out for itself, as with --isolated
+        return  # not set up here: each module finds out for itself, as with --isolated
+    try:   # (the jobs forked before warm_model, the shared checks first, start with these loaded)
+        from mushaf_model.api import Mushaf
+        Mushaf().prepare("hafs", "1")
+    except (ImportError, OSError, ValueError, KeyError):
+        pass
 
 
 def warm_model(modules: list[str] = ()) -> None:

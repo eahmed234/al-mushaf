@@ -556,16 +556,32 @@ FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "sila
           "waqf_scope": "waqf", "waqf": "waqf"}
 
 
-def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> list[Hit]:
+def run(passage: Passage, params: Callable[[str, int], str], rules=RULES, keep: list | None = None,
+        hits: list | None = None) -> list[Hit]:
     """Every rule over the passage, stratum by stratum, word by word. `params(key, word index)` gives each site's value.
-    A value the rule does not model leaves the word as it was before that rule and is reported in `Hit.error`."""
-    hits: list[Hit] = []
+    A value the rule does not model leaves the word as it was before that rule and is reported in `Hit.error`.
+    The hits are appended to `hits` (a new list if None), which is returned. With `keep` (a list), each stratum run
+    appends to it (mid, out, ev): every word's state before its step and after it, and the range of `hits` its step
+    appended (the default reading's walk, walk.py, taken from the run itself)."""
+    hits = [] if hits is None else hits
+    ws = passage.words
     for stratum in STRATA:
         rs = [r for r in rules if r.stratum == stratum]
         if not rs:
             continue
-        for i in range(len(passage.words)):
+        if keep is None:
+            for i in range(len(ws)):
+                run_word(passage, i, rs, params, hits)
+            continue
+        n = len(ws)
+        mid, out, ev = [None] * n, [None] * n, [None] * n
+        for i in range(n):
+            mid[i] = ws[i].copy()
+            a = len(hits)
             run_word(passage, i, rs, params, hits)
+            ev[i] = (a, len(hits))
+            out[i] = ws[i].copy()
+        keep.append((mid, out, ev))
     return hits
 
 

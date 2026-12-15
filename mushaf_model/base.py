@@ -255,25 +255,37 @@ def _hamz_tags(slot: str, w: str, segs: list[Seg], fawatih: bool) -> None:
 
 
 @lru_cache(maxsize=None)
-def _idgham_places() -> tuple[frozenset, frozenset, frozenset, frozenset]:
-    """The places of the idghām stratum's tags, and the spine words whose first letter's shaddah is the idghām of the
-    nūn sākinah or tanwīn ending the spine word before (taken off here: the dabt rule writes it)."""
-    from .idgham import final_nun
+def _idgham_places() -> tuple[frozenset, frozenset, frozenset]:
+    """The places of the idghām stratum's tags (the last word of a sūrah before a basmalah, kabir_listed,
+    saghir_listed)."""
     W = sources.words()
-    order = list(W)
     last = {}
-    for s in order:
+    for s in W:
         last[s.split(":")[0]] = s
     basmalah = frozenset(v for k, v in last.items() if int(k) <= 113 and k != "8")
-    after = set()
-    for a, b in zip(order, order[1:]):
-        if a.split(":")[:2] != b.split(":")[:2]:
-            continue   # (an āyah's first word keeps it: a passage may start there, without the word before)
-        pa = decode(W[a])
-        j = final_nun(list(pa))
-        if j is not None and not pa[j].sakt and not _is_fawatih(a, W[a]):
-            after.add(b)
-    return basmalah, places("kabir_listed"), places("saghir_listed"), frozenset(after)
+    return basmalah, places("kabir_listed"), places("saghir_listed")
+
+
+@lru_cache(maxsize=1)
+def _word_before() -> dict[str, str]:
+    """slot → the spine word before it in its āyah (an āyah's first word has none: a passage may start there, without
+    the word before)."""
+    order = list(sources.words())
+    return {b: a for a, b in zip(order, order[1:]) if a.split(":")[:2] == b.split(":")[:2]}
+
+
+def _after_nun(slot: str) -> bool:
+    """The spine word at `slot` follows, in its āyah, a word ending in a nūn sākinah or tanwīn (idgham.final_nun; no sakt
+    on it, not an opening letter's name): its first letter's shaddah is that idghām, taken off here (the dabt rule writes
+    it). Read per word, when a base word is made: only the words of the passages read are decoded."""
+    from .idgham import final_nun
+    a = _word_before().get(slot)
+    if a is None:
+        return False
+    W = sources.words()
+    pa = decode(W[a])
+    j = final_nun(list(pa))
+    return j is not None and not pa[j].sakt and not _is_fawatih(a, W[a])
 
 
 @lru_cache(maxsize=None)
@@ -314,7 +326,7 @@ def _shape_tags(slot: str, w: str, segs: list[Seg]) -> None:
 def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
     """The idghām stratum's tags (TAGS) and its neutral ḍabṭ, in place."""
     from .idgham import FULL, final_nun, neutral
-    basmalah, kabir, saghir, after = _idgham_places()
+    basmalah, kabir, saghir = _idgham_places()
     if not segs:
         return
     j = final_nun(segs)
@@ -323,7 +335,7 @@ def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
             segs[j] = neutral(segs[j])
         if slot in basmalah:
             segs[j] = _tag(segs[j], "before_basmalah")
-    if slot in after and segs[0].rasm in FULL and segs[0].shadda:
+    if segs[0].rasm in FULL and segs[0].shadda and _after_nun(slot):
         segs[0] = segs[0].but(shadda=False)
     if slot in kabir:
         segs[:] = [_tag(s, "kabir_listed") for s in segs]
@@ -363,7 +375,14 @@ def _imala_places() -> frozenset[str]:
 
 def _imala_targets(w: str, cls: list[str]) -> list[tuple[str, int | None, int | None, int | None]]:
     """(class, at, the cluster the sign marks, the hamzah's cluster for رأى) for each imālah pattern that finds the word,
-    read with a next word that is not a hamzat waṣl (the class is the pattern's category; the verb رءا is found with any next word, so its class is the pattern's)."""
+    read with a next word that is not a hamzat waṣl (the class is the pattern's category; the verb رءا is found with any next word, so its class is the pattern's).
+    `cls` is letters(w); a function of the text alone, kept per text (a new list each call)."""
+    return list(_imala_targets_of(w))
+
+
+@lru_cache(maxsize=1 << 16)
+def _imala_targets_of(w: str) -> tuple:
+    cls = letters(w)
     out = [(cat, at, _imala_target(cat, list(cls), at), None) for cat, at in P.imala_finds(w, cls)]
     kr = next((k for k, c in enumerate(cls) if c[0] == "ر"), None)
     if P.raa_ya(w):
@@ -371,7 +390,7 @@ def _imala_targets(w: str, cls: list[str]) -> list[tuple[str, int | None, int | 
     elif re.fullmatch("[وف]?رءا(?:[كه]|ها|هم|ك)?", plain(w).replace("ي", "ا")) and cls[0][0] in "روف":
         pron = bool(re.search("(?:ك|ه|ها|هم)$", plain(w)))
         out.append(("raa_verb_pronoun" if pron else "raa_verb", None, kr, _raa_hamzah(cls, kr)))
-    return out
+    return tuple(out)
 
 
 def _raa_hamzah(cls: list[str], kr: int | None) -> int | None:

@@ -8,7 +8,10 @@ marked), stop, stop form, taḥrīr, source; a refusal gives the same message. T
 their taḥrīr refusals, Qālūn's ṣilah tie, al-Sūsī's idghām kabīr, a page over a sūrah's end (two of them), Ḥamzah's and
 Hishām's stop forms, and farsh choices. Broken inputs: the widening off (only the steps that ask a changed value run
 again), the seeds off (nothing runs again), the value check of the shared run off (a switched choice read on a cold memo),
-the stop forms read from a corrupted stop word. No Arabic is typed here.
+the stop forms read from a corrupted stop word. The default reading's walk taken from its own run is the walk run alone,
+step for step; broken: a walk kept from a run under a choice. A `farsh:` choice that changes only its words' text is
+read over the walk too, its Choices taken from the walk's run: they are choices.of's; broken: the replay not started from
+the words it changes. No Arabic is typed here.
 """
 import dataclasses
 import unittest
@@ -32,6 +35,7 @@ CASES = [
     ("hisham", "2:1-10", True, "Hishām, a stop on the passage's last word"),
     ("warsh", "107", False, "a farsh choice"),
     ("ibn_dhakwan", "69:38-52", None, "two farsh choices"),
+    ("khallad", "1:6", None, "a farsh khulf of the same letters, told apart by its feature"),
 ]
 
 
@@ -116,6 +120,43 @@ class Broken(unittest.TestCase):
             self.assertNotEqual(differ("warsh", "2:1-25", False), [])
 
 
+@spine
+class FarshThroughTheWalk(unittest.TestCase):
+    """A `farsh:` choice read over the default reading's walk (Walk.farsh_span, Walk.farsh_choices): its Choices are
+    choices.of's, field by field; broken: the replay not started from the words the choice changes."""
+
+    def test_choices_from_the_walk(self):
+        from mushaf_model.api import Mushaf
+        from mushaf_model.choices import of
+        seen = 0
+        for rawi, ref, stop, _ in CASES:
+            m = Mushaf()
+            W = m.walk(rawi, ref, stop)
+            for k, v in m.choices(rawi, ref, stop=stop).items():
+                if not k.startswith("farsh:"):
+                    continue
+                for text in list(v)[1:]:
+                    farsh = {k: text}
+                    P, start = W.farsh_span(farsh)
+                    with records.fresh():
+                        want = of(rawi, ref, stop, farsh)
+                    self.assertEqual(_choice_fields(W.farsh_choices(P, farsh, start)), _choice_fields(want), (rawi, k))
+                    seen += 1
+        self.assertGreater(seen, 2)
+
+    def test_broken_replay_not_started_from_the_farsh_words(self):
+        with mock.patch.object(WK.Walk, "farsh_span", lambda self, farsh: (WK.SP.read(self.rawi, self.ref, self.stop,
+                                                                                         farsh), {})), records.fresh():
+            self.assertNotEqual(differ("warsh", "107", False), [])
+
+
+def _choice_fields(C) -> tuple:
+    return (C.avail, C.tied, C.farsh, [(lab, repr(c)) for lab, c in C.forms], repr(C.stop_text), C.stop_scope,
+            [(s.i, s.key, s.answer.key, s.seg, s.seg_tags, s.tags, s.stop, s.alone) for s in C.sites],
+            [(h.word, h.rule, h.key, h.seg, h.value, h.touched, h.error, h.ask) for h in C.hits],
+            [(a.key, a.values, slot, v) for a, slot, v in C.asks])
+
+
 def _view(ws) -> list:
     return [dataclasses.asdict(w) for w in ws]
 
@@ -178,6 +219,54 @@ class SharedRun(unittest.TestCase):
             self.assertEqual(repr(C.resolve({}).forms), repr(run.resolve({}).forms))
             bad = dataclasses.replace(C, stop_text=C.span.words()[0])
             self.assertNotEqual(repr(bad.resolve({}).forms), repr(run.resolve({}).forms))
+
+
+def _walk_fields(W) -> tuple:
+    """A walk as the switched readings read it: the words at every step, each step's hits and sites, the own cases.
+    (A site's `stop` is left out: choices.keeps sets it from the span before anything reads it.)"""
+    return (W.first, W.mid, W.out, W.ev, W.names, W.sel, W.waqf, W.own,
+            [(h.word, h.rule, h.key, h.seg, h.value, h.touched, h.error, h.ask) for h in W.hits],
+            [(s.i, s.key, s.answer.key, s.answer.values, s.seg, s.seg_tags, s.tags, s.alone) for s in W.sites])
+
+
+@spine
+class KeptWalk(unittest.TestCase):
+    """The default reading's walk taken from its own run (records.run_records `walk`, Mushaf.run) instead of run again:
+    step for step the walk run alone (walk.Walk without `steps`)."""
+
+    def test_kept_walk_is_the_walk_run_alone(self):
+        from mushaf_model.api import Mushaf
+        for rawi, ref, stop, _ in CASES:
+            with records.fresh():
+                m = Mushaf()
+                m.read(rawi, ref, stop=stop)
+                kept = m._walks.get((rawi, ref, stop))
+                self.assertIsNotNone(kept, (rawi, ref))
+                alone = WK.Walk(rawi, ref, stop, m.choices_of(rawi, ref, stop))
+                self.assertEqual(_walk_fields(kept), _walk_fields(alone), (rawi, ref))
+
+    def test_broken_kept_from_a_switched_reading(self):
+        """Broken: a run under a choice keeps its steps as the walk (the default reading's walk is then another
+        reading's): the comparison sees it."""
+        from mushaf_model.api import Mushaf
+        rawi, ref, stop = "warsh", "2:1-25", False
+        m = Mushaf()
+        ch = m.choices(rawi, ref, stop=stop)
+        choice = None
+        for k, v in ch.items():   # (the first switch the relation allows)
+            if len(v) > 1 and not k.startswith(("farsh:", "waqf")):
+                try:
+                    m.read(rawi, ref, {k: list(v)[1]}, stop=stop)
+                except ValueError:
+                    continue
+                choice = {k: list(v)[1]}
+                break
+        self.assertIsNotNone(choice)
+        with records.fresh(), mock.patch.object(records, "_keeps_walk", lambda walk, marks, choice: walk and not marks):
+            records.run_records(rawi, ref, None, stop, marks=False)   # (its Choices memoised: the choice runs once)
+            R = records.run_records(rawi, ref, choice, stop, marks=False, walk=True)
+            alone = WK.Walk(rawi, ref, stop, m.choices_of(rawi, ref, stop))
+            self.assertNotEqual(_walk_fields(R.walk), _walk_fields(alone))
 
 
 if __name__ == "__main__":

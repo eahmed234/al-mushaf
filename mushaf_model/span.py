@@ -177,8 +177,13 @@ class Span:
 
     @property
     def all(self) -> list[str]:
-        """The slots the rules read: the span's, then the context word."""
-        return self.slots + ([self.context] if self.context is not None else [])
+        """The slots the rules read: the span's, then the context word. Kept on the span for its slots and context as
+        they are (the rules' callers index it once per site); shared: callers must not change it."""
+        c = self.__dict__.get("_all")   # (the slots list itself is held, so its identity cannot be reused)
+        if c is None or c[0] is not self.slots or c[1] != len(self.slots) or c[2] != self.context:
+            c = self.__dict__["_all"] = (self.slots, len(self.slots), self.context,
+                                         self.slots + ([self.context] if self.context is not None else []))
+        return c[3]
 
     @property
     def stop_index(self) -> int | None:

@@ -258,7 +258,11 @@ class Mushaf:
                 self._runs.move_to_end(kk)
                 return self._runs[kk]
         with _no_gc():
-            R = self._put(self._runs, (k, marks), RM.run_records(rawi, ref, choice, stop, marks))
+            # (the default reading without marks keeps its steps: they are its walk, which `walk` would run again)
+            R = self._put(self._runs, (k, marks), RM.run_records(rawi, ref, choice, stop, marks, walk=self.fast))
+        if R.walk is not None:
+            self._put_walk((rawi, ref, stop), R.walk)
+            R.walk = None
         fk = _key(rawi, ref, stop, {c: v for c, v in choice.items() if c.startswith("farsh:")})
         if fk not in self._ofs:
             self._put(self._ofs, fk, R.choices)
@@ -291,11 +295,12 @@ class Mushaf:
     def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
              marks: bool = False) -> list[Word]:
         """One reading of the span: per word its text and the records that made it (Mushaf.read). Without marks, a
-        choice that is not a `farsh:` one is read by `switched` over the default reading (the same words, word for word:
-        tests/test_model_incremental.py); otherwise, and with `fast` off, `read_whole`."""
+        choice is read by `switched` over the default reading (the same words, word for word:
+        tests/test_model_incremental.py), a `farsh:` one where it changes only its words' text; otherwise, and with
+        `fast` off, `read_whole`."""
         if self.fast and choice and not marks:
             ch = self._unhidden(rawi, ref, stop, choice)
-            if ch and not any(k.startswith("farsh:") for k in ch):
+            if ch and (not any(k.startswith("farsh:") for k in ch) or self._farsh_walks(rawi, ref, stop, ch)):
                 new = {w.slot: w for w in self.switched(rawi, ref, ch, stop)}
                 return [new.get(w.slot, w) for w in self.read_whole(rawi, ref, None, stop)]
         return self.read_whole(rawi, ref, choice, stop, marks)
@@ -315,22 +320,43 @@ class Mushaf:
     def switched(self, rawi: str, ref: str, choice: dict, stop: bool | None = None) -> list[Word]:
         """The words of `read(rawi, ref, choice, stop)` (marks off) that may differ from the default reading's, in
         order: every word it does not list is the default reading's, as `read` gives it. Computed from the default
-        reading's walk (walk.py), re-running only the rules a changed value reaches; a `farsh:` choice changes the
-        passage, so it is read whole (every word listed). Raises as `read`."""
+        reading's walk (walk.py), re-running only the rules a changed value reaches; a `farsh:` choice the same way
+        where it changes only the text of its words (the replay starts from them, and its Choices are taken from the
+        walk), otherwise (other slots, another stop) it is read whole (every word listed). Raises as `read`."""
         choice = self._unhidden(rawi, ref, stop, choice)
-        if any(k.startswith("farsh:") for k in choice):
-            return self.read_whole(rawi, ref, choice, stop)
         try:
             W = self.walk(rawi, ref, stop)
         except ValueError:   # (the default reading is refused: no walk; the choice may still be read)
             return self.read_whole(rawi, ref, choice, stop)
-        P = W.P
+        farsh = {k: v for k, v in choice.items() if k.startswith("farsh:")}
+        fs = None
+        if farsh:   # (the words the farsh choice gives another text start the replay; its Choices from the walk too)
+            got = W.farsh_span(farsh)
+            if got is None:   # (other slots or another stop: read whole)
+                return self.read_whole(rawi, ref, choice, stop)
+            P, start = got
+            fk = RM._of_key(rawi, ref, stop, farsh)
+            if fk not in RM._OFS:
+                with _no_gc():
+                    C = W.farsh_choices(P, farsh, start)
+                RM._memo(RM._OFS, fk, lambda: C)
+            fs = P, start, RM._choices(rawi, ref, stop, farsh)
+        P = W.P if fs is None else fs[0]
         out = []
-        for i, (w, bt) in sorted(W.switched(choice).items()):
+        for i, (w, bt) in sorted(W.switched(choice, fs).items()):
             w = _copy_word(w)
             _unmark(w, lambda bt=bt: bt, P)
             out.append(w)
         return out
+
+    def _farsh_walks(self, rawi: str, ref: str, stop, choice: dict) -> bool:
+        """Whether `switched` reads this choice with `farsh:` keys over the walk (the default reading is not refused, and
+        the span under the choice has the walk's slots and stop)."""
+        try:
+            W = self.walk(rawi, ref, stop)
+        except ValueError:
+            return False
+        return W.farsh_span({k: v for k, v in choice.items() if k.startswith("farsh:")}) is not None
 
     def walk(self, rawi: str, ref: str, stop: bool | None = None) -> "WK.Walk":
         """The default reading's walk (walk.Walk), cached (the last WALKS)."""
@@ -340,7 +366,11 @@ class Mushaf:
             return self._walks[k]
         with _no_gc():
             W = WK.Walk(rawi, ref, stop, self.choices_of(rawi, ref, stop))
+        return self._put_walk(k, W)
+
+    def _put_walk(self, k, W):
         self._walks[k] = W
+        self._walks.move_to_end(k)
         while len(self._walks) > self.WALKS:
             self._walks.popitem(last=False)
         return W

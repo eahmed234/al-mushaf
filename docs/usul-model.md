@@ -295,10 +295,16 @@ the rules (one stratum on one word) reads only that word, the word before as the
 stratum before left it and the values it asks, and writes only that word and the next (§5.3). So the walk keeps every
 word's state before and after its step in every stratum, and a switched reading runs again only the steps that ask a
 value the choice changes, then every step whose inputs differ from the walk's, widening word by word until a step leaves
-its word and the next as the walk had them; the rest is reused. A `farsh:` choice changes the passage and is read
-whole; `marks` are read whole. `Mushaf.read` stays the full pass, the reference: `tests/test_model_incremental.py`
-proves every reading `checks.candidates` asks for equal to it word for word, and fails with the widening turned off;
-the record, taken the slow way, is the proof over every (rāwī, sūrah). Two shortcuts of the full pass share a run of
+its word and the next as the walk had them; the rest is reused. A `farsh:` choice that changes only the text of its
+words (the span keeps its slots and its stop) is read the same way: the replay starts from the words it changes
+(`Walk.farsh_span`), its Choices are taken from the walk's run of strata a-e under the `farsh:` part alone
+(`Walk.farsh_choices`, as `choices.of` gives them), and every word whose farsh group, keys or values change is rebuilt; a
+`farsh:` choice that adds or empties a slot, and any reading with `marks`, is read whole. The walk itself is the default
+reading's own run: `run_records` keeps its steps for the default reading without marks (`Run.walk`, `Mushaf.run`), so
+the rules are not run again for it. `Mushaf.read_whole` stays the full pass, the reference:
+`tests/test_model_incremental.py` proves every reading `checks.candidates` asks for equal to it word for word, the kept
+walk equal to a walk run alone, and the farsh Choices equal to `choices.of`'s, each with a broken twin; the record,
+taken the slow way, is the proof over every (rāwī, sūrah). Two shortcuts of the full pass share a run of
 the rules: `run_records` makes `choices.of`'s Choices from its own run of strata a-e where the selection gives every
 site the value `choices.of` reads (`records.same_values`), and `Choices.resolve` reads the stop word's stop forms from
 that run on the same condition (`Choices.same_run`); otherwise each runs the rules again.

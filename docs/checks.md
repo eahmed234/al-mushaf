@@ -165,8 +165,8 @@ its end, `choices()`), `options` (every other reading) and `stops` (the āyah-by
 al-taʾnīth, tanwīn and the stop forms of the hamzah), so a failure says which moved. The file holds hashes only, no text.
 
 ```bash
-python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 24 rows, about 75 s of CPU
-nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 60 min on 7 cores (the take: 3,616 s wall, 17,941 s CPU)
+python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 24 rows, about 65 s of CPU (11 s on 6 cores)
+nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 8 min on 7 cores (463 s wall, 3,185 s CPU on 2026-12-14)
 python3 tools/recorded.py check --rawi warsh --surah 2   # one rāwī or sūrah (--rawi, --surah take lists and ranges)
 nice taskset -c 0-6 python3 tools/recorded.py take --accept --jobs 7   # re-record after an intended change
 ```

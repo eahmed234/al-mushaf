@@ -48,7 +48,7 @@ from difflib import SequenceMatcher
 
 from . import span as SP
 from .choices import _Recorder, _cite, _run, _watch, keeps, of, sort_key
-from .rules import RULES, Passage, Rule as RuleFn, run
+from .rules import RULES, STRATA, Passage, Rule as RuleFn, run
 from .signs import spine
 from .sources import farsh_texts, tahrir_budur
 from .statements import Answer, Params, count_of, load as statements, meta
@@ -275,6 +275,8 @@ class Run:
     marks: list         # per hit: {word index: set of cluster indices} on the word before the waqf stratum
     words: list         # [Word]
     asked: list = field(default_factory=list)   # statements.Params.asked: (slot, key, value, where from)
+    walk: object = field(default=None, repr=False)   # the default reading's walk.Walk, where run_records was asked to
+    # keep it (`walk`); Mushaf.run takes it off into its own cache of walks
 
 
 # --- the memo: what run_records reads again for every reading of a span ---------------------------------------------
@@ -444,10 +446,19 @@ def to_stop_form(words: list, slot: str, bt: str, text: str | None) -> None:
                     e["clusters"] = sorted({map_cluster(a_, b_, c) for c in e["clusters"]})
 
 
-def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None, marks: bool = True) -> Run:
+def _keeps_walk(walk: bool, marks: bool, choice: dict) -> bool:
+    """Whether run_records keeps its steps as the walk: asked to, and the default reading (no choice) without marks
+    (a walk is the default reading's; the marks tag the words with segment ids)."""
+    return walk and not marks and not choice
+
+
+def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None, marks: bool = True,
+                walk: bool = False) -> Run:
     """The reading and its records (module docstring). `marks` False leaves out what only the marks read (the segment
     ids, the second act of records._track, the comparison of each word with its text before the uṣūl): every rule's
-    `at` is then empty but a farsh feature's, and the rest of the Run is the same (Mushaf.read without marks)."""
+    `at` is then empty but a farsh feature's, and the rest of the Run is the same (Mushaf.read without marks).
+    `walk` True, for the default reading (no choice) without marks: the run keeps its steps and hands them on as the
+    reading's walk.Walk (`Run.walk`), so the walk is not run again (Mushaf.walk)."""
     choice = dict(choice or {})
     S = statements()
     # Where choices.of has not read the span yet, its run of the rules (strata a-e, the values of the choice's `farsh:`
@@ -478,18 +489,24 @@ def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | No
     if marks:
         rules = _track(rules, log, ids, P.all, hafs)
     passage = Passage(ws, P.stops, count_of(rawi))
-    hits = run(passage, p, tuple(x for x in rules if x.stratum != "f"))
+    keep = [] if _keeps_walk(walk, marks, choice) else None   # (each stratum's steps, for the walk: rules.run)
+    first = [w.copy() for w in ws] if keep is not None else None
+    hits = run(passage, p, tuple(x for x in rules if x.stratum != "f"), keep=keep)
     before = [w.copy() for w in ws]
     if fused:
         C = _of_from(rawi, ref, stop, farsh, P, before, p, hits)
         r = C.resolve(choice)
         sel = {**choice, **r.selection}
         if not same_values(p, sel, hits):
-            return run_records(rawi, ref, choice, stop)   # (its Choices are memoised now: the run under its selection)
+            return run_records(rawi, ref, choice, stop, walk=walk)   # (its Choices are memoised now: the run under its
+            # selection; with marks, as before: Mushaf.run keeps it for a read with marks or without)
         waqf = {P.stop_word: r.waqf} if r.waqf is not None else {}
         p.choice, p.waqf = dict(sel), dict(waqf)
         p.asked = [(P.all[s.i], s.key, *p.value(s.answer, P.all[s.i])) for s in p.sites]   # (where each came from)
-    hits += run(passage, p, tuple(x for x in rules if x.stratum == "f"))
+    if keep is None:
+        hits += run(passage, p, tuple(x for x in rules if x.stratum == "f"))
+    else:
+        run(passage, p, tuple(x for x in rules if x.stratum == "f"), keep=keep, hits=hits)
     if not (len(hits) == len(p.sites) == (len(log) if marks else len(hits))):
         raise RuntimeError(f"records: {len(hits)} hits, {len(p.sites)} sites asked, {len(log)} acts logged")
     n = len(P.slots)
@@ -500,7 +517,12 @@ def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | No
     bare = [_untag(w) for w in before] if marks else before
     bt = [write(w, sg.get(s)) for s, w in zip(P.all, bare)]
     if not marks:
-        return _assemble(rawi, P, C, r, p, hits, kept, own, [{} for _ in p.sites], bare, ws, bt)
+        out = _assemble(rawi, P, C, r, p, hits, kept, own, [{} for _ in p.sites], bare, ws, bt)
+        if keep is not None:
+            from .walk import Walk
+            names = [st for st in STRATA if any(x.stratum == st for x in rules)]
+            out.walk = Walk(rawi, ref, stop, C, (first, keep, hits, p.sites, own, names))
+        return out
     orig = dict(P.texts)
     changed = [diff(_sorted(clusters(orig.get(s, ""))), _sorted(clusters(t))) for s, t in zip(P.all, bt)]
     pos = [{_id(x): j for j, x in reversed(list(enumerate(w)))} for w in before]

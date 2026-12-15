@@ -163,11 +163,21 @@ class Statements:
         ck = (rawi, key, slot, frozenset(tags) if tags else None, edition, tuple(options))
         if ck in self._cache:
             return self._cache[ck]
-        base = key
+        base = self._read_as(key, slot)
+        a = self._answer(rawi, base, slot, self._candidates(base, slot, tags, edition, options))
+        self._cache[ck] = a
+        return a
+
+    def _read_as(self, key: str, slot: str) -> str:
+        """The key read at the slot: the asked key, or the table's own case at a refiled place."""
         rf = next((self.refile[r, slot] for r in self._rules(key) if (r, slot) in self.refile), None)
         if rf is not None and key not in rf["as"]:
-            base = rf["as"][0]
-        cands = self._candidates(base, slot, tags, edition, options)
+            return rf["as"][0]
+        return key
+
+    def _answer(self, rawi: str, base: str, slot: str, cands) -> Answer:
+        """resolve's answer from the candidates of the key read (`base`) at the slot. Whether it raises (Conflict,
+        NoValue) depends on the rāwī, `base` and `cands` alone; the slot only names the choice key."""
         win = self._best(rawi, base, cands)
         if win is None:
             vals, st = self._default(rawi, base, cands)
@@ -184,7 +194,6 @@ class Statements:
                     if set(vals) != set(other):
                         choice = f"{base}@{slot}"
             a = Answer(list(vals), choice, base, st)
-        self._cache[ck] = a
         return a
 
     def values(self, rawi: str, key: str, slot: str, **kw) -> list[str]:
@@ -223,13 +232,27 @@ def conflicts(S: Statements, ruwat) -> list[str]:
     """Every site a selector names where two statements of equal rank name one rāwī, and every key whose rāwī has no
     value."""
     out = []
+    # S.resolve(r, k, p, edition=ed) for every site, rāwī and edition, the same messages in the same order, without
+    # its per-call work: a site's candidates (no tags, no options) do not depend on the rāwī, so they are found once
+    # per site and edition; and whether resolve raises, and its message, depend on the rāwī, the key read and the
+    # candidates alone (Statements._answer), so each such triple is judged once (most places share their statements).
+    seen: dict = {}   # (rāwī, key read, (rank, statement) of each candidate) → the error message, or None
     for k, p in sorted(S.sites()):
+        per_ed = []
+        for ed in ("sughra", "kubra"):
+            base = S._read_as(k, p)
+            cands = S._candidates(base, p, frozenset(), ed, ())
+            per_ed.append((base, cands, (base, tuple((rank, id(s)) for rank, s in cands))))
         for r in ruwat:
-            for ed in ("sughra", "kubra"):
-                try:
-                    S.resolve(r, k, p, edition=ed)
-                except (Conflict, NoValue) as e:
-                    out.append(f"{p} {e}")
+            for base, cands, sig in per_ed:
+                if (r, sig) not in seen:
+                    try:
+                        S._answer(r, base, p, cands)
+                        seen[r, sig] = None
+                    except (Conflict, NoValue) as e:
+                        seen[r, sig] = str(e)
+                if seen[r, sig] is not None:
+                    out.append(f"{p} {seen[r, sig]}")
     for k in S.keys:
         for r in ruwat:
             try:

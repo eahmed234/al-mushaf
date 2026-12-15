@@ -70,6 +70,7 @@ def _sort_marks(cl: str) -> str:
     return base + "".join(sorted(marks, key=lambda m: _RANK.get(m, 3)))
 
 
+@lru_cache(maxsize=1 << 17)   # (a pure function of the text: the spine's 77,430 words have about 18,000 forms)
 def normalize(word: str) -> str:
     """Internal encoding of one word.
 

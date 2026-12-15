@@ -74,10 +74,16 @@ def has_sign(word) -> bool:
 
 @lru_cache(maxsize=1)
 def _spine() -> SignSet:
+    from . import write as W
     from .decode import decode
     from .sources import words
+    # (decode reads a boundary sign only from these code points: a word with none of them has no sign, and is not
+    # decoded here; the base words decode the words a reading needs)
+    marks = frozenset(W.PAUSE.values()) | {W.SAJDAH, W.SAJDAH_LINE}
     out = {}
     for slot, w in words().items():
+        if marks.isdisjoint(w):
+            continue
         s = of(decode(w))
         if s:
             out[slot] = s
