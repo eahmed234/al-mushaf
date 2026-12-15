@@ -171,6 +171,7 @@ def _tok_keys(tok: str) -> tuple[str, str]:
     return skel(tok), akey(tok)
 
 
+@lru_cache(maxsize=1 << 20)  # pure in the two words, which find_all and align ask again and again
 def _same(tok: str, hafs_word: str) -> bool:
     """The book's word is the Ḥafṣ word (the skeleton, a prefix allowed); a word of three letters or fewer must also
     have the alif key (قال is not قُل, له not ٱللَّه, فيه not فِيهَا)."""
@@ -225,6 +226,7 @@ def _prefixed(book: str, hafs: str) -> bool:
     return book == hafs or (hafs[:1] in PREFIX and hafs[1:] == book) or (len(hafs) > 2 and all(c in PREFIX for c in hafs[:2]) and hafs[2:] == book)
 
 
+@lru_cache(maxsize=1 << 20)
 def same(book: str, hafs: str) -> bool:
     """Equal skeletons, the Ḥafṣ word perhaps with a prefix; a final yāʾ in one and not the other is allowed
     (the Ḥafṣ text drops the yāʾāt al-zawāʾid the book writes: آتاني / ءَاتَىٰنِ)."""

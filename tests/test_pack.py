@@ -291,9 +291,14 @@ class SameBytes(unittest.TestCase):
         root = Path(K.__file__).resolve().parents[1]
         code = ("from mushaf_model.api import Mushaf; from render import pack as K; "
                 "pk, fx = K.build_page(Mushaf(), 'abul_harith', 35); print(K._dump(pk) + K._dump(fx))")
-        out = [subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
-                              env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}).stdout
-               for seed in ("1", "3")]
+        # the two processes side by side (each builds the page from a cold start: about 15 s of CPU apiece)
+        procs = [subprocess.Popen([sys.executable, "-c", code], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}) for seed in ("1", "3")]
+        out = []
+        for p in procs:
+            o, e = p.communicate()
+            self.assertEqual(p.returncode, 0, e)
+            out.append(o)
         import re
         as_base = [re.search(r'"as_base":\{[^}]*\}', o).group(0) for o in out]
         self.assertEqual(as_base[0], '"as_base":{"imala_alif_tanith":"imala_ya","ibdal_sakin_lam":"ibdal_sakin"}')

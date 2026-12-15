@@ -25,9 +25,11 @@ from functools import lru_cache
 
 from mushaf_core.spine import _projection, projection, slot_data, words
 
-from mushaf_model.text import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
+from mushaf_model.text import skel as _skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
 from .kfgqpc import FILES, MIRROR
+
+skel = lru_cache(maxsize=None)(_skel)  # a pure function of the word, asked of every spine and KFGQPC word of every riwāyah
 
 UNNUMBERED_BASMALAH = {"qalun", "warsh", "duri_abuamr", "susi"}
 BASMALAH = ["1:1:1", "1:1:2", "1:1:3", "1:1:4"]

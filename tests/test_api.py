@@ -132,7 +132,9 @@ class Reading(unittest.TestCase):
 class AgainstKFGQPC(unittest.TestCase):
     def test_al_fatihah_and_al_baqarah(self):
         """Every difference from KFGQPC is explained (data/kfgqpc_explained.yaml): none open (it was a ratio, > 0.97)."""
-        from checks.api import check, explained
+        from checks.api import explained
+
+        from .shared import kfgqpc_check as check  # checks.api.check, once per run for a default Mushaf while nothing is patched
         m = api.Mushaf()
         ex = explained()
         for rawi in ("warsh", "qalun", "susi"):
@@ -148,8 +150,9 @@ class AgainstKFGQPC(unittest.TestCase):
         from unittest import mock
 
         from checks import api as checks_api
+        from .shared import kfgqpc_check
         m = api.Mushaf()
-        base = checks_api.check("hafs", 4, m)
+        base = kfgqpc_check("hafs", 4, m)  # checks.api.check, once per run while nothing is patched (the planted run below patches)
         real = checks_api.kwords("hafs")
 
         def planted(rawi):

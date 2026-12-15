@@ -51,7 +51,7 @@ from .choices import _Recorder, _cite, _run, _watch, keeps, of, sort_key
 from .rules import RULES, Passage, Rule as RuleFn, run
 from .signs import spine
 from .sources import farsh_texts, tahrir_budur
-from .statements import Answer, count_of, load as statements, meta
+from .statements import Answer, Params, count_of, load as statements, meta
 from .text import clusters
 from .variants import group_key
 from .write import clusters as seg_clusters, write
@@ -172,28 +172,40 @@ def _real(w, j) -> str | None:
     return None
 
 
-def _track(rules, log: list, ids: _Ids, found: list, own: dict, slots: list, hafs: set):
+def _owned(rules, found: list, own: dict):
+    """The rules with idgham_kabir's `find` wrapped to note each site's own case in `own` (site index in `found` → case:
+    kabir_case)."""
+    from .idgham import kabir_case
+    out = []
+    for r in rules:
+        if r.name != "idgham_kabir":
+            out.append(r)
+            continue
+
+        def find(ctx, f=r.find):
+            k = len(found)
+            sites = f(ctx)
+            if sites:
+                c = kabir_case(ctx)
+                for n in range(len(sites)):
+                    own[k + n] = c
+            return sites
+        out.append(RuleFn(r.name, r.stratum, find, r.act))
+    return tuple(out)
+
+
+def _track(rules, log: list, ids: _Ids, slots: list, hafs: set):
     """The rules with `act` wrapped to log, for each site acted on, the touched segments as (word, id) (None: past the
-    word's end), and idgham_kabir's `find` to note each site's own case in `own` (site index → case: kabir_case).
+    word's end).
 
     Where the value read is not Ḥafṣ's there (the statements' first value for him at the slot), the act is also run with
     Ḥafṣ's value on a copy of the words around the site as they stand before it acts, and the segments that would touch
     are logged too: the letters the value decides (a qaṣr leaves the base word's letter as it is, but Ḥafṣ's text draws
     the sign there; a ṣilah Ḥafṣ writes that the rāwī reads without: the letter that would stand there)."""
-    from .idgham import kabir_case
     from .rules import Ctx
     S = statements()
     out = []
     for r in rules:
-        def find(ctx, f=r.find, name=r.name):
-            k = len(found)
-            sites = f(ctx)
-            if name == "idgham_kabir" and sites:
-                c = kabir_case(ctx)
-                for n in range(len(sites)):
-                    own[k + n] = c
-            return sites
-
         def act(ctx, site, v, a=r.act):
             if "record" not in (S.keys.get(site.key) or {}):
                 log.append([])
@@ -234,7 +246,7 @@ def _track(rules, log: list, ids: _Ids, found: list, own: dict, slots: list, haf
                             refs.append(ref)
             log.append(refs)
             return touched
-        out.append(RuleFn(r.name, r.stratum, find if r.name == "idgham_kabir" else r.find, act))
+        out.append(RuleFn(r.name, r.stratum, r.find, act))
     return tuple(out)
 
 
@@ -270,9 +282,12 @@ class Run:
 # ran choices.of and Ḥafṣ's run of the span again, though neither reads the choice beyond its farsh part (measured in
 # stage 2: 137 calls of choices.of for 22 distinct keys, 137 of Ḥafṣ's run for 5, on 16 pages). Both are kept here,
 # keyed on all they read (`_of_key`, `_hafs_key`); the rules, statements and data they also read do not change in a
-# process. Bounded (MEMO entries each, least recently used dropped first); per process, so a forked pool worker has
-# its own copy. A test that patches what they read clears it (`clear_memo`).
+# process. Bounded (MEMO and HAFS_MEMO entries, least recently used dropped first); per process, so a forked pool
+# worker has its own copy. A test that patches what they read clears it (`clear_memo`). Ḥafṣ's runs are kept by the
+# thousand: they are small (two sets of slots), every rāwī's reading of the span reads the same one, and a check of a
+# sūrah reads each of its āyāt as a passage (tools/recorded.py's stops) besides the sūrah.
 MEMO = 32
+HAFS_MEMO = 4096
 _OFS: OrderedDict = OrderedDict()
 _HAFS: OrderedDict = OrderedDict()
 
@@ -299,7 +314,7 @@ def _memo(cache: OrderedDict, key: tuple, make):
         cache.move_to_end(key)
         return cache[key]
     v = cache[key] = make()
-    while len(cache) > MEMO:
+    while len(cache) > (HAFS_MEMO if cache is _HAFS else MEMO):
         cache.popitem(last=False)
     return v
 
@@ -319,6 +334,26 @@ def _choices(rawi: str, ref: str, stop, choice: dict):
     a field of its Run's `choices` (a test sets `hits` or `forms`) changes no other run's; its lists and dicts are
     shared and no caller changes them in place (api.Mushaf.prepare copies `avail`)."""
     return dataclasses.replace(_memo(_OFS, _of_key(rawi, ref, stop, choice), lambda: of(rawi, ref, stop, choice)))
+
+
+def same_values(p, sel: dict, hits: list) -> bool:
+    """Whether the selection `sel` gives every site `p` asked the value its run read (`hits`, one per site): then a run
+    under `sel` is that run, step for step (rules.run_word reads no choice but through these values)."""
+    q = Params(p.rawi, p.slots, sel)
+    return all(q.value(s.answer, p.slots[s.i])[0] == h.value for s, h in zip(p.sites, hits))
+
+
+def _of_from(rawi: str, ref: str, stop, farsh: dict, P, before: list, p, hits: list):
+    """choices.of from run_records' own run of strata a-e under the `farsh:` part of the choice alone (`before` the words
+    it left, `p` its Params, `hits`): choices.of_run on that run with the segment ids taken off (the words, each site's
+    segment tags), memoised as choices.of's, a copy returned (as `_choices`)."""
+    from .choices import _Recorder, of_run
+    bare = [_untag(w) for w in before]
+    q = _Recorder(rawi, P.all, farsh, words=bare, found=[])
+    q.sites = [dataclasses.replace(s, seg_tags=frozenset(t for t in s.seg_tags if not t.startswith(ID)), stop=False)
+               for s in p.sites]
+    C = of_run(rawi, ref, stop, farsh, P, bare, q, list(hits))
+    return dataclasses.replace(_memo(_OFS, _of_key(rawi, ref, stop, farsh), lambda: C))
 
 
 def _hafs_of(H, hp) -> tuple[frozenset, frozenset]:
@@ -365,44 +400,116 @@ def _case_name(cat: str, own: str | None = None):
     return t, meta("cases")[t][k]
 
 
-def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> Run:
-    """The reading and its records (module docstring)."""
+def rule_of(rawi: str, C, r, s, h, own_case, at: list) -> Rule:
+    """The record of a kept site `s` (choices.Site) and its hit `h` (rules.Hit): `own_case` its idgham_kabir case,
+    `at` its marks."""
+    a = s.answer
+    key, cat = a.key, a.base
+    t, case = _case_name(cat, own_case if h.key == "idgham_kabir" else None)
+    wujuh = {v: list(c) for v, c in C.avail[key].items()} if key in C.avail else \
+        {v: _cite(a.statement, rawi, v) for v in a.values}
+    return Rule(cat, t, case, wujuh, r.selection.get(key, h.value), _record_info(cat).get("drawn", True), at)
+
+
+def word_of(rawi: str, P, r, i: int, rules: list, bt: str, text: str | None) -> Word:
+    """Slot i's Word: `rules` its kept sites' records in order (the farsh feature is added after them), `bt` the word
+    written after strata a-e, `text` (the stop word's only) written after the waqf stratum."""
+    s = P.slots[i]
+    src = P.sub[s][1] if s in P.sub else "hafs"
+    g = P.sub[s][2] if s in P.sub else None
+    if g and g.get("feature") and bt:
+        f = g["feature"]
+        k = map_cluster(clusters(g["text"]), clusters(bt), f["at"])
+        rules.append(Rule(FARSH_FEATURE, "farsh_text", farsh_texts()[s]["case"],
+                          {group_key(x): x.get("from") or [] for x in SP.groups(rawi, s).values()},
+                          f["name"], False, [{"slot": s, "clusters": [k]}], dict(f)))
+    stop_form = P.stop_word is not None and s == P.stop_word and r.waqf is not None
+    w = Word(s, SP.hafs_text(s), None if src == "none" else (text if stop_form else bt), P.farsh[s][0], rules,
+             stop=(s == P.stop), tahrir=tahrir_budur().get(s, []), source=src, wanted=(g or {}).get("wanted"))
+    if stop_form:
+        w.waqf = r.waqf
+    return w
+
+
+def to_stop_form(words: list, slot: str, bt: str, text: str | None) -> None:
+    """The marks on the stop word (`slot`), its own rules' and a neighbour's (in `words`), moved from the word in waṣl
+    (`bt`) to its stop form (`text`), by its letters."""
+    if text == bt:
+        return
+    a_, b_ = clusters(bt), clusters(text)
+    for x in words:
+        for ru in x.rules:
+            for e in ru.at:
+                if e["slot"] == slot:
+                    e["clusters"] = sorted({map_cluster(a_, b_, c) for c in e["clusters"]})
+
+
+def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None, marks: bool = True) -> Run:
+    """The reading and its records (module docstring). `marks` False leaves out what only the marks read (the segment
+    ids, the second act of records._track, the comparison of each word with its text before the uṣūl): every rule's
+    `at` is then empty but a farsh feature's, and the rest of the Run is the same (Mushaf.read without marks)."""
     choice = dict(choice or {})
-    C = _choices(rawi, ref, stop, choice)
-    r = C.resolve(choice)
-    P = C.span
     S = statements()
-    sel = {**choice, **r.selection}
-    waqf = {P.stop_word: r.waqf} if r.waqf is not None else {}
+    # Where choices.of has not read the span yet, its run of the rules (strata a-e, the values of the choice's `farsh:`
+    # part alone) is made here and its Choices taken from it (`_of_from`): it is this reading's own run wherever the
+    # selection read gives every site the value of choices.of's (the default reading; a choice no site of strata a-e
+    # asks, as the stop form), so one run of the rules serves both. Otherwise the reading is run again under its selection.
+    farsh = {k: v for k, v in choice.items() if k.startswith("farsh:")}
+    fused = _of_key(rawi, ref, stop, choice) not in _OFS
+    if fused:
+        P = SP.read(rawi, ref, stop, farsh)
+        sel, waqf = farsh, {}
+    else:
+        C = _choices(rawi, ref, stop, choice)
+        r = C.resolve(choice)
+        P = C.span
+        sel = {**choice, **r.selection}
+        waqf = {P.stop_word: r.waqf} if r.waqf is not None else {}
     ws = P.words()
-    _tag_words(ws)
+    if marks:
+        _tag_words(ws)
     found: list = []
     log: list = []
     ids = _Ids()
     own: dict = {}   # site index → its own case (idgham_kabir)
     p = _Params(rawi, P.all, sel, waqf=waqf, words=ws, found=found)
-    rules = _track(_watch(RULES, found), log, ids, found, own, P.all, hafs_sites(ref, stop, p))
+    rules = _owned(_watch(RULES, found), found, own)
+    hafs = hafs_sites(ref, stop, p)
+    if marks:
+        rules = _track(rules, log, ids, P.all, hafs)
     passage = Passage(ws, P.stops, count_of(rawi))
     hits = run(passage, p, tuple(x for x in rules if x.stratum != "f"))
     before = [w.copy() for w in ws]
+    if fused:
+        C = _of_from(rawi, ref, stop, farsh, P, before, p, hits)
+        r = C.resolve(choice)
+        sel = {**choice, **r.selection}
+        if not same_values(p, sel, hits):
+            return run_records(rawi, ref, choice, stop)   # (its Choices are memoised now: the run under its selection)
+        waqf = {P.stop_word: r.waqf} if r.waqf is not None else {}
+        p.choice, p.waqf = dict(sel), dict(waqf)
+        p.asked = [(P.all[s.i], s.key, *p.value(s.answer, P.all[s.i])) for s in p.sites]   # (where each came from)
     hits += run(passage, p, tuple(x for x in rules if x.stratum == "f"))
-    if not (len(hits) == len(p.sites) == len(log)):
+    if not (len(hits) == len(p.sites) == (len(log) if marks else len(hits))):
         raise RuntimeError(f"records: {len(hits)} hits, {len(p.sites)} sites asked, {len(log)} acts logged")
     n = len(P.slots)
     kept = [k for k, s in enumerate(p.sites) if s.i < n and keeps(s, P, p, ref, stop)]
     kept.sort(key=lambda k: sort_key(p.sites[k], S.keys))
 
     sg = spine()
-    orig = dict(P.texts)
-    bare = [_untag(w) for w in before]
+    bare = [_untag(w) for w in before] if marks else before
     bt = [write(w, sg.get(s)) for s, w in zip(P.all, bare)]
+    if not marks:
+        return _assemble(rawi, P, C, r, p, hits, kept, own, [{} for _ in p.sites], bare, ws, bt)
+    orig = dict(P.texts)
     changed = [diff(_sorted(clusters(orig.get(s, ""))), _sorted(clusters(t))) for s, t in zip(P.all, bt)]
     pos = [{_id(x): j for j, x in reversed(list(enumerate(w)))} for w in before]
     cl = [_cluster_of(w) for w in before]
     marks = []
+    kept_set = set(kept)
     for k, s in enumerate(p.sites):
         m: dict[int, set] = {}
-        if k in kept:
+        if k in kept_set:
             for wi, ref_ in log[k]:
                 if abs(wi - s.i) > 1 or wi >= len(before) or not before[wi]:
                     continue
@@ -414,45 +521,24 @@ def run_records(rawi: str, ref: str, choice: dict | None = None, stop: bool | No
                     m.setdefault(wi, set()).add(c)
         marks.append(m)
 
-    after = [_untag(w) for w in ws]
+    return _assemble(rawi, P, C, r, p, hits, kept, own, marks, bare, [_untag(w) for w in ws], bt)
+
+
+def _assemble(rawi, P, C, r, p, hits, kept, own, marks, bare, after, bt) -> Run:
+    """The Run of run_records from its run of the rules: each slot's Word, its kept sites' records in order."""
+    sg = spine()
     stop_i = P.slots.index(P.stop_word) if P.stop_word else None
-    texts = [write(w, sg.get(s)) for s, w in zip(P.slots, after)]
     by_word: dict[int, list] = {}
     for k in kept:
-        s, h = p.sites[k], hits[k]
-        a = s.answer
-        key = a.key
-        cat = a.base
-        t, case = _case_name(cat, own.get(k) if h.key == "idgham_kabir" else None)
-        wujuh = {v: list(c) for v, c in C.avail[key].items()} if key in C.avail else \
-            {v: _cite(a.statement, rawi, v) for v in a.values}
+        s = p.sites[k]
         at = [{"slot": P.all[wi], "clusters": sorted(m)} for wi, m in sorted(marks[k].items())]
-        by_word.setdefault(s.i, []).append(
-            Rule(cat, t, case, wujuh, r.selection.get(key, h.value), _record_info(cat).get("drawn", True), at))
+        by_word.setdefault(s.i, []).append(rule_of(rawi, C, r, s, hits[k], own.get(k), at))
     out = []
-    tah = tahrir_budur()
     for i, s in enumerate(P.slots):
-        src = P.sub[s][1] if s in P.sub else "hafs"
-        g = P.sub[s][2] if s in P.sub else None
-        rules = by_word.get(i, [])
-        if g and g.get("feature") and bt[i]:
-            f = g["feature"]
-            k = map_cluster(clusters(g["text"]), clusters(bt[i]), f["at"])
-            rules.append(Rule(FARSH_FEATURE, "farsh_text", farsh_texts()[s]["case"],
-                              {group_key(x): x.get("from") or [] for x in SP.groups(rawi, s).values()},
-                              f["name"], False, [{"slot": s, "clusters": [k]}], dict(f)))
-        text = None if src == "none" else (texts[i] if i == stop_i and r.waqf is not None else bt[i])
-        w = Word(s, SP.hafs_text(s), text, P.farsh[s][0], rules, stop=(s == P.stop), tahrir=tah.get(s, []),
-                 source=src, wanted=(g or {}).get("wanted"))
-        if i == stop_i and r.waqf is not None:
-            w.waqf = r.waqf
-            if text != bt[i]:   # (the marks on the stop word, its own rules' and a neighbour's, moved to the stop form)
-                a_, b_ = clusters(bt[i]), clusters(text)
-                for x in out + [w]:
-                    for ru in x.rules:
-                        for e in ru.at:
-                            if e["slot"] == s:
-                                e["clusters"] = sorted({map_cluster(a_, b_, c) for c in e["clusters"]})
+        text = write(after[i], sg.get(s)) if i == stop_i else None
+        w = word_of(rawi, P, r, i, by_word.get(i, []), bt[i], text)
+        if i == stop_i and w.waqf is not None:
+            to_stop_form(out + [w], s, bt[i], w.text)
         out.append(w)
     return Run(P, C, r, bare, after, p.sites, hits, kept, marks, out, p.asked)
 

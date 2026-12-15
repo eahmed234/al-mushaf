@@ -126,8 +126,11 @@ and returns the segments it touched, so marks are exact and nothing is diffed. A
 
 - never names a rāwī and never reads a place list; its parameters come from the statements through
   `statements.Params`;
-- reads its own word, the first segment of the next word and whether the boundary after its word is a stop or a join
-  (`rules.Ctx`: `stop`, `joined`, `sura_end`); it writes a neighbour only through the stratum that owns the mark;
+- reads its own word, the next word as the stratum before left it (most rules its first segment; the naql and the two
+  hamzahs across words, the idghām the whole word), the word before as its own stratum left it (`Ctx.prv`: the naql's
+  tanwīn before, the waqf stratum's class) and whether the boundary after its word is a stop or a join (`rules.Ctx`:
+  `stop`, `joined`, `sura_end`); it writes its own word and the next, the next only through the stratum that owns the
+  mark (`rules.run_word`, which the fast path of §8 relies on);
 - runs in a fixed stratum. A rule may read what earlier strata left, never another rule's choice.
 
 Rules stay Python. A rule language in YAML would be a second engine to maintain.
@@ -284,6 +287,21 @@ The record, KFGQPC, the validator and the tests prove the model; no other engine
   (known keys, rules, rāwī ids, slots, values, cites; no two statements of equal rank on one site).
 - **The tests** (`tests/test_model_*.py` and the rest of `tests/`): each stratum with broken inputs that must fail, the
   decoder and writer round trip, and the pack and page tests on top ([checks.md](checks.md)).
+
+**The fast path.** A reading under a switched choice is computed from the default reading's walk (`walk.py`), not read
+whole: `Mushaf.switched` gives the words it may change (every other word is the default reading's), `Mushaf.switches`
+and `checks.candidates` read through it, and `tools/recorded.py` captures every non-default reading with it. A step of
+the rules (one stratum on one word) reads only that word, the word before as the stratum left it, the word after as the
+stratum before left it and the values it asks, and writes only that word and the next (§5.3). So the walk keeps every
+word's state before and after its step in every stratum, and a switched reading runs again only the steps that ask a
+value the choice changes, then every step whose inputs differ from the walk's, widening word by word until a step leaves
+its word and the next as the walk had them; the rest is reused. A `farsh:` choice changes the passage and is read
+whole; `marks` are read whole. `Mushaf.read` stays the full pass, the reference: `tests/test_model_incremental.py`
+proves every reading `checks.candidates` asks for equal to it word for word, and fails with the widening turned off;
+the record, taken the slow way, is the proof over every (rāwī, sūrah). Two shortcuts of the full pass share a run of
+the rules: `run_records` makes `choices.of`'s Choices from its own run of strata a-e where the selection gives every
+site the value `choices.of` reads (`records.same_values`), and `Choices.resolve` reads the stop word's stop forms from
+that run on the same condition (`Choices.same_run`); otherwise each runs the rules again.
 
 The facade (`mushaf_model/api.py`) keeps the call signature render and the pack build use: `read`, `prepare`,
 `choices`, `farsh_texts`, `stop_word`, `switches`, `places`, `tied` ([api.md](api.md)). Where the model has a key with

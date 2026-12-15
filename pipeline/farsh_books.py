@@ -1217,17 +1217,25 @@ def combine(sura: int, wafi_pages: list[int] | None = None, idah_pages: list[int
 ALL = "all extracted pages"
 
 
+# libyaml's emitter where PyYAML has it (about five times faster); the same bytes as the pure-Python dumper's on all 2,350
+# places of data/farsh_books
+def _dumper():
+    import yaml
+    return getattr(yaml, "CSafeDumper", yaml.SafeDumper)
+
+
 def text(sura: int, places: list[dict], wafi: str = ALL, idah: str = ALL) -> str:
     """data/farsh_books/SSS.yaml as combine's places make it, with each place's NOTES above its entry."""
     import yaml
 
+    _Dumper = _dumper()
     out = [f"# Farsh of surah {sura} from al-Wāfī ({wafi}) and al-Īḍāḥ ({idah}): pipeline/farsh_books.py\n"]
     for p in places:
         out += [f"# {line}\n" for line in NOTES.get(p["place"][0], [])]
         if p.get("_edit"):
             out.append(f"# edited in {p['_edit']}\n")
-        out.append(yaml.safe_dump([{k: v for k, v in p.items() if not k.startswith("_")}], allow_unicode=True,
-                                  sort_keys=False, width=200, default_flow_style=None))
+        out.append(yaml.dump([{k: v for k, v in p.items() if not k.startswith("_")}], Dumper=_Dumper, allow_unicode=True,
+                             sort_keys=False, width=200, default_flow_style=None))
     return "".join(out)
 
 

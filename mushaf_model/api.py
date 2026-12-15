@@ -8,6 +8,7 @@ them from the model (span.py, choices.py, records.py).
     m.farsh_texts(rawi, slot)                      # group key → the options it realises
     m.stop_word(rawi, ref, stop=None)              # the stop word as the default reading reads it, before its stop form
     m.switches(rawi, ref, stop=None)(choice)       # {slot: text} where the choice's reading differs from the default
+    m.switched(rawi, ref, choice, stop=None)       # [Word] of the choice's reading that may differ from the default's
     m.places                                       # data/statements/place_wujuh.yaml's place statements
     tied(occs, avail)                              # {key: the key it follows}
 
@@ -25,8 +26,11 @@ them from the model (span.py, choices.py, records.py).
   HIDE hides (below; so are `prepare`'s).
 - `stop_word`: the stop word's segments after strata a-e of the default reading (choices.Choices.stop_text), written with
   the spine's signs; None where the rāwī chooses no stop form there (span.Span.stop_word).
-- `switches`: the reading read again under the choice (the same result as reading again; the
-  model has no recorded walk), compared with the default reading.
+- `switches`: the reading under the choice (`switched`) compared with the default reading.
+- `switched`: the words of `read(rawi, ref, choice, stop)` (no marks) that may differ from the default reading's, from the
+  default reading's walk (walk.py, docs/usul-model.md §8 "The fast path"): only the rules a changed value reaches are run
+  again. A `farsh:` choice is read whole. `read` without marks reads a choice this way; `read_whole` is the full pass,
+  the reference (and `read` with `m.fast = False`).
 
 **Not here** (no caller in render/ or the pack build): `count`, `who`, `explain`; the kubrā
 edition, options and al-Budūr's farsh table (`Mushaf(edition=..., options=..., farsh=...)` other than the default
@@ -50,6 +54,7 @@ from typing import NamedTuple
 from . import choices as CH
 from . import records as RM
 from . import span as SP
+from . import walk as WK
 from .records import FARSH_FEATURE, Rule, Word, map_cluster
 from .signs import spine
 from .sources import load_yaml
@@ -202,6 +207,18 @@ def _copy_word(w: Word) -> Word:
                 _dc(w.tahrir), w.source, _dc(w.wanted))
 
 
+def _unmark(w: Word, before, P) -> None:
+    """A word of `read` without marks: every rule's `at` emptied but a farsh feature's, which in the stop form is the
+    letter in the word before it (`before()`: the word written after strata a-e); the marks move to the stop form only
+    with `marks`."""
+    for r in w.rules:
+        if r.cat != FARSH_FEATURE:
+            r.at = []
+        elif w.waqf is not None and w.text is not None:
+            g = P.sub[w.slot][2]
+            r.at = [{"slot": w.slot, "clusters": [map_cluster(clusters(g["text"]), clusters(before()), g["feature"]["at"])]}]
+
+
 def _key(rawi, ref, stop, choice) -> tuple:
     return rawi, ref, stop, tuple(sorted((k, str(v)) for k, v in (choice or {}).items()))
 
@@ -210,6 +227,7 @@ class Mushaf:
     """The call surface over the model (module docstring)."""
 
     CACHE = 16
+    WALKS = 2   # (a walk keeps every word's state at every stratum: a long sūrah's is tens of MB)
 
     def __init__(self, edition: str = "sughra", options=(), farsh: str = "books"):
         if edition not in EDITIONS or tuple(options) or farsh not in FARSH_SOURCES:
@@ -218,6 +236,8 @@ class Mushaf:
         self.edition, self.options, self.source = edition, tuple(options), farsh
         self._runs: OrderedDict = OrderedDict()
         self._ofs: OrderedDict = OrderedDict()
+        self._walks: OrderedDict = OrderedDict()
+        self.fast = True   # `read` of a choice from the default reading's walk (`switched`); False: always `read_whole`
 
     # -- caches --------------------------------------------------------------------------------------------------------
     def _put(self, cache: OrderedDict, k, v):
@@ -227,16 +247,18 @@ class Mushaf:
             cache.popitem(last=False)
         return v
 
-    def run(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None) -> RM.Run:
+    def run(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
+            marks: bool = True) -> RM.Run:
         """The model's run of the reading (records.run_records), cached; raises as Mushaf.read. Callers must not change
-        it (`read` hands out copies)."""
+        it (`read` hands out copies). `marks` False: a run without the marks (records.run_records), or a cached one with."""
         choice = self._unhidden(rawi, ref, stop, choice)
         k = _key(rawi, ref, stop, choice)
-        if k in self._runs:
-            self._runs.move_to_end(k)
-            return self._runs[k]
+        for kk in ((k, True), (k, False)) if not marks else ((k, True),):
+            if kk in self._runs:
+                self._runs.move_to_end(kk)
+                return self._runs[kk]
         with _no_gc():
-            R = self._put(self._runs, k, RM.run_records(rawi, ref, choice, stop))
+            R = self._put(self._runs, (k, marks), RM.run_records(rawi, ref, choice, stop, marks))
         fk = _key(rawi, ref, stop, {c: v for c, v in choice.items() if c.startswith("farsh:")})
         if fk not in self._ofs:
             self._put(self._ofs, fk, R.choices)
@@ -268,22 +290,60 @@ class Mushaf:
     # -- the calls -----------------------------------------------------------------------------------------------------
     def read(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
              marks: bool = False) -> list[Word]:
-        """One reading of the span: per word its text and the records that made it (Mushaf.read)."""
-        R = self.run(rawi, ref, choice, stop)
+        """One reading of the span: per word its text and the records that made it (Mushaf.read). Without marks, a
+        choice that is not a `farsh:` one is read by `switched` over the default reading (the same words, word for word:
+        tests/test_model_incremental.py); otherwise, and with `fast` off, `read_whole`."""
+        if self.fast and choice and not marks:
+            ch = self._unhidden(rawi, ref, stop, choice)
+            if ch and not any(k.startswith("farsh:") for k in ch):
+                new = {w.slot: w for w in self.switched(rawi, ref, ch, stop)}
+                return [new.get(w.slot, w) for w in self.read_whole(rawi, ref, None, stop)]
+        return self.read_whole(rawi, ref, choice, stop, marks)
+
+    def read_whole(self, rawi: str, ref: str, choice: dict | None = None, stop: bool | None = None,
+                   marks: bool = False) -> list[Word]:
+        """`read` by the full pass: every rule on every word under the choice (records.run_records), the reference the
+        fast path is held to."""
+        R = self.run(rawi, ref, choice, stop, marks)
         out = [_copy_word(w) for w in R.words]
         if not marks:
             sg = spine()
             for i, w in enumerate(out):
-                for r in w.rules:
-                    if r.cat != FARSH_FEATURE:
-                        r.at = []
-                    elif w.waqf is not None and w.text is not None:   # (the feature's letter in the word before its
-                        # stop form: the marks move to the stop form only with `marks`)
-                        before = write(R.before[i], sg.get(w.slot))
-                        g = R.span.sub[w.slot][2]
-                        r.at = [{"slot": w.slot, "clusters": [map_cluster(clusters(g["text"]), clusters(before),
-                                                                          g["feature"]["at"])]}]
+                _unmark(w, lambda i=i, w=w: write(R.before[i], sg.get(w.slot)), R.span)
         return out
+
+    def switched(self, rawi: str, ref: str, choice: dict, stop: bool | None = None) -> list[Word]:
+        """The words of `read(rawi, ref, choice, stop)` (marks off) that may differ from the default reading's, in
+        order: every word it does not list is the default reading's, as `read` gives it. Computed from the default
+        reading's walk (walk.py), re-running only the rules a changed value reaches; a `farsh:` choice changes the
+        passage, so it is read whole (every word listed). Raises as `read`."""
+        choice = self._unhidden(rawi, ref, stop, choice)
+        if any(k.startswith("farsh:") for k in choice):
+            return self.read_whole(rawi, ref, choice, stop)
+        try:
+            W = self.walk(rawi, ref, stop)
+        except ValueError:   # (the default reading is refused: no walk; the choice may still be read)
+            return self.read_whole(rawi, ref, choice, stop)
+        P = W.P
+        out = []
+        for i, (w, bt) in sorted(W.switched(choice).items()):
+            w = _copy_word(w)
+            _unmark(w, lambda bt=bt: bt, P)
+            out.append(w)
+        return out
+
+    def walk(self, rawi: str, ref: str, stop: bool | None = None) -> "WK.Walk":
+        """The default reading's walk (walk.Walk), cached (the last WALKS)."""
+        k = (rawi, ref, stop)
+        if k in self._walks:
+            self._walks.move_to_end(k)
+            return self._walks[k]
+        with _no_gc():
+            W = WK.Walk(rawi, ref, stop, self.choices_of(rawi, ref, stop))
+        self._walks[k] = W
+        while len(self._walks) > self.WALKS:
+            self._walks.popitem(last=False)
+        return W
 
     def prepare(self, rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None) -> Prepared:
         """`read`'s first half: the span's slots and words, the stop, the farsh texts and options, the sites of its choice
@@ -363,5 +423,5 @@ class Switches:
         self.default = {w.slot: w.text for w in m.read(rawi, ref, stop=stop)}
 
     def __call__(self, choice: dict) -> dict[str, str | None]:
-        ws = self.m.read(self.rawi, self.ref, choice=dict(choice), stop=self.stop)
+        ws = self.m.switched(self.rawi, self.ref, dict(choice), stop=self.stop)
         return {w.slot: w.text for w in ws if w.text != self.default.get(w.slot)}

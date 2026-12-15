@@ -3,8 +3,9 @@
     python3 tools/recorded.py check [--quick] [--surah 1-114] [--rawi warsh ...] [--jobs N] [--show N]
     python3 tools/recorded.py take  [--surah 1-114] [--rawi warsh ...] [--jobs N] [--accept]
 
-For every (rāwī, sūrah) the capture is `tools/golden.py`'s (`golden.capture`, read the slow way, one whole-sūrah read per
-choice, with its engine-against-engine verification off): the default reading with marks (every word's text, farsh, rules,
+For every (rāwī, sūrah) the capture is `tools/golden.py`'s (`golden.capture` with `Mushaf.read` as it is: each choice
+read from the default reading's walk, the words it may change, with its engine-against-engine verification off; the record was taken the slow
+way, one whole-sūrah read per choice, so a clean check is also the proof that both read the same): the default reading with marks (every word's text, farsh, rules,
 waqf, taḥrīr), the reading at the sūrah's end, `choices()`, and every non-default reading `checks.candidates.candidates`
 asks for (each single switch, the pairs, the taḥrīr fallbacks) with the words that differ from the default. Two hashes
 are kept per row, so a failure says which part moved: `default` (the default reading, its end, `choices()`) and `options`
@@ -38,6 +39,9 @@ sys.path.insert(0, str(ROOT))
 RECORD = Path(os.environ.get("RECORDED_FILE") or ROOT / "tests" / "recorded" / "model.json")
 LOCAL = Path(os.environ.get("RECORDED_DIR") or ROOT / "build" / "recorded")
 FORMAT = 2
+# each choice read from the default reading's walk (Mushaf.fast); RECORDED_SLOW=1 reads each whole, the slow way, as the
+# record was taken
+FAST = not os.environ.get("RECORDED_SLOW")
 PARTS = ("default", "options", "stops")
 
 # The fixed subset `check --quick` and tests/test_recorded.py read (about 75 s of CPU): every key of data/statements/keys.yaml
@@ -157,6 +161,7 @@ def _init() -> None:
     global _M
     from mushaf_model.api import Mushaf
     _M = Mushaf()
+    _M.fast = FAST
 
 
 def _path(root: Path, rawi: str, sura: int) -> Path:
@@ -211,11 +216,28 @@ def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None,
             got[j[:2]] = _job(j)
             _tick(progress, i, len(work), t0)
     else:
+        # the rows of one sūrah go to a process together, GROUP at a time: Ḥafṣ's runs of the sūrah and of each of its
+        # āyāt (records.HAFS_MEMO), its base words and its spans are read once for them
+        by: dict[int, list] = {}
+        for j in work:
+            by.setdefault(j[1], []).append(j)
+        groups = [g[k:k + GROUP] for g in by.values() for k in range(0, len(g), GROUP)]
+        groups.sort(key=lambda g: -size[g[0][:2]])
+        i = 0
         with ProcessPoolExecutor(jobs, initializer=_init) as ex:
-            for i, r in enumerate(ex.map(_job, work, chunksize=1), 1):
-                got[(r["rawi"], r["sura"])] = r
-                _tick(progress, i, len(work), t0)
+            for rs in ex.map(_group, groups, chunksize=1):
+                for r in rs:
+                    i += 1
+                    got[(r["rawi"], r["sura"])] = r
+                    _tick(progress, i, len(work), t0)
     return [got[p] for p in pairs]
+
+
+GROUP = 4
+
+
+def _group(jobs: list) -> list[dict]:
+    return [_job(j) for j in jobs]
 
 
 def _tick(progress: bool, i: int, n: int, t0: float) -> None:

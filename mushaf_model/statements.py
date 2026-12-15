@@ -274,19 +274,25 @@ class Params:
     def __call__(self, key: str, i: int) -> str:
         slot = self.slots[i]
         if key == "waqf":
-            if slot in self.waqf:
-                v, src = self.waqf[slot], "the stop form chosen"
-            else:
-                v, src = self.choice.get("waqf", ""), "choice" if "waqf" in self.choice else "the first result"
+            v, src = self.waqf_value(slot)
         else:
-            a = self.answer(key, i)
-            v, src = a.values[0], "statement"
-            for k in (f"{a.base}@{slot}", a.base):
-                if self.choice.get(k) in a.values:
-                    v, src = self.choice[k], "choice"
-                    break
+            v, src = self.value(self.answer(key, i), slot)
         self.asked.append((slot, key, v, src))
         return v
+
+    def value(self, a: Answer, slot: str) -> tuple[str, str]:
+        """(value, where from) of a site whose statements' answer is `a`: the choice of `<key>@<slot>`, then of `<key>`,
+        where it is one of the answer's values; else the first value. The only place a choice reaches a rule."""
+        for k in (f"{a.base}@{slot}", a.base):
+            if self.choice.get(k) in a.values:
+                return self.choice[k], "choice"
+        return a.values[0], "statement"
+
+    def waqf_value(self, slot: str) -> tuple[str, str]:
+        """(value, where from) of the `waqf` key at the slot: the stop form chosen there, else the choice's."""
+        if slot in self.waqf:
+            return self.waqf[slot], "the stop form chosen"
+        return self.choice.get("waqf", ""), "choice" if "waqf" in self.choice else "the first result"
 
 
 def count_of(rawi: str) -> str:

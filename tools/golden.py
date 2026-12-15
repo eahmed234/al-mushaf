@@ -9,8 +9,8 @@
   the whole sūrah read with marks (`read(stop=False, marks=True)`: every word's text, farsh, rules with table, case, wujūh,
   chosen wajh and `at`, waqf, taḥrīr), the sūrah read at its end (`read()`), `choices()`, `checks.api.candidates` per slot,
   and every reading `candidates` asks for (each single switch, the pairs, the taḥrīr fallbacks): its choice and, per word
-  whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah `read`
-  per choice (`Mushaf.read` itself, never a shortcut), so later fast paths are checked against it.
+  whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah
+  read per choice (`Mushaf.read` with `fast` off, the full pass: never a shortcut), so later fast paths are checked against it.
 - `checks/*.txt|md|json`: the checks (`checks.api` 1-13 and 14-114 with every row, `checks.usul_debt` on all 114,
   `checks.counts`, `checks.farsh` 12-13). A line holding a run time is normalised
   (`(N s)` → `(… s)`).
@@ -59,6 +59,7 @@ def _init() -> None:
     global _M
     from mushaf_model.api import Mushaf   # (public calls only)
     _M = Mushaf()
+    _M.fast = False   # (the full pass: the snapshot is the reference a fast path is held to)
 
 
 def _w(w) -> dict:
@@ -72,9 +73,11 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
 
 
 def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
-    """One (rāwī, sūrah), read the slow way: every choice `candidates` tries is a whole-sūrah `Mushaf.read`. `verify` also
-    runs the engine's own fast path (`candidates` on `m`, `Mushaf.switches` against each whole read) and raises if it differs;
-    tools/recorded.py leaves it off (the same capture at half the cost)."""
+    """One (rāwī, sūrah): every choice `candidates` tries is a whole-sūrah `Mushaf.read`, the full pass where `m.fast` is
+    off (`take`). `verify` also runs the engine's own fast path (`candidates` on `m`, `Mushaf.switches` and
+    `Mushaf.switched` against each read) and raises if it differs. tools/recorded.py captures with `m.fast` on (each
+    choice from the default reading's walk, docs/usul-model.md §8) and `verify` off; its record, taken the slow way, is
+    the proof that both give the same capture."""
     from checks.candidates import candidates
     ref = str(sura)
     calls: list = []
@@ -101,7 +104,7 @@ def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
             return ws
 
         def switches(self, rawi_, ref_, stop=None):
-            """The slow stand-in for Mushaf.switches: a whole-sūrah `read` per choice (recorded), diffed with the default."""
+            """The stand-in for Mushaf.switches: a whole-sūrah `read` per choice (recorded), diffed with the default."""
             base = {w.slot: w.text for w in m.read(rawi_, ref_, stop=stop)}
 
             def sw(choice):
@@ -123,6 +126,14 @@ def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
                 {s: w["text"] for s, w in c["words"].items() if w["text"] != base[s]}
             if got != want:
                 raise AssertionError(f"Mushaf.switches differs from read: {rawi} {ref} {c['choice']}: {got} != {want}")
+            if hasattr(m, "switched"):   # (every field of every word, not only the text)
+                try:
+                    got = {w.slot: _w(w) for w in m.switched(rawi, ref, c["choice"], stop=False)}
+                    got = {s: w for s, w in got.items() if w != default.get(s)}
+                except ValueError as e:
+                    got = {"error": str(e)}
+                if got != ({"error": c["error"]} if "error" in c else c["words"]):
+                    raise AssertionError(f"Mushaf.switched differs from read: {rawi} {ref} {c['choice']}")
     else:
         cand = slow
     if {s: sorted(v) for s, v in cand.items()} != {s: sorted(v) for s, v in slow.items()}:

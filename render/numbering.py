@@ -118,6 +118,7 @@ def surah_totals(rawi: str) -> dict[int, int]:
 
 # --- KFGQPC's prints --------------------------------------------------------------------------------
 
+@lru_cache(maxsize=None)  # a pure function of the word, asked of the spine's 77,430 words once per print
 def skel(w: str) -> str:
     """Consonantal skeleton: letters only, hamzah seats folded, alif / wāw / yāʾ / hamzah dropped (checks.counts.skel)."""
     return _DROP.sub("", w.translate(_FOLD)).replace("ا", "").replace("ء", "").replace("ي", "").replace("و", "")

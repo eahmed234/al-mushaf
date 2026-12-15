@@ -45,7 +45,17 @@ The `test_model_*` modules also share what they would each build for themselves 
 farsh variants, each rāwī's data files, and whatever a module's own `warm()` function looks up, such as the statements): the runner builds it once, while the first modules run, and forks them from
 it. A case list (`CASES`) is one test per case, not a subTest loop (`one_test_per_case` in
 `tests/test_model_rules.py`), so its cases spread over the shards. A new slow module needs nothing added; it is split
-from its second run. `python3 -m unittest` does none of this and runs the same tests.
+from its second run.
+
+The runner also reads KFGQPC's eight prints once (`checks.spine.kwords`, `render.numbering.kfgqpc_verses`) before it forks, and
+computes once the KFGQPC checks (`checks.api.check` of a rāwī and a sūrah) that several modules read. `tests/shared.py`'s
+`kfgqpc_check` records, per test, which checks it asked for (`build/test_checks.json`, gitignored: which checks and how long each
+took, never a result). The next run computes each of them in a few forked children, one after the other (the later ones run on
+what the first warmed), and forks the modules that read them once they are in, so the results are inherited by fork and live in
+memory only. The output line `(checks read by several)` gives how many and their CPU seconds. A first run has no record and the
+modules compute their own; `python3 -m unittest` and `--isolated` always do. A test run under a `mock.patch` (every planted twin)
+recomputes, and a `Mushaf` that is not the default one (a subclass, other state) is never served a result computed for another
+(`tests/test_runner_checks.py` plants each of these). `python3 -m unittest` does none of this and runs the same tests.
 
 `--changed` maps each file `git status` shows (changed or untracked, against `HEAD`) to the test modules that import
 it, through local imports too. A test module maps to itself. Docs, `build/`, the README and `STATUS.md` map to none.

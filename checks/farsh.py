@@ -18,13 +18,15 @@ from __future__ import annotations
 import argparse
 import difflib
 from collections import defaultdict
+from functools import lru_cache
+from pathlib import Path
 
 from mushaf_core import yamlio
 
 from mushaf_core.diff import classify
 from mushaf_core.paths import DATA
 from mushaf_core.spine import words
-from mushaf_core.text import normalize
+from mushaf_core.text import normalize as _normalize
 
 from .kfgqpc import FILES, kwords, skel
 
@@ -34,6 +36,12 @@ TANWIN_F = "\u064b\u0657\u08f0"
 SUKUNS = "\u0652\u06e1\u06df"
 
 
+@lru_cache(maxsize=None)  # a pure function of the word, asked again for every rāwī and every check (as `normalize`, `prep`, `differs`)
+def normalize(w: str) -> str:
+    return _normalize(w)
+
+
+@lru_cache(maxsize=None)
 def knorm(w: str) -> str:
     """KFGQPC's spelling conventions → the spine's, as far as a farsh comparison needs (not
     kfgqpc.norm, which also folds letters for its letter key)."""
@@ -49,6 +57,7 @@ def knorm(w: str) -> str:
     return w
 
 
+@lru_cache(maxsize=None)
 def prep(w: str) -> str:
     """Both sides: no sukūn on a silent alif, no shadda on the lām after al- or in لله."""
     w = re.sub(f"\u0627[{SUKUNS}]", "\u0627", w)
@@ -70,6 +79,7 @@ def fold_idgham(w: str) -> str:
     return re.sub("([\u0621-\u064a])[\u064e\u064f\u0650\u06e1]?(?=[\u0621-\u064a]\u0651)", "\\1", w).replace("\u0651", "")
 
 
+@lru_cache(maxsize=None)
 def differs(a: str, b: str, final: bool = False) -> bool:
     """A farsh difference: one mushaf_core.diff can't explain, even with idghām folded. With
     `final` (KFGQPC prints waṣl, so a word inside an ayah keeps its last vowel), a different last
@@ -80,11 +90,29 @@ def differs(a: str, b: str, final: bool = False) -> bool:
     return final and "final_vowel" in k1 and not ({"silah", "idgham"} & k1)
 
 
+@lru_cache(maxsize=None)
+def _parsed(path: str, mtime_ns: int, size: int) -> list:
+    return yamlio.safe_load(Path(path).read_text(encoding="utf-8")) or []
+
+
+def _load(f: Path) -> list:
+    """A farsh file's entries, parsed once per process while the file is as it was (its mtime and size are the key, so a
+    file written meanwhile is read again). The entries are shared: callers only read them."""
+    st = f.stat()
+    return _parsed(str(f), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=None)
+def _residue(a: str, b: str) -> bool:
+    """Any difference mushaf_core.diff sees between the two (a kind or a residue)."""
+    return any(classify(a, b))
+
+
 def entries(surah: int) -> dict[str, list[dict]]:
     """word id → every farsh entry at it (its own place or `also`, and each recurring one)."""
     out: dict[str, list[dict]] = defaultdict(list)
     for f in sorted((FARSH).glob("*.yaml")):
-        for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
+        for e in _load(f):
             ws = set(e["place"] + e.get("also", []))
             ws |= set((e.get("recurs") or {}).get("slots") or [])  # stored slots, not forms
             for w in ws:
@@ -97,11 +125,11 @@ def places(surah: int) -> dict[str, dict]:
     """word id → its farsh entry: the surah's places and `also`, then the occurrences of every
     entry (any surah) that `recurs` (the book's "حيث وقع") not already a place of its own."""
     out: dict[str, dict] = {}
-    for e in yamlio.safe_load((FARSH / f"{surah:03d}.yaml").read_text(encoding="utf-8")) or []:
+    for e in _load(FARSH / f"{surah:03d}.yaml"):
         for w in e["place"] + e.get("also", []):
             out.setdefault(w, e)
     for f in sorted((FARSH).glob("*.yaml")):
-        for e in yamlio.safe_load(f.read_text(encoding="utf-8")) or []:
+        for e in _load(f):
             for w in (e.get("recurs") or {}).get("slots") or []:
                 if int(w.split(":")[0]) == surah:
                     out.setdefault(w, e)
@@ -164,7 +192,7 @@ def kfgqpc_farsh(rawi: str, ids: list[str], listed: set[str] = frozenset(), sura
                 final = inside and h.get(n, "")[:1] not in "أإءآؤئ" and not (
                     rawi == "susi" and b[-1:] not in "\u064e\u064f\u0650\u064b\u064c\u064d")
                 ALIGNED[(rawi, w)] = kw[j1 + k]
-                if differs(prep(h[w]), b, final=final) or (w in listed and any(classify(prep(h[w]), b))):
+                if differs(prep(h[w]), b, final=final) or (w in listed and _residue(prep(h[w]), b)):
                     out.add(w)
         elif tag in ("replace", "insert", "delete"):
             out |= set(ids[i1:i2])  # unaligned: a word added, dropped or changed beyond recognition

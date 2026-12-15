@@ -262,9 +262,7 @@ class Choices:
         offered = {k: list(v) for k, v in self.avail.items()}
         sites = self.tag_sites()
         if P.stop_word:
-            ws, p, _ = _run(P, self.rawi, {**choice, **ch})
-            k = P.slots.index(P.stop_word)
-            res.forms = stop_forms(ws[k], p.answer("waqf_hamz", k).values[0], self.rawi)
+            res.forms = self._stop_forms(P, {**choice, **ch})
             if res.forms:
                 labs = [lab for lab, _ in res.forms]
                 if "waqf" in choice and choice["waqf"] not in labs:
@@ -281,6 +279,24 @@ class Choices:
         return res
 
     _stop: bool | None = None
+    stop_scope: str | None = None   # the stop word's `waqf_hamz` value in the run of `of`
+    asks: tuple = ()                # (answer, slot, value) of every site that run asked, where the span has a stop word
+
+    def same_run(self, sel: dict) -> bool:
+        """Whether `sel` gives every site the run of `of` asked the value it read (`asks`): the run under `sel` is then
+        that run (rules.run_word reads no choice but through these values)."""
+        p = Params(self.rawi, self.span.all, sel)
+        return all(p.value(a, slot)[0] == v for a, slot, v in self.asks)
+
+    def _stop_forms(self, P: SP.Span, sel: dict) -> list:
+        """The stop forms of the stop word as the rules leave it under `sel` (strata a-e). Where `sel` gives every site
+        of the run of `of` the value that run read (the usual case: the default, or a choice the run does not ask), the
+        run under `sel` is that run, so its stop word (`stop_text`) is read; otherwise the rules are run again."""
+        if P is self.span and self.stop_text is not None and self.asks and self.same_run(sel):
+            return stop_forms(self.stop_text, self.stop_scope, self.rawi)
+        ws, p, _ = _run(P, self.rawi, sel)
+        k = P.slots.index(P.stop_word)
+        return stop_forms(ws[k], p.answer("waqf_hamz", k).values[0], self.rawi)
 
 
 def form_cites(combo) -> list[str]:
@@ -357,8 +373,15 @@ def of(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None
     read here: the keys and the stop forms are the default reading's, as Mushaf.choices and Mushaf.prepare give them)."""
     choice = {k: v for k, v in (choice or {}).items() if k.startswith("farsh:")}
     P = SP.read(rawi, ref, stop, choice)
-    S = statements()
     ws, p, hits = _run(P, rawi, choice)
+    return of_run(rawi, ref, stop, choice, P, ws, p, hits)
+
+
+def of_run(rawi: str, ref: str, stop, choice: dict, P: SP.Span, ws: list, p: Params, hits: list) -> Choices:
+    """`of` from its run of the rules (strata a-e, the `farsh:` part of the choice): `ws` the words it left, `p` the
+    _Recorder that asked (its `sites`, every site asked; its `words` must be `ws`), `hits` the rules' hits.
+    records.run_records gives it its own run where that run is this one (the same values asked)."""
+    S = statements()
     if rawi == "hafs" and not choice:   # (this is Ḥafṣ's run of the span that records.hafs_sites reads: kept for it)
         from .records import _put_hafs_run
         _put_hafs_run(ref, stop, P, p)
@@ -375,7 +398,10 @@ def of(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = None
     if P.stop_word:
         k = P.slots.index(P.stop_word)
         C.stop_text = ws[k]
-        C.forms = stop_forms(ws[k], p.answer("waqf_hamz", k).values[0], rawi)
+        C.stop_scope = p.answer("waqf_hamz", k).values[0]
+        C.forms = stop_forms(ws[k], C.stop_scope, rawi)
+        # every value the run asked: `resolve` reads the stop word as this run left it where a selection asks the same
+        C.asks = tuple((s.answer, P.all[s.i], h.value) for s, h in zip(p.sites, hits))
     return C
 
 

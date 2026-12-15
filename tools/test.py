@@ -20,7 +20,7 @@ Each module runs in its own process, forked from the runner once it has read the
 load nearly every module starts with); the child runs what `python3 -m unittest tests.NAME` would, so
 a module still sees no other module's state. --isolated starts a fresh interpreter per module instead.
 
-Two things keep one slow module from holding the pool (build/fast_tests.md, 2026-12-08):
+Three things keep one slow module from holding the pool (build/fast_tests.md, 2026-12-08):
 
 * Sharding. A module that took SHARD_OVER seconds or more last time (`build/test_times.json`, written by every
   run; until there is one, the modules named in HEAVY and every `test_model_*`) is split into jobs of whole tests, which run in
@@ -32,6 +32,12 @@ Two things keep one slow module from holding the pool (build/fast_tests.md, 2026
 * Warming. Modules named `test_model_*` all read the whole spine through the new model (`mushaf_model`: every
   base word, the sign set and the farsh variants; a module's own `warm()` adds what only it reads). The runner builds that once, while the
   first modules already run, and forks the model modules from the result. WARM_MODEL says which modules.
+* Shared checks. `tests/shared.py`'s `kfgqpc_check` (checks.api.check of a rāwī and a sūrah) is read by several modules.
+  Each test's run records which checks it asked for (build/test_checks.json, with how long each took; gitignored, no result
+  is kept). The next run computes each once, in a few forked children that run several checks one after the other, and
+  forks the modules that read them afterwards, so they inherit the results (held in memory: `shared._pre`). A planted run
+  (a mock.patch active) and a Mushaf that is not the default one recompute, as does a module run alone or `--isolated`.
+  The runner also parses KFGQPC's eight prints once before it forks (`warm`).
 
 The same file orders the jobs: the slowest first, from last run's times, else HEAVY.
 
@@ -54,6 +60,7 @@ import argparse
 import ast
 import json
 import os
+import pickle
 import re
 import subprocess
 import sys
@@ -69,12 +76,15 @@ PACKAGES = ("mushaf_core", "mushaf_model", "checks", "pipeline", "render", "test
 NO_TESTS = re.compile(r"^(docs/|build/|spike/REPORT\.md$|README\.md$|STATUS\.md$|\.gitignore$|\.claude/)")
 # last run's seconds per test (gitignored): orders the jobs and says which modules to split. A test not in it counts 1 s.
 TIMES = ROOT / "build" / "test_times.json"
+# which checks.api checks each test asked for last time, and what each took (gitignored, like TIMES): the runner computes each
+# once, in parallel, before it forks the modules that read it (tests/shared.py `kfgqpc_check`). Schedule only; no result is kept.
+CHECKS = ROOT / "build" / "test_checks.json"
 SHARD_OVER = 25.0     # seconds: a module that took this long last time is split into parallel jobs
-# the slowest first, measured 2026-12-08: the order, and the modules to split, until TIMES says better
-HEAVY = ("test_model_hamz", "test_model_rules", "test_model_idgham", "test_model_variants", "test_page",
-         "test_farsh_edits", "test_engine_gaps_susi", "test_farsh_rebuild", "test_pack", "test_switches",
-         "test_pipeline", "test_model_segments", "test_engine_gaps_iltiqa", "test_api", "test_engine_gaps_ya",
-         "test_farsh_kfgqpc", "test_engine_gaps_tanwin", "test_spine", "test_footnote_pilot")
+# the slowest first, by CPU seconds of the 2026-12-14 run: the order, and the modules to split, until TIMES says better
+HEAVY = ("test_engine_gaps_ya", "test_engine_gaps_iltiqa", "test_api", "test_engine_gaps_susi", "test_farsh_edits", "test_recorded",
+         "test_engine_gaps_tanwin", "test_pipeline", "test_pack", "test_farsh_kfgqpc", "test_page", "test_check",
+         "test_model_statements", "test_validate", "test_farsh_rebuild", "test_futuh_farsh_text", "test_spine", "test_engine_gaps",
+         "test_sakt", "test_marks")
 WARM_MODEL = "test_model_"   # modules with this prefix are forked after the model's whole-spine caches are built
 CI_SKIPS = ROOT / "tests" / "ci_skips.txt"   # --strict: the tests allowed to skip (one id per line, # comments)
 
@@ -125,13 +135,21 @@ def read_skip_list(text: str) -> set[str]:
 
 def warm() -> None:
     """Load once, in the runner, what nearly every module reads first: the Ḥafṣ spine (sources/spine/hafs.jsonl,
-    about 1.3 s per process). The modules' processes are forked from here and get it already parsed, from the
+    about 1.3 s per process) and KFGQPC's prints (`checks.spine.kwords`, `render.numbering.kfgqpc_verses`: plain parses of
+    the sources, read-only for the tests). The modules' processes are forked from here and get it already parsed, from the
     file as it is now; it lives only as long as this run (build/fast_tests.md)."""
     sys.path.insert(0, str(ROOT))
     try:
         from mushaf_core import spine
         spine.words()
-    except (ImportError, OSError):
+        # KFGQPC's eight prints, parsed once (about 1.5 s each for the words by sūrah and for the verses; a dozen modules read them)
+        from checks.kfgqpc import FILES
+        from checks.spine import kwords
+        from render.numbering import kfgqpc_verses
+        for rawi in FILES:
+            kwords(rawi)
+            kfgqpc_verses(rawi)
+    except (ImportError, OSError, ValueError, KeyError):
         pass  # not set up here: each module finds out for itself, as with --isolated
 
 
@@ -166,9 +184,11 @@ def warm_model(modules: list[str] = ()) -> None:
 class Job:
     """One child process: a whole module (`ids` None), or some of its tests (by id), and what it should weigh."""
 
-    def __init__(self, module: str, ids: list[str] | None, weight: float, pkg: str = "tests"):
+    def __init__(self, module: str, ids: list[str] | None, weight: float, pkg: str = "tests", check: tuple | None = None):
         self.module, self.ids, self.weight, self.pkg = module, ids, weight, pkg
         self.model = module.startswith(WARM_MODEL)
+        self.check = check               # ((rāwī, sūrah), ...): a job that only computes these checks (tests/shared.py), for the jobs that need them
+        self.needs: frozenset = frozenset()   # the checks this job's tests read: it is forked once they are all computed
 
 
 def load_times() -> dict[str, float]:
@@ -192,6 +212,31 @@ def save_times(new: dict[str, float]) -> None:
     tmp = TIMES.with_suffix(".tmp")
     tmp.write_text(json.dumps(old, indent=0, sort_keys=True), encoding="utf-8")
     tmp.replace(TIMES)
+
+
+def load_checks() -> tuple[dict[str, list], dict[str, float]]:
+    """(test id → the (rāwī, sūrah) checks it asked for last time, "rāwī:sūrah" → seconds the check took)."""
+    try:
+        d = json.loads(CHECKS.read_text(encoding="utf-8"))
+        return {k: [tuple(x) for x in v] for k, v in d["asks"].items()}, {k: float(v) for k, v in d["seconds"].items()}
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return {}, {}
+
+
+def save_checks(asks: dict[str, list], secs: dict[str, float], ran: set[str]) -> None:
+    """Merge this run's asks into CHECKS: a test that ran (its id in `ran`) has its entry replaced (dropped when it asked for
+    none); the seconds of a check are the last measured."""
+    old, old_secs = load_checks()
+    old = {k: v for k, v in old.items() if k not in ran}
+    old.update({k: [list(x) for x in v] for k, v in asks.items() if v})
+    old_secs.update({k: round(v, 1) for k, v in secs.items()})
+    if not old and not old_secs:
+        return
+    CHECKS.parent.mkdir(exist_ok=True)
+    tmp = CHECKS.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"asks": {k: [list(x) for x in v] for k, v in old.items()}, "seconds": old_secs},
+                              indent=0, sort_keys=True), encoding="utf-8")
+    tmp.replace(CHECKS)
 
 
 def module_seconds(name: str, times: dict[str, float], pkg: str = "tests") -> float:
@@ -256,39 +301,60 @@ def _run_job(job: Job, seconds_file, stream=None) -> int:
     class Timed(unittest.TextTestResult):
         def startTestRun(self):
             super().startTestRun()
-            self.seconds, self.mark = {}, time.time()
+            self.seconds, self.mark, self.asked = {}, time.time(), {}
 
         def stopTest(self, test):
             super().stopTest(test)
             now = time.time()
             self.seconds[test.id()], self.mark = now - self.mark, now
+            if shared := sys.modules.get("tests.shared"):   # the checks the test read through it (a fixture's go to the first test)
+                self.asked[test.id()] = shared.take_asked()
 
     t0, loader = time.time(), unittest.defaultTestLoader
     suite = loader.loadTestsFromNames([f"{job.pkg}.{job.module}"] if job.ids is None else job.ids)
     result = unittest.TextTestRunner(stream=stream, resultclass=Timed).run(suite)
+    shared = sys.modules.get("tests.shared")
     json.dump({"wall": time.time() - t0, "tests": result.seconds, "count": result.testsRun,
                "skipped": [[_tid(t), r, type(t).__name__ != "_ErrorHolder"] for t, r in result.skipped],
                "xfail": [_tid(t) for t, _ in result.expectedFailures],
-               "unexpected": [_tid(t) for t in result.unexpectedSuccesses]}, seconds_file)   # (the runner may reap late)
+               "unexpected": [_tid(t) for t in result.unexpectedSuccesses],
+               "asked": result.asked, "check_secs": {f"{r}:{s}": v for (r, s), v in shared._secs.items()} if shared else {}},
+              seconds_file)   # (the runner may reap late)
     seconds_file.flush()
     return 0 if result.wasSuccessful() else 1
 
 
-def run_forked(todo: list[Job], jobs: int, done, warm_hook=None) -> None:
+def _run_check(job: Job, f) -> int:
+    """In the child: its (rāwī, sūrah) checks one after the other (tests/shared.py `compute_check`; the later ones run on what the
+    first warmed), each pickled to `f` as it is done, with the seconds it took."""
+    from tests import shared
+    for key in job.check:
+        t = time.time()
+        r = shared.compute_check(*key)
+        pickle.dump((key, r, time.time() - t), f)
+        f.flush()
+    return 0
+
+
+def run_forked(todo: list[Job], jobs: int, done, warm_hook=None, on_check=None) -> None:
     """Each job in a child forked from this (warm) process, at most `jobs` at once, the heaviest first; `done` gets
     (job, the child's result record, cpu seconds, exit status, output) as each finishes.
     Jobs of a test_model_* module wait for `warm_hook` (warm_model), which runs here once the pool is full of the
-    others (one process fewer meanwhile: this one is busy), so it overlaps their work."""
+    others (one process fewer meanwhile: this one is busy), so it overlaps their work.
+    A job with `check` set only computes those checks in its child; `on_check(results, cpu seconds)` gets them here and
+    hands it to `tests.shared` (so the jobs forked afterwards inherit it); a job with `needs` is forked once its checks
+    are in (or failed: it then computes them itself)."""
     import tempfile
-    todo, live, warmed = sorted(todo, key=lambda j: -j.weight), {}, warm_hook is None
+    todo, live, warmed, ready = sorted(todo, key=lambda j: -j.weight), {}, warm_hook is None, set()
     while todo or live:
         limit = jobs if warmed else max(jobs - 1, 1)
         while len(live) < limit:
-            job = next((j for j in todo if warmed or not j.model), None)
+            job = next((j for j in todo if (warmed or not j.model) and j.needs <= ready), None)
             if job is None:
                 break
             todo.remove(job)
-            out, secs = tempfile.TemporaryFile(mode="w+", encoding="utf-8"), tempfile.TemporaryFile(mode="w+")
+            out = tempfile.TemporaryFile(mode="w+", encoding="utf-8")
+            secs = tempfile.TemporaryFile(mode="w+b" if job.check else "w+")
             sys.stdout.flush(), sys.stderr.flush()
             pid = os.fork()
             if pid == 0:  # the child: its output to the file, the job's tests, its status
@@ -296,7 +362,7 @@ def run_forked(todo: list[Job], jobs: int, done, warm_hook=None) -> None:
                 try:
                     os.dup2(out.fileno(), 1), os.dup2(out.fileno(), 2)
                     os.chdir(ROOT)
-                    code = _run_job(job, secs)
+                    code = _run_check(job, secs) if job.check else _run_job(job, secs)
                 except BaseException:
                     import traceback
                     traceback.print_exc()
@@ -314,6 +380,18 @@ def run_forked(todo: list[Job], jobs: int, done, warm_hook=None) -> None:
         job, t, out, secs = live.pop(pid)
         out.seek(0), secs.seek(0)
         err = out.read()
+        if job.check:   # its results (those it finished, if the child died), then the jobs that read them may start
+            got = []
+            try:
+                while True:
+                    got.append(pickle.load(secs))
+            except Exception:   # EOFError: all read
+                pass
+            out.close(), secs.close()
+            ready.update(job.check)
+            if on_check:
+                on_check(got, usage.ru_utime + usage.ru_stime)
+            continue
         info = _read_info(secs, t, err)
         out.close(), secs.close()
         done(job, info, usage.ru_utime + usage.ru_stime, os.waitstatus_to_exitcode(status), err)
@@ -465,6 +543,41 @@ def report(skipped: list[tuple[str, str]], xfail: list[str], note: list[str] = (
         print(line)
 
 
+def ahead_checks(todo: list[Job], pkg: str, jobs: int, count: list, secs: dict[str, float]):
+    """Add to `todo` the jobs that compute, in parallel, the checks.api checks (rāwī, sūrah) the jobs' tests asked for last time
+    (CHECKS), and set each job's `needs`: a module's job is forked once the checks it reads are in, with the results in
+    tests/shared.py's memory (nothing is written to disk). The checks are dealt, longest first, into about half as many jobs
+    as 3/5 of the processes (a job warms the engine for its later checks). Returns run_forked's `on_check`, or None when there is
+    nothing to compute (no record yet, another package: each module then computes them itself, as `python3 -m unittest` does)."""
+    if pkg != "tests":
+        return None
+    asks, took = load_checks()
+    if not asks:
+        return None
+    for j in todo:
+        ids = [i for i in asks if i.startswith(f"{pkg}.{j.module}.")] if j.ids is None else j.ids
+        j.needs = frozenset(k for i in ids for k in asks.get(i, ()))
+    keys = sorted(set().union(*(j.needs for j in todo)), key=lambda k: -took.get(f"{k[0]}:{k[1]}", 30.0))
+    if not keys:
+        return None
+    bins: list[list] = [[0.0, []] for _ in range(max(1, min(round(jobs * 0.6), len(keys))))]
+    for k in keys:
+        b = min(bins, key=lambda b: b[0])
+        b[0] += took.get(f"{k[0]}:{k[1]}", 30.0)
+        b[1].append(k)
+    todo += [Job("", None, 1000.0 + w, pkg, check=tuple(ks)) for w, ks in bins]   # first: the jobs that read them wait
+
+    def on_check(got, cpu):
+        from tests import shared
+        for key, result, seconds in got:
+            shared.preload(key, result)
+            count[0] += 1
+            count[1] += seconds
+            secs[f"{key[0]}:{key[1]}"] = seconds
+        count[2] += cpu
+    return on_check
+
+
 def execute(names: list[str], jobs: int, *, isolated: bool = False, allowed: set[str] | None = None,
             pkg: str = "tests", times: dict[str, float] | None = None, save: bool = True) -> int:
     """Run the modules `names` of package `pkg`, print the lines and the report, return the exit status.
@@ -477,6 +590,9 @@ def execute(names: list[str], jobs: int, *, isolated: bool = False, allowed: set
     xfail: list[str] = []
     mine: dict[str, dict] = {}   # a module's results, until its last job is in
     new_times: dict[str, float] = {}   # seconds per test of the modules that passed, for TIMES
+    asked: dict[str, list] = {}        # test id → the checks it read, for CHECKS
+    check_secs: dict[str, float] = {}  # "rāwī:sūrah" → seconds a check took
+    shared_checks = [0, 0.0, 0.0]      # computed ahead for the modules that read them: how many, their wall seconds, their cpu
 
     def say(name, st):
         nonlocal ran
@@ -500,6 +616,9 @@ def execute(names: list[str], jobs: int, *, isolated: bool = False, allowed: set
             failed.append(name)
             bad.append(f"===== {name} =====\n{err}" + "".join(f"\n{p}" for p in problems) + "\n")
         new_times.update(st["seconds"])   # a failed module's tests took their time too
+        for r in st["got"]:
+            asked.update(r[0].get("asked") or {})
+            check_secs.update(r[0].get("check_secs") or {})
 
     def done(job, info, cpu, code, err):
         st = mine[job.module]
@@ -524,9 +643,14 @@ def execute(names: list[str], jobs: int, *, isolated: bool = False, allowed: set
             mine[n] = {"got": [], "want": want, "jobs": len(js), "seconds": {}}
             todo += js
         model = sorted({j.module for j in todo if j.model})
-        run_forked(todo, jobs, done, (lambda: warm_model(model)) if model else None)
+        on_check = ahead_checks(todo, pkg, jobs, shared_checks, check_secs)
+        run_forked(todo, jobs, done, (lambda: warm_model(model)) if model else None, on_check)
         if save:
             save_times(new_times)
+            save_checks(asked, check_secs, set(new_times))
+    if shared_checks[0]:
+        print(f"{'(checks read by several)':28} {shared_checks[0]:4} checks, computed once for the modules above"
+              f" {shared_checks[1]:6.1f}s  cpu {shared_checks[2]:6.1f}s", flush=True)
     for b in bad:
         print(b)
     print(f"total: {ran} tests ran, {len(skipped)} skipped, {len(xfail)} expected failures in {time.time() - t0:.1f}s, "

@@ -565,13 +565,20 @@ def run(passage: Passage, params: Callable[[str, int], str], rules=RULES) -> lis
         if not rs:
             continue
         for i in range(len(passage.words)):
-            ctx = Ctx(passage, i)
-            for r in rs:
-                for site in r.find(ctx):
-                    v = params(site.key, i + site.ask)
-                    try:
-                        touched = r.act(ctx, site, v)
-                        hits.append(Hit(i, r.name, site.key, site.seg, v, touched, ask=site.ask))
-                    except Unsupported as e:
-                        hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}", ask=site.ask))
+            run_word(passage, i, rs, params, hits)
     return hits
+
+
+def run_word(passage: Passage, i: int, rs, params, hits: list) -> None:
+    """One stratum's rules `rs` on word i (one step of `run`), its hits appended to `hits`. It reads word i, word i - 1
+    as this stratum left it (Ctx.prv), word i + 1 as the stratum before left it (Ctx.nxt, Ctx.next_word), the passage's
+    stops and count, and `params`; it writes word i and word i + 1 only (walk.py relies on this)."""
+    ctx = Ctx(passage, i)
+    for r in rs:
+        for site in r.find(ctx):
+            v = params(site.key, i + site.ask)
+            try:
+                touched = r.act(ctx, site, v)
+                hits.append(Hit(i, r.name, site.key, site.seg, v, touched, ask=site.ask))
+            except Unsupported as e:
+                hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}", ask=site.ask))
