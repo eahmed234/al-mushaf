@@ -37,6 +37,19 @@ export const MADINA: FontConfig = {
   map: { 0x0652: 0x06df, 0x0656: 0x08f2, 0x0657: 0x08f0, 0x065e: 0x08f1, 0x06e4: 0x034f, 0x06ea: 0x065c },
 };
 
+/**
+ * The tas-hīl dot of an eased hamzah on a yāʾ seat (أئنكم, أئمة, إسرائيل) goes under the seat, and the seat loses its two dots, as
+ * KFGQPC (Ibn Kathīr, Abū ʿAmr) and the printed muṣḥafs draw it. The font sets U+06EC on the baseline after the yāʾ, over
+ * the next letter; its U+065C is the same dot, low. Drawing only: `text` keeps ي and U+06EC. One code point to one, so
+ * clusters and code-point indices still index `text` (render/page.py `font_text`, the same rule).
+ */
+const EASED_YA = /[\u064A\u0649][\u064B-\u065F\u0670\u06D6-\u06ED]*\u06EC/g;
+export function easedYa(text: string): string {
+  return text.includes("\u06EC")
+    ? text.replace(EASED_YA, (s) => "\u0649" + s.slice(1).replace("\u06EC", "\u065C"))
+    : text;
+}
+
 /** One shaped glyph, as in the shape dump: glyph id, cluster (code-point index), advance and offsets in font units. */
 export interface Glyph {
   g: number;
@@ -122,7 +135,7 @@ export class Shaper implements GlyphSource {
     let s = this.shapes.get(key);
     if (s) return s;
     const hb = this.hb;
-    const cps = Array.from(text, (c) => {
+    const cps = Array.from(easedYa(text), (c) => {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });

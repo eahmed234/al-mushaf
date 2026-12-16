@@ -1,6 +1,6 @@
 """The rukūʿ marks on the page: data/layout/ruku_indopak13.json (render.ruku) as an edition mark set of the page view.
 
-Eisa's ruling (2026-12-03): the rukūʿ marks of the 13-line Indo-Pak print are shown for all twenty ruwāt as an option,
+The ruling (2026-12-03): the rukūʿ marks of the 13-line Indo-Pak print are shown for all twenty ruwāt as an option,
 off by default; drawn as the print does (a small ع over the āyah end, and in the outer margin a larger ع with the
 rukūʿ's number in its sūrah above it, its āyāt count inside its bowl, its number in the juzʾ below it); where a rāwī's
 own āyah count has no āyah end at a rukūʿ's place, the mark still sits after the same word.
@@ -24,9 +24,9 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.paths import BUILD, DATA
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid, words
+from mushaf_core.paths import BUILD, DATA
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import wid, words
 
 from . import numbering
 
@@ -93,7 +93,7 @@ def not_ayah_ends() -> dict:
 def report_md(res: dict) -> str:
     out = ["# Rukūʿ ends that are no āyah end in a rāwī's count", "",
            f"{res['marks']} rukūʿ marks (data/layout/ruku_indopak13.json). Every mark is still drawn after the same "
-           "word for every rāwī (Eisa, 2026-12-03); there the small ع stands over the word's end, with no āyah-end "
+           "word for every rāwī (ruled 2026-12-03); there the small ع stands over the word's end, with no āyah-end "
            "marker under it. Built by `python3 -m render.ruku_marks report` from render.numbering's ends.", "",
            f"Ḥafṣ's own ends: every rukūʿ word is one ({'yes' if not res['hafs_check'] else res['hafs_check']}).", ""]
     for g in res["groups"]:

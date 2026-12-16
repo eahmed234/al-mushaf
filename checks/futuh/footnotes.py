@@ -25,7 +25,7 @@ read it.
 The head word is anchored to the slots of the rows that refer to the footnote (and the rows of
 their pieces), by its letters; a word met twice in the piece gives both places.
 
-صحاب / صحبة (Eisa, 2026-11-29): decided per word from the footnote. The symbols name readers of the
+صحاب / صحبة (ruled 2026-11-29): decided per word from the footnote. The symbols name readers of the
 seven only (v1 p42), so where the footnote itself says only صحاب, the Durrah three stay possible
 (`maybe`), reported, not guessed.
 """
@@ -40,8 +40,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.text import normalize
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.text import normalize
 
 from .rows import MUSHAF, VOLUMES, volume_path
 
@@ -355,7 +355,7 @@ def _qara(it: Item) -> bool:
 
 
 def surah_rows(surah: int):
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     from .rows import load_rows, rebuild
     rows = load_rows(lambda s, a: s == surah)
     rebuild(rows, words())
@@ -366,7 +366,7 @@ def entries(surah: int, rows=None) -> tuple[list[dict], list[dict]]:
     """(entries, problems) for one sūrah. An entry: {place, words, groups, cite, verses, source,
     recurs}; source "footnote" or "row". Groups as `groups`, plus `text`: the reading's word as
     printed (the footnote's bracket, or the row's own word)."""
-    from mushaf_data.spine import words as hafs_words
+    from mushaf_core.spine import words as hafs_words
     hafs = hafs_words()
     rows = rows if rows is not None else surah_rows(surah)
     seg_slots: dict[str, list[str]] = defaultdict(list)

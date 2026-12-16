@@ -13,7 +13,7 @@
     "build:app:site": "node scripts/assets_from_site.mjs && tsc --noEmit && vite build --mode app",
     "prebuild:app": "node scripts/assets.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/",
+    "test": "node scripts/test.ts",
     "render": "node scripts/render.ts",
     "bench": "node scripts/bench.ts",
     "measure": "node scripts/measure.ts",

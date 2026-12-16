@@ -1,7 +1,7 @@
 """Skip a test when an input it needs isn't set up here (README, Setup)."""
 import unittest
 
-from mushaf_data.paths import BOOKS, ROOT, SPINE, SOURCES
+from mushaf_core.paths import BOOKS, ROOT, SPINE, SOURCES
 
 
 def _futuh() -> bool:

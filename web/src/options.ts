@@ -4,7 +4,7 @@
  * the catalogue's or the pack's.
  */
 import { indices, pageChoice, resolve, stopForm, violated, Refused, type Choice, type Constraint, type Pack } from "./pack.ts";
-import type { Binding, SlimCatalogue, SlimConstraint, SlimKey } from "./publish.ts";
+import type { Binding, RelationRow, SlimCatalogue, SlimConstraint, SlimKey } from "./publish.ts";
 
 export type { SlimCatalogue as Catalogue, SlimKey as CatKey } from "./publish.ts";
 
@@ -18,7 +18,8 @@ export interface UrlState {
   highlight?: boolean;
   marks?: boolean;
   fit?: "justified" | "digitalkhatt" | "natural";
-  side?: boolean;
+  /** The rāwī compared beside this one: `side=1` (the older "Beside Ḥafṣ") is Ḥafṣ, `cmp=<rawi>` any other. */
+  cmp?: string;
   /** The rukūʿ marks (an edition mark set; not a reading choice). */
   ruku?: boolean;
 }
@@ -26,7 +27,7 @@ export interface UrlState {
 /**
  * `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`: a choice entry is `key.wajh` (split at the
  * last dot); a farsh wajh, a word text, is written as its index in the key's wujūh (`wujuhOf`) to keep links short
- * and plain. Defaults are left out (marks on, justified, no highlight, not beside Ḥafṣ).
+ * and plain. Defaults are left out (marks on, justified, no highlight, no comparison).
  */
 export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly string[] | undefined): string {
   const parts: string[] = [];
@@ -41,7 +42,8 @@ export function encodeHash(s: UrlState, wujuhOf: (key: string) => readonly strin
   if (s.highlight) parts.push("hl=1");
   if (s.marks === false) parts.push("m=0");
   if (s.fit === "natural" || s.fit === "digitalkhatt") parts.push(`fit=${s.fit}`);
-  if (s.side) parts.push("side=1");
+  if (s.cmp === "hafs") parts.push("side=1");
+  else if (s.cmp) parts.push(`cmp=${s.cmp}`);
   if (s.ruku) parts.push("ruku=1");
   return "#" + parts.join("&");
 }
@@ -57,7 +59,8 @@ export function decodeHash(hash: string, wujuhOf: (key: string) => readonly stri
     else if (k === "hl") out.highlight = v === "1";
     else if (k === "m") out.marks = v !== "0";
     else if (k === "fit") out.fit = v === "natural" || v === "digitalkhatt" ? v : "justified";
-    else if (k === "side") out.side = v === "1";
+    else if (k === "side") { if (v === "1") out.cmp = "hafs"; }
+    else if (k === "cmp") { if (/^[a-z_]+$/u.test(v)) out.cmp = v; }
     else if (k === "ruku") out.ruku = v === "1";
     else if (k === "c") {
       for (const e of v.split(",")) {
@@ -83,12 +86,12 @@ export interface PageKey {
   here: string[];
   /** Slots of this page's words that the key can change (the pack's variant tables). */
   slots: string[];
-  /** Every such slot is the page's last word (the page is read with a stop there, unless the rāwī's verse runs on
-   *  over the page: render/page.py `page_span`). */
+  /** Every such slot is the page's last word where it ends a sūrah: only there is the page read with a stop
+   *  (render/page.py `page_span`). */
   stopOnly: boolean;
 }
 
-/** The page's last word (where the page is read with a stop, unless the rāwī's verse runs on over the page). */
+/** The page's last word (read with a stop only where it ends a sūrah). */
 export function lastWord(pack: Pack): string | null {
   let last: string | null = null;
   for (const ln of pack.view.lines) for (const it of ln.items ?? []) if (it.t === "word") last = it.slot!;
@@ -248,10 +251,12 @@ export function wholeChoice(cat: SlimCatalogue, choice: Choice): Record<string, 
   return out;
 }
 
-/** A taḥrīr constraint the whole choice breaks, the way it binds (its keys and wujūh there) and the pages. */
+/** A taḥrīr constraint the whole choice breaks, the way it binds (its keys and wujūh there) and the pages. A row of
+ *  the whole reading (`relations`) has no binding: `pages` are those where the catalogue's `binds` say it meets on a
+ *  page (none for a row whose keys never meet on one). */
 export interface GlobalConflict extends Conflict {
   constraint: SlimConstraint & Constraint;
-  binding: Binding;
+  binding?: Binding;
   pages: number[];
 }
 
@@ -266,16 +271,89 @@ function bindingPack(cat: SlimCatalogue, c: SlimConstraint, b: Binding): Pack {
 }
 
 /**
- * Every constraint of the rāwī the whole choice (`wholeChoice`, keys not set at each page's default) breaks on some
- * built page, whatever page is shown: each of the catalogue's `binds` is resolved as its pages resolve it (a wajh
- * the page's key lacks is read at the page's default, as `pageChoice` does). Equal to "some page refuses it"
- * (web/test/global.test.ts).
+ * The options panel's note on a refused constraint whose data states a condition (`exception`: publish.ts keeps the
+ * flag, not the text). A catalogue with `relations` (built from the model) is judged by the relation, whose row
+ * carries that condition by keys (render/validity.py: `not_keys`, `cond_places`), on the page and on the whole
+ * reading: the refusal already leaves the excepted places out. A catalogue without it (pack/v5 as the old engine
+ * builds it) is judged by `binds`, and the condition is not evaluated here. No flag: no note.
+ */
+export function exceptionNote(cat: Pick<SlimCatalogue, "relations">, c: { exception?: true } | undefined): string | null {
+  if (!c?.exception) return null;
+  return cat.relations ? "the data's exceptions to this rule are taken into account" : "the data notes an exception not checked here";
+}
+
+/**
+ * Every constraint of the rāwī the whole choice breaks, whatever page is shown. A catalogue with `relations` (built
+ * from the model, docs/history-usul-model.md "Stage 3"): its rows on the whole reading (`readingConflicts`), and the rows on
+ * the stop on their pages (`binds` with `at_stop`). A catalogue without (pack/v5 as the old engine builds it): every
+ * constraint by its `binds`, as before (`bindsConflicts`; equal to "some page refuses it", web/test/global.test.ts).
  */
 export function globalConflicts(cat: SlimCatalogue, choice: Choice): GlobalConflict[] {
+  if (cat.relations) return [...readingConflicts(cat, choice), ...bindsConflicts(cat, choice, true)];
+  return bindsConflicts(cat, choice, false);
+}
+
+/**
+ * The whole reading's choice (render/validity.py `whole`): `wholeChoice`, then every uṣūl key of the catalogue the
+ * choice leaves unset at its first wajh (its default; render.validity refuses a catalogue whose row names a key with
+ * wujūh that differ by page).
+ */
+export function readingChoice(cat: SlimCatalogue, choice: Choice): Record<string, string> {
+  const out = wholeChoice(cat, choice);
+  for (const k of cat.keys) if (k.kind === "usul" && !Object.hasOwn(out, k.key) && k.wujuh.length) out[k.key] = k.wujuh[0].wajh;
+  return out;
+}
+
+/** The first tuple of the positions' (key, wajh) lists, in product order, that `allowed` lacks (else null). */
+function firstRefused(per: [string, string][][], allowed: string[][]): [string, string][] | null {
+  const pick: [string, string][] = [];
+  const go = (j: number): [string, string][] | null => {
+    if (j === per.length) {
+      const vals = pick.map(([, w]) => w);
+      return allowed.some((a) => a.length === vals.length && a.every((w, i) => w === vals[i])) ? null : [...pick];
+    }
+    for (const kv of per[j]) {
+      pick.push(kv);
+      const bad = go(j + 1);
+      pick.pop();
+      if (bad) return bad;
+    }
+    return null;
+  };
+  return go(0);
+}
+
+/**
+ * The rows of the whole reading the choice breaks (mushaf_model/relations.py `check`, scope "reading", its
+ * implications): each position reads its key and each `also` key the whole reading's choice has; a row with a
+ * position that reads nothing does not bind; else the first tuple (in product order) not in `allowed` refuses it.
+ */
+export function readingConflicts(cat: SlimCatalogue, choice: Choice): GlobalConflict[] {
+  const rows: RelationRow[] = cat.relations?.rows ?? [];
+  const whole = readingChoice(cat, choice);
+  const out: GlobalConflict[] = [];
+  for (const row of rows) {
+    const per = row.over.map((p) => [p.key, ...(p.also ?? [])].filter((k) => Object.hasOwn(whole, k)).map((k) => [k, whole[k]] as [string, string]));
+    if (per.some((x) => !x.length)) continue;
+    const bad = firstRefused(per, row.allowed);
+    if (!bad) continue;
+    const c = cat.constraints.enforced.find((x) => x.id === row.id);
+    const constraint = { id: row.id, cats: row.over.map((p) => p.key), allowed: row.allowed, cite: c?.cite ?? row.cite, binds: c?.binds ?? [],
+      ...(c?.exception ? { exception: true as const } : {}) };
+    const pages = [...new Set((c?.binds ?? []).flatMap((b) => b.pages))].sort((a, b) => a - b);
+    out.push({ constraint: constraint as unknown as SlimConstraint & Constraint, parts: bad.map(([k, w], j) => ({ cat: row.over[j].key, key: k, wajh: w })), pages });
+  }
+  return out;
+}
+
+/** Each constraint by its `binds` (`stopOnly`: only the bindings on a stop, `at_stop`): every binding read as its
+ *  pages read it. */
+function bindsConflicts(cat: SlimCatalogue, choice: Choice, stopOnly: boolean): GlobalConflict[] {
   const whole = wholeChoice(cat, choice);
   const out: GlobalConflict[] = [];
   for (const c of cat.constraints.enforced) {
     for (const b of c.binds ?? []) {
+      if (stopOnly && !b.at_stop) continue;
       const pk = bindingPack(cat, c, b);
       const pc = pageChoice(pk, whole).choice;
       if (!violated(pk, indices(pk, pc)).length) continue;

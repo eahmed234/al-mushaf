@@ -6,9 +6,7 @@ OpenedYaIdafa: no munfaṣil on a yāʾ al-iḍāfah the rāwī opens (wafi 74, 
 the third thaw of 2026-12-05, fails on 27360a5)."""
 import unittest
 
-from mushaf_data import usul
-from mushaf_data.api import Mushaf
-from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
 
 
 M = None
@@ -34,25 +32,31 @@ def cats(w):
     return {r.cat: r.chosen for r in w.rules}
 
 
-def occs(pairs):
-    return {(o.cat, o.word) for o in usul._detect(pairs)}
-
-
 class YaTanbih(unittest.TestCase):
-    def test_munfasil_only(self):
-        for w_ in ("يَٰٓأَيُّهَا", "يَٰٓأَبَتِ", "هَٰٓأَنتُمۡ", "وَيَٰٓأَيُّهَا"):
-            o = {c for c, _ in occs([("x:1:1", w_), ("x:1:2", "ٱلنَّاسُ")])}
-            self.assertIn("munfasil", o, w_)
-            self.assertNotIn("muttasil", o, w_)
-        o = [c for c, _ in occs([("x:1:1", words()["2:31:12"]), ("x:1:2", "قَوۡمُنَا")]) if c == "muttasil"]
-        self.assertEqual(o, ["muttasil"])                                         # the alif of أولاء (budur 28)
-        self.assertIn("muttasil", {c for c, _ in occs([("x:1:1", "\u062c\u064e\u0627\u0653\u0621\u064e")])})  # جَآءَ: a plain muttaṣil
-
     def test_text_unchanged(self):
+        from mushaf_core.spine import words
+
+        from .shared import same_as_kfgqpc
         for rawi in ("qalun", "warsh", "khalaf_an_hamzah", "hafs"):
             w = word(rawi, "12:4:5", stop=False)
             self.assertIn("munfasil", cats(w))
             self.assertNotIn("muttasil", cats(w))
+            if rawi == "khalaf_an_hamzah":   # (no KFGQPC print: his munfaṣil keeps Ḥafṣ's maddah, the text is Ḥafṣ's)
+                self.assertEqual(w.text, words()["12:4:5"])
+            else:                            # KFGQPC's word (Qālūn's qaṣr drops the maddah)
+                self.assertTrue(same_as_kfgqpc(w.text, rawi, "12:4:5"), (rawi, w.text))
+
+    def test_munfasil_only(self):
+        """The old unit test's words at real places: يَٰٓأَيُّهَا 2:21:1, يَٰٓأَبَتِ 12:4:5, هَٰٓأَنتُمۡ 3:66:1 carry the munfaṣil and no
+        muttaṣil; هَٰٓؤُلَآءِ 2:31:12 both (the alif of أولاء, budur 28); جَآءَ a plain muttaṣil (6:160:2)."""
+        for s in ("2:21:1", "12:4:5", "3:66:1"):
+            c = cats(word("hafs", s, stop=False))
+            self.assertIn("munfasil", c, s)
+            self.assertNotIn("muttasil", c, s)
+        c = [r.cat for r in word("hafs", "2:31:12", stop=False).rules]
+        self.assertEqual(c.count("muttasil"), 1)
+        self.assertIn("munfasil", c)
+        self.assertIn("muttasil", cats(word("hafs", "6:160:2", stop=False)))
 
 
 class OpenedYaIdafa(unittest.TestCase):

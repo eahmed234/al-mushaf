@@ -9,12 +9,13 @@ One picture, then what each folder is and whether the web render depends on it.
         │ pipeline/  model readers + builders     │ tools/build_spine.py
         ▼                                        ▼
  data/  the facts, each with a page cite    sources/spine/hafs.jsonl  (the Ḥafṣ words)
-   usul/  farsh_books/  farsh_text/              │
-   farsh_edits/ (hand fixes the builds apply)    │
-   constraints, counts, layout/ …                │
+   statements/  relations/ (edited by hand)      │
+   farsh_books/  farsh_text/  farsh_edits/       │
+   counts, layout/ …                             │
         └──────────────┬─────────────────────────┘
                        ▼
- mushaf_data/   the engine:  Mushaf.read(rawi, ref, choice) → words + rules      docs/api.md
+ mushaf_model/  the engine:  Mushaf.read(rawi, ref, choice) → words + rules      docs/api.md, usul-model.md
+                reads data/statements, data/relations, the farsh files
                        │
                        ▼
  render/        page.py → page view JSON (one rāwī, one page)                    docs/render.md
@@ -33,43 +34,51 @@ Python runs at build time only. The browser gets static JSON and a font; it know
 
 | Folder | What it is | On the path to the web render? |
 | --- | --- | --- |
-| `data/` | The facts: uṣūl tables, farsh places and their text, taḥrīr constraints, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
-| `mushaf_data/` | The engine. `api.py` is the entry point (`Mushaf`); `usul.py` detects where each rule applies and transforms the text; `usul_tables.py`, `cases.py`, `profiles.py`, `constraints.py`, `counts.py`, `waqf.py`, `spine.py` load the data. [api.md](api.md) | yes |
+| `data/` | The facts: what each rāwī reads (statements), which wujūh go together (relations), farsh places and their text, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
+| `mushaf_model/` | The engine (since 2026-12-10): the uṣūl model, and `api.py`, its facade (`Mushaf`). [usul-model.md](usul-model.md) | yes |
+| `mushaf_core/` | The shared base the model, the build and the render take: the spine, paths, cache, ruwāt, YAML, text, verse counts, farsh features. It holds no rule | yes |
 | `render/` | From a reading to a page: `page.py` (page view), `pack.py` (reading packs), `lines.py` / `numbering.py` / `marks.py` / `ruku*.py` (layout data). [render.md](render.md) | yes (`layout.py`, off the live path, recovers KFGQPC's line breaks for `tools/line_samples.py`; the old renderer's reference outputs are in `tests/fixtures/old_renderer/`) |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
-| `pipeline/` | How book pages became `data/`: prompts for the model readers, validators, builders, the farsh batch, the uṣūl freeze and its guards. [extraction.md](extraction.md) | no: it writes `data/`, nothing reads it at render time |
+| `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
+| `pipeline/` | How book pages became `data/`: prompts for the model readers, validators, builders, the farsh builds. [extraction.md](extraction.md) | no: it writes `data/`, nothing reads it at render time |
 | `checks/` | The engine against other sources (KFGQPC, al-Futūḥ, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |
 | `tests/` | `unittest` modules for all of the above. [checks.md](checks.md) | no |
-| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the farsh editor `editor.py` (with `editor/`), the check of a data edit `check.py`, the proofs `golden.py` and `thaw_diff.py` | setup only |
+| `tools/` | Fetching sources and books, building the spine, the test runner, the page reader `book.py`, the farsh editor `editor.py` (with `editor/`), the check of a data edit `check.py`, the proof `golden.py` | setup only |
 | `docs/` | These documents. `01`-`06` and `spike/` are from the project's first weeks and are kept as history | no |
 | `spike/` | The report of the data-model spike (2026-11-24) | no |
 | `books/`, `sources/`, `build/`, `pipeline/out/`, `pipeline/work/`, `web/public/` | Gitignored: fetched inputs and generated outputs | inputs and outputs |
 
 ## What a reading is made of
 
-`Mushaf.read("warsh", "2:1-5")` does this, per word of the passage:
+`Mushaf.read("warsh", "2:1-5")` does this (the model; [usul-model.md](usul-model.md) has the design):
 
-1. Take the Ḥafṣ word from the spine.
-2. **Farsh**: if `data/farsh_books/` has a place at this word, pick the option this rāwī reads and
-   take its text from `data/farsh_text/`.
-3. **Uṣūl**: for each category, find where it applies (`usul.detect`, plus the words the tables
-   list), look up the rāwī's wujūh in `data/usul/`, take the chosen wajh (the first is the book's
-   preferred one) and apply it to the text.
-4. **Taḥrīr**: refuse a choice that `data/constraints.yaml` does not allow.
-5. **Waqf**: at a stop, apply the stop forms.
+1. **The passage** (`span.py`): the rāwī's slots in the span, the word after them as context, where the passage stops,
+   and for each farsh word the group of readers he follows.
+2. **Words as segments**: each word is a base word (the Ḥafṣ word from the spine, decoded into letters with their tags,
+   his uṣūl un-applied) or, at a farsh place in `data/farsh_books/`, the variant decoded from `data/farsh_text/`.
+3. **Rules, by stratum**: word shape, hamz, idghām, imālah, madd, and at a stop the waqf of Ḥamzah. Each site asks
+   `data/statements/` for the rāwī's values there; the first is the default, `choice` overrides it. Rules change
+   segments and say which ones, so each change is recorded with its cite.
+4. **Taḥrīr**: `data/relations/` refuses a selection that is not an allowed combination and says which row refused it.
+5. **The writer** turns the segments back into text with the Madinah ḍabṭ and the spine's pause signs.
 
-The result is the word's text plus the list of rules that made it, each with its cite. The renderer
-turns rules into marks and options; the checks compare the text with KFGQPC's.
+The result is the word's text plus the list of rules that made it, each with its cite. The renderer turns rules into
+marks and options; the checks compare the text with KFGQPC's.
+
+`data/statements/` and `data/relations/` are edited by hand, each value with its page; `python3 -m mushaf_model.validate`
+checks them ([data.md](data.md#statements)).
+
+**The old engine** (replaced on 2026-12-10, deleted since; it is under the git tag `old-engine-final`) took another path to the same
+answers: it detected where each rule applies on Ḥafṣ's ḍabṭ, looked up the rāwī's wujūh in its uṣūl tables and applied them to the text.
 
 ## Two rules that shape everything
 
 - **The repo is public and book text is never committed.** Model outputs that quote the books live
   in `pipeline/out/` (its own private repo). `data/` holds page cites, not quotations, and the web
   build fails if Arabic is left in a published cite.
-- **Uṣūl are frozen.** The files that decide an uṣūl reading (most of `mushaf_data/`, `data/usul/`
-  and others; the list is `pipeline/usul_freeze.py`) do not change while farsh batches run, except
-  in an audited thaw. New needs go in new modules on top of `Mushaf.read()`. See
-  [extraction.md](extraction.md).
+- **A change to a reading is shown, then accepted.** `tools/recorded.py` records the model's own output (which rāwī
+  and sūrah moved), `checks.api` compares it with KFGQPC's prints, and the pages decide. See
+  [extraction.md](extraction.md) section 3.
 
 ## The Python environment
 

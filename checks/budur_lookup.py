@@ -1,18 +1,18 @@
 """al-Budūr's sentence for a place: where to read the tiebreaker (STATUS, the plan of 2026-12-01: al-Budūr is only looked up
 where the books and al-Futūḥ's footnotes disagree, or only one of them states a place). No model call in the tool; nothing in
-data/ changes. Eisa, 2026-12-02: a required stage of every batch (`pipeline.batch --after`): the tool finds the sentences, a
-Sonnet reader (pipeline/prompt_budur.md) judges each place, the verdicts are sorted; no reading changes on its strength.
+data/ changes. Ruled 2026-12-02: the tool finds the sentences, a
+model reader (pipeline/prompt_budur.md) judges each place, the verdicts are sorted; no reading changes on its strength.
 
     python3 -m checks.budur_lookup --surah 7 8 9                 # the pilot's differing places and the places only the books state
     python3 -m checks.budur_lookup --places 8:11:6 9:107:1        # these places
     python3 -m checks.budur_lookup --surah 7 8 9 --hits           # the hit rate only
-    python3 -m checks.budur_lookup --surah 7 8 9 --packet         # the Sonnet reader's packet (pipeline/work/budur/7-8-9.md)
+    python3 -m checks.budur_lookup --surah 7 8 9 --packet         # the reader's packet (pipeline/work/budur/7-8-9.md)
     python3 -m checks.budur_lookup --surah 7 8 9 --sort           # its verdicts (pipeline/out/budur_verdicts/7-8-9.json), sorted
 
-For each place: the rubʿ of the Ḥafṣ text it is in, and al-Budūr's pages for that rubʿ (checks.mudgham ties each of the
+For each place: the rubʿ of the Ḥafṣ text it is in, and al-Budūr's pages for that rubʿ (checks.budur_lists ties each of the
 book's per-rubʿ "المدغم" lists to a rubʿ of the spine; a rubʿ's farsh notes are the pages before its list, back to the
 previous list), then every sentence on those pages (split at "." and line ends) with a word that is the place's Ḥafṣ word
-(checks.mudgham._same: the skeleton, a prefix allowed, the alif key for short words) heading a statement of who reads it:
+(checks.budur_lists._same: the skeleton, a prefix allowed, the alif key for short words) heading a statement of who reads it:
 the word stands before "قرأ" (or "الباقون", a reading's verb) and within a few words of it; a word of one or two letters
 (هو، هي) also needs a neighbour of the place in the sentence. Sentences that also have the neighbours rank first. A word al-Budūr states
 once for all its places ("حيث وقع", رءوف at 2:143) is searched in the earlier pages when the rubʿ's own pages have none.
@@ -29,11 +29,11 @@ from bisect import bisect_right
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.paths import BUILD
-from mushaf_data.spine import words
+from mushaf_core.paths import BUILD
+from mushaf_core.spine import words
 from tools import book
 
-from .mudgham import WORD, _same, align, lists, rubs
+from .budur_lists import WORD, _same, align, lists, rubs
 
 STATEMENT = re.compile("قرأ|قرا |الباقون|الباقين|وافق|بالياء|بالتاء|بالنون|بفتح|بضم|بكسر|بإسكان|باسكان|بالتشديد|بتشديد|بالتخفيف|"
                        "بتخفيف|بالمد|بالقصر|بالهمز|بالجمع|بالإفراد|بالافراد|بحذف|بإثبات|باثبات|بالرفع|بالنصب|بالخفض|بالجر")
@@ -139,7 +139,7 @@ def default_places(surahs: list[int]) -> dict[str, list[str]]:
     return {"differ": differ, "books_only": res["books_only"]}
 
 
-# --- the reader's stage (Eisa, 2026-12-02: al-Budūr is a targeted third reading in every batch) ----------------------
+# --- the reader's stage (ruled 2026-12-02: al-Budūr is a targeted third reading in every batch) ----------------------
 
 WORK = Path(__file__).resolve().parents[1] / "pipeline" / "work" / "budur"
 VERDICTS = Path(__file__).resolve().parents[1] / "pipeline" / "out" / "budur_verdicts"
@@ -147,8 +147,8 @@ KINDS = ("books", "footnote", "other", "not_found")
 
 
 def _book_groups(slot: str) -> list[dict]:
-    from mushaf_data import yamlio
-    from mushaf_data.paths import DATA
+    from mushaf_core import yamlio
+    from mushaf_core.paths import DATA
     su = int(slot.split(":")[0])
     e = (yamlio.safe_load((DATA / "farsh_text" / f"{su:03d}.yaml").read_text(encoding="utf-8")) or {}).get(slot) or {}
     out = []
@@ -165,7 +165,7 @@ USUL_DESC = re.compile("تسهيل|إدخال|ادخال|بالإدخال|صلة
 
 def _usul_only(slot: str, rawi: str, res: dict) -> bool:
     """al-Futūḥ's difference from the books for this rāwī is uṣūl only: its word for him differs from the books' text by
-    uṣūl alone (mushaf_data.diff: the ṣilah of the mīm, tas-hīl …), or it only describes an uṣūl matter (the two hamzahs'
+    uṣūl alone (mushaf_core.diff: the ṣilah of the mīm, tas-hīl …), or it only describes an uṣūl matter (the two hamzahs'
     tas-hīl and idkhāl, the ṣilah, madd, ibdāl, naql, imālah)."""
     from .futuh.farsh_text import strict_same
     from .futuh.footnote_pilot import FARSH
@@ -260,7 +260,7 @@ def check_verdicts(label: str) -> dict:
 
 
 def sort_verdicts(label: str) -> dict:
-    """confirmed (al-Budūr sides with the books: settled without Eisa), to_eisa (it sides with the footnote against the
+    """confirmed (al-Budūr sides with the books: settled without a ruling), to_eisa (it sides with the footnote against the
     books: the three pages), usul (al-Futūḥ differs from the books on uṣūl only: not farsh), to_auditor (it says something
     else, or nothing was found); and no_difference, the places not sent to the reader (every rāwī has the base text)."""
     places = {x["slot"]: x for x in json.loads((WORK / f"{label}.json").read_text(encoding="utf-8"))}
@@ -277,7 +277,7 @@ def sort_verdicts(label: str) -> dict:
         if v["verdict"] == "books":
             out["confirmed"].append(item)
         elif v["verdict"] == "footnote" and x.get("usul_only"):
-            out["usul"].append(item)  # al-Futūḥ differs from the books on uṣūl only: not farsh, not for Eisa
+            out["usul"].append(item)  # al-Futūḥ differs from the books on uṣūl only: not farsh, not for a ruling
         elif v["verdict"] == "footnote":
             out["to_eisa"].append(item)
         else:

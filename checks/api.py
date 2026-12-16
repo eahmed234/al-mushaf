@@ -12,64 +12,33 @@ projection; checks.spine shows they align without gaps). A word agrees when KFGQ
 API's text under some choice the rāwī has: the default reading, or one category switched to another
 of his wujūh (a khulf). `unknown`: the API has no text (a farsh reading stored only as the book's
 words). KFGQPC reads one wajh throughout, which the single switches cover.
+
+The engine is the model (`mushaf_model.api`). Its facade memoises its runs itself; `_occs_once` only reads the default
+reading once per check.
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
-import dataclasses
 import difflib
+import functools
+import hashlib
 import os
 import re
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
-from mushaf_data.api import Mushaf
+from typing import TYPE_CHECKING
 
-from mushaf_data.usul import TANWIN
+from mushaf_core.text import TANWIN
 
-from .kfgqpc import FILES, key, keys, small, wasl_vowel
+from .candidates import candidates  # noqa: F401 (lives apart so tools/recorded.py can use it with mushaf_core refused)
+from .kfgqpc import FILES, MIRROR, key, keys, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
-
-def candidates(m: Mushaf, rawi: str, ref: str) -> dict[str, set]:
-    """slot → every text the rāwī's reading gives it, default and one switch at a time. A switch taḥrīr rules out alone is
-    tried with one switch of another category too (Warsh's taqlīl of dhawāt al-yāʾ goes only with a badal other than his
-    default qaṣr: KFGQPC reads one allowed combination throughout, which needs both switched)."""
-    base = m.read(rawi, ref, stop=False)
-    out = {w.slot: ({w.text} if w.text is not None else set()) for w in base}
-    choices = m.choices(rawi, ref, stop=False)
-    sw = m.switches(rawi, ref, stop=False)  # each reading below as its difference from the default (Mushaf.switches)
-
-    def add(choice):
-        try:
-            alt = sw(choice)
-        except ValueError:  # taḥrīr rules the combination out
-            return False
-        for s, t in alt.items():
-            if t is not None:
-                out[s].add(t)
-        return True
-    for cat, ws in choices.items():
-        for wj in list(ws)[1:]:
-            if not add({cat: wj}):
-                for c2, ws2 in choices.items():
-                    if c2 != cat:
-                        for wj2 in list(ws2)[1:]:
-                            add({cat: wj, c2: wj2})
-    # two switches on one word (Warsh's وَمَحۡيَايَ 6:162: taqlīl and the sākin yāʾ, KFGQPC's one wajh of the word)
-    pairs = set()
-    for w in base:
-        cats = {r.cat for r in w.rules}  # (a listed place's choice is keyed cat@slot)
-        cs = sorted(k for k in choices if len(choices[k]) > 1 and
-                    (k in cats or (k.split("@")[0] in cats and k.endswith("@" + w.slot))))
-        pairs |= {(a, b) for i, a in enumerate(cs) for b in cs[i + 1:]}
-    for a, b in pairs:
-        for wa in list(choices[a])[1:]:
-            for wb in list(choices[b])[1:]:
-                add({a: wa, b: wb})
-    return out
+if TYPE_CHECKING:
+    from mushaf_model.api import Mushaf
 
 
 TANWIN_CAT = "iltiqa_sakinayn_tanwin"
@@ -84,7 +53,7 @@ def tanwin_features(m: Mushaf, rawi: str, ref: str) -> dict[str, list[str]]:
 def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> list[tuple]:
     """Every word after a tanwīn whose first letter is Ḥafṣ's hamzat waṣl and on whose alif KFGQPC prints a vowel: (tanwīn slot,
     next slot, KFGQPC's word, its vowel, the wujūh the rāwī has there). Where the engine finds no ḍamm case the tanwīn is kasr
-    (data/usul/iltiqa_sakinayn.yaml cases 4 and 5, and every other hamzat waṣl: the first sākin's kasr)."""
+    (the iltiqa_sakinayn statements, and every other hamzat waṣl: the first sākin's kasr)."""
     out = []
     for i in range(1, len(slots)):
         p, s = slots[i - 1], slots[i]
@@ -98,18 +67,10 @@ def tanwin_vowels(slots: list[str], hafs: dict, status: dict, feats: dict) -> li
 
 @contextlib.contextmanager
 def _occs_once(m: Mushaf):
-    """For one check: the engine's detection (Mushaf._occs) run once per word list and stop, not once per
-    reading (a sūrah's default, each single switch, Ḥafṣ's words and the tanwīn features all detect on the
-    same words). Each call gets fresh copies of the occurrences, since a reading sets their `key`; nothing
-    is kept after the check, so a patch made between checks is always seen (build/fast_tests.md)."""
-    real, seen = m._occs, {}
+    """For one check: the default reading read once (a check asks for it three times: the candidates, Ḥafṣ's words and
+    the tanwīn features). Nothing is kept after the check, so a patch made between checks is always seen
+    (build/fast_tests.md)."""
     real_read, got = m.read, {}
-
-    def occs(rawi, ws, stop):
-        k = (rawi, tuple(ws), stop)
-        if k not in seen:
-            seen[k] = real(rawi, ws, stop)
-        return [dataclasses.replace(o) for o in seen[k]]
 
     def read(rawi, ref, choice=None, stop=None, marks=False):
         # the default reading, asked for three times by one check (candidates, Ḥafṣ's words, the tanwīn): read once (its
@@ -120,11 +81,11 @@ def _occs_once(m: Mushaf):
         if k not in got:
             got[k] = real_read(rawi, ref, stop=stop)
         return got[k]
-    m._occs, m.read = occs, read
+    m.read = read
     try:
         yield
     finally:
-        del m._occs, m.read
+        del m.read
 
 
 def check(rawi: str, surah: int, m: Mushaf) -> dict:
@@ -186,7 +147,7 @@ def explained() -> dict[tuple[str, str], str]:
     global _EXPLAINED
     if _EXPLAINED is None:
         import yaml
-        from mushaf_data.paths import DATA
+        from mushaf_core.paths import DATA
         f = DATA / "kfgqpc_explained.yaml"
         groups = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
         _EXPLAINED = {(r, s): g["id"] for g in groups or [] for r, ss in g["ruwat"].items() for s in ss}
@@ -198,22 +159,47 @@ _M: Mushaf | None = None
 
 def _init(farsh: str) -> None:
     global _M
+    from mushaf_model.api import Mushaf
     _M = Mushaf(farsh=farsh)
 
 
+@functools.lru_cache(maxsize=1)
+def _read_rows() -> tuple[dict, str]:
+    """(the record's rows read already that no edit since reaches: tools/recorded.py `kept`; a hash of what else a verdict
+    is made from: the checks' own code, the shared base and KFGQPC's files)."""
+    from mushaf_core.paths import ROOT
+    from tools import recorded
+    h = hashlib.sha256()
+    files = [ROOT / "checks" / f"{f}.py" for f in ("api", "candidates", "kfgqpc", "spine")]
+    for f in files + sorted((ROOT / "mushaf_core").glob("*.py")) + [x for x in sorted(MIRROR.rglob("*")) if x.is_file()]:
+        h.update(str(f.name).encode() + hashlib.sha256(f.read_bytes()).digest())
+    return recorded.kept(), h.hexdigest()
+
+
+def reading_key(rawi: str, surah: int) -> str | None:
+    """The reading of one (rāwī, sūrah) named by the record's hashes of it and of Ḥafṣ's; None where it is not known to be
+    read already as today's engine and data give it."""
+    rows, rest = _read_rows()
+    a, b = rows.get(f"{rawi}:{surah}"), rows.get(f"hafs:{surah}")
+    return hashlib.sha256(f"{a}{b}{rest}".encode()).hexdigest()[:20] if a and b else None
+
+
 def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
-    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_data.cache: any change to an
-    input file is a miss) or computed."""
-    from mushaf_data import cache
+    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_core.cache: by its reading,
+    `reading_key`, where the record has read it; else any change to an input file is a miss) or computed. An object that is not the model's own `Mushaf` (a test's subclass) reads
+    otherwise: its rows are never cached."""
+    from mushaf_core import cache
     m = m or _M
+    own = type(m).__module__ == "mushaf_model.api" and type(m).__name__ == "Mushaf"
 
     def run():
         r = check(rawi, surah, m)
         return {"counts": {k: v for k, v in r.items() if k not in ("rows", "status", "tanwin")}, "rows": r["rows"]}
-    if type(m) is not Mushaf:  # (a subclass reads otherwise: never cached)
+    if not own:
         r = run()
         return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
-    r = cache.get("api", (m.source, m.edition, ",".join(m.options), rawi, surah), run)
+    r = cache.get("api", ("model", m.source, m.edition, ",".join(m.options), rawi, surah), run,
+                  key=reading_key(rawi, surah) if cache.enabled() else None)
     return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
 
 
@@ -237,10 +223,10 @@ def main():
     ap.add_argument("--farsh", default="books")
     ap.add_argument("--show", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="processes (default: CPU count; 1: serial)")
-    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
+    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_core.cache: build/cache/)")
     a = ap.parse_args()
     if a.no_cache:
-        from mushaf_data import cache
+        from mushaf_core import cache
         cache.enabled(False)
     surahs = a.surah or ([3] if a.quick else [1, 2, 3])
     ruwat = a.rawi or (["warsh"] if a.quick else list(FILES))

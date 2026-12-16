@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { decodeHash, encodeHash, fixes, pageKeys, placeOf, type Catalogue } from "../src/options.ts";
+import { decodeHash, encodeHash, exceptionNote, fixes, pageKeys, placeOf, type Catalogue } from "../src/options.ts";
 import { ARABIC, allCites, assertNoBookText, assertPublic, publicLabel, reduceCite, slimCatalogue } from "../src/publish.ts";
 import { hitTest, layoutPage, verseOf, type PageView } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
@@ -21,7 +21,7 @@ test("URL hash: state round-trips, farsh wujūh as indices", () => {
   const wujuhOf = (k: string) => c.keys.find((x) => x.key === k)?.wujuh.map((w) => w.wajh);
   const farsh = c.keys.find((k) => k.kind === "farsh" && k.wujuh.length > 1)!;
   const s = {
-    rawi: "warsh", page: 19, highlight: true, marks: false, fit: "natural" as const, side: true,
+    rawi: "warsh", page: 19, highlight: true, marks: false, fit: "natural" as const, cmp: "qalun",
     choice: { badal: "tul", madd_arid: "ishba", [farsh.key]: farsh.wujuh[1].wajh, "lin_hamz@7:20:10": "tawassut" },
   };
   const h = encodeHash(s, wujuhOf);
@@ -32,6 +32,11 @@ test("URL hash: state round-trips, farsh wujūh as indices", () => {
   // defaults are left out; unknown parts are ignored
   assert.equal(encodeHash({ rawi: "qalun", page: 3, choice: {}, marks: true, fit: "justified" }, wujuhOf), "#r=qalun&p=3");
   assert.deepEqual(decodeHash("#r=qalun&zz=1&c=,x.", wujuhOf), { rawi: "qalun", choice: {} });
+  // compare: side=1 (the older "Beside Ḥafṣ") is Ḥafṣ and is still what Ḥafṣ is written as; another rāwī is cmp=
+  assert.ok(h.includes("cmp=qalun"), h);
+  assert.deepEqual(decodeHash("#r=warsh&side=1", wujuhOf), { rawi: "warsh", choice: {}, cmp: "hafs" });
+  assert.equal(encodeHash({ rawi: "warsh", choice: {}, cmp: "hafs" }, wujuhOf), "#r=warsh&side=1");
+  assert.deepEqual(decodeHash("#r=warsh&side=0&cmp=x%3Cy", wujuhOf), { rawi: "warsh", choice: {} });
 });
 
 test("cites: reduced to book and page; no Arabic left in any published cite", () => {
@@ -59,7 +64,7 @@ test("cites: reduced to book and page; no Arabic left in any published cite", ()
 });
 
 test("public text: a published catalogue holds labels and cites only, no description, note or working note", () => {
-  assert.equal(publicLabel("madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; Eisa 2026-11-25)"), "madd al-badal");
+  assert.equal(publicLabel("madd al-badal (lengths: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; ruled 2026-11-25)"), "madd al-badal");
   assert.equal(publicLabel("imala_zad: زاد", { colon: false }), "زاد");
   assert.equal(publicLabel("two hamzahs across words, same vowel", { comma: true }), "two hamzahs across words");
   assert.throws(() => assertPublic({ keys: [{ what: "x" }] }, "t"), /prose field/);
@@ -98,8 +103,9 @@ test("public text: a published catalogue holds labels and cites only, no descrip
 test("page keys and fixes: Warsh p19, badal tawassuṭ alone is refused; every fix offered resolves", () => {
   const pack = loadPack("warsh", 19);
   const keys = pageKeys(pack, cat("warsh"));
-  assert.deepEqual(keys.map((k) => k.cat.key), ["badal", "imala_ya", "lin_hamz", "madd_arid"]);
-  assert.ok(keys.find((k) => k.cat.key === "madd_arid")!.stopOnly);
+  // (the page end is read joined: no stop-only key here; a page that ends a sūrah has them, p349)
+  assert.deepEqual(keys.map((k) => k.cat.key), ["badal", "imala_ya", "lin_hamz"]);
+  assert.ok(pageKeys(loadPack("warsh", 349), cat("warsh")).find((k) => k.cat.key === "madd_arid")!.stopOnly);
   const choice = { badal: "tawassut" };
   let ids: string[] = [];
   try { resolve(pack, choice); } catch (e) { if (e instanceof Refused && e.refusal.kind === "disallowed") ids = e.refusal.ids; }
@@ -170,4 +176,20 @@ test("place keys name the rāwī's own verse (catalogue `verse`), Ḥafṣ's bes
   }
   assert.ok(checked > 50, `${checked} place keys checked against the views`);
   assert.ok(differ > 0, "some place key's verse differs from Ḥafṣ's");
+});
+
+test("options panel: an exception's note says whether the condition is checked, by the kind of catalogue", () => {
+  const rel = { scope: "reading", rule: "", rows: [] } as unknown as NonNullable<Catalogue["relations"]>;
+  // pack/v5 as the old engine builds it: judged by `binds`, the condition not evaluated here
+  assert.equal(exceptionNote({}, { exception: true }), "the data notes an exception not checked here");
+  // with `relations` (the model's build): the relation's row carries the condition by keys
+  assert.equal(exceptionNote({ relations: rel }, { exception: true }), "the data's exceptions to this rule are taken into account");
+  assert.equal(exceptionNote({ relations: rel }, {}), null);
+  assert.equal(exceptionNote({}, undefined), null);
+  // the real catalogue: Warsh's badal with dhawāt al-yāʾ carries its condition, and the build says which kind it is
+  const c = cat("warsh");
+  const pc = c.constraints.enforced.find((x) => x.id === "warsh_badal_dhawat_ya");
+  assert.ok(pc?.exception, "warsh_badal_dhawat_ya keeps its exception flag");
+  assert.equal(exceptionNote(c, pc), c.relations ? "the data's exceptions to this rule are taken into account"
+    : "the data notes an exception not checked here");
 });

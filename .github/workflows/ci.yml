@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # tests/test_frozen.py compares tests/frozen.lock with HEAD^
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -22,8 +24,32 @@ jobs:
           key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
       - run: python -I tools/fetch_sources.py
       - run: python tools/build_spine.py
-      # books/ and ../mushaf are not here: the tests that need them skip (tests/needs.py)
-      - run: python tools/test.py -j 4
+      # books/, ../mushaf, pipeline/out and build/ are not here: the tests that need them skip (tests/needs.py).
+      # --strict fails on any skipped test tests/ci_skips.txt does not list, and on a module where no test ran
+      - run: python tools/test.py -j 4 --strict
+
+  # the whole record read again (every rāwī, every sūrah), whatever the edit reaches: what tools/ship.py read was narrowed
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e .
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python -I tools/fetch_sources.py
+      - run: python tools/build_spine.py
+      - run: python tools/recorded.py check --part ${{ matrix.part }}/10 --jobs 4
 
   web:
     runs-on: ubuntu-latest

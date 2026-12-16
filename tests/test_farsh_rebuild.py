@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mushaf_data.paths import DATA
+from mushaf_core.paths import DATA
 from pipeline import farsh_books as fb
 from pipeline import farsh_fixes
 from tests import needs

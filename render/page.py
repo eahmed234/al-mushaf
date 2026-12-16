@@ -1,9 +1,9 @@
 """The page view (schema 5): one page of one reading as plain JSON, for a renderer that knows no qirāʾāt and runs no Python.
 
-This module reshapes `mushaf_data.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
+This module reshapes `mushaf_model.api.Mushaf.read()` output and knows no rule. Per page and rāwī it gives the
 lines (the Madinah muṣḥaf's 15-line breaks, from data/layout/madinah15.json: render.lines). Each text line holds the
 words as read and the rāwī's own āyah ends (render.numbering). Each rule on the page carries its letters as code-point ranges into the word's
-`text`, so a renderer never needs `mushaf_data.text.clusters`.
+`text`, so a renderer never needs `mushaf_core.text.clusters`.
 
     .venv/bin/python -m render.page --page 3 19 --ruwat hafs warsh susi [--all]
     .venv/bin/python -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
@@ -56,7 +56,7 @@ Items of a text line, in reading order (right to left is the renderer's business
   the sign stands, len(text) when it ends the word (always so in the spine; the API may put a ṣilah letter ۥ / ۦ
   after it, 138 word items of the packs). A renderer shapes text[:k] + mark + text[k:] as one run (`drawn`): the sign
   is a mark on the letter before it, and shaping it apart would change the word. The pause signs are
-  mushaf_data.usul's PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9 (below).
+  mushaf_core.text.PAUSE without the ḥizb sign U+06DE and the sajdah sign U+06E9 (below).
   `sajdah` (schema 3) is the code-point index k of the bare drawn text where the sajdah sign U+06E9 stands, given where
   the rāwī's print (`signs`) has a sajdah at the word: the sign's place in the engine's text, else the word's end. The
   sign is never in `text` or `hafs`: where the print has none (Warsh and Qālūn have 11 of Ḥafṣ's 15 places, and one
@@ -89,7 +89,7 @@ Items of a text line, in reading order (right to left is the renderer's business
   after Ḥafṣ's 2:2, since the Madanī does not count الٓمٓ 2:1:1: its item is {"n": 1, "slot": "2:2:7"}). A renderer needs nothing more; a word card that shows the rāwī's verse takes it from the items
   (the `n` of the next "ayah" item of the word's sūrah; web/src/layout.ts `verseOf`).
 
-Āyah numbering (render.numbering; Eisa, 2026-12-03): a rāwī's ends and numbers are those of the count KFGQPC's own
+Āyah numbering (render.numbering; ruled 2026-12-03): a rāwī's ends and numbers are those of the count KFGQPC's own
 print of his riwāyah uses, derived from the print and proven equal to it (build/numbering_check.md): Ḥafṣ and Shuʿbah
 the Kūfī, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī, al-Dūrī and al-Sūsī the Madanī awwal; at a
 khulf place of the count the side the print takes (73:15, 78:40, 91:14 for the Makkī; 3:92, 3:97 for the Madanī
@@ -103,12 +103,16 @@ the Kūfī numbering. `ayah_count` names the count; the overrides are the data f
   none puts a marker more on that line, and a Kūfī end the count lacks one fewer: justification absorbs both (the line
   is set to its width with one run more or less; no line is re-broken).
 - No Kūfī āyah crosses a page (render.lines proves it), but a verse of another count can: where the page's last word is
-  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page. The page is
-  read through the API as whole Kūfī āyahs (the spine's references are the API's), with a stop on its last word only
-  where the rāwī's verse ends there: where it runs on, the word is read in waṣl into the next page's first word, and
-  the next page is read from the start of that verse, so its first word is read after the word before it
-  (`page_span`; the earlier words are context, not drawn). Ḥafṣ's reading the view compares with is read over the
-  same span with the same stop (`hafs_read`).
+  a Kūfī end the rāwī's count lacks, the page ends with no marker and the verse goes on over the page.
+- A page end is read as a verse end inside the page is (ruled 2026-12-12), whatever the rāwī's count: in waṣl. The page
+  is read through the API as whole Kūfī āyahs (the spine's references are the API's), begun one āyah before the page and
+  with no stop on its last word, so the last word is joined to the next page's first (the API reads the word after the
+  span as context, not returned) and the first word is read after the last word of the page before: the tanwīn's
+  idghām of Khalaf ʿan Ḥamzah's 67:12:9 into 67:13:1 (page 562-563), al-Sūsī's idghām kabīr of 2:105:25 into 2:106:1
+  (16-17), Warsh's naql of 3:121:11 into 3:122:1 (65-66). A last word carries no stop-only rule (madd ʿāriḍ, the hamzah
+  at a stop) and has no stop forms in the view. The words before the page are context, not drawn. Only a sūrah's last
+  word is read at its stop, and a page that opens a sūrah begins fresh: nothing joins across two sūrahs
+  (`page_span`). Ḥafṣ's reading the view compares with is read over the same span with the same stop (`hafs_read`).
 
 Changed from schema 4 (schema 5): `farsh` is set only where the reading is marked (above; schema 4 set it on every
 farsh place, 680-1,150 words a rāwī in sūrahs 1-15 whose text is Ḥafṣ's), and `diff` is new. Every other key is as
@@ -143,12 +147,11 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.api import Mushaf, Word
-from mushaf_data.paths import BUILD, SOURCES
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid, words
-from mushaf_data.text import clusters
-from mushaf_data.usul import PAUSE as _PAUSE
+from mushaf_model.api import Mushaf, Word
+from mushaf_core.paths import BUILD, SOURCES
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import wid, words
+from mushaf_core.text import PAUSE as _PAUSE, clusters
 
 from . import lines as layout_file
 from . import marks as signs_file
@@ -169,20 +172,27 @@ LAYOUTS = ("madinah15",)
 #   code point stays in `text` so the words shape as before;
 # - KFGQPC writes the round zero (a letter written and never read: the wāw of أُولَٰٓئِكَ, the plural's alif, the rasm's
 #   letters a wajh does not read, 9:19 and 10:16) as U+0652; DigitalKhatt draws U+0652 as its sukūn (U+06E1's outline)
-#   and has the round zero at U+06DF (Eisa, 2026-12-05, "The rasm's marks" in docs/decisions.md). No text the engine
+#   and has the round zero at U+06DF (ruled 2026-12-05, "The rasm's marks" in docs/decisions.md). No text the engine
 #   makes has U+06DF of its own (2026-12-05: all twenty ruwāt over the packs' pages and the exported views), so the
 #   two do not meet. The oval zero (U+06E0, أَنَا۠) is the font's own and stays.
 FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u08f2",
                           "\u06ea": "\u065c", "\u06e4": "\u034f", "\u0652": "\u06df"})
+# An eased hamzah on a yāʾ seat: a bare seat with the dot under it, as KFGQPC (Ibn Kathīr, Abū ʿAmr) and the printed muṣḥafs
+# draw it (the font sets U+06EC on the baseline, over the next letter). web/src/shape.ts `easedYa`, the same rule.
+EASED_YA = re.compile("[\u064a\u0649][\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec")
 FONT = SOURCES / "digitalkhatt/digitalkhatt-js/hb-madina.otf"     # checks.sheets.render.DK
 # the standalone tas-hīl dot letter: checks.sheets.render._DOT_LETTER (tests check they are the same)
 DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-# The pause signs (the small waqf marks over a word's end, U+06D6-06DB), from the engine's own list (mushaf_data.usul
-# PAUSE, the same as mushaf_data.waqf and mushaf_data.diff) without the ḥizb sign U+06DE and the sajdah sign U+06E9,
-# which stay in `text` (schema 2 does not take them out yet).
+# The pause signs (the small waqf marks over a word's end, U+06D6-06DB): mushaf_core.text.PAUSE without the ḥizb sign U+06DE
+# and the sajdah sign U+06E9, which stay in `text` (schema 2 does not take them out yet).
 PAUSE_SIGNS = frozenset(_PAUSE) - {"\u06de", "\u06e9"}
 HIZB_SIGN, SAJDAH_SIGN = "\u06de", "\u06e9"
+
+
+def font_text(text: str) -> str:
+    """`text` as given to the font, one code point to one: the eased yāʾ seat, then FONT_MAP."""
+    return EASED_YA.sub(lambda m: "\u0649" + m[0][1:].replace("\u06ec", "\u065c", 1), text).translate(FONT_MAP)
 
 
 def ayah_text(n: int) -> str:
@@ -205,6 +215,7 @@ def surah_names() -> dict[int, str]:
     return {int(x["sora"]): x["sora_name_ar"] for x in json.loads(f.read_text(encoding="utf-8"))}
 
 
+@lru_cache(maxsize=1)
 def basmalah_text() -> str:
     return " ".join(t for w, t in words().items() if wid(w)[:2] == (1, 1))
 
@@ -371,7 +382,7 @@ def is_farsh(w: Word) -> bool:
 
 def diff_ranges(text: str, hafs: str) -> list[list[int]]:
     """[start, end) code-point ranges of `text` where it differs from `hafs`, compared cluster by cluster
-    (mushaf_data.text.clusters: a letter and its marks; a mark changed changes the letter). A letter Ḥafṣ has and
+    (mushaf_core.text.clusters: a letter and its marks; a mark changed changes the letter). A letter Ḥafṣ has and
     `text` lacks colours the letter before the gap (the first letter when the gap opens the word). Where the
     comparison is not clean (fewer than half of the longer word's letters match) the whole word."""
     from difflib import SequenceMatcher
@@ -488,20 +499,21 @@ def ref_last(lines: list) -> str:
 
 
 def page_span(rawi: str, lines: list) -> tuple[str, bool | None]:
-    """(ref, stop): how the page is read for `rawi` (Mushaf.read's `ref` and `stop`), so that a verse of his that runs
-    over a page is read whole, as it would be anywhere else (render.numbering: only the six ruwāt whose count is not
-    the Kūfī have such pages, `numbering.crossing_pages`; for the others this is `covering_ref` and None).
+    """(ref, stop): how the page is read for `rawi` (Mushaf.read's `ref` and `stop`). A page end is read as any verse end
+    inside a page is (ruled 2026-12-12): in waṣl, the last word joined to the first word of the next page, and the
+    first word of a page read after the last word of the page before. Nothing joins across two sūrahs, and a sūrah's
+    last word is read at its stop, as the model reads it.
 
-    - `ref`: the covering āyahs (`covering_ref`), begun earlier while the word before them is in the same sūrah and no
-      verse end of his: the previous page's last word then runs into this page's first in waṣl (al-Sūsī's idghām kabīr
-      of 24:36:14 into 24:37:1, page 355), so it is read with it. The words before the page are context only: the view
-      keeps the page's words, and a rule of an earlier word only where its letters land on the page (`off_page`).
-    - `stop`: None, the API's default (a stop on the covering āyahs' last word), where his numbering ends a verse after
-      that word; False where it does not: his verse runs on over the page, and the word is read in waṣl into the next
-      one, as every other word inside a verse of his is."""
+    - `ref`: the covering āyahs (`covering_ref`), begun one āyah earlier while the page's first word is not its sūrah's
+      first. The words before the page are context only: the view keeps the page's words, and a rule of an earlier word
+      only where its letters land on the page (`off_page`: Khalaf ʿan Ḥamzah's idghām of a tanwīn on 67:13:1, al-Sūsī's
+      idghām kabīr of 24:36:14 on 24:37:1). A page cut mid-āyah (tests, another layout) begins at its āyah's start.
+    - `stop`: False where a word of the same sūrah follows the covering āyahs: the last word is read in waṣl into the
+      next page's first word, which the API reads as context and does not return. None, the API's default (a stop on
+      the last word), where the last āyah ends the sūrah. The same for every rāwī (`page_stop`), whatever his count."""
     order, pos = _order()
-    ends = numbering.ends(rawi)
-    i = pos[text_words(lines)[0][0]]
+    first = text_words(lines)[0][0]
+    i = pos[first]
 
     def ayah_start(k: int) -> int:
         while k > 0 and wid(order[k - 1])[:2] == wid(order[k])[:2]:
@@ -509,16 +521,18 @@ def page_span(rawi: str, lines: list) -> tuple[str, bool | None]:
         return k
 
     i = ayah_start(i)
-    while i > 0 and wid(order[i - 1])[0] == wid(order[i])[0] and order[i - 1] not in ends:
+    if i > 0 and wid(order[i - 1])[0] == wid(order[i])[0] and pos[first] == i:
         i = ayah_start(i - 1)
     s1, a1, _ = wid(order[i])
     s2, a2, _ = wid(text_words(lines)[-1][-1])
-    return f"{s1}:{a1}-{s2}:{a2}", (None if ref_last(lines) in ends else False)
+    return f"{s1}:{a1}-{s2}:{a2}", page_stop(rawi, lines)
 
 
 def page_stop(rawi: str, lines: list) -> bool | None:
-    """`page_span`'s stop."""
-    return page_span(rawi, lines)[1]
+    """`page_span`'s stop: False (read on into the next word) unless the page's last āyah ends its sūrah, then None."""
+    order, pos = _order()
+    i = pos[ref_last(lines)]
+    return False if i + 1 < len(order) and wid(order[i + 1])[0] == wid(order[i])[0] else None
 
 
 def hafs_read(m: Mushaf, rawi: str, lines: list, *, marks: bool = False) -> list[Word]:
@@ -601,7 +615,7 @@ def view(m: Mushaf, rawi: str, lines: list, *, page: int | None = None, layout: 
                 if bad:
                     notes.append({"kind": "mark_cluster_out_of_range", "rule": rid, "slot": a["slot"], "clusters": bad})
                 # a stop word in its waqf form (tw.waqf) needs no note: since the API thaw of 2026-12-03 (B) `Rule.at`
-                # indexes the waqf form (mushaf_data.api `_map_cluster`); a cluster past it is still caught above
+                # indexes the waqf form (the model's records); a cluster past it is still caught above
                 if cp:
                     marks.setdefault(a["slot"], []).append({"rule": rid, "cp": cp})
                     placed = True
@@ -721,7 +735,7 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
 
         def add(text: str, slot: str):
             if text not in seen:
-                mapped = text.translate(FONT_MAP)
+                mapped = font_text(text)
                 seen[text] = {"text": text, "shaped": mapped, "slots": [], **shape(mapped)}
             seen[text]["slots"].append(slot)
 
@@ -765,6 +779,7 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
            minify: bool = False) -> dict:
     """Write the views (and shape dumps); returns a summary: files, bytes, seconds, and per page the errors and the
     census of pages with notes or null texts."""
+    from mushaf_model.api import Mushaf
     m = Mushaf()
     t0 = time.time()
     summary = {"pages": len(pages), "ruwat": ruwat, "files": 0, "bytes": {"views": 0, "shape": 0},
@@ -783,7 +798,8 @@ def export(pages: list[int], ruwat: list[str], layout: str = "madinah15", shape:
     for p in pages:
         try:
             lines = page_lines(p, layout)
-            hafs = m.read("hafs", covering_ref(lines), marks=True)
+            href, hstop = page_span("hafs", lines)
+            hafs = m.read("hafs", href, stop=hstop, marks=True)
         except Exception as e:   # noqa: BLE001 - reported, not hidden
             summary["errors"].append({"page": p, "rawi": "*", "error": f"{type(e).__name__}: {e}"})
             continue

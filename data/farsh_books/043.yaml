@@ -59,25 +59,48 @@
     book: wafi
     as_asl: [ruways, rawh]
     base: true
-- place: ['43:6:4', '43:7:4']
-  words: نَّبِيّٖ نَّبِيٍّ
-  where: all
+# edited in data/farsh_edits/043.yaml: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+- place: ['43:6:4']
+  words: نَّبِيّٖ
+  where: here
   options:
   - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بإبدال الهمزة ياء مع الإدغام
     cite: wafi 204
     book: wafi
-    recurs: true
-    as_asl: [ruways, rawh, ishaq, idris]
     base: true
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    book: idah
+  - readers: [qalun, warsh]
     khulf: []
     reading: بالهمز
     cite: wafi 204
     book: wafi
-    recurs: true
-    as_asl: [ibn_wardan, ibn_jammaz]
+# edited in data/farsh_edits/043.yaml: idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+- place: ['43:7:4']
+  words: نَّبِيٍّ
+  where: here
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+    book: wafi
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    book: idah
+  - readers: [qalun, warsh]
+    khulf: []
+    reading: بالهمز
+    cite: wafi 204
+    book: wafi
 - place: ['43:10:5']
   words: مَهۡدٗا
   where: listed
@@ -254,28 +277,32 @@
     reading: عباد بالباء المفتوحة وألف بعدها (على أصله)
     cite: idah 357
     book: idah
+# edited in data/farsh_edits/043.yaml: The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū Jaʿfar p490) and as the same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as Warsh reads, without the alif; al-Budūr 289 names him with Qālūn for the alif between the two, his rule in two hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both, without the alif first as before.
 - place: ['43:19:8']
   words: أَشَهِدُواْ
   where: here
   options:
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
-    khulf: []
+  - readers: [qalun, warsh]
+    khulf: [qalun]
     reading: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو
     cite: wafi 357
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz]
-  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بفتح الشين وعدم زيادة الهمزة
-    cite: wafi 357
-    book: wafi
-    as_asl: [ruways, rawh, ishaq, idris]
-    base: true
   - readers: [qalun]
     khulf: [qalun]
     reading: بالمد بين الهمزتين (إدخال ألف الفصل)
     cite: wafi 357
     book: wafi
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتسهيل الثانية مع إدخال ألف الفصل
+    cite: idah 88
+    book: idah
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الشين وعدم زيادة الهمزة
+    cite: wafi 357
+    book: wafi
+    base: true
 - place: ['43:24:1']
   words: قَٰلَ
   where: here
@@ -882,6 +909,7 @@
     cite: idah 359
     from: implied
     base: true
+# edited in data/farsh_edits/043.yaml: idah 359 names Ruways (the ghayb, with Yaʿqūb's fatḥ of the yāʾ and kasr of the jīm) and Rawḥ (the khiṭāb by his aṣl, the same vowels by Yaʿqūb's rule); its footnote 4 puts Khalaf with Ruways and Abū Jaʿfar with Rawḥ "from the wifāq", that is by their aṣls (wafi 358: Ibn Kathīr, Ḥamzah, al-Kisāʾī the yāʾ, the rest the tāʾ), so the tie is the first letter only and the vowels stay their aṣls' passive. al-Budūr 291 (the print, not only the extraction) has the letters reversed between the same two sets, and keeps the fatḥ and kasr Yaʿqūb's alone. Abū Jaʿfar's print p. 495 line 11 is black; Khalaf's colours the first letter only
 - place: ['43:85:13']
   words: تُرۡجَعُونَ
   where: here
@@ -891,12 +919,22 @@
     reading: بياء الغيبة
     cite: wafi 358
     book: wafi
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: كرويس هنا من الوفاق
+    cite: idah 359
+    book: idah
   - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
     khulf: []
     reading: بتاء الخطاب
     cite: wafi 358
     book: wafi
     base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: كروح من الوفاق
+    cite: idah 359
+    book: idah
   - readers: [ruways]
     khulf: []
     reading: بياء الغيب، بفتح الياء وكسر الجيم
@@ -905,16 +943,6 @@
   - readers: [rawh]
     khulf: []
     reading: بالخطاب، بفتح الياء وكسر الجيم
-    cite: idah 359
-    book: idah
-  - readers: [ishaq, idris]
-    khulf: []
-    reading: 'كرويس: بياء الغيب (من الوفاق)'
-    cite: idah 359
-    book: idah
-  - readers: [ibn_wardan, ibn_jammaz]
-    khulf: []
-    reading: كروح (من الوفاق)
     cite: idah 359
     book: idah
 - place: ['43:88:1']

@@ -555,7 +555,7 @@
     bazzi:
     - '84:12:1'
 - id: eased_hamzah_no_seat
-  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes the tas-hīl sign on the seat: إنكم 7:81 and إن 7:113 (no seat in the rasm), أؤنبئكم 3:15
+  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes U+06EC, a standing dot where the rasm has no seat (2026-12-16): إنكم 7:81 and إن 7:113 (no seat in the rasm), أؤنبئكم 3:15
     (its wāw seat with sukūn and U+06DF); the repeated istifhām أءذا / أءنا 13:5, 17:49, 17:98 (batch 5 added 17:49, 17:98). Batch 18-114: the istifhām أءذا / أءنا 19:66, 23:82,
     27:67, 32:10, 37:16, 37:53, 56:47, 79:10, 79:11 (wafi 299, 317), Abū ʿAmr''s أءنكم 29:28, Nāfiʿ''s أؤشهدوا 43:19 (wafi 357), and the two hamzahs of one word أءله 27:60-64, أءنك
     37:52, أءنزل 38:8, أءذا 50:3, أءلقي 54:25 (wafi 87-89): the same sign difference, Qālūn''s and Abū ʿAmr''s idkhāl alif in both texts'
@@ -771,8 +771,10 @@
     - '10:59:14'
     - '58:13:1'
 - id: kfgqpc_hamzah_unmarked
-  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn print the second hamzah in full (ئِ) with no sign of the tas-hīl Nāfiʿ has in every second maksūrah hamzah of a word (wafi
-    87-88; Qālūn''s idkhāl, wafi 88, KFGQPC does print). Batch 18-114: أَئِفۡكًا 37:86 (Qālūn''s idkhāl printed)'
+  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn type the eased second hamzah of a word as ئِ, and their fonts draw ئِ after the
+    أَ as a yāʾ with the tas-hīl dot under it (the hamzah of قَآئِمَةٞ is drawn in full), so the sign is in the font, not in the code
+    points the key reads. The Warsh and Qālūn prints mark the dot at all 14 places (Warsh print p609, its key; p619), with
+    Qālūn''s idkhāl where the data has it. Batch 18-114: أَئِفۡكًا 37:86 (Qālūn''s idkhāl printed)'
   cite: wafi 87, wafi 88
   words: 28
   ruwat:
@@ -834,9 +836,13 @@
     Batch 18-114: the last word of a sūrah printed joined to the next sūrah''s first word: فَحَدِّثَ 93:11 and وَاقْتَرِبِ 96:19 (naql), رَبَّهُۥٓ 98:8 (the munfaṣil); the first
     word with naql from the sūrah before: أرأيت 107:1, أَلۡهَىٰكُمُ 102:1 (with its taqlīl, one of Warsh''s wujūh in the data, wafi 148, spelt ي). The uṣūl
     pass (thaw of 2026-12-07, imala_wasl_sakin_across_sura_end): ٱهۡتَدَىٰ 20:135, read by KFGQPC in waṣl before 21:1''s ٱقۡتَرَبَ (no imālah before a sākin, wafi
-    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209)'
-  cite: wafi 45, wafi 47, wafi 103-104, wafi 148
-  words: 9
+    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209). Stage 4 (2026-12-10, the uṣūl model):
+    أَمۡثَٰلَكُم 47:38 printed with the ṣilah of the mīm and its madd, joined to 48:1''s hamzah; Warsh''s ṣilah comes only before a hamzat
+    al-qaṭʿ and only in waṣl, the mīm sākin at a stop (wafi 52), and between two sūrahs he has waṣl or the sakt, the sakt preferred
+    (wafi 46-47); the data reads the sūrah''s end unjoined («no connection», decisions.md, Reading rulings, 2026-12-10), as on page 510.
+    The old engine wrote the ṣilah with its madd there'
+  cite: wafi 45, wafi 46, wafi 47, wafi 52, wafi 103-104, wafi 148
+  words: 10
   ruwat:
     warsh:
     - '94:1:1'
@@ -848,6 +854,7 @@
     - '98:8:21'
     - '102:1:1'
     - '20:135:11'
+    - '47:38:29'
 - id: kfgqpc_qunbul_amintum
   reason: 'Qunbul''s ءامنتم. Ṭāhā 20:71: wafi 86 «فأسقط الهمزة الأولى في موضع طه فيقرأ فيه بهمزة واحدة محققة» (the data); KFGQPC''s Qunbul prints two hamzahs with
     the second eased (ءَاٰ۬مَنتُمُۥ), the reading wafi 86 gives the others: KFGQPC differs from the page. al-Mulk 67:16: wafi 86 gives Qunbul the wāw for the first
@@ -995,7 +1002,7 @@
     qunbul:
     - '28:27:8'
 - id: rasm_kept_round_zero
-  reason: 'A reading that drops a letter of Ḥafṣ''s rasm is written on the rasm with the round zero U+0652 on the letter never read (Eisa 2026-12-04, 2026-12-05; pipeline/farsh_rasm.py);
+  reason: 'A reading that drops a letter of Ḥafṣ''s rasm is written on the rasm with the round zero U+0652 on the letter never read (ruled 2026-12-04, 2026-12-05; pipeline/farsh_rasm.py);
     KFGQPC''s prints drop the letter: Abū ʿAmr''s أَتَىٰكُمۡ 57:23 (qaṣr, wafi 368: data ءَاْتَىٰكُمۡ), and دَبَرَ 74:33 after إِذَا (wafi 374: the alif of أدبر kept with the
     zero; KFGQPC joins it to إذا). The same reading'
   cite: wafi 368, wafi 374
@@ -1024,7 +1031,7 @@
     susi:
     - '63:10:19'
 - id: kfgqpc_open_rasm_lihab
-  reason: 'لأهب 19:19: wafi 317 gives Warsh and Abū ʿAmr (Qālūn with a khulf) the yāʾ in place of the hamzah; the data writes the yāʾ, KFGQPC keeps the rasm''s alif (لِاَهَبَ, al-Dūrī and al-Sūsī with U+06EC), as their prints p306 keep the alif. The same reading; how to write the yāʾ on the rasm waits on Eisa (pipeline/farsh_rasm.py OPEN). Remove when he rules.'
+  reason: 'لأهب 19:19: wafi 317 gives Warsh and Abū ʿAmr (Qālūn with a khulf) the yāʾ in place of the hamzah; the data writes the yāʾ, KFGQPC keeps the rasm''s alif (لِاَهَبَ, al-Dūrī and al-Sūsī with U+06EC), as their prints p306 keep the alif. The same reading; how to write the yāʾ on the rasm needs a ruling (pipeline/farsh_rasm.py OPEN). Remove when he rules.'
   cite: wafi 317, idah 306, prints p306
   words: 3
   ruwat:

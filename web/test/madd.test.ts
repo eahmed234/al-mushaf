@@ -1,4 +1,4 @@
-/** The madd-length mockup (src/madd.ts; Eisa 2026-12-04, off by default): the view's madd places rewritten by their
+/** The madd-length mockup (src/madd.ts; ruled 2026-12-04, off by default): the view's madd places rewritten by their
  *  length (qaṣr no maddah, tawassuṭ the maddah, ṭūl the second form), from render/madd_place.py's side file. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

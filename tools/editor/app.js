@@ -384,7 +384,7 @@ function renderForm() {
   const f = S.form, r = S.row;
   const title = { text: "Fix a text", options: r.entries.length ? "Fix the statements" : "Add a farsh place", remove: "No farsh here" }[f.kind];
   const help = {
-    text: "Correct the word as a group reads it. Keep Ḥafṣ's letters and write the reading with marks (the rasm, Eisa 2026-12-04); a letter never read takes the round zero.",
+    text: "Correct the word as a group reads it. Keep Ḥafṣ's letters and write the reading with marks (the rasm, ruled 2026-12-04); a letter never read takes the round zero.",
     options: "Every statement the books make at this word, with who reads it. Give every text but Ḥafṣ's, or none (a writer writes them at the next batch). A rāwī in two statements reads both: mark him بخلف in each.",
     remove: "The rows put a farsh place here that the books do not state. Cite the page that shows it.",
   }[f.kind];

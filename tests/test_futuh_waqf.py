@@ -1,7 +1,5 @@
-"""al-Futūḥ's six volumes and the waqf forms they print (split from test_futuh, build/fast_tests.md; needs ../mushaf).
-A drop below these numbers is a regression; a rise means something was fixed, and the number here should be raised with it."""
+"""al-Futūḥ's six volumes as checks.futuh.rows reads them (needs ../mushaf)."""
 import unittest
-from unittest import mock
 
 from . import needs
 
@@ -23,22 +21,6 @@ class Volumes(unittest.TestCase):
         self.assertFalse([r.id for r in load_rows(lambda s, a: s == 4) if not r.id.startswith("v1-")])
         self.assertFalse([r.id for r in load_rows(lambda s, a: s == 37) if r.id.startswith("v1-")])
         self.assertEqual(sorted(VOLUMES), [1, 2, 3, 4, 5, 6])
-
-
-@needs.futuh
-class Waqf(unittest.TestCase):
-    def test_printed_forms(self):
-        from checks import waqf
-        r = waqf.run()
-        self.assertEqual((r["covered"], r["rows"]), (806, 871))
-
-    def test_planted_rule_error_is_caught(self):
-        from checks import waqf
-        real = waqf.forms
-        with mock.patch.object(waqf, "forms", lambda w, r: [f for f in real(w, r) if not f[0].startswith("naql")]):
-            r = waqf.run()
-        self.assertLess(r["covered"], 806 - 100)
-
 
 
 if __name__ == "__main__":

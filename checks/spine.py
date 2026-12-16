@@ -4,14 +4,14 @@ KFGQPC's eight align without gaps").
     python3 -m checks.spine [--show]
 
 Per sūrah (the riwāyāt count āyāt differently, so āyah numbers aren't used), each riwāyah's KFGQPC
-words are aligned by skeleton with the slots of its projection (mushaf_data.spine.projection). Where
+words are aligned by skeleton with the slots of its projection (mushaf_core.spine.projection). Where
 they don't pair one to one, a block of slots and words is still aligned when it is KFGQPC writing the
 same rasm in more or fewer tokens: أَوَ لَمۡ for أَوَلَمۡ, مَا لِي for مَالِيَ, وَنَـَٔابِجَانِبِهِۦ for
 وَنَـَٔا بِجَانِبِهِۦ (the joined letters agree). Anything else is a gap: a slot the spine lacks or has
 in excess for that riwāyah.
 
 The basmalah of al-Fātiḥah is left out of the files whose count doesn't number it (Qālūn, Warsh,
-al-Dūrī, al-Sūsī): an āyah count, not a word they don't read (data/usul basmalah: obligatory at a
+al-Dūrī, al-Sūsī): an āyah count, not a word they don't read (the basmalah: obligatory at a
 sūrah's start, wafi 49). Counts are milestone 7.
 """
 from __future__ import annotations
@@ -23,11 +23,13 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
-from mushaf_data.spine import _projection, projection, slot_data, words
+from mushaf_core.spine import _projection, projection, slot_data, words
 
-from mushaf_data.occurrences import skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
+from mushaf_model.text import skel as _skel  # letters, wāw kept (kfgqpc.skel drops it: أَوَ would vanish)
 
 from .kfgqpc import FILES, MIRROR
+
+skel = lru_cache(maxsize=None)(_skel)  # a pure function of the word, asked of every spine and KFGQPC word of every riwāyah
 
 UNNUMBERED_BASMALAH = {"qalun", "warsh", "duri_abuamr", "susi"}
 BASMALAH = ["1:1:1", "1:1:2", "1:1:3", "1:1:4"]

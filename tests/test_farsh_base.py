@@ -7,8 +7,8 @@
 import unittest
 from unittest import mock
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
 
 FATH = ["shuba", "hafs", "khalaf_an_hamzah", "khallad"]
 DAMM = ["qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan", "hafs", "abul_harith",
@@ -92,7 +92,7 @@ def bal_case():
 
 
 def bal_groups(sakin_readers):
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     return {"groups": [{"readers": [r for r in RUWAT if r not in sakin_readers], "text": BAL, "base": True, "options": [1]},
                        {"readers": sakin_readers, "text": BAL[:-1] + "ۡ", "options": [2]}]}
 

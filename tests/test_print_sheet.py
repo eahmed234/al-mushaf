@@ -1,12 +1,15 @@
 """tools/print_sheet.py and its map tools/print_books.json: every rāwī has a printed book, the offsets, a clear error
 for a missing PDF (no traceback)."""
 import io
+import sys
 import tempfile
+import types
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
-from mushaf_data.ruwat import RUWAT
+from mushaf_core.ruwat import RUWAT
 from tools import print_sheet as PS
 
 
@@ -49,12 +52,36 @@ class PrintBooks(unittest.TestCase):
             with self.assertRaises(PS.Missing) as e:
                 PS.open_pdf(book, Path(d))
             self.assertIn("no-such-book-ED-6.pdf", str(e.exception))
-        # the CLI turns it into one line and exit status 1 (pymupdf or not: 2 when it is absent)
+
+    def cli(self, argv, books_dir=None, pymupdf=True):
+        """PS.main(argv) with stderr caught; `books_dir` replaces books/ for the PDFs; `pymupdf` False makes it unimportable
+        (True: a stand-in module, for none of the paths below reaches the PDF library). Returns (status, stderr)."""
+        orig = PS.open_pdf
         err = io.StringIO()
-        with redirect_stderr(err):
-            rc = PS.main(["nobody", "3"])
-        self.assertIn(rc, (1, 2))
-        self.assertNotIn("Traceback", err.getvalue())
+        with mock.patch.dict(sys.modules, {"pymupdf": types.ModuleType("pymupdf") if pymupdf else None}), \
+                mock.patch.object(PS, "open_pdf", lambda book: orig(book, books_dir) if books_dir else orig(book)), \
+                redirect_stderr(err):
+            rc = PS.main(argv)
+        return rc, err.getvalue()
+
+    def test_missing_pdf_is_a_message_from_the_command_line(self):
+        """A real rāwī whose book is not under books_dir: one line naming the PDF, status 1, no traceback."""
+        book = self.books[PS.book_of("warsh", self.books)]
+        with tempfile.TemporaryDirectory() as d:
+            rc, err = self.cli(["warsh", "3"], Path(d))
+        self.assertEqual(rc, 1)
+        self.assertEqual(err, f"print_sheet: missing {Path(d) / book['file']}: put the PDF there (books/ is gitignored)\n")
+
+    def test_unknown_rawi_is_a_message(self):
+        rc, err = self.cli(["nobody", "3"])
+        self.assertEqual(rc, 1)
+        self.assertEqual(err, f"print_sheet: no printed book for rāwī 'nobody' in {PS.MAP.relative_to(PS.ROOT)}\n")
+
+    def test_no_pymupdf_is_a_message(self):
+        rc, err = self.cli(["warsh", "3"], pymupdf=False)
+        self.assertEqual(rc, 2)
+        self.assertTrue(err.startswith("needs pymupdf: run it as "), err)
+        self.assertNotIn("Traceback", err)
 
 
 if __name__ == "__main__":

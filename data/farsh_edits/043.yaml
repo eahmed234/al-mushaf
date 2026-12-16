@@ -1,0 +1,107 @@
+# Hand corrections to the farsh of sūrah 43 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '43:10:5'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    bazzi duri_abuamr hisham ibn_dhakwan ibn_jammaz ibn_wardan qalun qunbul rawh ruways susi warsh: مِهَٰدٗا
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '43:53:4'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    abul_harith bazzi duri_abuamr duri_kisai hisham ibn_dhakwan ibn_jammaz ibn_wardan idris ishaq khalaf_an_hamzah khallad qalun qunbul shuba susi warsh: أَسَٰوِرَةٞ
+
+# تُرۡجَعُونَ 43:85: the Durrah's two unnamed readers by the wifāq (approved 2026-12-12)
+- at: '43:85:13'
+  note: >-
+    idah 359 names Ruways (the ghayb, with Yaʿqūb's fatḥ of the yāʾ and kasr of the jīm) and Rawḥ (the khiṭāb by his
+    aṣl, the same vowels by Yaʿqūb's rule); its footnote 4 puts Khalaf with Ruways and Abū Jaʿfar with Rawḥ "from the
+    wifāq", that is by their aṣls (wafi 358: Ibn Kathīr, Ḥamzah, al-Kisāʾī the yāʾ, the rest the tāʾ), so the tie is
+    the first letter only and the vowels stay their aṣls' passive. al-Budūr 291 (the print, not only the extraction)
+    has the letters reversed between the same two sets, and keeps the fatḥ and kasr Yaʿqūb's alone. Abū Jaʿfar's
+    print p. 495 line 11 is black; Khalaf's colours the first letter only
+  options:
+  - readers: ibn_kathir hamzah kisai
+    reading: بياء الغيبة
+    cite: wafi 358
+    text: يُرۡجَعُونَ
+  - readers: khalaf_ashir
+    reading: كرويس هنا من الوفاق
+    cite: idah 359
+    text: يُرۡجَعُونَ
+  - readers: nafi abu_amr ibn_amir asim
+    reading: بتاء الخطاب
+    cite: wafi 358
+  - readers: abu_jafar
+    reading: كروح من الوفاق
+    cite: idah 359
+    text: تُرۡجَعُونَ
+  - readers: ruways
+    reading: بياء الغيب، بفتح الياء وكسر الجيم
+    cite: idah 359
+    text: يَرۡجِعُونَ
+  - readers: rawh
+    reading: بالخطاب، بفتح الياء وكسر الجيم
+    cite: idah 359
+    text: تَرۡجِعُونَ
+
+# نبي 43:6, 43:7: Abū Jaʿfar reads the yāʾ with idghām, against his aṣl (approved 2026-12-13)
+- at: '43:6:4'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَّبِيّٖ
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَّبِيٓءٖ
+- at: '43:7:4'
+  note: >-
+    idah 115 gives Abū Jaʿfar the ibdāl of the hamzah to a yāʾ with idghām in النبي and its forms, against Nāfiʿ, who
+    alone of the seven keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
+  options:
+  - readers: ibn_kathir abu_amr ibn_amir asim hamzah kisai yaqub khalaf_ashir
+    reading: بإبدال الهمزة ياء مع الإدغام
+    cite: wafi 204
+  - readers: abu_jafar
+    reading: بإبدال الهمزة ياء وإدغام الياء قبلها فيها
+    cite: idah 115
+    text: نَّبِيٍّ
+  - readers: nafi
+    reading: بالهمز
+    cite: wafi 204
+    text: نَّبِيٓءٍ
+
+# أؤشهدوا 43:19: the eased hamzah as a standing dot; Abū Jaʿfar's alif between the two hamzahs
+- at: '43:19:8'
+  note: >-
+    The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū
+    Jaʿfar p490) and as the same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as
+    Warsh reads, without the alif; al-Budūr 289 names him with Qālūn for the alif between the two, his rule in two
+    hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both, without the alif first as before.
+  options:
+  - readers: nafi
+    khulf: qalun
+    reading: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو
+    cite: wafi 357
+    text: أَـ۬شۡهِدُواْ
+  - readers: qalun
+    khulf: qalun
+    reading: بالمد بين الهمزتين (إدخال ألف الفصل)
+    cite: wafi 357
+    text: أَٰـ۬شۡهِدُواْ
+  - readers: abu_jafar
+    reading: بتسهيل الثانية مع إدخال ألف الفصل
+    cite: idah 88
+    text: أَٰـ۬شۡهِدُواْ
+  - readers: rest
+    reading: بفتح الشين وعدم زيادة الهمزة
+    cite: wafi 357

@@ -1,4 +1,4 @@
-# ʿAdd al-āy: where the seven counts end a verse (mushaf_data/counts.py reads it; checks/counts.py checks it).
+# ʿAdd al-āy: where the seven counts end a verse (mushaf_core/counts.py reads it; checks/counts.py checks it).
 # Built by `python3 -m pipeline.counts build` from the readers' files (pipeline/out/counts/, gitignored) and the audit's
 # FIXES in pipeline/counts.py. Main source al-Qāḍī, «نفائس البيان شرح الفرائد الحسان» (faraid, Aljam3 3509/8429), page by
 # page; second witness al-Dānī, «البيان في عد آي القرآن» (bayan, Aljam3 3482/8369), whose sūrah sections give the totals.

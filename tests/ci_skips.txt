@@ -1,0 +1,52 @@
+# Tests that skip on GitHub's runner, where the private inputs are absent (python tools/test.py --strict).
+# One id per line, module.Class.test; `#` starts a comment. A line here for a test that does not skip is only a note;
+# a skipped test missing here fails the CI run. Add a line only for a test whose input cannot be had on the runner,
+# under the heading that names that input.
+# The runner has sources/ (fetched, spine built) and the render extras, so those tests run.
+
+# pipeline/out is absent (the private extractions repo: the readers' farsh rows)
+test_farsh_placement.FollowUps.test_hisham_ibrahim_last_two_of_baraah
+test_farsh_placement.Forms.test_la_khawf_wherever
+test_farsh_placement.Forms.test_naam_the_particle
+test_farsh_placement.Forms.test_short_words_by_their_letters
+test_farsh_placement.Forms.test_the_ending_the_book_writes
+test_farsh_placement.Order.test_the_rows_order_and_the_quote
+test_farsh_placement.Sites.test_a_later_sura_named_in_an_earlier_chapter
+test_farsh_placement.Sites.test_a_phrase_site_found_in_another_sura
+test_farsh_placement.Sites.test_a_row_naming_another_sura_is_placed_there_only
+test_farsh_placement.Sites.test_every_site_and_the_count
+test_farsh_placement.Sites.test_except_the_second_in_al_maidah
+test_farsh_placement.Sites.test_quote_names_the_place_in_the_other_sura
+test_pipeline.FarshBooksArafToTawbah.test_general_rows_reach_their_own_words
+
+# pipeline/out/farsh is absent (needs.rows)
+test_farsh_edits.Rebuild.test_edits_that_do_not_apply
+test_farsh_edits.Rebuild.test_hand_edit_of_the_built_file_is_stale
+test_farsh_edits.Rebuild.test_options_edit_gives_the_texts
+test_farsh_edits.Rebuild.test_rebuild_keeps_the_corrections
+test_farsh_edits.Rebuild.test_validate_counts_the_corrected_cases
+test_farsh_rebuild.Rebuild.test_a_built_surah_is_as_combine_makes_it
+test_farsh_rebuild.Rebuild.test_planted_hand_edit_is_caught
+test_farsh_rebuild.Rebuild.test_planted_without_its_form_the_verb_comes_back
+test_farsh_rebuild.Rebuild.test_wafi_224_takes_the_noun_not_the_verb
+
+# ../mushaf is absent (needs.futuh: al-Futūḥ's rows, the sibling repo)
+test_footnote_pilot.Acceptance.test_agrees
+test_footnote_pilot.Acceptance.test_planted_books_as_they_were
+test_futuh_farsh_text.FarshText.test_judge
+test_futuh_farsh_text.FarshText.test_judge_inferred
+test_futuh_farsh_text.FarshText.test_malik_all_twenty
+test_futuh_farsh_text.FarshText.test_planted_error_is_caught
+test_futuh_farsh_text.FarshText.test_unread_name_blocks_inference
+test_futuh_farsh_text.JamiiRows.test_al_anam_57
+test_futuh_waqf.Volumes.test_split_surah_and_strays
+
+# books/ is absent (needs.books: tools/fetch_books.py)
+test_farsh_placement.BudurStage.test_settled_places_found
+test_farsh_placement.BudurStage.test_verdict_check
+
+# the ruku scan and its page readings (pipeline/out/ruku13) are absent
+test_ruku.Fresh.test_file_is_a_fresh_build
+
+# build/pack is not built (CI builds no packs)
+test_model_relations.Data.test_cond_place_53_50

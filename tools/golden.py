@@ -5,27 +5,27 @@
 
 `take` writes build/golden/<label>/:
 
-- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through `mushaf_data.api.Mushaf` (books farsh, the sughrā):
+- `engine/<rāwī>.json.gz`: for every sūrah and every rāwī, through the model (books farsh, the sughrā):
   the whole sūrah read with marks (`read(stop=False, marks=True)`: every word's text, farsh, rules with table, case, wujūh,
   chosen wajh and `at`, waqf, taḥrīr), the sūrah read at its end (`read()`), `choices()`, `checks.api.candidates` per slot,
   and every reading `candidates` asks for (each single switch, the pairs, the taḥrīr fallbacks): its choice and, per word
-  whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah `read`
-  per choice (`Mushaf.read` itself, never a shortcut), so later fast paths are checked against it.
-- `checks/*.txt|md|json`: the checks as the batch and the freeze run them (`checks.api` 1-13 and 14-114 with every row,
-  `checks.usul_debt` on all 114, `checks.usul_listed`, `checks.counts`, `checks.farsh --books` 12-13, guard 1 over 1-13,
-  guard 3 on 12-13, `pipeline.gate.footnote_lists` 12-13). A line holding a run time is normalised (`(N s)` → `(… s)`).
+  whose result differs from the default, the whole word (or the taḥrīr refusal). Read the slow way, one whole-sūrah
+  read per choice (`Mushaf.read` with `fast` off, the full pass: never a shortcut), so later fast paths are checked against it.
+- `checks/*.txt|md|json`: the checks (`checks.api` 1-13 and 14-114 with every row, `checks.usul_debt` on all 114,
+  `checks.counts`, `checks.farsh` 12-13). A line holding a run time is normalised
+  (`(N s)` → `(… s)`).
 - `timings.json`: wall time per step.
 
 `compare` is byte for byte, after two normalisations that `take` also applies: a check's output loses the paths of the tree
 and folder it ran in, and the recorded readings are sorted (`candidates` walks a set of category pairs, whose order follows
 Python's hash seed). Take `before` from a clean checkout of the base (a copy of the tree, so later edits don't reach its
 worker processes) and `after` with the cache off: `MUSHAF_NO_CACHE=1 python3 tools/golden.py take --label after` (about 20 min,
-most of it the deliberately slow whole reads of the engine part; `--only checks` about 3 min). The footnote list needs
-../mushaf (al-Futūḥ's rows) beside the tree.
+most of it the deliberately slow whole reads of the engine part; `--only checks` about 3 min).
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import gzip
 import hashlib
@@ -58,21 +58,45 @@ _M = None
 
 def _init() -> None:
     global _M
-    from mushaf_data.api import Mushaf
+    from mushaf_model.api import Mushaf   # (public calls only)
     _M = Mushaf()
+    _M.fast = False   # (the full pass: the snapshot is the reference a fast path is held to)
+
+
+def _plain(x):
+    """dataclasses.asdict's copy of a Word's value (text, numbers, lists, tuples, dicts, Rules), without its field walk."""
+    t = type(x)
+    if t is str or x is None or t is bool or t is int:
+        return x
+    if t is list:
+        return [_plain(y) for y in x]
+    if t is dict:
+        return {k: _plain(v) for k, v in x.items()}
+    if t is tuple:
+        return tuple(_plain(y) for y in x)
+    if dataclasses.is_dataclass(x):
+        return {k: _plain(v) for k, v in x.__dict__.items()}
+    return copy.deepcopy(x)
 
 
 def _w(w) -> dict:
-    return dataclasses.asdict(w)
+    return _plain(w)
 
 
 def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
-    """One (rāwī, sūrah), read the slow way: every choice `candidates` tries is a whole-sūrah `Mushaf.read`."""
-    from checks import api
     rawi, sura = pair
     t = time.time()
+    return rawi, sura, capture(_M, rawi, sura), time.time() - t
+
+
+def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
+    """One (rāwī, sūrah): every choice `candidates` tries is a whole-sūrah `Mushaf.read`, the full pass where `m.fast` is
+    off (`take`). `verify` also runs the engine's own fast path (`candidates` on `m`, `Mushaf.switches` and
+    `Mushaf.switched` against each read) and raises if it differs. tools/recorded.py captures with `m.fast` on (each
+    choice from the default reading's walk, docs/usul-model.md §8) and `verify` off; its record, taken the slow way, is
+    the proof that both give the same capture."""
+    from checks.candidates import candidates
     ref = str(sura)
-    m = _M
     calls: list = []
     marked = [_w(w) for w in m.read(rawi, ref, stop=False, marks=True)]
     plain = [_w(w) for w in m.read(rawi, ref, stop=False)]
@@ -93,21 +117,23 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
             except ValueError as e:
                 calls.append({"choice": choice, "error": str(e)})
                 raise
-            calls.append({"choice": choice, "words": {w.slot: _w(w) for w in ws if _w(w) != default.get(w.slot)}})
+            words = ((w.slot, _w(w)) for w in ws)
+            calls.append({"choice": choice, "words": {s: w for s, w in words if w != default.get(s)}})
             return ws
 
         def switches(self, rawi_, ref_, stop=None):
-            """The slow stand-in for Mushaf.switches: a whole-sūrah `read` per choice (recorded), diffed with the default."""
-            base = {w.slot: w.text for w in m.read(rawi_, ref_, stop=stop)}
+            """The stand-in for Mushaf.switches: a whole-sūrah `read` per choice (recorded), diffed with the default."""
+            base = {s: w["text"] for s, w in default.items()} if stop is False else \
+                {w.slot: w.text for w in m.read(rawi_, ref_, stop=stop)}
 
             def sw(choice):
                 return {w.slot: w.text for w in self.read(rawi_, ref_, choice=choice, stop=stop) if w.text != base[w.slot]}
             return sw
 
-    slow = api.candidates(Rec(), rawi, ref)  # every choice read whole (the record, `switches`)
-    if hasattr(m, "switches"):
+    slow = candidates(Rec(), rawi, ref)  # every choice read whole (the record, `switches`)
+    if verify and hasattr(m, "switches"):
         # the engine's own fast path: candidates as the checks get them, and each recorded choice against its whole read
-        cand = api.candidates(m, rawi, ref)
+        cand = candidates(m, rawi, ref)
         sw = m.switches(rawi, ref, stop=False)
         base = {w.slot: w.text for w in m.read(rawi, ref, stop=False)}
         for c in calls:
@@ -119,13 +145,21 @@ def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
                 {s: w["text"] for s, w in c["words"].items() if w["text"] != base[s]}
             if got != want:
                 raise AssertionError(f"Mushaf.switches differs from read: {rawi} {ref} {c['choice']}: {got} != {want}")
+            if hasattr(m, "switched"):   # (every field of every word, not only the text)
+                try:
+                    got = {w.slot: _w(w) for w in m.switched(rawi, ref, c["choice"], stop=False)}
+                    got = {s: w for s, w in got.items() if w != default.get(s)}
+                except ValueError as e:
+                    got = {"error": str(e)}
+                if got != ({"error": c["error"]} if "error" in c else c["words"]):
+                    raise AssertionError(f"Mushaf.switched differs from read: {rawi} {ref} {c['choice']}")
     else:
         cand = slow
     if {s: sorted(v) for s, v in cand.items()} != {s: sorted(v) for s, v in slow.items()}:
         raise AssertionError(f"candidates differ from the whole reads: {rawi} {ref}")
     out = {"marked": marked, "plain_sha": hashlib.sha1(json.dumps(plain, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
            "at_end": at_end, "choices": choices, "candidates": {s: sorted(v) for s, v in cand.items()}, "switches": _sorted(calls)}
-    return rawi, sura, out, time.time() - t
+    return out
 
 
 def _sorted(calls: list) -> list:
@@ -135,7 +169,7 @@ def _sorted(calls: list) -> list:
 
 
 def take_engine(dest: Path, suras: list[int], jobs: int) -> dict:
-    from mushaf_data.ruwat import RUWAT
+    from mushaf_core.ruwat import RUWAT
     (dest / "engine").mkdir(parents=True, exist_ok=True)
     todo = sorted(((r, s) for r in RUWAT for s in suras), key=lambda p: (p[1] > 9, p[1]))  # the long sūrahs first
     res: dict = {r: {} for r in RUWAT}
@@ -151,24 +185,6 @@ def take_engine(dest: Path, suras: list[int], jobs: int) -> dict:
 
 
 # --- the checks ---------------------------------------------------------------------------------------------------------
-
-def _footnotes() -> str:
-    from pipeline.gate import footnote_lists
-    return json.dumps(footnote_lists([12, 13]), ensure_ascii=False, indent=1, sort_keys=True)
-
-
-def _guard3() -> str:
-    from pipeline.usul_guard import farsh_vs_usul
-    return json.dumps(farsh_vs_usul([12, 13]), ensure_ascii=False, indent=1, sort_keys=True, default=str)
-
-
-def _guard1() -> str:
-    from pipeline.usul_guard import frozen
-    fr = frozen(list(range(1, 14)), "HEAD")
-    fr.pop("base_tree", None)  # (the base's tree id: the same tree reads the same, whatever its id)
-    fr.pop("changed_files", None)  # (what differs from HEAD at the time: the refactor itself)
-    return json.dumps(fr, ensure_ascii=False, indent=1, sort_keys=True, default=str)
-
 
 TIME = re.compile(r"\((\d+) s\)|, (\d+) s\)")
 
@@ -193,10 +209,9 @@ def take_checks(dest: Path, extra: list[str]) -> dict:
         ("api_1-13.txt", ["checks.api", "--surah", *s13, "--show", "1000000", *extra], None),
         ("api_14-114.txt", ["checks.api", "--surah", *s14, "--show", "1000000", *extra], None),
         ("usul_debt", ["checks.usul_debt", "--out", str(tmp / "usul_debt"), *extra], tmp / "usul_debt"),
-        ("usul_listed", ["checks.usul_listed", "--out", str(tmp / "usul_listed"), *extra], tmp / "usul_listed"),
         ("counts.txt", ["checks.counts"], None),
-        ("farsh_books_12.txt", ["checks.farsh", "--books", "--surah", "12", "--show", "100000"], None),
-        ("farsh_books_13.txt", ["checks.farsh", "--books", "--surah", "13", "--show", "100000"], None),
+        ("farsh_books_12.txt", ["checks.farsh", "--surah", "12", "--show", "100000"], None),
+        ("farsh_books_13.txt", ["checks.farsh", "--surah", "13", "--show", "100000"], None),
     ]
     secs = {}
     for name, args, files in cmds:
@@ -210,11 +225,6 @@ def take_checks(dest: Path, extra: list[str]) -> dict:
             (d / f"{name}.md").write_text(_norm(files.with_suffix(".md").read_text(encoding="utf-8")), encoding="utf-8")
             (d / f"{name}.json").write_bytes(files.with_suffix(".json").read_bytes())
         print(f"  {name}: {secs[name]} s (exit {r.returncode})", flush=True)
-    for name, fn in (("guard1_1-13.json", _guard1), ("guard3_12-13.json", _guard3), ("footnotes_12-13.json", _footnotes)):
-        t = time.time()
-        (d / name).write_text(fn(), encoding="utf-8")
-        secs[name] = round(time.time() - t, 1)
-        print(f"  {name}: {secs[name]} s", flush=True)
     return secs
 
 

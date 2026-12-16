@@ -7,7 +7,7 @@ whether KFGQPC's word differs from Ḥafṣ's by uṣūl only (`checks.futuh.far
 another vowel or a sukūn on the same letters: `checks.futuh.footnote_pilot.same`, printed): if so the difference is the
 engine's or a table's (uṣūl-only, open debt) unless the sūrah's farsh is the cause; otherwise it is farsh-like (expected where
 the sūrah's farsh is not built, open in checks.api where it is). The uṣūl-only ones are grouped by cause: the kinds
-`mushaf_data.diff.classify` finds between the engine's closest text and KFGQPC's, and the letters that differ (the engine's
+`mushaf_core.diff.classify` finds between the engine's closest text and KFGQPC's, and the letters that differ (the engine's
 segment against KFGQPC's, after checks.kfgqpc.norm), so that one rule is one group across words and ruwāt.
 
 Writes `<out>.md` (counts, the groups largest first with a few examples) and `<out>.json` (every row). Default sūrahs: all 114.
@@ -25,8 +25,8 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data.diff import classify
-from mushaf_data.text import clusters
+from mushaf_core.diff import classify
+from mushaf_core.text import clusters
 
 from . import api
 from .futuh.farsh_text import strict_same
@@ -247,7 +247,7 @@ def split(rows: list[dict]) -> dict[str, list[dict]]:
     by a search only), `read` (read as farsh on its page, FARSH_SEEN), `farsh_row` (a general farsh row of the books reaches
     it), `letter_no_farsh` (KFGQPC differs from Ḥafṣ by a letter, the sūrah's farsh is built, and no farsh place is at the
     word: an uṣūl rule that changes a letter, as Warsh's الذيب, al-Sūsī's رويا hid in batch 3), `farsh_like` (the rest),
-    `explained`. pipeline.usul_freeze stops a batch on `open` and `letter_no_farsh` (and on `unread` after the writers)."""
+    `explained`."""
     open_ = [r for r in rows if not r["explained"]]
     b, fs = built(), farsh_slots()
     lnf = [r for r in open_ if not r["usul_only"] and r["surah"] in b and r["slot"].rstrip("abcdefgh") not in fs]
@@ -309,10 +309,10 @@ def main():
     ap.add_argument("--show", type=int, default=4, help="examples per group in the report")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", default="build/usul_debt")
-    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_data.cache: build/cache/)")
+    ap.add_argument("--no-cache", action="store_true", help="read everything again (mushaf_core.cache: build/cache/)")
     a = ap.parse_args()
     if a.no_cache:
-        from mushaf_data import cache
+        from mushaf_core import cache
         cache.enabled(False)
     t0 = time.time()
     rows = run(a.surah, a.rawi, a.jobs)

@@ -3,9 +3,7 @@ word-list imālah verbs with a ṣilah (wafi 150-151, imala_zad_silah). The seco
 each test fails on 414c561."""
 import unittest
 
-from mushaf_data import usul_tables
-from mushaf_data.api import Mushaf
-from mushaf_data.spine import words
+from mushaf_model.api import Mushaf
 
 M = Mushaf()
 DOT = "ٜ"  # the engine's taqlīl / imālah mark
@@ -43,17 +41,6 @@ class WaslSakin(unittest.TestCase):
         self.assertEqual(list(rule(w, "imala_wasl_sakin").wujuh), ["fath"])
         self.assertIn(DOT, word("duri_kisai", "5:32:23").text)  # أَحۡيَاهَا, not before a sākin: imālah as before
 
-    def test_listed_wujuh_never_for_the_wasl_case(self):
-        self.assertIsNone(usul_tables.listed_wujuh("susi", "imala_wasl_sakin", "17:60:10"))
-        self.assertIsNotNone(usul_tables.listed_wujuh("susi", "imala_alif_tanith", "17:60:10"))
-
-    def test_the_stop_keeps_the_asl(self):
-        ws = [("17:60:10", words()["17:60:10"])]
-        for r, wj in (("susi", "taqlil"), ("ishaq", "imala"), ("duri_kisai", "imala")):
-            occ = [o for o in M._occs(r, ws, "17:60:10") if o.cat.startswith("imala")]
-            self.assertEqual([o.cat for o in occ], ["imala_alif_tanith"], r)
-            self.assertEqual(list(M._wujuh(r, occ[0].cat, "17:60:10")), [wj], r)
-
     def test_what_the_pages_keep(self):
         self.assertIn(DOT, word("khallad", "26:61:2").text)  # تَرَٰٓءَا: Ḥamzah's rāʾ in waṣl (wafi 146)
         w = word("susi", "2:55:8")  # نَرَى ٱللَّهَ: al-Sūsī's khulf on the rāʾ (wafi 156)
@@ -76,17 +63,6 @@ class SilahWordList(unittest.TestCase):
             self.assertEqual(rule(w, "imala_jaa_shaa").chosen, "imala", r)
             self.assertIn(DOT, w.text, r)
         self.assertNotIn(DOT, word("hafs", "2:275:27").text)
-
-
-class ListedCheckAtTheStop(unittest.TestCase):
-    """checks.usul_listed reads an imālah entry at a waṣl-before-a-sākin place at the stop, where its wujūh are read."""
-
-    def test_stop_reading(self):
-        from checks import usul_listed as ul
-        ul._init()
-        x = {"table": "imala", "case": "", "words": "", "cite": [], "slot": "17:60:10", "rawi": "susi"}
-        self.assertEqual(ul._job([{**x, "wujuh": ["taqlil"]}])[0]["kind"], "applied")
-        self.assertEqual(ul._job([{**x, "wujuh": ["imala"]}])[0]["kind"], "other")  # a wajh the stop does not give
 
 
 if __name__ == "__main__":
@@ -112,8 +88,13 @@ class FawatihLetters(unittest.TestCase):
 
     def test_the_other_openings(self):
         self.assertEqual(word("shuba", "20:1:1").text.count(DOT), 2)                  # طه
+        # (the dot cannot tell taqlīl from imālah: wafi 284 states the imālah of the ṭāʾ of طه and طسم for Shuʿbah, Ḥamzah and
+        # al-Kisāʾī; wafi 285 the hāʾ of طه for Shuʿbah among others)
+        self.assertEqual(rule(word("shuba", "20:1:1"), "imala_fawatih_ta").chosen, "imala")
+        self.assertEqual(rule(word("shuba", "20:1:1"), "imala_fawatih_ha_taha").chosen, "imala")
         self.assertEqual(rule(word("duri_abuamr", "20:1:1"), "imala_fawatih_ta").chosen, "fath")
         self.assertIn(DOT, word("khalaf_an_hamzah", "26:1:1").text)                     # طسم
+        self.assertEqual(rule(word("khalaf_an_hamzah", "26:1:1"), "imala_fawatih_ta").chosen, "imala")
         self.assertEqual(rule(word("rawh", "36:1:1"), "imala_fawatih_ya_yasin").chosen, "imala")  # يس
         self.assertEqual(rule(word("duri_abuamr", "40:1:1"), "imala_fawatih_ha_mim").chosen, "taqlil")  # حم
         for r in ("hafs", "ibn_wardan", "ruways"):
@@ -128,6 +109,8 @@ class KisaiAloneAndYaAlif(unittest.TestCase):
     def test_kisai_alone(self):
         for s in ("18:63:11", "20:73:6", "26:51:7", "29:12:14"):
             self.assertIn(DOT, word("duri_kisai", s).text, s)
+            # wafi 144-145: al-Kisāʾī alone tilts these (خطايا and أنسانيه among his words), and the page calls it imālah
+            self.assertEqual(rule(word("duri_kisai", s), "imala_listed").chosen, "imala", s)
             self.assertNotIn(DOT, word("khalaf_an_hamzah", s).text, s)
 
     def test_ya_alif_words(self):
@@ -146,6 +129,18 @@ class KisaiAloneAndYaAlif(unittest.TestCase):
     def test_ahya_ras_ay(self):
         for r in ("warsh", "duri_abuamr", "susi"):
             self.assertEqual(rule(word(r, "53:44:4"), "imala_listed").chosen, "taqlil", r)
+
+
+class ZakaAlNur(unittest.TestCase):
+    """wafi 142-143: زَكَىٰ at al-Nūr 21 is spelt with a yāʾ but not mumāl (its alif is from a wāw); the doubled زَكَّىٰ is (91:9
+    زَكَّىٰهَا, the only other word of those letters in the spine). For Ḥamzah's and al-Kisāʾī's ruwāt."""
+
+    def test_excluded_only_at_al_nur_21(self):
+        for r in ("khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"):
+            w = word(r, "24:21:22")
+            self.assertNotIn(DOT, w.text, r)
+            self.assertFalse([x for x in w.rules if x.table == "imala" and x.chosen != "fath"], r)
+            self.assertIn(DOT, word(r, "91:9:4").text, r)
 
 
 class WaslSakinAcrossSuraEnd(unittest.TestCase):

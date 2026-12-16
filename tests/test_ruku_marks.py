@@ -2,9 +2,9 @@
 every rāwī, from data/layout/ruku_indopak13.json."""
 import unittest
 
-from mushaf_data.api import Mushaf
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import words
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import words
+from mushaf_model.api import Mushaf
 from render import numbering
 from render import page as P
 from render import ruku_marks as R
@@ -46,7 +46,10 @@ class RukuMarks(unittest.TestCase):
         self.assertEqual(vs[0]["ruku"], vs[2]["ruku"])
         self.assertEqual(sorted(vs[0]["ruku"]["marks"]), ["2:39:10", "2:46:8"])
         self.assertIn("2:39:10", R.by_word())
-        self.assertEqual(set(RUWAT) >= {"hafs", "warsh", "khallad"}, True)
+        self.assertEqual([v["rawi"] for v in vs], ["hafs", "warsh", "khallad"])   # (three different readers' views)
+        self.assertEqual({v["page"] for v in vs}, {7})
+        self.assertEqual(len(RUWAT), 20)
+        self.assertEqual(sorted(set(RUWAT) & {"hafs", "warsh", "khallad"}), ["hafs", "khallad", "warsh"])
 
 
 if __name__ == "__main__":

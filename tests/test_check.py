@@ -6,15 +6,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mushaf_data import yamlio
+from mushaf_core import yamlio
+from tests import needs
 from tools import check as C
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def dump(obj, path: Path) -> None:
-    from pipeline.anchor import dump as yaml_dump
-    path.write_text(yaml_dump(obj), encoding="utf-8")
+    import yaml
+    path.write_text(yaml.safe_dump(obj, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
 
 
 class DataCopy(unittest.TestCase):
@@ -32,8 +33,8 @@ class DataCopy(unittest.TestCase):
         for f in self.files:
             (self.data / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / "data" / f, self.data / f)
-        (self.data / "usul").mkdir(exist_ok=True)
-        (self.data / "usul" / "hamz_mufrad.yaml").touch()  # (a farsh `usul` note names this table)
+        (self.data / "statements").mkdir(exist_ok=True)   # (a farsh `usul` note names a table of keys.yaml)
+        shutil.copyfile(ROOT / "data" / "statements" / "keys.yaml", self.data / "statements" / "keys.yaml")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -159,51 +160,40 @@ class FarshEdits(DataCopy):
         self.assertEqual([(c["place"], c["change"]) for c in got], [([d[0]["at"]], "changed"), ([d[1]["at"]], "removed")])
 
 
-class Usul(DataCopy):
-    files = ("usul/munfasil.yaml",)
+class Statements(unittest.TestCase):
+    def test_validator_findings(self):
+        """statements_findings reports mushaf_model.validate's problems for the data directory it is given (the
+        validator's own broken inputs are tests/test_validate.py's)."""
+        from unittest import mock
+        seen = []
+        with mock.patch("mushaf_model.validate.problems", lambda st, rel: seen.append((st, rel)) or ["a problem"]):
+            got = C.statements_findings(Path("/x/data"), None)
+        self.assertEqual(seen, [(Path("/x/data/statements"), Path("/x/data/relations"))])
+        self.assertEqual(got, [{"check": "statements", "where": "data/statements", "message": "a problem"}])
 
-    def test_unchanged_copy_finds_nothing_new(self):
-        self.assertEqual(self.broken(C.usul_findings, "usul/munfasil.yaml", lambda d: None), [])
-
-    def test_misspelt_wajh(self):
-        """A wajh id the table does not declare: the engine would silently drop it."""
-        def change(d):
-            d["cases"][0]["ruwat"]["qalun"]["wujuh"][-1] += "x"
-        found = self.broken(C.usul_findings, "usul/munfasil.yaml", change)
-        self.assertTrue(any("qalun: wajh" in m and "the engine would drop it" in m for m in found), found)
-
-    def test_cite_removed(self):
-        def change(d):
-            d["cases"][0]["ruwat"]["warsh"]["cite"] = []
-            d["cases"][0]["ruwat"]["warsh"].pop("via", None)
-        found = self.broken(C.usul_findings, "usul/munfasil.yaml", change)
-        self.assertTrue(any("warsh has no `cite`" in m for m in found), found)
-
-
-class Anchor(unittest.TestCase):
-    """A listed entry whose places are not what its words give (the words edited, `anchor --write` not run)."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / "data/usul").mkdir(parents=True)
-        self.name = "data/usul/hadhf_damm.yaml"
-        shutil.copyfile(ROOT / self.name, self.root / self.name)
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def test_places_as_written(self):
-        self.assertEqual(C.anchor_findings([self.name], self.root), [])
-
-    def test_places_dropped(self):
-        t = yamlio.safe_load((self.root / self.name).read_text(encoding="utf-8"))
-        x = next(x for x in t["listed"] if x.get("places"))
-        x["places"] = []
-        dump(t, self.root / self.name)
-        found = C.anchor_findings([self.name], self.root)
-        self.assertEqual(len(found), 1)
-        self.assertIn("anchor --write", found[0]["message"])
+    @needs.sources
+    def test_a_really_broken_copy_is_found(self):
+        """No mock: a copy of data/statements and data/relations is read by the real validator, with a rāwī that does not
+        exist put in one statement and a wajh no key has in one relation row: the findings name each and nothing else
+        (the files as they are have none: tests/test_validate.py)."""
+        with tempfile.TemporaryDirectory() as d:
+            data = Path(d) / "data"
+            for sub in ("statements", "relations"):
+                shutil.copytree(ROOT / "data" / sub, data / sub)
+            f = data / "statements" / "fixed.yaml"
+            st = yamlio.safe_load(f.read_text(encoding="utf-8"))
+            st[0]["values"]["nobody"] = ["dropped"]
+            dump(st, f)
+            g = data / "relations" / "implications.yaml"
+            imp = yamlio.safe_load(g.read_text(encoding="utf-8"))
+            imp[0]["allowed"][0][0] = "no_such_wajh"
+            dump(imp, g)
+            got = C.statements_findings(data, None)
+        msgs = [x["message"] for x in got]
+        self.assertEqual({x["check"] for x in got}, {"statements"})
+        self.assertEqual(len(msgs), 2, msgs)
+        self.assertTrue(any("unknown rāwī 'nobody'" in m for m in msgs), msgs)
+        self.assertTrue(any("'no_such_wajh' is not a value of" in m for m in msgs), msgs)
 
 
 def rec(text, alts=(), rules=(), farsh=(), kf=None):
@@ -251,10 +241,12 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.kind("data/farsh_books/018.yaml"), "farsh_books")
         self.assertEqual(C.kind("data/farsh_text/018.yaml"), "farsh_text")
         self.assertEqual(C.kind("data/farsh_edits/018.yaml"), "farsh_edits")
-        self.assertEqual(C.kind("data/usul/imala.yaml"), "usul")
-        self.assertEqual(C.kind("mushaf_data/api.py"), "frozen")
-        self.assertEqual(C.kind("mushaf_data/farsh_features.py"), "engine")
-        self.assertEqual(C.kind("mushaf_data/cache.py"), "register")
+        self.assertEqual(C.kind("data/statements/imala.yaml"), "engine")
+        self.assertEqual(C.kind("data/relations/implications.yaml"), "engine")
+        self.assertEqual(C.kind("mushaf_core/api.py"), "engine")
+        self.assertEqual(C.kind("mushaf_core/farsh_features.py"), "engine")
+        self.assertEqual(C.kind("mushaf_model/rules.py"), "engine")   # (the engine since stage 4: all 114 read)
+        self.assertEqual(C.kind("mushaf_core/cache.py"), "register")
         self.assertEqual(C.kind("data/kfgqpc_explained.yaml"), "register")
         self.assertEqual(C.kind("pipeline/farsh_fixes.py"), "farsh_code")
         self.assertEqual(C.kind("docs/checks.md"), "other")
@@ -263,7 +255,7 @@ class WhatIsRead(unittest.TestCase):
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_books/018.yaml", "kind": "farsh_books", "surahs": [18]}]), [18])
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_text/002.yaml", "kind": "farsh_text", "surahs": [3]}]), [2, 3])
         self.assertEqual(C.surahs_to_read([{"path": "data/farsh_edits/009.yaml", "kind": "farsh_edits", "surahs": [9]}]), [9])
-        self.assertEqual(C.surahs_to_read([{"path": "data/usul/imala.yaml", "kind": "usul"}]), C.ALL)
+        self.assertEqual(C.surahs_to_read([{"path": "data/statements/imala.yaml", "kind": "engine"}]), C.ALL)
         self.assertEqual(C.surahs_to_read([{"path": "docs/x.md", "kind": "other"}]), [])
 
 

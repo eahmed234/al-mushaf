@@ -1,0 +1,8 @@
+# Hand corrections to the farsh of sūrah 4 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order and seat only (the hamzah on the join, as the same word at 3:81:5)
+- at: 4:163:8
+  note: 'mark order and seat only: the hamzah typed on the join (tatweel) as the same word at 3:81:5, not as a standalone letter, so the word joins as Warsh''s print draws it (p. 60 line 8); no reading
+    changed'
+  text:
+    nafi: وَٱلنَّبِيٓـِٔۧنَ

@@ -2,7 +2,7 @@
 
 # Ibn Wardān's سقاة on Ḥafṣ's letters: idah 269, budur 134 (commit 4014d21, thaw 1205b)
 - at: '9:19:2'
-  note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero (U+0652, KFGQPC's never-read mark) (Eisa
+  note: ḍammah on the sīn, the yāʾ not read; on the rasm, the yāʾ with the round zero (U+0652, KFGQPC's never-read mark) (ruled
     2026-12-05)
   text:
     ibn_wardan: سُقَايْةَ
@@ -10,6 +10,6 @@
 # Ibn Wardān's عمرة on Ḥafṣ's letters: idah 269, budur 134 (commit 4014d21, thaw 1205b)
 - at: '9:19:4'
   note: fatḥah on the ʿayn and the mīm, the alif after the mīm not read; on the rasm, the alif with the round zero (U+0652,
-    KFGQPC's never-read mark) (Eisa 2026-12-05)
+    KFGQPC's never-read mark) (ruled 2026-12-05)
   text:
     ibn_wardan: وَعَمَاْرَةَ

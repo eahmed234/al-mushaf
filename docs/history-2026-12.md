@@ -1490,6 +1490,19 @@ Each page re-read for this thaw (wafi 53, 74, 76-77, 94, 109, 145, 152-157; idah
 - **Proof:** `tools/thaw_diff.py --thaw 1205c` (`build/thaw_1205c/diff.md`), 114 sūrahs × 20, other 0. Tests:
   `tests/test_thaw_1205c.py` (14, all fail on 27360a5). Numbers in `build/thaw_1205c/` and STATUS. Not committed.
 
+## Render loose ends, and the questions prepared for Eisa (2026-12-05)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07; the commit is 31a8d71.
+
+- **Render loose ends closed** (audited): the stale `mark_on_waqf_form` note removed; a rāwī's verse that runs over the
+  page is read in waṣl (`render/page.py page_span`; 26 crossing pages, 2 word texts change, al-Sūsī 24:36:14 /
+  24:37:1, as his print's p355 opens); place keys show the rāwī's verse with Ḥafṣ's beside it; `farsh_feature`
+  labelled in `web/src/labels.ts`; the font's OFL 1.1 notice published beside it (`hb-madina.otf.LICENSE.txt`).
+  Recorded then as not deployed; the site deployed with the packs of 1-604 (2026-12-07) is built after it.
+- **Prepared for Eisa:** `build/eisa_questions/questions.md` (27 of the reading items settled from the pages and
+  prints, 7 questions left; `settled.md` lists the data changes implied). His rulings of that day are in
+  `docs/decisions.md`; `build/thaw_1205/proposal.md` was applied in the thaw of 2026-12-05.
+
 ## The repo for a human engineer (Eisa, 2026-12-05, «do all 7»)
 
 Eisa asked for the repo to suit a human engineer's workflow; seven changes from the review of that day, no reading changed.
@@ -1534,6 +1547,30 @@ Eisa asked for the repo to suit a human engineer's workflow; seven changes from 
   (`EXTRA` loaded from the file included), `farsh_books stale` 1-17 none. Still in the public repo: about 577 quoted
   Arabic phrases of three words or more elsewhere (prompts, `pipeline/anchor.py`, `data/usul`, the history files, …),
   and everything already pushed stays in git history. The subagent worktree of the cleanup removed.
+
+## Tools for hand edits: `tools/check.py`, `data/farsh_edits`, the farsh editor (Eisa, 2026-12-06)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07. Commits 5e422b4, a6bb036, ce4616a.
+
+- **`tools/check.py`** (5e422b4): one command after any edit to the farsh or the uṣūl, by hand or by an agent: the
+  changed files checked (problems the base did not have), every rāwī's reading at the base and now with KFGQPC's and
+  al-Futūḥ's verdicts, guard 3, farsh_written, stale; exit 1 on a problem. Tried on a wrong farsh edit (Warsh moved to
+  Ḥafṣ's group at 2:10:12: caught by the file check, KFGQPC and al-Futūḥ; about 1 min) and a misspelt uṣūl wajh
+  (Qālūn's munfaṣil: caught; 3,218 words counted; about 5½ min). `tests/test_check.py`; docs/checks.md §4.
+- **`data/farsh_edits/SSS.yaml`** (a6bb036): hand corrections by Eisa or an agent, applied last by `combine` and the
+  text build, so they survive any rebuild; three kinds (a group's text, a place's statements, no place). `python3 -m
+  pipeline.farsh_edits show SLOT | apply N | check`; `tools/check.py` reports a built file that is not what its
+  rebuild makes (a hand edit, or edits not applied) as a problem. First file: 009.yaml, the two 9:19 corrections of
+  4014d21, which a text rebuild had silently dropped (their written texts fail the rasm check); now status `edited`.
+  `tests/test_farsh_edits.py`; docs/data.md, extraction.md §2.
+- **The farsh editor, `.venv/bin/python tools/editor.py`** (ce4616a): a local page (127.0.0.1:8765) with each place
+  beside its book page and KFGQPC's word; forms for the three kinds, checked as typed (the file's rules and the
+  writers' checks, through `farsh_text.case_at` / `case_groups`); Save, Apply, Check in the page. Tried in the
+  browser: save → Apply → remove → Apply at 9:36:7 left `data/` byte-identical. Found on the way: a text with its
+  marks stripped passes the writers' check (a bare letter reads as sākin), so the editor warns at two bare letters
+  (no written text does); a rāwī with khulf in one option only is now refused (the books never have it, 0 of 186).
+  `tests/test_editor.py`. Next then: the review of sūrahs 18 on in it ("models draft, Eisa reviews", decisions.md),
+  then a qāriʾ shorthand in the rows if wanted.
 
 ## Farsh of sūrahs 18-114 (2026-12-06/07, one batch)
 
@@ -1649,6 +1686,257 @@ for the orchestrator to audit. No frozen file touched; no engine or data change.
 - **Test time:** `npm test` reads every exported view and shape dump (8,412 views, 953 MB of dumps): 93 tests pass, about
   6 min (the layout and labels tests some 2 min each). Python: 628 tests OK (61 modules, 3½ min).
 - **Not decided:** how long an old schema stays published and where its files come from (STATUS, Waits on Eisa).
+  (Ruled 2026-12-07: an old schema stays published, frozen; decisions.md.)
+- **Deployed:** the live site's `pack/v5/index.json` (al-mushaf.pages.dev) is byte-identical to the local
+  `web/public/pack/v5/index.json` (1,520 bundles to p604), checked 2026-12-07 at the STATUS cleanup; the Android run's
+  check c (`mobile/report/android/result.json`) found the live site to be the build its seed was made from.
+
+## The app entry and the mobile shells (2026-12-07)
+
+Moved here from STATUS.md at its cleanup of 2026-12-07. Decisions: docs/decisions.md, Rendering (the apps wrap the web
+renderer in a Capacitor shell that bundles the web build and the packs of all twenty ruwāt, and syncs changed packs).
+
+- **The app entry** (9902d64, 6843f61): `web/src/app.ts`, `store.ts`; `npm run build:app` (docs/render.md "The app
+  entry"). Web `npm test` 111 (110 run in full, the 111th with `store.test.ts` alone), typecheck clean.
+- **The Android shell** (1686f72; `mobile/`, `node mobile/scripts/android.mjs`): built and run unattended in the
+  emulator, all checks pass (offline start on the bundled packs, pages of six ruwāt, sync of changed files into device
+  storage and reading them back, a wrong file refused); debug APK 38.4 MB (`mobile/README.md`,
+  `mobile/report/android/result.json`; emulator only).
+- **iOS:** the spike passed on the simulator (branch `mobile-spike`, not merged). The iOS shell, to be built and run on
+  a GitHub Mac runner (Eisa's choice), is written on branch `ios-shell` (6e096be: `.github/workflows/ios.yml`,
+  `mobile/scripts/ios.mjs`, a test-only probe, `web/scripts/assets_from_site.mjs`) and tested on Linux only; nothing
+  has run on a Mac: run 47899600743 sat queued during a GitHub Actions incident (2026-12-07).
+
+## The reader's shell, step 1 of 2 (2026-12-07)
+
+From the critique of the web reader (`.impeccable/critique/2026-12-07T20-29-43Z__web-index-html.md`) and Eisa's
+"Madinah print" mock-ups of the same day. `web/index.html` and `web/src/demo.ts` (docs/render.md "The reader's
+shell"): the page fitted to the screen both ways (F2); on a phone the page alone with a running head and folio, two
+bars on a tap; on a wide screen one bar and a View menu (F4, F17); swipes, edge taps and a labelled pager in the muṣḥaf's
+direction (F1, F8, F21), arrows after a select (F13), scroll to the top and a placeholder on a turn (F15, F28); a
+marked word's card on a tap, any word's on a long press; resume of rāwī and page, a first-visit line (F3); line numbers,
+timings, Painter and the slot range behind `?dev` (F10, F16, F11); the rise only on a turn (F19); a plain error with
+Try again (F23); Beside Ḥafṣ off for Ḥafṣ (F18). The juzʾ in the running head comes from KFGQPC's Ḥafṣ data
+(`site.json juz`, `assets.mjs`; it fails unless the juzʾ run 1 to 30 over the 604 pages). Step 2 (Go to sheet, grouped
+rāwī picker, Compare with…) is next.
+
+## The reader's shell, step 2 of 2 (2026-12-07)
+
+`web/index.html`, `web/src/demo.ts` (docs/render.md "The reader's shell"). A rāwī picker (F5): the twenty under their
+qāriʾ, two a row, the seven then the three, Latin and Arabic names, arrow keys in the grid; the bar reads "Warsh ʿan
+Nāfiʿ" with ورش. Order, pairs and Arabic names are published into `site.json` by `assets.mjs` from
+`mushaf_data/ruwat.py` and `data/readers.yaml` (`src/ruwat.ts`; the publish fails unless the twenty are there once);
+the hidden `<select id="rawi">` keeps its option texts. Go to (F6, F7): sūrah search with an optional āyah in the
+rāwī's own numbering (four indexes, kufi / madani2 / madani1 / makki, about 24 KB each, `ayat/`, built from the packs'
+default views; Ḥafṣ's equals KFGQPC's page at all 6,236 āyāt), a juzʾ grid (`juzStart`: p121 and p502 are mid-page
+starts that the per-page `juz` alone would have skipped), a page field and slider; an āyah out of range is said, never
+jumped. Deliberate jumps are history entries (F12). Compare with… (F26, F9) in place of Beside Ḥafṣ: any second rāwī,
+side by side on a wide screen (the chosen one on the right), a two-segment switch on a phone; `cmp=` in the hash,
+`side=1` still Ḥafṣ. The page's rise animates the transform only (a throttled animation left the page invisible), and
+arrow keys in a sheet never turn the page. Example from the indexes: al-Kahf 45 starts on p299 in Warsh's count, p298
+in Ḥafṣ's; al-Kahf has 105 āyāt in Warsh's count, 110 in Ḥafṣ's.
+
+## The reader's page size, and a polish of the shell (2026-12-07)
+
+Eisa, on a full-size screen: "the text is too small with no zoom option". At 1667x1040 (2000x1250 at 120%) the page
+fitted to the height was 404 CSS px wide beside the options panel; at 1280x800, 298 px. `web/index.html`,
+`web/src/demo.ts` (docs/render.md "The reader's shell", "View options"): a page size (− , Fit page / Fit width / Default,
++ in the bar; a row in the View sheet on a phone; keys + = − 0), kept per device in `al-mushaf:reader:v1`, not in the
+hash. With nothing chosen a screen wider than a phone opens at a comfortable width when the fitted page would be under
+560 px: now 680 px at 1667x1040 and at 1280x800 (169% and 228% of the fitted page), 554 px at 1024x768, 680 at 820x1000;
+a phone still opens on the whole page. A larger page scrolls inside the reading area (both ways), the bar stays; a turn
+starts at the top. The running head, folio and Compare captions scale with the page. The canvas painter (`?dev`) draws at
+the size shown. Pinch on the page was left out (the panning a zoomed page needs and a two-finger pinch cannot be told
+apart reliably with pointer events; the browser's own pinch stays). The wide bar measures itself (`fitBar`): one row,
+dropping the brand, then the rāwī's "ʿan qāriʾ", then his Arabic name; past that two deliberate rows. The rāwī's own name
+stays whole on a phone (his Arabic name gives way first). Sūrah Latin names: KFGQPC's ‘ ’ are written ʿ ʾ (`nav.ts latinMarks`, checked over all 114:
+17 names with ‘, all ʿayn; 8 with ’, all hamzah; the publish fails on any other quote mark).
+
+## The engine switch: stage 4 of the uṣūl model (2026-12-10)
+
+Eisa, present: "The checks moved over, KFGQPC re-baselined, push and deploy; acceptance: `docs/checks.md` passes". The
+details, the commands and the numbers are in docs/usul-model.md, "Stage 4: the switch".
+
+- **The engine is the model.** `render/engine.py` picks the engine for everything: `mushaf_model.api` by default,
+  `mushaf_data.api` with `--engine old` (`render.pack`, `render.page`, `checks.api`) or `MUSHAF_ENGINE=old`. `checks.api`,
+  `checks.usul_debt`, `tools/check.py`, `tools/editor.py`, `tools/golden.py`, `tools/thaw_diff.py`, guard 1 and
+  `pipeline.farsh_text_sheet` follow it; the result caches name the engine. Pinned to the old engine until stage 5:
+  `checks.usul_listed`, `checks.mudgham`, guard 3 and `pipeline.gate` (`NoFarsh`), `checks.futuh.fill`.
+- **Three words that opened on the model, all a sūrah's last word read on into the next** (`stop=False`):
+  20:135:11 (al-Dūrī, al-Sūsī) lost its imālah before 21:1's hamzat al-waṣl, and 47:38:29 (Warsh) got the ṣilah of
+  the mīm without its madd. Both were the model joining over a sūrah's end against its own rule; fixed in
+  `mushaf_model/imala.py` and `rules.py` (wafi 46-47, 52, 155; decisions.md, Reading rulings, the session's, for
+  Eisa's review). 47:38:29 is now explained with KFGQPC's other waṣl prints (`kfgqpc_sura_wasl`). No page changed.
+- **KFGQPC re-baselined on the model:** 618,663 / 619,390 agree, 727 differ, all explained, open 0 (the old engine,
+  `--engine old`: 618,664 / 619,390, open 0, as recorded).
+- **The packs:** build/pack is the model's build: 1,520 bundles, 0 errors, 1,915 s with 7 jobs, equal to
+  stage 3's audited model build apart from the input-hash string; `prove`: 35,079 cases, 2,703 refused, 0 failures,
+  0 mismatches; `pack_diff` against the old engine's build: 112,880 differences, 0 not named. The exported views
+  (build/page, for the tests and corpus checks) are the model's too; the old ones are in build/stage2/page_old.
+- **The options panel** says "the data's exceptions to this rule are taken into account" for a constraint with a
+  condition when the catalogue has `relations`, and keeps "the data notes an exception not checked here" for one
+  without (`options.ts exceptionNote`).
+- **Two differing rules on one letter** show one colour, the later rule's (10 words on the model's views: al-Dūrī's
+  and al-Sūsī's munfaṣil under the isqāṭ, Warsh's naql under the hamzatayn). `layout.test.ts` names them; how to
+  show both waits on Eisa (docs/render.md §8).
+- Not done here (the orchestrator's): the commit, the tag, the push and the deploy.
+
+## Qālūn's ṣilah of the mīm made one choice (2026-12-10)
+
+Eisa's ruling of 2026-12-09 (decisions.md, Reading rulings; wafi 51), on the model after the switch. A new hand-kept
+file, `data/ties.yaml` (not frozen), holds one row, `qalun_silah_mim`; `mushaf_model.relations_build` makes it the
+equality row `tie:qalun_silah_mim` (silah_mim_hamza follows silah_mim, Qālūn only). His wujūh under both keys are
+[sukun, silah], so the default (sukūn) did not change; Warsh keeps his two keys. No frozen file and not the old
+engine changed. The packs were rebuilt: only Qālūn's files changed (75 bundles, 75 facts, the catalogue; `tied` and
+`var` on 421 pages, no default view). The old engine's missing tie is the parity tools' `tie:model_only`. Details and
+numbers: docs/usul-model.md, "After the switch: Qālūn's ṣilah tie".
+
+## The badal's wāw and yāʾ (2026-12-11)
+
+Eisa's ruling of 2026-12-09 (decisions.md, Reading rulings; wafi 75-77), on the model after the switch. The badal rule
+finds a wāw or yāʾ of madd after a hamzah as it finds the alif (`_badal_waw_ya` in mushaf_model/rules.py), with wafi
+76-77's exceptions: no site where the hamzah follows a sākin ṣaḥīḥ in its word, إسرائيل with Warsh's qaṣr by its
+listed row. A survey first (build/badal/survey_warsh.txt): 345 such words without a site for Warsh; the fix gives 336
+of them one (293 with his three wujūh), and leaves the ṣaḥīḥ six, two munfaṣil and 14:40:9 (a question). The same
+survey found alifs the old detector never read (205 after a hamzah on a kashida, 12 more, and القرآن offered the three
+against wafi 76): reported to Eisa, not changed. No text changes; the old engine's missing sites are the parity tools'
+`badal:waw_ya` (pack_diff 9,046, 0 not named; facade_parity `--quick` 2,912, 0 differ). `prove` 0 failures, 0
+constraint mismatches; Warsh's rows over badal now bind on 19 pages; `checks.api` for Warsh as before (77,233 /
+77,420, open 0). Details: docs/usul-model.md, "After the switch: the badal's wāw and yāʾ".
+
+## Khalaf ʿan Ḥamzah against the print (2026-12-12)
+
+`tools/print_audit.py` (docs/checks.md §6, "The engine's page beside the print"; 13 tests) writes the engine's reading
+of a print page in words, with the stop forms of every word, and the print's page in two halves. Used on 67 pages of the
+printed Ḥamzah muṣḥaf against `khalaf_an_hamzah` (every tenth page from 3 to 603, and 1, 2, 50, 312, 440, 604): 95
+differences; each cause was then counted over all 604 pages from the dumps and read on the book pages. Baselines for
+the fixes: `build/print_audit/baseline/{khalaf_an_hamzah,khallad,hisham}/` (dumps at 16125a5, not in git).
+- **Farsh:** no difference on the 67 pages.
+- **Rendering** (11 sheets): every `hafs=` and waṣl rule of the dump is drawn; no missing glyph, wrong join or misplaced
+  mark. Differences that are the print's: line breaks on most pages and the page boundary at 123, 533, 583, 593; stop
+  readings only on the page's last word; tight lines; two stacked bars read as one line.
+- **Not errors:** the default takes the sakt on the separated sākin, the print's text takes none (its own description,
+  printed p615).
+- **Waṣl, idghām ṣaghīr across words has no rule** (usul-model.md §9): about 163 places for Khalaf by letter pattern
+  (قد 99, feminine tāʾ 26, إذ 22, هل/بل 16); wafi 130-134, idah 128.
+- **Listed idghām places that fire no rule:** 28 of Khalaf's 66 listed slots (3:145 twice, the six places of the 2:284
+  kind, 69:28-29, one more); wafi 135, 137; idah 130, 134, 135.
+- **No imālah on جاء before a pronoun wāw:** 22 places (wafi 151); none on الربوا: 7 places (wafi 145).
+- **No sakt on شيء with a prefix:** about 8 places (wafi 105, budur 38 name the word, not the prefix); none on the word
+  of 38:13 and 26:176 read with lām al-taʿrīf (wafi 332; budur 232-233).
+- **A page's opening word is read without the word before it:** on 96 of Khalaf's pages it lacks the shaddah of the
+  idghām without ghunnah from the previous page's last word (the page view, not the engine: read joined it has it).
+- **3:1:** the two wujūh of the mīm are not offered (wafi 80-81; the `madd_lazim_haraka` item of STATUS "Found in the
+  rewrite").
+- **Stop on a hamzah** (Ḥamzah's two ruwāt and Hishām share the chapter):
+  - a root letter taken for a zāʾid prefix (the بئس, بأس, كأس, سأل, سؤل, بئر words): about 88 words offered the kept
+    hamzah, and first; muradi 74, 144; wafi 122-123.
+  - the hamzah after a zāʾid yāʾ or wāw (النسيء, بريء): naql is first; wafi 115; budur 101, 105, 145; muradi 100.
+  - a final hamzah after an alif with fatḥ tanwīn written with the iqlāb sign: 9 places give ibdāl, the other 68
+    tas-hīl; wafi 114; muradi 204-205.
+  - the final ḍamm hamzah after a kasrah on a yāʾ (the يستهزئ kind): about 50 words lack the rasm yāʾ with rawm and
+    ishmām; budur 22-23; muradi 192-193.
+  - the hamzah after istifhām plus fāʾ (أفأنت kind): only the eased form; muradi 156; budur 70, 217.
+  - 20:10:2: ibdāl first, the tas-hīl unlabelled; the stop is not named on the pages (parallel: muradi 219-220).
+  - `choices.stop_forms` does not pass the word before to the waqf derivation, while the waqf rules do: at an āyah end
+    whose last word opens with a hamzah after a sākin (2:84:2 cut there) the listed stop forms and the rules can differ.
+- **Stop forms the engine derives but that carry no label**, so no choice can name them (counts by form pattern,
+  approximate): the tawassuṭ beside madd and qaṣr about 1,019 words (wafi 115; muradi 94-95); the kept hamzah after
+  istifhām 160 (muradi 156); ishmām after naql or idghām and on the rasm wāw about 250 (wafi 113, 124-125; muradi 161,
+  192, 203-204); the rasm wāw of the هزؤا / كفؤا kind 12 (muradi 195-198; budur 34, 349).
+- **Needs a ruling** (the books differ; STATUS, Needs a ruling 13):
+  - يومئذ / حينئذ, 71 words, the kept hamzah first now (budur 72 tas-hīl only; wafi 116, 122; muradi 145).
+  - a sākin hamzah after a true zāʾid, about 25 words, kept first now (wafi 123, muradi 155 both; budur 24, 190 ibdāl
+    only).
+  - the sākin hamzah after hamzat al-waṣl when the word before ends in a vowel, 18:96:16 (wafi 123, muradi 159-160;
+    budur 57, 104, 119, 136).
+  - which book governs the stop where al-Budūr gives one reading and al-Wāfī and al-Murādī two.
+  - between two sūrahs Ḥamzah joins without basmalah (wafi 45-46; budur 14) while the reading shown joins nothing and
+    keeps the sūrah-final sign (decisions.md 2026-12-09).
+- Nothing in the engine or the data changed; the order for the fixes is in STATUS, Next steps 2.
+
+## Idghām ṣaghīr across two words; the page end joined (2026-12-12)
+
+- **The rule family** (`mushaf_model/idgham.py` `find_saghir`, `data/statements/saghir_letters.yaml`, 16 keys): the
+  sākin letter of إذ, قد, the feminine tāʾ, هل and بل, the sākin rāʾ before lām, and the named pairs, each class read
+  on wafi 129-137 and idah 126-136; the place overrides checked on the same pages; 67:3 and 69:8 added (wafi 133).
+  The 13 listed places of the rāʾ before lām became the class (52 places; wafi 136, idah 130); 2:85:31-32 left its
+  listing (wafi 136). 11:42:14 and 7:176:20, merged in Ḥafṣ's text, are unmerged in the base words so that each
+  rāwī's own value writes them.
+- **Sites in the default reading:** al-Dūrī and al-Sūsī 235, Abū al-Ḥārith 202, al-Dūrī ʿan al-Kisāʾī 195, Hishām
+  178, Khallād 176, Khalaf ʿan Ḥamzah 167, Isḥāq and Idrīs 145, Ibn Dhakwān 37, Warsh 23, Qālūn 2, al-Bazzī, Ibn
+  Wardān, Ibn Jammāz 2, Qunbul 1, the rest none. Khalaf's 604 pages against the dump taken before: 429 words
+  differ, each a merge's first or second word or a page's opening word.
+- **Rulings** (decisions.md): Qālūn idghām first at 7:176 and 11:42; 69:28-29 built for the 16 who keep the hāʾ
+  (wafi 135; budur 326-327; idah 152), the default as each KFGQPC print has it, sakt first for the other twelve.
+- **Against KFGQPC's eight prints** (merged or not at 276 places each; `checks.api` does not see a word's first
+  shaddah): 493 differences before, 1 after (al-Dūrī 43:78:1, where the print has a sukūn and a shaddah).
+- **The page end** (`render/page.py` `page_span`, `page_stop`; `render/pack.py`): a page is read from one āyah
+  before and joined to the next page within a sūrah; a sūrah's last word alone is read at its stop. First words
+  changed: Khalaf 92 pages, Warsh 26, al-Sūsī 3; last words: Khalaf 43, Warsh 22, Ibn Wardān 25, al-Sūsī 26; Ḥafṣ
+  no word. A page's pack keeps only keys with a site on the page. Stop forms are in the packs on the 50 sūrah-end
+  pages only (accepted; the stop of any tapped word is to come).
+- **Left:** Warsh's 69:28 with his naql at 69:19-20 (budur 327); 4:81; 37:2, 51:1, 100:3; the opening letters.
+
+## The open questions of 18-114 against the prints (2026-12-12/13)
+
+The seventeen questions the farsh batch of 18-114 left ("Farsh of sūrahs 18-114", above) were put beside the printed
+muṣḥafs (`books/*-ED-6.pdf`) and KFGQPC, the line of each place in the muṣḥaf of every qāriʾ the question names; the
+cited page was read where print and data disagreed. Sheets: `build/farsh_questions/`.
+
+- **Settled, the data wrong (5), corrected in `data/farsh_edits/`:** 19:41:8, 19:51:10 and ten more places of the
+  same word (Abū Jaʿfar as Ḥafṣ: idah 115, wafi 204); 43:85:13 (idah 359 fn 4, wafi 358); 19:19:6 (the alif kept
+  with a small yāʾ; `farsh_rasm.OPEN` is empty); the tas-hīl's spelling at 58:2:12, 65:4:1, 65:4:12 as 33:4:12
+  (wafi 342); 29:32:10 (the nūn bare, as three prints, against wafi 304's wording). decisions.md, Reading rulings.
+- **Settled, the data stands (6):** 69:42 the dhāl; 81:24:5's typing; 80:25 Ruways; 47:7; 46:12 and 45:6; 41:44.
+- **The print answers, not ruled (4):** 55:56 / 55:74; Shuʿbah's ishmām at 18:2, 18:76; 57:24:10; 46:17 Hishām.
+- **Not a print matter (2):** the waqf-only forms; the `farsh_fixes.py` keys `tools/check.py` counts as book text.
+- **Typing only:** Nāfiʿ's hamzah between the yāʾ and a following letter typed on the join at 19:41:8, 19:51:10,
+  19:54:11, 19:56:8, 3:80:6, 4:163:8; a standalone hamzah broke the word in the render.
+- **Proof:** `farsh_edits check` 57 edits, 0 problems; `tools/check.py` no problems, KFGQPC 0 new differences;
+  the record retaken for sūrahs 3, 4, 19, 22, 25, 29, 37, 40, 43, 49, 58, 65 after the moved readings were accepted.
+- **Left:** the twelve per-place edits for Abū Jaʿfar could be one list in `data/statements/hamz_mufrad.yaml`;
+  al-Budūr 291's print has the tāʾ and yāʾ of 43:85 the other way round.
+
+## The older ruling questions against the prints (2026-12-15)
+
+The questions STATUS still held from 1-6 and the farsh of 7-17, put beside the printed muṣḥafs, KFGQPC and the pages.
+Sheets: `build/ruling_questions/`.
+
+- **Settled, the data stands:** Warsh's آلآن 10:51, 10:91, three lengths on the lām (budur 146-147; qaṣr only is the
+  view of some, wafi 77); 7:169 (idah 245); 5:69 (wafi 204, budur 95); 6:161 (budur 113); 3:37:13 (budur 62); 7:49
+  (idah 194, budur 117); 8:9 (wafi 278); 9:117 (idah 46, budur 141); 8:59 (idah 266, fn 3); 7:142 (budur 123, idah
+  194); 2:222 (budur 49); 2:210 (budur 48); 2:208 (wafi 213, budur 43); 3:195 (wafi 242, budur 75); 2:58 (wafi 203,
+  budur 32); 2:48 (budur 32); 4:90 (idah 233; its stop with hāʾ is a waqf-only form); 4:103 (prints and KFGQPC; the
+  page not reread); the spelling of Nāfiʿ's hamz (prints and KFGQPC).
+- **Settled, wujūh missing:** Warsh at 2:31:12 and 24:33:32, and the second ibdāl length at 33:32 and 33:50 (wafi
+  93-94). decisions.md, Reading rulings. A listed statement held the yāʾ with kasrah, but the place entry beside it had
+  the same rank and won, so it was never offered; each place now has one statement, and `mushaf_model.validate` names
+  any value lost this way (`shadowed`).
+- **A ruling corrected:** al-Dūrī's أرنا / أرني is ikhtilās alone (wafi 211, budur 40).
+- **Left:** whether the taḥrīr of the ʿāriḍ and the līn binds the lām of آلآن; the flagged listed statements (the tool
+  that listed them is gone).
+
+## Imālah and sakt missing for Khalaf and others (2026-12-15)
+
+Found beside the Ḥamzah print on 2026-12-12; each fixed at its cause, for every rāwī it touched. Crops:
+`build/khalaf_fix/`. Tests: `tests/test_imala_sakt_words.py`.
+
+- **جاء and زاد with the plural wāw** (22 and 3 places): the word pattern asked for an alif after the wāw, which the
+  rasm drops before a pronoun. Imālah for Ḥamzah and Ibn Dhakwān (زاد with his khulf), جاء for Khalaf al-ʿĀshir (wafi
+  150-151; idah 141).
+- **الربا** (7): no statement covered it. Ḥamzah, al-Kisāʾī, Khalaf al-ʿĀshir (wafi 145; budur 11, 57, 87); the sign
+  goes on the bāʾ, not on the rasm wāw.
+- **شيء with a one-letter prefix** (11) and **الأيكة** at 26:176, 38:13 (2): the sakt asked for the shīn, or a letter
+  before the article's lām, as the word's start (wafi 105-106, 332; budur 38, 232-233).
+- **Khalaf al-ʿĀshir** at 3:28, 17:23, 17:83, 23:44, 41:51, 53:44: listed imālah with no value for him (budur 62, 186,
+  189, 219, 286, 309). The other 50 words he reads unlike Khalaf ʿan Ḥamzah each have a page (idah 140-141; budur 105).
+- **ونأى** 17:83, 41:51: the nūn is tilted with the hamzah for Khalaf, al-Kisāʾī and Khalaf al-ʿĀshir, the hamzah alone
+  for Khallād, and for Shuʿbah at 17:83 only (wafi 147; budur 189, 286).
+- **At a stop** a listed word lost its imālah: 26:130, 38:21, 53:44, 55:27, 55:78, 88:5, 91:15 (wafi 155-157).
+- **Seen, not fixed:** 30:39:4, tilted at a stop only, has no letter for the sign; the Warsh fatḥ statement citing wafi
+  148 names slots of other words (4:161:6, 5:62:8, 5:63:8, 10:99:8, 15:30:3, 19:95:1, 26:80:2, 38:73:3) and does
+  nothing; 23:44 for Abū ʿAmr at a stop has two wujūh (budur 219), fatḥ offered.
 
 ## Waits on Eisa
 
@@ -1783,3 +2071,43 @@ book text is never committed here (pipeline/out and pipeline/work are gitignored
 - Before calling something taḥrīr, an omission, or a khulf, check the data first (dropped rows,
   colour-only marks, labels against text, footnotes). Ask only what the data can't answer.
 - Never write Qurʾānic text or qirāʾāt facts from memory; every fact cites a page.
+
+## The reader's critique of 2026-12-07: all findings
+
+The critique the reader's shell answers (18/40 on the old demo page; two independent passes, a design review and the
+detector). The skill keeps its snapshot untracked (`.impeccable/critique/`, ignored by its own `.gitignore`), so the
+table is kept here. Addressed on 2026-12-07 (ce72a3b, 29c170b, 4aed20f): F1-F6, F26, and F10, F11, F12, F13, F15, F16,
+F17, F18, F19, F20, F23, F27, F28 on the way. Open: F8 (first-run hint), F9 on a phone (now a switch; check), F14,
+F21, F22 (text layer, live region), F24, F25, F29 (dark / sepia).
+
+| ID | P | H | Where | What | Fix |
+|---|---|---|---|---|---|
+| F1 | P0 | 7/3 | demo.ts:162-170; index.html:61 | no swipe; pager only in a static header on phone | swipe, edge taps, bottom pager |
+| F2 | P1 | 8 | index.html:53/63/74/174 | page sized to width; never whole | fit to height by default |
+| F3 | P1 | 3 | demo.ts:100-136 | rāwī and page not persisted; opens Warsh p1 | store and resume; first-run rāwī |
+| F4 | P1 | 8 | index.html:18-20, 61-68 | phone header 169 px, 377 px with View | one compact bar; settings sheet |
+| F5 | P1 | 2/6 | demo.ts:28-33, 58-59 | rāwī list flat, by key, no qāriʾ | group by qāriʾ, canonical order, Arabic names |
+| F6 | P1 | 6/2 | index.html:206-213 | no juzʾ, ḥizb, āyah navigation | one Go to sheet |
+| F7 | P2 | 6 | demo.ts:148-155 | 114-item sūrah select, no Latin name, no search | searchable list |
+| F8 | P2 | 4 | index.html:208-210 | Next on the left unexplained | page-turn cues; first-run hint |
+| F9 | P2 | 4 | demo.ts:329; index.html:45 | side-by-side: Ḥafṣ first; rāwī off-screen on phone | chosen rāwī first; stack or swap on phone |
+| F10 | P2 | 2/8 | page SVG | line numbers 1-15 drawn | hide unless study mode |
+| F11 | P2 | 2/1 | demo.ts:371 | ref is Ḥafṣ word slots | sūrah and āyāt in the rāwī's count, juzʾ |
+| F12 | P2 | 3 | demo.ts:134 | replaceState on jumps; Back leaves | pushState on deliberate jumps |
+| F13 | P2 | 4/5 | demo.ts:165 | arrows ignored after a select/input has focus | blur after change |
+| F14 | P2 | 1 | demo.ts:156 | sūrah select can name the wrong sūrah | sūrah at the page top, or both |
+| F15 | P2 | 1 | demo.ts:316-331 | no loading feedback on a page turn | update pager at once; placeholder |
+| F16 | P2 | 8 | index.html:42, 222; demo.ts:350 | dev stats and Painter visible on desktop | behind ?dev |
+| F17 | P2 | 8 | index.html:204-226 | about 11 header controls, three rows | one row; View menu |
+| F18 | P3 | 5 | index.html:219 | Beside Ḥafṣ enabled for Ḥafṣ | disable, or Beside… picker |
+| F19 | P2 | 8 | demo.ts:368; index.html:49 | rise animation on every toggle | animate page turns only |
+| F20 | P3 | 8 | index.html:176-181 | fixed Options handle covers the page bottom | into the bottom bar |
+| F21 | P2 | 6/10 | index.html:208, 210 | shortcut only in a title; no aria-label | aria-label; one-time hint |
+| F22 | P2 | 1 | demo.ts:380-382 | page SVG unlabelled; turns not announced | role=img + label; text layer; live region |
+| F23 | P2 | 9 | demo.ts:355 | raw stack trace shown | plain message with Retry |
+| F24 | P3 | 9 | demo.ts:117 | unknown rāwī silently becomes Warsh | notice |
+| F25 | P2 | 10/2 | index.html:205-206 | colours unexplained; "options preview" | one line or first-run card |
+| F26 | P1 | 7 | demo.ts:329 | comparison fixed to Ḥafṣ | Compare with… picker |
+| F27 | P2 | a11y | index.html:12, 41, 52 | --muted 3.6:1 | darken to about #6f6a60 |
+| F28 | P2 | 3 | demo.ts:157 | page turn keeps window scroll | scroll to page top |
+| F29 | P3 | 8 | index.html:9 | light theme only | dark and sepia |

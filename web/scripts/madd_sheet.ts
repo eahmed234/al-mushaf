@@ -1,5 +1,5 @@
 /**
- * The madd-length mockup's renders (src/madd.ts; Eisa 2026-12-04): a pack page with a choice, the madd kinds' bars off,
+ * The madd-length mockup's renders (src/madd.ts; ruled 2026-12-04): a pack page with a choice, the madd kinds' bars off,
  * each madd place's length drawn by the sign (qaṣr none, tawassuṭ the maddah, ṭūl the second form). One process for
  * many renders; tools/madd_sheet.py composes them beside the print.
  *

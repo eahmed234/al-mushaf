@@ -9,11 +9,20 @@
 //   _headers                               Cloudflare Pages: the content-named files cached for good
 //   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
 //   site.json                              the views per rāwī and the sūrahs (name and first page, from the Ḥafṣ views'
-//                                          surah_header lines)
+//                                          surah_header lines); each sūrah's Latin name (`en`) and the juzʾ each page
+//                                          begins in (`juz`, page 1 first), from KFGQPC's Ḥafṣ data (sources/kfgqpc/
+//                                          mirror/hafs/hafsData_v18.json: `jozz`, `sora_name_en` per āyah) over the
+//                                          first word of each Ḥafṣ view; both left out when that file is not on disk;
+//                                          the twenty ruwāt for the picker (`ruwat`: src/ruwat.ts, from
+//                                          mushaf_core/ruwat.py and data/readers.yaml), each rāwī's āyah numbering
+//                                          (`ayat`) and the first page of each juzʾ (`juzStart`, with KFGQPC's data)
+//   ayat/{count}.json                      the page each āyah starts on, one file per numbering in use (src/nav.ts
+//                                          ayahStarts, over the packs' default views); Ḥafṣ's must equal KFGQPC's pages
 // Book text is never published: every cite is reduced to book and page, and this script fails if an Arabic letter is
 // left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font, the packs or the views are missing, if the packs' schema is not the resolver's
 // (src/pack.ts PACK_SCHEMA), or if the published pack tree is not what its index says.
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -21,6 +30,9 @@ import { assertNoBookText, assertPublic, slimCatalogue } from "../src/publish.ts
 import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree, packTreeProblems, publishBundle } from "./pack_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
+import { defaultView } from "../src/pack.ts";
+import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
+import { buildRuwat, parseCountNames } from "../src/ruwat.ts";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const pub = fileURLToPath(new URL("../public/", import.meta.url));
@@ -28,6 +40,7 @@ const font = join(repo, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
 const fontLicenceText = join(repo, "sources/digitalkhatt/digitalkhatt-js-be4e771/fonts-madina/LICENSE");
 const FONT_SOURCE = "https://github.com/DigitalKhatt/digitalkhatt-js, commit 78372d7, apps/site-angular/src/assets/fonts/hb/madina.otf (tools/sources.tsv)";
 const views = join(repo, "build/page/madinah15");
+const kfgqpcHafs = join(repo, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
 const packs = join(repo, "build/pack/madinah15");
 const options = join(repo, "build/pack/options");
 const PY = ".venv/bin/python";
@@ -46,17 +59,49 @@ try {
   writeFileSync(join(pub, "hb-madina.otf.LICENSE.txt"),
     fontLicence(fontNames(readFileSync(font)), readFileSync(fontLicenceText, "utf8"), FONT_SOURCE));
 } catch (e) { fail(`the font's licence: ${e.message}`); }
-for (const d of ["page", "pack", "options", "_headers"]) rmSync(join(pub, d), { recursive: true, force: true });
+for (const d of ["page", "pack", "options", "_headers", "ayat"]) rmSync(join(pub, d), { recursive: true, force: true });
 
 // packs: every bundle, published (scripts/pack_contract.ts publishBundle), and the catalogues
 const idx = JSON.parse(readFileSync(join(packs, "index.json"), "utf8"));
 const LAYOUT = "madinah15";
 const bundleText = {};
 const bundles = {};
+/** Per rāwī: [page, the default view's text lines cut to what the āyah index reads], and the counts the views name. */
+const ayahPages = {}, ayahCount = {};
+const slimLines = (v) => v.lines.filter((l) => l.type === "text").map((l) => ({ type: "text", items: l.items.map((it) => ({ t: it.t, slot: it.slot, n: it.n })) }));
+/** A bundle published, and what the āyah index reads of it: kept in build/cache/publish/ under the sha256 of the built
+ *  bundle and of the code that publishes it, so only a changed bundle is read, checked and published again. */
+const sha = (...parts) => parts.reduce((h, p) => h.update(p).update("\0"), createHash("sha256")).digest("hex");
+const publishCode = sha(process.version, ...["scripts/assets.mjs", "scripts/pack_contract.ts", "src/publish.ts", "src/pack.ts"]
+  .map((f) => readFileSync(join(repo, "web", f))));
+const kept = join(repo, "build/cache/publish");
+mkdirSync(kept, { recursive: true });
+function publishedOnce(name) {
+  const bytes = readFileSync(join(packs, `${name}.json`));
+  const file = join(kept, `${name.replace("/", "_")}.json`), key = sha(publishCode, bytes);
+  if (existsSync(file)) {
+    try {
+      const { key: was, ...got } = JSON.parse(readFileSync(file, "utf8"));
+      if (was === key) return got;
+    } catch { /* a file cut short: published again */ }
+  }
+  const built = JSON.parse(bytes.toString("utf8"));
+  const pages = [], counts = new Set();
+  for (const [p, pk] of Object.entries(built.pages)) {
+    const v = defaultView(pk);
+    pages.push([+p, slimLines(v)]);
+    counts.add(v.ayah_count);
+  }
+  const text = publishBundle(built, `pack ${name}`);
+  const got = { text, schema: JSON.parse(text).schema, pages, counts: [...counts] };
+  writeFileSync(file, JSON.stringify({ key, ...got }));
+  return got;
+}
 for (const [name, b] of Object.entries(idx.bundles).sort()) {
   const [rawi] = name.split("/");
-  const text = publishBundle(JSON.parse(readFileSync(join(packs, `${name}.json`), "utf8")), `pack ${name}`);
-  const schema = JSON.parse(text).schema;
+  const { text, schema, pages, counts } = publishedOnce(name);
+  for (const [p, lines] of pages) (ayahPages[rawi] ??= []).push([p, { lines }]);
+  for (const n of counts) (ayahCount[rawi] ??= new Set()).add(n);
   if (schema !== PACK_SCHEMA) fail(`pack ${name} is schema ${schema}; the resolver (src/pack.ts PACK_SCHEMA) reads ${PACK_SCHEMA}`);
   bundleText[name] = text;
   (bundles[rawi] ??= []).push([b.pages[0], b.pages[b.pages.length - 1]]);
@@ -88,6 +133,13 @@ const nb = Object.keys(tree.index.bundles).length;
 const viewPages = {};
 const surahs = [];
 let nv = 0;
+// KFGQPC's Ḥafṣ data: per āyah its juzʾ (`jozz`) and its sūrah's Latin name, for the running head (docs/render.md §7)
+const kf = existsSync(kfgqpcHafs) ? JSON.parse(readFileSync(kfgqpcHafs, "utf8")) : null;
+const juzOfAyah = new Map(kf?.map((a) => [`${a.sora}:${a.aya_no}`, a.jozz]) ?? []);
+// ‘ ’ in KFGQPC's names become the app's ʿ ʾ (nav.ts latinMarks); the publish fails on any other quote mark left
+const enOfSurah = new Map(kf?.map((a) => [a.sora, latinMarks(a.sora_name_en)]) ?? []);
+for (const [n, en] of enOfSurah) if (/['`‘’ʻʼ]/.test(en)) throw new Error(`site.json: sūrah ${n}'s Latin name "${en}" has a quote mark not mapped to ʿ or ʾ`);
+const juz = [];
 mkdirSync(join(pub, "page/madinah15"), { recursive: true });
 for (const f of readdirSync(views).sort()) {
   const m = /^(.+)_p(\d{3})\.json$/.exec(f);
@@ -95,20 +147,83 @@ for (const f of readdirSync(views).sort()) {
   const [, rawi, p3] = m, page = +p3;
   if (rawi === "hafs") {
     const v = JSON.parse(readFileSync(join(views, f), "utf8"));
-    for (const l of v.lines) if (l.type === "surah_header") surahs.push({ n: l.surah, name: l.name ?? null, page });
+    for (const l of v.lines) if (l.type === "surah_header") surahs.push({ n: l.surah, name: l.name ?? null, ...(kf ? { en: enOfSurah.get(l.surah) ?? null } : {}), page });
+    // the juzʾ the page begins in: its first word's āyah (the view's ref starts with it)
+    if (kf) juz[page - 1] = juzOfAyah.get(v.ref.split("-")[0].split(":").slice(0, 2).join(":")) ?? null;
   }
   const covered = (bundles[rawi] ?? []).some(([a, b]) => page >= a && page <= b);
   if (covered) continue;
   cpSync(join(views, f), join(pub, "page/madinah15", f));
+  const v = JSON.parse(readFileSync(join(views, f), "utf8"));
+  (ayahPages[rawi] ??= []).push([page, { lines: slimLines(v) }]);
+  (ayahCount[rawi] ??= new Set()).add(v.ayah_count);
   (viewPages[rawi] ??= []).push(page);
   nv++;
 }
 surahs.sort((a, b) => a.n - b.n);
+// the juzʾ: every page has one, they run 1 to 30 without a step back or a gap; else none is published
+if (kf) {
+  let bad = juz[juz.length - 1] !== 30;
+  for (let i = 0; i < juz.length; i++) {   // a loop, not .some: a page with no view is a hole .some would skip
+    const j = juz[i];
+    if (!Number.isInteger(j) || (i ? j < juz[i - 1] || j > juz[i - 1] + 1 : j !== 1)) bad = true;
+  }
+  if (bad) fail(`the juzʾ per page from ${kfgqpcHafs} do not run 1 to 30 over the Ḥafṣ views: ${JSON.stringify(juz)}`);
+}
+
+// the twenty ruwāt (src/ruwat.ts: order, pairs and Arabic names from the repo's data; fails unless each is there once)
+let ruwat;
+try { ruwat = buildRuwat(readFileSync(join(repo, "mushaf_core/ruwat.py"), "utf8"), readFileSync(join(repo, "data/readers.yaml"), "utf8")); }
+catch (e) { fail(e.message); }
+const missing = Object.keys(bundles).filter((r) => !ruwat.some((x) => x.id === r));
+if (missing.length) fail(`ruwāt with packs but not in mushaf_core/ruwat.py: ${missing.join(", ")}`);
+
+// the page each āyah starts on, per numbering (src/nav.ts); one file per distinct index, named by its count
+const countNames = parseCountNames(readFileSync(join(repo, "mushaf_core/counts.py"), "utf8"));
+// the twelve ruwāt with no KFGQPC print keep the Kūfī numbering with no ruling yet (data/layout/numbering.yaml `ruling: none`)
+const numberingText = readFileSync(join(repo, "data/layout/numbering.yaml"), "utf8");
+const noRuling = new Set([...numberingText.matchAll(/^  (\w+):\n    count: \w+\n    ruling: none/gm)].map((m) => m[1]));
+const ayat = {}, ayatFiles = new Map(), ayatSizes = {};
+mkdirSync(join(pub, "ayat"), { recursive: true });
+let hafsIx = null;
+for (const r of ruwat.map((x) => x.id).filter((r) => ayahPages[r])) {
+  const counts = [...ayahCount[r]];
+  if (counts.length !== 1) fail(`${r}'s page views name ${counts.length} āyah counts (${counts.join(", ")})`);
+  let ix;
+  try { ix = ayahStarts(ayahPages[r].sort((a, b) => a[0] - b[0])); } catch (e) { fail(`the āyah index of ${r}: ${e.message}`); }
+  const problems = ayahIndexProblems(ix);
+  if (problems.length) fail(`the āyah index of ${r}: ${problems.slice(0, 10).join("; ")}`);
+  if (r === "hafs") hafsIx = ix;
+  const text = JSON.stringify({ schema: 1, count: counts[0], surahs: ix });
+  let name = ayatFiles.get(text);
+  if (!name) {
+    name = [...ayatFiles.values()].includes(counts[0]) ? `${counts[0]}-${r}` : counts[0];
+    ayatFiles.set(text, name);
+    writeFileSync(join(pub, `ayat/${name}.json`), text);
+    ayatSizes[name] = text.length;
+  }
+  ayat[r] = { file: `ayat/${name}.json`, count: counts[0], name: countNames[counts[0]] ?? counts[0], ...(noRuling.has(r) ? { ruling: false } : {}) };
+}
+// Ḥafṣ's index against KFGQPC's own page of every āyah, and the first page of each juzʾ (its first āyah's page)
+let juzStart = null;
+if (kf && hafsIx) {
+  const off = kf.filter((a) => hafsIx[a.sora - 1]?.[a.aya_no - 1] !== a.page);
+  if (off.length) fail(`Ḥafṣ's āyah index differs from KFGQPC's page at ${off.length} āyāt, e.g. ${off.slice(0, 5).map((a) => `${a.sora}:${a.aya_no} (KFGQPC p${a.page}, here p${hafsIx[a.sora - 1]?.[a.aya_no - 1]})`).join(", ")}`);
+  juzStart = [];
+  for (const a of kf) if (juzStart[a.jozz - 1] === undefined) juzStart[a.jozz - 1] = hafsIx[a.sora - 1][a.aya_no - 1];
+  if (juzStart.length !== 30 || juzStart.some((p, i) => !p || (i && p < juzStart[i - 1]))) fail(`the juzʾ starts do not run over 30 juzʾ: ${JSON.stringify(juzStart)}`);
+}
+
 writeFileSync(join(pub, "site.json"), JSON.stringify({
   schema: 2,
   views: { file: "page/madinah15/{rawi}_p{page3}.json", ruwat: viewPages },
   surahs,
+  ...(kf ? { juz } : {}),
+  ruwat,
+  ayat,
+  ...(juzStart ? { juzStart } : {}),
 }));
 console.log(`assets: font and its licence + pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
-  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs → web/public/ ` +
+  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs + ${ruwat.length} ruwāt + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
+  `${Object.entries(ayatSizes).map(([n, b]) => `${n} (${(b / 1024).toFixed(1)} KB)`).join(", ")} → web/public/ ` +
   `in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

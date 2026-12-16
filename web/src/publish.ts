@@ -5,8 +5,8 @@
  * cite. Farsh wujūh and place words are Qurʾānic word texts and stay.
  *
  * Public text only: of the catalogue's free text the site gets the key's label and each wajh's label, nothing else.
- * A key's label is cut from data (`publicLabel`): the head of its table's `what` (data/categories.yaml) and of its
- * case (data/usul), before any gloss, example list or working note; no description, note, condition or rule prose
+ * A key's label is cut from data (`publicLabel`): the head of its table's `what` (data/labels.yaml) and of its
+ * case (data/statements/cases.yaml), before any gloss, example list or working note; no description, note, condition or rule prose
  * is published (`assertPublic` fails the publish if one is left).
  */
 
@@ -31,7 +31,7 @@ export function reduceCites(cs: readonly string[] | null | undefined): string[] 
 
 /**
  * A label cut from a data description: the text before its first gloss, " (", ";" or ":" (and "," when `comma`),
- * after any leading "some_id: " prefix. "madd al-badal (lengths: …; Eisa 2026-11-25)" → "madd al-badal";
+ * after any leading "some_id: " prefix. "madd al-badal (lengths: …; ruled 2026-11-25)" → "madd al-badal";
  * "imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)" → "the final alif from yāʾ or written with yāʾ".
  * Nothing is added: the label is a prefix of the data's own words.
  */
@@ -75,7 +75,15 @@ export interface SlimCatalogue {
   keys: SlimKey[];
   tied: Record<string, string[]>;
   constraints: { enforced: SlimConstraint[] };
+  /** The whole reading's rows (render/validity.py `reading`; docs/history-usul-model.md, "Stage 3"): present in a catalogue
+   *  built from the model. A catalogue without it (pack/v5 as built by the old engine) is judged by `binds` alone. */
+  relations?: SlimRelations;
 }
+/** A position of a row: its key, and the finer keys that stand for it (`also`). */
+export interface RelationPosition { key: string; also?: string[] }
+/** An implication of the relation (data/relations/implications.yaml): the tuples of its positions' wujūh it allows. */
+export interface RelationRow { id: string; over: RelationPosition[]; allowed: string[][]; cite: string[] }
+export interface SlimRelations { scope: "reading"; rows: RelationRow[] }
 /** Where a constraint binds on the built pages: the page keys that supply its categories, as a small page pack
  *  (render/pack.py `bindings`). */
 export interface Binding {
@@ -117,6 +125,12 @@ export function slimCatalogue(c: any): SlimCatalogue {
         ...(x.cond ? { exception: true as const } : {}), binds: x.binds ?? [],
       })),
     },
+    ...(c.relations ? {
+      relations: {
+        scope: c.relations.scope,
+        rows: c.relations.rows.map((r: any) => ({ id: r.id, over: r.over, allowed: r.allowed, cite: reduceCites(r.cite ?? []) })),
+      },
+    } : {}),
   };
 }
 

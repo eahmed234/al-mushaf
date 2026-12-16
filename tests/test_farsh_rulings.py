@@ -1,13 +1,13 @@
-"""Eisa's rulings of 2026-12-05 on the farsh text: 4:34:21 (budur 79; Yaʿqūb's and Khalaf's prints p84) read with rafʿ by
+"""The rulings of 2026-12-05 on the farsh text: 4:34:21 (budur 79; Yaʿqūb's and Khalaf's prints p84) read with rafʿ by
 Yaʿqūb's and Khalaf al-ʿĀshir's ruwāt; the rasm's open slots spelt as the rāwī's own print (build/eisa_questions/13a-13f).
 Fails on b83028b."""
 import unittest
 
 import yaml
 
-from mushaf_data.api import Mushaf
-from mushaf_data.paths import DATA
-from mushaf_data.spine import words
+from mushaf_core.paths import DATA
+from mushaf_core.spine import words
+from mushaf_model.api import Mushaf
 from pipeline import farsh_rasm
 
 DAMMA, FATHA = "ُ", "َ"
@@ -18,12 +18,17 @@ def text(slot: str, rawi: str) -> str:
     return next(g["text"] for g in d[slot]["groups"] if rawi in g["readers"])
 
 
+HA, SMALL_JEEM = "\u0647", "\u06da"   # the word ends with the hāʾ, its vowel and the pause sign (U+06DA) the print writes there
+
+
 class HafizaAllah(unittest.TestCase):
+    def tail(self, rawi: str) -> str:
+        w = next(w for w in Mushaf().read(rawi, "4:34") if w.slot == "4:34:21")
+        return w.text[-3:]
+
     def test_raf_for_yaqub_and_khalaf(self):
-        m = Mushaf()
         for r, vowel in (("ruways", DAMMA), ("rawh", DAMMA), ("ishaq", DAMMA), ("idris", DAMMA), ("ibn_wardan", FATHA)):
-            w = next(w for w in m.read(r, "4:34") if w.slot == "4:34:21")
-            self.assertIn(vowel, w.text[-3:], r)
+            self.assertEqual(self.tail(r), HA + vowel + SMALL_JEEM, r)
 
 
 class RasmSettled(unittest.TestCase):
@@ -34,6 +39,7 @@ class RasmSettled(unittest.TestCase):
         "5:89:10": ("ibn_dhakwan", "عَٰ", "عَاقَدتُّمُ"),
         "10:16:8": ("qunbul", "اْ", "وَلَ"),
         "8:42:29": ("qalun", "ـۧ", "حَيِيَ"),
+        "19:19:6": ("warsh", "اَۧ", "لِيَهَبَ"),  # the alif kept, the small yāʾ on it (2026-12-12)
     }
 
     def test_written_as_the_prints(self):
@@ -47,12 +53,12 @@ class RasmSettled(unittest.TestCase):
             self.assertEqual(farsh_rasm.problems(slot, h[slot], text(slot, r)), [], slot)
             self.assertTrue(farsh_rasm.problems(slot, h[slot], old), slot)
         self.assertIn("7:161:18", farsh_rasm.RASM)
-        for slot in ("9:19:2", "9:19:4"):  # settled too (Eisa, the rasm's marks, 2026-12-05)
+        for slot in ("9:19:2", "9:19:4"):  # settled too (ruled, the rasm's marks, 2026-12-05)
             self.assertNotIn(slot, farsh_rasm.OPEN)
 
 
 def open_problems(table: dict) -> list:
-    """What OPEN is for: a farsh place whose rasm waits on Eisa, so each entry is a real slot (on the spine and a
+    """What OPEN is for: a farsh place whose rasm needs a ruling, so each entry is a real slot (on the spine and a
     place of a built data/farsh_books file), not settled in RASM, with the question put to him."""
     h, out = words(), []
     for slot, q in table.items():

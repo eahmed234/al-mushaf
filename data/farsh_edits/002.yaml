@@ -1,0 +1,91 @@
+# Hand corrections to the farsh of sūrah 2 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:124:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:125:10'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:125:14'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:126:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:127:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:130:5'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:132:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:133:20'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:135:10'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:136:10'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:140:4'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:258:6'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمَ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:258:15'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:258:25'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# mark order only (found by mushaf_model/variants.py, 2026-12-07)
+- at: '2:260:3'
+  note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
+  text:
+    hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ

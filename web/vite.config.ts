@@ -23,6 +23,9 @@ function appBuild(): Plugin {
       const views = Object.keys(site.views?.ruwat ?? {});
       if (views.length) throw new Error(`site.json lists page views without a pack for ${views.join(", ")}: the app does not ship page/`);
       this.emitFile({ type: "asset", fileName: "site.json", source: JSON.stringify(site) });
+      // the āyah indexes of Go to (one per numbering), as site.json names them
+      for (const f of new Set(Object.values(site.ayat ?? {}).map((a: any) => a.file as string)))
+        this.emitFile({ type: "asset", fileName: f, source: need(f) });
     },
     closeBundle() {
       const out = fileURLToPath(new URL("./dist-app/", import.meta.url));

@@ -1,6 +1,6 @@
 """Where a madd's sign goes: for a word of a reading and one of its madd rules, the letter (cluster) the maddah sits on.
 
-A rendering aid on top of the page view (Eisa, 2026-12-04: the page shows the madd length read by the sign, not by bars).
+A rendering aid on top of the page view (ruled 2026-12-04: the page shows the madd length read by the sign, not by bars).
 It reads nothing the engine decides: the rule's category and wajh come from the view; this module only says which
 letter of the reading's text carries the sign. Each kind has one stated rule, on the reading's own text (the view's
 `text`, else `hafs`), split into letters by the engine's `clusters`:
@@ -14,7 +14,7 @@ one letter (آ, أٓ) counts as hamzah and madd letter at once.
   `_vocative`). None where the reading has no hamzah left in the word (dropped: counted apart).
 - **munfaṣil**, at the word's end: the last letter if it is a madd letter; else, if the last letter is an alif with no
   mark but one saying it is not read (U+0652 or U+06DF: the alif after the plural's wāw), the letter before it. Inside a word:
-  the letter the engine's `usul._inner_munfasil` names (the vocative yāʾ, the hāʾ of tanbīh) once a maddah is put
+  the letter `_inner_munfasil` names (the vocative yāʾ, the hāʾ of tanbīh) once a maddah is put
   on it to ask (`_vocative`: a qaṣr reading has none). A word with two munfaṣil
   rules has the end one first (the detector's order); a word's end counts only before a word opening with a hamzah.
 - **ṣilat al-mīm before a hamzah** (`silah_mim_hamza`): the small wāw or yāʾ after the plural mīm, the word's last letter
@@ -29,7 +29,7 @@ one letter (آ, أٓ) counts as hamzah and madd letter at once.
 `place` returns the [start, end) code-point range of that letter in the text, or None with the reason.
 
 Lengths (`ALIFS`): the reading names the decision of 2026-11-25 gives a number for, docs/decisions.md «Madd lengths are
-three»: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; and «Ishbāʿ is ṭūl» (Eisa, 2026-12-04): `ishba` 3. No other name is mapped
+three»: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs; and «Ishbāʿ is ṭūl» (ruled 2026-12-04): `ishba` 3. No other name is mapped
 (the ṣilah's own `silah`): those places are left as the text has them. Form: 1 alif none, 2 form A (the maddah), 3 form B.
 
   python3 -m render.madd_place [--out build/madd]    the check over every pack (twenty ruwāt) and the side files
@@ -42,15 +42,14 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from mushaf_data.text import clusters
-from mushaf_data.usul import (DAGGER, DAMMA, FATHA, HAMZA_ABOVE, IMALA, KASRA, MADDAH, SMALL_WAW, SMALL_YEH, SUKUN, TASHIL, VOWELS,
-                              _core, _inner_munfasil)
+from mushaf_core.text import (DAGGER, DAMMA, FATHA, HAMZA_ABOVE, IMALA, KASRA, MADDAH, SMALL_WAW, SMALL_YEH, SUKUN, TASHIL, VOWELS,
+                              clusters, core as _core)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 # docs/decisions.md, «Madd lengths are three» (2026-11-25): qaṣr 1, tawassuṭ 2, ṭūl 3 alifs
 ALIFS = {"qasr": 1, "tawassut": 2, "tul": 3,
-         # «Ishbāʿ is ṭūl» (Eisa, 2026-12-04; docs/decisions.md under «Madd lengths are three»): one length, 3 alifs
+         # «Ishbāʿ is ṭūl» (ruled 2026-12-04; docs/decisions.md under «Madd lengths are three»): one length, 3 alifs
          "ishba": 3}
 FORM = {1: None, 2: "A", 3: "B"}
 # the madd keys whose length the sign shows (their wujuh are lengths)
@@ -69,8 +68,22 @@ def _hamzah(c: str) -> bool:
     return c[0] in HAMZAH or (c[0] == "\u0640" and HAMZA_ABOVE in c) or TASHIL in c
 
 
+def _inner_munfasil(cls: list[str]) -> int | None:
+    """The index of a yāʾ of the vocative or a hāʾ of tanbīh at a word's start (after a wāw or fāʾ), its dagger alif with a
+    maddah, before a hamzah (يَٰٓأَيُّهَا، يَٰٓـَٔادَمُ، هَٰٓؤُلَآءِ، هَٰٓأَنتُمۡ), else None."""
+    k = 1 if len(cls) > 2 and cls[0][0] in "\u0648\u0641\u0623" and len(cls[0]) == 2 else 0  # (wa-, fa-, the interrogative a-: أَهَٰٓؤُلَآءِ)
+    if len(cls) < k + 2:
+        return None
+    c, n = cls[k], cls[k + 1]
+    if c[0] in "\u064a\u0647" and FATHA in c and DAGGER in c and MADDAH in c and \
+            (n[0] in "\u0621\u0623\u0625\u0624\u0626" or (n[0] == "\u0640" and HAMZA_ABOVE in n) or (n[0] == "\u0627" and TASHIL in n)):
+        # (the hamzah eased in a farsh text: هَٰٓا۬نتُمۡ, Qālūn and Abū ʿAmr; wafi 94 / 236: a madd before a changed hamzah)
+        return k
+    return None
+
+
 def _vocative(cls: list[str], k: int) -> bool:
-    """Letter k is the vocative yāʾ's or tanbīh's alif (munfaṣil, not muttaṣil): the engine's `_inner_munfasil` names it
+    """Letter k is the vocative yāʾ's or tanbīh's alif (munfaṣil, not muttaṣil): `_inner_munfasil` names it
     once the letter carries a maddah (it may have none in a qaṣr reading)."""
     probe = cls[:k] + [cls[k] + MADDAH if MADDAH not in cls[k] else cls[k]] + cls[k + 1:]
     return _inner_munfasil(probe) == k

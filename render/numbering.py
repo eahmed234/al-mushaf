@@ -1,6 +1,6 @@
 """Each rāwī's āyah ends and numbers on the page: the count of ʿadd al-āy his muṣḥaf numbers by (data/layout/numbering.yaml).
 
-The owner's rule (Eisa, 2026-12-03): a rāwī's āyah numbering follows the count KFGQPC's own print of his riwāyah uses.
+The owner's rule (ruled 2026-12-03): a rāwī's āyah numbering follows the count KFGQPC's own print of his riwāyah uses.
 KFGQPC prints eight (sources/kfgqpc/mirror/); for them the count is not taken on trust but derived here from the print's
 verse ends, and every place where the print departs from the count's default is an explicit override in the data file,
 so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt keep the Kūfī (Ḥafṣ's) numbering, marked
@@ -9,7 +9,7 @@ so the numbers equal KFGQPC's verse numbers exactly. The other twelve ruwāt kee
     python3 -m render.numbering check     # derive from KFGQPC, compare with the data file, write build/numbering_check.md
     python3 -m render.numbering derive    # the same, and print the overrides the data file should hold
 
-Verse ends come only from data/counts.yaml (`mushaf_data.counts.ends`) and KFGQPC's files; this module decides nothing.
+Verse ends come only from data/counts.yaml (`mushaf_core.counts.ends`) and KFGQPC's files; this module decides nothing.
 
     ends(rawi)      the slots after which his numbering ends a verse
     numbers(rawi)   slot → his verse number for each of those ends
@@ -17,7 +17,7 @@ Verse ends come only from data/counts.yaml (`mushaf_data.counts.ends`) and KFGQP
     count(rawi)     the count name ("kufi", "madani2", ...)
 
 This is only the numbering printed on the page. The count by which a rāwī reads the ruʾūs al-āy (imālah) is the
-engine's (`mushaf_data.api.RAS_COUNT`) and is not touched.
+model's own and is not touched.
 
 Alignment (KFGQPC's words to the spine's, per sūrah): both sides reduced to a consonantal skeleton (letters only, alif,
 wāw, yāʾ and hamzah seats dropped, so a farsh word of the riwāyah still pairs with Ḥafṣ's); difflib's opcodes; a print
@@ -35,10 +35,10 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-from mushaf_data import counts as C
-from mushaf_data.paths import BUILD, DATA, SOURCES
-from mushaf_data.ruwat import RUWAT
-from mushaf_data.spine import wid, words
+from mushaf_core import counts as C
+from mushaf_core.paths import BUILD, DATA, SOURCES
+from mushaf_core.ruwat import RUWAT
+from mushaf_core.spine import wid, words
 
 PATH = DATA / "layout" / "numbering.yaml"
 NUM = re.compile("[٠-٩۰-۹]+|[ۖ-۞]")
@@ -118,6 +118,7 @@ def surah_totals(rawi: str) -> dict[int, int]:
 
 # --- KFGQPC's prints --------------------------------------------------------------------------------
 
+@lru_cache(maxsize=None)  # a pure function of the word, asked of the spine's 77,430 words once per print
 def skel(w: str) -> str:
     """Consonantal skeleton: letters only, hamzah seats folded, alif / wāw / yāʾ / hamzah dropped (checks.counts.skel)."""
     return _DROP.sub("", w.translate(_FOLD)).replace("ا", "").replace("ء", "").replace("ي", "").replace("و", "")
@@ -213,10 +214,16 @@ def derive(rawi: str) -> dict:
     k = kfgqpc_ends(rawi)
     got = set(k["ends"])
     surahs = sorted(kfgqpc_verses(rawi))
-    score = {}
+    def by_surah(ends) -> dict:
+        out = {}
+        for w in ends:
+            out.setdefault(wid(w)[0], set()).add(w)
+        return out
+    score, got_at = {}, by_surah(got)
     for c in C.COUNTS:
         want = C.ends(c)
-        exact = sum(1 for s in surahs if {w for w in want if wid(w)[0] == s} == {w for w in got if wid(w)[0] == s})
+        want_at = by_surah(want)
+        exact = sum(1 for s in surahs if want_at.get(s, set()) == got_at.get(s, set()))
         score[c] = {"surahs_exact": exact, "diff": len(got ^ want)}
     best = min(C.COUNTS, key=lambda c: (score[c]["diff"], -score[c]["surahs_exact"]))
     want = C.ends(best)

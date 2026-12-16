@@ -1,0 +1,59 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+# The idghām ṣaghīr across two words by letters (mushaf_model/idgham.py, find_saghir): the sākin letter ending one word
+# before the first letter of the next. `classes`: each class's last letter (`last`), the words it ends (`words`: the
+# word's letters, a prefix و or ف aside; absent: any word), `after` (the vowel on the letter before it: the feminine
+# tāʾ of a past verb follows a fatḥah) and `keys` (the key each letter it meets asks: the values are the statements').
+# `named`: the pairs of near letters the chapter names at places (both words carry the tag saghir_listed), all asking
+# `key`. A pair no row names is not merged here: the agreed idghām (wafi 134) is in Ḥafṣ's text already.
+classes:
+- id: idh
+  last: ذ
+  words: [اذ]
+  cite: [wafi 129, idah 126]
+  keys:
+    idgham_idh_ta: [ت]
+    idgham_idh_dal: [د]
+    idgham_idh_jim: [ج]
+    idgham_idh_zay_sad_sin: [ز, ص, س]
+- id: qad
+  last: د
+  words: [قد, لقد]
+  cite: [wafi 130, idah 126]
+  keys:
+    idgham_qad_dad_za: [ض, ظ]
+    idgham_qad_dhal_zay: [ذ, ز]
+    idgham_qad_sin_jim_sad_shin: [س, ج, ص, ش]
+- id: taa
+  last: ت
+  after: fatha
+  cite: [wafi 131-132, idah 127]
+  keys:
+    idgham_taa_tha: [ث]
+    idgham_taa_sad: [ص]
+    idgham_taa_za: [ظ]
+    idgham_taa_jim_zay_sin: [ج, ز, س]
+- id: hal_bal
+  last: ل
+  words: [هل, بل]
+  cite: [wafi 133, idah 128]
+  keys:
+    idgham_hal_bal_tha_sin: [ث, س]
+    idgham_hal_bal_ta: [ت]
+    idgham_hal_bal_nun_dad: [ن, ض]
+    idgham_hal_bal_za_zay_tah: [ظ, ز, ط]
+- id: ra
+  last: ر
+  cite: [wafi 136, idah 130]
+  keys:
+    idgham_ra_lam: [ل]
+named:
+  key: idgham_saghir
+  cite: [wafi 135-137, idah 129-130, budur 326]
+  pairs:
+  - [ب, ف]
+  - [ل, ذ]
+  - [ف, ب]
+  - [د, ث]
+  - [ث, ذ]
+  - [ب, م]
+  - [ه, ه]

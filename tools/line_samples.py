@@ -1,4 +1,4 @@
-"""DigitalKhatt's line breaks against KFGQPC's on the 78 pages where they differ, beside Eisa's ʿĀṣim print.
+"""DigitalKhatt's line breaks against KFGQPC's on the 78 pages where they differ, beside the ʿĀṣim print.
 
     .venv/bin/python -I tools/line_samples.py views          # KFGQPC-line views of the 78 pages
     .venv/bin/python -I tools/line_samples.py all            # views, renders, print reading, table, sheets
@@ -55,14 +55,14 @@ def kind_of(page: int) -> str:
 # --- KFGQPC's lines -------------------------------------------------------------------------------
 
 def _hafs_data():
-    from mushaf_data.paths import SOURCES
+    from mushaf_core.paths import SOURCES
     return json.loads((SOURCES / "kfgqpc/mirror/hafs/hafsData_v18.json").read_text(encoding="utf-8"))
 
 
 def kfgqpc_lines(page: int, data=None) -> dict:
     """{'text': {line: [word ids]}, 'header': [line, ...], 'basmalah': [line, ...]} on KFGQPC's page."""
     from render.layout import pdf_rows, _letters
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     data = data or _hafs_data()
     ayahs = [x for x in data if int(x["page"]) == page]
     text = words()
@@ -502,7 +502,7 @@ def summary(pages, info, res, samples):
     (OUT / "summary.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
     from collections import Counter
     c = Counter(r["print_agrees_with"].split(" (")[0].split(":")[0] for r in rows)
-    md = ["# DigitalKhatt's lines against KFGQPC's: the 78 pages, and Eisa's ʿĀṣim print", "",
+    md = ["# DigitalKhatt's lines against KFGQPC's: the 78 pages, and the ʿĀṣim print", "",
           "Made by `tools/line_samples.py all` (the line ends read by eye are in `by_eye.json`).", "",
           "Print agrees with (pages): " + ", ".join(f"{k} {v}" for k, v in c.most_common()), "",
           "Line ends (lines arranged otherwise): D = the print ends the line with DigitalKhatt's last word, K = KFGQPC's,"

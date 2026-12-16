@@ -17,13 +17,46 @@ python3 tools/test.py test_api test_farsh # only these modules
 python3 tools/test.py -k engine_gaps      # only modules whose name contains it (repeatable)
 python3 tools/test.py --changed           # only the modules the changed files reach (between edits)
 python3 tools/test.py --changed --dry     # what --changed would run, and why; runs nothing
+python3 tools/test.py --before-push       # what tools/ship.py runs: GitHub runs the rest on the push (section 4)
 python3 tools/test.py --isolated          # each module in a fresh interpreter instead of forked from the runner
+python3 tools/test.py --strict            # CI: also fail on any skipped test that tests/ci_skips.txt does not list
 python3 -m unittest                       # the same tests in one process (slower)
-python3 -m unittest tests.test_data tests.test_engine   # one or two modules alone
+python3 -m unittest tests.test_data tests.test_api   # one or two modules alone
 ```
 
 `tools/test.py` reads the Ḥafṣ spine once and forks each module's process from there. It prints one line per module
-(tests, seconds, OK/FAILED), the output of any failed module, and a total; exit status 1 if anything failed.
+(tests that ran, then `(S skipped, X expected failures)` when either is not zero, wall seconds, CPU seconds, OK/FAILED),
+the output of any failed module, and a total: `total: N tests ran, S skipped, X expected failures in …`. After the total
+come the skipped tests grouped by reason (the reason, its count, then the tests by class) and the expected failures by
+name. Exit status 1 if anything failed, and also when:
+
+- a module ran nothing: it selects no test, or every test skipped (`NOTHING RAN`);
+- an `@expectedFailure` test passes (`UNEXPECTED SUCCESS`: take the decorator off, the bug is fixed);
+- a `-k` or a module name matches no module (`--changed` that selects none exits 0 with "0 modules");
+- with `--strict`, a test skipped that `tests/ci_skips.txt` does not list (`UNLISTED SKIP`).
+
+So "N tests, all OK" cannot hide a test that did not run: a skip is counted and named, and a module that ran nothing fails.
+
+A slow module does not hold the pool. Every run writes the seconds each test took to `build/test_times.json`
+(gitignored); a module that took 25 s or more last time is split, by test, into jobs that run in parallel in forked
+children, longest first (a class with a `setUpClass` stays whole; a module with `setUpModule` or `load_tests` is not
+split; a subTest loop inside one test cannot be). The line then ends "in N shards", and the run fails if the shards'
+tests do not add up to the module's. Until there are times, the modules in `HEAVY` (in `tools/test.py`) and every `test_model_*` are split.
+The `test_model_*` modules also share what they would each build for themselves (every base word, the sign set, the
+farsh variants, each rāwī's data files, and whatever a module's own `warm()` function looks up, such as the statements): the runner builds it once, while the first modules run, and forks them from
+it. A case list (`CASES`) is one test per case, not a subTest loop (`one_test_per_case` in
+`tests/test_model_rules.py`), so its cases spread over the shards. A new slow module needs nothing added; it is split
+from its second run.
+
+The runner also reads KFGQPC's eight prints once (`checks.spine.kwords`, `render.numbering.kfgqpc_verses`) before it forks, and
+computes once the KFGQPC checks (`checks.api.check` of a rāwī and a sūrah) that several modules read. `tests/shared.py`'s
+`kfgqpc_check` records, per test, which checks it asked for (`build/test_checks.json`, gitignored: which checks and how long each
+took, never a result). The next run computes each of them in a few forked children, one after the other (the later ones run on
+what the first warmed), and forks the modules that read them once they are in, so the results are inherited by fork and live in
+memory only. The output line `(checks read by several)` gives how many and their CPU seconds. A first run has no record and the
+modules compute their own; `python3 -m unittest` and `--isolated` always do. A test run under a `mock.patch` (every planted twin)
+recomputes, and a `Mushaf` that is not the default one (a subclass, other state) is never served a result computed for another
+(`tests/test_runner_checks.py` plants each of these). `python3 -m unittest` does none of this and runs the same tests.
 
 `--changed` maps each file `git status` shows (changed or untracked, against `HEAD`) to the test modules that import
 it, through local imports too. A test module maps to itself. Docs, `build/`, the README and `STATUS.md` map to none.
@@ -37,15 +70,31 @@ Anything under `data/`, `sources/` or `tools/`, a test helper, or a Python file 
 | `needs.sources` | `sources/spine/hafs.jsonl` and `sources/kfgqpc/` | `python3 -I tools/fetch_sources.py`, `python3 tools/build_spine.py` | most engine, KFGQPC, farsh and render tests skip |
 | `needs.books` | `books/budur.txt` | `python3 -I tools/fetch_books.py` | tests that read book pages skip (coverage, placement, al-Budūr lookups …) |
 | `needs.futuh` | the spine and al-Futūḥ's rows `../mushaf/out/vol1.jsonl` … `vol6.jsonl` | the sibling repo `../mushaf`, `./rebuild.sh` there | al-Futūḥ tests skip (`test_futuh*`, footnote pilot, waqf) |
+| `needs.rows` | `pipeline/out/farsh/wafi` | the private extractions repo at `pipeline/out` | the farsh rebuild and edit tests skip |
 
-`tests/test_page.py`'s glyph tests also skip without the render extras (uharfbuzz, pymupdf; §5). A run with skips is not a
-full run: say so when you report it.
+A few tests carry their own guard for one input: `pipeline/work/farsh_text` with `pipeline/out`, the ruku scan and its
+page readings (`pipeline/out/ruku13`), `build/pack`, the render extras (uharfbuzz, pymupdf; §5), the DigitalKhatt and
+KFGQPC sources for `test_lines`.
+
+On a machine with every input, a full run reports 0 skipped. A run with skips is not a full run: say so when you report it.
+
+**On GitHub's runner** (`.github/workflows/ci.yml`: `python tools/test.py -j 4 --strict`) `sources/` is fetched and the
+spine built, and nothing private is there, so the tests that need `books/`, `../mushaf`, `pipeline/out`, `pipeline/work`
+or `build/` skip. `tests/ci_skips.txt` lists exactly those tests, one `module.Class.test` per line, grouped under a
+comment naming the missing input. With `--strict`:
+
+- a skipped test that is not listed fails the run (a new skip must be a decision: add the line, with its input);
+- a listed test that did not skip is only a note (right on a machine with the inputs);
+- a module in which no test ran fails unless every one of its skips is listed.
+
+`tests/test_runner.py` plants each of these in throwaway modules and asserts the runner catches it, and checks that
+every id in `tests/ci_skips.txt` names a test that exists.
 
 ### The planted-error twin
 
 Every check has a twin test that plants an error and asserts the check catches it: a missing rāwī, a missing cite, an
-unknown wajh, a missing constraint, a rule planted out, a changed word, a shuffled list (`test_planted_*` in
-`tests/test_data.py`, `tests/test_engine.py`; `tests/test_engine_gaps_*.py` run the KFGQPC check with each rule in
+unknown wajh, a missing relation, a rule planted out, a changed word, a shuffled list (`test_planted_*` in
+`tests/test_data.py`; `tests/test_validate.py` plants each fault the validator names; `tests/test_engine_gaps_*.py` run the KFGQPC check with each rule in
 place and planted out). A check that has never failed on bad input may be passing for the wrong reason. When you add a
 check, add its twin. `tests/shared.py` caches results only while no `mock.patch` is active, so a planted run always
 recomputes.
@@ -53,16 +102,20 @@ recomputes.
 ### The web tests
 
 ```bash
-cd web && npm test          # node --test test/ (the client: layout, justification, packs, labels, rukūʿ …)
+cd web && npm test          # the client: layout, justification, packs, labels, rukūʿ …; a page unchanged since it passed is not checked again (WEB_NO_CACHE=1: all)
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). The Node version needed to run `.ts` tests directly is not verified here.
+The web tests read the page views and packs under `build/`: build them first (§5). CI does not run them (it has no `build/`): its web job only typechecks, on Node 24 (`.github/workflows/ci.yml`). Run `npm test` here before a `web/` change is committed.
 
 ## 2. The checks
 
-Status: **gate** (run by `pipeline.batch` or required before a commit of that kind), **occasional** (run when its
-subject changes), **frozen** (no new work; kept runnable), **legacy** (from the spike; kept for tests or history).
+**The engine they read:** the uṣūl model (`mushaf_model.api.Mushaf`). `checks.api`, `checks.usul_debt`, `tools/check.py`,
+`tools/editor.py`, `tools/golden.py` and `pipeline.farsh_text_sheet` call it directly.
+The model reads the books' farsh and the sughrā only. See [usul-model.md §8](usul-model.md#8-how-it-is-proved).
+
+Status: **required** (run before finishing a change of that kind), **occasional** (run when its subject changes),
+**library** (imported by other checks), **legacy** (from the spike; kept for tests or history).
 "Inputs" beyond `data/` and the code: `S` = `sources/` (spine, KFGQPC), `B` = `books/`, `M` = `../mushaf` (al-Futūḥ's
 rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
@@ -70,47 +123,98 @@ rows), `O` = `pipeline/out/` (rows), `E2` = the render extras (section 5).
 
 | Command | Compares | Inputs | Status |
 | --- | --- | --- | --- |
-| `python3 -m checks.api [--surah N …] [--rawi R …] [--farsh books\|budur] [--show N] [--jobs N] [--no-cache]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | gate |
-| `python3 -m checks.api --quick` | the same for warsh, sūrah 3 (seconds) | S | between edits |
-| `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference: uṣūl-only (the engine's or a table's debt) or farsh-like; groups by cause; default all 114 | S | gate (the freeze, on the batch's sūrahs) |
-| `python3 -m checks.usul_listed [--table T …] [--out build/usul_listed]` | every listed entry of `data/usul` with places, read through the API: applied, other, not read, misanchored …; exit 1 when an entry is not applied | S | gate after any change to `data/usul` or the engine |
-| `python3 -m checks.farsh --books --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). Without `--books`: `data/farsh` (al-Budūr); `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | gate (inside `pipeline.gate`) |
-| `python3 -m checks.budur_lookup --surah N … [--places S:A:W …] [--hits] [--packet] [--sort] [--label L]` | finds al-Budūr's sentences for places the books and al-Futūḥ do not settle; `--packet` writes the reader's packet, `--sort` sorts the verdicts. No model call | B, M, O | gate (`batch --after`) |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N] [--no-cache]` | the API's reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if any single switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight ruwāt | S | required |
+| `python3 -m checks.api --quick` | the same for warsh, sūrah 3 | S | between edits |
+| `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference: uṣūl-only (the engine's or a statement's debt) or farsh-like; groups by cause; default all 114 | S | required (statements and engine) |
+| `python3 -m checks.farsh --surah N [--report] [--show N]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse. One sūrah per run (default 2). `--source futuh` against al-Futūḥ's rows | S (M for `futuh`) | occasional (farsh data) |
+| `python3 -m checks.budur_lookup --surah N … [--places S:A:W …] [--hits] [--packet] [--sort] [--label L]` | finds al-Budūr's sentences for places the books and al-Futūḥ do not settle; `--packet` writes the reader's packet, `--sort` sorts the verdicts. No model call | B, M, O | occasional (farsh data) |
 | `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's eight prints; `build/counts.md` | S | occasional (counts or spine change) |
 | `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | occasional (spine change) |
-| `python3 -m checks.mudgham [--show N]` | al-Sūsī's idghām kabīr places in the engine against al-Budūr's per-rubʿ lists, whole Qurʾān; a list item with no pair that can merge (wafi 53) is reported apart (`no_pair`), not as a miss; `build/mudgham_check.md` | S, B | occasional (idghām change) |
-| `python3 -m checks.kfgqpc [--show N]` | the spike's generator against KFGQPC on 1:1-2:20; also the alignment and normalising helpers `checks.api` uses | S (M for the CLI: not verified) | legacy CLI; live library |
-| `python3 -m checks.waqf [--show N] [--rawi R]` | `mushaf_data.waqf` against every waqf form al-Futūḥ prints for Ḥamzah's ruwāt and Hishām (docstring names it `checks.waqf_check`: stale) | S, M | occasional (waqf change) |
-| `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | gate (`batch --after`; its claims feed the gate and `farsh_text fill`) |
-| `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot and the gate) |
+| `checks/kfgqpc.py` | KFGQPC's texts, the key a word is compared by and the normalising helpers `checks.api` uses | S | live library |
+| `checks/budur_lists.py` | al-Budūr's per-rubʿ "المدغم" lists tied to the spine's rubʿs (the library of `checks.budur_lookup`) | S, B | live library |
+| `python3 -m checks.futuh.footnote_pilot --surah N … [--out FILE]` | al-Futūḥ's footnotes and stating row labels against `data/farsh_text`, per (place, rāwī); no rows filled; `build/footnote_pilot_*.md` | S, M | occasional (farsh data; its claims feed `farsh_text fill` and `usul_debt`) |
+| `python3 -m checks.futuh.footnotes --surah N … [--show N] [--problems N]` | parses al-Futūḥ's footnotes and row labels into per-place statements; reports what it cannot parse | M | live (library of the pilot) |
 | `python3 -m checks.futuh.farsh_text [--surah N …] [--rawi R] [--show N]` | the written option text against the forms al-Futūḥ's rows print for each rāwī (uṣūl folded); the only check for the twelve ruwāt KFGQPC lacks; `strict_same` is used by `usul_debt` | S, M | occasional |
-| `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting on Eisa); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
-| `python3 -m checks.futuh.readings --upto A [--test A-B] [--book] [--vs-rows] [--show]` | every row/rāwī pair of al-Futūḥ's 1:1-2:20 reproduced by the engine (`--book`: from `data/profiles.yaml`) | S, M | occasional (the row test) |
-| `python3 -m checks.futuh.fill_check --surah N … [--futuh] [--out FILE]` | the filler against the books' farsh text (1-6), or al-Futūḥ alone (7-); `build/fill_check.json` | S, M | frozen (with `fill`) |
-| `python3 -m checks.futuh.fill --surah N [--show N]` | fills al-Futūḥ's jamʿ rows with the ruwāt the engine places in them | S, M | frozen (library still imported by the pilot and `fill_check`) |
-| `python3 -m checks.futuh.farsh_futuh --surah N … [--write]` | farsh from al-Futūḥ alone; `--write` made `data/farsh_futuh/` (deleted) | S, M | frozen: never `--write` on new sūrahs |
+| `python3 -m checks.farsh_written` | `data/farsh_text` as built: every letter a reading names («بإسكان العين») carries its mark; every group keeps Ḥafṣ's skeleton outside `farsh_rasm.RASM` (the muṣḥafs' real differences) and `OPEN` (waiting for a ruling); exit 1 on any | S | occasional (`tests/test_farsh_written.py` runs it) |
 | `python3 -m checks.futuh.rows [--show]` | loads al-Futūḥ's rows for the spike passage, rebuilds elided rows; `build/rows.jsonl` | M | live library; CLI legacy |
-| `python3 -m checks.futuh.learn [--upto A] [--show]` | profiles learned from rows (the spike's first approach). Docstring says `checks.profile`: stale | M | legacy (library of `readings`) |
-| `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy (library of `readings`) |
-| `checks/sheets/review_profiles.py` | the profile review sheet; its template and page images are reused by the `pipeline/` sheets | M, E2 | live library; CLIs legacy |
+| `python3 -m checks.futuh.farsh [--show]` | farsh places found from the rows' letters (spike day 2). Docstring says `checks.farsh`, which is a different module: stale | M | legacy |
+| `checks/sheets/review_profiles.py` | library only (no command): the Arabic names, page images and sheet template that `pipeline/farsh_text_sheet.py` uses | M, E2 | live library |
 | `checks/sheets/render.py` | a small HarfBuzz preview renderer | E2 | live library (`render/page.py`, `tests/test_page.py`) |
 
 ### Checks outside `checks/`
 
 | Command | Compares | Inputs | Status |
 | --- | --- | --- | --- |
-| `python3 -m pipeline.coverage [--book wafi idah] [--pages A-B] [--rows farsh\|rules] [--out FILE]` | every matn verse and reading statement of the books' chapters with no kept row; reads `data/coverage_explained.yaml` | B, O | gate |
-| `python3 -m pipeline.gate --surah N …` | the pre-writer gate (extraction.md §2) | S, B, M, O | gate |
-| `python3 -m pipeline.usul_freeze`, `pipeline.usul_guard frozen\|usul\|farsh` | frozen files; words of the frozen sūrahs; `data/usul` entries; farsh against uṣūl (extraction.md §3) | S | gate |
-| `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | gate |
-| `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups, the letter a reading names carries its mark (`pipeline/farsh_marks.py`), the rasm kept (`pipeline/farsh_rasm.py`) | O | gate |
-| `python3 -m pipeline.farsh_books validate DIR` | rows: quote on the page, known ruwāt, fields | B, O | gate |
-| `python3 -m pipeline.farsh_books stale [N]` | each built `data/farsh_books` file is what `combine` makes from today's rows, fixes and `data/farsh_edits` (a hand edit or an unrebuilt change is caught); exit 1 on any; about 5 minutes for 1-17 | S, O | gate (`batch`'s first half, the other built sūrahs) |
+| `python3 -m mushaf_model.validate` | `data/statements` and `data/relations`: unknown key, rule or rāwī, a value a key cannot take, a slot off the spine, a lemma or tag naming nothing, a statement with no cite, two statements of equal rank on one site, a value a statement of the same rank shadows; relations: an unknown rāwī, key or tag, an `allowed` row of the wrong length or value (`tests/test_validate.py` plants each) | S | required (statements and relations; also a stage of `tools/check.py`) |
+| `python3 -m pipeline.usul_problems` | `data/usul_problems.yaml` well formed; lists entries | — | required (after an edit of the file) |
+| `python3 -m pipeline.farsh_text validate` | every written case: letters, features from the closed set, no duplicate groups, the letter a reading names carries its mark (`pipeline/farsh_marks.py`), the rasm kept (`pipeline/farsh_rasm.py`) | O | required (farsh text) |
+| `python3 -m pipeline.farsh_books validate DIR` | rows: quote on the page, known ruwāt, fields | B, O | required (farsh rows) |
+| `python3 -m pipeline.farsh_books stale [N]` | each built `data/farsh_books` file is what `combine` makes from today's rows, fixes and `data/farsh_edits` (a hand edit or an unrebuilt change is caught); exit 1 on any; about 5 minutes for 1-17 | S, O | required (farsh data) |
 | `python3 -m pipeline.farsh_edits check` | `data/farsh_edits` well formed: names, slots on the spine and in the sūrah, one kind per edit, cites, every rāwī with a reading, khulf; a text edit at a place that exists | S | `tools/check.py` |
-| `python3 -m mushaf_data.occurrences` | al-Budūr's imālah lists against the detectors | S, B | occasional |
-| `python3 -m mushaf_data.profiles` | the profile table, expanded and validated | — | occasional |
 | `python3 -m render.ruku check` | the committed rukūʿ data against the print's own counts and numbering | S | occasional |
-| `python3 tools/golden.py take` / `compare` | engine output and check output, byte for byte, before and after a refactor | S, M | gate for refactors meant to change nothing |
+| `python3 tools/recorded.py check [--quick] [--surah …] [--rawi …] [--jobs N]` / `take [--accept]` | the model's own output against `tests/recorded/model.json` (§ "The model's recorded output") | S | required for any change to a rule, a statement or the data they read |
+| `python3 tools/golden.py take` / `compare` | engine output and check output, byte for byte, before and after a refactor | S, M | required for refactors meant to change nothing |
+
+### The model's recorded output (`tools/recorded.py`)
+
+What it proves: the model's reading of every sūrah for every rāwī is what it was when the record was taken. For each (rāwī, sūrah) the capture is `tools/golden.py`'s (`golden.capture`: every word read
+with marks, the reading at the sūrah's end, `choices()`, and every non-default reading `checks.candidates.candidates`
+asks for: single switches, pairs, taḥrīr fallbacks, each read whole) and, for the stops, each āyah read as its own passage
+stopping on its last word (default choice, with marks; and once per label of the `waqf` choice where `choices()` offers
+one). `tests/recorded/model.json` holds three hashes per row (2,280 rows, format 2, about 175 KB): `default` (the default reading,
+its end, `choices()`), `options` (every other reading) and `stops` (the āyah-by-āyah stops, every rāwī: madd ʿāriḍ, hāʾ
+al-taʾnīth, tanwīn and the stop forms of the hamzah), so a failure says which moved. The file holds hashes only, no text.
+
+```bash
+python3 tools/recorded.py check                          # the rows the edits since the last run reach (below), against the record
+python3 tools/recorded.py check --all                    # every row read, and proof that nothing moved unreached (§ "What an edit reaches")
+python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 24 rows, about 65 s of CPU (11 s on 6 cores)
+python3 tools/recorded.py check --rawi warsh --surah 2   # one rāwī or sūrah (--rawi, --surah take lists and ranges)
+python3 tools/recorded.py take --accept                  # re-record after an intended change (reads nothing `check` has just read)
+```
+
+`tests/test_recorded.py` runs the quick subset inside `tools/test.py`, with broken rules and statements it must fail on.
+`QUICK` is chosen so that every key of `data/statements/keys.yaml` is a rule of some row of it (the test asserts this
+with `uncovered`); the keys no row of the record holds as a rule at all are named in `UNRECORDED`, with the reason:
+`taghliz_lam` and `tarqiq_ra` (no rule yet), `hamzatayn_waqf` (no capture, stops included, holds it as a rule) and keys with no values or no table. A change to what reads those is not
+caught by the record. The stop-form keys `hamz_waqf_final`, `hamz_waqf_mid`, `hamz_waqf_zaid` have no `Rule` (the waqf
+stratum writes the word's `waqf` label): a row holds one where an āyah's stop forms change a hamzah of that class
+(`stop_keys`: final, made medial by a zāʾid letter, medial).
+
+After an intended change: `check` prints every row that differs and, where the full capture of the recorded state is on
+disk (`build/recorded/<rāwī>/<sūrah>.json.gz`, written by `take`, gitignored), the words: rāwī, sūrah, slot, field,
+before → after. Read them (a shown image for anything judged by eye), then `take --accept` for the rows touched (all if
+unsure). `take` without `--accept` prints the rows whose hash changed and writes nothing. Commit the new
+`tests/recorded/model.json` with the change that moved it; a diff of that file lists the (rāwī, sūrah) rows.
+
+### What an edit reaches (`mushaf_core/reach.py`)
+
+A full read of the record or a full build of the packs takes minutes of every core, and most edits move a handful of
+places. So `tools/recorded.py` and `render/pack.py` note, for each unit (a (rāwī, sūrah) row; a (rāwī, page) pack), the lines
+of the engine it ran and the files it opened, and keep that beside a copy of those files (`build/recorded/state.json.gz`,
+`build/pack/state.json.gz`; gitignored). The next run compares the files with today's and reads again only the units
+an edit reaches:
+
+| The edit | Reaches |
+| --- | --- |
+| a statement inside a function of a narrowed file (`reach.TRACKED`: the strata, records, choices, the page) | the units that ran that place |
+| a constant of one | the units that ran a function naming it |
+| an entry of `data/farsh_text`, `data/farsh_books`, `data/statements`; a place of `tags.yaml` or `lemmas.yaml` | the units holding its slots, for the ruwāt it names |
+| a value added in `keys.yaml` | nothing, until a statement says it |
+| a row of `data/relations` | the ruwāt it names (Ḥafṣ, or no name: everyone) |
+| `base.py`, `base_tags.py`, `patterns.py`, `variants.py`, `lexicon.yaml` | the slots whose base word or variants differ between the old files and the new (both tables are made, about 15 s) |
+| comments, docstrings, layout | nothing |
+| anything else: `statements.py`, the segments and the writer, the spine, a cached function … | everything (a full read: about 8 minutes for the record, 9 for the packs) |
+
+The default is the last row: only what is understood is narrowed. `tests/test_reach.py` holds each rule to an edit it must
+reach. The proof on the whole is `check --all`: it reads every row and fails with `REACH MISSED` where a row moved that the
+edit was said not to reach. Run it after changing `reach.py`. On every push GitHub reads every row too, with nothing kept
+(the `record` job of `.github/workflows/ci.yml`: `check --part 1/10` … `10/10`), so a row an edit moved unseen fails there.
+With no state (a fresh clone, `build/` emptied) the first run reads everything.
+
+`tools/check.py`, `checks.api` and `checks.usul_debt` build on the same: `check.py` compares word by word only the rows whose
+hashes are not the base's record, and the KFGQPC verdicts are cached by the reading itself (`checks.api.reading_key`), not by the
+state of the whole tree.
 
 ### Where the headline numbers print
 
@@ -121,10 +225,7 @@ Do not copy numbers into docs; run the command.
 | KFGQPC agreement, explained and open | `checks.api`: lines `total: …`, `of the N that differ: explained … open …` |
 | Guard 4 (small wāw / yāʾ) | `checks.api`: line `small wāw / yāʾ …` (must be 0) |
 | Uṣūl debt | `checks.usul_debt`: counts at the top of `build/usul_debt.md` |
-| Listed entries not read | `checks.usul_listed`: `build/usul_listed.md` |
-| Coverage, open items | `pipeline.coverage`: the summary line ends with explained / open |
-| A batch's state | `build/batch_<label>.md` |
-| Test count | `python3 tools/test.py`: the total line |
+| Test count | `python3 tools/test.py`: the total line (each test counted once, shards included) |
 
 ## 3. The explained registers
 
@@ -133,29 +234,50 @@ A difference a check finds is **open** until someone reads it on its page and de
 | Finding | Goes to |
 | --- | --- |
 | an error in a farsh row or text | a fix in `pipeline/out/` or the `pipeline/farsh_fixes.py` tables, rebuilt (extraction.md §2) |
-| an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); fixed only in an audited thaw (extraction.md §3) |
+| an error in the uṣūl or the engine | an entry in `data/usul_problems.yaml` (status `open` or `ruled`); then fixed by an edit of the statements or the engine (extraction.md §3) |
 | not an error: the print's convention, or a limit of the check | an entry in an explained register, with a cite and a reason |
 
 | Register | Read by | Entry | Rule |
 | --- | --- | --- | --- |
-| `data/kfgqpc_explained.yaml` | `checks.api` (and `usul_debt`, the freeze) | a group: `id`, `reason`, `cite`, `words` (a count), `ruwat` (rāwī → slots) | a (rāwī, slot) is explained only if listed; there are no patterns, so a new word stays open. A batch adds an entry only for a print convention. |
-| `data/coverage_explained.yaml` | `pipeline.coverage` | `book`, `rows` (farsh \| rules), `kind` (unit \| statement \| unplaced), `page`, `verse`, `at`, `n`, `reason` | the item was read on its page and needs no row (an introduction, a rule a table already carries, a row in the next unit …) |
-| `data/farsh_usul_explained.yaml` | guard 3, the freeze | a list of groups: `id`, `slots`, `ruwat`, `kind`, `cite` (`pipeline/usul_guard.py` `explained_farsh`) | a guard-3 finding read on its page and found right (the farsh changes the letters a rule needs, or the rule's loss is the reading); a `note` says why. Started by batch 18-114 |
-| `data/usul_problems.yaml` | the freeze | see extraction.md §3 | `open`/`ruled` entries cover their (rāwī, slot) pairs so the batch can go on; it is a list of known problems, not of explanations |
+| `data/kfgqpc_explained.yaml` | `checks.api` (and `usul_debt`) | a group: `id`, `reason`, `cite`, `words` (a count), `ruwat` (rāwī → slots) | a (rāwī, slot) is explained only if listed; there are no patterns, so a new word stays open. An entry is added only for a print convention. |
+| `data/usul_problems.yaml` | `pipeline.usul_problems`, `tools/check.py` | see extraction.md §3 | `open`/`ruled` entries cover their (rāwī, slot) pairs; it is a list of known problems, not of explanations |
 
 Rules:
 
 1. Never add an explained entry to make a number go down. The entry must name a page or a print and say why.
-2. Explained registers are not frozen: an entry there hides a difference from every check, so the auditor reviews each
-   new one.
+2. An entry in a register hides a difference from every check, so each new one needs a review.
 3. No book text in a register: page, verse number and an English reason only.
 4. When a fix makes an explained difference agree, remove the entry.
 
 ## 4. What to run before finishing a change
 
-### After any edit to the farsh or the uṣūl: `tools/check.py`
+### One command: `tools/ship.py`
 
-One command for an edit made by hand or by an agent: it finds what changed, checks those files, and reports what the
+```bash
+python3 tools/ship.py            # everything between an edit and a deploy; a reading that moved is shown, and it stops there
+python3 tools/ship.py --accept   # the maintainer accepts the moved readings: the record is retaken, the tests run
+python3 tools/ship.py --all      # the same, trusting nothing kept from earlier runs
+```
+
+On 7 cores (2026-12-16): about 1 minute for one farsh place, 2 for an edit of several places in
+long sūrahs (144 rows, 224 pages), 4 to 5 for a rule that reaches an eighth of the record (274 rows, 470 pages), and 20 to 30 for an
+edit that reaches everything, and for `--all`. Where a reading moved, that is the time until it stops and shows the words;
+`--accept` then adds the tests.
+
+Steps that do not need each other run side by side, and the first failure stops the rest: the record; then the report
+(`tools/check.py`), the KFGQPC debt, the packs and the tests; then the vectors, the proof and the web's tests. Each step's whole
+output is `build/ship/STEP.log`; the CPU seconds of each are printed at the end (where to look when it gets slow).
+
+**What it leaves to GitHub.** `ship.py` runs `tools/test.py --before-push`: the tests that read the edit itself, the modules that
+use a changed tool, what GitHub cannot run (the tests that need the books), and the shortest frozen tests. It prints the
+modules it left out. GitHub runs the whole suite on every push, and the whole record, so **deploy after it passes**;
+`ship.py --all` or `python3 tools/test.py` runs all of it here.
+
+The table below says what each kind of change needs when the steps are run by hand.
+
+### After any edit to the farsh or the statements: `tools/check.py`
+
+One command for an edit of the farsh or the statements: it finds what changed, checks those files, and reports what the
 edit changes in the readings, word by word, with KFGQPC's and al-Futūḥ's verdicts beside each change.
 
 ```bash
@@ -163,7 +285,7 @@ python3 tools/check.py                  # your uncommitted edits against HEAD
 python3 tools/check.py --base main      # everything since main, committed or not
 python3 tools/check.py --surah 18       # read these sūrahs, whatever the edit touched
 python3 tools/check.py --tests          # also run tools/test.py --changed (after a data edit: the whole suite, minutes)
-python3 tools/check.py --json           # the report as JSON (for an agent)
+python3 tools/check.py --json           # the report as JSON
 ```
 
 It prints a summary and writes the whole report to `build/check/report.md` (and `report.json`). Exit 1 means
@@ -171,30 +293,27 @@ something to fix (**Problems**); **To look at** lists what a person should read 
 
 | Stage | What it checks | Reported as |
 | --- | --- | --- |
-| What changed | `git diff BASE` and untracked files; changed farsh places, farsh texts (a moved case key or `from` index is not a change), farsh edits, uṣūl entries (guard 2); farsh rows changed in `pipeline/out` | the list |
-| Well formed | `data/farsh_books` (fields, rāwī ids, cites, places on the spine and in the sūrah), `data/farsh_edits` (`farsh_edits check`), `data/farsh_text` (all twenty, one base group with Ḥafṣ's word, khulf, each `from` naming an option whose readers include the group's: catches the two files disagreeing and an entry inserted above others), `data/usul` (wajh ids the table declares, cites), listed places `anchor --write` would change, `data/usul_problems.yaml` | a problem, only when the base did not already have it |
-| Readings | every rāwī's reading of the sūrahs the edit reaches (a farsh file: its sūrah; an uṣūl table or the engine: all 114), at the base and now: text, the texts of his other wujūh, rules, farsh statements; KFGQPC's verdict for the eight it prints | the changes, grouped by word; a word that agreed with KFGQPC and now differs (not in `kfgqpc_explained.yaml`) is a problem |
-| Witnesses | al-Futūḥ on each farsh word whose text changed (needs `../mushaf`); guard 3 and `checks.farsh_written` on the farsh sūrahs (all built ones after an uṣūl change) | a new guard-3 or farsh_written finding is a problem; al-Futūḥ newly differing is to look at |
+| What changed | `git diff BASE` and untracked files; changed farsh places, farsh texts (a moved case key or `from` index is not a change), farsh edits, statements and relations; farsh rows changed in `pipeline/out` | the list |
+| Well formed | `data/farsh_books` (fields, rāwī ids, cites, places on the spine and in the sūrah), `data/farsh_edits` (`farsh_edits check`), `data/farsh_text` (all twenty, one base group with Ḥafṣ's word, khulf, each `from` naming an option whose readers include the group's: catches the two files disagreeing and an entry inserted above others), `data/statements` and `data/relations` (`python3 -m mushaf_model.validate`: keys, rules, values, rāwī ids, slots, lemmas, tags, cites, two statements of equal rank on one site, a shadowed value; run whenever `data/statements`, `data/relations` or `mushaf_model` change), the `usul` note of a farsh entry against `keys.yaml` `table`, `data/usul_problems.yaml` | a problem, only when the base did not already have it |
+| Readings | every rāwī's reading of the sūrahs the edit reaches (a farsh file: its sūrah; the statements, the relations or the engine: all 114), at the base and now: text, the texts of his other wujūh, rules, farsh statements; KFGQPC's verdict for the eight it prints | the changes, grouped by word; a word that agreed with KFGQPC and now differs (not in `kfgqpc_explained.yaml`) is a problem |
+| Witnesses | al-Futūḥ on each farsh word whose text changed (needs `../mushaf`); `checks.farsh_written` on the farsh sūrahs (all built ones after a statement change) | a new farsh_written finding is a problem; al-Futūḥ newly differing is to look at |
 | Stale | the built farsh files against what their rebuild makes now: `farsh_books stale` for an edited farsh file or edits file (every built sūrah when rows or `pipeline/farsh_*.py` changed, about 3 min), and `data/farsh_text` against the text build (about 5 s), naming the slots. Needs the private rows and written texts | a problem: a hand edit of a built file (move it to `data/farsh_edits`), an edit not applied (`python3 -m pipeline.farsh_edits apply N`), or an edit the build refuses |
 | Book text | Arabic runs added to changed files: 15 words or more in `data/`, 6 or more elsewhere (Ḥafṣ's and a reading's words skipped) | to look at |
-| Tests (with `--tests`) | `tools/test.py --changed`: after a data edit the whole suite, about 7 min with the result cache cold, so off by default; run `python3 tools/test.py` before you commit | a failure is a problem |
+| Tests (with `--tests`) | `tools/test.py --changed`: after a data edit the whole suite (minutes), so off by default; run `python3 tools/test.py` before you commit | a failure is a problem |
 
-Timing on 8 cores: a farsh edit to one sūrah reads 20 (rāwī, sūrah) pairs at the base and now (sūrah 2: about 25 s
-each; the whole check about 1½ min); an uṣūl edit reads all 114 sūrahs twice (about 2 min each; the whole check
-about 5½ min). Readings and guard 3 are cached per tree in `build/cache/check/`: the base is read once, and a rerun with
-no further edit takes about 10 s. An uṣūl change lists every changed word, so the report counts them by kind of change
-first. A changed frozen file is reported as a thaw: the counts show what it touched, and the thaw's proof is still
-`tools/thaw_diff.py diff --tables …` ending `other: 0` (extraction.md §3).
+Only the (rāwī, sūrah) rows whose reading is not the base's record are read word by word, at the base and now (`--surah` reads
+all it is given; a change to `checks/` reads all). Readings are cached per tree in `build/cache/check/`. A statement change lists every changed word, so the report counts them by kind
+of change first.
 
 `python3 -m checks.api --quick` and `python3 tools/test.py --changed` are for between edits. Before you finish:
 
 | Change | Run | Also |
 | --- | --- | --- |
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
-| Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; in a batch, the half that covers it (`pipeline.batch --surah … [--after]`); then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --books --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
-| Uṣūl data (`data/usul`, other frozen data) | only in a thaw: `python3 tools/check.py` (what the change touches), `pipeline.batch … --thaw "reason"` or the guards alone; `python3 -m checks.usul_listed`; `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
-| An explained register | `python3 tools/test.py`; the check that reads it | the auditor reviews the entry |
-| Engine (`mushaf_data/`) | `python3 tools/test.py`; `checks.api` on every built sūrah; `checks.usul_debt`; `checks.usul_listed`; guard 1 (`python3 -m pipeline.usul_guard frozen --surah 1-15`) | meant to change no reading: `tools/golden.py` take before and after, `compare` |
+| Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
+| Statements and relations (`data/statements`, `data/relations`) | `python3 -m mushaf_model.validate`; `python3 tools/check.py` (the rows the change reaches, at the base and now); `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
+| An explained register | `python3 tools/test.py`; the check that reads it | the entry is reviewed |
+| Engine (`mushaf_model/`; the shared base `mushaf_core/`) | `python3 tools/test.py`; `python3 tools/recorded.py check`; `checks.api` on every built sūrah; `checks.usul_debt`; `python3 -m mushaf_model.validate` | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 
@@ -219,18 +338,19 @@ The al-Futūḥ checks (`checks/futuh`, optional) also import al-Futūḥ's read
 | --- | --- |
 | `pipeline.farsh_text_sheet` | page images (pymupdf) beside the rows |
 | `pipeline.ruku13_prep`, `pipeline.ruku13_sheet` | scan images (Pillow) |
-| `checks.sheets.review_profiles`, `checks.sheets.render` | pymupdf and uharfbuzz |
+| `checks.sheets.review_profiles` (library), `checks.sheets.render` | pymupdf and uharfbuzz |
 | `tools/book.py SLUG --pdf PAGE OUT.png` | pymupdf |
 | `render.page … --shape-dump`, `render.layout` | uharfbuzz, pymupdf (the plain views of `render.page` run with `python3`) |
 | `tools/print_sheet.py` | pymupdf (run it as `.venv/bin/python -I tools/print_sheet.py …`), Node for `web/`, rsvg-convert for the PNG (§6) |
+| `tools/print_audit.py` | pymupdf for the print images (none with `--no-images`; §6) |
 | `tests/test_page.py` glyph tests | skip unless the environment is there |
 
-The checks that read al-Futūḥ (`checks.futuh.*`, `checks.waqf`, the gate, the pilot) need `../mushaf/out/vol1-6.jsonl`
+The checks that read al-Futūḥ (`checks.futuh.*`, the pilot) need `../mushaf/out/vol1-6.jsonl`
 (built there by `./rebuild.sh`) but run under plain `python3`: they add `../mushaf` to the path themselves.
 
 ## 6. The by-eye check for rendering: print sheets
 
-Eisa's printed muṣḥafs (`books/*-ED-6.pdf`, gitignored, image-only, one per qāriʾ, two for al-Kisāʾī) are the main
+The printed muṣḥafs (`books/*-ED-6.pdf`, gitignored, image-only, one per qāriʾ, two for al-Kisāʾī) are the main
 thing a render is checked against by eye. Each is the Madinah 15-line page with the letters that differ from Ḥafṣ
 coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the qāriʾ's uṣūl.
 
@@ -252,3 +372,65 @@ rāwī of the margin gets the same print page, labelled so. A missing PDF is a o
 series' colour key (muṣḥaf p612 in each): black is Ḥafṣ and what agrees with him; red with blue marks a word that
 differs from Ḥafṣ, the blue on the letter that differs.
 
+### The engine's page beside the print
+
+`tools/print_audit.py` writes, for a rāwī and pages, the engine's reading of the print's page in words and the print's
+page in two halves, for reading the one against the other (13 tests in `tests/test_print_audit.py`):
+
+```bash
+.venv/bin/python -I tools/print_audit.py khalaf_an_hamzah 3 19      # build/print_audit/khalaf_an_hamzah/p003.txt, …
+.venv/bin/python -I tools/print_audit.py hisham --pages 100-110 --jobs 7 --no-images   # the dumps only
+```
+
+`pNNN.txt` has one row per word in the page's 15 lines: the waṣl text, `hafs=` where Ḥafṣ's differs, `farsh`, the waṣl
+rules that differ from Ḥafṣ's. `stop:` is how the word reads if the reader stops on it, also in the middle of an āyah:
+each stop form with its label, the first being the default, then the forms the engine derives that carry no label as
+`(unlabelled)`, `forms=` the number of distinct results and `n=` the count of readings. `pNNN_top.png` and
+`pNNN_bottom.png` are the print's page (margin included), lines 1-8 and 8-15. The mid-āyah stop is the tool's own
+construction (the span cut after the word; the engine is unchanged); its test proves it only at āyah ends, where the
+facade gives the same forms. A dump kept before a change, compared with one after, is the way to see stop forms move
+in the middle of an āyah: `tools/recorded.py` records only each āyah's last word at a stop.
+About 11 s a page on one core.
+
+## 7. Frozen tests
+
+A frozen file is one whose content may not change without the maintainer: the tests that hold a rule fixed, and the
+freeze's own files. The point is an agent that edits a test so its own change passes: a failing frozen test means the
+change is wrong, not the test. `tests/frozen.lock` lists the files (JSON, sorted: path to the sha256 of its bytes);
+`tests/frozen.log` is the tracked record of every thaw (date, paths, reason). Frozen from the start: `tools/frozen.py`,
+`tools/frozen_hook.py`, `tests/test_frozen.py` and `.claude/settings.json`.
+
+```bash
+python3 tools/frozen.py check                    # every listed file exists with its hash (exit 1 names each that does not)
+python3 tools/frozen.py check --history          # also: the lock against HEAD and HEAD^ and the log (below)
+python3 tools/frozen.py freeze tests/test_x.py   # add protection: any time, by anyone, no terminal needed
+python3 tools/frozen.py list                     # the frozen paths
+python3 tools/frozen.py thaw tests/test_x.py --reason "why"            # maintainer, in a terminal: re-hash after a change
+python3 tools/frozen.py thaw tests/test_x.py --remove --reason "why"   # maintainer: drop the entry
+```
+
+`freeze` adds files not yet listed and never changes an entry (an already-listed file that has changed is refused).
+`thaw` refuses unless stdin and stdout are both a terminal, shows `git diff --stat HEAD` of each file, asks for the word
+`thaw` and today's date, then writes the new hash and one line to `tests/frozen.log`. No flag or environment variable
+skips the terminal check, on purpose: an agent that needs a frozen file changed asks the maintainer to run it.
+
+What stands in the way, from the soft end to the hard one:
+
+- `tools/frozen_hook.py` is a Claude Code `PreToolUse` hook (`.claude/settings.json`, with matching `permissions.deny`
+  rules). It refuses Edit, Write and NotebookEdit of a frozen path, the lock, the log, the two tools and the settings
+  file, and a shell command that mentions `frozen` with `thaw` or that names such a file with a writing form (a
+  redirect into it, `tee`, `sed -i`, `mv`, `rm`, `cp`, `git checkout`/`restore`/`apply`, `truncate`, `perl -pi`,
+  python run with `-c` or a heredoc). Reading and running tests pass. It is a speed bump: it is blunt, it gives false
+  refusals, and it only sees what the agent's own tools do.
+- `python3 tools/frozen.py check` fails on a changed or missing file, and on a malformed lock or one that names a path
+  outside the repo. `tests/test_frozen.py` runs it, so the full test run and CI do.
+- A lock rewritten to match a tampered file has the right hashes, so `check` cannot see it. `tests/test_frozen.py` also
+  compares the lock with the one in `HEAD` and in `HEAD^` (a pull request's merge commit has the base as `HEAD^`): an
+  entry whose hash changed or that is gone must have a line in `tests/frozen.log` gained since, naming its path, and no
+  older log line may disappear. When git or a committed lock is missing the test skips and says why in the reason.
+
+What it cannot stop: someone with a shell can still edit the lock, the log and the files together, delete the hook, or
+set `disableAllHooks` in a local settings file; a script that builds its path at run time passes the hook; a thaw can be
+driven through a pseudo-terminal by a program that knows the word. None of that is silent: it shows in git as a change to
+`tests/frozen.lock` or `.claude/settings.json`, and the lock-against-history test fails unless the log names the path.
+Read a diff that touches either as a request for the maintainer's attention.

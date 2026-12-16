@@ -294,21 +294,21 @@
     cite: idah 212
     book: idah
     recurs: true
+# edited in data/farsh_edits/029.yaml: wafi 304 gives Ḥamzah and al-Kisāʾī the light jīm here and says it entails a kasrah on the nūn, where the sentence just before, on the sister word of al-Ḥijr (لمنجوهم), says the light jīm entails its sukūn; idah 248 gives Yaʿqūb the light jīm in this word (and Khalaf with him, its footnote 2) without naming the nūn's vowel. The nūn is written bare, as the nūn before the jīm in Ḥafṣ's أنجى is, following the prints of Ḥamzah, al-Kisāʾī and Yaʿqūb (p. 400 line 3), by the maintainer's ruling of 2026-12-12. The reading is given here in the page's words for the jīm alone (its clause on the nūn left in this note), since the text check would otherwise require the kasrah
 - place: ['29:32:10']
   words: لَنُنَجِّيَنَّهُۥ
   where: here
   options:
   - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
     khulf: []
-    reading: بتخفيف الجيم وكسر النون
+    reading: بتخفيف الجيم المكسورة
     cite: wafi 304
     book: wafi
   - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan, ibn_jammaz]
     khulf: []
-    reading: بتشديد الجيم وفتح النون
+    reading: بتشديد الجيم مع فتح النون قبلها
     cite: wafi 304
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz]
     base: true
   - readers: [ruways, rawh, ishaq, idris]
     khulf: []

@@ -4,7 +4,7 @@ pipeline/out/farsh_text (the private al-mushaf-extractions repo)."""
 import copy
 import unittest
 
-from mushaf_data.paths import ROOT
+from mushaf_core.paths import ROOT
 
 from . import needs
 

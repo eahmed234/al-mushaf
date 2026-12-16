@@ -6,7 +6,7 @@
 
 al-Futuh's colours can't be used to find farsh: its red also marks madd length, silah and
 Hamzah's waqf forms (see docs). Instead each word a row gives is classified against the Hafs
-word (`mushaf_data.diff`): what the uṣūl rules don't explain is a farsh residue. A farsh place is a
+word (`mushaf_core.diff`): what the uṣūl rules don't explain is a farsh residue. A farsh place is a
 word with a residue in some row. Its *variants* are the readings that differ in farsh (two
 rows whose words differ only in uṣūl are the same variant); each variant keeps the plainest
 word that carries it (fewest uṣūl kinds), and its readers.
@@ -19,7 +19,7 @@ import json
 import sys
 from dataclasses import dataclass, field
 
-from mushaf_data.diff import classify
+from mushaf_core.diff import classify
 from .rows import BUILD, RUWAT, load_hafs, rows_path
 
 

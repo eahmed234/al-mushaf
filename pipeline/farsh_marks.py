@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 
-from mushaf_data.text import clusters, normalize
+from mushaf_core.text import clusters, normalize
 
 FATHA, DAMMA, KASRA, SUKUN, SHADDA = "َ", "ُ", "ِ", "ۡ", "ّ"
 TANWIN = {"ً": FATHA, "ࣰ": FATHA, "ٌ": DAMMA, "ࣱ": DAMMA, "ٍ": KASRA, "ࣲ": KASRA,
@@ -98,8 +98,8 @@ def scan(per: dict | None = None) -> list[dict]:
     """Every group of data/farsh_text (or `per`: sūrah → slot → entry) whose text lacks a mark its options' readings name
     on a letter: [{slot, hafs, text, readers, option, misses}]."""
     if per is None:
-        from mushaf_data import yamlio
-        from mushaf_data.paths import DATA
+        from mushaf_core import yamlio
+        from mushaf_core.paths import DATA
         per = {int(f.stem): yamlio.safe_load(f.read_text(encoding="utf-8")) or {}
                for f in sorted((DATA / "farsh_text").glob("*.yaml"))}
     out = []

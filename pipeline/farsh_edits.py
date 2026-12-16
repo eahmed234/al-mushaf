@@ -1,4 +1,4 @@
-"""Hand corrections to the farsh (Eisa, 2026-12-06): `data/farsh_edits/SSS.yaml`, made by Eisa or by an agent and
+"""Hand corrections to the farsh (ruled 2026-12-06): `data/farsh_edits/SSS.yaml`, made by hand or by an agent and
 applied last on every rebuild of the sūrah's `data/farsh_books` (`farsh_books.combine`) and of `data/farsh_text` (the
 text build), so a correction survives any rebuild from the model rows. The built files are never edited by hand.
 
@@ -19,7 +19,7 @@ An edit is one of three kinds. `at` is a slot id (quoted or not), or a list of s
     - at: 2:10:12                        # 2. the place is wrong: its statements, replacing every entry the rows give it
       note: …
       options:
-      - readers: nafi ibn_kathir abu_amr ibn_amir    # rāwī ids or qāriʾ names (mushaf_data/ruwat.py QARI)
+      - readers: nafi ibn_kathir abu_amr ibn_amir    # rāwī ids or qāriʾ names (mushaf_core/ruwat.py QARI)
         reading: <the book's words for the reading, short>
         cite: wafi 200
         text: <the word as these readers read it>
@@ -37,7 +37,7 @@ reading, give the whole place (kind 2). In kind 2 the texts are given for every 
 the statements speak of two things, as 2:67:13's zāy and hamz, so no option is one text) a writer writes them at the
 next batch and a kind-1 edit corrects them. With texts, each rāwī is in one option, or in several with khulf. A
 rāwī with khulf reads two ways, so two options name him (the built books never name him once). A text
-keeps Ḥafṣ's letters (the rasm, Eisa 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
+keeps Ḥafṣ's letters (the rasm, ruled 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
 letters can't show takes `feature: {name: ishmam|ikhtilas, at, of, into}`, as in data/farsh_text.
 """
 from __future__ import annotations
@@ -49,9 +49,9 @@ from collections import Counter
 from itertools import takewhile
 from pathlib import Path
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA
-from mushaf_data.ruwat import QARI, RUWAT
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
+from mushaf_core.ruwat import QARI, RUWAT
 
 DIR = DATA / "farsh_edits"
 CITE = re.compile(r"(wafi|idah) \d")
@@ -95,7 +95,7 @@ def names(spec, bad) -> list[str]:
 
 def load(sura: int, data: Path | None = None) -> tuple[list[dict], list[tuple[str, str]]]:
     """The sūrah's edits, read and checked: ([edit], [(where, problem)]). An edit with a problem is left out."""
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     f = files(data).get(sura)
     if not f:
         return [], []
@@ -278,7 +278,7 @@ def apply_books(sura: int, places: list[dict]) -> list[dict]:
     eds = [e for e in eds if e["kind"] in ("options", "remove")]
     if not eds:
         return places
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     h = words()
     pos = {s: i for i, s in enumerate(h)}
     gone = {s for e in eds for s in e["at"]}
@@ -434,7 +434,7 @@ def show(slot: str) -> str:
 
 
 def words_of(slot: str) -> str:
-    from mushaf_data.spine import words
+    from mushaf_core.spine import words
     return words().get(slot, "?")
 
 

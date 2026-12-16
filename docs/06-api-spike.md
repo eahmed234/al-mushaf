@@ -2,7 +2,7 @@
 
 2026-11-27. Two questions: (1) have the source books been used fully for the spike's scope
 (al-Fātiḥah, al-Baqarah, Āl ʿImrān)? (2) does the way `data/` is stored serve retrieval? A first
-API (`mushaf_data/api.py`, milestone 8's resolve / enumerate / explain) was built to find out.
+API (the old engine's `api`, deleted; git tag `old-engine-final`; milestone 8's resolve / enumerate / explain) was built to find out.
 
 ## 1. The books, for sūrahs 1-3
 
@@ -34,7 +34,7 @@ What this found in the tables (fixed from the page, `pipeline/unify_gaps.py`):
 ## 2. The API
 
 ```python
-from mushaf_data.api import Mushaf
+from mushaf_model.api import Mushaf   # the spike's `api` is the old engine's, deleted (tag `old-engine-final`)
 m = Mushaf(edition="sughra", options=(), farsh="books")   # or farsh="budur"
 m.read("warsh", "2:1-5")       # per word: text, farsh options, rules (table, case, wujūh+cites, chosen), stop, waqf form
 m.choices("warsh", "2:1-20")   # category → wujūh with cites: the reading's free choices
@@ -43,7 +43,7 @@ m.who("1:4:1")                 # the twenty grouped by reading, with cites
 m.explain("1:4:1")             # both farsh tables, rules per rāwī, taḥrīr at the word
 ```
 
-`python3 -m mushaf_data.api warsh 2:1-5`; `python3 -m checks.api` (against KFGQPC).
+(the spike's command line, `warsh 2:1-5`, is gone); `python3 -m checks.api` (against KFGQPC).
 
 | Measure | Result |
 | --- | --- |
@@ -71,7 +71,7 @@ word (al-Sūsī خَلَقكُّمۡ), أَلَا with KFGQPC's sign.
    farsh tables can't be compared for the Durrah readers: Yaʿqūb's "بالألف" at مالك is Ḥafṣ's own,
    but nothing says so. **Needed: each option's text per slot** (`text: {slot: …}`), written from the
    book's words and checked against KFGQPC wherever one of its readers has a file.
-2. ~~**One table case per engine category.**~~ Done 2026-11-28: `mushaf_data/cases.py` (moved from
+2. ~~**One table case per engine category.**~~ Done 2026-11-28: the old engine's `cases` module (moved from
    the crosscheck, which now imports it) gives each word its table case, and the finer cases are
    engine categories of their own (`hamzatayn_madmumah`, `ibdal_sakin_ayn`, `imala_alif_tanith`,
    `imala_wasl_sakin`…), tied to the category they refine where a rāwī's wujūh are the same.

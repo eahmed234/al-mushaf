@@ -29,11 +29,10 @@ const store = new PackStore(defaultStorage(), {
 await store.open();
 usePackSource({ index: store.index!, json: (file) => store.json(file) });
 
-// one plain status line; nothing waits on it
+// one plain status line (styled by index.html's #pack-status: on a phone it shows with the bars); nothing waits on it
 const status = document.createElement("div");
 status.id = "pack-status";
 status.className = "notice info";
-status.style.margin = "8px 24px 0";
 status.setAttribute("aria-live", "polite");
 status.textContent = store.stateProblem ?? "Checking for updated readings…";
 document.querySelector(".app")!.before(status);

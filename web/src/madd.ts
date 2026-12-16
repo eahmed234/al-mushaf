@@ -1,5 +1,5 @@
 /**
- * The madd length read, shown by the sign (Eisa, 2026-12-04; a mockup, off by default): qaṣr no maddah, tawassuṭ the
+ * The madd length read, shown by the sign (ruled 2026-12-04; a mockup, off by default): qaṣr no maddah, tawassuṭ the
  * maddah (form A), ṭūl a second form (B). The sign follows the length read, not the madd's kind: a place read with
  * tawassuṭ or ṭūl gets A or B where the text has no maddah, a place read with qaṣr shows none.
  *
@@ -11,7 +11,7 @@
  *
  * `maddView` rewrites a resolved view's words (the maddah taken off or put on, the code-point ranges moved) and marks
  * each form-B maddah (`maddB`); `layoutPage` with `maddForm` draws those as the form asked: a candidate shape of
- * src/madd_shapes.ts in the maddah's place, or "double" (a second maddah above the first; Eisa: the clearest and the
+ * src/madd_shapes.ts in the maddah's place, or "double" (a second maddah above the first; judged the clearest and the
  * ugliest, kept as the reference).
  */
 import type { PageView } from "./layout.ts";
@@ -27,7 +27,7 @@ export interface MaddRow { i: number; cat: string; wajh: string; cp: [number, nu
 export interface MaddSide { alifs: Record<string, number>; places: Record<string, Record<string, MaddRow[]>> }
 
 /** The kinds whose length the sign shows (their wujūh are lengths). The ʿāriḍ (a stop's length) is one but is not
- *  drawn (Eisa, 2026-12-04): its placement stays in the side file. */
+ *  drawn (ruled 2026-12-04): its placement stays in the side file. */
 export const GRADED: ReadonlySet<string> = new Set(["badal", "munfasil", "muttasil", "lin_hamz", "madd_lazim_haraka"]);
 /** Every madd kind: their bars are not drawn with the forms on. */
 export const MADD_CATS: ReadonlySet<string> = new Set([...GRADED, "madd_arid", "silah_mim_hamza"]);

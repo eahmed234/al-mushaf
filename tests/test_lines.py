@@ -5,8 +5,8 @@ and the KFGQPC check need sources/ and skip without it."""
 import json
 import unittest
 
-from mushaf_data import spine
-from mushaf_data.paths import ROOT, SOURCES
+from mushaf_core import spine
+from mushaf_core.paths import ROOT, SOURCES
 from render import lines as L
 
 LAYOUT = ROOT / "data" / "layout" / "madinah15.json"

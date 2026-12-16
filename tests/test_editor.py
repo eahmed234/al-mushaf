@@ -13,8 +13,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from mushaf_data import yamlio
-from mushaf_data.paths import DATA
+from mushaf_core import yamlio
+from mushaf_core.paths import DATA
 from pipeline import farsh_edits as FE
 from tools import editor as E
 
@@ -63,6 +63,7 @@ class File(Scratch):
         self.assertEqual(FE.drop(t, SLOT), self.before)
 
     def test_put_replaces_and_keeps_the_comment(self):
+        self.assertEqual(len(FE.load(9)[0]), 2)   # (pinned 2026-12-14: the two edits data/farsh_edits/009.yaml holds today)
         old = FE.load(9)[0][0]
         rs, text = old["text"][0]
         t = FE.put(self.before, 9, FE.block({"at": old["at"][0], "note": "changed", "text": {" ".join(rs): text}}),
@@ -74,8 +75,11 @@ class File(Scratch):
 
     def test_drop_the_last_edit(self):
         t = self.before
-        for e in FE.load(9)[0]:
+        edits = FE.load(9)[0]
+        self.assertEqual(len(edits), 2)   # (pinned 2026-12-14: so the loop below drops two, and the second is the last)
+        for i, e in enumerate(edits):
             t = FE.drop(t, e["at"][0])
+            self.assertEqual(t == "", i == len(edits) - 1, e["at"])
         self.assertEqual(t, "")
 
     def test_saved_block_loads_back(self):
@@ -94,9 +98,14 @@ class Preview(Scratch):
 
     def test_broken_texts_are_refused(self):
         hafs, t = _text()["hafs"], _group()["text"]
-        self.assertTrue(E.preview(9, _edit(hafs))["deep"], "Ḥafṣ's word given to a group the books part from him")
-        self.assertTrue(E.preview(9, _edit(t[0] + t))["deep"], "a letter added: the rasm breaks")
-        self.assertTrue(E.preview(9, _edit(t, ["ibn_jammaz"]))["deep"], "one rāwī of a group alone")
+        def deep(edit):
+            return " | ".join(E.preview(9, edit)["deep"])
+        # Ḥafṣ's word given to a group the books part from him
+        self.assertIn("a non-base group has the Ḥafṣ text", deep(_edit(hafs)))
+        # a letter added: the rasm breaks
+        self.assertIn("changes the rasm of", deep(_edit(t[0] + t)))
+        # one rāwī of a group alone
+        self.assertIn("no group is read by exactly ibn_jammaz", deep(_edit(t, ["ibn_jammaz"])))
 
     def test_bare_text_warns(self):
         """A word typed without its marks passes the writers' check (a bare letter reads as sākin): the editor warns."""
@@ -106,14 +115,16 @@ class Preview(Scratch):
 
     def test_no_written_text_warns(self):
         """One bare letter is often right (a madd letter, an ikhfāʾ nūn), so no text written today warns."""
-        loud = [(k, g["text"]) for f in sorted((DATA / "farsh_text").glob("*.yaml"))
-                for k, c in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items() if isinstance(c, dict)
-                for g in c.get("groups") or [] if g.get("text") and "hafs" not in g["readers"]
-                if E.unmarked(c["hafs"], g["text"])]
-        self.assertEqual(loud, [])
+        groups = [(k, c["hafs"], g["text"]) for f in sorted((DATA / "farsh_text").glob("*.yaml"))
+                  for k, c in (yamlio.safe_load(f.read_text(encoding="utf-8")) or {}).items() if isinstance(c, dict)
+                  for g in c.get("groups") or [] if g.get("text") and "hafs" not in g["readers"]]
+        self.assertGreater(len(groups), 0)   # (the loop below ran over something: 2,916 groups on 2026-12-14)
+        self.assertEqual([(k, t) for k, h, t in groups if E.unmarked(h, t)], [])
+        k, h, t = groups[0]
+        self.assertTrue(E.unmarked(h, _bare(t)), "a text stripped of its marks is what `unmarked` names")   # (the twin)
 
     def test_no_slot(self):
-        self.assertTrue(E.preview(9, {"note": "x"})["problems"])
+        self.assertEqual(E.preview(9, {"note": "x"})["problems"], ["no `at`: which word?"])
 
     def test_save_refuses_a_broken_edit_and_delete_restores(self):
         r = E.save(9, _edit(_text()["hafs"]))
@@ -176,12 +187,19 @@ class Cases(unittest.TestCase):
         """case_at and case_groups (pipeline/farsh_text) make the writers' check of one slot from the built files."""
         from pipeline import farsh_text as FT
         books, texts = FE._book_files(9)
-        bad = {}
+        bad, ran = {}, 0
         for s, d in texts.items():
             c = FT.case_at(s, books)
             if c is not None and isinstance(d, dict) and d.get("groups"):
+                ran += 1
                 bad.update({s: m for m in FT.check(c, FT.case_groups(c, d))})
+        self.assertGreater(ran, 0)   # (76 slots of sūrah 9 on 2026-12-14)
         self.assertEqual(bad, {})
+        # a broken input: a group with no text is named by the same check
+        s0 = next(s for s, d in texts.items() if FT.case_at(s, books) is not None and isinstance(d, dict) and d.get("groups"))
+        c0 = FT.case_at(s0, books)
+        broken = FT.case_groups(c0, {**texts[s0], "groups": [{**g, "text": None} for g in texts[s0]["groups"]]})
+        self.assertTrue(any("no text" in m for m in FT.check(c0, broken)))
         self.assertIsNone(FT.case_at("9:1:1", books))
 
 

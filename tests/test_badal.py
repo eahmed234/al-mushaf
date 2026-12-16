@@ -6,8 +6,7 @@ Alan: the lām of آلآن is its own badal choice, bound by budur 146-147's com
 import itertools
 import unittest
 
-from mushaf_data import usul_tables
-from mushaf_data.api import Mushaf
+from mushaf_model.api import Mushaf
 
 
 M = None
@@ -68,15 +67,6 @@ class Alan(unittest.TestCase):
         self.assertEqual(len(ok), 13)  # the fifth state
         self.assertIn(("tawassut", "wasl_tashil", "qasr"), ok)
         self.assertNotIn(("qasr", "wasl_tashil", "tawassut"), ok)
-
-
-    def test_every_alan_place_is_bound(self):
-        # a lām with its own key and no constraint would be free of the hamzat al-waṣl (broken input: a third place in alan_places)
-        from mushaf_data.constraints import CONSTRAINTS
-        named = {k for c in CONSTRAINTS for k in c.get("cats", [])}
-        self.assertEqual(usul_tables.alan_places(), {"10:51:7", "10:91:1"})
-        for s in usul_tables.alan_places():
-            self.assertIn(f"badal@{s}", named)
 
 
 if __name__ == "__main__":

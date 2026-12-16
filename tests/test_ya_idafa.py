@@ -6,8 +6,7 @@ Lalli (ya_idafa_lalli_wrong_places): the لعلي row of ya_idafa (wafi 187: six
 at the 21 other words the anchor's skeleton folding gave it."""
 import unittest
 
-from mushaf_data import usul_tables
-from mushaf_data.api import Mushaf
+from mushaf_model.api import Mushaf
 
 
 M = None
@@ -41,16 +40,34 @@ class Fussilat(unittest.TestCase):
 
 
 class Lalli(unittest.TestCase):
+    def test_the_six_places_carry_the_rule(self):
+        for r in ("qalun", "hafs"):
+            for s in sorted(SIX):
+                self.assertTrue([x for x in word(r, s).rules if x.table == "ya_idafa"], (r, s))
+
     def test_the_entry_has_the_six_places(self):
-        e = next(x for x in usul_tables.tables()["ya_idafa"]["listed"] if (x.get("words") or [""])[0] == "لعلي")
-        self.assertEqual(set(e["places"]), SIX)
+        """The statement that holds the six (wafi 187) names exactly them."""
+        from mushaf_model.statements import read_dir
+        e = [st for st in read_dir()[0] if "12:46:17" in ((st.get("where") or {}).get("place") or [])
+             and st["rule"] == "table:ya_idafa" and st.get("kind") == "listed"]
+        self.assertEqual([set(st["where"]["place"]) for st in e], [SIX])
+
+    @staticmethod
+    def folded():
+        """Every spine word whose letters, alifs and a leading wāw or fāʾ dropped, fold to لعلي or للعلي: the words the anchor's
+        skeleton folding once gave the row (العلي، الأعلى، العلى، لعلى …), the six among them."""
+        import re
+
+        from checks.spine import letters
+        from mushaf_core.spine import words
+        return {s for s, w in words().items() if re.sub("^[وف]", "", letters(w).replace("ا", "")) in ("لعلي", "للعلي")}
 
     def test_no_yaa_rule_on_other_words(self):
-        m = Mushaf()
-        for rawi, slot in (("hisham", "2:255:49"), ("qalun", "16:60:9"), ("ibn_dhakwan", "16:60:9")):
-            su, ay = slot.split(":")[:2]
-            w = next(w for w in m.read(rawi, f"{su}:{ay}") if w.slot == slot)
-            self.assertFalse([r for r in w.rules if r.table == "ya_idafa"], (rawi, slot))
+        others = sorted(self.folded() - SIX)
+        self.assertGreaterEqual(len(others), 21)
+        for rawi in ("hisham", "qalun", "ibn_dhakwan", "hafs"):
+            for slot in others:
+                self.assertFalse([r for r in word(rawi, slot).rules if r.table == "ya_idafa"], (rawi, slot))
 
 
 class MaiyaShuara(unittest.TestCase):

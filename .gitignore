@@ -8,3 +8,16 @@ pipeline/out/
 .venv/
 .claude/worktrees/
 *.egg-info/
+
+# impeccable (design skill): local state
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.claude/settings.local.json
+
+# the impeccable design skill, installed locally (third-party; not part of this repo)
+.claude/agents/
+.claude/hooks/
+.claude/skills/
+.github/agents/
+.github/hooks/
+.github/skills/

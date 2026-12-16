@@ -1,25 +1,25 @@
 """Reading packs (render/pack.py): a client with no engine resolves any choice on a page to the engine's own page view.
 
-Builds a few page packs here (not from build/pack) and checks them against render.page.page_view: the default, every
-single switch, random multi-key choices; the constraints as data against mushaf_data.constraints.allowed; the
-catalogue's invariants. The big sampled proof is `python -m render.pack prove` (build/pack/proof.json)."""
+Builds a few page packs here (not from build/pack) with the model (mushaf_model.api) and checks them against
+render.page.page_view: the default, every single switch, random multi-key choices; the catalogue's invariants. The big
+sampled proof is `python -m render.pack prove` (build/pack/proof.json)."""
 import itertools
 import random
 import unittest
 
-from mushaf_data import api
-from mushaf_data.constraints import allowed, at_stop
+from mushaf_model import api
 from render import page as P
 from render import pack as K
 
 from .needs import sources
 
-# (rāwī, page): Warsh's badal taḥrīr (3, 19); a farsh khulf (Khallād p1: 1:6:2); waqf forms at the stop (Khallād p32:
-# taḥqīq/naql, sakt_al × waqf_al; Hishām p258: four); Qālūn p213 (munfaṣil changes a word only with ṣilah before a
+# (rāwī, page): Warsh's badal taḥrīr (3, 19); a farsh khulf (Khallād p1: 1:6:2); waqf forms at the stop (since 2026-12-12
+# only a sūrah's last word is read at its stop, so a page that ends one: Khallād p261: taḥqīq/naql, sakt_al × waqf_al;
+# Hishām has no stop form on such a page; his p258 stays for the other checks); Qālūn p213 (munfaṣil changes a word only with ṣilah before a
 # hamzah: found by pairs, missed by single switches); al-Sūsī, Ḥafṣ
 # al-Sūsī p355: his verse 24:36 runs over from p354, and the idghām of 24:36:14 (on p354) colours 24:37:1, the page's
 # first word (a rule `off_page` in the view; pack form refused it until 2026-12-07, so the page had no pack)
-SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 32), ("hisham", 258), ("qalun", 213), ("susi", 19),
+SAMPLE = [("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 261), ("hisham", 258), ("qalun", 213), ("susi", 19),
           ("hafs", 3), ("susi", 355)]
 
 
@@ -37,13 +37,17 @@ class Packs(unittest.TestCase):
         self.assertEqual(got["choice"], v["choice"])
 
     def test_default_is_the_page_view(self):
+        ran = 0
         for (r, p), (pack, _) in self.built.items():
             with self.subTest(r=r, p=p):
                 v = P.page_view(self.m, r, p)
                 self.assertEqual(K.resolve(pack, {}), v)
                 self.assertEqual(K.resolve(pack, None), v)
+                ran += 1
+        self.assertEqual(ran, len(SAMPLE))
 
     def test_every_single_switch(self):
+        n = {}
         for (r, p), (pack, _) in self.built.items():
             for name, wujuh, _kind in pack["keys"]:
                 if len(wujuh) < 2 or name in pack["tied"]:
@@ -52,6 +56,19 @@ class Packs(unittest.TestCase):
                     with self.subTest(r=r, p=p, key=name, wajh=w):
                         c = K.check(self.m, pack, {name: w})
                         self.assertTrue(c["ok"], c)
+                        n[r, p] = n.get((r, p), 0) + 1
+        # the pages the sample holds for a switch each have one at least (the others, whose keys offer a wajh each, have none)
+        for page in (("warsh", 3), ("warsh", 19), ("khallad", 1), ("khallad", 261), ("qalun", 213)):
+            self.assertGreater(n.get(page, 0), 0, page)
+
+    def test_a_broken_pack_fails_the_single_switch_check(self):
+        """A broken input: a pack whose page view is changed (a word's text) is not what the engine reads under a switch."""
+        import copy
+        pack = copy.deepcopy(self.built[("warsh", 3)][0])
+        name, wujuh, _ = next(k for k in pack["keys"] if len(k[1]) > 1 and k[0] not in pack["tied"])
+        self.assertTrue(K.check(self.m, pack, {name: wujuh[1]})["ok"])
+        pack["var"] = {}   # the switch's words are no longer in the pack: the client would show the default
+        self.assertFalse(K.check(self.m, pack, {name: wujuh[1]})["ok"])
 
     def test_random_choices(self):
         rng = random.Random(5)
@@ -63,16 +80,17 @@ class Packs(unittest.TestCase):
                 c = K.check(self.m, pack, ch)
                 self.assertTrue(c["ok"], (r, p, ch, c))
                 n += not c.get("engine")
+            self.assertEqual(n, 8, (r, p, tries))   # eight choices the engine reads were checked on every page
 
     def test_a_switch_that_needs_another(self):
         pack, _ = self.built[("qalun", 213)]
         self.same(pack, {"munfasil": "tawassut", "silah_mim_hamza": "silah"})
 
     def test_waqf_forms(self):
-        for r, p in (("khallad", 32), ("hisham", 258)):
+        for r, p in (("khallad", 261),):
             pack, _ = self.built[(r, p)]
             labels = next(w for k, w, kind in pack["keys"] if kind == "w")
-            self.assertGreater(len(labels), 1)
+            self.assertEqual(labels, ["tahqiq", "naql"])
             for w in labels:
                 self.same(pack, {"waqf": w})
             # a label the stop word doesn't have: the engine refuses it (API thaw 2026-12-03); the client reads the first form
@@ -97,27 +115,11 @@ class Packs(unittest.TestCase):
             K.resolve(pack, {"badal": "no_such_wajh"})
         self.same(pack, {"no_such_key": "x"})   # a key not on the page is ignored
 
-    def test_constraints_as_data_equal_allowed(self):
-        for (r, p), (pack, _) in self.built.items():
-            sw = [i for i, (k, w, kind) in enumerate(pack["keys"]) if kind in ("u", "w") and len(w) > 1
-                  and k not in pack["tied"]]
-            word = self.m._stop_word(r, P.covering_ref(P.page_lines(p)), None)
-            pos = {k[0]: i for i, k in enumerate(pack["keys"])}
-            for combo in itertools.product(*[range(len(pack["keys"][i][1])) for i in sw]):
-                ix = [0] * len(pack["keys"])
-                for i, j in zip(sw, combo):
-                    ix[i] = j
-                for k, par in pack["tied"].items():
-                    ix[pos[k]] = ix[pos[par]]
-                ch = {k: w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "u"}
-                lab = next((w[i] for (k, w, kind), i in zip(pack["keys"], ix) if kind == "w"), None)
-                self.assertEqual(not K.violated(pack, ix), allowed(r, at_stop(ch, word, lab)), (r, p, ch, lab))
-
     def test_khallad_sakt_al_waqf_binds_at_the_stop(self):
-        """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 32's stop
-        word. With no stop form chosen the pack takes naql by itself, as the engine does (Eisa 2026-12-05); the stop's
+        """Khallād without sakt on al- in waṣl stops on an al- word with naql only (wafi 106, budur 25): page 261's stop
+        word (the last of its sūrah). With no stop form chosen the pack takes naql by itself, as the engine does (ruled 2026-12-05); the stop's
         taḥqīq chosen with it is refused by both; the default (sakt) passes."""
-        pack, _ = self.built[("khallad", 32)]
+        pack, _ = self.built[("khallad", 261)]
         self.assertIn("khallad_sakt_al_waqf", [c["id"] for c in pack["constraints"]])
         w = next(i for i, k in enumerate(pack["keys"]) if k[2] == "w")
         first = pack["keys"][w][1][0]
@@ -125,12 +127,35 @@ class Packs(unittest.TestCase):
         with self.assertRaises(K.Disallowed):
             K.resolve(pack, {"sakt_al": "none", "waqf": first})
         with self.assertRaisesRegex(ValueError, "taḥrīr"):
-            P.page_view(self.m, "khallad", 32, choice={"sakt_al": "none", "waqf": first})
+            P.page_view(self.m, "khallad", 261, choice={"sakt_al": "none", "waqf": first})
         self.assertEqual(pack["keys"][w][1][K.indices(pack, {"sakt_al": "none"})[w]], "naql")
         self.same(pack, {"sakt_al": "none"})
         self.same(pack, {"sakt_al": "none", "waqf": "naql"})
         self.same(pack, {"waqf": "naql"})
         self.assertEqual(K.indices(pack, {})[w], 0)
+
+    def test_a_context_key_a_row_couples_to_a_page_key_is_kept(self):
+        """Warsh p62 is read from 3:91, whose imala_ya site is not on the page. The engine judges a read in span scope, so
+        `warsh_badal_dhawat_ya` (badal × imala_ya) binds there and refuses badal=tawassut with imala_ya at its default; the
+        pack holds the key, so its row binds and refuses the same. Dropping every key with no site on the page (the first form
+        of the filter) left the row unbound: the pack read the choice, the engine refused it."""
+        from render import pack as PK
+        pack = PK.build_page(self.m, "warsh", 62)[0]
+        names = [k[0] for k in pack["keys"]]
+        ref, stop = P.page_span("warsh", P.page_lines(62))
+        on_page = {b for ln in P.text_words(P.page_lines(62)) for b in ln}
+        occs = self.m.prepare("warsh", ref, stop)[5]
+        self.assertFalse([o for o in occs if (o.key or o.cat) == "imala_ya" and (
+            P.base(o.word) in on_page or (o.nxt and P.base(o.nxt) in on_page))])    # a context key
+        self.assertIn("imala_ya", names)
+        self.assertIn("warsh_badal_dhawat_ya", [c["id"] for c in pack["constraints"]])
+        with self.assertRaises(K.Disallowed):
+            K.resolve(pack, {"badal": "tawassut"})
+        with self.assertRaisesRegex(ValueError, "taḥrīr"):
+            P.page_view(self.m, "warsh", 62, choice={"badal": "tawassut"})
+        # a context key no row couples to a page key is not the page's (the engine's span has them, the page does not)
+        self.assertTrue({"naql", "naql_listed"} <= set(self.m.prepare("warsh", ref, stop)[6]))
+        self.assertFalse({"naql", "naql_listed"} & set(names))
 
     def test_keys_are_the_engines(self):
         for (r, p), (pack, _) in self.built.items():
@@ -138,8 +163,14 @@ class Packs(unittest.TestCase):
                 ref, stop = P.page_span(r, P.page_lines(p))   # as the page is read (a verse run over: no stop)
                 ch = self.m.choices(r, ref, stop=stop)
                 keys = {k: w for k, w, _ in pack["keys"]}
+                on_page = {b for ln in P.text_words(P.page_lines(p)) for b in ln}
+                occs = self.m.prepare(r, ref, stop)[5]
                 for k, w in ch.items():   # every choice the API lists, with its wujūh in its order (default first)
-                    self.assertEqual(keys[k], list(w), k)
+                    if k in keys:
+                        self.assertEqual(keys[k], list(w), k)
+                    else:   # a key whose sites are all in the context āyah before or the word after (`PageReader`) is not the page's
+                        self.assertFalse([o for o in occs if (o.key or o.cat) == k and (
+                            P.base(o.word) in on_page or (o.nxt and P.base(o.nxt) in on_page))], k)
 
     def test_catalogue_invariants(self):
         by_rawi = {}
@@ -187,8 +218,8 @@ class Packs(unittest.TestCase):
                     self.assertEqual(mine, theirs, (p, ch))
 
     def test_catalogue_labels(self):
-        """Every uṣūl and waqf key has a `what` and every wajh a label, from data/usul (render.pack.LABELS is empty);
-        the waqf forms carry the pages of mushaf_data.waqf, not the module's name."""
+        """Every uṣūl and waqf key has a `what` and every wajh a label, from data/labels.yaml (render.pack.LABELS is empty);
+        the waqf forms carry the pages of the books, not a module's name."""
         self.assertEqual(K.LABELS, {})
         for (r, p), (pk, fx) in self.built.items():
             cat = K.catalogue(r, {p: pk}, {p: fx})
@@ -203,8 +234,7 @@ class Packs(unittest.TestCase):
                         self.assertEqual(k["table"], "hamz_waqf")
                         for w in k["wujuh"]:
                             self.assertTrue(w["cites"], w)
-                            self.assertNotIn("mushaf_data", " ".join(w["cites"]))
-        self.assertEqual(K.label_of("naql", "hamz_waqf", __import__("mushaf_data.usul_tables", fromlist=["x"]).tables())[1], "naql")
+                            self.assertNotIn("mushaf_core", " ".join(w["cites"]))
 
     def test_pack_form_round_trips(self):
         for (r, p), (pack, _) in self.built.items():
@@ -230,7 +260,8 @@ class Scope(unittest.TestCase):
 
     def test_scope_is_every_page_of_the_built_surahs(self):
         last = K.last_surah()
-        self.assertGreaterEqual(last, 17)   # farsh of 1-17 built (data/farsh_books)
+        self.assertEqual(last, 114)   # farsh of 1-114 built (data/farsh_books)
+        self.assertEqual(K.pages_in_scope(), list(range(1, 605)))
         self.covers(K.pages_in_scope(), last)
 
     def test_a_scope_one_surah_short_is_caught(self):
@@ -258,11 +289,16 @@ class SameBytes(unittest.TestCase):
         import sys
         from pathlib import Path
         root = Path(K.__file__).resolve().parents[1]
-        code = ("from mushaf_data.api import Mushaf; from render import pack as K; "
+        code = ("from mushaf_model.api import Mushaf; from render import pack as K; "
                 "pk, fx = K.build_page(Mushaf(), 'abul_harith', 35); print(K._dump(pk) + K._dump(fx))")
-        out = [subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True,
-                              env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}).stdout
-               for seed in ("1", "3")]
+        # the two processes side by side (each builds the page from a cold start: about 15 s of CPU apiece)
+        procs = [subprocess.Popen([sys.executable, "-c", code], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": str(root)}) for seed in ("1", "3")]
+        out = []
+        for p in procs:
+            o, e = p.communicate()
+            self.assertEqual(p.returncode, 0, e)
+            out.append(o)
         import re
         as_base = [re.search(r'"as_base":\{[^}]*\}', o).group(0) for o in out]
         self.assertEqual(as_base[0], '"as_base":{"imala_alif_tanith":"imala_ya","ibdal_sakin_lam":"ibdal_sakin"}')
@@ -294,7 +330,7 @@ class ProvePages(unittest.TestCase):
                 (out / "facts" / "hafs" / f"{b}.json").write_text(json.dumps(
                     {str(p): {"largest": 3 if p == 12 else 1} for p in range(a, a + 8)}))
             with mock.patch.object(K, "OUT", out):
-                self.assertGreater(len(K.pages_in_scope()), 16)
+                self.assertEqual(len(K.pages_in_scope()), 604)
                 got = K.prove_pages(["hafs", "warsh"])
             self.assertEqual(got["hafs"], list(range(1, 17)))   # 42 spread over 16 built pages: all of them
             self.assertEqual(got["warsh"], [])                    # nothing built for him: nothing to prove
