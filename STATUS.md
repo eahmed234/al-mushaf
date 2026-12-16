@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 982 ran, 4 expected failures (82 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 139 pass (as of 2026-12-16, not run by CI) | 2026-12-15 | `python3 tools/test.py` |
+| Tests | 985 ran, 4 expected failures (83 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 139 pass (as of 2026-12-16, not run by CI) | 2026-12-15 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -54,10 +54,8 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 - **Khalaf against the print (2026-12-12; log entry of that name), left:** stop-on-hamzah faults (~88, ~50 words, 9
   places) and ~1,400 stop forms with no label. The imālah and sakt were fixed on 2026-12-15 (log, "Imālah and sakt
   missing"); seen then, not fixed: 30:39:4's imālah at a stop, a dead Warsh statement (wafi 148), 23:44 for Abū ʿAmr.
-- **An eased hamzah given a seat the rasm lacks** (seen 2026-12-16; needs a ruling, it moves the text): the model writes
-  a yāʾ or wāw under every eased second hamzah (`mushaf_model/hamz.py` `_eased`), also where the word has none: about 32
-  places (7:81, 7:113, 12:90, 13:5, 27:60-64, 38:8, 54:25 …). KFGQPC and the prints (p453, p529) write a standing dot
-  there; the rasm ruling of 2026-12-04 allows no added letter.
+- **أؤشهدوا 43:19:8** (seen 2026-12-16): the farsh text writes the eased hamzah as ء with the dot; the prints (p490,
+  Warsh and Qālūn) have the dot alone, as the 32 places changed that day (decisions.md). Not ruled on.
 - **Two hamzahs with kasrah across words, as drawn** (2026-12-15; crops `build/khalaf_fix/7_*.png`): the ibdāl is a
   bare alif where Warsh's print adds a small yāʾ; at 2:31 it also lacks the maddah of its ishbāʿ (wafi 94).
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the

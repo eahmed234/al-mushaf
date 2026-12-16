@@ -66,10 +66,14 @@ def _cluster_has_small_alif(w, h: int) -> bool:
     return False
 
 
-def _eased(seat_vowel: str | None, s: Seg, **kw) -> Seg:
-    """The hamzah eased on the seat of its vowel (its vowel kept in the segment; the writer draws the dot only)."""
-    v = seat_vowel or "a"
-    return Seg(rasm=SEAT_OF[v], hamzah="below" if s.vowel == "i" else "above", vowel=s.vowel, tashil=True, tags=s.tags, **kw)
+def _eased(s: Seg) -> Seg:
+    """The hamzah eased: a maftūḥah on an alif (Abū Jaʿfar's 36:19 too: his print, p441); a maksūrah or maḍmūmah on the yāʾ
+    or wāw the rasm gives it (أَئِنَّكُمۡ, أَؤُنَبِّئُكُم), or, where the rasm has none (أَءِذَا, أَءُنزِلَ), a standing dot and no letter, as
+    KFGQPC and the prints write it (p249, p453; docs/decisions.md, 2026-12-16). The writer draws the dot only, no vowel."""
+    seat, place = SEAT_OF[s.vowel or "a"], "below" if s.vowel == "i" else "above"
+    if seat == "ا" or (s.rasm == seat and not s.tatweel):
+        return Seg(rasm=seat, hamzah=place, vowel=s.vowel, tashil=True, tags=s.tags)
+    return Seg(tatweel=True, hamzah=place, tashil=True, tags=s.tags)
 
 
 # --- (b) inside the word --------------------------------------------------------------------------------------------
@@ -149,7 +153,7 @@ def find_hamzatayn(ctx: Ctx) -> list[Site]:
 
 
 def act_hamzatayn(ctx: Ctx, site: Site, v: str) -> list:
-    """The second eased on the seat of its vowel, or a long alif; an alif between the two (idkhāl); or the first a
+    """The second eased on its own seat or as a standing dot, or a long alif; an alif between the two (idkhāl); or the first a
     wāw."""
     if v in NONE:
         return []
@@ -160,7 +164,7 @@ def act_hamzatayn(ctx: Ctx, site: Site, v: str) -> list:
     if v == "ibdal_ula_waw":
         first = Seg(small="waw", vowel="a", tags=first.tags)
     if v in ("tashil", "tashil_idkhal", "ibdal_ula_waw"):
-        second = _eased(second.vowel, second)
+        second = _eased(second)
     elif v == "ibdal":
         second = Seg(rasm="ا", tags=second.tags | {"from_hamzah"})   # its madd sign is the lāzim rule's, before a sākin
     w[0], w[1] = first, second

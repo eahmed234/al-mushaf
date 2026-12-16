@@ -555,7 +555,7 @@
     bazzi:
     - '84:12:1'
 - id: eased_hamzah_no_seat
-  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes the tas-hīl sign on the seat: إنكم 7:81 and إن 7:113 (no seat in the rasm), أؤنبئكم 3:15
+  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes U+06EC, a standing dot where the rasm has no seat (2026-12-16): إنكم 7:81 and إن 7:113 (no seat in the rasm), أؤنبئكم 3:15
     (its wāw seat with sukūn and U+06DF); the repeated istifhām أءذا / أءنا 13:5, 17:49, 17:98 (batch 5 added 17:49, 17:98). Batch 18-114: the istifhām أءذا / أءنا 19:66, 23:82,
     27:67, 32:10, 37:16, 37:53, 56:47, 79:10, 79:11 (wafi 299, 317), Abū ʿAmr''s أءنكم 29:28, Nāfiʿ''s أؤشهدوا 43:19 (wafi 357), and the two hamzahs of one word أءله 27:60-64, أءنك
     37:52, أءنزل 38:8, أءذا 50:3, أءلقي 54:25 (wafi 87-89): the same sign difference, Qālūn''s and Abū ʿAmr''s idkhāl alif in both texts'

@@ -93,6 +93,10 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   أئمة), as KFGQPC's Ibn Kathīr and Abū ʿAmr and the printed muṣḥafs (Warsh print p609); one form for every rāwī, though
   KFGQPC's Warsh and Qālūn keep the yāʾ's two dots beside it. Drawing only (`web/src/shape.ts` `easedYa`); the text
   stays ي + U+06EC. On a wāw seat (3:15) the dot is over the wāw, as KFGQPC's al-Bazzī and al-Dūrī and the prints (p51).
+- **An eased hamzah gets no letter the rasm lacks** (ruled 2026-12-16): the second hamzah of أءذا, أءنا, أءله, أءنزل and the
+  like is written as a standing dot (tatweel + U+06EC, no vowel), not on an added yāʾ or wāw, as KFGQPC and the prints
+  have it (al-Makkī p160, p249, p382; Nāfiʿ p453, p529); 32 places. A yāʾ or wāw of the rasm stays the seat (6:19,
+  3:15), and a maftūḥah stays on an alif (Abū Jaʿfar's 36:19, his print p441). `mushaf_model/hamz.py` `_eased`.
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
