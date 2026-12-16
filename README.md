@@ -83,7 +83,7 @@ books → pipeline/ → data/ → mushaf_model/ → render/ → web/
 | `mushaf_model/` | the engine: the uṣūl model and its facade `api.py` | [docs/usul-model.md](docs/usul-model.md), [docs/api.md](docs/api.md) |
 | `mushaf_core/` | the shared base: the spine, paths, cache, ruwāt, YAML, text, verse counts, farsh features | [docs/architecture.md](docs/architecture.md) |
 | `render/`, `web/` | page views, reading packs, the TypeScript client and demo | [docs/render.md](docs/render.md) |
-| `mobile/` | the app's Capacitor shell around the web app build (Android; iOS on branch `ios-shell`) | [mobile/README.md](mobile/README.md) |
+| `mobile/` | the app's Capacitor shell around the web app build (Android and iOS) | [mobile/README.md](mobile/README.md) |
 | `pipeline/` | how book pages become `data/`: prompts, validators, builders, the farsh builds | [docs/extraction.md](docs/extraction.md) |
 | `checks/`, `tests/` | the engine against KFGQPC's eight published riwāyāt, al-Futūḥ and the books' lists | [docs/checks.md](docs/checks.md) |
 | `tools/` | fetch sources and books, build the spine, run tests, read a book page, the farsh editor, `check.py`, `recorded.py` | [docs/checks.md](docs/checks.md) |

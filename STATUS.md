@@ -34,7 +34,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
 | App entry | `web/src/app.ts`, `store.ts`, `npm run build:app` (docs/render.md "The app entry"): the reader on bundled packs, synced from the site | 2026-12-07 |
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
-| iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
+| iOS | Capacitor shell, run in the simulator only, on a GitHub Mac at each push to `main` that touches `mobile/` or `web/`: all checks pass (run 49930175996), the bars clear of the notch; spike branch `mobile-spike` not merged | 2026-12-16 |
 
 **Tools:** `python3 tools/ship.py` runs everything between an edit and a push, a minute or two for most fixes; deploy when GitHub passes ([docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
@@ -66,7 +66,6 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   the twelve ruwāt KFGQPC does not print, and only its 22 quick rows run in the suite; CI cannot run the web tests.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   Ruways' start at 80:25 (idah 287) has no start condition.
-  **In flight:** the iOS shell's first Mac run (Next steps 5).
 
 ## Needs a ruling
 
@@ -132,9 +131,8 @@ Rendering (by eye; sheets in `build/`):
    prints' Kūfī numbering; deploy, collect feedback; marks design (docs/04 §2). [docs/render.md](docs/render.md).
    **Imālah that holds only at a stop is not shown** (ruled 2026-12-09, Khalaf p312: 20:4:6, 20:7:7, 20:10:18; wafi
    156): on the word card (the word at a stop), a waqf toggle later (decisions.md, Rendering).
-5. **iOS:** when GitHub Actions works, read run 47899600743, fix what the first Mac run finds, look at the screenshots,
-   add iOS to `mobile/README.md`, merge `ios-shell`. Both apps: the real app id (not `dev.almushaf.app`), release
-   build and signing, a real device.
+5. **Both apps:** a real device (on iOS measure the time to the first page: 12 s in the simulator), the real app id (not
+   `dev.almushaf.app`), release build and signing.
 6. **The app's visual design** ("Madinah print"; mock-ups from a design canvas): left of the log's "The reader's
    critique of 2026-12-07", 22 findings (dark / sepia theme, screen-reader text layer, first-run rāwī choice), sūrah
    header, rukūʿ margin (Needs a ruling 10), options sheet and word card, a real phone, notch insets.

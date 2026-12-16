@@ -18,6 +18,14 @@ first in a new session; the overview for newcomers is `README.md`. The dated log
 spike, milestones 0-4, sūrahs 1-6, every number on the way) are in `docs/history.md`; read the entry
 there when a decision below needs its reasons.
 
+## The iPhone shell on a Mac (2026-12-16)
+
+The run of 2026-12-07 never left GitHub's queue and could be neither cancelled nor rerun; a new one (49926512815) ran in
+12 minutes: the app built, drew and synced; check d1 failed because the test counted `state.json` twice. The branch was
+then brought up to `main` (the reader's shell), and run 49930175996 passed every check. Fixed on the way: the phone's
+status line and notices sat at a fixed 72 px, over the bar on a screen with a notch; `assets_from_site.mjs` did not fetch
+the āyah indexes. Added: `a_bars_safe_area`. The branch is merged; the workflow now runs on pushes to `main`.
+
 ## Where things are
 
 Three git repos on GitHub (eahmed234): `al-mushaf` (**public**: never commit book text), `mushaf` (private), and `al-mushaf-extractions` (private: `pipeline/out/` is its own repo, because the model outputs quote the books; commit and push there after each extraction run):

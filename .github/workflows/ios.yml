@@ -6,7 +6,7 @@ name: iOS simulator
 on:
   workflow_dispatch:
   push:
-    branches: [ios-shell]
+    branches: [main]
     paths: ["mobile/**", "web/**", ".github/workflows/ios.yml"]
 
 permissions:

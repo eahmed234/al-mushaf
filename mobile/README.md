@@ -29,7 +29,7 @@ State is read from the web view over its devtools socket (debug build; `adb forw
 
 ## What has been run (Android emulator only, 2026-12-07)
 
-Emulator: AVD `almushaf`, Android 17 (API 37) google_apis x86_64, WebView 145. Not run: a real Android device, iOS, a
+Emulator: AVD `almushaf`, Android 17 (API 37) google_apis x86_64, WebView 145. Not run: a real Android device, a
 release build, signing, Play packaging. All numbers are emulator numbers.
 
 Checks a (offline start on the seed), b (pages and timings), c (online, "Readings are up to date."), d1-d5
@@ -58,3 +58,15 @@ Findings:
 - A retry in `store.ts` was answered from the web view's HTTP cache (pack files are served immutable), so a wrong
   download was retried with the same bytes; fixed the same day (a retry now fetches with `cache: "reload"`;
   `web/test/store.test.ts`).
+
+## iOS: what has been run (simulator only, 2026-12-16)
+
+`.github/workflows/ios.yml` builds the app on a GitHub Mac and runs `node scripts/ios.mjs` at each push to `main` that
+touches `mobile/` or `web/`, or by hand (`gh workflow run ios.yml`); about 12 minutes. The web build's inputs come from
+the deployed site (`npm run build:app:site` in `web/`), so the run needs no books or sources. The page drives itself with
+`ios-test/probe.js`, which is added to the test app only. Evidence is the run's `ios-report` artifact.
+
+Run 49930175996: iPhone 18 Pro, iOS 27.2, Xcode 27.2. Checks a to e are Android's; all passed. `a_bars_safe_area`
+measures the phone's bars and the status line against the screen's safe area, and must catch the spacing taken out.
+Not run: a real iPhone, a signed or release build. Simulator numbers: page turn median 186 ms; first page 12.4 s from the
+launch command (the simulator's own start included), to be measured on a phone.
