@@ -435,6 +435,21 @@ export function seatLetters(cps: readonly string[], letter: readonly number[]): 
   return out;
 }
 
+/** The tas-hīl dot (U+06EC) on a wāw seat (أؤنبئكم 3:15): base and dot of each such letter, as code-point indices. The font
+ *  has no anchor for it and leaves the dot on the baseline after the wāw, over the next letter; `pieces` sets it
+ *  centred over the wāw, `WAW_DOT.gap` above its ink, as KFGQPC (al-Bazzī, al-Dūrī) and the prints (p51) draw it. */
+export const WAW_DOT = { gap: 90 } as const;
+const WAW = 0x0648;
+export function wawDots(cps: readonly string[], letter: readonly number[]): { base: number; dot: number }[] {
+  const out: { base: number; dot: number }[] = [];
+  cps.forEach((c, dot) => {
+    if (c.codePointAt(0) !== DOT_SIGN) return;
+    const base = letter.indexOf(letter[dot]);
+    if (cps[base].codePointAt(0) === WAW && !cps.some((m, j) => letter[j] === letter[dot] && m.codePointAt(0) === DAGGER)) out.push({ base, dot });
+  });
+  return out;
+}
+
 // Arabic joining types (Unicode ArabicShaping.txt), for the letters the spine and the engine write. Dual-joining
 // (tatweel left out: here it is only the tas-hīl dot letter's, which joins nothing) and right-joining letters.
 const DUAL_JOINING = /^[\u0626\u0628\u062a-\u062e\u0633-\u063a\u0641-\u0647\u0649\u064a\u066e\u066f\u0678-\u0687\u069a-\u06bf\u06c1\u06c2\u06cc\u06ce\u06d0\u06d1\u06fa-\u06fc\u06ff]$/u;
@@ -631,6 +646,26 @@ export function seatFault(shaper: Pick<Shaper, "inkBounds">, text: string, ps: r
   return null;
 }
 
+/** A word's tas-hīl dots on a wāw as drawn (WAW_DOT), checked: each over its wāw's ink, centred, and over no other
+ *  glyph's box. Returns what fails, else null. */
+export function wawFault(shaper: Pick<Shaper, "inkBounds">, text: string, ps: readonly Piece[]): string | null {
+  const cps = Array.from(text);
+  const box = (q: Piece) => { const [a, b, c, d] = shaper.inkBounds(q.g); return [q.x + a * q.scale, q.y + b * q.scale, q.x + c * q.scale, q.y + d * q.scale]; };
+  for (const s of wawDots(cps, letterIndex(cps))) {
+    const dot = ps.find((q) => q.ch === s.dot), waw = ps.find((q) => q.ch === s.base);
+    if (!dot || !waw) return `${text}: no dot or no wāw`;
+    const [x0, y0, x1, y1] = box(dot), [w0, , w1, top] = box(waw);
+    if (y0 < top) return `${text}: the dot is not above its wāw`;
+    if (Math.abs((x0 + x1) / 2 - (w0 + w1) / 2) > 1) return `${text}: the dot is off its wāw`;
+    for (const o of ps) {
+      if (o === dot) continue;
+      const [a0, b0, a1, b1] = box(o);
+      if (a1 > x0 && a0 < x1 && b1 > y0 && b0 < y1) return `${text}: the dot overlaps glyph ${o.g}`;
+    }
+  }
+  return null;
+}
+
 /** Abū Jaʿfar's sakt signs (SAKT): every small sīn of the word over its own letter, and room between letters where a
  *  sīn would come within `clear` of another glyph. `shapeWith(kash)` shapes the word with tatweels after some letters. */
 function placeSakt(shaper: Shaper, sinG: number, cps: readonly string[], letter: readonly number[],
@@ -703,6 +738,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   const seats = seatLetters(cps, letter);
   // each such letter goes to the font in one order, whichever was typed (a sort by HarfBuzz would merge the two marks'
   // clusters): on an alif, the dot before a CGJ and the small alif after it; else the dot last (the sorted order)
+  const onWaw = wawDots(cps, letter);
   const reorder = new Map<number, number[]>(), onDagger: { dagger: number; dot: number }[] = [];
   for (const [lt, s] of seats) {
     const alif = cps[s.base].codePointAt(0) === ALIF, marks: number[] = [];
@@ -771,6 +807,13 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
       const [ox0, oy0, ox1] = shaper.inkBounds(o.g);
       o.x = d.x + (ax0 + ax1) / 2 - (ox0 + ox1) / 2;
       o.y = d.y + ay1 + SEAT.gap - oy0;
+    }
+    for (const s of onWaw) {   // the dot over its wāw (WAW_DOT)
+      const w = ps.find((q) => q.ch === s.base), o = ps.find((q) => q.ch === s.dot);
+      if (!w || !o) continue;
+      const [wx0, , wx1, wy1] = shaper.inkBounds(w.g), [ox0, oy0, ox1] = shaper.inkBounds(o.g);
+      o.x = w.x + (wx0 + wx1) / 2 - (ox0 + ox1) / 2;
+      o.y = w.y + wy1 + WAW_DOT.gap - oy0;
     }
     return { ps, x, slotAt };
   };

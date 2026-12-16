@@ -92,7 +92,7 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **The eased hamzah on a yāʾ seat is drawn as KFGQPC draws it** (2026-12-15): a bare seat with the dot under it (أئنكم,
   أئمة), as KFGQPC's Ibn Kathīr and Abū ʿAmr and the printed muṣḥafs (Warsh print p609); one form for every rāwī, though
   KFGQPC's Warsh and Qālūn keep the yāʾ's two dots beside it. Drawing only (`web/src/shape.ts` `easedYa`); the text
-  stays ي + U+06EC.
+  stays ي + U+06EC. On a wāw seat (3:15) the dot is over the wāw, as KFGQPC's al-Bazzī and al-Dūrī and the prints (p51).
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
