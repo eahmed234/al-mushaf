@@ -29,7 +29,7 @@ render/page.py  view() / page_view()                  page view, schema 5
         └──► python -m render.pack build                     (calls render.page.view in-process, once per choice
                │                                              combination; it does not read build/page/)
                ├─ build/pack/madinah15/{rawi}/pAAA-BBB.json   page packs, 8 pages a bundle
-               ├─ build/pack/madinah15/index.json             bundles, pages, input hash
+               ├─ build/pack/madinah15/index.json             bundles, pages, hashes of their files
                ├─ build/pack/options/{rawi}.json              options catalogue
                └─ build/pack/facts/{rawi}/…                   catalogue inputs (not published)
              python -m render.pack vectors → build/pack/vectors/{rawi}.json   (tests only)
@@ -73,7 +73,7 @@ Corrections to the usual picture:
 | Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | the engine's loaders import `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
 | `render.page --shape-dump` | `uharfbuzz` | The `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its dumps). |
 | `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | The same extras. |
-| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `node --test test/` on `.ts` files. Developed on Node 26; CI uses Node 24. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
+| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `scripts/test.ts`: the corpus checks on 7 workers with a pass cache (`test/corpus.ts`), then `node --test test/`. Developed on Node 26; CI uses Node 24. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
 
 Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from
 the repo root.
@@ -105,14 +105,13 @@ $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 $PY -m render.page --page 1-49 268-604 --all --shape-dump
 
 # reading packs and catalogues from the uṣūl model (the only engine since stage 4, 2026-12-10):
-# 20 ruwāt × pages 1-604, 1,520 bundles, about 32 min wall with --jobs 7 (build/pack/build.json: 1,915 s, 13,311
-# worker-seconds, 2026-12-10). Incremental by input hash; any change to mushaf_model/*.py rebuilds every bundle.
+# 20 ruwāt × pages 1-604, 1,520 bundles; COLD from nothing, else only the pages the edits reach
 # The pages are render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of
 # data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 7
 $PY -m render.pack vectors          # build/pack/vectors/, needed by web/test/pack.test.ts
 $PY -m render.pack validity         # build/pack/vectors/validity.json, needed by web/test/reading.test.ts
-$PY -m render.pack prove            # optional: random choices against the engine and the relation (about 35,000)
+$PY -m render.pack prove            # random choices against the engine and the relation (--all: about 35,000)
 
 cd web
 npm ci
@@ -130,7 +129,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (195 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run deploy` | `npm run build`, then `npx wrangler pages deploy dist --project-name al-mushaf --branch main` (Cloudflare Pages; needs a wrangler login) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `node --test test/`; reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
+| `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again); reads `build/page/`, `build/pack/`, `web/public/pack/v5/` and `sources/`, so run the exports and `npm run assets` first |
 
 The packs of pages 1-604 are live; deploys are recorded in STATUS.md and tagged `pack-v5-DATE`. Whether the site's web
 code is the current build is not checked here.
@@ -316,11 +315,11 @@ A pack lets a client with no engine compute the page view of any rāwī, page an
 | File | Content |
 | --- | --- |
 | `madinah15/{rawi}/pAAA-BBB.json` | `{schema, rawi, layout, bundle, hash, pages: {"19": pack, …}}`, 8 pages a bundle (`bundle_of`) |
-| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, hash, widen, bytes}}}`: the build's own record (`hash` is the input hash, below); the site and the apps read the published index instead (§7, [packs.md](packs.md)) |
+| `madinah15/index.json` | `{schema, bundles: {"rawi/pAAA-BBB": {pages, widen, bytes, files}}}`: the build's own record (`files`: hashes of the bundle and its facts); the site and the apps read the published index instead (§7, [packs.md](packs.md)) |
 | `options/{rawi}.json` | the options catalogue |
 | `facts/{rawi}/pAAA-BBB.json` | per page: what the catalogue needs (tables, cites, stop word); remakes the catalogue without the engine (`render.pack catalogue`) |
 | `vectors/{rawi}.json` | 64 test cases per rāwī (default, single switches, farsh, multi-key, one disallowed, one unknown wajh), 10 with the whole expected view, the rest by sha256 |
-| `proof.json`, `build.json` | `prove`'s result; the last build's summary and sizes |
+| `proof.json`, `build.json` | `prove`'s result; the last build's summary (`render.pack sizes` prints the sizes) |
 
 ### A page pack
 
@@ -393,12 +392,14 @@ failures; constraint proof 0 mismatches for every rāwī. The refused count foll
 Canonical JSON: the view without `choice`, `json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`,
 UTF-8, sha256 hex. `pack.ts canonicalJSON` reproduces Python's key order by code point.
 
-**Incremental build.** A bundle is rebuilt when `input_hash` changes. The hash covers `data/`, `mushaf_core/*.py`,
-`render/page.py`, `lines.py`, `numbering.py`, `marks.py`, `ruku_marks.py`, `validity.py`, `mushaf_model/*.py`, the spine, the font, and the
-pack-making functions of `pack.py`. The catalogue is remade on every build. The input hash is one value for every bundle of a
-build, so any edit rebuilds them all; a bundle's bytes are the same whenever its content is (no field follows the
-process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names each file by the sha256 of
-its bytes (§7), so an app downloads only what changed.
+**Incremental build.** A page is built again when an edit since the last build reaches it: it ran the engine lines that
+changed, or holds the slots (`mushaf_core/reach.py`; [checks.md](checks.md), "What an edit reaches"; kept in
+`build/pack/state.json.gz`), or the pack-making functions of `pack.py`, the spine or the font changed. A bundle whose files are not as the
+build left them is built again. A rāwī's catalogue, vectors and validity vectors are remade when his bundles or what else
+they are made from changed (`build/pack/made.json`). `build --force` builds everything. `prove` reads every page built
+since it was last proved and three others per rāwī; `--all` its whole choice of pages. A bundle's bytes are the same whenever its
+content is (no field follows the process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names
+each file by the sha256 of its bytes (§7), so an app downloads only what changed.
 
 **`prove` samples what is built** (`built_pages`, from `index.json`): 42 pages per rāwī, or one in seven where more
 are built, and every built page where a word depends on 3+ keys; the scope's pages with no pack are listed as
@@ -505,6 +506,8 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 
 | File | Checks |
 | --- | --- |
+| `corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_checks.ts`, `sections.ts`, `corpus_worker.ts` | not tests: the checks over every page view, shaping dump and rāwī, run once on 7 workers before the test files, which read the totals. An item whose bytes are those it passed under is not checked again; any change to `web/src`, the checks, the font or HarfBuzz checks all (`build/cache/web/`; a failure is never kept) |
+| `corpus.test.ts` | that cache and those checks: a broken input for each, an altered page checked again, a page's layouts sharing one fit equal to their own |
 | `parity.test.ts` | harfbuzzjs against the Python shape dumps, every word, glyph for glyph; font sha256 |
 | `round_zero.test.ts` | every U+0652 of every exported view's words shapes to the font's round zero (U+06DF) and every U+06E1 to its sukūn (`zeroFaults`); the font still draws U+0652 sukūn-shaped; the oval zero untouched; broken input: `MADINA` without 0652 → 06DF |
 | `pack.test.ts` (+ `packs.ts` helper) | `pack.ts resolve` against every rāwī's vectors (`vectors/validity.json` is `reading.test.ts`'s) |
@@ -543,8 +546,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_lines.py`, `test_marks
 
 The rāwī list is the ruwāt with packs in the index. A rāwī's pages are his pack pages plus his published views. A
 bundle's sha256 is that of its published bytes, which hold no build hash: a rebuild that leaves a bundle's content the
-same leaves its name and sha256 the same (the build's `input_hash` is one value for every bundle and changes with any
-input, so publishing it would have made every bundle look changed on every rebuild).
+same leaves its name and sha256 the same (the build's own `hash` field is dropped).
 
 ### The app entry
 

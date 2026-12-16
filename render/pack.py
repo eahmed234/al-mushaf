@@ -12,7 +12,7 @@ This module knows no qirāʾāt rule and writes no text of its own: every text, 
 from `mushaf_model.api` and data/. Output, under build/pack/:
 
     madinah15/{rawi}/{bundle}.json   one bundle of page packs ({"schema", "rawi", "bundle", "pages": {"19": pack}})
-    madinah15/index.json             the bundles: per rāwī, which pages each holds; the input hash of each
+    madinah15/index.json             the bundles: per rāwī, which pages each holds; the hash of its files
     options/{rawi}.json              the options catalogue (below)
     vectors/{rawi}.json              test cases for another resolver
     proof.json                       `prove`'s result
@@ -71,9 +71,11 @@ first assignment of the constraint's other keys that allows both readings is tak
 allowed combination of its deps, read whole. That the item depends on nothing else is not derived but tested:
 `prove` draws random many-key choices on 40+ pages per rāwī and compares with the engine.
 
-Incremental: a bundle is rebuilt when its input hash (`input_hash`: data/, mushaf_core/*.py, render/page.py and
-lines.py, mushaf_model/*.py and render/validity.py, the spine, the font, and the
-code of this file that makes a pack) changed; the catalogue is remade each run.
+Incremental: a page is built again when an edit since the last build reaches it (mushaf_core/reach.py: the engine lines its
+build ran, the words it reads; kept in build/pack/state.json.gz), or the code of this file that makes a pack changed; a
+rāwī's catalogue, vectors and validity vectors when his bundles or what else they are made from changed (made.json).
+`build --force` builds every page. `prove` reads the pages built since they were last proved and a few others; `--all`, its
+whole choice of pages.
 
 Canonical JSON (vectors, proofs): the view without its `choice` key, `json.dumps(v, ensure_ascii=False,
 sort_keys=True, separators=(",", ":"))`, encoded as UTF-8; sha256 of those bytes, hex. Numbers in a view are integers
@@ -82,6 +84,7 @@ or the line widths (floats < 1 written by Python's shortest repr, the same digit
 from __future__ import annotations
 
 import argparse
+import gc
 import gzip
 import hashlib
 import itertools
@@ -90,6 +93,7 @@ import os
 import random
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 
 PACK_SCHEMA = 5   # 5: the views inside are render.page's schema 5 (a farsh word's `farsh` only where its reading differs,
@@ -780,25 +784,41 @@ def pages_in_scope(last: int | None = None) -> list[int]:
     return out
 
 
-def input_hash() -> str:
-    """Everything a pack is made from: data/, the engine, render's page code and this file, the spine."""
+def _own_code() -> str:
+    """This file's code that makes or reads a page pack, and the files no tracer sees opened: a change to any makes every
+    kept page stale (the catalogue, vectors and proof have their own, `_made`)."""
+    from mushaf_core import reach
     from mushaf_core.paths import SPINE
-    h = hashlib.sha256()
-    files = sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
-    files += sorted((ROOT / "mushaf_core").glob("*.py"))
-    files += sorted((ROOT / "mushaf_model").glob("*.py")) + [ROOT / "render" / "validity.py"]
-    files += [ROOT / "render" / f for f in ("page.py", "lines.py", "numbering.py", "marks.py", "ruku_marks.py")]
-    files += [SPINE] if SPINE.exists() else []
     from . import page as P
-    files += [P.FONT] if P.FONT.exists() else []
-    for f in files:
-        h.update(str(f.relative_to(ROOT) if f.is_relative_to(ROOT) else f.name).encode())
-        h.update(hashlib.sha256(f.read_bytes()).digest())
-    import inspect   # this file's code that makes a pack (the catalogue, proof and vectors are remade every run)
-    for x in (PACK_SCHEMA, PRODUCT_CAP, BUNDLE, canonical, indices, violated, pack_form, word_items, _skeleton, _cj,
-              PageReader, _page_keys, _partners, _bases, switchable, find_deps, fill, build_page, facts, _place):
-        h.update((inspect.getsource(x) if callable(x) else repr(x)).encode())
-    return h.hexdigest()
+    h = [hashlib.sha256(f.read_bytes()).hexdigest() for f in (SPINE, P.FONT) if f.exists()]
+    return reach.source_of(h, PACK_SCHEMA, PRODUCT_CAP, canonical, indices, violated, _numbered, pack_form, word_items,
+                           _skeleton, _cj, PageReader, _page_keys, _partners, _bases, switchable, find_deps, fill,
+                           build_page, facts, _place)
+
+
+def _holds():
+    """Whether a page's unit reads any of some slots: the words of its span (render.page.page_span) and the word after it."""
+    from mushaf_model import span as SP
+    from . import page as P
+    order, pos = P._order()
+
+    @lru_cache(maxsize=None)
+    def around(rawi: str, page: int) -> frozenset:
+        ref, _ = P.page_span(rawi, P.page_lines(page))
+        ws = SP.span(rawi, ref)
+        i, j = pos[P.base(ws[0])], pos[P.base(ws[-1])]
+        return frozenset(order[max(0, i - 1):j + 2])
+
+    def holds(unit: str, slots, ruwat) -> bool:
+        rawi, _, page = unit.partition(":")
+        if ruwat is not None and rawi not in ruwat:
+            return False
+        return slots is None or not around(rawi, int(page)).isdisjoint({P.base(s) for s in slots})
+    return holds
+
+
+def _state_file() -> Path:
+    return OUT / "state.json.gz"
 
 
 def bundle_of(page: int) -> str:
@@ -809,80 +829,198 @@ def bundle_of(page: int) -> str:
 _M = None
 
 
-def _worker(job):
-    global _M
-    rawi, pages, widen = job
+_T = None
+
+
+def _init_worker() -> None:
+    """A build process's start (a fresh interpreter): every file the engine opens from here on is seen (mushaf_core/reach.py)."""
+    global _M, _T
+    from mushaf_core import reach
+    _T = reach.Tracer()
     from mushaf_model.api import Mushaf
-    if _M is None:
-        _M = Mushaf()
+    _M = Mushaf()
+
+
+def _worker(job):
+    """One page for some ruwāt: [(rāwī, pack, facts, error, the lines it ran)], the files used, seconds."""
+    from mushaf_core import reach
+    from mushaf_model import records
+    page, ruwat, widen = job
     t0 = time.time()
-    packs, fx, errors = {}, {}, []
-    for p in pages:
-        try:
-            packs[p], fx[p] = build_page(_M, rawi, p, widen)
-        except Exception as e:   # noqa: BLE001 - reported
-            errors.append({"rawi": rawi, "page": p, "error": f"{type(e).__name__}: {e}"})
-    return rawi, pages, packs, fx, errors, time.time() - t0
+    out = []
+    gc.disable()
+    for rawi in ruwat:
+        reach.fresh_unit(_M)
+        records._HAFS.clear()
+        pack = fx = err = None
+        with _T as ran:
+            try:
+                pack, fx = build_page(_M, rawi, page, widen)
+            except Exception as e:   # noqa: BLE001 - reported
+                err = {"rawi": rawi, "page": page, "error": f"{type(e).__name__}: {e}"}
+        out.append((rawi, pack and _dump(pack), fx and _dump(fx), err, ran))
+    gc.collect()
+    return page, out, _T.opened | reach.loaded(), time.time() - t0
 
 
 def _dump(x) -> str:
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
 
+def _sha(f: Path) -> str | None:
+    return hashlib.sha256(f.read_bytes()).hexdigest()[:16] if f.exists() else None
+
+
+def _bundle_files(rawi: str, b: str) -> tuple[Path, Path]:
+    return OUT / LAYOUT / rawi / f"{b}.json", OUT / "facts" / rawi / f"{b}.json"
+
+
 def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: bool = False) -> dict:
-    from multiprocessing import get_context
+    """Builds the pages the edits since the last build reach (mushaf_core/reach.py: the lines each page ran, the slots it
+    reads), and those never built; `force`: all. A bundle whose files are not as the build left them is built again."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    from mushaf_core import reach
     t0 = time.time()
-    h = input_hash()
     root = OUT / LAYOUT
     idx_f = root / "index.json"
     index = json.loads(idx_f.read_text()) if idx_f.exists() else {"schema": PACK_SCHEMA, "bundles": {}}
-    facts_dir = OUT / "facts"
-    todo = []
-    by_bundle: dict[str, list[int]] = {}
-    for p in pages:
-        by_bundle.setdefault(bundle_of(p), []).append(p)
-    for r in ruwat:
-        for b, ps in by_bundle.items():
-            cur = index["bundles"].get(f"{r}/{b}")
-            if not force and cur and cur["hash"] == h and cur["widen"] == widen and set(ps) <= set(cur["pages"]) \
-                    and (root / r / f"{b}.json").exists():
-                continue
-            todo.append((r, ps, widen))
-    errors, secs = [], 0.0
-    done = 0
-    with get_context("fork").Pool(jobs) as pool:
-        for rawi, ps, packs, fx, errs, dt in pool.imap_unordered(_worker, todo):
-            errors += errs
-            secs += dt
-            b = bundle_of(ps[0])
-            f = root / rawi / f"{b}.json"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            old = json.loads(f.read_text()) if f.exists() else {"pages": {}}
-            if old.get("hash") != h:
-                old = {"pages": {}}
-            allp = {**old["pages"], **{str(p): packs[p] for p in packs}}
-            f.write_text(_dump({"schema": PACK_SCHEMA, "rawi": rawi, "layout": LAYOUT, "bundle": b, "hash": h,
-                                "pages": dict(sorted(allp.items(), key=lambda kv: int(kv[0])))}) + "\n",
-                         encoding="utf-8")
-            ff = facts_dir / rawi / f"{b}.json"
-            ff.parent.mkdir(parents=True, exist_ok=True)
-            oldf = json.loads(ff.read_text()) if ff.exists() and old["pages"] else {}
-            ff.write_text(_dump({**oldf, **{str(p): fx[p] for p in fx}}) + "\n", encoding="utf-8")
-            index["bundles"][f"{rawi}/{b}"] = {"pages": sorted(int(p) for p in allp), "hash": h, "widen": widen,
-                                               "bytes": f.stat().st_size}
-            done += 1
-            print(f"\r{done}/{len(todo)} bundles", end="", file=sys.stderr, flush=True)
-    print(file=sys.stderr)
-    root.mkdir(parents=True, exist_ok=True)
-    idx_f.write_text(json.dumps(index, indent=1) + "\n")
-    cat_dir = OUT / "options"
-    cat_dir.mkdir(parents=True, exist_ok=True)
-    for r in ruwat:
+    extra = f"{_own_code()}:{widen}"
+    st, why = None if force else reach.State.load(_state_file()), ["everything" if force else "nothing kept from an earlier build"]
+    if st is None:
+        st = reach.State(extra=extra)
+    else:
+        _, why, st = st.reached(_holds(), extra=extra)
+    wanted = [(r, p) for r in ruwat for p in pages]
+    for k in {(r, bundle_of(p)) for r, p in wanted}:
+        cur = index["bundles"].get("/".join(k))
+        if not cur or cur.get("files") != [_sha(f) for f in _bundle_files(*k)]:
+            a = int(k[1][1:4])
+            for p in range(a, a + BUNDLE):
+                st.units.pop(f"{k[0]}:{p}", None)
+    by: dict[int, list[str]] = {}
+    for r, p in wanted:
+        if f"{r}:{p}" not in st.units:
+            by.setdefault(p, []).append(r)
+    todo = [(p, rs[i:i + 5], widen) for p, rs in sorted(by.items()) for i in range(0, len(rs), 5)]
+    n = sum(len(rs) for rs in by.values())
+    if n:
+        print(f"building {n} of {len(wanted)} pages ({'; '.join(why)[:300]})", file=sys.stderr, flush=True)
+    errors, secs, changed, used = [], 0.0, [], set()
+    fresh: dict[tuple, dict[int, tuple]] = {}
+    if todo:
+        with ProcessPoolExecutor(min(jobs, len(todo)), initializer=_init_worker) as ex:
+            for i, (page, rows, files, dt) in enumerate(ex.map(_worker, todo), 1):
+                secs += dt
+                used |= files
+                for rawi, pack, fx, err, ran in rows:
+                    if err:
+                        errors.append(err)
+                        continue
+                    fresh.setdefault((rawi, bundle_of(page)), {})[page] = (pack, fx)
+                    st.add(f"{rawi}:{page}", ran, {"read": round(t0), "proved": False})
+                print(f"\r{i}/{len(todo)} jobs", end="", file=sys.stderr, flush=True)
+        print(file=sys.stderr)
+        reach.add_inputs(st, used)
+    for (rawi, b), got in sorted(fresh.items()):
+        f, ff = _bundle_files(rawi, b)
+        a = int(b[1:4])
+        old = json.loads(f.read_text())["pages"] if f.exists() else {}
+        oldf = json.loads(ff.read_text()) if ff.exists() else {}
+        text = {int(p): _dump(v) for p, v in old.items() if int(p) in range(a, a + BUNDLE) and p in oldf}
+        textf = {int(p): _dump(v) for p, v in oldf.items() if int(p) in text}
+        changed += [[rawi, p] for p, (pack, _) in sorted(got.items()) if text.get(p) != pack]
+        text.update({p: x for p, (x, _) in got.items()})
+        textf.update({p: x for p, (_, x) in got.items()})
+        body = ",".join(f'"{p}":{text[p]}' for p in sorted(text))
+        head = _dump({"schema": PACK_SCHEMA, "rawi": rawi, "layout": LAYOUT, "bundle": b,
+                      "hash": hashlib.sha256(body.encode()).hexdigest()})
+        for x, t in ((f, f'{head[:-1]},"pages":{{{body}}}}}\n'),
+                     (ff, "{" + ",".join(f'"{p}":{textf[p]}' for p in sorted(textf)) + "}\n")):
+            x.parent.mkdir(parents=True, exist_ok=True)
+            x.write_text(t, encoding="utf-8")
+        index["bundles"][f"{rawi}/{b}"] = {"pages": sorted(text), "widen": widen, "bytes": f.stat().st_size,
+                                           "files": [_sha(f), _sha(ff)]}
+    if fresh or not idx_f.exists():
+        root.mkdir(parents=True, exist_ok=True)
+        index["bundles"] = dict(sorted(index["bundles"].items()))
+        idx_f.write_text(json.dumps(index, indent=1) + "\n")
+    st.save(_state_file())
+    t1 = time.time()
+    _each("options", ruwat, jobs, index)
+    return {"pages_built": n, "why": why[:20], "changed": changed, "errors": errors, "worker_seconds": round(secs, 1),
+            "catalogue_seconds": round(time.time() - t1, 1), "wall_seconds": round(time.time() - t0, 1)}
+
+
+# --- one file per rāwī, made from his bundles --------------------------------------------------------------------------
+
+def _sources(kind: str) -> str:
+    """What else than his bundles a rāwī's file of this kind is made from: the code and data beside the engine's."""
+    from mushaf_core import reach
+    h = hashlib.sha256()
+    files = [ROOT / "render" / f for f in ("validity.py", "numbering.py", "page.py", "lines.py")]
+    files += [ROOT / "mushaf_model" / "relations.py", *(f for f in sorted((ROOT / "data").glob("*.yaml")) if f.name != "kfgqpc_explained.yaml"),
+              *sorted((ROOT / "data" / "relations").rglob("*.yaml")), *sorted((ROOT / "data" / "statements").glob("*.yaml"))]
+    if kind == "options":   # (its place list, Mushaf.places, and the pages in scope: data/farsh_books' names)
+        files += [ROOT / "mushaf_model" / "api.py"]
+        h.update(str(last_surah()).encode())
+    for f in files:
+        h.update(f.name.encode() + hashlib.sha256(f.read_bytes()).digest())
+    own = {"options": (catalogue, bindings, label_of, WAQF_CITES, WAQF_TABLE, LISTED_ONLY, CONS_RULE, CONS_WHOLE),
+           "vectors": (vectors, resolve, random_choice, canonical, digest), "validity": ()}[kind]
+    h.update(reach.source_of(*own).encode())
+    return h.hexdigest()
+
+
+def _make(job: tuple) -> str:
+    """Makes one rāwī's catalogue, vectors or validity vectors."""
+    kind, r = job
+    if kind == "options":
         packs, fx = load_rawi(r)
-        if packs:
-            (cat_dir / f"{r}.json").write_text(_dump(catalogue(r, packs, fx)) + "\n", encoding="utf-8")
-    return {"bundles_built": len(todo), "errors": errors, "worker_seconds": round(secs, 1),
-            "wall_seconds": round(time.time() - t0, 1), "hash": h}
+        out = catalogue(r, packs, fx) if packs else None
+    elif kind == "vectors":
+        out = vectors(r)
+    else:
+        from mushaf_model.api import Mushaf
+        from . import validity
+        f = OUT / "options" / f"{r}.json"
+        out = validity.vectors(Mushaf(), r, json.loads(f.read_text())) if f.exists() else None
+    return _dump(out)
+
+
+def _each(kind: str, ruwat: list[str], jobs: int, index: dict | None = None) -> dict[str, str]:
+    """`_make` for every rāwī whose bundles, or the code and data the file is made from, changed since it was made
+    (build/pack/made.json); returns the text of each remade."""
+    from multiprocessing import get_context
+
+    from mushaf_core import reach
+    index = index or json.loads((OUT / LAYOUT / "index.json").read_text())
+    made_f = OUT / "made.json"
+    made = json.loads(made_f.read_text()) if made_f.exists() else {}
+    src = _sources(kind)
+    st = reach.State.load(_state_file()) if kind == "validity" else None
+    key, out = {}, {}
+    for r in ruwat:
+        h = hashlib.sha256(src.encode())
+        if kind != "validity":
+            h.update(_dump({k: b.get("files") for k, b in sorted(index["bundles"].items()) if k.startswith(r + "/")}).encode())
+        else:   # (his catalogue, and the stop forms the engine gives on the pages it names: remade when one was read again)
+            f = OUT / "options" / f"{r}.json"
+            cat = json.loads(f.read_text()) if f.exists() else {"keys": []}
+            stops = [x["page"] for k in cat["keys"] if k["kind"] == "waqf" for x in k.get("stops") or []]
+            h.update(_dump([_sha(f), [st.units.get(f"{r}:{p}", {}).get("got", {}).get("read") if st else None for p in stops]]).encode())
+        key[r] = h.hexdigest()
+    d = OUT / ("parts" if kind == "validity" else kind)
+    d.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in ruwat if made.get(f"{kind}/{r}") != [key[r], _sha(d / f"{r}.json")]]
+    if todo:
+        with get_context("fork").Pool(min(jobs, len(todo))) as pool:
+            for r, t in zip(todo, pool.imap(_make, [(kind, r) for r in todo])):
+                out[r] = t
+                (d / f"{r}.json").write_text(t + "\n", encoding="utf-8")
+                made[f"{kind}/{r}"] = [key[r], _sha(d / f"{r}.json")]
+        made_f.write_text(json.dumps(made, indent=1, sort_keys=True) + "\n")
+    return out
 
 
 def load_rawi(rawi: str) -> tuple[dict[int, dict], dict[int, dict]]:
@@ -1013,10 +1151,39 @@ def prove_pages(ruwat: list[str]) -> dict[str, list[int]]:
     return out
 
 
-def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
+SAMPLE = 3   # pages per rāwī proved again at every `prove`, whatever was built
+
+
+def _proof_code() -> str:
+    from mushaf_core import reach
+    return reach.source_of(resolve, _numbered, canonical, indices, violated, check, _engine, random_choice, _prove_job,
+                           constraint_proof, _combos, _relation_proof)
+
+
+def to_prove(ruwat: list[str], seed: int, everything: bool = False) -> tuple[dict[str, list[int]], "State | None"]:
+    """Per rāwī the pages to prove, and the build's state: every page built since it was last proved (where more than
+    `prove_pages` chooses were, its choice), and SAMPLE others drawn by the seed. `everything`: `prove_pages`."""
+    from mushaf_core import reach
+    st = reach.State.load(_state_file())
+    full = prove_pages(ruwat)
+    if st is None or everything or _proof_code() != (json.loads((OUT / "made.json").read_text()).get("prove")):
+        return full, st
+    out = {}
+    for r in ruwat:
+        built = built_pages(r)
+        new = [p for p in built if not st.units.get(f"{r}:{p}", {}).get("got", {}).get("proved")]
+        if len(new) >= len(full[r]):
+            out[r] = full[r]
+            continue
+        rest = sorted(set(built) - set(new))
+        out[r] = sorted({*new, *random.Random(f"{seed}:{r}").sample(rest, min(SAMPLE, len(rest)))})
+    return out, st
+
+
+def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1, everything: bool = False) -> dict:
     from multiprocessing import get_context
     t0 = time.time()
-    sel = prove_pages(ruwat)
+    sel, st = to_prove(ruwat, seed, everything)
     todo = [(r, ps[i:i + 4], draws, seed) for r, ps in sel.items() for i in range(0, len(ps), 4)]
     out = {r: {"pages": sel[r], "cases": 0, "refused": 0, "failures": []} for r in ruwat}
     with get_context("fork").Pool(jobs) as pool:
@@ -1028,13 +1195,22 @@ def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1) -> dict:
             print(f"\r{k}/{len(todo)}", end="", file=sys.stderr, flush=True)
     print(file=sys.stderr)
     with get_context("fork").Pool(jobs) as pool:
-        cons = dict(zip(ruwat, pool.map(constraint_proof, ruwat)))
+        whole = {r: everything or st is None or len(sel[r]) >= 42 for r in ruwat}
+        cons = dict(zip(ruwat, pool.starmap(constraint_proof, [(r, 4096, 2000, None if whole[r] else sel[r]) for r in ruwat],
+                                            chunksize=1)))
     scope = pages_in_scope()
     unbuilt = {r: sorted(set(scope) - set(built_pages(r))) for r in ruwat}
     total = {"cases": sum(o["cases"] for o in out.values()), "refused": sum(o["refused"] for o in out.values()),
              "failures": sum(len(o["failures"]) for o in out.values()),
              "constraint_mismatches": sum(c["mismatches"] for c in cons.values()),
              "unbuilt": sum(len(u) for u in unbuilt.values())}
+    if st is not None and not total["failures"] and not total["constraint_mismatches"]:
+        for k, u in st.units.items():
+            if k.split(":")[0] in ruwat:
+                u["got"]["proved"] = True
+        st.save(_state_file())
+        made = json.loads((OUT / "made.json").read_text())
+        (OUT / "made.json").write_text(json.dumps({**made, "prove": _proof_code()}, indent=1, sort_keys=True) + "\n")
     return {"seconds": round(time.time() - t0, 1), "draws_per_page": draws, "seed": seed, "total": total,
             "ruwat": out, "constraints": cons, "unbuilt": {r: u for r, u in unbuilt.items() if u}}
 
@@ -1232,12 +1408,15 @@ def main(argv=None):
     pr.add_argument("--ruwat", nargs="+", default=list(RUWAT))
     pr.add_argument("--draws", type=int, default=20)
     pr.add_argument("--jobs", type=int, default=os.cpu_count())
-    pr.add_argument("--seed", type=int, default=1)
+    pr.add_argument("--seed", type=int, default=None, help="default: from the packs, so each build draws others")
+    pr.add_argument("--all", action="store_true", help="the full choice of pages (prove_pages), whatever was built")
     ve = sub.add_parser("vectors")
     ve.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    ve.add_argument("--jobs", type=int, default=os.cpu_count())
     va = sub.add_parser("validity", help="validity vectors (vectors/validity.json): every selection of the keys the "
                                          "relation's rows name, judged by the whole reading")
     va.add_argument("--ruwat", nargs="+", default=list(RUWAT))
+    va.add_argument("--jobs", type=int, default=os.cpu_count())
     sub.add_parser("sizes")
     ca = sub.add_parser("catalogue", help="remake the options catalogues from the built packs (no engine)")
     ca.add_argument("--ruwat", nargs="+", default=list(RUWAT))
@@ -1248,45 +1427,35 @@ def main(argv=None):
         OUT = a.out.resolve()
     if a.cmd == "build":
         s = build(a.ruwat, _pages(a.pages), a.jobs, a.widen, a.force)
-        s["sizes"] = sizes()
         (OUT / "build.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({k: v for k, v in s.items() if k != "errors"}, ensure_ascii=False, indent=1))
         for e in s["errors"][:20]:
             print("ERROR", e)
         print(f"{len(s['errors'])} errors")
     elif a.cmd == "prove":
-        s = prove(a.ruwat, a.draws, a.jobs, a.seed)
+        seed = a.seed if a.seed is not None else int(_sha(OUT / LAYOUT / "index.json"), 16) % 10 ** 6
+        s = prove(a.ruwat, a.draws, a.jobs, seed, a.all)
         (OUT / "proof.json").write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({"seconds": s["seconds"], "total": s["total"], "unbuilt": s["unbuilt"],
                           "per_rawi": {r: [o["cases"], o["refused"], len(o["failures"])] for r, o in s["ruwat"].items()},
                           "constraints": {r: [c["compared"], c["mismatches"]] for r, c in s["constraints"].items()}},
                          ensure_ascii=False))
     elif a.cmd == "vectors":
-        d = OUT / "vectors"
-        d.mkdir(parents=True, exist_ok=True)
-        for r in a.ruwat:
-            v = vectors(r)
-            (d / f"{r}.json").write_text(_dump(v) + "\n", encoding="utf-8")
-            kinds = {}
-            for c in v["cases"]:
-                kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
-            print(r, len(v["cases"]), kinds)
+        for r, t in _each("vectors", a.ruwat, a.jobs).items():
+            print(r, len(json.loads(t)["cases"]))
     elif a.cmd == "validity":
-        from mushaf_model.api import Mushaf
+        from mushaf_core.ruwat import RUWAT as ALL_RUWAT
         from . import validity
-        m = Mushaf()
-        out = {"schema": 1, "what": validity.vectors.__doc__.split("\n\n")[0].replace("\n    ", " "), "ruwat": {}}
-        for r in a.ruwat:
-            f = OUT / "options" / f"{r}.json"
-            if not f.exists():
-                continue
-            v = validity.vectors(m, r, json.loads(f.read_text()))
-            if v is not None:
-                out["ruwat"][r] = v
+        for r, t in _each("validity", a.ruwat, a.jobs).items():
+            v = json.loads(t)
+            if v:
                 print(r, v["count"], "selections,", v["refused"].count("1"), "refused")
-        d = OUT / "vectors"
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "validity.json").write_text(_dump(out) + "\n", encoding="utf-8")
+        parts = {r: OUT / "parts" / f"{r}.json" for r in ALL_RUWAT}
+        rows = {r: json.loads(f.read_text()) for r, f in parts.items() if f.exists()}
+        out = {"schema": 1, "what": validity.vectors.__doc__.split("\n\n")[0].replace("\n    ", " "),
+               "ruwat": {r: v for r, v in rows.items() if v is not None}}
+        (OUT / "vectors").mkdir(parents=True, exist_ok=True)
+        (OUT / "vectors" / "validity.json").write_text(_dump(out) + "\n", encoding="utf-8")
     elif a.cmd == "sizes":
         print(json.dumps(sizes(), indent=1))
     elif a.cmd == "catalogue":

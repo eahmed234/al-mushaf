@@ -192,7 +192,7 @@ def _watch(rules, found: list):
                 w = ctx.passage.words[ctx.i]
                 found.append((ctx.i, s, w[s.seg].tags if 0 <= s.seg < len(w) else frozenset(), a))
             return sites
-        out.append(Rule(r.name, r.stratum, find, r.act))
+        out.append(Rule(r.name, r.stratum, find, r.act, r.raw or r.find))
     return tuple(out)
 
 

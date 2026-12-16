@@ -9,6 +9,7 @@ from .paths import SPINE
 from .text import normalize
 
 
+@lru_cache(maxsize=1 << 17)   # (a pure function; a process asks it of the same 77,430 ids many times)
 def wid(s: str) -> tuple[int, int, int]:
     a, b, c = s.split(":")
     return int(a), int(b), int(c)

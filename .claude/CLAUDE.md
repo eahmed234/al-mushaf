@@ -24,10 +24,11 @@ reasons behind a decision.
 
 ## Before finishing
 
-- `python3 tools/test.py` (under a minute; `--changed` between edits).
-- An engine or data change: `python3 -m checks.api --quick` between edits, the wider run in
-  `docs/checks.md` before finishing.
-- A `web/` change: `npm test` and `npm run typecheck` in `web/`.
+- **One command: `python3 tools/ship.py`** (record, report, KFGQPC, packs, proof, tests, web). It reads again only what the edit
+  reaches, so most fixes take a few minutes. Where a reading moved it stops and shows the words; on the maintainer's word,
+  `python3 tools/ship.py --accept`. Do not run its steps again by hand, before or after it.
+- Between edits: `python3 tools/recorded.py check` (what moved) and `python3 tools/test.py --changed`. Nothing else.
+- Docs only: no checks.
 - Update `STATUS.md` by replacing lines, not appending. Fix any doc your change made wrong.
 - A delegated agent leaves commits to whoever briefed it.
 - **Commit messages**: a subject of at most 72 characters saying what changed ("Farsh of sūrahs 18-19"), a blank

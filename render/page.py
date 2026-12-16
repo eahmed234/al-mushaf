@@ -215,6 +215,7 @@ def surah_names() -> dict[int, str]:
     return {int(x["sora"]): x["sora_name_ar"] for x in json.loads(f.read_text(encoding="utf-8"))}
 
 
+@lru_cache(maxsize=1)
 def basmalah_text() -> str:
     return " ".join(t for w, t in words().items() if wid(w)[:2] == (1, 1))
 

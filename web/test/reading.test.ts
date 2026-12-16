@@ -6,11 +6,10 @@
  *  the same broken inputs run on the real rows. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { globalConflicts, globalFixes, readingChoice, type Catalogue } from "../src/options.ts";
-import { slimCatalogue, type SlimKey } from "../src/publish.ts";
-import { REPO } from "../scripts/node.ts";
+import type { SlimKey } from "../src/publish.ts";
+import { ids, MODEL, VECTORS_HOW, vectorData } from "./pack_checks.ts";
+import { noFailures, usable } from "./corpus.ts";
 
 const key = (k: string, wujuh: string[], extra: Partial<SlimKey> = {}): SlimKey =>
   ({ key: k, kind: "usul", scope: "rawi", wujuh: wujuh.map((w) => ({ wajh: w, cites: [] })), switchable: wujuh.length > 1, pages: 1, visible_on: [], ...extra });
@@ -25,7 +24,6 @@ function small(): Catalogue {
     relations: { scope: "reading", rows: [{ id: "row", over: [{ key: "a" }, { key: "b" }], allowed: [["x", "p"], ["y", "q"]], cite: ["book 1"] }] },
   };
 }
-const ids = (c: Catalogue, ch: Record<string, string>) => [...new Set(globalConflicts(c, ch).map((g) => g.constraint.id))].sort();
 
 test("a row binds on the whole reading though its keys never meet on a page; without `relations`, binds alone (no page: allowed)", () => {
   const c = small();
@@ -86,84 +84,35 @@ test("rows on the stop still bind by their pages (`at_stop`) when the catalogue 
 });
 
 // --- the validity vectors of a model build -------------------------------------------------------------------
+// (the vectors' file, `selection` and the checks are in test/pack_checks.ts; they run over the vectors in
+// test/corpus.ts, unit `reading`: ranges of selections of each rāwī, and for Warsh the four broken inputs below)
 
-const MODEL = process.env.MODEL_PACK ?? join(REPO, "build/pack");
-const HOW = "build the model packs and their vectors: python3 -m render.pack --out DIR build (or " +
-  "catalogue, over built packs) && python3 -m render.pack --out DIR validity; then MODEL_PACK=DIR npm test";
-interface Vec { keys: [string, string[]][]; waqf: string[] | null; count: number; refused: string; rows: Record<string, string[]>; partial: [Record<string, string>, string[]][] }
+const HOW = VECTORS_HOW;
 
-function vectorData(): { cats: Map<string, Catalogue>; vec: Record<string, Vec> } | null {
-  const f = join(MODEL, "vectors/validity.json");
-  if (!existsSync(f)) return null;
-  const vec = JSON.parse(readFileSync(f, "utf8")).ruwat as Record<string, Vec>;
-  const cats = new Map<string, Catalogue>();
-  for (const r of Object.keys(vec)) {
-    const c = slimCatalogue(JSON.parse(readFileSync(join(MODEL, `options/${r}.json`), "utf8")));
-    if (!c.relations) return null;
-    cats.set(r, c);
-  }
-  return { cats, vec };
-}
-
-/** Selection n of the vectors: the keys' wujūh, the last key fastest, the stop label (unset first) fastest of all. */
-function selection(v: Vec, n: number): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (v.waqf) {
-    const j = n % (v.waqf.length + 1);
-    n = Math.floor(n / (v.waqf.length + 1));
-    if (j) out.waqf = v.waqf[j - 1];
-  }
-  for (let i = v.keys.length - 1; i >= 0; i--) {
-    const [k, ws] = v.keys[i];
-    out[k] = ws[n % ws.length];
-    n = Math.floor(n / ws.length);
-  }
-  return out;
-}
-
-/** Selections where `judge` and the vectors disagree: [full, partial]. */
-function mismatches(c: Catalogue, v: Vec, judge = (cat: Catalogue, ch: Record<string, string>) => globalConflicts(cat, ch).length > 0): [number, number] {
-  let full = 0, part = 0;
-  for (let n = 0; n < v.count; n++) if (judge(c, selection(v, n)) !== (v.refused[n] === "1")) full++;
-  for (const [ch, rows] of v.partial) if (judge(c, ch) !== rows.length > 0) part++;
-  return [full, part];
-}
-
-test("the web's global check equals the whole reading on every selection of the vectors", (t) => {
+test("the web's global check equals the whole reading on every selection of the vectors", async (t) => {
   const d = vectorData();
-  if (!d) { t.skip(`no model build with \`relations\` and vectors at ${MODEL}: ${HOW}`); return; }
+  if (!d) { t.skip(`no model build with \`relations\` and vectors at ${MODEL()}: ${HOW}`); return; }
+  const r = await usable("reading");
+  noFailures(r, "vectors");
   const report: string[] = [];
-  for (const [r, v] of Object.entries(d.vec)) {
-    const c: Catalogue = d.cats.get(r)!;
-    assert.equal(v.refused.length, v.count);
-    assert.deepEqual(mismatches(c, v), [0, 0], r);
-    for (const [n, rows] of Object.entries(v.rows)) assert.deepEqual(ids(c, selection(v, +n)), rows, `${r} #${n}`);
-    for (const [ch, rows] of v.partial) assert.deepEqual(ids(c, ch), rows, `${r} ${JSON.stringify(ch)}`);
-    report.push(`${r}: ${v.count} selections (${v.refused.split("").filter((x) => x === "1").length} refused), ${v.partial.length} partial, rows of ${Object.keys(v.rows).length}`);
+  for (const [rawi, v] of Object.entries(d.vec).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const full = Object.entries(r.contrib).filter(([id]) => id.startsWith(`${rawi}|full|`)).map(([, c]) => c as { n: number; refused: number });
+    assert.equal(full.reduce((a, c) => a + c.n, 0), v.count, `${rawi}: every selection was checked`);
+    const rows = r.contrib[`${rawi}|rows`] as { partial: number; rows: number };
+    report.push(`${rawi}: ${v.count} selections (${full.reduce((a, c) => a + c.refused, 0)} refused), ${rows.partial} partial, rows of ${rows.rows}`);
   }
   console.log(`  ${report.join("; ")}`);
 });
 
-test("the vectors catch: binds alone, unset keys skipped, a row dropped, a tuple removed", (t) => {
+test("the vectors catch: binds alone, unset keys skipped, a row dropped, a tuple removed", async (t) => {
   const d = vectorData();
-  if (!d || !d.vec.warsh) { t.skip(`no model build of Warsh with \`relations\` and vectors at ${MODEL}: ${HOW}`); return; }
-  const c = d.cats.get("warsh")!, v = d.vec.warsh;
-  const bindsOnly = { ...c };
-  delete bindsOnly.relations;
-  const [b] = mismatches(bindsOnly, v);
-  assert.ok(b > 0, "today's check over binds alone");
-  // a made-whole that skips the keys the choice leaves unset: only the set keys (and their ties) on the rows
-  const skip = (cat: Catalogue, ch: Record<string, string>) => {
-    const only = { ...cat, keys: cat.keys.filter((k) => Object.hasOwn(ch, k.key) || (k.tied_to ?? []).some((p) => Object.hasOwn(ch, p))) };
-    return globalConflicts(only, ch).length > 0;
-  };
-  assert.ok(mismatches(c, v, skip)[1] > 0, "unset keys skipped");
-  const drop = structuredClone(c);
-  drop.relations!.rows = drop.relations!.rows.filter((x) => x.id !== "warsh_alan_lin_10_91_1");
-  assert.ok(mismatches(drop, v)[0] > 0, "a row dropped");
-  const cut = structuredClone(c);
-  const row = cut.relations!.rows.find((x) => x.id === "warsh_badal_lin")!;
-  row.allowed = row.allowed.slice(1);
-  assert.ok(mismatches(cut, v)[0] > 0, "a tuple removed");
-  console.log(`  binds alone: ${b} of ${v.count} selections differ`);
+  if (!d || !d.vec.warsh) { t.skip(`no model build of Warsh with \`relations\` and vectors at ${MODEL()}: ${HOW}`); return; }
+  const r = await usable("reading");
+  noFailures(r, "vectors");
+  const sum = (kind: string) => Object.entries(r.contrib).filter(([id]) => id.startsWith(`warsh|${kind}|`)).reduce((a, [, c]) => a + (c as number), 0);
+  assert.ok(sum("binds") > 0, "today's check over binds alone");
+  assert.ok(sum("skip") > 0, "unset keys skipped");
+  assert.ok(sum("drop") > 0, "a row dropped");
+  assert.ok(sum("cut") > 0, "a tuple removed");
+  console.log(`  binds alone: ${sum("binds")} of ${d.vec.warsh.count} selections differ`);
 });

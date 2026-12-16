@@ -81,6 +81,8 @@ class Seg:
         d.update(kw)
         if "_wk" in d and (len(kw) != 1 or "tags" not in kw):
             del d["_wk"]
+        d.pop("_sid", None)    # (rules._seg_id)
+        d.pop("_bare", None)   # (records._tag_words)
         return new
 
     @property
@@ -94,7 +96,7 @@ class Seg:
         return k
 
     def __getstate__(self):
-        return {k: v for k, v in self.__dict__.items() if k != "_wk"}
+        return {k: v for k, v in self.__dict__.items() if k not in ("_wk", "_sid", "_bare")}
 
     def __repr__(self) -> str:
         d = {f.name: getattr(self, f.name) for f in fields(self)}

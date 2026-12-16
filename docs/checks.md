@@ -101,7 +101,7 @@ recomputes.
 ### The web tests
 
 ```bash
-cd web && npm test          # node --test test/ (the client: layout, justification, packs, labels, rukūʿ …)
+cd web && npm test          # the client: layout, justification, packs, labels, rukūʿ …; a page unchanged since it passed is not checked again (WEB_NO_CACHE=1: all)
 cd web && npm run typecheck # tsc --noEmit
 ```
 
@@ -165,10 +165,11 @@ its end, `choices()`), `options` (every other reading) and `stops` (the āyah-by
 al-taʾnīth, tanwīn and the stop forms of the hamzah), so a failure says which moved. The file holds hashes only, no text.
 
 ```bash
+python3 tools/recorded.py check                          # the rows the edits since the last run reach (below), against the record
+python3 tools/recorded.py check --all                    # every row read, and proof that nothing moved unreached (§ "What an edit reaches")
 python3 tools/recorded.py check --quick                  # between edits: the fixed subset QUICK, 24 rows, about 65 s of CPU (11 s on 6 cores)
-nice taskset -c 0-6 python3 tools/recorded.py check --jobs 7    # before finishing an engine or statement change: all 2,280 rows, about 8 min on 7 cores (463 s wall, 3,185 s CPU on 2026-12-14)
 python3 tools/recorded.py check --rawi warsh --surah 2   # one rāwī or sūrah (--rawi, --surah take lists and ranges)
-nice taskset -c 0-6 python3 tools/recorded.py take --accept --jobs 7   # re-record after an intended change
+python3 tools/recorded.py take --accept                  # re-record after an intended change (reads nothing `check` has just read)
 ```
 
 `tests/test_recorded.py` runs the quick subset inside `tools/test.py`, with broken rules and statements it must fail on.
@@ -184,6 +185,32 @@ disk (`build/recorded/<rāwī>/<sūrah>.json.gz`, written by `take`, gitignored)
 before → after. Read them (a shown image for anything judged by eye), then `take --accept` for the rows touched (all if
 unsure). `take` without `--accept` prints the rows whose hash changed and writes nothing. Commit the new
 `tests/recorded/model.json` with the change that moved it; a diff of that file lists the (rāwī, sūrah) rows.
+
+### What an edit reaches (`mushaf_core/reach.py`)
+
+A full read of the record or a full build of the packs takes minutes of every core, and most edits move a handful of
+places. So `tools/recorded.py` and `render/pack.py` note, for each unit (a (rāwī, sūrah) row; a (rāwī, page) pack), the lines
+of the engine it ran and the files it opened, and keep that beside a copy of those files (`build/recorded/state.json.gz`,
+`build/pack/state.json.gz`; gitignored). The next run compares the files with today's and reads again only the units
+an edit reaches:
+
+| The edit | Reaches |
+| --- | --- |
+| a statement inside a function of a narrowed file (`reach.TRACKED`: the strata, records, choices, the page) | the units that ran that place |
+| a constant of one | the units that ran a function naming it |
+| an entry of `data/farsh_text`, `data/farsh_books`, `data/statements`; a place of `tags.yaml` or `lemmas.yaml` | the units holding its slots, for the ruwāt it names |
+| a value added in `keys.yaml` | nothing, until a statement says it |
+| comments, docstrings, layout | nothing |
+| anything else: `base.py`, `statements.py`, `lexicon.yaml`, `data/relations`, the spine, a cached function … | everything (the old full read, 6 to 9 minutes each for the record and the packs) |
+
+The default is the last row: only what is understood is narrowed. `tests/test_reach.py` holds each rule to an edit it must
+reach. The proof on the whole is `check --all`: it reads every row and fails with `REACH MISSED` where a row moved that the
+edit was said not to reach. Run it after changing `reach.py`, or now and then at the end of a day. With no state (a
+fresh clone, `build/` emptied) the first run reads everything.
+
+`tools/check.py`, `checks.api` and `checks.usul_debt` build on the same: `check.py` compares word by word only the rows whose
+hashes are not the base's record, and the KFGQPC verdicts are cached by the reading itself (`checks.api.reading_key`), not by the
+state of the whole tree.
 
 ### Where the headline numbers print
 
@@ -220,6 +247,18 @@ Rules:
 
 ## 4. What to run before finishing a change
 
+### One command: `tools/ship.py`
+
+```bash
+python3 tools/ship.py            # everything between an edit and a deploy; a reading that moved is shown, and it stops there
+python3 tools/ship.py --accept   # the maintainer accepts the moved readings: the record is retaken, the tests run
+python3 tools/ship.py --all      # the same, trusting nothing kept from earlier runs
+```
+
+It runs, in order, the record, `tools/check.py`, the KFGQPC debt, the pack build with its vectors and proof, the tests and the web's tests;
+each step's whole output is `build/ship/STEP.log`. The table below says what each kind of change needs when the
+steps are run by hand.
+
 ### After any edit to the farsh or the statements: `tools/check.py`
 
 One command for an edit of the farsh or the statements: it finds what changed, checks those files, and reports what the
@@ -246,9 +285,8 @@ something to fix (**Problems**); **To look at** lists what a person should read 
 | Book text | Arabic runs added to changed files: 15 words or more in `data/`, 6 or more elsewhere (Ḥafṣ's and a reading's words skipped) | to look at |
 | Tests (with `--tests`) | `tools/test.py --changed`: after a data edit the whole suite (minutes), so off by default; run `python3 tools/test.py` before you commit | a failure is a problem |
 
-A farsh edit to one sūrah reads that sūrah for each rāwī at the base and now; a statement, relation or engine edit reads
-all 114 sūrahs twice. Readings are cached per tree in `build/cache/check/`: the base is read once, and a rerun with no
-further edit reads only the edited tree. A statement change lists every changed word, so the report counts them by kind
+Only the (rāwī, sūrah) rows whose reading is not the base's record are read word by word, at the base and now (`--surah` reads
+all it is given; a change to `checks/` reads all). Readings are cached per tree in `build/cache/check/`. A statement change lists every changed word, so the report counts them by kind
 of change first.
 
 `python3 -m checks.api --quick` and `python3 tools/test.py --changed` are for between edits. Before you finish:
@@ -257,9 +295,9 @@ of change first.
 | --- | --- | --- |
 | Docs only | nothing (`python3 tools/test.py --changed --dry` shows 0 modules) | check the links |
 | Farsh data (`data/farsh_edits`, rows, `farsh_fixes.py` tables; the built `data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; then `python3 tools/test.py` | `checks.api --surah` on the sūrahs touched; `checks.farsh --surah N` per sūrah; `python3 -m pipeline.farsh_books stale` |
-| Statements and relations (`data/statements`, `data/relations`) | `python3 -m mushaf_model.validate`; `python3 tools/check.py` (what the change touches: all 114 sūrahs read at the base and now); `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
+| Statements and relations (`data/statements`, `data/relations`) | `python3 -m mushaf_model.validate`; `python3 tools/check.py` (the rows the change reaches, at the base and now); `checks.api` and `checks.usul_debt` on every built sūrah; `python3 tools/test.py` | update `data/usul_problems.yaml` (status `fixed`, commit) |
 | An explained register | `python3 tools/test.py`; the check that reads it | the entry is reviewed |
-| Engine (`mushaf_model/`; the shared base `mushaf_core/`) | `python3 tools/test.py`; `python3 tools/recorded.py check --quick` between edits, the full `check` before finishing; `checks.api` on every built sūrah; `checks.usul_debt`; `python3 -m mushaf_model.validate` | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
+| Engine (`mushaf_model/`; the shared base `mushaf_core/`) | `python3 tools/test.py`; `python3 tools/recorded.py check`; `checks.api` on every built sūrah; `checks.usul_debt`; `python3 -m mushaf_model.validate` | meant to change no reading: `tools/golden.py` take before and after, `compare`; an intended change: `recorded.py take --accept` |
 | A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on the sūrahs it covers |
 | Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | packs changed: `render.pack prove` (see [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
 

@@ -37,6 +37,8 @@ from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from mushaf_core.spine import wid
+
 from . import sources
 from .variants import group_key
 
@@ -54,11 +56,6 @@ def parse_ref(ref: str) -> tuple[tuple[int, int], tuple[int, int | None]]:
         s2, a2 = b.split(":")
         return start, (int(s2), int(a2))
     return start, (int(s1), int(b))
-
-
-def wid(s: str) -> tuple[int, int, int]:
-    a, b, c = s.split(":")
-    return int(a), int(b), int(c)
 
 
 @lru_cache(maxsize=1)

@@ -25,6 +25,7 @@ most of it the deliberately slow whole reads of the engine part; `--only checks`
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import gzip
 import hashlib
@@ -62,8 +63,24 @@ def _init() -> None:
     _M.fast = False   # (the full pass: the snapshot is the reference a fast path is held to)
 
 
+def _plain(x):
+    """dataclasses.asdict's copy of a Word's value (text, numbers, lists, tuples, dicts, Rules), without its field walk."""
+    t = type(x)
+    if t is str or x is None or t is bool or t is int:
+        return x
+    if t is list:
+        return [_plain(y) for y in x]
+    if t is dict:
+        return {k: _plain(v) for k, v in x.items()}
+    if t is tuple:
+        return tuple(_plain(y) for y in x)
+    if dataclasses.is_dataclass(x):
+        return {k: _plain(v) for k, v in x.__dict__.items()}
+    return copy.deepcopy(x)
+
+
 def _w(w) -> dict:
-    return dataclasses.asdict(w)
+    return _plain(w)
 
 
 def _engine_job(pair: tuple[str, int]) -> tuple[str, int, dict, float]:
@@ -100,12 +117,14 @@ def capture(m, rawi: str, sura: int, verify: bool = True) -> dict:
             except ValueError as e:
                 calls.append({"choice": choice, "error": str(e)})
                 raise
-            calls.append({"choice": choice, "words": {w.slot: _w(w) for w in ws if _w(w) != default.get(w.slot)}})
+            words = ((w.slot, _w(w)) for w in ws)
+            calls.append({"choice": choice, "words": {s: w for s, w in words if w != default.get(s)}})
             return ws
 
         def switches(self, rawi_, ref_, stop=None):
             """The stand-in for Mushaf.switches: a whole-sūrah `read` per choice (recorded), diffed with the default."""
-            base = {w.slot: w.text for w in m.read(rawi_, ref_, stop=stop)}
+            base = {s: w["text"] for s, w in default.items()} if stop is False else \
+                {w.slot: w.text for w in m.read(rawi_, ref_, stop=stop)}
 
             def sw(choice):
                 return {w.slot: w.text for w in self.read(rawi_, ref_, choice=choice, stop=stop) if w.text != base[w.slot]}

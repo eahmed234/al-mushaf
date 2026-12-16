@@ -21,6 +21,7 @@ Where a rule depends on another rule's choice, it reads the segments the earlier
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -177,6 +178,7 @@ class Rule:
     stratum: str
     find: Callable[[Ctx], list[Site]]
     act: Callable[[Ctx, Site, str], list]
+    raw: Callable | None = None   # where `find` is a wrapper that only notes its sites: the `find` it wraps (`Stratum`)
 
 
 def _ya_case(ctx: Ctx) -> str:
@@ -556,6 +558,75 @@ FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "sila
           "waqf_scope": "waqf", "waqf": "waqf"}
 
 
+# --- which rule of a stratum finds a site next ------------------------------------------------------------------------
+# Most steps find nothing, and the same three words come back in every rāwī's reading, in the sūrah's and the āyah's
+# passage and under every choice. `find` reads nothing but its Ctx (word i, its neighbours, the stops, the count), so
+# which rule finds a site first is kept per state of those. Only the index is kept: a rule that has a site is asked again.
+# Off unless a batch asks for it (`keep_next`: the workers of tools/recorded.py and render/pack.py, which empty it before each
+# unit): a table outlives a test's patch of what a `find` calls, and would hide the fault it plants.
+
+_SEG_IDS: dict = {}    # (Seg.wk, tags without the marks' segment ids) → a number never given to another state
+_WORD_IDS: dict = {}   # (its segments' numbers, its boundary) → the same for a word
+_NEXT: dict = {}       # the raw finds of a stratum → {(first rule asked, the state): index of the next rule with a site}
+_NUMBER = itertools.count()
+_LIMIT = 400_000       # entries of each table, which is emptied past it
+
+
+_keep_next = False
+
+
+def keep_next(on: bool = True) -> None:
+    """Whether the strata made from here on use the table."""
+    global _keep_next
+    _keep_next = on
+
+
+def clear_memo() -> None:
+    _NEXT.clear()
+
+
+def _seg_id(s: Seg) -> int:
+    d = s.__dict__
+    n = d.get("_sid")
+    if n is None:
+        tags = s.tags
+        if any(t[0] == "#" for t in tags):   # (records.ID: where the segment stands, read by no rule)
+            tags = frozenset(t for t in tags if t[0] != "#")
+        k = (s.wk, tags)
+        n = _SEG_IDS.get(k)
+        if n is None:
+            if len(_SEG_IDS) > _LIMIT:
+                _SEG_IDS.clear()
+            n = _SEG_IDS[k] = next(_NUMBER)
+        d["_sid"] = n
+    return n
+
+
+def _word_id(w) -> int:
+    k = (*map(_seg_id, w), None, w.pause, w.sajdah, w.pause_back, w.line, w.line_back)
+    n = _WORD_IDS.get(k)
+    if n is None:
+        if len(_WORD_IDS) > _LIMIT:
+            _WORD_IDS.clear()
+        n = _WORD_IDS[k] = next(_NUMBER)
+    return n
+
+
+class Stratum(tuple):
+    """One stratum's rules, with the table of `_NEXT` they share where every one names its `raw` find."""
+    def __new__(cls, rules):
+        self = super().__new__(cls, rules)
+        raw = tuple(r.raw for r in self)
+        self.next = _NEXT.setdefault(raw, {}) if _keep_next and None not in raw else None
+        return self
+
+
+def _state(passage: Passage, i: int, ids) -> tuple:
+    """What a `find` on word i can read (Ctx); `ids`: each word's `_word_id`."""
+    return (ids[i - 1] if i > 0 and i - 1 not in passage.stops else -1, ids[i],
+            ids[i + 1] if i + 1 < len(passage.words) else -1, i in passage.stops, passage.count)
+
+
 def run(passage: Passage, params: Callable[[str, int], str], rules=RULES, keep: list | None = None,
         hits: list | None = None) -> list[Hit]:
     """Every rule over the passage, stratum by stratum, word by word. `params(key, word index)` gives each site's value.
@@ -565,36 +636,67 @@ def run(passage: Passage, params: Callable[[str, int], str], rules=RULES, keep: 
     appended (the default reading's walk, walk.py, taken from the run itself)."""
     hits = [] if hits is None else hits
     ws = passage.words
+    ids = None
     for stratum in STRATA:
-        rs = [r for r in rules if r.stratum == stratum]
+        rs = Stratum(r for r in rules if r.stratum == stratum)
         if not rs:
             continue
+        if ids is None and rs.next is not None:
+            ids = [_word_id(w) for w in ws]
         if keep is None:
             for i in range(len(ws)):
-                run_word(passage, i, rs, params, hits)
+                run_word(passage, i, rs, params, hits, ids)
             continue
         n = len(ws)
         mid, out, ev = [None] * n, [None] * n, [None] * n
         for i in range(n):
             mid[i] = ws[i].copy()
             a = len(hits)
-            run_word(passage, i, rs, params, hits)
+            run_word(passage, i, rs, params, hits, ids)
             ev[i] = (a, len(hits))
             out[i] = ws[i].copy()
         keep.append((mid, out, ev))
     return hits
 
 
-def run_word(passage: Passage, i: int, rs, params, hits: list) -> None:
+def run_word(passage: Passage, i: int, rs, params, hits: list, ids: list | None = None) -> None:
     """One stratum's rules `rs` on word i (one step of `run`), its hits appended to `hits`. It reads word i, word i - 1
     as this stratum left it (Ctx.prv), word i + 1 as the stratum before left it (Ctx.nxt, Ctx.next_word), the passage's
-    stops and count, and `params`; it writes word i and word i + 1 only (walk.py relies on this)."""
+    stops and count, and `params`; it writes word i and word i + 1 only (walk.py relies on this). `ids`: every word's
+    `_word_id`, kept true to the words here (None: only the three words' are taken)."""
     ctx = Ctx(passage, i)
-    for r in rs:
-        for site in r.find(ctx):
+    table = getattr(rs, "next", None)
+    j, n = 0, len(rs)
+    if table is not None and ids is None:
+        ids = {k: _word_id(passage.words[k]) for k in (i - 1, i, i + 1) if 0 <= k < len(passage.words)}
+    while j < n:
+        if table is None:
+            k, sites = j, rs[j].find(ctx)
+        else:
+            key = (j, *_state(passage, i, ids))
+            k = table.get(key)
+            if k is None:
+                for k in range(j, n):
+                    if sites := rs[k].find(ctx):
+                        break
+                else:
+                    k = n
+                if len(table) > _LIMIT:
+                    table.clear()
+                table[key] = k
+            elif k < n:
+                sites = rs[k].find(ctx)
+            if k == n:
+                return
+        r, j = rs[k], k + 1
+        for site in sites:
             v = params(site.key, i + site.ask)
             try:
                 touched = r.act(ctx, site, v)
                 hits.append(Hit(i, r.name, site.key, site.seg, v, touched, ask=site.ask))
             except Unsupported as e:
                 hits.append(Hit(i, r.name, site.key, site.seg, v, [], error=f"unsupported value {e}", ask=site.ask))
+        if table is not None:   # (a site was acted on: the two words a step may write)
+            for x in (i, i + 1):
+                if x < len(passage.words):
+                    ids[x] = _word_id(passage.words[x])

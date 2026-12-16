@@ -1,86 +1,29 @@
 /** The whole choice (src/options.ts `globalConflicts`) against the pages: for every rāwī with enforced constraints, every
  *  pair of wujūh of each constraint's keys (and random many-key choices) is refused by the global check exactly when
- *  some built page refuses it (pack.ts `resolve` on the page's part of the whole choice). */
+ *  some built page refuses it (pack.ts `resolve` on the page's part of the whole choice). The two loops run over the
+ *  corpus in test/corpus.ts (unit `global`: a few pairs or random choices of a rāwī to an item; `checkPairs`, `checkRandom` in test/pack_checks.ts). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { globalConflicts, globalFixes, offered, wholeChoice, type Catalogue } from "../src/options.ts";
-import { slimCatalogue } from "../src/publish.ts";
-import { indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack } from "../src/pack.ts";
-import { need, REPO } from "../scripts/node.ts";
-import { PACK_HOW } from "./packs.ts";
+import { indices, pageChoice, resolve, Refused } from "../src/pack.ts";
+import { allPacks, cat, refusedOn, ruwatWithConstraints } from "./pack_checks.ts";
+import { noFailures, total, usable } from "./corpus.ts";
 
-const OPT = join(REPO, "build/pack/options"), PACKS = join(REPO, "build/pack/madinah15");
-const cat = (rawi: string): Catalogue => slimCatalogue(JSON.parse(readFileSync(join(OPT, `${rawi}.json`), "utf8")));
-function allPacks(rawi: string): Pack[] {
-  const dir = need(join(PACKS, rawi), PACK_HOW);
-  return readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
-    .flatMap((f) => Object.values((JSON.parse(readFileSync(join(dir, f), "utf8")) as Bundle).pages));
-}
-/** The pages that refuse the whole choice (a refusal of any kind: a constraint, or a wajh the page lacks). */
-function refusedOn(packs: Pack[], c: Catalogue, choice: Choice): number[] {
-  const whole = wholeChoice(c, choice);
-  const out: number[] = [];
-  for (const p of packs) {
-    try { resolve(p, pageChoice(p, whole).choice); } catch (e) { if (!(e instanceof Refused)) throw e; out.push(p.page); }
-  }
-  return out;
-}
-const wujuhOf = (c: Catalogue, key: string): string[] => {
-  const k = c.keys.find((x) => x.key === key);
-  if (!k) return [];
-  const all = [...k.wujuh.map((w) => w.wajh)];
-  for (const v of k.wujuh_vary ?? []) for (const w of v.wujuh) if (!all.includes(w)) all.push(w);
-  return all;
-};
+const ruwat = ruwatWithConstraints();
 
-const ruwat = readdirSync(OPT).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort()
-  .filter((r) => cat(r).constraints.enforced.length);
-
-test("global check = refused on some page: every pair of each constraint's wujūh, every rāwī with constraints", () => {
-  const report: string[] = [];
-  let pairs = 0, refused = 0, unbound = 0;
-  for (const rawi of ruwat) {
-    const c = cat(rawi), packs = allPacks(rawi);
-    for (const con of c.constraints.enforced) {
-      if (!con.binds.length) { unbound++; report.push(`${rawi} ${con.id}: binds on no built page`); }
-      const [a, b] = con.cats;
-      for (const wa of wujuhOf(c, a)) for (const wb of wujuhOf(c, b)) {
-        const choice = { [a]: wa, [b]: wb };
-        const g = globalConflicts(c, choice).length > 0;
-        const pages = refusedOn(packs, c, choice);
-        pairs++;
-        if (g) refused++;
-        assert.equal(g, pages.length > 0, `${rawi} ${JSON.stringify(choice)}: global ${g ? "refuses" : "allows"}, pages refusing: ${pages.slice(0, 5)}`);
-      }
-    }
-  }
+test("global check = refused on some page: every pair of each constraint's wujūh, every rāwī with constraints", async () => {
+  const r = await usable("global");
+  noFailures(r, "pairs");
+  const pairs = total(r, (c) => c.pairs), refused = total(r, (c) => c.refused), unbound = total(r, (c) => c.unbound);
+  const report = Object.values(r.contrib).flatMap((c) => c.report as string[]);
   console.log(`  ${ruwat.join(", ")}: ${pairs} pairs, ${refused} refused, equal on every built page; ${unbound} constraint(s) bind nowhere:\n    ${report.join("\n    ")}`);
   assert.ok(pairs > 30 && refused > 0 && refused < pairs);
 });
 
-test("global check = refused on some page: random choices over every offered rāwī-wide key", () => {
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
-  let n = 0, refused = 0;
-  for (const rawi of ruwat) {
-    const c = cat(rawi), packs = allPacks(rawi);
-    const keys = c.keys.filter((k) => offered(k) && k.kind === "usul");
-    for (let i = 0; i < 40; i++) {
-      const choice: Record<string, string> = {};
-      for (const k of keys) if (rnd() < 0.5) { const ws = wujuhOf(c, k.key); choice[k.key] = ws[Math.floor(rnd() * ws.length)]; }
-      const g = globalConflicts(c, choice).length > 0;
-      const pages = refusedOn(packs, c, choice);
-      n++;
-      if (g) refused++;
-      assert.equal(g, pages.length > 0, `${rawi} ${JSON.stringify(choice)}: global ${g}, pages ${pages.slice(0, 5)}`);
-      if (g) {
-        for (const f of globalFixes(c, choice, null)) assert.deepEqual(refusedOn(packs, c, { ...choice, ...f.set }), [], `fix ${JSON.stringify(f.set)}`);
-      }
-    }
-  }
-  assert.ok(n > 0 && refused > 0);
+test("global check = refused on some page: random choices over every offered rāwī-wide key", async () => {
+  const r = await usable("global");
+  noFailures(r, "random");
+  assert.ok(total(r, (c) => c.random) > 0 && total(r, (c) => c.randomRefused) > 0);
 });
 
 test("Warsh: badal qaṣr with imala_ya taqlīl is refused everywhere, also on a page without dhawāt al-yāʾ; its fixes pass", () => {

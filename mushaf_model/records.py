@@ -48,7 +48,7 @@ from difflib import SequenceMatcher
 
 from . import span as SP
 from .choices import _Recorder, _cite, _run, _watch, keeps, of, sort_key
-from .rules import RULES, STRATA, Passage, Rule as RuleFn, run
+from .rules import RULES, STRATA, Passage, Rule as RuleFn, clear_memo as clear_next, run
 from .signs import spine
 from .sources import farsh_texts, tahrir_budur
 from .statements import Answer, Params, count_of, load as statements, meta
@@ -138,15 +138,20 @@ class _Ids:
 def _tag_words(ws) -> None:
     for i, w in enumerate(ws):
         for j, s in enumerate(w):
-            w[j] = s.but(tags=s.tags | {f"{ID}{i}.{j}"})
+            w[j] = t = s.but(tags=s.tags | {f"{ID}{i}.{j}"})
+            t.__dict__["_bare"] = s   # (what `_bare` gives back, until a rule changes the segment: Seg.but drops it)
 
 
 def _bare(seg):
-    return seg.but(tags=frozenset(t for t in seg.tags if not t.startswith(ID)))
+    d = seg.__dict__
+    s = d.get("_bare")
+    if s is None:
+        s = d["_bare"] = seg.but(tags=frozenset(t for t in seg.tags if not t.startswith(ID)))
+    return s
 
 
 def _untag(w):
-    return w.but([s.but(tags=frozenset(t for t in s.tags if not t.startswith(ID))) for s in w])
+    return w.but([_bare(s) for s in w])
 
 
 class _Params(_Recorder):
@@ -190,7 +195,7 @@ def _owned(rules, found: list, own: dict):
                 for n in range(len(sites)):
                     own[k + n] = c
             return sites
-        out.append(RuleFn(r.name, r.stratum, find, r.act))
+        out.append(RuleFn(r.name, r.stratum, find, r.act, r.raw or r.find))
     return tuple(out)
 
 
@@ -246,7 +251,7 @@ def _track(rules, log: list, ids: _Ids, slots: list, hafs: set):
                             refs.append(ref)
             log.append(refs)
             return touched
-        out.append(RuleFn(r.name, r.stratum, r.find, act))
+        out.append(RuleFn(r.name, r.stratum, r.find, act, r.raw or r.find))
     return tuple(out)
 
 
@@ -298,6 +303,7 @@ def clear_memo() -> None:
     """Empty the memo (a test that patches the rules, the statements or the data they read)."""
     _OFS.clear()
     _HAFS.clear()
+    clear_next()
 
 
 @contextmanager

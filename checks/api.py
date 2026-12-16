@@ -21,6 +21,8 @@ from __future__ import annotations
 import argparse
 import contextlib
 import difflib
+import functools
+import hashlib
 import os
 import re
 from collections import Counter
@@ -31,7 +33,7 @@ from typing import TYPE_CHECKING
 from mushaf_core.text import TANWIN
 
 from .candidates import candidates  # noqa: F401 (lives apart so tools/recorded.py can use it with mushaf_core refused)
-from .kfgqpc import FILES, key, keys, small, wasl_vowel
+from .kfgqpc import FILES, MIRROR, key, keys, small, wasl_vowel
 from .kfgqpc import skel as kskel
 from .spine import BASMALAH, UNNUMBERED_BASMALAH, kwords
 
@@ -161,9 +163,30 @@ def _init(farsh: str) -> None:
     _M = Mushaf(farsh=farsh)
 
 
+@functools.lru_cache(maxsize=1)
+def _read_rows() -> tuple[dict, str]:
+    """(the record's rows read already that no edit since reaches: tools/recorded.py `kept`; a hash of what else a verdict
+    is made from: the checks' own code, the shared base and KFGQPC's files)."""
+    from mushaf_core.paths import ROOT
+    from tools import recorded
+    h = hashlib.sha256()
+    files = [ROOT / "checks" / f"{f}.py" for f in ("api", "candidates", "kfgqpc", "spine")]
+    for f in files + sorted((ROOT / "mushaf_core").glob("*.py")) + [x for x in sorted(MIRROR.rglob("*")) if x.is_file()]:
+        h.update(str(f.name).encode() + hashlib.sha256(f.read_bytes()).digest())
+    return recorded.kept(), h.hexdigest()
+
+
+def reading_key(rawi: str, surah: int) -> str | None:
+    """The reading of one (rāwī, sūrah) named by the record's hashes of it and of Ḥafṣ's; None where it is not known to be
+    read already as today's engine and data give it."""
+    rows, rest = _read_rows()
+    a, b = rows.get(f"{rawi}:{surah}"), rows.get(f"hafs:{surah}")
+    return hashlib.sha256(f"{a}{b}{rest}".encode()).hexdigest()[:20] if a and b else None
+
+
 def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
-    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_core.cache: any change to an
-    input file is a miss) or computed. An object that is not the model's own `Mushaf` (a test's subclass) reads
+    """`check`'s counts and differing rows for one (rāwī, sūrah), from the result cache (mushaf_core.cache: by its reading,
+    `reading_key`, where the record has read it; else any change to an input file is a miss) or computed. An object that is not the model's own `Mushaf` (a test's subclass) reads
     otherwise: its rows are never cached."""
     from mushaf_core import cache
     m = m or _M
@@ -175,7 +198,8 @@ def check_rows(rawi: str, surah: int, m: Mushaf | None = None) -> dict:
     if not own:
         r = run()
         return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
-    r = cache.get("api", ("model", m.source, m.edition, ",".join(m.options), rawi, surah), run)
+    r = cache.get("api", ("model", m.source, m.edition, ",".join(m.options), rawi, surah), run,
+                  key=reading_key(rawi, surah) if cache.enabled() else None)
     return {**r["counts"], "rows": [tuple(x) for x in r["rows"]]}
 
 

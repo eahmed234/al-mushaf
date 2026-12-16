@@ -8,8 +8,7 @@
  *
  * A file's name carries the first 16 hex digits of the sha256 of its bytes, and the index gives the whole sha256: a
  * file whose content is unchanged keeps its name and hash from one build to the next, whatever else changed. The
- * build's own `hash` (render/pack.py `input_hash`: one value for every bundle of a build, changed by any edit to data/
- * or the engine) is dropped before hashing, so it never makes an unchanged bundle look changed.
+ * build's own `hash` (render/pack.py) is dropped before hashing, so it never makes an unchanged bundle look changed.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";

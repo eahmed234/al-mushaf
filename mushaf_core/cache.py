@@ -64,17 +64,18 @@ def inputs_key(root: Path = ROOT) -> str:
     return h.hexdigest()[:20]
 
 
-def _path(what: str, parts: tuple, root: Path) -> Path:
+def _path(what: str, parts: tuple, root: Path, key: str | None = None) -> Path:
     name = "_".join(str(x) for x in parts)
-    return CACHE / inputs_key(root) / what / f"{name}.json"
+    return CACHE / (key or inputs_key(root)) / what / f"{name}.json"
 
 
-def get(what: str, parts: tuple, compute, root: Path = ROOT):
+def get(what: str, parts: tuple, compute, root: Path = ROOT, key: str | None = None):
     """The cached result of `compute()` for (what, parts), computing and storing it on a miss. Results go through JSON (tuples
-    come back as lists: callers store what they print or compare)."""
+    come back as lists: callers store what they print or compare). `key`: a caller's own name of all the result is made from,
+    in place of `inputs_key` (checks.api: the reading itself, by the record's hashes)."""
     if not enabled():
         return compute()
-    p = _path(what, parts, root)
+    p = _path(what, parts, root, key)
     if p.exists():
         return json.loads(p.read_text(encoding="utf-8"))
     r = compute()

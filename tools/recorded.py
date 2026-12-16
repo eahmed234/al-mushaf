@@ -23,11 +23,11 @@ prints the rows that would change (and writes nothing) otherwise. After an inten
 from __future__ import annotations
 
 import argparse
+import gc
 import gzip
 import hashlib
 import json
 import os
-import shutil
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -156,12 +156,21 @@ def uncovered(covered, keys=None, unrecorded=None) -> list[str]:
 _M = None
 
 
-def _init() -> None:
-    """A job process's start (a pool's `initializer`: a worker is a fresh interpreter, not a fork of main())."""
-    global _M
+_T = None
+
+
+def _init(trace: bool = False) -> None:
+    """A job process's start (a pool's `initializer`: a worker is a fresh interpreter, not a fork of main()). `trace`:
+    each job also notes the lines of the engine it runs and the files it opens (mushaf_core/reach.py)."""
+    global _M, _T
+    if trace and _T is None:
+        from mushaf_core import reach
+        _T = reach.Tracer()
     from mushaf_model.api import Mushaf
     _M = Mushaf()
     _M.fast = FAST
+    if trace:
+        reach.hafs_aside(_T)
 
 
 def _path(root: Path, rawi: str, sura: int) -> Path:
@@ -176,20 +185,36 @@ def _read_local(p: Path):
         return None
 
 
+def _capture(m, rawi: str, sura: int) -> dict:
+    from tools import golden
+    out = golden.capture(m, rawi, sura, verify=False)
+    out["stops"] = capture_stops(m, rawi, out["marked"])
+    return out
+
+
 def _job(job: tuple) -> dict:
     """One (rāwī, sūrah): its hashes and rule keys; `store` (a folder) keeps the full capture; `want` (the recorded
     hashes) makes it list the words that differ from the local capture of the recorded state, when there is one."""
-    from tools import golden
     rawi, sura, want, store = job
     t, c = time.time(), time.process_time()
-    out = golden.capture(_M, rawi, sura, verify=False)
-    out["stops"] = capture_stops(_M, rawi, out["marked"])
+    r = {"rawi": rawi, "sura": sura}
+    if _T is None:
+        out = _capture(_M, rawi, sura)
+    else:
+        from mushaf_core import reach
+        from mushaf_model import records
+        reach.fresh_unit(_M)
+        if rawi == "hafs":   # (his unit answers for his run of these words in every other: `reach.hafs_aside`)
+            records._HAFS.clear()
+        with _T as ran:
+            out = _capture(_M, rawi, sura)
+        r["ran"], r["used"] = ran, _T.opened | reach.loaded()
     h = hashes(out)
-    r = {"rawi": rawi, "sura": sura, "hashes": h, "keys": rule_keys(out), "lines": [], "local": None}
+    r.update({"hashes": h, "keys": rule_keys(out), "lines": [], "local": None})
     if store:
         p = _path(Path(store), rawi, sura)
         p.parent.mkdir(parents=True, exist_ok=True)
-        with gzip.open(p, "wt", encoding="utf-8", compresslevel=6) as f:
+        with gzip.open(p, "wt", encoding="utf-8", compresslevel=2) as f:
             json.dump({"hashes": h, "out": out}, f, ensure_ascii=False, sort_keys=True)
     if want and want != h:
         old = _read_local(_path(LOCAL, rawi, sura))
@@ -201,8 +226,8 @@ def _job(job: tuple) -> dict:
 
 
 def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None, store: Path | None = None,
-        progress: bool = False) -> list[dict]:
-    """The jobs for `pairs` (the long sūrahs first), in the order of `pairs`."""
+        progress: bool = False, trace: bool = False) -> list[dict]:
+    """The jobs for `pairs` (the long sūrahs first), in the order of `pairs`; `trace`: `_init`'s."""
     from mushaf_model import span as SP
     rows = (record or {}).get("rows", {})
     size = {p: len(SP.span(*(p[0], str(p[1])))) for p in pairs}
@@ -210,7 +235,7 @@ def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None,
     work = [(r, s, rows.get(f"{r}:{s}"), str(store) if store else None) for r, s in todo]
     got: dict[tuple, dict] = {}
     t0 = time.time()
-    if jobs <= 1:
+    if jobs <= 1 and not trace:
         _init()
         for i, j in enumerate(work, 1):
             got[j[:2]] = _job(j)
@@ -224,7 +249,7 @@ def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None,
         groups = [g[k:k + GROUP] for g in by.values() for k in range(0, len(g), GROUP)]
         groups.sort(key=lambda g: -size[g[0][:2]])
         i = 0
-        with ProcessPoolExecutor(jobs, initializer=_init) as ex:
+        with ProcessPoolExecutor(min(max(jobs, 1), len(groups)), initializer=_init, initargs=(trace,)) as ex:
             for rs in ex.map(_group, groups, chunksize=1):
                 for r in rs:
                     i += 1
@@ -237,7 +262,11 @@ GROUP = 4
 
 
 def _group(jobs: list) -> list[dict]:
-    return [_job(j) for j in jobs]
+    """The jobs with the garbage collector run once, after them: its passes over the engine's tables cost a fifth."""
+    gc.disable()
+    out = [_job(j) for j in jobs]
+    gc.collect()
+    return out
 
 
 def _tick(progress: bool, i: int, n: int, t0: float) -> None:
@@ -382,6 +411,97 @@ def report(bad: list[dict], record: dict, show: int = 15) -> None:
             print("    (no local capture of the recorded state to name the words: build/recorded is made by `take`)")
 
 
+# --- what is kept between runs (mushaf_core/reach.py) ---------------------------------------------------------------------
+
+def _extra() -> str:
+    """This reader's own code: a change to it makes every kept row stale."""
+    from checks import candidates
+    from mushaf_core import reach
+    from tools import golden
+    return reach.source_of(golden.capture, golden._w, golden._plain, golden._sorted, candidates.candidates, _capture,
+                           capture_stops, stop_keys, hashes, digest, canon, rule_keys, FAST, FORMAT)
+
+
+def _holds():
+    """Whether a row reads any of some slots: its sūrah's, or the first word of the next (read as context)."""
+    suras: dict[int, tuple] = {}   # id of a set of slots → (the set, kept alive so that no other takes its id; its sūrahs)
+
+    def holds(unit: str, slots, ruwat) -> bool:
+        rawi, _, sura = unit.partition(":")
+        if ruwat is not None and rawi not in ruwat:
+            return False
+        if slots is None:
+            return True
+        if id(slots) not in suras:
+            at = [(int(a), int(b), c) for a, b, c in (s.split(":") for s in slots)]
+            suras[id(slots)] = slots, {a for a, _, _ in at} | {a - 1 for a, b, c in at if b == 1 and c.rstrip("abcdefgh") == "1"}
+        return int(sura) in suras[id(slots)][1]
+    return holds
+
+
+def _beside(unit: str) -> tuple:
+    """Ḥafṣ's row of the same sūrah, whose run of the words every other rāwī's row shares (reach.hafs_aside)."""
+    rawi, _, sura = unit.partition(":")
+    return () if rawi == "hafs" else (f"hafs:{sura}",)
+
+
+def kept() -> dict[str, list[str]]:
+    """row → its hashes, for the rows read already that no edit since reaches (nothing is read here; {} with no state)."""
+    from mushaf_core import reach
+    st = reach.State.load(LOCAL / "state.json.gz")
+    return {k: u["got"]["hashes"] for k, u in st.reached(_holds(), _beside, _extra())[2].units.items()} if st else {}
+
+
+def moved(pairs: list[tuple[str, int]], jobs: int, rec: dict) -> list[tuple[str, int]]:
+    """The pairs whose reading today is not the one `rec` (the record of another commit) has."""
+    return [p for p, r in zip(pairs, update(pairs, jobs, rec)[0]) if rec["rows"].get(f"{p[0]}:{p[1]}") != r["hashes"]]
+
+
+def update(pairs: list[tuple[str, int]], jobs: int, rec: dict, everything: bool = False) -> tuple[list[dict], list[str]]:
+    """The rows for `pairs` as today's engine and data give them, in order, and the rows `everything` found moved though
+    the edits did not reach them (a fault of reach.py). Reads those the edits since the last run reach, and those never
+    read; the others are kept. Every row read leaves its capture beside the record's where its hashes are the record's,
+    else in `.now` (what `take` records)."""
+    from mushaf_core import reach
+    path, now = LOCAL / "state.json.gz", LOCAL / ".now"
+    extra = _extra()
+    st, why = reach.State.load(path), ["nothing kept from an earlier run"]
+    if st is None:
+        new = reach.State(extra=extra)
+    else:
+        _, why, new = st.reached(_holds(), _beside, extra)
+    names = [f"{r}:{s}" for r, s in pairs]
+    todo = [p for p, k in zip(pairs, names) if everything or k not in new.units]
+    if todo:
+        print(f"reading {len(todo)} of {len(pairs)} rows" + (f" ({'; '.join(why)[:300]})" if why and not everything else ""), flush=True)
+    res = {f"{r['rawi']}:{r['sura']}": r for r in run(todo, jobs, rec, store=now, progress=len(todo) > 20, trace=True)} if todo else {}
+    missed = [k for k, r in res.items() if k in new.units and new.units[k]["got"]["hashes"] != r["hashes"]]
+    if res:
+        reach.add_inputs(new, set().union(*(r["used"] for r in res.values())))
+    for k, r in res.items():
+        new.add(k, r.pop("ran"), {"hashes": r["hashes"], "keys": r["keys"]})
+        r.pop("used")
+        if rec["rows"].get(k) == r["hashes"]:
+            dest = _path(LOCAL, r["rawi"], r["sura"])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(_path(now, r["rawi"], r["sura"]), dest)
+    if res:
+        new.save(path)
+    out = []
+    for (rawi, sura), k in zip(pairs, names):
+        if k in res:
+            out.append(res[k])
+            continue
+        r = {"rawi": rawi, "sura": sura, **new.units[k]["got"], "lines": [], "local": None, "cpu": 0.0}
+        want = rec["rows"].get(k)
+        if want and want != r["hashes"]:   # (read by an earlier run, not yet recorded: its words from the two captures)
+            a, b = _read_local(_path(LOCAL, rawi, sura)), _read_local(_path(now, rawi, sura))
+            if a and b and a["hashes"] == want and b["hashes"] == r["hashes"]:
+                r["lines"] = diff(a["out"], b["out"])
+        out.append(r)
+    return out, missed
+
+
 # --- the commands -------------------------------------------------------------------------------------------------------
 
 def pairs_for(args) -> list[tuple[str, int]]:
@@ -399,26 +519,31 @@ def cmd_check(args) -> int:
     if not pairs:
         raise SystemExit("nothing to read: QUICK and the filters leave no (rāwī, sūrah)")
     t0, c0 = time.time(), time.process_time()
-    res = run(pairs, args.jobs, rec, progress=len(pairs) > 20)
+    missed = []
+    if args.quick:
+        res = run(pairs, args.jobs, rec, progress=len(pairs) > 20)
+    else:
+        res, missed = update(pairs, args.jobs, rec, args.all)
     bad = compare(res, rec, full=not args.quick and not args.rawi and not args.surah)
     report(bad, rec, args.show)
     cpu = sum(r["cpu"] for r in res)
     print(f"{len(res)} rows read, {len(bad)} differ from {_rel(RECORD)} "
-          f"({time.time() - t0:.0f} s wall, {cpu:.0f} s CPU in the jobs, {time.process_time() - c0:.0f} s here)")
-    return 1 if bad else 0
+          f"({sum(r['cpu'] > 0 for r in res)} now, the rest earlier and not reached by an edit since; "
+          f"{time.time() - t0:.0f} s wall, {cpu:.0f} s CPU in the jobs, {time.process_time() - c0:.0f} s here)")
+    if missed:
+        print(f"REACH MISSED {len(missed)} rows that moved though no edit was said to reach them (mushaf_core/reach.py): "
+              f"{', '.join(missed[:20])}")
+    return 1 if bad or missed else 0
 
 
 def cmd_take(args) -> int:
     rec = load_record(old_format=FORMAT - 1)
     pairs = pairs_for(args)
-    stage = LOCAL / ".take"
-    shutil.rmtree(stage, ignore_errors=True)
     t0 = time.time()
-    res = run(pairs, args.jobs, None, store=stage, progress=True)
+    res, _ = update(pairs, args.jobs, rec)
     rows = dict(rec["rows"])
     now = {f"{r['rawi']}:{r['sura']}": r["hashes"] for r in res}
     if rec.get("format") != FORMAT and set(rows) - set(now):
-        shutil.rmtree(stage, ignore_errors=True)
         raise SystemExit(f"the record is of format {rec.get('format')}: take all of its rows at once to move to {FORMAT}")
     new = sum(k not in rows for k in now)
     # (a row with fewer hashes than PARTS, from an older format, gains the parts it lacks: they are `added`, not changed)
@@ -428,15 +553,14 @@ def cmd_take(args) -> int:
     for k, parts in changed:
         print(f"CHANGED {k}: {', '.join(parts)}  {rows[k]} → {now[k]}")
     if changed and not args.accept:
-        shutil.rmtree(stage, ignore_errors=True)
         print(f"{len(changed)} rows changed; nothing written. `check` names the words; `take --accept` records them.")
         return 1
     for r in res:
         rows[f"{r['rawi']}:{r['sura']}"] = r["hashes"]
-        dest = _path(LOCAL, r["rawi"], r["sura"])
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(_path(stage, r["rawi"], r["sura"]), dest)
-    shutil.rmtree(stage, ignore_errors=True)
+        src, dest = (_path(d, r["rawi"], r["sura"]) for d in (LOCAL / ".now", LOCAL))
+        if src.exists():   # (the capture of the row as it is now; a row as recorded has its own in place)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, dest)
     save_record(rows)
     cpu = sum(r["cpu"] for r in res)
     print(f"recorded {len(res)} rows ({new} new, {len(changed)} changed, {added} with a part added) in {_rel(RECORD)}: {len(rows)} rows; "
@@ -454,6 +578,8 @@ def main(argv=None) -> int:
         p.add_argument("--jobs", type=int, default=min(7, os.cpu_count() or 1), help="processes (default 7 or fewer)")
         if name == "check":
             p.add_argument("--quick", action="store_true", help="the fixed subset QUICK (between edits)")
+            p.add_argument("--all", action="store_true", help="read every row asked for, whatever the edits reach "
+                                                              "(also proves what reach.py said was not reached)")
             p.add_argument("--show", type=int, default=15, help="lines of differing words per row (default 15)")
         else:
             p.set_defaults(quick=False)

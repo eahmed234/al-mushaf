@@ -20,7 +20,8 @@ The stages, in order:
    site), data/usul_problems.yaml, and long Arabic runs in the changed files (the repo is public: no book text).
 3. **What it changes in the readings.** Every rāwī's reading of the sūrahs the edit can reach (a farsh file: its sūrah;
    the statements, the relations or the engine: all 114), read at the base and now, word by word: the text, the texts his other wujūh
-   give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints.
+   give, the rules and the farsh statements; and KFGQPC's verdict on each word for the eight ruwāt it prints. Only the
+   (rāwī, sūrah) pairs whose reading is not the base's record are read for this (`moved_pairs`; `--surah` reads all asked).
 4. **Witnesses.** al-Futūḥ on each farsh word whose text changed (needs ../mushaf); checks.farsh_written. Then **stale**: each built farsh file the edit can reach against what its
    rebuild makes now (data/farsh_books from the rows, fixes and edits; data/farsh_text from those and the written texts).
 5. **Tests**, with `--tests`: `tools/test.py --changed`. Off by default: a data edit runs the whole suite, which with
@@ -59,7 +60,7 @@ SHOW = 30  # lines per list on the terminal; the report has them all
 
 # files no reading depends on
 NO_READING = ("data/layout/", "data/corrections/", "data/kfgqpc_explained.yaml", "data/usul_problems.yaml")
-NOT_ENGINE = ("mushaf_core/cache.py", "mushaf_core/diff.py", "mushaf_core/paths.py")  # helpers no reading goes through
+NOT_ENGINE = ("mushaf_core/cache.py", "mushaf_core/reach.py", "mushaf_core/diff.py", "mushaf_core/paths.py")  # helpers no reading goes through
 ARABIC_RUN = re.compile(r"[؀-ۿݐ-ݿࢠ-ࣿ]+(?:[\s،؛:.,()«»\"'\-]+[؀-ۿݐ-ݿࢠ-ࣿ]+)*")
 QURAN_KEYS = re.compile(r"^\s*(?:-\s*)?(?:hafs|text|words|value)\s*:")  # YAML lines holding Ḥafṣ's or a reading's words
 TEXT_SUFFIXES = (".py", ".md", ".yaml", ".yml", ".ts", ".mjs", ".txt", ".tsv")
@@ -523,6 +524,31 @@ def read_tree(tree: Path, pairs: list[tuple[str, int]], label: str, jobs: int, u
     return res
 
 
+def moved_pairs(base: str, files: list[dict], pairs: list[tuple[str, int]], jobs: int) -> list[tuple[str, int]]:
+    """The pairs whose reading is not the one the base's record has (tools/recorded.py: only what the edit reaches is read
+    for it), and those with a word whose explanation in data/kfgqpc_explained.yaml changed: the others read, and are judged,
+    as at the base. All of them where the base has no such record, or the edit is to a check itself."""
+    paths = {f["path"] for f in files}
+    if paths & {f"checks/{f}.py" for f in ("api", "candidates", "kfgqpc", "spine")}:   # (what `_read_job` judges with)
+        return pairs
+    from tools import recorded
+    try:
+        rec = json.loads(git("show", f"{base}:{recorded.RECORD.relative_to(ROOT)}"))
+    except (subprocess.CalledProcessError, ValueError):
+        return pairs
+    if rec.get("format") != recorded.FORMAT:
+        return pairs
+    out = set(recorded.moved(pairs, jobs, rec))
+    if "data/kfgqpc_explained.yaml" in paths:
+        import yaml
+
+        def named(text):
+            return {(r, s, g["id"]) for g in yaml.safe_load(text) or [] for r, ss in g["ruwat"].items() for s in ss}
+        now = named((ROOT / "data/kfgqpc_explained.yaml").read_text(encoding="utf-8"))
+        out |= {(r, _sura(s)) for r, s, _ in now ^ named(git("show", f"{base}:data/kfgqpc_explained.yaml"))}
+    return [p for p in pairs if p in out]
+
+
 def _slot_key(s: str):
     return tuple(int(re.match(r"\d+", x).group()) if re.match(r"\d+", x) else 0 for x in str(s).split(":")) + (str(s),)
 
@@ -769,6 +795,9 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         hafs = words()
         size = Counter(_sura(s) for s in hafs)
         pairs = [(r, s) for s in sorted(rep["surahs"], key=lambda s: -size[s]) for r in RUWAT]
+        asked = len(pairs)
+        if use_cache and not surahs:
+            pairs = moved_pairs(base, rep["files"], pairs, jobs)
         old = read_tree(base_dir, pairs, f"at {base}", jobs, use_cache, log)
         new = read_tree(ROOT, pairs, "now", jobs, use_cache, log)
         changes = word_changes(old, new)
@@ -781,7 +810,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
             rep["problems"].append(_finding("KFGQPC", c["slot"], c["rawi"],
                                             f"now reads {c['ours']}, KFGQPC prints {c['kfgqpc']} (it {c['before']} at the base). "
                                             "If the page is right, explain it in data/kfgqpc_explained.yaml"))
-        stage("readings", f"{len(rep['surahs'])} sūrahs × 20 ruwāt: {len(changes)} (rāwī, word) changed; KFGQPC "
+        stage("readings", f"{len(rep['surahs'])} sūrahs × 20 ruwāt, {len(pairs)} of {asked} read as other than the record: {len(changes)} (rāwī, word) changed; KFGQPC "
                           f"{len(new_open)} new differences, {len(fixed)} fixed")
     else:
         stage("readings", "skipped: the edit reaches no reading")

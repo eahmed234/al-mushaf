@@ -38,7 +38,7 @@ import heapq
 from . import records as RM
 from . import span as SP
 from .choices import _watch, keeps, sort_key
-from .rules import STRATA, Passage, run, run_word
+from .rules import STRATA, Passage, Stratum, run, run_word
 from .signs import spine
 from .statements import count_of, load as statements
 from .write import write
@@ -52,7 +52,7 @@ class _Rules:
         self.found: list = []
         self.own: dict = {}
         self.rules = rules = RM._owned(_watch(RM.RULES, self.found), self.found, self.own)
-        self.strata = [(st, tuple(r for r in rules if r.stratum == st)) for st in STRATA]
+        self.strata = [(st, Stratum(r for r in rules if r.stratum == st)) for st in STRATA]
         self.strata = [(st, rs) for st, rs in self.strata if rs]
 
 
