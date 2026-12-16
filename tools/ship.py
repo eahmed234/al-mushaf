@@ -112,9 +112,10 @@ def main(argv=None) -> int:
     if built["errors"]:
         print(built["errors"][:5])
         return 1
-    for c in page_views(built["changed"]):
-        step("views", c)
-        print(f"page {c[4]}")
+    cs = page_views(built["changed"])
+    for i in range(0, len(cs), a.jobs):
+        step("views", *cs[i:i + a.jobs])
+        print("pages " + ", ".join(str(c[4]) for c in cs[i:i + a.jobs]))
     step("vectors", [VENV, "-m", "render.pack", "vectors", *j])
     print()
     step("validity", [VENV, "-m", "render.pack", "validity", *j])

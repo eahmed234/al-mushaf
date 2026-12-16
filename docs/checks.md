@@ -201,7 +201,7 @@ an edit reaches:
 | an entry of `data/farsh_text`, `data/farsh_books`, `data/statements`; a place of `tags.yaml` or `lemmas.yaml` | the units holding its slots, for the ruwāt it names |
 | a value added in `keys.yaml` | nothing, until a statement says it |
 | comments, docstrings, layout | nothing |
-| anything else: `base.py`, `statements.py`, `lexicon.yaml`, `data/relations`, the spine, a cached function … | everything (the old full read, 6 to 9 minutes each for the record and the packs) |
+| anything else: `base.py`, `statements.py`, `lexicon.yaml`, `data/relations`, the spine, a cached function … | everything (a full read: about 8 minutes for the record, 9 for the packs) |
 
 The default is the last row: only what is understood is narrowed. `tests/test_reach.py` holds each rule to an edit it must
 reach. The proof on the whole is `check --all`: it reads every row and fails with `REACH MISSED` where a row moved that the
@@ -255,7 +255,8 @@ python3 tools/ship.py --accept   # the maintainer accepts the moved readings: th
 python3 tools/ship.py --all      # the same, trusting nothing kept from earlier runs
 ```
 
-It runs, in order, the record, `tools/check.py`, the KFGQPC debt, the pack build with its vectors and proof, the tests and the web's tests;
+On 7 cores (2026-12-16): about 4 minutes for a farsh place or a listed statement, 7 for a rule that reaches an eighth of the record
+(274 rows, 470 pages), 20 to 30 for an edit that reaches everything, and for `--all`. It runs, in order, the record, `tools/check.py`, the KFGQPC debt, the pack build with its vectors and proof, the tests and the web's tests;
 each step's whole output is `build/ship/STEP.log`. The table below says what each kind of change needs when the
 steps are run by hand.
 

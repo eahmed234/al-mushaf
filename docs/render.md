@@ -105,7 +105,7 @@ $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 $PY -m render.page --page 1-49 268-604 --all --shape-dump
 
 # reading packs and catalogues from the uṣūl model (the only engine since stage 4, 2026-12-10):
-# 20 ruwāt × pages 1-604, 1,520 bundles; COLD from nothing, else only the pages the edits reach
+# 20 ruwāt × pages 1-604, 1,520 bundles; about 9 min from nothing on 7 cores, else only the pages the edits reach (20-30 s)
 # The pages are render.pack.pages_in_scope(): every page with a word of sūrahs 1..last_surah() (the run of
 # data/farsh_books/NNN.yaml)
 $PY -m render.pack build --jobs 7

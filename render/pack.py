@@ -958,11 +958,12 @@ def _sources(kind: str) -> str:
     """What else than his bundles a rāwī's file of this kind is made from: the code and data beside the engine's."""
     from mushaf_core import reach
     h = hashlib.sha256()
-    files = [ROOT / "render" / f for f in ("validity.py", "numbering.py", "page.py", "lines.py")]
-    files += [ROOT / "mushaf_model" / "relations.py", *(f for f in sorted((ROOT / "data").glob("*.yaml")) if f.name != "kfgqpc_explained.yaml"),
-              *sorted((ROOT / "data" / "relations").rglob("*.yaml")), *sorted((ROOT / "data" / "statements").glob("*.yaml"))]
+    rel = [ROOT / "render" / "validity.py", ROOT / "mushaf_model" / "relations.py", *sorted((ROOT / "data" / "relations").rglob("*.yaml"))]
+    files = {"vectors": [], "validity": rel}.get(kind)   # (vectors: his packs alone, resolved)
     if kind == "options":   # (its place list, Mushaf.places, and the pages in scope: data/farsh_books' names)
-        files += [ROOT / "mushaf_model" / "api.py"]
+        files = [*rel, ROOT / "mushaf_model" / "api.py", *(ROOT / "render" / f for f in ("numbering.py", "page.py", "lines.py")),
+                 *(f for f in sorted((ROOT / "data").glob("*.yaml")) if f.name != "kfgqpc_explained.yaml"),
+                 *sorted((ROOT / "data" / "statements").glob("*.yaml"))]
         h.update(str(last_surah()).encode())
     for f in files:
         h.update(f.name.encode() + hashlib.sha256(f.read_bytes()).digest())
@@ -1003,7 +1004,7 @@ def _each(kind: str, ruwat: list[str], jobs: int, index: dict | None = None) -> 
     for r in ruwat:
         h = hashlib.sha256(src.encode())
         if kind != "validity":
-            h.update(_dump({k: b.get("files") for k, b in sorted(index["bundles"].items()) if k.startswith(r + "/")}).encode())
+            h.update(_dump({k: b.get("files", [])[:1 if kind == "vectors" else 2] for k, b in sorted(index["bundles"].items()) if k.startswith(r + "/")}).encode())
         else:   # (his catalogue, and the stop forms the engine gives on the pages it names: remade when one was read again)
             f = OUT / "options" / f"{r}.json"
             cat = json.loads(f.read_text()) if f.exists() else {"keys": []}

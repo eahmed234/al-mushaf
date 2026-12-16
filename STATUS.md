@@ -15,13 +15,13 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts); 58 hand edits in `data/farsh_edits` | 2026-12-13 | `python3 -m pipeline.farsh_books stale` |
-| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows, about 8 min on 7 cores; 24 in `--quick`) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
+| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows; `check` reads those the edit reaches, 13 s for a farsh place; all: about 8 min) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 989 ran, 4 expected failures (84 modules; 80-90 s on 7 cores, 485 CPU s; before the speed work of 2026-12-14: 192 s, 1,222 CPU s); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 139 pass (as of 2026-12-16, not run by CI) | 2026-12-15 | `python3 tools/test.py` |
+| Tests | 1,013 ran, 4 expected failures (86 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 148 pass (2026-12-16; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -36,7 +36,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
 | iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
 
-**Tools:** `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
+**Tools:** `python3 tools/ship.py` runs everything between an edit and a deploy ([docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
 `python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`;
 `tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)).
@@ -118,7 +118,7 @@ Rendering (by eye; sheets in `build/`):
    - `who` and `explain` on the model (the old engine had them).
    - The per-rāwī export.
    - The farsh file merge (`farsh_books` and `farsh_text`).
-   - The pack rebuild hash: the packs' input hash covers every `mushaf_model/*.py`, so any engine edit rebuilds all.
+   - Edits that still reach everything (`mushaf_core/reach.py`: `lexicon.yaml`, `data/relations`, `base.py`, `statements.py`).
    - The three expected-failure tests left by the engine switch (`tests/test_api.py`, `test_engine_gaps.py`,
      `test_page.py`): each passed on the old engine; a ruling or a fix per test.
    - The 20 statements with `unread` values (what their tables stated that no key takes: `docs/data.md`), each read on
