@@ -30,6 +30,7 @@ from .segments import Seg
 
 SEAT_OF = {"a": "ا", "u": "و", "i": "ي"}
 NONE = (None, "tahqiq", "none")
+IDKHAL = ("tashil_idkhal", "tahqiq_idkhal")   # an alif between the two hamzahs of a word
 SHAY_PREFIXES = "بلوفك"   # a one-letter prefix of شيء (sakt_al)
 
 
@@ -186,7 +187,7 @@ def act_hamzatayn_listed(ctx: Ctx, site: Site, v: str) -> list:
     (isqat_ula) or the second a long alif (ibdal)."""
     if v in (None, "single_hamza"):
         return []
-    if v not in ("isqat_ula", "tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal"):
+    if v not in ("isqat_ula", "tahqiq", "tashil", "ibdal_ula_waw", "ibdal", "tashil_idkhal", "tahqiq_idkhal"):
         raise Unsupported(v)
     w = ctx.word
     keep = w[0].tags
@@ -198,6 +199,8 @@ def act_hamzatayn_listed(ctx: Ctx, site: Site, v: str) -> list:
         return [(ctx.i, 0)]
     first = Seg(small="waw", vowel="a", tags=keep) if v == "ibdal_ula_waw" else Seg(hamzah="line", vowel="a", tags=keep)
     if eased_second:
+        if v == "tahqiq_idkhal":   # (stated for no word that Ḥafṣ eases)
+            raise Unsupported(v)
         if v == "tahqiq":
             second = [Seg(rasm="ا", hamzah="above", vowel="a")]
         elif v == "ibdal":
@@ -211,12 +214,13 @@ def act_hamzatayn_listed(ctx: Ctx, site: Site, v: str) -> list:
             second = [Seg(rasm="ا", hamzah="above", vowel="a"), Seg(small="alif")]
         else:
             second = [Seg(rasm="ا"), Seg(small="alif", hamzah="above", tashil=True)]
+        if v in IDKHAL:   # (ءَامَنتُم, ءَأَٰلِهَتُنَا: no reader puts an alif between the two, idah 89)
+            raise Unsupported(v)
         new = [first] + second
         w[0:2] = new
     else:                      # أَ…
-        second = Seg(rasm="ا", hamzah="above", vowel="a") if v == "tahqiq" else \
-            Seg(rasm="ا", hamzah="above", vowel="a", tashil=True)
-        new = [first, second]
+        second = Seg(rasm="ا", hamzah="above", vowel="a", tashil=v not in ("tahqiq", "tahqiq_idkhal"))
+        new = [first] + ([Seg(small="alif", tags=frozenset({"idkhal"}))] if v in IDKHAL else []) + [second]
         w[0:1] = new
     return [(ctx.i, k) for k in range(len(new))]
 

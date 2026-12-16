@@ -452,29 +452,35 @@
     - '043#12 idah 357: عباد بالباء المفتوحة وألف بعدها (على أصله)'
 '43:19:8':
   hafs: أَشَهِدُواْ
-  case: k1916
-  status: written
+  case: k2463
+  status: edited
   groups:
-  - text: أَء۬شۡهِدُواْ
+  - text: أَـ۬شۡهِدُواْ
     readers:
     - qalun
     - warsh
+    khulf:
+    - qalun
+    from:
+    - '043#13 wafi 357: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو'
+    note: The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū Jaʿfar p490) and as the
+      same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as Warsh reads, without the alif; al-Budūr 289
+      names him with Qālūn for the alif between the two, his rule in two hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both,
+      without the alif first as before.
+  - text: أَٰـ۬شۡهِدُواْ
+    readers:
+    - qalun
     - ibn_wardan
     - ibn_jammaz
     khulf:
     - qalun
     from:
-    - '043#13 wafi 357: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو'
-    note: 'shīn sākinah, added hamzah (ḍammah) made easy between hamzah and wāw: written as the hamzah on the line with U+06EC'
-  - text: أَٰء۬شۡهِدُواْ
-    readers:
-    - qalun
-    khulf:
-    - qalun
-    from:
-    - '043#13 wafi 357: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو'
     - '043#13 wafi 357: بالمد بين الهمزتين (إدخال ألف الفصل)'
-    note: 'the same with a madd (alif) between the two hamzahs: a dagger alif'
+    - '043#13 idah 88: بتسهيل الثانية مع إدخال ألف الفصل'
+    note: The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū Jaʿfar p490) and as the
+      same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as Warsh reads, without the alif; al-Budūr 289
+      names him with Qālūn for the alif between the two, his rule in two hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both,
+      without the alif first as before.
   - text: أَشَهِدُواْ
     readers:
     - bazzi
@@ -1747,7 +1753,7 @@
   groups: *id004
 43:85:13:
   hafs: تُرۡجَعُونَ
-  case: k2463
+  case: k2464
   status: edited
   groups:
   - text: يُرۡجَعُونَ

@@ -640,7 +640,7 @@ hamzatayn_listed:
   table: hamzatayn
   case: 0
   listed: hamzatayn
-  values: [single_hamza, tahqiq, tashil, ibdal_ula_waw, ibdal, tashil_idkhal, isqat_ula]
+  values: [single_hamza, tahqiq, tashil, ibdal_ula_waw, ibdal, tashil_idkhal, tahqiq_idkhal, isqat_ula]
   order: [2, 12]
   record: {table: hamzatayn, case: 0}
 hamz_mufrad_fa_damm:

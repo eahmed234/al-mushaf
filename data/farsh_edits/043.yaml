@@ -79,3 +79,29 @@
     reading: بالهمز
     cite: wafi 204
     text: نَّبِيٓءٍ
+
+# أؤشهدوا 43:19: the eased hamzah as a standing dot; Abū Jaʿfar's alif between the two hamzahs
+- at: '43:19:8'
+  note: >-
+    The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū
+    Jaʿfar p490) and as the same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as
+    Warsh reads, without the alif; al-Budūr 289 names him with Qālūn for the alif between the two, his rule in two
+    hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both, without the alif first as before.
+  options:
+  - readers: nafi
+    khulf: qalun
+    reading: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو
+    cite: wafi 357
+    text: أَـ۬شۡهِدُواْ
+  - readers: qalun
+    khulf: qalun
+    reading: بالمد بين الهمزتين (إدخال ألف الفصل)
+    cite: wafi 357
+    text: أَٰـ۬شۡهِدُواْ
+  - readers: abu_jafar
+    reading: بتسهيل الثانية مع إدخال ألف الفصل
+    cite: idah 88
+    text: أَٰـ۬شۡهِدُواْ
+  - readers: rest
+    reading: بفتح الشين وعدم زيادة الهمزة
+    cite: wafi 357

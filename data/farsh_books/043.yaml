@@ -277,28 +277,32 @@
     reading: عباد بالباء المفتوحة وألف بعدها (على أصله)
     cite: idah 357
     book: idah
+# edited in data/farsh_edits/043.yaml: The eased second hamzah is written as a standing dot, not ء with the dot, as the prints have it (Nāfiʿ and Abū Jaʿfar p490) and as the same hamzah elsewhere (decisions.md, 2026-12-16). The rows had put Abū Jaʿfar with Nāfiʿ as Warsh reads, without the alif; al-Budūr 289 names him with Qālūn for the alif between the two, his rule in two hamzahs of one word (idah 87-88), and his print draws it. Qālūn has both, without the alif first as before.
 - place: ['43:19:8']
   words: أَشَهِدُواْ
   where: here
   options:
-  - readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
-    khulf: []
+  - readers: [qalun, warsh]
+    khulf: [qalun]
     reading: بتسكين الشين وزيادة همزة مضمومة مسهلة بينها وبين الواو
     cite: wafi 357
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz]
-  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
-    khulf: []
-    reading: بفتح الشين وعدم زيادة الهمزة
-    cite: wafi 357
-    book: wafi
-    as_asl: [ruways, rawh, ishaq, idris]
-    base: true
   - readers: [qalun]
     khulf: [qalun]
     reading: بالمد بين الهمزتين (إدخال ألف الفصل)
     cite: wafi 357
     book: wafi
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بتسهيل الثانية مع إدخال ألف الفصل
+    cite: idah 88
+    book: idah
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الشين وعدم زيادة الهمزة
+    cite: wafi 357
+    book: wafi
+    base: true
 - place: ['43:24:1']
   words: قَٰلَ
   where: here

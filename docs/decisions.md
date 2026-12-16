@@ -96,7 +96,11 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **An eased hamzah gets no letter the rasm lacks** (ruled 2026-12-16): the second hamzah of أءذا, أءنا, أءله, أءنزل and the
   like is written as a standing dot (tatweel + U+06EC, no vowel), not on an added yāʾ or wāw, as KFGQPC and the prints
   have it (al-Makkī p160, p249, p382; Nāfiʿ p453, p529); 32 places. A yāʾ or wāw of the rasm stays the seat (6:19,
-  3:15), and a maftūḥah stays on an alif (Abū Jaʿfar's 36:19, his print p441). `mushaf_model/hamz.py` `_eased`.
+  3:15), and a maftūḥah stays on an alif (Abū Jaʿfar's 36:19, his print p441). `mushaf_model/hamz.py` `_eased`. The
+  farsh text of أؤشهدوا 43:19:8 the same (p490).
+- **The alif between two hamzahs at 43:19, 46:20, 68:14** (2026-12-16): Abū Jaʿfar has it at all three, with tas-hīl (idah
+  88, 91; budur 289, 295; his print p490, p504, p564); Hishām at 46:20 with tas-hīl then with taḥqīq (wafi 85; budur
+  295; his print p504), at 68:14 with tas-hīl (his print p564). The engine had dropped it at the last two.
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
