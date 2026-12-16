@@ -1,7 +1,7 @@
 // Fill web/public/ for `vite build --mode app` from the deployed site instead of build/ and sources/ (which are not in
 // git): for a clean machine such as the CI runner that builds the iOS app (.github/workflows/ios.yml).
 //   node scripts/assets_from_site.mjs [--site https://al-mushaf.pages.dev] [--jobs 16]
-// Fetches the font and its licence, site.json, pack/v{schema}/index.json and every file the index lists, each checked
+// Fetches the font and its licence, site.json, the āyah indexes it names, pack/v{schema}/index.json and every file the index lists, each checked
 // against the index's sha256 and byte count; any mismatch, missing file or wrong schema fails the script (exit 1).
 // It is the same data `npm run assets` publishes, so the app build made from it carries the live site's packs.
 // The local flow is unchanged: `npm run build:app` still runs assets.mjs first. `npm run build:app:site` is this one.
@@ -35,6 +35,14 @@ const put = (rel, bytes) => { const f = join(pub, rel); mkdirSync(dirname(f), { 
 const t0 = Date.now();
 const small = {};
 for (const f of ["hb-madina.otf", "hb-madina.otf.LICENSE.txt", "site.json"]) small[f] = await get(f);
+// the āyah indexes of Go to (one per numbering), as site.json names them; a page of HTML in their place fails here
+const ayat = [...new Set(Object.values(JSON.parse(small["site.json"].toString("utf8")).ayat ?? {}).map((a) => a.file))];
+if (!ayat.length) fail("site.json names no āyah index");
+for (const f of ayat) {
+  if (!/^ayat\/[\w-]+\.json$/.test(f)) fail(`site.json names an odd āyah index: ${f}`);
+  small[f] = await get(f);
+  try { JSON.parse(small[f].toString("utf8")); } catch { fail(`${f} is not JSON`); }
+}
 
 const indexBytes = await get(`pack/v${PACK_SCHEMA}/index.json`);
 const index = JSON.parse(indexBytes.toString("utf8"));
@@ -58,4 +66,4 @@ await Promise.all(Array.from({ length: jobs }, async () => {
 }));
 if (bad.length) fail(`${bad.length} files differ from the index:\n  ${bad.slice(0, 10).join("\n  ")}`);
 put(`pack/v${PACK_SCHEMA}/index.json`, indexBytes);
-console.log(`assets_from_site: ${site}: font, licence, site.json, index and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching the index, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`assets_from_site: ${site}: font, licence, site.json, ${ayat.length} āyah indexes, index and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching the index, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

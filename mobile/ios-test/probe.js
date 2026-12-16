@@ -85,6 +85,43 @@
     } catch (e) { return { error: `${e.code ?? ""} ${e.message ?? e}` }; }
   }
 
+  /** The phone's bars against the screen's safe area (the clock and notch above, the home indicator below): what is wrong,
+   *  as sentences; none = all clear. `insets` are the page's own env() values, so a screen without a notch gives 0. */
+  function safeArea() {
+    const m = document.createElement("div");
+    m.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+    document.body.append(m);
+    const cs = getComputedStyle(m), insets = { top: parseFloat(cs.paddingTop), bottom: parseFloat(cs.paddingBottom) };
+    m.remove();
+    const problems = [], seen = [];
+    const box = (e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+    for (const e of document.querySelectorAll("#bar button, #pagebar button, #pack-status")) {
+      if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue;
+      const b = box(e), id = e.id || e.textContent.trim().slice(0, 20);
+      seen.push(id);
+      if (b.top < insets.top - 1) problems.push(`${id} at ${b.top} is under the clock (safe from ${insets.top})`);
+      if (b.bottom > innerHeight - insets.bottom + 1) problems.push(`${id} ends at ${b.bottom}, under the home indicator (safe to ${innerHeight - insets.bottom})`);
+    }
+    const s = document.getElementById("pack-status"), bar = box(document.getElementById("bar"));
+    if (s && box(s).top < bar.bottom) problems.push(`pack-status at ${box(s).top} overlaps the bar (ends at ${bar.bottom})`);
+    return { insets, controlsSeen: seen, problems };
+  }
+  /** The bars up: measured, shown, then measured again with the notch spacing taken out, which must be caught. */
+  async function barsCheck(shoot) {
+    document.body.classList.add("bars");
+    await sleep(400);
+    const good = safeArea();
+    if (shoot) await shoot();
+    const broken = document.createElement("style");
+    broken.textContent = "#bar { padding-top: 10px !important } #pack-status { top: 40px !important }";
+    document.head.append(broken);
+    const bad = safeArea();
+    broken.remove();
+    document.body.classList.remove("bars");
+    return { ...good, brokenInputProblems: bad.problems };
+  }
+  window.__barsCheck = barsCheck;
+
   // ---- phases: each returns what the host's check needs -------------------------------------------------------------------
   const phases = {
     // a and b: the test build's site origin is unreachable (nothing listens), so the app starts on the readings in the bundle
@@ -93,13 +130,14 @@
       const a = await turn("qalun", 3);
       const st = await waitStatus(30_000);
       await shot("a_qalun_p3_offline");
+      const bars = await barsCheck(() => shot("a_bars_safe_area"));
       const pages = [];
       for (const [rawi, page] of cfg.pages) {
         const x = await turn(rawi, page);
         await shot(`b_${rawi}_p${page}`);
         pages.push({ rawi, page, selectedRawi: x.rawi, ok: x.ok, header: x.header, glyphPaths: x.paths, turnMs: Math.round(x.ms), layoutMs: x.layoutMs != null ? Math.round(x.layoutMs) : null, paintMs: x.paintMs != null ? Math.round(x.paintMs) : null, error: x.error || undefined });
       }
-      return { siteFetch, a: { rawi: a.rawi, header: a.header, glyphPaths: a.paths, ok: a.ok, status: st }, pages, bundleReadsAtStart: resources().length };
+      return { siteFetch, bars, a: { rawi: a.rawi, header: a.header, glyphPaths: a.paths, ok: a.ok, status: st }, pages, bundleReadsAtStart: resources().length };
     },
     async c(cfg) {
       const live = await fetch(`${cfg.liveOrigin}/pack/v5/index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}`);

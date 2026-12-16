@@ -161,6 +161,9 @@ async function checkAB() {
   if (!r.ok) throw new Error(r.error);
   check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && r.a.status === OFFLINE && /^ERR/.test(r.siteFetch),
     { how: `offline simulated by an unreachable site origin (the test build's VITE_SITE_ORIGIN=${LOCAL}, nothing listening), not airplane mode`, header: r.a.header, selectedRawi: r.a.rawi, glyphPaths: r.a.glyphPaths, status: r.a.status, siteOriginFromWebView: r.siteFetch, screenshot: shots.find((s) => s.includes("a_qalun")) });
+  const b = r.bars;
+  check("a_bars_safe_area", b.insets.top > 20 && b.insets.bottom > 0 && ["rawi-open", "view-open", "goto-open", "pack-status"].every((x) => b.controlsSeen.includes(x)) && b.problems.length === 0 && b.brokenInputProblems.length >= 2,
+    { ...b, status: b.problems.join("; ") || `clear of the clock (${b.insets.top} px) and the home indicator (${b.insets.bottom} px)`, screenshot: shots.find((s) => s.includes("a_bars")) });
   const turns = r.pages.map((p) => p.turnMs);
   check("b", r.pages.length === PAGES.length && r.pages.every((p, i) => p.ok && p.selectedRawi === PAGES[i][0] && p.glyphPaths > 20 && !p.error), {
     pages: r.pages.map((p) => ({ ...p, screenshot: `report/ios/b_${p.rawi}_p${p.page}.png` })), note: "iOS simulator numbers (Mac CPU, not a phone's)",
@@ -214,7 +217,7 @@ async function checkD() {
     const back = r.readBackThroughPlugin;
     const backOk = back[nb.file]?.sha256 === nb.sha256 && back[nc.file]?.sha256 === nc.sha256 && back[nb.file]?.bytes === nb.bytes && back[nc.file]?.bytes === nc.bytes;
     const reqs = srv.log.map((x) => x.path.replace("/pack/v5/", ""));
-    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files, "state.json"].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
+    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
       { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndIndexRequested: reqs.length === 3 && reqs.includes("index.json") && reqs.includes(nb.file) && reqs.includes(nc.file), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
 
     // d2: the host is down, relaunch (data kept): the changed bundle must be read back from storage
