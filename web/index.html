@@ -435,7 +435,7 @@
       body.comparing #cmp-open .c-on { display: none; }
       body.comparing #cmp-open .c-ph { display: inline; }
       body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); }
-      body.comparing #notices, body.comparing #pack-status { top: 76px; }
+      body.comparing #notices, body.comparing #pack-status { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
       #pagebar { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 10px;
         padding: 10px 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: rgba(247, 241, 225, .97);
         border-top: 1px solid var(--gold); box-shadow: var(--bar-shadow); }
@@ -456,9 +456,10 @@
       main { padding: max(3px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom)); }
       .surface { background: none; border: 0; border-radius: 0; box-shadow: none; }
       main.two { gap: 6px; }
-      #notices { position: fixed; left: 8px; right: 8px; top: 72px; z-index: 9; padding: 0; }
+      /* under the bar: its top padding (the notch), a 44 px row, its 10 px below, and a gap */
+      #notices { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; padding: 0; }
       body:not(.bars) #notices, body:not(.bars) #pack-status { display: none; }
-      #pack-status { position: fixed; left: 8px; right: 8px; top: 72px; z-index: 9; margin: 0; }
+      #pack-status { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; margin: 0; }
       #firstrun { position: fixed; top: max(4px, env(safe-area-inset-top)); left: 8px; right: 8px; margin: 0; z-index: 8;
         box-shadow: 0 4px 14px rgba(42, 33, 24, .12); padding-left: 12px; font-size: 13px; }
       body.bars #firstrun { display: none; }
