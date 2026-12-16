@@ -22,6 +22,7 @@
 // left in any published cite. Of the catalogues' free text only labels are published (src/publish.ts `assertPublic`).
 // Fails too if the font, the packs or the views are missing, if the packs' schema is not the resolver's
 // (src/pack.ts PACK_SCHEMA), or if the published pack tree is not what its index says.
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -68,16 +69,39 @@ const bundles = {};
 /** Per rāwī: [page, the default view's text lines cut to what the āyah index reads], and the counts the views name. */
 const ayahPages = {}, ayahCount = {};
 const slimLines = (v) => v.lines.filter((l) => l.type === "text").map((l) => ({ type: "text", items: l.items.map((it) => ({ t: it.t, slot: it.slot, n: it.n })) }));
-for (const [name, b] of Object.entries(idx.bundles).sort()) {
-  const [rawi] = name.split("/");
-  const built = JSON.parse(readFileSync(join(packs, `${name}.json`), "utf8"));
+/** A bundle published, and what the āyah index reads of it: kept in build/cache/publish/ under the sha256 of the built
+ *  bundle and of the code that publishes it, so only a changed bundle is read, checked and published again. */
+const sha = (...parts) => parts.reduce((h, p) => h.update(p).update("\0"), createHash("sha256")).digest("hex");
+const publishCode = sha(process.version, ...["scripts/assets.mjs", "scripts/pack_contract.ts", "src/publish.ts", "src/pack.ts"]
+  .map((f) => readFileSync(join(repo, "web", f))));
+const kept = join(repo, "build/cache/publish");
+mkdirSync(kept, { recursive: true });
+function publishedOnce(name) {
+  const bytes = readFileSync(join(packs, `${name}.json`));
+  const file = join(kept, `${name.replace("/", "_")}.json`), key = sha(publishCode, bytes);
+  if (existsSync(file)) {
+    try {
+      const { key: was, ...got } = JSON.parse(readFileSync(file, "utf8"));
+      if (was === key) return got;
+    } catch { /* a file cut short: published again */ }
+  }
+  const built = JSON.parse(bytes.toString("utf8"));
+  const pages = [], counts = new Set();
   for (const [p, pk] of Object.entries(built.pages)) {
     const v = defaultView(pk);
-    (ayahPages[rawi] ??= []).push([+p, { lines: slimLines(v) }]);
-    (ayahCount[rawi] ??= new Set()).add(v.ayah_count);
+    pages.push([+p, slimLines(v)]);
+    counts.add(v.ayah_count);
   }
   const text = publishBundle(built, `pack ${name}`);
-  const schema = JSON.parse(text).schema;
+  const got = { text, schema: JSON.parse(text).schema, pages, counts: [...counts] };
+  writeFileSync(file, JSON.stringify({ key, ...got }));
+  return got;
+}
+for (const [name, b] of Object.entries(idx.bundles).sort()) {
+  const [rawi] = name.split("/");
+  const { text, schema, pages, counts } = publishedOnce(name);
+  for (const [p, lines] of pages) (ayahPages[rawi] ??= []).push([p, { lines }]);
+  for (const n of counts) (ayahCount[rawi] ??= new Set()).add(n);
   if (schema !== PACK_SCHEMA) fail(`pack ${name} is schema ${schema}; the resolver (src/pack.ts PACK_SCHEMA) reads ${PACK_SCHEMA}`);
   bundleText[name] = text;
   (bundles[rawi] ??= []).push([b.pages[0], b.pages[b.pages.length - 1]]);

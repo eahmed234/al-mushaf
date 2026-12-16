@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sliceGeometry, type PageView } from "../src/layout.ts";
+import { catalogueLabeller } from "../src/labels.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import { fontBytes, loadShaper, need, publishedCatalogue, publishedIndex, PUBLISHED_PACKS, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
 import { checkDump, checkLabels, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
@@ -70,16 +71,36 @@ const stems = (dir: string, how: string): string[] =>
 
 // --- views: layout.test.ts, parity.test.ts (page views), labels.test.ts ---------------------------------------------------------
 // One view is parsed once and its layouts share one fit (view_checks.ts `memoFit`). Part `views` reads the view alone;
-// part `labels` the view and its rāwī's published catalogue: a catalogue that changes re-runs only that part.
+// part `labels` the view and its rāwī's published catalogue: a catalogue whose labels change re-runs only that part.
 
+/** Every answer labels.ts `catalogueLabeller` can give from a catalogue: per category or key and wajh, and per place
+ *  only where the place's answer is another (a place entry that labels as its category does changes nothing drawn). */
+export function labelsOf(cat: SlimCatalogue): string {
+  const label = catalogueLabeller(cat);
+  const wujuh = new Map<string, Set<string>>();   // what can be asked of: a key's name before its `@slot`, a category
+  for (const k of cat.keys)
+    for (const c of [k.key.split("@")[0], k.category ?? ""])
+      for (const w of Object.keys(k.labels ?? {})) wujuh.set(c, (wujuh.get(c) ?? new Set()).add(w));
+  const out: unknown[] = [];
+  for (const [c, ws] of [...wujuh].sort(([a], [b]) => (a < b ? -1 : 1))) for (const wajh of [...ws].sort()) out.push([c, wajh, label({ cat: c, wajh, slot: "" })]);
+  for (const k of [...cat.keys].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    const [c, slot] = k.key.split("@");
+    if (slot === undefined) continue;
+    for (const wajh of Object.keys(k.labels ?? {}).sort()) {
+      const at = label({ cat: c, wajh, slot }), any = label({ cat: c, wajh, slot: "" });
+      if (JSON.stringify(at) !== JSON.stringify(any)) out.push([k.key, wajh, at]);
+    }
+  }
+  return JSON.stringify(out);
+}
 const catalogues = new Map<string, { cat: SlimCatalogue; hash: string }>();
 function publishedOf(rawi: string): { cat: SlimCatalogue; hash: string } | null {
   let c = catalogues.get(rawi);
   if (!c) {
     const e = publishedIndex()?.options[rawi];
     if (!e) return null;
-    const bytes = readFileSync(join(PUBLISHED_PACKS, e.file));
-    c = { cat: publishedCatalogue(rawi)!, hash: sha256(bytes) };
+    const cat = publishedCatalogue(rawi)!;
+    c = { cat, hash: sha256(labelsOf(cat)) };
     catalogues.set(rawi, c);
   }
   return c;
@@ -128,7 +149,7 @@ function packSet(rawi: string): PackSet {
   let s = packSets.get(rawi);
   if (!s) {
     const packs = allPacks(rawi);
-    // a bundle's own `hash` is a build stamp that changes with every engine edit while its pages do not: the pages are the key
+    // the key is what refuses a choice (pack_checks.ts refusalOf): a page whose words alone changed refuses the same ones
     const h = createHash("sha256");
     for (const p of packs) h.update(JSON.stringify(p));
     const c = cat(rawi);
@@ -151,7 +172,7 @@ const global: Unit = {
     }
     return out;
   },
-  chunk: 1,
+  chunk: 16,   // (a rāwī's packs are read once for the items of a job)
   weight: 9,
   prepare(id) {
     const [rawi, kind, n] = id.split("|");

@@ -9,6 +9,10 @@ those inputs with today's and names the units to read again:
   count). A unit is reached when it ran the place where they part: a unit that never got there runs the same code.
 - **Data.** An edited entry of data/farsh_text, data/farsh_books, data/tahrir or data/statements reaches the units that
   hold its slots, for the ruwāt it names (`data_change`).
+- **The word tables.** base.py, patterns.py, variants.py … (TABLE_FILES) only make the base word of a slot and the variants
+  of a farsh place. The tables of the old files and of today's are both made (about 10 s) and compared: an edit reaches the
+  units that hold a word whose segments or tags changed (`table_change`).
+- **The relation.** An edited row of data/relations reaches the ruwāt it names.
 - **Anything else** (a module's constants that shared code uses, a file outside TRACKED, keys.yaml, the spine, the Python
   version …) reaches everything. This is the default: only what is understood is narrowed.
 
@@ -344,8 +348,8 @@ def _entry_reach(e: dict, lemmas: dict, ruwat) -> tuple:
 
 
 def _new_values(a: dict, b: dict, said: list[dict], lemmas: dict, ruwat) -> tuple | str:
-    """keys.yaml: where a key's `values` only gained names, the statements that said such a name already (it was left out
-    until now; a statement that is new says so in its own file); ALL for any other change."""
+    """keys.yaml: where a key's `values` only gained or lost names, the statements that said such a name already (it was left
+    out until now, or is from now on; a statement that is new says so in its own file); ALL for any other change."""
     def rest(x):
         return json.dumps([(k, [(f, v) for f, v in r.items() if f != "values"]) for k, r in x.items()])
     if rest(a) != rest(b):
@@ -357,11 +361,23 @@ def _new_values(a: dict, b: dict, said: list[dict], lemmas: dict, ruwat) -> tupl
             if was != now:
                 return ALL
             continue
-        if [v for v in now if v in was] != was:
+        if [v for v in now if v in was] != [v for v in was if v in now]:
             return ALL
-        more, rules = set(now) - set(was), (k, f"table:{r.get('listed')}")
+        more, rules = set(now) ^ set(was), (k, f"table:{r.get('listed')}")
         out += [_entry_reach(s, lemmas, ruwat) for s in said if s.get("rule") in rules
                 and more & {v for vs in (s.get("values") or {}).values() for v in vs or ()}]
+    return tuple(out)
+
+
+def _relation_rows(es: list, ruwat) -> tuple | str:
+    """data/relations: the ruwāt the changed rows name (Relations.rows reads a rāwī's own rows only). ALL where a row names
+    none, or names Ḥafṣ, whom every other is compared with."""
+    out = []
+    for e in es:
+        named = set(e.get("ruwat") or ())
+        if not named or not named <= set(ruwat) or "hafs" in named:
+            return ALL
+        out.append((None, named))
     return tuple(out)
 
 
@@ -380,7 +396,7 @@ def data_change(path: str, old: str, new: str, lemmas: dict, ruwat, said: list[d
     name = Path(path).stem if d == "statements" else ""
     if name in ("cases", "lexicon", "kabir_letters", "saghir_letters", "fixed"):
         return ALL
-    if d not in ("farsh_text", "farsh_books", "tahrir", "statements"):
+    if d not in ("farsh_text", "farsh_books", "tahrir", "statements") and Path(path).name not in ("implications.yaml", "equalities.yaml"):
         return ALL
     A, B = yaml.load(old, Loader=_Loader), yaml.load(new, Loader=_Loader)
     if json.dumps(A) == json.dumps(B):   # (only comments or layout)
@@ -398,6 +414,8 @@ def data_change(path: str, old: str, new: str, lemmas: dict, ruwat, said: list[d
     es = _entries(A or [], B or [])
     if es is None:
         return ALL
+    if d == "relations":
+        return _relation_rows(es, ruwat)
     out = []
     for e in es:
         if d != "statements":
@@ -408,6 +426,101 @@ def data_change(path: str, old: str, new: str, lemmas: dict, ruwat, said: list[d
             continue
         out.append(_entry_reach(e, lemmas, ruwat))
     return tuple(out)
+
+
+# --- the word tables --------------------------------------------------------------------------------------------------
+
+# Files that only make the words a reading starts from, and what the rest of the engine may take from each (a use of
+# anything else, or of the module itself, makes an edit to them reach everything).
+TABLE_FILES = {"mushaf_model/base.py": {"base"}, "mushaf_model/base_tags.py": set(), "mushaf_model/patterns.py": set(),
+               "mushaf_model/variants.py": {"lookup", "problems", "group_key"}, "data/statements/lexicon.yaml": set()}
+
+_MAKE_TABLES = """
+import hashlib, json, sys
+sys.path.insert(0, ".")
+from mushaf_model import base, sources, variants
+def word(w):
+    return [[repr(s.wk)] + sorted(s.tags) for s in w] + [getattr(w, k) for k in w.BOUNDARY]
+def canon(x):
+    if isinstance(x, (set, frozenset)):
+        return sorted(x)
+    return word(x) if hasattr(x, "BOUNDARY") else x
+out = {s: [word(base.base(s))] for s in sources.words()}
+for s in sources.farsh_texts():
+    vs, ps = variants._slot(s)
+    out.setdefault(s, []).append([[[k, canon(v)] for k, v in sorted(vars(x).items())] for x in (*vs, *ps)])
+json.dump({s: hashlib.sha256(json.dumps(v, default=repr).encode()).hexdigest()[:12] for s, v in out.items()}, sys.stdout)
+"""
+
+
+def tables_used_elsewhere(files: dict[str, str]) -> bool:
+    """Whether a file outside TABLE_FILES takes from one of them what is not a table's value."""
+    stems = {Path(f).stem: ok for f, ok in TABLE_FILES.items() if f.endswith(".py")}
+    for f, src in files.items():
+        if f in TABLE_FILES or not f.endswith(".py"):
+            continue
+        for x in ast.walk(ast.parse(src)):
+            if isinstance(x, ast.Import) and any(y.name.split(".")[-1] in stems for y in x.names):
+                return True
+            if isinstance(x, ast.ImportFrom):
+                mod = (x.module or "").split(".")[-1]
+                if mod in stems and not {y.name for y in x.names} <= stems[mod]:
+                    return True
+                if mod in ("", "mushaf_model") and any(y.name in stems for y in x.names):
+                    return True
+    return False
+
+
+def _with_calls(src: str, name: str) -> list[str]:
+    """The code of a module's function and of all it names in the module."""
+    top = {n: s for s in _parse(src).body for n in ([s.name] if isinstance(s, (ast.FunctionDef, ast.ClassDef)) else _bound(s))}
+    seen, todo = set(), {name}
+    while todo:
+        n = todo.pop()
+        seen.add(n)
+        todo |= (_named(top[n]) & top.keys() - seen) if n in top else set()
+    return [_dump(top[n]) if n in top else n for n in sorted(seen)]
+
+
+def _tables(files: dict[str, str]) -> dict[str, str]:
+    """slot → a hash of its base word and its variants, as `files` (over today's tree) make them."""
+    import shutil
+    import subprocess
+    import tempfile
+    key = hashlib.sha256(_canon([_MAKE_TABLES, _sha("sources/spine/hafs.jsonl"), sorted(files.items())]).encode()).hexdigest()[:24]
+    kept = ROOT / "build" / "cache" / "tables" / f"{key}.json"
+    if kept.is_file():
+        return json.loads(kept.read_text())
+    with tempfile.TemporaryDirectory() as d:
+        for x in ("mushaf_model", "mushaf_core", "data"):
+            shutil.copytree(ROOT / x, Path(d) / x, ignore=shutil.ignore_patterns("__pycache__"))
+        os.symlink(ROOT / "sources", Path(d) / "sources")
+        for f, t in files.items():
+            (Path(d) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(d) / f).write_text(t, encoding="utf-8")
+        p = subprocess.run([sys.executable, "-c", _MAKE_TABLES], cwd=d, capture_output=True, text=True, check=True,
+                           env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    for old in sorted(kept.parent.glob("*.json"), key=lambda f: f.stat().st_mtime)[:-5]:
+        old.unlink(missing_ok=True)
+    kept.write_text(p.stdout)
+    return json.loads(p.stdout)
+
+
+def table_change(old: dict[str, str], new: dict[str, str], make=_tables) -> set[str] | str:
+    """An edit to TABLE_FILES: the slots whose base word or variants it changes, or ALL."""
+    from concurrent.futures import ThreadPoolExecutor
+    if tables_used_elsewhere(old) or tables_used_elsewhere(new):
+        return ALL
+    v = "mushaf_model/variants.py"
+    if v in old and (v not in new or _with_calls(old[v], "group_key") != _with_calls(new[v], "group_key")):
+        return ALL   # (the one function the engine calls for itself)
+    try:
+        with ThreadPoolExecutor(2) as ex:
+            a, b = ex.map(make, (old, new))
+    except Exception:   # noqa: BLE001 - files that do not load: whoever reads them says so
+        return ALL
+    return {s for s in a.keys() | b.keys() if a.get(s) != b.get(s)}
 
 
 # --- watching a unit ------------------------------------------------------------------------------------------------
@@ -578,9 +691,18 @@ class State:
         shared = None
         if shas != self.shas:
             return every, [f"{next(f for f in shas if shas[f] != self.shas[f])} changed"], blank
+        tables = [f for f in TABLE_FILES if self.files.get(f) != now.get(f)]
+        if tables and all(f in self.files and f in now for f in tables):
+            slots = table_change(self.files, now)
+            if slots != ALL:
+                if slots:
+                    out |= {k for k in self.units if holds(k, slots, None)}
+                why.append(f"{', '.join(tables)}: {len(slots)} words changed")
+            else:
+                tables = []
         for f in sorted(set(now) | set(self.files)):
             a, b = self.files.get(f), now.get(f)
-            if a == b or f in NO_READING:
+            if a == b or f in NO_READING or f in tables:
                 continue
             if _is_data(f):
                 if a is None or b is None:

@@ -397,7 +397,7 @@ changed, or holds the slots (`mushaf_core/reach.py`; [checks.md](checks.md), "Wh
 `build/pack/state.json.gz`), or the pack-making functions of `pack.py`, the spine or the font changed. A bundle whose files are not as the
 build left them is built again. A rāwī's catalogue, vectors and validity vectors are remade when his bundles or what else
 they are made from changed (`build/pack/made.json`). `build --force` builds everything. `prove` reads every page built
-since it was last proved and three others per rāwī; `--all` its whole choice of pages. A bundle's bytes are the same whenever its
+since it was last proved (a page built again to the same bytes with a quarter of the draws) and three others per rāwī; `--all` its whole choice of pages. A bundle's bytes are the same whenever its
 content is (no field follows the process's string hash seed: `tests/test_pack.py SameBytes`), and the published index names
 each file by the sha256 of its bytes (§7), so an app downloads only what changed.
 

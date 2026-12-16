@@ -15,7 +15,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | What | State | As recorded on | Command |
 |---|---|---|---|
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts); 58 hand edits in `data/farsh_edits` | 2026-12-13 | `python3 -m pipeline.farsh_books stale` |
-| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows; `check` reads those the edit reaches, 13 s for a farsh place; all: about 8 min) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
+| Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows; `check` reads those the edit reaches, 6 s for a farsh place; all: about 8 min here, and on GitHub at every push) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
 | KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
@@ -36,7 +36,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
 | iOS | shell written on branch `ios-shell` (6e096be), tested on Linux only; nothing has run on a Mac (run 47899600743 sat queued during a GitHub Actions incident). Spike on branch `mobile-spike` passed on the simulator, not merged | 2026-12-07 |
 
-**Tools:** `python3 tools/ship.py` runs everything between an edit and a deploy ([docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
+**Tools:** `python3 tools/ship.py` runs everything between an edit and a push, a minute or two for most fixes; deploy when GitHub passes ([docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
 `python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`;
 `tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)).

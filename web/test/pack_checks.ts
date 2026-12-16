@@ -20,9 +20,13 @@ const bundleFiles = (rawi: string): string[] => {
   const dir = need(join(PACKS, rawi), PACK_HOW);
   return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => join(dir, f));
 };
+/** The rāwī's pages cut to what refuses a choice: `resolve` throws Refused from a page's keys, ties and constraints, before
+ *  it reads a word (the view it then builds is the vectors' and the proof's to check). */
 export function allPacks(rawi: string): Pack[] {
-  return bundleFiles(rawi).flatMap((f) => Object.values((JSON.parse(readFileSync(f, "utf8")) as Bundle).pages));
+  return bundleFiles(rawi).flatMap((f) => Object.values((JSON.parse(readFileSync(f, "utf8")) as Bundle).pages)).map(refusalOf);
 }
+export const refusalOf = ({ page, rawi, keys, tied, as_base, constraints }: Pack): Pack =>
+  ({ page, rawi, keys, tied, as_base, constraints, view: { lines: [] }, var: {} });
 /** The pages that refuse the whole choice (a refusal of any kind: a constraint, or a wajh the page lacks). */
 export function refusedOn(packs: Pack[], c: Catalogue, choice: Choice): number[] {
   const whole = wholeChoice(c, choice);

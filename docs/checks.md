@@ -17,6 +17,7 @@ python3 tools/test.py test_api test_farsh # only these modules
 python3 tools/test.py -k engine_gaps      # only modules whose name contains it (repeatable)
 python3 tools/test.py --changed           # only the modules the changed files reach (between edits)
 python3 tools/test.py --changed --dry     # what --changed would run, and why; runs nothing
+python3 tools/test.py --before-push       # what tools/ship.py runs: GitHub runs the rest on the push (section 4)
 python3 tools/test.py --isolated          # each module in a fresh interpreter instead of forked from the runner
 python3 tools/test.py --strict            # CI: also fail on any skipped test that tests/ci_skips.txt does not list
 python3 -m unittest                       # the same tests in one process (slower)
@@ -200,13 +201,16 @@ an edit reaches:
 | a constant of one | the units that ran a function naming it |
 | an entry of `data/farsh_text`, `data/farsh_books`, `data/statements`; a place of `tags.yaml` or `lemmas.yaml` | the units holding its slots, for the ruwāt it names |
 | a value added in `keys.yaml` | nothing, until a statement says it |
+| a row of `data/relations` | the ruwāt it names (Ḥafṣ, or no name: everyone) |
+| `base.py`, `base_tags.py`, `patterns.py`, `variants.py`, `lexicon.yaml` | the slots whose base word or variants differ between the old files and the new (both tables are made, about 15 s) |
 | comments, docstrings, layout | nothing |
-| anything else: `base.py`, `statements.py`, `lexicon.yaml`, `data/relations`, the spine, a cached function … | everything (a full read: about 8 minutes for the record, 9 for the packs) |
+| anything else: `statements.py`, the segments and the writer, the spine, a cached function … | everything (a full read: about 8 minutes for the record, 9 for the packs) |
 
 The default is the last row: only what is understood is narrowed. `tests/test_reach.py` holds each rule to an edit it must
 reach. The proof on the whole is `check --all`: it reads every row and fails with `REACH MISSED` where a row moved that the
-edit was said not to reach. Run it after changing `reach.py`, or now and then at the end of a day. With no state (a
-fresh clone, `build/` emptied) the first run reads everything.
+edit was said not to reach. Run it after changing `reach.py`. On every push GitHub reads every row too, with nothing kept
+(the `record` job of `.github/workflows/ci.yml`: `check --part 1/10` … `10/10`), so a row an edit moved unseen fails there.
+With no state (a fresh clone, `build/` emptied) the first run reads everything.
 
 `tools/check.py`, `checks.api` and `checks.usul_debt` build on the same: `check.py` compares word by word only the rows whose
 hashes are not the base's record, and the KFGQPC verdicts are cached by the reading itself (`checks.api.reading_key`), not by the
@@ -255,10 +259,21 @@ python3 tools/ship.py --accept   # the maintainer accepts the moved readings: th
 python3 tools/ship.py --all      # the same, trusting nothing kept from earlier runs
 ```
 
-On 7 cores (2026-12-16): about 4 minutes for a farsh place or a listed statement, 7 for a rule that reaches an eighth of the record
-(274 rows, 470 pages), 20 to 30 for an edit that reaches everything, and for `--all`. It runs, in order, the record, `tools/check.py`, the KFGQPC debt, the pack build with its vectors and proof, the tests and the web's tests;
-each step's whole output is `build/ship/STEP.log`. The table below says what each kind of change needs when the
-steps are run by hand.
+On 7 cores (2026-12-16): about 1 minute for one farsh place, 2 for an edit of several places in
+long sūrahs (144 rows, 224 pages), 4 to 5 for a rule that reaches an eighth of the record (274 rows, 470 pages), and 20 to 30 for an
+edit that reaches everything, and for `--all`. Where a reading moved, that is the time until it stops and shows the words;
+`--accept` then adds the tests.
+
+Steps that do not need each other run side by side, and the first failure stops the rest: the record; then the report
+(`tools/check.py`), the KFGQPC debt, the packs and the tests; then the vectors, the proof and the web's tests. Each step's whole
+output is `build/ship/STEP.log`; the CPU seconds of each are printed at the end (where to look when it gets slow).
+
+**What it leaves to GitHub.** `ship.py` runs `tools/test.py --before-push`: the tests that read the edit itself, the modules that
+use a changed tool, what GitHub cannot run (the tests that need the books), and the shortest frozen tests. It prints the
+modules it left out. GitHub runs the whole suite on every push, and the whole record, so **deploy after it passes**;
+`ship.py --all` or `python3 tools/test.py` runs all of it here.
+
+The table below says what each kind of change needs when the steps are run by hand.
 
 ### After any edit to the farsh or the statements: `tools/check.py`
 

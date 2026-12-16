@@ -6,6 +6,7 @@
     python3 tools/test.py -k engine_gaps     # only the modules whose name contains it (repeatable)
     python3 tools/test.py --changed          # only the modules that import what `git status` shows changed
     python3 tools/test.py --changed --dry    # say what --changed would run, and why, without running it
+    python3 tools/test.py --before-push      # what holds back a push (select_before_push); CI runs every test at the push
     python3 tools/test.py --isolated         # each module in a fresh interpreter instead of forked from the runner
     python3 tools/test.py --strict           # CI: fail on any skipped test not listed in tests/ci_skips.txt
 
@@ -495,6 +496,50 @@ def select_changed(all_names: list[str]) -> tuple[list[str], list[str]]:
     return [n for n in all_names if n in picked], why
 
 
+FROZEN_SECONDS = 25.0   # --before-push: the frozen modules run here, shortest first, up to this much work
+
+
+def select_before_push(all_names: list[str], secs: dict[str, float], changed: list[str], frozen: set[str],
+                       private: set[str], closure, source=lambda n: "") -> list[str]:
+    """The modules to run before a push. CI runs every module at each push, so only these hold it back: the frozen ones,
+    shortest first, within FROZEN_SECONDS; a changed test; the modules that import a changed file outside the engine (an edit
+    to the engine or its data is held to the record, read before this); and, where an edit touches the farsh or pipeline/,
+    those with tests CI skips (`private`: tests/ci_skips.txt). `closure(n)`: the modules n's imports reach; `source(n)`: its
+    text (tools/ is no package: a test that uses one of its files names it)."""
+    picked, spent = set(), 0.0
+    for n in sorted(frozen & set(all_names), key=lambda n: (secs.get(n, 0.0), n)):
+        if spent + secs.get(n, 0.0) <= FROZEN_SECONDS:
+            picked.add(n)
+            spent += secs.get(n, 0.0)
+    for f in changed:
+        mod = _module_of(ROOT / f) if f.endswith(".py") else None
+        if mod and not mod.startswith(("mushaf_model", "mushaf_core")):
+            picked |= {n for n in all_names if mod == f"tests.{n}" or mod in closure(n)}
+        if f.startswith("tools/"):
+            name = re.compile(rf"tools\b.*\b{re.escape(Path(f).stem)}\b")
+            picked |= {n for n in all_names if name.search(source(n))}
+        if f.startswith(("data/farsh", "pipeline/")):
+            picked |= private
+    return [n for n in all_names if n in picked]
+
+
+def before_push(all_names: list[str]) -> list[str]:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools import frozen
+    graph = import_graph()
+    lock, problems = frozen.read_lock(ROOT)
+    if problems:   # (nothing to choose by)
+        return list(all_names)
+    secs: dict[str, float] = {}
+    for k, v in load_times().items():
+        n = k.split(".")[1] if k.count(".") >= 2 else k
+        secs[n] = secs.get(n, 0.0) + v
+    return select_before_push(all_names, secs, changed_files(), {Path(f).stem for f in lock if f.startswith("tests/test_")},
+                              {i.split(".")[0] for i in read_skip_list(CI_SKIPS.read_text(encoding="utf-8"))},
+                              lambda n: reaches(graph, f"tests.{n}"), lambda n: (ROOT / "tests" / f"{n}.py").read_text(encoding="utf-8"))
+
+
 # -- what a module's jobs found, and the run's report -----------------------------------------------
 
 def summarise(infos: list[dict], want: int | None, allowed: set[str] | None = None) -> dict:
@@ -684,6 +729,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("-k", action="append", default=[], metavar="NAME", help="only modules whose name contains NAME")
     ap.add_argument("--changed", action="store_true", help="only the modules the changed files reach (else everything)")
+    ap.add_argument("--before-push", action="store_true", help="short frozen modules and those the edit touches (CI runs all)")
     ap.add_argument("--isolated", action="store_true",
                     help="each module in a fresh interpreter (python3 -m unittest), not forked from a warm runner")
     ap.add_argument("--strict", action="store_true",
@@ -702,6 +748,10 @@ def main(argv: list[str] | None = None) -> int:
         sel, why = select_changed(all_names)
         print("--changed:", *why, sep="\n  ")
         names = [n for n in names if n in sel]
+    if a.before_push:
+        names = before_push(all_names)
+        left = [n for n in all_names if n not in names]
+        print(f"left to CI: {len(left)} of {len(all_names)} modules: {' '.join(n.removeprefix('test_') for n in left)}")
     if not names and not a.changed:
         print(f"0 modules: {' '.join(a.modules + [f'-k {k}' for k in a.k])} matches no test module")
         return 1

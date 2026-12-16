@@ -130,7 +130,18 @@ class Data(unittest.TestCase):
         self.assertEqual(self.change(p, a, b, said=[{"rule": "k", "where": {"place": ["2:3:4"]}, "values": {"warsh": ["z"]}}]),
                          (({"2:3:4"}, {"warsh"}),))
         self.assertEqual(self.change(p, a, a.replace("[1]", "[2]")), R.ALL)   # an order
-        self.assertEqual(self.change(p, b, a), R.ALL)                          # a name gone
+        self.assertEqual(self.change(p, b, a), ())                             # a name gone that no statement said
+        self.assertEqual(self.change(p, b, a, said=[{"rule": "k", "where": {"place": ["2:3:4"]}, "values": {"warsh": ["z"]}}]),
+                         (({"2:3:4"}, {"warsh"}),))
+        self.assertEqual(self.change(p, a, a.replace("x, y", "y, x")), R.ALL)  # the same names in another order
+
+    def test_a_relation_row_reaches_the_ruwat_it_names(self):
+        a = "- {id: a, ruwat: [warsh], allowed: [[x]]}\n- {id: b, ruwat: [qalun], allowed: [[x]]}\n"
+        p = "data/relations/implications.yaml"
+        self.assertEqual(self.change(p, a, a.replace("[[x]]", "[[y]]", 1)), ((None, {"warsh"}),) * 2)
+        self.assertEqual(self.change(p, a, a.replace("[warsh]", "[warsh, hafs]")), R.ALL)
+        self.assertEqual(self.change(p, a, a + "- {id: c, allowed: []}\n"), R.ALL)   # names nobody
+        self.assertEqual(self.change("data/relations/sources.yaml", a, a.replace("x", "y")), R.ALL)
 
     def test_tags_and_lemmas(self):
         a, b = "x: ['2:3:4']\ny: ['2:9:1']\n", "x: ['2:3:4', '5:1:1']\ny: []\n"
@@ -141,6 +152,36 @@ class Data(unittest.TestCase):
     def test_other_data_reaches_everything(self):
         for p in ("data/relations/x.yaml", "data/numbering.yaml", "data/statements/lexicon.yaml"):
             self.assertEqual(self.change(p, "a: 1\n", "a: 2\n"), R.ALL, p)
+
+
+class Tables(unittest.TestCase):
+    """An edit to what makes the base words and the variants reaches the words it changes."""
+    V = "def group_key(g):\n    return K[g]\n\n\nK = {1: 2}\n\n\ndef lookup(s):\n    return 1\n"
+    FILES = {"mushaf_model/base.py": "A = 1\n", "mushaf_model/variants.py": V, "mushaf_model/span.py": "from .variants import group_key\n"}
+
+    def change(self, f, text, tables=({"1": "a", "2": "b"}, {"1": "a", "2": "c", "3": "d"}), **more):
+        new = {**self.FILES, f: text, **more}
+        return R.table_change(self.FILES, new, lambda files: tables[files is new])
+
+    def test_the_words_that_changed(self):
+        self.assertEqual(self.change("mushaf_model/base.py", "A = 2\n"), {"2", "3"})
+
+    def test_what_is_no_table_reaches_everything(self):
+        v = "mushaf_model/variants.py"
+        self.assertEqual(self.change(v, self.V.replace("return 1", "return 2")), {"2", "3"})
+        self.assertEqual(self.change(v, self.V.replace("1: 2", "1: 3")), R.ALL)           # what group_key reads
+        for use in ("from . import base\n", "from .base import _tag\n", "import mushaf_model.patterns\n"):
+            self.assertEqual(self.change("mushaf_model/base.py", "A = 2\n", **{"mushaf_model/hamz.py": use}), R.ALL, use)
+
+    def test_files_that_do_not_load_reach_everything(self):
+        def make(files):
+            raise ValueError
+        self.assertEqual(R.table_change(self.FILES, self.FILES, make), R.ALL)
+
+    def test_the_engine_takes_only_the_tables(self):
+        """Broken input: an import in the engine that this rule does not allow would make every such edit a full read."""
+        names = {str(p.relative_to(R.ROOT)) for d in R.CODE_DIRS for p in (R.ROOT / d).glob("*.py")} - {"mushaf_model/validate.py"}
+        self.assertFalse(R.tables_used_elsewhere(R.project_files(names)))
 
 
 class Units(unittest.TestCase):

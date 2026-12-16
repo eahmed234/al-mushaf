@@ -31,6 +31,7 @@ import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -160,17 +161,29 @@ _T = None
 
 
 def _init(trace: bool = False) -> None:
-    """A job process's start (a pool's `initializer`: a worker is a fresh interpreter, not a fork of main()). `trace`:
+    """What a job reads with, made before the processes are forked. `trace`:
     each job also notes the lines of the engine it runs and the files it opens (mushaf_core/reach.py)."""
     global _M, _T
-    if trace and _T is None:
+    first = trace and _T is None
+    if first:
         from mushaf_core import reach
         _T = reach.Tracer()
     from mushaf_model.api import Mushaf
     _M = Mushaf()
     _M.fast = FAST
-    if trace:
+    if first:
         reach.hafs_aside(_T)
+
+
+def warm(m) -> None:
+    """What every unit reads loaded once, before the processes are forked: the spine, the farsh, the statements."""
+    from mushaf_model import sources, span, statements
+    sources.words(), sources.farsh_texts(), statements.load()
+    for r in sources.RUWAT:
+        span.span(r, "1")
+    m.read("hafs", "112")
+    gc.collect()
+    gc.freeze()
 
 
 def _path(root: Path, rawi: str, sura: int) -> Path:
@@ -249,7 +262,9 @@ def run(pairs: list[tuple[str, int]], jobs: int = 1, record: dict | None = None,
         groups = [g[k:k + GROUP] for g in by.values() for k in range(0, len(g), GROUP)]
         groups.sort(key=lambda g: -size[g[0][:2]])
         i = 0
-        with ProcessPoolExecutor(min(max(jobs, 1), len(groups)), initializer=_init, initargs=(trace,)) as ex:
+        _init(trace)
+        warm(_M)
+        with ProcessPoolExecutor(min(max(jobs, 1), len(groups)), mp_context=get_context("fork")) as ex:
             for rs in ex.map(_group, groups, chunksize=1):
                 for r in rs:
                     i += 1
@@ -513,18 +528,39 @@ def pairs_for(args) -> list[tuple[str, int]]:
     return [(r, s) for r in ruwat for s in (suras or range(1, 115))]
 
 
+def part_of(pairs: list[tuple[str, int]], part: str, size) -> list[tuple[str, int]]:
+    """Part N of M (`N/M`) of the pairs, the parts of about the same work: groups of GROUP ruwāt of a sūrah (what one process
+    reads together), the longest first, each to the part with the least so far. `size(pair)`: its words."""
+    n, m = (int(x) for x in part.split("/"))
+    if not 1 <= n <= m:
+        raise SystemExit(f"--part {part}: N/M with N from 1 to M")
+    by: dict[int, list] = {}
+    for p in pairs:
+        by.setdefault(p[1], []).append(p)
+    groups = [g[k:k + GROUP] for _, g in sorted(by.items()) for k in range(0, len(g), GROUP)]
+    bins: list[list] = [[0, []] for _ in range(m)]
+    for g in sorted(groups, key=lambda g: -sum(map(size, g))):
+        b = min(bins, key=lambda b: b[0])
+        b[0] += sum(map(size, g))
+        b[1] += g
+    return bins[n - 1][1]
+
+
 def cmd_check(args) -> int:
     rec = load_record()
     pairs = pairs_for(args)
+    if args.part:
+        from mushaf_model import span as SP
+        pairs = part_of(pairs, args.part, lambda p: len(SP.span("hafs", str(p[1]))))
     if not pairs:
         raise SystemExit("nothing to read: QUICK and the filters leave no (rāwī, sūrah)")
     t0, c0 = time.time(), time.process_time()
     missed = []
-    if args.quick:
+    if args.quick or args.part:
         res = run(pairs, args.jobs, rec, progress=len(pairs) > 20)
     else:
         res, missed = update(pairs, args.jobs, rec, args.all)
-    bad = compare(res, rec, full=not args.quick and not args.rawi and not args.surah)
+    bad = compare(res, rec, full=not args.quick and not args.part and not args.rawi and not args.surah)
     report(bad, rec, args.show)
     cpu = sum(r["cpu"] for r in res)
     print(f"{len(res)} rows read, {len(bad)} differ from {_rel(RECORD)} "
@@ -578,6 +614,7 @@ def main(argv=None) -> int:
         p.add_argument("--jobs", type=int, default=min(7, os.cpu_count() or 1), help="processes (default 7 or fewer)")
         if name == "check":
             p.add_argument("--quick", action="store_true", help="the fixed subset QUICK (between edits)")
+            p.add_argument("--part", metavar="N/M", help="the Nth of M parts of the record, read whole (CI's jobs)")
             p.add_argument("--all", action="store_true", help="read every row asked for, whatever the edits reach "
                                                               "(also proves what reach.py said was not reached)")
             p.add_argument("--show", type=int, default=15, help="lines of differing words per row (default 15)")

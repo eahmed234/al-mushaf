@@ -833,12 +833,24 @@ _T = None
 
 
 def _init_worker() -> None:
-    """A build process's start (a fresh interpreter): every file the engine opens from here on is seen (mushaf_core/reach.py)."""
+    """What a build process reads with, made before the processes are forked: every file the engine opens from here on is seen (mushaf_core/reach.py)."""
     global _M, _T
     from mushaf_core import reach
-    _T = reach.Tracer()
+    _T = _T or reach.Tracer()
+    _warm()
+
+
+def _warm() -> None:
+    """The engine and what every page reads loaded once, before the processes are forked."""
+    global _M
+    from mushaf_model import sources, statements
     from mushaf_model.api import Mushaf
-    _M = Mushaf()
+    if _M is None:
+        _M = Mushaf()
+        sources.words(), sources.farsh_texts(), statements.load()
+        build_page(_M, "hafs", 604)
+        gc.collect()
+        gc.freeze()
 
 
 def _worker(job):
@@ -879,6 +891,7 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
     """Builds the pages the edits since the last build reach (mushaf_core/reach.py: the lines each page ran, the slots it
     reads), and those never built; `force`: all. A bundle whose files are not as the build left them is built again."""
     from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
 
     from mushaf_core import reach
     t0 = time.time()
@@ -887,9 +900,11 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
     index = json.loads(idx_f.read_text()) if idx_f.exists() else {"schema": PACK_SCHEMA, "bundles": {}}
     extra = f"{_own_code()}:{widen}"
     st, why = None if force else reach.State.load(_state_file()), ["everything" if force else "nothing kept from an earlier build"]
+    proved = set()   # the pages proved as they stood before this build
     if st is None:
         st = reach.State(extra=extra)
     else:
+        proved = {k for k, u in st.units.items() if u["got"].get("proved") or u["got"].get("same")}
         _, why, st = st.reached(_holds(), extra=extra)
     wanted = [(r, p) for r in ruwat for p in pages]
     for k in {(r, bundle_of(p)) for r, p in wanted}:
@@ -909,7 +924,8 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
     errors, secs, changed, used = [], 0.0, [], set()
     fresh: dict[tuple, dict[int, tuple]] = {}
     if todo:
-        with ProcessPoolExecutor(min(jobs, len(todo)), initializer=_init_worker) as ex:
+        _init_worker()
+        with ProcessPoolExecutor(min(jobs, len(todo)), mp_context=get_context("fork")) as ex:
             for i, (page, rows, files, dt) in enumerate(ex.map(_worker, todo), 1):
                 secs += dt
                 used |= files
@@ -930,6 +946,8 @@ def build(ruwat: list[str], pages: list[int], jobs: int, widen: int = 0, force: 
         text = {int(p): _dump(v) for p, v in old.items() if int(p) in range(a, a + BUNDLE) and p in oldf}
         textf = {int(p): _dump(v) for p, v in oldf.items() if int(p) in text}
         changed += [[rawi, p] for p, (pack, _) in sorted(got.items()) if text.get(p) != pack]
+        for p, (pack, _) in got.items():   # a proved page built again to the same bytes: `prove` gives it fewer draws
+            st.units[f"{rawi}:{p}"]["got"]["same"] = text.get(p) == pack and f"{rawi}:{p}" in proved
         text.update({p: x for p, (x, _) in got.items()})
         textf.update({p: x for p, (_, x) in got.items()})
         body = ",".join(f'"{p}":{text[p]}' for p in sorted(text))
@@ -1015,6 +1033,8 @@ def _each(kind: str, ruwat: list[str], jobs: int, index: dict | None = None) -> 
     d.mkdir(parents=True, exist_ok=True)
     todo = [r for r in ruwat if made.get(f"{kind}/{r}") != [key[r], _sha(d / f"{r}.json")]]
     if todo:
+        if kind != "options":
+            _warm()
         with get_context("fork").Pool(min(jobs, len(todo))) as pool:
             for r, t in zip(todo, pool.imap(_make, [(kind, r) for r in todo])):
                 out[r] = t
@@ -1166,26 +1186,39 @@ def to_prove(ruwat: list[str], seed: int, everything: bool = False) -> tuple[dic
     `prove_pages` chooses were, its choice), and SAMPLE others drawn by the seed. `everything`: `prove_pages`."""
     from mushaf_core import reach
     st = reach.State.load(_state_file())
-    full = prove_pages(ruwat)
     if st is None or everything or _proof_code() != (json.loads((OUT / "made.json").read_text()).get("prove")):
-        return full, st
+        return prove_pages(ruwat), st
     out = {}
     for r in ruwat:
         built = built_pages(r)
         new = [p for p in built if not st.units.get(f"{r}:{p}", {}).get("got", {}).get("proved")]
-        if len(new) >= len(full[r]):
-            out[r] = full[r]
-            continue
+        if len(new) >= 42:   # (the least `prove_pages` gives)
+            full = prove_pages([r])[r]
+            if len(new) >= len(full):
+                out[r] = full
+                continue
         rest = sorted(set(built) - set(new))
         out[r] = sorted({*new, *random.Random(f"{seed}:{r}").sample(rest, min(SAMPLE, len(rest)))})
     return out, st
+
+
+def split_draws(st, rawi: str, pages: list[int], draws: int) -> list[tuple[list[int], int]]:
+    """The pages with the draws each gets: `draws`, and a quarter of them for a proved page an edit reached that was built
+    again to the same bytes. A changed proof or resolver gives every page the whole number."""
+    same = set()
+    if st is not None and _proof_code() == json.loads((OUT / "made.json").read_text()).get("prove"):
+        got = {p: st.units.get(f"{rawi}:{p}", {}).get("got", {}) for p in pages}
+        same = {p for p, g in got.items() if g.get("same") and not g.get("proved")}
+    return [([p for p in pages if p not in same], draws), (sorted(same), max(1, draws // 4))]
 
 
 def prove(ruwat: list[str], draws: int, jobs: int, seed: int = 1, everything: bool = False) -> dict:
     from multiprocessing import get_context
     t0 = time.time()
     sel, st = to_prove(ruwat, seed, everything)
-    todo = [(r, ps[i:i + 4], draws, seed) for r, ps in sel.items() for i in range(0, len(ps), 4)]
+    todo = [(r, ps[i:i + 4], n, seed) for r, all_ps in sel.items() for ps, n in split_draws(st, r, all_ps, draws)
+            for i in range(0, len(ps), 4)]
+    _warm()
     out = {r: {"pages": sel[r], "cases": 0, "refused": 0, "failures": []} for r in ruwat}
     with get_context("fork").Pool(jobs) as pool:
         for k, (r, res) in enumerate(pool.imap_unordered(_prove_job, todo), 1):
@@ -1283,8 +1316,8 @@ def _relation_proof(m, rawi: str, packs: dict, limit: int, samples: int, R=None)
 def vectors(rawi: str, n: int = 64, full: int = 10, seed: int = 7) -> dict:
     """At least `n` cases for one rāwī: the default, single switches, multi-key random choices, farsh khulf
     choices, a disallowed one where the rāwī has a constraint; `full` of them with the whole expected view."""
-    from mushaf_model.api import Mushaf
-    m = Mushaf()
+    _warm()
+    m = _M
     packs, _ = load_rawi(rawi)
     rng = random.Random(f"{seed}:{rawi}")
     pages = sorted(packs)

@@ -11,14 +11,15 @@ import { join } from "node:path";
 import { catalogueLabeller } from "../src/labels.ts";
 import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
 import { globalConflicts } from "../src/options.ts";
+import type { Pack } from "../src/pack.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { createHash } from "node:crypto";
 import { fontBytes, loadShaper, loadView, publishedCatalogue, SHAPES, VIEWS } from "../scripts/node.ts";
 import { codeKey, runUnits } from "./corpus.ts";
-import { UNITS, viewsDir } from "./corpus_units.ts";
+import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
 import { checkDump, checkLabels, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
-import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, readVectors, selection } from "./pack_checks.ts";
+import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
 
 const shaper = await loadShaper();
 const ctx: ViewCtx = { shaper, geom: sliceGeometry(0.05, shaper.upem), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
@@ -238,4 +239,36 @@ test("checkVectorsFull, checkVectorsRows: a vector that disagrees with the globa
   const rows = { ...v, rows: { 0: ["no_such_row"] } };
   assert.deepEqual(failedTags(() => checkVectorsRows("khallad", c, rows)), ["vectors"]);
   assert.ok(Object.keys(selection(v, 0)).length > 0);
+});
+
+test("what is kept of a pack for the global check refuses what the whole pack refuses", () => {
+  const rawi = "warsh";
+  const c = cat(rawi);
+  const dir = join(PACKS, rawi);
+  const whole = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().slice(0, 4)
+    .flatMap((f) => Object.values(JSON.parse(readFileSync(join(dir, f), "utf8")).pages)) as Pack[];
+  const choices = [...constraintPairs(c), ...randomChoices([rawi])[rawi]];
+  const refuse = (ps: Pack[]) => choices.map((ch) => refusedOn(ps, c, ch));
+  const want = refuse(whole);
+  assert.deepEqual(refuse(whole.map(refusalOf)), want);
+  assert.ok(want.some((x) => x.length) && want.some((x) => !x.length));
+  // broken input: the constraints left out
+  assert.notDeepEqual(refuse(whole.map((p) => ({ ...refusalOf(p), constraints: [] }))), want);
+});
+
+test("labelsOf changes when a rule's label does, and not for a place that labels as its category", () => {
+  const c = publishedCatalogue("warsh");
+  if (!c) return;   // no published packs: labels.test.ts skips too
+  const whole = c.keys.find((k) => !k.key.includes("@") && k.category === k.key && k.labels)!;
+  const wajh = Object.keys(whole.labels!)[0], slot = "999:1:1";
+  const ask = { cat: whole.key, wajh, slot };
+  const withKey = (k: object) => ({ ...c, keys: [...c.keys, { ...whole, key: `${whole.key}@${slot}`, ...k }] }) as typeof c;
+  const before = [labelsOf(c), catalogueLabeller(c)(ask)];
+  assert.deepEqual([labelsOf(withKey({})), catalogueLabeller(withKey({}))(ask)], before);
+  // broken input: the place, then the category, labelled otherwise
+  const place = withKey({ label: "other" });
+  assert.notDeepEqual(catalogueLabeller(place)(ask), before[1]);
+  assert.notEqual(labelsOf(place), before[0]);
+  const other = { ...c, keys: c.keys.map((k) => (k === whole ? { ...k, label: "other" } : k)) };
+  assert.notEqual(labelsOf(other), before[0]);
 });

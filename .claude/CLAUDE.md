@@ -25,8 +25,9 @@ reasons behind a decision.
 ## Before finishing
 
 - **One command: `python3 tools/ship.py`** (record, report, KFGQPC, packs, proof, tests, web). It reads again only what the edit
-  reaches, so most fixes take a few minutes. Where a reading moved it stops and shows the words; on the maintainer's word,
+  reaches, so most fixes take a minute or two. Where a reading moved it stops and shows the words; on the maintainer's word,
   `python3 tools/ship.py --accept`. Do not run its steps again by hand, before or after it.
+  GitHub runs the whole test suite and the whole record on the push: deploy after it passes.
 - Between edits: `python3 tools/recorded.py check` (what moved) and `python3 tools/test.py --changed`. Nothing else.
 - Docs only: no checks.
 - Update `STATUS.md` by replacing lines, not appending. Fix any doc your change made wrong.
