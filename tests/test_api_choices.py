@@ -131,7 +131,8 @@ class PlaceWujuh(unittest.TestCase):
             self.assertTrue(nxt["ibdal_thaniya"].startswith("\u0627") and "\u0653" not in nxt["ibdal_thaniya"][:2]
                             and "\u06ec" not in nxt["ibdal_thaniya"], (rawi, slot, nxt))
             if "ibdal_thaniya_ya" in nxt:
-                self.assertTrue(nxt["ibdal_thaniya_ya"].startswith("\u064a\u0650"), (rawi, slot, nxt))
+                # the alif kept, the kasrah on it, a small yāʾ over it (decisions.md, "The same rule in waṣl")
+                self.assertTrue(nxt["ibdal_thaniya_ya"].startswith("\u0627\u0650\u06e7"), (rawi, slot, nxt))
 
     def test_switches_follow(self):
         sw = self.m.switches("ruways", "2:17-2:30")

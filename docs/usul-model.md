@@ -144,6 +144,23 @@ Rules stay Python. A rule language in YAML would be a second engine to maintain.
 | e | madd, computed last from what is left: muttaṣil, munfaṣil (a ṣilah letter included), lāzim, badal (its sites are found; nothing is drawn) | `rules.py` |
 | f | the waqf of Ḥamzah and Hishām, on the stopped word only (§6) | `waqf.py` |
 
+**A stop on a sākin hamzah** (2026-12-17): the hamzah sākin inside the word is read at a stop by the keys of waṣl
+(`ibdal_sakin`, `_ayn`, `_lam` and their listed places: wafi 99-101, idah 102-103, budur 17); Ḥamzah's and Hishām's stop
+on it is their stop forms' (§6). A hamzah sākin only at the stop is no site of these keys (idah 103). There was a key of
+the stop's own, `ibdal_sakin_waqf`, ibdāl for Warsh, al-Sūsī and Abū Jaʿfar whatever the word: removed.
+
+**A stop inside a passage** (2026-12-17): the word after a stop is still in the passage (`Passage`), but a rule that reads
+it as joined finds no site on the stopped word: `find_ghunna`, `find_ha_jam` (the mīm sākin, the hāʾ as before a sākin:
+wafi 51-52) and `_ya_case` check `Ctx.stop` as the others (idghām kabīr and ṣaghīr, iltiqāʾ, naql, sakt, two hamzahs
+across words, the ṣilah of the mīm) already did. Written at a stop as in waṣl, by the muṣḥaf's writing of an āyah's end,
+and so at any stop: the ḍabṭ of a tanwīn or nūn, the munfaṣil's sign, the ṣilah of a hāʾ between two mutaḥarriks and of a
+listed hāʾ (`tests/test_stop_next_word.py`).
+
+**Writing a changed hamzah on the rasm** (decisions.md, "The same rule in waṣl"): where a waṣl rule reads a hamzah as a
+letter its rasm lacks (the second of two hamzahs across words made a wāw or yāʾ; a seatless sākin hamzah made a madd
+letter), `hamz._as_letter` writes it as the stop forms do (2a in §6): the seat kept with the small letter over it, or a
+small letter in the hamzah's place. The small letter over a seat is no madd letter (`rules.madd_letter`).
+
 The cross-rule reads of the old engine became reads of the segment state the earlier strata left: a ṣilah letter before
 a hamzah blocks naql and sakt because the ṣilah stratum has already run; isqāṭ of the first of two hamzahs leaves a
 munfaṣil because the madd stratum sees the word as it is.
@@ -264,7 +281,8 @@ changes is a parameter (`waqf_hamz`: none, final, all), a statement, not a rāw�
    189, 232; the Ḥamzah print p. 137), and where naql or idghām gives the hamzah's fatḥah to the letter before, that
    letter takes it (ٱلسُّوٜاىٰ, ٱلسُّوّٜاىٰ; budur 247). The rāʾ verb (رأى before a sākin) is read at a stop as before a moving
    letter, so the rāʾ and the hamzah are both tilted (`imala._case`; budur 107), and the hamzah of تراءا is tilted at
-   the stop only (an `imala_stop:` tag of the listed class; budur 232). `ImalaAtStop` (tests/test_model_waqf.py)
+   the stop only, a key of its own beside the rāʾ's `imala_listed` (`imala_listed_stop`, its `imala_stop:` tag; budur
+   232: Ḥamzah, al-Kisāʾī and Khalaf al-ʿĀshir tilt it, Warsh fatḥ or taqlīl, tied to his badal as dhawāt al-yāʾ). `ImalaAtStop` (tests/test_model_waqf.py)
    compares every stop form of every rāwī with the waṣl text: no imālah lost, none gained but by a stop-only class.
 3. **Merge** derivations whose segments, modes and lengths come out the same; each result keeps the combinations behind
    it, which is what the word card can explain.

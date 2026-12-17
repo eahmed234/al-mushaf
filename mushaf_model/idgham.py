@@ -459,10 +459,11 @@ def act_saghir(ctx: Ctx, site: Site, v: str) -> list:
 # --- the ghunnah --------------------------------------------------------------------------------------------------------
 
 def find_ghunna(ctx: Ctx) -> list[Site]:
+    """A tanwīn or nūn before wāw or yāʾ, read joined: idghām with or without the ghunnah (the next word's letter)."""
     j = final_nun(ctx.word)
     n = ctx.nxt
-    if j is None or n is None or n.rasm not in PART or n.shadda or ctx.word[j].sukun or ctx.sura_end:
-        return []
+    if j is None or n is None or n.rasm not in PART or n.shadda or ctx.word[j].sukun or not ctx.joined:
+        return []   # (read joined only: at a stop the next word is a fresh start, its first letter undoubled)
     return [Site("idgham_ghunna", j)]
 
 

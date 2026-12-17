@@ -39,9 +39,9 @@ class SmallMarks(unittest.TestCase):
 OLD = {"hafs": set(), "shuba": set(), "warsh": {"2:1:1", "2:4:10", "2:13:13"}, "qalun": {"2:1:1", "2:13:13"},
        "bazzi": {"2:5:5", "2:13:13", "2:20:4"}, "qunbul": {"2:5:5", "2:13:13", "2:20:4"}, "duri_abuamr": {"2:13:13"},
        "susi": {"1:3:2", "2:13:13"}}
-# the model's, today: each a subset of the old set (2:1:1 and 2:13:13 are in data/kfgqpc_explained.yaml)
-NOW = {"hafs": set(), "shuba": set(), "warsh": {"2:1:1", "2:13:13"}, "qalun": {"2:1:1", "2:13:13"}, "bazzi": {"2:13:13"},
-       "qunbul": {"2:13:13"}, "duri_abuamr": {"2:13:13"}, "susi": {"2:13:13"}}
+# the model's, today: each a subset of the old set (2:1:1 is in data/kfgqpc_explained.yaml)
+NOW = {"hafs": set(), "shuba": set(), "warsh": {"2:1:1"}, "qalun": {"2:1:1"}, "bazzi": set(),
+       "qunbul": set(), "duri_abuamr": set(), "susi": set()}
 
 
 def range_diffs(m, rawi: str, kw: dict) -> tuple[set, int]:

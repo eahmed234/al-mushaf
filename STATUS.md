@@ -17,8 +17,8 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Farsh built | all 114 sūrahs (`data/farsh_books`, `data/farsh_text`): 1-17 in five imports (414c561), 18-114 in one (8bac513): 1,378 places, 2,448 written cases, validator 0 problems; al-Budūr read as third reading (388 verdicts); 58 hand edits in `data/farsh_edits` | 2026-12-13 | `python3 -m pipeline.farsh_books stale` |
 | Uṣūl | `data/statements` and `data/relations` are the authored record, edited by hand and checked by `python3 -m mushaf_model.validate`; a change is shown by `tools/recorded.py` (2,280 rows; `check` reads those the edit reaches, 6 s for a farsh place; all: about 8 min here, and on GitHub at every push) | 2026-12-11 | `python3 tools/recorded.py check --quick` |
 | KFGQPC, 1-17 | model: 300,064 / 300,340 words agree, explained 276, open 0 | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 17)` |
-| KFGQPC, all 114 | model: 618,663 / 619,390 agree; of the 727 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-10 (stage 4) | `python3 -m checks.api --surah $(seq 1 114)` |
-| Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
+| KFGQPC, all 114 | model: 618,740 / 619,390 agree; of the 650 that differ all explained (`data/kfgqpc_explained.yaml`), open 0; 28 unaligned; guard 4: 2 words | 2026-12-17 (the kept rasm letter in waṣl) | `python3 -m checks.api --surah $(seq 1 114)` |
+| Uṣūl debt | model, all 114: differ 650, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-17 | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
 | Tests | 1,013 ran, 4 expected failures (87 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 188 pass (2026-12-17; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
@@ -67,9 +67,8 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 - **Rasm branches of رأى and نأى not built** (2026-12-16): al-Murādī's readings of these words by their rasm at a stop
   (muradi 109, 213-220) are not taken; the stop eases the hamzah after the read alif and keeps its imālah (budur 107,
   188-189, 232).
-- **تراءا 26:61:2, Warsh and al-Kisāʾī** (correction approved 2026-12-17, decisions.md): Warsh fatḥ alone in waṣl,
-  fatḥ or taqlīl of the hamzah at a stop; al-Kisāʾī fatḥ in waṣl, imālah of the hamzah at a stop (budur 232; wafi
-  146-147). Next to build.
+- **تراءا 26:61:2, Warsh and al-Kisāʾī** (approved 2026-12-17, decisions.md): built 2026-12-17, the hamzah's stop key
+  `imala_listed_stop`; accepted. A stop inside an āyah is not in the record or the packs: `tests/test_taraa_stop.py` holds it.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   Ruways' start at 80:25 (idah 287) has no start condition.
 
@@ -114,8 +113,15 @@ Rendering (by eye; sheets in `build/`):
      accepted (decisions.md, 2026-12-16 and 2026-12-17). Open with them: taḥqīq or takhfīf first after the article and
      after istifhām (wafi 123; muradi 156); whether كأين has a zāʾid kāf (no page found); Warsh's 11:41:6 (taqlīl, Ḥafṣ
      has imālah) has its empty dot but no difference mark, the letters being the same.
-   - The same rule in waṣl (decisions.md, 2026-12-16; not built): the kept letter with the small wāw or yāʾ on it, in
-     the three groups of `data/kfgqpc_explained.yaml` it names, written by `segments.small_on_seat`.
+   - The same rule in waṣl (decisions.md, 2026-12-16): built and accepted 2026-12-17 (`hamz._as_letter`); Abū Jaʿfar's رؤيا is read without the idghām his print p240 and idah 104 give (not looked into).
+   - A stop on a sākin hamzah inside the word is read as in waṣl (2026-12-17, wafi 99-101, idah 102-103, budur 17; the
+     flat `ibdal_sakin_waqf` removed), accepted. Not settled by a page: Warsh's and
+     al-Sūsī's stop on a hamzah vowelled in waṣl (unchanged, kept); Abū Jaʿfar's يشإ الله at a stop (ibdāl, idah 103; no
+     āyah ends there, the engine keeps it).
+   - A stop inside a passage reads no next word (2026-12-17: the ghunnah's idghām, the plural hāʾ and mīm, the yāʾ
+     al-iḍāfah's case). Written as in waṣl at any stop, not only an āyah's end (no page for a stop inside one): the ḍabṭ,
+     the munfaṣil's sign, the ṣilah of a hāʾ; and Ḥamzah's default stop form on جزاء 5:38, 9:82, 9:95, ماء 23:18 and
+     their kind follows the ḍabṭ the next word gives.
    - The eighth ruling (two sūrahs joined, as a choice).
    - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
      joined, the packs carry stop forms on the 50 sūrah-end pages only.

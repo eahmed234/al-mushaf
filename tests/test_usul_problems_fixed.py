@@ -152,7 +152,7 @@ class UsulPass(unittest.TestCase):
         for r in ("duri_abuamr", "ruways", "rawh"):
             self.assertFalse(no_hamzah(word(r, "49:14:20").text), r)
         t = word("susi", "49:14:20").text
-        self.assertTrue(no_hamzah(t) and "\u064e\u0627" in t, t)
+        self.assertTrue(no_hamzah(t) and "\u064e\u0640\u0670" in t, t)   # the alif small on the kashida (decisions.md, "The same rule in waṣl")
         self.assertTrue(no_hamzah(word("hafs", "49:14:20").text))
         for r in ("duri_abuamr", "susi"):
             as_kfgqpc(self, r, "49:14:20")

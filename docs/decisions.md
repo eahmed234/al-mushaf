@@ -106,10 +106,18 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   the dot only, as in waṣl (`write.py`), so a rawm form there no longer shows its vowel, and the option
   `akhfash_tashil` on a yāʾ seat is written as the regular tas-hīl. `mushaf_model/waqf.py` (`rasm_problems`),
   `segments.small_on_seat`; drawing `web/src/layout.ts` `HAMZAH_PLACE` (each sign where the font sets the full hamzah, Eisa 2026-12-16), `DOT_BELOW`.
-- **The same rule in waṣl** (Eisa, 2026-12-16; not built): where our waṣl text replaces or adds a rasm letter for a
-  changed hamzah, the written letter stays and the small wāw or yāʾ goes on it. The places are the groups
+- **The same rule in waṣl** (Eisa, 2026-12-16; built 2026-12-17): where our waṣl text replaces or adds a rasm letter
+  for a changed hamzah, the written letter stays and the small wāw or yāʾ goes on it. The places are the groups
   `hamzatayn_kal_ibdal_on_alif` (166 words), `kfgqpc_susi_ibdal_small_waw` (7) and `kfgqpc_open_rasm_lihab` (3) of
-  `data/kfgqpc_explained.yaml`. The writer is the stop forms' (`segments.small_on_seat`).
+  `data/kfgqpc_explained.yaml`. The writer is the stop forms' (`segments.small_on_seat`), in `mushaf_model/hamz.py`
+  `_as_letter`, for every rāwī and value of the two rules that wrote a letter: the second of two hamzahs across words
+  made a wāw or yāʾ (on its alif: the alif with its vowel and U+08F3 / U+06E7 over it; on the line, ءَالِهَةٗ 21:99 and
+  ءَايَةٗ 26:4: the own-base ۦ with its vowel), and a sākin hamzah with no seat made a madd letter (رؤيا: ۥ; on a
+  kashida, يستأذن, يستأخر, استأجر, مستأنسين for Warsh, al-Sūsī and Abū Jaʿfar, a small alif on the kashida, and Abū
+  Jaʿfar's تؤوي 33:51, 70:13 a high wāw on it). The prints write them so (Ibn Kathīr p3, p330; Abū ʿAmr p236;
+  Warsh p194; Abū Jaʿfar p569). لأهب 19:19 was already typed so (2026-12-12) and does not move. The reading does not
+  move; the small letter over a seat is no madd letter (`rules.madd_letter`). 580 (rāwī, word) pairs moved, 407 of them beyond
+  the 176; against KFGQPC 77 now agree (the wāw on the alif, رؤيا), 96 still differ (its U+06EC for our small yāʾ).
 - **An eased hamzah gets no letter the rasm lacks** (ruled 2026-12-16): the second hamzah of أءذا, أءنا, أءله, أءنزل and the
   like is written as a standing dot (tatweel + U+06EC, no vowel), not on an added yāʾ or wāw, as KFGQPC and the prints
   have it (al-Makkī p160, p249, p382; Nāfiʿ p453, p529); 32 places. A yāʾ or wāw of the rasm stays the seat (6:19,
@@ -427,10 +435,13 @@ Places:
   print merges). 69:28-29: both wujūh for all (wafi 135), the default as KFGQPC prints for the eight it prints
   (sakt: Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul; idghām: Warsh, Qālūn, al-Dūrī, al-Sūsī), sakt first for the other twelve.
 
-- **تراءا 26:61:2 for Warsh and al-Kisāʾī: to be corrected** (Eisa, 2026-12-17): Warsh reads fatḥ alone in waṣl,
+- **تراءا 26:61:2 for Warsh and al-Kisāʾī** (Eisa, 2026-12-17; built the same day): Warsh reads fatḥ alone in waṣl,
   and at a stop fatḥ or taqlīl of the hamzah; al-Kisāʾī reads fatḥ in waṣl and imālah of the hamzah at a stop (budur
-  232; wafi 146-147 agrees for al-Kisāʾī). The data now gives Warsh taqlīl in waṣl. To be built after the present work
-  (the stop forms and the three signs) is published.
+  232; wafi 146-147 agrees for al-Kisāʾī). The hamzah at the stop is its own key, `imala_listed_stop` (fatḥ by default,
+  `fixed.yaml`; the readers in `imala.yaml`); the rāʾ stays `imala_listed`, Warsh's fatḥ alone. Warsh's taqlīl of the
+  hamzah is tied to his badal as in dhawāt al-yāʾ (`warsh_badal_dhawat_ya`; budur 232: qaṣr with fatḥ, tawassuṭ with
+  taqlīl, ṭūl with both; wafi 148). Before, the data gave Warsh taqlīl of the rāʾ in waṣl and al-Kisāʾī no imālah at
+  the stop. `tests/test_taraa_stop.py`.
 
 ## Rendering
 

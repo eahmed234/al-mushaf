@@ -12,7 +12,7 @@ Kinds of segment (`Seg.kind`):
            (ء), or on a kashida (ـٔ). A hamzah with tas-hīl is still a hamzah; the writer leaves its head off.
   small    a letter that is not in the rasm: `small` is "alif" (the small alif U+0670), "waw" / "ya" (U+06E5 / U+06E6,
            the small wāw and yāʾ of ṣilah and of missing madd letters), "high_ya" (U+06E7), "high_nun" (U+06E8),
-           "high_waw" (U+08F3: only in stop forms, over a hamzah's kept seat, `small_on_seat`). alif, high_ya, high_nun
+           "high_waw" (U+08F3: over a hamzah's kept seat, `small_on_seat`, in stop forms and waṣl). alif, high_ya, high_nun
            and high_waw are drawn inside the cluster before them (`attached`), or on a kashida of their own.
 
 The fields are the state; `write.write` decides the glyphs. Where one state has two glyphs in the texts, the

@@ -82,8 +82,8 @@ test("the forms: off by default, bars of the madd kinds dropped, a doubled B is 
   const geometry = madinaGeometry(1040, shaper.upem);
   const m = shaper.glyphOf(0x0653);
   const { view: v, placed } = maddView(view("tul", "taqlil"), side());
-  const nB = placed.filter((p) => p.form === "B").length;  // badal ṭūl 8, munfaṣil 10, muttaṣil 4 (ishbāʿ is ṭūl)
-  assert.equal(nB, 22);
+  const nB = placed.filter((p) => p.form === "B").length;  // badal ṭūl 9, munfaṣil 10, muttaṣil 4 (ishbāʿ is ṭūl)
+  assert.equal(nB, 23);
   const count = (dl: ReturnType<typeof layoutPage>) => dl.glyphs.filter((g) => g.g === m).length;
   const plain = layoutPage(shaper, v, { style: SLICE_STYLE, geometry });
   const dbl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddForm: "double", noBars: MADD_CATS });

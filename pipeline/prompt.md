@@ -182,7 +182,6 @@ The twenty ids: qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhak
 | tarqiq_ra | tarqīq of rāʾ (Warsh) |
 | taghliz_lam | taghlīẓ of lām (Warsh) |
 | hadhf_damm | dropping the hamzah of مستهزءون and the like in waṣl and waqf (Abū Jaʿfar); Ḥamzah's at a stop is hamz_waqf_mid |
-| ibdal_sakin_waqf | ibdāl of a sākin hamzah at a stop (Ḥamzah) |
 | hamzatayn_waqf | two hamzahs at a stop |
 | hamz_waqf_final | a final hamzah at a stop (Ḥamzah, Hishām): after an alif (السماء: ibdāl, tas-hīl with rawm) or another sākin in the same word (شيء: naql, idghām; this naql is hamz_waqf_final, not naql) |
 | hamz_waqf_zaid | a hamzah after a prefix letter (و ف ب ل ك ها يا) at a stop. After lām al-taʿrīf, or at the start of a word after a sākin (عذاب أليم), the waqf wujūh are sakt_al / sakt_mafsul / naql |

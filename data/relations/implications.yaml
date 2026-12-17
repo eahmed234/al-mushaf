@@ -17,13 +17,13 @@
   over:
   - {key: badal}
   - key: imala_ya
-    also: [imala_alif_tanith]
+    also: [imala_alif_tanith, imala_listed_stop]
   allowed:
   - [qasr, fath]
   - [tawassut, taqlil]
   - [tul, fath]
   - [tul, taqlil]
-  cite: [dabba 246, budur 30]
+  cite: [dabba 246, budur 30, budur 232]
   enforced: true
   status: candidate
   not_keys: [imala_ras_ay, imala_ras_ay_ha, 'badal@10:51:7', 'badal@10:91:1']

@@ -127,6 +127,8 @@ def madd_letter(segs: list[Seg], j: int) -> bool:
         return False
     if s.rasm == "ا" and j + 1 < len(segs) and segs[j + 1].attached and segs[j + 1].hamzah is not None:
         return False   # the seat of an eased hamzah drawn on it (a small alif with the dot)
+    if s.attached and "from_hamzah" in s.tags:
+        return False   # the small letter over a hamzah's kept seat (hamz._as_letter): the seat reads it, with its vowel
     if s.small in ("alif", "waw", "ya", "high_ya"):
         return True
     if s.small or s.tatweel:
@@ -184,7 +186,7 @@ class Rule:
 def _ya_case(ctx: Ctx) -> str:
     """The yāʾ al-iḍāfah's case, from what the next word starts with (the table's six cases)."""
     n = ctx.nxt
-    if n is None:
+    if n is None or ctx.stop:   # (at a stop the next word is not read: the yāʾ's case is that of no next word)
         return "ya_idafa_other"
     if n.hamzah is not None:
         return {"a": "ya_idafa_fath", "i": "ya_idafa_kasr", "u": "ya_idafa_damm"}.get(n.vowel, "ya_idafa_other")
@@ -416,8 +418,8 @@ def _badal_waw_ya(ctx: Ctx) -> list[Site]:
         if want is None or s.silent or s.wasl or s.tags & NOT_THE_WORDS or "from_hamzah" in s.tags:
             continue
         h = k - 1
-        while h >= 0 and w[h].silent:
-            h -= 1
+        while h >= 0 and (w[h].silent or w[h].small in ("high_waw", "high_ya") and w[h].attached):
+            h -= 1   # (a small letter over a kept seat, hamz._as_letter: the seat is the letter before)
         if h < 0:
             continue
         p = w[h]

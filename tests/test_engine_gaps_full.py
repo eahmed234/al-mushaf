@@ -97,7 +97,7 @@ class DetectorGaps(unittest.TestCase):
         self.assertFalse([r for r in rules("bazzi", "5:47:1") if r.cat.startswith("silah_mim")])
 
     def test_sakin_hamzah_on_tatweel_and_line(self):
-        self.assertEqual(text("warsh", "9:44:2"), nfd("يَسۡتَاذِنُكَ"))
+        self.assertEqual(text("warsh", "9:44:2"), nfd("يَسۡتَـٰذِنُكَ"))
         self.assertEqual(text("hafs", "9:44:2"), nfd("يَسۡتَـۡٔذِنُكَ"))
 
     def test_bazzi_madd_lazim(self):
