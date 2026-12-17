@@ -470,9 +470,16 @@ def kept() -> dict[str, list[str]]:
     return {k: u["got"]["hashes"] for k, u in st.reached(_holds(), _beside, _extra())[2].units.items()} if st else {}
 
 
-def moved(pairs: list[tuple[str, int]], jobs: int, rec: dict) -> list[tuple[str, int]]:
-    """The pairs whose reading today is not the one `rec` (the record of another commit) has."""
-    return [p for p, r in zip(pairs, update(pairs, jobs, rec)[0]) if rec["rows"].get(f"{p[0]}:{p[1]}") != r["hashes"]]
+def moved(pairs: list[tuple[str, int]], jobs: int, rec: dict) -> dict[tuple[str, int], list[str]]:
+    """The pairs whose reading today is not the one `rec` (the record of another commit) has → their hashes today."""
+    return {p: r["hashes"] for p, r in zip(pairs, update(pairs, jobs, rec)[0]) if rec["rows"].get(f"{p[0]}:{p[1]}") != r["hashes"]}
+
+
+def captures(rawi: str, sura: int, want: list[str], have: list[str]) -> tuple[dict, dict] | None:
+    """A moved row's two captures, as recorded (hashes `want`) and as read now (`have`); None where either is not kept
+    here (`take` puts the new one in the recorded one's place)."""
+    a, b = (_read_local(_path(d, rawi, sura)) for d in (LOCAL, LOCAL / ".now"))
+    return (a["out"], b["out"]) if a and b and a["hashes"] == want and b["hashes"] == have else None
 
 
 def update(pairs: list[tuple[str, int]], jobs: int, rec: dict, everything: bool = False) -> tuple[list[dict], list[str]]:
@@ -513,9 +520,9 @@ def update(pairs: list[tuple[str, int]], jobs: int, rec: dict, everything: bool 
         r = {"rawi": rawi, "sura": sura, **new.units[k]["got"], "lines": [], "local": None, "cpu": 0.0}
         want = rec["rows"].get(k)
         if want and want != r["hashes"]:   # (read by an earlier run, not yet recorded: its words from the two captures)
-            a, b = _read_local(_path(LOCAL, rawi, sura)), _read_local(_path(now, rawi, sura))
-            if a and b and a["hashes"] == want and b["hashes"] == r["hashes"]:
-                r["lines"] = diff(a["out"], b["out"])
+            two = captures(rawi, sura, want, r["hashes"])
+            if two:
+                r["lines"] = diff(*two)
         out.append(r)
     return out, missed
 

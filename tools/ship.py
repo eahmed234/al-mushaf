@@ -47,7 +47,9 @@ class Failed(Exception):
 class Steps:
     """Steps run side by side, each once those it needs are done. The first failure stops the rest."""
 
-    def __init__(self):
+    def __init__(self, first=()):
+        """`first`: the commands that go before the others where they share the cores, beside FIRST."""
+        self.first = FIRST | set(first)
         self.t0, self.lock, self.procs, self.failed = time.time(), threading.Lock(), set(), None
         self.cpu: dict[str, float] = {}   # command → its CPU seconds
 
@@ -59,7 +61,7 @@ class Steps:
             with self.lock:
                 if self.failed:
                     raise Failed
-                p = subprocess.Popen(["nice", "-n", "2" if name.split(".")[0] in FIRST else "12", *map(str, cmd)], cwd=cwd or ROOT, stdout=log, stderr=subprocess.STDOUT,
+                p = subprocess.Popen(["nice", "-n", "2" if name.split(".")[0] in self.first else "12", *map(str, cmd)], cwd=cwd or ROOT, stdout=log, stderr=subprocess.STDOUT,
                                      start_new_session=True)
                 self.procs.add(p)
             _, status, used = os.wait4(p.pid, 0)   # (its CPU time, its pool's included)
@@ -150,7 +152,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if hasattr(os, "sched_setaffinity"):   # (steps side by side, each with its own processes: `jobs` cores in all)
         os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:a.jobs])
-    S, j, py, web = Steps(), ["--jobs", a.jobs], sys.executable, ROOT / "web"
+    S, j, py, web = Steps(["report", "kfgqpc"] if a.accept else ()), ["--jobs", a.jobs], sys.executable, ROOT / "web"
     every = ["--all"] if a.all else []
     now = tree_state()
     asked = json.loads(ASKED.read_text()) if ASKED.exists() else {}

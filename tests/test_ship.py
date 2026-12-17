@@ -58,6 +58,26 @@ class Steps(unittest.TestCase):
         self.assertEqual(self.s.sh("x", [sys.executable, "-c", "raise SystemExit(1)"], ok=(0, 1))[0], 1)
 
 
+class Priority(unittest.TestCase):
+    """Under `--accept` the tests wait for the report and KFGQPC's check: those then share the cores with the packs."""
+
+    def niced(self, steps, name):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(S, "LOGS", Path(d)):
+            return int(steps.sh(name, [sys.executable, "-c", "import os; print(os.nice(0))"])[1])
+
+    def test_what_the_tests_wait_for_goes_first(self):
+        self.assertGreater(self.niced(S.Steps(), "report"), self.niced(S.Steps(), "packs"))
+        s = S.Steps(["report"])
+        self.assertEqual(self.niced(s, "report"), self.niced(s, "packs"))
+
+    def test_accept_asks_for_it(self):
+        for argv, want in ((["--accept"], {"report", "kfgqpc"}), ([], set())):
+            with mock.patch.object(S, "Steps", side_effect=RuntimeError) as made, self.assertRaises(RuntimeError), \
+                    mock.patch.object(S.os, "sched_setaffinity", create=True):
+                S.main(argv)
+            self.assertEqual(set(made.call_args.args[0]), want)
+
+
 class Parts(unittest.TestCase):
     """tools/recorded.py check --part: CI's jobs read every row between them, each once."""
 
@@ -111,6 +131,26 @@ class PageViews(unittest.TestCase):
         written = {(r, p) for c in cs for r in c[c.index("--ruwat") + 1:-1] for p in c[c.index("--page") + 1:c.index("--ruwat")]}
         self.assertLessEqual({tuple(x) for x in changed[:-1]}, written)
         self.assertEqual(len([p for c in cs for p in c[c.index("--page") + 1:c.index("--ruwat")]]), 23)
+
+
+class Called(unittest.TestCase):
+    """What is hashed to say the proof or the vectors are out of date holds every helper, at any depth."""
+
+    def test_a_change_to_a_helper_is_seen(self):
+        def other(*_):
+            return None
+        for name in ("wajh_index", "_first_diff", "violated"):
+            proof, vec = K._proof_code(), K._sources("vectors")
+            other.__module__, other.__name__ = K.__name__, name
+            with mock.patch.object(K, name, other):
+                self.assertNotEqual(K._proof_code(), proof, name)
+                if name != "_first_diff":   # (the vectors do not compare)
+                    self.assertNotEqual(K._sources("vectors"), vec, name)
+            self.assertEqual(K._proof_code(), proof)
+
+    def test_the_build_is_not_the_proof(self):
+        for fns in ((K.vectors,), (K._prove_job,)):
+            self.assertNotIn(K.build_page, K._called(*fns))
 
 
 class ToProve(unittest.TestCase):

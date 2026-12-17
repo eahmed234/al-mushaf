@@ -87,6 +87,7 @@ import argparse
 import gc
 import gzip
 import hashlib
+import inspect
 import itertools
 import json
 import os
@@ -998,7 +999,7 @@ def _sources(kind: str) -> str:
     for f in files:
         h.update(f.name.encode() + hashlib.sha256(f.read_bytes()).digest())
     own = {"options": (catalogue, bindings, label_of, WAQF_CITES, WAQF_TABLE, LISTED_ONLY, CONS_RULE, CONS_WHOLE),
-           "vectors": (vectors, resolve, random_choice, canonical, digest), "validity": ()}[kind]
+           "vectors": _called(vectors), "validity": ()}[kind]
     h.update(reach.source_of(*own).encode())
     return h.hexdigest()
 
@@ -1187,10 +1188,28 @@ def prove_pages(ruwat: list[str]) -> dict[str, list[int]]:
 SAMPLE = 3   # pages per rāwī proved again at every `prove`, whatever was built
 
 
+def _called(*fns) -> list:
+    """The functions given and all of this file's they call, however deep: a helper split off one of them is in what is
+    hashed without being listed. `_warm` is left out: it only loads, and it calls the whole build."""
+    out, todo = {}, list(fns)
+    while todo:
+        f = todo.pop()
+        g = inspect.unwrap(f)
+        if g.__name__ in out:
+            continue
+        out[g.__name__] = f
+        names, codes = set(), [g.__code__] if hasattr(g, "__code__") else []
+        while codes:
+            c = codes.pop()
+            names |= set(c.co_names)
+            codes += [x for x in c.co_consts if hasattr(x, "co_names")]
+        todo += [x for n in names if n != "_warm" and callable(x := globals().get(n)) and getattr(x, "__module__", None) == __name__]
+    return [out[n] for n in sorted(out)]
+
+
 def _proof_code() -> str:
     from mushaf_core import reach
-    return reach.source_of(resolve, _numbered, canonical, indices, violated, check, _engine, random_choice, _prove_job,
-                           constraint_proof, _combos, _relation_proof)
+    return reach.source_of(*_called(resolve, check, _engine, random_choice, _prove_job, constraint_proof, _relation_proof))
 
 
 def to_prove(ruwat: list[str], seed: int, everything: bool = False) -> tuple[dict[str, list[int]], "State | None"]:

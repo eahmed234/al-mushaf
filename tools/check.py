@@ -527,21 +527,23 @@ def read_tree(tree: Path, pairs: list[tuple[str, int]], label: str, jobs: int, u
     return res
 
 
-def moved_pairs(base: str, files: list[dict], pairs: list[tuple[str, int]], jobs: int) -> list[tuple[str, int]]:
+def moved_pairs(base: str, files: list[dict], pairs: list[tuple[str, int]], jobs: int) -> tuple[list[tuple[str, int]], dict]:
     """The pairs whose reading is not the one the base's record has (tools/recorded.py: only what the edit reaches is read
     for it), and those with a word whose explanation in data/kfgqpc_explained.yaml changed: the others read, and are judged,
-    as at the base. All of them where the base has no such record, or the edit is to a check itself."""
+    as at the base. All of them where the base has no such record, or the edit is to a check itself. And the rows moved:
+    (rāwī, sūrah) → its hashes in the base's record and now."""
     paths = {f["path"] for f in files}
-    if paths & {f"checks/{f}.py" for f in ("api", "candidates", "kfgqpc", "spine")}:   # (what `_read_job` judges with)
-        return pairs
     from tools import recorded
     try:
         rec = json.loads(git("show", f"{base}:{recorded.RECORD.relative_to(ROOT)}"))
     except (subprocess.CalledProcessError, ValueError):
-        return pairs
+        return pairs, {}
     if rec.get("format") != recorded.FORMAT:
-        return pairs
-    out = set(recorded.moved(pairs, jobs, rec))
+        return pairs, {}
+    rows = {p: (rec["rows"].get(f"{p[0]}:{p[1]}"), h) for p, h in recorded.moved(pairs, jobs, rec).items()}
+    if paths & {f"checks/{f}.py" for f in ("api", "candidates", "kfgqpc", "spine")}:   # (what `_read_job` judges with)
+        return pairs, rows
+    out = set(rows)
     if "data/kfgqpc_explained.yaml" in paths:
         import yaml
 
@@ -549,7 +551,61 @@ def moved_pairs(base: str, files: list[dict], pairs: list[tuple[str, int]], jobs
             return {(r, s, g["id"]) for g in yaml.safe_load(text) or [] for r, ss in g["ruwat"].items() for s in ss}
         now = named((ROOT / "data/kfgqpc_explained.yaml").read_text(encoding="utf-8"))
         out |= {(r, _sura(s)) for r, s, _ in now ^ named(git("show", f"{base}:data/kfgqpc_explained.yaml"))}
-    return [p for p in pairs if p in out]
+    return [p for p in pairs if p in out], rows
+
+
+def stop_changes(old: list[dict], new: list[dict]) -> list[tuple[str, str]]:
+    """What changed at the stops of one row, from two captures' `stops` (tools/recorded.py capture_stops): [(slot, what)].
+    Each āyah's last word as stopped on by default, and each word a `waqf` label gives; the words before the last are read
+    joined, and `word_changes` has them."""
+    def texts(a: dict | None) -> dict:
+        if a is None:
+            return {}
+        last = a["words"][-1]
+        out = {(last["slot"], "stop"): last}
+        for lab, ws in a["waqf"].items():
+            if "error" in ws:
+                out[last["slot"], f"stop, {lab}"] = {"text": f"refused: {ws['error']}"}
+                continue
+            # (a label whose words are the default's has none of its own: it is the default stop's text)
+            out |= {(s, f"stop, {lab}"): w for s, w in (ws or {last["slot"]: last}).items()}
+        return out
+
+    A, B = ({a["ayah"]: a for a in x} for x in (old, new))
+    out = []
+    for n in sorted(A.keys() | B.keys()):
+        a, b = texts(A.get(n)), texts(B.get(n))
+        for k in [*b, *(k for k in a if k not in b)]:
+            p, q = a.get(k), b.get(k)
+            if p == q:
+                continue
+            if p is None or q is None:
+                what = f"{k[1]}: {'now' if p is None else 'no longer'} read {(q or p)['text']}"
+            elif p["text"] != q["text"]:
+                what = f"{k[1]}: {p['text']} → {q['text']}"
+            else:
+                what = f"{k[1]}: same text, its rules changed"
+            out.append((k[0], what))
+    return out
+
+
+def moved_stops(rows: dict) -> dict:
+    """{groups: the stop changes of the moved rows, the ruwāt of one change together; silent: the rows with none (their
+    move is in the joined reading or in the options); unread: the rows whose two captures are not both here}."""
+    from tools import recorded
+    groups, silent, unread = {}, [], []
+    for (r, s), (want, have) in rows.items():
+        two = recorded.captures(r, s, want, have)
+        if two is None:
+            unread.append(f"{r}:{s}")
+            continue
+        found = stop_changes(two[0]["stops"], two[1]["stops"])
+        for k in found:
+            groups.setdefault(k, []).append(r)
+        if not found:
+            silent.append(f"{r}:{s}")
+    return {"groups": [{"slot": k[0], "what": k[1], "ruwat": rs} for k, rs in sorted(groups.items(), key=lambda x: (_slot_key(x[0][0]), x[0][1]))],
+            "silent": silent, "unread": unread}
 
 
 def _slot_key(s: str):
@@ -743,7 +799,7 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
     jobs = jobs or os.cpu_count() or 1
     t0 = time.time()
     rep: dict = {"base": base, "files": [], "surahs": [], "changed": [], "problems": [], "look_at": [], "readings": None,
-                 "kfgqpc": None, "futuh": None, "stages": []}
+                 "stops": None, "kfgqpc": None, "futuh": None, "stages": []}
 
     def stage(name, note=""):
         rep["stages"].append(f"{name}{': ' + note if note else ''}")
@@ -800,7 +856,8 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
         pairs = [(r, s) for s in sorted(rep["surahs"], key=lambda s: -size[s]) for r in RUWAT]
         asked = len(pairs)
         if use_cache and not surahs:
-            pairs = moved_pairs(base, rep["files"], pairs, jobs)
+            pairs, rows = moved_pairs(base, rep["files"], pairs, jobs)
+            rep["stops"] = moved_stops(rows)
         old = read_tree(base_dir, pairs, f"at {base}", jobs, use_cache, log)
         new = read_tree(ROOT, pairs, "now", jobs, use_cache, log)
         changes = word_changes(old, new)
@@ -815,6 +872,12 @@ def run(base: str = "HEAD", surahs: list[int] | None = None, tests: bool = False
                                             "If the page is right, explain it in data/kfgqpc_explained.yaml"))
         stage("readings", f"{len(rep['surahs'])} sūrahs × 20 ruwāt, {len(pairs)} of {asked} read as other than the record: {len(changes)} (rāwī, word) changed; KFGQPC "
                           f"{len(new_open)} new differences, {len(fixed)} fixed")
+        st = rep["stops"]
+        if st:
+            st["silent"] = sorted(set(st["silent"]) - {f"{c['rawi']}:{_sura(c['slot'])}" for c in changes})
+        stage("stops", "not compared (`--surah` and `--no-cache` read the joined words only)" if st is None else
+              f"{len(st['groups'])} changed ({sum(len(g['ruwat']) for g in st['groups'])} rāwī-word pairs)"
+              + (f"; {len(st['unread'])} moved rows could not be compared" if st["unread"] else ""))
     else:
         stage("readings", "skipped: the edit reaches no reading")
 
@@ -943,7 +1006,7 @@ def markdown(rep: dict, limit: int | None = None) -> str:
     if r is not None:
         L += ["", f"## What it changes in the readings (sūrahs {_ranges(rep['surahs'])}, base read at {rep['base']})", ""]
         if not r["groups"]:
-            L.append("Nothing: every rāwī reads every word as before.")
+            L.append("Nothing in the joined reading: every rāwī reads every word as before.")
         else:
             L.append(f"{r['words']} word{'s change' if r['words'] != 1 else ' changes'} ({r['pairs']} rāwī-word pair{'s' if r['pairs'] != 1 else ''}): "
                      + ", ".join(f"{k} {v}" for k, v in r["per_rawi"].items()))
@@ -956,6 +1019,16 @@ def markdown(rep: dict, limit: int | None = None) -> str:
                 kf = "; ".join(f"{k} {a}→{b}" if a != b else f"{k} {b}" for k, (a, b) in g["kfgqpc"].items())
                 lines.append(f"- {g['slot']} {g['hafs']} [{' '.join(g['ruwat'])}]: {g['what']}" + (f" (KFGQPC: {kf})" if kf else ""))
             L += cap(lines)
+        st = rep["stops"]
+        if st and any(st.values()):
+            L += ["", f"## What it changes at the stops: {len(st['groups'])}", ""]
+            L += cap([f"- {g['slot']} [{' '.join(g['ruwat'])}] {g['what']}" for g in st["groups"]])
+            if st["silent"]:
+                L += ["", f"{len(st['silent'])} rows moved in neither list (`python3 tools/recorded.py check --show 200` names what): "
+                      f"{', '.join(st['silent'][:20])}" + (" …" if len(st["silent"]) > 20 else "")]
+            if st["unread"]:
+                L += ["", f"{len(st['unread'])} moved rows could not be compared (their captures are not in build/recorded, as after "
+                      f"`recorded.py take`): {', '.join(st['unread'][:20])}" + (" …" if len(st["unread"]) > 20 else "")]
         fixed = rep["kfgqpc"]["fixed"]
         if fixed:
             L += ["", f"KFGQPC differences gone: {len(fixed)}", ""]

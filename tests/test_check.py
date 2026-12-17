@@ -5,6 +5,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from mushaf_core import yamlio
 from tests import needs
@@ -234,6 +235,59 @@ class Readings(unittest.TestCase):
         snap = {"warsh": {"1": {"1:1:1": rec("a", kf=["agree", "k", None])}}}
         self.assertEqual(C.word_changes(snap, snap), [])
         self.assertEqual(C.kfgqpc_changes(snap, snap), ([], []))
+
+
+class Stops(unittest.TestCase):
+    """What changed where the reader stops, which the joined reading does not show."""
+
+    @staticmethod
+    def stops(stop="p", joined="a", waqf=None, rules=()):
+        return [{"ayah": 2, "keys": [], "words": [{"slot": "1:2:1", "text": joined, "rules": []}, {"slot": "1:2:2", "text": stop, "rules": list(rules)}],
+                 "waqf": waqf or {}}]
+
+    def test_the_stop_and_each_label(self):
+        lab = lambda t: {"tashil": {"1:2:2": {"slot": "1:2:2", "text": t}}}  # noqa: E731
+        f = C.stop_changes
+        self.assertEqual(f(self.stops(waqf=lab("q")), self.stops(waqf=lab("q"))), [])
+        self.assertEqual(f(self.stops("p"), self.stops("r")), [("1:2:2", "stop: p → r")])
+        self.assertEqual(f(self.stops(waqf=lab("q")), self.stops(waqf=lab("s"))), [("1:2:2", "stop, tashil: q → s")])
+        self.assertEqual(f(self.stops(), self.stops(waqf=lab("q"))), [("1:2:2", "stop, tashil: now read q")])
+        self.assertEqual(f(self.stops(waqf=lab("q")), self.stops()), [("1:2:2", "stop, tashil: no longer read q")])
+        self.assertEqual(f(self.stops(), self.stops(waqf={"hadhf": {}})), [("1:2:2", "stop, hadhf: now read p")])
+        self.assertEqual(f(self.stops(), self.stops(waqf={"hadhf": {"error": "x"}})), [("1:2:2", "stop, hadhf: now read refused: x")])
+        self.assertEqual(f(self.stops(), self.stops(rules=["madd"])), [("1:2:2", "stop: same text, its rules changed")])
+        self.assertEqual(f(self.stops(joined="a"), self.stops(joined="b")), [])   # (`word_changes` has it)
+
+    def test_in_the_report_with_the_rows_that_cannot_be_compared(self):
+        from tools import recorded
+        caps = {"hamza": ({"stops": self.stops("p")}, {"stops": self.stops("r")}), "warsh": ({"stops": self.stops()},) * 2}
+        caps["khallad"] = caps["hamza"]
+        with mock.patch.object(recorded, "captures", lambda r, s, want, have: caps.get(r)):
+            got = C.moved_stops({(r, 1): (["x"], ["y"]) for r in ("hamza", "khallad", "warsh", "hafs")})
+        self.assertEqual(got, {"groups": [{"slot": "1:2:2", "what": "stop: p → r", "ruwat": ["hamza", "khallad"]}],
+                               "silent": ["warsh:1"], "unread": ["hafs:1"]})
+        rep = {"base": "HEAD", "files": [{"path": "x", "kind": "engine"}], "problems": [], "look_at": [], "changed": [], "surahs": [1],
+               "readings": {"groups": []}, "kfgqpc": {"fixed": []}, "stops": got, "stages": []}
+        text = C.markdown(rep)
+        self.assertIn("- 1:2:2 [hamza khallad] stop: p → r", text)
+        self.assertIn("could not be compared", text)
+        self.assertIn("1 rows moved in neither list", text)
+        self.assertIn("warsh:1", text)
+        self.assertIn("hafs:1", text)
+
+    def test_a_capture_that_is_not_the_row_is_not_compared(self):
+        import gzip
+        import json
+        from tools import recorded
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(recorded, "LOCAL", Path(d)):
+            for root, h in ((Path(d), "old"), (Path(d) / ".now", "new")):
+                p = recorded._path(root, "warsh", 1)
+                p.parent.mkdir(parents=True)
+                with gzip.open(p, "wt", encoding="utf-8") as f:
+                    json.dump({"hashes": [h], "out": {"stops": h}}, f)
+            self.assertEqual(recorded.captures("warsh", 1, ["old"], ["new"]), ({"stops": "old"}, {"stops": "new"}))
+            self.assertIsNone(recorded.captures("warsh", 1, ["older"], ["new"]))
+            self.assertIsNone(recorded.captures("warsh", 1, ["old"], ["newer"]))
 
 
 class WhatIsRead(unittest.TestCase):
