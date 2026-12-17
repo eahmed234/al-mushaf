@@ -125,11 +125,12 @@ Rendering (by eye; sheets in `build/`):
    - The eighth ruling (two sūrahs joined, as a choice).
    - The stop on any word the reader taps (decisions.md, Rendering, 2026-12-12): built in `render/stops.py` and the
      word card's "Stop here" (docs/packs.md, "Stop data"), for Khalaf ʿan Ḥamzah, Khallād and Hishām, pages 1-604
-     (2.4 MB gzip; 683 s on 3 cores from nothing); the card says how a word's end is read (wafi 173-177, muradi 42-43);
-     no control for the other seventeen (`--ruwat all`: about 30 min on 7 cores, not built). The engine gives no stop
-     form for the circled signs, the hāʾ al-sakt, مال, أيا ما, ويكأن and كأين. Rules a stopped word keeps only because
-     of the next word (`render.stops nextword`): idghām ghunnah (`find_ghunna`, no `ctx.stop`: fix in the engine), the
-     munfaṣil, the ṣilah of a hāʾ, a mīm al-jamʿ before a hamzah; the last three wait for a ruling (written at a stop).
+     (2.5 MB gzip; a ship run that reaches the engine about 5.5 min more on 7 cores); the card says how a word's end is read (wafi 173-177, muradi 42-43) and lists
+     no munfaṣil or ṣilah of a hāʾ on the stopped word (written, not read: 2026-12-17); no control for the other
+     seventeen (`--ruwat all`: about 30 min on 7 cores, not built). The engine gives no stop form for the circled signs,
+     the hāʾ al-sakt, مال, أيا ما, ويكأن and كأين. The `idgham` stop label serves two merges (wafi 115, 125: the letter
+     before into the hamzah's; wafi 117: الرؤيا's wāw turned yāʾ into the yāʾ after): one wording for both until the
+     engine names the second `qalb_waw_idgham`.
    - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
      the zāʾid letters from a table, the corpus morphology a local cross-check.
    - The causes of the print audit, in the order: the table of zāʾid and root letters, the way between

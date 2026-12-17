@@ -177,8 +177,8 @@ hamz_waqf:
     ar: إظهار الحرف المبدل
     en: the letter substituted for the hamzah kept apart
   - id: idgham
-    ar: إدغام الحرف المبدل فيما بعده
-    en: the substituted letter merged into the one after it
+    ar: إبدال الهمزة مع الإدغام
+    en: the hamzah turned into a letter and merged with the wāw or yāʾ beside it
   - id: qalb_waw_idgham
     ar: قلب الواو ياء وإدغامها
     en: the substituted wāw turned into yāʾ and merged

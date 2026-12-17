@@ -77,6 +77,51 @@ BEFORE = 2          # words read before the stop word
 AFTER = 2           # words read after the fresh start
 STRIDE = 7          # stops drawn on one view at once: their words (i-2 .. i+3) never meet
 
+# Rules the engine keeps on a stopped word as writing only: the muṣḥaf writes the waṣl form at a stop (the madd sign of
+# the munfaṣil, the ṣilah of a hāʾ: mushaf_model/rules.py find_munfasil, find_silah_ha, find_silah_listed), but the
+# reader at the stop reads neither, both resting on the word after it. Decided for the card (2026-12-17): the stopped
+# word lists none of them and draws no bar or colour of theirs; its letters and signs stay as written (`writing_only`).
+WRITING_AT_STOP = ("munfasil", "silah_ha_mutaharrik", "silah_ha_listed")
+
+
+def writing_only(items: dict[str, dict], x: str) -> dict[str, dict]:
+    """The word items of a stop on x with x's rules of `WRITING_AT_STOP` taken out: the rule, its bars and marks, and
+    every reference to x's later rules renumbered (a bar or mark names a rule `slot#index`). Items not touched are the
+    same objects."""
+    it = items.get(x)
+    rules = (it or {}).get("rules") or []
+    gone = {j for j, r in enumerate(rules) if r.get("cat") in WRITING_AT_STOP and r.get("slot", x) == x}
+    if not gone:
+        return items
+    new = {}
+    k = 0
+    for j in range(len(rules)):
+        if j not in gone:
+            new[j] = k
+            k += 1
+
+    def ref(r: str) -> str | None:
+        sl, _, j = r.rpartition("#")
+        if sl != x:
+            return r
+        return f"{x}#{new[int(j)]}" if int(j) in new else None
+
+    out = {}
+    for sl, item in items.items():
+        if sl == x:
+            item = dict(item, rules=[r for j, r in enumerate(rules) if j not in gone])
+        touched = dict(item)
+        if item.get("bars"):
+            touched["bars"] = [b for b in (ref(b) for b in item["bars"]) if b]
+        if item.get("marks"):
+            touched["marks"] = [dict(m, rule=ref(m["rule"])) for m in item["marks"] if ref(m["rule"])]
+        for f in ("rules", "bars", "marks"):
+            if f in touched and not touched[f]:
+                del touched[f]
+        out[sl] = touched if touched != items[sl] else items[sl]
+    return out
+
+
 # How the end of a word with one stop form is read, the writing being the same (the card's words; decisions.md,
 # Rendering, "Stops" 2026-12-05: the ordinary stops show on the tap). The kind is read off the engine's stopped word
 # (`end_of`); each text rests on the pages it cites. A kind no page read settles says only that the writing stays.
@@ -339,7 +384,8 @@ def page_stops(m, rawi: str, page: int, hafs: Reads | None = None) -> dict:
             for x in who:
                 i = idx[x]
                 near = on_page[max(0, i - BEFORE):i + AFTER + 2]
-                results[x][k] = {sl: items[sl] for sl in near if items[sl] != base_items[sl]}
+                its = writing_only({sl: items[sl] for sl in near}, x)
+                results[x][k] = {sl: it for sl, it in its.items() if it != base_items[sl]}
     for x in on_page:
         s, st, hs, hst = plans[x]
         forms = [[lab, cites, results[x][k]] for k, (lab, cites, _) in enumerate(s["forms"])]
@@ -490,7 +536,8 @@ def _own_code() -> str:
     # the code that makes the data, by its source (the checks and the command line below it change nothing built)
     from .pack import pack_form, word_items
     return reach.source_of(h, SCHEMA, PACK_SCHEMA, BEFORE, AFTER, STRIDE, word_ref, _order, word_spans, _surah, Reads, _cj,
-                           base_hash, page_stops, delta, merged, _surah_first, prefill, end_of, _worker, _dump,
+                           base_hash, page_stops, delta, merged, _surah_first, prefill, end_of, writing_only, _worker,
+                           _dump, WRITING_AT_STOP,
                            pack_form, word_items)
 
 
@@ -738,7 +785,7 @@ def truth(m, rawi: str, page: int, x: str, label: str | None = None) -> dict[str
     hflag = {w.slot: w.stop for w in H}
     words = [dataclasses.replace(mine.get(w.slot, w), stop=flag[w.slot]) for w in W]
     hw = [dataclasses.replace(theirs.get(w.slot, w), stop=hflag[w.slot]) for w in H]
-    items = word_items(pack_form(P.view(m, rawi, lines, page=page, words=words, hafs=hw)))
+    items = writing_only(word_items(pack_form(P.view(m, rawi, lines, page=page, words=words, hafs=hw))), x)
     return {sl: it for sl, it in items.items() if it != base[sl]}
 
 
@@ -791,7 +838,8 @@ def next_word_rules(m, rawi: str, page: int, got: dict | None = None,
             if its is None:
                 continue
             it = merged(base[x], its[x]) if x in its else base[x]
-            listed = {r["cat"] for r in it.get("rules") or []}
+            # (a rule of another word shown on this one, as the page's first word carries the previous page's: `slot`)
+            listed = {r["cat"] for r in it.get("rules") or [] if r.get("slot", x) == x}
             try:
                 ws = m.read(rawi, ref + "|alone", {"waqf": lab} if lab else None, stop=True)
             except ValueError:

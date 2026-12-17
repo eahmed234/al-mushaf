@@ -13,7 +13,8 @@ build/ship/NAME.log:
 - `kfgqpc`   checks.usul_debt: every sūrah against KFGQPC's eight riwāyāt; no word may differ unexplained
 - `packs`    render.pack build; then the page views of the pages that changed, the vectors, and the proof
 - `stops`    render.stops build (the stop on any word, for the word card; docs/packs.md "Stop data"); where it built a
-             page, `render.stops check` reads one built page per rāwī again from whole passages; every offered stop
+             page, `render.stops check` reads one built page per rāwī again from whole passages and
+             `render.stops nextword` finds no rule on a stopped word that rests on the next word; every offered stop
              form must have a label (`render.stops labels`)
 - `web`      the packs published to web/public, web's typecheck and tests
 - `tests`    mushaf_model.validate and `tools/test.py --before-push`. CI runs every test, and reads the whole record, at each push
@@ -221,7 +222,11 @@ def main(argv=None) -> int:
             got = last(out, r"^stops check")
             if not got.endswith(" 0 problems"):
                 S.fail(f"stops: {got}")
-            line += f"; {got}"
+            code, out = S.sh("stops.nextword", [VENV, "-m", "render.stops", "nextword", "--sample", "1"], ok=(0, 1))
+            nw = last(out, r"^stops nextword")
+            if code:
+                S.fail(f"stops: {nw}")
+            line += f"; {got}; {nw}"
         return None, line
 
     def typecheck(_):

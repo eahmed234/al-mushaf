@@ -134,13 +134,34 @@ class Stops(unittest.TestCase):
             bad = S.next_word_rules(self.m, "hisham", 300, got, self.pv["hisham", 300])
         self.assertIn((x, None, "idgham_ghunna"), set(bad) - set(ok))
 
-    @unittest.expectedFailure
     def test_no_rule_on_a_stopped_word_rests_on_the_next_word(self):
-        # open: the engine keeps the idghām of a tanwīn at a stop (idgham.find_ghunna reads no `ctx.stop`), 2:7:9
+        # the engine reads no idghām, plural hāʾ or mīm, or yāʾ al-iḍāfah's case at a stop; the munfaṣil and the ṣilah of
+        # a hāʾ it keeps as writing, which the stop data takes off the stopped word (`writing_only`)
         with S.word_spans():
-            got = S.next_word_rules(self.m, "khalaf_an_hamzah", 3, self.got["khalaf_an_hamzah", 3],
-                                    self.pv["khalaf_an_hamzah", 3])
-        self.assertEqual([c for c in got if c[2] == "idgham_ghunna"], [])
+            for r, p, _ in WORDS:
+                self.assertEqual(S.next_word_rules(self.m, r, p, self.got[r, p], self.pv[r, p]), [], (r, p))
+
+    def test_writing_only_takes_the_rule_its_bars_and_marks(self):
+        it = {"t": "word", "slot": "1:1:1", "text": "x", "bars": ["1:1:1#0", "1:1:1#1"],
+              "marks": [{"rule": "1:1:1#1", "cp": [[0, 1]]}, {"rule": "1:1:1#0", "cp": [[1, 2]]}],
+              "rules": [{"cat": "munfasil"}, {"cat": "madd_arid"}]}
+        nb = {"t": "word", "slot": "1:1:2", "marks": [{"rule": "1:1:1#1", "cp": [[0, 1]]}]}
+        got = S.writing_only({"1:1:1": it, "1:1:2": nb}, "1:1:1")
+        self.assertEqual(got["1:1:1"]["rules"], [{"cat": "madd_arid"}])
+        self.assertEqual(got["1:1:1"]["bars"], ["1:1:1#0"])
+        self.assertEqual(got["1:1:1"]["marks"], [{"rule": "1:1:1#0", "cp": [[0, 1]]}])
+        self.assertEqual(got["1:1:2"]["marks"], [{"rule": "1:1:1#0", "cp": [[0, 1]]}])
+        self.assertIs(S.writing_only({"1:1:2": nb}, "1:1:2")["1:1:2"], nb)
+        # broken input: a stop on Khalaf p3 with the munfaṣil left on 2:7:7 is found by the check
+        got = copy.deepcopy(self.got["khalaf_an_hamzah", 3])
+        base = K.word_items(self.pv["khalaf_an_hamzah", 3])
+        if "munfasil" in {r["cat"] for r in base["2:7:7"].get("rules") or []}:
+            got["stops"]["2:7:7"]["f"][0][2].pop("2:7:7", None)
+            with S.word_spans():
+                bad = S.next_word_rules(self.m, "khalaf_an_hamzah", 3, got, self.pv["khalaf_an_hamzah", 3])
+            self.assertIn(("2:7:7", None, "munfasil"), bad)
+        else:
+            self.fail("2:7:7 has no munfaṣil on the page any more: pick another word")
 
     def test_delta_and_merged(self):
         a = {"t": "word", "slot": "1:1:1", "text": "x", "marks": [1]}

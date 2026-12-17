@@ -158,7 +158,9 @@ What it is read from (`render/stops.py`): the engine reads the words before the 
 and the words from the next word on as a fresh start, two words each way (a shorter window misses changes two words
 on: `tests/test_stops.py`). The API reads whole āyāt; a stop inside an āyah is read through `word_spans`, which lets
 `mushaf_model.span.span` take a word range (as `tools/print_audit.py` does). The words are put into the page as the
-pack reads it (`render.page.view`, `render.pack.pack_form`), and the items that differ from the pack page are kept.
+pack reads it (`render.page.view`, `render.pack.pack_form`), and the items that differ from the pack page are kept. On the
+stopped word the rules the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ)
+are taken out with their bars and marks (`writing_only`; docs/render.md, "Stop here").
 
 **Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
 changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the
@@ -168,10 +170,11 @@ card names the option and draws no stop (`stopBlockers`). Where the reader chose
 Built for Khalaf ʿan Ḥamzah, Khallād and Hishām (`render.stops build`, the default; `--ruwat all` for twenty), 604
 pages each. The other ruwāt are not built, and the card offers no stop for them (`StopData.covers`); while the index
 cannot be fetched the control stays, and a press says the download failed. Measured on
-2026-12-17 (3 processes on cores 4-6, under `nice`), with a row for every word: the three ruwāt from nothing 683 s
-wall, 2,002 s of worker time (about 1.1 s a page and rāwī, of it about nine tenths the engine's reads), so about 5 min
-on 7 cores; a build with nothing reached 1.2 s; a change of labels or end texts writes the bundles again from the kept
-pages. Sizes: Khalaf ʿan Ḥamzah 7.75 MB (0.94 MB gzip), Khallād 7.33 MB (0.87 MB), Hishām 5.13 MB (0.61 MB); 2.4 MB
+2026-12-17 on the corrected engine (7 processes on cores 0-6, under `nice`), with a row for every word: the three ruwāt
+from nothing 314 s wall, 2,116 s of worker time (about 1.2 s a page and rāwī, of it about nine tenths the engine's
+reads); a build with nothing reached 1.4 s; a change of labels or end texts writes the bundles again from the kept
+pages. The checks ship runs after it: `check --sample 1` 21 s, `nextword --sample 1` 10 s, `labels` 1 s. Sizes:
+Khalaf ʿan Ḥamzah 7.92 MB (0.96 MB gzip), Khallād 7.63 MB (0.90 MB), Hishām 5.25 MB (0.64 MB); 2.5 MB
 gzip for the three, 76 bundles each. For twenty ruwāt the sizes extrapolate to about 15 MB gzip (Warsh and Ḥafṣ
 measured at about 1.1-1.5 KB gzip a page, 0.7-0.9 MB each), and the build to about 30 min on 7 cores from nothing
 (over the 10 min set for it: the engine's `choices.find` is most of the time), then only the pages an edit reaches.
@@ -182,7 +185,8 @@ of the page; an edit rebuilds the pages whose words it reaches, a change to the 
 the stopped word, stopped there, and from the next word to the span's end) and compares every word of them.
 `python -m render.stops labels` lists the offered forms with no label over the built data (the test fails on one).
 `python -m render.stops nextword --sample N` lists the rules a stopped word carries only because a word follows it:
-each word read again with nothing after it (`|alone`, span.read's `context` None) and the rule categories compared.
+each word read again with nothing after it (`|alone`, span.read's `context` None) and the rule categories compared. It
+finds none; `tools/ship.py`'s `stops` step runs it on one page a rāwī.
 
 ## Checking
 

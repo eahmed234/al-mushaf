@@ -1552,7 +1552,10 @@ function stopSection(r: Reading, slot: string): string {
   if (text(slot)) lines.push("Drawn in its stop form.");
   else if (end) lines.push(esc(end.en) + (end.cites.length ? ` <span class="cites">${esc(end.cites.join(", "))}</span>` : ""));
   else lines.push("Written the same at a stop.");
-  if (its[slot] !== undefined && !text(slot)) lines.push("Its rules at the stop are listed below.");
+  if (its[slot] !== undefined && !text(slot)) {
+    const own = b.items[its[slot]] as { rules?: unknown[] | null } | undefined;
+    lines.push(own && Object.hasOwn(own, "rules") && !own.rules?.length ? "No rule is left on it at the stop." : "Its rules at the stop are listed below.");
+  }
   const next = Object.keys(its).filter((s) => s !== slot);
   if (next.length) lines.push(next.some(text) ? "The next word is drawn as a fresh start." : "The next word is read as a fresh start; its letters do not change.");
   const forms = stopForms(b, row);
