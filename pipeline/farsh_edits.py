@@ -38,7 +38,7 @@ the statements speak of two things, as 2:67:13's zāy and hamz, so no option is 
 next batch and a kind-1 edit corrects them. With texts, each rāwī is in one option, or in several with khulf. A
 rāwī with khulf reads two ways, so two options name him (the built books never name him once). A text
 keeps Ḥafṣ's letters (the rasm, ruled 2026-12-04) and is checked as a writer's is (`farsh_text.check`); a reading the
-letters can't show takes `feature: {name: ishmam|ikhtilas, at, of, into}`, as in data/farsh_text.
+letters can't show takes `feature: {name: ishmam|ikhtilas|imala|taqlil, at, of, into}`, as in data/farsh_text.
 """
 from __future__ import annotations
 

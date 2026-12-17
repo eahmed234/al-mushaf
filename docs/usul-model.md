@@ -230,16 +230,49 @@ changes is a parameter (`waqf_hamz`: none, final, all), a statement, not a rāw�
 1. **Classify** each hamzah after the word's first letter from its segments (`Hamzah`): position, own vowel or sukūn,
    what precedes it (alif, a sākin, a vowel), its rasm seat, made medial by a zāʾid letter. The classes are the book's
    (muradi 72, 79, 102). A class `initial` covers a stopped word that opens with a hamzah after a sākin (Khalaf's naql,
-   wafi 105-107).
+   wafi 105-107). Which of the letters و ف ب ل ك س before a hamzah are zāʾid is read from a table,
+   `data/statements/zaid_letters.yaml`, by word form (`waqf.word_form`): a root letter written the same (the بئس,
+   سأل, فئة kind) does not make the hamzah medial, so it gets no taḥqīq (wafi 122; muradi 74, 144); a form the table
+   does not list is refused, and the validator lists every such form of the spine and the farsh texts. The same file
+   says which wāw or yāʾ before a hamzah (a madd letter) is zāʾid (wafi 115). A sākin hamzah after hamzat al-waṣl, the
+   word before ending in a vowel (read joined: `prev`), is medial as after a zāʾid letter, after that vowel (wafi 123;
+   muradi 159-160). A hamzah is final when only unread letters follow it: a silent alif (after the wāw of the plural),
+   the fatḥ tanwīn's alif, a small wāw or yāʾ. A read alif after it keeps it medial (رَءَا، تَرَٰٓءَا، تَبَوَّءَا، وَنَـَٔا: budur
+   107, 150, 188, 232; wafi 114, 116), so Hishām keeps its taḥqīq and Ḥamzah eases it; al-Murādī's rasm branches
+   for these words (muradi 109, 213-220) are not taken (decisions.md 2026-12-16).
 2. **Derive**: each class yields `Derivation` records, each a madhhab (qiyāsī q, rasmī r, or both), a takhfīf, a stop
    mode (iskān, rawm, ishmām) and a length. The modes a result allows are one table (`MODES`), the lengths another
    (`LENGTHS`). Al-Jaʿbarī's rule (muradi 125) settles the madhhab: a class with no rasmī derivation is both madhhabs'.
-   Recurring bundles are named (`BUNDLES`: muradi 94, 221).
+   Recurring bundles are named (`BUNDLES`: muradi 94, 221). The order is the rulings of 2026-12-12 (decisions.md,
+   Reading rulings): after a zāʾid letter (the table's, ها, يا), in يومئذ and حينئذ, and after hamzat al-waṣl, the
+   takhfīf first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām first, then the naql; the wāw of رؤيا
+   merged into the yāʾ a second form (`idgham`) after the ibdāl. After the article and the hamzah of istifhām the
+   taḥqīq stays first (the rulings do not name them). A vowelled hamzah after a zāʾid letter (ruling 3, هؤلاء
+   included) is ordered per rāwī by the statement `waqf_zaid_order` (`data/statements/fixed.yaml`, read by the rule
+   `waqf_order` and passed to `derive(order=…)`): taḥqīq first for Khalaf, takhfīf first for Khallād and Hishām, as the
+   Ḥamzah print's key has it (p. 615; decisions.md 2026-12-16). يومئذ and hamzat al-waṣl keep the takhfīf first (the
+   print gives them one sign: pp. 4, 49, 72).
+2a. **Write** a stop form keeping the rasm (decisions.md, "Stop forms keep the rasm"): a hamzah changed into its own
+   seat's letter is that letter; into another letter, the seat stays bare (a yāʾ seat dotless, ى) with the small
+   letter over it (`segments.small_on_seat`: wāw U+08F3, yāʾ U+06E7, alif U+0670); with no seat, a small letter in its
+   place (a small alif, or the own-base ۥ ۦ with its vowel; a kashida hamzah takes the kashida and a small high
+   letter). Tas-hīl keeps its seat with the dot (و۬ ي۬; on an alif U+06EC, and U+065C below it for a kasr hamzah,
+   `dot_below`); with no seat, the dot on a kashida as before. Where naql, idghām or ḥadhf drops a wāw or yāʾ seat, the
+   seat stays with the round zero (written, not read; print pp. 10, 300). `waqf.rasm_problems` checks it: the form's
+   rasm letters (ى as ي, small letters left out) are the word's, but for the alif after a fatḥ tanwīn (muradi 204-205).
+2b. **Keep the imālah** of a hamzah that the stop changes: on tas-hīl the dot keeps it (رٜـٜ۬ا, وَنٜـٜ۬ا, تَرٰٜٓـٜ۬ا; budur 107,
+   189, 232; the Ḥamzah print p. 137), and where naql or idghām gives the hamzah's fatḥah to the letter before, that
+   letter takes it (ٱلسُّوٜاىٰ, ٱلسُّوّٜاىٰ; budur 247). The rāʾ verb (رأى before a sākin) is read at a stop as before a moving
+   letter, so the rāʾ and the hamzah are both tilted (`imala._case`; budur 107), and the hamzah of تراءا is tilted at
+   the stop only (an `imala_stop:` tag of the listed class; budur 232). `ImalaAtStop` (tests/test_model_waqf.py)
+   compares every stop form of every rāwī with the waṣl text: no imālah lost, none gained but by a stop-only class.
 3. **Merge** derivations whose segments, modes and lengths come out the same; each result keeps the combinations behind
    it, which is what the word card can explain.
-4. **Combine** hamzahs of one word by product within one madhhab (muradi 225-226).
+4. **Combine** hamzahs of one word by product within one madhhab (muradi 225-226). Two tas-hīls after alifs with
+   unequal lengths come after the equal ones (budur 65 the equal; muradi 225 both; ruling 7).
 5. **Bind** to the waṣl choices through the relation: `khallad_sakt_al_waqf` is a row over `sakt_al` and the takhfīf of
-   the hamzah after lām al-taʿrīf; al-Budūr 65 is an equality over the lengths of two tas-hīls; Khalaf's
+   the hamzah after lām al-taʿrīf; al-Budūr 65 is an equality over the lengths of two tas-hīls, kept but not enforced
+   since ruling 7 offers the unequal pairs; Khalaf's
    `khalaf_sakt_mafsul_waqf` is a row over `sakt_mafsul` and the initial hamzah's takhfīf, not enforced (it would refuse
    nothing).
 
@@ -249,13 +282,14 @@ not offer them yet (`Mushaf(options=…)` raises).
 
 **Proofs.** `tests/test_model_waqf.py`: al-Murādī's masāʾil (muradi 185-233) as a test table of (place, count),
 read from the pages, with the options the page takes; and a test per derivation that takes it away and sees the count change.
+`KeepsRasm` runs `rasm_problems` over every hamzah word of the spine and the farsh texts, every offered form, both orders,
+with a broken writer each.
 
 **Not matched by the masāʾil, kept as the model has them:** 8:34 (12 against 20), 60:4 (13 against 16), 17:83 (2 against
-4); the reasons are in the build log ("Waqf of Ḥamzah, done 2026-12-08"). Ruled on 2026-12-12 and not built yet (decisions.md, Reading rulings: the wāw merged into the yāʾ is a second
-stop form, the two rasm wāws stay, a zāʾid wāw or yāʾ takes idghām first). As first put for a ruling: the wāw merged into the yāʾ
-(wafi 117; muradi 118-119, 186 put it outside the qaṣīd), the final rasm wāw at 5:18:5 and 40:47:6, أئمة, the zāʾid wāw
-or yāʾ (بريء، قروء), and the taḥqīq of رئيا (muradi 119, 186; not built). Abū al-ʿAlāʾ's easing after a vowel
-(muradi 73) is outside the qaṣīd and not built.
+4); the reasons are in the build log ("Waqf of Ḥamzah, done 2026-12-08"). The rulings of 2026-12-12 (decisions.md,
+Reading rulings) are built but the eighth (the join between two sūrahs); the rasm wāw at 5:18:5 and 40:47:6 stays a
+default form (ruling 6). Not built: the taḥqīq of رئيا (muradi 119, 186), أئمة, and Abū al-ʿAlāʾ's easing after a
+vowel (muradi 73), which is outside the qaṣīd.
 
 ## 7. What a change costs
 

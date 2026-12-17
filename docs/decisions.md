@@ -93,6 +93,23 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   أئمة), as KFGQPC's Ibn Kathīr and Abū ʿAmr and the printed muṣḥafs (Warsh print p609); one form for every rāwī, though
   KFGQPC's Warsh and Qālūn keep the yāʾ's two dots beside it. Drawing only (`web/src/shape.ts` `easedYa`); the text
   stays ي + U+06EC. On a wāw seat (3:15) the dot is over the wāw, as KFGQPC's al-Bazzī and al-Dūrī and the prints (p51).
+- **Stop forms keep the rasm** (Eisa, 2026-12-16; Ḥamzah print pp. 49, 72, 218, 303): a stop form of Ḥamzah or Hishām
+  that changes a hamzah keeps the word's rasm letters. Into its seat's own letter: the plain letter (ٱلۡمُومِنِينَ). Into
+  another letter: the seat bare (a yāʾ seat dotless, ى) with the small letter over it, wāw U+08F3, yāʾ U+06E7, alif
+  U+0670 (10:79:3, 2:283:16). No seat: a small letter in its place (U+0670 at 18:96:16; ۥ ۦ with their vowel); where
+  nothing is left to write (ٱلسَّمَآ) as before. Tas-hīl: the seat with the dot (ي۬ 3:167:20, و۬ 5:18:7); on an alif
+  U+06EC, U+065C below it for a kasr hamzah (10:83:12), in stop forms only; no seat, the dot on a kashida as before.
+  Where naql, idghām or ḥadhf drops a wāw or yāʾ seat, the seat stays with the round zero, written and not read: the
+  print keeps the seat in its text with the naql sign over it (هزؤا 2:67, p. 10; موئلا 18:58, p. 300, whose margin
+  writes the idghām form without it) and the alif's sign over the kept wāw after an alif (أبنؤا 5:18, جزؤا 5:29,
+  pp. 111-112). The one rasm change left is the alif after a fatḥ tanwīn (muradi 204-205). A tas-hīl on a seat shows
+  the dot only, as in waṣl (`write.py`), so a rawm form there no longer shows its vowel, and the option
+  `akhfash_tashil` on a yāʾ seat is written as the regular tas-hīl. `mushaf_model/waqf.py` (`rasm_problems`),
+  `segments.small_on_seat`; drawing `web/src/layout.ts` `HAMZAH_PLACE` (each sign where the font sets the full hamzah, Eisa 2026-12-16), `DOT_BELOW`.
+- **The same rule in waṣl** (Eisa, 2026-12-16; not built): where our waṣl text replaces or adds a rasm letter for a
+  changed hamzah, the written letter stays and the small wāw or yāʾ goes on it. The places are the groups
+  `hamzatayn_kal_ibdal_on_alif` (166 words), `kfgqpc_susi_ibdal_small_waw` (7) and `kfgqpc_open_rasm_lihab` (3) of
+  `data/kfgqpc_explained.yaml`. The writer is the stop forms' (`segments.small_on_seat`).
 - **An eased hamzah gets no letter the rasm lacks** (ruled 2026-12-16): the second hamzah of أءذا, أءنا, أءله, أءنزل and the
   like is written as a standing dot (tatweel + U+06EC, no vowel), not on an added yāʾ or wāw, as KFGQPC and the prints
   have it (al-Makkī p160, p249, p382; Nāfiʿ p453, p529); 32 places. A yāʾ or wāw of the rasm stays the seat (6:19,
@@ -101,6 +118,13 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **The alif between two hamzahs at 43:19, 46:20, 68:14** (2026-12-16): Abū Jaʿfar has it at all three, with tas-hīl (idah
   88, 91; budur 289, 295; his print p490, p504, p564); Hishām at 46:20 with tas-hīl then with taḥqīq (wafi 85; budur
   295; his print p504), at 68:14 with tas-hīl (his print p564). The engine had dropped it at the last two.
+- **A hamzah before a read alif is medial at the stop** (Eisa, 2026-12-16; budur 107, 150, 188, 232; wafi 114, 116;
+  the Ḥamzah and Ibn ʿĀmir prints p137): in رَءَا، تَرَٰٓءَا، تَبَوَّءَا، وَنَـَٔا the alif after the hamzah is read, so the
+  hamzah is not final: Hishām keeps its taḥqīq, Ḥamzah's two ruwāt ease it (26:61: with madd and qaṣr, budur 232).
+  The engine had passed over the alif and counted it final. Al-Murādī gives rasm branches for these words as well
+  (an ibdāl alif for رأى and نأى, Hishām's ibdāl at تراءى: muradi 109, 213-220) and himself prefers the qiyās;
+  al-Budūr and the prints have the tas-hīl only, so they are not built. 14 places, 6 texts. A small alif left where
+  the hamzah stood on the line takes no kashida (ٱٰتُونِي 18:96, فَٱدَّٰرَٰٰتُمۡ 2:72); one written on a kashida keeps it.
 - **Extraction conventions** (2026-11-25, `pipeline/PILOT.md`): general rules and words elsewhere are rows;
   references and "leaving a rule" take the rule's category (mafṣūl khāṣ = `sakt_al`, mafṣūl ʿām = `sakt_mafsul`);
   at a stop on fatḥ tanwīn the stop is on the alif.
@@ -108,7 +132,9 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   gets a name composed of what the hamzah becomes, the stop mode and the length, so none can be derived without a
   name; the 25 hand-written labels are renamed to the same scheme and `Derivation.old` goes. The print audit found
   about 1,400 derived forms that no choice could name. Packs, label texts and the record change once.
-- **Zāʾid letters come from a table, not from a guess** (Eisa, 2026-12-12; not built). A file in `data/statements/`
+- **Zāʾid letters come from a table, not from a guess** (Eisa, 2026-12-12; built 2026-12-16:
+  `data/statements/zaid_letters.yaml`, 902 forms of the spine and the farsh texts, 55 with a root letter; the madd
+  letter before a hamzah, 29 forms zāʾid and 16 of the root, wafi 115; `waqf.zaid_count`, `validate.zaid_problems`). A file in `data/statements/`
   lists every word form with a candidate letter before a hamzah and how many of its letters are zāʾid, each
   correction citing its page; the validator fails on such a word that is not listed. Stripping و ف ب ل ك س was wrong
   for root letters (the بئس, سأل, فئة kind: muradi 74, 144; wafi 122-123). The Quranic Arabic Corpus morphology is
@@ -352,22 +378,30 @@ Places:
   books differ, both readings are offered and the takhfīf is the default.
   1. A sākin hamzah after a true zāʾid (the فأتوا, وأمر kind) and the sākin hamzah after hamzat al-waṣl when the word
      before ends in a vowel (18:96:16 and the five of wafi 123): ibdāl first, then taḥqīq (wafi 123, muradi 155,
-     159-160 give both; budur 24, 190, 57, 104, 119, 136 the ibdāl alone).
+     159-160 give both; budur 24, 190, 57, 104, 119, 136 the ibdāl alone). Built 2026-12-16.
   2. يومئذ and حينئذ: tas-hīl first, then taḥqīq (wafi 116, 122 with fn. 1; muradi 144-145; budur 72 tas-hīl only).
-  3. A vowelled hamzah after a true zāʾid (the وإذ, بإذن, كأنهم kind): takhfīf first, then taḥqīq (muradi 143-156;
-     wafi 122-123; budur 45, 48, 72, 73; no page orders them). It was taḥqīq first.
+     Built 2026-12-16.
+  3. A vowelled hamzah after a true zāʾid (the وإذ, بإذن, كأنهم kind; هؤلاء too): both, in the order of the Ḥamzah
+     print's key (p. 615; Eisa, 2026-12-16): taḥqīq first for Khalaf, takhfīf first for Khallād (and Hishām)
+     (muradi 143-156; wafi 122-123; budur 45, 48, 72, 73). The order is the statement `waqf_zaid_order`
+     (`data/statements/fixed.yaml`), not a rāwī in the rule; within each half the equal pairs of ruling 7 stay before
+     the unequal ones. Built 2026-12-16 for the letters of the table, ها and يا; after the article and the hamzah of
+     istifhām the taḥqīq stays first. Rulings 1 and 2 keep the takhfīf first: the print gives one sign there (فأتوا
+     2:23:9 a single ibdāl circle, p. 4; 2:283:16, p. 49; يومئذ the tas-hīl circle alone, p. 72).
   4. A hamzah after a zāʾid yāʾ or wāw (النسيء, بريء, قروء): idghām first, then naql (wafi 115; budur 101, 105, 145
-     idghām only; muradi 100 reports the naql as weak). It was naql first.
+     idghām only; muradi 100 reports the naql as weak). It was naql first. Built 2026-12-16.
   5. The رؤيا kind: the ibdāl first, then the wāw merged into the yāʾ as a second stop form (wafi 117; muradi 118-119,
-     186 put it outside the qaṣīd). The taḥqīq of رئيا for the meaning (muradi 119, 186) stays unbuilt.
+     186 put it outside the qaṣīd). The taḥqīq of رئيا for the meaning (muradi 119, 186) stays unbuilt. Built
+     2026-12-16 (label `idgham`).
   6. The rasm wāw of a final hamzah after an alif stays a default at 5:18:5 and 40:47:6, though wafi 119-120's list
      does not name the two words.
   7. Two eased hamzahs after alifs in one word: the equal lengths first, the unequal pairs offered after them (budur
-     65 the equal ones; muradi 225 both). The unequal pairs were refused.
+     65 the equal ones; muradi 225 both). The unequal pairs were refused. Built 2026-12-16 (the relation row kept,
+     not enforced).
   8. Between two sūrahs for Ḥamzah (waṣl without basmalah: wafi 45-46; budur 14): the pages stay unjoined by default;
      the join becomes a choice the reader can turn on. Not built.
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
-  wafi 122-123); the counting stays al-Murādī's regular way with the mixed product an option (muradi 225-226).
+  wafi 122-123; built 2026-12-16 with the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi 225-226).
 - **Five places of 18-114 against the prints** (Eisa, 2026-12-12: fix the five; `data/farsh_edits/` 019, 029, 043,
   058, 065; sheets `build/farsh_questions/`). Each open question of the batch was put beside the printed muṣḥafs and
   KFGQPC; where they and the page showed the data wrong it was corrected:
@@ -393,7 +427,27 @@ Places:
   print merges). 69:28-29: both wujūh for all (wafi 135), the default as KFGQPC prints for the eight it prints
   (sakt: Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul; idghām: Warsh, Qālūn, al-Dūrī, al-Sūsī), sakt first for the other twelve.
 
+- **تراءا 26:61:2 for Warsh and al-Kisāʾī: to be corrected** (Eisa, 2026-12-17): Warsh reads fatḥ alone in waṣl,
+  and at a stop fatḥ or taqlīl of the hamzah; al-Kisāʾī reads fatḥ in waṣl and imālah of the hamzah at a stop (budur
+  232; wafi 146-147 agrees for al-Kisāʾī). The data now gives Warsh taqlīl in waṣl. To be built after the present work
+  (the stop forms and the three signs) is published.
+
 ## Rendering
+
+- **Three signs for what was one dot** (Eisa, 2026-12-17, from the sketch `build/waqf_rulings/diamond_taqlil.png`):
+  the eased hamzah (tas-hīl), at a stop and in waṣl, for every rāwī, is a hollow diamond wherever the round dot was
+  (on a kashida, over an alif, a wāw or a small alif, under a yāʾ seat, under an alif with kasr); imālah kubrā keeps
+  the full round dot; taqlīl (imālah ṣughrā) is an empty round dot. Before, all three were the font's dot, and an
+  eased hamzah with its imālah (رٜـٜ۬ا) read as two imālah dots. Drawing only: the text, the record and the packs are
+  unchanged. Which of imālah and taqlīl a sign is comes from the value of the rule its mark names (`taqlil`,
+  `taqlil_both`), so an option switched in the app and a stop form follow it (render.md, "Three signs"). A sign the
+  letters write themselves has its value in the data as well (built 2026-12-17, the pages settling it): Ḥafṣ's imālah
+  at 11:41:6 (wafi 147, budur 155) is his place statement in data/statements/imala.yaml, his word as written; the farsh
+  word 12:19:8 carries a farsh feature, `imala` or `taqlil`, naming the degree of the sign its letters write
+  (mushaf_core/farsh_features.py): Warsh's taqlīl, and Abū ʿAmr's three wujūh as three choices, fatḥ first and the
+  default, then imālah, then taqlīl (wafi 295: fatḥ preferred; budur 162: in that order). A choice saved as the bare
+  text reads imālah, the first group with it. Moves the record and the packs (hafs 11 and the ruwāt who read the
+  imālah there as Ḥafṣ does, warsh 12, duri_abuamr 12, susi 12): accepted 2026-12-17 with the stop forms.
 
 - **Published packs are versioned by git tags** (decided 2026-12-10): each published pack build has a tag on the
   commit it was built from, and that is where a pack version is looked up (the last pack/v5 build before a schema

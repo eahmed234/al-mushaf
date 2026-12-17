@@ -308,6 +308,9 @@ def _from_option(books: dict, ref: str):
     return (entries[i], opts) if opts else None
 
 
+FEATURES = ("ishmam", "ikhtilas", "imala", "taqlil")   # mushaf_core/farsh_features.py FARSH_FEATURES (stdlib only here)
+
+
 def farsh_text_findings(data: Path, ctx: Ctx) -> list[dict]:
     out = []
     books = {int(f.stem): (_load(f) or []) for f in (data / "farsh_books").glob("*.yaml")}
@@ -365,8 +368,8 @@ def farsh_text_findings(data: Path, ctx: Ctx) -> list[dict]:
                         bad(f"group {gi}: {r} is in {seen[r]} group(s); `khulf` must name him exactly when he is in more than one")
                 if not g.get("text") and not g.get("wanted"):
                     bad(f"group {gi} has no `text`")
-                if g.get("feature") and (g["feature"] or {}).get("name") not in ("ishmam", "ikhtilas"):
-                    bad(f"group {gi}: feature {g['feature'].get('name')!r}: ishmam or ikhtilas")
+                if g.get("feature") and (g["feature"] or {}).get("name") not in FEATURES:
+                    bad(f"group {gi}: feature {g['feature'].get('name')!r}: one of {', '.join(FEATURES)}")
                 named: set = set()
                 for ref in g.get("from") or []:
                     hit = _from_option(books, str(ref))

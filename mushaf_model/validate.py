@@ -8,7 +8,9 @@ an unknown rāwī, a slot not on the spine, a lemma or tag that names nothing, a
 `refile` excepted, and one whose `source` gives its pages), an unknown kind, selector or `when`, and two statements of
 equal rank naming one rāwī on one site (statements.conflicts), and a value a place or lemma statement states that a statement
 of the same selector rank shadows (`shadowed`). In the relations: an unknown rāwī or key, an `allowed`
-row of the wrong length or with a value its key cannot take, a tag that names nothing.
+row of the wrong length or with a value its key cannot take, a tag that names nothing. In zaid_letters.yaml
+(`zaid_problems`, for the data's own directory or one that has the file): a word form with a candidate zāʾid letter
+before a hamzah that the table does not list, and the table's own faults.
 """
 from __future__ import annotations
 
@@ -114,6 +116,71 @@ def problems(path: Path = DIR, relations_dir: Path | None = None, conflicts_too:
     if conflicts_too:
         S = Statements(sts, keys, lemmas)
         out += conflicts(S, RUWAT) + shadowed(S, RUWAT)
+    if path == DIR or (path / "zaid_letters.yaml").exists():
+        out += zaid_problems(_load_yaml(path / "zaid_letters.yaml") if (path / "zaid_letters.yaml").exists() else None)
+    return out
+
+
+HAMZAHS = set("ءأإؤئٕٔ")
+
+
+def candidate_forms() -> tuple[dict, set]:
+    """({word form: written candidate letters}, {word forms with a madd letter before a hamzah}) of every word the
+    model reads: the spine's and every farsh text's (waqf.word_form, waqf._written_prefix, waqf._madd_before)."""
+    from .decode import decode
+    from .sources import farsh_texts, words
+    from . import waqf as Q
+    texts = set(words().values()) | {g["text"] for e in farsh_texts().values() for g in e.get("groups") or []
+                                     if g.get("text")}
+    prefix, madd = {}, set()
+    for t in texts:
+        if not set(t) & HAMZAHS:
+            continue
+        try:
+            cls = Q.clusters(decode(t))
+        except Exception:   # (a text the decoder refuses is a variants.problems entry, not this table's)
+            continue
+        n = Q._written_prefix(cls)
+        if n:
+            prefix[Q.word_form(cls)] = n
+        if any(c[0].hamzah is not None and Q._madd_before(cls, k) for k, c in enumerate(cls)):
+            madd.add(Q.word_form(cls))
+    return prefix, madd
+
+
+def zaid_problems(table, forms: tuple | None = None) -> list[str]:
+    """data/statements/zaid_letters.yaml against the words (`candidate_forms`, or `forms` given): a word form with
+    letters of و ف ب ل ك س before a hamzah, or a madd letter before one, that the table does not list; a form listed
+    twice or that no word has; a count above the letters written, a `zaid` count not all of them, a `root` count with no
+    cite or not fewer than written."""
+    if table is None:
+        return ["zaid_letters.yaml: missing (read by mushaf_model/waqf.py)"]
+    prefix, madd = forms or candidate_forms()
+    p, m = table.get("prefix") or {}, table.get("madd") or {}
+    zaid, root = p.get("zaid") or {}, p.get("root") or {}
+    out = [f"zaid_letters.yaml prefix: {f} is in both zaid and root" for f in set(zaid) & set(root)]
+    for f, n in sorted(prefix.items()):
+        if f not in zaid and f not in root:
+            out.append(f"zaid_letters.yaml prefix: {f} ({n} letters before a hamzah) is not listed")
+    for f, n in sorted(zaid.items()):
+        if f not in prefix:
+            out.append(f"zaid_letters.yaml prefix: {f} is no word's form")
+        elif n != prefix[f]:
+            out.append(f"zaid_letters.yaml prefix: {f}: zaid {n}, but {prefix[f]} letters are written (fewer: `root`)")
+    for f, e in sorted(root.items()):
+        n = (e or {}).get("zaid")
+        if f not in prefix:
+            out.append(f"zaid_letters.yaml prefix: {f} is no word's form")
+        elif not isinstance(n, int) or not 0 <= n < prefix[f]:
+            out.append(f"zaid_letters.yaml prefix root: {f}: zaid {n!r}, not fewer than the {prefix[f]} written")
+        if not (e or {}).get("cite"):
+            out.append(f"zaid_letters.yaml prefix root: {f}: no cite")
+    mz, ma = set(m.get("zaid") or ()), set(m.get("asli") or ())
+    out += [f"zaid_letters.yaml madd: {f} is in both zaid and asli" for f in sorted(mz & ma)]
+    out += [f"zaid_letters.yaml madd: {f} (a madd letter before a hamzah) is not listed" for f in sorted(madd - mz - ma)]
+    out += [f"zaid_letters.yaml madd: {f} is no word's form" for f in sorted((mz | ma) - madd)]
+    if not p.get("cite") or not m.get("cite"):
+        out.append("zaid_letters.yaml: prefix or madd has no cite")
     return out
 
 

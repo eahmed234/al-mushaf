@@ -156,31 +156,15 @@ def of_cut(rawi: str, P, ref: str, stop):
         C.stop_text = ws[k]
         scope = p.answer("waqf_hamz", k).values[0]
         prev = ws[k - 1] if k > 0 else None
-        C.forms = stop_forms(ws[k], scope, rawi, prev)
+        C.forms = stop_forms(ws[k], scope, rawi, prev, p.answer("waqf_zaid_order", k).values[0])
     return C, ws, p, scope, prev
 
 
-def stop_forms(segs, scope: str, rawi: str, prev=None) -> list[tuple[str, tuple]]:
-    """choices.stop_forms with `prev`, the word before (read joined), given to waqf.spots and waqf.combos: the
-    `initial` class (a word opening with a hamzah after a sākin) reads it, as the waqf rules do (Ctx.prv). With no word
-    before, or none that makes an initial spot, the same list choices.stop_forms gives."""
-    from mushaf_model import waqf as Q
-    from mushaf_model.relations import load as relations
-    if not segs or scope == "none":
-        return []
-    if not Q.spots(segs, scope, prev):
-        return [("tahqiq", ())]
-    R = relations()
-    out, seen = [], set()
-    for c in Q.combos(segs, scope, prev=prev, **Q.ALL_OPTIONS):
-        lab = Q.label(tuple(d for _, d in c))
-        if lab is None or lab in seen:
-            continue
-        if any(x.kind == "equality" for x in R.check(rawi, {}, scope="span", span=[], waqf=c)):
-            continue
-        seen.add(lab)
-        out.append((lab, c))
-    return out
+def stop_forms(segs, scope: str, rawi: str, prev=None, order: str = "takhfif_first") -> list[tuple[str, tuple]]:
+    """choices.stop_forms with `prev`, the word before (read joined, as the waqf rules read it, Ctx.prv), and the
+    rāwī's `order` (waqf.ORDERS)."""
+    from mushaf_model import choices as CH
+    return CH.stop_forms(segs, scope, rawi, prev, order)
 
 
 def form_texts(rawi: str, P, C, forms) -> dict[str, str]:

@@ -50,6 +50,47 @@ export function easedYa(text: string): string {
     : text;
 }
 
+/**
+ * Signs the font has no glyph for, drawn as outlines of our own (ruled 2026-12-17, decisions.md): glyph ids past any
+ * font's (OpenType ids stop at 65535), answered by `Shaper.glyphCommands` and so by `glyphPath` and `inkBounds`, which
+ * every painter and every measure of ink uses. Each replaces one of the font's round dots and is centred where that dot's
+ * ink is centred, so a piece keeps the dot's origin when its glyph is swapped (`layout.ts` `pieces`, `SIGN_FORMS`):
+ * - `diamond`: the eased hamzah (tas-hīl) where the font draws U+06EC; `diamondLow`: where it draws U+065C (under a yāʾ
+ *   seat, `easedYa`, and under an alif). A square on its corner, `R` units from centre to corner, with a hole `hole`
+ *   units from centre to corner.
+ * - `ring`: taqlīl (imālah ṣughrā), in place of U+065C: a circle of radius `ring` × the dot's, with a hole `ringHole` ×
+ *   that radius. Imālah kubrā keeps the font's full dot.
+ */
+export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003 } as const;
+export const SIGN_SHAPE = { R: 108, hole: 52, ring: 1, ringHole: 0.56 };
+const SIGN_BASE: Record<number, number> = { [SIGN_GLYPH.diamond]: 0x06ec, [SIGN_GLYPH.diamondLow]: 0x065c, [SIGN_GLYPH.ring]: 0x065c };
+export const isSignGlyph = (g: number) => g in SIGN_BASE;
+/** The font's glyph a sign of `SIGN_GLYPH` stands in for (its code point's), else `g` itself. */
+export const fontGlyph = (shaper: Pick<Shaper, "glyphOf">, g: number): number => (g in SIGN_BASE ? shaper.glyphOf(SIGN_BASE[g])! : g);
+
+/** The outline of a sign of `SIGN_GLYPH`, centred on (cx, cy), the base dot's radius `r` (font units, y up). The hole
+ *  runs the other way round, so it is empty under the nonzero rule (SVG and canvas default) and the even-odd one. */
+export function signOutline(g: number, cx: number, cy: number, r: number): PathCommand[] {
+  const M = (x: number, y: number) => ({ type: "M", values: [x, y] }), L = (x: number, y: number) => ({ type: "L", values: [x, y] });
+  const Z = { type: "Z", values: [] as number[] };
+  if (g === SIGN_GLYPH.ring) {
+    const circle = (R: number, cw: boolean): PathCommand[] => {
+      const k = 0.5522847498 * R, s = cw ? -1 : 1;   // four cubic quarters
+      return [M(cx + R, cy),
+        { type: "C", values: [cx + R, cy + s * k, cx + k, cy + s * R, cx, cy + s * R] },
+        { type: "C", values: [cx - k, cy + s * R, cx - R, cy + s * k, cx - R, cy] },
+        { type: "C", values: [cx - R, cy - s * k, cx - k, cy - s * R, cx, cy - s * R] },
+        { type: "C", values: [cx + k, cy - s * R, cx + R, cy - s * k, cx + R, cy] }, Z];
+    };
+    const R = r * SIGN_SHAPE.ring;
+    return [...circle(R, false), ...circle(R * SIGN_SHAPE.ringHole, true)];
+  }
+  const d = (R: number, cw: boolean): PathCommand[] => cw
+    ? [M(cx, cy + R), L(cx + R, cy), L(cx, cy - R), L(cx - R, cy), Z]
+    : [M(cx, cy + R), L(cx - R, cy), L(cx, cy - R), L(cx + R, cy), Z];
+  return [...d(SIGN_SHAPE.R, false), ...d(SIGN_SHAPE.hole, true)];
+}
+
 /** One shaped glyph, as in the shape dump: glyph id, cluster (code-point index), advance and offsets in font units. */
 export interface Glyph {
   g: number;
@@ -165,6 +206,11 @@ export class Shaper implements GlyphSource {
 
   glyphCommands(g: number): readonly PathCommand[] {
     let c = this.commands.get(g);
+    if (!c && isSignGlyph(g)) {   // a sign of our own (SIGN_GLYPH), on its base dot's ink centre
+      const [x0, y0, x1, y1] = this.inkBounds(this.glyphOf(SIGN_BASE[g])!);
+      c = signOutline(g, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2);
+      this.commands.set(g, c);
+    }
     if (!c) {
       c = this.font.glyphToJson(g) as PathCommand[];
       this.commands.set(g, c);

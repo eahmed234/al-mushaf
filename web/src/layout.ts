@@ -58,7 +58,7 @@
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
-import type { FeatureRange, Shaper } from "./shape.ts";
+import { fontGlyph, SIGN_GLYPH, type FeatureRange, type Shaper } from "./shape.ts";
 import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
@@ -105,6 +105,9 @@ export type Item =
     diff?: [number, number][];
     /** [start, end) code-point ranges of the standalone tas-hīl dot letter. */
     dot?: [number, number][];
+    /** Not in the view: [start, end) code-point ranges of imālah signs read as taqlīl, drawn as an empty dot
+     *  (`SIGN_FORMS`); set by `withSignForms` from the rule each sign's mark names. */
+    taqlil?: [number, number][];
     /** [start, end) code-point ranges of letters whose maddah is drawn in its second form (src/madd.ts, a mockup;
      *  `maddForm`). */
     maddB?: [number, number][];
@@ -150,6 +153,7 @@ export function drawnItem(it: WordItem, pause: PauseMode = "word"): WordItem {
     out.text = put(it.text) as string;
     if (it.marks) out.marks = it.marks.map((m) => ({ ...m, cp: mv(m.cp) }));
     if (it.dot) out.dot = mv(it.dot);
+    if (it.taqlil) out.taqlil = mv(it.taqlil);
     if (it.maddB) out.maddB = mv(it.maddB);
     if (it.diff) out.diff = mv(it.diff);
   } else {
@@ -387,6 +391,24 @@ export interface Piece {
 
 /** checks/sheets/render.py `Renderer.pieces` defaults. */
 export const DOT = { gap: 80, dotScale: 0.85, dotMid: 230, vowelGap: 50, minOpen: 0 } as const;
+/** The standing dot (drawn as the diamond, `SIGN_FORMS`) kept `clear` units from the ink of every other letter, its
+ *  marks too, by opening its slot further (`signFaults` asks 20). */
+export const STAND_DOT = { clear: 25 } as const;
+/** The vowels drawn below a standing dot (its letter's kasrah or kasratān, ٱلۡبِغَآـِ۬ and the rawm of هَٰٓؤُلَآءِ); the rest
+ *  go above it. */
+const LOW_VOWELS = new Set([0x0650, 0x064d]);
+const lowDotCache = new WeakMap<object, number>();
+/** The imālah sign (U+065C) of a standing dot letter (an eased hamzah with imālah, رٜـٜ۬ا: budur 107; the Ḥamzah print
+ *  p. 137 sets the imālah dot under the hamzah, on the line's low dots): its height under a kashida, from the font. */
+function lowDotY(shaper: Pick<Shaper, "shapeWord" | "glyphOf">): number {
+  let y = lowDotCache.get(shaper);
+  if (y === undefined) {
+    const g = shaper.glyphOf(0x065c);
+    y = shaper.shapeWord("\u0640\u065c").glyphs.find((q) => q.g === g)?.dy ?? -260;
+    lowDotCache.set(shaper, y);
+  }
+  return y;
+}
 const MARK = /^\p{Mn}$/u;
 const ZWNJ = "\u200c";
 const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
@@ -415,8 +437,8 @@ const SMALL_SIN = 0x06dc;
  *    with the dot last (the sorted order, so its glyph keeps its own cluster), then the small alif's spacing glyph is
  *    set on the line and the dot centred over its ink `gap` units above it (the print: about 80-100 units).
  *  Only where the two code points stand on one letter, not a tas-hīl dot letter (a tatweel's); no rule. */
-export const SEAT = { gap: 90 } as const;
-const DAGGER = 0x0670, ALIF = 0x0627, CGJ = "\u034f";
+export const SEAT = { gap: 90, clear: 20, move: 120 } as const;
+const DAGGER = 0x0670, ALIF = 0x0627, IMALA = 0x065c, CGJ = "\u034f";
 
 /** The letters carrying both the small alif and the tas-hīl dot: letter index → code-point indices of its base, the
  *  small alif and the dot. */
@@ -435,10 +457,24 @@ export function seatLetters(cps: readonly string[], letter: readonly number[]): 
   return out;
 }
 
-/** The tas-hīl dot (U+06EC) on a wāw seat (أؤنبئكم 3:15): base and dot of each such letter, as code-point indices. The font
- *  has no anchor for it and leaves the dot on the baseline after the wāw, over the next letter; `pieces` sets it
- *  centred over the wāw, `WAW_DOT.gap` above its ink, as KFGQPC (al-Bazzī, al-Dūrī) and the prints (p51) draw it. */
-export const WAW_DOT = { gap: 90 } as const;
+/** The tas-hīl dot (U+06EC) on a wāw seat (أؤنبئكم 3:15; the stop forms' و۬): base and dot of each such letter, as
+ *  code-point indices (`wawDots`). The font has no anchor for it and leaves the dot on the baseline after the wāw;
+ *  `pieces` sets it on the hamzah's place (HAMZAH_PLACE). Until 2026-12-16 it was set `gap` over the wāw's head and
+ *  raised over a maddah (`WAW_DOT`, kept as the broken input of web/test/waw_dot.test.ts). */
+export const WAW_DOT = { gap: 90, clear: 40 } as const;
+/** The tas-hīl dot (U+06EC) on an alif, with or without the small alif (SEAT): the font anchors it over an alif that
+ *  stands alone, but at the foot of one joined to the letter before (يَٰٓا۬يُّهَا, سَا۬لۡتَهُم) and of lām-alif's
+ *  (ٱلۡمَلَا۬). Where the font's dot is not over the alif's head, or comes within `clear` of other ink, `pieces` sets it
+ *  centred over the alif's stem head (`stemHead`; in lām-alif the alif's own glyph), `gap` above its top or where the
+ *  font put it if higher, and higher than any glyph whose ink would come within `clear`. */
+export const ALIF_DOT = { gap: 60, clear: 30 } as const;
+/** The small alif over a kept wāw seat (جَزَٰٓوٰاْ, أَبۡنَٰٓوٰاْ; decisions.md, "Stop forms keep the rasm"): the font sets it
+ *  over the wāw, under the maddah of the letter before; where that letter's sign comes within `clear`, the join before
+ *  the wāw gets a tatweel (up to three), as for the sakt. */
+export const SEAT_ALIF = { clear: 30 } as const;
+/** The tas-hīl dot under a yāʾ seat (drawn as ى and U+065C, `easedYa`): where the font's dot comes within `clear` of
+ *  another glyph's ink (a kasrah, a bāʾ's dot), it is set lower, under that ink. */
+export const YA_DOT = { clear: 30 } as const;
 const WAW = 0x0648;
 export function wawDots(cps: readonly string[], letter: readonly number[]): { base: number; dot: number }[] {
   const out: { base: number; dot: number }[] = [];
@@ -448,6 +484,138 @@ export function wawDots(cps: readonly string[], letter: readonly number[]): { ba
     if (cps[base].codePointAt(0) === WAW && !cps.some((m, j) => letter[j] === letter[dot] && m.codePointAt(0) === DAGGER)) out.push({ base, dot });
   });
   return out;
+}
+
+/** A hamzah's seat kept at a stop, read as another letter (mushaf_model/segments.py `small_on_seat`; decisions.md, "Stop
+ *  forms keep the rasm"): the seat (ى, و or ا) with the small wāw (U+08F3) or small yāʾ (U+06E7) over it (`seatSmalls`;
+ *  not where the letter also carries the small alif, يَٰحَسۡرَتَىَٰۧ). The font's anchors put the small yāʾ after a wāw on the
+ *  next letter, and the small wāw on a yāʾ's tooth against the alif before it; `pieces` sets each on the hamzah's place
+ *  (HAMZAH_PLACE). Until 2026-12-16 it was set `gap` over its seat and its marks (`SMALL_ON_SEAT`, kept as the broken
+ *  input of web/test/seat_small.test.ts). */
+export const SMALL_ON_SEAT = { gap: 50, clear: 30 } as const;
+/** The tas-hīl dot below an alif (U+065C after a bare alif, a kasr hamzah's tas-hīl in a stop form; the font's imālah
+ *  dot): the font sets it right of the alif, under the letter before; `pieces` centres it under the alif. Where the ink
+ *  of a letter before it (the wāw's tail of وَاٜبۡرَٰهِيمَ, وَاٜذَا) comes within `clear` of it (by the outlines), it is
+ *  lowered until its top is `clear` under that letter's foot, by `drop` at most, and only if still too near is room made
+ *  after that letter (room alone read as a word gap after the wāw). Lām-alif keeps the font's. */
+export const DOT_BELOW = { clear: 25, drop: 300 } as const;
+/** The imālah sign of a letter that also carries a small alif (تَرٰٜٓءَا 26:61:2): the font sets that small alif as a
+ *  spacing glyph after the letter and hangs the sign on it, on the letter's tail (until 2026-12-17, kept as the broken
+ *  input of web/test/stop_signs.test.ts). `pieces` sets it where the font sets it on the same letter without the small
+ *  alif (تَرٜـ), measured from the letter's glyph, as رٜءٜا has it and the prints (Ḥamzah print p. 370). */
+export const DAGGER_IMALA = { on: true };
+/** An imālah or taqlīl sign (U+065C; KFGQPC's U+06EA) of a letter other than an alif or a kashida, from the right of
+ *  the word: lowered until its ink is `clear` units from all other ink of the word (by the outlines), by `drop` at most
+ *  (the font sets a hamzah's sign on the rāʾ's tail before it, رٜءٜا, and its sign under a joined rāʾ, تَرٜءَا, touches
+ *  the tail); where that is not enough, or another sign is within `apart` (`joined` where the letters between are joined), room is made on the line between its letter
+ *  and the other's, 10 units at a time, so each sign stays under its own letter (Ḥamzah print p. 137: two low dots side
+ *  by side). `signFaults` checks every such sign, and the standing dot's, against all ink and every other sign. */
+export const IMALA_CLEAR = { on: true, clear: 10, drop: 220, apart: 150, joined: 40 };
+/** The letters that do not join the next one: room can be made on the line after them without cutting a stroke. */
+export const NO_JOIN = /[اأإآٱدذرزوؤء]/u;
+const isImala = (c: string) => { const v = c.codePointAt(0); return v === IMALA || v === 0x06ea; };
+
+/** The three signs a dot stood for, drawn apart (ruled 2026-12-17, decisions.md; outlines in shape.ts `SIGN_GLYPH`):
+ *  - the eased hamzah (tas-hīl), for every rāwī, at a stop and in waṣl: a hollow diamond wherever the round dot was,
+ *    U+06EC over an alif, a wāw or a small alif, on a kashida (the standing dot), under a yāʾ seat (drawn as U+065C,
+ *    `easedYa`), and U+065C under a bare alif that carries no U+06EC (a kasr hamzah's tas-hīl, `DOT_BELOW`);
+ *  - imālah kubrā: the font's full dot (U+065C; KFGQPC's U+06EA);
+ *  - taqlīl (imālah ṣughrā): an empty dot, where the item's `taqlil` covers the sign.
+ *  U+06EC on any other letter is another rule's sign (the ishmām of تَأۡمَ۬نَّا 12:11:6) and stays the font's dot. Where a
+ *  bare alif carries both U+06EC and U+065C (رٜاٜ۬ىٰ 53:11:5 at Ḥamzah's stop) the U+065C is the imālah. The forms are
+ *  set on the shaped glyphs before any placement, so every rule measures the outline drawn. `on: false` draws the
+ *  font's dots (the broken input of web/test/sign_forms.test.ts). */
+export const SIGN_FORMS = { on: true };
+/** Code-point index → the `SIGN_GLYPH` it is drawn as (`SIGN_FORMS`). */
+export function signForms(cps: readonly string[], letter: readonly number[], taqlil: readonly (readonly [number, number])[] = []): Map<number, number> {
+  const out = new Map<number, number>();
+  if (!SIGN_FORMS.on) return out;
+  cps.forEach((c, j) => {
+    const cp = c.codePointAt(0)!, b = letter.indexOf(letter[j]), bc = cps[b].codePointAt(0)!;
+    if (j === b) return;
+    const has = (v: number) => cps.some((m, k) => letter[k] === letter[j] && m.codePointAt(0) === v);
+    if (cp === DOT_SIGN) {
+      if (bc === 0x064a || bc === ALIF_MAQSURA) out.set(j, SIGN_GLYPH.diamondLow);
+      else if (bc === ALIF || bc === WAW || bc === TATWEEL || has(DAGGER)) out.set(j, SIGN_GLYPH.diamond);
+    } else if (cp === IMALA && bc === ALIF && !has(DOT_SIGN)) out.set(j, SIGN_GLYPH.diamondLow);
+    else if (isImala(c) && taqlil.some(([s, e]) => j >= s && j < e)) out.set(j, SIGN_GLYPH.ring);
+  });
+  return out;
+}
+/** An imālah rule's value read as taqlīl (data/statements: `taqlil`; the verb رأى's `taqlil_both`), and as imālah. */
+const TAQLIL = /^taqlil(_|$)/u, IMALA_VALUE = /^(imala|taqlil)(_|$)/u;
+/** Each imālah sign of the word (U+065C, U+06EA; not the eased hamzah's U+065C under a bare alif, `signForms`) → its
+ *  value: that of the narrowest mark over it whose rule's value is an imālah's (`IMALA_VALUE`; another rule's mark over
+ *  the same letter says nothing); with no such mark, the value of the word's own rules (`own`, the view's rules of its
+ *  slot) where they give one imālah value: a rule marks only the letters its value reads unlike Ḥafṣ's (render/page.py),
+ *  so Ḥafṣ's imālah of 11:41:6, and a rāwī who reads it as he does, has no mark. Undefined where neither gives a
+ *  value (drawn as the full dot; web/test/sign_values.test.ts holds every pack sign to having one). */
+export function signValues(it: Item, rules: ReadonlyMap<number, Pick<ViewRule, "wajh">>,
+  own: readonly Pick<ViewRule, "wajh">[] = []): Map<number, string | undefined> {
+  const out = new Map<number, string | undefined>();
+  if (it.t !== "word" || it.text == null) return out;
+  const cps = Array.from(it.text), letter = letterIndex(cps);
+  const ownValues = [...new Set(own.map((r) => r.wajh).filter((w) => IMALA_VALUE.test(w)))];
+  const whole = ownValues.length === 1 ? ownValues[0] : undefined;
+  cps.forEach((c, j) => {
+    if (!isImala(c)) return;
+    const b = letter.indexOf(letter[j]);
+    if (cps[b].codePointAt(0) === ALIF && c.codePointAt(0) === IMALA && !cps.some((m, k) => letter[k] === letter[j] && m.codePointAt(0) === DOT_SIGN)) return;
+    let best: { n: number; wajh: string } | undefined;
+    for (const m of it.marks ?? []) {
+      const wajh = rules.get(m.rule)?.wajh;
+      if (!wajh || !IMALA_VALUE.test(wajh)) continue;
+      for (const [s, e] of m.cp) if (j >= s && j < e && (!best || e - s < best.n)) best = { n: e - s, wajh };
+    }
+    out.set(j, best?.wajh ?? whole);
+  });
+  return out;
+}
+/** The word's imālah signs read as taqlīl (`signValues`). From the value alone, so an option switched in the app, a stop
+ *  form and a word with both kinds follow it. */
+export function taqlilOf(it: Item, rules: ReadonlyMap<number, Pick<ViewRule, "wajh">>,
+  own: readonly Pick<ViewRule, "wajh">[] = []): [number, number][] | undefined {
+  if (it.t !== "word" || it.text == null) return undefined;
+  const out: [number, number][] = [];
+  for (const [j, wajh] of signValues(it, rules, own)) if (wajh && TAQLIL.test(wajh)) out.push([j, j + 1]);
+  return out.length ? out : undefined;
+}
+/** The view with each word's `taqlil` set (`taqlilOf`); the view itself is not changed. */
+export function withSignForms<V extends Pick<PageView, "lines" | "rules">>(view: V): V {
+  const rules = new Map(view.rules.map((r) => [r.id, r]));
+  const bySlot = new Map<string, ViewRule[]>();
+  for (const r of view.rules) bySlot.set(r.slot, [...(bySlot.get(r.slot) ?? []), r]);
+  return {
+    ...view, lines: view.lines.map((l) => l.type !== "text" ? l : {
+      ...l, items: l.items.map((it) => {
+        const t = it.t === "word" ? taqlilOf(it, rules, bySlot.get(it.slot)) : undefined;
+        return t ? { ...it, taqlil: t } : it;
+      }),
+    }),
+  };
+}
+const HIGH_WAW = 0x08f3, HIGH_YA = 0x06e7, ALIF_MAQSURA = 0x0649;
+export function seatSmalls(cps: readonly string[], letter: readonly number[]): { base: number; small: number }[] {
+  const out: { base: number; small: number }[] = [];
+  cps.forEach((c, small) => {
+    const cp = c.codePointAt(0);
+    if (cp !== HIGH_WAW && cp !== HIGH_YA) return;
+    const base = letter.indexOf(letter[small]), b = cps[base].codePointAt(0);
+    if (b !== ALIF_MAQSURA && b !== WAW && b !== ALIF) return;
+    if (cps.some((m, j) => letter[j] === letter[small] && m.codePointAt(0) === DAGGER)) return;
+    out.push({ base, small });
+  });
+  return out;
+}
+
+/** The small letter's glyph: by its code point, or, where HarfBuzz merged its cluster into the vowel's before it
+ *  (بِاَۧسۡمَآ), by its glyph on its letter. */
+function smallOf<Q extends { ch: number; g: number; letter: number }>(shaper: Pick<Shaper, "glyphOf">, ps: readonly Q[],
+  cps: readonly string[], s: { base: number; small: number }): Q | undefined {
+  const g = shaper.glyphOf(cps[s.small].codePointAt(0)!);
+  const lt = ps.find((q) => q.ch === s.base)?.letter;
+  return ps.find((q) => q.ch === s.small && q.g === g) ?? ps.find((q) => q.letter === lt && q.g === g) ??
+    ps.find((q) => q.ch === s.small);
 }
 
 // Arabic joining types (Unicode ArabicShaping.txt), for the letters the spine and the engine write. Dual-joining
@@ -531,7 +699,7 @@ export function outlinePolys(cmds: readonly { type: string; values: number[] }[]
   return out;
 }
 /** The outline's total ink height on the vertical line at x (even-odd) and its highest point there. */
-function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number] {
+export function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number] {
   const ys: number[] = [];
   for (const p of polys) {
     for (let i = 0; i < p.length; i++) {
@@ -543,6 +711,168 @@ function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number
   let h = 0;
   for (let i = 0; i + 1 < ys.length; i += 2) h += ys[i + 1] - ys[i];
   return [h, ys.length ? ys[ys.length - 1] : -Infinity];
+}
+
+const stemCache = new WeakMap<object, Map<number, [number, number, number]>>();
+/** A stem's head (an alif's): the x span of its ink across the height 85% of its top (under the slanted cut of its
+ *  tip), and the top. */
+export function stemHead(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: number): [number, number, number] {
+  let m = stemCache.get(src);
+  if (!m) stemCache.set(src, (m = new Map()));
+  const hit = m.get(g);
+  if (hit) return hit;
+  const polys = outlinePolys(src.glyphCommands(g)), [x0, , x1, y1] = src.inkBounds(g);
+  let a = Infinity, b = -Infinity;
+  const yc = 0.85 * y1;
+  for (let x = x0; x <= x1; x += 2) {
+    const ys: number[] = [];
+    for (const p of polys) for (let i = 0; i < p.length; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
+      if ((ax <= x && x < bx) || (bx <= x && x < ax)) ys.push(ay + (by - ay) * (x - ax) / (bx - ax));
+    }
+    ys.sort((u, v) => u - v);
+    for (let i = 0; i + 1 < ys.length; i += 2) if (ys[i] <= yc && ys[i + 1] >= yc) { a = Math.min(a, x); b = Math.max(b, x); }
+  }
+  const out: [number, number, number] = a <= b ? [a, b, y1] : [x0, x1, y1];
+  m.set(g, out);
+  return out;
+}
+const headCache = new WeakMap<object, Map<number, [number, number]>>();
+/** The x span of a wāw glyph's head: where its outline reaches above 55% of its ink's top (its own units). */
+export function wawHead(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: number): [number, number] {
+  let m = headCache.get(src);
+  if (!m) headCache.set(src, (m = new Map()));
+  const hit = m.get(g);
+  if (hit) return hit;
+  const polys = outlinePolys(src.glyphCommands(g)), [x0, , x1, y1] = src.inkBounds(g);
+  let a = Infinity, b = -Infinity;
+  for (let x = x0; x <= x1; x += 4) if (verticalCut(polys, x)[1] >= 0.55 * y1) { a = Math.min(a, x); b = Math.max(b, x); }
+  const out: [number, number] = a <= b ? [a, b] : [x0, x1];
+  m.set(g, out);
+  return out;
+}
+
+/** Whether glyph piece `q`'s ink reaches into the rectangle [X0, X1] × [Y0, Y1] (word units, y up), by its outline. */
+export function inkMeets(src: Pick<Shaper, "glyphCommands" | "inkBounds">, q: { g: number; x: number; y: number; scale?: number },
+  X0: number, X1: number, Y0: number, Y1: number): boolean {
+  const sc = q.scale ?? 1, [gx0, gy0, gx1, gy1] = src.inkBounds(q.g);
+  const x0 = Math.max((X0 - q.x) / sc, gx0), x1 = Math.min((X1 - q.x) / sc, gx1), y0 = (Y0 - q.y) / sc, y1 = (Y1 - q.y) / sc;
+  if (x0 > x1 || gy1 <= y0 || gy0 >= y1) return false;
+  let m = profileCache.get(src);
+  if (!m) profileCache.set(src, (m = new Map()));
+  let polys = m.get(q.g);
+  if (!polys) m.set(q.g, (polys = outlinePolys(src.glyphCommands(q.g))));
+  for (let x = x0; ; x = Math.min(x + 5, x1)) {
+    const ys: number[] = [];
+    for (const p of polys) for (let i = 0; i < p.length; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
+      if ((ax <= x && x < bx) || (bx <= x && x < ax)) ys.push(ay + (by - ay) * (x - ax) / (bx - ax));
+    }
+    ys.sort((u, v) => u - v);
+    for (let i = 0; i + 1 < ys.length; i += 2) if (ys[i] < y1 && ys[i + 1] > y0) return true;
+    if (x >= x1) return false;
+  }
+}
+
+/** A sign that stands for a hamzah on a kept seat (the tas-hīl dot over a wāw or an alif, the small wāw or yāʾ over a
+ *  seat: decisions.md, "Stop forms keep the rasm") is set where the hamzah itself stands: the font shapes the same word
+ *  with its full hamzah there (ؤ أ ئ for و ا ى/ي, that letter's sign, vowel and sukūn left out), and the sign's ink is
+ *  centred on that hamzah's (`fullHamzah`), on the seat's head and low, as the prints set the hamzah (أحباؤه, p. 111);
+ *  the seat's own vowel, which stands over the hamzah, is raised over the sign.
+ *  Where it then comes within `clear` of other ink it is first drawn at `shrink` size, then moved by up to `nudge` units
+ *  (never lifted over a maddah or a ḍammah), and last given room on the line: after its seat where the glyph it meets is
+ *  a later letter's (the seats here join nothing on their left), after the letter before where that one joins nothing on
+ *  its left. It keeps `seat` units from its seat's own ink. `signFaults` holds it within `near` units of the hamzah's
+ *  centre (the farthest nudge, diagonally). */
+export const HAMZAH_PLACE = { clear: 25, seat: 10, shrink: 0.85, nudge: 30, near: 45 } as const;
+const SEAT_HAMZAH: Record<number, number> = { 0x0648: 0x0624, 0x0627: 0x0623, 0x0649: 0x0626, 0x064a: 0x0626 };
+const LEFT_OUT = /^[\u064b-\u0652\u06e1\u06ec\u08f3\u06e7\u065c]$/u;
+const hamzahCache = new WeakMap<object, Map<string, { g: number; cx: number; cy: number } | null>>();
+/** The font's hamzah on letter `lt`'s seat in the word written with its full hamzah there: the seat glyph the font draws
+ *  then, and the hamzah's ink centre from that glyph's origin; null where the letter is no seat (`HAMZAH_PLACE`). */
+export function fullHamzah(shaper: Pick<Shaper, "shapeWord" | "glyphOf" | "inkBounds">, cps: readonly string[],
+  letter: readonly number[], lt: number): { g: number; cx: number; cy: number } | null {
+  const src: string[] = [];
+  let at = -1;
+  const b = letter.indexOf(lt), h = SEAT_HAMZAH[cps[b]?.codePointAt(0) ?? 0];
+  if (!h) return null;
+  cps.forEach((c, j) => {
+    if (j === b) { at = src.length; src.push(String.fromCodePoint(h)); }
+    else if (!(letter[j] === lt && LEFT_OUT.test(c))) src.push(c);
+  });
+  const key = src.join("") + "|" + at;
+  let m = hamzahCache.get(shaper);
+  if (!m) hamzahCache.set(shaper, (m = new Map()));
+  if (m.has(key)) return m.get(key)!;
+  const hz = shaper.glyphOf(0x0654);
+  let x = 0, seat: { g: number; x: number; y: number } | undefined, mark: { g: number; x: number; y: number } | undefined;
+  for (const g of shaper.shapeWord(src.join("")).glyphs) {
+    if (g.cl === at) {
+      if (g.g === hz) mark = { g: g.g, x: x + g.dx, y: g.dy };
+      else if (!seat) seat = { g: g.g, x: x + g.dx, y: g.dy };
+    }
+    x += g.ax;
+  }
+  let out: { g: number; cx: number; cy: number } | null = null;
+  if (seat && mark) {
+    const [a0, b0, a1, b1] = shaper.inkBounds(mark.g);
+    out = { g: seat.g, cx: mark.x + (a0 + a1) / 2 - seat.x, cy: mark.y + (b0 + b1) / 2 - seat.y };
+  }
+  m.set(key, out);
+  return out;
+}
+
+/** Sets sign `o` of seat `b` (letter `lt`) on the hamzah's place (HAMZAH_PLACE); the room it makes is added to the
+ *  word's advance through the returned width. */
+function placeOnHamzah(shaper: Shaper, ps: P[], cps: readonly string[], letter: readonly number[], o: P, b: P, lt: number): number {
+  const hz = fullHamzah(shaper, cps, letter, lt);
+  if (!hz) return 0;
+  const ink = (q: P) => shaper.inkBounds(q.g);
+  // the seat as drawn may be another glyph of the letter (another joining form): aligned on its ink's right edge
+  const cx = hz.g === b.g ? b.x + hz.cx : b.x + ink(b)[2] - (shaper.inkBounds(hz.g)[2] - hz.cx), cy = b.y + hz.cy;
+  const C = HAMZAH_PLACE.clear;
+  const set = (sc: number, dx: number, dy: number) => {
+    const [ox0, oy0, ox1, oy1] = ink(o);
+    o.scale = sc;
+    o.x = cx + dx - (ox0 + ox1) / 2 * sc;
+    o.y = cy + dy - (oy0 + oy1) / 2 * sc;
+  };
+  const seatMeets = () => {   // (its own seat: not touched either)
+    const [ox0, oy0, ox1, oy1] = ink(o), sc = o.scale ?? 1, S = HAMZAH_PLACE.seat;
+    return inkMeets(shaper, b, o.x + ox0 * sc - S, o.x + ox1 * sc + S, o.y + oy0 * sc - S, o.y + oy1 * sc + S);
+  };
+  const others = () => {
+    const [ox0, oy0, ox1, oy1] = ink(o), sc = o.scale ?? 1;
+    return ps.find((q) => q !== o && q !== b && inkMeets(shaper, q, o.x + ox0 * sc - C, o.x + ox1 * sc + C, o.y + oy0 * sc - C, o.y + oy1 * sc + C));
+  };
+  const meets = () => (seatMeets() ? b : others());
+  set(1, 0, 0);
+  // the seat's own vowel stands over its hamzah (لِأُمِّهِ): raised clear of the sign in its place
+  for (const q of ps) {
+    if (q === o || q === b || q.letter !== lt || q.ax !== 0) continue;
+    const [ox0, oy0, ox1, oy1] = ink(o), [, qy0] = ink(q);
+    if (inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C)) q.y = o.y + oy1 + C + 1 - qy0;
+  }
+  if (!meets()) return 0;
+  set(HAMZAH_PLACE.shrink, 0, 0);
+  if (!meets()) return 0;
+  const N = HAMZAH_PLACE.nudge, tries: [number, number][] = [];
+  for (let dx = -N; dx <= N; dx += 5) for (let dy = -N; dy <= N; dy += 5) tries.push([dx, dy]);
+  tries.sort((u, v) => Math.hypot(...u) - Math.hypot(...v));
+  for (const [dx, dy] of tries) { set(HAMZAH_PLACE.shrink, dx, dy); if (!meets()) return 0; }
+  // room on the line, from the nearest place clear of its seat
+  set(HAMZAH_PLACE.shrink, 0, 0);
+  for (const [dx, dy] of tries) { set(HAMZAH_PLACE.shrink, dx, dy); if (!seatMeets()) break; }
+  let room = 0;
+  for (let t = 0; t < 60; t++) {
+    const hit = others();
+    if (!hit) break;
+    if (hit.letter > lt) { for (const q of ps) if (q.letter <= lt) q.x += 10; }
+    else if (hit.letter < lt && !DUAL_JOINING.test(cps[letter.indexOf(hit.letter)])) { for (const q of ps) if (q.letter <= hit.letter) q.x += 10; }
+    else break;
+    room += 10;
+  }
+  return room;
 }
 
 /** Letter index per code point: a base and the marks (category Mn) after it (mushaf_core.text.clusters). */
@@ -646,24 +976,116 @@ export function seatFault(shaper: Pick<Shaper, "inkBounds">, text: string, ps: r
   return null;
 }
 
-/** A word's tas-hīl dots on a wāw as drawn (WAW_DOT), checked: each over its wāw's ink, centred, and over no other
- *  glyph's box. Returns what fails, else null. */
-export function wawFault(shaper: Pick<Shaper, "inkBounds">, text: string, ps: readonly Piece[]): string | null {
-  const cps = Array.from(text);
+/** A word's tas-hīl dots on a wāw as drawn (on the hamzah's place, HAMZAH_PLACE), checked by `signFaults`: above the
+ *  wāw, within `near` of where the font sets ؤ's hamzah, no other ink within 20 units. Returns the first fault, else null. */
+export function wawFault(shaper: Pick<Shaper, "inkBounds" | "glyphCommands" | "glyphOf" | "shapeWord">, text: string, ps: readonly Piece[]): string | null {
+  const cps = Array.from(text), only = new Set(wawDots(cps, letterIndex(cps)).map((s) => s.dot));
+  return signFaults(shaper, text, ps, 20, only)[0]?.fault ?? null;
+}
+
+/** A word's small letters over kept seats as drawn (HAMZAH_PLACE), checked the same way. */
+export function seatSmallFault(shaper: Pick<Shaper, "inkBounds" | "glyphCommands" | "glyphOf" | "shapeWord">, text: string, ps: readonly Piece[]): string | null {
+  const cps = Array.from(text), only = new Set(seatSmalls(cps, letterIndex(cps)).map((s) => s.small));
+  return signFaults(shaper, text, ps, 20, only)[0]?.fault ?? null;
+}
+
+/** The signs a stop form sets on a kept seat or a letter of its own, each with the side of its letter it belongs on
+ *  (`signFaults`): the tas-hīl dot over an alif (`ALIF_DOT`), a wāw (`WAW_DOT`), a small alif (`SEAT`) or on a kashida
+ *  (the standing dot), under a yāʾ (drawn as U+065C, `easedYa`) or an alif (U+065C, `DOT_BELOW`); the small wāw and yāʾ
+ *  over their seat (`SMALL_ON_SEAT`); the small alif and the round zero over a kept wāw or yāʾ (or ى). */
+export interface SignAt { kind: string; sign: number; base: number; side: "above" | "below" }
+export function signsAt(cps: readonly string[], letter: readonly number[]): SignAt[] {
+  const out: SignAt[] = [];
+  const name: Record<string, string> = { "\u0627": "alif", "\u0648": "wāw", "\u064a": "yāʾ", "\u0649": "yāʾ", "\u0640": "kashida" };
+  cps.forEach((c, j) => {
+    const cp = c.codePointAt(0)!, base = letter.indexOf(letter[j]), b = cps[base], bn = name[b] ?? "other";
+    if (j === base) return;
+    const hasDagger = cps.some((m, k) => letter[k] === letter[j] && m.codePointAt(0) === DAGGER);
+    if (cp === DOT_SIGN) {
+      if (bn === "yāʾ") out.push({ kind: "tas-hīl dot / yāʾ", sign: j, base, side: "below" });
+      else if (bn === "alif") out.push({ kind: `tas-hīl dot / alif${hasDagger ? " + small alif" : ""}`, sign: j, base, side: "above" });
+      else if (bn === "wāw" || bn === "kashida") out.push({ kind: `tas-hīl dot / ${bn}`, sign: j, base, side: "above" });
+      else if (hasDagger) out.push({ kind: "tas-hīl dot / small alif", sign: j, base, side: "above" });
+    } else if (cp === IMALA && bn === "alif") out.push({ kind: "dot below / alif", sign: j, base, side: "below" });
+    else if (isImala(c)) out.push({ kind: `imālah sign / ${bn === "kashida" ? "kashida" : `letter${hasDagger ? " + small alif" : ""}`}`, sign: j, base, side: "below" });
+    else if ((cp === HIGH_WAW || cp === HIGH_YA) && (bn === "alif" || bn === "wāw" || bn === "yāʾ") && !hasDagger)
+      out.push({ kind: `small ${cp === HIGH_WAW ? "wāw" : "yāʾ"} / ${bn}`, sign: j, base, side: "above" });
+    else if (cp === DAGGER && (bn === "wāw" || bn === "yāʾ" || bn === "kashida")) out.push({ kind: `small alif / ${bn}`, sign: j, base, side: "above" });
+    else if (cp === 0x0652 && (bn === "wāw" || bn === "yāʾ")) out.push({ kind: `round zero / ${bn}`, sign: j, base, side: "above" });
+  });
+  return out;
+}
+/** Each sign of `signsAt` as drawn: on its side of its letter's glyph (above: its ink's bottom over the letter's top;
+ *  below: its top under the letter's foot, the baseline for a yāʾ's tooth) and no other glyph's ink within `clear` (by
+ *  the outlines). Returns the faults, each with its kind. */
+export function signFaults(shaper: Pick<Shaper, "inkBounds" | "glyphCommands" | "glyphOf" | "shapeWord">, text: string, ps: readonly Piece[],
+  clear = 20, only?: ReadonlySet<number>): { kind: string; fault: string }[] {
+  const cps = Array.from(text), letter = letterIndex(cps), out: { kind: string; fault: string }[] = [];
   const box = (q: Piece) => { const [a, b, c, d] = shaper.inkBounds(q.g); return [q.x + a * q.scale, q.y + b * q.scale, q.x + c * q.scale, q.y + d * q.scale]; };
-  for (const s of wawDots(cps, letterIndex(cps))) {
-    const dot = ps.find((q) => q.ch === s.dot), waw = ps.find((q) => q.ch === s.base);
-    if (!dot || !waw) return `${text}: no dot or no wāw`;
-    const [x0, y0, x1, y1] = box(dot), [w0, , w1, top] = box(waw);
-    if (y0 < top) return `${text}: the dot is not above its wāw`;
-    if (Math.abs((x0 + x1) / 2 - (w0 + w1) / 2) > 1) return `${text}: the dot is off its wāw`;
-    for (const o of ps) {
-      if (o === dot) continue;
-      const [a0, b0, a1, b1] = box(o);
-      if (a1 > x0 && a0 < x1 && b1 > y0 && b0 < y1) return `${text}: the dot overlaps glyph ${o.g}`;
+  for (const s of signsAt(cps, letter)) {
+    if (only && !only.has(s.sign)) continue;
+    const g = s.kind.startsWith("tas-hīl dot / yāʾ") ? shaper.glyphOf(IMALA) : shaper.glyphOf(cps[s.sign].codePointAt(0)!);
+    // (its own glyph: a ZWNJ around a standing dot maps to the dot's code point too, and draws nothing)
+    const inked = (q: Piece) => { const [a0, b0, a1, b1] = shaper.inkBounds(q.g); return a1 > a0 && b1 > b0; };
+    // (a sign drawn as an outline of our own, SIGN_FORMS, is found by the font's glyph it stands in for)
+    const fg = (q: Piece) => fontGlyph(shaper, q.g);
+    const o = s.kind.startsWith("imālah sign") ? ps.find((q) => q.letter === letter[s.sign] && fg(q) === shaper.glyphOf(IMALA)) :
+      ps.find((q) => q.ch === s.sign && fg(q) === g) ?? ps.find((q) => q.ch === s.sign && inked(q)) ??
+      ps.find((q) => q.letter === letter[s.sign] && fg(q) === g);
+    const b = ps.find((q) => q.ch === s.base && q !== o);
+    if (!o && b && s.kind.endsWith("/ kashida")) continue;   // ـٰ: the font draws the small alif alone, on the line, as its base
+    if (!o && cps.some((m, k) => letter[k] === letter[s.sign] && m === "\u0653")) continue;   // ٰٓ: one glyph, the font's
+    if (o && s.kind.startsWith("imālah sign")) {   // (its letter's glyph may be a kashida's slot: not needed)
+      const [x0, y0, x1, y1] = box(o);
+      // IMALA_CLEAR: clear of all other ink, apart from every other sign
+      const C = IMALA_CLEAR.clear - 1, A = IMALA_CLEAR.apart - 1, ig = shaper.glyphOf(IMALA);
+      const hit = ps.find((q) => q !== o && fg(q) !== ig && inkMeets(shaper, q, x0 - C, x1 + C, y0 - C, y1 + C));
+      if (hit) out.push({ kind: s.kind, fault: `${text}: within ${C + 1} of ${hit.letter === letter[s.sign] ? "its letter's" : "another letter's"} ink` });
+      for (const v of ps) {
+        if (v === o || fg(v) !== ig) continue;
+        const D = NO_JOIN.test(cps[letter.indexOf(Math.min(v.letter, letter[s.sign]))]) ? A : IMALA_CLEAR.joined - 1;
+        if (inkMeets(shaper, v, x0 - D, x1 + D, y0 - D, y1 + D)) { out.push({ kind: s.kind, fault: `${text}: within ${D} of another imālah sign` }); break; }
+      }
+      continue;
+    }
+    if (!o || !b) { out.push({ kind: s.kind, fault: `${text}: no sign or no letter` }); continue; }
+    const [x0, y0, x1, y1] = box(o);
+    // the letter's ink in the sign's columns: none may reach above the sign's foot (above), below its top (below)
+    if (s.kind === "tas-hīl dot / kashida")   // the standing dot's vowel: a kasrah wholly below it, any other wholly above
+      for (const v of ps) {
+        const vc = cps[v.ch]?.codePointAt(0) ?? 0;
+        if (v === o || v.letter !== letter[s.sign] || vc < 0x064b || vc > 0x0650) continue;
+        const [, vy0, , vy1] = box(v);
+        if (LOW_VOWELS.has(vc) ? vy1 >= y0 : vy0 <= y1) out.push({ kind: s.kind, fault: `${text}: its vowel on the wrong side of the dot` });
+      }
+    if (s.kind === "tas-hīl dot / kashida")   // its imālah sign: under it, `clear` units below its ink at least
+      for (const v of ps) {
+        if (v === o || v.letter !== letter[s.sign] || cps[v.ch]?.codePointAt(0) !== 0x065c) continue;
+        const [, , , vy1] = box(v);
+        if (vy1 > y0 - clear) out.push({ kind: s.kind, fault: `${text}: its imālah sign not clear under the dot` });
+      }
+    // a sign for a hamzah on its kept seat (HAMZAH_PLACE): within `near` of where the font sets the full hamzah
+    if (/^(tas-hīl dot \/ (alif|wāw)|small (wāw|yāʾ) \/ .*)$/u.test(s.kind)) {
+      const hz = fullHamzah(shaper, cps, letter, letter[s.base]);
+      if (hz) {
+        const [, , bx1] = shaper.inkBounds(b.g);
+        const hx = hz.g === b.g ? b.x + hz.cx : b.x + bx1 - (shaper.inkBounds(hz.g)[2] - hz.cx), hy = b.y + hz.cy;
+        const d = Math.hypot((x0 + x1) / 2 - hx, (y0 + y1) / 2 - hy);
+        if (d > HAMZAH_PLACE.near) out.push({ kind: s.kind, fault: `${text}: ${Math.round(d)} units from the hamzah's place` });
+      }
+    }
+    if (s.side === "above" && inkMeets(shaper, b, x0, x1, y0 + 1, 1e6)) out.push({ kind: s.kind, fault: `${text}: not above its letter` });
+    if (s.side === "below" && (inkMeets(shaper, b, x0, x1, -1e6, y1 - 1) || (s.kind.includes("yāʾ") && y1 > b.y + 1)))
+      out.push({ kind: s.kind, fault: `${text}: not below its letter` });
+    // (a small alif or round zero the font sets among its own letter's marks, a yāʾ's shaddah and fatḥah: the font's
+    // stacking, not measured)
+    const own = s.kind.startsWith("small alif / yāʾ") || s.kind.startsWith("round zero");
+    for (const q of ps) {
+      if (q === o || q === b || (own && q.letter === letter[s.sign])) continue;
+      if (inkMeets(shaper, q, x0 - clear, x1 + clear, y0 - clear, y1 + clear)) { out.push({ kind: s.kind, fault: `${text}: within ${clear} of glyph ${q.g}` }); break; }
     }
   }
-  return null;
+  return out;
 }
 
 /** Abū Jaʿfar's sakt signs (SAKT): every small sīn of the word over its own letter, and room between letters where a
@@ -723,15 +1145,19 @@ function placeSakt(shaper: Shaper, sinG: number, cps: readonly string[], letter:
 }
 
 /** The word's glyphs as drawn and its advance, font units. `dot`: the word's tas-hīl dot letters as [start, end)
- *  code-point ranges (the page view's `dot`). */
+ *  code-point ranges (the page view's `dot`); `taqlil`: its imālah signs read as taqlīl (the item's, `SIGN_FORMS`). */
 export function pieces(shaper: Shaper, text: string, features?: readonly FeatureRange[], p = DOT,
-  dot: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
+  dot: readonly (readonly [number, number])[] = [], taqlil: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
   const cps = Array.from(text);
   const letter = letterIndex(cps);
   const tatweel = shaper.glyphOf(TATWEEL);
   const dotG = shaper.glyphOf(DOT_SIGN)!;
   const sinG = shaper.glyphOf(SMALL_SIN);
-  const [dx0, dy0, dx1, dy1] = shaper.inkBounds(dotG);
+  // the signs drawn as outlines of our own (SIGN_FORMS): swapped for the font's dots as shaped, before any placement
+  const forms = signForms(cps, letter, taqlil);
+  const isDot = (g: number) => fontGlyph(shaper, g) === dotG;
+  // the standing dot: the diamond's ink where it is drawn so (an eased hamzah on a kashida, always)
+  const [dx0, dy0, dx1, dy1] = shaper.inkBounds(SIGN_FORMS.on ? SIGN_GLYPH.diamond : dotG);
   const dotW = (dx1 - dx0) * p.dotScale, dotH = (dy1 - dy0) * p.dotScale;
   const dotBottom = p.dotMid - dotH / 2, dotTop = p.dotMid + dotH / 2;
   // the small alif and the tas-hīl dot on one letter (SEAT): on an alif, reordered for the font; else set by hand
@@ -739,6 +1165,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
   // each such letter goes to the font in one order, whichever was typed (a sort by HarfBuzz would merge the two marks'
   // clusters): on an alif, the dot before a CGJ and the small alif after it; else the dot last (the sorted order)
   const onWaw = wawDots(cps, letter);
+  const onSeat = seatSmalls(cps, letter);
   const reorder = new Map<number, number[]>(), onDagger: { dagger: number; dot: number }[] = [];
   for (const [lt, s] of seats) {
     const alif = cps[s.base].codePointAt(0) === ALIF, marks: number[] = [];
@@ -794,7 +1221,8 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
         continue;
       }
       if (joiner.has(g.cl) && g.ax === 0) continue;  // the CGJ's glyph (SEAT): nothing to draw
-      ps.push({ g: g.g, x: x + g.dx, y: g.dy, letter: lt, ax: g.ax, ch, free: g.g === sinG && g.dx === 0 && g.dy === 0,
+      const f = forms.get(ch);
+      ps.push({ g: f !== undefined && fontGlyph(shaper, f) === g.g ? f : g.g, x: x + g.dx, y: g.dy, letter: lt, ax: g.ax, ch, free: g.g === sinG && g.dx === 0 && g.dy === 0,
         kash: added.has(g.cl) });
       x += g.ax;
     }
@@ -804,20 +1232,165 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
       if (!d || !o) continue;
       const [ax0, ay0, ax1, ay1] = shaper.inkBounds(d.g);
       if (d.ax > 0) d.y = -ay0;
-      const [ox0, oy0, ox1] = shaper.inkBounds(o.g);
+      const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g);
       o.x = d.x + (ax0 + ax1) / 2 - (ox0 + ox1) / 2;
       o.y = d.y + ay1 + SEAT.gap - oy0;
+      // clear of every other glyph (`SEAT.clear` from its ink, no box over the sign's): the nearest place over the small
+      // alif, the sign's centre over its ink and its foot no lower, by `move` units at most (the diamond, larger than
+      // the dot was, under the fatḥah of the rāʾ before it: أَرَٰ۬يۡتَكُمُۥ)
+      const C = SEAT.clear, x0 = o.x, y0 = o.y;
+      const free = () => !ps.some((q) => {
+        if (q === o || q === d) return false;
+        const [a, b, c, e] = shaper.inkBounds(q.g).map((v) => v * (q.scale ?? 1));
+        if (a === c) return false;
+        return (q.x + c > o.x + ox0 && q.x + a < o.x + ox1 && q.y + e > o.y + oy0 && q.y + b < o.y + oy1) ||
+          inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C);
+      });
+      if (!free()) {
+        const half = (ax1 - ax0) / 2, tries: [number, number][] = [];
+        for (let dy = 0; dy <= SEAT.move; dy += 5) for (let dx = -half; dx <= half; dx += 5) tries.push([dx, dy]);
+        tries.sort((u, v) => Math.hypot(...u) - Math.hypot(...v));
+        const ok = tries.find(([dx, dy]) => { o.x = x0 + dx; o.y = y0 + dy; return free(); });
+        if (!ok) { o.x = x0; o.y = y0; }
+      }
     }
-    for (const s of onWaw) {   // the dot over its wāw (WAW_DOT)
+    for (let j = 1; j < cps.length; j++) {   // the tas-hīl dot over an alif: on its hamzah's place (HAMZAH_PLACE)
+      if (cps[j].codePointAt(0) !== DOT_SIGN || cps[letter.indexOf(letter[j])].codePointAt(0) !== ALIF) continue;
+      const lt = letter[j], b = ps.find((q) => q.ch === letter.indexOf(lt)), o = ps.find((q) => q.ch === j);
+      if (!b || !o) continue;
+      if (seats.has(lt)) {   // with the small alif (SEAT): over the alif's stem head, as before (ALIF_DOT)
+        const [h0, h1, top] = stemHead(shaper, b.g), [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = ALIF_DOT.clear;
+        const near = (q: P) => q !== o && q !== b && inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C);
+        if (o.y + oy0 >= b.y + top && o.x + ox1 > b.x + h0 && o.x + ox0 < b.x + h1 && !ps.some(near)) continue;
+        o.x = b.x + (h0 + h1) / 2 - (ox0 + ox1) / 2;
+        o.y = Math.max(o.y, b.y + top + ALIF_DOT.gap - oy0);
+        continue;
+      }
+      x += placeOnHamzah(shaper, ps, cps, letter, o, b, lt);
+    }
+    for (let j = 1; j < cps.length; j++) {   // the tas-hīl dot under a yāʾ seat (YA_DOT)
+      const bc = cps[letter.indexOf(letter[j])].codePointAt(0);
+      if (cps[j].codePointAt(0) !== DOT_SIGN || (bc !== 0x064a && bc !== 0x0649)) continue;
+      const b = ps.find((q) => q.ch === letter.indexOf(letter[j])), o = ps.find((q) => q.ch === j);
+      if (!b || !o) continue;
+      const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = YA_DOT.clear;
+      for (let t = 0; t < 4; t++) {
+        const X0 = o.x + ox0 - C, X1 = o.x + ox1 + C, Y0 = o.y + oy0 - C, Y1 = o.y + oy1 + C;
+        const hit = ps.find((q) => q !== o && q !== b && inkMeets(shaper, q, X0, X1, Y0, Y1));
+        if (!hit) break;
+        o.y = hit.y + shaper.inkBounds(hit.g)[1] * (hit.scale ?? 1) - C - oy1 - 1;
+      }
+    }
+    for (const s of onWaw) {   // the dot over its wāw: on its hamzah's place (HAMZAH_PLACE)
       const w = ps.find((q) => q.ch === s.base), o = ps.find((q) => q.ch === s.dot);
-      if (!w || !o) continue;
-      const [wx0, , wx1, wy1] = shaper.inkBounds(w.g), [ox0, oy0, ox1] = shaper.inkBounds(o.g);
-      o.x = w.x + (wx0 + wx1) / 2 - (ox0 + ox1) / 2;
-      o.y = w.y + wy1 + WAW_DOT.gap - oy0;
+      if (w && o) x += placeOnHamzah(shaper, ps, cps, letter, o, w, letter[s.base]);
+    }
+    for (const s of onSeat) {   // the small letter over its kept seat: on its hamzah's place (HAMZAH_PLACE)
+      const b = ps.find((q) => q.ch === s.base), o = smallOf(shaper, ps, cps, s);
+      if (b && o) x += placeOnHamzah(shaper, ps, cps, letter, o, b, letter[s.base]);
+    }
+    for (let j = 1; j < cps.length; j++) {   // the tas-hīl dot below an alif (DOT_BELOW); lām-alif: the font's own
+      if (cps[j].codePointAt(0) !== IMALA || cps[j - 1].codePointAt(0) !== ALIF) continue;
+      const b = ps.find((q) => q.ch === j - 1), o = ps.find((q) => q.ch === j && q !== b);
+      if (!b || !o) continue;
+      const ink = (q: P) => shaper.inkBounds(q.g);
+      const [bx0, , bx1] = ink(b), [ox0, oy0, ox1, oy1] = ink(o), C = DOT_BELOW.clear;
+      o.x = b.x + (bx0 + bx1) / 2 - (ox0 + ox1) / 2;
+      const meets = () => ps.find((q) => q !== o && q !== b &&
+        inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C));
+      let hit = meets();
+      if (hit && hit.letter < b.letter) {   // lower: its top `clear` under the foot of the letter before (by `drop` at most)
+        const drop = Math.min(DOT_BELOW.drop, o.y + oy1 - (hit.y + ink(hit)[1] - C));
+        if (drop > 0) o.y -= drop;
+        hit = meets();
+      }
+      if (hit && hit.letter < b.letter) {   // still within `clear`: room after that letter
+        let need = 0;
+        for (let t = 0; t < 40 && hit; t++) { need += 10; for (const q of ps) if (q.letter <= hit.letter) q.x += 10; hit = meets(); }
+        x += need;
+      }
+    }
+    for (let j = 1; DAGGER_IMALA.on && j < cps.length; j++) {   // a letter's imālah sign beside its small alif (DAGGER_IMALA)
+      if (cps[j].codePointAt(0) !== IMALA) continue;
+      const bi = letter.indexOf(letter[j]), bc = cps[bi].codePointAt(0);
+      if (bc === ALIF || bc === TATWEEL) continue;
+      // (by glyph and letter, not cluster: HarfBuzz reorders the marks and may merge their clusters, رٰٜٓ as the views
+      // have it)
+      const di = cps.findIndex((m, k) => letter[k] === letter[j] && m.codePointAt(0) === DAGGER), ig = shaper.glyphOf(IMALA);
+      const b = ps.find((q) => q.ch === bi && q.ax > 0), mine = ps.filter((q) => q !== b && q.letter === letter[j]);
+      const o = mine.find((q) => fontGlyph(shaper, q.g) === ig), d = mine.find((q) => q.ax > 0);   // (the small alif as its own spacing glyph)
+      if (di < 0 || !d || !b || !o) continue;
+      const rest = cps.filter((_, k) => k !== di), lt = (cl: number) => letter[cl >= di ? cl + 1 : cl];
+      const bare = shaper.shapeWord(rest.join(""));
+      let bx = 0, gb: { x: number; y: number; g: number } | undefined, go: typeof gb;
+      for (const g of bare.glyphs) {
+        if (lt(g.cl) === letter[j] && g.ax > 0 && !gb) gb = { x: bx + g.dx, y: g.dy, g: g.g };
+        if (lt(g.cl) === letter[j] && g.g === ig) go = { x: bx + g.dx, y: g.dy, g: g.g };
+        bx += g.ax;
+      }
+      if (!gb || !go) continue;
+      const cx = (g: number) => { const [a, , c] = shaper.inkBounds(g); return (a + c) / 2; };
+      o.x = b.x + cx(b.g) + (go.x - gb.x - cx(gb.g));
+      o.y = b.y + (go.y - gb.y);
+    }
+    if (IMALA_CLEAR.on) {   // clear of all ink and apart from the other signs (IMALA_CLEAR)
+      const ig = shaper.glyphOf(IMALA), C = IMALA_CLEAR.clear, A = IMALA_CLEAR.apart;
+      // (the standing dot letters' pieces are set in pass 2: left out here)
+      const dotLts = new Set<number>();
+      for (const g of shaped.glyphs) if (g.g === tatweel && !added.has(g.cl)) dotLts.add(letter[at[g.cl]]);
+      const signs = cps.flatMap((c, j) => {
+        const bc = cps[letter.indexOf(letter[j])].codePointAt(0);
+        if (!isImala(c) || bc === ALIF || dotLts.has(letter[j])) return [];   // (a kashida's: سَحِّـٰٜرٍ)
+        const o = ps.find((q) => q.letter === letter[j] && fontGlyph(shaper, q.g) === ig);
+        return o ? [o] : [];
+      });
+      for (const o of signs) {
+        const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g);
+        const near = (q: P, d: number) => inkMeets(shaper, q, o.x + ox0 - d, o.x + ox1 + d, o.y + oy0 - d, o.y + oy1 + d);
+        const inkHit = () => ps.find((q) => q !== o && fontGlyph(shaper, q.g) !== ig && !dotLts.has(q.letter) && near(q, C));
+        // (room cannot be opened inside a joined stroke without cutting it, وَنٜـٜٔا: `joined` is enough there)
+        const free = (l: number) => NO_JOIN.test(cps[letter.indexOf(l)]);
+        const signHit = () => ps.find((q) => q !== o && fontGlyph(shaper, q.g) === ig && !dotLts.has(q.letter) &&
+          near(q, free(Math.min(q.letter, o.letter)) ? A : IMALA_CLEAR.joined));
+        const y0 = o.y;
+        for (let k = 0; k < IMALA_CLEAR.drop && inkHit(); k += 5) o.y -= 5;
+        if (inkHit()?.letter === o.letter) o.y = y0;   // (its own letter in the way all the way down: the font's)
+        for (let t = 0; t < 40; t++) {
+          const hit = inkHit() ?? signHit();
+          if (!hit || hit.letter === o.letter) break;
+          const upTo = Math.min(hit.letter, o.letter);   // room after the letter on the right of the two
+          for (const q of ps) if (q.letter <= upTo) q.x += 10;
+          x += 10;
+        }
+      }
     }
     return { ps, x, slotAt };
   };
   let { ps, x, slotAt } = shapeWith(new Map());
+  // a small alif over a kept wāw seat (جَزَٰٓوٰاْ) that the sign of the letter before comes within `clear` of (its
+  // maddah): a tatweel after that letter, up to three (SEAT_ALIF)
+  const seatAlifs = cps.flatMap((c, j) => {
+    const b = letter.indexOf(letter[j]);
+    return c.codePointAt(0) === DAGGER && cps[b].codePointAt(0) === WAW && letter[b] > 0 &&
+      !cps.some((m, k) => letter[k] === letter[j] && /[\u064b-\u0652]/u.test(m)) ? [j] : [];
+  });
+  if (seatAlifs.length) {
+    const kash = new Map<number, number>();
+    for (let t = 0; t < 3; t++) {
+      let grow = false;
+      for (const j of seatAlifs) {
+        const o = ps.find((q) => q.ch === j), lt = letter[j] - 1;
+        if (!o || !(DUAL_JOINING.test(cps[letter.indexOf(lt)]) || cps[letter.indexOf(lt)].codePointAt(0) === TATWEEL)) continue;
+        const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = SEAT_ALIF.clear;
+        if (ps.some((q) => q.letter === lt && q.ax === 0 && inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C))) {
+          kash.set(lt, (kash.get(lt) ?? 0) + 1);
+          grow = true;
+        }
+      }
+      if (!grow) break;
+      ({ ps, x, slotAt } = shapeWith(kash));
+    }
+  }
   // a small sīn the font left on the baseline: each over its own letter, with room around it (SAKT)
   if (sinG !== undefined && ps.some((q) => q.free)) ({ ps, x } = placeSakt(shaper, sinG, cps, letter, shapeWith));
   // pass 2: open each slot just enough to keep `gap` from both neighbours' ink
@@ -832,19 +1405,41 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
     const need = Math.max(p.minOpen, dotW + 2 * p.gap - (R - L));
     for (let j = k; j < ps.length; j++) ps[j].x += need;
     x += need;
-    dotX.set(lt, (L + R + need - dotW) / 2);
+    let at = (L + R + need - dotW) / 2;
+    // the dot itself: `STAND_DOT.clear` from every other letter's ink, marks too (the diamond reaches further than the
+    // round dot did: the small alif on the kashida after it, بُرَـ۬ـٰو۬اْ), else the slot opened further
+    for (let t = 0; SIGN_FORMS.on && t < 40; t++) {
+      const C = STAND_DOT.clear;
+      if (!ps.some((q) => q.letter !== lt && inkMeets(shaper, q, at - C, at + dotW + C, dotBottom - C, dotTop + C))) break;
+      for (let j = k; j < ps.length; j++) ps[j].x += 10;
+      x += 10; at += 5;
+    }
+    // its imālah sign (at the low dots' height): `clear` from all ink (IMALA_CLEAR), else the slot opened further
+    const sg = ps.find((q) => q.letter === lt && cps[q.ch] !== undefined && isImala(cps[q.ch]) && fontGlyph(shaper, q.g) === shaper.glyphOf(IMALA));
+    if (sg && IMALA_CLEAR.on) {
+      const [vx0, vy0, vx1, vy1] = shaper.inkBounds(sg.g), C = IMALA_CLEAR.clear, gy = lowDotY(shaper);
+      for (let t = 0; t < 40; t++) {
+        const gx = at + dotW / 2 - (vx0 + vx1) / 2;
+        if (!ps.some((q) => q.letter !== lt && inkMeets(shaper, q, gx + vx0 - C, gx + vx1 + C, gy + vy0 - C, gy + vy1 + C))) break;
+        for (let j = k; j < ps.length; j++) ps[j].x += 10;
+        x += 10; at += 5;
+      }
+    }
+    dotX.set(lt, at);
   }
   const out: Piece[] = ps.map((q) => {
     let gx = q.x, gy = q.y, sc = q.scale ?? 1;
     const dx = dotX.get(q.letter);
-    if (dx !== undefined && q.g === dotG) {
+    if (dx !== undefined && isDot(q.g)) {
       sc = p.dotScale;
       gx = dx - dx0 * sc;
       gy = dotBottom - dy0 * sc;
-    } else if (dx !== undefined) {
-      const [vx0, vy0, vx1] = shaper.inkBounds(q.g);
+    } else if (dx !== undefined) {   // its vowel: a kasrah below the dot, any other above it
+      const [vx0, vy0, vx1, vy1] = shaper.inkBounds(q.g);
       gx = dx + dotW / 2 - (vx0 + vx1) / 2;
-      gy = dotTop + p.vowelGap - vy0;
+      const c = cps[q.ch].codePointAt(0)!;
+      gy = c === 0x065c ? lowDotY(shaper)   // the imālah sign: where the font sets it under a kashida, the dot over it
+        : LOW_VOWELS.has(c) ? dotBottom - p.vowelGap - vy1 : dotTop + p.vowelGap - vy0;
     }
     return { g: q.g, x: gx, y: gy, scale: sc, ch: q.ch, letter: q.letter };
   });
@@ -962,7 +1557,8 @@ export function lineRuns(shaper: Shaper, line: ViewLine, pause: PauseMode = "gap
     else if (it.t === "ayah" || it.t === "hizb") text = it.text;
     if (text == null) continue;
     const dot = it.t === "word" && it.text != null ? it.dot : undefined;
-    const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot);
+    const taqlil = it.t === "word" && it.text != null ? it.taqlil : undefined;
+    const { pieces: pcs, advance } = pieces(shaper, text, undefined, DOT, dot, taqlil);
     runs.push({ kind: it.t === "ayah" ? "ayah" : it.t === "hizb" ? "hizb" : "word", item: it, text, pieces: pcs, advance, ...(it !== it0 ? { source: it0 } : {}) });
   }
   for (let k = 0; k + 1 < runs.length; k++) {
@@ -1059,11 +1655,12 @@ export function placePause(shaper: Pick<Shaper, "glyphOf" | "inkBounds">, a: Run
 export function widestLine(shaper: Shaper, views: readonly PageView[]): number {
   const sp = shaper.shapeWord(" ").advance;
   // a line with a `width` must fit its share of the line: it counts as natural width / width
-  return Math.max(...views.flatMap((v) => v.lines.filter((l) => l.type === "text")
+  return Math.max(...views.map(withSignForms).flatMap((v) => v.lines.filter((l) => l.type === "text")
     .map((l) => naturalWidth(lineRuns(shaper, l), sp) / (l.width ?? 1))), 1);
 }
 
-export function layoutPage(shaper: Shaper, view: PageView, opt: LayoutOptions): DrawList {
+export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions): DrawList {
+  const view = withSignForms(view0);   // each imālah sign's form from its rule's value (SIGN_FORMS)
   const { style, geometry: G } = opt;
   const marks = opt.marks ?? true;
   const fit = opt.fitLine ?? fitMadina;

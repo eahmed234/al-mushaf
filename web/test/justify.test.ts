@@ -5,6 +5,7 @@ import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type Pag
 import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, PASSES2, passesFor, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
+import { SIGN_GLYPH } from "../src/shape.ts";
 
 const shaper = await loadShaper();
 const geom = madinaGeometry(1040, shaper.upem);
@@ -100,8 +101,8 @@ test("feature ranges survive the dot letter's ZWNJs and keep marks (Ibn Wardān 
       f.runs.forEach((r, k) => {
         if (r.item.t !== "word" || !r.item.dot?.length) return;
         dotWords++;
-        // the dot is still drawn as the dot (scaled), with no tatweel
-        assert.ok(r.pieces.some((p) => p.g === shaper.glyphOf(0x06ec) && p.scale !== 1), `${r.item.slot} dot`);
+        // the dot is still drawn as the eased hamzah's diamond (scaled; SIGN_FORMS), with no tatweel
+        assert.ok(r.pieces.some((p) => p.g === SIGN_GLYPH.diamond && p.scale !== 1), `${r.item.slot} dot`);
         assert.ok(!r.pieces.some((p) => p.g === shaper.glyphOf(0x0640)), `${r.item.slot} tatweel drawn`);
         if (r.features?.length) featured++;
         assert.ok(r.advance > 0 && runs[k].text === r.text);

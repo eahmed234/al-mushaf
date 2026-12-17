@@ -30,9 +30,10 @@ value of his own the key takes), and a statement with no cite, are labelled by `
 
 **The stop forms** (Ḥamzah's ruwāt and Hishām, span.Span.stop_word): the waqf stratum's combinations of the stopped
 word as the strata before it left it (waqf.combos, every option on), those that have a label (each derivation with
-a label, waqf.label; the word read alone, `prev` None: no stop form of a first hamzah after the
-word before), less those an equality over the stop form refuses (budur 65, hamzah_hishm_two_tashil), each label once,
-in the combinations' order. A label's cites: its derivations' pages.
+a label, waqf.label; with the word before as the waqf rules read it, `word_before`: None at the passage's start, so
+no stop form there of a first hamzah after the word before nor of a hamzah after hamzat al-waṣl), less those an enforced equality over the stop form refuses (none since 2026-12-12: budur 65's
+hamzah_hishm_two_tashil is kept unenforced, the unequal lengths offered last, waqf.combos), each label once, in the
+combinations' order. A label's cites: its derivations' pages.
 
 **The choice read** (`Choices.resolve`): every key at the value asked for where the key offers it, else its first; a
 tied key at its parent's; a key asked a value it does not offer refused (ValueError); a `farsh:`
@@ -280,6 +281,8 @@ class Choices:
 
     _stop: bool | None = None
     stop_scope: str | None = None   # the stop word's `waqf_hamz` value in the run of `of`
+    stop_prev: list | None = None   # the word before it in that run, as the waqf rules read it (`word_before`)
+    stop_order: str = "takhfif_first"   # the stop word's `waqf_zaid_order` value in that run (waqf.ORDERS)
     asks: tuple = ()                # (answer, slot, value) of every site that run asked, where the span has a stop word
 
     def same_run(self, sel: dict) -> bool:
@@ -293,10 +296,11 @@ class Choices:
         of the run of `of` the value that run read (the usual case: the default, or a choice the run does not ask), the
         run under `sel` is that run, so its stop word (`stop_text`) is read; otherwise the rules are run again."""
         if P is self.span and self.stop_text is not None and self.asks and self.same_run(sel):
-            return stop_forms(self.stop_text, self.stop_scope, self.rawi)
+            return stop_forms(self.stop_text, self.stop_scope, self.rawi, self.stop_prev)
         ws, p, _ = _run(P, self.rawi, sel)
         k = P.slots.index(P.stop_word)
-        return stop_forms(ws[k], p.answer("waqf_hamz", k).values[0], self.rawi)
+        return stop_forms(ws[k], p.answer("waqf_hamz", k).values[0], self.rawi, word_before(P, ws, k),
+                          p.answer("waqf_zaid_order", k).values[0])
 
 
 def form_cites(combo) -> list[str]:
@@ -308,17 +312,26 @@ def form_cites(combo) -> list[str]:
     return out
 
 
-def stop_forms(segs, scope: str, rawi: str) -> list[tuple[str, tuple]]:
+def word_before(P: SP.Span, ws: list, k: int):
+    """The word before word k as the waqf rules read it (rules.Ctx.prv: the passage's word k - 1, None at its start or
+    after a stop)."""
+    return ws[k - 1] if k > 0 and (k - 1) not in P.stops else None
+
+
+def stop_forms(segs, scope: str, rawi: str, prev=None, order: str = "takhfif_first") -> list[tuple[str, tuple]]:
     """The stop forms offered on the stopped word (module docstring): [(label, combination)], each label
-    once, in the combinations' order. [] for a rāwī the stop changes no hamzah of (`waqf_hamz` none) and a word with no
-    text; [("tahqiq", ())] for a word with no hamzah the stop changes (its one form, waqf.forms)."""
+    once, in the combinations' order. `prev`: the word before as the waqf rules read it (`word_before`; the `initial`
+    class and the hamzah after hamzat al-waṣl read it), so that the forms offered are those the stratum derives; `order`:
+    the rāwī's `waqf_zaid_order` (waqf.ORDERS). [] for a
+    rāwī the stop changes no hamzah of (`waqf_hamz` none) and a word with no text; [("tahqiq", ())] for a word with no
+    hamzah the stop changes (its one form, waqf.forms)."""
     if not segs or scope == "none":
         return []
-    if not Q.spots(segs, scope):
+    if not Q.spots(segs, scope, prev):
         return [("tahqiq", ())]
     R = relations()
     out, seen = [], set()
-    for c in Q.combos(segs, scope, **Q.ALL_OPTIONS):
+    for c in Q.combos(segs, scope, prev=prev, order=order, **Q.ALL_OPTIONS):
         lab = Q.label(tuple(d for _, d in c))
         if lab is None or lab in seen:
             continue
@@ -399,7 +412,9 @@ def of_run(rawi: str, ref: str, stop, choice: dict, P: SP.Span, ws: list, p: Par
         k = P.slots.index(P.stop_word)
         C.stop_text = ws[k]
         C.stop_scope = p.answer("waqf_hamz", k).values[0]
-        C.forms = stop_forms(ws[k], C.stop_scope, rawi)
+        C.stop_prev = word_before(P, ws, k)
+        C.stop_order = p.answer("waqf_zaid_order", k).values[0]
+        C.forms = stop_forms(ws[k], C.stop_scope, rawi, C.stop_prev, C.stop_order)
         # every value the run asked: `resolve` reads the stop word as this run left it where a selection asks the same
         C.asks = tuple((s.answer, P.all[s.i], h.value) for s, h in zip(p.sites, hits))
     return C

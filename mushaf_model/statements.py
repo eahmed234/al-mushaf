@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "statements"
 META = ("keys.yaml", "lemmas.yaml", "tags.yaml", "lexicon.yaml", "cases.yaml", "kabir_letters.yaml",
-        "saghir_letters.yaml")   # no statements
+        "saghir_letters.yaml", "zaid_letters.yaml")   # no statements
 RANK = {"place": 3, "lemma": 2, "tag": 1}
 
 

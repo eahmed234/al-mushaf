@@ -73,6 +73,19 @@ export class Refused extends Error {
   }
 }
 
+/** The index of `wajh` among a key's `wujuh`, -1 if it has none. A farsh key's wajh is its group's key, the text with its
+ *  feature where it has one ("text +taqlil@3", mushaf_core/farsh_features.py); a bare text saved before two groups of
+ *  the same letters were told apart (12:19:8's imālah and taqlīl, 2026-12-17) names the first with that text, as the
+ *  engine reads it (mushaf_model/span.py `pick`). */
+export function wajhIndex(wujuh: readonly string[], kind: KeyKind, wajh: string): number {
+  const i = wujuh.indexOf(wajh);
+  return i >= 0 || kind !== "f" ? i : wujuh.findIndex((w) => farshText(w) === wajh);
+}
+/** A farsh wajh's text: the group key without its feature. */
+export const farshText = (wajh: string): string => { const k = wajh.indexOf(" +"); return k < 0 ? wajh : wajh.slice(0, k); };
+/** A farsh wajh's feature name ("taqlil" of "text +taqlil@3"), or undefined. */
+export const farshFeature = (wajh: string): string | undefined => /^.* \+([a-z_]+)@\d+$/su.exec(wajh)?.[1];
+
 /** The wajh index of every key of the page under `choice` (throws Refused no_wajh for a wajh the page's key lacks). The
  *  stop's form, where the choice names none the page has, is the first the page's constraints allow (`stopForm`). */
 export function indices(pack: Pack, choice: Choice): number[] {
@@ -82,7 +95,7 @@ export function indices(pack: Pack, choice: Choice): number[] {
       const v = choice.waqf;
       out.push(v !== undefined && wujuh.includes(v) ? wujuh.indexOf(v) : 0);
     } else if (Object.hasOwn(choice, name)) {
-      const i = wujuh.indexOf(choice[name]);
+      const i = wajhIndex(wujuh, kind, choice[name]);
       if (i < 0) throw new Refused({ kind: "no_wajh", key: name, wajh: choice[name], has: wujuh });
       out.push(i);
     } else {
@@ -189,7 +202,8 @@ export function pageChoice(pack: Pack, choice: Choice): { choice: Record<string,
   const dropped: { key: string; wajh: string; has: string[] }[] = [];
   for (const [name, wujuh, kind] of pack.keys) {
     if (kind === "w" || !Object.hasOwn(out, name)) continue;
-    if (!wujuh.includes(out[name])) { dropped.push({ key: name, wajh: out[name], has: wujuh }); delete out[name]; }
+    const i = wajhIndex(wujuh, kind, out[name]);
+    if (i < 0) { dropped.push({ key: name, wajh: out[name], has: wujuh }); delete out[name]; } else out[name] = wujuh[i];
   }
   return { choice: out, dropped };
 }

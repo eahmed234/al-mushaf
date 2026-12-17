@@ -3,8 +3,8 @@
 It exists so display choices (like the standalone tas-hil dot) can be made in the drawing,
 not by abusing characters. Stored text uses tatweel + U+06EC for the book's standalone dot (its
 own letter); here it is shaped as ZWNJ tatweel U+06EC ZWNJ (so neighbours keep their
-non-joining forms), the tatweel is not drawn, and it gets the width `dot_advance`; the dot is
-centred in that width at mid-letter height.
+non-joining forms), the tatweel is not drawn, and it gets the width `dot_advance`; the dot,
+drawn as the eased hamzah's hollow diamond (ruled 2026-12-17), is centred in that width at mid-letter height.
 
     .venv/bin/python -m checks.sheets.render "TEXT" out.png
 """
@@ -29,6 +29,12 @@ STANDALONE_DOT = "ـ۬"  # internal encoding of the book's standalone tas-hil do
 _DOT_LETTER = re.compile("\u0640[\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec[\u064b-\u065f\u0670\u06d6-\u06ed]*")
 
 
+# The eased hamzah's sign drawn as a hollow diamond (ruled 2026-12-17; web/src/shape.ts SIGN_GLYPH, SIGN_SHAPE): a glyph id
+# past the font's, centred on the font's U+06EC dot's ink centre, `R` units to a corner, its hole `hole` units.
+DIAMOND = 0x10001
+DIAMOND_R, DIAMOND_HOLE = 108, 52
+
+
 class Glyph(NamedTuple):
     codepoint: int  # the glyph id (HarfBuzz's name for it after shaping)
     cluster: int    # the code-point index in the text shaped
@@ -42,12 +48,34 @@ class Renderer:
         self.upem = self.face.upem
         self.tatweel = self.font.get_nominal_glyph(0x0640)
         self.dot = self.font.get_nominal_glyph(0x06EC)
+        self.low_vowels = {self.font.get_nominal_glyph(c) for c in (0x0650, 0x064D)}   # drawn below the standing dot
+        self.imala = self.font.get_nominal_glyph(0x065C)   # the imālah sign: at the font's height under a kashida
+        buf = hb.Buffer(); buf.add_str("\u0640\u065c"); buf.guess_segment_properties(); hb.shape(self.font, buf, {})
+        self.imala_y = next((p.y_offset for i, p in zip(buf.glyph_infos, buf.glyph_positions) if i.codepoint == self.imala), -260)
         self._paths: dict[int, str] = {}
+
+    def _diamond(self) -> list[tuple[str, tuple]]:
+        """The diamond's outline as pen calls: two squares on their corners, the hole the other way round."""
+        x0, y0, x1, y1 = self._bounds(self.dot)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        out = []
+        for r, cw in ((DIAMOND_R, False), (DIAMOND_HOLE, True)):
+            pts = [(cx, cy + r), (cx + r, cy), (cx, cy - r), (cx - r, cy)] if cw else \
+                [(cx, cy + r), (cx - r, cy), (cx, cy - r), (cx + r, cy)]
+            out += [("moveTo", (pts[0],))] + [("lineTo", (q,)) for q in pts[1:]] + [("closePath", ())]
+        return out
+
+    def _draw(self, gid: int, pen) -> None:
+        if gid == DIAMOND:
+            for m, a in self._diamond():
+                getattr(pen, m)(*a)
+        else:
+            self.font.draw_glyph_with_pen(gid, pen)
 
     def _path(self, gid: int) -> str:
         if gid not in self._paths:
             pen = SVGPathPen(None)
-            self.font.draw_glyph_with_pen(gid, pen)
+            self._draw(gid, pen)
             self._paths[gid] = pen.getCommands()
         return self._paths[gid]
 
@@ -80,7 +108,7 @@ class Renderer:
         from fontTools.pens.boundsPen import BoundsPen
 
         pen = BoundsPen(None)
-        self.font.draw_glyph_with_pen(gid, pen)
+        self._draw(gid, pen)
         return pen.bounds or (0, 0, 0, 0)
 
     def pieces(self, text: str, gap: int = 80, dot_scale: float = 0.85, dot_mid: int = 230,
@@ -89,10 +117,10 @@ class Renderer:
         width. `char` is the code-point index in `text`, `letter` the index of its letter
         (mushaf_core.text.clusters). The standalone dot stands between its neighbours, `gap` font
         units from the whole ink of each (it takes the width it needs, at least `min_open`); the
-        softened hamza's vowel goes above it."""
+        softened hamza's vowel goes above it, a kasrah below it."""
         infos, poss = self.shape(text)
         letter = [k for k, cl in enumerate(clusters(text)) for _ in cl]
-        dx0, dy0, dx1, dy1 = self._bounds(self.dot)
+        dx0, dy0, dx1, dy1 = self._bounds(DIAMOND)   # the standing dot is an eased hamzah: drawn as the diamond
         dot_w, dot_h = (dx1 - dx0) * dot_scale, (dy1 - dy0) * dot_scale
         dot_bottom, dot_top = dot_mid - dot_h / 2, dot_mid + dot_h / 2
         dot_clusters = {letter[i.cluster] for i in infos if i.codepoint == self.tatweel}
@@ -124,12 +152,13 @@ class Renderer:
         for gid, gx, gy, cl, _, ch in pieces:
             sc = 1.0
             if gid == self.dot and cl in dot_x:
-                sc = dot_scale
+                gid, sc = DIAMOND, dot_scale
                 gx, gy = dot_x[cl] - dx0 * sc, dot_bottom - dy0 * sc
-            elif cl in dot_x:
-                vx0, vy0, vx1, _ = self._bounds(gid)
+            elif cl in dot_x:   # its vowel: a kasrah below the dot, any other above it (web/src/layout.ts LOW_VOWELS)
+                vx0, vy0, vx1, vy1 = self._bounds(gid)
                 gx = dot_x[cl] + dot_w / 2 - (vx0 + vx1) / 2
-                gy = dot_top + vowel_gap - vy0
+                gy = self.imala_y if gid == self.imala else \
+                    dot_bottom - vowel_gap - vy1 if gid in self.low_vowels else dot_top + vowel_gap - vy0
             out.append((gid, gx, gy, sc, ch, cl))
         return out, x
 

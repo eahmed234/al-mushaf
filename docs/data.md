@@ -182,7 +182,7 @@ this and that each letter a reading names carries its mark:
 | `readers`, `khulf` | lists of rāwī ids | who reads this text; those of them who also have another group | `readers` |
 | `base` | bool | the group that holds Ḥafṣ | one per entry |
 | `from` | list of str | the `farsh_books` options it realises: `"<SSS>#<entry index> <cite>: <reading>"` | yes |
-| `feature` | `{name, at, of, into}` | a difference the letters cannot show: `name` `ishmam` (with `of`, `into`) or `ikhtilas`; `at` is a cluster index (`mushaf_core.text.clusters`) | no |
+| `feature` | `{name, at, of, into}` | a difference the letters cannot show: `name` `ishmam` (with `of`, `into`), `ikhtilas`, or `imala` / `taqlil` (the degree of the imālah sign the letter at `at` writes, U+065C or U+06EA: one sign for both; 12:19:8, 2026-12-17); `at` is a cluster index (`mushaf_core.text.clusters`). The group's key, and so its `farsh:<slot>` choice value, is `text +name@at` (`group_key`); a choice given as the bare text reads the first group with that text | no |
 | `wanted` | str | what the stored text still lacks (a change in a neighbouring word) | no |
 | `note` | str | the writer's remark | no |
 
@@ -430,7 +430,7 @@ The statements layer of the model ([usul-model.md §5.4](usul-model.md#54-statem
 page; `python3 -m mushaf_model.validate` checks it (below). Read by the resolver, `mushaf_model/statements.py`. A
 statement holds no description or quote of a book: its id, rule, selector, values and cite. Arabic appears only as a
 selector (`where.lemma`, the keys of `lemmas.yaml`), one Qurʾānic word each, in the case names of `cases.yaml`, and in
-`lexicon.yaml`'s, `kabir_letters.yaml`'s and `saghir_letters.yaml`'s word and letter lists.
+`lexicon.yaml`'s, `kabir_letters.yaml`'s, `saghir_letters.yaml`'s and `zaid_letters.yaml`'s word and letter lists.
 
 `<table>.yaml` (one per rule table some key reads), `place_wujuh.yaml`, `fixed.yaml`: a list of statements.
 
@@ -472,6 +472,7 @@ lemma > tag > empty, then the key's own over its table's, then a `when` that hol
 | `cases.yaml` | META (no statements): table → case number → the case's name, the record's `case` that `records.py` and the catalogue show, and the case a farsh reading is held by (`pipeline/farsh_books.py` `usul_row`). Names carry bracketed Arabic examples |
 | `kabir_letters.yaml` | META: al-Sūsī's idghām kabīr letter tables read by `mushaf_model/idgham.py`: `mutaqaribayn` (each first letter, the letters it merges into, `scope` all or places, `needs`, `except`; `in_word` the same inside one word; `stops` the conditions that stop it), `mithlayn` (the stops and rules of two like letters) and `silah` (a merged hāʾ's ṣilah rule) |
 | `saghir_letters.yaml` | META: the idghām ṣaghīr across two words read by `mushaf_model/idgham.py` (`find_saghir`): `classes` (each class's last sākin letter, the words it ends, `after`, and the key each letter it meets asks: إذ، قد، the feminine tāʾ، هل وبل، the rāʾ before lām) and `named` (the near pairs the chapter names, and the hāʾ before hāʾ of ماليه هلك, merged only where both words carry the tag `saghir_pair`; at ماليه the idghām also drops the sakt) |
+| `zaid_letters.yaml` | META: the zāʾid letters before a hamzah by word form (`waqf.word_form`: a word's letters, its hamzahs on their seats, alif al-waṣl as ٱ, no vowel or sign), read by `mushaf_model/waqf.py` for the stop of Ḥamzah and Hishām. `prefix`: every form whose first letters of و ف ب ل ك س (each with a vowel) stand before a hamzah, `zaid` (form → how many of them are zāʾid, all those written; `cite` for the part) and `root` (form → `{zaid: n, cite}`, fewer than written: a root letter among them, the بئس, سأل, فئة kind); `madd`: every form with a madd letter (wāw after ḍammah, yāʾ after kasrah) before a hamzah, in `zaid` (added between the ʿayn and the lām, the فعيل kind: idghām first) or `asli`. A form not listed is refused by the engine (`Unsupported`), not guessed |
 | `place_wujuh.yaml` | statements of kind `place`: a rāwī's wujūh at one named place (six today, seven entries with Qunbul at 33:32; `Mushaf.places` lists them) |
 | `fixed.yaml` | statements of kind `fixed`: a key with no table case, read as `values.default`, its first value (Ḥafṣ's), for every rāwī; no cite |
 | `lemmas.yaml` | word → the spine slots whose word it is with the hamzah left out, where another table's listed entry writes the hamzah (a listed word Ḥafṣ writes without it) |
@@ -484,7 +485,10 @@ prints one problem per line and exits 1 when there is one: an unknown key or rul
 unknown rāwī, a slot not on the spine, a lemma or tag that names nothing, a statement with no cite (kinds `fixed` and
 `refile` excepted, and one whose `source` gives its pages), an unknown kind, selector or `when`, and two statements of
 equal rank on one site (`statements.Conflict`). In `relations/`: an unknown rāwī or key, an `allowed` row of the wrong
-length or with a value its key cannot take, an unknown tag.
+length or with a value its key cannot take, an unknown tag. In `zaid_letters.yaml` (`validate.zaid_problems`, against
+every word of the spine and of `farsh_text`): a form with a candidate letter before a hamzah, or a madd letter before
+one, that is not listed; a form listed that no word has, or in both lists; a `zaid` count other than the letters
+written; a `root` count not fewer than written, or with no cite.
 
 ## `relations/`
 

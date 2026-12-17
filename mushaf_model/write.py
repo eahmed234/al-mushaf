@@ -27,7 +27,7 @@ SMALL_SIN = "ۜ"                 # sakt; on a ṣād, the sīn reading
 SAJDAH_LINE, SAJDAH = "ۤ", "۩"
 PAUSE = {"sala": "ۖ", "qala": "ۗ", "lazim": "ۘ", "jaiz": "ۚ", "muanaqah": "ۛ"}
 TATWEEL, WASL = "ـ", "ٱ"
-SMALL = {"alif": "ٰ", "waw": "ۥ", "ya": "ۦ", "high_ya": "ۧ", "high_nun": "ۨ"}
+SMALL = {"alif": "ٰ", "waw": "ۥ", "ya": "ۦ", "high_ya": "ۧ", "high_nun": "ۨ", "high_waw": "\u08f3"}
 OWN_BASE = ("waw", "ya")             # small letters that are base characters of their own (category Lm)
 # a hamzah with its head: (seat, place) → base character, plus the mark when the head is a combining one
 HAMZAH_BASE = {("ا", "above"): ("أ", ""), ("ا", "below"): ("إ", ""), ("و", "above"): ("ؤ", ""),
@@ -59,7 +59,9 @@ def _tail(s: Seg) -> str:
     out = ""
     if s.imala and not (s.vowel == "a" and not s.small and s.tanwin is None):
         out += IMALA_LOZENGE if "imala_lozenge" in s.alt else IMALA
-    if s.tashil or s.ishmam:
+    if s.tashil and "dot_below" in s.alt:
+        out += IMALA   # (the low dot: a kasr hamzah's tas-hīl on an alif seat, stop forms only)
+    elif s.tashil or s.ishmam:
         out += DOT
     if s.sakt or s.sin:
         out += SMALL_SIN

@@ -128,9 +128,12 @@ def stop_keys(forms) -> list[str]:
     """The stop-form keys of keys.yaml a stop's forms are of. The waqf stratum records no rule (`Rule.cat`) for a stop form
     (it writes the word's `waqf` label), so the key is read from the class of each hamzah a form changes (`waqf.Hamzah`):
     a final one is `hamz_waqf_final`, one made medial by a zāʾid letter `hamz_waqf_zaid`, a medial one `hamz_waqf_mid`
-    (keys.yaml's cases 0, 2, 1 of the table hamz_waqf). `hamzatayn_waqf` is a rule (hamz.py) and is in the words' rules."""
+    (keys.yaml's cases 0, 2, 1 of the table hamz_waqf). `hamzatayn_waqf` is a rule (hamz.py) and is in the words' rules.
+    A vowelled hamzah after a zāʾid letter also reads `waqf_zaid_order`, the order of its forms (waqf.ORDERS)."""
+    hs = [hz for _, combo in forms for hz, _ in combo]
     return sorted({"hamz_waqf_final" if hz.position == "final" else "hamz_waqf_zaid" if hz.zaid else "hamz_waqf_mid"
-                   for _, combo in forms for hz, _ in combo if hz.position in ("final", "mid")})
+                   for hz in hs if hz.position in ("final", "mid")}
+                  | {"waqf_zaid_order" for hz in hs if hz.zaid and hz.vowel is not None})
 
 
 def rule_keys(out: dict) -> list[str]:

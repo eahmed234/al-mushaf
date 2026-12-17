@@ -792,4 +792,9 @@ waqf_hamz:
   case: null
   listed: null
   values: [none, final, all]
+waqf_zaid_order:
+  table: null
+  case: null
+  listed: null
+  values: [takhfif_first, tahqiq_first]
 count: {table: null, case: null, listed: null, values: null}

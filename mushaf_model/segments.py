@@ -11,8 +11,9 @@ Kinds of segment (`Seg.kind`):
   letter   a rasm letter (ب … ي, ة, ى, ا), alif al-waṣl (`wasl`), or a hamzah: on a seat (أ إ ؤ ئ, يٕ وٕ), on the line
            (ء), or on a kashida (ـٔ). A hamzah with tas-hīl is still a hamzah; the writer leaves its head off.
   small    a letter that is not in the rasm: `small` is "alif" (the small alif U+0670), "waw" / "ya" (U+06E5 / U+06E6,
-           the small wāw and yāʾ of ṣilah and of missing madd letters), "high_ya" (U+06E7), "high_nun" (U+06E8).
-           alif, high_ya and high_nun are drawn inside the cluster before them (`attached`), or on a kashida of their own.
+           the small wāw and yāʾ of ṣilah and of missing madd letters), "high_ya" (U+06E7), "high_nun" (U+06E8),
+           "high_waw" (U+08F3: only in stop forms, over a hamzah's kept seat, `small_on_seat`). alif, high_ya, high_nun
+           and high_waw are drawn inside the cluster before them (`attached`), or on a kashida of their own.
 
 The fields are the state; `write.write` decides the glyphs. Where one state has two glyphs in the texts, the
 less common one is named in `alt` (see `ALTS`). Where the texts write a cluster's marks in an order the writer
@@ -26,12 +27,15 @@ VOWELS = ("a", "u", "i")
 TANWIN = ("closed", "open", "iqlab")     # closed: iẓhār (ًٌٍ); open: the staggered sign of idghām / ikhfāʾ (ٖٗٞ); iqlab: vowel + small mīm
 SILENT = ("always", "wasl")              # always: the round zero (U+0652) on a letter never read; wasl: the oblong zero (U+06E0), read at a stop only
 HAMZAH = ("above", "below", "line")
-SMALL = ("alif", "waw", "ya", "high_ya", "high_nun")
+SMALL = ("alif", "waw", "ya", "high_ya", "high_nun", "high_waw")
 PAUSE = ("sala", "qala", "lazim", "jaiz", "muanaqah")   # ۖ ۗ ۘ ۚ ۛ  (the stop signs after a word: `Word.pause`)
 ALTS = ("imala_lozenge",   # imālah drawn U+06EA (the spine's مَجۡر۪ىٰهَا, Warsh's يَٰبُشۡرٰ۪يَ) instead of the dot U+065C
         "iqlab_low",       # the small mīm of iqlāb below (U+06ED) where the vowel would put it above, or above where it would be below
+        "dot_below",       # the tas-hīl dot of a kasr hamzah on an alif seat drawn below the alif (U+065C), in stop forms only
         )
 SEATS = frozenset("اويى")  # rasm letters a hamzah stands on
+
+ATTACHED = ("alif", "high_ya", "high_nun", "high_waw")   # small letters drawn inside the cluster before them
 
 # rasm letters: the base characters that are a letter of the skeleton (hamzah forms are decoded to seat + hamzah)
 LETTERS = frozenset("ابتثجحخدذرزسشصضطظعغفقكلمنهويةى")
@@ -67,7 +71,7 @@ class Seg:
     @property
     def attached(self) -> bool:
         """Drawn inside the cluster before it (a small alif, high yāʾ or high nūn not on a kashida)."""
-        return self.small in ("alif", "high_ya", "high_nun") and not self.tatweel
+        return self.small in ATTACHED and not self.tatweel
 
     def but(self, **kw) -> "Seg":
         """A copy with these fields changed (the segment is immutable). As dataclasses.replace, without its per-call
@@ -199,5 +203,22 @@ def _check(s: Seg) -> None:
         raise ValueError("a letter segment needs a rasm letter, a hamzah or a kashida")
     if s.wasl and s.rasm != "ا":
         raise ValueError("waṣl is an alif's")
+    if "dot_below" in s.alt and not (s.tashil and s.rasm == "ا" and s.hamzah == "below" and not s.tatweel):
+        raise ValueError("the dot below is a kasr hamzah's tas-hīl on an alif seat")
     if s.iqlab and s.vowel:
         raise ValueError("iqlāb of a voweled letter is tanwin='iqlab'")
+
+
+# --- a hamzah's seat kept at the stop ----------------------------------------------------------------------------
+
+SMALL_ON_SEAT = {"ا": "alif", "و": "high_waw", "ي": "high_ya"}   # the small letter drawn over a kept seat
+
+
+def small_on_seat(seat: str, letter: str, vowel: str | None = None) -> list[Seg]:
+    """A hamzah read as `letter` (ا و ي) where the rasm writes it on `seat` (ا و ي): the seat letter kept, so that no
+    rasm letter is added, dropped or replaced (docs/decisions.md, "Stop forms keep the rasm"). The seat itself where it
+    is that letter; else the seat bare (a yāʾ without its dots, ى) with the small letter over it (U+0670, U+08F3,
+    U+06E7), the vowel on the seat."""
+    if seat == letter:
+        return [Seg(rasm=letter, vowel=vowel)]
+    return [Seg(rasm="ى" if seat == "ي" else seat, vowel=vowel), Seg(small=SMALL_ON_SEAT[letter])]

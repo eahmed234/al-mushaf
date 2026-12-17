@@ -37,6 +37,14 @@
     khallad: [all]
     default: [none]
   cite: [wafi 116-117, muradi 72]
+- id: waqf_zaid_order
+  rule: waqf_zaid_order
+  kind: fixed
+  where: {}
+  values:
+    khalaf_an_hamzah: [tahqiq_first]
+    default: [takhfif_first]
+  cite: [Hamzah print p. 615 (decisions.md 2026-12-16)]
 - id: count
   rule: count
   kind: fixed

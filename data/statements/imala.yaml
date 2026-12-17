@@ -2911,3 +2911,11 @@
   values:
     warsh: *id021
   cite: *id020
+- id: '{key}@{place}'
+  rule: imala_ya_ra
+  kind: listed
+  where:
+    place: ['11:41:6']
+  values:
+    hafs: [imala]
+  cite: [wafi 147, budur 155]

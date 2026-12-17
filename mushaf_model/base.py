@@ -100,7 +100,7 @@ TAGS = {
                      "«:at» where the alif is inside the word (before a pronoun); «:void» where "
                      "no letter is marked (the tag is then on the word's first letter). The target "
                      "letter is the one the sign is drawn on (patterns.imala_mark)",
-    "imala_stop:<class>": "the letter before a final ى after a tanwīn (هُدٗى): imālah at a stop only",
+    "imala_stop:<class>": "the letter before a final ى after a tanwīn (هُدٗى), the hamzah of تراءا (26:61): imālah at a stop only",
     "imala_hamza": "the hamzah of the verb رأى (its second letter taking imālah)",
     "never_mumal": "the five words whose alif is never tilted (wafi 142-143; lexicon never_mumal, patterns.never_mumal)",
     "faala": "a word of the fuʿlā / faʿlā / fiʿlā list (wafi 150; lexicon faala, patterns.faala): alif al-taʾnīth",
@@ -454,6 +454,8 @@ def _imala_tags(slot: str, w: str, segs: list[Seg]) -> None:
         put(stop_ya[1], f"imala_stop:{stop_ya[0]}")
     if listed:
         put(_imala_target("imala_listed", list(cls), None), "imala:imala_listed")
+    if "taraa" in facts:   # its hamzah at a stop (budur 232: the rāʾ in both states, the hamzah at the stop)
+        put(next(k for k, c in enumerate(cls) if c[0] in "ءأ"), "imala_stop:imala_listed")
 
 
 # the tags of the two madd keys that change no text and of the idkhāl alif

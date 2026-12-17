@@ -9,7 +9,7 @@ import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
-import { changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
+import { changedSlots, defaultView, farshFeature, farshText, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { packSource } from "./source.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
 import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
@@ -698,14 +698,22 @@ function wordSVG(text: string | null | undefined, cls = "qw"): string {
 // Only labels are shown: a key's `label` (and `sublabel`), a wajh's `labels` (ar, en), a farsh wajh's word. A key or wajh
 // id is never visible text; a wajh the catalogue does not label (none today, `render.pack labels`) shows its id.
 function wajhLabel(k: CatKey | undefined, w: string): string {
-  if (k?.kind === "farsh") return wordSVG(w);
+  if (k?.kind === "farsh") return wordSVG(farshText(w)) + featureLabel(w, "en");
   const l = k?.labels?.[w];
   if (!l) return `<span class="en">${esc(w)}</span>`;
   return (l.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(l.ar)}</span>` : "") + (l.en ? `<span class="en">${esc(l.en)}</span>` : "");
 }
-/** A wajh in running text: its English label (else Arabic), or the farsh word. */
+/** A farsh wajh's feature named for the reader ("text +taqlil@3" → "taqlīl", labels.ts FEATURE_LABELS); "" for a bare
+ *  text. Never the key itself: two wujūh with the same letters (12:19:8's imālah and taqlīl) differ by this. */
+function featureLabel(w: string, cls: string): string {
+  const f = farshFeature(w);
+  if (!f) return "";
+  const name = Object.hasOwn(FEATURE_LABELS, f) ? FEATURE_LABELS[f] : "";
+  return name ? ` <span${cls ? ` class="${cls}"` : ""}>${esc(name)}</span>` : "";
+}
+/** A wajh in running text: its English label (else Arabic), or the farsh word (and its feature). */
 function wajhText(k: CatKey | undefined, w: string): string {
-  if (k?.kind === "farsh") return wordSVG(w);
+  if (k?.kind === "farsh") return wordSVG(farshText(w)) + featureLabel(w, "");
   const l = k?.labels?.[w];
   return l ? (l.en ? esc(l.en) : `<span dir="rtl" lang="ar">${esc(l.ar)}</span>`) : esc(w);
 }

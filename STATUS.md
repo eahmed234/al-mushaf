@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,013 ran, 4 expected failures (86 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 162 pass (2026-12-16; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
+| Tests | 1,013 ran, 4 expected failures (87 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 188 pass (2026-12-17; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -64,6 +64,12 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   al-Budūr's lists (`checks.mudgham`) were deleted with the old engine and not ported; 45 `tied:` rows of
   `data/relations/equalities.yaml` have no cite; the record (`tools/recorded.py`) is the only net under most uṣūl of
   the twelve ruwāt KFGQPC does not print, and only its 22 quick rows run in the suite; CI cannot run the web tests.
+- **Rasm branches of رأى and نأى not built** (2026-12-16): al-Murādī's readings of these words by their rasm at a stop
+  (muradi 109, 213-220) are not taken; the stop eases the hamzah after the read alif and keeps its imālah (budur 107,
+  188-189, 232).
+- **تراءا 26:61:2, Warsh and al-Kisāʾī** (correction approved 2026-12-17, decisions.md): Warsh fatḥ alone in waṣl,
+  fatḥ or taqlīl of the hamzah at a stop; al-Kisāʾī fatḥ in waṣl, imālah of the hamzah at a stop (budur 232; wafi
+  146-147). To be built after the present work is published.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   Ruways' start at 80:25 (idah 287) has no start condition.
 
@@ -104,10 +110,12 @@ Rendering (by eye; sheets in `build/`):
    editor (`tools/editor.py`, a place at `#S:A:W`) stays for looking at a place.
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
-   - The stop rulings of 2026-12-12 but the eighth, and the zāʾid letters table: built on the local branch `waqf-rulings`,
-     audited, **waiting for the maintainer's word** on the moved stop forms (`build/waqf_rulings/approval.html`,
-     `moved.tsv`), then `ship.py --accept`. Two questions with it: taḥqīq or takhfīf first after the article and after
-     istifhām (wafi 123; muradi 156); whether كأين has a zāʾid kāf (no page found).
+   - The stop rulings of 2026-12-12 but the eighth, the stop forms that keep the rasm and the three signs are built and
+     accepted (decisions.md, 2026-12-16 and 2026-12-17). Open with them: taḥqīq or takhfīf first after the article and
+     after istifhām (wafi 123; muradi 156); whether كأين has a zāʾid kāf (no page found); Warsh's 11:41:6 (taqlīl, Ḥafṣ
+     has imālah) has its empty dot but no difference mark, the letters being the same.
+   - The same rule in waṣl (decisions.md, 2026-12-16; not built): the kept letter with the small wāw or yāʾ on it, in
+     the three groups of `data/kfgqpc_explained.yaml` it names, written by `segments.small_on_seat`.
    - The eighth ruling (two sūrahs joined, as a choice).
    - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
      joined, the packs carry stop forms on the 50 sūrah-end pages only.

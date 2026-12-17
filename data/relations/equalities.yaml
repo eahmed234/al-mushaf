@@ -423,5 +423,6 @@
   field: length
   ruwat: [khalaf_an_hamzah, khallad, hisham]
   cite: [budur 65]
-  enforced: true
+  decision: the unequal lengths are offered after the equal ones, not refused (2026-12-12; muradi 225; waqf.combos)
+  enforced: false
   status: candidate

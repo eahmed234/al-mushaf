@@ -13,7 +13,8 @@ place of the fatḥah of the letter before it (or on the letter of a name in the
 One rule, `imala`. The word's class is a tag of base words (base.TAGS `imala:<class>`, read from
 the word's own text). What the rule decides is the case, from what is around the word:
 
-  stop         the rāʾ verb رءا has no case at a stop (it needs a next word); a ى after a tanwīn has one at a stop only
+  stop         the rāʾ verb رءا at a stop has the case it has before a moving letter, imala_raa, also where waṣl joins
+               it to a sākin (budur 107: رأى القمر and رأى الشمس stopped on are as رأى كوكبا); a ى after a tanwīn has one at a stop only
                (هُدٗى: `imala_stop`); a listed word keeps its value at a stop: the stop's sukūn does not take away
                an imālah read in waṣl (wafi 155), each reader stops on his own aṣl (wafi 155-157), and the
                ruʾūs al-āy are listed tilted (وأحيا budur 309, عقباها budur 344).
@@ -26,7 +27,7 @@ the word's own text). What the rule decides is the case, from what is around the
                never tilted (never_mumal, wafi 142-143) have no site but a listed one; a listed word has no site where a
                detector class already marks the word.
 
-The key of each site is its category (the case names are in data/statements/cases.yaml). Values: fath (nothing), taqlil and imala (the sign: the muṣḥaf draws the two alike); for the verb رأى,
+The key of each site is its category (the case names are in data/statements/cases.yaml). Values: fath (nothing), taqlil and imala (one sign in the text; the renderer draws taqlīl as an empty dot from the value, docs/render.md "Three signs"); for the verb رأى,
 imala_rah (the rāʾ), imala_hamza (the hamzah), imala_both and taqlil_both (both). A listed word's imala_both marks its
 letter and the letter with a fatḥah before it: ونأى's nūn with its hamzah (wafi 147; budur 189, 286), where imala and
 taqlil mark the hamzah only.
@@ -64,8 +65,8 @@ def _case(ctx: Ctx, cls: str, at: bool, tags: set) -> str | None:
     if cls == "raa_ya":
         return "imala_raa"
     if cls in ("raa_verb", "raa_verb_pronoun"):
-        if ctx.stop:
-            return None
+        if ctx.stop:   # the stop's case is that before a moving letter (budur 107: رأى القمر stopped on as رأى كوكبا)
+            return "imala_raa_pronoun" if cls == "raa_verb_pronoun" else "imala_raa"
         return "imala_raa_pronoun" if cls == "raa_verb_pronoun" else "imala_raa_sakin" if wasl else "imala_raa"
     if "imala_stopped" in tags:
         return cls   # (added after the cases are refined)
@@ -140,9 +141,11 @@ def act_imala(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def _mark(ctx: Ctx, k: int) -> tuple:
-    """The imālah sign on segment k (it takes the fatḥah's place; Ḥafṣ's lozenge, مَجۡر۪ىٰهَا, is the same sign)."""
+    """The imālah sign on segment k, in the fatḥah's place. A letter whose text already writes it (Ḥafṣ's lozenge,
+    U+06EA, مَجۡر۪ىٰهَا: the same sign) is marked as written; any other gets the dot (U+065C)."""
     s = ctx.word[k]
-    ctx.word[k] = s.but(imala=True, alt=s.alt - {"imala_lozenge"})
+    if not (s.imala and "imala_lozenge" in s.alt):
+        ctx.word[k] = s.but(imala=True, alt=s.alt - {"imala_lozenge"})
     return (ctx.i, k)
 
 

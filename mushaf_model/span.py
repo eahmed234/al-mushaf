@@ -149,6 +149,16 @@ def texts(rawi: str, slot: str) -> dict[str, list[str]]:
     return {k: g.get("from") or [] for k, g in groups(rawi, slot).items()}
 
 
+def pick(rawi: str, slot: str, value: str) -> str | None:
+    """The group key a `farsh:<slot>` value names for the rāwī: the key itself, or a bare text where his groups key it
+    with a feature (a choice saved before two groups of the same letters were told apart, imālah and taqlīl of
+    12:19:8): the first group with that text. None: he has no such reading."""
+    gs = groups(rawi, slot)
+    if value in gs:
+        return value
+    return next((k for k, g in gs.items() if g["text"] == value), None)
+
+
 @lru_cache(maxsize=1)
 def _waqf_rawi() -> frozenset:
     """The ruwāt of the waqf chapter: those whose `waqf_hamz` statement is not `none`."""
@@ -247,7 +257,7 @@ def read(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = No
         raise ValueError(f"unknown rāwī {rawi}")
     choice = dict(choice or {})
     for k, v in choice.items():
-        if k.startswith("farsh:") and v not in texts(rawi, k[6:]):
+        if k.startswith("farsh:") and pick(rawi, k[6:], v) is None:
             raise ValueError(f"{rawi} has no text {v!r} at {k[6:]}; has {list(texts(rawi, k[6:]))}")
     sl = list(span(rawi, ref))
     order, pos = _order()
@@ -263,8 +273,8 @@ def read(rawi: str, ref: str, stop: bool | None = None, choice: dict | None = No
         if not farsh[s][1]:
             gs = groups(rawi, s)
             if gs:
-                pick = choice.get(f"farsh:{s}")
-                k = pick if pick in gs else next(iter(gs))
+                k = pick(rawi, s, choice[f"farsh:{s}"]) if f"farsh:{s}" in choice else None
+                k = k if k in gs else next(iter(gs))
                 sub[s] = (gs[k]["text"], "farsh_text", gs[k])
                 chosen[s] = k
             else:

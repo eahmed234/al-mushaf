@@ -38,11 +38,12 @@ import itertools
 from dataclasses import dataclass, field, replace
 
 from .rules import Ctx, Rule, Site, Unsupported, madd_letter
-from .segments import Seg
+from .segments import Seg, small_on_seat
 
 FATHA, DAMMA, KASRA = "a", "u", "i"
 VOWEL_LETTER = {FATHA: "ا", DAMMA: "و", KASRA: "ي"}
-PREFIXES = set("وفبلكس")        # the zāʾid letters that make a first hamzah medial (wafi 122-123)
+PREFIXES = set("وفبلكس")        # the letters that may be zāʾid before a first hamzah (wafi 122-123): which are is the
+                                # table's (data/statements/zaid_letters.yaml, `zaid_count`)
 SCOPES = ("none", "final", "all")
 
 # step 2's general table: the stop modes a final letter allows by its vowel (rawm for ḍamm and kasr, ishmām for ḍamm:
@@ -96,11 +97,10 @@ class Hamzah:
     vowel: str | None       # its own vowel (a fatḥ tanwīn at the end: "a", the hamzah then medial before the alif)
     before: str             # "alif" | "sakin" (a sākin letter) | "a" / "u" / "i" (the vowel of the letter before)
     seat: str | None        # "ا" | "و" | "ي" | None (on the line or a kashida)
-    zaid: bool = False      # made medial by a zāʾid letter (و ف ب ل ك س, the article, ها and يا: wafi 122-123), or ـئذ
+    zaid: bool = False      # made medial by a zāʾid letter (و ف ب ل ك س as the table has them, the article, ها and
+                            # يا: wafi 122-123), by ـئذ, or by the word before hamzat al-waṣl (wafi 123)
     tanwin_fath: bool = False
     pv: str | None = None   # the vowel read before it (of the letter a small alif is drawn on, too), None after a sākin
-    alif_after: bool = False    # a final alif follows it that the stop reads (رءا، نءا، تراءا): medial on the qiyās
-    mid_scope: bool = True      # the reader changes a medial hamzah (waqf_hamz all)
     istifham: bool = False      # made medial by the hamzah of istifhām (wafi 123), not by a letter of _prefix_end
 
     @property
@@ -125,6 +125,9 @@ class Derivation:
     vowel: str | None = None    # the vowel a ḥadhf leaves on the letter before, where it is not the usual one
     arid: bool = True           # False: no madd letter is left for the madd of the stop (muradi 231)
     initial: bool = False       # of a word's first hamzah after the sākin of the word before (`initial_spot`)
+    trail: bool = field(default=False, compare=False, repr=False)   # the small alif written after the hamzah stays on
+                                # its eased form, as the later hamzahs' derivations left it (ءَاٰ۬مَنتُم as in waṣl;
+                                # 60:4:14, where the second hamzah's length is the madd sign on it)
 
     @property
     def id(self) -> str:
@@ -204,19 +207,114 @@ def _silent_alif(c) -> bool:
 
 
 def _last_real(cls) -> int:
-    """The last cluster that is read (a final bare alif, a small wāw or yāʾ passed over)."""
+    """The last cluster that is read: passed over are a final alif that is not a letter read of the word (one silent
+    always, as after the wāw of the plural, or the fatḥ tanwīn's) and a small wāw or yāʾ. A read alif is not passed over:
+    in رَءَا، تَرَٰٓءَا، تَبَوَّءَا، وَنَـَٔا the hamzah is medial before it (budur 107, 150, 188, 232; wafi 114, 116)."""
     k = len(cls) - 1
-    while k > 0 and ((_plain(cls[k], "ا") or cls[k][0].small in ("waw", "ya")) and not _vowel(cls[k])
+    while k > 0 and (((_plain(cls[k], "ا") and (_silent_alif(cls[k]) or cls[k - 1][0].tanwin))
+                      or cls[k][0].small in ("waw", "ya")) and not _vowel(cls[k])
                      and not any(s.madd for s in cls[k]) and not any(s.shadda for s in cls[k])):
         k -= 1
     return k
 
 
-def _prefix_end(cls) -> int:
-    """The first cluster after the zāʾid prefixes (wafi 123), -1 if none."""
+def _written_prefix(cls) -> int:
+    """How many of the word's first clusters are letters of PREFIXES, each with a vowel (no shaddah after the first),
+    standing before a hamzah: the candidates for zāʾid letters, 0 where the word has none. Whether they are zāʾid is
+    the table's (`zaid_count`), not this guess: a root letter is written the same (بئس، سأل، فئة: wafi 122; muradi
+    74)."""
     i = 0
+    while i < len(cls) - 1 and cls[i][0].rasm in PREFIXES and not cls[i][0].hamzah and _vowel(cls[i]) \
+            and (i == 0 or not any(s.shadda for s in cls[i])):
+        i += 1
+    return i if i and cls[i][0].hamzah is not None else 0
+
+
+HAMZAH_FORM = {("ا", "above"): "أ", ("ا", "below"): "إ", ("و", "above"): "ؤ", ("ي", "above"): "ئ"}
+
+
+def word_form(cls) -> str:
+    """The word's form as data/statements/zaid_letters.yaml lists it: its letters, each hamzah on its seat (ء on the
+    line or a kashida), alif al-waṣl as ٱ, no vowel, sign or small letter."""
+    out = []
+    for c in cls:
+        h = c[0]
+        if h.small:
+            continue
+        out.append(HAMZAH_FORM.get((h.rasm, h.hamzah), "ء") if h.hamzah else "ٱ" if h.wasl else h.rasm or "ـ")
+    return "".join(out)
+
+
+def zaid_table() -> dict:
+    """data/statements/zaid_letters.yaml as it is (shared: callers must not change it)."""
+    from .statements import meta
+    return meta("zaid_letters")
+
+
+def zaid_count(cls) -> int:
+    """How many of the written candidate letters (`_written_prefix`) are zāʾid, from the table (wafi 122-123; muradi
+    143-156; a root letter among them: wafi 122, muradi 74). A form the table does not list is refused, not guessed."""
+    t = zaid_table().get("prefix") or {}
+    f = word_form(cls)
+    if f in (t.get("zaid") or {}):
+        return t["zaid"][f]
+    if f in (t.get("root") or {}):
+        return t["root"][f]["zaid"]
+    raise Unsupported(f"word form {f} not in data/statements/zaid_letters.yaml (prefix)")
+
+
+def madd_zaid(cls) -> bool:
+    """Whether the wāw or yāʾ before the word's hamzah (a madd letter: after a ḍammah, after a kasrah) is zāʾid, between
+    the ʿayn and the lām (wafi 115), from the table; a form the table does not list is refused."""
+    t = zaid_table().get("madd") or {}
+    f = word_form(cls)
+    if f in (t.get("zaid") or ()):
+        return True
+    if f in (t.get("asli") or ()):
+        return False
+    raise Unsupported(f"word form {f} not in data/statements/zaid_letters.yaml (madd)")
+
+
+def _madd_before(cls, k: int) -> bool:
+    """The cluster before the hamzah k is a madd letter: a plain wāw after a ḍammah or yāʾ after a kasrah, no vowel or
+    shaddah of its own (the letter whose being zāʾid `madd_zaid` reads)."""
+    if k < 2:
+        return False
+    p = cls[k - 1]
+    r = p[0].rasm
+    return r in ("و", "ي") and _plain(p, r) and not _vowel(p) and not any(s.shadda for s in p) \
+        and (r, _vowel(cls[k - 2])) in (("و", DAMMA), ("ي", KASRA))
+
+
+def _end_vowel(prev) -> str | None:
+    """The vowel the word before ends in, read joined (its last vowel, or the vowel before its final madd letter, which
+    drops before a sākin); None where it ends in a sākin, a tanwīn or nothing."""
+    if not prev:
+        return None
+    cls = [c for c in clusters(prev) if not c[0].small and not _silent_alif(c)]
+    if not cls:
+        return None
+    c = cls[-1]
+    if c[0].tanwin:
+        return None
+    v = _vowel(c)
+    if v:
+        return v
+    if len(cls) > 1 and not any(s.sukun or s.shadda for s in c) and \
+            any(_plain(c, r) for r in ("ا", "ى", "و", "ي")):
+        return _vowel(cls[-2])
+    return None
+
+
+def _prefix_end(cls) -> int:
+    """The first cluster after the zāʾid prefixes (wafi 123), -1 if none. Letters of PREFIXES before a hamzah count as
+    zāʾid only as far as the table says (`zaid_count`)."""
     if len(cls) > 2 and cls[0][0].rasm in ("ه", "ي") and _dagger(cls[0]):   # the ها of tanbīh, the يا of the vocative
         return 1
+    n = _written_prefix(cls)
+    if n:
+        return n if zaid_count(cls) == n else -1
+    i = 0
     while i < len(cls) - 1 and cls[i][0].rasm in PREFIXES and not cls[i][0].hamzah and _vowel(cls[i]) \
             and (i == 0 or not any(s.shadda for s in cls[i])):
         i += 1
@@ -244,26 +342,57 @@ def _no_madd(p):
     return [s.but(madd=False) if s.madd else s for s in p]
 
 
-def _undaggered(p):
-    """The cluster with its small alif taken off and no madd sign (a small alif left at the end is written in full)."""
-    head = p[0].but(small=None, madd=False) if p[0].small == "alif" else p[0].but(madd=False)
-    return [head] + [s.but(madd=False) for s in p[1:] if s.small != "alif"]
-
-
 def _bare(p, vowel=None):
     """The letter of the cluster with no vowel, tanwīn, sukūn or madd (shadda and a small alif kept), then `vowel`."""
     head = p[0].but(vowel=vowel, tanwin=None, sukun=False, madd=False)
     return [head] + [s.but(vowel=None, tanwin=None, madd=False) for s in p[1:]]
 
 
-def _tashil(alif_seat: bool, v: str | None = None) -> list:
-    if alif_seat and not v:
+def _tashil(seat: str | None, v: str | None = None, hv: str | None = None) -> list:
+    """The eased hamzah, its seat kept (docs/decisions.md, "Stop forms keep the rasm"): on a wāw or yāʾ the seat and the
+    dot (U+06EC; drawn below a yāʾ, over a wāw: web/src/shape.ts `easedYa`, layout.ts `WAW_DOT`); on an alif the dot over
+    it, or below it (U+065C, `dot_below`) for a kasr hamzah (`hv`, its own vowel); with no seat the standing dot on a
+    kashida with the vowel `v` (rawm, and the option akhfash_tashil)."""
+    if seat == "ا":
+        if (v or hv) == KASRA:
+            return [Seg(rasm="ا", hamzah="below", tashil=True, alt=frozenset({"dot_below"}))]
         return [Seg(rasm="ا", hamzah="above", tashil=True)]
+    if seat in ("و", "ي"):
+        # (`v` kept on the segment, not written: the rawm's vowel, and the akhfash_tashil form stays a result of its
+        # own, as on a kashida)
+        return [Seg(rasm=seat, hamzah="above", tashil=True, vowel=v)]
     return [Seg(tatweel=True, hamzah="below" if v == KASRA else "above", vowel=v, tashil=True)]
 
 
-def _letter(rasm: str, vowel: str | None = None) -> list:
-    return [Seg(rasm=rasm, vowel=vowel)]
+def _letter(h, letter: str, vowel: str | None = None) -> list:
+    """The clusters that write the hamzah cluster `h` read as `letter` (ا و ي): on its seat, the seat kept with the
+    small letter over it where they differ (segments.small_on_seat); with no seat, a small letter in its place: a small
+    alif, on a kashida where the hamzah stood on one (ـٔ) and standing free where it stood on the line (ء: no kashida
+    added, which would join the next letter as a false tooth); a small yāʾ or wāw over a kashida where the hamzah stood on
+    one, else the small own-base wāw or yāʾ (ۥ ۦ) with the vowel."""
+    seat = _seat(h)
+    if seat:
+        return [small_on_seat(seat, letter, vowel)]
+    if letter == "ا":   # on a kashida only where the hamzah stood on one (ـٔ); on the line (ء), free (ٱٰتُونِيٓ 18:96)
+        return [[Seg(small="alif", tatweel=bool(h[0].tatweel), vowel=vowel)]]
+    if h[0].tatweel:
+        return [[Seg(small="high_waw" if letter == "و" else "high_ya", tatweel=True, vowel=vowel)]]
+    return [[Seg(small="waw" if letter == "و" else "ya", vowel=vowel)]]
+
+
+def _seat(h) -> str | None:
+    """The rasm letter the hamzah of cluster `h` is written on (ا و ي), None on the line or a kashida."""
+    x = h[0]
+    return x.rasm if x.hamzah is not None and x.rasm in ("ا", "و", "ي") and not x.tatweel and not x.wasl else None
+
+
+def _unread(h) -> list:
+    """The hamzah's wāw or yāʾ seat kept where the stop reads no letter there (naql, idghām), with the round zero of a
+    letter written and not read; an alif seat bare, as before; nothing where it has none."""
+    seat = _seat(h)
+    if seat == "ا":
+        return [[Seg(rasm="ا")]]
+    return [[Seg(rasm=seat, silent="always")]] if seat else []
 
 
 # --- step 1 and 2 ----------------------------------------------------------------------------------------------------
@@ -303,10 +432,20 @@ def spots(segs, scope: str, prev=None) -> list[Hamzah]:
         final = k == last
         if scope == "final" and not final:
             continue
+        if k == 1 and scope == "all" and not final and _wasl_sakin(cls) and (ev := _end_vowel(prev)):
+            # a sākin hamzah after hamzat al-waṣl, the word before ending in a vowel (read joined): made medial by that
+            # word as by a zāʾid letter, after its vowel (wafi 123; muradi 159-160)
+            out.append(Hamzah(1, "mid", None, ev, _classify(cls, k, False, True).seat, True, pv=ev))
+            continue
         ist = _istifham(cls, k)
         hz = _classify(cls, k, final, k == pre or _idh(cls, k) or ist)
-        out.append(replace(hz, alif_after=final and _alif_after(cls, k), mid_scope=scope == "all", istifham=ist))
+        out.append(replace(hz, istifham=ist))
     return out
+
+
+def _wasl_sakin(cls) -> bool:
+    """The word opens with hamzat al-waṣl and a sākin hamzah after it (ٱئۡتِنَا، ٱؤۡتُمِنَ)."""
+    return len(cls) > 2 and cls[0][0].wasl and cls[1][0].hamzah is not None and _vowel(cls[1]) is None
 
 
 def _istifham(cls, k: int) -> bool:
@@ -314,14 +453,6 @@ def _istifham(cls, k: int) -> bool:
     letters that make a first hamzah medial (wafi 123; muradi 232). (The segments do not tell it from a hamzah of the
     word's pattern, أئمة: a lexical tag for step 3.)"""
     return k == 1 and len(cls) > 2 and cls[0][0].hamzah is not None and _vowel(cls[0]) == FATHA
-
-
-def _alif_after(cls, k: int) -> bool:
-    """A final alif after the hamzah that the stop reads (not the alif of a fatḥ tanwīn, not a silent one): on the qiyās
-    the alif is restored at the stop and the hamzah is medial; on the rasm the alif is the hamzah's image and the lām
-    of the word is dropped, the hamzah final (muradi 109, 210, 214-215, 219-220)."""
-    return k + 2 == len(cls) and _plain(cls[k + 1], "ا") and not _silent_alif(cls[k + 1]) \
-        and not cls[k][0].tanwin and _vowel(cls[k]) == FATHA
 
 
 def _classify(cls, k: int, final: bool, zaid: bool) -> Hamzah:
@@ -349,27 +480,20 @@ def _options(opts: dict) -> frozenset:
 
 
 ALL_OPTIONS = {k: True for k in OPTIONS}   # (the lookup by label or id)
-ALIF_RESTORED = "the final alif read at the stop, the hamzah medial (the qiyās): muradi 109, 210, 219"
+# the order of the taḥqīq and the takhfīf of a vowelled hamzah made medial by a zāʾid letter (and in هؤلاء after the ها
+# of tanbīh): the takhfīf first (decisions.md 2026-12-12, ruling 3), or the taḥqīq first; which reader has which is the
+# statement `waqf_zaid_order` (the Ḥamzah print, p. 615: decisions.md 2026-12-16). Not ـئذ (ruling 2) and not a sākin
+# hamzah (ruling 1): the print marks those with the takhfīf alone (pp. 4, 49, 72).
+ORDERS = ("takhfif_first", "tahqiq_first")
 
 
-def derive(segs, hz: Hamzah, extra_length: bool = False, **opts) -> list[Derivation]:
+def derive(segs, hz: Hamzah, extra_length: bool = False, order: str = "takhfif_first", **opts) -> list[Derivation]:
     """Step 2: the derivations of one hamzah, each with the clusters it writes (`rep`) over the span from the cluster
-    before the hamzah to the hamzah (and the silent alif after it). `opts`: the OPTIONS turned on.
-
-    A hamzah with a final alif after it that the stop reads (`Hamzah.alif_after`) is read twice: final, as the rasm reads
-    it (the alif its image, the lām dropped: rasmī), and medial, as the qiyās reads it (the alif restored: qiyāsī;
-    taḥqīq for a reader who changes only the final hamzah) (muradi 109, 210, 214-215, 217, 219-220)."""
-    on = _options(opts)
-    if hz.alif_after:
-        fin = [replace(x, madhhab="r") if x.madhhab in ("q", "b") else x
-               for x in _derive(segs, replace(hz, alif_after=False), extra_length, on)]
-        if hz.mid_scope:
-            mid = [replace(x, madhhab="q", old=None, new=ALIF_RESTORED)
-                   for x in _derive(segs, replace(hz, position="mid", alif_after=False), extra_length, on)]
-        else:
-            mid = [Derivation("tahqiq", "q", None, None, new=ALIF_RESTORED + ", 217 (taḥqīq: the hamzah medial)",
-                              cite="muradi 217, 220")]
-        return fin + mid
+    before the hamzah to the hamzah. `opts`: the OPTIONS turned on. `order`: the reader's order of a vowelled hamzah
+    made medial by a zāʾid letter (ORDERS; the statement `waqf_zaid_order`)."""
+    if order not in ORDERS:
+        raise Unsupported(order)
+    on = _options(opts) | ({"tahqiq_first"} if order == "tahqiq_first" else set())
     return _derive(segs, hz, extra_length, on)
 
 
@@ -381,7 +505,6 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         h = [h[0].but(vowel=FATHA, tanwin=None)]
     hv = hz.vowel
     final = hz.position == "final"
-    alif_seat = hz.seat == "ا"
     rawm_ok = final and hv in (DAMMA, KASRA)
     out: list[Derivation] = []
     # a fatḥ tanwīn at the end becomes an alif at the stop: written after the span unless the
@@ -411,25 +534,36 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         and nxt is not None and _plain(nxt, "و") and not _vowel(nxt)
     WAW_IMAGE = "the wāw after the hamzah as its image: muradi 205, 231 (option next_letter_image)"
 
+    if hz.zaid and not hz.istifham and hz.before != "sakin":
+        # made medial by a zāʾid letter (و ف ب ل ك س by the table, ها, يا), by ـئذ, or by the word before hamzat al-waṣl:
+        # the takhfīf first, then the taḥqīq (decisions.md 2026-12-12, rulings 1-3: wafi 122-123 with n. 1; muradi
+        # 143-156, 159-160; al-Budūr gives the takhfīf alone at budur 24, 72)
+        rest = _derive(segs, replace(hz, zaid=False), extra_length, on)
+        tq = Derivation("tahqiq", "b", None, None, old="tahqiq", cite="wafi 122-123; muradi 143-145, 159")
+        if "tahqiq_first" in on and hz.vowel is not None and not _idh(cls, k):
+            return [tq] + rest
+        return rest + [tq]
     if hz.zaid:
         if hz.istifham:
             d("tahqiq", "b", None, None, None, new="taḥqīq after the hamzah of istifhām: wafi 123; muradi 232",
               cite="wafi 123; muradi 232")
-        else:
+        else:   # (after the lām of the article: the taḥqīq first, as before the rulings)
             d("tahqiq", "b", None, None, None, old="tahqiq", cite="wafi 122-123; muradi 72")
 
     sakin_like = hz.vowel is None or final
     if sakin_like and hz.before == "alif" and final:
-        dag = _dagger(p)
-        fa = [_undaggered(p), [Seg(rasm="ا", madd=True)]] if dag else [_with_madd(p)]
-        fq = [_undaggered(p), [Seg(rasm="ا")]] if dag else [_no_madd(p)]
+        # (the hamzah's wāw or yāʾ seat kept, the small alif over it: print pp. 111-112; a small alif before it is kept
+        # as written, not written in full: the stop form keeps the rasm)
+        kept = [small_on_seat(hz.seat, "ا")] if hz.seat in ("و", "ي") else []
+        fa, fq = [_with_madd(p)] + kept, [_no_madd(p)] + kept
         # qiyās: ibdāl into an alif, the three lengths (muradi 94); tas-hīl with rawm, madd or qaṣr (muradi 221)
         d("ibdal", "q", "iskan", "madd", fa, old="ibdal_madd", letter="ا", cite="muradi 94; wafi 114-115")
         d("ibdal", "q", "iskan", "tawassut", fa, letter="ا", new="tawassut: muradi 94, 221", cite="muradi 94")
         d("ibdal", "q", "iskan", "qasr", fq, old="ibdal_qasr", letter="ا", cite="muradi 94; wafi 114-115")
         if rawm_ok:
-            d("tashil", "q", "rawm", "madd", fa + [_tashil(alif_seat, hv)], old="tashil_rawm_madd", cite="muradi 221")
-            d("tashil", "q", "rawm", "qasr", fq + [_tashil(alif_seat, hv)], old="tashil_rawm_qasr", cite="muradi 221")
+            ta, tq = [_with_madd(p)], [_no_madd(p)]
+            d("tashil", "q", "rawm", "madd", ta + [_tashil(hz.seat, hv)], old="tashil_rawm_madd", cite="muradi 221")
+            d("tashil", "q", "rawm", "qasr", tq + [_tashil(hz.seat, hv)], old="tashil_rawm_qasr", cite="muradi 221")
         seat = "و" if (h[0].rasm == "و" and h[0].hamzah == "above") else "ي" if (h[0].rasm == "ي" and h[0].hamzah == "below") else None
         if seat:
             # rasm: the hamzah read as the letter it is written on (muradi 221-222 for the wāw, 224 for the yāʾ)
@@ -438,7 +572,7 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
                 v = None if mode == "iskan" else (hv if mode == "rawm" else DAMMA)
                 lengths = list(LENGTHS[mode]) + (["madd_sakin"] if extra_length and mode != "rawm" else [])
                 for ln in lengths:
-                    rep = [pq if ln == "qasr" else pa, _letter(seat, v)]
+                    rep = [pq if ln == "qasr" else pa] + _letter(h, seat, v)
                     old = {("iskan", "madd"): "rasm_madd", ("iskan", "qasr"): "rasm_qasr",
                            ("rawm", "qasr"): "rasm_rawm_qasr", ("ishmam", "madd"): "rasm_ishmam_madd",
                            ("ishmam", "qasr"): "rasm_ishmam_qasr"}.get((mode, ln))
@@ -453,16 +587,16 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         return _settle(out)
     if sakin_like and hz.pv:
         pv = hz.pv
-        d("ibdal", "b", "iskan" if final else None, None, [p, _letter(VOWEL_LETTER[pv])], old="ibdal",
+        d("ibdal", "b", "iskan" if final else None, None, [p] + _letter(h, VOWEL_LETTER[pv]), old="ibdal",
           letter=VOWEL_LETTER[pv], cite="muradi 79-80; wafi 110-112")
         if rawm_ok:
-            d("tashil", "q", "rawm", None, [p, _tashil(alif_seat, hv)], old="tashil_rawm", cite="wafi 126; muradi 192")
+            d("tashil", "q", "rawm", None, [p, _tashil(hz.seat, hv)], old="tashil_rawm", cite="wafi 126; muradi 192")
         if final and h[0].rasm == "و" and h[0].hamzah == "above":
-            d("ibdal", "r", "iskan", None, [p, _letter("و")], old="rasm", letter="و", cite="muradi 192")
-            d("ibdal", "r", "rawm", None, [p, _letter("و", hv or DAMMA)], old="rasm_rawm", letter="و",
+            d("ibdal", "r", "iskan", None, [p] + _letter(h, "و"), old="rasm", letter="و", cite="muradi 192")
+            d("ibdal", "r", "rawm", None, [p] + _letter(h, "و", hv or DAMMA), old="rasm_rawm", letter="و",
               cite="muradi 192")
             if hv == DAMMA:
-                d("ibdal", "r", "ishmam", None, [p, _letter("و", DAMMA)], letter="و",
+                d("ibdal", "r", "ishmam", None, [p] + _letter(h, "و", DAMMA), letter="و",
                   new="ishmām of the rasm wāw: muradi 192 (the ishārah)", cite="muradi 192")
         if final and hv is None and "tahqiq_sakin" in on:
             d("tahqiq", "b", "iskan", None, None, new="taḥqīq of a final hamzah sākin in the word: muradi 187 (option "
@@ -474,11 +608,11 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
             # the letter of the ibdāl merged into the same letter after it (رئيا، تؤوي: muradi 117, 185; wafi 117); the
             # wāw turned yāʾ and merged into a yāʾ after it (الرؤيا: wafi 117; muradi 118-119, 186 put it outside the
             # qaṣīd)
+            # (the رؤيا kind is a second stop form after the ibdāl, with its label: decisions.md 2026-12-12, ruling 5)
             same = nxt[0].rasm == lt
-            d("idgham", "q", None, None, [p, [nxt[0].but(shadda=True)] + nxt[1:]], letter=nxt[0].rasm, eat=1,
-              new="idghām after the ibdāl: muradi 117, 185; wafi 117" if same else
-              "the wāw of the ibdāl merged into a yāʾ: wafi 117 (muradi 118-119, 186: outside the qaṣīd)",
-              cite="muradi 117, 185-186; wafi 117")
+            d("idgham", "q", None, None, [p] + _unread(h) + [[nxt[0].but(shadda=True)] + nxt[1:]], letter=nxt[0].rasm, eat=1,
+              old=None if same else "idgham", new="idghām after the ibdāl: muradi 117, 185; wafi 117" if same else None,
+              cite="muradi 117, 185-186; wafi 117" if same else "wafi 117; muradi 118-119, 186 (outside the qaṣīd)")
         if wy_next and hz.seat is None:
             # a sākin hamzah before a wāw or yāʾ with no image in the rasm (its letter left out beside the other): ḥadhf
             # (muradi 185-186: from the qaṣīd)
@@ -490,16 +624,18 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         # is written on a wāw or yāʾ (muradi 206, 208, 225), behind option rasm_letter: wafi 119 names words of this
         # class as not read with the rasm letter (decisions.md, 2026-12-08)
         pa, pq = _with_madd(p), _no_madd(p)
-        d("tashil", "q", None, "madd", [pa, _tashil(alif_seat)] + add, old="tashil_madd", cite="wafi 114; muradi 205")
-        d("tashil", "q", None, "qasr", [pq, _tashil(alif_seat)] + add, old="tashil_qasr", cite="wafi 114; muradi 205")
+        d("tashil", "q", None, "madd", [pa, _tashil(hz.seat, None, hv)] + add, old="tashil_madd",
+          cite="wafi 114; muradi 205")
+        d("tashil", "q", None, "qasr", [pq, _tashil(hz.seat, None, hv)] + add, old="tashil_qasr",
+          cite="wafi 114; muradi 205")
         if hz.seat in ("و", "ي") and not hz.tanwin_fath and "rasm_letter" in on:
             for ln in ("madd", "qasr"):
-                d("ibdal", "r", None, ln, [pa if ln == "madd" else pq, _letter(hz.seat, hv)], letter=hz.seat,
+                d("ibdal", "r", None, ln, [pa if ln == "madd" else pq] + _letter(h, hz.seat, hv), letter=hz.seat,
                   new="the rasm letter of a medial hamzah after an alif: muradi 206, 208, 225 (option rasm_letter)",
                   cite="muradi 206, 208, 225")
         if waw_image:
             for ln in ("madd", "qasr"):
-                d("ibdal", "r", None, ln, [pa if ln == "madd" else pq, _letter("و", DAMMA)], letter="و",
+                d("ibdal", "r", None, ln, [pa if ln == "madd" else pq] + _letter(h, "و", DAMMA), letter="و",
                   new=WAW_IMAGE, cite="muradi 205")
         return _settle(out)
     if hz.before == "sakin":
@@ -507,12 +643,13 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         # (wafi 112-113, 115, 125; muradi 194-195, 199, 203-204)
         nv = None if final else hv
         tail = [s for s in h[1:] if s.small == "alif"]
-        seat = [[Seg(rasm="ا")]] if alif_seat else []
+        seat = _unread(h)
         wy = p[0].rasm in ("و", "ي") and p[0].hamzah is None and not p[0].small
         # a madd letter (a wāw after a ḍammah, a yāʾ after a kasrah) before a final hamzah: with naql and iskān or
         # ishmām its madd or qaṣr, as a madd letter before a changed hamzah (muradi 198-199; the qaṣīd's rule, wafi 114)
         pv2 = _vowel(cls[k - 2]) if k >= 2 else None
         madd = final and wy and (p[0].rasm, pv2) in (("و", DAMMA), ("ي", KASRA))
+        start = len(out)
         for mode in (MODES[hv] if final else (None,)):
             v = nv if mode in (None, "iskan", "ishmam") else hv
             old = {None: "naql", "iskan": "naql", "rawm": "naql_rawm"}.get(mode)
@@ -528,24 +665,31 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
                                               + tail] + seat + add,
                   old=old, letter=p[0].rasm, new=None if old else "ishmām after idghām: muradi 199, 204",
                   cite="muradi 199, 203-204; wafi 115, 125")
+        if wy and _madd_before(cls, k) and madd_zaid(cls):
+            # a zāʾid wāw or yāʾ (النسيء، بريء، قروء; data/statements/zaid_letters.yaml): the idghām first, then the naql
+            # (decisions.md 2026-12-12, ruling 4: wafi 115; budur 101, 105, 145 the idghām alone; muradi 100 the naql weak)
+            ours = out[start:]
+            out[start:] = [x for x in ours if x.takhfif == "idgham"] + [x for x in ours if x.takhfif != "idgham"]
         if not final and hz.seat in ("و", "ي"):
             # the rasm: the hamzah read as the letter it is written on (هزؤا، كفؤا: muradi 195-196, the nāẓim's choice;
             # موئلا: muradi 202)
-            d("ibdal", "r", None, None, [p, _letter(hz.seat, hv)] + add, letter=hz.seat,
+            d("ibdal", "r", None, None, [p] + _letter(h, hz.seat, hv) + add, letter=hz.seat,
               new="the rasm letter of a hamzah after a sākin: muradi 195-196, 202", cite="muradi 195-196, 202")
         return _settle(out)
     # medial, mutaḥarrik after a mutaḥarrik (muradi 102-103; wafi 116, 120-121)
     pv = hz.pv
     if hv == FATHA and pv == KASRA:
-        d("ibdal", "b", None, None, [p, _letter("ي", FATHA)] + add, old="ibdal_ya", letter="ي", cite="wafi 116; muradi 103")
+        d("ibdal", "b", None, None, [p] + _letter(h, "ي", FATHA) + add, old="ibdal_ya", letter="ي",
+          cite="wafi 116; muradi 103")
     elif hv == FATHA and pv == DAMMA:
-        d("ibdal", "b", None, None, [p, _letter("و", FATHA)] + add, old="ibdal_waw", letter="و", cite="wafi 116; muradi 103")
+        d("ibdal", "b", None, None, [p] + _letter(h, "و", FATHA) + add, old="ibdal_waw", letter="و",
+          cite="wafi 116; muradi 103")
     else:
         line = hz.seat is None
         d("tashil", "q" if line and (hv, pv) in ((DAMMA, KASRA), (KASRA, KASRA)) else "b", None, None,
-          [p, _tashil(alif_seat)] + add, old="tashil", cite="wafi 116")
+          [p, _tashil(hz.seat, None, hv)] + add, old="tashil", cite="wafi 116", trail=True)
         if hv == DAMMA and pv == KASRA:
-            d("ibdal", "q", None, None, [p, _letter("ي", DAMMA)], old="ibdal_ya", letter="ي",
+            d("ibdal", "q", None, None, [p] + _letter(h, "ي", DAMMA), old="ibdal_ya", letter="ي",
               cite="wafi 120 (al-Akhfash); muradi 230")
             if line:
                 d("hadhf", "r", None, None, [_bare(p, DAMMA)], old="hadhf", cite="wafi 121; muradi 230")
@@ -555,19 +699,20 @@ def _derive(segs, hz: Hamzah, extra_length: bool, on: frozenset) -> list[Derivat
         if hv == KASRA and pv == KASRA and line and nxt is not None and _plain(nxt, "ي"):
             d("hadhf", "r", None, None, [_bare(p, KASRA)], old="hadhf", cite="budur 34; wafi 121")
         if hv == KASRA and pv == DAMMA:
-            d("ibdal", "q", None, None, [p, _letter("و", KASRA)], old="ibdal_waw", letter="و", cite="wafi 120 (al-Akhfash)")
+            d("ibdal", "q", None, None, [p] + _letter(h, "و", KASRA), old="ibdal_waw", letter="و",
+              cite="wafi 120 (al-Akhfash)")
         if (hv, pv) in ((DAMMA, KASRA), (KASRA, DAMMA)) and "akhfash_tashil" in on:
-            d("tashil", "q", None, None, [p, _tashil(alif_seat, pv)] + add, letter=VOWEL_LETTER[pv],
+            d("tashil", "q", None, None, [p, _tashil(hz.seat, pv)] + add, letter=VOWEL_LETTER[pv],
               new="tas-hīl toward the letter of the vowel before: wafi 120-121; muradi 230, 232 (option akhfash_tashil)",
               cite="wafi 120-121; muradi 230")
         if waw_image:
-            d("ibdal", "r", None, None, [p, _letter("و", DAMMA)], letter="و", new=WAW_IMAGE, cite="muradi 231")
+            d("ibdal", "r", None, None, [p] + _letter(h, "و", DAMMA), letter="و", new=WAW_IMAGE, cite="muradi 231")
         if hz.seat in ("و", "ي") and hv and pv and "rasm_letter" in on:
             # the rasm: the hamzah read as the letter it is written on, where no derivation above writes that letter
             # (al-Jaʿbarī's rule, muradi 125; the second hamzah of أؤنبئكم, muradi 232; option rasm_letter)
-            rep = tuple(tuple(c) for c in [p, _letter(hz.seat, hv)] + add)
+            rep = tuple(tuple(c) for c in [p] + _letter(h, hz.seat, hv) + add)
             if all(x.rep != rep for x in out):
-                d("ibdal", "r", None, None, [p, _letter(hz.seat, hv)] + add, letter=hz.seat,
+                d("ibdal", "r", None, None, [p] + _letter(h, hz.seat, hv) + add, letter=hz.seat,
                   new="the rasm letter of a medial hamzah after a vowel: muradi 125, 232 (option rasm_letter)",
                   cite="muradi 125, 232")
     return _settle(out)
@@ -595,26 +740,41 @@ def apply(segs, combo) -> list[Seg]:
             # (no cluster before it in the word: the span is the hamzah alone, which goes where an alif follows it in
             # the word as the other hamzahs' derivations left it, an eased second hamzah's seat too: 2:140:14)
             nx = cls[k + 1][0] if k + 1 < len(cls) else None
-            if nx is not None and nx.rasm == "ا" and not nx.wasl and (nx.hamzah is None or nx.tashil):
-                del cls[k]
+            if (nx is not None and nx.rasm == "ا" and not nx.wasl and (nx.hamzah is None or nx.tashil)) or \
+                    cls[k][0].hamzah == "line":
+                del cls[k]   # (a hamzah on the line is no rasm letter: nothing is left to write; 2:140:14)
             else:
                 cls[k:k + 1] = [list(c) for c in dv.rep]
             continue
-        tail = 1
-        while k + tail < len(cls) and _plain(cls[k + tail], "ا") and _silent_alif(cls[k + tail]):
-            tail += 1   # جزؤا: the rasm alif after the hamzah goes with it
-        cls[k - 1:k + tail + dv.eat] = [list(c) for c in dv.rep]
+        # (a rasm alif after the hamzah, جزؤا, is kept: the stop form keeps the rasm)
+        new = [list(c) for c in dv.rep]
+        if any(x.imala for x in cls[k]) and dv.takhfif in ("tashil", "naql", "idgham"):
+            # the hamzah's imālah stays with its fatḥah: on the eased hamzah, the dot in its place and the imālah sign
+            # under it (budur 107, 232, 189: رأى، تراءى، ونأى; the Ḥamzah print p. 137); on the letter before where naql
+            # or idghām gives it the fatḥah (budur 247: السوأى, the alif after the wāw with imālah)
+            if dv.takhfif == "tashil":
+                new = [[x.but(imala=True) if x.tashil else x for x in c] for c in new]
+            else:
+                new[0][0] = new[0][0].but(imala=True)
+        if dv.trail:
+            trail = [s for s in cls[k][1:] if s.small == "alif"]
+            if trail and new[1][0].tatweel:   # (the standing dot: the small alif on a kashida of its own after it)
+                new[2:2] = [[t.but(tatweel=True)] for t in trail]
+            else:
+                new[1] += trail
+        cls[k - 1:k + 1 + dv.eat] = new
     return _flat(cls)
 
 
-def combos(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts):
+def combos(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, order: str = "takhfif_first",
+           **opts):
     """Step 4: the combinations of one derivation per hamzah (`spots` order): within one madhhab (all q or b, then all r
     or b), or every combination with `mixed`. Each is a tuple of (Hamzah, Derivation). `opts`: the other OPTIONS;
     `prev`: the word before, read joined (`spots`)."""
     hzs = spots(segs, scope, prev)
     if not hzs:
         return [()]
-    per = [[(hz, dv) for dv in derive(segs, hz, extra_length, **opts)] for hz in hzs]
+    per = [[(hz, dv) for dv in derive(segs, hz, extra_length, order, **opts)] for hz in hzs]
     out, seen = [], set()
     routes = [None] if mixed else ["q", "r"]
     for route in routes:
@@ -625,7 +785,20 @@ def combos(segs, scope: str, mixed: bool = False, extra_length: bool = False, pr
             if key not in seen:
                 seen.add(key)
                 out.append(c)
-    return out
+    # two tas-hīls after alifs in one word: the equal lengths first, the unequal pairs after them (decisions.md
+    # 2026-12-12, ruling 7: budur 65 the equal ones; muradi 225 both), within each group of the first hamzah's taḥqīq or
+    # takhfīf (ruling 3 as decided on 2026-12-16)
+    if not any(_unequal(c) for c in out):
+        return out
+    groups: dict = {}
+    for c in out:
+        groups.setdefault(c[0][1].takhfif == "tahqiq", []).append(c)
+    return [c for cs in groups.values() for c in [x for x in cs if not _unequal(x)] + [x for x in cs if _unequal(x)]]
+
+
+def _unequal(combo) -> bool:
+    """The combination eases two hamzahs or more by tas-hīl after an alif with different lengths."""
+    return len({dv.length for _, dv in combo if dv.takhfif == "tashil" and dv.length is not None}) > 1
 
 
 def _key(segs, combo) -> tuple:
@@ -633,11 +806,12 @@ def _key(segs, combo) -> tuple:
             tuple((dv.mode, dv.length if dv.length != "madd_sakin" else "madd_sakin") for _, dv in combo))
 
 
-def forms(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts) -> list[Result]:
+def forms(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, order: str = "takhfif_first",
+          **opts) -> list[Result]:
     """Step 3: the distinct results of the stop on the word (in the order of their first combination), each with the
     combinations behind it. A word with nothing to change has one result, itself."""
     out: dict = {}
-    for c in combos(segs, scope, mixed, extra_length, prev, **opts):
+    for c in combos(segs, scope, mixed, extra_length, prev, order, **opts):
         w = apply(segs, c)
         k = _key(w, c)
         if k not in out:
@@ -666,14 +840,38 @@ def stop_factor(segs, changed_final: bool, arid: bool = True) -> int:
     return sum(3 if arid and m != "rawm" else 1 for m in modes)
 
 
-def count(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, **opts) -> int:
+def count(segs, scope: str, mixed: bool = False, extra_length: bool = False, prev=None, order: str = "takhfif_first",
+          **opts) -> int:
     """The number of distinct readings of the stop on the word: each result × the stop's own factor (`stop_factor`)."""
     hzs = spots(segs, scope, prev)
     final = any(h.position == "final" for h in hzs)
     # (the stop's own factor read on the word before the waqf: a medial hamzah eased does not take the madd ʿāriḍ away;
     # a derivation that leaves no madd letter there does)
     return sum(stop_factor(segs, final, all(d.arid for d in r.derivations[0]))
-               for r in forms(segs, scope, mixed, extra_length, prev, **opts))
+               for r in forms(segs, scope, mixed, extra_length, prev, order, **opts))
+
+
+# --- the rasm kept --------------------------------------------------------------------------------------------------
+
+def rasm(segs) -> str:
+    """The word's rasm letters: its letters without the marks, the small letters, the hamzah's head and the kashida;
+    alif al-waṣl an alif; a yāʾ with or without its dots one letter (ي)."""
+    return "".join("ي" if s.rasm == "ى" else s.rasm for s in segs if s.rasm and not s.small)
+
+
+def rasm_problems(segs, scope: str, prev=None, order: str = ORDERS[0]) -> list[tuple[str, str]]:
+    """The stop forms of the word (every combination, every option on) that do not keep its rasm (docs/decisions.md,
+    "Stop forms keep the rasm"): [(label or derivation ids, the form's rasm)]. One change is not the hamzah's: the alif
+    of a fatḥ tanwīn read at the stop, written after a hamzah that has none (بناء، ماء: muradi 204-205)."""
+    want = rasm(segs)
+    tanwin = any(h.tanwin_fath for h in spots(segs, scope, prev))
+    out = []
+    for c in combos(segs, scope, prev=prev, order=order, **ALL_OPTIONS):
+        got = rasm(apply(segs, c))
+        if got != want and not (tanwin and got == want + "ا"):
+            ds = tuple(d for _, d in c)
+            out.append((label(ds) or "+".join(d.id for d in ds), got))
+    return out
 
 
 # --- the rules -------------------------------------------------------------------------------------------------------
@@ -699,6 +897,24 @@ def _scope(w) -> str:
     return next((t.split(":")[1] for t in (w[-1].tags if w else ()) if t.startswith("waqf:")), "none")
 
 
+def find_order(ctx: Ctx) -> list[Site]:
+    """The stopped word, where `find_scope` finds it: the reader's order of the taḥqīq of a vowelled hamzah made medial
+    by a zāʾid letter (ORDERS)."""
+    return [Site("waqf_zaid_order", s.seg) for s in find_scope(ctx)]
+
+
+def act_order(ctx: Ctx, site: Site, v: str) -> list:
+    if v not in ORDERS:
+        raise Unsupported(v)
+    w = ctx.word
+    w[-1] = w[-1].but(tags=w[-1].tags | {f"waqf_order:{v}"})
+    return []
+
+
+def _order(w) -> str:
+    return next((t.split(":")[1] for t in (w[-1].tags if w else ()) if t.startswith("waqf_order:")), ORDERS[0])
+
+
 def find_waqf(ctx: Ctx) -> list[Site]:
     w = ctx.word
     if not ctx.stop or not w or not spots(w, _scope(w), ctx.prv):
@@ -712,11 +928,12 @@ def act_waqf(ctx: Ctx, site: Site, v: str) -> list:
     option on), or "" for the first result of `forms`."""
     w = ctx.word
     scope = _scope(w)
+    order = _order(w)
     if v in ("", None):
-        new = forms(w, scope, prev=ctx.prv)[0].segments
+        new = forms(w, scope, prev=ctx.prv, order=order)[0].segments
     else:
         hit = None
-        for c in combos(w, scope, prev=ctx.prv, **ALL_OPTIONS):
+        for c in combos(w, scope, prev=ctx.prv, order=order, **ALL_OPTIONS):
             ds = tuple(dv for _, dv in c)
             if label(ds) == v or "+".join(dv.id for dv in ds) == v:
                 hit = c
@@ -727,11 +944,12 @@ def act_waqf(ctx: Ctx, site: Site, v: str) -> list:
     tags = w[-1].tags
     w[:] = new
     if w:
-        w[-1] = w[-1].but(tags=w[-1].tags | {t for t in tags if t.startswith("waqf:")})
+        w[-1] = w[-1].but(tags=w[-1].tags | {t for t in tags if t.startswith(("waqf:", "waqf_order:"))})
     return [(ctx.i, j) for j in range(len(w))]
 
 
 WAQF_RULES = (
     Rule("waqf_scope", "f", find_scope, act_scope),
+    Rule("waqf_order", "f", find_order, act_order),
     Rule("waqf", "f", find_waqf, act_waqf),
 )

@@ -55,7 +55,7 @@ export const SLICE_STYLE: Style = {
     ["hamzatayn", "#ff7f0e"], ["hamz_", "#ff7f0e"], ["munfasil", "#1f4e9c"], ["muttasil", "#3a7bd5"],
     ["badal", "#6baed6"], ["lin_hamz", "#08519c"], ["madd_arid", "#4a90a4"], ["sakt", "#555555"],
     ["iltiqa", "#aa6600"], ["tarqiq", "#999999"], ["taghliz", "#999999"],
-    ["farsh_feature", { ishmam: "#b0006e", ikhtilas: "#cc5500" }],
+    ["farsh_feature", { ishmam: "#b0006e", ikhtilas: "#cc5500", imala: "#76923c", taqlil: "#c58b00" }],
   ],
   fallback: "#7f7f7f",
   wajhFallback: "#76923c",

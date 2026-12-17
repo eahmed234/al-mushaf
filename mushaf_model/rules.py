@@ -555,7 +555,7 @@ FAMILY = {"ya_idafa": "yaa", "silah_listed": "silah", "silah_ha": "silah", "sila
           "munfasil": "madd", "lazim": "madd", "badal": "madd", **{r.name: "madd" for r in MADD_KEY_RULES},
           **{r.name: "hamz" for r in HAMZ_RULES},
           **{r.name: "idgham" for r in IDGHAM_RULES}, "imala": "imala", "ha_jam": "ha_mim_jam", "ya_zaida": "ya_zaida",
-          "waqf_scope": "waqf", "waqf": "waqf"}
+          "waqf_scope": "waqf", "waqf_order": "waqf", "waqf": "waqf"}
 
 
 # --- which rule of a stratum finds a site next ------------------------------------------------------------------------

@@ -434,6 +434,26 @@
       rows, but their dhawāt al-yāʾ and al-rāʾ are fatḥ (idah 143-144, data/usul/imala.yaml) and no page gives them this word''s taqlīl (judgement
       call, batch 3)'
   - text: يَٰبُشۡرٰ۪يَ
+    feature:
+      name: imala
+      at: 3
+    readers:
+    - duri_abuamr
+    - susi
+    khulf:
+    - duri_abuamr
+    - susi
+    from:
+    - '012#12 wafi 294: بإثبات الياء ساكنة في الوقف مفتوحة في الوصل'
+    - '012#12 wafi 295: بإمالة الألف'
+    note: 'Abū ʿAmr''s imālah, the second of his three wujūh (fatḥ, imālah, taqlīl: wafi 295, budur 162): the imālah sign U+06EA under the rāʾ,
+      the spine''s own (Ḥafṣ''s مَجۡر۪ىٰهَا), which the letters write alike for imālah and taqlīl; the feature names the degree (mushaf_core/farsh_features.py).
+      Split from the taqlīl group 2026-12-17: a choice saved as the bare text reads this group, the first with it. Rewritten 2026-12-02 (batch
+      3 audit): the writer had left the imālah options to the uṣūl, which do not reach this alif once the yāʾ follows'
+  - text: يَٰبُشۡرٰ۪يَ
+    feature:
+      name: taqlil
+      at: 3
     readers:
     - warsh
     - duri_abuamr
@@ -444,11 +464,8 @@
     from:
     - '012#12 wafi 294: بإثبات الياء ساكنة في الوقف مفتوحة في الوصل'
     - '012#12 wafi 295: بالتقليل (بين بين)'
-    - '012#12 wafi 295: بإمالة الألف'
-    note: 'Warsh''s taqlīl («ورش بين بين أي قللها») and Abū ʿAmr''s imālah and taqlīl (wafi 295, his second and third wujūh): the imālah sign
-      U+06EA under the rāʾ, the spine''s own (Ḥafṣ''s مَجۡر۪ىٰهَا), for taqlīl and imālah alike (they differ only in degree, text-invisible);
-      KFGQPC''s Warsh prints يَٰبُشْرٰ۪يَ. Rewritten 2026-12-02 (batch 3 audit): the writer had left the imālah options to the uṣūl, which do
-      not reach this alif once the yāʾ follows'
+    note: 'Warsh''s taqlīl («ورش بين بين أي قللها», wafi 295; budur 162) and Abū ʿAmr''s third wajh (wafi 295, budur 162): the letters of the
+      imālah group, the feature names the degree; KFGQPC''s Warsh prints يَٰبُشْرٰ۪يَ'
 '12:23:3':
   hafs: هُوَ
   case: k816

@@ -664,7 +664,8 @@ export function justify(runs: Run[], ctx: FitContext, opt: JustifyOptions = {}):
       }
     }
     const dot = run.item.t === "word" && run.item.text != null ? run.item.dot : undefined;
-    return { fs, ...pieces(shaper, run.text, fs.length ? fs : undefined, DOT, dot) };
+    const taqlil = run.item.t === "word" && run.item.text != null ? run.item.taqlil : undefined;
+    return { fs, ...pieces(shaper, run.text, fs.length ? fs : undefined, DOT, dot, taqlil) };
   };
   /** A word's advance under the features: `shape`'s, without building its pieces when the word has no standalone-dot
    *  letter and its shaping no tatweel glyph (then `pieces`' advance is the shaped advance exactly). */

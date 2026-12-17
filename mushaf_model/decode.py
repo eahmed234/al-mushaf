@@ -37,7 +37,7 @@ MARKS = {**{g: "vowel" for g in W.VOWEL.values()}, **{g: "vowel+tanwin" for g in
          W.DOT: "tashil|ishmam", W.SMALL_SIN: "sakt|sin", W.SAJDAH_LINE: "line",
          **{g: "pause" for g in W.PAUSE.values()},   # (the boundary's, like the sajdah sign)
          W.SMALL["alif"]: "small", W.SMALL["high_ya"]: "small",
-         W.SMALL["high_nun"]: "small"}
+         W.SMALL["high_nun"]: "small", W.SMALL["high_waw"]: "small"}
 INVENTORY = {**BASES, **MARKS}   # code point → field
 
 _HAMZAH = {b: (seat, place) for (seat, place), (b, m) in W.HAMZAH_BASE.items() if not m}
@@ -126,6 +126,11 @@ def _mark(cur: Seg, m: str, word: str) -> Seg:
             raise Undecodable(f"{word!r}: a hamzah mark on {cur!r}")
         return _set(cur, word, hamzah="above" if m == W.HAMZA_ABOVE else "below")
     if kind == "imala":
+        if m == W.IMALA and cur.rasm == "ا" and not (cur.wasl or cur.hamzah or cur.small or cur.tatweel or cur.vowel
+                                                   or cur.imala or cur.shadda or cur.madd):
+            # the low dot on a bare alif: a kasr hamzah's tas-hīl on its alif seat (stop forms; no text has an imālah
+            # sign on an alif)
+            return _set(cur, word, tashil=True).but(hamzah="below", alt=cur.alt | {"dot_below"})
         s = _set(cur, word, imala=True)
         if m == W.IMALA_LOZENGE:
             s = s.but(alt=s.alt | {"imala_lozenge"})

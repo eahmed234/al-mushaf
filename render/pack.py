@@ -46,7 +46,7 @@ word's item, then number the rules 1, 2, … in reading order of their owners (t
 `slot` is its word's unless it carries its own) and put the numbers back in. That is the whole client.
 
 Choice semantics (`resolve`, the same as Mushaf.read): a key not on the page is ignored; an uṣūl or farsh key on the
-page must name one of its wujūh there (else ValueError); a tied key takes its parent's wajh; with no `waqf` label, or one
+page must name one of its wujūh there, a farsh key also by its bare text (`wajh_index`; else ValueError); a tied key takes its parent's wajh; with no `waqf` label, or one
 the stop word doesn't have, the stop takes its first form the page's constraints allow with the other keys, else its
 first (Mushaf.read the same: Khallād with no sakt on al- stops on ٱلۡأَرۡضِ with naql, ruled 2026-12-05). The resolved
 uṣūl wujūh (every "u" key, in `keys` order, and the "w" key's label) are put through `as_base` (a finer key's wajh also
@@ -127,6 +127,17 @@ def digest(v: dict) -> str:
     return hashlib.sha256(canonical(v)).hexdigest()
 
 
+def wajh_index(wujuh: list, kind: str, wajh: str) -> int:
+    """The index of `wajh` among a key's wujūh, -1 if none. A farsh key's bare text (a choice saved before two groups
+    of the same letters were told apart by a feature, "text +taqlil@3") names the first with that text, as
+    mushaf_model.span `pick` and web/src/pack.ts `wajhIndex` read it."""
+    if wajh in wujuh:
+        return wujuh.index(wajh)
+    if kind == "f":
+        return next((i for i, w in enumerate(wujuh) if w.split(" +")[0] == wajh), -1)
+    return -1
+
+
 def indices(pack: dict, choice: dict) -> list[int]:
     """The wajh index of every key of the page under `choice` (ValueError for a wajh the page's key doesn't have). The
     stop's form, where the choice names none the page has, is the first the page's constraints allow with the other
@@ -140,9 +151,10 @@ def indices(pack: dict, choice: dict) -> list[int]:
                 free = len(out)
             out.append(wujuh.index(v) if v in wujuh else 0)
         elif name in choice:
-            if choice[name] not in wujuh:
+            i = wajh_index(wujuh, kind, choice[name])
+            if i < 0:
                 raise ValueError(f"{pack['rawi']} has no {name}={choice[name]} on page {pack['page']}; has {wujuh}")
-            out.append(wujuh.index(choice[name]))
+            out.append(i)
         else:
             out.append(0)
     pos = {k[0]: i for i, k in enumerate(pack["keys"])}
