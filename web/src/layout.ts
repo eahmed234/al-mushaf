@@ -54,7 +54,8 @@
  * - A coloured letter takes its entry stroke too: the stroke into a letter is the previous glyph's left connector
  *   (DigitalKhatt's glyphs carry their exit stroke, kashida included), so where a letter's colour differs from the
  *   letter it joins before it, that glyph's connector (`exitEnd`, measured on its outline) is drawn again in the
- *   letter's colour (`DrawGlyph.join`, clipped), as the printed muṣḥafs colour a letter with its join.
+ *   letter's colour (`DrawGlyph.join`, clipped), as the printed muṣḥafs colour a letter with its join: not into an
+ *   alif, and a final yāʾ with its whole head (`yaHeadEnd`); the dots of the letter before keep its colour.
  * - The standalone tas-hīl dot letter (the word's `dot` ranges: tatweel + U+06EC) is drawn as checks/sheets/render.py `Renderer.pieces`
  *   does: shaped between ZWNJs, the tatweel not drawn, the dot scaled and centred between its neighbours' ink.
  */
@@ -387,6 +388,8 @@ export interface Piece {
   scale: number;
   ch: number;
   letter: number;
+  /** A glyph set on its letter with no width of its own: a letter's dots (which share its `ch`), a vowel, a sign. */
+  over?: true;
 }
 
 /** checks/sheets/render.py `Renderer.pieces` defaults. */
@@ -632,15 +635,17 @@ const RIGHT_JOINING = /^[\u0622-\u0625\u0627\u0629\u062f-\u0632\u0648\u0671-\u06
  * Code point index of a letter → the colour of the letter after it, where that letter is coloured otherwise and joins
  * it: the stroke into a letter is drawn by the glyph before it (DigitalKhatt's glyphs carry their exit stroke at their
  * left end, lengthened there by the kashida features), so a coloured letter's entry takes its colour from that glyph's
- * connector (`exitEnd`). Marks are skipped (they join nothing and break no join).
+ * connector (`exitEnd`). Marks are skipped (they join nothing and break no join). An alif takes no stroke: its glyph
+ * has its own foot, and the prints colour the alif alone (Abū Jaʿfar p247 تَاوِيلُ; feedback, 2026-12-17).
  */
+const ALIF_LETTER = /^[\u0622\u0623\u0625\u0627\u0671]$/u;
 export function joinColours(cps: readonly string[], colourAt: readonly (string | undefined)[]): Map<number, string> {
   const out = new Map<number, string>();
   let prev = -1;
   cps.forEach((c, i) => {
     if (MARK.test(c)) return;
     const col = colourAt[i];
-    if (prev >= 0 && col !== undefined && col !== colourAt[prev] && DUAL_JOINING.test(cps[prev]) &&
+    if (prev >= 0 && col !== undefined && col !== colourAt[prev] && DUAL_JOINING.test(cps[prev]) && !ALIF_LETTER.test(c) &&
       (DUAL_JOINING.test(c) || RIGHT_JOINING.test(c))) out.set(prev, col);
     prev = i;
   });
@@ -651,8 +656,9 @@ export function joinColours(cps: readonly string[], colourAt: readonly (string |
 // units thick, its top at most ~125 units up where a kashida rises into the next letter). Measured on the outline: from
 // the ink's left edge, while every vertical cut of the outline is at most JOIN_THICK thick (a body starts where the cut
 // thickens: the medial hāʾ's loop at ~67 units, a kashida's tooth) and tops out at most
-// JOIN_TOP, in JOIN_STEP steps. Cached per glyph id per shaper.
-const JOIN_THICK = 100, JOIN_TOP = 130, JOIN_STEP = 10, JOIN_MIN = 20;
+// JOIN_TOP, in JOIN_STEP steps; it ends at the last cut that is the stroke alone, so no sliver of the body (the tooth's
+// tip leaning over the stroke, تَا) is taken with it. Cached per glyph id per shaper.
+const JOIN_THICK = 100, JOIN_TOP = 130, JOIN_STEP = 2, JOIN_MIN = 20;
 const exitCache = new WeakMap<object, Map<number, number>>();
 
 /** Where glyph `g`'s left connector ends, font units in the glyph's own coordinates; 0 when it has none (its ink does
@@ -671,10 +677,22 @@ export function exitEnd(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: num
       const [h, top] = verticalCut(polys, x);
       if (h <= 0 || h > JOIN_THICK || top > JOIN_TOP) break;
     }
+    x -= JOIN_STEP;
     if (x - x0 >= JOIN_MIN) v = Math.min(x, x1);
   }
   m.set(g, v);
   return v;
+}
+
+/** A toothed letter before a final yāʾ (نِي): the font draws the yāʾ's head with the tooth's glyph, down its left side
+ *  and under it. Where that head ends (the tooth's tip), font units; 0 where the glyph is no such one. The prints colour
+ *  the head with the yāʾ (Abū Jaʿfar p236 يَٰبُنَيِّ). */
+const TOOTH = /^[\u0626\u0628\u062a\u062b\u0646\u064a\u0649]$/u, FINAL_YA = /^[\u0626\u0649\u064a]$/u, HEAD_BELOW = -60;
+export function yaHeadEnd(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: number): number {
+  const [x0, y0, x1] = src.inkBounds(g);
+  if (Math.abs(x0) > 30 || y0 > HEAD_BELOW) return 0;
+  const tip = outlinePolys(src.glyphCommands(g)).flat().reduce((a, b) => (b[1] > a[1] ? b : a));
+  return tip[0] < x1 ? tip[0] : 0;
 }
 
 export type Pt = [number, number];
@@ -1448,7 +1466,7 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
       gy = c === 0x065c ? lowDotY(shaper)   // the imālah sign: where the font sets it under a kashida, the dot over it
         : LOW_VOWELS.has(c) ? dotBottom - p.vowelGap - vy1 : dotTop + p.vowelGap - vy0;
     }
-    return { g: q.g, x: gx, y: gy, scale: sc, ch: q.ch, letter: q.letter };
+    return { g: q.g, x: gx, y: gy, scale: sc, ch: q.ch, letter: q.letter, ...(q.ax === 0 ? { over: true as const } : {}) };
   });
   return { pieces: out, advance: x };
 }
@@ -1761,15 +1779,16 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
           }
         }
       }
-      const joins = colourAt.length ? joinColours(Array.from(run.text), colourAt) : null;
+      const cps = Array.from(run.text), joins = colourAt.length ? joinColours(cps, colourAt) : null;
       for (const p of run.pieces) {
         if (p.g === 0) warnings.push(`.notdef in ${slot ?? "āyah end"} ${JSON.stringify(run.text)}`);
         const dg: DrawGlyph = { g: p.g, x: x + p.x * s * xs, y: y - p.y * s, scale: s * p.scale, colour: colourAt[p.ch] ?? base, slot };
         if (ruleAt[p.ch] !== undefined) dg.rule = ruleAt[p.ch];
         if (xs !== 1) dg.sx = xs;
-        const jc = joins?.get(p.ch);
+        const jc = p.over ? undefined : joins?.get(p.ch);   // (the letter's dots are no stroke: they keep its colour)
         if (jc !== undefined && jc !== dg.colour) {
-          const e = exitEnd(shaper, p.g);
+          const next = cps.slice(p.ch + 1).find((c) => !MARK.test(c)) ?? "";
+          const e = exitEnd(shaper, p.g) || (TOOTH.test(cps[p.ch]) && FINAL_YA.test(next) ? yaHeadEnd(shaper, p.g) : 0);
           if (e > 0) dg.join = { colour: jc, x: dg.x + e * dg.scale * xs };
         }
         if (opt.maddForm && it.t === "word" && it.maddB?.some(([a, b]) => p.ch >= a && p.ch < b) && p.g === maddahG) {

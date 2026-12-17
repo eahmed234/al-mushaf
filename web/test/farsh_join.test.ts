@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { exitEnd, joinColours, layoutPage, type Item, type PageView } from "../src/layout.ts";
+import { exitEnd, joinColours, layoutPage, outlinePolys, verticalCut, yaHeadEnd, type Item, type PageView } from "../src/layout.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
@@ -63,6 +63,35 @@ test("exitEnd: the medial hāʾ's connector ends before its loop; a glyph with n
   // broken input: an alif, whose ink at its origin is its upright, not a thin baseline stroke
   const alif = shaper.shapeWord("ا").glyphs[0];
   assert.equal(exitEnd(shaper, alif.g), 0);
+});
+
+test("a letter's dots keep its colour where the next letter is coloured, and the cut takes the stroke alone", () => {
+  // the alif after a tāʾ (Abū Jaʿfar's تَاوِيلُ 12:100:11) and the mīm after one (كُنتُمُۥ 12:43:22): feedback, 2026-12-17
+  for (const [slot, text, diff] of [["12:100:11", "تَاوِيلُ", [2, 3]], ["12:43:22", "كُنتُمُۥ", [5, 8]], ["12:5:2", "يَٰبُنَيِّ", [7, 10]]] as const) {
+    const dl = layoutPage(shaper, view([word({ slot, text, hafs: text, farsh: true, diff: [[...diff]] })]), { style: SLICE_STYLE, geometry: geom });
+    const at = shaper.shapeWord(text).glyphs, dots = new Set(at.filter((g) => g.ax === 0).map((g) => g.g));
+    const gs = glyphsOf(dl, slot);
+    assert.ok(gs.some((g) => g.colour === SLICE_STYLE.farsh), slot);
+    for (const g of gs) if (g.join) assert.ok(!dots.has(g.g), `${slot}: a sign of the letter is cut in two`);
+    // one join: into the mīm, and the yāʾ's head on the nūn's glyph; none into the alif
+    assert.equal(gs.filter((g) => g.join).length, slot === "12:100:11" ? 0 : 1, slot);
+    // the broken input: the dots' own glyph passes for a stroke (its ink starts at its origin, low and thin)
+    const before = at.find((g) => g.cl === diff[0] - 2 && g.ax === 0)!;
+    assert.ok(exitEnd(shaper, before.g) > 0, slot);
+  }
+  // up to the cut the outline is the stroke alone (nothing over 130 units up); a step further it is the tooth
+  const ta = shaper.shapeWord("تَاوِيلُ").glyphs.find((g) => g.cl === 0 && g.ax > 0)!;
+  const e = exitEnd(shaper, ta.g), polys = outlinePolys(shaper.glyphCommands(ta.g));
+  for (let x = 0; x <= e; x++) assert.ok(verticalCut(polys, x)[1] <= 130, `${x}`);
+  assert.ok(verticalCut(polys, e + 10)[1] > 130);
+});
+
+test("a final yāʾ's head is coloured with it up to the tooth before; a plain tooth has no such head", () => {
+  const gs = shaper.shapeWord("يَٰبُنَيِّ").glyphs, nun = gs.find((g) => g.cl === 5 && g.ax > 0)!, ba = gs.find((g) => g.cl === 3 && g.ax > 0)!;
+  assert.equal(exitEnd(shaper, nun.g), 0);
+  const e = yaHeadEnd(shaper, nun.g), [, , x1] = shaper.inkBounds(nun.g);
+  assert.ok(e > 100 && e < x1, `${e}`);
+  assert.equal(yaHeadEnd(shaper, ba.g), 0);   // the broken input: the bāʾ in the word's middle
 });
 
 const has = (rawi: string, page: number) => existsSync(join(VIEWS, `${rawi}_p${String(page).padStart(3, "0")}.json`));

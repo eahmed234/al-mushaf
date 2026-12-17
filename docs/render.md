@@ -254,7 +254,8 @@ the stroke into a letter belongs to the glyph before it (each glyph carries its 
 by the kashida features), so `layout.ts` measures that glyph's connector on its outline (`exitEnd`: the thin baseline
 run from its origin, ending where the cut thickens past 100 units or rises past 130) and draws that part again in the
 letter's colour (`DrawGlyph.join`, clipped in both painters). Only between letters that join (`joinColours`: a
-dual-joining letter before a joining one). MuPDF ignores SVG clip paths, so `npm run render --png` uses rsvg-convert.
+dual-joining letter before a joining one). The prints' limits (2026-12-17; Abū Jaʿfar p236, 247): no stroke into an
+alif, a final yāʾ with its whole head (`yaHeadEnd`), and the dots of the letter before in that letter's colour. MuPDF ignores SVG clip paths, so `npm run render --png` uses rsvg-convert.
 Python: `render.page.drawn_item`; TypeScript: `layout.ts drawnItem`.
 
 **Numbering.** Ḥafṣ and Shuʿbah use the Kūfī count, Warsh and Qālūn the Madanī akhīr, al-Bazzī and Qunbul the Makkī,
