@@ -28,9 +28,9 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | What | State | As recorded on |
 |---|---|---|
 | Layout and views | line breaks for all 604 Madinah pages (`data/layout/madinah15.json`); page view schema 5; 8,412 views exported from the model (Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49 and 268-604; 38 more), for tests and corpus checks only | 2026-12-10 (stage 4) |
-| Reading packs | build/pack is the model's from 50780cf (deployed 2026-12-16): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors; `prove` 34,816 cases, 0 failures; stop forms on the 50 sūrah-end pages only | 2026-12-16 |
+| Reading packs | build/pack is the model's from 60c59d0 (deployed 2026-12-17): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors; `prove` 34,818 cases, 0 failures; stop forms on the 50 sūrah-end pages only | 2026-12-17 |
 | Pack contract | [docs/packs.md](docs/packs.md): `pack/v5/index.json`, files named by sha256, cached for good; 1,541 files, 197.7 MB raw, 22.6 MB gzip | 2026-12-07 |
-| Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-16 from ea40b3a (the text layer, the notices; packs unchanged: 50780cf, the alif between two hamzahs at 43:19, 46:20, 68:14, tag `pack-v5-2026-12-16.2`); before it the eased hamzah without an added letter at 32 places, and drawn as KFGQPC draws it (tag `pack-v5-2026-12-16`); before it the missing imālah and sakt and Warsh's wujūh of two hamzahs (tag `pack-v5-2026-12-15`; before it `pack-v5-2026-12-13` the farsh corrections of 18-114, `pack-v5-2026-12-12` idghām ṣaghīr across words and the joined page end, `pack-v5-2026-12-11` the badal's wāw and yāʾ, `pack-v5-2026-12-10.2` Qālūn's tie, `pack-v5-2026-12-10` the switch, `pack-v5-2026-12-07` the old engine's last); live index checked against the build | 2026-12-15 |
+| Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-17 from 60c59d0 (the stop forms that keep the rasm, the three signs; tag `pack-v5-2026-12-17`); before it the text layer and the notices (ea40b3a; packs 50780cf, the alif between two hamzahs at 43:19, 46:20, 68:14, tag `pack-v5-2026-12-16.2`); before it the eased hamzah without an added letter at 32 places, and drawn as KFGQPC draws it (tag `pack-v5-2026-12-16`); before it the missing imālah and sakt and Warsh's wujūh of two hamzahs (tag `pack-v5-2026-12-15`; before it `pack-v5-2026-12-13` the farsh corrections of 18-114, `pack-v5-2026-12-12` idghām ṣaghīr across words and the joined page end, `pack-v5-2026-12-11` the badal's wāw and yāʾ, `pack-v5-2026-12-10.2` Qālūn's tie, `pack-v5-2026-12-10` the switch, `pack-v5-2026-12-07` the old engine's last); live index checked against the build | 2026-12-17 |
 | Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
 | App entry | `web/src/app.ts`, `store.ts`, `npm run build:app` (docs/render.md "The app entry"): the reader on bundled packs, synced from the site | 2026-12-07 |
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
@@ -69,7 +69,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   188-189, 232).
 - **تراءا 26:61:2, Warsh and al-Kisāʾī** (correction approved 2026-12-17, decisions.md): Warsh fatḥ alone in waṣl,
   fatḥ or taqlīl of the hamzah at a stop; al-Kisāʾī fatḥ in waṣl, imālah of the hamzah at a stop (budur 232; wafi
-  146-147). To be built after the present work is published.
+  146-147). Next to build.
 - **Left by the farsh of 18-114:** `combine`'s 20 lines; 22 places only al-Futūḥ states.
   Ruways' start at 80:25 (idah 287) has no start condition.
 
