@@ -132,13 +132,20 @@ def find_ibdal_sakin(ctx: Ctx) -> list[Site]:
 
 def act_ibdal_sakin(ctx: Ctx, site: Site, v: str) -> list:
     """ibdal: the hamzah becomes its seat letter; with no seat, the madd letter of the vowel before it, written as a small
-    letter in the hamzah's place (`_as_letter`: no rasm letter added), or nothing after an alif (the two alifs meet)."""
+    letter in the hamzah's place (`_as_letter`: no rasm letter added), or nothing after an alif (the two alifs meet).
+    ibdal_idgham (Abū Jaʿfar's رؤيا, idah 104, budur 160, 187): the hamzah made a wāw, the wāw a yāʾ, merged into the yāʾ
+    after it: the hamzah has no seat, so only that yāʾ is written, doubled (his print p236, 240, 247, 288, 450, 514)."""
     if v in NONE:
         return []
-    if v != "ibdal":
+    if v not in ("ibdal", "ibdal_idgham"):
         raise Unsupported(v)
     w, j = ctx.word, site.seg
     s = w[j]
+    if v == "ibdal_idgham":
+        if s.hamzah != "line" or j + 1 >= len(w) or w[j + 1].rasm != "ي" or w[j + 1].vowel is None:
+            raise Unsupported(v)
+        w[j:j + 2] = [w[j + 1].but(shadda=True)]
+        return [(ctx.i, j)]
     if s.hamzah == "above" and s.rasm in ("ا", "و", "ي") and not s.tatweel:
         w[j] = _t(s.but(hamzah=None, sukun=False), "from_hamzah")
         return [(ctx.i, j)]

@@ -5,7 +5,8 @@ and the small letter goes on it, as the stop forms write it (mushaf_model/hamz.p
   - two hamzahs across words, the second made a wāw or yāʾ (wafi 96; and Warsh's yāʾ of 2:31, 24:33, wafi 93-94): its
     alif kept with U+08F3 / U+06E7 over it, the vowel on the alif; a second hamzah on the line (ءَالِهَةٗ 21:99, ءَايَةٗ
     26:4) a small own-base yāʾ (U+06E6) with its vowel;
-  - a sākin hamzah with no seat made a madd letter (al-Sūsī's and Abū Jaʿfar's رؤيا, wafi 99-100): a small wāw (U+06E5);
+  - a sākin hamzah with no seat made a madd letter (al-Sūsī's رؤيا, wafi 99-100; Abū Jaʿfar merges it:
+    tests/test_ruya_idgham.py): a small wāw (U+06E5);
     on a kashida (يستأذن, تؤوي: Warsh, al-Sūsī, Abū Jaʿfar) a small alif or high wāw on the kashida.
 
 The reading does not move: only how it is written. No Arabic is typed here: words come from the spine and the engine.
@@ -38,7 +39,7 @@ KINDS = [
     ("warsh", "2:31:13", {"hamzatayn_kal_kasr@2:31:12": "ibdal_thaniya_ya"}, HIGH_YA),   # a kasr yāʾ on the alif
     ("bazzi", "21:99:4", None, SMALL_YA),          # the second hamzah on the line
     ("susi", "12:5:5", None, SMALL_WAW),           # رؤيا: no seat
-    ("ibn_wardan", "12:43:20", None, SMALL_WAW),
+    ("susi", "12:43:20", None, SMALL_WAW),
     ("warsh", "9:44:2", None, SMALL_ALIF),         # a kashida: the alif small on it
     ("ibn_jammaz", "70:13:3", None, HIGH_WAW),     # a kashida: the wāw small on it
 ]

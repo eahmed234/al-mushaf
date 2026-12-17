@@ -738,7 +738,7 @@ ibdal_sakin_ayn:
   table: ibdal_sakin
   case: 1
   listed: ibdal_sakin
-  values: [tahqiq, ibdal]
+  values: [tahqiq, ibdal, ibdal_idgham]
   order: [0, 13.01]
   record: {table: ibdal_sakin, case: 1}
 ibdal_sakin_lam:

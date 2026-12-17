@@ -113,7 +113,7 @@ Rendering (by eye; sheets in `build/`):
      accepted (decisions.md, 2026-12-16 and 2026-12-17). Open with them: taḥqīq or takhfīf first after the article and
      after istifhām (wafi 123; muradi 156); whether كأين has a zāʾid kāf (no page found); Warsh's 11:41:6 (taqlīl, Ḥafṣ
      has imālah) has its empty dot but no difference mark, the letters being the same.
-   - The same rule in waṣl (decisions.md, 2026-12-16): built and accepted 2026-12-17 (`hamz._as_letter`); Abū Jaʿfar's رؤيا is read without the idghām his print p240 and idah 104 give (not looked into).
+   - The same rule in waṣl (decisions.md, 2026-12-16): built and accepted 2026-12-17 (`hamz._as_letter`).
    - A stop on a sākin hamzah inside the word is read as in waṣl (2026-12-17, wafi 99-101, idah 102-103, budur 17; the
      flat `ibdal_sakin_waqf` removed), accepted. Not settled by a page: Warsh's and
      al-Sūsī's stop on a hamzah vowelled in waṣl (unchanged, kept); Abū Jaʿfar's يشإ الله at a stop (ibdāl, idah 103; no

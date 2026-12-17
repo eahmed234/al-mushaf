@@ -145,7 +145,8 @@ Rules stay Python. A rule language in YAML would be a second engine to maintain.
 | f | the waqf of Ḥamzah and Hishām, on the stopped word only (§6) | `waqf.py` |
 
 **A stop on a sākin hamzah** (2026-12-17): the hamzah sākin inside the word is read at a stop by the keys of waṣl
-(`ibdal_sakin`, `_ayn`, `_lam` and their listed places: wafi 99-101, idah 102-103, budur 17); Ḥamzah's and Hishām's stop
+(`ibdal_sakin`, `_ayn`, `_lam` and their listed places: wafi 99-101, idah 102-104, budur 17; `ibdal_idgham`: Abū
+Jaʿfar's رؤيا in its seven places, the wāw made a yāʾ and merged, idah 104, budur 160, 187); Ḥamzah's and Hishām's stop
 on it is their stop forms' (§6). A hamzah sākin only at the stop is no site of these keys (idah 103). There was a key of
 the stop's own, `ibdal_sakin_waqf`, ibdāl for Warsh, al-Sūsī and Abū Jaʿfar whatever the word: removed.
 

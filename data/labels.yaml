@@ -326,6 +326,9 @@ ibdal_sakin:
   - id: ibdal
     ar: إبدال الهمزة الساكنة حرف مد
     en: the sākin hamzah turned into a madd letter matching the vowel before it
+  - id: ibdal_idgham
+    ar: إبدال الهمزة واوا ثم ياء مع إدغامها في الياء بعدها
+    en: the sākin hamzah turned into a wāw, then a yāʾ, and merged into the yāʾ after it
 idgham_ghunna:
   what: idghām of nūn/tanwīn into و ي with or without ghunnah
   wujuh:

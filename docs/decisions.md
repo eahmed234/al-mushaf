@@ -118,6 +118,9 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   Warsh p194; Abū Jaʿfar p569). لأهب 19:19 was already typed so (2026-12-12) and does not move. The reading does not
   move; the small letter over a seat is no madd letter (`rules.madd_letter`). 580 (rāwī, word) pairs moved, 407 of them beyond
   the 176; against KFGQPC 77 now agree (the wāw on the alif, رؤيا), 96 still differ (its U+06EC for our small yāʾ).
+- **Abū Jaʿfar's رؤيا is merged** (accepted 2026-12-17): the hamzah made a wāw, the wāw a yāʾ, merged into the yāʾ after
+  it, in all seven places (12:5, 12:43 twice, 12:100, 17:60, 37:105, 48:27), in waṣl and at a stop, both ruwāt: idah 104,
+  budur 160, 187; his print p236, 240, 247, 288, 450, 514. `ibdal_idgham` of `ibdal_sakin_ayn`; until then read as al-Sūsī's.
 - **An eased hamzah gets no letter the rasm lacks** (ruled 2026-12-16): the second hamzah of أءذا, أءنا, أءله, أءنزل and the
   like is written as a standing dot (tatweel + U+06EC, no vowel), not on an added yāʾ or wāw, as KFGQPC and the prints
   have it (al-Makkī p160, p249, p382; Nāfiʿ p453, p529); 32 places. A yāʾ or wāw of the rasm stays the seat (6:19,
