@@ -160,7 +160,16 @@ on: `tests/test_stops.py`). The API reads whole āyāt; a stop inside an āyah i
 `mushaf_model.span.span` take a word range (as `tools/print_audit.py` does). The words are put into the page as the
 pack reads it (`render.page.view`, `render.pack.pack_form`), and the items that differ from the pack page are kept. On the
 stopped word the rules the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ)
-are taken out with their bars and marks (`writing_only`; docs/render.md, "Stop here").
+are taken out with their bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks
+of a hamzah the stop form changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop
+are compared by their letters (`changed_hamzahs`), and a rule goes where its site (`HAMZAH_SITE`: on the hamzah, on the
+letter before it, the word's opening hamzah, a listed word's later hamzah) is a changed one; a hamzah the form keeps
+keeps its rules. A category the engine reads only at a stop is listed under its family's key (`STOP_FAMILY`:
+`imala_listed_stop` as `imala_listed`, one line where both say the same). A word with one stop form that changes a
+hamzah carries the engine's name for it (`Word.waqf`) and its pages (render/pack.py `WAQF_CITES`). Two checks over the
+built data: `render.stops forms` (no rule contradicts its form: a hamzah said to be pronounced that the form changes, a
+muttaṣil beside a form that names its length, an ibdāl beside a taḥqīq form) and `render.stops labels` (every form and
+every rule on a stopped word has a label in the rāwī's catalogue); both run in `tools/ship.py`'s `stops` step.
 
 **Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
 changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the
@@ -171,10 +180,10 @@ Built for Khalaf ʿan Ḥamzah, Khallād and Hishām (`render.stops build`, the 
 pages each. The other ruwāt are not built, and the card offers no stop for them (`StopData.covers`); while the index
 cannot be fetched the control stays, and a press says the download failed. Measured on
 2026-12-17 on the corrected engine (7 processes on cores 0-6, under `nice`), with a row for every word: the three ruwāt
-from nothing 314 s wall, 2,116 s of worker time (about 1.2 s a page and rāwī, of it about nine tenths the engine's
+from nothing 272 s wall, 1,831 s of worker time (about 1 s a page and rāwī, of it about nine tenths the engine's
 reads); a build with nothing reached 1.4 s; a change of labels or end texts writes the bundles again from the kept
-pages. The checks ship runs after it: `check --sample 1` 21 s, `nextword --sample 1` 10 s, `labels` 1 s. Sizes:
-Khalaf ʿan Ḥamzah 7.92 MB (0.96 MB gzip), Khallād 7.63 MB (0.90 MB), Hishām 5.25 MB (0.64 MB); 2.5 MB
+pages. The checks ship runs after it: `check --sample 1` 21 s, `nextword --sample 1` 10 s, `labels` and `forms`
+under 10 s. Sizes: 20.5 MB in all, 2.5 MB
 gzip for the three, 76 bundles each. For twenty ruwāt the sizes extrapolate to about 15 MB gzip (Warsh and Ḥafṣ
 measured at about 1.1-1.5 KB gzip a page, 0.7-0.9 MB each), and the build to about 30 min on 7 cores from nothing
 (over the 10 min set for it: the engine's `choices.find` is most of the time), then only the pages an edit reaches.

@@ -15,7 +15,8 @@ build/ship/NAME.log:
 - `stops`    render.stops build (the stop on any word, for the word card; docs/packs.md "Stop data"); where it built a
              page, `render.stops check` reads one built page per rāwī again from whole passages and
              `render.stops nextword` finds no rule on a stopped word that rests on the next word; every offered stop
-             form must have a label (`render.stops labels`)
+             form and every rule on a stopped word must have a label (`render.stops labels`), and no stop form may
+             contradict the rules listed with it (`render.stops forms`)
 - `web`      the packs published to web/public, web's typecheck and tests
 - `tests`    mushaf_model.validate and `tools/test.py --before-push`. CI runs every test, and reads the whole record, at each push
 
@@ -216,6 +217,9 @@ def main(argv=None) -> int:
         code, out = S.sh("stops.labels", [VENV, "-m", "render.stops", "labels"], ok=(0, 1))
         if code:
             S.fail(f"stops: {last(out, r'^stops labels')} (data/labels.yaml)")
+        code, out = S.sh("stops.forms", [VENV, "-m", "render.stops", "forms"], ok=(0, 1))
+        if code:
+            S.fail(f"stops: {last(out, r'^stops forms')}")
         line = f"{built['pages_built']} pages built, {built['changed']} changed"
         if built["pages_built"]:
             _, out = S.sh("stops.check", [VENV, "-m", "render.stops", "check", "--sample", "1"], ok=(0, 1))

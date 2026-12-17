@@ -84,19 +84,108 @@ STRIDE = 7          # stops drawn on one view at once: their words (i-2 .. i+3) 
 WRITING_AT_STOP = ("munfasil", "silah_ha_mutaharrik", "silah_ha_listed")
 
 
-def writing_only(items: dict[str, dict], x: str) -> dict[str, dict]:
-    """The word items of a stop on x with x's rules of `WRITING_AT_STOP` taken out: the rule, its bars and marks, and
-    every reference to x's later rules renumbered (a bar or mark names a rule `slot#index`). Items not touched are the
-    same objects."""
+# The rules that speak of a hamzah as it is read in waṣl, by where that hamzah stands from the segment the engine asks
+# the rule at (mushaf_model/hamz.py and rules.py, each key's `find_*`): "at" the hamzah itself; "after" the letter
+# before it (a madd, a līn, a sakt or a naql onto it); "opening" the word's first letter (the naql of the word's opening
+# hamzah into the word before, asked at that word's last letter); "later" any hamzah after the word's first letter (a
+# listed word's own hamzah, asked at its first letter; an "at" rule asked at a first letter that is no hamzah is such a
+# word's). Where the stop form changes that hamzah (`changed_hamzahs`), the
+# rule says what the stop does not read: decided for the card (2026-12-17) that the stopped word carries no such rule,
+# bar or colour (`hamzah_rules`); the form's own label names what the hamzah becomes and, after a madd letter, its length.
+HAMZAH_SITE = {
+    "badal": "at", "ibdal_sakin": "at", "ibdal_sakin_ayn": "at", "ibdal_sakin_lam": "at", "hadhf_damm": "at",
+    "hamz_mufrad_fa_damm": "at", "hamzatayn": "at", "hamzatayn_kal_fath": "at", "hamzatayn_kal_kasr": "at",
+    "hamzatayn_maksurah": "at", "hamzatayn_madmumah": "at",
+    "muttasil": "after", "lin_hamz": "after", "sakt_al": "after", "sakt_mafsul": "after", "naql": "after",
+    "naql_listed": "after",
+    "naql_word": "opening",
+    "hamz_mufrad_listed": "later", "hamzatayn_listed": "later",
+}
+# A category the engine reads only at a stop, listed under the key of its family (the card's labels are the pack
+# catalogue's, which holds the family): the imālah of a listed word's alif at the stop is that word's listed imālah
+# (render/pack.py LISTED_ONLY: both of the imala table). On one word the two are one line where they say the same.
+STOP_FAMILY = {"imala_listed_stop": "imala_listed"}
+
+
+def _seg_key(g) -> tuple:
+    return ("hamzah",) if g.hamzah else (g.rasm, g.small, g.tatweel)
+
+
+def changed_hamzahs(before: list, after: list) -> set[int]:
+    """The hamzahs of a word in waṣl (`before`: its segments before the waqf stratum) that its stop form (`after`)
+    does not keep as written: gone, turned into a letter, or eased (the segments aligned on their letters)."""
+    from difflib import SequenceMatcher
+    kept = set()
+    sm = SequenceMatcher(None, [_seg_key(g) for g in before], [_seg_key(g) for g in after], autojunk=False)
+    for tag, a1, a2, b1, _b2 in sm.get_opcodes():
+        if tag == "equal":
+            kept |= {a1 + d for d in range(a2 - a1) if before[a1 + d].hamzah and not after[b1 + d].tashil}
+    return {j for j, g in enumerate(before) if g.hamzah and j not in kept}
+
+
+def hamzah_rules(run, x: str) -> set[int]:
+    """The indices into x's rules (Word.rules of the run's stop on x: records.run_records, Mushaf.run) of those that
+    speak of a hamzah the stop form changed (`HAMZAH_SITE`). A hamzah the form keeps keeps its rules."""
+    i = run.span.all.index(x)
+    b = run.before[i]
+    ch = changed_hamzahs(b, run.after[i])
+    if not ch:
+        return set()
+    gone, n = set(), 0
+    for k in run.kept:
+        s = run.sites[k]
+        if s.i != i:
+            continue
+        where = HAMZAH_SITE.get(s.answer.base)
+        j = s.seg
+        if where == "opening":
+            where = "opening" if run.hits[k].ask else "after"   # (أَوۡأَمِنَ: the naql inside the word)
+        if where == "at" and j == 0 and b and b[0].hamzah is None:
+            where = "later"   # (a listed word asked at its first letter, as hadhf_damm's `hadhf_listed`: its hamzah)
+        if where == "at":
+            hit = j in ch
+        elif where == "after":
+            hit = j + 1 in ch
+        elif where == "opening":
+            hit = bool(b) and b[0].hamzah is not None and 0 in ch
+        elif where == "later":
+            hit = any(h >= 1 for h in ch)
+        else:
+            hit = False
+        if hit:
+            gone.add(n)
+        n += 1
+    return gone
+
+
+def writing_only(items: dict[str, dict], x: str, gone=frozenset()) -> dict[str, dict]:
+    """The word items of a stop on x with x's rules the stop does not read taken out: those of `WRITING_AT_STOP`, and
+    `gone` (indices into x's own rules, in order: `hamzah_rules`), each with its bars and marks; a category of
+    `STOP_FAMILY` listed under its family, one line with a rule of the family that says the same; every reference to
+    x's rules renumbered (a bar or mark names a rule `slot#index`). Items not touched are the same objects."""
     it = items.get(x)
     rules = (it or {}).get("rules") or []
-    gone = {j for j, r in enumerate(rules) if r.get("cat") in WRITING_AT_STOP and r.get("slot", x) == x}
-    if not gone:
+    own = [j for j, r in enumerate(rules) if r.get("slot", x) == x]
+    drop = {j for n, j in enumerate(own) if n in gone or rules[j].get("cat") in WRITING_AT_STOP}
+    into: dict[int, int] = {}
+    renamed: dict[int, dict] = {}
+    for j in own:
+        fam = STOP_FAMILY.get(rules[j].get("cat"))
+        if j in drop or fam is None:
+            continue
+        same = next((q for q in own if q not in drop and q != j and rules[q].get("cat") == fam
+                     and rules[q].get("wajh") == rules[j].get("wajh")), None)
+        if same is not None:
+            into[j] = same
+            drop.add(j)
+        else:
+            renamed[j] = dict(rules[j], cat=fam)
+    if not drop and not renamed:
         return items
     new = {}
     k = 0
     for j in range(len(rules)):
-        if j not in gone:
+        if j not in drop:
             new[j] = k
             k += 1
 
@@ -104,15 +193,16 @@ def writing_only(items: dict[str, dict], x: str) -> dict[str, dict]:
         sl, _, j = r.rpartition("#")
         if sl != x:
             return r
-        return f"{x}#{new[int(j)]}" if int(j) in new else None
+        j = into.get(int(j), int(j))
+        return f"{x}#{new[j]}" if j in new else None
 
     out = {}
     for sl, item in items.items():
         if sl == x:
-            item = dict(item, rules=[r for j, r in enumerate(rules) if j not in gone])
+            item = dict(item, rules=[renamed.get(j, r) for j, r in enumerate(rules) if j not in drop])
         touched = dict(item)
         if item.get("bars"):
-            touched["bars"] = [b for b in (ref(b) for b in item["bars"]) if b]
+            touched["bars"] = list(dict.fromkeys(b for b in (ref(b) for b in item["bars"]) if b))
         if item.get("marks"):
             touched["marks"] = [dict(m, rule=ref(m["rule"])) for m in item["marks"] if ref(m["rule"])]
         for f in ("rules", "bars", "marks"):
@@ -220,6 +310,13 @@ def _surah(slot: str) -> int:
     return wid(slot.rstrip(SUFFIX))[0]
 
 
+def waqf_cites(label: str | None) -> list[str]:
+    """The pages of a stop form the engine names with no choice between forms (render/pack.py WAQF_CITES, as the
+    catalogue cites the waqf forms: each part's)."""
+    from .pack import WAQF_CITES
+    return list(dict.fromkeys(c for part in (label or "").split("+") if part for c in WAQF_CITES.get(part, [])))
+
+
 class Reads:
     """One rāwī's stop and start reads, by slot, cached (Ḥafṣ's are kept for every rāwī of a page)."""
 
@@ -253,7 +350,7 @@ class Reads:
         if words[-1].slot != x:
             raise ValueError(f"{rawi} {ref}: the passage ends on {words[-1].slot}, not {x}")
         labels = m.choices(rawi, ref, stop=True).get("waqf") or {}
-        forms, default = [], 0
+        forms, default, gone = [], 0, []
         if labels:
             for k, (lab, cites) in enumerate(labels.items()):
                 try:
@@ -261,17 +358,24 @@ class Reads:
                 except ValueError:
                     ws = None   # refused with the other keys at their default (a taḥrīr row over the stop)
                 forms.append((lab, list(cites or []), ws and {w.slot: w for w in ws}))
+                gone.append(hamzah_rules(m.run(rawi, ref, {"waqf": lab}, stop=True), x) if ws else set())
                 if lab == words[-1].waqf:
                     default = k
         else:
-            forms.append((None, [], {w.slot: w for w in words}))
+            # one form: where it changes a hamzah, named as the engine names it (Word.waqf), with its pages (the engine
+            # names the stop on a word it leaves as it is too, `tahqiq`: not a form the card has to name)
+            run = m.run(rawi, ref, None, stop=True)
+            i = run.span.all.index(x)
+            lab = words[-1].waqf if changed_hamzahs(run.before[i], run.after[i]) else None
+            forms.append((lab, waqf_cites(lab), {w.slot: w for w in words}))
+            gone.append(hamzah_rules(run, x))
         pr = m.prepare(rawi, ref, stop=True)
         sites: dict[str, set] = {}
         for o in pr.occs:
             sites.setdefault(o.key or o.cat, set()).add(o.word)
         keys = {k: list(v) for k, v in pr.avail.items() if len(v) > 1}
         got = self._stop[x] = {"ref": ref, "first": self.order[j], "forms": forms, "default": default, "keys": keys,
-                               "sites": sites}
+                               "sites": sites, "gone": gone}
         return got
 
     def start(self, y: str) -> dict:
@@ -384,7 +488,7 @@ def page_stops(m, rawi: str, page: int, hafs: Reads | None = None) -> dict:
             for x in who:
                 i = idx[x]
                 near = on_page[max(0, i - BEFORE):i + AFTER + 2]
-                its = writing_only({sl: items[sl] for sl in near}, x)
+                its = writing_only({sl: items[sl] for sl in near}, x, plans[x][0]["gone"][k])
                 results[x][k] = {sl: it for sl, it in its.items() if it != base_items[sl]}
     for x in on_page:
         s, st, hs, hst = plans[x]
@@ -398,7 +502,7 @@ def page_stops(m, rawi: str, page: int, hafs: Reads | None = None) -> dict:
                 if part["sites"].get(key, set()) & drawn and key != "waqf":
                     keys.setdefault(key, wujuh)
         one = s["forms"][0]
-        end = end_of(one[2][x].text) if len(forms) == 1 and one[0] is None and one[2] and x in one[2] else None
+        end = end_of(one[2][x].text) if len(forms) == 1 and one[2] and x in one[2] else None
         for f in forms:
             if f[2] is not None:
                 f[2] = {sl: delta(base_items[sl], it) for sl, it in f[2].items()}
@@ -534,10 +638,11 @@ def _own_code() -> str:
     from .pack import PACK_SCHEMA
     h = [hashlib.sha256(f.read_bytes()).hexdigest() for f in (SPINE, P.FONT) if f.exists()]
     # the code that makes the data, by its source (the checks and the command line below it change nothing built)
-    from .pack import pack_form, word_items
+    from .pack import pack_form, word_items, WAQF_CITES
     return reach.source_of(h, SCHEMA, PACK_SCHEMA, BEFORE, AFTER, STRIDE, word_ref, _order, word_spans, _surah, Reads, _cj,
                            base_hash, page_stops, delta, merged, _surah_first, prefill, end_of, writing_only, _worker,
-                           _dump, WRITING_AT_STOP,
+                           _dump, WRITING_AT_STOP, HAMZAH_SITE, STOP_FAMILY, _seg_key, changed_hamzahs, hamzah_rules,
+                           waqf_cites, WAQF_CITES,
                            pack_form, word_items)
 
 
@@ -770,6 +875,7 @@ def truth(m, rawi: str, page: int, x: str, label: str | None = None) -> dict[str
         a = m.read(rawi, word_ref(first, x), {"waqf": label} if label else None, stop=True, marks=True)
     except ValueError:
         return None
+    gone = hamzah_rules(m.run(rawi, word_ref(first, x), {"waqf": label} if label else None, stop=True), x)
     mine.update({w.slot: w for w in a})
     y = R.next(x)
     if y is not None and R.pos[y] <= R.pos[last]:
@@ -785,7 +891,7 @@ def truth(m, rawi: str, page: int, x: str, label: str | None = None) -> dict[str
     hflag = {w.slot: w.stop for w in H}
     words = [dataclasses.replace(mine.get(w.slot, w), stop=flag[w.slot]) for w in W]
     hw = [dataclasses.replace(theirs.get(w.slot, w), stop=hflag[w.slot]) for w in H]
-    items = writing_only(word_items(pack_form(P.view(m, rawi, lines, page=page, words=words, hafs=hw))), x)
+    items = writing_only(word_items(pack_form(P.view(m, rawi, lines, page=page, words=words, hafs=hw))), x, gone)
     return {sl: it for sl, it in items.items() if it != base[sl]}
 
 
@@ -864,6 +970,85 @@ def unlabelled(bundles) -> list[tuple[str, str]]:
     return sorted(out)
 
 
+HAMZAH_SIGNS = frozenset("\u0621\u0623\u0625\u0624\u0626\u0654\u0655")   # a hamzah as written (on the line, on a seat, above or below)
+FARSH_FEATURE = "farsh_feature"   # mushaf_model/records.py FARSH_FEATURE: named by the card itself
+
+
+def _form_rows(b: dict, items_of):
+    """(page, slot, label, the stopped word's item in the form, its item in waṣl) over a built bundle; `items_of(rawi,
+    page)`: the pack page's word items."""
+    for p, pg in b["pages"].items():
+        base = None
+        for x, row in pg["stops"].items():
+            for lab, _c, its in row["f"]:
+                if its is None:
+                    continue
+                if base is None:
+                    base = items_of(b["rawi"], int(p))
+                if x not in base:
+                    continue
+                it = merged(base[x], b["items"][its[x]]) if x in its else base[x]
+                yield int(p), x, lab, it, base[x]
+
+
+def contradictions(bundles, items_of) -> list[tuple]:
+    """[(rāwī, page, slot, label, kind, category)]: a rule the stop data lists on a stopped word that its stop form
+    contradicts. `pronounced`: the form writes fewer hamzahs than waṣl, and more hamzah rules (`HAMZAH_SITE`) say a
+    hamzah is pronounced (taḥqīq) than it still writes; `length`: the form's label names a length (…_madd, …_qasr) and
+    the word lists the muttaṣil; `tahqiq`: the form keeps the hamzah (its label's part `tahqiq`) and a hamzah rule changes
+    it (ibdāl). Empty: none. Read from the data alone (no site of a rule there): a hamzah rule beside a hamzah the form
+    keeps is let through, so `pronounced` catches a word whose every changed hamzah is still said to be pronounced."""
+    out = []
+    for b in bundles:
+        for p, x, lab, it, w in _form_rows(b, items_of):
+            parts = (lab or "").split("+")
+            left = sum(c in HAMZAH_SIGNS for c in it.get("text") or "")
+            fewer = left < sum(c in HAMZAH_SIGNS for c in w.get("text") or "")
+            own = [r for r in it.get("rules") or [] if r.get("slot", x) == x]
+            said = [r for r in own if r.get("cat") in HAMZAH_SITE and str(r.get("wajh")) == "tahqiq"]
+            if fewer and len(said) > left:
+                out += [(b["rawi"], p, x, lab, "pronounced", r["cat"]) for r in said]
+            for r in own:
+                cat, wajh = r.get("cat"), str(r.get("wajh"))
+                if cat == "muttasil" and any(q.endswith(("_madd", "_qasr")) for q in parts):
+                    out.append((b["rawi"], p, x, lab, "length", cat))
+                if "tahqiq" in parts and cat in HAMZAH_SITE and wajh.startswith("ibdal"):
+                    out.append((b["rawi"], p, x, lab, "tahqiq", cat))
+    return out
+
+
+def unlabelled_rules(bundles, catalogue) -> list[tuple]:
+    """[(rāwī, category, wajh)]: a rule the stop data gives a stopped word whose name the word card cannot find: no key
+    of the rāwī's options catalogue (`catalogue(rawi)`: render.pack's, by key) for `cat@slot` or `cat`, or no label
+    there for its wajh. Empty: every rule the card lists at a stop is named."""
+    out = set()
+    for b in bundles:
+        cat_ = catalogue(b["rawi"])
+        for pg in b["pages"].values():
+            for x, row in pg["stops"].items():
+                for _lab, _c, its in row["f"]:
+                    it = b["items"][its[x]] if its and x in its else {}
+                    for r in it.get("rules") or []:
+                        if r.get("slot", x) != x or r["cat"] == FARSH_FEATURE:
+                            continue   # (a farsh feature is named by the card's FEATURE_LABELS: web/test/labels.test.ts)
+                        k = cat_.get(f"{r['cat']}@{x}") or cat_.get(r["cat"])
+                        if not k or str(r["wajh"]) not in (k.get("labels") or {}):
+                            out.add((b["rawi"], r["cat"], str(r["wajh"])))
+    return sorted(out)
+
+
+def _pack_items(rawi: str, page: int) -> dict:
+    from .pack import load_pack, word_items
+    return word_items(load_pack(rawi, page)["view"])
+
+
+@lru_cache(maxsize=None)
+def _catalogue(rawi: str) -> dict:
+    from .pack import OUT as PACK
+    f = PACK / "options" / f"{rawi}.json"
+    return {k["key"]: k for k in json.loads(f.read_text())["keys"]} if f.exists() else {}
+
+
 def built_bundles():
     for f in sorted((OUT / LAYOUT).glob("*/*.json")):
         yield json.loads(f.read_text())
@@ -930,7 +1115,9 @@ def main(argv=None):
     nw.add_argument("--ruwat", nargs="+", default=list(STOP_RUWAT))
     nw.add_argument("--pages")
     nw.add_argument("--sample", type=int, default=3, help="pages per rāwī (0: every page)")
-    sub.add_parser("labels", help="offered stop forms with no label in data/labels.yaml, over the built data")
+    sub.add_parser("labels", help="offered stop forms with no label in data/labels.yaml, and rules on a stopped word "
+                   "the card cannot name, over the built data")
+    sub.add_parser("forms", help="rules on a stopped word that its stop form contradicts, over the built data")
     a = ap.parse_args(argv)
     ruwat = list(RUWAT) if getattr(a, "ruwat", None) == ["all"] else getattr(a, "ruwat", None)
     if a.cmd == "build":
@@ -946,7 +1133,21 @@ def main(argv=None):
         bad = unlabelled(built_bundles())
         for r, lab in bad:
             print(f"{r}: {lab}")
-        print(f"stops labels: {len(bad)} offered forms with no label")
+        rules = unlabelled_rules(built_bundles(), _catalogue)
+        for r, c, w in rules:
+            print(f"{r}: rule {c} {w}")
+        print(f"stops labels: {len(bad)} offered forms with no label, {len(rules)} rules the card cannot name")
+        return 1 if bad or rules else 0
+    if a.cmd == "forms":
+        import collections
+        bad = contradictions(built_bundles(), _pack_items)
+        per = collections.Counter((k, c) for *_, k, c in bad)
+        first = {}
+        for r, p, x, lab, k, c in bad:
+            first.setdefault((k, c), f"{r} p{p} {x} {lab}")
+        for (k, c), n in per.most_common():
+            print(f"{k} {c}: {n} (e.g. {first[(k, c)]})")
+        print(f"stops forms: {len(bad)} rules a stop form contradicts")
         return 1 if bad else 0
     if a.cmd == "nextword":
         import collections

@@ -163,6 +163,65 @@ class Stops(unittest.TestCase):
         else:
             self.fail("2:7:7 has no munfaṣil on the page any more: pick another word")
 
+    def test_a_hamzah_the_form_changes_keeps_no_rule_of_its_wasl(self):
+        # 26:61:2: eased, its madd named by the form: no muttaṣil, no badal after it; its imālahs stay. 14:10:30: the
+        # second hamzah eased, the first kept: the first's badal stays, the muttaṣil before the second goes
+        with S.word_spans():
+            R = S.Reads(self.m, "khalaf_an_hamzah")
+            for x, gone, kept in (("26:61:2", {"muttasil", "badal"}, {"imala_listed", "imala_listed_stop"}),
+                                  ("14:10:30", {"muttasil"}, {"badal"}), ("70:13:3", {"ibdal_sakin"}, {"madd_arid"})):
+                st = R.stop(x)
+                for k, (lab, _c, ws) in enumerate(st["forms"]):
+                    cats = [r.cat for r in ws[x].rules]
+                    self.assertEqual({cats[n] for n in st["gone"][k]}, gone, (x, lab))
+                    self.assertTrue(kept <= set(cats) - gone, (x, lab))
+            # one form, named by the engine, with its pages
+            lab, cites, _ = R.stop("70:13:3")["forms"][0]
+        self.assertEqual((lab, cites), ("ibdal", S.waqf_cites("ibdal")))
+        self.assertTrue(cites)
+        # a hamzah gone, eased or kept, by its letters
+        from mushaf_model.segments import Seg
+        w = [Seg(rasm="ا", vowel="a"), Seg(hamzah="line", vowel="u")]
+        self.assertEqual(S.changed_hamzahs(w, w[:1]), {1})
+        self.assertEqual(S.changed_hamzahs(w, [w[0], Seg(hamzah="above", tatweel=True, tashil=True)]), {1})
+        self.assertEqual(S.changed_hamzahs(w, [w[0], Seg(hamzah="line", sukun=True)]), set())
+
+    def test_the_check_of_forms_against_their_rules(self):
+        here = [S.bundle(r, "t", {p: self.got[r, p]}) for r, p, _ in WORDS]
+        items = lambda r, p: K.word_items(self.pv[r, p])
+        self.assertEqual(S.contradictions(here, items), [])
+        # broken inputs on 2:6:4 (ibdāl with madd): the muttaṣil left on it, and its hamzah said to be pronounced
+        b = copy.deepcopy(here[0])
+        row = b["pages"]["3"]["stops"]["2:6:4"]
+        lab, _c, its = row["f"][0]
+        it = b["items"][its["2:6:4"]]
+        it["rules"] = [{"cat": "muttasil", "wajh": "tawassut"}, {"cat": "hamz_mufrad_listed", "wajh": "tahqiq"}]
+        kinds = {(k, c) for *_, k, c in S.contradictions([b], items)}
+        self.assertEqual(kinds, {("length", "muttasil"), ("pronounced", "hamz_mufrad_listed")}, lab)
+
+    def test_every_rule_on_a_stopped_word_has_a_name(self):
+        b = {"rawi": "r", "items": [{"rules": [{"cat": "imala_listed", "wajh": "imala"},
+                                               {"cat": "farsh_feature", "wajh": "ishmam"}]}],
+             "pages": {"1": {"stops": {"1:1:1": {"f": [[None, [], {"1:1:1": 0}]]}}}}}
+        cat = {"imala_listed@1:1:1": {"labels": {"imala": {"en": "imālah"}}}}
+        self.assertEqual(S.unlabelled_rules([b], lambda r: cat), [])
+        # broken inputs: the stop-only category left under its own name; a wajh the key does not label
+        b["items"][0]["rules"][0]["cat"] = "imala_listed_stop"
+        self.assertEqual(S.unlabelled_rules([b], lambda r: cat), [("r", "imala_listed_stop", "imala")])
+        b["items"][0]["rules"][0].update(cat="imala_listed", wajh="taqlil")
+        self.assertEqual(S.unlabelled_rules([b], lambda r: cat), [("r", "imala_listed", "taqlil")])
+
+    def test_a_stop_only_category_is_listed_under_its_family(self):
+        it = {"t": "word", "slot": "1:1:1", "marks": [{"rule": "1:1:1#0", "cp": [[0, 1]]}, {"rule": "1:1:1#2", "cp": [[2, 3]]}],
+              "rules": [{"cat": "imala_listed_stop", "wajh": "imala"}, {"cat": "muttasil", "wajh": "ishba"},
+                        {"cat": "imala_listed", "wajh": "imala"}]}
+        got = S.writing_only({"1:1:1": it}, "1:1:1", {1})
+        self.assertEqual(got["1:1:1"]["rules"], [{"cat": "imala_listed", "wajh": "imala"}])
+        self.assertEqual(got["1:1:1"]["marks"], [{"rule": "1:1:1#0", "cp": [[0, 1]]}, {"rule": "1:1:1#0", "cp": [[2, 3]]}])
+        # alone it is renamed, not merged
+        one = {"t": "word", "slot": "1:1:1", "rules": [{"cat": "imala_listed_stop", "wajh": "fath"}]}
+        self.assertEqual(S.writing_only({"1:1:1": one}, "1:1:1")["1:1:1"]["rules"], [{"cat": "imala_listed", "wajh": "fath"}])
+
     def test_delta_and_merged(self):
         a = {"t": "word", "slot": "1:1:1", "text": "x", "marks": [1]}
         b = {"t": "word", "slot": "1:1:1", "text": "y", "rules": [2]}
