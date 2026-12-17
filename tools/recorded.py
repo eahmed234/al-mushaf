@@ -68,6 +68,8 @@ UNRECORDED: dict[str, str] = {
     "tarqiq_ra": "engine gap: a table and statements but no rule (docs/usul-model.md §9)",
     "hamzatayn_waqf": "no row holds it as a rule (2,280 captures, every āyah's stop included, 2026-12-12); hamz.py asks it "
                       "only at a stop (docs/checks.md)",
+    "imala_listed_stop": "asked only at a stop on 26:61:2, inside its āyah, where no row stops (each āyah is read to its "
+                         "end): tests/test_taraa_stop.py holds it",
 }
 
 def _rel(p: Path) -> str:

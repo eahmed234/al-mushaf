@@ -265,14 +265,6 @@ badal:
   - - {listed_only: badal_listed}
     - [2, 15]
   record: {table: badal, case: 0}
-ibdal_sakin_waqf:
-  table: hamz_waqf
-  case: 4
-  listed: hamz_waqf
-  values: [tahqiq, ibdal]
-  order: [0, 13.03]
-  waqf_form: true
-  record: {table: hamz_waqf, case: 4}
 hamzatayn_waqf:
   table: hamz_waqf
   case: 3
@@ -628,6 +620,13 @@ imala_listed:
   listed: imala
   values: [fath, taqlil, imala, imala_both]
   order: [2, 10]
+  record: {table: '', case: null}
+imala_listed_stop:
+  table: imala
+  case: null
+  listed: null
+  values: [fath, taqlil, imala]
+  order: [1, 0.5]
   record: {table: '', case: null}
 naql_listed:
   table: naql

@@ -19,7 +19,6 @@ hamz_waqf:
   1: 'hamz_waqf_mid: middle hamzah at the stop (after a vowel, after a letter, in the middle of the word)'
   2: 'hamz_waqf_zaid: hamzah after a prefix (a letter added before the hamzah)'
   3: 'hamzatayn_waqf: two hamzahs in one word, stopping on the word'
-  4: 'ibdal_sakin_waqf: sākin hamzah at the stop'
 hamzatayn:
   0: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
   1: two hamzahs in one word, the second maksūrah (أئنكم)

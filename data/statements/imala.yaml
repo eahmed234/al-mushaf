@@ -1595,10 +1595,31 @@
     khallad: [imala]
     abul_harith: [fath]
     duri_kisai: [fath]
+    warsh: [fath]
+    ishaq: [imala]
+    idris: [imala]
+  cite: [wafi 146, wafi 147, budur 232]
+  where:
+    place: ['26:61:2']
+- id: '{key}@{place}'
+  rule: imala_listed_stop
+  kind: listed
+  values:
+    khalaf_an_hamzah: [imala]
+    khallad: [imala]
+    abul_harith: [imala]
+    duri_kisai: [imala]
     warsh: [fath, taqlil]
     ishaq: [imala]
     idris: [imala]
-  cite: [wafi 146, wafi 147, wafi 148, budur 232]
+  cite:
+    khalaf_an_hamzah: [wafi 147, budur 232]
+    khallad: [wafi 147, budur 232]
+    abul_harith: [wafi 147, budur 232]
+    duri_kisai: [wafi 147, budur 232]
+    warsh: [wafi 148, budur 232]
+    ishaq: [budur 11, budur 232]
+    idris: [budur 11, budur 232]
   where:
     place: ['26:61:2']
 - id: '{key}@{place}'

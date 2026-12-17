@@ -57,7 +57,8 @@ def find_ha_jam(ctx: Ctx) -> list[Site]:
     if not cls:
         return []
     n = ctx.nxt
-    wasl = n is not None and n.wasl
+    # (at a stop the next word is not read: the mīm is sākin, the hāʾ as before a sākin mīm, wafi 51-52)
+    wasl = n is not None and n.wasl and not ctx.stop
     last = cls[-1]
     out = []
     # (the mīm and hāʾ as Ḥafṣ writes them: a ṣilah letter the earlier rules wrote after the mīm is passed over)
@@ -69,7 +70,7 @@ def find_ha_jam(ctx: Ctx) -> list[Site]:
         if DAMMA in last and wasl and (yaa or KASRA in core[-3]):
             out += [Site("ha_jam_sakin_yaa" if yaa else "ha_jam_sakin_kasra", st[len(core) - 2]),
                     Site("mim_jam_sakin", st[len(core) - 1])]
-        elif (SUKUN in last or not set(last[1:]) & VOWELS or silah) and not wasl \
+        elif (SUKUN in last or not set(last[1:]) & VOWELS or silah or ctx.stop) and not wasl \
                 and SUKUN in core[-3] and core[-3][0] == "ي" and _listed(w, "ha_yaa"):
             out.append(Site("ha_jam_yaa", st[len(core) - 2]))
     k = _yaqub_ha(core)

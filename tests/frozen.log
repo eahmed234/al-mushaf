@@ -1,1 +1,2 @@
 # date<TAB>paths (comma separated)<TAB>reason; a thaw appends one line; tools/frozen.py thaw is the only writer
+2026-12-17	tests/test_recorded.py, tests/test_kfgqpc.py, tests/test_engine_gaps_full.py	taraa 26:61, small letters on the rasm in wasl (approved 2026-12-17)

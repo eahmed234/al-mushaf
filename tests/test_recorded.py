@@ -28,7 +28,8 @@ QUICK_LITERAL = [
     ("shuba", 27), ("bazzi", 23), ("qalun", 108), ("warsh", 103), ("warsh", 114),
     ("khalaf_an_hamzah", 105), ("khallad", 108), ("hisham", 14),
 ]
-UNRECORDED_LITERAL = {"count", "dabt", "waqf_hamz", "madd_lazim", "madd_lazim_harfi", "taghliz_lam", "tarqiq_ra", "hamzatayn_waqf"}
+UNRECORDED_LITERAL = {"count", "dabt", "waqf_hamz", "madd_lazim", "madd_lazim_harfi", "taghliz_lam", "tarqiq_ra", "hamzatayn_waqf",
+                      "imala_listed_stop"}
 
 # A few small rows where the broken inputs below show: bazzi 106 and 44 read the ṣilah of the mīm and the muttaṣil madd,
 # qalun 108 the munfaṣil with two values, warsh 114 has non-default readings and reads neither.

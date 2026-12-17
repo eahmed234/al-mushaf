@@ -26,7 +26,7 @@ sakt_mafsul) changes no text: its rules find their sites only (act_none), so the
 from __future__ import annotations
 
 from .rules import Ctx, Rule, Site, Unsupported, act_none
-from .segments import Seg
+from .segments import Seg, small_on_seat
 
 SEAT_OF = {"a": "ا", "u": "و", "i": "ي"}
 NONE = (None, "tahqiq", "none")
@@ -56,6 +56,24 @@ def _head(w, j: int) -> int:
     while j > 0 and w[j].attached:
         j -= 1
     return j
+
+
+def _as_letter(s: Seg, letter: str, vowel: str | None, tags) -> list[Seg]:
+    """The hamzah `s` read as `letter` (ا و ي) in waṣl, written on the rasm as the stop forms write it (decisions.md, "The
+    same rule in waṣl"; waqf._letter): on its seat, the seat kept with the small letter over it (segments.small_on_seat);
+    with no seat, a small letter in its place: on a kashida where the hamzah stood on one (a small alif, U+0670, or a
+    high wāw / yāʾ), else the small own-base wāw or yāʾ (ۥ ۦ) or a free small alif. The first segment carries `tags`."""
+    if s.rasm in ("ا", "و", "ي") and not s.tatweel:
+        out = small_on_seat(s.rasm, letter, vowel)
+        if len(out) > 1:   # (the small letter writes the seat's reading, its vowel on the seat: no madd letter)
+            out[1] = out[1].but(tags=frozenset({"from_hamzah"}))
+    elif letter == "ا":
+        out = [Seg(small="alif", tatweel=bool(s.tatweel), vowel=vowel)]
+    elif s.tatweel:
+        out = [Seg(small="high_waw" if letter == "و" else "high_ya", tatweel=True, vowel=vowel)]
+    else:
+        out = [Seg(small="waw" if letter == "و" else "ya", vowel=vowel)]
+    return [out[0].but(tags=out[0].tags | set(tags)), *out[1:]]
 
 
 def _cluster_has_small_alif(w, h: int) -> bool:
@@ -98,21 +116,23 @@ def act_hamzatayn_wasl(ctx: Ctx, site: Site, v: str) -> list:
 
 
 def find_ibdal_sakin(ctx: Ctx) -> list[Site]:
-    """The word's first sākin hamzah (not its first letter); its case (fāʾ, ʿayn, lām: the table's) from its tag; at a
-    stop the waqf table's case."""
+    """The word's first sākin hamzah (not its first letter); its case (fāʾ, ʿayn, lām: the table's) from its tag. At a
+    stop the same keys: a hamzah sākin in waṣl is read at a stop as in waṣl, its listed exceptions with it (Warsh's ibdāl
+    "in waṣl and waqf", the īwāʾ words excepted, wafi 99; al-Sūsī's excepted kinds read with the hamzah "as the other
+    readers", wafi 100-101; Abū Jaʿfar's sākin hamzah at a stop, idah 103; budur 17 "وصلا ووقفا"). Ḥamzah's and Hishām's
+    stop on it is their stop forms' (waqf.py): here they read it as in waṣl. A hamzah vowelled in waṣl is sākin only at
+    the stop, in stratum f: no site here (Abū Jaʿfar keeps it, idah 103)."""
     w = ctx.word
     j = next((j for j in range(1, len(w)) if w[j].hamzah is not None and w[j].sukun), None)
     if j is None:
         return []
-    if ctx.stop:
-        return [Site("ibdal_sakin_waqf", j)]
     t = w[j].tags
     return [Site("ibdal_sakin_ayn" if "hamz_ayn" in t else "ibdal_sakin_lam" if "hamz_lam" in t else "ibdal_sakin", j)]
 
 
 def act_ibdal_sakin(ctx: Ctx, site: Site, v: str) -> list:
-    """ibdal: the hamzah becomes its seat letter; with no seat, the madd letter of the vowel before it, or nothing after
-    an alif (the two alifs meet)."""
+    """ibdal: the hamzah becomes its seat letter; with no seat, the madd letter of the vowel before it, written as a small
+    letter in the hamzah's place (`_as_letter`: no rasm letter added), or nothing after an alif (the two alifs meet)."""
     if v in NONE:
         return []
     if v != "ibdal":
@@ -127,7 +147,7 @@ def act_ibdal_sakin(ctx: Ctx, site: Site, v: str) -> list:
         if w[h].rasm == "ا" or _cluster_has_small_alif(w, h):
             del w[j]
             return [(ctx.i, j)]
-        w[j] = Seg(rasm=SEAT_OF.get(w[h].vowel, "ي"), tags=s.tags | {"from_hamzah"})
+        w[j:j + 1] = _as_letter(s, SEAT_OF.get(w[h].vowel, "ي"), None, s.tags | {"from_hamzah"})
         return [(ctx.i, j)]
     return []
 
@@ -623,8 +643,8 @@ def act_hamzatayn_kal(ctx: Ctx, site: Site, v: str) -> list:
             and not b.small and "wasl_istifham" not in b.tags
         n[0:2 if two else 1] = [Seg(rasm="ا", madd=v == "ibdal_thaniya_ishba", tags=a.tags | {"from_hamzah"})]
         return [(ctx.i + 1, 0)]
-    if v in ("ibdal_waw", "ibdal_ya", "ibdal_thaniya_ya"):
-        n[0] = Seg(rasm="و" if v == "ibdal_waw" else "ي", vowel=a.vowel, tags=a.tags | {"from_hamzah", "second_changed"})
+    if v in ("ibdal_waw", "ibdal_ya", "ibdal_thaniya_ya"):   # (on the rasm: the alif kept, the small letter over it)
+        n[0:1] = _as_letter(a, "و" if v == "ibdal_waw" else "ي", a.vowel, a.tags | {"from_hamzah", "second_changed"})
         return [(ctx.i + 1, 0)]
     raise Unsupported(v)
 

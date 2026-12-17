@@ -163,47 +163,6 @@
     rawh: [idah 87, idah 88, wafi 99]
     ishaq: [idah 121]
     idris: [idah 121]
-- id: ibdal_sakin_waqf
-  rule: ibdal_sakin_waqf
-  kind: case
-  where: {}
-  values:
-    qalun: [tahqiq]
-    warsh: [ibdal]
-    bazzi: [tahqiq]
-    qunbul: [tahqiq]
-    duri_abuamr: [tahqiq]
-    susi: [ibdal]
-    ibn_dhakwan: [tahqiq]
-    shuba: [tahqiq]
-    hafs: [tahqiq]
-    abul_harith: [tahqiq]
-    duri_kisai: [tahqiq]
-    ibn_wardan: [ibdal]
-    ibn_jammaz: [ibdal]
-    ruways: [tahqiq]
-    rawh: [tahqiq]
-    ishaq: [tahqiq]
-    idris: [tahqiq]
-    default: [tahqiq]
-  cite:
-    qalun: [wafi 98-101, wafi 99]
-    warsh: [wafi 99, wafi 99]
-    bazzi: [wafi 98-101, wafi 99]
-    qunbul: [wafi 98-101, wafi 99]
-    duri_abuamr: [wafi 98-101, wafi 99]
-    susi: [wafi 99, wafi 99]
-    ibn_dhakwan: [wafi 98-101, wafi 99]
-    shuba: [wafi 98-101, wafi 99]
-    hafs: [wafi 98-101, wafi 99]
-    abul_harith: [wafi 98-101, wafi 99]
-    duri_kisai: [wafi 98-101, wafi 99]
-    ibn_wardan: [idah 102, wafi 99]
-    ibn_jammaz: [idah 102, wafi 99]
-    ruways: [idah 102, wafi 99]
-    rawh: [idah 102, wafi 99]
-    ishaq: [idah 121]
-    idris: [idah 121]
 - id: '{key}@{place}'
   rule: table:hamz_waqf
   kind: listed

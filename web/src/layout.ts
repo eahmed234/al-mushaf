@@ -526,6 +526,11 @@ const isImala = (c: string) => { const v = c.codePointAt(0); return v === IMALA 
  *  set on the shaped glyphs before any placement, so every rule measures the outline drawn. `on: false` draws the
  *  font's dots (the broken input of web/test/sign_forms.test.ts). */
 export const SIGN_FORMS = { on: true };
+/** A kashida that carries a small letter and no tas-hīl dot (تُـࣳوِيهِ 70:13: Abū Jaʿfar's ibdāl, the high wāw on the
+ *  kashida as his print p569 sets it; the stop forms' ـُࣳ, ـَۧ) is drawn: where the font leaves its tatweel glyph alone,
+ *  only a dot letter's tatweel (U+06EC on it) gives way to the dot's slot. `on: false`: every tatweel of the word's own
+ *  read as a dot letter's (the drawing before 2026-12-17, a gap in the stroke: `web/test/kashida_small.test.ts`). */
+export const KASHIDA_DRAWN = { on: true };
 /** Code-point index → the `SIGN_GLYPH` it is drawn as (`SIGN_FORMS`). */
 export function signForms(cps: readonly string[], letter: readonly number[], taqlil: readonly (readonly [number, number])[] = []): Map<number, number> {
   const out = new Map<number, number>();
@@ -1209,7 +1214,9 @@ export function pieces(shaper: Shaper, text: string, features?: readonly Feature
     const feats = wrapped && features ? remapFeatures(features, at) : features;
     const shaped = shaper.shapeWord(wrapped ? src.join("") : text, feats);
     const dotLetters = new Set<number>();
-    for (const g of shaped.glyphs) if (g.g === tatweel && !added.has(g.cl)) dotLetters.add(letter[at[g.cl]]);
+    // (a tatweel is a dot letter's only where its letter carries the tas-hīl dot: KASHIDA_DRAWN)
+    const hasDot = (lt: number) => !KASHIDA_DRAWN.on || cps.some((c, j) => letter[j] === lt && c.codePointAt(0) === DOT_SIGN);
+    for (const g of shaped.glyphs) if (g.g === tatweel && !added.has(g.cl) && hasDot(letter[at[g.cl]])) dotLetters.add(letter[at[g.cl]]);
     // pass 1: zero-width slots in place of the dot letters' tatweels
     const ps: P[] = [];
     const slotAt = new Map<number, number>();

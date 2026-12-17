@@ -15,7 +15,8 @@ the word's own text). What the rule decides is the case, from what is around the
 
   stop         the rāʾ verb رءا at a stop has the case it has before a moving letter, imala_raa, also where waṣl joins
                it to a sākin (budur 107: رأى القمر and رأى الشمس stopped on are as رأى كوكبا); a ى after a tanwīn has one at a stop only
-               (هُدٗى: `imala_stop`); a listed word keeps its value at a stop: the stop's sukūn does not take away
+               (هُدٗى: `imala_stop`), as has تراءا's hamzah, the key imala_listed_stop of its own beside its rāʾ's
+               imala_listed (26:61, budur 232); a listed word keeps its value at a stop: the stop's sukūn does not take away
                an imālah read in waṣl (wafi 155), each reader stops on his own aṣl (wafi 155-157), and the
                ruʾūs al-āy are listed tilted (وأحيا budur 309, عقباها budur 344).
   waṣl before a hamzat waṣl, the word ending in its alif (wafi 155-156): imala_wasl_sakin (after a rāʾ: _ra, al-Sūsī's khulf)
@@ -88,10 +89,13 @@ def _case(ctx: Ctx, cls: str, at: bool, tags: set) -> str | None:
 
 
 def find_imala(ctx: Ctx) -> list[Site]:
-    detected, listed = [], []
+    detected, listed, own = [], [], []
     for j, cls, at, tags in _classes(ctx):
         if cls == "imala_listed":
             listed.append((j, tags))
+            continue
+        if cls == "imala_listed_stop":   # تراءا's hamzah at a stop: its own key, beside the rāʾ's (budur 232)
+            own.append(Site(cls, j))
             continue
         if "never_mumal" in tags:
             continue   # (the gate: wafi 142-143)
@@ -107,7 +111,7 @@ def find_imala(ctx: Ctx) -> list[Site]:
     if any(k == "imala_adra" for k, _, _ in detected):   # أدرى's own case (wafi 285)
         detected = [x for x in detected if x[0] not in ("imala_ya", "imala_ya_ra", "imala_listed")]
     # (a class that marks no letter: a site that changes nothing)
-    return [Site(k, j) for k, j, _ in detected]
+    return [Site(k, j) for k, j, _ in detected] + own
 
 
 def _void(s) -> bool:

@@ -13,6 +13,13 @@
   values:
     default: [fath]
   cite: []
+- id: imala_listed_stop
+  rule: imala_listed_stop
+  kind: fixed
+  where: {}
+  values:
+    default: [fath]
+  cite: []
 - id: naql_listed
   rule: naql_listed
   kind: fixed
@@ -84,15 +91,6 @@
   cite: []
 - id: hamzatayn_waqf
   rule: hamzatayn_waqf
-  kind: fixed
-  where: {}
-  values:
-    hisham: [tahqiq]
-    khalaf_an_hamzah: [tahqiq]
-    khallad: [tahqiq]
-  cite: []
-- id: ibdal_sakin_waqf
-  rule: ibdal_sakin_waqf
   kind: fixed
   where: {}
   values:
