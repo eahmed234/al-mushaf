@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 727, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-10 (stage 4) | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,013 ran, 4 expected failures (86 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 148 pass (2026-12-16; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
+| Tests | 1,013 ran, 4 expected failures (86 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 162 pass (2026-12-16; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -30,7 +30,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Layout and views | line breaks for all 604 Madinah pages (`data/layout/madinah15.json`); page view schema 5; 8,412 views exported from the model (Ḥafṣ, Warsh, al-Sūsī 1-604; all twenty 1-49 and 268-604; 38 more), for tests and corpus checks only | 2026-12-10 (stage 4) |
 | Reading packs | build/pack is the model's from 50780cf (deployed 2026-12-16): all twenty ruwāt, pages 1-604, 1,520 bundles, 0 errors; `prove` 34,816 cases, 0 failures; stop forms on the 50 sūrah-end pages only | 2026-12-16 |
 | Pack contract | [docs/packs.md](docs/packs.md): `pack/v5/index.json`, files named by sha256, cached for good; 1,541 files, 197.7 MB raw, 22.6 MB gzip | 2026-12-07 |
-| Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-16 from 4c1ef83 (the phone's status line under the bar; packs unchanged: 50780cf, the alif between two hamzahs at 43:19, 46:20, 68:14, tag `pack-v5-2026-12-16.2`); before it the eased hamzah without an added letter at 32 places, and drawn as KFGQPC draws it (tag `pack-v5-2026-12-16`); before it the missing imālah and sakt and Warsh's wujūh of two hamzahs (tag `pack-v5-2026-12-15`; before it `pack-v5-2026-12-13` the farsh corrections of 18-114, `pack-v5-2026-12-12` idghām ṣaghīr across words and the joined page end, `pack-v5-2026-12-11` the badal's wāw and yāʾ, `pack-v5-2026-12-10.2` Qālūn's tie, `pack-v5-2026-12-10` the switch, `pack-v5-2026-12-07` the old engine's last); live index checked against the build | 2026-12-15 |
+| Site | al-mushaf.pages.dev (`npm run deploy` in `web/`): deployed 2026-12-16 from ea40b3a (the text layer, the notices; packs unchanged: 50780cf, the alif between two hamzahs at 43:19, 46:20, 68:14, tag `pack-v5-2026-12-16.2`); before it the eased hamzah without an added letter at 32 places, and drawn as KFGQPC draws it (tag `pack-v5-2026-12-16`); before it the missing imālah and sakt and Warsh's wujūh of two hamzahs (tag `pack-v5-2026-12-15`; before it `pack-v5-2026-12-13` the farsh corrections of 18-114, `pack-v5-2026-12-12` idghām ṣaghīr across words and the joined page end, `pack-v5-2026-12-11` the badal's wāw and yāʾ, `pack-v5-2026-12-10.2` Qālūn's tie, `pack-v5-2026-12-10` the switch, `pack-v5-2026-12-07` the old engine's last); live index checked against the build | 2026-12-15 |
 | Web app | the reader's shell ([docs/render.md](docs/render.md) "The reader's shell"; "Madinah print" look): the page alone on a phone with bars on a tap, whole-page fit, swipe and edge taps, resume; rāwī picker by qāriʾ, Go to (sūrah and āyah in the rāwī's count, juzʾ, page), Compare with any rāwī; options panel with refusals and fix buttons, word card, key. Gestures tried with synthetic events only; no phone, emulator or screen reader yet | 2026-12-07 |
 | App entry | `web/src/app.ts`, `store.ts`, `npm run build:app` (docs/render.md "The app entry"): the reader on bundled packs, synced from the site | 2026-12-07 |
 | Android | Capacitor shell (`mobile/`, `node mobile/scripts/android.mjs`), run in the emulator only: all checks pass; debug APK 38.4 MB | 2026-12-07 |
@@ -104,7 +104,11 @@ Rendering (by eye; sheets in `build/`):
    editor (`tools/editor.py`, a place at `#S:A:W`) stays for looking at a place.
 2. **Lower half, left from the rewrite** ([docs/usul-model.md](docs/usul-model.md) §8-9, `mushaf_model/`), in the order
    they are worth doing:
-   - The eight stop rulings of 2026-12-12 (decisions.md, Reading rulings, with their pages): not built yet.
+   - The stop rulings of 2026-12-12 but the eighth, and the zāʾid letters table: built on the local branch `waqf-rulings`,
+     audited, **waiting for the maintainer's word** on the moved stop forms (`build/waqf_rulings/approval.html`,
+     `moved.tsv`), then `ship.py --accept`. Two questions with it: taḥqīq or takhfīf first after the article and after
+     istifhām (wafi 123; muradi 156); whether كأين has a zāʾid kāf (no page found).
+   - The eighth ruling (two sūrahs joined, as a choice).
    - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
      joined, the packs carry stop forms on the 50 sūrah-end pages only.
    - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
