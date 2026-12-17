@@ -6,6 +6,10 @@
 //   pack/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   the reading packs (render/pack.py; 8 pages a file),
 //   pack/v{schema}/options/{rawi}.{sha16}.json              and the options catalogues (src/publish.ts), each named
 //                                          by its content; the site and the apps read the same files
+//   stop/v{schema}/index.json              the stop data (docs/packs.md "Stop data", scripts/stop_contract.ts), only
+//   stop/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/stops.py built it: how each word is drawn
+//                                          when the reader stops on it; each page's stops must have been made against
+//                                          the pack page published here (`base`), else the publish fails
 //   _headers                               Cloudflare Pages: the content-named files cached for good
 //   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
 //   site.json                              the views per rāwī and the sūrahs (name and first page, from the Ḥafṣ views'
@@ -29,6 +33,8 @@ import { dirname, join } from "node:path";
 import { assertNoBookText, assertPublic, slimCatalogue } from "../src/publish.ts";
 import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree, packTreeProblems, publishBundle } from "./pack_contract.ts";
+import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "./stop_contract.ts";
+import { STOP_SCHEMA } from "../src/stops.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { defaultView } from "../src/pack.ts";
 import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
@@ -42,6 +48,7 @@ const FONT_SOURCE = "https://github.com/DigitalKhatt/digitalkhatt-js, commit 783
 const views = join(repo, "build/page/madinah15");
 const kfgqpcHafs = join(repo, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
 const packs = join(repo, "build/pack/madinah15");
+const stops = join(repo, "build/stop/madinah15");
 const options = join(repo, "build/pack/options");
 const PY = ".venv/bin/python";
 const fail = (msg) => { console.error(`assets: ${msg}`); process.exit(1); };
@@ -59,7 +66,7 @@ try {
   writeFileSync(join(pub, "hb-madina.otf.LICENSE.txt"),
     fontLicence(fontNames(readFileSync(font)), readFileSync(fontLicenceText, "utf8"), FONT_SOURCE));
 } catch (e) { fail(`the font's licence: ${e.message}`); }
-for (const d of ["page", "pack", "options", "_headers", "ayat"]) rmSync(join(pub, d), { recursive: true, force: true });
+for (const d of ["page", "pack", "options", "_headers", "ayat", "stop"]) rmSync(join(pub, d), { recursive: true, force: true });
 
 // packs: every bundle, published (scripts/pack_contract.ts publishBundle), and the catalogues
 const idx = JSON.parse(readFileSync(join(packs, "index.json"), "utf8"));
@@ -126,7 +133,32 @@ for (const [file, text] of tree.files) {
 writeFileSync(join(vdir, "index.json"), JSON.stringify(tree.index));
 const problems = packTreeProblems(vdir);
 if (problems.length) fail(`the published packs are not their index:\n  ${problems.slice(0, 20).join("\n  ")}`);
-writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT));
+// the stop data, where it was built: each bundle beside the pack bundle it was made against
+let stopNote = "";
+if (existsSync(join(stops, "index.json"))) {
+  const sidx = JSON.parse(readFileSync(join(stops, "index.json"), "utf8"));
+  const stopText = {}, bad = [];
+  let sraw = 0;
+  for (const name of Object.keys(sidx.bundles).sort()) {
+    const built = JSON.parse(readFileSync(join(stops, `${name}.json`), "utf8"));
+    bad.push(...baseProblems(built, bundleText[name] ? JSON.parse(bundleText[name]) : null, `stop ${name}`));
+    stopText[name] = publishStops(built, `stop ${name}`);
+    sraw += stopText[name].length;
+  }
+  if (bad.length) fail(`the stop data was made against other pack pages (build it again: ${PY} -m render.stops build):\n  ${bad.slice(0, 20).join("\n  ")}`);
+  const st = stopTree(LAYOUT, PACK_SCHEMA, stopText);
+  const sdir = join(pub, `stop/v${STOP_SCHEMA}`);
+  for (const [file, text] of st.files) {
+    mkdirSync(dirname(join(sdir, file)), { recursive: true });
+    writeFileSync(join(sdir, file), text);
+  }
+  writeFileSync(join(sdir, "index.json"), JSON.stringify(st.index));
+  const sp = stopTreeProblems(sdir);
+  if (sp.length) fail(`the published stop data is not its index:\n  ${sp.slice(0, 20).join("\n  ")}`);
+  const ruw = new Set(Object.keys(st.index.bundles).map((k) => k.split("/")[0]));
+  stopNote = ` + stop/v${STOP_SCHEMA}: ${st.files.size} bundles (${ruw.size} ruwāt, ${(sraw / 1e6).toFixed(2)} MB)`;
+}
+writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT) + (stopNote ? stopHeaders(LAYOUT) : ""));
 const nb = Object.keys(tree.index.bundles).length;
 
 // default views for pages without a pack; the sūrahs from Ḥafṣ's
@@ -224,6 +256,6 @@ writeFileSync(join(pub, "site.json"), JSON.stringify({
   ...(juzStart ? { juzStart } : {}),
 }));
 console.log(`assets: font and its licence + pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
-  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB) + ${nv} page views without a pack + ${surahs.length} sūrahs + ${ruwat.length} ruwāt + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
+  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB)${stopNote} + ${nv} page views without a pack + ${surahs.length} sūrahs + ${ruwat.length} ruwāt + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
   `${Object.entries(ayatSizes).map(([n, b]) => `${n} (${(b / 1024).toFixed(1)} KB)`).join(", ")} → web/public/ ` +
   `in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

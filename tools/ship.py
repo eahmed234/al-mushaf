@@ -12,6 +12,8 @@ build/ship/NAME.log:
 - `report`   tools/check.py: the files well formed, KFGQPC's and al-Futūḥ's verdict on each word that changed
 - `kfgqpc`   checks.usul_debt: every sūrah against KFGQPC's eight riwāyāt; no word may differ unexplained
 - `packs`    render.pack build; then the page views of the pages that changed, the vectors, and the proof
+- `stops`    render.stops build (the stop on any word, for the word card; docs/packs.md "Stop data"); where it built a
+             page, `render.stops check` reads one built page per rāwī again from whole passages
 - `web`      the packs published to web/public, web's typecheck and tests
 - `tests`    mushaf_model.validate and `tools/test.py --before-push`. CI runs every test, and reads the whole record, at each push
 
@@ -37,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGS = ROOT / "build" / "ship"
 ASKED = LOGS / "asked.json"   # the files as they were when a run ended asking for `--accept`
 VENV = ROOT / ".venv" / "bin" / "python"
-FIRST = {"record", "packs", "views", "vectors", "validity", "assets", "web", "take"}   # (the longest chain goes first)
+FIRST = {"record", "packs", "views", "vectors", "validity", "stops", "assets", "web", "take"}   # (the longest chain goes first)
 
 
 class Failed(Exception):
@@ -204,6 +206,20 @@ def main(argv=None) -> int:
             S.fail(f"prove: {line}")
         return None, line
 
+    def stops(_):
+        S.sh("stops", [VENV, "-m", "render.stops", "build", *(["--force"] if a.all else []), *j])
+        built = json.loads((ROOT / "build/stop/build.json").read_text())
+        if built["errors"]:
+            S.fail(f"stops: {built['errors'][:5]}")
+        line = f"{built['pages_built']} pages built, {built['changed']} changed"
+        if built["pages_built"]:
+            _, out = S.sh("stops.check", [VENV, "-m", "render.stops", "check", "--sample", "1"], ok=(0, 1))
+            got = last(out, r"^stops check")
+            if not got.endswith(" 0 problems"):
+                S.fail(f"stops: {got}")
+            line += f"; {got}"
+        return None, line
+
     def typecheck(_):
         S.sh("typecheck", ["npm", "run", "typecheck"], cwd=web)
         return None, ""
@@ -230,9 +246,10 @@ def main(argv=None) -> int:
     steps = {"record": ((), record), "tests": (("record",), tests)}
     if not resume:
         steps |= {"report": (("record",), report), "kfgqpc": (("record",), kfgqpc), "packs": (("record",), packs),
-                  "views": (("packs",), views), "vectors": (("packs",), vectors), "prove": (("vectors",), prove)}
+                  "views": (("packs",), views), "vectors": (("packs",), vectors), "prove": (("vectors",), prove),
+                  "stops": (("packs",), stops)}
         if not a.no_web:
-            steps |= {"typecheck": (("record",), typecheck), "assets": (("views",), assets),
+            steps |= {"typecheck": (("record",), typecheck), "assets": (("views", "stops"), assets),
                       "web": (("assets", "vectors"), web_tests)}
         if a.accept:   # (`take` changes the record `report` and `kfgqpc` read)
             steps["tests"] = (("record", "report", "kfgqpc"), tests)

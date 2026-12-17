@@ -391,6 +391,20 @@
     #card a { color: var(--green); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
     #card .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 11px; font-size: 11px; font-weight: 600;
       background: var(--tint); color: #5C4510; }
+    /* the card's stop: "Stop here", then the stop's forms and "Read on" (src/stops.ts) */
+    #card .stopbox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); display: grid; gap: 6px; justify-items: start; }
+    #card .stopbox .note { font-size: 13px; line-height: 1.4; margin: 0; }
+    #card .stopbtn, #card .readon { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 600; }
+    #card .stopbtn { border-color: var(--green); color: var(--green); }
+    #card .readon { background: var(--green); border-color: var(--green); color: var(--paper); }
+    #card .stoph { font-weight: 600; color: var(--green); font-size: 14px; }
+    #card .forms { display: grid; gap: 6px; width: 100%; }
+    #card .forms button { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 4px 10px; height: auto;
+      min-height: 44px; padding: 6px 12px; text-align: left; border-radius: 12px; font-weight: 500; }
+    #card .forms button[aria-checked=true] { border-color: var(--green); background: var(--sel); color: var(--green); font-weight: 600; }
+    #card .forms .ar { font-size: 15px; }
+    #card .forms .def { font-size: 11px; font-weight: 600; color: var(--gold-text); }
+    #card .forms .cites { flex-basis: 100%; font-size: 12px; font-weight: 400; color: var(--muted); }
 
     /* --- below 960 px: the options panel is a sheet from the bottom (its button in the bar) --- */
     @media (max-width: 960px) {

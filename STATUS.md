@@ -117,8 +117,13 @@ Rendering (by eye; sheets in `build/`):
    - The same rule in waṣl (decisions.md, 2026-12-16; not built): the kept letter with the small wāw or yāʾ on it, in
      the three groups of `data/kfgqpc_explained.yaml` it names, written by `segments.small_on_seat`.
    - The eighth ruling (two sūrahs joined, as a choice).
-   - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
-     joined, the packs carry stop forms on the 50 sūrah-end pages only.
+   - The stop on any word the reader taps (decisions.md, Rendering, 2026-12-12): built in `render/stops.py` and the
+     word card's "Stop here" (docs/packs.md, "Stop data"), for Khalaf ʿan Ḥamzah, Khallād and Hishām, pages 1-604
+     (1.8 MB gzip; about 4 min on 7 cores from nothing). The other seventeen: the same command with `--ruwat all`,
+     about 27 min on 7 cores and 10-13 MB gzip, not built. The engine gives no stop form for the circled signs, the
+     hāʾ al-sakt, مال, أيا ما, ويكأن and كأين, and keeps the idghām of a tanwīn or nūn at a stop (`find_ghunna`, no
+     `ctx.stop`). 2,321 stop forms on 1,111 words of the three have no label in data/labels.yaml (`naql_rawm`, `idgham_rawm`,
+     `tashil_rawm`, the `rasm_*` forms): the card shows the id.
    - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
      the zāʾid letters from a table, the corpus morphology a local cross-check.
    - The causes of the print audit, in the order: the table of zāʾid and root letters, the way between

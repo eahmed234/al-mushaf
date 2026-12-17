@@ -14,6 +14,7 @@ import { packSource } from "./source.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
 import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
+import { StopData, stopBlockers, stopForms, stoppedView, stopSlots, type StopBundle, type StopRow } from "./stops.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { conflicts, placeOf, decodeHash, encodeHash, exceptionNote, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
@@ -140,6 +141,16 @@ let pushNext = false;
 /** The hash this page last wrote or applied: a popstate / hashchange to anything else is a navigation to apply. */
 let stateHash = "";
 let selected: string | null = null;
+/** The stop the reader asked for (the word card's "Stop here"): one at a time, on one reading; a page turn, another
+ *  rāwī, an option or Read on ends it. `row` null: the word is read the same at a stop. src/stops.ts. */
+interface Stop { rawi: string; page: number; slot: string; form: number; bundle: StopBundle; row: StopRow | null }
+let stop: Stop | null = null;
+/** What the last "Stop here" on a word found when it drew nothing: shown in that word's card. */
+type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[] };
+let stopNote: StopNote | null = null;
+const stopData = new StopData();
+/** The control the card focuses when it is drawn again (after Stop here, a form, Read on). */
+let cardFocus: string | null = null;
 let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
@@ -213,6 +224,7 @@ function nearest(p: number): number {
 const surahAt = (page: number) => [...site.surahs].reverse().find((s) => s.page <= page)?.n ?? 1;
 /** A page turn from the page itself (a swipe or an edge tap) hides the phone's bars; the bar's own buttons keep them. */
 function go(page: number, fromPage = false) {
+  if (+pageIn.value !== page) endStop();
   pageIn.value = String(page);
   if (fromPage) pushNext = false;
   selected = null;
@@ -263,6 +275,7 @@ async function setRawi(id: string) {
   rawiSel.value = id;
   if (cmpRawi === id) cmpRawi = was;
   await loadCat(id);
+  endStop();
   lastKey = null; selected = null; hideFirstRun(); showLinkNote(null);
   pushNext = true;
   showRawi();
@@ -276,6 +289,7 @@ for (const el of [rawiSel, fitSel, painter, pageIn]) el.addEventListener("change
 // Back and Forward (the entries the jumps pushed), and a hash set from outside (the scripts, a link)
 async function onNavigate() {
   if (location.hash === stateHash) return;
+  endStop();
   await applyHash(location.hash);
   showRawi();
   draw();
@@ -750,6 +764,8 @@ interface Reading {
   dl?: DrawList;
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
   marked?: Set<string>;
+  /** The stop drawn on this reading, and the words it redrew. */
+  stopped?: { stop: Stop; slots: string[] };
 }
 let current: Reading[] = [];
 
@@ -766,6 +782,11 @@ async function read(rawi: string, page: number): Promise<Reading> {
     if (gc.length) throw new GlobalRefusal(gc);
     r.view = resolve(pack, pc.choice);
     lastGood[rawi] = { ...want };
+    const st = stop;
+    if (st && st.rawi === rawi && st.page === page) {
+      if (st.row) r.view = stoppedView(pack, pc.choice, st.bundle, st.row, st.form);
+      r.stopped = { stop: st, slots: st.row ? stopSlots(st.row, st.form, st.slot) : [st.slot] };
+    }
   } catch (e) {
     if (e instanceof GlobalRefusal) r.refusal = { kind: "global", conflicts: e.conflicts };
     else if (e instanceof Refused) r.refusal = e.refusal;
@@ -892,7 +913,10 @@ function placeholder(page: number) {
 }
 
 function changed(r: Reading): Set<string> {
-  return r.base && r.showing === "choice" ? changedSlots(r.base, r.view) : new Set();
+  if (!r.base || r.showing !== "choice") return new Set();
+  const out = changedSlots(r.base, r.view);
+  for (const s of r.stopped?.slots ?? []) out.delete(s);   // (a stop is not a choice)
+  return out;
 }
 
 /** The surfaces drawn, for the taps: the element and its reading. */
@@ -944,16 +968,18 @@ function paint(turning = false) {
     box.append(text);
     // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
     const hl = hlBox.checked ? changed(r) : new Set<string>();
-    const rects = dl.words.filter((w) => hl.has(w.slot) || w.slot === selected).map((w) => {
+    // the word stopped on keeps a dashed frame while its card is closed, so the reader sees why it is drawn so
+    const stopAt = r.stopped?.stop.slot;
+    const rects = dl.words.filter((w) => hl.has(w.slot) || w.slot === selected || w.slot === stopAt).map((w) => {
       const sel = w.slot === selected;
-      return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) ? "#fbe7a1" : sel ? "rgba(176,141,60,0.12)" : "none", stroke: sel ? "#B08D3C" : "none" };
+      return { x: w.x0 - 3, y: w.y0 + 4, w: w.x1 - w.x0 + 6, h: w.y1 - w.y0 - 8, fill: hl.has(w.slot) ? "#fbe7a1" : sel ? "rgba(176,141,60,0.12)" : "none", stroke: sel || w.slot === stopAt ? "#B08D3C" : "none", dash: !sel && w.slot === stopAt };
     });
     const surface = document.createElement("div");
     surface.className = "surface";
     surface.setAttribute("aria-hidden", "true");
     if (lastBox) surface.style.width = `${lastBox.w}px`;
     if (painter.value === "svg") {
-      const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"/>`).join("");
+      const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"${q.dash ? ` stroke-dasharray="8 6"` : ""}/>`).join("");
       surface.innerHTML = toSVG(dl, shaper, { extra, background: null });
     } else {
       // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
@@ -982,7 +1008,7 @@ function paint(turning = false) {
 }
 
 /** A canvas page (the ?dev Painter): its draw list and highlight boxes, and the CSS width it was last drawn for. */
-type Rect = { x: number; y: number; w: number; h: number; fill: string; stroke: string };
+type Rect = { x: number; y: number; w: number; h: number; fill: string; stroke: string; dash?: boolean };
 const canvasJobs = new WeakMap<HTMLElement, { dl: DrawList; rects: Rect[]; w: number }>();
 function paintCanvas(surface: HTMLElement, cssW: number) {
   const job = canvasJobs.get(surface), c = surface.querySelector("canvas");
@@ -998,7 +1024,7 @@ function paintCanvas(surface: HTMLElement, cssW: number) {
   for (const q of rects) {
     ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 6);
     if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
-    if (q.stroke !== "none") { ctx.strokeStyle = q.stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    if (q.stroke !== "none") { ctx.strokeStyle = q.stroke; ctx.lineWidth = 2; ctx.setLineDash(q.dash ? [8, 6] : []); ctx.stroke(); ctx.setLineDash([]); }
   }
   toCanvas(ctx, dl, shaper, null);
 }
@@ -1131,6 +1157,17 @@ function wordAt(x: number, y: number): { slot: string; r: Reading } | null {
   }
   return null;
 }
+/** Under `?dev`: where a word is on the screen (its box in client pixels), for scripts that tap a word by its slot. */
+if (DEV) (globalThis as { wordRect?: unknown }).wordRect = (slot: string) => {
+  for (const { el, r } of drawn) {
+    const w = r.dl?.words.find((x) => x.slot === slot);
+    if (!w) continue;
+    const b = el.getBoundingClientRect(), dl = r.dl!;
+    const sx = b.width / dl.width, sy = b.height / dl.height;
+    return { left: b.left + (w.x0 - dl.x0) * sx, right: b.left + (w.x1 - dl.x0) * sx, top: b.top + w.y0 * sy, bottom: b.top + w.y1 * sy };
+  }
+  return null;
+};
 function showWord(hit: { slot: string; r: Reading } | null, x: number, y: number) {
   selected = hit?.slot ?? null;
   cardAt = { x, y, rawi: hit?.r.rawi ?? rawiSel.value };
@@ -1282,6 +1319,7 @@ function refusalBox(r: Reading): string {
 
 function setChoice(rawi: string, set: Record<string, string | null>) {
   toggleAt = performance.now();
+  endStop();
   const c = { ...(choices[rawi] ?? {}) };
   for (const [k, w] of Object.entries(set)) { if (w === null) delete c[k]; else c[k] = w; }
   choices[rawi] = c;
@@ -1423,7 +1461,8 @@ function openCard(slot: string) {
   const it = r.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((x): x is Extract<Item, { t: "word" }> => x.t === "word" && x.slot === slot);
   if (!it) { card.hidden = true; return; }
   const rules = r.view.rules.filter((x) => x.slot === slot);
-  const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice";
+  // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
+  const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stopped?.slots.includes(slot);
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   const items = rules.map((x) => {
     const k = keyOf(r.rawi, `${x.cat}@${slot}`) ?? keyOf(r.rawi, x.cat);
@@ -1446,19 +1485,158 @@ function openCard(slot: string) {
     (it.hafs && it.hafs !== it.text ? `<div class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</div>` : "") +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +
+    stopSection(r, slot) +
     (items.length ? `<ul>${items.join("")}</ul>` : `<div class="note">No rule on this word.</div>`);
   card.hidden = false;
   // narrow screens: the card is a strip at the top or bottom of the screen, on the side away from the word
   card.classList.toggle("top", !!cardAt && cardAt.y > innerHeight / 2);
   if (cardAt && matchMedia("(min-width: 961px)").matches) {
     const w = card.offsetWidth, h = card.offsetHeight;
-    card.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, cardAt.x + 12))}px`;
-    // below the word, or above it when there is no room below
+    // below the word, or above it when there is no room below; when neither, beside it (a tall card, such as one with
+    // the stop forms, never covers the word it is about)
     const below = cardAt.y + 24, above = cardAt.y - 40 - h;
-    card.style.top = `${below + h + 12 <= innerHeight ? below : Math.max(12, above)}px`;
+    const fitsBelow = below + h + 12 <= innerHeight, fitsAbove = above >= 12;
+    if (fitsBelow || fitsAbove) {
+      card.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, cardAt.x + 12))}px`;
+      card.style.top = `${fitsBelow ? below : above}px`;
+    } else {
+      const right = cardAt.x + 60, left = cardAt.x - 60 - w;
+      card.style.left = `${right + w + 12 <= innerWidth ? right : Math.max(12, left)}px`;
+      card.style.top = `${Math.min(innerHeight - h - 12, Math.max(12, cardAt.y - h / 2))}px`;
+    }
   }
   card.querySelector("button")!.addEventListener("click", closeCard);
   card.querySelectorAll<HTMLElement>("[data-opt]").forEach((a) => a.addEventListener("click", () => flash(a.dataset.opt!)));
+  card.querySelector<HTMLElement>("[data-stop]")?.addEventListener("click", () => void stopHere(r, slot));
+  card.querySelector<HTMLElement>("[data-readon]")?.addEventListener("click", () => readOn());
+  card.querySelectorAll<HTMLElement>("[data-form]").forEach((b) => b.addEventListener("click", () => setStopForm(+b.dataset.form!)));
+  const forms = [...card.querySelectorAll<HTMLElement>("[data-form]:not([disabled])")];
+  forms.forEach((b, i) => b.addEventListener("keydown", (e) => {
+    // a radio group: the arrows move and choose (the card's own keys: they never turn the page)
+    const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const to = forms[(i + d + forms.length) % forms.length];
+    cardFocus = `[data-form="${to.dataset.form}"]`;
+    setStopForm(+to.dataset.form!);
+  }));
+  if (cardFocus) { card.querySelector<HTMLElement>(cardFocus)?.focus(); cardFocus = null; }
+}
+
+// --- a stop on the word (the card's "Stop here"; src/stops.ts, render/stops.py) -------------------------------------
+
+/** The card's part about a stop on its word: the control, or the stop drawn with its forms and the way back. */
+function stopSection(r: Reading, slot: string): string {
+  if (!r.pack) return `<div class="stopbox"><div class="note">A stop can be drawn only on a page with a reading pack.</div></div>`;
+  const on = r.stopped && r.stopped.stop.slot === slot ? r.stopped.stop : null;
+  if (!on) {
+    const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
+    const busy = n?.kind === "loading";
+    return `<div class="stopbox"><button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${busy ? "Loading the stop…" : "Stop here"}</button>` +
+      (r.stopped ? `<div class="note">You are stopped on another word; this moves the stop here.</div>` : "") +
+      (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>` : "") + `</div>`;
+  }
+  const back = `<button class="readon" data-readon>Read on</button><div class="note">Read on returns to the joined reading.</div>`;
+  const head = `<div class="stoph" role="status">Stopped here</div>`;
+  if (!on.row) return `<div class="stopbox on">${head}<div class="note">This word is read the same at a stop, and the next word starts the same way.</div>${back}</div>`;
+  const row = on.row, b = on.bundle;
+  const its = row.f[on.form][2] ?? {};
+  const text = (s: string) => Object.hasOwn(b.items[its[s]] ?? {}, "text");
+  const lines: string[] = [];
+  lines.push(its[slot] === undefined ? "Its letters and rules do not change at a stop." : text(slot) ? "Drawn in its stop form." : "Its letters do not change at a stop; its rules do (below).");
+  const next = Object.keys(its).filter((s) => s !== slot);
+  if (next.length) lines.push(next.some(text) ? "The next word is drawn as a fresh start." : "The next word is read as a fresh start; its letters do not change.");
+  const forms = stopForms(b, row);
+  let chooser = "";
+  if (forms.length > 1) {
+    const btn = (f: (typeof forms)[number]) => {
+      const name = f.labels ? (f.labels.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(f.labels.ar)}</span>` : "") + (f.labels.en ? `<span class="en">${esc(f.labels.en)}</span>` : "") : `<span class="en">${esc(f.label ?? "")}</span>`;
+      return `<button role="radio" aria-checked="${f.i === on.form}" data-form="${f.i}" tabindex="${f.i === on.form ? 0 : -1}"${f.refused ? " disabled" : ""}>${name}` +
+        `${f.isDefault ? `<span class="def">default</span>` : ""}${f.refused ? `<span class="def">not with the default options</span>` : ""}` +
+        `${f.cites.length ? `<span class="cites">${esc(f.cites.join(", "))}</span>` : ""}</button>`;
+    };
+    chooser = `<div class="note">${forms.length} ways to stop on it for ${esc(NAMES[r.rawi] ?? r.rawi)}; only the one chosen is drawn:</div>` +
+      `<div class="forms" role="radiogroup" aria-label="Stop forms">${forms.map(btn).join("")}</div>`;
+  } else if (forms[0].label) {
+    const f = forms[0];
+    chooser = `<div class="note">${f.labels?.en ? esc(f.labels.en) : esc(f.label!)}${f.cites.length ? ` · ${esc(f.cites.join(", "))}` : ""}</div>`;
+  }
+  return `<div class="stopbox on">${head}${lines.map((l) => `<div class="note">${l}</div>`).join("")}${chooser}${back}</div>`;
+}
+
+function stopNoteText(n: StopNote, r: Reading): string {
+  const who = esc(NAMES[r.rawi] ?? r.rawi);
+  switch (n.kind) {
+    case "failed": return "The stop forms could not be loaded. Check the connection and press Stop here again. The page is unchanged.";
+    case "unbuilt": return `Stop forms for ${who} on this page are not available yet. The page is unchanged.`;
+    case "stale": return "The stop forms on the site were made for another version of this page, so they are not drawn. The page is unchanged.";
+    case "refused": return "Your options are refused on this page (see Options), so no stop is drawn.";
+    case "blocked": {
+      const cat = catalogues.get(r.rawi);
+      const names = (n.keys ?? []).map((k) => keyText(cat?.keys.find((x) => x.key === k) ?? ({ key: k, label: k } as unknown as CatKey)));
+      return `The stop is drawn for the default options only, and ${names.length > 1 ? "these options of yours change" : "this option of yours changes"} it: ${names.join(", ")}. Reset ${names.length > 1 ? "them" : "it"} to see the stop.`;
+    }
+    default: return "";
+  }
+}
+
+/** "Stop here": the stop data of the rāwī's page fetched (once), the stop drawn; or the card says why not, the page as it was. */
+async function stopHere(r: Reading, slot: string) {
+  if (!r.pack) return;
+  const at = { rawi: r.rawi, page: r.page, slot };
+  stopNote = { ...at, kind: "loading" };
+  cardFocus = "[data-stop]";
+  openCard(slot);
+  const still = () => selected === slot && current.some((x) => x.rawi === at.rawi && x.page === at.page);
+  let note: StopNote | null = null;
+  try {
+    if (r.showing !== "choice") note = { ...at, kind: "refused" };
+    else {
+      const got = await stopData.lookup(r.pack, slot);
+      if (got.kind !== "ok") note = { ...at, kind: got.kind };
+      else {
+        const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row) : [];
+        if (block.length) note = { ...at, kind: "blocked", keys: block };
+        else if (still()) {
+          // the form the reader chose for a sūrah's last word (Options, `waqf`), where this word has it; else the default
+          const want = choices[r.rawi]?.waqf;
+          const pick = got.row && want !== undefined ? got.row.f.findIndex((f) => f[0] === want && f[2] !== null) : -1;
+          stop = { ...at, form: pick >= 0 ? pick : got.row?.d ?? 0, bundle: got.bundle, row: got.row };
+          stopNote = null;
+          cardFocus = "[data-readon]";
+          live.textContent = "Stopped on this word. Read on returns to the joined reading.";
+          draw();
+          return;
+        }
+      }
+    }
+  } catch (e) {
+    console.error(e);
+    note = { ...at, kind: "failed" };
+  }
+  stopNote = note;
+  if (still()) { cardFocus = "[data-stop]"; openCard(slot); }
+}
+
+function setStopForm(i: number) {
+  if (!stop?.row?.f[i]?.[2]) return;
+  stop = { ...stop, form: i };
+  cardFocus ??= `[data-form="${i}"]`;
+  draw();
+}
+
+function readOn() {
+  if (!stop) return;
+  endStop();
+  cardFocus = "[data-stop]";
+  live.textContent = "Reading on.";
+  draw();
+}
+
+/** A page turn, another rāwī, an option: the stop ends (the next draw shows the page joined). */
+function endStop() {
+  stop = null;
+  stopNote = null;
 }
 
 await draw();
