@@ -123,8 +123,16 @@ Rendering (by eye; sheets in `build/`):
      the munfaṣil's sign, the ṣilah of a hāʾ; and Ḥamzah's default stop form on جزاء 5:38, 9:82, 9:95, ماء 23:18 and
      their kind follows the ḍabṭ the next word gives.
    - The eighth ruling (two sūrahs joined, as a choice).
-   - The stop reading of any word the reader taps (decisions.md, Rendering, 2026-12-12): since the page end is
-     joined, the packs carry stop forms on the 50 sūrah-end pages only.
+   - The stop on any word the reader taps (decisions.md, Rendering, 2026-12-12): built in `render/stops.py` and the
+     word card's "Stop here" (docs/packs.md, "Stop data"), for Khalaf ʿan Ḥamzah, Khallād and Hishām, pages 1-604
+     (2.5 MB gzip; a ship run that reaches the engine about 5.5 min more on 7 cores); the card says how a word's end is read (wafi 173-177, muradi 42-43) and lists
+     no munfaṣil or ṣilah of a hāʾ on the stopped word (written, not read: 2026-12-17), nor any rule of a hamzah the
+     stop form changes (its waṣl ibdāl or taḥqīq, the muttaṣil before it: wafi 114). Open: the madd al-badal after an
+     eased or changed hamzah is left off the card, no page read says what it is there; no control for the other
+     seventeen (`--ruwat all`: about 30 min on 7 cores, not built). The engine gives no stop form for the circled signs,
+     the hāʾ al-sakt, مال, أيا ما, ويكأن and كأين. The `idgham` stop label serves two merges (wafi 115, 125: the letter
+     before into the hamzah's; wafi 117: الرؤيا's wāw turned yāʾ into the yāʾ after): one wording for both until the
+     engine names the second `qalb_waw_idgham`.
    - Two design decisions of 2026-12-12 (decisions.md, Data model), not built: stop forms named from their parts;
      the zāʾid letters from a table, the corpus morphology a local cross-check.
    - The causes of the print audit, in the order: the table of zāʾid and root letters, the way between

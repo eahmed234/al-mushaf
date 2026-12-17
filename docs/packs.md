@@ -121,6 +121,82 @@ is, so an app built for 5 keeps working and gets no further corrections. Where t
 are built in the new schema is to be made at the first bump (`build/` is not kept; a deploy publishes only
 `web/public/`).
 
+## Stop data
+
+A reader can tap any word and stop on it (decisions.md, "Stops" and "Stops, the details"): the word is redrawn in its
+stop form and the next word as a fresh start; where the rāwī has a choice at the stop, the choices are listed and only
+the chosen one is drawn. A page pack holds the stop only on a sūrah's last word, so the stops are separate files beside
+the packs, fetched the first time a reader presses "Stop here" on a page of that bundle. They are not part of the sync
+and not part of the pack schema: a client that does not know them reads the packs as before.
+
+```
+stop/v1/index.json                                    {schema: 1, layout, pack: 5, bundles: {"rawi/pAAA-BBB": {file, sha256, bytes, pages}}}
+stop/v1/madinah15/{rawi}/{bundle}.{hash16}.json        one file per pack bundle, named by content as the packs are
+```
+
+A bundle (`StopBundle` in `web/src/stops.ts`) holds `labels` (each stop label's Arabic and English names, from the
+`hamz_waqf` table of data/labels.yaml; a label `a+b` joins its parts'), `ends` (the card's words for each kind of word
+end, with the pages they rest on), `items` (the changed word items, each a delta against the pack page's item: fields
+replaced, `null` for a field taken out; equal items stored once a bundle), `keys` (`[key, wujūh]` the stop reads, such
+as `madd_arid`) and `pages`. A page is `{base, stops: {slot: {f: [[label, cites, {slot: item index} | null]], d?, k?,
+e?}}}`, a row for every word of the page:
+
+- `base`: the first 16 hex digits of the sha256 of the page pack's default view in canonical JSON. The client compares
+  it with the pack page it shows; another value means the stop data was made for another build of the page, and no
+  stop is drawn (`stale`). The publish compares it with the pack bundle published beside it and fails on a mismatch.
+- `f`: the stop forms in the engine's order (`Mushaf.choices(..., stop=True)["waqf"]`), `null` where the engine refuses
+  that form with the page's other wujūh; `d` the default (the form `Mushaf.read` gives with no label; 0 if absent);
+  `k` the stop's own keys (indices into `keys`): their default wajh is the one the forms were read with.
+- `e`: for a word with one unnamed form, how its end is read at a stop, the writing being the same (`render/stops.py`
+  `end_of`, from the engine's stopped word decoded into its segments): `taa` (the tāʾ marbūṭah read as a hāʾ with
+  sukūn; wafi 177), `tanwin_fath` (the tanwīn read as an alif; muradi 42-43), `tanwin` (a tanwīn of ḍamm or kasr
+  dropped with its vowel; muradi 42-43, wafi 173-174), `vowel` (the last vowel dropped; wafi 173-174, 176), `sakin`
+  (already sākin; wafi 176), `same` (a madd letter or a written small letter at the end: no page read settles more,
+  and the card says only that the writing stays the same). Rawm and ishmām are not described.
+
+What it is read from (`render/stops.py`): the engine reads the words before the stopped word with `stop=True` on it,
+and the words from the next word on as a fresh start, two words each way (a shorter window misses changes two words
+on: `tests/test_stops.py`). The API reads whole āyāt; a stop inside an āyah is read through `word_spans`, which lets
+`mushaf_model.span.span` take a word range (as `tools/print_audit.py` does). The words are put into the page as the
+pack reads it (`render.page.view`, `render.pack.pack_form`), and the items that differ from the pack page are kept. On the
+stopped word the rules the engine keeps there only as writing (`WRITING_AT_STOP`: the munfaṣil, the ṣilah of a hāʾ)
+are taken out with their bars and marks (`writing_only`; docs/render.md, "Stop here"), and so is every rule that speaks
+of a hamzah the stop form changes, as it is read in waṣl (`hamzah_rules`): the form's hamzahs in waṣl and at the stop
+are compared by their letters (`changed_hamzahs`), and a rule goes where its site (`HAMZAH_SITE`: on the hamzah, on the
+letter before it, the word's opening hamzah, a listed word's later hamzah) is a changed one; a hamzah the form keeps
+keeps its rules. A category the engine reads only at a stop is listed under its family's key (`STOP_FAMILY`:
+`imala_listed_stop` as `imala_listed`, one line where both say the same). A word with one stop form that changes a
+hamzah carries the engine's name for it (`Word.waqf`) and its pages (render/pack.py `WAQF_CITES`). Two checks over the
+built data: `render.stops forms` (no rule contradicts its form: a hamzah said to be pronounced that the form changes, a
+muttaṣil beside a form that names its length, an ibdāl beside a taḥqīq form) and `render.stops labels` (every form and
+every rule on a stopped word has a label in the rāwī's catalogue); both run in `tools/ship.py`'s `stops` step.
+
+**Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
+changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the
+card names the option and draws no stop (`stopBlockers`). Where the reader chose a stop form for a sūrah's last word
+(the pack's `waqf` key), the stop starts on that form where the word has it.
+
+Built for Khalaf ʿan Ḥamzah, Khallād and Hishām (`render.stops build`, the default; `--ruwat all` for twenty), 604
+pages each. The other ruwāt are not built, and the card offers no stop for them (`StopData.covers`); while the index
+cannot be fetched the control stays, and a press says the download failed. Measured on
+2026-12-17 on the corrected engine (7 processes on cores 0-6, under `nice`), with a row for every word: the three ruwāt
+from nothing 272 s wall, 1,831 s of worker time (about 1 s a page and rāwī, of it about nine tenths the engine's
+reads); a build with nothing reached 1.4 s; a change of labels or end texts writes the bundles again from the kept
+pages. The checks ship runs after it: `check --sample 1` 21 s, `nextword --sample 1` 10 s, `labels` and `forms`
+under 10 s. Sizes: 20.5 MB in all, 2.5 MB
+gzip for the three, 76 bundles each. For twenty ruwāt the sizes extrapolate to about 15 MB gzip (Warsh and Ḥafṣ
+measured at about 1.1-1.5 KB gzip a page, 0.7-0.9 MB each), and the build to about 30 min on 7 cores from nothing
+(over the 10 min set for it: the engine's `choices.find` is most of the time), then only the pages an edit reaches.
+
+The build is incremental like the packs' (`mushaf_core/reach.py`): a unit per rāwī and page and one for Ḥafṣ's words
+of the page; an edit rebuilds the pages whose words it reaches, a change to the code that makes the data rebuilds all.
+`python -m render.stops check --sample N` reads N built pages a rāwī again from whole passages (the page's span read to
+the stopped word, stopped there, and from the next word to the span's end) and compares every word of them.
+`python -m render.stops labels` lists the offered forms with no label over the built data (the test fails on one).
+`python -m render.stops nextword --sample N` lists the rules a stopped word carries only because a word follows it:
+each word read again with nothing after it (`|alone`, span.read's `context` None) and the rule categories compared. It
+finds none; `tools/ship.py`'s `stops` step runs it on one page a rāwī.
+
 ## Checking
 
 - The publish (`npm run assets` in `web/`) fails if a published file is not what the index says

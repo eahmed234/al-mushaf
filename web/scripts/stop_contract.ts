@@ -1,0 +1,104 @@
+/**
+ * The stop data as published (docs/packs.md "Stop data"; render/stops.py): `stop/v{STOP_SCHEMA}/` beside the packs,
+ * its own index and files named by their sha256, as the packs' are (scripts/pack_contract.ts).
+ *
+ *   stop/v1/index.json                                {schema, layout, pack, bundles: {"rawi/pAAA-BBB": {file, sha256, bytes, pages}}}
+ *   stop/v1/madinah15/{rawi}/{bundle}.{sha16}.json    a rāwī's stops of 8 pages (src/stops.ts `StopBundle`)
+ *
+ * A stop bundle is published only beside the pack page it was made against: every page's `base` must be the sha256 of
+ * the published pack page's view (src/stops.ts `baseHash`), else the publish fails (`baseProblems`).
+ */
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { canonicalJSON } from "../src/pack.ts";
+import { ARABIC, assertPublic, reduceCites } from "../src/publish.ts";
+import { STOP_SCHEMA, type StopIndex } from "../src/stops.ts";
+import { named, sha256 } from "./pack_contract.ts";
+
+/** A built stop bundle as published: each form's cites reduced to book and page (src/publish.ts `reduceCites`), compact
+ *  JSON. Fails on book text left in a cite, or a prose field or working note in the labels (`assertPublic`). */
+export function publishStops(built: any, where: string): string {
+  const x = structuredClone(built);
+  for (const pg of Object.values(x.pages) as any[])
+    for (const row of Object.values(pg.stops) as any[])
+      for (const f of row.f) {
+        f[1] = reduceCites(f[1]);
+        for (const c of f[1]) if (ARABIC.test(c)) throw new Error(`${where}: a cite holds book text: ${JSON.stringify(c)}`);
+      }
+  for (const e of Object.values(x.ends ?? {}) as { cites: string[] }[]) {
+    e.cites = reduceCites(e.cites);
+    for (const c of e.cites) if (ARABIC.test(c)) throw new Error(`${where}: a cite holds book text: ${JSON.stringify(c)}`);
+  }
+  assertPublic([x.labels, x.ends ?? {}], where);   // (the labels are the only free text; the items are page items, as in the packs)
+  return JSON.stringify(x);
+}
+
+/** What is wrong between a stop bundle and the published pack bundle of the same rāwī and pages: a page with no pack
+ *  page, or whose `base` is not the pack page view's hash (the stops were made against another build). */
+export function baseProblems(stops: any, pack: any, where: string): string[] {
+  const out: string[] = [];
+  if (!pack) return [`${where}: no pack bundle for it`];
+  for (const [p, pg] of Object.entries(stops.pages) as [string, any][]) {
+    const pk = pack.pages[p];
+    if (!pk) { out.push(`${where} page ${p}: not in the pack bundle`); continue; }
+    const h = createHash("sha256").update(canonicalJSON(pk.view)).digest("hex").slice(0, 16);
+    if (h !== pg.base) out.push(`${where} page ${p}: made against view ${pg.base}, the pack page's is ${h}`);
+  }
+  return out;
+}
+
+/** The tree under `stop/v{STOP_SCHEMA}/`: the published bundles (`{"rawi/pAAA-BBB": text}`) named by content, and
+ *  the index. Fails if a bundle's schema is not STOP_SCHEMA. */
+export function stopTree(layout: string, packSchema: number, bundles: Record<string, string>): { index: StopIndex; files: Map<string, string> } {
+  const index: StopIndex = { schema: STOP_SCHEMA, layout, pack: packSchema, bundles: {} };
+  const files = new Map<string, string>();
+  for (const key of Object.keys(bundles).sort()) {
+    const text = bundles[key];
+    const b = JSON.parse(text);
+    if (b.schema !== STOP_SCHEMA) throw new Error(`stop bundle ${key}: schema ${b.schema}, publishing ${STOP_SCHEMA}`);
+    if (b.pack !== packSchema) throw new Error(`stop bundle ${key}: made against pack schema ${b.pack}, publishing ${packSchema}`);
+    const pages = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
+    const f = named(`${layout}/${key}`, text);
+    index.bundles[key] = { ...f, pages: [pages[0], pages[pages.length - 1]] };
+    files.set(f.file, text);
+  }
+  return { index, files };
+}
+
+/** What is wrong with a published `stop/v{N}/` folder: the index's schema not N, a listed file missing or not its
+ *  bytes and sha256, a bundle whose rāwī or name differ from its entry, a file the index does not list. */
+export function stopTreeProblems(dir: string): string[] {
+  const out: string[] = [];
+  const v = /(?:^|[\\/])v(\d+)[\\/]?$/.exec(dir);
+  if (!v) return [`${dir}: not a stop/v{schema} folder`];
+  const idxFile = join(dir, "index.json");
+  if (!existsSync(idxFile)) return [`${idxFile}: missing`];
+  const index: StopIndex = JSON.parse(readFileSync(idxFile, "utf8"));
+  if (index.schema !== +v[1]) out.push(`index.json: schema ${index.schema} in v${v[1]}/`);
+  const listed = new Set<string>();
+  for (const [key, e] of Object.entries(index.bundles)) {
+    listed.add(e.file);
+    const f = join(dir, e.file);
+    if (!existsSync(f)) { out.push(`${key}: ${e.file} missing`); continue; }
+    const bytes = readFileSync(f);
+    if (bytes.length !== e.bytes) out.push(`${key}: ${e.file} is ${bytes.length} bytes, the index says ${e.bytes}`);
+    if (sha256(bytes) !== e.sha256) out.push(`${key}: ${e.file} sha256 is not the index's`);
+    if (!e.file.includes(`.${e.sha256.slice(0, 16)}.json`)) out.push(`${key}: ${e.file} is not named by its sha256`);
+    const b = JSON.parse(bytes.toString("utf8"));
+    const [rawi, bundle] = key.split("/");
+    if (b.rawi !== rawi || b.bundle !== bundle || b.schema !== index.schema) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
+  }
+  const walk = (d: string): string[] => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]);
+  for (const f of walk(dir)) {
+    const r = relative(dir, f).split("\\").join("/");
+    if (r !== "index.json" && !listed.has(r)) out.push(`${r}: not in the index`);
+  }
+  return out;
+}
+
+/** Cloudflare Pages `_headers` lines for the stop files: named by content, cached for good; the index is left to the
+ *  default (revalidated). */
+export function stopHeaders(layout: string): string {
+  return `/stop/v${STOP_SCHEMA}/${layout}/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
+}

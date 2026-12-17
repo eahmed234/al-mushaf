@@ -4,6 +4,7 @@
 import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";
 import { DEFAULT_ORIGIN, defaultStorage, PackStore } from "./store.ts";
+import { useStopOrigin } from "./stops.ts";
 
 /** The site the updates come from: the build's VITE_SITE_ORIGIN, else the live site. For trying the app against a
  *  local pack host only, `?site=http://localhost:PORT` (or 127.0.0.1): never another host, so that no link can point
@@ -28,6 +29,8 @@ const store = new PackStore(defaultStorage(), {
 });
 await store.open();
 usePackSource({ index: store.index!, json: (file) => store.json(file) });
+// the stop data is not in the seed: it is fetched from the site when the reader first stops on a word (src/stops.ts)
+useStopOrigin(siteOrigin());
 
 // one plain status line (styled by index.html's #pack-status: on a phone it shows with the bars); nothing waits on it
 const status = document.createElement("div");
