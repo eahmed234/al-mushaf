@@ -26,6 +26,9 @@ export interface StopRow {
   f: [label: string | null, cites: string[], items: Record<string, number> | null][];
   d?: number;
   k?: number[];
+  /** How the word's end is read at a stop, the writing being the same (a key of the bundle's `ends`): a word with one
+   *  unnamed form (render/stops.py `end_of`). */
+  e?: string;
 }
 export interface StopPage { base: string; stops: Record<string, StopRow> }
 export interface StopBundle {
@@ -35,6 +38,8 @@ export interface StopBundle {
   bundle: string;
   pack: number;
   labels: Record<string, { ar?: string; en?: string }>;
+  /** The card's words for each kind of word end (render/stops.py `ENDS`) with the pages they rest on. */
+  ends?: Record<string, { en: string; cites: string[] }>;
   items: Record<string, unknown>[];
   keys: [key: string, wujuh: string[]][];
   pages: Record<string, StopPage>;
@@ -151,6 +156,7 @@ export class StopData {
       const p = this.get(stopIndexPath()).then((x) => {
         const i = x as StopIndex;
         if (i.schema !== STOP_SCHEMA) throw new Error(`stop data schema ${i.schema}, this reader reads ${STOP_SCHEMA}`);
+        this.known = i;
         return i;
       });
       p.catch(() => { if (this.idx === p) this.idx = null; });
@@ -158,6 +164,14 @@ export class StopData {
     }
     return this.idx;
   }
+
+  /** Whether the stop data has the rāwī's page: null until the index is in (`index()`), and while it cannot be had (the
+   *  card then offers the stop, and a press says why it failed). */
+  covers(rawi: string, page: number): boolean | null {
+    if (!this.known) return null;
+    return Object.entries(this.known.bundles).some(([k, e]) => k.startsWith(`${rawi}/`) && page >= e.pages[0] && page <= e.pages[1]);
+  }
+  private known: StopIndex | null = null;
 
   /** The stop on `slot` of the rāwī's page `pack`: its bundle and row (row null: the word is drawn the same at a stop). */
   async lookup(pack: Pack, slot: string): Promise<StopLookup> {

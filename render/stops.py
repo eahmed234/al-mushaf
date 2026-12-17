@@ -77,6 +77,53 @@ BEFORE = 2          # words read before the stop word
 AFTER = 2           # words read after the fresh start
 STRIDE = 7          # stops drawn on one view at once: their words (i-2 .. i+3) never meet
 
+# How the end of a word with one stop form is read, the writing being the same (the card's words; decisions.md,
+# Rendering, "Stops" 2026-12-05: the ordinary stops show on the tap). The kind is read off the engine's stopped word
+# (`end_of`); each text rests on the pages it cites. A kind no page read settles says only that the writing stays.
+ENDS = {
+    "taa": {"en": "Written the same. At a stop the tāʾ marbūṭah is read as a hāʾ with sukūn.", "cites": ["wafi 177"]},
+    "tanwin_fath": {"en": "Written the same. At a stop the tanwīn is read as an alif.", "cites": ["muradi 42-43"]},
+    "tanwin": {"en": "Written the same. At a stop the tanwīn and the vowel are dropped: the last letter is read with sukūn.",
+               "cites": ["muradi 42-43", "wafi 173-174"]},
+    "vowel": {"en": "Written the same. At a stop the last vowel is dropped: the last letter is read with sukūn.",
+              "cites": ["wafi 173-174", "wafi 176"]},
+    "sakin": {"en": "Written the same. Its last letter is already sākin, and is read so at a stop.", "cites": ["wafi 176"]},
+    "same": {"en": "Written the same at a stop.", "cites": []},
+}
+
+
+def end_of(text: str | None) -> str:
+    """The kind of a word's end at a stop (`ENDS`), from the engine's stopped word decoded into its segments
+    (mushaf_model.decode): the last letter that is read (a letter under the round zero is not; a written small letter,
+    such as a ṣilah, leaves the kind `same`), its vowel, tanwīn or sukūn (written, or a letter other than a madd letter
+    with no vowel); a tanwīn of fatḥ written on the letter before its alif or alif maqṣūrah."""
+    from mushaf_model.decode import Undecodable, decode
+    if not text:
+        return "same"
+    try:
+        segs = list(decode(text))
+    except Undecodable:
+        return "same"
+    while segs and segs[-1].silent == "always":
+        segs.pop()
+    if not segs or segs[-1].small:
+        return "same"
+    last = segs[-1]
+    if last.rasm == "\u0629":
+        return "taa"
+    if last.tanwin and last.vowel == "a":
+        return "tanwin_fath"
+    if (last.rasm in ("\u0627", "\u0649") and not last.vowel and len(segs) > 1 and segs[-2].tanwin
+            and segs[-2].vowel == "a"):
+        return "tanwin_fath"
+    if last.tanwin:
+        return "tanwin"
+    if last.vowel:
+        return "vowel"
+    if last.sukun or (last.rasm and last.rasm not in "\u0627\u0648\u064a\u0649"):
+        return "sakin"   # (a sākin with no sign: before the next word's idghām or ikhfāʾ, as مَن هُم)
+    return "same"        # (a madd letter, or a letter the engine does not mark)
+
 
 # --- a stop in the middle of an āyah -------------------------------------------------------------------------------
 
@@ -96,22 +143,31 @@ def _order() -> dict[str, int]:
 
 @contextmanager
 def word_spans():
-    """While open, mushaf_model.span.span takes `word_ref`'s references: the āyāt's slots from `first` to `last`."""
+    """While open, mushaf_model.span.span takes `word_ref`'s references: the āyāt's slots from `first` to `last`; a
+    reference ending `|alone` is read with no word after it (span.read's `context` None, as at the Qurʾān's end)."""
     from mushaf_model import span as SP
     whole = SP.span
+
+    whole_read = SP.read
 
     def span(rawi: str, ref: str):
         if "|" not in ref:
             return whole(rawi, ref)
-        ayat, first, last = ref.split("|")
+        ayat, first, last = ref.split("|")[:3]
         pos = _order()
         lo, hi = pos[first], pos[last]
         return tuple(s for s in whole(rawi, ayat) if lo <= pos[s] <= hi)
-    SP.span = span
+
+    def read(rawi: str, ref: str, stop=None, choice=None):
+        p = whole_read(rawi, ref, stop, choice)
+        if ref.endswith("|alone"):   # (`alone`: the passage as if nothing came after it, as at the Qurʾān's end)
+            p = dataclasses.replace(p, context=None)
+        return p
+    SP.span, SP.read = span, read
     try:
         yield
     finally:
-        SP.span = whole
+        SP.span, SP.read = whole, whole_read
 
 
 def _surah(slot: str) -> int:
@@ -208,8 +264,8 @@ def base_hash(pv: dict) -> str:
 
 
 def page_stops(m, rawi: str, page: int, hafs: Reads | None = None) -> dict:
-    """{"base", "stops": {slot: {"f": [[label, cites, {slot: item} or None]], "d", "k": [[key, wujuh]]}}} for one
-    rāwī and page (the module docstring), items as dicts (the bundle numbers them)."""
+    """{"base", "stops": {slot: {"f": [[label, cites, {slot: item} or None]], "d", "k": [[key, wujuh]], "e"?}}} for one
+    rāwī and page (the module docstring), items as dicts (the bundle numbers them); every word of the page has a stop."""
     from . import page as P
     from .pack import pack_form, word_items
     lines = P.page_lines(page)
@@ -295,12 +351,14 @@ def page_stops(m, rawi: str, page: int, hafs: Reads | None = None) -> dict:
             for key, wujuh in part["keys"].items():
                 if part["sites"].get(key, set()) & drawn and key != "waqf":
                     keys.setdefault(key, wujuh)
-        if len(forms) == 1 and not forms[0][2] and not keys:
-            continue
+        one = s["forms"][0]
+        end = end_of(one[2][x].text) if len(forms) == 1 and one[0] is None and one[2] and x in one[2] else None
         for f in forms:
             if f[2] is not None:
                 f[2] = {sl: delta(base_items[sl], it) for sl, it in f[2].items()}
         out[x] = {"f": forms, "d": s["default"], "k": [[k_, w_] for k_, w_ in keys.items()]}
+        if end is not None:
+            out[x]["e"] = end
     return {"base": base_hash(base_pf), "stops": out}
 
 
@@ -360,7 +418,7 @@ def _tables() -> dict:
 def bundle(rawi: str, name: str, pages: dict[int, dict]) -> dict:
     """The published shape of a bundle (module docstring) from its pages' `page_stops`: each distinct item and key row
     once, in the order first met (pages in order), `d` left out where 0, `k` where empty."""
-    items, iix, keys, kix, labs = [], {}, [], {}, set()
+    items, iix, keys, kix, labs, ends = [], {}, [], {}, set(), set()
     out = {}
     for p in sorted(pages):
         st = {}
@@ -392,11 +450,15 @@ def bundle(rawi: str, name: str, pages: dict[int, dict]) -> dict:
                 ks.append(kix[j])
             if ks:
                 row["k"] = ks
+            if e.get("e"):
+                row["e"] = e["e"]
+                ends.add(e["e"])
             st[x] = row
         out[str(p)] = {"base": pages[p]["base"], "stops": st}
     from .pack import PACK_SCHEMA
     return {"schema": SCHEMA, "rawi": rawi, "layout": LAYOUT, "bundle": name, "pack": PACK_SCHEMA,
-            "labels": labels_of(labs), "items": items, "keys": keys, "pages": out}
+            "labels": labels_of(labs), "ends": {k: ENDS[k] for k in sorted(ends)}, "items": items, "keys": keys,
+            "pages": out}
 
 
 def unbundle(b: dict, page: int) -> dict:
@@ -406,6 +468,8 @@ def unbundle(b: dict, page: int) -> dict:
     for x, row in pg["stops"].items():
         fs = [[lab, cites, None if o is None else {sl: b["items"][i] for sl, i in o.items()}] for lab, cites, o in row["f"]]
         stops[x] = {"f": fs, "d": row.get("d", 0), "k": [b["keys"][i] for i in row.get("k", [])]}
+        if row.get("e"):
+            stops[x]["e"] = row["e"]
     return {"base": pg["base"], "stops": stops}
 
 
@@ -426,8 +490,8 @@ def _own_code() -> str:
     # the code that makes the data, by its source (the checks and the command line below it change nothing built)
     from .pack import pack_form, word_items
     return reach.source_of(h, SCHEMA, PACK_SCHEMA, BEFORE, AFTER, STRIDE, word_ref, _order, word_spans, _surah, Reads, _cj,
-                           base_hash, page_stops, delta, merged, _surah_first, prefill, labels_of, _tables, bundle,
-                           _worker, _dump, pack_form, word_items)
+                           base_hash, page_stops, delta, merged, _surah_first, prefill, end_of, _worker, _dump,
+                           pack_form, word_items)
 
 
 def _holds():
@@ -506,6 +570,12 @@ def _worker(job):
     return page, out, _T.opened | reach.loaded(), time.time() - t0
 
 
+def _words_hash() -> str:
+    """What a bundle is made of beside its kept pages: the labels table, `ENDS` and the code that bundles them."""
+    from mushaf_core import reach
+    return hashlib.sha256(_cj([_tables(), ENDS, reach.source_of(bundle, labels_of)]).encode()).hexdigest()[:16]
+
+
 def _dump(x) -> str:
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
@@ -574,10 +644,18 @@ def build(ruwat: list[str], pages: list[int], jobs: int, force: bool = False) ->
                 print(f"\r{i}/{len(todo)} pages", end="", file=sys.stderr, flush=True)
         print(file=sys.stderr)
         reach.add_inputs(st, used)
+    words = _words_hash()
+    if index.get("words") != words:   # (labels or end texts changed: every bundle again from its kept pages)
+        for key in index["bundles"]:
+            rawi, _, b = key.partition("/")
+            fresh.setdefault((rawi, b), {})
+        index["words"] = words
     changed = []
     for (rawi, b), got in sorted(fresh.items()):
         f, pf = _files(rawi, b)
         old = json.loads(pf.read_text()) if pf.exists() else {}
+        if not got and not old:
+            continue
         text = {int(p): _dump(v) for p, v in old.items()}
         changed += [[rawi, p] for p, t in sorted(got.items()) if text.get(p) != t]
         text.update(got)
@@ -693,6 +771,56 @@ def check_page(m, rawi: str, page: int, slots: list[str] | None = None, got: dic
     return out
 
 
+def next_word_rules(m, rawi: str, page: int, got: dict | None = None,
+                    pv: dict | None = None) -> list[tuple[str, str | None, str]]:
+    """[(slot, form label, rule category)]: a rule the stop data lists on a stopped word that the engine gives the word
+    only because a word follows it: the word's rules in the stop read, against the same passage read with nothing after
+    it (`|alone`). Empty: no rule on a stopped word rests on the next word. Inside `word_spans`."""
+    from .pack import load_pack, word_items
+    got = got if got is not None else load(rawi, page)
+    if got is None:
+        return []
+    base = word_items(pv if pv is not None else load_pack(rawi, page)["view"])
+    R = Reads(m, rawi)
+    out = []
+    for x, e in got["stops"].items():
+        if x not in base or not R.has(x):
+            continue
+        ref = R.stop(x)["ref"]
+        for lab, _c, its in e["f"]:
+            if its is None:
+                continue
+            it = merged(base[x], its[x]) if x in its else base[x]
+            listed = {r["cat"] for r in it.get("rules") or []}
+            try:
+                ws = m.read(rawi, ref + "|alone", {"waqf": lab} if lab else None, stop=True)
+            except ValueError:
+                continue
+            alone = {r.cat for r in ws[-1].rules}
+            out += [(x, lab, c) for c in sorted(listed - alone)]
+    return out
+
+
+def unlabelled(bundles) -> list[tuple[str, str]]:
+    """[(rāwī, label)]: a stop form offered (more than one form, or a named one) whose label data/labels.yaml does not
+    name, over built bundles (dicts)."""
+    from .pack import WAQF_TABLE, label_of
+    tables = _tables()
+    out = set()
+    for b in bundles:
+        for pg in b["pages"].values():
+            for row in pg["stops"].values():
+                for lab, _c, _its in row["f"]:
+                    if lab is not None and label_of(lab, WAQF_TABLE, tables)[0] is None:
+                        out.add((b["rawi"], lab))
+    return sorted(out)
+
+
+def built_bundles():
+    for f in sorted((OUT / LAYOUT).glob("*/*.json")):
+        yield json.loads(f.read_text())
+
+
 def sample(ruwat: list[str], pages: list[int], n: int, seed: int = 3) -> list[tuple[str, int, list[str]]]:
     """(rāwī, page, slots) to check: per rāwī `n` built pages drawn from `pages`, on each every word with more than
     one stop form and as many others drawn."""
@@ -750,6 +878,11 @@ def main(argv=None):
     c.add_argument("--pages")
     c.add_argument("--sample", type=int, default=3, help="pages per rāwī (0: every word of every page asked)")
     sub.add_parser("sizes")
+    nw = sub.add_parser("nextword", help="rules on a stopped word that rest on the word after it (sampled pages)")
+    nw.add_argument("--ruwat", nargs="+", default=list(STOP_RUWAT))
+    nw.add_argument("--pages")
+    nw.add_argument("--sample", type=int, default=3, help="pages per rāwī (0: every page)")
+    sub.add_parser("labels", help="offered stop forms with no label in data/labels.yaml, over the built data")
     a = ap.parse_args(argv)
     ruwat = list(RUWAT) if getattr(a, "ruwat", None) == ["all"] else getattr(a, "ruwat", None)
     if a.cmd == "build":
@@ -761,6 +894,35 @@ def main(argv=None):
     if a.cmd == "sizes":
         print(json.dumps(sizes(), indent=1))
         return 0
+    if a.cmd == "labels":
+        bad = unlabelled(built_bundles())
+        for r, lab in bad:
+            print(f"{r}: {lab}")
+        print(f"stops labels: {len(bad)} offered forms with no label")
+        return 1 if bad else 0
+    if a.cmd == "nextword":
+        import collections
+        import random
+        from mushaf_model.api import Mushaf
+        m = Mushaf()
+        rng = random.Random(3)
+        pages = _pages(a.pages)
+        per = collections.Counter()
+        first = {}
+        n = 0
+        with word_spans():
+            for r in ruwat:
+                built = [p for p in pages if load(r, p) is not None]
+                for p in sorted(rng.sample(built, min(a.sample, len(built))) if a.sample else built):
+                    got = next_word_rules(m, r, p)
+                    n += 1
+                    for x, lab, c in got:
+                        per[c] += 1
+                        first.setdefault(c, f"{r} {x}")
+        for c, k in per.most_common():
+            print(f"{c}: {k} (e.g. {first[c]})")
+        print(f"stops nextword: {n} pages, {sum(per.values())} rules resting on the next word, {len(per)} kinds")
+        return 1 if per else 0
     from mushaf_model.api import Mushaf
     m = Mushaf()
     pages = _pages(a.pages)

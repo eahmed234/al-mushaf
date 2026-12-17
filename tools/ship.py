@@ -13,7 +13,8 @@ build/ship/NAME.log:
 - `kfgqpc`   checks.usul_debt: every sūrah against KFGQPC's eight riwāyāt; no word may differ unexplained
 - `packs`    render.pack build; then the page views of the pages that changed, the vectors, and the proof
 - `stops`    render.stops build (the stop on any word, for the word card; docs/packs.md "Stop data"); where it built a
-             page, `render.stops check` reads one built page per rāwī again from whole passages
+             page, `render.stops check` reads one built page per rāwī again from whole passages; every offered stop
+             form must have a label (`render.stops labels`)
 - `web`      the packs published to web/public, web's typecheck and tests
 - `tests`    mushaf_model.validate and `tools/test.py --before-push`. CI runs every test, and reads the whole record, at each push
 
@@ -211,6 +212,9 @@ def main(argv=None) -> int:
         built = json.loads((ROOT / "build/stop/build.json").read_text())
         if built["errors"]:
             S.fail(f"stops: {built['errors'][:5]}")
+        code, out = S.sh("stops.labels", [VENV, "-m", "render.stops", "labels"], ok=(0, 1))
+        if code:
+            S.fail(f"stops: {last(out, r'^stops labels')} (data/labels.yaml)")
         line = f"{built['pages_built']} pages built, {built['changed']} changed"
         if built["pages_built"]:
             _, out = S.sh("stops.check", [VENV, "-m", "render.stops", "check", "--sample", "1"], ok=(0, 1))

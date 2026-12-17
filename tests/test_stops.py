@@ -8,6 +8,7 @@ broken input: a passage read too short after the fresh start, a changed item, a 
 import copy
 import json
 import unittest
+from unittest import mock
 
 from mushaf_model import api
 from mushaf_model import span as SP
@@ -95,6 +96,51 @@ class Stops(unittest.TestCase):
         self.assertTrue(set(b["labels"]) <= {f[0] for e in pages[3]["stops"].values() for f in e["f"]})
         self.assertEqual(len(b["items"]), len({json.dumps(d, sort_keys=True) for e in pages[3]["stops"].values()
                                                for f in e["f"] if f[2] for d in f[2].values()}))
+
+    def test_the_end_of_a_word_at_a_stop(self):
+        # one word of each kind, as the engine writes it stopped (render/stops.py ENDS: the pages each rests on)
+        kinds = {"2:7:9": "taa", "2:7:12": "tanwin", "2:2:6": "tanwin_fath", "2:6:2": "vowel", "2:6:7": "sakin",
+                 "2:8:3": "sakin", "2:8:9": "same"}
+        with S.word_spans():
+            R = S.Reads(self.m, "khalaf_an_hamzah")
+            texts = {x: R.stop(x)["forms"][0][2][x].text for x in kinds}
+        self.assertEqual({x: S.end_of(t) for x, t in texts.items()}, kinds)
+        self.assertEqual(self.got["khalaf_an_hamzah", 3]["stops"]["2:7:12"]["e"], "tanwin")
+        self.assertNotIn("e", self.got["khalaf_an_hamzah", 3]["stops"]["2:6:4"])   # (named forms say it themselves)
+        # broken input: the final vowel taken off the word is a sākin end, the tāʾ marbūṭah a letter with tanwīn
+        self.assertEqual(S.end_of(texts["2:6:2"][:-1]), "sakin")
+        self.assertNotEqual(S.end_of(texts["2:7:9"].replace("\u0629", "\u062a")), "taa")
+        for kind, e in S.ENDS.items():
+            self.assertTrue(e["en"].startswith("Written the same"), kind)
+
+    def test_every_offered_form_has_a_label(self):
+        here = [S.bundle(r, "t", {p: self.got[r, p]}) for r, p, _ in WORDS]
+        self.assertEqual(S.unlabelled(here), [])
+        built = list(S.built_bundles())
+        self.assertEqual(S.unlabelled(built), [], "build/stop")
+        tables = copy.deepcopy(S._tables())
+        tables["hamz_waqf"]["wujuh"] = [w for w in tables["hamz_waqf"]["wujuh"] if w["id"] != "ibdal_madd"]
+        with mock.patch.object(S, "_tables", lambda: tables):
+            self.assertIn(("khalaf_an_hamzah", "ibdal_madd"), S.unlabelled(here))
+
+    def test_the_check_of_rules_resting_on_the_next_word_catches_one(self):
+        got = copy.deepcopy(self.got["hisham", 300])
+        with S.word_spans():
+            ok = S.next_word_rules(self.m, "hisham", 300, got, self.pv["hisham", 300])
+            x = next(x for x, e in got["stops"].items() if e["f"][0][2] is not None and x in e["f"][0][2])
+            its = got["stops"][x]["f"][0][2][x]
+            its["rules"] = list(its.get("rules") or []) + [{"cat": "idgham_ghunna", "wajh": "ghunna", "differs": False,
+                                                            "text_visible": True, "placed": False}]
+            bad = S.next_word_rules(self.m, "hisham", 300, got, self.pv["hisham", 300])
+        self.assertIn((x, None, "idgham_ghunna"), set(bad) - set(ok))
+
+    @unittest.expectedFailure
+    def test_no_rule_on_a_stopped_word_rests_on_the_next_word(self):
+        # open: the engine keeps the idghām of a tanwīn at a stop (idgham.find_ghunna reads no `ctx.stop`), 2:7:9
+        with S.word_spans():
+            got = S.next_word_rules(self.m, "khalaf_an_hamzah", 3, self.got["khalaf_an_hamzah", 3],
+                                    self.pv["khalaf_an_hamzah", 3])
+        self.assertEqual([c for c in got if c[2] == "idgham_ghunna"], [])
 
     def test_delta_and_merged(self):
         a = {"t": "word", "slot": "1:1:1", "text": "x", "marks": [1]}

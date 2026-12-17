@@ -443,7 +443,7 @@ Field tables: [data.md](data.md). All four are keyed by spine word id and hold n
 | --- | --- | --- |
 | `page.py` | page view schema 5 (`view`, `page_view`); CLI export to `build/page/`; shape dump | live |
 | `pack.py` | reading packs, catalogue, `prove`, `vectors`, `sizes`, `catalogue`, `labels` | live |
-| `stops.py` | the stop on any word for the word card ([packs.md, "Stop data"](packs.md#stop-data)): `build` (incremental, like `pack.py`), `check` (sampled words against whole passages), `sizes` | live (three ruwāt) |
+| `stops.py` | the stop on any word for the word card ([packs.md, "Stop data"](packs.md#stop-data)): `build` (incremental, like `pack.py`), `check` (sampled words against whole passages), `labels` (offered forms with no label), `nextword` (rules a stopped word carries because of the next word), `sizes`; `end_of` (how a word's end is read at a stop) | live (three ruwāt) |
 | `lines.py` | builds and reads `madinah15.json` (`page_rows`) | live (reader); build is rare |
 | `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC | live |
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; build and proofs | live |
@@ -469,7 +469,7 @@ Python tests: `tests/test_page.py`, `test_pack.py`, `test_stops.py`, `test_lines
 | `app.ts` | the app's entry: opens the pack store over the bundled seed, names it as the pack source, starts the background sync and its status line, then loads `demo.ts` |
 | `store.ts` | the pack store: `PackStore` (docs/packs.md's sync for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
 | `pack.ts` | resolver port of `pack.py`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, canonical JSON, `bundleOf` |
-| `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` (the page with the stop's items in) |
+| `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` (the page with the stop's items in) |
 | `ruwat.ts` | the picker's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
 | `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`; the sūrah search (`foldLatin`, `foldArabic`, `matchSurahs`) |
 | `options.ts` | hash encode/decode (`cmp`; `side=1` is Ḥafṣ), `pageKeys`, `conflicts` / `fixes`, `wholeChoice`, `globalConflicts` / `globalFixes` |
@@ -719,7 +719,7 @@ Controls, Options, WordCard, Key).
 | Painter (SVG / Canvas) | `toSVG` or `toCanvas`; only with `?dev` | not stored |
 | Copy link (View) | copies the URL with the hash | |
 | a word (click; on a phone a tap on a marked word or a long press) | word card: text, Ḥafṣ's text, the rāwī's verse and Ḥafṣ's, rules with labels and cites, rukūʿ numbers | not stored |
-| Stop here (word card) | the word redrawn in its stop form and the next word as a fresh start, the word framed by a dashed box; where the rāwī has several forms, a radio group of them (labels, cites; default first, then the engine's order) and only the chosen one drawn; Read on, a page turn, another rāwī or an option ends it. The stop data is fetched on the first press ([packs.md, "Stop data"](packs.md#stop-data)); where it is missing, failed, made for another page version, or an option of the reader's changes a redrawn word, the card says so and the page is not touched | not stored |
+| Stop here (word card) | the word redrawn in its stop form and the next word as a fresh start, the word framed by a dashed box; where the rāwī has several forms, a radio group of them (labels, cites; default first, then the engine's order) and only the chosen one drawn; a word with one form says how its end is read (the writing the same: the tanwīn, the vowel, the tāʾ marbūṭah), with the pages; Read on, a page turn, another rāwī or an option ends it. The stop data is fetched on the first press ([packs.md, "Stop data"](packs.md#stop-data)); no control where the stop index has no data for the rāwī's page; where the download failed, the data was made for another page version, or an option of the reader's changes a redrawn word, the card says so and the page is not touched | not stored |
 
 Example from `options.ts`: `#r=warsh&p=19&c=badal.tul,madd_arid.ishba,farsh:10:50:2.1&hl=1`. The text-block width is
 not a separate control: it follows the Lines setting. Pages are laid out 1,040 px wide with 20 px margins

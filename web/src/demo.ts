@@ -1529,6 +1529,10 @@ function openCard(slot: string) {
 function stopSection(r: Reading, slot: string): string {
   if (!r.pack) return `<div class="stopbox"><div class="note">A stop can be drawn only on a page with a reading pack.</div></div>`;
   const on = r.stopped && r.stopped.stop.slot === slot ? r.stopped.stop : null;
+  // a rāwī or page the stop data does not have: no control (until the index is in, the control is offered)
+  const covered = stopData.covers(r.rawi, r.page);
+  if (covered === null) void stopData.index().then(() => { if (selected === slot && !card.hidden) openCard(slot); }, () => {});
+  if (!on && covered === false) return "";
   if (!on) {
     const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
     const busy = n?.kind === "loading";
@@ -1538,12 +1542,17 @@ function stopSection(r: Reading, slot: string): string {
   }
   const back = `<button class="readon" data-readon>Read on</button><div class="note">Read on returns to the joined reading.</div>`;
   const head = `<div class="stoph" role="status">Stopped here</div>`;
-  if (!on.row) return `<div class="stopbox on">${head}<div class="note">This word is read the same at a stop, and the next word starts the same way.</div>${back}</div>`;
+  if (!on.row) return `<div class="stopbox on">${head}<div class="note">Written the same at a stop, and the next word starts the same way.</div>${back}</div>`;
   const row = on.row, b = on.bundle;
   const its = row.f[on.form][2] ?? {};
   const text = (s: string) => Object.hasOwn(b.items[its[s]] ?? {}, "text");
   const lines: string[] = [];
-  lines.push(its[slot] === undefined ? "Its letters and rules do not change at a stop." : text(slot) ? "Drawn in its stop form." : "Its letters do not change at a stop; its rules do (below).");
+  // the word: its stop form where its letters change; else how its end is read (render/stops.py `ENDS`, with pages)
+  const end = row.e ? b.ends?.[row.e] : undefined;
+  if (text(slot)) lines.push("Drawn in its stop form.");
+  else if (end) lines.push(esc(end.en) + (end.cites.length ? ` <span class="cites">${esc(end.cites.join(", "))}</span>` : ""));
+  else lines.push("Written the same at a stop.");
+  if (its[slot] !== undefined && !text(slot)) lines.push("Its rules at the stop are listed below.");
   const next = Object.keys(its).filter((s) => s !== slot);
   if (next.length) lines.push(next.some(text) ? "The next word is drawn as a fresh start." : "The next word is read as a fresh start; its letters do not change.");
   const forms = stopForms(b, row);

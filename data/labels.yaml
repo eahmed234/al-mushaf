@@ -130,7 +130,7 @@ hamz_waqf:
     en: the hamzah pronounced as in wasl
   - id: tashil
     ar: تسهيل بين بين
-    en: tashīl between (also takhfīf in the middle-hamzah case)
+    en: the hamzah eased, between it and the letter of its vowel
   - id: hadhf
     ar: حذف الهمزة
     en: the hamzah dropped
@@ -194,6 +194,36 @@ hamz_waqf:
   - id: tashil_qasr
     ar: تسهيل الهمزة مع القصر
     en: the hamzah eased, with qaṣr
+  - id: tashil_rawm
+    ar: تسهيل بالروم
+    en: tashīl with rawm
+  - id: naql_rawm
+    ar: النقل مع الروم
+    en: naql with rawm
+  - id: idgham_rawm
+    ar: الإدغام مع الروم
+    en: idghām with rawm
+  - id: rasm
+    ar: الإبدال على الرسم مع السكون
+    en: the hamzah read as the letter it is written on, with sukūn
+  - id: rasm_rawm
+    ar: الإبدال على الرسم مع الروم
+    en: the hamzah read as the letter it is written on, with rawm
+  - id: rasm_madd
+    ar: الإبدال على الرسم مع المد
+    en: the hamzah read as the letter it is written on, with madd (long)
+  - id: rasm_qasr
+    ar: الإبدال على الرسم مع القصر
+    en: the hamzah read as the letter it is written on, with qaṣr
+  - id: rasm_rawm_qasr
+    ar: الإبدال على الرسم بالروم مع القصر
+    en: the hamzah read as the letter it is written on, with rawm and qaṣr
+  - id: rasm_ishmam_madd
+    ar: الإبدال على الرسم بالإشمام مع المد
+    en: the hamzah read as the letter it is written on, with ishmām and madd
+  - id: rasm_ishmam_qasr
+    ar: الإبدال على الرسم بالإشمام مع القصر
+    en: the hamzah read as the letter it is written on, with ishmām and qaṣr
 hamzatayn:
   what: two hamzahs in one word, with hamzat al-waṣl, istifhām/ikhbār (listed words)
   wujuh:

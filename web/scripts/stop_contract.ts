@@ -26,7 +26,11 @@ export function publishStops(built: any, where: string): string {
         f[1] = reduceCites(f[1]);
         for (const c of f[1]) if (ARABIC.test(c)) throw new Error(`${where}: a cite holds book text: ${JSON.stringify(c)}`);
       }
-  assertPublic(x.labels, where);   // (the labels are the only free text; the items are page items, as in the packs)
+  for (const e of Object.values(x.ends ?? {}) as { cites: string[] }[]) {
+    e.cites = reduceCites(e.cites);
+    for (const c of e.cites) if (ARABIC.test(c)) throw new Error(`${where}: a cite holds book text: ${JSON.stringify(c)}`);
+  }
+  assertPublic([x.labels, x.ends ?? {}], where);   // (the labels are the only free text; the items are page items, as in the packs)
   return JSON.stringify(x);
 }
 

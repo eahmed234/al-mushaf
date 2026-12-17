@@ -44,6 +44,19 @@ test("a stop redraws its words and nothing else; Read on is the page again", { s
   assert.deepEqual(resolve(pack, {}), plain);
 });
 
+test("a word with one form says how its end is read, from the bundle's own words", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
+  const b = built(K.rawi, K.page)!, st = b.pages[String(K.page)].stops;
+  const ends = Object.values(st).filter((r) => r.e);
+  assert.ok(ends.length > 50);
+  for (const r of ends) assert.ok(b.ends?.[r.e!]?.en.startsWith("Written the same"), r.e);
+  assert.ok(!st["2:6:4"].e, "a word with named forms has none");
+  const bad = structuredClone(b);
+  bad.ends!["tanwin"].cites = ["wafi 177: قال"];
+  assert.ok(!publishStops(bad, "t").includes("قال"));
+  bad.ends!["tanwin"].cites = ["قال 1"];
+  assert.throws(() => publishStops(bad, "t"), /book text/);
+});
+
 test("the forms: the default first, then the engine's order; labels from the bundle", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
   const b = built(K.rawi, K.page)!, st = b.pages[String(K.page)].stops;
   const four = stopForms(b, st["2:6:4"]);
@@ -115,7 +128,9 @@ test("StopData: a failed download says so and is tried again; a missing rāwī o
     if (!Object.hasOwn(files, path)) throw new Error(`${path}: HTTP 404`);
     return structuredClone(files[path]);
   });
+  assert.equal(data.covers(K.rawi, K.page), null, "nothing known before the index is in");
   await assert.rejects(data.lookup(pack, "2:6:4"), /offline/);
+  assert.equal(data.covers(K.rawi, K.page), null, "a failed index: the control stays, a press says it failed");
   down = false;
   const got = await data.lookup(pack, "2:6:4");
   assert.equal(got.kind, "ok");
@@ -126,6 +141,10 @@ test("StopData: a failed download says so and is tried again; a missing rāwī o
     .find((s) => !b.pages[String(K.page)].stops[s]);
   if (same) { const g = await data.lookup(pack, same); assert.equal(g.kind, "ok"); if (g.kind === "ok") assert.equal(g.row, null); }
   assert.equal((await data.lookup(loadPack("warsh", 3), "2:6:4")).kind, "unbuilt");
+  // the card offers no stop where the index has no data for the rāwī's page
+  assert.equal(data.covers(K.rawi, K.page), true);
+  assert.equal(data.covers("warsh", 3), false);
+  assert.equal(data.covers(K.rawi, 9), false);
   const other: Pack = { ...pack, view: { ...pack.view, lines: pack.view.lines.slice(1) } };
   assert.equal((await data.lookup(other, "2:6:4")).kind, "stale");
   // a bundle file that went missing (a deploy between the index and the file): the lookup fails, the next one tries again
