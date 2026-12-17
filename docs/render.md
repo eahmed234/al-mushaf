@@ -664,7 +664,31 @@ Controls, Options, WordCard, Key).
   card open, the tap closes it). A wide screen keeps the click: a word opens its card, elsewhere closes it.
 - **Resume**: the last rāwī and page are kept in `localStorage` (`al-mushaf:reader:v1`) and opened when the URL has no
   `r=` / `p=` (the hash wins). The very first visit (nothing stored, no hash) opens Warsh p1 as before with a
-  dismissible line "Reading Warsh. Change the rāwī here." (`#firstrun`).
+  dismissible note (`#firstrun`): "Reading Warsh ʿan Nāfiʿ. Change the rāwī here." and, on a phone, "Tap for the
+  controls; next page is to the left." (F8; dropped if it would not stay on two lines at that width: it is two at 375 px).
+- **Notes at the top** (`.topnote`: `#firstrun`, and `#linknote` for F24): a link naming a rāwī the app does not have
+  (`#r=nonesuch`, `?rawi=`) still opens Warsh, and now says so: "The link names “nonesuch”, which is not a rāwī here.
+  Showing Warsh ʿan Nāfiʿ instead." (`src/link.ts`: `requestedRawi`, `unknownRawiNotice`; the id escaped and cut at 24
+  characters). Dismissible; it goes at a change of rāwī or a link that names a good one. On a wide screen it is a line under
+  the bar; on a phone a card over the top of the page, shown with the bars hidden (hidden while they are up, like the first
+  visit's), clear of a notch (`env(safe-area-inset-*)`). A note on a phone does not cover the page: `syncNote` measures the
+  page's top against the note's bottom; where they would meet, the reading area gets `--note-pad` (the note's height) at
+  the top and the page is laid out below it; where the page already stands clear (375x812 and 360x600 for the first visit:
+  the page is centred, with 60 to 100 px above it) nothing changes, so nothing moves or resizes when it is dismissed. Where
+  the page is limited by the height (a phone about 470 px tall, tried at 360x470) the page is 281 px wide with the note and
+  330 px after it: a small refit on dismissal.
+- **For a screen reader** (F22, `src/a11y.ts`): the drawing (`.surface`) is `aria-hidden`; in its place each page has a
+  visually hidden text layer (`.text-layer.sr-only`, `lang="ar" dir="rtl"`), built from the page view the page is drawn
+  from (`r.view`, after the reading's choices), so an option changes it. One `<p>` per āyah or part of an āyah, the words
+  in reading order with the āyah end's sign and number last (the rāwī's own count, as drawn); a part with no end where the
+  āyah goes on to the next page; an `<h3>` "سورة" and the name where a sūrah begins (the view's header line, mid-page too),
+  then the basmalah line. The words are the view's (`text`, else `hafs`); the stop and pause signs (U+06D6-U+06DB) are left
+  out (read aloud they would be noise; they are not words and the picture keeps them), and so is the ḥizb sign; the sajdah
+  sign U+06E9 is kept (a listener should hear that there is a prostration). Compare shows a layer per reading drawn. The
+  page's `h2` ("Warsh · page 3 · Al-Baqarah") stays as the heading, and `svg path` is as before. A page turn, a change
+  of rāwī and the phone's A/B switch are said once in `#live` (polite): "Warsh ʿan Nāfiʿ, page 4, Al-Baqarah" ("Comparing
+  A with B, …" with two); not the first page, an option toggle or a word tap. Tried in a browser's tree and with the live
+  text read back, not with a screen reader.
 - **An error** drawing a page: a plain sentence and "Try again" in `#error`; the stack goes to the console (and under
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers (the page passes `style.ts` with `lineNumbers: null` otherwise; the scripts'
@@ -702,7 +726,7 @@ not a separate control: it follows the Lines setting. Pages are laid out 1,040 p
 | Pack coverage | Pages 1-604, all twenty ruwāt (2026-12-07; every sūrah's farsh is built). Published under `pack/v5/` for the site and the apps ([packs.md](packs.md)); how long an older schema stays published is not decided |
 | Basmalah between sūrahs | not per rāwī: the engine offers no basmalah choice; the line is drawn for everyone |
 | Margin | ḥizb and juzʾ names not drawn in the margin; only the rukūʿ margin exists. The juzʾ each page begins in is in the reader's running head (`site.json juz`, from KFGQPC's Ḥafṣ data, the same for every rāwī; on p121 and p502 a juzʾ starts mid-page and the head names the earlier one) |
-| Reader shell | steps 1 and 2 done (2026-12-07). The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). Swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser at 390x844 and 1280x800, not on a phone or with a screen reader. The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
+| Reader shell | steps 1 and 2 done (2026-12-07). The bar on a 720-1000 px screen wraps to two rows; on a phone a long name in the rāwī button is cut with an ellipsis (its accessible name is whole). Swipes, taps and the sheets' keys were tried with synthetic events in a desktop browser at 390x844 and 1280x800, not on a phone or with a screen reader (the text layer and live region: read back from the page, 2026-12-16, not heard). The āyah indexes ship in the app build but are not synced. Comparing on a phone, View is reached after Done |
 | Sūrah header | drawn frame with the name, provisional design (waits on a review by eye) |
 | Twelve ruwāt without a KFGQPC print | Kūfī numbering and Ḥafṣ's ḥizb/sajdah places (`own: false`), no ruling yet |
 | Line breaks | DigitalKhatt's lines on all 604 pages. 78 pages differ from KFGQPC's line data; DigitalKhatt's are kept for now (decisions.md) |

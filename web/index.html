@@ -188,9 +188,12 @@
     #error p { margin: 0; flex: 1 1 16em; }
     #error button { min-height: 44px; border-color: var(--refuse); color: var(--refuse); font-weight: 600; }
     #error pre { flex: 1 0 100%; margin: 0; white-space: pre-wrap; font-size: 12px; color: var(--muted); }
-    #firstrun { display: flex; align-items: center; gap: 4px 10px; padding: 4px 4px 4px 16px; margin: 10px 20px 0; flex: none;
-      background: var(--paper); border: 1px solid var(--outline); border-radius: 12px; font-size: 14px; }
-    #firstrun span { flex: 1 1 auto; }
+    /* the notes at the top: the first visit's, and the one for a link naming a rāwī that is not here (.notice's look) */
+    .topnote { display: flex; align-items: center; gap: 4px 10px; padding: 4px 4px 4px 16px; margin: 10px 20px 0; flex: none;
+      background: var(--paper); border: 1px solid var(--outline); border-radius: 12px; font-size: 14px; line-height: 1.45; }
+    .topnote span { flex: 1 1 auto; }
+    /* a link in a note: the line's height, a 43 px tap target from its padding (the negative margin gives the room back) */
+    .topnote button.link { min-height: 0; padding: 12px 0; margin: -12px 0; }
     #pack-status { margin: 10px 20px 0; flex: none; }
 
     /* transform only: the page at rest is fully visible whether or not the animation runs to its end */
@@ -434,7 +437,7 @@
       body.comparing #cmp-switch { display: flex; flex: 1 1 auto; min-width: 0; }
       body.comparing #cmp-open .c-on { display: none; }
       body.comparing #cmp-open .c-ph { display: inline; }
-      body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); }
+      body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px + var(--note-pad, 0px)); }
       body.comparing #notices, body.comparing #pack-status { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
       #pagebar { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 10px;
         padding: 10px 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: rgba(247, 241, 225, .97);
@@ -460,9 +463,13 @@
       #notices { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; padding: 0; }
       body:not(.bars) #notices, body:not(.bars) #pack-status { display: none; }
       #pack-status { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; margin: 0; }
-      #firstrun { position: fixed; top: max(4px, env(safe-area-inset-top)); left: 8px; right: 8px; margin: 0; z-index: 8;
+      /* over the page, so the page is laid out below it (--note-pad, set from its height) and not under it; clear of a notch */
+      .topnote { position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right)); margin: 0; z-index: 8;
         box-shadow: 0 4px 14px rgba(42, 33, 24, .12); padding-left: 12px; font-size: 13px; }
-      body.bars #firstrun { display: none; }
+      body.bars .topnote { display: none; }
+      main { padding-top: calc(max(3px, env(safe-area-inset-top)) + var(--note-pad, 0px)); }
+      body.comparing .topnote { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
       #error { margin: 8px; }
       .sheet { left: 0; right: 0; bottom: 0; max-height: 80vh; border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0;
         box-shadow: var(--sheet-shadow); }
@@ -509,7 +516,9 @@
     <button id="view-open" aria-controls="view-menu" aria-expanded="false">View<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <span id="stats" class="dev-only"></span>
   </header>
-  <div id="firstrun" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="firstrun" class="topnote" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="linknote" class="topnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="error" role="alert"></div>
   <div class="app">
     <div class="reader">

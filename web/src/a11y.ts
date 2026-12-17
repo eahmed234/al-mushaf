@@ -1,0 +1,80 @@
+/** What a screen reader gets in place of the drawing (F22): the page's words in reading order, one element per āyah or
+ *  part of an āyah, and the sentence a page turn announces. Pure functions over the page view the page is drawn from
+ *  (`PageView`, after the reading's choices), so a changed option changes the text too, and the words are the view's:
+ *  no text is typed here.
+ *
+ *  The words are each item's drawn text (`text`, else Ḥafṣ's `hafs`: the same word `layoutPage` shapes). Left out as
+ *  noise to a reader of the page, kept in the picture: the stop and pause signs (U+06D6-U+06DB; they are `pause` on the
+ *  item, apart from its text, and `drawnItem(…, "gap")` leaves them there) and the ḥizb sign. Kept: the sajdah sign
+ *  U+06E9 (a listener should hear that there is a prostration) and the small marks inside a word's own text, which are
+ *  part of its spelling. The āyah end is the page's own item: its sign and number in the rāwī's own count. */
+import { drawnItem, type PageView } from "./layout.ts";
+
+export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The Arabic word for "sūrah" before a name: the running head's. */
+export const SURAH_WORD = "سورة";
+
+export type TextPart =
+  /** A sūrah begins here (its header line). */
+  | { kind: "surah"; surah: number; name: string }
+  /** The basmalah line the page draws under a header. */
+  | { kind: "basmalah"; text: string }
+  /** An āyah, or the part of one on this page: its words, and the āyah end's sign and number when it ends here. */
+  | { kind: "ayah"; words: string[]; slots: string[]; end: { n: number; sign: string } | null };
+
+/** The page's text in reading order. `surahName` fills a header that carries no name of its own. */
+export function textLayer(v: Pick<PageView, "lines">, surahName: (n: number) => string | undefined = () => undefined): TextPart[] {
+  const out: TextPart[] = [];
+  let part: Extract<TextPart, { kind: "ayah" }> | null = null;
+  const flush = () => { if (part && (part.words.length || part.end)) out.push(part); part = null; };
+  for (const ln of v.lines) {
+    if (ln.type === "surah_header") {
+      flush();
+      out.push({ kind: "surah", surah: ln.surah, name: ln.name ?? surahName(ln.surah) ?? "" });
+    } else if (ln.type === "basmalah") {
+      flush();
+      out.push({ kind: "basmalah", text: ln.text });
+    } else {
+      for (const it of ln.items) {
+        if (it.t === "word") {
+          const d = drawnItem(it, "gap");
+          const text = d.text ?? d.hafs;
+          if (!text) continue;
+          part ??= { kind: "ayah", words: [], slots: [], end: null };
+          part.words.push(text);
+          part.slots.push(it.slot);
+        } else if (it.t === "ayah") {
+          part ??= { kind: "ayah", words: [], slots: [], end: null };
+          part.end = { n: it.n, sign: it.text };
+          flush();
+        }
+      }
+    }
+  }
+  flush();
+  return out;
+}
+
+/** The words of a text layer, in order (what the tests and a search compare with the view's own). */
+export const layerWords = (parts: readonly TextPart[]): string[] => parts.flatMap((p) => (p.kind === "ayah" ? p.words : []));
+
+/** The layer as HTML: a heading for a sūrah, a paragraph for the basmalah and for each āyah or part of one (the
+ *  āyah end's sign and number last). The element is `lang="ar" dir="rtl"` and visually hidden by its caller. */
+export function textLayerHtml(parts: readonly TextPart[]): string {
+  return parts.map((p) => {
+    if (p.kind === "surah") return `<h3>${p.name ? `${SURAH_WORD} ${esc(p.name)}` : SURAH_WORD}</h3>`;
+    if (p.kind === "basmalah") return `<p>${esc(p.text)}</p>`;
+    return `<p>${[...p.words, ...(p.end ? [p.end.sign] : [])].map(esc).join(" ")}</p>`;
+  }).join("");
+}
+
+/** "A, B and C". */
+const list = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
+
+/** What the live region says after a page turn or a change of rāwī: who is read (two when comparing), the page, and the
+ *  sūrah(s) on it. */
+export function announcement(rawi: readonly string[], page: number, surahs: readonly string[]): string {
+  const who = rawi.length > 1 ? `Comparing ${rawi.join(" with ")}` : rawi[0] ?? "";
+  return [who, `page ${page}`, list(surahs)].filter(Boolean).join(", ");
+}

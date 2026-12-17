@@ -134,7 +134,7 @@ Rendering (by eye; sheets in `build/`):
 5. **Both apps:** a real device (on iOS measure the time to the first page: 12 s in the simulator), the real app id (not
    `dev.almushaf.app`), release build and signing.
 6. **The app's visual design** ("Madinah print"; mock-ups from a design canvas): left of the log's "The reader's
-   critique of 2026-12-07", 22 findings (dark / sepia theme, screen-reader text layer, first-run rāwī choice), sūrah
+   critique of 2026-12-07", 22 findings (dark / sepia theme; the text layer and live region of 2026-12-16 not heard with a real screen reader), sūrah
    header, rukūʿ margin (Needs a ruling 10), options sheet and word card, a real phone, notch insets.
 7. `../mushaf`: footnotes emitted as text records; 63 footnote references unmatched.
 

@@ -12,6 +12,8 @@ import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
 import { changedSlots, defaultView, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { packSource } from "./source.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
+import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
+import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { conflicts, placeOf, decodeHash, encodeHash, exceptionNote, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
 
@@ -27,6 +29,8 @@ const optBtn = $<HTMLButtonElement>("options-open"), keyBtn = $<HTMLButtonElemen
 const gotoBtn = $<HTMLButtonElement>("goto-open"), posBtn = $<HTMLButtonElement>("pos"), keyEl = $("key"), viewEl = $("view-menu");
 const rawiBtn = $<HTMLButtonElement>("rawi-open"), rawiSheet = $("rawi-sheet"), gotoEl = $("goto");
 const zoomBtn = $<HTMLButtonElement>("zoom-mode"), zoomMenu = $("zoom-menu");
+const firstRunBox = $("firstrun"), linkNote = $("linknote"), live = $("live");
+const topNotes = [firstRunBox, linkNote];
 const cmpBtn = $<HTMLButtonElement>("cmp-open"), cmpDone = $<HTMLButtonElement>("cmp-done"), cmpA = $<HTMLButtonElement>("cmp-a"), cmpB = $<HTMLButtonElement>("cmp-b");
 /** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -41,7 +45,6 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12
 /** The outer margin for the rukūʿ marks, px on the 1040 px page (about the scan's proportion: its margin column is
  *  some 4% of the page's width, with the stack's own white beside it). */
 const RUKU_MARGIN = 56;
-const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 interface Site {
   views: { file: string; ruwat: Record<string, number[]> };
@@ -162,8 +165,11 @@ async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
   const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && pagesOf.has(resumed.rawi) ? resumed : null;
-  const r0 = /(?:^#|&)r=([^&]+)/.exec(hash)?.[1] ?? q.get("rawi") ?? resume?.rawi ?? "warsh";
+  const asked = requestedRawi(hash, location.search);
+  const r0 = asked ?? resume?.rawi ?? "warsh";
   const rawi = pagesOf.has(r0) ? r0 : "warsh";
+  // F24: a link naming a rāwī that is not here opens Warsh and says so
+  showLinkNote(unknownRawiNotice(asked, (id) => pagesOf.has(id), RAWI.get(rawi)?.full ?? rawi));
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
@@ -257,7 +263,7 @@ async function setRawi(id: string) {
   rawiSel.value = id;
   if (cmpRawi === id) cmpRawi = was;
   await loadCat(id);
-  lastKey = null; selected = null; hideFirstRun();
+  lastKey = null; selected = null; hideFirstRun(); showLinkNote(null);
   pushNext = true;
   showRawi();
   draw();
@@ -288,6 +294,7 @@ const bars = () => document.body.classList.contains("bars");
 /** The phone's two bars over the page; on a wider screen the bar is always there and this changes nothing visible. */
 function setBars(on: boolean) {
   document.body.classList.toggle("bars", on);
+  syncNote();
 }
 
 type SheetName = "options" | "key" | "view" | "rawi" | "goto" | "zoom" | null;
@@ -382,17 +389,44 @@ function fitBar() {
   fitHeader();
 }
 // the window's width (a resize, an emulated viewport applied after load) and the UI font arriving both move the bar
-new ResizeObserver(() => fitBar()).observe(document.body);
+new ResizeObserver(() => { fitBar(); syncNote(); }).observe(document.body);
 void document.fonts?.ready.then(() => fitBar());
 
-// the first visit: one line naming the rāwī shown and where to change it
-const firstRunBox = $("firstrun");
-function hideFirstRun() { firstRunBox.hidden = true; }
+// the notes at the top of the page (the first visit's, F24's): on a phone they are over the page. Where one would cover
+// the page (the running head or the text), the reading area gets `--note-pad` (the note's height) at the top, so the page
+// is laid out below the note; where the page already stands clear of it, nothing changes and nothing moves on dismissal.
+/** The reading area's top padding for the notes showing (a phone only); a note hidden by the bars keeps what it had. */
+function syncNote() {
+  const shown = topNotes.filter((n) => !n.hidden), vis = shown.find((n) => n.offsetHeight);
+  if (!shown.length || !phone()) { main.style.setProperty("--note-pad", "0px"); return; }
+  if (!vis) return;
+  main.style.setProperty("--note-pad", "0px");
+  const sec = main.querySelector<HTMLElement>(".page:not(.placeholder)");
+  const covers = !!sec && vis.getBoundingClientRect().bottom + 6 > sec.getBoundingClientRect().top;
+  main.style.setProperty("--note-pad", covers ? `${vis.offsetHeight + 8}px` : "0px");
+}
+function hideFirstRun() { firstRunBox.hidden = true; syncNote(); }
+/** F24: the sentence (HTML, escaped) naming the reading shown in place of the one a link asked for; null clears it. */
+function showLinkNote(html: string | null) {
+  $("linknote-text").innerHTML = html ?? "";
+  linkNote.hidden = html === null;
+  syncNote();
+}
+$("linknote-x").addEventListener("click", () => showLinkNote(null));
+// the first visit: a note naming the rāwī shown and where to change it; on a phone also how to bring up the controls and
+// which way the next page is (dropped if it would not stay on two lines)
 if (firstRun) {
-  $("firstrun-text").innerHTML = `Reading ${esc(RAWI.get(rawiSel.value)?.full ?? rawiSel.value)}. <button class="link" id="firstrun-change">Change the rāwī here.</button>`;
+  const full = esc(RAWI.get(rawiSel.value)?.full ?? rawiSel.value);
+  const text = $("firstrun-text");
+  const change = `<button class="link" id="firstrun-change">Change the rāwī here.</button>`;
+  const lines = () => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight));
+  const set = (hint: boolean) => { text.innerHTML = `Reading ${full}. ${change}${hint ? " Tap for the controls; next page is to the left." : ""}`; };
   firstRunBox.hidden = false;
+  set(phone());
+  if (phone() && lines() > 2) set(false);
   $("firstrun-change").addEventListener("click", () => { hideFirstRun(); setBars(true); rawiBtn.focus(); openPicker("read", rawiBtn); });
   $("firstrun-x").addEventListener("click", hideFirstRun);
+  syncNote();
 }
 
 // --- the rāwī picker (F5): the twenty under their qāriʾ, two a row, the seven then the three ---------------------
@@ -485,7 +519,7 @@ $("rawi-body").addEventListener("keydown", (e) => {
   all[j].focus();
 });
 cmpDone.addEventListener("click", () => { cmpRawi = null; showCmp = false; showRawi(); draw(); });
-for (const [b, v] of [[cmpA, false], [cmpB, true]] as const) b.addEventListener("click", () => { if (showCmp === v) return; showCmp = v; showRawi(); paint(); renderKey(); });
+for (const [b, v] of [[cmpA, false], [cmpB, true]] as const) b.addEventListener("click", () => { if (showCmp === v) return; showCmp = v; showRawi(); paint(); renderKey(); announce(shown()); });
 showRawi();
 
 // --- Go to (F6, F7): a sūrah (and an āyah in the rāwī's own numbering), a juzʾ, a page --------------------------
@@ -806,6 +840,9 @@ async function draw() {
     current = rs;
     paint(turning);
     shownKey = key;
+    // F22: a page turn or a change of rāwī is said once (not the first page, an option or a word)
+    if (turning && announced) announce(rs);
+    announced = true;
     const own = rs[0];
     renderNotices(own);
     renderPanel(own);
@@ -856,6 +893,13 @@ let drawn: { el: HTMLElement; r: Reading }[] = [];
 /** The readings on screen: both when comparing on a wide screen; on a phone the one the switch shows. */
 const shown = () => (current.length > 1 && phone() ? [current[showCmp ? 1 : 0]] : current);
 let shownTwo = false;
+/** The first page has been drawn: from then on a turn is announced. */
+let announced = false;
+/** The live region's sentence for the readings on screen (rāwī, page, sūrah). */
+function announce(rs: Reading[]) {
+  const sus = rs[0] ? surahsOn(rs[0].view).map(surahName).filter((s) => s !== undefined).map((s) => s.en ?? s.name ?? `Sūrah ${s.n}`) : [];
+  live.textContent = announcement(rs.map((r) => RAWI.get(r.rawi)?.full ?? NAMES[r.rawi] ?? r.rawi), rs[0]?.page ?? 0, sus);
+}
 function paint(turning = false) {
   // the same page drawn again (a toggle, a word chosen): it keeps its place in a page larger than the screen
   const keep = turning ? null : viewCentre();
@@ -883,6 +927,13 @@ function paint(turning = false) {
     head.setAttribute("aria-hidden", "true");
     head.innerHTML = `<span>${first?.name ? `سورة ${esc(first.name.replace(/[ً-ٰٟۖ-ۭ]/g, ""))}` : ""}</span><span>${j ? `الجزء ${arDigits(j)}` : ""}</span>`;
     box.append(head);
+    // F22: the drawing is a picture to assistive technology; the page's words are a hidden text layer (a11y.ts), from the
+    // same view, so a changed option changes it too. Each reading shown has its own
+    const text = document.createElement("div");
+    text.className = "sr-only text-layer";
+    text.lang = "ar"; text.dir = "rtl";
+    text.innerHTML = textLayerHtml(textLayer(r.view, (n) => surahName(n)?.name ?? undefined));
+    box.append(text);
     // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
     const hl = hlBox.checked ? changed(r) : new Set<string>();
     const rects = dl.words.filter((w) => hl.has(w.slot) || w.slot === selected).map((w) => {
@@ -891,8 +942,7 @@ function paint(turning = false) {
     });
     const surface = document.createElement("div");
     surface.className = "surface";
-    surface.setAttribute("role", "img");
-    surface.setAttribute("aria-label", `Page ${r.page} in ${NAMES[r.rawi] ?? r.rawi}'s reading${names ? `, ${names}` : ""}`);
+    surface.setAttribute("aria-hidden", "true");
     if (lastBox) surface.style.width = `${lastBox.w}px`;
     if (painter.value === "svg") {
       const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"/>`).join("");
@@ -913,6 +963,7 @@ function paint(turning = false) {
     drawn.push({ el: surface, r });
   }
   fitPages(keep);
+  syncNote();
   if (turning) {
     // F28: a turn starts at the page's top; a page wider than the area shows its right edge, where the lines begin
     // (two pages: the left one, the rāwī read)
