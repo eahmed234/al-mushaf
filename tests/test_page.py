@@ -376,6 +376,37 @@ class Shaping(unittest.TestCase):
         self.assertEqual(P.DOT_LETTER.pattern, _DOT_LETTER.pattern)
         self.assertEqual(P.FONT, DK)
 
+    def test_kashida_alif(self):
+        """A tatweel directly under a dagger alif is a stretched joint, as web/src/shape.ts `withKashidaAlif`: the base letter's
+        long form (123 units wider), the dagger alif on it; a tatweel with a vowel or a hamzah before the dagger alif is not."""
+        import uharfbuzz as hb
+        font = hb.Font(hb.Face(hb.Blob(P.FONT.read_bytes())))
+
+        def raw(text):
+            buf = hb.Buffer()
+            buf.add_str(text)
+            buf.guess_segment_properties()
+            buf.cluster_level = hb.BufferClusterLevel.MONOTONE_CHARACTERS
+            hb.shape(font, buf, {})
+            return [{"g": i.codepoint, "cl": i.cluster, "ax": p.x_advance, "dx": p.x_offset, "dy": p.y_offset}
+                    for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+
+        ya = font.get_nominal_glyph(0x06E7)
+        word = "\u0647\u064e\u0640\u0670\u0645"   # a hāʾ with a fatḥah, the tatweel, the dagger alif, a mīm
+        got, plain = P.kashida_alif(raw, ya, word), raw(word)
+        self.assertEqual(len(got), len(plain))
+        self.assertEqual(sum(g["ax"] for g in got) - sum(g["ax"] for g in plain), 123)
+        mark = lambda gs: next(g for g in gs if g["cl"] == 2)
+        fatha = lambda gs: next(g for g in gs if g["cl"] == 1)
+        self.assertEqual(mark(got)["g"], mark(plain)["g"])
+        # the dagger alif keeps its place beside the fatḥah it stood with
+        self.assertEqual(mark(got)["dx"] - fatha(got)["dx"], mark(plain)["dx"] - fatha(plain)["dx"])
+        self.assertNotEqual(got, plain)
+        # the same word shaped by the font alone is the short join (the broken input), and is not what the dump holds
+        self.assertEqual(sum(g["ax"] for g in plain), 1136)
+        for w in ("\u0647\u064e\u0640\u064e\u0654\u0670\u0645", "\u0647\u064e\u0670\u0645", "\u0647\u064e\u0640\u06e7\u0645"):
+            self.assertEqual(P.kashida_alif(raw, ya, w), raw(w), w)
+
     def test_shape_dump(self):
         lines = P.page_lines(106)
         v = {r: P.view(self.m, r, lines, page=106) for r in ("hafs", "warsh")}

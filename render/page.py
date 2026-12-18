@@ -704,11 +704,45 @@ def page_words(v: dict) -> list[dict]:
     return [it for ln in v["lines"] for it in ln.get("items", []) if it["t"] == "word"]
 
 
+KASHIDA_ALIF = re.compile("\u0640\u0670")
+
+
+def kashida_alif(raw, small_ya: int, text: str) -> list[dict]:
+    """The glyphs of `text` (`raw`: text → [{g, cl, ax, dx, dy}], the font alone), a tatweel directly under a dagger alif
+    drawn as a stretched joint, as web/src/shape.ts `withKashidaAlif` does (the same rule: its docstring has the reasons).
+    The font ligates U+0640 U+0670 into the dagger alif alone and shapes the letter before plain; with U+06E7 in the dagger
+    alif's place it takes its long form, its marks carried with it. So `text` is shaped that way and the dagger alif's
+    glyph, as the plain shaping sets it, put on the small yāʾ's place, moved by what its base moved (advance, offset,
+    rise). Where the font gives no such pair of shapings the plain shaping stays."""
+    plain = raw(text)
+    at = [m.start() for m in KASHIDA_ALIF.finditer(text)]
+    if not at:
+        return plain
+    kash = raw("".join("\u06e7" if i - 1 in at else c for i, c in enumerate(text)))
+    if len(kash) != len(plain):
+        return plain
+    out = list(kash)
+
+    def base(gs: list[dict], k: int):
+        return next((g for g in gs[k + 1:] if g["ax"] > 0), None)
+
+    for i in at:
+        k = next((n for n, g in enumerate(plain) if g["cl"] == i and g["ax"] == 0), -1)
+        if k < 0 or kash[k]["cl"] != i or kash[k]["g"] != small_ya:
+            return plain
+        b0, b1 = base(plain, k), base(kash, k)
+        if b0 is None or b1 is None or b1["ax"] <= b0["ax"]:
+            return plain
+        out[k] = {**plain[k], "dx": plain[k]["dx"] + (b1["ax"] - b0["ax"]) + (b1["dx"] - b0["dx"]),
+                  "dy": plain[k]["dy"] + (b1["dy"] - b0["dy"])}
+    return out
+
+
 # --- the shaping dump ---------------------------------------------------------------------------
 
 def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
     """rāwī → HarfBuzz's plain shaping (hb-madina.otf, no features) of every distinct run text on the page, after
-    FONT_MAP: the words (`slots`: their slots), the āyah ends (`slots`: "ayah:" + the slot it follows) and the
+    FONT_MAP, a tatweel under a dagger alif drawn as a stretched joint (`kashida_alif`): the words (`slots`: their slots), the āyah ends (`slots`: "ayah:" + the slot it follows) and the
     basmalah's words (`slots`: ["basmalah"]). The raw mapped text is shaped: checks.sheets.render's ZWNJ wrapping of
     the tas-hīl dot letter is not applied, and the words that have that letter are listed under `dot_letter`."""
     import uharfbuzz as hb
@@ -718,14 +752,17 @@ def shape_dump(views: dict[str, dict]) -> dict[str, dict]:
     meta = {"file": FONT.name, "sha256": hashlib.sha256(font_bytes).hexdigest(), "upem": font.face.upem}
     fmap = font_block()["map"]
 
-    def shape(text: str) -> dict:
+    def raw(text: str) -> list[dict]:
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
         buf.cluster_level = hb.BufferClusterLevel.MONOTONE_CHARACTERS
         hb.shape(font, buf, {})
-        gl = [{"g": i.codepoint, "cl": i.cluster, "ax": p.x_advance, "dx": p.x_offset, "dy": p.y_offset}
-              for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+        return [{"g": i.codepoint, "cl": i.cluster, "ax": p.x_advance, "dx": p.x_offset, "dy": p.y_offset}
+                for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+
+    def shape(text: str) -> dict:
+        gl = kashida_alif(raw, font.get_nominal_glyph(0x06E7), text)
         return {"glyphs": gl, "advance": sum(g["ax"] for g in gl)}
 
     out = {}

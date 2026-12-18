@@ -54,6 +54,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 - **Khalaf against the print (2026-12-12; log entry of that name), left:** stop-on-hamzah faults (~88, ~50 words, 9
   places) and ~1,400 stop forms with no label. The imālah and sakt were fixed on 2026-12-15 (log, "Imālah and sakt
   missing"); seen then, not fixed: 30:39:4's imālah at a stop, a dead Warsh statement (wafi 148), 23:44 for Abū ʿAmr.
+- **Tatweel under a dagger alif (2026-12-17):** the reader's renderer draws it as a stretched joint ([docs/render.md](docs/render.md) §8, "Tatweel under a dagger alif"); 27 words of 16 ruwāt change, each beside its print where one colours it inline (all stretch the joint); the packs are unchanged, but the shape dump (`build/page/shape`) must be rebuilt (`render.page --shape-dump`) before `npm test`'s parity check.
 - **Yaʿqūb against the print (2026-12-17; log entry of that name), left:** the order of Ruways's two wujūh at the
   ḍammah-then-kasrah pair of hamzahs (2:213 kind; idah 98, wafi 96-97, budur 41) and at his khulf places of
   idghām; by eye, not yet beside our render: the ishmām dot on قيل, the second hamzah's yāʾ at 7:28, 67:16-17,

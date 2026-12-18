@@ -50,6 +50,19 @@ export function easedYa(text: string): string {
     : text;
 }
 
+/** `on: false`: the joint under a dagger alif is the font's own, a short join (the drawing before 2026-12-17; the
+ *  broken input of `web/test/kashida_alif.test.ts`). */
+export const KASHIDA_ALIF = { on: true };
+
+/** Indices of the tatweels (U+0640) in `cps` directly followed by a dagger alif (U+0670). A tatweel that carries a
+ *  hamzah or a vowel of its own before the dagger alif (ٱلۡـَٰٔنَ, U+0640 U+064E U+0654 U+0670) is another letter's seat,
+ *  and not one of these. */
+export function kashidaAlifAt(cps: readonly number[]): number[] {
+  const at: number[] = [];
+  for (let i = 0; i + 1 < cps.length; i++) if (cps[i] === 0x0640 && cps[i + 1] === 0x0670) at.push(i);
+  return at;
+}
+
 /**
  * Signs the font has no glyph for, drawn as outlines of our own (ruled 2026-12-17, decisions.md): glyph ids past any
  * font's (OpenType ids stop at 65535), answered by `Shaper.glyphCommands` and so by `glyphPath` and `inkBounds`, which
@@ -170,38 +183,69 @@ export class Shaper implements GlyphSource {
     return this.font.glyphHAdvance(g);
   }
 
-  /** The word shaped as the dump does: the config's map applied, code points in, character-level clusters. */
+  /** The word shaped as the dump does: the config's map applied, code points in, character-level clusters. A tatweel
+   *  directly under a dagger alif is drawn as a stretched joint (`kashidaAlifAt`, `withKashidaAlif`). */
   shapeWord(text: string, features?: readonly FeatureRange[]): Shaped {
-    const key = features?.length ? text + "\u0000" + JSON.stringify(features) : text;
+    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
     let s = this.shapes.get(key);
     if (s) return s;
-    const hb = this.hb;
     const cps = Array.from(easedYa(text), (c) => {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });
-    if (this.engine) {
-      const glyphs = this.engine.shape(cps, features);
-      s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
-      this.shapes.set(key, s);
-      return s;
-    }
+    let glyphs = this.shapeCps(cps, features);
+    const at = KASHIDA_ALIF.on ? kashidaAlifAt(cps) : [];
+    if (at.length) glyphs = this.withKashidaAlif(cps, at, glyphs, features);
+    s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
+    this.shapes.set(key, s);
+    return s;
+  }
+
+  /** Code points in, glyphs out, no text preparation. */
+  private shapeCps(cps: readonly number[], features?: readonly FeatureRange[]): Glyph[] {
+    if (this.engine) return this.engine.shape(cps as number[], features) as Glyph[];
+    const hb = this.hb;
     const buf = new hb.Buffer();
-    buf.addCodePoints(cps);
+    buf.addCodePoints(cps as number[]);
     buf.guessSegmentProperties();
     buf.setClusterLevel(hb.ClusterLevel.MONOTONE_CHARACTERS);
     const feats = features?.map((f) => new hb.Feature(f.tag, f.value, f.start ?? 0, f.end ?? 0xffffffff));
     hb.shape(this.font, buf, feats);
-    const glyphs = buf.getGlyphInfosAndPositions().map((i) => ({
+    return buf.getGlyphInfosAndPositions().map((i) => ({
       g: i.codepoint,
       cl: i.cluster,
       ax: i.xAdvance ?? 0,
       dx: i.xOffset ?? 0,
       dy: i.yOffset ?? 0,
     }));
-    s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
-    this.shapes.set(key, s);
-    return s;
+  }
+
+  /**
+   * A tatweel directly under a dagger alif (U+0640 U+0670: Hishām's إِبۡرَٰهَـٰمَ, Warsh's يَسۡتَـٰخِرُونَ) is a stretched joint
+   * in the prints. The font does not draw one: its ccmp ligates the pair into the dagger alif alone, and the letter
+   * before is shaped plain. It does stretch the joint (the letter before takes its long form, 123 units wider, its marks
+   * carried with it) when the tatweel is followed by the small yāʾ (U+06E7: Ḥafṣ's إِبۡرَٰهِـۧمَ). So the word is shaped
+   * with U+06E7 in the dagger alif's place (one code point to one: clusters and indices are unchanged) and the dagger
+   * alif's glyph, as the font sets it in the plain shaping, put on the small yāʾ's place, moved by what its base moved
+   * (the base's advance, offset and rise): over the letter's body, where the font sets it. Where the font gives no such
+   * pair of shapings (no ligated dagger alif, no small yāʾ, a base no wider) the plain shaping stays.
+   */
+  private withKashidaAlif(cps: readonly number[], at: readonly number[], plain: Glyph[], features?: readonly FeatureRange[]): Glyph[] {
+    const yaG = this.glyphOf(0x06e7);
+    const alt = cps.slice();
+    for (const i of at) alt[i + 1] = 0x06e7;
+    const kash = this.shapeCps(alt, features);
+    if (kash.length !== plain.length) return plain;
+    const base = (gs: Glyph[], k: number) => gs.slice(k + 1).find((g) => g.ax > 0);
+    const out = kash.slice();
+    for (const i of at) {
+      const k = plain.findIndex((g) => g.cl === i && g.ax === 0);
+      if (k < 0 || kash[k].cl !== i || kash[k].g !== yaG) return plain;
+      const b0 = base(plain, k), b1 = base(kash, k);
+      if (!b0 || !b1 || b1.ax <= b0.ax) return plain;
+      out[k] = { ...plain[k], dx: plain[k].dx + (b1.ax - b0.ax) + (b1.dx - b0.dx), dy: plain[k].dy + (b1.dy - b0.dy) };
+    }
+    return out;
   }
 
   glyphCommands(g: number): readonly PathCommand[] {
