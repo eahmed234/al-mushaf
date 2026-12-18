@@ -1810,9 +1810,9 @@
 17:93:19:
   hafs: قُلۡ
   case: k1018
-  status: written
+  status: edited
   groups:
-  - text: قَـٰلَ
+  - text: قَالَ
     readers:
     - bazzi
     - qunbul
@@ -1820,7 +1820,10 @@
     - ibn_dhakwan
     from:
     - '017#42 wafi 310: قال بلفظ الماضي'
-    note: al-Futūḥ (v3-p333-fn1, v3-p333-r8)
+    note: The muṣḥafs of Makkah and al-Shām write this word with a full alif, the others without (al-Muqniʿ, ed. Qamḥāwī p. 108, on the regional
+      muṣḥafs' differences). Ibn Kathīr's print and Ibn ʿĀmir's print (p. 291 line 10) write it so, coloured as the letter that differs from Ḥafṣ,
+      with no tatweel and no dagger alif; neither margin gives Qunbul or Ibn Dhakwān another spelling. The Uthmani rasm of the rāwī's muṣḥaf decides
+      the letters (decisions.md, ruled 2026-12-17); the text had a tatweel under a dagger alif. No reading changed (pipeline/farsh_rasm.py RASM).
   - text: قُلۡ
     readers:
     - qalun

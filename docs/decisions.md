@@ -76,11 +76,23 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Needs a ruling). Enforced by
   `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed on the
   print sheet the same day.
+- **The Uthmani rasm decides the letters; a print is evidence for it** (ruled 2026-12-17, on 17:93:19): where a
+  rāwī's word has letters Ḥafṣ's lacks, or lacks one of his, it is written as the Uthmani rasm of the rāwī's regional
+  muṣḥaf, as the rasm books report it (al-Dānī's al-Muqniʿ, Abū Dāwūd's Mukhtaṣar al-Tabyīn). The coloured printed
+  muṣḥafs (`books/*-ED-6.pdf`) are evidence for that rasm and are set aside where they depart from it, so this
+  narrows "the rasm's open slots take the rāwī's own print's spelling" (2026-12-05) to slots the rasm books leave
+  open. A `RASM` entry cites the rasm book where one has been read; one that cites only a print is still to be
+  checked. First case: qāla at 17:93:19 for Ibn Kathīr and Ibn ʿĀmir, with an alif in the muṣḥafs of Makkah and
+  al-Shām and without one in the others (al-Muqniʿ, ed. Qamḥāwī p. 108), as their prints write it (p. 291).
 - **Hishām's Ibrāhīm with the alif is spelled as his print spells it** (approved 2026-12-17; the reading wafi 210): at
   the 18 places outside al-Baqarah, where Ḥafṣ's rasm has a yāʾ, his print has none (pp. 98, 104, 150, 205, 260, 281,
   308, 309, 400, 484, 521, 527, 541, 549), so all 18 are listed in `RASM`. The print stretches the joint after the hāʾ
   under a dagger alif; the text writes a tatweel under the dagger alif, as his 15 places in al-Baqarah are written.
-  This replaced a dotless yāʾ at the nine slots of 18-114, a letter the print does not have.
+  This replaced a dotless yāʾ at the nine slots of 18-114, a letter the print does not have. Checked against the
+  rasm books the same day (the ruling above): al-Nashr (ed. al-Tijāriyyah 2/221) gives these places as written
+  without the yāʾ in the Shāmī muṣḥafs, as Ibn al-Jazarī saw them; Ibn Ghāzī's sharḥ of al-Jazariyyah (p. 235) has
+  the muṣḥafs agree on the yāʾ outside al-Baqarah, and al-Muqniʿ and Abū Dāwūd name the Shāmī muṣḥafs for
+  al-Baqarah only. Ruled 2026-12-17 to follow al-Nashr: no yāʾ at all 33 places.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
