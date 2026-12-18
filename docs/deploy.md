@@ -28,8 +28,8 @@ publishes nothing, and passes, when:
 The `site` job takes about 37 minutes on GitHub's 4-core runner (first full run, 2026-12-18): packs 14, vectors and
 validity 1, proof 2, page views 8 (all twenty ruwāt, every page: 12,080 views, since web's tests name pages of single
 ruwāt by hand), stop data 7, `checks.api` under 1, web's tests 4, the build under 1. The `record` matrix takes less.
-Web's `npm test` ran 200 tests there: 194 passed, 6 skipped for local evidence the runner lacks (`build/` folders of past
-audits). Deploys run one at a time. The `site` job keeps nothing between runs (not `build/`, not the reach state): it reads the
+Web's `npm test` ran 200 tests there: 194 passed, 6 skipped: five need a side file of past work ("no side file", under `build/`) and one
+needs `dist-app/` (`npm run build:app`). Deploys run one at a time. The `site` job keeps nothing between runs (not `build/`, not the reach state): it reads the
 whole repository each time, so what is published is what that commit makes.
 
 ## What to do after a change
