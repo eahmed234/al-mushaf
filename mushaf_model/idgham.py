@@ -318,16 +318,20 @@ def act_kabir(ctx: Ctx, site: Site, v: str) -> list:
     return touched
 
 
-def _word_pair(listed: bool, cls: list[str]) -> int | None:
-    """The pair of letters merged inside one word, `listed` being the word tagged kabir_listed."""
+def _word_pair(listed: bool, cls: list[str], joined_before: bool = False) -> int | None:
+    """The pair of letters merged inside one word, `listed` being the word tagged kabir_listed. A row with `at: first`
+    is the word's first two letters, merged only read on from the word before (`joined_before`: Ctx.prv); starting on
+    the word, both are read (idah 66-67, budur 262, 308)."""
     rows = _mutaq_table().get("in_word") or []
-    for k in range(1, len(cls) - 1):
+    for k in range(0, len(cls) - 1):
         a, b = cls[k], cls[k + 1]
         if not (set(a[1:]) & {FATHA, DAMMA, KASRA}) or not (set(b[1:]) & {FATHA, DAMMA, KASRA}) or SHADDA in a \
                 or DAGGER in a:
             continue
         for row in rows:
             if row["first"] != a[0] or b[0] not in row["into"]:
+                continue
+            if (row.get("at") == "first") != (k == 0) or (k == 0 and not joined_before):
                 continue
             if row["scope"] == "places" and not listed:
                 continue
@@ -342,7 +346,7 @@ def _word_pair(listed: bool, cls: list[str]) -> int | None:
 
 def find_kabir_word(ctx: Ctx) -> list[Site]:
     cls, st = _clusters(ctx.word)
-    k = _word_pair(_listed(ctx.word, "kabir_listed"), cls) if cls else None
+    k = _word_pair(_listed(ctx.word, "kabir_listed"), cls, ctx.prv is not None) if cls else None
     return [Site("idgham_kabir_word", st[k])] if k is not None else []
 
 

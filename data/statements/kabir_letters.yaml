@@ -1,8 +1,9 @@
 # Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
 # al-Sūsī's idghām kabīr by letters (mushaf_model/idgham.py): `mutaqaribayn` (each first letter, the letters it
 # merges into, `scope` all or places (the places are the tag kabir_listed), `needs`, `except`; `in_word` the same inside
-# one word; `stops` the conditions that stop it), `mithlayn` (the stops of two like letters; the tāʾ marbūṭah before a
-# tāʾ and the hamzah), `silah` (a merged hāʾ's ṣilah).
+# one word (`at: first`: the word's first two letters, merged only when read on from the word before); `stops` the
+# conditions that stop it), `mithlayn` (the stops of two like letters; the tāʾ marbūṭah before a tāʾ and the hamzah),
+# `silah` (a merged hāʾ's ṣilah).
 mutaqaribayn:
   stops:
   - id: tanwin
@@ -108,6 +109,11 @@ mutaqaribayn:
     into: [ك]
     scope: places
     cite: [wafi 59, wafi 60]
+  - first: ت
+    into: [ت]
+    scope: places
+    at: first
+    cite: [idah 66, idah 67, budur 262, budur 308]
   cite: [wafi 59, wafi 60, wafi 61, wafi 62, wafi 63, wafi 64, wafi 65]
 mithlayn:
   stops:

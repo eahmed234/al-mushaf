@@ -242,7 +242,7 @@
     ruways: [idgham]
   cite: [idah 63]
   where:
-    place: ['12:29:7', '20:33:2', '20:33:3', '20:34:1', '20:34:2', '20:35:1', '23:101:5', '23:101:6']
+    place: ['20:33:2', '20:33:3', '20:34:1', '20:34:2', '20:35:1', '23:101:5', '23:101:6']
 - id: '{key}@{place}'
   rule: table:idgham_kabir
   kind: listed
@@ -272,9 +272,9 @@
   kind: listed
   values:
     ruways: [idgham, izhar]
-  cite: [idah 64]
+  cite: [idah 64, idah 65]
   where:
-    place: ['2:20:17', '2:79:4', '2:176:5', '2:213:12', '3:3:3', '4:105:4', '5:48:3', '39:2:4', '42:17:4']
+    place: ['2:20:17', '2:79:4', '2:176:5']
 - id: '{key}@{place}'
   rule: table:idgham_kabir
   kind: listed
@@ -287,19 +287,26 @@
   rule: table:idgham_kabir
   kind: listed
   values:
+    susi: [izhar]
     ruways: [idgham]
     rawh: [idgham]
-  cite: [idah 66]
+  cite:
+    susi: [wafi 54]
+    ruways: [idah 66, budur 308]
+    rawh: [idah 66, budur 308]
   where:
     place: ['53:55:4']
 - id: '{key}@{place}'
   rule: table:idgham_kabir
   kind: listed
   values:
+    susi: [izhar]
     ruways: [idgham]
-  cite: [idah 67]
+  cite:
+    susi: [wafi 54]
+    ruways: [idah 67, budur 262]
   where:
-    place: ['34:46:10']
+    place: ['34:46:11']
 - id: '{key}@{place}'
   rule: table:idgham_kabir
   kind: listed
