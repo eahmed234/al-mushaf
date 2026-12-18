@@ -26,13 +26,18 @@ How a page is read (docs/checks.md §6, "The print's colours against the engine"
 5. A word box is *coloured* when it holds at least MINPX coloured pixels. The engine marks a word when its view item
    has `hafs`. The two sets give: print-only (the print colours it, the engine does not mark it) and engine-only.
 
-Each mismatch is labelled with the known cause where one applies: the way between two sūrahs (surah_edge), the stop
-form at an āyah's end (ayah_end_stop; the views are waṣl), a wajh the print uses and the engine's default does not
-(wajh:cat=value, found by reading the āyah under the switch), imālah on warsh and qalun (imala), rāʾ tarqīq and lām
-taghlīẓ (ra_lam, red_only), a small coloured mark on a word that stays black (partial_mark: a stop or hamzah sign; small_blue: one small blue sign on a word where no rule differs),
-and an engine-only word whose letters are Ḥafṣ's (marks_only: only a madd sign or shaddah differs). A label is a reading
-aid; nothing is filtered out of the tsv, and a mismatch with no label is the finding. The sheet shows the print's crop
-beside the engine's word. A page whose alignment cost is high is flagged `align?`: its mismatches are suspect.
+Each mismatch is labelled with the known cause where one applies: the way between two sūrahs (surah_edge), a wajh the
+print uses and the engine's default does not (wajh:cat=value, found by reading the āyah under the switch), imālah on
+warsh and qalun (imala), rāʾ tarqīq and lām taghlīẓ (ra_lam, red_only), a small coloured mark on a word that stays black
+(partial_mark: a stop or hamzah sign; small_blue: one small blue sign on a word where no rule differs), the stop form
+at an āyah's end (ayah_end_stop, only where the engine's own stop reading of the word differs from its waṣl reading;
+ayah_end where it does not), and an engine-only word whose letters are Ḥafṣ's (marks_only: only a madd sign, shaddah or
+ṣilah sign differs; vowel_differs: a vowel, sukūn or dagger alif differs; sign_differs: another sign). The specific
+causes are tried first and the weak ones last. A label is a reading aid; nothing is filtered out of the tsv. Some
+labels leave the headline figure ("causes left out"; DROP_NOT below names the ones that stay in), and every mismatch
+left out is written to hidden.tsv by `report`. A mismatch with no label, or one of the labels that stay in, is a
+finding. The sheet shows the print's crop beside the engine's word. A page whose alignment cost is high is flagged
+`align?`: its mismatches are suspect, and its findings are written too, marked as from a flagged page.
 
 The prints' colour classes (p612): red-with-blue = differs from Ḥafṣ; pure red = agrees with Ḥafṣ but has another
 wajh; black with a red mark = a stop or sign form. The Ḥafṣ book also colours Shuʿbah's differences, so Shuʿbah is
@@ -77,6 +82,17 @@ RED, BLUE, GREEN = 0, 1, 2
 
 PARTIAL_FRAC, PARTIAL_BLUE = 0.4, 30
 SMALL_BLUE = 40     # blue pixels of one small sign (the print's tāʾ marbūṭah and hamzah marks measure 26-39)
+# Labels that name no cause the tool can show: a mismatch carrying one is not left out of the headline (and is listed in
+# findings.tsv). vowel_differs / sign_differs: a vowel, sukūn, dagger alif or other sign differs, which the print not
+# colouring is no explanation of; ayah_end: a word before an āyah marker whose stop reading the engine gives no
+# difference for; not_placed: the word got no box, so the print was not read there.
+DROP_NOT = ("vowel_differs", "sign_differs", "ayah_end", "not_placed")
+# The signs a `marks_only` word may differ in: the madd signs (maddah above, small high madda), the shaddah and the
+# ṣilah's own signs (small waw, small yā'). A word whose letters are Ḥafṣ's and which differs in one of the VOWELS
+# is `vowel_differs`, in any other sign `sign_differs`.
+MADD_SIGNS, SHADDAH, SILAH_SIGNS = frozenset("\u0653\u06e4"), frozenset("\u0651"), frozenset("\u06e5\u06e6")
+MARKS_ONLY_SIGNS = MADD_SIGNS | SHADDAH | SILAH_SIGNS
+VOWELS = frozenset("\u064b\u064c\u064d\u064e\u064f\u0650\u0652\u06e1\u0670\u065c")   # tanwīn, fatḥ, ḍamm, kasr, sukūn, jazm, dagger alif, vowel dot below
 TAQLIL_RAWIS = ("warsh", "qalun")   # the default is fatḥ and the print has taqlīl: a yāʾ-class word coloured is expected there
 
 # books of a rāwī whose print follows him as the main text; the margin rāwīs (Qunbul, Shuʿbah, …) are not coloured inline
@@ -87,6 +103,10 @@ UNCHECKED = ["hisham", "khalaf_an_hamzah", "abul_harith", "ibn_wardan", "ruways"
 
 class Missing(Exception):
     """An input is absent: one line on stderr, no traceback."""
+
+
+class MissingPage(Missing):
+    """One page is absent (no view, or the PDF has no such page): the page is skipped and counted, the run goes on."""
 
 
 # ---------------------------------------------------------------- books
@@ -117,7 +137,10 @@ def render_page(bid: str, page: int, books: dict | None = None, dpi: int = DPI) 
     if not path.exists():
         raise Missing(f"missing {path.relative_to(ROOT)} (books/ is gitignored)")
     doc = pymupdf.open(path)
-    pix = doc[page + bk["offset"] - 1].get_pixmap(dpi=dpi)
+    idx = page + bk["offset"] - 1
+    if not 0 <= idx < len(doc):
+        raise MissingPage(f"{path.name} has no page {page} (its PDF page {idx + 1} of {len(doc)})")
+    pix = doc[idx].get_pixmap(dpi=dpi)
     return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)[:, :, :3].astype(int)
 
 
@@ -226,7 +249,7 @@ def components_line(colmask: np.ndarray, y0: float, bh: float) -> dict:
 def load_view(rawi: str, page: int, views: Path = VIEWS) -> dict:
     p = views / f"{rawi}_p{page:03d}.json"
     if not p.exists():
-        raise Missing(f"no view {p.relative_to(ROOT) if p.is_relative_to(ROOT) else p} "
+        raise MissingPage(f"no view {p.relative_to(ROOT) if p.is_relative_to(ROOT) else p} "
                       f"(export it: python3 -m render.page, or tools/print_sheet.py)")
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -468,8 +491,9 @@ def compare_page(a: np.ndarray, view: dict, rawi: str | None = None, minpx: int 
 # ---------------------------------------------------------------- verdicts and labels
 
 def classify(row: dict, minpx: int = MINPX) -> str:
-    """'match', 'print_only', 'engine_only' or 'both_plain'. Coloured = red + blue pixels in the word's box reach
-    `minpx`; green alone is another class of the key (a wajh of the same letters) and does not count."""
+    """'match', 'print_only', 'engine_only', 'both_plain' or 'not_placed'. Coloured = red + blue pixels in the word's box
+    reach `minpx`; green alone is another class of the key (a wajh of the same letters) and does not count. A word with
+    no box that the engine does not mark is 'not_placed': the print was not read there, which is not agreement."""
     col = row["aligned"] and (row["red"] + row["blue"]) >= minpx
     if row["marked"] and col:
         return "match"
@@ -477,7 +501,7 @@ def classify(row: dict, minpx: int = MINPX) -> str:
         return "print_only"
     if row["marked"]:
         return "engine_only"
-    return "both_plain"
+    return "both_plain" if row["aligned"] else "not_placed"
 
 
 def _ya_class(text: str) -> bool:
@@ -486,15 +510,38 @@ def _ya_class(text: str) -> bool:
     return bool(ls) and ("ى" in ls or ls[-1] in "يى" or (len(ls) > 1 and ls[-1] == "ا" and ls[-2] in "يء"))
 
 
+def differing_signs(text: str, hafs: str) -> set[str]:
+    """The code points that differ between the engine's word and Ḥafṣ's, on either side of the edit (an insertion,
+    a deletion, or both sides of a replacement)."""
+    import difflib
+    out: set[str] = set()
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, text, hafs, autojunk=False).get_opcodes():
+        if tag != "equal":
+            out |= set(text[i1:i2]) | set(hafs[j1:j2])
+    return out
+
+
+def sign_label(text: str, hafs: str) -> str:
+    """The label of an engine-only word whose letters are Ḥafṣ's: `marks_only` when every sign that differs is a madd
+    sign, a shaddah or a ṣilah sign; `vowel_differs` when a vowel, sukūn or dagger alif is among them (a ṣilah of mīm
+    al-jamʿ, which swaps a sukūn for a ḍammah, is one); `sign_differs` for any other sign; '' when nothing differs."""
+    d = differing_signs(text, hafs)
+    if not d:
+        return ""
+    if d & VOWELS:
+        return "vowel_differs"
+    return "marks_only" if d <= MARKS_ONLY_SIGNS else "sign_differs"
+
+
 def labels(rows: list[dict], minpx: int = MINPX, rawi: str = "") -> None:
     """Add row['verdict'] and row['label'] to every row: the known cause of a mismatch, or ''. A label names a cause
-    the tool has reason to expect; it does not clear the word, and a mismatch with no label is the finding."""
-    nxt_ayah = {}
-    for i, r in enumerate(rows):
+    the tool has reason to expect; it does not clear the word, and a mismatch with no label is the finding. The specific
+    causes are tried first; `ayah_end` (the word before an āyah marker, nothing more specific) is the last."""
+    for r in rows:
         r["verdict"] = classify(r, minpx)
     for i, r in enumerate(rows):
         r["label"] = ""
-        if r["verdict"] in ("match", "both_plain"):
+        if r["verdict"] in ("match", "both_plain", "not_placed"):
             continue
         s, a, w = (int(x) for x in r["slot"].split(":"))
         following = rows[i + 1] if i + 1 < len(rows) else None
@@ -503,9 +550,7 @@ def labels(rows: list[dict], minpx: int = MINPX, rawi: str = "") -> None:
         if a == 1 and w == 1 or sura_end:
             r["label"] = "surah_edge"
         elif r["verdict"] == "print_only":
-            if ends_ayah:
-                r["label"] = "ayah_end_stop"
-            elif r["blue"] >= 8 and rawi in TAQLIL_RAWIS and _ya_class(r["text"]):
+            if r["blue"] >= 8 and rawi in TAQLIL_RAWIS and _ya_class(r["text"]):
                 r["label"] = "imala"        # taqlīl / imālah: red word, blue on the letter; the default is fatḥ
             elif r["blue"] < 6 and any(c in r["text"] for c in "رل"):
                 r["label"] = "ra_lam"
@@ -515,8 +560,12 @@ def labels(rows: list[dict], minpx: int = MINPX, rawi: str = "") -> None:
                 r["label"] = "partial_mark"     # a small coloured mark on a word that stays black (a stop or hamzah sign)
             elif r["blue"] < SMALL_BLUE and "+" not in r.get("rules", ""):
                 r["label"] = "small_blue"       # one small blue sign and no rule of the word differs from Ḥafṣ: a sign the engine does not model as a difference
+            elif ends_ayah:
+                r["label"] = "ayah_end"         # the print may give the stop form here; `stop_reasons` says whether the engine does
+        elif not r["aligned"]:
+            r["label"] = "not_placed"       # marked, but the word got no box: the print was not read here
         elif r["hafs"] and base_letters(r["text"]) == base_letters(r["hafs"]):
-            r["label"] = "marks_only"       # the letters are Ḥafṣ's; only a sign differs (madd, shaddah, ṣilah): not always coloured
+            r["label"] = sign_label(r["text"], r["hafs"])
     return None
 
 
@@ -559,8 +608,31 @@ def wajh_flips(m, rawi: str, rows: list[dict], cache: dict) -> None:
             continue
         d0 = w0.text != w0.hafs
         r["flips"] = [name for name, rd in sw if r["slot"] in rd and (rd[r["slot"]].text != rd[r["slot"]].hafs) != d0]
-        if r["flips"] and r["label"] not in ("surah_edge", "ayah_end_stop", "marks_only"):
+        if r["flips"] and r["label"] not in ("surah_edge", "marks_only", "vowel_differs", "sign_differs", "not_placed"):
             r["label"] = "wajh:" + ",".join(r["flips"])
+
+
+def stop_reasons(m, rawi: str, rows: list[dict], cache: dict) -> None:
+    """Upgrade `ayah_end` to `ayah_end_stop` where the engine gives a reason to expect the print's stop-form colouring:
+    the word read at a stop (the āyah read alone) differs from the same word read on into the next one, or the stop
+    brings a rule the waṣl reading has not (madd ʿāriḍ, a hamzah at a stop). Without a reason the label stays `ayah_end`,
+    which is not left out of the headline. The views are waṣl, so this reads the engine again."""
+    for r in rows:
+        if r["label"] != "ayah_end":
+            continue
+        s, a, _ = r["slot"].split(":")
+        ref = f"{s}:{a}"
+        if ref not in cache:
+            try:
+                wasl = {w.slot: w.text for w in m.read(rawi, ref, stop=False)}
+                stop = {w.slot: w.text for w in m.read(rawi, ref)}
+                extra = set(m.choices(rawi, ref)) - set(m.choices(rawi, ref, stop=False))
+                cache[ref] = (wasl, stop, extra)
+            except Exception:       # a ref the facade refuses: no reason
+                cache[ref] = ({}, {}, set())
+        wasl, stop, extra = cache[ref]
+        if r["slot"] in stop and (stop[r["slot"]] != wasl.get(r["slot"]) or extra):
+            r["label"] = "ayah_end_stop"
 
 
 def mark_ayah_ends(items: list[dict], rows: list[dict]) -> None:
@@ -576,7 +648,7 @@ def page_result(rawi: str, page: int, a: np.ndarray, view: dict, minpx: int = MI
     mark_ayah_ends(view_items(view), res["rows"])
     labels(res["rows"], minpx, rawi)
     n = len(res["rows"])
-    cnt = {k: sum(1 for r in res["rows"] if r["verdict"] == k) for k in ("match", "print_only", "engine_only")}
+    cnt = {k: sum(1 for r in res["rows"] if r["verdict"] == k) for k in ("match", "print_only", "engine_only", "not_placed")}
     res.update(rawi=rawi, page=page, words=n, **cnt)
     res["marked"] = sum(1 for r in res["rows"] if r["marked"])
     res["coloured"] = sum(1 for r in res["rows"] if r["verdict"] in ("match", "print_only"))
@@ -654,8 +726,10 @@ def sheet(res: dict, a: np.ndarray, path: Path, kinds=("print_only", "engine_onl
 # ---------------------------------------------------------------- tsv and the command line
 
 ROW_COLS = ["rawi", "page", "line", "slot", "text", "hafs", "verdict", "label", "red", "blue", "green", "frac", "flag", "rules"]
-SUM_COLS = ["rawi", "page", "words", "marked", "coloured", "match", "print_only", "engine_only", "cost", "skipped_pieces",
-            "skipped_items", "flag"]
+SUM_COLS = ["rawi", "page", "words", "marked", "coloured", "match", "print_only", "engine_only", "not_placed", "cost",
+            "skipped_pieces", "skipped_items", "flag"]
+SKIP_COLS = ["rawi", "page", "reason"]
+FIND_COLS = ["rawi", "page", "slot", "text", "verdict", "label", "red", "blue", "frac", "rules", "page_flag", "sheet"]
 
 
 def parse_pages(spec: str) -> list[int]:
@@ -673,21 +747,35 @@ def _tsv(vals) -> str:
     return "\t".join(str(v).replace("\t", " ").replace("\n", " ") for v in vals)
 
 
+def _write_table(path: Path, cols: list[str], rows: list[dict]) -> None:
+    path.write_text("\n".join([_tsv(cols)] + [_tsv([r.get(c, "") for c in cols]) for r in rows]) + "\n", encoding="utf-8")
+
+
+def write_run(d: Path, summary: list[dict], mism: list[dict], skipped: list[dict]) -> None:
+    """summary.tsv, mismatches.tsv and skipped.tsv (the pages with no view or no print page; header only when none)
+    under `d`."""
+    d.mkdir(parents=True, exist_ok=True)
+    _write_table(d / "summary.tsv", SUM_COLS, summary)
+    _write_table(d / "mismatches.tsv", ROW_COLS, mism)
+    _write_table(d / "skipped.tsv", SKIP_COLS, skipped)
+
+
 def check_pages(rawi: str, pages: list[int], out: Path = OUT, book: str | None = None, sheets: bool = True,
                 minpx: int = MINPX, views: Path = VIEWS, quiet: bool = False, wajh: bool = True) -> dict:
-    """Run the comparison on `pages` of `rawi`'s print; write summary.tsv, mismatches.tsv and the sheets under
-    out/rawi/; return {"summary": [...], "mismatches": [...]}."""
+    """Run the comparison on `pages` of `rawi`'s print; write summary.tsv, mismatches.tsv, skipped.tsv and the sheets
+    under out/rawi/; return {"summary": [...], "mismatches": [...], "skipped": [{rawi, page, reason}]}. A page with no
+    view, or that the PDF does not have, is skipped and listed; the stderr line is the only thing `quiet` leaves out."""
     books = load_map()["books"]
     bid = book_for(rawi, books, book)
     summary, mism, skipped = [], [], []
-    mushaf, wcache = None, {}
+    mushaf, wcache, scache = None, {}, {}
     for page in pages:
         try:
             view = load_view(rawi, page, views)
-        except Missing:
-            skipped.append(page)
+            a = render_page(bid, page, books)
+        except MissingPage as e:
+            skipped.append({"rawi": rawi, "page": page, "reason": str(e)})
             continue
-        a = render_page(bid, page, books)
         res = page_result(rawi, page, a, view, minpx)
         summary.append({**{k: res[k] for k in SUM_COLS if k in res}, "cost": round(res["cost"], 1)})
         if wajh:
@@ -695,25 +783,40 @@ def check_pages(rawi: str, pages: list[int], out: Path = OUT, book: str | None =
                 from mushaf_model.api import Mushaf
                 mushaf = Mushaf()
             wajh_flips(mushaf, rawi, res["rows"], wcache)
+            stop_reasons(mushaf, rawi, res["rows"], scache)
         for r in res["rows"]:
             if r["verdict"] in ("print_only", "engine_only"):
                 mism.append({"rawi": rawi, "page": page, **{k: r[k] for k in ("line", "slot", "text", "hafs", "verdict", "label",
                              "red", "blue", "green", "frac", "rules")}, "flag": res["flag"]})
         if sheets:
             sheet(res, a, out / rawi / "sheets" / f"{rawi}_p{page:03d}.png")
-    d = out / rawi
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "summary.tsv").write_text("\n".join([_tsv(SUM_COLS)] + [_tsv([s.get(c, "") for c in SUM_COLS]) for s in summary]) + "\n",
-                                   encoding="utf-8")
-    (d / "mismatches.tsv").write_text("\n".join([_tsv(ROW_COLS)] + [_tsv([m.get(c, "") for c in ROW_COLS]) for m in mism]) + "\n",
-                                      encoding="utf-8")
+    write_run(out / rawi, summary, mism, skipped)
     if skipped and not quiet:
-        print(f"{rawi}: no view for pages {skipped[:5]}{'…' if len(skipped) > 5 else ''} ({len(skipped)})", file=sys.stderr)
+        print(f"{rawi}: skipped pages {[s['page'] for s in skipped[:5]]}{'…' if len(skipped) > 5 else ''} ({len(skipped)})",
+              file=sys.stderr)
     return {"summary": summary, "mismatches": mism, "skipped": skipped}
 
 
-def precision_recall(summary: list[dict], mism: list[dict], drop=()) -> dict:
-    """Over the pages: agreement of the print with the engine. `drop`: labels not counted as mismatches."""
+def label_kind(label: str) -> str:
+    """`wajh:cat=value` is one kind, `wajh`."""
+    return label.split(":")[0]
+
+
+def droppable(label: str) -> bool:
+    """A label that leaves the headline: it names a cause the tool can show. Unlabelled mismatches and DROP_NOT stay."""
+    return bool(label) and label_kind(label) not in DROP_NOT
+
+
+def dropped_labels(mism: list[dict]) -> set[str]:
+    return {m["label"] for m in mism if droppable(m["label"])}
+
+
+def precision_recall(summary: list[dict], mism: list[dict], drop=(), clean_only: bool = False) -> dict:
+    """Over the pages: agreement of the print with the engine. `drop`: labels not counted as mismatches.
+    `clean_only`: the pages not flagged `align?` only."""
+    if clean_only:
+        summary = [s for s in summary if not s.get("flag")]
+        mism = [m for m in mism if not m.get("flag")]
     keep = [m for m in mism if m["label"] not in drop]
     match = sum(int(s["match"]) for s in summary)
     po = sum(1 for m in keep if m["verdict"] == "print_only")
@@ -721,6 +824,47 @@ def precision_recall(summary: list[dict], mism: list[dict], drop=()) -> dict:
     return {"pages": len(summary), "match": match, "print_only": po, "engine_only": eo,
             "precision": match / (match + po) if match + po else None,      # of the print's coloured words, the share the engine marks
             "recall": match / (match + eo) if match + eo else None}         # of the engine's marked words, the share the print colours
+
+
+def figures(summary: list[dict], mism: list[dict], skipped: list | None = None) -> dict:
+    """Everything a run's printed summary says: the raw figures and the figures with the causes left out, each over the
+    clean pages and over all pages; the flagged pages, the skipped pages, the words not placed, and per label how many
+    mismatches it names and whether the headline leaves them out."""
+    drop = dropped_labels(mism)
+    per: dict[str, list[int]] = {}
+    for m in mism:
+        k = label_kind(m["label"]) or "(none)"
+        per.setdefault(k, [0, 0])[0 if not m["flag"] else 1] += 1
+    return {"pages": len(summary), "flagged": sum(1 for s in summary if s.get("flag")), "skipped": len(skipped or []),
+            "not_placed": sum(int(s.get("not_placed") or 0) for s in summary),
+            "raw": {"clean": precision_recall(summary, mism, (), True), "all": precision_recall(summary, mism)},
+            "left_out": {"clean": precision_recall(summary, mism, drop, True), "all": precision_recall(summary, mism, drop)},
+            "labels": {k: {"clean": v[0], "flagged": v[1], "left_out": k != "(none)" and droppable(k)} for k, v in sorted(per.items())}}
+
+
+def _f(x) -> str:
+    return "-" if x is None else f"{x:.3f}"
+
+
+def format_summary(rawi: str, fig: dict, skipped: list | None = None) -> str:
+    """The text a run prints for one rāwī: raw figures first, then with the causes left out (a measure of how much of
+    the mismatch is explained, not of agreement with the print), both over clean pages and over all pages."""
+    r, o = fig["raw"], fig["left_out"]
+    lines = [f"{rawi}: {fig['pages']} pages read, {fig['flagged']} flagged align?, {fig['skipped']} skipped, "
+             f"{fig['not_placed']} words not placed (no box, unmarked: not counted as agreement)"]
+    for name, grp in (("raw", r), ("causes left out", o)):
+        c, a = grp["clean"], grp["all"]
+        lines.append(f"  {name:15} precision {_f(c['precision'])} / {_f(a['precision'])}   recall {_f(c['recall'])} / {_f(a['recall'])}"
+                     f"   (clean pages / all pages; match {c['match']} / {a['match']}, print-only {c['print_only']} / {a['print_only']}, "
+                     f"engine-only {c['engine_only']} / {a['engine_only']})")
+    if fig["labels"]:
+        lines.append("  mismatches by label (clean + flagged pages; 'out' = left out of the causes-left-out figure, "
+                     "also written to hidden.tsv by `report`): "
+                     + ", ".join(f"{k} {v['clean'] + v['flagged']}{' out' if v['left_out'] else ''}" for k, v in fig["labels"].items()))
+    if skipped:
+        lines.append("  skipped pages: " + ", ".join(f"{s['page']}" for s in skipped[:12]) + ("…" if len(skipped) > 12 else "")
+                     + f" ({skipped[0]['reason'][:60]})")
+    return "\n".join(lines)
 
 
 def main(argv=None) -> int:
@@ -744,7 +888,8 @@ def main(argv=None) -> int:
         x.add_argument("--no-sheets", action="store_true")
         x.add_argument("--book")
         x.add_argument("--minpx", type=int, default=MINPX)
-        x.add_argument("--no-wajh", action="store_true", help="skip the engine lookup of the single switches that would agree")
+        x.add_argument("--no-wajh", action="store_true", help="skip the engine lookup of the single switches that would agree "
+                       "(and of the stop readings: every word before an āyah marker then stays `ayah_end`)")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "places":
@@ -755,7 +900,7 @@ def main(argv=None) -> int:
         kw = {"out": args.out, "book": args.book, "sheets": not args.no_sheets, "minpx": args.minpx, "wajh": not args.no_wajh}
         if args.cmd == "check":
             res = check_pages(args.rawi, parse_pages(args.pages), **kw)
-            print(json.dumps(precision_recall(res["summary"], res["mismatches"]), indent=1))
+            print(format_summary(args.rawi, figures(res["summary"], res["mismatches"], res["skipped"]), res["skipped"]))
             return 0
         pages = parse_pages(args.pages)
         if args.jobs > 1:
@@ -770,7 +915,7 @@ def main(argv=None) -> int:
         else:
             for rw in args.rawis:
                 r = check_pages(rw, pages, **kw)
-                print(rw, json.dumps(precision_recall(r["summary"], r["mismatches"])))
+                print(format_summary(rw, figures(r["summary"], r["mismatches"], r["skipped"]), r["skipped"]))
         return 0
     except Missing as e:
         print(f"print_colour: {e}", file=sys.stderr)
@@ -781,79 +926,93 @@ def _job_collect(args):
     rawi, pages, kw = args
     kw = dict(kw)
     kw["out"] = Path(kw["out"]) / f".part{pages[0] if pages else 0}"
-    kw["quiet"] = True
+    kw["quiet"] = True      # the slices are merged and the skipped pages printed once, in the summary
     return rawi, check_pages(rawi, pages, **kw)
 
 
 def merge_runs(parts: list, out: Path) -> None:
     by: dict[str, dict] = {}
     for rw, r in parts:
-        d = by.setdefault(rw, {"summary": [], "mismatches": []})
+        d = by.setdefault(rw, {"summary": [], "mismatches": [], "skipped": []})
         d["summary"] += r["summary"]
         d["mismatches"] += r["mismatches"]
+        d["skipped"] += r.get("skipped", [])
     import shutil
     for rw, d in by.items():
         d["summary"].sort(key=lambda s: int(s["page"]))
         d["mismatches"].sort(key=lambda s: (int(s["page"]), int(s["line"])))
+        d["skipped"].sort(key=lambda s: int(s["page"]))
         dd = out / rw
-        dd.mkdir(parents=True, exist_ok=True)
-        (dd / "summary.tsv").write_text("\n".join([_tsv(SUM_COLS)] + [_tsv([s.get(c, "") for c in SUM_COLS]) for s in d["summary"]]) + "\n",
-                                        encoding="utf-8")
-        (dd / "mismatches.tsv").write_text("\n".join([_tsv(ROW_COLS)] + [_tsv([m.get(c, "") for c in ROW_COLS]) for m in d["mismatches"]]) + "\n",
-                                           encoding="utf-8")
+        write_run(dd, d["summary"], d["mismatches"], d["skipped"])
         (dd / "sheets").mkdir(exist_ok=True)
         for part in out.glob(".part*"):
             for f in (part / rw / "sheets").glob("*.png") if (part / rw / "sheets").exists() else []:
                 shutil.move(str(f), dd / "sheets" / f.name)
-        print(rw, json.dumps(precision_recall(d["summary"], d["mismatches"])))
+        print(format_summary(rw, figures(d["summary"], d["mismatches"], d["skipped"]), d["skipped"]))
     for part in out.glob(".part*"):
         shutil.rmtree(part, ignore_errors=True)
 
 
 def read_tsv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
     lines = path.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
     return [dict(zip(head, ln.split("\t"))) for ln in lines[1:] if ln]
 
 
 def report(out: Path, rawis: list[str] | None = None) -> str:
-    """A text report over the tsv files under out/: per rāwī the agreement, the mismatches by cause, and the findings
-    (mismatches with no known cause on pages whose alignment settled). Written to out/report.md."""
+    """A text report over the tsv files under out/: per rāwī the figures (raw first, then with the causes left out, over
+    clean pages and all pages), the mismatches by cause, and two lists. findings.tsv: the mismatches with no known cause,
+    or with a label that is no cause (DROP_NOT), on every page, those of flagged pages marked `flagged`. hidden.tsv:
+    every mismatch the causes-left-out figure leaves out, with its label. Written to out/report.md."""
     rawis = rawis or sorted(d.name for d in out.iterdir() if (d / "summary.tsv").exists())
     lines = ["# print_colour report", "",
-             "| rāwī | pages | words | marked | coloured | match | print-only | engine-only | flagged pages | findings (unlabelled, clean pages) |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "| rāwī | pages | skipped | words | marked | coloured | match | print-only | engine-only | not placed | flagged pages | findings clean / flagged |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     detail = []
-    found = [_tsv(["rawi", "page", "slot", "text", "verdict", "red", "blue", "frac", "rules", "sheet"])]
+    found = [_tsv(FIND_COLS)]
+    hid = [_tsv(FIND_COLS)]
     for rw in rawis:
         summ = read_tsv(out / rw / "summary.tsv")
         mm = read_tsv(out / rw / "mismatches.tsv")
+        skipped = read_tsv(out / rw / "skipped.tsv")
         flagged = {int(x["page"]) for x in summ if x["flag"]}
-        tot = lambda k: sum(int(x[k]) for x in summ)
-        clean = [m for m in mm if int(m["page"]) not in flagged]
-        find = [m for m in clean if not m["label"]]
-        found += [_tsv([rw, m["page"], m["slot"], m["text"], m["verdict"], m["red"], m["blue"], m["frac"], m["rules"],
-                        f"{rw}/sheets/{rw}_p{int(m['page']):03d}.png"]) for m in find]
-        lines.append(f"| {rw} | {len(summ)} | {tot('words')} | {tot('marked')} | {tot('coloured')} | {tot('match')} | "
-                     f"{tot('print_only')} | {tot('engine_only')} | {len(flagged)} | {len(find)} |")
+        tot = lambda k: sum(int(x.get(k) or 0) for x in summ)
+        nf = [0, 0]
+        for m in mm:
+            fl = int(m["page"]) in flagged
+            row = [rw, m["page"], m["slot"], m["text"], m["verdict"], m["label"], m["red"], m["blue"], m["frac"], m["rules"],
+                   "flagged" if fl else "clean", f"{rw}/sheets/{rw}_p{int(m['page']):03d}.png"]
+            if droppable(m["label"]):
+                hid.append(_tsv(row))
+            else:
+                found.append(_tsv(row))
+                nf[fl] += 1
+        lines.append(f"| {rw} | {len(summ)} | {len(skipped)} | {tot('words')} | {tot('marked')} | {tot('coloured')} | {tot('match')} | "
+                     f"{tot('print_only')} | {tot('engine_only')} | {tot('not_placed')} | {len(flagged)} | {nf[0]} / {nf[1]} |")
+        fig = figures(summ, mm, skipped)
+        detail += ["", f"## {rw}", "", "```", format_summary(rw, fig, skipped), "```", "",
+                   "| verdict | cause | clean pages | flagged pages | in the causes-left-out figure |", "|---|---|---|---|---|"]
         cnt: dict[tuple, int] = {}
         for m in mm:
-            lab = m["label"].split(":")[0] or "(none)"
-            cnt[(m["verdict"], lab, "flagged" if int(m["page"]) in flagged else "clean")] = \
-                cnt.get((m["verdict"], lab, "flagged" if int(m["page"]) in flagged else "clean"), 0) + 1
-        detail += ["", f"## {rw}", "", "| verdict | cause | clean pages | flagged pages |", "|---|---|---|---|"]
+            lab = label_kind(m["label"]) or "(none)"
+            k = (m["verdict"], lab, "flagged" if int(m["page"]) in flagged else "clean")
+            cnt[k] = cnt.get(k, 0) + 1
         for (v, lab) in sorted({(k[0], k[1]) for k in cnt}):
-            detail.append(f"| {v} | {lab} | {cnt.get((v, lab, 'clean'), 0)} | {cnt.get((v, lab, 'flagged'), 0)} |")
+            detail.append(f"| {v} | {lab} | {cnt.get((v, lab, 'clean'), 0)} | {cnt.get((v, lab, 'flagged'), 0)} | "
+                          f"{'left out' if droppable(lab if lab != '(none)' else '') else 'kept'} |")
         wj: dict[str, int] = {}
-        for m in clean:
-            if m["label"].startswith("wajh:"):
+        for m in mm:
+            if m["label"].startswith("wajh:") and int(m["page"]) not in flagged:
                 wj[m["label"][5:]] = wj.get(m["label"][5:], 0) + 1
         if wj:
             detail += ["", "switches that would make the engine agree (clean pages): " +
                        ", ".join(f"`{k}` {v}" for k, v in sorted(wj.items(), key=lambda kv: -kv[1])[:8])]
     text = "\n".join(lines + detail) + "\n"
     (out / "report.md").write_text(text, encoding="utf-8")
-    (out / "findings.tsv").write_text("\n".join(found) + "\n", encoding="utf-8")     # the mismatches with no known cause
+    (out / "findings.tsv").write_text("\n".join(found) + "\n", encoding="utf-8")     # no known cause, or no cause named
+    (out / "hidden.tsv").write_text("\n".join(hid) + "\n", encoding="utf-8")         # left out of the headline, with the label
     return text
 
 

@@ -51,5 +51,5 @@ test_ruku.Fresh.test_file_is_a_fresh_build
 # build/pack is not built (CI builds no packs)
 test_model_relations.Data.test_cond_place_53_50
 
-# the printed muṣḥaf PDFs (books/*-ED-6.pdf), the page views (build/page) or pymupdf are absent
+# books/ (the printed muṣḥaf PDFs, books/*-ED-6.pdf) and build/page (the page views) are not in the repo
 test_print_colour.HishamIbrahim.test_the_print_colours_the_five
