@@ -1,0 +1,10 @@
+# Hand corrections to the farsh of sūrah 6 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# إِبۡرَٰهِيمَ 6:161:11: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '6:161:11'
+  note: >-
+    Hishām's print (p. 150 line 8) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ

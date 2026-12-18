@@ -76,6 +76,11 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   print in `pipeline/farsh_rasm.py` `RASM`; slots not yet settled in `OPEN` (Needs a ruling). Enforced by
   `pipeline.farsh_text validate` and `python3 -m checks.farsh_written`. The hamzah-seat cases (رؤف, هزؤا, جبرءيل, ننسئها, أئنكم, أرأيتم) were confirmed on the
   print sheet the same day.
+- **Hishām's Ibrāhīm with the alif is spelled as his print spells it** (approved 2026-12-17; the reading wafi 210): at
+  the 18 places outside al-Baqarah, where Ḥafṣ's rasm has a yāʾ, his print has none (pp. 98, 104, 150, 205, 260, 281,
+  308, 309, 400, 484, 521, 527, 541, 549), so all 18 are listed in `RASM`. The print stretches the joint after the hāʾ
+  under a dagger alif; the text writes a tatweel under the dagger alif, as his 15 places in al-Baqarah are written.
+  This replaced a dotless yāʾ at the nine slots of 18-114, a letter the print does not have.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a

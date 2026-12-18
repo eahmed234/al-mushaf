@@ -25,16 +25,16 @@
 # إِبۡرَٰهِيمَ 29:31:4: Hishām's alif (approved 2026-12-17)
 - at: '29:31:4'
   note: >-
-    wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one
-    in al-ʿAnkabūt among them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with
-    a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with
-    Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p.
-    400 line 1).
+    wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in
+    al-ʿAnkabūt among them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with a
+    kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ.
+    Written as his print writes it: no yāʾ, a tatweel under the dagger alif, as at his places in al-Baqarah
+    (pipeline/farsh_rasm.py RASM; spelling approved 2026-12-17). Coloured in Hishām's print (p. 400 line 1).
   options:
   - readers: hisham
     reading: بفتح الهاء وألف بعدها
     cite: wafi 210
-    text: إِبۡرَٰهَىٰمَ
+    text: إِبۡرَٰهَـٰمَ
   - readers: nafi ibn_kathir abu_amr asim hamzah kisai abu_jafar yaqub khalaf_ashir ibn_dhakwan
     reading: بكسر الهاء وياء ساكنة بعدها
     cite: wafi 210

@@ -6,3 +6,30 @@
     changed'
   text:
     nafi: وَٱلنَّبِيٓـِٔۧنَ
+
+# إِبۡرَٰهِيمَ 4:125:12: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '4:125:12'
+  note: >-
+    Hishām's print (p. 98 line 9) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ
+
+# إِبۡرَٰهِيمَ 4:125:16: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '4:125:16'
+  note: >-
+    Hishām's print (p. 98 line 9) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ
+
+# إِبۡرَٰهِيمَ 4:163:13: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '4:163:13'
+  note: >-
+    Hishām's print (p. 104 line 2) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ

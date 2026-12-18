@@ -81,3 +81,30 @@
     reading: بالهمز
     cite: wafi 204
     text: نَّبِيٓـٗٔا
+
+# إِبۡرَٰهِيمَۚ 19:41:4: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '19:41:4'
+  note: >-
+    Hishām's print (p. 308 line 3) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had kept a dotless yāʾ, a
+    letter the print does not have. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَۚ
+
+# يَٰٓإِبۡرَٰهِيمُۖ 19:46:6: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '19:46:6'
+  note: >-
+    Hishām's print (p. 308 line 9) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had kept a dotless yāʾ, a
+    letter the print does not have. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: يَٰٓإِبۡرَٰهَـٰمُۖ
+
+# إِبۡرَٰهِيمَ 19:58:17: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '19:58:17'
+  note: >-
+    Hishām's print (p. 309 line 7) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had kept a dotless yāʾ, a
+    letter the print does not have. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ

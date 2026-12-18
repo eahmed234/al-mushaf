@@ -294,7 +294,7 @@
     cite: idah 212
     book: idah
     recurs: true
-# edited in data/farsh_edits/029.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-ʿAnkabūt among them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p. 400 line 1).
+# edited in data/farsh_edits/029.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-ʿAnkabūt among them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as his print writes it: no yāʾ, a tatweel under the dagger alif, as at his places in al-Baqarah (pipeline/farsh_rasm.py RASM; spelling approved 2026-12-17). Coloured in Hishām's print (p. 400 line 1).
 - place: ['29:31:4']
   words: إِبۡرَٰهِيمَ
   where: here

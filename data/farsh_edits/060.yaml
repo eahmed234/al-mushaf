@@ -1,0 +1,10 @@
+# Hand corrections to the farsh of sūrah 60 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# إِبۡرَٰهِيمَ 60:4:7: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '60:4:7'
+  note: >-
+    Hishām's print (p. 549 line 10) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had kept a dotless yāʾ, a
+    letter the print does not have. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ

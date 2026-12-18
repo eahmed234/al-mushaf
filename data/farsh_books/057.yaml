@@ -554,7 +554,7 @@
     cite: idah 212
     book: idah
     recurs: true
-# edited in data/farsh_edits/057.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Ḥadīd among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p. 541 line 4).
+# edited in data/farsh_edits/057.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Ḥadīd among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as his print writes it: no yāʾ, a tatweel under the dagger alif, as at his places in al-Baqarah (pipeline/farsh_rasm.py RASM; spelling approved 2026-12-17). Coloured in Hishām's print (p. 541 line 4).
 - place: ['57:26:4']
   words: وَإِبۡرَٰهِيمَ
   where: here

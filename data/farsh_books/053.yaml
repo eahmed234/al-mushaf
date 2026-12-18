@@ -267,7 +267,7 @@
     reading: بضم الهمزة وفتح الميم (كخلف، من الوفاق)
     cite: idah 231
     book: idah
-# edited in data/farsh_edits/053.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Najm among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p. 527 line 12).
+# edited in data/farsh_edits/053.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Najm among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as his print writes it: no yāʾ, a tatweel under the dagger alif, as at his places in al-Baqarah (pipeline/farsh_rasm.py RASM; spelling approved 2026-12-17). Coloured in Hishām's print (p. 527 line 12).
 - place: ['53:37:1']
   words: وَإِبۡرَٰهِيمَ
   where: here

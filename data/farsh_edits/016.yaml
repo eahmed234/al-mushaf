@@ -5,3 +5,21 @@
   note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   text:
     abul_harith bazzi duri_abuamr duri_kisai ibn_jammaz ibn_wardan idris ishaq khalaf_an_hamzah khallad qalun qunbul rawh ruways shuba susi warsh: مُسَخَّرَٰتِۭ
+
+# إِبۡرَٰهِيمَ 16:120:2: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '16:120:2'
+  note: >-
+    Hishām's print (p. 281 line 3) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ
+
+# إِبۡرَٰهِيمَ 16:123:7: Hishām's spelling as his print writes it (approved 2026-12-17)
+- at: '16:123:7'
+  note: >-
+    Hishām's print (p. 281 line 6) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif.
+    Written with a tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without
+    it. No reading changed (pipeline/farsh_rasm.py RASM).
+  text:
+    hisham: إِبۡرَٰهَـٰمَ

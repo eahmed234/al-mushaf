@@ -43,10 +43,14 @@ RASM = {
     "7:141:2": "أنجاكم (wafi 274)", "2:132:1": "وأوصى (wafi 211; KFGQPC Qālūn, Warsh print the alif)",
     "6:137:8": "شركائهم on a yāʾ (wafi 267; Ibn ʿĀmir's print p. 145)",
     "4:66:15": "قليلا with alif (wafi 246; Ibn ʿĀmir's print p. 89)",
-    # Hishām's إبراهام: no yāʾ tooth (Ibn ʿĀmir's print p. 98, 4:125)
-    **{s: "Hishām's إبراهام with no yāʾ (wafi 210; Ibn ʿĀmir's print p. 98)" for s in
-       ("4:125:12", "4:125:16", "4:163:13", "6:161:11", "9:114:4", "9:114:20", "14:35:3", "16:120:2",
-        "16:123:7")},
+    # Hishām's إبراهام: no yāʾ tooth, the joint after the hāʾ stretched under a dagger alif, written with a tatweel under
+    # it as at his places in al-Baqarah. Ibn ʿĀmir's print p. 98 (4:125) read 2026-12-04; all 18 places outside
+    # al-Baqarah looked at 2026-12-17, each on its own page (build/audit-2026-12-17/hisham_ibrahim_print_lines_*.png)
+    **{s: f"Hishām's إبراهام with no yāʾ (wafi 210; Ibn ʿĀmir's print p. {p})" for s, p in (
+        ("4:125:12", 98), ("4:125:16", 98), ("4:163:13", 104), ("6:161:11", 150), ("9:114:4", 205),
+        ("9:114:20", 205), ("14:35:3", 260), ("16:120:2", 281), ("16:123:7", 281), ("19:41:4", 308),
+        ("19:46:6", 308), ("19:58:17", 309), ("29:31:4", 400), ("42:13:15", 484), ("51:24:5", 521),
+        ("53:37:1", 527), ("57:26:4", 541), ("60:4:7", 549))},
     # Abū ʿAmr's خطاياكم, one tooth (Abū ʿAmr's print p171 L9; KFGQPC's Dūrī and Sūsī write two; ruled 2026-12-05)
     "7:161:18": "Abū ʿAmr's خطاياكم with one tooth (wafi 276; Abū ʿAmr's print p. 171)",
     # sūrahs 56-114 (2026-12-06)

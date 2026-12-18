@@ -128,14 +128,16 @@
 '60:4:7':
   hafs: إِبۡرَٰهِيمَ
   case: k2203
-  status: written
+  status: edited
   groups:
-  - text: إِبۡرَٰهَىٰمَ
+  - text: إِبۡرَٰهَـٰمَ
     readers:
     - hisham
     from:
     - '060#3 wafi 210: بفتح الهاء وألف بعدها'
-    note: 'hāʾ fatḥah, then an alif for the yāʾ: dagger alif on the dotless yāʾ, rasm kept'
+    note: 'Hishām''s print (p. 549 line 10) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif. Written with a
+      tatweel under the dagger alif, as at his places in al-Baqarah; the text had kept a dotless yāʾ, a letter the print does not have. No reading
+      changed (pipeline/farsh_rasm.py RASM).'
   - text: إِبۡرَٰهِيمَ
     readers:
     - qalun

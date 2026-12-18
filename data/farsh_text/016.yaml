@@ -1550,7 +1550,7 @@
   hafs: هِيَ
   case: k958
   status: written
-  groups: &id012
+  groups: &id011
   - text: هِيَ
     readers:
     - qalun
@@ -1927,15 +1927,16 @@
 16:120:2:
   hafs: إِبۡرَٰهِيمَ
   case: k968
-  status: written
-  groups: &id011
-  - text: إِبۡرَٰهَٰمَ
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
     readers:
     - hisham
     from:
     - '016#49 wafi 210: بفتح الهاء وألف بعدها'
-    note: 'batch 5 (reviewed, corrected): wafi 210 names «إن إبراهيم كان أمة، أن اتبع ملة إبراهيم، والموضعان في النحل» in the list of Hishām''s
-      places (the «وكذا» after Barāʾah continues that list, as 14:35 in batch 4, k503''s text); the writer had read it as an exception'
+    note: 'Hishām''s print (p. 281 line 3) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif. Written with a
+      tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without it. No reading changed (pipeline/farsh_rasm.py
+      RASM).'
   - text: إِبۡرَٰهِيمَ
     readers:
     - qalun
@@ -1968,13 +1969,45 @@
 16:123:7:
   hafs: إِبۡرَٰهِيمَ
   case: k968
-  status: written
-  groups: *id011
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَـٰمَ
+    readers:
+    - hisham
+    from:
+    - '016#49 wafi 210: بفتح الهاء وألف بعدها'
+    note: 'Hishām''s print (p. 281 line 6) draws this name with no yāʾ: the joint after the hāʾ stretched under a dagger alif. Written with a
+      tatweel under the dagger alif, as at his places in al-Baqarah; the text had the dagger alif without it. No reading changed (pipeline/farsh_rasm.py
+      RASM).'
+  - text: إِبۡرَٰهِيمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    base: true
+    from:
+    - '016#49 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 16:125:10:
   hafs: هِيَ
   case: k958
   status: written
-  groups: *id012
+  groups: *id011
 16:125:14:
   hafs: هُوَ
   case: k922
