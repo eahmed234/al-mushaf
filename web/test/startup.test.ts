@@ -121,3 +121,16 @@ test("the version line names the commit and the day, and says so when there is n
   assert.match(versionLine({ schema: 5, build: { commit: "3b9d29f0aa", date: "2026-12-17", dirty: true } }), /3b9d29f0aa\+local edits/);
   assert.match(versionLine({ schema: 5 }), /no build id/);
 });
+
+test("a response with no body stream cannot hang the loader: it ends as a timeout", async () => {
+  // arrayBuffer() that never settles, and no `body` to watch for silence
+  const never = { ok: true, status: 200, headers: new Headers({ "content-type": "application/octet-stream" }), body: null, arrayBuffer: () => new Promise<ArrayBuffer>(() => {}) } as unknown as Response;
+  assert.equal(await kind(fetchBytes("/x", opts(async () => never, { what: "the font", tries: 1 }))), "timeout");
+  // one that does answer is read
+  const ok = { ok: true, status: 200, headers: new Headers({ "content-type": "application/octet-stream" }), body: null, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer } as unknown as Response;
+  assert.deepEqual([...(await fetchBytes("/x", opts(async () => ok, { what: "the font", tries: 1 })))], [1, 2, 3]);
+});
+
+test("app.ts shows the sync's line on a rejection too", () => {
+  assert.match(readFileSync(here("src/app.ts"), "utf8"), /\.then\(\(r\) => say\(syncLine\(r\)\), \(error\) => say\(syncLine\(\{ error \}\)\)\)/);
+});

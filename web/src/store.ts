@@ -154,6 +154,17 @@ export const defaultStorage = (): FileStorage => {
  *  while a page still reads them leaves them in place). */
 export interface State { schema: number; index: PackIndex; ruwat: string[]; drop: string[]; seed?: string }
 
+/** The one status line for a finished (or failed) update. The offline line must start with the words the mobile checks
+ *  look for (mobile/scripts/ios.mjs, android.mjs). A sync that throws is "Update failed", never "Checking…" for good. */
+export function syncLine(r: SyncOutcome | { error: unknown }): string {
+  if ("error" in r) return `Update failed: ${r.error instanceof Error ? r.error.message : String(r.error)}`;
+  return r.status === "ok" ? `${r.message}. Close and reopen the app to use them.`
+    : r.status === "current" ? "Readings are up to date."
+    : r.status === "offline" ? `Offline or too slow: using the readings built into the app. (${r.message})`
+    : r.status === "retired" ? "This version of the app is too old: update it. The built-in readings still work."
+    : `Update failed: ${r.message}`;
+}
+
 export type SyncOutcome =
   | { status: "ok"; message: string }                  // everything is in; the stored index is the new one
   | { status: "current"; message: string }             // nothing to do
@@ -278,13 +289,19 @@ export class PackStore {
   /** The live index. `no-cache`: the web view revalidates with the ETag itself (never set If-None-Match by hand:
    *  across origins that fails the preflight, docs/packs.md). */
   async fetchIndex(): Promise<{ status: "ok"; index: PackIndex } | { status: "offline" | "retired" | "failed"; message: string }> {
+    const gone = (x: unknown) => (x as { name?: string })?.name === "TimeoutError" || (x as { name?: string })?.name === "AbortError"
+      ? `the index from ${this.origin}: ${(x as Error).message}` : `no connection to ${this.origin} (${(x as Error).message})`;
     let r: Response;
-    try { r = await this.net(`${this.origin}/${packIndexPath(this.schema)}`, { cache: "no-cache", signal: AbortSignal.timeout(10_000) }); }
-    catch (e) { return { status: "offline", message: `no connection to ${this.origin} (${(e as Error).message})` }; }
+    // limits on silence, as for the files (src/load.ts): the index is ~290 KB, which a slow link that keeps delivering
+    // must be allowed to finish, while a stalled one ends as "offline", never as a bad index
+    try { r = await fetchBegin(this.net, `${this.origin}/${packIndexPath(this.schema)}`, { cache: "no-cache" }, this.o.fileHeadersMs); }
+    catch (e) { return { status: "offline", message: gone(e) }; }
     if (r.status === 404) return { status: "retired", message: `pack schema ${this.schema} is retired on ${this.origin}: this app needs updating; what is stored still works` };
     if (!r.ok) return { status: "offline", message: `${this.origin} answered HTTP ${r.status} for the index` };
+    let text: string;
+    try { text = new TextDecoder().decode(await readBody(r, this.o.fileStallMs)); }
+    catch (e) { return { status: "offline", message: gone(e) }; }
     try {
-      const text = await r.text();
       // a 200 that is a web page (a site with no 404.html, a captive portal) is not a bad index: say what it is
       if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html") || /^\s*</.test(text))
         return { status: "failed", message: `${this.origin} answered the index request with a web page, not the index` };

@@ -66,7 +66,14 @@ export async function fetchBegin(net: typeof fetch, url: string, init: RequestIn
 /** The body of a response, whole. Rejects with a `TimeoutError` if no bytes arrive for `stallMs`; every chunk that does
  *  arrive starts the wait again, so a slow body that keeps moving loads however long it takes. */
 export async function readBody(r: Response, stallMs: number): Promise<Uint8Array> {
-  if (!r.body) return new Uint8Array(await r.arrayBuffer());
+  if (!r.body) {
+    // no stream to watch, so no silence to measure: a total limit instead, six times the stall limit (two minutes at the
+    // default 20 s: the 2.4 MB font still arrives at 20 KB/s), so that this path cannot hang for good either
+    const totalMs = stallMs * 6;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(timeoutError(`no data for ${secs(totalMs)}`)), totalMs); });
+    try { return new Uint8Array(await Promise.race([r.arrayBuffer(), late])); } finally { clearTimeout(timer); }
+  }
   const reader = r.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;

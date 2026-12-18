@@ -3,7 +3,7 @@
  *  device holds what a sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";
-import { DEFAULT_ORIGIN, defaultStorage, PackStore } from "./store.ts";
+import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncLine } from "./store.ts";
 import { useStopOrigin } from "./stops.ts";
 import { fetchJson } from "./load.ts";
 import { guarded } from "./startup.ts";
@@ -48,13 +48,7 @@ await guarded(async () => {
 
   // the page keeps reading the files it started with (the replaced ones are removed at the next launch), so what a sync
   // changed applies then
-  store.update((p) => say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`), { keepOld: true }).then((r) => {
-    say(r.status === "ok" ? `${r.message}. Close and reopen the app to use them.`
-      : r.status === "current" ? "Readings are up to date."
-      : r.status === "offline" ? `Offline or too slow: using the readings built into the app. (${r.message})`
-      : r.status === "retired" ? "This version of the app is too old: update it. The built-in readings still work."
-      : `Update failed: ${r.message}`);
-  });
+  store.update((p) => say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`), { keepOld: true }).then((r) => say(syncLine(r)), (error) => say(syncLine({ error })));
 
   await import("./demo.ts");
 });

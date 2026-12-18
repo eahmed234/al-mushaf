@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { PACK_SCHEMA, type PackIndex } from "../src/pack.ts";
-import { MemoryStorage, PackStore, sha256Hex, StorageError, type FileStorage, type Progress, type Seed } from "../src/store.ts";
+import { MemoryStorage, PackStore, sha256Hex, StorageError, syncLine, type FileStorage, type Progress, type Seed } from "../src/store.ts";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const ORIGIN = "https://site.test";
@@ -511,4 +511,65 @@ test("the app build: pack/v5/index.json lists only files the build holds, with t
     n++;
   }
   assert.equal(n, Object.keys(idx.bundles).length + Object.keys(idx.options).length);
+});
+
+// --- the index is read with limits on silence, like the files (audit 2026-12-18) ------------------------------------
+
+/** The live index as a body that trickles: `n` chunks `gapMs` apart; silent after `stopAfter` chunks if given. */
+const slowIndex = (real: typeof fetch, n: number, gapMs: number, stopAfter?: number): typeof fetch => async (u, i) => {
+  const r = await real(u, i);
+  if (!String(u).endsWith("index.json")) return r;
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  const size = Math.ceil(bytes.length / n);
+  let k = 0;
+  return new Response(new ReadableStream<Uint8Array>({
+    async pull(c) {
+      if (stopAfter !== undefined && k >= stopAfter) return new Promise<void>(() => {});
+      if (k * size >= bytes.length) return c.close();
+      await new Promise((ok) => setTimeout(ok, gapMs));
+      c.enqueue(bytes.slice(k * size, ++k * size));
+    },
+  }), { headers: { "content-type": "application/json" } });
+};
+
+test("an index that arrives slowly but keeps moving is read; one that goes silent is offline, not a bad index", async () => {
+  const site = new Site(CONTENT);
+  site.idx = await site.index();
+  const real = site.fetch;
+  // 40 chunks 30 ms apart: 1.2 s in all, six times the 200 ms stall limit, and no gap longer than it
+  site.fetch = slowIndex(real, 40, 30);
+  assert.equal((await store(site).fetchIndex()).status, "ok", "slow is not stalled");
+  // silent after 10 chunks: half an index is not unreadable, it is unfinished
+  site.fetch = slowIndex(real, 40, 30, 10);
+  const t0 = Date.now();
+  const live = await store(site).fetchIndex();
+  assert.equal(live.status, "offline");
+  if (live.status === "offline") assert.match(live.message, /no data for 0\.2 s/);
+  assert.ok(Date.now() - t0 < 2000);
+  // and the sync says the same, so the app shows "Offline or too slow"
+  assert.equal((await store(site).download("a")).status, "offline");
+  // an index that does arrive whole but is not one is still a failure
+  site.fetch = async (u, i) => String(u).endsWith("index.json") ? new Response("{not json", { headers: { "content-type": "application/json" } }) : real(u, i);
+  assert.equal((await store(site).fetchIndex()).status, "failed");
+});
+
+test("an index request that never begins is offline within the headers limit", async () => {
+  const site = new Site(CONTENT);
+  site.fetch = stall(site.fetch, "index.json");
+  const live = await store(site).fetchIndex();
+  assert.equal(live.status, "offline");
+  if (live.status === "offline") assert.match(live.message, /no response in 0\.2 s/);
+});
+
+test("the status line: a finished update, and an update that throws instead of resolving", async () => {
+  assert.ok(syncLine({ status: "offline", message: "x" }).startsWith("Offline or too slow: using the readings built into the app."), "the words the mobile checks look for");
+  const site = new Site(CONTENT);
+  site.idx = await site.index();
+  const st = new MemoryStorage();
+  st.list = async () => { throw new Error("disk gone"); };
+  const s = store(site, st);
+  // the way app.ts chains it: a rejection must still end in a line, not leave "Checking…"
+  let line = "Checking for updated readings…";
+  await s.download("a").then((r) => { line = syncLine(r); }, (error) => { line = syncLine({ error }); });
+  assert.match(line, /^Update failed: .*disk gone/);
 });
