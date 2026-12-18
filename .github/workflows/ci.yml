@@ -1,8 +1,14 @@
 name: CI
 
+# What readers get is what this workflow built and proved, and nothing else: the `site` job builds the packs, the views and
+# the stop data from the commit, proves them, runs web's tests and builds the site; the `deploy` job, on a push to main
+# once every job here passed, publishes that artifact to Cloudflare Pages. Nobody deploys from a laptop (docs/deploy.md).
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   python:
@@ -67,3 +73,213 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       # npm test needs the page views and packs (build/, ~10 min of Python): run it locally, docs/checks.md §1
+
+  # The site, built from this commit and nothing kept from an earlier build: the packs and the options catalogues, the vectors,
+  # the proof, the page views, the stop data, then web's checks and `vite build`. The artifact is what `deploy` publishes.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[render]"
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python -I tools/fetch_sources.py
+      - run: python tools/build_spine.py
+      # Node 26, as the site was built and tested until now: `npm test` ends in `node --test test/`, which Node 24 does not take
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+
+      # the packs (tools/ship.py `packs`): all twenty ruwāt, pages 1-604; an error in any page fails the job
+      - name: Build the packs
+        run: |
+          python -m render.pack build
+          python - <<'PY'
+          import json
+          built = json.load(open("build/pack/build.json"))
+          print(built["pages_built"], "pages built,", len(built["errors"]), "errors")
+          assert built["pages_built"] and not built["errors"], built["errors"][:5]
+          PY
+      - name: Vectors and validity vectors
+        run: |
+          python -m render.pack vectors
+          python -m render.pack validity
+      # the proof (tools/ship.py `prove`): random choices against the engine and the relation, from the packs just built
+      - name: Prove the packs
+        run: |
+          python -m render.pack prove
+          python - <<'PY'
+          import json
+          total = json.load(open("build/pack/proof.json"))["total"]
+          print(total)
+          assert not total["failures"] and not total["constraint_mismatches"] and not total["unbuilt"], total
+          PY
+
+      # the page views web's tests read: all twenty ruwāt on all 604 pages (12,080 views, and their shaping dumps). The tests
+      # name pages of single ruwāt by hand (qalun 106, khalaf_an_hamzah 137, ibn_wardan 189 …), so a smaller set fails them.
+      - name: Page views
+        run: python -m render.page --pages 1-604 --all --shape-dump
+
+      # the stop data (tools/ship.py `stops`), with the checks it runs on it
+      - name: Stop data
+        run: |
+          python -m render.stops build --jobs "$(nproc)"
+          python - <<'PY'
+          import json
+          built = json.load(open("build/stop/build.json"))
+          print(built["pages_built"], "pages built,", len(built["errors"]), "errors")
+          assert built["pages_built"] and not built["errors"], built["errors"][:5]
+          PY
+          python -m render.stops labels
+          python -m render.stops forms
+          python -m render.stops check --sample 1 | tee build/stops_check.txt
+          grep -q ' 0 problems$' build/stops_check.txt
+          python -m render.stops nextword --sample 1
+
+      # KFGQPC's print against the engine's default reading, the eight riwāyāt it prints (checks.api)
+      - name: KFGQPC (checks.api)
+        run: python -m checks.api
+
+      - name: Web checks
+        working-directory: web
+        run: |
+          npm run assets
+          npm run typecheck
+          npm test
+      - name: Build the site
+        working-directory: web
+        run: npm run build
+      # which commit the site was built from, for a report of a wrong word and for `deploy` to check
+      - name: Stamp the build
+        run: |
+          printf '{"commit":"%s","built":"%s","run":"%s/%s/actions/runs/%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > web/dist/build.json
+          cat web/dist/build.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 14
+      # the proofs, for whoever asks what a deployed build was checked with
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proofs
+          path: |
+            build/pack/build.json
+            build/pack/proof.json
+            build/stop/build.json
+          retention-days: 90
+
+  # Publishes the site `site` built, to Cloudflare Pages, on a push to main when every job above passed. Without the two
+  # secrets (docs/deploy.md) it does nothing and passes. One deploy at a time; a run for a commit that is no longer main's tip
+  # publishes nothing, so a slow run never replaces a newer site.
+  deploy:
+    needs: [python, record, web, site]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: write   # the pack tag
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: al-mushaf
+      SITE_URL: https://al-mushaf.pages.dev
+    steps:
+      - name: Are the secrets set?
+        id: gate
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not deployed::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set (docs/deploy.md); every check passed, nothing was published."
+          fi
+      - name: Is this commit still main's tip?
+        id: tip
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          tip=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not deployed::main is at $tip; the run for that commit publishes the site."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          name: site
+          path: site
+      - uses: actions/setup-node@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          node-version: "24"
+      - name: Does the artifact belong to this commit, and did the packs change?
+        id: packs
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          set -eu
+          [ "$(jq -r .commit site/build.json)" = "$GITHUB_SHA" ] || { echo "::error::site/build.json is not of $GITHUB_SHA"; exit 1; }
+          schema=$(basename "$(ls -d site/pack/v*)")
+          [ -s "site/pack/$schema/index.json" ] || { echo "::error::no pack index in the artifact"; exit 1; }
+          echo "schema=$schema" >> "$GITHUB_OUTPUT"
+          # the live index (a missing file answers 200 and the HTML page, so it must parse as an index). The packs are the
+          # same when the files the index names are: its `build` (commit, date) is new at every build
+          if curl -fsS --retry 3 "$SITE_URL/pack/$schema/index.json" -o live.json && jq -e '.bundles' live.json > /dev/null \
+             && [ "$(jq -S 'del(.build)' live.json)" = "$(jq -S 'del(.build)' "site/pack/$schema/index.json")" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to Cloudflare Pages
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          # (an ASCII commit message: the header cannot carry Arabic)
+          msg=$(git log -1 --pretty=%s | LC_ALL=C tr -cd '[:print:]')
+          npx --yes wrangler@4.176.0 pages deploy site --project-name "$PROJECT" --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "${msg:-deploy}" --commit-dirty=true
+      - name: Is the live index the built one?
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          schema='${{ steps.packs.outputs.schema }}'
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$SITE_URL/pack/$schema/index.json" -o live.json && cmp -s live.json "site/pack/$schema/index.json"; then
+              echo "live index = built index"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$SITE_URL/pack/$schema/index.json is not the index that was deployed"; exit 1
+      # a build whose packs changed is tagged pack-vN-DATE, then pack-vN-DATE.2, .3, ... for the same day (docs/decisions.md)
+      - name: Tag the pack build
+        if: steps.tip.outputs.go == 'true' && steps.packs.outputs.changed == 'true'
+        run: |
+          set -eu
+          git fetch --tags --quiet origin
+          base="pack-${{ steps.packs.outputs.schema }}-$(date -u +%F)"
+          tag=$base; n=1
+          while git rev-parse -q --verify "refs/tags/$tag" > /dev/null; do n=$((n + 1)); tag="$base.$n"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Packs deployed from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "tag $tag"

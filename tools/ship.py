@@ -277,7 +277,7 @@ def main(argv=None) -> int:
         print(f"\n{secs}. Readings moved: the words are above and in build/check/report.md. Where the maintainer accepts them: "
               "python3 tools/ship.py --accept")
         return 2
-    print(f"\nAll done in {secs}. Commit and push; when CI passes: cd web && npm run deploy")
+    print(f"\nAll done in {secs}. Commit and push; CI builds and proves the site, and publishes it from main (docs/deploy.md)")
     return 0
 
 
