@@ -62,6 +62,10 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
   bare alif where Warsh's print adds a small yāʾ; at 2:31 it also lacks the maddah of its ishbāʿ (wafi 94).
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the
   37:2, 51:1, 100:3 entries; the merges inside the opening letters.
+- **Found by the audit of 2026-12-17** ([docs/audit-2026-12-17.md](docs/audit-2026-12-17.md); what to do is its "Order
+  of work"): the default page agrees with KFGQPC on 99.19% of words, against 99.90% with the wujūh (3,201 of the gap are
+  al-Dūrī's munfaṣil). The font draws Hishām's Ibrāhīm, a tatweel under the dagger alif, as a short join where his
+  print stretches it (audit §1.2).
 - **Found by the test audit (2026-12-14; the first is an expected failure, named on every test run):** nine case
   statements leave a rāwī to `default:` or to a row with no cite (`tests/test_data.py`, 21 problems); the al-Futūḥ row
   test (`checks.futuh.readings`, decisions.md "al-Futūḥ al-Bāhira is a test") and al-Sūsī's idghām kabīr against

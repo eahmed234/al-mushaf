@@ -26,6 +26,7 @@ Kept as written at the time. Numbers and plans in them are superseded by the doc
 | Doc | About |
 | --- | --- |
 | [history-2026-12.md](history-2026-12.md) | the log of December 2026: the old STATUS.md of 2026-12-04, whole, then a dated entry per milestone |
+| [audit-2026-12-17.md](audit-2026-12-17.md) | the whole-project audit of 2026-12-17: the nets per rāwī, a print-colour check, shipping, readers and the law, large changes with a verdict each |
 | [history.md](history.md) | the logs of 2026-11-24 to 2026-11-28: the spike, milestones 0-4, sūrahs 1-6 |
 | [history-usul-model.md](history-usul-model.md) | the build log of the engine rewrite (the uṣūl model), 2026-12-07 to 2026-12-10: spikes, strata, the facade, the switch |
 | [01-landscape-and-postmortem.md](01-landscape-and-postmortem.md) | other projects in the field; why the earlier attempt (mushaflab) stalled |
