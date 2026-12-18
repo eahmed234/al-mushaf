@@ -16,7 +16,7 @@ export async function webSource(): Promise<PackSource> {
   const index = await fetchJson<PackIndex>("/" + packIndexPath(), { what: "the pack index" });
   return {
     index,
-    json: (file) => fetchJson(`/pack/v${PACK_SCHEMA}/${file}`, { what: `the reading file ${file}`, timeoutMs: 60_000 }),
+    json: (file) => fetchJson(`/pack/v${PACK_SCHEMA}/${file}`, { what: `the reading file ${file}`, headersMs: 30_000, stallMs: 30_000 }),
   };
 }
 

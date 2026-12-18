@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 650, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-17 | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,119 ran, 4 expected failures (94 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 219 pass (2026-12-17; 4 min from nothing on a quiet machine, 16 s when little changed; not run by CI) | 2026-12-17 | `python3 tools/test.py` |
+| Tests | 1,119 ran, 4 expected failures (94 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 222 pass (2026-12-17; 4 min from nothing on a quiet machine, 16 s when little changed; not run by CI) | 2026-12-17 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 

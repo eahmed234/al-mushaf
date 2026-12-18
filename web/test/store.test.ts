@@ -69,7 +69,7 @@ class Site {
 
 const CONTENT = { "a/p001-008": '{"a":1}', "a/p009-016": '{"a":2}', "a/p017-024": '{"a":3}', "a/options": '{"o":"a"}', "b/p001-008": '{"b":1}', "b/options": '{"o":"b"}' };
 const store = (site: Site, storage = new MemoryStorage(), concurrency = 1) =>
-  new PackStore(storage, { origin: ORIGIN, fetch: site.fetch, concurrency, fileTries: 2, rounds: 2, retryMs: 0, fileTimeoutMs: 200 });
+  new PackStore(storage, { origin: ORIGIN, fetch: site.fetch, concurrency, fileTries: 2, rounds: 2, retryMs: 0, fileHeadersMs: 200, fileStallMs: 200 });
 
 test("a file whose bytes do not match the index is never stored, and the rāwī is not available", async () => {
   const site = new Site(CONTENT);
@@ -376,12 +376,48 @@ test("a download that stalls ends in a message, after its tries, not in 'Downloa
   const t0 = Date.now();
   const r = await s.download("a");
   assert.equal(r.status, "offline", "a value for the page, not a hang");
-  assert.match(r.message, /no data for 0 s|no data for/);
+  assert.match(r.message, /no response in 0\.2 s/, "the response never began: the headers' limit");
   assert.match(r.message, /after 2 tries/);
   assert.ok(r.message.includes(f));
   assert.ok(Date.now() - t0 < 5000);
   assert.equal(s.available("a"), false);
   assert.equal(await st.get("state.json"), null, "nothing switched");
+});
+
+/** The file's body as a slow trickle: `n` chunks, one every `gapMs`; silent after `stopAfter` chunks if given. */
+const slowFile = (real: typeof fetch, only: string, n: number, gapMs: number, stopAfter?: number): typeof fetch => async (u, i) => {
+  const r = await real(u, i);
+  if (!String(u).endsWith(only)) return r;
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  const size = Math.ceil(bytes.length / n);
+  let k = 0;
+  return new Response(new ReadableStream<Uint8Array>({
+    async pull(c) {
+      if (stopAfter !== undefined && k >= stopAfter) return new Promise<void>(() => {});
+      if (k * size >= bytes.length) return c.close();
+      await new Promise((ok) => setTimeout(ok, gapMs));
+      c.enqueue(bytes.slice(k * size, ++k * size));
+    },
+  }));
+};
+
+test("a slow download that keeps moving is stored; one that goes silent half way ends in a message that is true", async () => {
+  const content = { ...CONTENT, "a/p009-016": JSON.stringify({ pad: "x".repeat(400) }) };
+  const site = new Site(content);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p009-016"].file;
+  // 40 chunks 30 ms apart: 1.2 s in all, six times the 200 ms stall limit, no silence longer than it
+  const real = site.fetch;
+  site.fetch = slowFile(real, f, 40, 30);
+  const s = store(site);
+  assert.equal((await s.download("a")).status, "ok", "slow is not stalled");
+  assert.ok(s.available("a"));
+  // silent after 10 chunks: the bytes that came are not enough, and the wait ran out
+  site.fetch = slowFile(real, f, 40, 30, 10);
+  const r = await store(site).download("a");
+  assert.equal(r.status, "offline");
+  assert.match(r.message, /no data for 0\.2 s/, "it says what it measured: silence");
+  assert.ok(r.message.includes(f));
 });
 
 test("a download that stalls once and then answers is retried and stored", async () => {

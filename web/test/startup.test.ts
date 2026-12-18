@@ -12,7 +12,7 @@ import { versionLine } from "../src/version.ts";
 const here = (f: string) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const reply = (body: string, status = 200, type = "application/json"): typeof fetch =>
   async () => new Response(body, { status, headers: { "content-type": type } });
-const opts = (f: typeof fetch, more = {}) => ({ what: "the pack index", fetch: f, retryMs: 0, timeoutMs: 100, ...more });
+const opts = (f: typeof fetch, more = {}) => ({ what: "the pack index", fetch: f, retryMs: 0, headersMs: 100, stallMs: 100, ...more });
 const kind = async (p: Promise<unknown>) => { try { await p; return "ok"; } catch (e) { return e instanceof LoadError ? e.kind : `other: ${e}`; } };
 
 test("fetchJson tells a missing file, a web page, an error status, a stall, a lost connection and a bad file apart", async () => {
@@ -33,6 +33,36 @@ test("a body that stalls after the headers is a timeout too", async () => {
     return new Response(body, { headers: { "content-type": "application/octet-stream" } });
   };
   assert.equal(await kind(fetchBytes("/x", opts(slow, { what: "the font" }))), "timeout");
+});
+
+/** A body of `n` chunks, one every `gapMs`; with `stopAfter` it goes silent after that many chunks and never closes. */
+const trickle = (n: number, gapMs: number, stopAfter?: number) => {
+  let i = 0;
+  return new ReadableStream<Uint8Array>({
+    async pull(c) {
+      if (stopAfter !== undefined && i >= stopAfter) return new Promise<void>(() => {});
+      if (i >= n) return c.close();
+      await new Promise((ok) => setTimeout(ok, gapMs));
+      c.enqueue(new TextEncoder().encode(i++ === 0 ? "[0" : ",0"));
+      if (i === n) c.enqueue(new TextEncoder().encode("]"));
+    },
+  });
+};
+const serve = (body: () => ReadableStream<Uint8Array>): typeof fetch => async () => new Response(body(), { headers: { "content-type": "application/json" } });
+
+test("a slow body that keeps moving loads, however long it takes in all (the limit is on silence)", async () => {
+  // 40 chunks, one every 30 ms: 1.2 s in all, eight times the 150 ms stall limit, and no gap longer than the limit
+  const got = await fetchJson<number[]>("/x", opts(serve(() => trickle(40, 30)), { stallMs: 150, tries: 1 }));
+  assert.equal(got.length, 40);
+  const bytes = await fetchBytes("/x", opts(serve(() => trickle(40, 30)), { stallMs: 150, tries: 1, what: "the font" }));
+  assert.ok(bytes.length > 40);
+});
+
+test("a body that stops half way is a timeout, after the bytes that did come", async () => {
+  const t0 = Date.now();
+  assert.equal(await kind(fetchJson("/x", opts(serve(() => trickle(40, 30, 10)), { stallMs: 200, tries: 1 }))), "timeout");
+  assert.ok(Date.now() - t0 < 1000, "it gave up on the silence, it did not wait the 1.2 s the whole body would take");
+  await assert.rejects(fetchJson("/x", opts(serve(() => trickle(40, 30, 10)), { stallMs: 200, tries: 1 })), /the download stalled: no data for 0\.2 s/);
 });
 
 test("a stall or a lost connection is tried again; a missing file or a web page is not", async () => {

@@ -68,7 +68,7 @@ const t0 = performance.now();
 // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
 const [shaper, site, source] = await Promise.all([
   // the font's URL carries the hash of its bytes (vite.config.ts), so the browser may keep it for good (_headers)
-  fetchBytes(`/${MADINA.file}${typeof __FONT_V__ === "string" ? `?v=${__FONT_V__}` : ""}`, { what: "the font", timeoutMs: 60_000 })
+  fetchBytes(`/${MADINA.file}${typeof __FONT_V__ === "string" ? `?v=${__FONT_V__}` : ""}`, { what: "the font", headersMs: 30_000, stallMs: 30_000 })
     .then((b) => during("the text shaper would not start", () => Shaper.load(b, MADINA))),
   fetchJson<Site>("/site.json", { what: "the site's list of sūrahs and ruwāt (site.json)" }),
   packSource(),   // the site's own packs (the web demo) or the app's store (app.ts); src/source.ts

@@ -39,8 +39,11 @@ export interface LoadOptions {
   /** What is being loaded, in words for a person ("the font", "the pack index"). */
   what: string;
   fetch?: typeof fetch;
-  /** The most one try may take, headers and body together. */
-  timeoutMs?: number;
+  /** The most a try waits for the response to begin (the headers). */
+  headersMs?: number;
+  /** The most a try waits for the next bytes of the body. A limit on silence, not on the whole download: a slow link that
+   *  keeps delivering is never cut off, one that stops is. */
+  stallMs?: number;
   /** Tries before giving up, for a timeout, a lost connection or a 5xx; a 404 or a web page is not retried. */
   tries?: number;
   /** Pause before try n+1 is `retryMs * n`. */
@@ -48,31 +51,66 @@ export interface LoadOptions {
   init?: RequestInit;
 }
 
+const secs = (ms: number) => `${(ms / 1000).toFixed(ms < 1000 ? 1 : 0)} s`;
+/** What a limit that ran out rejects with: its name is what `isTimeout` (and store.ts) look for. */
+export const timeoutError = (msg: string) => new DOMException(msg, "TimeoutError");
+
+/** `fetch` with a limit on how long the response takes to begin. Once the headers are in, the limit is gone: the body has
+ *  its own (`readBody`). */
+export async function fetchBegin(net: typeof fetch, url: string, init: RequestInit | undefined, headersMs: number): Promise<Response> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(timeoutError(`no response in ${secs(headersMs)}`)), headersMs);
+  try { return await net(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(timer); }
+}
+
+/** The body of a response, whole. Rejects with a `TimeoutError` if no bytes arrive for `stallMs`; every chunk that does
+ *  arrive starts the wait again, so a slow body that keeps moving loads however long it takes. */
+export async function readBody(r: Response, stallMs: number): Promise<Uint8Array> {
+  if (!r.body) return new Uint8Array(await r.arrayBuffer());
+  const reader = r.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stalled = new Promise<never>((_, no) => { timer = setTimeout(() => no(timeoutError(`no data for ${secs(stallMs)}`)), stallMs); });
+    try {
+      const { done, value } = await Promise.race([reader.read(), stalled]);
+      if (done) break;
+      chunks.push(value); total += value.length;
+    } catch (e) { reader.cancel().catch(() => {}); throw e; }
+    finally { clearTimeout(timer); }
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const isTimeout = (e: unknown) => (e as { name?: string })?.name === "TimeoutError" || (e as { name?: string })?.name === "AbortError";
 
-async function once(url: string, o: LoadOptions, read: (r: Response) => Promise<unknown>): Promise<unknown> {
+async function once(url: string, o: LoadOptions, read: (bytes: Uint8Array) => unknown): Promise<unknown> {
   const net = o.fetch ?? ((...a) => globalThis.fetch(...a));
-  const signal = AbortSignal.timeout(o.timeoutMs ?? 20_000);
+  const headersMs = o.headersMs ?? 20_000, stallMs = o.stallMs ?? 20_000;
   let r: Response;
-  try { r = await net(url, { ...o.init, signal }); }
+  try { r = await fetchBegin(net, url, o.init, headersMs); }
   catch (e) {
-    if (isTimeout(e)) throw new LoadError("timeout", o.what, `no answer in ${((o.timeoutMs ?? 20_000) / 1000).toFixed(0)} s`);
+    if (isTimeout(e)) throw new LoadError("timeout", o.what, `no answer in ${secs(headersMs)}`);
     throw new LoadError("network", o.what, (e as Error).message);
   }
   if (r.status === 404) throw new LoadError("missing", o.what);
   if (!r.ok) throw new LoadError("http", o.what, "", r.status);
   if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) throw new LoadError("html", o.what);
-  try { return await read(r); }
+  try { return read(await readBody(r, stallMs)); }
   catch (e) {
     if (e instanceof LoadError) throw e;
-    if (isTimeout(e)) throw new LoadError("timeout", o.what, "the download stalled");
+    if (isTimeout(e)) throw new LoadError("timeout", o.what, `the download stalled: no data for ${secs(stallMs)}`);
     if (e instanceof SyntaxError) throw new LoadError("bad", o.what, e.message);
     throw new LoadError("network", o.what, (e as Error).message);
   }
 }
 
-async function load(url: string, o: LoadOptions, read: (r: Response) => Promise<unknown>): Promise<unknown> {
+async function load(url: string, o: LoadOptions, read: (bytes: Uint8Array) => unknown): Promise<unknown> {
   const tries = Math.max(1, o.tries ?? 2);
   for (let t = 1; ; t++) {
     try { return await once(url, o, read); }
@@ -84,8 +122,8 @@ async function load(url: string, o: LoadOptions, read: (r: Response) => Promise<
   }
 }
 
-export const fetchJson = <T>(url: string, o: LoadOptions) => load(url, o, (r) => r.json()) as Promise<T>;
-export const fetchBytes = (url: string, o: LoadOptions) => load(url, o, async (r) => new Uint8Array(await r.arrayBuffer())) as Promise<Uint8Array>;
+export const fetchJson = <T>(url: string, o: LoadOptions) => load(url, o, (b) => JSON.parse(new TextDecoder().decode(b))) as Promise<T>;
+export const fetchBytes = (url: string, o: LoadOptions) => load(url, o, (b) => b) as Promise<Uint8Array>;
 
 /** A step of start-up that is not a fetch (the shaper, the storage): whatever it throws becomes a `StartupError` that
  *  names the step, so the error box never says only "undefined". */
