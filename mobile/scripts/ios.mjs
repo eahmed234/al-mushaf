@@ -30,7 +30,8 @@ const LOCAL = `http://localhost:${PORT}`;
 const LIVE = "https://al-mushaf.pages.dev";
 const ID = JSON.parse(readFileSync(join(mobile, "capacitor.config.json"), "utf8")).appId;
 const HOSTDIR = process.env.PACKHOST_DIR ?? join(tmpdir(), "al-mushaf-mobile", "packhost-ios");
-const OFFLINE = "Offline: using the readings built into the app.";
+// the status line starts so, then names the cause in brackets (web/src/app.ts)
+const OFFLINE = "Offline or too slow: using the readings built into the app.";
 // check b's pages (the rāwī keys are the index's)
 const PAGES = [["hafs", 3], ["warsh", 3], ["hafs", 300], ["warsh", 50], ["warsh", 600], ["khallad", 120], ["ibn_wardan", 400]];
 const T0 = Date.now();
@@ -159,7 +160,7 @@ async function checkAB() {
   const { r, launchedAt, shots } = await phase("ab", {}, { fresh: true });
   noteResult("ab", r);
   if (!r.ok) throw new Error(r.error);
-  check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && r.a.status === OFFLINE && /^ERR/.test(r.siteFetch),
+  check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && String(r.a.status).startsWith(OFFLINE) && /^ERR/.test(r.siteFetch),
     { how: `offline simulated by an unreachable site origin (the test build's VITE_SITE_ORIGIN=${LOCAL}, nothing listening), not airplane mode`, header: r.a.header, selectedRawi: r.a.rawi, glyphPaths: r.a.glyphPaths, status: r.a.status, siteOriginFromWebView: r.siteFetch, screenshot: shots.find((s) => s.includes("a_qalun")) });
   const b = r.bars;
   check("a_bars_safe_area", b.insets.top > 20 && b.insets.bottom > 0 && ["rawi-open", "view-open", "goto-open", "pack-status"].every((x) => b.controlsSeen.includes(x)) && b.problems.length === 0 && b.brokenInputProblems.length >= 2,
@@ -229,7 +230,7 @@ async function checkD() {
     const oldB = host.changed[0].old.file;
     const readsOld = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(oldB)), readsNew = r2.resourceNamesAfterChangedPage.some((n) => n.endsWith(nb.file));
     const after = storedOnDisk(p2.data).files;
-    check("d2_reopen_offline", r2.status === OFFLINE && r2.changed.ok && r2.changed.glyphPaths > 20 && !readsOld && !readsNew && r2.seed.ok && r2.seed.glyphPaths > 20 && JSON.stringify(after) === JSON.stringify(want),
+    check("d2_reopen_offline", String(r2.status).startsWith(OFFLINE) && r2.changed.ok && r2.changed.glyphPaths > 20 && !readsOld && !readsNew && r2.seed.ok && r2.seed.glyphPaths > 20 && JSON.stringify(after) === JSON.stringify(want),
       { statusAfterReopen: r2.status, page50: r2.changed, page600: r2.seed, seedCopyOfThePage50BundleNotRead: !readsOld, changedBundleNameNotRequestedFromAppAssets: !readsNew, resourceTimingEntriesForPackFiles: r2.resourceNamesAtEnd.length, storageStillHolds: after, screenshots: p2.shots,
         proof: "offline, the host not reachable: the page-50 bundle exists only in device storage under its new name (the seed has the old name), so it drew by CapacitorStorage.get; page 600's bundle is unchanged, so it drew from the seed" });
 

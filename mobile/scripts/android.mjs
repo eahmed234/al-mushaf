@@ -175,7 +175,7 @@ async function checkAB() {
   const res = await resources();
   const img = await shot("a_qalun_p3_offline.png");
   const qalunFetches = res.filter((n) => n.includes("/madinah15/qalun/"));
-  check("a", l.pid && t.ok && t.paths > 20 && st === "Offline: using the readings built into the app." && String(offlineLive).startsWith("ERR"),
+  check("a", l.pid && t.ok && t.paths > 20 && String(st).startsWith("Offline or too slow: using the readings built into the app.") && String(offlineLive).startsWith("ERR"),
     { pageUrl: await cdp.ev("location.origin + location.pathname"), header: t.header, glyphPaths: t.paths, status: st, liveSiteFromWebView: offlineLive, bundleReadFromSeed: qalunFetches, airplaneMode: sh("settings get global airplane_mode_on"), screenshot: img });
   drainErrors("a");
   // b: more pages and ruwāt; timings (emulator numbers)
@@ -265,7 +265,7 @@ async function checkD() {
     const seedRead600 = after600.filter((n) => n.includes("p577-584") || /p5[7-9]\d-\d+/.test(n)).length > 0;
     const storedAfter = stored();
     const pluginReads = adb(["logcat", "-d", "-v", "time", `--uid=${uid()}`], { check: false }).split("\n").filter((x) => /methodName: readFile/.test(x) && x.includes(newB.replace(/\//g, "\\/"))).length;
-    check("d2_reopen_offline", st2 === "Offline: using the readings built into the app." && t50.ok && t50.paths > 20 && !readsOld50 && !readsNew50 && pluginReads >= 1 && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(expect),
+    check("d2_reopen_offline", String(st2).startsWith("Offline or too slow: using the readings built into the app.") && t50.ok && t50.paths > 20 && !readsOld50 && !readsNew50 && pluginReads >= 1 && t600.ok && t600.paths > 20 && seedRead600 && JSON.stringify(storedAfter) === JSON.stringify(expect),
       { statusAfterReopen: st2, page50: { header: t50.header, glyphPaths: t50.paths, changedBundleNameNotRequestedFromAppAssets: !readsNew50, seedCopyOfThatBundleNotRead: !readsOld50 }, page600: { header: t600.header, glyphPaths: t600.paths, seedBundleRead: after600.filter((n) => !after50.includes(n)) }, seedBundleReadsBeforePage50: before.length, filesystemReadFileCallsForTheChangedBundle: pluginReads, storageStillHolds: storedAfter, screenshots: [img50, img600], proof: "offline, the host not reachable, the page-50 bundle (only in device storage under its new name) drew with no read of the seed's copy of it, so it was read through CapacitorStorage.get" });
     drainErrors("d2");
 
