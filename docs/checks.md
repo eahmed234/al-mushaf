@@ -428,7 +428,13 @@ How a page is read, in the order the code does it:
 3. Red, blue and green pixels are counted per word box (a coloured pixel belongs to the line its connected component is
    centred on, so a mark above a word does not go to the line above). A word is **coloured** when red + blue reach
    `MINPX` (60 px: the green hamzah and other green marks leave 40-50 red pixels of edge, real words 80 or more). Green
-   alone is another class of the key (a wajh of the same letters) and is not a difference.
+   alone is another class of the key (a wajh of the same letters) and is not a difference. Two more counts are taken
+   from the same pixels, for the labels below: the blue pixels that are the mark inside a **red ring** (a blue mark of at
+   most 60 px with red pixels all round it, in each of the eight 45-degree sectors, 4-11 px from its centre: the print's
+   stop signs of the key, pp. 610-611), and the coloured pixels that are **stray** (belong to a mark whose centre lies
+   beside the word's box or in the top or bottom 8-10% of the band, `EDGE`: the foot of the line above or the head of the
+   line below poking in). `EDGE` was read off the words where print and engine agree: of their coloured pixels about
+   1.1% have a centre outside it (0.2% in the top 5% of the band, 0.3% in 5-10%, 0.6% in 10-15%, 0.7% in the bottom 10%).
 4. The verdicts: *match* (coloured and marked), *print-only* (coloured, the engine does not mark it), *engine-only*
    (marked, not coloured), *both plain* (neither, and the word has a box), *not placed* (the alignment gave the word no box
    and the engine does not mark it: the print was not read there, so it is **not agreement**; the count is printed and
@@ -450,9 +456,11 @@ in the order below (the specific ones first, `ayah_end` last); a `wajh:` label, 
 | `surah_edge` | the first word of a sūrah or the last of one: the way between two sūrahs (open in STATUS) | left out |
 | `imala` | Warsh and Qālūn only: a yāʾ-class word coloured red with blue where the engine's default is fatḥ and no switch of the relations reaches the print's taqlīl | left out |
 | `ra_lam`, `red_only` | print-only, pure red (no blue letter): the key's class of a word that agrees with Ḥafṣ but has another wajh (rāʾ tarqīq, lām taghlīẓ; no rule yet, `UNRECORDED`) | left out |
-| `partial_mark` | print-only; a small coloured mark (under 30 blue px, under 40% of the word's ink) on a word that stays black: the stop and hamzah signs of the key's class 4. Al-Ḥamzah's and Hishām's prints carry many; a real difference of one small sign hides here too | left out, **listed in `hidden.tsv`** |
-| `small_blue` | print-only; under 40 blue px (one small sign: the tāʾ marbūṭah mark of Abū al-Ḥārith's print measures 26-39, Ruways's 34-37) on a word where none of the āyah's rules reads as differing from Ḥafṣ. Not a reading judged: the maintainer names what the sign is; a real one-sign difference would sit here too | left out, **listed in `hidden.tsv`** |
-| `ayah_end_stop` | the word before an āyah marker, and the engine's own stop reading of it differs from its waṣl reading (another text, or a rule that holds at a stop only: madd ʿāriḍ, a hamzah at a stop). The print gives the stop form; the views are waṣl. Found by reading the āyah twice, so `--no-wajh` leaves every such word `ayah_end` | left out |
+| `ring_sign` | print-only; all of the word's blue pixels (80% or more) are the mark inside a red ring: the stop signs of the key (pp. 610-611: the ring with a small blue letter, digit or dot in it, over or under a red letter). Read by shape, not by the pixel count of the mark | left out, **listed in `hidden.tsv`** |
+| `stray_colour` | print-only; take out the pixels that are stray (see step 3) and what is left of the word's own red and blue is under `MINPX`: the colour is a neighbour's letter or another line's mark | left out, **listed in `hidden.tsv`** |
+| `small_mark` | print-only; a small coloured mark (under 30 blue px, under 40% of the word's ink) on a word that stays black, no ring round it and nothing stray: **not told apart by shape**. Seen by eye (68 words of the old `partial_mark`, 2026-12-18) the old label was ring signs for about nine in ten; what is left here after the ring and the stray test is the rest, whose cause is not shown (a neighbour's colour that sits over the box, a red word with a small blue sign). A real one-sign difference would sit here | **kept** (a finding) |
+| `small_blue` | print-only; under 40 blue px on a word where none of the āyah's rules reads as differing from Ḥafṣ, no ring and nothing stray. Seen by eye, what remains is a mostly red word with one small blue sign (a dot, a circle or a stroke under a letter): in the prints not yet verified (Ibn Wardān, Isḥāq, Hishām, Khalaf) these look like coloured letters the print means, so a real one-sign difference would sit here. Not a reading judged: the maintainer names what the sign is | left out, **listed in `hidden.tsv`** |
+| `ayah_end_stop` | the word before an āyah marker, and the engine's stop reading of **that word** differs from its waṣl reading: another text, a rule it carries at a stop and not when read on, or a choice that exists at a stop only and sits on its slot (madd ʿāriḍ, a hamzah at a stop, the stop word's own forms). A rule that only the waṣl reading has (an idghām or a ṣilah into the next word) is no stop form, and a stop-only choice on another word of the āyah is no reason for this one. The print gives the stop form; the views are waṣl. Found by reading the āyah twice (`read` with and without the stop, `prepare` for the slots a choice touches), so `--no-wajh` leaves every such word `ayah_end` | left out |
 | `ayah_end` | the word before an āyah marker, the print colours it, and nothing more specific applies **and the engine gives no stop difference for it**: no reason to expect a stop-form colouring | **kept** (a finding) |
 | `wajh:cat=value` | one switch (or two where the relations refuse the one) of the āyah makes the engine agree with the print: the default wajh is not the one the print uses (or the print does not colour it) | left out |
 | `marks_only` | engine-only; the letters are Ḥafṣ's and every sign that differs is a madd sign (U+0653, U+06E4), a shaddah (U+0651) or a ṣilah sign (U+06E5, U+06E6): the print does not colour these (al-Bazzī, al-Sūsī, Qālūn's qaṣr) | left out |
@@ -465,9 +473,10 @@ in the order below (the specific ones first, `ayah_end` last); a `wajh:` label, 
 Warsh's 22, 13 of Shuʿbah's 15). They are now `vowel_differs`.
 
 **What is left out is listed.** `report` writes `hidden.tsv` beside `findings.tsv`: every mismatch the "causes left out"
-figure leaves out, with its label, page, slot and pixel counts, so that what a label swallowed can be read. The three
-labels that rest on a pixel threshold (`partial_mark`, `small_blue`, `red_only`) are not retuned; they are made visible
-this way, and by their per-label count in every printed summary.
+figure leaves out, with its label, page, slot and pixel counts, so that what a label swallowed can be read. The labels
+that rest on a pixel threshold (`small_mark`, `small_blue`, `red_only`) are not retuned; they are made visible
+this way, and by their per-label count in every printed summary. `small_mark`, which is not told apart by shape, is
+**kept**, so it stays in the headline.
 
 A page is flagged `align?` when its alignment cost per word is above `ALIGN_FLAG` (2.5) or more than 10 pieces were left
 unplaced; mismatches on it are suspect. They are not left out: `findings.tsv` lists the findings of **every** page, the
@@ -479,7 +488,8 @@ flagged ones with `page_flag` = `flagged`, and `report.md` gives the findings cl
 book, so he is read with `--book asim` against his own views. Qunbul and al-Dūrī ʿan Abī ʿAmr are margin rāwīs of
 al-Bazzī's and al-Sūsī's books and have no inline colour, so they cannot be calibrated this way). 68 pages each, every fourth of 3-47 and
 every sixth of 270-604, run again with the tool as described above (`build/print_colour/calibration/`, 2026-12-18; the run
-of 2026-12-17 under the old labels is kept beside it as `calibration_2026-12-17/`; no page was skipped).
+of 2026-12-17 under the old labels is kept beside it as `calibration_2026-12-17/`; no page was skipped; the same pages
+under the labels of the commit before `ring_sign`, `stray_colour` and `small_mark` are in `calibration_2026-12-18_before/`).
 
 *Precision* is the share of the print's coloured words the engine marks; *recall* the share of the engine's marked words
 the print colours. **The raw figures are the ones that say how far the print and the engine agree.** The figures "with
@@ -493,21 +503,35 @@ Over the **clean pages** (not flagged `align?`):
 
 | rāwī | clean / flagged pages | match | print-only: left out / kept | engine-only: left out / kept | precision, raw | recall, raw | precision, causes left out | recall, causes left out |
 |---|---|---|---|---|---|---|---|---|
-| warsh | 49 / 19 | 618 | 177 / 9 | 0 / 0 | 0.769 | 1.000 | 0.986 | 1.000 |
+| warsh | 49 / 19 | 618 | 176 / 10 | 0 / 0 | 0.769 | 1.000 | 0.984 | 1.000 |
 | qalun | 50 / 18 | 126 | 516 / 4 | 266 / 2 | 0.195 | 0.320 | 0.969 | 0.984 |
 | bazzi | 52 / 16 | 721 | 22 / 3 | 339 / 5 | 0.966 | 0.677 | 0.996 | 0.993 |
-| susi | 47 / 21 | 492 | 31 / 12 | 230 / 3 | 0.920 | 0.679 | 0.976 | 0.994 |
+| susi | 47 / 21 | 492 | 32 / 11 | 230 / 3 | 0.920 | 0.679 | 0.978 | 0.994 |
 | shuba | 52 / 16 | 75 | 10 / 1 | 0 / 0 | 0.872 | 1.000 | 0.987 | 1.000 |
 
-Over **all 68 pages**, flagged ones included (their mismatches are suspect: a third or more are the tool's own):
+Over **all 68 pages**, flagged ones included (their mismatches are suspect):
 
 | rāwī | match | print-only: raw / causes left out | engine-only: raw / causes left out | precision, raw | recall, raw | precision, causes left out | recall, causes left out |
 |---|---|---|---|---|---|---|---|
-| warsh | 811 | 351 / 81 | 52 / 51 | 0.698 | 0.940 | 0.909 | 0.941 |
-| qalun | 150 | 654 / 20 | 369 / 15 | 0.187 | 0.289 | 0.882 | 0.909 |
-| bazzi | 840 | 67 / 20 | 494 / 61 | 0.926 | 0.630 | 0.977 | 0.932 |
-| susi | 681 | 130 / 63 | 383 / 43 | 0.840 | 0.640 | 0.915 | 0.941 |
+| warsh | 811 | 351 / 76 | 52 / 51 | 0.698 | 0.940 | 0.914 | 0.941 |
+| qalun | 150 | 654 / 16 | 369 / 15 | 0.187 | 0.289 | 0.904 | 0.909 |
+| bazzi | 840 | 67 / 19 | 494 / 61 | 0.926 | 0.630 | 0.978 | 0.932 |
+| susi | 681 | 130 / 60 | 383 / 43 | 0.840 | 0.640 | 0.919 | 0.941 |
 | shuba | 81 | 34 / 18 | 16 / 15 | 0.704 | 0.835 | 0.818 | 0.844 |
+
+(In the "causes left out" columns of this table the figure after the slash is what the label step leaves, not what it
+takes out.) What the relabelling of 2026-12-18 changed in the five, row by row (the same mismatches, the raw figures
+unchanged): of the 25 words that were `partial_mark` or `small_blue` (Warsh 7, al-Bazzī 4, al-Sūsī 14), 15 are
+`ring_sign`, 1 `stray_colour`, 4 `small_mark` (kept) and 5 stay `small_blue`; 17 words that had no label became
+`stray_colour` (Warsh 8, Qālūn 4, al-Bazzī 1, al-Sūsī 4: the box held a neighbour's letter or another line's mark;
+two of them on clean pages, Warsh and al-Sūsī p498 44:58:3, a mark of the line below). So the shares the new labels
+take are small in these five and the causes-left-out precision moves by 0.002 at most on clean pages (Warsh 0.986 to
+0.984, al-Sūsī 0.976 to 0.978) and by 0.022 on Qālūn's flagged ones; recall does not move. In Hishām's print
+(`hisham_2026-12-18/`, pages 293-604, the 990 mismatches of the earlier run) 588 of the old 589 `partial_mark` and 15
+of the 20 `small_blue` are `ring_sign` (620 in all, with 17 that were `ayah_end_stop`), 1 `partial_mark` is
+`small_mark` (the only one left in the kept label), 5 `small_blue` stay, and `stray_colour` takes 15: the label
+that took 64% of his print-only words (589 of 918) was, by eye, the ring signs of the key. Raw 0.461 / 0.401 precision and 0.990 / 0.895 recall,
+causes left out 0.925 / 0.856 and 0.992 / 0.914 (clean / all pages).
 
 Against the table of 2026-12-17 (clean pages) the "causes left out" figures fall a little (precision: Warsh 0.990 to 0.986,
 Qālūn 0.977 to 0.969, al-Bazzī 0.997 to 0.996, al-Sūsī 0.980 to 0.976; recall: Qālūn 0.992 to 0.984, al-Bazzī 0.999 to
@@ -517,13 +541,37 @@ and a marked word with no box (`not_placed`). Qālūn's raw precision is low alm
 the ṣilah of mīm al-jamʿ (`silah_mim=silah`) where the engine's default is sukūn, so the switch that agrees is named on
 each word (`silah_mim=silah` is in the `wajh` label of 482 of the 520 print-only words on the clean pages).
 
-Looked at by eye (31 unlabelled mismatches on the clean pages of an earlier run of this sample, sheets beside the print): about a third are the tool's own, a coloured word
-laid on the wrong one of two neighbours (a box shifted by one word, at a line end or beside an underlined note word,
-or a blue mark of the next line); the rest are words the print really colours that the engine leaves plain
-(tanwīn and the final tāʾ in red, a word with a margin note under it): print features, not engine errors, but the
-maintainer's to name. That count was of the labelling before 2026-12-18; the clean pages now carry 6, 3, 2, 10 and 1 unlabelled
-mismatches (warsh, qalun, bazzi, susi, shuba) and 9, 6, 8, 15 and 1 findings (`ayah_end`, `vowel_differs`, `sign_differs`, `not_placed`
-among them). The by-eye share (a third of the flags the tool's own) was read on the earlier sample and has not been read again on this one.
+**Looked at by eye, 2026-12-18.** Every finding (unlabelled, or one of the kept labels `ayah_end`, `small_mark`,
+`vowel_differs`, `sign_differs`, `not_placed`) on the **clean pages** of the five calibration prints, 39 in all: no
+sample was needed (under 80), so none was drawn. One contact sheet per rāwī, each row the print's crop beside the
+engine's word with a caption of rāwī, page, slot, verdict, label and the red and blue counts, in
+`build/print_colour/findings_by_eye/` (`warsh_01.png`, `warsh_02.png`, `qalun_01.png`, `bazzi_01.png`, `susi_01.png`,
+`susi_02.png`, `shuba_01.png`), with the verdict of each row in `verdicts.tsv`. Each was put in one class by looking:
+(1) the tool's own fault (the box on the wrong word or too narrow, the colour a neighbour's, no box at all); (2) the print
+colours this word and the engine does not mark it, or the reverse: a real disagreement between the print and the
+engine (which of the two is right is not said here, it is the maintainer's); (3) cannot be told.
+
+| rāwī | findings on clean pages | (1) the tool's own | (2) print and engine disagree | (3) cannot tell |
+|---|---|---|---|---|
+| warsh | 10 | 2 | 8 | 0 |
+| qalun | 6 | 3 | 3 | 0 |
+| bazzi | 8 | 5 | 3 | 0 |
+| susi | 14 | 8 | 6 | 0 |
+| shuba | 1 | 0 | 1 | 0 |
+| all five | 39 | 18 | 21 | 0 |
+
+So 18 of 39, nearly half and not a third, are the tool's own and 21 are the print and the engine disagreeing: the old by-eye estimate
+(on an earlier sample, "about a third are the tool's own") is replaced; the 39 are the findings of the clean pages only,
+and the flagged pages' findings, which are suspect, were not looked at. The tool's faults are of four
+kinds: no box for the word (the two words of 2:74 in Qālūn and al-Sūsī: `not_placed` and the next word's box holding
+its colour), a box on the wrong word or over two words (lines whose first word the print and the view divide
+differently, or a neighbour's colour overlapping a thin box), a box too narrow for the red ṣilah wāw beside a word (al-Bazzī,
+three `vowel_differs` that are the red ṣilah wāw outside the box), and a box that is a few pixels wide. The class-2
+rows are of two kinds: print-only (the print colours a word the engine leaves plain: a word red with its last letter or
+its tanwīn red or blue, or with the kasrah of its first letter blue, or with a small blue sīn-like sign above it at the
+end of an āyah) and engine-only (the print leaves 33:55:11 black and colours the next word; Qālūn, al-Bazzī, al-Sūsī).
+Pages and slots are in `verdicts.tsv`. This is a sample of the
+**findings** of the clean pages, not of every word: it says what a finding is, not how many words are wrong.
 
 **Known limits.** The print colours more than "differs from Ḥafṣ" (pure red is a wajh, black with a red mark a stop
 form), which is why `red_only` and `ra_lam` exist and why a clean `print-only` list is not a clean engine. A word

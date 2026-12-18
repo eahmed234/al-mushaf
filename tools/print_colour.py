@@ -28,10 +28,12 @@ How a page is read (docs/checks.md §6, "The print's colours against the engine"
 
 Each mismatch is labelled with the known cause where one applies: the way between two sūrahs (surah_edge), a wajh the
 print uses and the engine's default does not (wajh:cat=value, found by reading the āyah under the switch), imālah on
-warsh and qalun (imala), rāʾ tarqīq and lām taghlīẓ (ra_lam, red_only), a small coloured mark on a word that stays black
-(partial_mark: a stop or hamzah sign; small_blue: one small blue sign on a word where no rule differs), the stop form
-at an āyah's end (ayah_end_stop, only where the engine's own stop reading of the word differs from its waṣl reading;
-ayah_end where it does not), and an engine-only word whose letters are Ḥafṣ's (marks_only: only a madd sign, shaddah or
+warsh and qalun (imala), rāʾ tarqīq and lām taghlīẓ (ra_lam, red_only), a stop sign of the print (ring_sign: all the
+word's blue is the mark inside a red ring, key p610-611), colour that is not the word's own (stray_colour: what
+colours it is a neighbour's letter or another line's mark), a small coloured mark on a word that stays black with
+neither of these (small_mark, kept in the headline; small_blue: one small blue sign on a word where no rule differs),
+the stop form at an āyah's end (ayah_end_stop, only where the engine's own stop reading of that word differs from its
+waṣl reading; ayah_end where it does not), and an engine-only word whose letters are Ḥafṣ's (marks_only: only a madd sign, shaddah or
 ṣilah sign differs; vowel_differs: a vowel, sukūn or dagger alif differs; sign_differs: another sign). The specific
 causes are tried first and the weak ones last. A label is a reading aid; nothing is filtered out of the tsv. Some
 labels leave the headline figure ("causes left out"; DROP_NOT below names the ones that stay in), and every mismatch
@@ -81,12 +83,19 @@ CELL = 3            # px: the grid the colour components are labelled on
 RED, BLUE, GREEN = 0, 1, 2
 
 PARTIAL_FRAC, PARTIAL_BLUE = 0.4, 30
+RING_R = (4, 11)    # px from the centre of a mark: where the red of its ring is looked for (the print's ring has radius 6-8)
+RING_MAX_BLUE = 60  # blue pixels of the mark a ring holds (a letter, a digit or a dot: 8-45)
+RING_SHARE = 0.8    # the share of a word's blue pixels that must be ring contents for the word to be a ring_sign
+EDGE = (0.08, 0.90)  # the rows of a band (as a share of its height) a coloured mark of the word's own sits in: the print's coloured
+#                     marks of agreeing words have their centre outside it for 1.1% of their pixels (docs/checks.md §6); another
+#                     line's marks poking in, and a neighbour's letters, have it there
 SMALL_BLUE = 40     # blue pixels of one small sign (the print's tāʾ marbūṭah and hamzah marks measure 26-39)
 # Labels that name no cause the tool can show: a mismatch carrying one is not left out of the headline (and is listed in
 # findings.tsv). vowel_differs / sign_differs: a vowel, sukūn, dagger alif or other sign differs, which the print not
 # colouring is no explanation of; ayah_end: a word before an āyah marker whose stop reading the engine gives no
-# difference for; not_placed: the word got no box, so the print was not read there.
-DROP_NOT = ("vowel_differs", "sign_differs", "ayah_end", "not_placed")
+# difference for; not_placed: the word got no box, so the print was not read there; small_mark: a small coloured mark on a
+# word that stays black, which is neither a ring sign nor another word's colour.
+DROP_NOT = ("vowel_differs", "sign_differs", "ayah_end", "not_placed", "small_mark")
 # The signs a `marks_only` word may differ in: the madd signs (maddah above, small high madda), the shaddah and the
 # ṣilah's own signs (small waw, small yā'). A word whose letters are Ḥafṣ's and which differs in one of the VOWELS
 # is `vowel_differs`, in any other sign `sign_differs`.
@@ -211,10 +220,10 @@ def pieces_of(ink_band: np.ndarray, x0: int, x1: int) -> list[tuple[int, int]]:
 
 def components_line(colmask: np.ndarray, y0: float, bh: float) -> dict:
     """Label the coloured pixels in cells of CELL px (8-connected), return {pixel (y, x) index arrays → line}:
-    (ys, xs, line index per pixel). A pixel belongs to the line its component's centre falls in."""
+    (ys, xs, line index per pixel, and `cid`, the component each pixel is in). A pixel belongs to the line its component's centre falls in."""
     ys, xs = np.nonzero(colmask)
     if len(ys) == 0:
-        return {"ys": ys, "xs": xs, "line": ys}
+        return {"ys": ys, "xs": xs, "line": ys, "cid": ys}
     cy, cx = ys // CELL, xs // CELL
     key = cy.astype(np.int64) * 100000 + cx
     cells = {}
@@ -241,7 +250,7 @@ def components_line(colmask: np.ndarray, y0: float, bh: float) -> dict:
     cnt = np.bincount(cid)
     centre = sums / cnt
     line = np.floor((centre[cid] - y0) / bh).astype(int)
-    return {"ys": ys, "xs": xs, "line": line}
+    return {"ys": ys, "xs": xs, "line": line, "cid": cid}
 
 
 # ---------------------------------------------------------------- the engine's items
@@ -429,14 +438,14 @@ def read_print(a: np.ndarray, line_ns: list[int]) -> dict:
     return {"frame": (x0, x1, y0, y1), "bh": bh, "pieces": pieces, "col": cm, "comp": comp, "ink": ink_t}
 
 
-def colour_counts(pr: dict, boxes: list) -> list[tuple[int, int, int]]:
-    """(red, blue, green) pixel counts per item box (None boxes give zeros)."""
-    comp, cm = pr["comp"], pr["col"]
-    ys, xs, line = comp["ys"], comp["xs"], comp["line"]
-    out = [[0, 0, 0] for _ in boxes]
-    if len(ys) == 0:
-        return [tuple(o) for o in out]
-    colour = cm[ys, xs]
+def _box_pixels(pr: dict, boxes: list) -> list[np.ndarray]:
+    """For each item box, the indices (into pr['comp']'s pixel arrays) of the coloured pixels counted for it: those on
+    its line inside its x-range, and those between boxes within 12 px of the nearest one."""
+    comp = pr["comp"]
+    xs, line = comp["xs"], comp["line"]
+    out: list[list[int]] = [[] for _ in boxes]
+    if len(xs) == 0:
+        return [np.array(o, dtype=np.int64) for o in out]
     by_line: dict[int, list[tuple[int, int, int]]] = {}
     for k, b in enumerate(boxes):
         if b is not None:
@@ -445,24 +454,113 @@ def colour_counts(pr: dict, boxes: list) -> list[tuple[int, int, int]]:
         sel = np.nonzero(line == ln)[0]
         if len(sel) == 0:
             continue
-        px = xs[sel]
-        cc = colour[sel]
         order = sorted(lst)
         starts = np.array([s for s, _, _ in order])
         ends = np.array([e for _, e, _ in order])
         # the box whose x-range holds the pixel; between boxes, the nearest within 12 px
-        for p, c in zip(px, cc):
+        for i, p in zip(sel, xs[sel]):
             inside = np.nonzero((starts <= p) & (p <= ends))[0]
             if len(inside):
                 k = order[inside[0]][2]
             else:
                 d = np.minimum(np.abs(starts - p), np.abs(ends - p))
-                i = int(d.argmin())
-                if d[i] > 12:
+                j = int(d.argmin())
+                if d[j] > 12:
                     continue
-                k = order[i][2]
-            out[k][int(c) - 1] += 1
-    return [tuple(o) for o in out]
+                k = order[j][2]
+            out[k].append(int(i))
+    return [np.array(o, dtype=np.int64) for o in out]
+
+
+def colour_counts(pr: dict, boxes: list) -> list[tuple[int, int, int]]:
+    """(red, blue, green) pixel counts per item box (None boxes give zeros)."""
+    comp, cm = pr["comp"], pr["col"]
+    out = []
+    for idx in _box_pixels(pr, boxes):
+        c = cm[comp["ys"][idx], comp["xs"][idx]] if len(idx) else np.zeros(0, dtype=np.uint8)
+        out.append((int((c == 1).sum()), int((c == 2).sum()), int((c == 3).sum())))
+    return out
+
+
+def blue_groups(ys: np.ndarray, xs: np.ndarray, gap: int = CELL) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The blue pixels (given as coordinates) grouped into marks: pixels within `gap` px of each other (8-connected on a
+    grid of `gap`-px cells) are one mark."""
+    if len(ys) == 0:
+        return []
+    cy, cx = ys // gap, xs // gap
+    cells = {(int(y), int(x)): -1 for y, x in zip(cy, cx)}
+    n = 0
+    for k0 in list(cells):
+        if cells[k0] != -1:
+            continue
+        stack = [k0]
+        cells[k0] = n
+        while stack:
+            y, x = stack.pop()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    q = (y + dy, x + dx)
+                    if cells.get(q, 0) == -1:
+                        cells[q] = n
+                        stack.append(q)
+        n += 1
+    gid = np.array([cells[(int(y), int(x))] for y, x in zip(cy, cx)])
+    return [(ys[gid == g], xs[gid == g]) for g in range(n)]
+
+
+def is_ringed(col: np.ndarray, gy: np.ndarray, gx: np.ndarray) -> bool:
+    """A blue mark with red all round it: red pixels at RING_R from the mark's centre in every one of the 8 directions
+    (45 degree sectors). The print's stop signs are a small blue letter, digit or dot inside a red ring (key, p610-611)."""
+    cy, cx = (gy.min() + gy.max()) / 2, (gx.min() + gx.max()) / 2
+    r1 = RING_R[1]
+    y0, x0 = max(int(cy - r1), 0), max(int(cx - r1), 0)
+    ys, xs = np.nonzero(col[y0: int(cy + r1) + 1, x0: int(cx + r1) + 1] == 1)
+    d = np.hypot(ys + y0 - cy, xs + x0 - cx)
+    ok = (d >= RING_R[0]) & (d <= r1)
+    ang = (np.degrees(np.arctan2(ys[ok] + y0 - cy, xs[ok] + x0 - cx)) + 360) % 360
+    return len(set((ang // 45).astype(int).tolist())) == 8
+
+
+def ring_blues(pr: dict, boxes: list) -> list[int]:
+    """Per item box, how many of its blue pixels are the mark inside a red ring (a mark of at most RING_MAX_BLUE px with
+    red all round it): the print's stop signs, which are no letter that differs from Ḥafṣ."""
+    comp, cm = pr["comp"], pr["col"]
+    out = []
+    for idx in _box_pixels(pr, boxes):
+        n = 0
+        if len(idx):
+            ys, xs = comp["ys"][idx], comp["xs"][idx]
+            blue = cm[ys, xs] == 2
+            for gy, gx in blue_groups(ys[blue], xs[blue]):
+                if len(gy) <= RING_MAX_BLUE and is_ringed(cm, gy, gx):
+                    n += len(gy)
+        out.append(n)
+    return out
+
+
+def stray_pixels(pr: dict, boxes: list) -> list[int]:
+    """Per item box, how many of its red and blue pixels are not the word's own: those of a coloured mark whose centre
+    lies beside the box (the pixel was taken for the nearest box within 12 px: a neighbour's letter) or on the band's
+    edge rows (EDGE: the top of the line below or the foot of the line above poking in)."""
+    comp, cm = pr["comp"], pr["col"]
+    bh, y0 = pr["bh"], pr["frame"][2]
+    out = []
+    for b, idx in zip(boxes, _box_pixels(pr, boxes)):
+        n = 0
+        if b is not None and len(idx):
+            ln, xs, xe = b
+            top = y0 + (ln - 1) * bh
+            ys, xx, cid = comp["ys"][idx], comp["xs"][idx], comp["cid"][idx]
+            rb = np.isin(cm[ys, xx], (1, 2))
+            for c in np.unique(cid):
+                sel = (cid == c) & rb
+                if not sel.any():
+                    continue
+                cy, cx = (ys[sel].mean() - top) / bh, xx[sel].mean()
+                if cx < xs or cx > xe or cy < EDGE[0] or cy >= EDGE[1]:
+                    n += int(sel.sum())
+        out.append(n)
+    return out
 
 
 def compare_page(a: np.ndarray, view: dict, rawi: str | None = None, minpx: int = MINPX) -> dict:
@@ -472,8 +570,10 @@ def compare_page(a: np.ndarray, view: dict, rawi: str | None = None, minpx: int 
     pr = read_print(a, line_ns)
     al = align({n: pr["pieces"][n] for n in line_ns}, items)
     counts = colour_counts(pr, al["boxes"])
+    rings = ring_blues(pr, al["boxes"])
+    strays = stray_pixels(pr, al["boxes"])
     rows = []
-    for it, box, cnt in zip(items, al["boxes"], counts):
+    for it, box, cnt, rg, sy in zip(items, al["boxes"], counts, rings, strays):
         if it["kind"] != "word":
             continue
         coloured = box is not None and cnt[0] + cnt[1] >= minpx
@@ -482,7 +582,7 @@ def compare_page(a: np.ndarray, view: dict, rawi: str | None = None, minpx: int 
             n, xs, xe = box
             band = pr["ink"][int(pr["frame"][2] + (n - 1) * pr["bh"]): int(pr["frame"][2] + n * pr["bh"]), int(xs): int(xe) + 1]
             frac = (cnt[0] + cnt[1]) / max(int(band.sum()), 1)
-        rows.append({**it, "box": box, "red": cnt[0], "blue": cnt[1], "green": cnt[2], "coloured": coloured,
+        rows.append({**it, "box": box, "red": cnt[0], "blue": cnt[1], "green": cnt[2], "ring_blue": rg, "stray": sy, "coloured": coloured,
                      "aligned": box is not None, "frac": round(frac, 2)})
     return {"rows": rows, "bh": pr["bh"], "frame": pr["frame"], "cost": al["cost"], "skipped_pieces": al["skipped_pieces"],
             "skipped_items": al["skipped_items"], "n_items": len(items)}
@@ -556,8 +656,12 @@ def labels(rows: list[dict], minpx: int = MINPX, rawi: str = "") -> None:
                 r["label"] = "ra_lam"
             elif r["blue"] < 6:
                 r["label"] = "red_only"
+            elif r.get("ring_blue", 0) >= RING_SHARE * r["blue"]:
+                r["label"] = "ring_sign"        # all its blue is the mark inside a red ring: the print's stop sign (key p610-611)
+            elif r["red"] + r["blue"] - r.get("stray", 0) < minpx:
+                r["label"] = "stray_colour"     # what colours it is a neighbour's letter or another line's mark: the word's own pixels stay under minpx
             elif r.get("frac", 1.0) < PARTIAL_FRAC and r["blue"] < PARTIAL_BLUE:
-                r["label"] = "partial_mark"     # a small coloured mark on a word that stays black (a stop or hamzah sign)
+                r["label"] = "small_mark"       # a small coloured mark on a word that stays black, no ring and no stray: unnamed
             elif r["blue"] < SMALL_BLUE and "+" not in r.get("rules", ""):
                 r["label"] = "small_blue"       # one small blue sign and no rule of the word differs from Ḥafṣ: a sign the engine does not model as a difference
             elif ends_ayah:
@@ -612,11 +716,36 @@ def wajh_flips(m, rawi: str, rows: list[dict], cache: dict) -> None:
             r["label"] = "wajh:" + ",".join(r["flips"])
 
 
+def _rule_set(w) -> set:
+    """The rules a word carries, as (category, chosen wajh): what a read of it shows of the rules that made its text."""
+    return {(r.cat, r.chosen) for r in getattr(w, "rules", None) or []}
+
+
+def _stop_facts(m, rawi: str, ref: str) -> tuple[dict, dict, set]:
+    """The āyah read as a stop and read on (waṣl): {slot: Word} each, and the slots a choice that exists only at a stop
+    touches: a site of a key the stop reading has and the waṣl reading lacks (`prepare`'s occurrences give the slot),
+    a `farsh:<slot>` key, and the `waqf` key (the stop word's own forms)."""
+    wasl = {w.slot: w for w in m.read(rawi, ref, stop=False)}
+    stop = {w.slot: w for w in m.read(rawi, ref)}
+    ps, pw = m.prepare(rawi, ref), m.prepare(rawi, ref, stop=False)
+    seen = {(o.cat, o.word, o.key) for o in pw.occs}
+    touched = {o.word for o in ps.occs if (o.cat, o.word, o.key) not in seen}
+    for k in set(m.choices(rawi, ref)) - set(m.choices(rawi, ref, stop=False)):
+        if k.startswith("farsh:"):
+            touched.add(k[len("farsh:"):])
+        elif k == "waqf" and ps.stop:
+            touched.add(ps.stop)
+    return wasl, stop, touched
+
+
 def stop_reasons(m, rawi: str, rows: list[dict], cache: dict) -> None:
-    """Upgrade `ayah_end` to `ayah_end_stop` where the engine gives a reason to expect the print's stop-form colouring:
-    the word read at a stop (the āyah read alone) differs from the same word read on into the next one, or the stop
-    brings a rule the waṣl reading has not (madd ʿāriḍ, a hamzah at a stop). Without a reason the label stays `ayah_end`,
-    which is not left out of the headline. The views are waṣl, so this reads the engine again."""
+    """Upgrade `ayah_end` to `ayah_end_stop` where the engine gives this word itself a reason to expect the print's
+    stop-form colouring: the word read at a stop (the āyah read alone) is another text than read on into the next
+    āyah, or carries a rule the waṣl reading does not (madd ʿāriḍ, a hamzah at a stop; a rule that only the waṣl reading
+    has, such as an idghām into the next word, is no stop form), or a choice that exists at a stop only sits on this
+    word's slot. A stop-only choice on another word of the āyah is no reason for this one.
+    Without a reason the label stays `ayah_end`, which is not left out of the headline. The views are waṣl, so this
+    reads the engine again."""
     for r in rows:
         if r["label"] != "ayah_end":
             continue
@@ -624,14 +753,14 @@ def stop_reasons(m, rawi: str, rows: list[dict], cache: dict) -> None:
         ref = f"{s}:{a}"
         if ref not in cache:
             try:
-                wasl = {w.slot: w.text for w in m.read(rawi, ref, stop=False)}
-                stop = {w.slot: w.text for w in m.read(rawi, ref)}
-                extra = set(m.choices(rawi, ref)) - set(m.choices(rawi, ref, stop=False))
-                cache[ref] = (wasl, stop, extra)
+                cache[ref] = _stop_facts(m, rawi, ref)
             except Exception:       # a ref the facade refuses: no reason
                 cache[ref] = ({}, {}, set())
-        wasl, stop, extra = cache[ref]
-        if r["slot"] in stop and (stop[r["slot"]] != wasl.get(r["slot"]) or extra):
+        wasl, stop, touched = cache[ref]
+        w, v = stop.get(r["slot"]), wasl.get(r["slot"])
+        if w is None:
+            continue
+        if v is None or w.text != v.text or _rule_set(w) - _rule_set(v) or r["slot"] in touched:
             r["label"] = "ayah_end_stop"
 
 
@@ -725,7 +854,7 @@ def sheet(res: dict, a: np.ndarray, path: Path, kinds=("print_only", "engine_onl
 
 # ---------------------------------------------------------------- tsv and the command line
 
-ROW_COLS = ["rawi", "page", "line", "slot", "text", "hafs", "verdict", "label", "red", "blue", "green", "frac", "flag", "rules"]
+ROW_COLS = ["rawi", "page", "line", "slot", "text", "hafs", "verdict", "label", "red", "blue", "green", "ring_blue", "stray", "frac", "flag", "rules"]
 SUM_COLS = ["rawi", "page", "words", "marked", "coloured", "match", "print_only", "engine_only", "not_placed", "cost",
             "skipped_pieces", "skipped_items", "flag"]
 SKIP_COLS = ["rawi", "page", "reason"]
@@ -787,7 +916,7 @@ def check_pages(rawi: str, pages: list[int], out: Path = OUT, book: str | None =
         for r in res["rows"]:
             if r["verdict"] in ("print_only", "engine_only"):
                 mism.append({"rawi": rawi, "page": page, **{k: r[k] for k in ("line", "slot", "text", "hafs", "verdict", "label",
-                             "red", "blue", "green", "frac", "rules")}, "flag": res["flag"]})
+                             "red", "blue", "green", "ring_blue", "stray", "frac", "rules")}, "flag": res["flag"]})
         if sheets:
             sheet(res, a, out / rawi / "sheets" / f"{rawi}_p{page:03d}.png")
     write_run(out / rawi, summary, mism, skipped)

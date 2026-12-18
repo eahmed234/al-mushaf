@@ -157,7 +157,7 @@ class Pieces(unittest.TestCase):
         whole = {**row, "frac": 0.8, "blue": 200}
         PC.labels([small])
         PC.labels([whole])
-        self.assertEqual(small["label"], "partial_mark")
+        self.assertEqual(small["label"], "small_mark")
         self.assertEqual(whole["label"], "")          # the whole word is coloured: a finding
         sign = {**row, "frac": 0.6, "blue": 30, "rules": "muttasil=tawassut"}
         diff = {**sign, "rules": "muttasil=tawassut+"}
@@ -246,7 +246,7 @@ class AyahEndLabel(unittest.TestCase):
         red = _row(text="كتب", red=100, blue=0, ends_ayah=True)
         self.assertEqual(_labelled(red), "red_only")
         part = _row(red=100, blue=15, frac=0.2, ends_ayah=True)
-        self.assertEqual(_labelled(part), "partial_mark")
+        self.assertEqual(_labelled(part), "small_mark")
         small = _row(red=100, blue=30, frac=0.6, ends_ayah=True, rules="muttasil=tawassut")
         self.assertEqual(_labelled(small), "small_blue")
         ya = _row(text="هدى", red=100, blue=40, frac=0.6, ends_ayah=True, rules="imala_ya=taqlil")
@@ -278,29 +278,99 @@ class AyahEndLabel(unittest.TestCase):
         PC.stop_reasons(FakeMushaf(plain_text="x", stop_text="y", hafs="x"), "r", [row], {})
         self.assertEqual(row["label"], "ayah_end_stop")             # the stop form is another text
 
+    def test_a_stop_only_choice_on_another_word_of_the_ayah_is_no_reason_for_this_one(self):
+        row = _row(red=100, blue=200, frac=0.9, ends_ayah=True)         # 2:5:3
+        PC.labels([row])
+        PC.stop_reasons(FakeMushaf(plain_text="x", stop_text="x", hafs="x", stop_only_rule=True, rule_on="2:5:1"), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end")                  # the choice is on 2:5:1; this word has none
+        PC.stop_reasons(FakeMushaf(plain_text="x", stop_text="x", hafs="x", stop_only_rule=True, rule_on="2:5:3"), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end_stop")             # the same choice on this word
+
+    def test_the_waqf_choice_touches_the_stop_word_only(self):
+        row = _row(red=100, blue=200, frac=0.9, ends_ayah=True)         # 2:5:3, the āyah's last word
+        PC.labels([row])
+        PC.stop_reasons(FakeMushaf(plain_text="x", hafs="x", waqf_choice=True, n=4), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end")                  # the stop word is 2:5:4
+        PC.stop_reasons(FakeMushaf(plain_text="x", hafs="x", waqf_choice=True), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end_stop")
+
+    def test_a_rule_the_word_carries_at_a_stop_only_is_a_reason(self):
+        row = _row(red=100, blue=200, frac=0.9, ends_ayah=True)
+        PC.labels([row])
+        PC.stop_reasons(FakeMushaf(plain_text="x", hafs="x", rule_read_on="2:5:1"), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end")                  # another word's rule
+        PC.stop_reasons(FakeMushaf(plain_text="x", hafs="x", rule_read_on="2:5:3"), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end_stop")             # this word's own
+
+    def test_a_rule_that_only_the_wasl_reading_has_is_no_stop_form(self):
+        row = _row(red=100, blue=200, frac=0.9, ends_ayah=True)
+        PC.labels([row])
+        PC.stop_reasons(FakeMushaf(plain_text="x", hafs="x", wasl_rule_on="2:5:3"), "r", [row], {})
+        self.assertEqual(row["label"], "ayah_end")                  # the idghām into the next word is gone at a stop; the text is the same
+
+
+class Rule:
+    def __init__(self, cat, chosen="qasr"):
+        self.cat, self.chosen = cat, chosen
+
 
 class Word:
-    def __init__(self, slot, text, hafs):
-        self.slot, self.text, self.hafs = slot, text, hafs
+    def __init__(self, slot, text, hafs, rules=()):
+        self.slot, self.text, self.hafs, self.rules = slot, text, hafs, list(rules)
+
+
+class Occ:
+    def __init__(self, cat, word, key=None):
+        self.cat, self.word, self.key = cat, word, key
+
+
+class Prep:
+    def __init__(self, occs, stop):
+        self.occs, self.stop = occs, stop
 
 
 class FakeMushaf:
-    """The part of mushaf_model.api.Mushaf that wajh_flips and stop_reasons read: one word, 2:5:3, whose text is
-    `plain_text` read on into the next āyah, `stop_text` at a stop (default: the same) and `switched_text` under cat=b."""
+    """The part of mushaf_model.api.Mushaf that wajh_flips and stop_reasons read. The āyah 2:5 has the words 2:5:1 .. 2:5:`n`
+    (default 3); the word 2:5:3 has the text `plain_text` read on into the next āyah, `stop_text` at a stop (default: the
+    same) and `switched_text` under cat=b. `stop_only_rule` adds a choice that exists at a stop only, sited on the word
+    `rule_on`; `rule_read_on` gives the word with that slot the rule in its stop reading (and not in the waṣl one);
+    `waqf_choice` adds the `waqf` key, which touches the stop word (the āyah's last); `wasl_rule_on` gives that slot a rule
+    in the waṣl reading only (an idghām into the next word, which a stop does not have)."""
 
-    def __init__(self, plain_text, hafs, stop_text=None, switched_text=None, stop_only_rule=False):
+    def __init__(self, plain_text, hafs, stop_text=None, switched_text=None, stop_only_rule=False, rule_on="2:5:3",
+                 rule_read_on=None, n=3, waqf_choice=False, wasl_rule_on=None):
         self.plain, self.hafs, self.stop = plain_text, hafs, stop_text or plain_text
-        self.switched, self.stop_only_rule = switched_text, stop_only_rule
+        self.switched, self.stop_only_rule, self.rule_on = switched_text, stop_only_rule, rule_on
+        self.rule_read_on, self.n, self.waqf_choice, self.wasl_rule_on = rule_read_on, n, waqf_choice, wasl_rule_on
+
+    def _slots(self):
+        return [f"2:5:{i}" for i in range(1, self.n + 1)]
 
     def read(self, rawi, ref, choice=None, stop=None, marks=False):
-        text = self.switched if choice else (self.plain if stop is False else self.stop)
-        return [Word("2:5:3", text, self.hafs)]
+        out = []
+        for slot in self._slots():
+            text, hafs = "p", "p"
+            if slot == "2:5:3":
+                text, hafs = (self.switched if choice else (self.plain if stop is False else self.stop)), self.hafs
+            rules = [Rule("madd_arid")] if stop is not False and slot == self.rule_read_on else []
+            if stop is False and slot == self.wasl_rule_on:
+                rules = [Rule("idgham_ghunna", "ghunna")]
+            out.append(Word(slot, text, hafs, rules))
+        return out
 
     def choices(self, rawi, ref, stop=None):
         out = {"cat": {"b": ["wafi 1"]}} if self.switched is not None else {}
         if stop is not False and self.stop_only_rule:
             out["madd_arid"] = {"qasr": ["wafi 79"]}
+        if stop is not False and self.waqf_choice:
+            out["waqf"] = {"tahqiq": ["wafi 80"]}
         return out
+
+    def prepare(self, rawi, ref, stop=None, choice=None):
+        occs = [Occ("muttasil", "2:5:1")]
+        if stop is not False and self.stop_only_rule:
+            occs.append(Occ("madd_arid", self.rule_on))
+        return Prep(occs, self._slots()[-1])
 
 
 class NotPlaced(unittest.TestCase):
@@ -401,6 +471,133 @@ class Skipped(unittest.TestCase):
             for page in (3, 0):        # past the end; and 0, which a negative index would turn into the last page
                 with self.assertRaises(PC.Missing):
                     PC.render_page("b", page, books, dpi=20)
+
+
+def ring_mask(radius=7, gap=False, dot=5, size=70):
+    """A colour mask (1 red, 2 blue) with a red ring of the given radius round a blue square of `dot` px a side; `gap`
+    cuts the ring's left side open."""
+    col = np.zeros((size, size), dtype=np.uint8)
+    yy, xx = np.mgrid[:size, :size]
+    d = np.hypot(yy - size // 2, xx - size // 2)
+    col[(d >= radius - 1) & (d <= radius + 0.5)] = 1
+    if gap:
+        col[(xx - size // 2) < -radius * 0.5] = 0
+    h = dot // 2
+    col[size // 2 - h: size // 2 - h + dot, size // 2 - h: size // 2 - h + dot] = 2
+    return col
+
+
+def ring_pr(col):
+    return {"col": col, "comp": PC.components_line(col > 0, 0, col.shape[0])}
+
+
+class RingSigns(unittest.TestCase):
+    """The print's stop signs are a small blue mark inside a red ring (key p610-611). `ring_sign` needs the ring: the
+    blue of the word must be the mark inside red all round it."""
+
+    def group(self, col):
+        ys, xs = np.nonzero(col == 2)
+        return ys, xs
+
+    def test_a_mark_inside_a_closed_ring_is_ringed(self):
+        col = ring_mask()
+        self.assertTrue(PC.is_ringed(col, *self.group(col)))
+        self.assertEqual(PC.ring_blues(ring_pr(col), [(1, 0, 69)]), [25])
+
+    def test_a_near_miss_is_not_ringed(self):
+        for name, col in (("open ring", ring_mask(gap=True)), ("ring too wide", ring_mask(radius=16)),
+                          ("no ring", np.where(ring_mask() == 2, 2, 0).astype(np.uint8))):
+            with self.subTest(name):
+                self.assertFalse(PC.is_ringed(col, *self.group(col)))
+                self.assertEqual(PC.ring_blues(ring_pr(col), [(1, 0, 69)]), [0])
+
+    def test_a_blue_letter_between_red_letters_is_not_ringed(self):
+        col = np.zeros((70, 70), dtype=np.uint8)
+        col[30:40, 10:20] = 1          # a red letter left and right of the blue one, none above or below
+        col[30:40, 50:60] = 1
+        col[30:40, 32:38] = 2
+        self.assertFalse(PC.is_ringed(col, *self.group(col)))
+
+    def test_a_big_blue_blob_inside_the_ring_is_a_letter_not_a_sign(self):
+        col = ring_mask(radius=10, dot=9)       # 81 blue px: over RING_MAX_BLUE
+        self.assertEqual(PC.ring_blues(ring_pr(col), [(1, 0, 69)]), [0])
+
+    def test_the_label_needs_all_the_blue_to_be_ring_contents(self):
+        sign = _row(red=100, blue=25, ring_blue=25, frac=0.2)
+        self.assertEqual(_labelled(sign), "ring_sign")
+        self.assertTrue(PC.droppable("ring_sign"))
+        letter = _row(red=100, blue=45, ring_blue=25, frac=0.2)          # a blue letter beside the sign
+        self.assertEqual(_labelled(letter), "")
+        bare = _row(red=100, blue=25, ring_blue=0, frac=0.2)
+        self.assertNotEqual(_labelled(bare), "ring_sign")
+
+    def test_a_page_with_a_ring_over_a_red_letter_is_a_ring_sign_and_without_the_ring_is_not(self):
+        def page(ring):
+            a = print_page(LINES, {})
+            top, bot = int(Y0 + 0.42 * BH), int(Y0 + 0.58 * BH)
+            a[top:bot, 705:713] = RED                       # a red letter of the second word of line 1
+            cy, cx = int(Y0 + 0.2 * BH), 730                # a sign above the word
+            yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]
+            if ring:
+                d = np.hypot(yy - cy, xx - cx)
+                a[(d >= 6) & (d <= 7.5)] = RED
+            a[cy - 2: cy + 3, cx - 2: cx + 3] = BLUE
+            return a
+        for ring, want in ((True, "ring_sign"), (False, "small_mark")):
+            res = PC.page_result("test", 1, page(ring), view(LINES, set()))
+            row = next(r for r in res["rows"] if r["slot"] == "1:1:2")
+            self.assertEqual(row["verdict"], "print_only", (ring, row["red"], row["blue"]))
+            self.assertEqual(row["label"], want, (ring, row["red"], row["blue"], row["ring_blue"], row["frac"]))
+
+
+
+class StrayColour(unittest.TestCase):
+    """What colours a word may be another word's letter beside its box or another line's mark on the band's edge rows;
+    then the word is `stray_colour` (left out). A small coloured mark that is none of these, and no ring, is `small_mark`
+    and stays in the headline."""
+
+    def test_the_label_goes_by_what_is_left_of_the_colour_when_the_strays_are_taken_out(self):
+        stray = _row(red=100, blue=25, stray=100, frac=0.2)             # 25 px of its own: under MINPX
+        self.assertEqual(_labelled(stray), "stray_colour")
+        own = _row(red=100, blue=25, stray=40, frac=0.2)                # 85 px of its own: coloured, a small mark
+        self.assertEqual(_labelled(own), "small_mark")
+        self.assertTrue(PC.droppable("stray_colour"))
+        self.assertFalse(PC.droppable("small_mark"))
+
+    def pr(self, col):
+        return {"col": col, "comp": PC.components_line(col > 0, 0, 60), "bh": 60, "frame": (0, 0, 0, 900)}
+
+    def mask(self, y0, y1, x0, x1):
+        col = np.zeros((60, 300), dtype=np.uint8)
+        col[y0:y1, x0:x1] = 1
+        col[y0:y0 + 3, x0:x0 + 3] = 2
+        return col
+
+    def test_a_mark_whose_centre_is_beside_the_box_or_on_the_edge_rows_is_stray(self):
+        box = [(1, 100, 160)]
+        for name, args, want in (("inside", (20, 35, 120, 140), 0), ("beside the box", (20, 35, 162, 172), 15 * 10),
+                                 ("on the foot edge", (55, 59, 120, 140), 4 * 20), ("on the head edge", (0, 3, 120, 140), 3 * 20),
+                                 ("straddling the end, centre inside", (20, 35, 150, 168), 0)):
+            with self.subTest(name):
+                self.assertEqual(PC.stray_pixels(self.pr(self.mask(*args)), box), [want])
+
+    def page(self, patch):
+        a = print_page(LINES, {})
+        y, x0 = patch[0], patch[1]
+        top, bot = int(Y0 + y * BH), int(Y0 + (y + 0.14) * BH)
+        a[top:bot, x0:x0 + 6] = RED
+        a[top:top + 5, x0:x0 + 5] = BLUE
+        return a
+
+    def test_a_page_with_a_neighbours_letter_or_a_mark_of_another_line_is_stray_colour_and_with_the_mark_on_the_word_is_not(self):
+        for name, patch, want in (("in the gap between two words, above the line's ink", (0.12, 768), "stray_colour"),
+                                  ("on the foot of the band", (0.86, 720), "stray_colour"),
+                                  ("on the word", (0.42, 720), "small_mark")):
+            with self.subTest(name):
+                res = PC.page_result("test", 1, self.page(patch), view(LINES, set()))
+                rows = [r for r in res["rows"] if r["verdict"] == "print_only"]
+                self.assertEqual([r["label"] for r in rows], [want], [(r["slot"], r["red"], r["blue"], r["stray"]) for r in rows])
+
 
 
 class FlaggedPages(unittest.TestCase):
