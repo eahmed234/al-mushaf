@@ -106,7 +106,7 @@ cd web && npm test          # the client: layout, justification, packs, labels, 
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). CI does not run them (it has no `build/`): its web job only typechecks, on Node 24 (`.github/workflows/ci.yml`). Run `npm test` here before a `web/` change is committed.
+The web tests read the page views and packs under `build/`: build them first (§5). CI's `site` job runs them, after it has built the packs, the views and the stop data from the commit (`.github/workflows/ci.yml`, Node 24; [deploy.md](deploy.md)); its `web` job only typechecks, as the quick answer. Run `npm test` here before a `web/` change is committed.
 
 ## 2. The checks
 
@@ -254,7 +254,7 @@ Rules:
 ### One command: `tools/ship.py`
 
 ```bash
-python3 tools/ship.py            # everything between an edit and a deploy; a reading that moved is shown, and it stops there
+python3 tools/ship.py            # everything between an edit and a push; a reading that moved is shown, and it stops there
 python3 tools/ship.py --accept   # the maintainer accepts the moved readings: the record is retaken, the tests run
 python3 tools/ship.py --all      # the same, trusting nothing kept from earlier runs
 ```
@@ -271,8 +271,10 @@ output is `build/ship/STEP.log`; the CPU seconds of each are printed at the end 
 
 **What it leaves to GitHub.** `ship.py` runs `tools/test.py --before-push`: the tests that read the edit itself, the modules that
 use a changed tool, what GitHub cannot run (the tests that need the books), and the shortest frozen tests. It prints the
-modules it left out. GitHub runs the whole suite on every push, and the whole record, so **deploy after it passes**;
-`ship.py --all` or `python3 tools/test.py` runs all of it here.
+modules it left out. GitHub runs the whole suite on every push, and the whole record, and builds the packs and the site
+from the commit (the `site` job: packs, vectors, `prove`, page views, stop data, `checks.api`, web's typecheck, tests and
+build), so **a push is the deploy**: on `main`, with every job green, CI publishes that build to Cloudflare Pages and tags the
+packs ([deploy.md](deploy.md)). `ship.py --all` or `python3 tools/test.py` runs all of it here.
 
 The table below says what each kind of change needs when the steps are run by hand.
 

@@ -480,6 +480,8 @@ Places:
   Set up 2026-12-10 (provisional, to be reviewed): annotated tags `pack-v5-DATE` on the commit a
   published build was made from: `pack-v5-2026-12-07` (4aed20f, the old engine's last) and `pack-v5-2026-12-10`
   (34a6962, the model's first). No files are attached to a tag yet.
+  Since the deploy moved to CI (2026-12-17, docs/deploy.md) the `deploy` job sets the tag, on a push to main, when the built
+  `pack/vN/index.json` differs from the live one; later the same day `.2`, `.3` (UTC date).
 
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Python is build-time only
   (`render/page.py` → a JSON page view, its docstring the contract); `web/` (TypeScript, harfbuzzjs) shapes, lays out

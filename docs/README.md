@@ -13,6 +13,7 @@ Start with the [README](../README.md), then [architecture.md](architecture.md).
 | [packs.md](packs.md) | build an app on the reading packs: what to download, how to sync, the schema |
 | [../mobile/README.md](../mobile/README.md) | build and run the app's Capacitor shell (Android and iOS) |
 | [extraction.md](extraction.md) | add data from the books: the farsh import and its hand corrections, changing the uṣūl, the pipeline modules |
+| [deploy.md](deploy.md) | know how the site is built and published (CI, not a laptop), and what the maintainer sets up once |
 | [checks.md](checks.md) | run the tests and checks, and know which to run for which change |
 | [usul-model.md](usul-model.md) | read the design of the engine (`mushaf_model/`): the layers, the strata of rules, statements and relation, the waqf of Ḥamzah, what a change costs, what is left |
 | [decisions.md](decisions.md) | know the standing decisions, by topic |
