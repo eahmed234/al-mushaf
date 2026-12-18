@@ -16,7 +16,7 @@ was clean, that CI had passed, or that the packs came from the commit being depl
 | `record` (10 parts) | the whole record, every rāwī and sūrah (`tools/recorded.py check`) | |
 | `web` | `npm run typecheck`: the quick answer before `site` is done | |
 | `site` | builds from nothing, in this order: the packs (`render.pack build`, 0 errors), the vectors, the proof (`render.pack prove`, 0 failures), the page views, the stop data and its checks, `checks.api` (KFGQPC's eight riwāyāt against the engine), then in `web/` the assets, `typecheck`, `npm test` and `npm run build`. It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days) and the proofs as `proofs` (90 days) | |
-| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed. Stop-data or web-only changes get no tag | `python`, `record`, `web`, `site` |
+| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data or web-only changes get no tag | `python`, `record`, `web`, `site` |
 
 `deploy` runs only on a push to `main` (not on a branch or a pull request), and only when all four jobs passed. It
 publishes nothing, and passes, when:
@@ -111,6 +111,13 @@ it starts the run that deploys.
   into a button; then add `environment: production` to the `deploy` job. It was left out so the workflow works with
   repository secrets alone.
 - A second owner for the Cloudflare account and the GitHub repository, with recovery codes stored apart (audit §4).
+
+## Evidence that CI's build is the laptop's
+
+On 2026-12-18 the `site` job built the packs of a commit from nothing, and every bundle and catalogue the index names (1,520
+bundles, the options catalogues) was byte-identical to the site then live, which had been built on the laptop from its
+incremental `build/` of the same data. The two indexes differed only in `build`, the stamp the build adds. So the first CI
+deploy changes nothing a reader sees unless the commit changed it.
 
 ## What is checked, and what is not
 
