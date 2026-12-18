@@ -536,6 +536,7 @@
   <div id="firstrun" class="topnote" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="linknote" class="topnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="topnote"><span>al-Mushaf needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
   <div id="error" role="alert"></div>
   <div class="app">
     <div class="reader">
@@ -577,6 +578,7 @@
       <label class="row">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
       <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
       <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
+      <p class="note" id="version"></p>
     </div>
   </section>
   <section id="rawi-sheet" class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="rawi-h" hidden>
@@ -621,6 +623,6 @@
   </section>
   <div id="scrim"></div>
   <div id="card" role="dialog" aria-label="Word" hidden></div>
-  <script type="module" src="/src/demo.ts"></script>
+  <script type="module" src="/src/web.ts"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { PACK_SCHEMA, type PackIndex } from "../src/pack.ts";
-import { MemoryStorage, PackStore, sha256Hex, type Progress, type Seed } from "../src/store.ts";
+import { MemoryStorage, PackStore, sha256Hex, StorageError, type FileStorage, type Progress, type Seed } from "../src/store.ts";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const ORIGIN = "https://site.test";
@@ -69,7 +69,7 @@ class Site {
 
 const CONTENT = { "a/p001-008": '{"a":1}', "a/p009-016": '{"a":2}', "a/p017-024": '{"a":3}', "a/options": '{"o":"a"}', "b/p001-008": '{"b":1}', "b/options": '{"o":"b"}' };
 const store = (site: Site, storage = new MemoryStorage(), concurrency = 1) =>
-  new PackStore(storage, { origin: ORIGIN, fetch: site.fetch, concurrency, fileTries: 2, rounds: 2 });
+  new PackStore(storage, { origin: ORIGIN, fetch: site.fetch, concurrency, fileTries: 2, rounds: 2, retryMs: 0, fileTimeoutMs: 200 });
 
 test("a file whose bytes do not match the index is never stored, and the rāwī is not available", async () => {
   const site = new Site(CONTENT);
@@ -355,6 +355,105 @@ test("seed: an app update that ships another seed starts again from it", async (
   await s2.open();
   assert.equal(st.files.size, 0);
   assert.deepEqual(s2.index, newer);
+});
+
+// --- failures a reader meets (audit 2026-12-17 §2) -------------------------------------------------------------------
+
+/** A fetch that never answers a file until its signal aborts, like a connection that stalls. */
+const stall = (real: typeof fetch, only: string, times = Infinity): typeof fetch => {
+  let n = 0;
+  return (u, i) => String(u).endsWith(only) && n++ < times
+    ? new Promise<Response>((_, no) => { i?.signal?.addEventListener("abort", () => no(i.signal!.reason)); })
+    : real(u, i);
+};
+
+test("a download that stalls ends in a message, after its tries, not in 'Downloading' for good", async () => {
+  const site = new Site(CONTENT);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p009-016"].file;
+  site.fetch = stall(site.fetch, f);
+  const st = new MemoryStorage(), s = store(site, st);
+  const t0 = Date.now();
+  const r = await s.download("a");
+  assert.equal(r.status, "offline", "a value for the page, not a hang");
+  assert.match(r.message, /no data for 0 s|no data for/);
+  assert.match(r.message, /after 2 tries/);
+  assert.ok(r.message.includes(f));
+  assert.ok(Date.now() - t0 < 5000);
+  assert.equal(s.available("a"), false);
+  assert.equal(await st.get("state.json"), null, "nothing switched");
+});
+
+test("a download that stalls once and then answers is retried and stored", async () => {
+  const site = new Site(CONTENT);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p009-016"].file;
+  site.fetch = stall(site.fetch, f, 1);
+  const s = store(site);
+  assert.equal((await s.download("a")).status, "ok");
+  assert.ok(s.available("a"));
+});
+
+test("a lost connection mid-file is retried before the round is given up", async () => {
+  const site = new Site(CONTENT);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p001-008"].file;
+  const real = site.fetch;
+  let n = 0;
+  site.fetch = async (u, i) => { if (String(u).endsWith(f) && n++ === 0) throw new TypeError("connection reset"); return real(u, i); };
+  assert.equal((await store(site).download("a")).status, "ok");
+  assert.equal(n, 2, "tried again once");
+});
+
+test("an index answered with a web page (200 and HTML) is told from a bad index and from a missing one", async () => {
+  const site = new Site(CONTENT);
+  site.fetch = async () => new Response("<!doctype html><title>al-Mushaf</title>", { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  const r = await store(site).download("a");
+  assert.equal(r.status, "failed");
+  assert.match(r.message, /web page, not the index/);
+  // and with the 404.html in place the same request is a 404: retired
+  site.fetch = async () => new Response("<!doctype html>", { status: 404, headers: { "content-type": "text/html" } });
+  assert.equal((await store(site).download("a")).status, "retired");
+});
+
+test("a pack file answered with a web page is named so, not as a hash mismatch", async () => {
+  const site = new Site(CONTENT);
+  const idx = (site.idx = await site.index());
+  const f = idx.bundles["a/p001-008"].file;
+  const real = site.fetch;
+  site.fetch = async (u, i) => String(u).endsWith(f) ? new Response("<!doctype html>", { headers: { "content-type": "text/html" } }) : real(u, i);
+  const r = await store(site).download("a");
+  assert.equal(r.status, "failed");
+  assert.match(r.message, /web page/);
+});
+
+test("storage that will not open is a StorageError that says so, not a bare rejection", async () => {
+  const blocked: FileStorage = {
+    get: async () => { throw new DOMException("The operation is insecure.", "SecurityError"); },
+    put: async () => {}, delete: async () => {}, list: async () => [],
+  };
+  const s = new PackStore(blocked, { origin: ORIGIN });
+  await assert.rejects(s.open(), (e: Error) => e instanceof StorageError && /storage/.test(e.message) && /insecure/.test(e.message));
+});
+
+test("seed: a seed index that differs only in its build stamp is the same seed (an app rebuild keeps the downloads)", async () => {
+  const { site, seed, mk } = await seeded();
+  const st = new MemoryStorage();
+  await site.redeploy({ ...CONTENT, "a/p001-008": '{"a":"x"}' });
+  const s1 = mk(st);
+  await s1.open();   // the seed's id is made here: a sync without an open writes a state with none
+  assert.equal((await s1.update()).status, "ok");
+  const n = st.files.size;
+  assert.ok(n > 1);
+  const stamped: Seed = { ...seed, index: { ...seed.index, build: { commit: "abc1234567", date: "2026-12-18" } } };
+  const s2 = new PackStore(st, { origin: ORIGIN, fetch: site.fetch, seed: stamped });
+  await s2.open();
+  assert.equal(st.files.size, n, "nothing dropped");
+  // broken input: another seed (a changed file) does drop it
+  const other: Seed = { index: await site.index(), read: async () => null };
+  other.index.bundles["a/p001-008"] = { ...other.index.bundles["a/p001-008"], sha256: "0".repeat(64) };
+  await new PackStore(st, { origin: ORIGIN, fetch: site.fetch, seed: other }).open();
+  assert.equal(st.files.size, 0);
 });
 
 test("the app build: pack/v5/index.json lists only files the build holds, with the right sha256 (when built: npm run build:app)", { skip: !existsSync(fileURLToPath(new URL("../dist-app/index.html", import.meta.url))) && "dist-app/ not built" }, async () => {

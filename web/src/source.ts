@@ -2,6 +2,7 @@
  *  source reads the site's own `pack/v{schema}/` (same origin); the app's (app.ts) reads the pack store, which is
  *  filled from the site (store.ts, docs/packs.md). Everything else the demo loads (the font, site.json) is the same. */
 import { packIndexPath, PACK_SCHEMA, type PackIndex } from "./pack.ts";
+import { fetchJson } from "./load.ts";
 
 export interface PackSource {
   /** Lists the bundles and catalogues; every file it lists can be read. */
@@ -9,15 +10,13 @@ export interface PackSource {
   json<T>(file: string): Promise<T>;
 }
 
-/** The deployed site's own packs, same origin: what the demo has always done. */
+/** The deployed site's own packs, same origin: what the demo has always done. A file that is missing, a web page where a
+ *  file should be, a stall: each is a `LoadError` that names the file (src/load.ts). */
 export async function webSource(): Promise<PackSource> {
-  const index = await fetch("/" + packIndexPath()).then((r) => r.json() as Promise<PackIndex>);
+  const index = await fetchJson<PackIndex>("/" + packIndexPath(), { what: "the pack index" });
   return {
     index,
-    json: (file) => fetch(`/pack/v${PACK_SCHEMA}/${file}`).then((r) => {
-      if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
-      return r.json();
-    }),
+    json: (file) => fetchJson(`/pack/v${PACK_SCHEMA}/${file}`, { what: `the reading file ${file}`, timeoutMs: 60_000 }),
   };
 }
 

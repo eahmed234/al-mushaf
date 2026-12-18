@@ -27,7 +27,7 @@ take it from the index.
 The index (`PackIndex` in `web/src/pack.ts`):
 
 ```json
-{"schema": 5, "layout": "madinah15",
+{"schema": 5, "layout": "madinah15", "build": {"commit": "3b9d29f0aa", "date": "2026-12-17"},
  "bundles": {
    "hafs/p001-008": {"file": "madinah15/hafs/p001-008.88ac9f45052edb79.json",
                      "sha256": "88ac9f45052edb79638dfbf505bcf6fa416244a7b91ec96e689e6e33590af6e6",
@@ -39,6 +39,10 @@ The index (`PackIndex` in `web/src/pack.ts`):
    "…": {}}}
 ```
 
+- `build` (from 2026-12-17; optional, absent in an older index): the commit and the day (UTC) of the publish, and
+  `"dirty": true` when the inputs had uncommitted edits (`web/scripts/site_files.ts buildStamp`). The site shows it in
+  the View sheet, so a report can name the data the reader saw. A client that sorts or compares an index by its
+  files leaves it out: it changes every day and says nothing about the files.
 - `bundles`: one entry per rāwī and bundle, keyed `"{rawi}/pAAA-BBB"`. `pages` is the first and last page the file
   holds (every page between them is in it). `file` is relative to the index's folder.
 - `options`: one catalogue per rāwī: the keys a reader can switch, their wujūh and labels, and the taḥrīr constraints

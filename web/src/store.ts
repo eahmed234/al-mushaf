@@ -18,6 +18,7 @@
  * No network, a retired schema and a bad file are values (`SyncOutcome`), never exceptions the page dies of.
  */
 import { PACK_SCHEMA, packIndexPath, type IndexFile, type PackIndex } from "./pack.ts";
+import { StartupError } from "./load.ts";
 
 export const DEFAULT_ORIGIN = "https://al-mushaf.pages.dev";
 
@@ -174,8 +175,12 @@ export interface StoreOptions {
   seed?: Seed;
   fetch?: typeof fetch;
   schema?: number;
-  /** Tries a file gets before the round is given up (a wrong or missing file). */
+  /** Tries a file gets before the round is given up (a wrong or missing file, a stalled or lost connection). */
   fileTries?: number;
+  /** The most one try of a file may take, the body included: a download that stalls ends here, not never. */
+  fileTimeoutMs?: number;
+  /** Pause before the next try of a file after a stall or a lost connection is this times the try's number. */
+  retryMs?: number;
   /** Rounds from the index (docs/packs.md step 4: "two or three tries"). */
   rounds?: number;
   concurrency?: number;
@@ -187,6 +192,9 @@ const matches = async (b: Uint8Array, e: IndexFile) => b.length === e.bytes && (
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 class Offline extends Error {}
+/** The device would not open its storage (blocked by the browser, a private window, no room): nothing can be kept, and the
+ *  start-up error box says so (src/startup.ts). */
+export class StorageError extends StartupError {}
 class Stale extends Error {}   // a file the index lists is missing or wrong: the site was deployed since the index
 
 export class PackStore {
@@ -194,7 +202,7 @@ export class PackStore {
   readonly schema: number;
   private state: State | null = null;
   private readonly net: typeof fetch;
-  private readonly o: Required<Pick<StoreOptions, "fileTries" | "rounds" | "concurrency">>;
+  private readonly o: Required<Pick<StoreOptions, "fileTries" | "fileTimeoutMs" | "retryMs" | "rounds" | "concurrency">>;
   /** What `open` found wrong with `state.json`, if anything (a store with no readable state has nothing available). */
   stateProblem: string | null = null;
 
@@ -209,15 +217,18 @@ export class PackStore {
     this.origin = (opts.origin ?? DEFAULT_ORIGIN).replace(/\/+$/, "");
     this.schema = opts.schema ?? PACK_SCHEMA;
     this.net = opts.fetch ?? ((...a) => globalThis.fetch(...a));
-    this.o = { fileTries: opts.fileTries ?? 3, rounds: opts.rounds ?? 3, concurrency: opts.concurrency ?? 4 };
+    this.o = { fileTries: opts.fileTries ?? 3, fileTimeoutMs: opts.fileTimeoutMs ?? 60_000, retryMs: opts.retryMs ?? 500, rounds: opts.rounds ?? 3, concurrency: opts.concurrency ?? 4 };
   }
 
   /** Read the stored state and carry out the removals an earlier sync deferred. */
   async open(): Promise<void> {
     this.state = null;
     this.stateProblem = null;
-    this.seedId = this.seed ? await sha256Hex(enc.encode(JSON.stringify(this.seed.index))) : undefined;
-    const raw = await this.storage.get("state.json");
+    // the seed is the same seed whatever build stamped its index: only a change of files is another seed
+    this.seedId = this.seed ? await sha256Hex(enc.encode(JSON.stringify({ ...this.seed.index, build: undefined }))) : undefined;
+    let raw: Uint8Array | null;
+    try { raw = await this.storage.get("state.json"); }
+    catch (e) { throw new StorageError(`the browser would not open this device's storage for the readings (${(e as Error)?.message ?? e}); it may be blocked, for instance in a private window`); }
     if (!raw) return;
     try {
       const s = JSON.parse(dec.decode(raw)) as State;
@@ -270,7 +281,11 @@ export class PackStore {
     if (r.status === 404) return { status: "retired", message: `pack schema ${this.schema} is retired on ${this.origin}: this app needs updating; what is stored still works` };
     if (!r.ok) return { status: "offline", message: `${this.origin} answered HTTP ${r.status} for the index` };
     try {
-      const index = JSON.parse(await r.text()) as PackIndex;
+      const text = await r.text();
+      // a 200 that is a web page (a site with no 404.html, a captive portal) is not a bad index: say what it is
+      if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html") || /^\s*</.test(text))
+        return { status: "failed", message: `${this.origin} answered the index request with a web page, not the index` };
+      const index = JSON.parse(text) as PackIndex;
       if (index.schema !== this.schema || !index.bundles || !index.options) throw new Error(`not a schema ${this.schema} index`);
       return { status: "ok", index };
     } catch (e) { return { status: "failed", message: `the index from ${this.origin} is unreadable: ${(e as Error).message}` }; }
@@ -375,15 +390,22 @@ export class PackStore {
 
   private async fetchOne(e: IndexFile): Promise<void> {
     let why = "";
-    for (let t = 1; t <= this.o.fileTries; t++) {
-      let r: Response;
+    const tries = this.o.fileTries;
+    for (let t = 1; t <= tries; t++) {
+      if (t > 1 && this.o.retryMs) await new Promise((ok) => setTimeout(ok, this.o.retryMs * (t - 1)));
       // a retry goes past the web view's HTTP cache: pack files are served as immutable, so a plain fetch would be
-      // answered with the same wrong bytes again (seen in the Android emulator, 2026-12-07)
-      try { r = await this.net(this.url(e.file), t > 1 ? { cache: "reload" } : undefined); } catch (x) { throw new Offline(`the connection broke while downloading ${e.file} (${(x as Error).message})`); }
+      // answered with the same wrong bytes again (seen in the Android emulator, 2026-12-07). Every try has a time limit
+      // that covers the body too: a stalled download ends in a retry and then a message, not in "Downloading…" for good.
+      const init: RequestInit = { ...(t > 1 ? { cache: "reload" as const } : {}), signal: AbortSignal.timeout(this.o.fileTimeoutMs) };
+      const lost = (x: unknown) => (x as { name?: string })?.name === "TimeoutError" || (x as { name?: string })?.name === "AbortError"
+        ? `${e.file}: no data for ${(this.o.fileTimeoutMs / 1000).toFixed(0)} s` : `${e.file}: the connection broke (${(x as Error).message})`;
+      let r: Response;
+      try { r = await this.net(this.url(e.file), init); } catch (x) { why = lost(x); if (t < tries) continue; throw new Offline(`${why}, after ${tries} tries`); }
       if (r.status === 404) throw new Stale(`${e.file}: HTTP 404 (the site was deployed after the index was fetched)`);
       if (!r.ok) { why = `${e.file}: HTTP ${r.status}`; continue; }
+      if ((r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) { why = `${e.file}: the site answered with a web page, not the file`; continue; }
       let b: Uint8Array;
-      try { b = new Uint8Array(await r.arrayBuffer()); } catch (x) { throw new Offline(`the connection broke while downloading ${e.file} (${(x as Error).message})`); }
+      try { b = new Uint8Array(await r.arrayBuffer()); } catch (x) { why = lost(x); if (t < tries) continue; throw new Offline(`${why}, after ${tries} tries`); }
       if (!(await matches(b, e))) { why = `${e.file}: ${b.length} bytes, sha256 not the index's`; continue; }
       await this.storage.put(e.file, b);   // only a file that is what the index says is ever stored
       return;

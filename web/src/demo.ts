@@ -11,6 +11,8 @@ import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
 import { changedSlots, defaultView, farshFeature, farshText, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { packSource } from "./source.ts";
+import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
+import { versionLine } from "./version.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
 import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
@@ -63,12 +65,16 @@ interface Site {
 }
 
 const t0 = performance.now();
+// each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
 const [shaper, site, source] = await Promise.all([
-  fetch(`/${MADINA.file}`).then((r) => r.arrayBuffer()).then((b) => Shaper.load(b, MADINA)),
-  fetch("/site.json").then((r) => r.json() as Promise<Site>),
+  // the font's URL carries the hash of its bytes (vite.config.ts), so the browser may keep it for good (_headers)
+  fetchBytes(`/${MADINA.file}${typeof __FONT_V__ === "string" ? `?v=${__FONT_V__}` : ""}`, { what: "the font", timeoutMs: 60_000 })
+    .then((b) => during("the text shaper would not start", () => Shaper.load(b, MADINA))),
+  fetchJson<Site>("/site.json", { what: "the site's list of sūrahs and ruwāt (site.json)" }),
   packSource(),   // the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
 ]);
 const packIndex = source.index;
+$("version").textContent = versionLine(packIndex);   // which data this is, for a bug report (the View sheet's last line)
 /** Per rāwī: [bundle, first page, last page, file]. */
 const bundles: Record<string, [bundle: string, first: number, last: number, file: string][]> = {};
 for (const [key, e] of Object.entries(packIndex.bundles)) {
@@ -100,7 +106,7 @@ const cache = new Map<string, Promise<unknown>>();
 /** A file by name: a page view from the site (`url`), else a pack file (relative to the index) from the pack source. */
 function get<T>(file: string, url = false): Promise<T> {
   if (!cache.has(file)) {
-    const p = url ? fetch("/" + file).then((r) => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); }) : source.json(file);
+    const p = url ? fetchJson("/" + file, { what: `the page view ${file}` }) : source.json(file);
     p.catch(() => cache.delete(file));
     cache.set(file, p);
   }
@@ -550,7 +556,7 @@ function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
   const a = site.ayat?.[rawi];
   if (!a) return null;
   if (!ayahIx.has(a.file)) {
-    const p = fetch("/" + a.file).then((r) => { if (!r.ok) throw new Error(`${a.file}: HTTP ${r.status}`); return r.json(); }).then((j: { surahs: AyahIndex }) => j.surahs);
+    const p = fetchJson<{ surahs: AyahIndex }>("/" + a.file, { what: `the āyah index ${a.file}` }).then((j: { surahs: AyahIndex }) => j.surahs);
     p.catch(() => ayahIx.delete(a.file));
     ayahIx.set(a.file, p);
   }
@@ -891,7 +897,7 @@ async function draw() {
     const stack = e instanceof Error ? e.stack ?? e.message : String(e);
     main.replaceChildren();
     shownKey = "";
-    errorBox.innerHTML = `<p>Page ${page} could not be opened. If you are offline, reconnect and try again.</p>` +
+    errorBox.innerHTML = `<p>Page ${page} could not be opened${e instanceof LoadError ? `: ${esc(startupMessage(e))}` : ""}. If you are offline, reconnect and try again.</p>` +
       `<button data-retry>Try again</button>` + (DEV ? `<pre>${esc(stack)}</pre>` : "");
     errorBox.querySelector("[data-retry]")!.addEventListener("click", () => { errorBox.replaceChildren(); draw(); });
   }

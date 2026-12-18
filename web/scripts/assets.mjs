@@ -10,7 +10,10 @@
 //   stop/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/stops.py built it: how each word is drawn
 //                                          when the reader stops on it; each page's stops must have been made against
 //                                          the pack page published here (`base`), else the publish fails
-//   _headers                               Cloudflare Pages: the content-named files cached for good
+//   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/site_files.ts)
+//   404.html                               what Pages serves, with status 404, for a path the site does not have
+//                                          (without it Pages answers 200 with the app); pack/v{schema}/index.json also
+//                                          carries `build`: the commit and day of this publish
 //   page/madinah15/{rawi}_p{NNN}.json      default page views (render/page.py), only for pages that have no pack
 //   site.json                              the views per rāwī and the sūrahs (name and first page, from the Ḥafṣ views'
 //                                          surah_header lines); each sūrah's Latin name (`en`) and the juzʾ each page
@@ -33,6 +36,7 @@ import { dirname, join } from "node:path";
 import { assertNoBookText, assertPublic, slimCatalogue } from "../src/publish.ts";
 import { PACK_SCHEMA } from "../src/pack.ts";
 import { cacheHeaders, packTree, packTreeProblems, publishBundle } from "./pack_contract.ts";
+import { assetHeaders, buildStamp, notFoundPage } from "./site_files.ts";
 import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "./stop_contract.ts";
 import { STOP_SCHEMA } from "../src/stops.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
@@ -130,6 +134,8 @@ for (const [file, text] of tree.files) {
   mkdirSync(dirname(join(vdir, file)), { recursive: true });
   writeFileSync(join(vdir, file), text);
 }
+// which build this is, so that a bug report can name the data the reader saw (src/version.ts shows it)
+tree.index.build = buildStamp(repo);
 writeFileSync(join(vdir, "index.json"), JSON.stringify(tree.index));
 const problems = packTreeProblems(vdir);
 if (problems.length) fail(`the published packs are not their index:\n  ${problems.slice(0, 20).join("\n  ")}`);
@@ -158,7 +164,9 @@ if (existsSync(join(stops, "index.json"))) {
   const ruw = new Set(Object.keys(st.index.bundles).map((k) => k.split("/")[0]));
   stopNote = ` + stop/v${STOP_SCHEMA}: ${st.files.size} bundles (${ruw.size} ruwāt, ${(sraw / 1e6).toFixed(2)} MB)`;
 }
-writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT) + (stopNote ? stopHeaders(LAYOUT) : ""));
+writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT) + (stopNote ? stopHeaders(LAYOUT) : "") + assetHeaders());
+// a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
+writeFileSync(join(pub, "404.html"), notFoundPage());
 const nb = Object.keys(tree.index.bundles).length;
 
 // default views for pages without a pack; the sūrahs from Ḥafṣ's
