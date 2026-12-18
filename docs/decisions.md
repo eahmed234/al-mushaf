@@ -37,6 +37,11 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
 - **Farsh of record for 7-114: al-Wāfī and al-Īḍāḥ** (ruled 2026-12-01). **al-Wāfī wins a disagreement** between the
   books (and against al-Futūḥ, e.g. 6:33 يحزن) unless ruled otherwise. 1-6 were built from the three books.
   `data/farsh_books/`, `data/farsh_text/`; the API reads these two.
+- **For the three, the Durrah with al-Īḍāḥ is final** (ruled 2026-12-17): Abū Jaʿfar, Yaʿqūb and Khalaf al-ʿĀshir
+  read as al-Īḍāḥ says. al-Wāfī states only the seven, so a farsh row that gives one of their six ruwāt a value on a
+  `wafi` cite (their aṣl carried into a seven's option) does not stand against `idah`. First cases: Yaʿqūb's stop
+  yāʾ at 22:54 and 50:41 (idah 156, over wafi 301 and 363) and 2:269 (idah 155, budur 55), in
+  `data/statements/ya_zaida.yaml`.
 - **al-Budūr is a targeted third reading per batch** (decided 2026-12-02), not extracted in full: `checks.budur_lookup`
   finds the sentences, a reader gives verdicts (`pipeline/prompt_budur.md`, `pipeline/out/budur_verdicts/`),
   `checks.budur_lookup --sort` sorts them. No reading changes on al-Budūr alone. Read al-Budūr's terms page first

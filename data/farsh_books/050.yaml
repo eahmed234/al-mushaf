@@ -183,8 +183,11 @@
     reading: بحذف الياء وقفاً
     cite: wafi 363
     book: wafi
-    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    implied: [ruways, rawh]
     base: true
+  usul: {ruways: 'ya_zaida: yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it', rawh: 'ya_zaida: yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps
+      it'}
 - place: ['50:44:2']
   words: تَشَقَّقُ
   where: listed

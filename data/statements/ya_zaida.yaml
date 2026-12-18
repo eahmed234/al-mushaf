@@ -717,5 +717,15 @@
     rawh: [kept_waqf]
   cite: [idah 155, idah 156]
   where:
-    place: ['4:146:14', '6:57:18', '10:103:9', '20:12:7', '27:18:5', '28:30:6', '30:53:3', '37:163:4', '54:5:4',
-      '55:24:2', '79:16:4', '81:16:1']
+    place: ['4:146:14', '6:57:18', '10:103:9', '20:12:7', '22:54:16', '27:18:5', '28:30:6', '30:53:3', '37:163:4',
+      '50:41:3', '54:5:4', '55:24:2', '79:16:4', '81:16:1']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+  cite: [idah 155, budur 55]
+  where:
+    place: ['2:269:6']

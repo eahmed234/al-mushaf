@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 650, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-17 | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,013 ran, 4 expected failures (87 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 190 pass (2026-12-17; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-15 | `python3 tools/test.py` |
+| Tests | 1,119 ran, 4 expected failures (94 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 190 pass (2026-12-17; 4 min from nothing, 16 s when little changed; not run by CI) | 2026-12-17 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -54,6 +54,10 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 - **Khalaf against the print (2026-12-12; log entry of that name), left:** stop-on-hamzah faults (~88, ~50 words, 9
   places) and ~1,400 stop forms with no label. The imālah and sakt were fixed on 2026-12-15 (log, "Imālah and sakt
   missing"); seen then, not fixed: 30:39:4's imālah at a stop, a dead Warsh statement (wafi 148), 23:44 for Abū ʿAmr.
+- **Yaʿqūb against the print (2026-12-17; log entry of that name), left:** the order of Ruways's two wujūh at the
+  ḍammah-then-kasrah pair of hamzahs (2:213 kind; idah 98, wafi 96-97, budur 41) and at his khulf places of
+  idghām; by eye, not yet beside our render: the ishmām dot on قيل, the second hamzah's yāʾ at 7:28, 67:16-17,
+  72:20's alif; seen, not touched: al-Bazzī and Qunbul at 22:54:16 (wafi 301), Ibn Kathīr's khulf at 50:41:3.
 - **Two hamzahs with kasrah across words, as drawn** (2026-12-15; crops `build/khalaf_fix/7_*.png`): the ibdāl is a
   bare alif where Warsh's print adds a small yāʾ; at 2:31 it also lacks the maddah of its ishbāʿ (wafi 94).
 - **Left by the idghām ṣaghīr rule:** Warsh's wujūh at 69:28 tied to his naql at 69:19-20 (budur 327); 4:81 and the

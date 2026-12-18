@@ -6,7 +6,8 @@ and the engine).
 2. Ruways' idghām kabīr (idah 62-67): the khulf at 2:20, 2:79, 2:176 only, iẓhār at the other الكتاب بالحق (idah 64-65);
    إنك كنت 12:29 is al-Sūsī's alone (budur 26, 162; idah 63 names Ṭāhā's); تتمارى 53:55 (Yaʿqūb) and تتفكروا 34:46
    (Ruways) merge the first tāʾ in waṣl, both read starting on the word (idah 66-67, budur 262, 308).
-3. Yaʿqūb's yāʾāt zawāʾid: the yāʾ dropped in waṣl before a sākin is kept at a stop (idah 155-156); the āyah-end yāʾāt
+3. Yaʿqūb's yāʾāt zawāʾid: the yāʾ dropped in waṣl before a sākin is kept at a stop (idah 155-156), 2:269's with the
+   kasrah of the tāʾ (idah 155, budur 55), 22:54 and 50:41 over al-Wāfī's rows (decisions.md, 2026-12-17); the āyah-end yāʾāt
    (idah 176-178); يا عباد فاتقون 39:16 (idah 178, 184).
 """
 import unittest
@@ -90,7 +91,10 @@ class RuwaysKabir(unittest.TestCase):
 
 class YaqubZawaid(unittest.TestCase):
     AT_STOP = ("4:146:14", "6:57:18", "10:103:9", "20:12:7", "27:18:5", "28:30:6", "30:53:3", "37:163:4", "54:5:4",
-               "55:24:2", "79:16:4", "81:16:1", "5:3:39", "36:23:6")
+               "55:24:2", "79:16:4", "81:16:1", "5:3:39", "36:23:6",
+               # idah 156 over the farsh rows of wafi 301 and 363, which gave the six the seven's dropping
+               # (decisions.md, 2026-12-17: for the three, the Durrah with al-Īḍāḥ is final)
+               "22:54:16", "50:41:3")
 
     def test_kept_at_a_stop_only(self):
         for s in self.AT_STOP:
@@ -99,6 +103,20 @@ class YaqubZawaid(unittest.TestCase):
                 self.assertEqual(word(r, s).text.count("ۦ"), word("hafs", s).text.count("ۦ"), (r, s))
                 self.assertEqual(alone(r, [s], {0})[0].count("ۦ"), 1, (r, s))
             self.assertEqual(alone("hafs", [s], {0})[0].count("ۦ"), 0, s)
+
+    def test_yuti_of_al_baqarah(self):
+        """2:269 (idah 155, budur 55): Yaʿqūb reads the tāʾ with kasrah in waṣl and keeps the yāʾ at a stop; the rest
+        read Ḥafṣ's fatḥah, with no yāʾ at a stop."""
+        s = "2:269:6"
+        hafs = word("hafs", s).text
+        self.assertEqual(hafs.count("َ"), 1)
+        for r in YAQUB:
+            self.assertEqual(word(r, s).text, hafs.replace("َ", "ِ"), r)
+            self.assertEqual(value(r, s, "ya_zaida_listed"), "kept_waqf", r)
+            self.assertEqual(alone(r, [s], {0})[0].count("ۦ"), 1, r)
+        for r in ("hafs", "duri_abuamr", "ibn_wardan", "ishaq"):
+            self.assertNotIn("ِ", word(r, s).text, r)
+            self.assertEqual(alone(r, [s], {0})[0].count("ۦ"), 0, r)
 
     def test_ayah_ends(self):
         for s in ("10:71:33", "12:94:12", "23:98:5", "26:81:4", "39:16:16"):

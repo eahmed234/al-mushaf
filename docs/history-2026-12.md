@@ -1946,6 +1946,51 @@ Found beside the Ḥamzah print on 2026-12-12; each fixed at its cause, for ever
   148 names slots of other words (4:161:6, 5:62:8, 5:63:8, 10:99:8, 15:30:3, 19:95:1, 26:80:2, 38:73:3) and does
   nothing; 23:44 for Abū ʿAmr at a stop has two wujūh (budur 219), fatḥ offered.
 
+## Yaʿqūb against the print (2026-12-17)
+
+`tools/print_audit.py` on the same 67 pages as the Khalaf run (every tenth page from 3 to 603, and 1, 2, 50, 312, 440,
+604) of the printed Yaʿqūb muṣḥaf: Ruways against the main text, Rawḥ against the margin (`--book yaqub`). 246
+differences; each cause was read on the book pages and counted over all 114 sūrahs. Working files (not in git):
+`build/print_audit/ruways/`, `rawh/`, `findings_yaqub/`, `yaqub_key_notes.md`.
+- **The print:** its key is the series' (pp. 608-614, as in the Ḥamzah volume); p615 says what is black with red is what
+  Yaʿqūb stops on with a hāʾ; the same page describes Abū Jaʿfar's verse count, not Yaʿqūb's. Its āyah numbers are Kūfī
+  with stars for the other count, and agreed with ours everywhere. Every margin entry of Rawḥ agreed with the engine; no
+  difference between the two ruwāt was missing from the margin.
+- **Fixed** (0186239 and the commit after it):
+  - `silah_ha.yaml`: two `kasr_ha` statements held 22 places of أهله and 27:7, 28:29 (first) that idah 76-79 do not
+    name (the pages name only the word before امكثوا, 20:10 and 28:29, where the three read as Ḥafṣ); six ruwāt (Ibn
+    Wardān, Ibn Jammāz, Ruways, Rawḥ, Isḥāq, Idrīs) lost the ṣilah at all 24 and read a kasrah for a ḍammah at 13.
+    Removed. 67:1:3 left the بيده list (idah 76: four places) and 90:7:4 the يره list (wafi 71): Hishām now reads 90:7
+    with ḍammah and ṣilah.
+  - `idgham_kabir.yaml`, Ruways: khulf at 2:20, 2:79, 2:176 only; 2:213, 3:3, 4:105, 5:48, 39:2, 42:17 unmerged (idah
+    64-65); 12:29 out of his no-khulf list (idah 63). The tāʾ of 34:46:11 (Ruways) and 53:55:4 (both) merges when the
+    word is read on from the one before, and stays two tāʾs when started on (idah 66-67; budur 262, 308): a row
+    `at: first` in `kabir_letters.yaml`, `idgham.py` `_word_pair`; the statement had stood on 34:46:10.
+  - `ya_zaida.yaml`, Yaʿqūb: 13:30:27 out (the yāʾ is 13:30:28's, idah 176); the 17 words kept at a stop only (idah
+    155-156) are all `kept_waqf` now (20:12 and 79:16 had been kept in both states, 13 were in no statement); 10:71,
+    12:94, 23:98, 26:81 added (idah 176-177); 39:16 by word (Ruways keeps the first word's yāʾ, both keep the second's;
+    idah 178, 184); slots that were the words before a named word removed from the lists (no reading moved by that
+    except 13:30:27).
+  - 2:269:6: Yaʿqūb's kasrah on the tāʾ and the yāʾ at a stop (idah 155, budur 55), `data/farsh_edits/002.yaml`.
+    22:54:16 and 50:41:3 follow idah 156 over the rows citing wafi 301 and 363 (decisions.md, "For the three, the
+    Durrah with al-Īḍāḥ is final", 2026-12-17).
+  - Record: the first commit changed 415 of 2,280 rows, 58 (word, group of ruwāt) texts; the second 60 rows, the text at
+    2:269:6 only; KFGQPC no new difference. `tests/test_yaqub_print.py` (12 tests).
+- **Known gaps, counted again, not fixed:** 111 of the 246 are stop signs the engine gives no form for (the hāʾ al-sakt
+  on هو, هي, the feminine plural pronoun and the doubled first-person yāʾ; the tāʾ stopped on as hāʾ at 3:103, 58:8-9;
+  أيه 43:49; وكأين 29:60); the way between two sūrahs (the print's text takes sakt, the margin gives waṣl and the
+  basmalah for both ruwāt); 3:1's second wajh. 65 rows carry the `farsh` flag with Ḥafṣ's own text (the print is plain
+  there; not an error). The print's page boundary differs at 123, 533, 583, 593.
+- **Left open:**
+  - The order of Ruways's two wujūh at the ḍammah-then-kasrah pair of hamzahs (2:213 kind): the print's text takes the
+    ibdāl to wāw and gives the tas-hīl as his second; ours the reverse (idah 98, wafi 96-97, budur 41 list tas-hīl
+    first; idah 98 and wafi 97 call the ibdāl the way of most). The order at Ruways's khulf places of idghām: no page
+    says which is first.
+  - By eye, not yet set beside our render: the ishmām dot the print draws on قيل and its kind, where our record marks
+    the feature as not drawn; how the yāʾ of the second hamzah is drawn at 7:28, 67:16-17; 72:20's full alif.
+  - Seen, not touched: al-Bazzī and Qunbul at 22:54:16 (the wafi 301 row gives them the yāʾ at a stop; the engine gives
+    none) and Ibn Kathīr's khulf at 50:41:3.
+
 ## Waits on Eisa
 
 - **From the verse counts (2026-12-02):** (1) ~~Abū ʿAmr's default count for the ruʾūs al-āy~~ settled from the pages (Decisions, 2026-12-02: 79:37 taqlīl first, fatḥ

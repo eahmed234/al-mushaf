@@ -89,3 +89,15 @@
   note: the vowel or shaddah typed after the small alif moved before it, as the spine writes it; no reading changed
   text:
     hisham ibn_dhakwan: إِبۡرَٰهَـٰمُ
+
+# يؤت 2:269: Yaʿqūb reads the tāʾ with kasrah, and keeps the yāʾ at a stop (statements/ya_zaida.yaml, kept_waqf)
+- at: '2:269:6'
+  note: idah 155 (its footnote 3 corrects the print's yāʾ to the tāʾ) and budur 55 give Yaʿqūb the kasrah of the tāʾ, the rest its fatḥah; no row had the place
+  options:
+  - readers: yaqub
+    reading: بكسر التاء
+    cite: idah 155
+    text: يُؤۡتِ
+  - readers: rest
+    reading: بفتح التاء
+    cite: idah 155

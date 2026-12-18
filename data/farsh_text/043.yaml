@@ -115,7 +115,7 @@
     - '043#2 wafi 357: بفتح همزة أن'
 '43:6:4':
   hafs: نَّبِيّٖ
-  case: k2461
+  case: k2462
   status: edited
   groups:
   - text: نَّبِيّٖ
@@ -152,7 +152,7 @@
       keeps the hamz (wafi 204); the rows had added him to Nāfiʿ by his aṣl.
 '43:7:4':
   hafs: نَّبِيٍّ
-  case: k2462
+  case: k2463
   status: edited
   groups:
   - text: نَّبِيٍّ
@@ -452,7 +452,7 @@
     - '043#12 idah 357: عباد بالباء المفتوحة وألف بعدها (على أصله)'
 '43:19:8':
   hafs: أَشَهِدُواْ
-  case: k2463
+  case: k2464
   status: edited
   groups:
   - text: أَـ۬شۡهِدُواْ
@@ -1753,7 +1753,7 @@
   groups: *id004
 43:85:13:
   hafs: تُرۡجَعُونَ
-  case: k2464
+  case: k2465
   status: edited
   groups:
   - text: يُرۡجَعُونَ

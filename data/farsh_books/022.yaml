@@ -703,8 +703,11 @@
     cite: wafi 301
     book: wafi
     recurs: true
-    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    as_asl: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    implied: [ruways, rawh]
     base: true
+  usul: {ruways: 'ya_zaida: yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it', rawh: 'ya_zaida: yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps
+      it'}
 - place: ['22:58:7']
   words: قُتِلُوٓاْ
   where: here
