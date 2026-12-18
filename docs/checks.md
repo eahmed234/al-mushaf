@@ -394,6 +394,93 @@ facade gives the same forms. A dump kept before a change, compared with one afte
 in the middle of an āyah: `tools/recorded.py` records only each āyah's last word at a stop.
 About 11 s a page on one core.
 
+### The print's colours against the engine (`tools/print_colour.py`)
+
+The check the other tools are not: it needs no reader. The twelve printed muṣḥafs colour a word red, with the letter
+that differs in blue, wherever the main rāwī differs from Ḥafṣ (key, muṣḥaf p612); the engine's page view carries `hafs`
+on the same words. For the twelve ruwāt KFGQPC does not print this is the only independent test of *which words differ*
+that needs no model (the audit of 2026-12-17, §1.2-1.3, found five wrong words of Hishām's with its prototype).
+pymupdf and numpy only; the PDFs and `build/page/madinah15/` are local inputs.
+
+```bash
+.venv/bin/python tools/print_colour.py check warsh 3-30                       # build/print_colour/warsh/{summary,mismatches}.tsv, sheets/
+.venv/bin/python tools/print_colour.py run hisham ruways --pages 293-604 --jobs 7 --out build/print_colour   # several rāwīs
+.venv/bin/python tools/print_colour.py places hisham 42:13:15 53:37:1          # the verdict at named words
+.venv/bin/python tools/print_colour.py report --out build/print_colour         # report.md and findings.tsv over a run
+```
+
+How a page is read, in the order the code does it:
+
+1. The page renders at 150 dpi; the text frame is found from its border lines and cut into 15 equal bands. Lines the
+   view calls `surah_header` or `basmalah` are skipped. Long thin horizontal strokes (the underlines of the margin
+   notes) are removed from the ink first.
+2. In the middle of each band the ink's column profile gives *pieces*. One dynamic programme over the whole page lays
+   the view's items (words, āyah markers, hizb signs) on the pieces in reading order. It weighs the width of the gap
+   between two pieces (a word boundary at a wide gap costs little), how many pieces a word's letters allow (one, plus one
+   after each non-joining letter that is not last), and the width of the span against a per-letter estimate
+   (`LETTER_PX`, fitted to the print's own font). A line break forces a boundary but the items of a line are not fixed,
+   so a print that breaks a line differently from the app still aligns by word order (the Warsh print starts 2:12 one
+   line later: `test_a_line_the_print_breaks_differently_still_aligns_by_word_order`). The weights were tuned on the
+   five calibration prints by how much red and blue falls inside words the engine marks, never by a count of
+   mismatches the tool was meant to find.
+3. Red, blue and green pixels are counted per word box (a coloured pixel belongs to the line its connected component is
+   centred on, so a mark above a word does not go to the line above). A word is **coloured** when red + blue reach
+   `MINPX` (60 px: the green hamzah and other green marks leave 40-50 red pixels of edge, real words 80 or more). Green
+   alone is another class of the key (a wajh of the same letters) and is not a difference.
+4. The verdicts: *match* (coloured and marked), *print-only* (coloured, the engine does not mark it), *engine-only*
+   (marked, not coloured).
+
+**Causes the tool names.** A label is a reading aid, not a filter: every mismatch is in the tsv, and a mismatch with no
+label is a finding.
+
+| label | meaning |
+|---|---|
+| `wajh:cat=value` | one switch (or two where the relations refuse the one) of the āyah makes the engine agree with the print: the default wajh is not the one the print uses (or the print does not colour it) |
+| `marks_only` | engine-only; the letters are Ḥafṣ's and only a sign differs (the madd sign, a shaddah, a ṣilah): the print does not colour these (al-Bazzī, al-Sūsī, Qālūn's qaṣr) |
+| `ra_lam`, `red_only` | print-only, pure red (no blue letter): the key's class of a word that agrees with Ḥafṣ but has another wajh (rāʾ tarqīq, lām taghlīẓ; no rule yet, `UNRECORDED`) |
+| `imala` | Warsh and Qālūn only: a yāʾ-class word coloured red with blue where the engine's default is fatḥ and no switch of the relations reaches the print's taqlīl |
+| `partial_mark` | print-only; a small coloured mark (under 30 blue px, under 40% of the word's ink) on a word that stays black: the stop and hamzah signs of the key's class 4. Al-Ḥamzah's and Hishām's prints carry many; a real difference of one small sign hides here too, so it is listed apart, not dropped |
+| `small_blue` | print-only; under 40 blue px (one small sign: the tāʾ marbūṭah mark of Abū al-Ḥārith's print measures 26-39, Ruways's 34-37) on a word where none of the āyah's rules reads as differing from Ḥafṣ. Not a reading judged: the maintainer names what the sign is; a real one-sign difference would sit here too |
+| `ayah_end_stop` | the word before an āyah marker: the print gives the stop form, the views are waṣl |
+| `surah_edge` | the first word of a sūrah or the last of one: the way between two sūrahs (open in STATUS) |
+
+A page is flagged `align?` when its alignment cost per word is above `ALIGN_FLAG` (2.5) or more than 10 pieces were left
+unplaced; mismatches on it are suspect. Sheets (`sheets/RAWI_pNNN.png`) show, per mismatch, the engine's word (left, with
+Ḥafṣ's form beneath) beside the print's crop (right), and are made for every page with a mismatch, flagged or not.
+
+**What the five calibration prints say** (the five of KFGQPC's eight that the prints colour inline. Shuʿbah's differences are the colours of Ḥafṣ's own
+book, so he is read with `--book asim` against his own views. Qunbul and al-Dūrī ʿan Abī ʿAmr are margin rāwīs of
+al-Bazzī's and al-Sūsī's books and have no inline colour, so they cannot be calibrated this way). 68 pages each, every fourth of 3-47 and
+every sixth of 270-604 (`build/print_colour/calibration/`, 2026-12-17):
+
+| rāwī | clean / flagged pages | match | print-only labelled / not | engine-only labelled / not | precision | recall | precision, causes left out | recall, causes left out |
+|---|---|---|---|---|---|---|---|---|
+| warsh | 49 / 19 | 618 | 180 / 6 | 0 / 0 | 0.769 | 1.000 | 0.990 | 1.000 |
+| qalun | 50 / 18 | 126 | 517 / 3 | 267 / 1 | 0.195 | 0.320 | 0.977 | 0.992 |
+| bazzi | 52 / 16 | 721 | 23 / 2 | 343 / 1 | 0.966 | 0.677 | 0.997 | 0.999 |
+| susi | 47 / 21 | 492 | 33 / 10 | 232 / 1 | 0.920 | 0.679 | 0.980 | 0.998 |
+| shuba | 52 / 16 | 75 | 10 / 1 | 0 / 0 | 0.872 | 1.000 | 0.987 | 1.000 |
+
+Only pages not flagged `align?` are counted. Qālūn's raw precision is low almost wholly for one cause: the print reads the ṣilah of mīm al-jamʿ (`silah_mim=silah`, 482 of 520 words on the clean pages) where the engine's default is sukūn, so the switch that agrees is named on each word.
+
+*Precision* is the share of the print's coloured words the engine marks; *recall* the share of the engine's marked
+words the print colours; "causes left out" leaves out the mismatches that carry a label. Those two are a measure of
+the tool only where the engine is known to be right, and KFGQPC says it is for these five. Looked at by eye (31
+unlabelled mismatches on the clean pages of an earlier run of this sample, sheets beside the print): about a third are the tool's own, a coloured word
+laid on the wrong one of two neighbours (a box shifted by one word, at a line end or beside an underlined note word,
+or a blue mark of the next line); the rest are words the print really colours that the engine leaves plain
+(tanwīn and the final tāʾ in red, a word with a margin note under it): print features, not engine errors, but the
+maintainer's to name. So expect about one unexplained flag in every 200 coloured words, a third of them false.
+
+**Known limits.** The print colours more than "differs from Ḥafṣ" (pure red is a wajh, black with a red mark a stop
+form), which is why `red_only` and `ra_lam` exist and why a clean `print-only` list is not a clean engine. The wajh
+lookup tries one switch or a pair; a word that needs three switches stays unlabelled. A coloured word the tool lays
+on its neighbour appears as a pair (print-only here, engine-only beside it when the neighbour is marked), but when the
+neighbour is plain it is a lone false flag: look at the sheet before believing a flag on a page marked `align?`.
+The views are the exported ones (`render.page`); a view older than the data under it shows the old reading (the
+Hishām places showed it on 2026-12-17: the print coloured all five, the old views marked none, the re-exported views
+mark them).
+
 ## 7. Frozen tests
 
 A frozen file is one whose content may not change without the maintainer: the tests that hold a rule fixed, and the

@@ -39,7 +39,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 **Tools:** `python3 tools/ship.py` runs everything between an edit and a push, a minute or two for most fixes; deploy when GitHub passes ([docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
 `python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`;
-`tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)).
+`tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)). `tools/print_colour.py` (the print's red and blue words against the engine's marked words, for the ruwāt KFGQPC does not print; calibrated on five, precision 0.97-0.99 once the known causes are named; [§6](docs/checks.md)).
 
 ## Open
 
