@@ -38,8 +38,8 @@
     cite: idah 193
     book: idah
     recurs: true
-- place: ['29:16:1', '29:31:4']
-  words: وَإِبۡرَٰهِيمَ إِبۡرَٰهِيمَ
+- place: ['29:16:1']
+  words: وَإِبۡرَٰهِيمَ
   where: all
   options:
   - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
@@ -294,6 +294,22 @@
     cite: idah 212
     book: idah
     recurs: true
+# edited in data/farsh_edits/029.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-ʿAnkabūt among them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p. 400 line 1).
+- place: ['29:31:4']
+  words: إِبۡرَٰهِيمَ
+  where: here
+  options:
+  - readers: [hisham]
+    khulf: []
+    reading: بفتح الهاء وألف بعدها
+    cite: wafi 210
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر الهاء وياء ساكنة بعدها
+    cite: wafi 210
+    book: wafi
+    base: true
 # edited in data/farsh_edits/029.yaml: wafi 304 gives Ḥamzah and al-Kisāʾī the light jīm here and says it entails a kasrah on the nūn, where the sentence just before, on the sister word of al-Ḥijr (لمنجوهم), says the light jīm entails its sukūn; idah 248 gives Yaʿqūb the light jīm in this word (and Khalaf with him, its footnote 2) without naming the nūn's vowel. The nūn is written bare, as the nūn before the jīm in Ḥafṣ's أنجى is, following the prints of Ḥamzah, al-Kisāʾī and Yaʿqūb (p. 400 line 3), by the maintainer's ruling of 2026-12-12. The reading is given here in the page's words for the jīm alone (its clause on the nūn left in this note), since the text check would otherwise require the kasrah
 - place: ['29:32:10']
   words: لَنُنَجِّيَنَّهُۥ

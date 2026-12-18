@@ -533,6 +533,43 @@
     - '053#2 idah 192: تحريك الهاء بالضم'
     - '053#2 idah 193: بالضم (على أصله)'
     note: text of k086 (same word, same readings)
+'53:37:1':
+  hafs: وَإِبۡرَٰهِيمَ
+  case: k2470
+  status: edited
+  groups:
+  - text: وَإِبۡرَٰهَىٰمَ
+    readers:
+    - hisham
+    from:
+    - '053#12 wafi 210: بفتح الهاء وألف بعدها'
+    note: 'wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Najm among
+      them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām
+      with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām''s print (p. 527 line 12).'
+  - text: وَإِبۡرَٰهِيمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    base: true
+    from:
+    - '053#12 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 '53:43:2':
   hafs: هُوَ
   case: k2090

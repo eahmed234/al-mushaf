@@ -1,0 +1,17 @@
+# Hand corrections to the farsh of sūrah 53 (pipeline/farsh_edits.py), applied last on every rebuild.
+
+# وَإِبۡرَٰهِيمَ 53:37:1: Hishām's alif (approved 2026-12-17)
+- at: '53:37:1'
+  note: >-
+    wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one
+    in al-Najm among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in
+    al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless,
+    under a dagger alif. Coloured in Hishām's print (p. 527 line 12).
+  options:
+  - readers: hisham
+    reading: بفتح الهاء وألف بعدها
+    cite: wafi 210
+    text: وَإِبۡرَٰهَىٰمَ
+  - readers: nafi ibn_kathir abu_amr asim hamzah kisai abu_jafar yaqub khalaf_ashir ibn_dhakwan
+    reading: بكسر الهاء وياء ساكنة بعدها
+    cite: wafi 210

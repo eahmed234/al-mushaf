@@ -411,9 +411,47 @@
     - '029#12 wafi 251: بضم السين'
     - '029#12 idah 212: بضم السين'
     note: text of k787 (same word, same readings)
+'29:31:4':
+  hafs: إِبۡرَٰهِيمَ
+  case: k2459
+  status: edited
+  groups:
+  - text: إِبۡرَٰهَىٰمَ
+    readers:
+    - hisham
+    from:
+    - '029#13 wafi 210: بفتح الهاء وألف بعدها'
+    note: 'wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-ʿAnkabūt among
+      them (the last of al-ʿAnkabūt: 29:16 is read as the others read it); the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has
+      both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a
+      dagger alif. Coloured in Hishām''s print (p. 400 line 1).'
+  - text: إِبۡرَٰهِيمَ
+    readers:
+    - qalun
+    - warsh
+    - bazzi
+    - qunbul
+    - duri_abuamr
+    - susi
+    - ibn_dhakwan
+    - shuba
+    - hafs
+    - khalaf_an_hamzah
+    - khallad
+    - abul_harith
+    - duri_kisai
+    - ibn_wardan
+    - ibn_jammaz
+    - ruways
+    - rawh
+    - ishaq
+    - idris
+    base: true
+    from:
+    - '029#13 wafi 210: بكسر الهاء وياء ساكنة بعدها'
 '29:32:10':
   hafs: لَنُنَجِّيَنَّهُۥ
-  case: k2459
+  case: k2460
   status: edited
   groups:
   - text: لَنُنجِيَنَّهُۥ
@@ -427,8 +465,8 @@
     - ishaq
     - idris
     from:
-    - '029#13 wafi 304: بتخفيف الجيم المكسورة'
-    - '029#13 idah 248: بالتخفيف'
+    - '029#14 wafi 304: بتخفيف الجيم المكسورة'
+    - '029#14 idah 248: بالتخفيف'
     note: wafi 304 gives Ḥamzah and al-Kisāʾī the light jīm here and says it entails a kasrah on the nūn, where the sentence just before, on the
       sister word of al-Ḥijr (لمنجوهم), says the light jīm entails its sukūn; idah 248 gives Yaʿqūb the light jīm in this word (and Khalaf with
       him, its footnote 2) without naming the nūn's vowel. The nūn is written bare, as the nūn before the jīm in Ḥafṣ's أنجى is, following the
@@ -450,7 +488,7 @@
     - ibn_jammaz
     base: true
     from:
-    - '029#13 wafi 304: بتشديد الجيم مع فتح النون قبلها'
+    - '029#14 wafi 304: بتشديد الجيم مع فتح النون قبلها'
 '29:33:4':
   hafs: رُسُلُنَا
   case: k1527
@@ -510,9 +548,9 @@
     - ibn_jammaz
     - ruways
     from:
-    - '029#14 wafi 201: بالإشمام'
-    - '029#14 idah 190: إشمام الكسرة شيئا من الضم'
-    - '029#14 idah 190: بالإشمام'
+    - '029#15 wafi 201: بالإشمام'
+    - '029#15 idah 190: إشمام الكسرة شيئا من الضم'
+    - '029#15 idah 190: بالإشمام'
     note: 'text of k791 (same word, same readings); إشمام كسرة الحرف الأول ضما: the Ḥafṣ letters plus the feature'
   - text: سِيٓءَ
     readers:
@@ -529,8 +567,8 @@
     - idris
     base: true
     from:
-    - '029#14 idah 190: بالكسرة الخالصة'
-    - '029#14 wafi 201: كحفص (غير مذكورين)'
+    - '029#15 idah 190: بالكسرة الخالصة'
+    - '029#15 wafi 201: كحفص (غير مذكورين)'
     note: text of k791 (same word, same readings); الكسرة الخالصة / كحفص
 '29:33:17':
   hafs: مُنَجُّوكَ
@@ -551,8 +589,8 @@
     - ishaq
     - idris
     from:
-    - '029#15 wafi 304: بتخفيف الجيم وسكون النون'
-    - '029#15 idah 248: بالتخفيف'
+    - '029#16 wafi 304: بتخفيف الجيم وسكون النون'
+    - '029#16 idah 248: بالتخفيف'
     note: Yaʿqub بالتخفيف (idah 248)
   - text: مُنَجُّوكَ
     readers:
@@ -567,7 +605,7 @@
     - ibn_jammaz
     base: true
     from:
-    - '029#15 wafi 304: بتشديد الجيم وفتح النون'
+    - '029#16 wafi 304: بتشديد الجيم وفتح النون'
 '29:34:2':
   hafs: مُنزِلُونَ
   case: k1530
@@ -578,7 +616,7 @@
     - hisham
     - ibn_dhakwan
     from:
-    - '029#17 wafi 238: بتشديد الزاي'
+    - '029#18 wafi 238: بتشديد الزاي'
     note: al-Futūḥ (v4-p387-r3)
   - text: مُنزِلُونَ
     readers:
@@ -602,7 +640,7 @@
     - idris
     base: true
     from:
-    - '029#17 wafi 238: بتخفيف الزاي'
+    - '029#18 wafi 238: بتخفيف الزاي'
 '29:38:2':
   hafs: وَثَمُودَاْ
   case: k1531
@@ -617,8 +655,8 @@
     - rawh
     base: true
     from:
-    - '029#18 wafi 291: بترك التنوين'
-    - '029#18 idah 279: بترك التنوين، ويقف بحذف الألف'
+    - '029#19 wafi 291: بترك التنوين'
+    - '029#19 idah 279: بترك التنوين، ويقف بحذف الألف'
   - text: وَثَمُودٗا
     readers:
     - qalun
@@ -637,8 +675,8 @@
     - ishaq
     - idris
     from:
-    - '029#18 wafi 291: بالتنوين'
-    - '029#18 idah 279: بالتنوين، ويقف بالألف'
+    - '029#19 wafi 291: بالتنوين'
+    - '029#19 idah 279: بالتنوين، ويقف بالألف'
     note: al-Futūḥ (v4-p387-r18, v4-p388-fn1, v4-p388-r3)
 '29:41:14':
   hafs: ٱلۡبُيُوتِ
@@ -660,8 +698,8 @@
     - ishaq
     - idris
     from:
-    - '029#19 wafi 218: بكسر الباء'
-    - '029#19 idah 213: بالكسر'
+    - '029#20 wafi 218: بكسر الباء'
+    - '029#20 idah 213: بالكسر'
     note: text of k272 (same word, same readings); Kasrah on the bāʾ.
   - text: ٱلۡبُيُوتِ
     readers:
@@ -675,8 +713,8 @@
     - rawh
     base: true
     from:
-    - '029#19 wafi 218: بضم الباء'
-    - '029#19 idah 213: بضم الباء'
+    - '029#20 wafi 218: بضم الباء'
+    - '029#20 idah 213: بضم الباء'
     note: text of k272 (same word, same readings)
 '29:42:5':
   hafs: يَدۡعُونَ
@@ -693,7 +731,7 @@
     - rawh
     base: true
     from:
-    - '029#20 wafi 339: بياء الغيب'
+    - '029#21 wafi 339: بياء الغيب'
   - text: تَدۡعُونَ
     readers:
     - qalun
@@ -711,7 +749,7 @@
     - ishaq
     - idris
     from:
-    - '029#20 wafi 339: بتاء الخطاب'
+    - '029#21 wafi 339: بتاء الخطاب'
     note: 'pipeline.farsh_ops: mudari'
 '29:42:10':
   hafs: وَهُوَ
@@ -747,9 +785,9 @@
     - idris
     base: true
     from:
-    - '029#21 wafi 202: بكسر الهاء'
-    - '029#21 idah 192: تحريك الهاء بالكسر'
-    - '029#21 idah 193: بالكسر (على أصله)'
+    - '029#22 wafi 202: بكسر الهاء'
+    - '029#22 idah 192: تحريك الهاء بالكسر'
+    - '029#22 idah 193: بالكسر (على أصله)'
     note: text of k025 (same word, same readings)
 '29:49:2':
   hafs: هُوَ
@@ -801,7 +839,7 @@
     - ishaq
     - idris
     from:
-    - '029#22 wafi 339: بحذف الألف بعد الياء على التوحيد'
+    - '029#23 wafi 339: بحذف الألف بعد الياء على التوحيد'
     note: al-Futūḥ (v4-p395-fn1, v4-p395-r1, v4-p395-r2, v4-p395-r3, v4-p395-r4, v4-p395-r5, v4-p395-r6)
   - text: ءَايَٰتٞ
     readers:
@@ -818,7 +856,7 @@
     - rawh
     base: true
     from:
-    - '029#22 wafi 339: بإثبات الألف بعد الياء على الجمع'
+    - '029#23 wafi 339: بإثبات الألف بعد الياء على الجمع'
 '29:55:9':
   hafs: وَيَقُولُ
   case: k1537
@@ -837,9 +875,9 @@
     - ruways
     - rawh
     from:
-    - '029#23 wafi 339: بالنون'
-    - '029#23 idah 330: بالنون'
-    - '029#23 idah 330: بالنون من الموافقة'
+    - '029#24 wafi 339: بالنون'
+    - '029#24 idah 330: بالنون'
+    - '029#24 idah 330: بالنون من الموافقة'
   - text: وَيَقُولُ
     readers:
     - qalun
@@ -854,8 +892,8 @@
     - idris
     base: true
     from:
-    - '029#23 wafi 339: بالياء'
-    - '029#23 idah 330: بالغيب من الوفاق'
+    - '029#24 wafi 339: بالياء'
+    - '029#24 idah 330: بالغيب من الوفاق'
 '29:57:7':
   hafs: تُرۡجَعُونَ
   case: k1538
@@ -865,7 +903,7 @@
     readers:
     - shuba
     from:
-    - '029#24 wafi 340: بياء الغيب'
+    - '029#25 wafi 340: بياء الغيب'
   - text: تُرۡجَعُونَ
     readers:
     - qalun
@@ -888,7 +926,7 @@
     base: true
     from:
     - '029#3 idah 191: كحفص (غير مذكورين)'
-    - '029#24 wafi 340: بتاء الخطاب'
+    - '029#25 wafi 340: بتاء الخطاب'
     note: 'Ruways and Rawh: option 1 (فتح حرف المضارعة وكسر الجيم) is stated "للأخرى", the other slot; here they are in the tā ʾ option 4, so
       they read the Ḥafṣ word'
   - text: تَرۡجِعُونَ
@@ -897,7 +935,7 @@
     - rawh
     from:
     - '029#3 idah 191: بفتح حرف المضارعة وكسر الجيم (للأخرى)'
-    - '029#24 wafi 340: بتاء الخطاب'
+    - '029#25 wafi 340: بتاء الخطاب'
     note: 'tāʾ of khiṭāb (option 4) with the prefix fatḥah and the jīm kasrah (option 1): idah 191''s condition holds here, the return to Allah
       (ثُمَّ إِلَيۡنَا تُرۡجَعُونَ, as 30:11 k1549)'
 '29:58:5':
@@ -914,7 +952,7 @@
     - ishaq
     - idris
     from:
-    - '029#25 wafi 340: بثاء مثلثة ساكنة وواو مكسورة مخففة وياء مفتوحة'
+    - '029#26 wafi 340: بثاء مثلثة ساكنة وواو مكسورة مخففة وياء مفتوحة'
     note: ثاء ساكنة، واو مكسورة مخففة، ياء مفتوحة (wafi 340)
   - text: لَنُبَوِّئَنَّهُم
     readers:
@@ -934,7 +972,7 @@
     - rawh
     base: true
     from:
-    - '029#25 wafi 340: بياء موحدة مفتوحة وواو مكسورة مشددة وهمزة مفتوحة'
+    - '029#26 wafi 340: بياء موحدة مفتوحة وواو مكسورة مشددة وهمزة مفتوحة'
 29:60:1:
   hafs: وَكَأَيِّن
   case: k1540
@@ -960,7 +998,7 @@
     - idris
     base: true
     from:
-    - '029#26 wafi 238: كأين بهمزة مفتوحة وياء مكسورة مشددة من غير ألف'
+    - '029#27 wafi 238: كأين بهمزة مفتوحة وياء مكسورة مشددة من غير ألف'
     note: text of k221 (same word, same readings)
   - text: وَكَآئِن
     readers:
@@ -969,8 +1007,8 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '029#26 wafi 238: كائن بألف وهمزة مكسورة بين الكاف والنون من غير ياء'
-    - '029#26 idah 112: قرأها كابن كثير'
+    - '029#27 wafi 238: كائن بألف وهمزة مكسورة بين الكاف والنون من غير ياء'
+    - '029#27 idah 112: قرأها كابن كثير'
     note: 'text of k221 (same word, same readings); ابن كثير: كائن؛ ابن وردان وابن جماز قرآها كابن كثير maddah fixed 2026-12-02 (full coverage
       of 1-9): muttaṣil marked as the spine marks it / no madd lāzim without the shaddah'
 29:60:10:
@@ -993,8 +1031,8 @@
     - ibn_wardan
     - ibn_jammaz
     from:
-    - '029#27 wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
-    - '029#27 idah 192: إسكان الهاء بعد الواو والفاء واللام'
+    - '029#28 wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - '029#28 idah 192: إسكان الهاء بعد الواو والفاء واللام'
     note: 'the condition holds: لَهِيَ has the lām before the hāʾ'
   - text: لَهِيَ
     readers:
@@ -1013,9 +1051,9 @@
     - idris
     base: true
     from:
-    - '029#28 wafi 202: بكسر الهاء'
-    - '029#28 idah 192: تحريك الهاء بالكسر'
-    - '029#28 idah 193: بالكسر (على أصله)'
+    - '029#29 wafi 202: بكسر الهاء'
+    - '029#29 idah 192: تحريك الهاء بالكسر'
+    - '029#29 idah 193: بالكسر (على أصله)'
 29:66:4:
   hafs: وَلِيَتَمَتَّعُواْۚ
   case: k1542
@@ -1033,8 +1071,8 @@
     - ishaq
     - idris
     from:
-    - '029#29 wafi 340: بإسكان اللام'
-    - '029#29 idah 330: بالإسكان على أصله'
+    - '029#30 wafi 340: بإسكان اللام'
+    - '029#30 idah 330: بالإسكان على أصله'
   - text: وَلِيَتَمَتَّعُواْۚ
     readers:
     - warsh
@@ -1050,9 +1088,9 @@
     - rawh
     base: true
     from:
-    - '029#29 wafi 340: بكسر اللام'
-    - '029#29 idah 330: بكسر اللام'
-    - '029#29 idah 330: بكسر اللام على أصله'
+    - '029#30 wafi 340: بكسر اللام'
+    - '029#30 idah 330: بكسر اللام'
+    - '029#30 idah 330: بكسر اللام على أصله'
 29:69:5:
   hafs: سُبُلَنَاۚ
   case: k1543
@@ -1063,7 +1101,7 @@
     - duri_abuamr
     - susi
     from:
-    - '029#30 wafi 251: بإسكان ضم الباء'
+    - '029#31 wafi 251: بإسكان ضم الباء'
     note: 'text of k879 (same word, same readings); pipeline.farsh_ops: vowel'
   - text: سُبُلَنَاۚ
     readers:
@@ -1087,6 +1125,6 @@
     - idris
     base: true
     from:
-    - '029#30 wafi 251: بضم الباء'
-    - '029#30 idah 212: بضم الباء'
+    - '029#31 wafi 251: بضم الباء'
+    - '029#31 idah 212: بضم الباء'
     note: text of k879 (same word, same readings)

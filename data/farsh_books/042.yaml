@@ -139,18 +139,21 @@
     recurs: true
     as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     base: true
+# edited in data/farsh_edits/042.yaml: wafi 210 lists the 33 places where Hishām reads this name with a fatḥah on the hāʾ and an alif after it, this one in al-Shūrā among them; the others read it with a kasrah and a sākin yāʾ, and Ibn Dhakwān has both readings in al-Baqarah only. The rows had implied Hishām with Ḥafṣ. Written as at 19:41: the yāʾ of the rasm kept, dotless, under a dagger alif. Coloured in Hishām's print (p. 484 line 6).
 - place: ['42:13:15']
   words: إِبۡرَٰهِيمَ
-  where: all
+  where: here
   options:
-  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+  - readers: [hisham]
+    khulf: []
+    reading: بفتح الهاء وألف بعدها
+    cite: wafi 210
+    book: wafi
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
     khulf: []
     reading: بكسر الهاء وياء ساكنة بعدها
     cite: wafi 210
     book: wafi
-    recurs: true
-    as_asl: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
-    implied: [hisham, ibn_dhakwan]
     base: true
 - place: ['42:23:3']
   words: يُبَشِّرُ
