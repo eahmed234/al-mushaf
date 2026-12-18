@@ -21,7 +21,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 | Uṣūl debt | model, all 114: differ 650, all explained; uṣūl-only open 0, unread 0, a letter differs with no farsh place 0 | 2026-12-17 | `python3 -m checks.usul_debt` |
 | Uṣūl problems | 54 entries in `data/usul_problems.yaml`, 53 fixed; the one open (`usul_listed_open_after_thaw`) names a check that is gone | 2026-12-07 | `python3 -m pipeline.usul_problems` |
 | Verse counts | 0 problems | 2026-12-10 | `python3 -m checks.counts` |
-| Tests | 1,119 ran, 4 expected failures (94 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 229 pass (2026-12-17; 4 min from nothing on a quiet machine, 16 s when little changed; CI runs it in its `site` job) | 2026-12-17 | `python3 tools/test.py` |
+| Tests | 1,119 ran, 4 expected failures (94 modules; 80-110 s on 7 cores); 2 skip here (render extras under the system python); 38 files frozen ([docs/checks.md §7](docs/checks.md)); web `npm test` 235 pass (2026-12-17; 4 min from nothing on a quiet machine, 16 s when little changed; CI runs it in its `site` job) | 2026-12-17 | `python3 tools/test.py` |
 
 **Upper half (render + web + apps)**
 
@@ -39,7 +39,7 @@ been the uṣūl model since 2026-12-10; the old engine was deleted on 2026-12-1
 **Tools:** `python3 tools/ship.py` runs everything between an edit and a push, a minute or two for most fixes; CI deploys `main` when GitHub passes ([docs/deploy.md](docs/deploy.md), [docs/checks.md §4](docs/checks.md)). `.venv/bin/python tools/editor.py` (farsh editor, 127.0.0.1:8765) writes `data/farsh_edits/SSS.yaml`
 ([docs/data.md](docs/data.md#farsh_editssssyaml)) beside the fixes in `pipeline/farsh_fixes.py`, not instead of them.
 `python3 tools/check.py` after any farsh or uṣūl edit ([docs/checks.md §4](docs/checks.md)); `tools/print_sheet.py`;
-`tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)). `tools/print_colour.py` (the print's red and blue words against the engine's marked words, for the ruwāt KFGQPC does not print; calibrated on five, on clean pages 0.977-0.997 of the print's coloured words are matched or carry a named cause, which shows the causes are named, not that the engine agrees: raw precision is 0.195-0.966, a quarter to a third of pages are set aside as misaligned, and `marks_only`, `ayah_end_stop` and `partial_mark` can each hide a real difference; [§6](docs/checks.md)).
+`tools/print_audit.py` (the engine's page and stop forms beside the print, [§6](docs/checks.md)). `tools/print_colour.py` (the print's red and blue words against the engine's marked words, for the ruwāt KFGQPC does not print; calibrated on five: raw precision 0.195-0.966 on clean pages; with the named causes left out 0.969-0.996, which shows the causes are named, not that the engine agrees. Since 2026-12-18 a vowel-only difference, an āyah's last word with no stop reason, a word not placed and the mismatches of misaligned pages stay in the findings, and `hidden.tsv` lists what each label leaves out; `partial_mark` can still hide a one-sign difference; [§6](docs/checks.md)).
 
 ## Open
 

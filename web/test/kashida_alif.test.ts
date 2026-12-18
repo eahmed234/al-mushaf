@@ -15,6 +15,7 @@ import { loadShaper, loadView } from "../scripts/node.ts";
 
 const shaper = await loadShaper();
 const PAGES: [string, number][] = [["hisham", 19], ["hisham", 308], ["hisham", 527], ["ibn_dhakwan", 19], ["abul_harith", 164],
+  ["duri_kisai", 164], // the same word with the imālah's low dot after the dagger alif
   ["abul_harith", 561], ["bazzi", 291], ["ibn_jammaz", 185], ["ibn_jammaz", 194], ["ibn_jammaz", 487], ["susi", 517], ["warsh", 19]];
 /** A tatweel that carries a hamzah or a vowel of its own before the dagger alif is another letter's seat. */
 const SEAT_PAGES: [string, number][] = [["hafs", 214], ["hafs", 19]];
@@ -44,7 +45,10 @@ function fault(w: string, s: Shaped): string | null {
   if (!at.length) return "no tatweel under a dagger alif";
   if (s.glyphs.length !== p.glyphs.length) return "not the plain shaping's glyphs";
   for (const i of at) {
-    const k = s.glyphs.findIndex((g) => g.cl === i && g.ax === 0);
+    // the dagger alif, not a sign that follows it in the cluster (the imālah's low dot of سحّار for Dūrī al-Kisāʾī)
+    // (glyphs run right to left, so the cluster's first sign in reading order is its last glyph)
+    const marks = s.glyphs.map((g, j) => (g.cl === i && g.ax === 0 ? j : -1)).filter((j) => j >= 0);
+    const k = marks.length ? marks[marks.length - 1] : -1;
     if (k < 0 || s.glyphs[k].g !== p.glyphs[k].g || p.glyphs[k].g === shaper.glyphOf(0x06e7)) return `${i}: the dagger alif is not the font's`;
     const gain = baseOf(s.glyphs, k).ax - baseOf(p.glyphs, k).ax;
     if (gain < 100) return `${i}: the joint is ${gain} units longer than the font's short join`;
@@ -55,6 +59,9 @@ function fault(w: string, s: Shaped): string | null {
       if (Math.abs(d - d0) > 1) return `${i}: the dagger alif is ${d - d0} units off its letter's vowel`;
     }
     if (s.glyphs[k].dy - s.glyphs[v >= 0 ? v : k].dy !== p.glyphs[k].dy - p.glyphs[v0 >= 0 ? v0 : k].dy) return `${i}: the dagger alif is not at its height`;
+    // a sign after the dagger alif stands under it on the stretched joint, as the print draws the low dot (kisai p. 164, margin)
+    for (const j of marks) if (j !== k && Math.abs(s.glyphs[j].dx - s.glyphs[k].dx) > 150)
+      return `${i}: a sign of the dagger alif is ${s.glyphs[j].dx - s.glyphs[k].dx} units from it`;
   }
   return null;
 }
@@ -77,6 +84,17 @@ test("a dagger alif left behind its letter's stretch is caught", () => {
     const s = shaper.shapeWord(w), at = kashidaAlifAt(Array.from(w).map((c) => c.codePointAt(0)!));
     const glyphs = s.glyphs.map((g) => (at.includes(g.cl) && g.ax === 0 ? { ...g, dx: g.dx - 123 } : g));
     assert.match(fault(w, { glyphs, advance: s.advance })!, /off its letter's vowel|not at its height/, w);
+  }
+});
+
+test("a sign after the dagger alif left away from it is caught", () => {
+  const dotted = WORDS.filter((w) => /\u0640\u0670\u065c/.test(w));
+  assert.ok(dotted.length >= 1, "a low dot after the dagger alif (duri_kisai p. 164)");
+  for (const w of dotted) {
+    const s = shaper.shapeWord(w), at = kashidaAlifAt(Array.from(w).map((c) => c.codePointAt(0)!));
+    const first = s.glyphs.findIndex((g) => at.includes(g.cl) && g.ax === 0);
+    const glyphs = s.glyphs.map((g, j) => (j === first ? { ...g, dx: g.dx + 400 } : g));
+    assert.match(fault(w, { glyphs, advance: s.advance })!, /a sign of the dagger alif is/, w);
   }
 });
 
