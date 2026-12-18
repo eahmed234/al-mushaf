@@ -93,6 +93,15 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   without the yāʾ in the Shāmī muṣḥafs, as Ibn al-Jazarī saw them; Ibn Ghāzī's sharḥ of al-Jazariyyah (p. 235) has
   the muṣḥafs agree on the yāʾ outside al-Baqarah, and al-Muqniʿ and Abū Dāwūd name the Shāmī muṣḥafs for
   al-Baqarah only. Ruled 2026-12-17 to follow al-Nashr: no yāʾ at all 33 places.
+- **Ibn Dhakwān's Ibrāhīm keeps its yāʾ tooth at the 18 places outside al-Baqarah** (ruled 2026-12-18): he reads the
+  yāʾ there (wafi 210) and his word stays as Ḥafṣ's, a full yāʾ, as Ibn ʿĀmir's print draws it in its margin (pp. 98,
+  484); in al-Baqarah his yāʾ wajh is a small yāʾ over the joint, as the print's margin has it (p. 19). The pages do
+  not settle it: al-Muqniʿ (ed. Qamḥāwī pp. 41, 96), Mukhtaṣar al-Tabyīn (p. 206), Ibn Ghāzī (p. 235) and Samīr
+  al-Ṭālibīn (p. 49) limit the Shāmī omission to al-Baqarah, and al-Nashr 2/222 has some muṣḥafs omit it there only;
+  al-Nashr 2/221 has the Shāmī muṣḥafs omit it at all 33, and Kitāb al-Naqṭ (in al-Muqniʿ, p. 141) adds a letter the
+  rasm lacks in red; Dalīl al-Ḥayrān (pp. 393, 442) and al-Ṭirāz (p. 286) take the letter omitted from a yāʾ-less
+  Ibrāhīm to be the alif. No book read speaks of his word at these places. So the entry above (no yāʾ at all 33) is
+  of Hishām's word.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
