@@ -73,7 +73,7 @@ Corrections to the usual picture:
 | Engine, `render.page` views, `render.pack` | Python 3 with PyYAML | the engine's loaders import `yaml`. `render/page.py`: "Plain python3 is enough for the views". |
 | `render.page --shape-dump` | `uharfbuzz` | The `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its dumps). |
 | `render.layout`, `web/scripts/*_sheets.py` | `pymupdf` | The same extras. |
-| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `scripts/test.ts`: the corpus checks on 7 workers with a pass cache (`test/corpus.ts`), then `node --test test/`. Developed on Node 26; CI uses Node 24. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
+| `web/` | Node that runs `.ts` files directly (type stripping), npm | `npm test` runs `scripts/test.ts`: the corpus checks on 7 workers with a pass cache (`test/corpus.ts`), then `node --test test/`. Developed on Node 26; CI's `site` job uses 26 (Node 24 does not take `node --test test/`), its `web` job 24. Dependencies: harfbuzzjs 1.6.4, vite 7.1.12, typescript 5.9.3 (`web/package-lock.json`). |
 
 Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from
 the repo root.

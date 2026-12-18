@@ -106,7 +106,7 @@ cd web && npm test          # the client: layout, justification, packs, labels, 
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). CI's `site` job runs them, after it has built the packs, the views and the stop data from the commit (`.github/workflows/ci.yml`, Node 24; [deploy.md](deploy.md)); its `web` job only typechecks, as the quick answer. Run `npm test` here before a `web/` change is committed.
+The web tests read the page views and packs under `build/`: build them first (§5). CI's `site` job runs them, after it has built the packs, the views and the stop data from the commit (`.github/workflows/ci.yml`; [deploy.md](deploy.md)); its `web` job only typechecks, on Node 24, as the quick answer; the `site` job runs on Node 26, which `npm test` needs. Run `npm test` here before a `web/` change is committed.
 
 ## 2. The checks
 
