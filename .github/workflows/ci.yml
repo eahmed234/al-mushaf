@@ -126,12 +126,10 @@ jobs:
           assert not total["failures"] and not total["constraint_mismatches"] and not total["unbuilt"], total
           PY
 
-      # the page views web's tests read (docs/render.md "Rebuilding"): Ḥafṣ, Warsh and al-Sūsī on all pages, all twenty where
-      # the farsh is (pages 1-49, 268-604)
+      # the page views web's tests read: all twenty ruwāt on all 604 pages (12,080 views, and their shaping dumps). The tests
+      # name pages of single ruwāt by hand (qalun 106, khalaf_an_hamzah 137, ibn_wardan 189 …), so a smaller set fails them.
       - name: Page views
-        run: |
-          python -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
-          python -m render.page --page 1-49 268-604 --all --shape-dump
+        run: python -m render.page --pages 1-604 --all --shape-dump
 
       # the stop data (tools/ship.py `stops`), with the checks it runs on it
       - name: Stop data

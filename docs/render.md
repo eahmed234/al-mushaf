@@ -99,6 +99,8 @@ python3 tools/build_spine.py
 # (2026-12-10): the two commands below, split by pages into 7 processes on cores 0-6, took 361 s wall
 # (build/stage4/page_export/run.sh, 0 errors); one process alone takes about 0.25 s a view. 38 more views of single
 # ruwāt on pages 50-267 (build/stage4/page_export/extra_cmds.txt) were exported for corpus checks, 8,412 in all.
+# CI's `site` job (docs/deploy.md) exports every rāwī on every page instead, 12,080 views: web's tests name pages of single
+# ruwāt by hand (qalun 106, khalaf_an_hamzah 137, ibn_wardan 189 …) and fail on a smaller set: `$PY -m render.page --pages 1-604 --all --shape-dump`
 $PY -m render.page --pages 1-604 --ruwat hafs warsh susi --shape-dump
 # all 20 ruwāt on pages 1-49, on 268-293 (the farsh of 16-17) and on 294-604 (the farsh of 18-114), so the corpus
 # checks and the shaping parity test read every rāwī's word texts there (pages 50-267: the three above only)
