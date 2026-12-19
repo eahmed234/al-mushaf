@@ -46,11 +46,18 @@
  * the mīm's head on the tip (a thorn and a ball), a loop on the tip; a second line raised clear of the back from the
  * heel on (an echo: two signs at phone width), a scaled maddah over the heel half, the maddah scaled 1.2 × 1.6, a
  * full tilde.
+ *
+ * Round 4 (2026-12-18; the sheets build/print_sheets/madd/round4_angular … round7_bar): a sign of its own, not the
+ * maddah with something added, worn down from a letter as the shaddah is from the shīn. Drawn by `penStroke`.
+ *
+ *   boat    the ṭāʾ of ṭūl with its loop worn to one drawn line, curved up at both ends, its upright still standing
+ *           on it (our own; no print found). A small whole ṭāʾ over the line is a stop sign in Indo-Pak prints.
  */
 
 export type Round1Id = "crest" | "curl" | "tick" | "head" | "tall";
 export type Round3Id = "lined" | "twin" | "wajib" | "hollow" | "deep" | "long" | "word";
-export type ShapeId = Round1Id | Round3Id;
+export type Round4Id = "boat";
+export type ShapeId = Round1Id | Round3Id | Round4Id;
 export const ROUND3: readonly Round3Id[] = ["lined", "twin", "wajib", "hollow", "deep", "long", "word"];
 export type Pt = [number, number];
 export const PEN = { nib: 58, angle: (70 * Math.PI) / 180, min: 7 } as const;
@@ -234,11 +241,17 @@ function boxOf(polys: readonly (readonly Pt[])[]): [number, number, number, numb
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
+/** boat over a dagger alif: 9 units clear as the maddah sits (the start of sūrah 4, Warsh p. 77), raised by this. */
+export const BOAT_LIFT = 30;
+
 export interface Shape {
   d: string; box: [number, number, number, number];
   /** The shape's x set on the font maddah's ink centre (default its own box's centre): a shape that keeps the font's
    *  maddah whole and adds to it says where the maddah is, so the maddah stays where the font put it. */
   cx?: number;
+  /** Font units the shape is raised where its letter also carries a dagger alif (U+0670) under it (not before ؤ): a shape with an
+   *  upright of its own, which would stand on the small alif and read as one mark with it. */
+  overDagger?: number;
 }
 
 /** The font's maddah: its outline path and ink box; `word`: the glyphs of the word مد as the font shapes it, each
@@ -261,7 +274,12 @@ export function maddShapes(font: FontMaddah): Record<ShapeId, Shape> {
   const head = one(headS, disc(294, 108, 44, 36, 0.45));
   // tall: the maddah's width, its wave twice as high
   const tall = penStroke([[4, 2], [24, 80], [48, 124], [96, 106], [140, 92], [210, 112], [272, 160], [326, 270]]);
-  return { crest: one(crest), curl: one(curl), tick, head, tall: one(tall), ...round3(font) };
+  // boat: the line (the maddah's nib, kept at least 26 thick where it turns up at the ends) and the upright (the nib turned flat, so the upright
+  // has weight; set down to a point at its top, whole where it meets the line)
+  const keel = penStroke([[20, 116], [58, 68], [150, 42], [244, 54], [306, 116]], { nib: 58, min: 26 });
+  const stem = penStroke([[112, 205], [118, 155], [125, 104], [130, 54]], { nib: 36, angle: (20 * Math.PI) / 180, taper: [true, false] });
+  const boat: Shape = { d: keel.d + stem.d, box: boxOf([keel.poly, stem.poly]), overDagger: BOAT_LIFT };
+  return { crest: one(crest), curl: one(curl), tick, head, tall: one(tall), ...round3(font), boat };
 }
 
 /** Points `step` apart along a polyline, by length (its last point kept). */

@@ -12,16 +12,16 @@ import { slimCatalogue } from "../src/publish.ts";
 import { pageChoice, resolve } from "../src/pack.ts";
 import { wholeChoice } from "../src/options.ts";
 import { formOf, MADD_CATS, MADDAH, maddView, type MaddPlaced, type MaddSide } from "../src/madd.ts";
-import { flatten, GEN_PLAIN, GEN_PLAIN3, polyPath, ROUND3, spanAt, type Pt } from "../src/madd_shapes.ts";
+import { BOAT_LIFT, flatten, GEN_PLAIN, GEN_PLAIN3, polyPath, ROUND3, spanAt, type Pt } from "../src/madd_shapes.ts";
 import { loadShaper, REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
 const SIDE = join(REPO, "build/madd/warsh.json");
 const ok = existsSync(SIDE) && existsSync(join(REPO, "build/pack/madinah15/warsh"));
 const side = (): MaddSide => JSON.parse(readFileSync(SIDE, "utf8"));
-const view = (badal: string, ya: string): PageView => {
+const view = (badal: string, ya: string, page = 3): PageView => {
   const cat = slimCatalogue(JSON.parse(readFileSync(join(REPO, "build/pack/options/warsh.json"), "utf8")));
-  const pack = loadPack("warsh", 3);
+  const pack = loadPack("warsh", page);
   return resolve(pack, pageChoice(pack, wholeChoice(cat, { badal, imala_ya: ya, madd_arid: "ishba" })).choice);
 };
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word");
@@ -195,4 +195,31 @@ test("a shape that keeps the font's maddah is drawn with the maddah where the fo
   // broken input: lined without its anchor is centred on its own box, which the hairline widens to the left
   const sh = shapesOf(shaper, m).lined;
   assert.notEqual((sh.box[0] + sh.box[2]) / 2, sh.cx);
+});
+
+test("boat is raised over a dagger alif, so its upright does not stand on the small alif", { skip: !ok && "no side file" }, async () => {
+  const shaper = await loadShaper();
+  const geometry = madinaGeometry(1040, shaper.upem);
+  const { view: v } = maddView(view("tawassut", "taqlil"), side());
+  const isB = (g: DrawGlyph) => g.maddB === true;
+  const lay = (form: "boat" | "head") => layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddForm: form, noBars: MADD_CATS });
+  const boat = lay("boat"), flat = lay("head").glyphs.filter(isB);  // "head" has no lift: where the maddah itself sits
+  const bs = boat.glyphs.filter(isB);
+  assert.equal(bs.length, flat.length);
+  const lifted = bs.filter((g, i) => Math.abs(flat[i].y - g.y - BOAT_LIFT * g.scale) < 1e-6);
+  const kept = bs.filter((g, i) => Math.abs(flat[i].y - g.y) < 1e-6);
+  assert.ok(lifted.length >= 1);  // ٱلۡأٓخِرِ's kind has none; 2:7:7 has the small alif
+  assert.equal(lifted.length + kept.length, bs.length);
+  const c = clearance(shaper, boat, isB);
+  assert.equal(c.touching, 0);
+  assert.ok(c.min >= 20, `closest ${c.min}`);
+  // broken input: the lift taken off again, the sign back on the small alif
+  const broken = { ...boat, glyphs: boat.glyphs.map((g) => (lifted.includes(g) ? { ...g, y: g.y + BOAT_LIFT * g.scale } : g)) };
+  assert.ok(clearance(shaper, broken, isB).min < 12);
+  // not before a hamzah on a wāw (بَلَٰٓؤٞاْ 44:33:6, p. 497): raised there it meets the wāw's tanwīn (the broken input)
+  const v2 = maddView(view("tawassut", "taqlil", 497), side()).view;
+  const p497 = layoutPage(shaper, v2, { style: SLICE_STYLE, geometry, maddForm: "boat", noBars: MADD_CATS });
+  assert.ok(clearance(shaper, p497, isB).min >= 20);
+  const raised = { ...p497, glyphs: p497.glyphs.map((g) => (isB(g) ? { ...g, y: g.y - BOAT_LIFT * g.scale } : g)) };
+  assert.ok(clearance(shaper, raised, isB).min < 5);
 });

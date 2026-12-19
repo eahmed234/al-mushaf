@@ -1799,6 +1799,10 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
             dg.path = sh.d;
             dg.maddB = true;
             dg.x -= ((sh.cx ?? (sh.box[0] + sh.box[2]) / 2) - (x0 + x1) / 2) * dg.scale * xs;  // centred on the maddah
+            // (the texts write the two in either order; not before a hamzah on a wāw, whose vowel stands over the place and
+            // whose small alif is not under the sign: بَلَٰٓؤٞاْ 44:33:6)
+            if (sh.overDagger && (cps[p.ch - 1] === "\u0670" || cps[p.ch + 1] === "\u0670")
+              && cps.slice(p.ch + 1).find((c) => !MARK.test(c)) !== "\u0624") dg.y -= sh.overDagger * dg.scale;
           }
         }
         glyphs.push(dg);

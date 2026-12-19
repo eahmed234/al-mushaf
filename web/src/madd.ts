@@ -20,7 +20,7 @@ export const MADDAH = "ٓ";
 import type { ShapeId } from "./madd_shapes.ts";
 /** "double" (the reference) or a shape of src/madd_shapes.ts. */
 export type MaddForm = "double" | ShapeId;
-export const MADD_FORMS: readonly MaddForm[] = ["crest", "curl", "tick", "head", "tall", "double", "lined", "twin", "wajib", "hollow", "deep", "long", "word"];
+export const MADD_FORMS: readonly MaddForm[] = ["crest", "curl", "tick", "head", "tall", "double", "lined", "twin", "wajib", "hollow", "deep", "long", "word", "boat"];
 
 export interface MaddRow { i: number; cat: string; wajh: string; cp: [number, number] | null }
 /** build/madd/{rawi}.json (render/madd_place.py): per slot, per word text, the word's madd rules and their letter. */
