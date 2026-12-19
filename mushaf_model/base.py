@@ -78,6 +78,9 @@ TAGS = {
                      "(لبثت، أخذتم …, and the openings يس، ن)",
     "saghir_pair": "the first letter of either word of a named pair of the idghām ṣaghīr across two words "
                    "(يرد ثواب، اركب معنا …: saghir_letters.yaml `named`)",
+    "merged_before": "a word's first letter whose shaddah, in the spine word at its slot, is the agreed idghām of the "
+                     "word before's last letter into it (wafi 134-135): the shaddah left on it after the nūn's and the "
+                     "named pairs' are taken off. A farsh text's own shaddah where the spine has none is not tagged",
     "wasl_damm": "a hamzat waṣl whose third letter has a lāzim ḍamm, so that a sākin before it meets it (the next-word "
                  "half of the iltiqāʾ, patterns.wasl_damm: not the article, not an ʿāriḍ ḍamm, not the table's "
                  "ʿāriḍ words)",
@@ -135,7 +138,7 @@ KIND = {
     "hamz_lam": "a: patterns.ibdal_sakin_case",
     "fa_damm": "a: patterns.fa_hamzah_after_damm", "wasl_istifham": "a",
     "hamz_mufrad_listed": "b", "hamzatayn_listed": "b", "naql_listed": "b", "hadhf_listed": "b", "before_basmalah": "a",
-    "kabir_listed": "b", "saghir_listed": "b", "saghir_pair": "b",
+    "kabir_listed": "b", "saghir_listed": "b", "saghir_pair": "b", "merged_before": "a",
     "wasl_damm": "a: patterns.wasl_damm, its ʿāriḍ words from lexicon iltiqa_arid",
     "sakin_stem": "a: patterns.sakin_stems, over the spine",
     "iltiqa_aw": "a", "iltiqa_qul": "a", "ha_yaa": "c: lexicon ha_yaa", "ha_dropped": "b",
@@ -310,6 +313,14 @@ def _saghir_merged() -> tuple[frozenset, frozenset]:
     return frozenset(firsts), frozenset(seconds)
 
 
+def _spine_opens_doubled(slot: str) -> bool:
+    """The spine word at `slot` opens with a shaddah: no word opens with a doubled letter of its own, so it is the word
+    before's last letter merged into it (tag merged_before). A slot the spine does not have: False."""
+    w = sources.words().get(slot)
+    cls = letters(w) if w else []
+    return bool(cls) and SHADDA in cls[0]
+
+
 def _shape_places() -> tuple[frozenset, frozenset]:
     return places("ha_dropped"), places("ya_zaida")
 
@@ -349,6 +360,8 @@ def _idgham_tags(slot: str, w: str, segs: list[Seg]) -> None:
             segs[-1] = segs[-1].but(sukun=True)
         if slot in seconds and segs[0].shadda:
             segs[0] = segs[0].but(shadda=False)
+    if segs[0].shadda and not segs[0].wasl and _spine_opens_doubled(slot):
+        segs[0] = _tag(segs[0], "merged_before")
     _shape_tags(slot, w, segs)
     if segs[0].wasl and P.wasl_damm(w):
         segs[0] = _tag(segs[0], "wasl_damm")

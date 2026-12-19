@@ -554,24 +554,35 @@ engine (which of the two is right is not said here, it is the maintainer's); (3)
 | rāwī | findings on clean pages | (1) the tool's own | (2) print and engine disagree | (3) cannot tell |
 |---|---|---|---|---|
 | warsh | 10 | 2 | 8 | 0 |
-| qalun | 6 | 3 | 3 | 0 |
-| bazzi | 8 | 5 | 3 | 0 |
-| susi | 14 | 8 | 6 | 0 |
+| qalun | 6 | 4 | 2 | 0 |
+| bazzi | 8 | 6 | 2 | 0 |
+| susi | 14 | 9 | 5 | 0 |
 | shuba | 1 | 0 | 1 | 0 |
-| all five | 39 | 18 | 21 | 0 |
+| all five | 39 | 21 | 18 | 0 |
 
-So 18 of 39, nearly half and not a third, are the tool's own and 21 are the print and the engine disagreeing: the old by-eye estimate
+So 21 of 39, over half and not a third, are the tool's own and 18 are the print and the engine disagreeing: the old by-eye estimate
 (on an earlier sample, "about a third are the tool's own") is replaced; the 39 are the findings of the clean pages only,
 and the flagged pages' findings, which are suspect, were not looked at. The tool's faults are of four
 kinds: no box for the word (the two words of 2:74 in Qālūn and al-Sūsī: `not_placed` and the next word's box holding
-its colour), a box on the wrong word or over two words (lines whose first word the print and the view divide
+its colour; and 33:55:11 for Qālūn, al-Bazzī and al-Sūsī, the last word of its line, which the print does colour: first
+counted as a disagreement, by mistaking the same word three places on for it), a box on the wrong word or over two words (lines whose first word the print and the view divide
 differently, or a neighbour's colour overlapping a thin box), a box too narrow for the red ṣilah wāw beside a word (al-Bazzī,
 three `vowel_differs` that are the red ṣilah wāw outside the box), and a box that is a few pixels wide. The class-2
 rows are of two kinds: print-only (the print colours a word the engine leaves plain: a word red with its last letter or
 its tanwīn red or blue, or with the kasrah of its first letter blue, or with a small blue sīn-like sign above it at the
-end of an āyah) and engine-only (the print leaves 33:55:11 black and colours the next word; Qālūn, al-Bazzī, al-Sūsī).
+end of an āyah); none is engine-only.
 Pages and slots are in `verdicts.tsv`. This is a sample of the
 **findings** of the clean pages, not of every word: it says what a finding is, not how many words are wrong.
+
+**Read against the books, 2026-12-18** (`build/print_colour/findings_by_eye/read_against_books.md`, one section per
+row). Of the 18 class-2 rows, 16 are the same reading with the colour on another letter or word: the tanwīn that takes
+Warsh's naql (wafi 104), the tanwīn's ḍamm before a hamzat waṣl (25:8, wafi 213-214), the sakt between two sūrahs
+that the print draws at a sūrah's last word (wafi 46-50; the joins between sūrahs are not modelled), the words either
+side of a dropped word (57:24, wafi 368), the bāʾ after al-Sūsī's hidden mīm (wafi 64). Two were an engine fault:
+25:10:16 kept the doubling of Ḥafṣ's text after the rafʿ of Ibn Kathīr, Shuʿbah and Ibn ʿĀmir (wafi 330), fixed in
+stratum c ([usul-model.md](usul-model.md) §5.3, `tests/test_merge_across_words.py`); the same search found the mirror
+at 20:39 for Abū Jaʿfar (idah 309). So a print-only finding with no label is mostly the print colouring more than the
+engine marks, and now and then a real fault.
 
 **Known limits.** The print colours more than "differs from Ḥafṣ" (pure red is a wajh, black with a red mark a stop
 form), which is why `red_only` and `ra_lam` exist and why a clean `print-only` list is not a clean engine. A word

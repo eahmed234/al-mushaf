@@ -1,6 +1,10 @@
 """The idghām stratum (docs/usul-model.md §5.3 (c)): what a word's last letter does before the next word's first, run
 after the hamzah (b, b2: naql and the two hamzahs have settled the letters that meet) and before the madd (e).
 
+  unmerged, mithlayn   the agreed idghām of two like letters, the first sākin (wafi 134-135), where the reading's
+                word before ends otherwise than Ḥafṣ's: after a vowelled last letter the next word's first letter loses
+                the doubling Ḥafṣ's text gives it (tag merged_before); a written sukūn on the letter the next word opens
+                with merges into it. Engine parameters (key `dabt`), not choices.
   dabt          the ḍabṭ of a final nūn sākinah or tanwīn, read from the next word's first letter: a sukūn and the
                 closed tanwīn before a throat letter, a hamzat waṣl or nothing; the small mīm before bāʾ; no sukūn and the
                 open tanwīn before the other letters, with a shaddah on ر ل م ن. Base words carry it neutral (base.py);
@@ -143,6 +147,60 @@ def act_dabt(ctx: Ctx, site: Site, v: str) -> list:
         ctx.set_next(ctx.nxt.but(shadda=True))
         touched.append((ctx.i + 1, 0))
     return touched
+
+
+# --- the agreed idghām of two like letters across words -----------------------------------------------------------------
+# Two like letters, the first sākin, merge for every reader, a madd letter and the hāʾ of the sakt aside (wafi 134-135).
+# Ḥafṣ's text writes the merge where he reads it (the next word's first letter doubled, tag merged_before); a reading
+# whose word before ends otherwise is written from it here. Not a choice: the site asks `dabt`, as the nūn's ḍabṭ does.
+
+def _last_letter(w) -> int | None:
+    """The index of the word's last read segment (silent letters skipped), or None."""
+    j = len(w) - 1
+    while j >= 0 and w[j].silent:
+        j -= 1
+    return j if j >= 0 else None
+
+
+def find_unmerged(ctx: Ctx) -> list[Site]:
+    """The next word opens with the shaddah of Ḥafṣ's merge, and this word's last letter is vowelled (no tanwīn): no
+    letter is left to merge, so the shaddah goes (al-Sūsī's idghām kabīr, later in this stratum, writes its own)."""
+    n, w = ctx.nxt, ctx.word
+    j = _last_letter(w) if w else None
+    if n is None or j is None or not n.shadda or "merged_before" not in n.tags:
+        return []
+    x = w[j]
+    if x.vowel is None or x.tanwin is not None or x.small or "merged" in x.tags:
+        return []
+    return [Site("dabt", j)]
+
+
+def act_unmerged(ctx: Ctx, site: Site, v: str) -> list:
+    ctx.set_next(ctx.nxt.but(shadda=False))
+    return [(ctx.i + 1, 0)]
+
+
+def find_mithlayn(ctx: Ctx) -> list[Site]:
+    """This word ends in a written sukūn on the letter the next word opens with, vowelled and undoubled, read joined:
+    the agreed idghām the reading's text did not write. Not in a word whose hamzah a listed entry changes (tag
+    hamz_mufrad_listed): a letter put for a hamzah has an ʿāriḍ sukūn, whose idghām the books leave to their own
+    entries (65:4:1, wafi 58)."""
+    n, w = ctx.nxt, ctx.word
+    j = _last_letter(w) if w else None
+    if not ctx.joined or n is None or j is None or n.shadda or n.wasl or n.vowel is None or n.hamzah is not None \
+            or _listed(w, "hamz_mufrad_listed"):
+        return []
+    x = w[j]
+    if not x.sukun or x.small or x.sakt or x.hamzah is not None or x.rasm is None or x.rasm != n.rasm:
+        return []
+    return [Site("dabt", j)]
+
+
+def act_mithlayn(ctx: Ctx, site: Site, v: str) -> list:
+    x = ctx.word[site.seg]
+    ctx.word[site.seg] = x.but(sukun=False, tags=x.tags | {"merged"})
+    ctx.set_next(ctx.nxt.but(shadda=True))
+    return [(ctx.i, site.seg), (ctx.i + 1, 0)]
 
 
 # --- iltiqāʾ al-sākinayn ----------------------------------------------------------------------------------------------
@@ -479,6 +537,8 @@ def act_ghunna(ctx: Ctx, site: Site, v: str) -> list:
 
 
 IDGHAM_RULES = (
+    Rule("unmerged", "c", find_unmerged, act_unmerged),
+    Rule("mithlayn", "c", find_mithlayn, act_mithlayn),
     Rule("dabt", "c", find_dabt, act_dabt),
     Rule("iltiqa", "c", find_iltiqa, act_iltiqa),
     Rule("idgham_kabir", "c", find_kabir, act_kabir),

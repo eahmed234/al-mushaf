@@ -139,7 +139,7 @@ Rules stay Python. A rule language in YAML would be a second engine to maintain.
 |---|---|---|
 | a | word shape: the three madd keys that change no text (`madd_arid`, `lin_hamz`, `madd_lazim_haraka`), yāʾ al-iḍāfah, the ṣilah of the hāʾ and the mīm, the plural pronoun's hāʾ and mīm, the yāʾāt al-zawāʾid | `rules.py`, `shape.py` |
 | b, b2 | hamz inside a word (ibdāl of a sākin hamzah, two hamzahs, the article's naql, the single hamzah's changes, sakt of the openings), then across words (naql into the word before, two hamzahs of two words) | `hamz.py` |
-| c | idghām: the ḍabṭ of a final nūn or tanwīn, iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`), Khalaf's idghām without ghunnah | `idgham.py` |
+| c | idghām: the agreed idghām of two like letters where the reading's word before ends otherwise than Ḥafṣ's (wafi 134-135: the doubling of Ḥafṣ's text, tag `merged_before`, goes after a vowelled letter; a sukūn on the letter the next word opens with merges), the ḍabṭ of a final nūn or tanwīn, iltiqāʾ al-sākinayn, al-Sūsī's idghām kabīr, idghām ṣaghīr inside one word and across two words (`saghir_letters.yaml`), Khalaf's idghām without ghunnah | `idgham.py` |
 | d | imālah: one rule for every imālah category (fatḥ, taqlīl, imālah) | `imala.py` |
 | e | madd, computed last from what is left: muttaṣil, munfaṣil (a ṣilah letter included), lāzim, badal (its sites are found; nothing is drawn) | `rules.py` |
 | f | the waqf of Ḥamzah and Hishām, on the stopped word only (§6) | `waqf.py` |

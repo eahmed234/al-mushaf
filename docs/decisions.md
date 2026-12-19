@@ -102,6 +102,13 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   rasm lacks in red; Dalīl al-Ḥayrān (pp. 393, 442) and al-Ṭirāz (p. 286) take the letter omitted from a yāʾ-less
   Ibrāhīm to be the alif. No book read speaks of his word at these places. So the entry above (no yāʾ at all 33) is
   of Hishām's word.
+- **The agreed idghām of two like letters follows each reading's own word before** (accepted 2026-12-18): two like
+  letters, the first sākin, merge for every reader (wafi 134-135), so the doubling Ḥafṣ's text writes on the next word
+  goes where a reading vowels the letter before, and is written where a reading makes it sākin. 25:10:16 loses the
+  doubling for Ibn Kathīr's two, Shuʿbah, Hishām and Ibn Dhakwān, who read the verb before with a rafʿ (wafi 330;
+  Ibn Kathīr's and ʿĀṣim's prints, p. 360); 20:39:20-21 merge for Abū Jaʿfar's two, who read the verb with a jazm
+  (idah 309 and its note 4; his print, p. 314). No other place moved, over 20 ruwāt and 114 sūrahs. 65:4:1 on the
+  ibdāl is left as it was: wafi 58 gives both wujūh (STATUS, Needs a ruling 13).
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a
