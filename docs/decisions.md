@@ -108,7 +108,16 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   doubling for Ibn Kathīr's two, Shuʿbah, Hishām and Ibn Dhakwān, who read the verb before with a rafʿ (wafi 330;
   Ibn Kathīr's and ʿĀṣim's prints, p. 360); 20:39:20-21 merge for Abū Jaʿfar's two, who read the verb with a jazm
   (idah 309 and its note 4; his print, p. 314). No other place moved, over 20 ruwāt and 114 sūrahs. 65:4:1 on the
-  ibdāl is left as it was: wafi 58 gives both wujūh (STATUS, Needs a ruling 13).
+  ibdāl is left as it was (the next entry).
+- **65:4:1 on the ibdāl is read with iẓhār only, plain, the yāʾ wajh first** (ruled 2026-12-18), for al-Bazzī,
+  al-Dūrī and al-Sūsī: the yāʾ put for the hamzah is not merged into the yāʾ of the next word, no sakt is written
+  between them, and the ibdāl stays before the tas-hīl for all three, as the engine and KFGQPC have it. Iẓhār only by
+  the ṭuruq of the Ḥirz: budur 322, ghayth-1 287, dabba 167; wafi 58 (iẓhār for al-Sūsī by the Nāẓim, both called
+  read). Not followed: the idghām as a second wajh and the sakt with the iẓhār (dabba 164, rawd 566; Ibn Kathīr's and
+  Abū ʿAmr's prints, p. 558), and the tas-hīl first for al-Sūsī (his print). The order of the two wujūh is named by
+  no page read (wafi 342 lists the ibdāl first; wafi 58, budur 253, ghayth-1 226 the tas-hīl). In the engine the
+  iẓhār is `find_mithlayn`'s exclusion of a listed hamzah's word; the statement `idgham_kabir@65:4:1` (al-Sūsī,
+  wafi 58) records the page and finds no site. al-Nashr was not read. Crops: `build/q_65_4/`.
 - **A place-fixed wajh is its own choice** `cat@slot` (2026-12-03 thaw): its wujūh do not reach the rest of the
   span (`mushaf_model/statements.py`).
 - **Verse counts for the whole Qurʾān** (2026-12-02): `data/counts.yaml` (seven counts, 276 differing places, each a

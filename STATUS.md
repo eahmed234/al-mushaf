@@ -102,9 +102,6 @@ Readings (details and pages in the log entry named):
    (his print: both ruwāt two wujūh, tied; the data one each; wafi 365-366); Shuʿbah's ishmām at 18:2, 18:76 (the
    print: a mark on the dāl, and ikhtilās as a second wajh, which wafi 311 does not state); 57:24:10 the dropped هو
    (the print leaves it out); 46:17 Hishām (the print: shaddah on the nūn, a madd on the alif); waqf-only forms.
-13. **65:4:1 on the ibdāl** (al-Bazzī, Abū ʿAmr's two): the yāʾ put for the hamzah before a yāʾ; wafi 58 gives iẓhār
-    (the Nāẓim's, for al-Sūsī) and idghām (others') as both read for al-Bazzī and Abū ʿAmr. The engine keeps iẓhār, as
-    KFGQPC; whether idghām is offered as a second wajh. The statement `idgham_kabir@65:4:1` finds no site.
 
 Counts and numbering:
 6. **The twelve ruwāt KFGQPC does not print:** numbering (now `kufi`), ḥizb / sajdah places (now Ḥafṣ's,
