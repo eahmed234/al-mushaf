@@ -17,6 +17,9 @@ build/ship/NAME.log:
              `render.stops nextword` finds no rule on a stopped word that rests on the next word; every offered stop
              form and every rule on a stopped word must have a label (`render.stops labels`), and no stop form may
              contradict the rules listed with it (`render.stops forms`)
+- `madd`     render.madd_data build (where each madd rule puts its sign, for the ruwāt of `MADD_RUWAT`; docs/packs.md "Madd
+             data"), then `render.madd_data check`: the files against the pack bundles beside them (every page there, each
+             `base` the pack page's view, the index's bytes and sha256) and a sample of pages placed again
 - `web`      the packs published to web/public, web's typecheck and tests
 - `tests`    mushaf_model.validate and `tools/test.py --before-push`. CI runs every test, and reads the whole record, at each push
 
@@ -42,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGS = ROOT / "build" / "ship"
 ASKED = LOGS / "asked.json"   # the files as they were when a run ended asking for `--accept`
 VENV = ROOT / ".venv" / "bin" / "python"
-FIRST = {"record", "packs", "views", "vectors", "validity", "stops", "assets", "web", "take"}   # (the longest chain goes first)
+FIRST = {"record", "packs", "views", "vectors", "validity", "stops", "madd", "assets", "web", "take"}   # (the longest chain goes first)
 
 
 class Failed(Exception):
@@ -233,6 +236,15 @@ def main(argv=None) -> int:
             line += f"; {got}; {nw}"
         return None, line
 
+    def madd(_):
+        S.sh("madd", [VENV, "-m", "render.madd_data", "build", *(["--force"] if a.all else [])])
+        built = json.loads((ROOT / "build/madd_data/build.json").read_text())
+        _, out = S.sh("madd.check", [VENV, "-m", "render.madd_data", "check", "--sample", "3" if not a.all else "0"], ok=(0, 1))
+        got = last(out, r"^madd data check")
+        if not got.endswith(" 0 problems"):
+            S.fail(f"madd: {got}\n" + "\n".join(out.strip().splitlines()[:10]))
+        return None, f"{built['bundles']} bundles, {built['bundles_built']} built; {got}"
+
     def typecheck(_):
         S.sh("typecheck", ["npm", "run", "typecheck"], cwd=web)
         return None, ""
@@ -260,9 +272,9 @@ def main(argv=None) -> int:
     if not resume:
         steps |= {"report": (("record",), report), "kfgqpc": (("record",), kfgqpc), "packs": (("record",), packs),
                   "views": (("packs",), views), "vectors": (("packs",), vectors), "prove": (("vectors",), prove),
-                  "stops": (("packs",), stops)}
+                  "stops": (("packs",), stops), "madd": (("packs",), madd)}
         if not a.no_web:
-            steps |= {"typecheck": (("record",), typecheck), "assets": (("views", "stops"), assets),
+            steps |= {"typecheck": (("record",), typecheck), "assets": (("views", "stops", "madd"), assets),
                       "web": (("assets", "vectors"), web_tests)}
         if a.accept:   # (`take` changes the record `report` and `kfgqpc` read)
             steps["tests"] = (("record", "report", "kfgqpc"), tests)

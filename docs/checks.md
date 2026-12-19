@@ -106,7 +106,18 @@ cd web && npm test          # the client: layout, justification, packs, labels, 
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read the page views and packs under `build/`: build them first (§5). CI's `site` job runs them, after it has built the packs, the views and the stop data from the commit (`.github/workflows/ci.yml`; [deploy.md](deploy.md)); its `web` job only typechecks, on Node 24, as the quick answer; the `site` job runs on Node 26, which `npm test` needs. Run `npm test` here before a `web/` change is committed.
+The web tests read the page views and packs under `build/`: build them first (§5). CI's `site` job runs them, after it has built the packs, the views, the stop data and the madd data from the commit (`.github/workflows/ci.yml`; [deploy.md](deploy.md)); its `web` job only typechecks, on Node 24, as the quick answer; the `site` job runs on Node 26, which `npm test` needs. Run `npm test` here before a `web/` change is committed.
+
+### The madd data
+
+```bash
+python3 -m render.madd_data build            # where each madd rule puts its sign, per page (the ruwāt of MADD_RUWAT; 2 s for Warsh)
+python3 -m render.madd_data check --sample 0 # the files against the pack bundles beside them: pages, bases, index; every page placed again
+```
+
+Both need the packs built (§5). `tools/ship.py` runs them in its `madd` step and CI in the `site` job
+([packs.md, "Madd data"](packs.md#madd-data)). The check exits 1 on a file that is not its index, a `base` that is not the
+pack page's, a page missing either way, or a place that is not what the pack page gives.
 
 ## 2. The checks
 
@@ -266,13 +277,13 @@ edit that reaches everything, and for `--all`. Where a reading moved, that is th
 engine's shared code reads all of it again each time (about 8 minutes).
 
 Steps that do not need each other run side by side, and the first failure stops the rest: the record; then the report
-(`tools/check.py`), the KFGQPC debt, the packs and the tests; then the vectors, the proof and the web's tests. Each step's whole
+(`tools/check.py`), the KFGQPC debt, the packs and the tests; then the vectors, the proof, the stop data, the madd data and the web's tests. Each step's whole
 output is `build/ship/STEP.log`; the CPU seconds of each are printed at the end (where to look when it gets slow).
 
 **What it leaves to GitHub.** `ship.py` runs `tools/test.py --before-push`: the tests that read the edit itself, the modules that
 use a changed tool, what GitHub cannot run (the tests that need the books), and the shortest frozen tests. It prints the
 modules it left out. GitHub runs the whole suite on every push, and the whole record, and builds the packs and the site
-from the commit (the `site` job: packs, vectors, `prove`, page views, stop data, `checks.api`, web's typecheck, tests and
+from the commit (the `site` job: packs, vectors, `prove`, page views, stop data, madd data, `checks.api`, web's typecheck, tests and
 build), so **a push is the deploy**: on `main`, with every job green, CI publishes that build to Cloudflare Pages and tags the
 packs ([deploy.md](deploy.md)). `ship.py --all` or `python3 tools/test.py` runs all of it here.
 

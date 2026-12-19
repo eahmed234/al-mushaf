@@ -1,5 +1,6 @@
 /**
- * The madd-length mockup's renders (src/madd.ts; ruled 2026-12-04): a pack page with a choice, the madd kinds' bars off,
+ * The madd signs' renders for the candidate shapes, from the old build/madd/{rawi}.json (src/madd.ts; ruled 2026-12-04; the
+ * reader's own path, with the data of build/madd_data, is src/madd_reader.ts and scripts/madd_collisions.ts): a pack page with a choice, the madd kinds' bars off,
  * each madd place's length drawn by the sign (qaṣr none, tawassuṭ the maddah, ṭūl the second form). One process for
  * many renders; tools/madd_sheet.py composes them beside the print.
  *

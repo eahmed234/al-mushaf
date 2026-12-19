@@ -5,6 +5,7 @@ import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";
 import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncLine } from "./store.ts";
 import { useStopOrigin } from "./stops.ts";
+import { useMaddOrigin } from "./madd_data.ts";
 import { fetchJson } from "./load.ts";
 import { guarded } from "./startup.ts";
 
@@ -35,6 +36,8 @@ await guarded(async () => {
   usePackSource({ index: store.index!, json: (file) => store.json(file) });
   // the stop data is not in the seed: it is fetched from the site when the reader first stops on a word (src/stops.ts)
   useStopOrigin(siteOrigin());
+  // nor is the madd data: fetched from the site with the page, for a rāwī it lists (src/madd_data.ts)
+  useMaddOrigin(siteOrigin());
 
   // one plain status line (styled by index.html's #pack-status: on a phone it shows with the bars); nothing waits on it
   const status = document.createElement("div");

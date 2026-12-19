@@ -1,18 +1,19 @@
 /**
- * The madd length read, shown by the sign (ruled 2026-12-04; a mockup, off by default): qaṣr no maddah, tawassuṭ the
- * maddah (form A), ṭūl a second form (B). The sign follows the length read, not the madd's kind: a place read with
+ * The madd length read, shown by the sign (ruled 2026-12-04; on in the reader for a rāwī with madd data, src/madd_reader.ts):
+ * qaṣr no maddah, tawassuṭ the maddah (form A), ṭūl a second form (B, the shape `boat` in the reader). The sign follows the length read, not the madd's kind: a place read with
  * tawassuṭ or ṭūl gets A or B where the text has no maddah, a place read with qaṣr shows none.
  *
  * Nothing here decides a reading. The places are the view's own rules (category and wajh, for the chosen options); the
  * letter each sign sits on is render/madd_place.py's (a stated rule per kind, checked against the maddah the texts
- * already carry), written to build/madd/{rawi}.json with the lengths it maps: the reading names the decision of
- * 2026-11-25 gives a number for (docs/decisions.md: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs). A name with no number (ishbāʿ, a
+ * already carry), published per page as the madd data (render/madd_data.py, src/madd_data.ts) with the lengths it maps:
+ * the reading names the decision of 2026-11-25 gives a number for (docs/decisions.md: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs). A name with no number (ishbāʿ, a
  * ṣilah's) is left as the text has it. The ʿāriḍ (a stop's length) is left out of the page.
  *
  * `maddView` rewrites a resolved view's words (the maddah taken off or put on, the code-point ranges moved) and marks
- * each form-B maddah (`maddB`); `layoutPage` with `maddForm` draws those as the form asked: a candidate shape of
- * src/madd_shapes.ts in the maddah's place, or "double" (a second maddah above the first; judged the clearest and the
- * ugliest, kept as the reference).
+ * each form-B maddah (`maddB`); `layoutPage` with `maddForm` draws those as the form asked: a shape of
+ * src/madd_shapes.ts in the maddah's place (the reader's is `boat`), or "double" (a second maddah above the first;
+ * judged the clearest and the ugliest, kept as the reference). The other shapes are candidates kept for
+ * scripts/madd_sheet.ts. A word with no row for its text (a stop form's) is left as its text has it.
  */
 import type { PageView } from "./layout.ts";
 
@@ -23,7 +24,7 @@ export type MaddForm = "double" | ShapeId;
 export const MADD_FORMS: readonly MaddForm[] = ["crest", "curl", "tick", "head", "tall", "double", "lined", "twin", "wajib", "hollow", "deep", "long", "word", "boat"];
 
 export interface MaddRow { i: number; cat: string; wajh: string; cp: [number, number] | null }
-/** build/madd/{rawi}.json (render/madd_place.py): per slot, per word text, the word's madd rules and their letter. */
+/** One page of the madd data (render/madd_data.py): per slot, per word text, the word's madd rules and their letter. */
 export interface MaddSide { alifs: Record<string, number>; places: Record<string, Record<string, MaddRow[]>> }
 
 /** The kinds whose length the sign shows (their wujūh are lengths). The ʿāriḍ (a stop's length) is one but is not
@@ -42,8 +43,9 @@ export function formOf(alifs: Record<string, number>, cat: string, wajh: string)
 export interface MaddPlaced {
   slot: string; cat: string; wajh: string;
   /** What was drawn: a length, or why nothing was ("unmapped": no number for the name; "no letter": the rule found
-   *  none; "hamzah": a qaṣr place whose maddah writes the hamzah's alif, آ / أٓ, kept; "ʿāriḍ": left off the page). */
-  form: Length | "unmapped" | "no letter" | "hamzah" | "ʿāriḍ" | "no side row";
+   *  none; "hamzah": a qaṣr place whose maddah writes the hamzah's alif, آ / أٓ, kept; "ʿāriḍ": left off the page;
+   *  "overlap": another rule of the word gives a longer length to the same letter, which is the one drawn). */
+  form: Length | "unmapped" | "no letter" | "hamzah" | "ʿāriḍ" | "no side row" | "overlap";
   /** The letter's [start, end) code points in the rewritten text. */
   cp?: [number, number];
 }
@@ -89,12 +91,21 @@ export function maddView(view: PageView, side: MaddSide): { view: PageView; plac
         todo.push({ row, cat: r.cat, wajh: r.wajh });
       });
       todo.sort((a, b) => (b.row.cp?.[0] ?? -1) - (a.row.cp?.[0] ?? -1));
-      for (const { row, cat, wajh } of todo) {
+      // two rules of one word that give different lengths to overlapping letters (a qaṣr badal and a ṭūl muttasil on one
+      // alif: 4:54:11, 53:31:10 ...): one sign can stand there, so the longer length is drawn and the shorter rule is left
+      // (its edit would be made on the longer one's moved text, and the sign would land on a neighbour)
+      const rank = { none: 0, A: 1, B: 2 } as const;
+      const lens = todo.map((t) => (t.cat === "madd_arid" || !t.row.cp ? null : formOf(side.alifs, t.cat, t.wajh)));
+      const shorter = new Set(todo.filter((x, i) => todo.some((y, j) => j !== i && lens[i] !== null && lens[j] !== null && rank[lens[j]!] > rank[lens[i]!]
+        && x.row.cp![0] < y.row.cp![1] && y.row.cp![0] < x.row.cp![1])));
+      for (const t of todo) {
+        const { row, cat, wajh } = t;
         const base = { slot: w.slot, cat, wajh };
         if (cat === "madd_arid") { placed.push({ ...base, form: "ʿāriḍ" }); continue; }
         const f = formOf(side.alifs, cat, wajh);
         if (f === null) { placed.push({ ...base, form: "unmapped" }); continue; }
         if (!row.cp) { placed.push({ ...base, form: "no letter" }); continue; }
+        if (shorter.has(t)) { placed.push({ ...base, form: "overlap" }); continue; }
         const [a, b] = row.cp;
         const letter = Array.from(w.text!).slice(a, b);
         const m = letter.indexOf(MADDAH);

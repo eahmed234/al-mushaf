@@ -1,8 +1,8 @@
 name: CI
 
 # What readers get is what this workflow built and proved, and nothing else: the `site` job builds the packs, the views and
-# the stop data from the commit, proves them, runs web's tests and builds the site; the `deploy` job, on a push to main
-# once every job here passed, publishes that artifact to Cloudflare Pages. Nobody deploys from a laptop (docs/deploy.md).
+# the stop data and the madd data from the commit, proves them, runs web's tests and builds the site; the `deploy` job,
+# on a push to main once every job here passed, publishes that artifact to Cloudflare Pages. Nobody deploys from a laptop (docs/deploy.md).
 on:
   push:
   pull_request:
@@ -75,7 +75,7 @@ jobs:
       # npm test needs the page views and packs (build/, ~10 min of Python): run it locally, docs/checks.md §1
 
   # The site, built from this commit and nothing kept from an earlier build: the packs and the options catalogues, the vectors,
-  # the proof, the page views, the stop data, then web's checks and `vite build`. The artifact is what `deploy` publishes.
+  # the proof, the page views, the stop data, the madd data, then web's checks and `vite build`. The artifact is what `deploy` publishes.
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -147,6 +147,14 @@ jobs:
           grep -q ' 0 problems$' build/stops_check.txt
           python -m render.stops nextword --sample 1
 
+      # the madd data (tools/ship.py `madd`): where the madd signs go, for the ruwāt of MADD_RUWAT; every page of it is held
+      # to the pack bundles just built (the base hashes, the index's bytes and sha256) and placed again from them
+      - name: Madd data
+        run: |
+          python -m render.madd_data build
+          python -m render.madd_data check --sample 0 | tee build/madd_check.txt
+          grep -q ' 0 problems$' build/madd_check.txt
+
       # KFGQPC's print against the engine's default reading, the eight riwāyāt it prints (checks.api)
       - name: KFGQPC (checks.api)
         run: python -m checks.api
@@ -180,6 +188,7 @@ jobs:
             build/pack/build.json
             build/pack/proof.json
             build/stop/build.json
+            build/madd_data/build.json
           retention-days: 90
 
   # Publishes the site `site` built, to Cloudflare Pages, on a push to main when every job above passed. Without the two

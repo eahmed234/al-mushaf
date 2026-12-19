@@ -10,6 +10,10 @@
 //   stop/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/stops.py built it: how each word is drawn
 //                                          when the reader stops on it; each page's stops must have been made against
 //                                          the pack page published here (`base`), else the publish fails
+//   madd/v{schema}/index.json              the madd data (docs/packs.md "Madd data", scripts/madd_contract.ts), only
+//   madd/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/madd_data.py built it (the ruwāt of its MADD_RUWAT):
+//                                          where each madd rule puts its sign; made against the pack page published here
+//                                          (`base`), with a page for every page of the pack bundle, else the publish fails
 //   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/site_files.ts)
 //   404.html                               what Pages serves, with status 404, for a path the site does not have
 //                                          (without it Pages answers 200 with the app); pack/v{schema}/index.json also
@@ -39,6 +43,8 @@ import { cacheHeaders, packTree, packTreeProblems, publishBundle } from "./pack_
 import { assetHeaders, buildStamp, notFoundPage } from "./site_files.ts";
 import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "./stop_contract.ts";
 import { STOP_SCHEMA } from "../src/stops.ts";
+import { maddBaseProblems, maddHeaders, maddTree, maddTreeProblems } from "./madd_contract.ts";
+import { MADD_SCHEMA } from "../src/madd_data.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { defaultView } from "../src/pack.ts";
 import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
@@ -53,6 +59,7 @@ const views = join(repo, "build/page/madinah15");
 const kfgqpcHafs = join(repo, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");
 const packs = join(repo, "build/pack/madinah15");
 const stops = join(repo, "build/stop/madinah15");
+const madds = join(repo, "build/madd_data/madinah15");
 const options = join(repo, "build/pack/options");
 const PY = ".venv/bin/python";
 const fail = (msg) => { console.error(`assets: ${msg}`); process.exit(1); };
@@ -70,7 +77,7 @@ try {
   writeFileSync(join(pub, "hb-madina.otf.LICENSE.txt"),
     fontLicence(fontNames(readFileSync(font)), readFileSync(fontLicenceText, "utf8"), FONT_SOURCE));
 } catch (e) { fail(`the font's licence: ${e.message}`); }
-for (const d of ["page", "pack", "options", "_headers", "ayat", "stop"]) rmSync(join(pub, d), { recursive: true, force: true });
+for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd"]) rmSync(join(pub, d), { recursive: true, force: true });
 
 // packs: every bundle, published (scripts/pack_contract.ts publishBundle), and the catalogues
 const idx = JSON.parse(readFileSync(join(packs, "index.json"), "utf8"));
@@ -164,7 +171,35 @@ if (existsSync(join(stops, "index.json"))) {
   const ruw = new Set(Object.keys(st.index.bundles).map((k) => k.split("/")[0]));
   stopNote = ` + stop/v${STOP_SCHEMA}: ${st.files.size} bundles (${ruw.size} ruwāt, ${(sraw / 1e6).toFixed(2)} MB)`;
 }
-writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT) + (stopNote ? stopHeaders(LAYOUT) : "") + assetHeaders());
+// the madd data, where it was built: each bundle beside the pack bundle it was made against
+let maddNote = "";
+if (existsSync(join(madds, "index.json"))) {
+  const midx = JSON.parse(readFileSync(join(madds, "index.json"), "utf8"));
+  const maddText = {}, bad = [];
+  let mraw = 0;
+  for (const name of Object.keys(midx.bundles).sort()) {
+    const text = readFileSync(join(madds, `${name}.json`), "utf8").trim();
+    bad.push(...maddBaseProblems(JSON.parse(text), bundleText[name] ? JSON.parse(bundleText[name]) : null, `madd ${name}`));
+    maddText[name] = text;
+    mraw += text.length;
+  }
+  // a rāwī's pack bundles are all there is to cover: none of them may be left without madd data
+  for (const r of new Set(Object.keys(maddText).map((k) => k.split("/")[0])))
+    for (const k of Object.keys(bundleText)) if (k.startsWith(`${r}/`) && !maddText[k]) bad.push(`madd ${k}: no madd data for this pack bundle`);
+  if (bad.length) fail(`the madd data was made against other pack pages (build it again: ${PY} -m render.madd_data build):\n  ${bad.slice(0, 20).join("\n  ")}`);
+  const mt = maddTree(LAYOUT, PACK_SCHEMA, maddText);
+  const mdir = join(pub, `madd/v${MADD_SCHEMA}`);
+  for (const [file, text] of mt.files) {
+    mkdirSync(dirname(join(mdir, file)), { recursive: true });
+    writeFileSync(join(mdir, file), text);
+  }
+  writeFileSync(join(mdir, "index.json"), JSON.stringify(mt.index));
+  const mp = maddTreeProblems(mdir);
+  if (mp.length) fail(`the published madd data is not its index:\n  ${mp.slice(0, 20).join("\n  ")}`);
+  const mruw = new Set(Object.keys(mt.index.bundles).map((k) => k.split("/")[0]));
+  maddNote = ` + madd/v${MADD_SCHEMA}: ${mt.files.size} bundles (${mruw.size} ruwāt, ${(mraw / 1e6).toFixed(2)} MB)`;
+}
+writeFileSync(join(pub, "_headers"), cacheHeaders(PACK_SCHEMA, LAYOUT) + (stopNote ? stopHeaders(LAYOUT) : "") + (maddNote ? maddHeaders(LAYOUT) : "") + assetHeaders());
 // a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
 writeFileSync(join(pub, "404.html"), notFoundPage());
 const nb = Object.keys(tree.index.bundles).length;
@@ -264,6 +299,6 @@ writeFileSync(join(pub, "site.json"), JSON.stringify({
   ...(juzStart ? { juzStart } : {}),
 }));
 console.log(`assets: font and its licence + pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
-  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB)${stopNote} + ${nv} page views without a pack + ${surahs.length} sūrahs + ${ruwat.length} ruwāt + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
+  `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB)${stopNote}${maddNote} + ${nv} page views without a pack + ${surahs.length} sūrahs + ${ruwat.length} ruwāt + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
   `${Object.entries(ayatSizes).map(([n, b]) => `${n} (${(b / 1024).toFixed(1)} KB)`).join(", ")} → web/public/ ` +
   `in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

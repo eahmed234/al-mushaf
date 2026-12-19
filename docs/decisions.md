@@ -21,6 +21,10 @@ the date. Questions still open are in [../STATUS.md](../STATUS.md), not here.
   doubled maddah reads best but is ugly; shape not chosen); finer grades by a digit or colour when a choice needs
   them. The ʿāriḍ and līn lengths at a stop are not shown, or optional, unless they matter to another choice (a
   badal not longer than the ʿāriḍ). Difference from Ḥafṣ: one optional layer at most.
+  **The ṭūl sign and where it is live** (decided 2026-12-19): the second shape is `boat` (`web/src/madd_shapes.ts`).
+  The signs are drawn in the reader for Warsh first, on by default, with a view setting that turns them off (the
+  text's own maddahs and the madd bars again). Another rāwī is added once his pages have a clean count of signs
+  touching other ink (`MADD_RUWAT`, `render/madd_data.py`; docs/packs.md, "Madd data").
 - **The order of a khulf is its default** (2026-12-01): the first group of a khulf in `data/farsh_text` is the
   default; the API's `farsh:<slot>` takes the first.
 - **This repo stands alone**: no dependency on the archived `~/Projects/mushaflab`; `../mushaf` (al-Futūḥ extractor) is

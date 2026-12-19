@@ -18,6 +18,17 @@ first in a new session; the overview for newcomers is `README.md`. The dated log
 spike, milestones 0-4, sūrahs 1-6, every number on the way) are in `docs/history.md`; read the entry
 there when a decision below needs its reasons.
 
+## Madd signs live for Warsh (2026-12-19)
+
+The madd length is drawn by the maddah in the reader for Warsh, on by default (decisions.md, "Marks, not bars"): the
+placement data is published as `madd/v1/` beside the packs (`render/madd_data.py`; built and proved by `tools/ship.py`
+and CI), read with the page (`web/src/madd_data.ts`, `madd_reader.ts`), a View checkbox and `madd=0` in the link turn it
+off. Found and fixed on the way: a muttaṣil whose hamzah is a mark under a yāʾ or tatweel had no letter (7 Warsh
+places, 128 rows over the twenty); the badal's letter was missing where the hamzah is dropped or written as a mark and
+wrong at six words (986 Warsh rows none to letter, 18 moved; 1,989 and 56 over the twenty), now held to the engine's
+own sites; two rules on one letter draw the longer. Count over Warsh's 604 default pages: 0 signs touching other ink,
+closest 22 units. Open: 7:98:1 (STATUS, Needs a ruling 13); the other nineteen ruwāt; stop forms.
+
 ## The iPhone shell on a Mac (2026-12-16)
 
 The run of 2026-12-07 never left GitHub's queue and could be neither cancelled nor rerun; a new one (49926512815) ran in

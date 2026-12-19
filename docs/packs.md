@@ -201,6 +201,55 @@ the stopped word, stopped there, and from the next word to the span's end) and c
 each word read again with nothing after it (`|alone`, span.read's `context` None) and the rule categories compared. It
 finds none; `tools/ship.py`'s `stops` step runs it on one page a rāwī.
 
+## Madd data
+
+The page shows the length a madd is read with by its sign (decisions.md, "Marks, not bars" and "Madd lengths are three":
+qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second sign). The view says which rule a word has and its wajh; the letter
+the sign sits on is not in the pack, so it is a separate file beside the packs, fetched the first time a reader of that
+rāwī wants the signs on a page of that bundle. Not part of the sync and not part of the pack schema: a client that does not
+know it reads the packs as before.
+
+```
+madd/v1/index.json                                    {schema: 1, layout, pack: 5, bundles: {"rawi/pAAA-BBB": {file, sha256, bytes, pages}}}
+madd/v1/madinah15/{rawi}/{bundle}.{hash16}.json        one file per pack bundle, named by content as the packs are
+```
+
+A bundle (`MaddBundle` in `web/src/madd_data.ts`) holds `alifs` (the lengths the decision gives a number for: qaṣr 1,
+tawassuṭ 2, ṭūl 3, ishbāʿ 3; `render/madd_place.py` `ALIFS`) and `pages`. A page is `{base, places}`:
+
+```
+{"base": "…16 hex…", "places": {"2:4:10": {"…": [{"i": 0, "cat": "badal", "wajh": "qasr", "cp": [3, 4]}]}}}
+```
+
+`places` is slot, then the word's text, then the word's madd rows; the text is a key because a choice of the reader's
+changes the word's text (every item of the page's `var` is placed too). A row is the index `i` of the rule among the word's
+rules, its kind `cat` and reading `wajh`, and `cp`, the [start, end) code points of the letter the sign sits on in that
+text (`null` where the rule has no letter: nothing is drawn). `{alifs, places}` of one page is the `MaddSide` that
+`maddView` (`web/src/madd.ts`) reads, with no conversion. An item with no text has no row.
+
+- `base`: the first 16 hex digits of the sha256 of the page pack's default view in canonical JSON, the stop data's
+  (`render.stops.base_hash`, `baseHash` in `web/src/stops.ts`). A reader compares it with the pack page it shows; another
+  value means the places were made for another build of the page, and no sign is drawn (`stale`). The publish compares it with
+  the pack bundle published beside it, and also fails on a pack page with no madd page or the reverse.
+- Which rules are placed and where (`render/madd_place.py`): the kinds `badal`, `munfasil`, `muttasil`, `lin_hamz`,
+  `madd_lazim_haraka`, `madd_arid` and `silah_mim_hamza`, each by one stated rule on the reading's own text; a
+  `madd_arid` is placed, but the reader leaves it off the page (ruled 2026-12-04), and a `silah_mim_hamza` has no length (its
+  reading name `silah` has no number in `alifs`): `maddView` reports it `unmapped`.
+
+Which ruwāt are built and published is one list, `MADD_RUWAT` in `render/madd_data.py` (today `warsh`); adding a rāwī is
+adding its name there. `MaddData.side(pack)` says `unbuilt` (`why: "rawi"`) for the others, and the reader draws no sign.
+`render.madd_data build` reads the pack bundles beside it (`build/pack`) and writes `build/madd_data/`, bundle by bundle:
+a bundle is made again only where its pack bundle or the code that places changed (or `--force`). `render.madd_data check`
+holds the built files to the pack bundles: the index (schema, layout, the ruwāt listed are exactly the list, every pack bundle
+has its entry, the file's bytes, sha256 and pages), each file (rāwī, name, schema, `alifs`), a page for every page of the pack
+bundle and none besides, each `base`, and pages (`--sample N` a rāwī, 0 all) placed again from the pack and compared whole.
+`tools/ship.py` runs both in its `madd` step, and CI builds and checks them in the `site` job (all pages). The publish
+(`npm run assets`, `web/scripts/madd_contract.ts`) fails on a `base` that is not the published pack page's, a page missing
+either way, or a published file that is not its index, and writes the files named by content with the pack's cache headers.
+
+Measured on 2026-12-19 for Warsh (all 604 pages, 76 bundles): built from nothing in 1.6 s; 937 KB raw, 145 KB gzip in all
+(about 12 KB raw, 1.9 KB gzip a bundle).
+
 ## Checking
 
 - The publish (`npm run assets` in `web/`) fails if a published file is not what the index says

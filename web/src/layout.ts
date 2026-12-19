@@ -109,7 +109,7 @@ export type Item =
     /** Not in the view: [start, end) code-point ranges of imālah signs read as taqlīl, drawn as an empty dot
      *  (`SIGN_FORMS`); set by `withSignForms` from the rule each sign's mark names. */
     taqlil?: [number, number][];
-    /** [start, end) code-point ranges of letters whose maddah is drawn in its second form (src/madd.ts, a mockup;
+    /** [start, end) code-point ranges of letters whose maddah is drawn in its second form (src/madd.ts;
      *  `maddForm`). */
     maddB?: [number, number][];
     /** The sajdah sign U+06E9 stands at this code-point index of the bare drawn text (since schema 3). */
@@ -1553,9 +1553,9 @@ export interface LayoutOptions {
   ruku?: boolean;
   /** Where the pause signs go (default: the fit's `pause`, else "gap"). */
   pause?: PauseMode;
-  /** The madd-length mockup (src/madd.ts; off by default): the form a word's `maddB` maddahs are drawn in. */
+  /** The madd signs (src/madd.ts, src/madd_reader.ts; none unless asked): the form a word's `maddB` maddahs are drawn in. */
   maddForm?: MaddForm;
-  /** Rules of these categories get no bar (the mockup draws the madd kinds' lengths by the sign). */
+  /** Rules of these categories get no bar (the madd signs show the madd kinds' lengths). */
   noBars?: ReadonlySet<string>;
 }
 

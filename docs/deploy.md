@@ -15,8 +15,8 @@ was clean, that CI had passed, or that the packs came from the commit being depl
 | `python` | the whole test suite (`tools/test.py --strict`) | |
 | `record` (10 parts) | the whole record, every rāwī and sūrah (`tools/recorded.py check`) | |
 | `web` | `npm run typecheck`: the quick answer before `site` is done | |
-| `site` | builds from nothing, in this order: the packs (`render.pack build`, 0 errors), the vectors, the proof (`render.pack prove`, 0 failures), the page views, the stop data and its checks, `checks.api` (KFGQPC's eight riwāyāt against the engine), then in `web/` the assets, `typecheck`, `npm test` and `npm run build`. It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days) and the proofs as `proofs` (90 days) | |
-| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data or web-only changes get no tag | `python`, `record`, `web`, `site` |
+| `site` | builds from nothing, in this order: the packs (`render.pack build`, 0 errors), the vectors, the proof (`render.pack prove`, 0 failures), the page views, the stop data and its checks, the madd data and its check, `checks.api` (KFGQPC's eight riwāyāt against the engine), then in `web/` the assets, `typecheck`, `npm test` and `npm run build`. It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days) and the proofs as `proofs` (90 days) | |
+| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data, madd-data or web-only changes get no tag | `python`, `record`, `web`, `site` |
 
 `deploy` runs only on a push to `main` (not on a branch or a pull request), and only when all four jobs passed. It
 publishes nothing, and passes, when:
@@ -27,7 +27,7 @@ publishes nothing, and passes, when:
 
 The `site` job takes about 37 minutes on GitHub's 4-core runner (first full run, 2026-12-18): packs 14, vectors and
 validity 1, proof 2, page views 8 (all twenty ruwāt, every page: 12,080 views, since web's tests name pages of single
-ruwāt by hand), stop data 7, `checks.api` under 1, web's tests 4, the build under 1. The `record` matrix takes less.
+ruwāt by hand), stop data 7, madd data under 1, `checks.api` under 1, web's tests 4, the build under 1. The `record` matrix takes less.
 Web's `npm test` ran 200 tests there: 194 passed, 6 skipped: five need a side file of past work ("no side file", under `build/`) and one
 needs `dist-app/` (`npm run build:app`). Deploys run one at a time. The `site` job keeps nothing between runs (not `build/`, not the reach state): it reads the
 whole repository each time, so what is published is what that commit makes.

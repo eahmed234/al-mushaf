@@ -1,6 +1,6 @@
 /**
- * Candidate shapes for the maddah's second form (form B, a ṭūl; src/madd.ts), a mockup (2026-12-04: doubled
- * is the clearest but the ugliest; a shape of our own). Each sits where the font's maddah sits (its glyph's own frame,
+ * Shapes for the maddah's second form (form B, a ṭūl; src/madd.ts): 2026-12-04 doubled was the clearest but the ugliest,
+ * so a shape of our own; `boat` is the reader's (src/madd_reader.ts), the others are candidates kept for the sheets. Each sits where the font's maddah sits (its glyph's own frame,
  * font units, y up) and reads as "a maddah, more of it".
  *
  * The strokes are drawn as by a broad pen (`penStroke`): a centre line through points (Catmull-Rom), its width at each

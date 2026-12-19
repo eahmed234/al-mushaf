@@ -4,7 +4,7 @@
  *  exported, is a default view only. State lives in the URL hash. The page knows no
  *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
 import { MADINA, Shaper } from "./shape.ts";
-import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pieces, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
+import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, layoutPage, pieces, shapesOf, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina, fitWidth, madinaGeometry } from "./justify.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
@@ -16,6 +16,8 @@ import { versionLine } from "./version.ts";
 import { ayahPage, matchSurahs, type AyahIndex } from "./nav.ts";
 import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
+import { MaddData } from "./madd_data.ts";
+import { KEY_SIGNS, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, READER_MADD_FORM, type MaddShown } from "./madd_reader.ts";
 import { StopData, stopBlockers, stopForms, stoppedView, stopSlots, type StopBundle, type StopRow } from "./stops.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { conflicts, placeOf, decodeHash, encodeHash, exceptionNote, fixes, globalConflicts, globalFixes, offered, pageKeys, rowWujuh, wholeChoice, type Catalogue, type CatKey, type Conflict, type Fix, type GlobalConflict, type PageKey } from "./options.ts";
@@ -24,7 +26,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const rawiSel = $<HTMLSelectElement>("rawi"), pageIn = $<HTMLInputElement>("page");
 const prev = $<HTMLButtonElement>("prev"), next = $<HTMLButtonElement>("next"), pageInfo = $("pageinfo");
 const marks = $<HTMLInputElement>("marks"), painter = $<HTMLSelectElement>("painter");
-const rukuBox = $<HTMLInputElement>("ruku");
+const rukuBox = $<HTMLInputElement>("ruku"), maddBox = $<HTMLInputElement>("madd");
 const fitSel = $<HTMLSelectElement>("fit"), hlBox = $<HTMLInputElement>("highlight"), copyBtn = $<HTMLButtonElement>("copy");
 const stats = $("stats"), main = $("pages"), notices = $("notices"), panel = $("panel"), panelBody = $("panel-body");
 const card = $("card"), scrim = $("scrim"), errorBox = $("error");
@@ -155,6 +157,10 @@ let stop: Stop | null = null;
 type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[] };
 let stopNote: StopNote | null = null;
 const stopData = new StopData();
+/** The madd data (src/madd_data.ts): fetched with the page when the madd signs are on; `maddRuwat` the ruwāt its index
+ *  lists (null until the index is in, or while it cannot be had). */
+const maddData = new MaddData();
+let maddRuwat: Set<string> | null = null;
 /** The control the card focuses when it is drawn again (after Stop here, a form, Read on). */
 let cardFocus: string | null = null;
 let toggleAt: number | null = null;
@@ -198,13 +204,14 @@ async function applyHash(hash: string) {
   cmpRawi = s.cmp && s.cmp !== rawi && pagesOf.has(s.cmp) ? s.cmp : null;
   if (!cmpRawi) showCmp = false;
   rukuBox.checked = s.ruku ?? false;
+  maddBox.checked = s.madd ?? true;   // (a link without the field: on)
   stateHash = hash;
 }
 await applyHash(location.hash);
 
 function saveState(page: number) {
   const rawi = rawiSel.value;
-  const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked }, wujuhOf(rawi));
+  const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked, madd: maddBox.checked }, wujuhOf(rawi));
   // F12: a deliberate jump is a history entry (Back returns); a page turn or a toggle replaces the current one
   if (h !== location.hash) history[pushNext ? "pushState" : "replaceState"](null, "", location.pathname + location.search + h);
   pushNext = false;
@@ -289,7 +296,7 @@ async function setRawi(id: string) {
 }
 rawiSel.addEventListener("change", () => { const id = rawiSel.value; rawiSel.value = current[0]?.rawi ?? id; void setRawi(id); });
 pageIn.addEventListener("change", () => jump(+pageIn.value));
-for (const el of [marks, painter, fitSel, hlBox, rukuBox]) el.addEventListener("change", () => draw());
+for (const el of [marks, painter, fitSel, hlBox, rukuBox, maddBox]) el.addEventListener("change", () => draw());
 // F13: a select or the page field keeps the focus after a change and would swallow the arrow keys
 for (const el of [rawiSel, fitSel, painter, pageIn]) el.addEventListener("change", () => el.blur());
 // Back and Forward (the entries the jumps pushed), and a hash set from outside (the scripts, a link)
@@ -768,6 +775,8 @@ interface Reading {
   pageChoice: Record<string, string>;
   keys: PageKey[];
   dl?: DrawList;
+  /** What is drawn: `view` with the madd signs put in (src/madd_reader.ts), or `view` itself where there are none. */
+  madd: MaddShown;
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
   marked?: Set<string>;
   /** The stop drawn on this reading, and the words it redrew. */
@@ -777,12 +786,12 @@ let current: Reading[] = [];
 
 async function read(rawi: string, page: number): Promise<Reading> {
   const pack = await loadPack(rawi, page);
-  if (!pack) return { rawi, page, pack: null, view: await loadView(rawi, page), base: null, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] };
+  if (!pack) { const view = await loadView(rawi, page); return { rawi, page, pack: null, view, madd: maddShown(view, null, maddBox.checked), base: null, refusal: null, showing: "default", dropped: [], pageChoice: {}, keys: [] }; }
   const cat = catalogues.get(rawi) ?? await loadCat(rawi);
   const want = choices[rawi] ?? {};
   // the whole choice (tied keys follow their parent) is what every page reads; `dropped` speaks of the user's keys
   const pc = pageChoice(pack, wholeChoice(cat, want));
-  const r: Reading = { rawi, page, pack, view: null as never, base: defaultOf(pack), refusal: null, showing: "choice", dropped: pageChoice(pack, want).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
+  const r: Reading = { rawi, page, pack, view: null as never, madd: null as never, base: defaultOf(pack), refusal: null, showing: "choice", dropped: pageChoice(pack, want).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
   try {
     const gc = globalConflicts(cat, want);
     if (gc.length) throw new GlobalRefusal(gc);
@@ -805,6 +814,8 @@ async function read(rawi: string, page: number): Promise<Reading> {
       r.showing = "default";
     }
   }
+  // the madd signs are fetched with the page, so that it is drawn once, with them or without (src/madd_reader.ts)
+  r.madd = await readMadd(maddData, pack, r.view, maddBox.checked);
   return r;
 }
 
@@ -859,17 +870,21 @@ async function draw() {
     // the rāwī's own reading first, the one compared with it second (on the right of a wide screen)
     const ruw = cmp ? [rawi, cmp] : [rawi];
     const rs = await Promise.all(ruw.map((r) => read(r, page)));
+    if (maddBox.checked) await knowMaddRuwat();   // (cached by the reads: which ruwāt have signs, for the notices)
     if (seq !== drawSeq) return;
     clearTimeout(wait);
     const tl = performance.now();
     const natural = fitSel.value === "natural";
-    const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.view)), shaper.upem) : madinaGeometry(1040, shaper.upem, fitWidth(fitSel.value === "digitalkhatt"));
+    const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.madd.view)), shaper.upem) : madinaGeometry(1040, shaper.upem, fitWidth(fitSel.value === "digitalkhatt"));
     // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
     geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
     for (const r of rs) {
       const cat = catalogues.get(r.rawi) ?? await loadCat(r.rawi);
-      r.dl = layoutPage(shaper, r.view, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina });
+      // the page as drawn (`r.madd.view`: the madd signs in, where there are any); `r.view` stays what the options resolved to
+      r.dl = layoutPage(shaper, r.madd.view, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(cat), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : fitSel.value === "digitalkhatt" ? fitDigitalKhatt : fitMadina, ...r.madd.layout });
       r.marked = markedSlots(r.dl);
+      // the madd bars are gone with the signs on: a word that had one is still marked (a tap opens its card)
+      if (r.madd.state === "on" && marks.checked) for (const s of maddBarSlots(r.madd.view)) r.marked.add(s);
     }
     const tp = performance.now();
     current = rs;
@@ -879,9 +894,10 @@ async function draw() {
     if (turning && announced) announce(rs);
     announced = true;
     const own = rs[0];
-    renderNotices(own);
+    renderNotices(own, rs);
     renderPanel(own);
     renderKey();
+    syncMaddRow();
     if (selected) openCard(selected); else closeCard();
     const te = performance.now();
     if (toggleAt !== null) { lastToggleMs = te - toggleAt; toggleAt = null; }
@@ -970,7 +986,7 @@ function paint(turning = false) {
     const text = document.createElement("div");
     text.className = "sr-only text-layer";
     text.lang = "ar"; text.dir = "rtl";
-    text.innerHTML = textLayerHtml(textLayer(r.view, (n) => surahName(n)?.name ?? undefined));
+    text.innerHTML = textLayerHtml(textLayer(r.madd.view, (n) => surahName(n)?.name ?? undefined));
     box.append(text);
     // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
     const hl = hlBox.checked ? changed(r) : new Set<string>();
@@ -1243,13 +1259,52 @@ function renderKey() {
     const sw = bar ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
     return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(e.label)}<span class="how">${esc(e.how)}</span></span></li>`;
   }).join("");
+  // the madd signs, when the page has them (src/madd_reader.ts): drawn from the same outlines as the page's
+  const on = shown().find((r) => r.madd.state === "on");
+  const box = $("key-madd");
+  box.hidden = !on;
+  const list = box.querySelector("ul")!;
+  list.innerHTML = "";
+  if (on) {
+    const names = lengthNames(catalogues.get(on.rawi)?.keys ?? [], on.madd.alifs!);
+    const G = shaper.glyphOf(0x0653)!, [bx0, by0, bx1, by1] = shaper.inkBounds(G);
+    const boat = shapesOf(shaper, G)[READER_MADD_FORM];
+    const [sx0, sy0, sx1, sy1] = boat.box;
+    const W = Math.max(bx1 - bx0, sx1 - sx0) * 1.3, H = Math.max(by1 - by0, sy1 - sy0) * 1.3;
+    // y up in the font: flipped, each outline centred on its own box
+    const svg = (d: string, [x0, y0, x1, y1]: number[]) => `<svg class="sg madd" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" aria-hidden="true">` +
+      (d ? `<path transform="scale(1 -1) translate(${-(x0 + x1) / 2} ${-(y0 + y1) / 2})" d="${d}"/>` : `<path class="none" d="M${-W * 0.3} 0H${W * 0.3}"/>`) + `</svg>`;
+    const sign = [svg("", [0, 0, 0, 0]), svg(shaper.glyphPath(G) ?? "", [bx0, by0, bx1, by1]), svg(boat.d, boat.box)];
+    list.innerHTML = KEY_SIGNS.map((k, i) => `<li><span>${sign[i]}${esc([names.get(k.alifs), k.how].filter(Boolean).join(": "))}</span></li>`).join("");
+  }
   empty.hidden = seen.size > 0;
   empty.textContent = marks.checked ? "Nothing on this page is marked." : "Marks are off (View, Marks).";
 }
 
+// --- the madd signs: the setting's row, and the data's index --------------------------------------------------------
+
+/** The ruwāt the madd data lists, once its index is in; never rejects (a rāwī stays unknown while the index cannot be had). */
+async function knowMaddRuwat(): Promise<void> {
+  if (maddRuwat) return;
+  try {
+    const i = await maddData.index();
+    maddRuwat = new Set(Object.keys(i.bundles).map((k) => k.split("/")[0]));
+  } catch { /* the page is drawn without signs, and says so where the rāwī is known to have them */ }
+}
+const MADD_SUB = "The length of each madd by its sign: no maddah, the maddah, or a sign of its own";
+/** The setting is off the table (disabled, with the reason) when no reading on screen has madd data. */
+function syncMaddRow() {
+  const here = [rawiSel.value, ...(cmpRawi ? [cmpRawi] : [])];
+  const none = maddRuwat !== null && !here.some((r) => maddRuwat!.has(r));
+  maddBox.disabled = none;
+  $("madd-row").classList.toggle("off", none);
+  $("madd-sub").textContent = none ? `No madd signs for ${here.length > 1 ? "these readings" : "this reading"} yet` : MADD_SUB;
+  if (maddRuwat === null) void knowMaddRuwat().then(() => { if (maddRuwat) syncMaddRow(); });
+}
+
 // --- notices ----------------------------------------------------------------------------------------------
 
-function renderNotices(r: Reading) {
+function renderNotices(r: Reading, rs: Reading[] = [r]) {
   const out: string[] = [];
   if (!r.pack) {
     out.push(`<div class="notice info">Page ${r.page}: only the default reading of ${esc(NAMES[r.rawi])} is shown here. No reading pack ` +
@@ -1265,6 +1320,11 @@ function renderNotices(r: Reading) {
       out.push(`<div class="notice info">${keyText(k)}: this page has only ${d.has.map((w) => wajhText(k, w)).join(", ")}, not your ` +
         `${wajhText(k, d.wajh)}; it is read at the page's default here.</div>`);
     }
+  }
+  // the madd signs that could not be had, for a rāwī the data's index lists (nothing for one it does not, or while it is unknown)
+  for (const x of rs) {
+    const t = x.madd.state === "stale" || maddRuwat?.has(x.rawi) ? maddNotice(x.madd.state, NAMES[x.rawi] ?? x.rawi) : null;
+    if (t) out.push(`<div class="notice info" role="status">${esc(t)}</div>`);
   }
   notices.innerHTML = out.join("");
   notices.querySelector<HTMLButtonElement>("[data-open-panel]")?.addEventListener("click", () => {
