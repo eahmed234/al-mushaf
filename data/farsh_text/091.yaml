@@ -1,0 +1,14 @@
+# Sūrah 91: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'91:15:1':
+  hafs: وَلَا
+  groups:
+  - text: فَلَا
+    readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 380: بالفاء'
+  - text: وَلَا
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 380: بالواو'

@@ -1,0 +1,27 @@
+# Sūrah 86: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'86:4:4':
+  hafs: لَّمَّا
+  groups:
+  - text: لَّمَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 293: بتخفيف الميم'
+    - 'idah 282: بتخفيف الميم'
+    - 'idah 282: بالتخفيف'
+  - text: لَّمَّا
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 293: بتشديد الميم'
+    - 'idah 281: بتشديد الميم'
+'86:14:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'

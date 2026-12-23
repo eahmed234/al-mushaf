@@ -1,0 +1,28 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: sakt_huruf
+  rule: sakt_huruf
+  kind: case
+  where: {}
+  values:
+    qalun: [none]
+    warsh: [none]
+    bazzi: [none]
+    qunbul: [none]
+    duri_abuamr: [none]
+    susi: [none]
+    hisham: [none]
+    ibn_dhakwan: [none]
+    shuba: [none]
+    hafs: [none]
+    khalaf_an_hamzah: [none]
+    khallad: [none]
+    abul_harith: [none]
+    duri_kisai: [none]
+    ibn_wardan: [sakt]
+    ibn_jammaz: [sakt]
+    ruways: [none]
+    rawh: [none]
+    ishaq: [none]
+    idris: [none]
+    default: [none]
+  cite: [idah 188]

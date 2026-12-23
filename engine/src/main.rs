@@ -1,0 +1,253 @@
+//! `mushaf`: the engine at a terminal. `mushaf help` says what it does.
+use mushaf_engine::api::Mushaf;
+use mushaf_engine::build::{self, Build, Found};
+use mushaf_engine::data::Res;
+use mushaf_engine::layout::Layout;
+use mushaf_engine::page::Render;
+use mushaf_engine::pyjson::{self, INDENTED};
+use mushaf_engine::rawi::Rawi;
+use mushaf_engine::recorded::{self, Now, Record};
+use mushaf_engine::span::{Chosen, Ref};
+use mushaf_engine::validate::{self, Dirs, Words};
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::time::Instant;
+
+const HELP: &str = "\
+mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
+mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
+mushaf build [RAWI …] [--out build] [--stop-pages N]        the packs, options, vectors, page views and stops, and their proof
+mushaf page RAWI PAGE [KEY=VALUE …]                         a page's view
+mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
+mushaf check                                                what is wrong in data/statements and data/relations
+
+--root DIR      the repository (default: here or above)
+--sources DIR   the folder of the spine and the fonts (default: ROOT/sources)";
+
+/// The words of the command and its options.
+struct Args {
+    words: Vec<String>,
+    options: Vec<(String, String)>,
+}
+/// The options that stand alone.
+const ALONE: [&str; 1] = ["accept"];
+
+impl Args {
+    fn parse(all: impl Iterator<Item = String>) -> Res<Args> {
+        let (mut words, mut options, mut all) = (vec![], vec![], all);
+        while let Some(a) = all.next() {
+            let Some(o) = a.strip_prefix("--") else {
+                words.push(a);
+                continue;
+            };
+            let (name, value) = match o.split_once('=') {
+                Some((n, v)) => (n, v.to_owned()),
+                None if ALONE.contains(&o) => (o, String::new()),
+                None => (o, all.next().ok_or_else(|| format!("--{o} needs a value"))?),
+            };
+            options.push((name.to_owned(), value));
+        }
+        Ok(Args { words, options })
+    }
+    fn take(&mut self, name: &str) -> Option<String> {
+        let i = self.options.iter().position(|o| o.0 == name)?;
+        Some(self.options.remove(i).1)
+    }
+    /// An option nobody took is one this command does not have.
+    fn done(&self) -> Res<()> {
+        self.options.first().map_or(Ok(()), |o| Err(format!("no option --{} here\n\n{HELP}", o.0)))
+    }
+}
+
+struct Place {
+    root: PathBuf,
+    sources: PathBuf,
+}
+impl Place {
+    fn of(a: &mut Args) -> Res<Place> {
+        let root = match a.take("root") {
+            Some(r) => r.into(),
+            None => {
+                let here = std::env::current_dir().map_err(|e| e.to_string())?;
+                let up = here.ancestors().find(|d| d.join("data/statements").is_dir());
+                up.ok_or("not in the repository: give --root")?.to_owned()
+            }
+        };
+        let sources = a.take("sources").map_or_else(|| root.join("sources"), PathBuf::from);
+        Ok(Place { root, sources })
+    }
+    fn spine(&self) -> PathBuf {
+        self.sources.join("spine/hafs.jsonl")
+    }
+    fn mushaf(&self) -> Res<Mushaf> {
+        Mushaf::load(&self.root, &self.spine())
+    }
+    fn render(&self) -> Res<Render> {
+        let m = self.mushaf()?;
+        let l = Layout::load(&self.root, &self.sources, m.e)?;
+        Ok(Render { m, l })
+    }
+}
+
+fn rawi(s: &str) -> Res<Rawi> {
+    Rawi::parse(s).ok_or_else(|| format!("no rāwī {s}: {}", mushaf_engine::rawi::NAMES.join(" ")))
+}
+fn choice(ws: &[String]) -> Res<Chosen> {
+    let pair = |w: &String| w.split_once('=').map(|(k, v)| (k.to_owned(), v.to_owned())).ok_or_else(|| format!("{w}: not KEY=VALUE"));
+    ws.iter().map(pair).collect()
+}
+/// "2,18-20"
+fn numbers(s: &str) -> Res<Vec<u32>> {
+    let bad = || format!("{s}: not numbers such as 2,18-20");
+    let n = |x: &str| x.trim().parse::<u32>().map_err(|_| bad());
+    let parts = s.split(',').map(|p| match p.split_once('-') {
+        Some((a, b)) => Ok((n(a)?..=n(b)?).collect::<Vec<_>>()),
+        None => Ok(vec![n(p)?]),
+    });
+    Ok(parts.collect::<Res<Vec<_>>>()?.concat())
+}
+
+fn main() -> ExitCode {
+    let run = Args::parse(std::env::args().skip(1)).and_then(|mut a| {
+        let place = Place::of(&mut a);
+        let words: Vec<String> = a.words.clone();
+        match words.iter().map(|w| w.as_str()).collect::<Vec<_>>().as_slice() {
+            ["record", what @ ("check" | "take"), ruwat @ ..] => record(&mut a, &place?, *what == "take", ruwat),
+            ["build", ruwat @ ..] => build(&mut a, &place?, ruwat),
+            ["page", r, page, ..] => {
+                a.done()?;
+                let n = page.parse().map_err(|_| format!("{page}: not a page"))?;
+                let v = place?.render()?.page(rawi(r)?, n, &choice(&words[3..])?)?;
+                print(&v)
+            }
+            ["read", r, at, ..] => {
+                a.done()?;
+                let m = place?.mushaf()?;
+                print(&m.read(rawi(r)?, Ref::parse(at)?, None, &choice(&words[3..])?, true)?)
+            }
+            ["check"] => {
+                a.done()?;
+                check(&place?)
+            }
+            [] | ["help"] => {
+                println!("{HELP}");
+                Ok(true)
+            }
+            _ => Err(format!("no such command\n\n{HELP}")),
+        }
+    });
+    match run {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn print(v: &impl serde::Serialize) -> Res<bool> {
+    println!("{}", pyjson::dumps(v, INDENTED).map_err(|e| e.to_string())?);
+    Ok(true)
+}
+
+fn check(place: &Place) -> Res<bool> {
+    let spine = place.spine();
+    let bad = validate::problems(Words::load(&place.root, &spine).as_ref(), &place.root, &spine, &Dirs::default());
+    bad.iter().for_each(|m| println!("{m}"));
+    println!("data/statements, data/relations: {} problems", bad.len());
+    Ok(bad.is_empty())
+}
+
+fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
+    let out = a.take("out").map_or_else(|| place.root.join("build"), PathBuf::from);
+    let deep = a.take("stop-pages").map_or(Ok(build::STOP_PAGES), |n| n.parse().map_err(|_| format!("--stop-pages {n}")))?;
+    a.done()?;
+    let t = Instant::now();
+    let ruwat: Vec<Rawi> = if ruwat.is_empty() { Rawi::all().collect() } else { ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()? };
+    let x = place.render()?;
+    let Found { proof, stops } = Build::new(&x, &place.root, &out)?.run(&ruwat, deep)?;
+    println!("{} ruwāt, 604 pages each, in {:.0} s", ruwat.len(), t.elapsed().as_secs_f64());
+    println!("proof: {} readings and row combinations compared, {} refused by both, {} wrong", proof.cases, proof.refused, proof.failures.len());
+    build::report(&proof, 20).iter().for_each(|l| println!("  {l}"));
+    println!("stops: {deep} pages of each rāwī read again from whole passages, {} faults", stops.len());
+    stops.iter().take(20).for_each(|l| println!("  {l}"));
+    Ok(proof.failures.is_empty() && stops.is_empty())
+}
+
+/// The keys that no row of the whole record has as a rule, so that a change of what reads them is not caught by it. Each is
+/// held by a test of its own, or has no reading to hold.
+const NOT_RECORDED: [&str; 8] = [
+    "count",             // no values: the verse count is read, not drawn as a rule
+    "dabt",              // the site of the idghām rule, not a rule
+    "waqf_hamz",         // what the stop forms read, not a rule
+    "waqf_ha_tanith",    // whether a hāʾ al-taʾnīth is read at a stop, not a rule
+    "madd_lazim",        // a case of the madd table, not a choice
+    "madd_lazim_harfi",  // the same
+    "hamzatayn_waqf",    // read at a stop inside an āyah
+    "imala_listed_stop", // the same (26:61:2)
+];
+
+fn record(a: &mut Args, place: &Place, take: bool, ruwat: &[&str]) -> Res<bool> {
+    let surahs = a.take("surah").map(|s| numbers(&s)).transpose()?.unwrap_or_default();
+    let show: usize = if take { None } else { a.take("show") }.map_or(Ok(15), |n| n.parse().map_err(|_| format!("--show {n}")))?;
+    let accept = take && a.take("accept").is_some();
+    a.done()?;
+    let t = Instant::now();
+    let ruwat: Vec<Rawi> = ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()?;
+    let rows = recorded::rows(&ruwat, &surahs);
+    let (file, kept) = recorded::files(&place.root);
+    let mut rec = Record::load(file, kept)?;
+    let m = place.mushaf()?;
+    let now = rec.read(m.e, &rows, false)?;
+    let moved: Vec<&Now> = now.iter().filter(|n| !n.as_recorded()).collect();
+    for n in &moved {
+        report(n, show);
+    }
+    println!("{} rows read, {} not as recorded, in {:.0} s", now.len(), moved.len(), t.elapsed().as_secs_f64());
+    if !take {
+        let mut whole = true;
+        if ruwat.is_empty() && surahs.is_empty() {
+            whole = covered(m.e, &now);
+        }
+        return Ok(moved.is_empty() && whole);
+    }
+    if moved.iter().any(|n| n.moved.is_some()) && !accept {
+        println!("nothing written: `mushaf record take --accept` records the readings as they are now");
+        return Ok(false);
+    }
+    rec.read(m.e, &now.iter().map(|n| n.row).collect::<Vec<_>>(), true)?;
+    println!("recorded: {} rows in all", rec.take(&now)?);
+    Ok(true)
+}
+
+fn report(n: &Now, show: usize) {
+    let name = format!("{} {}", n.row.0.name(), n.row.1);
+    let Some(moved) = &n.moved else { return println!("{name}: not in the record") };
+    println!("{name}: {} moved", moved.join(", "));
+    match &n.words {
+        None => println!("    (the recorded reading is not kept here, so the words are not named: `mushaf record take` keeps it)"),
+        Some(w) => {
+            w.iter().take(show).for_each(|w| println!("    {w}"));
+            if w.len() > show {
+                println!("    and {} more (--show N)", w.len() - show);
+            }
+        }
+    }
+}
+
+/// Every key is a rule of some row, but those said not to be.
+fn covered(e: &mushaf_engine::engine::Engine, now: &[Now]) -> bool {
+    let has: BTreeSet<&str> = now.iter().flat_map(|n| n.keys.iter().map(|k| k.as_str())).collect();
+    let keys = e.st.keys.keys().map(|k| k.name());
+    let bare: Vec<&str> = keys.filter(|k| !has.contains(k) && !NOT_RECORDED.contains(k)).collect();
+    if !bare.is_empty() {
+        println!("no row of the record has a rule of: {}", bare.join(", "));
+    }
+    let held: Vec<&str> = NOT_RECORDED.into_iter().filter(|k| has.contains(k)).collect();
+    if !held.is_empty() {
+        println!("said not to be recorded, and a row has a rule of: {}", held.join(", "));
+    }
+    bare.is_empty() && held.is_empty()
+}

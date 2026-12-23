@@ -1,0 +1,957 @@
+# KFGQPC differences that are not errors in the data or the engine, read group by group (full coverage of 1-9, 2026-12-02).
+# checks.api reads this list and counts these words as explained, apart from agree and open. Each group names its words
+# (rāwī → slots) and says why; nothing here is a pattern: a word not listed stays open.
+- id: hamzatayn_kal_ibdal_on_alif
+  reason: 'Two hamzahs across words, kind 4: the second becomes a yāʾ (wafi 96). The engine keeps the rasm and writes the yāʾ as a small
+    yāʾ, over the alif seat (U+06E7) or on the line where the hamzah has no seat (ۦ, 21:99, 26:4) (decisions.md, "The same rule in
+    waṣl", 2026-12-17); KFGQPC writes the alif seat with U+06EC (its sign for any change of that hamzah) or a round zero. The
+    same reading. The wāw of kind 3 (U+08F3 over the alif) agrees with KFGQPC''s key since 2026-12-17'
+  cite: wafi 96
+  words: 96
+  ruwat:
+    bazzi:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+    - 12:76:5
+    duri_abuamr:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:5
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+    qalun:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:5
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+    qunbul:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+    - 12:76:5
+    susi:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:5
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+    warsh:
+    - 2:235:10
+    - 2:282:66
+    - '4:51:16'
+    - '7:28:17'
+    - '7:38:29'
+    - '7:50:11'
+    - '8:32:16'
+    - 12:76:5
+    - 12:76:10
+    - '25:17:13'
+    - '25:40:9'
+    - '33:55:15'
+    - '67:16:5'
+    - '67:17:6'
+    - 21:99:4
+    - '26:4:7'
+- id: hamzatayn_kal_tashil_ula
+  reason: 'Two hamzahs across words, both maksūrah: Qālūn and al-Bazzī ease the first (wafi 92); the engine writes the standalone tas-hīl dot with its vowel (Decision: tatweel
+    + U+06EC), KFGQPC writes U+06DF on the alif and no vowel. ٱلۡبِغَآءِ إِنۡ 24:33, ٱلسَّمَآءِ إِلَى / إِن 26:187, 32:5, 34:9, 43:84, ٱلنِّسَآءِ إِنِ 33:32, أَبۡنَآءِ
+    إِخۡوَٰنِهِنَّ 33:55, أَهَٰٓؤُلَآءِ إِيَّاكُمۡ 34:40, هَٰٓؤُلَآءِ إِلَّا 38:15, and the maḍmūmah pair أَوۡلِيَآءُ أُوْلَٰٓئِكَ 46:32 (wafi 92: the first of two maksūrah or
+    two maḍmūmah eased)'
+  cite: wafi 92, wafi 92
+  words: 30
+  ruwat:
+    bazzi:
+    - '2:31:12'
+    - '4:22:7'
+    - '4:24:3'
+    - 11:71:7
+    - '17:102:6'
+    - '24:33:32'
+    - '26:187:5'
+    - '32:5:4'
+    - '33:32:6'
+    - '33:55:11'
+    - '34:9:22'
+    - '34:40:7'
+    - '38:15:3'
+    - '43:84:4'
+    - '46:32:14'
+    qalun:
+    - '2:31:12'
+    - '4:22:7'
+    - '4:24:3'
+    - 11:71:7
+    - '17:102:6'
+    - '24:33:32'
+    - '26:187:5'
+    - '32:5:4'
+    - '33:32:6'
+    - '33:55:11'
+    - '34:9:22'
+    - '34:40:7'
+    - '38:15:3'
+    - '43:84:4'
+    - '46:32:14'
+- id: warsh_ibdal_marked
+  reason: 'Warsh''s wāw / yāʾ for a maftūḥah hamzah after ḍamm or kasr (يُوَاخِذُ, لِيَلَّا; wafi 99, 103): the engine writes the letter, KFGQPC adds U+06EC on it. تُؤَاخِذۡنِي 18:73'
+  cite: wafi 99, wafi 103
+  words: 30
+  ruwat:
+    warsh:
+    - 2:150:15
+    - 2:225:2
+    - 2:225:8
+    - 2:283:14
+    - 2:286:15
+    - '3:13:20'
+    - 3:145:10
+    - 3:75:16
+    - 3:75:8
+    - 4:165:4
+    - '4:58:5'
+    - 5:89:2
+    - 5:89:8
+    - '7:44:22'
+    - 9:60:7
+    - 11:104:2
+    - 12:70:11
+    - '14:10:14'
+    - '14:42:9'
+    - 16:61:2
+    - 16:61:12
+    - '18:58:6'
+    - '24:43:8'
+    - '35:45:2'
+    - '35:45:14'
+    - '57:29:1'
+    - '71:4:5'
+    - '71:4:15'
+    - '63:11:2'
+    - '18:73:3'
+- id: ikhtilas_mark
+  reason: 'Ikhtilās (نعما, أرنا / أرني, تعدوا): the data keeps the vowel and stores the ikhtilās as a feature (Decision ''text plus a feature'', 2026-12-01); KFGQPC replaces
+    the vowel with U+06EA / U+06EC. يخصمون 36:49 (Qālūn''s first wajh and Abū ʿAmr, wafi 349) and أرنا 41:29 (al-Dūrī, wafi 211)'
+  cite: wafi 203, wafi 211, wafi 227, wafi 250, wafi 349
+  words: 18
+  ruwat:
+    duri_abuamr:
+    - 2:128:10
+    - 2:260:5
+    - 2:271:4
+    - 4:153:17
+    - '4:58:18'
+    - 7:143:9
+    - '10:35:22'
+    - '36:49:8'
+    - '41:29:5'
+    qalun:
+    - 2:271:4
+    - 4:154:13
+    - '4:58:18'
+    - '10:35:22'
+    - '36:49:8'
+    susi:
+    - 2:271:4
+    - '4:58:18'
+    - '10:35:22'
+    - '36:49:8'
+- id: kfgqpc_missing_vowel
+  reason: 'KFGQPC''s word lacks a vowel the same reading has (a slip in its text): فنجعل 3:61 and وأغرقنا 8:54 (Warsh: no fatḥah on the fāʾ / wāw); أُنِزَلَ 4:136 (Qunbul''s text: a kasrah on the nūn and a fatḥah on the zāy, for Ibn Kathīr''s passive أُنزِلَ); مِّنَ 14:36 (al-Sūsī: «مِّن اَ۬لنَّاسِ» with
+    no fatḥah on the nūn, where the same print has «مِّنَ اَ۬لنَّاسِ» at 14:37); قَالْ 17:62 (Qālūn: a sukūn on the lām where the same print has «قَالَ» at 17:102 and 18:63). Warsh''s وحَسُنَتْ 18:31, وأَشْفَقْنَ 33:72, وعَلَى 58:10 (no fatḥah on the wāw; Qālūn''s 58:10 too), أَنَّهم 18:53 (no ḍammah on the hāʾ), جَدَلاَ 43:58
+    (no tanwīn)'
+  cite: mechanical
+  words: 11
+  ruwat:
+    qalun:
+    - '17:62:1'
+    - '58:10:14'
+    susi:
+    - '14:36:5'
+    warsh:
+    - 3:61:21
+    - '8:54:12'
+    - '18:31:27'
+    - '18:53:5'
+    - '33:72:11'
+    - '43:58:10'
+    - '58:10:14'
+    qunbul:
+    - 4:136:14
+- id: kfgqpc_rasm_alif
+  reason: KFGQPC's al-Dūrī and al-Sūsī print the rasm's extra alif (لَإِاْلَى 3:158, وَلَأَاْوۡضَعُواْ 9:47); the spine has none; the reading is the same
+  cite: mechanical
+  words: 8
+  ruwat:
+    duri_abuamr:
+    - 3:158:5
+    - '9:47:8'
+    - 37:68:4
+    - '59:13:1'
+    susi:
+    - 3:158:5
+    - '9:47:8'
+    - 37:68:4
+    - '59:13:1'
+- id: kfgqpc_allati
+  reason: 'KFGQPC''s Warsh prints ٱلَّٰتِي without the dagger alif (التِے); no book gives a reading here. 24:60, 33:50 (twice)'
+  cite: mechanical
+  words: 10
+  ruwat:
+    warsh:
+    - 4:127:16
+    - '4:15:1'
+    - '4:23:13'
+    - '4:23:21'
+    - '4:23:26'
+    - '4:34:22'
+    - '12:50:16'
+    - '24:60:4'
+    - '33:50:7'
+    - '33:50:25'
+- id: kfgqpc_muqattaat
+  reason: 'KFGQPC''s Warsh and Qālūn print the separate letters (الٓمٓ, الٓمٓصٓ) with the vowels and the shaddah of their names; the spine writes them bare; same reading. the same print convention at the openings Qālūn reads with fatḥ (wafi 284-285: Nāfiʿ''s taqlīl in كهيعص is Warsh''s alone on the ṭarīq) and Warsh''s openings with no imālah
+    of his (طسم، طس، الم، ص، عسق، ق); Qālūn''s ن 68:1 and يس 36:1 with iẓhār. With imala_fawatih_letters: Warsh''s كهيعص، طه، حم
+    with his taqlīl (the hāʾ of طه his imālah) and يس, ن with the names'' vowels, the imālah sign where the data has it (wafi 284-285); al-Dūrī''s and al-Sūsī''s حم
+    with KFGQPC''s low taqlīl sign under the ḥāʾ, which the check reads as an imālah sign only before an alif (the data''s حٜمٓ: their taqlīl, wafi 285)'
+  cite: mechanical, wafi 284, wafi 285
+  words: 74
+  ruwat:
+    qalun:
+    - '2:1:1'
+    - '3:1:1'
+    - '7:1:1'
+    - '10:1:1'
+    - '11:1:1'
+    - '12:1:1'
+    - '13:1:1'
+    - '14:1:1'
+    - '15:1:1'
+    - '19:1:1'
+    - '20:1:1'
+    - '26:1:1'
+    - '27:1:1'
+    - '28:1:1'
+    - '29:1:1'
+    - '30:1:1'
+    - '31:1:1'
+    - '32:1:1'
+    - '36:1:1'
+    - '38:1:1'
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '42:2:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+    - '50:1:1'
+    - '68:1:1'
+    warsh:
+    - '2:1:1'
+    - '3:1:1'
+    - '7:1:1'
+    - '10:1:1'
+    - '11:1:1'
+    - '12:1:1'
+    - '13:1:1'
+    - '14:1:1'
+    - '15:1:1'
+    - '26:1:1'
+    - '27:1:1'
+    - '28:1:1'
+    - '29:1:1'
+    - '30:1:1'
+    - '31:1:1'
+    - '32:1:1'
+    - '38:1:1'
+    - '42:2:1'
+    - '50:1:1'
+    - '19:1:1'
+    - '20:1:1'
+    - '36:1:1'
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+    - '68:1:1'
+    duri_abuamr:
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+    susi:
+    - '40:1:1'
+    - '41:1:1'
+    - '42:1:1'
+    - '43:1:1'
+    - '44:1:1'
+    - '45:1:1'
+    - '46:1:1'
+- id: kfgqpc_tokens
+  reason: 'KFGQPC splits أَوَ / أَوۡ from the next word where the spine has one word (al-Sūsī''s أَوَلَا, أَوَكُلَّمَا, أَوَلَمۡ, أَوَمَن; أو أمن 7:98), so the check pairs the
+    spine''s word with the second part. al-Sūsī''s أَوَلَمۡ, أَوَلَا, أَوَلَيۡسَ, أَوَمَن (28 places, 19:67-67:19); أَوَلَمۡ 21:30 (al-Sūsī); أَوَءَابَآؤُنَا 37:17
+    and 56:48 (KFGQPC splits أَوَ / أَوۡ; wafi 351); وَأَلَّوِ 72:16 (KFGQPC prints وَأَن and لَّوِ apart).'
+  cite: 'mechanical (أَوۡ أَمِنَ as two tokens), wafi 351, wafi 354'
+  words: 58
+  ruwat:
+    bazzi:
+    - 7:98:1
+    - '37:17:1'
+    qalun:
+    - 7:98:1
+    - '37:17:1'
+    - '56:48:1'
+    - '72:16:1'
+    qunbul:
+    - 7:98:1
+    - '37:17:1'
+    susi:
+    - 2:100:1
+    - 2:260:10
+    - 2:77:1
+    - 6:122:1
+    - 7:100:1
+    - 7:98:1
+    - '73:20:22'
+    - '13:41:1'
+    - '14:44:18'
+    - '15:70:2'
+    - '16:48:1'
+    - '17:99:1'
+    - '19:67:1'
+    - '20:133:7'
+    - '26:7:1'
+    - '26:197:1'
+    - '28:48:13'
+    - '28:57:9'
+    - '28:78:7'
+    - '29:10:25'
+    - '29:19:1'
+    - '29:51:1'
+    - '29:67:1'
+    - '30:8:1'
+    - '30:9:1'
+    - '30:37:1'
+    - '32:26:1'
+    - '32:27:1'
+    - '35:37:12'
+    - '35:44:1'
+    - '36:71:1'
+    - '36:77:1'
+    - '36:81:1'
+    - '39:52:1'
+    - '40:50:2'
+    - '41:15:13'
+    - '41:53:12'
+    - '43:18:1'
+    - '46:33:1'
+    - '67:19:1'
+    - '21:30:1'
+    - '37:17:1'
+    - '56:48:1'
+    - '72:16:1'
+    duri_abuamr:
+    - '73:20:22'
+    - '37:17:1'
+    - '72:16:1'
+    shuba:
+    - '37:17:1'
+    warsh:
+    - '37:17:1'
+    - '72:16:1'
+- id: kfgqpc_spelling
+  reason: 'KFGQPC spellings of the same reading: Nāfiʿ''s كَلِمَةُ 7:137 with tāʾ marbūṭah; Abū ʿAmr''s خَطَٰيَىٰكُمۡ 7:161 with ى; the agreed ṭāʾ-tāʾ idghām of بسطت 5:28 with
+    a shaddah in Warsh''s and Qālūn''s texts; Nāfiʿ''s تِلۡقَآءِ 10:15 and إِيتَآءِ 16:90 written hamzah + small yāʾ (ءِےْ) where the spine seats the hamzah on a yāʾ (يِٕ), the
+    same reading. al-Bazzī''s يُصَلَّى 84:12 ending in a dotted yāʾ (its Qunbul and Qālūn as
+    the data; wafi 378); Nāfiʿ''s إِيلَٰفِهِمۡ 106:2 with a full yāʾ (no farsh for them; idah 393 names only the Durrah); Nāfiʿ''s ءَانَآءِ 20:130 and وَرَآءِ 42:51 hamzah + small
+    yāʾ (as 10:15, 16:90); the agreed ṭāʾ-tāʾ idghām of أَحَطتُ 27:22 and فَرَّطتُ 39:56 with a shaddah (as 5:28); Nāfiʿ''s جَزَٰٓؤُاْ 39:34 and اَ۬للُّؤْلُؤُاْ 55:22 in the Madinan
+    rasm (wāw seat and an extra alif); Nāfiʿ''s وَجَنَا 55:54 with alif for the spine''s ى (dropped before the sākin in waṣl either way); Nāfiʿ''s
+    بِأَيۡيْدٖ 51:47 written with a fatḥah on the first yāʾ where Qālūn''s and Warsh''s prints (p522, as Ḥafṣ''s and al-Baṣrī''s) mark it sākin and the second unread,
+    as the spine (no farsh; finish 2026-12-07)'
+  cite: KFGQPC's own print at 7:137 and 7:161, wafi 276, wafi 378, idah 393, Qālūn and Warsh prints p522
+  words: 35
+  ruwat:
+    duri_abuamr:
+    - 7:161:18
+    qalun:
+    - '5:28:2'
+    - 7:137:13
+    - '10:15:24'
+    - '16:90:6'
+    - '30:8:20'
+    - '30:16:6'
+    - 12:80:21
+    - '106:2:1'
+    - '20:130:14'
+    - '42:51:11'
+    - '27:22:5'
+    - '39:56:7'
+    - '39:34:7'
+    - '55:22:3'
+    - '55:54:7'
+    - '51:47:3'
+    susi:
+    - 7:161:18
+    warsh:
+    - '5:28:2'
+    - 7:137:13
+    - '10:15:24'
+    - '16:90:6'
+    - '30:8:20'
+    - '30:16:6'
+    - 12:80:21
+    - '106:2:1'
+    - '20:130:14'
+    - '42:51:11'
+    - '27:22:5'
+    - '39:56:7'
+    - '39:34:7'
+    - '55:22:3'
+    - '55:54:7'
+    - '51:47:3'
+    bazzi:
+    - '84:12:1'
+- id: eased_hamzah_no_seat
+  reason: 'An eased second hamzah written by KFGQPC with U+06DF where the engine writes U+06EC, a standing dot where the rasm has no seat (2026-12-16): إنكم 7:81 and إن 7:113 (no seat in the rasm), أؤنبئكم 3:15
+    (its wāw seat with sukūn and U+06DF); the repeated istifhām أءذا / أءنا 13:5, 17:49, 17:98. the istifhām أءذا / أءنا 19:66, 23:82,
+    27:67, 32:10, 37:16, 37:53, 56:47, 79:10, 79:11 (wafi 299, 317), Abū ʿAmr''s أءنكم 29:28, Nāfiʿ''s أؤشهدوا 43:19 (wafi 357), and the two hamzahs of one word أءله 27:60-64, أءنك
+    37:52, أءنزل 38:8, أءذا 50:3, أءلقي 54:25 (wafi 87-89): the same sign difference, Qālūn''s and Abū ʿAmr''s idkhāl alif in both texts'
+  cite: 'wafi 87-91 (uṣūl, not farsh), wafi 299, wafi 317, wafi 357'
+  words: 164
+  ruwat:
+    bazzi:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
+    - 7:81:1
+    - '13:5:5'
+    - '13:5:8'
+    - '19:66:3'
+    - '23:82:2'
+    - '23:82:7'
+    - '27:67:4'
+    - '32:10:2'
+    - '32:10:6'
+    - '37:16:1'
+    - '37:16:6'
+    - '37:53:1'
+    - '37:53:6'
+    - '56:47:8'
+    - '79:10:2'
+    - '79:11:1'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+    duri_abuamr:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
+    - 7:113:5
+    - 7:81:1
+    - 12:90:2
+    - '13:5:5'
+    - '13:5:8'
+    - '19:66:3'
+    - '23:82:2'
+    - '23:82:7'
+    - '27:67:4'
+    - '29:28:5'
+    - '32:10:2'
+    - '32:10:6'
+    - '37:16:1'
+    - '37:16:6'
+    - '37:53:1'
+    - '37:53:6'
+    - '56:47:8'
+    - '79:10:2'
+    - '79:11:1'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+    qunbul:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
+    - 7:81:1
+    - '13:5:5'
+    - '13:5:8'
+    - '19:66:3'
+    - '23:82:2'
+    - '23:82:7'
+    - '27:67:4'
+    - '32:10:2'
+    - '32:10:6'
+    - '37:16:1'
+    - '37:16:6'
+    - '37:53:1'
+    - '37:53:6'
+    - '56:47:8'
+    - '79:10:2'
+    - '79:11:1'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+    susi:
+    - '17:49:2'
+    - '17:49:6'
+    - '17:98:7'
+    - '17:98:11'
+    - 7:113:5
+    - 7:81:1
+    - 12:90:2
+    - '13:5:5'
+    - '13:5:8'
+    - '19:66:3'
+    - '23:82:2'
+    - '23:82:7'
+    - '27:67:4'
+    - '29:28:5'
+    - '32:10:2'
+    - '32:10:6'
+    - '37:16:1'
+    - '37:16:6'
+    - '37:53:1'
+    - '37:53:6'
+    - '56:47:8'
+    - '79:10:2'
+    - '79:11:1'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+    qalun:
+    - '17:49:2'
+    - '17:98:7'
+    - '3:15:2'
+    - 12:90:2
+    - '13:5:5'
+    - '19:66:3'
+    - '23:82:2'
+    - '32:10:2'
+    - '37:16:1'
+    - '37:53:1'
+    - '43:19:8'
+    - '79:10:2'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+    warsh:
+    - '17:49:2'
+    - '17:98:7'
+    - '3:15:2'
+    - 12:90:2
+    - '13:5:5'
+    - '19:66:3'
+    - '23:82:2'
+    - '32:10:2'
+    - '37:16:1'
+    - '37:53:1'
+    - '43:19:8'
+    - '79:10:2'
+    - '27:60:21'
+    - '27:61:15'
+    - '27:62:11'
+    - '27:63:14'
+    - '27:64:11'
+    - '37:52:2'
+    - '38:8:1'
+    - '50:3:1'
+    - '54:25:1'
+- id: tanwin_check_azir
+  reason: '9:30 عزير: the check reads the tanwīn of Ḥafṣ''s word; Nāfiʿ and Abū ʿAmr read it without tanwīn, so KFGQPC''s vowel on ٱبۡنُ is not a tanwīn''s (a limit
+    of checks.api.tanwin_vowels)'
+  cite: mechanical
+  words: 4
+  ruwat:
+    duri_abuamr:
+    - '9:30:4'
+    qalun:
+    - '9:30:4'
+    susi:
+    - '9:30:4'
+    warsh:
+    - '9:30:4'
+- id: kfgqpc_alan_order
+  reason: 'Qālūn has no naql in ٱلۡـَٰٔنَ outside Yūnus (wafi 107; idah 119); KFGQPC''s Qālūn writes the kept hamzah before the lām (اُ۬ءَلْٰنَ), the spine after
+    it: the same letters and reading'
+  cite: wafi 107, idah 119
+  words: 5
+  ruwat:
+    qalun:
+    - 2:187:24
+    - 2:71:18
+    - '4:18:14'
+    - 8:66:1
+    - '12:51:20'
+- id: kfgqpc_madd_dagger
+  reason: 'Warsh''s long alif from a changed hamzah (ءَأَنتُمۡ 2:140 after the naql, ءَآلذَّكَرَيۡنِ 6:143-144): KFGQPC writes آ with an added dagger alif (آٰ), counted
+    as a second alif; the engine one alif with its maddah'
+  cite: wafi 85, wafi 104 (the reading); mechanical (the print)
+  words: 5
+  ruwat:
+    warsh:
+    - 2:140:14
+    - 6:143:10
+    - 6:144:8
+    - '10:59:14'
+    - '58:13:1'
+- id: kfgqpc_hamzah_unmarked
+  reason: 'أَئِنَّكُمۡ 6:19: KFGQPC''s Warsh and Qālūn type the eased second hamzah of a word as ئِ, and their fonts draw ئِ after the
+    أَ as a yāʾ with the tas-hīl dot under it (the hamzah of قَآئِمَةٞ is drawn in full), so the sign is in the font, not in the code
+    points the key reads. The Warsh and Qālūn prints mark the dot at all 14 places (Warsh print p609, its key; p619), with
+    Qālūn''s idkhāl where the data has it. أَئِفۡكًا 37:86 (Qālūn''s idkhāl printed)'
+  cite: wafi 87, wafi 88
+  words: 28
+  ruwat:
+    qalun:
+    - '6:19:19'
+    - 21:73:2
+    - '26:41:6'
+    - '27:55:1'
+    - 27:67:8
+    - '28:5:10'
+    - '28:41:2'
+    - '29:29:1'
+    - '32:24:3'
+    - '36:19:4'
+    - '37:36:2'
+    - '41:9:2'
+    - '56:47:3'
+    - '37:86:1'
+    warsh:
+    - '6:19:19'
+    - 21:73:2
+    - '26:41:6'
+    - '27:55:1'
+    - 27:67:8
+    - '28:5:10'
+    - '28:41:2'
+    - '29:29:1'
+    - '32:24:3'
+    - '36:19:4'
+    - '37:36:2'
+    - '41:9:2'
+    - '56:47:3'
+    - '37:86:1'
+- id: kfgqpc_pause_madd
+  reason: 'مِنۡهَا before أُوْلَٰٓئِكَ 6:70: KFGQPC''s Warsh prints its own pause sign (ۖ) on the word and no maddah; the munfaṣil''s maddah stands for waṣl, Warsh''s
+    ishbāʿ (wafi 74)'
+  cite: wafi 74 (the reading); mechanical (the print)
+  words: 1
+  ruwat:
+    warsh:
+    - 6:70:31
+- id: ishmam_mark
+  reason: 'The ishmām of the kasrah with the ḍammah (سِيٓءَ 11:77, wafi 201, idah 189) is a feature of the reading in data/farsh_text; KFGQPC marks it with U+06EC on the letter,
+    which the key counts as a tas-hīl sign. سِيٓءَ 29:33 and سِيٓـَٔتۡ 67:27 (wafi 201)'
+  cite: wafi 201
+  words: 6
+  ruwat:
+    qalun:
+    - 11:77:5
+    - '29:33:6'
+    - '67:27:4'
+    warsh:
+    - 11:77:5
+    - '29:33:6'
+    - '67:27:4'
+- id: kfgqpc_sura_wasl
+  reason: 'KFGQPC''s Warsh prints a sūrah''s first hamzah with the naql of waṣl from the sūrah before (أَلَمۡ 94:1, 105:1 → اَلَمْ; إِنَّآ 97:1): the waṣl between two sūrahs
+    is one of his wujūh, but the sakt is the preferred option over waṣl for Warsh, Abū ʿAmr and Ibn ʿĀmir (wafi 47), and the API reads each sūrah from its start; same reading in waṣl.
+    the last word of a sūrah printed joined to the next sūrah''s first word: فَحَدِّثَ 93:11 and وَاقْتَرِبِ 96:19 (naql), رَبَّهُۥٓ 98:8 (the munfaṣil); the first
+    word with naql from the sūrah before: أرأيت 107:1, أَلۡهَىٰكُمُ 102:1 (with its taqlīl, one of Warsh''s wujūh in the data, wafi 148, spelt ي). With imala_wasl_sakin_across_sura_end: ٱهۡتَدَىٰ 20:135, read by KFGQPC in waṣl before 21:1''s ٱقۡتَرَبَ (no imālah before a sākin, wafi
+    155), by the data at the sūrah''s end with Warsh''s taqlīl of the ruʾūs (wafi 148-149, budur 209). Stage 4 (2026-12-10, the uṣūl model):
+    أَمۡثَٰلَكُم 47:38 printed with the ṣilah of the mīm and its madd, joined to 48:1''s hamzah; Warsh''s ṣilah comes only before a hamzat
+    al-qaṭʿ and only in waṣl, the mīm sākin at a stop (wafi 52), and between two sūrahs he has waṣl or the sakt, the sakt preferred
+    (wafi 46-47); the data reads the sūrah''s end unjoined («no connection», decisions.md, Reading rulings, 2026-12-10), as on page 510. The first letter''s shaddah: لِإِيلَٰفِ 106:1, printed with
+    the merge of the tanwīn that ends 105'
+  cite: wafi 45, wafi 46, wafi 47, wafi 52, wafi 103-104, wafi 148
+  words: 11
+  ruwat:
+    warsh:
+    - '94:1:1'
+    - '97:1:1'
+    - '105:1:1'
+    - '107:1:1'
+    - '93:11:4'
+    - '96:19:5'
+    - '98:8:21'
+    - '102:1:1'
+    - '20:135:11'
+    - '47:38:29'
+    - '106:1:1'
+- id: kfgqpc_qunbul_amintum
+  reason: 'Qunbul''s ءامنتم. Ṭāhā 20:71: wafi 86: drop the first hamzah at the place in Ṭāhā and read it there with one hamzah, taḥqīq (the data); KFGQPC''s Qunbul prints two hamzahs with
+    the second eased (ءَاٰ۬مَنتُمُۥ), the reading wafi 86 gives the others: KFGQPC differs from the page. al-Mulk 67:16: wafi 86 gives Qunbul the wāw for the first
+    hamzah in the state of waṣl (the data, read in waṣl: ۥَا۬مِنتُمُۥ); KFGQPC''s Qunbul ends his verse 16 at ٱلنُّشُورُ and prints the start of verse 17, ا۬مِنتُمُۥ'
+  cite: wafi 86
+  words: 2
+  ruwat:
+    qunbul:
+    - 20:71:2
+    - '67:16:1'
+- id: kfgqpc_susi_izhar
+  reason: 'غَفَرَ لِي 36:27: a rāʾ maftūḥah after a mutaḥarrik merges into the lām for al-Sūsī (wafi 64: when one of them is maftūḥ after a mutaḥarrik, as in وسخر لكم, he merges it without khulf); KFGQPC''s al-Sūsī prints the iẓhār. The data follows the page.
+    The reverse at 7:143:11-12: his KFGQPC text merges the kāf into the qāf (the kāf without its vowel, the qāf with a shaddah), but the letter before
+    the kāf is sākin, where the kāf is not merged (wafi 61); al-Budūr''s list for that rubʿ (124) does not name the pair, and at 7:156 it says of the same
+    two words that there is no idghām, for that reason (126)'
+  cite: wafi 64, wafi 61, budur 124, budur 126
+  words: 3
+  ruwat:
+    susi:
+    - '36:27:2'
+    - 7:143:11
+    - 7:143:12
+- id: kfgqpc_qunbul_waqf_ya
+  reason: 'Ibn Kathīr''s yāʾ at a stop on هاد، وال، واق، باق (wafi 301: Ibn Kathīr stops on these four words with the yāʾ and drops it in waṣl): the data has it as a waqf-only
+    reading (the farsh texts are waṣl, `wanted`); KFGQPC''s Qunbul prints the stop''s yāʾ as a small yāʾ on the word (هَادِۦ), its al-Bazzī does not'
+  cite: wafi 301
+  words: 6
+  ruwat:
+    qunbul:
+    - '13:7:15'
+    - '13:11:35'
+    - '13:33:39'
+    - '13:34:14'
+    - '13:37:20'
+    - '16:96:7'
+- id: kfgqpc_susi_sura_end_idgham
+  reason: 'KFGQPC''s al-Sūsī prints al-Raʿd''s last word ٱلۡكِتَٰبِ without its vowel: the bāʾ merged into the basmalah''s بِسۡمِ (the end of the sūrah joined to
+    the basmalah); the engine joins nothing across two sūrahs (wafi 45, 47). Ibrāhīm''s last word ٱلۡأَلۡبَٰبِ 14:52 the same'
+  cite: wafi 45, wafi 47 (the reading); mechanical (the print)
+  words: 2
+  ruwat:
+    susi:
+    - '13:43:15'
+    - '14:52:13'
+- id: kfgqpc_decomposed_hamzah
+  reason: KFGQPC's al-Dūrī writes the hamzah of تَأۡمَ۬نَّا 12:11 decomposed (alif + U+0654) where every other print and the spine write U+0623; the key reads it as an alif and a hamzah. The same word, ishmām mark included
+  cite: mechanical
+  words: 1
+  ruwat:
+    duri_abuamr:
+    - '12:11:6'
+- id: tanwin_check_jazaa
+  reason: '18:88 جزاء الحسنى: the check reads the tanwīn of Ḥafṣ''s word (جَزَآءً, kasr before the sākin); Nāfiʿ, Ibn Kathīr and Abū ʿAmr read جَزَآءُ without tanwīn (wafi
+    314), so KFGQPC''s ḍammah on the waṣl alif of ٱلۡحُسۡنَىٰ is the rafʿ, not a tanwīn''s vowel (a limit of checks.api.tanwin_vowels, as tanwin_check_azir). Warsh''s taqlīl
+    there is one of his two wujūh in the data (wafi 148)'
+  cite: wafi 314, wafi 148
+  words: 4
+  ruwat:
+    qalun:
+    - 18:88:8
+    warsh:
+    - 18:88:8
+    duri_abuamr:
+    - 18:88:8
+    susi:
+    - 18:88:8
+- id: ishmam_mark_ladun
+  reason: 'Shuʿbah''s لدنه 18:2 and لدني 18:76: the dāl sākin with the ishmām of its ḍammah (wafi 311, 313); the data writes the sukūn and stores the ishmām as a feature (Decision
+    ''text plus a feature''), KFGQPC writes U+06EC on the dāl in place of the sukūn. 18:2:6 holds once k1024''s ṣilah fix is built (before it the ṣilah was missing too)'
+  cite: wafi 311, wafi 313
+  words: 2
+  ruwat:
+    shuba:
+    - '18:2:6'
+    - 18:76:12
+- id: kfgqpc_hamzah_below_waw
+  reason: 'لؤلؤ in the genitive, ولؤلؤ 22:23 and 35:33 (wafi 324: the second hamzah in khafḍ): KFGQPC writes the maksūrah hamzah on its wāw seat as wāw + U+0655 (hamzah below),
+    which the key reads as a wāw and a hamzah; the engine writes ؤ with the kasr tanwīn. Same letters and reading (al-Sūsī''s first hamzah changed, wafi 99, in both). 35:33:10
+    holds once k1695 (the round zero on the unread alif, as 22:23) is built'
+  cite: wafi 324, wafi 99
+  words: 8
+  ruwat:
+    bazzi:
+    - '22:23:19'
+    - '35:33:10'
+    qunbul:
+    - '22:23:19'
+    - '35:33:10'
+    duri_abuamr:
+    - '22:23:19'
+    - '35:33:10'
+    susi:
+    - '22:23:19'
+    - '35:33:10'
+- id: kfgqpc_rasm_seat
+  reason: 'KFGQPC writes a hamzah''s seat or a rasm letter otherwise than the spine, the same reading: وَجِاْيٓءَ 39:69 and 89:23 without the Ḥafṣ print''s extra alif (وَجِےٓءَ;
+    Nāfiʿ not named for the ishmām, wafi 201); ٱلسَّيِّيِٕ 35:43 as ٱلسَّيِّئِے (the seat before the rasm''s yāʾ; Qālūn as Ḥafṣ, wafi 348)'
+  cite: wafi 201, wafi 348
+  words: 5
+  ruwat:
+    warsh:
+    - 39:69:7
+    - '89:23:1'
+    qalun:
+    - 39:69:7
+    - '89:23:1'
+    - '35:43:5'
+- id: kfgqpc_allai
+  reason: 'اللائي 33:4, 58:2, 65:4 (twice): wafi 342-343 give Warsh the tas-hīl with no yāʾ after it (waṣl) and Qālūn and Qunbul the hamzah with no yāʾ. The data writes them
+    on the rasm; KFGQPC''s Qunbul and Qālūn seat or follow the hamzah otherwise (ٱلَّٰٓيِٕ, ٱلَّٰٓئِے), its Warsh writes اَ۬ل۪ےْ / اُ۬ل۪ےْ, one lām with its own sign and a
+    small yāʾ, a form the key cannot align. The same readings. (finish 2026-12-07: Qālūn''s and Qunbul''s text at 33:4 now spelt as 58:2 and 65:4, so Qālūn agrees there; Warsh''s tas-hīl at 33:4 is still spelt otherwise, open)'
+  cite: wafi 342, wafi 343
+  words: 8
+  ruwat:
+    warsh:
+    - '33:4:12'
+    - '58:2:12'
+    - '65:4:1'
+    - '65:4:12'
+    qunbul:
+    - '33:4:12'
+    - '58:2:12'
+    - '65:4:1'
+    - '65:4:12'
+- id: kfgqpc_lin_lazim_madd
+  reason: 'هَٰتَيۡنِّ 28:27 and ٱلَّذَيۡنِّ 41:29, Ibn Kathīr''s tashdīd (wafi 243-244): wafi 244 gives him ishbāʿ or tawassuṭ on the yāʾ before the doubled nūn; the data writes
+    the maddah on the yāʾ (as 4:16 وَٱلَّذَآنِّ), KFGQPC a sukūn'
+  cite: wafi 244
+  words: 3
+  ruwat:
+    bazzi:
+    - '28:27:8'
+    - '41:29:6'
+    qunbul:
+    - '28:27:8'
+- id: rasm_kept_round_zero
+  reason: 'A reading that drops a letter of Ḥafṣ''s rasm is written on the rasm with the round zero U+0652 on the letter never read (ruled 2026-12-04, 2026-12-05; checks/farsh_rasm.py);
+    KFGQPC''s prints drop the letter: Abū ʿAmr''s أَتَىٰكُمۡ 57:23 (qaṣr, wafi 368: data ءَاْتَىٰكُمۡ), and دَبَرَ 74:33 after إِذَا (wafi 374: the alif of أدبر kept with the
+    zero; KFGQPC joins it to إذا). The same reading'
+  cite: wafi 368, wafi 374
+  words: 7
+  ruwat:
+    duri_abuamr:
+    - '57:23:9'
+    - '74:33:3'
+    susi:
+    - '57:23:9'
+    - '74:33:3'
+    shuba:
+    - '74:33:3'
+    bazzi:
+    - '74:33:3'
+    qunbul:
+    - '74:33:3'
+- id: kfgqpc_akun_waw
+  reason: 'Abū ʿAmr''s وأكونَ 63:10 (wafi 370: a wāw after the kāf and the nūn naṣb): KFGQPC''s al-Dūrī and al-Sūsī text has no code for the wāw (وَأَكُنَ); the data writes it as a
+    small wāw on Ḥafṣ''s skeleton (وَأَكُۥنَ, k2226)'
+  cite: wafi 370
+  words: 2
+  ruwat:
+    duri_abuamr:
+    - '63:10:19'
+    susi:
+    - '63:10:19'
+- id: kfgqpc_open_rasm_lihab
+  reason: 'لأهب 19:19: wafi 317 gives Warsh and Abū ʿAmr (Qālūn with a khulf) the yāʾ in place of the hamzah; the data writes it on the
+    rasm''s alif as a small yāʾ (لِاَۧهَبَ, ruled 2026-12-12, decisions.md 2026-12-05; their prints p306), KFGQPC keeps the alif without it
+    (لِاَهَبَ, al-Dūrī and al-Sūsī with U+06EC). The same reading'
+  cite: wafi 317, idah 306, prints p306
+  words: 3
+  ruwat:
+    warsh:
+    - '19:19:6'
+    duri_abuamr:
+    - '19:19:6'
+    susi:
+    - '19:19:6'

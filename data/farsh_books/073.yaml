@@ -1,0 +1,129 @@
+# Sūrah 73: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['73:4:5', '73:20:30']
+  words: ٱلۡقُرۡءَانَ ٱلۡقُرۡءَانِۚ
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    base: true
+- place: ['73:6:4']
+  words: هِيَ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بكسر الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالكسر
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالكسر (على أصله)
+    cite: idah 193
+- place: ['73:6:6']
+  words: وَطۡـٔٗا
+  options:
+  - readers: [duri_abuamr, susi, hisham, ibn_dhakwan]
+    khulf: []
+    reading: بكسر الواو وفتح الطاء وألف بعدها
+    cite: wafi 374
+  - readers: [qalun, warsh, bazzi, qunbul, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الواو وسكون الطاء من غير ألف
+    cite: wafi 374
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بفتح الواو وسكون الطاء
+    cite: idah 380
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بفتح الواو وسكون الطاء من الوفاق
+    cite: idah 380
+- place: ['73:9:1']
+  words: رَّبُّ
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بخفض الباء
+    cite: wafi 374
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs]
+    khulf: []
+    reading: برفع الباء
+    cite: wafi 374
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بخفض الباء
+    cite: idah 380
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بخفض الباء من الوفاق
+    cite: idah 380
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالرفع
+    cite: idah 380
+- place: ['73:9:7', '73:20:69']
+  words: هُوَ هُوَ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+- place: ['73:20:8']
+  words: ثُلُثَيِ
+  options:
+  - readers: [hisham]
+    khulf: []
+    reading: بسكون ضم اللام
+    cite: wafi 374
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بضم اللام
+    cite: wafi 374
+    base: true
+- place: ['73:20:10']
+  words: وَنِصۡفَهُۥ
+  options:
+  - readers: [bazzi, qunbul, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بنصب الفاء والثاء
+    cite: wafi 374
+    base: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بخفض الفاء والثاء
+    cite: wafi 374
+- place: ['73:20:11']
+  words: وَثُلُثَهُۥ
+  options:
+  - readers: [bazzi, qunbul, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بنصب الفاء والثاء
+    cite: wafi 374
+    base: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بخفض الفاء والثاء
+    cite: wafi 374

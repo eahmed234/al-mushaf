@@ -1,0 +1,125 @@
+# Sūrah 64: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['64:1:13']
+  words: وَهُوَ
+  options:
+  - readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام
+    cite: wafi 201
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: إسكان الهاء بعد الواو والفاء واللام
+    cite: idah 192
+- place: ['64:1:13']
+  words: وَهُوَ
+  options:
+  - readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+- place: ['64:2:1', '64:13:5']
+  words: هُوَ هُوَۚ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+- place: ['64:6:5']
+  words: رُسُلُهُم
+  options:
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بإسكان ضم السين
+    cite: wafi 251
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بضم السين
+    cite: wafi 251
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بضم السين
+    cite: idah 212
+- place: ['64:9:2']
+  words: يَجۡمَعُكُمۡ
+  options:
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالنون بدلا من الياء
+    cite: idah 376
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بياء الغيب
+    cite: idah 376
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 376
+    base: true
+- place: ['64:9:13']
+  words: يُكَفِّرۡ
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالنون
+    cite: wafi 243
+  - readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالياء
+    cite: wafi 243
+    base: true
+- place: ['64:9:16']
+  words: وَيُدۡخِلۡهُ
+  options:
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالنون
+    cite: wafi 243
+  - readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالياء
+    cite: wafi 243
+    base: true
+- place: ['64:17:6']
+  words: يُضَٰعِفۡهُ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بحذف الألف وتشديد العين
+    cite: idah 216
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بتخفيف العين مع إثبات الألف
+    cite: idah 216
+  - readers: [bazzi, qunbul, hisham, ibn_dhakwan]
+    khulf: []
+    reading: بتشديد العين وحذف الألف قبلها
+    cite: wafi 221
+  - readers: [qalun, warsh, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتخفيف العين وإثبات الألف قبلها
+    cite: wafi 221
+    base: true

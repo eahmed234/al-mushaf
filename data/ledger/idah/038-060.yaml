@@ -1,0 +1,588 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 38
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No reading. The verses name the three imāms and their ruwāt: Abū Jaʿfar (Ibn Wardān, Ibn Jammāz), Yaʿqūb (Ruways, Rawḥ), Khalaf (Isḥāq, Idrīs); the rest of the page is biography."
+- page: 39
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No reading. Yaʿqūb's ruwāt Ruways (Muḥammad b. al-Mutawakkil) and Rawḥ; Khalaf (one of Ḥamzah's two ruwāt) and his ruwāt Isḥāq al-Warrāq and Idrīs al-Ḥaddād; biography in the footnotes."
+- page: 40
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Each of the three has an aṣl among the seven of the Shāṭibiyyah: Abū ʿAmr for Yaʿqūb, Nāfiʿ for Abū Jaʿfar, Ḥamzah for Khalaf. (The editor's footnote: the common text of the verse reads \"his aṣl\" for Khalaf instead of \"with Ḥamzah\"; either way Khalaf's aṣl is his own riwāyah from Ḥamzah, as page 43 states.)"
+- page: 40
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Terms: the symbols of the three and their ruwāt are those of their aṣl and his ruwāt: hamzah Abū Jaʿfar, bāʾ Ibn Wardān, jīm Ibn Jammāz (p40); ḥāʾ Yaʿqūb, ṭāʾ Ruways, yāʾ Rawḥ; fāʾ Khalaf, ḍād Isḥāq, qāf Idrīs (p41)."
+- page: 41
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Where one of the three differs from his aṣl in a disputed word the nāẓim names him (by symbol or name) and his reading; where he agrees, he is not mentioned and is referred to what the Shāṭibiyyah gives his aṣl."
+- page: 41
+  n: 2
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Footnote: the nāẓim never uses the symbols of Khalaf's two ruwāt, because there is no difference between them in the poem; Isḥāq and Idrīs read alike."
+- page: 41
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "First form of difference: the shaykh with both his ruwāt differs from his aṣl with both of his. Example: Yaʿqūb reads tattakhidhū (al-Isrāʾ 2) with tāʾ of address, Abū ʿAmr with yāʾ (pp41-42)."
+  places: ["17:2:9"]
+  engine_checked:
+  - "ruways 17:2:9 → تَتَّخِذُواْ (no record)"
+  - "rawh 17:2:9 → تَتَّخِذُواْ (no record)"
+- page: 42
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads with a hamzah rabaʾat in both places (al-Ḥajj 5 and its pair), given as another example of the first form."
+  places: ["22:5:64", "41:39:12"]
+  engine_checked:
+  - "ibn_wardan 22:5:64 → وَرَبَءَتۡ"
+  - "ibn_jammaz 41:39:12 → وَرَبَءَتۡۚ"
+- page: 42
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Second form: the shaykh differs from one riwāyah of his aṣl. Example: Yaʿqūb reads arinā and arini with sukūn of the rāʾ, differing from al-Dūrī ʿan Abī ʿAmr and agreeing with al-Sūsī."
+  engine_checked:
+  - "ruways 2:260:5 → أَرۡنِي"
+  - "ruways 41:29:5 → أَرۡنَا"
+- page: 42
+  n: 3
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Third form: one rāwī of the shaykh differs from his aṣl in both riwāyahs, the other rāwī agrees. Example: Ruways reads turhibūna (al-Anfāl 60) with tashdīd of the hāʾ; Abū ʿAmr in both riwāyahs reads it light, and so does Rawḥ."
+  places: ["8:60:10"]
+  engine_checked:
+  - "ruways 8:60:10 → تُرَهِّبُونَ"
+  - "rawh 8:60:10 → تُرۡهِبُونَ"
+- page: 43
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "For Abū Jaʿfar and Yaʿqūb: the nāẓim names the one who differs from his aṣl in both riwāyahs or in one; he is silent only when the shaykh with both ruwāt agrees with his aṣl with both."
+- page: 43
+  n: 2
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "For Khalaf: the nāẓim names him when his ikhtiyār differs from his own riwāyah from Ḥamzah, whether or not he agrees with Khallād; when it agrees he is not mentioned. Khalaf's aṣl is khalaf_an_hamzah, not Khallād."
+- page: 43
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Shuhrah: a word given bare covers its like elsewhere. Example: Yaʿqūb reads uffin with fatḥ of the fāʾ in all its places (pp43-44)."
+  places: ["17:23:19", "21:67:1", "46:17:4"]
+  engine_checked:
+  - "ruways 17:23:19 → أُفَّ"
+  - "ruways 21:67:1 → أُفَّ"
+  - "ruways 46:17:4 → أُفَّ"
+- page: 44
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A word given bare may mean one place only. Yaʿqūb reads kalimatu rabbika (al-Anʿām 115) in the singular, without the alif, differing from his aṣl there (pp44-45)."
+  places: ["6:115:2"]
+  engine_checked:
+  - "ruways 6:115:2 → كَلِمَتُ"
+- page: 45
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In the other places of the word, the two of Yūnus (33, 96) and that of Ghāfir (6), Yaʿqūb agrees with his aṣl and reads the singular too."
+  places: ["10:33:3", "10:96:5", "40:6:3"]
+  engine_checked:
+  - "ruways 10:96:5 → كَلِمَتُ"
+  - "ruways 40:6:3 → كَلِمَتُ"
+- page: 45
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads wa-lanajziyanna alladhīna ṣabarū (al-Naḥl 96) with nūn, differing from his aṣl there only; the second place (al-Naḥl 97) all read with nūn (pp45-46)."
+  places: ["16:96:8", "16:97:13"]
+  engine_checked:
+  - "ibn_wardan 16:96:8 → وَلَنَجۡزِيَنَّ"
+  - "ibn_jammaz 16:96:8 → وَلَنَجۡزِيَنَّ"
+  - "ibn_wardan 16:97:13 → وَلَنَجۡزِيَنَّهُمُۥ"
+- page: 46
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads al-ʿusr and al-yusr with ḍamm of the sīn, with or without the article: al-Baqarah 185 (both), dhū ʿusratin (al-Baqarah 280), yusran (al-Dhāriyāt 3), al-ʿusri yusran (al-Sharḥ 6)."
+  places: ["2:185:31", "2:185:35", "2:280:4", "51:3:2", "94:6:3", "94:6:4"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 2:185:31 → ٱلۡيُسُرَ"
+  - "ibn_wardan, ibn_jammaz 2:185:35 → ٱلۡعُسُرَ"
+  - "ibn_wardan, ibn_jammaz 2:280:4 → عُسُرَةٖ"
+  - "ibn_wardan, ibn_jammaz 51:3:2 → يُسُرٗا"
+  - "ibn_wardan, ibn_jammaz 94:6:3 → ٱلۡعُسُرِ"
+  - "ibn_wardan, ibn_jammaz 94:6:4 → يُسُرٗا"
+- page: 46
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads buyūt with ḍamm of the bāʾ, with or without the article (pp46-47)."
+  engine_checked:
+  - "ibn_wardan 2:189:13 → ٱلۡبُيُوتَ"
+  - "ibn_wardan 3:49:37 → بُيُوتِكُمُۥۚ"
+- page: 47
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads kāfirīn with imālah of the alif, with or without the article."
+  engine_checked:
+  - "ruways 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
+  - "ruways 2:34:13 → ٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
+- page: 47
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads wa-ḥūrun ʿīnun (al-Wāqiʿah) with rafʿ, taken from the word as pronounced in the verse."
+  places: ["56:22:1"]
+  engine_checked:
+  - "ishaq 56:22:1 → وَحُورٌ"
+- page: 47
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads yumnā (al-Qiyāmah) with the masculine yāʾ, taken from the word as pronounced in the verse."
+  places: ["75:37:6"]
+  engine_checked:
+  - "ruways 75:37:6 → يُمۡنَىٰ"
+  - "rawh 75:37:6 → يُمۡنَىٰ"
+- page: 47
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In al-Nisāʾ \"wa-lā yuẓlamūna\" is read with the yāʾ of the absent, taken from the word as pronounced; by the symbols the readers are Abū Jaʿfar (أ) and Rawḥ (ي)."
+  places: ["4:77:47"]
+  engine_checked:
+  - "ibn_wardan 4:77:47 → يُظۡلَمُونَ"
+  - "rawh 4:77:47 → يُظۡلَمُونَ"
+  - "ruways 4:77:47 → تُظۡلَمُونَ"
+- page: 48
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read māliki (al-Fātiḥah 4) with the alif (madd), taken from the word as pronounced in the verse."
+  places: ["1:4:1"]
+  engine_checked:
+  - "ruways 1:4:1 → مَٰلِكِ"
+  - "ishaq 1:4:1 → مَٰلِكِ"
+- page: 48
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads waʿadnā short (without alif), taken from the word as pronounced in the verse."
+  engine_checked:
+  - "ibn_wardan 2:51:2 → وَعَدۡنَا"
+  - "ibn_jammaz 7:142:1 → وَوَعَدۡنَا"
+  - "ibn_wardan 20:80:7 → وَوَعَدۡنَٰكُمُۥ"
+- page: 49
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "The istiʿādhah: the three agree with their aṣl in its ruling, its wording, and reading it aloud or silently; the nāẓim leaves the chapter out for that reason."
+- page: 50
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads the basmalah between every two sūrahs, one wajh only, differing from Warsh (who has basmalah, sakt and waṣl)."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 1 to 2 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "ibn_wardan, ibn_jammaz 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 50
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb agrees with his aṣl between two sūrahs: three wujūh, basmalah, sakt and waṣl, like Abū ʿAmr."
+  engine_checked:
+  - "ruways, rawh 1 to 2 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "ruways, rawh 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+- page: 51
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf between two sūrahs: waṣl only, like Ḥamzah."
+  engine_checked:
+  - "ishaq, idris 1 to 2 between → none | wasl"
+  - "ishaq, idris 2 to 3 between → none | wasl"
+- page: 51
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The four zuhr: Yaʿqūb and Khalaf agree with their aṣl. Yaʿqūb reads the basmalah there whether he reads basmalah or sakt elsewhere, and sakt there when he reads waṣl elsewhere; Khalaf reads sakt there because he joins elsewhere. This is on the view that separates the four from the rest; the muḥaqqiqūn treat them alike."
+  engine_checked:
+  - "ruways, rawh 74 to 75 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "ishaq, idris 74 to 75 between → none | wasl"
+  - "ruways, rawh 82 to 83 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "ishaq, idris 82 to 83 between → none | wasl"
+  - "ruways, rawh 89 to 90 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "ishaq, idris 89 to 90 between → none | wasl"
+  - "ruways, rawh 103 to 104 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "ishaq, idris 103 to 104 between → none | wasl"
+- page: 51
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The three agree with their aṣl: the basmalah at the start of every sūrah begun with, at the start of al-Fātiḥah even when joined to al-Nās; no basmalah between al-Anfāl and Barāʾah, nor at the start of Barāʾah."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 2:1:1 basmalah → basmala"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 1:1:1 basmalah → basmala"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 9:1:1 basmalah → no_basmala"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 114 to 1 between → basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 8 to 9 between → waqf | sakt | wasl"
+- page: 52
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Between al-Anfāl and Barāʾah the three have, like their aṣl, three wujūh: waqf, sakt and waṣl, each without basmalah."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 8 to 9 between → waqf | sakt | wasl"
+- page: 52
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "At the start of a juzʾ the three, like their aṣl, may read the basmalah or leave it."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 2:142:1 basmalah → basmala | no_basmala"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 3:93:1 basmalah → basmala | no_basmala"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 9:93:1 basmalah → basmala | no_basmala"
+- page: 52
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar agrees with his aṣl in the three permitted wujūh of the basmalah between two sūrahs (all separate; the first separate and the second joined to the third; all joined) and in leaving the forbidden one (the first joined to the basmalah, the third separate)."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 52
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb agrees with his aṣl in the five wujūh between two sūrahs: the three of the basmalah, sakt and waṣl."
+  engine_checked:
+  - "ruways, rawh 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+- page: 52
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read māliki yawmi al-dīn (al-Fātiḥah 4) with an alif after the mīm (active participle); known from the word as pronounced and from their being named at all."
+  places: ["1:4:1"]
+  engine_checked:
+  - "ruways 1:4:1 → مَٰلِكِ"
+  - "ishaq 1:4:1 → مَٰلِكِ"
+- page: 53
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "From the silence about him, Abū Jaʿfar agrees with his aṣl and reads maliki without the alif."
+  places: ["1:4:1"]
+  engine_checked:
+  - "ibn_wardan 1:4:1 → مَلِكِ"
+- page: 53
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads al-ṣirāṭ wherever it comes, with or without the article, with pure ṣād, differing from his riwāyah from Ḥamzah."
+  engine_checked:
+  - "ishaq 1:6:2 → ٱلصِّرَٰطَ (no record)"
+  - "ishaq 1:7:1 → صِرَٰطَ (no record)"
+- page: 53
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads the word with sīn wherever it comes, like Qunbul."
+  engine_checked:
+  - "ruways 1:6:2 → ٱلصِّۜرَٰطَ"
+  - "ruways 1:7:1 → صِۜرَٰطَ"
+  - "ruways 6:153:3 → صِۜرَٰطِي"
+- page: 53
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "From the silence about them, Abū Jaʿfar and Rawḥ read it with pure ṣād, agreeing with their aṣl (pp53-54)."
+  engine_checked:
+  - "ibn_wardan 1:6:2 → ٱلصِّرَٰطَ"
+  - "rawh 6:153:3 → صِرَٰطِي"
+- page: 54
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads the hāʾ of ʿalayhim, ilayhim, ladayhim with kasr wherever they come, differing from his aṣl, when a mutaḥarrik follows; before a sākin see page 59."
+  engine_checked:
+  - "ishaq 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+  - "ishaq 2:6:5 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+  - "ishaq 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+- page: 54
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads with ḍamm every hāʾ of the masculine plural pronoun after a sākin yāʾ: ʿalayhim, ilayhim, ladayhim, fīhim, yuzakkīhim, fa-yuwaffīhim, mithlayhim, ṣayāṣīhim, jannatayhim (pp54-55)."
+  engine_checked:
+  - "ruways 1:7:4 → عَلَيۡهُمۡ (ha_jam_yaa, damm_ha)"
+  - "rawh 2:129:3 → فِيهُمۡ (ha_jam_yaqub, damm_ha)"
+- page: 55
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb likewise reads with ḍamm the hāʾ of the feminine plural pronoun after a sākin yāʾ (ʿalayhinna, ilayhinna, fīhinna, aydīhinna)."
+  engine_checked:
+  - "ruways 55:56:1 → فِيهُنَّ (ha_jam_yaqub, damm_ha)"
+  - "rawh 60:12:25 → أَيۡدِيهُنَّ (ha_jam_yaqub, damm_ha)"
+- page: 55
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb likewise reads with ḍamm the hāʾ of the dual pronoun after a sākin yāʾ (fīhimā, ʿalayhimā)."
+  engine_checked:
+  - "ruways 2:229:31 → عَلَيۡهُمَا (ha_jam_yaqub, damm_ha)"
+- page: 55
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A hāʾ of these pronouns not after a yāʾ (lahum, minhum, rabbuhum, ʿāshirūhunna, minhunna, abūhumā, minhumā …): Yaʿqūb reads like the other readers."
+  engine_checked:
+  - "ruways 2:7:4 → قُلُوبِهِمۡ (no ha_jam record)"
+- page: 55
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "After a mutaḥarrik yāʾ (ayyuhum, ammāniyyuhum, aydiyahum, aydiyahumā …) Yaʿqūb reads like the others."
+  engine_checked:
+  - "ruways 12:31:21 → أَيۡدِيَهُنَّ (no record)"
+  - "ruways 76:21:1 → عَٰلِيَهُمۡ (no ha_jam record)"
+- page: 55
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The singular pronoun after a sākin yāʾ (ʿalayhi, ilayhi, fīhi, nuṣlīhi, ladayhi, nuʾtīhi): Yaʿqūb does not read it with ḍamm but with kasr, like the other readers."
+  engine_checked:
+  - "ruways 48:10:21 → عَلَيۡهِ (Ḥafṣ reads عَلَيۡهُ)"
+- page: 56
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways alone reads with ḍamm, in waṣl and at a stop, the hāʾ of the plural pronoun after a yāʾ dropped for jazm or the imperative, in fifteen places: al-Aʿrāf 38, 169, 203; al-Tawbah 14, 70; Yūnus 39; al-Ḥijr 3; Ṭāhā 133; al-Nūr 32; al-ʿAnkabūt 51; al-Aḥzāb 68; al-Ṣāffāt 11, 149; Ghāfir 7, 9."
+  places: ["7:38:30", "7:169:15", "7:203:3", "9:14:5", "9:70:2", "10:39:8", "15:3:4", "20:133:8", "24:32:11", "29:51:2", "33:68:2", "37:11:1", "37:149:1", "40:7:25", "40:9:1"]
+  engine_checked:
+  - "ruways 7:38:30 → فَـَٔاتِهُمۡ (ha_jam_dropped, damm_ha)"
+  - "ruways 24:32:11 → يُغۡنِهُمُ (ha_jam_dropped, damm_ha)"
+  - "ruways 37:11:1 → فَٱسۡتَفۡتِهُمۡ (ha_jam_dropped, damm_ha)"
+  - "ruways 40:9:1 → وَقِهُمُ (ha_jam_dropped, damm_ha)"
+- page: 56
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excepted: wa-man yuwallihim (al-Anfāl 16), which Ruways reads with kasr of the hāʾ like the rest."
+  places: ["8:16:2"]
+  engine_checked:
+  - "ruways 8:16:2 → يُوَلِّهِمۡ (no ha_jam record)"
+  - "rawh 8:16:2 → يُوَلِّهِمۡ (no ha_jam record)"
+- page: 57
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All but Ruways read those fifteen places with kasr; Abū Jaʿfar, Khalaf and Rawḥ read with kasr where Ruways alone reads ḍamm."
+  places: ["7:38:30", "24:32:11", "40:9:1"]
+  engine_checked:
+  - "rawh 7:38:30 → فَـَٔاتِهِمۡ (ha_jam_dropped, kasr_ha)"
+  - "ishaq 7:38:30 → فَـَٔاتِهِمۡ (ha_jam_dropped, kasr_ha)"
+  - "ibn_wardan 7:38:30 → فَـَٔاتِهِمُۥ (ha_jam_dropped, kasr_ha)"
+- page: 57
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Khalaf read with kasr everything Yaʿqūb reads with ḍamm (the hāʾ of the plural, feminine plural and dual after a sākin yāʾ, before a mutaḥarrik)."
+  engine_checked:
+  - "ishaq 2:129:3 → فِيهِمۡ (ha_jam_yaqub, kasr_ha)"
+  - "ibn_wardan 55:56:1 → فِيهِنَّ (ha_jam_yaqub, kasr_ha)"
+  - "ibn_wardan 1:7:4 → عَلَيۡهِمُۥ (ha_jam_yaa, kasr_ha)"
+- page: 57
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads the mīm of the plural with ḍamm joined to a wāw in waṣl when a mutaḥarrik follows, a hamzah (al-Baqarah 6, 78; al-Māʾidah 105) or another letter (al-Baqarah 7) (pp57-58)."
+  engine_checked:
+  - "ibn_wardan 2:6:5 → عَلَيۡهِمُۥ (silah_mim_hamza, silah)"
+  - "ibn_wardan 2:7:4 → قُلُوبِهِمُۥ (silah_mim, silah)"
+- page: 58
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p57 n3"
+  ruling: "Abū Jaʿfar thereby differs from Qālūn in one of his two wujūh (sukūn) and from Warsh where no hamzat qaṭʿ follows."
+- page: 58
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "From the silence about them, Yaʿqūb and Khalaf agree with their aṣl in leaving the ṣilah (sukūn of the mīm)."
+  engine_checked:
+  - "ruways 1:7:4 → عَلَيۡهُمۡ (silah_mim, sukun)"
+  - "ishaq 2:6:5 → عَلَيۡهِمۡ (silah_mim_hamza, sukun)"
+- page: 58
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a sākin Yaʿqūb makes the mīm follow the vowel of the hāʾ: where he reads the hāʾ with ḍamm (after a sākin yāʾ: ʿalayhimu l-qawl al-Qaṣaṣ 63, ilayhimu thnayn Yā Sīn 14, yurīhimu llāh al-Baqarah 167) he reads the mīm with ḍamm."
+  places: ["28:63:4", "36:14:3", "2:167:14"]
+  engine_checked:
+  - "ruways 2:167:14 → يُرِيهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
+  - "rawh 36:14:3 → إِلَيۡهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
+  - "ruways 2:61:38 → عَلَيۡهُمُ (ha_jam_sakin_yaa damm_ha, mim_jam_sakin itbaa)"
+- page: 58
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Where Yaʿqūb reads the hāʾ with kasr (after a kasrah: fī qulūbihimi l-ʿijl al-Baqarah 93, bihimi l-asbāb al-Baqarah 166, min yawmihimi lladhī al-Dhāriyāt 60) he reads the mīm with kasr; so he differs from his aṣl where a sākin yāʾ precedes the hāʾ (pp58-59)."
+  places: ["2:93:17", "2:166:11", "51:60:5"]
+  engine_checked:
+  - "ruways 2:93:17 → قُلُوبِهِمِ (ha_jam_sakin_kasra kasr_ha, mim_jam_sakin itbaa)"
+  - "rawh 2:166:11 → بِهِمِ"
+  - "ruways 51:60:5 → يَوۡمِهِمِ"
+  - "rawh 24:32:11 → يُغۡنِهِمِ (ha_jam_dropped kasr_ha, itbaa)"
+  - "ruways 24:32:11 → يُغۡنِهُمُ (ha_jam_dropped damm_ha, itbaa)"
+- page: 59
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Khalaf follow their aṣl in the mīm before a sākin: ḍamm always."
+  engine_checked:
+  - "ibn_wardan 2:166:11 → بِهِمُ (mim_jam_sakin, damm_mim)"
+  - "ishaq 2:93:17 → قُلُوبِهُمُ (mim_jam_sakin, damm_mim)"
+- page: 59
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In the hāʾ before that mīm Abū Jaʿfar follows his aṣl: kasr always, after a sākin yāʾ (ʿalayhimu l-qitāl al-Baqarah 246, yurīhimu llāh) or a kasrah (min yawmihimu lladhī). His reading: kasr of the hāʾ, ḍamm of the mīm (waṣl)."
+  places: ["2:246:46", "2:167:14", "51:60:5"]
+  engine_checked:
+  - "ibn_wardan 2:167:14 → يُرِيهِمُ (ha_jam_sakin_yaa kasr_ha, damm_mim)"
+  - "ibn_wardan 51:60:5 → يَوۡمِهِمُ (ha_jam_sakin_kasra kasr_ha, damm_mim)"
+  - "ibn_wardan 24:32:11 → يُغۡنِهِمُ"
+- page: 59
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf follows his aṣl in the hāʾ before the mīm before a sākin: ḍamm always, whether a sākin yāʾ or a kasrah precedes it. His reading: ḍamm of the hāʾ and of the mīm (waṣl)."
+  places: ["2:246:46", "2:167:14", "51:60:5"]
+  engine_checked:
+  - "ishaq, idris 2:167:14 → يُرِيهُمُ"
+  - "ishaq, idris 2:166:11 → بِهُمُ"
+  - "ishaq, idris 2:246:46 → عَلَيۡهُمُ"
+  - "ishaq, idris 51:60:5 → يَوۡمِهُمُ"
+  - "ishaq, idris 24:32:11 → يُغۡنِهُمُ"
+  - "ishaq, idris 40:9:1 → وَقِهُمُ"
+  - "ishaq, idris 24:32:11 stopped on → يُغۡنِهِمُ"
+  - "ishaq, idris 40:9:1 stopped on → وَقِهِمُ"
+- page: 59
+  n: 4
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "At a stop the mīm is sākin and all keep their aṣl in the hāʾ: Abū Jaʿfar and Khalaf read it with kasr always, so Khalaf's hāʾ and mīm before a sākin are al-Kisāʾī's in waṣl and at a stop (pp59-60)."
+- page: 60
+  n: 1
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "At a stop Yaʿqūb (both rāwīs) reads the hāʾ with ḍamm after a sākin yāʾ that is written (yurīhim)."
+  places: ["2:167:14"]
+- page: 60
+  n: 2
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "At a stop Ruways reads the hāʾ with ḍamm after a dropped sākin yāʾ (stopping on yughnihim, al-Nūr 32); Rawḥ reads it with kasr there."
+  places: ["24:32:11"]
+- page: 60
+  n: 3
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "At a stop Yaʿqūb (both rāwīs) reads the hāʾ with kasr after a kasrah (bihim al-asbāb)."
+  places: ["2:166:11"]

@@ -1,0 +1,46 @@
+# Sūrah 84: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['84:12:1']
+  words: وَيَصۡلَىٰ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم الياء وتشديد اللام
+    cite: wafi 378
+  - readers: [duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بفتح الياء وتخفيف اللام
+    cite: wafi 378
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الياء وسكون الصاد وتخفيف اللام كقراءة حفص
+    cite: idah 388
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: كأبي جعفر من الوفاق (اتفقوا)
+    cite: idah 388
+- place: ['84:19:1']
+  words: لَتَرۡكَبُنَّ
+  options:
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بضم الباء
+    cite: wafi 378
+    base: true
+  - readers: [bazzi, qunbul, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بفتح الباء
+    cite: wafi 378
+- place: ['84:21:4']
+  words: ٱلۡقُرۡءَانُ
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    base: true

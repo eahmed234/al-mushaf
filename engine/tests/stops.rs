@@ -1,0 +1,391 @@
+//! The stops of Ḥamzah and Hishām on a hamzah, derived and counted on the word before its stop form (muradi 185-233), and
+//! what a stop leaves of the reading. No Arabic word is typed here: words come from the spine by slot. Needs the built
+//! sources: `../sources`, or `MUSHAF_SOURCES`.
+use mushaf_engine::api::Mushaf;
+use mushaf_engine::rawi::Rawi;
+use mushaf_engine::rules::waqf::{Combo, Hamzah, Length, Madhhab, Mode, Options, Position, Scope, Stop, Takhfif};
+use mushaf_engine::rules::waqf::{ZaidOrder, apply, clusters, label};
+use mushaf_engine::seg::{Seg, Small, Tags};
+use mushaf_engine::slot::Slot;
+use mushaf_engine::span::{Chosen, Ref};
+use mushaf_engine::vocab::Key;
+use rayon::prelude::*;
+use std::collections::{BTreeSet, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+
+static M: LazyLock<Mushaf> = LazyLock::new(|| {
+    let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
+    Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap()
+});
+
+const KHALAF: &str = "khalaf_an_hamzah";
+
+fn rawi(r: &str) -> Rawi {
+    Rawi::parse(r).unwrap()
+}
+fn slot(s: &str) -> Slot {
+    Slot::parse(s).unwrap()
+}
+/// The words of the passage as they are read, before a stop form.
+fn words(r: Rawi, at: Ref, stop: bool) -> Vec<Vec<Seg>> {
+    let c = M.e.choices(r, at, Some(stop), &Chosen::new(), false).unwrap();
+    c.ran.p.words.iter().map(|w| w.to_vec()).collect()
+}
+/// The word stopped on, read alone.
+fn stopped(r: &str, s: &str) -> Vec<Seg> {
+    words(rawi(r), Ref::words(slot(s), slot(s)), true).swap_remove(0)
+}
+/// The rāwī's stop on a word with none before it.
+fn stop(r: &str) -> Stop<'static> {
+    let first = |k| M.e.st.first(rawi(r), k).unwrap();
+    let (scope, order) = (Scope::of(first(Key::WaqfHamz)).unwrap(), ZaidOrder::of(first(Key::WaqfZaidOrder)).unwrap());
+    Stop { table: &M.e.waqf, scope, prev: None, order }
+}
+fn count(r: &str, s: &str, opts: Options) -> usize {
+    stop(r).count(&stopped(r, s), opts).unwrap()
+}
+
+const NONE: Options = Options {
+    mixed: false,
+    extra_length: false,
+    tahqiq_sakin: false,
+    next_letter_image: false,
+    hadhf_kasr: false,
+    rasm_letter: false,
+    akhfash_tashil: false,
+};
+const RASM: Options = Options { rasm_letter: true, ..NONE };
+const EXTRA: Options = Options { extra_length: true, ..NONE };
+const IMAGE: Options = Options { next_letter_image: true, ..NONE };
+
+/// A final hamzah after an alif with no image in the rasm: its ḥadhf sounds as the ibdāl with madd or qaṣr and is merged
+/// into those results (muradi 225); five results (muradi 221). Without merging there would be seven.
+#[test]
+fn forms_that_sound_alike_are_one() {
+    let forms = stop(KHALAF).forms(&stopped(KHALAF, "2:13:12"), NONE).unwrap();
+    assert_eq!(forms.len(), 5);
+    let both = HashSet::from([Takhfif::Ibdal, Takhfif::Hadhf]);
+    let kinds = |c: &[Combo]| c.iter().flatten().map(|x| x.1.takhfif).collect::<HashSet<_>>();
+    assert_eq!(forms.iter().filter(|f| kinds(&f.combos) == both).count(), 2);
+    assert_eq!(forms.iter().map(|f| f.combos.len()).sum::<usize>(), 7);
+    assert_eq!(forms[0].labels(), ["ibdal_madd"]);
+}
+
+/// Two hamzahs of one word are read in one madhhab (muradi 225); the mixed product is an option, and has both (muradi 226).
+#[test]
+fn hamzahs_of_a_word_are_read_in_one_madhhab() {
+    let w = stopped(KHALAF, "2:31:12");
+    let mixes = |o| {
+        let has = |c: &Combo, m| c.iter().any(|x| x.1.madhhab == m);
+        let all = stop(KHALAF).combos(&w, o).unwrap();
+        all.iter().any(|c| has(c, Madhhab::Qiyasi) && has(c, Madhhab::Rasmi))
+    };
+    assert!(!mixes(RASM));
+    assert!(mixes(Options { mixed: true, ..RASM }));
+}
+
+/// The rawm takes the sukūn away, so there is no tawassuṭ with it (muradi 207-208, 222); with iskān there is.
+#[test]
+fn rawm_has_no_tawassut() {
+    let all = stop(KHALAF).combos(&stopped(KHALAF, "5:29:12"), NONE).unwrap();
+    let has = |m| all.iter().flatten().any(|(_, d)| d.mode == Some(m) && d.length == Some(Length::Tawassut));
+    assert!(!has(Mode::Rawm) && has(Mode::Iskan));
+}
+
+/// A medial hamzah for Hishām, who changes the final one alone: one result, the word itself.
+#[test]
+fn nothing_to_change() {
+    let w = stopped("hisham", "2:14:16");
+    let forms = stop("hisham").forms(&w, NONE).unwrap();
+    assert_eq!((forms.len(), forms[0].labels()), (1, vec!["tahqiq".to_owned()]));
+    assert!(forms[0].combos.iter().all(|c| c.is_empty()) && forms[0].segs == w);
+}
+
+/// al-Murādī's masāʾil: (number, page, word, rāwī, the options the page's count takes, the book's count, the count with no
+/// option, the count with them). An option is a derivation the book gives with a reservation. «× w»: the book's count also
+/// multiplies the ways of an earlier hamzah in waṣl (sakt, naql: muradi 207, 224, 232), and is divided by them here. Where
+/// the last two columns' second is not the book's, the note says what the page derives that is not read.
+type Masalah = (u32, u32, &'static str, &'static str, Options, usize, usize, usize);
+#[rustfmt::skip]
+const MASAIL: [Masalah; 33] = [
+    (5, 190, "4:92:30", KHALAF, NONE, 3, 3, 3),      // marfūʿ: ibdāl × iskān, rawm, ishmām on the nūn
+    (5, 190, "9:10:4", KHALAF, NONE, 2, 2, 2),       // majrūr: ibdāl × iskān, rawm
+    (9, 193, "6:10:2", KHALAF, NONE, 1, 1, 1),       // one sound by three routes
+    (10, 194, "6:67:2", KHALAF, NONE, 2, 2, 2),      // ibdāl alif; tas-hīl with rawm
+    (11, 194, "16:5:5", KHALAF, NONE, 3, 3, 3),      // naql × three modes; ḥadhf merges (forms listed, no number)
+    (17, 203, "9:98:13", KHALAF, NONE, 4, 4, 4),     // majrūr: naql and idghām × iskān, rawm
+    (18, 203, "2:178:20", KHALAF, NONE, 6, 6, 6),    // marfūʿ: naql and idghām × three modes
+    (18, 204, "2:20:24", KHALAF, NONE, 4, 4, 4),     // majrūr
+    (19, 204, "2:22:11", KHALAF, NONE, 2, 2, 2),     // tas-hīl with madd or qaṣr (forms listed)
+    // tas-hīl or the rasm yāʾ × two lengths × three modes; the rasm yāʾ an option since 2026-12-08 (wafi 119)
+    (21, 206, "4:23:37", KHALAF, RASM, 12, 6, 12),
+    (23, 209, "5:18:7", KHALAF, RASM, 24, 12, 24),   // 2 × 4 × three modes on the hāʾ; the second's rasm wāw (wafi 119)
+    (26, 223, "5:29:12", KHALAF, NONE, 13, 13, 13),  // his poem: three lengths (muradi 223-224)
+    (26, 222, "5:29:12", KHALAF, EXTRA, 15, 13, 15), // four lengths, with the madd for the sākin
+    (27, 224, "10:15:24", KHALAF, NONE, 10, 10, 10),
+    (27, 224, "10:15:24", KHALAF, EXTRA, 11, 10, 11),
+    (27, 224, "20:130:14", KHALAF, NONE, 10, 10, 10), // 30 × w 3 (naql, sakt, neither on the first hamzah)
+    // within one madhhab: 15 + 4, the 4 on the rasm wāw of the first hamzah (an option: wafi 119)
+    (28, 225, "2:31:12", KHALAF, RASM, 19, 15, 19),
+    (28, 226, "2:31:12", KHALAF, Options { mixed: true, ..RASM }, 25, 15, 25), // the mixed product: 5 × 5
+    (28, 225, "2:31:12", "hisham", NONE, 5, 5, 5),   // ḥadhf merges
+    (1, 185, "19:74:9", KHALAF, NONE, 3, 3, 3),      // ibdāl; idghām after it; the rasm's ḥadhf: all from the qaṣīd
+    // the same; the idghām of the wāw into the yāʾ by wafi 117 (muradi 186: outside the qaṣīd)
+    (2, 186, "17:60:10", KHALAF, NONE, 3, 3, 3),
+    (3, 187, "18:10:12", KHALAF, Options { tahqiq_sakin: true, ..NONE }, 2, 1, 2), // taḥqīq: outside the qaṣīd
+    (12, 195, "2:67:13", KHALAF, NONE, 2, 2, 2),     // naql; the rasm wāw (the nāẓim's choice); his own farsh word
+    (13, 199, "3:174:8", KHALAF, NONE, 8, 8, 8),     // naql × modes, madd or qaṣr with iskān and ishmām; idghām × modes
+    (14, 199, "24:35:28", KHALAF, NONE, 8, 8, 8),    // the same, of the yāʾ
+    // tas-hīl, or the wāw as the hamzah's image, × the alif's two lengths × the three of the stop
+    (20, 205, "4:142:13", KHALAF, IMAGE, 12, 6, 12),
+    // 60 × w 3; the rasm wāw an option (wafi 119); the view that the hamzah has no image (ḥadhf, three lengths with iskān
+    // and ishmām, two with rawm: 8) is not derived: muradi 209 refuses it in 5:18's word, the same class, so it is the
+    // word's rasm, not the class's
+    (22, 208, "8:34:15", KHALAF, RASM, 20, 6, 12),
+    // tas-hīl with madd or qaṣr (the alif read: the hamzah medial); the alif's three lengths on the rasm are not read
+    // (budur 232: tas-hīl with madd and qaṣr)
+    (24, 218, "26:61:2", KHALAF, NONE, 5, 2, 2),
+    // taḥqīq (medial); the rasm's ibdāl is not read (budur 232 gives Hishām nothing; the Ibn ʿĀmir print has no stop note)
+    (24, 217, "26:61:2", "hisham", NONE, 4, 1, 1),
+    // tas-hīl (the alif read); the rasm's alif with three lengths is not read (budur 188: tas-hīl only)
+    (25, 220, "17:83:6", KHALAF, NONE, 4, 1, 1),
+    // 5 on the qiyās and 8 on the rasm agree; the second rasm hypothesis (the wāw the first hamzah's image, the alif the
+    // second's: 3) needs both hamzahs read together
+    (29, 227, "60:4:14", KHALAF, NONE, 16, 13, 13),
+    // tas-hīl, tas-hīl kal-yāʾ, ibdāl yāʾ; ḥadhf with ḍamm or kasr, the wāw as image; × 3, kasr × 1
+    (30, 231, "2:14:16", KHALAF, Options { hadhf_kasr: true, akhfash_tashil: true, ..IMAGE }, 16, 9, 16),
+    // 27 × w 3: taḥqīq, tas-hīl, the rasm wāw × tas-hīl kal-wāw, kal-yāʾ, ibdāl yāʾ
+    (32, 232, "3:15:2", KHALAF, Options { akhfash_tashil: true, ..RASM }, 9, 4, 9),
+];
+
+#[test]
+fn the_masail_are_counted_as_the_book_does() {
+    let mut differ = BTreeSet::new();
+    for (n, page, s, r, opts, book, default, with) in MASAIL {
+        assert_eq!((count(r, s, NONE), count(r, s, opts)), (default, with), "masʾalah {n}, muradi {page}: {r} {s}");
+        if with != book {
+            differ.insert((s, r));
+        }
+    }
+    let of_khalaf = ["8:34:15", "17:83:6", "60:4:14", "26:61:2"].map(|s| (s, KHALAF));
+    assert_eq!(differ, of_khalaf.into_iter().chain([("26:61:2", "hisham")]).collect());
+    assert_eq!(MASAIL.iter().filter(|m| m.5 == m.7).count(), 28);
+    assert_eq!(MASAIL.iter().filter(|m| m.5 == m.6).count(), 18); // (with no option)
+}
+
+/// The classes of derivation the masāʾil name, each on a word of its own: read with no option, or behind the one named, which
+/// adds to the count of the others.
+#[test]
+fn a_derivation_with_a_reservation_is_an_option() {
+    let every = Options { mixed: false, ..Options::ALL };
+    let has = |s: &str, name: &str, o| {
+        let all = stop(KHALAF).combos(&stopped(KHALAF, s), o).unwrap();
+        all.iter().flatten().any(|(_, d)| d.new.is_some_and(|n| n.starts_with(name)))
+    };
+    let hadhf = "ḥadhf of a sākin hamzah with no image";
+    let madd = "madd of the madd letter with naql";
+    assert!(has("19:74:9", hadhf, NONE) && has("3:174:8", madd, NONE));
+    assert!(!has("3:174:8", hadhf, every) && !has("19:74:9", madd, every));
+    let image = "the wāw after the hamzah as its image";
+    let after_alif = "the rasm letter of a medial hamzah after an alif";
+    let sakin = Options { tahqiq_sakin: true, ..NONE };
+    let kasr = Options { hadhf_kasr: true, ..NONE };
+    let akhfash = Options { akhfash_tashil: true, ..NONE };
+    for (name, s, only, without) in [
+        ("taḥqīq of a final hamzah sākin", "18:10:12", sakin, Options { tahqiq_sakin: false, ..every }),
+        (image, "4:142:13", IMAGE, Options { next_letter_image: false, ..every }),
+        (image, "2:14:16", IMAGE, Options { next_letter_image: false, ..every }),
+        ("ḥadhf keeping the kasrah", "2:14:16", kasr, Options { hadhf_kasr: false, ..every }),
+        ("tas-hīl toward the letter of the vowel before", "2:14:16", akhfash, Options { akhfash_tashil: false, ..every }),
+        ("the rasm letter of a medial hamzah after a vowel", "3:15:2", RASM, Options { rasm_letter: false, ..every }),
+        (after_alif, "4:23:37", RASM, Options { rasm_letter: false, ..every }),
+        (after_alif, "5:18:7", RASM, Options { rasm_letter: false, ..every }),
+    ] {
+        assert!(!has(s, name, NONE) && has(s, name, only) && !has(s, name, without), "{name}: {s}");
+        assert!(count(KHALAF, s, without) < count(KHALAF, s, every), "{name}: {s}");
+    }
+    assert_eq!(Options::default(), NONE);
+}
+
+/// A fatḥ tanwīn's alif (2:229, 4:110) and a silent alif (5:29) are passed over: the hamzah is the last letter read. An alif
+/// that is read is not (budur 232), and the hamzah before it is medial.
+#[test]
+fn an_unread_alif_leaves_the_hamzah_last() {
+    let last = |s: &str| -> Hamzah { *stop(KHALAF).spots(&stopped("hisham", s)).unwrap().last().unwrap() };
+    assert!(last("2:229:15").tanwin_fath && last("4:110:3").tanwin_fath);
+    assert_eq!(last("5:29:12").position, Position::Final);
+    assert!(last("26:61:2").position == Position::Mid && !last("26:61:2").tanwin_fath);
+}
+
+/// The word's letters without its marks, its small letters and its kashida; a yāʾ with or without its dots one letter.
+fn rasm(w: &[Seg]) -> String {
+    let letters = w.iter().filter(|s| s.small.is_none()).filter_map(|s| s.rasm);
+    letters.map(|c| if c == 'ى' { 'ي' } else { c }).collect()
+}
+/// The form has the word's letters, but for the alif of a fatḥ tanwīn read at the stop after a hamzah that has none
+/// (muradi 204-205).
+fn keeps(w: &[Seg], form: &[Seg], tanwin_fath: bool) -> bool {
+    let (want, got) = (rasm(w), rasm(form));
+    got == want || (tanwin_fath && got == want + "ا")
+}
+
+/// No stop form adds, drops or replaces a letter of the rasm (docs/decisions.md, "Stop forms keep the rasm"; print pp. 49,
+/// 72, 111-112, 218, 300, 303): every word with a hamzah, the spine's and the farsh texts', the final hamzah alone and all,
+/// read alone and after a word ending in each vowel and in a sākin, in both orders, with every option.
+#[test]
+fn every_stop_form_keeps_the_rasm() {
+    let e = M.e;
+    let mut all: Vec<Vec<Seg>> = e.base.iter().map(|w| w.to_vec()).collect();
+    all.extend(e.variants.values().flatten().map(|v| v.word.clone()));
+    all.retain(|w| w.iter().any(|s| s.hamzah.is_some()));
+    let mut seen = HashSet::new();
+    all.retain(|w| seen.insert(w.iter().map(|s| s.untagged()).collect::<Vec<_>>()));
+    assert!(all.len() > 4500, "{}", all.len());
+    let before = ["2:283:15", "10:79:2", "18:96:15", "2:140:13"].map(|s| e.base[e.d.at(slot(s)).unwrap()].to_vec());
+    let prevs: Vec<Option<&[Seg]>> = [None].into_iter().chain(before.iter().map(|w| Some(w.as_slice()))).collect();
+    let bad: Vec<String> = all
+        .par_iter()
+        .flat_map_iter(|w| {
+            let mut bad = vec![];
+            for prev in &prevs {
+                for (scope, order) in [
+                    (Scope::Final, ZaidOrder::TakhfifFirst),
+                    (Scope::All, ZaidOrder::TakhfifFirst),
+                    (Scope::All, ZaidOrder::TahqiqFirst),
+                ] {
+                    let st = Stop { table: &e.waqf, scope, prev: *prev, order };
+                    let tanwin = st.spots(w).unwrap().iter().any(|h| h.tanwin_fath);
+                    for c in st.combos(w, Options::ALL).unwrap() {
+                        if !keeps(w, &apply(w, &c), tanwin) {
+                            bad.push(format!("{} {:?}", rasm(w), label(&c)));
+                        }
+                    }
+                }
+            }
+            bad
+        })
+        .collect();
+    assert!(bad.is_empty(), "{bad:?}");
+    // a form with the seat of its hamzah dropped, or another letter in its place, does not keep it
+    let w = stopped(KHALAF, "3:167:20");
+    let form = stop(KHALAF).forms(&w, NONE).unwrap().swap_remove(0).segs;
+    assert!(keeps(&w, &form, false));
+    let seat = form.iter().position(|s| s.tashil && s.rasm == Some('ي')).unwrap();
+    let mut other = form.clone();
+    other[seat].rasm = Some('ا');
+    let mut dropped = form;
+    dropped.remove(seat);
+    assert!(!keeps(&w, &other, false) && !keeps(&w, &dropped, false));
+}
+
+/// The clusters with the imālah's sign.
+fn tilted(w: &[Seg]) -> BTreeSet<usize> {
+    clusters(w).iter().enumerate().filter(|(_, c)| c.iter().any(|s| s.imala)).map(|(k, _)| k).collect()
+}
+/// What is wrong with the imālah of a word at a stop, against waṣl. One is gained only by a class of the stop (`may_gain`).
+fn lost(wasl: &[Seg], stop: &[Seg], may_gain: bool) -> bool {
+    let (a, b) = (tilted(wasl), tilted(stop));
+    !a.is_subset(&b) || (a != b && !may_gain)
+}
+/// Where the imālah of the word stopped on is in a form of it: on its letter, on the eased hamzah, or on the letter before
+/// where naql or idghām gives it the hamzah's fatḥah (budur 107, 189, 232, 247). None: a hamzah is gone or merged, and the
+/// letters are not in their places.
+fn moved(w: &[Seg], form: &[Seg], c: &Combo) -> Option<bool> {
+    if clusters(form).len() != clusters(w).len() {
+        return None;
+    }
+    let to = |k: usize| {
+        let gives = |x: &&(Hamzah, _)| x.0.cl == k;
+        let d = c.iter().find(gives).map(|x| x.1.takhfif);
+        if matches!(d, Some(Takhfif::Naql | Takhfif::Idgham)) { k - 1 } else { k }
+    };
+    Some(tilted(form) == tilted(w).into_iter().map(to).collect())
+}
+
+/// The stop keeps the imālah, of every rāwī, at every word of a class of it. One is gained only by a class of the stop (hāʾ
+/// al-taʾnīth's too, which 88:5:4 has), or where waṣl joins the word to a sākin (an alif, or the hamzah of the verb with a
+/// rāʾ: wafi 155-156, budur 107); and every stop form of Ḥamzah and Hishām keeps it.
+#[test]
+fn a_stop_keeps_the_imala() {
+    let e = M.e;
+    let any = Tags::prefixed("imala:") | Tags::prefixed("imala_stop:");
+    let at_stop = Tags::prefixed("imala_stop:") | Tags::prefixed("ha_tanith:");
+    let bad: Vec<String> = Rawi::all()
+        .flat_map(|r| e.reads[r.index()].iter().map(move |s| (r, *s)))
+        .collect::<Vec<_>>()
+        .into_par_iter()
+        .filter(|(_, s)| e.d.at(*s).is_some_and(|i| e.base[i].tags().has(any)))
+        .flat_map_iter(|(r, s)| {
+            let at = Ref::words(s, s);
+            let (a, b) = (words(r, at, false), words(r, at, true));
+            let mut bad = vec![];
+            let to_sakin = a.get(1).and_then(|n| n.first()).is_some_and(|x| x.wasl);
+            let gains = to_sakin || b[0].iter().any(|x| x.has(at_stop));
+            if lost(&a[0], &b[0], gains) {
+                bad.push(format!("{} {s}", r.name()));
+            }
+            let st = stop(r.name());
+            for c in st.combos(&b[0], Options::ALL).unwrap().iter().filter(|c| label(c).is_some()) {
+                if moved(&b[0], &apply(&b[0], c), c) == Some(false) {
+                    bad.push(format!("{} {s} {:?}", r.name(), label(c)));
+                }
+            }
+            bad
+        })
+        .collect();
+    assert!(bad.is_empty(), "{} {:?}", bad.len(), &bad[..bad.len().min(20)]);
+
+    // the verb with a rāʾ read at the stop with no imālah, and a form that drops the eased hamzah's, are found
+    let (tilt, flat) = (stopped(KHALAF, "6:76:5"), stopped("hafs", "6:76:5"));
+    assert!(!lost(&tilt, &tilt, false) && lost(&tilt, &flat, true));
+    let w = stopped("khallad", "17:83:6");
+    let c = stop("khallad").combos(&w, NONE).unwrap().swap_remove(0);
+    let mut form = apply(&w, &c);
+    assert_eq!(moved(&w, &form, &c), Some(true));
+    form.iter_mut().filter(|s| s.tashil).for_each(|s| s.imala = false);
+    assert_eq!(moved(&w, &form, &c), Some(false));
+}
+
+/// A stop inside a passage: the word after it is still there, and the word stopped on is asked what it is asked with none
+/// after it. Left out are the keys that are written at a stop as in waṣl, by the muṣḥaf's writing of an āyah's end: the ḍabṭ
+/// of a tanwīn or nūn, the munfaṣil's sign, the ṣilah of a hāʾ.
+#[test]
+fn a_stop_does_not_read_the_next_word() {
+    let written = ["dabt", "munfasil", "silah_ha_mutaharrik", "silah_ha_listed", "madd_arid"];
+    let keys = |r: &str, at: Ref, stop: bool| -> BTreeSet<String> {
+        let c = M.e.choices(rawi(r), at, Some(stop), &Chosen::new(), false).unwrap();
+        let of_word = c.ran.asked.iter().filter(|a| a.i == 0).map(|a| a.key.name().to_owned());
+        of_word.filter(|k| !written.contains(&k.as_str())).collect()
+    };
+    for (r, s, key) in [
+        ("hafs", "2:7:9", "idgham_ghunna"),
+        (KHALAF, "2:7:9", "idgham_ghunna"),
+        ("hafs", "2:7:12", "idgham_ghunna"),
+        ("hafs", "3:4:14", "idgham_ghunna"),
+        (KHALAF, "2:142:8", "ha_jam_sakin_kasra"),
+        (KHALAF, "2:61:38", "ha_jam_sakin_yaa"),
+        ("duri_abuamr", "2:61:38", "mim_jam_sakin"),
+        ("duri_kisai", "2:167:14", "ha_jam_sakin_yaa"),
+        ("hafs", "2:30:24", "ya_idafa_fath"),
+        ("hafs", "2:249:19", "ya_idafa_kasr"),
+        ("hafs", "2:40:9", "ya_idafa_damm"),
+    ] {
+        let at = Ref::words(slot(s), slot(s));
+        assert!(keys(r, at, false).contains(key), "{r} {s} {key}: in waṣl");
+        assert_eq!(keys(r, at, true), keys(r, at.alone(), true), "{r} {s}");
+        assert!(!keys(r, at, true).contains(key), "{r} {s} {key}: at a stop");
+    }
+}
+
+/// The small letter of an ibdāl keeps to the hamzah's seat: the standing alif is on a kashida only where the hamzah was.
+#[test]
+fn a_small_alif_takes_the_kashida_of_its_hamzah() {
+    let on_kashida = |s: &str, before: &str| {
+        let ws = words(rawi(KHALAF), Ref::words(slot(before), slot(s)), true);
+        let st = Stop { prev: Some(&ws[0]), ..stop(KHALAF) };
+        let form = st.forms(&ws[1], NONE).unwrap().swap_remove(0).segs;
+        form.iter().find(|x| x.small == Some(Small::Alif)).unwrap().tatweel
+    };
+    assert!(!on_kashida("18:96:16", "18:96:15") && on_kashida("9:44:2", "9:44:1"));
+}

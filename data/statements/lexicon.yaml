@@ -1,0 +1,55 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+root_ha:
+  cite: [wafi 68]
+  pattern: ^(?:[وفلب]|ا|ء)?(?:وجه|وجوه|الوجوه|اله|لله|الله|بالله|تالله|نفقه|ينته|تنته|فوكه)$
+ha_yaa:
+  cite: [wafi 51]
+  pattern: ^[وف]?(?:عليهم|اليهم|لديهم)$
+faala:
+  cite: [wafi 150]
+  words: [موسى, أنثى, الدنيا, قربى, الوسطى, القصوى, العزى, الوثقى, الحسنى, الأولى, السفلى, العليا, الرؤيا, طوبى, المثلى, السوأى,
+    زلفى, سقيا, الرجعى, عقبى, السلوى, الموتى, التقوى, النجوى, القتلى, مرضى, دعوى, شتى, صرعى, طغوى, يحيى, سيما, إحدى, ضيزى,
+    عيسى]
+never_mumal:
+  cite: [wafi 142-143]
+  words: [الي, حتي, زكي, علي, لدي]
+  only_at:
+    زكي: ['24:21']
+fawatih_letters:
+  cite: [wafi 284-285, idah 141, idah 144]
+  openings:
+    كهيعص:
+    - [imala_fawatih_ha_maryam, 1]
+    - [imala_fawatih_ya_maryam, 2]
+    طه:
+    - [imala_fawatih_ta, 0]
+    - [imala_fawatih_ha_taha, 1]
+    طسم:
+    - [imala_fawatih_ta, 0]
+    طس:
+    - [imala_fawatih_ta, 0]
+    يس:
+    - [imala_fawatih_ya_yasin, 0]
+    حم:
+    - [imala_fawatih_ha_mim, 0]
+word_imala:
+  cite: [wafi 150-151, wafi 153-154, wafi 230]
+  entries:
+  - {category: imala_jaa_shaa, pattern: '^[وف]?(?:ل)?(?:جا|شا)ء(?:وا?|ت|تا)?(?:هم|هما|كم|كما|نا|ه|ها|ك|ني|هن|كن)?$'}
+  - {category: imala_zad, pattern: '^[وف]?زاد(?:وا?|ت|تا)?(?:هم|هما|كم|كما|نا|ه|ها|ك|ني|هن|كن)?$'}
+  - {category: imala_fiil, pattern: '^[وف]?(?:خاب|خاف|طاب|ضاق|حاق|زاغ)(?:وا?|ت|تا)?(?:هم|هما|كم|كما|نا|ه|ها|ك|ني|هن|كن)?$'}
+  - {category: imala_duri_kisai, pattern: '^[وف]?(?:ب|ل)?(?:(?:ء?ا)ذان(?:هم|نا)|طغين(?:هم|ه)|انصاري|سارعوا|نسارع|يسرعون|يسارعون|الباري|ٱلبارئ|بارئكم|الجوار)$'}
+  - {category: imala_tawrah, pattern: '^[وفب]?ٱلتورىة$'}
+iltiqa_arid:
+  cite: [wafi 215]
+  words: [امشوا, اقضوا, امرؤ, اسمه, ابن, اتقوا]
+iltiqa_arid_kasr:
+  cite: [idah 206, budur 44]
+  words: [اضطر]
+ha_tanith:
+  cite: [wafi 158-160, budur 25-26]
+  letters:
+    alif: ا
+    ten: حقضغاطعصخظ
+    akhar: ءكهر
+    fifteen: فجثتزينبلذودشمس

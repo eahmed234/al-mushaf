@@ -1,0 +1,185 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: hamz_waqf_final
+  rule: hamz_waqf_final
+  kind: case
+  where: {}
+  values:
+    qalun: [tahqiq]
+    warsh: [tahqiq]
+    bazzi: [tahqiq]
+    qunbul: [tahqiq]
+    duri_abuamr: [tahqiq]
+    susi: [tahqiq]
+    ibn_dhakwan: [tahqiq]
+    shuba: [tahqiq]
+    hafs: [tahqiq]
+    abul_harith: [tahqiq]
+    duri_kisai: [tahqiq]
+    ibn_wardan: [tahqiq]
+    ibn_jammaz: [tahqiq]
+    ruways: [tahqiq]
+    rawh: [tahqiq]
+    ishaq: [tahqiq]
+    idris: [tahqiq]
+    default: [tahqiq]
+  cite:
+    qalun: [wasl]
+    warsh: [wasl]
+    bazzi: [wasl]
+    qunbul: [wasl]
+    duri_abuamr: [wasl]
+    susi: [wasl]
+    ibn_dhakwan: [wasl]
+    shuba: [wasl]
+    hafs: [wasl]
+    abul_harith: [wasl]
+    duri_kisai: [wasl]
+    ibn_wardan: [wasl]
+    ibn_jammaz: [wasl]
+    ruways: [wasl]
+    rawh: [wasl]
+    ishaq: [idah 121]
+    idris: [idah 121]
+- id: hamz_waqf_mid
+  rule: hamz_waqf_mid
+  kind: case
+  where: {}
+  values:
+    qalun: [tahqiq]
+    warsh: [tahqiq]
+    bazzi: [tahqiq]
+    qunbul: [tahqiq]
+    duri_abuamr: [tahqiq]
+    susi: [tahqiq]
+    ibn_dhakwan: [tahqiq]
+    shuba: [tahqiq]
+    hafs: [tahqiq]
+    abul_harith: [tahqiq]
+    duri_kisai: [tahqiq]
+    ibn_wardan: [tahqiq]
+    ibn_jammaz: [tahqiq]
+    ruways: [tahqiq]
+    rawh: [tahqiq]
+    ishaq: [tahqiq]
+    idris: [tahqiq]
+    default: [tahqiq]
+  cite:
+    qalun: [wasl]
+    warsh: [wasl]
+    bazzi: [wasl]
+    qunbul: [wasl]
+    duri_abuamr: [wasl]
+    susi: [wasl]
+    ibn_dhakwan: [wasl]
+    shuba: [wasl]
+    hafs: [wasl]
+    abul_harith: [wasl]
+    duri_kisai: [wasl]
+    ibn_wardan: [wasl]
+    ibn_jammaz: [wasl]
+    ruways: [wasl]
+    rawh: [wasl]
+    ishaq: [idah 121]
+    idris: [idah 121]
+- id: hamz_waqf_zaid
+  rule: hamz_waqf_zaid
+  kind: case
+  where: {}
+  values:
+    qalun: [tahqiq]
+    warsh: [tahqiq]
+    bazzi: [tahqiq]
+    qunbul: [tahqiq]
+    duri_abuamr: [tahqiq]
+    susi: [tahqiq]
+    ibn_dhakwan: [tahqiq]
+    shuba: [tahqiq]
+    hafs: [tahqiq]
+    abul_harith: [tahqiq]
+    duri_kisai: [tahqiq]
+    ibn_wardan: [tahqiq]
+    ibn_jammaz: [tahqiq]
+    ruways: [tahqiq]
+    rawh: [tahqiq]
+    ishaq: [tahqiq]
+    idris: [tahqiq]
+    default: [tahqiq]
+  cite:
+    qalun: [wasl]
+    warsh: [wasl]
+    bazzi: [wasl]
+    qunbul: [wasl]
+    duri_abuamr: [wasl]
+    susi: [wasl]
+    ibn_dhakwan: [wasl]
+    shuba: [wasl]
+    hafs: [wasl]
+    abul_harith: [wasl]
+    duri_kisai: [wasl]
+    ibn_wardan: [wasl]
+    ibn_jammaz: [wasl]
+    ruways: [wasl]
+    rawh: [wasl]
+    ishaq: [idah 121]
+    idris: [idah 121]
+- id: hamzatayn_waqf
+  rule: hamzatayn_waqf
+  kind: case
+  where: {}
+  values:
+    qalun: [tashil_idkhal]
+    warsh: [tashil, ibdal]
+    bazzi: [tashil]
+    qunbul: [tashil]
+    duri_abuamr: [tashil_idkhal]
+    susi: [tashil_idkhal]
+    ibn_dhakwan: [tahqiq]
+    shuba: [tahqiq]
+    hafs: [tahqiq]
+    abul_harith: [tahqiq]
+    duri_kisai: [tahqiq]
+    ibn_wardan: [tashil_idkhal]
+    ibn_jammaz: [tashil_idkhal]
+    ruways: [tashil]
+    rawh: [tahqiq]
+    ishaq: [tahqiq]
+    idris: [tahqiq]
+    default: [tahqiq]
+  cite:
+    qalun: [wafi 84, wafi 89, wafi 90, wafi 99]
+    warsh: [wafi 84, wafi 90, wafi 99]
+    bazzi: [wafi 84, wafi 90, wafi 99]
+    qunbul: [wafi 84, wafi 90, wafi 99]
+    duri_abuamr: [wafi 84, wafi 89, wafi 99]
+    susi: [wafi 84, wafi 89, wafi 99]
+    ibn_dhakwan: [wafi 85, wafi 91, wafi 99]
+    shuba: [wafi 85, wafi 91, wafi 99]
+    hafs: [wafi 85, wafi 91, wafi 99]
+    abul_harith: [wafi 85, wafi 91, wafi 99]
+    duri_kisai: [wafi 85, wafi 91, wafi 99]
+    ibn_wardan: [idah 88, wafi 99]
+    ibn_jammaz: [idah 88, wafi 99]
+    ruways: [idah 87, idah 88, wafi 99]
+    rawh: [idah 87, idah 88, wafi 99]
+    ishaq: [idah 121]
+    idris: [idah 121]
+- id: '{key}@{place}'
+  rule: table:hamz_waqf
+  kind: listed
+  values:
+    ibn_wardan: [ibdal_madd, tashil_rawm_qasr]
+    ibn_jammaz: [ibdal_madd, tashil_rawm_qasr]
+  unread:
+    ibn_wardan: [tashil_rawm_tawassut]
+    ibn_jammaz: [tashil_rawm_tawassut]
+  cite: [idah 113, budur 253]
+  where:
+    place: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
+- id: '{key}@{place}'
+  rule: table:hamz_waqf
+  kind: listed
+  values:
+    warsh: [tashil]
+  cite: [wafi 85]
+  where:
+    place: ['5:116:7', '21:62:2']

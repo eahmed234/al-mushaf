@@ -1,0 +1,21 @@
+{
+  "appId": "dev.almushaf.app",
+  "appName": "al-Mushaf",
+  "webDir": "../web/dist-app",
+  "backgroundColor": "#F7F1E1",
+  "android": {
+    "webContentsDebuggingEnabled": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT"
+    },
+    "CapacitorHttp": {
+      "enabled": false
+    }
+  }
+}

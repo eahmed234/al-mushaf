@@ -1,0 +1,909 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 229
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "يحزن (the verb, wherever it occurs, except al-Anbiya)"
+  places: ["3:176:2", "5:41:4", "6:33:4", "10:65:2", "12:13:3", "31:23:4", "36:76:2", "58:10:5"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "fatḥ of the yāʾ, ḍamm of the zāy, wherever it occurs and however it comes (al-Anbiya excepted, next row)"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "the same, fatḥ of the yāʾ and ḍamm of the zāy (footnote 1: من الموافقة, except the Anbiya place)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan 3:176:2 «يَحۡزُنكَ»"
+  - "ruways 6:33:4 «لَيَحۡزُنُكَ»"
+  - "ishaq 12:13:3 «لَيَحۡزُنُنِيٓ»"
+  - "ibn_wardan 58:10:5 «لِيَحۡزُنَ»"
+- page: 229
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 21
+  word: "لا يحزنهم الفزع الأكبر"
+  places: ["21:103:2"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "ḍamm of the yāʾ, kasr of the zāy"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "not AJ's reading here: footnote 1 calls the Anbiya place his tafarrud and says the other two agree only outside it, i.e. they keep fatḥ of the yāʾ, ḍamm of the zāy"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «يُحۡزِنُهُمُ»"
+  - "ruways «يَحۡزُنُهُمُ»"
+  - "ishaq «يَحۡزُنُهُمُ»"
+- page: 229
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "سنكتب ما قالوا وقتلهم ... ونقول"
+  places: ["3:181:12", "3:181:15", "3:181:19"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "sanaktubu: nūn with fatḥ, ḍamm of the tāʾ (active); wa-qatlahum: naṣb of the lām; wa-naqūlu: with nūn"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 2: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ishaq «سَنَكۡتُبُ» «وَقَتۡلَهُمُ» «وَنَقُولُ»"
+  - "ruways the same"
+- page: 230
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "لتبيننه للناس ولا تكتمونه"
+  places: ["3:187:8", "3:187:11"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "tāʾ of address in both verbs"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "the same (footnote 1: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ruways «لَتُبَيِّنُنَّهُۥ» «تَكۡتُمُونَهُۥ»"
+  - "ishaq the same"
+- page: 230
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "يغرنك، يحطمنكم، نذهبن، أو نرينك، يستخفنك (nūn of emphasis)"
+  places: ["3:196:2", "27:18:14", "43:41:2", "43:42:2", "30:60:7"]
+  readings:
+  - ruwat: ["ruways"]
+    reading: "the light nūn of emphasis, sākinah, in all five"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "rawh", "ishaq", "idris"]
+    reading: "the heavy nūn of emphasis (footnote 2: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ruways 3:196:2 → يَغُرَّنكَ"
+  - "ruways 27:18:14 → يَحۡطِمَنكُمۡ"
+  - "ruways 43:41:2 → نَذۡهَبَنۢ"
+  - "ruways 43:42:2 → نُرِيَنكَ"
+  - "ruways 30:60:7 → يَسۡتَخِفَّنكَ"
+- page: 230
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  sura: 43
+  word: "نذهبن (stop)"
+  places: ["43:41:2"]
+  readings:
+  - ruwat: ["ruways"]
+    reading: "at a stop on nadhhaban he stops with an alif, as the light nūn of emphasis is stopped on"
+    khulf: false
+  engine_checked:
+  - "ruways 43:41:2 stopped on → نَذۡهَبَا (alif)"
+- page: 230
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "نرينك not preceded by أو (footnote 2)"
+  places: ["13:40:3", "10:46:2", "40:77:7"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
+    reading: "heavy nūn by agreement (footnote 2: the أو restricts Ruways' light nūn to 43:42)"
+    khulf: false
+  engine_checked:
+  - "13:40:3 «نُرِيَنَّكَ» all twenty"
+  - "10:46:2 the same"
+  - "40:77:7 the same"
+- page: 230
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "لكن الذين اتقوا"
+  places: ["3:198:1", "39:20:1"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "shaddah on the nūn, with fatḥa"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "light nūn, sākin, moved with kasr in waṣl for the meeting of two sākins (footnote 3: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan 3:198:1 «لَٰكِنَّ»"
+  - "ruways 3:198:1 «لَٰكِنِ»"
+  - "ibn_wardan 39:20:1 «لَٰكِنَّ»"
+- page: 231
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "والأرحام"
+  places: ["4:1:23"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "naṣb of the mīm"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 1: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq «وَٱلۡأَرۡحَامَۚ»"
+  - "ruways the same"
+- page: 231
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فلأمه (twice), في أمها, في أم الكتاب, أمهاتكم (four places)"
+  places: ["4:11:41", "4:11:47", "28:59:9", "43:4:3", "16:78:5", "24:61:25", "39:6:18", "53:32:24"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "ḍamm of the hamzah in all, and fatḥ of the mīm of ummahātikum in its four places, like Ḥafṣ"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 2: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq 4:11 «فَلِأُمِّهِ فَلِأُمِّهِ»"
+  - "ishaq 43:4:3 «أُمِّ»"
+  - "ishaq 53:32:24 «أُمَّهَٰتِكُمۡۖ»"
+  - "ibn_wardan 16:78:5 «أُمَّهَٰتِكُمُۥ» (ṣilah of the mīm is uṣūl)"
+- page: 231
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فواحدة"
+  places: ["4:3:20"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "rafʿ of the tāʾ (fawāḥidatun)"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "naṣb, on the aṣl (footnote 3)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «فَوَٰحِدَةٌ»"
+  - "ruways «فَوَٰحِدَةً»"
+- page: 232
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "قياما"
+  places: ["4:5:9"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "with an alif after the yāʾ"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "the same (footnote 1: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «قِيَٰمٗا»"
+  - "ishaq «قِيَٰمٗا»"
+- page: 232
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وأحل لكم"
+  places: ["4:24:11"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "ḍamm of the hamzah, kasr of the ḥāʾ, passive"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same (footnote 2: من الوفاق)"
+    khulf: false
+  - ruwat: ["ruways", "rawh"]
+    reading: "aḥalla, active (footnote 2: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «وَأُحِلَّ»"
+  - "ishaq «وَأُحِلَّ»"
+  - "ruways «وَأَحَلَّ»"
+- page: 232
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "بما حفظ الله"
+  places: ["4:34:21"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "naṣb of the hāʾ of the Name (Allāha)"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "footnote 3 literally says \"the other two with naṣb on the aṣl\", while the same footnote calls the naṣb AJ's tafarrud"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «ٱللَّهَۚ»"
+  - "ruways «ٱللَّهُۚ»"
+- page: 232
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "كأن لم تكن"
+  places: ["4:73:9"]
+  readings:
+  - ruwat: ["ruways"]
+    reading: "tāʾ of the feminine"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "rawh", "ishaq", "idris"]
+    reading: "masculine (yāʾ) (footnote 4: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «تَكُنۢ»"
+  - "rawh «يَكُنۢ»"
+  - "ibn_wardan «يَكُنۢ»"
+- page: 232
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "باب أصدق: every ṣād sākinah followed by dāl (twelve places, listed on p233)"
+  places: ["4:87:14", "4:122:18", "6:46:23", "6:157:28", "6:157:35", "8:35:8", "10:37:11", "12:111:13", "15:94:1", "16:9:3", "28:23:23", "99:6:2"]
+  readings:
+  - ruwat: ["ruways"]
+    reading: "ishmām of the ṣād (with the sound of zāy)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same (footnote 5: من الوفاق)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "rawh"]
+    reading: "pure ṣād (footnote 5: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways 4:122:18 farsh_feature ishmam"
+  - "ruways 6:157:35 ishmam"
+  - "ruways 15:94:1 ishmam"
+  - "ruways 99:6:2 ishmam"
+  - "ishaq 8:35:8 ishmam"
+  - "ishaq 28:23:23 ishmam"
+  - "rawh 4:87:14 no ishmam record"
+- page: 233
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p232 n5"
+  ruling: "The list of the twelve places of the bāb aṣdaq ruling begun on p232."
+- page: 233
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "ولا تظلمون فتيلا (the second place)"
+  places: ["4:77:47"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "rawh"]
+    reading: "yāʾ of the absent (yuẓlamūna)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same (footnote 1: من الوفاق)"
+    khulf: false
+  - ruwat: ["ruways"]
+    reading: "tāʾ of address (footnote 1: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «يُظۡلَمُونَ»"
+  - "ishaq «يُظۡلَمُونَ»"
+  - "ruways «تُظۡلَمُونَ»"
+  - "4:49:13 «يُظۡلَمُونَ» all twenty"
+- page: 233
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "حصرت صدورهم"
+  places: ["4:90:11"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "naṣb of the tāʾ of the feminine, with tanwīn (ḥaṣiratan)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "sukūn of the tāʾ, the feminine verb (footnote 2)"
+    khulf: false
+  engine_checked:
+  - "ruways «حَصِرَتٗ» (U+0657 open tanwīn, as the corpus writes it)"
+  - "ibn_wardan «حَصِرَتۡ»"
+  - "ishaq «حَصِرَت» (no sukūn: idghām into the ṣād, uṣūl)"
+- page: 233
+  n: 4
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  sura: 4
+  word: "حصرت (stop)"
+  places: ["4:90:11"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "stops on it with hāʾ"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "stop with tāʾ, on the aṣl (footnote 2)"
+    khulf: false
+- page: 233
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "لست مؤمنا (the second)"
+  places: ["4:94:17"]
+  readings:
+  - ruwat: ["ibn_wardan"]
+    reading: "fatḥ of the second mīm (mūmanan, with his ibdāl of the hamzah: footnote 1, p234)"
+    khulf: false
+  - ruwat: ["ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]
+    reading: "kasr of the mīm, like the others (footnote 1, p234)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «مُومَنٗا»"
+  - "ibn_jammaz «مُومِنٗا»"
+  - "ruways «مُؤۡمِنٗا»"
+  - "4:93:3 «مُؤۡمِنٗا»/«مُومِنٗا» kasr for all"
+- page: 234
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p233 n5"
+  ruling: "End of the 4:94 ruling and its footnote 1 (Ibn Wardan alone; the rest kasr)."
+- page: 234
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "غير أولي الضرر"
+  places: ["4:95:6"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "naṣb of the rāʾ of ghayr"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "the same (footnote 2: من الموافقة)"
+    khulf: false
+  - ruwat: ["ruways", "rawh"]
+    reading: "rafʿ (footnote 2: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ishaq «غَيۡرَ»"
+  - "ibn_wardan «غَيۡرَ»"
+  - "ruways «غَيۡرُ»"
+- page: 234
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فسوف نؤتيه أجرا عظيما (the second, before ومن يشاقق الرسول)"
+  places: ["4:114:24"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "with nūn"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "the same (footnote 3: من الموافقة)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "with yāʾ (footnote 3: من الموافقة)"
+    khulf: false
+  engine_checked:
+  - "ruways «نُؤۡتِيهِ»"
+  - "ibn_wardan «نُوتِيهِ» (ibdāl uṣūl)"
+  - "ishaq «يُؤۡتِيهِ»"
+  - "4:74:19 nūn for all twenty"
+- page: 234
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فأولئك يدخلون الجنة (al-Nisa)"
+  places: ["4:124:12"]
+  readings:
+  - ruwat: ["ruways"]
+    reading: "fatḥ of the yāʾ, ḍamm of the khāʾ, active"
+    khulf: false
+  - ruwat: ["rawh"]
+    reading: "ḍamm of the yāʾ, fatḥ of the khāʾ, passive: from the poet's silence, following his aṣl (p235)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "like Ruways (footnote 1, p235)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "like Rawh here (footnote 1, p235)"
+    khulf: false
+  engine_checked:
+  - "ruways «يَدۡخُلُونَ»"
+  - "rawh «يُدۡخَلُونَ»"
+  - "ishaq «يَدۡخُلُونَ»"
+  - "ibn_wardan «يُدۡخَلُونَ»"
+- page: 235
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p234 n4"
+  ruling: "Rawh at 4:124 passive by silence; footnote 1 gives Khalaf and AJ."
+- page: 235
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 19
+  word: "يدخلون الجنة (Maryam) and the first of al-Tawl (Ghafir)"
+  places: ["19:60:8", "40:40:18"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "passive"
+    khulf: false
+  - ruwat: ["ruways", "rawh"]
+    reading: "passive, from the silence, following his aṣl (p235; summary p236)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "active (footnote 2, p236)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan 19:60:8 «يُدۡخَلُونَ»"
+  - "rawh 40:40:18 «يُدۡخَلُونَ»"
+  - "ishaq 40:40:18 «يَدۡخُلُونَ»"
+- page: 235
+  n: 3
+  state: "not_testable"
+  reason: "no engine reading was recorded"
+  data: "agrees"
+  engine: "agrees"
+  sura: 40
+  word: "سيدخلون جهنم داخرين (second of al-Tawl): deferred"
+  places: ["40:60:11"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "p235 says it will be stated in its sūrah (footnote 5 points to p351); the reading is summed up on p236 (next row)"
+    khulf: false
+- page: 236
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p234 n4; p235 n2"
+  ruling: "Summary: al-Nisa passive for AJ and Rawh, active for Ruways (fn1: Khalaf with Ruways); Maryam and first Ghafir passive for AJ and Yaqub (fn2: Khalaf active)."
+- page: 236
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 40
+  word: "سيدخلون جهنم"
+  places: ["40:60:11"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways"]
+    reading: "passive"
+    khulf: false
+  - ruwat: ["rawh"]
+    reading: "active"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same as Rawh (footnote 3)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «سَيُدۡخَلُونَ»"
+  - "ruways «سَيُدۡخَلُونَ»"
+  - "rawh «سَيَدۡخُلُونَ»"
+  - "ishaq «سَيَدۡخُلُونَ»"
+- page: 236
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 35
+  word: "يدخلونها (Fatir)"
+  places: ["35:33:3"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "fatḥ of the yāʾ, ḍamm of the khāʾ, active, against his aṣl"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "the same (footnote 4: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «يَدۡخُلُونَهَا»"
+  - "ibn_wardan «يَدۡخُلُونَهَا»"
+  - "ishaq «يَدۡخُلُونَهَا»"
+- page: 236
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "نزل على رسوله، أنزل من قبل (136); وقد نزل عليكم (140)"
+  places: ["4:136:9", "4:136:14", "4:140:2"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "active in all three: fatḥ of the nūn and zāy of nazzala (first and third), fatḥ of the hamzah and zāy of anzala"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "active in the first and second, passive in the third (footnote 5)"
+    khulf: false
+  engine_checked:
+  - "ruways 4:136:9 «نَزَّلَ»"
+  - "ruways 4:136:14 «أَنزَلَ»"
+  - "ruways 4:140:2 «نَزَّلَ»"
+  - "ibn_wardan 4:140:2 «نُزِّلَ»"
+  - "ishaq 4:136:14 «أَنزَلَ»"
+- page: 236
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وإن تلووا"
+  places: ["4:135:29"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "sukūn of the lām, then two wāws, the first with ḍamm, the second sākin"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 1, p237: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq «تَلۡوُۥٓاْ»"
+  - "ibn_wardan «تَلۡوُۥاْ»"
+- page: 237
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p236 n5"
+  ruling: "End of the talwū ruling (two wāws) and its footnote."
+- page: 237
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "لا تعدوا في السبت"
+  places: ["4:154:13"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "sukūn of the ʿayn with a heavy (shaddah) dāl"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "sukūn of the ʿayn, light dāl, on the aṣl (footnote 2)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «تَعۡدُّواْ»"
+  - "ruways «تَعۡدُواْ»"
+  - "ishaq «تَعۡدُواْ»"
+  - "7:163:9 «يَعۡدُونَ» all twenty"
+- page: 238
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the page is blank in the print."
+- page: 239
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "شنآن (both)"
+  places: ["5:2:29", "5:8:11"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "sukūn of the nūn, in both places"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "fatḥ of the nūn in both (footnote 1)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan 5:2:29 «شَنۡـَٔانُ»"
+  - "ruways 5:8:11 «شَنَـَٔانُ»"
+- page: 239
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "أن صدوكم"
+  places: ["5:2:31"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "fatḥ of the hamzah"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ishaq", "idris"]
+    reading: "the same (footnote 2: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «أَن»"
+  - "ishaq «أَن»"
+- page: 239
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "وأرجلكم"
+  places: ["5:6:15"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "naṣb of the lām"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "khafḍ of the lām"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "khafḍ, the same as AJ (من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «وَأَرۡجُلَكُمۡ»"
+  - "ibn_wardan «وَأَرۡجُلِكُمُۥ» (ṣilah uṣūl)"
+  - "ishaq «وَأَرۡجُلِكُمۡ»"
+- page: 239
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "من أجل ذلك"
+  places: ["5:32:1", "5:32:2"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "kasr of the hamzah, its vowel moved to the nūn before it and the hamzah dropped: a nūn with kasr, then a sākin jīm"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "the hamzah kept, with fatḥ (footnote 4)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan 5:32:1 «مِنِ» [iltiqa_sakinayn_kasr kasr] + 5:32:2 «ٱجۡلِ»"
+  - "ruways «مِنۡ أَجۡلِ»"
+- page: 240
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "قاسية"
+  places: ["5:13:7"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "alif after the qāf, light yāʾ"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 1: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq «قَٰسِيَةٗۖ»"
+  - "ruways «قَٰسِيَةٗۖ»"
+- page: 240
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "وعبد الطاغوت"
+  places: ["5:60:19", "5:60:20"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "fatḥ of the bāʾ, naṣb of the tāʾ"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 2: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq «وَعَبَدَ» «ٱلطَّٰغُوتَۚ»"
+  - "ruways the same"
+- page: 240
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "وليحكم"
+  places: ["5:47:1"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "sukūn of the lām, jazm of the mīm (like Shuʿbah)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 3: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ishaq «وَلۡيَحۡكُمۡ»"
+  - "ruways «وَلۡيَحۡكُمۡ»"
+- page: 240
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "والجروح قصاص"
+  places: ["5:45:15"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "rafʿ of the ḥāʾ"
+    khulf: false
+  - ruwat: ["ruways", "rawh"]
+    reading: "naṣb"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "naṣb (footnote 4: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «وَٱلۡجُرُوحُ»"
+  - "ruways «وَٱلۡجُرُوحَ»"
+  - "ishaq «وَٱلۡجُرُوحَ»"
+- page: 241
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "فجزاء مثل"
+  places: ["5:95:13", "5:95:14"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "tanwīn on the hamzah, rafʿ of the lām (fa-jazāʾun mithlu)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same (footnote 1: من الوفاق)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "jazāʾu in iḍāfah to mithli (footnote 1: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «فَجَزَآءٞ مِّثۡلُ»"
+  - "ishaq the same"
+  - "ibn_wardan «فَجَزَآءُ مِثۡلِ»"
+- page: 241
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "رسالته"
+  places: ["5:67:14"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "alif after the lām, kasr of the tāʾ, plural (risālātihi)"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "the same (footnote 2: من الوفاق)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "singular (footnote 2: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «رِسَالَٰتِهِۦۚ»"
+  - "ibn_wardan «رِسَالَٰتِهِۦۚ»"
+  - "ishaq «رِسَالَتَهُۥۚ»"
+- page: 241
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "الأوليان"
+  places: ["5:107:14"]
+  readings:
+  - ruwat: ["ruways", "rawh"]
+    reading: "shaddah on the wāw, kasr of the lām, fatḥ of the nūn (al-awwalīna)"
+    khulf: false
+  - ruwat: ["ishaq", "idris"]
+    reading: "the same, following his aṣl"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "al-awlayāni as Ḥafṣ writes it (footnote 3: من الوفاق)"
+    khulf: false
+  engine_checked:
+  - "ruways «ٱلۡأَوَّلِينَ»"
+  - "ishaq «ٱلۡأَوَّلِينَ»"
+  - "ibn_wardan «ٱلۡأَوۡلَيَٰنِ»"
+- page: 241
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "الغيوب، عيون، العيون (wherever), جيوبهن (al-Nur), شيوخا (Ghafir)"
+  places: ["5:109:15", "5:116:44", "9:78:11", "34:48:7", "15:45:5", "26:57:4", "26:134:2", "26:147:3", "36:34:10", "44:25:5", "44:52:3", "51:15:5", "54:12:3", "77:41:5", "24:31:18", "40:67:20"]
+  readings:
+  - ruwat: ["ishaq", "idris"]
+    reading: "ḍamm of the first letter of these words, against his aṣl"
+    khulf: false
+  - ruwat: ["ibn_wardan", "ibn_jammaz", "ruways", "rawh"]
+    reading: "the same (footnote 4)"
+    khulf: false
+  engine_checked:
+  - "ishaq 5:116:44 «ٱلۡغُيُوبِ»"
+  - "ishaq 34:48:7 «ٱلۡغُيُوبِ»"
+  - "ishaq 54:12:3 «عُيُونٗا»"
+  - "ishaq 77:41:5 «وَعُيُونٖ»"
+  - "ishaq 24:31:18 «جُيُوبِهِنَّۖ»"
+  - "ishaq 40:67:20 «شُيُوخٗاۚ»"
+  - "ruways 36:34:10 «ٱلۡعُيُونِ»"
+- page: 241
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "هذا يوم ينفع"
+  places: ["5:119:4"]
+  readings:
+  - ruwat: ["ibn_wardan", "ibn_jammaz"]
+    reading: "rafʿ of the mīm"
+    khulf: false
+  - ruwat: ["ruways", "rawh", "ishaq", "idris"]
+    reading: "the same (footnote 5: فاتفقوا)"
+    khulf: false
+  engine_checked:
+  - "ibn_wardan «يَوۡمُ»"
+  - "ruways «يَوۡمُ»"
+- page: 242
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the page is blank in the print."

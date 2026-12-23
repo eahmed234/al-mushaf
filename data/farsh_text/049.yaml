@@ -1,0 +1,171 @@
+# Sūrah 49: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'49:1:5':
+  hafs: تُقَدِّمُواْ
+  groups:
+  - text: تَقَدَّمُواْ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 365: بفتح التاء والدال'
+  - text: تُقَدِّمُواْ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 365: بضم التاء وكسر الدال من الوفاق'
+    - 'idah 365: كحفص (غير مذكورين)'
+'49:2:9':
+  hafs: ٱلنَّبِيِّ
+  groups:
+  - text: ٱلنَّبِيِّ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 204: بإبدال الهمزة ياء مع الإدغام'
+  - text: ٱلنَّبِيٓءِ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 204: بالهمز'
+'49:4:6':
+  hafs: ٱلۡحُجُرَٰتِ
+  groups:
+  - text: ٱلۡحُجَرَٰتِ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 365: بفتح الجيم'
+  - text: ٱلۡحُجُرَٰتِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 365: بالضم'
+    - 'idah 365: كحفص (غير مذكورين)'
+'49:6:8':
+  hafs: فَتَبَيَّنُوٓاْ
+  groups:
+  - text: فَتَثَبَّتُوٓاْ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 247: بالثاء المثلثة والباء الموحدة مشددة'
+  - text: فَتَبَيَّنُوٓاْ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 248: فتبينوا بالباء والياء والنون'
+'49:10:6':
+  hafs: أَخَوَيۡكُمۡۚ
+  groups:
+  - text: إِخۡوَتِكُمۡۚ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 365: بكسر الهمزة وسكون الخاء وبعد الواو تاء مثناة مكسورة'
+  - text: أَخَوَيۡكُمۡۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 365: كحفص (غير مذكورين)'
+'49:11:24':
+  hafs: تَلۡمِزُوٓاْ
+  groups:
+  - text: تَلۡمُزُواْ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 271: بضم الميم في الكل'
+  - text: تَلۡمِزُوٓاْ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 271: بكسر الميم'
+    - 'idah 271: كحفص (غير مذكورين)'
+'49:11:27':
+  hafs: تَنَابَزُواْ
+  groups:
+  - text: تَّنَابَزُواْ
+    readers: [bazzi]
+    from:
+    - 'wafi 225: بتشديد التاء وصلا'
+  - text: تَنَابَزُواْ
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 225: بتخفيف التاء'
+'49:12:13':
+  hafs: تَجَسَّسُواْ
+  groups:
+  - text: تَّجَسَّسُواْ
+    readers: [bazzi]
+    from:
+    - 'wafi 225: بتشديد التاء وصلا'
+  - text: تَجَسَّسُواْ
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 225: بتخفيف التاء'
+'49:12:24':
+  hafs: مَيۡتٗا
+  note: >-
+    idah 204: Yaʿqūb has the tashdīd in al-Anʿām, and of the two Ruways alone has it here.
+  groups:
+  - text: مَيِّتٗا
+    readers: [qalun, warsh, ibn_wardan, ibn_jammaz, ruways]
+    from:
+    - 'wafi 232: بالتشديد'
+    - 'idah 203: بتشديد الياء'
+    - 'idah 204: بتشديد الياء'
+    - 'idah 205: بتشديد الياء'
+    - 'idah 205: بالتشديد'
+  - text: مَيۡتٗا
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 232: بتخفيف الياء'
+'49:13:11':
+  hafs: لِتَعَارَفُوٓاْۚ
+  groups:
+  - text: لِتَّعَارَفُوٓاْۚ
+    readers: [bazzi]
+    from:
+    - 'wafi 225: بتشديد التاء وصلا'
+  - text: لِتَعَارَفُوٓاْۚ
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 225: بتخفيف التاء'
+'49:14:20':
+  hafs: يَلِتۡكُم
+  note: >-
+    The added sākin hamzah, on a tatweel as KFGQPC's al-Dūrī writes it (wafi 102; budur 302 for Yaʿqūb). wafi 102 is
+    an uṣūl page: Abū ʿAmr reads a sākin hamzah after the yāʾ, al-Dūrī with taḥqīq and al-Sūsī with his ibdāl;
+    al-Budūr gives it to both Baṣrans, Yaʿqūb too. Ḥafṣ's word has no hamzah for the uṣūl to act on, so it is written
+    here.
+  groups:
+  - text: يَـٔۡلِتۡكُم
+    readers: [duri_abuamr, susi, ruways, rawh]
+    from:
+    - 'wafi 102: بزيادة همزة ساكنة بعد الياء'
+  - text: يَلِتۡكُم
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 102: بغير همز'
+'49:18:10':
+  hafs: تَعۡمَلُونَ
+  groups:
+  - text: يَعۡمَلُونَ
+    readers: [bazzi, qunbul]
+    from:
+    - 'wafi 363: بياء الغيب'
+  - text: تَعۡمَلُونَ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 363: بتاء الخطاب'

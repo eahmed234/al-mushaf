@@ -1,0 +1,283 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 137
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf (both rāwīs) merges the nūn sākinah and tanwīn into wāw and yāʾ with ghunnah, against his riwāyah from Ḥamzah (which has no ghunnah there)."
+  places: ["21:29:1", "13:11:34", "30:43:15", "69:16:4"]
+  engine_checked:
+  - "ishaq 21:29:1 → وَمَن + يَقُلۡ (idgham_ghunna, ghunna); khalaf_an_hamzah same slot → يَّقُلۡ (bila_ghunna)"
+  - "ishaq 13:11:34 → مِن + وَالٍ (idgham_ghunna, ghunna)"
+  - "ishaq 30:43:15 → يَوۡمَئِذٖ + يَصَّدَّعُونَ (idgham_ghunna, ghunna)"
+  - "ishaq 69:16:4 → يَوۡمَئِذٖ + وَاهِيَةٞ (idgham_ghunna, ghunna)"
+- page: 137
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb stay on their aṣl in the nūn and tanwīn: the editor's note says that aṣl is idghām with ghunnah into wāw and yāʾ, so all three imams agree here."
+  engine_checked:
+  - "ibn_wardan 13:11:34 → مِن + وَالٍ (idgham_ghunna, ghunna)"
+  - "ibn_wardan 69:16:4 → يَوۡمَئِذٖ + وَاهِيَةٞ (idgham_ghunna, ghunna)"
+  - "ruways 21:29:1 → وَمَن + يَقُلۡ (idgham_ghunna, ghunna)"
+  - "ruways 2:8:3 → مَن + يَقُولُ (idgham_ghunna, ghunna)"
+- page: 137
+  n: 3
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Footnote quotes al-Shāṭibiyyah (verses 286-288) for the aṣl: every reader merges into lām and rāʾ without ghunnah, into the letters of ينمو with ghunnah (Khalaf from Ḥamzah none in wāw and yāʾ), and shows the nūn before wāw and yāʾ inside one word."
+- page: 138
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar, against his aṣl, hides (ikhfāʾ, with ghunnah) the nūn sākinah and tanwīn before ghayn and khāʾ, throughout the Qurʾān."
+  places: ["2:105:13", "35:3:8", "5:106:18", "88:2:2", "41:32:2"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 2:105:13 → مِن"
+  - "ibn_wardan, ibn_jammaz 35:3:8 → مِن"
+  - "ibn_wardan, ibn_jammaz 5:106:18 → مِن"
+  - "ibn_wardan, ibn_jammaz 88:2:2 → يَوۡمَئِذٖ"
+  - "ibn_wardan, ibn_jammaz 41:32:2 → مِّن"
+- page: 138
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excepted for Abū Jaʿfar: three words keep iẓhār of the nūn: fa-sa-yunghiḍūna (al-Isrāʾ 51), in yakun ghaniyyan (al-Nisāʾ 135), al-munkhaniqatu (al-Māʾidah 3)."
+  places: ["17:51:15", "4:135:16", "5:3:12"]
+  engine_checked:
+  - "ibn_wardan 17:51:15 → فَسَيُنۡغِضُونَ (no record; sukūn on the nūn)"
+  - "ibn_wardan 4:135:16 → يَكُنۡ + غَنِيًّا (no record; sukūn)"
+  - "ibn_jammaz 5:3:12 → وَٱلۡمُنۡخَنِقَةُ (no record; sukūn)"
+- page: 138
+  n: 3
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Abū Jaʿfar keeps his aṣl (iẓhār of nūn sākinah and tanwīn) before the other throat letters."
+- page: 138
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read iẓhār before all the throat letters, ghayn and khāʾ included (their aṣl; footnote 2 quotes al-Shāṭibiyyah 289-290 for that aṣl: iẓhār at the throat letters, iqlāb before bāʾ, ikhfāʾ with ghunnah at the rest)."
+  engine_checked:
+  - "ruways 2:105:13 → مِّنۡ + خَيۡرٖ (sukūn: iẓhār)"
+  - "ishaq 2:105:13 → مِّنۡ + خَيۡرٖ (sukūn: iẓhār)"
+- page: 139
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Chapter of fatḥ and imālah (verses 43-45 and definitions). Footnote 1: none of the three imams has taqlīl (bayna al-lafẓayn); their imālah is only the full one."
+  engine_checked:
+  - "ibn_wardan 2:39:7 → ٱلنَّارِ (imala_ra, fath); 2:51:3 مُوسَىٰ (imala_alif_tanith, fath)"
+  - "ruways 2:51:3 → مُوسَىٰ (imala_alif_tanith, fath)"
+  - "ishaq 14:48:10 → ٱلۡقَهَّارِ (imala_ra, fath), where Ḥamzah has taqlīl"
+- page: 140
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with fatḥ the alif of al-qahhār in the genitive: Ibrāhīm 48 and Ghāfir 16."
+  places: ["14:48:10", "40:16:15"]
+  engine_checked:
+  - "ishaq 14:48:10 → ٱلۡقَهَّارِ (imala_ra, fath)"
+  - "ishaq 40:16:15 → ٱلۡقَهَّارِ (imala_ra, fath)"
+  - "idris 14:48:10 → ٱلۡقَهَّارِ (imala_ra, fath)"
+- page: 140
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with fatḥ the alif of al-bawār (Ibrāhīm 28), its only place."
+  places: ["14:28:12"]
+  engine_checked:
+  - "ishaq 14:28:12 → ٱلۡبَوَارِ (imala_ra, fath)"
+- page: 140
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with fatḥ the alif after the ʿayn of ḍiʿāfan (al-Nisāʾ 9)."
+  places: ["4:9:8"]
+  engine_checked:
+  - "ishaq 4:9:8 → ضِعَٰفًا (imala_listed, fath)"
+  - "idris 4:9:8 → ضِعَٰفًا (imala_listed, fath)"
+- page: 140
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with fatḥ the alif that is the ʿayn of the three-letter past verbs khāba, khāfa, ṭāba, ḍāqat, ḥāqa, zāgha, zāda (list runs on to p141), against his riwāyah from Ḥamzah."
+  places: ["20:61:13", "4:3:9", "9:118:7", "53:17:2", "2:10:4"]
+  engine_checked:
+  - "ishaq 20:61:13 → خَابَ (imala_fiil, fath); 4:128:3 خَافَتۡ (imala_fiil, fath); 4:9:9 خَافُواْ (imala_fiil, fath)"
+  - "ishaq 4:3:9 → طَابَ; 9:118:7 ضَاقَتۡ; 21:41:6 فَحَاقَ; 53:17:2 زَاغَ; 61:5:15 زَاغُوٓاْ; 33:10:9 زَاغَتِ (all imala_fiil, fath)"
+  - "ishaq 2:10:4 → فَزَادَهُمُ (imala_zad, fath); 9:124:9 زَادَتۡهُ (imala_zad, fath)"
+  - "idris 53:17:2 → زَاغَ (imala_fiil, fath)"
+- page: 141
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with imālah the alif of rāna (al-Muṭaffifīn 14), and of shāʾa and jāʾa wherever and however they come, on his aṣl; they are named only to take them out of the fatḥ of the three-letter verbs."
+  places: ["83:14:3"]
+  engine_checked:
+  - "ishaq 83:14:3 → رّٜانَ (imala_listed, imala)"
+  - "ishaq 2:20:15 → شٜآءَ; 2:213:29 جٜآءَتۡهُمُ; 28:25:1 فَجٜآءَتۡهُ; 39:71:9 جٜآءُوهَا; 29:53:6 لَّجٜآءَهُمُ; 7:126:10 جٜآءَتۡنَا (all imala_jaa_shaa, imala)"
+  - "idris 2:20:15 → شٜآءَ (imala_jaa_shaa, imala)"
+  - "ishaq 19:23:1 → فَأَجَآءَهَا (no imālah record)"
+- page: 141
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with imālah every alif between two rāʾs of which the second is in the genitive, defined (al-abrār, al-ashrār) or not (qarār, p142), against his riwāyah from Ḥamzah."
+  places: ["3:193:20", "3:198:21", "14:26:13", "23:13:5", "23:50:10", "38:62:10", "40:39:11", "77:21:3", "83:18:4"]
+  engine_checked:
+  - "ishaq 3:198:21 → لِّلۡأَبۡرٜارِ (imala_ra, imala); 38:62:10 ٱلۡأَشۡرٜارِ (imala); 77:21:3 قَرٜارٖ (imala); 83:18:4 ٱلۡأَبۡرٜارِ (imala)"
+  - "idris 3:193:20 → ٱلۡأَبۡرٜارِ (imala_ra, imala)"
+  - "ishaq 76:5:2 → ٱلۡأَبۡرَارَ (accusative: no imālah record); 14:29:4 ٱلۡقَرَارُ (nominative: none)"
+- page: 142
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with imālah the alif of al-ruʾyā with the article, wherever it comes, against his aṣl."
+  places: ["12:43:23", "17:60:10", "37:105:3", "48:27:5"]
+  engine_checked:
+  - "ishaq 12:43:23 → لِلرُّءۡيٜا (imala_alif_tanith, imala)"
+  - "ishaq 37:105:3 → ٱلرُّءۡيٜآ (imala_alif_tanith, imala)"
+  - "ishaq 17:60:10 → ٱلرُّءۡيَا (imala_wasl_sakin, fath: the alif falls before the sākin in waṣl)"
+- page: 142
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with fatḥ al-ruʾyā without the article (ruʾyāya, ruʾyāka), agreeing with his aṣl."
+  places: ["12:5:5", "12:43:20", "12:100:12"]
+  engine_checked:
+  - "ishaq 12:5:5 → رُءۡيَاكَ (imala_listed, fath)"
+  - "ishaq 12:43:20 → رُءۡيَٰيَ (imala_listed, fath)"
+  - "ishaq 12:100:12 → رُءۡيَٰيَ (imala_listed, fath)"
+- page: 142
+  n: 3
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Khalaf reads with imālah the alif of al-tawrāh wherever it comes, against his aṣl."
+  places: ["3:3:10", "3:48:4", "3:50:6", "3:65:9", "3:93:17", "3:93:20", "5:43:4", "5:44:3", "5:46:12", "5:46:23", "5:66:4", "5:68:9", "5:110:25", "7:157:11", "9:111:21", "48:29:28", "61:6:17", "62:5:4"]
+  engine_checked:
+  - "ishaq 3:93:20 → بِٱلتَّوۡرٜىٰةِ (imala_tawrah, imala)"
+  - "ishaq 5:110:25 → وَٱلتَّوۡرٜىٰةَ (imala_tawrah, imala)"
+  - "ishaq 62:5:4 → ٱلتَّوۡرٜىٰةَ (imala_tawrah, imala)"
+- page: 142
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
+  data: "differs"
+  engine: "agrees"
+  same_as: "p140 n1-n4, p141 n1-n2, p142 n1-n3"
+  ruling: "Summary: Khalaf differs from his aṣl in al-qahhār, al-bawār, ḍiʿāfan, the three-letter past verbs (imālah kept only in rāna, shāʾa, jāʾa; fatḥ in the other seven), al-tawrāh, al-ruʾyā with the article, and the two-rāʾ words."
+- page: 143
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf follows his aṣl in the imālah of every other alif turned from yāʾ or written with yāʾ."
+  engine_checked:
+  - "ishaq 2:51:3 → مُوسٜىٰٓ (imala_alif_tanith, imala)"
+  - "ishaq 28:25:2 → إِحۡدٜىٰهُمَا (imala_alif_tanith, imala)"
+- page: 143
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads with imālah none of the alifs Abū ʿAmr reads with full or lesser imālah, except as excepted below (p143 n3, n4; p144 n1)."
+  engine_checked:
+  - "ruways 3:193:20 → ٱلۡأَبۡرَارِ (imala_ra, fath); 2:39:7 ٱلنَّارِ (imala_ra, fath); 9:109:17 هَارٖ (imala_ra, fath)"
+  - "ruways 2:8:2 → ٱلنَّاسِ (imala_nas, fath); 2:51:3 مُوسَىٰ (imala_alif_tanith, fath); 3:3:10 ٱلتَّوۡرَىٰةَ (imala_tawrah, fath)"
+  - "rawh 10:1:1 → الٓرۚ (imala_fawatih_ra, fath); 20:1:1 طه (fath, fath); 19:1:1 كٓهيعٓصٓ (fath, fath)"
+  - "rawh 20:124:12 → أَعۡمَىٰ (imala_ras_ay, fath); 12:5:5 رُءۡيَاكَ (imala_listed, fath)"
+- page: 143
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads with full imālah aʿmā at its first place in al-Isrāʾ (72), not the second."
+  places: ["17:72:5"]
+  engine_checked:
+  - "ruways 17:72:5 → أَعۡمٜىٰ (imala_ya, imala); 17:72:9 أَعۡمَىٰ (imala_ya, fath)"
+  - "rawh 17:72:5 → أَعۡمٜىٰ (imala_ya, imala); 17:72:9 أَعۡمَىٰ (imala_ya, fath)"
+- page: 143
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads with imālah the alif of kāfirīn wherever it comes written with yāʾ, accusative or genitive, with or without the article (\"al-kull\")."
+  engine_checked:
+  - "ruways 2:19:19 → بِٱلۡكٰٜفِرِينَ; 2:90:25 وَلِلۡكٰٜفِرِينَ; 3:100:14 كٰٜفِرِينَ; 6:89:17 بِكٰٜفِرِينَ; 3:28:4 ٱلۡكٰٜفِرِينَ (all imala_kafirin, imala)"
+  - "ruways 109:1:3 → ٱلۡكَٰفِرُونَ (with wāw: no record)"
+  - "rawh 2:19:19 → بِٱلۡكَٰفِرِينَ (imala_kafirin, fath)"
+- page: 143
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads with imālah kāfirīn in al-Naml (43) (statement starts p143, place on p144)."
+  places: ["27:43:12"]
+  engine_checked:
+  - "rawh 27:43:12 → كٰٜفِرِينَ (imala_kafirin, imala)"
+  - "ruways 27:43:12 → كٰٜفِرِينَ (imala_kafirin, imala)"
+- page: 143
+  n: 6
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Footnotes quote al-Shāṭibiyyah for the aṣl: Ḥamzah and al-Kisāʾī's imālah of dhawāt al-yāʾ; aʿmā in al-Isrāʾ; kāfirīn among the alifs before a final rāʾ."
+- page: 144
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rawḥ reads with imālah the alif of Yā-Sīn (and so the fatḥah of the yāʾ before it), against his aṣl."
+  places: ["36:1:1"]
+  engine_checked:
+  - "rawh 36:1:1 → يٜسٓ (imala_fawatih_ya_yasin, imala)"
+  - "ruways 36:1:1 → يسٓ (imala_fawatih_ya_yasin, fath)"
+- page: 144
+  n: 2
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p143 n2-n5, p144 n1"
+  ruling: "Summary of Yaʿqūb: no imālah save aʿmā (first of al-Isrāʾ), kāfirīn in al-Naml, kāfirīn everywhere for Ruways, Yā-Sīn for Rawḥ."
+- page: 144
+  n: 3
+  state: "differs"
+  reason: "the engine's text moved at 3 of 13 places since the row agreed with the page, first ibn_wardan 20:1:1"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads with fatḥ the whole chapter of imālah: every alif Nāfiʿ (both rāwīs or one) reads with full or lesser imālah; he has no imālah at all. Footnote: such as Warsh's taqlīl of the rāʾ words, the two-rāʾ words, the verse-ends, al-tawrāh and his khulf in dhawāt al-yāʾ; Qālūn's imālah of hār and his khulf in al-tawrāh; and Nāfiʿ's in some opening letters."
+  engine_checked:
+  - "ibn_wardan 9:109:17 → هَارٖ (imala_ra, fath); 3:3:10 ٱلتَّوۡرَىٰةَ (imala_tawrah, fath); 3:193:20 ٱلۡأَبۡرَارِ (imala_ra, fath)"
+  - "ibn_wardan 20:1:1 → طه (imala_fawatih_ta, imala_fawatih_ha_taha: fath); 10:1:1 الر (fath); 19:1:1 (fath, fath); 36:1:1 (fath); 40:1:1 (fath)"
+  - "ibn_jammaz 2:51:3 → مُوسَىٰ (imala_alif_tanith, fath); 2:39:7 ٱلنَّارِ (imala_ra, fath); 2:20:15 شَآءَ (imala_jaa_shaa, fath)"
+  - "ibn_jammaz 17:72:5 أَعۡمَىٰ; 2:19:19 بِٱلۡكَٰفِرِينَ; 14:48:10 ٱلۡقَهَّارِ; 83:14:3 رَانَ; 12:43:23 لِلرُّيَّا (all fath)"
+- page: 144
+  n: 4
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Footnotes on pages 140-142 quote al-Shāṭibiyyah for the aṣl: Ḥamzah's taqlīl in al-bawār and al-qahhār, Warsh's taqlīl; Ḥamzah's imālah of the ten past verbs (not zāghat), Ibn Dhakwān's in jāʾa, shāʾa, zāda; the two-rāʾ words; al-Kisāʾī's ruʾyā; al-tawrāh; ḍiʿāfan and ātīka with Khallād's khulf."

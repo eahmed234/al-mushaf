@@ -1,0 +1,120 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: ya_zaida_listed
+  rule: ya_zaida_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [dropped]
+  cite: []
+- id: imala_listed
+  rule: imala_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [fath]
+  cite: []
+- id: imala_listed_stop
+  rule: imala_listed_stop
+  kind: fixed
+  where: {}
+  values:
+    default: [fath]
+  cite: []
+- id: naql_listed
+  rule: naql_listed
+  kind: fixed
+  where: {}
+  values:
+    default: [none]
+  cite: []
+- id: dabt
+  rule: dabt
+  kind: fixed
+  where: {}
+  values:
+    ibn_wardan: [ikhfa_ghayn_kha]
+    ibn_jammaz: [ikhfa_ghayn_kha]
+    default: [hafs]
+  cite: [idah 138]
+- id: '{key}@{place}'
+  rule: dabt
+  kind: listed
+  where:
+    place: ['4:135:16', '5:3:12', '17:51:15']
+  values:
+    ibn_wardan: [hafs]
+    ibn_jammaz: [hafs]
+  cite: [idah 138]
+- id: waqf_hamz
+  rule: waqf_hamz
+  kind: fixed
+  where: {}
+  values:
+    hisham: [final]
+    khalaf_an_hamzah: [all]
+    khallad: [all]
+    default: [none]
+  cite: [wafi 116-117, muradi 72]
+- id: waqf_ha_tanith
+  rule: waqf_ha_tanith
+  kind: fixed
+  where: {}
+  values:
+    abul_harith: [imala]
+    duri_kisai: [imala]
+    default: [none]
+  cite: [wafi 157-158, budur 25]
+- id: waqf_zaid_order
+  rule: waqf_zaid_order
+  kind: fixed
+  where: {}
+  values:
+    khalaf_an_hamzah: [tahqiq_first]
+    default: [takhfif_first]
+  cite: [Hamzah print p. 615 (decisions.md 2026-12-16)]
+- id: count
+  rule: count
+  kind: fixed
+  where: {}
+  values:
+    duri_abuamr: [basri, madani1]
+    susi: [basri, madani1]
+    warsh: [madani2, madani1]
+    default: [kufi]
+  cite: []
+- id: hamz_waqf_final
+  rule: hamz_waqf_final
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamz_waqf_mid
+  rule: hamz_waqf_mid
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamz_waqf_zaid
+  rule: hamz_waqf_zaid
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []
+- id: hamzatayn_waqf
+  rule: hamzatayn_waqf
+  kind: fixed
+  where: {}
+  values:
+    hisham: [tahqiq]
+    khalaf_an_hamzah: [tahqiq]
+    khallad: [tahqiq]
+  cite: []

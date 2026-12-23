@@ -1,0 +1,75 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: '{key}@{place}'
+  rule: idgham_kabir
+  kind: place
+  where:
+    place: ['2:20:17']
+  values:
+    ruways: [idgham, izhar]
+  cite: [idah 63-64, budur 26]
+- id: '{key}'
+  rule: idgham_kabir
+  kind: elsewhere
+  where: {}
+  values:
+    ruways: [izhar]
+  cite: [idah 62-64]
+- id: '{key}@{place}'
+  rule: imala_zad
+  kind: place
+  where:
+    place: ['2:10:4']
+  values:
+    ibn_dhakwan: [imala]
+  cite: [wafi 151]
+- id: '{key}'
+  rule: imala_zad
+  kind: elsewhere
+  where: {}
+  values:
+    ibn_dhakwan: [fath, imala]
+  cite: [wafi 151]
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['2:31:12']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ya]
+  cite: [wafi 93-94, budur 28]
+  own_key: true
+- id: '{key}'
+  rule: hamzatayn_kal_kasr
+  kind: elsewhere
+  where: {}
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya]
+  cite: [wafi 93-94]
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['24:33:32']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya, ibdal_thaniya_ya]
+  cite: [wafi 93-94, budur 223]
+  own_key: true
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['33:32:6']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+    qunbul: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+  cite: [wafi 93-94, budur 256]
+  own_key: true
+- id: '{key}@{place}'
+  rule: hamzatayn_kal_kasr
+  kind: place
+  where:
+    place: ['33:50:33']
+  values:
+    warsh: [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]
+  cite: [wafi 93, budur 256-257]
+  own_key: true

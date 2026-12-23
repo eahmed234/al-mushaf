@@ -1,0 +1,68 @@
+/** The text the page draws for rules: the published catalogue's labels, never a key or wajh id (layer 4, item 1).
+ *  The per-view check (test/view_checks.ts `checkLabels`) runs over the corpus in test/corpus.ts, unit `labels`. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { layoutPage, sliceGeometry, type PageView } from "../src/layout.ts";
+import { catalogueLabeller, missingFeatureLabels } from "../src/labels.ts";
+import type { SlimCatalogue } from "../src/publish.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { loadShaper, publishedCatalogue, publishedIndex, REPO } from "../scripts/node.ts";
+import { noFailures, total, usable } from "./corpus.ts";
+import { viewsDir } from "./corpus_units.ts";
+
+const published = publishedIndex();
+const shaper = await loadShaper();
+const geom = sliceGeometry(0.05, shaper.upem);
+const cats = new Map<string, SlimCatalogue>();
+const catOf = (rawi: string) => {
+  if (!cats.has(rawi)) cats.set(rawi, publishedCatalogue(rawi)!);
+  return cats.get(rawi)!;
+};
+
+test("bar and legend text is the catalogue's labels; no id is drawn", { skip: !published && "no published packs (npm run assets)" }, async (t) => {
+  const r = await usable("views");
+  noFailures(r, "labels");
+  const withLabels = Object.entries(r.contrib).filter(([, c]) => c.labels);
+  const unlabelled = new Map<string, number>();
+  for (const [, c] of withLabels) for (const [k, n] of c.labels.unlabelled as [string, number][]) unlabelled.set(k, (unlabelled.get(k) ?? 0) + n);
+  t.diagnostic(`${withLabels.length} views, ${total(r, (c) => c.labels?.bars ?? 0)} rule bars, ${total(r, (c) => c.labels?.labelled ?? 0)} labelled; unlabelled ${JSON.stringify([...unlabelled])}`);
+  assert.equal(unlabelled.size, 0);
+  // no text is painted under a word (with or without a labeller): the bar carries its name only for a tooltip
+  const id = withLabels.find(([, c]) => c.labels.hasBars)![0];
+  const v: PageView = JSON.parse(readFileSync(join(viewsDir(), `${id}.json`), "utf8"));
+  for (const lab of [undefined, catalogueLabeller(catOf(v.rawi))]) {
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, label: lab });
+    assert.equal(dl.decorations.filter((d) => d.kind === "label" && d.role !== "line" && d.role !== "legend").length, 0);
+  }
+});
+
+test("the labeller: a place key before its category, the wajh label cut at its first gloss, null where none", () => {
+  const cat = {
+    keys: [
+      { key: "badal", label: "madd al-badal", labels: { tawassut: { en: "tawassuṭ, 2 alifs (4 ḥarakāt)", ar: "التوسط" } } },
+      { key: "badal@2:1:1", label: "madd al-badal", labels: { qasr: { ar: "القصر" } } },
+      { key: "farsh_feature" },
+    ],
+  } as unknown as SlimCatalogue;
+  const l = catalogueLabeller(cat);
+  assert.deepEqual(l({ cat: "badal", wajh: "tawassut", slot: "2:3:1" }), { bar: "tawassuṭ", legend: "madd al-badal · tawassuṭ" });
+  assert.deepEqual(l({ cat: "badal", wajh: "qasr", slot: "2:1:1" }), { bar: "القصر", legend: "madd al-badal · القصر" });
+  assert.equal(l({ cat: "badal", wajh: "qasr", slot: "2:3:1" }), null);
+  // a farsh feature is no catalogue key: labels.ts's own name for it; an unknown name gets none
+  assert.deepEqual(l({ cat: "farsh_feature", wajh: "ishmam", slot: "2:11:3" }), { bar: "ishmām", legend: "farsh · ishmām" });
+  assert.equal(l({ cat: "farsh_feature", wajh: "rawm", slot: "2:11:3" }), null);
+});
+
+test("every farsh feature of the engine's closed set has a label", () => {
+  // mushaf_core/farsh_features.py: FARSH_FEATURES = {"name": (...), ...}
+  const py = readFileSync(join(REPO, "mushaf_core/farsh_features.py"), "utf8");
+  const block = /^FARSH_FEATURES = \{([\s\S]*?)^\}/m.exec(py);
+  assert.ok(block, "FARSH_FEATURES not found in mushaf_core/farsh_features.py");
+  const names = [...block[1].matchAll(/^\s*"([a-z_]+)":/gm)].map((m) => m[1]);
+  assert.ok(names.includes("ishmam") && names.includes("ikhtilas"), `parsed ${names}`);
+  assert.deepEqual(missingFeatureLabels(names), []);
+  // broken input: a feature name the engine adds and the web does not label is caught
+  assert.deepEqual(missingFeatureLabels([...names, "imalah_sughra"]), ["imalah_sughra"]);
+});

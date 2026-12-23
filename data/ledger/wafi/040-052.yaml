@@ -1,0 +1,475 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 40
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling. The page ends the introduction (the poet's closing duʿāʾ) and opens bāb al-istiʿādhah with the meaning of the word and the statement that it is not part of the Qurʾān (the sentence ends on 41)."
+- page: 41
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "All readers: before reading, at any start (first of a sūrah or within it), say the istiʿādhah aloud in the wording of al-Naḥl: aʿūdhu bi-llāhi mina l-shayṭāni l-rajīm, with nothing added."
+- page: 41
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "All readers: a wording that adds praise of God is also allowed (e.g. aʿūdhu bi-llāhi l-ʿaẓīm…, aʿūdhu bi-llāhi l-samīʿi l-ʿalīm…)."
+- page: 42
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "The reports that the Prophet kept to the Naḥl wording are weak; stronger ones give additions, so the verse stays general and the wording is not fixed to it (continued on 43: shortening is allowed too)."
+- page: 43
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "All readers: the reader may also shorten the wording (aʿūdhu bi-llāhi mina l-shayṭān) or lengthen it by one or more words, and has obeyed the verse either way."
+- page: 43
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Many commentators took the line on concealing the istiʿādhah as symbols (fāʾ Ḥamzah, alif Nāfiʿ): Ḥamzah and Nāfiʿ conceal it; al-Mahdawī took concealment for Ḥamzah throughout the Qurʾān. The shāriḥ rejects this reading of the line (page 44: no symbol in it)."
+- page: 44
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Report of Khalaf from Sulaym: Ḥamzah said the istiʿādhah aloud at the start of al-Fātiḥah and concealed it in the rest of the Qurʾān."
+- page: 44
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Report of Khallād from Sulaym: Ḥamzah let the reader choose between saying the istiʿādhah aloud and concealing it."
+- page: 44
+  n: 3
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Report of al-Musayyabī from Nāfiʿ: Nāfiʿ concealed the istiʿādhah throughout the Qurʾān."
+- page: 44
+  n: 4
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "The correct view: the line has no symbol; the scholars rejected concealing the istiʿādhah and took saying it aloud for all readers in the whole Qurʾān."
+- page: 44
+  n: 5
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Concealing the istiʿādhah is preferred when reading silently, when alone, in prayer, and when reading in a group without being the one who begins; elsewhere it is said aloud."
+- page: 45
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "The istiʿādhah is not repeated after a break forced on the reader (sneezing) or for talk about the reading; it is repeated after leaving the reading or talk unrelated to it, even returning a greeting."
+- page: 45
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn, al-Kisāʾī (Abū l-Ḥārith, al-Dūrī), ʿĀṣim (Shuʿbah, Ḥafṣ) and Ibn Kathīr (al-Bazzī, Qunbul) read the basmalah between every two sūrahs."
+  engine_checked:
+  - "qalun, abul_harith, duri_kisai, shuba, hafs, bazzi, qunbul 1 to 2 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "qalun, abul_harith, duri_kisai, shuba, hafs, bazzi, qunbul 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 45
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah (Khalaf, Khallād) joins the end of a sūrah to the start of the next with no basmalah between them."
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 1 to 2 between → none | wasl"
+  - "khalaf_an_hamzah, khallad 9 to 10 between → none | wasl"
+  - "khalaf_an_hamzah, khallad 100 to 101 between → none | wasl"
+- page: 46
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf's sakt on a word like fa-ḥaddith at the end of al-Ḍuḥā does not take him out of waṣl: he does it only in waṣl, joining the end of al-Ḍuḥā to the start of al-Sharḥ with no basmalah."
+  places: ["93:11:4"]
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 93 to 94 between → none | wasl"
+  - "khalaf_an_hamzah 93:11:4 in 93:11-94:1 rule sakt_mafsul with bayn_suratayn=wasl → sakt"
+  - "khallad 93:11:4 in 93:11-94:1 rule sakt_mafsul with bayn_suratayn=wasl → none"
+  - "khalaf_an_hamzah 93:11:4 rule sakt_mafsul → none said"
+- page: 46
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir (Hishām, Ibn Dhakwān), Warsh and Abū ʿAmr (al-Dūrī, al-Sūsī): between every two sūrahs a choice of two wujūh, waṣl (as Ḥamzah) and sakt, both with no basmalah."
+  engine_checked:
+  - "hisham, ibn_dhakwan, warsh, duri_abuamr, susi 1 to 2 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "hisham, ibn_dhakwan, warsh, duri_abuamr, susi 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+- page: 46
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: the basmalah must be read between the end of al-Nās and the start of al-Fātiḥah."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 114 to 1 between → basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 46
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir, Warsh and Abū ʿAmr: no naṣṣ from them for waṣl or sakt; the choice is the shuyūkh's. There is a known khilāf from these three in the basmalah itself (some take the basmalah for them)."
+  engine_checked:
+  - "hisham, ibn_dhakwan, warsh, duri_abuamr, susi 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+- page: 47
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The ruling of each reader between two sūrahs holds whether the second follows the first directly or not, provided it comes after it in the order of the Qurʾān; if it comes before it (al-Anbiyāʾ then Hūd), or a sūrah is joined to its own start (repeating al-Ikhlāṣ), or al-Nās to al-Fātiḥah, the basmalah is required for all."
+  engine_checked:
+  - "qalun, bazzi, qunbul, shuba, hafs, abul_harith, duri_kisai 10 to 16 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 10 to 16 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 10 to 16 between → none | wasl"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 21 to 11 between → basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 112 to 112 between → basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 114 to 1 between → basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 47
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir, Warsh and Abū ʿAmr: the sakt is the chosen wajh, preferred to waṣl; it is a light pause on the sūrah's end without taking breath."
+  engine_checked:
+  - "hisham, ibn_dhakwan, warsh, duri_abuamr, susi 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+- page: 47
+  n: 3
+  state: "not_built"
+  reason: "no rule carries it (data not_built at the ledger)"
+  data: "not_built"
+  engine: "differs"
+  ruling: "Some of the people of adāʾ chose, for those with sakt elsewhere (Warsh, Abū ʿAmr, Ibn ʿĀmir), the basmalah before the four \"zuhr\" sūrahs (between al-Muddaththir and al-Qiyāmah, al-Infiṭār and al-Muṭaffifīn, al-Fajr and al-Balad, al-ʿAṣr and al-Humazah), without a naṣṣ; and sakt there for those with waṣl elsewhere (the same three and Ḥamzah)."
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 74 to 75 between → none | wasl"
+  - "khalaf_an_hamzah, khallad 82 to 83 between → none | wasl"
+  - "khalaf_an_hamzah, khallad 89 to 90 between → none | wasl"
+  - "khalaf_an_hamzah, khallad 103 to 104 between → none | wasl"
+- page: 48
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The muḥaqqiqūn make no difference between the four sūrahs and the others; that is the correct and chosen view, the one acted on everywhere."
+  engine_checked:
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 74 to 75 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 74 to 75 between → none | wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 82 to 83 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 82 to 83 between → none | wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 89 to 90 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 89 to 90 between → none | wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 103 to 104 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 103 to 104 between → none | wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 2 to 3 between → none | wasl"
+- page: 48
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: no basmalah at the start of Barāʾah, whether it is joined to al-Anfāl or the reading begins with it, whatever the reader's way between two sūrahs."
+  places: ["9:1:1"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 8 to 9 between → waqf | sakt | wasl"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 9:1:1 basmalah → no_basmala"
+- page: 49
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: the basmalah is required at the start of any sūrah but Barāʾah when the reading begins with it, whatever the reader's way between two sūrahs."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 1:1:1 basmalah → basmala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:1:1 basmalah → basmala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 19:1:1 basmalah → basmala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 114:1:1 basmalah → basmala"
+- page: 49
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: beginning within a sūrah (any point after its first word, a juzʾ, ḥizb or ʿushr, or any āyah but the first), the reader may read the basmalah or leave it; no difference for the parts of Barāʾah. Some exclude the parts of Barāʾah and forbid the basmalah there as at its start."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:142:1 basmalah → basmala | no_basmala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:93:1 basmalah → basmala | no_basmala"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 9:93:1 basmalah → basmala | no_basmala"
+- page: 49
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Basmalah readers: when the basmalah is joined to the end of a sūrah it may not be stopped on; it must be joined to the next sūrah. Of the four wujūh (stop on both; stop on the sūrah and join the basmalah; join all; join the end to the basmalah and stop on it) the fourth is forbidden."
+  engine_checked:
+  - "qalun, bazzi, qunbul, shuba, hafs, abul_harith, duri_kisai 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+- page: 50
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The count between two sūrahs: Qālūn, al-Kisāʾī, ʿĀṣim and Ibn Kathīr three wujūh (the three allowed of the basmalah); Warsh, Abū ʿAmr and Ibn ʿĀmir five (those three, and waṣl and sakt without basmalah); Ḥamzah one, waṣl without basmalah."
+  engine_checked:
+  - "qalun, bazzi, qunbul, shuba, hafs, abul_harith, duri_kisai 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl"
+  - "warsh, duri_abuamr, susi, hisham, ibn_dhakwan 2 to 3 between → none | basmalah_waqf | basmalah_ibtida | basmalah_wasl | sakt | wasl"
+  - "khalaf_an_hamzah, khallad 2 to 3 between → none | wasl"
+- page: 50
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "All readers: between al-Anfāl and Barāʾah three wujūh: waqf, sakt and waṣl."
+  places: ["8:75:16", "9:1:1"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 8 to 9 between → waqf | sakt | wasl"
+- page: 50
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Kisāʾī (Abū l-Ḥārith, al-Dūrī) and ʿĀṣim (Shuʿbah, Ḥafṣ) read māliki yawmi l-dīn with an alif after the mīm; the rest without it."
+  places: ["1:4:1"]
+  engine_checked:
+  - "hafs 1:4:1 → مَٰلِكِ"
+  - "abul_harith 1:4:1 → مَٰلِكِ"
+  - "shuba 1:4:1 → مَٰلِكِ"
+  - "qunbul 1:4:1 → مَلِكِ ; warsh → مَلِكِ ; khallad → مَلِكِ"
+- page: 50
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qunbul reads ṣirāṭ / al-ṣirāṭ with sīn wherever it comes: indefinite, with the article, or annexed (ṣirāṭa lladhīna, ṣirāṭī, ṣirāṭaka)."
+  places: ["1:6:2", "1:7:1", "6:153:3", "7:16:6", "37:118:2"]
+  engine_checked:
+  - "qunbul 1:6:2 → ٱلصِّۜرَٰطَ"
+  - "qunbul 1:7:1 → صِۜرَٰطَ"
+  - "qunbul 6:153:3 → صِۜرَٰطِي"
+  - "qunbul 37:118:2 → ٱلصِّۜرَٰطَ ; 2:142:20 → صِۜرَٰطٖ"
+- page: 50
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads the ṣād of ṣirāṭ / al-ṣirāṭ with ishmām of the sound of zāy wherever it comes, in all its forms."
+  places: ["1:6:2", "1:7:1", "6:153:3", "67:22:11"]
+  engine_checked:
+  - "khalaf_an_hamzah 1:6:2 → ٱلصِّرَٰطَ (farsh_feature, ishmam)"
+  - "khalaf_an_hamzah 1:7:1 → صِرَٰطَ (farsh_feature, ishmam)"
+  - "khalaf_an_hamzah 6:153:3 → صِرَٰطِي (farsh_feature, ishmam)"
+  - "khalaf_an_hamzah 67:22:11 → صِرَٰطٖ (farsh_feature, ishmam)"
+- page: 50
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khallād reads ishmām of the ṣād only in the first place, ihdinā l-ṣirāṭa l-mustaqīm (al-Fātiḥah 6); pure ṣād in the rest."
+  places: ["1:6:2"]
+  engine_checked:
+  - "khallad 1:6:2 choice farsh:1:6:2=…+ishmam@2 → ٱلصِّرَٰطَ (farsh_feature, ishmam)"
+  - "khallad 1:7:1 → صِرَٰطَ (no record)"
+  - "khallad 6:153:3 → صِرَٰطِي (no record) ; 37:118:2 → ٱلصِّرَٰطَ (no record)"
+- page: 51
+  n: 1
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Editor's footnote: at ihdinā l-ṣirāṭ Khallād has both ishmām and pure ṣād; the poem's naming ishmām alone falls short."
+  places: ["1:6:2"]
+  engine_checked:
+  - "khallad 1:6:2 → ٱلصِّرَٰطَ (no record); choices farsh:1:6:2 ['ٱلصِّرَٰطَ', 'ٱلصِّرَٰطَ +ishmam@2']"
+  - "khallad 1:6:2 with the second choice → (farsh_feature, ishmam)"
+- page: 51
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The other readers read pure ṣād in every place."
+  places: ["1:6:2", "1:7:1"]
+  engine_checked:
+  - "hafs 1:6:2 → ٱلصِّرَٰطَ ; 1:7:1 → صِرَٰطَ ; 2:142:20 → صِرَٰطٖ"
+  - "duri_kisai 1:7:1 → صِرَٰطَ"
+- page: 51
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah (Khalaf, Khallād) reads ʿalayhim, ilayhim and ladayhim with ḍamm of the hāʾ, in waṣl and at a stop, wherever they come, before a mutaḥarrik or a sākin."
+  places: ["1:7:4", "1:7:7", "3:44:9", "36:14:3", "4:6:12", "72:28:9"]
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 1:7:4 → عَلَيۡهُمۡ"
+  - "khalaf_an_hamzah, khallad 1:7:7 → عَلَيۡهُمۡ"
+  - "khalaf_an_hamzah, khallad 3:44:9 → لَدَيۡهُمۡ"
+  - "khalaf_an_hamzah, khallad 72:28:9 → لَدَيۡهُمۡ"
+  - "khalaf_an_hamzah, khallad 4:6:12 → إِلَيۡهُمۡ"
+  - "khalaf_an_hamzah, khallad 36:14:3 → إِلَيۡهُمُ"
+  - "khalaf_an_hamzah, khallad 76:21:1 → عَٰلِيهِمۡ"
+- page: 51
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All but Ḥamzah read these three words with kasr of the hāʾ throughout the Qurʾān."
+  places: ["1:7:4", "3:44:9"]
+  engine_checked:
+  - "duri_kisai 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha) ; 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+  - "susi 1:7:4 → عَلَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+  - "hafs 3:44:9 → لَدَيۡهِمۡ (ha_jam_yaa, kasr_ha)"
+- page: 51
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr (al-Bazzī, Qunbul): ḍamm of mīm al-jamʿ joined with a wāw (ṣilah) before a mutaḥarrik, a hamzah or any other letter, throughout the Qurʾān."
+  places: ["1:7:4", "2:6:5", "5:105:4"]
+  engine_checked:
+  - "bazzi 1:7:4 → عَلَيۡهِمُۥ (silah_mim, silah)"
+  - "bazzi 2:6:5 → عَلَيۡهِمُۥ (silah_mim_hamza, silah)"
+  - "bazzi 5:105:4 → عَلَيۡكُمُۥ ; 5:105:5 → أَنفُسَكُمُۥۖ (silah_mim, silah)"
+  - "qunbul 1:7:4 → عَلَيۡهِمُۥ ; 2:6:5 → عَلَيۡهِمُۥ"
+- page: 51
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: no ṣilah of mīm al-jamʿ before a sākin, though it takes ḍamm for the sākin (ʿalaykumu l-ṣiyām, minhumu lladhīna)."
+  places: ["2:183:5", "9:61:1"]
+  engine_checked:
+  - "bazzi 2:183:5 → عَلَيۡكُمُ (no record)"
+  - "qalun 2:183:5 → عَلَيۡكُمُ ; warsh the same"
+  - "susi 9:61:1 → وَمِنۡهُمُ ; khalaf_an_hamzah the same"
+- page: 51
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: when a pronoun is joined to the mīm (anulzimukumūhā, fa-ttakhadhtumūhum, fa-idhā dakhaltumūhu), it is joined with a wāw."
+  places: ["11:28:16", "23:110:1", "5:23:13"]
+  engine_checked:
+  - "hafs 11:28:16 → أَنُلۡزِمُكُمُوهَا ; 23:110:1 → فَٱتَّخَذۡتُمُوهُمۡ ; 5:23:13 → دَخَلۡتُمُوهُ"
+  - "qalun 11:28:16, 23:110:1, 5:23:13 the same wāw"
+- page: 51
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn has two wujūh in every mīm al-jamʿ before a mutaḥarrik in the Qurʾān: ṣilah and sukūn (the poem: Qālūn's choice). The jīm of jalā is not a symbol for Warsh, since Qālūn is named."
+  places: ["1:7:4", "2:6:5"]
+  engine_checked:
+  - "qalun 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun); choice silah_mim ['sukun', 'silah']"
+  - "qalun 1:7:4 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim, silah)"
+  - "qalun 2:6:5 choice silah_mim=silah → عَلَيۡهِمُۥ (silah_mim_hamza, silah), ءَٰا۬نذَرۡتَهُمُۥ (silah_mim_hamza, silah)"
+- page: 52
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: ḍamm of mīm al-jamʿ joined with a wāw before a hamzat qaṭʿ (ʿalaykum anfusakum, minhum ummiyyūn)."
+  places: ["5:105:4", "2:78:1", "2:6:5"]
+  engine_checked:
+  - "warsh 5:105:4 → عَلَيۡكُمُۥٓ (silah_mim_hamza, silah)"
+  - "warsh 2:78:1 → وَمِنۡهُمُۥٓ (silah_mim_hamza, silah)"
+  - "warsh 2:6:5 → عَلَيۡهِمُۥٓ, ءَا۬نذَرۡتَهُمُۥٓ (silah_mim_hamza, silah)"
+  - "warsh 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun) (before a letter not a hamzah)"
+- page: 52
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rest (all but Ibn Kathīr, Qālūn and Warsh) read sukūn of mīm al-jamʿ; and Warsh sukūn where no hamzat qaṭʿ follows."
+  places: ["2:6:5", "1:7:4"]
+  engine_checked:
+  - "hafs 3:44:9 → لَدَيۡهِمۡ (silah_mim_hamza, sukun) ; 1:7:4 (silah_mim, sukun)"
+  - "khalaf_an_hamzah 2:6:5 → عَلَيۡهُمۡ (silah_mim_hamza, sukun)"
+  - "duri_kisai 1:7:4 → عَلَيۡهِمۡ (silah_mim, sukun)"
+- page: 52
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "All readers: at a stop on mīm al-jamʿ it is sākin; the difference in ṣilah is only in waṣl."
+  places: ["47:1:8"]
+  engine_checked:
+  - "bazzi 47:1 --stop → 47:1:8 أَعۡمَٰلَهُمۡ (no record)"
+- page: 52
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers: mīm al-jamʿ before a sākin takes ḍamm without ṣilah (wa-antumu l-aʿlawn, minhumu l-muʾminūn)."
+  places: ["3:139:5", "3:110:20"]
+  engine_checked:
+  - "susi 3:139:5 → وَأَنتُمُ ; 3:110:20 → مِّنۡهُمُ (no record)"
+  - "khalaf_an_hamzah, duri_kisai, hafs 3:139:5 and 3:110:20 the same"
+- page: 52
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr (al-Dūrī, al-Sūsī) reads mīm al-jamʿ before a sākin with kasr when it comes after a hāʾ that has a kasrah before it (fī qulūbihimi l-ʿijl, wa-qatlihimi l-anbiyāʾ) or a sākin yāʾ (yuwaffīhimu llāh, yurīhimu llāh, ʿalayhimu l-qitāl, ilayhimu thnayn); he makes it sākin at a stop."
+  places: ["2:93:17", "4:155:7", "24:25:2", "2:167:14", "2:246:46", "36:14:3"]
+  engine_checked:
+  - "susi 2:93:17 → قُلُوبِهِمِ (mim_jam_sakin, kasr_mim) ; 4:155:7 → وَقَتۡلِهِمِ"
+  - "susi 24:25:2 → يُوَفِّيهِمِ ; 2:167:14 → يُرِيهِمِ ; 2:246:46 → عَلَيۡهِمِ ; 36:14:3 → إِلَيۡهِمِ (all kasr_mim)"
+  - "duri_abuamr 2:93:17 → قُلُوبِهِمِ ; 4:155:7 → وَقَتۡلِهِمِ (kasr_mim)"
+  - "hafs 2:93:17 → قُلُوبِهِمُ (mim_jam_sakin, damm_mim)"
+- page: 52
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah and al-Kisāʾī (Khalaf, Khallād, Abū l-Ḥārith, al-Dūrī) read, in waṣl only, the hāʾ of these words (a kasrah or sākin yāʾ before the hāʾ, a sākin after the mīm) with ḍamm, with ḍamm of the mīm."
+  places: ["2:93:17", "4:155:7", "24:25:2", "2:167:14", "2:246:46", "36:14:3"]
+  engine_checked:
+  - "khalaf_an_hamzah 2:93:17 → قُلُوبِهُمُ (ha_jam_sakin_kasra, damm_ha), (mim_jam_sakin, damm_mim) ; 4:155:7 → وَقَتۡلِهُمُ"
+  - "khalaf_an_hamzah 24:25:2 → يُّوَفِّيهُمُ ; 2:167:14 → يُرِيهُمُ (ha_jam_sakin_yaa, damm_ha)"
+  - "duri_kisai 2:246:46 → عَلَيۡهُمُ ; 36:14:3 → إِلَيۡهُمُ ; 2:93:17 → قُلُوبِهُمُ (damm_ha, damm_mim)"
+  - "hafs 2:167:14 → يُرِيهِمُ (kasr_ha, damm_mim)"
+- page: 52
+  n: 7
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "At a stop all read these words with kasr of the hāʾ (Ḥamzah and al-Kisāʾī included), except Ḥamzah in ʿalayhim, ilayhim, ladayhim, which he reads with ḍamm of the hāʾ at a stop and in waṣl, whatever follows the mīm."
+  places: ["2:167:14", "24:25:2", "2:246:46", "36:14:3"]
+- page: 52
+  n: 8
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "The chapter's last sentence (52 foot to 53 top), as printed: yurīhimu llāh, yuwaffīhimu llāh are read by Ḥamzah and al-Kisāʾī with ḍamm of the hāʾ and the mīm in waṣl and with ḍamm of the hāʾ and sukūn of the mīm at a stop; then by al-Kisāʾī with ḍamm of both in waṣl and kasr of the hāʾ and sukūn of the mīm at a stop."
+  places: ["2:167:14", "24:25:2"]

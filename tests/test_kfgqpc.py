@@ -1,0 +1,149 @@
+"""KFGQPC's print as a check: what a difference is under its key and what only a writing convention is (checks/kfgqpc.py),
+the eight riwāyāt word by word, and checks.api on the engine. No Arabic of the books is typed here."""
+import unittest
+from unittest import mock
+
+from .needs import sources
+
+
+def range_diffs(m, rawi: str, kw: dict) -> tuple[set, int]:
+    """The slots of 1:1-2:20 where no text the rāwī's reading gives (default, or one switch: checks.api.candidates) is KFGQPC's
+    word under the key, or the small wāw / yāʾ differ; and how many words were compared. `kw`: sūrah →
+    {slot: KFGQPC's word} (tests/shared.kfgqpc_words)."""
+    from checks.api import candidates
+    from checks.kfgqpc import key, keys, small
+    out, n = set(), 0
+    for ref, su in (("1", 1), ("2:1-20", 2)):
+        for s, c in candidates(m, rawi, ref).items():
+            k = kw[su].get(s)
+            if k is None or not c:
+                continue
+            n += 1
+            hit = [x for x in c if key(x) in keys(k)]
+            if not hit or small(k) not in {small(x) for x in hit}:
+                out.add(s)
+    return out, n
+
+
+# the engine's differences: each a subset of `OLD` (2:1:1 is in data/kfgqpc_explained.yaml)
+NOW = {"hafs": set(), "shuba": set(), "warsh": {"2:1:1"}, "qalun": {"2:1:1"}, "bazzi": set(),
+       "qunbul": set(), "duri_abuamr": set(), "susi": set()}
+# the most that may differ over 1:1-2:20 (2056 words): 14, Ḥafṣ and Shuʿbah at none
+OLD = {"hafs": set(), "shuba": set(), "warsh": {"2:1:1", "2:4:10", "2:13:13"}, "qalun": {"2:1:1", "2:13:13"},
+       "bazzi": {"2:5:5", "2:13:13", "2:20:4"}, "qunbul": {"2:5:5", "2:13:13", "2:20:4"}, "duri_abuamr": {"2:13:13"},
+       "susi": {"1:3:2", "2:13:13"}}
+
+
+class VowelKey(unittest.TestCase):
+    """A vowel is a difference; a writing convention is not."""
+
+    def test_a_vowel_is_a_difference(self):
+        from checks.kfgqpc import key, kind
+        self.assertNotEqual(key("وَٱلۡأَرۡحَامَ"), key("وَٱلۡأَرۡحَامِ"))
+        self.assertEqual(kind(key("وَٱلۡأَرۡحَامَ"), key("وَٱلۡأَرۡحَامِ")), "vowels")
+        self.assertNotEqual(key("يَحۡسَبُ"), key("يَحۡسِبُ"))
+        self.assertNotEqual(key("عَهۡدِي"), key("عَهۡدِيَ"))  # a sukūn against a vowel
+        self.assertNotEqual(key("كَلِمَٰتٗ"), key("كَلِمَٰتٞ"))  # fatḥ against ḍamm tanwīn
+
+    def test_writing_conventions_are_not(self):
+        from checks.kfgqpc import key
+        self.assertEqual(key("مَرَضٗا"), key("مَرَضاٗ"))        # tanwīn on the alif
+        self.assertEqual(key("بَغۡيَۢا"), key("بَغْياَۢ"))        # iqlāb tanwīn on the alif
+        self.assertEqual(key("ٱلَّذِينَ"), key("اَ۬لذِينَ"))     # wasla seat and lām al-shamsiyyah
+        self.assertEqual(key("وَٱلَّذِينَ"), key("وَاَلَّذِينَ"))
+        self.assertEqual(key("لِلَّهِ"), key("لِلهِ"))
+        self.assertEqual(key("طَعَامٖ"), key("طَعَامٍ"))        # open and stacked tanwīn
+        from checks.kfgqpc import vowels
+        self.assertEqual(vowels("ٱلۡهُدَىٰ"), vowels("الْهُد۪ىٰ"))  # the imālah mark stands for the fatḥah
+
+
+class SmallMarks(unittest.TestCase):
+    """The small wāw / yāʾ (a ṣilah, a yāʾ zāʾidah) are not in `key` but are counted by `small`."""
+
+    def test_small(self):
+        from checks.kfgqpc import key, small
+        self.assertEqual(key("مِنۡهُ"), key("مِنۡهُۥ"))  # the key never saw it
+        self.assertNotEqual(small("مِنۡهُ"), small("مِنۡهُۥ"))
+        self.assertEqual(small("ٱلدَّاعِۦ"), (0, 1))
+
+
+class EightRiwayat(unittest.TestCase):
+    """The eight riwāyāt over 1:1-2:20 differ from the engine where `NOW` says and nowhere else."""
+    @classmethod
+    def setUpClass(cls):
+        from mushaf_model.api import Mushaf
+        cls.m = Mushaf()
+
+    def test_eight_riwayat(self):
+        from checks.kfgqpc import FILES
+
+        from .shared import kfgqpc_words
+        got, n = {}, 0
+        for rawi in FILES:
+            got[rawi], k = range_diffs(self.m, rawi, {1: kfgqpc_words(rawi, 1), 2: kfgqpc_words(rawi, 2)})
+            n += k
+        self.assertEqual(n, 2056)
+        self.assertEqual(got, NOW)
+        for rawi in FILES:
+            self.assertLessEqual(NOW[rawi], OLD[rawi], rawi)
+
+    def test_planted_text_error_is_caught(self):
+        """One maddah lost in KFGQPC's Warsh that word differs."""
+        from .shared import kfgqpc_words
+        kw = {1: kfgqpc_words("warsh", 1), 2: dict(kfgqpc_words("warsh", 2))}
+        s = next(s for s, w in kw[2].items() if "ٓ" in w and s not in NOW["warsh"] and int(s.split(":")[1]) <= 20)
+        kw[2][s] = kw[2][s].replace("ٓ", "", 1)
+        self.assertEqual(range_diffs(self.m, "warsh", kw)[0], NOW["warsh"] | {s})
+
+
+@sources
+class OnTheModel(unittest.TestCase):
+    """The planted-error check on the model's facade (one final vowel of KFGQPC's Ḥafṣ changed is reported)."""
+
+    def test_planted_vowel(self):
+        from checks import api as A
+        from mushaf_model.api import Mushaf
+        m = Mushaf()
+        base = A.check("hafs", 1, m)
+        real = A.kwords("hafs")
+        self.assertEqual(base.get("differ", 0), 0)
+
+        def planted(rawi):
+            kw = {s: list(ws) for s, ws in real.items()}
+            # a word whose final vowel is a fatḥah (pause signs aside) → a kasrah (the key reads the final vowel)
+            pause = "ۖۗۘۙۚۛۜ"
+            i = next(i for i, w in enumerate(kw[1]) if w.rstrip(pause).endswith("َ"))
+            j = kw[1][i].rindex("َ")
+            kw[1][i] = kw[1][i][:j] + "ِ" + kw[1][i][j + 1:]
+            return kw
+        with mock.patch.object(A, "kwords", planted):
+            r = A.check("hafs", 1, m)
+        self.assertEqual(r.get("differ", 0), 1)
+        self.assertEqual(r["agree"], base["agree"] - 1)
+
+
+class KeyConventions(unittest.TestCase):
+    """The writing conventions the key reads as one."""
+
+    def test_conventions(self):
+        from checks.kfgqpc import key, keys
+        self.assertEqual(key("إِبۡرَٰهِـۧمَ"), key("إِبۡرَٰهِيمَ"))
+        self.assertEqual(key("وَلِلَّهِ"), key("وَلِلهِ"))
+        self.assertEqual(key("وَيَبۡصُۜطُ"), key("وَيَبۡسُطُ"))
+        self.assertEqual(key("أَٰى۪نَّكُمۡ"), key("أَٰي۬نَّكُمۡ"))
+        self.assertIn(key("يَسۡتَأۡخِرُونَ"), keys("يَسْتَٰٔخِرُونَ"))
+        self.assertNotEqual(key("وَلِلَّهِ"), key("وَلَهُ"))  # planted
+
+
+class ArticleAndAlif(unittest.TestCase):
+    """The key on a tanwīn on the alif (9:10), on the article's alif and on آ precomposed."""
+
+    def test_check_keys(self):
+        from checks.kfgqpc import key
+        self.assertEqual(key("اِلّٗا"), key("اِلّاٗ"))  # 9:10: KFGQPC's tanwīn on the alif; not an article's lām
+        self.assertEqual(key("وَٱلَّذِينَ"), key("وَاَلَّذِينَ"))  # the article's still is
+        self.assertEqual(key("ءَآلذَّكَرَيۡنِ"), key("ءَآلذَّكَرَيۡنِ"))  # آ precomposed
+
+
+if __name__ == "__main__":
+    unittest.main()

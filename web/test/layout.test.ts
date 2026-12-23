@@ -1,0 +1,123 @@
+/** Layout invariants over every exported page view.
+ *  The per-view assertions (test/view_checks.ts) run once over the whole corpus, each view laid out once per set of
+ *  options and every assertion made on that layout (test/corpus.ts, unit `views`, on worker threads, with a pass
+ *  cache); the tests here read the totals and fail on any view that failed its section. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry } from "../src/layout.ts";
+import { toSVG } from "../src/paint.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { loadShaper, loadView } from "../scripts/node.ts";
+import { noFailures, total, usable } from "./corpus.ts";
+import { items, undrawn } from "./view_checks.ts";
+
+const shaper = await loadShaper();
+const geom = sliceGeometry(0.05, shaper.upem);
+
+test("every word item yields glyphs; every cp mark range colours a glyph", async (t) => {
+  const r = await usable("views");
+  noFailures(r, "words");
+  const shadowed = Object.values(r.contrib).flatMap((c) => c.views.shadowed as string[]);
+  t.diagnostic(`${r.items} views, ${total(r, (c) => c.views.words)} word items, ${total(r, (c) => c.views.ranges)} mark ranges; ${shadowed.length} differing rules ` +
+    `under a later one's colour: ${shadowed.join("; ")}`);
+});
+
+test("undrawn: a rule under a later rule's colour is named; a differing rule left in ink is a fault", () => {
+  const v = loadView("duri_abuamr", 6);
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
+  const u = undrawn(v, dl);
+  assert.ok(u.length > 0 && u.every((x) => x.under !== null), JSON.stringify(u));   // 2:31:12: the munfaṣil under the isqāṭ
+  // broken input: the layout leaves a drawn differing rule's letters without their rule
+  const r = dl.glyphs.find((g) => g.rule !== undefined)!.rule!;
+  const broken = { ...dl, glyphs: dl.glyphs.map((g) => (g.rule === r ? { ...g, rule: undefined } : g)) };
+  assert.ok(undrawn(v, broken).some((x) => x.under === null && x.where.includes(`rule ${r} `)));
+});
+
+test("rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar; marks off draws neither", async () => {
+  const r = await usable("views");
+  noFailures(r, "bars", "bars_off");
+});
+
+test("a line's natural width is the sum of its runs (Ḥafṣ, Warsh, al-Sūsī, page 19)", () => {
+  const sp = shaper.shapeWord(" ").advance;
+  for (const rawi of ["hafs", "warsh", "susi"]) {
+    const v = loadView(rawi, 19);
+    const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
+    assert.deepEqual(dl.lines.map((l) => l.naturalWidth), v.lines.map((l) => naturalWidth(lineRuns(shaper, l), sp)));
+  }
+});
+
+test("tas-hīl dot letter: placed at the reference values of test/dot_reference.json", (t) => {
+  let seen = 0;
+  for (const rawi of ["ibn_wardan", "ibn_jammaz"]) {
+    const v = loadView(rawi, 19);
+    const i0 = items(v).find((i) => i.t === "word" && i.slot === "2:122:2");
+    const it = i0 && i0.t === "word" ? drawnItem(i0) : i0;
+    assert.ok(it && it.t === "word" && it.text && it.text.includes("\u06ec") && it.dot?.length, `${rawi} 2:122:2 has the dot letter`);
+    const ref = JSON.parse(readFileSync(new URL("./dot_reference.json", import.meta.url), "utf8"));
+    const r = ref[it.text!];
+    assert.ok(r, "reference for this text (test/dot_reference.json)");
+    const got = pieces(shaper, it.text!, undefined, undefined, it.dot);
+    // without the view's dot ranges the letter is shaped as written (a tatweel), not as a dot
+    assert.notDeepEqual(pieces(shaper, it.text!).pieces.map((q) => q.g), got.pieces.map((q) => q.g));
+    assert.ok(Math.abs(got.advance - r.advance) < 1e-6, `advance ${got.advance} vs ${r.advance}`);
+    assert.equal(got.pieces.length, r.pieces.length);
+    got.pieces.forEach((p, k) => {
+      const [g, x, y, sc, ch, cl] = r.pieces[k];
+      assert.deepEqual([p.g, p.ch, p.letter, p.scale], [g, ch, cl, sc], `piece ${k}`);
+      assert.ok(Math.abs(p.x - x) < 1e-6 && Math.abs(p.y - y) < 1e-6, `piece ${k} at ${p.x},${p.y} vs ${x},${y}`);
+    });
+    seen++;
+  }
+  t.diagnostic(`${seen} words`);
+});
+
+test("SVG paints every glyph", () => {
+  const v = loadView("warsh", 19);
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom });
+  const svg = toSVG(dl, shaper);
+  const drawn = dl.glyphs.filter((g) => shaper.glyphPath(g.g));
+  // a glyph with a join (its connector in the next letter's colour) is drawn as two clipped halves
+  assert.equal(svg.split("<use ").length - 1, drawn.length + drawn.filter((g) => g.join).length);
+});
+
+test("schema 5, the font block matches the font the shaper has", async () => {
+  noFailures(await usable("views"), "schema5");
+});
+
+test("āyah ends are drawn from the view's text; every line type is laid out", async (t) => {
+  const r = await usable("views");
+  noFailures(r, "ayah");
+  const kinds: Record<string, number> = {};
+  for (const c of Object.values(r.contrib)) for (const [k, n] of Object.entries(c.views.kinds as Record<string, number>)) kinds[k] = (kinds[k] ?? 0) + n;
+  t.diagnostic(JSON.stringify(kinds));
+});
+
+test("centred lines: page 1 and the basmalah are centred on the page; full lines start at the right margin", () => {
+  const v1 = loadView("hafs", 1);
+  const dl = layoutPage(shaper, v1, { style: SLICE_STYLE, geometry: geom, marks: false });
+  const mid = geom.width / 2;
+  for (const l of dl.lines.slice(1)) assert.ok(Math.abs((l.x0 + l.x1) / 2 - mid) < 1e-6, `p1 line ${l.n}`);
+  const v = loadView("hafs", 106);
+  const d2 = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, marks: false });
+  const bas = d2.lines.find((l) => l.type === "basmalah")!;
+  assert.ok(Math.abs((bas.x0 + bas.x1) / 2 - mid) < 1e-6);
+  for (const l of d2.lines.filter((l) => l.type === "text")) assert.equal(l.x1, geom.width - geom.marginRight);
+  const name = v.lines.find((l) => l.type === "surah_header");
+  assert.ok(name && name.type === "surah_header" && name.name, "p106 header has a name");
+  assert.ok(d2.glyphs.some((g) => g.slot === null && g.y < d2.lines[6].y && g.y > d2.lines[4].y), "the name is drawn in the band");
+});
+
+test("verseOf: a word's verse in the view's own numbering (the next āyah end of its sūrah, or the last one + 1 over the page)", async () => {
+  noFailures(await usable("views"), "verseOf");
+});
+
+test("schema 3 signs: a ḥizb run before its word, the sajdah sign drawn back, one sajdah line per run of overline words", async (t) => {
+  const r = await usable("views");
+  noFailures(r, "signs");
+  const hizb = total(r, (c) => c.views.hizb), sajdah = total(r, (c) => c.views.sajdah), rules = total(r, (c) => c.views.rules), overWords = total(r, (c) => c.views.overWords);
+  t.diagnostic(`${hizb} ḥizb items, ${sajdah} sajdah signs, ${overWords} overline words in ${rules} lines`);
+  assert.ok(hizb > 0 && sajdah > 0 && rules > 0);
+});

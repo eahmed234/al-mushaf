@@ -1,0 +1,158 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+# The names of the rule tables' cases, by table and case number (keys.yaml `table`/`case` and `record`): the
+# record's `case` (engine/src/records.rs) and the case a farsh reading is held by (`usul` in data/farsh_books).
+badal:
+  0: madd letter after a hamzah
+ha_mim_jam:
+  0: hāʾ after a sākin yāʾ, before a mutaḥarrik (عليهم، إليهم، لديهم)
+  1: 'hāʾ of a plural, feminine-plural or dual pronoun after a sākin yāʾ, before a mutaḥarrik, other than the three words
+    (Yaʿqūb: فيهم، عليهن، فيهما)'
+  3: mīm after a hāʾ that follows a kasrah or sākin yāʾ, before a sākin, in waṣl (عليهمِ القتال)
+  4: hāʾ before the plural mīm before a sākin, after a sākin yāʾ, in waṣl (عليهمُ القتال)
+  5: hāʾ before the plural mīm before a sākin, after a kasrah, in waṣl (بهمُ الأسباب)
+hadhf_damm:
+  0: hamzah maḍmūmah after a kasrah followed by a long wāw (مستهزءون, متكئون, …)
+hamz_mufrad:
+  0: hamzah maftūḥah as fāʾ al-kalimah after a ḍammah (مؤجلا, مؤذن, المؤلفة, يؤلف, يؤاخذ, يؤخر)
+hamz_waqf:
+  0: 'hamz_waqf_final: final hamzah at the stop'
+  1: 'hamz_waqf_mid: middle hamzah at the stop (after a vowel, after a letter, in the middle of the word)'
+  2: 'hamz_waqf_zaid: hamzah after a prefix (a letter added before the hamzah)'
+  3: 'hamzatayn_waqf: two hamzahs in one word, stopping on the word'
+hamzatayn:
+  0: two hamzahs in one word, the second maftūḥah (أأنذرتهم)
+  1: two hamzahs in one word, the second maksūrah (أئنكم)
+  2: two hamzahs in one word, the second maḍmūmah (أؤنبئكم, أؤنزل, أؤلقي)
+  4: hamzat al-waṣl of the article between lām and the istifhām hamzah (آلذكرين, آلان, آلله أذن, آلله خير)
+hamzatayn_kalimatayn_mukhtalif:
+  0: 'darb 1: first maftūḥah, second maksūrah (الأولى مفتوحة والثانية مكسورة)'
+  1: 'darb 2: first maftūḥah, second maḍmūmah (الأولى مفتوحة والثانية مضمومة)'
+  2: 'darb 3: first maḍmūmah, second maftūḥah (الأولى مضمومة والثانية مفتوحة)'
+  3: 'darb 4: first maksūrah, second maftūḥah (الأولى مكسورة والثانية مفتوحة)'
+  4: 'darb 5: first maḍmūmah, second maksūrah (الأولى مضمومة والثانية مكسورة)'
+hamzatayn_kalimatayn_muttafiq:
+  0: both hamzahs maftūḥah (after a wasl)
+  1: both hamzahs maksūrah, or both maḍmūmah
+ibdal_sakin:
+  0: sākin hamzah as fāʾ al-kalimah (يؤمن)
+  1: sākin hamzah as ʿayn al-kalimah (بئر, الذئب)
+  2: sākin hamzah as lām al-kalimah (جئت)
+idgham_ghunna:
+  0: before wāw or yāʾ (حرفا و ي من ينمو)
+idgham_kabir:
+  0: mithlayn, both vowelled, across two words (waṣl)
+  2: mutaqāribayn (and mutajānisayn) across two words, the sixteen letters
+  3: qāf before kāf inside one word, kāf followed by mīm al-jamʿ (يرزقكم)
+  4: mīm after a vowelled letter, before bāʾ (أعلم بكم)
+kabir_ends:
+  0: a merged letter that had a ḍammah, a vowelled letter before it
+  1: a merged letter that had a kasrah, a vowelled letter before it
+  2: a merged letter after a sākin ṣaḥīḥ, with a fatḥah, a kasrah, or one of the four meetings of the lips
+  3: a merged letter that had a ḍammah, after a sākin ṣaḥīḥ
+  4: a madd or līn letter before a merged letter with neither ishmām nor rawm
+  5: a madd or līn letter before a merged letter that had a kasrah
+  6: a madd or līn letter before a merged letter that had a ḍammah
+idgham_saghir:
+  0: the dhāl of إذ before ت
+  1: the dhāl of إذ before د
+  2: the dhāl of إذ before ج
+  3: the dhāl of إذ before ز ص س
+  5: the dāl of قد before ض ظ
+  6: the dāl of قد before ذ ز
+  7: the dāl of قد before س ج ص ش
+  9: the feminine tāʾ before ث
+  10: the feminine tāʾ before ص
+  11: the feminine tāʾ before ظ
+  12: the feminine tāʾ before ج ز س
+  14: the lām of هل and بل before ث س
+  15: the lām of هل and بل before ت
+  16: the lām of هل and بل before ن ض
+  17: the lām of هل and بل before ظ ز ط
+  19: named words with no general class (each word below states its own readers)
+  20: the sākin rāʾ before ل
+iltiqa_sakinayn:
+  0: the first sākin a letter, before a hamzat waṣl that opens with ḍamm and whose third letter has a lāzim ḍamm (فمن اضطر،
+    ولقد استهزئ، وقالت اخرج، أن اعبدوا)
+  1: the first sākin a tanwīn, on the same conditions (محظورا انظر، منيب ادخلوها)
+  2: the wāw of أو, on the same conditions (أو ادعوا، أو انقص)
+  3: the lām of قل, on the same conditions (قل ادعوا)
+  6: 'the hamzat waṣl opens with kasr (its third letter has no ḍamm) after a sākin a reading writes sākin, the hamzat waṣl
+    being that reading''s own (أن اسر, Ṭāhā and al-Shuʿarāʾ, for Nāfiʿ, Ibn Kathīr and Abū Jaʿfar, wafi 292; Abū Jaʿfar''s
+    من اجل 5:32, idah 239): kasr for all'
+imala_ha_tanith:
+  0: 'imala_ha_tanith: the letter before hāʾ al-taʾnīth at a stop, one both madhhabs tilt (the fifteen letters; ء ك ه ر
+    after a kasrah or a sākin yāʾ)'
+  1: 'imala_ha_tanith_all: the letter before hāʾ al-taʾnīth at a stop, one only the madhhab of every letter but the alif
+    tilts (the ten but the alif; ء ك ه ر after a fatḥah or ḍammah)'
+imala:
+  0: 'imala_ra: the alif before a final majrūr rāʾ (الأبصار، الدار)'
+  1: 'imala_kafirin: كافرين with yāʾ (nasb/jarr, with or without the article)'
+  2: 'imala_nas: الناس in the jarr'
+  3: 'imala_ya: the final alif from yāʾ or written with yāʾ (ذوات الياء)'
+  4: 'imala_ya_ra: the final alif after a rāʾ (ذوات الراء)'
+  5: 'imala_jaa_shaa: جاء وشاء'
+  6: 'imala_zad: زاد'
+  7: 'imala_fiil: the past thulāthī verb with alif as ʿayn (خاب خاف طاب ضاقت حاق)'
+  8: 'imala_duri_kisai: words al-Dūrī ʿan al-Kisāʾī alone imāles'
+  9: 'imala_alif_tanith: the alif of taʾnīth on fuʿlā/faʿlā/fiʿlā, not after a rāʾ'
+  10: 'imala_ras_ay: the verse-end alifs of the eleven sūrahs (طه النجم الشمس الأعلى الليل الضحى العلق النازعات عبس القيامة
+    المعارج), yāʾ and wāw'
+  11: 'imala_wasl_sakin: the final alif before a sākin in the next word, in waṣl (موسى الهدى، نرى الله)'
+  12: 'imala_wasl_sakin_ra: the same, after a rāʾ (نرى الله، فسيرى الله، الكبرى اذهب)'
+  13: named words with no general rule (the rows give per-rāwī readings only)
+  14: 'imala_fawatih_ra: the alif of the rāʾ''s name in the fawātiḥ الر (Yūnus, Hūd, Yūsuf, Ibrāhīm, al-Ḥijr) and المر (al-Raʿd)'
+  15: 'imala_adra: the alif of أدرى wherever and however it comes (ولا أدراكم، وما أدراك)'
+  16: 'imala_ras_ay_ha: a verse-end alif of the eleven sūrahs with the feminine pronoun ها after it (دحاها، سواها، مرعاها،
+    ضحاها، تلاها), not after a rāʾ'
+  18: رأى before a moving letter (رَءَا كَوۡكَبٗا)
+  19: رأى before a sākin, in waṣl (رَءَا ٱلۡقَمَرَ)
+  20: رأى with an attached pronoun (رَءَاكَ، رَءَاهُ، رَءَاهَا), before a moving letter or not
+  21: 'imala_fawatih_ta: the alif of the ṭāʾ''s name in the openings طه، طسم (al-Shuʿarāʾ, al-Qaṣaṣ) and طس (al-Naml)'
+  22: 'imala_fawatih_ya_yasin: the alif of the yāʾ''s name in the opening يس'
+  23: 'imala_fawatih_ya_maryam: the alif of the yāʾ''s name in كهيعص (Maryam)'
+  24: 'imala_fawatih_ha_maryam: the alif of the hāʾ''s name in كهيعص (Maryam)'
+  25: 'imala_fawatih_ha_taha: the alif of the hāʾ''s name in طه'
+  26: 'imala_fawatih_ha_mim: the alif of the ḥāʾ''s name in حم (the seven sūrahs 40-46)'
+lin_hamz:
+  0: līn before a hamzah inside the word (شيئاً, كهيئة, تيئسوا, سوءة)
+madd_arid:
+  0: madd letter before a sukūn arising at waqf
+madd_lazim:
+  0: madd letter before a lāzim sākin in a word (الضالين, الطامة, الصاخة, وحاجه قومه, آلله خير)
+  1: madd letter in the openings' letters of three letters (لام, ميم, طسم, حم, كاف, صاد, ق, سين, نون)
+  2: līn letter before a lāzim sākin (the ʿayn of 19:1 and 42:2; Ibn Kathīr's yāʾ before the doubled nūn, 28:27, 41:29)
+  3: mīm of الم before the name Allāh, in waṣl
+madd_mughayyar:
+  0: madd letter before an eased hamzah (إسرائيل, كائن, اللائي, the first of two like hamzahs across words)
+  1: madd letter left before the first of two like hamzahs across words, dropped
+munfasil:
+  0: madd letter at a word end before hamzah at the start of the next word
+muttasil:
+  0: madd letter before hamzah in the same word
+naql:
+  0: naql to a sākin at the end of a word before a hamzah beginning the next word (waṣl)
+sakt_al:
+  0: lām al-taʿrīf before a hamzat qaṭʿ (الأولى, الآخرة, الإنسان), in waṣl
+sakt_huruf:
+  0: sakt on the letters of the surah openings
+sakt_mafsul:
+  0: sakt on a sākin at the end of a word before a hamzah beginning the next (من آمن, عذاب أليم)
+silah_ha:
+  0: hāʾ between two mutaḥarriks, in waṣl (له ما في السموات)
+  1: hāʾ after a sākin, before a mutaḥarrik (فيه هدى)
+silah_mim:
+  0: before a consonant (حرف متحرك), in waṣl
+silah_mim_hamza:
+  0: before hamzat al-qaṭʿ, in waṣl
+taghliz_lam:
+  0: a fatḥah lām after ṣād, ṭāʾ or ẓāʾ (the letter maftūḥ or sākin); the lām of ٱللَّه after a rāʾ whose alif waṣl drops
+tarqiq_ra:
+  1: fatḥah or ḍammah rāʾ after a yāʾ sākinah or a lāzim kasrah in the same word (a sākin that is not a ḥarf istiʿlāʾ between
+    does not stop it); the rāʾ of فرق, and of مصر and القطر at a stop
+ya_idafa:
+  0: yāʾ al-iḍāfah before hamzat al-qaṭʿ maftūḥah
+  1: yāʾ al-iḍāfah before hamzat al-qaṭʿ maksūrah
+  2: yāʾ al-iḍāfah before hamzat al-qaṭʿ maḍmūmah
+  3: yāʾ al-iḍāfah before hamzat waṣl with lām al-taʿrīf
+  4: yāʾ al-iḍāfah before hamzat waṣl without lām al-taʿrīf
+  5: yāʾ al-iḍāfah not before a hamzah (the thirty)

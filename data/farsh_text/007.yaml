@@ -1,0 +1,1557 @@
+# Sūrah 7: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'7:3:14':
+  hafs: تَذَكَّرُونَ
+  groups:
+  - text: يَتَذَكَّرُونَ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 269: بزيادة ياء الغيب قبل التاء'
+    - 'wafi 269: بتخفيف الذال'
+  - text: تَذَّكَّرُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'wafi 269: بتشديد الذال'
+  - text: تَذَكَّرُونَ
+    readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 269: بحذف ياء الغيب'
+    - 'wafi 269: بتخفيف الذال'
+'7:11:7':
+  hafs: لِلۡمَلَٰٓئِكَةِ
+  groups:
+  - text: لِلۡمَلَٰٓئِكَةُ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 193: بضم تاء التأنيث'
+  - text: لِلۡمَلَٰٓئِكَةِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 193: بكسر التاء'
+    - 'idah 193: كحفص (غير مذكورين)'
+'7:16:6':
+  hafs: صِرَٰطَكَ
+  groups:
+  - text: صِۜرَٰطَكَ
+    readers: [qunbul, ruways]
+    from:
+    - 'wafi 50: بالسين'
+    - 'idah 53: بالسين كقنبل'
+  - text: صِرَٰطَكَ
+    feature: {name: ishmam, at: 0, of: ص, into: ز}
+    readers: [khalaf_an_hamzah]
+    from:
+    - 'wafi 50: بإشمام الصاد صوت الزاي'
+  - text: صِرَٰطَكَ
+    readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 51: بالصاد الخالصة'
+    - 'idah 53: بالصاد الخالصة'
+'7:25:7':
+  hafs: تُخۡرَجُونَ
+  groups:
+  - text: تَخۡرُجُونَ
+    readers: [ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 270: بفتح التاء وضم الراء'
+    - 'idah 257: بفتح التاء وضم الراء على تسمية الفاعل'
+    - 'idah 257: بفتح التاء وضم الراء (كما في النص)'
+  - text: تُخۡرَجُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 270: بضم التاء وفتح الراء'
+    - 'idah 257: بضم التاء وفتح الراء (التجهيل)'
+'7:26:10':
+  hafs: وَلِبَاسُ
+  groups:
+  - text: وَلِبَاسُ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: برفع السين'
+  - text: وَلِبَاسَ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 271: بنصب السين'
+'7:27:18':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:30:14':
+  hafs: وَيَحۡسَبُونَ
+  groups:
+  - text: وَيَحۡسِبُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 227: بكسر السين'
+    - 'idah 219: بكسر السين'
+    - 'idah 220: بكسر السين'
+  - text: وَيَحۡسَبُونَ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 228: بفتح السين'
+    - 'idah 219: بفتح السين'
+'7:32:13':
+  hafs: هِيَ
+  groups:
+  - text: هِيَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'7:32:19':
+  hafs: خَالِصَةٗ
+  groups:
+  - text: خَالِصَةٞ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 271: برفع التاء'
+  - text: خَالِصَةٗ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: بنصب التاء'
+    - 'idah 258: بنصب التاء'
+    - 'idah 258: بنصب التاء (من الوفاق)'
+'7:33:20':
+  hafs: يُنَزِّلۡ
+  groups:
+  - text: يُنزِلۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, ruways, rawh]
+    from:
+    - 'wafi 206: بتخفيف الزاي وسكون النون'
+  - text: يُنَزِّلۡ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 206: بتشديد الزاي وفتح النون'
+'7:35:14':
+  hafs: خَوۡفٌ
+  groups:
+  - text: خَوۡفَ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 194: بفتح الفاء من غير تنوين'
+  - text: خَوۡفٌ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 194: بالرفع والتنوين (من الموافقة)'
+    - 'idah 194: كحفص (غير مذكورين)'
+'7:37:19':
+  hafs: رُسُلُنَا
+  groups:
+  - text: رُسۡلُنَا
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 251: بإسكان ضم السين'
+  - text: رُسُلُنَا
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 251: بضم السين'
+    - 'idah 212: بضم السين'
+'7:38:40':
+  hafs: تَعۡلَمُونَ
+  groups:
+  - text: يَعۡلَمُونَ
+    readers: [shuba]
+    from:
+    - 'wafi 271: بياء الغيب'
+  - text: تَعۡلَمُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: بتاء الخطاب'
+'7:40:8':
+  hafs: تُفَتَّحُ
+  groups:
+  - text: يُفۡتَحُ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 271: بياء التذكير'
+    - 'wafi 271: بالتخفيف في التاء'
+    - 'idah 258: بالتخفيف مع التذكير'
+  - text: تُفۡتَحُ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 271: بالتخفيف في التاء'
+  - text: تُفَتَّحُ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 271: بتاء التأنيث'
+    - 'wafi 271: بتشديد التاء'
+    - 'idah 258: بتشديد التاء مع التأنيث'
+    - 'idah 258: بتشديد التاء مع التأنيث (مثل يعقوب)'
+'7:43:17':
+  hafs: وَمَا
+  groups:
+  - text: مَا
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 271: بحذف الواو قبل ما'
+  - text: وَمَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: بإثبات الواو'
+'7:44:20':
+  hafs: نَعَمۡۚ
+  groups:
+  - text: نَعِمۡۚ
+    readers: [abul_harith, duri_kisai]
+    from:
+    - 'wafi 271: بكسر العين'
+  - text: نَعَمۡۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: بفتح العين'
+'7:44:24':
+  hafs: أَن
+  groups:
+  - text: أَن
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 271: بتخفيف نون أن ورفع تاء لعنة'
+    - 'idah 259: بتخفيف أن ورفع تاء لعنة (من الوفاق)'
+  - text: أَنَّ
+    readers: [bazzi, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz,
+      ishaq, idris]
+    from:
+    - 'wafi 271: بتشديد النون ونصب تاء لعنة'
+    - 'idah 259: بتشديد أن ونصب تاء لعنة'
+    - 'idah 259: بتشديد أن ونصب تاء لعنة (من الوفاق)'
+'7:44:25':
+  hafs: لَّعۡنَةُ
+  groups:
+  - text: لَّعۡنَةُ
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 271: بتخفيف نون أن ورفع تاء لعنة'
+    - 'idah 259: بتخفيف أن ورفع تاء لعنة (من الوفاق)'
+  - text: لَعۡنَةَ
+    readers: [bazzi, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz,
+      ishaq, idris]
+    from:
+    - 'wafi 271: بتشديد النون ونصب تاء لعنة'
+    - 'idah 259: بتشديد أن ونصب تاء لعنة'
+    - 'idah 259: بتشديد أن ونصب تاء لعنة (من الوفاق)'
+'7:49:11':
+  hafs: خَوۡفٌ
+  groups:
+  - text: خَوۡفَ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 194: بفتح الفاء من غير تنوين'
+  - text: خَوۡفٌ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 194: بالرفع والتنوين (من الموافقة)'
+    - 'idah 194: كحفص (غير مذكورين)'
+'7:54:15':
+  hafs: يُغۡشِي
+  groups:
+  - text: يُغَشِّي
+    readers: [shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 272: بتثقيل الشين'
+    - 'idah 259: بتشديد الشين مع فتح الغين'
+    - 'idah 259: بتشديد الشين مع فتح الغين (من الوفاق)'
+  - text: يُغۡشِي
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 272: بتخفيف الشين'
+    - 'idah 259: بالتخفيف (من الوفاق)'
+'7:54:20':
+  hafs: وَٱلشَّمۡسَ
+  groups:
+  - text: وَٱلشَّمۡسُ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 272: بالرفع'
+  - text: وَٱلشَّمۡسَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 272: بالنصب'
+'7:54:21':
+  hafs: وَٱلۡقَمَرَ
+  groups:
+  - text: وَٱلۡقَمَرُ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 272: بالرفع'
+  - text: وَٱلۡقَمَرَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 272: بالنصب'
+'7:54:22':
+  hafs: وَٱلنُّجُومَ
+  groups:
+  - text: وَٱلنُّجُومُ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 272: بالرفع'
+  - text: وَٱلنُّجُومَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 272: بالنصب'
+'7:54:23':
+  hafs: مُسَخَّرَٰتِۭ
+  groups:
+  - text: مُسَخَّرَٰتُۢ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 272: بالرفع'
+  - text: مُسَخَّرَٰتِۭ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 272: بالنصب'
+'7:55:4':
+  hafs: وَخُفۡيَةًۚ
+  groups:
+  - text: وَخِفۡيَةً
+    readers: [shuba]
+    from:
+    - 'wafi 259: بكسر الخاء'
+  - text: وَخُفۡيَةًۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 259: بضم الخاء'
+'7:57:1':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:57:4':
+  hafs: ٱلرِّيَٰحَ
+  groups:
+  - text: ٱلرِّيحَ
+    readers: [bazzi, qunbul, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 212: بتوحيد اللفظ (الريح)'
+  - text: ٱلرِّيَٰحَ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 212: كحفص (غير مذكورين)'
+'7:57:5':
+  hafs: بُشۡرَۢا
+  groups:
+  - text: نُشۡرَۢا
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 272: بالنون المضمومة وسكون الشين'
+  - text: نَشۡرَۢا
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 272: بالنون المفتوحة وسكون الشين'
+  - text: نُشُرَۢا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'wafi 272: بالنون والشين المضمومتين'
+  - text: بُشۡرَۢا
+    readers: [shuba, hafs]
+    base: true
+    from:
+    - 'wafi 272: بالباء المضمومة وسكون الشين'
+'7:57:16':
+  hafs: مَّيِّتٖ
+  note: >-
+    idah 204: Yaqub's indefinite mayt (7:57, 35:9) is light, by his asl; idah 205: Abu Jafar's indefinite mayt
+    doubled, by his asl. The doubled options of idah 204-205 for Yaqub are of the definite word, not of this one. wafi
+    232 for the seven.
+  groups:
+  - text: مَّيۡتٖ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ruways, rawh]
+    from:
+    - 'wafi 232: بتخفيف الياء'
+    - 'idah 204: بالتخفيف (على أصله)'
+  - text: مَّيِّتٖ
+    readers: [qalun, warsh, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 232: بتشديد الياء وكسرها'
+    - 'idah 205: بالتشديد'
+'7:57:29':
+  hafs: تَذَكَّرُونَ
+  groups:
+  - text: تَذَكَّرُونَ
+    readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 268: بتخفيف الذال'
+  - text: تَذَّكَّرُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ibn_wardan, ibn_jammaz,
+      ruways, rawh]
+    from:
+    - 'wafi 268: بتشديد الذال'
+'7:58:10':
+  hafs: يَخۡرُجُ
+  groups:
+  - text: يُخۡرِجُ
+    readers: [ibn_wardan]
+    khulf: [ibn_wardan]
+    from:
+    - 'idah 259: بضم الياء وكسر الراء'
+  - text: يَخۡرُجُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [ibn_wardan]
+    base: true
+    from:
+    - 'idah 259: بفتح الياء وضم الراء'
+    - 'idah 259: كحفص (غير مذكورين)'
+'7:58:12':
+  hafs: نَكِدٗاۚ
+  groups:
+  - text: نَكَدٗاۚ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 261: بفتح الكاف'
+  - text: نَكِدٗاۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 261: بكسر الكاف (من الوفاق)'
+    - 'idah 261: كحفص (غير مذكورين)'
+'7:59:14':
+  hafs: غَيۡرُهُۥٓ
+  groups:
+  - text: غَيۡرِهِۦٓ
+    readers: [abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 273: بخفض الراء'
+    - 'idah 260: بخفض الراء'
+  - text: غَيۡرُهُۥٓ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: برفع الراء'
+    - 'idah 260: برفع الراء (من الوفاق)'
+'7:62:1':
+  hafs: أُبَلِّغُكُمۡ
+  groups:
+  - text: أُبۡلِغُكُمۡ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 273: بتخفيف اللام وسكون الباء'
+  - text: أُبَلِّغُكُمۡ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: بتشديد اللام وفتح الباء'
+    - 'idah 258: بتشديد اللام'
+    - 'idah 258: بتشديد اللام (من الوفاق)'
+'7:65:13':
+  hafs: غَيۡرُهُۥٓۚ
+  groups:
+  - text: غَيۡرِهِۦٓۚ
+    readers: [abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 273: بخفض الراء'
+    - 'idah 260: بخفض الراء'
+  - text: غَيۡرُهُۥٓۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: برفع الراء'
+    - 'idah 260: برفع الراء (من الوفاق)'
+'7:68:1':
+  hafs: أُبَلِّغُكُمۡ
+  groups:
+  - text: أُبۡلِغُكُمۡ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 273: بتخفيف اللام وسكون الباء'
+  - text: أُبَلِّغُكُمۡ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: بتشديد اللام وفتح الباء'
+    - 'idah 258: بتشديد اللام'
+    - 'idah 258: بتشديد اللام (من الوفاق)'
+'7:69:22':
+  hafs: بَصۡۜطَةٗۖ
+  groups:
+  - text: بَصۡطَةٗۖ
+    readers: [qalun, warsh, bazzi, ibn_dhakwan, shuba, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, rawh]
+    khulf: [khallad]
+    from:
+    - 'wafi 220: بالصاد'
+    - 'wafi 220: بالصاد فقط'
+    - 'idah 217: بالصاد'
+  - text: بَصۡۜطَةٗۖ
+    readers: [qunbul, duri_abuamr, susi, hisham, hafs, khalaf_an_hamzah, khallad, ruways, ishaq, idris]
+    khulf: [khallad]
+    base: true
+    from:
+    - 'wafi 220: بالسين'
+    - 'idah 217: بالسين'
+'7:73:13':
+  hafs: غَيۡرُهُۥۖ
+  groups:
+  - text: غَيۡرِهِۦۖ
+    readers: [abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 273: بخفض الراء'
+    - 'idah 260: بخفض الراء'
+  - text: غَيۡرُهُۥۖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: برفع الراء'
+    - 'idah 260: برفع الراء (من الوفاق)'
+'7:74:17':
+  hafs: بُيُوتٗاۖ
+  groups:
+  - text: بِيُوتٗاۖ
+    readers: [qalun, bazzi, qunbul, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ishaq, idris]
+    from:
+    - 'wafi 218: بكسر الباء'
+    - 'idah 213: بالكسر'
+  - text: بُيُوتٗاۖ
+    readers: [warsh, duri_abuamr, susi, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 218: بضم الباء'
+    - 'idah 213: بضم الباء'
+'7:75:1':
+  hafs: قَالَ
+  groups:
+  - text: وَقَالَ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 273: بزيادة واو قبل قال'
+  - text: قَالَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: بحذف الواو'
+'7:81:1':
+  hafs: إِنَّكُمۡ
+  groups:
+  - text: أَءِنَّكُمۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 273: بزيادة همزة الاستفهام'
+  - text: إِنَّكُمۡ
+    readers: [qalun, warsh, hafs, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 273: بالإخبار بهمزة واحدة مكسورة'
+'7:85:13':
+  hafs: غَيۡرُهُۥۖ
+  groups:
+  - text: غَيۡرِهِۦۖ
+    readers: [abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 273: بخفض الراء'
+    - 'idah 260: بخفض الراء'
+  - text: غَيۡرُهُۥۖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: برفع الراء'
+    - 'idah 260: برفع الراء (من الوفاق)'
+'7:86:4':
+  hafs: صِرَٰطٖ
+  groups:
+  - text: صِۜرَٰطٖ
+    readers: [qunbul, ruways]
+    from:
+    - 'wafi 50: بالسين'
+    - 'idah 53: بالسين كقنبل'
+  - text: صِرَٰطٖ
+    feature: {name: ishmam, at: 0, of: ص, into: ز}
+    readers: [khalaf_an_hamzah]
+    from:
+    - 'wafi 50: بإشمام الصاد صوت الزاي'
+  - text: صِرَٰطٖ
+    readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 51: بالصاد الخالصة'
+    - 'idah 53: بالصاد الخالصة'
+'7:87:17':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:94:6':
+  hafs: نَّبِيٍّ
+  note: >-
+    Abū Jaʿfar reads the yāʾ, not Nāfiʿ's hamzah (idah 115; al-Budūr).
+  groups:
+  - text: نَّبِيٍّ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 115: بإبدال الهمزة ياء مع الإدغام'
+    - 'wafi 204: بإبدال الهمزة ياء مع الإدغام'
+  - text: نَّبِيٓءٍ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 204: بالهمز'
+'7:96:7':
+  hafs: لَفَتَحۡنَا
+  groups:
+  - text: لَفَتَّحۡنَا
+    readers: [hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways]
+    from:
+    - 'wafi 257: بتشديد التاء'
+    - 'idah 246: بتشديد التاء'
+  - text: لَفَتَحۡنَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 257: بتخفيف التاء'
+    - 'idah 246: بالتخفيف'
+'7:98:1':
+  hafs: أَوَأَمِنَ
+  groups:
+  - text: أَوۡأَمِنَ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 273: بإسكان الواو'
+  - text: أَوَأَمِنَ
+    readers: [duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 273: بفتح الواو'
+'7:101:9':
+  hafs: رُسُلُهُم
+  groups:
+  - text: رُسۡلُهُم
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 251: بإسكان ضم السين'
+  - text: رُسُلُهُم
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 251: بضم السين'
+    - 'idah 212: بضم السين'
+'7:105:2':
+  hafs: عَلَىٰٓ
+  groups:
+  - text: عَلَيَّ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 273: بياء مشددة مفتوحة بعد اللام'
+  - text: عَلَىٰٓ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 273: بألف بعد اللام'
+    - 'idah 261: بالألف'
+    - 'idah 261: بالألف (من الوفاق)'
+'7:107:4':
+  hafs: هِيَ
+  groups:
+  - text: هِيَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'7:108:4':
+  hafs: هِيَ
+  groups:
+  - text: هِيَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'7:112:3':
+  hafs: سَٰحِرٍ
+  groups:
+  - text: سَحِّـٰرٍ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 273: بحاء مفتوحة مشددة ممدودة بعد السين'
+  - text: سَٰحِرٍ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 274: ساحر بألف بعد السين وحاء مكسورة مخففة'
+'7:113:5':
+  hafs: إِنَّ
+  groups:
+  - text: أَءِنَّ
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 273: بهمزتين الأولى مفتوحة للاستفهام'
+  - text: إِنَّ
+    readers: [qalun, warsh, bazzi, qunbul, hafs, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 273: بهمزة واحدة مكسورة على الإخبار'
+'7:114:2':
+  hafs: نَعَمۡ
+  groups:
+  - text: نَعِمۡ
+    readers: [abul_harith, duri_kisai]
+    from:
+    - 'wafi 271: بكسر العين'
+  - text: نَعَمۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 271: بفتح العين'
+'7:117:8':
+  hafs: هِيَ
+  groups:
+  - text: هِيَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'7:117:9':
+  hafs: تَلۡقَفُ
+  groups:
+  - text: تَّلَقَّفُ
+    readers: [bazzi]
+    from:
+    - 'wafi 225: بتشديد التاء وصلا'
+    - 'wafi 274: بتشديد القاف وفتح اللام'
+    wanted: the tā doubling is read only when joined to the word before (هِيَ تَّلَقَّفُ)
+  - text: تَلَقَّفُ
+    readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 274: بتشديد القاف وفتح اللام'
+  - text: تَلۡقَفُ
+    readers: [hafs]
+    base: true
+    from:
+    - 'wafi 274: بتخفيف القاف وسكون اللام'
+    - 'wafi 225: بتخفيف التاء'
+'7:127:15':
+  hafs: سَنُقَتِّلُ
+  groups:
+  - text: سَنُقَتِّلُ
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 274: بضم النون وفتح القاف وكسر التاء مشددة'
+  - text: سَنَقۡتُلُ
+    readers: [qalun, warsh, bazzi, qunbul, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 274: بفتح النون وسكون القاف وضم التاء مخففة'
+'7:137:13':
+  hafs: كَلِمَتُ
+  note: >-
+    The plural of the option is of the place in Yūnus: here all twenty read the singular.
+  groups:
+  - text: كَلِمَتُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 252: بالإفراد'
+    - 'idah 252: كحفص (غير مذكورين)'
+'7:137:29':
+  hafs: يَعۡرِشُونَ
+  groups:
+  - text: يَعۡرُشُونَ
+    readers: [hisham, ibn_dhakwan, shuba]
+    from:
+    - 'wafi 274: بضم الراء'
+  - text: يَعۡرِشُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 274: بكسر الراء'
+'7:138:8':
+  hafs: يَعۡكُفُونَ
+  groups:
+  - text: يَعۡكِفُونَ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 274: بكسر الكاف'
+  - text: يَعۡكُفُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 274: بضم الكاف'
+'7:140:6':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:141:2':
+  hafs: أَنجَيۡنَٰكُم
+  note: >-
+    The Shāmī muṣḥafs have an alif here, without the yāʾ and the nūn of the others (al-Muqniʿ, ed. Qamḥāwī pp. 108,
+    115), and the rasm decides the letters over a print; the reading is the same as with the yāʾ under a dagger alif
+    (wafi 274).
+  groups:
+  - text: أَنجَاكُم
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 274: بحذف الياء والنون'
+  - text: أَنجَيۡنَٰكُم
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 274: بإثبات الياء والنون'
+'7:141:9':
+  hafs: يُقَتِّلُونَ
+  groups:
+  - text: يُقَتِّلُونَ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 274: بضم الياء وفتح القاف وكسر التاء مشددة'
+    - 'idah 261: بضم الياء وفتح القاف وتشديد التاء'
+    - 'idah 261: بضم الياء وفتح القاف وتشديد التاء (من الوفاق)'
+  - text: يَقۡتُلُونَ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 274: بفتح الياء وسكون القاف وضم التاء مخففة'
+'7:142:1':
+  hafs: وَوَٰعَدۡنَا
+  groups:
+  - text: وَوَعَدۡنَا
+    readers: [duri_abuamr, susi, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'idah 195: بحذف الألف بعد الواو'
+    - 'idah 195: بحذف الألف (على أصله)'
+    - 'wafi 202: بحذف الألف بعد الواو'
+  - text: وَوَٰعَدۡنَا
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'idah 195: بإثبات الألف (على أصله)'
+    - 'wafi 202: بإثبات الألف بعد الواو'
+'7:143:9':
+  hafs: أَرِنِيٓ
+  groups:
+  - text: أَرۡنِيٓ
+    readers: [bazzi, qunbul, susi, ruways, rawh]
+    from:
+    - 'wafi 211: بسكون الراء'
+    - 'idah 199: بإسكان الراء'
+  - text: أَرِنِيٓ
+    feature: {name: ikhtilas, at: 1}
+    readers: [duri_abuamr]
+    from:
+    - 'wafi 211: باختلاس كسرة الراء'
+  - text: أَرِنِيٓ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 211: بإشباع كسر الراء'
+    - 'idah 200: بإتمام الكسرة'
+'7:143:29':
+  hafs: دَكّٗا
+  groups:
+  - text: دَكَّآءَ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 274: بحذف التنوين وألف بعد الكاف وهمزة مفتوحة بعدها'
+  - text: دَكّٗا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 274: بالتنوين من غير ألف ولا همز'
+'7:143:39':
+  hafs: وَأَنَا۠
+  groups:
+  - text: وَأَنَا
+    readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 222: بإثبات ألف أنا وصلا قبل همزة قطع مضمومة أو مفتوحة'
+  - text: وَأَنَا۠
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 222: كحفص (غير مذكورين)'
+'7:144:7':
+  hafs: بِرِسَٰلَٰتِي
+  groups:
+  - text: بِرِسَٰلَتِي
+    readers: [qalun, warsh, bazzi, qunbul, ibn_wardan, ibn_jammaz, rawh]
+    from:
+    - 'wafi 275: بحذف الألف على التوحيد'
+    - 'idah 261: بحذف الألف بعد اللام على الإفراد'
+    - 'idah 261: بحذف الألف على الإفراد (من الوفاق)'
+  - text: بِرِسَٰلَٰتِي
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 275: بألف بعد اللام على الجمع'
+    - 'idah 261: بإثبات الألف على الجمع'
+'7:146:20':
+  hafs: ٱلرُّشۡدِ
+  groups:
+  - text: ٱلرَّشَدِ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 275: بفتح الراء والشين'
+  - text: ٱلرُّشۡدِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 275: بضم الراء وسكون الشين'
+'7:148:7':
+  hafs: حُلِيِّهِمۡ
+  groups:
+  - text: حِلِيِّهِمۡ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    from:
+    - 'wafi 275: بكسر الحاء'
+  - text: حَلۡيِهِمۡ
+    readers: [ruways, rawh]
+    from:
+    - 'idah 262: بفتح الحاء وسكون اللام وتخفيف الياء'
+  - text: حُلِيِّهِمۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 262: بضم الحاء وكسر اللام وتشديد الياء كابن عامر'
+    - 'idah 262: بضم الحاء وكسر اللام وتشديد الياء (من الوفاق)'
+    - 'wafi 275: كحفص (غير مذكورين)'
+'7:149:12':
+  hafs: يَرۡحَمۡنَا
+  groups:
+  - text: تَرۡحَمۡنَا
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 275: بـتاء الخطاب'
+  - text: يَرۡحَمۡنَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 275: بياء الغيب'
+'7:149:13':
+  hafs: رَبُّنَا
+  groups:
+  - text: رَبَّنَا
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 275: بـنصب الباء'
+  - text: رَبُّنَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 275: برفع الباء'
+'7:149:14':
+  hafs: وَيَغۡفِرۡ
+  groups:
+  - text: وَتَغۡفِرۡ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 275: بـتاء الخطاب'
+  - text: وَيَغۡفِرۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 275: بياء الغيب'
+'7:150:25':
+  hafs: أُمَّ
+  groups:
+  - text: أُمِّ
+    readers: [hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 275: بكسر الميم'
+  - text: أُمَّ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 275: بفتح الميم'
+'7:155:24':
+  hafs: هِيَ
+  groups:
+  - text: هِيَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'7:157:4':
+  hafs: ٱلنَّبِيَّ
+  groups:
+  - text: ٱلنَّبِيَّ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 204: بإبدال الهمزة ياء مع الإدغام'
+  - text: ٱلنَّبِيٓءَ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 204: بالهمز'
+'7:157:13':
+  hafs: يَأۡمُرُهُم
+  note: >-
+    al-Dūrī has two ways in each word of this kind, the sukūn and the ikhtilās (wafi 203; the same rule for every
+    place). No page has a third way, the full ḍammah.
+  groups:
+  - text: يَأۡمُرۡهُم
+    readers: [duri_abuamr, susi]
+    khulf: [duri_abuamr]
+    from:
+    - 'wafi 202: بإسكان الراء'
+  - text: يَأۡمُرُهُم
+    feature: {name: ikhtilas, at: 3}
+    readers: [duri_abuamr]
+    khulf: [duri_abuamr]
+    from:
+    - 'wafi 203: باختلاس ضمة الراء'
+  - text: يَأۡمُرُهُم
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 195: بإتمام حركة الراء'
+    - 'idah 196: بإتمام حركة الراء (من الوفاق)'
+    - 'wafi 202: كحفص (غير مذكورين)'
+'7:157:26':
+  hafs: إِصۡرَهُمۡ
+  groups:
+  - text: ءَاصَٰرَهُمۡ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 275: بفتح الهمزة ومدها وفتح الصاد ومدها على الجمع'
+  - text: إِصۡرَهُمۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 275: بكسر الهمزة وسكون الصاد على الإفراد'
+'7:158:17':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:158:23':
+  hafs: ٱلنَّبِيِّ
+  groups:
+  - text: ٱلنَّبِيِّ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 204: بإبدال الهمزة ياء مع الإدغام'
+  - text: ٱلنَّبِيٓءِ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 204: بالهمز'
+'7:161:2':
+  hafs: قِيلَ
+  groups:
+  - text: قِيلَ
+    feature: {name: ishmam, at: 0, of: ِ, into: ُ}
+    readers: [hisham, abul_harith, duri_kisai, ruways]
+    from:
+    - 'wafi 201: بإشمام كسر الحرف الأول ضما'
+    - 'idah 189: إشمام الكسرة شيئا من الضم'
+  - text: قِيلَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 190: بالكسرة الخالصة'
+    - 'wafi 201: كحفص (غير مذكورين)'
+'7:161:16':
+  hafs: نَّغۡفِرۡ
+  groups:
+  - text: تُغۡفَرۡ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'wafi 203: بتاء مضمومة وفتح الفاء'
+    - 'idah 262: بتاء التأنيث المضمومة مع فتح الفاء'
+    - 'idah 262: بتاء مضمومة وفتح الفاء (من الوفاق)'
+  - text: نَّغۡفِرۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ishaq, idris]
+    base: true
+    from:
+    - 'wafi 203: بنون مفتوحة وكسر الفاء'
+    - 'idah 262: كعاصم (بالنون وكسر الفاء)'
+'7:161:18':
+  hafs: خَطِيٓـَٰٔتِكُمۡۚ
+  groups:
+  - text: خَطِيٓـَٔتُكُمۡۚ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 275: بالإفراد ورفع التاء'
+  - text: خَطِيٓـَٰٔتُكُمۡۚ
+    readers: [qalun, warsh, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'wafi 275: بالجمع ورفع التاء'
+    - 'idah 262: خطيئاتكم بالجمع مع رفع التاء كورش'
+    - 'idah 262: خطيئاتكم بالجمع مع رفع التاء (من الوفاق)'
+  - text: خَطَٰيَٰكُمۡۚ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 276: خطاياكم'
+  - text: خَطِيٓـَٰٔتِكُمۡۚ
+    readers: [bazzi, qunbul, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 275: بالجمع وكسر التاء'
+    - 'idah 262: كعاصم ومن معه'
+'7:162:8':
+  hafs: قِيلَ
+  groups:
+  - text: قِيلَ
+    feature: {name: ishmam, at: 0, of: ِ, into: ُ}
+    readers: [hisham, abul_harith, duri_kisai, ruways]
+    from:
+    - 'wafi 201: بإشمام كسر الحرف الأول ضما'
+    - 'idah 189: إشمام الكسرة شيئا من الضم'
+  - text: قِيلَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 190: بالكسرة الخالصة'
+    - 'wafi 201: كحفص (غير مذكورين)'
+'7:163:1':
+  hafs: وَسۡـَٔلۡهُمۡ
+  groups:
+  - text: وَسَلۡهُمۡ
+    readers: [bazzi, qunbul, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 245: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
+    - 'idah 120: بنقل حركة الهمزة إلى السين مع حذف الهمزة'
+  - text: وَسۡـَٔلۡهُمۡ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 245: بإبقاء الهمزة وإسكان السين'
+    - 'idah 121: بترك النقل'
+'7:164:15':
+  hafs: مَعۡذِرَةً
+  groups:
+  - text: مَعۡذِرَةٌ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 276: برفع التاء'
+  - text: مَعۡذِرَةً
+    readers: [hafs]
+    base: true
+    from:
+    - 'wafi 276: بنصب التاء'
+'7:165:15':
+  hafs: بَـِٔيسِۭ
+  note: >-
+    Shuʿbah as the rest first, the first wajh al-Wāfī names for him; the other second (wafi 276).
+  groups:
+  - text: بِيسِۭ
+    readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 276: بكسر الباء وياء ساكنة بعدها من غير همز'
+  - text: بِئۡسِۭ
+    readers: [hisham, ibn_dhakwan]
+    from:
+    - 'wafi 276: بكسر الباء وبعدها همزة ساكنة'
+  - text: بَيۡـَٔسِۭ
+    readers: [shuba]
+    khulf: [shuba]
+    from:
+    - 'wafi 276: بفتح الباء وبعدها ياء ساكنة وبعدها همزة مفتوحة'
+  - text: بَـِٔيسِۭ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    khulf: [shuba]
+    first: [shuba]
+    base: true
+    from:
+    - 'wafi 276: بفتح الباء وهمزة مكسورة بعدها ياء ساكنة'
+'7:169:40':
+  hafs: تَعۡقِلُونَ
+  groups:
+  - text: يَعۡقِلُونَ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq,
+      idris]
+    from:
+    - 'wafi 256: بياء الغيب'
+    - 'idah 245: بالغيب'
+  - text: تَعۡقِلُونَ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 256: بتاء الخطاب'
+    - 'idah 245: بتاء الخطاب'
+'7:170:2':
+  hafs: يُمَسِّكُونَ
+  groups:
+  - text: يُمۡسِكُونَ
+    readers: [shuba]
+    from:
+    - 'wafi 276: بتخفيف السين وسكون الميم'
+  - text: يُمَسِّكُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 276: بتشديد السين وفتح الميم'
+'7:172:9':
+  hafs: ذُرِّيَّتَهُمۡ
+  groups:
+  - text: ذُرِّيَّٰتِهِمۡ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways, rawh]
+    from:
+    - 'wafi 276: بالمد وكسر التاء'
+  - text: ذُرِّيَّتَهُمۡ
+    readers: [bazzi, qunbul, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 276: بالقصر وفتح التاء'
+'7:172:19':
+  hafs: تَقُولُواْ
+  groups:
+  - text: يَقُولُواْ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 277: بياء الغيب'
+  - text: تَقُولُواْ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 277: بتاء الخطاب'
+    - 'idah 262: بتاء الخطاب'
+    - 'idah 263: بتاء الخطاب (من الوفاق)'
+'7:173:2':
+  hafs: تَقُولُوٓاْ
+  groups:
+  - text: يَقُولُوٓاْ
+    readers: [duri_abuamr, susi]
+    from:
+    - 'wafi 277: بياء الغيب'
+  - text: تَقُولُوٓاْ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 277: بتاء الخطاب'
+    - 'idah 262: بتاء الخطاب'
+    - 'idah 263: بتاء الخطاب (من الوفاق)'
+'7:178:4':
+  hafs: فَهُوَ
+  groups:
+  - text: فَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: فَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:180:8':
+  hafs: يُلۡحِدُونَ
+  groups:
+  - text: يَلۡحَدُونَ
+    readers: [khalaf_an_hamzah, khallad]
+    from:
+    - 'wafi 277: بفتح الياء والحاء'
+  - text: يُلۡحِدُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 277: بضم الياء وكسر الحاء'
+    - 'idah 263: بضم الياء وكسر الحاء'
+    - 'idah 263: بضم الياء وكسر الحاء (من الوفاق)'
+'7:184:8':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:186:7':
+  hafs: وَيَذَرُهُمۡ
+  groups:
+  - text: وَيَذَرۡهُمۡ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 277: بجزم الراء'
+    - 'wafi 277: بياء الغيب'
+  - text: وَنَذَرُهُمۡ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 277: برفع الراء'
+    - 'wafi 277: بنون العظمة'
+  - text: وَيَذَرُهُمۡ
+    readers: [duri_abuamr, susi, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 277: برفع الراء'
+    - 'wafi 277: بياء الغيب'
+'7:187:15':
+  hafs: هُوَۚ
+  groups:
+  - text: هُوَۚ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:188:23':
+  hafs: أَنَا۠
+  groups:
+  - text: أَنَا
+    readers: [qalun]
+    khulf: [qalun]
+    from:
+    - 'wafi 222: بإثبات ألف أنا وصلا قبل همزة قطع مكسورة'
+  - text: أَنَا۠
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [qalun]
+    base: true
+    from:
+    - 'idah 264: بحذف الألف في الوصل قبل همزة مكسورة'
+    - 'idah 264: بالقصر مطلقا'
+    - 'wafi 222: بحذف ألف أنا وصلا قبل همزة قطع مكسورة'
+    - 'idah 264: كحفص (غير مذكورين)'
+'7:189:1':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:190:6':
+  hafs: شُرَكَآءَ
+  groups:
+  - text: شُرَكَآءَ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 277: بفتح الراء وضم الشين وألف بعد الكاف وهمزة مفتوحة بحذف التنوين'
+  - text: شِرۡكٗا
+    readers: [qalun, warsh, shuba, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 277: بكسر الشين وسكون الراء وتنوين الكاف من غير مد ولا همز'
+'7:193:6':
+  hafs: يَتَّبِعُوكُمۡۚ
+  groups:
+  - text: يَتۡبَعُوكُمۡۚ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 277: بتخفيف التاء مع فتح الباء'
+  - text: يَتَّبِعُوكُمۡۚ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 277: بتشديد التاء مفتوحة مع كسر الباء'
+    - 'idah 261: بتشديد التاء مع كسر الباء'
+    - 'idah 261: بتشديد التاء مع كسر الباء (من الوفاق)'
+'7:195:8':
+  hafs: يَبۡطِشُونَ
+  groups:
+  - text: يَبۡطُشُونَ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 263: بضم الطاء'
+  - text: يَبۡطِشُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 263: بكسر الطاء (من الوفاق)'
+    - 'idah 263: كحفص (غير مذكورين)'
+'7:196:7':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'7:201:6':
+  hafs: طَٰٓئِفٞ
+  groups:
+  - text: طَيۡفٞ
+    readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai, ruways, rawh]
+    from:
+    - 'wafi 278: بحذف الألف بعد الطاء وبعدها ياء ساكنة (طيف)'
+  - text: طَٰٓئِفٞ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz,
+      ishaq, idris]
+    base: true
+    from:
+    - 'wafi 278: بإثبات ألف بعد الطاء وبعدها همزة مكسورة (طائف)'
+'7:202:2':
+  hafs: يَمُدُّونَهُمۡ
+  groups:
+  - text: يُمِدُّونَهُمۡ
+    readers: [qalun, warsh, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 278: بضم الياء وكسر الميم'
+  - text: يَمُدُّونَهُمۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 278: بفتح الياء وضم الميم'
+'7:204:3':
+  hafs: ٱلۡقُرۡءَانُ
+  groups:
+  - text: ٱلۡقُرَانُ
+    readers: [bazzi, qunbul]
+    from:
+    - 'wafi 217: بنقل حركة الهمزة إلى الراء وحذف الهمزة'
+  - text: ٱلۡقُرۡءَانُ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 217: بإثبات الهمز وسكون الراء'

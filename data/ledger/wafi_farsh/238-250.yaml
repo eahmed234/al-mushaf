@@ -1,0 +1,1640 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 238
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "لا يضركم"
+  places: ["3:120:14"]
+  readings:
+  - ruwat: ["qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "kasr of the ḍād, jazm (sukūn) of the rāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "ḍamm of the ḍād, raf and tashdīd of the rāʾ"
+    khulf: false
+  engine_checked:
+  - "qalun «يَضِرۡكُمۡ»"
+  - "bazzi «يَضِرۡكُمُۥ» (ṣilah: uṣūl)"
+  - "hafs «يَضُرُّكُمۡ»"
+- page: 238
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "منزلين (here), منزلون (al-Ankabut)"
+  places: ["3:124:13", "29:34:2"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan"]
+    reading: "tashdīd of the zāy, with fatḥ of the nūn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "takhfīf of the zāy, with sukūn of the nūn"
+    khulf: false
+  engine_checked:
+  - "hisham «مُنَزَّلِينَ», «مُنَزِّلُونَ»"
+  - "hafs «مُنزَلِينَ», «مُنزِلُونَ»"
+- page: 238
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "مسومين"
+  places: ["3:125:15"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "duri_abuamr", "susi", "shuba", "hafs"]
+    reading: "kasr of the wāw"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the wāw"
+    khulf: false
+  engine_checked:
+  - "hafs «مُسَوِّمِينَ»"
+  - "qalun «مُسَوَّمِينَ»"
+- page: 238
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وسارعوا"
+  places: ["3:133:1"]
+  readings:
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan"]
+    reading: "without the wāw before the sīn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "with the wāw before the sīn"
+    khulf: false
+  engine_checked:
+  - "qalun «سَارِعُواْ»"
+  - "hisham «سَارِعُوٓاْ»"
+  - "bazzi «وَسَارِعُواْ»"
+- page: 238
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "قرح، القرح (the three of this surah)"
+  places: ["3:140:3", "3:140:7", "3:172:9"]
+  readings:
+  - ruwat: ["shuba", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the qāf in all three"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the qāf"
+    khulf: false
+  engine_checked:
+  - "shuba «قُرۡحٞ» (3:140:3, 3:140:7), «ٱلۡقُرۡحُۚ» (3:172:9)"
+  - "hafs «قَرۡحٞ», «ٱلۡقَرۡحُۚ»"
+- page: 238
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وكأين (wherever it occurs, with wa or fa)"
+  places: ["3:146:1", "12:105:1", "22:45:1", "22:48:1", "29:60:1", "47:13:1", "65:8:1"]
+  readings:
+  - ruwat: ["bazzi", "qunbul"]
+    reading: "كائن: alif and a hamzah with kasr between the kāf and the nūn, no yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "كأين: hamzah with fatḥ and a yāʾ with kasr and shaddah between the kāf and the nūn, no alif"
+    khulf: false
+  engine_checked:
+  - "bazzi «وَكَآئِن» (3:146:1, 12:105:1), «فَكَآئِن» (22:45:1)"
+  - "hafs «وَكَأَيِّن», «فَكَأَيِّن»"
+- page: 239
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "قاتل معه ربيون"
+  places: ["3:146:4"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "قاتل: alif after the qāf, fatḥ of the qāf and of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "قتل: no alif, ḍamm of the qāf, kasr of the tāʾ"
+    khulf: false
+  engine_checked:
+  - "hafs «قَٰتَلَ»"
+  - "qalun «قُتِلَ»"
+- page: 239
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "الرعب / رعبا (wherever it occurs)"
+  places: ["3:151:6", "8:12:16", "18:18:22", "33:26:12", "59:2:32"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the ʿayn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "sukūn of the ʿayn"
+    khulf: false
+  engine_checked:
+  - "hisham «ٱلرُّعُبَ» (3:151:6, 8:12:16), «رُعُبٗا» (18:18:22), «ٱلرُّعُبَۚ» (59:2:32)"
+  - "hafs «ٱلرُّعۡبَ», «رُعۡبٗا»"
+- page: 239
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "يغشى طائفة"
+  places: ["3:154:9"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "tāʾ of the feminine"
+    khulf: false
+  - ruwat: "rest"
+    reading: "yāʾ of the masculine"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah «تَغۡشٜىٰ» (imālah sign: uṣūl)"
+  - "hafs «يَغۡشَىٰ»"
+- page: 239
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "كله لله"
+  places: ["3:154:32"]
+  readings:
+  - ruwat: ["duri_abuamr", "susi"]
+    reading: "raf of the lām of كله"
+    khulf: false
+  - ruwat: "rest"
+    reading: "naṣb"
+    khulf: false
+  engine_checked:
+  - "susi «كُلُّهُۥ»"
+  - "hafs «كُلَّهُۥ»"
+- page: 239
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "والله بما تعملون بصير (before ولئن قتلتم)"
+  places: ["3:156:35"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "bazzi", "qunbul"]
+    reading: "yāʾ of the ghayb"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb"
+    khulf: false
+  engine_checked:
+  - "bazzi «يَعۡمَلُونَ»"
+  - "qalun «تَعۡمَلُونَ»"
+- page: 239
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "متم، متنا، مت (wherever they occur)"
+  places: ["3:157:7", "3:158:2", "19:23:8", "19:66:5", "21:34:8", "23:35:4", "23:82:3", "37:16:2", "37:53:2", "50:3:2", "56:47:4"]
+  readings:
+  - ruwat: ["shuba", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan"]
+    reading: "ḍamm of the mīm everywhere"
+    khulf: false
+  - ruwat: ["hafs"]
+    reading: "ḍamm of the mīm in this sūrah (3:157, 3:158), kasr elsewhere"
+    khulf: false
+  - ruwat: ["qalun", "warsh", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "kasr of the mīm everywhere"
+    khulf: false
+  engine_checked:
+  - "hafs «مُتُّمۡ» (3:157:7)"
+  - "hafs «مِتُّ» (19:23:8), «مِّتَّ» (21:34:8), «مِتُّمۡ» (23:35:4), «مِتۡنَا» (37:16:2)"
+  - "shuba «مُتُّ», «مُّتَّ», «مُتۡنَا»"
+  - "qalun «مِتُّمۡ» (3:157:7)"
+- page: 239
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "مما يجمعون"
+  places: ["3:157:14"]
+  readings:
+  - ruwat: ["hafs"]
+    reading: "yāʾ of the ghayb"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb"
+    khulf: false
+  engine_checked:
+  - "hafs «يَجۡمَعُونَ»"
+  - "shuba «تَجۡمَعُونَ»"
+- page: 239
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "أن يغل"
+  places: ["3:161:5"]
+  readings:
+  - ruwat: ["qalun", "warsh", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "hisham", "ibn_dhakwan"]
+    reading: "ḍamm of the yāʾ, fatḥ of the ghayn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ, ḍamm of the ghayn"
+    khulf: false
+  engine_checked:
+  - "qalun «يُغَلَّۚ»"
+  - "khalaf_an_hamzah «يُّغَلَّۚ» (shaddah from idghām of أن without ghunnah: uṣūl)"
+  - "hafs «يَغُلَّۚ»"
+- page: 240
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "ما قتلوا (after لو أطاعونا)"
+  places: ["3:168:8"]
+  readings:
+  - ruwat: ["hisham"]
+    reading: "tashdīd of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "takhfīf"
+    khulf: false
+  engine_checked:
+  - "hisham «قُتِّلُواْۗ»"
+  - "ibn_dhakwan «قُتِلُواْۗ»"
+- page: 240
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وما قتلوا (after لو كانوا عندنا ما ماتوا)"
+  places: ["3:156:23"]
+  readings:
+  - ruwat: "all"
+    reading: "takhfīf, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «قُتِلُواْ» (place 3:156:23: 0 farsh places, base text)"
+- page: 240
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "قتلوا (ولا تحسبن الذين قتلوا; and al-Hajj ثم قتلوا أو ماتوا)"
+  places: ["3:169:4", "22:58:7"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan"]
+    reading: "tashdīd of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "takhfīf"
+    khulf: false
+  engine_checked:
+  - "ibn_dhakwan «قُتِّلُواْ» (3:169:4), «قُتِّلُوٓاْ» (22:58:7)"
+  - "hafs «قُتِلُواْ», «قُتِلُوٓاْ»"
+- page: 240
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وقتلوا لأكفرن (the last of this surah) and قتلوا أولادهم (al-Anam)"
+  places: ["3:195:26", "6:140:4"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "bazzi", "qunbul"]
+    reading: "tashdīd of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "takhfīf"
+    khulf: false
+  engine_checked:
+  - "bazzi «وَقُتِّلُواْ» (3:195:26), «قَتَّلُواْ» (6:140:4)"
+  - "hisham «وَقُتِّلُواْ», «قَتَّلُوٓاْ»"
+  - "qalun «وَقُتِلُواْ», «قَتَلُواْ»"
+- page: 240
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "ولا تحسبن الذين قتلوا"
+  places: ["3:169:2"]
+  readings:
+  - ruwat: ["hisham"]
+    reading: "yāʾ of the ghayb (first wajh)"
+    khulf: true
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb; this is hisham's second wajh"
+    khulf: false
+  engine_checked:
+  - "hisham 3:169:2 → يَحۡسَبَنَّ"
+- page: 240
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وأن الله لا يضيع"
+  places: ["3:171:6"]
+  readings:
+  - ruwat: ["abul_harith", "duri_kisai"]
+    reading: "kasr of the hamzah"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the hamzah"
+    khulf: false
+  engine_checked:
+  - "duri_kisai «وَإِنَّ»"
+  - "hafs «وَأَنَّ»"
+  - "khalaf_an_hamzah «وَّأَنَّ» (tanwīn idghām without ghunnah: uṣūl)"
+- page: 240
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "يحزن (wherever it occurs, except لا يحزنهم الفزع الأكبر)"
+  places: ["3:176:2", "5:41:4", "6:33:4", "10:65:2", "12:13:3", "31:23:4", "36:76:2", "58:10:5"]
+  readings:
+  - ruwat: ["qalun", "warsh"]
+    reading: "ḍamm of the yāʾ, kasr of the zāy; at 21:103 fatḥ of the yāʾ and ḍamm of the zāy like the rest"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ, ḍamm of the zāy everywhere"
+    khulf: false
+  engine_checked:
+  - "qalun «يُحۡزِنكَ» (3:176:2), «لَيُحۡزِنُنِيَ» (12:13:3), «لِيُحۡزِنَ» (58:10:5)"
+  - "warsh «يَحۡزُنُهُمُ» (21:103:2, the exception)"
+  - "hafs «يَحۡزُنكَ»"
+- page: 240
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "ولا يحسبن الذين كفروا، ولا يحسبن الذين يبخلون"
+  places: ["3:178:2", "3:180:2"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "tāʾ of the khiṭāb in both"
+    khulf: false
+  - ruwat: "rest"
+    reading: "yāʾ of the ghayb in both"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah «تَحۡسَبَنَّ» (3:178:2)"
+  - "hafs «يَحۡسَبَنَّ»"
+- page: 240
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "والله بما تعملون خبير (3:180)"
+  places: ["3:180:29"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "yāʾ of the ghayb"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb"
+    khulf: false
+  engine_checked:
+  - "bazzi «يَعۡمَلُونَ»"
+  - "hafs «تَعۡمَلُونَ»"
+- page: 240
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "يميز (here and al-Anfal ليميز)"
+  places: ["3:179:11", "8:37:1"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the first yāʾ, fatḥ of the mīm, kasr and shaddah of the second yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the first yāʾ, kasr of the mīm, sukūn of the second yāʾ"
+    khulf: false
+  engine_checked:
+  - "khallad «يُمَيِّزَ», «لِيُمَيِّزَ»"
+  - "hafs «يَمِيزَ», «لِيَمِيزَ»"
+- page: 241
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p240 n10"
+  sura: 3
+  word: "يميز"
+- page: 241
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "سنكتب ما قالوا وقتلهم ... ونقول"
+  places: ["3:181:12", "3:181:15", "3:181:19"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "سيكتب: ḍamm yāʾ in place of the nūn, fatḥ of the tāʾ; raf of the lām of وقتلهم; ويقول with yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "سنكتب: nūn with fatḥ, ḍamm of the tāʾ; naṣb of the lām of وقتلهم; ونقول with nūn"
+    khulf: false
+  engine_checked:
+  - "khallad «سَيُكۡتَبُ», «وَقَتۡلُهُمُ», «وَيَقُولُ»"
+  - "khalaf_an_hamzah «وَّيَقُولُ» (tanwīn idghām without ghunnah: uṣūl)"
+  - "hafs «سَنَكۡتُبُ», «وَقَتۡلَهُمُ», «وَنَقُولُ»"
+- page: 241
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وبالزبر"
+  places: ["3:184:10"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan"]
+    reading: "with an added bāʾ (وبالزبر), as in the Syrian muṣḥaf"
+    khulf: false
+  - ruwat: "rest"
+    reading: "without the bāʾ"
+    khulf: false
+  engine_checked:
+  - "ibn_dhakwan «وَبِٱلزُّبُرِ»"
+  - "hafs «وَٱلزُّبُرِ»"
+- page: 241
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وبالكتاب (والكتاب المنير, 3:184, the word after والزبر)"
+  places: ["3:184:11"]
+  readings:
+  - ruwat: ["hisham"]
+    reading: "with an added bāʾ (وبالكتاب)"
+    khulf: false
+  - ruwat: "rest"
+    reading: "without the bāʾ (ibn_dhakwan named: bāʾ in وبالزبر only)"
+    khulf: false
+  engine_checked:
+  - "hisham 3:184:11 → وَبِٱلۡكِتَٰبِ"
+  - "ibn_dhakwan 3:184:11 → وَٱلۡكِتَٰبِ"
+- page: 241
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "لتبيننه ... ولا تكتمونه"
+  places: ["3:187:8", "3:187:11"]
+  readings:
+  - ruwat: ["shuba", "bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "yāʾ of the ghayb in both verbs"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb in both"
+    khulf: false
+  engine_checked:
+  - "shuba «لَيُبَيِّنُنَّهُۥ», «يَكۡتُمُونَهُۥ»"
+  - "hafs «لَتُبَيِّنُنَّهُۥ», «تَكۡتُمُونَهُۥ»"
+- page: 241
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "لا تحسبن الذين يفرحون"
+  places: ["3:188:2"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "qalun", "warsh", "bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "yāʾ of the ghayb"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb"
+    khulf: false
+  engine_checked:
+  - "qalun «يَحۡسِبَنَّ» (kasr of the sīn: farsh of p227-228)"
+  - "hisham «يَحۡسَبَنَّ»"
+  - "hafs «تَحۡسَبَنَّ»"
+- page: 241
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "فلا تحسبنهم"
+  places: ["3:188:14"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "ḍamm of the bāʾ and yāʾ of the ghayb"
+    khulf: false
+  engine_checked:
+  - "bazzi «يَحۡسِبُنَّهُمُۥ»"
+  - "susi «يَحۡسِبُنَّهُم»"
+  - "hafs «تَحۡسَبَنَّهُم»"
+- page: 242
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "وقاتلوا وقتلوا (here) and فيقتلون ويقتلون (Baraa)"
+  places: ["3:195:25", "3:195:26", "9:111:15", "9:111:16"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "the passive verb first, the active second: وقتلوا وقاتلوا; فيقتلون (passive) ويقتلون (active)"
+    khulf: false
+  - ruwat: "rest"
+    reading: "the reverse: active first, passive second"
+    khulf: false
+  engine_checked:
+  - "khallad «وَقُتِلُواْ» (3:195:25) «وَقَٰتَلُواْ» (3:195:26); «فَيُقۡتَلُونَ» (9:111:15) «وَيَقۡتُلُونَ» (9:111:16)"
+  - "hafs «وَقَٰتَلُواْ» «وَقُتِلُواْ»; «فَيَقۡتُلُونَ» «وَيُقۡتَلُونَ»"
+- page: 242
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 3
+  word: "ياءات الإضافة of Al Imran (six, no readers named)"
+  places: ["3:20:5", "3:36:18", "3:49:11", "3:35:14", "3:41:4", "3:52:8"]
+  readings:
+  - ruwat: "all"
+    reading: "the page lists six yāʾāt al-iḍāfah: وجهي، وإني أعيذها، أني أخلق، مني إنك، اجعل لي، أنصاري إلى الله; no readers"
+    khulf: false
+  engine_checked:
+  - "hafs: 3:20:5 ya_idafa_other opened, 3:35:14 ya_idafa_kasr sukun, 3:36:18 ya_idafa_damm sukun, 3:41:4 ya_idafa_fath sukun, 3:49:11 ya_idafa_fath sukun, 3:52:8 ya_idafa_kasr sukun"
+  - "qalun: all six opened (وَجۡهِيَ، مِنِّيَ، وَإِنِّيَ، لِّيَ، إِنِّيَ، أَنصَارِيَ)"
+- page: 242
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "تساءلون"
+  places: ["4:1:21"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "takhfīf of the sīn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tashdīd of the sīn"
+    khulf: false
+  engine_checked:
+  - "hafs «تَسَآءَلُونَ»"
+  - "qalun «تَسَّآءَلُونَ»"
+- page: 242
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "والأرحام"
+  places: ["4:1:23"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "khafḍ of the mīm"
+    khulf: false
+  - ruwat: "rest"
+    reading: "naṣb of the mīm"
+    khulf: false
+  engine_checked:
+  - "khallad «وَٱلۡأَرۡحَامِۚ»"
+  - "hafs «وَٱلۡأَرۡحَامَۚ»"
+  - "warsh «وَٱلَارۡحَامَۚ» (naql: uṣūl)"
+- page: 242
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "قياما"
+  places: ["4:5:9"]
+  readings:
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan"]
+    reading: "qaṣr: no alif after the yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "madd: alif after the yāʾ"
+    khulf: false
+  engine_checked:
+  - "qalun «قِيَمٗا»"
+  - "hafs «قِيَٰمٗا»"
+- page: 242
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وسيصلون"
+  places: ["4:10:12"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "shuba"]
+    reading: "ḍamm of the yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ"
+    khulf: false
+  engine_checked:
+  - "shuba «وَسَيُصۡلَوۡنَ»"
+  - "hafs «وَسَيَصۡلَوۡنَ»"
+- page: 242
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وإن كانت واحدة"
+  places: ["4:11:20"]
+  readings:
+  - ruwat: ["qalun", "warsh"]
+    reading: "raf of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "naṣb"
+    khulf: false
+  engine_checked:
+  - "warsh «وَٰحِدَةٞ»"
+  - "hafs «وَٰحِدَةٗ»"
+- page: 242
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "يوصي بها (the first and the second)"
+  places: ["4:11:52", "4:12:77"]
+  readings:
+  - ruwat: ["shuba", "hisham", "ibn_dhakwan", "bazzi", "qunbul"]
+    reading: "fatḥ of the ṣād in both"
+    khulf: false
+  - ruwat: ["hafs"]
+    reading: "fatḥ of the ṣād in the second (4:12) only; kasr in the first"
+    khulf: false
+  - ruwat: "rest"
+    reading: "kasr of the ṣād in both"
+    khulf: false
+  engine_checked:
+  - "shuba «يُوصَىٰ» (both)"
+  - "hafs «يُوصِي» (4:11:52), «يُوصَىٰ» (4:12:77)"
+  - "qalun «يُوصِي» (both)"
+- page: 243
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p242 n8"
+  sura: 4
+  word: "يوصي"
+- page: 243
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فلأمه (twice here), في أمها (al-Qasas), في أم الكتاب (al-Zukhruf)"
+  places: ["4:11:41", "4:11:47", "28:59:9", "43:4:3"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "kasr of the hamzah; in al-Nisāʾ in waṣl and waqf, in al-Qaṣaṣ and al-Zukhruf in waṣl only, with ḍamm of the hamzah when starting on أم"
+    khulf: false
+  - ruwat: "rest"
+    reading: "ḍamm of the hamzah, kasr of the mīm"
+    khulf: false
+  engine_checked:
+  - "khallad «فَلِإِمِّهِ» (4:11:41, 4:11:47), «إِمِّهَا» (28:59:9), «إِمِّ» (43:4:3)"
+  - "hafs «فَلِأُمِّهِ», «أُمِّهَا», «أُمِّ»"
+- page: 243
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "أمهاتكم (al-Nahl, al-Nur, al-Zumar, al-Najm)"
+  places: ["16:78:5", "24:61:25", "39:6:18", "53:32:24"]
+  readings:
+  - ruwat: ["abul_harith", "duri_kisai"]
+    reading: "kasr of the hamzah in waṣl, mīm with fatḥ; ḍamm of the hamzah and fatḥ of the mīm at a start"
+    khulf: false
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "kasr of the hamzah and kasr of the mīm in waṣl, in all four; ḍamm of the hamzah and fatḥ of the mīm at a start"
+    khulf: false
+  - ruwat: "rest"
+    reading: "ḍamm of the hamzah, fatḥ of the mīm"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah, khallad 16:78:5 → إِمِّهَٰتِكُمۡ"
+  - "abul_harith, duri_kisai 16:78:5 → إِمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad 24:61:25 → إِمِّهَٰتِكُمۡ"
+  - "abul_harith, duri_kisai 24:61:25 → إِمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad 39:6:18 → إِمِّهَٰتِكُمۡ"
+  - "abul_harith, duri_kisai 39:6:18 → إِمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad 53:32:24 → إِمِّهَٰتِكُمۡۖ"
+  - "abul_harith, duri_kisai 53:32:24 → إِمَّهَٰتِكُمۡۖ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 16:78:5 started on → أُمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 24:61:25 started on → أُمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 39:6:18 started on → أُمَّهَٰتِكُمۡ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 53:32:24 started on → أُمَّهَٰتِكُمۡۖ"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 28:59:9 started on → أُمِّهَا"
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 43:4:3 started on → أُمِّ"
+- page: 243
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "يدخله، يكفر، يعذبه (al-Nisa twice, al-Talaq, al-Taghabun, al-Fath)"
+  places: ["4:13:8", "4:14:7", "65:11:21", "64:9:13", "64:9:16", "48:17:17", "48:17:25"]
+  readings:
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan"]
+    reading: "nūn in place of the yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "yāʾ"
+    khulf: false
+  engine_checked:
+  - "qalun «نُدۡخِلۡهُ» (4:13:8), «نُّكَفِّرۡ» (64:9:13; shaddah from tanwīn idghām: uṣūl), «وَنُدۡخِلۡهُ» (64:9:16), «نُعَذِّبۡهُ» (48:17:25)"
+  - "hafs «يُدۡخِلۡهُ», «يُكَفِّرۡ», «يُعَذِّبۡهُ»"
+- page: 243
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "هذان، هاتين، اللذان، اللذين (wherever they occur)"
+  places: ["20:63:3", "22:19:1", "28:27:8", "4:16:1", "41:29:6"]
+  readings:
+  - ruwat: ["bazzi", "qunbul"]
+    reading: "tashdīd of the nūn; in هذان and اللذان the alif with full madd; in هاتين and اللذين full madd or tawassuṭ"
+    khulf: false
+  engine_checked:
+  - "bazzi «وَٱلَّذَآنِّ» (4:16:1), «هَٰذَٰٓنِّ» (20:63:3), «هَٰذَآنِّ» (22:19:1), «هَٰتَيٓنِّ» (28:27:8), «ٱلَّذَيٓنِّ» (41:29:6)"
+  - "hafs «وَٱلَّذَانِ», «هَٰتَيۡنِ»"
+- page: 244
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p243 n5"
+  sura: 4
+  word: "هذان ..."
+- page: 244
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 28
+  word: "فذانك"
+  places: ["28:32:15"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "tashdīd of the nūn"
+    khulf: false
+  engine_checked:
+  - "susi «فَذَٰٓنِّكَ»"
+  - "hafs «فَذَٰنِكَ»"
+- page: 244
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "كرها (al-Nisa and Baraa)"
+  places: ["4:19:10", "9:53:5"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the kāf"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the kāf"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah «كُرۡهٗاۖ», «كُرۡهٗا»"
+  - "hafs «كَرۡهٗاۖ», «كَرۡهٗا»"
+- page: 244
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 46
+  word: "كرها (twice in al-Ahqaf)"
+  places: ["46:15:7", "46:15:9"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "ibn_dhakwan"]
+    reading: "ḍamm of the kāf in both"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the kāf in both"
+    khulf: false
+  engine_checked:
+  - "ibn_dhakwan «كُرۡهٗا», «كُرۡهٗاۖ»"
+  - "hisham «كَرۡهٗا», «كَرۡهٗاۖ»"
+- page: 244
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "مبينة (all three)"
+  places: ["4:19:21", "65:1:23", "33:30:7"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "shuba"]
+    reading: "fatḥ of the yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "kasr of the yāʾ"
+    khulf: false
+  engine_checked:
+  - "shuba «مُّبَيَّنَةٖۚ» (4:19:21, 65:1:23), «مُّبَيَّنَةٖ» (33:30:7)"
+  - "hafs «مُّبَيِّنَةٖۚ»"
+- page: 244
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 24
+  word: "مبينات (all three)"
+  places: ["24:34:5", "24:46:4", "65:11:6"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "hafs"]
+    reading: "kasr of the yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ"
+    khulf: false
+  engine_checked:
+  - "hisham «مُّبَيِّنَٰتٖ» (24:34:5), «مُبَيِّنَٰتٖ» (65:11:6)"
+  - "qalun «مُّبَيَّنَٰتٖ», «مُبَيَّنَٰتٖ»"
+- page: 245
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "محصنات / المحصنات (all, except the first)"
+  places: ["4:25:8", "4:25:29", "4:25:44", "5:5:14", "5:5:17", "24:4:3", "24:23:4"]
+  readings:
+  - ruwat: ["abul_harith", "duri_kisai"]
+    reading: "kasr of the ṣād, with or without al"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the ṣād"
+    khulf: false
+  engine_checked:
+  - "duri_kisai «ٱلۡمُحۡصِنَٰتِ» (4:25:8, 4:25:44, 24:23:4), «وَٱلۡمُحۡصِنَٰتُ» (5:5:17)"
+  - "hafs «ٱلۡمُحۡصَنَٰتِ»"
+- page: 245
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "والمحصنات من النساء (the first, excepted)"
+  places: ["4:24:1"]
+  readings:
+  - ruwat: "all"
+    reading: "fatḥ of the ṣād, al-Kisai like the others"
+    khulf: false
+  engine_checked:
+  - "all twenty «وَٱلۡمُحۡصَنَٰتُ»"
+- page: 245
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وأحل لكم"
+  places: ["4:24:11"]
+  readings:
+  - ruwat: ["hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the hamzah, kasr of the ḥāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the hamzah and the ḥāʾ"
+    khulf: false
+  engine_checked:
+  - "hafs «وَأُحِلَّ»"
+  - "shuba «وَأَحَلَّ»"
+- page: 245
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فإذا أحصن"
+  places: ["4:25:36"]
+  readings:
+  - ruwat: ["hafs", "bazzi", "qunbul", "duri_abuamr", "susi", "hisham", "ibn_dhakwan", "qalun", "warsh"]
+    reading: "ḍamm of the hamzah, kasr of the ṣād"
+    khulf: false
+  - ruwat: ["shuba", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "fatḥ of the hamzah and the ṣād"
+    khulf: false
+  engine_checked:
+  - "hafs «أُحۡصِنَّ»"
+  - "shuba «أَحۡصَنَّ»"
+- page: 245
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "مدخلا (here and al-Hajj)"
+  places: ["4:31:11", "22:59:2"]
+  readings:
+  - ruwat: "rest"
+    reading: "ḍamm of the mīm (all but Nafi)"
+    khulf: false
+  - ruwat: ["qalun", "warsh"]
+    reading: "fatḥ of the mīm"
+    khulf: false
+  engine_checked:
+  - "qalun «مَّدۡخَلٗا» (both; shaddah from the mīm before it: uṣūl)"
+  - "hafs «مُّدۡخَلٗا»"
+  - "bazzi «مُدۡخَلٗا»"
+- page: 245
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 17
+  word: "مدخل صدق (al-Isra)"
+  places: ["17:80:4"]
+  readings:
+  - ruwat: "all"
+    reading: "ḍamm of the mīm, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «مُدۡخَلَ» (place 17:80:4: 0 farsh places)"
+- page: 245
+  n: 7
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 2
+  word: "سل (amr with no wa or fa before it)"
+  places: ["2:211:1", "68:40:1"]
+  readings:
+  - ruwat: "all"
+    reading: "naql of the hamzah's vowel to the sīn and the hamzah dropped, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «سَلۡ» (2:211:1), «سَلۡهُمۡ» (68:40:1)"
+- page: 245
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "واسألوا / فاسأل ... (amr with wa or fa, wherever)"
+  places: ["4:32:18", "7:163:1", "10:94:8", "12:50:12", "12:82:1", "16:43:9", "17:101:7", "21:7:8", "21:63:6", "23:113:7", "25:59:15", "33:53:42", "43:45:1", "60:10:42"]
+  readings:
+  - ruwat: ["abul_harith", "duri_kisai", "bazzi", "qunbul"]
+    reading: "naql of the hamzah's vowel to the sīn, hamzah dropped"
+    khulf: false
+  - ruwat: "rest"
+    reading: "hamzah kept, sīn with sukūn"
+    khulf: false
+  engine_checked:
+  - "duri_kisai «وَسَلُواْ» (4:32:18), «وَسَلۡهُمۡ» (7:163:1), «فَسَلُوٓاْ» (16:43:9), «فَسَلُوهُنَّ» (33:53:42)"
+  - "bazzi «فَسَلۡهُۥ» (12:50:12)"
+  - "hafs «وَسۡـَٔلُواْ», «فَسۡـَٔلُوٓاْ»"
+- page: 245
+  n: 9
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "يسأل (the muḍāriʿ)"
+  places: ["5:101:5"]
+  readings:
+  - ruwat: "all"
+    reading: "hamzah kept, sīn with sukūn, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «تَسۡـَٔلُواْ» (5:101:5)"
+- page: 246
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "عاقدت"
+  places: ["4:33:9"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "qaṣr: no alif after the ʿayn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "madd: alif after the ʿayn"
+    khulf: false
+  engine_checked:
+  - "hafs «عَقَدَتۡ»"
+  - "qalun «عَٰقَدَتۡ»"
+  - "warsh «عَٰقَدَتَ» (naql: uṣūl)"
+- page: 246
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "بالبخل (here and al-Hadid)"
+  places: ["4:37:5", "57:24:5"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "fatḥ of the khāʾ and of the bāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "sukūn of the khāʾ, ḍamm of the bāʾ"
+    khulf: false
+  engine_checked:
+  - "duri_kisai «بِٱلۡبَخَلِ», «بِٱلۡبَخَلِۗ»"
+  - "hafs «بِٱلۡبُخۡلِ»"
+- page: 246
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وإن تك حسنة"
+  places: ["4:40:9"]
+  readings:
+  - ruwat: ["qalun", "warsh", "bazzi", "qunbul"]
+    reading: "raf of the tāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "naṣb"
+    khulf: false
+  engine_checked:
+  - "bazzi «حَسَنَةٞ»"
+  - "hafs «حَسَنَةٗ»"
+- page: 246
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "لو تسوى بهم الأرض"
+  places: ["4:42:8"]
+  readings:
+  - ruwat: ["shuba", "hafs", "bazzi", "qunbul", "duri_abuamr", "susi"]
+    reading: "ḍamm of the tāʾ, takhfīf of the sīn"
+    khulf: false
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan"]
+    reading: "fatḥ of the tāʾ, tashdīd of the sīn"
+    khulf: false
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "fatḥ of the tāʾ, takhfīf of the sīn"
+    khulf: false
+  engine_checked:
+  - "hafs «تُسَوَّىٰ»"
+  - "qalun «تَسَّوَّىٰ»"
+  - "khallad «تَسَوّٜىٰ» (imālah sign: uṣūl)"
+- page: 246
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "لامستم (here and al-Maida)"
+  places: ["4:43:33", "5:6:35"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "qaṣr: no alif after the lām"
+    khulf: false
+  - ruwat: "rest"
+    reading: "madd: alif after the lām"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah «لَمَسۡتُمُ» (both)"
+  - "hafs «لَٰمَسۡتُمُ» (both)"
+- page: 246
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "إلا قليل منهم"
+  places: ["4:66:15"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan"]
+    reading: "naṣb (قليلا)"
+    khulf: false
+  - ruwat: "rest"
+    reading: "raf"
+    khulf: false
+  engine_checked:
+  - "hisham «قَلِيلٗا»"
+  - "hafs «قَلِيلٞ»"
+- page: 246
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "كأن لم تكن"
+  places: ["4:73:9"]
+  readings:
+  - ruwat: ["hafs", "bazzi", "qunbul"]
+    reading: "tāʾ of the feminine"
+    khulf: false
+  - ruwat: "rest"
+    reading: "yāʾ of the masculine"
+    khulf: false
+  engine_checked:
+  - "hafs «تَكُنۢ»"
+  - "shuba «يَكُنۢ»"
+- page: 247
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "ولا تظلمون فتيلا (before أينما تكونوا)"
+  places: ["4:77:47"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "bazzi", "qunbul"]
+    reading: "yāʾ of the ghayb"
+    khulf: false
+  - ruwat: "rest"
+    reading: "tāʾ of the khiṭāb"
+    khulf: false
+  engine_checked:
+  - "bazzi «يُظۡلَمُونَ»"
+  - "hafs «تُظۡلَمُونَ»"
+- page: 247
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "ولا يظلمون فتيلا (before انظر كيف يفترون)"
+  places: ["4:49:13"]
+  readings:
+  - ruwat: "all"
+    reading: "yāʾ of the ghayb, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «يُظۡلَمُونَ» (place 4:49:13: 0 farsh places)"
+- page: 247
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "بيت طائفة"
+  places: ["4:81:7"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "duri_abuamr", "susi"]
+    reading: "idghām of the tāʾ of بيت into the ṭāʾ of طائفة"
+    khulf: false
+  - ruwat: "rest"
+    reading: "iẓhār"
+    khulf: false
+  engine_checked:
+  - "susi «بَيَّت» then «طَآئِفَةٞ» (no record on the word)"
+  - "khallad «بَيَّت»"
+  - "hafs «بَيَّتَ»"
+- page: 247
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "ṣād sākinah before dāl: أصدق، يصدفون، تصدية، تصديق، فاصدع، قصد، يصدر"
+  places: ["4:87:14", "4:122:18", "6:46:23", "6:157:28", "6:157:35", "8:35:8", "10:37:11", "12:111:13", "15:94:1", "16:9:3", "28:23:23", "99:6:2"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ishmām of the ṣād with zāy"
+    khulf: false
+  - ruwat: "rest"
+    reading: "pure ṣād"
+    khulf: false
+  engine_checked:
+  - "khalaf_an_hamzah 4:87:14 farsh_feature ishmam; 6:157:35 farsh_feature ishmam; 28:23:23 farsh_feature ishmam; 99:6:2 farsh_feature ishmam"
+  - "qalun 4:87:14 no ishmām record"
+- page: 247
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فتبينوا (twice here, and al-Hujurat)"
+  places: ["4:94:9", "4:94:33", "49:6:8"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "فتثبتوا: thāʾ with fatḥ, then bāʾ with fatḥ and shaddah, then tāʾ with ḍamm"
+    khulf: false
+  - ruwat: "rest"
+    reading: "فتبينوا: bāʾ with fatḥ, yāʾ with fatḥ and shaddah, nūn with ḍamm"
+    khulf: false
+  engine_checked:
+  - "duri_kisai «فَتَثَبَّتُواْ» (4:94:9), «فَتَثَبَّتُوٓاْۚ» (4:94:33, 49:6:8)"
+  - "hafs «فَتَبَيَّنُواْ», «فَتَبَيَّنُوٓاْۚ»"
+- page: 248
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p247 n5"
+  sura: 4
+  word: "فتبينوا"
+- page: 248
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "لمن ألقى إليكم السلام (the last in the surah)"
+  places: ["4:94:15"]
+  readings:
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan", "khalaf_an_hamzah", "khallad"]
+    reading: "qaṣr: no alif after the lām"
+    khulf: false
+  - ruwat: "rest"
+    reading: "madd: alif after the lām"
+    khulf: false
+  engine_checked:
+  - "khallad «ٱلسَّلَمَ»"
+  - "hafs «ٱلسَّلَٰمَ»"
+- page: 248
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "السلم (4:90, 4:91, al-Nahl 16:87)"
+  places: ["4:90:30", "4:91:20", "16:87:5"]
+  readings:
+  - ruwat: "all"
+    reading: "no alif after the lām, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «ٱلسَّلَمَ» (4:90:30, 4:91:20), «ٱلسَّلَمَۖ» (16:87:5)"
+- page: 248
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "غير أولي الضرر"
+  places: ["4:95:6"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "bazzi", "qunbul", "duri_abuamr", "susi", "shuba", "hafs"]
+    reading: "raf of the rāʾ"
+    khulf: false
+  - ruwat: ["qalun", "warsh", "hisham", "ibn_dhakwan", "abul_harith", "duri_kisai"]
+    reading: "naṣb"
+    khulf: false
+  engine_checked:
+  - "hafs «غَيۡرُ»"
+  - "qalun «غَيۡرَ»"
+- page: 248
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "فسوف نؤتيه أجرا عظيما"
+  places: ["4:114:24"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "duri_abuamr", "susi"]
+    reading: "yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "nūn"
+    khulf: false
+  engine_checked:
+  - "khallad «يُؤۡتِيهِ»"
+  - "susi «يُوتِيهِ» (ibdāl: uṣūl)"
+  - "hafs «نُؤۡتِيهِ»"
+- page: 248
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "يدخلون (al-Nisa, Maryam, Ghafir the first)"
+  places: ["4:124:12", "19:60:8", "40:40:18"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "duri_abuamr", "susi", "shuba"]
+    reading: "ḍamm of the yāʾ, fatḥ of the khāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ, ḍamm of the khāʾ"
+    khulf: false
+  engine_checked:
+  - "shuba «يُدۡخَلُونَ» (all three)"
+  - "hafs «يَدۡخُلُونَ» (all three)"
+- page: 248
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 40
+  word: "سيدخلون جهنم داخرين (Ghafir the second)"
+  places: ["40:60:11"]
+  readings:
+  - ruwat: ["bazzi", "qunbul", "shuba"]
+    reading: "ḍamm of the yāʾ, fatḥ of the khāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ, ḍamm of the khāʾ"
+    khulf: false
+  engine_checked:
+  - "bazzi «سَيُدۡخَلُونَ»"
+  - "susi «سَيَدۡخُلُونَ»"
+- page: 248
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 35
+  word: "جنات عدن يدخلونها (Fatir)"
+  places: ["35:33:3"]
+  readings:
+  - ruwat: ["duri_abuamr", "susi"]
+    reading: "ḍamm of the yāʾ, fatḥ of the khāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ, ḍamm of the khāʾ"
+    khulf: false
+  engine_checked:
+  - "susi «يُدۡخَلُونَهَا»"
+  - "hafs «يَدۡخُلُونَهَا»"
+- page: 249
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 13
+  word: "جنات عدن يدخلونها (al-Rad and al-Nahl)"
+  places: ["13:23:3", "16:31:3"]
+  readings:
+  - ruwat: "all"
+    reading: "fatḥ of the yāʾ and ḍamm of the khāʾ, agreed"
+    khulf: false
+  engine_checked:
+  - "all twenty «يَدۡخُلُونَهَا» (khalaf_an_hamzah «يَّدۡخُلُونَهَا»: tanwīn idghām, uṣūl)"
+- page: 249
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "أن يصلحا"
+  places: ["4:128:13"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "ḍamm of the yāʾ, sukūn of the ṣād without tashdīd, no alif, kasr of the lām"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the yāʾ and of the ṣād with tashdīd, alif after it, fatḥ of the lām"
+    khulf: false
+  engine_checked:
+  - "hafs «يُصۡلِحَا»"
+  - "qalun «يَصَّٰلَحَا»"
+- page: 249
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وإن تلووا"
+  places: ["4:135:29"]
+  readings:
+  - ruwat: ["hisham", "ibn_dhakwan", "khalaf_an_hamzah", "khallad"]
+    reading: "the first (ḍamm) wāw dropped, ḍamm of the lām, then a sākin madd wāw"
+    khulf: false
+  - ruwat: "rest"
+    reading: "sukūn of the lām, then two wāws, the first with ḍamm, the second sākin"
+    khulf: false
+  engine_checked:
+  - "hisham «تَلُوٓاْ»"
+  - "hafs «تَلۡوُۥٓاْ»"
+- page: 249
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "نزل على رسوله ... أنزل من قبل"
+  places: ["4:136:9", "4:136:14"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai", "qalun", "warsh"]
+    reading: "نزّل: fatḥ of the nūn and the zāy; أنزل: fatḥ of the hamzah and the zāy"
+    khulf: false
+  - ruwat: "rest"
+    reading: "ḍamm of the nūn / hamzah, kasr of the zāy"
+    khulf: false
+  engine_checked:
+  - "hafs «نَزَّلَ», «أَنزَلَ»"
+  - "bazzi «نُزِّلَ», «أُنزِلَ»"
+- page: 249
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "وقد نزل عليكم في الكتاب"
+  places: ["4:140:2"]
+  readings:
+  - ruwat: ["shuba", "hafs"]
+    reading: "fatḥ of the nūn and the zāy"
+    khulf: false
+  - ruwat: "rest"
+    reading: "ḍamm of the nūn, kasr of the zāy"
+    khulf: false
+  engine_checked:
+  - "shuba «نَزَّلَ»"
+  - "qalun «نُزِّلَ»"
+- page: 250
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "سوف يؤتيهم أجورهم"
+  places: ["4:152:12"]
+  readings:
+  - ruwat: ["hafs"]
+    reading: "yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "nūn"
+    khulf: false
+  engine_checked:
+  - "hafs «يُؤۡتِيهِمۡ»"
+  - "shuba «نُؤۡتِيهِمۡ»"
+- page: 250
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "سيؤتيهم أجرا عظيما"
+  places: ["4:162:24"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "yāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "nūn"
+    khulf: false
+  engine_checked:
+  - "khallad «سَيُؤۡتِيهِمۡ»"
+  - "hafs «سَنُؤۡتِيهِمۡ»"
+- page: 250
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "في الدرك الأسفل"
+  places: ["4:145:4"]
+  readings:
+  - ruwat: ["shuba", "hafs", "khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "sukūn of the rāʾ"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the rāʾ"
+    khulf: false
+  engine_checked:
+  - "hafs «ٱلدَّرۡكِ»"
+  - "qalun «ٱلدَّرَكِ»"
+- page: 250
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "differs"
+  sura: 4
+  word: "لا تعدوا في السبت"
+  ruling: "The page gives qalun two wujūh, ikhtilās and iskān of the ʿayn, both with tashdīd of the dāl; the shāriḥ says the poet should have mentioned the iskān. The data gives qalun ikhtilās only, no khulf, and the engine offers no iskān wajh. Order on the page: ikhtilās (the poem) then iskān (added); no preference stated beyond that."
+  places: ["4:154:13"]
+  readings:
+  - ruwat: "rest"
+    reading: "sukūn of the ʿayn, takhfīf of the dāl (the six: all but Nafi)"
+    khulf: false
+  - ruwat: ["warsh"]
+    reading: "full fatḥ of the ʿayn, tashdīd of the dāl"
+    khulf: false
+  - ruwat: ["qalun"]
+    reading: "ikhtilās of the fatḥ of the ʿayn, tashdīd of the dāl (the poem); the shāriḥ adds iskān of the ʿayn with tashdīd as a second wajh (from al-Taysīr)"
+    khulf: true
+  engine_checked:
+  - "qalun «تَعَدُّواْ» with record farsh_feature ikhtilas; no choice offered for the ʿayn"
+  - "warsh «تَعَدُّواْ»"
+  - "hafs «تَعۡدُواْ»"
+- page: 250
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 4
+  word: "زبورا (here and al-Isra), الزبور (al-Anbiya)"
+  places: ["4:163:25", "17:55:15", "21:105:4"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad"]
+    reading: "ḍamm of the zāy"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the zāy"
+    khulf: false
+  engine_checked:
+  - "khallad «زُبُورٗا» (4:163:25, 17:55:15), «ٱلزُّبُورِ» (21:105:4)"
+  - "hafs «زَبُورٗا», «ٱلزَّبُورِ»"
+- page: 250
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "شنآن (both)"
+  places: ["5:2:29", "5:8:11"]
+  readings:
+  - ruwat: ["shuba", "hisham", "ibn_dhakwan"]
+    reading: "sukūn of the nūn"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ of the nūn"
+    khulf: false
+  engine_checked:
+  - "shuba «شَنۡـَٔانُ»"
+  - "hafs «شَنَـَٔانُ»"
+- page: 250
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "أن صدوكم"
+  places: ["5:2:31"]
+  readings:
+  - ruwat: ["duri_abuamr", "susi", "bazzi", "qunbul"]
+    reading: "kasr of the hamzah"
+    khulf: false
+  - ruwat: "rest"
+    reading: "fatḥ"
+    khulf: false
+  engine_checked:
+  - "bazzi «إِن»"
+  - "hafs «أَن»"
+- page: 250
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  sura: 5
+  word: "قاسية"
+  places: ["5:13:7"]
+  readings:
+  - ruwat: ["khalaf_an_hamzah", "khallad", "abul_harith", "duri_kisai"]
+    reading: "qaṣr: no alif after the qāf, tashdīd of the yāʾ (قسيّة)"
+    khulf: false
+  - ruwat: "rest"
+    reading: "madd: alif after the qāf, yāʾ without tashdīd"
+    khulf: false
+  engine_checked:
+  - "khallad «قَسِيَّةٗۖ»"
+  - "hafs «قَٰسِيَةٗۖ»"

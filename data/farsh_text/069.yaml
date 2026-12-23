@@ -1,0 +1,228 @@
+# Sūrah 69: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'69:9:4':
+  hafs: قَبۡلَهُۥ
+  groups:
+  - text: قِبَلَهُۥ
+    readers: [duri_abuamr, susi, abul_harith, duri_kisai, ruways, rawh]
+    from:
+    - 'wafi 372: بكسر القاف وفتح الباء'
+  - text: قَبۡلَهُۥ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan,
+      ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بفتح القاف وإسكان الباء'
+'69:12:5':
+  hafs: أُذُنٞ
+  groups:
+  - text: أُذۡنٞ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 251: بإسكان ضم الذال'
+  - text: أُذُنٞ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 251: بضم الذال'
+    - 'idah 209: بضم الذال'
+'69:16:3':
+  hafs: فَهِيَ
+  groups:
+  - text: فَهۡيَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: فَهِيَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بكسر الهاء'
+    - 'idah 192: تحريك الهاء بالكسر'
+    - 'idah 193: بالكسر (على أصله)'
+'69:18:4':
+  hafs: تَخۡفَىٰ
+  groups:
+  - text: يَخۡفَىٰ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 372: بياء التذكير'
+  - text: تَخۡفَىٰ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 372: بتاء التأنيث'
+'69:19:9':
+  hafs: كِتَٰبِيَهۡ
+  note: >-
+    idah 153 names kitābiyah in al-Ḥāqqah (19, 25) among the words whose hāʾ of sakt Yaʿqūb drops in waṣl and keeps at
+    a stop; the others keep it both ways. Written as 69:28:4 is for him: the small zero on the hāʾ.
+  groups:
+  - text: كِتَٰبِيَه۠
+    readers: [ruways, rawh]
+    from:
+    - 'idah 153: بحذف هاء السكت وصلا'
+  - text: كِتَٰبِيَهۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 153: بإثبات هاء السكت في الحالين'
+'69:20:5':
+  hafs: حِسَابِيَهۡ
+  note: >-
+    idah 153 names ḥisābiyah in al-Ḥāqqah (20, 26) among the words whose hāʾ of sakt Yaʿqūb drops in waṣl and keeps at
+    a stop; the others keep it both ways. Written as 69:28:4 is for him: the small zero on the hāʾ.
+  groups:
+  - text: حِسَابِيَه۠
+    readers: [ruways, rawh]
+    from:
+    - 'idah 153: بحذف هاء السكت وصلا'
+  - text: حِسَابِيَهۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 153: بإثبات هاء السكت في الحالين'
+'69:21:1':
+  hafs: فَهُوَ
+  groups:
+  - text: فَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: فَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'69:25:10':
+  hafs: كِتَٰبِيَهۡ
+  note: >-
+    idah 153 names kitābiyah in al-Ḥāqqah (19, 25) among the words whose hāʾ of sakt Yaʿqūb drops in waṣl and keeps at
+    a stop; the others keep it both ways. Written as 69:28:4 is for him: the small zero on the hāʾ.
+  groups:
+  - text: كِتَٰبِيَه۠
+    readers: [ruways, rawh]
+    from:
+    - 'idah 153: بحذف هاء السكت وصلا'
+  - text: كِتَٰبِيَهۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 153: بإثبات هاء السكت في الحالين'
+'69:26:4':
+  hafs: حِسَابِيَهۡ
+  note: >-
+    idah 153 names ḥisābiyah in al-Ḥāqqah (20, 26) among the words whose hāʾ of sakt Yaʿqūb drops in waṣl and keeps at
+    a stop; the others keep it both ways. Written as 69:28:4 is for him: the small zero on the hāʾ.
+  groups:
+  - text: حِسَابِيَه۠
+    readers: [ruways, rawh]
+    from:
+    - 'idah 153: بحذف هاء السكت وصلا'
+  - text: حِسَابِيَهۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'idah 153: بإثبات هاء السكت في الحالين'
+'69:28:4':
+  hafs: مَالِيَهۡۜ
+  groups:
+  - text: مَالِيَه۠ۜ
+    readers: [khalaf_an_hamzah, khallad, ruways, rawh]
+    from:
+    - 'wafi 372: بحذف هاء السكت'
+    - 'wafi 372: بإثبات هاء السكت في الوقف'
+    - 'idah 152: بحذف هاء السكت'
+    - 'idah 152: بإثبات هاء السكت في الوقف'
+    wanted: 'in waqf they read the hāʾ (options 2, 5): a position the text cannot hold'
+  - text: مَالِيَهۡۜ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بإثبات هاء السكت في الحالين'
+    - 'idah 152: بإثبات هاء السكت في الحالين'
+'69:29:3':
+  hafs: سُلۡطَٰنِيَهۡ
+  groups:
+  - text: سُلۡطَٰنِيَه۠
+    readers: [khalaf_an_hamzah, khallad, ruways, rawh]
+    from:
+    - 'wafi 372: بحذف هاء السكت'
+    - 'wafi 372: بإثبات هاء السكت في الوقف'
+    - 'idah 152: بحذف هاء السكت'
+    - 'idah 152: بإثبات هاء السكت في الوقف'
+    wanted: 'in waqf they read the hāʾ (options 2, 5): a position the text cannot hold'
+  - text: سُلۡطَٰنِيَهۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بإثبات هاء السكت في الحالين'
+    - 'idah 152: بإثبات هاء السكت في الحالين'
+'69:41:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'69:41:7':
+  hafs: تُؤۡمِنُونَ
+  groups:
+  - text: يُؤۡمِنُونَ
+    readers: [bazzi, qunbul, hisham, ibn_dhakwan, ruways, rawh]
+    khulf: [ibn_dhakwan]
+    from:
+    - 'wafi 372: بياء الغيب'
+    - 'idah 377: بياء الغيب'
+  - text: تُؤۡمِنُونَ
+    readers: [qalun, warsh, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: [ibn_dhakwan]
+    base: true
+    from:
+    - 'wafi 372: بتاء الخطاب'
+    - 'idah 377: بالخطاب'
+'69:42:6':
+  hafs: تَذَكَّرُونَ
+  groups:
+  - text: يَذَّكَّرُونَ
+    readers: [bazzi, qunbul, hisham, ibn_dhakwan, ruways, rawh]
+    khulf: [ibn_dhakwan]
+    from:
+    - 'wafi 372: بياء الغيب'
+    - 'idah 377: بياء الغيب'
+    - 'idah 327: بتشديد الذال'
+    - 'wafi 268: بتشديد الذال'
+  - text: تَذَّكَّرُونَ
+    readers: [qalun, warsh, duri_abuamr, susi, ibn_dhakwan, shuba, ibn_wardan, ibn_jammaz]
+    khulf: [ibn_dhakwan]
+    from:
+    - 'wafi 372: بتاء الخطاب'
+    - 'idah 377: بالخطاب'
+    - 'idah 327: بتشديد الذال'
+    - 'wafi 268: بتشديد الذال'
+  - text: تَذَكَّرُونَ
+    readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بتاء الخطاب'
+    - 'idah 377: بالخطاب'
+    - 'idah 327: بتخفيف الذال'
+    - 'wafi 268: بتخفيف الذال'

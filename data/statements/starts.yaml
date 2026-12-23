@@ -1,0 +1,140 @@
+# Edited by hand. Schema: docs/data.md, "statements/" (starts.yaml); checked by python3 -m mushaf_model.validate; read by
+# engine/src/starts.rs. The words a reading starts on otherwise than as they are read joined. Nothing here is read in waṣl:
+# a word no row names starts as the engine reads a passage that begins on it.
+#
+# `forms`: how a start is read, by name. `set`, values its rules take at the word whatever the reader's choice; `as`, the
+# word as that rāwī reads it; `text`, the word written out; `drop_wasl`, the hamzat al-waṣl kept on the rasm and not read;
+# `label`, its name in labels.yaml `start` (a word with one form need not have one).
+#
+# A row names its words (`place`, or `when`: wasl_hamzah, a hamzat al-waṣl before a sākin hamzah;
+# wasl_hamzah_line, the same with the hamzah on the line; naql_al, a hamzah whose
+# vowel the rāwī moved onto the lām of al-) and, for each group of ruwāt, his `forms`, the first his default. A row with a
+# `place` goes before one with a `when`.
+#
+# `resume`: where a reading starts again after a stop on the word, where that is not the next word: at the slot `from`
+# (`self`: the word stopped on); with `form`, only after the stop of that name (waqf_rasm.yaml), and `keep`, inside the
+# word, after so many of its letters.
+
+forms:
+  asl: {label: asl, set: {naql: none, hamz_mufrad_listed: tahqiq}}
+  hamzat_wasl: {label: hamzat_wasl}
+  lam: {label: lam, drop_wasl: true, set: {badal: qasr}}
+  ibdal: {set: {ibdal_sakin: ibdal, badal: qasr}}
+  ituni: {text: ٱۦتُونِي}
+  first_kept: {set: {hamzatayn: tashil, hamzatayn_listed: tashil}}
+  raf: {as: qalun}
+  one_taa: {as: qunbul}
+  one_taa_three: {as: rawh}
+  kasr: {as: rawh}
+  damm: {as: hafs}
+  kasr_hamzah: {text: إِجۡلِ}
+  command: {label: command}
+
+rows:
+- id: ula
+  what: al-ūlā after ʿādan
+  place: ['53:50:4']
+  who:
+  - {readers: qalun abu_amr, forms: [asl, hamzat_wasl, lam], cite: [wafi 107-109, budur 308]}
+  - {readers: abu_jafar yaqub, forms: [asl, hamzat_wasl, lam], cite: [idah 117, budur 308]}
+- id: ism
+  what: al-ism, its lām with a kasrah
+  place: ['49:11:30']
+  who:
+  - {readers: nafi ibn_kathir abu_amr ibn_amir asim hamzah kisai, forms: [hamzat_wasl, lam], cite: [wafi 108-109, budur 301]}
+  - {readers: abu_jafar yaqub khalaf_ashir, forms: [hamzat_wasl, lam], cite: [budur 301]}
+- id: naql_al
+  what: a word with al- and a hamzah moved onto its lām
+  when: naql_al
+  who:
+  - {readers: warsh, forms: [hamzat_wasl, lam], cite: [wafi 108, budur 34]}
+  - {readers: ibn_wardan, forms: [hamzat_wasl, lam], cite: [wafi 108, budur 34]}
+- id: wasl_hamzah
+  what: a sākin hamzah after hamzat al-waṣl, a madd letter at a start for all
+  when: wasl_hamzah
+  who:
+  - {readers: nafi ibn_kathir abu_amr ibn_amir asim hamzah kisai, forms: [ibdal], cite: [wafi 77, wafi 103, budur 57-58]}
+  - {readers: abu_jafar yaqub khalaf_ashir, forms: [ibdal], cite: [idah 43, budur 57-58]}
+- id: wasl_hamzah_line
+  what: the same where the hamzah has no seat (the command of 18:95-96), the yāʾ a small letter in its place
+  when: wasl_hamzah_line
+  who:
+  - {readers: shuba hamzah, forms: [ituni], cite: [wafi 315-316, budur 196]}
+- id: qunbul_two_hamzahs
+  what: the first of two hamzahs, a wāw only after the word before
+  place: ['7:123:3', '67:16:1']
+  who:
+  - {readers: qunbul, forms: [first_kept], cite: [wafi 86-87, budur 122, budur 324]}
+- id: ibrahim_allah
+  place: ['14:2:1']
+  who:
+  - {readers: ruways, forms: [raf], cite: [idah 287, budur 171]}
+- id: abasa_anna
+  place: ['80:25:1']
+  who:
+  - {readers: ruways, forms: [kasr], cite: [idah 287, budur 337]}
+- id: umm
+  what: umm and ummahāt, their kasrah only after the word before
+  place: ['16:78:5', '24:61:25', '28:59:9', '39:6:18', '43:4:3', '53:32:24']
+  who:
+  - {readers: hamzah kisai, forms: [damm], cite: [wafi 243]}
+- id: ajl
+  what: ajl, its hamzah's kasrah given to the nūn before it in waṣl
+  place: ['5:32:2']
+  who:
+  - {readers: abu_jafar, forms: [kasr_hamzah], cite: [budur 92]}
+- id: taat
+  what: the tāʾ merged into another in waṣl only, one tāʾ with no shaddah at a start
+  place: ['2:267:15', '3:103:6', '4:97:3', '5:2:43', '7:117:9', '8:20:8', '8:46:5', '9:52:3', '11:3:19', '11:57:2', '11:105:4',
+          '15:8:2', '20:69:5', '24:15:2', '24:54:7', '26:45:6', '26:221:5', '26:222:1', '33:33:5', '33:52:9', '37:25:4',
+          '49:11:27', '49:12:13', '60:9:16', '67:8:2', '68:38:5', '80:10:3', '92:14:3', '97:4:1']
+  who:
+  - {readers: bazzi, forms: [one_taa], cite: [wafi 225]}
+- id: tanasarun
+  what: the same for Abū Jaʿfar
+  place: ['37:25:4']
+  who:
+  - {readers: abu_jafar, forms: [one_taa_three], cite: [idah 348, budur 269]}
+- id: talazza
+  what: the same for Ruways
+  place: ['92:14:3']
+  who:
+  - {readers: ruways, forms: [one_taa_three], cite: [idah 348, budur 343]}
+- id: isjudu
+  what: the command after yā, one written word with it; a start is on the command, its hamzah with a ḍammah
+  place: ['27:25:2']
+  who:
+  - {readers: kisai, forms: [command], cite: [wafi 334, budur 235]}
+  - {readers: abu_jafar ruways, forms: [command], cite: [budur 235]}
+
+resume:
+- id: ayyan_ma
+  what: never from mā or the verb after it
+  place: ['17:110:7', '17:110:8']
+  from: '17:110:7'
+  who:
+  - {readers: nafi ibn_kathir abu_amr ibn_amir asim hamzah kisai, cite: [wafi 183]}
+  - {readers: abu_jafar yaqub khalaf_ashir, cite: [idah 155]}
+- id: mal
+  what: never from the lām or the word after it, whichever part the stop was on
+  place: ['4:78:30', '18:49:10', '25:7:2', '70:36:1']
+  from: self
+  who:
+  - {readers: nafi ibn_kathir abu_amr ibn_amir asim hamzah kisai, cite: [wafi 181-182]}
+  - {readers: abu_jafar yaqub khalaf_ashir, cite: [idah 157]}
+- id: waykaanna_ya
+  what: after the stop on its yāʾ, from the kāf
+  place: ['28:82:7', '28:82:23']
+  from: self
+  form: on_ya_wayka
+  keep: 2
+  who:
+  - {readers: kisai, cite: [wafi 182]}
+- id: waykaanna_kaf
+  what: after the stop on its kāf, from the hamzah
+  place: ['28:82:7', '28:82:23']
+  from: self
+  form: on_kaf
+  keep: 3
+  who:
+  - {readers: abu_amr, cite: [wafi 182]}

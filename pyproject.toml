@@ -1,0 +1,28 @@
+# The Python side of al-Mushaf. Nothing is installed as a package: every command runs from the repo root
+# (`python -m checks.api --quick`, `python tools/test.py`). This file only pins what those commands need.
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -e ".[render]"     # or just -e . for the checks and the tests
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "al-mushaf"
+version = "0.1.0"
+description = "A muṣḥaf for the twenty riwāyāt: data, engine and renderer"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0",          # data/ (mushaf_core/yamlio.py)
+]
+
+[project.optional-dependencies]
+render = [
+    "uharfbuzz==0.57.0",    # render.shapes; web/test/parity.test.ts compares harfbuzzjs to its file, so keep it pinned
+    "pymupdf>=1.24,<2",     # PDF pages: tools/book.py --pdf, the print tools (2.x pulls in onnxruntime)
+    "numpy>=1.26",          # the print tools
+]
+
+[tool.setuptools]
+packages = []               # run from the repo root; nothing to install

@@ -1,0 +1,506 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 179
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote carried over from page 178 (al-Ibyārī's verses): Yaʿqūb alone keeps fifty-nine yāʾs at the ends of āyāt; the verses name the words (farhabūni, fattaqūni, aṭīʿūni, maʾābi, matābi, ʿiqābi three times, tafḍaḥūni, ʿadhābi, walī dīni and the rest). The main text of page 178 gives the list place by place."
+  places: ["13:36:25", "13:30:28", "15:68:6", "38:8:15", "26:81:4", "109:6:4"]
+  engine_checked:
+  - "ruways 13:36:25 → مَـَٔابِۦ (ya_zaida_listed, kept_both)"
+  - "rawh 13:36:25 → مَـَٔابِۦ (kept_both; same with stop None/False/True)"
+  - "ruways 38:8:15 → عَذَابِۦ (kept_both)"
+  - "ruways 109:6:4 → دِينِۦ (kept_both)"
+  - "ruways 15:68:6 → تَفۡضَحُونِۦ (kept_both)"
+- page: 179
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar (both rāwīs) agrees with Yaʿqūb in keeping, in waṣl, yāʾs that Yaʿqūb keeps after his aṣl Abū ʿAmr: first al-dāʿi in dawata al-dāʿi (al-Baqarah 186)."
+  places: ["2:186:9"]
+  engine_checked:
+  - "ibn_wardan 2:186:9 → ٱلدَّاعِۦ (ya_zaida_listed, kept_wasl)"
+  - "ibn_jammaz 2:186:9 → ٱلدَّاعِۦ (kept_wasl)"
+  - "rawh 2:186:9 → ٱلدَّاعِۦ (kept_both)"
+  - "ishaq 2:186:9 → ٱلدَّاعِ (dropped)"
+- page: 179
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of yawma yadʿu al-dāʿi (al-Qamar 6)."
+  places: ["54:6:5"]
+  engine_checked:
+  - "ibn_wardan 54:6:5 → ٱلدَّاعِۦ (kept_wasl)"
+  - "ibn_jammaz 54:6:5 → ٱلدَّاعِۦ (kept_wasl)"
+  - "rawh 54:6:5 → ٱلدَّاعِۦ (kept_both)"
+  - "qalun 54:6:5 → ٱلدَّاعِ (dropped)"
+- page: 179
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wattaqūni yā ulī al-albāb (al-Baqarah 197)."
+  places: ["2:197:27"]
+  engine_checked:
+  - "ibn_wardan 2:197:27 → وَٱتَّقُونِۦ (kept_wasl)"
+  - "ibn_jammaz 2:197:27 → وَٱتَّقُونِۦ (kept_wasl)"
+  - "ruways 2:197:27 → وَٱتَّقُونِۦ (kept_both)"
+- page: 179
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of falā tasʾalni mā laysa laka bihi ʿilm (Hūd 46)."
+  places: ["11:46:12"]
+  engine_checked:
+  - "ibn_wardan 11:46:12 → تَسۡـَٔلَنِّۦ (kept_wasl)"
+  - "ibn_jammaz 11:46:12 → تَسۡـَٔلَنِّۦ (kept_wasl)"
+  - "rawh 11:46:12 → تَسۡـَٔلۡنِۦ (kept_both)"
+  - "idris 11:46:12 → تَسۡـَٔلۡنِ (dropped)"
+- page: 179
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of ḥattā tuʾtūni mawthiqan (Yūsuf 66)."
+  places: ["12:66:6"]
+  engine_checked:
+  - "ibn_wardan 12:66:6 → تُوتُونِۦ (ibdal_sakin ibdal, ya_zaida_listed kept_wasl)"
+  - "ibn_jammaz 12:66:6 → تُوتُونِۦ (kept_wasl)"
+  - "rawh 12:66:6 → تُؤۡتُونِۦ (kept_both)"
+- page: 179
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wakhshawni walā tashtarū (al-Māʾidah 44); the verse's \"with walā\" marks this place off from the others."
+  places: ["5:44:27"]
+  engine_checked:
+  - "ibn_wardan 5:44:27 → وَٱخۡشَوۡنِۦ (kept_wasl)"
+  - "ibn_jammaz 5:44:27 → وَٱخۡشَوۡنِۦ (kept_wasl)"
+  - "ruways 5:44:27 → وَٱخۡشَوۡنِۦ (kept_both)"
+- page: 180
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excluded by the qualifier: wakhshawnī wa-li-utimma (al-Baqarah 150), whose yāʾ all readers keep in both states."
+  places: ["2:150:26"]
+  engine_checked:
+  - "ibn_wardan 2:150:26 → وَٱخۡشَوۡنِي (no record)"
+  - "ruways 2:150:26 → وَٱخۡشَوۡنِي (no record)"
+- page: 180
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Excluded: wakhshawni al-yawm (al-Māʾidah 3): the yāʾ is dropped in both states by all readers except Yaʿqūb, who keeps it at a stop."
+  places: ["5:3:39"]
+  engine_checked:
+  - "ibn_wardan 5:3:39 → وَٱخۡشَوۡنِۚ (dropped)"
+  - "ruways 5:3:39 → وَٱخۡشَوۡنِۚ (kept_waqf; waṣl reading, no yāʾ)"
+  - "rawh 5:3:39 → وَٱخۡشَوۡنِۚ (kept_waqf)"
+- page: 180
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of bimā ashraktumūni min qabl (Ibrāhīm 22)."
+  places: ["14:22:37"]
+  engine_checked:
+  - "ibn_wardan 14:22:37 → أَشۡرَكۡتُمُونِۦ (kept_wasl)"
+  - "ibn_jammaz 14:22:37 → أَشۡرَكۡتُمُونِۦ (kept_wasl)"
+  - "rawh 14:22:37 → أَشۡرَكۡتُمُونِۦ (kept_both)"
+- page: 180
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wal-bādi in sawāʾan al-ʿākifu fīhi wal-bād (al-Ḥajj 25)."
+  places: ["22:25:16"]
+  engine_checked:
+  - "ibn_wardan 22:25:16 → وَٱلۡبَادِۦۚ (kept_wasl)"
+  - "ibn_jammaz 22:25:16 → وَٱلۡبَادِۦۚ (kept_wasl)"
+  - "ruways 22:25:16 → وَٱلۡبَادِۦۚ (kept_both)"
+  - "ishaq 22:25:16 → وَٱلۡبَادِۚ (dropped)"
+- page: 180
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of walā tukhzūni fī ḍayfī (Hūd 78)."
+  places: ["11:78:20"]
+  engine_checked:
+  - "ibn_wardan 11:78:20 → تُخۡزُونِۦ (kept_wasl)"
+  - "ibn_jammaz 11:78:20 → تُخۡزُونِۦ (kept_wasl)"
+  - "rawh 11:78:20 → تُخۡزُونِۦ (kept_both)"
+- page: 180
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excluded: wattaqū Allāha walā tukhzūni (al-Ḥijr 69): the yāʾ is dropped in both states by all readers except Yaʿqūb, who keeps it in both."
+  places: ["15:69:4"]
+  engine_checked:
+  - "ibn_wardan 15:69:4 → تُخۡزُونِ (dropped; āyah end)"
+  - "ruways 15:69:4 → تُخۡزُونِۦ (kept_both, read with the stop at the āyah end)"
+  - "rawh 15:69:4 → تُخۡزُونِۦ (kept_both)"
+  - "idris 15:69:4 → تُخۡزُونِ (dropped)"
+- page: 180
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wa-qad hadāni (al-Anʿām 80); \"qad\" marks it off from hadānī in al-Anʿām 161 and al-Zumar 57."
+  places: ["6:80:8"]
+  engine_checked:
+  - "ibn_wardan 6:80:8 → هَدَىٰنِۦۚ (imala_ya fath, ya_zaida_listed kept_wasl)"
+  - "ibn_jammaz 6:80:8 → هَدَىٰنِۦۚ (kept_wasl)"
+  - "rawh 6:80:8 → هَدَىٰنِۦۚ (kept_both)"
+- page: 180
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excluded: hadānī in al-Anʿām 161 and al-Zumar 57, whose yāʾ all readers keep in waṣl and at a stop."
+  places: ["6:161:3", "39:57:6"]
+  engine_checked:
+  - "ibn_wardan 6:161:3 → هَدَىٰنِي (imala_ya fath; no yāʾ record)"
+  - "ibn_wardan 39:57:6 → هَدَىٰنِي (imala_ya fath; no yāʾ record)"
+- page: 180
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wattabiʿūni (al-Zukhruf 61); fattabiʿūnī yuḥbibkum Allāh (Āl ʿImrān 31) is kept by all readers."
+  places: ["43:61:7", "3:31:6"]
+  engine_checked:
+  - "ibn_wardan 43:61:7 → وَٱتَّبِعُونِۦۚ (kept_wasl)"
+  - "ibn_jammaz 43:61:7 → وَٱتَّبِعُونِۦۚ (kept_wasl)"
+  - "rawh 43:61:7 → وَٱتَّبِعُونِۦۚ (kept_both)"
+  - "ruways 3:31:6 → فَٱتَّبِعُونِي (no record)"
+- page: 181
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of thumma kīdūni (al-Aʿrāf 195)."
+  places: ["7:195:24"]
+  engine_checked:
+  - "ibn_wardan 7:195:24 → كِيدُونِۦ (kept_wasl)"
+  - "ibn_jammaz 7:195:24 → كِيدُونِۦ (kept_wasl)"
+  - "rawh 7:195:24 → كِيدُونِۦ (kept_both)"
+- page: 181
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of daʿāni in idhā daʿāni (al-Baqarah 186)."
+  places: ["2:186:11"]
+  engine_checked:
+  - "ibn_wardan 2:186:11 → دَعَانِۦۖ (kept_wasl)"
+  - "ibn_jammaz 2:186:11 → دَعَانِۦۖ (kept_wasl)"
+  - "ruways 2:186:11 → دَعَانِۦۖ (kept_both)"
+- page: 181
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of wa-khāfūni in kuntum muʾminīn (Āl ʿImrān 175)."
+  places: ["3:175:8"]
+  engine_checked:
+  - "ibn_wardan 3:175:8 → وَخَافُونِۦ (kept_wasl)"
+  - "ibn_jammaz 3:175:8 → وَخَافُونِۦ (kept_wasl)"
+  - "rawh 3:175:8 → وَخَافُونِۦ (kept_both)"
+- page: 181
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "For all the yāʾs of pages 179-181 that Abū Jaʿfar shares with Yaʿqūb, Abū Jaʿfar keeps the yāʾ in waṣl only and Yaʿqūb keeps it in both states."
+  places: ["2:186:9", "54:6:5", "2:197:27", "11:46:12", "12:66:6", "5:44:27", "14:22:37", "22:25:16", "11:78:20", "6:80:8", "43:61:7", "7:195:24", "2:186:11", "3:175:8"]
+  engine_checked:
+  - "waṣl: all 14 places read kept_wasl (ibn_wardan, ibn_jammaz) and kept_both (ruways, rawh), yāʾ shown (rows above)"
+- page: 181
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In the remaining yāʾs (those Abū Jaʿfar does not share with Yaʿqūb) Abū Jaʿfar follows his aṣl Nāfiʿ: ittabaʿani (Āl ʿImrān 20), yawma yaʾti (Hūd 105), akhkhartani (al-Isrāʾ 62), al-muhtadi (al-Isrāʾ 97), six in al-Kahf (al-muhtadi 17, yahdiyani 24, tarani 39, yuʾtiyani 40, nabghi 64, tuʿallimani 66), ittabiʿūni ahdikum (Ghāfir 38), al-jawāri (al-Shūrā 32), al-munādi (Qāf 41), al-dāʿi (al-Qamar 8), and on page 182 three in al-Fajr (yasri 4, akramani 15, ahānani 16)."
+  places: ["3:20:8", "11:105:2", "17:62:8", "17:97:5", "18:17:27", "18:24:12", "18:39:14", "18:40:4", "18:64:5", "18:66:8", "40:38:5", "42:32:3", "50:41:4", "54:8:3", "89:4:3", "89:15:11", "89:16:10"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz and qalun read kept_wasl at all 17 places; mid-āyah ones show the yāʾ (e.g. ibn_wardan 11:105:2 → يَاتِۦ, 18:64:5 → نَبۡغِۦۚ, 42:32:3 → ٱلۡجَوَارِۦ)"
+  - "ibn_wardan 89:4:3, 89:15:11, 89:16:10 → no yāʾ with the āyah-end stop; (stop=False) يَسۡرِۦ, أَكۡرَمَنِۦ, أَهَٰنَنِۦ"
+  - "ishaq, idris: dropped at all 17"
+- page: 181
+  n: 6
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p179 n2"
+  ruling: "al-dāʿi of al-Baqarah 186 and yadʿu al-dāʿi of al-Qamar 6 are among the yāʾs in which Abū Jaʿfar agrees with Yaʿqūb, named in the Durrah outright."
+- page: 182
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p181 n5"
+  ruling: "The three yāʾs of al-Fajr (4, 15, 16), end of the list of page 181 n 5."
+- page: 182
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "tarani (al-Kahf 39) and ittabiʿūni ahdikum (Ghāfir 38) are in the list because Qālūn keeps their yāʾ; where Nāfiʿ's two rāwīs differ in a yāʾ zāʾidah and the Durrah names no reading for Abū Jaʿfar, he reads as Qālūn."
+  places: ["18:39:14", "40:38:5"]
+  engine_checked:
+  - "ibn_wardan 18:39:14 → تَرَنِۦ (kept_wasl)"
+  - "ibn_jammaz 40:38:5 → ٱتَّبِعُونِۦ (kept_wasl)"
+  - "qalun 40:38:5 → ٱتَّبِعُونِۦ (kept_wasl)"
+- page: 182
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Summary: Abū Jaʿfar keeps the yāʾs the Durrah names for him and the yāʾs his aṣl Nāfiʿ keeps; where Nāfiʿ's rāwīs differ he keeps what Qālūn keeps and drops what Qālūn drops."
+  places: ["27:36:5"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, qalun 27:36:5 → أَتُمِدُّونَنِۦ"
+- page: 182
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote 3 (verses found in some copies of the Durrah): Yazīd (Abū Jaʿfar) keeps the yāʾ where the Durrah names it, elsewhere as his aṣl in waṣl and at a stop, Qālūn where Nāfiʿ's rāwīs differ, and ātāni (al-Naml) as ʿUthmān (Warsh)."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ibn_wardan 27:36:8 → ءَاتَىٰنِۦَ (kept_wasl)"
+- page: 183
+  n: 1
+  state: "differs"
+  reason: "the engine's text moved at 2 of 2 places since the row agreed with the page, first ibn_wardan 36:23:6"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar (beyond Yaʿqūb) keeps the yāʾ in both states in in yuridni al-Raḥmān (Yā Sīn 23) and allā tattabiʿani (Ṭā Hā 93)."
+  places: ["36:23:6", "20:93:2"]
+  engine_checked:
+  - "ibn_wardan 36:23:6 → يُرِدۡنِۦ (kept_both)"
+  - "ibn_jammaz 20:93:2 → تَتَّبِعَنِۦۖ (kept_both)"
+- page: 183
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "In both places Abū Jaʿfar's yāʾ is open (fatḥah) in waṣl and sākin at a stop."
+  places: ["36:23:6", "20:93:2"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 36:23:6 → يُرِدۡنِۦَ"
+  - "ruways, rawh 36:23:6 → يُرِدۡنِ"
+  - "ibn_wardan, ibn_jammaz 20:93:2 → تَتَّبِعَنِۦَۖ"
+  - "ruways, rawh 20:93:2 → تَتَّبِعَنِۦۖ"
+  - "ibn_wardan, ibn_jammaz 36:23:6 stopped on → يُرِدۡنِۦ"
+  - "ibn_wardan, ibn_jammaz 20:93:2 stopped on → تَتَّبِعَنِۦۖ"
+- page: 183
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the yāʾ of yuridni (Yā Sīn 23) in waṣl and keeps it at a stop."
+  places: ["36:23:6"]
+  engine_checked:
+  - "ruways 36:23:6 → يُرِدۡنِ (kept_waqf)"
+  - "rawh 36:23:6 → يُرِدۡنِ (kept_waqf)"
+- page: 183
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb keeps the yāʾ of tattabiʿani (Ṭā Hā 93) sākin in waṣl and at a stop."
+  places: ["20:93:2"]
+  engine_checked:
+  - "ruways 20:93:2 → تَتَّبِعَنِۦۖ (kept_both)"
+  - "rawh 20:93:2 → تَتَّبِعَنِۦۖ (kept_both)"
+- page: 183
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf drops the yāʾ in both states in both places (Yā Sīn 23, Ṭā Hā 93)."
+  places: ["36:23:6", "20:93:2"]
+  engine_checked:
+  - "ishaq 36:23:6 → يُرِدۡنِ (dropped)"
+  - "idris 20:93:2 → تَتَّبِعَنِۖ (dropped)"
+- page: 183
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Footnote (al-Ibyārī): the verse should have said what Abū Jaʿfar does at a stop on ātāni (al-Naml 36): he drops the yāʾ, so that Ibn Wardān is not thought to have both wujūh at a stop as Qālūn does."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ibn_wardan 27:36:8 → ءَاتَىٰنِۦَ (kept_wasl) in waṣl"
+- page: 184
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Wardān keeps in waṣl the yāʾ of yawma al-talāqi and yawma al-tanādi (Ghāfir 15, 32)."
+  places: ["40:15:16", "40:32:6"]
+  engine_checked:
+  - "ibn_wardan 40:15:16 → ٱلتَّلَاقِ with the āyah-end stop; (stop=False) ٱلتَّلَاقِۦ (kept_wasl)"
+  - "ibn_wardan 40:32:6 → ٱلتَّنَادِ with the stop; (stop=False) ٱلتَّنَادِۦ (kept_wasl)"
+- page: 184
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Jammāz drops the yāʾ in both states in both places (Ghāfir 15, 32), and so does Khalaf."
+  places: ["40:15:16", "40:32:6"]
+  engine_checked:
+  - "ibn_jammaz 40:15:16 → ٱلتَّلَاقِ (dropped; the same with stop False and True)"
+  - "ishaq 40:15:16 → ٱلتَّلَاقِ (dropped)"
+  - "idris 40:32:6 → ٱلتَّنَادِ (dropped)"
+- page: 184
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb keeps the yāʾ in both states in both places (each ends an āyah)."
+  places: ["40:15:16", "40:32:6"]
+  engine_checked:
+  - "rawh 40:15:16 → ٱلتَّلَاقِۦ (kept_both; stop None/False/True alike)"
+  - "ruways 40:32:6 → ٱلتَّنَادِۦ (kept_both; stop None/False/True alike)"
+- page: 184
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways keeps the yāʾ in both states in yā ʿibādi fattaqūni (al-Zumar 16)."
+  places: ["39:16:15"]
+  engine_checked:
+  - "ruways 39:16:15 → يَٰعِبَادِۦ (kept_both)"
+- page: 184
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rawḥ, Abū Jaʿfar and Khalaf drop the yāʾ of yā ʿibādi (al-Zumar 16) in both states."
+  places: ["39:16:15"]
+  engine_checked:
+  - "rawh 39:16:15 → يَٰعِبَادِ (dropped)"
+  - "ibn_wardan 39:16:15 → يَٰعِبَادِ (dropped)"
+  - "ishaq 39:16:15 → يَٰعِبَادِ (dropped)"
+- page: 184
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar keeps in waṣl the yāʾ of rabbanā wa-taqabbal duʿāʾi (Ibrāhīm 40), departing from his aṣl as Qālūn reads."
+  places: ["14:40:9"]
+  engine_checked:
+  - "ibn_wardan 14:40:9 → دُعَآءِ with the āyah-end stop; (stop=False) دُعَآءِۦ (kept_wasl)"
+  - "ibn_jammaz 14:40:9 → دُعَآءِ (kept_wasl, āyah-end stop)"
+  - "qalun 14:40:9 → دُعَآءِ (dropped)"
+- page: 184
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf drops the yāʾ in both states in duʿāʾi (Ibrāhīm 40) and atumiddūnani bi-māl (al-Naml 36), departing from his aṣl in both."
+  places: ["14:40:9", "27:36:5"]
+  engine_checked:
+  - "ishaq 14:40:9 → دُعَآءِ (dropped)"
+  - "idris 27:36:5 → أَتُمِدُّونَنِ (dropped)"
+  - "ishaq 27:36:5 → أَتُمِدُّونَنِ (dropped)"
+- page: 185
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Reminder from the idghām kabīr chapter (pages 65, 67): Khalaf reads atumiddūnani (al-Naml 36) with the nūn shown (iẓhār)."
+  places: ["27:36:5"]
+  engine_checked:
+  - "ishaq 27:36:5 → أَتُمِدُّونَنِ (two nūns written)"
+  - "ruways 27:36:5 → أَتُمِدُّوٓننِّۦ (idghām, for contrast)"
+- page: 185
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Rawḥ drops the yāʾ of fa-mā ātāni Allāh (al-Naml 36) in waṣl and keeps it at a stop, by his shaykh Yaʿqūb's rule."
+  places: ["27:36:8"]
+  engine_checked:
+  - "rawh 27:36:8 → ءَاتَىٰنِ (kept_waqf; no yāʾ in waṣl)"
+- page: 185
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ruways keeps the yāʾ of ātāni (al-Naml 36): open in waṣl as his aṣl Abū ʿAmr, sākin at a stop by Yaʿqūb's rule."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ruways 27:36:8 → ءَاتَىٰنِۦَ (kept_both; yāʾ with fatḥah in waṣl, from Ḥafṣ's text)"
+- page: 185
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū Jaʿfar keeps the yāʾ of ātāni (al-Naml 36) open in waṣl, as his aṣl Nāfiʿ, and drops it at a stop by his own rule."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ibn_wardan 27:36:8 → ءَاتَىٰنِۦَ (kept_wasl)"
+  - "ibn_jammaz 27:36:8 → ءَاتَىٰنِۦَ (kept_wasl)"
+- page: 185
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf drops the yāʾ of ātāni (al-Naml 36) in both states, as his aṣl."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ishaq 27:36:8 → ءَاتَىٰنِ (dropped)"
+  - "idris 27:36:8 → ءَاتَىٰنِ (dropped)"
+- page: 185
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Khalaf drop the yāʾ of fa-bashshir ʿibādi (al-Zumar 17) in waṣl and at a stop."
+  places: ["39:17:12"]
+  engine_checked:
+  - "ibn_wardan 39:17:12 → عِبَادِ (dropped; stop None/False/True alike)"
+  - "ishaq 39:17:12 → عِبَادِ (dropped)"
+- page: 185
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the yāʾ of fa-bashshir ʿibādi (al-Zumar 17) in waṣl and keeps it at a stop."
+  places: ["39:17:12"]
+  engine_checked:
+  - "rawh 39:17:12 → عِبَادِۦ with the āyah-end stop (kept_waqf); (stop=False) عِبَادِ"
+  - "ruways 39:17:12 → عِبَادِۦ (kept_waqf, stop)"
+- page: 186
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "From all the above: Khalaf departs from his aṣl and drops the yāʾ zāʾidah in waṣl and at a stop in every place."
+  engine_checked:
+  - "ishaq and idris read dropped at all 42 places tried on pages 179-185"

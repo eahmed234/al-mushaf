@@ -1,0 +1,17 @@
+# What checks/book_quotes.py lets stand although it finds a book's words there. An entry is a path and the hash of the
+# normalised run (`python3 -m checks.book_quotes --emit-allow` prints them; the hash is of the words, never the words), with
+# the reason. Add an entry only for a false positive or a file the maintainer decided to keep; a quote is taken out instead.
+# Without `sha` an entry allows the whole file: only the two poems have such an entry (docs/decisions.md, "The two poems"), and
+# tests/test_book_quotes.py holds the list to that. An entry that matches nothing is itself reported.
+allow:
+  - {path: data/matn/shatibiyyah.yaml, reason: "the poem's text, kept by the maintainer's decision of 2026-12-23: the reader shows a ruling's verse"}
+  - {path: data/matn/durrah.yaml, reason: "the poem's text, by the same decision"}
+  - {path: data/layout/ruku_indopak13.json, sha: 6dd759d6eec2,
+     reason: "false positive: a note naming the print's waqf sign (a formula of blessing on the Prophet, common to every book), not a book's sentence"}
+  - {path: data/layout/ruku_indopak13.json, sha: bfbbb7f5e25a, reason: "false positive: the print's sūrah band name (a heading, not a sentence of a book)"}
+  - {path: data/layout/ruku_indopak13.json, sha: c75297957893, reason: "false positive: the print's sūrah band name (a heading, not a sentence of a book)"}
+  - {path: data/layout/ruku_indopak13.json, sha: dc9decf54fe7, reason: "false positive: the print's sūrah band name (a heading, not a sentence of a book)"}
+  - {path: data/layout/ruku_indopak13.json, sha: 094dd3655980, reason: "false positive: the print's sūrah band name (a heading, not a sentence of a book)"}
+  - {path: data/statements/lexicon.yaml, sha: a549c588a92e,
+     reason: "the `words` list of imālah example words: Qurʾānic words, listed in the order the data has them; one is spelled as the book writes it, not as the muṣḥaf does"}
+  - {path: data/statements/lexicon.yaml, sha: 1b3939da8dfe, reason: "the same list, its second line (two of its words are spelled as the book writes them)"}

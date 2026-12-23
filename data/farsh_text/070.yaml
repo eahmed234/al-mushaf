@@ -1,0 +1,126 @@
+# Sūrah 70: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'70:1:1':
+  hafs: سَأَلَ
+  note: >-
+    The alif that stands for the hamzah bare, as 34:14:13 and KFGQPC's Qālūn and Warsh at 70:1.
+  groups:
+  - text: سَالَ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 372: بألف في مكان الهمزة'
+  - text: سَأَلَ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بهمزة مفتوحة بعد السين'
+'70:4:1':
+  hafs: تَعۡرُجُ
+  groups:
+  - text: يَعۡرُجُ
+    readers: [abul_harith, duri_kisai]
+    from:
+    - 'wafi 372: بياء التذكير'
+  - text: تَعۡرُجُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 372: بتاء التأنيث'
+'70:10:2':
+  hafs: يَسۡـَٔلُ
+  groups:
+  - text: يُسۡـَٔلُ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 377: بضم الياء'
+  - text: يَسۡـَٔلُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 377: بالفتح'
+    - 'idah 377: كحفص (غير مذكورين)'
+'70:11:8':
+  hafs: يَوۡمِئِذِۭ
+  groups:
+  - text: يَوۡمَئِذِۭ
+    readers: [qalun, warsh, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 291: بفتح الميم'
+  - text: يَوۡمِئِذِۭ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways,
+      rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 291: بكسر الميم'
+'70:16:1':
+  hafs: نَزَّاعَةٗ
+  groups:
+  - text: نَزَّاعَةٞ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 373: برفع التاء'
+  - text: نَزَّاعَةٗ
+    readers: [hafs]
+    base: true
+    from:
+    - 'wafi 373: بنصب التاء'
+'70:32:3':
+  hafs: لِأَمَٰنَٰتِهِمۡ
+  groups:
+  - text: لِأَمَٰنَتِهِمُۥ
+    readers: [bazzi, qunbul]
+    from:
+    - 'wafi 326: بحذف الألف بعد النون على التوحيد'
+  - text: لِأَمَٰنَٰتِهِمۡ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 326: بإثبات الألف بعد النون على الجمع'
+'70:33:3':
+  hafs: بِشَهَٰدَٰتِهِمۡ
+  note: >-
+    The vowel or shaddah stands before the small alif, as the spine writes it.
+  groups:
+  - text: بِشَهَٰدَٰتِهِمۡ
+    readers: [hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 373: بإثبات ألف بعد الدال على الجمع'
+    - 'idah 377: بألف بعد الدال على الجمع'
+  - text: بِشَهَٰدَتِهِمۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 373: بحذف الألف على الإفراد'
+    - 'idah 377: بالتوحيد'
+'70:42:5':
+  hafs: يُلَٰقُواْ
+  groups:
+  - text: يَلۡقَوۡاْ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 359: بفتح الياء وسكون اللام وفتح القاف'
+  - text: يُلَٰقُواْ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 359: يلاقوا على أصلهما (كحفص)'
+    - 'idah 359: كحفص (غير مذكورين)'
+'70:43:8':
+  hafs: نُصُبٖ
+  groups:
+  - text: نُصُبٖ
+    readers: [hisham, ibn_dhakwan, hafs]
+    base: true
+    from:
+    - 'wafi 373: بضم النون والصاد'
+  - text: نَصۡبٖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 373: بفتح النون وإسكان الصاد'

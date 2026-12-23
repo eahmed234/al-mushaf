@@ -1,0 +1,296 @@
+/**
+ * The corpus units: each is a list of items (a page view, a slice of HarfBuzz's words, a rāwī), and what to check on
+ * one item.
+ * test/corpus.ts runs them over worker threads and keeps a pass cache; the tests read the totals
+ * (test/layout.test.ts, labels.test.ts, parity.test.ts, global.test.ts, reading.test.ts).
+ *
+ * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
+ * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (web/src,
+ * the checks, the font, ...) is in the unit's code key (corpus.ts), not here.
+ */
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { type FitLine, type PageView } from "../src/layout.ts";
+import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
+import { readerGeometry } from "../src/setting.ts";
+import { catalogueLabeller } from "../src/labels.ts";
+import type { SlimCatalogue } from "../src/publish.ts";
+import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, PUBLISHED_PACKS, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
+import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { messageOf, SectionsFailed } from "./sections.ts";
+import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
+import type { Catalogue } from "../src/options.ts";
+import type { Pack } from "../src/pack.ts";
+
+export const sha256 = (...parts: (string | Uint8Array)[]): string => {
+  const h = createHash("sha256");
+  for (const p of parts) { h.update(p); h.update("\u0000"); }
+  return h.digest("hex");
+};
+
+/** One check on an item, cached on its own: `key` is the sha256 of the bytes it reads; `run` throws when the item
+ *  fails, else returns its contribution (JSON) to the unit's totals. An item's parts that share work (one view's
+ *  layouts) share it through what `prepare` closes over. */
+export interface Part {
+  name: string;
+  key: string;
+  run(): unknown;
+}
+export interface Prepared {
+  parts: Part[];
+}
+/** The one part of an item with a single check: its contribution is the item's own (not under a name). */
+const one = (key: string, run: () => unknown): Prepared => ({ parts: [{ name: "", key, run }] });
+export interface Unit {
+  id: string;
+  /** the test files that read this unit's totals, and the other files whose bytes decide a verdict (the code key) */
+  files: string[];
+  items(): string[];
+  /** items per job, and the order of jobs (higher first) */
+  chunk: number;
+  weight: number;
+  /** a worker's setup, once (the font) */
+  init?(): Promise<void>;
+  prepare(id: string): Prepared;
+}
+
+const here = (f: string) => join(import.meta.dirname, f);
+
+// --- the shaper and font a worker (or the test process) holds ----------------------------------------------------------
+
+let viewCtx: ViewCtx | undefined;
+async function initCtx(): Promise<void> {
+  if (viewCtx) return;
+  const shaper = await loadShaper();
+  viewCtx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
+}
+const ctx = (): ViewCtx => viewCtx ?? (() => { throw new Error("corpus: the unit's init() has not run"); })();
+
+/** The page views' folder (a test may point WEB_CORPUS_VIEWS at a folder of its own). */
+export const viewsDir = () => process.env.WEB_CORPUS_VIEWS ?? VIEWS;
+const stems = (dir: string, how: string): string[] =>
+  readdirSync(need(dir, how)).flatMap((f) => (/^(.+)_p(\d{3})\.json$/.test(f) ? [f.slice(0, -5)] : [])).sort();
+
+// --- views: layout.test.ts, parity.test.ts (page views), labels.test.ts ---------------------------------------------------------
+// The twenty ruwāt's views of a page are one job: the lines they share are fitted once (view_checks.ts `memoFit`), and a
+// view is parsed once for its layouts. Part `views` reads the view alone;
+// part `shaped` the view and HarfBuzz's file; part `labels` the view and its rāwī's published catalogue: a catalogue
+// whose labels change re-runs only that part.
+
+/** Every answer labels.ts `catalogueLabeller` can give from a catalogue: per category or key and wajh, and per place
+ *  only where the place's answer is another (a place entry that labels as its category does changes nothing drawn). */
+export function labelsOf(cat: SlimCatalogue): string {
+  const label = catalogueLabeller(cat);
+  const wujuh = new Map<string, Set<string>>();   // what can be asked of: a key's name before its `@slot`, a category
+  for (const k of cat.keys)
+    for (const c of [k.key.split("@")[0], k.category ?? ""])
+      for (const w of Object.keys(k.labels ?? {})) wujuh.set(c, (wujuh.get(c) ?? new Set()).add(w));
+  const out: unknown[] = [];
+  for (const [c, ws] of [...wujuh].sort(([a], [b]) => (a < b ? -1 : 1))) for (const wajh of [...ws].sort()) out.push([c, wajh, label({ cat: c, wajh, slot: "" })]);
+  for (const k of [...cat.keys].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    const [c, slot] = k.key.split("@");
+    if (slot === undefined) continue;
+    for (const wajh of Object.keys(k.labels ?? {}).sort()) {
+      const at = label({ cat: c, wajh, slot }), any = label({ cat: c, wajh, slot: "" });
+      if (JSON.stringify(at) !== JSON.stringify(any)) out.push([k.key, wajh, at]);
+    }
+  }
+  return JSON.stringify(out);
+}
+const catalogues = new Map<string, { cat: SlimCatalogue; hash: string }>();
+function publishedOf(rawi: string): { cat: SlimCatalogue; hash: string } | null {
+  let c = catalogues.get(rawi);
+  if (!c) {
+    const e = publishedIndex()?.options[rawi];
+    if (!e) return null;
+    const cat = publishedCatalogue(rawi)!;
+    c = { cat, hash: sha256(labelsOf(cat)) };
+    catalogues.set(rawi, c);
+  }
+  return c;
+}
+let shapedTexts: { texts: Set<string>; hash: string } | undefined;
+function shaped(): { texts: Set<string>; hash: string } {
+  return (shapedTexts ??= { texts: new Set(loadShapes().words.map((w) => w.text)), hash: sha256(readFileSync(SHAPES)) });
+}
+const pageOf = (id: string) => id.slice(-3);
+let fits: { page: string; fit: FitLine } | undefined;
+const views: Unit = {
+  id: "views",
+  files: [here("view_checks.ts"), here("layout.test.ts"), here("parity.test.ts"), here("labels.test.ts")],
+  items: () => stems(viewsDir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b)),
+  chunk: 20,
+  weight: 5,
+  init: initCtx,
+  prepare(id) {
+    const bytes = readFileSync(join(viewsDir(), `${id}.json`));
+    const hash = sha256(bytes);
+    let view: PageView | undefined;
+    const parsed = () => (view ??= JSON.parse(bytes.toString("utf8")) as PageView);
+    if (fits?.page !== pageOf(id)) fits = { page: pageOf(id), fit: memoFit() };
+    const fitLine = fits.fit;
+    const parts: Part[] = [{ name: "views", key: hash, run: () => checkView(ctx(), parsed(), fitLine) },
+      { name: "shaped", key: sha256(hash, shaped().hash), run: () => checkShaped(shaped().texts, parsed()) }];
+    const published = publishedOf(id.replace(/_p\d{3}$/, ""));
+    if (published) parts.push({ name: "labels", key: sha256(hash, published.hash), run: () => checkLabels(ctx(), parsed(), published.cat, fitLine) });
+    return { parts };
+  },
+};
+
+// --- shapes: parity.test.ts "every word shapes as HarfBuzz shaped it" -----------------------------------------------------
+
+/** The words of HarfBuzz's file an item holds. */
+const SLICE = 2000;
+const shapes: Unit = {
+  id: "shapes",
+  files: [here("view_checks.ts"), here("parity.test.ts")],
+  items: () => Array.from({ length: Math.ceil(loadShapes().words.length / SLICE) }, (_, i) => String(i * SLICE)),
+  chunk: 1,
+  weight: 3,
+  init: initCtx,
+  prepare(id) {
+    const { font, font_map, words } = loadShapes();
+    const slice = { font, font_map, words: words.slice(+id, +id + SLICE) };
+    return one(sha256(JSON.stringify(slice)), () => checkDump(ctx(), slice));
+  },
+};
+
+// --- global: global.test.ts, a rāwī's pairs and random choices in small items ----------------------------------------------
+
+const PAIRS = 6, RANDOMS = 4;
+interface PackSet { packs: Pack[]; hash: string; catHash: string; pairs: Record<string, string>[]; unbound: string[] }
+const packSets = new Map<string, PackSet>();
+function packSet(rawi: string): PackSet {
+  let s = packSets.get(rawi);
+  if (!s) {
+    const packs = allPacks(rawi);
+    // the key is what refuses a choice (pack_checks.ts refusalOf): a page whose words alone changed refuses the same ones
+    const h = createHash("sha256");
+    for (const p of packs) h.update(JSON.stringify(p));
+    const c = cat(rawi);
+    s = { packs, hash: h.digest("hex"), catHash: sha256(readFileSync(join(OPT, `${rawi}.json`))), pairs: constraintPairs(c), unbound: unboundOf(rawi, c) };
+    packSets.set(rawi, s);
+  }
+  return s;
+}
+let choicesAll: ReturnType<typeof randomChoices> | undefined;
+const global: Unit = {
+  id: "global",
+  files: [here("pack_checks.ts"), here("global.test.ts"), here("packs.ts")],
+  items() {
+    const out: string[] = [];
+    for (const rawi of ruwatWithConstraints()) {
+      const c = cat(rawi);
+      out.push(`${rawi}|unbound`);
+      for (let i = 0; i * PAIRS < constraintPairs(c).length; i++) out.push(`${rawi}|pairs|${i}`);
+      for (let i = 0; i * RANDOMS < 40; i++) out.push(`${rawi}|random|${i}`);
+    }
+    return out;
+  },
+  chunk: 16,   // (a rāwī's packs are read once for the items of a job)
+  weight: 9,
+  prepare(id) {
+    const [rawi, kind, n] = id.split("|");
+    const s = packSet(rawi);
+    if (kind === "unbound") return one(sha256(s.catHash, JSON.stringify(s.unbound)), () => ({ ...EMPTY_GLOBAL, unbound: s.unbound.length, report: s.unbound }));
+    if (kind === "pairs") {
+      const pairs = s.pairs.slice(+n * PAIRS, (+n + 1) * PAIRS);
+      return one(sha256(s.catHash, s.hash, JSON.stringify(pairs)), () => checkPairs(rawi, s.packs, pairs));
+    }
+    choicesAll ??= randomChoices(ruwatWithConstraints());
+    const choices = choicesAll[rawi].slice(+n * RANDOMS, (+n + 1) * RANDOMS);
+    return one(sha256(s.catHash, s.hash, JSON.stringify(choices)), () => checkRandom(rawi, s.packs, choices));
+  },
+};
+const EMPTY_GLOBAL = { pairs: 0, refused: 0, unbound: 0, report: [] as string[], random: 0, randomRefused: 0 };
+
+// --- reading: reading.test.ts, the vectors of the model build in ranges of selections ---------------------------------------
+
+const SELECTIONS = 3000;
+const CATCH_ON = "warsh";   // the rāwī the broken-input scans of "the vectors catch" run on
+const CATCH = ["binds", "drop", "cut"];
+let vectors: Record<string, Vec> | undefined;
+const vecHashes = new Map<string, string>();
+const catalogueOf = new Map<string, Catalogue>();
+const broken = new Map<string, Catalogue>();
+const reading: Unit = {
+  id: "reading",
+  files: [here("pack_checks.ts"), here("reading.test.ts")],
+  items() {
+    const d = vectorData();
+    if (!d) return [];
+    const out: string[] = [];
+    for (const r of Object.keys(d.vec).sort()) {
+      out.push(`${r}|rows`);
+      for (let from = 0; from < d.vec[r].count; from += SELECTIONS) out.push(`${r}|full|${from}`);
+      if (r === CATCH_ON) {
+        for (const v of CATCH) for (let from = 0; from < d.vec[r].count; from += SELECTIONS) out.push(`${r}|${v}|${from}`);
+        out.push(`${r}|skip|0`);
+      }
+    }
+    return out;
+  },
+  chunk: 1,
+  weight: 10,
+  prepare(id) {
+    const [r, kind, from] = id.split("|");
+    vectors ??= readVectors()!;
+    const v = vectors[r];
+    if (!vecHashes.has(r)) vecHashes.set(r, sha256(readFileSync(join(MODEL(), `options/${r}.json`)), JSON.stringify(v)));
+    if (!catalogueOf.has(r)) catalogueOf.set(r, modelCatalogue(r));
+    const c = catalogueOf.get(r)!;
+    const key = sha256(vecHashes.get(r)!, kind, from ?? "");
+    const lo = +from, hi = lo + SELECTIONS;
+    if (kind === "rows") return one(key, () => checkVectorsRows(r, c, v));
+    if (kind === "full") return one(key, () => checkVectorsFull(r, c, v, lo, hi));
+    if (kind === "skip") return one(key, () => partialMismatches(c, v, skipUnset));
+    return one(key, () => {
+      if (!broken.has(kind)) broken.set(kind, brokenCatalogue(kind, c));
+      return mismatchesIn(broken.get(kind)!, v, lo, hi);
+    });
+  },
+};
+
+export const UNITS: Record<string, Unit> = { views, shapes, global, reading };
+
+// --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
+
+/** `cached`: the keys an item's parts passed under (corpus.ts's cache). */
+export interface Job { unit: string; items: { id: string; cached?: Record<string, string> }[] }
+export interface PartResult {
+  key: string;
+  /** the part's key is its cached one: the cached contribution stands */
+  hit?: true;
+  c?: unknown;
+}
+export interface ItemResult {
+  unit: string;
+  id: string;
+  parts?: Record<string, PartResult>;
+  /** the failed sections (`tag: message`), tag first */
+  fail?: string[];
+}
+export async function runJob(job: Job): Promise<ItemResult[]> {
+  const unit = UNITS[job.unit];
+  await unit.init?.();
+  const out: ItemResult[] = [];
+  for (const { id, cached } of job.items) {
+    const parts: Record<string, PartResult> = {};
+    const fail: string[] = [];
+    try {
+      for (const part of unit.prepare(id).parts) {
+        if (cached?.[part.name] === part.key) { parts[part.name] = { key: part.key, hit: true }; continue; }
+        try {
+          parts[part.name] = { key: part.key, c: part.run() };
+        } catch (e) {
+          fail.push(...(e instanceof SectionsFailed ? e.fails : [`crash: ${messageOf(e)}`]));
+        }
+      }
+    } catch (e) {
+      fail.push(`crash: ${messageOf(e)}`);
+    }
+    out.push(fail.length ? { unit: job.unit, id, fail } : { unit: job.unit, id, parts });
+  }
+  return out;
+}

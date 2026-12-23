@@ -1,0 +1,299 @@
+/**
+ * The corpus runner itself (test/corpus.ts): its pass cache must not hide a page that changed, and the per-page checks
+ * (test/view_checks.ts, pack_checks.ts) must each fail on the input they are there to catch. The speed-ups are proved
+ * output-identical here: layouts that share a fit are the layouts a fit of their own makes.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { catalogueLabeller, type RuleLabeller } from "../src/labels.ts";
+import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
+import { layoutPage, type FitLine, type PageView } from "../src/layout.ts";
+import { readerGeometry } from "../src/setting.ts";
+import { globalConflicts } from "../src/options.ts";
+import type { Pack } from "../src/pack.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { createHash } from "node:crypto";
+import { fontBytes, loadShaper, loadShapes, loadView, publishedCatalogue, VIEWS } from "../scripts/node.ts";
+import { codeKey, runUnits } from "./corpus.ts";
+import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
+import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
+import { SectionsFailed } from "./sections.ts";
+import { checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, cat, modelCatalogue, PACKS, randomChoices, readVectors, refusalOf, refusedOn, selection } from "./pack_checks.ts";
+
+const shaper = await loadShaper();
+const ctx: ViewCtx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
+
+/** The sections a check failed, as their tags. */
+function failedTags(fn: () => unknown): string[] {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof SectionsFailed) return [...new Set(e.fails.map((f) => f.slice(0, f.indexOf(":"))))];
+    throw e;
+  }
+  return [];
+}
+const viewCopy = (rawi: string, page: number): PageView => structuredClone(loadView(rawi, page));
+
+// --- the pass cache -----------------------------------------------------------------------------------------------
+
+const ENV = ["WEB_CORPUS_VIEWS", "WEB_CACHE_DIR", "WEB_NO_CACHE"] as const;
+async function inScratch<T>(fn: (dir: string, viewsDir: string) => Promise<T>): Promise<T> {
+  const saved = ENV.map((k) => process.env[k]);
+  const dir = mkdtempSync(join(tmpdir(), "corpus-test-"));
+  const views = join(dir, "views");
+  mkdirSync(views);
+  for (const f of ["hafs_p001", "hafs_p002", "warsh_p019"]) copyFileSync(join(VIEWS, `${f}.json`), join(views, `${f}.json`));
+  process.env.WEB_CORPUS_VIEWS = views;
+  process.env.WEB_CACHE_DIR = join(dir, "cache");
+  delete process.env.WEB_NO_CACHE;
+  try {
+    return await fn(dir, views);
+  } finally {
+    ENV.forEach((k, i) => (saved[i] === undefined ? delete process.env[k] : (process.env[k] = saved[i])));
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const run = async () => (await runUnits(["views"], { jobs: 0 })).views;
+
+test("the cache: a page that passed is not checked again, its contribution to the totals stands; a page altered after its pass is checked again and fails; a failure is never cached", async () => {
+  await inScratch(async (dir, views) => {
+    assert.equal(viewsDir(), views);
+    const r1 = await run();
+    assert.deepEqual([r1.items, r1.hits, r1.ran, r1.failures.length], [3, 0, 3, 0]);
+    const words = Object.values(r1.contrib).reduce((a, c) => a + c.views.words, 0);
+    assert.ok(words > 100, `${words} words`);
+    // the second run checks nothing, and the totals are the same
+    const r2 = await run();
+    assert.deepEqual([r2.hits, r2.ran, r2.failures.length], [3, 0, 0]);
+    assert.deepEqual(r2.contrib, r1.contrib);
+    // a page altered after its cached pass: its key changed, so it is checked, and the check fails
+    const f = join(views, "hafs_p002.json");
+    const good = readFileSync(f, "utf8");
+    writeFileSync(f, JSON.stringify({ ...JSON.parse(good), schema: 4 }));
+    const r3 = await run();
+    assert.deepEqual([r3.hits, r3.ran], [2, 0]);
+    assert.equal(r3.failures.length, 1);
+    assert.equal(r3.failures[0].id, "hafs_p002");
+    assert.ok(r3.failures[0].fails.some((m) => m.startsWith("schema5:")), JSON.stringify(r3.failures));
+    assert.ok(!("hafs_p002" in JSON.parse(readFileSync(join(dir, "cache/views.json"), "utf8")).items), "the failure is not in the cache");
+    // still broken: checked again, still fails (nothing served from the cache)
+    assert.equal((await run()).failures.length, 1);
+    // put right: checked again and passes; the other two stay cached
+    writeFileSync(f, good);
+    const r5 = await run();
+    assert.deepEqual([r5.hits, r5.ran, r5.failures.length], [2, 1, 0]);
+  });
+});
+
+test("the cache: WEB_NO_CACHE reads and writes none; a cache made under other code is not used", async () => {
+  await inScratch(async (dir) => {
+    process.env.WEB_NO_CACHE = "1";
+    assert.deepEqual([(await run()).ran, existsSync(join(dir, "cache"))], [3, false]);
+    delete process.env.WEB_NO_CACHE;
+    assert.equal((await run()).ran, 3);
+    const file = join(dir, "cache/views.json");
+    const made = readFileSync(file, "utf8");
+    process.env.WEB_NO_CACHE = "1";
+    const off = await run();
+    assert.deepEqual([off.hits, off.ran], [0, 3]);
+    assert.equal(readFileSync(file, "utf8"), made, "left as it was");
+    delete process.env.WEB_NO_CACHE;
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(made), code: "some other code" }));
+    const other = await run();
+    assert.deepEqual([other.hits, other.ran], [0, 3]);
+    assert.equal((await run()).hits, 3);
+  });
+});
+
+test("the code key follows each file that decides a verdict", () => {
+  const dir = mkdtempSync(join(tmpdir(), "corpus-key-"));
+  try {
+    const f = join(dir, "check.ts");
+    writeFileSync(f, "a");
+    const key = () => codeKey({ ...UNITS.views, files: [f] });
+    const a = key();
+    assert.equal(key(), a);
+    // the key is memoised per file within a process: a changed file is read in a new process (each test run), so the
+    // unit's own file list is what to vary here
+    const g = join(dir, "other.ts");
+    writeFileSync(g, "b");
+    assert.notEqual(codeKey({ ...UNITS.views, files: [g] }), a);
+    assert.notEqual(codeKey({ ...UNITS.views, files: [f, g] }), a);
+    assert.notEqual(codeKey(UNITS.shapes), codeKey(UNITS.views));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// --- the speed-ups are output-identical ---------------------------------------------------------------------------
+
+test("layouts that share one fit are the layouts a fit of their own makes (marks on, marks off, with labels), over the ruwāt of a page", () => {
+  let n = 0, fits = 0;
+  const counted: FitLine = Object.assign((...a: Parameters<FitLine>) => (fits++, fitMadina(...a)), { pause: fitMadina.pause });
+  const same = (v: PageView, fitLine: FitLine, label?: RuleLabeller) => {
+    for (const opt of [{}, { marks: false }, { label }]) {
+      const own = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: ctx.geom, ...opt });
+      const shared = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: ctx.geom, ...opt, fitLine });
+      assert.deepEqual(shared, own, `${v.rawi} p${v.page} ${JSON.stringify(Object.keys(opt))}`);
+      n++;
+    }
+  };
+  for (const page of [1, 2, 6, 19, 106, 300, 604]) {
+    const fitLine = memoFit(counted);
+    for (const rawi of ["hafs", "shuba", "qalun", "warsh", "duri_abuamr", "susi", "khalaf_an_hamzah"]) {
+      const v = viewCopy(rawi, page), cat = publishedCatalogue(rawi);
+      same(v, fitLine, cat ? catalogueLabeller(cat) : undefined);
+      // a line that differs in its words, or only in where a dot stands, is another line
+      const word = v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((i) => i.t === "word" && i.text != null)!;
+      if (word.t === "word") {
+        word.dot = [[0, 1]];
+        same(v, fitLine);
+        word.text = word.text!.slice(0, -1);
+        same(v, fitLine);
+      }
+    }
+  }
+  assert.equal(n, 7 * 7 * 9);
+  assert.ok(fits < n * 15 / 4, `${fits} fits for ${n} layouts: the lines are shared`);
+});
+
+// --- each check fails on the input it is for -----------------------------------------------------------------------
+
+test("checkView: it passes a real view, and fails each section on a view or a layout that breaks it", () => {
+  const good = loadView("warsh", 19);
+  assert.deepEqual(failedTags(() => checkView(ctx, good)), []);
+  const firstWord = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((i) => i.t === "word")!;
+  const firstAyah = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((i) => i.t === "ayah")!;
+  const viewBreaks: [string, (v: PageView) => void][] = [
+    ["schema5", (v) => { v.schema = 4; }],
+    ["fontblock", (v) => { v.font.sha256 = "0".repeat(64); }],
+    ["bars", (v) => { v.rules.push({ ...v.rules[0], id: 99999, differs: true, placed: false, off_page: false }); }],
+    ["ayah", (v) => { const a = firstAyah(v); if (a.t === "ayah") a.text = "x"; }],
+    // a ḥizb sign at a line's end, with no word after it
+    ["signs", (v) => { const l = v.lines.find((x) => x.type === "text"); if (l?.type === "text") l.items.push({ t: "hizb", slot: "9:9:9" } as (typeof l.items)[number]); }],
+    ["words", (v) => { v.schema = 4; }],   // the layout warns of a schema it was not made for
+  ];
+  for (const [tag, brk] of viewBreaks) {
+    const v = viewCopy("warsh", 19);
+    brk(v);
+    assert.ok(failedTags(() => checkView(ctx, v)).includes(tag), `${tag}: not caught`);
+  }
+  // a Kūfī view's word has its slot's verse: a word whose slot names another verse is not in the verse the view numbers
+  const hafs = viewCopy("hafs", 2);
+  assert.deepEqual(failedTags(() => checkView(ctx, hafs)), []);
+  const w = firstWord(hafs) as { slot: string };
+  const [s0, a0, w0] = w.slot.split(":");
+  w.slot = `${s0}:${+a0 + 3}:${w0}`;
+  assert.ok(failedTags(() => checkView(ctx, hafs)).includes("verseOf"), "verseOf: not caught");
+  const slot = (firstWord(good) as { slot: string }).slot;
+  const layoutBreaks: [string, ViewCtx["layout"]][] = [
+    ["words", (sh, v, o) => { const dl = layoutPage(sh, v, o); return { ...dl, glyphs: dl.glyphs.filter((g) => g.slot !== slot) }; }],
+    ["bars_off", (sh, v, o) => {
+      const dl = layoutPage(sh, v, o);
+      return o.marks === false ? { ...dl, decorations: [...dl.decorations, { kind: "bar", x1: 0, x2: 1, y: 0, colour: "#000000", width: 1, dash: null, label: "x", slot }] } : dl;
+    }],
+    ["layout", () => { throw new Error("a layout that throws"); }],
+  ];
+  for (const [tag, layout] of layoutBreaks) assert.ok(failedTags(() => checkView({ ...ctx, layout }, good)).includes(tag), `${tag}: not caught`);
+});
+
+test("checkLabels: a drawn text that is no label fails; a rule bar no label names is counted", () => {
+  const v = loadView("warsh", 19);
+  const c = publishedCatalogue("warsh");
+  if (!c) return;   // no published packs: labels.test.ts skips too
+  const ok = checkLabels(ctx, v, c);
+  assert.ok(ok.bars > 0 && ok.unlabelled.length === 0, JSON.stringify(ok));
+  const stray: ViewCtx["layout"] = (sh, vv, o) => {
+    const dl = layoutPage(sh, vv, o);
+    return { ...dl, decorations: [...dl.decorations, { kind: "label", x: 0, y: 0, text: "madd_arid:tawassut", size: 99, colour: "#000000", anchor: "start", font: "x" }] };
+  };
+  assert.deepEqual(failedTags(() => checkLabels({ ...ctx, layout: stray }, v, c)), ["labels"]);
+  const bare = checkLabels(ctx, v, { ...c, keys: [] });
+  assert.ok(bare.unlabelled.length > 0 && bare.labelled === 0, JSON.stringify(bare));
+});
+
+test("checkDump: a word that shapes differently, a font that differs, a font map that differs", () => {
+  const { font, font_map, words } = loadShapes();
+  const good = { font, font_map, words: words.slice(0, 50) };
+  assert.deepEqual(failedTags(() => checkDump(ctx, good)), []);
+  const moved = structuredClone(good);
+  moved.words[0].advance += 1;
+  assert.deepEqual(failedTags(() => checkDump(ctx, moved)), ["words"]);
+  const glyph = structuredClone(good);
+  glyph.words[0].glyphs[0].g += 1;
+  assert.deepEqual(failedTags(() => checkDump(ctx, glyph)), ["words"]);
+  const other = structuredClone(good);
+  other.font.sha256 = "0".repeat(64);
+  assert.deepEqual(failedTags(() => checkDump(ctx, other)), ["font"]);
+  const map = structuredClone(good);
+  map.font_map["U+0000"] = "U+0001";
+  assert.deepEqual(failedTags(() => checkDump(ctx, map)), ["font_map"]);
+});
+
+test("checkShaped: a view's text HarfBuzz has not shaped fails", () => {
+  const shaped = new Set(loadShapes().words.map((w) => w.text));
+  const v = viewCopy("warsh", 19);
+  assert.ok(checkShaped(shaped, v) > 100);
+  const word = v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((i) => i.t === "word")!;
+  if (word.t === "word") word.text += "\u0640";
+  assert.deepEqual(failedTags(() => checkShaped(shaped, v)), ["shaped"]);
+});
+
+test("checkPairs, checkRandom: a global check that refuses where no page does fails", () => {
+  const c = cat("warsh");
+  const refused = constraintPairs(c).find((p) => globalConflicts(c, p).length > 0)!;
+  assert.ok(refused);
+  // no built page refuses anything (there are none): the global check's refusal has no page behind it
+  assert.deepEqual(failedTags(() => checkPairs("warsh", [], [refused])), ["pairs"]);
+  assert.deepEqual(failedTags(() => checkRandom("warsh", [], [refused])), ["random"]);
+  assert.deepEqual(failedTags(() => checkPairs("warsh", [], [{}])), []);
+});
+
+test("checkVectorsFull, checkVectorsRows: a vector that disagrees with the global check fails", () => {
+  const vec = readVectors();
+  if (!vec || !vec.khallad) return;   // no model build with vectors: reading.test.ts skips too
+  const c = modelCatalogue("khallad"), v = vec.khallad;
+  assert.deepEqual(failedTags(() => checkVectorsFull("khallad", c, v, 0, 3000)), []);
+  const flipped = { ...v, refused: (v.refused[0] === "1" ? "0" : "1") + v.refused.slice(1) };
+  assert.deepEqual(failedTags(() => checkVectorsFull("khallad", c, flipped, 0, 3000)), ["vectors"]);
+  assert.deepEqual(failedTags(() => checkVectorsRows("khallad", c, v)), []);
+  const rows = { ...v, rows: { 0: ["no_such_row"] } };
+  assert.deepEqual(failedTags(() => checkVectorsRows("khallad", c, rows)), ["vectors"]);
+  assert.ok(Object.keys(selection(v, 0)).length > 0);
+});
+
+test("what is kept of a pack for the global check refuses what the whole pack refuses", () => {
+  const rawi = "warsh";
+  const c = cat(rawi);
+  const dir = join(PACKS, rawi);
+  const whole = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().slice(0, 4)
+    .flatMap((f) => Object.values(JSON.parse(readFileSync(join(dir, f), "utf8")).pages)) as Pack[];
+  const choices = [...constraintPairs(c), ...randomChoices([rawi])[rawi]];
+  const refuse = (ps: Pack[]) => choices.map((ch) => refusedOn(ps, c, ch));
+  const want = refuse(whole);
+  assert.deepEqual(refuse(whole.map(refusalOf)), want);
+  assert.ok(want.some((x) => x.length) && want.some((x) => !x.length));
+  // broken input: the constraints left out
+  assert.notDeepEqual(refuse(whole.map((p) => ({ ...refusalOf(p), constraints: [] }))), want);
+});
+
+test("labelsOf changes when a rule's label does, and not for a place that labels as its category", () => {
+  const c = publishedCatalogue("warsh");
+  if (!c) return;   // no published packs: labels.test.ts skips too
+  const whole = c.keys.find((k) => !k.key.includes("@") && k.category === k.key && k.labels)!;
+  const wajh = Object.keys(whole.labels!)[0], slot = "999:1:1";
+  const ask = { cat: whole.key, wajh, slot };
+  const withKey = (k: object) => ({ ...c, keys: [...c.keys, { ...whole, key: `${whole.key}@${slot}`, ...k }] }) as typeof c;
+  const before = [labelsOf(c), catalogueLabeller(c)(ask)];
+  assert.deepEqual([labelsOf(withKey({})), catalogueLabeller(withKey({}))(ask)], before);
+  // broken input: the place, then the category, labelled otherwise
+  const place = withKey({ label: "other" });
+  assert.notDeepEqual(catalogueLabeller(place)(ask), before[1]);
+  assert.notEqual(labelsOf(place), before[0]);
+  const other = { ...c, keys: c.keys.map((k) => (k === whole ? { ...k, label: "other" } : k)) };
+  assert.notEqual(labelsOf(other), before[0]);
+});

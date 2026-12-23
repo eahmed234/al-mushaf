@@ -1,0 +1,8 @@
+node_modules/
+# the native projects: made by `npx cap add android|ios` (scripts/android.mjs does it) and not committed for now
+/android/
+/ios/
+.DS_Store
+# a run's results (logs, screenshots, JSON)
+report/
+/build/

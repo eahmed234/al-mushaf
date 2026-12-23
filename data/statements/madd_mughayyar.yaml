@@ -1,0 +1,102 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+# The length of a madd letter before a hamzah that is changed (wafi 92, 94-95): the madd, for the hamzah that was there, and
+# the qaṣr, for the change. Two keys and not one, because the page orders the two lengths by the cause: the madd first
+# where the hamzah is eased and its trace stays, the qaṣr first where it is dropped. A rāwī with no such word (Ḥafṣ) is
+# given the rule's own two lengths, his muttaṣil's (muttasil.yaml) first; no word of his asks it.
+- id: muttasil_tashil
+  rule: muttasil_tashil
+  kind: case
+  where: {}
+  values:
+    qalun: [tawassut, qasr]
+    warsh: [ishba, qasr]
+    bazzi: [tawassut, qasr]
+    qunbul: [tawassut, qasr]
+    duri_abuamr: [tawassut, qasr]
+    susi: [tawassut, qasr]
+    hisham: [tawassut, qasr]
+    ibn_dhakwan: [tawassut, qasr]
+    shuba: [tawassut, qasr]
+    hafs: [tawassut, qasr]
+    khalaf_an_hamzah: [ishba, qasr]
+    khallad: [ishba, qasr]
+    abul_harith: [tawassut, qasr]
+    duri_kisai: [tawassut, qasr]
+    ibn_wardan: [tawassut, qasr]
+    ibn_jammaz: [tawassut, qasr]
+    ruways: [tawassut, qasr]
+    rawh: [tawassut, qasr]
+    ishaq: [tawassut, qasr]
+    idris: [tawassut, qasr]
+    default: [tawassut, qasr]
+  cite:
+    qalun: [wafi 94, wafi 95]
+    warsh: [wafi 94, wafi 342, wafi 343]
+    bazzi: [wafi 94, wafi 95, wafi 342]
+    qunbul: [wafi 94, wafi 95]
+    duri_abuamr: [wafi 94, wafi 95, wafi 342]
+    susi: [wafi 94, wafi 95, wafi 342]
+    hisham: [wafi 94, wafi 95]
+    ibn_dhakwan: [wafi 94, wafi 95]
+    shuba: [wafi 94, wafi 95]
+    hafs: [wafi 94, wafi 95]
+    khalaf_an_hamzah: [wafi 94, wafi 114]
+    khallad: [wafi 94, wafi 114]
+    abul_harith: [wafi 94, wafi 95]
+    duri_kisai: [wafi 94, wafi 95]
+    ibn_wardan: [idah 112, idah 113]
+    ibn_jammaz: [idah 112, idah 113]
+    ruways: [idah 43, wafi 94, wafi 95]
+    rawh: [idah 43, wafi 94, wafi 95]
+    ishaq: [idah 43, wafi 94, wafi 95]
+    idris: [idah 43, wafi 94, wafi 95]
+# The first of two like hamzahs across two words dropped (hamzatayn_kal, isqat_ula). `as_munfasil`: the letter's length is
+# the munfaṣil's, so its qaṣr with a qaṣr of the munfaṣil and its tawassuṭ with a tawassuṭ (wafi 95). `tawassut`: the madd
+# with a qaṣr of the munfaṣil.
+- id: muttasil_isqat
+  rule: muttasil_isqat
+  kind: case
+  where: {}
+  values:
+    qalun: [as_munfasil, tawassut]
+    warsh: [as_munfasil, tawassut]
+    bazzi: [as_munfasil, tawassut]
+    qunbul: [as_munfasil, tawassut]
+    duri_abuamr: [as_munfasil, tawassut]
+    susi: [as_munfasil, tawassut]
+    hisham: [as_munfasil, tawassut]
+    ibn_dhakwan: [as_munfasil, tawassut]
+    shuba: [as_munfasil, tawassut]
+    hafs: [as_munfasil, tawassut]
+    khalaf_an_hamzah: [as_munfasil, tawassut]
+    khallad: [as_munfasil, tawassut]
+    abul_harith: [as_munfasil, tawassut]
+    duri_kisai: [as_munfasil, tawassut]
+    ibn_wardan: [as_munfasil, tawassut]
+    ibn_jammaz: [as_munfasil, tawassut]
+    ruways: [as_munfasil, tawassut]
+    rawh: [as_munfasil, tawassut]
+    ishaq: [as_munfasil, tawassut]
+    idris: [as_munfasil, tawassut]
+    default: [as_munfasil, tawassut]
+  cite:
+    qalun: [wafi 92, wafi 94, wafi 95]
+    warsh: [wafi 92, wafi 94, wafi 95]
+    bazzi: [wafi 92, wafi 94, wafi 95]
+    qunbul: [wafi 92, wafi 94, wafi 95]
+    duri_abuamr: [wafi 92, wafi 94, wafi 95]
+    susi: [wafi 92, wafi 94, wafi 95]
+    hisham: [wafi 92, wafi 94, wafi 95]
+    ibn_dhakwan: [wafi 92, wafi 94, wafi 95]
+    shuba: [wafi 92, wafi 94, wafi 95]
+    hafs: [wafi 92, wafi 94, wafi 95]
+    khalaf_an_hamzah: [wafi 92, wafi 94, wafi 95]
+    khallad: [wafi 92, wafi 94, wafi 95]
+    abul_harith: [wafi 92, wafi 94, wafi 95]
+    duri_kisai: [wafi 92, wafi 94, wafi 95]
+    ibn_wardan: [idah 43, wafi 92, wafi 94, wafi 95]
+    ibn_jammaz: [idah 43, wafi 92, wafi 94, wafi 95]
+    ruways: [idah 43, wafi 92, wafi 94, wafi 95]
+    rawh: [idah 43, wafi 92, wafi 94, wafi 95]
+    ishaq: [idah 43, wafi 92, wafi 94, wafi 95]
+    idris: [idah 43, wafi 92, wafi 94, wafi 95]

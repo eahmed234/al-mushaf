@@ -1,0 +1,396 @@
+//! The files the engine reads: the spine (Ḥafṣ's words), `data/statements/tags.yaml` and `lexicon.yaml`, the farsh texts
+//! and the added and empty slots.
+use crate::patterns::Lexicon;
+use crate::rawi::Ruwat;
+use crate::seg::{Boundary, Tags, Word, tag};
+use crate::slot::Slot;
+use crate::text;
+use indexmap::{IndexMap, IndexSet};
+use rayon::prelude::*;
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub type Res<T> = Result<T, String>;
+
+fn read<T: DeserializeOwned>(path: &Path, opt: serde_saphyr::Options) -> Res<T> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    serde_saphyr::from_str_with_options(&text, opt).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// A YAML file as a type.
+pub fn yaml<T: DeserializeOwned>(path: &Path) -> Res<T> {
+    // (the reader's guard against a file of aliases that swells: these files are ours, and imala.yaml repeats many cites)
+    read(path, serde_saphyr::options! { budget: None })
+}
+
+/// A YAML file as it is, whatever it says: of a key written twice the last, and `y` or `no` a text.
+pub fn yaml_loose(path: &Path) -> Res<serde_json::Value> {
+    let duplicate_keys = serde_saphyr::DuplicateKeyPolicy::LastWins;
+    read(path, serde_saphyr::options! { budget: None, duplicate_keys: duplicate_keys, strict_booleans: true })
+}
+
+/// Every `.yaml` file of a directory, in the order of the names, read at the same time.
+pub fn yaml_dir<T: DeserializeOwned + Send>(dir: &Path) -> Res<Vec<(PathBuf, T)>> {
+    yaml_files(dir)?.into_par_iter().map(|p| yaml(&p).map(|v| (p, v))).collect()
+}
+
+/// The `.yaml` files of a directory, in the order of the names.
+pub fn yaml_files(dir: &Path) -> Res<Vec<PathBuf>> {
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)
+        .map_err(|e| format!("{}: {e}", dir.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .collect();
+    files.sort();
+    Ok(files)
+}
+
+/// A word of the spine: its place and Ḥafṣ's text of it.
+#[derive(Clone, Debug)]
+pub struct SpineWord {
+    pub slot: Slot,
+    pub text: String,
+}
+
+/// The sound a reading gives a letter that its letters cannot show (an ishmām, an ikhtilās).
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Feature {
+    pub name: String,
+    pub at: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub into: Option<String>,
+}
+
+/// One reading of a farsh place: its text, and who reads it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Group {
+    pub text: String,
+    #[serde(default)]
+    pub readers: Vec<crate::rawi::Rawi>,
+    #[serde(default)]
+    pub khulf: Vec<crate::rawi::Rawi>,
+    /// The group that holds Ḥafṣ.
+    #[serde(default)]
+    pub base: bool,
+    /// The options of `data/farsh_books` the text realises.
+    #[serde(default)]
+    pub from: Option<Vec<String>>,
+    pub feature: Option<Feature>,
+    pub wanted: Option<serde_json::Value>,
+    /// The readers whose default it is, where it is not the file's first of theirs.
+    #[serde(default)]
+    pub first: Vec<crate::rawi::Rawi>,
+}
+
+impl Group {
+    /// What tells one group's reading from another's, the key of the farsh choice: the text, and the feature where there
+    /// is one.
+    pub fn key(&self) -> String {
+        match &self.feature {
+            None => self.text.clone(),
+            Some(f) => format!("{} +{}@{}", self.text, f.name, f.at),
+        }
+    }
+}
+
+/// A farsh place (`data/farsh_text`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Farsh {
+    pub hafs: String,
+    /// Why the word is written so, with its pages: for the reader of the file.
+    pub note: Option<String>,
+    pub groups: Vec<Group>,
+    /// The place's own stops, where its readers do not stop on the word as they read it.
+    pub stops: Option<Vec<FarshStop>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FarshStop {
+    pub form: String,
+    /// None: the word as read.
+    pub text: Option<String>,
+    pub readers: Ruwat,
+    #[serde(default)]
+    pub khulf: Ruwat,
+    pub reading: String,
+    pub cite: String,
+}
+
+/// A farsh place as the books state it (`data/farsh_books`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Entry {
+    /// The file and the first words of the place.
+    #[serde(skip)]
+    pub name: String,
+    pub place: Vec<Slot>,
+    pub words: String,
+    pub options: Vec<Opt>,
+    /// The readers whose reading of the place is an uṣūl rule's, and the rule.
+    pub usul: Option<serde_json::Value>,
+}
+#[derive(Clone, PartialEq, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Opt {
+    pub readers: Ruwat,
+    pub khulf: Ruwat,
+    pub reading: String,
+    pub cite: String,
+    /// It is the muṣḥaf's own word.
+    #[serde(default)]
+    pub base: bool,
+}
+
+/// A word a farsh place adds after a spine word, for its readers.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Added {
+    pub id: Slot,
+    pub after: Slot,
+    pub readers: Ruwat,
+    pub text: AddedText,
+}
+#[derive(Clone, Debug, Deserialize)]
+pub struct AddedText {
+    pub value: String,
+}
+/// A spine word a farsh place drops for its readers.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Empty {
+    pub slot: Slot,
+    pub readers: Ruwat,
+}
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Slots {
+    #[serde(default)]
+    pub added: Vec<Added>,
+    #[serde(default)]
+    pub empty: Vec<Empty>,
+}
+
+/// The named pairs of the idghām ṣaghīr across two words (`saghir_letters.yaml`).
+#[derive(Clone, Debug, Deserialize)]
+pub struct SaghirNamed {
+    pub key: String,
+    pub pairs: Vec<(char, char)>,
+}
+#[derive(Clone, Debug, Deserialize)]
+struct SaghirFile {
+    named: SaghirNamed,
+}
+
+pub struct Data {
+    pub root: PathBuf,
+    /// Ḥafṣ's words, the whole Qurʾān, in order.
+    pub spine: Vec<SpineWord>,
+    index: HashMap<Slot, u32>,
+    /// The place tags of a slot: `tags.yaml`'s, and those its place in the sūrah gives.
+    placed: HashMap<Slot, Tags>,
+    pub lexicon: Lexicon,
+    /// The words of the spine that end in a sākin or bare letter, with that letter's marks off: a word ending in a kasrah
+    /// is a first sākin only if the same word is written elsewhere without a vowel on its last letter (قُلِ ← قُلۡ).
+    pub sakin_stems: HashSet<String>,
+    /// Pairs the spine writes merged: the words whose last letter takes its sukūn in the base word, and those whose first
+    /// letter's shaddah comes off.
+    pub saghir_first: HashSet<Slot>,
+    pub saghir_second: HashSet<Slot>,
+    /// The spine's words as segments.
+    pub decoded: Vec<Word>,
+    pub farsh: IndexMap<Slot, Farsh>,
+    pub slots: Slots,
+    pub books: Vec<Entry>,
+    /// The entries of `books` at a slot.
+    pub booked: HashMap<Slot, Vec<u32>>,
+}
+
+/// The words of `sources/spine/hafs.jsonl`.
+pub fn spine(path: &Path) -> Res<Vec<SpineWord>> {
+    #[derive(Deserialize)]
+    struct Item<'a> {
+        id: &'a str,
+        kind: &'a str,
+        #[serde(default, borrow)]
+        clusters: Vec<Cluster<'a>>,
+    }
+    #[derive(Deserialize)]
+    struct Cluster<'a> {
+        cps: &'a str,
+    }
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("{}: {e} (run tools/fetch_sources.py and tools/build_spine.py)", path.display()))?;
+    let lines: Vec<&str> = raw.lines().collect();
+    let words: Res<Vec<Option<SpineWord>>> = lines
+        .par_iter()
+        .map(|l| {
+            let it: Item = serde_json::from_str(l).map_err(|e| format!("{}: {e}: {l}", path.display()))?;
+            if it.kind != "word" {
+                return Ok(None);
+            }
+            let text: Option<String> = it
+                .clusters
+                .iter()
+                .flat_map(|c| c.cps.split_whitespace())
+                .map(|c| u32::from_str_radix(&c[2..], 16).ok().and_then(char::from_u32))
+                .collect();
+            let bad = || format!("{}: {}", path.display(), it.id);
+            Ok(Some(SpineWord { slot: Slot::parse(it.id).ok_or_else(bad)?, text: text::normalize(&text.ok_or_else(bad)?) }))
+        })
+        .collect();
+    Ok(words?.into_iter().flatten().collect())
+}
+
+/// The slots a farsh place adds and empties (`data/spine/slots.yaml`).
+pub fn slots(root: &Path) -> Res<Slots> {
+    yaml(&root.join("data/spine/slots.yaml"))
+}
+
+/// Every farsh place, in the order of the files.
+pub fn farsh(root: &Path) -> Res<IndexMap<Slot, Farsh>> {
+    let files = yaml_dir::<Option<IndexMap<Slot, Farsh>>>(&root.join("data/farsh_text"))?;
+    Ok(files.into_iter().flat_map(|(_, f)| f.unwrap_or_default()).collect())
+}
+
+/// See [`Data::sakin_stems`].
+pub fn sakin_stems(spine: &[SpineWord]) -> HashSet<String> {
+    spine
+        .par_iter()
+        .filter_map(|w| {
+            let mut cl = text::letters(&w.text);
+            let last = cl.pop()?;
+            if last.vowel() || last.marks().contains(&text::SHADDA) || last.is("اى") {
+                return None;
+            }
+            cl.push(text::Cl::new(last.b()));
+            Some(text::join(&cl))
+        })
+        .collect()
+}
+
+impl Data {
+    /// `root`: the repository; `spine_file`: `sources/spine/hafs.jsonl`, which is not in it.
+    pub fn load(root: &Path, spine_file: &Path) -> Res<Data> {
+        let st = root.join("data/statements");
+        let (spine, (tags, (lexicon, (saghir, (farsh, slots))))) = rayon::join(
+            || spine(spine_file),
+            || {
+                rayon::join(
+                    || yaml::<IndexMap<String, Vec<Slot>>>(&st.join("tags.yaml")),
+                    || {
+                        rayon::join(
+                            || Lexicon::load(&st.join("lexicon.yaml")),
+                            || {
+                                rayon::join(
+                                    || yaml::<SaghirFile>(&st.join("saghir_letters.yaml")),
+                                    || rayon::join(|| farsh(root), || slots(root)),
+                                )
+                            },
+                        )
+                    },
+                )
+            },
+        );
+        let (spine, saghir) = (spine?, saghir?.named);
+        let index: HashMap<Slot, u32> = spine.iter().enumerate().map(|(i, w)| (w.slot, i as u32)).collect();
+
+        let mut placed: HashMap<Slot, Tags> = HashMap::new();
+        for (name, slots) in tags? {
+            let t = Tags::named(&name).ok_or_else(|| format!("tags.yaml: {name} is not a tag"))?;
+            slots.into_iter().for_each(|s| *placed.entry(s).or_default() |= t);
+        }
+        for (i, w) in spine.iter().enumerate() {
+            let (s, next) = (w.slot, spine.get(i + 1));
+            if next.is_none_or(|n| n.slot.surah() != s.surah()) {
+                let t = placed.entry(s).or_default();
+                *t |= tag::SURA_END;
+                if s.surah() <= 113 && s.surah() != 8 {
+                    *t |= tag::BEFORE_BASMALAH;
+                }
+            }
+        }
+
+        let sakin_stems = sakin_stems(&spine);
+
+        let (mut saghir_first, mut saghir_second) = (HashSet::new(), HashSet::new());
+        for p in spine.windows(2) {
+            let (a, b) = (&p[0], &p[1]);
+            let pair = |s: Slot| placed.get(&s).is_some_and(|t| t.has(tag::SAGHIR_PAIR));
+            if !(pair(a.slot) && pair(b.slot)) || a.slot.surah() != b.slot.surah() {
+                continue;
+            }
+            let (la, lb) = (text::letters(&a.text), text::letters(&b.text));
+            if let (Some(x), Some(y)) = (la.last(), lb.first())
+                && x.marks().is_empty()
+                && y.has(text::SHADDA)
+                && saghir.pairs.contains(&(x.b(), y.b()))
+            {
+                saghir_first.insert(a.slot);
+                saghir_second.insert(b.slot);
+            }
+        }
+        let decoded = spine
+            .par_iter()
+            .map(|w| crate::decode::decode(&w.text).map_err(|e| format!("{}: {e}", w.slot)))
+            .collect::<Res<Vec<Word>>>()?;
+        let mut books = Vec::new();
+        for (p, es) in yaml_dir::<Option<Vec<Entry>>>(&root.join("data/farsh_books"))? {
+            let file = p.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_owned();
+            books.extend(es.unwrap_or_default().into_iter().map(|e| {
+                let place: Vec<_> = e.place.iter().take(3).map(|s| s.to_string()).collect();
+                Entry { name: format!("{file}:{}", place.join(" ")), ..e }
+            }));
+        }
+        let mut booked: HashMap<Slot, Vec<u32>> = HashMap::new();
+        for (i, e) in books.iter().enumerate() {
+            for s in e.place.iter().collect::<IndexSet<_>>() {
+                booked.entry(*s).or_default().push(i as u32);
+            }
+        }
+        Ok(Data {
+            root: root.to_owned(),
+            spine,
+            index,
+            placed,
+            lexicon: lexicon?,
+            sakin_stems,
+            saghir_first,
+            saghir_second,
+            decoded,
+            farsh: farsh?,
+            slots: slots?,
+            books,
+            booked,
+        })
+    }
+
+    /// The position of a spine word.
+    pub fn at(&self, s: Slot) -> Option<usize> {
+        self.index.get(&s).map(|i| *i as usize)
+    }
+    pub fn text(&self, s: Slot) -> Option<&str> {
+        self.at(s).map(|i| self.spine[i].text.as_str())
+    }
+    /// Ḥafṣ's word at a spine slot, or an added slot's own text.
+    pub fn hafs_text(&self, s: Slot) -> &str {
+        self.text(s).or_else(|| self.slots.added.iter().find(|a| a.id == s).map(|a| a.text.value.as_str())).unwrap_or("")
+    }
+    /// What the muṣḥaf writes at the boundary after a slot.
+    pub fn sign(&self, s: Slot) -> Boundary {
+        self.at(s).map_or_else(Boundary::default, |i| Boundary { pause_back: None, line_back: None, ..self.decoded[i].end })
+    }
+    /// The tags a slot's place gives its word.
+    pub fn placed(&self, s: Slot) -> Tags {
+        self.placed.get(&s).copied().unwrap_or_default()
+    }
+    /// The slots that carry a place tag.
+    pub fn places(&self, t: Tags) -> impl Iterator<Item = Slot> {
+        self.placed.iter().filter(move |(_, x)| x.has(t)).map(|(s, _)| *s)
+    }
+}

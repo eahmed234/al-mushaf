@@ -1,0 +1,41 @@
+{
+  "about": "What verse a ruling gets, asked of both sides: render/shawahid_data.py (tests/test_shawahid_data.py) and web/src/shawahid.ts (web/test/shawahid.test.ts). Made-up rules and verses. want: [poem, verses, is it the aṣl's], or null.",
+  "usul": {
+    "plain": {"shatibiyyah": [{"verses": [5]}], "silent": ["ibn_wardan", "ibn_jammaz", "ruways", "rawh", "ishaq", "idris"]},
+    "by_reader": {"shatibiyyah": [{"verses": [9, 7], "readers": ["warsh"]}, {"verses": [8], "readers": ["warsh", "qunbul"]}, {"verses": [11], "readers": ["khallad"]}],
+                  "durrah": [{"verses": [3], "readers": ["ruways"]}], "silent": ["ibn_wardan", "rawh", "ishaq"]},
+    "by_way": {"shatibiyyah": [{"verses": [20]}, {"verses": [21], "wujuh": ["tul"]}, {"verses": [22], "but_wujuh": ["qasr"]}]},
+    "by_word": {"shatibiyyah": [{"verses": [30], "but_words": ["2:1:1"]}, {"verses": [31], "words": ["2:1:1"]}]},
+    "his_own_way": {"shatibiyyah": [{"verses": [40], "readers": ["qalun"], "wujuh": ["naql"]}, {"verses": [41], "readers": ["warsh"]}],
+                    "durrah": [{"verses": [4], "readers": ["ibn_jammaz"], "wujuh": ["naql"]}], "silent": ["ibn_wardan", "ibn_jammaz"]}
+  },
+  "cases": [
+    {"rule": "plain", "rawi": "hafs", "want": ["shatibiyyah", [5], false], "why": "one of the seven"},
+    {"rule": "plain", "rawi": "ruways", "want": ["shatibiyyah", [5], true], "why": "the Durrah is silent: his aṣl's"},
+    {"rule": "absent", "rawi": "hafs", "want": null, "why": "a rule with no verses"},
+    {"rule": "by_reader", "rawi": "warsh", "want": ["shatibiyyah", [7, 8, 9], false], "why": "entries add up, in order"},
+    {"rule": "by_reader", "rawi": "hafs", "want": null, "why": "no entry is his"},
+    {"rule": "by_reader", "rawi": "ruways", "want": ["durrah", [3], false], "why": "the Durrah names him"},
+    {"rule": "by_reader", "rawi": "rawh", "want": null, "why": "silent, and his aṣl has none"},
+    {"rule": "by_reader", "rawi": "ibn_wardan", "want": ["shatibiyyah", [7, 8, 9], true], "why": "the second of his aṣl's ruwāt"},
+    {"rule": "by_reader", "rawi": "ibn_jammaz", "want": null, "why": "not said to be silent of him"},
+    {"rule": "by_reader", "rawi": "ishaq", "want": null, "why": "Khalaf is held to his own narration, not Khallād's"},
+    {"rule": "by_way", "rawi": "warsh", "wajh": "tul", "want": ["shatibiyyah", [20, 21, 22], false], "why": "a way"},
+    {"rule": "by_way", "rawi": "warsh", "wajh": "qasr", "want": ["shatibiyyah", [20], false], "why": "a way an entry leaves out"},
+    {"rule": "by_way", "rawi": "warsh", "want": ["shatibiyyah", [20, 21, 22], false], "why": "no way asked for: all of them"},
+    {"rule": "by_way", "rawi": "rawh", "want": null, "why": "no `silent`"},
+    {"rule": "by_word", "rawi": "hafs", "slot": "2:1:1", "want": ["shatibiyyah", [31], false], "why": "the word's own"},
+    {"rule": "by_word", "rawi": "hafs", "slot": "2:1:2", "want": ["shatibiyyah", [30], false], "why": "another word"},
+    {"rule": "by_word", "rawi": "hafs", "want": ["shatibiyyah", [30], false], "why": "no word asked for"},
+    {"rule": "his_own_way", "rawi": "ibn_jammaz", "wajh": "naql", "want": ["durrah", [4], false], "why": "the Durrah in this way"},
+    {"rule": "his_own_way", "rawi": "ibn_jammaz", "wajh": "tahqiq", "want": ["shatibiyyah", [41], true], "why": "his aṣl in the other"}
+  ],
+  "forms": [
+    {"labels": ["naql", "ibdal_ya"], "want": [["form:naql"], ["form:ibdal_ya"]]},
+    {"labels": ["tahqiq", "naql"], "want": [["form:tahqiq_naql"], ["form:naql_tahqiq"]]},
+    {"labels": ["tahqiq", "naql+tashil"], "want": [["form:tahqiq_naql"], ["form:naql_tahqiq", "form:tashil"]]},
+    {"labels": ["naql+tahqiq", "naql"], "want": [["form:naql", "form:tahqiq"], ["form:naql"]]},
+    {"labels": ["tahqiq", "tashil"], "want": [["form:tahqiq"], ["form:tashil"]]},
+    {"labels": [null], "want": [[]]}
+  ]
+}

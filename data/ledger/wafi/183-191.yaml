@@ -1,0 +1,597 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 183
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ḥamzah and al-Kisāʾī stop on ayyan of ayyan mā tadʿū (al-Isrāʾ), the tanwīn turned to an alif."
+  places: ["17:110:7"]
+  engine_checked:
+  - "khalaf_an_hamzah, khallad, abul_harith, duri_kisai 17:110:7 stopped on → أَيّٗا"
+- page: 183
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The other readers stop on mā of ayyan mā (the poem's literal sense, as the shāriḥ explains it)."
+  places: ["17:110:8"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs 17:110:8 stopped on → مَّا"
+- page: 183
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ibn al-Jazarī (al-Nashr), quoted: the preferred view is that every reader may stop on either ayyan or mā, following the rasm, since they are two words written apart."
+  places: ["17:110:7", "17:110:8"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 17:110:7 stopped on → أَيّٗا"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 17:110:8 stopped on → مَّا"
+- page: 183
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No reader may start with mā or with tadʿū; the start is with ayyan for all."
+  places: ["17:110:7"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 17:110:7 resumes → 17:110:7"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 17:110:8 resumes → 17:110:7"
+- page: 183
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Bazzī, with a khulf, stops with hāʾ al-sakt on fīma (al-Nāziʿāt), mimma (al-Ṭāriq), ʿamma (al-Nabaʾ), lima (e.g. al-Tawbah, al-Ṣaff) and bima (al-Naml)."
+  places: ["79:43:1", "86:5:3", "78:1:1", "9:43:4", "61:2:4", "27:35:6"]
+  engine_checked:
+  - "bazzi 79:43:1 stopped on → فِيمَهۡ (ha_sakt) | فِيمَ (no_ha_sakt)"
+  - "bazzi 86:5:3 stopped on → مِمَّهۡ (ha_sakt) | مِمَّ (no_ha_sakt)"
+  - "bazzi 78:1:1 stopped on → عَمَّهۡ (ha_sakt) | عَمَّ (no_ha_sakt)"
+  - "bazzi 9:43:4 stopped on → لِمَهۡ (ha_sakt) | لِمَ (no_ha_sakt)"
+  - "bazzi 61:2:4 stopped on → لِمَهۡ (ha_sakt) | لِمَ (no_ha_sakt)"
+  - "bazzi 27:35:6 stopped on → بِمَهۡ (ha_sakt) | بِمَ (no_ha_sakt)"
+- page: 183
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The other readers stop on these words without the hāʾ, as the rasm; this is al-Bazzī's second wajh."
+  places: ["79:43:1", "86:5:3", "78:1:1", "9:43:4", "61:2:4", "27:35:6"]
+  engine_checked:
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 79:43:1 stopped on → فِيمَ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 86:5:3 stopped on → مِمَّ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 78:1:1 stopped on → عَمَّ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 9:43:4 stopped on → لِمَ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 61:2:4 stopped on → لِمَ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 27:35:6 stopped on → بِمَ"
+- page: 184
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A yāʾ al-iḍāfah that all the readers read sākinah, e.g. fa-man tabiʿanī fa-innahu minnī wa-man ʿaṣānī, alladhī khalaqanī, yuṭʿimunī, yumītunī, yaʿbudūnanī lā yushrikūna bī shayʾan."
+  places: ["14:36:8", "14:36:10", "14:36:12", "26:78:2", "26:79:3", "26:81:2", "24:55:27", "24:55:30"]
+  engine_checked:
+  - "qalun 14:36:10 → مِنِّيۖ (no record)"
+  - "qalun 24:55:27 → يَعۡبُدُونَنِي (no record)"
+  - "hafs 26:79:3 → يُطۡعِمُنِي (ya_idafa_other, sukun)"
+  - "qalun 22:26:9 → بِي (ya_idafa_other, sukun)"
+- page: 184
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A yāʾ al-iḍāfah that all the readers open, e.g. balaghaniya al-kibar, niʿmatiya allatī, arūniya alladhīna."
+  places: ["3:40:8", "2:40:4", "34:27:2"]
+  engine_checked:
+  - "khalaf_an_hamzah 3:40:8 → بَلَغَنِيَ (ya_idafa_lam, opened)"
+  - "khalaf_an_hamzah 2:40:4 → نِعۡمَتِيَ (ya_idafa_lam, opened)"
+  - "qalun 34:27:2 → أَرُونِيَ (ya_idafa_lam, opened)"
+- page: 185
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "The seven differ in 212 yāʾāt al-iḍāfah."
+- page: 185
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a hamzat qaṭʿ maftūḥah (99 places): Nāfiʿ, Ibn Kathīr and Abū ʿAmr (samā) open the yāʾ; the others read it sākinah (said on wafi 187), e.g. innī akhāfu, innī aʿlamu mā lā taʿlamūn, innī arā mā lā tarawn."
+  places: ["2:30:24", "8:48:26"]
+  engine_checked:
+  - "qalun 2:30:24 → إِنِّيَ (ya_idafa_fath, opened)"
+  - "duri_abuamr 2:30:24 → إِنِّيَ (ya_idafa_fath, opened)"
+  - "shuba 2:30:24 → إِنِّيٓ (ya_idafa_fath, sukun)"
+  - "hafs 2:30:24 → إِنِّيٓ (ya_idafa_fath, sukun)"
+- page: 185
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Excepted from the class, all the readers read sākinah: arinī anẓur (al-Aʿrāf), wa-lā taftinnī alā (al-Tawbah), fa-ttabiʿnī ahdika (Maryam), wa-tarḥamnī akun (Hūd); they are not among the 99."
+  places: ["7:143:9", "9:49:7", "19:43:10", "11:47:16"]
+  engine_checked:
+  - "qalun 7:143:9 → أَرِنِي (ya_idafa_fath, sukun)"
+  - "qalun 9:49:7 → تَفۡتِنِّيۚ (ya_idafa_fath, sukun)"
+- page: 185
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr opens dharūnī aqtul and udʿūnī astajib (both Ghāfir) and fa-dhkurūnī adhkurkum (al-Baqarah); the rest (Nāfiʿ, Abū ʿAmr, Ibn ʿĀmir, the Kūfans) read sākinah."
+  places: ["40:26:3", "40:60:3", "2:152:1"]
+  engine_checked:
+  - "bazzi 2:152:1 → فَٱذۡكُرُونِيَ (ya_idafa_fath, opened)"
+  - "bazzi 40:26:3 → ذَرُونِيَ (ya_idafa_fath, opened)"
+  - "qunbul 2:152:1 → فَٱذۡكُرُونِيَ (ya_idafa_fath, opened)"
+  - "qalun 2:152:1 → فَٱذۡكُرُونِي (ya_idafa_fath, sukun); qalun 40:60:3 → ٱدۡعُونِي (sukun)"
+- page: 186
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and al-Bazzī open awziʿnī an ashkura (al-Naml, al-Aḥqāf); the rest (Qālūn, Qunbul, Abū ʿAmr, Ibn ʿĀmir, the Kūfans) read sākinah."
+  places: ["27:19:7", "46:15:23"]
+  engine_checked:
+  - "warsh 27:19:7 → أَوۡزِعۡنِيَ (ya_idafa_fath, opened); warsh 46:15:23 → opened"
+  - "bazzi 27:19:7 → أَوۡزِعۡنِيَ (ya_idafa_fath, opened)"
+  - "qalun 27:19:7 → أَوۡزِعۡنِي (ya_idafa_fath, sukun)"
+- page: 186
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ alone opens li-yabluwanī a-ashkuru (al-Naml) and hādhihi sabīlī adʿū (Yūsuf); the others read sākinah."
+  places: ["27:40:24", "12:108:3"]
+  engine_checked:
+  - "qalun 12:108:3 → سَبِيلِيَ (ya_idafa_fath, opened)"
+  - "duri_abuamr 12:108:3 → سَبِيلِي (ya_idafa_fath, sukun)"
+- page: 186
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ and Abū ʿAmr open eight: the first two innī of Yūsuf (innī arānī twice), ḥattā yaʾdhana lī abī, fī ḍayfī a-laysa (Hūd), yassir lī amrī (Ṭāhā), min dūnī awliyāʾ (al-Kahf), ijʿal lī āyah (Āl ʿImrān, Maryam); the others read sākinah."
+  places: ["12:36:7", "12:36:13", "12:80:29", "11:78:22", "20:26:2", "18:102:8", "3:41:4", "19:10:4"]
+  engine_checked:
+  - "duri_abuamr 3:41:4 → لِّيَ (ya_idafa_fath, opened); duri_abuamr 20:26:2 → لِّيَ (opened)"
+  - "susi 12:36:13 → إِنِّيَ (opened); susi 19:10:4 → لِّيَ (opened)"
+  - "qalun 3:41:4 → لِّيَ (ya_idafa_fath, opened)"
+- page: 186
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "\"The first two\" keeps out innī arā sabʿ, innī ana akhūka and innī aʿlamu mina llāhi (Yūsuf): samā opens them by the class's rule."
+  places: ["12:43:3", "12:69:9", "12:96:14"]
+  engine_checked:
+  - "bazzi 12:69:9 → إِنِّيَ (ya_idafa_fath, opened)"
+  - "qalun 12:96:14 → إِنِّيَ (ya_idafa_fath, opened)"
+  - "hafs 12:69:9 → إِنِّيٓ (ya_idafa_fath, sukun)"
+- page: 186
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Abū ʿAmr and al-Bazzī open four: wa-lākinnī arākum (Hūd, al-Aḥqāf), min taḥtī a-fa-lā (al-Zukhruf), innī arākum bi-khayr (Hūd); the others read sākinah."
+  places: ["11:29:19", "46:23:10", "43:51:15", "11:84:18"]
+  engine_checked:
+  - "bazzi 11:29:19 → وَلَٰكِنِّيَ (ya_idafa_fath, opened); bazzi 43:51:15 → تَحۡتِيَۚ (opened)"
+  - "susi 46:23:10 → وَلَٰكِنِّيَ (opened)"
+  - "qunbul 11:84:18 → إِنِّي (sukun); qunbul 46:23:10 → وَلَٰكِنِّي (sukun)"
+- page: 187
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ and al-Bazzī open faṭaranī a-fa-lā (Hūd); the others read sākinah."
+  places: ["11:51:11"]
+  engine_checked:
+  - "bazzi 11:51:11 → فَطَرَنِيَۚ (ya_idafa_fath, opened); qalun → opened"
+  - "qunbul 11:51:11 → فَطَرَنِيۚ (sukun); duri_abuamr → sukun"
+- page: 187
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The Ḥaramiyyān (Nāfiʿ, Ibn Kathīr) open la-yaḥzununī an (Yūsuf), a-taʿidāninī an (al-Aḥqāf), ḥashartanī aʿmā (Ṭāhā), taʾmurūnnī aʿbudu (al-Zumar); the others read sākinah."
+  places: ["12:13:3", "46:17:6", "20:125:4", "39:64:4"]
+  engine_checked:
+  - "qunbul 12:13:3 → لَيَحۡزُنُنِيَ (ya_idafa_fath, opened); bazzi → opened"
+  - "qalun 12:13:3 → لَيُحۡزِنُنِيَ (opened)"
+  - "duri_abuamr 12:13:3 → لَيَحۡزُنُنِي (sukun)"
+- page: 187
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Samā and Ibn Dhakwān open a-rahṭī aʿazzu (Hūd); the rest read sākinah."
+  places: ["11:92:3"]
+  engine_checked:
+  - "ibn_dhakwan 11:92:3 → أَرَهۡطِيَ (ya_idafa_fath, opened)"
+  - "hisham 11:92:3 → أَرَهۡطِيٓ (ya_idafa_fath, sukun)"
+  - "duri_abuamr 11:92:3 → أَرَهۡطِيَ (opened)"
+- page: 187
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Samā and Hishām open wa-yā qawmi mālī adʿūkum (Ghāfir); Ibn Dhakwān and the Kūfans read sākinah."
+  places: ["40:41:3"]
+  engine_checked:
+  - "hisham 40:41:3 → لِيَ (ya_idafa_fath, opened)"
+  - "ibn_dhakwan 40:41:3 → لِيٓ (ya_idafa_fath, sukun)"
+- page: 187
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Samā and Ibn ʿĀmir open laʿallī in its six places (Yūsuf; Ṭāhā; al-Qaṣaṣ twice; al-Muʾminūn; Ghāfir); the Kūfans read sākinah."
+  places: ["12:46:17", "20:10:10", "28:29:18", "23:100:1", "28:38:19", "40:36:7"]
+  engine_checked:
+  - "hisham 12:46:17 → لَّعَلِّيَ (ya_idafa_fath, opened); hisham 40:36:7 → opened"
+  - "ibn_dhakwan 23:100:1 → لَعَلِّيَ (opened)"
+  - "duri_kisai 12:46:17 → لَّعَلِّيٓ (sukun)"
+- page: 187
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Samā, Ibn ʿĀmir and Ḥafṣ open maʿiya abadan (al-Tawbah) and maʿiya aw raḥimanā (al-Mulk); Shuʿbah, Ḥamzah and al-Kisāʾī read sākinah."
+  places: ["9:83:12", "67:28:7"]
+  engine_checked:
+  - "hafs 9:83:12 → مَعِيَ (opened); hafs 67:28:7 → مَّعِيَ (opened)"
+  - "hisham 9:83:12 → opened; ibn_dhakwan 67:28:7 → opened"
+  - "shuba 9:83:12 → مَعِيٓ (sukun); duri_kisai 9:83:12 → sukun"
+- page: 187
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr and Nāfiʿ open ʿalā ʿilmin ʿindī a-wa-lam (al-Qaṣaṣ); Ibn ʿĀmir and the Kūfans read sākinah."
+  places: ["28:78:6"]
+  engine_checked:
+  - "susi 28:78:6 → عِندِيَۚ (ya_idafa_fath, opened)"
+- page: 187
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr at ʿindī (al-Qaṣaṣ): the poem's wording gives both al-Bazzī and Qunbul two wujūh, fatḥ and iskān; but what the scholars verified is that the khulf is divided: al-Bazzī reads sākinah, Qunbul opens."
+  places: ["28:78:6"]
+  engine_checked:
+  - "bazzi 28:78:6 → عِندِيۚ"
+  - "qunbul 28:78:6 → عِندِيَۚ"
+- page: 187
+  n: 9
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p185 n2"
+  ruling: "All the places from dharūnī to ʿindī are exceptions to the class; any other yāʾ of the class not named is opened by samā and read sākinah by the others."
+- page: 188
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a hamzat qaṭʿ maksūrah the seven differ in 52 yāʾāt; the general rule is that Nāfiʿ and Abū ʿAmr open them (the others read sākinah, by the opposite), save the words named apart."
+  engine_checked:
+  - "qalun 2:249:19 → مِنِّيَ (ya_idafa_kasr, opened); duri_abuamr 2:249:19 → opened"
+  - "hisham 2:249:19 → مِنِّيٓ (ya_idafa_kasr, sukun)"
+  - "bazzi 6:161:4 → رَبِّي (ya_idafa_kasr, sukun)"
+- page: 188
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ alone opens banātī in (al-Ḥijr), anṣārī ilā (Āl ʿImrān, al-Ṣaff), bi-ʿibādī innakum (al-Shuʿarāʾ), laʿnatī ilā (Ṣād), satajidunī in shāʾa llāh (al-Kahf, al-Qaṣaṣ, al-Ṣāffāt); the others read sākinah, so Abū ʿAmr leaves his aṣl here."
+  places: ["15:71:3", "3:52:8", "61:14:14", "26:52:6", "38:78:3", "18:69:2", "28:27:24", "37:102:21"]
+  engine_checked:
+  - "qalun 15:71:3 → بَنَاتِيَ (ya_idafa_kasr, opened)"
+  - "duri_abuamr 15:71:3 → بَنَاتِي (ya_idafa_kasr, sukun)"
+- page: 188
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh alone opens ikhwatī inna (Yūsuf); the others read sākinah."
+  places: ["12:100:37"]
+  engine_checked:
+  - "warsh 12:100:37 → إِخۡوَتِيَۚ (ya_idafa_kasr, opened)"
+  - "qalun 12:100:37 → إِخۡوَتِيۚ (ya_idafa_kasr, sukun)"
+- page: 188
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ, Nāfiʿ and Abū ʿAmr open yadī ilayka (al-Māʾidah); the others read sākinah."
+  places: ["5:28:9"]
+  engine_checked:
+  - "hafs 5:28:9 → يَدِيَ (ya_idafa_kasr, opened); qalun, duri_abuamr → opened"
+- page: 188
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ and Ibn ʿĀmir open wa-rusulī inna (al-Mujādalah); the others read sākinah."
+  places: ["58:21:5"]
+  engine_checked:
+  - "hisham 58:21:5 → وَرُسُلِيَۚ (ya_idafa_kasr, opened); ibn_dhakwan → opened"
+- page: 188
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr, Shuʿbah, Ḥamzah and al-Kisāʾī read sākinah wa-ummiya ilāhayn (al-Māʾidah) and ajriya illā (Yūnus, Hūd twice, Sabaʾ, al-Shuʿarāʾ five times); the others open."
+  places: ["5:116:11", "10:72:8", "11:29:7", "11:51:7", "34:47:9", "26:109:7", "26:127:7", "26:145:7", "26:164:7", "26:180:7"]
+  engine_checked:
+  - "bazzi 5:116:11 → وَأُمِّي (ya_idafa_kasr, sukun); shuba 5:116:11 → sukun"
+  - "hisham 5:116:11 → وَأُمِّيَ (opened); qalun 5:116:11 → opened"
+  - "hafs 10:72:8 → أَجۡرِيَ (ya_idafa_kasr, opened)"
+- page: 188
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The Kūfans read sākinah duʿāʾī illā (Nūḥ) and ābāʾī ibrāhīm (Yūsuf); the others open."
+  places: ["71:6:3", "12:38:3"]
+  engine_checked:
+  - "duri_kisai 71:6:3 → دُعَآءِيٓ (sukun); duri_kisai 12:38:3 → sukun; shuba 12:38:3 → sukun"
+  - "bazzi 12:38:3 → ءَابَآءِيَ (ya_idafa_kasr, opened)"
+- page: 188
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr and the Kūfans read sākinah wa-ḥuznī ilā (Yūsuf) and tawfīqī illā (Hūd); the others open."
+  places: ["12:86:5", "11:88:29"]
+  engine_checked:
+  - "bazzi 12:86:5 → وَحُزۡنِي (sukun); hafs 12:86:5 → sukun; khalaf_an_hamzah 12:86:5 → sukun"
+  - "hafs 11:88:29 → تَوۡفِيقِيٓ (sukun)"
+- page: 188
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All seven read sākinah yuṣaddiqunī innī (al-Qaṣaṣ), anẓirnī ilā (al-Aʿrāf), fa-anẓirnī ilā (al-Ḥijr, Ṣād), akhkhartanī ilā (al-Munāfiqūn), dhurriyyatī innī (al-Aḥqāf), yadʿūnanī ilayhi (Yūsuf), tadʿūnanī ilā l-nār and annamā tadʿūnanī ilayhi (Ghāfir; the poem's \"wa-khiṭābuhu\", the two Ghāfir places)."
+  places: ["28:34:10", "7:14:2", "15:36:3", "38:79:3", "63:10:14", "46:15:39", "12:33:7", "40:41:7", "40:43:4"]
+  engine_checked:
+  - "qalun 46:15:39 → ذُرِّيَّتِيۖ (ya_idafa_kasr, sukun)"
+  - "qalun 2:124:14 → ذُرِّيَّتِيۖ (ya_idafa_kasr, sukun); qalun 40:42:1 → تَدۡعُونَنِي (ya_idafa_kasr, sukun)"
+- page: 189
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The other yāʾāt of the class are opened by Nāfiʿ and Abū ʿAmr by the rule, e.g. fa-innahu minnī illā (al-Baqarah), hadānī rabbī ilā (al-Anʿām), wa-mā ubarriʾu nafsī inna (Yūsuf), ʿaduwwun lī illā (al-Shuʿarāʾ)."
+  places: ["2:249:19", "6:161:4", "12:53:3", "26:77:3"]
+  engine_checked:
+  - "qalun 2:249:19 → مِنِّيَ (opened); qalun 12:53:3 → نَفۡسِيَۚ (opened); qalun 26:77:3 → لِّيَ (opened)"
+  - "warsh 26:77:3 → لِّيَ (opened); duri_abuamr 2:249:19 → opened"
+  - "bazzi 6:161:4 → رَبِّي (sukun); hisham 2:249:19 → sukun"
+- page: 189
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a hamzat qaṭʿ maḍmūmah, ten yāʾāt: wa-innī uʿīdhuhā (Āl ʿImrān), innī urīdu and fa-innī uʿadhdhibuhu (al-Māʾidah), innī umirtu (al-Anʿām, al-Zumar), ʿadhābī uṣību (al-Aʿrāf), innī ushhidu (Hūd), annī ūfī (Yūsuf), innī ulqiya (al-Naml), innī urīdu (al-Qaṣaṣ): Nāfiʿ opens them, the others read sākinah."
+  places: ["3:36:18", "5:29:1", "5:115:10", "6:14:14", "39:11:2", "7:156:13", "11:54:9", "12:59:12", "27:29:4", "28:27:2"]
+  engine_checked:
+  - "qalun 3:36:18 → وَإِنِّيَ (ya_idafa_damm, opened); qalun 12:59:12 → أَنِّيَ (opened)"
+  - "warsh 28:27:2 → إِنِّيَ (opened)"
+  - "duri_abuamr 3:36:18 → وَإِنِّي (sukun); hafs 5:29:1 → إِنِّيٓ (sukun)"
+- page: 189
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All the readers read sākinah bi-ʿahdī ūfi (al-Baqarah)."
+  places: ["2:40:9"]
+  engine_checked:
+  - "qalun 2:40:9 → بِعَهۡدِي (ya_idafa_damm, sukun)"
+- page: 189
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All the readers read sākinah ātūnī ufrigh ʿalayhi qiṭrā (al-Kahf)."
+  places: ["18:96:16"]
+  engine_checked:
+  - "qalun 18:96:16 → ءَاتُونِي (munfasil, qasr), (badal, qasr); no ya_idafa record"
+- page: 189
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before the lām of taʿrīf, fourteen yāʾāt; Ḥamzah reads all of them sākinah."
+  places: ["14:31:2", "29:56:1", "39:53:2", "21:105:11", "34:13:18", "2:124:18", "39:38:17", "2:258:16", "19:30:5", "7:146:3", "67:28:4", "38:41:8", "21:83:6", "7:33:4"]
+  engine_checked:
+  - "khalaf_an_hamzah 21:83:6 → مَسَّنِي (sukun); 39:38:17 → أَرَادَنِي (sukun); 7:33:4 → رَبِّي (sukun); 34:13:18 → sukun"
+  - "khallad 2:258:16 → رَبِّي (sukun); 19:30:5 → ءَاتَىٰنِي (sukun); 38:41:8 → مَسَّنِي (sukun); 67:28:4 → sukun"
+- page: 189
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ reads sākinah ʿahdī al-ẓālimīn (al-Baqarah) with Ḥamzah, and opens the others of the fourteen."
+  places: ["2:124:18"]
+  engine_checked:
+  - "hafs 2:124:18 → عَهۡدِي (ya_idafa_lam, sukun)"
+  - "qalun 2:124:18 → عَهۡدِيَ (opened)"
+  - "hafs 21:83:6 → مَسَّنِيَ (opened); hafs 7:146:3 → ءَايَٰتِيَ (opened)"
+- page: 189
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir, Ḥamzah and al-Kisāʾī read sākinah qul li-ʿibādiya alladhīna āmanū (Ibrāhīm)."
+  places: ["14:31:2"]
+  engine_checked:
+  - "hisham 14:31:2 → لِّعِبَادِي (sukun); abul_harith, duri_kisai, khalaf_an_hamzah → sukun"
+- page: 189
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr, Ḥamzah and al-Kisāʾī read sākinah ʿibādī after the vocative: yā-ʿibādiya alladhīna āmanū (al-ʿAnkabūt) and qul yā-ʿibādiya alladhīna asrafū (al-Zumar)."
+  places: ["29:56:1", "39:53:2"]
+  engine_checked:
+  - "duri_abuamr 29:56:1 → يَٰعِبَادِي (sukun); duri_kisai 29:56:1, 39:53:2 → sukun; abul_harith 39:53:2 → sukun"
+  - "ibn_dhakwan 29:56:1 → يَٰعِبَادِيَ (opened)"
+- page: 190
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir and Ḥamzah read sākinah āyātiya alladhīna yatakabbarūn (al-Aʿrāf)."
+  places: ["7:146:3"]
+  engine_checked:
+  - "hisham 7:146:3 → ءَايَٰتِي (sukun)"
+  - "duri_kisai 7:146:3 → ءَايَٰتِيَ (opened); qalun → opened; abul_harith → opened"
+- page: 190
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "massanī is tied to Ṣād and al-Anbiyāʾ to keep out wa-mā massaniya al-sūʾ (al-Aʿrāf) and massaniya al-kibar (al-Ḥijr), which all open; the poem lists the fourteen so that others like them are known to be opened by all seven."
+  places: ["7:188:20", "15:54:5"]
+  engine_checked:
+  - "khalaf_an_hamzah 7:188:20 → مَسَّنِيَ (no record); khalaf_an_hamzah 15:54:5 → مَّسَّنِيَ (no record)"
+  - "qalun 7:188:20, 15:54:5 → opened, no record"
+- page: 190
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Whoever reads one of these yāʾāt sākinah drops it in waṣl (it meets the sākin after it) and keeps it at a stop."
+  places: ["2:124:18", "14:31:2", "38:41:8"]
+  engine_checked:
+  - "khallad 38:41:8 → مَسَّنِي (sukun): bare yāʾ before ٱلشَّيۡطَٰنُ, the print's sign of a yāʾ not sounded in waṣl"
+- page: 190
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a hamzat waṣl without the lām, seven yāʾāt. Ibn Kathīr and Abū ʿAmr open akhī ushdud (Ṭāhā) and innī iṣṭafaytuka (al-Aʿrāf); the others read sākinah."
+  places: ["20:30:2", "7:144:3"]
+  engine_checked:
+  - "bazzi 20:30:2 → أَخِيَ (ya_idafa_wasl, opened); duri_abuamr 7:144:3 → إِنِّيَ (opened)"
+  - "qalun 20:30:2 → أَخِي (sukun); qalun 7:144:3 → sukun; hisham 7:144:3 → sukun"
+- page: 190
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr alone opens yā-laytanī ttakhadhtu (al-Furqān)."
+  places: ["25:27:7"]
+  engine_checked:
+  - "susi 25:27:7 → يَٰلَيۡتَنِيَ (opened); duri_abuamr → opened"
+  - "bazzi 25:27:7 → يَٰلَيۡتَنِي (sukun); qalun → sukun"
+- page: 190
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Ibn Kathīr and Abū ʿAmr open li-nafsī idhhab and fī dhikrī idhhabā (Ṭāhā); the others read sākinah."
+  places: ["20:41:2", "20:42:8"]
+  engine_checked:
+  - "qalun 20:41:2 → لِنَفۡسِيَ (opened); qunbul 20:41:2 → opened"
+  - "hisham 20:41:2 → لِنَفۡسِي (sukun)"
+- page: 191
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Abū ʿAmr and al-Bazzī open inna qawmī ttakhadhū (al-Furqān); the others read sākinah."
+  places: ["25:30:5"]
+  engine_checked:
+  - "qalun 25:30:5 → قَوۡمِيَ (opened); bazzi → opened"
+  - "qunbul 25:30:5 → قَوۡمِي (sukun)"
+- page: 191
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Ibn Kathīr, Abū ʿAmr and Shuʿbah open min baʿdī smuhu aḥmad (al-Ṣaff); the others read sākinah."
+  places: ["61:6:22"]
+  engine_checked:
+  - "shuba 61:6:22 → بَعۡدِيَ (opened); qalun, bazzi, qunbul → opened"
+  - "hafs 61:6:22 → بَعۡدِي (sukun); hisham → sukun"
+- page: 191
+  n: 3
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Before any other letter (no hamzah after it), the readers differ in thirty places, which the poem goes on to count."
+- page: 191
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh has a khulf in the yāʾ of maḥyāya (al-Anʿām): fatḥ and iskān are both related from him."
+  places: ["6:162:5"]
+  engine_checked:
+  - "warsh 6:162:5 → وَمَحۡيَايَ (ya_idafa_other, opened)"
+  - "warsh 6:162:5 --choice ya_idafa_other@6:162:5=sukun → وَمَحۡيَآي (sukun)"
+- page: 191
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The seven other than Nāfiʿ open the yāʾ of maḥyāya without khulf, so Qālūn reads it sākinah only."
+  places: ["6:162:5"]
+  engine_checked:
+  - "qalun 6:162:5 → وَمَحۡيَآي (ya_idafa_other, sukun)"
+- page: 191
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "On the iskān of maḥyāya, whether Warsh's or Qālūn's, the madd before the yāʾ is mushbaʿ only."
+  places: ["6:162:5"]
+  engine_checked:
+  - "qalun 6:162:5 → وَمَحۡيَآي (the alif carries the madd sign; no madd_lazim record listed on the word)"
+  - "warsh with the sukun choice → وَمَحۡيَآي"
+- page: 191
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Ibn ʿĀmir and Ḥafṣ open wajhī in its two places (Āl ʿImrān, al-Anʿām); the others read sākinah."
+  places: ["3:20:5", "6:79:3"]
+  engine_checked:
+  - "qalun 3:20:5 → وَجۡهِيَ (opened); hafs 6:79:3, hisham 3:20:5, ibn_dhakwan 6:79:3 → opened"
+- page: 191
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ and Hishām open baytī in Nūḥ (wa-li-man dakhala baytī); the others read sākinah."
+  places: ["71:28:7"]
+  engine_checked:
+  - "hisham 71:28:7 → بَيۡتِيَ (opened); hafs → opened"
+  - "ibn_dhakwan 71:28:7 → بَيۡتِي (sukun); qalun → sukun"
+- page: 191
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ, Nāfiʿ and Hishām open baytī in its other two places; the others read sākinah."
+  places: ["2:125:18", "22:26:12"]
+  engine_checked:
+  - "hisham 2:125:18 → بَيۡتِيَ (opened); warsh 2:125:18 → opened; hafs 22:26:12 → opened"
+  - "ibn_dhakwan 2:125:18 → بَيۡتِي (sukun)"

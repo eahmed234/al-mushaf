@@ -1,0 +1,170 @@
+"""tools/ship.py: its steps and what stops them, the ledger's verdict, and where a run ends: at a moved
+reading that is not accepted, at a lost ruling or a problem of the report, or after every step."""
+import contextlib
+import io
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tools import ship as S
+
+
+def logs(test):
+    """S.LOGS in a folder of the test's own."""
+    d = tempfile.TemporaryDirectory()
+    test.addCleanup(d.cleanup)
+    p = mock.patch.object(S, "LOGS", Path(d.name))
+    p.start()
+    test.addCleanup(p.stop)
+    return Path(d.name)
+
+
+class Steps(unittest.TestCase):
+    def setUp(self):
+        logs(self)
+        self.s = S.Steps()
+
+    def cmd(self, name, code):
+        return lambda: self.s.sh(name, [sys.executable, "-c", code])[1]
+
+    def run_steps(self, steps):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return self.s.run(steps)
+
+    def test_each_waits_for_what_it_needs(self):
+        order = []
+        step = lambda n, wait=0.0: lambda: (time.sleep(wait), order.append(n))[0]  # noqa: E731
+        ok = self.run_steps({"c": (("a", "b"), step("c")), "b": (("a",), step("b")), "a": ((), step("a", 0.05))})
+        self.assertEqual((ok, order, self.s.failed), (True, ["a", "b", "c"], None))
+
+    def test_a_failure_stops_the_run(self):
+        after = []
+        t = time.time()
+        ok = self.run_steps({"long": ((), self.cmd("long", "import time; time.sleep(60)")),
+                             "bad": ((), self.cmd("bad", "import sys; print('why'); sys.exit(3)")),
+                             "next": (("bad",), lambda: after.append(1))})
+        self.assertLess(time.time() - t, 30)   # (the long one was killed)
+        self.assertEqual((ok, after), (False, []))
+        self.assertIn("why", self.s.failed)
+
+    def test_a_fault_of_a_steps_own_stops_the_run(self):
+        self.assertFalse(self.run_steps({"a": ((), lambda: 1 / 0)}))
+        self.assertIn("ZeroDivisionError", self.s.failed)
+
+    def test_a_step_that_can_never_run_fails(self):
+        self.assertFalse(self.run_steps({"a": (("z",), lambda: None)}))
+        self.assertIn("never ran: a", self.s.failed)
+
+    def test_an_exit_status_that_is_expected(self):
+        self.assertEqual(self.s.sh("x", [sys.executable, "-c", "raise SystemExit(1)"], ok=(0, 1))[0], 1)
+
+
+class Ledger(unittest.TestCase):
+    """A ruling read off a page that no longer holds stops the run, or is shown where moved readings wait to be accepted."""
+    LOST = "LOST idah 141 n1: was holds, now differs\nchecks.ledger: FAILED: 1 difference(s) from data/ledger (2280 rulings hold)\n"
+
+    def test_all_hold(self):
+        why, line = S.ledger_verdict(0, "idah: 484 rulings\nchecks.ledger: OK: 3320 rulings, 2281 hold, as data/ledger has them\n", False)
+        self.assertEqual((why, line), (None, "checks.ledger: OK: 3320 rulings, 2281 hold, as data/ledger has them"))
+
+    def test_a_lost_ruling_stops_the_run(self):
+        why, _ = S.ledger_verdict(1, self.LOST, False)
+        self.assertIn("LOST idah 141 n1", why)
+
+    def test_a_lost_ruling_is_shown_with_the_words_that_moved(self):
+        why, line = S.ledger_verdict(1, self.LOST, True)
+        self.assertIsNone(why)
+        self.assertIn("LOST idah 141 n1", line)
+
+    def test_any_other_failure_stops_the_run_even_then(self):
+        for out in ("Traceback (most recent call last):\nKeyError: 'x'\n",
+                    "checks.ledger: FAILED: 1 difference(s) from data/ledger (2281 rulings hold)\n",
+                    "LOST idah 141 n1: was holds, now differs\nTraceback (most recent call last):\n"):
+            self.assertIsNotNone(S.ledger_verdict(1, out, True)[0], out)
+
+
+class Run(unittest.TestCase):
+    """Where `main` ends, with the report and the ledger of a run given (no command is run)."""
+
+    def go(self, *argv, moved=(), problems=(), ledger=(0, "checks.ledger: OK\n")):
+        """(exit status, what it printed, whether moved readings were to be taken: None where the rest was not run).
+        `self.site`: whether the site was to be built."""
+        d = logs(self)
+        (d / "report.log").write_text("THE REPORT\n", encoding="utf-8")
+        ran = []
+
+        def first(steps, py, found):
+            found["report"] = {"record": {"moved": list(moved)}, "problems": list(problems)}
+            found["ledger"] = ledger
+            return {"report": ((), lambda: None)}
+
+        def other(steps, py, take, site):
+            ran.append((take, site))
+            return {"rest": ((), lambda: None)}
+        out = io.StringIO()
+        with mock.patch.object(S, "first_steps", first), mock.patch.object(S, "other_steps", other), \
+                mock.patch.object(S.os, "sched_setaffinity", create=True), contextlib.redirect_stdout(out):
+            code = S.main(list(argv))
+        take, self.site = ran[0] if ran else (None, None)
+        return code, out.getvalue(), take
+
+    def test_nothing_moved(self):
+        code, out, take = self.go()
+        self.assertEqual((code, take, self.site), (0, False, False), out)
+
+    def test_the_site_when_it_is_asked_for(self):
+        code, out, take = self.go("--site")
+        self.assertEqual((code, take, self.site), (0, False, True), out)
+
+    def test_a_moved_reading_is_shown_and_the_run_ends(self):
+        code, out, take = self.go(moved=["qalun:108"], ledger=(1, Ledger.LOST))
+        self.assertEqual((code, take), (2, None), out)
+        for words in ("THE REPORT", "LOST idah 141 n1", "--accept"):
+            self.assertIn(words, out)
+
+    def test_accepted_it_is_taken(self):
+        code, out, take = self.go("--accept", moved=["qalun:108"])
+        self.assertEqual((code, take), (0, True), out)
+
+    def test_a_lost_ruling_stops_an_accepted_run_before_the_record_is_taken(self):
+        code, out, take = self.go("--accept", moved=["qalun:108"], ledger=(1, Ledger.LOST))
+        self.assertEqual((code, take), (1, None), out)
+        self.assertIn("LOST idah 141 n1", out)
+
+    def test_a_problem_of_the_report_stops_the_run(self):
+        for argv, moved in (((), []), (("--accept",), ["qalun:108"])):
+            code, out, take = self.go(*argv, moved=moved, problems=[{"check": "farsh_text"}])
+            self.assertEqual((code, take), (1, None), out)
+
+
+class Graph(unittest.TestCase):
+    """What the steps wait for."""
+
+    SITE = {"build", "madd", "shawahid", "shapes", "typecheck", "assets", "web"}
+
+    def needs(self, take, site):
+        return {n: set(needs) for n, (needs, _) in S.other_steps(S.Steps(), sys.executable, take, site).items()}
+
+    def test_every_need_is_a_step(self):
+        for take in (False, True):
+            for site in (False, True):
+                g = self.needs(take, site)
+                self.assertEqual({n for needs in g.values() for n in needs} - set(g), set(), (take, site))
+
+    def test_the_tests_read_the_record_after_it_is_taken(self):
+        for site in (False, True):
+            self.assertIn("take", self.needs(True, site)["tests"])
+            self.assertNotIn("take", self.needs(False, site))
+
+    def test_the_site(self):
+        with_it, without = self.needs(False, True), self.needs(False, False)
+        self.assertEqual(set(with_it) - set(without), self.SITE)
+        for n in ("tests", "assets"):   # (they read what those write)
+            self.assertEqual(with_it[n], {"build", "madd", "shawahid", "shapes"})
+
+
+if __name__ == "__main__":
+    unittest.main()

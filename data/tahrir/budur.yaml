@@ -1,0 +1,1060 @@
+# Taḥrīr statements read from al-Budūr al-Zāhirah's places, al-Fātiḥah to Āl ʿImrān (pp. 15-75), given with a word as information:
+# nothing enforces them (what is enforced is data/relations/). `reading` is an English statement of the wujūh; `quote` is the place on
+# the book's page, as offsets.
+- place: []
+  readers:
+  - qalun
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  - ibn_wardan
+  - ibn_jammaz
+  - ruways
+  - rawh
+  khulf: []
+  reading: "with qaṣr of the munfaṣil, in the muttaṣil you may madd three ḥarakāt, by the first madhhab"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 1316
+    len: 61
+  status: checked
+- place: []
+  readers:
+  - qalun
+  - duri_abuamr
+  khulf: []
+  reading: "with madd of the munfaṣil three ḥarakāt, the muttaṣil is fixed at the same"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 1443
+    len: 63
+  status: checked
+- place: []
+  readers:
+  - shuba
+  - hafs
+  khulf: []
+  reading: "with the munfaṣil five ḥarakāt, the muttaṣil five likewise"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 1582
+    len: 76
+  status: checked
+- place: []
+  readers:
+  - hisham
+  - ibn_dhakwan
+  - abul_harith
+  - duri_kisai
+  - ishaq
+  - idris
+  khulf: []
+  reading: "madd of two alifs only, on both madhhabs"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 1724
+    len: 77
+  status: checked
+- place: []
+  readers:
+  - warsh
+  - khalaf_an_hamzah
+  - khallad
+  khulf: []
+  reading: "madd of exactly three alifs only"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 1831
+    len: 63
+  status: checked
+- place: []
+  readers:
+  - qalun
+  - duri_abuamr
+  khulf: []
+  reading: "madd of the munfaṣil three, or qaṣr"
+  condition: null
+  cite: budur 18
+  quote:
+    page: 18
+    at: 2129
+    len: 46
+  status: checked
+- place:
+  - '2:4:10'
+  - '2:4:12'
+  readers:
+  - warsh
+  khulf: []
+  reading: "six wujūh"
+  condition: null
+  cite: budur 19
+  quote:
+    page: 19
+    at: 2189
+    len: 159
+  status: checked
+- place: []
+  readers:
+  - bazzi
+  - qunbul
+  - susi
+  - ibn_wardan
+  - ibn_jammaz
+  khulf: []
+  reading: "qaṣr of the munfaṣil only, since their madhhab there is qaṣr and nothing else"
+  condition: null
+  cite: budur 19
+  quote:
+    page: 19
+    at: 27
+    len: 44
+  status: checked
+- place: []
+  readers:
+  - hisham
+  - ibn_dhakwan
+  - abul_harith
+  - duri_kisai
+  - ishaq
+  - idris
+  khulf: []
+  reading: "madd of the munfaṣil likewise"
+  condition: null
+  cite: budur 19
+  quote:
+    page: 19
+    at: 74
+    len: 77
+  status: checked
+- place: []
+  readers:
+  - shuba
+  - hafs
+  khulf: []
+  reading: "madd of the munfaṣil is fixed at five"
+  condition: null
+  cite: budur 19
+  quote:
+    page: 19
+    at: 208
+    len: 69
+  status: checked
+- place: []
+  readers:
+  - warsh
+  - khalaf_an_hamzah
+  - khallad
+  khulf: []
+  reading: "for the two there is only ishbāʿ in the two madds, on both madhhabs"
+  condition: null
+  cite: budur 19
+  quote:
+    page: 19
+    at: 347
+    len: 70
+  status: checked
+- place:
+  - '2:6:5'
+  - '2:6:6'
+  readers:
+  - khalaf_an_hamzah
+  khulf: []
+  reading: "four wujūh: sakt and leaving it, and on each tashīl of the second hamzah and its taḥqīq"
+  condition: waqf
+  cite: budur 20
+  quote:
+    page: 20
+    at: 1372
+    len: 71
+  status: checked
+- place:
+  - '2:8:5'
+  - '2:8:8'
+  readers:
+  - warsh
+  khulf: []
+  reading: "the two must be treated alike"
+  condition: null
+  cite: budur 20
+  quote:
+    page: 20
+    at: 2250
+    len: 76
+  status: checked
+- place:
+  - '2:8:5'
+  - '2:8:8'
+  - '2:8:11'
+  readers:
+  - warsh
+  khulf: []
+  reading: "six wujūh"
+  condition: waqf
+  cite: budur 21
+  quote:
+    page: 21
+    at: 26
+    len: 55
+  status: checked
+- place:
+  - '2:14:16'
+  readers:
+  - warsh
+  khulf: []
+  reading: "if he reads with madd of the badal, he stops here only with madd"
+  condition: waqf
+  cite: budur 22
+  quote:
+    page: 22
+    at: 1089
+    len: 62
+  status: checked
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:14'
+  - '2:31:15'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "three wujūh, then six with ṣilah and sukūn, then eighteen with ṣādiqīn"
+  condition: null
+  cite: budur 28
+  quote:
+    page: 28
+    at: 1318
+    len: 31
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - bazzi
+  khulf:
+  - bazzi
+  reading: "for al-Bazzī two wujūh, on each of them the three of ṣādiqīn, so his wujūh are six"
+  condition: null
+  cite: budur 28
+  quote:
+    page: 28
+    at: 1492
+    len: 20
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "so for Warsh three wujūh, then eighteen wujūh with the badal and ṣādiqīn"
+  condition: null
+  cite: budur 28
+  quote:
+    page: 28
+    at: 1797
+    len: 21
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - qunbul
+  khulf:
+  - qunbul
+  reading: "six wujūh: tashīl of the second or its replacement by a madd letter, and on each the three of ṣādiqīn"
+  condition: null
+  cite: budur 29
+  quote:
+    page: 29
+    at: 245
+    len: 24
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - ibn_wardan
+  - ibn_jammaz
+  - ruways
+  khulf: []
+  reading: "three wujūh, which are the wujūh of ṣādiqīn with tashīl of the second hamzah"
+  condition: null
+  cite: budur 29
+  quote:
+    page: 29
+    at: 332
+    len: 77
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - susi
+  khulf: []
+  reading: "two wujūh only: the change by dropping, with qaṣr and madd; with the three of ṣādiqīn, six wujūh"
+  condition: null
+  cite: budur 29
+  quote:
+    page: 29
+    at: 610
+    len: 30
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  - '2:31:15'
+  readers:
+  - duri_abuamr
+  khulf: []
+  reading: "al-Dūrī shares these wujūh with him when he makes qaṣr of the munfaṣil"
+  condition: null
+  cite: budur 29
+  quote:
+    page: 29
+    at: 757
+    len: 47
+  status: extracted
+- place:
+  - '2:31:12'
+  - '2:31:13'
+  readers:
+  - khalaf_an_hamzah
+  - khallad
+  khulf: []
+  reading: "fifteen wujūh"
+  condition: null
+  cite: budur 29
+  quote:
+    page: 29
+    at: 1498
+    len: 49
+  status: extracted
+- place:
+  - '2:34:5'
+  - '2:34:9'
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: qaṣr of the badal and with it fatḥ of the dhawāt al-yāʾ; tawassuṭ of the badal with taqlīl of the dhawāt al-yāʾ; madd of the badal with fatḥ and taqlīl"
+  condition: null
+  cite: budur 30
+  quote:
+    page: 30
+    at: 276
+    len: 107
+  status: extracted
+- place:
+  - '2:37:1'
+  - '2:37:2'
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "with fatḥ of the dhawāt al-yāʾ, qaṣr of the badal and its madd; with taqlīl, tawassuṭ and madd"
+  condition: null
+  cite: budur 30
+  quote:
+    page: 30
+    at: 508
+    len: 61
+  status: extracted
+- place:
+  - '2:35:10'
+  - '2:35:11'
+  readers:
+  - susi
+  khulf:
+  - susi
+  reading: "seven wujūh: qaṣr, tawassuṭ and madd with pure sukūn, the same with ishmām, and rawm with qaṣr"
+  condition: null
+  cite: budur 31
+  quote:
+    page: 31
+    at: 1769
+    len: 48
+  status: extracted
+- place:
+  - '2:55:8'
+  - '2:55:9'
+  readers:
+  - susi
+  khulf:
+  - susi
+  reading: "three wujūh: fatḥ with tafkhīm of lafẓ al-jalālah, and imālah with tarqīq and with tafkhīm"
+  condition: wasl
+  cite: budur 33
+  quote:
+    page: 33
+    at: 393
+    len: 57
+  status: extracted
+- place:
+  - 2:86:5
+  - 2:86:6
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: fatḥ of the dhawāt al-yāʾ with qaṣr and madd of the badal; taqlīl with tawassuṭ and madd"
+  condition: null
+  cite: budur 36
+  quote:
+    page: 36
+    at: 168
+    len: 83
+  status: extracted
+- place:
+  - 2:106:4
+  - 2:106:18
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: qaṣr of the badal with tawassuṭ of the līn; then tawassuṭ of both; then madd of the badal with tawassuṭ of the līn and with its madd"
+  condition: null
+  cite: budur 38
+  quote:
+    page: 38
+    at: null
+  status: extracted
+- place:
+  - 2:114:24
+  - 2:114:28
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: fatḥ, with qaṣr and madd; and taqlīl, with tawassuṭ and madd"
+  condition: null
+  cite: budur 39
+  quote:
+    page: 39
+    at: 184
+    len: 71
+  status: extracted
+- place:
+  - 2:136:2
+  - 2:136:16
+  - 2:136:17
+  - 2:136:18
+  - 2:136:20
+  - 2:136:21
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: qaṣr of the badal with fatḥ of the dhawāt al-yāʾ; tawassuṭ of the badal with taqlīl; madd of the badal with fatḥ and taqlīl"
+  condition: null
+  cite: budur 40
+  quote:
+    page: 40
+    at: 1448
+    len: 145
+  status: extracted
+- place:
+  - 2:140:13
+  - 2:140:14
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "five wujūh: sakt on the lām and leaving it, on each tashīl of the second hamzah and its taḥqīq; and the fifth, naql of the first hamzah's vowel to the lām"
+  condition: waqf
+  cite: budur 41
+  quote:
+    page: 41
+    at: 112
+    len: 141
+  status: extracted
+- place:
+  - 2:140:13
+  - 2:140:14
+  readers:
+  - khallad
+  khulf:
+  - khallad
+  reading: "three wujūh: no sakt, with tashīl of the second and its taḥqīq, and naql with tashīl only"
+  condition: waqf
+  cite: budur 41
+  quote:
+    page: 41
+    at: 411
+    len: 89
+  status: extracted
+- place:
+  - 2:177:12
+  - 2:177:18
+  - 2:177:19
+  - 2:177:24
+  - 2:177:25
+  - 2:177:34
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "in the badal and the dhawāt al-yāʾ, of the four wujūh"
+  condition: null
+  cite: budur 44
+  quote:
+    page: 44
+    at: 1331
+    len: 67
+  status: extracted
+- place:
+  - 2:178:3
+  - 2:178:8
+  - 2:178:20
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "six wujūh"
+  condition: null
+  cite: budur 45
+  quote:
+    page: 45
+    at: 248
+    len: 67
+  status: extracted
+- place:
+  - 2:184:13
+  readers:
+  - khalaf_an_hamzah
+  - khallad
+  khulf:
+  - khalaf_an_hamzah
+  - khallad
+  reading: "if he leaves the sakt on what precedes, he has naql and taḥqīq without sakt"
+  condition: waqf
+  cite: budur 45
+  quote:
+    page: 45
+    at: 1040
+    len: 84
+  status: extracted
+- place:
+  - 2:184:13
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "if he reads the sakt on what precedes, he has naql and sakt"
+  condition: waqf
+  cite: budur 45
+  quote:
+    page: 45
+    at: 1127
+    len: 51
+  status: extracted
+- place:
+  - 2:186:9
+  - 2:186:11
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "six wujūh: dropping the two yāʾs with sukūn of the mīm and its ṣilah, and keeping the two yāʾs with qaṣr and tawassuṭ"
+  condition: null
+  cite: budur 46
+  quote:
+    page: 46
+    at: 559
+    len: 93
+  status: extracted
+- place:
+  - 2:200:7
+  - 2:200:10
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "five wujūh: qaṣr of the badal with tafkhīm and tarqīq; madd with both also; tawassuṭ with tafkhīm"
+  condition: null
+  cite: budur 47
+  quote:
+    page: 47
+    at: 1278
+    len: 142
+  status: extracted
+- place:
+  - 2:216:7
+  - 2:216:14
+  - 2:216:10
+  - 2:216:17
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: fatḥ of the dhawāt al-yāʾ, with tawassuṭ of the līn and its madd; taqlīl of the dhawāt al-yāʾ, with both"
+  condition: null
+  cite: budur 48
+  quote:
+    page: 48
+    at: 939
+    len: 54
+  status: extracted
+- place:
+  - 2:229:14
+  - 2:229:15
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "four wujūh: qaṣr of the badal with tawassuṭ of the līn; then tawassuṭ of both; then madd of the badal with both wujūh"
+  condition: null
+  cite: budur 50
+  quote:
+    page: 50
+    at: 375
+    len: 83
+  status: extracted
+- place:
+  - 2:233:36
+  - 2:233:55
+  readers:
+  - warsh
+  khulf:
+  - warsh
+  reading: "five wujūh: tarqīq of the lām with the badal's three; then taghlīẓ, with tawassuṭ and madd of the badal"
+  condition: null
+  cite: budur 50
+  quote:
+    page: 50
+    at: 1512
+    len: 94
+  status: extracted
+- place:
+  - 2:246:43
+  readers:
+  - khalaf_an_hamzah
+  - khallad
+  khulf:
+  - khalaf_an_hamzah
+  - khallad
+  reading: "and on each, tashīl of the second, with madd and qaṣr"
+  condition: waqf
+  cite: budur 52
+  quote:
+    page: 52
+    at: 471
+    len: 21
+  status: extracted
+- place:
+  - '3:14:20'
+  - '3:14:24'
+  readers:
+  - warsh
+  khulf: []
+  reading: "four wujūh: fatḥ, with qaṣr and madd; taqlīl, with tawassuṭ and madd"
+  condition: wasl
+  cite: budur 59
+  quote:
+    page: 59
+    at: 989
+    len: 82
+  status: extracted
+- place:
+  - '3:14:20'
+  - '3:14:24'
+  readers:
+  - warsh
+  khulf: []
+  reading: "ten wujūh: fatḥ at الدنيا, and with it five wujūh at المآب"
+  condition: waqf
+  cite: budur 59
+  quote:
+    page: 59
+    at: 1074
+    len: 162
+  status: extracted
+- place:
+  - '3:14:20'
+  - '3:14:24'
+  readers:
+  - warsh
+  khulf: []
+  reading: "taqlīl at الدنيا, and with it tawassuṭ and madd at المآب"
+  condition: waqf
+  cite: budur 59
+  quote:
+    page: 59
+    at: 1299
+    len: 119
+  status: extracted
+- place:
+  - '3:15:2'
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "twelve wujūh"
+  condition: waqf
+  cite: budur 60
+  quote:
+    page: 60
+    at: 1819
+    len: 40
+  status: extracted
+- place:
+  - '3:15:1'
+  - '3:15:2'
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "of these wujūh, the sound ones read with are ten only"
+  condition: waqf
+  cite: budur 61
+  quote:
+    page: 61
+    at: 285
+    len: 46
+  status: extracted
+- place:
+  - '3:15:1'
+  - '3:15:2'
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "four with the sakt: taḥqīq of the second and its tashīl, and on each tashīl of the third and its replacement by yāʾ"
+  condition: waqf
+  cite: budur 61
+  quote:
+    page: 61
+    at: 334
+    len: 79
+  status: extracted
+- place:
+  - '3:15:1'
+  - '3:15:2'
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "and four with taḥqīq without sakt, the same ones too"
+  condition: waqf
+  cite: budur 61
+  quote:
+    page: 61
+    at: 416
+    len: 40
+  status: extracted
+- place:
+  - '3:15:1'
+  - '3:15:2'
+  readers:
+  - khalaf_an_hamzah
+  khulf:
+  - khalaf_an_hamzah
+  reading: "and two with naql: tashīl of the second with tashīl of the third, or its replacement by yāʾ"
+  condition: waqf
+  cite: budur 61
+  quote:
+    page: 61
+    at: 459
+    len: 67
+  status: extracted
+- place:
+  - '3:15:1'
+  - '3:15:2'
+  readers:
+  - khallad
+  khulf:
+  - khallad
+  reading: "so for him, with the four previous and naql, six wujūh only"
+  condition: waqf
+  cite: budur 61
+  quote:
+    page: 61
+    at: null
+  status: extracted
+- place:
+  - '3:37:8'
+  - '3:37:9'
+  readers:
+  - qalun
+  - warsh
+  - ibn_wardan
+  - ibn_jammaz
+  - bazzi
+  - qunbul
+  - duri_abuamr
+  - susi
+  - ruways
+  - rawh
+  - hisham
+  - ibn_dhakwan
+  khulf: []
+  reading: "with takhfīf of the fāʾ and with madd"
+  condition: null
+  cite: budur 62
+  quote:
+    page: 62
+    at: 1389
+    len: 54
+  status: extracted
+- place:
+  - '3:37:8'
+  - '3:37:9'
+  readers:
+  - shuba
+  khulf: []
+  reading: "with tashdīd and madd, with the hamzah and its naṣb"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 18
+    len: 41
+  status: extracted
+- place:
+  - '3:37:8'
+  - '3:37:9'
+  readers:
+  - hafs
+  - khalaf_an_hamzah
+  - khallad
+  - abul_harith
+  - duri_kisai
+  - ishaq
+  - idris
+  khulf: []
+  reading: "with tashdīd and qaṣr, and without the hamzah"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 62
+    len: 49
+  status: extracted
+- place:
+  - '3:48:4'
+  - '3:49:10'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "first: fatḥ of التوراة, qaṣr of the munfaṣil and ṣilah of the mīm"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 1311
+    len: 45
+  status: extracted
+- place:
+  - '3:48:4'
+  - '3:49:10'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "second: fatḥ of التوراة, madd of the munfaṣil and sukūn of the mīm"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 1359
+    len: 44
+  status: extracted
+- place:
+  - '3:48:4'
+  - '3:49:10'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "third: taqlīl of التوراة, qaṣr of the munfaṣil and sukūn of the mīm"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 1406
+    len: 48
+  status: extracted
+- place:
+  - '3:48:4'
+  - '3:49:10'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "fourth: taqlīl, madd of the munfaṣil and sukūn of the mīm"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 1455
+    len: 42
+  status: extracted
+- place:
+  - '3:48:4'
+  - '3:49:10'
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "fifth: the same, with ṣilah of the mīm"
+  condition: null
+  cite: budur 63
+  quote:
+    page: 63
+    at: 1500
+    len: 24
+  status: extracted
+- place:
+  - 3:66:1
+  - 3:66:2
+  readers:
+  - qalun
+  - duri_abuamr
+  khulf:
+  - qalun
+  - duri_abuamr
+  reading: "three wujūh: qaṣr of both together; then qaṣr of هأنتم with madd of هؤلاء; then madd of both together"
+  condition: null
+  cite: budur 65
+  quote:
+    page: 65
+    at: 1254
+    len: 52
+  status: extracted
+- place:
+  - 3:66:2
+  readers:
+  - khalaf_an_hamzah
+  - khallad
+  khulf:
+  - khalaf_an_hamzah
+  - khallad
+  reading: "thirteen wujūh"
+  condition: waqf
+  cite: budur 65
+  quote:
+    page: 65
+    at: 1772
+    len: 40
+  status: extracted
+- place: []
+  readers:
+  - qalun
+  khulf: []
+  reading: "five wujūh (madd of the munfaṣil, التوراة and the mīm of the plural)"
+  condition: null
+  cite: budur 68
+  quote:
+    page: 68
+    at: 758
+    len: 38
+  status: extracted
+- place:
+  - 3:119:1
+  - 3:119:2
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "qaṣr of هأنتم with tashīl, and the mīm with sukūn"
+  condition: null
+  cite: budur 69
+  quote:
+    page: 69
+    at: 1118
+    len: 76
+  status: extracted
+- place:
+  - 3:119:1
+  - 3:119:2
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "qaṣr of هأنتم with tashīl, and the mīm with ṣilah and qaṣr"
+  condition: null
+  cite: budur 69
+  quote:
+    page: 69
+    at: 1118
+    len: 76
+  status: extracted
+- place:
+  - 3:119:1
+  - 3:119:2
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "qaṣr of هأنتم with tashīl, and the mīm with ṣilah and madd"
+  condition: null
+  cite: budur 69
+  quote:
+    page: 69
+    at: 1118
+    len: 76
+  status: extracted
+- place:
+  - 3:119:1
+  - 3:119:2
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "madd of هأنتم, and the mīm with sukūn"
+  condition: null
+  cite: budur 69
+  quote:
+    page: 69
+    at: 1197
+    len: 44
+  status: extracted
+- place:
+  - 3:119:1
+  - 3:119:2
+  readers:
+  - qalun
+  khulf:
+  - qalun
+  reading: "madd of هأنتم, and the mīm with ṣilah and madd"
+  condition: null
+  cite: budur 69
+  quote:
+    page: 69
+    at: 1197
+    len: 44
+  status: extracted
+- place:
+  - 3:148:1
+  - 3:148:4
+  - 3:148:7
+  readers:
+  - warsh
+  khulf: []
+  reading: "four wujūh: qaṣr in both with fatḥ; tawassuṭ with taqlīl; and madd with both"
+  condition: null
+  cite: budur 71
+  quote:
+    page: 71
+    at: 973
+    len: 71
+  status: extracted

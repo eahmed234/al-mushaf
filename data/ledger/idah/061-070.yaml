@@ -1,0 +1,333 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 61
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the text of Durrah verses 14-15 (explained on pages 62-65) and the definitions of idghām, kabīr (a vowelled letter into its like or near letter) and ṣaghīr (a sākin letter into a vowelled one)."
+- page: 62
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs, without khulf) merges the bāʾ into the bāʾ in wa-l-ṣāḥibi bi-l-janbi (al-Nisāʾ 36)."
+  places: ["4:36:18"]
+  engine_checked:
+  - "ruways 4:36:18 → وَٱلصَّاحِب بِّٱلۡجَنۢبِ (idgham_kabir, idgham)"
+  - "rawh 4:36:18 → وَٱلصَّاحِب (idgham_kabir, idgham)"
+  - "ibn_wardan 4:36:18 → وَٱلصَّاحِبِ (idgham_kabir, izhar)"
+- page: 62
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Not ours: al-Dūrī (Abū ʿAmr) merges nothing of the idghām kabīr; al-Sūsī merges two like letters generally."
+- page: 62
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) restricts the idghām of two like letters to the places named; elsewhere he reads iẓhār (against al-Sūsī). Rawḥ has no other merged place on pages 62-69 except 53:55 and 27:36."
+  engine_checked:
+  - "rawh 3:185:11 → زُحۡزِحَ (idgham_kabir, izhar)"
+  - "rawh 2:254:10 → يَأۡتِيَ (idgham_kabir, izhar)"
+  - "ruways 3:185:11 → زُحۡزِحَ (idgham_kabir, izhar)"
+  - "ruways 2:254:10 → يَأۡتِيَ (idgham_kabir, izhar)"
+- page: 63
+  n: 1
+  state: "differs"
+  reason: "the engine's text moved at 1 of 5 places since the row agreed with the page, first ruways 23:101:6"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways merges the first of two like letters into the second, without khulf, in four places: fa-lā ansāba baynahum (al-Muʾminūn 101), nusabbiḥaka kathīran, wa-nadhkuraka kathīran, innaka kunta (Ṭāhā 33-35)."
+  places: ["23:101:6", "20:33:2", "20:34:1", "20:35:1"]
+  engine_checked:
+  - "ruways 23:101:6 → أَنسَاب بَّيۡنَهُمۡ (idgham_kabir, idgham)"
+  - "ruways 20:33:2 → نُسَبِّحَك كَّثِيرٗا (idgham_kabir, idgham)"
+  - "ruways 20:34:1 → وَنَذۡكُرَك كَّثِيرًا (idgham_kabir, idgham)"
+  - "ruways 20:35:1 → إِنَّك كُّنتَ (idgham_kabir, idgham)"
+  - "rawh 23:101:6 → أَنسَابَ (idgham_kabir, izhar)"
+- page: 63
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "With the idghām of ansāba baynahum, Ruways reads the madd of its alif long (mushbaʿ), as it is joined to the madd lāzim."
+  places: ["23:101:6"]
+  engine_checked:
+  - "ruways 23:101:6 → أَنسَآب"
+- page: 63
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads jaʿala (lakum) in al-Naḥl with khulf, idghām and iẓhār, at all eight places: 72 (twice), 78, 80 (twice), 81 (three times)."
+  places: ["16:72:2", "16:72:7", "16:78:9", "16:80:2", "16:80:7", "16:81:2", "16:81:7", "16:81:12"]
+  engine_checked:
+  - "ruways 16:72:2 → جَعَل لَّكُم (idgham_kabir, idgham; choices idgham, izhar)"
+  - "ruways 16:81:12 → وَجَعَل لَّكُمۡ (idgham_kabir, idgham; choices idgham, izhar)"
+  - "rawh 16:72:2 → جَعَلَ (idgham_kabir, izhar)"
+  - "ibn_wardan 16:72:2 → جَعَلَ (idgham_kabir, izhar)"
+- page: 63
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads lā qibala lahum (al-Naml 37) with khulf, idghām and iẓhār."
+  places: ["27:37:6"]
+  engine_checked:
+  - "ruways 27:37:6 → قِبَل لَّهُم (idgham_kabir, idgham; choices idgham, izhar)"
+- page: 63
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads wa-annahu huwa in al-Najm with khulf, idghām and iẓhār, at all four places: 43, 44, 48, 49."
+  places: ["53:43:1", "53:44:1", "53:48:1", "53:49:1"]
+  engine_checked:
+  - "ruways 53:49:1 → وَأَنَّه هُّوَ (silah_ha_mutaharrik silah, idgham_kabir idgham; choices idgham, izhar)"
+- page: 64
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads la-dhahaba bi-samʿihim (al-Baqarah 20) with khulf, idghām and iẓhār."
+  places: ["2:20:17"]
+  engine_checked:
+  - "ruways 2:20:17 → لَذَهَب (idgham_kabir, idgham; choices idgham, izhar)"
+  - "rawh 2:20:17 → لَذَهَبَ (idgham_kabir, izhar)"
+- page: 64
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads yaktubūna l-kitāba bi-aydīhim (al-Baqarah 79) with khulf, idghām and iẓhār."
+  places: ["2:79:4"]
+  engine_checked:
+  - "ruways 2:79:4 → ٱلۡكِتَٰب بِّأَيۡدِيهُمۡ (idgham_kabir, idgham; choices idgham, izhar)"
+  - "rawh 2:79:4 → ٱلۡكِتَٰبَ (idgham_kabir, izhar)"
+- page: 64
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads al-kitāba bi-l-ḥaqqi with khulf, idghām and iẓhār, at its first place only, al-Baqarah 176."
+  places: ["2:176:5"]
+  engine_checked:
+  - "ruways 2:176:5 → ٱلۡكِتَٰب بِّٱلۡحَقِّ (idgham_kabir, idgham; choices idgham, izhar)"
+- page: 64
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads iẓhār without khulf at the other places of al-kitāba bi-l-ḥaqqi, such as al-Baqarah 213, Āl ʿImrān 3, al-Nisāʾ 105."
+  places: ["2:213:12", "3:3:3", "4:105:4"]
+  engine_checked:
+  - "ruways 2:213:12 → ٱلۡكِتَٰبَ (idgham_kabir, izhar)"
+  - "ruways 3:3:3 → ٱلۡكِتَٰبَ (idgham_kabir, izhar)"
+  - "ruways 4:105:4 → ٱلۡكِتَٰبَ (idgham_kabir, izhar)"
+- page: 64
+  n: 5
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p63 n1, p63 n3, p63 n4, p63 n5, p64 n1-3"
+  ruling: "Summary: Ruways merges without khulf in the four places, and has both wujūh in jaʿala (al-Naḥl, eight), lā qibala, wa-annahu huwa (four), la-dhahaba bi-samʿihim, al-kitāba bi-aydīhim and the first al-kitāba bi-l-ḥaqqi."
+- page: 65
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads iẓhār everywhere other than these places; he differs from his aṣl (al-Sūsī's riwāyah only, footnote) by restricting idghām to them."
+  engine_checked:
+  - "ruways 3:185:11 → زُحۡزِحَ (idgham_kabir, izhar)"
+  - "ruways 2:254:10 → يَأۡتِيَ (idgham_kabir, izhar)"
+- page: 65
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar merges the nūn into the nūn of taʾmannā (Yūsuf 11) with pure idghām, without any pointing to the merged letter's vowel by rawm or ishmām."
+  places: ["12:11:6"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 12:11:6 → تَامَنَّا"
+- page: 66
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "From the verse's silence, Yaʿqūb and Khalaf each agree with his aṣl in taʾmannā: the two wujūh that all the readers of the Shāṭibiyyah have (idghām with ishmām, and ikhfāʾ/rawm, per the footnote's Shāṭibiyyah lines)."
+  places: ["12:11:6"]
+  engine_checked:
+  - "ruways, rawh, ishaq, idris 12:11:6 stopped on → تَأۡمَ۬نَّا"
+  - "ruways, rawh, ishaq, idris 12:11:6 → تَأۡمَ۬نَّا"
+- page: 66
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) merges the first tāʾ into the second in tatamārā (al-Najm 55) when it is joined to rabbika."
+  places: ["53:55:4"]
+  engine_checked:
+  - "ruways 53:55:4 → تتَّمَارَىٰ (idgham_kabir_word, idgham)"
+  - "rawh 53:55:4 → تتَّمَارَىٰ (idgham_kabir_word, idgham)"
+- page: 66
+  n: 3
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Starting on tatamārā after a stop on rabbika, Yaʿqūb reads both tāʾs (no idghām; no hamzat al-waṣl is brought in, as it is a present-tense verb)."
+  places: ["53:55:4"]
+- page: 66
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Khalaf read tatamārā with iẓhār (agreeing with their aṣl)."
+  places: ["53:55:4"]
+  engine_checked:
+  - "ibn_wardan 53:55:4 → تَتَمَارَىٰ (idgham_kabir_word, izhar)"
+  - "ishaq 53:55:4 → تَتَمَارٜىٰ (idgham_kabir_word, izhar; imala_ya_ra imala, another rule)"
+- page: 67
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways merges the first tāʾ into the second in thumma tatafakkarū (Sabaʾ 46) when joined."
+  places: ["34:46:11"]
+  engine_checked:
+  - "ruways 34:46:11 → تتَّفَكَّرُواْۚ (idgham_kabir_word, idgham)"
+- page: 67
+  n: 2
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Stopping on thumma, Ruways starts tatafakkarū with both tāʾs (no idghām)."
+  places: ["34:46:11"]
+- page: 67
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar, Khalaf and Rawḥ read tatafakkarū with iẓhār."
+  places: ["34:46:11"]
+  engine_checked:
+  - "rawh 34:46:11 → تَتَفَكَّرُواْۚ (idgham_kabir_word, izhar)"
+  - "ibn_wardan 34:46:11 → تَتَفَكَّرُواْۚ (idgham_kabir_word, izhar)"
+- page: 67
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) merges the first nūn into the second in a-tumiddūnani bi-mālin (al-Naml 36), as Ḥamzah does."
+  places: ["27:36:5"]
+  engine_checked:
+  - "ruways 27:36:5 → أَتُمِدُّوٓننِّۦ (ya_zaida_listed kept_both); no idgham_kabir record"
+  - "rawh 27:36:5 → أَتُمِدُّوٓننِّۦ (ya_zaida_listed kept_both); no idgham_kabir record"
+- page: 67
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads a-tumiddūnani with iẓhār of the first nūn, against his aṣl."
+  places: ["27:36:5"]
+  engine_checked:
+  - "ishaq 27:36:5 → أَتُمِدُّونَنِ (ya_zaida_listed dropped)"
+- page: 67
+  n: 6
+  state: "differs"
+  reason: "the engine's text moved at 1 of 1 places since the row agreed with the page, first ibn_wardan 27:36:5"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar, by silence, reads a-tumiddūnani with iẓhār as his aṣl, agreeing with Khalaf."
+  places: ["27:36:5"]
+  engine_checked:
+  - "ibn_wardan 27:36:5 → أَتُمِدُّونَنِ (ya_zaida_listed dropped)"
+- page: 68
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads iẓhār of the tāʾ before the ṣād, the zāy and the dhāl in wa-l-ṣāffāti ṣaffā, fa-l-zājirāti zajrā, fa-l-tāliyāti dhikrā (al-Ṣāffāt 1-3)."
+  places: ["37:1:1", "37:2:1", "37:3:1"]
+  engine_checked:
+  - "ishaq 37:1:1 → وَٱلصَّٰٓفَّٰتِ (idgham_kabir, izhar)"
+  - "ishaq 37:2:1 → فَٱلزَّٰجِرَٰتِ (idgham_kabir, izhar)"
+  - "ishaq 37:3:1 → فَٱلتَّٰلِيَٰتِ (idgham_kabir, izhar)"
+- page: 68
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf likewise reads iẓhār of the tāʾ in wa-l-dhāriyāti dharwā (al-Dhāriyāt 1) and fa-l-mughīrāti ṣubḥā (al-ʿĀdiyāt 3)."
+  places: ["51:1:1", "100:3:1"]
+  engine_checked:
+  - "ishaq 51:1:1 → وَٱلذَّٰرِيَٰتِ (idgham_kabir, izhar)"
+  - "ishaq 100:3:1 → فَٱلۡمُغِيرَٰتِ (idgham_kabir, izhar)"
+- page: 68
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Quoting al-Rumaylī: ṣubḥā need not have been named, as Khalaf's own choice agrees there with his riwāyah from Ḥamzah in iẓhār; otherwise fa-l-mulqiyāti dhikrā (al-Mursalāt 5) would have to be named too. So Khalaf (and his riwāyah from Ḥamzah) reads iẓhār at 100:3 and at 77:5."
+  places: ["100:3:1", "77:5:1"]
+  engine_checked:
+  - "ishaq 77:5:1 → فَٱلۡمُلۡقِيَٰتِ (idgham_kabir, izhar)"
+- page: 68
+  n: 4
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Not ours (footnote, the Shāṭibiyyah): Ḥamzah merges the tāʾ in ṣaffā, zajrā, dhikrā (al-Ṣāffāt) and dharwā (without rawm); Khallād with khulf in fa-l-mulqiyāti dhikrā and fa-l-mughīrāti ṣubḥā."
+  places: ["37:1:1", "37:2:1", "37:3:1", "51:1:1", "77:5:1", "100:3:1"]
+- page: 69
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read iẓhār of the tāʾ in bayyata ṭāʾifatun (al-Nisāʾ 81), against their aṣl."
+  places: ["4:81:7"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 4:81:7 → بَيَّتَ"
+- page: 69
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads bayyata ṭāʾifatun with iẓhār, by agreement with his aṣl."
+  places: ["4:81:7"]
+  engine_checked:
+  - "ibn_wardan 4:81:7 → بَيَّتَ (idgham_kabir, izhar)"
+  - "ibn_jammaz 4:81:7 → بَيَّتَ (idgham_kabir, izhar)"
+- page: 69
+  n: 3
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Not ours: all of Abū ʿAmr's companions merge bayyata ṭāʾifatun, both those who merge in the kabīr and those who do not."
+  places: ["4:81:7"]
+- page: 69
+  n: 4
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p62 n3"
+  ruling: "Yaʿqūb (both rāwīs) reads iẓhār of all near letters and of all like letters other than the words named for him."
+- page: 70
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the page is blank in the print (checked by eye)."

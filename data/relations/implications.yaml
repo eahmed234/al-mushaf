@@ -1,0 +1,572 @@
+# Edited by hand. Schema: docs/data.md, "relations/"; checked by python3 -m mushaf_model.validate.
+- id: warsh_badal_lin
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: lin_hamz}
+  allowed:
+  - [qasr, tawassut]
+  - [tawassut, tawassut]
+  - [tul, tawassut]
+  - [tul, tul]
+  cite: [dabba 201-202]
+  enforced: true
+  status: candidate
+- id: warsh_badal_dhawat_ya
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - key: imala_ya
+    also: [imala_alif_tanith]
+  allowed:
+  - [qasr, fath]
+  - [tawassut, taqlil]
+  - [tul, fath]
+  - [tul, taqlil]
+  cite: [dabba 246, budur 30, budur 232]
+  enforced: true
+  status: candidate
+  not_keys: [imala_ras_ay, imala_ras_ay_ha, 'badal@10:51:7', 'badal@10:91:1']
+  cond_places: ['53:50:4', '10:51:7', '10:91:1']
+- id: warsh_badal_dhawat_ya_26_61_2
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'imala_listed_stop@26:61:2'}
+  allowed:
+  - [qasr, fath]
+  - [tawassut, taqlil]
+  - [tul, fath]
+  - [tul, taqlil]
+  cite: [budur 232]
+  enforced: true
+  status: candidate
+- id: khallad_sakt_al_waqf
+  ruwat: [khallad]
+  over:
+  - {key: sakt_al}
+  - waqf: {zaid: true, before: sakin}
+    field: takhfif
+  allowed:
+  - [sakt, naql]
+  - [sakt, tahqiq]
+  - [none, naql]
+  cite: [wafi 106, budur 41, budur 25]
+  enforced: true
+  status: candidate
+- id: khalaf_sakt_mafsul_waqf
+  ruwat: [khalaf_an_hamzah]
+  over:
+  - {key: sakt_mafsul}
+  - waqf: {position: initial, before: sakin}
+    field: takhfif
+  allowed:
+  - [sakt, naql]
+  - [sakt, tahqiq]
+  - [none, naql]
+  - [none, tahqiq]
+  cite: [wafi 106, budur 21]
+  enforced: false
+  status: candidate
+- id: warsh_badal_arid
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: madd_arid}
+  allowed:
+  - [qasr, qasr]
+  - [qasr, tawassut]
+  - [qasr, ishba]
+  - [tawassut, tawassut]
+  - [tawassut, ishba]
+  - [tul, ishba]
+  cite: [budur 21-22]
+  enforced: true
+  status: candidate
+- id: warsh_sawaat_7_20_10
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'lin_hamz@7:20:10'}
+  allowed:
+  - [qasr, qasr]
+  - [tawassut, qasr]
+  - [tul, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 83]
+  enforced: true
+  status: candidate
+- id: warsh_sawaat_7_22_8
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'lin_hamz@7:22:8'}
+  allowed:
+  - [qasr, qasr]
+  - [tawassut, qasr]
+  - [tul, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 83]
+  enforced: true
+  status: candidate
+- id: warsh_sawaat_7_26_8
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'lin_hamz@7:26:8'}
+  allowed:
+  - [qasr, qasr]
+  - [tawassut, qasr]
+  - [tul, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 83]
+  enforced: true
+  status: candidate
+- id: warsh_sawaat_7_27_15
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'lin_hamz@7:27:15'}
+  allowed:
+  - [qasr, qasr]
+  - [tawassut, qasr]
+  - [tul, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 83]
+  enforced: true
+  status: candidate
+- id: warsh_sawaat_20_121_5
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'lin_hamz@20:121:5'}
+  allowed:
+  - [qasr, qasr]
+  - [tawassut, qasr]
+  - [tul, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 83]
+  enforced: true
+  status: candidate
+- id: warsh_alan_10_51_7
+  ruwat: [warsh]
+  over:
+  - {key: 'hamzatayn_wasl@10:51:7'}
+  - {key: 'badal@10:51:7'}
+  allowed:
+  - [wasl_ibdal_alif, qasr]
+  - [wasl_ibdal_alif, tawassut]
+  - [wasl_ibdal_alif, tul]
+  - [wasl_tashil, qasr]
+  - [wasl_tashil, tawassut]
+  - [wasl_tashil, tul]
+  - [wasl_ibdal_qasr, qasr]
+  cite: [budur 147]
+  enforced: true
+  status: candidate
+- id: warsh_alan_badal_10_51_7
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'hamzatayn_wasl@10:51:7'}
+  - {key: 'badal@10:51:7'}
+  allowed:
+  - [qasr, wasl_ibdal_alif, qasr]
+  - [qasr, wasl_ibdal_qasr, qasr]
+  - [qasr, wasl_tashil, qasr]
+  - [tawassut, wasl_ibdal_alif, tawassut]
+  - [tawassut, wasl_ibdal_alif, qasr]
+  - [tawassut, wasl_tashil, tawassut]
+  - [tawassut, wasl_tashil, qasr]
+  - [tawassut, wasl_ibdal_qasr, qasr]
+  - [tul, wasl_ibdal_alif, tul]
+  - [tul, wasl_ibdal_alif, qasr]
+  - [tul, wasl_tashil, tul]
+  - [tul, wasl_tashil, qasr]
+  - [tul, wasl_ibdal_qasr, qasr]
+  cite: [budur 147]
+  enforced: true
+  status: candidate
+- id: warsh_alan_10_91_1
+  ruwat: [warsh]
+  over:
+  - {key: 'hamzatayn_wasl@10:91:1'}
+  - {key: 'badal@10:91:1'}
+  allowed:
+  - [wasl_ibdal_alif, qasr]
+  - [wasl_ibdal_alif, tawassut]
+  - [wasl_ibdal_alif, tul]
+  - [wasl_tashil, qasr]
+  - [wasl_tashil, tawassut]
+  - [wasl_tashil, tul]
+  - [wasl_ibdal_qasr, qasr]
+  cite: [budur 147]
+  enforced: true
+  status: candidate
+- id: warsh_alan_badal_10_91_1
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'hamzatayn_wasl@10:91:1'}
+  - {key: 'badal@10:91:1'}
+  allowed:
+  - [qasr, wasl_ibdal_alif, qasr]
+  - [qasr, wasl_ibdal_qasr, qasr]
+  - [qasr, wasl_tashil, qasr]
+  - [tawassut, wasl_ibdal_alif, tawassut]
+  - [tawassut, wasl_ibdal_alif, qasr]
+  - [tawassut, wasl_tashil, tawassut]
+  - [tawassut, wasl_tashil, qasr]
+  - [tawassut, wasl_ibdal_qasr, qasr]
+  - [tul, wasl_ibdal_alif, tul]
+  - [tul, wasl_ibdal_alif, qasr]
+  - [tul, wasl_tashil, tul]
+  - [tul, wasl_tashil, qasr]
+  - [tul, wasl_ibdal_qasr, qasr]
+  cite: [budur 147]
+  enforced: true
+  status: candidate
+- id: warsh_alan_arid_10_51_7
+  ruwat: [warsh]
+  over:
+  - {key: 'badal@10:51:7'}
+  - {key: madd_arid}
+  allowed:
+  - [qasr, qasr]
+  - [qasr, tawassut]
+  - [qasr, ishba]
+  - [tawassut, tawassut]
+  - [tawassut, ishba]
+  - [tul, ishba]
+  cite: [budur 21-22]
+  enforced: true
+  status: candidate
+- id: warsh_alan_lin_10_51_7
+  ruwat: [warsh]
+  over:
+  - {key: 'badal@10:51:7'}
+  - {key: lin_hamz}
+  allowed:
+  - [qasr, tawassut]
+  - [qasr, tul]
+  - [tawassut, tawassut]
+  - [tul, tawassut]
+  - [tul, tul]
+  cite: [dabba 201-202]
+  enforced: true
+  status: candidate
+- id: warsh_alan_arid_10_91_1
+  ruwat: [warsh]
+  over:
+  - {key: 'badal@10:91:1'}
+  - {key: madd_arid}
+  allowed:
+  - [qasr, qasr]
+  - [qasr, tawassut]
+  - [qasr, ishba]
+  - [tawassut, tawassut]
+  - [tawassut, ishba]
+  - [tul, ishba]
+  cite: [budur 21-22]
+  enforced: true
+  status: candidate
+- id: warsh_alan_lin_10_91_1
+  ruwat: [warsh]
+  over:
+  - {key: 'badal@10:91:1'}
+  - {key: lin_hamz}
+  allowed:
+  - [qasr, tawassut]
+  - [qasr, tul]
+  - [tawassut, tawassut]
+  - [tul, tawassut]
+  - [tul, tul]
+  cite: [dabba 201-202]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_2_200_10
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@2:200:10'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_18_70_12
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@18:70:12'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_18_71_15
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@18:71:15'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_18_83_9
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@18:83:9'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_18_90_15
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@18:90:15'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_20_99_13
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@20:99:13'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_20_100_8
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@20:100:8'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_20_113_14
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@20:113:14'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_21_48_7
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@21:48:7'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_25_22_9
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@25:22:9'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_25_53_14
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@25:53:14'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_25_54_9
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@25:54:9'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_33_41_6
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@33:41:6'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_37_3_2
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@37:3:2'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_37_168_4
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@37:168:4'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_65_10_16
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@65:10:16'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: warsh_dhikran_77_5_2
+  ruwat: [warsh]
+  over:
+  - {key: badal}
+  - {key: 'tarqiq_ra@77:5:2'}
+  allowed:
+  - [qasr, tafkhim]
+  - [qasr, tarqiq]
+  - [tawassut, tafkhim]
+  - [tul, tafkhim]
+  - [tul, tarqiq]
+  cite: [dabba 257]
+  enforced: true
+  status: candidate
+- id: susi_name_2_55_9
+  ruwat: [susi]
+  over:
+  - {key: imala_wasl_sakin_ra}
+  - {key: 'taghliz_lam@2:55:9'}
+  allowed:
+  - [fath, taghliz]
+  - [imala, taghliz]
+  - [imala, tarqiq]
+  cite: [wafi 156, wafi 173, dabba 260]
+  enforced: true
+  status: candidate
+- id: susi_name_9_94_18
+  ruwat: [susi]
+  over:
+  - {key: imala_wasl_sakin_ra}
+  - {key: 'taghliz_lam@9:94:18'}
+  allowed:
+  - [fath, taghliz]
+  - [imala, taghliz]
+  - [imala, tarqiq]
+  cite: [wafi 156, wafi 173, dabba 260]
+  enforced: true
+  status: candidate
+- id: susi_name_9_105_4
+  ruwat: [susi]
+  over:
+  - {key: imala_wasl_sakin_ra}
+  - {key: 'taghliz_lam@9:105:4'}
+  allowed:
+  - [fath, taghliz]
+  - [imala, taghliz]
+  - [imala, tarqiq]
+  cite: [wafi 156, wafi 173, dabba 260]
+  enforced: true
+  status: candidate
+- id: munfasil_muttasil_tashil
+  ruwat: [qalun, duri_abuamr]
+  over:
+  - {key: munfasil}
+  - {key: muttasil_tashil}
+  allowed:
+  - [qasr, tawassut]
+  - [qasr, qasr]
+  - [tawassut, tawassut]
+  cite: [wafi 95, budur 28]
+  enforced: true
+  status: candidate

@@ -1,0 +1,38 @@
+# Tests that skip on GitHub's runner, where the private inputs are absent (python tools/test.py --strict).
+# One id per line, module.Class.test; `#` starts a comment. A line here for a test that does not skip is only a note;
+# a skipped test missing here fails the CI run. Add a line only for a test whose input cannot be had on the runner,
+# under the heading that names that input.
+# The runner has sources/ (fetched, spine built) and the render extras, so those tests run.
+
+# books/ is absent (needs.books: tools/fetch_books.py)
+test_book_quotes.RealBooks.test_a_run_cut_from_a_book_is_found
+test_book_quotes.RealBooks.test_a_stretch_of_the_quran_cut_from_a_book_is_not_found
+test_book_quotes.RealBooks.test_the_tracked_tree_holds_no_quote_outside_the_allowlist
+test_mudgham.MudghamLists.test_a_place_the_book_says_is_not_merged
+test_mudgham.MudghamLists.test_a_place_the_engine_does_not_merge_shows_up_as_a_miss
+test_mudgham.MudghamLists.test_stray_and_cut_items_are_no_misses
+test_mudgham.MudghamLists.test_the_lists_are_read_and_tied
+test_mudgham.MudghamLists.test_the_taa_marbutah_place_of_the_lists
+
+# build/pack is not in the `tests` job: the `site` job, which builds it, runs these
+test_data.Relations.test_cond_place_53_50
+test_madd_data.MaddData.test_the_list_is_warsh_alone
+test_madd_data.MaddData.test_a_bundle_is_the_pack_pages_places_and_hashes
+test_madd_data.MaddData.test_an_item_with_no_text_is_left_out
+test_madd_data.MaddData.test_the_hash_is_the_engines
+test_madd_data.MaddData.test_every_build_writes_every_bundle
+test_madd_data.MaddData.test_a_rawi_with_no_packs_is_refused
+test_madd_data.MaddData.test_a_rawi_no_longer_asked_for_is_taken_out
+test_madd_data.MaddData.test_a_wrong_base_is_caught
+test_madd_data.MaddData.test_a_rule_with_no_letter_for_its_sign_is_caught
+test_madd_data.MaddData.test_a_pack_page_that_changed_under_the_data_is_caught
+test_madd_data.MaddData.test_a_missing_page_is_caught_both_ways
+test_madd_data.MaddData.test_a_tampered_file_is_caught_by_the_index
+test_madd_data.MaddData.test_a_changed_row_with_the_index_made_to_agree_is_caught_by_placing_it_again
+test_madd_data.MaddData.test_the_index_alifs_pack_and_rawi_are_held
+test_madd_data.MaddData.test_a_rawi_not_built_or_not_asked_for_is_caught
+test_madd_data.MaddData.test_no_index_is_a_problem_not_a_crash
+
+# books/ (the printed muṣḥaf PDFs, books/*-ED-6.pdf) and build/page (the page views) are not in the repo
+test_print_colour.HishamIbrahim.test_the_print_colours_the_five
+test_print_margin.YaqubPageThree.test_the_four_notes_agree_with_the_engine

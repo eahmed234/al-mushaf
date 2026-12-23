@@ -1,0 +1,25 @@
+# Sūrah 99: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['99:6:2']
+  words: يَصۡدُرُ
+  options:
+  - readers: [ruways]
+    khulf: []
+    reading: بإشمام الصاد زايا
+    cite: idah 232
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بإشمام الصاد زايا (كرويس، من الوفاق)
+    cite: idah 232
+  - readers: [ibn_wardan, ibn_jammaz, rawh]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: idah 232
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإشمام الصاد زايا
+    cite: wafi 247
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 247
+    base: true

@@ -1,0 +1,321 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 148
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah and al-Kisāʾī give imālah to the alif of kilāhumā in al-Isrāʾ (the sentence begins on wafi 147). The reason given: the alif comes from a yāʾ (dual kilayān), and the poet names it because it is not written with yāʾ."
+  places: ["17:23:15"]
+  engine_checked:
+  - "khalaf_an_hamzah 17:23:15 → كِلٜاهُمَا (imala_listed, imala)"
+  - "duri_kisai 17:23:15 → كِلٜاهُمَا (imala_listed, imala)"
+  - "qalun 17:23:15 → كِلَاهُمَا (imala_listed, fath); duri_abuamr the same"
+- page: 148
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh reads the final alif after a rāʾ (the alifs that Abū ʿAmr, Ḥamzah and al-Kisāʾī give imālah after a rāʾ) bayna bayna, i.e. taqlīl, one way only (qawlan wāḥidan)."
+  engine_checked:
+  - "warsh 2:113:4 → ٱلنَّصَٰرٜىٰ (imala_ya_ra, taqlil), only taqlil offered"
+  - "warsh 20:23:4 → ٱلۡكُبۡرٜى (imala_ya_ra, taqlil)"
+  - "warsh 79:43:4 → ذِكۡرٜىٰهَآ (imala_ya_ra, taqlil)"
+- page: 148
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: excepted from the alifs after rāʾ is the alif of wa-law arākahum in al-Anfāl: fatḥ and taqlīl (order as written: fatḥ first)."
+  places: ["8:43:8"]
+  engine_checked:
+  - "warsh 8:43:8 offers imala_ya_ra → fath | taqlil"
+- page: 148
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: fatḥ and taqlīl in every alif not after a rāʾ that Ḥamzah and al-Kisāʾī, or al-Kisāʾī alone, or al-Dūrī ʿan al-Kisāʾī alone give imālah (the poem: dhawāt al-yāʾ lahu l-khulf)."
+  engine_checked:
+  - "warsh 12:84:4 → يَٰٓأَسَفَىٰ (imala_ya, fath) offered [fath, taqlil]"
+  - "warsh 2:38:11 → هُدَايَ (imala_listed, fath) offered [fath, taqlil] (al-Dūrī ʿan al-Kisāʾī alone)"
+  - "warsh 3:28:21 → تُقَىٰةٗ (imala_listed, fath) offered [fath, taqlil]"
+  - "warsh 2:51:3 → مُوسَىٰٓ (imala_alif_tanith, fath) offered [fath, taqlil]"
+- page: 148
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh, excepted from n 4 (fatḥ only, no taqlīl): marḍāt wherever (accusative or genitive, with or without a pronoun), al-ribā wherever, kilāhumā in al-Isrāʾ, ka-mishkātin in al-Nūr."
+  places: ["2:207:7", "2:265:6", "4:114:21", "60:1:32", "66:1:10", "2:275:3", "2:275:20", "2:275:25", "2:276:3", "2:278:10", "3:130:6", "4:161:2", "17:23:15", "24:35:7"]
+  engine_checked:
+  - "warsh 2:207:7 → مَرۡضَاتِ (imala_listed, fath) only fath offered"
+  - "warsh 66:1:10 → مَرۡضَاتَ (imala_listed, fath)"
+  - "warsh 2:276:3 → ٱلرِّبَوٰاْ (imala_listed, fath)"
+  - "warsh 17:23:15 → كِلَاهُمَا (imala_listed, fath)"
+  - "warsh 24:35:7 → كَمِشۡكَوٰةٖ (imala_listed, fath)"
+- page: 148
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "(Recalled on the way.) Ḥamzah and al-Kisāʾī give imālah to the alifs at the āyah ends of the eleven sūrahs named before, yāʾī or wāwī alike."
+  engine_checked:
+  - "khalaf_an_hamzah 20:2:5 → لِتَشۡقٜىٰٓ (imala_ras_ay, imala)"
+  - "khalaf_an_hamzah 53:5:3 → ٱلۡقُوٜىٰ (imala_ras_ay, imala); 93:1:1 the same"
+  - "khalaf_an_hamzah 93:2:3 → سَجَىٰ (imala_ras_ay, fath)"
+- page: 148
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: the alifs at the āyah ends of the eleven sūrahs (those Ḥamzah and al-Kisāʾī give imālah) are taqlīl one way, yāʾī or wāwī alike, after a rāʾ or not; they are thus taken out of the alifs where he has fatḥ and taqlīl."
+  places: ["53:5:3", "93:1:1", "93:2:3"]
+  engine_checked:
+  - "warsh 20:2:5 → لِتَشۡقٜىٰٓ"
+  - "warsh 93:2:3 → سَجٜىٰ"
+  - "warsh 53:5:3 → ٱلۡقُوٜىٰ"
+  - "warsh 93:1:1 → وَٱلضُّحٜىٰ"
+  - "warsh 20:10:18 stopped on → هُدٜٗى"
+  - "warsh 20:58:14 stopped on → سِوٜٗى"
+  - "warsh 20:59:8 stopped on → ضُحٜٗى"
+  - "warsh 20:129:9 stopped on → مُّسَمّٜٗى"
+  - "warsh 75:36:5 stopped on → سُدًٜى"
+- page: 149
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: verse ends of the eleven sūrahs joined to the feminine pronoun hā (daḥāhā, sawwāhā, marʿāhā, ḍuḥāhā, talāhā) do not take the one-way taqlīl; they are as the alifs that are not verse ends: fatḥ and taqlīl, yāʾī or wāwī alike."
+  places: ["79:30:4", "79:28:3", "79:31:4", "79:29:4", "91:2:3"]
+  engine_checked:
+  - "warsh 79:30:4 → دَحَىٰهَآ (imala_ras_ay_ha, fath) offered [fath, taqlil]"
+  - "warsh 79:31:4 → وَمَرۡعَىٰهَا (imala_ras_ay_ha, fath) offered [fath, taqlil]"
+  - "warsh 91:2:3 → تَلَىٰهَا (imala_ras_ay_ha) [fath, taqlil]; 79:46:9 ضُحَىٰهَا the same"
+- page: 149
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh: excepted from n 1 is a verse end with hā whose alif is after a rāʾ, i.e. dhikrāhā in al-Nāziʿāt: taqlīl only (by \"wa-dhū l-rāʾ Warshun bayna bayn\")."
+  places: ["79:43:4"]
+  engine_checked:
+  - "warsh 79:43:4 → ذِكۡرٜىٰهَآ (imala_ya_ra, taqlil) only taqlil"
+- page: 149
+  n: 3
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p148 n2"
+  ruling: "Summary: Warsh taqlīl one way after a rāʾ, verse end or not, with the pronoun or not."
+- page: 149
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p148 n3"
+  ruling: "Summary: excepted, wa-law arākahum: fatḥ and taqlīl."
+  engine_checked:
+  - "warsh 8:43:8 offers imala_ya_ra → fath | taqlil"
+- page: 149
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); no place of it can be asked here"
+  data: "differs"
+  engine: "differs"
+  same_as: "p148 n7"
+  ruling: "Summary: verse ends not after rāʾ and without the pronoun: taqlīl one way."
+- page: 149
+  n: 6
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p148 n4"
+  ruling: "Summary: alifs that are not verse ends and not after rāʾ, and verse ends with the pronoun not after rāʾ: fatḥ and taqlīl (bi-khulf)."
+- page: 149
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr (al-Baṣrī, both ruwāt): taqlīl in the feminine alif maqṣūrah of the pattern fuʿlā / faʿlā / fiʿlā (muthallath al-fāʾ)."
+  engine_checked:
+  - "susi 2:51:3 → مُوسٜىٰ (imala_alif_tanith, taqlil)"
+  - "susi 12:43:23 → لِلرُّۥيٜا (imala_alif_tanith, taqlil)"
+  - "duri_abuamr 48:29:19 → سِيمٜاهُمۡ (imala_listed, taqlil)"
+  - "susi 12:5:5 → رُۥيٜاكَ (imala_listed, taqlil)"
+- page: 149
+  n: 8
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 3 places"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Abū ʿAmr (both ruwāt): taqlīl in the alifs at the āyah ends of the eleven sūrahs."
+  places: ["20:2:5", "93:1:1", "91:1:2", "53:44:4"]
+  engine_checked:
+  - "duri_abuamr 20:2:5 → لِتَشۡقٜىٰ (imala_ras_ay, taqlil)"
+  - "susi 93:1:1 → وَٱلضُّحٜىٰ (imala_ras_ay, taqlil)"
+  - "duri_abuamr 91:1:2 → وَضُحٜىٰهَا (imala_ras_ay_ha, taqlil)"
+  - "duri_abuamr 20:10:18 → هُدٗى (imala_ya, fath) only fath; susi the same; 75:36:5 سُدًى the same"
+- page: 149
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr: excepted from both kinds (fuʿlā and the verse ends) is an alif after a rāʾ: only the full imālah (by \"wa-mā baʿda rāʾin shāʿa ḥukman\")."
+  places: ["79:43:4", "20:23:4", "53:18:6"]
+  engine_checked:
+  - "duri_abuamr 79:43:4 → ذِكۡرٜىٰهَا (imala_ya_ra, imala); susi the same"
+  - "susi 20:23:4 → ٱلۡكُبۡرٜى (imala_ya_ra, imala)"
+  - "duri_abuamr 53:18:6 → ٱلۡكُبۡرٜىٰ (imala_ya_ra, imala)"
+- page: 149
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan Abī ʿAmr: taqlīl in yā waylatā (the page names the one in Hūd, a-alidu), yā ḥasratā (al-Zumar) and yā asafā (Yūsuf)."
+  places: ["11:72:2", "39:56:4", "12:84:4"]
+  engine_checked:
+  - "duri_abuamr 11:72:2 → يَٰوَيۡلَتٜىٰ (imala_ya, taqlil)"
+  - "duri_abuamr 39:56:4 → يَٰحَسۡرَتٜىٰ (imala_ya, taqlil)"
+  - "duri_abuamr 12:84:4 → يَٰأَسَفٜىٰ (imala_ya, taqlil)"
+  - "duri_abuamr 5:31:13 → يَٰوَيۡلَتٜىٰ (imala_ya, taqlil); 25:28:1 the same"
+- page: 149
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan Abī ʿAmr: taqlīl in annā wherever it comes."
+  places: ["2:223:6", "2:247:12", "2:259:11", "3:37:20", "3:40:3", "3:47:3", "3:165:8", "5:75:24", "6:95:16", "6:101:4", "9:30:22", "10:32:10", "10:34:16", "19:8:3", "19:20:2", "23:89:4", "29:61:12", "34:52:4", "35:3:20", "36:66:8", "39:6:35", "40:62:11", "40:69:9", "43:87:7", "44:13:1", "47:18:11", "63:4:21", "89:23:7"]
+  engine_checked:
+  - "duri_abuamr 2:223:6 → أَنّٜىٰ (imala_ya, taqlil)"
+  - "duri_abuamr 89:23:7 → وَأَنّٜىٰ (imala_ya, taqlil)"
+  - "susi 2:223:6 → أَنَّىٰ (imala_ya, fath)"
+- page: 149
+  n: 12
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Every reader but al-Dūrī ʿan Abī ʿAmr reads these four words by his own aṣl: fatḥ, imālah or taqlīl (so al-Sūsī fatḥ); the detail follows on wafi 150 (p150 n1-n3)."
+  places: ["11:72:2", "2:223:6"]
+  engine_checked:
+  - "susi 11:72:2 → يَٰوَيۡلَتَىٰ (imala_ya, fath); 12:84:4, 39:56:4, 2:223:6 the same"
+- page: 150
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yā waylatā, annā, yā ḥasratā, yā asafā: imālah for Ḥamzah and al-Kisāʾī (under their aṣl)."
+  places: ["11:72:2", "2:223:6", "39:56:4", "12:84:4"]
+  engine_checked:
+  - "khalaf_an_hamzah 11:72:2 → يَٰوَيۡلَتٜىٰٓ (imala_ya, imala)"
+  - "khalaf_an_hamzah 2:223:6 → أَنّٜىٰ (imala_ya, imala); 89:23:7 the same"
+  - "khalaf_an_hamzah 39:56:4, 12:84:4 → (imala_ya, imala)"
+- page: 150
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The same four words: taqlīl for Warsh with a khulf (fatḥ and taqlīl); no order given."
+  places: ["11:72:2", "2:223:6", "39:56:4", "12:84:4"]
+  engine_checked:
+  - "warsh 11:72:2 → يَٰوَيۡلَتَىٰٓ (imala_ya, fath) offered [fath, taqlil]"
+  - "warsh 2:223:6 → أَنَّىٰ (imala_ya, fath) [fath, taqlil]; 89:23:7 the same"
+  - "warsh 12:84:4 → (imala_ya) [fath, taqlil]"
+- page: 150
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The same four words: fatḥ for the remaining readers."
+  places: ["11:72:2", "2:223:6", "39:56:4", "12:84:4"]
+  engine_checked:
+  - "qalun 11:72:2 → يَٰوَيۡلَتَىٰ (imala_ya, fath); 2:223:6, 39:56:4, 12:84:4 the same"
+  - "susi 2:223:6 → أَنَّىٰ (imala_ya, fath)"
+- page: 150
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The words of the pattern fuʿlā (with ḍamm) in the Qurʾān are twenty, faʿlā eleven, fiʿlā four (the list for Abū ʿAmr's taqlīl of p149 n7, and the feminine-alif class generally)."
+  engine_checked:
+  - "susi: 583-slot scan, see p149 n7"
+  - "susi 12:43:23 → لِلرُّۥيٜا (imala_alif_tanith, taqlil)"
+- page: 150
+  n: 5
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  stop: true
+  ruling: "Kiltā (al-Kahf): one group holds its alif feminine (fiʿlā): imālah for Ḥamzah and al-Kisāʾī, taqlīl for Abū ʿAmr one way, fatḥ and taqlīl for Warsh, all at a stop only."
+  places: ["18:33:1"]
+  engine_checked:
+  - "khalaf_an_hamzah 18:33:1 → كِلۡتَا (no imālah record, waṣl); not āyah-final, a stop cannot be asked"
+- page: 150
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Kiltā: the majority hold the alif to be that of the dual: no imālah and no taqlīl for anyone; the saying of the generality of the people of adāʾ."
+  places: ["18:33:1"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 18:33:1 stopped on → كِلۡتَا"
+- page: 150
+  n: 7
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 3 places"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Ḥamzah: imālah of the alif of the triliteral past verbs khāba, khāfa, ṭāba (only fa-nkiḥū mā ṭāba lakum), ḍāqat, ḥāqa, zāgha, jāʾa, shāʾa, zāda, however they come (with the subject pronoun or tāʾ al-taʾnīth or bare; zāghat is excepted on wafi 151)."
+  places: ["20:61:13", "20:111:6", "14:14:9", "4:128:3", "4:9:9", "4:3:9", "9:25:16", "6:10:6", "53:17:2", "61:5:15", "2:92:2", "12:18:1", "6:149:6", "2:247:31", "9:124:15"]
+  engine_checked:
+  - "khalaf_an_hamzah 4:3:9 → طٜابَ (imala_fiil, imala)"
+  - "khalaf_an_hamzah 61:5:15 → زٜاغُوٓاْ (imala_fiil, imala)"
+  - "khalaf_an_hamzah 9:124:15 → فَزٜادَتۡهُمۡ (imala_zad, imala); khallad the same"
+  - "khalaf_an_hamzah 36:13:7 → جَآءَهَا (imala_wasl_sakin, fath), no imala_jaa_shaa record; khallad the same"
+- page: 150
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The readers the poem does not name for these verbs read fatḥ (ḍidd, wafi 27); Ibn Dhakwān is named for jāʾa, shāʾa and zāda (n 10)."
+  places: ["4:3:9", "2:10:4", "61:5:15"]
+  engine_checked:
+  - "qalun 4:3:9 → طَابَ (imala_fiil, fath); hisham, duri_kisai, ibn_dhakwan the same"
+  - "duri_kisai 2:10:4 → فَزَادَهُمُ (imala_zad, fath); hisham the same"
+- page: 150
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Condition: the verb must be triliteral; a quadriliteral form has no imālah: fa-ajāʾahā (Maryam) and azāgha llāhu (al-Ṣaff). (The second condition, past tense, is explained on wafi 151.)"
+  places: ["19:23:1", "61:5:16"]
+  engine_checked:
+  - "khalaf_an_hamzah 19:23:1 → فَأَجَآءَهَا (no imālah record); khallad the same"
+  - "khalaf_an_hamzah 61:5:16 → أَزَاغَ (no imālah record); khallad the same"
+- page: 150
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "(Poem only on this page, verses 29-30; the shāriḥ's explanation is on wafi 151.) Ibn Dhakwān gives imālah to jāʾa and shāʾa, and to fa-zādahum the first; in the other zāda places he has a khulf."
+  places: ["2:10:4", "6:149:6", "9:124:15", "2:247:31"]
+  engine_checked:
+  - "ibn_dhakwan 6:149:6 → شٜآءَ (imala_jaa_shaa, imala)"
+  - "ibn_dhakwan 2:10:4 → فَزٜادَهُمُ (imala_zad, imala)"
+  - "ibn_dhakwan 9:124:15 → فَزَادَتۡهُمۡ (imala_zad, fath) offered [fath, imala]; 2:247:31 the same"
+  - "ibn_dhakwan 36:13:7 → جَآءَهَا (imala_wasl_sakin, fath): see n 7"
+- page: 150
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "(Poem only, verse 30; explained on wafi 151.) Ṣuḥbah (Shuʿbah, Ḥamzah, al-Kisāʾī) give imālah to bal rāna."
+  places: ["83:14:3"]
+  engine_checked:
+  - "shuba 83:14:3 → رّٜانَ (imala_listed, imala); khalaf_an_hamzah, duri_kisai the same"
+  - "hafs 83:14:3 → رَانَ (imala_listed, fath); warsh رَّانَ"

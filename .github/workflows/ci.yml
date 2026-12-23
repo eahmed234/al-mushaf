@@ -1,0 +1,233 @@
+name: CI
+
+# What readers get is what this workflow built and proved, and nothing else: the `tests` job runs the engine's tests, the
+# data and record checks and the Python tests; the `site` job builds the packs from the commit and proves them, then the
+# madd data, the verses of the rulings and the site, and runs web's tests; the `deploy` job, on a push to main once both
+# passed, publishes that artifact to Cloudflare Pages. Nobody deploys from a laptop (docs/deploy.md).
+on:
+  push:
+    # A push that changes only these runs nothing: no build or test reads them (tests/test_ci_deploy.py checks the list):
+    # a run would publish the same site again. A pull request still runs everything (docs/deploy.md).
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "STATUS.md"
+      - "mobile/*.md"
+      - ".claude/CLAUDE.md"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[render]"
+      # KFGQPC's texts and fonts and DigitalKhatt (sha256-checked, see tools/sources.tsv); cached until the list changes
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python -I tools/fetch_sources.py
+      - run: python tools/build_spine.py
+      # the engine's dependencies and its compiled state: the sources' own where nothing of them changed, else the last
+      # build with the same dependencies
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            engine/target
+          key: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**') }}
+          restore-keys: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
+      - run: cargo test --release --manifest-path engine/Cargo.toml
+      - run: ./mushaf check
+      # every row of the record (every rāwī, every sūrah) read again
+      - run: ./mushaf record check
+      # books/ and build/ are not here: the tests that need them skip (tests/needs.py).
+      # --strict fails on any skipped test tests/ci_skips.txt does not list, and on a module where no test ran
+      - run: python tools/test.py -j 4 --strict
+      # every ruling read off a page of the books (data/ledger) still holds in what the engine reads
+      - run: python -m checks.ledger
+      # KFGQPC's print against the engine's default reading, the eight riwāyāt it prints
+      - run: python -m checks.api
+
+  # The site is built from this commit: nothing of an earlier build is kept but the engine's compiled state.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[render]"
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python -I tools/fetch_sources.py
+      - run: python tools/build_spine.py
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            engine/target
+          key: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**') }}
+          restore-keys: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
+      # Node 26: `npm test` ends in `node --test test/`, which Node 24 does not take
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          check-latest: true
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      # the packs, options, vectors, page views and stop data of all twenty, with the proof of the packs and the checks of
+      # the stop data; any error fails the job
+      - run: ./mushaf build
+      - run: python -m render.shapes
+      # where the madd signs go; every page of it is held to the pack bundles just built and placed again from them
+      - run: python -m render.madd_data build
+      - run: python -m render.madd_data check --sample 0
+      # (the tests of the madd data read the packs, so they run here and are on the skip list of the other job)
+      - run: python tools/test.py test_madd_data
+      # the verse of each ruling: every rule on every word of the packs and the stop data has one, or the reason it has none
+      - run: python -m render.shawahid_data build
+      - name: Web checks
+        working-directory: web
+        run: |
+          npm run assets
+          npm run typecheck
+          npm test
+      - name: Build the site
+        working-directory: web
+        run: npm run build
+      # which commit the site was built from, for a report of a wrong word and for `deploy` to check
+      - name: Stamp the build
+        run: |
+          printf '{"commit":"%s","built":"%s","run":"%s/%s/actions/runs/%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > web/dist/build.json
+          cat web/dist/build.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 14
+      # the proof, for whoever asks what a deployed build was checked with
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof
+          path: build/pack/proof.json
+          retention-days: 90
+
+  # Publishes the site `site` built, to Cloudflare Pages, on a push to main when both jobs above passed. Without the two
+  # secrets (docs/deploy.md) it does nothing and passes. One deploy at a time; a run for a commit that is no longer main's tip
+  # publishes nothing, so a slow run never replaces a newer site.
+  deploy:
+    needs: [tests, site]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: write   # the pack tag
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: al-mushaf
+      SITE_URL: https://al-mushaf.pages.dev
+    steps:
+      - name: Are the secrets set?
+        id: gate
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not deployed::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set (docs/deploy.md); every check passed, nothing was published."
+          fi
+      - name: Is this commit still main's tip?
+        id: tip
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          tip=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not deployed::main is at $tip; the run for that commit publishes the site."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          name: site
+          path: site
+      - uses: actions/setup-node@v4
+        if: steps.tip.outputs.go == 'true'
+        with:
+          node-version: "24"
+      - name: Does the artifact belong to this commit, and did the packs change?
+        id: packs
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          set -eu
+          [ "$(jq -r .commit site/build.json)" = "$GITHUB_SHA" ] || { echo "::error::site/build.json is not of $GITHUB_SHA"; exit 1; }
+          schema=$(basename "$(ls -d site/pack/v*)")
+          [ -s "site/pack/$schema/index.json" ] || { echo "::error::no pack index in the artifact"; exit 1; }
+          echo "schema=$schema" >> "$GITHUB_OUTPUT"
+          # the live index (a missing file answers 200 and the HTML page, so it must parse as an index). The packs are the
+          # same when the files the index names are: its `build` (commit, date) is new at every build
+          if curl -fsS --retry 3 "$SITE_URL/pack/$schema/index.json" -o live.json && jq -e '.bundles' live.json > /dev/null \
+             && [ "$(jq -S 'del(.build)' live.json)" = "$(jq -S 'del(.build)' "site/pack/$schema/index.json")" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to Cloudflare Pages
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          # (an ASCII commit message: the header cannot carry Arabic)
+          msg=$(git log -1 --pretty=%s | LC_ALL=C tr -cd '[:print:]')
+          npx --yes wrangler@4.176.0 pages deploy site --project-name "$PROJECT" --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "${msg:-deploy}" --commit-dirty=true
+      - name: Is the live index the built one?
+        if: steps.tip.outputs.go == 'true'
+        run: |
+          schema='${{ steps.packs.outputs.schema }}'
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$SITE_URL/pack/$schema/index.json" -o live.json && cmp -s live.json "site/pack/$schema/index.json"; then
+              echo "live index = built index"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$SITE_URL/pack/$schema/index.json is not the index that was deployed"; exit 1
+      # a build whose packs changed is tagged pack-vN-DATE, then pack-vN-DATE.2, .3, ... for the same day (docs/decisions.md)
+      - name: Tag the pack build
+        if: steps.tip.outputs.go == 'true' && steps.packs.outputs.changed == 'true'
+        run: |
+          set -eu
+          git fetch --tags --quiet origin
+          base="pack-${{ steps.packs.outputs.schema }}-$(date -u +%F)"
+          tag=$base; n=1
+          while git rev-parse -q --verify "refs/tags/$tag" > /dev/null; do n=$((n + 1)); tag="$base.$n"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Packs deployed from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "tag $tag"

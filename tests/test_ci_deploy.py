@@ -1,0 +1,146 @@
+"""The CI workflow publishes the site only when every check passed, and publishes what `site` built (docs/deploy.md)."""
+import copy
+import unittest
+
+import yaml
+
+from mushaf_core.paths import ROOT
+
+WORKFLOW = ROOT / ".github/workflows/ci.yml"
+CHECKS = {"tests", "site"}
+# the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
+RUNS = {
+    "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
+              "python tools/test.py -j 4 --strict", "python -m checks.api"),
+    "site": ("./mushaf build", "python -m render.shapes", "python -m render.madd_data build",
+             "python -m render.madd_data check --sample 0", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
+             "npm run assets", "npm run typecheck", "npm test",
+             "npm run build"),
+}
+
+
+def lines(job: dict) -> list[str]:
+    return [ln.strip() for s in job.get("steps", []) for ln in str(s.get("run", "")).split("\n")]
+
+
+def uploads(job: dict) -> list[str]:
+    ups = [s for s in job.get("steps", []) if "upload-artifact" in str(s.get("uses", ""))]
+    return [str(s.get("with", {}).get("name")) for s in ups]
+
+
+def problems(ci: dict) -> list[str]:
+    """What is wrong with the workflow's deploy gate: [] when it is right."""
+    jobs, out = ci["jobs"], []
+    deploy = jobs.get("deploy", {})
+    if set(deploy.get("needs", [])) != CHECKS:
+        out.append(f"deploy must need exactly {sorted(CHECKS)}: {deploy.get('needs')}")
+    cond = str(deploy.get("if", ""))
+    if "refs/heads/main" not in cond or "'push'" not in cond:
+        out.append(f"deploy must run only on a push to main: {cond!r}")
+    if any(f in cond for f in ("always(", "failure(", "cancelled(", "||")):
+        out.append(f"deploy must not run where a job it needs failed: {cond!r}")
+    steps = [str(s.get("run", "")) + str(s.get("uses", "")) for s in deploy.get("steps", [])]
+    if not any("wrangler" in s and "pages deploy" in s for s in steps):
+        out.append("deploy does not run wrangler pages deploy")
+    if not any("download-artifact" in s for s in steps):
+        out.append("deploy does not publish the artifact of `site`")
+    if "CLOUDFLARE_API_TOKEN" not in str(deploy.get("env", {})):
+        out.append("deploy does not read the secret CLOUDFLARE_API_TOKEN")
+
+    for name, needed in RUNS.items():
+        job = jobs.get(name, {})
+        run = lines(job)
+        out += [f"`{name}` does not run {n}" for n in needed if n not in run]
+        if any("if" in x or "continue-on-error" in x for x in [job, *job.get("steps", [])]):
+            out.append(f"`{name}` has a job or a step that may be skipped or may fail")
+    out += [f"`{name}` reads a secret" for name, job in jobs.items() if name != "deploy" and "secrets." in str(job)]
+    if "site" not in uploads(jobs.get("site", {})):
+        out.append("`site` does not upload the artifact `site`")
+    return out
+
+
+def ignored_but_read(on: dict, root) -> list[str]:
+    """The `paths-ignore` patterns of the push trigger that match a file a build or a test reads: the code, the data, the
+    tests and the web (every tracked file but a document)."""
+    import fnmatch
+    import subprocess
+    files = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split("\n")
+    documents = ("docs/", "mobile/", ".claude/")
+    out = []
+    for pat in on["push"].get("paths-ignore", []):
+        rx = pat.replace("**/", "\0").replace("**", "*")   # (`**` as fnmatch's `*`, which crosses `/`)
+        hit = [f for f in files if fnmatch.fnmatch(f, rx.replace("\0", "*")) and not (
+            f.endswith(".md") and (f.startswith(documents) or f in ("README.md", "STATUS.md")))]
+        if hit:
+            out.append(pat)
+    return out
+
+
+def rerun(job: str, old: str, new: str):
+    """An edit of a workflow: the job's command line `old` replaced by `new`."""
+    def edit(c):
+        hit = [s for s in c["jobs"][job]["steps"] if old in str(s.get("run", "")).split("\n")]
+        assert hit, (job, old)
+        for s in hit:
+            s["run"] = "\n".join(new if ln == old else ln for ln in s["run"].split("\n"))
+    return edit
+
+
+def step(job: str, **change):
+    return lambda c: c["jobs"][job]["steps"][-1].update(change)
+
+
+class DeployGate(unittest.TestCase):
+    def setUp(self):
+        self.ci = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+    def test_the_workflow_as_it_is(self):
+        self.assertEqual(problems(self.ci), [])
+
+    def test_broken_workflows_are_caught(self):
+        broken_ones = {
+            "a deploy that does not wait for the site": lambda c: c["jobs"]["deploy"]["needs"].remove("site"),
+            "a deploy that does not wait for the tests": lambda c: c["jobs"]["deploy"]["needs"].remove("tests"),
+            "a deploy on every branch": lambda c: c["jobs"]["deploy"].pop("if"),
+            "a deploy after a failure": lambda c: c["jobs"]["deploy"].update(
+                {"if": "always() && github.event_name == 'push' && github.ref == 'refs/heads/main'"}),
+            "a record read in part": rerun("tests", "./mushaf record check", "./mushaf record check --surah 1"),
+            "a test run whose failure is hidden": rerun("tests", "python tools/test.py -j 4 --strict",
+                                                        "python tools/test.py -j 4 --strict || true"),
+            "tests that let skips pass": rerun("tests", "python tools/test.py -j 4 --strict",
+                                               "python tools/test.py -j 4"),
+            "a build of some ruwāt": rerun("site", "./mushaf build", "./mushaf build hafs"),
+            "a madd check of some pages": rerun("site", "python -m render.madd_data check --sample 0",
+                                                "python -m render.madd_data check --sample 5"),
+            "rulings whose verses are not checked": rerun("site", "python -m render.shawahid_data build",
+                                                          "python -m render.shawahid_data build || true"),
+            "a site published from part of the build": rerun("site", "npm run assets", "npm run assets -- --partial"),
+            "a step that may fail": step("tests", **{"continue-on-error": True}),
+            "a step that may be skipped": step("tests", **{"if": "false"}),
+            "a job that may fail": lambda c: c["jobs"]["site"].update({"continue-on-error": True}),
+            "a secret outside deploy": step("tests", env={"T": "${{ secrets.CLOUDFLARE_API_TOKEN }}"}),
+            "a site whose artifact is not uploaded": lambda c: c["jobs"]["site"]["steps"].pop(
+                next(i for i, s in enumerate(c["jobs"]["site"]["steps"])
+                     if "upload-artifact" in str(s.get("uses", "")) and s["with"]["name"] == "site")),
+        }
+        broken_ones.update({f"{job} without {cmd}": rerun(job, cmd, "true")
+                            for job, cmds in RUNS.items() for cmd in cmds})
+        for what, edit in broken_ones.items():
+            with self.subTest(what):
+                broken = copy.deepcopy(self.ci)
+                edit(broken)
+                self.assertTrue(problems(broken), what)
+
+    def test_a_push_of_documents_only_runs_nothing_and_a_pull_request_everything(self):
+        on = self.ci.get("on", self.ci.get(True))   # (YAML reads a bare `on` as True)
+        self.assertEqual(ignored_but_read(on, ROOT), [])
+        self.assertIsNone((on["pull_request"] or {}).get("paths-ignore"))
+        self.assertIn("docs/**", on["push"]["paths-ignore"])
+        # the broken inputs: a list that would skip a file the build reads, and a filter on the pull request
+        bad = copy.deepcopy(on)
+        bad["push"]["paths-ignore"] += ["engine/**", "tests/**"]
+        self.assertEqual(sorted(ignored_but_read(bad, ROOT)), ["engine/**", "tests/**"])
+
+
+if __name__ == "__main__":
+    unittest.main()

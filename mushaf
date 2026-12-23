@@ -1,0 +1,8 @@
+#!/bin/sh
+# The engine's command, built where its source changed: ./mushaf build, ./mushaf record check, ./mushaf read warsh 2:5
+engine=$(dirname "$0")/engine; bin=$engine/target/release/mushaf
+# (cargo is asked only then: it waits for any other cargo at work, such as one compiling the tests)
+if [ ! -x "$bin" ] || [ -n "$(find "$engine/src" "$engine/Cargo.toml" "$engine/Cargo.lock" -newer "$bin" -print -quit)" ]; then
+  cargo build --release --quiet --bin mushaf --manifest-path "$engine/Cargo.toml" && touch "$bin" || exit 1
+fi
+exec "$bin" "$@"

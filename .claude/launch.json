@@ -1,0 +1,55 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "build",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8794",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build"
+      ],
+      "port": 8794
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
+      "port": 8795
+    },
+    {
+      "name": "web-dist",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8796",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "web/dist"
+      ],
+      "port": 8796
+    },
+    {
+      "name": "editor",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "tools/editor.py",
+        "--no-open",
+        "--port",
+        "8765"
+      ],
+      "port": 8765
+    }
+  ]
+}

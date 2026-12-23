@@ -1,0 +1,383 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 125
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling of its own: the Durrah verses 38-40 (explained on pages 127-133) and the definition of al-idghām al-ṣaghīr (first letter sākin, second voweled); the footnote divides it into the idghām of إذ, قد, the feminine tāʾ, هل/بل into scattered letters, and that of near letters at named words."
+- page: 126
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "The letters at which the dhāl of idh is read with iẓhār or idghām are six: tāʾ, zāy, ṣād, dāl, sīn, jīm (examples 2:166, 8:48, 46:29, 15:52, 24:12/16, 2:125). The letters of the dāl of qad are eight: sīn, dhāl, ḍād, ẓāʾ, zāy, jīm, ṣād, shīn (examples 58:1, 7:179, 2:108, 2:231/65:1, 67:5, 2:92/40:34, 17:41, 12:30). No reader is named on this page."
+- page: 127
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb read iẓhār of the dhāl of idh at all six of its letters."
+  engine_checked:
+  - "ruways 2:166:1 → إِذۡ (idgham_idh_ta, izhar)"
+  - "ruways 15:52:1 → إِذۡ (idgham_idh_dal, izhar)"
+  - "ibn_wardan 2:166:1 → إِذۡ (idgham_idh_ta, izhar)"
+  - "ibn_wardan 15:52:1 → إِذۡ (idgham_idh_dal, izhar)"
+- page: 127
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb read iẓhār of the dāl of qad at all eight of its letters."
+  engine_checked:
+  - "ruways 58:1:1 → قَدۡ (idgham_qad_sin_jim_sad_shin, izhar)"
+  - "ruways 12:30:11 → قَدۡ (idgham_qad_sin_jim_sad_shin, izhar)"
+  - "ibn_wardan 2:108:15 → فَقَدۡ (idgham_qad_dad_za, izhar)"
+  - "ibn_wardan 12:30:11 → قَدۡ (idgham_qad_sin_jim_sad_shin, izhar)"
+- page: 127
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The feminine tāʾ meets six letters: sīn, thāʾ, ṣād, zāy, ẓāʾ, jīm (9:86, 11:95, 4:90, 17:97, 21:11, 4:56). Abū Jaʿfar and Yaʿqūb read iẓhār of it at all six."
+  places: ["9:86:2", "11:95:9", "4:90:11", "17:97:25", "21:11:5", "4:56:9"]
+  engine_checked:
+  - "ruways 9:86:2 → أُنزِلَتۡ (idgham_taa_jim_zay_sin, izhar)"
+  - "ruways 11:95:9 → بَعِدَتۡ (idgham_taa_tha, izhar)"
+  - "ruways 21:11:5 → كَانَتۡ (idgham_taa_za, izhar)"
+  - "ibn_wardan 4:90:11 → حَصِرَتۡ (idgham_taa_sad, izhar)"
+- page: 128
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf, not named for idh and qad, follows his aṣl: idghām of the dhāl of idh into tāʾ and dāl, iẓhār at its other letters (jīm, zāy, ṣād, sīn)."
+  engine_checked:
+  - "ishaq 2:166:1 → إِذ تَّبَرَّأَ (idgham_idh_ta, idgham)"
+  - "ishaq 15:52:1 → إِذ دَّخَلُواْ (idgham_idh_dal, idgham)"
+  - "ishaq 2:125:1 → وَإِذۡ (idgham_idh_jim, izhar)"
+  - "ishaq 24:12:2 → إِذۡ (idgham_idh_zay_sad_sin, izhar)"
+  - "idris 2:166:1 → إِذ (idgham_idh_ta, idgham)"
+- page: 128
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf follows his aṣl in idghām of the dāl of qad into all of its letters."
+  engine_checked:
+  - "ishaq 2:108:15 → فَقَد ضَّلَّ (idgham_qad_dad_za, idgham)"
+  - "ishaq 7:179:1 → وَلَقَد ذَّرَأۡنَا (idgham_qad_dhal_zay, idgham)"
+  - "ishaq 67:5:1 → وَلَقَد زَّيَّنَّا (idgham_qad_dhal_zay, idgham)"
+  - "ishaq 12:30:11 → قَد شَّغَفَهَا (idgham_qad_sin_jim_sad_shin, idgham)"
+- page: 128
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads iẓhār of the feminine tāʾ at thāʾ only, and so idghām at the five other letters."
+  places: ["11:95:9"]
+  engine_checked:
+  - "ishaq 11:95:9 → بَعِدَتۡ (idgham_taa_tha, izhar)"
+  - "idris 11:95:9 → بَعِدَتۡ (idgham_taa_tha, izhar)"
+  - "ishaq 9:86:2 → أُنزِلَت سُّورَةٌ (idgham_taa_jim_zay_sin, idgham)"
+  - "ishaq 4:90:11 → حَصِرَت صُّدُورُهُمۡ (idgham_taa_sad, idgham)"
+  - "ishaq 21:11:5 → كَانَت ظَّالِمَةٗ (idgham_taa_za, idgham)"
+  - "ishaq 4:56:9 → نَضِجَت جُّلُودُهُم (idgham_taa_jim_zay_sin, idgham)"
+- page: 128
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads iẓhār of the lām of hal and bal at the letters he merges it into in his riwāyah from Ḥamzah: tāʾ, thāʾ and sīn. He differs from his aṣl."
+  engine_checked:
+  - "ishaq 67:3:15 → هَلۡ (idgham_hal_bal_ta, izhar)"
+- page: 128
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of the lām of hal at the tāʾ of tarā in the two places where Abū ʿAmr merges it: al-Mulk 3 and al-Ḥāqqah 8."
+  places: ["67:3:15", "69:8:1"]
+  engine_checked:
+  - "ruways 67:3:15 → هَلۡ (idgham_hal_bal_ta, izhar)"
+  - "ruways 69:8:1 → فَهَلۡ (idgham_hal_bal_ta, izhar)"
+  - "rawh 67:3:15 → هَلۡ (idgham_hal_bal_ta, izhar)"
+- page: 129
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads iẓhār of the lām of hal and bal at all their letters, by agreement with his aṣl. So the three imāms read iẓhār of hal and bal at all their letters."
+  engine_checked:
+  - "ibn_wardan 69:8:1 → فَهَلۡ (idgham_hal_bal_ta, izhar)"
+- page: 129
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of the jazm bāʾ before fāʾ at its five places: 4:74, 13:5, 17:63, 20:97, 49:11. He differs from his aṣl."
+  places: ["4:74:17", "13:5:2", "17:63:2", "20:97:2", "49:11:36"]
+  engine_checked:
+  - "ruways 4:74:17 → يَغۡلِبۡ (idgham_saghir, izhar)"
+  - "ruways 49:11:36 → يَتُبۡ (idgham_saghir, izhar)"
+  - "rawh 13:5:2 → تَعۡجَبۡ (idgham_saghir, izhar)"
+- page: 129
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The poet is silent about Abū Jaʿfar and Khalaf for the bāʾ before fāʾ: both agree with their aṣl in iẓhār."
+  places: ["4:74:17", "49:11:36"]
+  engine_checked:
+  - "ibn_wardan 4:74:17 → يَغۡلِبۡ (idgham_saghir, izhar)"
+  - "ishaq 4:74:17 → يَغۡلِبۡ (idgham_saghir, izhar)"
+  - "ishaq 49:11:36 → يَتُبۡ (idgham_saghir, izhar)"
+- page: 130
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of the dhāl at the tāʾ in fa-nabadhtuhā (Ṭāhā 96); Abū Jaʿfar too, by agreement; Khalaf follows his aṣl in idghām."
+  places: ["20:96:12"]
+  engine_checked:
+  - "ruways 20:96:12 → فَنَبَذۡتُهَا (idgham_saghir_word, izhar)"
+  - "ibn_wardan 20:96:12 → فَنَبَذۡتُهَا (idgham_saghir_word, izhar)"
+  - "ishaq 20:96:12 → فَنَبَذتُّهَا (idgham_saghir_word, idgham)"
+  - "idris 20:96:12 → فَنَبَذتُّهَا (idgham_saghir_word, idgham)"
+- page: 130
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of sākin rāʾ before lām in the whole Qurʾān (52:48, 31:14, wa-ghfir lanā); Abū Jaʿfar and Khalaf read iẓhār by agreement, so the three agree on iẓhār."
+  places: ["52:48:1", "31:14:13"]
+  engine_checked:
+  - "ruways 52:48:1 → وَٱصۡبِرۡ (idgham_ra_lam, izhar)"
+  - "ruways 31:14:13 → ٱشۡكُرۡ (idgham_ra_lam, izhar)"
+  - "ibn_wardan 52:48:1 → وَٱصۡبِرۡ (idgham_ra_lam, izhar)"
+  - "ishaq 52:48:1 → وَٱصۡبِرۡ (idgham_ra_lam, izhar)"
+  - "ishaq 2:284:18 → فَيَغۡفِرۡ (idgham_ra_lam, izhar)"
+- page: 130
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of the dāl at the thāʾ in man yurid thawāb, both places of Āl ʿImrān 145; Abū Jaʿfar follows his aṣl in iẓhār, Khalaf his aṣl in idghām."
+  places: ["3:145:12", "3:145:18"]
+  engine_checked:
+  - "ruways 3:145:18 → يُرِدۡ (idgham_saghir, izhar)"
+  - "rawh 3:145:12 → يُرِدۡ (idgham_saghir, izhar)"
+  - "ibn_wardan 3:145:18 → يُرِدۡ (idgham_saghir, izhar)"
+  - "ishaq 3:145:12 → يُرِد ثَّوَابَ (idgham_saghir, idgham)"
+  - "idris 3:145:18 → يُرِد (idgham_saghir, idgham)"
+- page: 130
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads iẓhār of the dāl (of the letter ṣād in Kāf-Hā-Yā-ʿAyn-Ṣād) at the dhāl of dhikr, opening of Maryam; Abū Jaʿfar follows his aṣl in iẓhār, Khalaf his aṣl in idghām (p131)."
+  places: ["19:1:1", "19:2:1"]
+  engine_checked:
+  - "ruways 19:1:1 → كٓهيعٓصٓ (idgham_saghir_word, izhar)"
+  - "rawh 19:1:1 → كٓهيعٓصٓ (idgham_saghir_word, izhar)"
+  - "ibn_wardan 19:1:1 → كٓۜهۜيۜعٓۜصٓۜ (sakt_huruf, sakt) (idgham_saghir_word, izhar)"
+  - "ishaq 19:1:1 → كٓهيٜعٓصٓ (idgham_saghir_word, idgham); ishaq 19:2:1 → ذِكۡرُ (no idghām record, text unmarked)"
+- page: 131
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p128 n5, p129 n2, p130 n1-n4"
+  ruling: "Summary of Yaʿqūb's iẓhār on pages 128-130 (hal tarā twice, bāʾ before fāʾ, nabadhtuhā, rāʾ before lām, yurid thawāb twice, Kāf-Hā-Yā-ʿAyn-Ṣād dhikr)."
+- page: 131
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads iẓhār of the dhāl at the tāʾ in akhadhtu wherever it comes and in any form, singular or plural pronoun (35:26, fa-akhadhtuhum, 3:81), and likewise in ittakhadhta / ittakhadhtum (la-ttakhadhta, laʾini ttakhadhta, thumma ttakhadhtum, a-fa-ttakhadhtum). The poet names akhadhtu only, but the ruling is one in all (p132, relying on fame)."
+  places: ["35:26:2", "3:81:22", "18:77:22", "26:29:3", "2:51:7", "13:16:9"]
+  engine_checked:
+  - "ruways 35:26:2 → أَخَذۡتُ (idgham_saghir_word, izhar)"
+  - "ruways 13:16:9 → أَفَٱتَّخَذۡتُم (idgham_saghir_word, izhar)"
+  - "ruways 18:77:22 → لَتَخِذۡتَ (idgham_saghir_word, izhar)"
+- page: 132
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar, Rawḥ and Khalaf read idghām in akhadhtu / ittakhadhtu and their like, following their aṣls."
+  places: ["2:51:7", "2:80:9", "3:81:22", "13:32:10", "18:77:22", "25:27:8", "35:26:2"]
+  engine_checked:
+  - "ibn_wardan 2:80:9 → أَتَّخَذتُّمُۥ (idgham_saghir_word, idgham)"
+  - "ibn_wardan 35:26:2 → أَخَذتُّ (idgham_saghir_word, idgham)"
+  - "ibn_jammaz 2:51:7 → ٱتَّخَذتُّمُ (idgham_saghir_word, idgham)"
+  - "rawh 3:81:22 → وَأَخَذتُّمۡ (idgham_saghir_word, idgham)"
+  - "rawh 13:32:10 → أَخَذتُّهُمۡ (idgham_saghir_word, idgham)"
+  - "ishaq 18:77:22 → لَتَّخَذتَّ (idgham_saghir_word, idgham)"
+  - "idris 25:27:8 → ٱتَّخَذتُّ (idgham_saghir_word, idgham)"
+- page: 132
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read iẓhār of the thāʾ at the tāʾ in ūrithtumūhā (al-Aʿrāf 43, al-Zukhruf 72); Abū Jaʿfar agrees with his aṣl in iẓhār, so the three agree on iẓhār."
+  places: ["7:43:33", "43:72:4"]
+  engine_checked:
+  - "ruways 7:43:33 → أُورِثۡتُمُوهَا (idgham_saghir_word, izhar)"
+  - "ishaq 43:72:4 → أُورِثۡتُمُوهَا (idgham_saghir_word, izhar)"
+  - "ibn_wardan 7:43:33 → أُورِثۡتُمُوهَا (idgham_saghir_word, izhar)"
+- page: 132
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb and Khalaf read iẓhār of the thāʾ at the tāʾ in labithtu wherever and however it comes, labithtum included."
+  places: ["2:259:25", "2:259:34", "17:52:7", "23:114:3"]
+  engine_checked:
+  - "ruways 2:259:34 → لَّبِثۡتَ (idgham_saghir_word, izhar)"
+  - "rawh 2:259:34 → لَّبِثۡتَ (idgham_saghir_word, izhar)"
+  - "ishaq 2:259:25 → لَبِثۡتَ (idgham_saghir_word, izhar)"
+  - "ishaq 17:52:7 → لَّبِثۡتُمۡ (idgham_saghir_word, izhar)"
+  - "idris 23:114:3 → لَّبِثۡتُمۡ (idgham_saghir_word, izhar)"
+- page: 132
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads idghām of the thāʾ into the tāʾ in labithtu and labithtum."
+  places: ["2:259:27", "20:40:25", "23:112:3"]
+  engine_checked:
+  - "ibn_wardan 2:259:27 → لَبِثتُّ (idgham_saghir_word, idgham)"
+  - "ibn_wardan 20:40:25 → فَلَبِثتَّ (idgham_saghir_word, idgham)"
+  - "ibn_jammaz 23:112:3 → لَبِثتُّمُۥ (idgham_saghir_word, idgham)"
+- page: 133
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads idghām of the dhāl into the tāʾ in ʿudhtu (Ghāfir 27, al-Dukhān 20); Khalaf reads idghām there by agreement; Yaʿqūb reads iẓhār."
+  places: ["40:27:4", "44:20:2"]
+  engine_checked:
+  - "ibn_wardan 40:27:4 → عُذتُّ (idgham_saghir_word, idgham)"
+  - "ibn_jammaz 44:20:2 → عُذتُّ (idgham_saghir_word, idgham)"
+  - "ishaq 44:20:2 → عُذتُّ (idgham_saghir_word, idgham)"
+  - "idris 40:27:4 → عُذتُّ (idgham_saghir_word, idgham)"
+  - "ruways 40:27:4 → عُذۡتُ (idgham_saghir_word, izhar)"
+  - "rawh 40:27:4 → عُذۡتُ (idgham_saghir_word, izhar)"
+- page: 133
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf and Yaʿqūb read idghām of the nūn of Yā-Sīn into the wāw of wa-l-Qurʾān and of the nūn of Nūn into the wāw of wa-l-qalam; they differ from their aṣls."
+  places: ["36:1:1", "68:1:1"]
+  engine_checked:
+  - "ruways 36:1:1 → يسٓ (idgham_saghir_word, idgham)"
+  - "ruways 68:1:1 → نٓۚ (idgham_saghir_word, idgham)"
+  - "rawh 68:1:1 → نٓۚ (idgham_saghir_word, idgham)"
+  - "ishaq 36:1:1 → يٜسٓ (idgham_saghir_word, idgham); ishaq 36:2:1 → وَٱلۡقُرۡءَانِ (no mark)"
+  - "ishaq 68:1:1 → نٓۚ (idgham_saghir_word, idgham); 68:1:2 → وَٱلۡقَلَمِ (no mark)"
+- page: 134
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads iẓhār of the nūn at the wāw in both places (Yā-Sīn, Nūn), which follows from his sakt on every letter of the openings."
+  places: ["36:1:1", "68:1:1"]
+  engine_checked:
+  - "ibn_wardan 36:1:1 → يۜسٓۜ (sakt_huruf, sakt) (idgham_saghir_word, izhar)"
+  - "ibn_jammaz 36:1:1 → يۜسٓۜ (sakt_huruf, sakt) (idgham_saghir_word, izhar)"
+  - "ibn_jammaz 68:1:1 → نٓۜۚ (sakt_huruf, sakt) (idgham_saghir_word, izhar)"
+- page: 134
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads idghām of the nūn of Sīn into the mīm of Ṭā-Sīn-Mīm at the openings of al-Shuʿarāʾ and al-Qaṣaṣ, differing from his aṣl. Abū Jaʿfar reads iẓhār by his sakt; Yaʿqūb follows his aṣl in idghām."
+  places: ["26:1:1", "28:1:1"]
+  engine_checked:
+  - "ishaq 26:1:1 → طٜسٓمٓ (idgham_saghir_word, idgham)"
+  - "ishaq 28:1:1 → طٜسٓمٓ (idgham_saghir_word, idgham)"
+  - "ruways 26:1:1 → طسٓمٓ (idgham_saghir_word, idgham)"
+  - "rawh 28:1:1 → طسٓمٓ (idgham_saghir_word, idgham)"
+  - "ibn_wardan 26:1:1 → طۜسٓۜمٓۜ (sakt_huruf, sakt) (idgham_saghir_word, izhar)"
+- page: 134
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads iẓhār of the thāʾ at the dhāl in yalhath dhālika (al-Aʿrāf 176); Yaʿqūb and Khalaf read idghām, by agreement."
+  places: ["7:176:20"]
+  engine_checked:
+  - "ibn_wardan 7:176:20 → يَلۡهَثۡۚ ذَٰلِكَ (idgham_saghir, izhar)"
+  - "ibn_jammaz 7:176:20 → يَلۡهَثۡۚ (idgham_saghir, izhar)"
+  - "ruways 7:176:20 → يَلۡهَثۚ ذَّٰلِكَ (idgham_saghir, idgham)"
+  - "ishaq 7:176:20 → يَلۡهَثۚ ذَّٰلِكَ (idgham_saghir, idgham)"
+- page: 134
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf and Abū Jaʿfar read iẓhār of the bāʾ at the mīm in irkab maʿanā (Hūd 42)."
+  places: ["11:42:14"]
+  engine_checked:
+  - "ishaq 11:42:14 → ٱرۡكَبۡ مَعَنَا (idgham_saghir, izhar)"
+  - "idris 11:42:14 → ٱرۡكَبۡ (idgham_saghir, izhar)"
+  - "ibn_wardan 11:42:14 → ٱرۡكَبۡ (idgham_saghir, izhar)"
+- page: 135
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads idghām of the bāʾ into the mīm in irkab maʿanā, by agreement."
+  places: ["11:42:14"]
+  engine_checked:
+  - "ruways 11:42:14 → ٱرۡكَب مَّعَنَا (idgham_saghir, idgham)"
+  - "rawh 11:42:14 → ٱرۡكَب (idgham_saghir, idgham)"
+- page: 135
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not named by the poet: fa-yaghfir li-man yashāʾ wa-yuʿadhdhib man yashāʾ (al-Baqarah 284). Khalaf follows his aṣl in the jazm of the rāʾ and the bāʾ and in idghām of the bāʾ into the mīm."
+  places: ["2:284:21"]
+  engine_checked:
+  - "ishaq 2:284:21 → وَيُعَذِّب مَّن (idgham_saghir, idgham)"
+  - "idris 2:284:21 → وَيُعَذِّب مَّن (idgham_saghir, idgham)"
+  - "ishaq 2:284:18 → فَيَغۡفِرۡ (idgham_ra_lam, izhar)"
+- page: 135
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb differ from their aṣls at 2:284: they read rafʿ of the rāʾ and the bāʾ (the farsh at the end of al-Baqarah), so there is no idghām."
+  places: ["2:284:18", "2:284:21"]
+  engine_checked:
+  - "ibn_wardan 2:284:18 → فَيَغۡفِرُ (no saghir record)"
+  - "ibn_wardan 2:284:21 → وَيُعَذِّبُ (no saghir record)"
+  - "rawh 2:284:21 → وَيُعَذِّبُ (no saghir record)"
+- page: 135
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not named by the poet: the jazm lām before dhāl, as wa-man yafʿal dhālika (al-Baqarah 231): the three read iẓhār, following their aṣls (p136)."
+  places: ["2:231:16"]
+  engine_checked:
+  - "ruways 2:231:16 → يَفۡعَلۡ (idgham_saghir, izhar)"
+  - "ishaq 2:231:16 → يَفۡعَلۡ (idgham_saghir, izhar)"
+  - "ibn_wardan 63:9:13 → يَفۡعَلۡ (idgham_saghir, izhar)"
+- page: 136
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not named by the poet: the sākin fāʾ before bāʾ in nakhsif bihim (Sabaʾ 9): the three read iẓhār, following their aṣls."
+  places: ["34:9:14"]
+  engine_checked:
+  - "ruways 34:9:14 → نَخۡسِفۡ (idgham_saghir, izhar)"
+  - "ibn_wardan 34:9:14 → نَخۡسِفۡ (idgham_saghir, izhar)"
+  - "ishaq 34:9:14 → يَخۡسِفۡ (idgham_saghir, izhar)"

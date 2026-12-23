@@ -1,0 +1,64 @@
+# The sources
+
+Which book or file is read for what, and how to get them. A fact in the data cites a slug and a page (`wafi 74`). The data
+files are in [data.md](data.md), the checks in [checks.md](checks.md).
+
+## What each is for
+
+| Source | Slug | Role |
+| --- | --- | --- |
+| al-Wāfī (al-Qāḍī), on the Shāṭibiyyah | `wafi` | **record** for the uṣūl of the seven and, with al-Īḍāḥ, for the farsh |
+| al-Īḍāḥ (al-Qāḍī), on the Durrah | `idah` | **record** for the uṣūl and farsh of the three |
+| al-Budūr al-Zāhirah (al-Qāḍī) | `budur` | a targeted third reading (since 2026-12-02): looked up where the farsh is in question, not extracted in full. No reading changes on it alone. Its per-rubʿ lists are tied to the spine by `checks/budur_lists.py` |
+| al-Ḍabbāʿ, Sharḥ Itḥāf al-Bariyyah | `dabba` | taḥrīr of the Shāṭibiyyah (`data/tahrir/`) |
+| Ghayth al-Nafʿ (al-Ṣafāqusī) | `ghayth-1`, `ghayth-2` | cited for single points; not extracted |
+| al-Shāṭibiyyah, the Durrah (ed. al-Zuʿbī) | `shatibiyyah`, `durrah` | the text of the two poems (`data/matn/`) and the verse of each ruling (`data/shawahid/`); never a source of a reading |
+| al-Buḥūr al-Zākhirah | `buhur` | the verses behind al-Budūr; not used |
+| al-Rawḍ al-Naḍīr (al-Mutawallī) | `rawd` | taḥrīr of the kubrā ([usul-model.md](usul-model.md)) |
+| Sharḥ of the chapter on Ḥamzah's and Hishām's stop on hamzah | `muradi` | cited for that stop |
+| Nafāʾis al-Bayān (al-Qāḍī) | `faraid` | **record** for verse counts (`data/counts.yaml`) |
+| al-Bayān (al-Dānī) | `bayan` | second witness for verse counts |
+| Murshid al-Khillān | `murshid` | third check for verse counts |
+| KFGQPC's eight riwāyāt | `sources/kfgqpc/` | **check only**, word by word; its Ḥafṣ text is the source of the spine |
+| 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks |
+
+## Which governs whom
+
+- **The seven:** al-Wāfī. Whether a difference is of the uṣūl or of the farsh comes from its uṣūl sections, not from
+  al-Budūr's places. It wins a disagreement between the books unless ruled otherwise.
+- **The three** (Abū Jaʿfar, Yaʿqūb, Khalaf al-ʿĀshir): the Durrah with al-Īḍāḥ is final (ruled 2026-12-17). A `wafi`
+  cite does not stand against `idah` for their six ruwāt.
+- The rulings, with their dates and pages, are in [decisions.md, "Sources and their roles"](decisions.md#sources-and-their-roles).
+
+Each book names the ruwāt its own way: read its terms page before reading it (wafi 23, idah 40-43, budur 11,
+faraid 25-27).
+
+## Two rules
+
+- **Every fact cites a page**, read from the page. Never write Qurʾānic text or a qirāʾāt fact from memory.
+- **The repository is public: no book text is committed**, only the page. The one exception is the two poems, in
+  `data/matn/`. `python3 -m checks.book_quotes` looks for quotes ([checks.md](checks.md#2-the-checks)).
+
+## Getting the books
+
+`tools/books.tsv` lists each book and where its copy comes from. The copies go to `books/`, which git does not track.
+
+```bash
+python3 -I tools/fetch_books.py               # every book; or name slugs
+python3 tools/book.py wafi 74                 # the text of page 74; `wafi 74 76` for a range
+python3 tools/book.py budur -s 'REGEX'        # search, ignoring vowel marks
+.venv/bin/python tools/book.py wafi --pdf 74 page.png   # the page as an image (needs the render extras)
+```
+
+Page `n` of the text is page `n` of the PDF. Read the image where the text is in doubt.
+
+## The KFGQPC files
+
+`tools/sources.tsv` lists them, with a checksum each (and DigitalKhatt's files for the layout).
+
+```bash
+python3 -I tools/fetch_sources.py      # into sources/; --from DIR copies them from a local folder
+python3 tools/build_spine.py           # sources/spine/hafs.jsonl, the Ḥafṣ words everything is keyed by
+```
+
+The 13-line scan is not fetched: it is put by hand in `sources/indopak13/`.

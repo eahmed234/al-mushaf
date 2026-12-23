@@ -1,0 +1,163 @@
+# Sūrah 76: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'76:4:4':
+  hafs: سَلَٰسِلَاْ
+  note: >-
+    wafi 375: Nafi, al-Kisai, Shubah and Hisham the tanwin in wasl, an alif for it at a stop; the rest without the
+    tanwin, and at a stop Hamzah and Qunbul without the alif, no khulf; Abu Amr with the alif, one wajh; Hafs,
+    al-Bazzi and Ibn Dhakwan both (the spine's sign, without, kept for the three). idah 381-382: Ruways and Khalaf
+    stop without the alif, Rawh with it, Abu Jafar the tanwin (fn 1). The sign on the alif: U+06E0, the alif read at a
+    stop only; U+0652, never read. Where a page gives a rāwī two ways to stop, the word is written with Ḥafṣ's sign of
+    the spine and the two ways are the place's stops.
+  groups:
+  - text: سَلَٰسِلٗا
+    readers: [qalun, warsh, hisham, shuba, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 375: بإثبات التنوين وصلا وإبداله ألفا في الوقف'
+    - 'idah 382: بالتنوين وصلا وبالألف المبدلة من التنوين وقفا'
+  - text: سَلَٰسِلَا۠
+    readers: [duri_abuamr, susi, rawh]
+    from:
+    - 'wafi 375: بحذف التنوين وإثبات الألف وقفا قولا واحدا'
+    - 'idah 382: بحذف الألف وصلا وإثباتها وقفا'
+  - text: سَلَٰسِلَاْ
+    readers: [bazzi, qunbul, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, ruways, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 375: بحذف التنوين وحذف الألف وقفا بلا خلاف'
+    - 'wafi 375: بحذف التنوين ولهم في الوقف إثبات الألف وحذفها'
+    - 'idah 381: بحذف التنوين وحذف الألف وقفا'
+  stops:
+  - readers: [bazzi, ibn_dhakwan, hafs]
+    khulf: [bazzi, ibn_dhakwan, hafs]
+    reading: وقف بحذف الألف
+    cite: wafi 375
+    form: no_alif
+  - readers: [bazzi, ibn_dhakwan, hafs]
+    khulf: [bazzi, ibn_dhakwan, hafs]
+    reading: وقف بإثبات الألف، وهو الوجه الثاني
+    cite: wafi 375
+    form: alif
+    text: سَلَٰسِلَا۠
+'76:15:8':
+  hafs: قَوَارِيرَا۠
+  note: >-
+    wafi 375-376: Nafi, Ibn Kathir, al-Kisai and Shubah the tanwin, an alif for it at a stop; the rest without it,
+    Hamzah stopping without the alif, Abu Amr, Ibn Amir and Hafs with it. idah 382-383: Khalaf the tanwin, Abu Jafar
+    the tanwin (fn 4), Ruways stops without the alif, Rawh with it (fn 4). The sign on the alif: U+06E0, the alif read
+    at a stop only; U+0652, never read. Where a page gives a rāwī two ways to stop, the word is written with Ḥafṣ's
+    sign of the spine and the two ways are the place's stops.
+  groups:
+  - text: قَوَارِيرٗا
+    readers: [qalun, warsh, bazzi, qunbul, shuba, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 375: بإثبات التنوين مع إبداله ألفا عند الوقف'
+    - 'idah 382: بالتنوين وصلا وبإبداله ألفا وقفا'
+  - text: قَوَارِيرَاْ
+    readers: [khalaf_an_hamzah, khallad, ruways]
+    from:
+    - 'wafi 375: بحذف التنوين والقصر أي حذف الألف مع إسكان الراء وقفا'
+    - 'idah 382: بترك التنوين وصلا وحذف الألف في الوقف'
+  - text: قَوَارِيرَا۠
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, hafs, rawh]
+    base: true
+    from:
+    - 'wafi 376: بحذف التنوين والمد أي إثبات الألف مع فتح الراء وقفا'
+    - 'idah 382: بترك التنوين وصلا والوقف بالألف'
+'76:16:1':
+  hafs: قَوَارِيرَاْ
+  note: >-
+    wafi 376: Nafi, al-Kisai and Shubah the tanwin, an alif for it at a stop; the rest without it, Hisham stopping
+    with the alif, Ibn Kathir, Abu Amr, Ibn Dhakwan, Hafs and Hamzah without it. idah 382 fn 4: Abu Jafar the tanwin,
+    Khalaf, Ruways and Rawh without it, stopping on the sakin ra. The sign on the alif: U+06E0, the alif read at a
+    stop only; U+0652, never read. Where a page gives a rāwī two ways to stop, the word is written with Ḥafṣ's sign of
+    the spine and the two ways are the place's stops.
+  groups:
+  - text: قَوَارِيرٗا
+    readers: [qalun, warsh, shuba, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 376: بإثبات التنوين مع إبداله ألفا عند الوقف'
+    - 'idah 382: بالتنوين وصلا وبإبداله ألفا وقفا'
+  - text: قَوَارِيرَا۠
+    readers: [hisham]
+    from:
+    - 'wafi 376: بحذف التنوين والوقف بالألف'
+  - text: قَوَارِيرَاْ
+    readers: [bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 376: بحذف التنوين وحذف الألف مع إسكان الراء وقفا'
+    - 'idah 382: بترك التنوين وصلا والوقف بإسكان الراء'
+'76:21:1':
+  hafs: عَٰلِيَهُمۡ
+  groups:
+  - text: عَٰلِيهِمۡ
+    readers: [qalun, warsh, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 376: بسكون الياء وكسر الهاء'
+    - 'idah 383: بإسكان الياء ويلزمه كسر الهاء'
+  - text: عَٰلِيَهُمۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai, ruways,
+      rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 376: بفتح الياء وضم الهاء'
+    - 'idah 383: بنصب الياء ويلزمه ضم الهاء'
+    - 'idah 383: بنصب الياء من الوفاق'
+'76:21:4':
+  hafs: خُضۡرٞ
+  groups:
+  - text: خُضۡرٞ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 376: برفع الراء'
+    - 'idah 383: برفع الراء'
+  - text: خُضۡرٖ
+    readers: [bazzi, qunbul, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 376: بخفض الراء'
+    - 'idah 383: بالخفض'
+'76:21:5':
+  hafs: وَإِسۡتَبۡرَقٞۖ
+  groups:
+  - text: وَإِسۡتَبۡرَقٖۖ
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+      ibn_jammaz, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 376: بخفض القاف'
+    - 'idah 383: بخفض القاف'
+    - 'idah 383: بخفض القاف من الوفاق'
+  - text: وَإِسۡتَبۡرَقٞۖ
+    readers: [qalun, warsh, bazzi, qunbul, shuba, hafs]
+    base: true
+    from:
+    - 'wafi 376: برفع القاف'
+'76:23:5':
+  hafs: ٱلۡقُرۡءَانَ
+  groups:
+  - text: ٱلۡقُرۡءَانَ
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 217: بإثبات الهمز وسكون الراء'
+  - text: ٱلۡقُرَانَ
+    readers: [bazzi, qunbul]
+    from:
+    - 'wafi 217: بنقل حركة الهمزة إلى الراء وحذف الهمزة'
+'76:30:2':
+  hafs: تَشَآءُونَ
+  groups:
+  - text: يَشَآءُونَ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan]
+    from:
+    - 'wafi 376: بياء الغيب'
+  - text: تَشَآءُونَ
+    readers: [qalun, warsh, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz,
+      ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 376: بتاء الخطاب'
+    - 'idah 383: بتاء الخطاب'
+    - 'idah 383: بتاء الخطاب من الوفاق'

@@ -1,0 +1,1391 @@
+# The verses that give each uṣūl rule: al-Shāṭibiyyah's for the seven, the Durrah's for Abū Jaʿfar, Yaʿqūb and Khalaf. Edited by hand;
+# schema: docs/data.md. A reader is shown every entry that fits him, his way and the word. `silent`: the imāms the Durrah does not
+# name where none of its entries fits, since they read as their aṣl. `none`: what no verse gives, and where it is said.
+# Checked by `python3 -m render.shawahid_data check` against every ruling the site shows.
+badal:
+  shatibiyyah:
+  - {verses: [171], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [171], readers: [warsh], wujuh: [qasr, tul], but_words: ['10:90:24', '10:90:3', '10:93:4', '17:101:9', '17:104:5', '17:2:7', '17:4:4', '19:58:18', '20:47:9', '20:80:2', '20:94:15', '26:17:5', '26:197:9', '26:22:8', '26:59:4', '27:76:7', '2:122:2', '2:211:3', '2:246:7', '2:40:2', '2:47:2', '2:83:5', '32:23:14', '3:49:4', '3:93:10', '3:93:6', '40:53:7', '43:59:10', '44:30:4', '45:16:4', '46:10:14', '5:110:50', '5:12:6', '5:32:7', '5:70:5', '5:72:14', '5:78:6', '61:14:26', '61:6:7', '7:105:18', '7:134:22', '7:137:18', '7:138:3']}
+  - {verses: [172], readers: [warsh], wujuh: [tawassut]}
+  - {verses: [174], readers: [warsh], wujuh: [qasr], words: ['10:51:7', '10:91:1'], note: "some transmitters except it from the madd"}
+  - {verses: [172, 173], readers: [warsh], words: ['10:90:24', '10:90:3', '10:93:4', '17:101:9', '17:104:5', '17:2:7', '17:4:4', '19:58:18', '20:47:9', '20:80:2', '20:94:15', '26:17:5', '26:197:9', '26:22:8', '26:59:4', '27:76:7', '2:122:2', '2:211:3', '2:246:7', '2:40:2', '2:47:2', '2:83:5', '32:23:14', '3:49:4', '3:93:10', '3:93:6', '40:53:7', '43:59:10', '44:30:4', '45:16:4', '46:10:14', '5:110:50', '5:12:6', '5:32:7', '5:70:5', '5:72:14', '5:78:6', '61:14:26', '61:6:7', '7:105:18', '7:134:22', '7:137:18', '7:138:3']}
+  durrah:
+  - {verses: [22], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+bayn_anfal_tawbah:
+  shatibiyyah:
+  - {verses: [105], note: "that there is no basmalah; the three ways of joining are told by wafi 50"}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+bayn_suratayn:
+  shatibiyyah:
+  - {verses: [100], readers: [qalun, ibn_kathir, asim, kisai]}
+  - {verses: [102], readers: [warsh, abu_amr, ibn_amir], wujuh: [basmalah_waqf, basmalah_ibtida, basmalah_wasl]}
+  - {verses: [107], wujuh: [basmalah_wasl], note: "joined to the end of the surah, it is not stopped on"}
+  - {verses: [101], readers: [warsh, abu_amr, ibn_amir, hamzah], wujuh: [sakt, wasl]}
+  durrah:
+  - {verses: [10], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+ha_jam_dropped:
+  durrah:
+  - {verses: [12], readers: [yaqub], note: "Ruways by name, Rawh as the one it leaves out"}
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, abu_jafar, khalaf_ashir], why: "the rule is his alone, and no verse says how the others read"}
+ha_jam_sakin_kasra:
+  shatibiyyah:
+  - {verses: [114, 115]}
+  durrah:
+  - {verses: [13], readers: [abu_jafar, khalaf_ashir]}
+  - {verses: [12], readers: [yaqub], words: ['15:3:4', '24:32:11', '40:9:1']}
+  silent: [yaqub]
+ha_jam_sakin_yaa:
+  shatibiyyah:
+  - {verses: [114, 115]}
+  durrah:
+  - {verses: [11, 12], readers: [yaqub]}
+  - {verses: [13], readers: [abu_jafar, khalaf_ashir]}
+ha_jam_yaa:
+  shatibiyyah:
+  - {verses: [110]}
+  durrah:
+  - {verses: [11, 12], readers: [yaqub]}
+  - {verses: [11], readers: [khalaf_ashir]}
+  silent: [abu_jafar]
+ha_jam_yaqub:
+  durrah:
+  - {verses: [11, 12], readers: [yaqub]}
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, abu_jafar, khalaf_ashir], why: "the rule is his alone, and no verse says how the others read"}
+idgham_kabir:
+  shatibiyyah:
+  - {verses: [116], readers: [nafi, ibn_kathir, ibn_amir, asim, kisai]}
+  - {verses: [116], readers: [hamzah], but_words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1', '100:3:1', '77:5:1']}
+  - {verses: [118], readers: [susi], but_words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1', '100:3:1', '77:5:1', '12:9:6', '3:85:2', '40:28:21', '17:26:1', '2:83:22', '30:38:1', '4:102:18', '62:5:4', '19:27:8', '19:4:8', '2:247:22', '31:23:4', '2:30:2', '3:38:5', '3:40:1', '3:41:1', '5:23:1', '5:25:1', '7:143:7', '7:151:1', '7:155:10', '11:45:4', '11:47:1', '12:33:1', '15:28:2', '15:36:1', '15:39:1', '19:4:1', '19:8:1', '19:9:3', '19:10:1', '19:21:3', '20:25:1', '20:50:1', '20:125:1', '23:26:1', '23:39:1', '23:99:6', '26:12:1', '26:24:1', '26:26:1', '26:28:1', '26:117:1', '26:188:1', '27:19:5', '28:16:1', '28:17:1', '28:21:5', '28:24:7', '28:33:1', '29:30:1', '34:23:16', '38:35:1', '38:71:2', '38:79:1', '40:28:1', '40:60:1', '46:15:21', '51:30:3', '71:5:1', '2:30:22', '2:113:16', '2:118:11', '2:144:7', '2:204:4', '3:185:11', '4:78:24', '4:133:11', '4:176:1', '5:27:18', '5:64:14', '6:101:12', '6:102:8', '7:12:7', '7:127:13', '8:43:5', '9:30:11', '12:23:12', '13:16:40', '16:17:2', '17:16:4', '18:39:4', '19:9:2', '19:21:2', '20:130:7', '24:45:2', '25:2:15', '25:10:16', '25:54:11', '25:67:10', '27:42:5', '27:47:5', '39:8:29', '39:62:2', '40:34:16', '40:62:4', '41:21:10', '43:77:5', '44:4:2', '47:16:9', '50:39:7', '51:9:4', '51:30:2', '89:5:3', '2:35:10', '2:58:8', '3:14:16', '7:19:8', '7:161:9', '15:65:13', '18:61:7', '18:63:16', '27:16:1', '51:24:3', '53:59:3', '65:6:3', '68:44:5', '70:43:4', '72:3:6', '77:30:5', '2:52:5', '2:64:4', '2:74:5', '2:251:5', '3:89:5', '3:94:7', '3:108:9', '4:134:3', '5:39:4', '5:43:11', '5:97:11', '9:27:5', '10:21:6', '11:99:9', '12:26:6', '12:48:4', '12:49:4', '12:72:2', '14:49:6', '16:119:11', '17:18:11', '18:28:15', '19:29:9', '20:69:10', '23:112:6', '24:5:5', '24:35:26', '24:43:34', '24:47:11', '24:58:25', '30:54:9', '40:31:12', '41:28:9', '41:50:6', '46:10:10', '48:29:24', '54:55:2', '85:14:3', '2:55:5', '2:109:19', '2:133:25', '2:136:29', '2:138:8', '2:139:12', '2:187:34', '2:212:1', '2:259:58', '3:14:1', '3:84:27', '3:183:8', '4:26:3', '4:115:7', '5:15:6', '5:19:6', '5:75:19', '6:43:9', '6:122:20', '6:137:2', '7:123:7', '7:132:10', '7:167:2', '8:48:2', '9:37:23', '9:43:8', '9:61:14', '9:90:5', '9:94:10', '9:113:16', '9:114:12', '9:115:10', '10:12:23', '10:59:15', '10:78:14', '10:83:2', '11:53:13', '12:80:28', '13:33:26', '14:4:8', '14:7:2', '14:45:7', '16:39:1', '16:44:6', '16:63:8', '16:64:6', '16:84:9', '17:90:3', '17:93:12', '17:100:5', '20:71:6', '20:109:7', '22:5:25', '22:39:1', '23:38:10', '23:47:2', '24:28:9', '26:49:6', '26:111:2', '27:24:8', '28:6:1', '29:26:1', '29:38:4', '29:38:8', '29:46:23', '33:53:10', '34:23:7', '35:8:2', '38:9:3', '40:37:11', '41:53:8', '43:63:9', '47:14:8', '47:25:9', '47:32:13', '52:37:3', '77:36:2', '78:38:10', '2:92:4', '3:55:21', '3:79:9', '3:112:20', '3:152:28', '3:161:12', '4:57:4', '4:97:4', '4:122:4', '5:32:31', '5:75:21', '5:93:6', '5:93:15', '6:46:20', '7:120:2', '7:153:3', '9:49:10', '9:72:4', '10:27:3', '11:103:8', '11:114:2', '11:114:11', '13:3:11', '13:29:4', '14:23:5', '16:28:3', '16:32:3', '16:57:3', '17:75:6', '17:104:11', '19:96:5', '20:70:2', '22:1:7', '22:11:21', '22:14:7', '22:23:7', '24:2:7', '24:4:3', '24:4:7', '24:13:4', '25:11:7', '26:46:2', '26:85:3', '27:4:5', '28:68:9', '29:57:4', '33:49:6', '35:10:6', '39:44:3', '39:73:6', '40:15:2', '40:49:5', '40:64:14', '45:21:11', '47:12:7', '48:5:3', '56:94:1', '78:38:4', '79:3:1', '79:4:1', '81:8:2', '85:10:5', '98:7:9', '100:1:1', '2:127:7', '2:200:14', '2:201:3', '2:266:13', '2:285:27', '3:117:8', '3:129:8', '3:185:23', '3:190:8', '4:61:10', '4:64:17', '4:137:16', '4:168:8', '5:18:17', '5:40:12', '6:76:4', '6:124:17', '7:43:26', '7:53:15', '7:169:12', '9:33:3', '10:11:7', '11:78:15', '11:81:4', '11:106:5', '12:98:3', '12:100:11', '13:10:14', '13:42:15', '14:10:10', '14:32:16', '14:32:23', '14:33:1', '14:33:6', '14:50:6', '16:12:1', '16:24:5', '16:30:5', '16:31:7', '16:41:15', '16:69:7', '16:70:10', '16:125:3', '17:66:7', '17:90:6', '19:19:4', '19:24:7', '19:47:4', '20:73:4', '20:130:18', '22:5:49', '22:65:5', '23:117:6', '24:36:14', '24:37:19', '26:16:5', '26:51:4', '26:82:4', '26:192:2', '27:17:1', '27:40:22', '27:40:31', '28:16:8', '28:29:25', '28:43:11', '28:63:5', '28:82:15', '28:88:6', '29:60:5', '29:61:9', '29:62:8', '31:12:11', '31:20:5', '32:21:7', '33:53:47', '34:39:10', '35:12:23', '36:27:2', '37:31:3', '39:19:10', '39:26:9', '40:42:15', '40:49:4', '40:56:23', '41:28:5', '41:37:6', '41:41:4', '42:11:19', '42:51:14', '43:13:14', '43:46:10', '45:12:3', '45:13:1', '45:20:2', '47:13:13', '47:20:13', '48:2:1', '48:14:5', '48:28:3', '49:7:11', '59:24:5', '60:10:18', '61:9:3', '68:33:5', '69:40:2', '71:4:15', '71:7:4', '74:27:4', '74:28:4', '74:36:2', '76:1:7', '81:19:2', '83:7:4', '83:18:4', '89:6:4', '89:15:9', '89:16:8', '97:2:5', '100:8:3', '105:1:4', '2:187:53', '5:94:8', '9:117:16', '16:91:9', '67:8:1', '3:129:11', '5:18:20', '5:40:9', '29:21:1', '48:14:8', '17:42:12', '24:62:27', '48:29:33', '70:3:4', '81:7:2']}
+  - {verses: [139], readers: [susi], words: ['2:30:22', '2:113:16', '2:118:11', '2:144:7', '2:204:4', '3:185:11', '4:78:24', '4:133:11', '4:176:1', '5:27:18', '5:64:14', '6:101:12', '6:102:8', '7:12:7', '7:127:13', '8:43:5', '9:30:11', '12:23:12', '13:16:40', '16:17:2', '17:16:4', '18:39:4', '19:9:2', '19:21:2', '20:130:7', '24:45:2', '25:2:15', '25:10:16', '25:54:11', '25:67:10', '27:42:5', '27:47:5', '39:8:29', '39:62:2', '40:34:16', '40:62:4', '41:21:10', '43:77:5', '44:4:2', '47:16:9', '50:39:7', '51:9:4', '51:30:2', '89:5:3']}
+  - {verses: [141], readers: [susi], words: ['48:29:33', '70:3:4']}
+  - {verses: [142], readers: [susi], words: ['17:42:12', '24:62:27']}
+  - {verses: [143], readers: [susi], words: ['81:7:2']}
+  - {verses: [144], readers: [susi], words: ['2:52:5', '2:64:4', '2:74:5', '2:251:5', '3:89:5', '3:94:7', '3:108:9', '4:134:3', '5:39:4', '5:43:11', '5:97:11', '9:27:5', '10:21:6', '11:99:9', '12:26:6', '12:48:4', '12:49:4', '12:72:2', '14:49:6', '16:119:11', '17:18:11', '18:28:15', '19:29:9', '20:69:10', '23:112:6', '24:5:5', '24:35:26', '24:43:34', '24:47:11', '24:58:25', '30:54:9', '40:31:12', '41:28:9', '41:50:6', '46:10:10', '48:29:24', '54:55:2', '85:14:3']}
+  - {verses: [144, 145], readers: [susi], words: ['2:187:53', '5:94:8', '9:117:16', '16:91:9', '67:8:1']}
+  - {verses: [144, 146], readers: [susi], words: ['2:92:4', '3:55:21', '3:79:9', '3:112:20', '3:152:28', '3:161:12', '4:57:4', '4:97:4', '4:122:4', '5:32:31', '5:75:21', '5:93:6', '5:93:15', '6:46:20', '7:120:2', '7:153:3', '9:49:10', '9:72:4', '10:27:3', '11:103:8', '11:114:2', '11:114:11', '13:3:11', '13:29:4', '14:23:5', '16:28:3', '16:32:3', '16:57:3', '17:75:6', '17:104:11', '19:96:5', '20:70:2', '22:1:7', '22:11:21', '22:14:7', '22:23:7', '24:2:7', '24:4:3', '24:4:7', '24:13:4', '25:11:7', '26:46:2', '26:85:3', '27:4:5', '28:68:9', '29:57:4', '33:49:6', '35:10:6', '39:44:3', '39:73:6', '40:15:2', '40:49:5', '40:64:14', '45:21:11', '47:12:7', '48:5:3', '56:94:1', '78:38:4', '79:3:1', '79:4:1', '81:8:2', '85:10:5', '98:7:9', '100:1:1']}
+  - {verses: [149], readers: [susi], words: ['2:35:10', '2:58:8', '3:14:16', '7:19:8', '7:161:9', '15:65:13', '18:61:7', '18:63:16', '27:16:1', '51:24:3', '53:59:3', '65:6:3', '68:44:5', '70:43:4', '72:3:6', '77:30:5']}
+  - {verses: [150], readers: [susi], words: ['2:127:7', '2:200:14', '2:201:3', '2:266:13', '2:285:27', '3:117:8', '3:129:8', '3:185:23', '3:190:8', '4:61:10', '4:64:17', '4:137:16', '4:168:8', '5:18:17', '5:40:12', '6:76:4', '6:124:17', '7:43:26', '7:53:15', '7:169:12', '9:33:3', '10:11:7', '11:78:15', '11:81:4', '11:106:5', '12:98:3', '12:100:11', '13:10:14', '13:42:15', '14:10:10', '14:32:16', '14:32:23', '14:33:1', '14:33:6', '14:50:6', '16:12:1', '16:24:5', '16:30:5', '16:31:7', '16:41:15', '16:69:7', '16:70:10', '16:125:3', '17:66:7', '17:90:6', '19:19:4', '19:24:7', '19:47:4', '20:73:4', '20:130:18', '22:5:49', '22:65:5', '23:117:6', '24:36:14', '24:37:19', '26:16:5', '26:51:4', '26:82:4', '26:192:2', '27:17:1', '27:40:22', '27:40:31', '28:16:8', '28:29:25', '28:43:11', '28:63:5', '28:82:15', '28:88:6', '29:60:5', '29:61:9', '29:62:8', '31:12:11', '31:20:5', '32:21:7', '33:53:47', '34:39:10', '35:12:23', '36:27:2', '37:31:3', '39:19:10', '39:26:9', '40:42:15', '40:49:4', '40:56:23', '41:28:5', '41:37:6', '41:41:4', '42:11:19', '42:51:14', '43:13:14', '43:46:10', '45:12:3', '45:13:1', '45:20:2', '47:13:13', '47:20:13', '48:2:1', '48:14:5', '48:28:3', '49:7:11', '59:24:5', '60:10:18', '61:9:3', '68:33:5', '69:40:2', '71:4:15', '71:7:4', '74:27:4', '74:28:4', '74:36:2', '76:1:7', '81:19:2', '83:7:4', '83:18:4', '89:6:4', '89:15:9', '89:16:8', '97:2:5', '100:8:3', '105:1:4']}
+  - {verses: [150, 151], readers: [susi], words: ['2:30:2', '3:38:5', '3:40:1', '3:41:1', '5:23:1', '5:25:1', '7:143:7', '7:151:1', '7:155:10', '11:45:4', '11:47:1', '12:33:1', '15:28:2', '15:36:1', '15:39:1', '19:4:1', '19:8:1', '19:9:3', '19:10:1', '19:21:3', '20:25:1', '20:50:1', '20:125:1', '23:26:1', '23:39:1', '23:99:6', '26:12:1', '26:24:1', '26:26:1', '26:28:1', '26:117:1', '26:188:1', '27:19:5', '28:16:1', '28:17:1', '28:21:5', '28:24:7', '28:33:1', '29:30:1', '34:23:16', '38:35:1', '38:71:2', '38:79:1', '40:28:1', '40:60:1', '46:15:21', '51:30:3', '71:5:1']}
+  - {verses: [151], readers: [susi], words: ['2:55:5', '2:109:19', '2:133:25', '2:136:29', '2:138:8', '2:139:12', '2:187:34', '2:212:1', '2:259:58', '3:14:1', '3:84:27', '3:183:8', '4:26:3', '4:115:7', '5:15:6', '5:19:6', '5:75:19', '6:43:9', '6:122:20', '6:137:2', '7:123:7', '7:132:10', '7:167:2', '8:48:2', '9:37:23', '9:43:8', '9:61:14', '9:90:5', '9:94:10', '9:113:16', '9:114:12', '9:115:10', '10:12:23', '10:59:15', '10:78:14', '10:83:2', '11:53:13', '12:80:28', '13:33:26', '14:4:8', '14:7:2', '14:45:7', '16:39:1', '16:44:6', '16:63:8', '16:64:6', '16:84:9', '17:90:3', '17:93:12', '17:100:5', '20:71:6', '20:109:7', '22:5:25', '22:39:1', '23:38:10', '23:47:2', '24:28:9', '26:49:6', '26:111:2', '27:24:8', '28:6:1', '29:26:1', '29:38:4', '29:38:8', '29:46:23', '33:53:10', '34:23:7', '35:8:2', '38:9:3', '40:37:11', '41:53:8', '43:63:9', '47:14:8', '47:25:9', '47:32:13', '52:37:3', '77:36:2', '78:38:10']}
+  - {verses: [153], readers: [susi], words: ['3:129:11', '5:18:20', '5:40:9', '29:21:1', '48:14:8']}
+  - {verses: [993], readers: [hamzah], words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1']}
+  - {verses: [994], readers: [hamzah], words: ['100:3:1', '77:5:1']}
+  - {verses: [144, 146], readers: [susi], words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1', '100:3:1', '77:5:1']}
+  - {verses: [123, 124], readers: [susi], words: ['12:9:6', '3:85:2', '40:28:21']}
+  - {verses: [146, 147], readers: [susi], words: ['17:26:1', '2:83:22', '30:38:1', '4:102:18', '62:5:4']}
+  - {verses: [148], readers: [susi], words: ['19:27:8']}
+  - {verses: [143], readers: [susi], words: ['19:4:8']}
+  - {verses: [138], readers: [susi], words: ['2:247:22']}
+  - {verses: [122], readers: [susi], words: ['31:23:4']}
+  durrah:
+  - {verses: [14], readers: [yaqub], note: "what it names is all he merges (al-Idah p. 62, 65, 69)"}
+  - {verses: [15], readers: [ruways], but_words: ['4:36:18', '20:33:2', '20:34:1', '20:35:1', '23:101:6']}
+  - {verses: [16, 17], readers: [khalaf_ashir], words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1', '100:3:1']}
+  silent: [abu_jafar, khalaf_ashir]
+  none:
+  - {readers: [duri_abuamr], why: "116 names Abū ʿAmr whole; that it is al-Sūsī's alone is wafi 53"}
+idgham_kabir_mim:
+  shatibiyyah:
+  - {verses: [152]}
+  durrah:
+  - {verses: [14], readers: [yaqub], note: "by what it leaves out (idah 69)"}
+  silent: [abu_jafar, khalaf_ashir]
+idgham_kabir_word:
+  shatibiyyah:
+  - {verses: [132, 133], but_words: ['53:55:4', '34:46:11', '66:5:4', '2:200:3', '74:42:2']}
+  - {verses: [117], words: ['53:55:4', '34:46:11', '2:200:3', '74:42:2'], note: "the last two are not in the sheet: the verse names them"}
+  - {verses: [135], words: ['66:5:4']}
+  durrah:
+  - {verses: [16], readers: [yaqub]}
+  silent: [abu_jafar, khalaf_ashir]
+lin_hamz:
+  shatibiyyah:
+  - {verses: [179, 180], but_words: ['18:58:19', '81:8:2', '20:121:5', '7:20:10', '7:22:8', '7:26:8', '7:27:15']}
+  - {verses: [182], words: ['18:58:19', '81:8:2', '20:121:5', '7:20:10', '7:22:8', '7:26:8', '7:27:15']}
+  durrah:
+  - {verses: [22], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+madd_arid:
+  shatibiyyah:
+  - {verses: [176], wujuh: [ishba, tawassut]}
+  - {verses: [176], wujuh: [qasr], note: "hinted at, by calling the other two the established ones (wafi 79)"}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+madd_lazim_haraka:
+  shatibiyyah:
+  - {verses: [177], wujuh: [ishba], note: "the qasr, for the passing vowel of the mim, is al-Wāfī's (p. 80-81): no verse"}
+  durrah:
+  - {verses: [62], readers: [abu_jafar], note: "his sakt keeps the mim sakin"}
+  silent: [yaqub, khalaf_ashir]
+  none:
+  - {wujuh: [qasr], why: "for the passing vowel of the mīm: wafi 80-81"}
+madd_lazim_lin:
+  shatibiyyah:
+  - {verses: [177]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+mim_jam_sakin:
+  shatibiyyah:
+  - {verses: [113]}
+  - {verses: [114], readers: [abu_amr]}
+  durrah:
+  - {verses: [13]}
+munfasil:
+  shatibiyyah:
+  - {verses: [168], wujuh: [tawassut, ishba]}
+  - {verses: [169]}
+  durrah:
+  - {verses: [22]}
+muttasil:
+  shatibiyyah:
+  - {verses: [168]}
+  durrah:
+  - {verses: [22]}
+sakt_huruf:
+  durrah:
+  - {verses: [62], readers: [abu_jafar]}
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, yaqub, khalaf_ashir], why: "the rule is his alone, and no verse says how the others read"}
+silah_ha:
+  shatibiyyah:
+  - {verses: [159]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+silah_ha_listed:
+  shatibiyyah:
+  - {verses: [158], wujuh: [silah], but_words: ['25:69:7']}
+  - {verses: [159], words: ['25:69:7']}
+  - {verses: [160], readers: [abu_amr, shuba, hamzah], wujuh: [sukun], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4']}
+  - {verses: [161], readers: [abu_amr, asim, hamzah], wujuh: [sukun], words: ['27:28:4']}
+  - {verses: [161], readers: [abu_amr, shuba, khallad], words: ['24:52:7']}
+  - {verses: [162], readers: [hafs], words: ['24:52:7']}
+  - {verses: [162], readers: [susi], words: ['20:75:2']}
+  - {verses: [163], readers: [qalun, hisham], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4', '24:52:7', '20:75:2']}
+  - {verses: [164], readers: [nafi, abu_amr, hisham, asim, hamzah], words: ['39:7:13']}
+  - {verses: [165], readers: [nafi, hisham], wujuh: [none], words: ['39:7:13']}
+  - {verses: [165], readers: [hisham], words: ['99:7:6', '99:8:6']}
+  - {verses: [166, 167], words: ['26:36:2', '7:111:2']}
+  durrah:
+  - {verses: [18], readers: [abu_jafar], wujuh: [sukun], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4']}
+  - {verses: [18], readers: [yaqub], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4']}
+  - {verses: [19], readers: [abu_jafar], words: ['24:52:7', '39:7:13']}
+  - {verses: [18, 19], readers: [yaqub], words: ['24:52:7']}
+  - {verses: [19], readers: [yaqub], words: ['39:7:13']}
+  - {verses: [20], readers: [abu_jafar], words: ['20:75:2', '26:36:2', '7:111:2']}
+  - {verses: [20], readers: [yaqub], words: ['20:75:2']}
+  - {verses: [20], readers: [khalaf_ashir], words: ['3:145:15', '3:145:21', '3:75:16', '3:75:8', '42:20:15', '4:115:14', '4:115:17', '27:28:4', '24:52:7', '39:7:13', '20:75:2', '26:36:2', '7:111:2']}
+  - {verses: [21], readers: [ruways], words: ['23:88:3', '2:237:20', '2:249:24', '36:83:3']}
+  - {verses: [21], readers: [ibn_wardan], words: ['12:37:5']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+  none:
+  - {readers: [ibn_jammaz], wujuh: [silah], words: ['27:28:4'], why: "the Durrah gives Abū Jaʿfar the sukūn alone here (idah 72, 77)"}
+silah_ha_mutaharrik:
+  shatibiyyah:
+  - {verses: [158]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+silah_mim:
+  shatibiyyah:
+  - {verses: [111], readers: [qalun, ibn_kathir]}
+  - {verses: [112], readers: [warsh, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  durrah:
+  - {verses: [13], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+silah_mim_hamza:
+  shatibiyyah:
+  - {verses: [111], readers: [qalun, ibn_kathir]}
+  - {verses: [112], readers: [warsh, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  durrah:
+  - {verses: [13], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+muttasil_isqat:
+  shatibiyyah:
+  - {verses: [208]}
+muttasil_tashil:
+  shatibiyyah:
+  - {verses: [208]}
+  silent: [abu_jafar]
+rel:munfasil_muttasil_tashil:
+  none: "the pairing is drawn by al-Wāfī (p. 95) from the rule that the stronger madd is not shortened beside the weaker; neither poem states it"
+kabir_madd_kasr:
+  shatibiyyah:
+  - {verses: [176, 993], readers: [hamzah], words: ['37:1:1', '37:2:1', '37:3:1', '51:1:1'], wujuh: [idgham_ishba]}
+  - {verses: [176, 994], readers: [hamzah], words: ['77:5:1', '100:3:1'], wujuh: [idgham_ishba]}
+  - {verses: [176], wujuh: [ishba, tawassut]}
+  - {verses: [176], wujuh: [qasr], note: "hinted at, by calling the other two the established ones (wafi 79)"}
+  - {verses: [155], wujuh: ['rawm+qasr']}
+kabir_damm:
+  shatibiyyah:
+  - {verses: [155]}
+kabir_kasr:
+  shatibiyyah:
+  - {verses: [155]}
+kabir_madd:
+  shatibiyyah:
+  - {verses: [176], wujuh: [ishba, tawassut]}
+  - {verses: [176], wujuh: [qasr], note: "hinted at, by calling the other two the established ones (wafi 79)"}
+kabir_madd_damm:
+  shatibiyyah:
+  - {verses: [176], wujuh: [ishba, tawassut, 'ishba+idgham_ishmam', 'tawassut+idgham_ishmam']}
+  - {verses: [176], wujuh: [qasr, 'qasr+idgham_ishmam'], note: "hinted at, by calling the other two the established ones (wafi 79)"}
+  - {verses: [155], wujuh: ['ishba+idgham_ishmam', 'tawassut+idgham_ishmam', 'qasr+idgham_ishmam', 'rawm+qasr']}
+kabir_sakin:
+  shatibiyyah:
+  - {verses: [156]}
+kabir_sakin_damm:
+  shatibiyyah:
+  - {verses: [156]}
+  - {verses: [155], wujuh: [idgham_ishmam]}
+rel:warsh_sawaat:
+  none: "182 gives the khilaf in the waw, but which of its ways goes with which of the badal is al-Wāfī's (p. 83), in neither poem"
+hadhf_damm:
+  durrah:
+  - {verses: [32], readers: [abu_jafar], but_words: ['56:72:6']}
+  - {verses: [32], readers: [ibn_jammaz], words: ['56:72:6']}
+  - {verses: [33], readers: [ibn_wardan], words: ['56:72:6']}
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, yaqub, khalaf_ashir], why: "the seven keep the hamzah in wasl and the poem does not speak of it (247 is Hamzah at a stop only)"}
+hamz_mufrad_fa_damm:
+  shatibiyyah:
+  - {verses: [214, 215]}
+  durrah:
+  - {verses: [29, 30], readers: [abu_jafar], but_words: ['3:13:20']}
+  - {verses: [29], readers: [abu_jafar], words: ['3:13:20']}
+  silent: [yaqub, khalaf_ashir]
+hamz_mufrad_listed:
+  shatibiyyah:
+  - {verses: [224], words: ['9:37:2', '2:150:15', '4:165:4', '57:29:1']}
+  - {verses: [232], readers: [qalun], words: ['53:50:4'], note: "the tahqiq of the seven on the other words is not spoken of in this poem"}
+  durrah:
+  - {verses: [30], readers: [abu_jafar], words: ['108:3:2', '13:32:2', '16:41:9', '21:41:2', '29:58:5', '2:264:12', '4:38:4', '4:72:4', '67:4:8', '6:10:2', '73:6:2', '7:204:2', '84:21:2', '8:47:8']}
+  - {verses: [31], readers: [abu_jafar], words: ['72:8:5', '18:25:5', '18:43:4', '24:2:7', '28:81:9', '2:249:51', '2:249:54', '2:259:19', '2:259:35', '2:261:16', '37:147:3', '3:13:6', '3:13:8', '4:88:5', '69:9:6', '8:16:11', '8:19:17', '8:45:6', '8:48:18', '8:65:13', '8:65:17', '8:66:12', '8:66:15', '96:16:3', '9:120:33']}
+  - {verses: [33, 34], readers: [abu_jafar], words: ['10:90:24', '10:90:3', '10:93:4', '12:105:1', '17:101:9', '17:104:5', '17:2:7', '17:4:4', '19:58:18', '20:47:9', '20:80:2', '20:94:15', '22:45:1', '22:48:1', '26:17:5', '26:197:9', '26:22:8', '26:59:4', '27:76:7', '29:60:1', '2:122:2', '2:211:3', '2:246:7', '2:40:2', '2:47:2', '2:83:5', '32:23:14', '3:146:1', '3:49:4', '3:93:10', '3:93:6', '40:53:7', '43:59:10', '44:30:4', '45:16:4', '46:10:14', '47:13:1', '5:110:50', '5:12:6', '5:32:7', '5:70:5', '5:72:14', '5:78:6', '61:14:26', '61:6:7', '65:8:1', '7:105:18', '7:134:22', '7:137:18', '7:138:3', '15:44:7', '2:260:30', '43:15:5', '33:4:12', '58:2:12', '65:4:1', '65:4:12', '3:49:16', '5:110:31', '9:37:2']}
+  - {verses: [34], readers: [yaqub], words: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']}
+  - {verses: [35], readers: [abu_jafar], words: ['3:112:28', '3:181:16', '4:155:8', '2:150:15', '4:165:4', '57:29:1']}
+  - {verses: [29], readers: [ibn_wardan], words: ['3:13:20']}
+  silent: [yaqub, khalaf_ashir]
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, yaqub, khalaf_ashir], wujuh: [tahqiq], why: "the hamzah that Abū Jaʿfar alone eases: neither poem speaks of the rest"}
+  - {readers: [abu_jafar], wujuh: [tahqiq], words: ['3:13:20', '53:50:4'], why: "his reading here is another rule's: the ibdāl of 3:13 (Durrah 29) and the naql of 53:50 (idah 117)"}
+hamzatayn:
+  shatibiyyah:
+  - {verses: [183]}
+  - {verses: [184], readers: [warsh]}
+  - {verses: [196], readers: [qalun, abu_amr, hisham], wujuh: [tashil_idkhal, tahqiq_idkhal]}
+  - {verses: [191], readers: [qunbul], wujuh: [ibdal_ula_waw], words: ['67:16:1']}
+  durrah:
+  - {verses: [23], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+hamzatayn_kal_d1:
+  shatibiyyah:
+  - {verses: [209, 210]}
+  durrah:
+  - {verses: [27], readers: [rawh]}
+  silent: [abu_jafar, ruways, khalaf_ashir]
+hamzatayn_kal_d2:
+  shatibiyyah:
+  - {verses: [209, 210]}
+  durrah:
+  - {verses: [27], readers: [rawh]}
+  silent: [abu_jafar, ruways, khalaf_ashir]
+hamzatayn_kal_d3:
+  shatibiyyah:
+  - {verses: [209, 210, 211]}
+  durrah:
+  - {verses: [27], readers: [rawh]}
+  silent: [abu_jafar, ruways, khalaf_ashir]
+hamzatayn_kal_d4:
+  shatibiyyah:
+  - {verses: [209, 210, 211]}
+  durrah:
+  - {verses: [27], readers: [rawh]}
+  silent: [abu_jafar, ruways, khalaf_ashir]
+hamzatayn_kal_d5:
+  shatibiyyah:
+  - {verses: [209]}
+  - {verses: [211], wujuh: [tashil_ya]}
+  - {verses: [211, 212], wujuh: [ibdal_waw]}
+  durrah:
+  - {verses: [27], readers: [rawh]}
+  silent: [abu_jafar, ruways, khalaf_ashir]
+hamzatayn_kal_fath:
+  shatibiyyah:
+  - {verses: [202, 204, 206], wujuh: [tahqiq]}
+  - {verses: [202], readers: [abu_amr]}
+  - {verses: [202, 204], readers: [qalun, bazzi]}
+  - {verses: [206], readers: [warsh, qunbul]}
+  durrah:
+  - {verses: [27], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+hamzatayn_kal_kasr:
+  shatibiyyah:
+  - {verses: [202, 204, 206], wujuh: [tahqiq]}
+  - {verses: [202], readers: [abu_amr]}
+  - {verses: [202, 204], readers: [qalun, bazzi]}
+  - {verses: [205], readers: [qalun, bazzi], words: ['12:53:7']}
+  - {verses: [206], readers: [warsh, qunbul], but_wujuh: [ibdal_thaniya_ya]}
+  - {verses: [207], readers: [warsh], wujuh: [ibdal_thaniya_ya], words: ['24:33:32', '2:31:12']}
+  durrah:
+  - {verses: [27], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+hamzatayn_listed:
+  shatibiyyah:
+  - {verses: [188], words: ['3:73:12']}
+  - {verses: [186], words: ['46:20:7']}
+  - {verses: [183], readers: [ibn_kathir, hisham], words: ['46:20:7']}
+  - {verses: [196], readers: [hisham], words: ['46:20:7', '68:14:1']}
+  - {verses: [187], words: ['68:14:1']}
+  - {verses: [189, 190], words: ['20:71:2', '26:49:2', '7:123:3'], but_wujuh: [ibdal_ula_waw]}
+  - {verses: [191], readers: [hafs], words: ['20:71:2', '26:49:2', '7:123:3']}
+  - {verses: [191], readers: [qunbul], wujuh: [ibdal_ula_waw], words: ['7:123:3']}
+  - {verses: [194], readers: [qalun, abu_amr, hisham], words: ['20:71:2', '26:49:2', '7:123:3']}
+  - {verses: [185], words: ['41:44:9']}
+  - {verses: [184], readers: [warsh], words: ['41:44:9']}
+  - {verses: [196], readers: [qalun, abu_amr], words: ['41:44:9']}
+  durrah:
+  - {verses: [24], readers: [abu_jafar, yaqub], words: ['46:20:7']}
+  - {verses: [24], words: ['68:14:1']}
+  - {verses: [23], readers: [abu_jafar, yaqub], words: ['46:20:7', '68:14:1', '41:44:9']}
+  - {verses: [24], readers: [ruways], words: ['20:71:2', '26:49:2', '7:123:3']}
+  - {verses: [23], readers: [rawh], words: ['20:71:2', '26:49:2', '7:123:3']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+hamzatayn_madmumah:
+  shatibiyyah:
+  - {verses: [183]}
+  - {verses: [200], readers: [qalun, abu_amr]}
+  - {verses: [200], readers: [hisham], but_wujuh: [tashil_idkhal]}
+  - {verses: [201], readers: [hisham], wujuh: [tashil_idkhal], words: ['38:8:1', '54:25:1']}
+  - {verses: [201], readers: [hisham], wujuh: [tahqiq], but_words: ['38:8:1', '54:25:1']}
+  durrah:
+  - {verses: [23], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+hamzatayn_maksurah:
+  shatibiyyah:
+  - {verses: [183], but_words: ['21:73:2', '28:41:2', '28:5:10', '32:24:3', '9:12:11']}
+  - {verses: [196], readers: [qalun, abu_amr], but_words: ['21:73:2', '28:41:2', '28:5:10', '32:24:3', '9:12:11']}
+  - {verses: [196], readers: [hisham], but_words: ['21:73:2', '28:41:2', '28:5:10', '32:24:3', '9:12:11', '13:5:8', '17:49:6', '17:98:11', '23:82:7', '27:67:4', '29:29:1', '32:10:6', '37:16:6', '37:53:6', '56:47:3', '56:47:8', '79:10:2', '19:66:3', '26:41:6', '37:86:1', '7:113:5', '7:81:1', '37:52:2', '41:9:2']}
+  - {verses: [199], words: ['21:73:2', '28:41:2', '28:5:10', '32:24:3', '9:12:11']}
+  - {verses: [793], readers: [hisham], words: ['13:5:8', '17:49:6', '17:98:11', '23:82:7', '27:67:4', '29:29:1', '32:10:6', '37:16:6', '37:53:6', '56:47:3', '56:47:8', '79:10:2']}
+  - {verses: [197], readers: [hisham], words: ['19:66:3', '26:41:6', '7:113:5', '7:81:1']}
+  - {verses: [197, 198], readers: [hisham], words: ['37:86:1', '37:52:2', '41:9:2']}
+  durrah:
+  - {verses: [23], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+hamzatayn_wasl:
+  shatibiyyah:
+  - {verses: [192, 193]}
+  - {verses: [229], readers: [nafi], wujuh: [wasl_ibdal_qasr], words: ['10:51:7', '10:91:1']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ibdal_sakin:
+  shatibiyyah:
+  - {verses: [214, 216], readers: [qalun, ibn_kathir, duri_abuamr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [214], readers: [warsh]}
+  - {verses: [216], readers: [susi]}
+  - {verses: [220], readers: [susi], words: ['104:8:3', '90:20:3']}
+  - {verses: [219], readers: [susi], words: ['33:51:5', '70:13:3']}
+  - {verses: [215], readers: [warsh], words: ['33:51:5', '70:13:3', '10:8:2', '13:18:24', '17:97:22', '18:16:7', '24:57:8', '29:25:22', '32:19:8', '32:20:4', '3:151:15', '3:162:10', '3:197:4', '45:34:9', '4:121:2', '4:97:24', '53:15:3', '57:15:10', '5:72:28', '66:9:8', '79:39:4', '79:41:4', '8:16:17', '9:73:8', '9:95:13']}
+  durrah:
+  - {verses: [28], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+ibdal_sakin_ayn:
+  shatibiyyah:
+  - {verses: [214, 216], readers: [qalun, ibn_kathir, duri_abuamr, ibn_amir, hafs, hamzah]}
+  - {verses: [214, 216], readers: [shuba], but_words: ['22:23:19', '35:33:10', '52:24:6', '55:22:3', '56:23:2', '76:19:8']}
+  - {verses: [223], readers: [shuba], words: ['22:23:19', '35:33:10', '52:24:6', '55:22:3', '56:23:2', '76:19:8']}
+  - {verses: [214, 216], readers: [kisai], but_words: ['12:13:10', '12:14:4', '12:17:11']}
+  - {verses: [214], readers: [warsh], but_words: ['12:13:10', '12:14:4', '12:17:11', '11:98:7', '11:99:7', '13:18:26', '14:29:3', '16:29:6', '18:29:25', '18:50:24', '22:13:7', '22:13:9', '22:45:11', '22:72:28', '24:57:10', '2:102:67', '2:126:29', '2:206:11', '2:90:1', '2:93:21', '38:56:3', '38:60:10', '39:72:7', '3:12:8', '3:151:17', '3:162:12', '3:187:19', '3:197:6', '40:76:6', '43:38:10', '49:11:29', '57:15:14', '58:8:37', '5:62:10', '5:63:10', '5:79:7', '5:80:7', '62:5:12', '64:10:10', '66:9:10', '67:6:6', '7:150:9', '8:16:19', '9:73:10']}
+  - {verses: [222], readers: [warsh], words: ['12:13:10', '12:14:4', '12:17:11', '11:98:7', '11:99:7', '13:18:26', '14:29:3', '16:29:6', '18:29:25', '18:50:24', '22:13:7', '22:13:9', '22:45:11', '22:72:28', '24:57:10', '2:102:67', '2:126:29', '2:206:11', '2:90:1', '2:93:21', '38:56:3', '38:60:10', '39:72:7', '3:12:8', '3:151:17', '3:162:12', '3:187:19', '3:197:6', '40:76:6', '43:38:10', '49:11:29', '57:15:14', '58:8:37', '5:62:10', '5:63:10', '5:79:7', '5:80:7', '62:5:12', '64:10:10', '66:9:10', '67:6:6', '7:150:9', '8:16:19', '9:73:10']}
+  - {verses: [222], readers: [kisai], words: ['12:13:10', '12:14:4', '12:17:11']}
+  - {verses: [216], readers: [susi]}
+  - {verses: [219], readers: [susi], words: ['19:74:9']}
+  durrah:
+  - {verses: [28], readers: [abu_jafar, yaqub]}
+  - {verses: [29], readers: [abu_jafar], words: ['12:100:12', '12:43:20', '12:43:23', '12:5:5', '17:60:10', '37:105:3', '48:27:5', '19:74:9']}
+  - {verses: [35], readers: [khalaf_ashir], words: ['12:13:10', '12:14:4', '12:17:11']}
+  silent: [khalaf_ashir]
+ibdal_sakin_lam:
+  shatibiyyah:
+  - {verses: [214, 216], readers: [qalun, ibn_kathir, duri_abuamr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [214], readers: [warsh]}
+  - {verses: [216], readers: [susi]}
+  - {verses: [217], readers: [susi], words: ['14:19:10', '17:54:5', '17:54:9', '18:16:15', '26:4:2', '2:106:6', '34:9:13', '35:16:2', '36:43:2', '3:120:4', '42:33:2', '4:133:2', '53:36:3', '5:101:11', '6:133:6', '6:39:13', '9:50:4']}
+  - {verses: [218], readers: [susi], words: ['12:36:22', '15:49:1', '17:14:1', '18:10:12', '96:1:1', '96:3:1', '15:51:1', '2:33:3', '54:28:1']}
+  - {verses: [221], readers: [susi], words: ['2:54:13', '2:54:20']}
+  durrah:
+  - {verses: [28], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+iltiqa_sakinayn:
+  shatibiyyah:
+  - {verses: [495]}
+  durrah:
+  - {verses: [72], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+iltiqa_sakinayn_aw:
+  shatibiyyah:
+  - {verses: [495]}
+  - {verses: [497], readers: [abu_amr]}
+  durrah:
+  - {verses: [72], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+iltiqa_sakinayn_qul:
+  shatibiyyah:
+  - {verses: [495]}
+  - {verses: [497], readers: [abu_amr]}
+  durrah:
+  - {verses: [72], readers: [khalaf_ashir]}
+  - {verses: [72, 73], readers: [yaqub]}
+  silent: [abu_jafar]
+iltiqa_sakinayn_tanwin:
+  shatibiyyah:
+  - {verses: [495], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, hamzah, kisai]}
+  - {verses: [497], readers: [ibn_dhakwan], but_words: ['14:26:5', '7:49:7']}
+  - {verses: [497, 498], readers: [ibn_dhakwan], words: ['14:26:5', '7:49:7']}
+  durrah:
+  - {verses: [72], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+naql:
+  shatibiyyah:
+  - {verses: [226], but_words: ['53:50:4', '10:51:7', '10:91:1']}
+  - {verses: [226], readers: [warsh], words: ['53:50:4', '10:51:7', '10:91:1']}
+  - {verses: [230], readers: [ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['53:50:4']}
+  - {verses: [230, 231], readers: [qalun, abu_amr], words: ['53:50:4']}
+  - {verses: [226], readers: [ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['10:51:7', '10:91:1']}
+  - {verses: [229], readers: [nafi], words: ['10:51:7', '10:91:1']}
+  durrah:
+  - {verses: [36], readers: [abu_jafar], but_words: ['53:50:4']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+naql_listed:
+  shatibiyyah:
+  - {verses: [234], words: ['28:34:9'], note: "on 3:91:11 the seven have no verse: the poem does not speak of it"}
+  durrah:
+  - {verses: [36], readers: [abu_jafar], words: ['28:34:9', '3:91:11']}
+  silent: [yaqub, khalaf_ashir]
+  none:
+  - {readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai, yaqub, khalaf_ashir], words: ['3:91:11'], why: "the naql is Abū Jaʿfar's alone here: neither poem speaks of the rest"}
+naql_word:
+  shatibiyyah:
+  - {verses: [226], but_words: ['69:20:1']}
+  - {verses: [234], words: ['69:20:1']}
+  durrah:
+  - {verses: [36], readers: [abu_jafar]}
+  - {verses: [37], readers: [ruways], words: ['55:54:6']}
+  silent: [yaqub, khalaf_ashir]
+sakt_al:
+  shatibiyyah:
+  - {verses: [227], readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, kisai]}
+  - {verses: [227, 228], readers: [khalaf_an_hamzah]}
+  - {verses: [227], readers: [khallad], wujuh: [none]}
+  - {verses: [228], readers: [khallad], wujuh: [sakt]}
+  durrah:
+  - {verses: [37], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+sakt_mafsul:
+  shatibiyyah:
+  - {verses: [227]}
+  - {verses: [228, 229], readers: [khalaf_an_hamzah], wujuh: [none]}
+  durrah:
+  - {verses: [37], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+iltiqa_sakinayn_kasr:
+  shatibiyyah:
+  - {verses: [765]}
+  silent: [abu_jafar]
+waqf:
+  shatibiyyah:
+  - {verses: [227]}
+  - {verses: [248, 249]}
+form:ha:
+  shatibiyyah:
+  - {verses: [378], readers: [ibn_kathir, abu_amr, kisai], but_words: ['12:4:5', '12:100:9', '19:42:4', '19:43:1', '19:44:1', '19:45:1', '28:26:3', '37:102:17', '23:36:1', '23:36:2', '53:19:2', '2:207:7', '2:265:6', '4:114:21', '66:1:10', '27:60:13', '38:3:8']}
+  - {verses: [379], readers: [bazzi], words: ['23:36:1', '23:36:2']}
+  - {verses: [379], readers: [kisai], words: ['23:36:1', '23:36:2', '53:19:2', '2:207:7', '2:265:6', '4:114:21', '66:1:10', '27:60:13', '38:3:8']}
+  - {verses: [380], readers: [ibn_kathir, ibn_amir], words: ['12:4:5', '12:100:9', '19:42:4', '19:43:1', '19:44:1', '19:45:1', '28:26:3', '37:102:17']}
+  durrah:
+  - {verses: [46], readers: [abu_jafar, yaqub], words: ['12:4:5', '12:100:9', '19:42:4', '19:43:1', '19:44:1', '19:45:1', '28:26:3', '37:102:17']}
+  - {verses: [96], readers: [yaqub], words: ['4:90:11'], note: "he reads it as a noun with tanwīn, and stops on it with a hāʾ (idah 233)"}
+  silent: [yaqub]
+form:on_ma_mal:
+  shatibiyyah:
+  - {verses: [381], readers: [abu_amr, kisai]}
+  none:
+  - {readers: [nafi, ibn_kathir, ibn_amir, asim, hamzah, abu_jafar, yaqub, khalaf_ashir], why: "the choice of al-Nashr for every reader (wafi 181, idah 157), in neither poem"}
+form:on_lam:
+  shatibiyyah:
+  - {verses: [381], readers: [nafi, ibn_kathir, ibn_amir, asim, hamzah, kisai]}
+  durrah:
+  - {verses: [50, 51], readers: [yaqub]}
+  silent: [abu_jafar, khalaf_ashir]
+  none:
+  - {readers: [abu_amr], why: "381 gives him the stop on ma; the lam is the choice of al-Nashr (wafi 181)"}
+form:alif_ayyuha:
+  shatibiyyah:
+  - {verses: [382]}
+  silent: [yaqub]
+start:command:
+  shatibiyyah:
+  - {verses: [934]}
+  durrah:
+  - {verses: [174], readers: [abu_jafar, ruways], note: "the light lām, from which the start follows"}
+form:whole_word:
+  shatibiyyah:
+  - {verses: [384], note: "its first half: the whole word, for all (wafi 182)"}
+form:on_ya_wayka:
+  shatibiyyah:
+  - {verses: [384]}
+start:hamzat_wasl:
+  shatibiyyah:
+  - {verses: [233], readers: [nafi, abu_amr], but_words: ['49:11:30']}
+  silent: [abu_jafar, yaqub]
+  none:
+  - {words: ['49:11:29', '49:11:30'], why: "al-ism (49:11), for every reader: wafi 109, budur 301"}
+start:lam:
+  shatibiyyah:
+  - {verses: [233], readers: [nafi, abu_amr], but_words: ['49:11:30']}
+  silent: [abu_jafar, yaqub]
+  none:
+  - {words: ['49:11:29', '49:11:30'], why: "al-ism (49:11), for every reader: wafi 109, budur 301"}
+form:ha_sakt:
+  shatibiyyah:
+  - {verses: [386]}
+  durrah:
+  - {verses: [46, 47], readers: [yaqub], but_words: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4', '2:115:6', '26:64:2', '76:20:3', '81:21:2']}
+  - {verses: [48], readers: [ruways], words: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4', '2:115:6', '26:64:2', '76:20:3', '81:21:2']}
+form:no_ha_sakt:
+  shatibiyyah:
+  - {verses: [386]}
+form:ya_ithbat:
+  shatibiyyah:
+  - {verses: [794], but_words: ['50:41:3']}
+  - {verses: [1045], words: ['50:41:3']}
+form:ya_sakinah_madd:
+  shatibiyyah:
+  - {verses: [965], readers: [bazzi, abu_amr]}
+  - {verses: [966]}
+  silent: [abu_jafar]
+form:tashil_rawm_madd:
+  shatibiyyah:
+  - {verses: [208, 252], readers: [hisham, hamzah]}
+  - {verses: [242], readers: [hisham]}
+  none:
+  - {readers: [warsh, bazzi, abu_amr], why: "allai: 966 gives only the ya sakinah at a stop; the rawm is from the later scholars (wafi 342, idah 113)"}
+form:tashil_rawm_qasr:
+  shatibiyyah:
+  - {verses: [208, 252], readers: [hisham, hamzah]}
+  - {verses: [242], readers: [hisham]}
+  none:
+  - {readers: [warsh, bazzi, abu_amr, abu_jafar], why: "allai: 966 gives only the ya sakinah at a stop; the rawm is from the later scholars (wafi 342, idah 113)"}
+form:ya_hadhf:
+  shatibiyyah:
+  - {verses: [1045]}
+form:no_alif:
+  shatibiyyah:
+  - {verses: [1093], readers: [bazzi, ibn_dhakwan, hafs]}
+  - {verses: [779], readers: [abu_amr]}
+form:alif:
+  shatibiyyah:
+  - {verses: [1093]}
+  durrah:
+  - {verses: [93], readers: [ruways], note: "the light nūn, for which he stops with an alif (idah 230)"}
+form:ya_kaayyin:
+  shatibiyyah:
+  - {verses: [380]}
+  silent: [yaqub]
+form:on_kaf:
+  shatibiyyah:
+  - {verses: [384]}
+start:asl:
+  shatibiyyah:
+  - {verses: [231, 232]}
+  silent: [abu_jafar, yaqub]
+form:ibdal_madd:
+  shatibiyyah:
+  - {verses: [239]}
+  - {verses: [242], readers: [hisham]}
+form:ibdal_qasr:
+  shatibiyyah:
+  - {verses: [239]}
+  - {verses: [242], readers: [hisham]}
+form:ibdal_alif:
+  durrah:
+  - {verses: [28], readers: [abu_jafar]}
+form:ibdal:
+  shatibiyyah:
+  - {verses: [236]}
+  - {verses: [242], readers: [hisham]}
+form:tashil_rawm:
+  shatibiyyah:
+  - {verses: [252]}
+  - {verses: [242], readers: [hisham]}
+form:idgham:
+  shatibiyyah:
+  - {verses: [240], words: ['2:81:7', '2:228:5', '4:4:13', '4:4:14', '4:112:3', '4:112:9', '6:19:35', '6:78:15', '7:161:18', '8:48:24', '9:3:12', '9:37:2', '10:41:9', '10:41:13', '11:35:10', '11:54:14', '24:35:16', '26:82:6', '26:216:5', '52:19:3', '59:16:11', '69:24:3', '71:25:2', '77:43:3']}
+  - {verses: [251], but_words: ['2:81:7', '2:228:5', '4:4:13', '4:4:14', '4:112:3', '4:112:9', '6:19:35', '6:78:15', '7:161:18', '8:48:24', '9:3:12', '9:37:2', '10:41:9', '10:41:13', '11:35:10', '11:54:14', '24:35:16', '26:82:6', '26:216:5', '52:19:3', '59:16:11', '69:24:3', '71:25:2', '77:43:3', '12:5:5', '12:43:20', '12:43:23', '12:100:12', '17:60:10', '19:74:9', '33:51:5', '37:105:3', '48:27:5', '70:13:3']}
+  - {verses: [243], readers: [hamzah], words: ['12:5:5', '12:43:20', '12:43:23', '12:100:12', '17:60:10', '19:74:9', '33:51:5', '37:105:3', '48:27:5', '70:13:3']}
+  - {verses: [242], readers: [hisham]}
+form:naql_rawm:
+  shatibiyyah:
+  - {verses: [237, 250]}
+  - {verses: [242], readers: [hisham]}
+form:idgham_rawm:
+  shatibiyyah:
+  - {verses: [240], words: ['2:81:7', '2:228:5', '4:4:13', '4:4:14', '4:112:3', '4:112:9', '6:19:35', '6:78:15', '7:161:18', '8:48:24', '9:3:12', '9:37:2', '10:41:9', '10:41:13', '11:35:10', '11:54:14', '24:35:16', '26:82:6', '26:216:5', '52:19:3', '59:16:11', '69:24:3', '71:25:2', '77:43:3']}
+  - {verses: [251], but_words: ['2:81:7', '2:228:5', '4:4:13', '4:4:14', '4:112:3', '4:112:9', '6:19:35', '6:78:15', '7:161:18', '8:48:24', '9:3:12', '9:37:2', '10:41:9', '10:41:13', '11:35:10', '11:54:14', '24:35:16', '26:82:6', '26:216:5', '52:19:3', '59:16:11', '69:24:3', '71:25:2', '77:43:3', '12:5:5', '12:43:20', '12:43:23', '12:100:12', '17:60:10', '19:74:9', '33:51:5', '37:105:3', '48:27:5', '70:13:3']}
+  - {verses: [250]}
+  - {verses: [242], readers: [hisham]}
+form:rasm:
+  shatibiyyah:
+  - {verses: [244, 245]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_rawm:
+  shatibiyyah:
+  - {verses: [245, 250]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_madd:
+  shatibiyyah:
+  - {verses: [244, 245]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_qasr:
+  shatibiyyah:
+  - {verses: [244, 245]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_rawm_qasr:
+  shatibiyyah:
+  - {verses: [245, 250]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_ishmam_madd:
+  shatibiyyah:
+  - {verses: [245, 250]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_ishmam_qasr:
+  shatibiyyah:
+  - {verses: [245, 250]}
+  - {verses: [242], readers: [hisham]}
+form:tashil_rawm_tawassut:
+  none: "the rawm of allai at a stop is from the later scholars (idah 113), not in the poem, which gives only the tashil (Durrah 33-34)"
+form:tashil:
+  shatibiyyah:
+  - {verses: [242]}
+form:tashil_madd:
+  shatibiyyah:
+  - {verses: [208, 238]}
+form:tashil_qasr:
+  shatibiyyah:
+  - {verses: [208, 238]}
+form:ibdal_ya:
+  shatibiyyah:
+  - {verses: [241], but_words: ['2:14:16', '2:31:10', '2:150:27', '3:13:28', '3:50:7', '3:190:10', '5:14:21', '5:48:47', '5:60:3', '5:69:6', '5:105:16', '6:5:12', '6:10:13', '6:19:15', '6:60:19', '6:108:22', '6:143:19', '6:159:16', '6:164:25', '7:38:26', '7:39:3', '9:32:3', '9:37:14', '9:64:7', '9:64:12', '9:65:13', '9:94:27', '9:105:13', '10:18:16', '10:23:22', '10:53:1', '11:8:22', '12:45:9', '12:111:6', '13:33:15', '15:11:8', '16:34:10', '17:38:4', '18:103:3', '20:54:8', '20:128:16', '21:41:13', '24:44:9', '24:64:16', '26:6:8', '26:221:2', '28:11:2', '30:10:13', '31:23:8', '34:7:8', '35:14:16', '36:30:11', '36:56:7', '37:66:4', '38:43:9', '39:7:24', '39:21:30', '39:48:11', '40:54:3', '40:83:15', '43:7:8', '43:34:5', '43:63:9', '45:33:11', '46:26:32', '56:53:1', '56:72:6', '58:6:5', '58:7:38', '61:8:2', '62:8:15', '69:37:4', '87:6:1']}
+  - {verses: [245, 246], words: ['2:14:16', '2:31:10', '2:150:27', '3:13:28', '3:50:7', '3:190:10', '5:14:21', '5:48:47', '5:60:3', '5:69:6', '5:105:16', '6:5:12', '6:10:13', '6:19:15', '6:60:19', '6:108:22', '6:143:19', '6:159:16', '6:164:25', '7:38:26', '7:39:3', '9:32:3', '9:37:14', '9:64:7', '9:64:12', '9:65:13', '9:94:27', '9:105:13', '10:18:16', '10:23:22', '10:53:1', '11:8:22', '12:45:9', '12:111:6', '13:33:15', '15:11:8', '16:34:10', '17:38:4', '18:103:3', '20:54:8', '20:128:16', '21:41:13', '24:44:9', '24:64:16', '26:6:8', '26:221:2', '28:11:2', '30:10:13', '31:23:8', '34:7:8', '35:14:16', '36:30:11', '36:56:7', '37:66:4', '38:43:9', '39:7:24', '39:21:30', '39:48:11', '40:54:3', '40:83:15', '43:7:8', '43:34:5', '43:63:9', '45:33:11', '46:26:32', '56:53:1', '56:72:6', '58:6:5', '58:7:38', '61:8:2', '62:8:15', '69:37:4', '87:6:1']}
+form:hadhf:
+  shatibiyyah:
+  - {verses: [247], words: ['2:14:16', '2:31:10', '5:69:6', '6:5:12', '6:10:13', '6:143:19', '9:32:3', '9:37:14', '9:64:12', '9:65:13', '10:18:16', '10:53:1', '11:8:22', '13:33:15', '15:11:8', '16:34:10', '21:41:13', '26:6:8', '30:10:13', '36:30:11', '36:56:7', '37:66:4', '39:48:11', '40:83:15', '43:7:8', '43:34:5', '45:33:11', '46:26:32', '56:53:1', '56:72:6', '61:8:2', '69:37:4']}
+  - {verses: [244, 245], words: ['2:62:7', '2:65:12', '7:166:11', '12:29:10', '12:91:9', '12:97:8', '15:95:3', '18:31:21', '22:17:6', '28:8:13', '38:51:1', '52:20:1', '55:54:1', '55:76:1', '56:16:1', '76:13:1']}
+form:ibdal_kasr_ha:
+  shatibiyyah:
+  - {verses: [243, 244]}
+form:ibdal_waw:
+  shatibiyyah:
+  - {verses: [241], but_words: ['2:67:13', '2:231:25', '5:57:9', '5:58:6', '18:56:18', '18:106:9', '21:36:8', '25:41:6', '31:6:14', '45:9:7', '45:35:6', '112:4:4', '2:108:7', '33:14:7', '81:8:3']}
+  - {verses: [460, 461], words: ['2:67:13', '2:231:25', '5:57:9', '5:58:6', '18:56:18', '18:106:9', '21:36:8', '25:41:6', '31:6:14', '45:9:7', '45:35:6', '112:4:4']}
+  - {verses: [245, 246], words: ['2:108:7', '33:14:7', '81:8:3']}
+form:hamz:
+  none: "459 gives Qalun the ya in both states; the hamz at a stop is from the scholars after him (wafi 204)"
+idgham_ghunna:
+  shatibiyyah:
+  - {verses: [287]}
+  durrah:
+  - {verses: [42], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+idgham_hal_bal_nun_dad:
+  shatibiyyah:
+  - {verses: [270, 271], readers: [nafi, ibn_kathir, abu_amr, ibn_dhakwan, asim, hamzah, kisai]}
+  - {verses: [273], readers: [hisham]}
+  durrah:
+  - {verses: [39], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+idgham_hal_bal_ta:
+  shatibiyyah:
+  - {verses: [270, 271], readers: [nafi, ibn_kathir, ibn_dhakwan, asim, hamzah, kisai]}
+  - {verses: [270, 271], readers: [abu_amr], but_words: ['67:3:15', '69:8:1']}
+  - {verses: [272], readers: [abu_amr], words: ['67:3:15', '69:8:1']}
+  - {verses: [270, 273], readers: [hisham], but_words: ['13:16:25']}
+  - {verses: [273], readers: [hisham], words: ['13:16:25']}
+  durrah:
+  - {verses: [39], readers: [khalaf_ashir]}
+  - {verses: [39], readers: [yaqub], words: ['67:3:15', '69:8:1']}
+  silent: [abu_jafar, yaqub]
+idgham_hal_bal_tha_sin:
+  shatibiyyah:
+  - {verses: [270, 271], readers: [nafi, ibn_kathir, abu_amr, ibn_dhakwan, asim, hamzah, kisai]}
+  - {verses: [270, 273], readers: [hisham]}
+  durrah:
+  - {verses: [39], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+idgham_hal_bal_za_zay_tah:
+  shatibiyyah:
+  - {verses: [270, 271], readers: [nafi, ibn_kathir, abu_amr, ibn_dhakwan, asim, khalaf_an_hamzah, kisai]}
+  - {verses: [270, 271], readers: [khallad], but_words: ['4:155:14']}
+  - {verses: [272], readers: [khallad], words: ['4:155:14']}
+  - {verses: [270, 273], readers: [hisham]}
+  durrah:
+  - {verses: [39], readers: [khalaf_ashir]}
+  silent: [abu_jafar, yaqub]
+idgham_idh_dal:
+  shatibiyyah:
+  - {verses: [259, 260], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, khallad, kisai]}
+  - {verses: [259, 261], readers: [ibn_dhakwan, khalaf_an_hamzah]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_idh_jim:
+  shatibiyyah:
+  - {verses: [259, 260], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, khallad, kisai]}
+  - {verses: [259, 261], readers: [ibn_dhakwan, khalaf_an_hamzah]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_idh_ta:
+  shatibiyyah:
+  - {verses: [259, 260], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, khallad, kisai]}
+  - {verses: [259, 261], readers: [ibn_dhakwan, khalaf_an_hamzah]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_idh_zay_sad_sin:
+  shatibiyyah:
+  - {verses: [259, 260], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, khallad, kisai]}
+  - {verses: [259, 261], readers: [ibn_dhakwan, khalaf_an_hamzah]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_qad_dad_za:
+  shatibiyyah:
+  - {verses: [262, 263], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
+  - {verses: [262, 263], readers: [hisham], but_words: ['38:24:2']}
+  - {verses: [265], readers: [hisham], words: ['38:24:2']}
+  - {verses: [262, 264], readers: [ibn_dhakwan]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_qad_dhal_zay:
+  shatibiyyah:
+  - {verses: [262, 263], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai, hisham]}
+  - {verses: [262, 264], readers: [ibn_dhakwan], but_words: ['67:5:1']}
+  - {verses: [265], readers: [ibn_dhakwan], words: ['67:5:1']}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_qad_sin_jim_sad_shin:
+  shatibiyyah:
+  - {verses: [262, 263], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai, hisham]}
+  - {verses: [262, 264], readers: [ibn_dhakwan]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_ra_lam:
+  shatibiyyah:
+  - {verses: [280]}
+  durrah:
+  - {verses: [39], readers: [yaqub]}
+  silent: [abu_jafar, khalaf_ashir]
+idgham_saghir:
+  shatibiyyah:
+  - {verses: [284], words: ['11:42:14']}
+  - {verses: [277], words: ['13:5:2', '17:63:2', '20:97:2', '4:74:17', '49:11:36']}
+  - {verses: [278], words: ['25:68:19', '2:231:16', '3:28:10', '4:114:18', '4:30:2', '63:9:13', '34:9:14']}
+  - {verses: [285], readers: [nafi, ibn_kathir, abu_amr, hamzah, kisai], words: ['2:284:21']}
+  - {verses: [543, 544], readers: [ibn_amir, asim], words: ['2:284:21']}
+  - {verses: [282], words: ['3:145:12', '3:145:18']}
+  - {verses: [276], readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, kisai], wujuh: [idgham], words: ['69:28:4']}
+  - {verses: [1079], readers: [hamzah], words: ['69:28:4'], note: "he drops the hāʾ in waṣl, so neither wajh is his"}
+  - {verses: [284], readers: [warsh, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['7:176:20']}
+  - {verses: [284, 285], readers: [qalun], words: ['7:176:20']}
+  durrah:
+  - {verses: [41], readers: [abu_jafar, khalaf_ashir], words: ['11:42:14']}
+  - {verses: [39], readers: [yaqub], words: ['13:5:2', '17:63:2', '20:97:2', '4:74:17', '49:11:36', '3:145:12', '3:145:18']}
+  - {verses: [84], readers: [abu_jafar, yaqub], words: ['2:284:21']}
+  - {verses: [48, 49], readers: [yaqub, khalaf_ashir], words: ['69:28:4'], note: "Yaʿqūb drops the hāʾ when he joins and Khalaf keeps it (idah 80): his two ways follow from that"}
+  - {verses: [41], readers: [abu_jafar], words: ['7:176:20']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+  none:
+  - {wujuh: [izhar], words: ['69:28:4'], why: "the scholars except it from 276 (wafi 135)"}
+idgham_saghir_word:
+  shatibiyyah:
+  - {verses: [282], words: ['10:16:12', '17:52:7', '18:19:20', '18:19:9', '20:103:4', '20:104:10', '20:40:25', '23:112:3', '23:114:3', '26:18:6', '2:259:25', '2:259:27', '2:259:34', '30:56:7', '19:1:1']}
+  - {verses: [283], words: ['11:92:8', '13:16:9', '13:32:10', '18:77:22', '22:44:8', '22:48:9', '23:110:1', '25:27:8', '26:29:3', '29:25:3', '2:51:7', '2:80:9', '2:92:6', '35:26:2', '3:81:22', '40:5:18', '45:35:3', '8:68:8', '26:1:1', '28:1:1']}
+  - {verses: [279], words: ['20:96:12', '40:27:4', '44:20:2']}
+  - {verses: [281], words: ['36:1:1', '68:1:1']}
+  - {verses: [279, 280], words: ['43:72:4', '7:43:33']}
+  durrah:
+  - {verses: [40], words: ['10:16:12', '17:52:7', '18:19:20', '18:19:9', '20:103:4', '20:104:10', '20:40:25', '23:112:3', '23:114:3', '26:18:6', '2:259:25', '2:259:27', '2:259:34', '30:56:7']}
+  - {verses: [40], readers: [ruways], words: ['11:92:8', '13:16:9', '13:32:10', '18:77:22', '22:44:8', '22:48:9', '23:110:1', '25:27:8', '26:29:3', '29:25:3', '2:51:7', '2:80:9', '2:92:6', '35:26:2', '3:81:22', '40:5:18', '45:35:3', '8:68:8']}
+  - {verses: [39], readers: [yaqub], words: ['19:1:1', '20:96:12']}
+  - {verses: [41], readers: [khalaf_ashir], words: ['26:1:1', '28:1:1']}
+  - {verses: [41], readers: [yaqub, khalaf_ashir], words: ['36:1:1', '68:1:1']}
+  - {verses: [62], readers: [abu_jafar], words: ['26:1:1', '28:1:1', '36:1:1', '68:1:1']}
+  - {verses: [40], readers: [abu_jafar, yaqub], words: ['40:27:4', '44:20:2']}
+  - {verses: [40], readers: [yaqub, khalaf_ashir], words: ['43:72:4', '7:43:33']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+  none:
+  - {words: ['77:20:2'], why: "wafi 61 only, in a note to the great idghām"}
+idgham_taa_jim_zay_sin:
+  shatibiyyah:
+  - {verses: [266, 267], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
+  - {verses: [266, 268], readers: [hisham]}
+  - {verses: [266, 268], readers: [ibn_dhakwan], but_words: ['22:36:16']}
+  - {verses: [269], readers: [ibn_dhakwan], words: ['22:36:16']}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_taa_sad:
+  shatibiyyah:
+  - {verses: [266, 267], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
+  - {verses: [266, 268], readers: [ibn_dhakwan]}
+  - {verses: [266, 268], readers: [hisham], but_words: ['22:40:18']}
+  - {verses: [269], readers: [hisham], words: ['22:40:18']}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+idgham_taa_tha:
+  shatibiyyah:
+  - {verses: [266, 267], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
+  - {verses: [266, 268], readers: [ibn_amir]}
+  durrah:
+  - {verses: [38]}
+idgham_taa_za:
+  shatibiyyah:
+  - {verses: [266, 267], readers: [nafi, ibn_kathir, abu_amr, asim, hamzah, kisai]}
+  - {verses: [266, 268], readers: [ibn_amir]}
+  durrah:
+  - {verses: [38], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+tarqiq_ra:
+  shatibiyyah:
+  - {verses: [343, 344], but_words: ['26:63:11', '18:70:12', '18:71:15', '18:83:9', '18:90:15', '20:100:8', '20:113:14', '20:99:13', '21:48:7', '25:22:9', '25:53:14', '25:54:9', '2:200:10', '33:41:6', '37:168:4', '37:3:2', '65:10:16', '77:5:2', '6:71:23']}
+  - {verses: [351], words: ['26:63:11']}
+  - {verses: [350], wujuh: [tafkhim], words: ['26:63:11']}
+  - {verses: [349], wujuh: [tarqiq], words: ['26:63:11']}
+  - {verses: [346], words: ['18:70:12', '18:71:15', '18:83:9', '18:90:15', '20:100:8', '20:113:14', '20:99:13', '21:48:7', '25:22:9', '25:53:14', '25:54:9', '2:200:10', '33:41:6', '37:168:4', '37:3:2', '65:10:16', '77:5:2']}
+  - {verses: [343, 344], wujuh: [tarqiq], words: ['18:70:12', '18:71:15', '18:83:9', '18:90:15', '20:100:8', '20:113:14', '20:99:13', '21:48:7', '25:22:9', '25:53:14', '25:54:9', '2:200:10', '33:41:6', '37:168:4', '37:3:2', '65:10:16', '77:5:2']}
+  - {verses: [347], words: ['6:71:23']}
+  - {verses: [343], wujuh: [tarqiq], words: ['6:71:23']}
+  durrah:
+  - {verses: [46], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+taghliz_lam:
+  shatibiyyah:
+  - {verses: [359, 360], but_words: ['20:86:14', '21:44:6', '2:233:36', '4:128:13', '57:16:21', '2:55:9', '9:105:4', '9:94:18']}
+  - {verses: [361], words: ['20:86:14', '21:44:6', '2:233:36', '4:128:13', '57:16:21'], note: "4:128:13 is not named in it; wafi 172 puts it with these"}
+  - {verses: [364], wujuh: [taghliz], words: ['2:55:9', '9:105:4', '9:94:18']}
+  durrah:
+  - {verses: [46], readers: [abu_jafar]}
+  silent: [yaqub, khalaf_ashir]
+  none:
+  - {readers: [susi], wujuh: [tarqiq], words: ['2:55:9', '9:105:4', '9:94:18'], why: "that the lām is thinned after his imālah is said by wafi 156, 173"}
+rel:susi_name:
+  none: "which lām goes with which rāʾ is said by the books (al-Wāfī 156, 173), in neither poem"
+stopopt:imala_ha_tanith:
+  shatibiyyah:
+  - {verses: [339, 340, 341], wujuh: [imala]}
+  none:
+  - {wujuh: [fath], why: "wafi 159, budur 248"}
+stopopt:imala_ha_tanith_all:
+  shatibiyyah:
+  - {verses: [339, 340, 341], wujuh: [fath]}
+  - {verses: [342], wujuh: [imala]}
+ways:plain:
+  shatibiyyah:
+  - {verses: [366], readers: [abu_amr, asim, hamzah, kisai]}
+  - {verses: [367], readers: [nafi, ibn_kathir, ibn_amir]}
+  - {verses: [370, 371]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ways:ha:
+  shatibiyyah:
+  - {verses: [374, 375]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ways:taa:
+  shatibiyyah:
+  - {verses: [373]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ways:mim_jam:
+  shatibiyyah:
+  - {verses: [373]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ways:arid:
+  shatibiyyah:
+  - {verses: [373]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ends:sakin:
+  none: "the verses on the stop speak of the letter that has a vowel; one already sākin is in neither poem"
+ends:same:
+  none: "a remark on the writing, with no rule of a reader in it"
+ends:taa:
+  shatibiyyah:
+  - {verses: [373], note: "it names it the hāʾ of the feminine (wafi 177)"}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ends:tanwin:
+  shatibiyyah:
+  - {verses: [365]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ends:tanwin_fath:
+  none: "the alif in place of the tanwīn is told by al-Murādī 42-43, in neither poem"
+ends:vowel:
+  shatibiyyah:
+  - {verses: [365]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+ways:idhin:
+  shatibiyyah:
+  - {verses: [373], note: "al-Wāfī 177 puts it under the passing vowel"}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+'resume:':
+  none: "where to start again is told by the books (al-Wāfī 181-183, al-Īḍāḥ 155, 157); the verses say only where to stop"
+imala_adra:
+  shatibiyyah:
+  - {verses: [740], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [741], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_alif_tanith:
+  shatibiyyah:
+  - {verses: [293, 294], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], but_words: ['12:43:23', '37:105:3', '48:27:5']}
+  - {verses: [298, 299], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['12:43:23', '37:105:3', '48:27:5']}
+  - {verses: [316], readers: [abu_amr]}
+  - {verses: [314], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [44], readers: [khalaf_ashir], words: ['12:43:23', '37:105:3', '48:27:5']}
+  silent: [khalaf_ashir]
+imala_duri_kisai:
+  shatibiyyah:
+  - {verses: [327, 328]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ha_maryam:
+  shatibiyyah:
+  - {verses: [739], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], note: "Qālūn: 741 names all of Nāfiʿ for taqlīl; wafi 285 says he is read with fatḥ only"}
+  - {verses: [741], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ha_mim:
+  shatibiyyah:
+  - {verses: [740], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [741], readers: [warsh, abu_amr]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ha_taha:
+  shatibiyyah:
+  - {verses: [739], readers: [warsh, abu_amr]}
+  - {verses: [739, 740], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ra:
+  shatibiyyah:
+  - {verses: [738], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [741], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ta:
+  shatibiyyah:
+  - {verses: [738]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ya_maryam:
+  shatibiyyah:
+  - {verses: [739], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], note: "Qālūn: 741 names all of Nāfiʿ for taqlīl; wafi 285 says he is read with fatḥ only"}
+  - {verses: [741], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_fawatih_ya_yasin:
+  shatibiyyah:
+  - {verses: [738]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [ruways]}
+  - {verses: [45], readers: [rawh]}
+  silent: [khalaf_ashir]
+imala_fiil:
+  shatibiyyah:
+  - {verses: [318, 319], but_words: ['33:10:9', '38:63:4']}
+  - {verses: [318], words: ['33:10:9', '38:63:4']}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [43, 44], readers: [khalaf_ashir]}
+imala_jaa_shaa:
+  shatibiyyah:
+  - {verses: [318, 319], readers: [hamzah]}
+  - {verses: [319], readers: [nafi, ibn_kathir, abu_amr, ibn_amir, asim, kisai]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [43, 44], readers: [khalaf_ashir]}
+imala_kafirin:
+  shatibiyyah:
+  - {verses: [321, 323], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [323, 324], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [45], readers: [ruways]}
+  - {verses: [44], readers: [rawh], but_words: ['27:43:12']}
+  - {verses: [45], readers: [rawh], words: ['27:43:12']}
+  silent: [khalaf_ashir]
+imala_listed:
+  shatibiyyah:
+  - {verses: [298, 299], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['12:100:12', '12:43:20']}
+  - {verses: [314], readers: [warsh], words: ['12:100:12', '12:43:20']}
+  - {verses: [316], readers: [abu_amr], words: ['12:100:12', '12:43:20']}
+  - {verses: [297], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['12:88:12'], note: "under the word of three letters that grows (wafi 143); not named"}
+  - {verses: [314], readers: [warsh], words: ['12:88:12']}
+  - {verses: [298, 299], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['20:73:6', '26:51:7', '29:12:14', '29:12:9', '2:58:18']}
+  - {verses: [298, 300], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['3:102:7', '45:21:13']}
+  - {verses: [298, 301], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['14:36:12', '18:63:11', '19:31:6']}
+  - {verses: [314], readers: [warsh], words: ['14:36:12', '18:63:11', '19:31:6', '20:73:6', '26:51:7', '29:12:14', '29:12:9', '2:58:18', '3:102:7', '45:21:13']}
+  - {verses: [298], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['16:65:6', '22:66:3', '29:63:8', '2:164:24', '2:243:17', '2:28:6', '41:39:15', '45:5:11', '5:32:23']}
+  - {verses: [314], readers: [warsh], words: ['16:65:6', '22:66:3', '29:63:8', '2:164:24', '2:243:17', '2:28:6', '41:39:15', '45:5:11', '5:32:23']}
+  - {verses: [313], words: ['17:23:15']}
+  - {verses: [312], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['17:83:6']}
+  - {verses: [314], readers: [warsh], words: ['17:83:6']}
+  - {verses: [291], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['20:122:2', '22:4:5', '23:37:7', '45:24:8', '68:50:1']}
+  - {verses: [314], readers: [warsh], words: ['20:122:2', '22:4:5', '23:37:7', '45:24:8', '68:50:1']}
+  - {verses: [311], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['23:44:4']}
+  - {verses: [314], readers: [warsh], words: ['23:44:4']}
+  - {verses: [337, 338], readers: [abu_amr], words: ['23:44:4'], note: "read with tanwīn (905): his fatḥ at a stop is the third view of 337 (wafi 157, budur 219)"}
+  - {verses: [298, 299], words: ['2:207:7', '2:265:6', '4:114:21', '60:1:32', '66:1:10']}
+  - {verses: [304], words: ['2:275:20', '2:275:25', '2:275:3', '2:276:3', '2:278:10', '3:130:6', '4:161:2']}
+  - {verses: [291], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['3:28:21']}
+  - {verses: [314], readers: [warsh], words: ['3:28:21']}
+  - {verses: [312], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['41:51:6']}
+  - {verses: [314], readers: [warsh], words: ['41:51:6']}
+  - {verses: [293, 294], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['48:29:19']}
+  - {verses: [314], readers: [warsh], words: ['48:29:19']}
+  - {verses: [316], readers: [abu_amr], words: ['48:29:19']}
+  - {verses: [298], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['53:44:4']}
+  - {verses: [315], readers: [warsh], words: ['53:44:4']}
+  - {verses: [316], readers: [abu_amr], words: ['53:44:4']}
+  - {verses: [320], words: ['83:14:3']}
+  - {verses: [293, 294], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['91:15:3']}
+  - {verses: [314, 315], readers: [warsh], words: ['91:15:3']}
+  - {verses: [316], readers: [abu_amr], words: ['91:15:3']}
+  - {verses: [305], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['12:5:5']}
+  - {verses: [314], readers: [warsh], words: ['12:5:5']}
+  - {verses: [316], readers: [abu_amr], words: ['12:5:5']}
+  - {verses: [305], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['12:23:19', '6:162:5']}
+  - {verses: [293, 294], readers: [hamzah, kisai], words: ['18:33:1'], note: "where its alif is taken as the feminine's, of fiʿlā; most take it as the dual's, with fatḥ alone (wafi 150)"}
+  - {verses: [314], readers: [warsh], words: ['18:33:1'], note: "where its alif is taken as the feminine's, of fiʿlā; most take it as the dual's, with fatḥ alone (wafi 150)"}
+  - {verses: [316], readers: [abu_amr], words: ['18:33:1'], note: "where its alif is taken as the feminine's, of fiʿlā; most take it as the dual's, with fatḥ alone (wafi 150)"}
+  - {verses: [314], readers: [warsh], words: ['12:23:19', '6:162:5']}
+  - {verses: [305], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['20:123:14', '2:38:11']}
+  - {verses: [314], readers: [warsh], words: ['20:123:14', '2:38:11']}
+  - {verses: [305], words: ['24:35:7']}
+  - {verses: [324], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['26:130:4', '5:22:6']}
+  - {verses: [324, 325], readers: [warsh], words: ['26:130:4', '5:22:6']}
+  - {verses: [327], words: ['3:52:8', '61:14:14']}
+  - {verses: [328], words: ['42:32:3', '55:24:2', '81:16:1']}
+  - {verses: [330, 331], words: ['109:3:3', '109:4:3', '109:5:3']}
+  - {verses: [330], words: ['36:73:4', '88:5:4']}
+  - {verses: [332, 333], words: ['19:11:5', '3:39:7']}
+  - {verses: [332, 333], words: ['24:33:46', '38:21:7', '3:33:9', '3:35:4', '3:37:14', '55:27:6', '55:78:6', '66:12:3']}
+  - {verses: [310], words: ['26:61:2']}
+  - {verses: [329, 330], words: ['27:39:6', '27:40:8']}
+  - {verses: [329, 330], words: ['4:9:8']}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [43, 44], readers: [khalaf_ashir], words: ['4:9:8', '83:14:3']}
+  silent: [khalaf_ashir]
+imala_nas:
+  shatibiyyah:
+  - {verses: [331]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_ra:
+  shatibiyyah:
+  - {verses: [321], readers: [qalun, ibn_kathir, abu_amr, hisham, asim, kisai], but_words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4', '9:109:17', '4:36:13', '4:36:16', '2:259:45', '62:5:9']}
+  - {verses: [321], readers: [ibn_dhakwan], but_words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4', '9:109:17', '4:36:13', '4:36:16', '2:259:45', '62:5:9']}
+  - {verses: [321], readers: [hamzah], but_words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4', '9:109:17', '4:36:13', '4:36:16', '2:259:45', '62:5:9', '14:28:12', '14:48:10', '40:16:15']}
+  - {verses: [324], readers: [warsh], but_words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4', '9:109:17', '4:36:13', '4:36:16']}
+  - {verses: [326], words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4']}
+  - {verses: [323], readers: [ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['9:109:17']}
+  - {verses: [323, 324], readers: [qalun, warsh], words: ['9:109:17']}
+  - {verses: [324], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['4:36:13', '4:36:16']}
+  - {verses: [324, 325], readers: [warsh], words: ['4:36:13', '4:36:16']}
+  - {verses: [321, 322], readers: [qalun, ibn_kathir, abu_amr, hisham, asim, hamzah, kisai], words: ['2:259:45', '62:5:9']}
+  - {verses: [332, 333], readers: [ibn_dhakwan], words: ['2:259:45', '62:5:9']}
+  - {verses: [325], readers: [hamzah], words: ['14:28:12', '14:48:10', '40:16:15']}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [44], readers: [khalaf_ashir], words: ['14:26:13', '23:13:5', '23:50:10', '38:62:10', '3:193:20', '3:198:21', '40:39:11', '77:21:3', '83:18:4']}
+  - {verses: [43, 44], readers: [khalaf_ashir], words: ['14:28:12', '14:48:10', '40:16:15']}
+  silent: [khalaf_ashir]
+imala_raa:
+  shatibiyyah:
+  - {verses: [646], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [646, 647], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_raa_pronoun:
+  shatibiyyah:
+  - {verses: [646], readers: [qalun, ibn_kathir, abu_amr, hisham, asim, hamzah, kisai]}
+  - {verses: [646, 647], readers: [warsh, ibn_dhakwan]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_raa_sakin:
+  shatibiyyah:
+  - {verses: [648]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_ras_ay:
+  shatibiyyah:
+  - {verses: [306, 307, 308], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], but_words: ['93:2:3']}
+  - {verses: [298, 303], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['93:2:3']}
+  - {verses: [315], readers: [warsh]}
+  - {verses: [316], readers: [abu_amr], but_words: ['79:37:3']}
+  - {verses: [316], readers: [abu_amr], words: ['79:37:3'], note: "no end of an āyah in the count he goes by (budur 203)"}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_ras_ay_ha:
+  shatibiyyah:
+  - {verses: [306, 307], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], but_words: ['79:30:4', '91:2:3', '91:6:3']}
+  - {verses: [298, 303], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['79:30:4', '91:2:3', '91:6:3']}
+  - {verses: [314, 315], readers: [warsh]}
+  - {verses: [316], readers: [abu_amr]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_tawrah:
+  shatibiyyah:
+  - {verses: [546]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [44], readers: [khalaf_ashir]}
+imala_wasl_sakin:
+  shatibiyyah:
+  - {verses: [335]}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+imala_wasl_sakin_ra:
+  shatibiyyah:
+  - {verses: [335]}
+  durrah:
+  - {verses: [44], readers: [yaqub]}
+  silent: [abu_jafar, khalaf_ashir]
+imala_ya:
+  shatibiyyah:
+  - {verses: [291, 296], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], but_words: ['10:32:10', '10:34:16', '19:20:2', '19:8:3', '23:89:4', '29:61:12', '2:223:6', '2:247:12', '2:259:11', '34:52:4', '35:3:20', '36:66:8', '39:6:35', '3:165:8', '3:37:20', '3:40:3', '3:47:3', '40:62:11', '40:69:9', '43:87:7', '44:13:1', '47:18:11', '5:75:24', '63:4:21', '6:101:4', '6:95:16', '89:23:7', '9:30:22', '17:72:5', '33:53:16', '19:30:5', '27:36:8', '6:80:8', '17:72:9', '8:17:12']}
+  - {verses: [291, 296], readers: [abu_amr], but_words: ['10:32:10', '10:34:16', '11:72:2', '12:84:4', '19:20:2', '19:8:3', '23:89:4', '25:28:1', '29:61:12', '2:223:6', '2:247:12', '2:259:11', '34:52:4', '35:3:20', '36:66:8', '39:56:4', '39:6:35', '3:165:8', '3:37:20', '3:40:3', '3:47:3', '40:62:11', '40:69:9', '43:87:7', '44:13:1', '47:18:11', '5:31:13', '5:75:24', '63:4:21', '6:101:4', '6:95:16', '89:23:7', '9:30:22', '17:72:5', '33:53:16', '19:30:5', '27:36:8', '6:80:8', '17:72:9', '8:17:12']}
+  - {verses: [314], readers: [warsh]}
+  - {verses: [295], readers: [qalun, ibn_kathir, ibn_amir, asim, hamzah, kisai], words: ['10:32:10', '10:34:16', '19:20:2', '19:8:3', '23:89:4', '29:61:12', '2:223:6', '2:247:12', '2:259:11', '34:52:4', '35:3:20', '36:66:8', '39:6:35', '3:165:8', '3:37:20', '3:40:3', '3:47:3', '40:62:11', '40:69:9', '43:87:7', '44:13:1', '47:18:11', '5:75:24', '63:4:21', '6:101:4', '6:95:16', '89:23:7', '9:30:22']}
+  - {verses: [317], readers: [abu_amr], words: ['10:32:10', '10:34:16', '11:72:2', '12:84:4', '19:20:2', '19:8:3', '23:89:4', '25:28:1', '29:61:12', '2:223:6', '2:247:12', '2:259:11', '34:52:4', '35:3:20', '36:66:8', '39:56:4', '39:6:35', '3:165:8', '3:37:20', '3:40:3', '3:47:3', '40:62:11', '40:69:9', '43:87:7', '44:13:1', '47:18:11', '5:31:13', '5:75:24', '63:4:21', '6:101:4', '6:95:16', '89:23:7', '9:30:22']}
+  - {verses: [310], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['17:72:5']}
+  - {verses: [313], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['33:53:16']}
+  - {verses: [298, 302], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['19:30:5', '27:36:8']}
+  - {verses: [298, 300], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['6:80:8']}
+  - {verses: [309], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai], words: ['17:72:9', '8:17:12']}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_ya_ra:
+  shatibiyyah:
+  - {verses: [311], readers: [qalun, ibn_kathir, abu_amr, ibn_amir, asim, hamzah, kisai]}
+  - {verses: [314], readers: [warsh]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  silent: [khalaf_ashir]
+imala_zad:
+  shatibiyyah:
+  - {verses: [318, 319], readers: [hamzah]}
+  - {verses: [319, 320], readers: [ibn_dhakwan]}
+  - {verses: [319], readers: [nafi, ibn_kathir, abu_amr, hisham, asim, kisai]}
+  durrah:
+  - {verses: [45], readers: [abu_jafar]}
+  - {verses: [44], readers: [yaqub]}
+  - {verses: [43, 44], readers: [khalaf_ashir]}
+ya_idafa_damm:
+  shatibiyyah:
+  - {verses: [405, 406], but_words: ['2:40:9']}
+  - {verses: [406], words: ['2:40:9']}
+  durrah:
+  - {verses: [52], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+ya_idafa_fath:
+  shatibiyyah:
+  - {verses: [390], but_words: ['2:152:1', '3:41:4', '7:143:9', '9:49:7', '9:83:12', '11:29:19', '11:47:16', '11:51:11', '11:78:22', '11:84:18', '11:92:3', '12:13:3', '12:36:7', '12:36:13', '12:46:17', '12:80:29', '12:108:3', '18:102:8', '19:10:4', '19:43:10', '20:10:10', '20:26:2', '20:125:4', '23:100:1', '27:19:7', '27:40:24', '28:29:18', '28:38:19', '28:78:6', '39:64:4', '40:26:3', '40:36:7', '40:41:3', '40:60:3', '43:51:15', '46:15:23', '46:17:6', '46:23:10', '67:28:7']}
+  - {verses: [391], words: ['7:143:9', '9:49:7', '11:47:16', '19:43:10']}
+  - {verses: [392], words: ['2:152:1', '27:19:7', '40:26:3', '40:60:3', '46:15:23']}
+  - {verses: [393], words: ['12:108:3', '27:40:24']}
+  - {verses: [393, 394], words: ['11:78:22', '12:36:7', '12:36:13', '12:80:29', '18:102:8', '20:26:2']}
+  - {verses: [393, 395], words: ['3:41:4', '19:10:4']}
+  - {verses: [395], words: ['11:29:19', '46:23:10']}
+  - {verses: [395, 396], words: ['11:84:18', '43:51:15']}
+  - {verses: [396], words: ['11:51:11']}
+  - {verses: [397], words: ['12:13:3', '20:125:4', '39:64:4', '46:17:6']}
+  - {verses: [398], words: ['11:92:3', '12:46:17', '20:10:10', '23:100:1', '28:29:18', '28:38:19', '40:36:7', '40:41:3']}
+  - {verses: [398, 399], words: ['9:83:12', '67:28:7']}
+  - {verses: [399], words: ['28:78:6']}
+  durrah:
+  - {verses: [52], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+ya_idafa_kasr:
+  shatibiyyah:
+  - {verses: [400], but_words: ['2:124:14', '3:52:8', '5:28:9', '5:116:11', '7:14:2', '10:72:8', '11:29:7', '11:51:7', '11:88:29', '12:33:7', '12:38:3', '12:86:5', '12:100:37', '14:37:5', '14:40:6', '15:36:3', '15:71:3', '18:69:2', '26:52:6', '26:109:7', '26:127:7', '26:145:7', '26:164:7', '26:180:7', '28:27:24', '28:34:10', '34:47:9', '37:102:21', '38:78:3', '38:79:3', '40:41:7', '40:42:1', '40:43:4', '46:15:39', '58:21:5', '61:14:14', '63:10:14', '71:6:3']}
+  - {verses: [401], words: ['3:52:8', '15:71:3', '18:69:2', '26:52:6', '28:27:24', '37:102:21', '38:78:3', '61:14:14']}
+  - {verses: [402], words: ['5:28:9', '12:100:37', '58:21:5']}
+  - {verses: [403], words: ['5:116:11', '10:72:8', '11:29:7', '11:51:7', '12:38:3', '26:109:7', '26:127:7', '26:145:7', '26:164:7', '26:180:7', '34:47:9', '71:6:3']}
+  - {verses: [404], words: ['7:14:2', '11:88:29', '12:86:5', '15:36:3', '28:34:10', '38:79:3', '63:10:14']}
+  - {verses: [404, 405], words: ['2:124:14', '12:33:7', '14:37:5', '14:40:6', '40:41:7', '40:42:1', '40:43:4', '46:15:39']}
+  - {verses: [1017], readers: [qalun], words: ['41:50:19']}
+  durrah:
+  - {verses: [52], readers: [abu_jafar, yaqub]}
+  silent: [khalaf_ashir]
+ya_idafa_lam:
+  shatibiyyah:
+  - {verses: [407], but_words: ['2:40:4', '2:47:4', '2:122:4', '3:40:8', '7:146:3', '14:31:2', '29:56:1', '34:27:2', '39:53:2']}
+  - {verses: [408], words: ['7:146:3', '14:31:2', '29:56:1', '39:53:2']}
+  - {verses: [407, 409, 410], words: ['2:40:4', '2:47:4', '2:122:4', '3:40:8', '34:27:2'], note: "the fourteen counted out, so that the rest are opened by all (wafi 190)"}
+  durrah:
+  - {verses: [52], readers: [abu_jafar]}
+  - {verses: [52, 53], readers: [yaqub], but_words: ['14:31:2']}
+  - {verses: [54], readers: [yaqub, khalaf_ashir], words: ['14:31:2']}
+  - {verses: [54, 55], readers: [khalaf_ashir], but_words: ['14:31:2']}
+ya_idafa_other:
+  shatibiyyah:
+  - {verses: [413], but_words: ['2:125:18', '2:186:15', '3:20:5', '6:79:3', '6:153:3', '6:162:6', '7:105:16', '9:83:16', '14:22:15', '18:67:5', '18:72:7', '18:75:8', '19:5:5', '20:18:10', '21:24:12', '22:26:12', '26:62:4', '26:118:7', '27:20:4', '28:34:8', '29:56:5', '36:22:1', '38:23:8', '38:69:3', '41:47:22', '43:68:1', '44:21:4', '71:28:7', '109:6:3']}
+  - {verses: [414], words: ['2:125:18', '3:20:5', '6:79:3', '22:26:12', '71:28:7']}
+  - {verses: [415], words: ['19:5:5', '41:47:22', '109:6:3']}
+  - {verses: [416], words: ['6:153:3', '6:162:6', '27:20:4', '29:56:5']}
+  - {verses: [417], words: ['7:105:16', '9:83:16', '14:22:15', '18:67:5', '18:72:7', '18:75:8', '21:24:12', '26:62:4', '26:118:7', '28:34:8', '38:23:8', '38:69:3']}
+  - {verses: [418], words: ['2:186:15', '43:68:1', '44:21:4']}
+  - {verses: [419], words: ['20:18:10', '36:22:1']}
+  durrah:
+  - {verses: [52], readers: [abu_jafar]}
+  - {verses: [52], readers: [yaqub], but_words: ['6:162:5', '43:68:1']}
+  - {verses: [52, 53], readers: [yaqub], words: ['6:162:5']}
+  - {verses: [53, 54], readers: [yaqub], words: ['43:68:1']}
+  - {verses: [52], readers: [ruways], words: ['43:68:1'], note: "he keeps it sākinah: what 54 drops is Rawḥ's"}
+  silent: [khalaf_ashir]
+ya_idafa_wasl:
+  shatibiyyah:
+  - {verses: [411], words: ['7:144:3', '20:30:2', '25:27:7']}
+  - {verses: [412], words: ['20:41:2', '20:42:8', '25:30:5', '61:6:22']}
+  durrah:
+  - {verses: [52], readers: [abu_jafar]}
+  - {verses: [52], readers: [yaqub], but_words: ['25:30:5', '61:6:22']}
+  - {verses: [52, 53], readers: [yaqub], words: ['61:6:22']}
+  - {verses: [54], readers: [yaqub], words: ['25:30:5']}
+  - {verses: [52], readers: [ruways], words: ['25:30:5']}
+  silent: [khalaf_ashir]
+ya_zaida_listed:
+  shatibiyyah:
+  - {verses: [420, 422], but_words: ['2:186:9', '2:186:11', '2:197:27', '2:269:6', '3:20:8', '3:175:8', '4:146:14', '5:3:39', '5:44:27', '6:57:18', '6:80:8', '7:195:24', '10:103:9', '11:46:12', '11:78:20', '11:105:2', '12:66:6', '12:90:16', '13:9:5', '14:14:10', '14:22:37', '14:40:9', '17:62:8', '17:97:5', '18:17:27', '18:24:12', '18:39:14', '18:40:4', '18:64:5', '18:66:8', '18:70:5', '20:12:7', '20:93:2', '22:25:16', '22:44:11', '22:54:16', '27:18:5', '27:36:5', '27:36:8', '28:30:6', '28:34:14', '30:53:3', '34:13:9', '34:45:14', '35:26:7', '36:23:6', '36:23:15', '37:56:5', '37:163:4', '39:17:12', '40:15:16', '40:32:6', '40:38:5', '42:32:3', '43:61:7', '44:20:6', '44:21:5', '50:14:9', '50:41:3', '50:41:4', '50:45:13', '54:5:4', '54:6:5', '54:8:3', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '55:24:2', '67:17:12', '67:18:8', '79:16:4', '81:16:1', '89:4:3', '89:9:5', '89:15:11', '89:16:10'], note: "no verse names these words; the count of the sixty-two leaves them out (wafi 193)"}
+  - {verses: [376, 377], words: ['2:269:6', '5:3:39', '36:23:6', '4:146:14', '6:57:18', '10:103:9', '20:12:7', '22:54:16', '28:30:6', '37:163:4', '50:41:3', '54:5:4', '55:24:2', '79:16:4', '81:16:1'], note: "by the chapter on stopping as the script is written; no verse names these words"}
+  - {verses: [385], words: ['27:18:5']}
+  - {verses: [942], words: ['30:53:3']}
+  - {verses: [440], words: ['18:70:5']}
+  - {verses: [421], readers: [ibn_kathir], wujuh: [kept_both], words: ['2:186:9', '2:186:11', '2:197:27', '3:20:8', '3:175:8', '5:44:27', '6:80:8', '7:195:24', '11:46:12', '11:78:20', '11:105:2', '12:66:6', '12:90:16', '13:9:5', '14:14:10', '14:22:37', '14:40:9', '17:62:8', '17:97:5', '18:17:27', '18:24:12', '18:39:14', '18:40:4', '18:64:5', '18:66:8', '20:93:2', '22:25:16', '22:44:11', '27:36:5', '27:36:8', '28:34:14', '34:13:9', '34:45:14', '35:26:7', '36:23:15', '37:56:5', '39:17:12', '40:15:16', '40:32:6', '40:38:5', '42:32:3', '43:61:7', '44:20:6', '44:21:5', '50:14:9', '50:41:4', '50:45:13', '54:6:5', '54:8:3', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12', '67:18:8', '89:4:3', '89:9:5', '89:15:11', '89:16:10']}
+  - {verses: [421], readers: [hisham], words: ['7:195:24']}
+  - {verses: [421], readers: [hamzah], words: ['27:36:5']}
+  - {verses: [422], readers: [nafi, abu_amr, hamzah, kisai], wujuh: [kept_wasl], words: ['2:186:9', '2:186:11', '2:197:27', '3:20:8', '3:175:8', '5:44:27', '6:80:8', '7:195:24', '11:46:12', '11:78:20', '11:105:2', '12:66:6', '12:90:16', '13:9:5', '14:14:10', '14:22:37', '14:40:9', '17:62:8', '17:97:5', '18:17:27', '18:24:12', '18:39:14', '18:40:4', '18:64:5', '18:66:8', '20:93:2', '22:25:16', '22:44:11', '27:36:5', '28:34:14', '34:13:9', '34:45:14', '35:26:7', '36:23:15', '37:56:5', '39:17:12', '40:15:16', '40:32:6', '40:38:5', '42:32:3', '43:61:7', '44:20:6', '44:21:5', '50:14:9', '50:41:4', '50:45:13', '54:6:5', '54:8:3', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12', '67:18:8', '89:4:3', '89:9:5', '89:15:11', '89:16:10']}
+  - {verses: [422], readers: [warsh], words: ['27:36:8']}
+  - {verses: [423, 424], words: ['18:24:12', '18:40:4', '18:66:8', '42:32:3', '50:41:4', '54:8:3', '89:4:3']}
+  - {verses: [424], words: ['17:62:8', '20:93:2']}
+  - {verses: [424, 425], words: ['11:105:2', '18:64:5']}
+  - {verses: [425], words: ['14:40:9', '40:38:5']}
+  - {verses: [425, 426], words: ['18:39:14']}
+  - {verses: [426], words: ['27:36:5', '54:6:5']}
+  - {verses: [427], words: ['89:9:5']}
+  - {verses: [428], words: ['89:15:11', '89:16:10']}
+  - {verses: [429], words: ['27:36:8']}
+  - {verses: [430], words: ['17:97:5', '18:17:27', '22:25:16', '34:13:9']}
+  - {verses: [430, 431], words: ['3:20:8']}
+  - {verses: [431], words: ['7:195:24']}
+  - {verses: [432], words: ['11:46:12', '12:66:6']}
+  - {verses: [433], words: ['2:197:27', '5:44:27', '6:80:8', '11:78:20', '14:22:37']}
+  - {verses: [433, 434], words: ['3:175:8']}
+  - {verses: [434], words: ['12:90:16']}
+  - {verses: [435], words: ['13:9:5', '40:15:16', '40:32:6']}
+  - {verses: [436], words: ['2:186:9', '2:186:11']}
+  - {verses: [437], words: ['37:56:5', '44:20:6', '44:21:5', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12']}
+  - {verses: [437, 438], words: ['14:14:10', '22:44:11', '28:34:14', '34:45:14', '35:26:7', '36:23:15', '50:14:9', '50:45:13', '67:18:8']}
+  - {verses: [439], words: ['43:61:7']}
+  - {verses: [432], readers: [hisham], words: ['7:195:24']}
+  - {verses: [439], readers: [nafi, ibn_kathir, duri_abuamr, ibn_amir, asim, hamzah, kisai], words: ['39:17:12']}
+  - {verses: [439], readers: [susi], wujuh: [kept_both], words: ['39:17:12'], note: "the verse gives him the yāʾ only; his dropping it is the taḥrīr of wafi 197, in no verse"}
+  durrah:
+  - {verses: [56], readers: [yaqub], words: ['2:40:13', '2:41:18', '2:152:6', '2:186:9', '2:186:11', '2:197:27', '3:20:8', '3:50:19', '3:175:8', '5:44:27', '6:80:8', '7:195:24', '7:195:26', '10:71:33', '11:46:12', '11:55:7', '11:78:20', '11:105:2', '12:45:11', '12:60:10', '12:66:6', '12:90:16', '12:94:12', '13:9:5', '13:30:28', '13:32:13', '13:36:25', '14:14:10', '14:22:37', '14:40:9', '15:68:6', '15:69:4', '16:2:18', '16:51:12', '17:62:8', '17:97:5', '18:17:27', '18:24:12', '18:39:14', '18:40:4', '18:64:5', '18:66:8', '20:93:2', '21:25:15', '21:37:8', '21:92:8', '22:25:16', '22:44:11', '23:26:5', '23:39:5', '23:52:8', '23:98:5', '23:99:8', '23:108:5', '26:12:6', '26:14:6', '26:62:6', '26:78:4', '26:79:4', '26:80:4', '26:81:4', '26:108:3', '26:110:3', '26:117:5', '26:126:3', '26:131:3', '26:144:3', '26:150:3', '26:163:3', '26:179:3', '27:32:12', '27:36:5', '28:33:9', '28:34:14', '29:56:8', '34:13:9', '34:45:14', '35:26:7', '36:23:15', '36:25:4', '37:56:5', '37:99:6', '38:8:15', '38:14:7', '39:16:16', '39:17:12', '40:5:21', '40:15:16', '40:32:6', '40:38:5', '42:32:3', '43:27:5', '43:61:7', '43:63:17', '44:20:6', '44:21:5', '50:14:9', '50:41:4', '50:45:13', '51:56:6', '51:57:9', '51:59:9', '54:6:5', '54:8:3', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12', '67:18:8', '71:3:5', '77:39:5', '89:4:3', '89:9:5', '89:15:11', '89:16:10', '109:6:4']}
+  - {verses: [50], readers: [yaqub], words: ['4:146:14', '5:3:39', '6:57:18', '10:103:9', '20:12:7', '22:54:16', '27:18:5', '28:30:6', '30:53:3', '36:23:6', '37:163:4', '50:41:3', '55:24:2', '79:16:4', '81:16:1']}
+  - {verses: [50, 51], readers: [yaqub], words: ['2:269:6', '54:5:4']}
+  - {verses: [56, 61], readers: [yaqub], words: ['27:36:8']}
+  - {verses: [59, 60], readers: [yaqub], words: ['39:16:15']}
+  - {verses: [56, 57], readers: [abu_jafar], words: ['2:186:9', '2:197:27', '5:44:27', '11:46:12', '12:66:6', '54:6:5']}
+  - {verses: [56, 57, 58], readers: [abu_jafar], words: ['6:80:8', '7:195:24', '11:78:20', '14:22:37', '22:25:16', '43:61:7']}
+  - {verses: [56, 57, 59], readers: [abu_jafar], words: ['2:186:11', '3:175:8']}
+  - {verses: [59], readers: [abu_jafar], words: ['20:93:2', '36:23:6']}
+  - {verses: [59, 60], readers: [abu_jafar], words: ['14:40:9', '40:15:16', '40:32:6']}
+  - {verses: [60], readers: [khalaf_ashir], words: ['14:40:9', '27:36:5']}
+  silent: [abu_jafar, yaqub, khalaf_ashir]
+  none:
+  - {readers: [susi], wujuh: [dropped], words: ['39:17:12'], why: "wafi 197"}
+  - {readers: [khalaf_ashir], words: ['30:53:3'], why: "idah 156, in its note; the Durrah speaks here of the word, not of the stop"}
+form:tahqiq:
+  shatibiyyah:
+  - {verses: [242], readers: [hisham], note: "he eases the last letter only"}
+  - {verses: [248, 249], readers: [hamzah]}
+  - {verses: [227], readers: [hamzah], words: ['16:78:13', '23:78:7', '32:9:11', '67:23:9', '104:7:4']}
+form:tahqiq_naql:
+  shatibiyyah:
+  - {verses: [227]}
+  - {verses: [248, 249], words: ['2:140:14', '3:15:2', '13:5:8', '17:49:6', '17:98:11', '23:82:7', '27:61:15', '37:16:1', '37:16:6', '37:53:6', '38:8:1', '41:9:2', '50:3:1', '54:25:1', '56:47:8', '58:13:1', '68:14:1']}
+form:naql:
+  shatibiyyah:
+  - {verses: [237]}
+  - {verses: [227], readers: [hamzah], words: ['16:78:13', '23:78:7', '32:9:11', '67:23:9', '104:7:4']}
+  - {verses: [242], readers: [hisham]}
+form:naql_tahqiq:
+  shatibiyyah:
+  - {verses: [227]}
+rel:warsh_badal_lin:
+  none: "which way goes with which is the taḥrīr of the books (dabba 201-202), in neither poem"
+rel:warsh_badal_dhawat_ya:
+  none: "which way goes with which is the taḥrīr of the books (budur 30, 232; dabba 246), in neither poem"
+rel:warsh_badal_arid:
+  none: "which way goes with which is the taḥrīr of the books (budur 21-22), in neither poem"
+rel:warsh_alan:
+  none: "which way goes with which is the taḥrīr of the books (budur 147), in neither poem"
+rel:warsh_alan_badal:
+  none: "which way goes with which is the taḥrīr of the books (budur 147), in neither poem"
+rel:warsh_alan_arid:
+  none: "which way goes with which is the taḥrīr of the books (budur 21-22), in neither poem"
+rel:warsh_alan_lin:
+  none: "which way goes with which is the taḥrīr of the books (dabba 201-202), in neither poem"
+rel:warsh_dhikran:
+  none: "which way goes with which is the taḥrīr of the books (dabba 257), in neither poem"

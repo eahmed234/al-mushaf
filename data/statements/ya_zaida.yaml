@@ -1,0 +1,774 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ibn_wardan: [dropped]
+    ibn_jammaz: [dropped]
+    ruways: [dropped]
+    rawh: [dropped]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [idah 167]
+  where:
+    place: ['39:10:2']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qunbul: [kept_both]
+    ruways: [dropped]
+    rawh: [dropped]
+  cite: [wafi 196, idah 175]
+  where:
+    place: ['12:90:16']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qunbul: [kept_both, dropped]
+    ruways: [dropped]
+    rawh: [dropped]
+  cite: [wafi 197, idah 175]
+  where:
+    place: ['12:12:4']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    susi: [dropped, kept_both]
+    ibn_wardan: [dropped]
+    ibn_jammaz: [dropped]
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 197, idah 175, idah 185]
+  where:
+    place: ['39:17:12']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ibn_wardan: [dropped]
+    ibn_jammaz: [dropped]
+    ruways: [kept_both]
+    rawh: [dropped]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [idah 184]
+  where:
+    place: ['39:16:15']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+  cite: [idah 156, idah 180]
+  where:
+    place: ['5:3:39']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 180]
+  where:
+    place: ['11:78:20']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 180, idah 174]
+  where:
+    place: ['14:22:37']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 180, idah 174]
+  where:
+    place: ['6:80:8']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 196, idah 179, idah 181, idah 174]
+  where:
+    place: ['2:197:27', '3:175:8', '5:44:27']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    hisham: [kept_both, dropped]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 178, idah 181]
+  where:
+    place: ['7:195:24']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [dropped, kept_wasl]
+    warsh: [kept_wasl]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 196, budur 46, idah 181, idah 174]
+  where:
+    place: ['2:186:9', '2:186:11']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 181, idah 174]
+  where:
+    place: ['42:32:3', '50:41:4']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 179, idah 181, idah 174]
+  where:
+    place: ['54:8:3']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 179, idah 181, idah 174]
+  where:
+    place: ['54:6:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 178, idah 182]
+  where:
+    place: ['89:4:3']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 181, idah 174]
+  where:
+    place: ['17:62:8', '18:24:12', '18:40:4', '18:66:8']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_both_fath]
+    ibn_jammaz: [kept_both_fath]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 194, idah 183]
+  where:
+    place: ['20:93:2']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ibn_wardan: [kept_both_fath]
+    ibn_jammaz: [kept_both_fath]
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [idah 156, idah 183]
+  where:
+    place: ['36:23:6']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    abul_harith: [kept_wasl]
+    duri_kisai: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 181, idah 174]
+  where:
+    place: ['11:105:2', '18:64:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    khalaf_an_hamzah: [kept_wasl]
+    khallad: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 194, idah 176, idah 184]
+  where:
+    place: ['14:40:9']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 181, idah 182, idah 174]
+  where:
+    place: ['18:39:14', '40:38:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    khalaf_an_hamzah: [kept_both]
+    khallad: [kept_both]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 193, wafi 194, idah 182, idah 184, idah 174]
+  where:
+    place: ['27:36:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both, kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, idah 178]
+  where:
+    place: ['89:9:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    duri_abuamr: [dropped, kept_wasl]
+    susi: [dropped, kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 194, wafi 195, idah 178, idah 182]
+  where:
+    place: ['89:15:11', '89:16:10']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_both, kept_wasl]
+    warsh: [kept_wasl]
+    bazzi: [dropped]
+    qunbul: [dropped]
+    duri_abuamr: [kept_both, kept_wasl]
+    susi: [kept_both, kept_wasl]
+    hisham: [dropped]
+    ibn_dhakwan: [dropped]
+    shuba: [dropped]
+    hafs: [kept_both, kept_wasl]
+    khalaf_an_hamzah: [dropped]
+    khallad: [dropped]
+    abul_harith: [dropped]
+    duri_kisai: [dropped]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_waqf]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 195, idah 185]
+  where:
+    place: ['27:36:8']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 174]
+  where:
+    place: ['34:13:9']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 180, idah 174]
+  where:
+    place: ['22:25:16']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_wasl]
+    warsh: [kept_wasl]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 181, idah 174]
+  where:
+    place: ['3:20:8', '17:97:5', '18:17:27']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 179, idah 174]
+  where:
+    place: ['12:66:6']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 195, idah 179, idah 174]
+  where:
+    place: ['11:46:12']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: &id001 [kept_both]
+    warsh: [kept_both]
+    bazzi: &id002 [kept_both]
+    qunbul: &id003 [kept_both]
+    duri_abuamr: [kept_both]
+    susi: [kept_both]
+    hisham: &id004 [kept_both]
+    ibn_dhakwan: &id005 [kept_both, dropped]
+    shuba: &id006 [kept_both]
+    hafs: &id007 [kept_both]
+    khalaf_an_hamzah: &id008 [kept_both]
+    khallad: &id009 [kept_both]
+    abul_harith: &id010 [kept_both]
+    duri_kisai: &id011 [kept_both]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: &id012 [wafi 197, idah 174]
+  where:
+    place: ['18:70:6', '18:70:7']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: *id001
+    warsh: [kept_both]
+    bazzi: *id002
+    qunbul: *id003
+    duri_abuamr: [kept_both]
+    susi: [kept_both]
+    hisham: *id004
+    ibn_dhakwan: *id005
+    shuba: *id006
+    hafs: *id007
+    khalaf_an_hamzah: *id008
+    khallad: *id009
+    abul_harith: *id010
+    duri_kisai: *id011
+  cite: *id012
+  where:
+    place: ['18:70:5']
+# (the six of the Durrah: no page read names the word; their text stays Ḥafṣ's written yāʾ, not the case's dropping)
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ibn_wardan: [kept_both]
+    ibn_jammaz: [kept_both]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [kept_both]
+    idris: [kept_both]
+  cite: [as_hafs]
+  where:
+    place: ['18:70:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: *id001
+    bazzi: *id002
+    qunbul: *id003
+    hisham: *id004
+    ibn_dhakwan: *id005
+    shuba: *id006
+    hafs: *id007
+    khalaf_an_hamzah: *id008
+    khallad: *id009
+    abul_harith: *id010
+    duri_kisai: *id011
+  cite: *id012
+  where:
+    place: ['18:70:4']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 196, idah 176]
+  where:
+    place: ['13:9:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [dropped]
+    warsh: [kept_wasl]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [dropped]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [wafi 196, idah 184]
+  where:
+    place: ['40:15:16', '40:32:6']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    warsh: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 197, idah 177, idah 178]
+  where:
+    place: ['14:14:10', '22:44:11', '28:34:14', '34:45:14', '35:26:7', '36:23:15', '37:56:5', '44:20:6', '44:21:5', '50:14:9',
+      '50:45:13', '54:16:4', '54:18:6', '54:21:4', '54:30:4', '54:37:9', '54:39:3', '67:17:12', '67:18:8']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    duri_abuamr: [kept_wasl]
+    susi: [kept_wasl]
+    ibn_wardan: [kept_wasl]
+    ibn_jammaz: [kept_wasl]
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [wafi 197, idah 180, idah 174]
+  where:
+    place: ['43:61:7']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [kept_both]
+    warsh: [kept_both]
+    bazzi: [kept_both]
+    qunbul: [kept_both]
+    duri_abuamr: [kept_both]
+    susi: [kept_both]
+    hisham: [kept_both]
+    ibn_dhakwan: [kept_both]
+    shuba: [kept_both]
+    hafs: [kept_both]
+    khalaf_an_hamzah: [kept_both]
+    khallad: [kept_both]
+    abul_harith: [kept_both]
+    duri_kisai: [kept_both]
+  cite: [wafi 197]
+  where:
+    place: ['28:22:9']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [idah 175, idah 176]
+  where:
+    place: ['2:40:13', '2:41:18', '2:152:6', '3:50:19', '7:195:26', '10:71:33', '11:55:7', '12:45:11', '12:60:10',
+      '12:94:12', '13:30:28', '13:32:13', '15:68:6', '16:2:18', '16:51:12', '23:52:8', '26:108:3', '26:110:3',
+      '26:126:3', '26:131:3', '26:144:3', '26:150:3', '26:163:3', '26:179:3', '40:5:21', '43:63:17', '71:3:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [idah 177]
+  where:
+    place: ['21:25:15', '21:37:8', '21:92:8', '23:26:5', '23:39:5', '23:98:5', '23:99:8', '23:108:5', '26:12:6',
+      '26:14:6', '26:62:6', '26:78:4', '26:79:4', '26:80:4', '26:81:4', '26:117:5', '27:32:12', '28:33:9', '29:56:8',
+      '36:25:4', '37:99:6', '43:27:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [idah 178]
+  where:
+    place: ['38:8:15', '38:14:7', '39:16:16', '51:56:6', '51:57:9', '51:59:9', '77:39:5', '109:6:4']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    qalun: [dropped]
+    warsh: [dropped]
+    bazzi: [dropped]
+    qunbul: [dropped]
+    duri_abuamr: [dropped]
+    susi: [dropped]
+    hisham: [dropped]
+    ibn_dhakwan: [dropped]
+    shuba: [dropped]
+    hafs: [dropped]
+    khalaf_an_hamzah: [dropped]
+    khallad: [dropped]
+    abul_harith: [dropped]
+    duri_kisai: [dropped]
+    ibn_wardan: [dropped]
+    ibn_jammaz: [dropped]
+    ruways: [kept_both]
+    rawh: [kept_both]
+    ishaq: [dropped]
+    idris: [dropped]
+  cite: [idah 180]
+  where:
+    place: ['15:69:4']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_both]
+    rawh: [kept_both]
+  cite: [idah 176, idah 179, budur 171]
+  where:
+    place: ['13:36:25']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+  cite: [idah 155, idah 156]
+  where:
+    place: ['4:146:14', '6:57:18', '10:103:9', '20:12:7', '22:54:16', '27:18:5', '28:30:6', '30:53:3', '37:163:4',
+      '50:41:3', '54:5:4', '55:24:2', '79:16:4', '81:16:1']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ dropped before a sākin: al-Kisāʾī at a stop'
+  values:
+    abul_harith: [kept_waqf]
+    duri_kisai: [kept_waqf]
+  cite: [wafi 183, budur 234]
+  where:
+    place: ['27:18:5']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ dropped before a sākin: Ḥamzah and al-Kisāʾī at a stop'
+  values:
+    khalaf_an_hamzah: [kept_waqf]
+    khallad: [kept_waqf]
+    abul_harith: [kept_waqf]
+    duri_kisai: [kept_waqf]
+  cite: [wafi 336, wafi 337]
+  where:
+    place: ['30:53:3']
+- id: '{key}@{place}'
+  rule: table:ya_zaida
+  kind: listed
+  case: 'yāʾ zāʾidah of al-Ḥirz, in a word the book names for the reader: how he keeps it'
+  values:
+    ruways: [kept_waqf]
+    rawh: [kept_waqf]
+  cite: [idah 155, budur 55]
+  where:
+    place: ['2:269:6']

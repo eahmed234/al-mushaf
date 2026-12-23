@@ -1,0 +1,814 @@
+# Sūrah 20: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['20:2:4', '20:113:3', '20:114:7']
+  words: ٱلۡقُرۡءَانَ قُرۡءَانًا بِٱلۡقُرۡءَانِ
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    base: true
+- place: ['20:8:5', '20:98:8']
+  words: هُوَۖ هُوَۚ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+- place: ['20:10:5']
+  words: لِأَهۡلِهِ
+  options:
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بضم كسر هاء ضمير لأهله وصلا
+    cite: wafi 319
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بكسرها
+    cite: wafi 319
+    base: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بكسر الهاء
+    cite: idah 77
+- place: ['20:12:1']
+  words: إِنِّيٓ
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi]
+    khulf: []
+    reading: بفتح همزة إني
+    cite: wafi 319
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بكسرها
+    cite: wafi 319
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح همزة (إني)
+    cite: idah 309
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر الهمزة
+    cite: idah 309
+- place: ['20:12:9']
+  words: طُوٗى
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتنوين طوى
+    cite: wafi 319
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بترك التنوين
+    cite: wafi 319
+- place: ['20:13:1']
+  words: وَأَنَا
+  options:
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بتشديد النون
+    cite: wafi 319
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بتخفيف النون
+    cite: wafi 319
+    base: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بتخفيف النون كحفص
+    cite: idah 309
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بتخفيف النون
+    cite: idah 309
+- place: ['20:13:2']
+  words: ٱخۡتَرۡتُكَ
+  options:
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: اخترناك بنون مفتوحة وبعدها ألف في مكان التاء
+    cite: wafi 319
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بتاء مضمومة
+    cite: wafi 319
+    base: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: 'كحفص: بتخفيف نون (وأنا) وتاء المتكلم'
+    cite: idah 309
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بتخفيف نون (وأنا) وتاء المتكلم
+    cite: idah 309
+- place: ['20:18:2', '20:20:3']
+  words: هِيَ هِيَ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بكسر الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالكسر
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالكسر (على أصله)
+    cite: idah 193
+- place: ['20:31:1']
+  words: ٱشۡدُدۡ
+  options:
+  - readers: [hisham, ibn_dhakwan]
+    khulf: []
+    reading: بقطع همزة (همزة قطع مفتوحة)
+    cite: wafi 319
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بهمزة وصل
+    cite: wafi 319
+    base: true
+- place: ['20:32:1']
+  words: وَأَشۡرِكۡهُ
+  options:
+  - readers: [hisham, ibn_dhakwan]
+    khulf: []
+    reading: بضم الهمزة
+    cite: wafi 319
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتحها
+    cite: wafi 319
+    base: true
+- place: ['20:39:20']
+  words: وَلِتُصۡنَعَ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بسكون اللام وجزم العين
+    cite: idah 309
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر اللام ونصب العين
+    cite: idah 309
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 309
+    base: true
+- place: ['20:53:5']
+  words: مَهۡدٗا
+  options:
+  - readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بالقصر
+    cite: wafi 319
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways,
+      rawh]
+    khulf: []
+    reading: بالمد (إثبات الألف بعد الهاء)
+    cite: wafi 320
+- place: ['20:58:9']
+  words: نُخۡلِفُهُۥ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بجزم الفاء، ويلزم عليه اختلاس ضمة الهاء (حذف صلتها)
+    cite: idah 309
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالرفع
+    cite: idah 309
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 309
+    base: true
+- place: ['20:58:14']
+  words: سُوٗى
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بضم السين
+    cite: wafi 320
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بكسر السين
+    cite: wafi 320
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بضم السين
+    cite: idah 310
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بكسر السين
+    cite: idah 310
+- place: ['20:61:10']
+  words: فَيُسۡحِتَكُم
+  options:
+  - readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم الياء وكسر الحاء
+    cite: wafi 320
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba]
+    khulf: []
+    reading: بفتح الياء والحاء
+    cite: wafi 320
+  - readers: [ruways, ishaq, idris]
+    khulf: []
+    reading: بضم الياء وكسر الحاء
+    cite: idah 310
+  - readers: [ibn_wardan, ibn_jammaz, rawh]
+    khulf: []
+    reading: بفتح الياء والحاء
+    cite: idah 310
+- place: ['20:63:2']
+  words: إِنۡ
+  options:
+  - readers: [bazzi, qunbul, hafs]
+    khulf: []
+    reading: بتخفيف نون إن وسكونها
+    cite: wafi 320
+    base: true
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بتشديدها مفتوحة
+    cite: wafi 320
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بتشديد (إنَّ) قبلها
+    cite: idah 310
+- place: ['20:63:3']
+  words: هَٰذَٰنِ
+  options:
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: هذين بالياء الساكنة في مكان الألف
+    cite: wafi 320
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بالألف
+    cite: wafi 320
+    base: true
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بتشديد نون هذان
+    cite: wafi 320
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai]
+    khulf: []
+    reading: بتخفيف النون
+    cite: wafi 320
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بالألف كما لفظ به، مع تخفيف النون
+    cite: idah 310
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بالألف مع تخفيف النون
+    cite: idah 310
+- place: ['20:64:1']
+  words: فَأَجۡمِعُواْ
+  options:
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بهمزة وصل محذوفة وبفتح الميم
+    cite: wafi 320
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بهمزة قطع مفتوحة مع كسر الميم
+    cite: wafi 320
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بقطع الهمزة وكسر الميم
+    cite: idah 310
+- place: ['20:66:7']
+  words: يُخَيَّلُ
+  options:
+  - readers: [ibn_dhakwan]
+    khulf: []
+    reading: بتاء التأنيث
+    cite: wafi 320
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء التذكير
+    cite: wafi 320
+    base: true
+  - readers: [rawh]
+    khulf: []
+    reading: بتاء التأنيث
+    cite: idah 310
+  - readers: [ibn_wardan, ibn_jammaz, ruways, ishaq, idris]
+    khulf: []
+    reading: بياء التذكير
+    cite: idah 310
+- place: ['20:69:5']
+  words: تَلۡقَفۡ
+  options:
+  - readers: [bazzi]
+    khulf: []
+    reading: بتشديد التاء وصلا
+    cite: wafi 225
+  - readers: [qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بتخفيف التاء
+    cite: wafi 225
+    base: true
+  - readers: [hafs]
+    khulf: []
+    reading: بتخفيف القاف وسكون اللام
+    cite: wafi 274
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بتشديد القاف وفتح اللام
+    cite: wafi 274
+  - readers: [ibn_dhakwan]
+    khulf: []
+    reading: برفع الفاء
+    cite: wafi 320
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بجزم الفاء
+    cite: wafi 320
+    base: true
+- place: ['20:69:11']
+  words: سَٰحِرٖۖ
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بكسر السين وإسكان الحاء
+    cite: wafi 320
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بفتح السين وألف بعدها وكسر الحاء
+    cite: wafi 320
+    base: true
+- place: ['20:77:6']
+  words: أَسۡرِ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بوصل الهمزة
+    cite: wafi 292
+  - readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بقطع الهمزة مفتوحة
+    cite: wafi 292
+    base: true
+- place: ['20:77:15']
+  words: تَخَٰفُ
+  options:
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بالقصر (حذف الألف بعد الخاء) وجزم الفاء
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بالمد (إثبات الألف بعد الخاء) ورفع الفاء
+    cite: wafi 321
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بألف بعد الخاء مع رفع الفاء
+    cite: idah 311
+- place: ['20:80:4']
+  words: أَنجَيۡنَٰكُم
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتاء مضمومة من غير ألف
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بنون مفتوحة وبعدها ألف
+    cite: wafi 321
+    base: true
+- place: ['20:80:7']
+  words: وَوَٰعَدۡنَٰكُمۡ
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتاء مضمومة من غير ألف
+    cite: wafi 321
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بحذف الألف بعد الواو
+    cite: wafi 202
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs]
+    khulf: []
+    reading: بالنون المفتوحة وبعدها ألف
+    cite: wafi 321
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بحذف الألف بعد الواو
+    cite: idah 195
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بحذف الألف (على أصله)
+    cite: idah 195
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بإثبات الألف (على أصله)
+    cite: idah 195
+- place: ['20:81:5']
+  words: رَزَقۡنَٰكُمۡ
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتاء مضمومة من غير ألف
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بنون مفتوحة وبعدها ألف
+    cite: wafi 321
+    base: true
+- place: ['20:81:9']
+  words: فَيَحِلَّ
+  options:
+  - readers: [abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم كسر الحاء
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر الحاء
+    cite: wafi 321
+    base: true
+- place: ['20:81:13']
+  words: يَحۡلِلۡ
+  options:
+  - readers: [abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم كسر اللام
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر اللام
+    cite: wafi 321
+    base: true
+- place: ['20:84:5']
+  words: أَثَرِي
+  options:
+  - readers: [ruways]
+    khulf: []
+    reading: بكسر الهمزة وإسكان الثاء
+    cite: idah 311
+  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الهمزة والثاء
+    cite: idah 311
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 311
+    base: true
+- place: ['20:87:5']
+  words: بِمَلۡكِنَا
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بضم الميم
+    cite: wafi 321
+  - readers: [qalun, warsh, shuba, hafs, ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بفتح الميم
+    cite: wafi 321
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ruways, rawh]
+    khulf: []
+    reading: بكسر الميم
+    cite: wafi 321
+- place: ['20:87:7']
+  words: حُمِّلۡنَآ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, hafs]
+    khulf: []
+    reading: بضم الحاء وكسر الميم وتشديدها
+    cite: wafi 321
+    base: true
+  - readers: [duri_abuamr, susi, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الحاء والميم وتخفيفها
+    cite: wafi 321
+  - readers: [ibn_wardan, ibn_jammaz, ruways]
+    khulf: []
+    reading: بضم الحاء وكسر الميم وتشديدها
+    cite: idah 311
+  - readers: [rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح الحاء والميم مخففة
+    cite: idah 311
+- place: ['20:94:2']
+  words: يَبۡنَؤُمَّ
+  options:
+  - readers: [hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بكسر الميم
+    cite: wafi 275
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بفتح الميم
+    cite: wafi 275
+    base: true
+- place: ['20:96:5']
+  words: يَبۡصُرُواْ
+  options:
+  - readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    khulf: []
+    reading: بتاء الخطاب
+    cite: wafi 321
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بياء الغيب
+    cite: wafi 321
+    base: true
+- place: ['20:97:15']
+  words: تُخۡلَفَهُۥۖ
+  options:
+  - readers: [bazzi, qunbul, duri_abuamr, susi, ruways, rawh]
+    khulf: []
+    reading: بكسر لام تخلفه
+    cite: wafi 321
+  - readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بفتح اللام
+    cite: wafi 321
+    base: true
+- place: ['20:97:23']
+  words: لَّنُحَرِّقَنَّهُۥ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإسكان الحاء وتخفيف الراء
+    cite: idah 311
+  - readers: [ibn_wardan]
+    khulf: []
+    reading: بفتح النون وضم الراء
+    cite: idah 312
+  - readers: [ibn_jammaz]
+    khulf: []
+    reading: بضم النون وكسر الراء
+    cite: idah 312
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بضم النون وفتح الحاء وتشديد الراء مع كسرها
+    cite: idah 312
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 311
+    base: true
+- place: ['20:102:2']
+  words: يُنفَخُ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بياء مضمومة وفتح ضم الفاء
+    cite: wafi 321
+    base: true
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بنون مفتوحة في مكان الياء
+    cite: wafi 321
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بضم الفاء
+    cite: wafi 322
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بياء مضمومة وفاء مفتوحة مبنيا للمجهول
+    cite: idah 312
+- place: ['20:112:5']
+  words: وَهُوَ
+  options:
+  - readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام
+    cite: wafi 201
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: إسكان الهاء بعد الواو والفاء واللام
+    cite: idah 192
+- place: ['20:112:5']
+  words: وَهُوَ
+  options:
+  - readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بضم الهاء
+    cite: wafi 202
+    base: true
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: تحريك الهاء بالضم
+    cite: idah 192
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالضم (على أصله)
+    cite: idah 193
+- place: ['20:112:8']
+  words: يَخَافُ
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بالقصر (حذف الألف بعد الخاء) وبجزم الفاء
+    cite: wafi 322
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الألف ورفع الفاء
+    cite: wafi 322
+    base: true
+- place: ['20:114:11']
+  words: يُقۡضَىٰٓ
+  options:
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بنون مفتوحة وكسر الضاد وياء منصوبة
+    cite: idah 312
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بالياء بدل النون مع التجهيل
+    cite: idah 313
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 312
+    base: true
+- place: ['20:114:13']
+  words: وَحۡيُهُۥۖ
+  options:
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بنصب الياء
+    cite: idah 312
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: برفع (وحيه)
+    cite: idah 313
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 312
+    base: true
+- place: ['20:116:3']
+  words: لِلۡمَلَٰٓئِكَةِ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بضم تاء التأنيث
+    cite: idah 193
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر التاء
+    cite: idah 193
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 193
+    base: true
+- place: ['20:119:1']
+  words: وَأَنَّكَ
+  options:
+  - readers: [qalun, warsh, shuba]
+    khulf: []
+    reading: بكسر همزة وأنك
+    cite: wafi 322
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بفتحها
+    cite: wafi 322
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح همزة (وأنك)
+    cite: idah 313
+- place: ['20:130:20']
+  words: تَرۡضَىٰ
+  options:
+  - readers: [shuba, abul_harith, duri_kisai]
+    khulf: []
+    reading: بضم التاء
+    cite: wafi 322
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بفتح التاء
+    cite: wafi 322
+    base: true
+- place: ['20:131:10']
+  words: زَهۡرَةَ
+  options:
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بفتح الهاء
+    cite: idah 313
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بسكون الهاء
+    cite: idah 313
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 313
+    base: true
+- place: ['20:133:8']
+  words: تَأۡتِهِم
+  options:
+  - readers: [qalun, warsh, duri_abuamr, susi, hafs]
+    khulf: []
+    reading: بتاء التأنيث
+    cite: wafi 322
+    base: true
+  - readers: [bazzi, qunbul, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بياء التذكير
+    cite: wafi 322
+  - readers: [ibn_wardan, ishaq, idris]
+    khulf: []
+    reading: بياء التذكير
+    cite: idah 314
+  - readers: [ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بتاء التأنيث
+    cite: idah 314
+- place: ['20:135:8']
+  words: ٱلصِّرَٰطِ
+  options:
+  - readers: [qunbul]
+    khulf: []
+    reading: بالسين
+    cite: wafi 50
+  - readers: [khalaf_an_hamzah]
+    khulf: []
+    reading: بإشمام الصاد صوت الزاي
+    cite: wafi 50
+  - readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: wafi 51
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    khulf: []
+    reading: بالصاد الخالصة
+    cite: idah 53
+  - readers: [ruways]
+    khulf: []
+    reading: بالسين كقنبل
+    cite: idah 53

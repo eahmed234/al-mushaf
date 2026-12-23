@@ -1,0 +1,114 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+- id: taghliz_lam
+  rule: taghliz_lam
+  kind: case
+  where: {}
+  values:
+    qalun: [tarqiq]
+    warsh: [taghliz]
+    bazzi: [tarqiq]
+    qunbul: [tarqiq]
+    duri_abuamr: [tarqiq]
+    susi: [tarqiq]
+    hisham: [tarqiq]
+    ibn_dhakwan: [tarqiq]
+    shuba: [tarqiq]
+    hafs: [tarqiq]
+    khalaf_an_hamzah: [tarqiq]
+    khallad: [tarqiq]
+    abul_harith: [tarqiq]
+    duri_kisai: [tarqiq]
+    ibn_wardan: [tarqiq]
+    ibn_jammaz: [tarqiq]
+    ruways: [tarqiq]
+    rawh: [tarqiq]
+    ishaq: [tarqiq]
+    idris: [tarqiq]
+    default: [tarqiq]
+  cite:
+    qalun: [wafi 171]
+    warsh: [wafi 170]
+    bazzi: [wafi 171]
+    qunbul: [wafi 171]
+    duri_abuamr: [wafi 171]
+    susi: [wafi 171]
+    hisham: [wafi 171]
+    ibn_dhakwan: [wafi 171]
+    shuba: [wafi 171]
+    hafs: [wafi 171]
+    khalaf_an_hamzah: [wafi 171]
+    khallad: [wafi 171]
+    abul_harith: [wafi 171]
+    duri_kisai: [wafi 171]
+    ibn_wardan: [idah 146]
+    ibn_jammaz: [idah 146]
+    ruways: [idah 147]
+    rawh: [idah 147]
+    ishaq: [idah 147]
+    idris: [idah 147]
+# an alif between the letter and the lām
+- id: '{key}@{place}'
+  rule: table:taghliz_lam
+  kind: listed
+  values:
+    warsh: [taghliz, tarqiq]
+  cite: [wafi 172]
+  where:
+    place: ['2:233:36', '4:128:13', '20:86:14', '21:44:6', '57:16:21']
+# the last lām of the word, stopped on: the nine words the page names (and ṭāla, of the places above)
+- id: '{key}@{place}'
+  rule: table:taghliz_lam
+  kind: listed
+  values:
+    warsh: [taghliz, tarqiq]
+  cite: [wafi 172]
+  where:
+    tag: [lam_stop]
+# the Name after a rāʾ whose alif the waṣl drops: al-Sūsī reads the rāʾ tilted or not (data/relations binds the two)
+- id: '{key}@{place}'
+  rule: table:taghliz_lam
+  kind: listed
+  values:
+    qalun: [taghliz]
+    warsh: [taghliz]
+    bazzi: [taghliz]
+    qunbul: [taghliz]
+    duri_abuamr: [taghliz]
+    susi: [taghliz, tarqiq]
+    hisham: [taghliz]
+    ibn_dhakwan: [taghliz]
+    shuba: [taghliz]
+    hafs: [taghliz]
+    khalaf_an_hamzah: [taghliz]
+    khallad: [taghliz]
+    abul_harith: [taghliz]
+    duri_kisai: [taghliz]
+    ibn_wardan: [taghliz]
+    ibn_jammaz: [taghliz]
+    ruways: [taghliz]
+    rawh: [taghliz]
+    ishaq: [taghliz]
+    idris: [taghliz]
+  cite:
+    qalun: [wafi 156, wafi 173]
+    warsh: [wafi 156, wafi 173]
+    bazzi: [wafi 156, wafi 173]
+    qunbul: [wafi 156, wafi 173]
+    duri_abuamr: [wafi 156, wafi 173]
+    susi: [wafi 156, wafi 173]
+    hisham: [wafi 156, wafi 173]
+    ibn_dhakwan: [wafi 156, wafi 173]
+    shuba: [wafi 156, wafi 173]
+    hafs: [wafi 156, wafi 173]
+    khalaf_an_hamzah: [wafi 156, wafi 173]
+    khallad: [wafi 156, wafi 173]
+    abul_harith: [wafi 156, wafi 173]
+    duri_kisai: [wafi 156, wafi 173]
+    ibn_wardan: [idah 146, wafi 156, wafi 173]
+    ibn_jammaz: [idah 146, wafi 156, wafi 173]
+    ruways: [idah 147, wafi 156, wafi 173]
+    rawh: [idah 147, wafi 156, wafi 173]
+    ishaq: [idah 147, wafi 156, wafi 173]
+    idris: [idah 147, wafi 156, wafi 173]
+  where:
+    place: ['2:55:9', '9:94:18', '9:105:4']

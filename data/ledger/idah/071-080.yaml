@@ -1,0 +1,429 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 71
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar (both rāwīs) reads the hāʾ of yuʾaddih with sukūn, both places of Āl ʿImrān 75."
+  places: ["3:75:8", "3:75:16"]
+  engine_checked:
+  - "ibn_wardan 3:75:16 → يُوَدِّهۡ (silah_ha_listed, sukun)"
+  - "ibn_jammaz 3:75:8 → يُوَدِّهۡ (silah_ha_listed, sukun)"
+- page: 72
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads with sukūn the hāʾ of nuwallih and nuṣlih (al-Nisāʾ 115)."
+  places: ["4:115:14", "4:115:17"]
+  engine_checked:
+  - "ibn_wardan 4:115:14 → نُوَلِّهۡ (silah_ha_listed, sukun)"
+  - "ibn_jammaz 4:115:17 → وَنُصۡلِهۡ (silah_ha_listed, sukun)"
+- page: 72
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads with sukūn the hāʾ of nuʾtih minhā: the two places of Āl ʿImrān 145 and al-Shūrā 20."
+  places: ["3:145:15", "3:145:21", "42:20:15"]
+  engine_checked:
+  - "ibn_wardan 3:145:21 → نُوتِهۡ (silah_ha_listed, sukun)"
+  - "ibn_jammaz 42:20:15 → نُوتِهۡ (silah_ha_listed, sukun)"
+  - "ibn_wardan 33:31:8 → نُّوتِهَا (no silah_ha record)"
+- page: 72
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads with sukūn the hāʾ of fa-alqih (al-Naml 28)."
+  places: ["27:28:4"]
+  engine_checked:
+  - "ibn_wardan 27:28:4 → فَأَلۡقِهۡ (silah_ha_listed, sukun)"
+  - "ibn_jammaz 27:28:4 → فَأَلۡقِهۡ (silah_ha_listed, sukun)"
+- page: 72
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads the hāʾ of yuʾaddih, nuwallih, nuṣlih, nuʾtih and fa-alqih with kasr and qaṣr (no ṣilah), against his aṣl; qaṣr here is also called ikhtilās."
+  places: ["3:75:8", "3:75:16", "3:145:15", "3:145:21", "4:115:14", "4:115:17", "42:20:15", "27:28:4"]
+  engine_checked:
+  - "ruways 3:75:8 → يُؤَدِّهِ (silah_ha_listed, none)"
+  - "ruways 27:28:4 → فَأَلۡقِهِ (silah_ha_listed, none)"
+  - "rawh 4:115:17 → وَنُصۡلِهِ (silah_ha_listed, none)"
+  - "rawh 42:20:15 → نُؤۡتِهِ (silah_ha_listed, none)"
+- page: 72
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads the hāʾ of wa-yattaqhi (al-Nūr 52) with qaṣr of its kasrah."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ruways, rawh 24:52:7 → وَيَتَّقِهِ"
+- page: 72
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Jammāz reads the hāʾ of wa-yattaqhi with ishbāʿ (ṣilah, two counts)."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ibn_jammaz 24:52:7 → وَيَتَّقِهِۦ (silah_ha_listed, silah)"
+- page: 73
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Some copies of the Durrah read the verse so that Ibn Jammāz has qaṣr in wa-yattaqhi like Yaʿqūb; the commentator rejects them and follows the copy that agrees with al-Taḥbīr."
+  places: ["24:52:7"]
+- page: 73
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote 3 quotes al-Taḥbīr on wa-yattaqhi: sukūn for Abū Bakr, Abū ʿAmr, Ibn Wardān and Khallād (with a khulf); ikhtilās for Qālūn and Yaʿqūb; ṣilah for the rest; Ḥafṣ sukūn of the qāf with ikhtilās; the rest kasr of the qāf; at a stop the hāʾ is sākin by consensus."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ibn_wardan 24:52:7 → وَيَتَّقِهۡ"
+  - "ibn_jammaz, ishaq, idris 24:52:7 → وَيَتَّقِهِۦ"
+  - "ruways, rawh 24:52:7 → وَيَتَّقِهِ"
+- page: 73
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Wardān reads the hāʾ of wa-yattaqhi with sukūn."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ibn_wardan 24:52:7 → وَيَتَّقِهۡ (silah_ha_listed, sukun)"
+- page: 73
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Jammāz reads the hāʾ of yarḍah (al-Zumar 7) with sukūn."
+  places: ["39:7:13"]
+  engine_checked:
+  - "ibn_jammaz 39:7:13 → يَرۡضَهۡ (silah_ha_listed, sukun)"
+- page: 74
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb (both rāwīs) reads the hāʾ of yarḍah with qaṣr."
+  places: ["39:7:13"]
+  engine_checked:
+  - "ruways, rawh 39:7:13 → يَرۡضَهُ"
+- page: 74
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Wardān reads the hāʾ of yarḍah with ishbāʿ, joined to a wāw."
+  places: ["39:7:13"]
+  engine_checked:
+  - "ibn_wardan 39:7:13 → يَرۡضَهُۥ (silah_ha_listed, silah)"
+- page: 74
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar (both rāwīs) and Rawḥ read the hāʾ of wa-man yaʾtih muʾminan (Ṭāhā 75) with ishbāʿ."
+  places: ["20:75:2"]
+  engine_checked:
+  - "ibn_wardan 20:75:2 → يَاتِهِۦ (silah_ha_listed, silah)"
+  - "ibn_jammaz 20:75:2 → يَاتِهِۦ (silah_ha_listed, silah)"
+  - "rawh 20:75:2 → يَأۡتِهِۦ (silah_ha_listed, silah)"
+- page: 74
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads the hāʾ of yaʾtih muʾminan with qaṣr (no ṣilah)."
+  places: ["20:75:2"]
+  engine_checked:
+  - "ruways 20:75:2 → يَأۡتِهِ (silah_ha_listed, none)"
+- page: 74
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Ibn Wardān reads arjih (al-Aʿrāf 111, al-Shuʿarāʾ 36) with qaṣr of the hāʾ, as Qālūn (page 78: kasr, no hamzah, no ṣilah)."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "ibn_wardan 7:111:2 → أَرۡجِهِ (silah_ha_listed, nohamz_kasr_qasr)"
+  - "ibn_wardan 26:36:2 → أَرۡجِهِ (silah_ha_listed, nohamz_kasr_qasr)"
+  - "ibn_wardan 69:17:3 → أَرۡجَآئِهَاۚ (no silah_ha record)"
+- page: 74
+  n: 6
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Ibn Jammāz reads arjih in both places with ishbāʿ of the hāʾ, joined to a yāʾ, as Warsh."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "ibn_jammaz 7:111:2 → أَرۡجِهِۦ (silah_ha_listed, nohamz_silah)"
+  - "ibn_jammaz 26:36:2 → أَرۡجِهِۦ (silah_ha_listed, nohamz_silah)"
+  - "warsh 7:111:2 → أَرۡجِهِۦ (silah_ha_listed, nohamz_kasr_silah)"
+- page: 75
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The verse is silent on Yaʿqūb in arjih, so he reads as his aṣl Abū ʿAmr: hamzah, ḍamm of the hāʾ, qaṣr."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "ruways 7:111:2 → أَرۡجِئۡهُ (ibdal_sakin tahqiq; silah_ha_listed hamz_damm_qasr)"
+  - "rawh 26:36:2 → أَرۡجِئۡهُ (ibdal_sakin tahqiq; silah_ha_listed hamz_damm_qasr)"
+- page: 75
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Khalaf reads arjih as Warsh (from \"wa-fī l-kull fa-nqulā\", page 76)."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "ishaq 7:111:2 → أَرۡجِهِۦ (silah_ha_listed, nohamz_silah)"
+  - "idris 26:36:2 → أَرۡجِهِۦ (silah_ha_listed, nohamz_silah)"
+- page: 76
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads with ishbāʿ the hāʾ of every word of verses 18-20, from yuʾaddih to arjih: with a wāw in yarḍah, with a yāʾ in the others."
+  places: ["3:75:8", "3:75:16", "4:115:14", "4:115:17", "3:145:15", "3:145:21", "42:20:15", "27:28:4", "24:52:7", "39:7:13", "20:75:2", "7:111:2", "26:36:2"]
+  engine_checked:
+  - "ishaq 3:75:8 → يُؤَدِّهِۦٓ (silah_ha_listed, silah)"
+  - "idris 27:28:4 → فَأَلۡقِهِۦٓ (silah_ha_listed, silah)"
+  - "ishaq 39:7:13 → يَرۡضَهُۥ (silah_ha_listed, silah)"
+  - "idris 20:75:2 → يَأۡتِهِۦ (silah_ha_listed, silah)"
+- page: 76
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads the hāʾ of bi-yadih with qaṣr in its four places: al-Baqarah 237 and 249, al-Muʾminūn 88, Yā Sīn 83."
+  places: ["2:237:20", "2:249:24", "23:88:3", "36:83:3"]
+  engine_checked:
+  - "ruways 2:249:24 → بِيَدِهِۚ (silah_ha_listed, none)"
+  - "ruways 36:83:3 → بِيَدِهِ (silah_ha_listed, none)"
+  - "ruways 67:1:3 → بِيَدِهِ (no record; before a sākin, not a page place)"
+- page: 76
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar, Rawḥ and Khalaf keep their aṣl in bi-yadih: ishbāʿ."
+  places: ["2:237:20", "2:249:24", "23:88:3", "36:83:3"]
+  engine_checked:
+  - "ibn_wardan 36:83:3 → بِيَدِهِۦ (silah_ha_listed, silah)"
+  - "ibn_jammaz 2:249:24 → بِيَدِهِۦۚ (silah_ha_listed, silah)"
+  - "rawh 23:88:3 → بِيَدِهِۦ (silah_ha_listed, silah)"
+  - "idris 2:237:20 → بِيَدِهِۦ (silah_ha_listed, silah)"
+- page: 76
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Wardān reads the hāʾ of turzaqānih (Yūsuf 37) with qaṣr."
+  places: ["12:37:5"]
+  engine_checked:
+  - "ibn_wardan 12:37:5 → تُرۡزَقَانِهِ (silah_ha_listed, none)"
+- page: 76
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Jammāz, Yaʿqūb and Khalaf keep their aṣl in turzaqānih: ishbāʿ."
+  places: ["12:37:5"]
+  engine_checked:
+  - "ibn_jammaz 12:37:5 → تُرۡزَقَانِهِۦ (silah_ha_listed, silah)"
+  - "ruways 12:37:5 → تُرۡزَقَانِهِۦ (silah_ha_listed, silah)"
+  - "ishaq 12:37:5 → تُرۡزَقَانِهِۦٓ (silah_ha_listed, silah)"
+- page: 77
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads the pronoun hāʾ of ahlih before imkuthū (Ṭāhā 10, al-Qaṣaṣ 29) with kasr, against his riwāyah from Ḥamzah."
+  places: ["20:10:5", "28:29:13"]
+  engine_checked:
+  - "ishaq 20:10:5 → لِأَهۡلِهِ"
+  - "ishaq 28:29:13 → لِأَهۡلِهِ"
+  - "khalaf_an_hamzah 20:10:5 → لِأَهۡلِهُ (contrast: Ḥamzah's ḍamm)"
+- page: 77
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The verse is silent on Abū Jaʿfar and Yaʿqūb in ahlih imkuthū: they keep their aṣl, kasr; so the three agree on kasr."
+  places: ["20:10:5", "28:29:13"]
+  engine_checked:
+  - "ibn_wardan 20:10:5 → لِأَهۡلِهِ"
+  - "ruways 20:10:5 → لِأَهۡلِهِ"
+- page: 77
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ahlih not before imkuthū (al-Naml 7 li-ahlih, al-Qaṣaṣ 29 bi-ahlih) has no difference: all read kasr."
+  places: ["27:7:4", "28:29:6"]
+  engine_checked:
+  - "ishaq 27:7:4 → لِأَهۡلِهِۦٓ (silah_ha_listed, silah)"
+- page: 77
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Summary: in yuʾaddih (two), nuwallih, nuṣlih, nuʾtih minhā (three) and fa-alqih, Abū Jaʿfar reads sukūn, Yaʿqūb kasr with qaṣr, Khalaf kasr with ishbāʿ, each against his aṣl."
+  places: ["3:75:8", "3:75:16", "4:115:14", "4:115:17", "3:145:15", "3:145:21", "42:20:15", "27:28:4"]
+  engine_checked:
+  - "see 71 n 1, 72 n 1-4, 76 n 1"
+- page: 78
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Summary of wa-yattaqhi: Ibn Wardān sukūn, Ibn Jammāz ishbāʿ, Yaʿqūb qaṣr, Khalaf ishbāʿ, each against his aṣl."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ibn_wardan 24:52:7 → وَيَتَّقِهۡ"
+  - "ibn_jammaz, ishaq, idris 24:52:7 → وَيَتَّقِهِۦ"
+  - "ruways, rawh 24:52:7 → وَيَتَّقِهِ"
+- page: 78
+  n: 2
+  state: "differs"
+  reason: "the engine's text moved at 1 of 3 places since the row agreed with the page, first rawh 24:52:7"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In wa-yattaqhi all three readers keep their aṣl in the qāf: kasr."
+  places: ["24:52:7"]
+  engine_checked:
+  - "ibn_wardan 24:52:7 → وَيَتَّقِهۡ"
+  - "ruways 24:52:7 → وَيَتَّقِهِ"
+  - "rawh 24:52:7 → وَيَتَّقِهِۦ"
+- page: 78
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Summary of yarḍah: Ibn Wardān and Khalaf ishbāʿ, Ibn Jammāz sukūn, Yaʿqūb qaṣr, each against his aṣl."
+  places: ["39:7:13"]
+  engine_checked:
+  - "ibn_wardan, ishaq, idris 39:7:13 → يَرۡضَهُۥ"
+  - "ibn_jammaz 39:7:13 → يَرۡضَهۡ"
+  - "ruways, rawh 39:7:13 → يَرۡضَهُ"
+- page: 78
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Summary of yaʾtih muʾminan: Abū Jaʿfar, Rawḥ and Khalaf ishbāʿ, Ruways qaṣr; all against their aṣl except Khalaf, who keeps his."
+  places: ["20:75:2"]
+  engine_checked:
+  - "ibn_wardan 20:75:2 → يَاتِهِۦ (silah)"
+  - "rawh 20:75:2 → يَأۡتِهِۦ (silah)"
+  - "ruways 20:75:2 → يَأۡتِهِ (none)"
+  - "ishaq 20:75:2 → يَأۡتِهِۦ (silah)"
+- page: 78
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Summary of arjih (continues on 79): Ibn Wardān kasr of the hāʾ with no hamzah and no ṣilah; Ibn Jammāz kasr with ṣilah, no hamzah."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "see 74 n 5-6"
+- page: 78
+  n: 6
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Footnote 3 quotes al-Shāṭibiyyah verses 160-165 (the readings of the seven in these words)."
+- page: 79
+  n: 1
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Arjih: Yaʿqūb reads with a sākin hamzah and ḍamm of the hāʾ, no ṣilah, as his aṣl; Khalaf with no hamzah, kasr and ishbāʿ (as Ibn Jammāz), against his aṣl."
+  places: ["7:111:2", "26:36:2"]
+  engine_checked:
+  - "ruways 7:111:2 → أَرۡجِئۡهُ (hamz_damm_qasr)"
+  - "ishaq 7:111:2 → أَرۡجِهِۦ (nohamz_silah)"
+- page: 79
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Bi-yadih: Ruways alone reads ikhtilās of the hāʾ; Abū Jaʿfar, Rawḥ and Khalaf ishbāʿ, as their aṣl."
+  places: ["2:237:20", "2:249:24", "23:88:3", "36:83:3"]
+  engine_checked:
+  - "see 76 n 2-3"
+- page: 79
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Turzaqānih: Ibn Wardān alone reads ikhtilās of the kasrah; Ibn Jammāz, Yaʿqūb and Khalaf ishbāʿ, as their aṣl."
+  places: ["12:37:5"]
+  engine_checked:
+  - "see 76 n 4-5"
+- page: 79
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Li-ahlih imkuthū: the three read kasr of the hāʾ, as their aṣl."
+  places: ["20:10:5", "28:29:13"]
+  engine_checked:
+  - "see 77 n 1-2"
+- page: 79
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yarah (al-Zalzalah 7 and 8): the verse is silent, so each keeps his aṣl: ḍamm of the hāʾ with ishbāʿ (ṣilah with a wāw) when joined."
+  places: ["99:7:6", "99:8:6"]
+  engine_checked:
+  - "ibn_wardan 99:8:6 → يَرَهُۥ (silah_ha_listed, silah)"
+  - "ruways 99:7:6 → يَرَهُۥ (silah_ha_listed, silah)"
+  - "rawh 99:8:6 → يَرَهُۥ (silah_ha_listed, silah)"
+  - "ishaq 99:7:6 → يَرَهُۥ (silah_ha_listed, silah)"
+- page: 79
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yarah at a stop: all read the hāʾ with sukūn."
+  places: ["99:7:6", "99:8:6"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 99:7:6 stopped on → يَرَهُۥ"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 99:8:6 stopped on → يَرَهُۥ"
+- page: 79
+  n: 7
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Footnotes 2-3 quote al-Shāṭibiyyah verses 165-167 (arjih and yarah for the seven)."
+- page: 80
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the page gives the reasons (tawjīh) for sukūn, qaṣr and ishbāʿ of these hāʾs, a line of poetry and references."

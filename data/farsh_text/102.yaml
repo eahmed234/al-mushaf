@@ -1,0 +1,14 @@
+# Sūrah 102: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'102:6:1':
+  hafs: لَتَرَوُنَّ
+  groups:
+  - text: لَتُرَوُنَّ
+    readers: [hisham, ibn_dhakwan, abul_harith, duri_kisai]
+    from:
+    - 'wafi 381: بضم التاء'
+  - text: لَتَرَوُنَّ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan,
+      ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 381: بفتح التاء'

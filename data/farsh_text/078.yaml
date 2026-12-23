@@ -1,0 +1,87 @@
+# Sūrah 78: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'78:19:1':
+  hafs: وَفُتِحَتِ
+  groups:
+  - text: وَفُتِحَتِ
+    readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 354: بتخفيف التاء'
+  - text: وَفُتِّحَتِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz, ruways,
+      rawh]
+    from:
+    - 'wafi 354: بتشديد التاء'
+'78:23:1':
+  hafs: لَّٰبِثِينَ
+  groups:
+  - text: لَّبِثِينَ
+    readers: [khalaf_an_hamzah, khallad, rawh]
+    from:
+    - 'wafi 377: بالقصر أي حذف الألف بعد اللام'
+    - 'idah 386: بالقصر (حذف الألف بعد اللام)'
+  - text: لَّٰبِثِينَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 377: بالمد أي إثبات الألف بعد اللام'
+    - 'idah 386: بالمد (إثبات الألف)'
+    - 'idah 386: بالمد من الوفاق كخلف'
+'78:25:3':
+  hafs: وَغَسَّاقٗا
+  groups:
+  - text: وَغَسَّاقٗا
+    readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 352: بتشديد السين'
+  - text: وَغَسَاقٗا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ibn_wardan, ibn_jammaz,
+      ruways, rawh]
+    from:
+    - 'wafi 352: بتخفيف السين'
+'78:35:6':
+  hafs: كِذَّٰبٗا
+  groups:
+  - text: كِذَٰبٗا
+    readers: [abul_harith, duri_kisai]
+    from:
+    - 'wafi 377: بتخفيف الذال'
+  - text: كِذَّٰبٗا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 377: بتشديد الذال'
+'78:37:1':
+  hafs: رَّبِّ
+  groups:
+  - text: رَّبُّ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 377: برفع الباء'
+    - 'idah 386: بالرفع من الوفاق'
+  - text: رَّبِّ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh,
+      ishaq, idris]
+    base: true
+    from:
+    - 'wafi 377: بخفض الباء'
+    - 'idah 386: بالخفض'
+    - 'idah 386: بالخفض من الوفاق'
+'78:37:6':
+  hafs: ٱلرَّحۡمَٰنِۖ
+  groups:
+  - text: ٱلرَّحۡمَٰنُۖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 377: برفع النون'
+    - 'idah 386: بالرفع من الوفاق'
+  - text: ٱلرَّحۡمَٰنِۖ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 377: بخفض النون'
+    - 'idah 386: بالخفض'

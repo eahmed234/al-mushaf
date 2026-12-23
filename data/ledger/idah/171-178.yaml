@@ -1,0 +1,229 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 171
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Verse 56: Yaʿqūb keeps the yāʾāt zawāʾid in both states (waṣl and stop), except yattaqi of Yūsuf, and also the yāʾāt at the heads of āyāt. Explained on 173-178 (rows below)."
+  places: ["12:90:16"]
+  engine_checked:
+  - "ruways 12:90:16 → يَتَّقِ (ya_zaida_listed, dropped)"
+  - "ruways 2:40 --stop → فَٱرۡهَبُونِۦ (ya_zaida_listed, kept_both)"
+- page: 171
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Verses 57-59: Abū Jaʿfar agrees with al-Ḥirz in keeping the yāʾ in waṣl in al-dāʿ, ittaqūni, tasʾalni, tuʾtūni, ikhshawni (the one followed by wa-lā), ashraktumūni, al-bād, tukhzūni, hadāni, ittabiʿūni, kīdūni, daʿāni, khāfūni."
+  engine_checked:
+  - "ibn_jammaz 2:186:9 → ٱلدَّاعِۦ (ya_zaida_listed, kept_wasl)"
+  - "ibn_jammaz 22:25:16 → وَٱلۡبَادِۦۚ (ya_zaida_listed, kept_wasl)"
+  - "ibn_jammaz 7:195:24 → كِيدُونِۦ (ya_zaida_listed, kept_wasl)"
+  - "ibn_jammaz 43:61:7 → وَٱتَّبِعُونِۦۚ (ya_zaida_listed, kept_wasl)"
+- page: 171
+  n: 3
+  state: "differs"
+  reason: "the engine's text moved at 2 of 2 places since the row agreed with the page, first ibn_jammaz 36:23:6"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Verse 59: Abū Jaʿfar adds (beyond al-Ḥirz) the yāʾ of yuridni, kept in both states; then tattabiʿani (the verse runs on past the page)."
+  places: ["36:23:6", "20:93:2"]
+  engine_checked:
+  - "ibn_jammaz 36:23:6 → يُرِدۡنِۦ (ya_zaida_listed, kept_both)"
+  - "ibn_jammaz 20:93:2 → تَتَّبِعَنِۦۖ (ya_zaida_listed, kept_both)"
+- page: 171
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote: some copies of verse 57 add in tarani (al-Kahf) to the words in which Abū Jaʿfar follows al-Ḥirz; the editor points to p182 for the rule."
+  places: ["18:39:14"]
+  engine_checked:
+  - "ibn_wardan 18:39:14 → تَرَنِۦ (ya_zaida_listed, kept_wasl)"
+- page: 172
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No ruling: the definition of the yāʾāt zawāʾid and four differences from yāʾāt al-iḍāfah; examples only. Footnote (al-Ḍabbāʿ): the zawāʾid are mostly not written; two are written by agreement and one with a khulf (unnamed)."
+- page: 173
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "General: Abū Jaʿfar keeps the yāʾāt he keeps in waṣl only."
+  engine_checked:
+  - "ibn_wardan 18:39:14 → تَرَنِۦ (ya_zaida_listed, kept_wasl): yāʾ in waṣl"
+  - "ibn_wardan 14:40 --stop → دُعَآءِ (ya_zaida_listed, kept_wasl): no yāʾ at the stop"
+- page: 173
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "General: Yaʿqūb keeps the yāʾāt he keeps in both states."
+  engine_checked:
+  - "ruways 2:40 --stop → فَٱرۡهَبُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 18:39:14 → تَرَنِۦ (ya_zaida_listed, kept_both)"
+- page: 173
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "General: Khalaf drops the yāʾāt zawāʾid in both states."
+  engine_checked:
+  - "ishaq 14:40:9 → دُعَآءِ (ya_zaida_listed, dropped)"
+  - "ishaq 2:186:11 → دَعَانِۖ (ya_zaida_listed, dropped)"
+  - "ishaq 50:14:9 → وَعِيدِ (ya_zaida_listed, dropped)"
+  - "ishaq 89:15:11 → أَكۡرَمَنِ (ya_zaida_listed, dropped)"
+- page: 173
+  n: 4
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Some of the three depart from their own rule in some of these yāʾāt (named later in the chapter)."
+- page: 173
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb keeps every yāʾ zāʾidah named in the chapter of al-Ḥirz, in both states, whether all of Samā keep it (e.g. allā tattabiʿani, Ṭāhā 93) or fewer (continued on 174)."
+  places: ["20:93:2"]
+  engine_checked:
+  - "ruways 20:93:2 → تَتَّبِعَنِۦۖ (ya_zaida_listed, kept_both)"
+- page: 174
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(continued) ...or that Nāfiʿ and Abū ʿAmr keep (wa-man ittabaʿani, Āl ʿImrān 20), or some readers and some rāwīs (wa-taqabbal duʿāʾi, Ibrāhīm 40), or one reader alone (al-mutaʿāli, al-Raʿd 9), or some rāwīs (waʿīdi, Qāf 14): Yaʿqūb keeps them all in both states."
+  places: ["3:20:8", "14:40:9", "13:9:5", "50:14:9"]
+  engine_checked:
+  - "ruways 3:20:8 → ٱتَّبَعَنِۦۗ (ya_zaida_listed, kept_both)"
+  - "ruways 14:40:9 → دُعَآءِۦ (ya_zaida_listed, kept_both)"
+  - "rawh 13:9:5 → ٱلۡمُتَعَالِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 50:14:9 → وَعِيدِۦ (ya_zaida_listed, kept_both)"
+- page: 174
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The same whether the yāʾ is inside an āyah or at its head (akramani, ahānani, al-Fajr 15-16): Yaʿqūb (both rāwīs) keeps in both states all the yāʾāt al-Shāṭibī gives in al-Ḥirz."
+  places: ["89:15:11", "89:16:10"]
+  engine_checked:
+  - "rawh 89:15:11 → أَكۡرَمَنِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 89:16:10 → أَهَٰنَنِۦ (ya_zaida_listed, kept_both)"
+- page: 175
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Exception 1: Yaʿqūb drops the yāʾ of man yattaqi wa-yaṣbir (Yūsuf 90) in both states."
+  places: ["12:90:16"]
+  engine_checked:
+  - "ruways 12:90:16 → يَتَّقِ (ya_zaida_listed, dropped)"
+  - "rawh 12:90:16 → يَتَّقِ (ya_zaida_listed, dropped)"
+- page: 175
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Exception 2: fa-mā ātāniya Allāh (al-Naml 36) is excepted from Yaʿqūb's rule; its ruling is given in the later verse (wa-ātān naml)."
+  places: ["27:36:8"]
+  engine_checked:
+  - "ruways 27:36:8 → ءَاتَىٰنِۦَ (ya_zaida_listed, kept_both)"
+  - "rawh 27:36:8 → ءَاتَىٰنِ (ya_zaida_listed, kept_waqf)"
+- page: 175
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Exception 3: yartaʿ (Yūsuf 12): Yaʿqūb reads the ʿayn with sukūn (no yāʾ)."
+  places: ["12:12:4"]
+  engine_checked:
+  - "ruways 12:12:4 → يَرۡتَعۡ (no record)"
+  - "rawh 12:12:4 → يَرۡتَعۡ (no record)"
+- page: 175
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Exception 4: fa-bashshir ʿibādi (al-Zumar 17): Yaʿqūb drops the yāʾ in waṣl (two sākins meet) and keeps it at a stop, the word being the head of an āyah."
+  places: ["39:17:12"]
+  engine_checked:
+  - "rawh 39:17 --stop → عِبَادِۦ (ya_zaida_listed, kept_waqf)"
+- page: 175
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb keeps the Ḥirz zawāʾid inside or at the head of an āyah, and also keeps every yāʾ zāʾidah at the head of an āyah, whether al-Shāṭibī named it or not; the scholars count them (list on 176-178)."
+  engine_checked:
+  - "see pp176-178 rows"
+- page: 176
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb (both rāwīs) keeps in both states the yāʾ at the heads of āyāt: al-Baqarah 40, 41, 152; Āl ʿImrān 50; al-Aʿrāf 195 (tunẓirūni); Yūnus 71; Hūd 55; Yūsuf 45, 60, 94; al-Raʿd 9, 30, 32, 36 (maʾāb); Ibrāhīm 14, 40; al-Ḥijr 68, 69; al-Naḥl 2, 51."
+  places: ["2:40:13", "2:41:18", "2:152:6", "3:50:19", "7:195:26", "10:71:33", "11:55:7", "12:45:11", "12:60:10", "12:94:12", "13:9:5", "13:30:28", "13:32:13", "13:36:25", "14:14:10", "14:40:9", "15:68:6", "15:69:4", "16:2:18", "16:51:12"]
+  engine_checked:
+  - "ruways 7:195:26 → تُنظِرُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 13:36:25 → مَـَٔابِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 15:69:4 → تُخۡزُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 2:41 --stop → فَٱتَّقُونِۦ (ya_zaida_listed, kept_both)"
+- page: 177
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(list continued) al-Anbiyāʾ 25, 92, 37; al-Ḥajj 44; al-Muʾminūn 26, 39, 52, 98, 99, 108; al-Shuʿarāʾ sixteen: 12, 14, 62, 78, 79, 80, 81, aṭīʿūni at eight places (108, 110, 126, 131, 144, 150, 163, 179) and 117; al-Naml 32 (footnote: the print's al-Naḥl is a misprint); al-Qaṣaṣ 33, 34; al-ʿAnkabūt 56; Sabaʾ 45; Fāṭir 26; Yā Sīn 23, 25; al-Ṣāffāt 56, 99."
+  places: ["21:25:15", "21:92:8", "21:37:8", "22:44:11", "23:26:5", "23:39:5", "23:52:8", "23:98:5", "23:99:8", "23:108:5", "26:12:6", "26:14:6", "26:62:6", "26:78:4", "26:79:4", "26:80:4", "26:81:4", "26:108:3", "26:110:3", "26:126:3", "26:131:3", "26:144:3", "26:150:3", "26:163:3", "26:179:3", "26:117:5", "27:32:12", "28:33:9", "28:34:14", "29:56:8", "34:45:14", "35:26:7", "36:23:15", "36:25:4", "37:56:5", "37:99:6"]
+  engine_checked:
+  - "rawh 21:92:8 → فَٱعۡبُدُونِۦ (ya_zaida_listed, kept_both)"
+  - "rawh 26:81:4 → يُحۡيِينِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 26:179:3 → وَأَطِيعُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 36:25:4 → فَٱسۡمَعُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 36:23:15 → يُنقِذُونِۦ (ya_zaida_listed, kept_both)"
+- page: 178
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(list continued) Ṣād 8, 14; al-Zumar 16 (fattaqūni); Ghāfir 15, 32, 5; al-Zukhruf 27, 63; al-Dukhān 20, 21; Qāf 14, 45; al-Dhāriyāt 56, 57, 59; al-Qamar nudhuri at six places (16, 18, 21, 30, 37, 39); al-Mulk 17, 18; Nūḥ 3; al-Mursalāt 39; al-Fajr 4, 9, 15, 16; al-Kāfirūn 6."
+  places: ["38:8:15", "38:14:7", "39:16:16", "40:15:16", "40:32:6", "40:5:21", "43:27:5", "43:63:17", "44:20:6", "44:21:5", "50:14:9", "50:45:13", "51:56:6", "51:57:9", "51:59:9", "54:16:4", "54:18:6", "54:21:4", "54:30:4", "54:37:9", "54:39:3", "67:17:12", "67:18:8", "71:3:5", "77:39:5", "89:4:3", "89:9:5", "89:15:11", "89:16:10", "109:6:4"]
+  engine_checked:
+  - "ruways 109:6:4 → دِينِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 40:32:6 → ٱلتَّنَادِۦ (ya_zaida_listed, kept_both)"
+  - "rawh 40:5:21 → عِقَابِۦ (ya_zaida_listed, kept_both)"
+  - "rawh 77:39:5 → فَكِيدُونِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 89:9:5 → بِٱلۡوَادِۦ (ya_zaida_listed, kept_both)"
+  - "ruways 54:39:3 → وَنُذُرِۦ (ya_zaida_listed, kept_both)"
+- page: 178
+  n: 2
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p175 n5"
+  ruling: "Footnote (ends on 179): Yaʿqūb alone keeps 59 of the yāʾāt at the heads of āyāt; a didactic verse lists them."

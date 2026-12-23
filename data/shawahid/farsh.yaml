@@ -1,0 +1,1571 @@
+# The shāhid of the farsh: for each word the readers differ on, the verses of the two poems that give it (data/matn). Schema: docs/data.md.
+# `shatibiyyah`: the seven's, where they differ. `durrah`: for each imām who leaves his aṣl here, his verses; `[]`: the poem says nothing of
+# him, and he is given his aṣl's. An imām not named reads as his aṣl. Edit by hand; `python3 -m render.shawahid_data check` holds it to every farsh place.
+- {word: مَٰلِكِ, places: ['1:4:1'], shatibiyyah: [108], durrah: {yaqub: [10], khalaf_ashir: [10]}}
+- {word: ٱلصِّرَٰطَ, places: ['1:6:2', '1:7:1', '20:135:8', '38:22:23'], shatibiyyah: [108, 109], durrah: {yaqub: [10, 11], khalaf_ashir: [10]}}
+- {word: يَخۡدَعُونَ, places: ['2:9:6'], shatibiyyah: [445], durrah: {abu_jafar: [62], yaqub: [62]}}
+- {word: يَكۡذِبُونَ, places: ['2:10:12'], shatibiyyah: [446]}
+- {word: قِيلَ, places: ['2:11:2', '2:13:2', '2:59:7', '2:91:2', '2:170:2', '2:206:2', '4:61:2', '4:77:5', '5:104:2', '7:161:2', '7:162:8', '9:38:7', '9:46:12', '10:52:2', '16:24:2', '16:30:1', '24:28:12', '25:60:2', '27:42:3', '27:44:1', '31:21:2', '36:26:1', '36:45:2', '36:47:2', '37:35:4', '40:73:2', '41:43:7', '45:32:2', '45:34:1', '51:43:4', '57:13:11', '58:11:5', '58:11:15', '63:5:2', '77:48:2'], shatibiyyah: [447], durrah: {yaqub: [62, 63]}}
+- {word: تُرۡجَعُونَ, places: ['2:28:13', '2:245:16', '10:56:5', '11:34:18', '21:35:10', '28:70:15', '28:88:19', '29:17:27', '29:57:7', '32:11:11', '36:22:7', '36:83:8', '39:44:11', '41:21:18', '45:15:11'], durrah: {yaqub: [63]}}
+- {word: وَهُوَ, places: ['2:29:16', '2:85:19', '2:91:16', '2:112:6', '2:137:17', '2:139:5', '2:184:23', '2:204:15', '2:216:4', '2:216:11', '2:216:18', '2:217:44', '2:255:48', '2:271:10', '3:39:3', '3:62:3', '3:62:13', '3:85:9', '3:150:4', '4:92:29', '4:108:8', '4:124:9', '4:125:8', '4:142:5', '4:176:19', '5:5:39', '5:45:20', '5:120:7', '6:3:1', '6:13:7', '6:14:9', '6:17:13', '6:18:1', '6:18:5', '6:57:20', '6:60:1', '6:61:1', '6:62:10', '6:66:4', '6:72:5', '6:73:1', '6:73:22', '6:97:1', '6:98:1', '6:99:1', '6:101:15', '6:102:12', '6:103:4', '6:103:7', '6:114:5', '6:115:9', '6:117:9', '6:127:6', '6:136:25', '6:141:1', '6:164:6', '6:165:1', '7:57:1', '7:87:17', '7:140:6', '7:178:4', '7:196:7', '10:107:22', '10:109:9', '11:4:4', '11:7:1', '12:26:17', '12:27:8', '12:64:15', '12:75:7', '12:80:35', '12:84:11', '12:92:9', '13:3:1', '13:13:17', '13:16:43', '13:41:14', '14:4:17', '16:14:1', '16:58:8', '16:60:10', '16:63:12', '16:75:15', '16:76:11', '16:76:26', '16:97:8', '16:125:20', '16:126:10', '17:19:7', '17:72:6', '17:97:4', '20:112:5', '21:4:8', '21:33:1', '21:94:5', '23:72:7', '23:78:1', '23:79:1', '23:80:1', '23:88:7', '24:15:13', '25:47:1', '25:48:1', '25:53:1', '25:54:1', '25:62:1', '28:56:11', '28:61:5', '28:70:1', '29:5:10', '29:42:10', '29:60:10', '30:5:6', '30:27:1', '30:27:7', '30:27:16', '30:35:5', '30:50:15', '30:54:22', '31:9:6', '31:13:5', '31:22:6', '33:4:26', '34:1:15', '34:2:16', '34:23:20', '34:26:9', '34:39:16', '34:39:18', '34:47:6', '34:47:13', '35:2:17', '36:79:7', '36:81:12', '40:40:15', '41:21:13', '41:44:23', '42:4:8', '42:9:9', '42:9:12', '42:11:17', '42:19:7', '42:22:6', '42:25:1', '42:28:1', '42:28:11', '42:29:11', '43:17:11', '43:18:5', '43:36:9', '43:84:1', '43:84:9', '45:37:6', '46:8:23', '47:2:10', '48:24:1', '50:37:12', '51:40:6', '53:7:1', '53:30:13', '53:35:4', '57:1:7', '57:2:7', '57:3:6', '57:4:28', '57:6:9', '57:24:10', '59:1:9', '59:24:15', '61:1:9', '61:7:8', '62:3:6', '64:1:13', '66:2:9', '67:1:5', '67:2:9', '67:4:9', '67:14:5', '68:7:9', '68:48:10', '68:49:9', '80:9:1', '85:14:1'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: لِلۡمَلَٰٓئِكَةِ, places: ['2:34:3', '7:11:7', '17:61:3', '18:50:3', '20:116:3'], durrah: {abu_jafar: [65]}}
+- {word: فَأَزَلَّهُمَا, places: ['2:36:1'], shatibiyyah: [451], durrah: {khalaf_ashir: [65]}}
+- {word: ءَادَمُ, places: ['2:37:2'], shatibiyyah: [452]}
+- {word: كَلِمَٰتٖ, places: ['2:37:5'], shatibiyyah: [452]}
+- {word: خَوۡفٌ, places: ['2:38:13', '2:62:20', '2:112:13', '2:262:20', '2:274:13', '2:277:15', '3:170:15', '5:69:16', '6:48:11', '7:35:14', '7:49:11', '10:62:6', '43:68:3', '46:13:9'], durrah: {yaqub: [65]}}
+- {word: يُقۡبَلُ, places: ['2:48:10'], shatibiyyah: [453]}
+- {word: وَٰعَدۡنَا, places: ['2:51:2'], shatibiyyah: [453], durrah: {abu_jafar: [66]}}
+- {word: بَارِئِكُمۡ, places: ['2:54:13', '2:54:20'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: نَّغۡفِرۡ, places: ['2:58:16'], shatibiyyah: [456, 457]}
+- {word: ٱلنَّبِيِّـۧنَ, places: ['2:61:52', '2:136:21', '2:177:18', '2:213:7', '2:246:13', '3:21:7', '3:68:8', '3:80:6', '3:81:5', '3:84:19', '3:112:28', '3:161:3', '3:181:16', '4:69:12', '4:155:8', '4:163:8', '17:55:10', '19:58:7'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: وَٱلصَّٰبِـِٔينَ, places: ['2:62:7', '22:17:6'], shatibiyyah: [460]}
+- {word: يَأۡمُرُكُمۡ, places: ['2:67:7', '2:93:22', '2:169:2', '2:268:4', '4:58:3'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: هُزُوٗاۖ, places: ['2:67:13', '2:231:25', '5:57:9', '5:58:6', '18:56:18', '18:106:9', '21:36:8', '25:41:6', '31:6:14', '45:9:7', '45:35:6'], shatibiyyah: [460, 461]}
+- {word: فَهِيَ, places: ['2:74:7', '2:259:6', '25:5:5', '36:8:6', '36:78:10', '69:16:3'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: تَعۡمَلُونَ, places: ['2:74:37'], shatibiyyah: [462]}
+- {word: أَمَانِيَّ, places: ['2:78:7', '2:111:12'], durrah: {abu_jafar: [66, 67]}}
+- {word: خَطِيٓـَٔتُهُۥ, places: ['2:81:7'], shatibiyyah: [463]}
+- {word: تَعۡبُدُونَ, places: ['2:83:7'], shatibiyyah: [463], durrah: {khalaf_ashir: [67]}}
+- {word: حُسۡنٗا, places: ['2:83:18'], shatibiyyah: [464], durrah: {yaqub: [68]}}
+- {word: تَظَٰهَرُونَ, places: ['2:85:11'], shatibiyyah: [465]}
+- {word: أُسَٰرَىٰ, places: ['2:85:17'], shatibiyyah: [466], durrah: {khalaf_ashir: [66]}}
+- {word: تُفَٰدُوهُمۡ, places: ['2:85:18'], shatibiyyah: [466], durrah: {yaqub: [68]}}
+- {word: تَعۡمَلُونَ, places: ['2:85:49'], shatibiyyah: [462], durrah: {abu_jafar: [67], yaqub: [67], khalaf_ashir: [67]}}
+- {word: ٱلۡقُدُسِۗ, places: ['2:87:16', '2:253:21', '5:110:15', '16:102:4'], shatibiyyah: [467]}
+- {word: يُنَزِّلَ, places: ['2:90:12', '2:105:11', '5:101:16', '5:112:11', '6:81:12', '7:33:20', '22:71:7', '42:27:10', '57:9:3'], shatibiyyah: [468]}
+- {word: أَنۢبِيَآءَ, places: ['2:91:24', '2:247:3', '2:248:3', '5:20:13'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: يَعۡمَلُونَ, places: ['2:96:25'], durrah: {yaqub: [67]}}
+- {word: لِّجِبۡرِيلَ, places: ['2:97:5', '2:98:7'], shatibiyyah: [471, 472]}
+- {word: وَمِيكَىٰلَ, places: ['2:98:8'], shatibiyyah: [473]}
+- {word: وَلَٰكِنَّ, places: ['2:102:11'], shatibiyyah: [474]}
+- {word: ٱلشَّيَٰطِينَ, places: ['2:102:12'], shatibiyyah: [474]}
+- {word: نَنسَخۡ, places: ['2:106:2'], shatibiyyah: [475]}
+- {word: نُنسِهَا, places: ['2:106:6'], shatibiyyah: [475], durrah: {yaqub: [68]}}
+- {word: وَقَالُواْ, places: ['2:116:1'], shatibiyyah: [476]}
+- {word: فَيَكُونُ, places: ['2:117:11', '3:47:23', '19:35:16', '40:68:12'], shatibiyyah: [476, 477]}
+- {word: تُسۡـَٔلُ, places: ['2:119:7'], shatibiyyah: [479], durrah: {abu_jafar: [68], yaqub: [68]}}
+- {word: إِبۡرَٰهِـۧمَ, places: ['2:124:3', '2:125:10', '2:125:14', '2:126:3', '2:127:3', '2:130:5', '2:132:3', '2:133:20', '2:135:10', '2:136:10', '2:140:4', '2:258:6', '2:258:15', '2:258:25', '2:260:3'], shatibiyyah: [480, 484]}
+- {word: وَٱتَّخِذُواْ, places: ['2:125:7'], shatibiyyah: [484], durrah: {abu_jafar: [69]}}
+- {word: فَأُمَتِّعُهُۥ, places: ['2:126:22'], shatibiyyah: [486]}
+- {word: وَأَرِنَا, places: ['2:128:10'], shatibiyyah: [485, 486], durrah: {yaqub: [69]}}
+- {word: وَوَصَّىٰ, places: ['2:132:1'], shatibiyyah: [486]}
+- {word: تَقُولُونَ, places: ['2:140:2'], shatibiyyah: [487], durrah: {yaqub: [69]}}
+- {word: صِرَٰطٖ, places: ['2:142:20', '2:213:48', '3:51:7', '3:101:16', '5:16:17', '6:39:16', '6:87:8', '6:126:2', '6:161:6', '10:25:10', '11:56:17', '14:1:14', '15:41:3', '16:76:28', '16:121:6', '19:36:7', '19:43:12', '22:24:8', '22:54:20', '23:73:4', '23:74:7', '24:46:10', '34:6:14', '36:4:2', '36:61:4', '36:66:7', '37:23:6', '37:118:2', '42:52:26', '42:53:1', '43:43:7', '43:61:9', '43:64:8', '67:22:11'], shatibiyyah: [108, 109], durrah: {yaqub: [10, 11], khalaf_ashir: [10]}}
+- {word: لَرَءُوفٞ, places: ['2:143:44', '2:207:10', '16:7:13', '16:47:7', '22:65:26', '57:9:16'], shatibiyyah: [487]}
+- {word: يَعۡمَلُونَ, places: ['2:144:34'], shatibiyyah: [488], durrah: {abu_jafar: [69, 70], yaqub: [69, 70], khalaf_ashir: [69, 70]}}
+- {word: مُوَلِّيهَاۖ, places: ['2:148:4'], shatibiyyah: [488]}
+- {word: تَعۡمَلُونَ, places: ['2:149:17'], shatibiyyah: [489], durrah: {yaqub: [69]}}
+- {word: تَطَوَّعَ, places: ['2:158:19'], shatibiyyah: [489, 490], durrah: {yaqub: [71]}}
+- {word: ٱلرِّيَٰحِ, places: ['2:164:35', '18:45:17', '45:5:17'], shatibiyyah: [490]}
+- {word: يَرَى, places: ['2:165:18'], shatibiyyah: [493], durrah: {abu_jafar: [70], yaqub: [70]}}
+- {word: يَرَوۡنَ, places: ['2:165:22'], shatibiyyah: [493]}
+- {word: أَنَّ, places: ['2:165:24'], durrah: {abu_jafar: [70], yaqub: [70]}}
+- {word: وَأَنَّ, places: ['2:165:28'], durrah: {abu_jafar: [70], yaqub: [70]}}
+- {word: خُطُوَٰتِ, places: ['2:168:11', '2:208:10', '6:142:11', '24:21:6', '24:21:10'], shatibiyyah: [494], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: ٱلۡمَيۡتَةَ, places: ['2:173:4', '5:3:3', '16:115:4'], durrah: {abu_jafar: [71]}}
+- {word: ٱضۡطُرَّ, places: ['2:173:14', '5:3:52', '6:145:31', '16:115:14'], durrah: {abu_jafar: [73]}}
+- {word: ٱلۡبِرَّ, places: ['2:177:2'], shatibiyyah: [498], durrah: {khalaf_ashir: [73]}}
+- {word: وَلَٰكِنَّ, places: ['2:177:9', '2:189:16'], shatibiyyah: [499], durrah: {abu_jafar: [73, 74]}}
+- {word: ٱلۡبِرَّ, places: ['2:177:10', '2:189:17'], shatibiyyah: [499], durrah: {abu_jafar: [74]}}
+- {word: مُّوصٖ, places: ['2:182:4'], shatibiyyah: [499], durrah: {yaqub: [74]}}
+- {word: فِدۡيَةٞ, places: ['2:184:17'], shatibiyyah: [500]}
+- {word: طَعَامُ, places: ['2:184:18'], shatibiyyah: [500]}
+- {word: مِسۡكِينٖۖ, places: ['2:184:19'], shatibiyyah: [501]}
+- {word: تَطَوَّعَ, places: ['2:184:21'], shatibiyyah: [489, 490]}
+- {word: ٱلۡقُرۡءَانُ, places: ['2:185:6', '4:82:3', '5:101:17', '6:19:14', '7:204:3', '16:98:3', '17:9:3', '17:41:5', '17:45:3', '17:46:14', '17:60:19', '17:78:8', '17:78:11', '17:82:3', '17:88:11', '17:89:6', '17:106:1', '18:54:5', '20:2:4', '20:113:3', '20:114:7', '25:30:8', '25:32:7', '27:1:4', '27:6:3', '27:76:3', '27:92:3', '28:85:5', '30:58:6', '34:31:7', '39:27:6', '39:28:1', '46:29:8', '47:24:3', '54:17:3', '54:22:3', '54:32:3', '54:40:3', '55:2:2', '59:21:4', '73:4:5', '73:20:30', '76:23:5', '84:21:4'], shatibiyyah: [502]}
+- {word: ٱلۡيُسۡرَ, places: ['2:185:31'], durrah: {abu_jafar: [74, 75]}}
+- {word: ٱلۡعُسۡرَ, places: ['2:185:35', '94:5:3', '94:6:3'], durrah: {abu_jafar: [74, 75]}}
+- {word: وَلِتُكۡمِلُواْ, places: ['2:185:36'], shatibiyyah: [502], durrah: {yaqub: [74]}}
+- {word: ٱلۡبُيُوتَ, places: ['2:189:13', '2:189:21', '4:15:14', '29:41:14'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: تُقَٰتِلُوهُمۡ, places: ['2:191:13'], shatibiyyah: [504]}
+- {word: يُقَٰتِلُوكُمۡ, places: ['2:191:18'], shatibiyyah: [504]}
+- {word: قَٰتَلُوكُمۡ, places: ['2:191:21'], shatibiyyah: [504]}
+- {word: رَفَثَ, places: ['2:197:9'], shatibiyyah: [505], durrah: {abu_jafar: [77]}}
+- {word: فُسُوقَ, places: ['2:197:11'], shatibiyyah: [505], durrah: {abu_jafar: [77]}}
+- {word: جِدَالَ, places: ['2:197:13'], durrah: {abu_jafar: [77]}}
+- {word: ٱلسِّلۡمِ, places: ['2:208:6'], shatibiyyah: [506]}
+- {word: وَٱلۡمَلَٰٓئِكَةُ, places: ['2:210:11'], durrah: {abu_jafar: [77]}}
+- {word: تُرۡجَعُ, places: ['2:210:16', '2:281:3', '3:109:10', '8:44:18', '22:76:9', '35:4:10', '57:5:7'], shatibiyyah: [507], durrah: {yaqub: [63]}}
+- {word: لِيَحۡكُمَ, places: ['2:213:14', '3:23:13', '24:48:6', '24:51:10'], durrah: {abu_jafar: [78]}}
+- {word: يَقُولَ, places: ['2:214:18'], shatibiyyah: [506], durrah: {abu_jafar: [78]}}
+- {word: كَبِيرٞ, places: ['2:219:8'], shatibiyyah: [508], durrah: {khalaf_ashir: [78]}}
+- {word: ٱلۡعَفۡوَۗ, places: ['2:219:19'], shatibiyyah: [509], durrah: {yaqub: [78, 79]}}
+- {word: لَأَعۡنَتَكُمۡۚ, places: ['2:220:22'], shatibiyyah: [509]}
+- {word: يَطۡهُرۡنَۖ, places: ['2:222:14'], shatibiyyah: [510]}
+- {word: يَخَافَآ, places: ['2:229:18'], shatibiyyah: [511], durrah: {abu_jafar: [79], yaqub: [79], khalaf_ashir: [79]}}
+- {word: تُضَآرَّ, places: ['2:233:23'], shatibiyyah: [511], durrah: {abu_jafar: [79, 80]}}
+- {word: ءَاتَيۡتُم, places: ['2:233:55', '30:39:2'], shatibiyyah: [512]}
+- {word: تَمَسُّوهُنَّ, places: ['2:236:9', '2:237:6', '33:49:12'], shatibiyyah: [513]}
+- {word: قَدَرُهُۥ, places: ['2:236:17', '2:236:20'], shatibiyyah: [513], durrah: {abu_jafar: [80]}}
+- {word: وَصِيَّةٗ, places: ['2:240:6'], shatibiyyah: [514], durrah: {yaqub: [80], khalaf_ashir: [80]}}
+- {word: فَيُضَٰعِفَهُۥ, places: ['2:245:8', '2:261:19', '57:11:8', '57:18:8'], shatibiyyah: [516, 517], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: وَيَبۡصُۜطُ, places: ['2:245:14'], shatibiyyah: [514, 515], durrah: {yaqub: [81], khalaf_ashir: []}}
+- {word: عَسَيۡتُمۡ, places: ['2:246:24', '47:22:2'], shatibiyyah: [517], durrah: {abu_jafar: [82]}}
+- {word: نَبِيُّهُمۡ, places: ['2:247:3', '2:248:3'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: غُرۡفَةَۢ, places: ['2:249:23'], shatibiyyah: [518], durrah: {yaqub: [82]}}
+- {word: دَفۡعُ, places: ['2:251:15', '22:40:13'], shatibiyyah: [518], durrah: {yaqub: [82]}}
+- {word: بَيۡعٞ, places: ['2:254:13', '14:31:18'], shatibiyyah: [519, 520]}
+- {word: خُلَّةٞ, places: ['2:254:16'], shatibiyyah: [519]}
+- {word: شَفَٰعَةٞۗ, places: ['2:254:18'], shatibiyyah: [519]}
+- {word: أَنَا۠, places: ['2:258:21', '12:45:8', '12:69:10', '18:34:8', '18:39:15', '27:39:5', '27:40:7'], shatibiyyah: [521]}
+- {word: يَتَسَنَّهۡۖ, places: ['2:259:42'], shatibiyyah: [522], durrah: {yaqub: [49]}}
+- {word: نُنشِزُهَا, places: ['2:259:53'], shatibiyyah: [522]}
+- {word: أَعۡلَمُ, places: ['2:259:61'], shatibiyyah: [523], durrah: {khalaf_ashir: [82]}}
+- {word: أَرِنِي, places: ['2:260:5', '7:143:9'], shatibiyyah: [485, 486], durrah: {yaqub: [69]}}
+- {word: فَصُرۡهُنَّ, places: ['2:260:22'], shatibiyyah: [523], durrah: {abu_jafar: [82], yaqub: [82]}}
+- {word: جُزۡءٗا, places: ['2:260:30', '43:15:5'], shatibiyyah: [524]}
+- {word: يُضَٰعِفُ, places: ['2:261:19', '11:20:15', '57:18:8'], shatibiyyah: [516, 517], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: بِرَبۡوَةٍ, places: ['2:265:13'], shatibiyyah: [525]}
+- {word: أُكُلَهَا, places: ['2:265:17', '13:35:10', '14:25:2', '18:33:4'], shatibiyyah: [524], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: تَيَمَّمُواْ, places: ['2:267:15'], shatibiyyah: [526]}
+- {word: يُؤۡتَ, places: ['2:269:6'], durrah: {yaqub: [50, 51]}}
+- {word: فَنِعِمَّا, places: ['2:271:4'], shatibiyyah: [536], durrah: {abu_jafar: [83], yaqub: [83]}}
+- {word: وَيُكَفِّرُ, places: ['2:271:13'], shatibiyyah: [537]}
+- {word: يَحۡسَبُهُمُ, places: ['2:273:12'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: فَأۡذَنُواْ, places: ['2:279:4'], shatibiyyah: [539], durrah: {khalaf_ashir: [83]}}
+- {word: عُسۡرَةٖ, places: ['2:280:4'], durrah: {abu_jafar: [74, 75]}}
+- {word: مَيۡسَرَةٖۚ, places: ['2:280:7'], shatibiyyah: [539], durrah: {abu_jafar: [83]}}
+- {word: تَصَدَّقُواْ, places: ['2:280:9'], shatibiyyah: [540]}
+- {word: تُرۡجَعُونَ, places: ['2:281:3'], shatibiyyah: [540]}
+- {word: هُوَ, places: ['2:282:48'], durrah: {abu_jafar: [64]}}
+- {word: أَن, places: ['2:282:66'], shatibiyyah: [541], durrah: {khalaf_ashir: [84]}}
+- {word: فَتُذَكِّرَ, places: ['2:282:69'], shatibiyyah: [541], durrah: {khalaf_ashir: [84]}}
+- {word: تِجَٰرَةً, places: ['2:282:99', '4:29:12'], shatibiyyah: [542]}
+- {word: حَاضِرَةٗ, places: ['2:282:100'], shatibiyyah: [542]}
+- {word: يُضَآرَّ, places: ['2:282:112'], durrah: {abu_jafar: [79, 80]}}
+- {word: فَرِهَٰنٞ, places: ['2:283:8'], shatibiyyah: [543], durrah: {yaqub: [84]}}
+- {word: فَيَغۡفِرُ, places: ['2:284:18'], shatibiyyah: [543, 544], durrah: {abu_jafar: [84, 85], yaqub: [84, 85]}}
+- {word: وَيُعَذِّبُ, places: ['2:284:21'], shatibiyyah: [543, 544], durrah: {abu_jafar: [84, 85], yaqub: [84, 85]}}
+- {word: وَكُتُبِهِۦ, places: ['2:285:13', '66:12:14'], shatibiyyah: [544]}
+- {word: نُفَرِّقُ, places: ['2:285:16'], durrah: {yaqub: [85]}}
+- {word: سَتُغۡلَبُونَ, places: ['3:12:4'], shatibiyyah: [547]}
+- {word: وَتُحۡشَرُونَ, places: ['3:12:5'], shatibiyyah: [547]}
+- {word: يَرَوۡنَهُم, places: ['3:13:15'], shatibiyyah: [547], durrah: {yaqub: [86]}}
+- {word: وَرِضۡوَٰنٞ, places: ['3:15:19', '3:162:3', '3:174:10', '9:21:5', '9:72:17', '9:109:8', '57:20:33', '57:27:26'], shatibiyyah: [548]}
+- {word: إِنَّ, places: ['3:19:1'], shatibiyyah: [548]}
+- {word: وَيَقۡتُلُونَ, places: ['3:21:10'], shatibiyyah: [549], durrah: {khalaf_ashir: [86]}}
+- {word: ٱلۡمَيِّتِ, places: ['3:27:12', '3:27:14', '6:95:9', '6:95:11', '10:31:15', '10:31:17', '30:19:4', '30:19:6'], shatibiyyah: [550], durrah: {yaqub: [72]}}
+- {word: تُقَىٰةٗۗ, places: ['3:28:21'], durrah: {yaqub: [86]}}
+- {word: رَءُوفُۢ, places: ['3:30:25', '9:117:26', '9:128:13', '24:20:8', '59:10:22'], shatibiyyah: [487]}
+- {word: وَضَعَتۡ, places: ['3:36:11'], shatibiyyah: [552], durrah: {yaqub: [86]}}
+- {word: وَكَفَّلَهَا, places: ['3:37:8'], shatibiyyah: [552]}
+- {word: زَكَرِيَّاۖ, places: ['3:37:9', '3:37:13', '3:38:3', '19:2:5', '19:7:1'], shatibiyyah: [553]}
+- {word: فَنَادَتۡهُ, places: ['3:39:1'], shatibiyyah: [554]}
+- {word: أَنَّ, places: ['3:39:8'], shatibiyyah: [554], durrah: {khalaf_ashir: [86]}}
+- {word: يُبَشِّرُكَ, places: ['3:39:10', '3:45:7'], shatibiyyah: [555], durrah: {khalaf_ashir: [87]}}
+- {word: وَنَبِيّٗا, places: ['3:39:18', '3:146:3'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: وَيُعَلِّمُهُ, places: ['3:48:1'], shatibiyyah: [557], durrah: {yaqub: [85]}}
+- {word: أَنِّيٓ, places: ['3:49:11'], shatibiyyah: [557]}
+- {word: ٱلطَّيۡرِ, places: ['3:49:17', '5:110:32'], durrah: {abu_jafar: [87]}}
+- {word: طَيۡرَۢا, places: ['3:49:21', '5:110:37'], shatibiyyah: [558], durrah: {yaqub: [87]}}
+- {word: بُيُوتِكُمۡۚ, places: ['3:49:37', '3:154:55'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: فَيُوَفِّيهِمۡ, places: ['3:57:6'], shatibiyyah: [558], durrah: {yaqub: [87]}}
+- {word: هَٰٓأَنتُمۡ, places: ['3:66:1', '3:119:1', '4:109:1', '47:38:1'], shatibiyyah: [559], durrah: {abu_jafar: [33, 34], yaqub: [34]}}
+- {word: لِتَحۡسَبُوهُ, places: ['3:78:7', '3:169:2', '3:178:2', '3:180:2', '3:188:2', '3:188:14'], shatibiyyah: [538], durrah: {abu_jafar: [83], yaqub: [], khalaf_ashir: [83]}}
+- {word: وَٱلنُّبُوَّةَ, places: ['3:79:9', '6:89:6', '45:16:7'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: تُعَلِّمُونَ, places: ['3:79:24'], shatibiyyah: [563]}
+- {word: يَأۡمُرَكُمۡ, places: ['3:80:2'], shatibiyyah: [454, 455, 564], durrah: {yaqub: [88]}}
+- {word: أَيَأۡمُرُكُم, places: ['3:80:8'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: لَمَآ, places: ['3:81:6'], shatibiyyah: [565], durrah: {khalaf_ashir: [87]}}
+- {word: ءَاتَيۡتُكُم, places: ['3:81:7'], shatibiyyah: [564]}
+- {word: يَبۡغُونَ, places: ['3:83:4'], shatibiyyah: [565]}
+- {word: يُرۡجَعُونَ, places: ['3:83:14'], shatibiyyah: [565], durrah: {yaqub: [63, 88]}}
+- {word: تُنَزَّلَ, places: ['3:93:16', '3:151:12', '4:153:5', '9:64:4'], shatibiyyah: [468]}
+- {word: حِجُّ, places: ['3:97:13'], shatibiyyah: [566], durrah: {abu_jafar: [88]}}
+- {word: تَفَرَّقُواْۚ, places: ['3:103:6'], shatibiyyah: [526, 527]}
+- {word: يَفۡعَلُواْ, places: ['3:115:2'], shatibiyyah: [566]}
+- {word: يُكۡفَرُوهُۗ, places: ['3:115:6'], shatibiyyah: [566]}
+- {word: يَضُرُّكُمۡ, places: ['3:120:14'], shatibiyyah: [567], durrah: {abu_jafar: [88]}}
+- {word: مُنزَلِينَ, places: ['3:124:13'], shatibiyyah: [568]}
+- {word: مُسَوِّمِينَ, places: ['3:125:15'], shatibiyyah: [569]}
+- {word: مُّضَٰعَفَةٗۖ, places: ['3:130:8'], shatibiyyah: [516, 517], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: وَسَارِعُوٓاْ, places: ['3:133:1'], shatibiyyah: [569]}
+- {word: قَرۡحٞ, places: ['3:140:3', '3:140:7', '3:172:9'], shatibiyyah: [570]}
+- {word: وَكَأَيِّن, places: ['3:146:1', '12:105:1', '29:60:1', '47:13:1', '65:8:1'], shatibiyyah: [570, 571], durrah: {abu_jafar: [33, 34]}}
+- {word: نَّبِيّٖ, places: ['3:146:3', '6:112:4', '7:94:6', '22:52:8', '25:31:4', '43:6:4', '43:7:4'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: قَٰتَلَ, places: ['3:146:4'], shatibiyyah: [571], durrah: {abu_jafar: [89]}}
+- {word: ٱلرُّعۡبَ, places: ['3:151:6', '8:12:16', '33:26:12', '59:2:32'], shatibiyyah: [572], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: يَغۡشَىٰ, places: ['3:154:9'], shatibiyyah: [572]}
+- {word: كُلَّهُۥ, places: ['3:154:32'], shatibiyyah: [573]}
+- {word: تَعۡمَلُونَ, places: ['3:156:35'], shatibiyyah: [573]}
+- {word: مُتُّمۡ, places: ['3:157:7', '3:158:2', '23:35:4'], shatibiyyah: [574], durrah: {abu_jafar: [89]}}
+- {word: يَجۡمَعُونَ, places: ['3:157:14'], shatibiyyah: [574, 575]}
+- {word: يَنصُرُكُم, places: ['3:160:12', '67:20:7'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: يَغُلَّۚ, places: ['3:161:5'], shatibiyyah: [575], durrah: {yaqub: [89]}}
+- {word: وَقِيلَ, places: ['3:167:4', '11:44:1', '11:44:14', '11:48:1', '26:39:1', '26:92:1', '28:64:1', '32:20:13', '39:24:8', '39:72:1', '39:75:13', '66:10:23', '67:27:8', '75:27:1'], shatibiyyah: [447], durrah: {yaqub: [62, 63]}}
+- {word: قُتِلُواْۗ, places: ['3:168:8', '3:169:4', '22:58:7'], shatibiyyah: [576]}
+- {word: تَحۡسَبَنَّ, places: ['3:169:2'], shatibiyyah: [538, 577], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: وَأَنَّ, places: ['3:171:6'], shatibiyyah: [578]}
+- {word: يَحۡزُنكَ, places: ['3:176:2', '5:41:4', '10:65:2', '31:23:4', '36:76:2'], shatibiyyah: [578], durrah: {abu_jafar: [91]}}
+- {word: يَحۡسَبَنَّ, places: ['3:178:2', '3:180:2'], shatibiyyah: [538, 579], durrah: {abu_jafar: [83], khalaf_ashir: [83, 89, 90]}}
+- {word: يَمِيزَ, places: ['3:179:11'], shatibiyyah: [580], durrah: {yaqub: [90]}}
+- {word: تَعۡمَلُونَ, places: ['3:180:29'], shatibiyyah: [579]}
+- {word: سَنَكۡتُبُ, places: ['3:181:12'], shatibiyyah: [581], durrah: {khalaf_ashir: [92]}}
+- {word: وَقَتۡلَهُمُ, places: ['3:181:15'], shatibiyyah: [581], durrah: {khalaf_ashir: [92]}}
+- {word: وَنَقُولُ, places: ['3:181:19'], shatibiyyah: [581], durrah: {khalaf_ashir: [92]}}
+- {word: وَٱلزُّبُرِ, places: ['3:184:10'], shatibiyyah: [582]}
+- {word: وَٱلۡكِتَٰبِ, places: ['3:184:11'], shatibiyyah: [582]}
+- {word: لَتُبَيِّنُنَّهُۥ, places: ['3:187:8'], shatibiyyah: [583], durrah: {yaqub: [92]}}
+- {word: تَكۡتُمُونَهُۥ, places: ['3:187:11'], shatibiyyah: [583], durrah: {yaqub: [92]}}
+- {word: تَحۡسَبَنَّ, places: ['3:188:2'], shatibiyyah: [538, 583], durrah: {abu_jafar: [83], yaqub: [90], khalaf_ashir: [83]}}
+- {word: تَحۡسَبَنَّهُم, places: ['3:188:14'], shatibiyyah: [538, 584], durrah: {abu_jafar: [83], yaqub: [90], khalaf_ashir: [83]}}
+- {word: وَقَٰتَلُواْ, places: ['3:195:25'], shatibiyyah: [585]}
+- {word: وَقُتِلُواْ, places: ['3:195:26'], shatibiyyah: [576, 577, 585]}
+- {word: يَغُرَّنَّكَ, places: ['3:196:2'], durrah: {yaqub: [92, 93]}}
+- {word: لَٰكِنِ, places: ['3:198:1', '39:20:1'], durrah: {abu_jafar: [93]}}
+- {word: تَسَآءَلُونَ, places: ['4:1:21'], shatibiyyah: [587]}
+- {word: وَٱلۡأَرۡحَامَۚ, places: ['4:1:23'], shatibiyyah: [587], durrah: {khalaf_ashir: [94]}}
+- {word: فَوَٰحِدَةً, places: ['4:3:20'], durrah: {abu_jafar: [94, 95]}}
+- {word: قِيَٰمٗا, places: ['4:5:9'], shatibiyyah: [588], durrah: {abu_jafar: [94, 95]}}
+- {word: وَسَيَصۡلَوۡنَ, places: ['4:10:12'], shatibiyyah: [588]}
+- {word: وَٰحِدَةٗ, places: ['4:11:20'], shatibiyyah: [588]}
+- {word: فَلِأُمِّهِ, places: ['4:11:41', '4:11:47'], shatibiyyah: [590], durrah: {khalaf_ashir: [94]}}
+- {word: يُوصِي, places: ['4:11:52', '4:12:77'], shatibiyyah: [589]}
+- {word: يُدۡخِلۡهُ, places: ['4:13:8', '4:14:7', '48:17:17', '65:11:21'], shatibiyyah: [592]}
+- {word: وَٱلَّذَانِ, places: ['4:16:1'], shatibiyyah: [593]}
+- {word: كَرۡهٗاۖ, places: ['4:19:10', '9:53:5'], shatibiyyah: [594]}
+- {word: مُّبَيِّنَةٖۚ, places: ['4:19:21', '33:30:7', '65:1:23'], shatibiyyah: [595]}
+- {word: وَأُحِلَّ, places: ['4:24:11'], shatibiyyah: [597], durrah: {abu_jafar: [94, 95]}}
+- {word: ٱلۡمُحۡصَنَٰتِ, places: ['4:25:8', '4:25:29', '4:25:44', '24:4:3', '24:23:4'], shatibiyyah: [596]}
+- {word: أُحۡصِنَّ, places: ['4:25:36'], shatibiyyah: [597]}
+- {word: مُّدۡخَلٗا, places: ['4:31:11', '22:59:2'], shatibiyyah: [598]}
+- {word: وَسۡـَٔلُواْ, places: ['4:32:18', '60:10:42'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: عَقَدَتۡ, places: ['4:33:9'], shatibiyyah: [599]}
+- {word: ٱللَّهُۚ, places: ['4:34:21'], durrah: {abu_jafar: [95]}}
+- {word: بِٱلۡبُخۡلِ, places: ['4:37:5', '57:24:5'], shatibiyyah: [599]}
+- {word: حَسَنَةٗ, places: ['4:40:9'], shatibiyyah: [600]}
+- {word: يُضَٰعِفۡهَا, places: ['4:40:10'], shatibiyyah: [516, 517], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: تُسَوَّىٰ, places: ['4:42:8'], shatibiyyah: [600]}
+- {word: لَٰمَسۡتُمُ, places: ['4:43:33', '5:6:35'], shatibiyyah: [601]}
+- {word: نِعِمَّا, places: ['4:58:18'], shatibiyyah: [536], durrah: {abu_jafar: [83], yaqub: [83]}}
+- {word: قَلِيلٞ, places: ['4:66:15'], shatibiyyah: [601]}
+- {word: صِرَٰطٗا, places: ['4:68:2', '4:175:14', '48:2:14', '48:20:17'], shatibiyyah: [108, 109], durrah: {yaqub: [10, 11], khalaf_ashir: [10]}}
+- {word: تَكُنۢ, places: ['4:73:9'], shatibiyyah: [602], durrah: {yaqub: [95]}}
+- {word: تُظۡلَمُونَ, places: ['4:77:47'], shatibiyyah: [602], durrah: {abu_jafar: [96], yaqub: [96]}}
+- {word: بَيَّتَ, places: ['4:81:7'], shatibiyyah: [602], durrah: {yaqub: [16, 17], khalaf_ashir: [16, 17]}}
+- {word: أَصۡدَقُ, places: ['4:87:14', '4:122:18'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: حَصِرَتۡ, places: ['4:90:11'], durrah: {yaqub: [96]}}
+- {word: فَتَبَيَّنُواْ, places: ['4:94:9', '4:94:33', '49:6:8'], shatibiyyah: [603, 604]}
+- {word: ٱلسَّلَٰمَ, places: ['4:94:15'], shatibiyyah: [605]}
+- {word: مُؤۡمِنٗا, places: ['4:94:17'], durrah: {abu_jafar: [96]}}
+- {word: غَيۡرُ, places: ['4:95:6'], shatibiyyah: [605], durrah: {khalaf_ashir: [97]}}
+- {word: تَوَفَّىٰهُمُ, places: ['4:97:3'], shatibiyyah: [526]}
+- {word: نُؤۡتِيهِ, places: ['4:114:24'], shatibiyyah: [606], durrah: {yaqub: [97]}}
+- {word: بِأَمَانِيِّكُمۡ, places: ['4:123:2', '4:123:4'], durrah: {abu_jafar: [66, 67]}}
+- {word: يَدۡخُلُونَ, places: ['4:124:12'], shatibiyyah: [606], durrah: {abu_jafar: [97], yaqub: [97]}}
+- {word: إِبۡرَٰهِيمَ, places: ['4:125:12', '4:125:16', '4:163:13'], shatibiyyah: [480]}
+- {word: يُصۡلِحَا, places: ['4:128:13'], shatibiyyah: [608]}
+- {word: تَلۡوُۥٓاْ, places: ['4:135:29'], shatibiyyah: [609], durrah: {khalaf_ashir: [98]}}
+- {word: نَزَّلَ, places: ['4:136:9', '4:140:2'], shatibiyyah: [610], durrah: {yaqub: [98]}}
+- {word: أَنزَلَ, places: ['4:136:14'], shatibiyyah: [610], durrah: {yaqub: [98]}}
+- {word: ٱلدَّرۡكِ, places: ['4:145:4'], shatibiyyah: [611, 612]}
+- {word: يُؤۡتِيهِمۡ, places: ['4:152:12'], shatibiyyah: [611]}
+- {word: أَرِنَا, places: ['4:153:17', '41:29:5'], shatibiyyah: [485, 486], durrah: {yaqub: [69]}}
+- {word: تَعۡدُواْ, places: ['4:154:13'], shatibiyyah: [612], durrah: {abu_jafar: [98]}}
+- {word: سَنُؤۡتِيهِمۡ, places: ['4:162:24'], shatibiyyah: [611]}
+- {word: زَبُورٗا, places: ['4:163:25', '17:55:15'], shatibiyyah: [613]}
+- {word: وَرِضۡوَٰنٗاۚ, places: ['5:2:23', '48:29:18', '59:8:12'], shatibiyyah: [548]}
+- {word: شَنَـَٔانُ, places: ['5:2:29', '5:8:11'], shatibiyyah: [614], durrah: {abu_jafar: [99]}}
+- {word: أَن, places: ['5:2:31'], shatibiyyah: [614], durrah: {yaqub: [99]}}
+- {word: تَعَاوَنُواْ, places: ['5:2:43'], shatibiyyah: [526, 528]}
+- {word: وَٱلۡمُحۡصَنَٰتُ, places: ['5:5:14', '5:5:17'], shatibiyyah: [596]}
+- {word: وَأَرۡجُلَكُمۡ, places: ['5:6:15'], shatibiyyah: [615], durrah: {abu_jafar: [99], yaqub: [99]}}
+- {word: قَٰسِيَةٗۖ, places: ['5:13:7'], shatibiyyah: [615], durrah: {khalaf_ashir: [100]}}
+- {word: أَجۡلِ, places: ['5:32:2'], durrah: {abu_jafar: [100]}}
+- {word: رُسُلُنَا, places: ['5:32:30', '6:61:14', '7:37:19', '7:101:9', '11:69:3', '11:77:3', '17:77:7', '23:44:3', '29:31:3', '29:33:4', '43:45:7', '43:80:9', '57:25:3', '57:27:5'], shatibiyyah: [616], durrah: {yaqub: [76]}}
+- {word: لِلسُّحۡتِۚ, places: ['5:42:4', '5:62:9', '5:63:9'], shatibiyyah: [616, 617], durrah: {abu_jafar: [75]}}
+- {word: ٱلنَّبِيُّونَ, places: ['5:44:9', '5:81:5'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: وَٱلۡعَيۡنَ, places: ['5:45:7'], shatibiyyah: [619]}
+- {word: وَٱلۡأَنفَ, places: ['5:45:9'], shatibiyyah: [619]}
+- {word: وَٱلۡأُذُنَ, places: ['5:45:11', '5:45:12'], shatibiyyah: [616, 617, 619], durrah: {abu_jafar: [74, 75]}}
+- {word: وَٱلسِّنَّ, places: ['5:45:13'], shatibiyyah: [619]}
+- {word: وَٱلۡجُرُوحَ, places: ['5:45:15'], shatibiyyah: [619], durrah: {abu_jafar: [101], yaqub: [101]}}
+- {word: وَلۡيَحۡكُمۡ, places: ['5:47:1'], shatibiyyah: [620], durrah: {khalaf_ashir: [100]}}
+- {word: يَبۡغُونَۚ, places: ['5:50:3'], shatibiyyah: [620]}
+- {word: وَيَقُولُ, places: ['5:53:1'], shatibiyyah: [621]}
+- {word: يَرۡتَدَّ, places: ['5:54:5'], shatibiyyah: [621, 622]}
+- {word: وَٱلۡكُفَّارَ, places: ['5:57:17'], shatibiyyah: [622]}
+- {word: وَعَبَدَ, places: ['5:60:19'], shatibiyyah: [623], durrah: {khalaf_ashir: [100]}}
+- {word: ٱلطَّٰغُوتَۚ, places: ['5:60:20'], shatibiyyah: [623], durrah: {khalaf_ashir: [100]}}
+- {word: رِسَالَتَهُۥۚ, places: ['5:67:14'], shatibiyyah: [623, 624], durrah: {yaqub: [101]}}
+- {word: وَٱلصَّٰبِـُٔونَ, places: ['5:69:6'], shatibiyyah: [460]}
+- {word: تَكُونَ, places: ['5:71:3'], shatibiyyah: [624]}
+- {word: عَقَّدتُّمُ, places: ['5:89:10'], shatibiyyah: [624, 625]}
+- {word: فَجَزَآءٞ, places: ['5:95:13'], shatibiyyah: [625], durrah: {yaqub: [101]}}
+- {word: مِّثۡلُ, places: ['5:95:14'], shatibiyyah: [625], durrah: {yaqub: [101]}}
+- {word: كَفَّٰرَةٞ, places: ['5:95:28'], shatibiyyah: [626]}
+- {word: طَعَامُ, places: ['5:95:29'], shatibiyyah: [626]}
+- {word: قِيَٰمٗا, places: ['5:97:6'], shatibiyyah: [626]}
+- {word: ٱسۡتَحَقَّ, places: ['5:107:12'], shatibiyyah: [627]}
+- {word: ٱلۡأَوۡلَيَٰنِ, places: ['5:107:14'], shatibiyyah: [627], durrah: {yaqub: [101, 102]}}
+- {word: ٱلۡغُيُوبِ, places: ['5:109:15', '5:116:44', '9:78:11', '34:48:7'], shatibiyyah: [627, 628], durrah: {khalaf_ashir: [102]}}
+- {word: سِحۡرٞ, places: ['5:110:62', '11:7:30', '61:6:30'], shatibiyyah: [629]}
+- {word: يَسۡتَطِيعُ, places: ['5:112:8'], shatibiyyah: [630]}
+- {word: رَبُّكَ, places: ['5:112:9'], shatibiyyah: [630]}
+- {word: مُنَزِّلُهَا, places: ['5:115:4'], shatibiyyah: [470]}
+- {word: يَوۡمُ, places: ['5:119:4'], shatibiyyah: [631], durrah: {abu_jafar: [102]}}
+- {word: يُصۡرَفۡ, places: ['6:16:2'], shatibiyyah: [632], durrah: {yaqub: [103, 104]}}
+- {word: نَحۡشُرُهُمۡ, places: ['6:22:2'], durrah: {yaqub: [103, 104]}}
+- {word: نَقُولُ, places: ['6:22:5'], durrah: {yaqub: [103, 104]}}
+- {word: تَكُن, places: ['6:23:3'], shatibiyyah: [632], durrah: {yaqub: [103, 104], khalaf_ashir: [104]}}
+- {word: فِتۡنَتُهُمۡ, places: ['6:23:4'], shatibiyyah: [633]}
+- {word: رَبِّنَا, places: ['6:23:9'], shatibiyyah: [633]}
+- {word: نُكَذِّبَ, places: ['6:27:11'], shatibiyyah: [634], durrah: {yaqub: [103, 104], khalaf_ashir: [103, 104]}}
+- {word: وَنَكُونَ, places: ['6:27:14'], shatibiyyah: [634], durrah: {yaqub: [103, 104], khalaf_ashir: [103, 104]}}
+- {word: وَلَلدَّارُ, places: ['6:32:7'], shatibiyyah: [635]}
+- {word: ٱلۡأٓخِرَةُ, places: ['6:32:8'], shatibiyyah: [635]}
+- {word: تَعۡقِلُونَ, places: ['6:32:13', '7:169:40', '12:109:29'], shatibiyyah: [636], durrah: {yaqub: [104]}}
+- {word: لَيَحۡزُنُكَ, places: ['6:33:4'], shatibiyyah: [578], durrah: {abu_jafar: [91]}}
+- {word: يُكَذِّبُونَكَ, places: ['6:33:9'], shatibiyyah: [637], durrah: {abu_jafar: [105]}}
+- {word: يُرۡجَعُونَ, places: ['6:36:10', '19:40:8', '24:64:14', '40:77:14'], durrah: {yaqub: [63]}}
+- {word: يُنَزِّلَ, places: ['6:37:14'], shatibiyyah: [469]}
+- {word: أَرَءَيۡتَكُمۡ, places: ['6:40:2', '6:46:2', '6:47:2'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: فَتَحۡنَا, places: ['6:44:6'], shatibiyyah: [639], durrah: {abu_jafar: [105], yaqub: [105]}}
+- {word: يَصۡدِفُونَ, places: ['6:46:23', '6:157:28', '6:157:35'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: بِٱلۡغَدَوٰةِ, places: ['6:52:6', '18:28:7'], shatibiyyah: [640]}
+- {word: أَنَّهُۥ, places: ['6:54:14'], shatibiyyah: [641], durrah: {yaqub: [106]}}
+- {word: فَأَنَّهُۥ, places: ['6:54:25'], shatibiyyah: [641], durrah: {yaqub: [106]}}
+- {word: وَلِتَسۡتَبِينَ, places: ['6:55:4'], shatibiyyah: [641]}
+- {word: سَبِيلُ, places: ['6:55:5'], shatibiyyah: [642]}
+- {word: يَقُصُّ, places: ['6:57:18'], shatibiyyah: [642, 643]}
+- {word: تَوَفَّتۡهُ, places: ['6:61:13'], shatibiyyah: [643], durrah: {khalaf_ashir: [106]}}
+- {word: يُنَجِّيكُم, places: ['6:63:3'], durrah: {yaqub: [106, 107]}}
+- {word: وَخُفۡيَةٗ, places: ['6:63:10', '7:55:4'], shatibiyyah: [644]}
+- {word: أَنجَىٰنَا, places: ['6:63:12'], shatibiyyah: [644]}
+- {word: يُنَجِّيكُم, places: ['6:64:3'], shatibiyyah: [645], durrah: {abu_jafar: [106, 107]}}
+- {word: يُنسِيَنَّكَ, places: ['6:68:15'], shatibiyyah: [645]}
+- {word: ٱسۡتَهۡوَتۡهُ, places: ['6:71:19'], shatibiyyah: [643], durrah: {khalaf_ashir: [106]}}
+- {word: ءَازَرَ, places: ['6:74:5'], durrah: {yaqub: [107]}}
+- {word: أَتُحَٰٓجُّوٓنِّي, places: ['6:80:4'], shatibiyyah: [650]}
+- {word: دَرَجَٰتٖ, places: ['6:83:8'], shatibiyyah: [651], durrah: {yaqub: [108]}}
+- {word: وَزَكَرِيَّا, places: ['6:85:1', '21:89:1'], shatibiyyah: [553]}
+- {word: وَٱلۡيَسَعَ, places: ['6:86:2', '38:48:3'], shatibiyyah: [651, 652]}
+- {word: ٱقۡتَدِهۡۗ, places: ['6:90:6'], shatibiyyah: [652, 653], durrah: {yaqub: [49]}}
+- {word: تَجۡعَلُونَهُۥ, places: ['6:91:26'], shatibiyyah: [654], durrah: {yaqub: [108]}}
+- {word: تُبۡدُونَهَا, places: ['6:91:28'], shatibiyyah: [654], durrah: {yaqub: [108]}}
+- {word: وَتُخۡفُونَ, places: ['6:91:29'], shatibiyyah: [654], durrah: {yaqub: [108]}}
+- {word: وَلِتُنذِرَ, places: ['6:92:9'], shatibiyyah: [654]}
+- {word: بَيۡنَكُمۡ, places: ['6:94:24'], shatibiyyah: [655]}
+- {word: وَجَعَلَ, places: ['6:96:3'], shatibiyyah: [655]}
+- {word: ٱلَّيۡلَ, places: ['6:96:4'], shatibiyyah: [656]}
+- {word: فَمُسۡتَقَرّٞ, places: ['6:98:7'], shatibiyyah: [656], durrah: {yaqub: [109]}}
+- {word: ثَمَرِهِۦٓ, places: ['6:99:35', '6:141:19', '36:35:3'], shatibiyyah: [657]}
+- {word: وَخَرَقُواْ, places: ['6:100:6'], shatibiyyah: [656]}
+- {word: دَرَسۡتَ, places: ['6:105:5'], shatibiyyah: [657, 658], durrah: {yaqub: [108]}}
+- {word: عَدۡوَۢا, places: ['6:108:10'], durrah: {yaqub: [108]}}
+- {word: يُشۡعِرُكُمۡ, places: ['6:109:16'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: أَنَّهَآ, places: ['6:109:17'], shatibiyyah: [658], durrah: {khalaf_ashir: [109]}}
+- {word: يُؤۡمِنُونَ, places: ['6:109:21'], shatibiyyah: [659], durrah: {khalaf_ashir: [109]}}
+- {word: قُبُلٗا, places: ['6:111:12'], shatibiyyah: [660]}
+- {word: مُنَزَّلٞ, places: ['6:114:16'], shatibiyyah: [662]}
+- {word: كَلِمَتُ, places: ['6:115:2'], shatibiyyah: [661], durrah: {yaqub: [110]}}
+- {word: فَصَّلَ, places: ['6:119:11'], shatibiyyah: [662, 663], durrah: {yaqub: [109]}}
+- {word: حَرَّمَ, places: ['6:119:14'], shatibiyyah: [662], durrah: {yaqub: [109]}}
+- {word: لَّيُضِلُّونَ, places: ['6:119:22'], shatibiyyah: [663]}
+- {word: مَيۡتٗا, places: ['6:122:3'], shatibiyyah: [551], durrah: {yaqub: [71]}}
+- {word: رِسَالَتَهُۥۗ, places: ['6:124:18'], shatibiyyah: [664]}
+- {word: ضَيِّقًا, places: ['6:125:15', '25:13:5'], shatibiyyah: [664, 665]}
+- {word: حَرَجٗا, places: ['6:125:16'], shatibiyyah: [665]}
+- {word: يَصَّعَّدُ, places: ['6:125:18'], shatibiyyah: [666]}
+- {word: يَحۡشُرُهُمۡ, places: ['6:128:2'], shatibiyyah: [667], durrah: {yaqub: [110]}}
+- {word: يَعۡمَلُونَ, places: ['6:132:9'], shatibiyyah: [668]}
+- {word: مَكَانَتِكُمۡ, places: ['6:135:5', '11:93:4', '11:121:7', '39:39:5'], shatibiyyah: [669]}
+- {word: تَكُونُ, places: ['6:135:11', '28:37:11'], shatibiyyah: [668]}
+- {word: بِزَعۡمِهِمۡ, places: ['6:136:12', '6:138:11'], shatibiyyah: [669]}
+- {word: زَيَّنَ, places: ['6:137:2'], shatibiyyah: [670]}
+- {word: قَتۡلَ, places: ['6:137:6'], shatibiyyah: [670]}
+- {word: أَوۡلَٰدِهِمۡ, places: ['6:137:7'], shatibiyyah: [670]}
+- {word: شُرَكَآؤُهُمۡ, places: ['6:137:8'], shatibiyyah: [671]}
+- {word: يَكُن, places: ['6:139:13'], shatibiyyah: [675], durrah: {abu_jafar: [110]}}
+- {word: مَّيۡتَةٗ, places: ['6:139:14'], shatibiyyah: [675], durrah: {abu_jafar: [71, 110, 111]}}
+- {word: قَتَلُوٓاْ, places: ['6:140:4'], shatibiyyah: [576, 577]}
+- {word: أُكُلُهُۥ, places: ['6:141:11'], shatibiyyah: [524], durrah: {abu_jafar: [74, 75]}}
+- {word: حَصَادِهِۦۖ, places: ['6:141:25'], shatibiyyah: [675, 676]}
+- {word: ٱلۡمَعۡزِ, places: ['6:143:7'], shatibiyyah: [676]}
+- {word: يَكُونَ, places: ['6:145:14'], shatibiyyah: [676], durrah: {abu_jafar: [110], khalaf_ashir: [111]}}
+- {word: مَيۡتَةً, places: ['6:145:15'], shatibiyyah: [676], durrah: {abu_jafar: [71, 110, 111]}}
+- {word: تَذَكَّرُونَ, places: ['6:152:35', '7:57:29', '10:3:29', '11:24:11', '11:30:9', '16:17:7', '16:90:16', '23:85:5', '24:1:9', '24:27:18', '37:155:2', '45:23:24', '51:49:7', '56:62:6'], shatibiyyah: [677]}
+- {word: وَأَنَّ, places: ['6:153:1'], shatibiyyah: [677], durrah: {yaqub: [111]}}
+- {word: صِرَٰطِي, places: ['6:153:3'], shatibiyyah: [108, 109], durrah: {yaqub: [10, 11], khalaf_ashir: [10]}}
+- {word: فَتَفَرَّقَ, places: ['6:153:9'], shatibiyyah: [526, 527]}
+- {word: تَأۡتِيَهُمُ, places: ['6:158:5', '16:33:5'], shatibiyyah: [678]}
+- {word: فَرَّقُواْ, places: ['6:159:3', '30:32:3'], shatibiyyah: [678], durrah: {khalaf_ashir: [111]}}
+- {word: عَشۡرُ, places: ['6:160:5'], durrah: {yaqub: [112]}}
+- {word: أَمۡثَالِهَاۖ, places: ['6:160:6'], durrah: {yaqub: [112]}}
+- {word: قِيَمٗا, places: ['6:161:9'], shatibiyyah: [679]}
+- {word: إِبۡرَٰهِيمَ, places: ['6:161:11', '9:114:4', '9:114:20', '14:35:3'], shatibiyyah: [480, 481]}
+- {word: وَأَنَا۠, places: ['6:163:6', '7:143:39', '40:42:11', '60:1:36'], shatibiyyah: [521]}
+- {word: تَذَكَّرُونَ, places: ['7:3:14'], shatibiyyah: [681]}
+- {word: صِرَٰطَكَ, places: ['7:16:6', '7:86:4'], shatibiyyah: [108, 109], durrah: {yaqub: [10, 11], khalaf_ashir: [10]}}
+- {word: تُخۡرَجُونَ, places: ['7:25:7'], shatibiyyah: [682], durrah: {yaqub: [113]}}
+- {word: وَلِبَاسُ, places: ['7:26:10'], shatibiyyah: [683]}
+- {word: وَيَحۡسَبُونَ, places: ['7:30:14', '43:37:5', '43:80:2', '58:18:10'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: خَالِصَةٗ, places: ['7:32:19'], shatibiyyah: [684], durrah: {abu_jafar: [113]}}
+- {word: تَعۡلَمُونَ, places: ['7:38:40'], shatibiyyah: [684]}
+- {word: تُفَتَّحُ, places: ['7:40:8'], shatibiyyah: [684, 685], durrah: {yaqub: [113]}}
+- {word: وَمَا, places: ['7:43:17'], shatibiyyah: [685]}
+- {word: نَعَمۡۚ, places: ['7:44:20', '7:114:2', '26:42:2', '37:18:2'], shatibiyyah: [685]}
+- {word: أَن, places: ['7:44:24', '7:44:25'], shatibiyyah: [686], durrah: {abu_jafar: [114]}}
+- {word: يُغۡشِي, places: ['7:54:15', '13:3:16'], shatibiyyah: [687], durrah: {yaqub: [113, 114]}}
+- {word: وَٱلشَّمۡسَ, places: ['7:54:20', '16:12:5'], shatibiyyah: [687, 688]}
+- {word: وَٱلۡقَمَرَ, places: ['7:54:21'], shatibiyyah: [687]}
+- {word: وَٱلنُّجُومَ, places: ['7:54:22'], shatibiyyah: [687]}
+- {word: مُسَخَّرَٰتِۭ, places: ['7:54:23'], shatibiyyah: [687]}
+- {word: ٱلرِّيَٰحَ, places: ['7:57:4', '15:22:2', '27:63:9', '30:48:4', '35:9:4'], shatibiyyah: [490, 491]}
+- {word: بُشۡرَۢا, places: ['7:57:5', '25:48:5', '27:63:10'], shatibiyyah: [688, 689]}
+- {word: مَّيِّتٖ, places: ['7:57:16', '35:9:10'], shatibiyyah: [550]}
+- {word: يَخۡرُجُ, places: ['7:58:10'], durrah: {abu_jafar: [114]}}
+- {word: نَكِدٗاۚ, places: ['7:58:12'], durrah: {abu_jafar: [115]}}
+- {word: غَيۡرُهُۥٓ, places: ['7:59:14', '7:65:13', '7:73:13', '7:85:13', '11:50:13', '11:61:13', '11:84:13', '23:23:14', '23:32:12'], shatibiyyah: [690], durrah: {abu_jafar: [115]}}
+- {word: أُبَلِّغُكُمۡ, places: ['7:62:1', '7:68:1'], shatibiyyah: [690], durrah: {yaqub: [113]}}
+- {word: بَصۡۜطَةٗۖ, places: ['7:69:22'], shatibiyyah: [514, 515], durrah: {yaqub: [81], khalaf_ashir: []}}
+- {word: بُيُوتٗاۖ, places: ['7:74:17', '10:87:9', '10:87:11', '15:82:5', '16:68:9', '16:80:5', '16:80:12', '24:27:6', '24:27:8', '24:29:6', '24:36:2', '24:61:19', '24:61:21', '24:61:24', '24:61:27', '24:61:30', '24:61:33', '24:61:36', '24:61:39', '24:61:42', '24:61:60', '26:149:4'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: قَالَ, places: ['7:75:1'], shatibiyyah: [691]}
+- {word: إِنَّكُمۡ, places: ['7:81:1'], shatibiyyah: [691, 692]}
+- {word: لَفَتَحۡنَا, places: ['7:96:7'], shatibiyyah: [639], durrah: {abu_jafar: [105], yaqub: [105]}}
+- {word: أَوَأَمِنَ, places: ['7:98:1'], shatibiyyah: [692]}
+- {word: عَلَىٰٓ, places: ['7:105:2'], shatibiyyah: [693], durrah: {abu_jafar: [115, 116]}}
+- {word: سَٰحِرٍ, places: ['7:112:3', '10:79:5'], shatibiyyah: [693]}
+- {word: إِنَّ, places: ['7:113:5'], shatibiyyah: [691, 692]}
+- {word: تَلۡقَفُ, places: ['7:117:9', '26:45:6'], shatibiyyah: [526, 528, 694]}
+- {word: سَنُقَتِّلُ, places: ['7:127:15'], shatibiyyah: [694, 695]}
+- {word: يَعۡرِشُونَ, places: ['7:137:29', '16:68:13'], shatibiyyah: [695]}
+- {word: يَعۡكُفُونَ, places: ['7:138:8'], shatibiyyah: [696]}
+- {word: أَنجَيۡنَٰكُم, places: ['7:141:2'], shatibiyyah: [696]}
+- {word: يُقَتِّلُونَ, places: ['7:141:9'], shatibiyyah: [694, 695], durrah: {abu_jafar: [115, 116]}}
+- {word: وَوَٰعَدۡنَا, places: ['7:142:1'], shatibiyyah: [453], durrah: {abu_jafar: [66]}}
+- {word: دَكّٗا, places: ['7:143:29', '18:98:11'], shatibiyyah: [697]}
+- {word: بِرِسَٰلَٰتِي, places: ['7:144:7'], shatibiyyah: [698], durrah: {yaqub: [116]}}
+- {word: ٱلرُّشۡدِ, places: ['7:146:20'], shatibiyyah: [698]}
+- {word: حُلِيِّهِمۡ, places: ['7:148:7'], shatibiyyah: [699], durrah: {yaqub: [116], khalaf_ashir: [116]}}
+- {word: يَرۡحَمۡنَا, places: ['7:149:12'], shatibiyyah: [700]}
+- {word: رَبُّنَا, places: ['7:149:13'], shatibiyyah: [700]}
+- {word: وَيَغۡفِرۡ, places: ['7:149:14'], shatibiyyah: [700]}
+- {word: أُمَّ, places: ['7:150:25'], shatibiyyah: [701]}
+- {word: ٱلنَّبِيَّ, places: ['7:157:4', '7:158:23', '8:64:2', '8:65:2', '8:67:3', '8:70:2', '9:61:4', '9:73:2', '9:113:3', '9:117:5', '33:1:2', '33:6:1', '33:7:4', '33:13:14', '33:28:2', '33:30:2', '33:32:2', '33:38:4', '33:40:12', '33:45:2', '33:50:2', '33:50:36', '33:53:31', '33:56:6', '33:59:2', '49:2:9', '60:12:2', '65:1:2', '66:1:2', '66:3:3', '66:8:25', '66:9:2'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: يَأۡمُرُهُم, places: ['7:157:13'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: إِصۡرَهُمۡ, places: ['7:157:26'], shatibiyyah: [701]}
+- {word: نَّغۡفِرۡ, places: ['7:161:16'], shatibiyyah: [456, 457], durrah: {yaqub: [116, 117]}}
+- {word: خَطِيٓـَٰٔتِكُمۡۚ, places: ['7:161:18'], shatibiyyah: [702, 703], durrah: {yaqub: [116, 117]}}
+- {word: وَسۡـَٔلۡهُمۡ, places: ['7:163:1'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: مَعۡذِرَةً, places: ['7:164:15'], shatibiyyah: [703]}
+- {word: بَـِٔيسِۭ, places: ['7:165:15'], shatibiyyah: [704, 705]}
+- {word: يُمَسِّكُونَ, places: ['7:170:2'], shatibiyyah: [705]}
+- {word: ذُرِّيَّتَهُمۡ, places: ['7:172:9', '52:21:8'], shatibiyyah: [706]}
+- {word: تَقُولُواْ, places: ['7:172:19', '7:173:2'], shatibiyyah: [708], durrah: {yaqub: [117]}}
+- {word: يُلۡحِدُونَ, places: ['7:180:8', '41:40:3'], shatibiyyah: [708], durrah: {khalaf_ashir: [117]}}
+- {word: وَيَذَرُهُمۡ, places: ['7:186:7'], shatibiyyah: [709]}
+- {word: أَنَا۠, places: ['7:188:23', '26:115:2', '46:9:21'], shatibiyyah: [521], durrah: {abu_jafar: [118]}}
+- {word: شُرَكَآءَ, places: ['7:190:6'], shatibiyyah: [710]}
+- {word: يَتَّبِعُوكُمۡۚ, places: ['7:193:6'], shatibiyyah: [711], durrah: {abu_jafar: [115, 116]}}
+- {word: يَبۡطِشُونَ, places: ['7:195:8'], durrah: {abu_jafar: [117]}}
+- {word: طَٰٓئِفٞ, places: ['7:201:6'], shatibiyyah: [712]}
+- {word: يَمُدُّونَهُمۡ, places: ['7:202:2'], shatibiyyah: [712]}
+- {word: مُرۡدِفِينَ, places: ['8:9:11'], shatibiyyah: [714], durrah: {yaqub: [118, 119]}}
+- {word: يُغَشِّيكُمُ, places: ['8:11:2'], shatibiyyah: [715], durrah: {yaqub: [118, 119]}}
+- {word: ٱلنُّعَاسَ, places: ['8:11:3'], shatibiyyah: [715], durrah: {yaqub: [118, 119]}}
+- {word: وَيُنَزِّلُ, places: ['8:11:6', '24:43:18', '30:24:7', '30:49:6', '40:13:5'], shatibiyyah: [468]}
+- {word: وَلَٰكِنَّ, places: ['8:17:3', '8:17:10'], shatibiyyah: [716]}
+- {word: ٱللَّهَ, places: ['8:17:4', '8:17:11'], shatibiyyah: [716]}
+- {word: مُوهِنُ, places: ['8:18:4'], shatibiyyah: [717], durrah: {yaqub: [118, 119]}}
+- {word: كَيۡدِ, places: ['8:18:5'], shatibiyyah: [717]}
+- {word: فَهُوَ, places: ['8:19:8', '9:3:18', '9:129:12', '18:17:26', '18:34:6', '18:35:3', '18:37:4', '22:30:6', '22:58:16', '22:64:10', '22:66:1', '39:22:6', '39:62:5', '39:70:6', '65:3:10', '69:21:1', '101:7:1'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: وَأَنَّ, places: ['8:19:21'], shatibiyyah: [718]}
+- {word: تَوَلَّوۡاْ, places: ['8:20:8', '11:3:19', '11:57:2', '24:54:7'], shatibiyyah: [526, 530, 531]}
+- {word: وَتَصۡدِيَةٗۚ, places: ['8:35:8'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: لِيَمِيزَ, places: ['8:37:1'], shatibiyyah: [580], durrah: {yaqub: [90]}}
+- {word: يَعۡمَلُونَ, places: ['8:39:15'], durrah: {yaqub: [119]}}
+- {word: بِٱلۡعُدۡوَةِ, places: ['8:42:3', '8:42:6'], shatibiyyah: [718]}
+- {word: حَيَّ, places: ['8:42:29'], shatibiyyah: [719], durrah: {yaqub: [119], khalaf_ashir: [119]}}
+- {word: تَنَٰزَعُواْ, places: ['8:46:5'], shatibiyyah: [526, 531]}
+- {word: يَتَوَفَّى, places: ['8:50:4'], shatibiyyah: [719]}
+- {word: يَحۡسَبَنَّ, places: ['8:59:2'], shatibiyyah: [538, 720], durrah: {abu_jafar: [83, 119], khalaf_ashir: [83, 119]}}
+- {word: إِنَّهُمۡ, places: ['8:59:6'], shatibiyyah: [721]}
+- {word: تُرۡهِبُونَ, places: ['8:60:10'], durrah: {yaqub: [120]}}
+- {word: لِلسَّلۡمِ, places: ['8:61:3'], shatibiyyah: [721]}
+- {word: يَكُن, places: ['8:65:15', '8:66:10'], shatibiyyah: [722]}
+- {word: ضَعۡفٗاۚ, places: ['8:66:8'], shatibiyyah: [722], durrah: {abu_jafar: [120]}}
+- {word: يَكُونَ, places: ['8:67:5'], shatibiyyah: [723], durrah: {abu_jafar: [121]}}
+- {word: أَسۡرَىٰ, places: ['8:67:7'], durrah: {abu_jafar: [120]}}
+- {word: ٱلۡأَسۡرَىٰٓ, places: ['8:70:8'], shatibiyyah: [723], durrah: {abu_jafar: [120], yaqub: [121]}}
+- {word: وَلَٰيَتِهِم, places: ['8:72:25'], shatibiyyah: [724], durrah: {khalaf_ashir: [121]}}
+- {word: أَيۡمَٰنَ, places: ['9:12:15'], shatibiyyah: [725]}
+- {word: مَسَٰجِدَ, places: ['9:17:6'], shatibiyyah: [725]}
+- {word: سِقَايَةَ, places: ['9:19:2'], durrah: {abu_jafar: [122]}}
+- {word: وَعِمَارَةَ, places: ['9:19:4'], durrah: {abu_jafar: [122]}}
+- {word: يُبَشِّرُهُمۡ, places: ['9:21:1'], shatibiyyah: [555, 556], durrah: {khalaf_ashir: [87]}}
+- {word: وَعَشِيرَتُكُمۡ, places: ['9:24:8'], shatibiyyah: [726]}
+- {word: عُزَيۡرٌ, places: ['9:30:3'], shatibiyyah: [726], durrah: {yaqub: [122]}}
+- {word: يُضَٰهِـُٔونَ, places: ['9:30:14'], shatibiyyah: [727]}
+- {word: ٱثۡنَا, places: ['9:36:6'], durrah: {abu_jafar: [122, 123]}}
+- {word: عَشَرَ, places: ['9:36:7', '12:4:9', '74:30:3'], durrah: {abu_jafar: [122, 123]}}
+- {word: يُضَلُّ, places: ['9:37:6'], shatibiyyah: [728], durrah: {yaqub: [123]}}
+- {word: وَكَلِمَةُ, places: ['9:40:37'], durrah: {yaqub: [124]}}
+- {word: تَرَبَّصُونَ, places: ['9:52:3'], shatibiyyah: [526, 532]}
+- {word: تُقۡبَلَ, places: ['9:54:4'], shatibiyyah: [729]}
+- {word: مُدَّخَلٗا, places: ['9:57:7'], durrah: {yaqub: [123, 124]}}
+- {word: يَلۡمِزُكَ, places: ['9:58:3'], durrah: {yaqub: [124]}}
+- {word: أُذُنٞۚ, places: ['9:61:7', '9:61:9', '69:12:5'], shatibiyyah: [616, 617], durrah: {abu_jafar: [74, 75]}}
+- {word: وَرَحۡمَةٞ, places: ['9:61:16'], shatibiyyah: [729], durrah: {khalaf_ashir: [124]}}
+- {word: نَّعۡفُ, places: ['9:66:8'], shatibiyyah: [730, 731]}
+- {word: نُعَذِّبۡ, places: ['9:66:12'], shatibiyyah: [730, 731]}
+- {word: طَآئِفَةَۢ, places: ['9:66:13'], shatibiyyah: [731]}
+- {word: رُسُلُهُم, places: ['9:70:17', '10:13:9', '10:21:19', '10:103:3', '14:9:19', '14:10:2', '14:11:3', '14:13:4', '30:9:23', '35:25:9', '40:22:5', '40:50:5', '40:51:3', '40:70:7', '40:83:3', '64:6:5'], shatibiyyah: [616], durrah: {yaqub: [76]}}
+- {word: يَلۡمِزُونَ, places: ['9:79:2'], durrah: {yaqub: [124]}}
+- {word: ٱلۡمُعَذِّرُونَ, places: ['9:90:2'], durrah: {yaqub: [125]}}
+- {word: ٱلسَّوۡءِۗ, places: ['9:98:13', '48:6:12'], shatibiyyah: [732], durrah: {yaqub: [125]}}
+- {word: قُرۡبَةٞ, places: ['9:99:18'], shatibiyyah: [732], durrah: {abu_jafar: [76]}}
+- {word: وَٱلۡأَنصَارِ, places: ['9:100:5'], durrah: {yaqub: [125]}}
+- {word: تَحۡتَهَا, places: ['9:100:18'], shatibiyyah: [733]}
+- {word: صَلَوٰتَكَ, places: ['9:103:11'], shatibiyyah: [733]}
+- {word: مُرۡجَوۡنَ, places: ['9:106:2'], shatibiyyah: [734]}
+- {word: وَٱلَّذِينَ, places: ['9:107:1'], shatibiyyah: [735]}
+- {word: أَسَّسَ, places: ['9:109:2', '9:109:12'], shatibiyyah: [735], durrah: {abu_jafar: [125, 126]}}
+- {word: بُنۡيَٰنَهُۥ, places: ['9:109:3', '9:109:13'], shatibiyyah: [735], durrah: {abu_jafar: [125, 126]}}
+- {word: جُرُفٍ, places: ['9:109:16'], shatibiyyah: [736]}
+- {word: إِلَّآ, places: ['9:110:9'], durrah: {yaqub: [126, 127]}}
+- {word: تَقَطَّعَ, places: ['9:110:11'], shatibiyyah: [736], durrah: {abu_jafar: [126], yaqub: [126], khalaf_ashir: [126]}}
+- {word: فَيَقۡتُلُونَ, places: ['9:111:15'], shatibiyyah: [585]}
+- {word: وَيُقۡتَلُونَۖ, places: ['9:111:16'], shatibiyyah: [585]}
+- {word: وَٱلۡقُرۡءَانِۚ, places: ['9:111:23', '36:2:1', '36:69:11', '38:1:2', '50:1:2', '50:45:10'], shatibiyyah: [502]}
+- {word: ٱلۡعُسۡرَةِ, places: ['9:117:12'], durrah: {abu_jafar: [74, 75]}}
+- {word: يَزِيغُ, places: ['9:117:17'], shatibiyyah: [737], durrah: {khalaf_ashir: [127]}}
+- {word: يَرَوۡنَ, places: ['9:126:2'], shatibiyyah: [737], durrah: {yaqub: [127], khalaf_ashir: [127]}}
+- {word: لَسَٰحِرٞ, places: ['10:2:25'], shatibiyyah: [742]}
+- {word: إِنَّهُۥ, places: ['10:4:7'], durrah: {abu_jafar: [127]}}
+- {word: ضِيَآءٗ, places: ['10:5:5'], shatibiyyah: [742]}
+- {word: يُفَصِّلُ, places: ['10:5:20'], shatibiyyah: [742]}
+- {word: لَقُضِيَ, places: ['10:11:8'], shatibiyyah: [743], durrah: {yaqub: [128]}}
+- {word: أَجَلُهُمۡۖ, places: ['10:11:10'], shatibiyyah: [743], durrah: {yaqub: [128]}}
+- {word: بِقُرۡءَانٍ, places: ['10:15:12', '10:37:4', '10:61:9'], shatibiyyah: [502]}
+- {word: وَلَآ, places: ['10:16:8'], shatibiyyah: [744]}
+- {word: يُشۡرِكُونَ, places: ['10:18:29', '16:1:9', '16:3:7', '30:40:22'], shatibiyyah: [745]}
+- {word: تَمۡكُرُونَ, places: ['10:21:22'], durrah: {yaqub: [128]}}
+- {word: يُسَيِّرُكُمۡ, places: ['10:22:3'], shatibiyyah: [746], durrah: {abu_jafar: [128]}}
+- {word: مَّتَٰعَ, places: ['10:23:16'], shatibiyyah: [746]}
+- {word: قِطَعٗا, places: ['10:27:18'], shatibiyyah: [747], durrah: {yaqub: [128]}}
+- {word: تَبۡلُواْ, places: ['10:30:2'], shatibiyyah: [747]}
+- {word: كَلِمَتُ, places: ['10:33:3', '10:96:5', '40:6:3'], shatibiyyah: [661]}
+- {word: يَهِدِّيٓ, places: ['10:35:22'], shatibiyyah: [748], durrah: {abu_jafar: [129], yaqub: [129]}}
+- {word: تَصۡدِيقَ, places: ['10:37:11', '12:111:13'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: وَلَٰكِنَّ, places: ['10:44:7'], shatibiyyah: [748, 749]}
+- {word: ٱلنَّاسَ, places: ['10:44:8'], shatibiyyah: [748, 749]}
+- {word: يَحۡشُرُهُمۡ, places: ['10:45:2'], shatibiyyah: [667]}
+- {word: أَرَءَيۡتُمۡ, places: ['10:50:2', '10:59:2', '11:28:3', '11:63:3', '11:88:3', '28:71:2', '28:72:2', '35:40:2', '41:52:2', '46:4:2', '46:10:2', '67:28:2', '67:30:2'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: فَلۡيَفۡرَحُواْ, places: ['10:58:6'], durrah: {yaqub: [129]}}
+- {word: يَجۡمَعُونَ, places: ['10:58:10'], shatibiyyah: [749], durrah: {abu_jafar: [129, 130], yaqub: [129]}}
+- {word: يَعۡزُبُ, places: ['10:61:22', '34:3:14'], shatibiyyah: [750]}
+- {word: أَصۡغَرَ, places: ['10:61:34'], shatibiyyah: [750], durrah: {yaqub: [130]}}
+- {word: أَكۡبَرَ, places: ['10:61:38'], shatibiyyah: [750], durrah: {yaqub: [130]}}
+- {word: فَأَجۡمِعُوٓاْ, places: ['10:71:20'], durrah: {yaqub: [130]}}
+- {word: وَشُرَكَآءَكُمۡ, places: ['10:71:22'], durrah: {yaqub: [130]}}
+- {word: ٱلسِّحۡرُۖ, places: ['10:81:8'], shatibiyyah: [751], durrah: {abu_jafar: [130, 131], yaqub: [131]}}
+- {word: لِيُضِلُّواْ, places: ['10:88:14'], shatibiyyah: [663]}
+- {word: تَتَّبِعَآنِّ, places: ['10:89:7'], shatibiyyah: [752]}
+- {word: أَنَّهُۥ, places: ['10:90:16'], shatibiyyah: [753]}
+- {word: نُنَجِّيكَ, places: ['10:92:2'], durrah: {yaqub: [106, 107]}}
+- {word: فَسۡـَٔلِ, places: ['10:94:8', '17:101:7', '23:113:7', '25:59:15'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: وَيَجۡعَلُ, places: ['10:100:9'], shatibiyyah: [753]}
+- {word: نُنَجِّي, places: ['10:103:2'], durrah: {yaqub: [106, 107]}}
+- {word: نُنجِ, places: ['10:103:9'], shatibiyyah: [753, 754], durrah: {yaqub: [106, 107]}}
+- {word: إِنِّي, places: ['11:25:6'], shatibiyyah: [755], durrah: {abu_jafar: [131], khalaf_ashir: [131]}}
+- {word: بَادِيَ, places: ['11:27:19'], shatibiyyah: [755], durrah: {yaqub: [131]}}
+- {word: فَعُمِّيَتۡ, places: ['11:28:14'], shatibiyyah: [756]}
+- {word: كُلّٖ, places: ['11:40:11', '23:27:16'], shatibiyyah: [756]}
+- {word: مَجۡر۪ىٰهَا, places: ['11:41:6'], shatibiyyah: [756, 757]}
+- {word: وَهِيَ, places: ['11:42:1', '11:102:7', '18:42:10', '22:45:5', '22:45:7', '22:48:6', '27:88:5', '41:11:5', '67:7:7'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: يَٰبُنَيَّ, places: ['11:42:13', '12:5:2', '31:16:1', '37:102:6'], shatibiyyah: [757]}
+- {word: وَغِيضَ, places: ['11:44:7'], shatibiyyah: [447], durrah: {yaqub: [62, 63]}}
+- {word: عَمَلٌ, places: ['11:46:8'], shatibiyyah: [759], durrah: {yaqub: [132]}}
+- {word: غَيۡرُ, places: ['11:46:9'], shatibiyyah: [759], durrah: {yaqub: [132]}}
+- {word: تَسۡـَٔلۡنِ, places: ['11:46:12'], shatibiyyah: [760]}
+- {word: يَوۡمِئِذٍۚ, places: ['11:66:13', '27:89:10', '70:11:8'], shatibiyyah: [761]}
+- {word: ثَمُودَاْ, places: ['11:68:7'], shatibiyyah: [762], durrah: {yaqub: [132], khalaf_ashir: [132]}}
+- {word: لِّثَمُودَ, places: ['11:68:12'], shatibiyyah: [763]}
+- {word: سَلَٰمٞۖ, places: ['11:69:9', '51:25:7'], shatibiyyah: [764], durrah: {khalaf_ashir: [132, 133]}}
+- {word: يَعۡقُوبَ, places: ['11:71:9'], shatibiyyah: [763], durrah: {khalaf_ashir: [133]}}
+- {word: سِيٓءَ, places: ['11:77:5', '29:33:6'], shatibiyyah: [448], durrah: {yaqub: [62, 63]}}
+- {word: فَأَسۡرِ, places: ['11:81:9', '15:65:1', '44:23:1'], shatibiyyah: [765]}
+- {word: ٱمۡرَأَتَكَۖ, places: ['11:81:19'], shatibiyyah: [765], durrah: {yaqub: [133]}}
+- {word: أَصَلَوٰتُكَ, places: ['11:87:3'], shatibiyyah: [733, 734]}
+- {word: تَكَلَّمُ, places: ['11:105:4'], shatibiyyah: [526, 530]}
+- {word: سُعِدُواْ, places: ['11:108:3'], shatibiyyah: [766]}
+- {word: وَإِنَّ, places: ['11:111:1'], shatibiyyah: [766], durrah: {abu_jafar: [133]}}
+- {word: لَّمَّا, places: ['11:111:3', '36:32:3', '86:4:4'], shatibiyyah: [767], durrah: {abu_jafar: [134], khalaf_ashir: [134]}}
+- {word: وَزُلَفٗا, places: ['11:114:5'], durrah: {abu_jafar: [134, 135]}}
+- {word: بَقِيَّةٖ, places: ['11:116:8'], durrah: {abu_jafar: [135]}}
+- {word: يُرۡجَعُ, places: ['11:123:6'], shatibiyyah: [768], durrah: {abu_jafar: [63, 64]}}
+- {word: تَعۡمَلُونَ, places: ['11:123:16', '27:93:11'], shatibiyyah: [769], durrah: {yaqub: [135]}}
+- {word: قُرۡءَٰنًا, places: ['12:2:3', '12:3:10', '43:3:3', '43:31:5'], shatibiyyah: [502]}
+- {word: يَٰٓأَبَتِ, places: ['12:4:5', '12:100:9', '19:42:4', '19:43:1', '19:44:1', '19:45:1', '28:26:3', '37:102:17'], shatibiyyah: [772], durrah: {abu_jafar: [136]}}
+- {word: ءَايَٰتٞ, places: ['12:7:6'], shatibiyyah: [772]}
+- {word: غَيَٰبَتِ, places: ['12:10:9', '12:15:8'], shatibiyyah: [773]}
+- {word: تَأۡمَ۬نَّا, places: ['12:11:6'], durrah: {abu_jafar: [16]}}
+- {word: يَرۡتَعۡ, places: ['12:12:4'], shatibiyyah: [774, 775], durrah: {yaqub: [136, 137]}}
+- {word: وَيَلۡعَبۡ, places: ['12:12:5'], shatibiyyah: [774], durrah: {yaqub: [136, 137]}}
+- {word: لَيَحۡزُنُنِيٓ, places: ['12:13:3'], shatibiyyah: [578], durrah: {abu_jafar: [91]}}
+- {word: يَٰبُشۡرَىٰ, places: ['12:19:8'], shatibiyyah: [775, 776], durrah: {abu_jafar: [45], yaqub: [44]}}
+- {word: هَيۡتَ, places: ['12:23:11'], shatibiyyah: [777]}
+- {word: ٱلۡمُخۡلَصِينَ, places: ['12:24:19', '15:40:4', '37:40:4', '37:74:4', '37:128:4', '37:160:4', '37:169:4', '38:83:4'], shatibiyyah: [778]}
+- {word: حَٰشَ, places: ['12:31:23', '12:51:10'], shatibiyyah: [779], durrah: {yaqub: [136, 137]}}
+- {word: ٱلسِّجۡنُ, places: ['12:33:3'], durrah: {yaqub: [136, 137]}}
+- {word: دَأَبٗا, places: ['12:47:5'], shatibiyyah: [779]}
+- {word: يَعۡصِرُونَ, places: ['12:49:11'], shatibiyyah: [779]}
+- {word: فَسۡـَٔلۡهُ, places: ['12:50:12', '12:82:1'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: يَشَآءُۚ, places: ['12:56:9'], shatibiyyah: [780]}
+- {word: لِفِتۡيَٰنِهِ, places: ['12:62:2'], shatibiyyah: [781]}
+- {word: نَكۡتَلۡ, places: ['12:63:13'], shatibiyyah: [780]}
+- {word: حَٰفِظٗاۖ, places: ['12:64:14'], shatibiyyah: [780]}
+- {word: نَرۡفَعُ, places: ['12:76:25'], durrah: {yaqub: [85]}}
+- {word: دَرَجَٰتٖ, places: ['12:76:26'], shatibiyyah: [651]}
+- {word: نَّشَآءُۗ, places: ['12:76:28'], durrah: {yaqub: [85]}}
+- {word: ٱسۡتَيۡـَٔسُواْ, places: ['12:80:2'], shatibiyyah: [782]}
+- {word: تَاْيۡـَٔسُواْ, places: ['12:87:8'], shatibiyyah: [782]}
+- {word: يَاْيۡـَٔسُ, places: ['12:87:14', '13:31:20'], shatibiyyah: [782]}
+- {word: أَءِنَّكَ, places: ['12:90:2'], shatibiyyah: [781], durrah: {abu_jafar: [24]}}
+- {word: نُّوحِيٓ, places: ['12:109:7', '16:43:7', '21:7:6', '21:25:8'], shatibiyyah: [783]}
+- {word: ٱسۡتَيۡـَٔسَ, places: ['12:110:3'], shatibiyyah: [782]}
+- {word: كُذِبُواْ, places: ['12:110:8'], shatibiyyah: [784], durrah: {abu_jafar: [137]}}
+- {word: فَنُجِّيَ, places: ['12:110:11'], shatibiyyah: [784], durrah: {yaqub: [137]}}
+- {word: وَزَرۡعٞ, places: ['13:4:8'], shatibiyyah: [787]}
+- {word: وَنَخِيلٞ, places: ['13:4:9'], shatibiyyah: [787]}
+- {word: صِنۡوَانٞ, places: ['13:4:10'], shatibiyyah: [787]}
+- {word: وَغَيۡرُ, places: ['13:4:11'], shatibiyyah: [787]}
+- {word: يُسۡقَىٰ, places: ['13:4:13'], shatibiyyah: [788], durrah: {yaqub: [137]}}
+- {word: وَنُفَضِّلُ, places: ['13:4:16'], shatibiyyah: [788]}
+- {word: ٱلۡأُكُلِۚ, places: ['13:4:21'], shatibiyyah: [524], durrah: {abu_jafar: [74, 75]}}
+- {word: أَءِذَا, places: ['13:5:5', '17:49:2', '17:98:7', '23:82:2', '32:10:2', '37:53:1'], shatibiyyah: [789, 790], durrah: {abu_jafar: [25]}}
+- {word: أَءِنَّا, places: ['13:5:8', '17:49:6', '17:98:11', '23:82:7', '32:10:6', '37:53:6'], shatibiyyah: [789, 791, 792], durrah: {abu_jafar: [25], yaqub: [26]}}
+- {word: تَسۡتَوِي, places: ['13:16:26'], shatibiyyah: [794]}
+- {word: يُوقِدُونَ, places: ['13:17:13'], shatibiyyah: [795]}
+- {word: قُرۡءَانٗا, places: ['13:31:3', '41:3:4', '41:26:7', '41:44:3', '42:7:4', '72:1:12'], shatibiyyah: [502]}
+- {word: وَصُدُّواْ, places: ['13:33:30'], shatibiyyah: [795], durrah: {yaqub: [137]}}
+- {word: وَيُثۡبِتُۖ, places: ['13:39:5'], shatibiyyah: [796]}
+- {word: ٱلۡكُفَّٰرُ, places: ['13:42:15'], shatibiyyah: [796], durrah: {yaqub: [137]}}
+- {word: ٱللَّهِ, places: ['14:2:1'], shatibiyyah: [797]}
+- {word: سُبُلَنَاۚ, places: ['14:12:9', '29:69:5'], shatibiyyah: [616], durrah: {yaqub: [76]}}
+- {word: ٱلرِّيحُ, places: ['14:18:9', '25:48:4', '42:33:4'], shatibiyyah: [490, 492]}
+- {word: خَلَقَ, places: ['14:19:5', '24:45:2'], shatibiyyah: [797, 798]}
+- {word: وَٱلۡأَرۡضَ, places: ['14:19:7'], shatibiyyah: [797, 798]}
+- {word: بِمُصۡرِخِيَّ, places: ['14:22:33'], shatibiyyah: [798], durrah: {khalaf_ashir: [139]}}
+- {word: لِّيُضِلُّواْ, places: ['14:30:4'], shatibiyyah: [800], durrah: {yaqub: [139]}}
+- {word: خِلَٰلٌ, places: ['14:31:21'], shatibiyyah: [519, 520]}
+- {word: أَفۡـِٔدَةٗ, places: ['14:37:17'], shatibiyyah: [800]}
+- {word: تَحۡسَبَنَّ, places: ['14:42:2', '14:47:2'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: لِتَزُولَ, places: ['14:46:10'], shatibiyyah: [801]}
+- {word: وَقُرۡءَانٖ, places: ['15:1:5', '15:87:6', '15:91:3'], shatibiyyah: [502]}
+- {word: رُّبَمَا, places: ['15:2:1'], shatibiyyah: [802]}
+- {word: نُنَزِّلُ, places: ['15:8:2'], shatibiyyah: [526, 529, 802, 803]}
+- {word: ٱلۡمَلَٰٓئِكَةَ, places: ['15:8:3'], shatibiyyah: [803]}
+- {word: سُكِّرَتۡ, places: ['15:15:3'], shatibiyyah: [802]}
+- {word: عَلَيَّ, places: ['15:41:4'], durrah: {yaqub: [139]}}
+- {word: جُزۡءٞ, places: ['15:44:7'], shatibiyyah: [524]}
+- {word: وَعُيُونٍ, places: ['15:45:5', '26:57:4', '26:134:2', '26:147:3', '44:25:5', '44:52:3', '51:15:5', '77:41:5'], shatibiyyah: [628], durrah: {khalaf_ashir: [102]}}
+- {word: نُبَشِّرُكَ, places: ['15:53:5', '19:7:3'], shatibiyyah: [555, 556], durrah: {khalaf_ashir: [87]}}
+- {word: تُبَشِّرُونَ, places: ['15:54:8'], shatibiyyah: [804], durrah: {abu_jafar: [140]}}
+- {word: يَقۡنَطُ, places: ['15:56:3'], shatibiyyah: [805], durrah: {khalaf_ashir: [140]}}
+- {word: لَمُنَجُّوهُمۡ, places: ['15:59:5'], shatibiyyah: [806], durrah: {yaqub: [106, 107]}}
+- {word: قَدَّرۡنَآ, places: ['15:60:3'], shatibiyyah: [807]}
+- {word: فَٱصۡدَعۡ, places: ['15:94:1'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: يُنَزِّلُ, places: ['16:2:1'], shatibiyyah: [468], durrah: {yaqub: [140, 141]}}
+- {word: ٱلۡمَلَٰٓئِكَةَ, places: ['16:2:2'], durrah: {yaqub: [140, 141]}}
+- {word: بِشِقِّ, places: ['16:7:9'], durrah: {abu_jafar: [141]}}
+- {word: قَصۡدُ, places: ['16:9:3'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: يُنۢبِتُ, places: ['16:11:1'], shatibiyyah: [808]}
+- {word: وَٱلۡقَمَرَۖ, places: ['16:12:6'], shatibiyyah: [687, 688]}
+- {word: وَٱلنُّجُومُ, places: ['16:12:7'], shatibiyyah: [687, 688]}
+- {word: مُسَخَّرَٰتُۢ, places: ['16:12:8'], shatibiyyah: [687, 688]}
+- {word: يَدۡعُونَ, places: ['16:20:2'], shatibiyyah: [808], durrah: {yaqub: [141]}}
+- {word: تُشَٰٓقُّونَ, places: ['16:27:10'], shatibiyyah: [809], durrah: {abu_jafar: [141]}}
+- {word: تَتَوَفَّىٰهُمُ, places: ['16:28:2', '16:32:2'], shatibiyyah: [809]}
+- {word: يَهۡدِي, places: ['16:37:8'], shatibiyyah: [810]}
+- {word: فَيَكُونُ, places: ['16:40:10', '36:82:10'], shatibiyyah: [478]}
+- {word: فَسۡـَٔلُوٓاْ, places: ['16:43:9', '21:7:8', '21:63:6'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: يَرَوۡاْ, places: ['16:48:2'], shatibiyyah: [810]}
+- {word: يَتَفَيَّؤُاْ, places: ['16:48:9'], shatibiyyah: [811]}
+- {word: مُّفۡرَطُونَ, places: ['16:62:17'], shatibiyyah: [811], durrah: {abu_jafar: [141]}}
+- {word: نُّسۡقِيكُم, places: ['16:66:6', '23:21:6'], shatibiyyah: [812], durrah: {abu_jafar: [142], yaqub: [142]}}
+- {word: يَجۡحَدُونَ, places: ['16:71:22'], shatibiyyah: [812], durrah: {yaqub: [142]}}
+- {word: أُمَّهَٰتِكُمۡ, places: ['16:78:5', '24:61:25', '39:6:18', '53:32:24'], shatibiyyah: [590, 591], durrah: {khalaf_ashir: [94]}}
+- {word: يَرَوۡاْ, places: ['16:79:2'], shatibiyyah: [810], durrah: {yaqub: [142]}}
+- {word: ظَعۡنِكُمۡ, places: ['16:80:15'], shatibiyyah: [813]}
+- {word: وَلَنَجۡزِيَنَّ, places: ['16:96:8'], shatibiyyah: [813, 814], durrah: {abu_jafar: [143]}}
+- {word: يُنَزِّلُ, places: ['16:101:9'], shatibiyyah: [468], durrah: {yaqub: [143]}}
+- {word: يُلۡحِدُونَ, places: ['16:103:10'], shatibiyyah: [708, 709]}
+- {word: فُتِنُواْ, places: ['16:110:9'], shatibiyyah: [815]}
+- {word: إِبۡرَٰهِيمَ, places: ['16:120:2', '16:123:7', '19:41:4', '19:46:6', '19:58:17', '29:31:4'], shatibiyyah: [480, 482]}
+- {word: ضَيۡقٖ, places: ['16:127:12', '27:70:7'], shatibiyyah: [815]}
+- {word: تَتَّخِذُواْ, places: ['17:2:9'], shatibiyyah: [816], durrah: {yaqub: [143]}}
+- {word: لِيَسُـُٔواْ, places: ['17:7:12'], shatibiyyah: [816, 817]}
+- {word: وَيُبَشِّرُ, places: ['17:9:8', '18:2:7'], shatibiyyah: [555], durrah: {khalaf_ashir: [87]}}
+- {word: وَنُخۡرِجُ, places: ['17:13:7'], durrah: {abu_jafar: [143, 144], yaqub: [143, 144]}}
+- {word: يَلۡقَىٰهُ, places: ['17:13:12'], shatibiyyah: [817], durrah: {abu_jafar: [144]}}
+- {word: أَمَرۡنَا, places: ['17:16:6'], durrah: {yaqub: [144]}}
+- {word: يَبۡلُغَنَّ, places: ['17:23:10'], shatibiyyah: [817, 818]}
+- {word: أُفّٖ, places: ['17:23:19', '21:67:1', '46:17:4'], shatibiyyah: [818], durrah: {yaqub: [145]}}
+- {word: خِطۡـٔٗا, places: ['17:31:12'], shatibiyyah: [819], durrah: {abu_jafar: [145]}}
+- {word: يُسۡرِف, places: ['17:33:17'], shatibiyyah: [820]}
+- {word: بِٱلۡقِسۡطَاسِ, places: ['17:35:6', '26:182:2'], shatibiyyah: [820]}
+- {word: سَيِّئُهُۥ, places: ['17:38:4'], shatibiyyah: [821]}
+- {word: لِيَذَّكَّرُواْ, places: ['17:41:6', '25:50:4'], shatibiyyah: [822]}
+- {word: يَقُولُونَ, places: ['17:42:7'], shatibiyyah: [823]}
+- {word: يَقُولُونَ, places: ['17:43:4'], shatibiyyah: [823, 824]}
+- {word: تُسَبِّحُ, places: ['17:44:1'], shatibiyyah: [824]}
+- {word: أَرَءَيۡتَكَ, places: ['17:62:2'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: وَرَجِلِكَ, places: ['17:64:9'], shatibiyyah: [824]}
+- {word: يَخۡسِفَ, places: ['17:68:3'], shatibiyyah: [825], durrah: {yaqub: [145]}}
+- {word: يُرۡسِلَ, places: ['17:68:8'], shatibiyyah: [825], durrah: {yaqub: [145]}}
+- {word: يُعِيدَكُمۡ, places: ['17:69:4'], shatibiyyah: [825], durrah: {yaqub: [145]}}
+- {word: فَيُرۡسِلَ, places: ['17:69:8'], shatibiyyah: [825], durrah: {yaqub: [145]}}
+- {word: ٱلرِّيحِ, places: ['17:69:12'], durrah: {abu_jafar: [146]}}
+- {word: فَيُغۡرِقَكُم, places: ['17:69:13'], shatibiyyah: [825], durrah: {abu_jafar: [146], yaqub: [146]}}
+- {word: خِلَٰفَكَ, places: ['17:76:11'], shatibiyyah: [826], durrah: {yaqub: [147]}}
+- {word: وَنُنَزِّلُ, places: ['17:82:1'], shatibiyyah: [468, 469]}
+- {word: وَنَـَٔا, places: ['17:83:6', '41:51:6'], shatibiyyah: [826], durrah: {abu_jafar: [147]}}
+- {word: تَفۡجُرَ, places: ['17:90:6'], shatibiyyah: [827], durrah: {yaqub: [147]}}
+- {word: كِسَفًا, places: ['17:92:7'], shatibiyyah: [827]}
+- {word: تُنَزِّلَ, places: ['17:93:15'], shatibiyyah: [468, 469]}
+- {word: قُلۡ, places: ['17:93:19'], shatibiyyah: [829]}
+- {word: عَلِمۡتَ, places: ['17:102:3'], shatibiyyah: [829]}
+- {word: عِوَجَاۜ, places: ['18:1:11'], shatibiyyah: [830]}
+- {word: لَّدُنۡهُ, places: ['18:2:6'], shatibiyyah: [832, 833]}
+- {word: مِّرۡفَقٗا, places: ['18:16:19'], shatibiyyah: [834]}
+- {word: تَّزَٰوَرُ, places: ['18:17:5'], shatibiyyah: [834, 835], durrah: {yaqub: [148]}}
+- {word: وَتَحۡسَبُهُمۡ, places: ['18:18:1', '18:104:8'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: وَلَمُلِئۡتَ, places: ['18:18:20'], shatibiyyah: [835]}
+- {word: رُعۡبٗا, places: ['18:18:22'], shatibiyyah: [572], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: بِوَرِقِكُمۡ, places: ['18:19:23'], shatibiyyah: [836], durrah: {yaqub: [148]}}
+- {word: مِاْئَةٖ, places: ['18:25:5'], shatibiyyah: [837]}
+- {word: يُشۡرِكُ, places: ['18:26:20'], shatibiyyah: [837]}
+- {word: ثَمَرٞ, places: ['18:34:3'], shatibiyyah: [838], durrah: {abu_jafar: [148], yaqub: [148]}}
+- {word: مِّنۡهَا, places: ['18:36:11'], shatibiyyah: [839]}
+- {word: لَّٰكِنَّا۠, places: ['18:38:1'], shatibiyyah: [839], durrah: {abu_jafar: [149], yaqub: [149]}}
+- {word: بِثَمَرِهِۦ, places: ['18:42:2'], shatibiyyah: [838], durrah: {abu_jafar: [148], yaqub: [148]}}
+- {word: تَكُن, places: ['18:43:2'], shatibiyyah: [840]}
+- {word: ٱلۡوَلَٰيَةُ, places: ['18:44:2'], shatibiyyah: [724]}
+- {word: ٱلۡحَقِّۚ, places: ['18:44:4'], shatibiyyah: [840], durrah: {yaqub: [149]}}
+- {word: عُقۡبٗا, places: ['18:44:9'], shatibiyyah: [841]}
+- {word: نُسَيِّرُ, places: ['18:47:2'], shatibiyyah: [841, 842], durrah: {yaqub: [149]}}
+- {word: ٱلۡجِبَالَ, places: ['18:47:3'], shatibiyyah: [841, 842], durrah: {yaqub: [149]}}
+- {word: أَشۡهَدتُّهُمۡ, places: ['18:51:2'], durrah: {abu_jafar: [150]}}
+- {word: كُنتُ, places: ['18:51:10'], durrah: {abu_jafar: [150]}}
+- {word: يَقُولُ, places: ['18:52:2'], shatibiyyah: [842], durrah: {khalaf_ashir: [150]}}
+- {word: قُبُلٗا, places: ['18:55:19'], shatibiyyah: [660], durrah: {abu_jafar: [150]}}
+- {word: لِمَهۡلِكِهِم, places: ['18:59:7'], shatibiyyah: [843]}
+- {word: أَرَءَيۡتَ, places: ['18:63:2', '25:43:1', '96:9:1', '96:11:1', '96:13:1', '107:1:1'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: أَنسَىٰنِيهُ, places: ['18:63:11'], shatibiyyah: [844]}
+- {word: رُشۡدٗا, places: ['18:66:11'], shatibiyyah: [698, 699]}
+- {word: تَسۡـَٔلۡنِي, places: ['18:70:5'], shatibiyyah: [760]}
+- {word: لِتُغۡرِقَ, places: ['18:71:10'], shatibiyyah: [845]}
+- {word: أَهۡلَهَا, places: ['18:71:11'], shatibiyyah: [845]}
+- {word: عُسۡرٗا, places: ['18:73:10'], durrah: {abu_jafar: [74, 75]}}
+- {word: زَكِيَّةَۢ, places: ['18:74:10'], shatibiyyah: [846], durrah: {yaqub: [151]}}
+- {word: نُّكۡرٗا, places: ['18:74:16', '18:87:13', '65:8:14'], shatibiyyah: [616, 618], durrah: {yaqub: [76]}}
+- {word: لَّدُنِّي, places: ['18:76:12'], shatibiyyah: [846, 847]}
+- {word: لَتَّخَذۡتَ, places: ['18:77:22'], shatibiyyah: [847]}
+- {word: يُبۡدِلَهُمَا, places: ['18:81:3'], shatibiyyah: [848], durrah: {yaqub: [151]}}
+- {word: رُحۡمٗا, places: ['18:81:9'], shatibiyyah: [616, 618], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: فَأَتۡبَعَ, places: ['18:85:1', '18:89:2', '18:92:2'], shatibiyyah: [849]}
+- {word: حَمِئَةٖ, places: ['18:86:10'], shatibiyyah: [849], durrah: {abu_jafar: [150]}}
+- {word: جَزَآءً, places: ['18:88:7'], shatibiyyah: [850], durrah: {yaqub: [151]}}
+- {word: يُسۡرٗا, places: ['18:88:13', '51:3:2', '65:4:28', '65:7:25', '94:5:4', '94:6:4'], durrah: {abu_jafar: [74, 75]}}
+- {word: ٱلسَّدَّيۡنِ, places: ['18:93:5'], shatibiyyah: [851], durrah: {yaqub: [151]}}
+- {word: يَفۡقَهُونَ, places: ['18:93:12'], shatibiyyah: [852]}
+- {word: يَأۡجُوجَ, places: ['18:94:5', '21:96:4'], shatibiyyah: [852]}
+- {word: وَمَأۡجُوجَ, places: ['18:94:6', '21:96:5'], shatibiyyah: [852]}
+- {word: خَرۡجًا, places: ['18:94:13', '23:72:3'], shatibiyyah: [853]}
+- {word: سَدّٗا, places: ['18:94:19'], shatibiyyah: [851], durrah: {yaqub: [151, 152]}}
+- {word: مَكَّنِّي, places: ['18:95:3'], shatibiyyah: [854]}
+- {word: ءَاتُونِي, places: ['18:96:1'], shatibiyyah: [855, 856, 857]}
+- {word: ٱلصَّدَفَيۡنِ, places: ['18:96:8'], shatibiyyah: [854, 855]}
+- {word: ءَاتُونِيٓ, places: ['18:96:16'], shatibiyyah: [855, 856, 857], durrah: {khalaf_ashir: [152]}}
+- {word: ٱسۡطَٰعُوٓاْ, places: ['18:97:2'], shatibiyyah: [858], durrah: {khalaf_ashir: [152]}}
+- {word: تَنفَدَ, places: ['18:109:12'], shatibiyyah: [858]}
+- {word: يَرِثُنِي, places: ['19:6:1'], shatibiyyah: [860], durrah: {yaqub: [153]}}
+- {word: وَيَرِثُ, places: ['19:6:2'], shatibiyyah: [860], durrah: {yaqub: [153]}}
+- {word: عِتِيّٗا, places: ['19:8:14', '19:69:10'], shatibiyyah: [861], durrah: {khalaf_ashir: [153]}}
+- {word: خَلَقۡتُكَ, places: ['19:9:9'], shatibiyyah: [860], durrah: {khalaf_ashir: [153]}}
+- {word: لِأَهَبَ, places: ['19:19:6'], shatibiyyah: [862], durrah: {abu_jafar: [153]}}
+- {word: مِتُّ, places: ['19:23:8', '19:66:5', '21:34:8'], shatibiyyah: [574], durrah: {abu_jafar: [89]}}
+- {word: نَسۡيٗا, places: ['19:23:12'], shatibiyyah: [862], durrah: {khalaf_ashir: [154]}}
+- {word: مِن, places: ['19:24:2'], shatibiyyah: [863], durrah: {yaqub: [154]}}
+- {word: تَحۡتِهَآ, places: ['19:24:3'], shatibiyyah: [863], durrah: {yaqub: [154]}}
+- {word: تُسَٰقِطۡ, places: ['19:25:5'], shatibiyyah: [863, 864], durrah: {yaqub: [154], khalaf_ashir: [154, 155]}}
+- {word: نَبِيّٗا, places: ['19:30:8', '19:41:8', '19:49:14', '19:51:10', '19:53:7', '19:54:11', '19:56:8', '37:112:3'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: قَوۡلَ, places: ['19:34:5'], shatibiyyah: [864], durrah: {yaqub: [155]}}
+- {word: وَإِنَّ, places: ['19:36:1'], shatibiyyah: [865], durrah: {yaqub: [155]}}
+- {word: مُخۡلَصٗا, places: ['19:51:7'], shatibiyyah: [778]}
+- {word: وَبُكِيّٗا۩, places: ['19:58:29'], shatibiyyah: [860, 861], durrah: {khalaf_ashir: [153]}}
+- {word: يَدۡخُلُونَ, places: ['19:60:8', '40:40:18'], shatibiyyah: [606, 607], durrah: {abu_jafar: [97]}}
+- {word: نُورِثُ, places: ['19:63:4'], durrah: {yaqub: [155]}}
+- {word: أَءِذَا, places: ['19:66:3'], shatibiyyah: [865]}
+- {word: يَذۡكُرُ, places: ['19:67:2'], shatibiyyah: [822, 823], durrah: {abu_jafar: [155]}}
+- {word: جِثِيّٗا, places: ['19:68:8', '19:72:8'], shatibiyyah: [861], durrah: {khalaf_ashir: [153]}}
+- {word: صِلِيّٗا, places: ['19:70:8'], shatibiyyah: [861], durrah: {khalaf_ashir: [153]}}
+- {word: نُنَجِّي, places: ['19:72:2'], shatibiyyah: [866], durrah: {yaqub: [106, 107]}}
+- {word: مَّقَامٗا, places: ['19:73:14'], shatibiyyah: [866]}
+- {word: وَرِءۡيٗا, places: ['19:74:9'], shatibiyyah: [866], durrah: {abu_jafar: [28, 29]}}
+- {word: أَفَرَءَيۡتَ, places: ['19:77:1', '45:23:1'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: وَوَلَدًا, places: ['19:77:8', '19:88:4', '19:91:4', '19:92:6'], shatibiyyah: [867], durrah: {khalaf_ashir: [156]}}
+- {word: وَلَدٗا, places: ['19:88:4', '19:91:4', '19:92:6'], shatibiyyah: [867], durrah: {khalaf_ashir: [156]}}
+- {word: تَكَادُ, places: ['19:90:1', '42:5:1'], shatibiyyah: [868], durrah: {abu_jafar: [156]}}
+- {word: يَتَفَطَّرۡنَ, places: ['19:90:3', '42:5:3'], shatibiyyah: [868, 869]}
+- {word: لِتُبَشِّرَ, places: ['19:97:4'], shatibiyyah: [555, 556], durrah: {khalaf_ashir: [87]}}
+- {word: لِأَهۡلِهِ, places: ['20:10:5', '28:29:13'], shatibiyyah: [871], durrah: {khalaf_ashir: [21]}}
+- {word: إِنِّيٓ, places: ['20:12:1'], shatibiyyah: [871], durrah: {abu_jafar: [156], yaqub: [156]}}
+- {word: طُوٗى, places: ['20:12:9', '79:16:6'], shatibiyyah: [872]}
+- {word: وَأَنَا, places: ['20:13:1'], shatibiyyah: [872, 873], durrah: {khalaf_ashir: [157]}}
+- {word: ٱخۡتَرۡتُكَ, places: ['20:13:2'], shatibiyyah: [872], durrah: {khalaf_ashir: [157]}}
+- {word: ٱشۡدُدۡ, places: ['20:31:1'], shatibiyyah: [873]}
+- {word: وَأَشۡرِكۡهُ, places: ['20:32:1'], shatibiyyah: [873]}
+- {word: وَلِتُصۡنَعَ, places: ['20:39:20'], durrah: {abu_jafar: [157]}}
+- {word: مَهۡدٗا, places: ['20:53:5', '43:10:5'], shatibiyyah: [874]}
+- {word: نُخۡلِفُهُۥ, places: ['20:58:9'], durrah: {abu_jafar: [157]}}
+- {word: سُوٗى, places: ['20:58:14'], shatibiyyah: [874, 875], durrah: {yaqub: [157]}}
+- {word: فَيُسۡحِتَكُم, places: ['20:61:10'], shatibiyyah: [876], durrah: {yaqub: [158]}}
+- {word: إِنۡ, places: ['20:63:2'], shatibiyyah: [876]}
+- {word: هَٰذَٰنِ, places: ['20:63:3'], shatibiyyah: [877], durrah: {yaqub: [158]}}
+- {word: فَأَجۡمِعُواْ, places: ['20:64:1'], shatibiyyah: [877], durrah: {yaqub: [158]}}
+- {word: يُخَيَّلُ, places: ['20:66:7'], shatibiyyah: [878], durrah: {yaqub: [158]}}
+- {word: تَلۡقَفۡ, places: ['20:69:5'], shatibiyyah: [526, 528, 694, 878]}
+- {word: سَٰحِرٖۖ, places: ['20:69:11'], shatibiyyah: [878]}
+- {word: أَسۡرِ, places: ['20:77:6', '26:52:5'], shatibiyyah: [765]}
+- {word: تَخَٰفُ, places: ['20:77:15'], shatibiyyah: [879], durrah: {khalaf_ashir: [159]}}
+- {word: أَنجَيۡنَٰكُم, places: ['20:80:4'], shatibiyyah: [879]}
+- {word: وَوَٰعَدۡنَٰكُمۡ, places: ['20:80:7'], shatibiyyah: [453, 879], durrah: {abu_jafar: [66]}}
+- {word: رَزَقۡنَٰكُمۡ, places: ['20:81:5'], shatibiyyah: [879]}
+- {word: فَيَحِلَّ, places: ['20:81:9'], shatibiyyah: [880]}
+- {word: يَحۡلِلۡ, places: ['20:81:13'], shatibiyyah: [880]}
+- {word: أَثَرِي, places: ['20:84:5'], durrah: {yaqub: [159]}}
+- {word: بِمَلۡكِنَا, places: ['20:87:5'], shatibiyyah: [881]}
+- {word: حُمِّلۡنَآ, places: ['20:87:7'], shatibiyyah: [881, 882], durrah: {yaqub: [159]}}
+- {word: يَبۡنَؤُمَّ, places: ['20:94:2'], shatibiyyah: [701]}
+- {word: يَبۡصُرُواْ, places: ['20:96:5'], shatibiyyah: [882]}
+- {word: تُخۡلَفَهُۥۖ, places: ['20:97:15'], shatibiyyah: [882, 883]}
+- {word: لَّنُحَرِّقَنَّهُۥ, places: ['20:97:23'], durrah: {abu_jafar: [160]}}
+- {word: يُنفَخُ, places: ['20:102:2'], shatibiyyah: [883], durrah: {yaqub: [160]}}
+- {word: يَخَافُ, places: ['20:112:8'], shatibiyyah: [884]}
+- {word: يُقۡضَىٰٓ, places: ['20:114:11'], durrah: {yaqub: [161]}}
+- {word: وَحۡيُهُۥۖ, places: ['20:114:13'], durrah: {yaqub: [161]}}
+- {word: وَأَنَّكَ, places: ['20:119:1'], shatibiyyah: [884], durrah: {abu_jafar: [161]}}
+- {word: تَرۡضَىٰ, places: ['20:130:20'], shatibiyyah: [885]}
+- {word: زَهۡرَةَ, places: ['20:131:10'], durrah: {yaqub: [162]}}
+- {word: تَأۡتِهِم, places: ['20:133:8'], shatibiyyah: [885], durrah: {abu_jafar: [162]}}
+- {word: قَالَ, places: ['21:4:1'], shatibiyyah: [887]}
+- {word: أَوَلَمۡ, places: ['21:30:1'], shatibiyyah: [887]}
+- {word: يَسۡمَعُ, places: ['21:45:6'], shatibiyyah: [888]}
+- {word: ٱلصُّمُّ, places: ['21:45:7'], shatibiyyah: [888]}
+- {word: مِثۡقَالَ, places: ['21:47:12', '31:16:5'], shatibiyyah: [889]}
+- {word: وَضِيَآءٗ, places: ['21:48:6'], shatibiyyah: [742]}
+- {word: جُذَٰذًا, places: ['21:58:2'], shatibiyyah: [890]}
+- {word: لِتُحۡصِنَكُم, places: ['21:80:5'], shatibiyyah: [890], durrah: {abu_jafar: [162], yaqub: [162]}}
+- {word: ٱلرِّيحَ, places: ['21:81:2', '38:36:3'], durrah: {abu_jafar: [146, 147]}}
+- {word: نَّقۡدِرَ, places: ['21:87:9'], durrah: {yaqub: [162, 163]}}
+- {word: نُـۨجِي, places: ['21:88:7'], shatibiyyah: [891]}
+- {word: وَحَرَٰمٌ, places: ['21:95:1'], shatibiyyah: [891], durrah: {khalaf_ashir: [163]}}
+- {word: فُتِحَتۡ, places: ['21:96:3'], shatibiyyah: [639], durrah: {abu_jafar: [105], yaqub: [105]}}
+- {word: يَحۡزُنُهُمُ, places: ['21:103:2'], durrah: {abu_jafar: [91]}}
+- {word: نَطۡوِي, places: ['21:104:2'], durrah: {abu_jafar: [163]}}
+- {word: ٱلسَّمَآءَ, places: ['21:104:3'], durrah: {abu_jafar: [163]}}
+- {word: لِلۡكُتُبِۚ, places: ['21:104:6'], shatibiyyah: [892]}
+- {word: ٱلزَّبُورِ, places: ['21:105:4'], shatibiyyah: [613]}
+- {word: قَٰلَ, places: ['21:112:1'], shatibiyyah: [887]}
+- {word: رَبِّ, places: ['21:112:2'], durrah: {abu_jafar: [164]}}
+- {word: سُكَٰرَىٰ, places: ['22:2:15'], shatibiyyah: [893]}
+- {word: بِسُكَٰرَىٰ, places: ['22:2:18'], shatibiyyah: [893]}
+- {word: وَرَبَتۡ, places: ['22:5:64', '41:39:12'], durrah: {abu_jafar: [164]}}
+- {word: لِيُضِلَّ, places: ['22:9:3', '31:6:7', '39:8:24'], shatibiyyah: [800], durrah: {yaqub: [139]}}
+- {word: لۡيَقۡطَعۡ, places: ['22:15:16'], shatibiyyah: [893], durrah: {abu_jafar: [164], yaqub: [164]}}
+- {word: هَٰذَانِ, places: ['22:19:1'], shatibiyyah: [593]}
+- {word: وَلُؤۡلُؤٗاۖ, places: ['22:23:19'], shatibiyyah: [895], durrah: {yaqub: [165]}}
+- {word: سَوَآءً, places: ['22:25:13'], shatibiyyah: [895]}
+- {word: لۡيَقۡضُواْ, places: ['22:29:2'], shatibiyyah: [893, 894], durrah: {abu_jafar: [164], yaqub: [164]}}
+- {word: وَلۡيُوفُواْ, places: ['22:29:4'], shatibiyyah: [893, 894, 896]}
+- {word: وَلۡيَطَّوَّفُواْ, places: ['22:29:6'], shatibiyyah: [893, 894]}
+- {word: فَتَخۡطَفُهُ, places: ['22:31:13'], shatibiyyah: [896, 897]}
+- {word: مَنسَكٗا, places: ['22:34:4', '22:67:4'], shatibiyyah: [897]}
+- {word: يَنَالَ, places: ['22:37:2'], durrah: {yaqub: [165]}}
+- {word: يَنَالُهُ, places: ['22:37:8'], durrah: {yaqub: [165]}}
+- {word: يُدَٰفِعُ, places: ['22:38:3'], shatibiyyah: [898]}
+- {word: أُذِنَ, places: ['22:39:1'], shatibiyyah: [898, 899]}
+- {word: يُقَٰتَلُونَ, places: ['22:39:3'], shatibiyyah: [899]}
+- {word: لَّهُدِّمَتۡ, places: ['22:40:18'], shatibiyyah: [899]}
+- {word: فَكَأَيِّن, places: ['22:45:1', '22:48:1'], shatibiyyah: [570, 571], durrah: {abu_jafar: [33, 34]}}
+- {word: أَهۡلَكۡنَٰهَا, places: ['22:45:4'], shatibiyyah: [900]}
+- {word: تَعُدُّونَ, places: ['22:47:14'], shatibiyyah: [900]}
+- {word: مُعَٰجِزِينَ, places: ['22:51:5', '34:5:5', '34:38:5'], shatibiyyah: [901], durrah: {yaqub: [165]}}
+- {word: أُمۡنِيَّتِهِۦ, places: ['22:52:15'], durrah: {abu_jafar: [66, 67]}}
+- {word: يَدۡعُونَ, places: ['22:62:8', '31:30:8'], shatibiyyah: [902]}
+- {word: تَدۡعُونَ, places: ['22:73:9'], durrah: {yaqub: [166]}}
+- {word: لِأَمَٰنَٰتِهِمۡ, places: ['23:8:3', '70:32:3'], shatibiyyah: [903]}
+- {word: صَلَوَٰتِهِمۡ, places: ['23:9:4'], shatibiyyah: [903]}
+- {word: عِظَٰمٗا, places: ['23:14:10'], shatibiyyah: [903]}
+- {word: ٱلۡعِظَٰمَ, places: ['23:14:12'], shatibiyyah: [903, 904]}
+- {word: سَيۡنَآءَ, places: ['23:20:5'], shatibiyyah: [904], durrah: {yaqub: [166]}}
+- {word: تَنۢبُتُ, places: ['23:20:6'], shatibiyyah: [904], durrah: {yaqub: [166]}}
+- {word: مُنزَلٗا, places: ['23:29:4'], shatibiyyah: [905]}
+- {word: هَيۡهَاتَ, places: ['23:36:1', '23:36:2'], durrah: {abu_jafar: [166, 167]}}
+- {word: تَتۡرَاۖ, places: ['23:44:4'], shatibiyyah: [905], durrah: {abu_jafar: [167], yaqub: [167]}}
+- {word: رَبۡوَةٖ, places: ['23:50:8'], shatibiyyah: [525]}
+- {word: وَإِنَّ, places: ['23:52:1'], shatibiyyah: [905, 906]}
+- {word: أَيَحۡسَبُونَ, places: ['23:55:1'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: تَهۡجُرُونَ, places: ['23:67:4'], shatibiyyah: [906], durrah: {abu_jafar: [167]}}
+- {word: فَخَرَاجُ, places: ['23:72:4'], shatibiyyah: [853]}
+- {word: مِتۡنَا, places: ['23:82:3', '37:16:2', '37:53:2', '50:3:2', '56:47:4'], shatibiyyah: [574], durrah: {abu_jafar: [89]}}
+- {word: لِلَّهِۚ, places: ['23:87:2', '23:89:2'], shatibiyyah: [907]}
+- {word: عَٰلِمِ, places: ['23:92:1'], shatibiyyah: [908]}
+- {word: شِقۡوَتُنَا, places: ['23:106:5'], shatibiyyah: [908]}
+- {word: سِخۡرِيًّا, places: ['23:110:2', '38:63:2'], shatibiyyah: [909]}
+- {word: أَنَّهُمۡ, places: ['23:111:6'], shatibiyyah: [910], durrah: {khalaf_ashir: [168]}}
+- {word: قَٰلَ, places: ['23:112:1', '23:114:1'], shatibiyyah: [911], durrah: {khalaf_ashir: [168]}}
+- {word: تُرۡجَعُونَ, places: ['23:115:8'], shatibiyyah: [910], durrah: {yaqub: [63]}}
+- {word: وَفَرَضۡنَٰهَا, places: ['24:1:3'], shatibiyyah: [912], durrah: {yaqub: [168, 169]}}
+- {word: رَأۡفَةٞ, places: ['24:2:12'], shatibiyyah: [912]}
+- {word: أَرۡبَعُ, places: ['24:6:12'], shatibiyyah: [912, 913]}
+- {word: أَنَّ, places: ['24:7:2'], shatibiyyah: [686], durrah: {abu_jafar: [168, 169], yaqub: [168, 169]}}
+- {word: لَعۡنَتَ, places: ['24:7:3'], shatibiyyah: [686], durrah: {abu_jafar: [168, 169], yaqub: [168, 169]}}
+- {word: وَٱلۡخَٰمِسَةَ, places: ['24:9:1'], shatibiyyah: [913]}
+- {word: أَنَّ, places: ['24:9:2'], shatibiyyah: [913], durrah: {abu_jafar: [168, 169], yaqub: [168, 169]}}
+- {word: غَضَبَ, places: ['24:9:3'], shatibiyyah: [913], durrah: {abu_jafar: [169], yaqub: [168, 169]}}
+- {word: ٱللَّهِ, places: ['24:9:4'], shatibiyyah: [913, 914], durrah: {abu_jafar: [169]}}
+- {word: تَحۡسَبُوهُ, places: ['24:11:8', '24:15:11', '24:39:6', '24:57:2'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: كِبۡرَهُۥ, places: ['24:11:24'], durrah: {yaqub: [170]}}
+- {word: تَلَقَّوۡنَهُۥ, places: ['24:15:2'], shatibiyyah: [526, 529]}
+- {word: يَأۡتَلِ, places: ['24:22:2'], durrah: {abu_jafar: [170]}}
+- {word: تَشۡهَدُ, places: ['24:24:2'], shatibiyyah: [914]}
+- {word: جُيُوبِهِنَّۖ, places: ['24:31:18'], shatibiyyah: [628, 629], durrah: {khalaf_ashir: [102]}}
+- {word: غَيۡرِ, places: ['24:31:50'], shatibiyyah: [914], durrah: {abu_jafar: [170]}}
+- {word: أَيُّهَ, places: ['24:31:75', '55:31:3'], shatibiyyah: [382, 383]}
+- {word: مُّبَيِّنَٰتٖ, places: ['24:34:5', '24:46:4', '65:11:6'], shatibiyyah: [595]}
+- {word: دُرِّيّٞ, places: ['24:35:16'], shatibiyyah: [915], durrah: {yaqub: [170, 171], khalaf_ashir: [170, 171]}}
+- {word: يُوقَدُ, places: ['24:35:17'], shatibiyyah: [916], durrah: {abu_jafar: [171]}}
+- {word: يُسَبِّحُ, places: ['24:36:10'], shatibiyyah: [916]}
+- {word: سَحَابٞۚ, places: ['24:40:13'], shatibiyyah: [917]}
+- {word: ظُلُمَٰتُۢ, places: ['24:40:14'], shatibiyyah: [917]}
+- {word: يَذۡهَبُ, places: ['24:43:37'], durrah: {abu_jafar: [171]}}
+- {word: كُلَّ, places: ['24:45:3'], shatibiyyah: [797, 798]}
+- {word: وَيَتَّقۡهِ, places: ['24:52:7'], shatibiyyah: [162]}
+- {word: ٱسۡتَخۡلَفَ, places: ['24:55:12'], shatibiyyah: [918]}
+- {word: وَلَيُبَدِّلَنَّهُم, places: ['24:55:22'], shatibiyyah: [918], durrah: {yaqub: [171]}}
+- {word: تَحۡسَبَنَّ, places: ['24:57:2'], shatibiyyah: [538, 720], durrah: {abu_jafar: [83], khalaf_ashir: [83, 171]}}
+- {word: ثَلَٰثُ, places: ['24:58:28'], shatibiyyah: [919]}
+- {word: يَأۡكُلُ, places: ['25:8:9'], shatibiyyah: [920]}
+- {word: وَيَجۡعَل, places: ['25:10:15'], shatibiyyah: [920]}
+- {word: يَحۡشُرُهُمۡ, places: ['25:17:2'], shatibiyyah: [921], durrah: {abu_jafar: [172], yaqub: [172]}}
+- {word: فَيَقُولُ, places: ['25:17:8'], shatibiyyah: [921]}
+- {word: نَّتَّخِذَ, places: ['25:18:8'], durrah: {abu_jafar: [172]}}
+- {word: تَسۡتَطِيعُونَ, places: ['25:19:6'], shatibiyyah: [921]}
+- {word: تَشَقَّقُ, places: ['25:25:2', '50:44:2'], shatibiyyah: [923], durrah: {yaqub: [172]}}
+- {word: وَنُزِّلَ, places: ['25:25:5'], shatibiyyah: [922]}
+- {word: ٱلۡمَلَٰٓئِكَةُ, places: ['25:25:6'], shatibiyyah: [922]}
+- {word: وَثَمُودَاْ, places: ['25:38:2', '29:38:2'], shatibiyyah: [762], durrah: {yaqub: [132], khalaf_ashir: [132]}}
+- {word: تَحۡسَبُ, places: ['25:44:2'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: مَّيۡتٗا, places: ['25:49:4', '43:11:10', '50:11:6'], durrah: {abu_jafar: [71]}}
+- {word: تَأۡمُرُنَا, places: ['25:60:11'], shatibiyyah: [923], durrah: {khalaf_ashir: [173]}}
+- {word: سِرَٰجٗا, places: ['25:61:9'], shatibiyyah: [923]}
+- {word: يَذَّكَّرَ, places: ['25:62:10'], shatibiyyah: [822]}
+- {word: يَقۡتُرُواْ, places: ['25:67:7'], shatibiyyah: [924]}
+- {word: يُضَٰعَفۡ, places: ['25:69:1'], shatibiyyah: [516, 517, 924], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: وَيَخۡلُدۡ, places: ['25:69:6'], shatibiyyah: [924]}
+- {word: وَذُرِّيَّٰتِنَا, places: ['25:74:8'], shatibiyyah: [925], durrah: {yaqub: [172]}}
+- {word: وَيُلَقَّوۡنَ, places: ['25:75:6'], shatibiyyah: [925, 926]}
+- {word: نُنَزِّلۡ, places: ['26:4:3'], shatibiyyah: [468]}
+- {word: لَهُوَ, places: ['26:9:3', '26:68:3', '26:78:3', '26:80:3', '26:104:3', '26:122:3', '26:140:3', '26:159:3', '26:175:3', '26:191:3', '27:16:16', '27:78:6', '37:60:3', '37:106:3', '37:142:3', '37:145:3', '56:95:3'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: وَيَضِيقُ, places: ['26:13:1'], durrah: {yaqub: [173]}}
+- {word: يَنطَلِقُ, places: ['26:13:4'], durrah: {yaqub: [173]}}
+- {word: حَٰذِرُونَ, places: ['26:56:3'], shatibiyyah: [927]}
+- {word: أَفَرَءَيۡتُم, places: ['26:75:2', '26:205:1', '39:38:10', '53:19:1', '53:33:1', '56:58:1', '56:63:1', '56:68:1', '56:71:1'], shatibiyyah: [638], durrah: {abu_jafar: [33, 34]}}
+- {word: وَٱتَّبَعَكَ, places: ['26:111:4'], durrah: {yaqub: [173]}}
+- {word: خُلُقُ, places: ['26:137:4'], shatibiyyah: [927, 928], durrah: {abu_jafar: [173]}}
+- {word: فَٰرِهِينَ, places: ['26:149:5'], shatibiyyah: [927]}
+- {word: لۡـَٔيۡكَةِ, places: ['26:176:3', '38:13:5'], shatibiyyah: [928]}
+- {word: كِسَفٗا, places: ['26:187:3', '34:9:20'], shatibiyyah: [827, 828]}
+- {word: نَزَلَ, places: ['26:193:1'], shatibiyyah: [929], durrah: {yaqub: [174]}}
+- {word: ٱلرُّوحُ, places: ['26:193:3'], shatibiyyah: [929], durrah: {yaqub: [174]}}
+- {word: ٱلۡأَمِينُ, places: ['26:193:4'], shatibiyyah: [929], durrah: {yaqub: [174]}}
+- {word: يَكُن, places: ['26:197:2'], shatibiyyah: [930]}
+- {word: ءَايَةً, places: ['26:197:4'], shatibiyyah: [930]}
+- {word: وَتَوَكَّلۡ, places: ['26:217:1'], shatibiyyah: [930]}
+- {word: تَنَزَّلُ, places: ['26:221:5', '26:222:1', '97:4:1'], shatibiyyah: [526, 529]}
+- {word: يَتَّبِعُهُمُ, places: ['26:224:2'], shatibiyyah: [711], durrah: {abu_jafar: [115]}}
+- {word: بِشِهَابٖ, places: ['27:7:13'], shatibiyyah: [932], durrah: {yaqub: [174]}}
+- {word: يَحۡطِمَنَّكُمۡ, places: ['27:18:14'], durrah: {yaqub: [92, 93]}}
+- {word: لَيَأۡتِيَنِّي, places: ['27:21:7'], shatibiyyah: [932]}
+- {word: فَمَكَثَ, places: ['27:22:1'], shatibiyyah: [932], durrah: {yaqub: [174]}}
+- {word: سَبَإِۭ, places: ['27:22:12'], shatibiyyah: [933], durrah: {yaqub: [174]}}
+- {word: أَلَّاۤ, places: ['27:25:1'], shatibiyyah: [934], durrah: {abu_jafar: [174], yaqub: [174]}}
+- {word: تُخۡفُونَ, places: ['27:25:12'], shatibiyyah: [937]}
+- {word: تُعۡلِنُونَ, places: ['27:25:14'], shatibiyyah: [937]}
+- {word: أَتُمِدُّونَنِ, places: ['27:36:5'], shatibiyyah: [937], durrah: {yaqub: [16], khalaf_ashir: [16]}}
+- {word: سَاقَيۡهَاۚ, places: ['27:44:11'], shatibiyyah: [938]}
+- {word: لَنُبَيِّتَنَّهُۥ, places: ['27:49:4'], shatibiyyah: [939]}
+- {word: لَنَقُولَنَّ, places: ['27:49:7'], shatibiyyah: [939]}
+- {word: مَهۡلِكَ, places: ['27:49:11'], shatibiyyah: [843]}
+- {word: أَنَّا, places: ['27:51:6'], shatibiyyah: [940], durrah: {yaqub: [175]}}
+- {word: بُيُوتُهُمۡ, places: ['27:52:2', '59:2:34'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: قَدَّرۡنَٰهَا, places: ['27:57:5'], shatibiyyah: [807]}
+- {word: يُشۡرِكُونَ, places: ['27:59:12'], shatibiyyah: [940]}
+- {word: تَذَكَّرُونَ, places: ['27:62:16'], shatibiyyah: [677, 941], durrah: {yaqub: [175]}}
+- {word: بَلِ, places: ['27:66:1'], shatibiyyah: [941], durrah: {abu_jafar: [175]}}
+- {word: ٱدَّٰرَكَ, places: ['27:66:2'], shatibiyyah: [941], durrah: {abu_jafar: [175]}}
+- {word: أَءِذَا, places: ['27:67:4', '37:16:1'], shatibiyyah: [789, 790]}
+- {word: أَئِنَّا, places: ['27:67:8'], shatibiyyah: [792]}
+- {word: تُسۡمِعُ, places: ['27:80:6', '30:52:6'], shatibiyyah: [888, 889]}
+- {word: ٱلصُّمَّ, places: ['27:80:7', '30:52:7'], shatibiyyah: [888, 889]}
+- {word: بِهَٰدِي, places: ['27:81:3'], shatibiyyah: [942], durrah: {khalaf_ashir: [175, 176]}}
+- {word: ٱلۡعُمۡيِ, places: ['27:81:4', '30:53:4'], shatibiyyah: [942], durrah: {khalaf_ashir: [175, 176]}}
+- {word: أَنَّ, places: ['27:82:11'], shatibiyyah: [940], durrah: {yaqub: [175]}}
+- {word: أَتَوۡهُ, places: ['27:87:17'], shatibiyyah: [943]}
+- {word: تَحۡسَبُهَا, places: ['27:88:3'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: تَفۡعَلُونَ, places: ['27:88:18'], shatibiyyah: [943]}
+- {word: فَزَعٖ, places: ['27:89:9'], shatibiyyah: [761]}
+- {word: وَنُرِيَ, places: ['28:6:5'], shatibiyyah: [945]}
+- {word: فِرۡعَوۡنَ, places: ['28:6:6'], shatibiyyah: [945]}
+- {word: وَهَٰمَٰنَ, places: ['28:6:7'], shatibiyyah: [945]}
+- {word: وَجُنُودَهُمَا, places: ['28:6:8'], shatibiyyah: [945]}
+- {word: وَحَزَنًاۗ, places: ['28:8:7'], shatibiyyah: [946]}
+- {word: يَبۡطِشَ, places: ['28:19:5'], durrah: {abu_jafar: [117]}}
+- {word: يُصۡدِرَ, places: ['28:23:23'], shatibiyyah: [603, 946], durrah: {abu_jafar: [176], yaqub: [95, 176]}}
+- {word: هَٰتَيۡنِ, places: ['28:27:8'], shatibiyyah: [593]}
+- {word: جَذۡوَةٖ, places: ['28:29:23'], shatibiyyah: [947]}
+- {word: ٱلرَّهۡبِۖ, places: ['28:32:14'], shatibiyyah: [947]}
+- {word: فَذَٰنِكَ, places: ['28:32:15'], shatibiyyah: [593], durrah: {yaqub: [176]}}
+- {word: يُصَدِّقُنِيٓۖ, places: ['28:34:10'], shatibiyyah: [948], durrah: {khalaf_ashir: [176]}}
+- {word: وَقَالَ, places: ['28:37:1'], shatibiyyah: [948]}
+- {word: يُرۡجَعُونَ, places: ['28:39:12'], shatibiyyah: [949], durrah: {abu_jafar: [63, 64], yaqub: [63]}}
+- {word: سِحۡرَانِ, places: ['28:48:21'], shatibiyyah: [949]}
+- {word: يُجۡبَىٰٓ, places: ['28:57:14'], shatibiyyah: [950], durrah: {yaqub: [177]}}
+- {word: أُمِّهَا, places: ['28:59:9'], shatibiyyah: [590], durrah: {khalaf_ashir: [94]}}
+- {word: تَعۡقِلُونَ, places: ['28:60:15'], shatibiyyah: [950], durrah: {yaqub: [104]}}
+- {word: هُوَ, places: ['28:61:13'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64]}}
+- {word: بِضِيَآءٍۚ, places: ['28:71:17'], shatibiyyah: [742]}
+- {word: لَخَسَفَ, places: ['28:82:21'], shatibiyyah: [950], durrah: {yaqub: [177]}}
+- {word: يَرَوۡاْ, places: ['29:19:2'], shatibiyyah: [952]}
+- {word: ٱلنَّشۡأَةَ, places: ['29:20:12', '53:47:3', '56:62:3'], shatibiyyah: [952], durrah: {yaqub: [177]}}
+- {word: مَّوَدَّةَ, places: ['29:25:8'], shatibiyyah: [953], durrah: {yaqub: [177], khalaf_ashir: [177, 178]}}
+- {word: بَيۡنِكُمۡ, places: ['29:25:9'], shatibiyyah: [953], durrah: {khalaf_ashir: [178]}}
+- {word: ٱلنُّبُوَّةَ, places: ['29:27:8', '57:26:8'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: إِنَّكُمۡ, places: ['29:28:5'], shatibiyyah: [791], durrah: {yaqub: [26]}}
+- {word: لَنُنَجِّيَنَّهُۥ, places: ['29:32:10'], shatibiyyah: [806], durrah: {yaqub: [106, 107]}}
+- {word: مُنَجُّوكَ, places: ['29:33:17'], shatibiyyah: [806], durrah: {yaqub: [106, 107]}}
+- {word: مُنزِلُونَ, places: ['29:34:2'], shatibiyyah: [568]}
+- {word: يَدۡعُونَ, places: ['29:42:5'], shatibiyyah: [954]}
+- {word: ءَايَٰتٞ, places: ['29:50:5'], shatibiyyah: [954]}
+- {word: وَيَقُولُ, places: ['29:55:9'], shatibiyyah: [955], durrah: {abu_jafar: [178]}}
+- {word: تُرۡجَعُونَ, places: ['29:57:7'], shatibiyyah: [955], durrah: {yaqub: [63]}}
+- {word: لَنُبَوِّئَنَّهُم, places: ['29:58:5'], shatibiyyah: [956]}
+- {word: لَهِيَ, places: ['29:64:11'], shatibiyyah: [449, 450], durrah: {abu_jafar: [64], yaqub: [64, 65]}}
+- {word: وَلِيَتَمَتَّعُواْۚ, places: ['29:66:4'], shatibiyyah: [957], durrah: {abu_jafar: [178]}}
+- {word: عَٰقِبَةَ, places: ['30:10:3'], shatibiyyah: [958]}
+- {word: تُرۡجَعُونَ, places: ['30:11:8'], shatibiyyah: [955], durrah: {yaqub: [63, 179]}}
+- {word: تُخۡرَجُونَ, places: ['30:19:14'], shatibiyyah: [682, 683]}
+- {word: لِّلۡعَٰلِمِينَ, places: ['30:22:13'], shatibiyyah: [958]}
+- {word: يَقۡنَطُونَ, places: ['30:36:15'], shatibiyyah: [805], durrah: {khalaf_ashir: [140]}}
+- {word: لِّيَرۡبُوَاْ, places: ['30:39:5'], shatibiyyah: [959], durrah: {yaqub: [179]}}
+- {word: لِيُذِيقَهُم, places: ['30:41:10'], shatibiyyah: [958], durrah: {yaqub: [179]}}
+- {word: كِسَفٗا, places: ['30:48:13'], shatibiyyah: [827, 828], durrah: {abu_jafar: [179]}}
+- {word: ءَاثَٰرِ, places: ['30:50:3'], shatibiyyah: [959]}
+- {word: بِهَٰدِ, places: ['30:53:3'], shatibiyyah: [942], durrah: {khalaf_ashir: [175, 176]}}
+- {word: ضَعۡفٖ, places: ['30:54:5', '30:54:10'], shatibiyyah: [722, 723], durrah: {khalaf_ashir: [180]}}
+- {word: ضَعۡفٗا, places: ['30:54:17'], shatibiyyah: [722, 723], durrah: {khalaf_ashir: [180]}}
+- {word: يَنفَعُ, places: ['30:57:3'], shatibiyyah: [960]}
+- {word: يَسۡتَخِفَّنَّكَ, places: ['30:60:7'], durrah: {yaqub: [92, 93]}}
+- {word: وَرَحۡمَةٗ, places: ['31:3:2'], shatibiyyah: [960], durrah: {khalaf_ashir: [180]}}
+- {word: وَيَتَّخِذَهَا, places: ['31:6:13'], shatibiyyah: [961], durrah: {yaqub: [180]}}
+- {word: أُذُنَيۡهِ, places: ['31:7:12'], shatibiyyah: [617], durrah: {abu_jafar: [74, 75]}}
+- {word: يَٰبُنَيَّ, places: ['31:13:7', '31:17:1'], shatibiyyah: [757, 758]}
+- {word: تُصَعِّرۡ, places: ['31:18:2'], shatibiyyah: [961], durrah: {abu_jafar: [180], yaqub: [180]}}
+- {word: نِعَمَهُۥ, places: ['31:20:15'], shatibiyyah: [962], durrah: {yaqub: [180]}}
+- {word: وَٱلۡبَحۡرُ, places: ['31:27:8'], shatibiyyah: [963]}
+- {word: وَيُنَزِّلُ, places: ['31:34:6'], shatibiyyah: [470]}
+- {word: خَلَقَهُۥۖ, places: ['32:7:5'], shatibiyyah: [963], durrah: {abu_jafar: [181]}}
+- {word: أُخۡفِيَ, places: ['32:17:5'], shatibiyyah: [963], durrah: {yaqub: [181], khalaf_ashir: [181]}}
+- {word: لَمَّا, places: ['32:24:6'], shatibiyyah: [964], durrah: {yaqub: [181], khalaf_ashir: [181]}}
+- {word: تَعۡمَلُونَ, places: ['33:2:11', '33:9:20'], shatibiyyah: [964], durrah: {yaqub: [182]}}
+- {word: ٱلَّٰٓـِٔي, places: ['33:4:12', '58:2:12'], shatibiyyah: [965, 966], durrah: {abu_jafar: [33, 34], yaqub: [34]}}
+- {word: تُظَٰهِرُونَ, places: ['33:4:13'], shatibiyyah: [967, 968]}
+- {word: ٱلظُّنُونَا۠, places: ['33:10:16'], shatibiyyah: [969], durrah: {khalaf_ashir: [182]}}
+- {word: مُقَامَ, places: ['33:13:8', '44:51:4'], shatibiyyah: [970]}
+- {word: بُيُوتَنَا, places: ['33:13:17', '33:33:3', '33:34:5', '33:53:6'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: لَأٓتَوۡهَا, places: ['33:14:9'], shatibiyyah: [970]}
+- {word: يَحۡسَبُونَ, places: ['33:20:1', '63:4:12'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: يَسۡـَٔلُونَ, places: ['33:20:14'], durrah: {yaqub: [182]}}
+- {word: أُسۡوَةٌ, places: ['33:21:7', '60:4:4', '60:6:5'], shatibiyyah: [971]}
+- {word: يُضَٰعَفۡ, places: ['33:30:8'], shatibiyyah: [971, 972], durrah: {abu_jafar: [81]}}
+- {word: ٱلۡعَذَابُ, places: ['33:30:10'], shatibiyyah: [972]}
+- {word: وَتَعۡمَلۡ, places: ['33:31:6'], shatibiyyah: [972]}
+- {word: نُّؤۡتِهَآ, places: ['33:31:8'], shatibiyyah: [972]}
+- {word: وَقَرۡنَ, places: ['33:33:1'], shatibiyyah: [973]}
+- {word: تَبَرَّجۡنَ, places: ['33:33:5'], shatibiyyah: [526, 531]}
+- {word: يَكُونَ, places: ['33:36:12'], shatibiyyah: [973]}
+- {word: وَخَاتَمَ, places: ['33:40:11'], shatibiyyah: [973, 974]}
+- {word: لِلنَّبِيِّ, places: ['33:50:33'], shatibiyyah: [458, 459], durrah: {abu_jafar: [35]}}
+- {word: تُرۡجِي, places: ['33:51:1'], shatibiyyah: [734]}
+- {word: يَحِلُّ, places: ['33:52:2'], shatibiyyah: [973]}
+- {word: تَبَدَّلَ, places: ['33:52:9'], shatibiyyah: [526, 531]}
+- {word: ٱلنَّبِيِّ, places: ['33:53:7'], shatibiyyah: [458, 459], durrah: {abu_jafar: [35]}}
+- {word: فَسۡـَٔلُوهُنَّ, places: ['33:53:42'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: ٱلرَّسُولَا۠, places: ['33:66:11'], shatibiyyah: [969], durrah: {khalaf_ashir: [182]}}
+- {word: سَادَتَنَا, places: ['33:67:5'], shatibiyyah: [974], durrah: {yaqub: [183]}}
+- {word: ٱلسَّبِيلَا۠, places: ['33:67:8'], shatibiyyah: [969], durrah: {khalaf_ashir: [182]}}
+- {word: كَبِيرٗا, places: ['33:68:8'], shatibiyyah: [974]}
+- {word: عَٰلِمِ, places: ['34:3:11'], shatibiyyah: [975], durrah: {yaqub: [183], khalaf_ashir: [183]}}
+- {word: أَلِيمٞ, places: ['34:5:11', '45:11:11'], shatibiyyah: [975, 976], durrah: {yaqub: [183, 184]}}
+- {word: نَّشَأۡ, places: ['34:9:13'], shatibiyyah: [976]}
+- {word: نَخۡسِفۡ, places: ['34:9:14'], shatibiyyah: [976]}
+- {word: نُسۡقِطۡ, places: ['34:9:18'], shatibiyyah: [976]}
+- {word: ٱلرِّيحَ, places: ['34:12:2'], shatibiyyah: [977], durrah: {abu_jafar: [146, 147]}}
+- {word: مِنسَأَتَهُۥۖ, places: ['34:14:13'], shatibiyyah: [977], durrah: {yaqub: [184]}}
+- {word: تَبَيَّنَتِ, places: ['34:14:16'], durrah: {yaqub: [184]}}
+- {word: لِسَبَإٖ, places: ['34:15:3'], shatibiyyah: [933], durrah: {yaqub: [174]}}
+- {word: مَسۡكَنِهِمۡ, places: ['34:15:5'], shatibiyyah: [978], durrah: {khalaf_ashir: [185]}}
+- {word: أُكُلٍ, places: ['34:16:10'], shatibiyyah: [524, 979], durrah: {abu_jafar: [74, 75]}}
+- {word: نُجَٰزِيٓ, places: ['34:17:6'], shatibiyyah: [979], durrah: {yaqub: [185]}}
+- {word: ٱلۡكَفُورَ, places: ['34:17:8'], shatibiyyah: [979], durrah: {yaqub: [185]}}
+- {word: رَبَّنَا, places: ['34:19:2'], durrah: {yaqub: [186]}}
+- {word: بَٰعِدۡ, places: ['34:19:3'], shatibiyyah: [980], durrah: {yaqub: [186]}}
+- {word: صَدَّقَ, places: ['34:20:2'], shatibiyyah: [980]}
+- {word: أَذِنَ, places: ['34:23:7'], shatibiyyah: [981], durrah: {yaqub: [186]}}
+- {word: فُزِّعَ, places: ['34:23:11'], shatibiyyah: [981], durrah: {yaqub: [186]}}
+- {word: جَزَآءُ, places: ['34:37:16'], durrah: {yaqub: [112]}}
+- {word: ٱلضِّعۡفِ, places: ['34:37:17'], durrah: {yaqub: [112]}}
+- {word: ٱلۡغُرُفَٰتِ, places: ['34:37:22'], shatibiyyah: [982], durrah: {khalaf_ashir: [187]}}
+- {word: يَحۡشُرُهُمۡ, places: ['34:40:2'], shatibiyyah: [667], durrah: {yaqub: [103, 104]}}
+- {word: يَقُولُ, places: ['34:40:5'], shatibiyyah: [667], durrah: {yaqub: [103, 104]}}
+- {word: ٱلتَّنَاوُشُ, places: ['34:52:6'], shatibiyyah: [982], durrah: {yaqub: [187]}}
+- {word: وَحِيلَ, places: ['34:54:1'], shatibiyyah: [448], durrah: {yaqub: [62, 63]}}
+- {word: غَيۡرُ, places: ['35:3:10'], shatibiyyah: [983], durrah: {abu_jafar: [187]}}
+- {word: تَذۡهَبۡ, places: ['35:8:17'], durrah: {abu_jafar: [187]}}
+- {word: نَفۡسُكَ, places: ['35:8:18'], durrah: {abu_jafar: [187, 188]}}
+- {word: يُنقَصُ, places: ['35:11:24'], durrah: {yaqub: [188]}}
+- {word: يَدۡخُلُونَهَا, places: ['35:33:3'], shatibiyyah: [606, 607], durrah: {yaqub: [97, 98]}}
+- {word: وَلُؤۡلُؤٗاۖ, places: ['35:33:10'], shatibiyyah: [895]}
+- {word: نَجۡزِي, places: ['35:36:16'], shatibiyyah: [984], durrah: {yaqub: [185, 186]}}
+- {word: كُلَّ, places: ['35:36:17'], shatibiyyah: [984], durrah: {yaqub: [185, 186]}}
+- {word: بَيِّنَتٖ, places: ['35:40:24'], shatibiyyah: [985], durrah: {yaqub: [183]}}
+- {word: ٱلسَّيِّيِٕۚ, places: ['35:43:5'], shatibiyyah: [985], durrah: {khalaf_ashir: [188]}}
+- {word: تَنزِيلَ, places: ['36:5:1'], shatibiyyah: [986]}
+- {word: سَدّٗا, places: ['36:9:5', '36:9:8'], shatibiyyah: [851]}
+- {word: فَعَزَّزۡنَا, places: ['36:14:6'], shatibiyyah: [986]}
+- {word: أَئِن, places: ['36:19:4'], durrah: {abu_jafar: [189]}}
+- {word: ذُكِّرۡتُمۚ, places: ['36:19:5'], durrah: {abu_jafar: [189]}}
+- {word: صَيۡحَةٗ, places: ['36:29:4', '36:53:4'], durrah: {abu_jafar: [189]}}
+- {word: وَٰحِدَةٗ, places: ['36:29:5', '36:53:5'], durrah: {abu_jafar: [189]}}
+- {word: ٱلۡمَيۡتَةُ, places: ['36:33:4'], shatibiyyah: [550]}
+- {word: ٱلۡعُيُونِ, places: ['36:34:10'], shatibiyyah: [628], durrah: {khalaf_ashir: [102]}}
+- {word: عَمِلَتۡهُ, places: ['36:35:5'], shatibiyyah: [987]}
+- {word: وَٱلۡقَمَرَ, places: ['36:39:1'], shatibiyyah: [987], durrah: {abu_jafar: [190], yaqub: [190]}}
+- {word: ذُرِّيَّتَهُمۡ, places: ['36:41:5'], shatibiyyah: [706, 707], durrah: {yaqub: [190]}}
+- {word: يَخِصِّمُونَ, places: ['36:49:8'], shatibiyyah: [988], durrah: {abu_jafar: [190], yaqub: [190], khalaf_ashir: [190, 191]}}
+- {word: مَّرۡقَدِنَاۜۗ, places: ['36:52:6'], shatibiyyah: [830, 831]}
+- {word: شُغُلٖ, places: ['36:55:6'], shatibiyyah: [989], durrah: {abu_jafar: [75], yaqub: [75]}}
+- {word: فَٰكِهُونَ, places: ['36:55:7'], durrah: {abu_jafar: [191]}}
+- {word: ظِلَٰلٍ, places: ['36:56:4'], shatibiyyah: [989]}
+- {word: جِبِلّٗا, places: ['36:62:4'], shatibiyyah: [990], durrah: {yaqub: [191, 192]}}
+- {word: مَكَانَتِهِمۡ, places: ['36:67:5'], shatibiyyah: [669]}
+- {word: نُنَكِّسۡهُ, places: ['36:68:3'], shatibiyyah: [991], durrah: {khalaf_ashir: [192]}}
+- {word: يَعۡقِلُونَ, places: ['36:68:7'], shatibiyyah: [636, 637], durrah: {yaqub: [104]}}
+- {word: لِّيُنذِرَ, places: ['36:70:1', '46:12:12'], shatibiyyah: [992], durrah: {yaqub: [192]}}
+- {word: بِقَٰدِرٍ, places: ['36:81:6'], durrah: {yaqub: [192, 193]}}
+- {word: بِزِينَةٍ, places: ['37:6:5'], shatibiyyah: [995], durrah: {khalaf_ashir: [193]}}
+- {word: ٱلۡكَوَاكِبِ, places: ['37:6:6'], shatibiyyah: [995]}
+- {word: يَسَّمَّعُونَ, places: ['37:8:2'], shatibiyyah: [995, 996]}
+- {word: عَجِبۡتَ, places: ['37:12:2'], shatibiyyah: [996]}
+- {word: أَءِنَّا, places: ['37:16:6', '37:53:6'], shatibiyyah: [791], durrah: {abu_jafar: [25], yaqub: [26]}}
+- {word: أَءِنَّا, places: ['37:16:6', '56:47:8'], shatibiyyah: [791], durrah: {yaqub: [26]}}
+- {word: أَوَءَابَآؤُنَا, places: ['37:17:1', '56:48:1'], shatibiyyah: [996], durrah: {abu_jafar: [193]}}
+- {word: تَنَاصَرُونَ, places: ['37:25:4'], shatibiyyah: [526, 529], durrah: {abu_jafar: [193, 194]}}
+- {word: يُنزَفُونَ, places: ['37:47:7', '56:19:5'], shatibiyyah: [997]}
+- {word: يَزِفُّونَ, places: ['37:94:3'], shatibiyyah: [997], durrah: {khalaf_ashir: [194]}}
+- {word: تَرَىٰۚ, places: ['37:102:15'], shatibiyyah: [998]}
+- {word: إِلۡيَاسَ, places: ['37:123:2'], shatibiyyah: [998]}
+- {word: ٱللَّهَ, places: ['37:126:1'], shatibiyyah: [999], durrah: {yaqub: [194]}}
+- {word: رَبَّكُمۡ, places: ['37:126:2'], shatibiyyah: [999], durrah: {yaqub: [194]}}
+- {word: وَرَبَّ, places: ['37:126:3'], shatibiyyah: [999], durrah: {yaqub: [194, 195]}}
+- {word: إِلۡ, places: ['37:130:3'], shatibiyyah: [999, 1000], durrah: {abu_jafar: [195], yaqub: [195]}}
+- {word: أَصۡطَفَى, places: ['37:153:1'], durrah: {abu_jafar: [195]}}
+- {word: فَوَاقٖ, places: ['38:15:10'], shatibiyyah: [1001]}
+- {word: لِّيَدَّبَّرُوٓاْ, places: ['38:29:5'], durrah: {abu_jafar: [196]}}
+- {word: بِٱلسُّوقِ, places: ['38:33:5'], shatibiyyah: [938]}
+- {word: بِنُصۡبٖ, places: ['38:41:10'], durrah: {abu_jafar: [196], yaqub: [196]}}
+- {word: عِبَٰدَنَآ, places: ['38:45:2'], shatibiyyah: [1001]}
+- {word: بِخَالِصَةٖ, places: ['38:46:3'], shatibiyyah: [1001]}
+- {word: تُوعَدُونَ, places: ['38:53:3'], shatibiyyah: [1002], durrah: {yaqub: [197]}}
+- {word: وَغَسَّاقٞ, places: ['38:57:4'], shatibiyyah: [1002]}
+- {word: وَءَاخَرُ, places: ['38:58:1'], shatibiyyah: [1003]}
+- {word: أَتَّخَذۡنَٰهُمۡ, places: ['38:63:1'], shatibiyyah: [1003]}
+- {word: أَنَّمَآ, places: ['38:70:5'], durrah: {abu_jafar: [197]}}
+- {word: فَٱلۡحَقُّ, places: ['38:84:2'], shatibiyyah: [1004]}
+- {word: أَمَّنۡ, places: ['39:9:1'], shatibiyyah: [1005], durrah: {abu_jafar: [197], khalaf_ashir: [197]}}
+- {word: سَلَمٗا, places: ['39:29:9'], shatibiyyah: [1005]}
+- {word: عَبۡدَهُۥۖ, places: ['39:36:4'], shatibiyyah: [1005], durrah: {abu_jafar: [197]}}
+- {word: كَٰشِفَٰتُ, places: ['39:38:22'], shatibiyyah: [1006]}
+- {word: ضُرِّهِۦٓ, places: ['39:38:23'], shatibiyyah: [1006]}
+- {word: مُمۡسِكَٰتُ, places: ['39:38:29'], shatibiyyah: [1006]}
+- {word: رَحۡمَتِهِۦۚ, places: ['39:38:30'], shatibiyyah: [1006]}
+- {word: قَضَىٰ, places: ['39:42:13'], shatibiyyah: [1007]}
+- {word: ٱلۡمَوۡتَ, places: ['39:42:15'], shatibiyyah: [1007]}
+- {word: تَقۡنَطُواْ, places: ['39:53:8'], shatibiyyah: [805], durrah: {khalaf_ashir: [140]}}
+- {word: يَٰحَسۡرَتَىٰ, places: ['39:56:4'], durrah: {abu_jafar: [198]}}
+- {word: وَيُنَجِّي, places: ['39:61:1'], durrah: {yaqub: [106, 107]}}
+- {word: بِمَفَازَتِهِمۡ, places: ['39:61:5'], shatibiyyah: [1007]}
+- {word: تَأۡمُرُوٓنِّيٓ, places: ['39:64:4'], shatibiyyah: [1008]}
+- {word: وَجِاْيٓءَ, places: ['39:69:7', '89:23:1'], shatibiyyah: [447], durrah: {yaqub: [62, 63]}}
+- {word: بِٱلنَّبِيِّـۧنَ, places: ['39:69:8'], shatibiyyah: [458], durrah: {abu_jafar: [35]}}
+- {word: وَسِيقَ, places: ['39:71:1', '39:73:1'], shatibiyyah: [448], durrah: {yaqub: [62, 63]}}
+- {word: فُتِحَتۡ, places: ['39:71:10', '39:73:11'], shatibiyyah: [1008, 1009]}
+- {word: يَدۡعُونَ, places: ['40:20:5'], shatibiyyah: [1010], durrah: {abu_jafar: [198]}}
+- {word: مِنۡهُمۡ, places: ['40:21:16'], shatibiyyah: [1010]}
+- {word: أَوۡ, places: ['40:26:13'], shatibiyyah: [1010, 1011], durrah: {yaqub: [198, 199]}}
+- {word: أَن, places: ['40:26:14'], shatibiyyah: [1010, 1011], durrah: {yaqub: [198, 199]}}
+- {word: يُظۡهِرَ, places: ['40:26:15'], shatibiyyah: [1011]}
+- {word: ٱلۡفَسَادَ, places: ['40:26:18'], shatibiyyah: [1011]}
+- {word: قَلۡبِ, places: ['40:35:21'], shatibiyyah: [1012], durrah: {yaqub: [198, 199]}}
+- {word: فَأَطَّلِعَ, places: ['40:37:3'], shatibiyyah: [1012]}
+- {word: وَصُدَّ, places: ['40:37:15'], shatibiyyah: [795], durrah: {yaqub: [137]}}
+- {word: أَدۡخِلُوٓاْ, places: ['40:46:9'], shatibiyyah: [1012, 1013], durrah: {yaqub: [199]}}
+- {word: يَنفَعُ, places: ['40:52:3'], shatibiyyah: [960], durrah: {abu_jafar: [199]}}
+- {word: تَتَذَكَّرُونَ, places: ['40:58:13'], shatibiyyah: [1013]}
+- {word: سَيَدۡخُلُونَ, places: ['40:60:11'], shatibiyyah: [606, 607], durrah: {abu_jafar: [199], yaqub: [199]}}
+- {word: شُيُوخٗاۚ, places: ['40:67:20'], shatibiyyah: [628], durrah: {khalaf_ashir: [102]}}
+- {word: سَوَآءٗ, places: ['41:10:14'], durrah: {abu_jafar: [200], yaqub: [200]}}
+- {word: نَّحِسَاتٖ, places: ['41:16:7'], shatibiyyah: [1015], durrah: {abu_jafar: [200]}}
+- {word: يُحۡشَرُ, places: ['41:19:2'], shatibiyyah: [1016], durrah: {abu_jafar: [200], yaqub: [200, 201]}}
+- {word: أَعۡدَآءُ, places: ['41:19:3'], shatibiyyah: [1016], durrah: {abu_jafar: [200], yaqub: [200, 201]}}
+- {word: ٱلَّذَيۡنِ, places: ['41:29:6'], shatibiyyah: [593]}
+- {word: ثَمَرَٰتٖ, places: ['41:47:8'], shatibiyyah: [1016, 1017]}
+- {word: يُوحِيٓ, places: ['42:3:2'], shatibiyyah: [1018]}
+- {word: إِبۡرَٰهِيمَ, places: ['42:13:15', '51:24:5', '60:4:7'], shatibiyyah: [480, 483]}
+- {word: يُبَشِّرُ, places: ['42:23:3'], shatibiyyah: [555, 556], durrah: {yaqub: [201], khalaf_ashir: [87]}}
+- {word: تَفۡعَلُونَ, places: ['42:25:12'], shatibiyyah: [1018]}
+- {word: يُنَزِّلُ, places: ['42:28:3'], shatibiyyah: [470]}
+- {word: فَبِمَا, places: ['42:30:5'], shatibiyyah: [1019]}
+- {word: وَيَعۡلَمَ, places: ['42:35:1'], shatibiyyah: [1018]}
+- {word: كَبَٰٓئِرَ, places: ['42:37:3', '53:32:3'], shatibiyyah: [1019]}
+- {word: يُرۡسِلَ, places: ['42:51:14'], shatibiyyah: [1020], durrah: {abu_jafar: [201]}}
+- {word: فَيُوحِيَ, places: ['42:51:16'], shatibiyyah: [1020], durrah: {abu_jafar: [201]}}
+- {word: أُمِّ, places: ['43:4:3'], shatibiyyah: [590], durrah: {khalaf_ashir: [94]}}
+- {word: أَن, places: ['43:5:5'], shatibiyyah: [1020]}
+- {word: تُخۡرَجُونَ, places: ['43:11:12'], shatibiyyah: [682]}
+- {word: يُنَشَّؤُاْ, places: ['43:18:2'], shatibiyyah: [1021]}
+- {word: عِبَٰدُ, places: ['43:19:5'], shatibiyyah: [1021], durrah: {yaqub: [201]}}
+- {word: أَشَهِدُواْ, places: ['43:19:8'], shatibiyyah: [1022], durrah: {abu_jafar: [23]}}
+- {word: قَٰلَ, places: ['43:24:1'], shatibiyyah: [1023]}
+- {word: جِئۡتُكُم, places: ['43:24:3'], durrah: {abu_jafar: [202]}}
+- {word: لِبُيُوتِهِمۡ, places: ['43:33:11', '43:34:1'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: سُقُفٗا, places: ['43:33:12'], shatibiyyah: [1023], durrah: {abu_jafar: [202], yaqub: [202]}}
+- {word: لَمَّا, places: ['43:35:5'], shatibiyyah: [767, 768], durrah: {abu_jafar: [134], khalaf_ashir: [134]}}
+- {word: نُقَيِّضۡ, places: ['43:36:6'], durrah: {yaqub: [202]}}
+- {word: جَآءَنَا, places: ['43:38:3'], shatibiyyah: [1024]}
+- {word: نَذۡهَبَنَّ, places: ['43:41:2'], durrah: {yaqub: [92, 93]}}
+- {word: نُرِيَنَّكَ, places: ['43:42:2'], durrah: {yaqub: [92, 93]}}
+- {word: وَسۡـَٔلۡ, places: ['43:45:1'], shatibiyyah: [598], durrah: {khalaf_ashir: [37]}}
+- {word: يَٰٓأَيُّهَ, places: ['43:49:2'], shatibiyyah: [382, 383]}
+- {word: أَسۡوِرَةٞ, places: ['43:53:4'], shatibiyyah: [1024], durrah: {yaqub: [202]}}
+- {word: سَلَفٗا, places: ['43:56:2'], shatibiyyah: [1025], durrah: {khalaf_ashir: [203]}}
+- {word: يَصِدُّونَ, places: ['43:57:9'], shatibiyyah: [1025], durrah: {khalaf_ashir: [203]}}
+- {word: ءَأَٰلِهَتُنَا, places: ['43:58:2'], shatibiyyah: [1026], durrah: {yaqub: [23]}}
+- {word: تَشۡتَهِيهِ, places: ['43:71:9'], shatibiyyah: [1027]}
+- {word: وَلَدٞ, places: ['43:81:5'], shatibiyyah: [867], durrah: {khalaf_ashir: [156]}}
+- {word: فَأَنَا۠, places: ['43:81:6'], shatibiyyah: [521]}
+- {word: يُلَٰقُواْ, places: ['43:83:5', '52:45:3', '70:42:5'], durrah: {abu_jafar: [203]}}
+- {word: تُرۡجَعُونَ, places: ['43:85:13'], shatibiyyah: [1027], durrah: {yaqub: [63, 204]}}
+- {word: وَقِيلِهِۦ, places: ['43:88:1'], shatibiyyah: [1028], durrah: {khalaf_ashir: [204]}}
+- {word: يَعۡلَمُونَ, places: ['43:89:6'], shatibiyyah: [1028]}
+- {word: رَبِّ, places: ['44:7:1'], shatibiyyah: [1029]}
+- {word: نَبۡطِشُ, places: ['44:16:2'], durrah: {abu_jafar: [117]}}
+- {word: فَٰكِهِينَ, places: ['44:27:4', '52:18:1'], durrah: {abu_jafar: [191]}}
+- {word: يَغۡلِي, places: ['44:45:2'], shatibiyyah: [1029], durrah: {yaqub: [204]}}
+- {word: فَٱعۡتِلُوهُ, places: ['44:47:2'], shatibiyyah: [1030], durrah: {abu_jafar: [204, 205], yaqub: [204]}}
+- {word: إِنَّكَ, places: ['44:49:2'], shatibiyyah: [1030]}
+- {word: ءَايَٰتٞ, places: ['45:4:7', '45:5:18'], shatibiyyah: [1031], durrah: {yaqub: [205], khalaf_ashir: [205]}}
+- {word: يُؤۡمِنُونَ, places: ['45:6:12'], shatibiyyah: [659], durrah: {yaqub: [205]}}
+- {word: لِيَجۡزِيَ, places: ['45:14:10'], shatibiyyah: [1032], durrah: {abu_jafar: [206]}}
+- {word: سَوَآءٗ, places: ['45:21:12'], shatibiyyah: [895, 896]}
+- {word: غِشَٰوَةٗ, places: ['45:23:17'], shatibiyyah: [1032]}
+- {word: كُلُّ, places: ['45:28:5'], durrah: {yaqub: [206]}}
+- {word: وَٱلسَّاعَةُ, places: ['45:32:7'], shatibiyyah: [1033], durrah: {khalaf_ashir: [206]}}
+- {word: يُخۡرَجُونَ, places: ['45:35:12'], shatibiyyah: [682, 683]}
+- {word: إِحۡسَٰنًاۖ, places: ['46:15:4'], shatibiyyah: [1033]}
+- {word: كُرۡهٗا, places: ['46:15:7', '46:15:9'], shatibiyyah: [594], durrah: {yaqub: [207]}}
+- {word: وَفِصَٰلُهُۥ, places: ['46:15:11'], durrah: {yaqub: [207]}}
+- {word: نَتَقَبَّلُ, places: ['46:16:3'], shatibiyyah: [1034]}
+- {word: أَحۡسَنَ, places: ['46:16:5'], shatibiyyah: [1034]}
+- {word: وَنَتَجَاوَزُ, places: ['46:16:8'], shatibiyyah: [1034]}
+- {word: أَتَعِدَانِنِيٓ, places: ['46:17:6'], shatibiyyah: [1035]}
+- {word: وَلِيُوَفِّيَهُمۡ, places: ['46:19:5'], shatibiyyah: [1035]}
+- {word: وَأُبَلِّغُكُم, places: ['46:23:6'], shatibiyyah: [690, 691], durrah: {yaqub: [113]}}
+- {word: يُرَىٰٓ, places: ['46:25:8'], shatibiyyah: [1036], durrah: {yaqub: [207]}}
+- {word: مَسَٰكِنُهُمۡۚ, places: ['46:25:10'], shatibiyyah: [1036], durrah: {yaqub: [207]}}
+- {word: بِقَٰدِرٍ, places: ['46:33:12'], durrah: {yaqub: [192]}}
+- {word: قُتِلُواْ, places: ['47:4:32'], shatibiyyah: [1038]}
+- {word: ءَاسِنٖ, places: ['47:15:11'], shatibiyyah: [1038]}
+- {word: تَوَلَّيۡتُمۡ, places: ['47:22:4'], durrah: {yaqub: [184, 185]}}
+- {word: وَتُقَطِّعُوٓاْ, places: ['47:22:9'], durrah: {yaqub: [207]}}
+- {word: وَأَمۡلَىٰ, places: ['47:25:15'], shatibiyyah: [1039], durrah: {yaqub: [207]}}
+- {word: إِسۡرَارَهُمۡ, places: ['47:26:15'], shatibiyyah: [1040]}
+- {word: رِضۡوَٰنَهُۥ, places: ['47:28:8'], shatibiyyah: [548]}
+- {word: وَلَنَبۡلُوَنَّكُمۡ, places: ['47:31:1'], shatibiyyah: [1040]}
+- {word: نَعۡلَمَ, places: ['47:31:3'], shatibiyyah: [1040]}
+- {word: وَنَبۡلُوَاْ, places: ['47:31:7'], shatibiyyah: [1040], durrah: {yaqub: [207, 208]}}
+- {word: ٱلسَّلۡمِ, places: ['47:35:5'], shatibiyyah: [721]}
+- {word: لِّتُؤۡمِنُواْ, places: ['48:9:1'], shatibiyyah: [1041], durrah: {yaqub: [208]}}
+- {word: وَتُعَزِّرُوهُ, places: ['48:9:4'], shatibiyyah: [1041], durrah: {yaqub: [208]}}
+- {word: وَتُوَقِّرُوهُۚ, places: ['48:9:5'], shatibiyyah: [1041], durrah: {yaqub: [208]}}
+- {word: وَتُسَبِّحُوهُ, places: ['48:9:6'], shatibiyyah: [1041], durrah: {yaqub: [208]}}
+- {word: عَلَيۡهُ, places: ['48:10:21'], shatibiyyah: [844]}
+- {word: فَسَيُؤۡتِيهِ, places: ['48:10:23'], shatibiyyah: [1041], durrah: {yaqub: [208]}}
+- {word: ضَرًّا, places: ['48:11:27'], shatibiyyah: [1042]}
+- {word: كَلَٰمَ, places: ['48:15:13'], shatibiyyah: [1042]}
+- {word: يُعَذِّبۡهُ, places: ['48:17:25'], shatibiyyah: [592]}
+- {word: تَعۡمَلُونَ, places: ['48:24:18'], shatibiyyah: [1043], durrah: {yaqub: [209]}}
+- {word: شَطۡـَٔهُۥ, places: ['48:29:34'], shatibiyyah: [1043]}
+- {word: فَـَٔازَرَهُۥ, places: ['48:29:35'], shatibiyyah: [1043]}
+- {word: سُوقِهِۦ, places: ['48:29:39'], shatibiyyah: [938]}
+- {word: تُقَدِّمُواْ, places: ['49:1:5'], durrah: {yaqub: [209]}}
+- {word: ٱلۡحُجُرَٰتِ, places: ['49:4:6'], durrah: {abu_jafar: [209]}}
+- {word: أَخَوَيۡكُمۡۚ, places: ['49:10:6'], durrah: {yaqub: [210]}}
+- {word: تَلۡمِزُوٓاْ, places: ['49:11:24'], durrah: {yaqub: [124]}}
+- {word: تَنَابَزُواْ, places: ['49:11:27'], shatibiyyah: [526, 534]}
+- {word: تَجَسَّسُواْ, places: ['49:12:13'], shatibiyyah: [526, 534]}
+- {word: مَيۡتٗا, places: ['49:12:24'], shatibiyyah: [550, 551], durrah: {yaqub: [71, 72]}}
+- {word: لِتَعَارَفُوٓاْۚ, places: ['49:13:11'], shatibiyyah: [526, 534]}
+- {word: يَلِتۡكُم, places: ['49:14:20'], shatibiyyah: [223]}
+- {word: تَعۡمَلُونَ, places: ['49:18:10'], shatibiyyah: [1044]}
+- {word: نَقُولُ, places: ['50:30:2'], shatibiyyah: [1044], durrah: {abu_jafar: [210]}}
+- {word: تُوعَدُونَ, places: ['50:32:3'], shatibiyyah: [1002]}
+- {word: وَأَدۡبَٰرَ, places: ['50:40:4'], shatibiyyah: [1044]}
+- {word: مِّثۡلَ, places: ['51:23:6'], shatibiyyah: [1045]}
+- {word: ٱلصَّٰعِقَةُ, places: ['51:44:6'], shatibiyyah: [1046]}
+- {word: وَقَوۡمَ, places: ['51:46:1'], shatibiyyah: [1046], durrah: {yaqub: [210]}}
+- {word: وَٱتَّبَعَتۡهُمۡ, places: ['52:21:3'], shatibiyyah: [1047], durrah: {yaqub: [210]}}
+- {word: ذُرِّيَّتُهُم, places: ['52:21:4'], shatibiyyah: [707], durrah: {yaqub: [210, 211]}}
+- {word: أَلَتۡنَٰهُم, places: ['52:21:10'], shatibiyyah: [1047]}
+- {word: لَغۡوٞ, places: ['52:23:5'], shatibiyyah: [519, 520]}
+- {word: تَأۡثِيمٞ, places: ['52:23:8'], shatibiyyah: [519, 520]}
+- {word: إِنَّهُۥ, places: ['52:28:6'], shatibiyyah: [1047, 1048]}
+- {word: تَأۡمُرُهُمۡ, places: ['52:32:2'], shatibiyyah: [454, 455], durrah: {yaqub: [66]}}
+- {word: ٱلۡمُصَۜيۡطِرُونَ, places: ['52:37:7'], shatibiyyah: [1048, 1049], durrah: {khalaf_ashir: [211]}}
+- {word: يُصۡعَقُونَ, places: ['52:45:7'], shatibiyyah: [1048]}
+- {word: كَذَبَ, places: ['53:11:2'], shatibiyyah: [1049], durrah: {abu_jafar: [211]}}
+- {word: أَفَتُمَٰرُونَهُۥ, places: ['53:12:1'], shatibiyyah: [1050], durrah: {yaqub: [212]}}
+- {word: ٱللَّٰتَ, places: ['53:19:2'], durrah: {yaqub: [211, 212]}}
+- {word: وَمَنَوٰةَ, places: ['53:20:1'], shatibiyyah: [1050]}
+- {word: ضِيزَىٰٓ, places: ['53:22:4'], shatibiyyah: [1050, 1051]}
+- {word: وَإِبۡرَٰهِيمَ, places: ['53:37:1', '57:26:4'], shatibiyyah: [480, 483]}
+- {word: وَثَمُودَاْ, places: ['53:51:1'], shatibiyyah: [762, 763], durrah: {yaqub: [132], khalaf_ashir: [132]}}
+- {word: مُّسۡتَقِرّٞ, places: ['54:3:6'], durrah: {abu_jafar: [212]}}
+- {word: نُّكُرٍ, places: ['54:6:8'], shatibiyyah: [616, 619]}
+- {word: خُشَّعًا, places: ['54:7:1'], shatibiyyah: [1051]}
+- {word: فَفَتَحۡنَآ, places: ['54:11:1'], shatibiyyah: [639], durrah: {abu_jafar: [105], yaqub: [105]}}
+- {word: عُيُونٗا, places: ['54:12:3'], shatibiyyah: [628], durrah: {khalaf_ashir: [102]}}
+- {word: سَيَعۡلَمُونَ, places: ['54:26:1'], shatibiyyah: [1051], durrah: {khalaf_ashir: [212]}}
+- {word: وَٱلۡحَبُّ, places: ['55:12:1'], shatibiyyah: [1052]}
+- {word: ذُو, places: ['55:12:2'], shatibiyyah: [1052]}
+- {word: وَٱلرَّيۡحَانُ, places: ['55:12:4'], shatibiyyah: [1052]}
+- {word: يَخۡرُجُ, places: ['55:22:1'], shatibiyyah: [1053]}
+- {word: ٱلۡمُنشَـَٔاتُ, places: ['55:24:3'], shatibiyyah: [1053, 1054], durrah: {khalaf_ashir: [213]}}
+- {word: سَنَفۡرُغُ, places: ['55:31:1'], shatibiyyah: [1054]}
+- {word: شُوَاظٞ, places: ['55:35:3'], shatibiyyah: [1054]}
+- {word: وَنُحَاسٞ, places: ['55:35:6'], shatibiyyah: [1055], durrah: {yaqub: [213]}}
+- {word: يَطۡمِثۡهُنَّ, places: ['55:56:5'], shatibiyyah: [1055]}
+- {word: يَطۡمِثۡهُنَّ, places: ['55:74:2'], shatibiyyah: [1056]}
+- {word: ذِي, places: ['55:78:4'], shatibiyyah: [1058]}
+- {word: وَحُورٌ, places: ['56:22:1'], shatibiyyah: [1059], durrah: {abu_jafar: [213], khalaf_ashir: [213]}}
+- {word: عِينٞ, places: ['56:22:2'], shatibiyyah: [1059], durrah: {abu_jafar: [213], khalaf_ashir: [213]}}
+- {word: عُرُبًا, places: ['56:37:1'], shatibiyyah: [1059]}
+- {word: شُرۡبَ, places: ['56:55:2'], shatibiyyah: [1060], durrah: {khalaf_ashir: [213, 214]}}
+- {word: قَدَّرۡنَا, places: ['56:60:2'], shatibiyyah: [1060]}
+- {word: إِنَّا, places: ['56:66:1'], shatibiyyah: [1060]}
+- {word: بِمَوَٰقِعِ, places: ['56:75:3'], shatibiyyah: [1061]}
+- {word: لَقُرۡءَانٞ, places: ['56:77:2'], shatibiyyah: [502]}
+- {word: فَرَوۡحٞ, places: ['56:89:1'], durrah: {yaqub: [214]}}
+- {word: أَخَذَ, places: ['57:8:11'], shatibiyyah: [1061], durrah: {yaqub: [214]}}
+- {word: مِيثَٰقَكُمۡ, places: ['57:8:12'], shatibiyyah: [1061, 1062], durrah: {yaqub: [214]}}
+- {word: وَكُلّٗا, places: ['57:10:30'], shatibiyyah: [1062]}
+- {word: ٱنظُرُونَا, places: ['57:13:7'], shatibiyyah: [1062], durrah: {khalaf_ashir: [214]}}
+- {word: ٱلۡأَمَانِيُّ, places: ['57:14:13'], durrah: {abu_jafar: [66, 67]}}
+- {word: يُؤۡخَذُ, places: ['57:15:3'], shatibiyyah: [1063], durrah: {abu_jafar: [215], yaqub: [215]}}
+- {word: نَزَلَ, places: ['57:16:11'], shatibiyyah: [1063], durrah: {abu_jafar: [215]}}
+- {word: يَكُونُواْ, places: ['57:16:15'], durrah: {yaqub: [215]}}
+- {word: ٱلۡمُصَّدِّقِينَ, places: ['57:18:2'], shatibiyyah: [1063]}
+- {word: وَٱلۡمُصَّدِّقَٰتِ, places: ['57:18:3'], shatibiyyah: [1063]}
+- {word: ءَاتَىٰكُمۡۗ, places: ['57:23:9'], shatibiyyah: [1064], durrah: {yaqub: [215]}}
+- {word: هُوَ, places: ['57:24:10'], shatibiyyah: [1064]}
+- {word: يُظَٰهِرُونَ, places: ['58:2:2', '58:3:2'], shatibiyyah: [967, 968], durrah: {abu_jafar: [216]}}
+- {word: يَكُونُ, places: ['58:7:13'], durrah: {abu_jafar: [216]}}
+- {word: أَكۡثَرَ, places: ['58:7:30'], durrah: {yaqub: [216]}}
+- {word: وَيَتَنَٰجَوۡنَ, places: ['58:8:13'], shatibiyyah: [1065], durrah: {yaqub: [217], khalaf_ashir: [217]}}
+- {word: تَتَنَٰجَوۡاْ, places: ['58:9:7'], durrah: {yaqub: [217]}}
+- {word: لِيَحۡزُنَ, places: ['58:10:5'], shatibiyyah: [578], durrah: {abu_jafar: [91]}}
+- {word: ٱلۡمَجَٰلِسِ, places: ['58:11:9'], shatibiyyah: [1066]}
+- {word: ٱنشُزُواْ, places: ['58:11:16'], shatibiyyah: [1066]}
+- {word: فَٱنشُزُواْ, places: ['58:11:17'], shatibiyyah: [1066]}
+- {word: يُخۡرِبُونَ, places: ['59:2:33'], shatibiyyah: [1067], durrah: {yaqub: [217]}}
+- {word: يَكُونَ, places: ['59:7:19'], shatibiyyah: [1067], durrah: {abu_jafar: [216]}}
+- {word: دُولَةَۢ, places: ['59:7:20'], shatibiyyah: [1067], durrah: {abu_jafar: [216]}}
+- {word: جُدُرِۭۚ, places: ['59:14:11'], shatibiyyah: [1068], durrah: {yaqub: [217]}}
+- {word: تَحۡسَبُهُمۡ, places: ['59:14:15'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: يَفۡصِلُ, places: ['60:3:8'], shatibiyyah: [1069], durrah: {yaqub: [218]}}
+- {word: تَوَلَّوۡهُمۡۚ, places: ['60:9:16'], shatibiyyah: [526, 530]}
+- {word: تُمۡسِكُواْ, places: ['60:10:39'], shatibiyyah: [1070]}
+- {word: مُتِمُّ, places: ['61:8:7'], shatibiyyah: [1070]}
+- {word: نُورِهِۦ, places: ['61:8:8'], shatibiyyah: [1070]}
+- {word: تُنجِيكُم, places: ['61:10:8'], shatibiyyah: [1071]}
+- {word: أَنصَارَ, places: ['61:14:5'], shatibiyyah: [1071], durrah: {yaqub: [218]}}
+- {word: ٱللَّهِ, places: ['61:14:6'], shatibiyyah: [1071], durrah: {yaqub: [218]}}
+- {word: خُشُبٞ, places: ['63:4:10'], shatibiyyah: [1072], durrah: {yaqub: [76]}}
+- {word: لَوَّوۡاْ, places: ['63:5:9'], shatibiyyah: [1073], durrah: {abu_jafar: [218], yaqub: [218]}}
+- {word: وَأَكُن, places: ['63:10:19'], shatibiyyah: [1073], durrah: {yaqub: [218]}}
+- {word: تَعۡمَلُونَ, places: ['63:11:11'], shatibiyyah: [1073]}
+- {word: يَجۡمَعُكُمۡ, places: ['64:9:2'], durrah: {yaqub: [219]}}
+- {word: يُكَفِّرۡ, places: ['64:9:13'], shatibiyyah: [592]}
+- {word: وَيُدۡخِلۡهُ, places: ['64:9:16'], shatibiyyah: [592]}
+- {word: يُضَٰعِفۡهُ, places: ['64:17:6'], shatibiyyah: [516, 517], durrah: {abu_jafar: [81], yaqub: [81]}}
+- {word: بُيُوتِهِنَّ, places: ['65:1:16'], shatibiyyah: [503], durrah: {abu_jafar: [77]}}
+- {word: بَٰلِغُ, places: ['65:3:14'], shatibiyyah: [1074]}
+- {word: أَمۡرِهِۦۚ, places: ['65:3:15'], shatibiyyah: [1074]}
+- {word: وَٱلَّٰٓـِٔي, places: ['65:4:1', '65:4:12'], shatibiyyah: [965, 966], durrah: {abu_jafar: [33, 34], yaqub: [34]}}
+- {word: وُجۡدِكُمۡ, places: ['65:6:6'], durrah: {yaqub: [219]}}
+- {word: عُسۡرٖ, places: ['65:7:24'], durrah: {abu_jafar: [74, 75]}}
+- {word: عَرَّفَ, places: ['66:3:14'], shatibiyyah: [1074]}
+- {word: تَظَٰهَرَا, places: ['66:4:9'], shatibiyyah: [465]}
+- {word: وَجِبۡرِيلُ, places: ['66:4:15'], shatibiyyah: [471, 472]}
+- {word: يُبۡدِلَهُۥٓ, places: ['66:5:6'], shatibiyyah: [848], durrah: {yaqub: [151]}}
+- {word: نَّصُوحًا, places: ['66:8:8'], shatibiyyah: [1075]}
+- {word: تَفَٰوُتٖۖ, places: ['67:3:12'], shatibiyyah: [1075], durrah: {khalaf_ashir: [219]}}
+- {word: تَمَيَّزُ, places: ['67:8:2'], shatibiyyah: [526, 533]}
+- {word: فَسُحۡقٗا, places: ['67:11:3'], shatibiyyah: [1077], durrah: {abu_jafar: [74, 75]}}
+- {word: سِيٓـَٔتۡ, places: ['67:27:4'], shatibiyyah: [448], durrah: {yaqub: [62, 63]}}
+- {word: تَدَّعُونَ, places: ['67:27:13'], durrah: {yaqub: [219]}}
+- {word: فَسَتَعۡلَمُونَ, places: ['67:29:8'], shatibiyyah: [1077]}
+- {word: يُبۡدِلَنَا, places: ['68:32:4'], shatibiyyah: [848], durrah: {yaqub: [151]}}
+- {word: تَخَيَّرُونَ, places: ['68:38:5'], shatibiyyah: [526, 533]}
+- {word: لَيُزۡلِقُونَكَ, places: ['68:51:5'], shatibiyyah: [1078]}
+- {word: قَبۡلَهُۥ, places: ['69:9:4'], shatibiyyah: [1078]}
+- {word: تَخۡفَىٰ, places: ['69:18:4'], shatibiyyah: [1079]}
+- {word: كِتَٰبِيَهۡ, places: ['69:19:9', '69:25:10'], durrah: {yaqub: [49]}}
+- {word: حِسَابِيَهۡ, places: ['69:20:5', '69:26:4'], durrah: {yaqub: [49]}}
+- {word: مَالِيَهۡۜ, places: ['69:28:4'], shatibiyyah: [1079], durrah: {yaqub: [48, 49], khalaf_ashir: [48, 49]}}
+- {word: سُلۡطَٰنِيَهۡ, places: ['69:29:3'], shatibiyyah: [1079], durrah: {yaqub: [48, 49], khalaf_ashir: [48, 49]}}
+- {word: تُؤۡمِنُونَ, places: ['69:41:7'], shatibiyyah: [1080], durrah: {yaqub: [220]}}
+- {word: تَذَكَّرُونَ, places: ['69:42:6'], shatibiyyah: [677, 1080], durrah: {yaqub: [220]}}
+- {word: سَأَلَ, places: ['70:1:1'], shatibiyyah: [1081]}
+- {word: تَعۡرُجُ, places: ['70:4:1'], shatibiyyah: [1080]}
+- {word: يَسۡـَٔلُ, places: ['70:10:2'], durrah: {abu_jafar: [220]}}
+- {word: نَزَّاعَةٗ, places: ['70:16:1'], shatibiyyah: [1082]}
+- {word: بِشَهَٰدَٰتِهِمۡ, places: ['70:33:3'], shatibiyyah: [1082], durrah: {yaqub: [220]}}
+- {word: نُصُبٖ, places: ['70:43:8'], shatibiyyah: [1083]}
+- {word: وَوَلَدُهُۥٓ, places: ['71:21:11'], shatibiyyah: [867]}
+- {word: وَدّٗا, places: ['71:23:7'], shatibiyyah: [1083]}
+- {word: خَطِيٓـَٰٔتِهِمۡ, places: ['71:25:2'], shatibiyyah: [703], durrah: {yaqub: [220]}}
+- {word: وَأَنَّهُۥ, places: ['72:3:1', '72:4:1', '72:6:1'], shatibiyyah: [1084], durrah: {abu_jafar: [221]}}
+- {word: وَأَنَّا, places: ['72:5:1', '72:7:1', '72:8:1', '72:9:1', '72:10:1', '72:11:1', '72:12:1', '72:13:1', '72:14:1'], shatibiyyah: [1084]}
+- {word: تَقُولَ, places: ['72:5:5'], durrah: {yaqub: [221]}}
+- {word: يَسۡلُكۡهُ, places: ['72:17:8'], shatibiyyah: [1086], durrah: {yaqub: [85]}}
+- {word: وَأَنَّهُۥ, places: ['72:19:1'], shatibiyyah: [1085], durrah: {abu_jafar: [221]}}
+- {word: لِبَدٗا, places: ['72:19:10'], shatibiyyah: [1087]}
+- {word: قُلۡ, places: ['72:20:1'], shatibiyyah: [1086], durrah: {abu_jafar: [221], khalaf_ashir: [222]}}
+- {word: لِّيَعۡلَمَ, places: ['72:28:1'], durrah: {yaqub: [222]}}
+- {word: وَطۡـٔٗا, places: ['73:6:6'], shatibiyyah: [1088], durrah: {yaqub: [222]}}
+- {word: رَّبُّ, places: ['73:9:1'], shatibiyyah: [1088], durrah: {yaqub: [222]}}
+- {word: ثُلُثَيِ, places: ['73:20:8'], shatibiyyah: [1089]}
+- {word: وَنِصۡفَهُۥ, places: ['73:20:10'], shatibiyyah: [1089]}
+- {word: وَثُلُثَهُۥ, places: ['73:20:11'], shatibiyyah: [1089]}
+- {word: وَٱلرُّجۡزَ, places: ['74:5:1'], shatibiyyah: [1090], durrah: {abu_jafar: [222, 223], yaqub: [222, 223]}}
+- {word: إِذۡ, places: ['74:33:2'], shatibiyyah: [1090, 1091], durrah: {abu_jafar: [223], yaqub: [223]}}
+- {word: أَدۡبَرَ, places: ['74:33:3'], shatibiyyah: [1090, 1091], durrah: {abu_jafar: [223], yaqub: [223]}}
+- {word: مُّسۡتَنفِرَةٞ, places: ['74:50:3'], shatibiyyah: [1091]}
+- {word: يَذۡكُرُونَ, places: ['74:56:2'], shatibiyyah: [1091], durrah: {abu_jafar: [223]}}
+- {word: لَآ, places: ['75:1:1'], shatibiyyah: [744]}
+- {word: أَيَحۡسَبُ, places: ['75:3:1', '75:36:1', '90:5:1', '90:7:1'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: بَرِقَ, places: ['75:7:2'], shatibiyyah: [1092]}
+- {word: وَقُرۡءَانَهُۥ, places: ['75:17:4', '75:18:4'], shatibiyyah: [502]}
+- {word: تُحِبُّونَ, places: ['75:20:3'], shatibiyyah: [1092]}
+- {word: وَتَذَرُونَ, places: ['75:21:1'], shatibiyyah: [1092]}
+- {word: مَنۡۜ, places: ['75:27:2'], shatibiyyah: [830, 831]}
+- {word: يُمۡنَىٰ, places: ['75:37:6'], shatibiyyah: [1092], durrah: {yaqub: [223]}}
+- {word: سَلَٰسِلَاْ, places: ['76:4:4'], shatibiyyah: [1093, 1094], durrah: {yaqub: [223, 224]}}
+- {word: قَوَارِيرَا۠, places: ['76:15:8'], shatibiyyah: [1094], durrah: {yaqub: [224], khalaf_ashir: [224]}}
+- {word: قَوَارِيرَاْ, places: ['76:16:1'], shatibiyyah: [1095]}
+- {word: عَٰلِيَهُمۡ, places: ['76:21:1'], shatibiyyah: [1096], durrah: {khalaf_ashir: [225]}}
+- {word: خُضۡرٞ, places: ['76:21:4'], shatibiyyah: [1096]}
+- {word: وَإِسۡتَبۡرَقٞۖ, places: ['76:21:5'], shatibiyyah: [1097], durrah: {abu_jafar: [225]}}
+- {word: تَشَآءُونَ, places: ['76:30:2'], shatibiyyah: [1097], durrah: {yaqub: [225]}}
+- {word: عُذۡرًا, places: ['77:6:1'], durrah: {yaqub: [76]}}
+- {word: نُذۡرًا, places: ['77:6:3'], shatibiyyah: [616, 618], durrah: {yaqub: [76]}}
+- {word: أُقِّتَتۡ, places: ['77:11:3'], shatibiyyah: [1097, 1098], durrah: {abu_jafar: [226], yaqub: [226]}}
+- {word: فَقَدَرۡنَا, places: ['77:23:1'], shatibiyyah: [1098]}
+- {word: ٱنطَلِقُوٓاْ, places: ['77:30:1'], durrah: {yaqub: [226, 227]}}
+- {word: جِمَٰلَتٞ, places: ['77:33:2'], shatibiyyah: [1098], durrah: {yaqub: [226]}}
+- {word: وَفُتِحَتِ, places: ['78:19:1'], shatibiyyah: [1008, 1009]}
+- {word: لَّٰبِثِينَ, places: ['78:23:1'], shatibiyyah: [1099], durrah: {yaqub: [227], khalaf_ashir: [227]}}
+- {word: وَغَسَّاقٗا, places: ['78:25:3'], shatibiyyah: [1002]}
+- {word: كِذَّٰبٗا, places: ['78:35:6'], shatibiyyah: [1099]}
+- {word: رَّبِّ, places: ['78:37:1'], shatibiyyah: [1100], durrah: {yaqub: [227]}}
+- {word: ٱلرَّحۡمَٰنِۖ, places: ['78:37:6'], shatibiyyah: [1100], durrah: {yaqub: [227]}}
+- {word: أَءِنَّا, places: ['79:10:2'], durrah: {abu_jafar: [25]}}
+- {word: أَءِذَا, places: ['79:11:1'], shatibiyyah: [791, 793], durrah: {abu_jafar: [25], yaqub: [26]}}
+- {word: نَّخِرَةٗ, places: ['79:11:4'], shatibiyyah: [1101], durrah: {yaqub: [228]}}
+- {word: تَزَكَّىٰ, places: ['79:18:6'], shatibiyyah: [1101], durrah: {yaqub: [228]}}
+- {word: مُنذِرُ, places: ['79:45:3'], durrah: {abu_jafar: [228]}}
+- {word: فَتَنفَعَهُ, places: ['80:4:3'], shatibiyyah: [1102]}
+- {word: تَصَدَّىٰ, places: ['80:6:3'], shatibiyyah: [1101]}
+- {word: تَلَهَّىٰ, places: ['80:10:3'], shatibiyyah: [526, 533]}
+- {word: أَنَّا, places: ['80:25:1'], shatibiyyah: [1102], durrah: {yaqub: [138]}}
+- {word: سُجِّرَتۡ, places: ['81:6:3'], shatibiyyah: [1103]}
+- {word: قُتِلَتۡ, places: ['81:9:3'], durrah: {abu_jafar: [228]}}
+- {word: نُشِرَتۡ, places: ['81:10:3'], shatibiyyah: [1103], durrah: {yaqub: [229]}}
+- {word: سُعِّرَتۡ, places: ['81:12:3'], shatibiyyah: [1103], durrah: {yaqub: [228]}}
+- {word: بِضَنِينٖ, places: ['81:24:5'], shatibiyyah: [1104], durrah: {yaqub: [229]}}
+- {word: فَعَدَلَكَ, places: ['82:7:4'], shatibiyyah: [1104]}
+- {word: تُكَذِّبُونَ, places: ['82:9:3'], durrah: {abu_jafar: [229]}}
+- {word: يَوۡمَ, places: ['82:19:1'], shatibiyyah: [1104]}
+- {word: بَلۡۜ, places: ['83:14:2'], shatibiyyah: [830, 831]}
+- {word: تَعۡرِفُ, places: ['83:24:1'], durrah: {abu_jafar: [229, 230], yaqub: [229, 230]}}
+- {word: نَضۡرَةَ, places: ['83:24:4'], durrah: {abu_jafar: [230], yaqub: [230]}}
+- {word: خِتَٰمُهُۥ, places: ['83:26:1'], shatibiyyah: [1105]}
+- {word: فَكِهِينَ, places: ['83:31:6'], shatibiyyah: [1105], durrah: {abu_jafar: [191]}}
+- {word: وَيَصۡلَىٰ, places: ['84:12:1'], shatibiyyah: [1106], durrah: {abu_jafar: [230]}}
+- {word: لَتَرۡكَبُنَّ, places: ['84:19:1'], shatibiyyah: [1106]}
+- {word: ٱلۡمَجِيدُ, places: ['85:15:3'], shatibiyyah: [1107]}
+- {word: قُرۡءَانٞ, places: ['85:21:3'], shatibiyyah: [502]}
+- {word: مَّحۡفُوظِۭ, places: ['85:22:3'], shatibiyyah: [1107], durrah: {abu_jafar: [230]}}
+- {word: قَدَّرَ, places: ['87:3:2'], shatibiyyah: [1107]}
+- {word: لِلۡيُسۡرَىٰ, places: ['87:8:2', '92:7:2'], durrah: {abu_jafar: [74, 75]}}
+- {word: تُؤۡثِرُونَ, places: ['87:16:2'], shatibiyyah: [1108], durrah: {yaqub: [230]}}
+- {word: تَصۡلَىٰ, places: ['88:4:1'], shatibiyyah: [1108]}
+- {word: تَسۡمَعُ, places: ['88:11:2'], shatibiyyah: [1108, 1109], durrah: {abu_jafar: [231], yaqub: [231]}}
+- {word: لَٰغِيَةٗ, places: ['88:11:4'], shatibiyyah: [1109], durrah: {abu_jafar: [231], yaqub: [231]}}
+- {word: بِمُصَيۡطِرٍ, places: ['88:22:3'], shatibiyyah: [1109, 1110], durrah: {khalaf_ashir: [211]}}
+- {word: إِيَابَهُمۡ, places: ['88:25:3'], durrah: {abu_jafar: [231]}}
+- {word: وَٱلۡوَتۡرِ, places: ['89:3:2'], shatibiyyah: [1110]}
+- {word: فَقَدَرَ, places: ['89:16:5'], shatibiyyah: [1110], durrah: {abu_jafar: [231]}}
+- {word: تُكۡرِمُونَ, places: ['89:17:4'], shatibiyyah: [1111]}
+- {word: تَحَٰٓضُّونَ, places: ['89:18:2'], shatibiyyah: [1111], durrah: {abu_jafar: [232]}}
+- {word: وَتَأۡكُلُونَ, places: ['89:19:1'], shatibiyyah: [1111]}
+- {word: وَتُحِبُّونَ, places: ['89:20:1'], shatibiyyah: [1111]}
+- {word: يُعَذِّبُ, places: ['89:25:3'], shatibiyyah: [1112], durrah: {yaqub: [232]}}
+- {word: يُوثِقُ, places: ['89:26:2'], shatibiyyah: [1112], durrah: {yaqub: [232]}}
+- {word: لُّبَدًا, places: ['90:6:4'], durrah: {abu_jafar: [233]}}
+- {word: فَكُّ, places: ['90:13:1', '90:13:2'], shatibiyyah: [1112, 1113], durrah: {yaqub: [232]}}
+- {word: رَقَبَةٍ, places: ['90:13:2'], shatibiyyah: [1112, 1113], durrah: {yaqub: [232]}}
+- {word: إِطۡعَٰمٞ, places: ['90:14:2'], shatibiyyah: [1113], durrah: {yaqub: [232]}}
+- {word: مُّؤۡصَدَةُۢ, places: ['90:20:3', '104:8:3'], shatibiyyah: [1114]}
+- {word: وَلَا, places: ['91:15:1'], shatibiyyah: [1114]}
+- {word: لِلۡعُسۡرَىٰ, places: ['92:10:2'], durrah: {abu_jafar: [74, 75]}}
+- {word: تَلَظَّىٰ, places: ['92:14:3'], shatibiyyah: [526, 529], durrah: {yaqub: [194]}}
+- {word: رَّءَاهُ, places: ['96:7:2'], shatibiyyah: [1115]}
+- {word: مَطۡلَعِ, places: ['97:5:4'], shatibiyyah: [1116], durrah: {khalaf_ashir: [233]}}
+- {word: ٱلۡبَرِيَّةِ, places: ['98:6:16', '98:7:9'], shatibiyyah: [1116], durrah: {abu_jafar: [233]}}
+- {word: يَصۡدُرُ, places: ['99:6:2'], shatibiyyah: [603], durrah: {yaqub: [95]}}
+- {word: هِيَهۡ, places: ['101:10:4'], shatibiyyah: [1079], durrah: {yaqub: [48, 49], khalaf_ashir: [48, 49]}}
+- {word: لَتَرَوُنَّ, places: ['102:6:1'], shatibiyyah: [1117]}
+- {word: جَمَعَ, places: ['104:2:2'], shatibiyyah: [1117], durrah: {abu_jafar: [233, 234], yaqub: [233, 234]}}
+- {word: يَحۡسَبُ, places: ['104:3:1'], shatibiyyah: [538], durrah: {abu_jafar: [83], khalaf_ashir: [83]}}
+- {word: عَمَدٖ, places: ['104:9:2'], shatibiyyah: [1118]}
+- {word: لِإِيلَٰفِ, places: ['106:1:1'], shatibiyyah: [1118], durrah: {abu_jafar: [234]}}
+- {word: إِۦلَٰفِهِمۡ, places: ['106:2:1'], durrah: {abu_jafar: [234]}}
+- {word: لَهَبٖ, places: ['111:1:4'], shatibiyyah: [1120]}
+- {word: حَمَّالَةَ, places: ['111:4:2'], shatibiyyah: [1120]}
+- {word: كُفُوًا, places: ['112:4:4'], shatibiyyah: [460, 461], durrah: {yaqub: [234]}}

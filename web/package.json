@@ -1,0 +1,26 @@
+{
+  "name": "al-mushaf-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "predev": "node scripts/assets.mjs",
+    "dev": "vite --port 8795 --strictPort --host 127.0.0.1",
+    "prebuild": "node scripts/assets.mjs",
+    "build": "tsc --noEmit && vite build",
+    "build:app": "tsc --noEmit && vite build --mode app",
+    "build:app:site": "node scripts/assets_from_site.mjs && tsc --noEmit && vite build --mode app",
+    "prebuild:app": "node scripts/assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.ts",
+    "render": "node scripts/render.ts"
+  },
+  "dependencies": {
+    "harfbuzzjs": "1.6.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.9.1",
+    "typescript": "5.9.3",
+    "vite": "7.1.12"
+  }
+}

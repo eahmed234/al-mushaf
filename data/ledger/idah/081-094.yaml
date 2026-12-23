@@ -1,0 +1,413 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 81
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The three (Abū Jaʿfar, Yaʿqūb, Khalaf) read the muttaṣil madd with tawassuṭ (four ḥarakāt, footnote 4)."
+  engine_checked:
+  - "ibn_wardan 2:13:12 → ٱلسُّفَهَآءُۗ (muttasil, tawassut)"
+  - "ruways 26:4:6 → ٱلسَّمَآءِ (muttasil, tawassut)"
+  - "rawh 2:13:12 → (muttasil, tawassut)"
+  - "ishaq 2:13:12 → (muttasil, tawassut); khalaf_an_hamzah there ishba"
+- page: 81
+  n: 2
+  state: "not_built"
+  reason: "no rule carries it (data not_built at the ledger)"
+  data: "not_built"
+  engine: "differs"
+  ruling: "Editor's footnote 4: Abū Jaʿfar and Yaʿqūb may also read the muttaṣil with three ḥarakāt (citing al-Taḥbīr)."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 2:19:4 offers muttasil → tawassut"
+- page: 82
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p81 n1"
+  ruling: "The verse orders tawassuṭ of both madds (muttaṣil and munfaṣil) for the three, as its general statement."
+- page: 83
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb read the munfaṣil with qaṣr (an exception to the general tawassuṭ)."
+  engine_checked:
+  - "ibn_wardan 2:4:3 → بِمَا (munfasil, qasr); choices [qasr]"
+  - "ruways 3:2:2 → لَا (munfasil, qasr); choices [qasr]"
+  - "rawh 2:4:3 → بِمَا (munfasil, qasr)"
+- page: 83
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf stays on tawassuṭ of both madds, muttaṣil and munfaṣil."
+  engine_checked:
+  - "ishaq 2:4:3 → بِمَآ (munfasil, tawassut); khalaf_an_hamzah ishba"
+  - "ishaq 26:4:6 → ٱلسَّمَآءِ (muttasil, tawassut)"
+  - "idris 2:4:3 → same as ishaq"
+- page: 84
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads the madd letter after a hamzah (badal) with qaṣr, whether the hamzah is pronounced or changed by naql (al-ākhirah), by ibdāl (min al-samāʾi āyah) or by tashīl (aʾālihatunā)."
+  places: ["26:4:7", "43:58:2"]
+  engine_checked:
+  - "ibn_wardan 2:13:11 → ءَامَنَ (badal, qasr)"
+  - "ibn_wardan 2:4:10 → وَبِٱلۡأٓخِرَةِ (naql none, badal qasr); choices badal [qasr]"
+  - "ibn_wardan 26:4:6-7 → ٱلسَّمَآءِ (hamzatayn_kal_d4, ibdal_ya) ۦَايَةٗ (badal, qasr)"
+  - "ibn_wardan 43:58:2 → ءَاٰ۬لِهَتُنَا (no record)"
+- page: 84
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote 2: the three agree on qaṣr of the badal (Yaʿqūb and Khalaf as their uṣūl)."
+  engine_checked:
+  - "ruways 2:4:10 → وَبِٱلۡأٓخِرَةِ (badal, qasr)"
+  - "ruways 7:123:3 → ءَامَنتُم (badal, qasr)"
+- page: 84
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads the līn letter (sākin wāw or yāʾ after fatḥah) before a hamzah with qaṣr: no madd at all (footnote 4: on one view; another view gives it a slight madd)."
+  engine_checked:
+  - "ibn_wardan 2:48:8 → شَيۡـٔٗا (lin_hamz, qasr)"
+  - "ibn_wardan 5:31:10 → سَوۡءَةَ (lin_hamz, qasr)"
+- page: 84
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Footnote 3: the three agree on qaṣr of the līn before a hamzah."
+  engine_checked:
+  - "ruways 5:31:10 → سَوۡءَةَ (lin_hamz, qasr)"
+  - "rawh 5:31:10 → (lin_hamz, qasr)"
+  - "ishaq 5:31:10 → (lin_hamz, qasr)"
+- page: 85
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p84 n3"
+  ruling: "The līn sentence ends: the wāw and yāʾ are pronounced sākin without madd; leaving the madd in badal and līn is the aṣl (meaning of the word aṣlā)."
+- page: 85
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine not_checked); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "not_checked"
+  ruling: "Footnote 1: the three agree, as their uṣūl, in the madd lāzim of all its kinds."
+  engine_checked:
+  - "ibn_wardan 3:1:1 → اۜلٓۜمٓۜ (sakt_huruf, sakt); 3:2:1 no record"
+  - "qalun, ruways 3:1:1 → الٓمٓ (sakt_huruf, none); 3:2:1 no record: the mīm-before-Allāh key shows no record on either word"
+- page: 85
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Footnote 1: the three agree, as their uṣūl, in the madd ʿāriḍ for the sukūn (at a stop)."
+  engine_checked:
+  - "ibn_wardan 2:4:12 → يُوقِنُونَ (madd_arid, qasr); choices [qasr, tawassut, ishba]"
+  - "ruways 3:2:x → choices madd_arid [qasr, tawassut, ishba]"
+  - "qalun 2:4:10 → choices madd_arid [qasr, tawassut, ishba] (the aṣl)"
+- page: 86
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Blank page (checked in the print): no ruling."
+- page: 87
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rawḥ reads the second of two hamzahs in one word with taḥqīq, whether the two have the same vowel (aʾashfaqtum) or different vowels (aʾinnā, aʾunzila)."
+  places: ["58:13:1", "38:8:1"]
+  engine_checked:
+  - "rawh 58:13:1 → ءَأَشۡفَقۡتُمۡ (hamzatayn, tahqiq)"
+  - "rawh 38:8:1 → أَءُنزِلَ (hamzatayn_madmumah, tahqiq)"
+  - "rawh 79:10:2 → أَءِنَّا (hamzatayn_maksurah, tahqiq)"
+- page: 87
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rawḥ's taḥqīq covers the whole chapter, even āmantum (three places: al-Aʿrāf 123, Ṭāhā 71, al-Shuʿarāʾ 49), aʾimmah (five places: al-Tawbah 12, al-Anbiyāʾ 73, al-Qaṣaṣ 5 and 41, al-Sajdah 24) and aʾālihatunā (al-Zukhruf)."
+  places: ["7:123:3", "20:71:2", "26:49:2", "9:12:11", "21:73:2", "28:5:10", "28:41:2", "32:24:3", "43:58:2"]
+  engine_checked:
+  - "rawh 7:123:3 → ءَأَٰمَنتُم (hamzatayn_listed, tahqiq)"
+  - "rawh 26:49:2 → ءَأَٰمَنتُمۡ (hamzatayn_listed, tahqiq)"
+  - "rawh 21:73:2 → أَئِمَّةٗ (hamzatayn_maksurah, tahqiq)"
+  - "rawh 43:58:2 → ءَأَٰلِهَتُنَا (hamzatayn, tahqiq)"
+- page: 87
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways stays on tashīl of the second hamzah, as his aṣl."
+  engine_checked:
+  - "ruways 58:13:1 → ءَا۬شۡفَقۡتُمۡ (hamzatayn, tashil)"
+  - "ruways 38:8:1 → أَـ۬نزِلَ (hamzatayn_madmumah, tashil)"
+  - "ruways 9:12:11 → أَي۬مَّةَ (hamzatayn_maksurah, tashil)"
+  - "ruways 43:58:2 → ءَاٰ۬لِهَتُنَا (no record; eased, no alif added)"
+- page: 88
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar eases the second hamzah and puts an alif between the two (tashīl with idkhāl) in all three kinds (second with fatḥah, kasrah, ḍammah), aʾimmah included in all its places: no ibdāl of it to yāʾ for him."
+  places: ["9:12:11", "21:73:2", "28:5:10", "28:41:2", "32:24:3"]
+  engine_checked:
+  - "ibn_wardan 58:13:1 → ءَٰا۬شۡفَقۡتُمُۥ (hamzatayn, tashil_idkhal)"
+  - "ibn_wardan 38:8:1 → أَٰـ۬نزِلَ (hamzatayn_madmumah, tashil_idkhal)"
+  - "ibn_wardan 21:73:2 → أَٰي۬مَّةٗ (hamzatayn_maksurah, tashil_idkhal)"
+  - "ibn_jammaz 9:12:11 → أَٰي۬مَّةَ (hamzatayn_maksurah, tashil_idkhal)"
+  - "ibn_wardan 43:19:8 → أَٰـ۬شۡهِدُواْ (farsh text; no hamzatayn record)"
+- page: 88
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads without the alif between the two hamzahs (qaṣr), same vowels or different."
+  engine_checked:
+  - "ruways 58:13:1 → ءَا۬شۡفَقۡتُمۡ (tashil)"
+  - "rawh 38:8:1 → أَءُنزِلَ (tahqiq)"
+- page: 88
+  n: 3
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p88 n1, p88 n2"
+  ruling: "Summary: Abū Jaʿfar eases the second always with the alif; Yaʿqūb has no alif, eases for Ruways and pronounces for Rawḥ."
+- page: 88
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf pronounces the second hamzah (taḥqīq) without the alif in every case, like Rawḥ: known from his agreeing with his aṣl."
+  engine_checked:
+  - "ishaq 58:13:1 → ءَأَشۡفَقۡتُمۡ (hamzatayn, tahqiq)"
+  - "ishaq 38:8:1 → أَءُنزِلَ (hamzatayn_madmumah, tahqiq)"
+  - "ishaq 21:73:2 → أَئِمَّةٗ (hamzatayn_maksurah, tahqiq)"
+  - "ishaq 41:44:9 → ءَأَعۡجَمِيّٞ (hamzatayn_listed, tahqiq)"
+- page: 89
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ruways reads āmantum in al-Aʿrāf, al-Shuʿarāʾ and Ṭāhā as a statement (khabar): the istifhām hamzah dropped, one hamzah followed by an alif."
+  places: ["7:123:3", "20:71:2", "26:49:2"]
+  engine_checked:
+  - "ruways 7:123:3 → ءَامَنتُم (hamzatayn_listed, single_hamza)"
+  - "ruways 20:71:2 → ءَامَنتُمۡ (hamzatayn_listed, single_hamza)"
+  - "ruways 26:49:2 → ءَامَنتُمۡ (hamzatayn_listed, single_hamza)"
+- page: 89
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads āmantum (three places) with the istifhām hamzah and eases the second (bayna bayna) without the alif between them: no reader puts the alif in āmantum or in aʾālihatunā."
+  places: ["7:123:3", "20:71:2", "26:49:2"]
+  engine_checked:
+  - "ibn_wardan 7:123:3 → ءَاٰ۬مَنتُمُۥ (hamzatayn_listed, tashil)"
+  - "ibn_jammaz 20:71:2 → ءَاٰ۬مَنتُمُۥ (hamzatayn_listed, tashil)"
+  - "ibn_wardan 26:49:2 → ءَاٰ۬مَنتُمُۥ (hamzatayn_listed, tashil)"
+- page: 89
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads aʾālihatunā (al-Zukhruf) with tashīl of the second and no alif between."
+  places: ["43:58:2"]
+  engine_checked:
+  - "ibn_wardan 43:58:2 → ءَاٰ۬لِهَتُنَا (no record)"
+  - "ibn_jammaz 43:58:2 → same"
+- page: 89
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rawḥ and Khalaf read āmantum with the istifhām hamzah and taḥqīq of the second: Khalaf as his aṣl, Rawḥ as his aṣl in the istifhām but with taḥqīq by verse 23."
+  places: ["7:123:3", "20:71:2", "26:49:2"]
+  engine_checked:
+  - "rawh 7:123:3 → ءَأَٰمَنتُم (hamzatayn_listed, tahqiq)"
+  - "ishaq 20:71:2 → ءَأَٰمَنتُمۡ (hamzatayn_listed, tahqiq)"
+  - "idris 26:49:2 → ءَأَٰمَنتُمۡ (hamzatayn_listed, tahqiq)"
+- page: 90
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar reads aʾinnaka la-anta Yūsuf (Yūsuf 90) with one hamzah as a statement (khabar), as Ibn Kathīr."
+  places: ["12:90:2"]
+  engine_checked:
+  - "ibn_wardan 12:90:2 → إِنَّكَ (no record)"
+  - "ibn_jammaz 12:90:2 → إِنَّكَ"
+- page: 90
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Innaka la-anta al-ḥalīm (Hūd 87) is read as a statement by all the readers; only the Yūsuf place is disputed."
+  places: ["11:87:17"]
+  engine_checked:
+  - "ibn_wardan 11:87:17 → ا۬نَّكَ (no record; no istifhām hamzah)"
+  - "ruways 11:87:17 → ا۬نَّكَ (no record)"
+- page: 90
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The verse is silent on Yaʿqūb and Khalaf at Yūsuf 90, so each reads it with istifhām as his aṣl, each on his rule: Ruways eases the second without alif, Rawḥ and Khalaf pronounce it without alif."
+  places: ["12:90:2"]
+  engine_checked:
+  - "ruways 12:90:2 → أَـ۬نَّكَ (hamzatayn_maksurah, tashil)"
+  - "rawh 12:90:2 → أَءِنَّكَ (hamzatayn_maksurah, tahqiq)"
+  - "ishaq 12:90:2 → أَءِنَّكَ (hamzatayn_maksurah, tahqiq)"
+- page: 90
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads an kāna dhā mālin (al-Qalam 14) with one hamzah as a statement, against his riwāyah from Ḥamzah."
+  places: ["68:14:1"]
+  engine_checked:
+  - "ishaq 68:14:1 → أَن (hamzatayn_listed, single_hamza)"
+  - "idris 68:14:1 → أَن (single_hamza)"
+  - "khalaf_an_hamzah 68:14:1 → ءَأَن (tahqiq): the difference from the aṣl shows"
+- page: 91
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū Jaʿfar and Yaʿqūb read an kāna (al-Qalam 14) and adhhabtum (al-Aḥqāf 20) with two hamzahs as a question, each on his rule: Abū Jaʿfar eases the second with the alif, Ruways eases without alif, Rawḥ pronounces without alif."
+  places: ["68:14:1", "46:20:7"]
+  engine_checked:
+  - "ibn_wardan 68:14:1 → ءَٰا۬ن (hamzatayn_listed, tashil_idkhal)"
+  - "ibn_wardan 46:20:7 → ءَٰا۬ذۡهَبۡتُمُۥ (tashil_idkhal)"
+  - "ruways 46:20:7 → ءَا۬ذۡهَبۡتُمۡ (tashil); 68:14:1 → ءَا۬ن (tashil)"
+  - "rawh 68:14:1 → ءَأَن (tahqiq); 46:20:7 → ءَأَذۡهَبۡتُمۡ (tahqiq)"
+- page: 91
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Khalaf reads adhhabtum (al-Aḥqāf 20) as his aṣl (the page does not spell out the aṣl's reading)."
+  places: ["46:20:7"]
+  engine_checked:
+  - "ishaq 46:20:7 → أَذۡهَبۡتُمۡ (hamzatayn_listed, single_hamza)"
+  - "khalaf_an_hamzah 46:20:7 → the same"
+- page: 91
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Repeated istifhām (verse 25): Abū Jaʿfar reads the first word as a statement (khabar) wherever the istifhām is repeated, and so the second as a question, except the places excepted for him (page 92)."
+  places: ["13:5:5", "13:5:8", "17:49:2", "17:49:6", "17:98:7", "17:98:11", "23:82:2", "23:82:7", "32:10:2", "32:10:6", "27:67:4", "27:67:8", "29:28:5", "29:29:1", "79:10:2", "79:11:1"]
+  engine_checked:
+  - "ibn_wardan 13:5:5 → إِذَا; 13:5:8 → أَٰـ۬نَّا (hamzatayn_maksurah, tashil_idkhal)"
+  - "ibn_wardan 17:98:7 → إِذَا; 17:98:11 → أَٰـ۬نَّا (tashil_idkhal)"
+  - "ibn_wardan 29:28:5 → إِنَّكُمُۥ; 29:29:1 → أَٰي۬نَّكُمُۥ (tashil_idkhal)"
+  - "ibn_wardan 79:10:2 → إِنَّا; 79:11:1 → أَٰـ۬ذَا (tashil_idkhal)"
+- page: 92
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Except al-Wāqiʿah 47 and the first place of al-Ṣāffāt (16, after āyah 15): there Abū Jaʿfar reads the first as a question and the second as a statement."
+  places: ["56:47:3", "56:47:8", "37:16:1", "37:16:6"]
+  engine_checked:
+  - "ibn_wardan 56:47:3 → أَٰي۬ذَا (hamzatayn_maksurah, tashil_idkhal); 56:47:8 → إِنَّا"
+  - "ibn_wardan 37:16:1 → أَٰـ۬ذَا (tashil_idkhal); 37:16:6 → إِنَّا"
+- page: 92
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The second place of al-Ṣāffāt (53, ladīnūn) Abū Jaʿfar reads as his rule: statement first, question second, the second hamzah eased with the alif between."
+  places: ["37:53:1", "37:53:6"]
+  engine_checked:
+  - "ibn_wardan 37:53:1 → إِذَا; 37:53:6 → أَٰـ۬نَّا (hamzatayn_maksurah, tashil_idkhal)"
+- page: 93
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p91 n3, p92 n1"
+  ruling: "Abū Jaʿfar differs from his aṣl in the repeated istifhām except in the first place of al-Ṣāffāt, where he follows it."
+- page: 93
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yaʿqūb reads the second of a repeated istifhām as a statement wherever it occurs, and so the first as a question, except the places excepted for him; in this he differs from Abū ʿAmr."
+  places: ["13:5:5", "13:5:8", "17:49:2", "17:49:6", "17:98:7", "17:98:11", "23:82:2", "23:82:7", "32:10:2", "32:10:6", "37:16:1", "37:16:6", "37:53:1", "37:53:6", "56:47:3", "56:47:8", "79:10:2", "79:11:1"]
+  engine_checked:
+  - "ruways 13:5:5 → أَـ۬ذَا (hamzatayn_maksurah, tashil); 13:5:8 → إِنَّا"
+  - "ruways 23:82:2 → أَـ۬ذَا (tashil); 23:82:7 → إِنَّا"
+  - "rawh 79:10:2 → أَءِنَّا (tahqiq); 79:11:1 → إِذَا"
+  - "rawh 56:47:3 → أَئِذَا (tahqiq); 56:47:8 → إِنَّا"
+- page: 93
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-ʿAnkabūt 28-29: Yaʿqūb reverses his rule: statement in the first (innakum la-taʾtūna al-fāḥishah), question in the second (aʾinnakum la-taʾtūna al-rijāl)."
+  places: ["29:28:5", "29:29:1"]
+  engine_checked:
+  - "ruways 29:28:5 → إِنَّكُمۡ; 29:29:1 → أَي۬نَّكُمۡ (hamzatayn_maksurah, tashil)"
+  - "rawh 29:28:5 → إِنَّكُمۡ; 29:29:1 → أَئِنَّكُمۡ (tahqiq)"
+- page: 93
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Naml 67: Yaʿqūb reads both words as questions, on his rule in two hamzahs: Ruways eases the second without alif, Rawḥ pronounces it without alif."
+  places: ["27:67:4", "27:67:8"]
+  engine_checked:
+  - "ruways 27:67:4 → أَـ۬ذَا (tashil); 27:67:8 → أَي۬نَّا (tashil)"
+  - "rawh 27:67:4 → أَءِذَا (tahqiq); 27:67:8 → أَئِنَّا (tahqiq)"
+- page: 94
+  n: 1
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p91 n3, p92 n2"
+  ruling: "Summary: Abū Jaʿfar reads statement first and question second in nine places: al-Raʿd, the two of al-Isrāʾ, al-Muʾminūn, al-Sajdah, the second of al-Ṣāffāt, al-Naml, al-ʿAnkabūt and al-Nāziʿāt."
+- page: 94
+  n: 2
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p92 n1"
+  ruling: "Summary: Abū Jaʿfar reads the reverse (question first, statement second) in two places: the first of al-Ṣāffāt and al-Wāqiʿah."
+- page: 94
+  n: 3
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p93 n2, p93 n3, p93 n4"
+  ruling: "Summary: Yaʿqūb reads question first and statement second in nine places (al-Raʿd, the two of al-Isrāʾ, al-Muʾminūn, al-Sajdah, the two of al-Ṣāffāt, al-Wāqiʿah, al-Nāziʿāt); al-ʿAnkabūt reversed; al-Naml both questions."
+- page: 94
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The verses are silent about Khalaf, so he follows his aṣl in every place of the repeated istifhām."
+  places: ["13:5:5", "13:5:8", "17:49:2", "17:49:6", "27:67:4", "27:67:8", "29:28:5", "29:29:1", "37:16:1", "37:16:6", "37:53:1", "37:53:6", "56:47:3", "56:47:8", "79:10:2", "79:11:1"]
+  engine_checked:
+  - "ishaq equals khalaf_an_hamzah at all 16 slots (e.g. 29:28:5 → أَءِنَّكُمۡ, 29:29:1 → أَئِنَّكُمۡ, 79:11:1 → أَءِذَا, all tahqiq)"
+  - "idris equals ishaq at all of them"

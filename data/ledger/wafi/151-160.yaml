@@ -1,0 +1,788 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 151
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah's imālah of the three-letter verbs (khāba, khāfa, ṭāba, ḍāqa, ḥāqa, zāgha, jāʾa, shāʾa, zāda) is only in the past tense: no imālah in the muḍāriʿ (fa-akhāfu, yakhāfūna, an yashāʾa) or the imperative (wa-khāfūni)."
+  places: ["28:33:7", "16:50:1", "7:89:23", "3:175:8"]
+  engine_checked:
+  - "khalaf_an_hamzah 28:33:7 → فَأَخَافُ (no record)"
+  - "khallad 16:50:1 → يَخَافُونَ (no record)"
+  - "khalaf_an_hamzah 7:89:23 → يَّشَآءَ (muttasil only, no imala record)"
+  - "khallad 3:175:8 → وَخَافُونِ (no imala record)"
+- page: 151
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah tilts the alif of these verbs whether a subject pronoun or the tāʾ of the feminine is joined to them or not (khāfū, ḍāqat)."
+  places: ["4:9:9", "9:118:12", "3:173:11"]
+  engine_checked:
+  - "khallad 4:9:9 → خٜافُواْ (imala_fiil, imala)"
+  - "khallad 9:118:12 → وَضٜاقَتۡ (imala_fiil, imala)"
+  - "khallad 3:173:11 → فَزٜادَهُمۡ (imala_zad, imala); khalaf_an_hamzah same"
+- page: 151
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah reads zāghat with fatḥ in its two places, al-Aḥzāb (wa-idh zāghati l-abṣār) and Ṣād (am zāghat ʿanhum)."
+  places: ["33:10:9", "38:63:4"]
+  engine_checked:
+  - "khallad 33:10:9 → زَّاغَتِ (imala_fiil, fath)"
+  - "khallad 38:63:4 → زَاغَتۡ (imala_fiil, fath)"
+  - "khalaf_an_hamzah 33:10:9 → زَاغَتِ (imala_fiil, fath)"
+- page: 151
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān agrees with Ḥamzah in the imālah of jāʾa and shāʾa wherever they occur and however they are inflected."
+  places: ["2:20:15"]
+  engine_checked:
+  - "ibn_dhakwan 2:20:15 → شٜآءَ (imala_jaa_shaa, imala)"
+- page: 151
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān tilts zāda in its first place in the Qurʾān, fa-zādahumu llāhu maraḍā (al-Baqarah), without khulf."
+  places: ["2:10:4"]
+  engine_checked:
+  - "ibn_dhakwan 2:10:4 → فَزٜادَهُمُ (imala_zad, imala); choices imala_zad@2:10:4 [imala] only"
+- page: 151
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān in zāda in all its other places: khulf, fatḥ and imālah."
+  places: ["3:173:11", "72:6:10", "9:124:15"]
+  engine_checked:
+  - "ibn_dhakwan 3:173:11 → فَزَادَهُمۡ (imala_zad, fath); choices imala_zad [fath, imala]"
+  - "ibn_dhakwan 72:6:10 → فَزَادُوهُمۡ (imala_zad, fath); choices [fath, imala]"
+  - "ibn_dhakwan 9:124:15 → فَزَادَتۡهُمۡ (imala_zad, fath); choices [fath, imala]"
+- page: 151
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Shuʿbah, Ḥamzah and al-Kisāʾī (ṣuḥbah) tilt the alif of bal rāna (al-Muṭaffifīn)."
+  places: ["83:14:3"]
+  engine_checked:
+  - "shuba 83:14:3 → رّٜانَ (imala_listed, imala)"
+  - "khalaf_an_hamzah 83:14:3 → رّٜانَ (imala_listed, imala)"
+  - "abul_harith 83:14:3 → رّٜانَ (imala_listed, imala)"
+  - "hafs 83:14:3 → رَانَ (imala_listed, fath)"
+- page: 151
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī and Abū ʿAmr tilt the alif placed before a final rāʾ with kasrah (ka-abṣārihim, al-dār, al-ḥimār, ḥimārika, al-kuffār)."
+  places: ["2:7:8", "2:259:45", "62:5:9", "3:191:21", "9:123:8"]
+  engine_checked:
+  - "duri_abuamr 2:259:45 → حِمٜارِكَ (imala_ra, imala)"
+  - "duri_abuamr 9:123:8 → ٱلۡكُفّٜارِ (imala_ra, imala)"
+  - "duri_kisai 3:191:21 → ٱلنّٜارِ (imala_ra, imala)"
+  - "khallad 3:191:21 → ٱلنَّارِ (imala_ra, fath)"
+- page: 151
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rāʾ must be final: an alif before a medial rāʾ is not tilted (wa-namāriqu, al-ḥawāriyyīn, fa-lā tumāri fīhim, whose rāʾ is medial because a yāʾ was dropped)."
+  places: ["88:15:1", "5:111:4", "18:22:24"]
+  engine_checked:
+  - "duri_abuamr 88:15:1 → وَنَمَارِقُ (no record)"
+  - "duri_kisai 5:111:4 → ٱلۡحَوَارِيِّـۧنَ (no record)"
+  - "duri_abuamr 18:22:24 → تُمَارِ (no record)"
+- page: 152
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-jawāri (al-Shūrā, al-Raḥmān, al-Takwīr) also has a medial rāʾ (manqūṣ, a yāʾ dropped), so it is not of this rule (for Abū ʿAmr: fatḥ)."
+  places: ["42:32:3", "55:24:2", "81:16:1"]
+  engine_checked:
+  - "duri_abuamr 42:32:3 → ٱلۡجَوَارِۦ (imala_listed, fath)"
+  - "warsh 42:32:3 → ٱلۡجَوَارِۦ (imala_listed, fath)"
+- page: 152
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The alif is tilted only when it touches the rāʾ: not when a letter parts them (wa-lā ṭāʾirin), nor in muḍārr and bi-ḍārrihim (the rāʾ is doubled, its first part sākin)."
+  places: ["6:38:7", "4:12:82", "58:10:9"]
+  engine_checked:
+  - "duri_abuamr 6:38:7 → طَٰٓئِرٖ (no imala record)"
+  - "duri_abuamr 4:12:82 → مُضَآرّٖۚ (no imala record)"
+  - "duri_kisai 58:10:9 → بِضَآرِّهِمۡ (no imala record)"
+- page: 152
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rāʾ's kasrah must be its own: man anṣārī ilā llāh, whose kasrah comes from the yāʾ of the first person, is not of this rule."
+  places: ["3:52:8", "61:14:14"]
+  engine_checked:
+  - "duri_abuamr 3:52:8 → أَنصَارِي (imala_listed, fath)"
+  - "abul_harith 3:52:8 → أَنصَارِيٓ (imala_listed, fath)"
+- page: 152
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Before a final rāʾ with fatḥah the alif is not tilted (wa-sāra bi-ahlihi, wa-yūliju l-nahāra)."
+  places: ["28:29:5", "22:61:9", "31:29:10", "35:13:6", "57:6:6"]
+  engine_checked:
+  - "duri_abuamr 28:29:5 → وَسَارَ (no record)"
+  - "duri_abuamr 22:61:9 → ٱلنَّهَارَ (no record)"
+- page: 152
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The imālah holds whether a pronoun of the absent (abṣārihim) or of the addressee (ḥimārika) is joined to the word or neither (ʿadhāba l-nār)."
+  places: ["2:7:8", "2:259:45", "2:201:14"]
+  engine_checked:
+  - "duri_abuamr 2:7:8 → أَبۡصٰٜرِهِمۡ (imala_ra, imala)"
+  - "duri_kisai 2:259:45 → حِمٜارِكَ (imala_ra, imala)"
+  - "duri_abuamr 3:191:21 → ٱلنّٜارِ (imala_ra, imala)"
+- page: 152
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī and Abū ʿAmr tilt kāfirīn written with yāʾ, with or without the article (min qawmin kāfirīn, lā yuḥibbu l-kāfirīn)."
+  places: ["2:19:19", "3:100:14"]
+  engine_checked:
+  - "duri_abuamr 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
+  - "susi 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, imala)"
+  - "duri_kisai 2:19:19 → (imala_kafirin, imala); abul_harith 2:19:19 → (imala_kafirin, fath)"
+  - "duri_abuamr 3:100:14 → كٰٜفِرِينَ (imala_kafirin, imala)"
+- page: 152
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "No imālah in kāfirūn with wāw, nor in kāfir and kāfirah (neither yāʾ nor wāw)."
+  places: ["2:254:19", "2:41:10", "3:13:14"]
+  engine_checked:
+  - "duri_kisai 2:254:19 → وَٱلۡكَٰفِرُونَ (no record)"
+  - "duri_abuamr 2:41:10 → كَافِرِۭ (no record)"
+  - "duri_abuamr 3:13:14 → كَافِرَةٞ (no imala record)"
+- page: 152
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Kisāʾī, Shuʿbah, Abū ʿAmr and Qālūn tilt the alif of hārin (al-Tawbah); Ibn Dhakwān with khulf."
+  places: ["9:109:17"]
+  engine_checked:
+  - "qalun 9:109:17 → هٜارٖ (imala_ra, imala)"
+  - "shuba 9:109:17 → هٜارٖ (imala_ra, imala); abul_harith, susi, duri_kisai, duri_abuamr same"
+  - "ibn_dhakwan 9:109:17 → هٜارٖ (imala_ra, imala); choices imala_ra@9:109:17 [imala, fath]"
+  - "hafs 9:109:17 → هَارٖ (imala_ra, fath)"
+- page: 152
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn reads no major imālah anywhere in the Qurʾān but in hārin."
+  places: ["9:109:17"]
+  engine_checked:
+  - "qalun 3:191:21 → ٱلنَّارِ (imala_ra, fath)"
+  - "qalun 2:19:19 → بِٱلۡكَٰفِرِينَ (imala_kafirin, fath)"
+- page: 152
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts jabbārīn (al-Māʾidah, al-Shuʿarāʾ)."
+  places: ["5:22:6", "26:130:4"]
+  engine_checked:
+  - "duri_kisai 5:22:6 → جَبّٜارِينَ (imala_listed, imala)"
+  - "duri_kisai 26:130:4 → جَبّٜارِينَ (imala_listed, imala)"
+  - "duri_abuamr 5:22:6 → جَبَّارِينَ (imala_listed, fath)"
+- page: 152
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts wa-l-jāri in its two places in al-Nisāʾ (al-jāri dhī l-qurbā, al-jāri l-junub)."
+  places: ["4:36:13", "4:36:16"]
+  engine_checked:
+  - "duri_kisai 4:36:13 → وَٱلۡجٜارِ (imala_ra, imala); 4:36:16 same"
+  - "duri_abuamr 4:36:13 → وَٱلۡجَارِ (imala_ra, fath)"
+  - "abul_harith 4:36:13 → وَٱلۡجَارِ (imala_ra, fath)"
+- page: 153
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh reads taqlīl in all of this: the alif before a final rāʾ with kasrah, kāfirīn with yāʾ, hārin, jabbārīn and al-jār."
+  places: ["2:259:45", "2:19:19", "9:109:17", "5:22:6", "4:36:13"]
+  engine_checked:
+  - "warsh 2:259:45 → حِمٜارِكَ (imala_ra, taqlil)"
+  - "warsh 2:19:19 → بِٱلۡكٰٜفِرِينَ (imala_kafirin, taqlil)"
+  - "warsh 9:109:17 → هٜارٖ (imala_ra, taqlil)"
+  - "warsh 3:191:21 → ٱلنّٜارِ (imala_ra, taqlil)"
+- page: 153
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "But Warsh has khulf in jabbārīn (both places) and wa-l-jār (both places): fatḥ and taqlīl."
+  places: ["5:22:6", "26:130:4", "4:36:13", "4:36:16"]
+  engine_checked:
+  - "warsh 5:22:6 → جَبَّارِينَ (imala_listed, fath); choices imala_listed@5:22:6 [fath, taqlil]"
+  - "warsh 4:36:16 → وَٱلۡجَارِ (imala_ra, fath); choices imala_ra@4:36:13, @4:36:16 [fath, taqlil]"
+- page: 153
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah joins Warsh in taqlīl of the alif of al-bawār (dār al-bawār, Ibrāhīm) and of al-qahhār wherever it occurs."
+  places: ["14:28:12", "14:48:10", "40:16:15"]
+  engine_checked:
+  - "khallad 14:28:12 → ٱلۡبَوٜارِ (imala_ra, taqlil)"
+  - "khallad 14:48:10 → ٱلۡقَهّٜارِ (imala_ra, taqlil)"
+  - "khallad 12:39:9 → ٱلۡقَهَّارُ (no imala record)"
+  - "warsh 14:48:10 → ٱلۡقَهّٜارِ (imala_ra, taqlil)"
+- page: 153
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr and al-Kisāʾī tilt the alif between two rāʾs of which the second is final with kasrah (kitāba l-abrār, dāra l-qarār, mina l-ashrār); the rāʾ before the alif is tilted with it."
+  places: ["3:193:20", "3:198:21", "14:26:13", "23:13:5", "23:50:10", "38:62:10", "40:39:11", "77:21:3", "83:18:4"]
+  engine_checked:
+  - "duri_abuamr 83:18:4 → ٱلۡأَبۡرٜارِ (imala_ra, imala)"
+  - "susi 83:18:4 → ٱلۡأَبۡرٜار (imala_ra, imala)"
+  - "abul_harith 83:18:4 → ٱلۡأَبۡرٜارِ (imala_ra, imala)"
+  - "duri_abuamr 23:13:5 → قَرٜارٖ (imala_ra, imala)"
+- page: 153
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Where the second rāʾ has fatḥah there is no imālah (inna l-abrāra, inna l-fujjāra, fa-lā tuwallūhumu l-adbāra)."
+  places: ["82:13:2", "76:5:2", "83:22:2"]
+  engine_checked:
+  - "duri_abuamr 82:13:2 → ٱلۡأَبۡرَارَ (no imala record)"
+  - "warsh 82:13:2 → ٱلَابۡرَارَ (no imala record)"
+  - "khallad 82:13:2 → ٱلۡأَبۡرَارَ (no imala record)"
+- page: 153
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Ḥamzah read taqlīl in the alif between two rāʾs, on the same condition."
+  places: ["83:18:4", "23:13:5", "3:193:20"]
+  engine_checked:
+  - "warsh 83:18:4 → ٱلَابۡرٜارِ (imala_ra, taqlil)"
+  - "warsh 23:13:5 → قَرٜارٖ (imala_ra, taqlil)"
+  - "khallad 83:18:4 → ٱلۡأَبۡرٜارِ (imala_ra, taqlil)"
+- page: 154
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts anṣārī in man anṣārī ilā llāh (Āl ʿImrān and al-Ṣaff)."
+  places: ["3:52:8", "61:14:14"]
+  engine_checked:
+  - "duri_kisai 3:52:8 → أَنصٜارِيٓ (imala_listed, imala)"
+  - "duri_kisai 61:14:14 → أَنصٜارِيٓ (imala_listed, imala)"
+  - "abul_harith 3:52:8 → أَنصَارِيٓ (imala_listed, fath)"
+- page: 154
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts wa-sāriʿū (Āl ʿImrān), nusāriʿu (al-Muʾminūn) and yusāriʿūna in all its places."
+  places: ["3:133:1", "23:56:1", "3:114:10", "3:176:4", "5:41:6", "5:52:6", "5:62:4", "21:90:11", "23:61:2"]
+  engine_checked:
+  - "duri_kisai 3:133:1 → وَسٜارِعُوٓاْ (imala_duri_kisai, imala)"
+  - "duri_kisai 23:56:1 → نُسٜارِعُ (imala_duri_kisai, imala)"
+  - "duri_kisai 23:61:2 → يُسٰٜرِعُونَ (imala_duri_kisai, imala)"
+- page: 154
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts al-bāriʾu (al-Ḥashr) and bāriʾikum (both in al-Baqarah)."
+  places: ["59:24:4", "2:54:13", "2:54:20"]
+  engine_checked:
+  - "duri_kisai 59:24:4 → ٱلۡبٜارِئُ"
+  - "duri_kisai 2:54:13 → بٜارِئِكُمۡ"
+  - "duri_kisai 2:54:20 → بٜارِئِكُمۡ"
+- page: 154
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts ādhānihim wherever it occurs and ādhāninā (Fuṣṣilat): the alif after the dhāl."
+  places: ["2:19:12", "6:25:12", "17:46:8", "18:11:3", "18:57:21", "41:44:21", "71:7:9", "41:5:9"]
+  engine_checked:
+  - "duri_kisai 2:19:12 → ءَاذٜانِهِم"
+  - "duri_kisai 71:7:9 → ءَاذٜانِهِمۡ"
+  - "duri_kisai 41:5:9 → ءَاذٜانِنَا"
+- page: 154
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts ṭughyānihim wherever it occurs."
+  places: ["2:15:6", "6:110:12", "7:186:9", "10:11:17", "23:75:10"]
+  engine_checked:
+  - "duri_kisai 2:15:6 → طُغۡيٰٜنِهِمۡ (imala_duri_kisai, imala)"
+  - "abul_harith 2:15:6 → طُغۡيَٰنِهِمۡ (imala_duri_kisai, fath)"
+- page: 154
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī alone tilts al-jawāri in al-Raḥmān, al-Shūrā and al-Takwīr."
+  places: ["42:32:3", "55:24:2", "81:16:1"]
+  engine_checked:
+  - "duri_kisai 42:32:3 → ٱلۡجَوٜارِ (imala_listed, imala)"
+  - "duri_kisai 55:24:2 → ٱلۡجَوٜارِ (imala_listed, imala)"
+  - "duri_kisai 81:16:1 → ٱلۡجَوٜارِ (imala_listed, imala)"
+- page: 154
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Dūrī ʿan al-Kisāʾī in yuwārī sawʾata akhīhi and fa-uwāriya sawʾata akhī (al-ʿUqūd): fatḥ and imālah are reported, but the poem's ṭarīq is fatḥ; the imālah is not of this ṭarīq and is not read for him."
+  places: ["5:31:9", "5:31:20"]
+  engine_checked:
+  - "duri_kisai 5:31:9 → يُوَٰرِي (no record)"
+  - "duri_kisai 5:31:20 → فَأُوَٰرِيَ (no record)"
+- page: 154
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yuwārī sawʾātikum (al-Aʿrāf): fatḥ for al-Dūrī ʿan al-Kisāʾī, no khulf."
+  places: ["7:26:7"]
+  engine_checked:
+  - "duri_kisai 7:26:7 → يُوَٰرِي (no record)"
+- page: 154
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḍiʿāfan (al-Nisāʾ): Khallād tilts it with khulf, Khalaf without khulf (the ʿayn tilted with it)."
+  places: ["4:9:8"]
+  engine_checked:
+  - "khalaf_an_hamzah 4:9:8 → ضِعٰٜفًا (imala_listed, imala)"
+  - "khallad 4:9:8 → ضِعَٰفًا (imala_listed, fath); choices imala_listed@4:9:8 [fath, imala]"
+  - "khallad 4:9:8 --choice imala_listed@4:9:8=imala → ضِعٰٜفًا (imala_listed, imala)"
+- page: 154
+  n: 10
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "differs"
+  ruling: "Khallād also tilts ātīka in its two places in al-Naml (the hamzah tilted with the alif)."
+  places: ["27:39:6", "27:40:8"]
+  engine_checked:
+  - "khalaf_an_hamzah 27:39:6 → ءٜاتِيكَ (imala_listed, imala); 27:40:8 same"
+  - "khallad 27:40:8 → ءَاتِيكَ (imala_listed, fath); choices [fath, imala]; with imala → ءٜاتِيكَ"
+- page: 154
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Hishām tilts wa-mashāribu (Yā Sīn)."
+  places: ["36:73:4"]
+  engine_checked:
+  - "hisham 36:73:4 → وَمَشٜارِبُۚ (imala_listed, imala)"
+- page: 154
+  n: 12
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Hishām tilts āniyah (the hamzah with the alif) in al-Ghāshiyah only; bi-āniyatin min fiḍḍah (al-Dahr) is tilted by no one."
+  places: ["88:5:4", "76:15:3"]
+  engine_checked:
+  - "hisham 88:5:4 → ءٜانِيَةٖ (imala_listed, imala)"
+  - "hisham 76:15:3 → بِـَٔانِيَةٖ (no record)"
+  - "duri_kisai 76:15:3 → بِـَٔانِيَةٖ (no record)"
+- page: 154
+  n: 13
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Hishām tilts ʿābidūn (two places) and ʿābid (in al-Kāfirūn; the ʿayn with the alif); wa-naḥnu lahu ʿābidūn is tilted by no one."
+  places: ["109:3:3", "109:5:3", "109:4:3", "2:138:10"]
+  engine_checked:
+  - "hisham 109:3:3 → عٰٜبِدُونَ (imala_listed, imala)"
+  - "hisham 109:4:3 → عٜابِدٞ (imala_listed, imala)"
+  - "hisham 109:5:3 → عٰٜبِدُونَ (imala_listed, imala)"
+  - "hisham 2:138:10 → عَٰبِدُونَ (no imala record); ibn_dhakwan 109:3:3 → (imala_listed, fath)"
+- page: 154
+  n: 14
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-nās in the genitive, all through the Qurʾān: the poem gives Abū ʿAmr khulf, which on its face gives each rāwī fatḥ and imālah; but the established view is imālah for al-Dūrī and fatḥ for al-Sūsī, and by the poem's ṭarīq al-Dūrī reads only imālah and al-Sūsī only fatḥ."
+  places: ["2:8:2"]
+  engine_checked:
+  - "duri_abuamr 2:8:2 → ٱلنّٜاسِ (imala_nas, imala)"
+  - "susi 2:8:2 → ٱلنَّاسِ (imala_nas, fath); choices imala_nas [fath]"
+  - "duri_kisai 2:8:2 → ٱلنَّاسِ (imala_nas, fath)"
+- page: 154
+  n: 15
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān has khulf (fatḥ and imālah) in ḥimārika (al-Baqarah), al-ḥimāri (al-Jumuʿah), and al-miḥrāb in its non-genitive places (Āl ʿImrān 37, Ṣād)."
+  places: ["2:259:45", "62:5:9", "3:37:14", "38:21:7"]
+  engine_checked:
+  - "ibn_dhakwan 2:259:45 → حِمٜارِكَ (imala_ra, imala); choices imala_ra@2:259:45 [imala, fath]"
+  - "ibn_dhakwan 62:5:9 → ٱلۡحِمٜارِ (imala_ra, imala); choices [imala, fath]"
+  - "ibn_dhakwan 3:37:14 → ٱلۡمِحۡرٜابَ (imala_listed, imala); choices [imala, fath]"
+  - "ibn_dhakwan 38:21:7 → ٱلۡمِحۡرٜابَ (imala_listed, imala); choices [imala, fath]"
+- page: 155
+  n: 1
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān's khulf (fatḥ and imālah) continues in ikrāhihinna (al-Nūr), al-ikrām (two places in al-Raḥmān) and ʿImrān (Āl ʿImrān twice, al-Taḥrīm)."
+  places: ["24:33:46", "55:27:6", "55:78:6", "3:33:9", "3:35:4", "66:12:3"]
+  engine_checked:
+  - "ibn_dhakwan 24:33:46 → إِكۡرٰٜهِهِنَّ (imala_listed, imala); choices [imala, fath]"
+  - "ibn_dhakwan 55:78:6 → وَٱلۡإِكۡرٜامِ (imala_listed, imala); choices [imala, fath]"
+  - "ibn_dhakwan 3:33:9 → عِمۡرٰٜنَ (imala_listed, imala); choices [imala, fath]"
+  - "ibn_dhakwan 66:12:3 → عِمۡرٰٜنَ (imala_listed, imala); choices [imala, fath]"
+- page: 155
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān tilts al-miḥrāb in the genitive without khulf (Āl ʿImrān 39, Maryam)."
+  places: ["3:39:7", "19:11:5"]
+  engine_checked:
+  - "ibn_dhakwan 3:39:7 → ٱلۡمِحۡرٜابِ (imala_listed, imala); choices [imala]"
+  - "ibn_dhakwan 19:11:5 → ٱلۡمِحۡرٜابِ (imala_listed, imala); choices [imala]"
+- page: 155
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "At a stop with sukūn, the imālah (or taqlīl) caused by the kasrah after the alif stays: the sukūn is accidental and does not cancel it (bi-dīnārin, kitāba l-abrār, mina l-ashrār)."
+  places: ["3:193:20", "38:62:10", "3:75:14"]
+  engine_checked:
+  - "duri_abuamr 3:193 --stop → 3:193:20 ٱلۡأَبۡرٜارِ (imala_ra, imala)"
+  - "duri_abuamr 38:62 --stop → 38:62:10 ٱلۡأَشۡرٜارِ (imala_ra, imala)"
+  - "warsh 3:193 --stop → 3:193:20 ٱلَابۡرٜارِ (imala_ra, taqlil)"
+- page: 155
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A fortiori the stop with rawm keeps the imālah, the last letter keeping part of its vowel."
+  engine_checked:
+  - "duri_abuamr, susi, abul_harith, duri_kisai 83:18:4 rule imala_ra stopped → imala"
+  - "warsh, khalaf_an_hamzah, khallad 83:18:4 rule imala_ra stopped → taqlil"
+  - "duri_abuamr, susi, abul_harith, duri_kisai, warsh, khalaf_an_hamzah, khallad 83:18:4 ends → sukun+ishba | sukun+tawassut | sukun+qasr | rawm+qasr"
+- page: 155
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A tilted alif before a sākin in the next word (mūsā l-hudā, ʿīsā bna maryam, al-qurā llatī, dhikrā l-dār) is dropped in waṣl: no fatḥ, taqlīl or imālah is possible in it then."
+  places: ["2:87:10", "13:22:18"]
+  engine_checked:
+  - "duri_kisai 2:87:10 → عِيسَى (imala_wasl_sakin, fath)"
+  - "khallad 2:87:10 → عِيسَى (imala_wasl_sakin, fath)"
+  - "duri_abuamr 13:22:18 → عُقۡبَى (imala_wasl_sakin, fath)"
+- page: 155
+  n: 6
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Stopping on such a word, each reader stops by his own aṣl: fatḥ for one whose way is fatḥ, the lesser imālah for one whose way is that, the greater for one whose way is the greater."
+  places: ["2:87:10", "13:22:18"]
+- page: 156
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī, where the alif dropped in waṣl stands after a rāʾ (ḥattā narā llāha, fa-sa-yarā llāhu, al-kubrā dhhab): some read fatḥ, others imālah; since the alif itself is gone, the khulf falls on the rāʾ: fatḥ and pure imālah of the rāʾ."
+  places: ["2:55:8", "9:105:3", "20:23:4"]
+  engine_checked:
+  - "susi 2:55:8 → نَرَى (imala_wasl_sakin_ra, fath); choices [fath, imala]; with imala → نَرٜى"
+  - "susi 9:105:3 → فَسَيَرَى (imala_wasl_sakin_ra, fath); with imala → فَسَيَرٜى"
+  - "susi 20:23:4 → ٱلۡكُبۡرٜى (imala_ya_ra, imala): āyah-final, read as a stop; the waṣl into 20:24 cannot be asked"
+- page: 156
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "(Given as a parallel) Shuʿbah and Ḥamzah tilt the rāʾ of raʾā before a sākin in waṣl (raʾā l-qamar, raʾā l-shams)."
+  places: ["6:77:2", "6:78:2"]
+  engine_checked:
+  - "shuba 6:77:2 → رٜءَا (imala_raa_sakin, imala_rah)"
+  - "khallad 6:77:2 → رٜءَا (imala_raa_sakin, imala_rah)"
+- page: 156
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "(Abū Shāmah) Al-Sūsī does not tilt when the sākin after the alif is a tanwīn (qurā, muftarā): no khulf."
+  places: ["59:14:6", "28:36:11"]
+  engine_checked:
+  - "susi 59:14:6 → قُرٗى (no record)"
+  - "susi 28:36:11 → مُّفۡتَرٗى (no imala record)"
+- page: 156
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī, when he tilts the rāʾ in waṣl before the name Allāh (narā llāh, fa-sa-yarā llāh): the lām of the Name may be thick (by its origin) or thin (by the imālah); with fatḥ of the rāʾ it is thick only. So three wujūh."
+  places: ["2:55:9", "9:105:4"]
+  engine_checked:
+  - "susi 2:55:9 offers taghliz_lam → taghliz | tarqiq"
+  - "susi 9:105:4 offers taghliz_lam → taghliz | tarqiq"
+  - "susi 2:55 allows → imala_wasl_sakin_ra=imala, taghliz_lam@2:55:9=tarqiq"
+  - "susi 2:55 refuses → imala_wasl_sakin_ra=fath, taghliz_lam@2:55:9=tarqiq"
+  - "susi 9:105 refuses → imala_wasl_sakin_ra=fath, taghliz_lam@9:105:4=tarqiq"
+- page: 156
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī in tarā l-muʾminīn and wa-tarā l-malāʾikah in waṣl: fatḥ and imālah of the rāʾ, the lām thin in either."
+  places: ["57:12:2", "39:75:1"]
+  engine_checked:
+  - "susi 57:12:2 → تَرَى (imala_wasl_sakin_ra, fath); with imala → تَرٜى"
+  - "susi 39:75:1 → وَتَرَى (imala_wasl_sakin_ra, fath); choices [fath, imala]"
+- page: 156
+  n: 6
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  stop: true
+  ruling: "The poem reports three views on stopping on a tilted alif followed by tanwīn in its own word (hudan, musamman): fatḥ always; imālah always; fatḥ in the accusative and imālah in the nominative and genitive."
+- page: 157
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Tatrā (al-Muʾminūn): Abū ʿAmr reads it with tanwīn (the only one who tilts it that does); Ḥamzah and al-Kisāʾī read it without tanwīn and tilt the alif at a stop and in waṣl without khulf; Warsh reads taqlīl, one wajh."
+  places: ["23:44:4"]
+  engine_checked:
+  - "khallad 23:44:4 → تَتۡرٜاۖ (imala_listed, imala)"
+  - "duri_kisai 23:44:4 → تَتۡرٜاۖ (imala_listed, imala)"
+  - "warsh 23:44:4 → تَتۡرٜاۖ (imala_listed, taqlil); choices [taqlil]"
+  - "duri_abuamr 23:44:4 → تَتۡرٗاۖ (imala_listed, fath) in waṣl, tanwīn"
+- page: 157
+  n: 2
+  state: "differs"
+  reason: "the engine's text moved at 1 of 4 places since the row agreed with the page, first warsh 20:10:18"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The view to be taken: a tilted alif with tanwīn after it in its own word is as one before a sākin in the next word: dropped in waṣl, kept at a stop, where each reader reads by his own way (fatḥ, taqlīl or imālah). Al-Dānī: hudan, muṣaffan, muṣallan, muftaran, al-aqṣā lladhī, ṭaghā l-māʾu, al-naṣārā l-masīḥ, janā l-jannatayn."
+  places: ["20:10:18", "75:36:5", "2:2:6", "2:125:11"]
+  engine_checked:
+  - "duri_kisai 20:10 --stop → 20:10:18 هُدٜٗى (imala_ya, imala)"
+  - "duri_kisai 75:36 --stop → 75:36:5 سُدًٜى (imala_ya, imala)"
+  - "duri_kisai 2:2:6 → هُدٗى (no record in waṣl)"
+  - "warsh 20:10 --stop → 20:10:18 هُدٗى (imala_ya, fath: his first wajh in this class, pages not in range)"
+- page: 157
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Chapter 23: al-Kisāʾī tilts hāʾ al-taʾnīth at a stop together with what precedes it, except after the ten letters (named on p158)."
+  places: ["90:12:4", "75:1:4"]
+  engine_checked:
+  - "duri_kisai 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (imala_ha_tanith, imala)"
+  - "abul_harith 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (imala_ha_tanith, imala)"
+  - "hafs 90:12 --stop → ٱلۡعَقَبَةُ (no record); khallad 90:12 --stop → no record"
+  - "duri_kisai 2:7:9 (waṣl) → غِشَٰوَةٞۖ (no ha_tanith record)"
+- page: 158
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Hāʾ al-taʾnīth is the one read tāʾ in waṣl and hāʾ at a stop, whether the maṣāḥif write it with hāʾ or with tāʾ, because al-Kisāʾī stops on all of it with hāʾ."
+  places: ["58:8:16", "30:30:5"]
+  engine_checked:
+  - "pattern: مَعۡصِيَتِ (open tāʾ) → ('imala_ha_tanith', 3)"
+  - "pattern: فِطۡرَتَ (open tāʾ) → ('imala_ha_tanith', 2)"
+- page: 158
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Words shaped like hāʾ al-taʾnīth though not meant for the feminine are included (kāshifah, baṣīrah, humazah, lumazah)."
+  places: ["53:58:6", "75:14:5", "104:1:3", "104:1:4"]
+  engine_checked:
+  - "duri_kisai 53:58 --stop → 53:58:6 كَاشِفٜةٌ (imala_ha_tanith, imala)"
+  - "duri_kisai 75:14 --stop → 75:14:5 بَصِيرٜةٞ (imala_ha_tanith, imala)"
+  - "duri_kisai 104:1 --stop → 104:1:4 لُّمَزٜةٍ (imala_ha_tanith, imala)"
+- page: 158
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Excluded: a hāʾ of the root (nafqahu, tawajjaha, yantahi), the hāʾ of sakt (ḥisābiyah, sulṭāniyah), the hāʾ of the pronoun (fa-akramahu wa-naʿʿamahu), and the hāʾ of hādhihi, which is hāʾ in waṣl and at a stop."
+  places: ["69:20:5", "69:29:3", "11:91:4", "89:15:7", "89:15:8"]
+  engine_checked:
+  - "duri_kisai 69:29 --stop → 69:29:3 سُلۡطَٰنِيَهۡ (no record)"
+  - "duri_kisai 69:20 --stop → 69:20:5 حِسَابِيَهۡ (no record)"
+- page: 158
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); no place of it can be asked here"
+  data: "differs"
+  engine: "differs"
+  stop: true
+  ruling: "The poem's words say al-Kisāʾī tilts the hāʾ and the letter before it at a stop; this is one of two views of the ahl al-adāʾ."
+  engine_checked:
+  - "duri_kisai 90:12 --stop → 90:12:4 ٱلۡعَقَبٜةُ (the dot on the bāʾ only)"
+- page: 158
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The second view: the imālah is only in the letter before hāʾ al-taʾnīth; the hāʾ, being sākin at the stop, takes neither imālah nor fatḥ."
+  engine_checked:
+  - "duri_kisai 88:16 --stop → 88:16:2 مَبۡثُوثٜةٌ (imala_ha_tanith, imala on the thāʾ)"
+- page: 158
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī does not tilt the letter before hāʾ al-taʾnīth when it is one of the ten of ḥaqqun ḍighāṭu ʿaṣin khaẓā: ḥāʾ (al-naṭīḥah), qāf (al-ḥāqqah), ḍād (baʿūḍah), alif (al-ṣalāh), ṭāʾ (basṭah), ʿayn (al-qāriʿah), ṣād (khāṣṣah), khāʾ (al-ṣākhkhah), ẓāʾ (mawʿiẓah)."
+  places: ["69:1:1", "80:33:3", "56:1:3", "5:3:15", "2:26:9", "2:247:32", "8:25:8", "2:66:8"]
+  engine_checked:
+  - "duri_kisai 69:1 --stop → 69:1:1 ٱلۡحَآقَّةُ (imala_ha_tanith_all, fath)"
+  - "duri_kisai 80:33 --stop → 80:33:3 ٱلصَّآخَّةُ (imala_ha_tanith_all, fath)"
+  - "duri_kisai 56:1 --stop → 56:1:3 ٱلۡوَاقِعَةُ (imala_ha_tanith_all, fath)"
+  - "abul_harith 69:1 --stop → 69:1:1 (imala_ha_tanith_all, fath); pattern: النطيحة, بعوضة, بسطة, خاصة, موعظة → imala_ha_tanith_all"
+- page: 158
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The four letters of akhar (hamzah, kāf, hāʾ, rāʾ) before hāʾ al-taʾnīth are tilted when a sākin yāʾ or a kasrah precedes them: khaṭīʾah, ka-hayʾah, miʾah, khāṭiʾah; al-aykah, al-malāʾikah; fākihah; la-kabīrah, tabṣirah, al-ākhirah."
+  places: ["96:16:3", "69:9:6", "75:14:5", "74:54:3", "74:53:5", "15:78:4", "2:259:19"]
+  engine_checked:
+  - "duri_kisai 96:16 --stop → 96:16:3 خَاطِئٜةٖ (imala_ha_tanith, imala)"
+  - "duri_kisai 75:14 --stop → 75:14:5 بَصِيرٜةٞ (imala_ha_tanith, imala) (sākin yāʾ)"
+  - "duri_kisai 74:54 --stop → 74:54:3 تَذۡكِرٜةٞ (imala_ha_tanith, imala) (kasrah)"
+  - "pattern: خَطِيٓـَٔةً, كَهَيۡـَٔةِ, مِاْئَةَ, ٱلۡأَيۡكَةِ, ٱلۡمَلَٰٓئِكَةُ, فَٰكِهَةٞ, لَكَبِيرَةٌ, تَبۡصِرَةٗ → imala_ha_tanith"
+- page: 159
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "A sākin between the kasrah and the akhar letter is no barrier: la-ʿibrah, sidrah, wijhah are tilted."
+  places: ["3:13:27", "53:14:2", "2:148:2"]
+  engine_checked:
+  - "pattern: لَعِبۡرَةٗ (3:13:27), سِدۡرَةِ (53:14:2), وِجۡهَةٌ (2:148:2) → imala_ha_tanith"
+- page: 159
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Fiṭrat (al-Rūm) is disputed, because the sākin between the kasrah and the rāʾ is a letter of istiʿlāʾ."
+  places: ["30:30:5"]
+  engine_checked:
+  - "pattern (open tāʾ): فِطۡرَتَ → ('imala_ha_tanith', 2); the listed entry gives [imala, fath]"
+- page: 159
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The akhar letters are not tilted after a fatḥah or ḍammah, joined or with a sākin between: imraʾah, barāʾah, sawʾah; mubārakah, al-shawkah, al-tahlukah; safāhah; shajarah, sayyārah, naḍrah, ʿasharah, maḥshūrah."
+  places: ["80:15:2", "80:16:2", "80:42:4", "74:51:3", "74:52:9", "4:12:56", "9:1:1", "2:195:9"]
+  engine_checked:
+  - "duri_kisai 80:15 --stop → 80:15:2 سَفَرَةٖ (imala_ha_tanith_all, fath)"
+  - "duri_kisai 80:42 --stop → 80:42:4 ٱلۡفَجَرَةُ (imala_ha_tanith_all, fath)"
+  - "duri_kisai 74:51 --stop → 74:51:3 قَسۡوَرَةِۭ (imala_ha_tanith_all, fath) (sākin between)"
+  - "pattern: ٱمۡرَأَةٞ, بَرَآءَةٞ, سَوۡءَةَ, مُّبَٰرَكَةٖ, ٱلشَّوۡكَةِ, ٱلتَّهۡلُكَةِ, سَفَاهَةٖ, ٱلشَّجَرَةَ, عَشۡرَةَ, مَحۡشُورَةٗ → imala_ha_tanith_all"
+- page: 159
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Some of the ahl al-adāʾ tilt for al-Kisāʾī every letter before hāʾ al-taʾnīth except the alif."
+  places: ["69:1:1", "80:33:3", "80:16:2", "74:51:3"]
+  engine_checked:
+  - "abul_harith 69:1 --stop --choice imala_ha_tanith_all=imala → ٱلۡحَآقّٜةُ (imala_ha_tanith_all, imala)"
+  - "duri_kisai 80:33 --stop --choice imala_ha_tanith_all=imala → ٱلصَّآخّٜةُ (imala_ha_tanith_all, imala)"
+  - "abul_harith 80:16 --stop --choice imala_ha_tanith_all=imala → بَرَرٜةٖ"
+  - "abul_harith 74:51 --stop --choice imala_ha_tanith_all=imala → قَسۡوَرٜةِۭ"
+- page: 160
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī tilts, without condition and without khulf, the fifteen remaining letters (fajathat zaynab li-dhawdi shams): fāʾ, jīm, thāʾ, tāʾ, zāy, yāʾ, nūn, bāʾ, lām, dhāl, wāw, dāl, shīn, mīm, sīn."
+  places: ["53:58:6", "56:7:3", "88:16:2", "104:1:4", "69:21:4", "74:38:5", "90:12:4", "75:20:4", "69:13:6", "75:1:4"]
+  engine_checked:
+  - "duri_kisai --stop: 53:58:6 كَاشِفٜةٌ, 56:7:3 ثَلَٰثٜةٗ, 88:16:2 مَبۡثُوثٜةٌ, 104:1:4 لُّمَزٜةٍ, 69:21:4 رَّاضِيٜةٖ (imala_ha_tanith, imala)"
+  - "duri_kisai --stop: 74:38:5 رَهِينٜةٌ, 90:12:4 ٱلۡعَقَبٜةُ, 75:20:4 ٱلۡعَاجِلٜةَ, 69:13:6 وَٰحِدٜةٞ, 75:1:4 ٱلۡقِيَٰمٜةِ (imala_ha_tanith, imala)"
+  - "pattern: ٱلۡمَيۡتَةَ (tāʾ), ٱلۡعِزَّةُ, بَارِزَةٗ (zāy), خَشۡيَةِ, حَبَّةٍ, لَذَّةٖ (dhāl), بِقُوَّةٖ (wāw), بِخَمۡسَةِ (sīn) → imala_ha_tanith"
+- page: 160
+  n: 2
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī has two madhhabs here: (1) the fifteen tilted unconditionally, akhar tilted after a sākin yāʾ or a kasrah and not otherwise, the ten never; (2) every letter but the alif tilted. The first is preferred."
+  engine_checked:
+  - "duri_kisai 69:1 --stop → fath by default, imala only by choice"
+- page: 160
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "The alif before hāʾ al-taʾnīth is tilted on neither madhhab."
+  places: ["2:3:5"]
+  engine_checked:
+  - "pattern: ٱلصَّلَوٰةَ → None"
+- page: 160
+  n: 4
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p160 n2"
+  ruling: "Summary in four classes: tilted on both madhhabs (the fifteen); tilted on the first only after a sākin yāʾ or kasrah and on the second without condition (akhar); tilted on the second only (the ten but the alif); tilted on neither (the alif)."

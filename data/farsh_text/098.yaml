@@ -1,0 +1,29 @@
+# Sūrah 98: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'98:6:16':
+  hafs: ٱلۡبَرِيَّةِ
+  groups:
+  - text: ٱلۡبَرِيٓـَٔةِ
+    readers: [qalun, warsh, ibn_dhakwan]
+    from:
+    - 'wafi 381: بهمزة مفتوحة بعد الياء الساكنة'
+  - text: ٱلۡبَرِيَّةِ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 381: بياء مشددة مفتوحة بعد الراء'
+    - 'idah 393: بياء مشددة مفتوحة بعد الراء'
+'98:7:9':
+  hafs: ٱلۡبَرِيَّةِ
+  groups:
+  - text: ٱلۡبَرِيٓـَٔةِ
+    readers: [qalun, warsh, ibn_dhakwan]
+    from:
+    - 'wafi 381: بهمزة مفتوحة بعد الياء الساكنة'
+  - text: ٱلۡبَرِيَّةِ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 381: بياء مشددة مفتوحة بعد الراء'
+    - 'idah 393: بياء مشددة مفتوحة بعد الراء'

@@ -1,0 +1,75 @@
+# Edited by hand; no statements: no rule asks these keys. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate; read by
+# engine/src/joins.rs. Between two sūrahs: each rāwī's ways, and the basmalah at a start. The first value of the two
+# `bayn_` keys is the reading shown (no connection, for all twenty: docs/decisions.md 2026-12-09, 2026-12-10); the ways after
+# it are the page's, in its order. Four sūrahs (75, 83, 90, 104) have no statement of their own: the pages' verdict is that
+# they are as the others, and the other view's ways there read the same text (joins.FOUR).
+bayn_suratayn:
+  values:
+    qalun: &basmalah [none, basmalah_waqf, basmalah_ibtida, basmalah_wasl]
+    warsh: &five [none, basmalah_waqf, basmalah_ibtida, basmalah_wasl, sakt, wasl]
+    bazzi: *basmalah
+    qunbul: *basmalah
+    duri_abuamr: *five
+    susi: *five
+    hisham: *five
+    ibn_dhakwan: *five
+    shuba: *basmalah
+    hafs: *basmalah
+    khalaf_an_hamzah: &wasl [none, wasl]
+    khallad: *wasl
+    abul_harith: *basmalah
+    duri_kisai: *basmalah
+    ibn_wardan: *basmalah
+    ibn_jammaz: *basmalah
+    ruways: *five
+    rawh: *five
+    ishaq: *wasl
+    idris: *wasl
+  cite:
+    qalun: &c_basmalah [wafi 45, wafi 49-50, budur 14]
+    warsh: &c_five [wafi 46-47, wafi 50, budur 14]
+    bazzi: *c_basmalah
+    qunbul: *c_basmalah
+    duri_abuamr: *c_five
+    susi: *c_five
+    hisham: *c_five
+    ibn_dhakwan: *c_five
+    shuba: *c_basmalah
+    hafs: *c_basmalah
+    khalaf_an_hamzah: &c_wasl [wafi 45-46, wafi 50, budur 14]
+    khallad: *c_wasl
+    abul_harith: *c_basmalah
+    duri_kisai: *c_basmalah
+    ibn_wardan: &c_jafar [idah 50, idah 52]
+    ibn_jammaz: *c_jafar
+    ruways: &c_yaqub [idah 50, idah 52]
+    rawh: *c_yaqub
+    ishaq: &c_khalaf [idah 51]
+    idris: *c_khalaf
+bayn_anfal_tawbah:
+  values:
+    default: [waqf, sakt, wasl]
+  cite: [wafi 50, idah 51-52, budur 14-15]
+# From a sūrah to one before it, or to itself again (al-Nās to al-Fātiḥah among them): the basmalah alone, for all twenty.
+bayn_suratayn_back:
+  values:
+    default: [basmalah_waqf, basmalah_ibtida, basmalah_wasl]
+  cite: [wafi 46-47, idah 51, budur 14]
+# Into al-Tawbah from a sūrah after it, or from its own end: the stop alone (the author's own view: he found no naṣṣ).
+bayn_tawbah_back:
+  values:
+    default: [waqf]
+  cite: [budur 15]
+# The basmalah where a reading starts.
+basmalah_start:
+  values:
+    default: [basmala]
+  cite: [wafi 49, idah 51, budur 13]
+basmalah_start_tawbah:
+  values:
+    default: [no_basmala]
+  cite: [wafi 48-49, idah 51, budur 13]
+basmalah_inside:
+  values:
+    default: [basmala, no_basmala]
+  cite: [wafi 49, idah 52, budur 13]

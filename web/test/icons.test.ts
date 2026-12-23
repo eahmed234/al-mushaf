@@ -1,0 +1,129 @@
+/** The install files (web/icons/) and the native art (mobile/resources/), as committed: the manifest's icons are there at
+ *  the sizes it states, what a platform cuts off holds nothing, and mobile/scripts/lib/resources.mjs puts them in. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { decodePng, encodePng, mobileIcons, opaque, outsideCircle, PALETTE, type Pixels } from "../scripts/icons.ts";
+
+const ICONS = fileURLToPath(new URL("../icons/", import.meta.url));
+const MOBILE = fileURLToPath(new URL("../../mobile/", import.meta.url));
+const png = (f: string) => decodePng(readFileSync(f));
+const manifest = JSON.parse(readFileSync(join(ICONS, "manifest.webmanifest"), "utf8"));
+
+/** What is wrong with a manifest's icons against the files (`src` "/icons/x" is web/icons/x). */
+function iconProblems(m: typeof manifest): string[] {
+  const out: string[] = [];
+  for (const i of m.icons) {
+    const f = join(ICONS, i.src.replace(/^\/icons\//, ""));
+    if (!existsSync(f)) { out.push(`${i.src}: missing`); continue; }
+    if (i.sizes === "any") continue;
+    const p = png(f);
+    if (`${p.width}x${p.height}` !== i.sizes) out.push(`${i.src}: ${p.width}x${p.height}, the manifest says ${i.sizes}`);
+  }
+  for (const [sizes, purpose] of [["192x192", "any"], ["512x512", "any"], ["512x512", "maskable"]])
+    if (!m.icons.some((i: any) => i.sizes === sizes && i.purpose === purpose)) out.push(`no ${purpose} icon of ${sizes}`);
+  return out;
+}
+
+test("the manifest opens like an app at /, in the reader's colours, with icons that are what it says", () => {
+  assert.deepEqual([manifest.name, manifest.short_name, manifest.display, manifest.start_url, manifest.scope, manifest.lang, manifest.dir], ["al-Mushaf", "al-Mushaf", "standalone", "/", "/", "en", "ltr"]);
+  assert.deepEqual([manifest.background_color, manifest.theme_color], [PALETTE.ground, PALETTE.ground]);
+  assert.deepEqual(iconProblems(manifest), []);
+  const broken = structuredClone(manifest);
+  broken.icons[0].sizes = "512x512";
+  broken.icons[1].src = "/icons/none.png";
+  assert.equal(iconProblems(broken).length, 3, "a wrong size, a missing file, and so no 192");
+  const apple = png(join(ICONS, "apple-touch-icon.png"));
+  assert.deepEqual([apple.width, apple.height, apple.channels], [180, 180, 3]);
+});
+
+test("maskable: nothing but the ground colour outside the safe circle (40% of the side)", () => {
+  const p = png(join(ICONS, "icon-maskable-512.png"));
+  assert.equal(outsideCircle(p, 0.4, PALETTE.green), 0);
+  assert.ok(outsideCircle(p, 0.2, PALETTE.green) > 100, "the ornament is seen where it does reach");
+  const spoilt: Pixels = { ...p, data: p.data.slice() };
+  spoilt.data.fill(255, (20 * p.width + 256) * p.channels, (20 * p.width + 256) * p.channels + 3);
+  assert.equal(outsideCircle(spoilt, 0.4, PALETTE.green), 1, "one pixel near the edge");
+});
+
+test("PNG read and written back; an icon with a hole in it is not made opaque", () => {
+  const p: Pixels = { width: 2, height: 2, channels: 4, data: new Uint8Array([1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255, 10, 11, 12, 255]) };
+  assert.deepEqual(decodePng(encodePng(p)), p);
+  assert.deepEqual([...opaque(p).data], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  p.data[7] = 0;
+  assert.throws(() => opaque(p), /transparent/);
+  assert.throws(() => decodePng(new Uint8Array(40)), /not a PNG/);
+});
+
+/** Pixels that are not transparent outside the circle of radius `r` × side. */
+function inkOutside(p: Pixels, r: number): number {
+  let n = 0;
+  for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++)
+    if (p.data[(y * p.width + x) * 4 + 3] > 3 && (x + 0.5 - p.width / 2) ** 2 + (y + 0.5 - p.height / 2) ** 2 > (r * p.width) ** 2) n++;
+  return n;
+}
+
+test("the native art is there at its sizes, inside Android's safe circles", () => {
+  for (const [name, a] of Object.entries(mobileIcons())) {
+    const p = png(join(MOBILE, "resources", name));
+    assert.deepEqual([p.width, p.height], [a.size, a.size], name);
+    if (a.opaque) assert.equal(p.channels, 3, `${name}: no alpha channel`);
+    if (name.endsWith("ic_launcher_foreground.png")) assert.equal(inkOutside(p, 33 / 108), 0, name);
+    if (name.endsWith("splash_icon.png")) {
+      assert.equal(inkOutside(p, 1 / 3), 0, name);
+      assert.ok(inkOutside(p, 0.2) > 0, "and it is seen where it does reach");
+    }
+  }
+});
+
+/** The parts of a generated project that resources.mjs touches, as Capacitor 9's template has them. */
+function project(files: Record<string, string>): string {
+  const d = mkdtempSync(join(tmpdir(), "al-mushaf-native-"));
+  for (const [f, text] of Object.entries(files)) { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), text); }
+  return d;
+}
+const RES = "app/src/main/res";
+const androidFiles = {
+  [`${RES}/values/styles.xml`]: "<resources/>",
+  [`${RES}/values/ic_launcher_background.xml`]: "#FFFFFF",
+  [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: '<background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/>',
+  [`${RES}/drawable/splash.png`]: "default",
+  [`${RES}/drawable-port-hdpi/splash.png`]: "default",
+};
+const catalog = (...n: string[]) => JSON.stringify({ images: n.map((filename) => ({ filename })) });
+const iosFiles = {
+  "App/App/Assets.xcassets/AppIcon.appiconset/Contents.json": catalog("AppIcon-512@2x.png"),
+  "App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": "default",
+  "App/App/Assets.xcassets/Splash.imageset/Contents.json": catalog("s.png"),
+  "App/App/Assets.xcassets/Splash.imageset/s.png": "default",
+  "App/App/Base.lproj/LaunchScreen.storyboard": '<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>',
+};
+
+test("the generated projects get the icon, the splash and the colours; one of another shape is refused", async () => {
+  const { applyAndroid, applyIos } = await import(new URL("scripts/lib/resources.mjs", `file://${MOBILE}`).href);
+  const made: string[] = [];
+  const make = (f: Record<string, string>) => { const d = project(f); made.push(d); return d; };
+  try {
+    const a = make(androidFiles);
+    applyAndroid(a); applyAndroid(a);
+    assert.ok(!existsSync(join(a, RES, "drawable/splash.png")) && !existsSync(join(a, RES, "drawable-port-hdpi/splash.png")), "the template's splash is gone");
+    assert.ok(existsSync(join(a, RES, "drawable/splash.xml")));
+    assert.match(readFileSync(join(a, RES, "values/ic_launcher_background.xml"), "utf8"), new RegExp(PALETTE.green));
+    assert.match(readFileSync(join(a, RES, "values/mushaf_colors.xml"), "utf8"), new RegExp(PALETTE.ground));
+    assert.equal(png(join(a, RES, "mipmap-xxxhdpi/ic_launcher.png")).width, 192);
+    const { [`${RES}/values/styles.xml`]: _, ...noStyles } = androidFiles;
+    assert.throws(() => applyAndroid(make(noStyles)), /styles\.xml is missing/);
+    assert.throws(() => applyAndroid(make({ ...androidFiles, [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: "<vector/>" })), /adaptive icon/);
+
+    const i = make(iosFiles);
+    applyIos(i); applyIos(i);
+    assert.equal(png(join(i, "App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")).width, 1024);
+    assert.equal(png(join(i, "App/App/Assets.xcassets/Splash.imageset/s.png")).width, 2732);
+    assert.doesNotMatch(readFileSync(join(i, "App/App/Base.lproj/LaunchScreen.storyboard"), "utf8"), /systemBackgroundColor/);
+    assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Base.lproj/LaunchScreen.storyboard": "<imageView/>" })), /background colour/);
+    assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Assets.xcassets/Splash.imageset/Contents.json": catalog() })), /no picture/);
+  } finally { for (const d of made) rmSync(d, { recursive: true, force: true }); }
+});

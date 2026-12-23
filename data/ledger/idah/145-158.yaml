@@ -1,0 +1,534 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 145
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 1.) The chapter of the stop on word ends is left out because the three agree with their uṣūl there: the stop with iskān, rawm or ishmām and its other questions."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 3:18:2 ends → sukun | ishmam | rawm"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 97:4:9 ends → sukun | rawm"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 2:35:10 ends → sukun+ishba | sukun+tawassut | sukun+qasr | ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr"
+- page: 146
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Abū Jaʿfar reads every rāʾ and every lām as Qālūn: tafkhīm and tarqīq of the rāʾ as Qālūn, taghlīẓ and tarqīq of the lām as Qālūn; so he differs from Nāfiʿ by Warsh's riwāyah (Warsh's tarqīq of some rāʾs and taghlīẓ of some lāms)."
+  engine_checked:
+  - "ibn_wardan 2:4:7 → أُنزِلَ [] (no record; warsh the same: no rāʾ rule runs for anyone)"
+- page: 147
+  n: 1
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Yaʿqūb and Khalaf likewise read the rāʾs and lāms as their uṣūl (known from the wifāq): no Warsh tarqīq or taghlīẓ."
+- page: 147
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū Jaʿfar and Yaʿqūb stop on yā abati (with the vocative yā) with hāʾ, wherever it comes: Yūsuf 4 and 100, Maryam 42-45, al-Qaṣaṣ 26, al-Ṣāffāt 102; each differs from his aṣl."
+  places: ["12:4:5", "12:100:9", "19:42:4", "19:43:1", "19:44:1", "19:45:1", "28:26:3", "37:102:17"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 12:4:5 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 12:100:9 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 19:42:4 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 19:43:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 19:44:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 19:45:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 28:26:3 stopped on → يَٰأَبَهۡ (ha)"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh 37:102:17 stopped on → يَٰأَبَهۡ (ha)"
+- page: 147
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Khalaf stops on yā abati with tāʾ, following the rasm (known from the wifāq)."
+  places: ["12:4:5", "12:100:9", "19:42:4", "19:43:1", "19:44:1", "19:45:1", "28:26:3", "37:102:17"]
+  engine_checked:
+  - "ishaq, idris 12:4:5 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 12:100:9 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 19:42:4 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 19:43:1 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 19:44:1 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 19:45:1 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 28:26:3 stopped on → يَٰٓأَبَتِ"
+  - "ishaq, idris 37:102:17 stopped on → يَٰٓأَبَتِ"
+- page: 147
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops, as al-Bazzī, with hāʾ al-sakt on the interrogative mā whose alif drops after a preposition: lima (e.g. al-Ṣaff 2, the one the verse names), ʿamma (al-Nabaʾ 1), fīma (al-Nāziʿāt 43; footnote: also al-Nisāʾ 97), mimma (al-Ṭāriq 5), bima (al-Naml 35). Continues on page 148."
+  places: ["61:2:4", "78:1:1", "79:43:1", "4:97:8", "86:5:3", "27:35:6"]
+  engine_checked:
+  - "ruways, rawh 61:2:4 stopped on → لِمَهۡ (ha_sakt)"
+  - "ruways, rawh 78:1:1 stopped on → عَمَّهۡ (ha_sakt)"
+  - "ruways, rawh 79:43:1 stopped on → فِيمَهۡ (ha_sakt)"
+  - "ruways, rawh 4:97:8 stopped on → فِيمَهۡ (ha_sakt)"
+  - "ruways, rawh 86:5:3 stopped on → مِمَّهۡ (ha_sakt)"
+  - "ruways, rawh 27:35:6 stopped on → بِمَهۡ (ha_sakt)"
+- page: 148
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb also stops with hāʾ al-sakt on the separate pronoun of the third person singular, huwa and hiya, whether with wa-, fa- or la- or bare (examples: Yūnus 107, al-Aḥqāf 8, al-Burūj 14, Hūd 42, al-Naḥl 63, al-Baqarah 74, al-Ḥajj 64, al-ʿAnkabūt 64, al-Qaṣaṣ 61, al-Baqarah 249, 271, 68/70)."
+  places: ["10:107:22", "46:8:23", "85:14:1", "11:42:1", "16:63:12", "2:74:7", "22:64:10", "29:64:11", "28:61:13", "2:249:32", "2:271:5", "2:68:8", "2:70:8"]
+  engine_checked:
+  - "ruways, rawh 10:107:22 stopped on → وَهُوَهۡ (ha_sakt)"
+  - "ruways, rawh 46:8:23 stopped on → وَهُوَهۡ (ha_sakt)"
+  - "ruways, rawh 85:14:1 stopped on → وَهُوَهۡ (ha_sakt)"
+  - "ruways, rawh 11:42:1 stopped on → وَهِيَهۡ (ha_sakt)"
+  - "ruways, rawh 16:63:12 stopped on → فَهُوَهۡ (ha_sakt)"
+  - "ruways, rawh 2:74:7 stopped on → فَهِيَهۡ (ha_sakt)"
+  - "ruways, rawh 22:64:10 stopped on → لَهُوَهۡ (ha_sakt)"
+  - "ruways, rawh 29:64:11 stopped on → لَهِيَهۡ (ha_sakt)"
+  - "ruways, rawh 28:61:13 stopped on → هُوَهۡ (ha_sakt)"
+  - "ruways, rawh 2:249:32 stopped on → هُوَهۡ (ha_sakt)"
+  - "ruways, rawh 2:271:5 stopped on → هِيَهۡۖ (ha_sakt)"
+  - "ruways, rawh 2:68:8 stopped on → هِيَهۡۚ (ha_sakt)"
+  - "ruways, rawh 2:70:8 stopped on → هِيَهۡ (ha_sakt)"
+- page: 149
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops with hāʾ al-sakt on the doubled nūn of the feminine plural pronoun when it comes after the hāʾ of the pronoun (hunna / hinna), joined to a verb (al-Mumtaḥanah 10 twice, al-Ṭalāq 1), a particle (lahunna, minhunna, ʿalayhinna, ilayhinna, fīhinna) or a noun (al-Ṭalāq 1, al-Nūr 31, al-Ṭalāq 4 and 6, al-Nisāʾ 20). Begins on page 148."
+  places: ["60:10:13", "60:10:34", "65:1:14", "65:1:16", "24:31:5", "65:4:20", "65:6:19", "4:20:8"]
+  engine_checked:
+  - "ruways, rawh 60:10:13 stopped on → عَلِمۡتُمُوهُنَّهۡ (ha_sakt)"
+  - "ruways, rawh 60:10:34 stopped on → تَنكِحُوهُنَّهۡ (ha_sakt)"
+  - "ruways, rawh 65:1:14 stopped on → تُخۡرِجُوهُنَّهۡ (ha_sakt)"
+  - "ruways, rawh 65:1:16 stopped on → بُيُوتِهِنَّهۡ (ha_sakt)"
+  - "ruways, rawh 24:31:5 stopped on → أَبۡصَٰرِهِنَّهۡ (ha_sakt)"
+  - "ruways, rawh 65:4:20 stopped on → حَمۡلَهُنَّهۡۚ (ha_sakt)"
+  - "ruways, rawh 65:6:19 stopped on → حَمۡلَهُنَّهۡۚ (ha_sakt)"
+  - "ruways, rawh 4:20:8 stopped on → إِحۡدَىٰهُنَّهۡ (ha_sakt)"
+- page: 149
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No hāʾ al-sakt when the nūn comes after kāf (minkunna, kaydikunna Yūsuf 28) or after tāʾ (kuntunna al-Aḥzāb 28, lastunna and ittaqaytunna al-Aḥzāb 32); the page quotes al-Nashr: some gave it without restriction, the right is to restrict it to the nūn after hāʾ."
+  places: ["12:28:10", "33:28:6", "33:32:3", "33:32:8"]
+  engine_checked:
+  - "ruways, rawh 12:28:10 stopped on → كَيۡدِكُنَّۖ"
+  - "ruways, rawh 33:28:6 stopped on → كُنتُنَّ"
+  - "ruways, rawh 33:32:3 stopped on → لَسۡتُنَّ"
+  - "ruways, rawh 33:32:8 stopped on → ٱتَّقَيۡتُنَّۚ"
+- page: 149
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops with hāʾ al-sakt on the doubled yāʾ of the speaker (built on fatḥ), after a noun (Ṣād 75, Qāf 29, Ibrāhīm 22) or a particle (ilayya, first at al-Anʿām 50; ʿalayya al-Naml 31). Continues on page 150."
+  places: ["38:75:9", "50:29:4", "14:22:33", "6:50:21", "27:31:3"]
+  engine_checked:
+  - "ruways, rawh 38:75:9 stopped on → بِيَدَيَّهۡۖ (ha_sakt)"
+  - "ruways, rawh 50:29:4 stopped on → لَدَيَّهۡ (ha_sakt)"
+  - "ruways, rawh 14:22:33 stopped on → بِمُصۡرِخِيَّهۡ (ha_sakt)"
+  - "ruways, rawh 6:50:21 stopped on → إِلَيَّهۡۚ (ha_sakt)"
+  - "ruways, rawh 27:31:3 stopped on → عَلَيَّهۡ (ha_sakt)"
+- page: 150
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "There is no khulf from Yaʿqūb in dropping the hāʾ in waṣl in all of these (lima group, huwa/hiya, hunna, the speaker's yāʾ)."
+  engine_checked:
+  - "rawh 61:2:4 → لِمَ []"
+  - "rawh 2:271:5 → هِيَۖ []"
+- page: 150
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops with hāʾ al-sakt by one wajh only (qawlan wāḥidan) on lima and its sisters, huwa and hiya, the feminine plural pronoun and the speaker's yāʾ; footnote: four regular uṣūl, in the first he agrees with al-Bazzī, in the rest he is alone. \"kal-Bazzī\" is a likeness only, not al-Bazzī's khulf."
+  engine_checked:
+  - "ruways, rawh 61:2:4 stopped on → لِمَهۡ (ha_sakt)"
+  - "ruways, rawh 2:271:5 stopped on → هِيَهۡۖ (ha_sakt)"
+  - "ruways, rawh 60:10:13 stopped on → عَلِمۡتُمُوهُنَّهۡ (ha_sakt)"
+  - "ruways, rawh 38:75:9 stopped on → بِيَدَيَّهۡۖ (ha_sakt)"
+- page: 151
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  same_as: "p150 n2"
+  ruling: "In al-Taḥbīr, the source of the Durrah, the author gives Yaʿqūb only the stop with hāʾ (footnote: the commentaries that give Yaʿqūb a khulf in the lima group, or both wujūh in all, are not taken)."
+  engine_checked:
+  - "ruways, rawh 61:2:4 stopped on → لِمَهۡ (ha_sakt)"
+  - "ruways, rawh 2:271:5 stopped on → هِيَهۡۖ (ha_sakt)"
+  - "ruways, rawh 60:10:13 stopped on → عَلِمۡتُمُوهُنَّهۡ (ha_sakt)"
+  - "ruways, rawh 38:75:9 stopped on → بِيَدَيَّهۡۖ (ha_sakt)"
+- page: 151
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 1.) Abū Jaʿfar and Khalaf stop on all of this with the mīm sākinah, without hāʾ al-sakt (from the wifāq)."
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 61:2:4 stopped on → لِمَ"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 78:1:1 stopped on → عَمَّ"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 60:10:13 stopped on → عَلِمۡتُمُوهُنَّ"
+- page: 151
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ruways stops with hāʾ al-sakt on three words of lament (nudbah): yā waylatā, yā asafā (Yūsuf 84), yā ḥasratā (al-Zumar 56)."
+  places: ["5:31:13", "11:72:2", "25:28:1", "12:84:4", "39:56:4"]
+  engine_checked:
+  - "ruways 5:31:13 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 11:72:2 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 25:28:1 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 12:84:4 stopped on → يَٰأَسَفَىٰٓهۡ (ha_sakt)"
+  - "ruways 39:56:4 stopped on → يَٰحَسۡرَتَىٰٓهۡ (ha_sakt)"
+- page: 151
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "With the hāʾ al-sakt at the stop on these nudbah words, Ruways lengthens the alif before it fully (ishbāʿ), the alif and the hāʾ being two sākins."
+  places: ["5:31:13", "11:72:2", "25:28:1", "12:84:4", "39:56:4"]
+  engine_checked:
+  - "ruways 5:31:13 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 11:72:2 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 25:28:1 stopped on → يَٰوَيۡلَتَىٰٓهۡ (ha_sakt)"
+  - "ruways 12:84:4 stopped on → يَٰأَسَفَىٰٓهۡ (ha_sakt)"
+  - "ruways 39:56:4 stopped on → يَٰحَسۡرَتَىٰٓهۡ (ha_sakt)"
+- page: 151
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ruways stops with hāʾ al-sakt on thamma (fatḥ of the thāʾ, the adverb of place), all its places: al-Baqarah 115, al-Shuʿarāʾ 64, al-Insān 20, al-Takwīr 21. Continues on page 152."
+  places: ["2:115:6", "26:64:2", "76:20:3", "81:21:2"]
+  engine_checked:
+  - "ruways 2:115:6 stopped on → فَثَمَّهۡ (ha_sakt)"
+  - "ruways 26:64:2 stopped on → ثَمَّهۡ (ha_sakt)"
+  - "ruways 76:20:3 stopped on → ثَمَّهۡ (ha_sakt)"
+  - "ruways 81:21:2 stopped on → ثَمَّهۡ (ha_sakt)"
+- page: 152
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No khulf from Ruways in dropping the hāʾ in waṣl in the nudbah words and thamma; nor from Yaʿqūb in dropping it in waṣl in the words he stops on with hāʾ al-sakt."
+  engine_checked:
+  - "ruways 2:115:6 → فَثَمَّ []"
+  - "ruways 39:56:4 → يَٰحَسۡرَتَىٰ"
+- page: 152
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the hāʾ al-sakt in waṣl, as Ḥamzah, in sulṭāniyah and māliyah (al-Ḥāqqah 29, 28) and mā hiyah (al-Qāriʿah 10); at the stop he keeps it in all three."
+  places: ["69:29:3", "69:28:4", "101:10:4"]
+  engine_checked:
+  - "ruways 69:28:4 → مَالِيَه۠ۜ [] (hāʾ with the small rectangular zero: dropped in waṣl, read at the stop)"
+  - "ruways 69:29:3 --stop → سُلۡطَٰنِيَه۠ []"
+  - "ruways 101:10:4 --stop → هِيَه۠ []"
+  - "rawh 69:28:4 → مَالِيَه۠ۜ []"
+- page: 152
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Khalaf keeps the hāʾ al-sakt in both states (waṣl and stop) in the three words, differing from his aṣl."
+  places: ["69:29:3", "69:28:4", "101:10:4"]
+  engine_checked:
+  - "ishaq 69:28:4 → مَالِيَهۡۜ []"
+  - "ishaq 69:29:3 → سُلۡطَٰنِيَهۡ []"
+  - "ishaq 101:10:4 → هِيَهۡ []"
+- page: 152
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 2.) At the stop all agree on keeping the hāʾ in the three words; Abū Jaʿfar and Khalaf also keep it in waṣl."
+  places: ["69:29:3", "69:28:4", "101:10:4"]
+  engine_checked:
+  - "ruways 69:28:4 --stop → مَالِيَه۠ۜ (hāʾ read at the stop)"
+- page: 152
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 3.) Abū Jaʿfar stays on his aṣl, keeping the hāʾ in both states in the three words (from the wifāq)."
+  places: ["69:29:3", "69:28:4", "101:10:4"]
+  engine_checked:
+  - "ibn_wardan 69:28:4 → مَالِيَهۡۜ []"
+- page: 153
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Quoting al-Nuwayrī.) mā liya (al-Naml 20) and wa mā hiya (al-Muddaththir 31) are not like māliyah and mā hiyah: no reader adds hāʾ al-sakt to them in either state."
+  places: ["27:20:4", "74:31:54"]
+  engine_checked:
+  - "ruways 27:20:4 → مَالِي [ya_idafa_other sukun]"
+  - "ruways 74:31:54 → هِيَ []"
+- page: 153
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the hāʾ al-sakt in waṣl in kitābiyah (al-Ḥāqqah 19 and 25) and ḥisābiyah (al-Ḥāqqah 20 and 26); footnote 2: this is an addition of the Durrah over the Shāṭibiyyah. He keeps it at the stop (page 154)."
+  places: ["69:19:9", "69:25:10", "69:20:5", "69:26:4"]
+  engine_checked:
+  - "ruways, rawh 69:19:9 → كِتَٰبِيَه۠"
+  - "ruways, rawh 69:20:5 → حِسَابِيَه۠"
+  - "ruways, rawh 69:25:10 → كِتَٰبِيَه۠"
+  - "ruways, rawh 69:26:4 → حِسَابِيَه۠"
+- page: 153
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the hāʾ in waṣl in lam yatasannah (al-Baqarah 259)."
+  places: ["2:259:42"]
+  engine_checked:
+  - "ruways 2:259:42 → يَتَسَنَّه۠ۖ []"
+- page: 153
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb drops the hāʾ in waṣl in fa-bi-hudāhumu qtadih (al-Anʿām 90; the page prints [9])."
+  places: ["6:90:6"]
+  engine_checked:
+  - "ruways 6:90:6 → ٱقۡتَدِه۠ۗ []"
+- page: 153
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 3.) Khalaf reads as Yaʿqūb in yatasannah and iqtadih (drops the hāʾ in waṣl), from the wifāq."
+  places: ["2:259:42", "6:90:6"]
+  engine_checked:
+  - "ishaq 2:259:42 → يَتَسَنَّه۠ۖ []"
+  - "ishaq 6:90:6 → ٱقۡتَدِه۠ۗ []"
+- page: 153
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 3.) Abū Jaʿfar stays on his aṣl in yatasannah and iqtadih, keeping the hāʾ in both states."
+  places: ["2:259:42", "6:90:6"]
+  engine_checked:
+  - "ibn_wardan 2:259:42 → يَتَسَنَّهۡۖ []"
+  - "ibn_wardan 6:90:6 → ٱقۡتَدِهۡۗ []"
+- page: 154
+  n: 1
+  state: "differs"
+  reason: "the engine's text moved at 2 of 3 places since the row agreed with the page, first ruways 69:19:9"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The verse restricts the dropping to waṣl because Yaʿqūb keeps the hāʾ at the stop in kitābiyah, ḥisābiyah, yatasannah and iqtadih."
+  places: ["69:19:9", "69:25:10", "69:20:5", "69:26:4", "2:259:42", "6:90:6"]
+  engine_checked:
+  - "ruways 69:19:9 --stop → كِتَٰبِيَهۡ (hāʾ read at the stop)"
+  - "ruways 69:20:5 --stop → حِسَابِيَهۡ"
+  - "ruways 6:90:6 → ٱقۡتَدِه۠ۗ (hāʾ read at the stop)"
+- page: 154
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ruways stops on ayyan of ayyan mā tadʿū (al-Isrāʾ 110), differing from his aṣl."
+  places: ["17:110:7"]
+  engine_checked:
+  - "ruways 17:110:7 stopped on → أَيّٗا"
+- page: 155
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Khalaf stops on mā (not ayyan) in al-Isrāʾ 110, differing from his aṣl."
+  places: ["17:110:8"]
+  engine_checked:
+  - "ishaq, idris 17:110:8 stopped on → مَّا"
+- page: 155
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū Jaʿfar and Rawḥ also stop on mā in al-Isrāʾ 110, agreeing with their uṣūl."
+  places: ["17:110:8"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, rawh 17:110:8 stopped on → مَّا"
+- page: 155
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(From al-Nashr.) For every reader a test stop (ikhtibārī) on either ayyan or mā is allowed, following the rasm (two separate words); after a stop on ayyan one may not start at mā, after a stop on mā one may not start at tadʿū: the start is always at ayyan."
+  places: ["17:110:7", "17:110:8"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 17:110:7 resumes → 17:110:7"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 17:110:8 resumes → 17:110:7"
+- page: 155
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops keeping the yāʾ, as in its origin, where the yāʾ is dropped in the rasm because it drops in speech before a sākin: the seventeen words of pages 155-156 — al-Baqarah 269 (with kasr of the tāʾ), al-Nisāʾ 146, al-Māʾidah 3, al-Anʿām 57, Yūnus 103, al-Ḥajj 54, al-wād four times (Ṭāhā 12, al-Nāziʿāt 16, al-Naml 18, al-Qaṣaṣ 30), al-Rūm 53, Yā Sīn 23, al-Ṣāffāt 163, Qāf 41, al-Qamar 5, al-Raḥmān 24, al-Takwīr 16."
+  places: ["2:269:6", "4:146:14", "5:3:39", "6:57:18", "10:103:9", "22:54:16", "20:12:7", "79:16:4", "27:18:5", "28:30:6", "30:53:3", "36:23:6", "37:163:4", "50:41:3", "54:5:4", "55:24:2", "81:16:1"]
+  engine_checked:
+  - "ruways 2:269:6 → يُؤۡتِ [ibdal_sakin tahqiq, ya_zaida_listed kept_waqf]"
+  - "ruways 54:5:4 → تُغۡنِ [ya_zaida_listed kept_waqf]"
+  - "ruways 36:23:6 → يُرِدۡنِ [ya_zaida_listed kept_waqf]"
+  - "ruways 81:16:1 → ٱلۡجَوَارِ [ya_zaida_listed kept_waqf, imala_listed fath]"
+- page: 155
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In wa-man yuʾta l-ḥikmah (al-Baqarah 269) Yaʿqūb reads the tāʾ with kasr (the \"wa-ksir\" of the verse; the editor corrects the print's al-yāʾ to al-tāʾ)."
+  places: ["2:269:6"]
+  engine_checked:
+  - "ruways 2:269:6 → يُؤۡتِ"
+- page: 156
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "bi-hādī l-ʿumyi in al-Naml 81 (written with yāʾ): all stop on it with the yāʾ."
+  places: ["27:81:3"]
+  engine_checked:
+  - "ruways 27:81:3 → بِهَٰدِي [] (yāʾ written)"
+- page: 156
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 2.) The other two (Abū Jaʿfar and Khalaf) stay on their uṣūl, dropping the yāʾ in both states in these words."
+  places: ["2:269:6", "4:146:14", "5:3:39", "6:57:18", "10:103:9", "22:54:16", "20:12:7", "79:16:4", "27:18:5", "28:30:6", "30:53:3", "36:23:6", "37:163:4", "50:41:3", "54:5:4", "55:24:2", "81:16:1"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz 36:23:6 → يُرِدۡنِۦَ"
+  - "ishaq, idris 36:23:6 → يُرِدۡنِ"
+- page: 157
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "qul yā ʿibādi lladhīna āmanū (start of al-Zumar, 10): no difference among the ten in dropping its yāʾ in both states. (fa-bashshir ʿibādi, al-Zumar 17, is left to the chapter of the yāʾāt al-zawāʾid, p185.)"
+  places: ["39:10:2"]
+  engine_checked:
+  - "ruways 39:10:2 → يَٰعِبَادِ []"
+  - "ibn_wardan 39:10:2 → يَٰعِبَادِ []"
+- page: 157
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops with the yāʾ dropped (ḥadhf) on hād (al-Raʿd 33), wāl (al-Raʿd 11), wāq (al-Raʿd 34) and bāq (al-Naḥl 96)."
+  places: ["13:33:39", "13:11:35", "13:34:14", "16:96:7"]
+  engine_checked:
+  - "ruways, rawh 13:33:39 stopped on → هَادٖ"
+  - "ruways, rawh 13:11:35 stopped on → وَالٍ"
+  - "ruways, rawh 13:34:14 stopped on → وَاقٖ"
+  - "ruways, rawh 16:96:7 stopped on → بَاقٖۗ"
+- page: 157
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops on the lām of mā li in al-Nisāʾ 78, al-Kahf 49, al-Furqān 7 and al-Maʿārij 36, differing from his aṣl."
+  places: ["4:78:30", "18:49:10", "25:7:2", "70:36:1"]
+  engine_checked:
+  - "ruways, rawh 4:78:30 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+  - "ruways, rawh 18:49:10 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "ruways, rawh 25:7:2 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "ruways, rawh 70:36:1 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+- page: 157
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(Footnote 3.) Abū Jaʿfar and Khalaf likewise stop on the lām (from the wifāq): the three agree."
+  places: ["4:78:30", "18:49:10", "25:7:2", "70:36:1"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 4:78:30 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 18:49:10 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 25:7:2 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 70:36:1 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+- page: 157
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "(From al-Nashr.) A test stop (ikhtibārī) on mā or on the lām is allowed for all readers; after a stop on mā one may not start at the lām, after a stop on the lām one may not start at what follows: start at fa-mā (al-Nisāʾ, al-Maʿārij) or mā (al-Kahf, al-Furqān)."
+  places: ["4:78:30", "18:49:10", "25:7:2", "70:36:1"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 4:78:30 resumes → 4:78:30"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 18:49:10 resumes → 18:49:10"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 25:7:2 resumes → 25:7:2"
+  - "ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris 70:36:1 resumes → 70:36:1"
+- page: 158
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yaʿqūb stops on the hāʾ of waykaʾannahu and on the nūn of waykaʾanna (both al-Qaṣaṣ 82), i.e. on the whole word, differing from his aṣl in both places."
+  places: ["28:82:23", "28:82:7"]
+  engine_checked:
+  - "ruways, rawh 28:82:7 stopped on → وَيۡكَأَنَّ"
+  - "ruways, rawh 28:82:23 stopped on → وَيۡكَأَنَّهُۥ"
+- page: 158
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū Jaʿfar and Khalaf stop on both words as Yaʿqūb (from the wifāq)."
+  places: ["28:82:23", "28:82:7"]
+  engine_checked:
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 28:82:7 stopped on → وَيۡكَأَنَّ"
+  - "ibn_wardan, ibn_jammaz, ishaq, idris 28:82:23 stopped on → وَيۡكَأَنَّهُۥ"

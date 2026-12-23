@@ -1,0 +1,410 @@
+# Checks: how correctness is established
+
+What the tests and checks compare, what each needs, and which to run before you finish a change. For the sources, see
+[sources.md](sources.md); for the data files, [data.md](data.md); for terms, [glossary.md](glossary.md).
+
+A reading counts as right when the book page says so (a cite in the data) and the other sources agree, or when the
+difference is read on its page and recorded with a reason.
+
+## 1. Tests
+
+### The suite
+
+```bash
+python3 tools/test.py                     # every tests/test_*.py, one process per module, across the cores (run before finishing)
+python3 tools/test.py -j 4                # at most 4 processes (default: the CPU count)
+python3 tools/test.py NAME NAME           # only these modules
+python3 tools/test.py -k PART             # only modules whose name contains it (repeatable)
+python3 tools/test.py --strict            # CI: also fail on any skipped test that tests/ci_skips.txt does not list
+python3 -m unittest                       # the same tests in one process (slower)
+cargo test --release --manifest-path engine/Cargo.toml   # the engine's own tests (engine/tests/)
+```
+
+`tools/test.py` reads the Ḥafṣ spine and KFGQPC's eight prints once, builds the engine's library, and forks each
+module's process from there, the slowest of last time first (`build/test_times.json`). It prints one line per module,
+the output of any failed module, a total, the skipped tests by reason and the expected failures by name. Exit status 1 if
+anything failed, and also when:
+
+- a module ran nothing: it selects no test, or every test skipped (`NOTHING RAN`);
+- an `@expectedFailure` test passes (`UNEXPECTED SUCCESS`: take the decorator off, the bug is fixed);
+- a `-k` or a module name matches no module;
+- with `--strict`, a test skipped that `tests/ci_skips.txt` does not list (`UNLISTED SKIP`).
+
+### Two rules for tests
+
+- **A test that states a reading is never edited to make a change pass.** Where it fails the change is wrong, or the
+  maintainer changes the ruling.
+- **Every check has a twin test that plants an error** and asserts the check catches it: a missing cite, an unknown
+  wajh, a rule planted out, a changed word. A check that has never failed on bad input may be passing for the wrong
+  reason. When you add a check, add its twin. `tests/shared.py` caches results only while no `mock.patch` is active, so a
+  planted run always recomputes.
+
+### What skips
+
+| Needs | Set up with | Without it |
+| --- | --- | --- |
+| `sources/spine/hafs.jsonl` and `sources/kfgqpc/` (`needs.sources` in `tests/needs.py`) | `python3 -I tools/fetch_sources.py`, `python3 tools/build_spine.py` | most engine, KFGQPC, farsh and render tests skip |
+| `books/` (`needs.books`) | `python3 -I tools/fetch_books.py` | tests that read book pages skip |
+
+A few tests carry their own guard: the packs and stop data under `build/` (`./mushaf build`), the printed muṣḥafs with
+the page views, the render extras (section 5), the DigitalKhatt source. A run with skips is not a full run: say so when
+you report it.
+
+**On GitHub** (`.github/workflows/ci.yml`), the `tests` job runs `cargo test`, `./mushaf check`, `./mushaf record
+check`, `python tools/test.py -j 4 --strict`, `checks.ledger` and `checks.api`. `sources/` is fetched there and `books/`
+and `build/` are absent, so `tests/ci_skips.txt` lists exactly the tests that skip, one `module.Class.test` per line,
+under a comment naming the missing input. A skipped test that is not listed fails the run: a new skip is a decision.
+
+### The web tests
+
+```bash
+cd web && npm test          # layout, justification, packs, labels …; a page unchanged since it passed is not checked again (WEB_NO_CACHE=1: all)
+cd web && npm run typecheck # tsc --noEmit
+```
+
+The web tests read what is built: run `./mushaf build`, `python3 -m render.madd_data build`,
+`python3 -m render.shawahid_data build`, `python3 -m render.shapes` and `npm run assets` first
+([render.md §2](render.md#2-commands)). CI runs them in the `site` job on Node 26 ([deploy.md](deploy.md)).
+
+### The madd data
+
+```bash
+python3 -m render.madd_data build            # where each madd rule puts its sign, per page (the ruwāt of MADD_RUWAT)
+python3 -m render.madd_data check --sample 0 # every page held to the pack bundles beside it and placed again
+```
+
+Both need the packs built (`./mushaf build`). `tools/ship.py --site` and CI's
+`site` job run them ([packs.md, "Madd data"](packs.md#madd-data)).
+
+### The verses of the rulings, and the two poems
+
+```bash
+python3 -m render.shawahid_data check        # data/shawahid against every farsh place and every rule on every word of the site
+python3 -m render.shawahid_data build        # the same, then build/shawahid/shawahid.json; the publish needs it
+python3 -m checks.matn                       # the poems of data/matn: the count and the metre
+```
+
+The first two need `./mushaf build`. The check exits 1 on a farsh word the seven differ on with no verse of
+al-Shāṭibiyyah, an imām who leaves his aṣl and is not named under `durrah`, a verse the poem does not have, or a rule
+the site shows with no verse for a reader and no `none` saying why. It says that a verse is given, not that it is the
+right one.
+
+`checks.matn` holds the count (1,173 and 241 verses, each two halves) and the metre. The metre catches a lost or doubled
+word and a vowel on a sukūn almost always, a lost shaddah two times in three, and one short vowel for another almost
+never, so the vowels rest on proofreading against the page. Two halves are out of measure in the print (Durrah 194,
+al-Shāṭibiyyah 930) and are listed in the check.
+
+## 2. The checks
+
+The checks read the engine in `engine/`, run as `./mushaf` or asked from Python through `mushaf_model.api.Mushaf`. See
+[usul-model.md §8](usul-model.md#8-how-it-is-proved). "Needs" beyond `data/` and the code: `S` = `sources/` (spine,
+KFGQPC), `B` = `books/`.
+
+| Command | Compares | Needs | When |
+| --- | --- | --- | --- |
+| `python3 -m checks.api [--surah N …] [--rawi R …] [--show N] [--jobs N]` | the reading of whole sūrahs against KFGQPC's eight riwāyāt, word by word, vowel-aware; a word agrees if the default or a switch of the rāwī's wujūh gives KFGQPC's form. Default sūrahs 1-3, all eight. `--quick`: Warsh, sūrah 3 | S | statements, farsh, engine |
+| `python3 -m checks.usul_debt [--surah …] [--rawi …] [--out build/usul_debt]` | every open `checks.api` difference, split into uṣūl-only and farsh-like and grouped by cause; default all 114 sūrahs | S | statements, engine |
+| `python3 -m checks.ledger [--write [--accept]] [--quick]` / `--unbuilt [--book B]` | every ruling of `data/ledger` against the engine (below) | S | statements, farsh, engine |
+| `python3 -m checks.farsh_written [SŪRAH …]` | `data/farsh_books` and `data/farsh_text`: their shape and their agreement with each other; each text's characters, rasm (`checks/farsh_rasm.py`) and the mark on each letter a reading names (`checks/farsh_marks.py`); exit 1 on any problem | S | farsh |
+| `python3 -m checks.farsh --surah N [--show N] [--report]` | `data/farsh_books` against KFGQPC: farsh differences KFGQPC shows that the table lacks, and the reverse; one sūrah a run | S | farsh |
+| `./mushaf check` (or `python3 -m mushaf_model.validate`) | `data/statements` and `data/relations` are well formed ([data.md](data.md#statements)) | S | statements, relations |
+| `./mushaf record check` | the engine's own output against its record (below) | S | rules, statements, farsh |
+| `python3 -m checks.book_quotes [--base REV] [--history] [--show]` | no book's words in a tracked file (below) | S, B | any file with Arabic in it |
+| `python3 -m checks.counts [--surah N …]` | `data/counts.yaml`: arithmetic against the spine, and each count's verse ends against KFGQPC's prints; `build/counts.md` | S | counts or spine |
+| `python3 -m checks.spine [--show]` | KFGQPC's eight riwāyāt align with the spine's projections without gaps | S | spine |
+| `python3 -m checks.mudgham [--surah N …] [--show N]` | al-Sūsī's idghām kabīr as the engine merges it against al-Budūr's per-rubʿ lists (`checks/budur_lists.py`); `build/mudgham_check.md` quotes the book and is not tracked; a few minutes | S, B | idghām kabīr data or rule |
+| `python3 -m render.lines check`, `render.numbering check`, `render.marks check`, `render.ruku check` | the files of `data/layout` against their sources or their own counts ([data.md](data.md#layout)) | S | layout data |
+
+`checks/kfgqpc.py` holds KFGQPC's texts and the key a word is compared by.
+
+**Book quotes.** A quote is five or more consecutive Arabic words that stand in a book's text (`books/*.txt`) and are not
+the Qurʾān's, or a three- or four-word phrase in quotation marks that stands in a book. In `data/farsh_books` and
+`data/farsh_text` a farsh `reading` is the standard terms, so only 15 words or more count there. Titles, labels and
+readers' names are allowed, and `checks/book_quotes_allow.yaml` holds the rest, one entry per run (the path and a hash,
+never the text) with its reason. Without `books/` or `sources/` the check prints `skipped` and exits 0; GitHub has no
+`books/`. `tools/check.py` runs it on the changed files and `tools/ship.py` on the whole tree.
+
+### The page ledger (`checks.ledger`)
+
+`data/ledger/{idah,wafi,idah_farsh,wafi_farsh}/*.yaml` holds one row for each ruling read off al-Īḍāḥ 38-395 and
+al-Wāfī 40-382, without the book's words: the page, the ruling in English, the places it names, the verdict on the data
+and on the engine when the row was judged, and what the engine gave there (`engine_checked`). The check reads the engine
+again at those places and writes each row's `state`:
+
+- `holds`: judged right and reads as recorded. A `holds` that is lost fails the run;
+- `differs`: the engine does not read what was judged right, or was judged wrong;
+- `not_built`: judged wrong, still reads as recorded, and the data says it is not built;
+- `not_testable`: nothing to test, or judged wrong and the text has since moved, with the `reason`.
+
+`state` and `reason` are written by `--write`, never by hand; `--accept` with it accepts a lost `holds`. The check also
+fails on a stored state that is not the one found. `--unbuilt` lists the rulings not built, by page.
+
+The check holds the engine to the readings the ledger found right. It does not decide what a page says: a row judged
+wrong stays so until someone reads its page again and edits the row. An entry of `engine_checked` can ask for a word's
+text, for every form at a stop or a start inside an āyah, and for what is no text (the ends of a stop, the way between
+two sūrahs, a choice, a rule, two choices that are refused together). The forms of each are in the docstring of
+`checks/ledger.py`; an entry that names a form and does not fit it is an error.
+
+The ledger tests what KFGQPC cannot: every ruling of a chapter, not only the words that eight prints write.
+
+### The model's recorded output (`./mushaf record`)
+
+The record proves that the model's reading of every sūrah for every rāwī is what it was when the record was taken. For
+each (rāwī, sūrah) the capture (`engine/src/record.rs`) is the sūrah read through with its marks and choices, every other
+reading a single switch gives (and the pairs of switches that meet on a word, and those a refused switch needs), and each
+āyah stopped on with every stop form. `tests/recorded/model.json` holds three hashes per row (2,280 rows): `default`,
+`options` and `stops`, so a failure says which moved. It holds no text.
+
+```bash
+./mushaf record check                    # every row read again, against the record
+./mushaf record check warsh --surah 2    # one rāwī or sūrah (several rāwīs; --surah takes lists and ranges: 2,18-20)
+./mushaf record take --accept            # record the readings as they are now, after an intended change
+```
+
+A check of the whole record also fails where a key of `data/statements/keys.yaml` is a rule of no row, so that a change
+of what reads it would go unseen; the few keys no row can hold are named, with the reason, in `NOT_RECORDED`
+(`engine/src/main.rs`). `engine/tests/record.rs` plants a changed statement, a missing row, a record of another format
+and a `take` without `--accept`.
+
+After an intended change, `check` names every row that differs (exit 1) and, where the capture of the recorded state is
+on disk (`build/recorded/`, written by `take`), the words: slot, field, before → after. Read them (a shown image for
+anything judged by eye), then `take --accept`. `take` without `--accept` writes nothing where a reading moved. Commit the
+new `tests/recorded/model.json` with the change that moved it.
+
+### Where the headline numbers print
+
+Do not copy numbers into docs; run the command.
+
+| Number | Printed by |
+| --- | --- |
+| KFGQPC agreement, explained and open | `checks.api`: lines `total: …`, `of the N that differ: explained … open …` |
+| Small wāw / yāʾ | `checks.api`: line `small wāw / yāʾ …` |
+| The first letter's shaddah (the merge of the word before; Warsh's and Qālūn's on a wāw or yāʾ after a nūn is their print's convention, `nun_shaddah` in `checks/kfgqpc.py`) | `checks.api`: line `first letter's shaddah …` |
+| Uṣūl debt | `checks.usul_debt`: counts at the top of `build/usul_debt.md` |
+| Ledger rulings | `python3 -m checks.ledger` |
+| Test count | `python3 tools/test.py`: the total line |
+
+## 3. The explained register
+
+A difference a check finds is **open** until someone reads it on its page and decides. It then becomes one of:
+
+| Finding | What to do |
+| --- | --- |
+| an error in the farsh | correct `data/farsh_books` or `data/farsh_text` ([data.md](data.md#farsh_bookssssyaml)), citing the page |
+| an error in the uṣūl or the engine | edit the statements or the engine ([data.md](data.md#how-to-add-a-wajh-by-hand)), with a test that fails without the fix |
+| not an error: the print's convention, or a limit of the check | a group in `data/kfgqpc_explained.yaml`, with a cite and a reason |
+
+`checks.api` and `checks.usul_debt` read the register; its form is in [data.md](data.md#kfgqpc_explainedyaml). Rules:
+
+1. Never add an entry to make a number go down. It must name a page or a print and say why.
+2. An entry hides a difference from every check, so each new one needs a review.
+3. No book text in it: page, verse number and an English reason only.
+4. When a fix makes an explained difference agree, remove the entry.
+
+## 4. What to run before finishing a change
+
+### One command: `tools/ship.py`
+
+```bash
+python3 tools/ship.py            # what moved, then every check of the data and the engine; stops at a reading that moved
+python3 tools/ship.py --accept   # the maintainer accepts the moved readings: the record is retaken, the tests run
+python3 tools/ship.py --site     # the packs and the web app too, for a change to how a page is built or drawn
+```
+
+Steps that do not need each other run side by side, and the first failure stops the rest. First the engine is built, then
+the report (`tools/check.py`) and the page ledger (`checks.ledger`); where a reading moved, the run stops here and shows
+the words. Then: the record retaken (with `--accept`), the engine's tests, `./mushaf check`, KFGQPC over every sūrah
+(`checks.usul_debt`), `checks.book_quotes`, and the Python tests. With `--site` also `./mushaf build`, the madd data, the
+verses of the rulings, `python -m render.shapes`, and web's typecheck, assets and tests. Each step's whole output is
+`build/ship/NAME.log`.
+
+**A ruling the ledger lost.** Where the edit moved readings that are not accepted yet, the lost rulings are listed with
+them. With `--accept`, or where no reading moved, they stop the run: read the ruling's page; where the ruling still stands
+and only the recorded word changed, correct the row's `engine_checked` in `data/ledger`, else the edit is wrong.
+
+**On the push** GitHub runs the checks again, builds the packs and the site from the commit and proves them, so a push is
+the deploy: on `main`, with every job green, CI publishes that build ([deploy.md](deploy.md)).
+
+### After an edit to the farsh or the statements: `tools/check.py`
+
+It finds what changed, checks those files, and reports what the edit changes in the readings, word by word, with KFGQPC's
+verdict beside each change.
+
+```bash
+python3 tools/check.py                  # your uncommitted edits against HEAD
+python3 tools/check.py --base main      # everything since main, committed or not
+python3 tools/check.py --surah 18       # read these sūrahs, whatever the edit touched
+python3 tools/check.py --json           # the report as JSON
+```
+
+It prints a summary and writes the whole report to `build/check/report.md` (and `report.json`). Exit 1 means something to
+fix (**Problems**); **To look at** lists what a person should read but need not block (exit 0).
+
+| Stage | What it checks | Reported as |
+| --- | --- | --- |
+| What changed | `git diff BASE` and untracked files; the farsh entries and places changed | the list |
+| Well formed | the farsh files (`checks/farsh_written.py`); `data/statements` and `data/relations` (the validator). Each is asked of the base too | a problem, only when the base did not already have it |
+| Book text | long Arabic runs added to changed files: 15 words or more in `data/`, 6 or more elsewhere | to look at |
+| Book quotes | `checks.book_quotes` on the changed files; skipped, with the reason, where `books/` or `sources/` is not | a problem |
+| Readings | the (rāwī, sūrah) rows `./mushaf record check` says moved, those retaken since the base and those whose explained KFGQPC words changed, read at the base and now: text, the texts of the other wujūh, rules, farsh statements; KFGQPC's verdict for the eight it prints | the changes, grouped by word; a word that agreed with KFGQPC, now differs and is not explained is a problem |
+| Stops | the same rows where their stops moved: each āyah's last word at a stop, in each stop form. Where the engine's source changed, the base cannot be read with it: the report gives the words the record names | the changes |
+
+A key that no row of the record has a rule of is also a problem.
+
+### What each kind of change needs, run by hand
+
+`./mushaf record check` and `python3 -m checks.api --quick` are for between edits. Before you finish:
+
+| Change | Run | Also |
+| --- | --- | --- |
+| Docs only | nothing | check the links |
+| Farsh (`data/farsh_books`, `data/farsh_text`) | `python3 tools/check.py`; `python3 tools/test.py`; `python3 -m checks.ledger` | `checks.api --surah` and `checks.farsh --surah N` on the sūrahs touched |
+| Statements and relations (`data/statements`, `data/relations`) | `./mushaf check`; `python3 tools/check.py`; `checks.usul_debt`; `checks.ledger`; `python3 tools/test.py` | |
+| The explained register | `python3 tools/test.py`; `checks.usul_debt` | the entry is reviewed |
+| Engine (`engine/`; its Python face `mushaf_model/`; the shared base `mushaf_core/`) | `cargo test --release --manifest-path engine/Cargo.toml`; `python3 tools/test.py`; `./mushaf record check`; `checks.usul_debt`; `checks.ledger`; `./mushaf check` | meant to change no reading: the record stays as it is; an intended change: `./mushaf record take --accept` |
+| A check (`checks/`) | `python3 tools/test.py`, including its planted twin (add one if it has none) | run the check itself on what it covers |
+| Render (`render/`, `web/`) | `python3 tools/test.py`; `cd web && npm test && npm run typecheck` | the packs: `./mushaf build` (it proves them; [render.md](render.md)); anything judged by eye: a print sheet (§6) of the pages it touches |
+
+A run cut short, or with skips from missing inputs, is reported as such, with what did not run.
+
+## 5. The render extras
+
+The engine needs `cargo`; with it, plain `python3` with PyYAML runs the tests and almost every check. Commands that
+shape text or read PDFs need the `render` extras of `pyproject.toml` (uharfbuzz, pymupdf, numpy), installed in the repo's
+own virtualenv:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[render]"
+.venv/bin/python -m <module> …        # from the repo root
+```
+
+They are needed by `render.shapes`, `tools/book.py SLUG --pdf PAGE OUT.png`, the editor's page images and the print tools
+of §6. `tests/test_shapes.py` skips without them.
+
+## 6. The by-eye check for rendering: print sheets
+
+The printed muṣḥafs (`books/*-ED-6.pdf`, not in git and not fetched by any command; image-only, one per qāriʾ, two for
+al-Kisāʾī) are the main thing a render is checked against by eye. Each is the Madinah 15-line page with the letters that
+differ from Ḥafṣ coloured, waqf and count signs, notes in the outer margin, and after page 604 a colour key and the
+qāriʾ's uṣūl.
+
+```bash
+.venv/bin/python -I tools/print_sheet.py warsh 3 19      # build/print_sheets/warsh_p003.png, …_p019.png
+.venv/bin/python -I tools/print_sheet.py rawh 5 --suffix before   # keep a sheet from before a change
+.venv/bin/python -I tools/print_sheet.py --key yaqub      # build/print_sheets/key/: the pages after 604
+.venv/bin/python -I tools/print_sheet.py --offsets        # the foot's page number at pages 1, 302, 604 of every book
+```
+
+A sheet is the print's page (left) beside ours (right, `npm run render`, justified, marks on). A missing view is exported
+first with `./mushaf page`. `tools/print_books.json` maps each book to its file, its page offset and whose text its main
+lines follow; a rāwī whose differences stand in the margin gets the same print page, labelled so. The series' colour key
+(muṣḥaf p612 in each): black is Ḥafṣ and what agrees with him; red with blue marks a word that differs from Ḥafṣ, the
+blue on the letter that differs.
+
+### The engine's page beside the print
+
+`tools/print_audit.py` writes, for a rāwī and pages, the engine's reading of the print's page in words and the print's
+page in two halves, for reading one against the other:
+
+```bash
+.venv/bin/python -I tools/print_audit.py khalaf_an_hamzah 3 19      # build/print_audit/khalaf_an_hamzah/p003.txt, …
+.venv/bin/python -I tools/print_audit.py hisham --pages 100-110 --jobs 7 --no-images   # the dumps only
+```
+
+`pNNN.txt` has one row per word: the waṣl text, Ḥafṣ's where it differs, farsh, the waṣl rules that differ from Ḥafṣ's,
+and how the word reads if the reader stops on it, also in the middle of an āyah (the tool's docstring gives the form of a
+row). A dump kept before a change, compared with one after, shows stop forms move in the middle of an āyah, where
+`./mushaf record` holds only each āyah's last word.
+
+### The print's colours against the engine (`tools/print_colour.py`)
+
+This check needs no reader. The printed muṣḥafs colour a word wherever the main rāwī differs from Ḥafṣ, and the engine's
+page view carries `hafs` on the same words. For the twelve ruwāt KFGQPC does not print it is an independent test of which
+words differ. It needs the printed muṣḥafs and `build/page/madinah15/`.
+
+```bash
+.venv/bin/python tools/print_colour.py check warsh 3-30                       # build/print_colour/warsh/{summary,mismatches,skipped}.tsv, sheets/
+.venv/bin/python tools/print_colour.py run hisham ruways --pages 293-604 --jobs 7 --out build/print_colour   # several rāwīs
+.venv/bin/python tools/print_colour.py places hisham 42:13:15 53:37:1          # the verdict at named words
+.venv/bin/python tools/print_colour.py report --out build/print_colour         # report.md, findings.tsv and hidden.tsv over a run
+.venv/bin/python tools/print_colour.py green warsh 3-604                       # the green rāʾ and lām
+```
+
+How a page is read:
+
+1. The page renders at 150 dpi; the text frame is cut into 15 equal bands. Sūrah headers and basmalahs are skipped, and
+   the underlines of the margin notes are removed from the ink.
+2. The ink of each band gives *pieces*, and one dynamic programme over the page lays the view's words, āyah markers and
+   ḥizb signs on them in reading order. A print that breaks a line differently still aligns by word order.
+3. Red, blue and green pixels are counted per word box. A word is **coloured** when red + blue reach `MINPX` (60 px: the
+   green hamzah and other green marks leave 40-50 red pixels of edge, real words 80 or more). Green alone is a wajh of
+   the same letters and is not a difference. Two counts serve the labels: blue pixels that are the mark inside a red ring
+   (the print's stop signs, muṣḥaf p610-611), and stray pixels, of a mark centred beside the box or in the top or bottom
+   of the band (`EDGE`: of the coloured pixels of words where print and engine agree, about 1.1% have a centre there).
+4. The verdicts: *match*, *print-only*, *engine-only*, *both plain*, and *not placed* (the alignment gave the word no
+   box: the print was not read there, so it is not agreement).
+
+A run prints, for each rāwī, the pages read, flagged and skipped, the words not placed, then precision (the share of the
+print's coloured words the engine marks) and recall, raw first and then with the explained causes left out. The raw
+figures say how far print and engine agree; the others only how much of the disagreement the labels explain.
+
+**Labels.** A label is a reading aid: every mismatch is in the tsv. A mismatch with no label, or with a label marked
+**kept**, is a finding.
+
+| label | meaning | in "causes left out" |
+|---|---|---|
+| `surah_edge` | the first or last word of a sūrah: the way between two sūrahs | left out |
+| `imala` | Warsh and Qālūn: a yāʾ-class word coloured where the engine's default is fatḥ and no switch reaches the print's taqlīl | left out |
+| `naql_from` | pure red before a hamzah whose vowel went by naql (muṣḥaf p612) | left out |
+| `red_only` | pure red, no naql after it: a word that agrees with Ḥafṣ and has another wajh or stop form | left out |
+| `ring_sign` | all the word's blue is the mark inside a red ring: a stop sign | left out, listed in `hidden.tsv` |
+| `stray_colour` | what colours the word is a neighbour's letter or another line's mark | left out, listed in `hidden.tsv` |
+| `small_mark` | a small coloured mark on a word that stays black, no ring and nothing stray; a real one-sign difference would sit here | **kept** |
+| `small_blue` | under 40 blue px on a word where no rule differs from Ḥafṣ; a real one-sign difference would sit here | left out, listed in `hidden.tsv` |
+| `ayah_end_stop` | the word before an āyah marker, and the engine's stop reading of it differs from its waṣl reading; the print gives the stop form | left out |
+| `ayah_end` | the word before an āyah marker, coloured, with no stop difference in the engine | **kept** |
+| `wajh:cat=value` | one switch (or two) of the āyah makes the engine agree with the print | left out |
+| `marks_only` | engine-only; the letters are Ḥafṣ's and only a madd sign, shaddah or ṣilah sign differs | left out |
+| `vowel_differs` | engine-only; the letters are Ḥafṣ's but a vowel, sukūn, tanwīn or dagger alif differs | **kept** |
+| `sign_differs` | engine-only; another sign differs | **kept** |
+| `not_placed` | engine-only, and the word got no box | **kept** |
+
+**The green letters.** Warsh's print keeps a word black and draws one letter green for the rāʾ with tarqīq and the lām
+with taghlīẓ (and for the badal and the līn before a hamzah). It is the one print that shows these two sounds, which no
+text carries. `green` holds each word's green pixels against the rules `tarqiq_ra` and `taghliz_lam` of its view and
+writes `green.tsv`: `match`, `print_only`, `engine_only`, `shared` (a badal or līn in the same word) and `choice` (two
+wujūh).
+
+**Limits.** The print colours more than "differs from Ḥafṣ" (pure red is a wajh, black with a red mark a stop form), so a
+print-only finding is often the print colouring more than the engine marks. The wajh lookup tries one switch or two. A
+coloured word laid on its neighbour shows as a pair of mismatches, or as a lone false one where the neighbour is plain:
+look at the sheet. A page is flagged `align?` when its alignment cost is high; its mismatches are suspect and are listed
+as flagged. Shuʿbah is compared with `--book asim`; Qunbul and al-Dūrī ʿan Abī ʿAmr have no inline colour. The views are
+the exported ones: a view older than the data shows the old reading.
+
+### The margins
+
+`tools/print_margin.py`: seven of the books carry a second rāwī in the outer margin (al-Bazzī: Qunbul; al-Sūsī:
+al-Dūrī; Hishām: Ibn Dhakwān; Khalaf: Khallād; al-Layth, two books: al-Dūrī ʿan al-Kisāʾī; Ibn Wardān: Ibn Jammāz;
+Ruways: Rawḥ). A word with a note carries a thin line under it, and the note stands at the height of the line with the
+word written again, the changed letter blue (muṣḥaf p614-615). The tool reads the underlined words and the notes and
+sets them against the engine's two views:
+
+```bash
+.venv/bin/python tools/print_margin.py check ibn_kathir 3-40 --sheets "engine differs, no note"   # build/print_margin/ibn_kathir/
+.venv/bin/python tools/print_margin.py run abu_amr hamzah --pages 3-604 --jobs 2
+.venv/bin/python tools/print_margin.py report                                                      # build/print_margin/report.md
+```
+
+An unlabelled note is the margin rāwī's. A note in a green frame has a label and can be the main rāwī's second wajh or
+both ruwāt's, so it may stand where the engine's two ruwāt agree. A purple line with arrowheads is what both ruwāt have;
+one with dots is what one alone has. The classes of a row of `findings.tsv`: `agree`; `note, engine same`; `engine
+differs, no note`; `not placed` (never agreement); `underline, no note`; `note, not placed`; `arrow, engine differs`;
+`dots, engine same`; `green lines` (not tested). A cause the book itself gives is counted apart (`KNOWN_CAUSES`:
+Khallād's incomplete idghām is not noted, muṣḥaf p615). The report gives precision and recall over all pages and over
+those not flagged `align?`.
+
+**Limits.** Whether a note's colours and blue letter match the engine's mark (`written`) is a lead, not a verdict. The
+label of a boxed note is not read, so a boxed note is never wrong by itself. A print can break a page elsewhere than
+ours, and such a word is listed as if it had no note.

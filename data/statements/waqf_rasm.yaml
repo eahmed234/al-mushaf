@@ -1,0 +1,140 @@
+# Edited by hand. Schema: docs/data.md, "statements/" (waqf_rasm.yaml); checked by python3 -m mushaf_model.validate; read by
+# engine/src/rules/rasm.rs. The stops of the chapter on stopping on the rasm (wafi 179-183, idah 145-158) that are not the
+# ordinary stop on the word as it is read. Nothing here is read in waṣl.
+#
+# A row names its words (`place`, `tag`: a list of tags.yaml; `words`, `ends`: the word as the rāwī reads it, before the
+# uṣūl; `after_fath`: only where he reads a fatḥah before its last letter, so a singular and not a plural) and, for each
+# group of ruwāt, his stops: `forms`, labels of `waqf_rasm` in labels.yaml, the first his default. A rāwī no row names at a
+# word stops in the ordinary way. `write` says how a form is written from the word as read: `cut`, letters dropped at its
+# end; `keep`, letters kept at its start; `add`, what is written after them; `madd`, the madd sign on the last letter kept (true: put there; false: taken off);
+# `lengths: false`, the form names its own length, so the stop has no madd ʿāriḍ.
+
+write:
+  ha: {cut: 1, add: هۡ}
+  ta: {}
+  ha_sakt: {add: هۡ}
+  ha_sakt_madd: {label: ha_sakt, madd: true, add: هۡ}
+  no_ha_sakt: {}
+  ya_kaayyin: {cut: 1}
+  on_ma_mal: {cut: 1}
+  on_lam: {}
+  alif_ayyuha: {add: ا}
+  whole_word: {}
+  on_ya_wayka: {keep: 2}
+  on_kaf: {keep: 3}
+  ya_sakinah_madd: {cut: 1, madd: true, add: يۡ, lengths: false}
+  tashil_rawm_madd: {cut: 1, madd: true, add: ى۬, lengths: false}
+  tashil_rawm_qasr: {cut: 1, madd: false, add: ى۬, lengths: false}
+  tashil_rawm_tawassut_kashida: {label: tashil_rawm_tawassut, cut: 1, madd: true, add: ـِ۬, lengths: false}
+  tashil_rawm_qasr_kashida: {label: tashil_rawm_qasr, cut: 1, madd: false, add: ـِ۬, lengths: false}
+  ya_tawassut: {lengths: false}
+  ibdal_alif: {cut: 1, add: ا, lengths: false}
+
+rows:
+# hāʾ al-taʾnīth written with an open tāʾ
+- id: open_ta
+  what: a word written with an open tāʾ that is hāʾ al-taʾnīth, read in the singular
+  tag: ha_tanith_open
+  place: ['12:7:6']   # (Ibn Kathīr's singular; the others read the plural, so he alone meets `after_fath`)
+  after_fath: true
+  who:
+  - {readers: ibn_kathir abu_amr kisai, forms: [ha], cite: [wafi 180]}
+  - {readers: yaqub, forms: [ha], cite: [idah 43, budur 48]}
+- id: open_ta_kisai
+  what: al-lāt, marḍāt, dhāta bahjah, wa-lāta
+  place: ['53:19:2', '2:207:7', '2:265:6', '4:114:21', '66:1:10', '27:60:13', '38:3:8']
+  who:
+  - {readers: kisai, forms: [ha], cite: [wafi 180]}
+- id: hasirat
+  what: read as a noun with tanwīn
+  place: ['4:90:11']
+  who:
+  - {readers: yaqub, forms: [ha], cite: [idah 233]}
+- id: hayhat
+  place: ['23:36:1', '23:36:2']
+  who:
+  - {readers: bazzi kisai, forms: [ha], cite: [wafi 180, wafi 181]}
+- id: abati
+  place: ['12:4:5', '12:100:9', '19:42:4', '19:43:1', '19:44:1', '19:45:1', '28:26:3', '37:102:17']
+  who:
+  - {readers: ibn_amir ibn_kathir, forms: [ha], cite: [wafi 181]}
+  - {readers: abu_jafar yaqub, forms: [ha], cite: [idah 147]}
+# a word stopped on before its written end
+- id: kaayyin
+  place: ['3:146:1', '12:105:1', '22:45:1', '22:48:1', '29:60:1', '47:13:1', '65:8:1']
+  who:
+  - {readers: abu_amr, forms: [ya_kaayyin], cite: [wafi 181]}
+  - {readers: yaqub, forms: [ya_kaayyin], cite: [idah 43, budur 297]}
+- id: mal
+  what: either part for every rāwī, as both pages quote al-Nashr; first the part the page gives him
+  place: ['4:78:30', '18:49:10', '25:7:2', '70:36:1']
+  who:
+  - {readers: abu_amr kisai, forms: [on_ma_mal, on_lam], cite: [wafi 181]}
+  - {readers: nafi ibn_kathir ibn_amir asim hamzah, forms: [on_lam, on_ma_mal], cite: [wafi 181]}
+  - {readers: abu_jafar yaqub khalaf_ashir, forms: [on_lam, on_ma_mal], cite: [idah 157]}
+- id: ayyuha
+  what: ayyuhā written with no alif
+  place: ['24:31:75', '43:49:2', '55:31:3']
+  who:
+  - {readers: abu_amr kisai, forms: [alif_ayyuha], cite: [wafi 182]}
+  - {readers: yaqub, forms: [alif_ayyuha], cite: [idah 43, budur 223]}
+- id: waykaanna
+  what: the whole word first, which the page prefers for every rāwī
+  place: ['28:82:7', '28:82:23']
+  who:
+  - {readers: kisai, forms: [whole_word, on_ya_wayka], cite: [wafi 182]}
+  - {readers: abu_amr, forms: [whole_word, on_kaf], cite: [wafi 182]}
+# hāʾ al-sakt
+- id: ma_istifham
+  what: mā of a question after a preposition, its alif dropped
+  words: [لِمَ, فَلِمَ, فِيمَ, بِمَ, فَبِمَ, عَمَّ, مِمَّ]
+  who:
+  - {readers: bazzi, forms: [ha_sakt, no_ha_sakt], cite: [wafi 183]}
+  - {readers: yaqub, forms: [ha_sakt], cite: [idah 147, idah 148, idah 150]}
+- id: huwa_hiya
+  words: [هُوَ, وَهُوَ, فَهُوَ, لَهُوَ, هِيَ, وَهِيَ, فَهِيَ, لَهِيَ]
+  who:
+  - {readers: yaqub, forms: [ha_sakt], cite: [idah 148, idah 150]}
+- id: hunna
+  what: the doubled nūn of the feminine plural after the hāʾ of the pronoun; not after a kāf or a tāʾ (idah 149)
+  ends: [هُنَّ, هِنَّ, هُّنَّ]
+  who:
+  - {readers: yaqub, forms: [ha_sakt], cite: [idah 148, idah 149, idah 150]}
+- id: ya_mutakallim
+  what: the doubled yāʾ of the speaker, read with fatḥ
+  words: [إِلَيَّ, وَإِلَيَّ, عَلَيَّ, فَعَلَيَّ, لَدَيَّ, يَدَيَّ, بِيَدَيَّ, وَٰلِدَيَّ, وَلِوَٰلِدَيَّ, بِمُصۡرِخِيَّ, ٱبۡنَتَيَّ, يَٰبَنِيَّ, وَبَنِيَّ]
+  who:
+  - {readers: yaqub, forms: [ha_sakt], cite: [idah 149, idah 150]}
+- id: nudbah
+  what: with the full madd of the alif before it (idah 151)
+  place: ['5:31:13', '11:72:2', '25:28:1', '12:84:4', '39:56:4']
+  who:
+  - {readers: ruways, forms: [ha_sakt_madd], cite: [idah 151]}
+- id: thamma
+  place: ['2:115:6', '26:64:2', '76:20:3', '81:21:2']
+  who:
+  - {readers: ruways, forms: [ha_sakt], cite: [idah 151, idah 152]}
+# a hamzah changed in waṣl, with ways of its own at the stop
+- id: allai
+  what: >-
+    al-lāʾī: the yāʾ sākin with the full madd, or the tashīl with the rawm with the madd or the qaṣr. The yāʾ first, as the
+    pages of the stop name it (wafi 342-343, idah 113). Abū Jaʿfar's madd is his tawassuṭ (idah 113)
+  place: ['33:4:12', '58:2:12', '65:4:1', '65:4:12']
+  who:
+  - {readers: warsh, forms: [ya_sakinah_madd, tashil_rawm_madd, tashil_rawm_qasr], cite: [wafi 342, wafi 343, budur 253]}
+  - {readers: bazzi abu_amr, forms: [ya_sakinah_madd, tashil_rawm_madd, tashil_rawm_qasr], cite: [wafi 342, wafi 343, budur 253]}
+  - {readers: abu_jafar, forms: [ya_sakinah_madd, tashil_rawm_tawassut_kashida, tashil_rawm_qasr_kashida], cite: [idah 113, budur 253]}
+- id: yasha_majzum
+  what: >-
+    a hamzah sākin by its iʿrāb, vowelled in waṣl for the sākin after it: a stop gives it back its sukūn, and Abū Jaʿfar
+    changes it as he does every such hamzah
+  place: ['6:39:9', '42:24:8']
+  who:
+  - {readers: abu_jafar, forms: [ibdal_alif], cite: [idah 103]}
+- id: araayta
+  what: >-
+    Warsh's ibdāl of araʾayta (his second wajh in waṣl): allowed at a stop on this word alone, by al-Dānī, and then with
+    the tawassuṭ of the yāʾ
+  words: [أَرَٰٓيۡتَ, أَفَرَٰٓيۡتَ]
+  who:
+  - {readers: warsh, forms: [ya_tawassut], cite: [wafi 85]}

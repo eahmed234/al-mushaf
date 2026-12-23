@@ -1,0 +1,693 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 91
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Hishām, the maḍmūmah of two hamzahs in one word, qul aʾunabbiʾukum (Āl ʿImrān): taḥqīq with idkhāl and without it."
+  places: ["3:15:2"]
+  engine_checked:
+  - "hisham 3:15:2 → أَٰؤُنَبِّئُكُم (hamzatayn_madmumah, tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq]"
+- page: 91
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Hishām in aʾunzila (Ṣād) and aʾulqiya (al-Qamar): three wujūh, taḥqīq with idkhāl, taḥqīq without it, and tashīl with idkhāl."
+  places: ["38:8:1", "54:25:1"]
+  engine_checked:
+  - "hisham 38:8:1 → أَٰءُنزِلَ (hamzatayn_madmumah, tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq, tashil_idkhal]"
+  - "hisham 54:25:1 → أَٰءُلۡقِيَ (hamzatayn_madmumah, tahqiq_idkhal); choices [tahqiq_idkhal, tahqiq, tashil_idkhal]"
+- page: 91
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Dhakwān and the Kūfans: taḥqīq of both hamzahs without idkhāl in all three kinds (maftūḥah, maksūrah, maḍmūmah) of two hamzahs in one word."
+  places: ["3:15:2", "38:8:1"]
+  engine_checked:
+  - "ibn_dhakwan 3:15:2 → أَؤُنَبِّئُكُم (hamzatayn_madmumah, tahqiq)"
+  - "khallad 38:8:1 → أَءُنزِلَ (hamzatayn_madmumah, tahqiq)"
+- page: 91
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The alif of separation (idkhāl) between the two hamzahs is not a madd muttaṣil: it is an added alif, so its madd is not measured as muttaṣil."
+  places: ["2:6:6", "3:15:2"]
+  engine_checked:
+  - "qalun 2:6:6 → ءَٰا۬نذَرۡتَهُمۡ (hamzatayn, tashil_idkhal); no muttasil record on it"
+  - "hisham 3:15:2 → أَٰؤُنَبِّئُكُم (hamzatayn_madmumah, tahqiq_idkhal); no muttasil record"
+- page: 91
+  n: 5
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "Two hamzahs across two words: where the reader stops on the first word and starts on the second, every reader pronounces both hamzahs in full (taḥqīq)."
+- page: 92
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr (both ruwāt) drops the first of two hamzahs of the same vowel across two words, in all three kinds: both maftūḥah (jāʾa amrunā, al-sufahāʾa amwālakum, shāʾa ansharahu), both maksūrah (min al-samāʾi in, hāʾulāʾi in, warāʾi isḥāq), both maḍmūmah (awliyāʾu ulāʾika, al-Aḥqāf, the only one)."
+  places: ["11:40:3", "4:5:3", "80:22:3", "26:187:5", "2:31:12", "11:71:7", "46:32:14"]
+  engine_checked:
+  - "susi 11:40:3 → جَا (munfasil qasr; hamzatayn_kal_fath, isqat_ula) أَمۡرُنَا"
+  - "susi 4:5:3 → ٱلسُّفَهَا (hamzatayn_kal_fath, isqat_ula) أَمۡوَٰلَكُمُ"
+  - "susi 11:71:7 → وَرَا (hamzatayn_kal_kasr, isqat_ula) إِسۡحَٰقَ"
+  - "susi 46:32:14 → أَوۡلِيَاۚ (hamzatayn_kal_kasr, isqat_ula) أُوْلَٰٓئِكَ"
+  - "duri_abuamr 11:40:3 → جَا (hamzatayn_kal_fath, isqat_ula); munfasil choices [qasr, tawassut]"
+- page: 92
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "On the view of most of ahl al-adāʾ the dropped hamzah is the first, so the madd before it is a munfaṣil and takes qaṣr and tawassuṭ."
+  places: ["11:40:3", "80:22:3"]
+  engine_checked:
+  - "qalun 11:40:3 → جَا (munfasil qasr; isqat_ula); munfasil choices [qasr, tawassut]"
+  - "duri_abuamr 11:40:3 → munfasil choices [qasr, tawassut]"
+  - "susi 11:40:3 → munfasil choices [qasr] (his munfaṣil; wafi 95 limits him to qaṣr of the munfaṣil)"
+- page: 92
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "On the view of some, the dropped hamzah is the second, so the madd is a muttaṣil and takes only tawassuṭ."
+  places: ["11:40:3"]
+  engine_checked:
+  - "duri_abuamr, susi, qalun, bazzi 11:40:3 offers muttasil_isqat → as_munfasil | tawassut"
+  - "duri_abuamr, susi, qalun, bazzi 4:5:3 offers muttasil_isqat → as_munfasil | tawassut"
+  - "duri_abuamr, susi, qalun, bazzi 80:22:3 offers muttasil_isqat → as_munfasil | tawassut"
+- page: 92
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn and al-Bazzī agree with Abū ʿAmr in the two maftūḥah: the first is dropped, with the same madd wujūh."
+  places: ["11:40:3", "80:22:3"]
+  engine_checked:
+  - "qalun 11:40:3 → جَا (munfasil qasr; hamzatayn_kal_fath, isqat_ula)"
+  - "bazzi 11:40:3 → جَا (munfasil qasr; hamzatayn_kal_fath, isqat_ula)"
+- page: 92
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn and al-Bazzī in the two maksūrah and the two maḍmūmah ease the first between: the maksūrah between hamzah and yāʾ, the maḍmūmah between hamzah and wāw; the madd letter before the eased hamzah takes tawassuṭ and qaṣr."
+  places: ["11:71:7", "2:31:12", "46:32:14"]
+  engine_checked:
+  - "qalun 11:71:7 → وَرَآـِ۬ (hamzatayn_kal_kasr, tashil_ula; muttasil tawassut)"
+  - "qalun 46:32:14 → أَوۡلِيَآـُ۬ (hamzatayn_kal_kasr, tashil_ula; muttasil tawassut)"
+  - "bazzi 2:31:12 → هَٰؤُلَآـِ۬ (hamzatayn_kal_kasr, tashil_ula; muttasil tawassut)"
+- page: 92
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn and al-Bazzī in bi-l-sūʾi illā (Yūsuf): the first hamzah turned into wāw and the wāw before it merged into it (a doubled wāw with kasrah), the second pronounced."
+  places: ["12:53:7"]
+  engine_checked:
+  - "qalun 12:53:7 → بِٱلسُّوِّ (hamzatayn_kal_kasr, ibdal_ula_waw_idgham) إِلَّا"
+- page: 92
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In bi-l-sūʾi illā there is a khulf for Qālūn and al-Bazzī: the second wajh is tashīl of the first, by their aṣl. The page gives ibdāl with idghām first (\"the earlier wajh\"), tashīl second, and calls the khulf well known."
+  places: ["12:53:7"]
+  engine_checked:
+  - "bazzi 12:53:7 --choice hamzatayn_kal_kasr@12:53:7=tashil_ula → بِٱلسُّوٓـِ۬ (tashil_ula; muttasil tawassut)"
+  - "susi 12:53:7 → بِٱلسُّو (hamzatayn_kal_kasr, isqat_ula) (Abū ʿAmr by his aṣl)"
+- page: 93
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Qunbul: the second of two agreeing hamzahs (all three kinds) is eased between hamzah and the letter of its vowel."
+  places: ["11:40:3", "43:84:4", "46:32:14"]
+  engine_checked:
+  - "warsh 11:40:3 → جَآءَ ا۬مۡرُنَا (hamzatayn_kal_fath, tashil_thaniya)"
+  - "warsh 43:84:4 → ٱلسَّمَآءِ ا۬لَٰهٞ (hamzatayn_kal_kasr, tashil_thaniya)"
+  - "warsh 46:32:14 → أَوۡلِيَآءُ ا۬وْلَٰٓئِكَ (hamzatayn_kal_kasr, tashil_thaniya)"
+  - "qunbul 22:65:16 → ٱلسَّمَآءَ ا۬ن (hamzatayn_kal_fath, tashil_thaniya)"
+- page: 93
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Warsh and Qunbul, second wajh: the second hamzah turned into a pure madd letter of the first hamzah's vowel, an alif after a fatḥah, a yāʾ after a kasrah, a wāw after a ḍammah. So they have two wujūh, tashīl and ibdāl, and pronounce the first in full."
+  places: ["11:40:3", "43:84:4", "46:32:14"]
+  engine_checked:
+  - "warsh 11:40:3 --choice hamzatayn_kal_fath=ibdal_thaniya → جَآءَ امۡرُنَا (alif: agrees)"
+  - "warsh 43:84:4 --choice hamzatayn_kal_kasr=ibdal_thaniya → ٱلسَّمَآءِ الَٰهٞ (an alif; the page: a yāʾ)"
+  - "warsh 46:32:14 --choice hamzatayn_kal_kasr=ibdal_thaniya → أَوۡلِيَآءُ اوْلَٰٓئِكَ (an alif; the page: a wāw)"
+  - "qunbul 2:31:12 --choice hamzatayn_kal_kasr=ibdal_thaniya → هَٰؤُلَآءِ ان (an alif; the page: a yāʾ)"
+- page: 93
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "With ibdāl, where the letter after the changed hamzah is vowelled (jāʾa aḥadun, fī l-samāʾi ilāhun, awliyāʾu ulāʾika), the madd letter is not lengthened and is not counted as badal."
+  places: ["4:43:27", "5:6:29", "43:84:4", "46:32:14"]
+  engine_checked:
+  - "warsh 4:43:27 --choice hamzatayn_kal_fath=ibdal_thaniya → جَآءَ احَدٞ (no madd, no badal record)"
+  - "warsh 43:84:4 --choice hamzatayn_kal_kasr=ibdal_thaniya → الَٰهٞ (no madd record; the letter as in p93 n2)"
+- page: 93
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  data: "agrees"
+  engine: "differs"
+  ruling: "With ibdāl, where the letter after it is sākin (yumsiku l-samāʾa an taqaʿa, fa-qad jāʾa ashrāṭuhā, min al-samāʾi in kunta), the madd letter takes full madd (ishbāʿ) for the two sākins."
+  places: ["22:65:16", "47:18:9", "26:187:5"]
+  engine_checked:
+  - "warsh 22:65:16 --choice hamzatayn_kal_fath=ibdal_thaniya → ٱلسَّمَآءَ ان (no madd sign, no madd_lazim record)"
+  - "warsh 47:18:9 --choice hamzatayn_kal_fath=ibdal_thaniya → جَآءَ اشۡرَاطُهَاۚ (no madd sign, no record)"
+  - "warsh 26:187:5 --choice hamzatayn_kal_kasr=ibdal_thaniya → ٱلسَّمَآءِ ان (no madd sign; and an alif, p93 n2)"
+  - "qunbul 22:65:16 → choices [tashil_thaniya, ibdal_thaniya]; ibdal gives ان as for warsh"
+- page: 93
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Where that sākin is moved by an accidental vowel, the madd letter has two wujūh, long madd (for the origin) and qaṣr (for the vowel): three places, ʿalā l-bighāʾi in aradna (al-Nūr), min al-nisāʾi ini ttaqaytunna and li-l-nabiyyi in arāda (al-Aḥzāb). The vowel comes by naql in 24:33 and 33:50 (Warsh only) and for the meeting of two sākins in 33:32 (Warsh and Qunbul)."
+  places: ["24:33:32", "33:32:6", "33:50:33"]
+  engine_checked:
+  - "warsh 24:33:32 @=ibdal_thaniya_ishba → ٱلۡبِغَآءِ آنَ ; @=ibdal_thaniya → انَ"
+  - "qunbul 33:32:6 @=ibdal_thaniya_ishba → آنِ ; @=ibdal_thaniya → انِ"
+  - "warsh 33:32:6 → choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]"
+  - "warsh 33:50:33 → choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]"
+- page: 93
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh in al-bighāʾi in (24:33) and li-l-nabiyyi in (33:50): three wujūh, tashīl between, ibdāl with madd, ibdāl with qaṣr; a fourth wajh for al-bighāʾi in comes later (p94 n4)."
+  places: ["24:33:32", "33:50:33"]
+  engine_checked:
+  - "warsh 33:50:33 → لِلنَّبِيٓءِ ا۬نَ (tashil_thaniya); choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]"
+  - "warsh 24:33:32 → choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya, ibdal_thaniya_ya]"
+- page: 93
+  n: 7
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); the engine's text is unchanged at its 1 places"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Qunbul \"in the two of them\" (al-bighāʾi in and li-l-nabiyyi in): two wujūh, tashīl and ibdāl with full madd."
+  places: ["24:33:32", "33:50:33"]
+  engine_checked:
+  - "qunbul 24:33:32 --choice hamzatayn_kal_kasr=ibdal_thaniya → ٱلۡبِغَآءِ انۡ (no madd sign before the sākin nūn)"
+  - "qunbul 33:50:33 → لِلنَّبِيِّ إِنۡ (no hamzah at the end of al-nabiyy for him: no site)"
+- page: 93
+  n: 8
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Qunbul alike in min al-nisāʾi ini ttaqaytunna: three wujūh, tashīl, ibdāl with madd, ibdāl with qaṣr."
+  places: ["33:32:6"]
+  engine_checked:
+  - "qunbul 33:32:6 → choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]; ishba → آنِ, qasr → انِ"
+  - "warsh 33:32:6 → choices [tashil_thaniya, ibdal_thaniya_ishba, ibdal_thaniya]"
+- page: 94
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh in jāʾa āla (al-Ḥijr, al-Qamar): five wujūh, tashīl of the second with qaṣr, tawassuṭ and ṭūl of the alif after it (badal after a changed hamzah), then ibdāl with qaṣr (one of the two alifs dropped) and with ishbāʿ (both kept, a third added between them)."
+  places: ["15:61:2", "54:41:2"]
+  engine_checked:
+  - "warsh 15:61:2 → جَآءَ ا۬الَ (tashil_thaniya; badal qasr); --choice badal=tul → (badal, tul)"
+  - "warsh 15:61:2 @=ibdal_thaniya → جَآءَ الَ ; @=ibdal_thaniya_ishba → جَآءَ آلَ"
+  - "warsh 54:41:2 → choices [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ishba]; badal [qasr, tawassut, tul]"
+- page: 94
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qunbul in jāʾa āla: three wujūh, tashīl, then ibdāl with qaṣr and with ishbāʿ."
+  places: ["15:61:2", "54:41:2"]
+  engine_checked:
+  - "qunbul 54:41:2 @=ibdal_thaniya → جَآءَ الَ ; @=ibdal_thaniya_ishba → جَآءَ آلَ"
+  - "qunbul 15:61:2 → جَآءَ ا۬الَ (tashil_thaniya; badal qasr); choices [tashil_thaniya, ibdal_thaniya, ibdal_thaniya_ishba]"
+- page: 94
+  n: 3
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Warsh alone, a third wajh in hāʾulāʾi in kuntum (al-Baqarah) from some of ahl al-adāʾ: the second turned into a yāʾ with kasrah. So three: tashīl, ibdāl as a madd letter with ishbāʿ, ibdāl as a kasrah yāʾ."
+  places: ["2:31:12"]
+  engine_checked:
+  - "warsh 2:31:12 @=ibdal_thaniya → هَٰٓؤُلَآءِ ان (an alif, no madd sign)"
+  - "warsh 2:31:12 @=ibdal_thaniya_ya → هَٰٓؤُلَآءِ اِۧن (agrees)"
+- page: 94
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh in al-bighāʾi in (al-Nūr): four wujūh, tashīl, ibdāl with qaṣr and with ishbāʿ, ibdāl as a kasrah yāʾ."
+  places: ["24:33:32"]
+  engine_checked:
+  - "warsh 24:33:32 @=ibdal_thaniya_ya → ٱلۡبِغَآءِ اِۧنَ"
+  - "warsh 24:33:32 @=ibdal_thaniya_ishba → آنَ ; @=ibdal_thaniya → انَ"
+- page: 94
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data agrees, engine differs); no place of it can be asked here"
+  data: "agrees"
+  engine: "differs"
+  ruling: "Qunbul in each of hāʾulāʾi in and al-bighāʾi in: two wujūh, tashīl, then ibdāl with ishbāʿ."
+  places: ["2:31:12", "24:33:32"]
+  engine_checked:
+  - "qunbul 2:31:12 --choice hamzatayn_kal_kasr=ibdal_thaniya → هَٰؤُلَآءِ ان (no madd sign; an alif)"
+  - "qunbul 24:33:32 --choice hamzatayn_kal_kasr=ibdal_thaniya → ٱلۡبِغَآءِ انۡ (no madd sign; an alif)"
+- page: 94
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Whoever changes the first of two agreeing hamzahs pronounces the second in full, and whoever changes the second pronounces the first: no one changes both."
+  engine_checked:
+  - "qalun 11:71:7 → وَرَآـِ۬ إِسۡحَٰقَ (first eased, second kept)"
+  - "warsh 11:40:3 → جَآءَ ا۬مۡرُنَا (first kept, second eased)"
+- page: 94
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rest of the readers (Ibn ʿĀmir, ʿĀṣim, Ḥamzah, al-Kisāʾī) pronounce both agreeing hamzahs in full."
+  places: ["11:40:3", "46:32:14", "2:31:12"]
+  engine_checked:
+  - "hisham 11:40:3 → جَآءَ (hamzatayn_kal_fath, tahqiq) أَمۡرُنَا"
+  - "hisham 46:32:14 → أَوۡلِيَآءُۚ (hamzatayn_kal_kasr, tahqiq)"
+  - "khallad 2:31:12 → هَٰٓؤُلَآءِ (hamzatayn_kal_kasr, tahqiq)"
+- page: 94
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A madd letter before a changed hamzah (eased, as Qālūn and al-Bazzī in hāʾulāʾi in; or dropped, as they in shāʾa ansharahu and Abū ʿAmr in the three kinds) may be read with qaṣr, for the change, or with madd, by the origin."
+  places: ["2:31:12", "11:71:7", "80:22:3"]
+  engine_checked:
+  - "qalun, bazzi 2:31:12 offers muttasil_tashil → tawassut | qasr"
+  - "qalun, bazzi 11:71:7 offers muttasil_tashil → tawassut | qasr"
+  - "duri_abuamr, susi 2:31:12 offers muttasil_isqat → as_munfasil | tawassut"
+  - "qalun, bazzi, duri_abuamr, susi 80:22:3 offers muttasil_isqat → as_munfasil | tawassut"
+- page: 95
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Of the two wujūh of a madd before a changed hamzah: where the hamzah is eased, madd is preferred (its trace remains); where it is dropped, qaṣr is preferred. The poem's \"madd is fairer\" is limited to the first case."
+  places: ["2:31:12", "80:22:3"]
+  engine_checked:
+  - "qalun, bazzi 2:31:12 offers muttasil_tashil → tawassut | qasr"
+  - "qalun, bazzi, duri_abuamr, susi 80:22:3 offers muttasil_isqat → as_munfasil | tawassut"
+  - "qalun, duri_abuamr 11:40:3 offers munfasil → qasr | tawassut"
+  - "bazzi, susi 11:40:3 offers munfasil → qasr"
+- page: 95
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn or al-Dūrī in ḥattā idhā jāʾa amrunā: with qaṣr of the munfaṣil (ḥattā idhā), the madd of jāʾa takes qaṣr (preferred) and tawassuṭ; with tawassuṭ of the munfaṣil, only tawassuṭ."
+  places: ["11:40:3", "23:27:9"]
+  engine_checked:
+  - "qalun, duri_abuamr 11:40:3 offers muttasil_isqat → as_munfasil | tawassut"
+  - "qalun, duri_abuamr 11:40 allows → munfasil=qasr, muttasil_isqat=tawassut"
+  - "qalun, duri_abuamr 11:40 allows → munfasil=tawassut, muttasil_isqat=tawassut"
+- page: 95
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Bazzī or al-Sūsī in the same: only qaṣr of the munfaṣil, with both wujūh (qaṣr and tawassuṭ) of the madd of jāʾa."
+  places: ["11:40:3"]
+  engine_checked:
+  - "bazzi, susi 11:40:3 offers munfasil → qasr"
+  - "bazzi, susi 11:40:3 offers muttasil_isqat → as_munfasil | tawassut"
+- page: 95
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn in hāʾulāʾi in kuntum ṣādiqīn: with qaṣr of the munfaṣil, the muttaṣil (before the eased hamzah) takes qaṣr and tawassuṭ; with tawassuṭ of the munfaṣil, only tawassuṭ (the stronger may not be shorter than the weaker)."
+  places: ["2:31:12"]
+  engine_checked:
+  - "qalun 2:31:12 offers muttasil_tashil → tawassut | qasr"
+  - "qalun 2:31 allows → munfasil=qasr, muttasil_tashil=qasr"
+  - "qalun 2:31 allows → munfasil=qasr, muttasil_tashil=tawassut"
+  - "qalun 2:31 refuses → munfasil=tawassut, muttasil_tashil=qasr"
+- page: 95
+  n: 5
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The two hamzahs of different vowels across two words: Nāfiʿ, Ibn Kathīr and Abū ʿAmr (samā) change the second; \"tashīl\" here means any change, between-between or ibdāl to yāʾ or wāw."
+  engine_checked:
+  - "qalun 49:9:17, 23:44:8, 7:100:11, 26:4:6, 7:188:20 → choices of d1-d5 as below"
+- page: 96
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 1 (first maftūḥah, second maksūrah: tafīʾa ilā, jāʾa ikhwatu, shuhadāʾa idh, al-baghḍāʾa ilā): the second eased between hamzah and yāʾ, for samā."
+  places: ["49:9:17", "12:58:2", "2:133:3", "5:14:16"]
+  engine_checked:
+  - "warsh 49:9:17 → تَفِيٓءَ ا۬لَىٰٓ (hamzatayn_kal_d1, tashil_ya)"
+  - "qalun 12:58:2 → choices hamzatayn_kal_d1 [tashil_ya]"
+  - "hafs 49:9:17 → تَفِيٓءَ إِلَىٰٓ (hamzatayn_kal_d1, tahqiq)"
+- page: 96
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 2 (first maftūḥah, second maḍmūmah), only kullamā jāʾa ummatan rasūluhā (al-Muʾminūn): the second eased between hamzah and wāw, for samā."
+  places: ["23:44:7"]
+  engine_checked:
+  - "duri_abuamr 23:44:7 → جَآءَ (hamzatayn_kal_d2, tashil_waw) ا۬مَّةٗ"
+  - "qalun 23:44 → choices hamzatayn_kal_d2 [tashil_waw]"
+- page: 96
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 3 (first maḍmūmah, second maftūḥah: law nashāʾu aṣabnāhum, al-malaʾu aftūnī, sūʾu aʿmālihim, yā samāʾu aqliʿī): the second turned into a wāw, for samā."
+  places: ["7:100:11", "12:43:17", "9:37:25", "11:44:5"]
+  engine_checked:
+  - "warsh 9:37:25 → سُوٓءُ اَࣳعۡمَٰلِهِمۡۗ (hamzatayn_kal_d3, ibdal_waw)"
+  - "duri_abuamr 9:37:25 → سُوٓءُ (hamzatayn_kal_d3, ibdal_waw)"
+  - "qalun 7:100:11, 12:43:17, 11:44:5 → choices hamzatayn_kal_d3 [ibdal_waw]"
+- page: 96
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 4 (first maksūrah, second maftūḥah: min al-samāʾi āyatan, khiṭbati l-nisāʾi aw, hāʾulāʾi ahdā, law kāna hāʾulāʾi ālihatan): the second turned into a yāʾ, for samā."
+  places: ["26:4:6", "2:235:9", "4:51:15", "21:99:3"]
+  engine_checked:
+  - "warsh 26:4:6 → ٱلسَّمَآءِ ۦَايَةٗ (hamzatayn_kal_d4, ibdal_ya)"
+  - "warsh 21:99:3 → هَٰٓؤُلَآءِ ۦَالِهَةٗ (hamzatayn_kal_d4, ibdal_ya)"
+  - "warsh 2:235:9 → ٱلنِّسَآءِ اَۧوَ (hamzatayn_kal_d4, ibdal_ya)"
+  - "hisham 26:4:6 → ٱلسَّمَآءِ ءَايَةٗ (hamzatayn_kal_d4, tahqiq)"
+- page: 96
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 5 (first maḍmūmah, second maksūrah: wa-mā massaniya l-sūʾu in, yahdī man yashāʾu ilā, yā ayyuhā l-malaʾu innī, antumu l-fuqarāʾu ilā): two wujūh for samā; the first, tashīl between hamzah and yāʾ, which the poem calls the more analogical; the second (wafi 97) the hamzah turned into a pure wāw, which the poem ascribes to most of the readers (ahl al-adāʾ)."
+  places: ["7:188:21", "2:142:18", "35:15:4"]
+  engine_checked:
+  - "warsh 7:188:21 → ٱلسُّوٓءُۚ (hamzatayn_kal_d5, tashil_ya)"
+  - "susi 7:188:20 --choice hamzatayn_kal_d5=ibdal_waw → ٱلسُّوٓءُۚ (ibdal_waw)"
+  - "susi 35:15:4 --choice hamzatayn_kal_d5=ibdal_waw → ٱلۡفُقَرَآءُ اِࣳلَى (ibdal_waw)"
+  - "hafs 7:188:21 → ٱلسُّوٓءُۚ (hamzatayn_kal_d5, tahqiq)"
+- page: 96
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rest (Ibn ʿĀmir, ʿĀṣim, Ḥamzah, al-Kisāʾī) pronounce the second of two differing hamzahs in full."
+  places: ["49:9:17", "26:4:6", "7:188:21"]
+  engine_checked:
+  - "hafs 49:9:17 → (hamzatayn_kal_d1, tahqiq)"
+  - "hisham 26:4:6 → (hamzatayn_kal_d4, tahqiq)"
+  - "hafs 7:188:21 → (hamzatayn_kal_d5, tahqiq)"
+- page: 97
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Kind 5, second wajh: the second hamzah (maksūrah) turned into a pure wāw, ascribed by the poem to most of the readers."
+  places: ["7:188:21", "35:15:4"]
+  engine_checked:
+  - "susi 35:15:4 --choice hamzatayn_kal_d5=ibdal_waw → ٱلۡفُقَرَآءُ اِࣳلَى"
+- page: 97
+  n: 2
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  same_as: "p91 n5"
+  ruling: "Whoever eases or changes the second hamzah (agreeing or differing) does so only when the two words are read joined; starting on the second word after a stop on the first, the second hamzah is pronounced in full."
+- page: 97
+  n: 3
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p94 n6"
+  ruling: "No reader changes both of two agreeing hamzahs (repeated)."
+- page: 97
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The seven agree in pronouncing the first of two differing hamzahs in full; they differ only in the second."
+  places: ["9:37:25", "26:4:6"]
+  engine_checked:
+  - "warsh 9:37:25 → سُوٓءُ (first kept) اَࣳعۡمَٰلِهِمۡۗ"
+  - "warsh 26:4:6 → ٱلسَّمَآءِ (first kept) ۦَايَةٗ"
+- page: 98
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Definitions used through the poem: ibdāl makes the hamzah a pure madd letter (alif, yāʾ or wāw) with no trace of hamz; tashīl makes it between the hamzah and the letter its vowel comes from (fatḥah: alif, kasrah: yāʾ, ḍammah: wāw), learnt only by hearing."
+- page: 98
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh turns a sākin hamzah that is the fāʾ of the word into a madd letter of the vowel before it (al-muʾmin, yuʾminu)."
+  places: ["53:53:1"]
+  engine_checked:
+  - "warsh 53:53:1 → وَٱلۡمُوتَفِكَةَ (ibdal_sakin, ibdal)"
+- page: 99
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh's sākin fāʾ hamzah, the kinds: after a hamzat al-waṣl (liqāʾana iʾti, thumma iʾtū ṣaffan), after mīm (al-muʾminūn, al-muʾtafikah), after fāʾ (faʾtū, faʾdhanū), after wāw (waʾmur, waʾtū), after the yāʾ, nūn, tāʾ of the muḍāriʿ (yaʾkulu, yaʾlamūn, naʾkulu, taʾlamūn, taʾkulūn); changed in waṣl and at a stop: alif after fatḥah, wāw after ḍammah, yāʾ after kasrah."
+  places: ["10:15:11", "20:64:4", "53:53:1", "2:279:4", "4:104:10", "5:113:4"]
+  engine_checked:
+  - "warsh 2:279:4 → فَاذَنُواْ (ibdal_sakin, ibdal)"
+  - "warsh 4:104:10 → يَالَمُونَ (ibdal_sakin, ibdal)"
+  - "warsh 5:113:4 → نَّاكُلَ (ibdal_sakin, ibdal)"
+  - "warsh 10:15:11 → ٱيتِ (ibdal_sakin, ibdal); 20:64:4 → ٱيتُواْ"
+- page: 99
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh does not change the derivatives of al-īwāʾ: al-maʾwā, maʾwāhu, maʾwāhum, maʾwākum, faʾwū, tuʾwī, tuʾwīh (seven words)."
+  places: ["3:151:15", "3:162:10", "3:197:4", "4:97:24", "4:121:2", "5:72:28", "8:16:17", "9:73:8", "9:95:13", "10:8:2", "13:18:24", "17:97:22", "18:16:7", "24:57:8", "29:25:22", "32:19:8", "32:20:4", "33:51:5", "45:34:9", "53:15:3", "57:15:10", "66:9:8", "70:13:3", "79:39:4", "79:41:4"]
+  engine_checked:
+  - "warsh 32:19:8 → ٱلۡمَأۡوَىٰ (ibdal_sakin, tahqiq)"
+  - "warsh 18:16:7 → فَأۡوُۥٓاْ (ibdal_sakin, tahqiq)"
+  - "warsh 33:51:5 → وَتُـۡٔوِيٓ (ibdal_sakin, tahqiq)"
+  - "warsh 70:13:3 → تُـۡٔوِيهِ (ibdal_sakin, tahqiq)"
+- page: 99
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh turns into wāw a fāʾ hamzah that is maftūḥah after a ḍammah, in nouns (muʾajjalan, al-muʾallafah, muʾadhdhin) and verbs (yuʾākhidhukum, yuʾayyidu, yuʾakhkhiru, tuʾākhidhnā); three conditions: maftūḥah, after ḍammah, fāʾ."
+  places: ["3:145:10", "9:60:7", "7:44:22", "2:225:2", "3:13:20", "14:42:9", "2:286:15"]
+  engine_checked:
+  - "warsh 3:145:10 → مُّوَجَّلٗاۗ (hamz_mufrad_fa_damm, ibdal_waw)"
+  - "warsh 3:13:20 → يُوَيِّدُ (hamz_mufrad_fa_damm, ibdal_waw; also hamz_mufrad_listed, tahqiq)"
+  - "warsh 2:286:15 → تُوَاخِذۡنَآ (hamz_mufrad_fa_damm, ibdal_waw)"
+  - "hafs 3:145:10 → مُّؤَجَّلٗاۗ (hamz_mufrad_fa_damm, tahqiq)"
+- page: 99
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh keeps the hamzah where one condition fails: maḍmūmah (yaʾūduhu, taʾuzzuhum), maftūḥah after fatḥah (taʾakhkhara, taʾadhdhana), maftūḥah after ḍammah but not the fāʾ: fuʾād (all its forms) and suʾāl."
+  places: ["2:255:46", "19:83:8", "48:2:9", "7:167:2", "28:10:2", "25:32:13", "17:36:11", "38:24:4"]
+  engine_checked:
+  - "warsh 2:255:46 → يَـُٔودُهُۥ (no fa_damm record)"
+  - "warsh 19:83:8 → تَؤُزُّهُمُۥٓ (no record)"
+  - "warsh 28:10:2 → فُؤَادُ ; 17:36:11 → وَٱلۡفُؤَادَ ; 38:24:4 → بِسُؤَالِ (no record)"
+  - "warsh 48:2:9 → تَأَخَّرَ ; 7:167:2 → تَأَذَّنَ (no record)"
+- page: 99
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī turns every sākin hamzah into a madd letter, whether fāʾ (as Warsh), ʿayn (al-baʾs, al-raʾs, biʾr, biʾsa) or lām (fāddāraʾtum, jiʾta, shiʾta) of the word, with their derivatives, save the exceptions that follow."
+  places: ["2:177:45", "19:4:8", "22:45:11", "2:126:29", "2:71:19", "2:35:11"]
+  engine_checked:
+  - "susi 2:177:45 → ٱلۡبَاسِۗ (ibdal_sakin_ayn, ibdal)"
+  - "susi 19:4:8 → ٱلرَّاس (ibdal_sakin_ayn, ibdal)"
+  - "susi 22:45:11 → وَبِيرٖ (ibdal_sakin_ayn, ibdal)"
+  - "susi 2:71:19 → جِيتَ ; 2:35:11 → شِّيتُمَا (ibdal_sakin_lam, ibdal)"
+- page: 100
+  n: 1
+  state: "not_testable"
+  reason: "no engine reading was recorded"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī's exceptions are five kinds: sukūn of jazm, sukūn of bināʾ, hamz lighter than its ibdāl, ibdāl that confuses it with another word, ibdāl that moves it to another dialect."
+- page: 100
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī keeps the hamzah where its sukūn is the jazm: tasuʾ (3:120, 9:50, 5:101), nashaʾ (26:4, 34:9, 36:43), yashaʾ in ten places (4:133, 6:133, 14:19, 35:16, 42:33, 17:54 twice, 6:39 twice, 42:24), yuhayyiʾ (18:16), nunsiʾhā (2:106), yunabbaʾ (53:36). The sukūn of man yashaʾi llāh and fa-in yashaʾi llāh shows only at a stop."
+  places: ["3:120:4", "9:50:4", "5:101:11", "26:4:2", "34:9:13", "36:43:2", "4:133:2", "6:133:6", "14:19:10", "35:16:2", "42:33:2", "17:54:5", "17:54:9", "6:39:9", "6:39:13", "42:24:8", "18:16:15", "2:106:6", "53:36:3"]
+  engine_checked:
+  - "susi 3:120:4 → تَسُؤۡهُمۡ (ibdal_sakin_lam, tahqiq)"
+  - "susi 2:106:6 → نَنسَـۡٔهَا (ibdal_sakin_lam, tahqiq)"
+  - "susi 18:16:15 → وَيُهَيِّئۡ (ibdal_sakin_lam, tahqiq)"
+  - "susi 6:39:9 → يَشَإِ (no record; hamzah kept with the kasrah of waṣl)"
+- page: 100
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not excepted for al-Sūsī, so changed: in asaʾtum (al-Isrāʾ; the sukūn is for the subject pronoun, not jazm) and nabbaʾtukumā (Yūsuf)."
+  places: ["17:7:6", "12:37:7"]
+  engine_checked:
+  - "susi 17:7:6 → أَسَاتُمۡ (ibdal_sakin_lam, ibdal)"
+  - "susi 12:37:7 → نَبَّاتُكُمَا (ibdal_sakin_lam, ibdal)"
+- page: 100
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Al-Sūsī keeps the hamzah where its sukūn is of bināʾ (the imperative), eleven words: hayyiʾ (al-Kahf), anbiʾhum (al-Baqarah), nabbiʾnā (Yūsuf), nabbiʾ ʿibādī (al-Ḥijr), nabbiʾhum (al-Ḥijr, al-Qamar), arjiʾhu (al-Aʿrāf, al-Shuʿarāʾ), iqraʾ (al-Isrāʾ and twice in al-ʿAlaq); he reads them with taḥqīq like the other readers."
+  places: ["18:10:12", "2:33:3", "12:36:22", "15:49:1", "15:51:1", "54:28:1", "7:111:2", "26:36:2", "17:14:1", "96:1:1", "96:3:1"]
+  engine_checked:
+  - "susi 18:10:12 → وَهَيِّئۡ (ibdal_sakin_lam, tahqiq)"
+  - "susi 54:28:1 → وَنَبِّئۡهُمۡ (ibdal_sakin_lam, tahqiq)"
+  - "susi 26:36:2 → أَرۡجِئۡهُ (ibdal_sakin, tahqiq)"
+  - "susi 96:3:1 → ٱقۡرَأۡ (ibdal_sakin_lam, tahqiq)"
+- page: 101
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī keeps the hamzah in tuʾwī (al-Aḥzāb) and tuʾwīh (al-Maʿārij): hamz is lighter than ibdāl there (two wāws would meet)."
+  places: ["33:51:5", "70:13:3"]
+  engine_checked:
+  - "susi 33:51:5 → وَتُـۡٔوِي (ibdal_sakin, tahqiq)"
+  - "susi 70:13:3 → تُـۡٔوِيهِ (ibdal_sakin, tahqiq)"
+- page: 101
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī keeps the hamzah in aththāthan wa-riʾyā (Maryam): ibdāl with idghām would confuse it with riyy (being full of water)."
+  places: ["19:74:9"]
+  engine_checked:
+  - "susi 19:74:9 → وَرِءۡيٗا (ibdal_sakin_ayn, tahqiq)"
+- page: 101
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī keeps the hamzah in muʾṣadah (al-Balad, al-Humazah): ibdāl would move it to the dialect of awṣadtu, not his shaykh Abū ʿAmr's āṣadtu."
+  places: ["90:20:3", "104:8:3"]
+  engine_checked:
+  - "susi 90:20:3 → مُّؤۡصَدَةُۢ (ibdal_sakin, tahqiq)"
+  - "susi 104:8:3 → مُّؤۡصَدَةٞ (ibdal_sakin, tahqiq)"
+- page: 101
+  n: 4
+  state: "not_testable"
+  reason: "repeats or sums up other rows (same_as); tested there"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p100 n1"
+  ruling: "All these exceptions were chosen by the scholars of adāʾ (Ibn Mujāhid and others), with the reasons given (continued on wafi 102)."
+- page: 102
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī reads bāriʾikum (twice, al-Baqarah) with a sākin hamzah and does not change it: it is among the exceptions."
+  places: ["2:54:13", "2:54:20"]
+  engine_checked:
+  - "susi 2:54:13 → بَارِئۡكُمۡ (ibdal_sakin_lam, tahqiq)"
+  - "susi 2:54:20 → بَارِئۡكُمۡ (ibdal_sakin_lam, tahqiq)"
+- page: 102
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "Ibn Ghalbūn related ibdāl to yāʾ in bāriʾikum from al-Sūsī; the verifiers did not rely on it and read taḥqīq."
+  places: ["2:54:13", "2:54:20"]
+- page: 102
+  n: 3
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Warsh follows al-Sūsī in changing the ʿayn hamzah of biʾr (al-Ḥajj) and biʾsa wherever it comes, with wa-, fa-, la-, fa-la- or alone (biʾsamā, biʾsa li-l-ẓālimīna)."
+  places: ["22:45:11", "2:90:1", "2:102:67", "2:126:29", "18:50:24"]
+  engine_checked:
+  - "warsh 22:45:11 → وَبِيرٖ (ibdal_sakin_ayn, ibdal)"
+  - "warsh 2:90:1 → بِيسَمَا (ibdal_sakin_ayn, ibdal)"
+  - "warsh 2:102:67 → وَلَبِيسَ (ibdal_sakin_ayn, ibdal)"
+  - "warsh 22:28:19 → ٱلۡبَآئِسَ (no ibdal record; not a sākin hamzah)"
+- page: 102
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and al-Kisāʾī (both ruwāt) follow al-Sūsī in al-dhiʾb, its three places in Yūsuf."
+  places: ["12:13:10", "12:14:4", "12:17:11"]
+  engine_checked:
+  - "warsh 12:13:10 → ٱلذِّيبُ (ibdal_sakin_ayn, ibdal)"
+  - "duri_kisai 12:17:11 → ٱلذِّيبُۖ (ibdal_sakin_ayn, ibdal)"
+  - "abul_harith 12:17:11 → ٱلذِّيبُۖ (ibdal_sakin_ayn, ibdal)"
+  - "khalaf_an_hamzah 12:17:11 → ٱلذِّئۡبُۖ (tahqiq)"
+- page: 102
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Shuʿbah follows al-Sūsī in changing the first hamzah of luʾluʾ, indefinite or definite (kaʾannahum luʾluʾun, ḥasibtahum luʾluʾan, al-luʾluʾu wa-l-marjān)."
+  places: ["52:24:6", "76:19:8", "55:22:3", "22:23:19", "35:33:10", "56:23:2"]
+  engine_checked:
+  - "shuba 22:23:19 → وَلُولُؤٗاۖ (ibdal_sakin_ayn, ibdal)"
+  - "shuba 56:23:2 → ٱللُّولُوِٕ (ibdal_sakin_ayn, ibdal)"
+  - "shuba 76:19:8 → لُولُؤٗا (ibdal_sakin_ayn, ibdal)"
+  - "hafs 55:22:3 → ٱللُّؤۡلُؤُ (tahqiq)"
+- page: 102
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr reads yalitkum (al-Ḥujurāt) with an added sākin hamzah after the yāʾ; his ruwāt differ in it: al-Dūrī pronounces it, al-Sūsī turns it into an alif (continued on wafi 103)."
+  places: ["49:14:20"]
+  engine_checked:
+  - "duri_abuamr 49:14:20 → يَـۡٔلِتۡكُم (ibdal_sakin, tahqiq)"
+  - "susi 49:14:20 → يَـٰلِتۡكُم (ibdal_sakin, ibdal)"
+- page: 102
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The rest read yalitkum without this hamzah (first line of wafi 103)."
+  places: ["49:14:20"]
+  engine_checked:
+  - "qalun 49:14:20 → يَلِتۡكُم"
+  - "hafs 49:14:20 → يَلِتۡكُم"

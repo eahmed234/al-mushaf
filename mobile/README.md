@@ -1,0 +1,99 @@
+# al-Mushaf mobile shell (Capacitor)
+
+The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
+(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt as the seed) that syncs changed pack
+files from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
+[docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
+`dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
+changes the data folder and the installed app's identity.
+
+## Android
+
+Needs Node 24+, JDK 21 (`JAVA_HOME`), the Android SDK (`ANDROID_HOME`, default `~/Android/Sdk`: platform 37,
+build-tools 37, platform-tools, emulator, an AVD named `almushaf`), and `web/node_modules` and `web/public`
+(`npm run assets` in `web/`). Versions: Capacitor 9.1.0, `@capacitor/filesystem` 9.0.0 (pinned; compileSdk 37,
+AGP 9.4.1, minSdk 26).
+
+```
+cd mobile && npm ci
+node scripts/android.mjs        # build web, cap add/sync android, assembleDebug, boot an emulator if none, install, check
+```
+
+Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
+passed. `PACKHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's pack host is built.
+
+Evidence goes to `report/android/`: `result.json`, screenshots, `e_plugin_probe.json`, `app-logcat.txt` (warnings,
+errors and lifecycle only), `gradle-tail.txt`. PNGs and logs are gitignored. `android/` and `ios/` are generated and not
+committed.
+
+State is read from the web view over its devtools socket (debug build; `adb forward` to
+`webview_devtools_remote_<pid>`, Chrome DevTools protocol, `scripts/lib/cdp.mjs`). Screenshots are the web view's own
+(`Page.captureScreenshot`).
+
+## iOS
+
+`.github/workflows/ios.yml` builds the app on a GitHub Mac and runs `node scripts/ios.mjs` at each push to `main` that
+touches `mobile/` or `web/`, or by hand (`gh workflow run ios.yml`). The web build's inputs come from the deployed site
+(`web/scripts/assets_from_site.mjs`), so the run needs no books or sources. The page drives itself with
+`ios-test/probe.js`, which is added to the test app only. Evidence is the run's `ios-report` artifact
+(`report/ios/`).
+
+`scripts/ios.mjs` needs a Mac with Xcode. Flags: `--no-web`, `--no-build`, `--only ab,c,d,e`, `--port`, `--keep-sim`.
+
+## The checks
+
+The same five on both:
+
+- a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the status line against the
+  safe area, and must catch the spacing taken out);
+- b: pages and their timings;
+- c: online, "Readings are up to date.";
+- d1-d5: `CapacitorStorage` through the Filesystem plugin: sync of one changed bundle and catalogue into storage, reopen
+  offline reading it back, reopen online is current, a second update then cleanup of the old files, bad bytes give
+  "Update failed" with nothing stored for the bad file and no `state.json`;
+- e: the plugin's call shapes and error texts.
+
+## Icon, splash and bar colours
+
+The ornament of the font's āyah-end sign, cream on green; the splash is the ornament on the ground colour.
+`web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
+`scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`
+and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. Status and navigation
+bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
+of Capacitor's core, on both), and `backgroundColor` colours the web view. How the icon, splash and bars look on a phone,
+emulator or simulator has not been checked by eye.
+
+## What has been run, and what has not
+
+Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64) and the iOS simulator (on GitHub's
+Mac). All checks passed there. Not run: a real Android or iOS device, a release build, signing, store packaging.
+
+Rough Android emulator numbers: debug APK 38 MB (web build about 200 MB unpacked), first page about 5.5 s from process
+start, a page turn about 0.2 s. A page turn in the iOS simulator is about the same.
+
+Findings to keep in mind:
+
+- `CapacitorStorage` works on Android unchanged. `LIBRARY_NO_CLOUD` is accepted (it maps to the app's `files/`, the same
+  as `LIBRARY` and `DATA`); `readdir` returns `{name,type,size,mtime,ctime,uri}` with `type` `directory` or `file`;
+  base64 without `encoding` round-trips; `recursive: true` makes parents. A missing file is `OS-PLUG-FILE-0008`, a missing
+  parent without `recursive` is `OS-PLUG-FILE-0011`. Capacitor also logs each such rejection as a console error, so a
+  normal first launch shows a `state.json ... does not exist` error line.
+- `http://localhost:PORT` (via `adb reverse`) is reachable from the `https://localhost` page with the stock manifest: no
+  cleartext or mixed-content block, so no test-only variant is needed.
+- Emulator quirk: with the default GPU flags surfaceflinger aborts (`!hasReadColorBufferDma`) and restarts the framework
+  every 25 s or so, and `adb screencap` aborts it even then. The script boots with `-feature -GLDirectMem` and takes
+  devtools screenshots.
+- Where Google's Maven answers 404 over IPv4, Gradle needs `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv6Addresses=true`; the
+  script retries with it.
+- Pack files are served immutable, so a plain retry is answered from the web view's HTTP cache with the same bytes.
+  `store.ts` retries with `cache: "reload"` (`web/test/store.test.ts`).
+
+## Not built
+
+No dependency has been added for these:
+
+- status bar control from the page: Capacitor's core `SystemBars` can already show, hide and set the icons' style (not
+  wired); anything more needs the `@capacitor/status-bar` plugin;
+- the Android back button (close a sheet, or go back a page, before leaving): the `@capacitor/app` plugin;
+- haptics on a page turn or a stop: the `@capacitor/haptics` plugin;
+- keeping the screen awake beyond the reader's `navigator.wakeLock`: a keep-awake plugin.

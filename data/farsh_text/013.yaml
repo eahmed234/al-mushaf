@@ -1,0 +1,500 @@
+# Sūrah 13: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'13:3:1':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:3:16':
+  hafs: يُغۡشِي
+  groups:
+  - text: يُغَشِّي
+    readers: [shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    from:
+    - 'wafi 272: بتثقيل الشين'
+    - 'idah 259: بتشديد الشين مع فتح الغين'
+    - 'idah 259: بتشديد الشين مع فتح الغين (من الوفاق)'
+  - text: يُغۡشِي
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz]
+    base: true
+    from:
+    - 'wafi 272: بتخفيف الشين'
+    - 'idah 259: بالتخفيف (من الوفاق)'
+'13:4:8':
+  hafs: وَزَرۡعٞ
+  groups:
+  - text: وَزَرۡعٞ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بالرفع'
+  - text: وَزَرۡعٖ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 298: بالخفض'
+'13:4:9':
+  hafs: وَنَخِيلٞ
+  groups:
+  - text: وَنَخِيلٞ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بالرفع'
+  - text: وَنَخِيلٖ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 298: بالخفض'
+'13:4:10':
+  hafs: صِنۡوَانٞ
+  groups:
+  - text: صِنۡوَانٞ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بالرفع'
+  - text: صِنۡوَانٖ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 298: بالخفض'
+'13:4:11':
+  hafs: وَغَيۡرُ
+  groups:
+  - text: وَغَيۡرُ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بالرفع'
+  - text: وَغَيۡرِ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 298: بالخفض'
+'13:4:13':
+  hafs: يُسۡقَىٰ
+  groups:
+  - text: يُسۡقَىٰ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بياء التذكير'
+    - 'idah 285: بياء التذكير'
+  - text: تُسۡقَىٰ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 298: بتاء التأنيث'
+    - 'idah 285: بالتأنيث'
+'13:4:16':
+  hafs: وَنُفَضِّلُ
+  groups:
+  - text: وَيُفَضِّلُ
+    readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 298: بالياء'
+  - text: وَنُفَضِّلُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan,
+      ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 298: بالنون'
+'13:4:21':
+  hafs: ٱلۡأُكُلِۚ
+  groups:
+  - text: ٱلۡأُكۡلِۚ
+    readers: [qalun, warsh, bazzi, qunbul]
+    from:
+    - 'wafi 224: بإسكان الكاف'
+  - text: ٱلۡأُكُلِۚ
+    readers: [duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 224: بضم الكاف'
+    - 'idah 209: بضم الكاف'
+'13:5:5':
+  hafs: أَءِذَا
+  groups:
+  - text: إِذَا
+    readers: [hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 299: بالإخبار (همزة واحدة مكسورة)'
+    - 'idah 94: بالإخبار في الأول'
+  - text: أَءِذَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 299: بالاستفهام (همزتان)'
+    - 'idah 94: بالاستفهام في الأول'
+'13:5:8':
+  hafs: أَءِنَّا
+  groups:
+  - text: أَءِنَّا
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 299: بالاستفهام (همزتان)'
+    - 'idah 94: بالاستفهام في الثاني'
+  - text: إِنَّا
+    readers: [qalun, warsh, abul_harith, duri_kisai, ruways, rawh]
+    from:
+    - 'wafi 299: بالإخبار (همزة واحدة مكسورة)'
+    - 'idah 94: بالإخبار في الثاني'
+'13:7:15':
+  hafs: هَادٍ
+  note: >-
+    wafi 301: Ibn Kathir stops on the four words (hadin, walin, waqin, baqin) with the ya wherever they are; in wasl
+    he drops it, and the rest drop it in both.
+  groups:
+  - text: هَادٍ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بإثبات الياء وقفا'
+    - 'wafi 301: بحذف الياء وصلا'
+    - 'wafi 301: بحذف الياء وصلا ووقفا'
+    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (هَادِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
+  stops:
+  - readers: [bazzi, qunbul]
+    reading: وقف بالياء
+    cite: wafi 301
+    form: ya_ithbat
+    text: هَادِۦ
+'13:10:10':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:11:35':
+  hafs: وَالٍ
+  note: >-
+    wafi 301: Ibn Kathir stops on the four words (hadin, walin, waqin, baqin) with the ya wherever they are; in wasl
+    he drops it, and the rest drop it in both.
+  groups:
+  - text: وَالٍ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بإثبات الياء وقفا'
+    - 'wafi 301: بحذف الياء وصلا'
+    - 'wafi 301: بحذف الياء وصلا ووقفا'
+    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (وَالِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
+  stops:
+  - readers: [bazzi, qunbul]
+    reading: وقف بالياء
+    cite: wafi 301
+    form: ya_ithbat
+    text: وَالِۦ
+'13:12:1':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:13:17':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:14:20':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:16:26':
+  hafs: تَسۡتَوِي
+  groups:
+  - text: يَسۡتَوِي
+    readers: [shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 301: بياء التذكير'
+  - text: تَسۡتَوِي
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz,
+      ruways, rawh]
+    base: true
+    from:
+    - 'wafi 301: بتاء التأنيث'
+'13:16:43':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:17:13':
+  hafs: يُوقِدُونَ
+  groups:
+  - text: يُوقِدُونَ
+    readers: [hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بياء الغيب'
+  - text: تُوقِدُونَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, ibn_wardan, ibn_jammaz,
+      ruways, rawh]
+    from:
+    - 'wafi 301: بتاء الخطاب'
+'13:19:10':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:30:19':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:30:24':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:31:3':
+  hafs: قُرۡءَانٗا
+  groups:
+  - text: قُرۡءَانٗا
+    readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 217: بإثبات الهمز وسكون الراء'
+  - text: قُرَانٗا
+    readers: [bazzi, qunbul]
+    from:
+    - 'wafi 217: بنقل حركة الهمزة إلى الراء وحذف الهمزة'
+'13:31:20':
+  hafs: يَاْيۡـَٔسِ
+  note: >-
+    al-Bazzī's metathesis with the alif first, as al-Wāfī names it; the word as the rest read it is his second wajh
+    (wafi 296-297).
+  groups:
+  - text: يَاْيۡـَٔسِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [bazzi]
+    base: true
+    from:
+    - 'wafi 297: بوضع كل حرف في موضعه من غير تقديم ولا تأخير'
+  - text: يَايَسِ
+    readers: [bazzi]
+    khulf: [bazzi]
+    first: [bazzi]
+    from:
+    - 'wafi 296: بالقلب المكاني (تقديم الهمزة وتأخير الياء)'
+'13:33:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:33:30':
+  hafs: وَصُدُّواْ
+  groups:
+  - text: وَصُدُّواْ
+    readers: [shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بضم الصاد'
+    - 'idah 285: بضم الصاد'
+  - text: وَصَدُّواْ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 301: بفتح الصاد'
+    - 'idah 285: بفتح الصاد'
+'13:33:39':
+  hafs: هَادٖ
+  note: >-
+    wafi 301: Ibn Kathir stops on the four words (hadin, walin, waqin, baqin) with the ya wherever they are; in wasl
+    he drops it, and the rest drop it in both.
+  groups:
+  - text: هَادٖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بإثبات الياء وقفا'
+    - 'wafi 301: بحذف الياء وصلا'
+    - 'wafi 301: بحذف الياء وصلا ووقفا'
+    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (هَادِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
+  stops:
+  - readers: [bazzi, qunbul]
+    reading: وقف بالياء
+    cite: wafi 301
+    form: ya_ithbat
+    text: هَادِۦ
+'13:34:14':
+  hafs: وَاقٖ
+  note: >-
+    wafi 301: Ibn Kathir stops on the four words (hadin, walin, waqin, baqin) with the ya wherever they are; in wasl
+    he drops it, and the rest drop it in both.
+  groups:
+  - text: وَاقٖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بإثبات الياء وقفا'
+    - 'wafi 301: بحذف الياء وصلا'
+    - 'wafi 301: بحذف الياء وصلا ووقفا'
+    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (وَاقِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
+  stops:
+  - readers: [bazzi, qunbul]
+    reading: وقف بالياء
+    cite: wafi 301
+    form: ya_ithbat
+    text: وَاقِۦ
+'13:35:10':
+  hafs: أُكُلُهَا
+  groups:
+  - text: أُكُلُهَا
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+      ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 223: بضم الكاف'
+    - 'idah 210: بضم الكاف'
+  - text: أُكۡلُهَا
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi]
+    from:
+    - 'wafi 223: بإسكان الكاف'
+'13:37:20':
+  hafs: وَاقٖ
+  note: >-
+    wafi 301: Ibn Kathir stops on the four words (hadin, walin, waqin, baqin) with the ya wherever they are; in wasl
+    he drops it, and the rest drop it in both.
+  groups:
+  - text: وَاقٖ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بإثبات الياء وقفا'
+    - 'wafi 301: بحذف الياء وصلا'
+    - 'wafi 301: بحذف الياء وصلا ووقفا'
+    wanted: Bazzi and Qunbul add a yā' after the last letter in waqf only (وَاقِي); the text here is the waṣl form, the letters cannot show a waqf-only letter
+  stops:
+  - readers: [bazzi, qunbul]
+    reading: وقف بالياء
+    cite: wafi 301
+    form: ya_ithbat
+    text: وَاقِۦ
+'13:39:5':
+  hafs: وَيُثۡبِتُۖ
+  groups:
+  - text: وَيُثۡبِتُۖ
+    readers: [bazzi, qunbul, duri_abuamr, susi, shuba, hafs, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 301: بتخفيف الباء وسكون الثاء'
+  - text: وَيُثَبِّتُ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+      ibn_jammaz, ishaq, idris]
+    from:
+    - 'wafi 301: بتشديد الباء وفتح الثاء'
+'13:41:14':
+  hafs: وَهُوَ
+  groups:
+  - text: وَهۡوَ
+    readers: [qalun, duri_abuamr, susi, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 201: بإسكان الهاء إذا قرنت بالواو أو الفاء أو اللام'
+    - 'idah 192: إسكان الهاء بعد الواو والفاء واللام'
+  - text: وَهُوَ
+    readers: [warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ruways, rawh, ishaq,
+      idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'13:42:15':
+  hafs: ٱلۡكُفَّٰرُ
+  groups:
+  - text: ٱلۡكُفَّٰرُ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ruways, rawh,
+      ishaq, idris]
+    base: true
+    from:
+    - 'wafi 301: بالجمع'
+    - 'idah 285: بالجمع'
+  - text: ٱلۡكَٰفِرُ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 301: بالإفراد (الكافر)'
+    - 'idah 285: بالإفراد'

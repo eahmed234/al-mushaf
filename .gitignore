@@ -1,0 +1,20 @@
+*.pdf
+__pycache__/
+*.egg-info/
+.venv/
+
+# fetched (tools/fetch_books.py, tools/fetch_sources.py) and built
+books/
+sources/
+build/
+
+# local tools' state
+.claude/worktrees/
+.claude/settings.local.json
+.claude/agents/
+.claude/hooks/
+.claude/skills/
+.github/agents/
+.github/hooks/
+.github/skills/
+.impeccable/

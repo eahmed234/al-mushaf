@@ -1,0 +1,253 @@
+/** The madd signs (src/madd.ts): the view's madd places rewritten by their length (qaṣr no maddah,
+ *  tawassuṭ the maddah, ṭūl the second form), from the madd data (render/madd_data.py, built to build/madd_data and served
+ *  as the site serves it: `MaddData.side` of the pack page, the reader's own source). Needs build/pack and build/madd_data. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { layoutPage, tulShape, type DrawGlyph, type DrawList, type PageView } from "../src/layout.ts";
+import { clearance } from "../src/madd_check.ts";
+import { madinaGeometry } from "../src/justify.ts";
+import { SLICE_STYLE } from "../src/style.ts";
+import { slimCatalogue } from "../src/publish.ts";
+import { pageChoice, resolve } from "../src/pack.ts";
+import { wholeChoice } from "../src/options.ts";
+import { formOf, MADD_CATS, MADDAH, maddView, type MaddPlaced, type MaddSide } from "../src/madd.ts";
+import { MAST } from "../src/madd_shapes.ts";
+import { loadShaper, REPO } from "../scripts/node.ts";
+import { loadPack } from "./packs.ts";
+import { MaddData } from "../src/madd_data.ts";
+import { SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
+import { placeSquare, SOUND_SIGN } from "../src/layout.ts";
+import { builtMadd, readerPage, servedMadd } from "./madd_built.ts";
+
+const ok = builtMadd();
+const data = new MaddData(ok ? servedMadd("warsh", [3, 77, 497]).get : async () => { throw new Error("no built data"); });
+/** The side data of a Warsh page: the published one, the page's rows for every wajh its words take. */
+const side = async (page = 3): Promise<MaddSide> => {
+  const r = await data.side(loadPack("warsh", page));
+  assert.equal(r.kind, "ok", `page ${page}`);
+  return (r as { side: MaddSide }).side;
+};
+const view = (badal: string, ya: string, page = 3): PageView => {
+  const cat = slimCatalogue(JSON.parse(readFileSync(join(REPO, "build/pack/options/warsh.json"), "utf8")));
+  const pack = loadPack("warsh", page);
+  return resolve(pack, pageChoice(pack, wholeChoice(cat, { badal, imala_ya: ya, madd_arid: "ishba" })).choice);
+};
+const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word");
+
+test("lengths only from the decision's numbers", () => {
+  const al = { qasr: 1, tawassut: 2, tul: 3 };
+  assert.equal(formOf(al, "badal", "qasr"), "none");
+  assert.equal(formOf(al, "badal", "tawassut"), "A");
+  assert.equal(formOf(al, "badal", "tul"), "B");
+  assert.equal(formOf(al, "munfasil", "ishba"), null);
+  assert.equal(formOf(al, "madd_arid", "tawassut"), null);
+});
+
+/** Badal places whose letter does not carry a maddah as its length says (the check), and ranges that left their word. */
+function faults(v: PageView, placed: MaddPlaced[], want: string): string[] {
+  const ws = new Map(words(v).map((w) => [w.slot, w as { text: string; marks?: { cp: [number, number][] }[] }]));
+  const out: string[] = [];
+  for (const p of placed) {
+    if (p.cat !== "badal" || !p.cp) continue;
+    const letter = Array.from(ws.get(p.slot)!.text).slice(...p.cp).join("");
+    if ((letter.includes(MADDAH) || letter[0] === "\u0622") !== (want !== "none")) out.push(p.slot);
+  }
+  for (const w of ws.values()) {
+    if (w.text == null) continue;
+    const n = Array.from(w.text).length;
+    for (const m of w.marks ?? []) for (const [a, z] of m.cp) if (!(a >= 0 && z <= n && a < z)) out.push(`range ${a}-${z}`);
+  }
+  return out;
+}
+
+test("Warsh p3: each badal letter gets the maddah its length says, and every range stays on its letters", { skip: !ok && "no madd data" }, async () => {
+  for (const [b, ya, want] of [["qasr", "fath", "none"], ["tawassut", "taqlil", "A"], ["tul", "taqlil", "B"]] as const) {
+    const before = view(b, ya);
+    const { view: v, placed } = maddView(before, await side());
+    assert.ok(placed.filter((p) => p.cat === "badal" && p.form === want).length >= 7, b);
+    assert.deepEqual(faults(v, placed, want), [], b);
+    // the words' letters unchanged but for maddahs
+    const old = new Map(words(before).map((w) => [w.slot, w as { text: string | null }]));
+    for (const w of words(v) as { slot: string; text: string | null }[]) {
+      if (w.text == null) continue;
+      assert.equal(w.text.replaceAll(MADDAH, ""), old.get(w.slot)!.text!.replaceAll(MADDAH, ""), w.slot);
+    }
+    const bWords = new Set(placed.filter((p) => p.form === "B").map((p) => p.slot)).size;
+    assert.equal(words(v).filter((w) => (w as { maddB?: unknown[] }).maddB).length, bWords);
+  }
+});
+
+test("the ṣilah of the plural mīm and the ibdāl before a sākin are ṭūl, and so is every lāzim", { skip: !ok && "no madd data" }, async () => {
+  const d = new MaddData(servedMadd("warsh", [1, 3, 50, 214]).get);
+  const at = async (page: number, slot: string, choice: Record<string, string> = {}, side?: (s: MaddSide) => MaddSide) => {
+    const r = await readerPage(d, "warsh", page, true, choice);
+    const got = await d.side(loadPack("warsh", page)) as { side: MaddSide };
+    const w = words(side ? maddView(r.view, side(got.side)).view : r.madd.view).find((x) => (x as { slot: string }).slot === slot) as { text: string; maddB?: [number, number][] };
+    return (w.maddB ?? []).map(([a, b]) => Array.from(w.text).slice(a, b).join("")).sort();
+  };
+  const SILAH = "\u06e5" + MADDAH, ALIF = "\u0627" + MADDAH;
+  assert.deepEqual(await at(3, "2:6:5"), [SILAH]);
+  assert.deepEqual(await at(3, "2:6:6"), [SILAH]);
+  assert.deepEqual(await at(3, "2:6:6", { hamzatayn: "ibdal" }), [ALIF, SILAH].sort());
+  assert.deepEqual(await at(1, "1:7:9"), [ALIF]);
+  assert.equal((await at(50, "3:1:1")).length, 2);   // the lām as the mīm beside it
+  assert.deepEqual(await at(214, "10:51:7"), [ALIF]);   // āl-āna: the badal's qaṣr takes nothing off it
+  // broken input: the rows without those no rule names draw none of them
+  const old = (s: MaddSide): MaddSide => ({ ...s, places: Object.fromEntries(Object.entries(s.places).map(([k, t]) => [k, Object.fromEntries(Object.entries(t).map(([x, rs]) => [x, rs.filter((r) => r.i !== null)]))])) });
+  assert.deepEqual(await at(3, "2:6:6", { hamzatayn: "ibdal" }, old), []);
+});
+
+test("broken inputs: the check catches a sign one letter off and a qaṣr read as tawassuṭ", { skip: !ok && "no madd data" }, async () => {
+  const { view: v, placed } = maddView(view("tawassut", "taqlil"), await side());
+  const off = placed.map((p) => (p.cp ? { ...p, cp: [p.cp[1], p.cp[1] + 1] as [number, number] } : p));
+  assert.ok(faults(v, off, "A").length >= 5);
+  const q = maddView(view("qasr", "fath"), await side());
+  assert.ok(faults(q.view, q.placed, "A").length >= 5);
+});
+
+test("the signs: off by default, bars of the madd kinds dropped, a ṭūl drawn as its own shape", { skip: !ok && "no madd data" }, async () => {
+  const shaper = await loadShaper();
+  const geometry = madinaGeometry(1040, shaper.upem);
+  const { view: v, placed } = maddView(view("tul", "taqlil"), await side());
+  const nB = placed.filter((p) => p.form === "B").length;  // badal ṭūl 9, munfaṣil 10, muttaṣil 4 (ishbāʿ is ṭūl), the plural mīm's ṣilah 4
+  assert.equal(nB, 27);
+  const plain = layoutPage(shaper, v, { style: SLICE_STYLE, geometry });
+  const signed = layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddSign: true, noBars: MADD_CATS });
+  assert.equal(signed.glyphs.filter((g) => g.path && g.maddB).length, nB);
+  assert.equal(signed.glyphs.length, plain.glyphs.length);
+  assert.ok(plain.glyphs.every((g) => !g.path && !g.maddB));
+  assert.ok(signed.decorations.every((d) => d.kind !== "bar" || !MADD_CATS.has(d.label.split(":")[0])));
+});
+
+test("the ṭūl sign: a shape of its own near the maddah's size; the clearance check catches a sign on the line above", { skip: !ok && "no madd data" }, async () => {
+  const shaper = await loadShaper();
+  const geometry = madinaGeometry(1040, shaper.upem);
+  const m = shaper.glyphOf(0x0653)!;
+  const [, , w, h] = shaper.inkBounds(m);
+  const s = tulShape(shaper, m);
+  const [x0, y0, x1, y1] = s.box;
+  assert.ok(x1 - x0 > 0.8 * w && x1 - x0 < 1.5 * w, "width");
+  assert.ok(y1 - y0 > 0.8 * h && y1 - y0 < 2.2 * h, "height");
+  assert.notEqual(s.d, shaper.glyphPath(m));
+  const { view: v } = maddView(view("tawassut", "taqlil"), await side());
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddSign: true, noBars: MADD_CATS });
+  const isB = (g: DrawGlyph) => g.maddB === true;
+  const c = clearance(shaper, dl, isB);
+  assert.equal(c.n, 18);  // munfaṣil 10, muttaṣil 4 and the plural mīm's ṣilah 4, ishbāʿ = ṭūl
+  assert.equal(c.touching, 0);
+  // broken input: one sign lowered half a line, into its own word's letters
+  const k = dl.glyphs.findIndex(isB);
+  const broken = { ...dl, glyphs: dl.glyphs.map((g, i) => (i === k ? { ...g, y: g.y + geometry.lineHeight * 0.25 } : g)) };
+  assert.ok(clearance(shaper, broken, isB).touching >= 1);
+});
+
+test("the ṭūl sign is centred on the maddah, raised over a dagger alif and moved clear of the plural mīm's ḍammah", { skip: !ok && "no madd data" }, async () => {
+  const shaper = await loadShaper(), geometry = madinaGeometry(1040, shaper.upem);
+  const { view: v } = maddView(view("tawassut", "taqlil"), await side());
+  const lay = (x: PageView) => layoutPage(shaper, x, { style: SLICE_STYLE, geometry, maddSign: true, noBars: MADD_CATS });
+  // the same page with no word marked for a ṭūl: the maddahs as the font sets them, glyph for glyph
+  const bare = { ...v, lines: v.lines.map((l) => (l.type === "text" ? { ...l, items: l.items.map((i) => ({ ...i, maddB: undefined })) } : l)) } as PageView;
+  const dl = lay(v), flat = lay(bare);
+  assert.equal(dl.glyphs.length, flat.glyphs.length);
+  const pairs = dl.glyphs.flatMap((g, i) => (g.maddB ? [{ g, f: flat.glyphs[i] }] : []));
+  const up = pairs.map(({ g, f }) => (f.y - g.y) / g.scale);
+  const left = pairs.map(({ g, f }) => (f.x - g.x) / (g.scale * (g.sx ?? 1)));   // (`sx`: the line's horizontal scale)
+  assert.ok(up.some((d) => Math.abs(d - MAST.lift) < 1e-6));
+  const mim = new Set(words(v).flatMap((w) => (((w as { text: string | null }).text ?? "").includes("\u0645\u064f\u06e5") ? [(w as { slot: string }).slot] : [])));
+  assert.equal(up.filter((d, i) => mim.has(pairs[i].g.slot!) && Math.abs(d - MAST.mim[1]) < 1e-6).length, 4);
+  assert.ok(up.every((d, i) => [0, MAST.lift, ...(mim.has(pairs[i].g.slot!) ? [MAST.mim[1]] : [])].some((x) => Math.abs(d - x) < 1e-6)), up.join(" "));
+  assert.ok(left.every((d, i) => Math.abs(d) < 1e-6 || (mim.has(pairs[i].g.slot!) && Math.abs(d - MAST.mim[0]) < 1e-6)), left.join(" "));
+  const isB = (g: DrawGlyph) => g.maddB === true;
+  assert.equal(clearance(shaper, dl, isB).touching, 0);
+  // broken input: the lift taken off again, the upright back on the small alif (p. 77)
+  const p77 = lay(maddView(view("tawassut", "taqlil", 77), await side(77)).view);
+  assert.ok(clearance(shaper, p77, isB).min >= 20);
+  const down = { ...p77, glyphs: p77.glyphs.map((g) => (isB(g) ? { ...g, y: g.y + MAST.lift * g.scale } : g)) };
+  assert.ok(clearance(shaper, down, isB).min < 20, `${clearance(shaper, down, isB).min}`);
+  // not raised before a hamzah on a wāw (بَلَٰٓؤٞاْ 44:33:6, p. 497), though its dagger alif is under the maddah's letter
+  const v2 = maddView(view("tawassut", "taqlil", 497), await side(497)).view;
+  const at = (x: DrawList) => x.glyphs.find((g) => g.maddB && g.slot === "44:33:6")!;
+  const marked = lay(v2), plainly = lay({ ...v2, lines: v2.lines.map((l) => (l.type === "text" ? { ...l, items: l.items.map((i) => ({ ...i, maddB: undefined })) } : l)) } as PageView);
+  const k = marked.glyphs.indexOf(at(marked));
+  assert.match((words(v2).find((w) => (w as { slot: string }).slot === "44:33:6") as { text: string }).text, /\u0670\u0653|\u0653\u0670/u);
+  assert.ok(Math.abs(marked.glyphs[k].y - plainly.glyphs[k].y) < 1e-6);
+  assert.ok(clearance(shaper, marked, isB).min >= 20);
+  // broken input: the same word with a plain wāw for the hamzah's: the sign is raised
+  const bareWaw = lay({ ...v2, lines: v2.lines.map((l) => (l.type === "text" ? { ...l, items: l.items.map((i) => ((i as { slot?: string }).slot === "44:33:6" ? { ...i, text: (i as { text: string }).text.replace("\u0624", "\u0648") } : i)) } : l)) } as PageView);
+  assert.ok(Math.abs((plainly.glyphs[k].y - at(bareWaw).y) / at(bareWaw).scale - MAST.lift) < 1e-6, `${plainly.glyphs[k].y - at(bareWaw).y}`);
+});
+
+/** The words with a square as (slot, field, the letter its range starts on). */
+const squares = (v: PageView) => words(v).flatMap((w) => (["thick", "thin"] as const).flatMap((f) => (((w as Record<string, unknown>)[f] as [number, number][]) ?? []).map(([a]) => ({ slot: (w as { slot: string }).slot, f, at: a, letter: Array.from((w as { text: string }).text)[a] }))));
+
+test("the squares' letters: a lām for taghlīẓ, a rāʾ for tarqīq, by the reading chosen, and moved with the maddahs", { skip: !ok && "no madd data" }, async () => {
+  const d = new MaddData(servedMadd("warsh", [4, 31, 37, 59]).get);
+  const at = async (page: number, choice: Record<string, string> = {}) => readerPage(d, "warsh", page, true, choice);
+  const p4 = squares((await at(4)).madd.view);
+  assert.ok(p4.some((s) => s.f === "thick") && p4.some((s) => s.f === "thin"));
+  for (const s of p4) assert.equal(s.letter, s.f === "thick" ? "ل" : "ر", s.slot);
+  // two places with a choice (wafi 172, 164): the full square goes with the lām's tarqīq, the empty one comes with the rāʾ's
+  const has = async (page: number, slot: string, choice?: Record<string, string>) => squares((await at(page, choice)).madd.view).filter((s) => s.slot === slot).map((s) => s.f);
+  assert.deepEqual(await has(37, "2:233:36"), ["thick"]);
+  assert.deepEqual(await has(37, "2:233:36", { "taghliz_lam@2:233:36": "tarqiq" }), []);
+  assert.deepEqual(await has(31, "2:200:10"), []);
+  assert.deepEqual(await has(31, "2:200:10", { "tarqiq_ra@2:200:10": "tarqiq" }), ["thin"]);
+  // 3:72:15 (p59) with the badal's ṭūl: a maddah goes in before the rāʾ and its range moves
+  const r = await at(59, { badal: "tul" });
+  const s = squares(r.madd.view).find((x) => x.slot === "3:72:15")!;
+  assert.equal(s.letter, "ر");
+  // broken input: the same index in the word as it came is another letter (a range that had not moved would miss)
+  const came = words(r.view).find((w) => (w as { slot: string }).slot === "3:72:15") as { text: string };
+  assert.notEqual(Array.from(came.text)[s.at], "ر");
+});
+
+test("the squares are drawn only where asked, full under the lām and empty under the rāʾ", { skip: !ok && "no madd data" }, async () => {
+  const shaper = await loadShaper(), geometry = madinaGeometry(1040, shaper.upem);
+  const v = (await readerPage(new MaddData(servedMadd("warsh", [4]).get), "warsh", 4)).madd.view;
+  const lay = (on: boolean) => layoutPage(shaper, v, { style: SLICE_STYLE, geometry, maddSign: true, noBars: MADD_CATS, squares: on });
+  const dl = lay(true), drawn = dl.glyphs.filter((g) => g.mark === "sound");
+  assert.deepEqual(drawn.map((g) => `${g.slot} ${g.g}`).sort(), squares(v).map((s) => `${s.slot} ${s.f === "thick" ? SIGN_GLYPH.squareFull : SIGN_GLYPH.square}`).sort());
+  // the draw list without them is the page less the squares; broken input: the layout never asked for them draws none
+  const off = lay(false);
+  assert.equal(off.glyphs.filter((g) => g.mark === "sound").length, 0);
+  assert.equal(JSON.stringify(dl.glyphs.filter((g) => g.mark !== "sound")), JSON.stringify(off.glyphs));
+});
+
+test("placeSquare: under the letter's middle where it is clear, lower or aside where it is not, nowhere where nothing is", async () => {
+  const shaper = await loadShaper(), h = SIGN_SHAPE.side / 2, top = -SOUND_SIGN.top - h;
+  // ink to stand in the way: the full square's own outline, scaled
+  const [x0, y0, x1, y1] = shaper.inkBounds(SIGN_GLYPH.squareFull);
+  const block = (cx: number, cy: number, k: number) => ({ g: SIGN_GLYPH.squareFull, x: cx - ((x0 + x1) / 2) * k, y: cy - ((y0 + y1) / 2) * k, scale: k });
+  assert.deepEqual(placeSquare(shaper, 500, []), { x: 500, y: top });
+  const low = placeSquare(shaper, 500, [block(500, top, 0.4)])!;
+  assert.ok(low.y < top || low.x !== 500);
+  // clear of the ink by `clear` on one axis at least
+  assert.ok(Math.max(Math.abs(low.x - 500), Math.abs(low.y - top)) >= h * 1.4 + SOUND_SIGN.clear - 1e-6, JSON.stringify(low));
+  // broken input: ink over the whole reach leaves no place, and none is made up
+  assert.equal(placeSquare(shaper, 500, [block(500, -300, 12)]), null);
+});
+
+test("one letter with two lengths (a fixture: the tawassuṭ badal of 53:31:10, p527, moved onto its ṭūl muttasil's letter): the longer sign is drawn, the shorter rule is left, and the sign touches nothing", { skip: !ok && "no madd data" }, async () => {
+  const d527 = new MaddData(servedMadd("warsh", [527]).get);
+  const r = await d527.side(loadPack("warsh", 527));
+  assert.equal(r.kind, "ok");
+  const real = (r as { side: MaddSide }).side;
+  const slot = "53:31:10";
+  const at = (placed: MaddPlaced[]) => placed.filter((p) => p.slot === slot).map((p) => `${p.cat}:${p.form}`).sort();
+  // the data as built gives each rule a letter of its own: no overlap (the broken input of the check below)
+  assert.ok(!maddView(view("tawassut", "taqlil", 527), real).placed.some((p) => p.form === "overlap" && p.slot === slot));
+  // the fixture: the badal's rows given the muttasil's letter
+  const s: MaddSide = { ...real, places: { ...real.places, [slot]: Object.fromEntries(Object.entries(real.places[slot]).map(([t, rows]) => {
+    const m = rows.find((x) => x.cat === "muttasil");
+    assert.ok(m?.cp, "the word has a placed muttasil");
+    return [t, rows.map((x) => (x.cat === "badal" ? { ...x, cp: m!.cp } : x))];
+  })) } };
+  const { view: v, placed } = maddView(view("tawassut", "taqlil", 527), s);
+  assert.deepEqual(at(placed), ["badal:overlap", "muttasil:B"]);
+  const shaper = await loadShaper();
+  const dl = layoutPage(shaper, v, { style: SLICE_STYLE, geometry: madinaGeometry(1040, shaper.upem), maddSign: true, noBars: MADD_CATS });
+  assert.equal(dl.glyphs.filter((g) => g.maddB && g.slot === slot).length, 1);
+  assert.equal(clearance(shaper, dl, (g) => g.maddB === true && g.slot === slot).touching, 0);
+});

@@ -1,0 +1,182 @@
+# Sūrah 76: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['76:4:4']
+  words: سَلَٰسِلَاْ
+  options:
+  - readers: [qalun, warsh, hisham, shuba, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإثبات التنوين وصلا وإبداله ألفا في الوقف
+    cite: wafi 375
+  - readers: [duri_abuamr, susi]
+    khulf: []
+    reading: بحذف التنوين وإثبات الألف وقفا قولا واحدا
+    cite: wafi 375
+  - readers: [qunbul, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بحذف التنوين وحذف الألف وقفا بلا خلاف
+    cite: wafi 375
+  - readers: [bazzi, ibn_dhakwan, hafs]
+    khulf: []
+    reading: بحذف التنوين ولهم في الوقف إثبات الألف وحذفها
+    cite: wafi 375
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالتنوين وصلا وبالألف المبدلة من التنوين وقفا
+    cite: idah 382
+  - readers: [ruways, ishaq, idris]
+    khulf: []
+    reading: بحذف التنوين وحذف الألف وقفا
+    cite: idah 381
+  - readers: [rawh]
+    khulf: []
+    reading: بحذف الألف وصلا وإثباتها وقفا
+    cite: idah 382
+- place: ['76:15:8']
+  words: قَوَارِيرَا۠
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, shuba, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإثبات التنوين مع إبداله ألفا عند الوقف
+    cite: wafi 375
+  - readers: [khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بحذف التنوين والقصر أي حذف الألف مع إسكان الراء وقفا
+    cite: wafi 375
+  - readers: [duri_abuamr, susi, hisham, ibn_dhakwan, hafs]
+    khulf: []
+    reading: بحذف التنوين والمد أي إثبات الألف مع فتح الراء وقفا
+    cite: wafi 376
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بالتنوين وصلا وبإبداله ألفا وقفا
+    cite: idah 382
+  - readers: [ruways]
+    khulf: []
+    reading: بترك التنوين وصلا وحذف الألف في الوقف
+    cite: idah 382
+  - readers: [rawh]
+    khulf: []
+    reading: بترك التنوين وصلا والوقف بالألف
+    cite: idah 382
+- place: ['76:16:1']
+  words: قَوَارِيرَاْ
+  options:
+  - readers: [qalun, warsh, shuba, abul_harith, duri_kisai]
+    khulf: []
+    reading: بإثبات التنوين مع إبداله ألفا عند الوقف
+    cite: wafi 376
+  - readers: [hisham]
+    khulf: []
+    reading: بحذف التنوين والوقف بالألف
+    cite: wafi 376
+  - readers: [bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بحذف التنوين وحذف الألف مع إسكان الراء وقفا
+    cite: wafi 376
+    base: true
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بالتنوين وصلا وبإبداله ألفا وقفا
+    cite: idah 382
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بترك التنوين وصلا والوقف بإسكان الراء
+    cite: idah 382
+- place: ['76:21:1']
+  words: عَٰلِيَهُمۡ
+  options:
+  - readers: [qalun, warsh, khalaf_an_hamzah, khallad]
+    khulf: []
+    reading: بسكون الياء وكسر الهاء
+    cite: wafi 376
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الياء وضم الهاء
+    cite: wafi 376
+    base: true
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بنصب الياء ويلزمه ضم الهاء
+    cite: idah 383
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بنصب الياء من الوفاق
+    cite: idah 383
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بإسكان الياء ويلزمه كسر الهاء
+    cite: idah 383
+- place: ['76:21:4']
+  words: خُضۡرٞ
+  options:
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, hafs]
+    khulf: []
+    reading: برفع الراء
+    cite: wafi 376
+    base: true
+  - readers: [bazzi, qunbul, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بخفض الراء
+    cite: wafi 376
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: برفع الراء
+    cite: idah 383
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: بالخفض
+    cite: idah 383
+- place: ['76:21:5']
+  words: وَإِسۡتَبۡرَقٞۖ
+  options:
+  - readers: [qalun, warsh, bazzi, qunbul, shuba, hafs]
+    khulf: []
+    reading: برفع القاف
+    cite: wafi 376
+    base: true
+  - readers: [duri_abuamr, susi, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بخفض القاف
+    cite: wafi 376
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بخفض القاف
+    cite: idah 383
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بخفض القاف من الوفاق
+    cite: idah 383
+- place: ['76:23:5']
+  words: ٱلۡقُرۡءَانَ
+  options:
+  - readers: [bazzi, qunbul]
+    khulf: []
+    reading: بنقل حركة الهمزة إلى الراء وحذف الهمزة
+    cite: wafi 217
+  - readers: [qalun, warsh, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بإثبات الهمز وسكون الراء
+    cite: wafi 217
+    base: true
+- place: ['76:30:2']
+  words: تَشَآءُونَ
+  options:
+  - readers: [qalun, warsh, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: بتاء الخطاب
+    cite: wafi 376
+    base: true
+  - readers: [bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan]
+    khulf: []
+    reading: بياء الغيب
+    cite: wafi 376
+  - readers: [ruways, rawh]
+    khulf: []
+    reading: بتاء الخطاب
+    cite: idah 383
+  - readers: [ibn_wardan, ibn_jammaz, ishaq, idris]
+    khulf: []
+    reading: بتاء الخطاب من الوفاق
+    cite: idah 383

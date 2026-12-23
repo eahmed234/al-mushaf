@@ -1,0 +1,63 @@
+# Sūrah 1: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'1:4:1':
+  hafs: مَٰلِكِ
+  groups:
+  - text: مَٰلِكِ
+    readers: [shuba, hafs, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 50: بإثبات الألف بعد الميم'
+    - 'idah 52: باثبات الألف بعد الميم (مالك)'
+  - text: مَلِكِ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, khalaf_an_hamzah, khallad,
+      ibn_wardan, ibn_jammaz]
+    from:
+    - 'wafi 50: بحذف الألف بعد الميم'
+    - 'idah 53: بحذف الألف'
+'1:6:2':
+  hafs: ٱلصِّرَٰطَ
+  note: >-
+    Khallād's ishmām first, the one the poem gives him here and al-Wāfī names first; the pure ṣād second (wafi 50-51).
+  groups:
+  - text: ٱلصِّرَٰطَ
+    readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    khulf: [khallad]
+    base: true
+    from:
+    - 'wafi 51: بالصاد الخالصة'
+    - 'idah 53: بالصاد الخالصة'
+    - 'wafi 50: كحفص (غير مذكورين)'
+  - text: ٱلصِّۜرَٰطَ
+    readers: [qunbul, ruways]
+    from:
+    - 'wafi 50: بالسين'
+    - 'idah 53: بالسين كقنبل'
+  - text: ٱلصِّرَٰطَ
+    feature: {name: ishmam, at: 2, of: ص, into: ز}
+    readers: [khalaf_an_hamzah, khallad]
+    khulf: [khallad]
+    first: [khallad]
+    from:
+    - 'wafi 50: بإشمام الصاد صوت الزاي'
+    - 'wafi 51: بإشمام الصاد صوت الزاي'
+'1:7:1':
+  hafs: صِرَٰطَ
+  groups:
+  - text: صِۜرَٰطَ
+    readers: [qunbul, ruways]
+    from:
+    - 'wafi 50: بالسين'
+    - 'idah 53: بالسين كقنبل'
+  - text: صِرَٰطَ
+    feature: {name: ishmam, at: 0, of: ص, into: ز}
+    readers: [khalaf_an_hamzah]
+    from:
+    - 'wafi 50: بإشمام الصاد صوت الزاي'
+  - text: صِرَٰطَ
+    readers: [qalun, warsh, bazzi, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 51: بالصاد الخالصة'
+    - 'idah 53: بالصاد الخالصة'

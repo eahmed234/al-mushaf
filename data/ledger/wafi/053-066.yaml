@@ -1,0 +1,823 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 53
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah and al-Kisāʾī in yurīhimu llāhu and yuwaffīhimu llāhu (hāʾ after a sākin yāʾ, before a sākin): ḍamm of the hāʾ and of the mīm in waṣl."
+  places: ["2:167:14", "24:25:2"]
+  engine_checked:
+  - "khalaf_an_hamzah 2:167:14 → يُرِيهُمُ (ha_jam_sakin_yaa, damm_ha) (mim_jam_sakin, damm_mim)"
+  - "duri_kisai 2:167:14 → يُرِيهُمُ (damm_ha) (damm_mim)"
+  - "khallad 24:25:2 → يُوَفِّيهُمُ (damm_ha) (damm_mim); abul_harith the same"
+  - "susi 24:25:2 → يُوَفِّيهِمِ (kasr_ha) (kasr_mim), the other group"
+- page: 53
+  n: 2
+  state: "not_testable"
+  reason: "a stop or start with no form recorded ('stopped on', 'started on')"
+  data: "agrees"
+  engine: "not_checked"
+  stop: true
+  ruling: "The same two words at a stop: the print says Ḥamzah and al-Kisāʾī read ḍamm of the hāʾ and sukūn of the mīm, and in the next clause that al-Kisāʾī reads kasr of the hāʾ and sukūn of the mīm."
+  places: ["2:167:14", "24:25:2"]
+- page: 53
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Idghām kabīr (both letters vowelled, in like, near and kindred letters): the poem's wording gives it to Abū ʿAmr by both riwāyahs, but by the Shāṭibiyyah's and the Taysīr's ṭarīq it is al-Sūsī's alone; al-Dūrī has only iẓhār."
+  places: ["2:255:27"]
+  engine_checked:
+  - "susi 2:255:27 → يَعۡلَم (idgham_kabir, idgham) مَّا"
+  - "duri_abuamr 2:255:27 → يَعۡلَمُ (idgham_kabir, izhar) مَا"
+- page: 53
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The other readers of the seven have no idghām kabīr: the page says it is al-Sūsī's alone (\"khāṣṣ\")."
+  engine_checked:
+  - "warsh 2:255:27 → يَعۡلَمُ (idgham_kabir, izhar) مَا"
+- page: 53
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī: the condition of idghām is that the two letters meet in writing; so innahu huwa is merged (its ṣilah is not written) and anā nadhīr is not (the alif is written)."
+  places: ["2:37:8", "29:50:14"]
+  engine_checked:
+  - "susi 2:37:8 → إِنَّه (silah_ha_mutaharrik, silah) (idgham_kabir, idgham) هُّوَ: merged, no ṣilah written"
+  - "susi 29:50:14 → أَنَا۠ نَذِيرٞ: no merge"
+- page: 54
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Two like letters inside one word: al-Sūsī merges only the kāf into the kāf of manāsikakum (al-Baqarah) and salakakum (al-Muddaththir)."
+  places: ["2:200:3", "74:42:2"]
+  engine_checked:
+  - "susi 2:200:3 → مَّنَٰسِككُّمۡ (idgham_kabir_word, idgham)"
+  - "susi 74:42:2 → سَلَككُّمۡ (idgham_kabir_word, idgham)"
+  - "duri_abuamr 2:200:3 → مَّنَٰسِكَكُمۡ (idgham_kabir_word, izhar)"
+- page: 54
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Every other word with two like letters inside it: al-Sūsī reads iẓhār like all the readers (bi-aʿyuninā, jibāhuhum, wujūhuhum, bi-shirkikum)."
+  places: ["52:48:5", "9:35:9", "35:14:14"]
+  engine_checked:
+  - "susi 52:48:5 → بِأَعۡيُنِنَاۖ (no record)"
+  - "susi 9:35:9 → جِبَاهُهُمۡ (no idghām record)"
+  - "susi 35:14:14 → بِشِرۡكِكُمۡۚ (no idghām record)"
+- page: 54
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Two like letters across two words, both vowelled: al-Sūsī merges the first into the second in waṣl, whether the letter before the first is vowelled (yaʿlamu mā bayna aydīhim, ṭubiʿa ʿalā qulūbihim), a madd letter (fīhi hudā), or a ṣaḥīḥ sākin (khudh al-ʿafwa wa-ʾmur)."
+  places: ["2:255:27", "9:87:6", "2:2:5", "7:199:2"]
+  engine_checked:
+  - "susi 2:255:27 → يَعۡلَم (idgham_kabir, idgham) مَّا"
+  - "susi 9:87:6 → وَطُبِع (idgham_kabir, idgham) عَّلَىٰ"
+  - "susi 2:2:5 → فِيهۛ (silah_ha, none) (idgham_kabir, idgham) هُّدٗى"
+  - "susi 7:199:2 → ٱلۡعَفۡو (idgham_kabir, idgham) وَّامُرۡ"
+- page: 54
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The first like letter sākin and the second vowelled: all readers merge (idh dhahaba, qad dakhalū)."
+  places: ["21:87:3", "5:61:5"]
+  engine_checked:
+  - "hafs 21:87:3 → إِذ ذَّهَبَ; susi the same"
+  - "warsh 5:61:5 → وَقَد دَّخَلُواْ; susi the same"
+- page: 54
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The first like letter vowelled and the second sākin: all readers read iẓhār (kamathali l-ʿankabūti ttakhadhat, ilā ṣ-ṣalāti ttakhadhūhā)."
+  places: ["29:41:9", "5:58:4"]
+  engine_checked:
+  - "susi 29:41:9 → ٱلۡعَنكَبُوتِ ٱتَّخَذَتۡ (no record)"
+  - "susi 5:58:4 → ٱلصَّلَوٰةِ ٱتَّخَذُوهَا (no record)"
+- page: 54
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī does not merge two like letters when the first is the tāʾ of the speaker (yā laytanī kuntu turābā)."
+  places: ["78:40:14"]
+  engine_checked:
+  - "susi 78:40:14 → كُنتُ تُرَٰبَۢا (no record)"
+- page: 54
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nor when the first is the tāʾ of the one addressed (a-fa-anta tukrihu n-nās, wa-mā kunta tatlū)."
+  places: ["10:99:10", "29:48:2"]
+  engine_checked:
+  - "susi 10:99:10 → أَفَأَنتَ تُكۡرِهُ (no idghām record)"
+- page: 54
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nor when the first letter carries tanwīn (wāsiʿun ʿalīm)."
+  places: ["2:115:11"]
+  engine_checked:
+  - "susi 2:115:11 → وَٰسِعٌ عَلِيمٞ (no record)"
+- page: 55
+  n: 1
+  state: "differs"
+  reason: "the engine's text moved at 1 of 2 places since the row agreed with the page, first susi 38:24:30"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nor when the first letter is mushaddad (fa-tamma mīqātu rabbihi, wa-kharra rākiʿan): iẓhār."
+  places: ["7:142:7", "38:24:30"]
+  engine_checked:
+  - "susi 7:142:7 → فَتَمَّ مِيقَٰتُ (no record)"
+  - "susi 38:24:30 → وَخَرَّۤ رَاكِعٗا (no idghām record)"
+- page: 55
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The ruwāt of the idghām from al-Sūsī read iẓhār of the kāf in fa-lā yaḥzunka kufruhu (Luqmān): the nūn is hidden before the kāf."
+  places: ["31:23:4"]
+  engine_checked:
+  - "susi 31:23:4 → يَحۡزُنكَ (idgham_kabir, izhar) كُفۡرُهُۥ"
+- page: 55
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī, in the three words where the like letters meet because a letter was dropped (wa-man yabtaghi ghayra l-islāmi, wa-in yaku kādhiban, yakhlu lakum): two wujūh, idghām and iẓhār; there are no others in the Qurʾān."
+  places: ["3:85:2", "40:28:21", "12:9:6"]
+  engine_checked:
+  - "susi 3:85 choices idgham_kabir@3:85:2 [idgham, izhar]; default يَبۡتَغ غَّيۡرَ, izhar يَبۡتَغِ غَيۡرَ"
+  - "susi 40:28 choices idgham_kabir@40:28:21 [idgham, izhar]; izhar يَكُ كَٰذِبٗا"
+  - "susi 12:9 choices idgham_kabir@12:9:6 [idgham, izhar]; izhar يَخۡلُ لَكُمۡ"
+- page: 56
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī merges without dispute wa-yā qawmi mā lī (Ghāfir) and wa-yā qawmi man yanṣurunī (Hūd): they are not like the three words with a dropped letter."
+  places: ["40:41:1", "11:30:1"]
+  engine_checked:
+  - "susi 11:30:1 → وَيَٰقَوۡم (idgham_kabir, idgham) مَّن"
+  - "susi 40:41:1 → وَيَٰقَوۡم (idgham_kabir, idgham) مَّا"
+- page: 56
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Āl Lūṭ (al-Ḥijr, al-Naml, al-Qamar): some ruwāt of the idghām from al-Sūsī read iẓhār for its few letters; the poem rejects that, and wafi 57 concludes that idghām is the correct reading, the one taken."
+  places: ["15:59:2", "15:61:3", "27:56:9", "54:34:6"]
+  engine_checked:
+  - "susi 15:59:2 → ءَال (idgham_kabir, idgham) لُّوطٍ"
+  - "susi 54:34:6 → ءَال (idgham_kabir, idgham) لُّوطٖ"
+- page: 56
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The kāf of laka kaydā (Yūsuf) is merged by consensus of the ruwāt of the idghām."
+  places: ["12:5:9"]
+  engine_checked:
+  - "susi 12:5:9 → لَك (idgham_kabir, idgham) كَّيۡدًا"
+- page: 57
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qāla lahum is merged by consensus."
+  places: ["3:173:2"]
+  engine_checked:
+  - "susi 3:173:2 → قَال (idgham_kabir, idgham) لَّهُمُ"
+- page: 57
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Huwa with ḍamm of the hāʾ before a wāw (illā huwa wa-yaʿlamu, ka-annahu huwa wa-ūtīnā): most ruwāt from al-Sūsī merge, some read iẓhār; by the Shāṭibiyyah's and the Taysīr's ṭarīq al-Sūsī reads idghām only (wafi 58)."
+  places: ["6:59:7", "27:42:8"]
+  engine_checked:
+  - "susi 6:59:7 → هُوۚ (idgham_kabir, idgham) وَّيَعۡلَم"
+  - "susi 27:42:8 → هُّوۚ (idgham_kabir, idgham), after كَأَنَّه merged into it"
+- page: 58
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī merges the yāʾ into the yāʾ in yaʾtiya yawmun and nūdiya yā mūsā (the page: even those who read iẓhār in huwa merge these)."
+  places: ["2:254:10", "20:11:3"]
+  engine_checked:
+  - "susi 2:254:10 → يَاتِي (ibdal_sakin, ibdal) (idgham_kabir, idgham) يَّوۡمٞ"
+  - "susi 20:11:3 → نُودِي (idgham_kabir, idgham) يَّٰمُوسٜىٰ"
+- page: 58
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Huwa with a sākin hāʾ before a wāw is merged by al-Sūsī by one opinion only: wa-hwa waliyyuhum (al-Anʿām), fa-hwa waliyyuhum (al-Naḥl), wa-hwa wāqiʿun bihim (al-Shūrā)."
+  places: ["6:127:6", "16:63:12", "42:22:6"]
+  engine_checked:
+  - "susi 6:127:6 → وَهۡو (idgham_kabir, idgham) وَّلِيُّهُم"
+  - "susi 42:22:6 → وَهۡو (idgham_kabir, idgham) وَّاقِعُۢ"
+- page: 58
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Abū ʿAmr (both riwāyahs) in wa-llāʾī yaʾisna (al-Ṭalāq): the yāʾ after the hamzah is dropped, and the hamzah has two wujūh: tas-hīl bayna bayna with madd and with qaṣr, or ibdāl to a sākin yāʾ with full madd for the two sākins."
+  places: ["65:4:1"]
+  engine_checked:
+  - "susi 65:4 choices farsh:65:4:1 [وَٱلَّٰٓيۡ, وَٱلَّٰٓى۬]; default وَٱلَّٰٓيۡ (ibdāl); the madd lengths with each wajh not checked"
+- page: 58
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "On the ibdāl wajh of wa-llāʾī yaʾisna, the poem says al-Sūsī reads iẓhār of the sākin yāʾ before yaʾisna (its sukūn, or the yāʾ itself, is not original)."
+  places: ["65:4:1"]
+  engine_checked:
+  - "susi 65:4:1 → وَٱلَّٰٓيۡ يَئِسۡنَ (no idghām)"
+- page: 58
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 3 places"
+  data: "differs"
+  engine: "differs"
+  ruling: "Other ahl al-adāʾ merge that yāʾ (the rules require idghām of a sākin before a like vowelled letter, for al-Sūsī and for all); the shāriḥ says both wujūh, iẓhār and idghām, are correct and read, for al-Bazzī and for Abū ʿAmr by both riwāyahs."
+  places: ["65:4:1"]
+  engine_checked:
+  - "susi 65:4:1 → وَٱلَّٰٓيۡ يَئِسۡنَ: no idghām choice offered"
+  - "duri_abuamr 65:4:1 → وَٱلَّٰٓيۡ يَئِسۡنَ: no idghām choice offered"
+  - "bazzi 65:4:1 → وَٱلَّٰٓيۡ يَئِسۡنَ: no idghām choice, and no farsh choice listed for him at 65:4"
+- page: 59
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Near letters inside one word: al-Sūsī merges only the qāf into the kāf, on two conditions: the letter before the qāf is vowelled and a mīm al-jamʿ follows the kāf (yarzuqukum, wāthaqakum, khalaqakum)."
+  places: ["10:31:3", "5:7:7", "4:1:6", "2:21:6"]
+  engine_checked:
+  - "susi 10:31:3 → يَرۡزُقكُّم (idgham_kabir_word, idgham)"
+  - "susi 5:7:7 → وَاثَقكُّم (idgham_kabir_word, idgham)"
+  - "susi 4:1:6 → خَلَقكُّم (idgham_kabir_word, idgham); 2:21:6 خَلَقكُّمۡ the same"
+- page: 59
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Iẓhār when a condition fails: mīthāqakum (sākin before the qāf), narzuquka (no mīm after the kāf)."
+  places: ["2:63:3", "2:84:3", "2:93:3", "57:8:12", "20:132:10"]
+  engine_checked:
+  - "susi 2:63:3 → مِيثَٰقَكُمۡ (no idghām record)"
+  - "susi 20:132:10 → نَّرۡزُقُكَۗ (no record)"
+- page: 59
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ṭallaqakunna (al-Taḥrīm) is more fit for idghām than yarzuqukum (heavier nūn in place of the mīm); from this al-Sūsī has two wujūh in it, idghām and iẓhār (wafi 60)."
+  places: ["66:5:4"]
+  engine_checked:
+  - "susi 66:5 choices idgham_kabir_word@66:5:4 [idgham, izhar]; default طَلَّقكُّنَّ, izhar طَلَّقَكُنَّ"
+  - "duri_abuamr 66:5:4 → طَلَّقَكُنَّ (idgham_kabir_word, izhar)"
+- page: 60
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Near letters across two words: al-Sūsī merges the first into the second in waṣl when the first is one of the sixteen letters of the verse: shīn, lām, tāʾ, nūn, bāʾ, rāʾ, dāl, ḍād, thāʾ, kāf, dhāl, ḥāʾ, sīn, mīm, qāf, jīm."
+  engine_checked:
+  - "see the rows of wafi 61-65 for each letter"
+- page: 60
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not when the first letter has tanwīn (nadhīrun lakum, fī ẓulumātin thalāth, shadīdun taḥsabuhum)."
+  places: ["34:46:19", "39:6:24", "59:14:14"]
+  engine_checked:
+  - "susi 34:46:19 → نَذِيرٞ لَّكُم (no record)"
+  - "susi 39:6:24 → ظُلُمَٰتٖ ثَلَٰثٖ (no record)"
+  - "susi 59:14:14 → شَدِيدٞ تَحۡسِبُهُمۡ (no record)"
+- page: 60
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not when the first is the tāʾ of the one addressed (wa-mā kunta thāwiyan, fa-labithta sinīna, khalaqta ṭīnā, idh dakhalta jannataka); there is no speaker's tāʾ before a near letter in the Qurʾān."
+  places: ["28:45:8", "20:40:25", "17:61:12", "18:39:3"]
+  engine_checked:
+  - "susi 17:61:12 → خَلَقۡتَ طِينٗا (no record)"
+  - "susi 18:39:3 → دَّخَلۡتَ جَنَّتَك (no record on 18:39:3)"
+  - "susi 20:40:25 → فَلَبِثتَّ (idgham_saghir_word, idgham) سِنِينَ: no idghām into the sīn"
+- page: 60
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not when the first is majzūm: wa-lam yuʾta saʿatan (al-Baqarah), the only such place."
+  places: ["2:247:22"]
+  engine_checked:
+  - "susi 2:247:22 → يُوتَ (ibdal_sakin, ibdal) (idgham_kabir, izhar) سَعَةٗ"
+- page: 60
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Not when the first is mushaddad (ashadda dhikrā, al-ḥaqqu kaman huwa aʿmā, lā yaḍillu rabbī, wa-hamma bihā, la-nuʾminanna laka)."
+  places: ["2:200:9", "13:19:8", "20:52:8", "12:24:4", "7:134:17"]
+  engine_checked:
+  - "susi 2:200:9 → أَشَدَّ ذِكۡرٗا (no idghām record)"
+  - "susi 13:19:8 → ٱلۡحَقُّ كَمَنۡ (no record)"
+  - "susi 7:134:17 → لَنُومِنَنَّ لَكَ (no idghām record)"
+- page: 61
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥāʾ is merged into ʿayn in one place only: fa-man zuḥziḥa ʿani n-nār (Āl ʿImrān); elsewhere not (wa-mā dhubiḥa ʿalā n-nuṣub, lan nabraḥa ʿalayhi, lā junāḥa ʿalaykum, al-masīḥu ʿīsā)."
+  places: ["3:185:11"]
+  engine_checked:
+  - "susi 3:185:11 → زُحۡزِح (idgham_kabir, idgham) عَّنِ"
+- page: 61
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Iẓhār of the ḥāʾ before ʿayn elsewhere: wa-mā dhubiḥa ʿalā n-nuṣub, lan nabraḥa ʿalayhi, lā junāḥa ʿalaykum, al-masīḥu ʿīsā."
+  places: ["5:3:23", "20:91:3", "2:236:2", "3:45:11"]
+  engine_checked:
+  - "susi 5:3:23 → ذُبِحَ عَلَى (no record)"
+  - "susi 20:91:3 → نَّبۡرَحَ عَلَيۡهِ (no record)"
+  - "susi 2:236:2 → جُنَاحَ عَلَيۡكُمۡ (no record)"
+  - "susi 3:45:11 → ٱلۡمَسِيحُ عِيسَى (no record)"
+- page: 61
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qāf into kāf (khalaqa kulla shayʾ) and kāf into qāf (laka quṣūrā), in every place in the Qurʾān, when the letter before the merged one is vowelled."
+  places: ["6:101:12", "25:2:15", "25:10:16"]
+  engine_checked:
+  - "susi 6:101:12 → وَخَلَق (idgham_kabir, idgham) كُّلَّ"
+  - "susi 25:10:16 → لَّك (idgham_kabir, idgham) قُّصُورَۢا"
+- page: 61
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Iẓhār of the qāf or kāf when the letter before it is sākin: wa-fawqa kulli dhī ʿilmin ʿalīm, wa-tarakūka qāʾimā."
+  places: ["12:76:29", "62:11:8"]
+  engine_checked:
+  - "susi 12:76:29 → وَفَوۡقَ كُلِّ (no record)"
+  - "susi 62:11:8 → وَتَرَكُوكَ قَآئِمٗا (no record)"
+- page: 61
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The idghām of qāf into kāf in this chapter is complete: no trace of the qāf's istiʿlāʾ remains, without dispute."
+  places: ["6:101:12"]
+  engine_checked:
+  - "susi 6:101:12 → وَخَلَق كُّلَّ"
+- page: 61
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In a-lam nakhluqkum (a sākin qāf into kāf, for all readers) some ahl al-adāʾ keep the qāf's istiʿlāʾ and others drop it; dropping it is the well-known reading, the one taken."
+  places: ["77:20:2"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 77:20:2 offers idgham_saghir_word → idgham | naqis"
+  - "susi 77:20:2 offers idgham_saghir_word → idgham"
+- page: 61
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Jīm is merged into two letters in two places only: into the tāʾ in dhī l-maʿāriji taʿruju (al-Maʿārij) and into the shīn in akhraja shaṭʾahu (al-Fatḥ)."
+  places: ["70:3:4", "48:29:33"]
+  engine_checked:
+  - "susi 70:3 stop=False → ٱلۡمَعَارِج (idgham_kabir, idgham) (joined to 70:4:1 taʿruju)"
+  - "susi 70:3 at the āyah's end → ٱلۡمَعَارِجِ (no record), as a stop"
+  - "susi 48:29:33 → أَخۡرَج (idgham_kabir, idgham) شَّطۡـَٔهُۥ"
+- page: 61
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Shīn into sīn in one place: ilā dhī l-ʿarshi sabīlā (al-Isrāʾ)."
+  places: ["17:42:12"]
+  engine_checked:
+  - "susi 17:42:12 → ٱلۡعَرۡش (idgham_kabir, idgham) سَّبِيلٗا"
+- page: 62
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḍād into shīn in one place: li-baʿḍi shaʾnihim (al-Nūr)."
+  places: ["24:62:27"]
+  engine_checked:
+  - "susi 24:62:27 → لِبَعۡض (idgham_kabir, idgham) شَّانِهِمۡ"
+- page: 62
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Sīn into zāy in one place: wa-idhā n-nufūsu zuwwijat (al-Takwīr)."
+  places: ["81:7:2"]
+  engine_checked:
+  - "susi 81:7:2 → ٱلنُّفُوس (idgham_kabir, idgham) زُّوِّجَتۡ"
+- page: 62
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Sīn into shīn in al-raʾsu shaybā (Maryam) with a khulf: idghām and iẓhār."
+  places: ["19:4:8"]
+  engine_checked:
+  - "susi 19:4 choices idgham_kabir@19:4:8 [idgham, izhar]; default ٱلرَّاس شَّيۡبٗا, izhar ٱلرَّاسُ شَيۡبٗا"
+- page: 62
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Dāl into ten letters: tāʾ, sīn, dhāl, shīn, ḍād, thāʾ, zāy, ṣād, ẓāʾ, jīm (al-masājidi tilka, ʿadada sinīna, al-qalāʾida dhālika, wa-shahida shāhidun, min baʿdi ḍarrāʾa, yurīdu thawāba, turīdu zīnata, nafqidu ṣuwāʿa, min baʿdi ẓulmihi, dāwūdu jālūta, dāru l-khuldi jazāʾ)."
+  places: ["2:187:53", "23:112:6", "12:26:6", "10:21:6", "4:134:3", "18:28:15", "12:72:2", "5:39:4", "2:251:5"]
+  engine_checked:
+  - "susi 2:187:53 → ٱلۡمَسَٰجِدۗ (idgham_kabir, idgham) تِّلۡكَ"
+  - "susi 23:112:6 → عَدَد (idgham_kabir, idgham) سِّنِينَ"
+  - "susi 12:72:2 → نَفۡقِد (idgham_kabir, idgham) صُّوَاعَ"
+  - "susi 2:251:5 → دَاوُۥد (idgham_kabir, idgham) جَّالُوتَ"
+- page: 62
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The dāl is not merged when it has fatḥah after a sākin: li-dāwūda sulaymān, baʿda dhālika zanīm, āla dāwūda shukrā, baʿda thubūtihā, baʿda ḍarrāʾa massat-hu, dāwūda zabūrā."
+  places: ["38:30:2", "68:13:2", "34:13:14", "16:94:8", "11:10:4", "4:163:24", "17:55:14"]
+  engine_checked:
+  - "susi 38:30:2 → لِدَاوُۥدَ سُلَيۡمَٰن (no record on 38:30:2)"
+  - "susi 68:13:2 → بَعۡدَ ذَٰلِكَ (no record)"
+  - "susi 11:10:4 → بَعۡدَ ضَرَّآءَ (no record), while 10:21:6 min baʿdi ḍarrāʾa is merged"
+  - "susi 4:163:24 → دَاوُۥدَ زَبُورٗا (no record)"
+- page: 62
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Exception: the dāl is merged into a tāʾ even with fatḥah after a sākin, in two places only: min baʿdi mā kāda tazīghu (al-Tawbah) and baʿda tawkīdihā (al-Naḥl)."
+  places: ["9:117:16", "16:91:9"]
+  engine_checked:
+  - "susi 9:117:16 → كَاد (idgham_kabir, idgham) تَّزِيغُ"
+  - "susi 16:91:9 → بَعۡد (idgham_kabir, idgham) تَّوۡكِيدِهَا"
+- page: 62
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Tāʾ is merged into the ten letters of the dāl except the tāʾ (a case of like letters), and into ṭāʾ, so ten letters again (examples run onto wafi 63)."
+  places: ["8:7:12", "4:57:4", "25:11:7", "51:1:1", "24:4:7", "100:1:1", "5:93:15", "3:79:9", "37:2:1", "39:73:6", "100:3:1", "78:38:4", "4:97:4", "24:2:7", "5:93:6", "16:32:3"]
+  engine_checked:
+  - "susi 25:11:7 → بِّٱلسَّاعَة (idgham_kabir, idgham) سَّعِيرًا"
+  - "susi 4:97:4 → ٱلۡمَلَٰٓئِكَة (idgham_kabir, idgham) ظَّالِمِي"
+  - "susi 24:2:7 → مِاْئَة (idgham_kabir, idgham) جَّلۡدَةٖ"
+  - "susi 16:32:3 → ٱلۡمَلَٰٓئِكَة (idgham_kabir, idgham) طَّيِّبِينَ"
+- page: 63
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The tāʾ has no condition of fatḥah after a sākin (such a tāʾ is always the tāʾ of address, already excepted). A fatḥah tāʾ after an alif is merged without dispute in one place: wa-aqimi ṣ-ṣalāta ṭarafayi n-nahār (Hūd)."
+  places: ["11:114:2"]
+  engine_checked:
+  - "susi 11:114:2 → ٱلصَّلَوٰة (idgham_kabir, idgham) طَّرَفَيِ"
+- page: 63
+  n: 2
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); no place of it can be asked here"
+  data: "differs"
+  engine: "differs"
+  ruling: "A khulf (idghām and iẓhār) is reported in: alladhīna ḥummilū t-tawrāta thumma (al-Jumuʿah), wa-ātū z-zakāta thumma tawallaytum (al-Baqarah), wa-āti dhā l-qurbā (al-Isrāʾ), fa-āti dhā l-qurbā (al-Rūm), wa-l-taʾti ṭāʾifatun (al-Nisāʾ), la-qad jiʾti shayʾan fariyyā (Maryam)."
+  places: ["62:5:4", "2:83:22", "17:26:1", "30:38:1", "4:102:18", "19:27:8"]
+  engine_checked:
+  - "susi 2:83 choices: idgham_kabir [idgham] only; 2:83:22 → ٱلزَّكَوٰة (idgham_kabir, idgham) ثُّمَّ"
+  - "susi 62:5 choices: idgham_kabir [idgham] only; 62:5:4 → ٱلتَّوۡرٜىٰة (idgham_kabir, idgham) ثُّمَّ"
+  - "susi 17:26 choices idgham_kabir@17:26:1 [idgham, izhar]; 30:38 idgham_kabir@30:38:1 [idgham, izhar]; 4:102 idgham_kabir@4:102:18 [idgham, izhar]"
+  - "susi 19:27 choices idgham_kabir@19:27:8 [idgham, izhar]; izhar → جِّيتِ شَيۡـٔٗا"
+- page: 63
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Jiʾta with fatḥah in al-Kahf (la-qad jiʾta shayʾan imrā, la-qad jiʾta shayʾan nukrā) is not merged: tāʾ of address."
+  places: ["18:71:13", "18:74:14"]
+  engine_checked:
+  - "susi 18:71:13 → جِّيتَ شَيۡـًٔا (no idghām record)"
+  - "susi 18:74:14 → جِّيتَ شَيۡـٔٗا (no idghām record)"
+- page: 63
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 4 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Thāʾ is merged into five letters: tāʾ, sīn, dhāl, shīn, ḍād (ḥaythu tuʾmarūn, wa-waritha sulaymān, al-ḥadīthi sanastadrijuhum, wa-l-ḥarthi dhālika (the only one), ḥaythu shiʾtumā, ḥadīthu ḍayfi (the only one))."
+  places: ["15:65:13", "27:16:1", "68:44:5", "3:14:16", "2:35:10", "51:24:3"]
+  engine_checked:
+  - "susi 68:44:5 → ٱلۡحَدِيث (idgham_kabir, idgham) سَّنَسۡتَدۡرِجُهُم"
+  - "susi 7:182:3 → بِـَٔايَٰتِنَا سَنَسۡتَدۡرِجُهُم (no record: no thāʾ there)"
+  - "susi 3:14:16 → وَٱلۡحَرۡث (idgham_kabir, idgham) ذَّٰلِكَ"
+  - "susi 51:24:3 → حَدِيث (idgham_kabir, idgham) ضَّيۡفِ"
+- page: 63
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Dhāl into sīn in fa-ttakhadha sabīlahu and wa-ttakhadha sabīlahu (both in al-Kahf), and into ṣād in mā ttakhadha ṣāḥibatan (al-Jinn), the only one."
+  places: ["18:61:7", "18:63:16", "72:3:6"]
+  engine_checked:
+  - "susi 18:61:7 → فَٱتَّخَذ (idgham_kabir, idgham) سَّبِيلَهُۥ"
+  - "susi 72:3:6 → ٱتَّخَذ (idgham_kabir, idgham) صَّٰحِبَةٗ"
+- page: 64
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Rāʾ into lām (sa-yughfaru lanā, aṭharu lakum) and lām into rāʾ (kamathali rīḥin, qad jaʿala rabbuki)."
+  places: ["7:169:12", "11:78:15", "3:117:8", "19:24:7"]
+  engine_checked:
+  - "susi 7:169:12 → سَيُغۡفَر (idgham_kabir, idgham) لَّنَا"
+  - "susi 11:78:15 → أَطۡهَر (idgham_kabir, idgham) لَّكُمۡ"
+  - "susi 3:117:8 → كَمَثَل (idgham_kabir, idgham) رِّيحٖ"
+  - "susi 19:24:7 → جَّعَل (idgham_kabir, idgham) رَّبُّكِ"
+- page: 64
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Neither is merged when it has fatḥah after a sākin: wa-fʿalū l-khayra laʿallakum, inna l-abrāra lafī, fa-ʿaṣaw rasūla rabbihim, fa-yaqūla rabbi lawlā."
+  places: ["22:77:9", "82:13:2", "83:22:2", "69:10:2", "63:10:11"]
+  engine_checked:
+  - "susi 22:77:9 → ٱلۡخَيۡرَ لَعَلَّكُمۡ (no record)"
+  - "susi 82:13:2 → ٱلۡأَبۡرَارَ لَفِي (no idghām record)"
+  - "susi 69:10:2 → رَسُولَ رَبِّهِمۡ (no record)"
+  - "susi 63:10:11 → فَيَقُولَ رَبِّ (no record)"
+- page: 64
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Exception: the lām of qāla is merged into a rāʾ though it has fatḥah after a sākin (qāla rabbi, qāla rajulāni)."
+  places: ["3:38:5", "5:23:1"]
+  engine_checked:
+  - "susi 3:38:5 → قَال (idgham_kabir, idgham) رَّبِّ"
+  - "susi 5:23:1 → قَال (idgham_kabir, idgham) رَّجُلَانِ"
+- page: 64
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Merged without dispute when the rāʾ or lām has fatḥah after a vowel (wa-sakhkhara lakum, jaʿala rabbuka), or ḍammah after a sākin (wa-ilayka l-maṣīru lā yukallifu, fa-yaqūlu rabbī akraman), or kasrah after a sākin (bi-l-dhikri lammā, min faḍli rabbī)."
+  places: ["14:32:16", "2:285:27", "89:15:9", "41:41:4", "27:40:22"]
+  engine_checked:
+  - "susi 14:32:16 → وَسَخَّر (idgham_kabir, idgham) لَّكُمُ"
+  - "susi 2:285 stop=False → ٱلۡمَصِير (idgham_kabir, idgham), joined to 2:286:1; at the āyah's end no idghām"
+  - "susi 89:15:9 → فَيَقُول (idgham_kabir, idgham) رَّبِّيَ"
+  - "susi 41:41:4 → بِٱلذِّكۡر (idgham_kabir, idgham) لَّمَّا; 27:40:22 فَضۡل (idgham) رَّبِّي"
+- page: 64
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nūn is merged into rāʾ and lām when it comes after a vowel (wa-idh taʾadhdhana rabbuka, khazāʾinu raḥmati, lan nuʾmina laka, min baʿdi mā tabayyana lahum)."
+  places: ["7:167:2", "17:100:5", "2:55:5", "2:109:19"]
+  engine_checked:
+  - "susi 7:167:2 → تَّأَذَّن (idgham_kabir, idgham) رَّبُّكَ"
+  - "susi 17:100:5 → خَزَآئِن (idgham_kabir, idgham) رَّحۡمَةِ"
+  - "susi 2:55:5 → نُّومِن (idgham_kabir, idgham) لَّكَ"
+  - "susi 2:109:19 → تَبَيَّن (idgham_kabir, idgham) لَّهُمُ"
+- page: 64
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The nūn after a sākin is not merged, whatever its vowel (yakhāfūna rabbahum, annā yakūnu lahu l-mulku, bi-idhni rabbihim)."
+  places: ["16:50:1", "2:247:13", "14:1:11"]
+  engine_checked:
+  - "susi 16:50:1 → يَخَافُونَ رَبَّهُم (no record)"
+  - "susi 2:247:13 → يَكُونُ لَهُ (no record)"
+  - "susi 14:1:11 → بِإِذۡنِ رَبِّهِمۡ (no record)"
+- page: 64
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Exception: the nūn of naḥnu is merged into a following lām though after a sākin, everywhere (wa-naḥnu lahu muslimūn)."
+  places: ["2:133:25", "2:136:29", "3:84:27", "29:46:23"]
+  engine_checked:
+  - "susi 2:133:25 → وَنَحۡن (idgham_kabir, idgham) لَّهُۥ"
+- page: 64
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī makes the mīm sākin before a bāʾ when a vowel precedes the mīm, and it is then hidden (ikhfāʾ): aʿlamu bikum, ʿallama bi-l-qalam, yaḥkumu baynahum, ḥakama bayna l-ʿibād."
+  places: ["17:54:2", "96:4:2", "2:113:24", "40:48:10"]
+  engine_checked:
+  - "susi 17:54:2 → أَعۡلَم (idgham_kabir_mim, ikhfa_mim) بِكُمۡ"
+  - "susi 96:4:2 → عَلَّم (idgham_kabir_mim, ikhfa_mim) بِٱلۡقَلَمِ"
+  - "susi 2:113:24 → يَحۡكُم (idgham_kabir_mim, ikhfa_mim) بَيۡنَهُمۡ"
+  - "susi 40:48:10 → حَكَم (idgham_kabir_mim, ikhfa_mim) بَيۡنَ"
+- page: 64
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A sākin mīm before a bāʾ is hidden (wa-man yaʿtaṣim billāh); given as the reason the poem says \"made sākin\"."
+  places: ["3:101:11"]
+  engine_checked:
+  - "susi 3:101:11 → يَعۡتَصِم بِٱللَّهِ; hafs the same"
+- page: 64
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "If the letter before the mīm is sākin, the mīm is neither made sākin nor hidden: ibrāhīmu banīhi, al-yawma bi-jālūt, ulū l-arḥāmi baʿḍuhum."
+  places: ["2:132:3", "2:249:40", "8:75:11", "33:6:9"]
+  engine_checked:
+  - "susi 2:132:3 → إِبۡرَٰهِـۧمُ بَنِيهِ (no record)"
+  - "susi 2:249:40 → ٱلۡيَوۡمَ بِجَالُوتَ (no record)"
+  - "susi 8:75:11 → ٱلۡأَرۡحَامِ بَعۡضُهُمۡ (no idghām record)"
+- page: 64
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī merges the bāʾ of yuʿadhdhibu (rafʿ) into the mīm of man yashāʾ wherever it occurs: five places, one in Āl ʿImrān, two in al-Māʾidah, one in al-Fatḥ, one in al-ʿAnkabūt (wafi 65)."
+  places: ["3:129:11", "5:18:20", "5:40:9", "48:14:8", "29:21:1"]
+  engine_checked:
+  - "susi 5:40:9 → يُعَذِّب (idgham_kabir, idgham) مَّن"
+  - "susi 3:129:11 → وَيُعَذِّب (idgham_kabir, idgham) مَّن"
+  - "susi 29:21:1 → يُعَذِّب (idgham_kabir, idgham) مَّن"
+- page: 65
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In al-Baqarah (yuʿadhdhib man yashāʾ) al-Sūsī reads the bāʾ sākin and merges it; that idghām is of the small kind."
+  places: ["2:284:21"]
+  engine_checked:
+  - "susi 2:284:21 → وَيُعَذِّب (idgham_saghir, idgham) مَّن"
+- page: 65
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The bāʾ is merged into no other mīm: an yaḍriba mathalan, sa-naktubu mā qālū, ḍuriba mathalun."
+  places: ["2:26:6", "3:181:12", "22:73:3"]
+  engine_checked:
+  - "susi 2:26:6 → يَضۡرِبَ مَثَلٗا (no record)"
+  - "susi 3:181:12 → سَنَكۡتُبُ مَا (no record)"
+  - "susi 22:73:3 → ضُرِبَ مَثَلٞ (no record)"
+- page: 65
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The idghām does not stop the imālah of an alif made imālah for the kasrah of the merged rāʾ, the idghām being accidental: maʿa l-abrāri rabbanā, inna kitāba l-abrāri lafī ʿilliyyīn, wa-qinā ʿadhāba n-nāri rabbanā."
+  places: ["3:193:20", "83:18:4", "3:191:21"]
+  engine_checked:
+  - "susi 83:18:4 → ٱلۡأَبۡرٜار (idgham_kabir, idgham) (imala_ra, imala) لَّفِي"
+  - "susi 3:193 stop=False → ٱلۡأَبۡرٜار (idgham_kabir, idgham) (imala_ra, imala), joined to 3:194:1"
+  - "susi 3:191 stop=False → ٱلنّٜار (idgham_kabir, idgham) (imala_ra, imala), joined to 3:192:1"
+  - "duri_abuamr 83:18:4 → ٱلۡأَبۡرٜارِ (izhar) (imala): the other group"
+- page: 65
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "If full idghām does not stop the imālah, rawm stops it even less."
+  engine_checked:
+  - "susi 83:18:4 rule imala_ra → imala"
+  - "susi 83:18:4 rule imala_ra with kabir_madd_kasr=rawm+qasr → imala"
+- page: 65
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Sūsī may (by choice, not obligation) point with ishmām to the merged letter's vowel when it is a ḍammah, and with rawm when it is a ḍammah or kasrah, in like and near letters alike, except in four cases: bāʾ with bāʾ, bāʾ with mīm, mīm with mīm, mīm with bāʾ (continues on wafi 66)."
+  places: ["78:38:4", "3:117:8"]
+  engine_checked:
+  - "susi 78:38:4 offers kabir_damm → idgham | idgham_ishmam | rawm"
+  - "susi 3:117:8 offers kabir_kasr → idgham | rawm"
+  - "susi 5:18:20 offers kabir_damm → not offered"
+  - "susi 2:77:5 offers kabir_damm → not offered"
+  - "susi 17:54:2 offers kabir_damm → not offered"
+  - "susi 5:18:20 rule idgham_kabir → idgham"
+  - "susi 2:77:5 rule idgham_kabir → idgham"
+  - "susi 12:56:10 rule idgham_kabir → idgham"
+  - "susi 17:54:2 rule idgham_kabir_mim → ikhfa_mim"
+  - "susi 12:56:10 offers kabir_madd_damm → not offered"
+- page: 66
+  n: 1
+  state: "not_built"
+  reason: "no rule carries it (data not_built at the ledger)"
+  data: "not_built"
+  engine: "differs"
+  ruling: "Abū Shāmah: rawm here is ikhfāʾ, a way other than idghām and iẓhār; the exception of the four cases holds for ishmām (the lips are closed), not for rawm; and some also except the fāʾ (taʿrifu fī), others do not."
+  places: ["83:24:1"]
+  engine_checked:
+  - "susi 83:24:1 offers kabir_damm → idgham | idgham_ishmam | rawm"
+  - "susi 5:18:20 offers kabir_damm → not offered"
+  - "susi 2:77:5 offers kabir_damm → not offered"
+  - "susi 17:54:2 offers kabir_damm → not offered"
+- page: 66
+  n: 2
+  state: "not_built"
+  reason: "no rule carries it (data not_built at the ledger)"
+  data: "not_built"
+  engine: "differs"
+  ruling: "Summary for al-Sūsī in merged letters, like or near: two madhhabs, (1) pure idghām, (2) pure idghām with ishmām outside the four cases, or non-pure idghām, i.e. rawm (outside the four cases on al-Shāṭibī's view, in them too on others')."
+  engine_checked:
+  - "susi 78:38:4 offers kabir_damm → idgham | idgham_ishmam | rawm"
+  - "susi 5:18:20 offers kabir_damm → not offered"
+  - "susi 2:77:5 offers kabir_damm → not offered"
+  - "susi 17:54:2 offers kabir_damm → not offered"
+- page: 66
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A merged letter with fatḥah (wa-shahida shāhidun): pure idghām only, on both madhhabs."
+  places: ["12:26:6"]
+  engine_checked:
+  - "susi 12:26:6 → وَشَهِد (idgham_kabir, idgham) شَّاهِدٞ"
+- page: 66
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A merged letter with ḍammah (wa-l-malāʾikatu ṣaffā): pure idghām without ishmām (first madhhab); pure idghām with ishmām, or rawm (second madhhab)."
+  places: ["78:38:4"]
+  engine_checked:
+  - "susi 78:38:4 offers kabir_damm → idgham | idgham_ishmam | rawm"
+- page: 66
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "A merged letter with kasrah (kamathali rīḥin): pure idghām (first madhhab); rawm, i.e. ikhfāʾ (second madhhab)."
+  places: ["3:117:8"]
+  engine_checked:
+  - "susi 3:117:8 offers kabir_kasr → idgham | rawm"
+- page: 66
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "In the four cases (nuṣību bi-raḥmatinā, yuʿadhdhibu man, yaʿlamu mā, aʿlamu bikum): pure idghām without ishmām on both madhhabs, and no rawm on al-Shāṭibī's view."
+  places: ["12:56:10", "5:40:9", "2:255:27", "17:54:2"]
+  engine_checked:
+  - "susi 12:56:10 → نُصِيب (idgham_kabir, idgham) بِّرَحۡمَتِنَا"
+  - "susi 5:40:9 → يُعَذِّب (idgham_kabir, idgham) مَّن"
+  - "susi 2:255:27 → يَعۡلَم (idgham_kabir, idgham) مَّا"
+  - "susi 17:54:2 → أَعۡلَم (idgham_kabir_mim, ikhfa_mim) بِكُمۡ"
+- page: 66
+  n: 7
+  state: "not_built"
+  reason: "no rule carries it (data not_built at the ledger)"
+  data: "not_built"
+  engine: "differs"
+  ruling: "In those four cases other muḥaqqiqūn than al-Shāṭibī allow rawm."
+  places: ["12:56:10"]
+  engine_checked:
+  - "susi 5:18:20 offers kabir_damm → not offered"
+  - "susi 2:77:5 offers kabir_damm → not offered"
+  - "susi 17:54:2 offers kabir_damm → not offered"
+  - "susi 12:56:10 offers kabir_madd → ishba | tawassut | qasr"
+- page: 66
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Where a madd-and-līn or a līn letter stands before the merged letter, three wujūh in it: madd, tawassuṭ, qaṣr, with rawm and ishmām allowed if the merged letter has ḍammah, rawm if kasrah (continues on wafi 67)."
+  places: ["3:173:2", "105:1:3"]
+  engine_checked:
+  - "susi 3:173:2 offers kabir_madd → ishba | tawassut | qasr"
+  - "susi 105:1:3 offers kabir_madd → ishba | tawassut | qasr"
+  - "susi 41:28:5 offers kabir_madd_damm → ishba | tawassut | qasr | ishba+idgham_ishmam | tawassut+idgham_ishmam | qasr+idgham_ishmam | rawm+qasr"
+  - "susi 37:2:1 offers kabir_madd_kasr → ishba | tawassut | qasr | rawm+qasr"

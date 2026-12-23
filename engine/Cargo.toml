@@ -1,0 +1,35 @@
+[package]
+name = "mushaf-engine"
+version = "0.1.0"
+edition = "2024"
+description = "The engine of al-Mushaf: the readings of the twenty ruwat from data/, and the files the apps read"
+publish = false
+
+[lib]
+name = "mushaf_engine"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "mushaf"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+flate2 = "1"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde-saphyr = "2"
+sha2 = "0.11"
+unicode-normalization = "0.1"
+indexmap = { version = "2", features = ["serde", "rayon"] }
+mimalloc = { version = "3", default-features = false }
+
+# (thin LTO and one unit a crate make it a tenth faster and three times as long to build)
+[profile.release]
+debug = 0
+incremental = true
+codegen-units = 32
+
+[profile.dev]
+opt-level = 1

@@ -1,0 +1,92 @@
+# Sūrah 88: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'88:4:1':
+  hafs: تَصۡلَىٰ
+  groups:
+  - text: تُصۡلَىٰ
+    readers: [duri_abuamr, susi, shuba, ruways, rawh]
+    from:
+    - 'wafi 379: بضم التاء'
+  - text: تَصۡلَىٰ
+    readers: [qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, hafs, khalaf_an_hamzah, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 379: بفتح التاء'
+'88:11:2':
+  hafs: تَسۡمَعُ
+  note: >-
+    Ruways has the yāʾ with the rafʿ of the next word (idah 391 fn 1), so his verb is passive, as Yaʿqūb's print p.
+    592 writes it.
+  groups:
+  - text: تُسۡمَعُ
+    readers: [qalun, warsh]
+    from:
+    - 'wafi 379: بتاء التأنيث'
+    - 'wafi 379: بضم حرف المضارعة'
+  - text: يُسۡمَعُ
+    readers: [bazzi, qunbul, duri_abuamr, susi, ruways]
+    from:
+    - 'wafi 379: بياء التذكير'
+    - 'wafi 379: بضم حرف المضارعة'
+    - 'idah 391: بالتذكير (يسمع)'
+  - text: تَسۡمَعُ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+      ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 379: بتاء التأنيث'
+    - 'wafi 379: بفتح حرف المضارعة'
+    - 'idah 391: بتاء مع فتحها'
+'88:11:4':
+  hafs: لَٰغِيَةٗ
+  groups:
+  - text: لَٰغِيَةٞ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ruways]
+    from:
+    - 'wafi 379: برفع التاء'
+    - 'idah 391: برفع التاء'
+  - text: لَٰغِيَةٗ
+    readers: [hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ibn_wardan,
+      ibn_jammaz, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 379: بنصب التاء'
+    - 'idah 391: بنصب التاء'
+'88:22:3':
+  hafs: بِمُصَيۡطِرٍ
+  note: >-
+    The sīn is written as a ṣād with a small sīn, as Ibn ʿĀmir's print p. 592.
+  groups:
+  - text: بِمُصَيۡطِرٍ
+    feature: {name: ishmam, at: 2, of: ص, into: ز}
+    readers: [khalaf_an_hamzah, khallad]
+    khulf: [khallad]
+    from:
+    - 'wafi 379: بإشمام الصاد صوت الزاي'
+  - text: بِمُصَۜيۡطِرٍ
+    readers: [hisham]
+    from:
+    - 'wafi 379: بالسين'
+  - text: بِمُصَيۡطِرٍ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, khallad, abul_harith,
+      duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: [khallad]
+    base: true
+    from:
+    - 'wafi 379: بالصاد الخالصة'
+    - 'idah 367: بالصاد الخالصة'
+    - 'idah 367: كخلف من الوفاق'
+'88:25:3':
+  hafs: إِيَابَهُمۡ
+  groups:
+  - text: إِيَّابَهُمۡ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 391: بتشديد الياء'
+  - text: إِيَابَهُمۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 391: بالتخفيف'
+    - 'idah 391: كحفص (غير مذكورين)'

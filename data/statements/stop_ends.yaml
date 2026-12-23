@@ -1,0 +1,55 @@
+# Edited by hand. Schema: docs/data.md, "statements/" (stop_ends.yaml); checked by python3 -m mushaf_model.validate; read by
+# engine/src/ends.rs. How the last letter of a stopped word is read (sukūn, ishmām, rawm) and the lengths before it.
+#
+# `cites`: the pages of each rule, a list, or by rāwī with `default`. For the three (Abū Jaʿfar, Yaʿqūb, Khalaf) idah 145
+# says they agree with their uṣūl here. `arid`: words whose last kasrah, before a hamzat waṣl, is not their own (wafi 177)
+# and that the spine does not write sākin elsewhere (patterns.sakin_stems finds the others), as Ḥafṣ or a farsh text has them. `idhin`: the two words whose
+# dhāl is sākin by origin, its kasrah there for the tanwīn (wafi 177).
+
+cites:
+  ends: &ends
+    default: [wafi 174, wafi 176]
+    ibn_wardan: [idah 145, wafi 176]
+    ibn_jammaz: [idah 145, wafi 176]
+    ruways: [idah 145, wafi 176]
+    rawh: [idah 145, wafi 176]
+    ishaq: [idah 145, wafi 176]
+    idris: [idah 145, wafi 176]
+  taa: &not
+    default: [wafi 177]
+    ibn_wardan: [idah 145, wafi 177]
+    ibn_jammaz: [idah 145, wafi 177]
+    ruways: [idah 145, wafi 177]
+    rawh: [idah 145, wafi 177]
+    ishaq: [idah 145, wafi 177]
+    idris: [idah 145, wafi 177]
+  mim_jam: *not
+  arid: *not
+  idhin: *not
+  ha: [wafi 178, wafi 179]
+  madd_arid:
+    default: [wafi 79, wafi 80, budur 15]
+    ibn_wardan: [idah 85, budur 15]
+    ibn_jammaz: [idah 85, budur 15]
+    ruways: [idah 85, budur 15]
+    rawh: [idah 85, budur 15]
+    ishaq: [idah 85, budur 15]
+    idris: [idah 85, budur 15]
+  lin: [wafi 82, wafi 83, ghayth-1 40]
+  lin_hamz: [wafi 82, budur 24]
+  muttasil: [budur 19]
+arid:
+  words: [لَيۡسَتِ, وَلَيۡسَتِ, لَّفَسَدَتِ, لَفَسَدَتِ, وَأُحۡضِرَتِ, تَرَآءَتِ, أَخَذَتِ, وَأَخَذَتِ, دَامَتِ, وَغَلَّقَتِ, فَصَلَتِ, ٱجۡتَمَعَتِ,
+    وَخَشَعَتِ, وَعَنَتِ, وَأُزۡلِفَتِ, وَبُرِّزَتِ, غُلِبَتِ, وَبَلَغَتِ, تَبَيَّنَتِ, وَأَشۡرَقَتِ, فَأَقۡبَلَتِ, أَزِفَتِ, ٱقۡتَرَبَتِ, وَقَعَتِ, رُجَّتِ, وَبُسَّتِ,
+    بَلَغَتِ, قُضِيَتِ, وَحُمِلَتِ, وَٱنشَقَّتِ, وَٱلۡتَفَّتِ, وَسُيِّرَتِ, نَّفَعَتِ, دُكَّتِ, زُلۡزِلَتِ, وَأَخۡرَجَتِ,
+    يَتَبَدَّلِ, وَلۡيُمۡلِلِ, فَلۡيَتَوَكَّلِ, تُدۡخِلِ, يُطِعِ, يُوَفِّقِ, يَلۡعَنِ, وَحَرِّضِ, حَرِّضِ, يُشَاقِقِ, بَشِّرِ, وَبَشِّرِ, لَٰكِنِ, لَّٰكِنِ, يَشَإِ,
+    تَطۡرُدِ, وَذَرِ, يُذۡكَرِ, فَٱقۡصُصِ, يُحَادِدِ, جَٰهِدِ, وَٱصۡنَعِ, ٱصۡنَعِ, يُرۡسِلِ, وَأَقِمِ, يَاْيۡـَٔسِ, وَنَتَّبِعِ, نَّتَّبِعِ, تَعۡبُدِ, يُهِنِ, وَلۡيَسۡتَعۡفِفِ,
+    فَلۡيَحۡذَرِ, يَفۡتَحِ, ٱدۡخُلِ, يُسۡكِنِ, وَٱتۡرُكِ, يَدۡخُلِ, يَفۡسَحِ, يَرۡفَعِ, يُشَآقِّ, فَٱرۡجِعِ, تَزِدِ, يَسۡتَمِعِ, وَأَلَّوِ, وَرَتِّلِ, نُهۡلِكِ, فَلۡيَتَنَافَسِ,
+    فَمَهِّلِ, سَبِّحِ,
+    طَرَفَيِ, يَٰصَٰحِبَيِ, ثُلُثَيِ, ثُلۡثَيِ, فَسَلِ, وَسَلِ, يَايَسِ, تُبُيِّنَتِ, وَفُتِّحَتِ]
+idhin:
+  ends: [يومئذ, حينئذ]
+# Words whose last written letter is a yāʾ with a kasrah before a hamzat waṣl, the yāʾ after it not written: no page read says
+# how the end is read at a stop, so no ways are given.
+left:
+  words: [يُحۡيِ, وَيُحۡيِ, تُحۡيِ, وَأُحۡيِ, نُحۡيِ, لَمُحۡيِ]

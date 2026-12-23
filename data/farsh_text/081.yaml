@@ -1,0 +1,108 @@
+# Sūrah 81: each farsh word as the twenty read it (mushaf_core/farsh.py says the form)
+'81:6:3':
+  hafs: سُجِّرَتۡ
+  groups:
+  - text: سُجِرَتۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, ruways, rawh]
+    from:
+    - 'wafi 378: بتخفيف الجيم'
+  - text: سُجِّرَتۡ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      ibn_wardan, ibn_jammaz, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 378: بتشديد الجيم'
+'81:9:3':
+  hafs: قُتِلَتۡ
+  groups:
+  - text: قُتِّلَتۡ
+    readers: [ibn_wardan, ibn_jammaz]
+    from:
+    - 'idah 387: بتشديد التاء المكسورة'
+  - text: قُتِلَتۡ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'idah 387: بالتخفيف من الوفاق'
+    - 'idah 387: كحفص (غير مذكورين)'
+'81:10:3':
+  hafs: نُشِرَتۡ
+  groups:
+  - text: نُشِّرَتۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
+    from:
+    - 'wafi 378: بتشديد الشين'
+    - 'idah 388: بالتشديد من الوفاق'
+  - text: نُشِرَتۡ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, ibn_wardan, ibn_jammaz, ruways, rawh]
+    base: true
+    from:
+    - 'wafi 378: بتخفيف الشين'
+    - 'idah 388: بتخفيف الشين'
+    - 'idah 388: بتخفيف الشين من الوفاق'
+'81:12:3':
+  hafs: سُعِّرَتۡ
+  groups:
+  - text: سُعِرَتۡ
+    readers: [bazzi, qunbul, duri_abuamr, susi, hisham, shuba, khalaf_an_hamzah, khallad, abul_harith, duri_kisai,
+      rawh, ishaq, idris]
+    from:
+    - 'wafi 378: بتخفيف العين'
+    - 'idah 387: بالتخفيف من الوفاق'
+  - text: سُعِّرَتۡ
+    readers: [qalun, warsh, ibn_dhakwan, hafs, ibn_wardan, ibn_jammaz, ruways]
+    base: true
+    from:
+    - 'wafi 378: بتشديد العين'
+    - 'idah 387: بتشديد العين'
+    - 'idah 387: بتشديد العين من الوفاق'
+'81:24:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'81:24:5':
+  hafs: بِضَنِينٖ
+  groups:
+  - text: بِضظَنِينٖ
+    readers: [bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai, ruways]
+    from:
+    - 'wafi 378: بالظاء'
+    - 'idah 388: بالظاء من الوفاق'
+  - text: بِضَنِينٖ
+    readers: [qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, ibn_wardan, ibn_jammaz, rawh,
+      ishaq, idris]
+    base: true
+    from:
+    - 'wafi 378: بالضاد'
+    - 'idah 388: بالضاد في مكان الظاء'
+    - 'idah 388: بالضاد من الوفاق'
+'81:25:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'
+'81:27:2':
+  hafs: هُوَ
+  groups:
+  - text: هُوَ
+    readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    base: true
+    from:
+    - 'wafi 202: بضم الهاء'
+    - 'idah 192: تحريك الهاء بالضم'
+    - 'idah 193: بالضم (على أصله)'

@@ -1,0 +1,536 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 192
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ, Nāfiʿ and Hishām open the yāʾ of baytī in its two places other than Nūḥ (2:125, 22:26); the rest read it with sukūn in both places."
+  places: ["2:125:18", "22:26:12"]
+  engine_checked:
+  - "hafs 2:125:18 → بَيۡتِيَ (ya_idafa_other, opened); hafs 22:26:12 → بَيۡتِيَ (opened)"
+  - "hisham 2:125:18 → بَيۡتِيَ (opened); qalun 22:26:12 → بَيۡتِيَ (opened)"
+  - "shuba 2:125:18 → بَيۡتِي (sukun); ibn_dhakwan 2:125:18 → بَيۡتِي (sukun)"
+- page: 192
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr opens the yāʾ in shurakāʾiya qālū (Fuṣṣilat) and min warāʾiya (Maryam); the others read sukūn in both."
+  places: ["41:47:22", "19:5:5"]
+  engine_checked:
+  - "bazzi 41:47:22 → شُرَكَآءِيَ (ya_idafa_other, opened)"
+  - "bazzi 19:5:5 → وَرَآءِيَ (opened)"
+- page: 192
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ, Hishām and Ḥafṣ open the yāʾ of wa-liya dīn (al-Kāfirūn), one wajh; al-Bazzī has two wujūh, fatḥ and iskān; the rest read sukūn, one wajh."
+  places: ["109:6:3"]
+  engine_checked:
+  - "hafs 109:6:3 → وَلِيَ (ya_idafa_other, opened); qalun, hisham → وَلِيَ (opened)"
+  - "bazzi 109:6:3 → وَلِيَ (opened); --choices offers ya_idafa_other@109:6:3 [opened, sukun]"
+- page: 192
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ alone opens the yāʾ of wa-mamātiya (al-Anʿām); the others read sukūn."
+  places: ["6:162:6"]
+  engine_checked:
+  - "qalun 6:162:6 → وَمَمَاتِيَ (ya_idafa_other, opened); warsh 6:162:6 → وَمَمَاتِيَ (opened)"
+- page: 192
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir opens the yāʾ in inna arḍiya wāsiʿah (al-ʿAnkabūt) and wa-anna hādhā ṣirāṭiya (al-Anʿām); the others read sukūn."
+  places: ["29:56:5", "6:153:3"]
+  engine_checked:
+  - "hisham 6:153:3 → صِرَٰطِيَ (opened); hisham 29:56:5 → أَرۡضِيَ (opened); ibn_dhakwan 29:56:5 → أَرۡضِيَ (opened)"
+  - "susi 6:153:3 → صِرَٰطِي (sukun)"
+- page: 192
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr, Hishām, al-Kisāʾī and ʿĀṣim open the yāʾ of mā liya lā arā l-hudhud (al-Naml); the others read sukūn."
+  places: ["27:20:4"]
+  engine_checked:
+  - "bazzi, shuba, hisham, duri_kisai 27:20:4 → مَالِيَ (ya_idafa_other, opened)"
+- page: 192
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ alone opens the yāʾ in wa-liya naʿjah (Ṣād), mā kāna liya ʿalaykum (Ibrāhīm), mā kāna liya min ʿilm (Ṣād), and maʿiya in eight places: al-Aʿrāf, al-Tawbah, three in al-Kahf, al-Anbiyāʾ, the first of al-Shuʿarāʾ, al-Qaṣaṣ; the others read sukūn."
+  places: ["38:23:8", "14:22:15", "38:69:3", "7:105:16", "9:83:16", "18:67:5", "18:72:7", "18:75:8", "21:24:12", "26:62:4", "28:34:8"]
+  engine_checked:
+  - "hafs 9:83:16 → مَعِيَ (opened); hafs 38:69:3 → لِيَ (opened); hafs 28:34:8 → مَعِيَ (opened)"
+  - "warsh 9:83:16 → مَعِي (sukun)"
+- page: 192
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥafṣ and Warsh open maʿiya in wa-najjinī wa-man maʿiya min al-muʾminīn (the second of al-Shuʿarāʾ); the others read sukūn."
+  places: ["26:118:7"]
+  engine_checked:
+  - "warsh 26:118:7 → مَّعِيَ (opened); hafs 26:118:7 → مَّعِيَ (opened)"
+- page: 192
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh opens the yāʾ of liya in wa-in lam tuʾminū liya (al-Dukhān) and of biya in wa-l-yuʾminū biya (al-Baqarah)."
+  places: ["44:21:4", "2:186:15"]
+  engine_checked:
+  - "warsh 44:21:4 → لِيَ (opened); warsh 2:186:15 → بِيَ (opened)"
+- page: 192
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yā ʿibādiya lā khawfun ʿalaykum (al-Zukhruf): Shuʿbah opens the yāʾ in waṣl and reads it sākinah at a stop; Ḥafṣ, Ḥamzah, al-Kisāʾī and Ibn Kathīr drop the yāʾ in both states; Nāfiʿ, Abū ʿAmr and Ibn ʿĀmir keep it sākinah in waṣl and at a stop."
+  places: ["43:68:1"]
+  engine_checked:
+  - "shuba 43:68:1 → يَٰعِبَادِيَ (opened)"
+  - "hafs, bazzi, khallad, duri_kisai 43:68:1 → يَٰعِبَادِ (dropped)"
+  - "susi 43:68:1 → يَٰعِبَادِي (sukun)"
+- page: 192
+  n: 11
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Ḥafṣ open the yāʾ of wa-liya fīhā maʾāribu ukhrā (Ṭāhā); the others read sukūn."
+  places: ["20:18:10"]
+  engine_checked:
+  - "hafs 20:18:10 → وَلِيَ (opened)"
+- page: 192
+  n: 12
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ḥamzah reads the yāʾ of wa-mā liya lā aʿbudu (Yā Sīn) with sukūn in waṣl and at a stop; the others open it in waṣl and read sukūn at a stop."
+  places: ["36:22:1"]
+  engine_checked:
+  - "khallad 36:22:1 → وَمَالِي (sukun)"
+  - "duri_kisai 36:22:1 → وَمَالِيَ (opened); susi 36:22:1 → وَمَالِيَ (opened)"
+- page: 193
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "General rule of the bāb: a zāʾidah named for Ibn Kathīr he keeps in both states (waṣl and stop)."
+  engine_checked:
+  - "bazzi 89:4:3 (āyah-final, stop form) → يَسۡرِۦ (ya_zaida_listed, kept_both)"
+  - "qunbul 13:9:5 (āyah-final) → ٱلۡمُتَعَالِۦ (kept_both)"
+- page: 193
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A zāʾidah named for Hishām he has with khulf: he may keep it in both states or drop it in both."
+  places: ["7:195:24"]
+  engine_checked:
+  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); choice dropped → كِيدُونِ (dropped)"
+- page: 193
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A zāʾidah named for Abū ʿAmr, Ḥamzah, al-Kisāʾī or Nāfiʿ they keep in waṣl and drop at a stop."
+  engine_checked:
+  - "qalun 89:4:3 (āyah-final, stop form) → يَسۡرِ (kept_wasl)"
+  - "qalun 54:8:3 → ٱلدَّاعِۦۖ (kept_wasl)"
+  - "duri_kisai 18:64:5 → نَبۡغِۦۚ (kept_wasl)"
+  - "khallad 14:40:9 (āyah-final) → دُعَآ (kept_wasl)"
+- page: 193
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ḥamzah departs from his rule in the first yāʾ of al-Naml, a-tumiddūnani bi-māl, keeping it in waṣl and at a stop; the second of the sūrah (fa-mā ātāniya llāh) is ruled later (p195 n1)."
+  places: ["27:36:5"]
+  engine_checked:
+  - "khallad 27:36:5 → أَتُمِدُّوٓننِّۦ (kept_both)"
+- page: 193
+  n: 5
+  state: "not_testable"
+  reason: "engine not asked at the ledger (no place, or a stop)"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "The yāʾāt zāʾidah of the bāb number sixty-two."
+- page: 194
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ahl samā (Nāfiʿ, Ibn Kathīr, Abū ʿAmr) keep the yāʾ in idhā yasri (al-Fajr), ilā l-dāʿi (al-Qamar, muhṭiʿīna), al-jawāri (al-Shūrā), al-munādi (Qāf), yahdiyani, yuʾtiyani, tuʿallimani (all three al-Kahf), akhkhartani (al-Isrāʾ), allā tattabiʿani (Ṭāhā); each on his rule (Ibn Kathīr both states, the others waṣl)."
+  places: ["89:4:3", "54:8:3", "42:32:3", "50:41:4", "18:24:12", "18:40:4", "18:66:8", "17:62:8", "20:93:2"]
+  engine_checked:
+  - "all fourteen at the nine places: samā kept_wasl / kept_both as the page, the other eight dropped (scratch table)"
+  - "bazzi 20:93:2 → تَتَّبِعَنِۦۖ (kept_both); hafs 20:93:2 → تَتَّبِعَنِۖ (dropped)"
+  - "qalun 89:4:3 (stop form) → يَسۡرِ (kept_wasl); bazzi → يَسۡرِۦ (kept_both)"
+- page: 194
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ahl samā and al-Kisāʾī keep the yāʾ in mā kunnā nabghi (al-Kahf) and yawma yaʾti lā takallamu (Hūd)."
+  places: ["18:64:5", "11:105:2"]
+  engine_checked:
+  - "duri_kisai 18:64:5 → نَبۡغِۦۚ (kept_wasl); khallad 18:64:5 → نَبۡغِۚ (dropped); bazzi → نَبۡغِۦۚ (kept_both)"
+  - "abul_harith 11:105:2 kept_wasl (scratch table)"
+- page: 194
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ḥamzah, Warsh, Abū ʿAmr and al-Bazzī keep the yāʾ in wa-taqabbal duʿāʾi (Ibrāhīm)."
+  places: ["14:40:9"]
+  engine_checked:
+  - "bazzi 14:40:9 (āyah-final, stop form) → دُعَآءِۦ (kept_both); qunbul → دُعَآءِ (dropped)"
+  - "khallad 14:40:9 → دُعَآ (kept_wasl, stop form with his hamzah stop)"
+- page: 194
+  n: 4
+  state: "differs"
+  reason: "the engine's text moved at 2 of 4 places since the row agreed with the page, first qalun 40:38:5"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr, Abū ʿAmr and Qālūn keep the yāʾ in ittabiʿūni ahdikum (Ghāfir) and in tarani anā aqalla (al-Kahf)."
+  places: ["40:38:5", "18:39:14"]
+  engine_checked:
+  - "qalun 40:38:5 kept_wasl, warsh 40:38:5 → ٱتَّبِعُونِ (dropped) (scratch table)"
+  - "qunbul 18:39:14 kept_both"
+- page: 194
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  same_as: "p193 n4"
+  ruling: "Ahl samā and Ḥamzah keep the yāʾ in a-tumiddūnani bi-māl (al-Naml), each on his rule except Ḥamzah, who keeps it in both states."
+  places: ["27:36:5"]
+  engine_checked:
+  - "qalun 27:36:5 → أَتُمِدُّونَنِۦ (kept_wasl); khallad → أَتُمِدُّوٓننِّۦ (kept_both); hafs → أَتُمِدُّونَنِ (dropped)"
+- page: 194
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Al-Bazzī, Warsh and Abū ʿAmr keep the yāʾ in yawma yadʿu l-dāʿi (al-Qamar)."
+  places: ["54:6:5"]
+  engine_checked:
+  - "bazzi 54:6:5 kept_both; qunbul, qalun dropped (scratch table)"
+- page: 194
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ibn Kathīr and Warsh keep the yāʾ in jābū l-ṣakhra bi-l-wādi (al-Fajr): Warsh in waṣl; Ibn Kathīr in both states, except that Qunbul has two wujūh at a stop, keeping and dropping (in waṣl he keeps it, one wajh); al-Bazzī keeps it in both states."
+  places: ["89:9:5"]
+  engine_checked:
+  - "qunbul 89:9:5 (āyah-final, stop form) → بِٱلۡوَادِۦ (kept_both); choice kept_wasl → بِٱلۡوَادِ"
+  - "warsh 89:9:5 → بِٱلۡوَادِ (kept_wasl, stop form); bazzi → بِٱلۡوَادِۦ (kept_both)"
+- page: 194
+  n: 8
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ and al-Bazzī keep the yāʾ in rabbī akramani and rabbī ahānani (al-Fajr)."
+  places: ["89:15:11", "89:16:10"]
+  engine_checked:
+  - "bazzi 89:15:11 (stop form) kept_both; qunbul dropped (scratch table)"
+- page: 194
+  n: 9
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Abū ʿAmr in akramani and ahānani: the poem gives him dropping as the better choice; so in waṣl he has two wujūh, dropping and keeping, dropping the better known; at a stop only dropping."
+  places: ["89:15:11", "89:16:10"]
+  engine_checked:
+  - "duri_abuamr 89:16:10 (āyah-final, stop form) → أَهَٰنَنِ (kept_wasl); choice dropped → أَهَٰنَنِ (dropped)"
+  - "susi 89:15:11 → أَكۡرَمَنِ (kept_wasl, stop form)"
+- page: 195
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Fa-mā ātāniya llāh (al-Naml): Nāfiʿ, Abū ʿAmr and Ḥafṣ keep the yāʾ, opened, in waṣl; at a stop Qālūn, Abū ʿAmr and Ḥafṣ each have two wujūh, keeping and dropping; Warsh at a stop only drops; the rest (Ibn Kathīr, Ibn ʿĀmir, Shuʿbah, Ḥamzah, al-Kisāʾī) drop it in both states."
+  places: ["27:36:8"]
+  engine_checked:
+  - "hafs 27:36:8 → ءَاتَىٰنِۦَ (kept_both); qalun → ءَاتَىٰنِۦَ (kept_both); choice kept_wasl → ءَاتَىٰنِۦَ (kept_wasl)"
+  - "warsh 27:36:8 → ءَاتَىٰنِۦَ (kept_wasl); bazzi, shuba, khallad dropped (scratch table)"
+- page: 195
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh, Ibn Kathīr and Abū ʿAmr keep the yāʾ in wa-jifānin ka-l-jawābi (Sabaʾ) and wa-l-bādi (al-Ḥajj)."
+  places: ["34:13:9", "22:25:16"]
+  engine_checked:
+  - "warsh 34:13:9 → كَٱلۡجَوَابِۦ (kept_wasl); warsh 22:25:16 → وَٱلۡبَادِۦۚ (kept_wasl)"
+  - "qalun at both dropped (scratch table)"
+- page: 195
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Nāfiʿ and Abū ʿAmr keep the yāʾ in fa-huwa l-muhtadi (al-Isrāʾ, and al-Kahf below it) and in wa-mani ttabaʿani (Āl ʿImrān)."
+  places: ["17:97:5", "18:17:27", "3:20:8"]
+  engine_checked:
+  - "warsh 18:17:27 → ٱلۡمُهۡتَدِۦۖ (kept_wasl); warsh 3:20:8 → ٱتَّبَعَنِۦۗ (kept_wasl)"
+  - "bazzi at the three dropped (scratch table)"
+- page: 195
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr keeps the yāʾ of thumma kīdūni (al-Aʿrāf) in waṣl, on his rule."
+  places: ["7:195:24"]
+  engine_checked:
+  - "duri_abuamr 7:195:24 → كِيدُونِۦ (kept_wasl)"
+- page: 195
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Hishām in kīdūni (al-Aʿrāf): by the poem, khulf in both states (keeping in both or dropping in both); but the people of adāʾ generally hold that from the Ḥirz ṭarīq Hishām has only keeping, in waṣl and at a stop."
+  places: ["7:195:24"]
+  engine_checked:
+  - "hisham 7:195:24 → كِيدُونِۦ (kept_both); choice dropped → كِيدُونِ (dropped)"
+- page: 195
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn Kathīr and Abū ʿAmr keep the yāʾ in ḥattā tuʾtūni mawthiqan (Yūsuf)."
+  places: ["12:66:6"]
+  engine_checked:
+  - "qunbul 12:66:6 kept_both; susi kept_wasl; qalun dropped (scratch table)"
+- page: 195
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr and Warsh keep the yāʾ in fa-lā tasʾalni mā laysa laka bihi ʿilm (Hūd)."
+  places: ["11:46:12"]
+  engine_checked:
+  - "warsh 11:46:12 → تَسۡـَٔلَنِّۦ (kept_wasl); qalun dropped (scratch table)"
+- page: 195
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr alone keeps the yāʾ in wa-lā tukhzūni (Hūd), bi-mā ashraktumūni (Ibrāhīm), wa-qad hadāni (al-Anʿām) (the list continues on 196, next row)."
+  places: ["11:78:20", "14:22:37", "6:80:8"]
+  engine_checked:
+  - "susi 6:80:8 kept_wasl; warsh 6:80:8 → هَدَىٰنِۚ (dropped) (scratch table)"
+  - "duri_abuamr 14:22:37 kept_wasl; bazzi dropped"
+- page: 196
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr alone (continued): wa-ttaqūni yā ulī l-albāb (al-Baqarah), wa-khshawni wa-lā tashtarū (al-Māʾidah), wa-khāfūni in kuntum muʾminīn (Āl ʿImrān)."
+  places: ["2:197:27", "5:44:27", "3:175:8"]
+  engine_checked:
+  - "susi 5:44:27 kept_wasl; warsh 5:44:27 → وَٱخۡشَوۡنِ (dropped) (scratch table)"
+  - "duri_abuamr 3:175:8 kept_wasl"
+- page: 196
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qunbul keeps the yāʾ in innahu man yattaqi wa-yaṣbir (Yūsuf)."
+  places: ["12:90:16"]
+  engine_checked:
+  - "qunbul 12:90:16 → يَتَّقِۦ (kept_both); bazzi dropped (scratch table)"
+- page: 196
+  n: 3
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ibn Kathīr keeps the yāʾ in al-kabīru l-mutaʿāli (al-Raʿd)."
+  places: ["13:9:5"]
+  engine_checked:
+  - "bazzi 13:9:5 (āyah-final, stop form) → kept_both, yāʾ written; qalun dropped (scratch table)"
+- page: 196
+  n: 4
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Ibn Kathīr keep the yāʾ in yawma l-talāqi and yawma l-tanādi (both Ghāfir)."
+  places: ["40:15:16", "40:32:6"]
+  engine_checked:
+  - "qunbul 40:32:6 (āyah-final, stop form) kept_both; warsh 40:15:16 kept_wasl (stop form, no yāʾ)"
+- page: 196
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine agrees); no place of it can be asked here"
+  data: "differs"
+  engine: "agrees"
+  ruling: "Qālūn in al-talāqi and al-tanādi: the poem gives him keeping with khulf; the verifiers hold that from the poem's ṭarīq he has only dropping in these two places, and he is restricted to it."
+  places: ["40:15:16", "40:32:6"]
+  engine_checked:
+  - "qalun 40:15:16, 40:32:6 → dropped (scratch table)"
+- page: 196
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh and Abū ʿAmr keep the yāʾ in al-dāʿi and daʿāni in ujību daʿwata l-dāʿi idhā daʿāni (al-Baqarah)."
+  places: ["2:186:9", "2:186:11"]
+  engine_checked:
+  - "warsh 2:186:9 → ٱلدَّاعِۦٓ (kept_wasl); warsh 2:186:11 → دَعَانِۦۖ (kept_wasl)"
+  - "susi both kept_wasl; bazzi both dropped (scratch table)"
+- page: 196
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Qālūn in al-dāʿi and daʿāni (al-Baqarah): the verse says the two yāʾs did not come to Qālūn from the well-known transmitters; by implication they came from lesser-known ones, so Qālūn has dropping and keeping, and dropping is the more correct."
+  places: ["2:186:9", "2:186:11"]
+  engine_checked:
+  - "qalun 2:186:9 → ٱلدَّاعِ (dropped); qalun 2:186:11 → دَعَانِۖ (dropped)"
+  - "qalun 2:186:9 offers ya_zaida_listed → dropped | kept_wasl"
+  - "qalun 2:186:11 in 2:186-2:186 rule ya_zaida_listed with ya_zaida_listed@2:186:9=kept_wasl → kept_wasl"
+- page: 197
+  n: 1
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Warsh keeps the yāʾ in: nadhīri (al-Mulk), la-turdīni (al-Ṣāffāt), an tarjumūni and fa-ʿtazilūni (both al-Dukhān), wa-nudhuri six times (al-Qamar), waʿīdi (Ibrāhīm, and two in Qāf), yunqidhūni (Yā Sīn), yukadhdhibūni (al-Qaṣaṣ), nakīri (al-Ḥajj, Sabaʾ, Fāṭir, al-Mulk)."
+  places: ["67:17:12", "37:56:5", "44:20:6", "44:21:5", "54:16:4", "54:18:6", "54:21:4", "54:30:4", "54:37:9", "54:39:3", "14:14:10", "50:14:9", "50:45:13", "36:23:15", "28:34:14", "22:44:11", "34:45:14", "35:26:7", "67:18:8"]
+  engine_checked:
+  - "warsh at all 19 places → ya_zaida_listed kept_wasl (all āyah-final, stop form without yāʾ)"
+  - "qalun 54:16:4, 67:18:8, 36:23:15 → dropped"
+- page: 197
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Fa-bashshir ʿibādi (al-Zumar): by the poem al-Sūsī keeps the yāʾ, opened in waṣl and sākinah at a stop; but al-Sayyid Hāshim says this is not from the Ḥirz ṭarīq, whose way is dropping in both states (as al-Nashr says plainly), so one reading for al-Sūsī by the Ḥirz should restrict him to dropping in both states."
+  places: ["39:17:12"]
+  engine_checked:
+  - "susi 39:17:12 (āyah-final, stop form) → عِبَادِ (dropped); choice kept_both → عِبَادِۦ (kept_both)"
+- page: 197
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Abū ʿAmr keeps the yāʾ in wa-ttabiʿūni hādhā ṣirāṭun mustaqīm (al-Zukhruf)."
+  places: ["43:61:7"]
+  engine_checked:
+  - "susi 43:61:7 kept_wasl; warsh → وَٱتَّبِعُونِۚ (dropped) (scratch table)"
+- page: 197
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 2 places"
+  data: "differs"
+  engine: "differs"
+  stop: true
+  ruling: "Fa-lā tasʾalnī ʿan shayʾ (al-Kahf): all seven keep the yāʾ in both states, as it is written in the maṣāḥif, except Ibn Dhakwān, who has khulf between keeping and dropping in waṣl and at a stop (al-Nashr: both wujūh are sound)."
+  places: ["18:70:5"]
+  engine_checked:
+  - "hafs 18:70:5 → تَسۡـَٔلۡنِي, no ya_zaida record; warsh 18:70:5 → تَسۡـَٔلَنِّي, no record"
+  - "ibn_dhakwan 18:70 --choices → 18:70:5 تَسۡـَٔلَنِّي, no record and no ya_zaida choice offered on any word of the āyah"
+  - "no ruwāʾ shows a ya_zaida record on 18:70:4, 18:70:6 or 18:70:7"
+- page: 197
+  n: 5
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine differs); the engine's text is unchanged at its 1 places"
+  data: "differs"
+  engine: "differs"
+  ruling: "Nartaʿ (Yūsuf): Qunbul is reported with keeping and dropping; on keeping he keeps it in both states, on his rule; this is the poet leaving his own ṭarīq and his source's: their ṭarīq for Qunbul is dropping in both states."
+  places: ["12:12:4"]
+  engine_checked:
+  - "qunbul 12:12:4 → نَّرۡتَعِ, no ya_zaida record; --choices offers no ya_zaida key"
+  - "qunbul 12:12:4 --choice ya_zaida_listed@12:12:4=kept_both → نَّرۡتَعِ, no record (choice ignored)"
+- page: 197
+  n: 6
+  state: "not_testable"
+  reason: "the recorded readings cannot be paired with places"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All the readers keep the yāʾ in ʿasā rabbī an yahdiyanī sawāʾa l-sabīl, in the sūrah below al-Naml, al-Qaṣaṣ (the sentence ends on 198)."
+  places: ["28:22:9"]
+  engine_checked:
+  - "all fourteen 28:22:9 → يَهۡدِيَنِي (khalaf_an_hamzah يَّهۡدِيَنِي), yāʾ written, no ya_zaida record"
+- page: 198
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "No reading. Verses 23-25 and their explanation: the uṣūl are the general rules of the seven; the ḥurūf (farsh) are the disputed words that fall under no general rule; the poet will keep to his stated conventions."
+- page: 199
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "General: uṣūl rules extend to all their instances, farsh to the place named; by the usual case only, since the farsh has some general rules (examples cited: al-qudus, hāʾ huwa after wāw/fāʾ/lām, imālah of al-tawrāh) and the uṣūl some particular words (the hamzah chapters, imālah, idghām ṣaghīr, the two yāʾ chapters)."
+- page: 199
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Wa-mā yakhdaʿūna illā anfusahum (second place): al-Shāmī and the Kūfiyyūn read with fatḥ of the yāʾ and the dāl and sukūn of the khāʾ; Nāfiʿ, Ibn Kathīr and Abū ʿAmr read wa-mā yukhādiʿūna, like the first place."
+  places: ["2:9:6"]
+  engine_checked:
+  - "hisham, hafs, khallad 2:9:6 → يَخۡدَعُونَ; qalun 2:9:6 → يُخَٰدِعُونَ"
+- page: 199
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "The first place, yukhādiʿūna llāha, has no difference among the readers (yukhādiʿūna); the dispute is only in the second, the one with wa-mā."
+  places: ["2:9:1"]
+  engine_checked:
+  - "qalun, hafs 2:9:1 → يُخَٰدِعُونَ"
+- page: 200
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Bi-mā kānū yakdhibūna (al-Baqarah): the Kūfiyyūn read with takhfīf of the dhāl and fatḥ of the yāʾ (so sukūn of the kāf); the rest, ahl samā and Ibn ʿĀmir, read with ḍamm of the yāʾ and tashdīd of the dhāl (so fatḥ of the kāf)."
+  places: ["2:10:12"]
+  engine_checked:
+  - "hafs, khallad 2:10:12 → يَكۡذِبُونَ; qalun, hisham 2:10:12 → يُكَذِّبُونَ"
+- page: 200
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Yakdhibūna elsewhere is not under this ruling: in al-Tawbah (bi-mā kānū yakdhibūna) all read takhfīf; in al-Inshiqāq (bal alladhīna kafarū yukadhdhibūna) all read tashdīd."
+  places: ["9:77:15", "84:22:4"]
+  engine_checked:
+  - "qalun, hafs 9:77:15 → يَكۡذِبُونَ; qalun, hafs 84:22:4 → يُكَذِّبُونَ"
+- page: 200
+  n: 3
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  ruling: "General: in the farsh, a ruling the poem gives without a qualifier is limited to the word in its sūrah unless a sign of generality goes with it (ḥaythu atā, ḥaythu jāʾa, jamīʿan and the like), except a few words ruled in their sūrah without such a sign whose ruling is still general (two examples from Āl ʿImrān cited)."

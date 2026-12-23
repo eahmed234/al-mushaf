@@ -1,0 +1,70 @@
+# Edited by hand. Schema: docs/data.md, "statements/"; checked by python3 -m mushaf_model.validate.
+# The ways of al-Sūsī's merged letter (engine/src/rules/idgham/ends.rs). The default is the pure idghām, first on wafi 66; the
+# lengths are in that page's order. `none`: no page read gives the ways of another reader's merges, but for the full madd
+# of Ḥamzah's merged tāʾ (a pure idghām with no rawm), one way, at its places below: `idgham_ishba`, whose sign is drawn.
+# Ruways's full madd at 23:101 is the merge's own value (idgham_kabir `idgham_ishba`), drawn too.
+- id: kabir_damm
+  rule: kabir_damm
+  kind: case
+  where: {}
+  values:
+    susi: [idgham, idgham_ishmam, rawm]
+    default: [none]
+  cite: {susi: [wafi 65-66]}
+- id: kabir_kasr
+  rule: kabir_kasr
+  kind: case
+  where: {}
+  values:
+    susi: [idgham, rawm]
+    default: [none]
+  cite: {susi: [wafi 65-66]}
+- id: kabir_sakin
+  rule: kabir_sakin
+  kind: case
+  where: {}
+  values:
+    susi: [idgham, ikhfa_rawm]
+    default: [none]
+  cite: {susi: [wafi 67, budur 31]}
+- id: kabir_sakin_damm
+  rule: kabir_sakin_damm
+  kind: case
+  where: {}
+  values:
+    susi: [idgham, idgham_ishmam, ikhfa_rawm]
+    default: [none]
+  cite: {susi: [wafi 66-67, budur 31]}
+- id: kabir_madd
+  rule: kabir_madd
+  kind: case
+  where: {}
+  values:
+    susi: [ishba, tawassut, qasr]
+    default: [none]
+  cite: {susi: [wafi 66-67, wafi 80]}
+- id: kabir_madd_kasr
+  rule: kabir_madd_kasr
+  kind: case
+  where: {}
+  values:
+    susi: [ishba, tawassut, qasr, rawm+qasr]
+    default: [none]
+  cite: {susi: [wafi 66-67, wafi 80]}
+- id: kabir_madd_damm
+  rule: kabir_madd_damm
+  kind: case
+  where: {}
+  values:
+    susi: [ishba, tawassut, qasr, ishba+idgham_ishmam, tawassut+idgham_ishmam, qasr+idgham_ishmam, rawm+qasr]
+    default: [none]
+  cite: {susi: [wafi 66-67, wafi 80, budur 31]}
+- id: kabir_madd_kasr
+  rule: kabir_madd_kasr
+  kind: place
+  where:
+    place: ['37:1:1', '37:2:1', '37:3:1', '51:1:1', '77:5:1', '100:3:1']
+  values:
+    khalaf_an_hamzah: [idgham_ishba]
+    khallad: [idgham_ishba]
+  cite: [wafi 350, wafi 79]

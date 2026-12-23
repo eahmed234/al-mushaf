@@ -1,0 +1,600 @@
+# Rulings read off the books' pages. The fields, and the check that writes `state`: checks/ledger.py.
+rulings:
+- page: 173
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers read the lām of the Name Allāh with tarqīq when a kasrah stands before it (a-bi-llāhi, a-fī llāhi shakk, li-llāhi l-amr, mā yaftaḥi llāhu); the verse adds that the lām rules hold in waṣl and at a stop alike."
+  places: ["9:65:9", "14:10:3"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 9:65:9 lam → tarqiq"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 14:10:4 lam → tarqiq"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 30:4:4 lam → tarqiq ; tarqiq"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 35:2:3 lam → tarqiq"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 9:65:9 lam stopped → tarqiq"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 14:10:4 lam stopped → tarqiq"
+- page: 173
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "All readers read the lām of the Name with taghlīẓ after a fatḥah or a ḍammah (shahida llāhu, qāla llāhu, ta-llāhi; qālu llāhumma, rusulu llāhi, ʿalayhu llāha in Ḥafṣ's reading), and also in āllāhu adhina lakum (Yūnus) and āllāhu khayrun (al-Naml), whether the hamzah is eased by tas-hīl or by ibdāl."
+  places: ["3:18:1", "10:59:14", "27:59:9"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:18:2 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:55:3 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 12:73:2 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 8:32:3 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 6:124:13 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 10:59:14 lam → taghliz"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 27:59:9 lam → taghliz"
+  - "hafs 48:10:22 lam → taghliz"
+- page: 173
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "not_checked"
+  ruling: "Warsh, in afa-ghayra llāhi, wa-la-dhikru llāhi, dhikri llāhi and the like (a rāʾ he reads with tarqīq before the Name): tafkhīm of the Name with tarqīq of the rāʾ."
+  places: ["6:114:2", "29:45:16", "5:91:15"]
+  engine_checked:
+  - "warsh 6:114:2 → ٱللَّهِ [] (no record; no rule reads taghliz_lam)"
+- page: 173
+  n: 4
+  state: "differs"
+  reason: "judged wrong at the ledger (data differs, engine not_checked); no place of it can be asked here"
+  data: "differs"
+  engine: "not_checked"
+  ruling: "Al-Sūsī in ḥattā narā llāha (al-Baqarah): when he reads the rāʾ with fatḥ, tafkhīm of the Name only; when he reads it with imālah, tafkhīm and tarqīq of the Name."
+  places: ["2:55:9"]
+  engine_checked:
+  - "susi 2:55:9 → ٱللَّهَ [] (no record); 2:55:8 نَرَى [('imala_wasl_sakin_ra', 'fath')], choices fath, imala"
+- page: 173
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Iskān (stopping on the letter bare of its vowel) is the root of the stop, for every reader; rawm and ishmām are branches of it (explained on 174)."
+  engine_checked:
+  - "duri_abuamr 1:5:4 → نَسۡتَعِينُ [('madd_arid', 'qasr')], madd_arid qasr/tawassut/ishba (the stop with iskān)"
+  - "qalun 1:5:4 → the same"
+- page: 174
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū ʿAmr and the Kūfiyyūn (ʿĀṣim, Ḥamzah, al-Kisāʾī) stop with rawm and ishmām by text from them, and with iskān as well."
+  engine_checked:
+  - "duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:18:2 ends → sukun | ishmam | rawm"
+  - "duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 97:4:9 ends → sukun | rawm"
+- page: 174
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Most of the scholars of adāʾ take rawm and ishmām for the rest too (Nāfiʿ, Ibn Kathīr, Ibn ʿĀmir), by choice and preference, though no text came from them (al-Dānī in al-Taysīr: most of his shaykhs prefer it)."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan 3:18:2 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan 97:4:9 ends → sukun | rawm"
+- page: 174
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A minority of the scholars of adāʾ take rawm and ishmām only for those from whom the text came (Abū ʿAmr and the Kūfiyyūn); on that view Nāfiʿ, Ibn Kathīr and Ibn ʿĀmir stop with iskān only."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan 3:18:2 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan 97:4:9 ends → sukun | rawm"
+- page: 174
+  n: 4
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  stop: true
+  ruling: "Rawm defined: at the stop, the reader lets one near him hear the waṣl vowel of the stopped letter with a faint sound (al-Taysīr: the vowel weakened until most of its sound goes; al-Sakhāwī: a pointing to the vowel with a faint sound). Continues on 175: only taking it from skilled shaykhs fixes it."
+- page: 175
+  n: 1
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  stop: true
+  ruling: "Ishmām defined: closing the lips right after the letter is made sākin, as for a ḍammah, with no sound at all; seen, not heard. If the closing is delayed it is bare iskān. Rawm and ishmām are best used when someone hears or sees the reader; alone there is no need of them (a scholar quoted)."
+- page: 176
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Where rawm and ishmām go (verses 6-7): a letter with ḍamm or rafʿ takes, besides bare iskān, ishmām and rawm; with kasr or jarr, rawm only; with fatḥ or naṣb, bare iskān only, for every reader (no qāriʾ took rawm in the fatḥah). Built and iʿrāb vowels alike (verse 8; examples: min ḥaythu, min qablu wa-min baʿdu, rajulun muʾmin; hāʾulāʾi; rajulan; rajulin)."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:35:10 ends → sukun+ishba | sukun+tawassut | sukun+qasr | ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 30:4:7 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 30:4:9 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 40:28:2 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 43:31:7 ends → sukun | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:185:31 ends → no ways"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 1:2:4 ends → sukun+ishba | sukun+tawassut | sukun+qasr"
+  - "qalun, bazzi, qunbul, duri_abuamr, susi, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 2:31:12 ends → sukun+tawassut | sukun+ishba | rawm+tawassut"
+  - "warsh 2:31:12 ends → sukun+ishba | rawm+ishba"
+- page: 176
+  n: 2
+  state: "not_testable"
+  reason: "not_ours at the ledger (outside this book's scope, or not a reading)"
+  data: "not_ours"
+  engine: "not_checked"
+  stop: true
+  ruling: "Sībawayh (or the grammarians) also allowed rawm in the fatḥah: not a reading of the qurrāʾ."
+- page: 176
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A letter with jazm or a built sukūn takes neither rawm nor ishmām (they have no vowel)."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 112:3:1 stopped on → لَمۡ"
+- page: 177
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No rawm or ishmām in hāʾ al-taʾnīth that is a tāʾ in waṣl and stopped on with hāʾ (fa-bi-mā raḥmatin, wa-tilka niʿmatun, ghayra dhāti sh-shawkati)."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 69:1:1 stopped on → ٱلۡحَآقَّةُ"
+- page: 177
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "A tāʾ al-taʾnīth written open in the muṣḥaf and stopped on with tāʾ takes rawm and ishmām in rafʿ (raḥmatu llāhi wa-barakātuhu, wa-raḥmatu rabbika khayr) and rawm only in jarr (ilā āthāri raḥmati llāh, maʿṣiyati r-rasūl), for those who stop on it with tāʾ; those who stop with hāʾ take neither."
+  places: ["11:73:6", "43:32:21", "30:50:4", "58:8:16", "58:9:10"]
+  engine_checked:
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 11:73:6 ends → sukun | ishmam | rawm"
+  - "bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai 11:73:6 ends → sukun"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 43:32:21 ends → sukun | ishmam | rawm"
+  - "bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai 43:32:21 ends → sukun"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 30:50:4 ends → sukun | rawm"
+  - "bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai 30:50:4 ends → sukun"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 58:8:16 ends → sukun | rawm"
+  - "bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai 58:8:16 ends → sukun"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 58:9:10 ends → sukun | rawm"
+  - "bazzi, qunbul, duri_abuamr, susi, abul_harith, duri_kisai 58:9:10 ends → sukun"
+- page: 177
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No rawm or ishmām in mīm al-jamʿ for those who join it with a wāw in waṣl; for those who keep it sākin in waṣl and at a stop the question does not arise."
+  engine_checked:
+  - "bazzi, qunbul, qalun, warsh 47:1:8 stopped on → أَعۡمَٰلَهُمۡ"
+- page: 177
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "No rawm or ishmām in a vowel that is ʿāriḍ: from naql (qul ūḥiya, min istabraq, for those who move the hamzah's vowel) or to escape two sākins (quli llāhumma, lam yakuni lladhīna, wa-lā tansawu l-faḍla, wa-ʿaṣawu r-rasūla, fa-l-yanẓuri l-insān): stopping on qul, yakun, tansaw, ʿaṣaw, fa-l-yanẓur takes pure sukūn only."
+  places: ["72:1:1", "55:54:5", "3:26:1", "98:1:2", "2:237:28", "4:42:5", "80:24:1", "86:5:1"]
+  engine_checked:
+  - "warsh 72:1:1 stopped on → قُلۡ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:26:1 stopped on → قُلِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 98:1:2 stopped on → يَكُنِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:237:28 stopped on → تَنسَوُاْ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 4:42:5 stopped on → وَعَصَوُاْ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 80:24:1 stopped on → فَلۡيَنظُرِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 86:5:1 stopped on → فَلۡيَنظُرِ"
+- page: 177
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Yawmaʾidhin and ḥīnaʾidhin are of the ʿāriḍ kind (no rawm or ishmām), unlike ghawāshin, jawārin and kullun, which take ishmām and rawm in rafʿ and rawm in jarr."
+  places: ["7:41:7", "55:24:2"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 3:167:20 ends → sukun"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 30:4:10 ends → sukun"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 56:84:2 ends → sukun"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 7:41:7 ends → sukun+ishba | sukun+tawassut | sukun+qasr | rawm+qasr"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 55:24:2 ends → sukun+ishba | sukun+tawassut | sukun+qasr | rawm+qasr"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:285:9 ends → sukun | ishmam | rawm"
+- page: 178
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Hāʾ al-ḍamīr, first madhhab (a group of the scholars of adāʾ): no rawm or ishmām when a ḍammah (yaʿlamuhu, āthimun qalbuhu), a sākin wāw (qatalūhu, wa-sharawhu), a kasrah (min rabbihi) or a sākin yāʾ (fīhi, akhīhi, ʿalayhi) stands before it; allowed when a fatḥah (lan tukhlafahu), an alif (ijtabāhu) or a sākin ṣaḥīḥ letter (fa-l-yaṣumhu, min ladunhu) stands before it."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:97:6 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:283:28 ends → sukun (more: ishmam | rawm)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 4:157:11 ends → sukun+ishba | sukun+tawassut | sukun+qasr (more: ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 11:17:6 ends → sukun (more: rawm)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:2:5 ends → sukun+ishba | sukun+tawassut | sukun+qasr (more: rawm+qasr)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 20:97:15 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 16:121:3 ends → sukun+ishba | sukun+tawassut | sukun+qasr | ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:185:17 ends → sukun | ishmam | rawm"
+- page: 178
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Hāʾ al-ḍamīr, second madhhab (some of the scholars of adāʾ): rawm and ishmām allowed in all seven kinds."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:283:28 ends → sukun (more: ishmam | rawm)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 4:157:11 ends → sukun+ishba | sukun+tawassut | sukun+qasr (more: ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 11:17:6 ends → sukun (more: rawm)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:2:5 ends → sukun+ishba | sukun+tawassut | sukun+qasr (more: rawm+qasr)"
+- page: 179
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  same_as: "p178 n1"
+  ruling: "Summary of the two madhhabs: rawm and ishmām in hāʾ al-ḍamīr are agreed in the three kinds (fatḥ, alif, sākin ṣaḥīḥ before)."
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 20:97:15 ends → sukun | ishmam | rawm"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 16:121:3 ends → sukun+ishba | sukun+tawassut | sukun+qasr | ishmam+ishba | ishmam+tawassut | ishmam+qasr | rawm+qasr"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 2:185:17 ends → sukun | ishmam | rawm"
+- page: 179
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The Kūfiyyūn, Abū ʿAmr (al-Māzinī, al-Baṣrī) and Nāfiʿ, by riwāyah, follow the rasm of the ʿUthmānī maṣāḥif in the stop of testing or of need: what is written with tāʾ is stopped with tāʾ, with hāʾ with hāʾ; two words written joined are stopped on only at the second (innamā in innamā llāhu ilāhun wāḥid); two written apart may be stopped on at either (in mā in inna mā tūʿadūna la-āt, al-Anʿām)."
+  places: ["4:171:35", "6:134:1", "6:134:2"]
+  engine_checked:
+  - "qalun, warsh, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 4:171:35 stopped on → إِنَّمَا"
+  - "qalun, warsh, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 6:134:1 stopped on → إِنَّ"
+  - "qalun, warsh, duri_abuamr, susi, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 6:134:2 stopped on → مَا"
+- page: 180
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "For Ibn Kathīr and Ibn ʿĀmir no riwāyah came, but the shaykhs of iqrāʾ approved following the rasm for them too."
+  engine_checked:
+  - "bazzi, qunbul, hisham, ibn_dhakwan 4:171:35 stopped on → إِنَّمَا"
+  - "bazzi, qunbul, hisham, ibn_dhakwan 6:134:1 stopped on → إِنَّ"
+  - "bazzi, qunbul, hisham, ibn_dhakwan 6:134:2 stopped on → مَا"
+- page: 180
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Hāʾ al-taʾnīth written with hāʾ (fa-bi-mā raḥmatin, wa-mā bikum min niʿmatin, ulū baqiyyatin) is stopped on with hāʾ by all, following the rasm, without dispute; so is bahjah (27:60), written with hāʾ in every muṣḥaf."
+  places: ["27:60:14"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 27:60:14 stopped on → بَهۡجَةٖ"
+  - "abul_harith, duri_kisai 27:60:14 stopped on → بَهۡجٜةٖ"
+- page: 180
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Hāʾ al-taʾnīth written with an open tāʾ (inna raḥmata llāhi qarībun, al-Aʿrāf; baqiyyatu llāhi, Hūd; udhkurū niʿmata llāhi, Fāṭir): Ibn Kathīr, Abū ʿAmr and al-Kisāʾī stop on it with hāʾ, against their aṣl of following the rasm."
+  places: ["7:56:11", "11:86:1", "35:3:4"]
+  engine_checked:
+  - "bazzi, qunbul, duri_abuamr, susi 7:56:11 stopped on → رَحۡمَهۡ (ha)"
+  - "abul_harith, duri_kisai 7:56:11 stopped on → رَحۡمٜهۡ (ha)"
+  - "bazzi, qunbul, duri_abuamr, susi 11:86:1 stopped on → بَقِيَّهۡ (ha)"
+  - "abul_harith, duri_kisai 11:86:1 stopped on → بَقِيّٜهۡ (ha)"
+  - "bazzi, qunbul, duri_abuamr, susi 35:3:4 stopped on → نِعۡمَهۡ (ha)"
+  - "abul_harith, duri_kisai 35:3:4 stopped on → نِعۡمٜهۡ (ha)"
+- page: 180
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The rest (Nāfiʿ, Ibn ʿĀmir, ʿĀṣim, Ḥamzah) stop on the open tāʾ with tāʾ, following their aṣl of the rasm."
+  places: ["7:56:11", "11:86:1", "35:3:4"]
+  engine_checked:
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 7:56:11 stopped on → رَحۡمَتَ"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 11:86:1 stopped on → بَقِيَّتُ"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 35:3:4 stopped on → نِعۡمَتَ"
+- page: 180
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī stops with hāʾ on al-lāta (al-Najm), marḍāt wherever it comes, dhāta in ḥadāʾiqa dhāta bahjatin (al-Naml; not dhāta baynikum, dhāta l-yamīn, which all stop on with tāʾ) and lāta in wa-lāta ḥīna manāṣ (Ṣād)."
+  places: ["53:19:2", "2:207:7", "2:265:6", "4:114:21", "60:1:32", "66:1:10", "27:60:13", "38:3:8"]
+  engine_checked:
+  - "abul_harith, duri_kisai 53:19:2 stopped on → ٱللَّٰهۡ (ha)"
+  - "abul_harith, duri_kisai 2:207:7 stopped on → مَرۡضٜاهۡ (ha)"
+  - "abul_harith, duri_kisai 2:265:6 stopped on → مَرۡضٜاهۡ (ha)"
+  - "abul_harith, duri_kisai 4:114:21 stopped on → مَرۡضٜاهۡ (ha)"
+  - "abul_harith, duri_kisai 66:1:10 stopped on → مَرۡضٜاهۡ (ha)"
+  - "abul_harith, duri_kisai 27:60:13 stopped on → ذَاهۡ (ha)"
+  - "abul_harith, duri_kisai 38:3:8 stopped on → وَّلَاهۡ (ha)"
+- page: 181
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The rest stop on al-lāt, marḍāt, dhāt (bahjah) and lāt with tāʾ, following the rasm."
+  places: ["53:19:2", "2:207:7", "2:265:6", "4:114:21", "60:1:32", "66:1:10", "27:60:13", "38:3:8"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 53:19:2 stopped on → ٱللَّٰتَ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 2:207:7 stopped on → مَرۡضَاتِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 2:265:6 stopped on → مَرۡضَاتِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 4:114:21 stopped on → مَرۡضَاتِ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 66:1:10 stopped on → مَرۡضَاتَ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 27:60:13 stopped on → ذَاتَ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 38:3:8 stopped on → وَّلَاتَ"
+- page: 181
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Bazzī and al-Kisāʾī stop on hayhāta at both places of al-Muʾminūn with hāʾ; the others with tāʾ."
+  places: ["23:36:1", "23:36:2"]
+  engine_checked:
+  - "bazzi, abul_harith, duri_kisai 23:36:1 stopped on → هَيۡهَاهۡ (ha)"
+  - "bazzi, abul_harith, duri_kisai 23:36:2 stopped on → هَيۡهَاهۡ (ha)"
+- page: 181
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The others (all but al-Bazzī and al-Kisāʾī) stop on hayhāta with tāʾ."
+  places: ["23:36:1", "23:36:2"]
+  engine_checked:
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 23:36:1 stopped on → هَيۡهَاتَ"
+  - "qalun, warsh, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 23:36:2 stopped on → هَيۡهَاتَ"
+- page: 181
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Ibn ʿĀmir and Ibn Kathīr stop on yā abati with hāʾ wherever it comes (yā abati lā taʿbudi sh-shayṭān; yā abati fʿal mā tuʾmar)."
+  places: ["12:4:5", "12:100:9", "19:42:4", "19:43:1", "19:44:1", "19:45:1", "28:26:3", "37:102:17"]
+  engine_checked:
+  - "hisham, ibn_dhakwan 12:4:5 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 12:4:5 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 12:100:9 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 12:100:9 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 19:42:4 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 19:42:4 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 19:43:1 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 19:43:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 19:44:1 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 19:44:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 19:45:1 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 19:45:1 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 28:26:3 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 28:26:3 stopped on → يَٰأَبَهۡ (ha)"
+  - "hisham, ibn_dhakwan 37:102:17 stopped on → يَٰٓأَبَهۡ (ha)"
+  - "bazzi, qunbul 37:102:17 stopped on → يَٰأَبَهۡ (ha)"
+- page: 181
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Kaʾayyin (with wa- or fa-), in the whole Qurʾān: Abū ʿAmr stops on the yāʾ (dropping the tanwīn, written as a nūn)."
+  places: ["3:146:1", "12:105:1", "22:45:1", "22:48:1", "29:60:1", "47:13:1", "65:8:1"]
+  engine_checked:
+  - "duri_abuamr, susi 3:146:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 12:105:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 22:45:1 stopped on → فَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 22:48:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 29:60:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 47:13:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+  - "duri_abuamr, susi 65:8:1 stopped on → وَكَأَيِّ (ya_kaayyin)"
+- page: 181
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Kaʾayyin: all the others stop on the nūn, following the rasm."
+  places: ["3:146:1", "12:105:1", "22:45:1", "22:48:1", "29:60:1", "47:13:1", "65:8:1"]
+  engine_checked:
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 3:146:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 3:146:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 3:146:1 stopped on → وَكَأَيِّن (tahqiq) | وَكَا۬يِّن (tashil)"
+  - "khallad 3:146:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 12:105:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 12:105:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 12:105:1 stopped on → وَكَأَيِّن (tahqiq) | وَكَا۬يِّن (tashil)"
+  - "khallad 12:105:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 22:45:1 stopped on → فَكَأَيِّن"
+  - "bazzi, qunbul 22:45:1 stopped on → فَكَآئِن"
+  - "khalaf_an_hamzah 22:45:1 stopped on → فَكَأَيِّن (tahqiq) | فَكَا۬يِّن (tashil)"
+  - "khallad 22:45:1 stopped on → فَكَا۬يِّن (tashil) | فَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 22:48:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 22:48:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 22:48:1 stopped on → وَكَأَيِّن (tahqiq) | وَكَا۬يِّن (tashil)"
+  - "khallad 22:48:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 29:60:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 29:60:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 29:60:1 stopped on → وَكَأَيِّن (tahqiq) | وَكَا۬يِّن (tashil)"
+  - "khallad 29:60:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 47:13:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 47:13:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 47:13:1 stopped on → وَكَأَيِّن (tahqiq) | وَكَا۬يِّن (tashil)"
+  - "khallad 47:13:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+  - "qalun, warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 65:8:1 stopped on → وَكَأَيِّن"
+  - "bazzi, qunbul 65:8:1 stopped on → وَكَآئِن"
+  - "khalaf_an_hamzah 65:8:1 stopped on → وَّكَأَيِّن (tahqiq) | وَّكَا۬يِّن (tashil)"
+  - "khallad 65:8:1 stopped on → وَكَا۬يِّن (tashil) | وَكَأَيِّن (tahqiq)"
+- page: 181
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Māl at the four places (mā li-hādhā r-rasūl, al-Furqān; mā li-hādhā l-kitāb, al-Kahf; fa-mā li-hāʾulāʾi l-qawm, al-Nisāʾ; fa-mā li-lladhīna kafarū, al-Maʿārij): Abū ʿAmr stops on mā."
+  places: ["25:7:2", "18:49:10", "4:78:30", "70:36:1"]
+  engine_checked:
+  - "duri_abuamr, susi 4:78:30 stopped on → فَمَا (on_ma_mal) | فَمَالِ (on_lam)"
+  - "duri_abuamr, susi 18:49:10 stopped on → مَا (on_ma_mal) | مَالِ (on_lam)"
+  - "duri_abuamr, susi 25:7:2 stopped on → مَا (on_ma_mal) | مَالِ (on_lam)"
+  - "duri_abuamr, susi 70:36:1 stopped on → فَمَا (on_ma_mal) | فَمَالِ (on_lam)"
+- page: 181
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī at the four places of māl: khulf, one riwāyah stops on mā, the other on the lām (in that order on the page)."
+  places: ["25:7:2", "18:49:10", "4:78:30", "70:36:1"]
+  engine_checked:
+  - "abul_harith, duri_kisai 4:78:30 stopped on → فَمَا (on_ma_mal) | فَمَالِ (on_lam)"
+  - "abul_harith, duri_kisai 18:49:10 stopped on → مَا (on_ma_mal) | مَالِ (on_lam)"
+  - "abul_harith, duri_kisai 25:7:2 stopped on → مَا (on_ma_mal) | مَالِ (on_lam)"
+  - "abul_harith, duri_kisai 70:36:1 stopped on → فَمَا (on_ma_mal) | فَمَالِ (on_lam)"
+- page: 181
+  n: 9
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The rest stop on the lām of māl (written separate from what follows)."
+  places: ["25:7:2", "18:49:10", "4:78:30", "70:36:1"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 4:78:30 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 18:49:10 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 25:7:2 stopped on → مَالِ (on_lam) | مَا (on_ma_mal)"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad 70:36:1 stopped on → فَمَالِ (on_lam) | فَمَا (on_ma_mal)"
+- page: 181
+  n: 10
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Nashr holds right that every reader may stop on either mā or the lām at these places; the stop on either is only one of testing or need, not of choice, and the start may not be from the lām or what follows (continues on 182: the reader must go back and start from māl hādhā / fa-māl)."
+  places: ["25:7:2", "18:49:10", "4:78:30", "70:36:1"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 4:78:30 resumes → 4:78:30"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 18:49:10 resumes → 18:49:10"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 25:7:2 resumes → 25:7:2"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 70:36:1 resumes → 70:36:1"
+- page: 182
+  n: 1
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī and Abū ʿAmr stop on ayyuh at the three places written without alif (yā ayyuha s-sāḥir, al-Zukhruf; ayyuha l-muʾminūn, al-Nūr; ayyuha th-thaqalān, al-Raḥmān) with an alif, as pronounced; in waṣl they drop it."
+  places: ["43:49:2", "24:31:75", "55:31:3"]
+  engine_checked:
+  - "abul_harith, duri_kisai 43:49:2 stopped on → يَٰٓأَيُّهَا (alif_ayyuha)"
+  - "duri_abuamr, susi 43:49:2 stopped on → يَٰأَيُّهَا (alif_ayyuha)"
+  - "abul_harith, duri_kisai, duri_abuamr, susi 24:31:75 stopped on → أَيُّهَا (alif_ayyuha)"
+  - "abul_harith, duri_kisai, duri_abuamr, susi 55:31:3 stopped on → أَيُّهَا (alif_ayyuha)"
+- page: 182
+  n: 2
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  ruling: "Ibn ʿĀmir reads the hāʾ of ayyuh with ḍamm in waṣl at the three places (following the ḍammah of the yāʾ before it) and makes it sākin at a stop."
+  places: ["43:49:2", "24:31:75", "55:31:3"]
+  engine_checked:
+  - "hisham, ibn_dhakwan 43:49:2 → يَٰٓأَيُّهُ"
+  - "hisham, ibn_dhakwan 24:31:75 → أَيُّهُ"
+  - "hisham, ibn_dhakwan 55:31:3 → أَيُّهُ"
+  - "hisham, ibn_dhakwan 43:49:2 stopped on → يَٰٓأَيُّهُ"
+  - "hisham, ibn_dhakwan 24:31:75 stopped on → أَيُّهُ"
+  - "hisham, ibn_dhakwan 55:31:3 stopped on → أَيُّهُ"
+- page: 182
+  n: 3
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The rest read the hāʾ of ayyuh with fatḥ in waṣl; at a stop they (and Ibn ʿĀmir) make the hāʾ sākin, without alif."
+  places: ["43:49:2", "24:31:75", "55:31:3"]
+  engine_checked:
+  - "hafs 43:49:2 → يَٰٓأَيُّهَ (fatḥah in waṣl)"
+- page: 182
+  n: 4
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Elsewhere ayyuhā is written with its alif and every reader stops on it with the alif, by consensus."
+  engine_checked:
+  - "qalun, bazzi, qunbul, duri_abuamr, susi 2:21:1 stopped on → يَٰأَيُّهَا"
+  - "warsh, hisham, ibn_dhakwan, shuba, hafs, abul_harith, duri_kisai 2:21:1 stopped on → يَٰٓأَيُّهَا"
+  - "khalaf_an_hamzah 2:21:1 stopped on → يَّٰٓأَيُّهَا (tahqiq) | يَّٰٓا۬يُّهَا (tashil_madd) | يَّٰا۬يُّهَا (tashil_qasr)"
+  - "khallad 2:21:1 stopped on → يَٰٓا۬يُّهَا (tashil_madd) | يَٰا۬يُّهَا (tashil_qasr) | يَٰٓأَيُّهَا (tahqiq)"
+- page: 182
+  n: 5
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Wayka'anna llāha and wayka'annahu (al-Qaṣaṣ): all readers but al-Kisāʾī and Abū ʿAmr stop at the end of the word as the muṣḥaf writes it (on the nūn and on the hāʾ)."
+  places: ["28:82:7", "28:82:23"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs 28:82:7 stopped on → وَيۡكَأَنَّ"
+  - "khalaf_an_hamzah, khallad 28:82:7 stopped on → وَيۡكَا۬نَّ (tashil)"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs 28:82:23 stopped on → وَيۡكَأَنَّهُۥ"
+  - "khalaf_an_hamzah, khallad 28:82:23 stopped on → وَيۡكَا۬نَّهُۥ (tashil)"
+- page: 182
+  n: 6
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Al-Kisāʾī stops on the yāʾ (way) of wayka'anna / wayka'annahu, and may then start from the kāf."
+  places: ["28:82:7", "28:82:23"]
+  engine_checked:
+  - "abul_harith, duri_kisai 28:82:7 stopped on → وَيۡكَأَنَّ (whole_word) | وَيۡ (on_ya_wayka)"
+  - "abul_harith, duri_kisai 28:82:23 stopped on → وَيۡكَأَنَّهُۥ (whole_word) | وَيۡ (on_ya_wayka)"
+  - "abul_harith, duri_kisai 28:82:7 resumes on_ya_wayka → 28:82:7 كَأَنَّ"
+  - "abul_harith, duri_kisai 28:82:23 resumes on_ya_wayka → 28:82:23 كَأَنَّهُۥ"
+- page: 182
+  n: 7
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "Abū ʿAmr stops on the kāf (wayka) and may then start from anna llāha / annahu."
+  places: ["28:82:7", "28:82:23"]
+  engine_checked:
+  - "duri_abuamr, susi 28:82:7 stopped on → وَيۡكَأَنَّ (whole_word) | وَيۡكَ (on_kaf)"
+  - "duri_abuamr, susi 28:82:23 stopped on → وَيۡكَأَنَّهُۥ (whole_word) | وَيۡكَ (on_kaf)"
+  - "duri_abuamr, susi 28:82:7 resumes on_kaf → 28:82:7 أَنَّ"
+  - "duri_abuamr, susi 28:82:23 resumes on_kaf → 28:82:23 أَنَّهُۥ"
+- page: 182
+  n: 8
+  state: "holds"
+  data: "agrees"
+  engine: "agrees"
+  stop: true
+  ruling: "The shāriḥ: the sound way is to stop on the whole word and start from wayka'anna llāha / wayka'annahu, following the rasm and analogy."
+  places: ["28:82:7", "28:82:23"]
+  engine_checked:
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs 28:82:7 stopped on → وَيۡكَأَنَّ"
+  - "duri_abuamr, susi 28:82:7 stopped on → وَيۡكَأَنَّ (whole_word) | وَيۡكَ (on_kaf)"
+  - "khalaf_an_hamzah, khallad 28:82:7 stopped on → وَيۡكَا۬نَّ (tashil)"
+  - "abul_harith, duri_kisai 28:82:7 stopped on → وَيۡكَأَنَّ (whole_word) | وَيۡ (on_ya_wayka)"
+  - "qalun, warsh, bazzi, qunbul, hisham, ibn_dhakwan, shuba, hafs 28:82:23 stopped on → وَيۡكَأَنَّهُۥ"
+  - "duri_abuamr, susi 28:82:23 stopped on → وَيۡكَأَنَّهُۥ (whole_word) | وَيۡكَ (on_kaf)"
+  - "khalaf_an_hamzah, khallad 28:82:23 stopped on → وَيۡكَا۬نَّهُۥ (tashil)"
+  - "abul_harith, duri_kisai 28:82:23 stopped on → وَيۡكَأَنَّهُۥ (whole_word) | وَيۡ (on_ya_wayka)"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 28:82:7 started on → وَيۡكَأَنَّ"
+  - "qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah, khallad, abul_harith, duri_kisai 28:82:23 started on → وَيۡكَأَنَّهُۥ"

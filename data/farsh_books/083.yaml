@@ -1,0 +1,82 @@
+# Sūrah 83: what al-Wāfī, al-Īḍāḥ and al-Budūr state of its farsh (mushaf_core/farsh.py says the form)
+- place: ['83:14:2']
+  words: بَلۡۜ
+  options:
+  - readers: [hafs]
+    khulf: []
+    reading: سكتة لطيفة دون قطع نفس
+    cite: wafi 310
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بترك السكت
+    cite: wafi 310
+- place: ['83:24:1']
+  words: تَعۡرِفُ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: بضم التاء وفتح الراء على البناء للمجهول
+    cite: idah 388
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: على أصله كالجماعة
+    cite: idah 388
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 388
+    base: true
+- place: ['83:24:4']
+  words: نَضۡرَةَ
+  options:
+  - readers: [ibn_wardan, ibn_jammaz, ruways, rawh]
+    khulf: []
+    reading: برفع التاء
+    cite: idah 388
+  - readers: [ishaq, idris]
+    khulf: []
+    reading: على أصله كالجماعة
+    cite: idah 388
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, abul_harith, duri_kisai]
+    khulf: []
+    reading: كحفص (غير مذكورين)
+    cite: idah 388
+    base: true
+- place: ['83:26:1']
+  words: خِتَٰمُهُۥ
+  options:
+  - readers: [abul_harith, duri_kisai]
+    khulf: []
+    reading: بفتح الخاء وتقديم المد
+    cite: wafi 378
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, hafs, khalaf_an_hamzah,
+      khallad, ibn_wardan, ibn_jammaz, ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بكسر الخاء وبعدها تاء مفتوحة بعدها ألف
+    cite: wafi 378
+    base: true
+- place: ['83:31:6']
+  words: فَكِهِينَ
+  options:
+  - readers: [hafs]
+    khulf: []
+    reading: بالقصر أي بحذف الألف بعد الفاء
+    cite: wafi 378
+    base: true
+  - readers: [qalun, warsh, bazzi, qunbul, duri_abuamr, susi, hisham, ibn_dhakwan, shuba, khalaf_an_hamzah, khallad,
+      abul_harith, duri_kisai]
+    khulf: []
+    reading: بالمد أي بإثبات الألف بعد الفاء
+    cite: wafi 378
+  - readers: [ibn_wardan, ibn_jammaz]
+    khulf: []
+    reading: بحذف الألف بعد الفاء
+    cite: idah 345
+  - readers: [ruways, rawh, ishaq, idris]
+    khulf: []
+    reading: بالمد على أصلهما
+    cite: idah 345

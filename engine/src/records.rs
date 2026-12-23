@@ -1,0 +1,395 @@
+//! The words of a reading with the rules that made them: what the page draws from.
+//!
+//! A word has one record for each choice key a rule asked on it, in the order the choices are listed, and one for the
+//! feature of a farsh text. A record's marks (`at`) are the letters its value decides: those that differ between the word
+//! with the value read and the word with Ḥafṣ's value at the same site (or with no rule, where his reading has no such
+//! site), as far as the text shows a change from the word before the uṣūl. A site read with Ḥafṣ's value marks nothing.
+//! A mark is followed by the letter's id, so a letter written or dropped later does not move it; at the stop it is moved to
+//! the stop form by the word's letters.
+use crate::choices::{Asked, Choices, HafsRun, Ran, Resolved, Ways, is_part};
+use crate::data::{Feature, Res};
+use crate::difflib;
+use crate::rawi::Rawi;
+use crate::rules::{Ctx, Passage, Reader, Rule as RuleFn, Site, Stratum, Touched, rasm, run_stratum};
+use crate::seg::{Id, Word as Segs};
+use crate::slot::Slot;
+use crate::span::{Chosen, Farsh};
+use crate::statements::{ChoiceKey, Record};
+use crate::text::{self, Cl};
+use crate::vocab::{Key, Val};
+use crate::write;
+use serde::ser::{SerializeMap, SerializeStruct, Serializer};
+use serde::Serialize;
+use std::collections::HashMap;
+use std::sync::Arc;
+
+/// The category of a farsh text's feature.
+pub const FARSH_FEATURE: &str = "farsh_feature";
+
+/// Letters of a word, by cluster.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
+pub struct Mark {
+    pub slot: Slot,
+    pub clusters: Vec<usize>,
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize)]
+pub struct Rule<'e> {
+    /// The key read, or [`FARSH_FEATURE`].
+    pub cat: &'e str,
+    /// The table and the name of its case (a farsh feature has no case).
+    pub table: &'e str,
+    pub case: &'e str,
+    /// The values the passage offers, with their pages.
+    #[serde(serialize_with = "as_map")]
+    pub wujuh: Arc<Ways>,
+    pub chosen: &'e str,
+    pub text_visible: bool,
+    pub at: Vec<Mark>,
+    pub feature: Option<&'e Feature>,
+}
+
+fn as_map<S: Serializer>(w: &Arc<Ways>, s: S) -> Result<S::Ok, S::Error> {
+    let mut m = s.serialize_map(Some(w.len()))?;
+    for (k, v) in w.iter() {
+        m.serialize_entry(k, v)?;
+    }
+    m.end()
+}
+
+/// One of the rāwī's options at a farsh word.
+#[derive(Clone, PartialEq, Debug)]
+pub struct FarshOption<'e> {
+    pub o: &'e crate::data::Opt,
+    pub khulf: bool,
+    pub entry: &'e str,
+}
+impl Serialize for FarshOption<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut m = s.serialize_struct("Option", 5)?;
+        m.serialize_field("reading", &self.o.reading)?;
+        m.serialize_field("cite", &self.o.cite)?;
+        m.serialize_field("base", &self.o.base)?;
+        m.serialize_field("khulf", &self.khulf)?;
+        m.serialize_field("entry", self.entry)?;
+        m.end()
+    }
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize)]
+pub struct Word<'e> {
+    pub slot: Slot,
+    /// The muṣḥaf's own word, or an added word's text.
+    pub hafs: &'e str,
+    /// The word as read, at the stop its stop form; none for a farsh word with no written text.
+    pub text: Option<String>,
+    pub farsh: Vec<FarshOption<'e>>,
+    pub rules: Vec<Rule<'e>>,
+    pub stop: bool,
+    /// The stop form's label.
+    pub waqf: Option<String>,
+    /// What al-Budūr says of the word's place in its taḥrīrāt.
+    pub tahrir: &'e [serde_json::Value],
+    /// `hafs`, `farsh_text` or `none`.
+    pub source: &'static str,
+    pub wanted: Option<&'e serde_json::Value>,
+}
+
+/// A rule's act on a site, and the letters whose reading its value decides.
+pub(crate) fn act(
+    ctx: &mut Ctx,
+    rule: &RuleFn,
+    site: Site,
+    v: Val,
+    all: &[Slot],
+    hafs: &HafsRun,
+    ids: &mut u32,
+) -> (Option<Touched>, Vec<(usize, Option<Id>)>) {
+    let e = ctx.e;
+    if e.st.info(site.key).is_none_or(|k| k.record.is_none()) {
+        return ((rule.act)(ctx, site, v), vec![]);
+    }
+    let i = ctx.i + site.ask;
+    let cat = e.st.category(site.key);
+    // (none: Ḥafṣ's reading has no such site there)
+    let his = hafs.sites.contains(&(all[i], cat)).then(|| {
+        let tags = ctx.p.words[i].tags();
+        e.st.resolve(Rawi::HAFS, cat, all[i], tags).map(|a| a.values[0])
+    });
+    let his = his.and_then(|x| x.ok());
+    if his == Some(v) {
+        return ((rule.act)(ctx, site, v), vec![]);
+    }
+    let (lo, hi) = (ctx.i.saturating_sub(1), ctx.p.words.len().min(ctx.i + 3));
+    let mut copy = part(ctx.p, lo, hi);
+    copy.rasm.clear();
+    copy.form.clear();
+    let with_his = his.and_then(|h| (rule.act)(&mut Ctx { e, i: ctx.i - lo, p: &mut copy }, site, h)).unwrap_or_default();
+    let Some(touched) = (rule.act)(ctx, site, v) else { return (None, vec![]) };
+
+    let mut at: Vec<usize> = touched.iter().map(|t| t.0).chain(with_his.iter().map(|t| t.0 + lo)).collect();
+    at.sort_unstable();
+    at.dedup();
+    let mut marks = vec![];
+    for wi in at.into_iter().filter(|wi| (lo..hi).contains(wi)) {
+        let w = &mut ctx.p.words[wi];
+        let mut js = difflib::changed(&copy.words[wi - lo].segs, &w.segs);
+        if w.is_empty() && !copy.words[wi - lo].is_empty() {
+            js = vec![0];
+        }
+        for j in js {
+            let id = w.get_mut(j).map(|x| {
+                if x.id.is_none() {
+                    *ids += 1;
+                    x.id = Id(*ids);
+                }
+                x.id
+            });
+            if !marks.iter().any(|m: &(usize, Option<Id>)| m.0 == wi && m.1.map(|x| x.0) == id.map(|x| x.0)) {
+                marks.push((wi, id));
+            }
+        }
+    }
+    (Some(touched), marks)
+}
+
+/// Some words of a passage as a passage.
+fn part(p: &Passage, lo: usize, hi: usize) -> Passage {
+    Passage {
+        words: p.words[lo..hi].to_vec(),
+        stops: p.stops.iter().filter(|x| (lo..hi).contains(x)).map(|x| x - lo).collect(),
+        ras_ay: p.ras_ay,
+        ha_tanith: p.ha_tanith,
+        rasm: p.rasm.clone(),
+        form: p.form.clone(),
+        join: p.join.iter().filter(|x| (lo..hi).contains(&x.0)).map(|x| (x.0 - lo, x.1)).collect(),
+    }
+}
+
+/// The clusters of a text with each one's marks in one order: a farsh text typed in another order than the writer's is the
+/// same letters.
+fn sorted(t: &str) -> Vec<Vec<char>> {
+    text::clusters(t)
+        .iter()
+        .map(|c| {
+            let mut v = c.chars().to_vec();
+            v[1..].sort_unstable();
+            v
+        })
+        .collect()
+}
+
+/// The cluster of one text that is cluster `i` of another, by the letters.
+pub fn map_cluster(before: &[Cl], after: &[Cl], i: usize) -> usize {
+    let b = |cs: &[Cl]| cs.iter().map(|c| c.chars()[0]).collect::<Vec<_>>();
+    difflib::carried(&b(before), &b(after), i)
+}
+
+/// The stop's own rules, which ask only for the values that are one thing for the rāwī, and the form.
+struct AtStop<'a> {
+    c: &'a Choices<'a>,
+    first: usize,
+}
+impl Reader for AtStop<'_> {
+    fn value(&mut self, p: &Passage, s: &Site, i: usize) -> Res<Val> {
+        if s.key == Key::Waqf {
+            return Ok(Val::None);
+        }
+        let slot = self.c.span.all[i + self.first];
+        Ok(self.c.e.st.resolve(self.c.rawi, s.key, slot, p.words[i].tags())?.values[0])
+    }
+}
+
+impl<'e> Choices<'e> {
+    /// The reading of a choice, word by word. `marks`: with the letters each rule changed; without them only a farsh
+    /// feature has its letter, in the word before its stop form.
+    pub fn read(&self, choice: &Chosen, marks: bool) -> Res<Vec<Word<'e>>> {
+        let r = self.resolve(choice, marks)?;
+        self.words(&r, marks)
+    }
+
+    /// The same for any choice: one with a farsh, a start or a join of its own is another passage.
+    pub fn read_any(&self, choice: &Chosen) -> Res<Vec<Word<'e>>> {
+        let mut choice = choice.clone();
+        if choice.keys().any(|k| is_part(k)) {
+            let c = self.e.choices(self.rawi, self.at, self.stop, &choice, false)?;
+            c.unhide(&mut choice);
+            return c.read(&choice, false);
+        }
+        self.unhide(&mut choice);
+        self.read(&choice, false)
+    }
+    /// A choice without the keys that are hidden in the passage.
+    pub fn unhide(&self, choice: &mut Chosen) {
+        let hidden = self.hidden();
+        choice.retain(|k, _| ChoiceKey::parse(k).is_none_or(|k| !hidden.contains(&k)));
+    }
+
+    /// The word stopped on, as its stop form leaves it.
+    pub(crate) fn stopped(&self, r: &Resolved) -> Res<Segs> {
+        let k = self.span.len() - 1;
+        let lo = k.saturating_sub(1);
+        let mut p = part(&r.ran.p, lo, r.ran.p.words.len());
+        p.form = r.waqf.as_ref().map(|w| w.0.clone()).unwrap_or_default();
+        run_stratum(self.e, &mut p, Stratum::F, &mut AtStop { c: self, first: lo })?;
+        Ok(p.words.swap_remove(k - lo))
+    }
+
+    pub fn words(&self, r: &Resolved, marks: bool) -> Res<Vec<Word<'e>>> {
+        let (sp, ran) = (&self.span, &*r.ran);
+        let n = sp.len();
+        let before = &ran.p.words;
+        let text = |i: usize| {
+            write::write(&before[i], &self.e.d.sign(sp.all[i])).map_err(|e| format!("{} {}: {e}", self.rawi.name(), sp.all[i]))
+        };
+        let mut rules: Vec<Vec<Rule>> = vec![vec![]; n];
+        let mut marker = Marker { c: self, ran, words: HashMap::new() };
+        for k in self.recorded(r) {
+            let a = &ran.asked[k];
+            let at = if marks { marker.marks(a, &text)? } else { vec![] };
+            rules[a.i].push(self.rule(a, r, at));
+        }
+        let mut out: Vec<Word> = Vec::with_capacity(n);
+        for (i, mut rules) in rules.into_iter().enumerate() {
+            let slot = sp.all[i];
+            let before = text(i)?;
+            let group = match &sp.farsh[i] {
+                Farsh::Text(g) => Some(*g),
+                _ => None,
+            };
+            if let Some((g, f)) = group.and_then(|g| Some((g, g.feature.as_ref()?)))
+                && !before.is_empty()
+            {
+                let k = map_cluster(&text::clusters(&g.text), &text::clusters(&before), f.at);
+                let ways = self.e.groups(self.rawi, slot).iter().map(|g| (g.key(), g.from.clone().unwrap_or_default())).collect();
+                rules.push(Rule {
+                    cat: FARSH_FEATURE,
+                    table: "farsh_text",
+                    case: "",
+                    wujuh: Arc::new(ways),
+                    chosen: &f.name,
+                    text_visible: false,
+                    at: vec![Mark { slot, clusters: vec![k] }],
+                    feature: Some(f),
+                });
+            }
+            let source = match sp.farsh[i] {
+                Farsh::Hafs => "hafs",
+                Farsh::Text(_) => "farsh_text",
+                Farsh::Unwritten => "none",
+            };
+            let mut w = Word {
+                slot,
+                hafs: self.e.d.hafs_text(slot),
+                text: None,
+                farsh: self.e.farsh_options(sp.reader(slot), slot).collect(),
+                rules,
+                stop: sp.stop && i + 1 == n,
+                waqf: None,
+                tahrir: self.e.tahrir.get(&slot).map_or(&[], |v| v),
+                source,
+                wanted: group.and_then(|g| g.wanted.as_ref()),
+            };
+            if let (Some(form), true) = (&r.waqf, w.stop) {
+                let sign = self.e.d.sign(slot);
+                let after = write::write(&self.stopped(r)?, &sign).map_err(|e| format!("{} {slot}: {e}", self.rawi.name()))?;
+                w.waqf = Some(form.0.clone());
+                if marks && after != before {
+                    let (a, b) = (text::clusters(&before), text::clusters(&after));
+                    let near = out.last_mut().into_iter().chain([&mut w]);
+                    for m in near.flat_map(|w| &mut w.rules).flat_map(|r| &mut r.at).filter(|m| m.slot == slot) {
+                        m.clusters.iter_mut().for_each(|c| *c = map_cluster(&a, &b, *c));
+                        m.clusters.sort_unstable();
+                        m.clusters.dedup();
+                    }
+                }
+                w.text = Some(after);
+            } else if source != "none" {
+                w.text = Some(before);
+            }
+            out.push(w);
+        }
+        Ok(out)
+    }
+
+    /// The questions of a reading its words have records of, a word's in the order of its rules.
+    pub(crate) fn recorded(&self, r: &Resolved) -> Vec<usize> {
+        self.kept(&r.ran, |a| a.i < self.span.len() && !self.no_arid(a, r))
+    }
+
+    /// The madd of the stop, where the stop chosen leaves it no place.
+    fn no_arid(&self, a: &Asked, r: &Resolved) -> bool {
+        if a.key != Key::MaddArid || self.span.rasm.is_empty() || !self.at_stop(a) {
+            return false;
+        }
+        let f = rasm::Form::chosen(&self.span.rasm, r.waqf.as_ref().map_or("", |w| &w.0));
+        f.is_some_and(|f| !f.arid(&r.ran.p.words[a.i]))
+    }
+
+    fn rule(&self, a: &Asked, r: &Resolved, at: Vec<Mark>) -> Rule<'e> {
+        let (st, k) = (&self.e.st, a.answer.key);
+        let cat = a.answer.base;
+        // (a key that is a choice of its own inside a category has its own record)
+        let own = if k.at.is_none() && k.key != cat { k.key } else { cat };
+        let record: Option<&Record> = st.info(own).and_then(|i| i.record.as_ref());
+        let table = record.map_or("", |r| &r.table);
+        let mut case = "";
+        if let Some(r) = record.filter(|r| !r.table.is_empty()) {
+            let n = if a.near && a.key == Key::IdghamKabir { r.cases.get("mutaqāribayn").copied().or(r.case) } else { r.case };
+            case = n.and_then(|n| self.e.cases.get(table)?.get(&n)).map_or("", |c| c);
+        }
+        let (wujuh, chosen) = if self.started(a) {
+            (Arc::new(vec![(a.value.name().to_owned(), vec![])]), a.value)
+        } else {
+            let ways = self.avail.get(&k).cloned().unwrap_or_else(|| Arc::new(self.e.ways(self.rawi, &a.answer)));
+            (ways, r.selection.get(&k).copied().unwrap_or(a.value))
+        };
+        // (of the ways of a merged letter one is drawn: the sign of Ḥamzah's full madd before it)
+        let text_visible = record.is_none_or(|r| r.drawn) || chosen == Val::IdghamIshba;
+        Rule { cat: cat.name(), table, case, wujuh, chosen: chosen.name(), text_visible, at, feature: None }
+    }
+}
+
+/// A word before the stop form, for the marks on it.
+struct Marked {
+    /// Per segment: its cluster in the text.
+    cluster: Vec<usize>,
+    /// The clusters that differ from the word before the uṣūl.
+    changed: Vec<usize>,
+}
+struct Marker<'a, 'e> {
+    c: &'a Choices<'e>,
+    ran: &'a Ran,
+    words: HashMap<usize, Marked>,
+}
+impl Marker<'_, '_> {
+    fn marks(&mut self, a: &Asked, text: &impl Fn(usize) -> Res<String>) -> Res<Vec<Mark>> {
+        let mut out: Vec<(usize, Vec<usize>)> = vec![];
+        for (wi, id) in &a.marks {
+            let Some(w) = self.ran.p.words.get(*wi).filter(|w| wi.abs_diff(a.i) <= 1 && !w.is_empty()) else { continue };
+            let j = match id {
+                None => Some(w.len() - 1),
+                Some(id) => w.iter().position(|x| x.id.0 == id.0),
+            };
+            let Some(j) = j else { continue };
+            if !self.words.contains_key(wi) {
+                let starts = write::starts(w);
+                let cluster = (0..w.len()).map(|j| starts.partition_point(|s| *s <= j) - 1).collect();
+                let changed = difflib::changed(&sorted(self.c.span.text(*wi)), &sorted(&text(*wi)?));
+                self.words.insert(*wi, Marked { cluster, changed });
+            }
+            let m = &self.words[wi];
+            let c = m.cluster[j];
+            if m.changed.contains(&c) {
+                match out.iter_mut().find(|x| x.0 == *wi) {
+                    Some(x) if x.1.contains(&c) => {}
+                    Some(x) => x.1.push(c),
+                    None => out.push((*wi, vec![c])),
+                }
+            }
+        }
+        out.sort_unstable();
+        out.iter_mut().for_each(|x| x.1.sort_unstable());
+        Ok(out.into_iter().map(|(i, clusters)| Mark { slot: self.c.span.all[i], clusters }).collect())
+    }
+}

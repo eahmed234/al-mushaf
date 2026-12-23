@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F1E1">
+  <title>al-Mushaf</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="al-Mushaf">
+  <script>
+    // the page colour before the first paint, so that night never flashes paper (src/theme.ts says the same)
+    (function () {
+      var c;
+      try { c = JSON.parse(localStorage.getItem("al-mushaf:reader:v1")).colour; } catch (e) { return; }
+      if (c === "night" || (c === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "night");
+        document.querySelector("meta[name=theme-color]").setAttribute("content", "#12110D");
+      }
+    })();
+  </script>
+  <style>
+    /* "Madinah print": cream ground, paper sheets, deep green for what acts, gold for hairlines only (never text).
+       The colours of the marks on the page are web/src/style.ts's, not these. */
+    :root {
+      color-scheme: light;
+      --ground: #F7F1E1; --paper: #FBF7EC; --green: #1F5B45; --green-dark: #143D2E; --ink: #2A2118; --muted: #5E5345;
+      --gold: #B08D3C; --gold-text: #7A5F1E; --outline: #C9B98F; --hair: #E6DABB; --grabber: #B9A77C; --sel: #E1EADB;
+      --refuse: #8A2F1B; --refuse-bg: #F8E9E1; --refuse-line: #A6432B; --flash: #F1E3BF; --tint: #F1E3BF;
+      /* the older names the options panel uses, mapped onto the palette */
+      --bg: var(--ground); --surface: var(--paper); --line: var(--hair); --line-strong: var(--outline);
+      --text: var(--ink); --text-2: var(--muted); --accent: var(--green);
+      --ui: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --ar: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Arabic Typesetting", serif;
+      --ease: cubic-bezier(.2, 0, 0, 1);
+      --sheet-shadow: 0 -6px 24px rgba(42, 33, 24, .16);
+      --bar-shadow: 0 0 20px rgba(42, 33, 24, .14);
+      --pop-shadow: 0 8px 28px rgba(42, 33, 24, .16);
+      --page-shadow: 0 1px 2px rgba(42, 33, 24, .05), 0 6px 18px rgba(42, 33, 24, .06);
+      --note-shadow: 0 4px 14px rgba(42, 33, 24, .12);
+      --scrim: rgba(42, 33, 24, .25); --bar-bg: rgba(247, 241, 225, .97);
+      --field: #FFFDF6; --placeholder: #6E6253; --head-line: #D9C9A0; --on-green: #DDE7D6; --tag-ink: #5C4510;
+      font-family: var(--ui);
+      accent-color: var(--green);
+      scrollbar-color: var(--outline) transparent;
+    }
+    /* night (View, Page colour): the same names on a dark ground, `--paper` the drawn page's (night.ts PAPER), the green
+       and the gold in lighter forms. test/theme.test.ts holds every text on its ground to 4.5:1 */
+    :root[data-theme=night] {
+      color-scheme: dark;
+      --ground: #12110D; --paper: #191712; --green: #8FC9A9; --green-dark: #B9E0CB; --ink: #ECE4D2; --muted: #B3AA96;
+      --gold: #8C7536; --gold-text: #D6B563; --outline: #5C543C; --hair: #302B20; --grabber: #7D7153; --sel: #233629;
+      --refuse: #F2A692; --refuse-bg: #35190F; --refuse-line: #C0604A; --flash: #3A311A; --tint: #3A311A;
+      --sheet-shadow: 0 -6px 24px rgba(0, 0, 0, .5);
+      --bar-shadow: 0 0 20px rgba(0, 0, 0, .5);
+      --pop-shadow: 0 8px 28px rgba(0, 0, 0, .55);
+      --page-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
+      --note-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+      --scrim: rgba(0, 0, 0, .55); --bar-bg: rgba(18, 17, 13, .97);
+      --field: #221F17; --placeholder: #A29A87; --head-line: #4A422C; --on-green: #1E3529; --tag-ink: #EBCF8B;
+    }
+    * { box-sizing: border-box; }
+    ::selection { background: var(--sel); color: var(--ink); }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--ground); color: var(--ink); font-size: 14px; display: flex; flex-direction: column;
+      height: 100dvh; overflow: hidden; }
+    [hidden] { display: none !important; }
+    .dev-only { display: none !important; }
+    body.dev .dev-only { display: flex !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+      white-space: nowrap; border: 0; }
+    [lang=ar] { font-family: var(--ar); }
+
+    /* --- controls --- */
+    select, input[type=number], button { font: inherit; color: var(--ink); height: 36px; padding: 0 12px;
+      background: var(--paper); border: 1px solid var(--outline); border-radius: 10px;
+      transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+    select:hover, input[type=number]:hover, button:hover:not(:disabled) { border-color: var(--green); }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    input[type=number] { width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+    input[type=checkbox] { accent-color: var(--green); width: 20px; height: 20px; margin: 0; flex: none; }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-weight: 500; }
+    button:active:not(:disabled) { transform: scale(.98); }
+    button:disabled { color: var(--muted); cursor: default; opacity: .55; }
+    button svg, .ico { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round;
+      stroke-linejoin: round; flex: none; }
+    button.x { width: 44px; height: 44px; padding: 0; border: 0; background: none; flex: none; }
+    button.x:hover:not(:disabled) { background: var(--hair); }
+    button.link { display: inline; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--green);
+      text-decoration: underline; text-underline-offset: 3px; font-size: inherit; font-weight: 500; }
+
+    /* --- the bar: on a wide screen one slim row; on a phone two bars summoned by a tap over the page --- */
+    #bar { display: flex; align-items: center; gap: 10px 14px; min-height: 56px; padding: 8px 20px; flex: none;
+      background: var(--ground); border-bottom: 1px solid var(--gold); position: relative; z-index: 10; }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-right: 4px; white-space: nowrap; }
+    .brand b { font-weight: 600; font-size: 15px; color: var(--green); }
+    .brand span { color: var(--muted); font-size: 13px; }
+    /* the rāwī: "Warsh ʿan Nāfiʿ" and his Arabic name; the picker opens from it */
+    #rawi-open { justify-content: space-between; gap: 8px; min-width: 0; padding: 0 12px 0 14px; overflow: hidden; }
+    #rawi-open .rn { font-weight: 600; color: var(--green); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rawi-open .ra { color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; flex: none; }
+    #rawi-open svg { width: 16px; height: 16px; stroke: var(--green); }
+    /* where the bar is short of room (demo.ts fitBar): "ʿan al-Kisāʾī" goes first, then the Arabic name; the rāwī's
+       own name stays whole */
+    #rawi-open[data-fit=short] .rn2, #rawi-open[data-fit=shorter] .rn2, #rawi-open[data-fit=shorter] .ra { display: none; }
+    #rawi-open[aria-expanded=true], #cmp-open[aria-expanded=true] { border-color: var(--green); background: var(--sel); }
+    /* compare: on a wide screen "Compare with Qālūn" and Done; on a phone a two-segment switch, Change and Done */
+    #cmp-open .c-on, #cmp-open .c-ph, #cmp-switch, #cmp-done { display: none; }
+    body.comparing #cmp-open .c-off { display: none; }
+    body.comparing #cmp-open .c-on { display: inline; }
+    body.comparing #cmp-open { border-color: var(--green); }
+    #cmp-open b { color: var(--green); font-weight: 600; }
+    body.comparing #cmp-done { display: inline-flex; color: var(--green); border-color: var(--green); font-weight: 600; }
+    #cmp-switch { gap: 4px; padding: 3px; border: 1px solid var(--outline); border-radius: 15px; background: var(--paper); }
+    #cmp-switch button { flex: 1 1 0; min-width: 0; height: 44px; border: 0; border-radius: 12px; background: none; font-size: 15px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    #cmp-switch button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
+    #cmp-switch button:hover:not([aria-pressed=true]) { background: var(--hair); }
+    #pagebar { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+    #pagebar .pager, #pagebar .actions { display: contents; }
+    .pg { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; }
+    /* the pager's own field: Next and Previous step it, so no spin arrows */
+    #page { width: 4.25em; padding: 0 8px; -moz-appearance: textfield; appearance: textfield; }
+    #page::-webkit-inner-spin-button, #page::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    #pageinfo { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .brk { display: none; }
+
+    /* --- the page size: − , the state (a menu: Fit page, Fit width, Default), + --- */
+    #zoom { position: relative; display: inline-flex; align-items: stretch; height: 36px; flex: none; border: 1px solid var(--outline);
+      border-radius: 10px; background: var(--paper); }
+    #zoom > button { height: 34px; border: 0; border-radius: 0; background: none; position: relative; }
+    /* 44 px to the touch without a taller bar */
+    #zoom > button::after { content: ""; position: absolute; inset: -5px 0; }
+    #zoom > button:hover:not(:disabled) { background: var(--hair); }
+    #zoom-out, #zoom-in { width: 44px; padding: 0; }
+    #zoom-out { border-radius: 9px 0 0 9px; } #zoom-in { border-radius: 0 9px 9px 0; }
+    #zoom-mode { min-width: 6.75em; padding: 0 8px 0 10px; border-left: 1px solid var(--hair) !important;
+      border-right: 1px solid var(--hair) !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #zoom-mode svg { width: 14px; height: 14px; stroke: var(--muted); }
+    #zoom-mode[aria-expanded=true] { background: var(--sel); }
+    #zoom:hover { border-color: var(--green); }
+    #zoom-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 21; width: 260px; padding: 6px;
+      background: var(--paper); border: 1px solid var(--outline); border-radius: 14px; box-shadow: var(--pop-shadow);
+      display: flex; flex-direction: column; gap: 2px; }
+    #zoom-menu button { height: auto; min-height: 44px; padding: 6px 12px 6px 36px; border: 0; border-radius: 10px; background: none;
+      flex-direction: column; align-items: flex-start; gap: 0; text-align: left; position: relative; font-weight: 500; }
+    #zoom-menu button small { font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 400; }
+    #zoom-menu button:hover, #zoom-menu button:focus-visible { background: var(--hair); }
+    #zoom-menu button[aria-checked=true] { color: var(--green); font-weight: 600; }
+    #zoom-menu button[aria-checked=true]::before { content: ""; position: absolute; left: 14px; top: 50%; width: 10px; height: 5px;
+      margin-top: -5px; border: solid var(--green); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+    #pos { display: none; }
+    button.turn { font-weight: 600; }
+    #next { color: var(--green); border-color: var(--green); }
+    #options-open { white-space: nowrap; }
+    #options-open .n { font-size: 12px; color: var(--muted); font-weight: 400; }
+    #stats { color: var(--muted); font: 12px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+      flex: 1 0 100%; }
+    @media (min-width: 960.02px), (min-width: 720px) and (min-height: 480px), (min-width: 720px) and (pointer: fine), (min-width: 720px) and (pointer: none) {
+      /* One row where it fits: the rāwī, the pager and Go to; Compare, Key, the page size and View at the right end.
+         demo.ts fitBar measures it: the brand goes first, then the rāwī's "ʿan qāriʾ", then his Arabic name; past
+         that (about 720-1180 px) two rows, the rāwī and the view controls above, the pager and the page size below. */
+      #bar { flex-wrap: wrap; gap: 8px; padding: 10px 20px; }
+      #bar.nobrand .brand { display: none; }
+      #pagebar { display: contents; }
+      .brand { order: 0; } #rawi-open { order: 1; flex: none; max-width: 24em; }
+      #next { order: 2; margin-left: 8px; } .pg { order: 3; } #pageinfo { order: 4; } #prev { order: 5; }
+      #goto-open { order: 6; margin-left: 4px; }
+      #cmp-open { order: 7; margin-left: auto; } #cmp-done { order: 8; } #key-open { order: 9; } #options-open { order: 10; }
+      #zoom { order: 11; } #view-open { order: 12; } #stats { order: 14; }
+      #bar.rows .brand { display: none; }
+      #bar.rows #rawi-open { order: 1; } #bar.rows #cmp-open { order: 2; } #bar.rows #cmp-done { order: 3; }
+      #bar.rows #key-open { order: 4; } #bar.rows #options-open { order: 5; } #bar.rows #view-open { order: 6; }
+      #bar.rows .brk { display: block; order: 7; flex: 1 0 100%; height: 0; }
+      #bar.rows #next { order: 8; margin-left: 0; } #bar.rows .pg { order: 9; } #bar.rows #pageinfo { order: 10; }
+      #bar.rows #prev { order: 11; } #bar.rows #goto-open { order: 12; } #bar.rows #zoom { order: 13; margin-left: auto; }
+    }
+    @media (min-width: 961px) { #options-open { display: none; } }
+
+    /* --- the reading area: the page as large as fits, both ways --- */
+    .app { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px;
+      grid-template-rows: minmax(0, 1fr); }
+    .reader { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+    /* The reading area scrolls (both ways) when the page is larger than it; the bar above stays. The pages are centred
+       by auto margins, which give way to 0 when a page overflows, so its every edge can be scrolled to. */
+    main { flex: 1 1 auto; min-height: 0; display: flex; gap: 24px; padding: 14px 20px 10px; overflow: auto;
+      scrollbar-gutter: stable both-edges; overscroll-behavior: contain;
+      align-items: flex-start; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    /* a page larger than the area: the browser pans it (a sideways swipe turns the page only while nothing scrolls sideways) */
+    main[data-over=y] { touch-action: pan-y pinch-zoom; }
+    main[data-over=x] { touch-action: pan-x pan-y pinch-zoom; }
+    .page { flex: none; display: flex; flex-direction: column; align-items: center; margin-block: auto; --pw: 400px; }
+    .page:first-child { margin-left: auto; } .page:last-child { margin-right: auto; }
+    /* the neighbouring page while one slides (turner.ts): a box over the reading area, moved beside it */
+    .leaf { position: absolute; display: flex; gap: 24px; align-items: flex-start; overflow: hidden; scrollbar-gutter: stable both-edges;
+      background: var(--ground); pointer-events: none; user-select: none; -webkit-user-select: none; }
+    .leaf[data-from=left] { box-shadow: 1px 0 0 var(--hair); } .leaf[data-from=right] { box-shadow: -1px 0 0 var(--hair); }
+    .page.turn { animation: rise .28s var(--ease) both; }
+    .page.in-left { animation: in-left .2s var(--ease) both; }
+    .page.in-right { animation: in-right .2s var(--ease) both; }
+    .page h2 { margin: 0 0 2px; font-size: clamp(12px, calc(var(--pw) * .022), 15px); font-weight: 600; color: var(--muted); max-width: 100%; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; }
+    .page h2 .ref { font-weight: 400; font-variant-numeric: tabular-nums; }
+    :is(main, .leaf):not(.two) .page h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    body.dev :is(main, .leaf) .page h2 { position: static; width: auto; height: auto; clip: auto; }
+    /* the running head and the folio take their size from the page's width (--pw, set by fitPages): about the print's
+       proportion, never under 13 px; the head's ends line up with the text block (the page's 20/1040 margin) */
+    .rhead { width: 100%; padding: 0 calc(var(--pw) * .02 + 2px); display: flex; align-items: center; justify-content: space-between;
+      font-size: clamp(13px, calc(var(--pw) * .026), 22px); line-height: 1.7; color: var(--muted); }
+    .folio { display: flex; align-items: center; font-size: clamp(13px, calc(var(--pw) * .026), 22px); line-height: 1.7;
+      color: var(--muted); font-variant-numeric: tabular-nums; }
+    .placeholder .rhead { min-height: calc(clamp(13px, calc(var(--pw) * .026), 22px) * 1.7); }
+    .surface { position: relative; cursor: pointer; background: var(--paper); border: 1px solid var(--hair); border-radius: 3px;
+      box-shadow: var(--page-shadow); }
+    .surface > svg, .surface > canvas { display: block; width: 100%; height: auto; }
+    .placeholder .surface { display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: default; }
+    .placeholder .surface span { animation: breathe 1.6s ease-in-out infinite alternate; }
+    #notices:empty { display: none; }
+    #notices { display: grid; gap: 8px; padding: 12px 20px 0; }
+    #error:empty { display: none; }
+    #error { margin: 10px 20px 0; padding: 12px 16px; border-radius: 12px; color: var(--ink); background: var(--refuse-bg);
+      border: 1px solid var(--refuse-line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; }
+    #error p { margin: 0; flex: 1 1 16em; }
+    #error button { min-height: 44px; border-color: var(--refuse); color: var(--refuse); font-weight: 600; }
+    #error pre { flex: 1 0 100%; margin: 0; white-space: pre-wrap; font-size: 12px; color: var(--muted); }
+    /* the notes at the top: the first visit's, and the one for a link naming a rāwī that is not here (.notice's look) */
+    .topnote { display: flex; align-items: center; gap: 4px 10px; padding: 4px 4px 4px 16px; margin: 10px 20px 0; flex: none;
+      background: var(--paper); border: 1px solid var(--outline); border-radius: 12px; font-size: 14px; line-height: 1.45; }
+    .topnote span { flex: 1 1 auto; }
+    /* a link in a note: the line's height, a 43 px tap target from its padding (the negative margin gives the room back) */
+    .topnote button.link { min-height: 0; padding: 12px 0; margin: -12px 0; }
+    #pack-status { margin: 10px 20px 0; flex: none; }
+
+    /* transform only: the page at rest is fully visible whether or not the animation runs to its end */
+    @keyframes rise { from { transform: translateY(6px); } }
+    @keyframes in-left { from { transform: translateX(-16px); opacity: .4; } }
+    @keyframes in-right { from { transform: translateX(16px); opacity: .4; } }
+    @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .page.turn, .page.in-left, .page.in-right, .placeholder .surface span { animation: none; }
+      #bar, #pagebar, #panel, .sheet { transition: none !important; }
+    }
+
+    /* --- sheets (phone) and drop-downs (wide): the key and the view settings --- */
+    .sheet { position: fixed; z-index: 21; background: var(--paper); display: flex; flex-direction: column; overflow-y: auto;
+      overscroll-behavior: contain; }
+    .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--grabber); margin: 8px auto 0; flex: none; display: none; }
+    .sh-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 8px 18px; }
+    .sh-h h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+    .sh-h .sh-sub { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .sh-b { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+    .row { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px;
+      font-weight: 500; border-bottom: 1px solid var(--hair); padding: 4px 0; }
+    .row small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 400; }
+    .row select { min-height: 44px; }
+    #copy { min-height: 44px; margin-top: 6px; border-color: var(--green); color: var(--green); font-weight: 600; border-radius: 22px; }
+    .kinds { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .kinds span { display: inline-flex; align-items: center; gap: 6px; }
+    /* the three signs a dot stood for (layout.ts SIGN_FORMS), drawn as the page draws them */
+    #key-signs { list-style: none; margin: 0; padding: 0; }
+    .kinds .sg { width: 14px; height: 14px; flex: none; fill: var(--ink); }
+    /* the madd signs (src/madd_reader.ts), drawn from the same outlines as the page's */
+    #key-madd ul { list-style: none; margin: 4px 0 0; padding: 0; }
+    #key-madd p { margin: 0; }
+    .kinds .sg.madd { width: 30px; height: 22px; }
+    .kinds .sg.madd .none { fill: none; stroke: var(--muted); stroke-width: 16; stroke-dasharray: 44 36; }
+    .row.off, .row.off small { color: var(--muted); }
+    #legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    #legend li { min-height: 44px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--hair); padding: 4px 0;
+      font-size: 14px; line-height: 18px; }
+    #legend .sws { width: 40px; flex: none; display: flex; align-items: center; justify-content: center; }
+    .sw { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 6px; background: var(--muted); }
+    .sw.bar { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--muted); background: none; }
+    .sw.dash { border-top-style: dashed; }
+    #legend .lab { font-weight: 600; }
+    #legend .how { display: block; font-weight: 400; font-size: 12px; line-height: 16px; color: var(--muted); }
+    #key .empty { color: var(--muted); margin: 4px 0; }
+    /* the page size in the View sheet (a phone; the bar has it on a wider screen) */
+    .zrow, .zfit { display: none; }
+    .zgrp { display: inline-flex; align-items: center; gap: 4px; }
+    .zgrp button { width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+    .zgrp output { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .zfit, .pick { gap: 6px; padding: 3px; margin: 2px 0 6px; border: 1px solid var(--outline); border-radius: 25px; }
+    .pick { display: flex; }
+    .zfit button, .pick button { flex: 1 1 auto; height: 44px; border: 0; border-radius: 22px; background: none; white-space: nowrap; }
+    .zfit button { flex-basis: 0; }
+    .zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
+    .zfit button:hover:not([aria-pressed=true]), .pick button:hover:not([aria-pressed=true]) { background: var(--hair); }
+    .row.flat { border-bottom: 0; }
+    @media (min-width: 960.02px), (min-width: 720px) and (min-height: 480px), (min-width: 720px) and (pointer: fine), (min-width: 720px) and (pointer: none) {
+      .sheet { top: calc(var(--hh, 57px) + 6px); right: 16px; width: 360px; max-height: calc(100dvh - var(--hh, 57px) - 24px);
+        border: 1px solid var(--outline); border-radius: 14px; box-shadow: var(--pop-shadow); }
+    }
+
+    /* --- the rāwī picker and Go to: a sheet from the bottom (phone), a popover under the bar (wide) --- */
+    .modal .sh-b { gap: 8px; }
+    #rawi-body h3 { margin: 6px 0 0; padding-bottom: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--gold-text);
+      letter-spacing: .04em; border-bottom: 1px solid var(--head-line); }
+    #rawi-body h3:first-child { margin-top: 0; }
+    .qrow { display: flex; align-items: center; gap: 10px; }
+    .qrow .qn { width: 76px; flex: none; font-size: 13px; line-height: 16px; color: var(--muted); }
+    .qrow .pair { display: flex; gap: 8px; flex: 1 1 0; min-width: 0; }
+    button.rw { height: 52px; flex: 1 1 0; min-width: 0; padding: 0 6px; flex-direction: column; gap: 0; border-radius: 10px; }
+    button.rw .en { font-size: 14px; line-height: 18px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    button.rw .ar { font-size: 13px; line-height: 19px; color: var(--muted); font-weight: 400; max-width: 100%; overflow: hidden; white-space: nowrap; }
+    button.rw[aria-current=true] { background: var(--green); border-color: var(--green); color: var(--paper); }
+    button.rw[aria-current=true] .ar { color: var(--on-green); }
+    button.rw[aria-current=true]:focus-visible { outline-color: var(--green-dark); }
+    button.rw[aria-disabled=true] { border-style: dashed; color: var(--muted); cursor: default; background: none; }
+    button.rw[aria-disabled=true] .en::after { content: " · reading"; font-weight: 400; }
+    .shortcut { display: flex; align-items: center; gap: 10px; }
+    .shortcut button { flex: 1 1 auto; height: 44px; border-color: var(--green); color: var(--green); font-weight: 600; border-radius: 12px; }
+    .shortcut button .ar { font-weight: 400; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; padding: 3px; border: 1px solid var(--outline); border-radius: 25px; flex: none; }
+    .tabs button { height: 44px; flex: 1 1 0; border: 0; border-radius: 22px; background: none; font-size: 14px; font-weight: 500; }
+    .tabs button[aria-selected=true] { background: var(--green); color: var(--paper); font-weight: 600; }
+    .tabs button:hover:not([aria-selected=true]) { background: var(--hair); }
+    .gp { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .gp[hidden] { display: none; }
+    .fields { display: flex; gap: 8px; align-items: flex-end; }
+    .f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .f.grow { flex: 1 1 0; min-width: 0; }
+    .f.ay { width: 96px; flex: none; }
+    .modal input[type=search], .modal input[type=number] { height: 44px; width: 100%; text-align: left; padding: 0 12px; font-size: 16px;
+      border: 1px solid var(--grabber); border-radius: 10px; background: var(--field); color: var(--ink); }
+    .modal input::placeholder { color: var(--placeholder); }
+    .modal input:hover { border-color: var(--green); }
+    .modal input[aria-invalid=true] { border-color: var(--refuse-line); }
+    button.primary { height: 44px; min-width: 72px; background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--green-dark); }
+    .msg { margin: 0; font-size: 13px; line-height: 18px; color: var(--refuse); }
+    .msg:empty { display: none; }
+    .hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .slist { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 0; min-height: 0; border-top: 1px solid var(--hair);
+      overscroll-behavior: contain; }
+    .slist button { width: 100%; height: auto; min-height: 46px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--hair);
+      border-radius: 0; background: none; justify-content: flex-start; gap: 12px; font-weight: 400; text-align: left; }
+    .slist button:hover { background: var(--hair); }
+    .slist button[aria-current=true] { background: var(--sel); }
+    .slist .no { width: 28px; flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slist .sa { font-size: 18px; line-height: 28px; font-weight: 600; }
+    .slist .se { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slist .here { font-size: 12px; font-weight: 600; color: var(--green); margin-left: 6px; }
+    .slist .sp { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .slist .empty { padding: 12px 10px; color: var(--muted); }
+    .juz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .juz-grid button { height: 48px; padding: 0; font-size: 16px; font-variant-numeric: tabular-nums; border-radius: 10px; }
+    .juz-grid button[aria-current=true] { background: var(--green); border-color: var(--green); color: var(--paper); font-weight: 600; }
+    #goto-range { width: 100%; height: 44px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .range-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -8px; }
+    #goto .sh-b.goto-b { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    #goto, #rawi-sheet { overflow: hidden; }
+    #rawi-sheet .sh-b { overflow-y: auto; overscroll-behavior: contain; }
+    #gp-surah { flex: 1 1 auto; }
+    #key-cmp { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+    @media (min-width: 960.02px), (min-width: 720px) and (min-height: 480px), (min-width: 720px) and (pointer: fine), (min-width: 720px) and (pointer: none) {
+      #rawi-sheet { left: 16px; right: auto; width: 460px; }
+      #goto { width: 420px; }
+      #goto.tall { height: min(620px, calc(100dvh - var(--hh, 57px) - 24px)); }
+    }
+
+    /* --- options: layout, panel / sheet, notices, word card --- */
+    #panel { min-height: 0; overflow-y: auto; background: var(--paper); border-left: 1px solid var(--hair); overscroll-behavior: contain; }
+    .ptop { position: sticky; top: 0; background: var(--paper); z-index: 1; border-bottom: 1px solid var(--hair); }
+    .ph { display: flex; gap: 8px; align-items: center; padding: 14px 16px 12px 20px; }
+    .ph .close, .ph .fold { display: none; }
+    .ph .fold svg { width: 18px; height: 18px; }
+    /* a wide screen: the panel folds away (its button), and the bar's Options brings it back */
+    @media (min-width: 961px) {
+      .ph { padding-right: 6px; }
+      .ph .fold { display: inline-flex; }
+      body.nopanel .app { grid-template-columns: minmax(0, 1fr); }
+      body.nopanel #panel { display: none; }
+      body.nopanel #options-open { display: inline-flex; }
+    }
+    .ph b { font-weight: 600; font-size: 18px; line-height: 24px; min-width: 0; }
+    .ph .count { color: var(--muted); font-size: 12px; }
+    .ph button[data-reset-all] { margin-left: auto; height: 36px; font-size: 13px; border: 0; background: none; color: var(--green); font-weight: 600;
+      white-space: nowrap; flex: none; }
+    .psec { padding: 4px 0 12px; }
+    .psec > h3, details.all > summary { margin: 0; padding: 14px 20px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    details.all > summary { cursor: pointer; list-style: revert; padding-bottom: 10px; border-top: 1px solid var(--hair); min-height: 44px; }
+    .filter { padding: 0 20px 8px; }
+    .filter input { width: 100%; height: 36px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--field);
+      border: 1px solid var(--outline); border-radius: 10px; }
+    details.grp > summary { cursor: pointer; padding: 0 20px; min-height: 44px; line-height: 44px; font-size: 13px; font-weight: 500;
+      color: var(--ink); border-top: 1px solid var(--hair); }
+    #opt-groups > .empty { padding: 4px 20px 16px; color: var(--muted); }
+    .psec .empty { padding: 4px 20px; color: var(--muted); }
+    .sub { padding: 10px 20px 2px; font-size: 12px; color: var(--muted); }
+    .opt { padding: 8px 20px 10px; border-top: 1px solid var(--hair); transition: background-color .4s var(--ease); }
+    .opt.flash { background: var(--flash); }
+    .opt-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+    .opt-h .kl { font-weight: 600; font-size: 14px; color: var(--ink); }
+    .opt-h .word { display: inline-flex; align-items: center; gap: 6px; }
+    .sublabel { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .opt-h .where { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .opt-h .qw { height: 26px; width: auto; vertical-align: middle; }
+    .opt-h .reset { margin-left: auto; height: 28px; padding: 0 10px; font-size: 12px; color: var(--green); font-weight: 600; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .seg button { height: auto; min-height: 44px; padding: 5px 10px; flex-direction: column; align-items: flex-start; gap: 0;
+      text-align: left; border-radius: 10px; line-height: 1.25; }
+    .seg button .ar { font-size: 14px; font-family: var(--ar); }
+    .seg button .en { font-size: 12px; color: var(--muted); }
+    .seg button .def { font-size: 11px; color: var(--muted); }
+    .seg button svg.qw { width: auto; height: 30px; stroke: none; fill: currentColor; }
+    .seg button[aria-checked=true] { border: 2px solid var(--green); padding: 4px 9px; background: var(--sel); }
+    .seg button[aria-checked=true] .ar { color: var(--green-dark); font-weight: 600; }
+    .seg button[aria-checked=true] .en { color: var(--ink); }
+    /* a wajh not to be had (with the set options, or on this page): in its place, dimmed, still focusable */
+    .seg button[aria-disabled=true] { opacity: .5; cursor: default; }
+    .seg button[aria-disabled=true]:hover:not(:disabled) { border-color: var(--outline); }
+    .seg button[aria-disabled=true]:active:not(:disabled) { transform: none; }
+    /* why, under the row, with the way to it */
+    .why { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .why .cites { margin: 0; }
+    /* 44 px to the touch without opening the line up */
+    .why button.link { display: inline-block; font-size: 13px; min-height: 0; padding: 13px 4px; margin: -13px -4px; line-height: 18px; }
+    .cites { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    /* a ruling's verse (src/shawahid.ts): the poem's two halves, one under the other, the second set in from the first; the block no
+       wider than the verse, so that it stays under its ruling */
+    .shahid { margin-top: 6px; }
+    .shahid > .cites { margin-top: 2px; }
+    .bayts { width: fit-content; max-width: 100%; font-size: 17px; line-height: 1.75; color: var(--ink); }
+    .bayts p { margin: 0; }
+    .bayts p + p { margin-top: 4px; }
+    .bayts p > span:not(.n) { display: block; }
+    .bayts p > span:last-child { padding-inline-start: 28px; }
+    .bayts .n { float: left; font-size: 12px; color: var(--muted); }
+    details.shahid > summary { width: fit-content; min-height: 24px; margin: 0; cursor: pointer; }
+    .note { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .note .warn, .note.warn { color: var(--gold-text); }
+    .opt .ex { margin-top: 8px; min-height: 36px; font-size: 13px; }
+
+    .notice { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--outline); background: var(--paper);
+      font-size: 13px; line-height: 1.45; }
+    .notice.leftout { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 14px; }
+    .notice .qw, #card li .qw { height: 1.6em; width: auto; vertical-align: middle; }
+
+    #scrim { display: none; }
+
+    #card { position: fixed; z-index: 22; width: min(360px, calc(100vw - 24px)); max-height: 60vh; overflow-y: auto;
+      background: var(--paper); border-radius: 14px; padding: 0 16px 14px; border: 1px solid var(--outline);
+      box-shadow: var(--pop-shadow); }
+    #card .ch { display: flex; align-items: center; gap: 10px; padding-top: 10px; }
+    #card .ch > svg.qw { height: 56px; width: auto; min-width: 0; max-width: 45%; }
+    #card .ch .slot { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    #card .ch button { margin-left: auto; flex: none; }
+    /* Ḥafṣ's word beside this one, where the two are written differently */
+    #card .hafs { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 10px; border-left: 1px solid var(--hair);
+      color: var(--muted); font-size: 12px; }
+    #card .hafs svg { height: 40px; width: auto; min-width: 0; }
+    #card .where { margin-top: 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #card ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+    #card li { font-size: 13px; line-height: 1.4; border-top: 1px solid var(--hair); padding-top: 8px; }
+    #card li code { font: 12px ui-monospace, "SF Mono", Menlo, monospace; }
+    #card .change { display: flex; min-height: 44px; margin-top: 6px; padding: 0 16px; border-radius: 22px; background: none; color: var(--green);
+      font-size: 13px; font-weight: 600; }
+    #card .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 11px; font-size: 11px; font-weight: 600;
+      background: var(--tint); color: var(--tag-ink); }
+    /* the card's stop: "Stop here", then the stop's forms and "Read on" (src/stops.ts) */
+    #card .stopbox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); display: grid; gap: 6px; justify-items: start; }
+    #card .stopbox .note { font-size: 13px; line-height: 1.4; margin: 0; }
+    #card .stopbox .ways ul { margin: 2px 0 4px; padding-inline-start: 18px; }
+    #card .stopbtn, #card .readon { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 600; }
+    #card .stopbtn { border-color: var(--green); color: var(--green); }
+    #card .readon { background: var(--green); border-color: var(--green); color: var(--paper); }
+    #card .stoph { font-weight: 600; color: var(--green); font-size: 14px; }
+    #card .forms { display: grid; gap: 6px; width: 100%; }
+    #card .forms button { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 4px 10px; height: auto;
+      min-height: 44px; padding: 6px 12px; text-align: left; border-radius: 12px; font-weight: 500; }
+    #card .forms button[aria-checked=true] { border-color: var(--green); background: var(--sel); color: var(--green); font-weight: 600; }
+    #card .forms .ar { font-size: 15px; }
+    #card .forms .def { font-size: 11px; font-weight: 600; color: var(--gold-text); }
+    #card .forms .cites { flex-basis: 100%; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+    /* --- below 960 px: the options panel is a sheet from the bottom (its button in the bar) --- */
+    @media (max-width: 960px) {
+      .app { display: flex; flex-direction: column; }
+      .reader { flex: 1 1 auto; }
+      #panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; max-height: 78vh; z-index: 21;
+        border-left: 0; border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0; box-shadow: var(--sheet-shadow);
+        transform: translateY(100%); visibility: hidden; transition: transform .25s var(--ease), visibility 0s linear .25s; }
+      #panel.open { transform: none; visibility: visible; transition: transform .25s var(--ease); }
+      #panel .grab { display: block; }
+      .ptop { border-radius: 18px 18px 0 0; }
+      .ph { padding: 4px 6px 8px 18px; }
+      .ph .close { display: inline-flex; }
+      .ph button[data-reset-all] { margin-left: auto; min-height: 44px; }
+      button.link { display: inline-flex; align-items: center; min-height: 44px; }
+      #scrim.on { display: block; position: fixed; inset: 0; z-index: 20; background: var(--scrim); }
+      /* the word card: a sheet at the bottom of the screen, or at the top when the word is in the lower half */
+      #card { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; max-height: 46vh; border: 0;
+        border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0; box-shadow: var(--sheet-shadow); }
+      #card .grab { display: block; }
+      #card.top { top: 0 !important; bottom: auto; border-top: 0; border-bottom: 1px solid var(--gold); border-radius: 0 0 18px 18px; }
+      #card.top .grab { display: none; }
+      /* a sheet is dragged away by these (sheetdrag.ts), so the browser does not scroll from them */
+      #panel .grab, .ptop, #card .grab, #card .ch { touch-action: none; }
+      .grab { position: relative; }
+      .grab::after { content: ""; position: absolute; inset: -8px -40px; }
+      /* tap targets: at least 44 px */
+      select, input[type=number], button, .opt-h .reset, .opt .ex, .seg button, .filter input { min-height: 44px; }
+      .filter input { font-size: 16px; }
+      .why button.link { min-height: 0; min-width: 52px; text-align: left; }
+      .opt-h .reset { margin-block: -7px -9px; }
+      .seg button { min-width: 44px; }
+      #zoom { height: 44px; } #zoom > button { height: 42px; min-height: 0; } #zoom > button::after { inset: 0; }
+    }
+
+    /* --- a phone: the page alone; a tap brings up a bar above (rāwī, view) and below (pager, go to, options, key) --- */
+    @media (max-width: 719.98px), (max-width: 960px) and (max-height: 479.98px) and (pointer: coarse) {
+      #bar { position: fixed; top: 0; left: 0; right: 0; height: auto; min-height: 64px; padding: 10px 12px;
+        padding-top: max(10px, env(safe-area-inset-top)); gap: 8px; background: var(--bar-bg);
+        border-bottom: 1px solid var(--gold); box-shadow: var(--bar-shadow); flex-wrap: nowrap;
+        opacity: 0; visibility: hidden; transition: opacity .16s var(--ease), visibility 0s linear .16s; }
+      body.bars #bar { opacity: 1; visibility: visible; transition: opacity .16s var(--ease); }
+      .brand, #stats { display: none !important; }
+      #rawi-open { flex: 1 1 auto; height: 44px; border-radius: 12px; font-size: 15px; }
+      #view-open, #cmp-open, #cmp-done { height: 44px; border-radius: 12px; padding: 0 12px; flex: none; }
+      #cmp-open { margin-left: 0; }
+      #view-open svg { display: none; }
+      #zoom { display: none; }
+      .zrow { display: flex; } .zfit { display: flex; } .zrow { border-bottom: 0; }
+      #rawi-open { padding: 0 10px 0 12px; gap: 6px; }
+      /* comparing on a phone: the bar stays, with the switch in place of the rāwī and View */
+      body.comparing #bar { opacity: 1; visibility: visible; }
+      body.comparing #rawi-open, body.comparing #view-open { display: none; }
+      body.comparing #cmp-switch { display: flex; flex: 1 1 auto; min-width: 0; }
+      body.comparing #cmp-open .c-on { display: none; }
+      body.comparing #cmp-open .c-ph { display: inline; }
+      body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px + var(--note-pad, 0px)); }
+      body.comparing #notices, body.comparing #pack-status { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
+      #pagebar { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 10px;
+        padding: 10px 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: var(--bar-bg);
+        border-top: 1px solid var(--gold); box-shadow: var(--bar-shadow); }
+      #pagebar .pager, #pagebar .actions { display: flex; gap: 8px; align-items: center; }
+      .pg, #pageinfo { display: none; }
+      #pagebar button { height: 44px; border-radius: 12px; }
+      #next, #prev { width: 98px; flex: none; padding: 0 4px; gap: 4px; }
+      #next { order: 0; } #prev { order: 0; }
+      #pos { display: flex; flex: 1 1 auto; flex-direction: column; gap: 0; border: 0; background: none; padding: 0; min-width: 0; }
+      #pos .p1 { font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+      #pos .p1 span { font-weight: 400; color: var(--muted); }
+      #pos .p2 { font-size: 12px; line-height: 16px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+      .actions button { flex: 1 1 0; padding: 0 8px; white-space: nowrap; min-width: 0; }
+      #key-open, #options-open, #goto-open, #cmp-open, #cmp-done { order: 0; }
+      #key-open { margin-left: 0; }
+      body:not(.bars) #pagebar { visibility: hidden; }
+      #goto-open[aria-expanded=true], #pos[aria-expanded=true] { color: var(--green); }
+      main { padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+      .surface { background: none; border: 0; border-radius: 0; box-shadow: none; }
+      :is(main, .leaf).two { gap: 6px; }
+      /* under the bar: its top padding (the notch), a 44 px row, its 10 px below, and a gap */
+      #notices { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; padding: 0; }
+      body:not(.bars) #notices, body:not(.bars) #pack-status { display: none; }
+      /* what was left out of a link is said at once, without the bars */
+      body:not(.bars) #notices:has(.leftout) { display: grid; top: max(4px, env(safe-area-inset-top)); }
+      body:not(.bars) #notices:has(.leftout) > :not(.leftout) { display: none; }
+      #pack-status { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; margin: 0; }
+      /* over the page, so the page is laid out below it (--note-pad, set from its height) and not under it; clear of a notch */
+      .topnote { position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right)); margin: 0; z-index: 8;
+        box-shadow: var(--note-shadow); padding-left: 12px; font-size: 13px; }
+      body.bars .topnote { display: none; }
+      main { padding-top: calc(max(3px, env(safe-area-inset-top)) + var(--note-pad, 0px)); }
+      body.comparing .topnote { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
+      #error { margin: 8px; }
+      .sheet { left: 0; right: 0; bottom: 0; max-height: 80vh; border-top: 1px solid var(--gold); border-radius: 18px 18px 0 0;
+        box-shadow: var(--sheet-shadow); }
+      .sheet .grab { display: block; }
+      .sheet .grab, .sh-h { touch-action: none; }
+      #cmp-switch button { display: flex; padding: 0 4px; white-space: normal; line-height: 1.15; }
+      #rawi-sheet { top: max(40px, env(safe-area-inset-top)); max-height: none; }
+      #goto { top: auto; max-height: calc(100dvh - 96px); }
+      #goto.tall { top: max(96px, calc(env(safe-area-inset-top) + 40px)); max-height: none; }
+    }
+    /* a phone on its side: one row at the foot, clear of the notch at either end */
+    @media (max-width: 960px) and (max-height: 479.98px) and (pointer: coarse) {
+      #pagebar { flex-direction: row; padding-top: 8px; }
+      #pagebar .pager { flex: 1 1 55%; } #pagebar .actions { flex: 1 1 45%; }
+      #bar, #pagebar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+      .sheet, #rawi-sheet { max-height: calc(100dvh - 24px); }
+      #goto, #goto.tall { top: auto; max-height: calc(100dvh - 24px); }
+      #goto.tall, #rawi-sheet { top: 24px; }
+    }
+    @media (max-width: 379.98px) {
+      #next, #prev { width: 88px; font-size: 14px; gap: 2px; }
+      #cmp-switch button { font-size: 13px; }
+      #cmp-open, #cmp-done, #view-open { padding: 0 9px; }
+      #rawi-open { font-size: 14px; gap: 4px; padding: 0 8px 0 10px; }
+      #pos .p2 { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="bar">
+    <div class="brand"><b>al-Mushaf</b><span class="dev-only">options preview</span></div>
+    <button id="rawi-open" aria-haspopup="dialog" aria-controls="rawi-sheet" aria-expanded="false"><span class="rn" id="rawi-name"><span class="rn1"></span><span class="rn2"></span></span><span class="ra" id="rawi-ar" lang="ar" dir="rtl"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <label class="sr-only" for="rawi">Rāwī</label><select id="rawi" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+    <div id="cmp-switch" role="group" aria-label="Which reading to show"><button id="cmp-a" aria-pressed="true"></button><button id="cmp-b" aria-pressed="false"></button></div>
+    <button id="cmp-open" aria-haspopup="dialog" aria-controls="rawi-sheet" aria-expanded="false"><span class="c-off">Compare</span><span class="c-on">Compare with <b id="cmp-name"></b></span><span class="c-ph">Change</span></button>
+    <button id="cmp-done" title="Stop comparing">Done</button>
+    <nav id="pagebar" aria-label="Pages">
+      <div class="pager">
+        <button id="next" class="turn" aria-label="Next page" title="Next page (← key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="bt">Next</span></button>
+        <label class="pg">Page <input id="page" type="number" min="1" max="604" step="1" inputmode="numeric"></label>
+        <span id="pageinfo"></span>
+        <button id="pos" aria-haspopup="dialog" aria-controls="goto" aria-expanded="false" aria-label="Go to a sūrah, juzʾ or page"><span class="p1">Page <b id="pos-page"></b> <span id="pos-of"></span></span><span class="p2" id="pos-sub"></span></button>
+        <button id="prev" class="turn" aria-label="Previous page" title="Previous page (→ key)"><span class="bt">Previous</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="actions">
+        <button id="goto-open" aria-haspopup="dialog" aria-controls="goto" aria-expanded="false">Go to</button>
+        <button id="options-open" aria-controls="panel" aria-expanded="false">Options</button>
+        <button id="key-open" aria-controls="key" aria-expanded="false">Key</button>
+      </div>
+    </nav>
+    <span class="brk" aria-hidden="true"></span>
+    <div id="zoom" role="group" aria-label="Page size">
+      <button id="zoom-out" class="zstep" data-step="-1" aria-label="Smaller page" title="Smaller page (− key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+      <button id="zoom-mode" aria-haspopup="menu" aria-controls="zoom-menu" aria-expanded="false" title="Page size (0 key: fit page)"><span class="zl">Fit page</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="zoom-in" class="zstep" data-step="1" aria-label="Larger page" title="Larger page (+ key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+      <div id="zoom-menu" role="menu" aria-label="Page size" hidden>
+        <button role="menuitemradio" data-zoom="page" aria-checked="false" tabindex="-1">Fit page<small>The whole page in view</small></button>
+        <button role="menuitemradio" data-zoom="width" aria-checked="false" tabindex="-1">Fit width<small>As wide as the area allows; scrolls</small></button>
+        <button role="menuitemradio" data-zoom="default" aria-checked="false" tabindex="-1">Default<small id="zoom-default-sub"></small></button>
+      </div>
+    </div>
+    <button id="view-open" aria-controls="view-menu" aria-expanded="false">View<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span id="stats" class="dev-only"></span>
+  </header>
+  <div id="firstrun" class="topnote" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="linknote" class="topnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="topnote"><span>al-Mushaf needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
+  <div id="error" role="alert"></div>
+  <div class="app">
+    <div class="reader">
+      <div id="notices" aria-live="polite"></div>
+      <main id="pages"></main>
+      <div id="leaf" class="leaf" aria-hidden="true" inert hidden></div>
+    </div>
+    <aside id="panel" aria-label="Options">
+      <div class="grab" aria-hidden="true"></div>
+      <div id="panel-body"></div>
+    </aside>
+  </div>
+  <section id="key" class="sheet" aria-labelledby="key-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><div><h2 id="key-h">Key</h2><span class="sh-sub">What is marked on this page</span></div>
+      <button class="x" data-close aria-label="Close the key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b">
+      <div class="kinds"><span><span class="sw"></span>coloured letter</span><span><span class="sw bar"></span>bar under the word</span><span><span class="sw bar dash"></span>farsh word</span></div>
+      <ul class="kinds" id="key-signs" aria-label="Signs in the text">
+        <li><span><svg class="sg" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -10L-10 0L0 10L10 0ZM0 -4.8L4.8 0L0 4.8L-4.8 0Z"/></svg>hollow diamond: the hamzah is eased (tas-hīl)</span></li>
+        <li><span><svg class="sg" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8.3"/></svg>full dot: imālah</span></li>
+        <li><span><svg class="sg" viewBox="-12 -12 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M-8.3 0a8.3 8.3 0 1 0 16.6 0a8.3 8.3 0 1 0-16.6 0ZM-4.65 0a4.65 4.65 0 1 0 9.3 0a4.65 4.65 0 1 0-9.3 0Z"/></svg>empty dot: taqlīl, a lighter imālah</span></li>
+      </ul>
+      <div id="key-madd" hidden><p class="note">The length of a madd is shown by its sign, a heavy lām or a light rāʾ by a square:</p><ul class="kinds" aria-label="Madd, lām and rāʾ signs"></ul></div>
+      <p class="note" id="key-cmp" hidden></p>
+      <ul id="legend"></ul>
+      <p class="empty" id="legend-empty" hidden></p>
+    </div>
+  </section>
+  <section id="view-menu" class="sheet" aria-labelledby="view-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="view-h">View</h2>
+      <button class="x" data-close aria-label="Close the view settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b">
+      <label class="row"><span>Marks<small>Letter colours and bars where the reading differs from Ḥafṣ</small></span><input type="checkbox" id="marks" checked></label>
+      <label class="row" id="madd-row"><span>Madd, lām and rāʾ signs<small id="madd-sub">The length of each madd, and a square under a heavy lām or a light rāʾ</small></span><input type="checkbox" id="madd" checked></label>
+      <label class="row"><span>Highlight what my choices change<small>Tints the words your options read otherwise</small></span><input type="checkbox" id="highlight"></label>
+      <label class="row"><span>Rukūʿ marks<small>The 13-line Indo-Pak muṣḥaf's: a small ع after the rukūʿ's last āyah, its numbers in the margin</small></span><input type="checkbox" id="ruku"></label>
+      <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span>
+        <div class="zgrp" role="group" aria-label="Page size"><button class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite">Fit page</output><button class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
+      <div class="zfit" role="group" aria-label="Fit"><button data-zoom="page" aria-pressed="false">Fit page</button><button data-zoom="width" aria-pressed="false">Fit width</button></div>
+      <div class="row flat"><span>Page colour<small>Night: light writing on a dark page</small></span></div>
+      <div class="pick" role="group" aria-label="Page colour"><button data-colour="paper" aria-pressed="true">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="auto" aria-pressed="false">As the device</button></div>
+      <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
+      <label class="row dev-only">Painter <select id="painter"><option value="svg">SVG</option><option value="canvas">Canvas</option></select></label>
+      <button id="copy" title="Copy a link to exactly this page, rāwī and choice">Copy link</button>
+      <p class="note" id="version"></p>
+    </div>
+  </section>
+  <section id="rawi-sheet" class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="rawi-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><div><h2 id="rawi-h">Rāwī</h2><span class="sh-sub" id="rawi-sub">The qāriʾ on the left, his two ruwāt beside him</span></div>
+      <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b" id="rawi-body"></div>
+  </section>
+  <section id="goto" class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="goto-h" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sh-h"><div><h2 id="goto-h">Go to</h2><span class="sh-sub">Sūrah and āyah, juzʾ, or page</span></div>
+      <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b goto-b">
+      <div class="tabs" role="tablist" aria-label="Go to by">
+        <button role="tab" id="tab-surah" aria-controls="gp-surah" aria-selected="true">Sūrah</button>
+        <button role="tab" id="tab-juz" aria-controls="gp-juz" aria-selected="false" tabindex="-1">Juzʾ</button>
+        <button role="tab" id="tab-page" aria-controls="gp-page" aria-selected="false" tabindex="-1">Page</button>
+      </div>
+      <div class="gp" id="gp-surah" role="tabpanel" aria-labelledby="tab-surah">
+        <div class="fields">
+          <label class="f grow">Sūrah, by name or number<input id="goto-q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. 18 or Kahf" aria-controls="goto-list"></label>
+          <label class="f ay">Āyah<input id="goto-ayah" type="number" inputmode="numeric" min="1" step="1" placeholder="1" aria-describedby="goto-msg goto-count"></label>
+        </div>
+        <p class="msg" id="goto-msg" role="status"></p>
+        <p class="hint" id="goto-count"></p>
+        <ul class="slist" id="goto-list" aria-label="Sūrahs"></ul>
+      </div>
+      <div class="gp" id="gp-juz" role="tabpanel" aria-labelledby="tab-juz" hidden>
+        <p class="hint">The first page of each juzʾ.</p>
+        <div class="juz-grid" id="goto-juz"></div>
+      </div>
+      <div class="gp" id="gp-page" role="tabpanel" aria-labelledby="tab-page" hidden>
+        <div class="fields">
+          <label class="f grow">Page, 1 to 604<input id="goto-page" type="number" inputmode="numeric" min="1" max="604" step="1"></label>
+          <button id="goto-go" class="primary">Go</button>
+        </div>
+        <p class="msg" id="goto-page-msg" role="status"></p>
+        <input id="goto-range" type="range" min="1" max="604" step="1" aria-label="Page">
+        <div class="range-ends" aria-hidden="true"><span>1</span><span id="goto-range-max">604</span></div>
+      </div>
+    </div>
+  </section>
+  <div id="scrim"></div>
+  <div id="card" role="dialog" aria-label="Word" hidden></div>
+  <script type="module" src="/src/web.ts"></script>
+</body>
+</html>

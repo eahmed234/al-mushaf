@@ -1,0 +1,97 @@
+# STATUS
+
+Where things are, what is open, what comes next. Overview: [README.md](README.md); every doc: [docs/README.md](docs/README.md).
+
+## State
+
+**Data and engine**
+
+| What | State | Command |
+|---|---|---|
+| Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
+| Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `python3 -m checks.farsh_written` |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
+| KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
+| Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
+| Tests | engine 138; Python 1,241 in 54 modules, 3 of them expected failures; web 366; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+
+**Pages, site and apps**
+
+| What | State |
+|---|---|
+| Reading packs | all twenty ruwāt, all 604 pages, 1,520 bundles; the proof reads about 99,000 readings back, 0 wrong ([docs/packs.md](docs/packs.md)) |
+| Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
+| Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops, night colours, offline. Touch tried in a headless browser only; no phone or screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
+| Madd, lām and rāʾ signs | live for Warsh, on by default ([docs/decisions.md](docs/decisions.md), "Marks, not bars"). Not done: the other nineteen ruwāt, stop forms, compare mode, native apps |
+| Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 174 uṣūl rules; 17 rules no verse gives keep their pages |
+| Apps | Capacitor shells in `mobile/`, run in the emulator and the simulator only ([mobile/README.md](mobile/README.md)) |
+
+Between an edit and a push: `python3 tools/ship.py` (`--site` for a change to the engine, `render/` or `web/`). To correct
+the farsh: `.venv/bin/python tools/editor.py`.
+
+## Open
+
+- **The rule on `main`** that requires the checks before a merge is not set (the maintainer's, [docs/deploy.md](docs/deploy.md)).
+- **Not built**, 7 rulings: the muttaṣil of three ḥarakāt (idah 81, an editor's note); a sakt for Ḥamzah at the four
+  sūrahs (wafi 47, set aside by 48); al-Sūsī's rawm in the meetings of bāʾ and mīm (wafi 66); al-Kisāʾī's stop on the
+  yāʾ alone at 27:25 (wafi 334-335).
+- **Not shown everywhere:** Warsh's stop on the ibdāl of أرأيت is in the engine, not on the card; al-Kisāʾī's two ways of
+  hāʾ al-taʾnīth are chosen on the card, not in the link or the options panel; the record holds the default way between
+  two sūrahs only (`tests/` and the pack proof hold the others).
+- **Left by the ledger:** 6:34:21 at a stop (wafi 118-121); the bare pronoun places cited to wafi 202 and idah 192-193
+  (unpinning them reorders about 210 places).
+- **Open in the engine:** 55:56:5 and 55:74:2, both ways at each for al-Kisāʾī's two, never the same at both
+  (decisions.md, "The open readings"): a farsh word cannot be tied to another yet. 10:81:8 lists its two ways twice, as
+  the farsh and as `hamzatayn_wasl`; with the farsh's tashīl chosen the second does nothing. The build's stop sample
+  leaves out pages 164 and 368: `next_word_rules` (`engine/src/stops/checks.rs`) reads the word with nothing after it. The
+  circled stop signs over the stops on the rasm are not drawn (24:31, 43:49, 11:105); stops inside an āyah are not in
+  the record or the packs; the unplaced آذانهم، آذاننا، البارى، هداى are not read; the rasm branches of رأى and نأى are
+  not taken (muradi 109, 213-220).
+- **Against the prints, left:** Khalaf: about 88 stop-on-hamzah differences at 9 places, 30:39:4's imālah at a stop, 23:44
+  for Abū ʿAmr. Yaʿqūb: the ishmām dot on قيل, 7:28, 67:16-17, 72:20 by eye. al-Kisāʾī: the ishmām the print draws (10
+  places); the page boundary at 533, 583, 593. Two hamzahs with kasrah across words: Warsh's print adds a small yāʾ to the
+  ibdāl. The boxed notes of a stop are not read one by one ([docs/checks.md](docs/checks.md)).
+- **Ruled, not yet applied:** 39:56:4 for Abū Jaʿfar's two (2026-12-10; idah 353): the added yāʾ is still typed as a
+  small high one, which the engine reads bare; it changes page 464. **Not ruled:** Shuʿbah's ishmām at 18:2, and 57:24:10
+  (decisions.md, "Five places of 18-114 against the prints").
+- **Data:** four case statements leave a rāwī to `default:` (an expected failure of the tests); 34 `tied:` rows have no
+  cite (no page speaks of them); the idghām ṣaghīr entries 37:2, 51:1, 100:3; 20 statements with `unread` values
+  ([docs/data.md](docs/data.md)).
+
+## Needs a ruling
+
+What the pages settled is in decisions.md, "The open readings" (2026-12-23). These are the maintainer's; each with its
+pages and what the engine does now.
+1. **Ways al-Wāfī puts outside al-Shāṭibī's ṭarīq, not offered:** Qālūn's yāʾ at 40:15:16 and 40:32:6 (wafi 196, budur
+   278-279), Qunbul's at 12:12:4 (wafi 197), al-Sūsī's rāʾ of raʾā (wafi 260), al-Dūrī ʿan al-Kisāʾī's imālah at 5:31
+   (wafi 154), Ibn Kathīr's idghām at 2:284 (wafi 137, budur 60). The rule of 2026-12-22 keeps a rejected way, last.
+   Offer these last, or leave them off?
+2. **Khallād's sakt** on al- and shayʾ: wafi 105-107 names the reading without it first, budur with it; neither prefers. Engine:
+   with. The other way moves 1,587 words, and with it the naql comes first at his stop after the article.
+3. **Ibn Dhakwān at 38:21:7, 55:27:6, 55:78:6:** wafi 154-155 names the fatḥ first, as at the seven places built so; his print
+   too at the last two. Engine: imālah first, held by a test.
+4. **69:28-29 for Warsh:** the iẓhār is preferred (wafi 109-110, budur 326-327, ghayth-1 291), and his defaults now join no
+   naql at 69:19-20 with the idghām, a pair wafi 110 and budur 327 exclude. Engine: idghām first, by the ruling of 2026-12-12 and two tests.
+5. **7:161:18 for Abū ʿAmr's two:** two teeth in every muṣḥaf (al-Muqniʿ 24, al-Tabyīn 579-580), as the ruling of
+   2026-12-17 decides; a test holds the one tooth of 2026-12-05.
+6. **Counts:** 73:15:11 for the Makkī is counted (faraid 69, bayan 257) and the default leaves it out (a test; no
+   page moves). The twelve ruwāt KFGQPC does not print take the numbering `kufi`; the books name the Dimashqī for Ibn
+   ʿĀmir, the Baṣrī for Yaʿqūb, the Madanī for Abū Jaʿfar.
+7. **The farsh options' `reading` phrases** (2,077 distinct, about 9,200 words): keep them in this public repo, or take them out?
+8. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+   78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
+   gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
+   read on into the next is read unjoined (20:135:11, 47:38:29).
+
+## Next steps
+
+1. The open items above; the questions of "Needs a ruling" first.
+2. **Engine:** `who` and `explain`; the per-rāwī export ([docs/usul-model.md](docs/usul-model.md)).
+3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
+   156); a real device, the real app id, release build and signing; the app's status bar at night; the visual design.
+4. **The kubrā version** comes after the maintainer's class on the taḥrīrāt.
+
+## Keeping this file
+
+Replace lines, don't append; under about 100 lines. A decision goes to [docs/decisions.md](docs/decisions.md), an open
+question under "Needs a ruling" with its pages. What is settled is deleted here.

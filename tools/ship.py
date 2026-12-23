@@ -1,0 +1,232 @@
+"""Everything between an edit and a push, in one command.
+
+    python3 tools/ship.py            # after an edit. Where a reading moved, it is shown and the run asks for --accept
+    python3 tools/ship.py --accept   # the moved readings are right (the maintainer's word): retake the record
+    python3 tools/ship.py --site     # the packs and the site too: for a change to how a page is built or drawn
+
+First the engine is built; then, side by side, `report` (tools/check.py: ./mushaf record check, the files well formed,
+and each changed word with KFGQPC's verdict) and `ledger` (checks.ledger: every ruling read off a page that held still
+holds). Where a reading moved and --accept was not given, the report and any lost ruling are shown and the run ends with
+status 2. Otherwise the rest runs side by side, each step once those it needs are done, and the first that fails stops
+the run: the record retaken, the engine's tests, ./mushaf check, KFGQPC over every sūrah, no book's words in a tracked
+file, and the Python tests. With --site also the packs with their stops and proofs, the madd data, the verses that give the
+rulings, the shaping of every page's text, and web's checks: CI makes and checks these on every push, and publishes nothing where one fails.
+
+Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
+and builds again on the push, and publishes from main.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOGS = ROOT / "build" / "ship"
+REPORT = ROOT / "build" / "check" / "report.json"
+VENV = ROOT / ".venv" / "bin" / "python"
+CORES = 7   # (the machine is somebody's desktop)
+
+
+class Failed(Exception):
+    """A step failed (its reason is in Steps.failed)."""
+
+
+class Steps:
+    """Steps run side by side, each once those it needs are done. The first failure stops the rest."""
+
+    def __init__(self):
+        self.t0, self.lock, self.procs, self.failed = time.time(), threading.Lock(), set(), None
+
+    def sh(self, name: str, cmd: list, cwd: Path | None = None, ok=(0,)) -> tuple[int, str]:
+        """Runs one command, its output in NAME.log. An exit status not in `ok` stops the run."""
+        LOGS.mkdir(parents=True, exist_ok=True)
+        f = LOGS / f"{name}.log"
+        with f.open("w") as log:
+            with self.lock:
+                if self.failed:
+                    raise Failed
+                p = subprocess.Popen(["nice", *map(str, cmd)], cwd=cwd or ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                     start_new_session=True)
+                self.procs.add(p)
+            p.wait()
+        with self.lock:
+            self.procs.discard(p)
+        text = f.read_text(encoding="utf-8", errors="replace")
+        if p.returncode not in ok:
+            self.fail(f"{name}: {' '.join(map(str, cmd))}  ({f})\n" + "\n".join(text.strip().splitlines()[-25:]))
+        return p.returncode, text
+
+    def stop(self, why: str) -> None:
+        with self.lock:
+            if self.failed is None:
+                self.failed = why
+                for p in self.procs:
+                    try:
+                        os.killpg(p.pid, signal.SIGTERM)   # (with the processes it started)
+                    except ProcessLookupError:
+                        pass
+
+    def fail(self, why: str):
+        self.stop(why)
+        raise Failed
+
+    def _one(self, name: str, fn) -> None:
+        t = time.time()
+        try:
+            line = fn()
+        except Failed:
+            raise
+        except Exception as e:   # noqa: BLE001 - a fault of the step's own stops the run as a command's does
+            self.fail(f"{name}: {type(e).__name__}: {e}")
+        print(f"{name:9} {time.time() - t:4.0f} s, at {time.time() - self.t0:3.0f} s  {line or ''}", flush=True)
+
+    def run(self, steps: dict) -> bool:
+        """`steps`: name → (the names it needs, a function giving the line to print). Whether every step was done."""
+        done, todo, live = set(), dict(steps), {}
+        with ThreadPoolExecutor(len(steps)) as ex:
+            try:
+                while True:
+                    for n in [] if self.failed else [n for n, (needs, _) in todo.items() if done >= set(needs)]:
+                        live[ex.submit(self._one, n, todo.pop(n)[1])] = n
+                    if not live:
+                        break
+                    for f in wait(live, return_when=FIRST_COMPLETED).done:
+                        n = live.pop(f)
+                        if f.exception() is None:
+                            done.add(n)
+            except BaseException:   # (Ctrl-C: the commands are in sessions of their own)
+                self.stop("interrupted")
+                raise
+        if todo and not self.failed:
+            self.failed = f"never ran: {', '.join(todo)}"
+        return not self.failed
+
+
+def last(text: str, pattern: str) -> str:
+    return next((x.strip() for x in reversed(text.splitlines()) if re.search(pattern, x)), "")
+
+
+def ledger_verdict(code: int, out: str, asking: bool) -> tuple[str | None, str]:
+    """(why the run stops or None, the line to print) of `checks.ledger`. `asking`: readings moved and are not accepted
+    yet, so a ruling they lost is shown with them and stops nothing. Any other failure of the command stops the run."""
+    end = last(out, r"^checks\.ledger: ")
+    if code == 0:
+        return None, end
+    lost = [x.strip() for x in out.splitlines() if x.lstrip().startswith("LOST")]
+    if asking and lost and end.startswith("checks.ledger: FAILED"):
+        return None, "\n".join([end, *("    " + x for x in lost[:40])])
+    return "ledger: " + "\n".join([end or "no verdict", *lost[:40]]) + f"  ({LOGS / 'ledger.log'})", ""
+
+
+def first_steps(S: Steps, py, found: dict) -> dict:
+    """What says whether a reading moved. `found` is filled with the report and the ledger's (status, output)."""
+    def engine():
+        S.sh("engine", ["cargo", "build", "--release"], cwd=ROOT / "engine")
+
+    def report():
+        REPORT.unlink(missing_ok=True)   # (a report of an earlier run must not stand for this one)
+        code, out = S.sh("report", [py, "tools/check.py"], ok=(0, 1))
+        if not REPORT.exists():
+            S.fail(f"report: tools/check.py wrote none (status {code})\n" + "\n".join(out.strip().splitlines()[-25:]))
+        rep = found["report"] = json.loads(REPORT.read_text(encoding="utf-8"))
+        return f"{len(rep['record']['moved'])} rows not as recorded, {len(rep['problems'])} problems"
+
+    def ledger():
+        found["ledger"] = S.sh("ledger", [py, "-m", "checks.ledger"], ok=(0, 1))
+        return last(found["ledger"][1], r"^checks\.ledger: ")
+
+    return {"engine": ((), engine), "report": (("engine",), report), "ledger": (("engine",), ledger)}
+
+
+def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
+    """Everything else. `take`: moved readings were accepted. `site`: the packs and the web app too."""
+    mushaf, npm = ROOT / "mushaf", ["npm", "run"]
+
+    def one(name: str, cmd: list, line: str = "", cwd: Path | None = None):
+        def step():
+            out = S.sh(name, cmd, cwd=cwd)[1]
+            return line and last(out, line)
+        return step
+
+    def kfgqpc():
+        S.sh("kfgqpc", [py, "-m", "checks.usul_debt"])
+        n = sum(1 for r in json.loads((ROOT / "build/usul_debt.json").read_text()) if not r["explained"])
+        if n:
+            S.fail(f"kfgqpc: {n} words differ from KFGQPC with no explanation in data/kfgqpc_explained.yaml: "
+                   "build/usul_debt.md")
+        return "0 open words"
+
+    def madd():
+        S.sh("madd", [py, "-m", "render.madd_data", "build"])
+        out = S.sh("madd.check", [py, "-m", "render.madd_data", "check", "--sample", "0"])[1]
+        return last(out, r"^madd data check")
+
+    def shawahid():
+        out = S.sh("shawahid", [py, "-m", "render.shawahid_data", "build"])[1]
+        return last(out, r"^shawahid:")
+
+    steps = {"engine tests": ((), one("engine-tests", ["cargo", "test", "--release"], cwd=ROOT / "engine")),
+             "data": ((), one("data", [mushaf, "check"], r".")),
+             "kfgqpc": ((), kfgqpc),
+             "quotes": ((), one("quotes", [py, "-m", "checks.book_quotes"], r"^book quotes")),
+             "tests": ((), one("tests", [py, "tools/test.py"], r"^total"))}
+    if site:
+        steps |= {"build": ((), one("build", [mushaf, "build"], r"^proof:")),
+                  "madd": (("build",), madd),
+                  "shawahid": (("build",), shawahid),
+                  "shapes": (("build",), one("shapes", [py, "-m", "render.shapes"], r"texts shaped")),
+                  "typecheck": ((), one("typecheck", [*npm, "typecheck"], cwd=ROOT / "web")),
+                  "assets": (("build", "madd", "shawahid", "shapes"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
+                  "web": (("assets",), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
+        steps["tests"] = (("build", "madd", "shawahid", "shapes"), steps["tests"][1])   # (a few of them read what was built)
+    if take:
+        steps["take"] = ((), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))
+        steps["tests"] = ((*steps["tests"][0], "take"), steps["tests"][1])   # (the tests read the record)
+    return steps
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--accept", action="store_true", help="the maintainer accepts the moved readings: retake the record")
+    ap.add_argument("--site", action="store_true", help="build and check the packs and the web app too, as CI does")
+    a = ap.parse_args(argv)
+    if hasattr(os, "sched_setaffinity"):   # (every process the steps start is held to these)
+        os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:CORES])
+    S, py, found = Steps(), VENV if VENV.exists() else sys.executable, {}
+
+    def failed(why: str) -> int:
+        print(f"\nFAILED after {time.time() - S.t0:.0f} s. {why}")
+        return 1
+
+    if not S.run(first_steps(S, py, found)):
+        return failed(S.failed)
+    rep = found["report"]
+    moved = bool(rep["record"]["moved"])
+    why, line = ledger_verdict(*found["ledger"], asking=moved and not a.accept)
+    shown = (LOGS / "report.log").read_text(encoding="utf-8")
+    if moved and not a.accept:
+        print(f"\n{shown}\n{line}")
+        print(f"\n{time.time() - S.t0:.0f} s. Readings moved: the words are above and in build/check/report.md. "
+              "Where the maintainer accepts them: python3 tools/ship.py --accept")
+        return 2
+    if rep["problems"] or why:
+        print(f"\n{shown}")
+        return failed(why or f"report: {len(rep['problems'])} problems ({LOGS / 'report.log'})")
+    if not S.run(other_steps(S, py, moved, a.site)):
+        return failed(S.failed)
+    print(f"\nAll done in {time.time() - S.t0:.0f} s. Commit and push; CI checks it again, "
+          "builds the site and publishes from main (docs/deploy.md)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
