@@ -1,0 +1,37 @@
+name: iOS simulator, again
+
+# GitHub does not always have a Mac free: after 15 minutes it ends the job with no step run ("The job was not acquired by
+# Runner"), https://github.com/actions/runner-images/issues/15291. That says nothing about the app, so the run is started
+# again, up to five attempts in all. A run that had its Mac is left as it ended: a failed check stays failed.
+on:
+  workflow_run:
+    workflows: [iOS simulator]
+    types: [completed]
+
+permissions:
+  actions: write   # to start the run again
+  checks: read     # why the job ended
+
+jobs:
+  again:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped' &&
+      github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          job=$(gh api "$api/actions/runs/$RUN/attempts/$ATTEMPT/jobs" --jq '[.jobs[] | select(.name == "simulator" and (.steps | length) == 0) | .id][0] // ""')
+          [ -n "$job" ] || { echo "the job had its Mac: left as it ended"; exit 0; }
+          gh api "$api/check-runs/$job/annotations" --jq '.[].message' | tee why.txt
+          grep -q "not acquired by Runner" why.txt || { echo "ended for another reason: left as it ended"; exit 0; }
+          newest=$(gh api "$api/actions/workflows/ios.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.conclusion != "skipped") | .id][0]')
+          [ "$newest" = "$RUN" ] || { echo "run $newest is newer and has this change too"; exit 0; }
+          gh api -X POST "$api/actions/runs/$RUN/rerun-failed-jobs"
+          echo "::notice title=No Mac was free::attempt $ATTEMPT of 5 had no Mac; started again."

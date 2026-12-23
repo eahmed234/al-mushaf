@@ -32,9 +32,12 @@ State is read from the web view over its devtools socket (debug build; `adb forw
 
 ## iOS
 
-`.github/workflows/ios.yml` builds the app on a GitHub Mac and runs `node scripts/ios.mjs` at each push to `main` that
-touches `mobile/` or `web/`, or by hand (`gh workflow run ios.yml`). The web build's inputs come from the deployed site
-(`web/scripts/assets_from_site.mjs`), so the run needs no books or sources. The page drives itself with
+`.github/workflows/ios.yml` builds the app on a GitHub Mac and runs `node scripts/ios.mjs`, after CI has passed on `main`
+and only if `mobile/` or `web/` changed since the last run that passed, or by hand (`gh workflow run ios.yml`). The app is
+made of the site that CI run built (its artifact `site`, `web/scripts/assets_from_site.mjs --dir`), so the run needs no
+books or sources, and neither the live site nor a deploy changes a result. CI and the deploy do not wait for it. When
+GitHub has no Mac free the job ends after 15 minutes with no step run; `ios-retry.yml` starts it again, five attempts at
+most. That is not a failure of the app; a check that failed is not run again. The page drives itself with
 `ios-test/probe.js`, which is added to the test app only. Evidence is the run's `ios-report` artifact
 (`report/ios/`).
 
@@ -47,7 +50,9 @@ The same five on both:
 - a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the status line against the
   safe area, and must catch the spacing taken out);
 - b: pages and their timings;
-- c: online, "Readings are up to date.";
+- c: online, "Readings are up to date." (on iOS the site is a local host with the packs the app was built with, and
+  `c_live_site_answers` asks the live site for its index only; on Android it is the live site, so the app must be built
+  with the packs that are deployed);
 - d1-d5: `CapacitorStorage` through the Filesystem plugin: sync of one changed bundle and catalogue into storage, reopen
   offline reading it back, reopen online is current, a second update then cleanup of the old files, bad bytes give
   "Update failed" with nothing stored for the bad file and no `state.json`;

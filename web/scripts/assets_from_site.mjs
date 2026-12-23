@@ -1,18 +1,20 @@
-// Fill web/public/ for `vite build --mode app` from the deployed site instead of build/ and sources/ (which are not in
-// git): for a clean machine such as the CI runner that builds the iOS app (.github/workflows/ios.yml).
-//   node scripts/assets_from_site.mjs [--site https://al-mushaf.pages.dev] [--jobs 16]
+// Fill web/public/ for `vite build --mode app` from a built site instead of build/ and sources/ (which are not in git):
+// for a clean machine. The site is a folder (the artifact `site` of a CI run, as .github/workflows/ios.yml uses it) or,
+// without --dir, the deployed one.
+//   node scripts/assets_from_site.mjs [--dir FOLDER | --site https://al-mushaf.pages.dev] [--jobs 16]
 // Fetches the font and its licence, site.json, the āyah indexes and the shawāhid file it names, pack/v{schema}/index.json and every file the index lists, each checked
 // against the index's sha256 and byte count; any mismatch, missing file or wrong schema fails the script (exit 1).
-// It is the same data `npm run assets` publishes, so the app build made from it carries the live site's packs.
+// It is the same data `npm run assets` publishes, so the app build made from it carries that site's packs.
 // The local flow is unchanged: `npm run build:app` still runs assets.mjs first. `npm run build:app:site` is this one.
 import { createHash } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const site = opt("--site", "https://al-mushaf.pages.dev").replace(/\/$/, "");
+const dir = opt("--dir", null);
+const site = dir ? resolve(dir) : opt("--site", "https://al-mushaf.pages.dev").replace(/\/$/, "");
 const jobs = +opt("--jobs", 16);
 const pub = fileURLToPath(new URL("../public/", import.meta.url));
 const PACK_SCHEMA = 5; // src/pack.ts PACK_SCHEMA; checked against the index below
@@ -20,6 +22,7 @@ const fail = (m) => { console.error(`assets_from_site: ${m}`); process.exit(1); 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
 async function get(path, tries = 4) {
+  if (dir) try { return readFileSync(join(site, path)); } catch (e) { fail(`${site}/${path}: ${e.code ?? e.message}`); }
   let last;
   for (let i = 0; i < tries; i++) {
     try {

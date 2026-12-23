@@ -1,6 +1,8 @@
 // From a built web app to a result, unattended, on a Mac with Xcode (the GitHub-hosted runner in .github/workflows/ios.yml):
-// two web builds (site origin unreachable local host / live site) each with the test probe added, `cap add ios`, the
-// simulator build, then checks a-e in the iOS simulator; evidence goes to mobile/report/ios/.
+// a web build with the test probe added, `cap add ios`, the simulator build, then checks a-e in the iOS simulator;
+// evidence goes to mobile/report/ios/. The test build's site is a local host (PORT below): nothing listens there (offline),
+// or it serves the packs the app was built with, or a copy of them with a change. So what the live site holds, or a deploy
+// while this runs, changes no result; of the live site only `c_live_site_answers` asks anything, and any build answers it.
 //   node scripts/ios.mjs [--no-web] [--no-build] [--only ab,c,d,e] [--port 8802] [--keep-sim]
 // Needs web/public/ (npm run assets, or node web/scripts/assets_from_site.mjs) and mobile/node_modules (npm ci).
 // Exit code 0 only if every check passed. The page is driven by mobile/ios-test/probe.js (TEST BUILDS ONLY), which talks
@@ -47,30 +49,27 @@ const check = (id, pass, detail) => { result.checks[id] = { pass: !!pass, ...det
 const guard = async (id, f) => { try { await f(); } catch (e) { check(id, false, { error: san(e.stack ?? e.message ?? e).slice(0, 1500) }); } };
 
 // ---- web builds and the test app ------------------------------------------------------------------------------------------
-const www = (name) => join(build, `www-${name}`);
-const withProbe = (dir) => addProbe(dir, { pages: PAGES, localOrigin: LOCAL, liveOrigin: LIVE });
-async function webBuilds() {
-  for (const [name, env] of [["local", { VITE_SITE_ORIGIN: LOCAL }], ["live", { VITE_SITE_ORIGIN: "" }]]) {
-    say(`vite build --mode app (${name}: site origin ${env.VITE_SITE_ORIGIN || "the default, the live site"})`);
-    const r = await run("npx", ["vite", "build", "--mode", "app"], { cwd: web, env });
-    if (r.code !== 0) throw new Error(`vite build (${name}) failed:\n${r.tail}`);
-    rmSync(www(name), { recursive: true, force: true });
-    cpSync(join(web, "dist-app"), www(name), { recursive: true });
-    withProbe(www(name));
-  }
+const www = join(build, "www");
+async function webBuild() {
+  say(`vite build --mode app (site origin ${LOCAL})`);
+  const r = await run("npx", ["vite", "build", "--mode", "app"], { cwd: web, env: { VITE_SITE_ORIGIN: LOCAL } });
+  if (r.code !== 0) throw new Error(`vite build failed:\n${r.tail}`);
+  rmSync(www, { recursive: true, force: true });
+  cpSync(join(web, "dist-app"), www, { recursive: true });
+  addProbe(www, { pages: PAGES, localOrigin: LOCAL, liveOrigin: LIVE });
   result.build.webBytes = dirSize(join(web, "dist-app"));
 }
 function dirSize(d) { let n = 0; for (const e of readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(join(d, e.name)) : statSync(join(d, e.name)).size; return n; }
 
 const appPath = join(build, "dd", "Build", "Products", "Debug-iphonesimulator", "App.app");
-const variantApp = (name) => join(build, `App-${name}.app`);
+const testApp = join(build, "App-test.app");
 async function nativeBuild() {
   if (!existsSync(iosDir)) { say("npx cap add ios"); const r = await run("npx", ["cap", "add", "ios"], { cwd: mobile }); if (r.code) throw new Error(`cap add failed:\n${r.tail}`); }
   applyIos(iosDir);   // the icon and the launch screen (mobile/resources/)
-  // the test app's web content is the local-origin build with the probe (cap add copied the plain dist-app there)
+  // the test app's web content is the build with the probe (cap add copied the plain dist-app there)
   const pub = join(iosDir, "App", "App", "public");
   rmSync(pub, { recursive: true, force: true });
-  cpSync(www("local"), pub, { recursive: true });
+  cpSync(www, pub, { recursive: true });
   say("xcodebuild (simulator, unsigned)");
   const log = [];
   const r = await run("xcodebuild", ["-project", join(iosDir, "App", "App.xcodeproj"), "-scheme", "App", "-configuration", "Debug", "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", join(build, "dd"), "CODE_SIGNING_ALLOWED=NO", "build"], { cwd: mobile, onLine: (s) => log.push(s) });
@@ -79,35 +78,31 @@ async function nativeBuild() {
   result.build.xcodebuild = (tail.match(/\*\* BUILD (SUCCEEDED|FAILED) \*\*/) ?? ["no BUILD line"])[0];
   if (r.code !== 0) throw new Error(`xcodebuild failed: ${result.build.xcodebuild}\n${san(tail)}`);
 }
-/** Two copies of the built .app that differ only in public/ (and Info.plist for the ATS exception, if needed): no code
- *  signature covers resources here (CODE_SIGNING_ALLOWED=NO), so the web content can be swapped. */
-function makeVariants() {
-  rmSync(variantApp("local"), { recursive: true, force: true });
-  rmSync(variantApp("live"), { recursive: true, force: true });
-  cpSync(appPath, variantApp("local"), { recursive: true });
-  cpSync(appPath, variantApp("live"), { recursive: true });
-  rmSync(join(variantApp("live"), "public"), { recursive: true, force: true });
-  cpSync(www("live"), join(variantApp("live"), "public"), { recursive: true });
-  result.sizes.appBundleBytes = dirSize(variantApp("local"));
-  result.sizes.webBytesInAppBundle = dirSize(join(variantApp("local"), "public"));
+/** The copy of the built .app that is installed: check d1 may add an ATS exception to its Info.plist (no code signature
+ *  covers resources here, CODE_SIGNING_ALLOWED=NO). */
+function copyApp() {
+  rmSync(testApp, { recursive: true, force: true });
+  cpSync(appPath, testApp, { recursive: true });
+  result.sizes.appBundleBytes = dirSize(testApp);
+  result.sizes.webBytesInAppBundle = dirSize(join(testApp, "public"));
   result.sizes.note = "unsigned simulator .app, Debug, unpacked (an .ipa would be zipped); includes the probe's few kB";
 }
 
 // ---- the simulator ------------------------------------------------------------------------------------------------
-let dev, installed = null;
+let dev, installed = false;
 const dataDir = () => xc(["simctl", "get_app_container", dev.udid, ID, "data"], { check: false }).trim() || null;
 const docs = () => join(dataDir(), "Documents");
-async function install(variant, fresh) {
+async function install(fresh) {
   if (fresh) xc(["simctl", "uninstall", dev.udid, ID], { check: false });
-  if (fresh || installed !== variant) { xc(["simctl", "install", dev.udid, variantApp(variant)]); installed = variant; }
+  if (fresh || !installed) { xc(["simctl", "install", dev.udid, testApp]); installed = true; }
 }
 const shotTo = (name) => { xc(["simctl", "io", dev.udid, "screenshot", "--type=png", join(out, name + ".png")]); return `report/ios/${name}.png`; };
 const stripDocs = () => { const d = dataDir(); if (!d || !existsSync(join(d, "Documents"))) return; for (const f of readdirSync(join(d, "Documents"))) if (/^(phase|result-|shot-|ack-|\.phase)/.test(f)) rmSync(join(d, "Documents", f), { force: true }); };
 
 /** Install (fresh: on an empty data folder), launch, tell the probe which phase to run, take a screenshot at each marker,
  *  and return the probe's result JSON plus when the app was launched. */
-async function phase(name, params = {}, { variant = "local", fresh = false, timeoutMs = 420_000 } = {}) {
-  await install(variant, fresh);
+async function phase(name, params = {}, { fresh = false, timeoutMs = 420_000 } = {}) {
+  await install(fresh);
   xc(["simctl", "terminate", dev.udid, ID], { check: false });
   await sleep(500);
   stripDocs();
@@ -176,16 +171,29 @@ async function checkAB() {
   result.run.userAgent = r.userAgent; result.run.pageOrigin = r.origin;
 }
 
+/** The app found its readings current: it says so and asked the host for the packs' index and nothing else of them (the
+ *  madd data is the site's, asked for apart from the packs' store). */
+const foundCurrent = (status, log) => {
+  const packs = log.filter((x) => !x.path.startsWith("/madd/v1/"));
+  return status === "Readings are up to date." && packs.length === 1 && packs[0].path.endsWith("/pack/v5/index.json");
+};
+
 async function checkC() {
-  const { r, shots, data } = await phase("c", {}, { variant: "live", fresh: true });
-  noteResult("c", r);
-  if (!r.ok) throw new Error(r.error);
-  const up = r.status === "Readings are up to date.";
-  check("c", up, { status: r.status, liveIndexFromWebView: r.liveIndexFromWebView, filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: storedOnDisk(data).files.length, drawnPaths: r.drawnPaths, screenshot: shots[0], note: up ? "the live site is the build the seed was made from" : "the live site differs from the seed: see status" });
+  const srv = await serve(www, PORT);   // the site holds the build the app was made from
+  try {
+    const { r, shots, data } = await phase("c", {}, { fresh: true });
+    noteResult("c", r);
+    if (!r.ok) throw new Error(r.error);
+    const onDisk = storedOnDisk(data).files.length;
+    check("c", foundCurrent(r.status, srv.log) && r.filesInStorage === 0 && onDisk === 0 && r.drawnPaths > 20,
+      { status: r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")), filesStoredOnDevice: r.filesInStorage, filesOnDiskFromHost: onDisk, drawnPaths: r.drawnPaths, screenshot: shots[0] });
+    // the real site over https from the app's own origin (CORS, App Transport Security), whichever build it holds
+    check("c_live_site_answers", r.liveIndexFromWebView === "HTTP 200", { status: r.liveIndexFromWebView, url: `${LIVE}/pack/v5/index.json` });
+  } finally { await srv.close().catch(() => {}); }
 }
 
 async function checkD() {
-  const SEED_PACK = join(www("live"), "pack", "v5");
+  const SEED_PACK = join(www, "pack", "v5");
   const host = makeHost(SEED_PACK, HOSTDIR, "warsh", 50);
   const index = JSON.parse(readFileSync(join(HOSTDIR, "pack", "v5", "index.json"), "utf8"));
   const seedIndex = JSON.parse(readFileSync(join(SEED_PACK, "index.json"), "utf8"));
@@ -203,9 +211,9 @@ async function checkD() {
     if (!/^updated:/.test(p.r.status ?? "") && srv.log.length === 0) {
       ats = { firstAttempt: { status: p.r.status, requestsReachingTheHost: 0, pageErrors: result.pageErrors.filter((e) => e.tag === "d1").map((e) => e.text).slice(0, 5) } };
       say("d1: the host saw no request; adding NSAllowsLocalNetworking to the test app's Info.plist and trying again");
-      const plist = join(variantApp("local"), "Info.plist");
+      const plist = join(testApp, "Info.plist");
       for (const c of ["Add :NSAppTransportSecurity dict", "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true"]) await run("/usr/libexec/PlistBuddy", ["-c", c, plist]);
-      installed = null;
+      installed = false;
       p = await phase("d1", { expect }, { fresh: true });
       ats.exceptionAdded = "NSAppTransportSecurity > NSAllowsLocalNetworking = true (test app only, added by scripts/ios.mjs to the built copy)";
     }
@@ -220,7 +228,8 @@ async function checkD() {
     const back = r.readBackThroughPlugin;
     const backOk = back[nb.file]?.sha256 === nb.sha256 && back[nc.file]?.sha256 === nc.sha256 && back[nb.file]?.bytes === nb.bytes && back[nc.file]?.bytes === nc.bytes;
     const reqs = srv.log.map((x) => x.path.replace("/pack/v5/", ""));
-    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2,
+    check("d1_sync_to_storage", /^updated: 2 files downloaded /.test(r.status) && JSON.stringify(disk.files) === JSON.stringify(want) && JSON.stringify([...r.files].sort()) === JSON.stringify(want) && Object.values(bytesOk).every((x) => x.sha256Ok && x.bytes === x.expected) && stateOk && backOk && diff.length === 2
+      && !foundCurrent(r.status, srv.log),   // (the broken input of c and d3: a site whose packs are not the app's)
       { status: r.status, hostDiffersFromSeedIn: diff, requestsToHost: reqs, filesInAppStorageFromPlugin: r.files, filesOnDiskFromHost: disk.files, folder: "Library/NoCloud/packs/v5/ in the app's data container", storedBytesVsIndex: bytesOk, stateJson: { schema: state.schema, ruwat: state.ruwat?.length, drop: state.drop, hasSeedId: !!state.seed }, readBackThroughPluginBase64: back, onlyTheTwoChangedFilesAndIndexRequested: reqs.length === 3 && reqs.includes("index.json") && reqs.includes(nb.file) && reqs.includes(nc.file), appTransportSecurity: ats ?? "cleartext http://localhost needed no exception", screenshot: shots[0] });
 
     // d2: the host is down, relaunch (data kept): the changed bundle must be read back from storage
@@ -241,8 +250,7 @@ async function checkD() {
     const p3 = await phase("d3");
     noteResult("d3", p3.r);
     if (!p3.r.ok) throw new Error(p3.r.error);
-    const packs3 = srv.log.filter((x) => !x.path.startsWith("/madd/v1/"));   // the madd data is the site's, asked for apart from the packs' store
-    check("d3_reopen_online_current", p3.r.status === "Readings are up to date." && packs3.length === 1 && packs3[0].path.endsWith("/pack/v5/index.json"), { status: p3.r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")) });
+    check("d3_reopen_online_current", foundCurrent(p3.r.status, srv.log), { status: p3.r.status, requestsToHost: srv.log.map((x) => x.path.replace("/pack/v5/", "")) });
 
     // d4: the broken input: the host serves the changed bundle with one byte flipped (right length, sha256 not the index's)
     await srv.close();
@@ -280,9 +288,9 @@ try {
   result.run.runtimes = xc(["simctl", "list", "runtimes"], { check: false }).trim().split("\n");
   result.run.node = process.version;
   say(`${result.run.xcode}`);
-  if (!flag("--no-web")) await webBuilds();
+  if (!flag("--no-web")) await webBuild();
   if (!flag("--no-build")) await nativeBuild();
-  makeVariants();
+  copyApp();
   dev = pickDevice();
   result.run.device = { name: dev.name, runtime: dev.runtime, udid: "<udid>" };
   say(`simulator: ${dev.name}, ${dev.runtime}`);

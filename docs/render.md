@@ -107,7 +107,7 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
 | `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 200 MB with the seed; [The app entry](#the-app-entry)); never deployed |
-| `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`), for a machine with no `build/` or `sources/` |
+| `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/pack/v5/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
 | `npm run render` | a page view to SVG (`--png` for PNG) with no browser; the options are in the header of `scripts/render.ts` |
@@ -492,7 +492,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `stop_contract.ts` | the published stop tree: `publishStops` (cites reduced to book and page, no book text, no working note), `baseProblems` (each page's `base` against the pack bundle about to be published), `stopTree` / `stopTreeProblems`, `stopHeaders` |
 | `madd_contract.ts` | the published madd tree: `maddTree`, `maddBaseProblems`, `maddTreeProblems`, `maddHeaders` ([packs.md, "Madd data"](packs.md#madd-data)) |
 | `site_files.ts` | `_headers` and `404.html` of the published tree, the build stamp |
-| `assets_from_site.mjs` | takes the data for the app build from the live site (`npm run build:app:site`) |
+| `assets_from_site.mjs` | takes the data for the app build from a built site: a folder (`--dir`, the iOS run) or the live one (`npm run build:app:site`) |
 | `test.ts` | `npm test`: the corpus checks, then `node --test test/` |
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |

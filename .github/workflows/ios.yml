@@ -1,25 +1,80 @@
 name: iOS simulator
+run-name: iOS simulator, ${{ github.event.workflow_run.head_sha || github.ref_name }}
 
 # The Capacitor shell in mobile/ built for the iOS simulator and run there on a GitHub-hosted Mac, unattended: the same
-# checks as the Android emulator run (mobile/README.md). Nobody at a Mac: the web build's inputs come from the deployed
-# site (web/scripts/assets_from_site.mjs). Unsigned simulator build; no secrets.
+# checks as the Android emulator run (mobile/README.md). It is apart from the site: it starts after CI passed on main, the
+# app is made of the site that CI run built (its artifact `site`), and the app's site in the test is the Mac itself, so
+# neither the live site nor a deploy can change a result. CI and the deploy do not wait for it. Unsigned simulator build;
+# no secrets. Where GitHub has no Mac free, .github/workflows/ios-retry.yml starts it again.
 on:
-  workflow_dispatch:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths: ["mobile/**", "web/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      ci_run:
+        description: "The id of the CI run whose site the app is made of (empty: the last green one of the branch)"
+        required: false
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  ios-simulator:
+  # Which CI run, which commit, and is there anything new for the app to be tried with: a change to mobile/ or web/ since the
+  # commit of the last run that passed. So a change whose run found no Mac stays due until a run passes.
+  due:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.due.outputs.go }}
+      run: ${{ steps.due.outputs.run }}
+      sha: ${{ steps.due.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id || inputs.ci_run }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RUN" ]; then
+            RUN=$(gh run list --workflow ci.yml --branch "$GITHUB_REF_NAME" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')
+            [ -n "$RUN" ] || { echo "::error::no green CI run on $GITHUB_REF_NAME"; exit 1; }
+          fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .head_sha)
+          go=true
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?event=workflow_run&status=success&per_page=1" \
+              --jq '.workflow_runs[0].display_title // ""' | grep -oE '[0-9a-f]{40}' || true)
+            if [ -n "$last" ] && git cat-file -e "$last^{commit}" \
+               && git diff --quiet "$last" "$sha" -- mobile web .github/workflows/ios.yml ':!mobile/*.md'; then
+              go=false
+              echo "::notice title=Nothing new for the app::mobile/ and web/ are as at $last, which passed."
+            fi
+          fi
+          printf 'go=%s\nrun=%s\nsha=%s\n' "$go" "$RUN" "$sha" | tee -a "$GITHUB_OUTPUT"
+
+  simulator:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     # GitHub's image with Xcode 27 and its iOS 27 simulator runtimes (macos-26 stops at Xcode 26; Capacitor 9 is built
     # with Xcode 27), https://github.com/actions/runner-images
     runs-on: xcode-27
     timeout-minutes: 45
+    concurrency:
+      group: ios-simulator
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.due.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -35,11 +90,22 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
           node -v
-      - name: Web build inputs from the deployed site
+      - name: The site CI built
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          run-id: ${{ needs.due.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Web build inputs from that site
         working-directory: web
+        env:
+          SITE: ${{ runner.temp }}/site
+          SHA: ${{ needs.due.outputs.sha }}
         run: |
+          [ "$(jq -r .commit "$SITE/build.json")" = "$SHA" ] || { echo "::error::the site is not of $SHA"; exit 1; }
           npm ci
-          node scripts/assets_from_site.mjs
+          node scripts/assets_from_site.mjs --dir "$SITE"
           npx tsc --noEmit
       - run: npm ci
         working-directory: mobile

@@ -140,7 +140,11 @@
       return { siteFetch, bars, a: { rawi: a.rawi, header: a.header, glyphPaths: a.paths, ok: a.ok, status: st }, pages, bundleReadsAtStart: resources().length };
     },
     async c(cfg) {
-      const live = await fetch(`${cfg.liveOrigin}/pack/v5/index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}`);
+      let live = "";
+      for (let i = 0; i < 4 && live !== "HTTP 200"; i++) {
+        if (i) await sleep(5000);
+        live = await fetch(`${cfg.liveOrigin}/pack/v5/index.json`, { cache: "no-store" }).then((r) => `HTTP ${r.status}`, (e) => `ERR ${e.name}`);
+      }
       const st = await waitStatus(180_000);
       await shot("c_online_status");
       return { status: st, liveIndexFromWebView: live, drawnPaths: DRAWN(), filesInStorage: (await stored()).length };
