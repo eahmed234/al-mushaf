@@ -238,6 +238,10 @@ test("checkView: it passes a real view, and fails each section on a view or a la
     ["off its word", (g, dl) => [{ ...g, x: g.x - 6000 * dl.scale }]],
     ["another sign", (g) => [{ ...g, g: SIGN_GLYPH.diamondOpen }]],
   ] as [string, (g: DrawGlyph, dl: DrawList) => DrawGlyph[]][]) assert.ok(failedTags(() => checkView({ ...ctx, layout: over(f) }, khalaf)).includes("over"), `over, ${what}: not caught`);
+  // (the small ḍammah of a tanwīn, p. 264, 15:45:5)
+  const tanwin = loadView("abul_harith", 264);
+  assert.deepEqual(failedTags(() => checkView(ctx, tanwin)), []);
+  assert.ok(failedTags(() => checkView({ ...ctx, layout: over(() => []) }, tanwin)).includes("over"), "over, the ḍammah left out: not caught");
   for (const [tag, layout] of layoutBreaks) assert.ok(failedTags(() => checkView({ ...ctx, layout }, good)).includes(tag), `${tag}: not caught`);
 });
 

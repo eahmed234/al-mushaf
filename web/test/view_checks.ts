@@ -23,6 +23,11 @@ export const NO_BAR = new Set(["kabir_damm", "kabir_kasr", "kabir_madd", "kabir_
   "kabir_sakin_damm", "taghliz_lam", "tarqiq_ra"]);
 /** Ḥamzah's sakt before a hamzah, read with it: drawn as the small sīn (layout.ts `overSigns`). */
 const isSakt = (r: Pick<PageView["rules"][number], "cat" | "wajh">): boolean => (r.cat === "sakt_al" || r.cat === "sakt_mafsul") && r.wajh === "sakt";
+/** A tanwīn read with ḍammah before a sākin, in a word written with its tanwīn: drawn with the small ḍammah on it (`placeDamma`). */
+const isDamm = (v: PageView) => {
+  const strokes = new Set(items(v).flatMap((i) => (i.t === "word" && /[\u064b\u064d]/u.test(i.text ?? "") ? [i.slot] : [])));
+  return (r: PageView["rules"][number]): boolean => r.cat === "iltiqa_sakinayn_tanwin" && r.wajh === "damm" && strokes.has(r.slot);
+};
 /** Font units a sign over a letter keeps from other ink at the least (layout.ts `OVER_SIGN.clear`, less the outline's step). */
 const OVER_CLEAR = 11;
 export const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
@@ -152,20 +157,21 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   if (dl) S.run("bars", () => {
     const barred = v.rules.filter((r) => r.differs && !r.placed && !r.off_page && !NO_BAR.has(r.cat)), want = barred.length;
     const bars = dl.decorations.filter((d) => d.kind === "bar");
-    // (a sakt has its sīn instead of the bar: `over`)
-    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, barred.filter((r) => !isSakt(r)).length, `${v.rawi} p${v.page} rule bars`);
+    // (a sakt has its sīn instead of the bar, a tanwīn's ḍammah the small ḍammah: `over`)
+    const damm = isDamm(v);
+    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, barred.filter((r) => !isSakt(r) && !damm(r)).length, `${v.rawi} p${v.page} rule bars`);
     const farsh = items(v).filter((i) => i.t === "word" && i.farsh && !i.diff?.length).length;
     const fromView = items(v).reduce((a, i) => a + (i.t === "word" ? i.bars?.length ?? 0 : 0), 0);
     assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
   });
-  // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, once, over its own
-  // word and clear of all ink of its line; no other word has one
+  // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, every
+  // ḍammah of a tanwīn the small ḍammah, once, over its own word and clear of all ink of its line; no other word has one
   if (dl) S.run("over", () => {
-    const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`;
-    const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
+    const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`, damm = isDamm(v);
+    const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || damm(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
     const got = dl.glyphs.filter((g) => g.mark === "over"), sin = shaper.glyphOf(0x06dc);
-    assert.deepEqual(got.map((g) => `${g.slot} ${g.g}`).sort(), want.map((r) => `${r.slot} ${isSakt(r) ? sin : SIGN_GLYPH.diamondOpen}`).sort(), `${at}: the signs over letters`);
+    assert.deepEqual(got.map((g) => `${g.slot} ${g.g}`).sort(), want.map((r) => `${r.slot} ${isSakt(r) ? sin : damm(r) ? shaper.glyphOf(0x064f) : SIGN_GLYPH.diamondOpen}`).sort(), `${at}: the signs over letters`);
     for (const l of dl.lines) for (let k = l.glyphs[0]; k < l.glyphs[1]; k++) {
       const g = dl.glyphs[k];
       if (g.mark !== "over") continue;

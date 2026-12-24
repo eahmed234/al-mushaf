@@ -1,13 +1,13 @@
 /** The signs over a letter that the text does not write (layout.ts `overSigns`, `placeOver`; the maintainer, 2026-12-24): the
- *  small sīn on the letter a sakt is made on, the empty diamond on the letter of an ishmām or an ikhtilās. The rule each needs is
- *  there once and clear of the line's ink on every page: view_checks.ts `over`, read by the tests of each corpus unit (corpus.ts
- *  `signsOver`). Here: the letter it stands on, the forms of a stop,
- *  the pause signs beside it, and that the words are not moved for it. No word is typed here. */
+ *  small sīn on the letter a sakt is made on, the empty diamond on the letter of an ishmām or an ikhtilās, the small ḍammah on a
+ *  tanwīn read with ḍammah before a sākin. The rule each needs is there once and clear of the line's ink on every page:
+ *  view_checks.ts `over`, read by the tests of each corpus unit (corpus.ts `signsOver`). Here: the letter it stands on, the forms
+ *  of a stop, the pause signs beside it, and that the words are not moved for it. No word is typed here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layoutPage, letterIndex, overSigns, pauseCollisions, saktLetter, type DrawList, type PageView } from "../src/layout.ts";
+import { layoutPage, letterIndex, overFont, overSigns, pauseCollisions, saktLetter, type DrawList, type PageView } from "../src/layout.ts";
 import { bundleOf, resolve } from "../src/pack.ts";
 import { indopakView } from "../src/indopak.ts";
 import { withPauseSigns } from "../src/pausesigns.ts";
@@ -16,10 +16,10 @@ import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { loadShaper, loadView, REPO } from "../scripts/node.ts";
+import { loadIndopak, loadShaper, loadView, REPO, viewFiles } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
-const shaper = await loadShaper(), SIN = shaper.glyphOf(0x06dc)!;
+const shaper = await loadShaper(), FONT = overFont(shaper), SIN = FONT.sin!;
 const opt = { style: SLICE_STYLE, legend: false, geometry: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH) };
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word" && i.text != null) as { slot: string; text: string; marks?: { rule: number; cp: [number, number][] }[] }[];
 const base = (text: string, j: number) => { const cps = Array.from(text), lt = letterIndex(cps); return cps[lt.indexOf(lt[j])]; };
@@ -59,19 +59,19 @@ test("the empty diamond is on the letter its rule marks (al-Kisāʾī, al-Dūrī
     const v = loadView(rawi, p);
     for (const w of words(v)) {
       const rs = v.rules.filter((r) => r.slot === w.slot);
-      for (const o of overSigns(SIN, w.text, w.marks ?? [], rs)) {
+      for (const o of overSigns(FONT, w.text, w.marks ?? [], rs)) {
         const m = w.marks!.find((x) => x.rule === o.rule)!;
         assert.ok(m.cp.some(([a, b]) => o.at >= a && o.at < b), `${rawi} ${w.slot}`);
         assert.notEqual(base(w.text, o.at), undefined);
         n++;
       }
       // broken input: the same word with no rule has no sign
-      assert.deepEqual(overSigns(SIN, w.text, w.marks ?? [], []), []);
+      assert.deepEqual(overSigns(FONT, w.text, w.marks ?? [], []), []);
     }
   }
   assert.ok(n > 0, "no ishmām or ikhtilās on these pages");
   const v = loadView("warsh", 236), w = words(v).find((x) => x.slot === "12:11:6")!;
-  assert.deepEqual(overSigns(SIN, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === w.slot)), []);
+  assert.deepEqual(overSigns(FONT, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === w.slot)), []);
 });
 
 const stopFile = (rawi: string, page: number) => join(REPO, "build/stop/madinah15", rawi, `${bundleOf(page)}.json`);
@@ -83,8 +83,8 @@ test("at a stop the sīn stays where the hamzah does and goes with it: none in t
     for (const [slot, row] of Object.entries(b.pages[String(page)].stops)) row.f.forEach((f, i) => {
       if (!f[2]) return;
       const v = stoppedView(pack, {}, b, row, i), w = words(v).find((x) => x.slot === slot)!;
-      const got = overSigns(SIN, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === slot)).length, form = String(f[0]).split("+")[0];
-      const joined = overSigns(SIN, plain.get(slot)!.text, plain.get(slot)!.marks ?? [], read.rules.filter((r) => r.slot === slot && r.cat === "sakt_mafsul"));
+      const got = overSigns(FONT, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === slot)).length, form = String(f[0]).split("+")[0];
+      const joined = overSigns(FONT, plain.get(slot)!.text, plain.get(slot)!.marks ?? [], read.rules.filter((r) => r.slot === slot && r.cat === "sakt_mafsul"));
       if (joined.length) { assert.equal(got, 0, `${slot}: a sakt into the next word at a stop on this one`); count.mafsul = (count.mafsul ?? 0) + 1; }
       if (v.rules.some((r) => r.slot === slot && r.cat === "sakt_al") && (form === "tahqiq" || form === "naql")) {
         assert.equal(got, form === "tahqiq" ? 1 : 0, `${slot} ${form}`);
@@ -93,6 +93,64 @@ test("at a stop the sīn stays where the hamzah does and goes with it: none in t
     });
   }
   assert.ok(count.tahqiq > 0 && count.naql > 0 && count.mafsul > 0, JSON.stringify(count));
+});
+
+/** The twelve tanwīns before a sākin whose word opens with ḍammah (wafi_farsh/212-224.yaml), by page. */
+const TANWINS = [86, 135, 140, 156, 236, 259, 264, 284, 286, 360, 455, 519];
+const isDamm = (r: { cat: string; wajh: string }) => r.cat === "iltiqa_sakinayn_tanwin" && r.wajh === "damm";
+/** The faults of a page's small ḍammahs: each on the upper stroke of its tanwīn; the strokes of a fatḥ where they were, those of a kasr
+ *  lower, the ḍammah in the room they leave (no more than half of it over where their top was); no bar for it. */
+function dammFaults(sh: typeof shaper, v: PageView, dl: DrawList, bare: DrawList): { faults: string[]; fath: number; kasr: number } {
+  const F = overFont(sh), out = { faults: [] as string[], fath: 0, kasr: 0 }, u = dl.scale;
+  const box = (g: DrawList["glyphs"][number]) => { const [a, b, c, d] = sh.inkBounds(g.g); return { l: g.x + a * g.scale, r: g.x + c * g.scale, top: g.y - d * g.scale, foot: g.y - b * g.scale }; };
+  for (const w of words(v)) {
+    const r = v.rules.find((q) => q.slot === w.slot && isDamm(q)), kasr = /\u064d/u.test(w.text);
+    if (!r || !(kasr || /\u064b/u.test(w.text))) continue;
+    out[kasr ? "kasr" : "fath"]++;
+    const say = (what: string) => out.faults.push(`${v.rawi} ${w.slot}: ${what}`);
+    const strokes = (d: DrawList) => d.glyphs.find((g) => g.slot === w.slot && g.g === sh.glyphOf(kasr ? 0x064d : 0x064b))!;
+    const sign = dl.glyphs.filter((g) => g.slot === w.slot && g.mark === "over" && g.g === F.damma);
+    if (sign.length !== 1) { say(`${sign.length} small ḍammahs`); continue; }
+    const s = box(sign[0]), t = box(strokes(dl)), t0 = box(strokes(bare)), down = (t.foot - t0.foot) / u;
+    if (!(s.top < t.top && s.foot > t.top - 40 * u && s.foot < t.foot && s.r > t.l && s.l < t.r)) say("not on the upper stroke");
+    if (kasr ? down <= 0 || t0.top - s.top > (s.foot - s.top) / 2 : down !== 0) say(`strokes ${down.toFixed(0)} lower`);
+    if (sign[0].rule !== r.id || dl.decorations.some((d) => d.kind === "bar" && d.slot === w.slot && d.rule === r.id)) say("a bar beside its sign");
+  }
+  return out;
+}
+test("the small ḍammah is on the tanwīn's upper stroke, over the letter or under it, at each of the 134 places in both scripts", async () => {
+  const none = (v: PageView) => ({ ...v, rules: v.rules.filter((r) => !isDamm(r)), lines: v.lines.map((l) => (l.type !== "text" ? l : { ...l, items: l.items.map((i) => (i.t === "word" ? { ...i, bars: undefined } : i)) })) }) as PageView;
+  for (const [ip, sh, want] of [[false, shaper, { fath: 44, kasr: 90 }], [true, await loadIndopak(), { fath: 44, kasr: 78 }]] as const) {
+    const seen = { fath: 0, kasr: 0 };
+    let broken = 0, last: [PageView, DrawList, DrawList] | null = null;
+    for (const rawi of new Set(viewFiles().map((f) => f.rawi))) for (const page of TANWINS) {
+      const v0 = loadView(rawi, page), v = ip ? indopakView(v0) : v0;
+      for (const r of v.rules) if (r.cat === "iltiqa_sakinayn_tanwin" && r.wajh === "kasr") assert.deepEqual(overSigns(overFont(sh), words(v).find((w) => w.slot === r.slot)!.text, [], [r]), []);
+      if (!v.rules.some(isDamm)) continue;
+      const dl = layoutPage(sh, v, opt), f = dammFaults(sh, v, dl, layoutPage(sh, none(v), opt));
+      assert.deepEqual(f.faults, []);
+      assert.deepEqual(dl.warnings, []);
+      seen.fath += f.fath; seen.kasr += f.kasr;
+      if (f.kasr) last = [v, dl, layoutPage(sh, none(v), opt)];
+    }
+    assert.deepEqual(seen, want, ip ? "IndoPak (14:26:5 writes the nūn itself)" : "Madinah");
+    // broken inputs: the sign left out; under the strokes; the strokes left where they were
+    const [v, dl, bare] = last!, over = dl.glyphs.find((g) => g.mark === "over" && g.g === overFont(sh).damma)!;
+    for (const glyphs of [dl.glyphs.filter((g) => g !== over), dl.glyphs.map((g) => (g === over ? { ...g, y: g.y + 400 * dl.scale } : g)), dl.glyphs.map((g) => (g === over ? g : bare.glyphs.find((b) => b.slot === g.slot && b.g === g.g && b.x === g.x) ?? g))])
+      if (dammFaults(sh, v, { ...dl, glyphs }, bare).faults.length) broken++;
+    assert.equal(broken, 3);
+  }
+});
+
+test("at a stop on the word the tanwīn is not read, and has no small ḍammah", { skip: !existsSync(stopFile("abul_harith", 264)) && "no stop data for Abū al-Ḥārith p264" }, () => {
+  let n = 0;
+  for (const [page, slot] of [[264, "15:45:5"], [86, "4:49:14"]] as const) {
+    const b = JSON.parse(readFileSync(stopFile("abul_harith", page), "utf8")) as StopBundle, pack = loadPack("abul_harith", page), row = b.pages[String(page)].stops[slot];
+    const signs = (v: PageView) => { const w = words(v).find((x) => x.slot === slot)!; return overSigns(FONT, w.text, w.marks ?? [], v.rules.filter((r) => r.slot === slot && r.cat === "iltiqa_sakinayn_tanwin")).length; };
+    assert.equal(signs(resolve(pack, {})), 1, `${slot}: joined`);
+    row.f.forEach((f, i) => { if (f[2]) { assert.equal(signs(stoppedView(pack, {}, b, row, i)), 0, `${slot} ${f[0]}`); n++; } });
+  }
+  assert.ok(n >= 2, `${n} stops`);
 });
 
 test("beside an Indo-Pak pause sign the sīn keeps clear of its whole box (Khalaf, the five pages where it did not)", () => {

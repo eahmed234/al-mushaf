@@ -535,7 +535,7 @@ must catch.
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
-| `over_signs.test.ts` | the sīn of a sakt and the empty diamond of ishmām and ikhtilās: on every page once and clear, on the right letter, gone with the hamzah at a stop |
+| `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
@@ -708,11 +708,13 @@ the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so ta
 
 #### Signs over a letter
 
-`overSigns`, `saktLetter`, `placeOver` (`layout.ts`): what a rule says and the text does not write, as a sign over the
+`overSigns`, `saktLetter`, `placeOver`, `placeDamma` (`layout.ts`): what a rule says and the text does not write, as a sign over the
 letter. The text, the view and the packs are as they were; the sign is a glyph of the page (`mark: "over"`, with its rule).
 
 - **Which.** The small sīn for `sakt_al` and `sakt_mafsul` read `sakt`; the empty diamond for the farsh features `ishmam` and
-  `ikhtilas`. A word that writes its sign (12:11:6) has no second.
+  `ikhtilas`. A word that writes its sign (12:11:6) has no second. The small ḍammah for a tanwīn before a sākin read with
+  ḍammah (`iltiqa_sakinayn_tanwin`, `damm`), in a word written with its tanwīn: none at a stop on it, nor at 14:26:5 in the IndoPak
+  script, whose next word opens with the nūn and its ḍammah.
 - **Letter.** The diamond on the letter its rule marks. The sīn on the sākin right before the hamzah inside a word (`sakt_al`:
   the article's lām, the yāʾ of shayʾ), and where the hamzah is the next word's on the word's last read letter: the letter of the
   sukūn or the tanwīn, not the alif or ى written after it (2:14:8, 2:126:7). A form of a stop with no such hamzah, or with
@@ -720,9 +722,14 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
   aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
   Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.
-- **Bar.** The sīn stands for the bar the sakt had under its word. The sīn is in ink; the diamond has its rule's colour.
+- **The small ḍammah** (`TANWIN_DAMM`) is on the tanwīn's upper stroke, `gap` 24 from it by the outlines, at 0.85 of the font's ḍammah
+  (a little larger than the prints', to be seen in black and white on a screen 600 pixels wide). Over the letter the strokes
+  stay where they are. Under it the ḍammah is between the letter and the strokes, and the two go down together the least way
+  that is clear of the line's ink; a way aside counts three times, so they stay under their letter.
+- **Bar.** The sign stands for the bar its rule had under the word. The sīn is in ink; the diamond and the small ḍammah have their
+  rule's colour.
 - **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, clear of its line's ink.
-  `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs.
+  `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs, the small ḍammah at each of its places.
 
 #### The stretched tatweel and the word's own kashida
 

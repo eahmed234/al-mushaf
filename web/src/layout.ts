@@ -452,7 +452,7 @@ const TATWEEL = 0x0640, DOT_SIGN = 0x06ec;
  *  of space, repeated up to `tries` times. A pause sign stands left of them, its foot level with the highest sīn's and
  *  `pauseClear` units from any glyph at that height, past the word's end if need be. */
 export const SAKT = { gap: 45, scale: 0.7, clear: 90, pauseClear: 120, step: 40, tries: 24 } as const;
-const SMALL_SIN = 0x06dc;
+const SMALL_SIN = 0x06dc, DAMMA = 0x064f;
 
 /** The tas-hīl dot (U+06EC) on a letter that also carries the small alif (U+0670), in either order. HarfBuzz sorts a
  *  letter's marks by combining class (U+0670 35 before U+06EC 230), so both orders reach the font as one; the font
@@ -638,13 +638,25 @@ export function saktLetter(cps: readonly string[], cat: string): number {
   const silent = n > 1 && seat && !last.includes(FATHATAN) && of(n - 2).some((c) => SAKIN.has(c.codePointAt(0)!) || c.codePointAt(0) === FATHATAN);
   return n ? letter.indexOf(silent ? n - 2 : n - 1) : -1;
 }
+/** A tanwīn before a sākin, its nūn read with ḍammah: drawn as a small ḍammah on the tanwīn's strokes (`TANWIN_DAMM`). */
+const TANWIN_RULE = "iltiqa_sakinayn_tanwin";
+/** The code point of the word's tanwīn of fatḥ or kasr, -1 where it is written without one: at a stop, and where the IndoPak script
+ *  writes the nūn before the next word (14:26:5), which has its own ḍammah there. */
+export const tanwinAt = (cps: readonly string[]): number => cps.findLastIndex((c) => c === "\u064b" || c === "\u064d");
+/** The font's glyphs among the signs over a letter: the small sīn, the ḍammah. */
+export const overFont = (shaper: Pick<Shaper, "glyphOf">) => ({ sin: shaper.glyphOf(SMALL_SIN), damma: shaper.glyphOf(DAMMA) });
 /** The signs drawn over a word's letters that its text does not write, from its rules: the glyph, the code point of its letter,
  *  and the rule. `ofWord`: the rules of the word's slot. Ishmām and ikhtilās stand on the letter their mark names (a
- *  word whose text writes the sign itself, 12:11:6, keeps the one it has); the sakt on `saktLetter`'s. */
-export function overSigns(sin: number | undefined, text: string, marks: readonly { rule: number; cp: [number, number][] }[], ofWord: readonly ViewRule[]): { g: number; at: number; rule: number }[] {
+ *  word whose text writes the sign itself, 12:11:6, keeps the one it has); the sakt on `saktLetter`'s; the small ḍammah on the
+ *  tanwīn itself (`tanwin`). */
+export function overSigns(font: ReturnType<typeof overFont>, text: string, marks: readonly { rule: number; cp: [number, number][] }[], ofWord: readonly ViewRule[]): { g: number; at: number; rule: number; tanwin?: true }[] {
   if (!SIGN_FORMS.on) return [];
-  const cps = Array.from(text), out: { g: number; at: number; rule: number }[] = [];
+  const { sin, damma } = font, cps = Array.from(text), out: ReturnType<typeof overSigns> = [];
   for (const r of ofWord) {
+    if (r.cat === TANWIN_RULE && r.wajh === "damm" && damma !== undefined) {
+      const at = tanwinAt(cps);
+      if (at >= 0) out.push({ g: damma, at, rule: r.id, tanwin: true });
+    }
     if (SAKT_RULES.has(r.cat) && r.wajh === "sakt" && sin !== undefined) {
       const at = saktLetter(cps, r.cat);
       if (at >= 0) out.push({ g: sin, at, rule: r.id });
@@ -1711,6 +1723,42 @@ export function placeOver(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, s
   return false;
 }
 
+/** The small ḍammah of a tanwīn before a sākin, as the prints set it (al-Kisāʾī's p. 86 and p. 264, their key p. 609): a ḍammah of
+ *  `scale` on the upper of the tanwīn's two strokes, `gap` from it, font units. Over a letter the strokes stay. Under one it
+ *  stands between the letter and the strokes, which go down with it, the least way (`reach` at most, `aside` to a side, which
+ *  counts `sideways` times as far) that is `clear` of all other ink of the line, as `OVER_SIGN`. */
+export const TANWIN_DAMM = { scale: 0.85, gap: 24, clear: OVER_SIGN.clear, reach: 640, aside: 160, sideways: 3, step: 20 } as const;
+/** Sets `sign` on `tanwin`, the drawn glyph of its strokes, clear of `ink` (page px; `s` px a unit); `low`: the tanwīn is under its
+ *  letter. False where no place in reach is clear: the strokes are then left where they were. */
+export function placeDamma(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, sign: DrawGlyph, tanwin: DrawGlyph, low: boolean, ink: readonly DrawGlyph[], s: number): boolean {
+  const T = TANWIN_DAMM, [a, b, c] = shaper.inkBounds(sign.g), [ta, , tc, td] = shaper.inkBounds(tanwin.g), tk = tanwin.scale * (tanwin.sx ?? 1);
+  sign.x = tanwin.x + ((ta + tc) / 2) * tk - ((a + c) / 2) * sign.scale;
+  sign.y = tanwin.y - td * tanwin.scale + b * sign.scale - T.gap * s;
+  const points = (g: DrawGlyph) => drawnPolys(shaper, g).flatMap((p) => outlinePoints([p], 10 * s));
+  // down onto the slope of the upper stroke
+  const strokes = drawnPolys(shaper, tanwin), own = points(sign);
+  let on = 0;
+  while (on < td && clearOf(own, strokes, T.gap * s, [[0, (on + 4) * s]])) on += 4;
+  sign.y += on * s;
+  const at = points(sign), both = low ? [...at, ...points(tanwin)] : at;
+  const box = (o: DrawGlyph) => { const [x0, y0, x1, y1] = shaper.inkBounds(o.g), k = o.scale * (o.sx ?? 1); return [o.x + x0 * k, o.y - y1 * o.scale, o.x + x1 * k, o.y - y0 * o.scale]; };
+  const [l, t, r, d] = box(tanwin), R = (T.reach + 400) * s;
+  const near = ink.filter((o) => { if (o === tanwin) return false; const q = box(o); return q[2] > l - R && q[0] < r + R && q[3] > t - R && q[1] < d + R; }).flatMap((o) => drawnPolys(shaper, o));
+  const moves: Pt[] = [];
+  for (let y = 0; y <= T.reach; y += T.step) for (let x = -T.aside; x <= T.aside; x += T.step) moves.push([x * s, (low ? y : -y) * s]);
+  const far = ([x, y]: Pt) => Math.abs(x) * T.sideways + Math.abs(y);
+  moves.sort((p, q) => far(p) - far(q) || q[0] - p[0]);
+  // (over the letter the ḍammah moves alone, so not into its strokes)
+  const free = low ? moves : moves.filter((m) => clearOf(at, strokes, (T.gap - 1) * s, [m]));
+  for (const min of T.clear) {
+    const m = clearOf(both, near, min * s, free);
+    if (!m) continue;
+    for (const g of low ? [sign, tanwin] : [sign]) { g.x += m[0]; g.y += m[1]; }
+    return true;
+  }
+  return false;
+}
+
 /** The line under a letter (`Style.letterLine`), font units: `short` its least length (an alif's own ink is a third of it), its
  *  middle `gap` under all the word's ink over it and `level` under the baseline at the highest. */
 export const LETTER_LINE = { short: 220, gap: 90, level: 240 } as const;
@@ -1919,7 +1967,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
   const space = shaper.shapeWord(" ").advance;
   const target = (G.width - G.marginLeft - G.marginRight) / s;
   const rules = new Map(view.rules.map((r) => [r.id, r]));
-  const bySlot = new Map<string, ViewRule[]>(), sinG = shaper.glyphOf(SMALL_SIN);
+  const bySlot = new Map<string, ViewRule[]>(), overG = overFont(shaper), sinG = overG.sin;
   for (const r of view.rules) bySlot.set(r.slot, [...(bySlot.get(r.slot) ?? []), r]);
   const legend = new Map<string, LegendEntry>();
   const labelOf = (r: ViewRule) => opt.label?.(r) ?? null;
@@ -1966,7 +2014,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
     }
     let over: [number, number] | null = null;   // the sajdah line being drawn: [right, left] px
     const squares: { g: number; base: DrawGlyph; slot: string }[] = [];   // the line's squares, set once its ink is
-    const signsOver: { sign: DrawGlyph; own: DrawGlyph[] }[] = [];   // the signs over its letters, the same (`overSigns`)
+    const signsOver: { sign: DrawGlyph; own: DrawGlyph[]; low?: boolean }[] = [];   // the signs over its letters, the same (`overSigns`); `low`: the small ḍammah of a tanwīn, under its letter or over it
     const endOver = () => {
       if (!over) return;
       decorations.push({ kind: "rule", x1: over[1], x2: over[0], y: y - style.overline.y * s, width: style.overline.width * s, colour: style.ink });
@@ -2013,7 +2061,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       const lined = style.letterLine && it.t === "word" && colourAt.length ? letterSpans(shaper, run, colourAt.map((c) => c !== undefined)) : [];
       if (style.letterLine) colourAt.length = 0;
       const cps = Array.from(run.text), joins = colourAt.length ? joinColours(cps, colourAt) : null;
-      const signs = it.t === "word" && it.text != null ? overSigns(sinG, run.text, it.marks ?? [], bySlot.get(it.slot) ?? []) : [];
+      const signs = it.t === "word" && it.text != null ? overSigns(overG, run.text, it.marks ?? [], bySlot.get(it.slot) ?? []) : [];
       const letters = signs.length ? letterIndex(cps) : [], own = signs.map((): DrawGlyph[] => []);
       const tops: [number, number, number][] = [];   // the ṭūl signs over the word: left, right, top, in px
       for (const p of run.pieces) {
@@ -2059,7 +2107,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
           tops.push([dg.x + sh.box[0] * dg.scale * xs, dg.x + sh.box[2] * dg.scale * xs, dg.y - sh.box[3] * dg.scale]);
         }
         glyphs.push(dg);
-        signs.forEach((q, k) => { if (p.letter === letters[q.at]) own[k].push(dg); });
+        signs.forEach((q, k) => { if (q.tanwin ? p.ch === q.at : p.letter === letters[q.at]) own[k].push(dg); });
         if (opt.squares && it.t === "word" && !p.over) {
           // (the range's first code point is the letter: a small alif after it is a glyph with room of its own)
           const at = (rs?: [number, number][]) => rs?.some(([a]) => p.ch === a);
@@ -2069,8 +2117,8 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       }
       signs.forEach((q, k) => {
         const r = rules.get(q.rule)!, c = marks && r.differs && q.g !== sinG ? ruleColour(style, r.cat, r.wajh) : base;   // (the sīn in ink, as the squares)
-        const sign: DrawGlyph = { g: q.g, x: 0, y: 0, scale: s * (q.g === sinG ? SAKT.scale : 1), colour: c, slot, mark: "over", ...(marks && r.differs ? { rule: r.id } : {}) };
-        if (own[k].length) signsOver.push({ sign, own: own[k] });
+        const sign: DrawGlyph = { g: q.g, x: 0, y: 0, scale: s * (q.tanwin ? TANWIN_DAMM.scale : q.g === sinG ? SAKT.scale : 1), colour: c, slot, mark: "over", ...(marks && r.differs ? { rule: r.id } : {}) };
+        if (own[k].length) signsOver.push({ sign, own: own[k], ...(q.tanwin ? { low: cps[q.at] === "\u064d" } : {}) });
         const l = c !== base ? labelOf(r) : null;
         if (l) legend.set(`${c} ${l.legend} letter`, { colour: c, label: l.legend, how: "letter" });
       });
@@ -2144,7 +2192,8 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
       }
     }
     for (const q of signsOver) {
-      if (!placeOver(shaper, q.sign, q.own, glyphs.slice(g0))) warnings.push(`${q.sign.slot}: no clear place for the sign over its letter`);
+      const ink = glyphs.slice(g0);
+      if (!(q.low === undefined ? placeOver(shaper, q.sign, q.own, ink) : placeDamma(shaper, q.sign, q.own[0], q.low, ink, s))) warnings.push(`${q.sign.slot}: no clear place for the sign over its letter`);
       glyphs.push(q.sign);
     }
     const width = (f.runs.reduce((a, r) => a + r.advance, 0) + f.gaps.reduce((a, g) => a + g, 0)) * xs;

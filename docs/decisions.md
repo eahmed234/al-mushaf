@@ -703,11 +703,13 @@ Places:
   under the word. At a stop it goes with the hamzah: none in the naql, none into a word that is not read on to. **Page
   colour** has a fourth choice, black and white: every letter black, a line under each letter that would have a colour.
   Drawing only: the text, the record and the packs are unchanged (render.md, "Signs over a letter", "Page colour").
-  **Not decided:** a sign for the ḍammah of a tanwīn before a sākin (`iltiqa_sakinayn_tanwin`, 134 places of twelve ruwāt).
-  The IndoPak script writes it at 14:26:5 alone (a small nūn with its ḍammah; at the other places an āyah end or a pause sign
-  stands between the two words); the printed muṣḥafs set a small ḍammah over the
-  tanwīn's two strokes, in a box (p. 264, 15:45, in Warsh's, al-Kisāʾī's and Abū Jaʿfar's; the key p. 609); here the
-  word has a bar.
+- **The ḍammah of a tanwīn before a sākin has a small ḍammah on the tanwīn** (the maintainer, 2026-12-24;
+  `iltiqa_sakinayn_tanwin` read `damm`, 134 places of twelve ruwāt), as the printed muṣḥafs set it: on the upper of the tanwīn's
+  two strokes, over the letter for a fatḥ (4:49:14, print p. 86) and, for a kasr, between the letter and the strokes, which
+  stand lower for it (15:45:5, p. 264; al-Kisāʾī's and Warsh's prints, the key p. 609). It takes the place of the bar
+  under the word. The prints' red box is left out: here the ḍammah has the rule's colour. At a stop on the word it goes with the
+  tanwīn. Both scripts have it; where the IndoPak script writes the nūn with its ḍammah before the next word (14:26:5) there is no
+  second. Drawing only (render.md, "Signs over a letter").
 - **Khalaf ʿan Ḥamzah's sakt before a letter not read** (the maintainer, 2026-12-24): his sakt on the sākin that ends a word
   before a hamzah opening the next (wafi 105-106) stands wherever Warsh's naql has its place (budur 19: the last of its
   word, no letter of madd, the hamzah first in the next), so also where a letter is written after the sākin and not read. The
