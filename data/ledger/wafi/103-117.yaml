@@ -122,11 +122,13 @@ rulings:
   data: "agrees"
   engine: "agrees"
   ruling: "Khalaf (Abū l-Fatḥ Fāris's way) makes a short sakt without breath on a sākin that ends a word before a hamzah opening the next word, in waṣl of the two words (min āmana, ʿadhābun alīm), whether or not he stops on the hamzah word."
-  places: ["2:104:11", "2:36:17", "2:20:19"]
+  places: ["2:104:11", "2:36:17", "2:20:19", "2:14:8", "2:185:20"]
   engine_checked:
   - "khalaf_an_hamzah 2:104:11 → عَذَابٌ (sakt_mafsul, sakt); choice sakt_mafsul [sakt, none]"
   - "khalaf_an_hamzah 2:36:17 → وَّمَتَٰعٌ (sakt_mafsul, sakt) before إِلَىٰ"
   - "khalaf_an_hamzah 2:20:19 → وَأَبۡصَٰرِهِمۡۚ (sakt_mafsul, sakt) before إِنَّ"
+  - "khalaf_an_hamzah 2:14:8 offers sakt_mafsul → sakt | none"
+  - "khalaf_an_hamzah 2:185:20 offers sakt_mafsul → sakt | none"
 - page: 105
   n: 4
   state: "holds"

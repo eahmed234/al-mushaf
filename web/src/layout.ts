@@ -621,12 +621,12 @@ export function taqlilOf(it: Item, rules: ReadonlyMap<number, Pick<ViewRule, "wa
 export const MIXED: ReadonlySet<string> = new Set(["ishmam", "ikhtilas"]);
 /** The sakt before a hamzah (Ḥamzah's): the rules, read `sakt`, drawn as the small sīn over the letter they stop on. */
 export const SAKT_RULES: ReadonlySet<string> = new Set(["sakt_al", "sakt_mafsul"]);
-const SAKIN = new Set([0x06e1, 0x0652]);
+const SAKIN = new Set([0x06e1, 0x0652]), FATHATAN = 0x064b;
 // (the IndoPak spelling writes the hamzah on an alif as the alif with its vowel)
 const HAMZAT = /^(?:[ءأإؤئآ]|.\p{Mn}*[\u0654\u0655]|ا\p{Mn}*[\u064e-\u0650\u0656\u0657\u0670])/u;
 /** The code point of the letter a sakt is made on, -1 where its rule finds none. `sakt_al` (the article's lām, the yāʾ of شيء):
- *  the first letter with a sukūn right before a hamzah. `sakt_mafsul`: the word's last, before an alif written and not
- *  read (as in 2:14:8). */
+ *  the first letter with a sukūn right before a hamzah. `sakt_mafsul`: the word's last, before a letter written and
+ *  not read: a silent alif (2:14:8; the IndoPak script gives it no sign), or the alif or ى after a fatḥ tanwīn (2:126:7). */
 export function saktLetter(cps: readonly string[], cat: string): number {
   const letter = letterIndex(cps), n = letter.length ? letter[letter.length - 1] + 1 : 0;
   const of = (k: number) => cps.filter((_, j) => letter[j] === k);
@@ -634,7 +634,8 @@ export function saktLetter(cps: readonly string[], cat: string): number {
     for (let k = 0; k + 1 < n; k++) if (of(k).some((c) => SAKIN.has(c.codePointAt(0)!)) && HAMZAT.test(of(k + 1).join(""))) return letter.indexOf(k);
     return -1;
   }
-  const last = of(n - 1), silent = n > 1 && last[0].codePointAt(0) === ALIF && last.some((c) => c.codePointAt(0) === 0x0652 || c.codePointAt(0) === 0x06df);
+  const last = of(n - 1).map((c) => c.codePointAt(0)!), seat = last[0] === ALIF || last[0] === ALIF_MAQSURA;
+  const silent = n > 1 && seat && !last.includes(FATHATAN) && of(n - 2).some((c) => SAKIN.has(c.codePointAt(0)!) || c.codePointAt(0) === FATHATAN);
   return n ? letter.indexOf(silent ? n - 2 : n - 1) : -1;
 }
 /** The signs drawn over a word's letters that its text does not write, from its rules: the glyph, the code point of its letter,

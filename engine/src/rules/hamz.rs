@@ -721,17 +721,15 @@ fn act_naql_word(ctx: &mut Ctx, site: Site, v: Val) -> Option<Touched> {
     Some(touched)
 }
 
-/// A sākin or tanwīn ending the word before a hamzah opening the next. Not over a sūrah's end that the reader did not join:
-/// the sakt is of waṣl (wafi 46 gives Khalaf's on 93:11:4 as his waṣl of the two sūrahs).
+/// A sākin or tanwīn ending the word before a hamzah opening the next: where the naql has its place (`sakin_end`), so also before
+/// a letter written and not read (خَلَوۡاْ إِلَىٰ budur 19 and 22, مَرِيضًا أَوۡ budur 45) and on the mīm of الٓمٓ أَحَسِبَ (budur 244).
+/// Not over a sūrah's end that the reader did not join: the sakt is of waṣl (wafi 46 gives Khalaf's on 93:11:4 as his waṣl
+/// of the two sūrahs).
 fn find_sakt_mafsul(ctx: &Ctx) -> Vec<Site> {
-    let w = ctx.word();
-    let hamzah = |n: &Seg| alif_hamzah(n) || (n.hamzah == Some(Hamzah::Line) && !n.tatweel);
-    if w.is_empty() || !ctx.nxt().is_some_and(hamzah) || !ctx.joined() {
+    if !ctx.joined() || !ctx.next_word().is_some_and(|n| opens_with_hamzah(n)) {
         return vec![];
     }
-    let j = head(w, w.len() - 1);
-    let s = &w[j];
-    if !among(s, "اى") && (s.sukun || s.tanwin.is_some()) { vec![Site::new(Key::SaktMafsul, j)] } else { vec![] }
+    sakin_end(ctx.word()).map(|j| Site::new(Key::SaktMafsul, j)).into_iter().collect()
 }
 
 /// The word's last segment if it is a vowelled hamzah (a silent alif after it passed over: نَشَٰٓؤُاْ).

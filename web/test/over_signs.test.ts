@@ -26,7 +26,7 @@ const base = (text: string, j: number) => { const cps = Array.from(text), lt = l
 const HAMZAH = /[\u0621-\u0626\u0654\u0655]/u;
 
 test("the sakt's letter: on al- and shayʾ the sākin right before the hamzah, at a word's end its last read letter", () => {
-  const seen = { sakt_al: 0, sakt_mafsul: 0, silent: 0 }, V = [...Array(40)].map((_, i) => loadView("khalaf_an_hamzah", i + 3));
+  const seen = { sakt_al: 0, sakt_mafsul: 0, silent: 0, tanwin: 0 }, V = [...Array(40)].map((_, i) => loadView("khalaf_an_hamzah", i + 3));
   const last = (text: string) => { const cps = Array.from(text), lt = letterIndex(cps); return Math.max(...lt); };
   for (const ip of [false, true]) for (const v0 of V) {
     const v = ip ? indopakView(v0) : v0;
@@ -39,12 +39,15 @@ test("the sakt's letter: on al- and shayʾ the sākin right before the hamzah, a
         assert.match(of(lt[j]), /[\u0652\u06e1]/u, `${at}: a sukūn on it`);
         assert.ok(/^[\u0644\u064a\u06cc\u0649]/u.test(of(lt[j])), `${at}: the lām or the yāʾ`);
         if (!ip) assert.match(of(lt[j] + 1), HAMZAH, `${at}: a hamzah after it`);
-      } else if (lt[j] === last(w.text)) assert.ok(!/\u06df/u.test(of(lt[j])), `${at}: a letter that is not read`);
-      else { assert.equal(lt[j], last(w.text) - 1, at); assert.match(of(lt[j] + 1), /^\u0627/u, `${at}: only an alif not read after it`); seen.silent++; }
+      } else {
+        // the sākin itself: a sukūn or a tanwīn is written on it, whatever follows it (الم, 29:1:1, has neither)
+        assert.match(of(lt[j]), /[\u0652\u06e1\u064b-\u064d]/u, `${at}: the letter of the sukūn or the tanwīn`);
+        if (lt[j] !== last(w.text)) { assert.equal(lt[j], last(w.text) - 1, at); assert.match(of(lt[j] + 1), /^[\u0627\u0649]/u, `${at}: only a letter not read after it`); seen[/\u064b/u.test(of(lt[j])) ? "tanwin" : "silent"]++; }
+      }
       seen[r.cat as "sakt_al"]++;
     }
   }
-  assert.ok(seen.sakt_al > 100 && seen.sakt_mafsul > 100, JSON.stringify(seen));
+  assert.ok(seen.sakt_al > 100 && seen.sakt_mafsul > 100 && seen.silent > 2 && seen.tanwin > 20, JSON.stringify(seen));
   // broken input: a word with no sākin before a hamzah has no such letter
   const none = words(V[0]).find((w) => !HAMZAH.test(w.text))!;
   assert.equal(saktLetter(Array.from(none.text), "sakt_al"), -1);

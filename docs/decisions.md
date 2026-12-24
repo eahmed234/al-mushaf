@@ -708,6 +708,15 @@ Places:
   stands between the two words); the printed muṣḥafs set a small ḍammah over the
   tanwīn's two strokes, in a box (p. 264, 15:45, in Warsh's, al-Kisāʾī's and Abū Jaʿfar's; the key p. 609); here the
   word has a bar.
+- **Khalaf ʿan Ḥamzah's sakt before a letter not read** (the maintainer, 2026-12-24): his sakt on the sākin that ends a word
+  before a hamzah opening the next (wafi 105-106) stands wherever Warsh's naql has its place (budur 19: the last of its
+  word, no letter of madd, the hamzah first in the next), so also where a letter is written after the sākin and not read. The
+  engine looked at the word's last written letter and left out 468 places: 41 of a wāw before a silent alif (2:14:8; budur 19,
+  22), 427 of a fatḥ tanwīn before its alif or ى (2:185:20; budur 45). With them the mīm of الم before أحسب, 29:1:1 (budur
+  244: stopping on أحسب he has with the hamzah kept the sakt and its leaving). The default and the khilāf are those of his
+  other places (sakt, then none; wafi 106), under the one choice; Khallād has none (wafi 106). The other nineteen have the
+  place in their data with no sakt; no letter of any rāwī's text changed. Drawn: the small sīn on the letter of the sukūn or
+  the tanwīn, not on the letter after it.
 - **Three signs for what was one dot** (the maintainer, 2026-12-17; the diamond full since 2026-12-24, above): the eased hamzah (tas-hīl), at a stop and in
   waṣl, for every rāwī, is a diamond wherever the round dot was (on a kashida, over an alif, a wāw or a small
   alif, under a yāʾ seat, under an alif with kasr); imālah kubrā keeps the full round dot; taqlīl (imālah ṣughrā) is

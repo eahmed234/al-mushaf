@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 148; Python 1,277 in 57 modules, 3 of them expected failures; web 447; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 149; Python 1,281 in 57 modules, 3 of them expected failures; web 447; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -85,12 +85,9 @@ pages and what the engine does now.
 9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
-10. **Khalaf ʿan Ḥamzah's sakt** is missing where the sākin before a hamzah is followed by an alif that is not read or the alif of
-   a tanwīn, 443 places (2:14:8, 2:90:10, 2:111:8): `find_sakt_mafsul` (`engine/src/rules/hamz.rs`) looks at the word's last letter
-   alone. wafi 105 gives it on every sākin Warsh moves the vowel to; budur 22 and 45 have him with Warsh at 2:14 and 2:185. Add it?
-11. **The ḍammah of a tanwīn before a sākin** (134 places, twelve ruwāt): a bar now; the prints set a small ḍammah over the tanwīn,
+10. **The ḍammah of a tanwīn before a sākin** (134 places, twelve ruwāt): a bar now; the prints set a small ḍammah over the tanwīn,
    in a box (p. 264). A sign for it in the Madinah script? (decisions.md, "Signs that need no colour")
-12. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).

@@ -714,8 +714,9 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 - **Which.** The small sīn for `sakt_al` and `sakt_mafsul` read `sakt`; the empty diamond for the farsh features `ishmam` and
   `ikhtilas`. A word that writes its sign (12:11:6) has no second.
 - **Letter.** The diamond on the letter its rule marks. The sīn on the sākin right before the hamzah inside a word (`sakt_al`:
-  the article's lām, the yāʾ of shayʾ), and on the word's last read letter where the hamzah is the next word's. A form of a
-  stop with no such hamzah, or with no rule of the sakt, has none.
+  the article's lām, the yāʾ of shayʾ), and where the hamzah is the next word's on the word's last read letter: the letter of the
+  sukūn or the tanwīn, not the alif or ى written after it (2:14:8, 2:126:7). A form of a stop with no such hamzah, or with
+  no rule of the sakt, has none.
 - **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
   aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
   Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.

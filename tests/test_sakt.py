@@ -88,6 +88,42 @@ class ShayWithPrefix(unittest.TestCase):
             self.assertIsNone(rule(word("khalaf_an_hamzah", slot), "sakt_al"), slot)
 
 
+class SeparateWord(unittest.TestCase):
+    """Khalaf's sakt on the sākin that ends a word before a hamzah opening the next (wafi 105-106): the sākin Warsh's naql goes to
+    (budur 19: the last of its word, no letter of madd, the hamzah first in the next), a letter written and not read
+    after it or none."""
+    # the wāw before a silent alif (budur 19, 22), a fatḥ tanwīn on its alif (budur 45) or on ى, the mīm of an opening (budur 244)
+    UNREAD_AFTER = ("2:14:8", "2:185:20", "34:24:13", "29:1:1")
+
+    @staticmethod
+    def without(ws):
+        """The words whose last sākin the naql has a place for in the next word and the sakt has none."""
+        return [a.slot for a, b in zip(ws, ws[1:]) if rule(b, "naql_word") and not rule(a, "sakt_mafsul")]
+
+    def test_khalaf_sakt(self):
+        for slot in self.UNREAD_AFTER + ("2:104:11",):
+            w = joined_word("khalaf_an_hamzah", slot)
+            self.assertEqual(rule(w, "sakt_mafsul").chosen, "sakt", slot)
+            self.assertEqual(sorted(values(w, "sakt_mafsul")), ["none", "sakt"], slot)          # his khilāf, wafi 106
+            for rawi in ("khallad", "warsh", "hafs"):
+                self.assertEqual(rule(joined_word(rawi, slot), "sakt_mafsul").chosen, "none", (rawi, slot))   # wafi 106
+
+    def test_everywhere_the_naql_has_its_place(self):
+        suras = [M.read("khalaf_an_hamzah", str(s)) for s in range(1, 115)]
+        self.assertEqual([slot for ws in suras for slot in self.without(ws)], [])
+        self.assertGreater(sum(rule(w, "sakt_mafsul") is not None for ws in suras for w in ws), 3000)
+
+    def test_detector_broken_input(self):
+        ws = M.read("khalaf_an_hamzah", "2:14")
+        at = next(i for i, w in enumerate(ws) if w.slot == "2:14:8")
+        plain = next(w for w in ws if w.slot == "2:14:3")                                       # a word with no sakt in its place
+        self.assertEqual(self.without(ws[:at] + [plain] + ws[at + 1:]), ["2:14:3"])
+
+    def test_a_madd_letter_has_none(self):
+        for slot in ("2:14:11", "2:4:4"):                                                       # budur 19: the madd, no naql
+            self.assertIsNone(rule(joined_word("khalaf_an_hamzah", slot), "sakt_mafsul"), slot)
+
+
 class AykaWithArticle(unittest.TestCase):
     """لۡـَٔيۡكَةِ (26:176, 38:13), read with the article by the Kūfiyyūn and Abū ʿAmr (wafi 332; budur 232-233), "Ḥamzah on his aṣl
     in waṣl and waqf": the article's sakt in waṣl, and at a stop the taḥqīq beside the naql; the print marks the sakt (p374,
