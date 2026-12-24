@@ -30,8 +30,9 @@ publishes nothing, and passes, when:
 - `main` has moved on since the commit (the run of the newer commit deploys; a slow run never replaces a newer site);
 - the artifact's `build.json` is not of this commit (that one fails).
 
-`tests` and `site` run side by side, then the `web` jobs: six to seven minutes from the push to the end of the checks (`tests` 2, `site` 4, `web` 2; a push
-that changes the engine compiles it again, a minute more in `site`), and the deploy half a minute. Deploys run one at a time. Between runs
+`tests` and `site` run side by side, then the `web` jobs, then the deploy. A change to the engine is live about six minutes after
+the push (`tests` and `site` three and a half each, `web` two, the deploy half a minute); one that leaves the engine as it is compiles
+nothing; a changed `engine/Cargo.lock` compiles every dependency again, two minutes more. Deploys run one at a time. Between runs
 only `sources/` and the engine's dependencies and compiled state are cached, never `build/`: every job reads and builds the
 whole repository, so what is published is what that commit makes.
 
