@@ -1,7 +1,7 @@
-/** The madd data (src/madd_data.ts, scripts/madd_contract.ts, render/madd_data.py): the places of a page put on the pack
+/** The madd data (src/madd_data.ts, scripts/madd_contract.ts, engine/src/madd_data.rs): the places of a page put on the pack
  *  page they were made against. Each test feeds an input that must not get through: data made against another build of
  *  the page, a missing page, a rāwī with no data, a failed download, a wrong schema or rāwī, a tampered file. Needs
- *  build/pack; the last test needs build/madd_data too (`python -m render.madd_data build`). The bundles the first tests
+ *  build/pack; the last test needs build/madd_data too (`./mushaf build`). The bundles the first tests
  *  serve are made here from the pack page's own view and a word of it, the rows being only what is carried. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -224,7 +224,7 @@ test("publish: a published folder that is not its index is caught: a tampered fi
 });
 
 const BUILT = join(REPO, "build/madd_data/madinah15/warsh");
-test("built for Warsh: every page of the 76 bundles is the pack page's, and maddView finds a row for every madd rule", { skip: (!have || !existsSync(BUILT)) && "no build/madd_data (render.madd_data build)" }, async () => {
+test("built for Warsh: every page of the 76 bundles is the pack page's, and maddView finds a row for every madd rule", { skip: (!have || !existsSync(BUILT)) && "no build/madd_data (./mushaf build)" }, async () => {
   let pages = 0, rules = 0;
   const forms: Record<string, number> = {};
   for (let a = 1; a <= 604; a += 8) {

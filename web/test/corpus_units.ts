@@ -2,7 +2,7 @@
  * The corpus units: each is a list of items (a page view, a slice of HarfBuzz's words, a rāwī), and what to check on
  * one item.
  * test/corpus.ts runs them over worker threads and keeps a pass cache; the tests read the totals
- * (test/layout.test.ts, labels.test.ts, parity.test.ts, global.test.ts, reading.test.ts).
+ * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, madd_collisions.test.ts, global.test.ts, reading.test.ts).
  *
  * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
  * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (web/src,
@@ -23,9 +23,11 @@ import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx }
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
 import { checkPauses, PAUSE_FILE, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
+import { allRuwat, measureKinds, mergeKinds, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
+import { builtFiles, builtMadd } from "./madd_built.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
-import type { Pack } from "../src/pack.ts";
+import { bundleOf, type Pack } from "../src/pack.ts";
 
 export const sha256 = (...parts: (string | Uint8Array)[]): string => {
   const h = createHash("sha256");
@@ -34,7 +36,7 @@ export const sha256 = (...parts: (string | Uint8Array)[]): string => {
 };
 
 /** One check on an item, cached on its own: `key` is the sha256 of the bytes it reads; `run` throws when the item
- *  fails, else returns its contribution (JSON) to the unit's totals. An item's parts that share work (one view's
+ *  fails, else returns its contribution (JSON, or a promise of it) to the unit's totals. An item's parts that share work (one view's
  *  layouts) share it through what `prepare` closes over. */
 export interface Part {
   name: string;
@@ -48,8 +50,12 @@ export interface Prepared {
 const one = (key: string, run: () => unknown): Prepared => ({ parts: [{ name: "", key, run }] });
 export interface Unit {
   id: string;
-  /** the test files that read this unit's totals, and the other files whose bytes decide a verdict (the code key) */
+  /** the test files that read this unit's totals: no other may (corpus.ts `corpus`), for they run with it (parts.ts) */
+  tests: string[];
+  /** the other files whose bytes decide a verdict (the code key) */
   files: string[];
+  /** the CPU time of a whole run of it on a CI machine, in seconds, about (`npm test` prints what each took): what the parts are balanced by */
+  cost: number;
   items(): string[];
   /** items per job, and the order of jobs (higher first) */
   chunk: number;
@@ -67,6 +73,7 @@ let viewCtx: ViewCtx | undefined;
 async function initCtx(): Promise<void> {
   if (viewCtx) return;
   const shaper = await loadShaper();
+  shaper.placed = new Map();
   viewCtx = { shaper, geom: readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH), fontSha: createHash("sha256").update(fontBytes()).digest("hex") };
 }
 const ctx = (): ViewCtx => viewCtx ?? (() => { throw new Error("corpus: the unit's init() has not run"); })();
@@ -122,7 +129,9 @@ const pageOf = (id: string) => id.slice(-3);
 let fits: { page: string; fit: FitLine } | undefined;
 const views: Unit = {
   id: "views",
-  files: [here("view_checks.ts"), here("layout.test.ts"), here("parity.test.ts"), here("labels.test.ts")],
+  tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts"],
+  files: [here("view_checks.ts")],
+  cost: 210,
   items: () => stems(viewsDir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b)),
   chunk: 20,
   weight: 5,
@@ -153,11 +162,13 @@ const LAYOUT13 = join(REPO, "build/indopak13/page/indopak13");
 let scripts: ScriptCtx | undefined;
 /** The rows of a page of the layout, from its data file. */
 const rowsOf = (layout: string): number => layout === "madinah15" ? 15 : 13;
-function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolean, pauses = false): Unit {
+function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolean, cost: number, pauses = false): Unit {
   const dir = () => (layout === "madinah15" ? viewsDir() : LAYOUT13);
   let c: ViewCtx, last: { page: string; fit: FitLine } | undefined;
   return {
     id,
+    tests: [pauses ? "pause_signs.test.ts" : "indopak.test.ts"],
+    cost,
     files: [here("view_checks.ts"), here("indopak_checks.ts"), ...(indopak ? [TEXT] : []), ...(pauses ? [here("pause_checks.ts"), PAUSE_FILE] : [])],
     items() {
       const all = stems(dir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b));
@@ -169,7 +180,8 @@ function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolea
     weight: 4,
     async init() {
       if (c) return;
-      const shaper = indopak ? (scripts ??= await scriptCtx()).shaper : await loadShaper();
+      const shaper = indopak ? (scripts ??= await scriptCtx()).shaper : (await initCtx(), ctx().shaper);
+      shaper.placed ??= new Map();
       c = { shaper, geom: { ...readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH), rows: rowsOf(layout) }, fontSha: shaper.config.sha256! };
     },
     prepare(item) {
@@ -193,7 +205,9 @@ function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolea
 const SLICE = 2000;
 const shapes: Unit = {
   id: "shapes",
-  files: [here("view_checks.ts"), here("parity.test.ts")],
+  tests: ["parity.test.ts"],
+  files: [here("view_checks.ts")],
+  cost: 2,
   items: () => Array.from({ length: Math.ceil(loadShapes().words.length / SLICE) }, (_, i) => String(i * SLICE)),
   chunk: 1,
   weight: 3,
@@ -226,7 +240,9 @@ function packSet(rawi: string): PackSet {
 let choicesAll: ReturnType<typeof randomChoices> | undefined;
 const global: Unit = {
   id: "global",
-  files: [here("pack_checks.ts"), here("global.test.ts"), here("packs.ts")],
+  tests: ["global.test.ts"],
+  files: [here("pack_checks.ts"), here("packs.ts")],
+  cost: 20,
   items() {
     const out: string[] = [];
     for (const rawi of ruwatWithConstraints()) {
@@ -265,7 +281,9 @@ const catalogueOf = new Map<string, Catalogue>();
 const broken = new Map<string, Catalogue>();
 const reading: Unit = {
   id: "reading",
-  files: [here("pack_checks.ts"), here("reading.test.ts")],
+  tests: ["reading.test.ts"],
+  files: [here("pack_checks.ts")],
+  cost: 45,
   items() {
     const d = vectorData();
     if (!d) return [];
@@ -301,9 +319,52 @@ const reading: Unit = {
   },
 };
 
-const indopak = pairUnit("indopak", "madinah15", true), lines13 = pairUnit("lines13", "indopak13", false), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true);
-const pauses = pairUnit("pauses", "madinah15", false, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, pauses, pauses13_indopak, shapes, global, reading };
+// --- madd: madd_collisions.test.ts, the madd signs against other ink ---------------------------------------------------------
+
+/** The līn words read with ṭūl: allowed only with the badal's ṭūl (dabba 201-202), its own option at 10:51:7 too. */
+const LIN_TUL = { badal: "tul", "badal@10:51:7": "tul", lin_hamz: "tul" };
+const INDOPAK13 = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const;
+/** The nineteen beside Warsh: a sweep over them gives each its own nineteenth of the pages, so every page is drawn once. */
+export const others = (): string[] => allRuwat().filter((r) => r !== "warsh");
+/** What is measured over all the pages of a layout: whose, which signs, with which choice and settings. */
+interface Sweep { ruwat: "warsh" | "khallad" | "others"; kinds: Signs[]; what: What }
+export const SWEEPS = {
+  warsh: { ruwat: "warsh", kinds: ["tul", "tawassut", "lin", "squares"], what: {} },
+  warsh_lin_tul: { ruwat: "warsh", kinds: ["lin"], what: { choice: LIN_TUL } },
+  warsh_indopak: { ruwat: "warsh", kinds: ["tul", "squares"], what: { script: "indopak" } },
+  khallad: { ruwat: "khallad", kinds: ["tul"], what: {} },
+  others: { ruwat: "others", kinds: ["tul", "tawassut"], what: {} },
+  others13_indopak: { ruwat: "others", kinds: ["tul", "tawassut"], what: INDOPAK13 },
+} satisfies Record<string, Sweep>;
+const madd: Unit = {
+  id: "madd",
+  tests: ["madd_collisions.test.ts"],
+  cost: 240,
+  files: [here("madd_built.ts"), here("packs.ts"), ...["madd_collisions", "madd_contract", "stop_contract", "pack_contract"].map((f) => join(REPO, `web/scripts/${f}.ts`))],
+  items() {
+    if (!builtMadd()) return [];
+    return (Object.entries(SWEEPS) as [string, Sweep][]).flatMap(([name, { ruwat, what }]) => {
+      const layout = what.layout ?? "madinah15", rest = others();
+      if (!builtMadd("hafs", layout)) return [];
+      const units = ruwat === "others" ? unitsOf(rest, (r) => pagesOf(layout, rest.length, rest.indexOf(r))) : unitsOf(ruwat, pagesOf(layout));
+      return units.map((u) => `${name}|${u.rawi}|${u.pages.join(",")}`);
+    });
+  },
+  chunk: 4,
+  weight: 6,
+  prepare(id) {
+    const [name, rawi, list] = id.split("|"), pages = list.split(",").map(Number);
+    const { kinds, what }: Sweep = SWEEPS[name as keyof typeof SWEEPS];
+    return one(sha256(id, ...builtFiles(rawi, bundleOf(pages[0]), what.layout).map((f) => readFileSync(f))), () => measureKinds(rawi, pages, kinds, undefined, what));
+  },
+};
+/** What a sweep of the unit `madd` found over all its pages. */
+export const sweepOf = (contrib: Record<string, ByKind>, name: keyof typeof SWEEPS): ByKind =>
+  mergeKinds(Object.entries(contrib).flatMap(([id, c]) => (id.startsWith(`${name}|`) ? [c] : [])), SWEEPS[name].kinds);
+
+const indopak = pairUnit("indopak", "madinah15", true, 185), lines13 = pairUnit("lines13", "indopak13", false, 55), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true, 50);
+const pauses = pairUnit("pauses", "madinah15", false, 95, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, 90, true);
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, pauses, pauses13_indopak, madd, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 
@@ -318,6 +379,8 @@ export interface PartResult {
 export interface ItemResult {
   unit: string;
   id: string;
+  /** how long it took, in ms */
+  ms: number;
   parts?: Record<string, PartResult>;
   /** the failed sections (`tag: message`), tag first */
   fail?: string[];
@@ -328,12 +391,12 @@ export async function runJob(job: Job): Promise<ItemResult[]> {
   const out: ItemResult[] = [];
   for (const { id, cached } of job.items) {
     const parts: Record<string, PartResult> = {};
-    const fail: string[] = [];
+    const fail: string[] = [], t0 = performance.now();
     try {
       for (const part of unit.prepare(id).parts) {
         if (cached?.[part.name] === part.key) { parts[part.name] = { key: part.key, hit: true }; continue; }
         try {
-          parts[part.name] = { key: part.key, c: part.run() };
+          parts[part.name] = { key: part.key, c: await part.run() };
         } catch (e) {
           fail.push(...(e instanceof SectionsFailed ? e.fails : [`crash: ${messageOf(e)}`]));
         }
@@ -341,7 +404,7 @@ export async function runJob(job: Job): Promise<ItemResult[]> {
     } catch (e) {
       fail.push(`crash: ${messageOf(e)}`);
     }
-    out.push(fail.length ? { unit: job.unit, id, fail } : { unit: job.unit, id, parts });
+    out.push({ unit: job.unit, id, ms: performance.now() - t0, ...(fail.length ? { fail } : { parts }) });
   }
   return out;
 }

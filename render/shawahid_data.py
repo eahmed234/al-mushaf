@@ -24,17 +24,14 @@ from __future__ import annotations
 import argparse
 import collections
 import functools
-import glob
 import json
-import os
 import re
 import sys
-from concurrent.futures import Executor, ProcessPoolExecutor
-from pathlib import Path
 
 from mushaf_core import yamlio
 from mushaf_core.paths import DATA, ROOT
 from mushaf_core.ruwat import QARI, RUWAT, SEVEN
+from mushaf_model.api import shown as _ask
 
 OUT = ROOT / "build/shawahid/shawahid.json"
 SCHEMA = 1
@@ -61,10 +58,10 @@ def farsh_places() -> list[dict]:
     who do not read as their aṣl (then the Durrah has one). `agreed`: the slots of the place where the seven read as one though they differ at another. All from the words as read (data/farsh_text), not from what a book says."""
     three = {i: (*QARI[i], *QARI[a]) for i, a in ASL.items()}
     out = []
-    for f in sorted((DATA / "farsh_books").glob("*.yaml")):
-        t = DATA / "farsh_text" / f.name
-        text = yamlio.safe_load(t.read_text(encoding="utf-8")) if t.exists() else {}
-        for k, p in enumerate(yamlio.safe_load(f.read_text(encoding="utf-8")) or []):
+    books, texts = _ask("farsh")
+    for sura, rows in books.items():
+        text = texts.get(sura) or {}
+        for k, p in enumerate(rows or []):
             cites = collections.defaultdict(set)
             for o in p["options"]:
                 m = re.match(r"(\w[\w-]*) (\d+)(?:-(\d+))?", str(o.get("cite") or ""))
@@ -87,7 +84,7 @@ def farsh_places() -> list[dict]:
                         by[r].add(("", i))
                     readings.append((o["reading"], o["readers"]))
                 departs = [i for i, rs in three.items() if any(str(o.get("cite")).startswith("idah") and set(rs[:2]) & set(o["readers"]) for o in p["options"])]
-            out.append({"id": f"{f.stem}#{k}", "slots": p["place"], "words": p["words"], "cites": dict(cites), "readings": readings,
+            out.append({"id": f"{sura}#{k}", "slots": p["place"], "words": p["words"], "cites": dict(cites), "readings": readings,
                         "differ": len({frozenset(by[r]) for r in SEVEN}) > 1, "departs": departs,
                         "agreed": [s for s in p["place"] if any(by.values()) and s in text and len({frozenset(x for x in by[r] if x[0] == s) for r in SEVEN}) == 1]})
     return out
@@ -180,51 +177,12 @@ def bundle(d: dict) -> dict:
     return {"schema": SCHEMA, "poems": {p: list(d["matn"][p]["verses"].values()) for p in VERSES}, "farsh": farsh_by_word(d["farsh"]), "usul": usul}
 
 
-def rulings() -> dict[str, dict]:
-    """Every uṣūl ruling the site shows with a cite, from what ./mushaf build made: {rule: {label, wujuh: {wajh: {cite: readers}},
-    words: {slot: {word, wujuh}}}}. A rule is a key's category; `form:X`, `start:X`, `ends:X`, `ways:X`, `resume:`, `stopopt:X` are
-    the stop panel's; `rel:X` a row of the relation, one name for the rows that differ only in their place (the names
-    web/src/demo.ts asks with). The farsh is not here."""
-    out: dict[str, dict] = {}
-
-    def add(rule, label, wajh, cites, rawi, slot=None, word=None):
-        d = out.setdefault(rule, {"label": "", "wujuh": {}, "words": {}})
-        d["label"] = d["label"] or label or ""
-        w = d["words"].setdefault(slot, {"word": word, "wujuh": {}})["wujuh"] if slot else d["wujuh"]
-        for c in cites:
-            w.setdefault(wajh, {}).setdefault(re.sub(r" \(.*", "", c), set()).add(rawi)
-
-    for f in sorted((ROOT / "build/pack/options").glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        for k in d["keys"]:
-            if k["kind"] == "farsh":
-                continue
-            rule, _, slot = k["key"].partition("@")
-            for w in k["wujuh"]:
-                add(rule, " — ".join(x for x in (k.get("label"), k.get("sublabel")) if x), w["wajh"], w["cites"], d["rawi"], slot or None, k.get("word"))
-        for r in (d.get("relations") or {}).get("rows", []):
-            add("rel:" + re.sub(r"(_\d+)+$", "", r["id"]), "what may be read with what", "", r["cite"], d["rawi"])
-    for f in sorted((ROOT / "build/stop/madinah15").glob("*/*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        for pg in d["pages"].values():
-            for s in pg["stops"].values():
-                fs = s.get("f") or []
-                for x, rules in zip(fs, form_rules([x[0] for x in fs])):
-                    if x[1] and len(rules) == 1:
-                        add(rules[0], (d["labels"].get(x[0]) or {}).get("en"), "", x[1], d["rawi"])
-                for x in s.get("n") or []:
-                    add("start:" + x[0], ((d.get("starts") or {}).get(x[0]) or {}).get("en"), "", x[1], d["rawi"])
-                for x in s.get("r") or []:
-                    if x:
-                        add("resume:", "after a stop, starting again before the word stopped on", "", x[2], d["rawi"])
-                if s.get("o"):
-                    for v in s["o"][1]:
-                        add("stopopt:" + s["o"][0].split("@")[0], "read so only at a stop", v[0], v[1], d["rawi"])
-        for w in d.get("ways") or []:
-            add("ways:" + (w[2] or "plain"), (d.get("why") or {}).get(w[2]) or "sukūn, ishmām, rawm at a stop", "", w[3], d["rawi"])
-        for k, v in (d.get("ends") or {}).items():
-            add("ends:" + k, v["en"], "", v["cites"], d["rawi"])
-    return out
+def shown() -> tuple[list, list]:
+    """What ./mushaf build made shows a reader (engine/src/shown.rs): (the rulings with a cite, every rule on a word's card), each as
+    rows (rule, way, words, readers), the words [None] where a ruling is of no word. A rule is a key's category; `form:X`, `start:X`, `ends:X`, `ways:X`, `resume:`,
+    `stopopt:X` are the stop panel's; `rel:X` a row of the relation. The farsh is not here."""
+    got = _ask("shown", build=str(ROOT / "build"))
+    return got["rulings"], got["words"]
 
 
 def fits(e: dict, rawi: str, wajh: str, slot: str | None) -> bool:
@@ -250,83 +208,40 @@ def shahid(row: dict, rawi: str, wajh: str = "", slot: str | None = None) -> tup
 
 
 def form_rules(labels: list[str | None]) -> list[list[str]]:
-    """The rules behind each of a stop's forms (its label is their names, joined by "+"). Naql and taḥqīq offered against each other are
-    of the hamzah that begins a word after a sākin (al-Shāṭibiyyah 227), not of the one inside it (237): rules of their own names.
-    (web/src/shawahid.ts `formRules`)"""
-    parts = [(x or "").split("+") if x else [] for x in labels]
-    joined = any("tahqiq" in p for p in parts) and any("naql" in p for p in parts) and not all("naql" in p for p in parts)
-    name = {"naql": "naql_tahqiq", "tahqiq": "tahqiq_naql"} if joined else {}
-    return [["form:" + name.get(p, p) for p in ps] for ps in parts]
+    """The rules behind each of a stop's forms (its label is their names, joined by "+"; engine/src/shown.rs, web/src/shawahid.ts
+    `formRules`)."""
+    return _ask("form_rules", labels=labels)
 
 
-def _of_rawi(rawi: str) -> tuple[str, list[tuple[str, str, str]]]:
-    seen = set()
-
-    def walk(x):
-        if isinstance(x, dict):
-            if "slot" in x and isinstance(x.get("rules"), list):
-                seen.update((r["cat"], r["wajh"], x["slot"]) for r in x["rules"])
-            for v in x.values():
-                walk(v)
-        elif isinstance(x, list):
-            for v in x:
-                walk(v)
-    for f in glob.glob(str(ROOT / f"build/pack/madinah15/{rawi}/*.json")):
-        with open(f, encoding="utf-8") as h:
-            walk(json.load(h)["pages"])
-    for f in glob.glob(str(ROOT / f"build/stop/madinah15/{rawi}/*.json")):
-        with open(f, encoding="utf-8") as h:
-            d = json.load(h)
-        for slot, s in ((slot, s) for pg in d["pages"].values() for slot, s in pg["stops"].items()):
-            fs = s.get("f") or []
-            seen.update((rule, "", slot) for x, rules in zip(fs, form_rules([x[0] for x in fs])) if x[1] for rule in rules)
-            # (a way to start is of the next word: the one it redraws)
-            seen.update(("start:" + x[0], "", next((t for t in x[2] or {} if t != slot), slot)) for x in s.get("n") or [])
-            if s.get("o"):
-                seen.update(("stopopt:" + s["o"][0].split("@")[0], v[0], slot) for v in s["o"][1])
-            if s.get("e"):
-                seen.add(("ends:" + s["e"], "", slot))
-            seen.update(("ways:" + (d["ways"][w][2] or "plain"), "", slot) for w in s.get("w") or [] if w is not None)
-    return rawi, sorted(seen)
-
-
-def on_words(ex: Executor) -> dict[str, list[tuple[str, str, str]]]:
-    """{rāwī: [(rule, way, slot)]}: every rule the reader can meet on a word's card, in any choice and at a stop, from the page packs and
-    the stop data."""
-    return dict(ex.map(_of_rawi, sorted(Path(x).name for x in glob.glob(str(ROOT / "build/pack/madinah15/*/")))))
-
-
-def uncovered(d: dict, found: dict[str, dict], words: dict[str, list]) -> list[str]:
-    """What the site shows with no verse and no `none` saying why, one line per rule, way and word: `found` as rulings() gives it, `words` as
-    on_words(). A rule with no word of its own is looked up by the words it stands on."""
+def uncovered(d: dict, found: list, words: list) -> list[str]:
+    """What the site shows with no verse and no `none` saying why, one line per rule, way and word: `found` and `words` as shown() gives
+    them. A rule with no word of its own is looked up by the words it stands on."""
     b, out = bundle(d)["usul"], []
     for row in b.values():                                               # (sets: the lists of words are long and asked often)
         for p in VERSES:
             row[p] = [{k: frozenset(v) for k, v in e.items()} for e in row.get(p, ())]
     out += [f"usul {rule}: the site shows this rule and data/shawahid/usul.yaml does not have it"
-            for rule in sorted({*found, *(c for ws in words.values() for c, _, _ in ws if c != FEATURE)} - set(d["usul"]))]
-    asked: dict[tuple, set[str]] = collections.defaultdict(set)
-    on_word = {c for ws in words.values() for c, _, _ in ws}
-    for rule, r in found.items():
-        for slot, w in [*([] if rule in on_word else [(None, r["wujuh"])]), *((s, x["wujuh"]) for s, x in r["words"].items())]:
-            for wajh, cites in w.items():
-                asked[rule, wajh, slot] |= set().union(*cites.values())
-    for rawi, ws in words.items():
-        for rule, wajh, slot in ws:
-            asked[rule, wajh, slot].add(rawi)
-    lack = functools.cache(lambda rule, wajh, slot, r: not shahid(b[rule], r, wajh, slot) and not any(fits(e, r, wajh, slot) for e in nones[rule]))
+            for rule in sorted(({x[0] for x in found} | {x[0] for x in words} - {FEATURE}) - set(d["usul"]))]
     nones, named = {}, {}
     for rule, row in d["usul"].items():
         if not isinstance(row.get("none"), str):
             nones[rule] = [{**e, **({"readers": ruwat(e["readers"])} if "readers" in e else {})} for e in row.get("none") or []]
             named[rule] = {w for p in (*VERSES, "none") for e in row.get(p) or [] for k in ("words", "but_words") for w in e.get(k) or []}
-    for (rule, wajh, slot), who in asked.items():
+
+    @functools.cache
+    def lack(rule, wajh, slot, r) -> bool:
+        return not shahid(b[rule], r, wajh, slot) and not any(fits(e, r, wajh, slot) for e in nones[rule])
+    on_word = {x[0] for x in words}
+    left: dict[tuple, set[str]] = {}
+    for rule, wajh, slots, who in (*(x for x in found if x[2] != [None] or x[0] not in on_word), *words):
         if rule not in nones:
             continue
-        at = slot if slot in named[rule] else ""                           # (all the words no entry names have one answer)
-        left = [r for r in RUWAT if r in who and lack(rule, wajh, at, r)]
-        if left:
-            out.append(f"usul {rule} {wajh} {slot or ''}: no verse for {' '.join(left)}")
+        unnamed = {r for r in who if lack(rule, wajh, "", r)}               # (all the words no entry names have one answer)
+        for slot in slots:
+            none = {r for r in who if lack(rule, wajh, slot, r)} if slot in named[rule] else unnamed
+            if none:
+                left.setdefault((rule, wajh, slot), set()).update(none)
+    out += [f"usul {rule} {wajh} {slot or ''}: no verse for {' '.join(r for r in RUWAT if r in who)}" for (rule, wajh, slot), who in left.items()]
     return out
 
 
@@ -336,11 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--all", action="store_true", help="every problem (the default prints sixty)")
     a = ap.parse_args(argv)
     d = load()
-    with ProcessPoolExecutor(min(6, os.cpu_count() or 1)) as ex:
-        places, found = ex.submit(farsh_places), ex.submit(rulings)
-        words = on_words(ex)
-        places, found = places.result(), found.result()
-    bad = problems(d, places)
+    bad = problems(d, farsh_places())
+    found, words = shown()
     if not found:
         print("shawahid: nothing in build/pack/options and build/stop: run ./mushaf build first")
         return 1

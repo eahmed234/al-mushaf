@@ -245,7 +245,7 @@ madd/v1/madinah15/{rawi}/{bundle}.{hash16}.json        one file per pack bundle,
 ```
 
 A bundle (`MaddBundle` in `web/src/madd_data.ts`) holds `alifs` (the lengths the decision gives a number for: qaṣr 1,
-tawassuṭ 2, ṭūl 3, ishbāʿ 3; `render/madd_place.py` `ALIFS`) and `pages`. A page is `{base, places}`:
+tawassuṭ 2, ṭūl 3, ishbāʿ 3; `ALIFS` in `engine/src/madd_place.rs`) and `pages`. A page is `{base, places}`:
 
 ```
 {"base": "…16 hex…", "places": {"2:4:10": {"…": [{"i": 0, "cat": "badal", "wajh": "qasr", "cp": [3, 4]}]}}}
@@ -261,7 +261,7 @@ text (`null` where the rule has no letter: nothing is drawn). `{alifs, places}` 
   (`base_hash` in `engine/src/stops.rs`, `baseHash` in `web/src/stops.ts`). A reader compares it with the pack page it shows; another
   value means the places were made for another build of the page, and no sign is drawn (`stale`). The publish compares it with
   the pack bundle published beside it, and also fails on a pack page with no madd page or the reverse.
-- Which rules are placed and where (`render/madd_place.py`): the kinds `badal`, `munfasil`, `muttasil`,
+- Which rules are placed and where (`engine/src/madd_place.rs`): the kinds `badal`, `munfasil`, `muttasil`,
   `muttasil_isqat`, `lin_hamz`, `madd_lazim_haraka`, `madd_lazim_lin`, `madd_arid` and `silah_mim_hamza`, each by one stated rule on the reading's own text; a
   `madd_arid` is placed, but the reader leaves it off the page (ruled 2026-12-04), and a `silah_mim_hamza` has no length (its
   reading name `silah` has no number in `alifs`): `maddView` reports it `unmapped`. Its length is a row of its own with `i` null,
@@ -270,15 +270,16 @@ text (`null` where the rule has no letter: nothing is drawn). `{alifs, places}` 
   `tarqiq_ra`, whose `cp` is the lām or the rāʾ the reader draws a square under when the wajh is `taghliz` or `tarqiq`
   (decisions.md, "Squares for the lām and the rāʾ"). A reader that does not know them passes them over.
 
-All twenty ruwāt are built and published (`--ruwat` builds some, for a trial). `MaddData.side(pack)` says `unbuilt` (`why:
+All twenty ruwāt are built and published. `MaddData.side(pack)` says `unbuilt` (`why:
 "rawi"`) for a rāwī the index does not list, and the reader draws no sign.
-`render.madd_data build` reads each layout's pack bundles (`build/pack`, `build/indopak13/pack`) and writes every bundle of
-its `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`) again; `--layout NAME` does one. `render.madd_data check`
-holds the built files to the pack bundles: the index (schema, layout, the ruwāt listed are exactly the twenty, every pack bundle
-has its entry, the file's bytes, sha256 and pages), each file (rāwī, name, schema, `alifs`), a page for every page of the pack
-bundle and none besides, each `base`, no rule without a letter for its sign, and pages (`--sample N` a rāwī, 0 all) placed
-again from the pack and compared whole.
-`tools/ship.py` runs both in its `madd` step, and CI builds and checks them in the `site` job (all pages). The publish
+`./mushaf build` writes it (`engine/src/madd_data.rs`): each bundle from the text of the pack bundle it has just made, into
+the layout's `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`). A build of some ruwāt keeps the others' bundles and
+index entries, as the stop data's does, where their packs are still there. The same run holds the files as written to the
+packs beside them and prints `madd: 12080 pages placed again, 0 problems`; a problem fails the build. It checks the index
+(schema, layout, the ruwāt listed, an entry for every pack bundle, no file besides), each file (bytes, sha256, pages, rāwī, name,
+schemas, `alifs`), a page for every page of the pack bundle and none besides, each `base`, that no rule is without a letter
+for its sign and no maddah without a length, and every page placed again from the pack and compared whole.
+`./mushaf madd check [RAWI …] [--layout NAME]` does the same for a build already on disk, of all twenty by default. The publish
 (`npm run assets`, `web/scripts/madd_contract.ts`) fails on a `base` that is not the published pack page's, a page missing
 either way, or a published file that is not its index, and writes the files named by content with the pack's cache headers.
 

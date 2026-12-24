@@ -205,3 +205,13 @@ def span(rawi: str, ref: str) -> list[str]:
 def hafs_text(slot: str) -> str:
     """Ḥafṣ's word at the slot, or an added word's own text."""
     return _default().ask("hafs_text", slot=slot)
+
+
+def madd(of: str, **question):
+    """A question about the places of the madd signs, or the madd data (`Question` in engine/src/madd_data.rs)."""
+    return _default().ask("madd", madd={"of": of, **question})
+
+
+def shown(of: str, **question):
+    """A question about what a build shows a reader a verse for (`Question` in engine/src/shown.rs)."""
+    return _default().ask("shown", shown={"of": of, **question})

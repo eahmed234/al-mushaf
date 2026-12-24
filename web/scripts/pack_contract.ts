@@ -41,13 +41,15 @@ export function publishBundle(x: any, where: string): string {
 export interface Published { index: PackIndex; files: Map<string, string> }
 
 /** The tree under `pack/v{schema}/`: published bundles (`{"rawi/pAAA-BBB": text}`) and catalogues (`{rawi: text}`)
- *  named by content, and the index. Fails if a file's schema is not `schema`. */
-export function packTree(schema: number, layout: string, bundles: Record<string, string>, options: Record<string, string>): Published {
+ *  named by content, and the index. Fails if a file's schema is not `schema`. `parse` reads a text: a caller that holds the
+ *  texts as objects too gives its own, and none is parsed again. */
+export function packTree(schema: number, layout: string, bundles: Record<string, string>, options: Record<string, string>,
+  parse: (text: string) => any = JSON.parse): Published {
   const index: PackIndex = { schema, layout, bundles: {}, options: {} };
   const files = new Map<string, string>();
   for (const key of Object.keys(bundles).sort()) {
     const text = bundles[key];
-    const b = JSON.parse(text);
+    const b = parse(text);
     if (b.schema !== schema) throw new Error(`bundle ${key}: schema ${b.schema}, publishing ${schema}`);
     if (b.layout !== layout) throw new Error(`bundle ${key}: a pack of ${b.layout}, publishing ${layout}`);
     const pages = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
@@ -67,8 +69,9 @@ export function packTree(schema: number, layout: string, bundles: Record<string,
 
 /** What is wrong with a published `pack/v{N}/` folder: the index's schema not N, a listed file missing or not its
  *  bytes and sha256, a bundle whose own schema, rāwī, name or pages differ from its entry, a file the index does
- *  not list. Empty when the tree is the index. */
-export function packTreeProblems(dir: string): string[] {
+ *  not list. Empty when the tree is the index. `rawi`: of the listed files only that rāwī's are read (a thread's share of
+ *  the check, scripts/publish_rawi.ts); a file not listed is always looked for. */
+export function packTreeProblems(dir: string, rawi?: string): string[] {
   const out: string[] = [];
   const v = /(?:^|[\\/])v(\d+)[\\/]?$/.exec(dir);
   if (!v) return [`${dir}: not a pack/v{schema} folder`];
@@ -88,18 +91,20 @@ export function packTreeProblems(dir: string): string[] {
     return JSON.parse(bytes.toString("utf8"));
   };
   for (const [key, e] of Object.entries(index.bundles)) {
+    const [of, bundle] = key.split("/");
+    if (rawi !== undefined && of !== rawi) { listed.add(e.file); continue; }
     const b = check(key, e);
     if (!b) continue;
-    const [rawi, bundle] = key.split("/");
-    if (b.schema !== index.schema || b.rawi !== rawi || b.bundle !== bundle) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
+    if (b.schema !== index.schema || b.rawi !== of || b.bundle !== bundle) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
     if (b.layout !== index.layout) out.push(`${key}: the file is of ${b.layout}, the index of ${index.layout}`);
     const ps = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
     if (ps[0] !== e.pages[0] || ps[ps.length - 1] !== e.pages[1] || ps.length !== e.pages[1] - e.pages[0] + 1)
       out.push(`${key}: pages ${ps[0]}-${ps[ps.length - 1]} (${ps.length}), the index says ${e.pages.join("-")}`);
   }
-  for (const [rawi, e] of Object.entries(index.options)) {
-    const c = check(`options ${rawi}`, e);
-    if (c && (c.rawi !== rawi || c.schema !== index.schema)) out.push(`options ${rawi}: the file is ${c.rawi} schema ${c.schema}`);
+  for (const [of, e] of Object.entries(index.options)) {
+    if (rawi !== undefined && of !== rawi) { listed.add(e.file); continue; }
+    const c = check(`options ${of}`, e);
+    if (c && (c.rawi !== of || c.schema !== index.schema)) out.push(`options ${of}: the file is ${c.rawi} schema ${c.schema}`);
   }
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]);
   for (const f of walk(dir)) {

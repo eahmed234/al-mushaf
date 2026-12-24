@@ -1,5 +1,6 @@
 """The CI workflow publishes the site only when every check passed, and publishes what `site` built (docs/deploy.md)."""
 import copy
+import re
 import unittest
 
 import yaml
@@ -7,18 +8,20 @@ import yaml
 from mushaf_core.paths import ROOT
 
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
-CHECKS = {"tests", "site"}
+CHECKS = {"tests", "site", "web"}
 # the proofs `site` keeps, one a page layout
 PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json"}
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
     "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
               "python tools/test.py -j 4 --strict", "python -m checks.api"),
-    "site": ("./mushaf build", "python -m render.shapes", "python -m render.madd_data build",
-             "python -m render.madd_data check --sample 0", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
-             "npm run assets", "npm run typecheck", "npm test",
-             "npm run build"),
+    "site": ("./mushaf build", "python -m render.shapes", "python tools/test.py test_madd_data", "python -m render.shawahid_data build",
+             "npm run assets", "npm run typecheck", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
+    "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
 }
+# the site is made of what `npm run assets` published, which is what the `web` jobs are given to check
+ORDER = {"site": ("npm run assets", "npm run bundle", "tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public"),
+         "web": ("tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4")}
 
 
 def lines(job: dict) -> list[str]:
@@ -53,8 +56,19 @@ def problems(ci: dict) -> list[str]:
         job = jobs.get(name, {})
         run = lines(job)
         out += [f"`{name}` does not run {n}" for n in needed if n not in run]
+        at = [run.index(n) for n in ORDER.get(name, ()) if n in run]
+        if at != sorted(at):
+            out.append(f"`{name}` does not run these in this order: {ORDER[name]}")
         if any("if" in x or "continue-on-error" in x for x in [job, *job.get("steps", [])]):
             out.append(f"`{name}` has a job or a step that may be skipped or may fail")
+    # the parts of web's tests are all of them, and read what `site` built
+    web = jobs.get("web", {})
+    parts = [m[1] for ln in lines(web) if (m := re.search(r"--part \$\{\{ matrix\.part \}\}/(\d+)$", ln))]
+    if len(parts) != 1 or web.get("strategy", {}).get("matrix") != {"part": list(range(1, int(parts[0]) + 1))}:
+        out.append(f"`web` does not run every part: {web.get('strategy')} of {parts}")
+    if "built" not in uploads(jobs.get("site", {})) or web.get("needs") != "site" or not any(
+            "download-artifact" in str(s.get("uses", "")) and s.get("with", {}).get("name") == "built" for s in web.get("steps", [])):
+        out.append("`web` does not check what `site` built")
     out += [f"`{name}` reads a secret" for name, job in jobs.items() if name != "deploy" and "secrets." in str(job)]
     if "site" not in uploads(jobs.get("site", {})):
         out.append("`site` does not upload the artifact `site`")
@@ -92,6 +106,14 @@ def rerun(job: str, old: str, new: str):
     return edit
 
 
+def swap(job: str, a: str, b: str):
+    """An edit of a workflow: two of the job's command lines in each other's place."""
+    def edit(c):
+        for old, new in ((a, "\0"), (b, a), ("\0", b)):
+            rerun(job, old, new)(c)
+    return edit
+
+
 def step(job: str, **change):
     return lambda c: c["jobs"][job]["steps"][-1].update(change)
 
@@ -116,11 +138,17 @@ class DeployGate(unittest.TestCase):
             "tests that let skips pass": rerun("tests", "python tools/test.py -j 4 --strict",
                                                "python tools/test.py -j 4"),
             "a build of some ruwāt": rerun("site", "./mushaf build", "./mushaf build hafs"),
-            "a madd check of some pages": rerun("site", "python -m render.madd_data check --sample 0",
-                                                "python -m render.madd_data check --sample 5"),
             "rulings whose verses are not checked": rerun("site", "python -m render.shawahid_data build",
                                                           "python -m render.shawahid_data build || true"),
             "a site published from part of the build": rerun("site", "npm run assets", "npm run assets -- --partial"),
+            "a site bundled before its files are published": swap("site", "npm run assets", "npm run bundle"),
+            "a deploy that does not wait for the web tests": lambda c: c["jobs"]["deploy"]["needs"].remove("web"),
+            "a part of the web tests left out": lambda c: c["jobs"]["web"]["strategy"]["matrix"]["part"].pop(),
+            "a part of the web tests excluded": lambda c: c["jobs"]["web"]["strategy"]["matrix"].update(exclude=[{"part": 2}]),
+            "more parts than are run": rerun("web", "npm test -- --part ${{ matrix.part }}/4", "npm test -- --part ${{ matrix.part }}/5"),
+            "web tests of another build": lambda c: next(s for s in c["jobs"]["web"]["steps"] if "download-artifact" in str(s.get("uses", "")))[
+                "with"].update(name="site"),
+            "web tests before there is a build": swap("web", "tar -I zstd -xf built.tar.zst", "npm test -- --part ${{ matrix.part }}/4"),
             "a step that may fail": step("tests", **{"continue-on-error": True}),
             "a step that may be skipped": step("tests", **{"if": "false"}),
             "a job that may fail": lambda c: c["jobs"]["site"].update({"continue-on-error": True}),

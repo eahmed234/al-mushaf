@@ -15,7 +15,8 @@
  *   About 0.12 s a page and thread: the 604 pages take about a minute and a quarter on one thread, 15 s on seven.
  *   Exit status 1 where a sign touches or is missing.
  *
- * test/madd_collisions.test.ts runs it over all pages, and over a few pages with the faults it must catch put in.
+ * The tests' corpus runner measures all pages (test/corpus_units.ts, unit `madd`); test/madd_collisions.test.ts reads the
+ * totals, and measures a few pages with the faults it must catch put in.
  */
 import { readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -32,6 +33,7 @@ import { bundleOf } from "../src/pack.ts";
 import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";
 import { signsBefore, withPauseSigns } from "../src/pausesigns.ts";
 import { table } from "../src/pause_table.ts";
+import type { Shaper } from "../src/shape.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
 import { readerPage, servedMadd } from "../test/madd_built.ts";
 import { packRoot } from "../test/packs.ts";
@@ -63,6 +65,14 @@ export const pagesOf = (layout: keyof typeof PAGES, step = 1, from = 0): number[
 /** What is measured: the signs, the reader's choice (option → reading; none: the default reading), and the reader's settings. */
 export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script; pauses?: PauseSet; layout?: keyof typeof PAGES }
 
+const shapers = new Map<Script, Promise<Shaper>>();
+/** The script's font, loaded once a thread, its placed words kept (src/shape.ts `placed`). */
+function shaperOf(script: Script): Promise<Shaper> {
+  let s = shapers.get(script);
+  if (!s) shapers.set(script, (s = (script === "indopak" ? loadIndopak() : loadShaper()).then((x) => { x.placed = new Map(); return x; })));
+  return s;
+}
+
 /** The pages measured in this thread, for one set of signs. */
 export async function measure(rawi: string, pages: number[], fault?: Fault, what: What = {}): Promise<Collisions> {
   const signs = what.signs ?? "tul";
@@ -72,18 +82,19 @@ export async function measure(rawi: string, pages: number[], fault?: Fault, what
 export type ByKind = Partial<Record<Signs, Collisions>>;
 /** The same for several sets, each page drawn once. */
 export async function measureKinds(rawi: string, pages: number[], kinds: readonly Signs[], fault?: Fault, { choice = {}, script = "madinah", pauses = "madinah", layout = "madinah15" }: What = {}): Promise<ByKind> {
-  const shaper = script === "indopak" ? await loadIndopak() : await loadShaper();
+  const shaper = await shaperOf(script);
   const data = new MaddData(servedMadd(rawi, pages, undefined, layout).get), maddah = shaper.glyphOf(0x0653);
   const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
   const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
   for (const page of pages) {
     const r = await readerPage(data, rawi, page, true, choice, layout);
     if (r.madd.state !== "on") throw new Error(`${rawi} page ${page}: no madd signs (${r.madd.state})`);
+    const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
+    if (!lin.size && kinds.every((k) => k === "lin")) continue;   // (nothing on the page to measure)
     const own = pauses === "indopak" ? withPauseSigns(r.madd.view, table) : r.madd.view;
     const view = script === "indopak" ? indopakView(own, { lengths: true, ...(pauses === "indopak" ? { beforeSigns: signsBefore(own, table) } : {}) }) : own;
     let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout });
     if (fault) dl = fault(dl, page);
-    const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
     for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {
       if (signs === "squares") {
         const drawn = new Map<string, number>();
@@ -101,13 +112,14 @@ export async function measureKinds(rawi: string, pages: number[], kinds: readonl
   return all;
 }
 
+// (`min` of no signs is Infinity, null once it has been through JSON: a unit's totals, test/corpus.ts)
 const merge = (xs: Collisions[]): Collisions => ({
   pages: xs.reduce((a, x) => a + x.pages, 0), signs: xs.reduce((a, x) => a + x.signs, 0), within: xs.reduce((a, x) => a + x.within, 0),
-  touching: xs.reduce((a, x) => a + x.touching, 0), missing: xs.reduce((a, x) => a + x.missing, 0), min: Math.min(...xs.map((x) => x.min)),
+  touching: xs.reduce((a, x) => a + x.touching, 0), missing: xs.reduce((a, x) => a + x.missing, 0), min: Math.min(...xs.map((x) => x.min ?? Infinity)),
   worst: xs.flatMap((x) => x.worst).sort((a, b) => a.dist - b.dist).slice(0, 20),
 });
 
-const mergeKinds = (xs: ByKind[], kinds: readonly Signs[]): ByKind => Object.fromEntries(kinds.map((k) => [k, merge(xs.map((x) => x[k]!))]));
+export const mergeKinds = (xs: ByKind[], kinds: readonly Signs[]): ByKind => Object.fromEntries(kinds.map((k) => [k, merge(xs.map((x) => x[k]!))]));
 
 /** `measureAllKinds` for one set of signs. */
 export async function measureAll(ruwat: string | readonly string[], pages: Pages, jobs?: number, what: What = {}): Promise<Collisions> {
@@ -117,14 +129,7 @@ export async function measureAll(ruwat: string | readonly string[], pages: Pages
 type Pages = number[] | ((rawi: string) => number[]);
 /** The pages of the ruwāt measured over `jobs` worker threads (0: in this thread). `pages`: the same for each, or by rāwī. */
 export async function measureAllKinds(ruwat: string | readonly string[], pages: Pages, kinds: readonly Signs[], jobs = Math.min(7, availableParallelism()), what: What = {}): Promise<ByKind> {
-  // a unit is the pages of one bundle, read by one worker alone
-  const units: Unit[] = [];
-  for (const rawi of typeof ruwat === "string" ? [ruwat] : ruwat)
-    for (const page of typeof pages === "function" ? pages(rawi) : pages) {
-      const last = units.at(-1);
-      if (last?.rawi === rawi && bundleOf(last.pages[0]) === bundleOf(page)) last.pages.push(page);
-      else units.push({ rawi, pages: [page] });
-    }
+  const units = unitsOf(ruwat, pages);
   if (jobs <= 0 || units.length < 2) return measureUnits(units, kinds, what);
   const n = Math.min(jobs, units.length);
   const parts = Array.from({ length: n }, (_, k) => units.filter((_, i) => i % n === k));
@@ -137,17 +142,28 @@ export async function measureAllKinds(ruwat: string | readonly string[], pages: 
   return mergeKinds(done, kinds);
 }
 
-interface Unit { rawi: string; pages: number[] }
+/** The pages of one bundle, read by one worker alone. */
+export interface Unit { rawi: string; pages: number[] }
+export function unitsOf(ruwat: string | readonly string[], pages: Pages): Unit[] {
+  const units: Unit[] = [];
+  for (const rawi of typeof ruwat === "string" ? [ruwat] : ruwat)
+    for (const page of typeof pages === "function" ? pages(rawi) : pages) {
+      const last = units.at(-1);
+      if (last?.rawi === rawi && bundleOf(last.pages[0]) === bundleOf(page)) last.pages.push(page);
+      else units.push({ rawi, pages: [page] });
+    }
+  return units;
+}
 async function measureUnits(units: readonly Unit[], kinds: readonly Signs[], what: What): Promise<ByKind> {
   const out: ByKind[] = [];
   for (const u of units) out.push(await measureKinds(u.rawi, u.pages, kinds, undefined, what));
   return mergeKinds(out, kinds);
 }
 
-if (!isMainThread) {
+if (!isMainThread && workerData?.units) {   // (a thread of `measureAllKinds`; the corpus runner's threads import this too)
   const { units, kinds, what } = workerData as { units: Unit[]; kinds: Signs[]; what: What };
   parentPort!.postMessage(await measureUnits(units, kinds, what));
-} else if (import.meta.main) {
+} else if (isMainThread && import.meta.main) {
   const { values: a } = parseArgs({ options: { rawi: { type: "string", default: "warsh" }, signs: { type: "string", default: "tul" }, script: { type: "string", default: "madinah" }, pauses: { type: "string", default: "madinah" }, layout: { type: "string", default: "madinah15" }, sample: { type: "string", default: "1" }, jobs: { type: "string" }, worst: { type: "string", default: "0" } } });
   if (a.signs !== "tul" && a.signs !== "tawassut" && a.signs !== "lin" && a.signs !== "squares") throw new Error(`--signs ${a.signs}: tul, tawassut, lin or squares`);
   if (!SCRIPTS.includes(a.script as Script)) throw new Error(`--script ${a.script}: ${SCRIPTS.join(" or ")}`);

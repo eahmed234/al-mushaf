@@ -90,7 +90,8 @@ class Coverage(unittest.TestCase):
 
     def gaps(self, words=(), usul=None):
         d = {"matn": {p: {"verses": {}} for p in D.VERSES}, "farsh": [], "usul": usul or self.USUL}
-        return D.uncovered(d, {}, {r: [*ws, *(w for who, w in words if who == r)] for r, ws in self.WORDS.items()})
+        rows = [(rule, wajh, [slot], [r]) for r, ws in self.WORDS.items() for rule, wajh, slot in (*ws, *(w for who, w in words if who == r))]
+        return D.uncovered(d, [], rows)
 
     def test_all_covered(self):
         self.assertEqual(self.gaps(), [])

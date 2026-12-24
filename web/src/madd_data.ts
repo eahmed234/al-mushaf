@@ -1,8 +1,8 @@
 /**
- * Madd data (render/madd_data.py, whose docstring is the format; docs/packs.md "Madd data"): for each page of a rāwī, the
+ * Madd data (engine/src/madd_data.rs; docs/packs.md "Madd data" is the format): for each page of a rāwī, the
  * letter every madd rule puts its sign on, beside the packs in `madd/v{MADD_SCHEMA}/`. Loaded when the reader wants the
  * madd signs: the index `madd/v1/index.json`, then the bundle of the rāwī's page. Knows no qirāʾāt rule: the rows are
- * render/madd_place.py's, and `maddView` (src/madd.ts) reads them with the page's resolved view.
+ * engine/src/madd_place.rs's, and `maddView` (src/madd.ts) reads them with the page's resolved view.
  *
  * `MaddData.side(pack)` gives the `MaddSide` of one page, or why it cannot: the rāwī has no madd data, a download
  * failed, or the data was made against another build of the pack page (`stale`: draw no sign).
@@ -11,7 +11,7 @@ import { type IndexFile, type Pack } from "./pack.ts";
 import { baseHash } from "./stops.ts";
 import type { MaddRow, MaddSide } from "./madd.ts";
 
-/** The madd data's schema (render/madd_data.py `SCHEMA`): its own folder, `madd/v1/`, beside `pack/v5/` and `stop/v1/`. */
+/** The madd data's schema (engine/src/madd_data.rs `SCHEMA`): its own folder, `madd/v1/`, beside `pack/v5/` and `stop/v1/`. */
 export const MADD_SCHEMA = 1;
 export const maddIndexPath = (schema: number = MADD_SCHEMA) => `madd/v${schema}/index.json`;
 
@@ -35,7 +35,7 @@ export interface MaddBundle {
   layout: string;
   bundle: string;
   pack: number;
-  /** The lengths the decision gives a number for (render/madd_place.py `ALIFS`): the `MaddSide.alifs`. */
+  /** The lengths the decision gives a number for (engine/src/madd_place.rs `ALIFS`): the `MaddSide.alifs`. */
   alifs: Record<string, number>;
   pages: Record<string, MaddPage>;
 }

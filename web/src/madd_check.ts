@@ -29,6 +29,7 @@ export function clearance(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, d
     return [g.x + Math.min(a, -200) * sx, g.y - (e + 300) * g.scale, g.x + Math.max(c, 500) * sx, g.y - b * g.scale];
   };
   const boxes = dl.glyphs.map(box);
+  const outlines: ReturnType<typeof drawnPolys>[] = [];   // (a glyph beside two signs is outlined once)
   const out: Clearance = { n: 0, within: 0, touching: 0, min: Infinity, hits: [] };
   dl.glyphs.forEach((g, i) => {
     if (!which(g)) return;
@@ -39,7 +40,7 @@ export function clearance(shaper: Pick<Shaper, "glyphCommands" | "inkBounds">, d
       if (j === i) return;
       const p = boxes[i], q = boxes[j];
       if (q[0] - p[2] > reach || p[0] - q[2] > reach || q[1] - p[3] > reach || p[1] - q[3] > reach) return;
-      const d = outlineDist(P, drawnPolys(shaper, o), best * dl.scale) / dl.scale;   // (exact below `best`)
+      const d = outlineDist(P, outlines[j] ??= drawnPolys(shaper, o), best * dl.scale) / dl.scale;   // (exact below `best`)
       if (d < best) { best = d; hit = { slot: g.slot, other: o.slot, otherG: o.g, dist: d }; }
     });
     out.min = Math.min(out.min, best);

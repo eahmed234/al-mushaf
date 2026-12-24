@@ -12,7 +12,7 @@ import { INDOPAK } from "../src/shape.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
 import { loadShaper, loadView, REPO } from "../scripts/node.ts";
-import { noFailures, total, usable } from "./corpus.ts";
+import { noFailures, signsOver, total, usable } from "./corpus.ts";
 import { checkScript, meeting, piecesOf, scriptCtx } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
@@ -81,6 +81,9 @@ for (const [id, script] of [["lines13", "Madinah"], ["lines13_indopak", "IndoPak
     assert.deepEqual(r.failures.slice(0, 3), [], `${r.failures.length} of ${r.items} fail`);
     t.diagnostic(`${r.items} pages, ${total(r, (c) => c.views.shifted)} with a line moved`);
   });
+
+for (const id of ["indopak", "lines13", "lines13_indopak"])
+  test(`every page (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 test("the script's checks see a letter changed, a sign of the engine's, signs that never stand together, a sign on another", () => {
   const engine = loadView("hafs", 3), good = indopakView(engine), slot = "2:6:2";

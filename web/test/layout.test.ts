@@ -10,7 +10,7 @@ import { drawnItem, layoutPage, lineRuns, naturalWidth, pieces, sliceGeometry } 
 import { toSVG } from "../src/paint.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
-import { noFailures, total, usable } from "./corpus.ts";
+import { noFailures, signsOver, total, usable } from "./corpus.ts";
 import { items, undrawn } from "./view_checks.ts";
 
 const shaper = await loadShaper();
@@ -23,6 +23,8 @@ test("every word item yields glyphs; every cp mark range colours a glyph", async
   t.diagnostic(`${r.items} views, ${total(r, (c) => c.views.words)} word items, ${total(r, (c) => c.views.ranges)} mark ranges; ${shadowed.length} differing rules ` +
     `under a later one's colour: ${shadowed.join("; ")}`);
 });
+
+test(`every page of every rāwī: each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver("views")} signs`));
 
 test("undrawn: a rule under a later rule's colour is named; a differing rule left in ink is a fault", () => {
   const v = loadView("duri_abuamr", 6);

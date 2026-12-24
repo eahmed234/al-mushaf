@@ -17,7 +17,7 @@
 //                                          when the reader stops on it; each page's stops must have been made against
 //                                          the pack page published here (`base`), else the publish fails
 //   madd/v{schema}/index.json              the madd data (docs/packs.md "Madd data", scripts/madd_contract.ts), only
-//   madd/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/madd_data.py built it:
+//   madd/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where engine/src/madd_data.rs built it:
 //                                          where each madd rule puts its sign; made against the pack page published here
 //                                          (`base`), with a page for every page of the pack bundle, else the publish fails
 //   shawahid/v{schema}/shawahid.{sha16}.json   the verses that give the rulings (render/shawahid_data.py; src/shawahid.ts),
@@ -54,14 +54,12 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { assertNoBookText, assertPublic, slimCatalogue } from "../src/publish.ts";
 import { PACK_SCHEMA } from "../src/pack.ts";
-import { cacheHeaders, packTree, packTreeProblems } from "./pack_contract.ts";
+import { cacheHeaders, packTree } from "./pack_contract.ts";
 import { onWorkers, workerCount } from "./pool.ts";
-import { slimLines } from "./publish_rawi.ts";
+import { slimLines, treeDir, TREES } from "./publish_rawi.ts";
 import { assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout } from "./site_files.ts";
-import { stopHeaders, stopTree, stopTreeProblems } from "./stop_contract.ts";
-import { STOP_SCHEMA } from "../src/stops.ts";
-import { maddHeaders, maddTree, maddTreeProblems } from "./madd_contract.ts";
-import { MADD_SCHEMA } from "../src/madd_data.ts";
+import { stopHeaders, stopTree } from "./stop_contract.ts";
+import { maddHeaders, maddTree } from "./madd_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { SW_HEADERS } from "../src/sw.ts";
 import { SHAWAHID_SCHEMA, shawahidProblems } from "../src/shawahid.ts";
@@ -144,21 +142,26 @@ const countNames = parseCountNames(readFileSync(join(repo, "mushaf_core/counts.p
 const numberingText = readFileSync(join(repo, "data/layout/numbering.yaml"), "utf8");
 const noRuling = new Set([...numberingText.matchAll(/^  (\w+):\n    count: \w+\n    ruling: none/gm)].map((m) => m[1]));
 
-/** One layout's files under its prefix: its packs, stop and madd data, the page views without a pack, the āyah indexes
- *  and site.json. Gives its `_headers` lines and the line about it. */
-async function publishLayout({ id, base, first, last }) {
-  const { packs, options, stops, madds, views } = folders(id), out = join(pub, base);
-  const of = (what) => `${id}: ${what}`;
-  // each rāwī's bundles, published (scripts/publish_rawi.ts), on worker threads
+// each rāwī's bundles of each layout, held against each other and written (scripts/publish_rawi.ts), on worker threads
+const onRuwat = (jobs) => onWorkers(new URL("./publish_rawi.ts", import.meta.url), jobs, Math.max(1, workerCount()));
+const jobsOf = ({ id, base }) => {
+  const { packs, stops, madds } = folders(id);
   const built = (dir) => (existsSync(join(dir, "index.json")) ? Object.keys(JSON.parse(readFileSync(join(dir, "index.json"), "utf8")).bundles).sort() : []);
   const names = { packs: built(packs), stops: built(stops), madds: built(madds) };
   const under = (rawi, list) => list.filter((n) => n.startsWith(`${rawi}/`));
-  const all = await onWorkers(new URL("./publish_rawi.ts", import.meta.url),
-    [...new Set(Object.values(names).flat().map((n) => n.split("/")[0]))].map((rawi) =>
-      ({ rawi, packs: under(rawi, names.packs), stops: under(rawi, names.stops), madds: under(rawi, names.madds), dirs: { packs, stops, madds } })), Math.max(1, workerCount()));
+  return [...new Set(Object.values(names).flat().map((n) => n.split("/")[0]))].map((rawi) =>
+    ({ layout: id, out: join(pub, base), rawi, packs: under(rawi, names.packs), stops: under(rawi, names.stops), madds: under(rawi, names.madds), dirs: { packs, stops, madds } }));
+};
+
+/** The rest of a layout under its prefix, from what the threads wrote of it (`all`): the indexes, the catalogues, the page views
+ *  without a pack, the āyah indexes and site.json. Gives its `_headers` lines, the line about it and its trees. */
+function publishLayout({ id, base, first, last }, all) {
+  const { options, views } = folders(id), out = join(pub, base);
+  const of = (what) => `${id}: ${what}`;
   const wrong = all.flatMap((r) => r.problems);
-  if (wrong.length) fail(of(`the build does not hold together (build it again: ./mushaf build, .venv/bin/python -m render.madd_data build):\n  ${wrong.slice(0, 20).join("\n  ")}`));
-  const bundleText = Object.assign({}, ...all.map((r) => r.packs));
+  if (wrong.length) fail(of(`the build does not hold together (build it again: ./mushaf build):\n  ${wrong.slice(0, 20).join("\n  ")}`));
+  /** The index entries of a tree's files, in the order of their names. */
+  const entries = (tree) => Object.fromEntries(all.flatMap((r) => Object.entries(r.entries[tree])).sort(([a], [b]) => (a < b ? -1 : 1)));
   const bundles = Object.fromEntries(all.map((r) => [r.rawi, r.ranges]));
   /** Per rāwī: [page, the default view's text lines cut to what the āyah index reads], and the counts the views name. */
   const ayahPages = Object.fromEntries(all.map((r) => [r.rawi, r.lines])), ayahCount = Object.fromEntries(all.map((r) => [r.rawi, new Set(r.counts)]));
@@ -173,34 +176,24 @@ async function publishLayout({ id, base, first, last }) {
     raw += text.length;
     slim += optionText[f.replace(/\.json$/, "")].length;
   }
-  const tree = packTree(PACK_SCHEMA, id, bundleText, optionText);
-  const vdir = join(out, `pack/v${PACK_SCHEMA}`);
-  for (const [file, text] of tree.files) {
-    mkdirSync(dirname(join(vdir, file)), { recursive: true });
-    writeFileSync(join(vdir, file), text);
-  }
+  const tree = packTree(PACK_SCHEMA, id, {}, optionText), packed = treeDir(out, "pack");
+  mkdirSync(join(packed, "options"), { recursive: true });
+  for (const [file, text] of tree.files) writeFileSync(join(packed, file), text);
+  tree.index.bundles = entries("pack");
   // which build this is, so that a bug report can name the data the reader saw (src/version.ts shows it)
   tree.index.build = buildStamp(repo);
-  writeFileSync(join(vdir, "index.json"), JSON.stringify(tree.index));
-  const problems = packTreeProblems(vdir);
-  if (problems.length) fail(of(`the published packs are not their index:\n  ${problems.slice(0, 20).join("\n  ")}`));
-  /** The stop or madd data under `dir`, where it was built: its files, its index, and what the note of the run says. */
-  function publishBeside(what, schema, texts, treeOf, problemsOf) {
-    const n = Object.keys(texts).length;
-    if (!n) return "";
-    const dir = join(out, `${what}/v${schema}`), t = treeOf(id, PACK_SCHEMA, texts);
-    for (const [file, text] of t.files) {
-      mkdirSync(dirname(join(dir, file)), { recursive: true });
-      writeFileSync(join(dir, file), text);
-    }
-    writeFileSync(join(dir, "index.json"), JSON.stringify(t.index));
-    const bad = problemsOf(dir);
-    if (bad.length) fail(of(`the published ${what} data is not its index:\n  ${bad.slice(0, 20).join("\n  ")}`));
-    const ruwat = new Set(Object.keys(texts).map((k) => k.split("/")[0]));
-    return ` + ${what}/v${schema}: ${n} bundles (${ruwat.size} ruwāt, ${(Object.values(texts).reduce((a, x) => a + x.length, 0) / 1e6).toFixed(2)} MB)`;
+  writeFileSync(join(packed, "index.json"), JSON.stringify(tree.index));
+  const trees = ["pack"];
+  /** The index of the stop or madd data, where it was built, and what the note of the run says of it. */
+  function indexBeside(what, treeOf) {
+    const bundles = entries(what), files = Object.values(bundles);
+    if (!files.length) return "";
+    writeFileSync(join(treeDir(out, what), "index.json"), JSON.stringify({ ...treeOf(id, PACK_SCHEMA, {}).index, bundles }));
+    trees.push(what);
+    const ruwat = new Set(Object.keys(bundles).map((k) => k.split("/")[0]));
+    return ` + ${what}/v${TREES[what].schema}: ${files.length} bundles (${ruwat.size} ruwāt, ${(files.reduce((a, x) => a + x.bytes, 0) / 1e6).toFixed(2)} MB)`;
   }
-  const stopNote = publishBeside("stop", STOP_SCHEMA, Object.assign({}, ...all.map((r) => r.stops)), stopTree, stopTreeProblems);
-  const maddNote = publishBeside("madd", MADD_SCHEMA, Object.assign({}, ...all.map((r) => r.madds)), maddTree, maddTreeProblems);
+  const stopNote = indexBeside("stop", stopTree), maddNote = indexBeside("madd", maddTree);
   const headers = cacheHeaders(PACK_SCHEMA, id, base) + (stopNote ? stopHeaders(id, base) : "") + (maddNote ? maddHeaders(id, base) : "");
   const nb = Object.keys(tree.index.bundles).length;
 
@@ -287,13 +280,19 @@ async function publishLayout({ id, base, first, last }) {
     layouts,
     layout: id,
   }));
-  return { headers, note: `${id} (pages ${first}-${last}): pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
+  return { headers, trees, note: `${id} (pages ${first}-${last}): pack/v${PACK_SCHEMA}: ${nb} bundles (${Object.keys(bundles).length} ruwāt) + ${Object.keys(bundles).length} catalogues ` +
     `(${(raw / 1e6).toFixed(2)} MB → ${(slim / 1e6).toFixed(2)} MB)${stopNote}${maddNote} + ${nv} page views without a pack + ${surahs.length} sūrahs + āyah index${ayatFiles.size > 1 ? "es" : ""} ` +
     `${Object.entries(ayatSizes).map(([n, b]) => `${n} (${(b / 1024).toFixed(1)} KB)`).join(", ")}` };
 }
 
-const done = [];
-for (const l of layouts) done.push(await publishLayout(l));
+const jobs = layouts.flatMap(jobsOf), written = await onRuwat(jobs);
+const done = layouts.map((l) => publishLayout(l, written.filter((_, i) => jobs[i].layout === l.id)));
+// the published trees are what their indexes say: every file read again
+const wrong = await onRuwat(jobs.map(({ layout, out, rawi }) => ({ check: done[layouts.findIndex((l) => l.id === layout)].trees, out, rawi })));
+for (const l of layouts) {
+  const bad = [...new Set(wrong.flatMap((w, i) => (jobs[i].layout === l.id ? w : [])))];
+  if (bad.length) fail(`${l.id}: the published files are not their indexes:\n  ${bad.slice(0, 20).join("\n  ")}`);
+}
 writeFileSync(join(pub, "_headers"), done.map((d) => d.headers).join("") + assetHeaders() + SW_HEADERS);
 // a path the site does not have answers 404, not 200 with the app (site_files.ts notFoundPage)
 writeFileSync(join(pub, "404.html"), notFoundPage());

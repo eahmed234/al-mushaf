@@ -8,6 +8,7 @@
     "dev": "vite --port 8795 --strictPort --host 127.0.0.1",
     "prebuild": "node scripts/assets.mjs",
     "build": "tsc --noEmit && vite build",
+    "bundle": "vite build",
     "build:app": "tsc --noEmit && vite build --mode app",
     "build:app:site": "node scripts/assets_from_site.mjs && tsc --noEmit && vite build --mode app",
     "prebuild:app": "node scripts/assets.mjs",

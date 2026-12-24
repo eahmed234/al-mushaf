@@ -42,7 +42,8 @@ export function readerGeometry(upem: number, textWidth: number, pitch: number, r
 }
 
 const COL = 20;   // font units per column
-type Cols = Map<number, [lo: number, hi: number]>;
+/** The ink of columns `from`, `from + 1`, …: the lowest and the highest point of each (NaN where it has none). */
+interface Cols { from: number; lo: Float64Array; hi: Float64Array }
 const cache = new WeakMap<object, Map<number, Cols>>();
 /** A glyph's ink per COL-unit column: its lowest and highest point, from its outline. */
 function columns(src: Pick<Shaper, "glyphCommands">, g: number): Cols {
@@ -50,19 +51,40 @@ function columns(src: Pick<Shaper, "glyphCommands">, g: number): Cols {
   if (!m) cache.set(src, (m = new Map()));
   const hit = m.get(g);
   if (hit) return hit;
-  const out: Cols = new Map();
+  const at = new Map<number, [lo: number, hi: number]>();
   for (const p of outlinePolys(src.glyphCommands(g)) as Pt[][]) {
     p.forEach(([ax, ay], i) => {
       const [bx, by] = p[(i + 1) % p.length];
       const steps = Math.max(1, Math.ceil(Math.abs(bx - ax) / (COL / 2)));
       for (let t = 0; t <= steps; t++) {
-        const x = Math.floor((ax + (bx - ax) * t / steps) / COL), y = ay + (by - ay) * t / steps, c = out.get(x);
-        if (!c) out.set(x, [y, y]); else { if (y < c[0]) c[0] = y; if (y > c[1]) c[1] = y; }
+        const x = Math.floor((ax + (bx - ax) * t / steps) / COL), y = ay + (by - ay) * t / steps, c = at.get(x);
+        if (!c) at.set(x, [y, y]); else { if (y < c[0]) c[0] = y; if (y > c[1]) c[1] = y; }
       }
     });
   }
+  const xs = [...at.keys()], from = Math.min(...xs), n = xs.length ? Math.max(...xs) - from + 1 : 0;
+  const out: Cols = { from, lo: new Float64Array(n).fill(NaN), hi: new Float64Array(n).fill(NaN) };
+  for (const [x, [lo, hi]] of at) { out.lo[x - from] = lo; out.hi[x - from] = hi; }
   m.set(g, out);
   return out;
+}
+
+/** The furthest a line's ink reaches in each column of the page, -Infinity where it has none; it grows to the columns asked for. */
+class Reach {
+  from = 0;
+  to = new Float64Array(0);
+  /** Room for the columns a to b. */
+  room(a: number, b: number): void {
+    const n = this.to.length, end = this.from + n, more = n || 256;   // (twice as long at least, so that a line grows it a few times)
+    if (n && a >= this.from && b < end) return;
+    const from = n && a >= this.from ? this.from : a - more, to = new Float64Array((n && b < end ? end : b + 1 + more) - from).fill(-Infinity);
+    if (n) to.set(this.to, this.from - from);
+    this.from = from;
+    this.to = to;
+  }
+  put(x: number, d: number): void {
+    if (d > this.to[x - this.from]) this.to[x - this.from] = d;
+  }
 }
 
 type Drawn = Pick<DrawList, "lines" | "glyphs" | "decorations" | "scale">;
@@ -72,13 +94,19 @@ type Drawn = Pick<DrawList, "lines" | "glyphs" | "decorations" | "scale">;
 export function lineNeeds(src: Pick<Shaper, "glyphCommands">, dl: Drawn): number[] {
   const u = dl.scale;
   const ink = dl.lines.map((ln) => {
-    const down = new Map<number, number>(), up = new Map<number, number>();
+    const down = new Reach(), up = new Reach();
     for (let i = ln.glyphs[0]; i < ln.glyphs[1]; i++) {
       const q = dl.glyphs[i], s = q.scale / u, sx = s * (q.sx ?? 1), x0 = q.x / u, y0 = (ln.y - q.y) / u;   // (y up from the line)
-      for (const [c, [lo, hi]] of columns(src, q.g)) {
-        const x = Math.floor((x0 + c * COL * sx) / COL), d = -(y0 + lo * s), a = y0 + hi * s;
-        if (d > (down.get(x) ?? -Infinity)) down.set(x, d);
-        if (a > (up.get(x) ?? -Infinity)) up.set(x, a);
+      const { from, lo, hi } = columns(src, q.g), n = lo.length;
+      if (!n) continue;
+      const a = Math.floor((x0 + from * COL * sx) / COL), b = Math.floor((x0 + (from + n - 1) * COL * sx) / COL);
+      down.room(Math.min(a, b), Math.max(a, b));
+      up.room(Math.min(a, b), Math.max(a, b));
+      for (let k = 0; k < n; k++) {
+        if (lo[k] !== lo[k]) continue;   // (NaN: no ink)
+        const x = Math.floor((x0 + (from + k) * COL * sx) / COL);
+        down.put(x, -(y0 + lo[k] * s));
+        up.put(x, y0 + hi[k] * s);
       }
     }
     return { down, up };
@@ -88,20 +116,25 @@ export function lineNeeds(src: Pick<Shaper, "glyphCommands">, dl: Drawn): number
       const li = dl.lines.findIndex((l) => b.y < l.y && l.y < b.y + b.h);
       if (li < 0) continue;
       const { down, up } = ink[li], above = (dl.lines[li].y - b.y) / u, under = (b.y + b.h - dl.lines[li].y) / u;
-      for (let x = Math.floor(b.x / u / COL); x <= Math.floor((b.x + b.w) / u / COL); x++) {
-        if (above > (up.get(x) ?? -Infinity)) up.set(x, above);
-        if (under > (down.get(x) ?? -Infinity)) down.set(x, under);
-      }
+      const x0 = Math.floor(b.x / u / COL), x1 = Math.floor((b.x + b.w) / u / COL);
+      up.room(x0, x1);
+      down.room(x0, x1);
+      for (let x = x0; x <= x1; x++) { up.put(x, above); down.put(x, under); }
     }
     if (b.kind !== "bar") continue;
     let li = dl.lines.length - 1;
     while (li > 0 && dl.lines[li].y > b.y) li--;
-    const d = (b.y + b.width / 2 - dl.lines[li].y) / u, { down } = ink[li];
-    for (let x = Math.floor(b.x1 / u / COL); x <= Math.floor(b.x2 / u / COL); x++) if (d > (down.get(x) ?? -Infinity)) down.set(x, d);
+    const d = (b.y + b.width / 2 - dl.lines[li].y) / u, { down } = ink[li], x0 = Math.floor(b.x1 / u / COL), x1 = Math.floor(b.x2 / u / COL);
+    if (x1 >= x0) down.room(x0, x1);
+    for (let x = x0; x <= x1; x++) down.put(x, d);
   }
-  return ink.slice(1).map((next, i) => {
+  return ink.slice(1).map(({ up }, i) => {
+    const { down } = ink[i];
     let need = 0;
-    for (const [x, d] of ink[i].down) for (const e of [-1, 0, 1]) { const a = next.up.get(x + e); if (a !== undefined && d + a > need) need = d + a; }
+    for (let x = Math.max(down.from, up.from - 1); x < Math.min(down.from + down.to.length, up.from + up.to.length + 1); x++) {
+      const d = down.to[x - down.from], k = x - up.from;
+      for (let e = k - 1; e <= k + 1; e++) if (d + up.to[e] > need) need = d + up.to[e];   // (undefined past the ends: never more)
+    }
     return need;
   });
 }

@@ -16,7 +16,7 @@ import { SLICE_STYLE } from "../src/style.ts";
 import { compare, hafsWords, letters, plain, printWords } from "../scripts/indopak_text.ts";
 import { fileText, shapesOf } from "../scripts/pause_shapes.ts";
 import { loadIndopak, loadShaper, loadView, REPO } from "../scripts/node.ts";
-import { total, usable } from "./corpus.ts";
+import { signsOver, total, usable } from "./corpus.ts";
 import { checkPauses } from "./pause_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
@@ -94,6 +94,9 @@ for (const id of ["pauses", "pauses13_indopak"])
     assert.ok(n("columns") > Object.keys(table.words).length && n("rows") > Object.keys(table.ends).length);
     t.diagnostic(`${r.items} pages, ${n("columns")} signs after a word (${n("tails")} at a line's end), ${n("rows")} over a circle`);
   });
+
+for (const id of ["pauses", "pauses13_indopak"])
+  test(`every page with the Indo-Pak signs (${id}): each sign over a letter once, over its word, clear of the line's ink`, async (t) => t.diagnostic(`${await signsOver(id)} signs`));
 
 test("the page checks see a sign left out, one in another's place, one on a letter, and a line cut short", () => {
   const c = { shaper: madina, geom: madinaGeometry(1040, madina.upem, textWidthOf("madinah15")) }, v = loadView("hafs", 42), good = withPauseSigns(v, table);

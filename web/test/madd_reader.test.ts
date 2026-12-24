@@ -1,6 +1,6 @@
 /** The madd signs in the reader (src/madd_reader.ts, src/demo.ts): the path a page takes (the madd data → `maddView` →
  *  `layoutPage` with the ṭūl sign and the madd bars off), and that every other case draws the page as it was drawn before
- *  there were any signs. Needs build/pack and build/madd_data (`python -m render.madd_data build`). */
+ *  there were any signs. Needs build/pack and build/madd_data (`./mushaf build`). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { layoutPage, type DrawList } from "../src/layout.ts";

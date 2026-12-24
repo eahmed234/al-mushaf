@@ -11,13 +11,14 @@ import { join } from "node:path";
 import { catalogueLabeller, type RuleLabeller } from "../src/labels.ts";
 import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { layoutPage, type DrawGlyph, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
-import { SIGN_GLYPH } from "../src/shape.ts";
+import { SIGN_GLYPH, type Shaper } from "../src/shape.ts";
+import { indopakView } from "../src/indopak.ts";
 import { readerGeometry } from "../src/setting.ts";
 import { globalConflicts } from "../src/options.ts";
 import type { Pack } from "../src/pack.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { createHash } from "node:crypto";
-import { fontBytes, loadShaper, loadShapes, loadView, publishedCatalogue, VIEWS } from "../scripts/node.ts";
+import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, VIEWS } from "../scripts/node.ts";
 import { codeKey, runUnits } from "./corpus.ts";
 import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
 import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
@@ -160,6 +161,31 @@ test("layouts that share one fit are the layouts a fit of their own makes (marks
   }
   assert.equal(n, 7 * 7 * 9);
   assert.ok(fits < n * 15 / 4, `${fits} fits for ${n} layouts: the lines are shared`);
+});
+
+/** What `Shaper.placed` keeps, frozen through: a drawing that changed a kept word would throw. */
+const freeze = <T>(x: T): T => { if (x && typeof x === "object" && !Object.isFrozen(x)) { Object.freeze(x); Object.values(x).forEach(freeze); } return x; };
+
+test("words placed once are the words placed each time (`Shaper.placed`), in both scripts, with their dots and their imālah signs", async () => {
+  const drawn = (s: Shaper, v: PageView) => ["with", "without"].map((marks) => layoutPage(s, v, { style: SLICE_STYLE, geometry: ctx.geom, marks: marks === "with" }));
+  let words = 0, placed = 0, dots = 0, taqlils = 0;
+  for (const [load, view] of [[loadShaper, (v: PageView) => v], [loadIndopak, (v: PageView) => indopakView(v)]] as const) {
+    const each = await load(), once = await load(), kept = (once.placed = new Map());
+    for (const page of [19, 382, 526]) for (const rawi of ["warsh", "duri_abuamr", "khalaf_an_hamzah"]) {   // (dots on p. 382, taqlīl on p. 526)
+      const v = view(loadView(rawi, page)), own = drawn(each, v);
+      for (let i = 0; i < 2; i++) { assert.deepEqual(drawn(once, v), own, `${rawi} p${page}`); kept.forEach(freeze); }
+      words += v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word").length;
+    }
+    placed += kept.size;
+    for (const [, , dot, taqlil] of [...kept.keys()].filter((k) => k.startsWith("[")).map((k) => JSON.parse(k))) { dots += +!!dot.length; taqlils += +!!taqlil.length; }
+  }
+  assert.ok(placed < words && dots >= 4 && taqlils > 10, `${words} words, ${placed} placed, ${dots} with a dot, ${taqlils} with taqlīl`);
+  // broken input: the same letters with a dot, given the word placed without one
+  const s = await loadShaper(), v = loadView("warsh", 382), own = drawn(s, v);
+  s.placed = new Map();
+  drawn(s, v);
+  for (const [key, w] of s.placed) if (key.startsWith("[")) s.placed.set(key, s.placed.get(JSON.parse(key)[0]) ?? { ...w, advance: w.advance + 1 });
+  assert.notDeepEqual(drawn(s, v), own);
 });
 
 // --- each check fails on the input it is for -----------------------------------------------------------------------

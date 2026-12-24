@@ -1,6 +1,7 @@
 /** The signs over a letter that the text does not write (layout.ts `overSigns`, `placeOver`; the maintainer, 2026-12-24): the
  *  small sīn on the letter a sakt is made on, the empty diamond on the letter of an ishmām or an ikhtilās. The rule each needs is
- *  there once and clear of the line's ink on every page: view_checks.ts `over`. Here: the letter it stands on, the forms of a stop,
+ *  there once and clear of the line's ink on every page: view_checks.ts `over`, read by the tests of each corpus unit (corpus.ts
+ *  `signsOver`). Here: the letter it stands on, the forms of a stop,
  *  the pause signs beside it, and that the words are not moved for it. No word is typed here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +17,6 @@ import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { stoppedView, type StopBundle } from "../src/stops.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView, REPO } from "../scripts/node.ts";
-import { noFailures, total, usable } from "./corpus.ts";
 import { loadPack } from "./packs.ts";
 
 const shaper = await loadShaper(), SIN = shaper.glyphOf(0x06dc)!;
@@ -24,16 +24,6 @@ const opt = { style: SLICE_STYLE, legend: false, geometry: readerGeometry(shaper
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word" && i.text != null) as { slot: string; text: string; marks?: { rule: number; cp: [number, number][] }[] }[];
 const base = (text: string, j: number) => { const cps = Array.from(text), lt = letterIndex(cps); return cps[lt.indexOf(lt[j])]; };
 const HAMZAH = /[\u0621-\u0626\u0654\u0655]/u;
-
-test("every page of every rāwī, in either script and layout: each sign once, over its word, clear of the line's ink", async (t) => {
-  for (const id of ["views", "indopak", "lines13", "lines13_indopak", "pauses", "pauses13_indopak"]) {
-    const r = await usable(id);
-    noFailures(r, "over");
-    const n = total(r, (c) => c.views.over);
-    assert.ok(n > 1000, `${id}: ${n} signs`);
-    t.diagnostic(`${id}: ${n} signs`);
-  }
-});
 
 test("the sakt's letter: on al- and shayʾ the sākin right before the hamzah, at a word's end its last read letter", () => {
   const seen = { sakt_al: 0, sakt_mafsul: 0, silent: 0 }, V = [...Array(40)].map((_, i) => loadView("khalaf_an_hamzah", i + 3));

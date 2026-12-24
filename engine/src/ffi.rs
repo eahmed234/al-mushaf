@@ -5,8 +5,10 @@
 //! question has no answer. The engine of a root is loaded once.
 use crate::api::{self, Mushaf};
 use crate::data::Res;
+use crate::madd_data;
 use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
+use crate::shown;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::validate;
@@ -49,6 +51,10 @@ struct Question {
     next: Option<u32>,
     #[serde(default)]
     check: Option<validate::Question>,
+    #[serde(default)]
+    madd: Option<madd_data::Question>,
+    #[serde(default)]
+    shown: Option<shown::Question>,
 }
 
 type Loaded<T> = Mutex<HashMap<(PathBuf, PathBuf), Arc<T>>>;
@@ -85,6 +91,12 @@ fn answer(q: &str) -> Res<Value> {
     if q.call == "check" {
         let what = q.check.ok_or("check needs what is checked")?;
         return what.answer(words(&q.root, &q.spine).as_deref(), &q.root, &q.spine);
+    }
+    if q.call == "madd" {
+        return q.madd.ok_or("madd needs what is asked")?.answer(&q.root);
+    }
+    if q.call == "shown" {
+        return q.shown.ok_or("shown needs what is asked")?.answer(&q.root);
     }
     let m = mushaf(&q.root, &q.spine)?;
     let need = |what: &str| format!("{} needs {what}", q.call);

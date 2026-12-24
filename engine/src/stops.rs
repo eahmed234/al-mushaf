@@ -664,7 +664,11 @@ pub struct PageStops {
 
 /// The first 16 hex digits of the sha256 of a view's canonical JSON.
 pub fn base_hash(v: &View<At>) -> Res<String> {
-    let json = pyjson::dumps(v, COMPACT.sorted()).map_err(|e| e.to_string())?;
+    view_hash(&serde_json::to_value(v).map_err(|e| e.to_string())?)
+}
+/// The same of a view as a file has it.
+pub fn view_hash(v: &serde_json::Value) -> Res<String> {
+    let json = pyjson::canonical(v).map_err(|e| e.to_string())?;
     Ok(Sha256::digest(json.as_bytes())[..8].iter().map(|b| format!("{b:02x}")).collect())
 }
 

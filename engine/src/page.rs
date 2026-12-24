@@ -187,7 +187,7 @@ pub struct Note<R> {
 }
 
 /// Rules of a letter's sound alone, on thousands of a rāwī's words: a word's card lists them and the view marks nothing
-/// (the reader's squares are placed by the madd data, render/madd_place.py `SOUND`).
+/// (the reader's squares are placed by the madd data, `madd_place.rs` `SOUND`).
 const NO_BAR: [&str; 2] = ["tarqiq_ra", "taghliz_lam"];
 /// The letter before hāʾ al-taʾnīth at a stop, which al-Kisāʾī alone may tilt.
 const HA_TANITH: [&str; 2] = ["imala_ha_tanith", "imala_ha_tanith_all"];

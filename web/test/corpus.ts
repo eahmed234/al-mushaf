@@ -52,7 +52,7 @@ export function codeKey(unit: Unit): string {
   const h = createHash("sha256");
   const add = (label: string, v: string) => h.update(`${label}\u0000${v}\u0000`);
   add("node", process.version);
-  for (const f of [...tsFiles(join(WEB, "src")).sort(), ...unit.files, join(WEB, "scripts/node.ts"), join(WEB, "package.json"), join(WEB, "package-lock.json"),
+  for (const f of [...tsFiles(join(WEB, "src")).sort(), ...unit.files, ...unit.tests.map((t) => join(import.meta.dirname, t)), join(WEB, "scripts/node.ts"), join(WEB, "package.json"), join(WEB, "package-lock.json"),
     join(import.meta.dirname, "corpus.ts"), join(import.meta.dirname, "corpus_units.ts"), join(import.meta.dirname, "sections.ts"), FONT, FONT_INDOPAK,
     join(WEB, "node_modules/harfbuzzjs/package.json"), ...tsFilesOrNone(join(WEB, "node_modules/harfbuzzjs/dist"))].sort()) {
     add(relative(REPO, f), hashFile(f));
@@ -88,7 +88,11 @@ function writeCache(unit: string, code: string, items: CacheFile["items"]): void
 // --- the pool ---------------------------------------------------------------------------------------------------------------
 
 async function execute(jobs: Job[], n: number): Promise<ItemResult[]> {
-  if (n === 0) return (await Promise.all(jobs.map(runJob))).flat();   // jobs share the thread, one after another in effect
+  if (n === 0) {
+    const out: ItemResult[] = [];
+    for (const j of jobs) out.push(...await runJob(j));
+    return out;
+  }
   return (await onWorkers<Job, ItemResult[]>(new URL("./corpus_worker.ts", import.meta.url), jobs, n)).flat();
 }
 
@@ -131,8 +135,10 @@ export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line:
   for (const p of plan) {
     const got: Map<string, ItemResult> = byUnit.get(p.unit.id) ?? new Map();
     const next: CacheFile["items"] = {};
+    let ms = 0;
     for (const id of p.items) {
       const r = got.get(id);
+      ms += r?.ms ?? 0;
       if (!r) { p.out.failures.push({ id, fails: ["crash: no result"] }); continue; }
       if (r.fail || !r.parts) { p.out.failures.push({ id, fails: r.fail ?? ["crash: no parts"] }); continue; }
       const entry: CacheFile["items"][string] = {};
@@ -148,22 +154,24 @@ export async function runUnits(ids: string[], opt: { jobs?: number; log?: (line:
       next[id] = entry;
     }
     if (p.out.ran || Object.keys(next).length !== Object.keys(p.cache).length) writeCache(p.unit.id, p.code, next);
-    opt.log?.(`  ${p.unit.id}: ${p.items.length} items, ${p.out.hits} cached, ${p.out.ran} checked, ${p.out.failures.length} failed`);
+    opt.log?.(`  ${p.unit.id}: ${p.items.length} items, ${p.out.hits} cached, ${p.out.ran} checked, ${p.out.failures.length} failed, ${(ms / 1000).toFixed(0)} s`);
   }
   return out;
 }
 
 // --- what a test reads ------------------------------------------------------------------------------------------------------
 
-let fromFile: Record<string, UnitResult> | undefined;
+let fromFile: { f: string; units: Record<string, UnitResult> } | undefined;
 const own = new Map<string, Promise<UnitResult>>();
 
-/** A unit's results: from the run that started this test process (env WEB_CORPUS_RESULTS), or run now. */
+/** A unit's results: from the run that started this test process (env WEB_CORPUS_RESULTS), or run now. A unit that run left out
+ *  belongs to another part of the checks (parts.ts), and this test file with it. */
 export function corpus(unit: string): Promise<UnitResult> {
   const f = process.env.WEB_CORPUS_RESULTS;
   if (f && existsSync(f)) {
-    fromFile ??= JSON.parse(readFileSync(f, "utf8"));
-    if (fromFile![unit]) return Promise.resolve(fromFile![unit]);
+    if (fromFile?.f !== f) fromFile = { f, units: JSON.parse(readFileSync(f, "utf8")) };
+    const r = fromFile.units[unit];
+    return r ? Promise.resolve(r) : Promise.reject(new Error(`corpus: the unit ${unit} is not in this run: a test file that reads it is one of its \`tests\` (corpus_units.ts)`));
   }
   let p = own.get(unit);
   if (!p) own.set(unit, (p = runUnits([unit]).then((r) => r[unit])));
@@ -182,6 +190,16 @@ export function noFailures(r: UnitResult, ...tags: string[]): void {
   const want = new Set([...tags, "crash", "layout"]);
   const hit = r.failures.flatMap((f) => f.fails.filter((m) => want.has(m.slice(0, m.indexOf(":")))).map((m) => `${f.id}: ${m}`));
   assert.equal(hit.length, 0, `${hit.length} of ${r.items} fail ${tags.join(", ")}; first:\n${hit.slice(0, 3).join("\n")}`);
+}
+
+/** Every rule of the unit's pages that needs a sign over a letter has it, once, over its word and clear of the line's ink
+ *  (view_checks.ts `over`): the number of them. */
+export async function signsOver(unit: string): Promise<number> {
+  const r = await usable(unit);
+  noFailures(r, "over");
+  const n = total(r, (c) => c.views.over);
+  assert.ok(n > 1000, `${unit}: ${n} signs`);
+  return n;
 }
 
 /** The sum of a number the items contribute. */

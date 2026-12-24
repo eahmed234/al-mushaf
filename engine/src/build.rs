@@ -1,11 +1,12 @@
 //! What a build writes: the page packs, the catalogue of options, the cases other clients are tested with, the page views,
-//! the stop data, and the proof of all of it (docs/packs.md has the formats).
+//! the stop data, the madd data, and the proof of all of it (docs/packs.md has the formats).
 //!
 //! Every file is written again each time: the whole build takes seconds, so nothing is kept between two of them.
 use crate::api::{self, Place};
 use crate::catalogue::catalogue;
 use crate::data::Res;
 use crate::labels::Labels;
+use crate::madd_data::{self, MaddData};
 use crate::pack::{self, Facts, Pack, SCHEMA, bundle};
 use crate::page::Render;
 use crate::prove::{self, Proof};
@@ -58,11 +59,13 @@ pub struct Build<'a> {
     pub packs: PathBuf,
     pub views: PathBuf,
     pub stops: PathBuf,
+    pub madd: MaddData,
 }
 
 /// What was made of one rāwī.
 struct Made {
     bundles: Vec<(String, Bundle)>,
+    madd: Vec<(String, madd_data::Entry)>,
     validity: Option<Validity>,
     packs: Vec<Pack>,
     catalogue: checks::Catalogue,
@@ -74,6 +77,8 @@ pub struct Found {
     pub proof: Proof,
     /// What is wrong with the stops, a line each.
     pub stops: Vec<String>,
+    /// What is wrong with the madd data, a line each, and how many pages were placed again.
+    pub madd: (Vec<String>, usize),
 }
 
 fn json(v: &impl Serialize, s: Style) -> Res<String> {
@@ -102,7 +107,9 @@ fn index(dir: &Path, schema: u32, made: impl Iterator<Item = (String, Bundle)>) 
 impl Build<'_> {
     pub fn new<'a>(x: &'a Render, root: &Path, out: &Path) -> Res<Build<'a>> {
         let (names, places) = (Labels::load(root)?, api::places(root)?);
-        Ok(Build { x, names, places, packs: out.join("pack"), views: out.join("page").join(x.l.name), stops: out.join("stop") })
+        let (packs, views, stops) = (out.join("pack"), out.join("page").join(x.l.name), out.join("stop"));
+        let madd = MaddData::new(root, &packs, &out.join("madd_data"), x.l.name)?;
+        Ok(Build { x, names, places, packs, views, stops, madd })
     }
 
     /// The files of these ruwāt, and the proof. An index keeps the other ruwāt of a build before it. `stop_pages`: how
@@ -112,6 +119,7 @@ impl Build<'_> {
         let bundles = made.iter().flat_map(|m| m.bundles.iter().cloned());
         let index = index(&self.packs.join(self.x.l.name), SCHEMA, bundles)?;
         self.validity(ruwat, &made)?;
+        self.madd.index(made.iter().flat_map(|m| m.madd.iter().cloned()).collect())?;
         // (from the packs, so that another build draws other readings)
         let seed = sha(&index);
         let pages: Vec<&Pack> = made.iter().flat_map(|m| &m.packs).collect();
@@ -122,7 +130,8 @@ impl Build<'_> {
         });
         let proof = proofs.try_reduce(Proof::default, |a, b| Ok(a.and(b)))?;
         write(&self.packs.join("proof.json"), &(json(&proof, INDENTED)? + "\n"))?;
-        Ok(Found { proof, stops: self.stops(ruwat, &made, &seed, stop_pages)? })
+        let stops = self.stops(ruwat, &made, &seed, stop_pages)?;
+        Ok(Found { proof, stops, madd: self.madd.problems(ruwat, &self.madd.packed()?)? })
     }
 
     /// The stop data of these ruwāt, and what is wrong with it.
@@ -162,7 +171,8 @@ impl Build<'_> {
 
     fn rawi(&self, r: Rawi) -> Res<Made> {
         let packs: Vec<(Pack, Facts)> = self.x.l.numbers().into_par_iter().map(|p| pack::build(self.x, r, p)).collect::<Res<_>>()?;
-        let bundles = packs.par_chunk_by(|a, b| bundle(a.0.page) == bundle(b.0.page)).map(|b| self.bundle(r, b)).collect::<Res<_>>()?;
+        let bundles = packs.par_chunk_by(|a, b| bundle(a.0.page) == bundle(b.0.page)).map(|b| self.bundle(r, b));
+        let (bundles, madd) = bundles.collect::<Res<Vec<_>>>()?.into_iter().map(|(k, b, m)| ((k.clone(), b), (k, m))).unzip();
         self.x.l.numbers().into_par_iter().try_for_each(|p| {
             let v = self.x.page(r, p, &Chosen::new())?;
             write(&self.views.join(format!("{}_p{p:03}.json", r.name())), &(json(&v, INDENTED)? + "\n"))
@@ -178,10 +188,11 @@ impl Build<'_> {
         write(&file("options"), &format!("{c}\n"))?;
         write(&file("vectors"), &(json(&vectors?, COMPACT)? + "\n"))?;
         let catalogue = serde_json::from_str(&c).map_err(|e| e.to_string())?;
-        Ok(Made { bundles, validity: validity?, packs, catalogue })
+        Ok(Made { bundles, madd, validity: validity?, packs, catalogue })
     }
 
-    fn bundle(&self, r: Rawi, pages: &[(Pack, Facts)]) -> Res<(String, Bundle)> {
+    /// A bundle of the packs, and the madd data made from its text.
+    fn bundle(&self, r: Rawi, pages: &[(Pack, Facts)]) -> Res<(String, Bundle, madd_data::Entry)> {
         #[derive(Serialize)]
         struct Head<'a> {
             schema: u32,
@@ -202,7 +213,9 @@ impl Build<'_> {
         write(&self.packs.join(self.x.l.name).join(r.name()).join(format!("{name}.json")), &text)?;
         let files = [&text, &format!("{{{}}}\n", facts.join(","))].map(|t| sha(t)[..16].to_owned());
         let pages = pages.iter().map(|p| p.0.page).collect();
-        Ok((format!("{}/{name}", r.name()), Bundle { pages, widen: 0, bytes: text.len() as u64, files: files.into() }))
+        let key = format!("{}/{name}", r.name());
+        let madd = self.madd.bundle(&key, &text, SCHEMA)?;
+        Ok((key, Bundle { pages, widen: 0, bytes: text.len() as u64, files: files.into() }, madd))
     }
 
     /// `vectors/validity.json`: the ruwāt some row names. Like the index, it keeps the others of a build before it.

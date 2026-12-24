@@ -2,8 +2,9 @@ name: CI
 
 # What readers get is what this workflow built and proved, and nothing else: the `tests` job runs the engine's tests, the
 # data and record checks and the Python tests; the `site` job builds the packs from the commit and proves them, then the
-# madd data, the verses of the rulings and the site, and runs web's tests; the `deploy` job, on a push to main once both
-# passed, publishes that artifact to Cloudflare Pages. Nobody deploys from a laptop (docs/deploy.md).
+# verses of the rulings and the site; the `web` jobs run web's tests on what `site` built, a part each at the same time; the
+# `deploy` job, on a push to main once all of them passed, publishes that site to Cloudflare Pages. Nobody deploys from a
+# laptop (docs/deploy.md).
 on:
   push:
     # A push that changes only these runs nothing: no build or test reads them (tests/test_ci_deploy.py checks the list):
@@ -40,12 +41,16 @@ jobs:
       # the engine's dependencies and its compiled state: the sources' own where nothing of them changed, else the last
       # build with the same dependencies
       - uses: actions/cache@v4
+        id: cargo
         with:
           path: |
             ~/.cargo/registry
             engine/target
-          key: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**') }}
+          key: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
           restore-keys: cargo-tests-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
+      # cargo compiles again what is newer than its last build, and a checkout makes every file new: where the state restored was
+      # compiled from these same files (the key is their hash), they are given an old date and nothing is compiled
+      - run: '[ "${{ steps.cargo.outputs.cache-hit }}" != true ] || git ls-files -z engine | xargs -0 touch -d 2000-01-01'
       - run: cargo test --release --manifest-path engine/Cargo.toml
       - run: ./mushaf check
       # every row of the record (every rāwī, every sūrah) read again
@@ -76,13 +81,15 @@ jobs:
       - run: python -I tools/fetch_sources.py
       - run: python tools/build_spine.py
       - uses: actions/cache@v4
+        id: cargo
         with:
           path: |
             ~/.cargo/registry
             engine/target
-          key: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**') }}
+          key: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-${{ hashFiles('engine/src/**', 'engine/tests/**', 'engine/examples/**', 'engine/Cargo.toml') }}
           restore-keys: cargo-site-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}-
-      # Node 26: `npm test` ends in `node --test test/`, which Node 24 does not take
+      - run: '[ "${{ steps.cargo.outputs.cache-hit }}" != true ] || git ls-files -z engine | xargs -0 touch -d 2000-01-01'
+      # (the Node the `web` jobs test with)
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
@@ -91,26 +98,30 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
-      # the packs, options, vectors, page views and stop data of all twenty, for both page layouts (madinah15 in build/,
-      # indopak13 in build/indopak13/), with the proof of the packs and the checks of the stop data; any error fails the job
+      # the packs, options, vectors, page views, stop data and places of the madd signs of all twenty, for both page layouts
+      # (madinah15 in build/, indopak13 in build/indopak13/), with the proof of the packs and the checks of the stop data and of
+      # every page's madd signs; any error fails the job
       - run: ./mushaf build
       - run: python -m render.shapes
-      # where the madd signs go (both layouts); every page of it is held to the pack bundles just built and placed again from them
-      - run: python -m render.madd_data build
-      - run: python -m render.madd_data check --sample 0
       # (the tests of the madd data read the packs, so they run here and are on the skip list of the other job)
       - run: python tools/test.py test_madd_data
       # the verse of each ruling: every rule on every word of the packs and the stop data has one, or the reason it has none
       - run: python -m render.shawahid_data build
-      - name: Web checks
+      - name: Publish the packs and build the site
         working-directory: web
         run: |
           npm run assets
           npm run typecheck
-          npm test
-      - name: Build the site
-        working-directory: web
-        run: npm run build
+          npm run bundle
+      # the build and the published files the site above is made of, for the `web` jobs (in one file: there are forty thousand)
+      - run: tar -I 'zstd -1 -T0' -cf built.tar.zst build web/public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built
+          path: built.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
       # which commit the site was built from, for a report of a wrong word and for `deploy` to check
       - name: Stamp the build
         run: |
@@ -122,6 +133,7 @@ jobs:
           name: site
           path: web/dist
           if-no-files-found: error
+          compression-level: 1
           retention-days: 14
       # the proofs (one a page layout), for whoever asks what a deployed build was checked with
       - uses: actions/upload-artifact@v4
@@ -133,11 +145,43 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # Publishes the site `site` built, to Cloudflare Pages, on a push to main when both jobs above passed. Without the two
+  # Web's tests, on the files the site is made of: every page of every rāwī laid out, then the test files. Four parts at the
+  # same time, which are together all of them (web/test/parts.ts).
+  web:
+    needs: site
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: sources
+          key: sources-${{ hashFiles('tools/sources.tsv', 'tools/fetch_sources.py', 'tools/build_spine.py') }}
+      - run: python3 -I tools/fetch_sources.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          check-latest: true
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - uses: actions/download-artifact@v4
+        with:
+          name: built
+      - run: tar -I zstd -xf built.tar.zst
+      - run: npm test -- --part ${{ matrix.part }}/4
+        working-directory: web
+
+  # Publishes the site `site` built, to Cloudflare Pages, on a push to main when every job above passed. Without the two
   # secrets (docs/deploy.md) it does nothing and passes. One deploy at a time; a run for a commit that is no longer main's tip
   # publishes nothing, so a slow run never replaces a newer site.
   deploy:
-    needs: [tests, site]
+    needs: [tests, site, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20

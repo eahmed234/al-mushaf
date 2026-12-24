@@ -1,4 +1,4 @@
-/** Test helper: the madd data as the site serves it, made from build/madd_data (render.madd_data build) with the
+/** Test helper: the madd data as the site serves it, made from build/madd_data (`./mushaf build`) with the
  *  publish's own tree (scripts/madd_contract.ts), and a page read the way the reader reads it (src/madd_reader.ts). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,7 +6,7 @@ import { PACK_SCHEMA, bundleOf, pageChoice, resolve, type Pack } from "../src/pa
 import { MaddData, type FetchJson } from "../src/madd_data.ts";
 import { readMadd, type MaddShown } from "../src/madd_reader.ts";
 import type { PageView } from "../src/layout.ts";
-import { slimCatalogue } from "../src/publish.ts";
+import { slimCatalogue, type SlimCatalogue } from "../src/publish.ts";
 import { wholeChoice } from "../src/options.ts";
 import { maddTree } from "../scripts/madd_contract.ts";
 import { REPO } from "../scripts/node.ts";
@@ -16,7 +16,11 @@ const built = (layout = "madinah15") => join(REPO, "build", ...(layout === "madi
 const options = (rawi: string, layout?: string) => join(packRoot(layout), "../options", `${rawi}.json`);
 /** The built madd data of `rawi` is there, and the packs it was made for. */
 export const builtMadd = (rawi = "warsh", layout?: string) => existsSync(join(built(layout), rawi)) && existsSync(join(packRoot(layout), rawi)) && existsSync(options(rawi, layout));
-export const BUILT_WHY = "no build/madd_data (python -m render.madd_data build) or no packs";
+export const BUILT_WHY = "no build/madd_data (./mushaf build) or no packs";
+
+/** The files a page of `rawi` is made from: its madd data and pack of those eight pages, and the rāwī's catalogue. */
+export const builtFiles = (rawi: string, bundle: string, layout?: string): string[] =>
+  [join(built(layout), rawi, `${bundle}.json`), join(packRoot(layout), rawi, `${bundle}.json`), options(rawi, layout)];
 
 /** What the site serves for the bundles holding `pages` of `rawi`: `get` is `MaddData`'s fetch, and `hits` the paths asked. */
 export function servedMadd(rawi: string, pages: number[], tweak: (key: string, text: string) => string = (_, t) => t, layout = "madinah15"): { get: FetchJson; hits: string[] } {
@@ -33,10 +37,18 @@ export function servedMadd(rawi: string, pages: number[], tweak: (key: string, t
   return { get, hits };
 }
 
+const catalogues = new Map<string, SlimCatalogue>();
+/** A layout's slim catalogue of the rāwī, made once. */
+function catalogueOf(rawi: string, layout?: string): SlimCatalogue {
+  const f = options(rawi, layout);
+  let c = catalogues.get(f);
+  if (!c) catalogues.set(f, (c = slimCatalogue(JSON.parse(readFileSync(f, "utf8")))));
+  return c;
+}
 /** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view, and what the madd
  *  path made of it (`readMadd`, the one the reader calls). */
 export async function readerPage(data: MaddData, rawi: string, page: number, on = true, choice: Record<string, string> = {}, layout?: string): Promise<{ pack: Pack; view: PageView; madd: MaddShown }> {
-  const cat = slimCatalogue(JSON.parse(readFileSync(options(rawi, layout), "utf8")));
+  const cat = catalogueOf(rawi, layout);
   const pack = loadPack(rawi, page, layout);
   const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
   return { pack, view, madd: await readMadd(data, pack, view, on) };

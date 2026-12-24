@@ -80,22 +80,30 @@ pub fn write<W: Write, T: Serialize + ?Sized>(
     };
     let mut ser = Serializer::with_formatter(out, format);
     if style.sort_keys {
-        sort(serde_json::to_value(x)?).serialize(&mut ser)
+        Sorted(&serde_json::to_value(x)?).serialize(&mut ser)
     } else {
         x.serialize(&mut ser)
     }
 }
 
+/// `json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`
+pub fn canonical(v: &Value) -> serde_json::Result<String> {
+    dumps(&Sorted(v), COMPACT)
+}
+
 /// The value with every object's keys in code point order (which is the order of their UTF-8 bytes).
-fn sort(v: Value) -> Value {
-    match v {
-        Value::Array(xs) => Value::Array(xs.into_iter().map(sort).collect()),
-        Value::Object(m) => {
-            let mut rows: Vec<(String, Value)> = m.into_iter().map(|(k, x)| (k, sort(x))).collect();
-            rows.sort_by(|a, b| a.0.cmp(&b.0));
-            Value::Object(rows.into_iter().collect())
+struct Sorted<'a>(&'a Value);
+impl Serialize for Sorted<'_> {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self.0 {
+            Value::Array(xs) => s.collect_seq(xs.iter().map(Sorted)),
+            Value::Object(m) => {
+                let mut rows: Vec<(&String, &Value)> = m.iter().collect();
+                rows.sort_unstable_by_key(|x| x.0);
+                s.collect_map(rows.into_iter().map(|(k, x)| (k, Sorted(x))))
+            }
+            x => x.serialize(s),
         }
-        x => x,
     }
 }
 

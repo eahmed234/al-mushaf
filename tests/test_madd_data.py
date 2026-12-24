@@ -1,20 +1,18 @@
-"""Madd data (render/madd_data.py): the places of a page's madd signs, published beside the packs.
+"""Madd data (engine/src/madd_data.rs, asked through render/madd_data.py): the places of a page's madd signs, published beside the packs.
 
 Takes two Warsh pages of the built packs, makes their madd bundle in a scratch folder and holds it to the
 check: the index (bytes, sha256, pages, the ruwāt listed), the file (its rāwī, name, schema, alifs), a page for every
 page of the pack bundle, each page's `base` the hash of the pack page's view, and the places placed again from the pack
 page. Each check is shown to catch a broken input: a wrong base, a missing page, a tampered file, a changed row, a rāwī
 not built. The hash is the one the engine's stop data gives a page. The check over the whole build is
-`python -m render.madd_data check`, which does every page layout; the second layout's here are the same two pages under
-its name."""
-import contextlib
+`./mushaf build`'s own, and `./mushaf madd check`'s, which does every page layout (engine/tests/madd_data.rs); the second layout's
+here are the same two pages under its name."""
 import copy
-import io
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from mushaf_core.paths import BUILD
 from render import madd_data as D
@@ -57,19 +55,19 @@ class MaddData(unittest.TestCase):
     def build(self):
         return D.build(["warsh"], self.packs, self.out)
 
-    def check(self, sample=0):
-        return D.problems(["warsh"], self.packs, self.out, sample)
+    def check(self):
+        return D.problems(["warsh"], self.packs, self.out)
 
     def retake(self, f):
         """Edits the built bundle with `f` and makes the index say what the file now is: only the check's own reading of it
         can catch what is left."""
         b = json.loads(self.file.read_bytes())
         f(b)
-        text = (D._dump(b) + "\n").encode()
+        text = (json.dumps(b, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
         self.file.write_bytes(text)
         ix = self.out / LAYOUT / "index.json"
         idx = json.loads(ix.read_text())
-        idx["bundles"]["warsh/p001-008"].update(bytes=len(text), sha256=D._sha(text))
+        idx["bundles"]["warsh/p001-008"].update(bytes=len(text), sha256=hashlib.sha256(text).hexdigest())
         ix.write_text(json.dumps(idx))
 
     # --- what is built -------------------------------------------------------------------------------------------------
@@ -144,7 +142,7 @@ class MaddData(unittest.TestCase):
         self.build()
         self.assertEqual(self.check()[0], [])
         self.retake(drop)
-        bad = [x for x in self.check(sample=1)[0] if "no letter for its sign" in x]
+        bad = [x for x in self.check()[0] if "no letter for its sign" in x]
         self.assertEqual(len(bad), 1, bad)
         self.assertRegex(bad[0], "page 4: 2:[0-9:]+ badal ")
 
@@ -158,7 +156,7 @@ class MaddData(unittest.TestCase):
                         return
         self.build()
         self.retake(drop)
-        self.assertEqual(len([x for x in self.check(sample=1)[0] if "a maddah with no length" in x]), 1)
+        self.assertEqual(len([x for x in self.check()[0] if "a maddah with no length" in x]), 1)
 
     def test_a_pack_page_that_changed_under_the_data_is_caught(self):
         self.build()
@@ -206,8 +204,7 @@ class MaddData(unittest.TestCase):
         bad, n = self.check()
         self.assertEqual(bad[-1:], ["warsh/p001-008 page 3: the places are not those the pack page gives"])
         self.assertEqual([x for x in bad[:-1] if not x.endswith(": a maddah with no length")], [])   # (the sign moved off it)
-        # the sample only reads the pages it is asked for: of two pages, one a rāwī may miss the changed one
-        self.assertEqual(self.check(sample=2)[0], bad)
+        self.assertEqual(n, 2)
 
     def test_the_index_alifs_pack_and_rawi_are_held(self):
         self.build()
@@ -239,13 +236,13 @@ class MaddData(unittest.TestCase):
         b = json.loads((self.out / OTHER / "warsh" / "p001-008.json").read_bytes())
         self.assertEqual(b["layout"], OTHER)
         self.assertFalse(self.file.exists())   # (nothing under the first layout's name)
-        self.assertEqual(D.problems(["warsh"], self.packs, self.out, 0, layout=OTHER), ([], 2))
+        self.assertEqual(D.problems(["warsh"], self.packs, self.out, layout=OTHER), ([], 2))
         self.assertIn("missing", self.check()[0][0])   # the first layout's was not built
         # a bundle that names another layout in this one's folder: not built from, and caught
         self.write_pack(self.pages, OTHER, says=LAYOUT)
         with self.assertRaisesRegex(SystemExit, f"is a pack of {LAYOUT}, not of {OTHER}"):
             D.build(["warsh"], self.packs, self.out, OTHER)
-        bad, _ = D.problems(["warsh"], self.packs, self.out, 0, layout=OTHER)
+        bad, _ = D.problems(["warsh"], self.packs, self.out, layout=OTHER)
         self.assertEqual(bad, [f"warsh/p001-008: the pack bundle is of {LAYOUT}, not of {OTHER}"])
 
     def test_no_index_is_a_problem_not_a_crash(self):
@@ -254,52 +251,10 @@ class MaddData(unittest.TestCase):
         self.assertIn("missing", bad[0])
 
 
-class Command(unittest.TestCase):
-    """`build` and `check` do every page layout unless one is named (no build is read)."""
-
-    def run_main(self, *argv, bad=()):
-        seen = []
-
-        def problems(ruwat, packs=None, out=None, sample=3, seed=5, layout=None):
-            seen.append(layout)
-            return (["wrong"] if layout in bad else []), 1
-        with mock.patch.object(D, "problems", problems), \
-                mock.patch.object(D, "build", lambda ruwat, packs, out, layout: seen.append(layout) or {}), \
-                contextlib.redirect_stdout(io.StringIO()) as printed:
-            code = D.main(list(argv))
-        return code, seen, printed.getvalue()
-
-    def test_every_layout_by_default(self):
-        for cmd in ("build", "check"):
-            self.assertEqual(self.run_main(cmd)[:2], (0, list(D.LAYOUTS)), cmd)
-            self.assertEqual(self.run_main(cmd, "--layout", OTHER)[:2], (0, [OTHER]), cmd)
-
-    def test_a_problem_of_either_layout_fails_the_check_and_both_are_said(self):
-        for layout in D.LAYOUTS:
-            code, _, printed = self.run_main("check", bad=(layout,))
-            self.assertEqual(code, 1)
-            self.assertEqual([x.split(": ")[1] for x in printed.splitlines() if x.startswith("madd data check")], list(D.LAYOUTS))
-            self.assertIn(f"{layout}: wrong", printed)
-
-    def test_folders_of_one_layout_need_its_name(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            D.main(["check", "--out", "x"])
-
+class Names(unittest.TestCase):
     def test_the_folders(self):
         self.assertEqual((D.packs_of(LAYOUT), D.out_of(LAYOUT)), (D.ROOT / "build/pack", D.ROOT / "build/madd_data"))
         self.assertEqual((D.packs_of(OTHER), D.out_of(OTHER)), (D.ROOT / f"build/{OTHER}/pack", D.ROOT / f"build/{OTHER}/madd_data"))
-
-    def test_all_twenty_by_default(self):
-        seen = {}
-        with mock.patch.object(D, "problems", lambda ruwat, *a, **k: (seen.update(check=ruwat), ([], 1))[1]), \
-                mock.patch.object(D, "build", lambda ruwat, *a: seen.update(build=ruwat) or {}), contextlib.redirect_stdout(io.StringIO()):
-            D.main(["build"])
-            D.main(["check"])
-        self.assertEqual((len(set(seen["build"])), seen["build"]), (20, seen["check"]))
-
-    def test_many_bundles_are_built_the_same_over_processes(self):
-        """`_each` in this process and over several: the same results in the same order."""
-        self.assertEqual(D._each(abs, list(range(-60, 0))), D._each(abs, list(range(-60, -20))) + D._each(abs, list(range(-20, 0))))
 
     def test_no_letter_is_wanted_of_a_mim_with_sukun(self):
         row = {"i": 0, "cat": "munfasil", "wajh": "tawassut", "cp": None}

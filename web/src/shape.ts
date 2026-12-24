@@ -13,6 +13,7 @@
  * The font's encoding quirks (code points the text uses that the font maps elsewhere) live in a `FontConfig`, not
  * in the page data.
  */
+import type { Piece } from "./layout.ts";
 import { PAUSE_SHAPES, PAUSE_SIGN_NAMES, type PauseSignName } from "./pause_shapes.ts";
 
 /** Per-font configuration: the font's file name, its expected sha256 (optional) and its code-point remapping. */
@@ -230,6 +231,9 @@ export class Shaper implements GlyphSource {
   readonly config: FontConfig;
   readonly upem: number;
   readonly hbVersion: string;
+  /** The words `pieces` (layout.ts) has placed, kept where this is set: for a run over every page, whose words repeat.
+   *  Not for a run that changes a constant of the drawing between pages. */
+  placed?: Map<string, { pieces: Piece[]; advance: number }>;
   private hb: HB;
   private font: InstanceType<HB["Font"]>;
   private shapes = new Map<string, Shaped>();

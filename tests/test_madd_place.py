@@ -1,13 +1,12 @@
-"""Where a madd's sign goes (render/madd_place.py): each kind's stated rule, checked against the maddah Ḥafṣ's text
-already carries (muttaṣil, munfaṣil, lāzim), over passages of the spine, with broken rules it must catch. The check over every
-pack of the twenty ruwāt: python3 -m render.madd_place."""
+"""Where a madd's sign goes (engine/src/madd_place.rs, asked through render/madd_place.py): each kind's stated rule, checked against
+the maddah Ḥafṣ's text already carries (muttaṣil, munfaṣil, lāzim), over passages of the spine, with broken rules it must catch.
+Every pack of the twenty ruwāt is held to it by `./mushaf build`: no rule without its letter, no maddah without a length."""
 import json
 import unittest
 from collections import Counter
-from unittest import mock
 
 from mushaf_core.spine import words
-from mushaf_core.text import clusters
+from mushaf_core.text import MADDAH, clusters, core
 from mushaf_core.ruwat import RUWAT
 from mushaf_model.api import Mushaf
 from render import madd_place as M
@@ -33,6 +32,14 @@ def _spine():
     return _SPINE
 
 
+def check_place(p: dict) -> str:
+    """Does the letter a rule is placed on carry the text's maddah?"""
+    if p["cp"] is None:
+        return "unplaced"
+    a, b = p["cp"]
+    return "agree" if tuple(p["cp"]) in M.ranges(p["text"]) and MADDAH in p["text"][a:b] else "disagree"
+
+
 def spine_places(cats=("muttasil", "munfasil", "madd_lazim_haraka"), rule=M.place):
     """Every occurrence of `cats` the model reads in Ḥafṣ's text, placed by `rule` and checked against the
     text's maddah."""
@@ -45,7 +52,7 @@ def spine_places(cats=("muttasil", "munfasil", "madd_lazim_haraka"), rule=M.plac
             for i in range(n):
                 cp, why = rule(ws[w], cat, nxt[w], i, n)
                 p = {"cat": cat, "wajh": "x", "cp": list(cp) if cp else None, "text": ws[w], "why": why}
-                out[(cat, M.check_place(p))] += 1
+                out[(cat, check_place(p))] += 1
     return out
 
 
@@ -121,11 +128,11 @@ class MaddPlaceHamzahMark(unittest.TestCase):
             self.assertIn("muttasil", cats, slot)
             cp, why = M.place(text, "muttasil", nxt, 0, cats.count("muttasil"))
             self.assertIsNotNone(cp, f"{slot}: {why}")
-            self.assertEqual(M.check_place({"cat": "muttasil", "wajh": "ishba", "cp": list(cp), "text": text}), "agree", slot)
+            self.assertEqual(check_place({"cat": "muttasil", "wajh": "ishba", "cp": list(cp), "text": text}), "agree", slot)
 
     def test_without_the_marks_the_seven_have_no_letter(self):
         """The broken input: the hamzah test of before (a hamzah letter, or a tatweel carrying the mark above)."""
-        with mock.patch.object(M, "_hamzah_after_madd", M._hamzah):
+        with M.without("marked_hamzah"):
             for slot, (text, nxt, cats) in self.at.items():
                 cp, why = M.place(text, "muttasil", nxt, 0, cats.count("muttasil"))
                 self.assertIsNone(cp, slot)
@@ -202,7 +209,7 @@ def badal_faults(sites, cands=M.candidates) -> dict[str, str]:
 def _old_badal(text, cat, nxt, listed=False):
     """An earlier rule (the broken input): the first hamzah letter's next madd letter, else the first alif
     carrying a maddah."""
-    cls = [c for c in (M._core(c) for c in clusters(text)) if c]
+    cls = [c for c in (core(c) for c in clusters(text)) if c]
     for k, c in enumerate(cls):
         if M._hamzah(c):
             if M._carries_alif(c):
@@ -210,7 +217,7 @@ def _old_badal(text, cat, nxt, listed=False):
             if k + 1 < len(cls) and M.madd_letter(cls, k + 1):
                 return [k + 1]
             return "no madd letter after the first hamzah"
-    al = [k for k, c in enumerate(cls) if c[0] == "\u0627" and M.MADDAH in c]
+    al = [k for k, c in enumerate(cls) if c[0] == "\u0627" and MADDAH in c]
     return [al[0]] if al else "no hamzah and no alif with maddah"
 
 
@@ -233,8 +240,7 @@ class MaddPlaceBadal(unittest.TestCase):
     def test_without_the_listed_words_their_letter_is_lost(self):
         """The broken input: the listed words (ءَآلَٰنَ) read as any word: the istifhām's alif is taken for the badal."""
         sites = engine_badal()
-        with mock.patch.object(M, "badal_listed", lambda: frozenset()):
-            faults = badal_faults(sites)
+        faults = badal_faults(sites, lambda text, cat, nxt, _: M.candidates(text, cat, nxt))
         self.assertIn("10:51:7", faults)
 
     def test_the_alif_on_a_yaa_is_the_letter(self):
@@ -242,7 +248,7 @@ class MaddPlaceBadal(unittest.TestCase):
         text = "\u0631\u065c\u0623\u065c\u0649\u0670"
         self.assertEqual(M.candidates(text, "badal", "مِنۡ"), [2])
         self.assertIsInstance(M.candidates(text, "badal", "أَفَتُمَٰرُونَهُۥ"), str)
-        with mock.patch.object(M, "_after_letter", lambda c: M.DAGGER not in c and c[0] in "\u0627\u0648\u064a\u0649"):   # broken: the bare letter alone
+        with M.without("dagger_ya"):   # broken: the bare letter alone
             self.assertIn("53:18:2", badal_faults(engine_badal()))
 
     def test_the_lin_letter_after_an_alif_not_read(self):
@@ -318,7 +324,7 @@ class MaddPlaceText(unittest.TestCase):
         lam = "\u0648\u064e\u0644\u064e\u0622"
         self.assertEqual([[len(v) for v in M.text_places(lam, n, set()).values()] for n in ("\u062a\u0651\u064e\u0628", "\u062a\u064e\u0628")], [[1, 0], [0, 0]])
         # and the places without the rule, the word still there to be named
-        with mock.patch.object(M, "text_places", lambda *a: {}):
+        with M.without("text_places"):
             self.assertEqual([f for _, f in signs("bazzi", "80:10", munfasil=None)["80:10:2"]], ["unread"])
 
     def test_the_lazim_is_tul_for_all_twenty(self):
@@ -377,7 +383,7 @@ class MaddPlaceText(unittest.TestCase):
 
     def test_without_the_rule_the_old_fault_is_named(self):
         """The broken input: the places without the rule."""
-        with mock.patch.object(M, "text_places", lambda *a: {}):
+        with M.without("text_places"):
             d = signs("warsh", "2:6", {"hamzatayn": "ibdal"})
         self.assertEqual([f for _, f in d["2:6:5"]], ["unread"])
         self.assertEqual([f for _, f in d["2:6:6"]], ["unread", "unread"])

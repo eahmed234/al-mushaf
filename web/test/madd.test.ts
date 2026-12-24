@@ -1,5 +1,5 @@
 /** The madd signs (src/madd.ts): the view's madd places rewritten by their length (qaṣr no maddah,
- *  tawassuṭ the maddah, ṭūl the second form), from the madd data (render/madd_data.py, built to build/madd_data and served
+ *  tawassuṭ the maddah, ṭūl the second form), from the madd data (engine/src/madd_data.rs, built to build/madd_data and served
  *  as the site serves it: `MaddData.side` of the pack page, the reader's own source). Needs build/pack and build/madd_data. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

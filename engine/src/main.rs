@@ -3,6 +3,7 @@ use mushaf_engine::api::Mushaf;
 use mushaf_engine::build::{self, Build, Found};
 use mushaf_engine::data::Res;
 use mushaf_engine::layout::{LAYOUTS, Layout};
+use mushaf_engine::madd_data::MaddData;
 use mushaf_engine::page::Render;
 use mushaf_engine::pyjson::{self, INDENTED};
 use mushaf_engine::rawi::Rawi;
@@ -10,7 +11,7 @@ use mushaf_engine::recorded::{self, Now, Record};
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::validate::{self, Dirs, Words};
 use std::collections::BTreeSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
@@ -18,8 +19,9 @@ const HELP: &str = "\
 mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
 mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
 mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
-    the packs, options, vectors, page views and stops of each layout, and their proof: madinah15's in build/, another's in
-    build/NAME/; no --layout: every layout
+    the packs, options, vectors, page views, stops and madd data of each layout, and their proof: madinah15's in build/,
+    another's in build/NAME/; no --layout: every layout
+mushaf madd check [RAWI …] [--out build] [--layout NAME]…   the madd data of a build held to its packs, every page placed again
 mushaf page RAWI PAGE [KEY=VALUE …] [--layout madinah15]    a page's view
 mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
 mushaf check                                                what is wrong in data/statements and data/relations
@@ -116,6 +118,7 @@ fn main() -> ExitCode {
         match words.iter().map(|w| w.as_str()).collect::<Vec<_>>().as_slice() {
             ["record", what @ ("check" | "take"), ruwat @ ..] => record(&mut a, &place?, *what == "take", ruwat),
             ["build", ruwat @ ..] => build(&mut a, &place?, ruwat),
+            ["madd", "check", ruwat @ ..] => madd(&mut a, &place?, ruwat),
             ["page", r, page, ..] => {
                 let layout = a.take("layout").unwrap_or_else(|| LAYOUTS[0].into());
                 a.done()?;
@@ -163,14 +166,49 @@ fn check(place: &Place) -> Res<bool> {
     Ok(bad.is_empty())
 }
 
-fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
+/// `--out` and each `--layout`: the folder of the build, and the layouts, every one where none is named.
+fn built(a: &mut Args, place: &Place) -> (PathBuf, Vec<String>) {
     let out = a.take("out").map_or_else(|| place.root.join("build"), PathBuf::from);
-    let deep = a.take("stop-pages").map_or(Ok(build::STOP_PAGES), |n| n.parse().map_err(|_| format!("--stop-pages {n}")))?;
     let mut layouts: Vec<String> = std::iter::from_fn(|| a.take("layout")).collect();
-    a.done()?;
     if layouts.is_empty() {
         layouts = LAYOUTS.map(str::to_owned).into();
     }
+    (out, layouts)
+}
+/// A layout's folder in a build: the build's own for the first.
+fn folder(out: &Path, layout: &str) -> PathBuf {
+    if layout == LAYOUTS[0] { out.to_owned() } else { out.join(layout) }
+}
+/// What was found wrong with the madd data, and that nothing was.
+fn madd_report((bad, pages): (Vec<String>, usize)) -> bool {
+    println!("madd: {pages} pages placed again, {} problems", bad.len());
+    bad.iter().take(40).for_each(|l| println!("  {l}"));
+    bad.is_empty()
+}
+
+fn madd(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
+    let (out, layouts) = built(a, place);
+    a.done()?;
+    if let Some(l) = layouts.iter().find(|l| !LAYOUTS.contains(&l.as_str())) {
+        return Err(format!("no layout {l}: {}", LAYOUTS.join(" ")));
+    }
+    let named: Vec<Rawi> = ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()?;
+    let mut right = true;
+    for l in &layouts {
+        let dir = folder(&out, l);
+        let data = MaddData::new(&place.root, &dir.join("pack"), &dir.join("madd_data"), l)?;
+        // (some ruwāt named: the index may list whichever the packs have)
+        let (ruwat, all) = if named.is_empty() { (Rawi::all().collect(), Rawi::all().collect()) } else { (named.clone(), data.packed()?) };
+        print!("{l}: ");
+        right &= madd_report(data.problems(&ruwat, &all)?);
+    }
+    Ok(right)
+}
+
+fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
+    let (out, layouts) = built(a, place);
+    let deep = a.take("stop-pages").map_or(Ok(build::STOP_PAGES), |n| n.parse().map_err(|_| format!("--stop-pages {n}")))?;
+    a.done()?;
     let ruwat: Vec<Rawi> = if ruwat.is_empty() { Rawi::all().collect() } else { ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()? };
     let e = place.mushaf()?.e;
     // (every layout read before one is built)
@@ -179,14 +217,13 @@ fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     for x in all {
         let t = Instant::now();
         let l = &x.l;
-        let out = if l.name == LAYOUTS[0] { out.clone() } else { out.join(l.name) };
-        let Found { proof, stops } = Build::new(&x, &place.root, &out)?.run(&ruwat, deep)?;
+        let Found { proof, stops, madd } = Build::new(&x, &place.root, &folder(&out, l.name))?.run(&ruwat, deep)?;
         println!("{}: {} ruwāt, {} pages each, in {:.0} s", l.name, ruwat.len(), l.numbers().count(), t.elapsed().as_secs_f64());
         println!("proof: {} readings and row combinations compared, {} refused by both, {} wrong", proof.cases, proof.refused, proof.failures.len());
         build::report(&proof, 20).iter().for_each(|l| println!("  {l}"));
         println!("stops: {deep} pages of each rāwī read again from whole passages, {} faults", stops.len());
         stops.iter().take(20).for_each(|l| println!("  {l}"));
-        right &= proof.failures.is_empty() && stops.is_empty();
+        right &= madd_report(madd) && proof.failures.is_empty() && stops.is_empty();
     }
     Ok(right)
 }

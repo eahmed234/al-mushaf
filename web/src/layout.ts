@@ -1210,9 +1210,19 @@ function placeSakt(shaper: Shaper, sinG: number, cps: readonly string[], letter:
 }
 
 /** The word's glyphs as drawn and its advance, font units. `dot`: the word's tas-hīl dot letters as [start, end)
- *  code-point ranges (the page view's `dot`); `taqlil`: its imālah signs read as taqlīl (the item's, `SIGN_FORMS`). */
+ *  code-point ranges (the page view's `dot`); `taqlil`: its imālah signs read as taqlīl (the item's, `SIGN_FORMS`).
+ *  A shaper that keeps its placed words (`Shaper.placed`) places each once; what it gives is not to be changed. */
 export function pieces(shaper: Shaper, text: string, features?: readonly FeatureRange[], p = DOT,
   dot: readonly (readonly [number, number])[] = [], taqlil: readonly (readonly [number, number])[] = []): { pieces: Piece[]; advance: number } {
+  const kept = p === DOT ? shaper.placed : undefined;
+  if (!kept) return placeWord(shaper, text, features, p, dot, taqlil);
+  const key = features?.length || dot.length || taqlil.length ? JSON.stringify([text, features ?? [], dot, taqlil]) : text;
+  let w = kept.get(key);
+  if (!w) kept.set(key, (w = placeWord(shaper, text, features, p, dot, taqlil)));
+  return w;
+}
+function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange[] | undefined, p: typeof DOT,
+  dot: readonly (readonly [number, number])[], taqlil: readonly (readonly [number, number])[]): { pieces: Piece[]; advance: number } {
   const cps = Array.from(text);
   const letter = letterIndex(cps);
   const tatweel = shaper.glyphOf(TATWEEL);

@@ -29,9 +29,9 @@ Two rules hold on the whole path:
    │               build/pack/options/{rawi}.json           options catalogue
    │               build/pack/vectors/{rawi}.json, validity.json   (tests only)
    │               build/pack/proof.json                    the proof of the packs
-   └──► stops.rs   build/stop/madinah15/                    stop data
+   ├──► stops.rs   build/stop/madinah15/                    stop data
+   └──► madd_data.rs   build/madd_data/madinah15/           where each madd rule puts its sign
 python -m render.shapes          → build/page/shapes.json   HarfBuzz reference of the parity test
-python -m render.madd_data build → build/madd_data/         where each madd rule puts its sign
 python -m render.shawahid_data build → build/shawahid/shawahid.json   the verse that gives each ruling
         │
         ▼
@@ -68,7 +68,7 @@ browser: web/src/web.ts (the guard: a start-up failure shows the error box with 
 | The engine: `./mushaf build`, `./mushaf page` | a Rust toolchain (`cargo`) | `./mushaf` builds `engine/` first where its sources are newer than the program |
 | `render.shapes` | `uharfbuzz` | the `render` extras of `pyproject.toml`, pinned to 0.57.0 (the parity test compares harfbuzzjs with its shapes) |
 | `tools/book.py --pdf`, the print tools | `pymupdf`, `numpy` | the same extras. `npm run render -- --png` uses `rsvg-convert`, else `pymupdf` |
-| `web/` | npm and Node that runs `.ts` files directly (type stripping) | CI's `site` job uses Node 26: `npm test` ends in `node --test test/`, which Node 24 does not take. Versions are pinned in `web/package.json` (harfbuzzjs 1.6.4) |
+| `web/` | npm and Node that runs `.ts` files directly (type stripping) | CI uses Node 26. Versions are pinned in `web/package.json` (harfbuzzjs 1.6.4) |
 
 Below, `PY` stands for `.venv/bin/python` (`python3 -m venv .venv && .venv/bin/pip install -e ".[render]"`), run from
 the repo root.
@@ -89,10 +89,9 @@ the repo root.
 python3 -I tools/fetch_sources.py
 python3 tools/build_spine.py
 
-# the packs, options, vectors, page views and stop data of all twenty ruwāt, with their proof (about a minute on 7 threads)
+# the packs, options, vectors, page views, stop data and madd data of all twenty ruwāt, with their proof (about a minute on 7 threads)
 ./mushaf build
 $PY -m render.shapes                # build/page/shapes.json, needed by the web tests
-$PY -m render.madd_data build       # the madd data (without it the reader draws no madd sign)
 $PY -m render.shawahid_data build   # the verses of the rulings (`npm run assets` stops without it)
 
 cd web
@@ -108,10 +107,11 @@ npm run dev                         # predev runs scripts/assets.mjs; http://127
 | --- | --- |
 | `npm run assets` | refreshes `web/public/` from `build/` and `sources/` |
 | `npm run build` | `prebuild` (assets), `tsc --noEmit`, `vite build` → `web/dist/` |
+| `npm run bundle` | `vite build` alone, from the assets as they are: CI's, which has published and checked them |
 | `npm run build:app` | `prebuild:app` (assets), `tsc --noEmit`, `vite build --mode app` → `web/dist-app/` (about 200 MB with the seed; [The app entry](#the-app-entry)); never deployed |
 | `npm run build:app:site` | the same, with the data taken from the live site (`scripts/assets_from_site.mjs`; `--dir` takes a built site in a folder), for a machine with no `build/` or `sources/` |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/pack/v5/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
+| `npm test` | `node scripts/test.ts` (`WEB_NO_CACHE=1`: every page again; `-- --part 2/4`: one of four parts, which together are all of it); reads `build/page/` (with `shapes.json`), `build/pack/`, `web/public/pack/v5/` and `sources/`, so run `./mushaf build`, `render.shapes` and `npm run assets` first |
 | `npm run render` | a page view to SVG (`--png` for PNG) with no browser; the options are in the header of `scripts/render.ts` |
 
 Nobody deploys by hand: CI's `deploy` job runs `wrangler pages deploy` on the artifact of its `site` job, on a push to
@@ -426,9 +426,9 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 
 | File | Does |
 | --- | --- |
-| `madd_data.py` | where each madd rule puts its sign, per page ([packs.md, "Madd data"](packs.md#madd-data)): `build` (every bundle written each time), `check` (the files against the pack bundles beside them) |
-| `madd_place.py` | the stated rule per kind for which letter a sign sits on, and the letters of the squares (`SOUND`) |
-| `shawahid_data.py` | the verse of al-Shāṭibiyyah or the Durrah that gives each ruling ([packs.md, "The shawāhid file"](packs.md#the-shawāhid-file)): `check` (every farsh place, every rule on every word of the site), `build` (the same, then the file) |
+| `madd_data.py` | where each madd rule puts its sign, per page ([packs.md, "Madd data"](packs.md#madd-data)): asks `engine/src/madd_data.rs`, which builds and checks it, for the tests |
+| `madd_place.py` | asks `engine/src/madd_place.rs`, which has the stated rule per kind for which letter a sign sits on, and the letters of the squares (`SOUND`) |
+| `shawahid_data.py` | the verse of al-Shāṭibiyyah or the Durrah that gives each ruling ([packs.md, "The shawāhid file"](packs.md#the-shawāhid-file)): `check` (every farsh place, every rule on every word of the site, as `engine/src/shown.rs` finds them in the build), `build` (the same, then the file) |
 | `lines.py` | builds and reads `madinah15.json` (`page_rows`) |
 | `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC |
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; `build` and `check` |
@@ -496,13 +496,13 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | File | Does |
 | --- | --- |
 | `assets.mjs` | publishes `web/public/` (§7) |
-| `publish_rawi.ts`, `pool.ts` | one rāwī's bundles as published, on a worker thread; jobs on worker threads (`WEB_JOBS`, at most 7) |
+| `publish_rawi.ts`, `pool.ts` | one rāwī's packs, stops and madd data in one page layout: published, then read back and held to their indexes, on a worker thread; jobs on worker threads (`WEB_JOBS`, at most 7) |
 | `pack_contract.ts` | the published pack tree: `publishBundle`, files named by content (`named`), `packTree` (the index), `packTreeProblems` (the tree against its index), `cacheHeaders` ([packs.md](packs.md)) |
 | `stop_contract.ts` | the published stop tree: `publishStops` (cites reduced to book and page, no book text, no working note), `baseProblems` (each page's `base` against the pack bundle about to be published), `stopTree` / `stopTreeProblems`, `stopHeaders` |
 | `madd_contract.ts` | the published madd tree: `maddTree`, `maddBaseProblems`, `maddTreeProblems`, `maddHeaders` ([packs.md, "Madd data"](packs.md#madd-data)) |
 | `site_files.ts` | `_headers` and `404.html` of the published tree, the build stamp |
 | `assets_from_site.mjs` | takes the data for the app build from a built site: a folder (`--dir`, the iOS run) or the live one (`npm run build:app:site`) |
-| `test.ts` | `npm test`: the corpus checks, then `node --test test/` |
+| `test.ts` | `npm test`: the corpus checks, then the test files; `--part k/n` |
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
@@ -515,14 +515,15 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 ### `web/test/` (`npm test`)
 
 The corpus checks (`corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_checks.ts`, `sections.ts`,
-`corpus_worker.ts`) run over every page view, shape and rāwī, once, on up to 7 workers, before the test files, which
-read the totals. An item whose bytes are those it passed under is not checked again; any change to `web/src`, the
+`corpus_worker.ts`) run over every page view, shape and rāwī and the madd signs of the published pages, once, on up to 7 workers,
+before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
+them the parts CI runs at the same time: a new test file needs no entry, a new unit does. An item whose bytes are those it passed under is not checked again; any change to `web/src`, the
 checks, the font or HarfBuzz checks all (`build/cache/web/`; a failure is never kept). Every check has a broken input it
 must catch.
 
 | Files | Check |
 | --- | --- |
-| `corpus.test.ts` | that cache and those checks |
+| `corpus.test.ts`, `parts.test.ts` | that cache and those checks; that the parts are all of the checks, each once |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
 | `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
@@ -543,7 +544,7 @@ must catch.
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
 `test_shapes.py`, `test_madd_data.py`, `test_madd_place.py`, `test_shawahid_data.py` (run with
-`python3 tools/test.py`). Engine tests of it: `page.rs`, `page_keys.rs`, `pack.rs`, `proof.rs`, `stop_data.rs` in
+`python3 tools/test.py`). Engine tests of it: `page.rs`, `page_keys.rs`, `pack.rs`, `proof.rs`, `stop_data.rs`, `madd_data.rs` in
 `engine/tests/` (`cargo test --release` in `engine/`).
 
 ### How each sign is placed
@@ -741,7 +742,7 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
 no maddah, tawassuṭ the ordinary maddah, ṭūl a second sign (the lengths are decisions.md's: 1, 2, 3 alifs). A length
 name with no number, and the ʿāriḍ, are left as they are. A letter with two rules of different lengths takes the longer.
 Nothing here decides a reading: the places are the view's own rules and the letter each sits on is
-`render/madd_place.py`'s. A word with no row for its text (a stop form's) is left as its text has it.
+`engine/src/madd_place.rs`'s. A word with no row for its text (a stop form's) is left as its text has it.
 
 - `layoutPage` with `maddSign` draws the second form as the ṭūl sign (`tulShape`; the shape is in `madd_shapes.ts`: the
   font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif. With `noBars` the

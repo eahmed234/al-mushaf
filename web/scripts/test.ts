@@ -2,15 +2,19 @@
  * `npm test`: the corpus checks first (test/corpus.ts: every page view, HarfBuzz's words and rāwī, on at most 7 workers,
  * with the pass cache in build/cache/web/), then `node --test test/`, whose test files read the totals from that run.
  * WEB_NO_CACHE=1 checks everything again and keeps no cache.
+ * `npm test -- --part 2/4` runs one of four parts, which together are all of it (test/parts.ts): CI runs them at the same time.
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheDir, runUnits } from "../test/corpus.ts";
 import { workerCount } from "./pool.ts";
-import { UNITS } from "../test/corpus_units.ts";
+import { partOf } from "../test/parts.ts";
 
-const units = Object.keys(UNITS);
+const args = process.argv.slice(2), at = args.indexOf("--part");
+const [name] = at < 0 ? ["1/1"] : args.splice(at, 2).slice(1);
+const { units, files } = partOf(name ?? "");
+if (at >= 0) console.log(`web checks, part ${name}: ${units.length} corpus units, ${files.length} test files`);
 const t0 = Date.now();
 console.log(`web corpus: ${units.join(", ")} on ${workerCount()} workers${process.env.WEB_NO_CACHE ? " (WEB_NO_CACHE: no cache)" : ""}`);
 const results = await runUnits(units, { log: console.log });
@@ -19,6 +23,6 @@ console.log(`web corpus: ${((Date.now() - t0) / 1000).toFixed(1)} s wall, ${((cp
 mkdirSync(cacheDir(), { recursive: true });
 const file = join(cacheDir(), `run-${process.pid}.json`);
 writeFileSync(file, JSON.stringify(results));
-const r = spawnSync(process.execPath, ["--test", "test/", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, WEB_CORPUS_RESULTS: file } });
+const r = spawnSync(process.execPath, ["--test", `--test-concurrency=${Math.max(1, workerCount())}`, ...files.map((f) => `test/${f}`), ...args], { stdio: "inherit", env: { ...process.env, WEB_CORPUS_RESULTS: file } });
 rmSync(file, { force: true });
 process.exit(r.status ?? 1);

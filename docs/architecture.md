@@ -20,8 +20,8 @@ One picture, then what each folder is and whether the web render depends on it.
                        │
                        ▼
  ./mushaf build page views (one rāwī, one page), reading packs (every choice     docs/render.md
-                of a page, as tables) and stop data
-                       │   build/page, build/pack, build/stop  (gitignored)
+                of a page, as tables), stop data and madd data
+                       │   build/page, build/pack, build/stop, build/madd_data  (gitignored)
                        ▼
  web/           scripts/assets.mjs → web/public/  (cites cut to book + page)
                 browser: resolve the choice → shape (HarfBuzz) → lay out, justify → paint
@@ -36,10 +36,10 @@ Rust and Python run at build time only. The browser gets static JSON and the fon
 | Folder | What it is | On the path to the web render? |
 | --- | --- | --- |
 | `data/` | The facts: what each rāwī reads (statements), which wujūh go together (relations), farsh places and their text, verse counts, page layout. Committed, reviewed, every row cited. Schemas: [data.md](data.md) | yes |
-| `engine/` | The engine (the uṣūl model), in Rust: the rules, the pack, page view and stop data builds, the record, the validator. Its command is `mushaf`, its tests `engine/tests/`. [usul-model.md](usul-model.md) | yes |
+| `engine/` | The engine (the uṣūl model), in Rust: the rules, the pack, page view, stop data and madd data builds, the record, the validator. Its command is `mushaf`, its tests `engine/tests/`. [usul-model.md](usul-model.md) | yes |
 | `mushaf_model/` | The Python client of the engine: `api.py` (`Mushaf`) asks the compiled library, with small helpers for the checks. [api.md](api.md) | no: the checks and tools use it |
 | `mushaf_core/` | The shared base of the Python tools: the spine, paths, ruwāt, YAML, text, verse counts, farsh features. It holds no rule | yes |
-| `render/` | The layout tools: `lines.py` / `lines13.py` / `numbering.py` / `marks.py` / `ruku*.py` / `pause_signs.py` (layout data), the madd data, `shapes.py` (the shape dump). [render.md](render.md) | yes |
+| `render/` | The layout tools: `lines.py` / `lines13.py` / `numbering.py` / `marks.py` / `ruku*.py` / `pause_signs.py` (layout data), the verses of the rulings, `shapes.py` (the shape dump). [render.md](render.md) | yes |
 | `web/` | The TypeScript client and demo: `src/` is the renderer, `scripts/` are build and report tools, `test/` its tests. [render.md](render.md) | yes |
 | `mobile/` | The apps: a Capacitor shell around `web/`'s app build with the packs of all twenty ruwāt inside. [mobile/README.md](../mobile/README.md) | yes |
 | `checks/` | The engine against other sources (KFGQPC, the page ledger, al-Budūr's lists). [checks.md](checks.md) | no (one helper, `checks.kfgqpc.skel`, is imported by `render/lines.py`) |

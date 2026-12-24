@@ -1,5 +1,5 @@
 /**
- * The madd data as published (docs/packs.md "Madd data"; render/madd_data.py): `madd/v{MADD_SCHEMA}/` beside the packs,
+ * The madd data as published (docs/packs.md "Madd data"; engine/src/madd_data.rs): `madd/v{MADD_SCHEMA}/` beside the packs,
  * its own index and files named by their sha256, as the stop data's are (scripts/stop_contract.ts).
  *
  *   madd/v1/index.json                                {schema, layout, pack, bundles: {"rawi/pAAA-BBB": {file, sha256, bytes, pages}}}
@@ -24,13 +24,14 @@ export function maddBaseProblems(madd: any, pack: any, where: string): string[] 
 }
 
 /** The tree under `madd/v{MADD_SCHEMA}/`: the published bundles (`{"rawi/pAAA-BBB": text}`) named by content, and the
- *  index. Fails if a bundle's schema is not MADD_SCHEMA or it was made for other pack files than the ones published. */
-export function maddTree(layout: string, packSchema: number, bundles: Record<string, string>): { index: MaddIndex; files: Map<string, string> } {
+ *  index. Fails if a bundle's schema is not MADD_SCHEMA or it was made for other pack files than the ones published. `parse`:
+ *  as in `packTree`. */
+export function maddTree(layout: string, packSchema: number, bundles: Record<string, string>, parse: (text: string) => any = JSON.parse): { index: MaddIndex; files: Map<string, string> } {
   const index: MaddIndex = { schema: MADD_SCHEMA, layout, pack: packSchema, bundles: {} };
   const files = new Map<string, string>();
   for (const key of Object.keys(bundles).sort()) {
     const text = bundles[key];
-    const b = JSON.parse(text);
+    const b = parse(text);
     if (b.schema !== MADD_SCHEMA) throw new Error(`madd bundle ${key}: schema ${b.schema}, publishing ${MADD_SCHEMA}`);
     if (b.pack !== packSchema) throw new Error(`madd bundle ${key}: made against pack schema ${b.pack}, publishing ${packSchema}`);
     if (b.layout !== layout) throw new Error(`madd bundle ${key}: of ${b.layout}, publishing ${layout}`);
@@ -44,14 +45,16 @@ export function maddTree(layout: string, packSchema: number, bundles: Record<str
 
 /** What is wrong with a published `madd/v{N}/` folder: the index's schema not N, a listed file missing or not its
  *  bytes and sha256 or not named by it, a bundle whose rāwī, name or schema differ from its entry, a file the index
- *  does not list, an index entry whose pages are not the file's. */
-export function maddTreeProblems(dir: string): string[] {
+ *  does not list, an index entry whose pages are not the file's. `rawi`: of the listed files only that rāwī's are read, as
+ *  in `packTreeProblems`. */
+export function maddTreeProblems(dir: string, rawi?: string): string[] {
   if (!/(?:^|[\\/])v\d+[\\/]?$/.test(dir)) return [`${dir}: not a madd/v{schema} folder`];
-  const out = stopTreeProblems(dir);   // (the same index and the same file rules)
+  const out = stopTreeProblems(dir, rawi);   // (the same index and the same file rules)
   const idx = join(dir, "index.json");
   if (!existsSync(idx)) return out;
   const index: MaddIndex = JSON.parse(readFileSync(idx, "utf8"));
   for (const [key, e] of Object.entries(index.bundles)) {
+    if (rawi !== undefined && key.split("/")[0] !== rawi) continue;
     const f = join(dir, e.file);
     if (!existsSync(f)) continue;
     const b = JSON.parse(readFileSync(f, "utf8"));

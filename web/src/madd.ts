@@ -4,8 +4,8 @@
  * tawassuṭ or ṭūl gets A or B where the text has no maddah, a place read with qaṣr shows none.
  *
  * Nothing here decides a reading. The places are the view's own rules (category and wajh, for the chosen options); the
- * letter each sign sits on is render/madd_place.py's (a stated rule per kind, checked against the maddah the texts
- * already carry), published per page as the madd data (render/madd_data.py, src/madd_data.ts) with the lengths it maps:
+ * letter each sign sits on is engine/src/madd_place.rs's (a stated rule per kind, checked against the maddah the texts
+ * already carry), published per page as the madd data (engine/src/madd_data.rs, src/madd_data.ts) with the lengths it maps:
  * the reading names the decision of 2026-11-25 gives a number for (docs/decisions.md: qaṣr 1, tawassuṭ 2, ṭūl 3 alifs). A name with no number (a
  * ṣilah's own) is left as the text has it. A row with no rule (`i` null) is a length no rule of the word names: the lāzim's, and
  * the munfaṣil's on the ṣilah of the plural mīm. The ʿāriḍ (a stop's length) is left out of the page.
@@ -21,7 +21,7 @@ import type { PageView } from "./layout.ts";
 
 export const MADDAH = "ٓ";
 export interface MaddRow { i: number | null; cat: string; wajh: string; cp: [number, number] | null }
-/** One page of the madd data (render/madd_data.py): per slot, per word text, the word's madd rules and their letter. */
+/** One page of the madd data (engine/src/madd_data.rs): per slot, per word text, the word's madd rules and their letter. */
 export interface MaddSide { alifs: Record<string, number>; places: Record<string, Record<string, MaddRow[]>> }
 
 /** The kinds whose length the sign shows (their wujūh are lengths). The ʿāriḍ (a stop's length) is one but is not

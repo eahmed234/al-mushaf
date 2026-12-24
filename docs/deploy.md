@@ -6,13 +6,14 @@ did not pass every check.
 
 ## What happens on a push
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has three jobs:
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has four jobs:
 
 | Job | Does | Needs |
 | --- | --- | --- |
 | `tests` | the engine's tests (`cargo test --release`), `./mushaf check`, the whole record (`./mushaf record check`), the Python tests (`tools/test.py -j 4 --strict`), `checks.ledger` (every ruling read off the books against the engine) and `checks.api` (KFGQPC's eight riwāyāt against it) | |
-| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views and stop data of all twenty for both page layouts, with their proof and checks; any error fails the job), `render.shapes`, the madd data and its check (both layouts), the verses of the rulings (`render.shawahid_data`), then in `web/` the assets, `typecheck`, `npm test` and `npm run build`. It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days) and the two proofs as `proof` (90 days) | |
-| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data, madd-data or web-only changes get no tag, nor do changes of the IndoPak layout's packs alone (only `pack/vN/index.json`, the Madinah print's, is compared and checked) | `tests`, `site` |
+| `site` | builds from the commit: `./mushaf build` (the packs, options, vectors, page views, stop data and madd data of all twenty for both page layouts, with their proof and checks; any error fails the job), `render.shapes`, the verses of the rulings (`render.shawahid_data`), then in `web/` the assets, `typecheck` and `npm run bundle` (the site from those assets). It stamps `build.json` (commit, time, run) into the site and uploads it as the artifact `site` (14 days), the two proofs as `proof` (90 days), and `build/` with the published assets as `built` (1 day), for `web` | |
+| `web` | `npm test` on what `site` built, in four parts at the same time, each on a machine of its own (`npm test -- --part 1/4`; [`web/test/parts.ts`](../web/test/parts.ts) divides them, and its test holds that together they are all of the checks) | `site` |
+| `deploy` | publishes the artifact `site` with `wrangler pages deploy`, then checks that the live `pack/vN/index.json` is the built one, and tags the commit `pack-vN-DATE` (`.2`, `.3` … for a second one the same day UTC) when the packs changed: the built index, without its `build` stamp (commit and day, new at every build), differs from the live one. Stop-data, madd-data or web-only changes get no tag, nor do changes of the IndoPak layout's packs alone (only `pack/vN/index.json`, the Madinah print's, is compared and checked) | `tests`, `site`, `web` |
 
 **A push that changes only documents runs none of it.** The push trigger has `paths-ignore` for `docs/**`, `README.md`,
 `STATUS.md`, `mobile/*.md` and `.claude/CLAUDE.md`: nothing builds or tests reads them, and a run would only build and publish the same site again. A push that also changes any other file runs everything, and a pull request is not filtered at all, so a documents-only
@@ -29,7 +30,8 @@ publishes nothing, and passes, when:
 - `main` has moved on since the commit (the run of the newer commit deploys; a slow run never replaces a newer site);
 - the artifact's `build.json` is not of this commit (that one fails).
 
-`tests` and `site` run side by side: `tests` takes about 4 minutes, `site` 7 (with nothing cached; the engine's build is one to two minutes of each). Deploys run one at a time. Between runs
+`tests` and `site` run side by side, then the `web` jobs: six to seven minutes from the push to the end of the checks (`tests` 2, `site` 4, `web` 2; a push
+that changes the engine compiles it again, a minute more in `site`), and the deploy half a minute. Deploys run one at a time. Between runs
 only `sources/` and the engine's dependencies and compiled state are cached, never `build/`: every job reads and builds the
 whole repository, so what is published is what that commit makes.
 
@@ -119,7 +121,7 @@ Add branch protection rule** with the same fields):
 3. Tick **Restrict deletions** and **Block force pushes**.
 4. Tick **Require status checks to pass**, then **Add checks** and add exactly these (they are in the list once a run
    has finished; `deploy` is not one of them, it must not be required):
-   `tests` and `site`.
+   `tests`, `site`, `web (1)`, `web (2)`, `web (3)` and `web (4)`.
 5. Leave **Require branches to be up to date before merging** off for now (the run on `main` builds the merged commit
    anyway, and `deploy` runs only if that passes).
 6. Leave **Require a pull request before merging** off unless every change should go through one. A
@@ -146,7 +148,7 @@ it starts the run that deploys.
 | The packs hold | `./mushaf build`'s proof: random choices of every page against the engine, and the page's rows over their combinations |
 | The stop data holds | `./mushaf build`'s checks: sampled pages of each rāwī read again from whole passages, the names and the contradictions over all of it |
 | KFGQPC | `checks.api`: sūrahs 1-3 of the eight riwāyāt it prints (the default of the check). `checks.usul_debt`, every sūrah, is `tools/ship.py`'s step |
-| The web client | typecheck, `npm test` (every page view and shape), `vite build` |
+| The web client | typecheck and `vite build` in `site`; `npm test` (every page view and shape) in `web`, on the files the site is made of |
 | The text did not move unseen | `./mushaf record check` in the `tests` job (a condition of `deploy`) |
 | The live site is the build | after the publish, the live `pack/vN/index.json` equals the built one |
 

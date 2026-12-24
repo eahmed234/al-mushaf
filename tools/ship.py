@@ -9,7 +9,7 @@ and each changed word with KFGQPC's verdict) and `ledger` (checks.ledger: every 
 holds). Where a reading moved and --accept was not given, the report and any lost ruling are shown and the run ends with
 status 2. Otherwise the rest runs side by side, each step once those it needs are done, and the first that fails stops
 the run: the record retaken, the engine's tests, ./mushaf check, KFGQPC over every sūrah, no book's words in a tracked
-file, and the Python tests. With --site also the packs with their stops and proofs, the madd data, the verses that give the
+file, and the Python tests. With --site also the packs with their stops, madd data and proofs, the verses that give the
 rulings, the shaping of every page's text, and web's checks: CI makes and checks these on every push, and publishes nothing where one fails.
 
 Each step's whole output is build/ship/NAME.log. At most CORES cores in all. It commits and deploys nothing: CI checks
@@ -35,6 +35,8 @@ REPORT = ROOT / "build" / "check" / "report.json"
 VENV = ROOT / ".venv" / "bin" / "python"
 CORES = 7   # (the machine is somebody's desktop)
 LAYOUTS = ("madinah15", "indopak13")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
+# what `./mushaf build` says of each layout: the line's name, and its end where nothing is wrong
+FOUND = {"proof": ", 0 wrong", "stops": ", 0 faults", "madd": ", 0 problems"}
 
 
 class Failed(Exception):
@@ -129,20 +131,20 @@ def ledger_verdict(code: int, out: str, asking: bool) -> tuple[str | None, str]:
 
 
 def build_verdict(code: int, out: str) -> tuple[str | None, str]:
-    """(why the run stops or None, the lines to print) of `./mushaf build`: the `proof:` and `stops:` lines of every
-    layout. It stops where the command failed, a layout has no line of either, a reading is wrong or a stop is at fault."""
+    """(why the run stops or None, the lines to print) of `./mushaf build`: the `proof:`, `stops:` and `madd:` lines of every
+    layout. It stops where the command failed, a layout lacks one of them, or one does not end as FOUND has it."""
     got: dict[tuple[str, str], str] = {}
     details, layout = [], None
     for x in out.splitlines():
         if m := re.match(r"(\w+): \d+ ruwāt, ", x):
             layout = m[1]
-        elif layout and (m := re.match(r"(proof|stops): ", x)):
+        elif layout and (m := re.match(rf"({'|'.join(FOUND)}): ", x)):
             got[layout, m[1]] = x
         elif layout and x.startswith("  "):
             details.append(x)
-    lines = [f"{name}: {got[name, k]}" for name in LAYOUTS for k in ("proof", "stops") if (name, k) in got]
-    wrong = [f"{name}: no {k}: line" for name in LAYOUTS for k in ("proof", "stops") if (name, k) not in got]
-    wrong += [f"{name}: {x}" for (name, k), x in got.items() if not x.endswith(", 0 wrong" if k == "proof" else ", 0 faults")]
+    lines = [f"{name}: {got[name, k]}" for name in LAYOUTS for k in FOUND if (name, k) in got]
+    wrong = [f"{name}: no {k}: line" for name in LAYOUTS for k in FOUND if (name, k) not in got]
+    wrong += [f"{name}: {x}" for (name, k), x in got.items() if not x.endswith(FOUND[k])]
     if code and not wrong:
         wrong = [f"./mushaf build ended with status {code}", *out.strip().splitlines()[-25:]]
     if wrong:
@@ -194,11 +196,6 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
             S.fail(f"build: {why}\n  ({LOGS / 'build.log'})")
         return line
 
-    def madd():
-        S.sh("madd", [py, "-m", "render.madd_data", "build"])
-        out = S.sh("madd.check", [py, "-m", "render.madd_data", "check", "--sample", "0"])[1]
-        return "\n    ".join(x for x in out.splitlines() if x.startswith("madd data check"))
-
     def shawahid():
         out = S.sh("shawahid", [py, "-m", "render.shawahid_data", "build"])[1]
         return last(out, r"^shawahid:")
@@ -210,13 +207,12 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
              "tests": ((), one("tests", [py, "tools/test.py"], r"^total"))}
     if site:
         steps |= {"build": ((), build),
-                  "madd": (("build",), madd),
                   "shawahid": (("build",), shawahid),
                   "shapes": (("build",), one("shapes", [py, "-m", "render.shapes"], r"texts shaped")),
                   "typecheck": ((), one("typecheck", [*npm, "typecheck"], cwd=ROOT / "web")),
-                  "assets": (("build", "madd", "shawahid", "shapes"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
+                  "assets": (("build", "shawahid", "shapes"), one("assets", [*npm, "assets"], cwd=ROOT / "web")),
                   "web": (("assets",), one("web", ["npm", "test"], r"^ℹ fail", cwd=ROOT / "web"))}
-        steps["tests"] = (("build", "madd", "shawahid", "shapes"), steps["tests"][1])   # (a few of them read what was built)
+        steps["tests"] = (("build", "shawahid", "shapes"), steps["tests"][1])   # (a few of them read what was built)
     if take:
         steps["take"] = ((), one("take", [mushaf, "record", "take", "--accept"], r"^recorded"))
         steps["tests"] = ((*steps["tests"][0], "take"), steps["tests"][1])   # (the tests read the record)

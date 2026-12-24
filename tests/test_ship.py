@@ -90,25 +90,29 @@ class Ledger(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
-    """`./mushaf build`'s lines: both page layouts', and a wrong reading or a stop's fault in either stops the run."""
+    """`./mushaf build`'s lines: both page layouts', and a wrong reading, a stop's fault or a problem of the madd data in either
+    stops the run."""
 
     @staticmethod
-    def output(layout, wrong=0, faults=0, detail=()):
+    def output(layout, wrong=0, faults=0, madd=0, detail=()):
         return "\n".join([f"{layout}: 20 ruwāt, 604 pages each, in 90 s",
                           f"proof: 100 readings and row combinations compared, 2 refused by both, {wrong} wrong", *detail,
-                          f"stops: 4 pages of each rāwī read again from whole passages, {faults} faults"]) + "\n"
+                          f"stops: 4 pages of each rāwī read again from whole passages, {faults} faults",
+                          f"madd: 12080 pages placed again, {madd} problems"]) + "\n"
 
     def test_both_layouts_are_shown(self):
         why, line = S.build_verdict(0, self.output("madinah15") + self.output("indopak13"))
         self.assertIsNone(why)
         self.assertEqual([x.strip().split(" ")[0:2] for x in line.splitlines()],
-                         [["madinah15:", "proof:"], ["madinah15:", "stops:"], ["indopak13:", "proof:"], ["indopak13:", "stops:"]])
+                         [[f"{name}:", f"{k}:"] for name in ("madinah15", "indopak13") for k in ("proof", "stops", "madd")])
 
     def test_either_layout_stops_the_run(self):
         good = self.output("madinah15")
         for code, out, said in (
                 (1, good + self.output("indopak13", wrong=1, detail=["  warsh p9: wrong"]), "indopak13: proof:"),
                 (1, self.output("madinah15", faults=3) + self.output("indopak13"), "madinah15: stops:"),
+                (1, self.output("madinah15", madd=2) + self.output("indopak13"), "madinah15: madd: 12080 pages placed again, 2 problems"),
+                (0, good + self.output("indopak13").replace("madd:", "map:"), "indopak13: no madd: line"),
                 (0, good, "indopak13: no proof: line"),
                 (0, good + "indopak13: 20 ruwāt, 847 pages each, in 90 s\n", "indopak13: no stops: line"),
                 (1, good + self.output("indopak13") + "panicked\n", "status 1")):
@@ -183,7 +187,7 @@ class Run(unittest.TestCase):
 class Graph(unittest.TestCase):
     """What the steps wait for."""
 
-    SITE = {"build", "madd", "shawahid", "shapes", "typecheck", "assets", "web"}
+    SITE = {"build", "shawahid", "shapes", "typecheck", "assets", "web"}
 
     def needs(self, take, site):
         return {n: set(needs) for n, (needs, _) in S.other_steps(S.Steps(), sys.executable, take, site).items()}
@@ -203,7 +207,7 @@ class Graph(unittest.TestCase):
         with_it, without = self.needs(False, True), self.needs(False, False)
         self.assertEqual(set(with_it) - set(without), self.SITE)
         for n in ("tests", "assets"):   # (they read what those write)
-            self.assertEqual(with_it[n], {"build", "madd", "shawahid", "shapes"})
+            self.assertEqual(with_it[n], {"build", "shawahid", "shapes"})
 
 
 if __name__ == "__main__":

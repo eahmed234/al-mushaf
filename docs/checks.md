@@ -62,19 +62,14 @@ cd web && npm test          # layout, justification, packs, labels …; a page u
 cd web && npm run typecheck # tsc --noEmit
 ```
 
-The web tests read what is built: run `./mushaf build`, `python3 -m render.madd_data build`,
-`python3 -m render.shawahid_data build`, `python3 -m render.shapes` and `npm run assets` first
-([render.md §2](render.md#2-commands)). CI runs them in the `site` job on Node 26 ([deploy.md](deploy.md)).
+The web tests read what is built: run `./mushaf build`, `python3 -m render.shawahid_data build`, `python3 -m render.shapes` and `npm run assets` first
+([render.md §2](render.md#2-commands)). CI runs them in its four `web` jobs, a part each (`npm test -- --part 2/4`), on Node 26 ([deploy.md](deploy.md)).
 
 ### The madd data
 
-```bash
-python3 -m render.madd_data build            # where each madd rule puts its sign, per page
-python3 -m render.madd_data check --sample 0 # every page held to the pack bundles beside it and placed again
-```
-
-Both need the packs built (`./mushaf build`). `tools/ship.py --site` and CI's
-`site` job run them ([packs.md, "Madd data"](packs.md#madd-data)).
+`./mushaf build` writes where each madd rule puts its sign, per page, then holds every page to the pack bundles beside it and
+places it again (its line `madd:`). `./mushaf madd check` does the second part alone, on a build that is there
+([packs.md, "Madd data"](packs.md#madd-data)).
 
 ### The verses of the rulings, and the two poems
 
@@ -214,7 +209,7 @@ python3 tools/ship.py --site     # the packs and the web app too, for a change t
 Steps that do not need each other run side by side, and the first failure stops the rest. First the engine is built, then
 the report (`tools/check.py`) and the page ledger (`checks.ledger`); where a reading moved, the run stops here and shows
 the words. Then: the record retaken (with `--accept`), the engine's tests, `./mushaf check`, KFGQPC over every sūrah
-(`checks.usul_debt`), `checks.book_quotes`, and the Python tests. With `--site` also `./mushaf build`, the madd data, the
+(`checks.usul_debt`), `checks.book_quotes`, and the Python tests. With `--site` also `./mushaf build`, the
 verses of the rulings, `python -m render.shapes`, and web's typecheck, assets and tests. Each step's whole output is
 `build/ship/NAME.log`.
 

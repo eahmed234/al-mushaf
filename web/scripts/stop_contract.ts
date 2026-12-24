@@ -40,6 +40,12 @@ export function publishStops(x: any, where: string): string {
   return JSON.stringify(x);
 }
 
+const bases = new WeakMap<object, string>();   // (a page's stops and its madd data are both held to it)
+const baseOf = (view: object): string => {
+  let h = bases.get(view);
+  if (!h) bases.set(view, (h = createHash("sha256").update(canonicalJSON(view)).digest("hex").slice(0, 16)));
+  return h;
+};
 /** What is wrong between a stop bundle and the published pack bundle of the same rāwī and pages: a page with no pack
  *  page, or whose `base` is not the pack page view's hash (the stops were made against another build). */
 export function baseProblems(stops: any, pack: any, where: string): string[] {
@@ -48,20 +54,20 @@ export function baseProblems(stops: any, pack: any, where: string): string[] {
   for (const [p, pg] of Object.entries(stops.pages) as [string, any][]) {
     const pk = pack.pages[p];
     if (!pk) { out.push(`${where} page ${p}: not in the pack bundle`); continue; }
-    const h = createHash("sha256").update(canonicalJSON(pk.view)).digest("hex").slice(0, 16);
+    const h = baseOf(pk.view);
     if (h !== pg.base) out.push(`${where} page ${p}: made against view ${pg.base}, the pack page's is ${h}`);
   }
   return out;
 }
 
 /** The tree under `stop/v{STOP_SCHEMA}/`: the published bundles (`{"rawi/pAAA-BBB": text}`) named by content, and
- *  the index. Fails if a bundle's schema is not STOP_SCHEMA. */
-export function stopTree(layout: string, packSchema: number, bundles: Record<string, string>): { index: StopIndex; files: Map<string, string> } {
+ *  the index. Fails if a bundle's schema is not STOP_SCHEMA. `parse`: as in `packTree`. */
+export function stopTree(layout: string, packSchema: number, bundles: Record<string, string>, parse: (text: string) => any = JSON.parse): { index: StopIndex; files: Map<string, string> } {
   const index: StopIndex = { schema: STOP_SCHEMA, layout, pack: packSchema, bundles: {} };
   const files = new Map<string, string>();
   for (const key of Object.keys(bundles).sort()) {
     const text = bundles[key];
-    const b = JSON.parse(text);
+    const b = parse(text);
     if (b.schema !== STOP_SCHEMA) throw new Error(`stop bundle ${key}: schema ${b.schema}, publishing ${STOP_SCHEMA}`);
     if (b.pack !== packSchema) throw new Error(`stop bundle ${key}: made against pack schema ${b.pack}, publishing ${packSchema}`);
     if (b.layout !== layout) throw new Error(`stop bundle ${key}: of ${b.layout}, publishing ${layout}`);
@@ -74,8 +80,9 @@ export function stopTree(layout: string, packSchema: number, bundles: Record<str
 }
 
 /** What is wrong with a published `stop/v{N}/` folder: the index's schema not N, a listed file missing or not its
- *  bytes and sha256, a bundle whose rāwī or name differ from its entry, a file the index does not list. */
-export function stopTreeProblems(dir: string): string[] {
+ *  bytes and sha256, a bundle whose rāwī or name differ from its entry, a file the index does not list. `rawi`: of the
+ *  listed files only that rāwī's are read, as in `packTreeProblems`. */
+export function stopTreeProblems(dir: string, rawi?: string): string[] {
   const out: string[] = [];
   const v = /(?:^|[\\/])v(\d+)[\\/]?$/.exec(dir);
   if (!v) return [`${dir}: not a stop/v{schema} folder`];
@@ -86,6 +93,8 @@ export function stopTreeProblems(dir: string): string[] {
   const listed = new Set<string>();
   for (const [key, e] of Object.entries(index.bundles)) {
     listed.add(e.file);
+    const [of, bundle] = key.split("/");
+    if (rawi !== undefined && of !== rawi) continue;
     const f = join(dir, e.file);
     if (!existsSync(f)) { out.push(`${key}: ${e.file} missing`); continue; }
     const bytes = readFileSync(f);
@@ -93,8 +102,7 @@ export function stopTreeProblems(dir: string): string[] {
     if (sha256(bytes) !== e.sha256) out.push(`${key}: ${e.file} sha256 is not the index's`);
     if (!e.file.includes(`.${e.sha256.slice(0, 16)}.json`)) out.push(`${key}: ${e.file} is not named by its sha256`);
     const b = JSON.parse(bytes.toString("utf8"));
-    const [rawi, bundle] = key.split("/");
-    if (b.rawi !== rawi || b.bundle !== bundle || b.schema !== index.schema) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
+    if (b.rawi !== of || b.bundle !== bundle || b.schema !== index.schema) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
     if (b.layout !== index.layout) out.push(`${key}: the file is of ${b.layout}, the index of ${index.layout}`);
   }
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]);

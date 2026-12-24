@@ -1,27 +1,31 @@
 /** The madd signs against other ink over every page of Warsh, and over every page once among the other nineteen ruwāt, as the
  *  reader draws it (scripts/madd_collisions.ts): no ṭūl sign, no sign of either length on a līn letter, and no square under a lām
- *  or a rāʾ touches another glyph, the line above or below included, and the closest keeps its clearance. Needs the packs and the
- *  madd data of both page layouts (`python -m render.madd_data build`). All pages of all twenty: `node scripts/madd_collisions.ts
- *  --rawi all`, a few minutes. */
+ *  or a rāʾ touches another glyph, the line above or below included, and the closest keeps its clearance. The pages are measured by
+ *  the corpus runner (test/corpus_units.ts, unit `madd`: `SWEEPS`), whose totals are read here; the faults the check must catch are
+ *  put in here, on a few pages. Needs the packs and the madd data of both page layouts (`./mushaf build`). All
+ *  pages of all twenty: `node scripts/madd_collisions.ts --rawi all`, a few minutes. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MADD_OVER_SUKUN } from "../src/layout.ts";
 import { MAST } from "../src/madd_shapes.ts";
-import { allRuwat, measure, measureAll, measureAllKinds, pagesOf, type ByKind, type Fault, type What } from "../scripts/madd_collisions.ts";
+import { measure, type ByKind, type Fault } from "../scripts/madd_collisions.ts";
 import { loadIndopak, loadShaper } from "../scripts/node.ts";
-import { workerCount } from "../scripts/pool.ts";
+import { usable, noFailures } from "./corpus.ts";
+import { others, sweepOf, SWEEPS } from "./corpus_units.ts";
 import { BUILT_WHY, builtMadd } from "./madd_built.ts";
 
 const skip = !builtMadd() && BUILT_WHY;
-const all = Array.from({ length: 604 }, (_, i) => i + 1);
 
-/** Warsh's pages at the default reading, drawn once for the tests of each kind of sign. */
-let warsh: Promise<ByKind> | undefined;
-const ofWarsh = () => (warsh ??= measureAllKinds("warsh", all, ["tul", "tawassut", "lin", "squares"], workerCount()));
+/** What a sweep of the corpus runner measured over its pages. */
+async function swept(name: keyof typeof SWEEPS): Promise<ByKind> {
+  const r = await usable("madd");
+  noFailures(r);
+  return sweepOf(r.contrib, name);
+}
 
 test("all 604 Warsh pages: no ṭūl sign touches other ink, and each keeps its clearance", { skip, timeout: 600_000 }, async () => {
-  const c = (await ofWarsh()).tul!;
-  assert.equal((await ofWarsh()).tawassut!.touching, 0);
+  const { tul, tawassut } = await swept("warsh"), c = tul!;
+  assert.equal(tawassut!.touching, 0);
   assert.equal(c.pages, 604);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
   assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
@@ -50,19 +54,17 @@ test("the check catches the faults: a sign on the line above, no lift over a sma
 });
 
 test("all 604 of Khallād's, whose muttaṣil and munfaṣil are ṭūl: no sign touches other ink", { skip, timeout: 600_000 }, async () => {
-  const c = await measureAll("khallad", all, workerCount());
+  const c = (await swept("khallad")).tul!;
+  assert.equal(c.pages, 604);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
   assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
   assert.ok(c.min >= 20, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);   // (2:98:8, p. 15: off the kāf's arm)
 });
 
-/** The other nineteen, each on its own nineteenth of the pages, so every page is drawn once. */
-const others = skip ? [] : allRuwat().filter((r) => r !== "warsh");
-const share = (layout: "madinah15" | "indopak13") => (rawi: string) => pagesOf(layout, others.length, others.indexOf(rawi));
-
-/** The ṭūl signs and the ordinary maddahs of those pages (an ordinary maddah stays where the font sets it unless nearer than 10). */
-async function bothSigns(layout: "madinah15" | "indopak13", pages: number, what: What): Promise<void> {
-  const got = await measureAllKinds(others, share(layout), ["tul", "tawassut"], workerCount(), what);
+/** The ṭūl signs and the ordinary maddahs of the pages the other nineteen share (an ordinary maddah stays where the font sets it
+ *  unless nearer than 10). */
+async function bothSigns(sweep: "others" | "others13_indopak", pages: number): Promise<void> {
+  const got = await swept(sweep);
   for (const [signs, least, clear] of [["tul", 600, 20], ["tawassut", 2000, 9]] as const) {
     const c = got[signs]!;
     assert.equal(c.pages, pages);
@@ -73,13 +75,13 @@ async function bothSigns(layout: "madinah15" | "indopak13", pages: number, what:
 }
 
 test("the other nineteen ruwāt, every page once: no ṭūl sign and no ordinary maddah touches other ink", { skip, timeout: 600_000 }, async () => {
-  assert.equal(others.length, 19);
-  await bothSigns("madinah15", 604, {});
+  assert.equal(others().length, 19);
+  await bothSigns("others", 604);
 });
 
 test("the same on the 13-line pages, in the IndoPak script with the IndoPak pause signs", { skip: skip || (!builtMadd("hafs", "indopak13") && BUILT_WHY), timeout: 600_000 }, async () => {
-  const what = { layout: "indopak13", script: "indopak", pauses: "indopak" } as const;
-  await bothSigns("indopak13", 847, what);
+  const { what } = SWEEPS.others13_indopak;
+  await bothSigns("others13_indopak", 847);
   // broken input: the sign back where the font has its maddah, against the shaddah beside it (1:7:9)
   const back: Fault = (dl) => ({ ...dl, glyphs: dl.glyphs.map((g) => (g.maddB ? { ...g, x: g.x - 24 * g.scale } : g)) });
   assert.ok((await measure("hafs", [2], undefined, what)).min >= 20);
@@ -106,12 +108,10 @@ test("the short maddah that stands for the length in the IndoPak script is moved
   assert.equal((await measure("hafs", [424], back, what)).touching, 1);
 });
 
-/** The līn words read with ṭūl: allowed only with the badal's ṭūl (dabba 201-202), its own option at 10:51:7 too. */
-const LIN_TUL = { badal: "tul", "badal@10:51:7": "tul", lin_hamz: "tul" };
-
 test("all 604 Warsh pages: the sign on a līn letter stands clear of its sukūn, in tawassuṭ and in ṭūl", { skip, timeout: 600_000 }, async () => {
-  for (const [name, choice] of Object.entries({ tawassuṭ: {}, ṭūl: LIN_TUL })) {
-    const c = name === "tawassuṭ" ? (await ofWarsh()).lin! : await measureAll("warsh", all, workerCount(), { signs: "lin", choice });
+  for (const [name, sweep] of [["tawassuṭ", "warsh"], ["ṭūl", "warsh_lin_tul"]] as const) {
+    const c = (await swept(sweep)).lin!;
+    assert.equal(c.pages, 604);
     assert.ok(c.signs > 250, `${name}: ${c.signs} signs: the check measured too few`);
     assert.equal(c.touching, 0, `${name}: ${JSON.stringify(c.worst.slice(0, 5))}`);
     assert.equal(c.within, 0, `${name}: ${JSON.stringify(c.worst.slice(0, 5))}`);
@@ -126,7 +126,7 @@ test("the check catches a līn sign set down on its sukūn", { skip, timeout: 60
 });
 
 test("all 604 Warsh pages: every lām with taghlīẓ and rāʾ with tarqīq has its one square, clear of other ink", { skip, timeout: 600_000 }, async () => {
-  const c = (await ofWarsh()).squares!;
+  const c = (await swept("warsh")).squares!;
   assert.equal(c.pages, 604);
   assert.ok(c.signs > 1800, `${c.signs} squares: the check measured too few`);
   assert.equal(c.missing, 0, "squares too few or too many");
@@ -150,7 +150,8 @@ test("the check catches squares set too high, one left out and one too many", { 
 });
 
 test("the IndoPak script, all 604 Warsh pages: no ṭūl sign touches other ink; each letter with a square has its one", { skip, timeout: 600_000 }, async () => {
-  const { tul: c, squares: q } = await measureAllKinds("warsh", all, ["tul", "squares"], workerCount(), { script: "indopak" }) as Required<ByKind>;
+  const { tul: c, squares: q } = await swept("warsh_indopak") as Required<ByKind>;
+  assert.deepEqual([c.pages, q.pages], [604, 604]);
   assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
   assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
   assert.ok(c.min >= 20, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);
