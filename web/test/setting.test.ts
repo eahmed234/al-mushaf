@@ -143,7 +143,7 @@ test("no line touches the next, nor a bar the marks under it: the tight pages, f
     return Math.min(...n.map((x, i) => (x ? (dl.lines[i + 1].y - dl.lines[i].y) / dl.scale - x : Infinity)));
   };
   let tight = 0;
-  for (const [r, p] of [["warsh", 84], ["hafs", 84], ["hafs", 95], ["susi", 321], ["hafs", 538], ["hafs", 539], ["warsh", 7], ["warsh", 418], ["khallad", 401], ["warsh", 3]] as const) {
+  for (const [r, p] of [["warsh", 84], ["hafs", 84], ["hafs", 95], ["susi", 321], ["hafs", 538], ["hafs", 539], ["warsh", 7], ["warsh", 418], ["khalaf_an_hamzah", 7], ["warsh", 3]] as const) {
     const v = loadView(r, p), dl = layoutSpaced(shaper, v, opt), even = layoutPage(shaper, v, opt);
     assert.ok(room(dl) >= LINE_CLEAR - 1e-6, `${r} p${p}: ${room(dl).toFixed(0)}`);
     assert.equal(dl.height, even.height);

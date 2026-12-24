@@ -34,6 +34,7 @@ import { pageAt, speed, type Turn } from "./turn.ts";
 import { makeTurner } from "./turner.ts";
 import { drawingKey, Recent } from "./prepared.ts";
 import { backStack } from "./backstack.ts";
+import { monoStyle } from "./mono.ts";
 import { PAGE_MARKS, readColour, THEME_COLOR, themeOf, type PageColour, type Theme } from "./theme.ts";
 import { nightStyle } from "./night.ts";
 import { placeLine, wordPlace } from "./card.ts";
@@ -60,7 +61,7 @@ const DEV = new URLSearchParams(location.search).has("dev");
 document.body.classList.toggle("dev", DEV);
 /** The page's style: the node scripts' default (style.ts), the margin line numbers only under ?dev. */
 const DAY_STYLE = DEV ? SLICE_STYLE : { ...SLICE_STYLE, lineNumbers: null };
-const NIGHT_STYLE = nightStyle(DAY_STYLE);
+const NIGHT_STYLE = nightStyle(DAY_STYLE), MONO_STYLE = monoStyle(DAY_STYLE);
 /** The style the pages are drawn with now (applyTheme). */
 let PAGE_STYLE = DAY_STYLE;
 /** A phone: the page alone, the bars summoned by a tap (src/screen.ts). */
@@ -303,10 +304,10 @@ let theme: Theme = "day";
 /** The screen's colours (index.html's variables under `data-theme`), the browser's bars and the pages' style. */
 function applyTheme() {
   theme = themeOf(colour, deviceDark.matches);
-  if (theme === "night") document.documentElement.dataset.theme = "night";
+  if (theme !== "day") document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = THEME_COLOR[theme];
-  PAGE_STYLE = theme === "night" ? NIGHT_STYLE : DAY_STYLE;
+  PAGE_STYLE = { day: DAY_STYLE, night: NIGHT_STYLE, mono: MONO_STYLE }[theme];
   for (const b of document.querySelectorAll<HTMLElement>("[data-colour]")) b.setAttribute("aria-pressed", String(b.dataset.colour === colour));
 }
 applyTheme();
@@ -1344,10 +1345,11 @@ function followArea() {
   }, 120) as unknown as number;
 }
 
-/** The words a mark is drawn on: a letter in another colour than the ink (or the grey of a word with no text), a bar. */
+/** The words a mark is drawn on: a letter in another colour than the ink (or the grey of a word with no text), a sign over one
+ *  that its text does not write, a bar (in black and white, the line under such a letter is one). */
 function markedSlots(dl: DrawList): Set<string> {
   const out = new Set<string>();
-  for (const g of dl.glyphs) if (g.slot && !g.mark && g.colour !== PAGE_STYLE.ink && g.colour !== PAGE_STYLE.missing) out.add(g.slot);
+  for (const g of dl.glyphs) if (g.slot && (g.mark === "over" ? g.rule !== undefined : !g.mark && g.colour !== PAGE_STYLE.ink && g.colour !== PAGE_STYLE.missing)) out.add(g.slot);
   for (const d of dl.decorations) if (d.kind === "bar" && d.slot) out.add(d.slot);
   return out;
 }
@@ -1737,9 +1739,10 @@ function renderKey() {
   const ul = $("legend"), empty = $("legend-empty");
   ul.innerHTML = [...seen.values()].map((e) => {
     const bar = e.how === "word bar", dash = bar && e.label.startsWith("farsh");
-    const sw = bar ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
+    const sw = bar || theme === "mono" ? `<span class="sw bar${dash ? " dash" : ""}" style="border-color:${e.colour}"></span>` : `<span class="sw" style="background:${e.colour}"></span>`;
     return `<li><span class="sws" aria-hidden="true">${sw}</span><span class="lab">${esc(e.label)}<span class="how">${esc(e.how)}</span></span></li>`;
   }).join("");
+  $("key-letter").innerHTML = theme === "mono" ? `<span class="sw bar letter"></span>line under a letter` : `<span class="sw"></span>coloured letter`;
   // the madd signs, when the page has them (src/madd_reader.ts): drawn from the same outlines as the page's
   const on = shown().find((r) => r.madd.state === "on");
   const box = $("key-madd");

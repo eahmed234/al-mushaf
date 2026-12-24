@@ -694,8 +694,22 @@ Places:
   under the letter, in the text's own ink, and turned off by the same setting as the madd signs. The sign follows the
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
   text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md).
-- **Three signs for what was one dot** (the maintainer, 2026-12-17): the eased hamzah (tas-hīl), at a stop and in
-  waṣl, for every rāwī, is a hollow diamond wherever the round dot was (on a kashida, over an alif, a wāw or a small
+- **Signs that need no colour, and a black-and-white page** (the maintainer, 2026-12-24): what the letters cannot show has a
+  sign over its letter, the same in every page colour. The eased hamzah (tas-hīl) is a **full diamond**; **ishmām and
+  ikhtilās an empty one** (until then a colour alone, but at 12:11:6, whose letters write the sign; KFGQPC's texts of Qālūn
+  and al-Dūrī write U+06EC over the letter of an ikhtilās, 4:154 and 10:35); **every sakt the small sīn** that Abū Jaʿfar's
+  openings and Ḥafṣ's four have, now Ḥamzah's before a hamzah too. It stands on the
+  sākin the sakt is made on (Ḥamzah print p. 3 over the lām of the article, its key p. 609), and takes the place of the bar
+  under the word. At a stop it goes with the hamzah: none in the naql, none into a word that is not read on to. **Page
+  colour** has a fourth choice, black and white: every letter black, a line under each letter that would have a colour.
+  Drawing only: the text, the record and the packs are unchanged (render.md, "Signs over a letter", "Page colour").
+  **Not decided:** a sign for the ḍammah of a tanwīn before a sākin (`iltiqa_sakinayn_tanwin`, 134 places of twelve ruwāt).
+  The IndoPak script writes it at 14:26:5 alone (a small nūn with its ḍammah; at the other places an āyah end or a pause sign
+  stands between the two words); the printed muṣḥafs set a small ḍammah over the
+  tanwīn's two strokes, in a box (p. 264, 15:45, in Warsh's, al-Kisāʾī's and Abū Jaʿfar's; the key p. 609); here the
+  word has a bar.
+- **Three signs for what was one dot** (the maintainer, 2026-12-17; the diamond full since 2026-12-24, above): the eased hamzah (tas-hīl), at a stop and in
+  waṣl, for every rāwī, is a diamond wherever the round dot was (on a kashida, over an alif, a wāw or a small
   alif, under a yāʾ seat, under an alif with kasr); imālah kubrā keeps the full round dot; taqlīl (imālah ṣughrā) is
   an empty round dot. With one dot for all three, an eased hamzah with its imālah (رٜـٜ۬ا) would read as two imālah
   dots. Drawing only: the text, the record and the packs are unchanged. Which of imālah and taqlīl a sign is comes
@@ -721,7 +735,7 @@ Places:
   scan). The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs
   have another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's
   word keeps its own, and the list waits for the maintainer (`node web/scripts/indopak_text.ts` writes it). Imālah, tas-hīl,
-  ishmām and sakt keep the signs they have, since those muṣḥafs have none. The rules were tested on Ḥafṣ against DigitalKhatt's
+  ishmām and sakt have the same signs as in the Madinah script, since those muṣḥafs have none. The rules were tested on Ḥafṣ against DigitalKhatt's
   IndoPak text: 75,566 of the 75,636 words with the same letters are the same, and the other 70 are each named with a reason
   (`web/test/indopak.test.ts`). Drawing only: the text, the record and the first layout's readings are unchanged. How it is
   done: [render.md](render.md), "The IndoPak script".

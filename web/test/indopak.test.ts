@@ -71,7 +71,7 @@ test("every page of every rāwī in the IndoPak script: his own letters, signs t
 
 test("every page of every rāwī in the IndoPak script is laid out as in the other: colours, bars, signs, lines that do not touch", async (t) => {
   const r = await usable("indopak");
-  noFailures(r, "layout", "words", "clear", "bars", "bars_off", "ayah", "signs", "schema5", "verseOf", "fontblock");
+  noFailures(r, "layout", "words", "clear", "bars", "over", "bars_off", "ayah", "signs", "schema5", "verseOf", "fontblock");
   t.diagnostic(`${total(r, (c) => c.views.ranges)} mark ranges, ${total(r, (c) => c.views.shifted)} pages with a line moved`);
 });
 

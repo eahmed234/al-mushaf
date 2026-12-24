@@ -10,7 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { catalogueLabeller, type RuleLabeller } from "../src/labels.ts";
 import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
-import { layoutPage, type FitLine, type PageView } from "../src/layout.ts";
+import { layoutPage, type DrawGlyph, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
+import { SIGN_GLYPH } from "../src/shape.ts";
 import { readerGeometry } from "../src/setting.ts";
 import { globalConflicts } from "../src/options.ts";
 import type { Pack } from "../src/pack.ts";
@@ -198,6 +199,19 @@ test("checkView: it passes a real view, and fails each section on a view or a la
     }],
     ["layout", () => { throw new Error("a layout that throws"); }],
   ];
+  // the signs over letters (Khalaf's sakts, p. 3): one left out, one set on its letter, one moved off its word, the sīn given for a diamond
+  const khalaf = loadView("khalaf_an_hamzah", 3);
+  assert.deepEqual(failedTags(() => checkView(ctx, khalaf)), []);
+  const over = (f: (g: DrawGlyph, dl: DrawList) => DrawGlyph[]): ViewCtx["layout"] => (sh, v, o) => {
+    const dl = layoutPage(sh, v, o), k = dl.glyphs.findIndex((g) => g.mark === "over");
+    return { ...dl, glyphs: dl.glyphs.flatMap((g, i) => (i === k ? f(g, dl) : [g])), ...(f(dl.glyphs[k], dl).length ? {} : { lines: dl.lines.map((l) => ({ ...l, glyphs: [l.glyphs[0] - (l.glyphs[0] > k ? 1 : 0), l.glyphs[1] - (l.glyphs[1] > k ? 1 : 0)] as [number, number] })) }) };
+  };
+  for (const [what, f] of [
+    ["left out", () => []],
+    ["on its letter", (g, dl) => [{ ...g, y: g.y + 250 * dl.scale }]],
+    ["off its word", (g, dl) => [{ ...g, x: g.x - 6000 * dl.scale }]],
+    ["another sign", (g) => [{ ...g, g: SIGN_GLYPH.diamondOpen }]],
+  ] as [string, (g: DrawGlyph, dl: DrawList) => DrawGlyph[]][]) assert.ok(failedTags(() => checkView({ ...ctx, layout: over(f) }, khalaf)).includes("over"), `over, ${what}: not caught`);
   for (const [tag, layout] of layoutBreaks) assert.ok(failedTags(() => checkView({ ...ctx, layout }, good)).includes(tag), `${tag}: not caught`);
 });
 

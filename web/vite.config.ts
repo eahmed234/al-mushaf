@@ -45,7 +45,8 @@ function serviceWorker(): Plugin {
 
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
  *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
- *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site) but no
+ *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site), madd/v{schema}/ (the
+ *  signs' data of the same pages: src/madd_data.ts `useMaddSeed`) but no
  *  page/ and no second page layout: the app's site.json lists the default one only. Needs web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
   return {
@@ -74,7 +75,8 @@ function appBuild(): Plugin {
     closeBundle() {
       const out = fileURLToPath(new URL("./dist-app/", import.meta.url));
       if (!existsSync(join(pub, "pack"))) throw new Error("web/public/pack/ is missing: run npm run assets first");
-      cpSync(join(pub, "pack"), join(out, "pack"), { recursive: true });
+      if (!existsSync(join(pub, "madd"))) throw new Error("web/public/madd/ is missing: run npm run assets first");
+      for (const d of ["pack", "madd"]) cpSync(join(pub, d), join(out, d), { recursive: true });
       if (readdirSync(out).includes("page")) throw new Error("dist-app/ must hold no page/");
     },
   };

@@ -1,5 +1,6 @@
-/** The three signs a dot stood for (ruled 2026-12-17; layout.ts `SIGN_FORMS`, shape.ts `SIGN_GLYPH`): the eased
- *  hamzah a hollow diamond, imālah the font's full dot, taqlīl an empty dot, each sign's form from the rule's value.
+/** The signs a dot stood for (ruled 2026-12-17, the diamonds 2026-12-24; layout.ts `SIGN_FORMS`, shape.ts `SIGN_GLYPH`): the
+ *  eased hamzah a full diamond, imālah the font's full dot, taqlīl an empty dot, each sign's form from the rule's value; the
+ *  ishmām of 12:11:6, which the text writes with the eased hamzah's code point, an empty diamond.
  *  Words from the exported views, the packs and the engine's stop forms (stop_signs_reference.json), none typed here. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,7 +16,7 @@ const forms: [string, number[]][] = JSON.parse(readFileSync(new URL("./stop_sign
 const RX = /ـ[ً-ٰٟۖ-ۭ]*۬[ً-ٰٟۖ-ۭ]*/gu;
 const dots = (t: string) => [...t.matchAll(RX)].map((m) => { const s = Array.from(t.slice(0, m.index!)).length; return [s, s + Array.from(m[0]).length] as [number, number]; });
 const IMALA = shaper.glyphOf(0x065c)!, DOTG = shaper.glyphOf(0x06ec)!;
-const { diamond, diamondLow, ring } = SIGN_GLYPH;
+const { diamond, diamondLow, diamondOpen, ring } = SIGN_GLYPH;
 
 /** The view's word at `slot`, as the page draws it (its `taqlil` from the rules, `withSignForms`). */
 function item(v: PageView, slot: string): Extract<Item, { t: "word" }> {
@@ -82,21 +83,22 @@ test("the eased hamzah is a diamond in the stop forms: on a kashida, over a wāw
   }
 });
 
-test("12:11:6: U+06EC on the mīm is another rule's sign and stays the font's dot", () => {
+test("12:11:6: U+06EC on the mīm is the ishmām's sign, an empty diamond, not the eased hamzah's full one", () => {
   let n = 0;
   for (const { rawi, page } of viewFiles()) {
     if (rawi !== "hafs" && rawi !== "warsh") continue;
     const v = loadView(rawi, page);
     for (const l of v.lines) if (l.type === "text") for (const it of l.items) if (it.t === "word" && it.slot === "12:11:6") {
-      assert.deepEqual(signGlyphs(it.text!, drawItem(item(v, "12:11:6")), (c) => c === "۬"), [DOTG], `${rawi} 12:11:6`);
+      assert.deepEqual(signGlyphs(it.text!, drawItem(item(v, "12:11:6")), (c) => c === "۬"), [diamondOpen], `${rawi} 12:11:6`);
       n++;
     }
   }
   assert.equal(n, 2, "12:11:6 of Ḥafṣ and Warsh");
   // broken input: a rule that takes every U+06EC for tas-hīl is caught
   const v = loadView("hafs", viewFiles().find((f) => f.rawi === "hafs" && loadView("hafs", f.page).lines.some((l) => l.type === "text" && l.items.some((i) => i.slot === "12:11:6")))!.page);
-  const ps = drawItem(item(v, "12:11:6")).map((p) => (p.g === DOTG ? { ...p, g: diamond } : p));
-  assert.notDeepEqual(signGlyphs(item(v, "12:11:6").text!, ps, (c) => c === "۬"), [DOTG]);
+  const ps = drawItem(item(v, "12:11:6")).map((p) => (p.g === diamondOpen ? { ...p, g: diamond } : p));
+  assert.notDeepEqual(signGlyphs(item(v, "12:11:6").text!, ps, (c) => c === "۬"), [diamondOpen]);
+  assert.deepEqual(before(() => signGlyphs(item(v, "12:11:6").text!, drawItem(item(v, "12:11:6")), (c) => c === "۬")), [DOTG]);
 });
 
 test("2:11:1 at Khalaf's stop: the dot under the alif is a diamond; 53:11:5 at Ḥamzah's stop: diamond over the alif, its imālah a full dot", () => {
@@ -156,11 +158,11 @@ test("an option switched in the app from fatḥ to taqlīl draws the empty dot (
   assert.notDeepEqual(signGlyphs(it.text!, drawItem(it), (c) => c === "ٜ"), [ring]);
 });
 
-test("the outlines: the diamond and the ring are open, the dot full; each centred on the dot it replaces", () => {
-  for (const [g, base] of [[diamond, DOTG], [diamondLow, IMALA], [ring, IMALA]] as const) {
+test("the outlines: the empty diamond and the ring are open, the full diamonds and the dot are not; each centred on the dot it replaces", () => {
+  for (const [g, base, open] of [[diamond, DOTG, false], [diamondLow, IMALA, false], [diamondOpen, DOTG, true], [ring, IMALA, true]] as const) {
     const [a, b, c, d] = shaper.inkBounds(g), [e, f, h, i] = shaper.inkBounds(base);
     assert.ok(Math.abs((a + c) / 2 - (e + h) / 2) < 0.01 && Math.abs((b + d) / 2 - (f + i) / 2) < 0.01, `${g} centred`);
-    assert.ok(shaper.glyphCommands(g).filter((q) => q.type === "M").length === 2, `${g} has its hole`);
+    assert.equal(shaper.glyphCommands(g).filter((q) => q.type === "M").length, open ? 2 : 1, `${g} ${open ? "has its hole" : "is full"}`);
     assert.equal(fontGlyph(shaper, g), base);
   }
   assert.equal(shaper.glyphCommands(DOTG).filter((q) => q.type === "M").length, 1);

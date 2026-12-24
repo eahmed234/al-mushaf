@@ -1,7 +1,7 @@
 # al-Mushaf mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
-(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt as the seed) that syncs changed pack
+(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt as the seed, and the madd signs' data) that syncs changed pack
 files from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
 `dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it
@@ -71,9 +71,12 @@ emulator or simulator has not been checked by eye.
 ## What has been run, and what has not
 
 Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64) and the iOS simulator (on GitHub's
-Mac). All checks passed there. Not run: a real Android or iOS device, a release build, signing, store packaging.
+Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi,
+`adb pair`) the debug build of 2026-12-24 was installed by hand, opened and read. The five checks were not run on it: `android.mjs`
+turns airplane mode on, uninstalls the app and clears its data, so do not run it with a phone connected that is somebody's
+own. Not run: an iOS device, a release build, signing, store packaging.
 
-Rough Android emulator numbers: debug APK 38 MB (web build about 200 MB unpacked), first page about 5.5 s from process
+Rough Android emulator numbers: debug APK 42 MB (web build about 220 MB unpacked), first page about 5.5 s from process
 start, a page turn about 0.2 s. A page turn in the iOS simulator is about the same.
 
 Findings to keep in mind:

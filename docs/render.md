@@ -187,7 +187,7 @@ form, §4).
 | | `diff` | on a `farsh` word: `[start, end)` code-point ranges of `text` that differ from `hafs`, compared letter by letter (`differing` in `engine/src/page.rs`; the whole word where fewer than half the letters match), less the letters a differing rule colours. Drawn in the farsh colour; a `farsh` word with no `diff` gets the dashed bar |
 | | `marks` | `[{rule, cp: [[start, end), …]}]`: code-point ranges into `text` coloured for rule `rule` |
 | | `bars` | ids of this word's rules that differ from Ḥafṣ but placed no letter: drawn as bars under the word. None for `tarqiq_ra` and `taghliz_lam` (`NO_BAR`: a sound alone, on thousands of Warsh's words; the word card lists them, and the reader's squares are placed by the madd data) |
-| | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as the eased hamzah's hollow diamond ([Three signs](#three-signs-for-one-dot)) |
+| | `dot` | `[start, end)` ranges of the standalone tas-hīl dot letter (tatweel + U+06EC), drawn as the eased hamzah's diamond ([Three signs](#three-signs-for-one-dot)) |
 | `empty` | `slot`, `hafs` | a Ḥafṣ slot this rāwī does not read; draws nothing |
 | `hizb` | `slot`, `text` | the ḥizb sign U+06DE, its own run before spine word `slot`, where the rāwī's print has one |
 | `ayah` | `n`, `slot`, `text` | āyah end after word `slot`; `n` is the verse number in `ayah_count`; `text` is U+06DD + Arabic-Indic digits, shaped as one run |
@@ -472,6 +472,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `setting.ts` | the page's setting: `pagePitch`, `readerGeometry`, `lineNeeds`, `lineShifts`, `layoutSpaced` (what the reader calls in place of `layoutPage`) |
 | `paint.ts` | draw list → SVG string (`toSVG`) or Canvas 2D (`toCanvas`) |
 | `style.ts` | `SLICE_STYLE`: colours per category prefix (provisional), bar, overline, header, rukūʿ geometry |
+| `mono.ts` | `monoStyle`: the page in black and white, a line under each letter that has a colour on paper |
 | `night.ts` | `nightStyle`: the marks' colours for a dark page, from the day's (same hue, lighter until 7:1 on the ground); `PAPER`, `contrast` |
 | `theme.ts` | the page colour: the setting, the theme it gives, `theme-color`, the colours of the boxes drawn over the page |
 | `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS` |
@@ -533,9 +534,10 @@ must catch.
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
+| `over_signs.test.ts` | the sīn of a sakt and the empty diamond of ishmām and ikhtilās: on every page once and clear, on the right letter, gone with the hamzah at a stop |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
-| `colours.test.ts`, `night.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; `index.html`'s head script and text contrast |
+| `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); the screen reader's text layer; the font's licence; the icons |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
 
@@ -681,18 +683,19 @@ of رٜءٜا and رٜأٜىٰ sit on the rāʾ's tail and read as one dot where
 
 #### Three signs for one dot
 
-The eased hamzah is a hollow diamond, imālah the font's full dot, taqlīl an empty dot ([decisions.md](decisions.md),
-Rendering). The font has neither outline: `SIGN_GLYPH` (`shape.ts`) gives glyph ids past the font's (a diamond for
-U+06EC, a low diamond and a ring for U+065C), each centred on the ink of the dot it replaces and answered by
+The eased hamzah is a full diamond, imālah the font's full dot, taqlīl an empty dot ([decisions.md](decisions.md),
+Rendering); an empty diamond is ishmām or ikhtilās ([below](#signs-over-a-letter)). The font has none of these outlines:
+`SIGN_GLYPH` (`shape.ts`) gives glyph ids past the font's (a full and an empty diamond for U+06EC, a low full diamond and a
+ring for U+065C), each centred on the ink of the dot it replaces and answered by
 `glyphCommands`, so `glyphPath` and `inkBounds`, the painters, the word card, the checks and `inkMeets` all use them;
 `fontGlyph` maps one back to the font's dot. Proportions (`SIGN_SHAPE`): the diamond `R` 108 units centre to corner,
-`hole` 52; the ring the dot's radius, its hole 0.56 of it, so taqlīl and imālah are placed alike.
+the empty one's `hole` 52; the ring the dot's radius, its hole 0.56 of it, so taqlīl and imālah are placed alike.
 
 - The glyphs are swapped as shaped, before any placement (`SIGN_FORMS`, `signForms`), so `HAMZAH_PLACE`, `ALIF_DOT`,
   `YA_DOT`, `DOT_BELOW`, `DAGGER_IMALA`, `IMALA_CLEAR` and `signFaults` measure the outline drawn.
 - U+06EC over an alif, a wāw, a small alif or a kashida → diamond; under a yāʾ seat → low diamond; U+065C under a bare
   alif with no U+06EC → low diamond. 53:11:5 at Ḥamzah's stop is imālah, a full dot. U+06EC on any other letter (the mīm
-  of تَأۡمَ۬نَّا 12:11:6) stays the font's dot.
+  of تَأۡمَ۬نَّا 12:11:6, the only one) → the empty diamond.
 - **Taqlīl or imālah:** `signValues` gives each imālah sign the value of the narrowest mark over it whose rule's value
   is an imālah's (`imala…`, `taqlil…`); a `taqlil` or `taqlil_both` value draws the ring (`taqlilOf`). `layoutPage` and
   `widestLine` set it on the items (`withSignForms`, the item's `taqlil`, not in the view). With no such mark, the value
@@ -701,6 +704,23 @@ U+06EC, a low diamond and a ring for U+065C), each centred on the ink of the dot
   `imala` / `taqlil` (12:19:8, [data.md](data.md), `farsh_text`).
 - No exported text, view field, pack or contract changes. `web/test/sign_values.test.ts` holds every sign of every pack
   to having a value; `web/test/sign_forms.test.ts` checks each kind. The Key sheet names the three signs.
+
+#### Signs over a letter
+
+`overSigns`, `saktLetter`, `placeOver` (`layout.ts`): what a rule says and the text does not write, as a sign over the
+letter. The text, the view and the packs are as they were; the sign is a glyph of the page (`mark: "over"`, with its rule).
+
+- **Which.** The small sīn for `sakt_al` and `sakt_mafsul` read `sakt`; the empty diamond for the farsh features `ishmam` and
+  `ikhtilas`. A word that writes its sign (12:11:6) has no second.
+- **Letter.** The diamond on the letter its rule marks. The sīn on the sākin right before the hamzah inside a word (`sakt_al`:
+  the article's lām, the yāʾ of shayʾ), and on the word's last read letter where the hamzah is the next word's. A form of a
+  stop with no such hamzah, or with no rule of the sakt, has none.
+- **Place.** After the line's ink is laid: centred over the letter's highest mark, `gap` 40 above it; from there the least way up or
+  aside (`reach` 400) that is 40 units clear of the line's ink by its outline, else 25, else 12, and 25 from the whole box of an
+  Indo-Pak pause sign. The letters are not moved for it. No clear place is a warning of the layout, which no page gives.
+- **Bar.** The sīn stands for the bar the sakt had under its word. The sīn is in ink; the diamond has its rule's colour.
+- **Check.** `view_checks.ts` `over`, on every page of the corpus: each sign once, over its own word, clear of its line's ink.
+  `web/test/over_signs.test.ts`: the letter, the forms of a stop, the pause signs.
 
 #### The stretched tatweel and the word's own kashida
 
@@ -862,12 +882,16 @@ these screens. The build for the shell is the same `index.html` and `demo.ts`, e
 
 ```
 cd web && npm run build:app    # → web/dist-app/: index.html, assets/ (renderer, harfbuzz wasm), hb-madina.otf and its
-                               #   licence, site.json, ayat/, shawahid/, pack/v5/ (the seed); no page/
+                               #   licence, site.json, ayat/, shawahid/, pack/v5/ (the seed), madd/v1/; no page/
 ```
 
 `vite build --mode app` (`vite.config.ts`) swaps the script of `index.html` for `/src/app.ts`, writes to `dist-app/`
 with no public folder, and copies in the files above from `web/public/`. It fails if `site.json` lists a page view
 without a pack (`page/` is not shipped).
+
+**The signs' data.** `madd/v1/` of the 15-line pages is in the build too (19 MB), so the madd signs and the squares are there
+offline from the first start. `MaddData` reads that copy first (`useMaddSeed`) and the site's where the copy is not of the
+page read (a pack page a sync has changed) or is missing, and for the 13-line pages.
 
 **Reading.** The seed is the build's own `pack/v5/`, read same-origin. `PackStore` (`store.ts`) is the app's pack
 source. Its current index starts as the seed's; a file is read from the store if the store holds it, else from the seed.
@@ -889,7 +913,7 @@ version of the app is too old (the index answers 404: schema retired), or the fa
 
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
 `window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). It has
-run on the Android emulator and the iOS simulator ([mobile/README.md](../mobile/README.md)), not on a device. The site
+run on the Android emulator, the iOS simulator and one Android phone ([mobile/README.md](../mobile/README.md)). The site
 the updates come from is `https://al-mushaf.pages.dev`, or `VITE_SITE_ORIGIN` at build time, or `?site=` for a pack host
 on localhost only.
 
@@ -904,11 +928,14 @@ paper `#FBF7EC`, green `#1F5B45` (what acts, the selected), ink `#2A2118`, muted
 hairlines only, outlines `#C9B98F`, selected fill `#E1EADB`, errors `#8A2F1B` on `#F8E9E1`. A system UI font stack (no
 web font); the marks' colours on the page are `style.ts`'s.
 
-- **Page colour** (View): Paper (default), Night or As the device, kept per device (`al-mushaf:reader:v1` `colour`),
+- **Page colour** (View): Paper (default), Night, Black and white or As the device (paper or night), kept per device (`al-mushaf:reader:v1` `colour`),
   never in the link. `data-theme="night"` on `<html>` swaps the `:root` colours (ground `#12110D`, paper `#191712`, ink
   `#ECE4D2`, green and gold lighter), `color-scheme` and `theme-color`; a script in the head sets it before the first
   paint; the page is drawn with `nightStyle`, and the words in the panel and card follow. Every colour outside `:root`
-  is a variable.
+  is a variable. Black and white is the same with `data-theme="mono"` and `monoStyle` (`mono.ts`): black on white, no hue
+  anywhere, frames in place of shadows, and with `Style.letterLine` a line right under each letter that has a colour on paper
+  (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a screen with no colour and for a
+  reader who does not tell the colours apart. The signs are the same in the four.
 - **Page, Script and Pause signs** (View; `edition.ts`), three settings apart from each other, kept in `al-mushaf:edition:v1`
   `{layout, script, pauses}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
@@ -1044,7 +1071,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Rāwī (picker), Go to, the page field, Next / Previous (the bar) | which page (arrow keys, swipes and edge taps too); jumps are history entries | `r=`, `p=` |
 | Options (panel on a wide screen, sheet below 961 px) | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; with the madd signs on the page, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
-| Page colour (View) | Paper, Night or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
+| Page colour (View) | Paper, Night, Black and white or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |

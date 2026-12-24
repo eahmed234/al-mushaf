@@ -30,6 +30,9 @@ export interface Style {
     /** The font of the page's own text (line numbers, the legend); nothing is written under a word. */
     labelFont: string;
   };
+  /** The letters that would be coloured are drawn in ink with a line under them, as thick as a bar (`LETTER_LINE` in layout.ts; the page in
+   *  black and white, src/mono.ts). */
+  letterLine?: boolean;
   lineNumbers: { size: number; colour: string; x: number } | null;
   /** The sajdah line: height above the baseline and thickness, font units (DigitalKhatt's page_view.ts: 1200, 60). */
   overline: { y: number; width: number };

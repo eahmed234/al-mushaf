@@ -103,18 +103,19 @@ export function kashidaAlifAt(cps: readonly number[]): number[] {
  * every painter and every measure of ink uses. Each replaces one of the font's round dots and is centred where that dot's
  * ink is centred, so a piece keeps the dot's origin when its glyph is swapped (`layout.ts` `pieces`, `SIGN_FORMS`):
  * - `diamond`: the eased hamzah (tas-hīl) where the font draws U+06EC; `diamondLow`: where it draws U+065C (under a yāʾ
- *   seat, `easedYa`, and under an alif). A square on its corner, `R` units from centre to corner, with a hole `hole`
- *   units from centre to corner.
+ *   seat, `easedYa`, and under an alif). A full square on its corner, `R` units from centre to corner.
+ * - `diamondOpen`: ishmām and ikhtilās, over their letter (`layout.ts` `MIXED`): the same with a hole `hole` units from centre
+ *   to corner.
  * - `ring`: taqlīl (imālah ṣughrā), in place of U+065C: a circle of radius `ring` × the dot's, with a hole `ringHole` ×
  *   that radius. Imālah kubrā keeps the font's full dot.
  * - `square`, `squareFull`: the rāʾ with tarqīq and the lām with taghlīẓ (decisions.md, "Squares for the lām and the rāʾ"):
  *   a square on its side, `side` units, the first with a hole `sideHole` units wide, the second full. They replace no dot:
  *   `layout.ts` sets them under their letter (`SOUND_SIGN`).
  */
-export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003, square: 0x10004, squareFull: 0x10005 } as const;
+export const SIGN_GLYPH = { diamond: 0x10001, diamondLow: 0x10002, ring: 0x10003, square: 0x10004, squareFull: 0x10005, diamondOpen: 0x10006 } as const;
 export const SIGN_SHAPE = { R: 108, hole: 52, ring: 1, ringHole: 0.56, side: 150, sideHole: 86 };
 const SIGN_BASE: Record<number, number> = { [SIGN_GLYPH.diamond]: 0x06ec, [SIGN_GLYPH.diamondLow]: 0x065c, [SIGN_GLYPH.ring]: 0x065c,
-  [SIGN_GLYPH.square]: 0x065c, [SIGN_GLYPH.squareFull]: 0x065c };
+  [SIGN_GLYPH.square]: 0x065c, [SIGN_GLYPH.squareFull]: 0x065c, [SIGN_GLYPH.diamondOpen]: 0x06ec };
 export const isSignGlyph = (g: number) => g in SIGN_BASE;
 /** The font's glyph a sign of `SIGN_GLYPH` stands in for (its code point's), else `g` itself. */
 export const fontGlyph = (shaper: Pick<Shaper, "glyphOf">, g: number): number => (g in SIGN_BASE ? shaper.glyphOf(SIGN_BASE[g])! : g);
@@ -181,7 +182,7 @@ export function signOutline(g: number, cx: number, cy: number, r: number): PathC
   const d = (R: number, cw: boolean): PathCommand[] => cw
     ? [M(cx, cy + R), L(cx + R, cy), L(cx, cy - R), L(cx - R, cy), Z]
     : [M(cx, cy + R), L(cx - R, cy), L(cx, cy - R), L(cx + R, cy), Z];
-  return [...d(SIGN_SHAPE.R, false), ...d(SIGN_SHAPE.hole, true)];
+  return [...d(SIGN_SHAPE.R, false), ...(g === SIGN_GLYPH.diamondOpen ? d(SIGN_SHAPE.hole, true) : [])];
 }
 
 /** One shaped glyph, as in render/shapes.py's file: glyph id, cluster (code-point index), advance and offsets in font units. */

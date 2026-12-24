@@ -236,7 +236,7 @@ form, way to start and rule on a stopped word has a name.
 The page shows the length a madd is read with by its sign (decisions.md, "Marks, not bars" and "Madd lengths are three":
 qaṣr none, tawassuṭ the ordinary maddah, ṭūl a second sign). The view says which rule a word has and its wajh; the letter
 the sign sits on is not in the pack, so it is a separate file beside the packs, fetched the first time a reader of that
-rāwī wants the signs on a page of that bundle. Not part of the sync and not part of the pack schema: a client that does not
+rāwī wants the signs on a page of that bundle; the app carries the 15-line pages' own ([render.md](render.md#the-app-entry)). Not part of the sync and not part of the pack schema: a client that does not
 know it reads the packs as before.
 
 ```

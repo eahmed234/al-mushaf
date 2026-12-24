@@ -44,8 +44,9 @@ test("The Warsh p3 and the sheets' pages: no text under a word, bars apart, the 
     assert.ok(bars.every((b) => b.name || b.dash), `${r} p${p}: every rule bar has its name (for a tooltip)`);
     assert.ok(dl.legend.length > 0);
   }
-  // broken input: the lines left on the even pitch, a bar of p. 3 lies on a mark of the line under it
-  assert.ok(markOverlaps(shaper, page("khalaf_an_hamzah", 3, "", layoutPage)).some((o) => o.kind === "bar-glyph"));
+  // broken input: the lines left on the even pitch, a bar of p. 7 lies on a mark of the line under it
+  assert.deepEqual(markOverlaps(shaper, page("khalaf_an_hamzah", 7)), []);
+  assert.ok(markOverlaps(shaper, page("khalaf_an_hamzah", 7, "", layoutPage)).some((o) => o.kind === "bar-glyph"));
 });
 
 test("broken inputs: a label under a word over its neighbour's, bars end to end, a bar on a letter, legend cells on each other", { skip: !ok && "no packs" }, () => {

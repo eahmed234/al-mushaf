@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 143; Python 1,282 in 57 modules, 3 of them expected failures; web 425; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 143; Python 1,282 in 57 modules, 3 of them expected failures; web 435; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -22,10 +22,10 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Reading packs | all twenty ruwāt in two page layouts, the Madinah print's 604 pages (1,520 bundles) and a 13-line Indo-Pak print's 847 (2,120); each proof reads about 100,000 readings back, 0 wrong ([docs/packs.md](docs/packs.md)) |
 | Page, script and pause signs | 15 or 13 lines, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (View). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps have the script and the signs, not the 13 lines |
 | Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
-| Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops, night colours, offline. Touch tried in a headless browser only; no phone or screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
-| Madd, lām and rāʾ signs | live for all twenty ruwāt, on by default ([docs/decisions.md](docs/decisions.md), "Marks, not bars"). Not done: a word stopped on keeps its text's ordinary maddah; not looked at in the native apps |
+| Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops, night and black-and-white pages, offline. Touch tried in a headless browser and by the maintainer on a phone; no screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
+| Signs | madd, lām and rāʾ for all twenty ruwāt, on by default; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 174 uṣūl rules; 17 rules no verse gives keep their pages |
-| Apps | Capacitor shells in `mobile/`, run in the emulator and the simulator only ([mobile/README.md](mobile/README.md)) |
+| Apps | Capacitor shells in `mobile/`, checked in the emulator and the simulator; installed and read on one Android phone, its checks not run there ([mobile/README.md](mobile/README.md)) |
 
 Between an edit and a push: `python3 tools/ship.py` (`--site` for a change to the engine, `render/` or `web/`). To correct
 the farsh: `.venv/bin/python tools/editor.py`.
@@ -85,7 +85,12 @@ pages and what the engine does now.
 9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
-10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+10. **Khalaf ʿan Ḥamzah's sakt** is missing where the sākin before a hamzah is followed by an alif that is not read or the alif of
+   a tanwīn, 443 places (2:14:8, 2:90:10, 2:111:8): `find_sakt_mafsul` (`engine/src/rules/hamz.rs`) looks at the word's last letter
+   alone. wafi 105 gives it on every sākin Warsh moves the vowel to; budur 22 and 45 have him with Warsh at 2:14 and 2:185. Add it?
+11. **The ḍammah of a tanwīn before a sākin** (134 places, twelve ruwāt): a bar now; the prints set a small ḍammah over the tanwīn,
+   in a box (p. 264). A sign for it in the Madinah script? (decisions.md, "Signs that need no colour")
+12. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).
@@ -95,7 +100,7 @@ pages and what the engine does now.
 1. The open items above; the questions of "Needs a ruling" first.
 2. **Engine:** `who` and `explain`; the per-rāwī export ([docs/usul-model.md](docs/usul-model.md)).
 3. **Rendering and apps:** the render against the printed muṣḥafs; imālah that holds only at a stop is not shown (wafi
-   156); a real device, the real app id, release build and signing; the app's status bar at night; the visual design.
+   156); the five checks on a real device, the real app id, release build and signing; the app's status bar at night; the visual design.
 4. **The kubrā version** comes after the maintainer's class on the taḥrīrāt.
 
 ## Keeping this file

@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { bundleOf, PACK_SCHEMA, resolve, type Bundle, type Pack } from "../src/pack.ts";
 import { baseHash } from "../src/stops.ts";
-import { useMaddBase, useMaddOrigin, MADD_SCHEMA, MaddData, sideOf, type MaddBundle, type MaddIndex } from "../src/madd_data.ts";
+import { useMaddBase, useMaddOrigin, useMaddSeed, MADD_SCHEMA, MaddData, sideOf, type MaddBundle, type MaddIndex } from "../src/madd_data.ts";
 import { maddView } from "../src/madd.ts";
 import { maddBaseProblems, maddHeaders, maddTree, maddTreeProblems } from "../scripts/madd_contract.ts";
 import { REPO } from "../scripts/node.ts";
@@ -103,6 +103,30 @@ test("a failed download is reported, forgotten, and tried again", { skip }, asyn
   assert.equal((await d2.side(pack)).kind, "failed");
   bundleDown = false;
   assert.equal((await d2.side(pack)).kind, "ok");
+});
+
+test("the app reads its own copy first, offline too, and the site's where its copy is not the page's or is missing", { skip }, async () => {
+  const pack = loadPack("warsh", WP), mine = await maddFor(packBundle("warsh", WP)), theirs = structuredClone(mine), old = structuredClone(mine);
+  theirs.alifs = { ...theirs.alifs, tul: 9 };   // (to tell the two copies apart)
+  old.pages[String(WP)].base = "0000000000000000";   // the app's copy after a sync took a newer pack page
+  const down = async (path: string) => { throw new Error(`${path}: HTTP 503`); }, live = site({ "warsh/p001-008": theirs }).get;
+  const tul = async (d: MaddData) => { const r = await d.side(pack); return r.kind === "ok" ? r.side.alifs.tul : r.kind; };
+  useMaddSeed();
+  try {
+    const hits: string[] = [];
+    assert.equal(await tul(new MaddData(async (p) => { hits.push(p); return live(p); }, site({ "warsh/p001-008": mine }).get)), 3);
+    assert.deepEqual(hits, [], "the site is not asked for what the app has");
+    assert.equal(await tul(new MaddData(down, site({ "warsh/p001-008": mine }).get)), 3, "offline");
+    assert.ok((await new MaddData(down, site({ "warsh/p001-008": mine }).get).index()).bundles["warsh/p001-008"]);
+    assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": old }).get)), 9, "its copy stale: the site's");
+    assert.equal(await tul(new MaddData(live, down)), 9, "no copy: the site's");
+    assert.ok((await new MaddData(live, down).index()).bundles["warsh/p001-008"]);
+    // broken inputs: a stale copy is never drawn, and another layout never reads the default one's
+    assert.equal(await tul(new MaddData(down, site({ "warsh/p001-008": old }).get)), "failed");
+    useMaddBase("/indopak13");
+    assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": mine }).get)), 9);
+  } finally { useMaddBase(""); useMaddSeed(false); }
+  assert.equal(await tul(new MaddData(live, site({ "warsh/p001-008": mine }).get)), 9, "the site itself has no copy apart");
 });
 
 test("an index of another schema, a file of another rāwī or schema, is failed, not read", { skip }, async () => {

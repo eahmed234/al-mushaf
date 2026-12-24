@@ -9,7 +9,8 @@ import { drawnItem, layoutPage as realLayout, lineRuns, verseOf, sliceGeometry, 
 import { catalogueLabeller } from "../src/labels.ts";
 import { fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { LINE_CLEAR, lineNeeds, lineShifts } from "../src/setting.ts";
-import { MADINA, type Shaper } from "../src/shape.ts";
+import { MADINA, SIGN_GLYPH, type Shaper } from "../src/shape.ts";
+import { clearOf, drawnPolys, outlinePoints } from "../src/outline.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 import type { Shapes } from "../scripts/node.ts";
@@ -20,6 +21,10 @@ export const textLines = (v: PageView) => v.lines.filter((l): l is Extract<ViewL
  *  (engine/tests/page_keys.rs holds the lists equal). */
 export const NO_BAR = new Set(["kabir_damm", "kabir_kasr", "kabir_madd", "kabir_madd_damm", "kabir_madd_kasr", "kabir_sakin",
   "kabir_sakin_damm", "taghliz_lam", "tarqiq_ra"]);
+/** Ḥamzah's sakt before a hamzah, read with it: drawn as the small sīn (layout.ts `overSigns`). */
+const isSakt = (r: Pick<PageView["rules"][number], "cat" | "wajh">): boolean => (r.cat === "sakt_al" || r.cat === "sakt_mafsul") && r.wajh === "sakt";
+/** Font units a sign over a letter keeps from other ink at the least (layout.ts `OVER_SIGN.clear`, less the outline's step). */
+const OVER_CLEAR = 11;
 export const items = (v: PageView): Item[] => textLines(v).flatMap((l) => l.items);
 
 /** Each differing rule of a word whose mark colours no glyph with its rule: `under` names the later differing mark of
@@ -66,6 +71,8 @@ export interface ViewContribution {
   sajdah: number;
   rules: number;
   overWords: number;
+  /** `over` section: the signs over letters that the text does not write */
+  over: number;
 }
 
 const MAP = (shaper: Shaper) =>
@@ -98,7 +105,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   const { shaper, geom } = ctx;
   const layoutPage = ctx.layout ?? realLayout;
   const S = sections();
-  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0 };
+  const out: ViewContribution = { words: 0, ranges: 0, shadowed: [], kinds: {}, hizb: 0, shifted: 0, sajdah: 0, rules: 0, overWords: 0, over: 0 };
 
   // the two layouts every test on these options shares: the default marks, and marks off
   const dl = S.run("layout", () => layoutPage(shaper, v, { style: SLICE_STYLE, geometry: geom, fitLine }));
@@ -143,13 +150,31 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   // layout.test.ts "rules that differ and aren't placed get a bar; farsh words with no differing letter a dashed bar;
   // marks off draws neither"
   if (dl) S.run("bars", () => {
-    const want = v.rules.filter((r) => r.differs && !r.placed && !r.off_page && !NO_BAR.has(r.cat)).length;
+    const barred = v.rules.filter((r) => r.differs && !r.placed && !r.off_page && !NO_BAR.has(r.cat)), want = barred.length;
     const bars = dl.decorations.filter((d) => d.kind === "bar");
-    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, want, `${v.rawi} p${v.page} rule bars`);
+    // (a sakt has its sīn instead of the bar: `over`)
+    assert.equal(bars.filter((b) => b.kind === "bar" && !b.dash).length, barred.filter((r) => !isSakt(r)).length, `${v.rawi} p${v.page} rule bars`);
     const farsh = items(v).filter((i) => i.t === "word" && i.farsh && !i.diff?.length).length;
     const fromView = items(v).reduce((a, i) => a + (i.t === "word" ? i.bars?.length ?? 0 : 0), 0);
     assert.equal(fromView, want, `${v.rawi} p${v.page}: the view's bars are its rules that differ and placed no letter`);
     assert.equal(bars.filter((b) => b.kind === "bar" && b.dash).length, farsh, `${v.rawi} p${v.page} farsh bars`);
+  });
+  // over_signs.test.ts: every sakt before a hamzah has the small sīn, every ishmām and ikhtilās the empty diamond, once, over its own
+  // word and clear of all ink of its line; no other word has one
+  if (dl) S.run("over", () => {
+    const words = new Set(items(v).flatMap((i) => (i.t === "word" && i.text != null ? [i.slot] : []))), at = `${v.rawi} p${v.page}`;
+    const want = v.rules.filter((r) => words.has(r.slot) && !r.off_page && (isSakt(r) || (r.cat === "farsh_feature" && /^(ishmam|ikhtilas)$/.test(r.wajh) && r.slot !== "12:11:6")));
+    const got = dl.glyphs.filter((g) => g.mark === "over"), sin = shaper.glyphOf(0x06dc);
+    assert.deepEqual(got.map((g) => `${g.slot} ${g.g}`).sort(), want.map((r) => `${r.slot} ${isSakt(r) ? sin : SIGN_GLYPH.diamondOpen}`).sort(), `${at}: the signs over letters`);
+    for (const l of dl.lines) for (let k = l.glyphs[0]; k < l.glyphs[1]; k++) {
+      const g = dl.glyphs[k];
+      if (g.mark !== "over") continue;
+      out.over++;
+      const [a, , c] = shaper.inkBounds(g.g), x = g.x + ((a + c) / 2) * g.scale, w = dl.words.find((q) => q.slot === g.slot && x > q.x0 - 200 * dl.scale && x < q.x1 + 200 * dl.scale);
+      assert.ok(w, `${at} ${g.slot}: its sign is not over its word`);
+      const others = dl.glyphs.slice(...l.glyphs).filter((o) => o !== g).flatMap((o) => drawnPolys(shaper, o));
+      assert.ok(clearOf(drawnPolys(shaper, g).flatMap((p) => outlinePoints([p], 10 * dl.scale)), others, OVER_CLEAR * dl.scale, [[0, 0]]), `${at} ${g.slot}: its sign touches other ink`);
+    }
   });
   if (dl && off) S.run("bars_off", () => {
     // with marks off only line numbers, sūrah headers (frames, ground, cartouche, stars) and the print's sajdah lines remain
