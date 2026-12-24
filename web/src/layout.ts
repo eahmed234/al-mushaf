@@ -162,7 +162,8 @@ export const SAJDAH_SIGN = "\u06e9";
 /**
  * The rāwī's verse number (in the view's `ayah_count`) of the word at `slot` on this page: the `n` of the first "ayah"
  * item of the word's sūrah at or after it; when its verse ends over the page (no such item), the last item's `n` before
- * it plus one; null when the page has no āyah end of that sūrah. The slot itself is a spine id: its first two numbers
+ * it plus one, or one where the sūrah begins on the page (13 lines hold less than the first āyah of some); null when the page
+ * has neither. The slot itself is a spine id: its first two numbers
  * are Ḥafṣ's verse (docs/render.md).
  */
 export function verseOf(v: Pick<PageView, "lines">, slot: string): number | null {
@@ -172,6 +173,7 @@ export function verseOf(v: Pick<PageView, "lines">, slot: string): number | null
     if (ln.type !== "text") continue;
     for (const it of ln.items) {
       if (it.slot === slot) seen = true;
+      if (it.slot === `${surah}:1:1`) before ??= 0;
       if (it.t !== "ayah" || it.slot.split(":")[0] !== surah) continue;
       if (seen) return it.n;
       before = it.n;
@@ -1570,6 +1572,8 @@ export interface LayoutOptions {
  *  sukūn's top, as the printed muṣḥaf of Warsh sets it (p. 4, 2:20). No text has the two together, so the font does not
  *  place them. */
 export const MADD_OVER_SUKUN = 88;
+/** Font units a pause sign over a ṭūl sign keeps from it, at the least. */
+const TUL_UNDER_PAUSE = 24;
 
 /** The square under a lām with taghlīẓ (full) or a rāʾ with tarqīq (empty), font units: centred under its letter's ink and as
  *  high as `clear` from all ink of its line lets it stand, its top `top` under the baseline at the highest and its foot
@@ -1816,6 +1820,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         }
       }
       const cps = Array.from(run.text), joins = colourAt.length ? joinColours(cps, colourAt) : null;
+      const tops: [number, number, number][] = [];   // the ṭūl signs over the word: left, right, top, in px
       for (const p of run.pieces) {
         if (p.g === 0) warnings.push(`.notdef in ${slot ?? "āyah end"} ${JSON.stringify(run.text)}`);
         const dg: DrawGlyph = { g: p.g, x: x + p.x * s * xs, y: y - p.y * s, scale: s * p.scale, colour: colourAt[p.ch] ?? base, slot };
@@ -1849,6 +1854,7 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
             dg.x -= sh.overMim[0] * dg.scale * xs;
             dg.y -= sh.overMim[1] * dg.scale;
           }
+          tops.push([dg.x + sh.box[0] * dg.scale * xs, dg.x + sh.box[2] * dg.scale * xs, dg.y - sh.box[3] * dg.scale]);
         }
         glyphs.push(dg);
         if (opt.squares && it.t === "word" && !p.over) {
@@ -1865,6 +1871,10 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         const pp = placePause(shaper, run, next, next ? f.gaps[i] : 0, it.pause.mark);
         const dg: DrawGlyph = { g: pp.g, x: x + pp.x * s * xs, y: y - pp.y * s, scale: s * PAUSE_SIGN.scale, colour: base, slot, mark: "pause" };
         if (xs !== 1) dg.sx = xs;
+        // over the word (a line's end) its place is by the font's maddah: clear of the taller ṭūl sign
+        const [px0, py0, px1] = shaper.inkBounds(pp.g);
+        for (const [l, r, top] of tops) if (l < dg.x + px1 * dg.scale * xs && r > dg.x + px0 * dg.scale * xs)
+          dg.y = Math.min(dg.y, top - TUL_UNDER_PAUSE * s + py0 * dg.scale);
         glyphs.push(dg);
       }
       if (it.t === "word" && line.type === "text") {

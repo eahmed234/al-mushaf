@@ -3,13 +3,14 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { Shaper, MADINA } from "../src/shape.ts";
+import { Shaper, INDOPAK, MADINA } from "../src/shape.ts";
 import type { PageView } from "../src/layout.ts";
 import { packIndexPath, type PackIndex } from "../src/pack.ts";
 import type { SlimCatalogue } from "../src/publish.ts";
 
 export const REPO = fileURLToPath(new URL("../../", import.meta.url));
 export const FONT = join(REPO, "sources/digitalkhatt/digitalkhatt-js/hb-madina.otf");
+export const FONT_INDOPAK = join(REPO, "sources/digitalkhatt/digitalkhatt-js-d562f16/indopak.otf");
 export const VIEWS = join(REPO, "build/page/madinah15");
 export const SHAPES = join(REPO, "build/page/shapes.json");
 
@@ -39,6 +40,7 @@ export function fontBytes(): Uint8Array {
   return readFileSync(need(FONT, FONT_HOW));
 }
 export const loadShaper = (): Promise<Shaper> => Shaper.load(fontBytes(), MADINA);
+export const loadIndopak = (): Promise<Shaper> => Shaper.load(readFileSync(need(FONT_INDOPAK, FONT_HOW)), INDOPAK);
 /** The published pack folder (`npm run assets`), pack/v{PACK_SCHEMA}/ under web/public/. */
 export const PUBLISHED_PACKS = join(REPO, "web/public", packIndexPath().replace(/\/index\.json$/, ""));
 /** The published index, or null before `npm run assets`. */

@@ -19,6 +19,17 @@ export interface FontConfig {
   sha256?: string;
   /** Code point → code point applied before shaping. One to one, so cluster indices still index the original text. */
   map: Readonly<Record<number, number>>;
+  /** Signs of the text the font has no glyph for: each is shaped as a sign the font has and drawn in its place. */
+  standIn?: Readonly<Record<number, StandIn>>;
+}
+
+/** A sign the font lacks: placed by the font as `as` is, and drawn, centred where that glyph's ink is, as the font's own
+ *  letters `draw`, `height` units high ("dot": a round dot of that height). Where it would meet another mark of its letter
+ *  it moves clear of it, away from the letter; one that stands on the line takes its own width (`SIDE` units each side). */
+export interface StandIn {
+  as: number;
+  draw: "dot" | string;
+  height: number;
 }
 
 /**
@@ -34,6 +45,29 @@ export const MADINA: FontConfig = {
   // U+0652 as a sukūn) (engine/src/layout.rs `FONT_MAP`)
   map: { 0x0652: 0x06df, 0x0656: 0x08f2, 0x0657: 0x08f0, 0x065e: 0x08f1, 0x06e4: 0x034f, 0x06ea: 0x065c },
 };
+
+/**
+ * DigitalKhatt's IndoPak font, for the text src/indopak.ts writes. It has the signs of the Indo-Pak muṣḥafs alone; the signs
+ * of the other readings (imālah, tas-hīl, the small letters of a changed hamzah) and the sign قلى are drawn from its own
+ * letters.
+ */
+export const INDOPAK: FontConfig = {
+  file: "indopak.otf",
+  sha256: "9776e1e17201cb416ad1fb8877c56c424fc54e30962aae2dcc251c849e297752",
+  map: { 0x06e1: 0x0652, 0x06e4: 0x034f, 0x06ea: 0x065c },
+  standIn: {
+    0x065c: { as: 0x0650, draw: "dot", height: 150 },
+    0x06ec: { as: 0x0652, draw: "dot", height: 150 },
+    0x06e5: { as: 0x06e6, draw: "و", height: 300 },
+    0x08f3: { as: 0x0652, draw: "و", height: 300 },
+    0x06e7: { as: 0x0652, draw: "\u06e6", height: 220 },
+    0x06d7: { as: 0x06d6, draw: "قلى", height: 420 },
+  },
+};
+/** Units between a stand-in and a mark it moved clear of, and beside one that stands on the line. */
+const CLEAR = 24, SIDE = 30;
+/** The glyph ids of a font's stand-ins: past `SIGN_GLYPH`'s, the code point added. */
+const STAND_IN = 0x20000;
 
 /**
  * The tas-hīl dot of an eased hamzah on a yāʾ seat (أئنكم, أئمة, إسرائيل) goes under the seat, and the seat loses its two dots, as
@@ -83,22 +117,24 @@ export const isSignGlyph = (g: number) => g in SIGN_BASE;
 /** The font's glyph a sign of `SIGN_GLYPH` stands in for (its code point's), else `g` itself. */
 export const fontGlyph = (shaper: Pick<Shaper, "glyphOf">, g: number): number => (g in SIGN_BASE ? shaper.glyphOf(SIGN_BASE[g])! : g);
 
+/** A circle of radius R about (cx, cy), four cubic quarters; `cw`: the other way round, for a hole. */
+function circle(cx: number, cy: number, R: number, cw: boolean): PathCommand[] {
+  const k = 0.5522847498 * R, s = cw ? -1 : 1;
+  return [{ type: "M", values: [cx + R, cy] },
+    { type: "C", values: [cx + R, cy + s * k, cx + k, cy + s * R, cx, cy + s * R] },
+    { type: "C", values: [cx - k, cy + s * R, cx - R, cy + s * k, cx - R, cy] },
+    { type: "C", values: [cx - R, cy - s * k, cx - k, cy - s * R, cx, cy - s * R] },
+    { type: "C", values: [cx + k, cy - s * R, cx + R, cy - s * k, cx + R, cy] }, { type: "Z", values: [] }];
+}
+
 /** The outline of a sign of `SIGN_GLYPH`, centred on (cx, cy), the base dot's radius `r` (font units, y up). The hole
  *  runs the other way round, so it is empty under the nonzero rule (SVG and canvas default) and the even-odd one. */
 export function signOutline(g: number, cx: number, cy: number, r: number): PathCommand[] {
   const M = (x: number, y: number) => ({ type: "M", values: [x, y] }), L = (x: number, y: number) => ({ type: "L", values: [x, y] });
   const Z = { type: "Z", values: [] as number[] };
   if (g === SIGN_GLYPH.ring) {
-    const circle = (R: number, cw: boolean): PathCommand[] => {
-      const k = 0.5522847498 * R, s = cw ? -1 : 1;   // four cubic quarters
-      return [M(cx + R, cy),
-        { type: "C", values: [cx + R, cy + s * k, cx + k, cy + s * R, cx, cy + s * R] },
-        { type: "C", values: [cx - k, cy + s * R, cx - R, cy + s * k, cx - R, cy] },
-        { type: "C", values: [cx - R, cy - s * k, cx - k, cy - s * R, cx, cy - s * R] },
-        { type: "C", values: [cx + k, cy - s * R, cx + R, cy - s * k, cx + R, cy] }, Z];
-    };
     const R = r * SIGN_SHAPE.ring;
-    return [...circle(R, false), ...circle(R * SIGN_SHAPE.ringHole, true)];
+    return [...circle(cx, cy, R, false), ...circle(cx, cy, R * SIGN_SHAPE.ringHole, true)];
   }
   if (g === SIGN_GLYPH.square || g === SIGN_GLYPH.squareFull) {
     const box = (R: number, cw: boolean): PathCommand[] => cw
@@ -179,7 +215,8 @@ export class Shaper implements GlyphSource {
 
   /** The font's glyph for a code point (after the config's map), or undefined. */
   glyphOf(cp: number): number | undefined {
-    return this.font.nominalGlyph(this.config.map[cp] ?? cp);
+    const c = this.config.map[cp] ?? cp;
+    return this.config.standIn?.[c] ? STAND_IN + c : this.font.nominalGlyph(c);
   }
 
   advanceOf(g: number): number {
@@ -196,8 +233,11 @@ export class Shaper implements GlyphSource {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });
-    let glyphs = this.shapeCps(cps, features);
-    const at = KASHIDA_ALIF.on ? kashidaAlifAt(cps) : [];
+    const own = this.config.standIn;
+    let glyphs = this.shapeCps(own ? cps.map((c) => own[c]?.as ?? c) : cps, features);
+    // the font's mark gives its place to the sign it stands in for
+    if (own) glyphs = this.standIns(glyphs, cps);
+    const at = KASHIDA_ALIF.on && !own ? kashidaAlifAt(cps) : [];
     if (at.length) glyphs = this.withKashidaAlif(cps, at, glyphs, features);
     s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
     this.shapes.set(key, s);
@@ -257,11 +297,63 @@ export class Shaper implements GlyphSource {
       c = signOutline(g, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2);
       this.commands.set(g, c);
     }
+    if (!c && g >= STAND_IN) {
+      c = this.standInOutline(this.config.standIn![g - STAND_IN]);
+      this.commands.set(g, c);
+    }
     if (!c) {
       c = this.font.glyphToJson(g) as PathCommand[];
       this.commands.set(g, c);
     }
     return c;
+  }
+
+  /** The stand-ins' glyphs in the places the font gave the glyphs they stand in for (`StandIn`). A maddah goes clear of its
+   *  letter's dots: the font does not expect one over a nūn (تَتَّبِعَنٖٓ, with the yāʾ that is read and not written). */
+  private standIns(glyphs: readonly Glyph[], cps: readonly number[]): Glyph[] {
+    const own = this.config.standIn!;
+    const out = glyphs.map((g) => (own[cps[g.cl]] && g.g === this.font.nominalGlyph(own[cps[g.cl]].as) ? { ...g, g: STAND_IN + cps[g.cl] } : { ...g }));
+    const maddah = this.font.nominalGlyph(0x0653), dots = (g: Glyph) => !/^\p{Mn}$/u.test(String.fromCodePoint(cps[g.cl]));
+    out.forEach((s, k) => {
+      if (s.g < STAND_IN && s.g !== maddah) return;
+      const [x0, y0, x1, y1] = this.inkBounds(s.g);
+      if (s.ax > 0) {   // on the line: its width, its marks (before it in the list) moved to its middle
+        const less = s.ax - (x1 - x0 + 2 * SIDE);
+        s.ax -= less;
+        s.dx = SIDE - x0;
+        for (let j = k - 1; j >= 0 && out[j].ax === 0; j--) out[j].dx -= less / 2;
+        return;
+      }
+      // the marks of its letter: those beside it in the list with no advance
+      const marks: Glyph[] = [];
+      for (const d of [-1, 1]) for (let j = k + d; out[j] && out[j].ax === 0; j += d) marks.push(out[j]);
+      const up = y0 + s.dy > 0;
+      for (let n = 0; n < marks.length; n++) {
+        const hit = marks.find((m) => {
+          if (s.g === maddah && !dots(m)) return false;
+          const [a, b, c, e] = this.inkBounds(m.g);
+          return a < c && m.dx + a < s.dx + x1 && m.dx + c > s.dx + x0 && m.dy + b < s.dy + y1 && m.dy + e > s.dy + y0;
+        });
+        if (!hit) break;
+        const [, b, , e] = this.inkBounds(hit.g);
+        s.dy = up ? hit.dy + e + CLEAR - y0 : hit.dy + b - CLEAR - y1;
+      }
+    });
+    return out;
+  }
+
+  /** A stand-in's outline: its letters' (or a dot's), at its height, centred on the ink of the mark it is placed as. */
+  private standInOutline(s: StandIn): PathCommand[] {
+    const [bx0, by0, bx1, by1] = this.inkBounds(this.font.nominalGlyph(s.as)!), cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+    if (s.draw === "dot") return circle(cx, cy, s.height / 2, false);
+    const drawn: PathCommand[] = [];
+    let x = 0;
+    for (const p of this.shapeCps(Array.from(s.draw, (c) => c.codePointAt(0)!))) {
+      for (const c of this.glyphCommands(p.g)) drawn.push({ type: c.type, values: c.values.map((v, i) => v + (i % 2 ? p.dy : x + p.dx)) });
+      x += p.ax;
+    }
+    const [x0, y0, x1, y1] = outlineBounds(drawn), k = s.height / (y1 - y0);
+    return drawn.map((c) => ({ type: c.type, values: c.values.map((v, i) => (i % 2 ? cy + (v - (y0 + y1) / 2) * k : cx + (v - (x0 + x1) / 2) * k)) }));
   }
 
   /** SVG path data, font units, y up, coordinates rounded to 0.01 unit. */

@@ -364,9 +364,11 @@ def _words(view: dict) -> list[dict]:
 
 
 def word_places(it: dict, nxt: str | None) -> list[dict]:
-    """Every madd rule of a word item: its index in the item's rules, kind, wajh, place and reason."""
+    """Every madd rule of a word item: its index among the word's own rules, kind, wajh, place and reason. A rule of a word
+    off the page that the item carries (`off_page`, engine/src/pack.rs `packed`) is not the word's: it has no letter here,
+    and the reader does not count it (web/src/madd.ts)."""
     text = it.get("text") if it.get("text") is not None else it.get("hafs")
-    rs = it.get("rules") or []
+    rs = [r for r in it.get("rules") or [] if not r.get("off_page")]
     out = []
     if not text:
         return out
@@ -414,9 +416,11 @@ def check_place(p: dict, munfasil_qasr: bool = False) -> str:
 
 def page_items(pack: dict) -> list[tuple[dict, str | None]]:
     """Every word item of a page pack (the default view's words, then each variant of `var`) with the text of the word
-    after it on the page (None for the page's last word): what `word_places` reads."""
+    after it: the next on the page, and for the page's last word the pack's `after` (the page ends inside an āyah), else
+    None. What `word_places` reads."""
     ws = _words(pack["view"])
-    nxt = {w["slot"]: (ws[k + 1].get("text") or ws[k + 1].get("hafs")) if k + 1 < len(ws) else None for k, w in enumerate(ws)}
+    nxt = {w["slot"]: (ws[k + 1].get("text") or ws[k + 1].get("hafs")) if k + 1 < len(ws) else pack.get("after")
+           for k, w in enumerate(ws)}
     items = list(ws) + [it for _, table in pack["var"].values() for it in table.values()]
     return [(it, nxt.get(it["slot"])) for it in items]
 

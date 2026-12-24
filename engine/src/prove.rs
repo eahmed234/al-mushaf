@@ -355,5 +355,5 @@ pub fn vectors(x: &Render, r: Rawi, packs: &[&Pack]) -> Res<Vectors> {
         }
     }
     let cases = c.out.into_iter().map(|c| c.0).collect();
-    Ok(Vectors { schema: SCHEMA, rawi: r, canonical: CANONICAL, pack: format!("madinah15/{}/<bundle>.json", r.name()), cases })
+    Ok(Vectors { schema: SCHEMA, rawi: r, canonical: CANONICAL, pack: format!("{}/{}/<bundle>.json", x.l.name, r.name()), cases })
 }

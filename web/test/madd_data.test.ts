@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { bundleOf, PACK_SCHEMA, resolve, type Bundle, type Pack } from "../src/pack.ts";
 import { baseHash } from "../src/stops.ts";
-import { MADD_SCHEMA, MaddData, sideOf, type MaddBundle, type MaddIndex } from "../src/madd_data.ts";
+import { useMaddBase, useMaddOrigin, MADD_SCHEMA, MaddData, sideOf, type MaddBundle, type MaddIndex } from "../src/madd_data.ts";
 import { maddView } from "../src/madd.ts";
 import { maddBaseProblems, maddHeaders, maddTree, maddTreeProblems } from "../scripts/madd_contract.ts";
 import { REPO } from "../scripts/node.ts";
@@ -147,6 +147,8 @@ test("publish: the tree is named by content; a schema or pack schema that is not
   assert.throws(() => maddTree("madinah15", PACK_SCHEMA, { "warsh/p001-008": JSON.stringify({ ...mb, schema: 2 }) }), /schema 2, publishing 1/);
   assert.throws(() => maddTree("madinah15", PACK_SCHEMA, { "warsh/p001-008": JSON.stringify({ ...mb, pack: 4 }) }), /pack schema 4/);
   assert.match(maddHeaders("madinah15"), /^\/madd\/v1\/madinah15\/\*\n  Cache-Control: public, max-age=31536000, immutable\n$/);
+  assert.match(maddHeaders("indopak13", "/indopak13"), /^\/indopak13\/madd\/v1\/indopak13\/\*\n/);
+  assert.throws(() => maddTree("indopak13", PACK_SCHEMA, { "warsh/p001-008": JSON.stringify(mb) }), /of madinah15, publishing indopak13/);
 });
 
 test("publish: a published folder that is not its index is caught: a tampered file, a missing one, a stray one, a wrong name", { skip }, async () => {
@@ -215,4 +217,17 @@ test("built for Warsh: every page of the 76 bundles is the pack page's, and madd
   assert.equal(pages, 604);
   assert.ok(rules > 8000, `${rules} madd rules`);
   assert.equal(forms["no side row"] ?? 0, 0, "a madd rule of a default page with no row");
+});
+
+test("another layout's madd data is fetched under its base, on the origin the app names", async () => {
+  const asked: string[] = [], real = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response("", { status: 404 }); }) as typeof fetch;
+  try {
+    for (const [o, b] of [["", ""], ["", "/indopak13"], ["https://site.example/", "/indopak13"]]) {
+      useMaddOrigin(o);
+      useMaddBase(b);
+      await assert.rejects(new MaddData().index(), /404/);
+    }
+  } finally { globalThis.fetch = real; useMaddOrigin(""); useMaddBase(""); }
+  assert.deepEqual(asked, ["/madd/v1/index.json", "/indopak13/madd/v1/index.json", "https://site.example/indopak13/madd/v1/index.json"]);
 });

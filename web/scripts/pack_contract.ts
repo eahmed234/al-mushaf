@@ -3,6 +3,7 @@
  * apps, and the check that the published tree is what its index says.
  *
  *   pack/v5/index.json                                   the index, fetched first (src/pack.ts `PackIndex`)
+ *   (a second page layout has the same tree under its own prefix, /indopak13/pack/v5/...: site_files.ts `LAYOUTS`)
  *   pack/v5/madinah15/{rawi}/{bundle}.{sha16}.json        8 pages of page packs (engine/src/pack.rs)
  *   pack/v5/options/{rawi}.{sha16}.json                   the options catalogue (src/publish.ts `slimCatalogue`)
  *
@@ -48,6 +49,7 @@ export function packTree(schema: number, layout: string, bundles: Record<string,
     const text = bundles[key];
     const b = JSON.parse(text);
     if (b.schema !== schema) throw new Error(`bundle ${key}: schema ${b.schema}, publishing ${schema}`);
+    if (b.layout !== layout) throw new Error(`bundle ${key}: a pack of ${b.layout}, publishing ${layout}`);
     const pages = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
     const f = named(`${layout}/${key}`, text);
     index.bundles[key] = { ...f, pages: [pages[0], pages[pages.length - 1]] };
@@ -90,6 +92,7 @@ export function packTreeProblems(dir: string): string[] {
     if (!b) continue;
     const [rawi, bundle] = key.split("/");
     if (b.schema !== index.schema || b.rawi !== rawi || b.bundle !== bundle) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
+    if (b.layout !== index.layout) out.push(`${key}: the file is of ${b.layout}, the index of ${index.layout}`);
     const ps = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
     if (ps[0] !== e.pages[0] || ps[ps.length - 1] !== e.pages[1] || ps.length !== e.pages[1] - e.pages[0] + 1)
       out.push(`${key}: pages ${ps[0]}-${ps[ps.length - 1]} (${ps.length}), the index says ${e.pages.join("-")}`);
@@ -107,8 +110,8 @@ export function packTreeProblems(dir: string): string[] {
 }
 
 /** Cloudflare Pages `_headers`: a file named by its content never changes, so it may be cached for good; the index is
- *  left to the default (revalidated on every request). */
-export function cacheHeaders(schema: number, layout: string): string {
+ *  left to the default (revalidated on every request). `base`: the layout's prefix (site_files.ts `baseOf`). */
+export function cacheHeaders(schema: number, layout: string, base = ""): string {
   const forever = "  Cache-Control: public, max-age=31536000, immutable\n";
-  return `/pack/v${schema}/${layout}/*\n${forever}/pack/v${schema}/options/*\n${forever}`;
+  return `${base}/pack/v${schema}/${layout}/*\n${forever}${base}/pack/v${schema}/options/*\n${forever}`;
 }

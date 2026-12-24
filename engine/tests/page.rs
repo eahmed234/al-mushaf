@@ -2,7 +2,7 @@
 //! tests build a page's lines from the spine (any run of words, cut anywhere, even inside an āyah); the real pages take
 //! theirs from data/layout/madinah15.json. Needs the built sources: `../sources`, or `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
-use mushaf_engine::layout::{Layout, Row, RowKind};
+use mushaf_engine::layout::{LAYOUTS, Layout, Row, RowKind};
 use mushaf_engine::page::{Item, Line, Read, Render, Rule, View, WordItem, split_pause, words_of};
 use mushaf_engine::pyjson::{self, COMPACT};
 use mushaf_engine::rawi::Rawi;
@@ -21,7 +21,7 @@ static SOURCES: LazyLock<PathBuf> =
     LazyLock::new(|| std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from));
 static X: LazyLock<Render> = LazyLock::new(|| {
     let m = Mushaf::load(Path::new(".."), &SOURCES.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &SOURCES, m.e).unwrap();
+    let l = Layout::load(Path::new(".."), &SOURCES, m.e, LAYOUTS[0]).unwrap();
     Render { m, l }
 });
 

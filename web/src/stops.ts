@@ -210,12 +210,14 @@ export function stopSlots(row: StopRow, form: number, slot: string, start = 0): 
 
 /** Where the stop data comes from: the site the packs come from, same origin by default (`useStopOrigin` for the app,
  *  whose packs are its own but whose stops are the site's). */
-let origin = "";
+let origin = "", base = "";
 export const useStopOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
+/** The folder of the layout read (src/edition.ts), "" for the default: its stop data is under it. */
+export const useStopBase = (b: string) => { base = b; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
 const fetchJson: FetchJson = async (path) => {
-  const r = await fetch(`${origin}/${path}`);
+  const r = await fetch(`${origin}${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };

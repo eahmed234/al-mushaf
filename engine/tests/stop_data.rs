@@ -4,7 +4,7 @@
 //! built sources: `../sources`, or `MUSHAF_SOURCES`.
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::labels::{Labels, waqf_pages};
-use mushaf_engine::layout::Layout;
+use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::page::{Own, Render, View, WordItem, words_of};
 use mushaf_engine::pack::{At, packed};
 use mushaf_engine::rawi::Rawi;
@@ -21,7 +21,7 @@ use std::sync::LazyLock;
 static X: LazyLock<Render> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
     let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e).unwrap();
+    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
     Render { m, l }
 });
 static LABELS: LazyLock<Labels> = LazyLock::new(|| Labels::load(Path::new("..")).unwrap());

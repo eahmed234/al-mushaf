@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { assetHeaders, buildStamp, notFoundPage, STAMP_INPUTS } from "../scripts/site_files.ts";
+import { appSite, assetHeaders, baseOf, buildStamp, juzProblems, LAYOUTS, notFoundPage, siteLayout, STAMP_INPUTS } from "../scripts/site_files.ts";
 import { cacheHeaders } from "../scripts/pack_contract.ts";
 import { publishedIndex } from "../scripts/node.ts";
 
@@ -22,10 +22,53 @@ test("the headers keep what is named by its content for good: Vite's assets and 
   const h = assetHeaders();
   assert.match(h, /^\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable\n/m);
   assert.match(h, /\/hb-madina\.otf\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(h, /\/indopak\.otf\n {2}Cache-Control: public, max-age=31536000, immutable/);
   // a page, the index and site.json are in none of the rules: they stay revalidated
   for (const never of ["/index.html", "index.json", "site.json", "404.html"]) assert.ok(!h.includes(never), never);
   assert.ok(!/^\/\*$/m.test(h), "no rule for everything");
   assert.ok(cacheHeaders(5, "madinah15").includes("/pack/v5/madinah15/*"), "the pack rules are still its own");
+});
+
+test("a layout's entry: its pages from the built index, its lines from its data file", () => {
+  const lines = (n: number) => Array.from({ length: n }, () => ({}));
+  const file = { layout: "indopak13", pages: [{ page: 2, lines: lines(8) }, { page: 3, lines: lines(13) }, { page: 4, lines: lines(13) }] };
+  const bundles = { "hafs/p001-008": { pages: [2, 3] }, "warsh/p001-008": { pages: [2, 3, 4] } };
+  assert.deepEqual(siteLayout("indopak13", bundles, file), { id: "indopak13", base: "/indopak13", first: 2, last: 4, rows: 13 });
+  assert.equal(baseOf("madinah15"), "", "the first layout's files stay at the root");
+  // broken inputs: another layout's data file; packs that lack a page of the file, at either end
+  assert.throws(() => siteLayout("madinah15", bundles, file), /is the layout indopak13/);
+  assert.throws(() => siteLayout("indopak13", { a: { pages: [2, 3] } }, file), /are pages 2-3, data\/layout\/indopak13\.json has 2-4/);
+  assert.throws(() => siteLayout("indopak13", { a: { pages: [3, 4] } }, file), /are pages 3-4/);
+  // the layouts' own data
+  for (const id of LAYOUTS) {
+    const data = JSON.parse(readFileSync(fileURLToPath(new URL(`../../data/layout/${id}.json`, import.meta.url)), "utf8"));
+    assert.equal(data.layout, id);
+  }
+});
+
+test("the juzʾ per page: from the layout's first page to its last, 1 to 30, none before", () => {
+  const juz = [null, ...Array.from({ length: 30 }, (_, i) => i + 1)];   // pages 2-31
+  assert.deepEqual(juzProblems(juz, 2, 31), []);
+  assert.deepEqual(juzProblems(juz.slice(1), 1, 30), []);
+  const broken = (at: number, v: unknown) => { const j: unknown[] = [...juz]; j[at] = v; return juzProblems(j, 2, 31); };
+  assert.notDeepEqual(broken(0, 1), [], "a page the layout has not");
+  assert.notDeepEqual(broken(5, null), [], "a page with no juzʾ");
+  assert.notDeepEqual(broken(5, 4), [], "a step back");
+  assert.notDeepEqual(broken(5, 8), [], "a gap");
+  assert.notDeepEqual(broken(30, 29), [], "not ending at 30");
+  assert.notDeepEqual(juzProblems(juz.slice(0, 30), 2, 31), [], "a page short");
+  assert.notDeepEqual(juzProblems([null, ...juz.slice(2)], 2, 30), [], "not beginning at 1");
+  const hole = [...juz];
+  delete hole[7];
+  assert.notDeepEqual(juzProblems(hole, 2, 31), [], "a hole");
+});
+
+test("the app's site.json lists the first layout alone", () => {
+  const layouts = LAYOUTS.map((id) => ({ id, base: baseOf(id), first: 1, last: 2, rows: 3 }));
+  assert.deepEqual(appSite({ layout: LAYOUTS[0], layouts }).layouts, [layouts[0]]);
+  assert.throws(() => appSite({ layout: LAYOUTS[1], layouts }), /the app ships madinah15/);
+  assert.throws(() => appSite({ layout: LAYOUTS[0], layouts: [layouts[1]] }), /the app ships madinah15/);
+  assert.throws(() => appSite({}), /the app ships madinah15/);
 });
 
 test("the build stamp: the commit, the day, and a flag for uncommitted inputs", () => {
@@ -47,4 +90,21 @@ test("published (npm run assets): the index carries its build, and the site has 
   assert.match(idx.build?.date ?? "", /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(readFileSync(pub("404.html"), "utf8"), notFoundPage());
   assert.ok(readFileSync(pub("_headers"), "utf8").includes(assetHeaders()));
+});
+
+test("published (npm run assets): a site.json a layout, each listing both and naming the one set of shawāhid", { skip: built }, () => {
+  const sites = LAYOUTS.map((id) => JSON.parse(readFileSync(pub(`${baseOf(id).slice(1)}/site.json`), "utf8")));
+  assert.deepEqual(sites.map((s) => s.layout), [...LAYOUTS]);
+  assert.deepEqual(sites[0].layouts, sites[1].layouts);
+  assert.deepEqual(sites[0].layouts, [{ id: "madinah15", base: "", first: 1, last: 604, rows: 15 }, { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 }]);
+  assert.equal(sites[0].shawahid, sites[1].shawahid);
+  assert.ok(existsSync(pub(sites[0].shawahid)));
+  for (const [i, s] of sites.entries()) {
+    const { first, last, base } = sites[0].layouts[i];
+    assert.equal(s.surahs.length, 114, s.layout);
+    if (s.juz) assert.deepEqual(juzProblems(s.juz, first, last), [], s.layout);
+    for (const a of Object.values(s.ayat) as { file: string }[]) assert.ok(existsSync(pub(`${base.slice(1)}/${a.file}`)), `${s.layout} ${a.file}`);
+    assert.ok(readFileSync(pub("_headers"), "utf8").includes(`${base}/pack/v5/${s.layout}/*`), s.layout);
+  }
+  for (const f of ["indopak.otf", "indopak.otf.LICENSE.txt"]) assert.ok(existsSync(pub(f)), f);
 });

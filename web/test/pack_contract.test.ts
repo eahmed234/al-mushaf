@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { PACK_SCHEMA, packIndexPath } from "../src/pack.ts";
+import { PACK_SCHEMA, packIndexPath, type PackIndex } from "../src/pack.ts";
 import { cacheHeaders, packTree, packTreeProblems, publishBundle, sha256 } from "../scripts/pack_contract.ts";
-import { PUBLISHED_PACKS, publishedIndex, REPO } from "../scripts/node.ts";
+import { REPO } from "../scripts/node.ts";
+import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
 
 /** A built bundle as engine/src/build.rs writes it: `hash` is of the pages as built. */
 const built = (inputHash: string, word = "ٱلۡحَمۡدُ") => ({
@@ -85,16 +86,36 @@ test("cache headers: content-named files cached for good, the index not", () => 
   const h = cacheHeaders(PACK_SCHEMA, "madinah15");
   assert.match(h, /^\/pack\/v5\/madinah15\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m);
   assert.ok(!/index\.json|\/pack\/v5\/\*/.test(h), "no rule reaches the index");
+  const other = cacheHeaders(PACK_SCHEMA, "indopak13", "/indopak13");
+  assert.deepEqual(other.match(/^\/\S+$/gm), ["/indopak13/pack/v5/indopak13/*", "/indopak13/pack/v5/options/*"]);
 });
 
-const published = publishedIndex();
-test("the published tree (web/public) is its index, and holds every built bundle", { skip: !published && "no published packs (npm run assets)" }, () => {
-  assert.deepEqual(packTreeProblems(PUBLISHED_PACKS), []);
-  assert.equal(published!.schema, PACK_SCHEMA);
-  const builtIndex = join(REPO, "build/pack/madinah15/index.json");
-  if (existsSync(builtIndex)) {
-    const b = JSON.parse(readFileSync(builtIndex, "utf8"));
-    assert.deepEqual(Object.keys(published!.bundles).sort(), Object.keys(b.bundles).sort());
+test("a bundle of another layout is neither published into a tree nor passed in one", () => {
+  const text = publishBundle(built("1"), "t");
+  assert.throws(() => packTree(PACK_SCHEMA, "indopak13", { "hafs/p001-008": text }, {}), /a pack of madinah15, publishing indopak13/);
+  const root = mkdtempSync(join(tmpdir(), "packs-"));
+  try {
+    const dir = join(root, `v${PACK_SCHEMA}`), t = packTree(PACK_SCHEMA, "madinah15", { "hafs/p001-008": text }, {});
+    for (const [f, x] of t.files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), x); }
+    writeFileSync(join(dir, "index.json"), JSON.stringify({ ...t.index, layout: "indopak13" }));
+    assert.deepEqual(packTreeProblems(dir), ["hafs/p001-008: the file is of madinah15, the index of indopak13"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
-  assert.deepEqual(Object.keys(published!.options).sort(), [...new Set(Object.keys(published!.bundles).map((k) => k.split("/")[0]))].sort());
 });
+
+for (const layout of LAYOUTS) {
+  const dir = join(REPO, "web/public", baseOf(layout), `pack/v${PACK_SCHEMA}`);
+  const published: PackIndex | null = existsSync(join(dir, "index.json")) ? JSON.parse(readFileSync(join(dir, "index.json"), "utf8")) : null;
+  test(`the published tree of ${layout} is its index, and holds every built bundle`, { skip: !published && "no published packs (npm run assets)" }, () => {
+    assert.deepEqual(packTreeProblems(dir), []);
+    assert.equal(published!.schema, PACK_SCHEMA);
+    assert.equal(published!.layout, layout);
+    const builtIndex = join(REPO, "build", baseOf(layout), `pack/${layout}/index.json`);
+    if (existsSync(builtIndex)) {
+      const b = JSON.parse(readFileSync(builtIndex, "utf8"));
+      assert.deepEqual(Object.keys(published!.bundles).sort(), Object.keys(b.bundles).sort());
+    }
+    assert.deepEqual(Object.keys(published!.options).sort(), [...new Set(Object.keys(published!.bundles).map((k) => k.split("/")[0]))].sort());
+  });
+}

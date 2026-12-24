@@ -8,7 +8,11 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::ops::RangeInclusive;
 use std::path::Path;
+
+/// The layouts there are (`data/layout/{name}.json`), the default first.
+pub const LAYOUTS: [&str; 2] = ["madinah15", "indopak13"];
 
 /// A line of a page.
 #[derive(Clone, Debug, PartialEq)]
@@ -79,7 +83,10 @@ pub struct Count {
 }
 
 pub struct Layout {
-    pub pages: Vec<Vec<Row>>,
+    pub name: &'static str,
+    /// The print's number of the first page.
+    first: u32,
+    pages: Vec<Vec<Row>>,
     pub font: Font,
     /// The sūrahs' Arabic names, where the file that has them is there.
     pub surahs: HashMap<u32, String>,
@@ -96,15 +103,20 @@ fn json<T: DeserializeOwned>(path: &Path) -> Res<T> {
 }
 
 impl Layout {
-    /// `sources`: the private inputs (the font, KFGQPC's data).
-    pub fn load(root: &Path, sources: &Path, e: &Engine) -> Res<Layout> {
+    /// `sources`: the private inputs (the font, KFGQPC's data). `name`: one of [`LAYOUTS`].
+    pub fn load(root: &Path, sources: &Path, e: &Engine, name: &str) -> Res<Layout> {
+        let known = LAYOUTS.into_iter().find(|l| *l == name);
+        let name = known.ok_or_else(|| format!("no layout {name}: {}", LAYOUTS.join(" ")))?;
         let dir = root.join("data/layout");
         let font = sources.join("digitalkhatt/digitalkhatt-js/hb-madina.otf");
         let bytes = std::fs::read(&font).map_err(|e| format!("{}: {e}", font.display()))?;
         let u = |c: char| format!("U+{:04X}", c as u32);
         let (prints, by_rawi) = signs(json(&dir.join("signs.json"))?)?;
+        let (first, pages) = pages(&dir.join(format!("{name}.json")), name, e)?;
         Ok(Layout {
-            pages: pages(&dir.join("madinah15.json"), e)?,
+            name,
+            first,
+            pages,
             font: Font {
                 file: "hb-madina.otf".into(),
                 sha256: Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect(),
@@ -119,8 +131,18 @@ impl Layout {
         })
     }
     pub fn page(&self, n: u32) -> Res<&[Row]> {
-        let p = (n as usize).checked_sub(1).and_then(|i| self.pages.get(i));
-        p.map(|p| &p[..]).ok_or_else(|| format!("page {n} not in 1-{}", self.pages.len()))
+        let p = n.checked_sub(self.first).and_then(|i| self.pages.get(i as usize));
+        let no = || format!("{}: page {n} not in {}-{}", self.name, self.first, self.numbers().end());
+        p.map(|p| &p[..]).ok_or_else(no)
+    }
+    /// The pages, by the print's own numbers.
+    pub fn numbers(&self) -> RangeInclusive<u32> {
+        self.first..=self.first + self.pages.len() as u32 - 1
+    }
+    /// The page a word is on.
+    pub fn page_of(&self, s: Slot) -> Option<u32> {
+        let on = |p: &Vec<Row>| p.iter().any(|r| matches!(&r.kind, RowKind::Text(ws) if ws.contains(&s)));
+        self.numbers().zip(&self.pages).find(|(_, p)| on(p)).map(|x| x.0)
     }
     pub fn signs(&self, r: Rawi) -> &Signs {
         &self.prints[&self.sources[r.index()].file]
@@ -139,7 +161,19 @@ impl Layout {
     }
 }
 
-fn pages(path: &Path, e: &Engine) -> Res<Vec<Vec<Row>>> {
+/// The first page's number, where a file is of the layout asked for and its pages are numbered without a gap.
+fn first_page(name: &str, layout: &str, numbers: &[u32]) -> Res<u32> {
+    if layout != name {
+        return Err(format!("the layout is {layout}, not {name}"));
+    }
+    if let Some(w) = numbers.windows(2).find(|w| w[1] != w[0] + 1) {
+        return Err(format!("page {} after page {}", w[1], w[0]));
+    }
+    numbers.first().copied().filter(|n| *n > 0).ok_or_else(|| "no page 1 or after it".into())
+}
+
+/// The first page's number, and the pages.
+fn pages(path: &Path, name: &str, e: &Engine) -> Res<(u32, Vec<Vec<Row>>)> {
     #[derive(Deserialize)]
     #[serde(tag = "type", rename_all = "snake_case")]
     enum In {
@@ -149,10 +183,12 @@ fn pages(path: &Path, e: &Engine) -> Res<Vec<Vec<Row>>> {
     }
     #[derive(Deserialize)]
     struct Page {
+        page: u32,
         lines: Vec<In>,
     }
     #[derive(Deserialize)]
     struct File {
+        layout: String,
         pages: Vec<Page>,
     }
     let at = |s: Slot| e.d.at(s).ok_or_else(|| format!("{}: {s} is no word", path.display()));
@@ -167,7 +203,10 @@ fn pages(path: &Path, e: &Engine) -> Res<Vec<Vec<Row>>> {
         })
     };
     let f: File = json(path)?;
-    f.pages.into_iter().map(|p| p.lines.into_iter().map(row).collect()).collect()
+    let numbers: Vec<u32> = f.pages.iter().map(|p| p.page).collect();
+    let first = first_page(name, &f.layout, &numbers).map_err(|e| format!("{}: {e}", path.display()))?;
+    let pages = f.pages.into_iter().map(|p| p.lines.into_iter().map(row).collect()).collect::<Res<_>>()?;
+    Ok((first, pages))
 }
 
 #[derive(Deserialize)]
@@ -290,4 +329,17 @@ fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
         Ok(Count { name: x.count.clone(), ends })
     };
     Rawi::all().map(of).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_pages_of_a_file() {
+        assert_eq!(first_page("a", "a", &[2, 3, 4]), Ok(2));
+        for (layout, numbers) in [("b", &[1, 2][..]), ("a", &[1, 3]), ("a", &[1, 1]), ("a", &[2, 1]), ("a", &[0, 1]), ("a", &[])] {
+            assert!(first_page("a", layout, numbers).is_err(), "{layout} {numbers:?}");
+        }
+    }
 }

@@ -19,7 +19,8 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 
 | What | State |
 |---|---|
-| Reading packs | all twenty ruwāt, all 604 pages, 1,520 bundles; the proof reads about 99,000 readings back, 0 wrong ([docs/packs.md](docs/packs.md)) |
+| Reading packs | all twenty ruwāt in two page layouts, the Madinah print's 604 pages (1,520 bundles) and a 13-line Indo-Pak print's 847 (2,120); each proof reads about 100,000 readings back, 0 wrong ([docs/packs.md](docs/packs.md)) |
+| Page and script | 15 or 13 lines, Madinah or IndoPak script, each a setting of the reader (View). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps have the script, not the 13 lines |
 | Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
 | Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops, night colours, offline. Touch tried in a headless browser only; no phone or screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
 | Madd, lām and rāʾ signs | live for Warsh, on by default ([docs/decisions.md](docs/decisions.md), "Marks, not bars"). Not done: the other nineteen ruwāt, stop forms, compare mode, native apps |
@@ -77,8 +78,13 @@ pages and what the engine does now.
 6. **Counts:** 73:15:11 for the Makkī is counted (faraid 69, bayan 257) and the default leaves it out (a test; no
    page moves). The twelve ruwāt KFGQPC does not print take the numbering `kufi`; the books name the Dimashqī for Ibn
    ʿĀmir, the Baṣrī for Yaʿqūb, the Madanī for Abū Jaʿfar.
-7. **The farsh options' `reading` phrases** (2,077 distinct, about 9,200 words): keep them in this public repo, or take them out?
-8. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+7. **7:112:3 and 10:79:5, سحار for Ḥamzah's two, al-Kisāʾī's two and Khalaf's two:** the text in `data/farsh_text` has a kasrah
+   under the ḥāʾ; its own row and the page say fatḥah with shaddah (wafi 273). Correcting it moves 12 rows of the record.
+8. **The IndoPak script:** the 710 pairs of words that the Indo-Pak muṣḥafs write with other letters
+   (`node web/scripts/indopak_text.ts` lists them): keep the rāwī's rasm at all, or follow those muṣḥafs for Ḥafṣ? Abū
+   Jaʿfar's ikhfāʾ at خ and غ does not show in it (render.md): a sign for it, or none? The print's own pause signs, or the app's as now?
+9. **The farsh options' `reading` phrases** (2,077 distinct, about 9,200 words): keep them in this public repo, or take them out?
+10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).

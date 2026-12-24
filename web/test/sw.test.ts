@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { beyondCap, cacheable, carryOver, DATA_CACHE, rightBytes, route, selfRemove, shellOf, strangers, SW_HEADERS, worker } from "../src/sw.ts";
 import { shouldRegister } from "../src/sw.register.ts";
 import viteConfig, { SW_OFF } from "../vite.config.ts";
+import { baseOf, LAYOUTS } from "../scripts/site_files.ts";
 
 const O = "https://site.test";
 const get = (path: string, more: object = {}) => ({ url: new URL(path, O).href, method: "GET", mode: "cors", ...more });
@@ -28,6 +29,56 @@ test("which requests are whose", () => {
   assert.equal(route(nav("/hb-madina.otf.LICENSE.txt"), O), "pass");
   for (const p of ["/hb-madina.otf", "/sw.js", "/build.json"]) assert.equal(of(p), "pass", p);
   assert.equal(of("/pack/v5/madinah15/hafs/p001-008.0123.json"), "pass", "a name that is not a content hash is not kept for good");
+});
+
+test("every layout's files are routed as the first's are, the second font too", () => {
+  const of = (p: string) => route(get(p), O), h = "0123456789abcdef";
+  for (const id of LAYOUTS) {
+    const b = baseOf(id);
+    for (const p of [`${b}/pack/v5/${id}/hafs/p001-008.${h}.json`, `${b}/pack/v5/options/hafs.${h}.json`, `${b}/stop/v1/${id}/hafs/p001-008.${h}.json`, `${b}/madd/v1/${id}/warsh/p001-008.${h}.json`])
+      assert.equal(of(p), "fixed", p);
+    for (const p of [`${b}/site.json`, `${b}/pack/v5/index.json`, `${b}/stop/v1/index.json`, `${b}/madd/v1/index.json`, `${b}/ayat/kufi.json`, `${b}/page/${id}/hafs_p002.json`])
+      assert.equal(of(p), "fresh", p);
+  }
+  assert.equal(of("/indopak.otf?v=123"), "fixed");
+  // not ours: the font with no hash, its licence, a prefix no layout has, a layout's copy of what is at the root once
+  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", `/other13/pack/v5/index.json`, "/indopak13/manifest.webmanifest", `/indopak13/shawahid/v1/shawahid.${h}.json`])
+    assert.equal(of(p), "pass", p);
+});
+
+test("the second font is not of the shell: kept when used, past a new build's worker, one version of it", async () => {
+  assert.ok(!shellOf(["index.html", "hb-madina.otf", "indopak.otf", "indopak13/site.json"], "abc").some((p) => p.includes("indopak")));
+  const font = () => new Response("glyphs", { headers: { "content-type": "font/otf" } });
+  const caches = fakeCaches();
+  const old = rig({ ...site(), "/indopak.otf": font }, { caches });
+  await old.w.install();
+  await old.ask(get("/indopak.otf?v=1")); await old.settle();
+  assert.deepEqual([...caches.all.get(DATA_CACHE)!.keys()], [`${O}/indopak.otf?v=1`]);
+  assert.ok(![...caches.all.get(old.w.shellName)!.keys()].some((k) => k.includes("indopak")));
+  const next = rig({ ...site(), "/indopak.otf": font }, { id: "two", caches });
+  await next.w.install();
+  await next.w.activate();
+  next.net.down = true;
+  assert.equal((await next.ask(get("/indopak.otf?v=1"))).text, "glyphs", "offline after an update");
+  // a font that cannot be had leaves the one there; a new one replaces it
+  await assert.rejects(next.ask(get("/indopak.otf?v=2")), /Failed to fetch/);
+  next.net.down = false;
+  await next.ask(get("/indopak.otf?v=2")); await next.settle();
+  assert.deepEqual([...caches.all.get(DATA_CACHE)!.keys()], [`${O}/indopak.otf?v=2`]);
+});
+
+test("a changed index of the second layout carries its own files over", async () => {
+  const file = (body: string) => `indopak13/hafs/p001-008.${hex(body)}.json`;
+  const serve = (body: string) => ({
+    "/indopak13/pack/v5/index.json": () => json({ bundles: { "hafs/p001-008": { file: file(body) } }, options: {} }),
+    [`/indopak13/pack/v5/${file(body)}`]: () => json(body),
+  });
+  const caches = fakeCaches();
+  const first = rig(serve("v1"), { caches });
+  await first.ask(get("/indopak13/pack/v5/index.json")); await first.ask(get(`/indopak13/pack/v5/${file("v1")}`)); await first.settle();
+  const next = rig(serve("v2"), { caches });
+  await next.ask(get("/indopak13/pack/v5/index.json")); await next.settle();
+  assert.ok(caches.all.get(DATA_CACHE)!.has(`${O}/indopak13/pack/v5/${file("v2")}`));
 });
 
 test("only a whole, successful, same-origin answer of the right sort is kept", () => {

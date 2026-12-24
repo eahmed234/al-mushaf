@@ -32,6 +32,7 @@ test_madd_data.MaddData.test_a_changed_row_with_the_index_made_to_agree_is_caugh
 test_madd_data.MaddData.test_the_index_alifs_pack_and_rawi_are_held
 test_madd_data.MaddData.test_a_rawi_not_built_or_not_asked_for_is_caught
 test_madd_data.MaddData.test_no_index_is_a_problem_not_a_crash
+test_madd_data.MaddData.test_another_layout_is_written_under_its_name_and_held_to_it
 
 # books/ (the printed muṣḥaf PDFs, books/*-ED-6.pdf) and build/page (the page views) are not in the repo
 test_print_colour.HishamIbrahim.test_the_print_colours_the_five

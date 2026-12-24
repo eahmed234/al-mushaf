@@ -1,11 +1,14 @@
 /** The options preview: pick a rāwī and a page (or a sūrah), see it drawn, and switch every option the uṣūl or the
  *  farsh offer for that rāwī. Pages come from the reading packs (pack/v{PACK_SCHEMA}/index.json, the files the apps
  *  read too: docs/packs.md; src/pack.ts resolves any choice by lookup); a page with no pack, where a rāwī has one
- *  exported, is a default view only. State lives in the URL hash. The page knows no
- *  qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the packs'. */
-import { MADINA, Shaper } from "./shape.ts";
+ *  exported, is a default view only. The page layout and the script are settings (src/edition.ts). State lives in the URL
+ *  hash. The page knows no qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the
+ *  packs'. */
+import { INDOPAK, MADINA, Shaper } from "./shape.ts";
+import { indopakView, respell, respellPhrase } from "./indopak.ts";
+import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, readSettings, SCRIPT_NOTICE, textWidth, withLayout, wordSlots, type Layout, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
-import { fitDigitalKhatt, fitMadina, fitWidth } from "./justify.ts";
+import { fitDigitalKhatt, fitMadina } from "./justify.ts";
 import { layoutSpaced, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
 import { prefetchAround } from "./prefetch.ts";
 import { PHONE } from "./screen.ts";
@@ -13,15 +16,15 @@ import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
 import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Pack, type Refusal } from "./pack.ts";
-import { packSource } from "./source.ts";
+import { packSource, webSource } from "./source.ts";
 import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
 import { versionLine } from "./version.ts";
 import { ayahPage, foldArabic, foldLatin, matchSurahs, type AyahIndex } from "./nav.ts";
 import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
-import { MaddData } from "./madd_data.ts";
+import { MaddData, useMaddBase } from "./madd_data.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
-import { chosenValue, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, type AtStop, type StopBundle, type StopRow } from "./stops.ts";
+import { chosenValue, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopRow } from "./stops.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
 import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
@@ -48,8 +51,8 @@ const optBtn = $<HTMLButtonElement>("options-open"), keyBtn = $<HTMLButtonElemen
 const gotoBtn = $<HTMLButtonElement>("goto-open"), posBtn = $<HTMLButtonElement>("pos"), keyEl = $("key"), viewEl = $("view-menu");
 const rawiBtn = $<HTMLButtonElement>("rawi-open"), rawiSheet = $("rawi-sheet"), gotoEl = $("goto");
 const zoomBtn = $<HTMLButtonElement>("zoom-mode"), zoomMenu = $("zoom-menu");
-const firstRunBox = $("firstrun"), linkNote = $("linknote"), live = $("live");
-const topNotes = [firstRunBox, linkNote];
+const firstRunBox = $("firstrun"), linkNote = $("linknote"), editionNote = $("editionnote"), live = $("live");
+const topNotes = [firstRunBox, linkNote, editionNote];
 const cmpBtn = $<HTMLButtonElement>("cmp-open"), cmpDone = $<HTMLButtonElement>("cmp-done"), cmpA = $<HTMLButtonElement>("cmp-a"), cmpB = $<HTMLButtonElement>("cmp-b");
 /** `?dev`: the margin line numbers, the timing line, the Painter choice, the slot range in the heading, an error's stack. */
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -86,14 +89,59 @@ interface Site {
 }
 
 const t0 = performance.now();
-// each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
-const [shaper, site, source] = await Promise.all([
+/** A stored value, or null where the browser keeps none. */
+function kept(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+/** The reader's two settings as stored (src/edition.ts): the page layout and the script. */
+const settings = readSettings(kept(EDITION_STORE));
+const keepSettings = () => { try { localStorage.setItem(EDITION_STORE, JSON.stringify(settings)); } catch { /* private mode: the link holds the layout */ } };
+
+const loadMadina = () =>
   // the font's URL carries the hash of its bytes (vite.config.ts), so the browser may keep it for good (_headers)
   fetchBytes(`/${MADINA.file}${typeof __FONT_V__ === "string" ? `?v=${__FONT_V__}` : ""}`, { what: "the font", headersMs: 30_000, stallMs: 30_000 })
-    .then((b) => during("the text shaper would not start", () => Shaper.load(b, MADINA))),
-  fetchJson<Site>("/site.json", { what: "the site's list of sūrahs and ruwāt (site.json)" }),
-  packSource(),   // the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
+    .then((b) => during("the text shaper would not start", () => Shaper.load(b, MADINA)));
+/** The IndoPak script's shaper: its font is fetched only when the script is chosen; a failure is forgotten. */
+let indopak: Promise<Shaper> | null = null;
+function loadIndopak(): Promise<Shaper> {
+  if (!indopak) {
+    indopak = fetchBytes(`/${INDOPAK.file}${typeof __FONT_IP_V__ === "string" ? `?v=${__FONT_IP_V__}` : ""}`, { what: "the IndoPak font", headersMs: 30_000, stallMs: 30_000 })
+      .then((b) => Shaper.load(b, INDOPAK));
+    indopak.catch(() => { indopak = null; });
+  }
+  return indopak;
+}
+const siteJson = (base: string) => fetchJson<Site>(`${base}/site.json`, { what: "the site's list of sūrahs and ruwāt (site.json)" });
+/** A layout's files: its site.json and its packs, under its base. */
+async function loadLayout(l: Layout) {
+  const [site, source] = await Promise.all([siteJson(l.base), webSource(l.base)]);
+  if (source.index.layout !== l.id) throw new Error(`${l.base}: the packs are of ${source.index.layout}, not ${l.id}`);
+  return { site, source };
+}
+// each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
+const [madina, opened, ip] = await Promise.all([
+  loadMadina(),
+  // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
+  siteJson("").then(async (root) => {
+    const layouts = offeredLayouts(root);
+    const got = await openLayout(linkLayout(location.hash, location.search) ?? settings.layout, layouts, async (l) =>
+      // the default: the site's own packs (the web demo) or the app's store (app.ts); src/source.ts
+      l.base ? loadLayout(l) : { site: root, source: await packSource() });
+    return { ...got, layouts, root };
+  }),
+  // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
+  settings.script === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null,
 ]);
+/** The layout read, and those the site offers (src/edition.ts): one for the life of the document. */
+const { layout, layouts } = opened;
+const { site, source } = opened.files;
+/** The verses of the rulings are the root's alone. */
+const shawahidFile = opened.root.shawahid;
+useStopBase(layout.base);
+useMaddBase(layout.base);
+/** The script drawn, and its shaper: everything on the page and every word drawn beside it. */
+let script: Script = ip ? "indopak" : "madinah";
+let shaper = ip ?? madina;
 const packIndex = source.index;
 $("version").textContent = versionLine(packIndex);   // which data this is, for a bug report (the View sheet's last line)
 /** Per rāwī: [bundle, first page, last page, file]. */
@@ -117,17 +165,19 @@ for (const r of ruwat) {
   const ps = new Set<number>();
   for (const [, a, b] of bundles[r]) for (let p = a; p <= b; p++) ps.add(p);
   for (const p of site.views.ruwat[r] ?? []) ps.add(p);
-  pagesOf.set(r, [...ps].sort((a, b) => a - b));
+  pagesOf.set(r, [...ps].filter((p) => p >= layout.first && p <= layout.last).sort((a, b) => a - b));
 }
 const bundleAt = (rawi: string, page: number) => bundles[rawi]?.find(([, a, b]) => page >= a && page <= b);
 const hasPack = (rawi: string, page: number) => bundleAt(rawi, page) !== undefined;
 const lastPackPage = (rawi: string) => Math.max(...bundles[rawi].map((b) => b[2]));
 
 const cache = new Map<string, Promise<unknown>>();
+/** A file of the layout read, by its name in site.json. */
+const atBase = (file: string) => `${layout.base}/${file}`;
 /** A file by name: a page view from the site (`url`), else a pack file (relative to the index) from the pack source. */
 function get<T>(file: string, url = false): Promise<T> {
   if (!cache.has(file)) {
-    const p = url ? fetchJson("/" + file, { what: `the page view ${file}` }) : source.json(file);
+    const p = url ? fetchJson(atBase(file), { what: `the page view ${file}` }) : source.json(file);
     p.catch(() => cache.delete(file));
     cache.set(file, p);
   }
@@ -149,6 +199,33 @@ async function loadCat(rawi: string): Promise<Catalogue> {
 }
 const defaults = new WeakMap<Pack, PageView>();
 const defaultOf = (p: Pack) => { if (!defaults.has(p)) defaults.set(p, defaultView(p)); return defaults.get(p)!; };
+/** The āyah indexes, one per numbering (site.json `ayat`), loaded when first needed. */
+const ayahIx = new Map<string, Promise<AyahIndex>>();
+function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
+  const a = site.ayat?.[rawi];
+  if (!a) return null;
+  if (!ayahIx.has(a.file)) {
+    const p = fetchJson<{ surahs: AyahIndex }>(atBase(a.file), { what: `the āyah index ${a.file}` }).then((j: { surahs: AyahIndex }) => j.surahs);
+    p.catch(() => ayahIx.delete(a.file));
+    ayahIx.set(a.file, p);
+  }
+  return ayahIx.get(a.file)!;
+}
+/** The page of the layout read that holds a word (a change of layout keeps the reader at the same words). */
+async function pageOfSlot(rawi: string, slot: string): Promise<number> {
+  const ps = pagesOf.get(rawi)!;
+  const [surah, ayah] = slot.split(":").map(Number);
+  let guess = ps[0];
+  try {
+    // a slot is numbered as Ḥafṣ counts; the words of the pages settle what the index does not
+    const ix = await (ayahIndexOf("hafs") ?? ayahIndexOf(rawi));
+    guess = (ix && ayahPage(ix, surah, ayah)) || guess;
+    return await findPage(slot, guess, ps[0], ps[ps.length - 1], async (page) => wordSlots((await loadPack(rawi, page))?.view ?? await loadView(rawi, page)));
+  } catch (e) {
+    console.error(e);
+    return guess;   // (the draw says what would not load)
+  }
+}
 
 // --- state -------------------------------------------------------------------------------------------
 
@@ -192,7 +269,7 @@ let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
 const READER = "al-mushaf:reader:v1";
-let resumed: { rawi: string; page: number; zoom?: Zoom; colour?: PageColour; folded?: boolean } | null = null;
+let resumed: (SavedPlace & { rawi: string; zoom?: Zoom; colour?: PageColour; folded?: boolean }) | null = null;
 try { resumed = JSON.parse(localStorage.getItem(READER) ?? "null"); } catch { /* storage off or bad */ }
 /** The page size (per device, kept with the reader's place, never in the hash). `null`: nothing chosen, the screen's
  *  default (fitPages: the whole page; on a screen wider than a phone where that page would be narrower than 560 px, a
@@ -239,6 +316,8 @@ async function applyHash(hash: string) {
   const q = new URLSearchParams(location.search);   // the earlier ?rawi=&page= links
   // nothing in the URL: where the reader left off (stored by saveState)
   const resume = !/(?:^#|&)(?:r|p)=/.test(hash) && !q.has("rawi") && resumed && pagesOf.has(resumed.rawi) ? resumed : null;
+  // a link to a layout that is not here: its page number is another print's, so the reader's own place is taken
+  const asks = linkLayout(hash, location.search), foreign = asks !== null && asks !== layout.id;
   const asked = requestedRawi(hash, location.search);
   const r0 = asked ?? resume?.rawi ?? "warsh";
   const rawi = pagesOf.has(r0) ? r0 : "warsh";
@@ -247,7 +326,13 @@ async function applyHash(hash: string) {
   await loadCat(rawi);
   const s = decodeHash(hash, wujuhOf(rawi));
   rawiSel.value = rawi;
-  pageIn.value = String(s.page ?? q.get("page") ?? resume?.page ?? pagesOf.get(rawi)![0]);
+  // the page: the word a change of layout names, else the link's, else where the reader left off (by its word, where
+  // that was on another layout)
+  const place = (resume || foreign) && resumed ? placeIn(resumed, layout.id) : {};
+  const word = linkSlot(hash) ?? (foreign ? place.slot : undefined);
+  const given = foreign ? undefined : s.page ?? q.get("page") ?? undefined;
+  const at = word ?? (given === undefined && place.page === undefined ? place.slot : undefined);
+  pageIn.value = String(at ? await pageOfSlot(rawi, at) : given ?? place.page ?? pagesOf.get(rawi)![0]);
   if (/(?:^#|&)c=/.test(hash)) { choices[rawi] = s.choice; leftOut.delete(rawi); }
   why = null;
   hlBox.checked = s.highlight ?? false;
@@ -261,17 +346,28 @@ async function applyHash(hash: string) {
 }
 await applyHash(location.hash);
 
+/** The layout is changing and the next load is on its way: nothing more is written. */
+let leaving = false;
 function saveState(page: number) {
+  if (leaving) return;
   const rawi = rawiSel.value;
-  const h = encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked, madd: maddBox.checked }, wujuhOf(rawi));
+  const h = withLayout(encodeHash({ rawi, page, choice: choices[rawi] ?? {}, highlight: hlBox.checked, marks: marks.checked, fit: fitSel.value as "justified" | "digitalkhatt" | "natural", cmp: cmpRawi ?? undefined, ruku: rukuBox.checked, madd: maddBox.checked }, wujuhOf(rawi)), layout.id);
   // F12: a deliberate jump is a history entry (Back returns); a page turn or a toggle replaces the current one
   const push = pushNext, next = new URL(h, location.href).hash, moved = next !== stateHash;
   pushNext = false;
   stateHash = next;
   if (moved) back.write(push);
+  storePlace(page);
+}
+/** The choices and the place, kept: the page with the layout it is a page of, and (once it is read) the word it begins
+ *  with, by which another layout finds it. */
+function storePlace(page: number) {
+  if (leaving) return;
+  const rawi = rawiSel.value, own = current[0];
+  const slot = own && own.rawi === rawi && own.page === page ? wordSlots(own.view)[0] : undefined;
   try {
     localStorage.setItem(STORE, JSON.stringify({ choices, atStop }));
-    localStorage.setItem(READER, JSON.stringify({ rawi, page, ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}), ...(folded ? { folded } : {}) }));
+    localStorage.setItem(READER, JSON.stringify({ rawi, page, layout: layout.id, ...(slot ? { slot } : {}), ...(zoom ? { zoom: { ...zoom, v: 2 } } : {}), ...(colour !== "paper" ? { colour } : {}), ...(folded ? { folded } : {}) }));
   } catch { /* private mode: the URL still holds it */ }
 }
 
@@ -356,7 +452,10 @@ for (const el of [marks, painter, fitSel, hlBox, rukuBox, maddBox]) el.addEventL
 for (const el of [rawiSel, fitSel, painter, pageIn]) el.addEventListener("change", () => el.blur());
 // Back and Forward (the entries the jumps pushed), and a hash set from outside (the scripts, a link)
 async function onNavigate() {
-  if (location.hash === stateHash) return;
+  if (leaving || location.hash === stateHash) return;
+  // a link or a history entry of the other layout: the document is loaded again on it
+  const asks = linkLayout(location.hash, location.search);
+  if (asks && asks !== layout.id && layouts.some((l) => l.id === asks)) { location.reload(); return; }
   turner.cancel();
   endStop();
   await applyHash(location.hash);
@@ -641,18 +740,6 @@ const tabs = ["surah", "juz", "page"] as const;
 type Tab = (typeof tabs)[number];
 let gotoTab: Tab = "surah";
 gotoEl.classList.add("tall");
-/** The āyah indexes, one per numbering (site.json `ayat`), loaded when Go to first needs one. */
-const ayahIx = new Map<string, Promise<AyahIndex>>();
-function ayahIndexOf(rawi: string): Promise<AyahIndex> | null {
-  const a = site.ayat?.[rawi];
-  if (!a) return null;
-  if (!ayahIx.has(a.file)) {
-    const p = fetchJson<{ surahs: AyahIndex }>("/" + a.file, { what: `the āyah index ${a.file}` }).then((j: { surahs: AyahIndex }) => j.surahs);
-    p.catch(() => ayahIx.delete(a.file));
-    ayahIx.set(a.file, p);
-  }
-  return ayahIx.get(a.file)!;
-}
 function setTab(t: Tab, focus = false) {
   gotoTab = t;
   for (const x of tabs) {
@@ -706,6 +793,7 @@ function openGoto(from: HTMLElement) {
   renderJuz();
   gPage.max = gRange.max = String(last);
   $("goto-range-max").textContent = String(last);
+  $("goto-page-label").textContent = `Page, ${layout.first} to ${last}`;
   gPage.value = gRange.value = pageIn.value;
   void ayahIndexOf(rawiSel.value);   // fetched now, used if an āyah is given
   openSheet("goto", $(`tab-${gotoTab}`), from);
@@ -763,12 +851,12 @@ $("goto-juz").addEventListener("keydown", (e) => {
   all[Math.min(all.length - 1, Math.max(0, i + d))].focus();
 });
 gRange.addEventListener("input", () => { gPage.value = gRange.value; gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
-gPage.addEventListener("input", () => { if (+gPage.value >= 1 && +gPage.value <= +gRange.max) gRange.value = gPage.value; gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
+gPage.addEventListener("input", () => { if (+gPage.value >= layout.first && +gPage.value <= +gRange.max) gRange.value = gPage.value; gPage.removeAttribute("aria-invalid"); $("goto-page-msg").textContent = ""; });
 function gotoPage() {
   const p = Number(gPage.value), last = +gPage.max;
-  if (!Number.isInteger(p) || p < 1 || p > last) {
+  if (!Number.isInteger(p) || p < layout.first || p > last) {
     gPage.setAttribute("aria-invalid", "true");
-    $("goto-page-msg").textContent = `There is no page ${gPage.value.trim() || "there"}: choose 1 to ${last}.`;
+    $("goto-page-msg").textContent = `There is no page ${gPage.value.trim() || "there"}: choose ${layout.first} to ${last}.`;
     gPage.focus();
     return;
   }
@@ -784,9 +872,11 @@ const wordSvgCache = new Map<string, string>();
 /** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). */
 function wordSVG(text: string | null | undefined, cls = "qw"): string {
   if (!text) return "";
-  const key = `${cls}\u0000${text}`;
+  const key = `${script}\u0000${cls}\u0000${text}`;
   if (wordSvgCache.has(key)) return wordSvgCache.get(key)!;
-  const { pieces: ps, advance } = pieces(shaper, text);
+  // drawn in the script of the page, the word standing alone; a screen reader still gets the engine's own text
+  const written = script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text).text;
+  const { pieces: ps, advance } = pieces(shaper, written);
   let x0 = 0, x1 = advance, y0 = -200, y1 = 900;
   const out: string[] = [];
   for (const p of ps) {
@@ -844,8 +934,8 @@ const citesOf = (k: CatKey, w?: string): string => citeLine(k.wujuh.filter((x) =
 let shawahid: Shawahid | null = null;
 let shawahidLoad: Promise<void> | null = null, shawahidFailed = false;
 function needShawahid() {
-  if (shawahid || shawahidLoad || !site.shawahid) return;
-  shawahidLoad = fetchJson<Shawahid>("/" + site.shawahid, { what: "the verses of the rulings" }).then((d) => {
+  if (shawahid || shawahidLoad || !shawahidFile) return;
+  shawahidLoad = fetchJson<Shawahid>("/" + shawahidFile, { what: "the verses of the rulings" }).then((d) => {
     if (d.schema !== SHAWAHID_SCHEMA) throw new Error(`schema ${d.schema}`);
     shawahid = d;
   }).catch(() => { shawahidFailed = true; }).then(() => {
@@ -855,7 +945,7 @@ function needShawahid() {
   });
 }
 /** A ruling's pages, where they stand in for its verse: not while the verses are on their way. */
-const inPlace = (cites: string) => (shawahid || shawahidFailed || !site.shawahid ? cites : "");
+const inPlace = (cites: string) => (shawahid || shawahidFailed || !shawahidFile ? cites : "");
 const citesHtml = (cites: string) => (inPlace(cites) ? `<div class="cites">${esc(cites)}</div>` : "");
 /** The verses as the poem is written, two halves each, right to left; numbered where there are several. `shown`: those the card has
  *  already, left out. */
@@ -901,6 +991,8 @@ interface Reading {
   pageChoice: Record<string, string>;
   keys: PageKey[];
   dl?: DrawList;
+  /** The shaper `dl` was laid out with: its glyphs are that font's. */
+  shaper?: Shaper;
   /** What is drawn: `view` with the madd signs put in (src/madd_reader.ts), or `view` itself where there are none. */
   madd: MaddShown;
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
@@ -983,7 +1075,7 @@ async function draw() {
   const come = enter;
   enter = "turn";
   const rawi = rawiSel.value;
-  const page = nearest(+pageIn.value || 1);
+  const page = nearest(+pageIn.value || layout.first);
   pageIn.value = String(page);
   const ps = pages();
   pageIn.max = String(ps[ps.length - 1]);
@@ -1021,13 +1113,14 @@ async function draw() {
     // what is on screen is not also "ahead": a later relayout would change it under its key
     spreads.delete(as);
     current = rs;
+    storePlace(page);   // (now with the word the page begins with)
     paint(turning, come, spread.secs ?? undefined);
     shownKey = key;
     noteDrawn();
     // F22: a page turn or a change of rāwī is said once (not the first page, an option or a word)
     if (turning && announced) announce(rs);
     announced = true;
-    for (const r of ruw) prefetchAround(packIndex, r, page);
+    for (const r of ruw) prefetchAround(packIndex, r, page, undefined, layout.base);
     const own = rs[0];
     renderNotices(own, rs);
     renderPanel(own);
@@ -1196,18 +1289,23 @@ function pitchHere(pages: number): number {
   const { W, H } = area(pages), outer = rukuBox.checked ? RUKU_MARGIN : 0;
   // the running head and the folio over and under a page as wide as the area, and on a pair the rāwī's name over it
   const line = Math.min(22, Math.max(13, W * 0.026)) * 1.7, name = pages > 1 ? 20 : 0;
-  return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - 2 * line - name, fitWidth(fitSel.value === "digitalkhatt"));
+  return pagePitch(W * PAGE_PX / (PAGE_PX + outer), H - 2 * line - name, textWidth(layout.id, fitSel.value === "digitalkhatt"), layout.rows);
 }
 /** The readings' draw lists, at the pitch of the reading area, which it returns. */
 function layOut(rs: Reading[]): number {
   const natural = fitSel.value === "natural", dk = fitSel.value === "digitalkhatt";
   const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1);
-  const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, rs.map((r) => r.madd.view)), shaper.upem) : readerGeometry(shaper.upem, fitWidth(dk), pitch);
+  // the page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is
+  // for drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text
+  const views = rs.map((r) => (script === "indopak"
+    ? indopakView(r.madd.view, { before: (r.pack as { before?: string } | null)?.before, after: (r.pack as { after?: string } | null)?.after, stopAt: r.stopped?.stop.slot, lengths: r.madd.state === "on" })
+    : r.madd.view));
+  const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
   geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
-  for (const r of rs) {
-    // the page as drawn (`r.madd.view`: the madd signs in, where there are any); `r.view` stays what the options resolved to
-    r.dl = layoutSpaced(shaper, r.madd.view, { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina, ...r.madd.layout });
+  for (const [i, r] of rs.entries()) {
+    r.shaper = shaper;
+    r.dl = layoutSpaced(shaper, views[i], { style: PAGE_STYLE, geometry, marks: marks.checked, label: catalogueLabeller(catalogues.get(r.rawi)!), ruku: rukuBox.checked, legend: false, fitLine: natural ? fitNatural : dk ? fitDigitalKhatt : fitMadina, ...r.madd.layout });
     r.marked = markedSlots(r.dl);
     // the madd bars are gone with the signs on: a word that had one is still marked (a tap opens its card), and so is one
     // with a square
@@ -1304,11 +1402,11 @@ function buildSection(r: Reading, chosen: string | null): Section {
   if (lastBox) surface.style.width = `${lastBox.w}px`;
   if (painter.value === "svg") {
     const extra = rects.map((q) => `<rect x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" rx="6" fill="${q.fill}" stroke="${q.stroke}" stroke-width="2"${q.dash ? ` stroke-dasharray="8 6"` : ""}/>`).join("");
-    surface.innerHTML = toSVG(dl, shaper, { extra, background: null });
+    surface.innerHTML = toSVG(dl, r.shaper!, { extra, background: null });
   } else {
     // drawn by fitPages, at the size it is shown (a canvas scaled up would blur)
     surface.append(document.createElement("canvas"));
-    canvasJobs.set(surface, { dl, rects, w: 0 });
+    canvasJobs.set(surface, { dl, shaper: r.shaper!, rects, w: 0 });
   }
   box.append(surface);
   const folio = document.createElement("div");
@@ -1355,7 +1453,7 @@ function paint(turning = false, come = "", ahead?: Section[]) {
 
 /** A canvas page (the ?dev Painter): its draw list and highlight boxes, and the CSS width it was last drawn for. */
 type Rect = { x: number; y: number; w: number; h: number; fill: string; stroke: string; dash?: boolean };
-const canvasJobs = new WeakMap<HTMLElement, { dl: DrawList; rects: Rect[]; w: number }>();
+const canvasJobs = new WeakMap<HTMLElement, { dl: DrawList; shaper: Shaper; rects: Rect[]; w: number }>();
 function paintCanvas(surface: HTMLElement, cssW: number) {
   const job = canvasJobs.get(surface), c = surface.querySelector("canvas");
   if (!job || !c || job.w === cssW) return;
@@ -1372,7 +1470,7 @@ function paintCanvas(surface: HTMLElement, cssW: number) {
     if (q.fill !== "none") { ctx.fillStyle = q.fill; ctx.fill(); }
     if (q.stroke !== "none") { ctx.strokeStyle = q.stroke; ctx.lineWidth = 2; ctx.setLineDash(q.dash ? [8, 6] : []); ctx.stroke(); ctx.setLineDash([]); }
   }
-  toCanvas(ctx, dl, shaper, null);
+  toCanvas(ctx, dl, job.shaper, null);
 }
 
 /** The page sizes, CSS px of a page's width: Fit width stops at FIT_WIDTH_MAX (a longer line is hard to follow), the
@@ -2280,5 +2378,109 @@ function endStop() {
   stop = null;
   stopNote = null;
 }
+
+// --- the layout and the script (View; src/edition.ts) -----------------------------------------------------------------
+
+const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
+const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
+/** A choice that could not be had this visit: dimmed, and pressing it tries again. */
+const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
+function showEdition() {
+  $("layout-row").hidden = layouts.length < 2;
+  for (const b of layoutButtons) {
+    b.hidden = !layouts.some((l) => l.id === b.dataset.layout);
+    b.setAttribute("aria-pressed", String(b.dataset.layout === layout.id));
+  }
+  for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
+}
+/** The one line about a choice that could not be had: under the two rows while the View sheet is open, else at the top
+ *  of the page; null clears it. */
+function sayEdition(text: string | null) {
+  const msg = $("edition-msg");
+  msg.textContent = text ?? "";
+  msg.hidden = text === null;
+  $("editionnote-text").textContent = text ?? "";
+  editionNote.hidden = text === null || openSheetName === "view";
+  syncNote();
+}
+$("editionnote-x").addEventListener("click", () => sayEdition(null));
+
+/** A sheet's history entry (a phone) popped, so that the next load starts on the reading's own. */
+async function leaveSheet() {
+  const on = (history.state as { al?: string } | null)?.al === "sheet";
+  const popped = on ? new Promise((ok) => addEventListener("popstate", ok, { once: true })) : null;
+  openSheet(null);
+  await popped;
+}
+/** Another layout: the document is loaded again on it, at the word the page shown begins with. */
+async function changeLayout(id: string) {
+  const to = layouts.find((l) => l.id === id);
+  if (!to || to.id === layout.id || leaving) return;
+  const button = layoutButtons.find((b) => b.dataset.layout === id);
+  dim(button, false);
+  sayEdition(null);
+  try { if (to.base) await loadLayout(to); else await siteJson(""); }
+  catch (e) {
+    console.error(e);
+    dim(button, true);
+    sayEdition(layoutNotice(id, layout));
+    return;
+  }
+  turner.cancel();
+  const rawi = rawiSel.value, page = +pageIn.value;
+  const shownNow = current[0]?.rawi === rawi && current[0].page === page ? current[0] : await read(rawi, page).catch(() => null);
+  const word = shownNow ? wordSlots(shownNow.view)[0] ?? null : null;
+  storePlace(page);
+  leaving = true;
+  settings.layout = id;
+  keepSettings();
+  await leaveSheet();
+  const q = new URLSearchParams(location.search);
+  q.delete("page");
+  history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${carryHash(stateHash, word, id)}`);
+  location.reload();
+}
+
+/** The script last asked for: a font still on its way for another one is not put in. */
+let wanted: Script = script;
+/** Another script, without a reload: the page stays as it is until its font is in; without the font it stays. */
+async function setScript(id: Script) {
+  wanted = id;
+  const button = scriptButtons.find((b) => b.dataset.script === id);
+  dim(button, false);
+  sayEdition(null);
+  let next = madina;
+  if (id === "indopak") {
+    try { next = await loadIndopak(); }
+    catch (e) {
+      console.error(e);
+      if (wanted === id) { wanted = script; dim(button, true); sayEdition(SCRIPT_NOTICE); }
+      return;
+    }
+  }
+  if (wanted !== id) return;
+  settings.script = id;
+  keepSettings();
+  if (id === script) return;
+  turner.cancel();
+  script = id;
+  shaper = next;
+  // the pages drawn ahead are the other script's
+  for (const k of spreads.keys()) spreads.delete(k);
+  pending.clear();
+  drawnAs = "";
+  showEdition();
+  await draw();
+}
+for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
+for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
+
+// the page numbers are the layout's
+pageIn.min = gPage.min = gRange.min = String(layout.first);
+gPage.max = gRange.max = String(layout.last);
+$("goto-range-min").textContent = String(layout.first);
+showEdition();
+if (opened.missing) sayEdition(layoutNotice(opened.missing, layout));
+else if (settings.script === "indopak" && !ip) { dim(scriptButtons.find((b) => b.dataset.script === "indopak"), true); sayEdition(SCRIPT_NOTICE); }
 
 await draw();

@@ -4,7 +4,7 @@
 use mushaf_engine::api::{self, Mushaf};
 use mushaf_engine::catalogue::{Catalogue, Entry, Sort, Wajh, catalogue};
 use mushaf_engine::labels::Labels;
-use mushaf_engine::layout::Layout;
+use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack::{self, Constraint, Facts, Kind, Pack, PageKey, Refused, packed};
 use mushaf_engine::page::{Render, words_of};
 use mushaf_engine::prove::{self, Case, REFUSED};
@@ -24,7 +24,7 @@ use std::sync::LazyLock;
 static X: LazyLock<Render> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
     let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e).unwrap();
+    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
     Render { m, l }
 });
 

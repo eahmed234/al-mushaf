@@ -29,17 +29,18 @@ const browser: PrefetchEnv = {
 
 const asked = new Set<string>();
 /** Call after a page is drawn. Each file is asked for once a visit (again after a failure); nothing waits, nothing is
- *  said. */
-export function prefetchAround(index: Pick<PackIndex, "bundles">, rawi: string, page: number, env: PrefetchEnv = browser): void {
+ *  said. `base`: the folder of the layout read (src/edition.ts), "" for the default. */
+export function prefetchAround(index: Pick<PackIndex, "bundles">, rawi: string, page: number, env: PrefetchEnv = browser, base = ""): void {
   env.idle(() => {
     if (env.saveData()) return;
     for (const file of prefetchFiles(index, rawi, page)) {
-      if (asked.has(file)) continue;
-      asked.add(file);
+      const url = `${base}/pack/v${PACK_SCHEMA}/${file}`;
+      if (asked.has(url)) continue;
+      asked.add(url);
       // the body is read to the end, so that the download is not cut off and the cache gets it
-      env.fetch(`/pack/v${PACK_SCHEMA}/${file}`, { priority: "low" } as RequestInit)
+      env.fetch(url, { priority: "low" } as RequestInit)
         .then(async (r) => { if (!r.ok) throw new Error(); await r.arrayBuffer(); })
-        .catch(() => asked.delete(file));
+        .catch(() => asked.delete(url));
     }
   });
 }

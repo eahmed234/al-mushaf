@@ -289,6 +289,10 @@
     .zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
     .zfit button:hover:not([aria-pressed=true]), .pick button:hover:not([aria-pressed=true]) { background: var(--hair); }
     .row.flat { border-bottom: 0; }
+    /* a choice of two beside its name (the page's lines, the script); one that could not be had is dimmed */
+    .row.pair .pick { margin: 0; flex: 0 1 230px; }
+    .row.pair .pick button { flex: 1 1 0; }
+    .pick button[aria-disabled=true] { opacity: .5; }
     @media (min-width: 960.02px), (min-width: 720px) and (min-height: 480px), (min-width: 720px) and (pointer: fine), (min-width: 720px) and (pointer: none) {
       .sheet { top: calc(var(--hh, 57px) + 6px); right: 16px; width: 360px; max-height: calc(100dvh - var(--hh, 57px) - 24px);
         border: 1px solid var(--outline); border-radius: 14px; box-shadow: var(--pop-shadow); }
@@ -633,6 +637,7 @@
   </header>
   <div id="firstrun" class="topnote" role="status" hidden><span id="firstrun-text"></span><button id="firstrun-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="linknote" class="topnote" role="status" hidden><span id="linknote-text"></span><button id="linknote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="editionnote" class="topnote" role="status" hidden><span id="editionnote-text"></span><button id="editionnote-x" class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript><div class="topnote"><span>al-Mushaf needs JavaScript to draw the pages. Turn it on for this site and reload.</span></div></noscript>
   <div id="error" role="alert"></div>
@@ -676,6 +681,11 @@
       <div class="row zrow"><span>Page size<small id="zoom-sub">Fit page shows the whole page</small></span>
         <div class="zgrp" role="group" aria-label="Page size"><button class="zstep" data-step="-1" aria-label="Smaller page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><output class="zl" aria-live="polite">Fit page</output><button class="zstep" data-step="1" aria-label="Larger page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
       <div class="zfit" role="group" aria-label="Fit"><button data-zoom="page" aria-pressed="false">Fit page</button><button data-zoom="width" aria-pressed="false">Fit width</button></div>
+      <div class="row flat pair" id="layout-row"><span id="layout-h">Page</span>
+        <div class="pick" role="group" aria-labelledby="layout-h"><button data-layout="madinah15" aria-pressed="true">15 lines</button><button data-layout="indopak13" aria-pressed="false">13 lines</button></div></div>
+      <div class="row flat pair"><span id="script-h">Script</span>
+        <div class="pick" role="group" aria-labelledby="script-h"><button data-script="madinah" aria-pressed="true">Madinah</button><button data-script="indopak" aria-pressed="false">IndoPak</button></div></div>
+      <p class="note" id="edition-msg" role="status" hidden></p>
       <div class="row flat"><span>Page colour<small>Night: light writing on a dark page</small></span></div>
       <div class="pick" role="group" aria-label="Page colour"><button data-colour="paper" aria-pressed="true">Paper</button><button data-colour="night" aria-pressed="false">Night</button><button data-colour="auto" aria-pressed="false">As the device</button></div>
       <label class="row dev-only">Lines <select id="fit"><option value="justified">Justified</option><option value="digitalkhatt">Justified (DigitalKhatt exact)</option><option value="natural">Natural</option></select></label>
@@ -715,12 +725,12 @@
       </div>
       <div class="gp" id="gp-page" role="tabpanel" aria-labelledby="tab-page" hidden>
         <div class="fields">
-          <label class="f grow">Page, 1 to 604<input id="goto-page" type="number" inputmode="numeric" min="1" max="604" step="1"></label>
+          <label class="f grow"><span id="goto-page-label">Page, 1 to 604</span><input id="goto-page" type="number" inputmode="numeric" min="1" max="604" step="1"></label>
           <button id="goto-go" class="primary">Go</button>
         </div>
         <p class="msg" id="goto-page-msg" role="status"></p>
         <input id="goto-range" type="range" min="1" max="604" step="1" aria-label="Page">
-        <div class="range-ends" aria-hidden="true"><span>1</span><span id="goto-range-max">604</span></div>
+        <div class="range-ends" aria-hidden="true"><span id="goto-range-min">1</span><span id="goto-range-max">604</span></div>
       </div>
     </div>
   </section>

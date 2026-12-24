@@ -389,8 +389,9 @@ Places:
   Warsh's ṣilah of the mīm (47:38:29: only before a hamzat al-qaṭʿ and only in waṣl, wafi 52; between two sūrahs he
   has waṣl or the sakt, the sakt preferred, wafi 46-47). The ṣilah before a mutaḥarrik stays («No joining rule crosses
   two sūrahs», Data model). Read with the ṣilah and without its madd, 47:38:29 would be a form no wajh reads. KFGQPC's
-  Warsh prints the waṣl there (`kfgqpc_sura_wasl`). No page changes: on pages 321 and 510 both words end the page and
-  are read at their stop.
+  Warsh prints the waṣl there (`kfgqpc_sura_wasl`). No page of the Madinah layout changes: on pages 321 and 510 both words
+  end the page and are read at their stop. In the 13-line layout 47:38:29 stands inside page 710, and there the page shows
+  it with the ṣilah (four ruwāt); to be reviewed with the rest.
 - **The stop on a hamzah, Ḥamzah's two ruwāt and Hishām: eight rulings** (the maintainer, 2026-12-12). The rule behind
   them: where the books differ, both readings are offered and the takhfīf is the default.
   1. A sākin hamzah after a true zāʾid (the فأتوا, وأمر kind) and the sākin hamzah after hamzat al-waṣl when the word
@@ -712,6 +713,15 @@ Places:
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Rust and Python are build-time only
   (`engine/src/page.rs` → a JSON page view); `web/` (TypeScript, harfbuzzjs) shapes, lays out
   to a draw list and paints SVG / Canvas. See [render.md](render.md).
+- **The 13-line pages and the IndoPak script** (the maintainer, 2026-12-23): two settings of the reader, each on its own, for all
+  twenty ruwāt. The layout is the 13-line Indo-Pak print's (`data/layout/indopak13.json`, pages 2 to 848, read off the scan).
+  The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs have
+  another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's word
+  keeps its own, and the list waits for the maintainer (`node web/scripts/indopak_text.ts` writes it). Imālah, tas-hīl, ishmām
+  and sakt keep the signs they have, since those muṣḥafs have none. The pause signs stay the app's own, in that font. The
+  rules were tested on Ḥafṣ against DigitalKhatt's IndoPak text: 75,566 of the 75,636 words with the same letters are the same,
+  and the other 70 are each named with a reason (`web/test/indopak.test.ts`). Drawing only: the text, the record and the
+  first layout's readings are unchanged. How it is done: [render.md](render.md), "The IndoPak script".
 - **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's
   lines are kept on the 78 pages where they differ from KFGQPC's "for now" (2026-12-03).
 - **Justification:** a port of DigitalKhatt's justifier (`web/src/justify.ts`, MIT, pinned be4e771) with marked

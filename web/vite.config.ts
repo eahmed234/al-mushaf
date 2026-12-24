@@ -4,11 +4,15 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { defineConfig, transformWithEsbuild, type Plugin } from "vite";
 import { shellOf } from "./src/sw.ts";
+import { appSite } from "./scripts/site_files.ts";
 
 const pub = fileURLToPath(new URL("./public/", import.meta.url));
 /** The font is requested as `hb-madina.otf?v={this}` (src/demo.ts), so that _headers may let a browser keep it for good: a
  *  new font is a new URL. */
-const fontV = existsSync(join(pub, "hb-madina.otf")) ? createHash("sha256").update(readFileSync(join(pub, "hb-madina.otf"))).digest("hex").slice(0, 12) : "none";
+const versionOf = (font: string) => (existsSync(join(pub, font)) ? createHash("sha256").update(readFileSync(join(pub, font))).digest("hex").slice(0, 12) : "none");
+const fontV = versionOf("hb-madina.otf");
+/** The same for the IndoPak script's font, `indopak.otf?v={this}`. */
+const fontIpV = versionOf("indopak.otf");
 
 /** The service worker's kill switch (docs/deploy.md): `true`, and the next deploy's sw.js removes every installed
  *  worker and its caches; the page registers none. */
@@ -40,9 +44,9 @@ function serviceWorker(): Plugin {
 }
 
 /** `vite build --mode app` (npm run build:app): the same index.html and screens, entered through src/app.ts instead
- *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the font, site.json and pack/v{schema}/ (the packs of every
+ *  of src/web.ts (which starts src/demo.ts), into dist-app/ with the renderer, the fonts, site.json and pack/v{schema}/ (the packs of every
  *  rāwī, the app's seed: src/store.ts reads them from inside the app and syncs newer files from the site) but no
- *  page/. Needs web/public/ from `npm run assets`. */
+ *  page/ and no second page layout: the app's site.json lists the default one only. Needs web/public/ from `npm run assets`. */
 function appBuild(): Plugin {
   return {
     name: "al-mushaf-app",
@@ -54,11 +58,13 @@ function appBuild(): Plugin {
       const need = (f: string) => { if (!existsSync(join(pub, f))) throw new Error(`web/public/${f} is missing: run npm run assets first`); return readFileSync(join(pub, f)); };
       this.emitFile({ type: "asset", fileName: "hb-madina.otf", source: need("hb-madina.otf") });
       this.emitFile({ type: "asset", fileName: "hb-madina.otf.LICENSE.txt", source: need("hb-madina.otf.LICENSE.txt") });
+      this.emitFile({ type: "asset", fileName: "indopak.otf", source: need("indopak.otf") });
+      this.emitFile({ type: "asset", fileName: "indopak.otf.LICENSE.txt", source: need("indopak.otf.LICENSE.txt") });
       // site.json without page views: the app has no page/ folder, so every page of every rāwī must be in a pack
       const site = JSON.parse(need("site.json").toString("utf8"));
       const views = Object.keys(site.views?.ruwat ?? {});
       if (views.length) throw new Error(`site.json lists page views without a pack for ${views.join(", ")}: the app does not ship page/`);
-      this.emitFile({ type: "asset", fileName: "site.json", source: JSON.stringify(site) });
+      this.emitFile({ type: "asset", fileName: "site.json", source: JSON.stringify(appSite(site)) });
       // the āyah indexes of Go to (one per numbering), as site.json names them
       for (const f of new Set(Object.values(site.ayat ?? {}).map((a: any) => a.file as string)))
         this.emitFile({ type: "asset", fileName: f, source: need(f) });
@@ -77,7 +83,7 @@ function appBuild(): Plugin {
 // harfbuzzjs finds its WASM with new URL("harfbuzz.wasm", import.meta.url): keep it out of the dependency
 // pre-bundle so that URL still points next to it. It also uses top-level await, hence es2022.
 export default defineConfig(({ command, mode }) => ({
-  define: { __FONT_V__: JSON.stringify(fontV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
+  define: { __FONT_V__: JSON.stringify(fontV), __FONT_IP_V__: JSON.stringify(fontIpV), __SW__: JSON.stringify(command === "build" && mode !== "app" && !SW_OFF) },
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : {}) },
   ...(mode === "app" ? { publicDir: false, plugins: [appBuild()] } : { plugins: [serviceWorker()] }),

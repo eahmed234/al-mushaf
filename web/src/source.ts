@@ -10,13 +10,14 @@ export interface PackSource {
   json<T>(file: string): Promise<T>;
 }
 
-/** The deployed site's own packs, same origin: what the demo has always done. A file that is missing, a web page where a
- *  file should be, a stall: each is a `LoadError` that names the file (src/load.ts). */
-export async function webSource(): Promise<PackSource> {
-  const index = await fetchJson<PackIndex>("/" + packIndexPath(), { what: "the pack index" });
+/** The deployed site's own packs, same origin: what the demo has always done. `base`: the folder of a layout other than the
+ *  default (src/edition.ts). A file that is missing, a web page where a file should be, a stall: each is a `LoadError` that
+ *  names the file (src/load.ts). */
+export async function webSource(base = ""): Promise<PackSource> {
+  const index = await fetchJson<PackIndex>(`${base}/${packIndexPath()}`, { what: "the pack index" });
   return {
     index,
-    json: (file) => fetchJson(`/pack/v${PACK_SCHEMA}/${file}`, { what: `the reading file ${file}`, headersMs: 30_000, stallMs: 30_000 }),
+    json: (file) => fetchJson(`${base}/pack/v${PACK_SCHEMA}/${file}`, { what: `the reading file ${file}`, headersMs: 30_000, stallMs: 30_000 }),
   };
 }
 

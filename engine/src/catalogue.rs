@@ -4,7 +4,7 @@ use crate::api::Place;
 use crate::data::Res;
 use crate::labels::{self, Label, Labels};
 use crate::pack::{Constraint, Facts, Kind, Pack, SCHEMA, place};
-use crate::page::{LAYOUT, Render};
+use crate::page::Render;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
 use crate::statements::ChoiceKey;
@@ -396,7 +396,7 @@ pub fn catalogue(x: &Render, r: Rawi, packs: &[(Pack, Facts)], names: &Labels, p
     Ok(Catalogue {
         schema: SCHEMA,
         rawi: r,
-        layout: LAYOUT,
+        layout: x.l.name,
         pages: (pages.clone().min().ok_or("a rāwī with no page")?, pages.max().unwrap()),
         tied: tied.map(|o| (o.key.clone(), o.tied_to.iter().cloned().collect())).collect(),
         constraints: rows(x, r, packs)?,

@@ -1,0 +1,114 @@
+/**
+ * What the IndoPak script must keep and must have, on every word of a page view (test/corpus_units.ts, unit `indopak`): the
+ * rāwī's own letters, no sign of the engine's that the script has another for, no letter with signs the Indo-Pak text never
+ * writes together, and no drawn-in sign that meets another mark.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { drawnItem, lineRuns, outlinePolys, type Item, type PageView } from "../src/layout.ts";
+import type { Shaper } from "../src/shape.ts";
+import { linesOf, TEXT } from "../scripts/indopak_text.ts";
+import { loadIndopak } from "../scripts/node.ts";
+import { sections, SectionsFailed } from "./sections.ts";
+import { textLines } from "./view_checks.ts";
+
+type Word = Extract<Item, { t: "word" }>;
+
+export interface ScriptCtx {
+  shaper: Shaper;
+  /** The letters with their signs that the Indo-Pak text writes (`clusters`). */
+  known: ReadonlySet<string>;
+  /** Words already looked at (a word is on many pages). */
+  seen: Set<string>;
+}
+export const scriptCtx = async (): Promise<ScriptCtx> =>
+  ({ shaper: await loadIndopak(), known: new Set(linesOf(readFileSync(TEXT, "utf8")).flatMap(clusters)), seen: new Set() });
+
+const PAUSE = /[\u06d6-\u06db\u0614\u0615\u0617\u08d5-\u08d7\u08db\u08dd-\u08df\u08e2\u06dd\u06de\u06e9\u034f]/gu;
+const MARK = /[\u064b-\u065f\u0670\u06dc-\u06ed\u08d3-\u08ff\u089c]/u;
+/** The signs of the other readings, which the Indo-Pak muṣḥafs have none for: the script keeps the engine's. */
+const OF_OTHERS = /[\u065c\u06ea\u06ec\u06e5\u06e6\u06e7\u06e8\u08f3\u06dc]/u;
+
+/** Letters with signs that no word of the Indo-Pak text has and another rāwī's needs, each of signs that text writes: the standing
+ *  kasrah of a yāʾ that is read and not written, on a hamzah (دعاءِ, Nāfiʿ's النبيئين, Hishām's أفئيدة) or a letter with shaddah (تسألنّ); the
+ *  inverted ḍammah on one with shaddah (al-Sūsī's الرّيا, Qunbul's يوجهه); a letter that is not read when joined (the hāʾ of
+ *  يتسنه); a wāw's hamzah with kasrah (اللؤلؤ, whose hamzah the text writes after the wāw). */
+const OTHER_WORDS = new Set(["ـ\u0654\u0656", "ـ\u0655\u0656", "ء\u0656", "ب\u0651\u0656", "ب\u0651\u0657", "ب\u06df", "و\u0654\u0650", "و\u0654\u064d"]);
+
+/** Two words this check found wrong in the data itself, not in the script: Ḥamzah's, al-Kisāʾī's and Khalaf's سحار has a kasrah
+ *  under its ḥāʾ in data/farsh_text, where the page has a fatḥah (wafi 273). To be taken out when the data is put right. */
+const OPEN_QUESTION = new Set(["7:112:3", "10:79:5"]);
+
+/** A text's letters, each with its signs; the letters that carry a length or a hamzah by name, any other as one. (The text writes a
+ *  last yāʾ with one code point or the other, which the font draws alike, and an iqlāb's small mīm high or low.) */
+export function clusters(text: string): string[] {
+  const out: string[] = [];
+  for (const c of text.replace(PAUSE, "").replace(/[\s\u202e٠-٩]/gu, "").replaceAll("ى", "ي").replaceAll("\u06ed", "\u06e2")) {
+    if (!MARK.test(c)) out.push(/[اويـء]/u.test(c) ? c : "ب");
+    else if (out.length) out[out.length - 1] += c;
+  }
+  return out;
+}
+
+/** The letters of a word whichever of the two scripts it is in: what stands for a hamzah's seat is the seat, and a hamzah with
+ *  its alif is the alif. */
+export const rasm = (t: string): string => t.replace(/[أإآٱ]/gu, "ا").replaceAll("ؤ", "و").replace(/[ئى]/gu, "ي")
+  .replace(/[^\u0621-\u063a\u0641-\u064a]/gu, "").replace(/ءا/gu, "ا").replaceAll("ء", "");
+
+/** The engine's signs that are written another way: its sukūn, silent bar and open tanwīn, hamzat al-waṣl, a hamzah in one code
+ *  point with its seat. */
+const ENGINE_ONLY = /[\u06e1\u06e0\u06e4\u065e\u0671\u0622-\u0626]/u;
+
+export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): { words: number; signs: number } {
+  const S = sections(), out = { words: 0, signs: 0 };
+  const wordsOf = (v: PageView) => textLines(v).flatMap((l) => l.items.filter((i): i is Word => i.t === "word" && (i.text ?? i.hafs) != null));
+  const was = wordsOf(engine), now = wordsOf(drawn);
+  const at = (it: Word) => `${drawn.rawi} p${drawn.page} ${it.slot} ${it.text ?? it.hafs}`;
+  assert.equal(now.length, was.length);
+  S.run("rasm", () => now.forEach((it, k) => assert.equal(rasm((it.text ?? it.hafs)!), rasm((was[k].text ?? was[k].hafs)!), `${at(it)}: other letters`)));
+  S.run("own_signs", () => now.forEach((it) => assert.doesNotMatch((it.text ?? it.hafs)!, ENGINE_ONLY, `${at(it)}: a sign of the engine's`)));
+  S.run("clusters", () => now.forEach((it) => {
+    if (OPEN_QUESTION.has(it.slot)) return;
+    for (const c of clusters((it.text ?? it.hafs)!)) assert.ok(ctx.known.has(c) || OF_OTHERS.test(c) || OTHER_WORDS.has(c), `${at(it)}: no word of the Indo-Pak text has ${[...c].map((x) => x.codePointAt(0)!.toString(16)).join(" ")} on one letter`);
+  }));
+  S.run("meets", () => now.forEach((it) => {
+    out.words++;
+    const text = (it.text ?? it.hafs)!, key = JSON.stringify([text, it.dot, it.taqlil]);
+    if (ctx.seen.has(key) || !OF_OTHERS.test(text)) return;
+    ctx.seen.add(key);
+    out.signs++;
+    const met = NARROW.has(it.slot) ? null : meeting(ctx.shaper, it);
+    assert.equal(met, null, `${at(it)}: ${met}`);
+  }));
+  if (S.fails.length) throw new SectionsFailed(S.fails);
+  return out;
+}
+
+/** Abū Jaʿfar's: the small yāʾ of يَٰحَسۡرَتَىَٰۧ touches the dots of the tāʾ: there is no room beside them. */
+const NARROW = new Set(["39:56:4"]);
+/** The signs drawn in, not the font's: `SIGN_GLYPH` (the tas-hīl diamond, the rings) and past them the stand-ins (src/shape.ts). */
+const DRAWN_IN = 0x10000;
+/** A word's glyphs as the page places them, alone on a line. */
+export const piecesOf = (shaper: Shaper, it: Word) => lineRuns(shaper, { n: 1, type: "text", items: [drawnItem(it, "gap")] } as unknown as Parameters<typeof lineRuns>[1])[0].pieces;
+/** A sign drawn in (`DRAWN_IN`) that lies on another glyph of its word, or null. (The small sīn is the font's own, placed
+ *  by the font.) */
+export function meeting(shaper: Shaper, it: Word, ps = piecesOf(shaper, it)): string | null {
+  for (const s of ps) {
+    if (s.g < DRAWN_IN) continue;
+    const b = shaper.inkBounds(s.g), k = s.scale ?? 1, [x0, y0, x1, y1] = [s.x + b[0] * k + 8, s.y + b[1] * k + 8, s.x + b[2] * k - 8, s.y + b[3] * k - 8];
+    for (const q of ps) {
+      if (q === s) continue;
+      let n = 0;
+      // (points along every edge, not its ends alone: an alif is two long straight ones)
+      for (const poly of outlinePolys(shaper.glyphCommands(q.g))) poly.forEach(([ax, ay], i) => {
+        const [bx, by] = poly[(i + 1) % poly.length], steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 15) || 1;
+        for (let j = 0; j < steps; j++) {
+          const x = q.x + (ax + (bx - ax) * j / steps) * (q.scale ?? 1), y = q.y + (ay + (by - ay) * j / steps) * (q.scale ?? 1);
+          if (x > x0 && x < x1 && y > y0 && y < y1) n++;
+        }
+      });
+      if (n > 2) return `a sign lies on ${n} points of another glyph (code points ${s.ch} and ${q.ch})`;
+    }
+  }
+  return null;
+}

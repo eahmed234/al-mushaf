@@ -42,12 +42,14 @@ export interface MaddBundle {
 
 /** Where the madd data comes from: the site the packs come from, same origin by default (`useMaddOrigin` for the app,
  *  whose packs are its own but whose madd data is the site's). */
-let origin = "";
+let origin = "", base = "";
 export const useMaddOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
+/** The folder of the layout read (src/edition.ts), "" for the default: its madd data is under it. */
+export const useMaddBase = (b: string) => { base = b; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
 const fetchJson: FetchJson = async (path) => {
-  const r = await fetch(`${origin}/${path}`);
+  const r = await fetch(`${origin}${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };

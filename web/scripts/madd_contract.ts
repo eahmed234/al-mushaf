@@ -33,6 +33,7 @@ export function maddTree(layout: string, packSchema: number, bundles: Record<str
     const b = JSON.parse(text);
     if (b.schema !== MADD_SCHEMA) throw new Error(`madd bundle ${key}: schema ${b.schema}, publishing ${MADD_SCHEMA}`);
     if (b.pack !== packSchema) throw new Error(`madd bundle ${key}: made against pack schema ${b.pack}, publishing ${packSchema}`);
+    if (b.layout !== layout) throw new Error(`madd bundle ${key}: of ${b.layout}, publishing ${layout}`);
     const pages = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
     const f = named(`${layout}/${key}`, text);
     index.bundles[key] = { ...f, pages: [pages[0], pages[pages.length - 1]] };
@@ -62,7 +63,7 @@ export function maddTreeProblems(dir: string): string[] {
 }
 
 /** Cloudflare Pages `_headers` lines for the madd files: named by content, cached for good; the index is left to the
- *  default (revalidated). */
-export function maddHeaders(layout: string): string {
-  return `/madd/v${MADD_SCHEMA}/${layout}/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
+ *  default (revalidated). `base`: the layout's prefix (site_files.ts `baseOf`). */
+export function maddHeaders(layout: string, base = ""): string {
+  return `${base}/madd/v${MADD_SCHEMA}/${layout}/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
 }

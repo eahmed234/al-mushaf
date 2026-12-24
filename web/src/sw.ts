@@ -7,7 +7,10 @@
  *                       icons), put in all together at install; one per build, `{id}` a hash of all of them.
  *   mushaf-data-v1      the readings: files named by their content (cache first), and the files that say which those are
  *                       (site.json, the index.json files, ayat/, page/: network first). At most `DATA_MAX` content files,
- *                       the oldest dropped.
+ *                       the oldest dropped. Also the IndoPak script's font (`USED_FONT`), one version of it.
+ *
+ * The second page layout's files are the same ones under /indopak13/ (scripts/site_files.ts `LAYOUTS`): they and its font
+ * are cached when they are used, none of them is in the shell.
  *
  * The page and the index it reads must match, with a deploy possible between any two visits:
  * - A cached index.html is only ever the one installed with its own bundles (all or nothing, and `strangers` refuses an
@@ -37,16 +40,19 @@ export const NET_TIMEOUT_MS = 3000;
  *  file that changes under its name: network first. `pass`: the browser's business. */
 export type Kind = "page" | "fixed" | "fresh" | "pass";
 
-const CONTENT = /^\/(?:pack|stop|madd|shawahid)\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
-const INDEX = /^\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
-const FRESH = /^\/(?:site\.json|manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+|ayat\/[^/]+\.json|page\/.+\.json)$/;
+// (no imports here, so the layout's prefix is written out: web/test/sw.test.ts holds it to site_files.ts `LAYOUTS`)
+const CONTENT = /^(?:(?:\/indopak13)?\/(?:pack|stop|madd)|\/shawahid)\/v\d+\/.+\.([0-9a-f]{16})\.json$/;
+const INDEX = /^(?:\/indopak13)?\/(?:pack|stop|madd)\/v\d+\/index\.json$/;
+const FRESH = /^(?:(?:\/indopak13)?\/(?:site\.json|ayat\/[^/]+\.json|page\/.+\.json)|\/(?:manifest\.webmanifest|apple-touch-icon\.png|icons\/[^/]+))$/;
+/** The IndoPak script's font: not of the shell, so it is kept in the data cache, which a new build's worker leaves. */
+const USED_FONT = "/indopak.otf";
 
 export function route(req: { url: string; method: string; mode?: string }, origin: string): Kind {
   const u = new URL(req.url);
   if (req.method !== "GET" || u.origin !== origin) return "pass";
   if (req.mode === "navigate") return u.pathname === "/" || u.pathname === "/index.html" ? "page" : "pass";
   if (u.pathname.startsWith("/assets/") || CONTENT.test(u.pathname)) return "fixed";
-  if (u.pathname === "/hb-madina.otf") return u.searchParams.has("v") ? "fixed" : "pass";
+  if (u.pathname === "/hb-madina.otf" || u.pathname === USED_FONT) return u.searchParams.has("v") ? "fixed" : "pass";
   if (INDEX.test(u.pathname) || FRESH.test(u.pathname)) return "fresh";
   return "pass";
 }
@@ -144,8 +150,13 @@ export function worker(env: WorkerEnv) {
     return true;
   }
   const keepFixed = async (url: string, r: Response) => {
-    if (CONTENT.test(new URL(url).pathname)) return keepData(url, r);
-    if (cacheable("fixed", r)) await (await env.caches.open(SHELL)).put(url, r);
+    const path = new URL(url).pathname;
+    if (CONTENT.test(path)) return keepData(url, r);
+    if (!cacheable("fixed", r)) return true;
+    if (path !== USED_FONT) { await (await env.caches.open(SHELL)).put(url, r); return true; }
+    const c = await env.caches.open(DATA_CACHE);
+    await c.put(url, r);
+    for (const k of await c.keys()) if (k.url !== url && new URL(k.url).pathname === path) await c.delete(k);   // (an older font)
     return true;
   };
 

@@ -64,6 +64,7 @@ export function stopTree(layout: string, packSchema: number, bundles: Record<str
     const b = JSON.parse(text);
     if (b.schema !== STOP_SCHEMA) throw new Error(`stop bundle ${key}: schema ${b.schema}, publishing ${STOP_SCHEMA}`);
     if (b.pack !== packSchema) throw new Error(`stop bundle ${key}: made against pack schema ${b.pack}, publishing ${packSchema}`);
+    if (b.layout !== layout) throw new Error(`stop bundle ${key}: of ${b.layout}, publishing ${layout}`);
     const pages = Object.keys(b.pages).map(Number).sort((x, y) => x - y);
     const f = named(`${layout}/${key}`, text);
     index.bundles[key] = { ...f, pages: [pages[0], pages[pages.length - 1]] };
@@ -94,6 +95,7 @@ export function stopTreeProblems(dir: string): string[] {
     const b = JSON.parse(bytes.toString("utf8"));
     const [rawi, bundle] = key.split("/");
     if (b.rawi !== rawi || b.bundle !== bundle || b.schema !== index.schema) out.push(`${key}: the file is ${b.rawi}/${b.bundle} schema ${b.schema}`);
+    if (b.layout !== index.layout) out.push(`${key}: the file is of ${b.layout}, the index of ${index.layout}`);
   }
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]);
   for (const f of walk(dir)) {
@@ -104,7 +106,7 @@ export function stopTreeProblems(dir: string): string[] {
 }
 
 /** Cloudflare Pages `_headers` lines for the stop files: named by content, cached for good; the index is left to the
- *  default (revalidated). */
-export function stopHeaders(layout: string): string {
-  return `/stop/v${STOP_SCHEMA}/${layout}/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
+ *  default (revalidated). `base`: the layout's prefix (site_files.ts `baseOf`). */
+export function stopHeaders(layout: string, base = ""): string {
+  return `${base}/stop/v${STOP_SCHEMA}/${layout}/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
 }

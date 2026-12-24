@@ -85,3 +85,15 @@ test("the check catches squares set too high, one left out and one too many", { 
   const more: Fault = (dl) => ({ ...dl, glyphs: [...dl.glyphs, dl.glyphs.find((g) => sq(g) && g.slot === "2:22:5")!] });
   assert.equal((await measure("warsh", [4], more, what)).missing, 1);
 });
+
+test("the IndoPak script, all 604 Warsh pages: no ṭūl sign touches other ink; each letter with a square has its one", { skip, timeout: 600_000 }, async () => {
+  const c = await measureAll("warsh", all, workerCount(), { script: "indopak" });
+  assert.ok(c.signs > 5000, `${c.signs} signs: the check measured too few`);
+  assert.equal(c.touching, 0, JSON.stringify(c.worst.slice(0, 5)));
+  assert.ok(c.min >= 5, `closest ${c.min}: ${JSON.stringify(c.worst.slice(0, 3))}`);   // (ٱلضَّآلِّينَ: beside the next letter's shaddah)
+  const q = await measureAll("warsh", all.filter((p) => p % 3 === 1), workerCount(), { signs: "squares", script: "indopak" });
+  assert.deepEqual([q.touching, q.missing], [0, 0], JSON.stringify(q.worst.slice(0, 5)));
+  // broken input: every sign set down on what is under it
+  const down: Fault = (dl) => ({ ...dl, glyphs: dl.glyphs.map((g) => (g.maddB ? { ...g, y: g.y + 200 * g.scale } : g)) });
+  assert.ok((await measure("warsh", [4], down, { script: "indopak" })).touching >= 1);
+});

@@ -84,6 +84,13 @@ test("āyah index: broken inputs are refused", () => {
   assert.ok(p.some((x) => x.startsWith("2:2 ")), p.join("; "));
   assert.ok(p.some((x) => x.startsWith("3:2 has no page")), p.join("; "));
   assert.deepEqual(ayahIndexProblems(Array.from({ length: 114 }, () => [1])), []);
+  // a layout whose pages are not 1-604: from its first to its last
+  const other = Array.from({ length: 114 }, () => [848]);
+  other[0] = [2];
+  assert.deepEqual(ayahIndexProblems(other, 848, 2), []);
+  assert.deepEqual(ayahIndexProblems(other), Array.from({ length: 113 }, (_, i) => `${i + 2}:1 has no page`));
+  other[0] = [1];
+  assert.deepEqual(ayahIndexProblems(other, 848, 2), ["1:1 has no page"]);
 });
 
 const hafsData = join(REPO, "sources/kfgqpc/mirror/hafs/hafsData_v18.json");

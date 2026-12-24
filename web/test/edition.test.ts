@@ -1,0 +1,121 @@
+/** The two settings (src/edition.ts): what is stored, which layout opens, what a link says, and that a place saved on one
+ *  layout is found by its word on the other, never by its page number. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { carryHash, compareSlots, findPage, layoutNotice, linkLayout, linkSlot, MADINAH15, offeredLayouts, openLayout, placeIn, readSettings, textWidth, withLayout, wordSlots, type Layout } from "../src/edition.ts";
+import { decodeHash, encodeHash } from "../src/options.ts";
+import { textWidthOf } from "../src/justify.ts";
+import { webSource } from "../src/source.ts";
+
+const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 848, rows: 13 };
+const both = offeredLayouts({ layouts: [MADINAH15, second] });
+
+test("stored settings: the defaults where nothing or nonsense is stored", () => {
+  const dflt = { layout: "madinah15", script: "madinah" };
+  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
+  assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { layout: "indopak13", script: "indopak" });
+});
+
+test("the two settings are independent: the width is the layout's alone", () => {
+  assert.equal(textWidth("madinah15"), textWidthOf("madinah15"));
+  assert.equal(textWidth("indopak13"), textWidthOf("indopak13"));
+  assert.notEqual(textWidth("indopak13"), textWidth("madinah15"));
+  assert.throws(() => textWidth("kufi99"));
+});
+
+test("a site's layouts, the default first; one that cannot be set is left out", () => {
+  assert.deepEqual(offeredLayouts({}), [MADINAH15]);
+  assert.deepEqual(offeredLayouts(null), [MADINAH15]);
+  assert.deepEqual(offeredLayouts({ layouts: "indopak13" }), [MADINAH15]);
+  assert.deepEqual(offeredLayouts({ layouts: [second, MADINAH15] }).map((l) => l.id), ["madinah15", "indopak13"]);
+  const bad = [{ ...second, base: "//elsewhere.example" }, { ...second, base: "https://elsewhere.example" }, { ...second, id: "unknown9" },
+    { ...second, first: 9, last: 2 }, { ...second, rows: 0 }, { ...second, first: undefined }];
+  for (const l of bad) assert.deepEqual(offeredLayouts({ layouts: [MADINAH15, l] }), [MADINAH15], JSON.stringify(l));
+});
+
+test("a saved layout the site does not offer, or whose files fail, opens the default and says which was asked", async () => {
+  const load = (fails: string[]) => async (l: Layout) => { if (fails.includes(l.id)) throw new Error("HTTP 404"); return l.id; };
+  assert.deepEqual(await openLayout("indopak13", both, load([])), { layout: second, files: "indopak13", missing: null });
+  assert.deepEqual(await openLayout("madinah15", both, load([])), { layout: MADINAH15, files: "madinah15", missing: null });
+  // not offered: the site lists no such layout
+  assert.deepEqual(await openLayout("indopak13", offeredLayouts({}), load([])), { layout: MADINAH15, files: "madinah15", missing: "indopak13" });
+  const quiet = console.error;
+  console.error = () => {};
+  try { assert.deepEqual(await openLayout("indopak13", both, load(["indopak13"])), { layout: MADINAH15, files: "madinah15", missing: "indopak13" }); }
+  finally { console.error = quiet; }
+  // the default's own failure is not swallowed
+  await assert.rejects(openLayout("madinah15", both, load(["madinah15"])), /404/);
+  assert.equal(layoutNotice("indopak13", MADINAH15), "The 13-line page is not available here. Showing 15 lines.");
+  assert.equal(layoutNotice("zz", MADINAH15), "That page layout is not available here. Showing 15 lines.");
+});
+
+test("a link without a layout that names a page is the Madinah print's; a 13-line link says so", () => {
+  // every link made before there were two layouts
+  assert.equal(linkLayout("#r=warsh&p=19", ""), "madinah15");
+  assert.equal(linkLayout("", "?rawi=warsh&page=19"), "madinah15");
+  // no page named: the reader's own setting holds
+  assert.equal(linkLayout("", ""), null);
+  assert.equal(linkLayout("#r=warsh", "?dev"), null);
+  const h = encodeHash({ rawi: "warsh", page: 19, choice: {}, marks: false }, () => undefined);
+  assert.equal(withLayout(h, "madinah15"), h, "the default's links are as they were");
+  const l = withLayout(h, "indopak13");
+  assert.equal(linkLayout(l, ""), "indopak13");
+  assert.deepEqual([decodeHash(l, () => undefined).page, decodeHash(l, () => undefined).marks], [19, false], "the rest of the link reads as before");
+});
+
+test("a change of layout leaves the word and the layout in the address, never the page", () => {
+  const was = "#r=warsh&p=300&hl=1&cmp=qalun";
+  const to13 = carryHash(was, "14:5:2", "indopak13");
+  assert.equal(to13, "#r=warsh&hl=1&cmp=qalun&at=14:5:2&l=indopak13");
+  assert.equal(linkSlot(to13), "14:5:2");
+  assert.equal(linkLayout(to13, ""), "indopak13");
+  const back = carryHash(to13, "14:4:9", "madinah15");
+  assert.equal(back, "#r=warsh&hl=1&cmp=qalun&at=14:4:9");
+  assert.equal(linkLayout(back, ""), null, "no page: the setting just kept holds");
+  assert.equal(carryHash(was, null, "madinah15"), "#r=warsh&hl=1&cmp=qalun");
+  for (const bad of ["#at=14:5", "#at=x", "#flat=1:2:3", "#at=1:2:3x"]) assert.equal(linkSlot(bad), null, bad);
+});
+
+test("a place saved on the other layout is its word, never its page number", () => {
+  assert.deepEqual(placeIn({ page: 300, layout: "madinah15", slot: "14:5:2" }, "madinah15"), { page: 300 });
+  assert.deepEqual(placeIn({ page: 300, slot: "14:5:2" }, "madinah15"), { page: 300 }, "saved before there were two");
+  assert.deepEqual(placeIn({ page: 300, slot: "14:5:2" }, "indopak13"), { slot: "14:5:2" });
+  assert.deepEqual(placeIn({ page: 420, layout: "indopak13", slot: "14:5:2" }, "madinah15"), { slot: "14:5:2" });
+  assert.deepEqual(placeIn({ page: 420, layout: "indopak13" }, "madinah15"), {});
+  assert.deepEqual(placeIn({ page: 420, layout: "indopak13", slot: "nonsense" }, "madinah15"), {});
+});
+
+test("the page that holds a word, from a good guess or a bad one", async () => {
+  // pages 2 to 5 of a made-up layout: each holds the slots from its first to its last
+  const pages: Record<number, string[]> = { 2: ["2:1:1", "2:8:3"], 3: ["2:9:1", "2:10:2"], 4: ["2:10:3", "2:100:1"], 5: ["3:1:1", "3:2:1"] };
+  const on = async (p: number) => pages[p] ?? [];
+  for (const [slot, page] of [["2:1:1", 2], ["2:9:4", 3], ["2:10:2", 3], ["2:10:3", 4], ["2:11:1", 4], ["3:2:1", 5]] as const)
+    for (const guess of [1, 2, 3, 4, 5, 99]) assert.equal(await findPage(slot, guess, 2, 5, on), page, `${slot} from ${guess}`);
+  // numbers, not text: āyah 9 is before āyah 10, and 100 after it
+  assert.ok(compareSlots("2:9:1", "2:10:1") < 0);
+  assert.ok(compareSlots("2:100:1", "2:11:1") > 0);
+  // a word between two pages' words does not walk for ever
+  assert.ok([2, 3].includes(await findPage("2:8:4", 2, 2, 5, on)));
+});
+
+test("a page view's word slots are its words', in order", () => {
+  const v = { lines: [{ type: "surah_header" }, { items: [{ t: "word", slot: "2:1:1" }, { t: "ayah", slot: "2:1:1" }, { t: "word", slot: "2:2:1" }] }] };
+  assert.deepEqual(wordSlots(v), ["2:1:1", "2:2:1"]);
+});
+
+test("another layout's packs are read under its base", async () => {
+  const asked: string[] = [], real = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response("{}", { headers: { "content-type": "application/json" } }); }) as typeof fetch;
+  try {
+    await (await webSource("/indopak13")).json("options/warsh.json");
+    await (await webSource()).json("options/warsh.json");
+  } finally { globalThis.fetch = real; }
+  assert.deepEqual(asked, ["/indopak13/pack/v5/index.json", "/indopak13/pack/v5/options/warsh.json", "/pack/v5/index.json", "/pack/v5/options/warsh.json"]);
+});
+
+test("index.html has a button for each choice", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["script", "madinah"], ["script", "indopak"]])
+    assert.equal(html.split(`data-${attr}="${value}"`).length, 2, value);
+});

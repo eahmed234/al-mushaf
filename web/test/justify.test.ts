@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitNatural, layoutPage, lineRuns, naturalWidth, type DrawList, type PageView, type Run, type ViewLine } from "../src/layout.ts";
-import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, LINE_PITCH, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, type JustifyOptions } from "../src/justify.ts";
+import { DEFAULT_JUSTIFY, DEFAULT_TEXT_WIDTH, DK_JUSTIFY, fitDigitalKhatt, fitWidth, justify, LINE_PITCH, madinaGeometry, MADINA_TEXT_WIDTH, PASSES, textWidthOf, type JustifyOptions } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { loadShaper, loadView } from "../scripts/node.ts";
 import { SIGN_GLYPH } from "../src/shape.ts";
@@ -48,6 +48,12 @@ test("geometry: one text width for the muṣḥaf, 17,500 font units by default,
   assert.ok(Math.abs(geom.lineHeight / (geom.fontSize / shaper.upem) - LINE_PITCH) < 1e-6);
   assert.ok(Math.abs(madinaGeometry(1040, shaper.upem, DEFAULT_TEXT_WIDTH, 2200).lineHeight / geom.lineHeight - 2200 / LINE_PITCH) < 1e-9);
   assert.ok(Math.abs(geom.fontSize / dkGeom.fontSize - MADINA_TEXT_WIDTH / DEFAULT_TEXT_WIDTH) < 1e-9);
+});
+
+test("each page layout has its text width; an unknown layout has none", () => {
+  assert.equal(textWidthOf("madinah15"), DEFAULT_TEXT_WIDTH);
+  assert.ok(textWidthOf("indopak13") < DEFAULT_TEXT_WIDTH);   // thirteen lines, fewer letters in each
+  assert.throws(() => textWidthOf("indopak15"), /no text width/);
 });
 
 test("every text line ends within ±0.5 font units of its target; headers and basmalahs as before", (t) => {

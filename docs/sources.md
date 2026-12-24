@@ -54,7 +54,8 @@ Page `n` of the text is page `n` of the PDF. Read the image where the text is in
 
 ## The KFGQPC files
 
-`tools/sources.tsv` lists them, with a checksum each (and DigitalKhatt's files for the layout).
+`tools/sources.tsv` lists them, with a checksum each (and DigitalKhatt's: the files for the layout, the two fonts and the
+Indo-Pak text the script is tested on).
 
 ```bash
 python3 -I tools/fetch_sources.py      # into sources/; --from DIR copies them from a local folder

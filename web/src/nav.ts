@@ -37,17 +37,18 @@ export function ayahStarts(pages: Iterable<[page: number, view: Pick<PageView, "
   return ix;
 }
 
-/** What is wrong with an index: not 114 sūrahs, an āyah with no page, a page going backwards or outside 1-604. */
-export function ayahIndexProblems(ix: AyahIndex, lastPage = 604): string[] {
+/** What is wrong with an index: not 114 sūrahs, an āyah with no page, a page going backwards or outside the layout's
+ *  `firstPage` to `lastPage` (the Madinah print's 1-604). */
+export function ayahIndexProblems(ix: AyahIndex, lastPage = 604, firstPage = 1): string[] {
   const p: string[] = [];
   if (ix.length !== 114) p.push(`${ix.length} sūrahs, not 114`);
-  let prev = 1;
+  let prev = firstPage;
   for (let s = 0; s < ix.length; s++) {
     const row = ix[s];
     if (!row?.length) { p.push(`sūrah ${s + 1} has no āyah`); continue; }
     for (let a = 0; a < row.length; a++) {
       const pg = row[a];
-      if (!Number.isInteger(pg) || pg < 1 || pg > lastPage) p.push(`${s + 1}:${a + 1} has no page`);
+      if (!Number.isInteger(pg) || pg < firstPage || pg > lastPage) p.push(`${s + 1}:${a + 1} has no page`);
       else if (pg < prev) p.push(`${s + 1}:${a + 1} is on page ${pg}, before ${prev}`);
       else prev = pg;
     }

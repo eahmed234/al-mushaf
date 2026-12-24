@@ -347,7 +347,7 @@ mod tests {
         Bundle {
             schema: SCHEMA,
             rawi: Rawi::HAFS,
-            layout: LAYOUT.into(),
+            layout: "madinah15".into(),
             bundle: bundle_name(1),
             pack: pack::SCHEMA,
             labels: BTreeMap::new(),

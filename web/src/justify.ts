@@ -67,6 +67,16 @@ export const MADINA_TEXT_WIDTH = DK_PAGE.fontSize * DK_PAGE.pageEm * (DK_PAGE.pa
  */
 export const DEFAULT_TEXT_WIDTH = 17500;
 
+/** The text width of each page layout, font units, the same in both scripts. The thirteen lines of the Indo-Pak print hold
+ *  fewer letters: at 14,500 a full line is as full as the Madinah print's are at 17,500 (the median line fills 0.89 of its
+ *  width in the Madinah font, 0.91 in the IndoPak one, and one line in ten is narrowed), so the letters are larger. */
+const TEXT_WIDTHS: Readonly<Record<string, number>> = { madinah15: DEFAULT_TEXT_WIDTH, indopak13: 14500 };
+export function textWidthOf(layout: string): number {
+  const w = TEXT_WIDTHS[layout];
+  if (w === undefined) throw new Error(`no text width for the layout ${layout}`);
+  return w;
+}
+
 /** The text width a fit is drawn at: DigitalKhatt's own for its exact fit (DK_JUSTIFY), else DEFAULT_TEXT_WIDTH. */
 export function fitWidth(dk: boolean): number {
   return dk ? MADINA_TEXT_WIDTH : DEFAULT_TEXT_WIDTH;

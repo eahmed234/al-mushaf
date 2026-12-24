@@ -34,6 +34,7 @@ LOGS = ROOT / "build" / "ship"
 REPORT = ROOT / "build" / "check" / "report.json"
 VENV = ROOT / ".venv" / "bin" / "python"
 CORES = 7   # (the machine is somebody's desktop)
+LAYOUTS = ("madinah15", "indopak13")   # the page layouts `./mushaf build` builds (engine/src/layout.rs LAYOUTS)
 
 
 class Failed(Exception):
@@ -127,6 +128,28 @@ def ledger_verdict(code: int, out: str, asking: bool) -> tuple[str | None, str]:
     return "ledger: " + "\n".join([end or "no verdict", *lost[:40]]) + f"  ({LOGS / 'ledger.log'})", ""
 
 
+def build_verdict(code: int, out: str) -> tuple[str | None, str]:
+    """(why the run stops or None, the lines to print) of `./mushaf build`: the `proof:` and `stops:` lines of every
+    layout. It stops where the command failed, a layout has no line of either, a reading is wrong or a stop is at fault."""
+    got: dict[tuple[str, str], str] = {}
+    details, layout = [], None
+    for x in out.splitlines():
+        if m := re.match(r"(\w+): \d+ ruwāt, ", x):
+            layout = m[1]
+        elif layout and (m := re.match(r"(proof|stops): ", x)):
+            got[layout, m[1]] = x
+        elif layout and x.startswith("  "):
+            details.append(x)
+    lines = [f"{name}: {got[name, k]}" for name in LAYOUTS for k in ("proof", "stops") if (name, k) in got]
+    wrong = [f"{name}: no {k}: line" for name in LAYOUTS for k in ("proof", "stops") if (name, k) not in got]
+    wrong += [f"{name}: {x}" for (name, k), x in got.items() if not x.endswith(", 0 wrong" if k == "proof" else ", 0 faults")]
+    if code and not wrong:
+        wrong = [f"./mushaf build ended with status {code}", *out.strip().splitlines()[-25:]]
+    if wrong:
+        return "\n".join([*wrong, *lines, *details]), ""
+    return None, "\n    ".join(lines)
+
+
 def first_steps(S: Steps, py, found: dict) -> dict:
     """What says whether a reading moved. `found` is filled with the report and the ledger's (status, output)."""
     def engine():
@@ -165,10 +188,16 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
                    "build/usul_debt.md")
         return "0 open words"
 
+    def build():
+        why, line = build_verdict(*S.sh("build", [mushaf, "build"], ok=(0, 1)))
+        if why:
+            S.fail(f"build: {why}\n  ({LOGS / 'build.log'})")
+        return line
+
     def madd():
         S.sh("madd", [py, "-m", "render.madd_data", "build"])
         out = S.sh("madd.check", [py, "-m", "render.madd_data", "check", "--sample", "0"])[1]
-        return last(out, r"^madd data check")
+        return "\n    ".join(x for x in out.splitlines() if x.startswith("madd data check"))
 
     def shawahid():
         out = S.sh("shawahid", [py, "-m", "render.shawahid_data", "build"])[1]
@@ -180,7 +209,7 @@ def other_steps(S: Steps, py, take: bool, site: bool) -> dict:
              "quotes": ((), one("quotes", [py, "-m", "checks.book_quotes"], r"^book quotes")),
              "tests": ((), one("tests", [py, "tools/test.py"], r"^total"))}
     if site:
-        steps |= {"build": ((), one("build", [mushaf, "build"], r"^proof:")),
+        steps |= {"build": ((), build),
                   "madd": (("build",), madd),
                   "shawahid": (("build",), shawahid),
                   "shapes": (("build",), one("shapes", [py, "-m", "render.shapes"], r"texts shaped")),

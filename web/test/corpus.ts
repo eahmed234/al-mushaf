@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { FONT, REPO } from "../scripts/node.ts";
+import { FONT, FONT_INDOPAK, REPO } from "../scripts/node.ts";
 import { onWorkers, workerCount } from "../scripts/pool.ts";
 import { runJob, UNITS, type ItemResult, type Job, type Unit } from "./corpus_units.ts";
 
@@ -53,7 +53,7 @@ export function codeKey(unit: Unit): string {
   const add = (label: string, v: string) => h.update(`${label}\u0000${v}\u0000`);
   add("node", process.version);
   for (const f of [...tsFiles(join(WEB, "src")).sort(), ...unit.files, join(WEB, "scripts/node.ts"), join(WEB, "package.json"), join(WEB, "package-lock.json"),
-    join(import.meta.dirname, "corpus.ts"), join(import.meta.dirname, "corpus_units.ts"), join(import.meta.dirname, "sections.ts"), FONT,
+    join(import.meta.dirname, "corpus.ts"), join(import.meta.dirname, "corpus_units.ts"), join(import.meta.dirname, "sections.ts"), FONT, FONT_INDOPAK,
     join(WEB, "node_modules/harfbuzzjs/package.json"), ...tsFilesOrNone(join(WEB, "node_modules/harfbuzzjs/dist"))].sort()) {
     add(relative(REPO, f), hashFile(f));
   }

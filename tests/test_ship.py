@@ -2,6 +2,7 @@
 reading that is not accepted, at a lost ruling or a problem of the report, or after every step."""
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import time
@@ -9,6 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from mushaf_core.paths import ROOT
+from render import madd_data as D
 from tools import ship as S
 
 
@@ -84,6 +87,43 @@ class Ledger(unittest.TestCase):
                     "checks.ledger: FAILED: 1 difference(s) from data/ledger (2281 rulings hold)\n",
                     "LOST idah 141 n1: was holds, now differs\nTraceback (most recent call last):\n"):
             self.assertIsNotNone(S.ledger_verdict(1, out, True)[0], out)
+
+
+class Build(unittest.TestCase):
+    """`./mushaf build`'s lines: both page layouts', and a wrong reading or a stop's fault in either stops the run."""
+
+    @staticmethod
+    def output(layout, wrong=0, faults=0, detail=()):
+        return "\n".join([f"{layout}: 20 ruwāt, 604 pages each, in 90 s",
+                          f"proof: 100 readings and row combinations compared, 2 refused by both, {wrong} wrong", *detail,
+                          f"stops: 4 pages of each rāwī read again from whole passages, {faults} faults"]) + "\n"
+
+    def test_both_layouts_are_shown(self):
+        why, line = S.build_verdict(0, self.output("madinah15") + self.output("indopak13"))
+        self.assertIsNone(why)
+        self.assertEqual([x.strip().split(" ")[0:2] for x in line.splitlines()],
+                         [["madinah15:", "proof:"], ["madinah15:", "stops:"], ["indopak13:", "proof:"], ["indopak13:", "stops:"]])
+
+    def test_either_layout_stops_the_run(self):
+        good = self.output("madinah15")
+        for code, out, said in (
+                (1, good + self.output("indopak13", wrong=1, detail=["  warsh p9: wrong"]), "indopak13: proof:"),
+                (1, self.output("madinah15", faults=3) + self.output("indopak13"), "madinah15: stops:"),
+                (0, good, "indopak13: no proof: line"),
+                (0, good + "indopak13: 20 ruwāt, 847 pages each, in 90 s\n", "indopak13: no stops: line"),
+                (1, good + self.output("indopak13") + "panicked\n", "status 1")):
+            why, _ = S.build_verdict(code, out)
+            self.assertIsNotNone(why, out)
+            self.assertIn(said, why)
+        self.assertIn("warsh p9: wrong", S.build_verdict(1, good + self.output("indopak13", wrong=1, detail=["  warsh p9: wrong"]))[0])
+
+    def test_the_layouts_are_the_engines(self):
+        rs = (ROOT / "engine/src/layout.rs").read_text(encoding="utf-8")
+        engine = re.findall(r'"(\w+)"', re.search(r"pub const LAYOUTS: \[&str; \d+\] = \[(.*)\];", rs)[1])
+        ts = (ROOT / "web/scripts/site_files.ts").read_text(encoding="utf-8")
+        web = re.findall(r'"(\w+)"', re.search(r"export const LAYOUTS = \[(.*)\] as const;", ts)[1])
+        for name, got in (("tools/ship.py", S.LAYOUTS), ("render/madd_data.py", D.LAYOUTS), ("web/scripts/site_files.ts", web)):
+            self.assertEqual(list(got), engine, name)
 
 
 class Run(unittest.TestCase):

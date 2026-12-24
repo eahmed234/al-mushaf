@@ -22,9 +22,8 @@ use std::borrow::{Borrow, Cow};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub const SCHEMA: u32 = 5;
-pub const LAYOUT: &str = "madinah15";
 const HIZB: &str = "\u{6de}";
-const SAJDAH: char = '\u{6e9}';
+pub(crate) const SAJDAH: char = '\u{6e9}';
 
 /// A text of the engine's, or one read from a file.
 pub type Str = Cow<'static, str>;
@@ -567,7 +566,7 @@ impl Render {
         Ok(View {
             schema: SCHEMA,
             rawi: r,
-            layout: LAYOUT.into(),
+            layout: self.l.name.into(),
             page,
             at: format!("{}-{}", on[0], on[on.len() - 1]),
             ayah_count: count.name.clone(),

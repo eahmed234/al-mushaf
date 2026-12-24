@@ -91,11 +91,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
-      # the packs, options, vectors, page views and stop data of all twenty, with the proof of the packs and the checks of
-      # the stop data; any error fails the job
+      # the packs, options, vectors, page views and stop data of all twenty, for both page layouts (madinah15 in build/,
+      # indopak13 in build/indopak13/), with the proof of the packs and the checks of the stop data; any error fails the job
       - run: ./mushaf build
       - run: python -m render.shapes
-      # where the madd signs go; every page of it is held to the pack bundles just built and placed again from them
+      # where the madd signs go (both layouts); every page of it is held to the pack bundles just built and placed again from them
       - run: python -m render.madd_data build
       - run: python -m render.madd_data check --sample 0
       # (the tests of the madd data read the packs, so they run here and are on the skip list of the other job)
@@ -123,11 +123,14 @@ jobs:
           path: web/dist
           if-no-files-found: error
           retention-days: 14
-      # the proof, for whoever asks what a deployed build was checked with
+      # the proofs (one a page layout), for whoever asks what a deployed build was checked with
       - uses: actions/upload-artifact@v4
         with:
           name: proof
-          path: build/pack/proof.json
+          path: |
+            build/pack/proof.json
+            build/indopak13/pack/proof.json
+          if-no-files-found: error
           retention-days: 90
 
   # Publishes the site `site` built, to Cloudflare Pages, on a push to main when both jobs above passed. Without the two

@@ -47,3 +47,10 @@ test("fetched once each when idle; nothing on a save-data connection; asked agai
   prefetchAround(index("f-"), "hafs", 1, failing.e);
   assert.equal(failing.asked.length, 2);
 });
+
+test("a layout other than the default: its bundles are fetched under its base, and apart from the default's", () => {
+  const e = env(false);
+  prefetchAround(index("b-"), "hafs", 12, e.e, "/indopak13");
+  prefetchAround(index("b-"), "hafs", 12, e.e);
+  assert.deepEqual(e.asked, ["/indopak13/pack/v5/b-hafs-17", "/indopak13/pack/v5/b-hafs-1", "/pack/v5/b-hafs-17", "/pack/v5/b-hafs-1"]);
+});

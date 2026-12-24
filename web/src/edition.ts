@@ -1,0 +1,133 @@
+/**
+ * The reader's two settings (the View sheet), independent of each other: the page layout, as a print sets its pages, and
+ * the script the words are drawn in. Here: their values and how they are kept, the layouts a site offers, how a link names
+ * a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
+ */
+import { fitWidth, textWidthOf } from "./justify.ts";
+
+export type Script = "madinah" | "indopak";
+export const SCRIPTS: readonly Script[] = ["madinah", "indopak"];
+export const DEFAULT_SCRIPT: Script = "madinah";
+
+/** A layout as site.json's `layouts` lists it: its files are under `base` of the site, its pages are `first` to `last`. */
+export interface Layout { id: string; base: string; first: number; last: number; rows: number }
+/** The default layout, the Madinah print, its files at the site's root: also what a site that lists none has. */
+export const MADINAH15: Layout = { id: "madinah15", base: "", first: 1, last: 604, rows: 15 };
+
+/** The text width a page of `layout` is set at, the same in both scripts (`dk`: the dev option of DigitalKhatt's own). */
+export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(true) : textWidthOf(layout));
+
+// --- the stored settings ---------------------------------------------------------------------------------------
+
+export const EDITION_STORE = "al-mushaf:edition:v1";
+export interface Settings { layout: string; script: Script }
+
+/** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
+export function readSettings(raw: string | null | undefined): Settings {
+  let got: Partial<Record<keyof Settings, unknown>> = {};
+  try { got = JSON.parse(raw ?? "{}") ?? {}; } catch { /* bad: the defaults */ }
+  return {
+    layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
+    script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
+  };
+}
+
+// --- the layouts a site offers ---------------------------------------------------------------------------------
+
+/** A layout this reader can set: a text width is known for it, its base is a folder of this site, its pages are a range. */
+function usable(l: Partial<Layout> | null | undefined): l is Layout {
+  if (!l || typeof l.id !== "string" || typeof l.base !== "string" || !/^(\/[a-z0-9_-]+)?$/.test(l.base)) return false;
+  if (![l.first, l.last, l.rows].every((n) => Number.isInteger(n) && n! > 0) || l.first! > l.last!) return false;
+  try { textWidthOf(l.id); } catch { return false; }
+  return true;
+}
+
+/** The layouts of a site.json, the default first. A site that lists none, or lists nonsense, has the default alone. */
+export function offeredLayouts(site: unknown): Layout[] {
+  const listed = (site as { layouts?: unknown } | null)?.layouts;
+  const ok = Array.isArray(listed) ? (listed as Partial<Layout>[]).filter(usable) : [];
+  return [ok.find((l) => l.id === MADINAH15.id) ?? MADINAH15, ...ok.filter((l) => l.id !== MADINAH15.id)];
+}
+
+/** The files of the layout asked for, or of the default where the site does not offer it or its files do not load
+ *  (`missing` then names what was asked). The default's own failure is thrown. */
+export async function openLayout<T>(asked: string, offered: readonly Layout[], load: (l: Layout) => Promise<T>): Promise<{ layout: Layout; files: T; missing: string | null }> {
+  const want = offered.find((l) => l.id === asked);
+  if (want && want !== offered[0]) {
+    try { return { layout: want, files: await load(want), missing: null }; }
+    catch (e) { console.error(e); }
+  }
+  return { layout: offered[0], files: await load(offered[0]), missing: asked === offered[0].id ? null : asked };
+}
+
+const NAMES: Readonly<Record<string, string>> = { madinah15: "15-line", indopak13: "13-line" };
+/** The line said where the layout asked for is not the one shown. */
+export const layoutNotice = (missing: string, shown: Layout): string =>
+  `${NAMES[missing] ? `The ${NAMES[missing]} page` : "That page layout"} is not available here. Showing ${shown.rows} lines.`;
+export const SCRIPT_NOTICE = "The IndoPak script could not be loaded. Showing Madinah.";
+
+// --- the link --------------------------------------------------------------------------------------------------
+
+/** The layout a link names: its `l=`; a link that gives a page and no `l=` is of the default layout (every link made
+ *  before there were two); null where it names no page, so the reader's own setting holds. */
+export function linkLayout(hash: string, search: string): string | null {
+  const l = /(?:^#|&)l=([^&]*)/.exec(hash)?.[1];
+  if (l !== undefined) return l || MADINAH15.id;
+  return /(?:^#|&)p=\d/.test(hash) || new URLSearchParams(search).has("page") ? MADINAH15.id : null;
+}
+/** The hash of a reading on `layout`: it says so, but for the default. */
+export const withLayout = (hash: string, layout: string): string => (layout === MADINAH15.id ? hash : `${hash}&l=${layout}`);
+
+const SLOT = /^\d+:\d+:\d+$/;
+/** The word a link names in place of a page (`at=2:255:1`): written while the layout changes. */
+export function linkSlot(hash: string): string | null {
+  const at = /(?:^#|&)at=([^&]*)/.exec(hash)?.[1];
+  return at !== undefined && SLOT.test(at) ? at : null;
+}
+/** The hash a change of layout leaves for the next load: the reading's own without its page, naming the word the page
+ *  began with and the new layout. */
+export function carryHash(hash: string, slot: string | null, layout: string): string {
+  const kept = hash.replace(/^#/, "").split("&").filter((p) => p && !/^(p|l|at)=/.test(p));
+  if (slot) kept.push(`at=${slot}`);
+  return withLayout(`#${kept.join("&")}`, layout);
+}
+
+// --- the same words on another layout's pages ------------------------------------------------------------------
+
+/** The reader's saved place: a page of `layout` (absent: saved before there were two), and the word it began with. */
+export interface SavedPlace { page: number; layout?: string; slot?: string }
+/** The saved place as `layout` may read it: its page only where it was saved on this layout, else the word. */
+export function placeIn(saved: SavedPlace, layout: string): { page?: number; slot?: string } {
+  if ((saved.layout ?? MADINAH15.id) === layout) return { page: saved.page };
+  return typeof saved.slot === "string" && SLOT.test(saved.slot) ? { slot: saved.slot } : {};
+}
+
+/** The slots of a page view's words, in reading order. */
+export function wordSlots(view: { lines: readonly unknown[] }): string[] {
+  const out: string[] = [];
+  for (const l of view.lines as { items?: { t: string; slot?: string }[] }[])
+    for (const it of l.items ?? []) if (it.t === "word" && it.slot) out.push(it.slot);
+  return out;
+}
+
+/** Slots in the muṣḥaf's order (sūrah, āyah, word as numbers). */
+export function compareSlots(a: string, b: string): number {
+  const x = a.split(":").map(Number), y = b.split(":").map(Number);
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/** The page, of `first` to `last`, that holds `slot`: walked to from `guess` (the āyah index's page of its āyah), a page
+ *  at a time by the words each page holds (`on`). */
+export async function findPage(slot: string, guess: number, first: number, last: number, on: (page: number) => Promise<readonly string[]>): Promise<number> {
+  let page = Math.min(last, Math.max(first, guess));
+  const seen = new Set<number>();
+  while (!seen.has(page)) {
+    seen.add(page);
+    const words = await on(page);
+    if (!words.length) break;
+    if (compareSlots(slot, words[0]) < 0 && page > first) page--;
+    else if (compareSlots(slot, words[words.length - 1]) > 0 && page < last) page++;
+    else break;
+  }
+  return page;
+}

@@ -1,6 +1,6 @@
 /** The files of the site that are not packs: what Cloudflare Pages is told (`_headers`), what it serves for a path the
- *  site does not have (`404.html`), and the build stamp in the pack index. `npm run assets` (assets.mjs) writes all
- *  three into web/public/, which is not in git: this file is where they are kept. */
+ *  site does not have (`404.html`), the build stamp in the pack index, and the page layouts site.json lists. `npm run
+ *  assets` (assets.mjs) writes them into web/public/, which is not in git: this file is where they are kept. */
 import { spawnSync } from "node:child_process";
 import type { BuildStamp } from "../src/pack.ts";
 
@@ -10,9 +10,54 @@ const FOREVER = "  Cache-Control: public, max-age=31536000, immutable\n";
  *  - `/assets/*`: Vite's output, every name carries the hash of its content;
  *  - `/hb-madina.otf`: the font, 2.4 MB, requested as `hb-madina.otf?v={hash}` (vite.config.ts `__FONT_V__`), so a new
  *    font is a new URL;
+ *  - `/indopak.otf`: the IndoPak script's font, likewise (`__FONT_IP_V__`);
  *  - `/shawahid/*`: the verses that give the rulings, named by their content. */
 export function assetHeaders(): string {
-  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/shawahid/*\n${FOREVER}`;
+  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}`;
+}
+
+/** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the
+ *  root (built into build/); another's are the same ones under /{id}/ (built into build/{id}/). The shawāhid, the icons,
+ *  the manifest and the 404 page are at the root once. */
+export const LAYOUTS = ["madinah15", "indopak13"] as const;
+export const baseOf = (id: string): string => (id === LAYOUTS[0] ? "" : `/${id}`);
+
+/** A layout as site.json lists it (`layouts`): the prefix of its files, its first and last page as the print numbers
+ *  them, and the lines of a full page. */
+export interface SiteLayout { id: string; base: string; first: number; last: number; rows: number }
+
+/** A layout's entry, its first and last page from the pack index that was built and its rows from data/layout/{id}.json
+ *  (the most lines a page has). Fails where that file is of another layout, or the packs do not have its pages. */
+export function siteLayout(id: string, bundles: Record<string, { pages: number[] }>, file: { layout: string; pages: { page: number; lines: unknown[] }[] }): SiteLayout {
+  if (file.layout !== id) throw new Error(`data/layout/${id}.json is the layout ${file.layout}`);
+  const built = Object.values(bundles).flatMap((b) => b.pages);
+  const first = Math.min(...built), last = Math.max(...built);
+  const own = [file.pages[0]?.page, file.pages[file.pages.length - 1]?.page];
+  if (first !== own[0] || last !== own[1]) throw new Error(`the packs of ${id} are pages ${first}-${last}, data/layout/${id}.json has ${own[0]}-${own[1]}`);
+  return { id, base: baseOf(id), first, last, rows: Math.max(...file.pages.map((p) => p.lines.length)) };
+}
+
+/** What is wrong with the juzʾ each page begins in (`juz[page - 1]`): not every page from `first` to `last` has one, they
+ *  do not run 1 to 30 without a step back or a gap, or a page before `first` (which the layout has not) has one. */
+export function juzProblems(juz: readonly unknown[], first: number, last: number): string[] {
+  const out: string[] = [];
+  if (juz.length !== last) out.push(`${juz.length} entries for the pages up to ${last}`);
+  for (let i = 0; i < Math.min(first - 1, juz.length); i++) if (juz[i] !== null) out.push(`page ${i + 1}, which the layout has not, is in juzʾ ${juz[i]}`);
+  // (a loop, not .some: a page with no view is a hole .some would skip)
+  for (let i = first - 1; i < last; i++) {
+    const j = juz[i] as number, was = i === first - 1 ? null : (juz[i - 1] as number);
+    if (!Number.isInteger(j) || (was === null ? j !== 1 : j < was || j > was + 1)) out.push(`page ${i + 1} is in juzʾ ${j}, after ${was}`);
+  }
+  if (juz[last - 1] !== 30) out.push(`the last page is in juzʾ ${juz[last - 1]}, not 30`);
+  return out;
+}
+
+/** The app's site.json: the app ships the default layout alone, so `layouts` lists only that one. Fails where the
+ *  site.json is not the default layout's or does not list it. */
+export function appSite<T extends { layout?: string; layouts?: SiteLayout[] }>(site: T): T {
+  const own = (site.layouts ?? []).filter((l) => l.id === site.layout);
+  if (site.layout !== LAYOUTS[0] || own.length !== 1) throw new Error(`site.json is of the layout ${site.layout} and lists ${(site.layouts ?? []).map((l) => l.id).join(", ") || "none"}: the app ships ${LAYOUTS[0]}`);
+  return { ...site, layouts: own };
 }
 
 /** What Pages serves, with status 404, for a path the site does not have. Without a top-level 404.html it answers 200

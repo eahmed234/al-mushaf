@@ -4,11 +4,12 @@
  *  build/stop (`./mushaf build`); the stop data of a rāwī not built is skipped. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { bundleOf, changedSlots, defaultView, resolve, type Pack } from "../src/pack.ts";
-import { baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
-import { baseProblems, publishStops, stopTree } from "../scripts/stop_contract.ts";
+import { useStopBase, useStopOrigin, baseHash, chosenValue, merged, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, STOP_SCHEMA, type StopBundle, type StopIndex, type StopRow } from "../src/stops.ts";
+import { baseProblems, publishStops, stopHeaders, stopTree, stopTreeProblems } from "../scripts/stop_contract.ts";
 import { REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 
@@ -155,6 +156,24 @@ function site(b: StopBundle) {
   return { index: tree.index as StopIndex, files };
 }
 
+test("a stop bundle of another layout is neither published into a tree nor passed in one", () => {
+  const text = JSON.stringify({ schema: STOP_SCHEMA, pack: 5, layout: "madinah15", rawi: "hafs", bundle: "p001-008", pages: { "1": {} } });
+  const bundles = { "hafs/p001-008": text };
+  assert.throws(() => stopTree("indopak13", 5, bundles), /of madinah15, publishing indopak13/);
+  assert.match(stopHeaders("indopak13", "/indopak13"), /^\/indopak13\/stop\/v1\/indopak13\/\*\n/);
+  const root = mkdtempSync(join(tmpdir(), "stops-"));
+  try {
+    const dir = join(root, `v${STOP_SCHEMA}`), t = stopTree("madinah15", 5, bundles);
+    for (const [f, x] of t.files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), x); }
+    writeFileSync(join(dir, "index.json"), JSON.stringify(t.index));
+    assert.deepEqual(stopTreeProblems(dir), []);
+    writeFileSync(join(dir, "index.json"), JSON.stringify({ ...t.index, layout: "indopak13" }));
+    assert.deepEqual(stopTreeProblems(dir), ["hafs/p001-008: the file is of madinah15, the index of indopak13"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("StopData: a failed download says so and is tried again; a missing rāwī or page is 'unbuilt'; another build 'stale'", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {
   const b = built(K.rawi, K.page)!, pack = loadPack(K.rawi, K.page);
   const { files } = site(b);
@@ -289,4 +308,17 @@ test("al-Kisāʾī's two madhhabs at a stop: the page joined has no sign, the st
   assert.deepEqual([{}, { [key]: "imala" }].map((c) => tilted(draw("101:7:4", c), "101:7:4")), [true, true]);
   for (const s of ["101:1:1", "101:7:4"]) assert.ok(stopValues(b, st[s]).every((v) => v.labels?.en && v.labels.ar && v.cites.length), s);
   assert.deepEqual(stopBlockers(pack, {}, b, st["101:1:1"]), []);
+});
+
+test("another layout's stop data is fetched under its base, on the origin the app names", async () => {
+  const asked: string[] = [], real = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response("", { status: 404 }); }) as typeof fetch;
+  try {
+    for (const [o, b] of [["", ""], ["", "/indopak13"], ["https://site.example/", "/indopak13"]]) {
+      useStopOrigin(o);
+      useStopBase(b);
+      await assert.rejects(new StopData().index(), /404/);
+    }
+  } finally { globalThis.fetch = real; useStopOrigin(""); useStopBase(""); }
+  assert.deepEqual(asked, ["/stop/v1/index.json", "/indopak13/stop/v1/index.json", "https://site.example/indopak13/stop/v1/index.json"]);
 });

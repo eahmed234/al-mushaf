@@ -2,7 +2,7 @@
 // for a clean machine. The site is a folder (the artifact `site` of a CI run, as .github/workflows/ios.yml uses it) or,
 // without --dir, the deployed one.
 //   node scripts/assets_from_site.mjs [--dir FOLDER | --site https://al-mushaf.pages.dev] [--jobs 16]
-// Fetches the font and its licence, site.json, the āyah indexes and the shawāhid file it names, pack/v{schema}/index.json and every file the index lists, each checked
+// Fetches the two fonts and their licences, site.json, the āyah indexes and the shawāhid file it names, pack/v{schema}/index.json and every file the index lists, each checked
 // against the index's sha256 and byte count; any mismatch, missing file or wrong schema fails the script (exit 1).
 // It is the same data `npm run assets` publishes, so the app build made from it carries that site's packs.
 // The local flow is unchanged: `npm run build:app` still runs assets.mjs first. `npm run build:app:site` is this one.
@@ -37,7 +37,8 @@ const put = (rel, bytes) => { const f = join(pub, rel); mkdirSync(dirname(f), { 
 
 const t0 = Date.now();
 const small = {};
-for (const f of ["hb-madina.otf", "hb-madina.otf.LICENSE.txt", "site.json"]) small[f] = await get(f);
+for (const f of ["hb-madina.otf", "hb-madina.otf.LICENSE.txt", "indopak.otf", "indopak.otf.LICENSE.txt", "site.json"]) small[f] = await get(f);
+// (the app ships the default page layout alone: the files of another, under its prefix, are not fetched)
 // the āyah indexes of Go to (one per numbering), as site.json names them; a page of HTML in their place fails here
 const ayat = [...new Set(Object.values(JSON.parse(small["site.json"].toString("utf8")).ayat ?? {}).map((a) => a.file))];
 if (!ayat.length) fail("site.json names no āyah index");
@@ -77,4 +78,4 @@ await Promise.all(Array.from({ length: jobs }, async () => {
 }));
 if (bad.length) fail(`${bad.length} files differ from the index:\n  ${bad.slice(0, 10).join("\n  ")}`);
 put(`pack/v${PACK_SCHEMA}/index.json`, indexBytes);
-console.log(`assets_from_site: ${site}: font, licence, site.json, ${ayat.length} āyah indexes, index and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching the index, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`assets_from_site: ${site}: fonts, licences, site.json, ${ayat.length} āyah indexes, index and ${entries.length} files (${(bytes / 1e6).toFixed(1)} MB), all matching the index, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

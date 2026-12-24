@@ -17,6 +17,7 @@ Two rules hold on the whole path:
 ./mushaf build                                        the engine (engine/src/)
    │   reads the data and the committed layout:
    │     data/layout/madinah15.json       line breaks (spine word ids)
+   │     data/layout/indopak13.json       the 13-line layout's: the same outputs under build/indopak13/, published under /indopak13/
    │     data/layout/numbering.yaml       āyah ends and numbers per rāwī (+ data/counts.yaml)
    │     data/layout/signs.json           ḥizb, sajdah, overline places per print
    │     data/layout/ruku_indopak13.json  rukūʿ mark set (same for every rāwī)
@@ -75,7 +76,7 @@ the repo root.
 
 | Path | Made by | Holds |
 | --- | --- | --- |
-| `sources/` | `python3 -I tools/fetch_sources.py` (sha256-checked against `tools/sources.tsv`), then `python3 tools/build_spine.py` | the font `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf`, KFGQPC texts (sūrah names, prints), DigitalKhatt's line text, the spine `sources/spine/hafs.jsonl` |
+| `sources/` | `python3 -I tools/fetch_sources.py` (sha256-checked against `tools/sources.tsv`), then `python3 tools/build_spine.py` | the fonts `sources/digitalkhatt/digitalkhatt-js/hb-madina.otf` and `…-d562f16/indopak.otf`, KFGQPC texts (sūrah names, prints), DigitalKhatt's line text, the spine `sources/spine/hafs.jsonl` |
 | `build/` | the commands below | views, shapes, packs, catalogues, vectors, proofs, stop and madd data, reports, sheets |
 | `web/public/` | `npm run assets` | what the site fetches |
 | `web/dist/` | `npm run build` | the built site |
@@ -453,12 +454,14 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `store.ts` | the pack store: `PackStore` (the sync of [packs.md](packs.md) for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
 | `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
+| `edition.ts` | the two settings, page layout and script ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
 | `version.ts` | `versionLine`: the pack schema, commit and day of the published index's `build`, shown at the end of the View sheet |
 | `pack.ts` | the resolver, as `Pack::resolve`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, `canonicalJSON`, `bundleOf`, `wajhIndex` |
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
 | `settle.ts` | the set choice against the taḥrīr (§4) |
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; the `MADINA` font config (same map and sha256 as the engine's `FONT_MAP`); the sign glyphs of our own (`SIGN_GLYPH`); `easedYa`, `KASHIDA_ALIF` |
 | `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `fitNatural`, `sliceGeometry`, `drawnItem`, `verseOf`, `hitTest`, headers, rukūʿ marks, and the placement of every sign ([How each sign is placed](#how-each-sign-is-placed)) |
+| `indopak.ts` | the IndoPak script: `respell` (a word's marks written the Indo-Pak way, each code point with those it stands for), `indopakView` (a page), `moved` (a rule's ranges in the respelt word) ([The IndoPak script](#the-indopak-script)) |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` ([Justification](#justification)) |
 | `optical.ts` | `opticalOffsets`: each gap of a line a little wider or narrower by the white its two words' ink leaves; a line's offsets add up to nothing |
 | `setting.ts` | the page's setting: `pagePitch`, `readerGeometry`, `lineNeeds`, `lineShifts`, `layoutSpaced` (what the reader calls in place of `layoutPage`) |
@@ -496,6 +499,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `test.ts` | `npm test`: the corpus checks, then `node --test test/` |
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
+| `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
 | `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
@@ -514,6 +518,7 @@ must catch.
 | `corpus.test.ts` | that cache and those checks |
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
+| `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `setting.test.ts` | the pitch of real screens, word spaces even from line to line, and over every page view no line nearer to the next than `LINE_CLEAR` |
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
@@ -706,6 +711,30 @@ Nothing here decides a reading: the places are the view's own rules and the lett
 - `web/test/madd_collisions.test.ts` measures every Warsh page: no ṭūl sign, līn sign or square touches other ink, and
   each letter that should have a square has one.
 
+### The IndoPak script
+
+`indopak.ts`, and `INDOPAK` in `shape.ts`. The engine writes one text, KFGQPC's way, and everything before the drawing works on
+it: packs, options, stops, madd signs. `indopakView` makes the drawn page from that view last of all, so neither the engine nor
+the packs know of the script. What was decided is in [decisions.md](decisions.md), "The 13-line pages and the IndoPak script".
+
+- **The letters stay the rāwī's rasm.** The marks are written by one set of rules for all twenty; the head of `indopak.ts` lists
+  them. A hamzah on an alif is not written, a long vowel's wāw or yāʾ has a sukūn, a small wāw or yāʾ of ṣilah is the inverted
+  ḍammah or the standing kasrah, tanwīn has one form, hamzat al-waṣl has its vowel where the word is begun on, a tanwīn before
+  one has the small nūn.
+- **A word is spelt by what is read beside it** (`Around`). It is joined to the next unless an āyah ends between them or a pause
+  sign to stop at stands there (U+06D7, U+06D8, U+06DA). For the first and the last word of a page the pack has the words beside it,
+  `before` and `after` ([packs.md](packs.md)). The word the reader stops on is spelt as stopped on (`stopAt`).
+- **Ranges.** `respell` gives, for each code point it writes, those of the source it stands for, and `moved` takes every range of the
+  view (the colours, the dots) into the new word.
+- **Signs the font lacks** (`StandIn`): imālah, tas-hīl, the small letters of a changed hamzah and the sign قلى. Each is shaped as a
+  sign the font has, so the font places it, and drawn from the font's own letters; where it would meet another mark it moves clear.
+- **The maddah** has two forms in this script, long before a hamzah in the same word and short before one in the next. Where the
+  lengths are shown (the madd signs) it has the short one only, so that the sign says the length: that maddah for tawassuṭ, the ṭūl
+  sign for ṭūl, as the Key explains them. Before a stop the munfaṣil's is not written.
+- **Not shown by this script, as in its muṣḥafs:** ikhfāʾ against iẓhār, since both have the sukūn. So Abū Jaʿfar's ikhfāʾ at خ and
+  غ, which no colour marks, does not show in it (the Madinah script writes the nūn bare). Nor does the alif of أنا that is read at a
+  stop alone.
+
 ### Justification
 
 `justify.ts` is DigitalKhatt's `justifyLine`. A line short of the width stretches its spaces up to a cap, then tries the
@@ -724,7 +753,9 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 | `comfort`, `softScale` | 90, 0.95 | an overfull line tightens its spaces to 90 units of white, then narrows its letters to 95%, and only then goes to `spaceFloor` and scales further, so a full line and a loose one look alike |
 | `optical` | on | each gap moved by what the ink of its two words leaves between them |
 
-- **The text width** is `DEFAULT_TEXT_WIDTH` 17,500 units, against DigitalKhatt's `MADINA_TEXT_WIDTH` 15,437.65: at
+- **The text width** (`textWidthOf`) is the layout's, the same in both scripts: 14,500 units for the 13-line pages, whose lines hold
+  fewer letters, so that a line is as full there as here (the median line fills 0.89 of it, one in ten is narrowed), and for the
+  Madinah print `DEFAULT_TEXT_WIDTH` 17,500 units, against DigitalKhatt's `MADINA_TEXT_WIDTH` 15,437.65: at
   DigitalKhatt's width this font is too wide for the Madinah line breaks and many full lines would be scaled.
   `fitDigitalKhatt` is drawn at DigitalKhatt's own (`fitWidth`).
 - Some lines are still narrowed at 17,500, a few by more than 5%. The font's shrink features (`shr2`, `sch1`) had no
@@ -738,8 +769,9 @@ what is left to the spaces. A line over the width is, in DigitalKhatt, scaled ho
 `setting.ts`, `optical.ts`, `justify.ts`.
 
 - **The line pitch** is the print's: lines 0.109 of a line's length apart (KFGQPC's Warsh, p. 7), `LINE_PITCH` 1,900
-  font units at the width of 17,500. Where the width decides the page's size, as on a phone, `pagePitch` widens it, in
-  steps of 20 up to `PITCH_MAX` 2,400, until fifteen lines fill the height; the reader lays the page out again when its
+  font units at the width of 17,500, and the same on the 13-line pages: their print's is tighter (0.110 of a shorter line, 1,596
+  units), too tight for the bars under Warsh's words. Where the width decides the page's size, as on a phone, `pagePitch` widens it, in
+  steps of 20 up to `PITCH_MAX` 2,400, until the page's lines fill the height; the reader lays the page out again when its
   area asks for another pitch (`followArea`).
 - **Lines that would touch** are moved apart. `lineNeeds` measures each two neighbouring lines on the outlines (a bar
   under a word and a sūrah header's frame count as ink); where the pitch leaves less than `LINE_CLEAR` 60 units,
@@ -842,6 +874,20 @@ web font); the marks' colours on the page are `style.ts`'s.
   `#ECE4D2`, green and gold lighter), `color-scheme` and `theme-color`; a script in the head sets it before the first
   paint; the page is drawn with `nightStyle`, and the words in the panel and card follow. Every colour outside `:root`
   is a variable.
+- **Page and Script** (View; `edition.ts`), two settings apart from each other, kept in `al-mushaf:edition:v1`
+  `{layout, script}`.
+  - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
+    pages 2-848). `site.json` lists the layouts and the folder of each; the rows are not shown where it lists one (the
+    app build). Changing it loads the document again, on the page that holds the first word of the page shown before
+    (`at=sūrah:āyah:word` in the hash, gone once that page is open). The saved place keeps its layout and that word, so
+    a page number is never read under the other layout. A link names a layout with `l=`; one that gives a page and no
+    `l=` is of the 15-line print. Where the layout asked for is not offered or its files do not load, the default opens
+    with one line that says so.
+  - **Script**: Madinah (default) or IndoPak (`indopak.ts`, its own font, fetched only when chosen or saved as chosen).
+    It changes in place. It is how the words are drawn, on the page and in the panel and card: the options, stops and
+    madd signs work on the engine's text, and the screen reader's text layer is that text. Without the font the script
+    stays Madinah, with one line.
+  - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
   page; Fit width (as wide as the reading area, at most 900 CSS px a page: a longer line is hard to follow); or a step
@@ -961,6 +1007,8 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Options (panel on a wide screen, sheet below 961 px) | the reading choice | `c=key.wajh,…`, what the reader set and nothing else; a farsh wajh is written as its index |
 | Key | the page's marks: a colour and its label per coloured letter, word bar or farsh word; with the madd signs on the page, the three lengths drawn from the same outlines as the page's, each named by the catalogue's length name, and the two squares where the page has one | |
 | Page colour (View) | Paper, Night or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
+| Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
+| Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |

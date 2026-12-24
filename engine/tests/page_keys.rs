@@ -3,7 +3,7 @@
 use mushaf_engine::api::{self, Mushaf};
 use mushaf_engine::catalogue::catalogue;
 use mushaf_engine::labels::Labels;
-use mushaf_engine::layout::Layout;
+use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::pack;
 use mushaf_engine::page::{Render, View, words_of};
 use mushaf_engine::rawi::Rawi;
@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 static RENDER: LazyLock<Render> = LazyLock::new(|| {
     let sources = std::env::var_os("MUSHAF_SOURCES").map_or("../sources".into(), PathBuf::from);
     let m = Mushaf::load(Path::new(".."), &sources.join("spine/hafs.jsonl")).unwrap();
-    let l = Layout::load(Path::new(".."), &sources, m.e).unwrap();
+    let l = Layout::load(Path::new(".."), &sources, m.e, LAYOUTS[0]).unwrap();
     Render { m, l }
 });
 

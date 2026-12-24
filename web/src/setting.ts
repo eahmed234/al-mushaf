@@ -4,7 +4,7 @@
  * The letters' size follows from the page's width and the width from the screen, so the only free measure is the line
  * pitch. `pagePitch` takes it from the reading area: the print's own (LINE_PITCH) where the height decides the page's size,
  * as on a wide screen, so that the letters are as large as they can be; more, up to PITCH_MAX, where the width decides it,
- * as on a phone, so that fifteen lines fill the height and no strip is left empty under them.
+ * as on a phone, so that the lines fill the height and no strip is left empty under them.
  *
  * On some pages a deep letter, or the bar under a word, stands right over a high mark and the print's pitch would let them
  * touch. `lineNeeds` measures it on the outlines, and `lineShifts` opens that gap and takes the room from the other gaps
@@ -18,7 +18,7 @@ import type { Shaper } from "./shape.ts";
 export const PITCH_MAX = 2400;
 /** The page as laid out: px wide, with 20 px margins at each side. */
 export const PAGE_PX = 1040, MARGIN_PX = 20;
-/** The lines of a muṣḥaf page. */
+/** The lines of a muṣḥaf page: the Madinah print's, where a layout names no other (src/edition.ts). */
 export const ROWS = 15;
 /** Space over the first line box and under the last, font units: room for the highest mark (1,640 over the baseline,
  *  p. 82) and the deepest (802 under it, p. 294), of all pages of Ḥafṣ and Warsh. */
@@ -28,17 +28,17 @@ export const LINE_CLEAR = 60;
 
 /** The line pitch, font units, for a page drawn `w` × `h` CSS px at most (its margins counted in). In steps of 20 units,
  *  rounded down, so that a browser bar sliding away does not lay the page out again for a pixel. */
-export function pagePitch(w: number, h: number, textWidth = DEFAULT_TEXT_WIDTH): number {
+export function pagePitch(w: number, h: number, textWidth = DEFAULT_TEXT_WIDTH, rows = ROWS): number {
   if (!(w > 0) || !(h > 0)) return LINE_PITCH;
   const units = h / w * textWidth * PAGE_PX / (PAGE_PX - 2 * MARGIN_PX);
-  const p = Math.floor((units - PAGE_TOP - PAGE_BOTTOM) / ROWS / 20) * 20;
+  const p = Math.floor((units - PAGE_TOP - PAGE_BOTTOM) / rows / 20) * 20;
   return Math.min(PITCH_MAX, Math.max(LINE_PITCH, p));
 }
 
 /** The reader's page at a pitch: madinaGeometry with the margins of a screen, a short page (1 and 2) in the middle. */
-export function readerGeometry(upem: number, textWidth: number, pitch: number): Geometry {
+export function readerGeometry(upem: number, textWidth: number, pitch: number, rows = ROWS): Geometry {
   const g = madinaGeometry(PAGE_PX, upem, textWidth, pitch), u = g.fontSize / upem;
-  return { ...g, top: PAGE_TOP * u, bottom: PAGE_BOTTOM * u, rows: ROWS };
+  return { ...g, top: PAGE_TOP * u, bottom: PAGE_BOTTOM * u, rows };
 }
 
 const COL = 20;   // font units per column

@@ -25,6 +25,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`readers.yaml`](#readersyaml) | how al-Budūr names the ruwāt (Arabic name → ids) | by hand | `web/scripts/assets.mjs`, `checks/book_quotes.py` |
 | [`kfgqpc_explained.yaml`](#kfgqpc_explainedyaml) | KFGQPC differences that are not errors | by hand | `checks/api.py`, `checks/usul_debt.py` |
 | [`layout/madinah15.json`](#layoutmadinah15json) | line breaks of the 15-line Madinah muṣḥaf, as slot ranges | `python3 -m render.lines build` | `engine/src/layout.rs`, `render/lines.py` |
+| [`layout/indopak13.json`](#layoutindopak13json) | line breaks of a 13-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines13.py` |
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
@@ -45,7 +46,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | `sources/spine/hafs.jsonl` | the Ḥafṣ word spine: one JSON line per word, āyah end and rubʿ sign (`{"id", "kind", "clusters": [{"id", "cps"}]}`) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` | everything |
 | `sources/kfgqpc/mirror/*/` | KFGQPC's eight printed riwāyāt (text, fonts) | `tools/fetch_sources.py` (`tools/sources.tsv`) | `checks/api.py`, the `render.numbering` and `render.marks` commands |
 | `books/` | local copies of the books | `tools/fetch_books.py` (`tools/books.tsv`) | `tools/book.py`, the editor, `checks.book_quotes`, `checks.mudgham`; not the engine |
-| `sources/indopak13/` | the 13-line scan | supplied by hand | reading a rukūʿ mark against the print |
+| `sources/indopak13/` | the 13-line scan | supplied by hand | reading a rukūʿ mark or a line break against the print |
 
 ## Conventions that span files
 
@@ -321,6 +322,14 @@ width and centred.
 ```json
 {"page": 3, "lines": [{"type": "text", "first": "2:6:1", "last": "2:6:9"}, {"type": "text", "first": "2:6:10", "last": "2:7:7"}]}
 ```
+
+### `layout/indopak13.json`
+
+The line breaks of a 13-line Indo-Pak muṣḥaf, pages 2 to 848 as the print numbers them (there is no page 1), 10,995 lines. The
+file is the source, edited by hand; it was read off the scan in `sources/indopak13/`. `python3 -m render.lines13 check` checks
+it with only the spine: every word once and in order, 13 lines a page, and each rukūʿ on the page and line that
+`ruku_indopak13.json`, read apart from it, has. No text is stored. The keys are `madinah15.json`'s, with `broken`: the 138 words
+the print splits over a line's end, which stand whole on the line they begin.
 
 ### `layout/numbering.yaml`
 

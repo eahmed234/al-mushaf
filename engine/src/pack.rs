@@ -7,8 +7,8 @@
 use crate::choices::{Choices, is_part};
 use crate::data::Res;
 use crate::joins::{self, KEYS};
-use crate::layout::Row;
-use crate::page::{Item, Own, Read, Render, Rule, View, WordItem, words_of};
+use crate::layout::{Row, RowKind};
+use crate::page::{Item, Own, Read, Render, Rule, SAJDAH, View, WordItem, words_of};
 use crate::rawi::Rawi;
 use crate::records::{FARSH_FEATURE, Word};
 use crate::relations::{Implication, Offered, Scope, Selection};
@@ -90,6 +90,13 @@ pub struct Pack {
     pub constraints: Vec<Constraint>,
     pub view: View<At>,
     pub var: IndexMap<Slot, Var>,
+    /// The word read just before the page's first one, and the one just after its last, as the default reads it: its text with
+    /// its pause sign and no sajdah sign. Only where it is of the same verse in the rāwī's own numbering, so that a client can
+    /// write the page's edges by rules that look at the next word. Not in the view: the page does not show it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after: Option<String>,
 }
 
 /// What the catalogue of a rāwī's options needs of a page.
@@ -281,18 +288,25 @@ fn combination(ix: impl Iterator<Item = usize>) -> String {
 }
 
 /// A view in a pack's form: each rule with the word that has it, named by its place there. One of a word before the page
-/// goes with the page's first word, ahead of that word's own.
+/// goes with the page's first word, ahead of that word's own; one of a word after it, where the page ends inside an āyah, with
+/// the page's last word, after that word's own.
 pub fn packed(v: View<u32>) -> Res<View<At>> {
-    let first = v.words().next().map(|w| w.slot);
+    let (first, last) = (v.words().next().map(|w| w.slot), v.words().last().map(|w| w.slot));
     let mut own: HashMap<Slot, Vec<Own>> = HashMap::new();
     let mut at: Vec<At> = vec![];
-    let mut on_page = false;
+    // (before the page, on it, after it)
+    let mut part = 0;
     for x in v.rules.as_deref().unwrap_or_default() {
-        if x.off_page && on_page {
-            return Err(format!("page {:?}: off-page rule {} of {} after a rule of the page", v.page, x.id, x.slot));
+        let (first, last) = first.zip(last).ok_or("a page with no word")?;
+        let (to, of) = match x.off_page {
+            false => (x.slot, 1),
+            true if x.slot < first => (first, 0),
+            true => (last, 2),
+        };
+        if of < part {
+            return Err(format!("page {:?}: rule {} of {} is out of the page's order", v.page, x.id, x.slot));
         }
-        on_page |= !x.off_page;
-        let to = if x.off_page { first.ok_or("a page with no word")? } else { x.slot };
+        part = of;
         let xs = own.entry(to).or_default();
         at.push(At(to, xs.len() as u32));
         xs.push(Own {
@@ -752,9 +766,46 @@ pub fn build(x: &Render, r: Rawi, page: u32) -> Res<(Pack, Facts)> {
     let (deps, unread) = dependencies(&p, &judge)?;
     let var = tables(&p, &judge, &deps)?;
     let facts = facts(&p, &deps, unread);
+    let (before, after) = beside(&p)?;
     drop(judge);
     let Reader { keys, tied, as_base, constraints, default: view, .. } = p;
-    Ok((Pack { page, rawi: r, keys, tied, as_base, constraints, view, var }, facts))
+    Ok((Pack { page, rawi: r, keys, tied, as_base, constraints, view, var, before, after }, facts))
+}
+
+/// `before` and `after` of a page's pack.
+fn beside(p: &Reader) -> Res<(Option<String>, Option<String>)> {
+    let (x, r) = (p.x, p.r);
+    let on: HashSet<Slot> = words_of(p.rows).flatten().copied().collect();
+    let here = |w: &Word| on.contains(&w.slot.spine());
+    let (Some(i), Some(j)) = (p.words.iter().position(here), p.words.iter().rposition(here)) else { return Ok((None, None)) };
+    let verse = |s: Slot| (s.surah(), x.l.verse(x.m.e, r, s.spine()));
+    let text = |w: &Word, edge: Slot| {
+        let t = w.text.as_ref().filter(|_| verse(w.slot) == verse(edge))?;
+        Some(t.chars().filter(|c| *c != SAJDAH).collect())
+    };
+    // (two words read as a page of their own: with the āyah before them and the word after)
+    let read = |a: Slot, b: Slot| {
+        let row = Row { width: None, kind: RowKind::Text(vec![a.spine(), b.spine()]) };
+        let read = x.read_of(r, &[row], &Chosen::new())?;
+        x.m.read(r, read.at, read.stop, &Chosen::new(), true)
+    };
+    let (first, last) = (p.words[i].slot, p.words[j].slot);
+    let before = match i {
+        0 => None,
+        // (the span's first word is read as a start)
+        1 => read(p.words[0].slot, first)?.iter().find(|w| w.slot == p.words[0].slot).and_then(|w| text(w, first)),
+        _ => text(&p.words[i - 1], first),
+    };
+    if let Some(w) = p.words.get(j + 1) {
+        return Ok((before, text(w, last)));
+    }
+    // (the span ends with the page's last āyah, and his verse may go on into the next)
+    let spine = &x.m.e.d.spine;
+    let next = x.m.e.d.at(last.spine()).and_then(|k| spine.get(k + 1)).map(|w| w.slot);
+    let Some(next) = next.filter(|n| verse(*n) == verse(last)) else { return Ok((before, None)) };
+    let words = read(last, next)?;
+    let k = words.iter().position(|w| w.slot == last).ok_or_else(|| format!("{last} is not read"))?;
+    Ok((before, words.get(k + 1).and_then(|w| text(w, last))))
 }
 
 fn facts(p: &Reader, deps: &IndexMap<usize, BTreeSet<usize>>, unread: Vec<Unread>) -> Facts {

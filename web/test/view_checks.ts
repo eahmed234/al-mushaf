@@ -199,7 +199,7 @@ export function checkView(ctx: ViewCtx, v: PageView, fitLine: FitLine = memoFit(
   // parity.test.ts "every page view names the font HarfBuzz shaped with"
   S.run("fontblock", () => {
     assert.equal(v.font.sha256, ctx.fontSha, `${v.rawi} p${v.page}: the view's font block`);
-    assert.equal(v.font.file, MADINA.file);
+    assert.equal(v.font.file, shaper.config.file);
   });
 
   if (S.fails.length) throw new SectionsFailed(S.fails);

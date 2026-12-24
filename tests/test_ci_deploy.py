@@ -8,6 +8,8 @@ from mushaf_core.paths import ROOT
 
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
 CHECKS = {"tests", "site"}
+# the proofs `site` keeps, one a page layout
+PROOFS = {"build/pack/proof.json", "build/indopak13/pack/proof.json"}
 # the commands of each job that checks, each a line of its own: nothing narrows it and nothing hides that it failed
 RUNS = {
     "tests": ("cargo test --release --manifest-path engine/Cargo.toml", "./mushaf check", "./mushaf record check",
@@ -56,6 +58,10 @@ def problems(ci: dict) -> list[str]:
     out += [f"`{name}` reads a secret" for name, job in jobs.items() if name != "deploy" and "secrets." in str(job)]
     if "site" not in uploads(jobs.get("site", {})):
         out.append("`site` does not upload the artifact `site`")
+    proofs = {ln.strip() for s in jobs.get("site", {}).get("steps", []) if s.get("with", {}).get("name") == "proof"
+              for ln in str(s["with"].get("path", "")).split("\n")}
+    if not PROOFS <= proofs:
+        out.append(f"`site` does not upload the proofs {sorted(PROOFS - proofs)}")
     return out
 
 
@@ -122,6 +128,8 @@ class DeployGate(unittest.TestCase):
             "a site whose artifact is not uploaded": lambda c: c["jobs"]["site"]["steps"].pop(
                 next(i for i, s in enumerate(c["jobs"]["site"]["steps"])
                      if "upload-artifact" in str(s.get("uses", "")) and s["with"]["name"] == "site")),
+            "one layout's proof alone": lambda c: next(s for s in c["jobs"]["site"]["steps"]
+                if s.get("with", {}).get("name") == "proof")["with"].update(path="build/pack/proof.json"),
         }
         broken_ones.update({f"{job} without {cmd}": rerun(job, cmd, "true")
                             for job, cmds in RUNS.items() for cmd in cmds})

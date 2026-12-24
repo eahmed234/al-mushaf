@@ -19,7 +19,7 @@ use crate::difflib::{self, Tag};
 use crate::ends;
 use crate::labels::{self, Label, Labels, WAQF, waqf_pages};
 use crate::pack::{self, At, packed};
-use crate::page::{Item, LAYOUT, Mark, Note, Own, Pause, Range, Read, Render, Str, View, WordItem};
+use crate::page::{Item, Mark, Note, Own, Pause, Range, Read, Render, Str, View, WordItem};
 use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
 use crate::records::{FARSH_FEATURE, Word};
@@ -1015,7 +1015,7 @@ impl Bundle {
         Bundle {
             schema: SCHEMA,
             rawi,
-            layout: LAYOUT.into(),
+            layout: x.l.name.into(),
             bundle: name,
             pack: pack::SCHEMA,
             labels: names(labels, WAQF),

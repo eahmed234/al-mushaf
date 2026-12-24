@@ -5,20 +5,25 @@ check: the index (bytes, sha256, pages, the ruwāt listed), the file (its rāwī
 page of the pack bundle, each page's `base` the hash of the pack page's view, and the places placed again from the pack
 page. Each check is shown to catch a broken input: a wrong base, a missing page, a tampered file, a changed row, a rāwī
 not built. The hash is the one the engine's stop data gives a page. The check over the whole build is
-`python -m render.madd_data check`."""
+`python -m render.madd_data check`, which does every page layout; the second layout's here are the same two pages under
+its name."""
+import contextlib
 import copy
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from mushaf_core.paths import BUILD
 from render import madd_data as D
 from render import madd_place as P
 
 PAGES = (3, 4)   # Warsh: one bundle, p001-008
-BUNDLE = D.PACKS / D.LAYOUT / "warsh" / "p001-008.json"
-STOPS = BUILD / "stop" / D.LAYOUT / "warsh" / "p001-008.json"
+LAYOUT, OTHER = D.LAYOUTS
+BUNDLE = D.packs_of(LAYOUT) / LAYOUT / "warsh" / "p001-008.json"
+STOPS = BUILD / "stop" / LAYOUT / "warsh" / "p001-008.json"
 
 
 @unittest.skipUnless(BUNDLE.exists() and STOPS.exists(), "no packs and stop data: ./mushaf build")
@@ -34,14 +39,20 @@ class MaddData(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         root = Path(self._tmp.name)
         self.packs, self.out = root / "pack", root / "madd"
-        self.pack_file = self.packs / D.LAYOUT / "warsh" / "p001-008.json"
-        self.pack_file.parent.mkdir(parents=True)
+        self.pack_file = self.packs_in(LAYOUT)
         self.write_pack(self.pages)
-        (self.packs / D.LAYOUT / "index.json").write_text(json.dumps({"schema": self.schema, "bundles": {"warsh/p001-008": {"pages": list(PAGES)}}}))
-        self.file = self.out / D.LAYOUT / "warsh" / "p001-008.json"
+        self.file = self.out / LAYOUT / "warsh" / "p001-008.json"
 
-    def write_pack(self, pages):
-        self.pack_file.write_text(json.dumps({"schema": self.schema, "rawi": "warsh", "layout": D.LAYOUT, "bundle": "p001-008", "pages": pages}, ensure_ascii=False))
+    def packs_in(self, layout):
+        """The pack bundle's file of `layout` under `self.packs`, its index written."""
+        f = self.packs / layout / "warsh" / "p001-008.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        (self.packs / layout / "index.json").write_text(json.dumps({"schema": self.schema, "bundles": {"warsh/p001-008": {"pages": list(PAGES)}}}))
+        return f
+
+    def write_pack(self, pages, layout=LAYOUT, says=None):
+        """The pack bundle under `layout`'s folder; `says`: the layout the bundle names, where it is another."""
+        self.packs_in(layout).write_text(json.dumps({"schema": self.schema, "rawi": "warsh", "layout": says or layout, "bundle": "p001-008", "pages": pages}, ensure_ascii=False))
 
     def build(self):
         return D.build(["warsh"], self.packs, self.out)
@@ -56,7 +67,7 @@ class MaddData(unittest.TestCase):
         f(b)
         text = (D._dump(b) + "\n").encode()
         self.file.write_bytes(text)
-        ix = self.out / D.LAYOUT / "index.json"
+        ix = self.out / LAYOUT / "index.json"
         idx = json.loads(ix.read_text())
         idx["bundles"]["warsh/p001-008"].update(bytes=len(text), sha256=D._sha(text))
         ix.write_text(json.dumps(idx))
@@ -114,7 +125,7 @@ class MaddData(unittest.TestCase):
 
     def test_a_rawi_no_longer_asked_for_is_taken_out(self):
         self.build()
-        stale = self.out / D.LAYOUT / "hafs" / "p001-008.json"
+        stale = self.out / LAYOUT / "hafs" / "p001-008.json"
         stale.parent.mkdir()
         stale.write_text("{}")
         self.build()
@@ -202,7 +213,7 @@ class MaddData(unittest.TestCase):
 
     def test_a_rawi_not_built_or_not_asked_for_is_caught(self):
         self.build()
-        ix = self.out / D.LAYOUT / "index.json"
+        ix = self.out / LAYOUT / "index.json"
         idx = json.loads(ix.read_text())
         idx["bundles"].clear()
         ix.write_text(json.dumps(idx))
@@ -213,7 +224,82 @@ class MaddData(unittest.TestCase):
         ix.write_text(json.dumps(idx))
         self.assertTrue(any(x.startswith("index: built for") for x in self.check()[0]))
 
+    def test_another_layout_is_written_under_its_name_and_held_to_it(self):
+        self.write_pack(self.pages, OTHER)
+        D.build(["warsh"], self.packs, self.out, OTHER)
+        b = json.loads((self.out / OTHER / "warsh" / "p001-008.json").read_bytes())
+        self.assertEqual(b["layout"], OTHER)
+        self.assertFalse(self.file.exists())   # (nothing under the first layout's name)
+        self.assertEqual(D.problems(["warsh"], self.packs, self.out, 0, layout=OTHER), ([], 2))
+        self.assertIn("missing", self.check()[0][0])   # the first layout's was not built
+        # a bundle that names another layout in this one's folder: not built from, and caught
+        self.write_pack(self.pages, OTHER, says=LAYOUT)
+        with self.assertRaisesRegex(SystemExit, f"is a pack of {LAYOUT}, not of {OTHER}"):
+            D.build(["warsh"], self.packs, self.out, OTHER)
+        bad, _ = D.problems(["warsh"], self.packs, self.out, 0, layout=OTHER)
+        self.assertEqual(bad, [f"warsh/p001-008: the pack bundle is of {LAYOUT}, not of {OTHER}"])
+
     def test_no_index_is_a_problem_not_a_crash(self):
         bad, n = self.check()
         self.assertEqual(n, 0)
         self.assertIn("missing", bad[0])
+
+
+class Command(unittest.TestCase):
+    """`build` and `check` do every page layout unless one is named (no build is read)."""
+
+    def run_main(self, *argv, bad=()):
+        seen = []
+
+        def problems(ruwat, packs=None, out=None, sample=3, seed=5, layout=None):
+            seen.append(layout)
+            return (["wrong"] if layout in bad else []), 1
+        with mock.patch.object(D, "problems", problems), \
+                mock.patch.object(D, "build", lambda ruwat, packs, out, layout: seen.append(layout) or {}), \
+                contextlib.redirect_stdout(io.StringIO()) as printed:
+            code = D.main(list(argv))
+        return code, seen, printed.getvalue()
+
+    def test_every_layout_by_default(self):
+        for cmd in ("build", "check"):
+            self.assertEqual(self.run_main(cmd)[:2], (0, list(D.LAYOUTS)), cmd)
+            self.assertEqual(self.run_main(cmd, "--layout", OTHER)[:2], (0, [OTHER]), cmd)
+
+    def test_a_problem_of_either_layout_fails_the_check_and_both_are_said(self):
+        for layout in D.LAYOUTS:
+            code, _, printed = self.run_main("check", bad=(layout,))
+            self.assertEqual(code, 1)
+            self.assertEqual([x.split(": ")[1] for x in printed.splitlines() if x.startswith("madd data check")], list(D.LAYOUTS))
+            self.assertIn(f"{layout}: wrong", printed)
+
+    def test_folders_of_one_layout_need_its_name(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            D.main(["check", "--out", "x"])
+
+    def test_the_folders(self):
+        self.assertEqual((D.packs_of(LAYOUT), D.out_of(LAYOUT)), (D.ROOT / "build/pack", D.ROOT / "build/madd_data"))
+        self.assertEqual((D.packs_of(OTHER), D.out_of(OTHER)), (D.ROOT / f"build/{OTHER}/pack", D.ROOT / f"build/{OTHER}/madd_data"))
+
+
+class Edges(unittest.TestCase):
+    """A page that ends inside an āyah: the word after it and the rules of words off the page (madd_place). The words are
+    letters strung for the test, no text."""
+
+    @staticmethod
+    def word(slot, text, rules=()):
+        return {"t": "word", "slot": slot, "text": text, "rules": list(rules)}
+
+    def test_the_word_after_the_page_is_the_last_words_next(self):
+        pack = {"view": {"lines": [{"items": [self.word("2:1:1", "بَ"), self.word("2:1:2", "تَا")]}]}, "var": {"2:1:2": ["k", {"a": self.word("2:1:2", "تُو")}]}}
+        self.assertEqual([x for _, x in P.page_items(pack)], ["تَا", None, None])
+        self.assertEqual([x for _, x in P.page_items(dict(pack, after="ءَ"))], ["تَا", "ءَ", "ءَ"])
+
+    def test_a_rule_of_a_word_off_the_page_is_not_the_words(self):
+        own = {"cat": "badal", "wajh": "ishba"}
+        off = {"cat": "badal", "wajh": "qasr", "off_page": True, "slot": "2:0:9"}
+        for rules in ([off, own], [own, off]):   # (before the page's first word, after its last)
+            got = P.word_places(self.word("2:1:1", "ءَا", rules), None)
+            self.assertEqual([(r["i"], r["wajh"], bool(r["cp"])) for r in got], [(0, "ishba", True)])
+        # counted as the word's, two rules would have one letter between them and neither would be placed
+        got = P.word_places(self.word("2:1:1", "ءَا", [own, {**off, "off_page": False}]), None)
+        self.assertEqual([r["cp"] for r in got], [None, None])

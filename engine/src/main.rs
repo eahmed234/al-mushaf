@@ -2,7 +2,7 @@
 use mushaf_engine::api::Mushaf;
 use mushaf_engine::build::{self, Build, Found};
 use mushaf_engine::data::Res;
-use mushaf_engine::layout::Layout;
+use mushaf_engine::layout::{LAYOUTS, Layout};
 use mushaf_engine::page::Render;
 use mushaf_engine::pyjson::{self, INDENTED};
 use mushaf_engine::rawi::Rawi;
@@ -17,8 +17,10 @@ use std::time::Instant;
 const HELP: &str = "\
 mushaf record check [RAWI …] [--surah 2,18-20] [--show N]   every reading against tests/recorded/model.json
 mushaf record take  [RAWI …] [--surah …] [--accept]         the record written again; --accept: also where a reading moved
-mushaf build [RAWI …] [--out build] [--stop-pages N]        the packs, options, vectors, page views and stops, and their proof
-mushaf page RAWI PAGE [KEY=VALUE …]                         a page's view
+mushaf build [RAWI …] [--out build] [--stop-pages N] [--layout NAME]…
+    the packs, options, vectors, page views and stops of each layout, and their proof: madinah15's in build/, another's in
+    build/NAME/; no --layout: every layout
+mushaf page RAWI PAGE [KEY=VALUE …] [--layout madinah15]    a page's view
 mushaf read RAWI REF [KEY=VALUE …]                          the words of a passage, such as 2:255 or 18
 mushaf check                                                what is wrong in data/statements and data/relations
 
@@ -83,9 +85,8 @@ impl Place {
     fn mushaf(&self) -> Res<Mushaf> {
         Mushaf::load(&self.root, &self.spine())
     }
-    fn render(&self) -> Res<Render> {
-        let m = self.mushaf()?;
-        let l = Layout::load(&self.root, &self.sources, m.e)?;
+    fn render(&self, m: Mushaf, layout: &str) -> Res<Render> {
+        let l = Layout::load(&self.root, &self.sources, m.e, layout)?;
         Ok(Render { m, l })
     }
 }
@@ -116,9 +117,11 @@ fn main() -> ExitCode {
             ["record", what @ ("check" | "take"), ruwat @ ..] => record(&mut a, &place?, *what == "take", ruwat),
             ["build", ruwat @ ..] => build(&mut a, &place?, ruwat),
             ["page", r, page, ..] => {
+                let layout = a.take("layout").unwrap_or_else(|| LAYOUTS[0].into());
                 a.done()?;
                 let n = page.parse().map_err(|_| format!("{page}: not a page"))?;
-                let v = place?.render()?.page(rawi(r)?, n, &choice(&words[3..])?)?;
+                let place = place?;
+                let v = place.render(place.mushaf()?, &layout)?.page(rawi(r)?, n, &choice(&words[3..])?)?;
                 print(&v)
             }
             ["read", r, at, ..] => {
@@ -163,17 +166,29 @@ fn check(place: &Place) -> Res<bool> {
 fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     let out = a.take("out").map_or_else(|| place.root.join("build"), PathBuf::from);
     let deep = a.take("stop-pages").map_or(Ok(build::STOP_PAGES), |n| n.parse().map_err(|_| format!("--stop-pages {n}")))?;
+    let mut layouts: Vec<String> = std::iter::from_fn(|| a.take("layout")).collect();
     a.done()?;
-    let t = Instant::now();
+    if layouts.is_empty() {
+        layouts = LAYOUTS.map(str::to_owned).into();
+    }
     let ruwat: Vec<Rawi> = if ruwat.is_empty() { Rawi::all().collect() } else { ruwat.iter().map(|r| rawi(r)).collect::<Res<_>>()? };
-    let x = place.render()?;
-    let Found { proof, stops } = Build::new(&x, &place.root, &out)?.run(&ruwat, deep)?;
-    println!("{} ruwāt, 604 pages each, in {:.0} s", ruwat.len(), t.elapsed().as_secs_f64());
-    println!("proof: {} readings and row combinations compared, {} refused by both, {} wrong", proof.cases, proof.refused, proof.failures.len());
-    build::report(&proof, 20).iter().for_each(|l| println!("  {l}"));
-    println!("stops: {deep} pages of each rāwī read again from whole passages, {} faults", stops.len());
-    stops.iter().take(20).for_each(|l| println!("  {l}"));
-    Ok(proof.failures.is_empty() && stops.is_empty())
+    let e = place.mushaf()?.e;
+    // (every layout read before one is built)
+    let all = layouts.iter().map(|l| place.render(Mushaf::new(e), l)).collect::<Res<Vec<_>>>()?;
+    let mut right = true;
+    for x in all {
+        let t = Instant::now();
+        let l = &x.l;
+        let out = if l.name == LAYOUTS[0] { out.clone() } else { out.join(l.name) };
+        let Found { proof, stops } = Build::new(&x, &place.root, &out)?.run(&ruwat, deep)?;
+        println!("{}: {} ruwāt, {} pages each, in {:.0} s", l.name, ruwat.len(), l.numbers().count(), t.elapsed().as_secs_f64());
+        println!("proof: {} readings and row combinations compared, {} refused by both, {} wrong", proof.cases, proof.refused, proof.failures.len());
+        build::report(&proof, 20).iter().for_each(|l| println!("  {l}"));
+        println!("stops: {deep} pages of each rāwī read again from whole passages, {} faults", stops.len());
+        stops.iter().take(20).for_each(|l| println!("  {l}"));
+        right &= proof.failures.is_empty() && stops.is_empty();
+    }
+    Ok(right)
 }
 
 /// The keys that no row of the whole record has as a rule, so that a change of what reads them is not caught by it. Each is

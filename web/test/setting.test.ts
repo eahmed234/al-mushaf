@@ -193,3 +193,14 @@ test("fitMadina is the default fit of the options tested here", () => {
   const v = loadView("warsh", 7);
   assert.equal(JSON.stringify(layoutPage(shaper, v, opt)), JSON.stringify(layoutPage(shaper, v, { ...opt, fitLine: fitJustified(DEFAULT_JUSTIFY) })));
 });
+
+test("a page of thirteen lines: the pitch and the geometry take its rows", () => {
+  // a phone's area, where the width decides the page's size
+  const fifteen = pagePitch(390, 650), thirteen = pagePitch(390, 650, DEFAULT_TEXT_WIDTH, 13);
+  assert.equal(pagePitch(390, 650, DEFAULT_TEXT_WIDTH, ROWS), fifteen, "fifteen where no number is given");
+  assert.ok(thirteen > fifteen, `${thirteen} ${fifteen}`);
+  assert.equal(readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH).rows, ROWS);
+  assert.equal(readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH, 13).rows, 13);
+  // the lines fill the height: thirteen lines at their pitch take what fifteen do at theirs, to a step a line
+  assert.ok(Math.abs(thirteen * 13 - fifteen * 15) <= 20 * 15, `${thirteen * 13} ${fifteen * 15}`);
+});

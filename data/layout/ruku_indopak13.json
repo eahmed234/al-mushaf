@@ -3591,7 +3591,7 @@
    "juz": 16,
    "ayat": 25,
    "page": 429,
-   "line": 5,
+   "line": 6,
    "text_sign": false
   },
   {
@@ -4132,7 +4132,7 @@
    "juz": 19,
    "ayat": 17,
    "page": 516,
-   "line": 2,
+   "line": 1,
    "text_sign": false
   },
   {
@@ -6656,6 +6656,22 @@
    "read": 3,
    "printed": 4,
    "how": "the digit under the ع is Urdu ۴ (4), read as ۳; seen enlarged at 300 dpi: 2 above, 19 inside, 4 below"
+  },
+  {
+   "page": 429,
+   "line": 6,
+   "field": "line",
+   "read": 5,
+   "printed": 6,
+   "how": "the circle of 19:40 stands on row 6; seen on the page beside the words of its rows"
+  },
+  {
+   "page": 516,
+   "line": 1,
+   "field": "line",
+   "read": 2,
+   "printed": 1,
+   "how": "the circle of 26:68 stands on row 1; seen on the page beside the words of its rows"
   }
  ],
  "reader_notes": [
