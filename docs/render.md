@@ -481,6 +481,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `readMadd` (the page's madd data, fetched with the page, put in its view), `maddShown` (`on`, `off`, `none`, `failed`, `stale`: the view drawn and the options added to `layoutPage`'s), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, tappable on a phone), `maddNotice`, the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
 | `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` |
+| `stopgroups.ts` | the ways to stop on a word in their groups for the card: `stopGroups` (by ruling, `RULE` and `RULING`), `eachAlone` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
 | `ruwat.ts` | the picker's twenty ruwāt from `mushaf_core/ruwat.py` and `data/readers.yaml` (read as text), the Latin names, `ruwatProblems`; run by `assets.mjs` |
 | `nav.ts` | `ayahStarts` (the page each āyah starts on, from page views), `ayahIndexProblems`, `ayahPage`; the sūrah search (`foldLatin`, `foldArabic`, `matchSurahs`) |
@@ -539,7 +540,7 @@ must catch.
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
-| `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); the screen reader's text layer; the font's licence; the icons |
+| `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
 
 Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
@@ -1127,8 +1128,12 @@ on a phone with the signs on.
 
 **Stop here** redraws the word in its stop form and the next word as a fresh start, the word framed by a dashed box.
 
-- Where the rāwī has several forms, a radio group of them (labels, the number of the verse; default first, then the
-  engine's order) with the text of the chosen one's verse under it, and only the chosen one drawn. Where the next word
+- Where the rāwī has several forms, a radio group of them, and only the chosen one drawn. They are grouped by ruling
+  (`stopgroups.ts`; the maintainer's choice of layout, 2026-12-24): a line for each, with its lengths and endings (madd,
+  qaṣr, sukūn, rawm, ishmām) as buttons beside each other, so that the nine ways of العلمؤا 35:28 are three lines; rulings
+  that share what is done with an earlier hamzah stand under it (هؤلاء 2:31). The default is first, then the engine's
+  order. The chosen one's verse, or its pages, opens under its own ruling, and a button chosen stays where it was pressed
+  if the card can scroll so far. A stop opens on the way it is drawn in. Where the next word
   can be started on in several ways (al-ūlā, al-ism, Warsh's moved vowel), a second radio group of those. Where he does
   not go on from the next word (17:110, māl, a stop inside wayka'anna), a line says where he starts again.
 - Where the word has an option that only a stop reads (al-Kisāʾī's two madhhabs of the letter before hāʾ al-taʾnīth), a

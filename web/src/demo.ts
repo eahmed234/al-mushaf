@@ -27,6 +27,7 @@ import { MaddData, useMaddBase } from "./madd_data.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
 import { chosenValue, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopRow } from "./stops.ts";
 import type { RawiEntry } from "./ruwat.ts";
+import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
 import { ayahOf, citeLine, decodeHash, encodeHash, linkWujuh, offered, pageKeys, placeOf, rowWujuh, wholeChoice, type Catalogue, type CatKey, type PageKey } from "./options.ts";
 import { admit, offer, open, press, settle, type Settled } from "./settle.ts";
@@ -279,6 +280,7 @@ const maddData = new MaddData();
 let maddRuwat: Set<string> | null = null;
 /** The control the card focuses when it is drawn again (after Stop here, a form, Read on). */
 let cardFocus: string | null = null;
+const JUST_STOPPED = ".forms [aria-checked=true]";
 let toggleAt: number | null = null;
 let lastToggleMs: number | null = null;
 /** The last rāwī and page read, to resume there when the URL names none (the hash wins). */
@@ -2171,6 +2173,7 @@ function openCard(slot: string) {
     const s = shawahid && farshShahid(shawahid, slot, r.rawi);
     if (s && !s.verses.every((n) => shown.has(`${s.poem} ${n}`))) items.push(`<li>The readers differ on this word.${shahidHtml(s, "", shown)}</li>`);
   }
+  const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
   card.dataset.slot = slot;
   card.innerHTML = `<div class="grab" aria-hidden="true"></div>` +
     `<div class="ch">${wordSVG(drawnText(it), "qw", r.stopped?.stop.slot === slot && ownHamzah(r.stopped.joined))}` +
@@ -2217,7 +2220,16 @@ function openCard(slot: string) {
       set(+to.dataset[kind]!);
     }));
   }
-  if (cardFocus) { card.querySelector<HTMLElement>(cardFocus)?.focus(); cardFocus = null; }
+  if (cardFocus) {
+    // (a stop just made: on the way it is drawn in, from the head of its part of the card; with no ways, on Read on)
+    const opens = cardFocus === JUST_STOPPED, to = card.querySelector<HTMLElement>(cardFocus) ?? (opens ? card.querySelector<HTMLElement>("[data-readon]") : null);
+    to?.focus({ preventScroll: true });
+    if (opens) card.querySelector(".stoph")?.scrollIntoView({ block: "start" });
+    // a way just chosen stays under the finger, though the verse of the one before it has closed, and its own verse is in sight
+    if (to && was !== undefined) card.scrollTop += to.getBoundingClientRect().top - was;
+    (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
+    cardFocus = null;
+  }
 }
 
 // --- a stop on the word (the card's "Stop here"; src/stops.ts, engine/src/stops.rs) -------------------------------------
@@ -2260,23 +2272,32 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   // where the reader starts again, if not at the next word (engine/src/stops.rs, `r`)
   const again = row.r?.[on.form];
   if (again) lines.push(`Start again from ${again[1] ? `<span class="ar" dir="rtl" lang="ar">${esc(again[1])}</span>, inside this word` : again[0] === slot ? "this word" : "the word before"}, not from the next word. <span class="cites">${esc(again[2].join(", "))}</span>`);
-  // each way with the line that names its verse (its pages where no verse gives it); the verse of the one chosen is written below
+  // the ways, a line for each ruling (src/stopgroups.ts); under the one chosen its verse, or its pages where no verse gives it
   type Way = ReturnType<typeof stopForms>[number] & { verse: Shahid | null };
-  const lineOf = (f: Way) => (f.verse ? shahidLine(f.verse) : inPlace(f.cites.join(", ")));
-  const below = (fs: Way[], now: number) => { const f = fs.find((x) => x.i === now); return f?.verse ? `<div class="shahid">${baytsHtml(f.verse, shown)}</div>` : ""; };
   const rules = formRules(row.f.map(([label]) => label));
   const forms: Way[] = stopForms(b, row).map((f) => ({ ...f, verse: f.label ? together(rules[f.i].map((x) => verse(x))) : null }));
-  const radio = (kind: "form" | "start" | "value", now: number) => (f: (typeof forms)[number]) => {
-    const name = f.labels ? (f.labels.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(f.labels.ar)}</span>` : "") + (f.labels.en ? `<span class="en">${esc(f.labels.en)}</span>` : "") : `<span class="en">${esc(f.label ?? "")}</span>`;
-    return `<button role="radio" aria-checked="${f.i === now}" data-${kind}="${f.i}" tabindex="${f.i === now ? 0 : -1}"${f.refused ? " disabled" : ""}>${name}` +
-      `${f.isDefault ? `<span class="def">default</span>` : ""}${f.refused ? `<span class="def">not with the default options</span>` : ""}` +
-      `${lineOf(f) ? `<span class="cites">${esc(lineOf(f))}</span>` : ""}</button>`;
+  const named = (n: Name) => (n.ar ? `<span class="ar" dir="rtl" lang="ar">${esc(n.ar)}</span> ` : "") + `<span class="en">${esc(n.en)}</span>`;
+  const choose = (kind: "form" | "start" | "value", label: string, ways: readonly Way[], now: number, sections: StopSection[]) => {
+    const chosen = ways.find((f) => f.i === now);
+    const button = ({ form: f, how }: GroupWay, text: string, alone: boolean) =>
+      `<button role="radio" aria-checked="${f.i === now}" data-${kind}="${f.i}" tabindex="${f.i === now ? 0 : -1}"${f.refused ? " disabled" : ""}` +
+      `${alone ? "" : ` aria-label="${esc(f.labels?.en ?? how)}${f.isDefault ? ", default" : ""}"`}>${text}` +
+      `${f.isDefault ? `<span class="def">default</span>` : ""}${f.refused ? `<span class="def">not with the default options</span>` : ""}</button>`;
+    const group = (g: StopGroup) => {
+      const alone = g.ways.length === 1, on = g.ways.some((w) => w.form.i === now);
+      return `<div class="way${alone ? " alone" : ""}${on ? " on" : ""}">` +
+        (alone ? button(g.ways[0], named(g.name) + (g.ways[0].how ? ` <span class="en">(${esc(g.ways[0].how)})</span>` : ""), true)
+          : `<div class="ruling">${named(g.name)}</div><div class="hows">${g.ways.map((w) => button(w, `<span>${esc(w.how)}</span>`, false)).join("")}</div>`) +
+        `${on && chosen ? shahidHtml(chosen.verse, chosen.cites.join(", "), shown) : ""}</div>`;
+    };
+    return `<div class="forms" role="radiogroup" aria-label="${esc(label)}">` +
+      sections.map((x) => (x.head ? `<div class="with">${named(x.head)}, with:</div><div class="under">${x.groups.map(group).join("")}</div>` : x.groups.map(group).join(""))).join("") + `</div>`;
   };
   const one = (f: Way) => `${f.labels?.en ? esc(f.labels.en) : esc(f.label!)}${shahidHtml(f.verse, f.cites.join(", "), shown)}`;
   let chooser = "";
   if (forms.length > 1) {
     chooser = `<div class="note">${forms.length} ways to stop on it for ${esc(NAMES[r.rawi] ?? r.rawi)}; only the one chosen is drawn:</div>` +
-      `<div class="forms" role="radiogroup" aria-label="Stop forms">${forms.map(radio("form", on.form)).join("")}</div>${below(forms, on.form)}`;
+      choose("form", "Stop forms", forms, on.form, stopGroups(forms));
   } else if (forms[0].label) {
     chooser = `<div class="note">${one(forms[0])}</div>`;
   }
@@ -2284,13 +2305,12 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   const values: Way[] = stopValues(b, row).map((v) => ({ ...v, verse: verse(`stopopt:${row.o![0].split("@")[0]}`, v.label ?? "") }));
   if (values.length > 1) {
     chooser += `<div class="note">${values.length} ways to read it at a stop${row.o![0].includes("@") ? "" : "; your choice is kept for the other stops"}:</div>` +
-      `<div class="forms" role="radiogroup" aria-label="Ways to read it at a stop">${values.map(radio("value", on.value)).join("")}</div>${below(values, on.value)}`;
+      choose("value", "Ways to read it at a stop", values, on.value, eachAlone(values));
   }
   // the ways to start on the next word: one that an option of the reader's changes is not drawn, as the stop itself is not
   const starts: Way[] = stopStarts(b, row).map((f) => ({ ...f, verse: verse(`start:${f.label}`, "", Object.keys(row.n![f.i][2]).find((x) => x !== slot)), refused: stopBlockers(r.pack!, r.pageChoice, b, row, f.i).length > 0 }));
   if (starts.length > 1) {
-    chooser += `<div class="note">${starts.length} ways to start on the next word:</div>` +
-      `<div class="forms" role="radiogroup" aria-label="Ways to start on the next word">${starts.map(radio("start", on.start)).join("")}</div>${below(starts, on.start)}`;
+    chooser += `<div class="note">${starts.length} ways to start on the next word:</div>` + choose("start", "Ways to start on the next word", starts, on.start, eachAlone(starts));
   } else if (starts.length) chooser += `<div class="note">The next word starts ${one(starts[0])}</div>`;
   return `<div class="stopbox on">${head}${lines.map((l) => `<div class="note">${l}</div>`).join("")}${chooser}${waysSection(r, b, row, on.form, shown)}${back}</div>`;
 }
@@ -2351,7 +2371,7 @@ async function stopHere(r: Reading, slot: string) {
           const pick = got.row && want !== undefined ? got.row.f.findIndex((f) => f[0] === want && f[2] !== null) : -1;
           stop = { ...at, form: pick >= 0 ? pick : got.row?.d ?? 0, start: 0, value: chosenValue(got.row, atStop[r.rawi]), bundle: got.bundle, row: got.row };
           stopNote = null;
-          cardFocus = "[data-readon]";
+          cardFocus = JUST_STOPPED;
           live.textContent = "Stopped on this word. Read on returns to the joined reading.";
           draw();
           return;

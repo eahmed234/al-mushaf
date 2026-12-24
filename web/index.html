@@ -488,13 +488,24 @@
     #card .stopbtn { border-color: var(--green); color: var(--green); }
     #card .readon { background: var(--green); border-color: var(--green); color: var(--paper); }
     #card .stoph { font-weight: 600; color: var(--green); font-size: 14px; }
-    #card .forms { display: grid; gap: 6px; width: 100%; }
-    #card .forms button { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 4px 10px; height: auto;
-      min-height: 44px; padding: 6px 12px; text-align: left; border-radius: 12px; font-weight: 500; }
-    #card .forms button[aria-checked=true] { border-color: var(--green); background: var(--sel); color: var(--green); font-weight: 600; }
+    /* the ways, a line for each ruling with its lengths and endings beside each other (src/stopgroups.ts); the verse under the one chosen */
+    #card .forms { width: 100%; }
+    #card .way { padding: 8px 0; }
+    #card .way + .way, #card .with, #card .under + .way { border-top: 1px solid var(--hair); }
+    #card .way:first-child { padding-top: 2px; }
+    #card .way.alone + .way.alone { border-top: 0; padding-top: 0; }
+    #card .ruling, #card .with { font-size: 13px; line-height: 1.4; }
+    #card .with { padding-top: 8px; font-weight: 600; }
+    #card .under { padding-inline-start: 12px; }
     #card .forms .ar { font-size: 15px; }
+    #card .way.on .ruling { font-weight: 600; }
+    #card .hows { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    #card .forms button { height: auto; min-height: 44px; padding: 5px 13px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+    #card .way > button { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; align-content: center; gap: 2px 8px;
+      width: 100%; text-align: left; }
+    #card .hows button { display: inline-flex; align-items: center; gap: 6px; }
+    #card .forms button[aria-checked=true] { border: 2px solid var(--green); padding: 4px 12px; background: var(--sel); color: var(--green); font-weight: 600; }
     #card .forms .def { font-size: 11px; font-weight: 600; color: var(--gold-text); }
-    #card .forms .cites { flex-basis: 100%; font-size: 12px; font-weight: 400; color: var(--muted); }
 
     /* --- below 960 px: the options panel is a sheet from the bottom (its button in the bar) --- */
     @media (max-width: 960px) {
