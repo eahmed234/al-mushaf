@@ -661,8 +661,8 @@ is never moved off its letter. Only where the code point sits, no rule. A sīn t
   alif, under the letter before; it is centred under the alif. Where the wāw's tail before it (وَاٜبۡرَٰهِيمَ, وَاٜذَا)
   comes within `clear` 25, the dot is lowered until its top is 25 under the tail's foot (`drop` 300 at most), and only
   then is room made after that letter (room alone reads as a word gap). Lām-alif keeps the font's.
-- **A small alif over a kept wāw seat** under the maddah of a joining letter before gets a tatweel after it
-  (`SEAT_ALIF`, بُرَـ۬ـٰٓوٰاْ).
+- **The round zero over a kept wāw seat** under the maddah of a joining letter before gets a tatweel after it
+  (`SEAT_ZERO`, أَبۡنَٰٓوْاْ); not in the IndoPak script, where the code point is the sukūn.
 - **A standing dot** (a dot letter on a kashida) has its slot opened for the sign's width, and further until it is
   `STAND_DOT.clear` 25 from every other letter's ink. Its vowel is wholly on its side: a kasrah below the dot, any other
   above. A hamzah's imālah under it (رٜـٜ۬ا) is set at the line's low-dot level (`lowDotY`), clear below the dot.
@@ -792,9 +792,13 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   view (the colours, the dots) into the new word.
 - **Signs the font lacks** (`StandIn`): imālah, tas-hīl, the small letters of a changed hamzah and the sign قلى. Each is shaped as a
   sign the font has, so the font places it, and drawn from the font's own letters; where it would meet another mark it moves clear.
+  The imālah's dot is shaped as a kasrah, which the font's stacking of a dagger alif on a shaddah does not reach across (تَزَكّٰٜى): the
+  signs over such a letter are placed as without the dot (`STACK`). Where HarfBuzz sorts two marks of a letter it gives both one
+  cluster, and the sign's glyph is given its own again (`MERGED`; the tas-hīl of أَرٰ۬يْتَ was drawn as a sukūn).
 - **The maddah** has two forms in this script, long before a hamzah in the same word and short before one in the next. Where the
   lengths are shown (the madd signs) it has the short one only, so that the sign says the length: that maddah for tawassuṭ, the ṭūl
-  sign for ṭūl, as the Key explains them. Before a stop the munfaṣil's is not written.
+  sign for ṭūl, as the Key explains them. Before a stop the munfaṣil's is not written; that of a hamzah of the word's own, read as its
+  alif at the stop (ٱلسَّمَآ), is (`Around.madd`, from the word as read joined).
 - **Not shown by this script, as in its muṣḥafs:** ikhfāʾ against iẓhār, since both have the sukūn. So Abū Jaʿfar's ikhfāʾ at خ and
   غ, which no colour marks, does not show in it (the Madinah script writes the nūn bare). Nor does the alif of أنا that is read at a
   stop alone.

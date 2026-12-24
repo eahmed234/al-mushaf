@@ -1,12 +1,13 @@
 /**
  * What the IndoPak script must keep and must have, on every word of a page view (test/corpus_units.ts, unit `indopak`): the
  * rāwī's own letters, no sign of the engine's that the script has another for, no letter with signs the Indo-Pak text never
- * writes together, and no drawn-in sign that meets another mark.
+ * writes together, every sign the font lacks drawn as itself, no drawn-in sign that meets another mark, and no dagger alif on
+ * its letter's shaddah.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { drawnItem, lineRuns, outlinePolys, type Item, type PageView } from "../src/layout.ts";
-import type { Shaper } from "../src/shape.ts";
+import { INDOPAK, type Shaper } from "../src/shape.ts";
 import { linesOf, TEXT } from "../scripts/indopak_text.ts";
 import { loadIndopak } from "../scripts/node.ts";
 import { sections, SectionsFailed } from "./sections.ts";
@@ -20,9 +21,11 @@ export interface ScriptCtx {
   known: ReadonlySet<string>;
   /** Words already looked at (a word is on many pages). */
   seen: Set<string>;
+  /** Those of the page in hand that were not. */
+  fresh: Word[];
 }
 export const scriptCtx = async (): Promise<ScriptCtx> =>
-  ({ shaper: await loadIndopak(), known: new Set(linesOf(readFileSync(TEXT, "utf8")).flatMap(clusters)), seen: new Set() });
+  ({ shaper: await loadIndopak(), known: new Set(linesOf(readFileSync(TEXT, "utf8")).flatMap(clusters)), seen: new Set(), fresh: [] });
 
 const PAUSE = /[\u06d6-\u06db\u0614\u0615\u0617\u08d5-\u08d7\u08db\u08dd-\u08df\u08e2\u06dd\u06de\u06e9\u034f]/gu;
 const MARK = /[\u064b-\u065f\u0670\u06dc-\u06ed\u08d3-\u08ff\u089c]/u;
@@ -72,9 +75,11 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
     if (ctx.seen.has(key) || !OF_OTHERS.test(text)) return;
     ctx.seen.add(key);
     out.signs++;
+    ctx.fresh.push(it);
     const met = NARROW.has(it.slot) ? null : meeting(ctx.shaper, it);
     assert.equal(met, null, `${at(it)}: ${met}`);
   }));
+  S.run("drawn", () => ctx.fresh.splice(0).forEach((it) => { const not = undrawn(ctx.shaper, it); assert.equal(not, null, `${at(it)}: ${not}`); }));
   if (S.fails.length) throw new SectionsFailed(S.fails);
   return out;
 }
@@ -85,14 +90,23 @@ const NARROW = new Set(["39:56:4"]);
 const DRAWN_IN = 0x10000;
 /** A word's glyphs as the page places them, alone on a line. */
 export const piecesOf = (shaper: Shaper, it: Word) => lineRuns(shaper, { n: 1, type: "text", items: [drawnItem(it, "gap")] } as unknown as Parameters<typeof lineRuns>[1])[0].pieces;
-/** A sign drawn in (`DRAWN_IN`) that lies on another glyph of its word, or null. (The small sīn is the font's own, placed
- *  by the font.) */
+/** A sign the font lacks that is not drawn as itself, or null: it is shaped as a sign the font has (`StandIn`), and would be read as
+ *  that one (a tas-hīl dot as a sukūn). */
+export function undrawn(shaper: Shaper, it: Word): string | null {
+  const ps = piecesOf(shaper, it), cps = Array.from((it.text ?? it.hafs)!, (c) => c.codePointAt(0)!);
+  const k = cps.findIndex((c, i) => INDOPAK.standIn![INDOPAK.map[c] ?? c] && !ps.some((p) => p.ch === i && p.g >= DRAWN_IN));
+  return k < 0 ? null : `U+${cps[k].toString(16).padStart(4, "0")} (code point ${k}) is not drawn as itself`;
+}
+/** A sign drawn in (`DRAWN_IN`) that lies on another glyph of its word, or a dagger alif on a shaddah, or null. (The small sīn is
+ *  the font's own, placed by the font.) */
 export function meeting(shaper: Shaper, it: Word, ps = piecesOf(shaper, it)): string | null {
+  const cps = Array.from((it.text ?? it.hafs)!, (c) => c.codePointAt(0)!);
   for (const s of ps) {
-    if (s.g < DRAWN_IN) continue;
+    const own = s.g < DRAWN_IN;
+    if (own && cps[s.ch] !== 0x0670) continue;
     const b = shaper.inkBounds(s.g), k = s.scale ?? 1, [x0, y0, x1, y1] = [s.x + b[0] * k + 8, s.y + b[1] * k + 8, s.x + b[2] * k - 8, s.y + b[3] * k - 8];
     for (const q of ps) {
-      if (q === s) continue;
+      if (q === s || (own && cps[q.ch] !== 0x0651)) continue;
       let n = 0;
       // (points along every edge, not its ends alone: an alif is two long straight ones)
       for (const poly of outlinePolys(shaper.glyphCommands(q.g))) poly.forEach(([ax, ay], i) => {

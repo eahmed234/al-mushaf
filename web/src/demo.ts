@@ -5,7 +5,7 @@
  *  hash. The page knows no qirāʾāt rule: keys, wujūh, labels, cites and constraints are the published catalogue's and the
  *  packs'. */
 import { INDOPAK, MADINA, Shaper } from "./shape.ts";
-import { indopakView, respell, respellPhrase } from "./indopak.ts";
+import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
 import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
@@ -883,13 +883,13 @@ gPage.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDef
 // --- Qurʾān words drawn by the page's shaper (the panel, the card) -------------------------------------
 
 const wordSvgCache = new Map<string, string>();
-/** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). */
-function wordSVG(text: string | null | undefined, cls = "qw"): string {
+/** A word as a small inline SVG, shaped like the page (font map, dot letters as words carry them). `madd`: src/indopak.ts `Around`. */
+function wordSVG(text: string | null | undefined, cls = "qw", madd = false): string {
   if (!text) return "";
-  const key = `${script}\u0000${cls}\u0000${text}`;
+  const key = `${script}\u0000${cls}\u0000${madd}\u0000${text}`;
   if (wordSvgCache.has(key)) return wordSvgCache.get(key)!;
   // drawn in the script of the page, the word standing alone; a screen reader still gets the engine's own text
-  const written = script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text).text;
+  const written = script !== "indopak" ? text : text.includes(" ") ? respellPhrase(text) : respell(text, { before: null, after: null, begins: true, stops: true, madd }).text;
   const { pieces: ps, advance } = pieces(shaper, written);
   let x0 = 0, x1 = advance, y0 = -200, y1 = 900;
   const out: string[] = [];
@@ -1012,7 +1012,8 @@ interface Reading {
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
   marked?: Set<string>;
   /** The stop drawn on this reading, and the words it redrew. */
-  stopped?: { stop: Stop; slots: string[] };
+  /** `joined`: the stopped word's text as read joined. */
+  stopped?: { stop: Stop; slots: string[]; joined?: string };
 }
 let current: Reading[] = [];
 
@@ -1027,6 +1028,9 @@ function settled(rawi: string, cat: Catalogue): Settled {
   return settle(cat, a.kept) ?? { choice: {}, followed: {} };
 }
 
+const wordOf = (v: PageView, slot: string) => v.lines.flatMap((l) => (l.type === "text" ? l.items : []))
+  .find((x): x is Extract<Item, { t: "word" }> => x.t === "word" && x.slot === slot);
+
 async function read(rawi: string, page: number): Promise<Reading> {
   const pack = await loadPack(rawi, page);
   const cat = catalogues.get(rawi) ?? await loadCat(rawi);
@@ -1039,8 +1043,9 @@ async function read(rawi: string, page: number): Promise<Reading> {
     r.view = resolve(pack, pc.choice);
     const st = stop;
     if (st && st.rawi === rawi && st.page === page) {
+      const joined = wordOf(r.view, st.slot)?.text ?? undefined;
       if (st.row) r.view = stoppedView(pack, pc.choice, st.bundle, st.row, st.form, st.start, st.value);
-      r.stopped = { stop: st, slots: st.row ? stopSlots(st.row, st.form, st.slot, st.start) : [st.slot] };
+      r.stopped = { stop: st, slots: st.row ? stopSlots(st.row, st.form, st.slot, st.start) : [st.slot], joined };
     }
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
@@ -1316,7 +1321,7 @@ function layOut(rs: Reading[]): number {
     const v = pauses ? withPauseSigns(r.madd.view, pauses) : r.madd.view;
     if (script !== "indopak") return v;
     const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
-    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stopAt: r.stopped?.stop.slot, lengths: r.madd.state === "on" });
+    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stopAt: r.stopped?.stop.slot, joined: r.stopped?.joined, lengths: r.madd.state === "on" });
   });
   const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
@@ -2119,7 +2124,7 @@ let cardAt: { x: number; y: number; rawi: string } | null = null;
 function closeCard() { card.hidden = true; syncBack(); if (selected) { selected = null; paint(); } }
 function openCard(slot: string) {
   const r = current.find((x) => x.rawi === (cardAt?.rawi ?? rawiSel.value)) ?? current[0];
-  const it = r.view.lines.flatMap((l) => (l.type === "text" ? l.items : [])).find((x): x is Extract<Item, { t: "word" }> => x.t === "word" && x.slot === slot);
+  const it = wordOf(r.view, slot);
   if (!it) { card.hidden = true; syncBack(); return; }
   needShawahid();
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
@@ -2168,7 +2173,7 @@ function openCard(slot: string) {
   }
   card.dataset.slot = slot;
   card.innerHTML = `<div class="grab" aria-hidden="true"></div>` +
-    `<div class="ch">${wordSVG(drawnText(it))}` +
+    `<div class="ch">${wordSVG(drawnText(it), "qw", r.stopped?.stop.slot === slot && ownHamzah(r.stopped.joined))}` +
     (it.hafs && it.hafs !== it.text ? `<span class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</span>` : "") +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `<button class="x" aria-label="Close the word card">${CLOSE_ICON}</button></div>` +
     placeNote(r, slot) + rukuNote(r.view, slot) +

@@ -89,6 +89,22 @@ export function easedYa(text: string): string {
  *  broken input of `web/test/kashida_alif.test.ts`). */
 export const KASHIDA_ALIF = { on: true };
 
+/** `on: false`: a dagger alif falls on the shaddah of a letter with the imālah's dot (the broken input of
+ *  `web/test/indopak.test.ts`). */
+export const STACK = { on: true };
+/** `on: false`: a sign the font lacks is drawn as the one it is shaped as where HarfBuzz joined its cluster to another mark's (a broken
+ *  input of `web/test/indopak.test.ts`). */
+export const MERGED = { on: true };
+const SHADDA = 0x0651, KASRA = 0x0650, DAGGER = 0x0670, CGJ = 0x034f;
+/** The marks on the letter that the mark at `i` is on, by index. */
+function markRun(cps: readonly number[], i: number): number[] {
+  const mark = (j: number) => j >= 0 && j < cps.length && /^\p{Mn}$/u.test(String.fromCodePoint(cps[j]));
+  let a = i, b = i;
+  while (mark(a - 1)) a--;
+  while (mark(b + 1)) b++;
+  return Array.from({ length: b - a + 1 }, (_, k) => a + k);
+}
+
 /** Indices of the tatweels (U+0640) in `cps` directly followed by a dagger alif (U+0670). A tatweel that carries a
  *  hamzah or a vowel of its own before the dagger alif (ٱلۡـَٰٔنَ, U+0640 U+064E U+0654 U+0670) is another letter's seat,
  *  and not one of these. */
@@ -267,7 +283,7 @@ export class Shaper implements GlyphSource {
   /** The word shaped as render/shapes.py does: the config's map applied, code points in, character-level clusters. A tatweel
    *  directly under a dagger alif is drawn as a stretched joint (`kashidaAlifAt`, `withKashidaAlif`). */
   shapeWord(text: string, features?: readonly FeatureRange[]): Shaped {
-    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
+    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (STACK.on ? "" : "\u0002") + (MERGED.on ? "" : "\u0003") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
     let s = this.shapes.get(key);
     if (s) return s;
     const cps = Array.from(easedYa(text), (c) => {
@@ -275,7 +291,9 @@ export class Shaper implements GlyphSource {
       return this.config.map[cp] ?? cp;
     });
     const own = this.config.standIn;
-    let glyphs = this.shapeCps(own ? cps.map((c) => own[c]?.as ?? c) : cps, features);
+    const asked = own ? cps.map((c) => own[c]?.as ?? c) : cps;
+    let glyphs = this.shapeCps(asked, features);
+    if (own && STACK.on) glyphs = this.stacked(glyphs, cps, asked, features);
     // the font's mark gives its place to the sign it stands in for
     if (own) glyphs = this.standIns(glyphs, cps);
     const at = KASHIDA_ALIF.on && !own ? kashidaAlifAt(cps) : [];
@@ -353,10 +371,29 @@ export class Shaper implements GlyphSource {
     return c;
   }
 
+  /** The signs over a letter that has a sign drawn in below it, where the font sets them without that sign. It sets a dagger alif on
+   *  the shaddah only where the two follow each other; the kasrah that the imālah's dot is shaped as comes between them (تَزَكّٰٜى), and
+   *  the dagger alif would fall on the shaddah. The dot itself stays where the font sets the kasrah. */
+  private stacked(glyphs: Glyph[], cps: readonly number[], asked: readonly number[], features?: readonly FeatureRange[]): Glyph[] {
+    const low = cps.map((c) => this.config.standIn![c]?.as === KASRA);
+    if (!cps.some((c, i) => c === DAGGER && markRun(cps, i).some((j) => low[j]) && markRun(cps, i).some((j) => cps[j] === SHADDA))) return glyphs;
+    const bare = this.shapeCps(asked.map((c, i) => (low[i] ? CGJ : c)), features);
+    // (U+034F in the dot's place, one code point for one: the same glyphs in the same order, but for that one)
+    if (bare.length !== glyphs.length) return glyphs;
+    return glyphs.map((g, k) => (g.ax === 0 && !low[g.cl] && bare[k].g === g.g && bare[k].cl === g.cl ? bare[k] : g));
+  }
+
   /** The stand-ins' glyphs in the places the font gave the glyphs they stand in for (`StandIn`). A maddah goes clear of its
    *  letter's dots: the font does not expect one over a nūn (تَتَّبِعَنٖٓ, with the yāʾ that is read and not written). */
   private standIns(glyphs: readonly Glyph[], cps: readonly number[]): Glyph[] {
     const own = this.config.standIn!;
+    // two marks of a letter that HarfBuzz sorts (a small alif and the tas-hīl dot shaped as a sukūn, أَرٰ۬يْتَ) are one cluster, the
+    // earlier one's: the sign's glyph gets its own back
+    glyphs = glyphs.map((g) => {
+      if (!MERGED.on || g.ax > 0 || own[cps[g.cl]]) return g;
+      const of = markRun(cps, g.cl).filter((i) => own[cps[i]] && g.g === this.font.nominalGlyph(own[cps[i]].as));
+      return of.length === 1 && !markRun(cps, g.cl).some((i) => cps[i] === own[cps[of[0]]].as) && !glyphs.some((o) => o.cl === of[0]) ? { ...g, cl: of[0] } : g;
+    });
     const out = glyphs.map((g) => (own[cps[g.cl]] && g.g === this.font.nominalGlyph(own[cps[g.cl]].as) ? { ...g, g: STAND_IN + cps[g.cl] } : { ...g }));
     const maddah = this.font.nominalGlyph(0x0653), dots = (g: Glyph) => !/^\p{Mn}$/u.test(String.fromCodePoint(cps[g.cl]));
     out.forEach((s, k) => {

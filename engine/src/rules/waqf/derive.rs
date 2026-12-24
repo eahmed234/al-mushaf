@@ -258,7 +258,7 @@ fn read_as(h: &[Seg], letter: Letter, v: Option<Vowel>) -> Cluster {
     vec![Seg { tatweel: kashida, vowel: v, ..Seg::small(small) }]
 }
 
-/// The hamzah's seat where the stop reads no letter there (naql, idghām): a wāw or yāʾ with the round zero of a letter
+/// The hamzah's seat where the stop reads no letter there (naql, idghām, an alif after an alif): a wāw or yāʾ with the round zero of a letter
 /// written and not read, an alif bare; nothing where it has none.
 fn unread(h: &[Seg]) -> Vec<Cluster> {
     let silent = |s: Letter| Some(Silent::Always).filter(|_| s != Letter::Alif);
@@ -353,8 +353,9 @@ impl<'a> At<'a> {
     /// A final hamzah after an alif.
     fn final_after_alif(&self) -> Vec<Derivation> {
         let (pa, pq) = (with_madd(self.p), no_madd(self.p));
-        // its wāw or yāʾ seat is kept, the small alif over it; a small alif before it is kept as written
-        let kept = self.wy_seat().map(|s| on_seat(s, Letter::Alif, None));
+        // the two alifs are read as one, the one before, with its length (muradi 94, 221): the wāw or yāʾ seat is kept, written
+        // and not read (docs/decisions.md, "Stop forms keep the rasm")
+        let kept = self.wy_seat().map_or(vec![], |_| unread(&self.h));
         let rep = |p: &Cluster| -> Vec<Cluster> { [p.clone()].into_iter().chain(kept.clone()).collect() };
         let (fa, fq) = (rep(&pa), rep(&pq));
         // qiyās: ibdāl into an alif, with the three lengths of two alifs meeting (muradi 94); tas-hīl with rawm, madd or

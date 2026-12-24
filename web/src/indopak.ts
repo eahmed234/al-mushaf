@@ -40,6 +40,14 @@ export interface Around {
   damm?: boolean;
   /** The maddahs say how long each madd is read: all of them the short form (`Beside.lengths`). */
   lengths?: boolean;
+  /** The madd the word ends with is read at a stop on it: its hamzah is the word's own, which the stop reads as its alif (`ownHamzah`,
+   *  ٱلسَّمَآ). One before the next word's hamzah is not. */
+  madd?: boolean;
+}
+
+/** Whether a hamzah of the word itself follows its last maddah, in the text it has when joined. */
+export function ownHamzah(joined: string | undefined): boolean {
+  return joined !== undefined && /\u0653[^\u0653]*[\u0621\u0623-\u0626\u0654\u0655][^\u0653]*$/u.test(joined);
 }
 
 export interface Respelt {
@@ -368,9 +376,9 @@ export function respell(text: string, around: Around = { before: null, after: nu
     putAll(late1);
     if (w.madda) {
       // the word after gives the maddah its length: a word that ends with it has nothing to lengthen it before a stop
-      const own = !final(k) && !(CALL.test(String.fromCodePoint(...ws.slice(0, k + 1).map((x) => x.c))) && w.dagger);
+      const ends = final(k) && !(stop && around.madd), own = !ends && !(CALL.test(String.fromCodePoint(...ws.slice(0, k + 1).map((x) => x.c))) && w.dagger);
       if (own && !around.lengths) put(LONG_MADDA, w.madda);
-      else if (!final(k) || !stop) { if (w.c === ALIF) put(CGJ, []); put(MADDA, w.madda); }
+      else if (!ends || !stop) { if (w.c === ALIF) put(CGJ, []); put(MADDA, w.madda); }
     }
     if (w.mim && !midMim) {
       const alif = next(k)?.c === ALIF && k + 1 === last;
@@ -460,6 +468,8 @@ export interface Beside {
   beforeSigns?: { mark: string } | null;
   /** The slot of a word the reader has stopped on: it is drawn as stopped on, the next as begun on. */
   stopAt?: string;
+  /** That word's text as it is read joined. */
+  joined?: string;
   /** The view's maddahs say the length read (src/madd_reader.ts, state "on"). */
   lengths?: boolean;
 }
@@ -499,6 +509,7 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
       damm: p !== undefined && says(p.it.slot, "iltiqa_sakinayn_tanwin:damm"),
       apart: says(it.slot, "idgham_saghir_word:izhar"),
       lengths: page.lengths,
+      madd: it.slot === page.stopAt && ownHamzah(page.joined),
     }));
   });
   return { ...view, font: fontBlock(INDOPAK), lines: view.lines.map((l): ViewLine => l.type === "text" ? { ...l, items: l.items.map((it) => (it.t === "word" ? done.get(it) ?? it : it)) }

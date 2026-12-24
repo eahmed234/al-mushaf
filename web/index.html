@@ -297,13 +297,15 @@
     .zgrp output { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
     .zfit, .pick { gap: 6px; padding: 3px; margin: 2px 0 6px; border: 1px solid var(--outline); border-radius: 25px; }
     .pick { display: flex; }
-    @media (max-width: 450px) { .pick.four { display: grid; grid-template-columns: 1fr 1fr; } }
+    /* four do not fit in one row of the panel, which is 360 px on the widest screen: two by two */
+    .pick.four { display: grid; grid-template-columns: 1fr 1fr; }
     .zfit button, .pick button { flex: 1 1 auto; height: 44px; border: 0; border-radius: 22px; background: none; white-space: nowrap; }
     .zfit button { flex-basis: 0; }
     .zfit button[aria-pressed=true], .pick button[aria-pressed=true] { background: var(--green); color: var(--paper); font-weight: 600; }
     .zfit button:hover:not([aria-pressed=true]), .pick button:hover:not([aria-pressed=true]) { background: var(--hair); }
     .row.flat { border-bottom: 0; }
     /* a choice of two beside its name (the page's lines, the script); one that could not be had is dimmed */
+    .row.pair > span { white-space: nowrap; }
     .row.pair .pick { margin: 0; flex: 0 1 230px; }
     .row.pair .pick button { flex: 1 1 0; }
     .pick button[aria-disabled=true] { opacity: .5; }

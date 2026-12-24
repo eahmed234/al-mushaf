@@ -497,14 +497,14 @@ export const WAW_DOT = { gap: 90, clear: 40 } as const;
  *  centred over the alif's stem head (`stemHead`; in lām-alif the alif's own glyph), `gap` above its top or where the
  *  font put it if higher, and higher than any glyph whose ink would come within `clear`. */
 export const ALIF_DOT = { gap: 60, clear: 30 } as const;
-/** The small alif over a kept wāw seat (جَزَٰٓوٰاْ, أَبۡنَٰٓوٰاْ; decisions.md, "Stop forms keep the rasm"): the font sets it
- *  over the wāw, under the maddah of the letter before; where that letter's sign comes within `clear`, the join before
- *  the wāw gets a tatweel (up to three), as for the sakt. */
-export const SEAT_ALIF = { clear: 30 } as const;
+/** The round zero over a wāw seat that is not read (أَبۡنَٰٓوْاْ; decisions.md, "Stop forms keep the rasm"): the font sets it over
+ *  the wāw, under the maddah of the letter before; where that letter's sign comes within `clear`, the join before the wāw gets
+ *  a tatweel (up to three), as for the sakt. */
+export const SEAT_ZERO = { clear: 30 } as const;
 /** The tas-hīl dot under a yāʾ seat (drawn as ى and U+065C, `easedYa`): where the font's dot comes within `clear` of
  *  another glyph's ink (a kasrah, a bāʾ's dot), it is set lower, under that ink. */
 export const YA_DOT = { clear: 30 } as const;
-const WAW = 0x0648;
+const WAW = 0x0648, ZERO = 0x0652;
 export function wawDots(cps: readonly string[], letter: readonly number[]): { base: number; dot: number }[] {
   const out: { base: number; dot: number }[] = [];
   cps.forEach((c, dot) => {
@@ -1457,21 +1457,20 @@ function placeWord(shaper: Shaper, text: string, features: readonly FeatureRange
     return { ps, x, slotAt };
   };
   let { ps, x, slotAt } = shapeWith(new Map());
-  // a small alif over a kept wāw seat (جَزَٰٓوٰاْ) that the sign of the letter before comes within `clear` of (its
-  // maddah): a tatweel after that letter, up to three (SEAT_ALIF)
-  const seatAlifs = cps.flatMap((c, j) => {
+  // the round zero of a wāw seat (أَبۡنَٰٓوْاْ) that a sign of the letter before comes within `clear` of (its maddah, its small
+  // alif): a tatweel after that letter, up to three (SEAT_ZERO). (The IndoPak font has the code point as the sukūn)
+  const seatZeros = shaper.config.map[ZERO] === undefined ? [] : cps.flatMap((c, j) => {
     const b = letter.indexOf(letter[j]);
-    return c.codePointAt(0) === DAGGER && cps[b].codePointAt(0) === WAW && letter[b] > 0 &&
-      !cps.some((m, k) => letter[k] === letter[j] && /[\u064b-\u0652]/u.test(m)) ? [j] : [];
+    return c.codePointAt(0) === ZERO && cps[b].codePointAt(0) === WAW && letter[b] > 0 ? [j] : [];
   });
-  if (seatAlifs.length) {
+  if (seatZeros.length) {
     const kash = new Map<number, number>();
     for (let t = 0; t < 3; t++) {
       let grow = false;
-      for (const j of seatAlifs) {
+      for (const j of seatZeros) {
         const o = ps.find((q) => q.ch === j), lt = letter[j] - 1;
         if (!o || !(DUAL_JOINING.test(cps[letter.indexOf(lt)]) || cps[letter.indexOf(lt)].codePointAt(0) === TATWEEL)) continue;
-        const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = SEAT_ALIF.clear;
+        const [ox0, oy0, ox1, oy1] = shaper.inkBounds(o.g), C = SEAT_ZERO.clear;
         if (ps.some((q) => q.letter === lt && q.ax === 0 && inkMeets(shaper, q, o.x + ox0 - C, o.x + ox1 + C, o.y + oy0 - C, o.y + oy1 + C))) {
           kash.set(lt, (kash.get(lt) ?? 0) + 1);
           grow = true;

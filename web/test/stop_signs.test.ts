@@ -3,7 +3,7 @@
  *  side of its own letter and with no other glyph's ink within 20 units, measured on the outlines (layout.ts
  *  `signFaults`): the tas-hīl dot over an alif (ALIF_DOT), a wāw (WAW_DOT), a small alif (SEAT) or a kashida, under a yāʾ
  *  (YA_DOT) or an alif (DOT_BELOW); the small wāw and yāʾ on a kept seat (SMALL_ON_SEAT); the small alif and the round
- *  zero on a kept wāw or yāʾ (SEAT_ALIF). The waṣl words with the dot on an alif are read from the exported views. */
+ *  zero on a kept wāw or yāʾ (SEAT_ZERO). The waṣl words with the dot on an alif are read from the exported views. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

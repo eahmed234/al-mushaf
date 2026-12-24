@@ -154,8 +154,11 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   و۬ 5:18:7); on an alif U+06EC, U+065C below it for a kasr hamzah (10:83:12), in stop forms only; no seat, the dot on
   a kashida as before. Where naql, idghām or ḥadhf drops a wāw or yāʾ seat, the seat stays with the round zero,
   written and not read: the print keeps the seat in its text with the naql sign over it (هزؤا 2:67, p. 10; موئلا
-  18:58, p. 300, whose margin writes the idghām form without it) and the alif's sign over the kept wāw after an alif
-  (أبنؤا 5:18, جزؤا 5:29, pp. 111-112). The one rasm change left is the alif after a fatḥ tanwīn (muradi 204-205). A
+  18:58, p. 300, whose margin writes the idghām form without it). So too a final hamzah made an alif after an alif (the
+  maintainer, 2026-12-24; ٱلۡعُلَمَٰٓوْاْ 35:28, تِلۡقَآيْ 10:15; 25 places, Ḥamzah's two and Hishām): the two are read as one alif
+  with its length (muradi 94, 221), so the maddah on the alif before says it all. Until then the seat had a small alif, after the
+  print's sign for the ibdāl over the hamzah it keeps in its text (pp. 111-112, 437). After a fatḥah (يَعۡبَوٰاْ) the small alif
+  stays: it is the only one. The one rasm change left is the alif after a fatḥ tanwīn (muradi 204-205). A
   tas-hīl on a seat shows the dot only, as in waṣl (`write.rs`), so a rawm form there no longer shows its vowel, and
   the option `akhfash_tashil` on a yāʾ seat is written as the regular tas-hīl. `on_seat` in
   `engine/src/rules/waqf/derive.rs` (checked by `every_stop_form_keeps_the_rasm`); drawing `web/src/layout.ts`

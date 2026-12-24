@@ -5,15 +5,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { indopakView, moved, respell, type Around } from "../src/indopak.ts";
+import { indopakView, moved, ownHamzah, respell, type Around } from "../src/indopak.ts";
 import { layoutPage, lineRuns, naturalWidth, verseOf, type Item, type PageView } from "../src/layout.ts";
 import { madinaGeometry, textWidthOf } from "../src/justify.ts";
-import { INDOPAK } from "../src/shape.ts";
+import { INDOPAK, MERGED, STACK } from "../src/shape.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { align, compare, hafsWords, linesOf, printWords } from "../scripts/indopak_text.ts";
 import { loadShaper, loadView, REPO } from "../scripts/node.ts";
 import { noFailures, signsOver, total, usable } from "./corpus.ts";
-import { checkScript, meeting, piecesOf, scriptCtx } from "./indopak_checks.ts";
+import { checkScript, meeting, piecesOf, scriptCtx, undrawn } from "./indopak_checks.ts";
 import { SectionsFailed } from "./sections.ts";
 
 type Word = Extract<Item, { t: "word" }>;
@@ -65,7 +65,7 @@ test("the comparison sees a rule that is left out, and a word out of its place",
 
 test("every page of every rāwī in the IndoPak script: his own letters, signs that the script has, none on another", async (t) => {
   const r = await usable("indopak");
-  noFailures(r, "rasm", "own_signs", "clusters", "meets");
+  noFailures(r, "rasm", "own_signs", "clusters", "meets", "drawn");
   t.diagnostic(`${r.items} pages, ${total(r, (c) => c.script.words)} words, ${total(r, (c) => c.script.signs)} of them with a sign of another reading`);
 });
 
@@ -105,6 +105,47 @@ test("the script's checks see a letter changed, a sign of the engine's, signs th
     assert.equal(meeting(shaper, w), null, slot);
     assert.notEqual(meeting(shaper, w, ps.map((p) => (p.g < 0x10000 ? p : { ...p, x: l.x + mid(l.g)[0] - mid(p.g)[0], y: l.y + mid(l.g)[1] - mid(p.g)[1] }))), null, slot);
   }
+});
+
+test("a dagger alif stands over the shaddah of a letter with the imālah's dot, as over that of one without it", () => {
+  const w = wordAt(indopakView(loadView("khalaf_an_hamzah", 436)), "35:18:28"), cps = Array.from(w.text!);
+  assert.ok(cps.join("").includes("\u0651\u065c\u0670"), w.text!);
+  const at = (it: Word, c: string) => { const t = Array.from(it.text!); return piecesOf(shaper, it).find((p) => t[p.ch] === c)!; };
+  const plain = { ...w, text: w.text!.replace("\u065c", "") };   // (the word as Ḥafṣ's page has it)
+  assert.equal(at(w, "\u0670").y, at(plain, "\u0670").y);
+  assert.equal(meeting(shaper, w), null);
+  // broken input: where the font sets it with the dot between the two
+  STACK.on = false;
+  try { assert.match(meeting(shaper, w) ?? "", /lies on/); } finally { STACK.on = true; }
+});
+
+test("a tas-hīl dot over a small alif is drawn as the dot, not as the sukūn it is shaped as", () => {
+  for (const rawi of ["qalun", "ibn_jammaz"]) {
+    const w = wordAt(indopakView(loadView(rawi, 132)), "6:40:2");
+    assert.ok(w.text!.includes("\u06ec\u0670"), w.text!);
+    assert.equal(undrawn(shaper, w), null);
+    assert.equal(meeting(shaper, w), null);
+    // broken input: the two marks are one cluster to HarfBuzz, the small alif's
+    MERGED.on = false;
+    try { assert.match(undrawn(shaper, w) ?? "", /U\+06ec/); } finally { MERGED.on = true; }
+  }
+});
+
+test("a stop on a hamzah read as its alif: the maddah stays with its length, and the seat has no sign", () => {
+  const at = (t: string, madd: boolean) => respell(t, { before: null, after: null, begins: true, stops: true, madd }).text;
+  const maddah = /[\u0653\u089c]/u;
+  // (the joined text, its stop with madd, with qaṣr: 35:28:13, 10:15:24, and a hamzah with no seat)
+  for (const [joined, long, short] of [["ٱلۡعُلَمَٰٓؤُاْ", "ٱلۡعُلَمَٰٓوْاْ", "ٱلۡعُلَمَٰوْاْ"], ["تِلۡقَآيِٕ", "تِلۡقَآيْ", "تِلۡقَايْ"], ["ٱلسَّمَآءِ", "ٱلسَّمَآ", "ٱلسَّمَا"]]) {
+    assert.ok(ownHamzah(joined), joined);
+    assert.match(at(long, true), maddah, long);
+    assert.doesNotMatch(at(short, true), maddah, short);
+    assert.doesNotMatch(at(long, true), /[وي]\u0652/u, long);
+  }
+  // broken input: without word of its hamzah it is written like a munfaṣil's, the madd and the qaṣr alike
+  for (const [long, short] of [["ٱلۡعُلَمَٰٓوْاْ", "ٱلۡعُلَمَٰوْاْ"], ["ٱلسَّمَآ", "ٱلسَّمَا"]].map((x) => x.map((t) => t.replaceAll("\u0622", "\u0627\u0653"))))
+    assert.equal(at(long, false), at(short, false));
+  // the munfaṣil's hamzah is the next word's: its maddah goes at the stop
+  assert.ok(!ownHamzah("قَالُوٓاْ") && !ownHamzah("بِمَآ") && !ownHamzah(undefined));
 });
 
 test("a word is spelt by what is read beside it", () => {
