@@ -917,8 +917,10 @@ The seed is never copied into storage.
    next launch and what changed applies then. A state made over an older seed is dropped when an app update ships
    another.
 
-One plain status line (`#pack-status`) says: up to date, updated (reopen the app), offline using the built-in copy, this
-version of the app is too old (the index answers 404: schema retired), or the failure.
+One plain status line (`#pack-status`, the foot of the View sheet) says: up to date, updated (reopen the app), offline
+using the built-in copy, this version of the app is too old (the index answers 404: schema retired), or the failure. What
+asks something of the reader (`syncAsks`: updated, too old, a failure) is also a note over the page (`#pack-note`,
+`packnote.ts`), with a ✕ that puts it away until the next launch. Up to date and offline are never over the page.
 
 **Storage:** `IndexedDbStorage` in a browser; in the shell, the Filesystem plugin found at
 `window.Capacitor.Plugins.Filesystem` (`CapacitorStorage`, directory `LIBRARY_NO_CLOUD`, `packs/v5/…`, base64). It has
@@ -989,7 +991,9 @@ web font); the marks' colours on the page are `style.ts`'s.
 - **Closing a sheet or the card** (a phone): besides ✕, the scrim and Escape, drag its grabber or header down (the card
   over the top of the page: up); it follows the finger and closes past a quarter of its height or on a flick. A drag
   inside its scrolled content scrolls. Back closes it: opening pushes one history entry, and closing it another way
-  takes the entry off, so Back never needs two presses (`backstack.ts`).
+  takes the entry off, so Back never needs two presses (`backstack.ts`). In the Android app Back reaches the page by a few
+  lines put into the activity (`withBack`, `mobile/scripts/lib/resources.mjs`); with nothing left to go back to, the app
+  goes to the background.
 - **The screen stays on** on a touch screen: `navigator.wakeLock` after the first touch, released while the page is
   hidden and after ten minutes with no touch; a refusal is silent.
 - **A wide screen**: one top bar stays: the brand, the rāwī, the pager (Next, the page field, "of 604 · Juzʾ J",
@@ -1053,7 +1057,10 @@ web font); the marks' colours on the page are `style.ts`'s.
   the sentence with `?dev`).
 - **`?dev`**: the margin line numbers, the timing line (`#stats`), the Painter choice, the Lines setting, the slot range
   in the heading, "options preview" beside the name.
-- The app's sync line (`#pack-status`, `app.ts`) sits under the bar on a wide screen and shows with the bars on a phone.
+- The app's note (`#pack-note`, `app.ts`) sits under the bar on a wide screen and shows with the bars on a phone, where a
+  notice of the page itself comes first.
+- On a phone a page larger than the screen scrolls under a strip of the ground kept behind the clock and the phone's icons
+  (`body::before`). On its side the bottom bar is one row: the arrows without their words, the rest as wide as theirs.
 
 ### The options panel
 
@@ -1109,8 +1116,10 @@ view the options resolved to, not the drawn one.
 **The word card** shows the word with Ḥafṣ's beside it; one line for where it is (the rāwī's āyah and word, the count's
 name and Ḥafṣ's āyah where they differ); rukūʿ numbers; the rules, those that differ first, with labels (never an id)
 and the verse that gives each (the pages where none does; each madd rule with its length), Change under one that has a
-choice; then the stop. The text is the reading's, not the drawn page's (no sign added, no maddah taken off). A word that
-had a madd bar stays a marked word on a phone with the signs on.
+choice; then the stop. The rules are the word's own and those its marks stand for (`cardRules`): a rule that joins two
+words is kept on one of them, and the other's card names it "with the next word" or "with the word before". The text is
+the reading's, not the drawn page's (no sign added, no maddah taken off). A word that had a madd bar stays a marked word
+on a phone with the signs on.
 
 **Stop here** redraws the word in its stop form and the next word as a fresh start, the word framed by a dashed box.
 

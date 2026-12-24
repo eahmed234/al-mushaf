@@ -3,7 +3,8 @@
  *  device holds what a sync from the site found newer (store.ts, docs/packs.md). Reading never waits on the sync. */
 import { PACK_SCHEMA, packIndexPath, type PackIndex } from "./pack.ts";
 import { usePackSource } from "./source.ts";
-import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncLine } from "./store.ts";
+import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncAsks, syncLine, type SyncOutcome } from "./store.ts";
+import { packNote } from "./packnote.ts";
 import { useStopOrigin } from "./stops.ts";
 import { useMaddOrigin, useMaddSeed } from "./madd_data.ts";
 import { fetchJson } from "./load.ts";
@@ -40,19 +41,28 @@ await guarded(async () => {
   useMaddOrigin(siteOrigin());
   useMaddSeed();
 
-  // one plain status line (styled by index.html's #pack-status: on a phone it shows with the bars); nothing waits on it
-  const status = document.createElement("div");
-  status.id = "pack-status";
-  status.className = "notice info";
-  status.setAttribute("aria-live", "polite");
-  status.textContent = store.stateProblem ?? "Checking for updated readings…";
-  document.querySelector(".app")!.before(status);
-  const say = (t: string) => { status.textContent = t; (window as unknown as { __packStatus: string }).__packStatus = t; };
-  if (store.stateProblem) say(store.stateProblem);
+  // what the sync found: a line at the foot of the View sheet, and a note over the page only where it asks something of
+  // the reader (src/packnote.ts; index.html's #pack-note: on a phone it shows with the bars). Nothing waits on it.
+  const line = document.createElement("p");
+  line.id = "pack-status";
+  line.className = "note";
+  document.getElementById("version")!.after(line);
+  const note = document.createElement("div");
+  note.id = "pack-note";
+  note.className = "notice info";
+  note.setAttribute("role", "status");
+  note.hidden = true;
+  note.innerHTML = `<span></span><button class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  document.querySelector(".app")!.before(note);
+  const box = packNote({ line, note, words: note.querySelector("span")! });
+  note.querySelector("button")!.addEventListener("click", () => box.dismiss());
+  const done = (r: SyncOutcome | { error: unknown }) => box.say(syncLine(r), syncAsks(r));
+  if (store.stateProblem) box.say(store.stateProblem, true);
+  else box.say("Checking for updated readings…", false);
 
   // the page keeps reading the files it started with (the replaced ones are removed at the next launch), so what a sync
   // changed applies then
-  store.update((p) => say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`), { keepOld: true }).then((r) => say(syncLine(r)), (error) => say(syncLine({ error })));
+  store.update((p) => box.say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`, false), { keepOld: true }).then(done, (error) => done({ error }));
 
   await import("./demo.ts");
 });

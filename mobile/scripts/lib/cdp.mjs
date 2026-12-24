@@ -16,10 +16,18 @@ export async function connect(httpBase) {
   const events = [];
   ws.onmessage = (m) => {
     const x = JSON.parse(m.data);
-    if (x.id && pending.has(x.id)) { pending.get(x.id)(x); pending.delete(x.id); }
+    if (x.id && pending.has(x.id)) { pending.get(x.id).ok(x); pending.delete(x.id); }
     else if (x.method) events.push(x);
   };
-  const send = (method, params = {}) => new Promise((ok) => { pending.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
+  // the page gone with its app: what waits for an answer fails (left waiting, node ended with no result and no reason)
+  let gone = false;
+  const lost = () => new Error("the page closed its devtools connection (the app was left, or its page crashed)");
+  ws.onclose = () => { gone = true; for (const p of pending.values()) p.no(lost()); pending.clear(); };
+  const send = (method, params = {}) => new Promise((ok, no) => {
+    if (gone) { no(lost()); return; }
+    pending.set(++id, { ok, no });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
   const cdp = {
     url: target.url, events, send,
     /** Evaluate in the page; awaits promises; throws the page's exception text. */

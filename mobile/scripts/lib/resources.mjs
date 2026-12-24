@@ -1,5 +1,5 @@
-// The launcher icon, the splash and the bar colours, put into the generated native project (android/ and ios/ are not
-// committed). The files are tracked in mobile/resources/ (the PNGs are drawn by web/scripts/icons.ts). android.mjs and
+// The launcher icon, the splash and the bar colours, and on Android the Back button, put into the generated native project
+// (android/ and ios/ are not committed). The files are tracked in mobile/resources/ (the PNGs are drawn by web/scripts/icons.ts). android.mjs and
 // ios.mjs call this after `cap add` / `cap sync`; by hand: node scripts/lib/resources.mjs android|ios
 // A project that is not the shape expected (a new Capacitor template) fails here rather than keeping the default icon.
 import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,6 +21,33 @@ export function applyAndroid(androidDir) {
   cpSync(join(resources, "android", "res"), res, { recursive: true });
   // the template's splash pictures, in every size: drawable/splash.xml stands for them all
   for (const d of readdirSync(res).filter((d) => d.startsWith("drawable"))) rmSync(join(res, d, "splash.png"), { force: true });
+  const java = need(join(androidDir, "app", "src", "main", "java"));
+  const activity = readdirSync(java, { recursive: true }).find((f) => f.endsWith("MainActivity.java"));
+  if (!activity) throw new Error("resources: there is no MainActivity.java");
+  const src = readFileSync(join(java, activity), "utf8"), out = withBack(src);
+  if (out !== src) writeFileSync(join(java, activity), out);
+}
+
+/** Back, put at the end of the activity's onCreate. Without it Android leaves the app even with a sheet open: the web view
+ *  is not asked. Here it goes back through the page's own history, where an open sheet or card is an entry
+ *  (web/src/backstack.ts) and so is the place before a jump; with none left the app goes to the background as it is. */
+const BACK = `
+        // Back (mobile/scripts/lib/resources.mjs)
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                android.webkit.WebView web = getBridge() == null ? null : getBridge().getWebView();
+                if (web != null && web.canGoBack()) web.goBack();
+                else moveTaskToBack(true);
+            }
+        });
+`;
+export function withBack(src) {
+  if (src.includes(BACK)) return src;
+  const end = "        EdgeToEdge.enable(this);\n";
+  if (src.split(end).length !== 2 || !src.includes("extends BridgeActivity") || src.includes("OnBackPressed"))
+    throw new Error("resources: MainActivity.java is not the one expected (Back is not in)");
+  return src.replace(end, () => end + BACK);
 }
 
 /** The launch screen's ground, in the storyboard's own notation (#F7F1E1). */

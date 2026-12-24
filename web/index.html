@@ -243,7 +243,7 @@
     .topnote span { flex: 1 1 auto; }
     /* a link in a note: the line's height, a 43 px tap target from its padding (the negative margin gives the room back) */
     .topnote button.link { min-height: 0; padding: 12px 0; margin: -12px 0; }
-    #pack-status { margin: 10px 20px 0; flex: none; }
+    #pack-note { margin: 10px 20px 0; flex: none; }
 
     /* transform only: the page at rest is fully visible whether or not the animation runs to its end */
     @keyframes rise { from { transform: translateY(6px); } }
@@ -454,7 +454,7 @@
 
     .notice { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--outline); background: var(--paper);
       font-size: 13px; line-height: 1.45; }
-    .notice.leftout { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 14px; }
+    .notice.leftout, #pack-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 14px; }
     .notice .qw, #card li .qw { height: 1.6em; width: auto; vertical-align: middle; }
 
     #scrim { display: none; }
@@ -522,6 +522,8 @@
       /* tap targets: at least 44 px */
       select, input[type=number], button, .opt-h .reset, .opt .ex, .seg button, .filter input { min-height: 44px; }
       .filter input { font-size: 16px; }
+      /* a verse's line: 44 px to the finger, most of it below (the choices are right above), the words where they were */
+      details.shahid > summary.cites { min-height: 44px; padding-block: 8px 19px; margin-block: -6px -12px; }
       .why button.link { min-height: 0; min-width: 52px; text-align: left; }
       .opt-h .reset { margin-block: -7px -9px; }
       .seg button { min-width: 44px; }
@@ -550,7 +552,7 @@
       body.comparing #cmp-open .c-on { display: none; }
       body.comparing #cmp-open .c-ph { display: inline; }
       body.comparing main { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px + var(--note-pad, 0px)); }
-      body.comparing #notices, body.comparing #pack-status { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
+      body.comparing #notices, body.comparing #pack-note { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
       #pagebar { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: column; align-items: stretch; gap: 10px;
         padding: 10px 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: var(--bar-bg);
         border-top: 1px solid var(--gold); box-shadow: var(--bar-shadow); }
@@ -570,14 +572,19 @@
       #goto-open[aria-expanded=true], #pos[aria-expanded=true] { color: var(--green); }
       main { padding: max(3px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
       .surface { background: none; border: 0; border-radius: 0; box-shadow: none; }
+      /* a page larger than the screen scrolls under the clock and the phone's icons: the ground is kept behind them */
+      body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); z-index: 7;
+        background: var(--ground); pointer-events: none; }
       :is(main, .leaf).two { gap: 6px; }
       /* under the bar: its top padding (the notch), a 44 px row, its 10 px below, and a gap */
       #notices { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; padding: 0; }
-      body:not(.bars) #notices, body:not(.bars) #pack-status { display: none; }
+      body:not(.bars) #notices, body:not(.bars) #pack-note { display: none; }
+      /* the two have one place: the page's own notice first, the app's when there is none */
+      body:has(#notices:not(:empty)) #pack-note { display: none; }
       /* what was left out of a link is said at once, without the bars */
       body:not(.bars) #notices:has(.leftout) { display: grid; top: max(4px, env(safe-area-inset-top)); }
       body:not(.bars) #notices:has(.leftout) > :not(.leftout) { display: none; }
-      #pack-status { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; margin: 0; }
+      #pack-note { position: fixed; left: 8px; right: 8px; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 9; margin: 0; }
       /* over the page, so the page is laid out below it (--note-pad, set from its height) and not under it; clear of a notch */
       .topnote { position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
         right: max(8px, env(safe-area-inset-right)); margin: 0; z-index: 8;
@@ -598,7 +605,10 @@
     /* a phone on its side: one row at the foot, clear of the notch at either end */
     @media (max-width: 960px) and (max-height: 479.98px) and (pointer: coarse) {
       #pagebar { flex-direction: row; padding-top: 8px; }
-      #pagebar .pager { flex: 1 1 55%; } #pagebar .actions { flex: 1 1 45%; }
+      /* each button as wide as its words, and the arrows without theirs (aria-label has them): the row fits from 568 px */
+      #pagebar .pager { flex: 1 1 auto; } #pagebar .actions { flex: 0 1 auto; }
+      .actions button { flex: 0 0 auto; padding: 0 14px; }
+      #next, #prev { width: 52px; } #next .bt, #prev .bt { display: none; }
       #bar, #pagebar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
       .sheet, #rawi-sheet { max-height: calc(100dvh - 24px); }
       #goto, #goto.tall { top: auto; max-height: calc(100dvh - 24px); }

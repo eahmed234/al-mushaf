@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ADB, adb, airplane, ensureEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
+import { ADB, adb, airplane, ensureEmulator, onlyEmulator, pidOf, run, san, sh } from "./lib/adb.mjs";
 import { connect, sleep } from "./lib/cdp.mjs";
 import { applyAndroid } from "./lib/resources.mjs";
 import { makeHost, serve } from "./lib/packhost.mjs";
@@ -376,6 +376,7 @@ function appLog(raw) {
 // ---- main --------------------------------------------------------------------------------------------------------------
 let code = 1;
 let startedEmulator = false;
+onlyEmulator();   // never a phone that is connected too
 try {
   await build();
   await apkSizes();

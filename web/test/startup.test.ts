@@ -132,5 +132,5 @@ test("a response with no body stream cannot hang the loader: it ends as a timeou
 });
 
 test("app.ts shows the sync's line on a rejection too", () => {
-  assert.match(readFileSync(here("src/app.ts"), "utf8"), /\.then\(\(r\) => say\(syncLine\(r\)\), \(error\) => say\(syncLine\(\{ error \}\)\)\)/);
+  assert.match(readFileSync(here("src/app.ts"), "utf8"), /\.then\(done, \(error\) => done\(\{ error \}\)\)/);
 });

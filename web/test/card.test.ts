@@ -1,8 +1,8 @@
-/** The card's "where" line (src/card.ts): the rāwī's āyah and the word's place in it, over real page views. */
+/** The word card (src/card.ts), over real page views: its rules, and its "where" line, the rāwī's āyah and the word's place in it. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placeLine, wordPlace } from "../src/card.ts";
-import { verseOf, type PageView } from "../src/layout.ts";
+import { cardRules, placeLine, wordPlace } from "../src/card.ts";
+import { verseOf, type Item, type PageView } from "../src/layout.ts";
 import { loadView } from "../scripts/node.ts";
 
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : []));
@@ -41,4 +41,32 @@ test("the line names the count only where its āyah is not Ḥafṣ's", () => {
   assert.equal(placeLine({ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"), "Āyah 2:13 · word 9 · al-Madanī al-akhīr · Ḥafṣ 2:14");
   assert.equal(placeLine({ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined), "Āyah 2:13 · Ḥafṣ 2:14");
   assert.equal(placeLine({ surah: 2, ayah: null, word: null, hafs: "2:14" }, "x"), "Ḥafṣ 2:14");
+});
+
+test("the card of a marked word names what its mark stands for, a rule kept on the neighbour too", () => {
+  type W = Extract<Item, { t: "word" }>;
+  const own = (v: PageView, w: W) => v.rules.filter((x) => x.slot === w.slot);
+  /** Marks with no rule on the card, over the marked words of these pages. */
+  const unnamed = (rulesOf: (v: PageView, w: W) => { id: number }[]) => {
+    let marked = 0, bad = 0;
+    for (const [rawi, page] of [["warsh", 264], ["khalaf_an_hamzah", 3], ["khalaf_an_hamzah", 440], ["susi", 5], ["bazzi", 3], ["duri_kisai", 14]] as const) {
+      const v = loadView(rawi, page);
+      for (const w of words(v)) if (w.t === "word" && w.marks?.length) {
+        marked++;
+        const has = new Set(rulesOf(v, w).map((x) => x.id));
+        if (w.marks.some((m) => !has.has(m.rule))) bad++;
+      }
+    }
+    assert.ok(marked > 50, String(marked));
+    return bad;
+  };
+  assert.equal(unnamed(cardRules), 0);
+  assert.ok(unnamed(own) > 10, "broken input: the word's own rules alone, as the card was");
+  // each rule once, and which neighbour it is read with
+  const at = (rawi: string, page: number, slot: string) => { const v = loadView(rawi, page); return cardRules(v, words(v).find((x): x is W => x.t === "word" && x.slot === slot)!); };
+  const naql = at("warsh", 264, "15:33:2");
+  assert.deepEqual(naql[0] && [naql[0].cat, naql[0].slot, naql[0].with, naql[0].differs], ["naql_word", "15:33:3", "next", true]);
+  assert.equal(new Set(naql.map((x) => x.id)).size, naql.length);
+  assert.equal(at("warsh", 264, "15:33:3").find((x) => x.cat === "naql_word")?.with, null);
+  assert.equal(at("bazzi", 3, "2:10:3").find((x) => x.cat === "silah_mim")?.with, "before");
 });

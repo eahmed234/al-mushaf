@@ -18,7 +18,12 @@ export function adb(args, { binary = false, input, check = true } = {}) {
   return binary ? r.stdout : (r.stdout ?? "").replace(/\r/g, "");
 }
 export const sh = (cmd, opts) => adb(["shell", cmd], opts).trim();
-export const devices = () => adb(["devices"]).split("\n").slice(1).filter((l) => /\tdevice$/.test(l));
+/** The emulators attached. A phone is never one of them: these checks turn airplane mode on, uninstall the app and clear its data. */
+export const emulatorsIn = (list) => list.split("\n").map((l) => l.match(/^(emulator-\d+)\tdevice$/)?.[1]).filter(Boolean);
+export const devices = () => emulatorsIn(adb(["devices"]));
+/** Every adb call of this process goes to an emulator, the one attached or the one that will be booted (adb reads
+ *  ANDROID_SERIAL), whatever phone is connected too. */
+export function onlyEmulator() { process.env.ANDROID_SERIAL = devices()[0] ?? "emulator-5554"; }
 export const pidOf = (pkg) => sh(`pidof ${pkg}`, { check: false }).split(/\s+/)[0] || null;
 
 /** Run a command, stream its output to a log file path (callback), resolve with {code, tail}. */
@@ -32,7 +37,7 @@ export function run(cmd, args, { cwd, env, onLine } = {}) {
   });
 }
 
-/** Boot the AVD headless if no device is attached; wait until the system has stopped restarting.
+/** Boot the AVD headless if no emulator is attached; wait until the system has stopped restarting.
  *  `-feature -GLDirectMem`: on this machine's emulator (37.3.10, Android 17 image) surfaceflinger aborts in
  *  RegionSampling ("!hasReadColorBufferDma") a few seconds after boot and restarts the whole framework every ~25 s,
  *  so no app can be launched; with GLDirectMem off it does not. (adb screencap still aborts surfaceflinger: the
@@ -47,6 +52,7 @@ export async function ensureEmulator(avd = "almushaf", log = console.log) {
     started = true;
     for (let i = 0; i < 200 && !devices().length; i++) await sleep(1000);
   }
+  onlyEmulator();
   for (let i = 0; i < 200; i++) { if (sh("getprop sys.boot_completed", { check: false }) === "1") break; await sleep(2000); }
   if (sh("getprop sys.boot_completed", { check: false }) !== "1") throw new Error("the emulator did not finish booting");
   // stable: system_server keeps one pid for 30 s and the package manager answers

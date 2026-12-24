@@ -86,12 +86,25 @@ function project(files: Record<string, string>): string {
   return d;
 }
 const RES = "app/src/main/res";
+/** The activity as `cap add android` makes it (Capacitor 9.1.0). */
+const ACTIVITY = `package an.app;
+
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+    }
+}
+`;
 const androidFiles = {
   [`${RES}/values/styles.xml`]: "<resources/>",
   [`${RES}/values/ic_launcher_background.xml`]: "#FFFFFF",
   [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: '<background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/>',
   [`${RES}/drawable/splash.png`]: "default",
   [`${RES}/drawable-port-hdpi/splash.png`]: "default",
+  "app/src/main/java/an/app/MainActivity.java": ACTIVITY,
 };
 const catalog = (...n: string[]) => JSON.stringify({ images: n.map((filename) => ({ filename })) });
 const iosFiles = {
@@ -117,6 +130,15 @@ test("the generated projects get the icon, the splash and the colours; one of an
     const { [`${RES}/values/styles.xml`]: _, ...noStyles } = androidFiles;
     assert.throws(() => applyAndroid(make(noStyles)), /styles\.xml is missing/);
     assert.throws(() => applyAndroid(make({ ...androidFiles, [`${RES}/mipmap-anydpi-v26/ic_launcher.xml`]: "<vector/>" })), /adaptive icon/);
+    // Back: inside onCreate, once however often it is put in, the rest of the activity as it was; another activity is refused
+    const java = "app/src/main/java/an/app/MainActivity.java", main = readFileSync(join(a, java), "utf8");
+    assert.equal(main.split("OnBackPressedCallback(true)").length, 2);
+    const [top, end] = ACTIVITY.split("EdgeToEdge.enable(this);\n");
+    assert.ok(main.startsWith(`${top}EdgeToEdge.enable(this);\n`) && main.endsWith(end), main);
+    const { [java]: __, ...noActivity } = androidFiles as Record<string, string>;
+    assert.throws(() => applyAndroid(make(noActivity)), /main\/java is missing/);
+    for (const other of [ACTIVITY.replace("        EdgeToEdge.enable(this);\n", ""), ACTIVITY.replace("extends BridgeActivity", "extends Activity"), ACTIVITY.replace("EdgeToEdge.enable(this);", "EdgeToEdge.enable(this);\n        OnBackPressed();")])
+      assert.throws(() => applyAndroid(make({ ...androidFiles, [java]: other })), /MainActivity\.java is not the one expected/);
 
     const i = make(iosFiles);
     applyIos(i); applyIos(i);
@@ -126,4 +148,11 @@ test("the generated projects get the icon, the splash and the colours; one of an
     assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Base.lproj/LaunchScreen.storyboard": "<imageView/>" })), /background colour/);
     assert.throws(() => applyIos(make({ ...iosFiles, "App/App/Assets.xcassets/Splash.imageset/Contents.json": catalog() })), /no picture/);
   } finally { for (const d of made) rmSync(d, { recursive: true, force: true }); }
+});
+
+test("the Android checks take an emulator, never a phone that is connected too", async () => {
+  const { emulatorsIn } = await import(new URL("scripts/lib/adb.mjs", `file://${MOBILE}`).href);
+  const list = "List of devices attached\nadb-X1._adb-tls-connect._tcp\tdevice\nR58N\tdevice\nemulator-5556\toffline\nemulator-5554\tdevice\n\n";
+  assert.deepEqual(emulatorsIn(list), ["emulator-5554"]);
+  assert.deepEqual(emulatorsIn("List of devices attached\nR58N\tdevice\n\n"), []);
 });

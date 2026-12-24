@@ -1,6 +1,25 @@
-/** Where the word of a card is, in the rāwī's own numbering. A slot is a spine id in Ḥafṣ's numbering, so neither its
- *  āyah nor its place in the āyah can be shown as it stands. */
-import { verseOf, type PageView } from "./layout.ts";
+/** What the word card says of a word: its rules, and where it is in the rāwī's own numbering. A slot is a spine id in
+ *  Ḥafṣ's numbering, so neither its āyah nor its place in the āyah can be shown as it stands. */
+import { verseOf, type Item, type PageView, type ViewRule } from "./layout.ts";
+
+/** A rule on the card, and the neighbour it is read with where it is kept on that word. */
+export type CardRule = ViewRule & { with: "next" | "before" | null };
+
+/** The rules of a word's card, those that differ from Ḥafṣ first: the word's own, and each rule a mark on its letters
+ *  stands for. A rule that joins two words is kept on one and marks both (a naql is the second word's, and the vowel it
+ *  moves is marked on the first), and the card of either names it. */
+export function cardRules(v: Pick<PageView, "rules">, word: Extract<Item, { t: "word" }>): CardRule[] {
+  const marked = new Set((word.marks ?? []).map((m) => m.rule));
+  return v.rules.filter((x) => x.slot === word.slot || marked.has(x.id))
+    .map((x): CardRule => ({ ...x, with: x.slot === word.slot ? null : after(x.slot, word.slot) ? "next" : "before" }))
+    .sort((a, b) => Number(b.differs) - Number(a.differs));
+}
+/** Whether slot `a` comes after slot `b` (sūrah, āyah and its letter, word). */
+function after(a: string, b: string): boolean {
+  const key = (s: string) => { const [su, ay, w] = s.split(":"); return [Number(su), parseInt(ay, 10), ay.replace(/^\d+/, "").codePointAt(0) ?? 0, parseInt(w, 10)]; };
+  const x = key(a), y = key(b), i = x.findIndex((n, j) => n !== y[j]);
+  return i >= 0 && x[i] > y[i];
+}
 
 export interface WordPlace {
   surah: number;

@@ -20,7 +20,8 @@ node scripts/android.mjs        # build web, cap add/sync android, assembleDebug
 ```
 
 Flags: `--no-web`, `--no-gradle`, `--only a,b,c,d,e`, `--keep-emulator`, `--port`. The exit code is 0 only if every check
-passed. `PACKHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's pack host is built.
+passed. It runs on an emulator only: with a phone connected too, every command goes to the emulator (`onlyEmulator`).
+`PACKHOST_DIR` (default in the OS temp folder, outside the repo) is where check d's pack host is built.
 
 Evidence goes to `report/android/`: `result.json`, screenshots, `e_plugin_probe.json`, `app-logcat.txt` (warnings,
 errors and lifecycle only), `gradle-tail.txt`. PNGs and logs are gitignored. `android/` and `ios/` are generated and not
@@ -47,8 +48,8 @@ most. That is not a failure of the app; a check that failed is not run again. Th
 
 The same five on both:
 
-- a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the status line against the
-  safe area, and must catch the spacing taken out);
+- a: offline start on the seed (on iOS, `a_bars_safe_area` also measures the phone's bars and the app's note, put up for
+  it, against the safe area, must catch the spacing taken out, and fails if an offline start shows the note by itself);
 - b: pages and their timings;
 - c: online, "Readings are up to date." (on iOS the site is a local host with the packs the app was built with, and
   `c_live_site_answers` asks the live site for its index only; on Android it is the live site, so the app must be built
@@ -58,12 +59,19 @@ The same five on both:
   "Update failed" with nothing stored for the bad file and no `state.json`;
 - e: the plugin's call shapes and error texts.
 
-## Icon, splash and bar colours
+The Back button has its own, for a phone: `node scripts/back.mjs`. Back closes an open sheet and the app stays, undoes a
+jump, and at last leaves the app in the background. It catches a build without `withBack`; it clears nothing and puts the
+reader's place back. The emulator cannot run it: there any app that goes to the background, Android's own Settings too,
+brings the whole system down (`TaskSnapshotPersister`, the `hasReadColorBufferDma` assertion below).
+
+## Icon, splash, bar colours and Back
 
 The ornament of the font's āyah-end sign, cream on green; the splash is the ornament on the ground colour.
 `web/scripts/icons.ts` draws the PNGs into `resources/` (tracked, so no build needs the font for them), and
 `scripts/lib/resources.mjs` puts them, with the XML beside them, into the generated `android/` or `ios/`. `android.mjs`
-and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. Status and navigation
+and `ios.mjs` call it; after a `cap add` by hand, run `node scripts/lib/resources.mjs android|ios`. On Android it also
+puts the Back button's lines into `MainActivity.java` (`withBack`): Capacitor's own shell leaves the app at the first
+press. Status and navigation
 bars are the ground colour with dark icons (`styles.xml` on Android; `SystemBars.style` in `capacitor.config.json`, part
 of Capacitor's core, on both), and `backgroundColor` colours the web view. How the icon, splash and bars look on a phone,
 emulator or simulator has not been checked by eye.
@@ -71,10 +79,11 @@ emulator or simulator has not been checked by eye.
 ## What has been run, and what has not
 
 Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64) and the iOS simulator (on GitHub's
-Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi,
-`adb pair`) the debug build of 2026-12-24 was installed by hand, opened and read. The five checks were not run on it: `android.mjs`
-turns airplane mode on, uninstalls the app and clears its data, so do not run it with a phone connected that is somebody's
-own. Not run: an iOS device, a release build, signing, store packaging.
+Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb
+pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
+the page and its bars only), and the Back check run (it clears nothing). a to e were not run on it: they turn airplane
+mode on, uninstall the app and clear its data, which is why `android.mjs` takes an emulator only. Not run: an iOS
+device, a release build, signing, store packaging.
 
 Rough Android emulator numbers: debug APK 42 MB (web build about 220 MB unpacked), first page about 5.5 s from process
 start, a page turn about 0.2 s. A page turn in the iOS simulator is about the same.
@@ -102,6 +111,5 @@ No dependency has been added for these:
 
 - status bar control from the page: Capacitor's core `SystemBars` can already show, hide and set the icons' style (not
   wired); anything more needs the `@capacitor/status-bar` plugin;
-- the Android back button (close a sheet, or go back a page, before leaving): the `@capacitor/app` plugin;
 - haptics on a page turn or a stop: the `@capacitor/haptics` plugin;
 - keeping the screen awake beyond the reader's `navigator.wakeLock`: a keep-awake plugin.

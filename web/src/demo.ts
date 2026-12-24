@@ -37,7 +37,7 @@ import { backStack } from "./backstack.ts";
 import { monoStyle } from "./mono.ts";
 import { PAGE_MARKS, readColour, THEME_COLOR, themeOf, type PageColour, type Theme } from "./theme.ts";
 import { nightStyle } from "./night.ts";
-import { placeLine, wordPlace } from "./card.ts";
+import { cardRules, placeLine, wordPlace } from "./card.ts";
 import { browserWake, wakeKeeper } from "./wake.ts";
 import { dragToClose } from "./sheetdrag.ts";
 
@@ -2123,21 +2123,20 @@ function openCard(slot: string) {
   if (!it) { card.hidden = true; syncBack(); return; }
   needShawahid();
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
-  const rules = r.view.rules.filter((x) => x.slot === slot);
+  const rules = cardRules(r.view, it);   // what differs from Ḥafṣ first
   // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
   const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stopped?.slots.includes(slot);
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   const labelled = catalogueLabeller(catalogues.get(r.rawi)!);
   const change = (k: CatKey | undefined) => (k && onPage.has(k.key) ? `<button class="change" data-opt="${esc(k.key)}">Change</button>` : "");
-  // what differs from Ḥafṣ first
   // (the word's own option at the stop: where it has a choice, the stop's part of the card names the value; where it has
   // none, the rule's line has its pages)
   const own1 = r.stopped?.stop.slot === slot ? r.stopped.stop.row?.o : undefined;
   const ofOwn = (x: { cat: string }) => own1 !== undefined && own1[0].split("@")[0] === x.cat;
-  const items = [...rules].filter((x) => !(ofOwn(x) && own1![1].length > 1)).sort((a, b) => Number(b.differs) - Number(a.differs)).map((x) => {
-    const k = keyOf(r.rawi, `${x.cat}@${slot}`) ?? keyOf(r.rawi, x.cat);
+  const items = rules.filter((x) => !(ofOwn(x) && own1![1].length > 1)).map((x) => {
+    const k = keyOf(r.rawi, `${x.cat}@${x.slot}`) ?? keyOf(r.rawi, x.cat);
     const cites = k ? citesOf(k, x.wajh) : ofOwn(x) ? own1![1][0][1].join(", ") : "";
-    const verse = shawahid && (x.cat === FEATURE_CAT ? farshShahid(shawahid, slot, r.rawi) : shahidOf(shawahid, x.cat, r.rawi, x.wajh, slot));
+    const verse = shawahid && (x.cat === FEATURE_CAT ? farshShahid(shawahid, x.slot, r.rawi) : shahidOf(shawahid, x.cat, r.rawi, x.wajh, x.slot));
     // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
     const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? FEATURE_LABELS[x.wajh] : null;
     // a rule of a stop that he reads one way has no key: its name from the stop data (src/stops.ts `rule_names`)
@@ -2152,7 +2151,8 @@ function openCard(slot: string) {
       head = "";
       name = esc(l.legend);
     }
-    return `<li>${head}<b>${name}</b>${x.differs ? `<span class="tag">differs from Ḥafṣ</span>` : ""}` +
+    const beside = x.with ? `, with the ${x.with === "next" ? "next word" : "word before"}` : "";
+    return `<li>${head}<b>${name}</b>${beside}${x.differs ? `<span class="tag">differs from Ḥafṣ</span>` : ""}` +
       `${shahidHtml(verse, cites, shown)}${change(k)}</li>`;
   }).filter(Boolean);
   const fk = keyOf(r.rawi, `farsh:${slot}`);

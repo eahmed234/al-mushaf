@@ -164,6 +164,10 @@ export function syncLine(r: SyncOutcome | { error: unknown }): string {
     : `Update failed: ${r.message}`;
 }
 
+/** Whether that line asks something of the reader (reopen the app, update it) or tells of a failure: only then is it shown
+ *  over the page (packnote.ts). Up to date and offline are how the app always is: the View sheet's line is enough. */
+export const syncAsks = (r: SyncOutcome | { error: unknown }): boolean => "error" in r || (r.status !== "current" && r.status !== "offline");
+
 export type SyncOutcome =
   | { status: "ok"; message: string }                  // everything is in; the stored index is the new one
   | { status: "current"; message: string }             // nothing to do

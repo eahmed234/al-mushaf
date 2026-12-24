@@ -160,7 +160,7 @@ async function checkAB() {
   check("a", r.a.ok && r.a.glyphPaths > 20 && r.a.rawi === "qalun" && String(r.a.status).startsWith(OFFLINE) && /^ERR/.test(r.siteFetch),
     { how: `offline simulated by an unreachable site origin (the test build's VITE_SITE_ORIGIN=${LOCAL}, nothing listening), not airplane mode`, header: r.a.header, selectedRawi: r.a.rawi, glyphPaths: r.a.glyphPaths, status: r.a.status, siteOriginFromWebView: r.siteFetch, screenshot: shots.find((s) => s.includes("a_qalun")) });
   const b = r.bars;
-  check("a_bars_safe_area", b.insets.top > 20 && b.insets.bottom > 0 && ["rawi-open", "view-open", "goto-open", "pack-status"].every((x) => b.controlsSeen.includes(x)) && b.problems.length === 0 && b.brokenInputProblems.length >= 2,
+  check("a_bars_safe_area", b.insets.top > 20 && b.insets.bottom > 0 && ["rawi-open", "view-open", "goto-open", "pack-note"].every((x) => b.controlsSeen.includes(x)) && b.noteShownUnasked === false && b.problems.length === 0 && b.brokenInputProblems.length >= 2,
     { ...b, status: b.problems.join("; ") || `clear of the clock (${b.insets.top} px) and the home indicator (${b.insets.bottom} px)`, screenshot: shots.find((s) => s.includes("a_bars")) });
   const turns = r.pages.map((p) => p.turnMs);
   check("b", r.pages.length === PAGES.length && r.pages.every((p, i) => p.ok && p.selectedRawi === PAGES[i][0] && p.glyphPaths > 20 && !p.error), {
