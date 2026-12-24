@@ -637,6 +637,8 @@ Places:
   247-248, which gives the three at a stop and the munfaṣil when joined).
 - **76:21:1 is not one of Ḥamzah's three words** (ruled 2026-12-21; wafi 51, 376): his list
   (`tests/test_pronouns.py`) is 263 places.
+- **سحار at 7:112:3 and 10:79:5** (the maintainer, 2026-12-23): the ḥāʾ has a fatḥah with shaddah for Ḥamzah's two, al-Kisāʾī's
+  two and Khalaf's two (wafi 273); the text had a kasrah there against its own row and the page. Twelve rows of the record moved.
 - **The options audited** (2026-12-23): a default is held by the record, the prints and KFGQPC, a second way only by
   its page. `tests/test_farsh_options.py` holds the farsh to this; Ḥamzah's and Hishām's stops and the starts are not
   covered. What the audit settled (these, and Ruways's order at 2:20, accepted 2026-12-23):
@@ -713,15 +715,25 @@ Places:
 - **Stack** (decided): HarfBuzz + DigitalKhatt New Madina (`hb-madina.otf`). Rust and Python are build-time only
   (`engine/src/page.rs` → a JSON page view); `web/` (TypeScript, harfbuzzjs) shapes, lays out
   to a draw list and paints SVG / Canvas. See [render.md](render.md).
-- **The 13-line pages and the IndoPak script** (the maintainer, 2026-12-23): two settings of the reader, each on its own, for all
-  twenty ruwāt. The layout is the 13-line Indo-Pak print's (`data/layout/indopak13.json`, pages 2 to 848, read off the scan).
-  The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs have
-  another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's word
-  keeps its own, and the list waits for the maintainer (`node web/scripts/indopak_text.ts` writes it). Imālah, tas-hīl, ishmām
-  and sakt keep the signs they have, since those muṣḥafs have none. The pause signs stay the app's own, in that font. The
-  rules were tested on Ḥafṣ against DigitalKhatt's IndoPak text: 75,566 of the 75,636 words with the same letters are the same,
-  and the other 70 are each named with a reason (`web/test/indopak.test.ts`). Drawing only: the text, the record and the
-  first layout's readings are unchanged. How it is done: [render.md](render.md), "The IndoPak script".
+- **The 13-line pages and the IndoPak script** (the maintainer, 2026-12-23): two settings of the reader, each on its own, for
+  all twenty ruwāt. The layout is the 13-line Indo-Pak print's (`data/layout/indopak13.json`, pages 2 to 848, read off the
+  scan). The script writes the marks of the Indo-Pak muṣḥafs **by rule** and **keeps each rāwī's rasm**: where those muṣḥafs
+  have another letter (an alif that the Madinah rasm writes small, as in الإنسان: 1,794 words of Ḥafṣ, 710 pairs), the app's
+  word keeps its own, and the list waits for the maintainer (`node web/scripts/indopak_text.ts` writes it). Imālah, tas-hīl,
+  ishmām and sakt keep the signs they have, since those muṣḥafs have none. The rules were tested on Ḥafṣ against DigitalKhatt's
+  IndoPak text: 75,566 of the 75,636 words with the same letters are the same, and the other 70 are each named with a reason
+  (`web/test/indopak.test.ts`). Drawing only: the text, the record and the first layout's readings are unchanged. How it is
+  done: [render.md](render.md), "The IndoPak script".
+- **Both sets of pause signs** (the maintainer, 2026-12-23): the app's own, the Madinah print's, and those of the 13-line
+  Indo-Pak print, the reader's choice. How it was built, which waits for the maintainer's eye: the choice is apart from the page
+  and the script, and the Madinah set is the default. The second set is that print's as it stands on the scan, at the same words
+  for all twenty ruwāt, though it is a print of Ḥafṣ (as with the rukūʿ marks): `data/layout/pause_indopak13.json`, taken from
+  DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan on every line. The two prints differ at 37 places, listed
+  in the file with the page of each; there the scan is followed. Where a rāwī's count has no āyah end at one of the print's, its
+  signs stand after the word; where his count has one and the print has its small ٥ (an āyah end of another count), his circle
+  takes the ٥'s place. The print's word saktah at 18:1, 36:52, 75:27 and 83:14 is left out: it is Ḥafṣ's reading, drawn from the
+  readings' data; at its four other places (7:23, 7:184, 12:29, 28:23) it is shown for Ḥafṣ alone (the maintainer, 2026-12-23).
+  Drawing only. How it is done: [render.md](render.md), "The Indo-Pak pause signs".
 - **Line breaks:** `data/layout/madinah15.json` from DigitalKhatt's per-line text, all 604 pages. DigitalKhatt's
   lines are kept on the 78 pages where they differ from KFGQPC's "for now" (2026-12-03).
 - **Justification:** a port of DigitalKhatt's justifier (`web/src/justify.ts`, MIT, pinned be4e771) with marked

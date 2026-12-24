@@ -21,6 +21,7 @@ import { TEXT } from "../scripts/indopak_text.ts";
 import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, PUBLISHED_PACKS, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
 import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
+import { checkPauses, PAUSE_FILE, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
 import { allPacks, brokenCatalogue, cat, checkPairs, checkRandom, checkVectorsFull, checkVectorsRows, constraintPairs, mismatchesIn, modelCatalogue, MODEL, OPT, partialMismatches, randomChoices, readVectors, ruwatWithConstraints, skipUnset, unboundOf, vectorData, type Vec } from "./pack_checks.ts";
 import type { Catalogue } from "../src/options.ts";
@@ -145,21 +146,22 @@ const views: Unit = {
 // The assertions of `views` on each other pair of a page layout and a script. The IndoPak words of all the twenty are checked
 // in the first layout, with the script's own checks (indopak_checks.ts). The second has the same words, so what is new in it
 // is its lines, and most of them are the same in every rāwī: every page of Ḥafṣ and, of the other nineteen, each page in a fifth
-// of them, a different fifth from page to page.
+// of them, a different fifth from page to page. The Indo-Pak pause signs (pause_checks.ts) are one table for the twenty:
+// checked on the same share of the pages, in the pair with the least room for them and in the print's own.
 
 const LAYOUT13 = join(REPO, "build/indopak13/page/indopak13");
 let scripts: ScriptCtx | undefined;
 /** The rows of a page of the layout, from its data file. */
 const rowsOf = (layout: string): number => layout === "madinah15" ? 15 : 13;
-function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolean): Unit {
+function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolean, pauses = false): Unit {
   const dir = () => (layout === "madinah15" ? viewsDir() : LAYOUT13);
   let c: ViewCtx, last: { page: string; fit: FitLine } | undefined;
   return {
     id,
-    files: [here("view_checks.ts"), here("indopak_checks.ts"), ...(indopak ? [TEXT] : [])],
+    files: [here("view_checks.ts"), here("indopak_checks.ts"), ...(indopak ? [TEXT] : []), ...(pauses ? [here("pause_checks.ts"), PAUSE_FILE] : [])],
     items() {
       const all = stems(dir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b));
-      if (layout === "madinah15") return all;
+      if (layout === "madinah15" && !pauses) return all;
       const ruwat = [...new Set(all.map((x) => x.slice(0, -5)))];
       return all.filter((x) => x.startsWith("hafs_") || (ruwat.indexOf(x.slice(0, -5)) + +pageOf(x)) % 5 === 0);
     },
@@ -175,8 +177,10 @@ function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolea
       if (last?.page !== pageOf(item)) last = { page: pageOf(item), fit: memoFit() };
       const { fit } = last;
       let view: PageView | undefined, spelt: PageView | undefined;
-      const engine = () => (view ??= JSON.parse(bytes.toString("utf8")) as PageView), drawn = () => (spelt ??= indopak ? indopakView(engine()) : engine());
+      const engine = () => (view ??= JSON.parse(bytes.toString("utf8")) as PageView), signed = () => (pauses ? withTable(engine()) : engine());
+      const drawn = () => (spelt ??= indopak ? indopakView(signed()) : signed());
       const parts: Part[] = [{ name: "views", key: sha256(bytes), run: () => checkView(c, drawn(), fit) }];
+      if (pauses) parts.push({ name: "pauses", key: sha256(bytes), run: () => checkPauses(c, engine(), drawn(), fit) });
       if (indopak && layout === "madinah15") parts.push({ name: "script", key: sha256(bytes), run: () => checkScript(scripts!, engine(), drawn()) });
       return { parts };
     },
@@ -298,7 +302,8 @@ const reading: Unit = {
 };
 
 const indopak = pairUnit("indopak", "madinah15", true), lines13 = pairUnit("lines13", "indopak13", false), lines13_indopak = pairUnit("lines13_indopak", "indopak13", true);
-export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, shapes, global, reading };
+const pauses = pairUnit("pauses", "madinah15", false, true), pauses13_indopak = pairUnit("pauses13_indopak", "indopak13", true, true);
+export const UNITS: Record<string, Unit> = { views, indopak, lines13, lines13_indopak, pauses, pauses13_indopak, shapes, global, reading };
 
 // --- one job: what a worker (or the main thread, inline) does ---------------------------------------------------------------
 

@@ -87,5 +87,6 @@ export default defineConfig(({ command, mode }) => ({
   optimizeDeps: { exclude: ["harfbuzzjs"] },
   build: { target: "es2022", ...(mode === "app" ? { outDir: "dist-app" } : {}) },
   ...(mode === "app" ? { publicDir: false, plugins: [appBuild()] } : { plugins: [serviceWorker()] }),
-  server: { fs: { strict: true } },
+  // (besides web/ itself: the pause signs' table, src/pause_table.ts)
+  server: { fs: { strict: true, allow: [".", "../data/layout"] } },
 }));

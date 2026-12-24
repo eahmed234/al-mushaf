@@ -6,7 +6,8 @@
  *  packs'. */
 import { INDOPAK, MADINA, Shaper } from "./shape.ts";
 import { indopakView, respell, respellPhrase } from "./indopak.ts";
-import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, readSettings, SCRIPT_NOTICE, textWidth, withLayout, wordSlots, type Layout, type SavedPlace, type Script } from "./edition.ts";
+import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
+import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina } from "./justify.ts";
 import { layoutSpaced, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
@@ -93,7 +94,7 @@ const t0 = performance.now();
 function kept(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
 }
-/** The reader's two settings as stored (src/edition.ts): the page layout and the script. */
+/** The reader's settings as stored (src/edition.ts): the page layout, the script and the pause signs. */
 const settings = readSettings(kept(EDITION_STORE));
 const keepSettings = () => { try { localStorage.setItem(EDITION_STORE, JSON.stringify(settings)); } catch { /* private mode: the link holds the layout */ } };
 
@@ -111,6 +112,15 @@ function loadIndopak(): Promise<Shaper> {
   }
   return indopak;
 }
+/** The Indo-Pak pause signs' table: fetched only when they are chosen; a failure is forgotten. */
+let pauseTable: Promise<PauseTable> | null = null;
+function loadPauses(): Promise<PauseTable> {
+  if (!pauseTable) {
+    pauseTable = import("./pause_table.ts").then((m) => m.table);
+    pauseTable.catch(() => { pauseTable = null; });
+  }
+  return pauseTable;
+}
 const siteJson = (base: string) => fetchJson<Site>(`${base}/site.json`, { what: "the site's list of sūrahs and ruwāt (site.json)" });
 /** A layout's files: its site.json and its packs, under its base. */
 async function loadLayout(l: Layout) {
@@ -119,7 +129,7 @@ async function loadLayout(l: Layout) {
   return { site, source };
 }
 // each load names itself: a failure here reaches the start-up error box (src/startup.ts) with the cause, not a blank page
-const [madina, opened, ip] = await Promise.all([
+const [madina, opened, ip, ipPauses] = await Promise.all([
   loadMadina(),
   // the root's site.json lists the layouts; the one asked (by the link, else the setting), else the default
   siteJson("").then(async (root) => {
@@ -131,6 +141,7 @@ const [madina, opened, ip] = await Promise.all([
   }),
   // (with the script saved as IndoPak the first page waits for its font; without the font it is drawn in Madinah)
   settings.script === "indopak" ? loadIndopak().catch((e) => { console.error(e); return null; }) : null,
+  settings.pauses === "indopak" ? loadPauses().catch((e) => { console.error(e); return null; }) : null,
 ]);
 /** The layout read, and those the site offers (src/edition.ts): one for the life of the document. */
 const { layout, layouts } = opened;
@@ -142,6 +153,8 @@ useMaddBase(layout.base);
 /** The script drawn, and its shaper: everything on the page and every word drawn beside it. */
 let script: Script = ip ? "indopak" : "madinah";
 let shaper = ip ?? madina;
+/** The Indo-Pak pause signs while they are the ones drawn; null: the pages' own (the Madinah print's). */
+let pauses: PauseTable | null = ipPauses;
 const packIndex = source.index;
 $("version").textContent = versionLine(packIndex);   // which data this is, for a bug report (the View sheet's last line)
 /** Per rāwī: [bundle, first page, last page, file]. */
@@ -1297,9 +1310,13 @@ function layOut(rs: Reading[]): number {
   const pitch = pitchHere(rs.length > 1 && !phone() ? 2 : 1);
   // the page as drawn: `r.madd.view` (the madd signs in, where there are any), in the script chosen. The IndoPak spelling is
   // for drawing only: `r.view` stays what the options resolved to, and the text layer is the engine's own text
-  const views = rs.map((r) => (script === "indopak"
-    ? indopakView(r.madd.view, { before: (r.pack as { before?: string } | null)?.before, after: (r.pack as { after?: string } | null)?.after, stopAt: r.stopped?.stop.slot, lengths: r.madd.state === "on" })
-    : r.madd.view));
+  // (so are the Indo-Pak pause signs, put in first: that spelling goes by the signs shown)
+  const views = rs.map((r) => {
+    const v = pauses ? withPauseSigns(r.madd.view, pauses) : r.madd.view;
+    if (script !== "indopak") return v;
+    const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
+    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stopAt: r.stopped?.stop.slot, lengths: r.madd.state === "on" });
+  });
   const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
   geometry.outer = rukuBox.checked ? RUKU_MARGIN : 0;
@@ -2379,10 +2396,11 @@ function endStop() {
   stopNote = null;
 }
 
-// --- the layout and the script (View; src/edition.ts) -----------------------------------------------------------------
+// --- the layout, the script and the pause signs (View; src/edition.ts) ------------------------------------------------
 
 const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
+const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
 /** A choice that could not be had this visit: dimmed, and pressing it tries again. */
 const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
 function showEdition() {
@@ -2392,8 +2410,9 @@ function showEdition() {
     b.setAttribute("aria-pressed", String(b.dataset.layout === layout.id));
   }
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
+  for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
 }
-/** The one line about a choice that could not be had: under the two rows while the View sheet is open, else at the top
+/** The one line about a choice that could not be had: under the three rows while the View sheet is open, else at the top
  *  of the page; null clears it. */
 function sayEdition(text: string | null) {
   const msg = $("edition-msg");
@@ -2465,15 +2484,45 @@ async function setScript(id: Script) {
   turner.cancel();
   script = id;
   shaper = next;
-  // the pages drawn ahead are the other script's
+  await drawAnew();
+}
+/** The page again in the script and with the signs now chosen: the pages drawn ahead are of the ones before. */
+async function drawAnew() {
   for (const k of spreads.keys()) spreads.delete(k);
   pending.clear();
   drawnAs = "";
   showEdition();
   await draw();
 }
+
+/** The pause signs last asked for, as `wanted` for the script. */
+let wantedPauses: PauseSet = pauses ? "indopak" : "madinah";
+/** The other pause signs, without a reload; where their table does not load, the signs shown stay. */
+async function setPauses(id: PauseSet) {
+  wantedPauses = id;
+  const button = pauseButtons.find((b) => b.dataset.pauses === id);
+  dim(button, false);
+  sayEdition(null);
+  let next: PauseTable | null = null;
+  if (id === "indopak") {
+    try { next = await loadPauses(); }
+    catch (e) {
+      console.error(e);
+      if (wantedPauses === id) { wantedPauses = pauses ? "indopak" : "madinah"; dim(button, true); sayEdition(PAUSES_NOTICE); }
+      return;
+    }
+  }
+  if (wantedPauses !== id) return;
+  settings.pauses = id;
+  keepSettings();
+  if (next === pauses) return;
+  turner.cancel();
+  pauses = next;
+  await drawAnew();
+}
 for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
+for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));
 
 // the page numbers are the layout's
 pageIn.min = gPage.min = gRange.min = String(layout.first);
@@ -2482,5 +2531,6 @@ $("goto-range-min").textContent = String(layout.first);
 showEdition();
 if (opened.missing) sayEdition(layoutNotice(opened.missing, layout));
 else if (settings.script === "indopak" && !ip) { dim(scriptButtons.find((b) => b.dataset.script === "indopak"), true); sayEdition(SCRIPT_NOTICE); }
+else if (settings.pauses === "indopak" && !pauses) { dim(pauseButtons.find((b) => b.dataset.pauses === "indopak"), true); sayEdition(PAUSES_NOTICE); }
 
 await draw();

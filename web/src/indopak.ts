@@ -432,8 +432,17 @@ export function respellWord(it: Word, around: Around): Word {
   return out;
 }
 
-/** The pause signs a reader stops at, or may as well stop at as go on past (docs/render.md): the word after is begun on. */
-const STOP_SIGN = /[\u06d7\u06d8\u06da]/u;
+/** The pause signs the reader goes on past, or had better: لا, صلى / صلے, ز, ص. */
+const GO_ON = /[\u06d9\u06d6\u0617\u08d5]/u;
+/** Whether a reader stops at these signs, or may as well stop as go on (docs/render.md): then the word after is written as
+ *  begun on. The last of them says, the pair of three dots (and the sajdah sign) apart; none: he goes on. */
+export function stopsAt(pause: { mark: string } | null | undefined): boolean {
+  const last = Array.from(pause?.mark ?? "").filter((c) => c !== "\u06db" && c !== "\u06e9").pop();
+  return last !== undefined && !GO_ON.test(last);
+}
+/** Whether an āyah's end is read on past: where the Indo-Pak set has one of the same signs over its circle, as that print
+ *  writes the words there. */
+const readOn = (pause: { mark: string } | undefined): boolean => pause !== undefined && !stopsAt(pause);
 const SIGNS = /[\u06d6-\u06db\u06e9]/gu;
 
 /** A font as a page view names it (engine/src/page.rs `font`). */
@@ -447,6 +456,8 @@ export interface Beside {
   /** The words of the same āyah just before the page and just after it (a pack's `before` and `after`, docs/packs.md). */
   before?: string;
   after?: string;
+  /** The pause signs after `before`, where the page's are not its own (src/pausesigns.ts `signsBefore`; null: none). */
+  beforeSigns?: { mark: string } | null;
   /** The slot of a word the reader has stopped on: it is drawn as stopped on, the next as begun on. */
   stopAt?: string;
   /** The view's maddahs say the length read (src/madd_reader.ts, state "on"). */
@@ -455,15 +466,15 @@ export interface Beside {
 
 /**
  * The page in the IndoPak script. A word is joined to the next where no āyah ends between them and no sign to stop stands
- * there, or where the reader merges the one into the other all the same (idghām kabīr over an āyah's end).
+ * there (`stopsAt`), or over an āyah's end that is read on past (`readOn`; at the page's edge it is a stop), or where the reader merges the one into the other all the same (idghām kabīr over an āyah's end).
  */
 export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
-  const words: { it: Word; surah: string }[] = [], endsAfter = new Set<Word>();
+  const words: { it: Word; surah: string }[] = [], endsAfter = new Map<Word, boolean>();   // → read on past
   for (const l of view.lines) if (l.type === "text") for (const it of l.items) {
     if (it.t === "word" && (it.text ?? it.hafs) != null) words.push({ it, surah: it.slot.split(":")[0] });
-    else if (it.t === "ayah" && words.length) endsAfter.add(words[words.length - 1].it);
+    else if (it.t === "ayah" && words.length) endsAfter.set(words[words.length - 1].it, readOn(it.pause));
     // (al-Fātiḥah's basmalah stands apart like every sūrah's, where it is no āyah of the rāwī's count too)
-    if (it.t === "word" && it.slot === "1:1:4") endsAfter.add(it);
+    if (it.t === "word" && it.slot === "1:1:4") endsAfter.set(it, false);
   }
   const rules = new Map(view.rules.map((r) => [r.id, r])), bySlot = new Map<string, string[]>();
   for (const r of view.rules) bySlot.set(r.slot, [...(bySlot.get(r.slot) ?? []), `${r.cat}:${r.wajh}`]);
@@ -472,8 +483,9 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
   const merged = (w: Word) => w.marks?.some((m) => rules.get(m.rule)?.cat === "idgham_kabir" && m.cp.some(([a]) => a === 0)) ?? false;
   const joined = words.map(({ it, surah }, k) => {
     const n = words[k + 1];
-    return !!n && n.surah === surah && it.slot !== page.stopAt && ((!endsAfter.has(it) && !STOP_SIGN.test(it.pause?.mark ?? "")) || merged(n.it));
+    return !!n && n.surah === surah && it.slot !== page.stopAt && ((endsAfter.get(it) ?? !stopsAt(it.pause)) || merged(n.it));
   });
+  const firstBegins = page.before === undefined || stopsAt(page.beforeSigns === undefined ? { mark: page.before.match(SIGNS)?.join("") ?? "" } : page.beforeSigns);
   const done = new Map<Word, Word>();
   words.forEach(({ it, surah }, k) => {
     const p = words[k - 1], n = words[k + 1];
@@ -482,8 +494,8 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
     const after = n ? (n.surah === surah ? text(n.it) : null) : edge.after?.replace(SIGNS, "") ?? null;
     done.set(it, respellWord(it, {
       before, after,
-      begins: p ? !joined[k - 1] : edge.before === undefined || STOP_SIGN.test(edge.before),
-      stops: n ? !joined[k] : edge.after === undefined || it.slot === page.stopAt || STOP_SIGN.test(it.pause?.mark ?? ""),
+      begins: p ? !joined[k - 1] : firstBegins,
+      stops: n ? !joined[k] : edge.after === undefined || it.slot === page.stopAt || stopsAt(it.pause),
       damm: p !== undefined && says(p.it.slot, "iltiqa_sakinayn_tanwin:damm"),
       apart: says(it.slot, "idgham_saghir_word:izhar"),
       lengths: page.lengths,

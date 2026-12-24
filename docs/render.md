@@ -21,6 +21,7 @@ Two rules hold on the whole path:
    │     data/layout/numbering.yaml       āyah ends and numbers per rāwī (+ data/counts.yaml)
    │     data/layout/signs.json           ḥizb, sajdah, overline places per print
    │     data/layout/ruku_indopak13.json  rukūʿ mark set (same for every rāwī)
+   │   (data/layout/pause_indopak13.json, the second set of pause signs, is read by the reader itself: §6)
    │
    ├──► page.rs    build/page/madinah15/{rawi}_pNNN.json    page views, schema 5 (default readings)
    ├──► pack.rs    build/pack/madinah15/{rawi}/pAAA-BBB.json   page packs, 8 pages a bundle
@@ -129,6 +130,7 @@ sheets), `editor` (`tools/editor.py`, 8765).
 | `python3 -m render.numbering check` / `derive` | `build/numbering_check.md` (proves the data file; does not write it) | KFGQPC prints in `sources/kfgqpc/mirror/` |
 | `python3 -m render.marks build` / `check` | `data/layout/signs.json`, `build/signs_proof.json` | KFGQPC prints |
 | `python3 -m render.ruku check` | nothing: `data/layout/ruku_indopak13.json` is edited by hand | the spine only |
+| `python3 -m render.pause_signs check` | nothing: `data/layout/pause_indopak13.json` is edited by hand | the committed data only |
 | `python3 -m render.ruku_marks report` | `build/ruku_draw/not_ayah_ends.md` | the data file |
 
 ## 3. The page view (schema 5)
@@ -406,7 +408,7 @@ The site gets a slimmed copy (`slimCatalogue` in `web/src/publish.ts`): `label` 
 
 ## 5. Layout data (`data/layout/`, committed)
 
-Field tables: [data.md](data.md). All four are keyed by spine word id and hold no text from their sources.
+Field tables: [data.md](data.md). All are keyed by spine word id and hold no text from their sources.
 
 | File | What | Built by | From |
 | --- | --- | --- | --- |
@@ -414,6 +416,7 @@ Field tables: [data.md](data.md). All four are keyed by spine word id and hold n
 | `numbering.yaml` | per rāwī: `count`, the KFGQPC `source` it was derived from, `overrides` at khulf places, `known_differences`; the twelve without a print `count: kufi`, `ruling: none` | written by hand, proven by `render.numbering check` | KFGQPC's eight prints, `data/counts.yaml` |
 | `signs.json` | per print: ḥizb, sajdah and overline places; per rāwī: which print (`own`) | `render.marks build` | KFGQPC's prints, aligned to the spine by consonantal skeleton |
 | `ruku_indopak13.json` | the rukūʿ ends: spine word, `in_surah`, `ayat`, `in_juz`, scan page and line; `known`, `corrections` | edited by hand; checked by `render.ruku check` | a 13-line Indo-Pak scan (`sources/indopak13/`, private, not in `tools/sources.tsv`) |
+| `pause_indopak13.json` | the Indo-Pak print's pause signs by name: `words`, `ends`, and `differs`, the 37 places where the scan and the text it was taken from have different ones | edited by hand; checked by `render.pause_signs check` | DigitalKhatt's `quran_text_indopak_15.ts`, held to the same scan |
 
 DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they are used on all 604.
 
@@ -430,6 +433,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `numbering.py` | `count`, `ends`, `numbers` per rāwī; `check` / `derive` against KFGQPC |
 | `marks.py` | `signs(rawi)`, `source(rawi)` from `signs.json`; `build` and `check` |
 | `ruku.py` | checks `ruku_indopak13.json` |
+| `pause_signs.py` | checks `pause_indopak13.json` |
 | `ruku_marks.py` | `report`: the rukūʿ ends against each rāwī's āyah ends |
 | `shapes.py` | HarfBuzz's shapes of every text the views draw → `build/page/shapes.json`, the parity test's reference (`font_text`, `kashida_alif`, `drawn`) |
 
@@ -454,7 +458,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `store.ts` | the pack store: `PackStore` (the sync of [packs.md](packs.md) for one schema over a bundled `Seed`: checked download of what the seed lacks, resume, switch only when complete, no network as a value) over a `FileStorage` (`IndexedDbStorage`, `CapacitorStorage`, `MemoryStorage` for tests) |
 | `source.ts` | `PackSource`: where the reader gets the index and the pack files (`webSource`: the site's own `pack/v5/`; the app names its own with `usePackSource`) |
 | `load.ts` | `fetchJson` / `fetchBytes`: a limit on the response beginning and a limit on silence in the body (a slow body that keeps moving is never cut off; a response with no body stream has a total limit of six times that), a retry for a stall or a lost connection, and a `LoadError` that says missing (404), web page where data was asked for (a 200 with the app's HTML), HTTP status, timeout, network or bad file; `during` names a start-up step; `startupMessage` is the cause as a sentence |
-| `edition.ts` | the two settings, page layout and script ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
+| `edition.ts` | the three settings, page layout, script and pause signs ([§7](#the-readers-shell)): their stored values, the layouts a site.json offers, the layout a link names, and finding a word on another layout's pages |
 | `version.ts` | `versionLine`: the pack schema, commit and day of the published index's `build`, shown at the end of the View sheet |
 | `pack.ts` | the resolver, as `Pack::resolve`; `pageChoice` (drops a wajh the page lacks), `changedSlots`, `canonicalJSON`, `bundleOf`, `wajhIndex` |
 | `options.ts` | hash encode/decode, `pageKeys`, `wholeChoice`, `globalConflicts` / `globalFixes`, `citeLine` (a book's pages together) |
@@ -462,6 +466,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `shape.ts` | `Shaper` over harfbuzzjs: `shapeWord` (cluster level MONOTONE_CHARACTERS, feature ranges), glyph paths and ink bounds; the `MADINA` font config (same map and sha256 as the engine's `FONT_MAP`); the sign glyphs of our own (`SIGN_GLYPH`); `easedYa`, `KASHIDA_ALIF` |
 | `layout.ts` | view schema types; `layoutPage` → draw list (glyphs, decorations, word boxes, legend); `fitNatural`, `sliceGeometry`, `drawnItem`, `verseOf`, `hitTest`, headers, rukūʿ marks, and the placement of every sign ([How each sign is placed](#how-each-sign-is-placed)) |
 | `indopak.ts` | the IndoPak script: `respell` (a word's marks written the Indo-Pak way, each code point with those it stands for), `indopakView` (a page), `moved` (a rule's ranges in the respelt word) ([The IndoPak script](#the-indopak-script)) |
+| `pausesigns.ts`, `pause_table.ts`, `pause_shapes.ts` | the Indo-Pak pause signs: `withPauseSigns` (a page's own signs taken out and the table's put in), `signsBefore`; the table, loaded only when chosen; the signs' outlines, written by `scripts/pause_shapes.ts` ([The Indo-Pak pause signs](#the-indo-pak-pause-signs)) |
 | `justify.ts` | port of DigitalKhatt's `just.service.ts` (MIT, be4e771) with marked DEVIATIONs; `fitMadina` (default), `fitDigitalKhatt`, `madinaGeometry`, `fitWidth` ([Justification](#justification)) |
 | `optical.ts` | `opticalOffsets`: each gap of a line a little wider or narrower by the white its two words' ink leaves; a line's offsets add up to nothing |
 | `setting.ts` | the page's setting: `pagePitch`, `readerGeometry`, `lineNeeds`, `lineShifts`, `layoutSpaced` (what the reader calls in place of `layoutPage`) |
@@ -500,6 +505,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `node.ts` | Node helpers: font, views and shapes from `sources/` and `build/` |
 | `render.ts` | `npm run render`: a view to SVG or PNG with no browser |
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
+| `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
 | `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
@@ -519,6 +525,7 @@ must catch.
 | `parity.test.ts` | harfbuzzjs against Python HarfBuzz's shapes of every view text, glyph for glyph; the font's sha256 |
 | `layout.test.ts` | layout invariants over every exported view (a differing rule is drawn, or lies under a later rule's colour: `undrawn` names them); the tas-hīl dot against the committed reference `dot_reference.json` |
 | `indopak.test.ts` (+ `indopak_checks.ts`) | the IndoPak script: Ḥafṣ against the Indo-Pak text word by word, every exception named; every page of every rāwī laid out in it with the checks of `layout.test.ts`, his letters kept, no letter with signs that never stand together, no sign on another. The 13-line pages in both scripts: every page of Ḥafṣ and, of the other nineteen, each page in a fifth of them |
+| `pause_signs.test.ts` (+ `pause_checks.ts`) | the Indo-Pak pause signs: every page of Ḥafṣ and a fifth of the other nineteen's, on the 15 lines in the Madinah script and on the 13 lines in the IndoPak one: the table's signs, each once and in its place, on no letter, the lines full; Ḥafṣ's words written with them as the Indo-Pak text writes them; the outlines against the font |
 | `justify.test.ts` | justification invariants on a fixed sample |
 | `setting.test.ts` | the pitch of real screens, word spaces even from line to line, and over every page view no line nearer to the next than `LINE_CLEAR` |
 | `pause_gap.test.ts`, `marks_layout.test.ts` | pause signs in the gap, clear of other ink; bars, labels and legend cells without overlap. On a sample of pages, not all |
@@ -532,7 +539,7 @@ must catch.
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); the screen reader's text layer; the font's licence; the icons |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
 
-Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`,
+Python tests of this path: `tests/test_lines.py`, `test_marks.py`, `test_numbering.py`, `test_ruku.py`, `test_pause_signs.py`,
 `test_shapes.py`, `test_madd_data.py`, `test_madd_place.py`, `test_shawahid_data.py` (run with
 `python3 tools/test.py`). Engine tests of it: `page.rs`, `page_keys.rs`, `pack.rs`, `proof.rs`, `stop_data.rs` in
 `engine/tests/` (`cargo test --release` in `engine/`).
@@ -594,6 +601,25 @@ The sign stands between the words, not on the last letter. `PAUSE_SIGN`, `pauseF
   gaps stay one width); so does a custom `--fit` without `"pauseGap": true`. `LayoutOptions.pause` or `npm run render --
   --pause word` force either. The shaping parity test shapes the view's words with the sign in them.
 - **Check.** `pauseCollisions`: every sign's ink box at least 40 units from every other glyph's box.
+
+#### The Indo-Pak pause signs
+
+The reader's second set (`Pause.set`; `INDOPAK_PAUSE`, `tailRoom`, `rowOver`), as the 13-line print sets them. What was decided is in
+[decisions.md](decisions.md), "Both sets of pause signs".
+
+- **Which.** `withPauseSigns` takes a page's own signs out and puts the table's in, last of all but for the IndoPak spelling, so
+  neither the engine nor the packs know of them: one table by spine word, the same for every rāwī, like the rukūʿ marks, but for
+  the word saktah, which only Ḥafṣ's pages have (`hafs_only`). The
+  rāwī's own page says where they stand: over the circle where his count ends an āyah after the word, else after the word.
+- **After a word** they stand low, their foot 220 units up, `clear` 80 units sideways from both words' ink from `under` 60 units
+  below that foot; several stand in a column, the lowest first in the data. The gap has a floor, as above.
+- **A line's end.** The sign stays after the word: the line is fitted to its width less `tailRoom` (`DrawLine.tail`).
+- **Over a circle** several stand in a row, the first at the right, `over` 60 units above it; where a row is wider than the circle the
+  gaps beside it keep it off the next words. With the rukūʿ marks on, the small ع stands at their left (12 places).
+- **Shapes.** The Madinah font has only some of these signs, so all are drawn from the outlines of the IndoPak font, in
+  either script (`pause_shapes.ts`, 9 kB, in place of a font of 2.6 MB). A column or a row is one glyph of our own
+  (`pauseGroupGlyph`), so every measure of ink sees it whole.
+- **Check.** `pause_checks.ts`: no sign's box within 20 units of a letter's of its line.
 
 #### The sakt sīn
 
@@ -722,7 +748,10 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   ḍammah or the standing kasrah, tanwīn has one form, hamzat al-waṣl has its vowel where the word is begun on, a tanwīn before
   one has the small nūn.
 - **A word is spelt by what is read beside it** (`Around`). It is joined to the next unless an āyah ends between them or a pause
-  sign to stop at stands there (U+06D7, U+06D8, U+06DA). For the first and the last word of a page the pack has the words beside it,
+  sign to stop at stands there. `stopsAt`: the last of the signs says, and all are ones to stop at but لا, صلى or صلے, ز, ص and the
+  three dots. The spelling goes by the set of signs that is shown. Over an āyah's end with one of those four over its circle the
+  Indo-Pak print reads on, and so does this script with that set, but at a page's edge, where the word beside it is not at hand (14
+  words of Ḥafṣ's 15-line pages). For the first and the last word of a page the pack has the words beside it,
   `before` and `after` ([packs.md](packs.md)). The word the reader stops on is spelt as stopped on (`stopAt`).
 - **Ranges.** `respell` gives, for each code point it writes, those of the source it stands for, and `moved` takes every range of the
   view (the colours, the dots) into the new word.
@@ -874,8 +903,8 @@ web font); the marks' colours on the page are `style.ts`'s.
   `#ECE4D2`, green and gold lighter), `color-scheme` and `theme-color`; a script in the head sets it before the first
   paint; the page is drawn with `nightStyle`, and the words in the panel and card follow. Every colour outside `:root`
   is a variable.
-- **Page and Script** (View; `edition.ts`), two settings apart from each other, kept in `al-mushaf:edition:v1`
-  `{layout, script}`.
+- **Page, Script and Pause signs** (View; `edition.ts`), three settings apart from each other, kept in `al-mushaf:edition:v1`
+  `{layout, script, pauses}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
     pages 2-848). `site.json` lists the layouts and the folder of each; the rows are not shown where it lists one (the
     app build). Changing it loads the document again, on the page that holds the first word of the page shown before
@@ -887,6 +916,9 @@ web font); the marks' colours on the page are `style.ts`'s.
     It changes in place. It is how the words are drawn, on the page and in the panel and card: the options, stops and
     madd signs work on the engine's text, and the screen reader's text layer is that text. Without the font the script
     stays Madinah, with one line.
+  - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
+    file of the build (122 kB), read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
+    without it the signs stay the Madinah ones, with one line.
   - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
@@ -1009,6 +1041,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page colour (View) | Paper, Night or As the device | not in the hash: `al-mushaf:reader:v1` `colour` |
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
+| Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
@@ -1105,4 +1138,5 @@ Licences in use:
 | `madinah15.json` line breaks (from `quran_text_madina.ts`) | MIT (only ids and widths taken) | `tools/sources.tsv`, `render/lines.py` |
 | KFGQPC texts (spine, sūrah names, prints for numbering and signs) | no licence file; treated as redistributable by the maintainer | `tools/sources.tsv` |
 | harfbuzzjs 1.6.4 | MIT | `web/node_modules/harfbuzzjs/package.json` |
-| Indo-Pak 13-line scan (rukūʿ places) | not in `tools/sources.tsv`; only places and numbers are committed | `render/ruku.py` |
+| `web/src/pause_shapes.ts` (the outlines of 13 signs of `indopak.otf`, digitalkhatt-js d562f16) | OFL-1.1, as the font | its own head; `tools/sources.tsv`; `indopak.otf.LICENSE.txt` beside the font |
+| Indo-Pak 13-line scan (rukūʿ places, line breaks, pause signs) | not in `tools/sources.tsv`; only places, numbers and the signs' names are committed | `render/ruku.py`, `render/lines13.py`, `render/pause_signs.py` |

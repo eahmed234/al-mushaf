@@ -1,6 +1,6 @@
 /**
- * The reader's two settings (the View sheet), independent of each other: the page layout, as a print sets its pages, and
- * the script the words are drawn in. Here: their values and how they are kept, the layouts a site offers, how a link names
+ * The reader's three settings (the View sheet), independent of each other: the page layout, as a print sets its pages, the
+ * script the words are drawn in, and whose pause signs stand between them. Here: their values and how they are kept, the layouts a site offers, how a link names
  * a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
 import { fitWidth, textWidthOf } from "./justify.ts";
@@ -8,6 +8,10 @@ import { fitWidth, textWidthOf } from "./justify.ts";
 export type Script = "madinah" | "indopak";
 export const SCRIPTS: readonly Script[] = ["madinah", "indopak"];
 export const DEFAULT_SCRIPT: Script = "madinah";
+/** Whose pause signs are drawn: the Madinah print's, which the page packs carry, or the 13-line Indo-Pak one's (src/pausesigns.ts). */
+export type PauseSet = "madinah" | "indopak";
+export const PAUSE_SETS: readonly PauseSet[] = ["madinah", "indopak"];
+export const DEFAULT_PAUSES: PauseSet = "madinah";
 
 /** A layout as site.json's `layouts` lists it: its files are under `base` of the site, its pages are `first` to `last`. */
 export interface Layout { id: string; base: string; first: number; last: number; rows: number }
@@ -20,7 +24,7 @@ export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(
 // --- the stored settings ---------------------------------------------------------------------------------------
 
 export const EDITION_STORE = "al-mushaf:edition:v1";
-export interface Settings { layout: string; script: Script }
+export interface Settings { layout: string; script: Script; pauses: PauseSet }
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
 export function readSettings(raw: string | null | undefined): Settings {
@@ -29,6 +33,7 @@ export function readSettings(raw: string | null | undefined): Settings {
   return {
     layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
     script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
+    pauses: PAUSE_SETS.includes(got.pauses as PauseSet) ? (got.pauses as PauseSet) : DEFAULT_PAUSES,
   };
 }
 
@@ -65,6 +70,7 @@ const NAMES: Readonly<Record<string, string>> = { madinah15: "15-line", indopak1
 export const layoutNotice = (missing: string, shown: Layout): string =>
   `${NAMES[missing] ? `The ${NAMES[missing]} page` : "That page layout"} is not available here. Showing ${shown.rows} lines.`;
 export const SCRIPT_NOTICE = "The IndoPak script could not be loaded. Showing Madinah.";
+export const PAUSES_NOTICE = "The IndoPak pause signs could not be loaded. Showing Madinah.";
 
 // --- the link --------------------------------------------------------------------------------------------------
 

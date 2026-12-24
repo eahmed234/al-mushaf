@@ -29,6 +29,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
+| [`layout/pause_indopak13.json`](#layoutpause_indopak13json) | the pause signs of the same print, by name | by hand | `web/src/pause_table.ts`, `render/pause_signs.py` |
 
 ### Which files make a reading
 
@@ -46,7 +47,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | `sources/spine/hafs.jsonl` | the Ḥafṣ word spine: one JSON line per word, āyah end and rubʿ sign (`{"id", "kind", "clusters": [{"id", "cps"}]}`) | `python3 -I tools/fetch_sources.py`, then `python3 tools/build_spine.py` | everything |
 | `sources/kfgqpc/mirror/*/` | KFGQPC's eight printed riwāyāt (text, fonts) | `tools/fetch_sources.py` (`tools/sources.tsv`) | `checks/api.py`, the `render.numbering` and `render.marks` commands |
 | `books/` | local copies of the books | `tools/fetch_books.py` (`tools/books.tsv`) | `tools/book.py`, the editor, `checks.book_quotes`, `checks.mudgham`; not the engine |
-| `sources/indopak13/` | the 13-line scan | supplied by hand | reading a rukūʿ mark or a line break against the print |
+| `sources/indopak13/` | the 13-line scan | supplied by hand | reading a rukūʿ mark, a line break or a pause sign against the print |
 
 ## Conventions that span files
 
@@ -387,6 +388,29 @@ The 558 rukūʿ places of a 13-line Indo-Pak print. The file is the source, edit
 
 `surahs[].other_number` is stored as printed and not interpreted; three `ruku[]` entries carry `text_sign: false`, which
 no code reads.
+
+### `layout/pause_indopak13.json`
+
+The pause signs of the same print: the reader's second set (the first is in the page packs). The file is the source, edited by hand.
+It was made from DigitalKhatt's text of a 15-line Indo-Pak print and held to the scan sign by sign on every line. `python3 -m
+render.pause_signs check` checks it with the committed data alone: the places are spine words, `ends` are Ḥafṣ's āyah ends,
+the three dots come in pairs, and a `five` stands where another count of `counts.yaml` ends an āyah. Read by `web/src/pause_table.ts`.
+No Arabic text is in it.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `about`, `read`, `source` | str, str, mapping | what the file is, how it was read, the scan |
+| `words` | `{slot: signs}` | the signs between a word and the next: names, the lowest first (5,230 words) |
+| `ends` | `{slot: signs}` | the signs over the circle of the āyah a word ends (2,211) |
+| `hafs_only` | list | the signs only Ḥafṣ's pages show: `sakta` |
+| `differs[]` | `{word, page, here, text}` | the 37 places where the two prints differ: the scan's signs (`here`, as in the file) and the text's |
+
+The names: `mim` م, `ta` ط, `jim` ج, `zay` ز, `sad` ص, `la` لا, `sala` صلے, `qaf` ق, `qif` قف, `waqfa` وقفة, `sakta` سكتة, `three` the three
+dots, `five` ٥ (an āyah end of another count).
+
+```json
+"words": {"2:2:4": "jim sala three", "2:2:5": "jim three"}
+```
 
 ## `statements/`
 

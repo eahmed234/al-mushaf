@@ -20,7 +20,7 @@ files are in [data.md](data.md), the checks in [checks.md](checks.md).
 | al-Bayān (al-Dānī) | `bayan` | second witness for verse counts |
 | Murshid al-Khillān | `murshid` | third check for verse counts |
 | KFGQPC's eight riwāyāt | `sources/kfgqpc/` | **check only**, word by word; its Ḥafṣ text is the source of the spine |
-| 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks |
+| 13-line Indo-Pak scan | `sources/indopak13/` | record for rukūʿ marks, the 13-line pages and the Indo-Pak pause signs |
 
 ## Which governs whom
 
@@ -55,7 +55,7 @@ Page `n` of the text is page `n` of the PDF. Read the image where the text is in
 ## The KFGQPC files
 
 `tools/sources.tsv` lists them, with a checksum each (and DigitalKhatt's: the files for the layout, the two fonts and the
-Indo-Pak text the script is tested on).
+Indo-Pak text that the script is tested on and the second set of pause signs was taken from).
 
 ```bash
 python3 -I tools/fetch_sources.py      # into sources/; --from DIR copies them from a local folder

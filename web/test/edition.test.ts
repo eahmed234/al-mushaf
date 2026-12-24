@@ -1,4 +1,4 @@
-/** The two settings (src/edition.ts): what is stored, which layout opens, what a link says, and that a place saved on one
+/** The three settings (src/edition.ts): what is stored, which layout opens, what a link says, and that a place saved on one
  *  layout is found by its word on the other, never by its page number. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,9 +12,11 @@ const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 84
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
 
 test("stored settings: the defaults where nothing or nonsense is stored", () => {
-  const dflt = { layout: "madinah15", script: "madinah" };
-  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
-  assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { layout: "indopak13", script: "indopak" });
+  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah" };
+  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
+  // (stored before there were two sets of pause signs)
+  assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { layout: "indopak13", script: "indopak", pauses: "madinah" });
+  assert.deepEqual(readSettings(`{"pauses":"indopak"}`), { ...dflt, pauses: "indopak" });
 });
 
 test("the two settings are independent: the width is the layout's alone", () => {
@@ -116,6 +118,6 @@ test("another layout's packs are read under its base", async () => {
 
 test("index.html has a button for each choice", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["script", "madinah"], ["script", "indopak"]])
+  for (const [attr, value] of [["layout", "madinah15"], ["layout", "indopak13"], ["script", "madinah"], ["script", "indopak"], ["pauses", "madinah"], ["pauses", "indopak"]])
     assert.equal(html.split(`data-${attr}="${value}"`).length, 2, value);
 });

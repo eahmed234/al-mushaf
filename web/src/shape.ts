@@ -13,6 +13,8 @@
  * The font's encoding quirks (code points the text uses that the font maps elsewhere) live in a `FontConfig`, not
  * in the page data.
  */
+import { PAUSE_SHAPES, PAUSE_SIGN_NAMES, type PauseSignName } from "./pause_shapes.ts";
+
 /** Per-font configuration: the font's file name, its expected sha256 (optional) and its code-point remapping. */
 export interface FontConfig {
   file: string;
@@ -116,6 +118,40 @@ const SIGN_BASE: Record<number, number> = { [SIGN_GLYPH.diamond]: 0x06ec, [SIGN_
 export const isSignGlyph = (g: number) => g in SIGN_BASE;
 /** The font's glyph a sign of `SIGN_GLYPH` stands in for (its code point's), else `g` itself. */
 export const fontGlyph = (shaper: Pick<Shaper, "glyphOf">, g: number): number => (g in SIGN_BASE ? shaper.glyphOf(SIGN_BASE[g])! : g);
+
+/**
+ * The Indo-Pak muṣḥafs' pause signs (src/pause_shapes.ts), several together drawn as one glyph of our own, the same in every
+ * font: a `column` (between two words: the first sign lowest, each over the one before) or a `row` (over an āyah's circle: the
+ * first at the right), at the font's own size, `columnGap` or `rowGap` units between two. The id holds the signs, four bits
+ * each, so it needs no table. The ink's left foot is at the glyph's origin.
+ */
+export const PAUSE_GROUP = { columnGap: 30, rowGap: 50, most: 4 } as const;
+const COLUMN = 0x40000, ROW = 0x50000;
+const SIGN_LIST = Object.keys(PAUSE_SIGN_NAMES) as PauseSignName[];
+const SIGN_AT = new Map(SIGN_LIST.map((n, i) => [String.fromCodePoint(PAUSE_SIGN_NAMES[n]), i + 1]));
+export function pauseGroupGlyph(signs: string, how: "column" | "row"): number {
+  const cs = Array.from(signs), at = cs.map((c) => SIGN_AT.get(c) ?? 0);
+  if (!cs.length || cs.length > PAUSE_GROUP.most || at.includes(0)) throw new Error(`not Indo-Pak pause signs: ${JSON.stringify(signs)}`);
+  return (how === "row" ? ROW : COLUMN) + at.reduce((a, n, k) => a + (n << (4 * k)), 0);
+}
+function pauseGroupOutline(g: number): PathCommand[] {
+  const row = g >= ROW, { columnGap, rowGap } = PAUSE_GROUP;
+  const signs: PathCommand[][] = [];
+  for (let code = g & 0xffff; code; code >>= 4) signs.push(parsePath(PAUSE_SHAPES[SIGN_LIST[(code & 15) - 1]]));
+  const boxes = signs.map(outlineBounds), wide = Math.max(...boxes.map(([a, , c]) => c - a));
+  const total = boxes.reduce((n, [a, , c]) => n + c - a, 0) + rowGap * (signs.length - 1);
+  let x = total, y = 0;   // a row's right end so far, a column's foot
+  return signs.flatMap((cmds, k) => {
+    const [x0, y0, x1, y1] = boxes[k], w = x1 - x0;
+    const left = row ? x - w : (wide - w) / 2, foot = y;
+    if (row) x -= w + rowGap; else y += y1 - y0 + columnGap;
+    return cmds.map((c) => ({ type: c.type, values: c.values.map((v, i) => (i % 2 ? foot + v - y0 : left + v - x0)) }));
+  });
+}
+/** Path data as `scripts/pause_shapes.ts` writes it (absolute commands, numbers apart by one space). */
+function parsePath(d: string): PathCommand[] {
+  return Array.from(d.matchAll(/([A-Z])([^A-Z]*)/g), ([, type, nums]) => ({ type, values: nums ? nums.split(" ").map(Number) : [] }));
+}
 
 /** A circle of radius R about (cx, cy), four cubic quarters; `cw`: the other way round, for a hole. */
 function circle(cx: number, cy: number, R: number, cw: boolean): PathCommand[] {
@@ -295,6 +331,10 @@ export class Shaper implements GlyphSource {
     if (!c && isSignGlyph(g)) {   // a sign of our own (SIGN_GLYPH), on its base dot's ink centre
       const [x0, y0, x1, y1] = this.inkBounds(this.glyphOf(SIGN_BASE[g])!);
       c = signOutline(g, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2);
+      this.commands.set(g, c);
+    }
+    if (!c && g >= COLUMN) {
+      c = pauseGroupOutline(g);
       this.commands.set(g, c);
     }
     if (!c && g >= STAND_IN) {

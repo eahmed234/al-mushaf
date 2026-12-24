@@ -89,8 +89,8 @@ function stops(w: PrintWord): boolean {
 }
 /** A word's text with what the two texts write differently though they mean the same taken out: the pause signs, the joiner,
  *  the kashida, a last yāʾ with dots or without, the order of a small sīn and its sukūn. */
-const plain = (t: string) => t.replace(SIGNS, "").replaceAll("\u034f", "").replaceAll("ى", "ي").replaceAll("ـ", "").replace(/\u06dc\u0652/gu, "\u0652\u06dc");
-const letters = (t: string) => plain(t).replace(/[^\u0621-\u063a\u0641-\u064a]/gu, "");
+export const plain = (t: string) => t.replace(SIGNS, "").replaceAll("\u034f", "").replaceAll("ى", "ي").replaceAll("ـ", "").replace(/\u06dc\u0652/gu, "\u0652\u06dc");
+export const letters = (t: string) => plain(t).replace(/[^\u0621-\u063a\u0641-\u064a]/gu, "");
 
 export interface Compared { same: number; letters: { slot: string; ours: string; print: string }[]; marks: { slot: string; ours: string; print: string }[] }
 /** Ḥafṣ's words respelt, read with the stops of the Indo-Pak text itself, against that text. */
