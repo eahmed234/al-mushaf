@@ -744,7 +744,7 @@
 '10:79:5':
   hafs: سَٰحِرٍ
   groups:
-  - text: سَحِّـٰرٍ
+  - text: سَحَّـٰرٍ
     readers: [khalaf_an_hamzah, khallad, abul_harith, duri_kisai, ishaq, idris]
     from:
     - 'wafi 273: بحاء مفتوحة مشددة ممدودة بعد السين'

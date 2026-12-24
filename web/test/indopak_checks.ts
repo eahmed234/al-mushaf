@@ -35,10 +35,6 @@ const OF_OTHERS = /[\u065c\u06ea\u06ec\u06e5\u06e6\u06e7\u06e8\u08f3\u06dc]/u;
  *  يتسنه); a wāw's hamzah with kasrah (اللؤلؤ, whose hamzah the text writes after the wāw). */
 const OTHER_WORDS = new Set(["ـ\u0654\u0656", "ـ\u0655\u0656", "ء\u0656", "ب\u0651\u0656", "ب\u0651\u0657", "ب\u06df", "و\u0654\u0650", "و\u0654\u064d"]);
 
-/** Two words this check found wrong in the data itself, not in the script: Ḥamzah's, al-Kisāʾī's and Khalaf's سحار has a kasrah
- *  under its ḥāʾ in data/farsh_text, where the page has a fatḥah (wafi 273). To be taken out when the data is put right. */
-const OPEN_QUESTION = new Set(["7:112:3", "10:79:5"]);
-
 /** A text's letters, each with its signs; the letters that carry a length or a hamzah by name, any other as one. (The text writes a
  *  last yāʾ with one code point or the other, which the font draws alike, and an iqlāb's small mīm high or low.) */
 export function clusters(text: string): string[] {
@@ -68,7 +64,6 @@ export function checkScript(ctx: ScriptCtx, engine: PageView, drawn: PageView): 
   S.run("rasm", () => now.forEach((it, k) => assert.equal(rasm((it.text ?? it.hafs)!), rasm((was[k].text ?? was[k].hafs)!), `${at(it)}: other letters`)));
   S.run("own_signs", () => now.forEach((it) => assert.doesNotMatch((it.text ?? it.hafs)!, ENGINE_ONLY, `${at(it)}: a sign of the engine's`)));
   S.run("clusters", () => now.forEach((it) => {
-    if (OPEN_QUESTION.has(it.slot)) return;
     for (const c of clusters((it.text ?? it.hafs)!)) assert.ok(ctx.known.has(c) || OF_OTHERS.test(c) || OTHER_WORDS.has(c), `${at(it)}: no word of the Indo-Pak text has ${[...c].map((x) => x.codePointAt(0)!.toString(16)).join(" ")} on one letter`);
   }));
   S.run("meets", () => now.forEach((it) => {
