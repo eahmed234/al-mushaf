@@ -6,8 +6,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { catalogueLabeller, type RuleLabeller } from "../src/labels.ts";
 import { DEFAULT_TEXT_WIDTH, fitMadina, LINE_PITCH } from "../src/justify.ts";
 import { layoutPage, type DrawGlyph, type DrawList, type FitLine, type PageView } from "../src/layout.ts";
@@ -18,8 +19,8 @@ import { globalConflicts } from "../src/options.ts";
 import type { Pack } from "../src/pack.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { createHash } from "node:crypto";
-import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, VIEWS } from "../scripts/node.ts";
-import { codeKey, runUnits } from "./corpus.ts";
+import { fontBytes, loadIndopak, loadShaper, loadShapes, loadView, publishedCatalogue, REPO, VIEWS } from "../scripts/node.ts";
+import { codeFiles, codeKey, importsOf, runUnits } from "./corpus.ts";
 import { labelsOf, UNITS, viewsDir } from "./corpus_units.ts";
 import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { SectionsFailed } from "./sections.ts";
@@ -111,23 +112,55 @@ test("the cache: WEB_NO_CACHE reads and writes none; a cache made under other co
   });
 });
 
-test("the code key follows each file that decides a verdict", () => {
+test("the code key follows each file that decides a verdict, and the unit", () => {
   const dir = mkdtempSync(join(tmpdir(), "corpus-key-"));
   try {
-    const f = join(dir, "check.ts");
+    // (a file's hash is kept within a process, for an edit is read by the next run: other files stand for edited ones)
+    const [f, g] = ["check.ts", "other.ts"].map((n) => join(dir, n));
     writeFileSync(f, "a");
-    const key = () => codeKey({ ...UNITS.views, files: [f] });
-    const a = key();
-    assert.equal(key(), a);
-    // the key is memoised per file within a process: a changed file is read in a new process (each test run), so the
-    // unit's own file list is what to vary here
-    const g = join(dir, "other.ts");
     writeFileSync(g, "b");
-    assert.notEqual(codeKey({ ...UNITS.views, files: [g] }), a);
-    assert.notEqual(codeKey({ ...UNITS.views, files: [f, g] }), a);
+    const key = (...files: string[]) => codeKey({ ...UNITS.views, files });
+    assert.equal(key(f), key(f));
+    assert.equal(new Set([key(), key(f), key(g), key(f, g)]).size, 4);
     assert.notEqual(codeKey(UNITS.shapes), codeKey(UNITS.views));
+    const all = codeFiles(UNITS.views), whole = codeKey(UNITS.views);
+    for (const x of all) assert.notEqual(codeKey(UNITS.views, all.filter((y) => y !== x)), whole, x);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("importsOf: each way a module is imported, through others and round in a circle; not a comment, a string or a file no one imports", () => {
+  const dir = mkdtempSync(join(tmpdir(), "corpus-imports-"));
+  try {
+    mkdirSync(join(dir, "in"));
+    for (const [f, text] of Object.entries({
+      "a.ts": `import { b } from "./in/b.ts";\nimport "./bare.ts";\nexport * from "./star.ts";\nimport type { T } from './type.ts';\nimport fs from "node:fs";\n// import "./comment.ts";\nconst s = 'import "./string.ts"';\nconst l = () => import("./later.ts");\n`,
+      "in/b.ts": `import d from "../data.json" with { type: "json" };\nimport "../a.ts";\nimport {\n  x,\n  y,\n} from "./lines.ts";\n`,
+      "data.json": "{}", "in/lines.ts": "", "bare.ts": "", "star.ts": "", "type.ts": "", "later.ts": "", "comment.ts": "", "string.ts": "", "alone.ts": `import "./a.ts";\n`,
+    })) writeFileSync(join(dir, f), text);
+    const of = (f: string) => importsOf([join(dir, f)]).map((x) => relative(dir, x));
+    assert.deepEqual(of("a.ts"), ["a.ts", "bare.ts", "data.json", "in/b.ts", "in/lines.ts", "later.ts", "star.ts", "type.ts"]);
+    // broken input: a module that is not there
+    rmSync(join(dir, "star.ts"));
+    assert.throws(() => of("a.ts"), /star\.ts/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the code key has every file node loads and reads to check an item of each kind, but for what is built (an item's own key has that); and no more of the reader than the checks draw with", () => {
+  const r = spawnSync(process.execPath, [join(import.meta.dirname, "loads.ts")], { encoding: "utf8", maxBuffer: 1 << 26 });
+  assert.equal(r.status, 0, r.stderr);
+  const used = JSON.parse(r.stdout) as Record<string, string[]>;
+  const left = (files: string[], id: string) => { const has = new Set(files.map((f) => relative(REPO, f))); return [...used.modules, ...used[id]].filter((f) => !/^(build|web\/public)\//.test(f) && !has.has(f)); };
+  assert.deepEqual(Object.keys(used).sort(), [...Object.keys(UNITS), "modules"].sort());
+  for (const [id, unit] of Object.entries(UNITS)) {
+    const files = codeFiles(unit);
+    assert.deepEqual(left(files, id), [], id);
+    // broken input: a key without a file the checks use
+    for (const f of ["web/src/layout.ts", "web/src/pack.ts", "web/test/view_checks.ts", "web/scripts/node.ts", "data/layout/pause_indopak13.json"]) assert.deepEqual([...new Set(left(files.filter((x) => relative(REPO, x) !== f), id))], [f], `${id}: ${f}`);
+    for (const f of ["src/demo.ts", "src/stopgroups.ts", "test/layout.test.ts"]) { assert.ok(existsSync(join(REPO, "web", f)), f); assert.ok(!files.includes(join(REPO, "web", f)), `${id}: ${f}`); }
   }
 });
 

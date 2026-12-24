@@ -5,8 +5,8 @@
  * (test/layout.test.ts, labels.test.ts, parity.test.ts, indopak.test.ts, madd_collisions.test.ts, global.test.ts, reading.test.ts).
  *
  * `prepare(id)` reads what the check reads and returns its `key` (the sha256 of those bytes) and `run`: the cached
- * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (web/src,
- * the checks, the font, ...) is in the unit's code key (corpus.ts), not here.
+ * contribution of an item whose key is unchanged is used instead of running. Whatever else decides a verdict (the modules
+ * this one imports, the font, ...) is in the unit's code key (corpus.ts), not here.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -21,7 +21,7 @@ import { TEXT } from "../scripts/indopak_text.ts";
 import { fontBytes, loadShaper, loadShapes, need, publishedCatalogue, publishedIndex, REPO, PUBLISHED_PACKS, SHAPES, VIEW_HOW, VIEWS } from "../scripts/node.ts";
 import { checkDump, checkLabels, checkShaped, checkView, memoFit, type ViewCtx } from "./view_checks.ts";
 import { checkScript, scriptCtx, type ScriptCtx } from "./indopak_checks.ts";
-import { checkPauses, PAUSE_FILE, withTable } from "./pause_checks.ts";
+import { checkPauses, withTable } from "./pause_checks.ts";
 import { messageOf, SectionsFailed } from "./sections.ts";
 import { allRuwat, measureKinds, mergeKinds, pagesOf, unitsOf, type ByKind, type Signs, type What } from "../scripts/madd_collisions.ts";
 import { builtFiles, builtMadd } from "./madd_built.ts";
@@ -52,7 +52,7 @@ export interface Unit {
   id: string;
   /** the test files that read this unit's totals: no other may (corpus.ts `corpus`), for they run with it (parts.ts) */
   tests: string[];
-  /** the other files whose bytes decide a verdict (the code key) */
+  /** the other files whose bytes decide a verdict: read by the checks, not imported (the code key has what is) */
   files: string[];
   /** the CPU time of a whole run of it on a CI machine, in seconds, about (`npm test` prints what each took): what the parts are balanced by */
   cost: number;
@@ -64,8 +64,6 @@ export interface Unit {
   init?(): Promise<void>;
   prepare(id: string): Prepared;
 }
-
-const here = (f: string) => join(import.meta.dirname, f);
 
 // --- the shaper and font a worker (or the test process) holds ----------------------------------------------------------
 
@@ -130,7 +128,7 @@ let fits: { page: string; fit: FitLine } | undefined;
 const views: Unit = {
   id: "views",
   tests: ["layout.test.ts", "parity.test.ts", "labels.test.ts", "setting.test.ts"],
-  files: [here("view_checks.ts")],
+  files: [],
   cost: 210,
   items: () => stems(viewsDir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b)),
   chunk: 20,
@@ -169,7 +167,7 @@ function pairUnit(id: string, layout: "madinah15" | "indopak13", indopak: boolea
     id,
     tests: [pauses ? "pause_signs.test.ts" : "indopak.test.ts"],
     cost,
-    files: [here("view_checks.ts"), here("indopak_checks.ts"), ...(indopak ? [TEXT] : []), ...(pauses ? [here("pause_checks.ts"), PAUSE_FILE] : [])],
+    files: indopak ? [TEXT] : [],
     items() {
       const all = stems(dir(), VIEW_HOW).sort((a, b) => +pageOf(a) - +pageOf(b));
       if (layout === "madinah15" && !pauses) return all;
@@ -206,7 +204,7 @@ const SLICE = 2000;
 const shapes: Unit = {
   id: "shapes",
   tests: ["parity.test.ts"],
-  files: [here("view_checks.ts")],
+  files: [],
   cost: 2,
   items: () => Array.from({ length: Math.ceil(loadShapes().words.length / SLICE) }, (_, i) => String(i * SLICE)),
   chunk: 1,
@@ -241,7 +239,7 @@ let choicesAll: ReturnType<typeof randomChoices> | undefined;
 const global: Unit = {
   id: "global",
   tests: ["global.test.ts"],
-  files: [here("pack_checks.ts"), here("packs.ts")],
+  files: [],
   cost: 20,
   items() {
     const out: string[] = [];
@@ -282,7 +280,7 @@ const broken = new Map<string, Catalogue>();
 const reading: Unit = {
   id: "reading",
   tests: ["reading.test.ts"],
-  files: [here("pack_checks.ts")],
+  files: [],
   cost: 45,
   items() {
     const d = vectorData();
@@ -340,7 +338,7 @@ const madd: Unit = {
   id: "madd",
   tests: ["madd_collisions.test.ts"],
   cost: 240,
-  files: [here("madd_built.ts"), here("packs.ts"), ...["madd_collisions", "madd_contract", "stop_contract", "pack_contract"].map((f) => join(REPO, `web/scripts/${f}.ts`))],
+  files: [],
   items() {
     if (!builtMadd()) return [];
     return (Object.entries(SWEEPS) as [string, Sweep][]).flatMap(([name, { ruwat, what }]) => {

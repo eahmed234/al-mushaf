@@ -518,9 +518,11 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 The corpus checks (`corpus.ts`, `corpus_units.ts`, `view_checks.ts`, `pack_checks.ts`, `sections.ts`,
 `corpus_worker.ts`) run over every page view, shape and rāwī and the madd signs of the published pages, once, on up to 7 workers,
 before the test files, which read the totals. A unit names the test files that read it and what it costs, and `parts.ts` makes of
-them the parts CI runs at the same time: a new test file needs no entry, a new unit does. An item whose bytes are those it passed under is not checked again; any change to `web/src`, the
-checks, the font or HarfBuzz checks all (`build/cache/web/`; a failure is never kept). Every check has a broken input it
-must catch.
+them the parts CI runs at the same time: a new test file needs no entry, a new unit does. An item whose bytes are those it passed under is not checked again (`build/cache/web/`; a failure is never kept). A change to
+a module the checks import, directly or through others (`importsOf` in `corpus.ts`), to a font or to HarfBuzz checks all; one to
+the rest of `web/src` (`demo.ts`, the word card) or to a test file checks none again. `loads.ts` records what node loads and
+reads for an item of each kind, and `corpus.test.ts` fails where the key lacks one of those files. CI keeps no cache: it checks
+every item on each push. Every check has a broken input it must catch.
 
 | Files | Check |
 | --- | --- |

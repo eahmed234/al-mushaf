@@ -12,11 +12,9 @@ import { withPauseSigns, type PauseTable } from "../src/pausesigns.ts";
 import { pauseGroupGlyph } from "../src/shape.ts";
 import { layoutSpaced } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
-import { REPO } from "../scripts/node.ts";
 import { sections, SectionsFailed } from "./sections.ts";
 import type { ViewCtx } from "./view_checks.ts";
 
-export const PAUSE_FILE = join(REPO, "data/layout/pause_indopak13.json");
 export const withTable = (v: PageView): PageView => withPauseSigns(v, table);
 
 /** The glyphs the page's signs should be, in the page's order: read off the table and the engine's own view, apart from

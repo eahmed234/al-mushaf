@@ -6,16 +6,18 @@
  *   read the totals from that run (env WEB_CORPUS_RESULTS). A test file run alone runs the units it needs itself.
  * - The pass cache (build/cache/web/{unit}.json, gitignored): an item whose key (the sha256 of the bytes its check
  *   reads, corpus_units.ts) is the one it passed under is not checked again, and its contribution to the unit's totals
- *   is the cached one. The cache is valid for one code key: a hash of web/src, the checks and the test files that read
- *   the totals, the font, harfbuzzjs, the node version. A failure is never cached, and a unit's cache is
- *   rewritten from the items that passed in this run, so a changed item that fails is checked again next time.
+ *   is the cached one. The cache is valid for one code key: a hash of every module a worker runs (`importsOf`), the fonts,
+ *   the unit's own files, harfbuzzjs, the node version. An edit to a module no check imports (the word card, a test file)
+ *   checks nothing again; corpus.test.ts holds the list to what node loads and reads. A failure is never cached, and a
+ *   unit's cache is rewritten from the items that passed in this run, so a changed item that fails is checked again next time.
  *   WEB_NO_CACHE=1 reads and writes no cache. WEB_JOBS=n sets the workers (default: the cores, at most 7; 0 runs the
  *   items on the main thread).
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, join, relative } from "node:path";
 import { FONT, FONT_INDOPAK, REPO } from "../scripts/node.ts";
 import { onWorkers, workerCount } from "../scripts/pool.ts";
 import { runJob, UNITS, type ItemResult, type Job, type Unit } from "./corpus_units.ts";
@@ -44,22 +46,38 @@ const hashFile = (f: string): string => {
   if (h === undefined) fileHashes.set(f, (h = existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : "absent"));
   return h;
 };
-const tsFiles = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tsFiles(join(dir, e.name)) : e.name.endsWith(".ts") ? [join(dir, e.name)] : []));
+
+/** The modules and JSON files that `entries` import by a relative path, and those import in turn, the entries with them. An
+ *  import of types alone is followed too; one of a module that is not there throws. */
+export function importsOf(entries: string[]): string[] {
+  const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");   // (only where units are run: it is slow to load)
+  const seen = new Set<string>(), todo = [...entries];
+  for (let f = todo.pop(); f !== undefined; f = todo.pop()) {
+    if (seen.has(f)) continue;
+    seen.add(f);
+    if (!f.endsWith(".ts")) continue;
+    for (const { fileName } of ts.preProcessFile(readFileSync(f, "utf8"), true, true).importedFiles) if (fileName.startsWith(".")) todo.push(join(dirname(f), fileName));
+  }
+  return [...seen].sort();
+}
+/** What runs the checks: a worker, and this file, which starts it and keeps what it answers. */
+const ENTRIES = ["corpus_worker.ts", "corpus.ts"].map((f) => join(import.meta.dirname, f));
+let modules: string[] | undefined;
+
+/** Every file whose bytes decide a unit's verdicts, but for its items' own. */
+export const codeFiles = (unit: Unit): string[] => [...new Set([...(modules ??= importsOf(ENTRIES)), ...unit.files, FONT, FONT_INDOPAK,
+  join(WEB, "package.json"), join(WEB, "package-lock.json"), join(WEB, "node_modules/harfbuzzjs/package.json"), ...filesOrNone(join(WEB, "node_modules/harfbuzzjs/dist"))])].sort();
+const filesOrNone = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).map((f) => join(dir, f)) : []);
 
 /** Everything but the items that decides a unit's verdicts. */
-export function codeKey(unit: Unit): string {
+export function codeKey(unit: Unit, files = codeFiles(unit)): string {
   const h = createHash("sha256");
   const add = (label: string, v: string) => h.update(`${label}\u0000${v}\u0000`);
   add("node", process.version);
-  for (const f of [...tsFiles(join(WEB, "src")).sort(), ...unit.files, ...unit.tests.map((t) => join(import.meta.dirname, t)), join(WEB, "scripts/node.ts"), join(WEB, "package.json"), join(WEB, "package-lock.json"),
-    join(import.meta.dirname, "corpus.ts"), join(import.meta.dirname, "corpus_units.ts"), join(import.meta.dirname, "sections.ts"), FONT, FONT_INDOPAK,
-    join(WEB, "node_modules/harfbuzzjs/package.json"), ...tsFilesOrNone(join(WEB, "node_modules/harfbuzzjs/dist"))].sort()) {
-    add(relative(REPO, f), hashFile(f));
-  }
+  add("unit", unit.id);
+  for (const f of files) add(relative(REPO, f), hashFile(f));
   return h.digest("hex");
 }
-const tsFilesOrNone = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).map((f) => join(dir, f)) : []);
 
 // --- the cache --------------------------------------------------------------------------------------------------------------
 
