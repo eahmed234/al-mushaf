@@ -1126,7 +1126,8 @@ words is kept on one of them, and the other's card names it "with the next word"
 the reading's, not the drawn page's (no sign added, no maddah taken off). A word that had a madd bar stays a marked word
 on a phone with the signs on.
 
-**Stop here** redraws the word in its stop form and the next word as a fresh start, the word framed by a dashed box.
+**Stop here**, beside the word's place at the top of the card (the verses under it can be longer than a phone's card), redraws
+the word in its stop form and the next word as a fresh start, the word framed by a dashed box.
 
 - Where the rāwī has several forms, a radio group of them, and only the chosen one drawn. They are grouped by ruling
   (`stopgroups.ts`; the maintainer's choice of layout, 2026-12-24): a line for each, with its lengths and endings (madd,

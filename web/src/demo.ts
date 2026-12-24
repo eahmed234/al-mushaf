@@ -2179,7 +2179,7 @@ function openCard(slot: string) {
     `<div class="ch">${wordSVG(drawnText(it), "qw", r.stopped?.stop.slot === slot && ownHamzah(r.stopped.joined))}` +
     (it.hafs && it.hafs !== it.text ? `<span class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</span>` : "") +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `<button class="x" aria-label="Close the word card">${CLOSE_ICON}</button></div>` +
-    placeNote(r, slot) + rukuNote(r.view, slot) +
+    stopControl(r, slot, placeNote(r, slot)) + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +
     (items.length ? `<ul>${items.join("")}</ul>` : own1 ? "" : `<div class="note">No rule on this word${r.stopped?.slots.includes(slot) ? "" : " in the joined reading"}.</div>`) +
@@ -2225,6 +2225,8 @@ function openCard(slot: string) {
     const opens = cardFocus === JUST_STOPPED, to = card.querySelector<HTMLElement>(cardFocus) ?? (opens ? card.querySelector<HTMLElement>("[data-readon]") : null);
     to?.focus({ preventScroll: true });
     if (opens) card.querySelector(".stoph")?.scrollIntoView({ block: "start" });
+    // (Read on: the card is the word's again, from its top, where Stop here is)
+    else if (cardFocus === "[data-stop]") card.scrollTop = 0;
     // a way just chosen stays under the finger, though the verse of the one before it has closed, and its own verse is in sight
     if (to && was !== undefined) card.scrollTop += to.getBoundingClientRect().top - was;
     (to?.closest(".way") ?? to)?.scrollIntoView({ block: "nearest" });
@@ -2234,21 +2236,26 @@ function openCard(slot: string) {
 
 // --- a stop on the word (the card's "Stop here"; src/stops.ts, engine/src/stops.rs) -------------------------------------
 
-/** The card's part about a stop on its word: the control, or the stop drawn with its forms and the way back. */
-function stopSection(r: Reading, slot: string, shown: Set<string>): string {
-  if (!r.pack) return `<div class="stopbox"><div class="note">A stop can be drawn only on a page with a reading pack.</div></div>`;
-  const on = r.stopped && r.stopped.stop.slot === slot ? r.stopped.stop : null;
+/** The line that says where the word is, with "Stop here" beside it while there is no stop on the word: over its rulings, whose verses
+ *  can be longer than a phone's card. What a press came to, if not a stop, is said under it. */
+function stopControl(r: Reading, slot: string, place: string): string {
+  if (!r.pack || r.stopped?.stop.slot === slot) return place;
   // a rāwī or page the stop data does not have: no control (until the index is in, the control is offered)
   const covered = stopData.covers(r.rawi, r.page);
   if (covered === null) void stopData.index().then(() => { if (selected === slot && !card.hidden) openCard(slot); }, () => {});
-  if (!on && covered === false) return "";
-  if (!on) {
-    const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
-    const busy = n?.kind === "loading";
-    return `<div class="stopbox"><button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${busy ? "Loading the stop…" : "Stop here"}</button>` +
-      (r.stopped ? `<div class="note">You are stopped on another word; this moves the stop here.</div>` : "") +
-      (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>` : "") + `</div>`;
-  }
+  if (covered === false) return place;
+  const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
+  const busy = n?.kind === "loading";
+  return `<div class="placed">${place}<button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${busy ? "Loading the stop…" : "Stop here"}</button></div>` +
+    (r.stopped ? `<div class="note">You are stopped on another word; this moves the stop here.</div>` : "") +
+    (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>` : "");
+}
+
+/** The card's part about a stop on its word: the stop drawn, with its forms and the way back. */
+function stopSection(r: Reading, slot: string, shown: Set<string>): string {
+  if (!r.pack) return `<div class="stopbox"><div class="note">A stop can be drawn only on a page with a reading pack.</div></div>`;
+  const on = r.stopped && r.stopped.stop.slot === slot ? r.stopped.stop : null;
+  if (!on) return "";
   const back = `<button class="readon" data-readon>Read on</button><div class="note">Read on returns to the joined reading.</div>`;
   const head = `<div class="stoph" role="status">Stopped here</div>`;
   if (!on.row) return `<div class="stopbox on">${head}<div class="note">Written the same at a stop, and the next word starts the same way.</div>${back}</div>`;
