@@ -20,6 +20,13 @@ Read [`STATUS.md`](../STATUS.md) (short: state, open questions, next steps) and 
   maintainer changes the ruling.
 - Decisions on readings are the maintainer's. Record one in `docs/decisions.md`, with its date and pages.
 
+## Temporary files
+
+- `/tmp`, the session scratchpad included, is a RAM disk of 7.8 GB that every session shares; when it fills, commands
+  in all of them fail. Anything that may pass 200 MB in total (page images of a whole book, a second build or pack to
+  compare, a copy of `engine/target`) goes in `build/scratch/<task>/`, which is on disk and ignored by git.
+- Delete your own `build/scratch/<task>/` when the work that needed it is done, and never another session's.
+
 ## Before finishing
 
 - **One command: `python3 tools/ship.py`** (record, report, page ledgers, KFGQPC, the engine's and the Python tests); with
