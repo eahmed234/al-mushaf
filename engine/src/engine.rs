@@ -13,8 +13,8 @@ use crate::statements::{Edition, OrderIf, Statements};
 use crate::variants::{self, Problem, Variant};
 use crate::vocab::{Key, Val};
 use crate::{base, ends, starts};
+use foldhash::{HashMap, HashSet};
 use rayon::prelude::*;
-use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -62,7 +62,7 @@ impl Engine {
         let (d, st) = (d?, st?);
         let base = base::all(&d)?.into_iter().map(Word::new).collect();
         let vs: Vec<_> = d.farsh.par_iter().map(|(s, _)| (*s, variants::of_slot(&d, *s))).collect();
-        let (mut all, mut problems) = (HashMap::new(), vec![]);
+        let (mut all, mut problems) = (HashMap::default(), vec![]);
         for (s, (v, p)) in vs {
             all.insert(s, v);
             problems.extend(p);
@@ -80,7 +80,7 @@ impl Engine {
                 waqf_hamz.insert(r)
             }
         }
-        let mut tahrir: HashMap<Slot, Vec<serde_json::Value>> = HashMap::new();
+        let mut tahrir: HashMap<Slot, Vec<serde_json::Value>> = HashMap::default();
         for t in yaml::<Option<Vec<serde_json::Value>>>(&root.join("data/tahrir/budur.yaml"))?.unwrap_or_default() {
             for s in t["place"].as_array().into_iter().flatten() {
                 let s = s.as_str().and_then(Slot::parse).ok_or_else(|| format!("budur.yaml: {s} is not a slot"))?;
@@ -122,7 +122,7 @@ impl Engine {
 
 fn reads(d: &Data, r: Rawi) -> Vec<Slot> {
     let empty: HashSet<Slot> = d.slots.empty.iter().filter(|e| e.readers.has(r)).map(|e| e.slot).collect();
-    let mut after: HashMap<Slot, Vec<Slot>> = HashMap::new();
+    let mut after: HashMap<Slot, Vec<Slot>> = HashMap::default();
     for a in d.slots.added.iter().filter(|a| a.readers.has(r)) {
         after.entry(a.after).or_default().push(a.id);
     }

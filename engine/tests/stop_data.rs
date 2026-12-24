@@ -46,23 +46,23 @@ fn slot(s: &str) -> Slot {
     Slot::parse(s).unwrap()
 }
 fn stops(r: &str, page: u32) -> PageStops {
-    page_stops(&Reads::new(&X, rawi(r)), &Reads::new(&X, Rawi::HAFS), page).unwrap()
+    page_stops(&X, &Reads::new(X.m.e, rawi(r)), &Reads::new(X.m.e, Rawi::HAFS), page).unwrap()
 }
 fn view(r: &str, page: u32) -> View<At> {
-    packed(X.page(rawi(r), page, &Chosen::new()).unwrap()).unwrap()
+    packed(&X.page(rawi(r), page, &Chosen::new()).unwrap()).unwrap()
 }
 fn bundle(r: &str, page: u32, p: &PageStops) -> Bundle {
     Bundle::new(&X, &LABELS, rawi(r), bundle_name(page), vec![(page, p.clone())])
 }
 /// The faults of these words' stops against whole passages.
 fn faults(r: &str, page: u32, words: &[&str], got: &PageStops) -> Vec<Fault> {
-    let (own, hafs) = (Reads::new(&X, rawi(r)), Reads::new(&X, Rawi::HAFS));
+    let (own, hafs) = (Reads::new(X.m.e, rawi(r)), Reads::new(X.m.e, Rawi::HAFS));
     let words: Vec<Slot> = words.iter().map(|s| slot(s)).collect();
-    Whole::new(&own, &hafs, page).unwrap().check(got, &view(r, page), Some(&words)).unwrap()
+    Whole::new(&X, &own, &hafs, page).unwrap().check(got, &view(r, page), Some(&words)).unwrap()
 }
 /// The rules of stopped words that rest on the next word.
 fn resting(r: &str, page: u32, got: &PageStops) -> Vec<String> {
-    let found = next_word_rules(&Reads::new(&X, rawi(r)), got, &base_of(&view(r, page))).unwrap();
+    let found = next_word_rules(&Reads::new(X.m.e, rawi(r)), got, &base_of(&view(r, page))).unwrap();
     found.iter().map(|x| x.to_string()).collect()
 }
 fn labels(s: &Stop) -> Vec<Option<&str>> {

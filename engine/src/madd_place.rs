@@ -71,11 +71,12 @@
 use crate::data::{Res, yaml};
 use crate::text::{self, Cl, DAGGER, DAMMA, FATHA, HAMZA_ABOVE, HAMZA_BELOW, IMALA, KASRA, MADDAH, SHADDA, SMALL_WAW, SMALL_YA, SUKUN,
     TASHIL, TATWEEL, WASL, ZERO, is_pause, is_vowel};
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// The lengths in alifs (docs/decisions.md, "Madd lengths are three", 2026-11-25; "Ishbāʿ is ṭūl", ruled 2026-12-04). No other
@@ -510,7 +511,7 @@ pub fn munfasil_of<'a>(pages: impl Iterator<Item = &'a Page>) -> Option<&'a str>
 /// next on the page, and for the page's last word the pack's `after`.
 pub fn page_items(p: &Page) -> Vec<(&Item, Option<&str>)> {
     let ws = &p.words;
-    let mut nxt: HashMap<&str, Option<&str>> = HashMap::new();
+    let mut nxt: HashMap<&str, Option<&str>> = HashMap::default();
     for (k, w) in ws.iter().enumerate() {
         let next = match ws.get(k + 1) {
             Some(n) => n.text.as_deref().filter(|t| !t.is_empty()).or(n.hafs.as_deref()),
@@ -555,7 +556,7 @@ impl Rule {
     /// length of it ([`munfasil_of`]), for the rows of [`Rule::text_places`]; none: those of the munfaṣil are left out.
     pub fn page_side(&self, p: &Page, munfasil: Option<&str>, listed: &BTreeSet<String>) -> Places {
         let mut side = Places::new();
-        let mut seen: HashMap<(&str, &str), Vec<&[Own]>> = HashMap::new();
+        let mut seen: HashMap<(&str, &str), Vec<&[Own]>> = HashMap::default();
         for (it, nxt) in page_items(p) {
             let Some(w) = it.text.as_deref() else { continue };
             let done = seen.entry((&it.slot, w)).or_default();

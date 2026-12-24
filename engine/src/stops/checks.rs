@@ -41,14 +41,14 @@ fn by_slot<'w>(read: [Option<&'w Words>; 2]) -> Put<'w> {
 /// A page read for its stops from whole passages: from the beginning of what the page reads to the word stopped on, and
 /// from the word after that to the end of it, read as the page reads its end.
 pub struct Whole<'a, 'r> {
-    own: &'r Reads<'a>,
-    hafs: &'r Reads<'a>,
+    own: &'r Reads,
+    hafs: &'r Reads,
     canvas: Canvas<'a>,
 }
 
 impl<'a, 'r> Whole<'a, 'r> {
-    pub fn new(own: &'r Reads<'a>, hafs: &'r Reads<'a>, page: u32) -> Res<Whole<'a, 'r>> {
-        Ok(Whole { own, hafs, canvas: Canvas::new(own, hafs, page)? })
+    pub fn new(x: &'a Render, own: &'r Reads, hafs: &'r Reads, page: u32) -> Res<Whole<'a, 'r>> {
+        Ok(Whole { own, hafs, canvas: Canvas::new(x, own, hafs, page)? })
     }
 
     /// For each form of the stop on `x` (none: the default), the items that are not the page's own; none for a form the
@@ -62,7 +62,7 @@ impl<'a, 'r> Whole<'a, 'r> {
         x: Slot,
         forms: impl Iterator<Item = (Option<&'l str>, Chosen)>,
     ) -> Res<Vec<Option<Drawn<WordItem<At>>>>> {
-        let (page, r, e) = (&self.canvas, self.own.rawi, self.own.x.m.e);
+        let (page, r, e) = (&self.canvas, self.own.rawi, self.own.e);
         let ends = |w: &Words| w.first().zip(w.last()).map(|(a, b)| (a.slot, b.slot)).ok_or("a page with no word");
         let (first, last) = ends(&page.words)?;
         let c = e.choices(r, Ref::words(first, x), Some(true), &Chosen::new(), true)?;
@@ -163,7 +163,7 @@ pub fn next_word_rules(own: &Reads, got: &PageStops, base: &Base) -> Res<Vec<Lis
     for (x, stop) in &got.stops {
         let Some(b) = base.get(x).filter(|_| own.has(*x)) else { continue };
         let at = Ref::words(own.from(*x)?, *x).alone();
-        let c = own.x.m.e.choices(own.rawi, at, Some(true), &Chosen::new(), false)?;
+        let c = own.e.choices(own.rawi, at, Some(true), &Chosen::new(), false)?;
         for Form(label, _, drawn) in &stop.forms {
             let Some(drawn) = drawn else { continue };
             let it = drawn.get(x).map(|d| d.on(b));
@@ -309,18 +309,18 @@ pub fn of_bundle(
     l: &Labels,
     b: &Bundle,
     c: &Catalogue,
-    views: &HashMap<u32, &View<At>>,
+    views: &HashMap<u32, View<At>>,
     deep: &[u32],
 ) -> Res<Vec<String>> {
-    let view = |p: u32| views.get(&p).copied().ok_or_else(|| format!("no pack of page {p}"));
+    let view = |p: u32| views.get(&p).ok_or_else(|| format!("no pack of page {p}"));
     let bases = b.pages.keys().map(|p| Ok((*p, Rc::new(base_of(view(*p)?)))));
     let bases: HashMap<u32, Rc<Base>> = bases.collect::<Res<_>>()?;
     let mut out = vec![];
     let mut add = |what: &str, found: &dyn fmt::Display| out.push(format!("{} {what}: {found}", b.rawi.name()));
     for p in deep.iter().filter(|p| b.pages.contains_key(*p)) {
         let got = b.page(*p)?.expect("it has the page");
-        let (own, hafs) = (Reads::new(x, b.rawi), Reads::new(x, Rawi::HAFS));
-        let found = Whole::new(&own, &hafs, *p)?.check(&got, view(*p)?, None)?;
+        let (own, hafs) = (Reads::new(x.m.e, b.rawi), Reads::new(x.m.e, Rawi::HAFS));
+        let found = Whole::new(x, &own, &hafs, *p)?.check(&got, view(*p)?, None)?;
         found.iter().for_each(|f| add(&format!("p{p}, not as whole passages read it"), f));
         let found = next_word_rules(&own, &got, &bases[p])?;
         found.iter().for_each(|f| add("a rule that rests on the next word", f));
@@ -368,7 +368,7 @@ mod tests {
     fn a_form_that_contradicts_a_rule() {
         let wasl = word(X, "بء", vec![]);
         let found = |label, text, rules| {
-            let base = Rc::new(Base::from([(X, wasl.clone())]));
+            let base = Rc::new(Base::from_iter([(X, wasl.clone())]));
             let got = contradictions(&bundle(label, &wasl, text, rules), |_| Ok(base.clone())).unwrap();
             got.into_iter().map(|c| c.against).collect::<Vec<_>>()
         };

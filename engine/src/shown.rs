@@ -8,13 +8,14 @@ use crate::data::{Res, yaml_files, yaml_loose};
 use crate::layout::LAYOUTS;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
+use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use rayon::prelude::*;
 use serde::de::{DeserializeOwned, IgnoredAny, MapAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -192,7 +193,7 @@ fn bundles(dir: &Path) -> Vec<PathBuf> {
 
 /// The rulings and the words' rules of a bundle of stops.
 fn stops(b: &Stops) -> (IndexSet<(Seen, bool)>, OnWords<'_>) {
-    let (mut rulings, mut words) = (IndexSet::new(), OnWords::new());
+    let (mut rulings, mut words) = (IndexSet::new(), OnWords::default());
     let mut ruling = |rule: String, wajh: &str, cites: &[String]| {
         rulings.insert(((rule, wajh.to_owned(), None), !cites.is_empty()));
     };
@@ -236,7 +237,7 @@ fn stops(b: &Stops) -> (IndexSet<(Seen, bool)>, OnWords<'_>) {
 fn rules<'a>(p: &Pack<'a>) -> OnWords<'a> {
     let items = p.pages.0.iter().flat_map(|p| p.view.lines.iter().flat_map(|l| &l.items).chain(p.var.0.iter().flat_map(|v| &v.1.0)));
     // (a word has an item for each combination of its options, most with the same rules)
-    let mut by: HashMap<Slot, Vec<&Own<'a>>> = HashMap::new();
+    let mut by: HashMap<Slot, Vec<&Own<'a>>> = HashMap::default();
     for i in items {
         let seen = by.entry(i.slot).or_default();
         for r in &i.rules {
@@ -253,7 +254,7 @@ fn rules<'a>(p: &Pack<'a>) -> OnWords<'a> {
 struct Names(Mutex<IndexSet<(String, String)>>);
 impl Names {
     fn numbered(&self, words: OnWords) -> Vec<(usize, Slot)> {
-        let mut by: HashMap<(Cow<str>, &str), Vec<Slot>> = HashMap::new();
+        let mut by: HashMap<(Cow<str>, &str), Vec<Slot>> = HashMap::default();
         for (rule, wajh, slot) in words {
             by.entry((rule, wajh)).or_default().push(slot);
         }
@@ -288,7 +289,7 @@ pub fn shown(build: &Path) -> Res<Shown> {
     };
     let all = ruwat.par_iter().map(of).collect::<Res<Vec<_>>>()?;
     let mut rulings: IndexMap<Seen, IndexSet<Rawi>> = IndexMap::new();
-    let mut words: HashMap<(usize, Slot), Vec<Rawi>> = HashMap::new();
+    let mut words: HashMap<(usize, Slot), Vec<Rawi>> = HashMap::default();
     let mut ruling = |r: Rawi, seen: Seen, cited: bool| {
         rulings.entry(seen).or_default().extend(cited.then_some(r));
     };

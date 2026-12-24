@@ -5,11 +5,11 @@ use crate::rawi::Ruwat;
 use crate::seg::{Boundary, Tags, Word, tag};
 use crate::slot::Slot;
 use crate::text;
+use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -300,7 +300,7 @@ impl Data {
         let (spine, saghir) = (spine?, saghir?.named);
         let index: HashMap<Slot, u32> = spine.iter().enumerate().map(|(i, w)| (w.slot, i as u32)).collect();
 
-        let mut placed: HashMap<Slot, Tags> = HashMap::new();
+        let mut placed: HashMap<Slot, Tags> = HashMap::default();
         for (name, slots) in tags? {
             let t = Tags::named(&name).ok_or_else(|| format!("tags.yaml: {name} is not a tag"))?;
             slots.into_iter().for_each(|s| *placed.entry(s).or_default() |= t);
@@ -318,7 +318,7 @@ impl Data {
 
         let sakin_stems = sakin_stems(&spine);
 
-        let (mut saghir_first, mut saghir_second) = (HashSet::new(), HashSet::new());
+        let (mut saghir_first, mut saghir_second) = (HashSet::default(), HashSet::default());
         for p in spine.windows(2) {
             let (a, b) = (&p[0], &p[1]);
             let pair = |s: Slot| placed.get(&s).is_some_and(|t| t.has(tag::SAGHIR_PAIR));
@@ -347,7 +347,7 @@ impl Data {
                 Entry { name: format!("{file}:{}", place.join(" ")), ..e }
             }));
         }
-        let mut booked: HashMap<Slot, Vec<u32>> = HashMap::new();
+        let mut booked: HashMap<Slot, Vec<u32>> = HashMap::default();
         for (i, e) in books.iter().enumerate() {
             for s in e.place.iter().collect::<IndexSet<_>>() {
                 booked.entry(*s).or_default().push(i as u32);

@@ -12,19 +12,20 @@ use crate::rules::{Ctx, Hit, Join, Passage, Reader, Rule, Site, Stratum, Touched
 use crate::seg::*;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref, Span};
-use crate::statements::{Answer, Choice, ChoiceKey, Hidden, KeyInfo, OnlyWhere, OrderIf, Pages, Rank};
+use crate::statements::{Answer, ByKey, Choice, ChoiceKey, Hidden, KeyInfo, OnlyWhere, OrderIf, Pages, Rank};
 use crate::vocab::{Key, Val, Vals};
 use crate::write;
 use crate::{joins, records};
+use foldhash::HashSet;
 use indexmap::IndexMap;
 use std::borrow::Cow;
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 /// The strata of a reading before the stop form.
 const BEFORE_STOP: [Stratum; 6] = [Stratum::A, Stratum::B, Stratum::B2, Stratum::C, Stratum::D, Stratum::E];
 /// Of Ḥafṣ's own readings, the most kept: every stop of the muṣḥaf is a passage of its own.
-const HAFS_KEPT: usize = 1 << 14;
+const HAFS_KEPT: usize = 1 << 16;
 
 /// A value a rule asked for, and what it did with it.
 #[derive(Clone, Debug)]
@@ -209,8 +210,8 @@ impl Engine {
             ran,
             sites: vec![],
             offered: Offered::default(),
-            avail: IndexMap::new(),
-            tied: IndexMap::new(),
+            avail: ByKey::default(),
+            tied: ByKey::default(),
             forms: vec![],
         };
         c.sites = c.kept(&c.ran, |a| a.i < c.span.all.len());
@@ -299,9 +300,9 @@ pub struct Choices<'e> {
     /// The questions that are a reader's choice, by their place in `ran.asked`, in the order they are listed.
     pub sites: Vec<usize>,
     pub offered: Offered,
-    pub avail: IndexMap<ChoiceKey, Arc<Ways>>,
+    pub avail: ByKey<Arc<Ways>>,
     /// The keys that take another's value.
-    pub tied: IndexMap<ChoiceKey, ChoiceKey>,
+    pub tied: ByKey<ChoiceKey>,
     /// The stop forms of the word stopped on, by label.
     pub forms: Vec<(String, Stop)>,
 }
@@ -550,7 +551,7 @@ impl<'e> Choices<'e> {
     /// The keys with two values or more that are no choice after all: every site of theirs is one `hidden` of `keys.yaml`
     /// names.
     pub fn hidden(&self) -> Vec<ChoiceKey> {
-        let mut out: IndexMap<ChoiceKey, bool> = IndexMap::new();
+        let mut out: ByKey<bool> = ByKey::default();
         for s in &self.sites {
             let a = &self.ran.asked[*s];
             let k = a.answer.key;

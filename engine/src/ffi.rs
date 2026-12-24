@@ -12,9 +12,9 @@ use crate::shown;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::validate;
+use foldhash::HashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -150,7 +150,7 @@ pub fn ask(q: &str) -> String {
         Ok(v) => ("ok", v),
         Err(e) => ("error", Value::String(e)),
     };
-    pyjson::dumps(&HashMap::from([(k, v)]), COMPACT).expect("an answer is JSON")
+    pyjson::dumps(&HashMap::from_iter([(k, v)]), COMPACT).expect("an answer is JSON")
 }
 
 /// `question` is `len` bytes of UTF-8. The answer ends in a zero byte; give it back to `mushaf_free`.

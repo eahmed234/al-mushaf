@@ -11,9 +11,9 @@ use crate::rawi::{Rawi, Ruwat};
 use crate::slot::Slot;
 use crate::sound::{is, madd_letter};
 use crate::text;
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::Deserialize;
-use std::collections::HashMap;
 use std::path::Path;
 use unicode_normalization::UnicodeNormalization;
 

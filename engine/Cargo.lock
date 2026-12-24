@@ -307,6 +307,7 @@ name = "mushaf-engine"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "foldhash",
  "indexmap",
  "mimalloc",
  "rayon",

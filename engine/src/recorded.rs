@@ -8,10 +8,11 @@ use crate::engine::Engine;
 use crate::pyjson::{self, COMPACT};
 use crate::rawi::Rawi;
 use crate::record::{Capture, capture, hashes};
+use foldhash::HashMap;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -65,7 +66,7 @@ struct Kept<T> {
 impl Record {
     pub fn load(file: PathBuf, kept: PathBuf) -> Res<Record> {
         let rows = match std::fs::read(&file) {
-            Err(_) => HashMap::new(),
+            Err(_) => HashMap::default(),
             Ok(b) => {
                 let f: File = serde_json::from_slice(&b).map_err(|e| format!("{}: {e}", file.display()))?;
                 if f.format != FORMAT {
@@ -79,7 +80,7 @@ impl Record {
 
     /// The rows read again, the long sūrahs first; `keep`: their captures are written beside the recorded ones.
     pub fn read(&self, e: &Engine, rows: &[Row], keep: bool) -> Res<Vec<Now>> {
-        let mut length: HashMap<u32, usize> = HashMap::new();
+        let mut length: HashMap<u32, usize> = HashMap::default();
         e.d.spine.iter().for_each(|w| *length.entry(w.slot.surah()).or_default() += 1);
         let mut todo = rows.to_vec();
         todo.sort_by_key(|r| (std::cmp::Reverse(length.get(&r.1)), *r));

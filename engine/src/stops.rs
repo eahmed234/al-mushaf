@@ -17,6 +17,7 @@ use crate::data::Res;
 use crate::decode::decode;
 use crate::difflib::{self, Tag};
 use crate::ends;
+use crate::engine::Engine;
 use crate::labels::{self, Label, Labels, WAQF, waqf_pages};
 use crate::pack::{self, At, packed};
 use crate::page::{Item, Mark, Note, Own, Pause, Range, Read, Render, Str, View, WordItem};
@@ -27,15 +28,16 @@ use crate::seg::{Seg, Silent, Vowel};
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::starts::{Begun, Resume};
-use crate::statements::ChoiceKey;
+use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::Key;
+use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use serde::de::{self, DeserializeOwned, MapAccess, Visitor};
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::hash::Hash;
 use std::rc::Rc;
@@ -115,7 +117,7 @@ fn hamzah_rules(c: &Choices, r: &Resolved) -> Res<HashSet<usize>> {
     let before = &r.ran.p.words[i];
     let changed = changed_hamzahs(before, &c.stopped(r)?);
     if changed.is_empty() {
-        return Ok(HashSet::new());
+        return Ok(HashSet::default());
     }
     let own = c.recorded(r).into_iter().map(|k| &r.ran.asked[k]).filter(|a| a.i == i);
     let speaks = own.map(|a| {
@@ -143,7 +145,7 @@ fn writing_only(items: &mut [WordItem<At>], x: Slot, gone: &HashSet<usize>) {
         (gone.contains(&n) || WRITING_AT_STOP.contains(&&*it.rules[*j].cat)).then_some(*j)
     };
     let mut out: HashSet<usize> = own.iter().enumerate().filter_map(unread).collect();
-    let mut into: HashMap<usize, usize> = HashMap::new();
+    let mut into: HashMap<usize, usize> = HashMap::default();
     let mut renamed = vec![];
     for j in &own {
         let Some(family) = stop_family(&it.rules[*j].cat).filter(|_| !out.contains(j)) else { continue };
@@ -289,7 +291,7 @@ impl Options {
         let hidden = c.hidden();
         let keys = c.avail.iter().filter(|(k, w)| !hidden.contains(k) && w.len() > 1);
         let keys = keys.map(|(k, w)| (*k, w.iter().map(|w| w.0.clone()).collect())).collect();
-        let mut out = Options { keys, sites: HashMap::new() };
+        let mut out = Options { keys, sites: HashMap::default() };
         for a in c.sites.iter().map(|s| &c.ran.asked[*s]) {
             let slot = c.span.all[a.i];
             if !set(slot, a.answer.base) {
@@ -332,11 +334,11 @@ struct StartRead {
 
 type Kept<K, V> = RefCell<HashMap<K, Rc<V>>>;
 
-/// One rāwī's stops and starts, each read once.
-pub struct Reads<'a> {
-    x: &'a Render,
+/// One rāwī's stops and starts, each read once. None of them depends on a layout.
+pub struct Reads {
+    e: &'static Engine,
     rawi: Rawi,
-    order: &'a [Slot],
+    order: &'static [Slot],
     stops: Kept<Slot, StopRead>,
     starts: Kept<(Slot, bool), StartRead>,
     /// Whole passages, for the pages and the checks.
@@ -359,10 +361,10 @@ fn once<K: Copy + Eq + Hash, V>(kept: &Kept<K, V>, k: K, make: impl FnOnce() -> 
     Ok(v)
 }
 
-impl<'a> Reads<'a> {
-    pub fn new(x: &'a Render, rawi: Rawi) -> Reads<'a> {
+impl Reads {
+    pub fn new(e: &'static Engine, rawi: Rawi) -> Reads {
         let (stops, starts, pages, begun) = Default::default();
-        Reads { x, rawi, order: &x.m.e.reads[rawi.index()], stops, starts, pages, begun }
+        Reads { e, rawi, order: &e.reads[rawi.index()], stops, starts, pages, begun }
     }
     fn at(&self, s: Slot) -> Option<usize> {
         self.order.binary_search(&s).ok()
@@ -380,7 +382,7 @@ impl<'a> Reads<'a> {
     }
     /// The first word of the passage that stops on `x`.
     fn from(&self, x: Slot) -> Res<Slot> {
-        let i = self.x.m.e.place(self.rawi, x)?;
+        let i = self.e.place(self.rawi, x)?;
         let near = self.order[i.saturating_sub(BEFORE)..=i].iter().rev().take_while(|s| s.surah() == x.surah());
         Ok(*near.last().unwrap_or(&x))
     }
@@ -388,18 +390,18 @@ impl<'a> Reads<'a> {
     /// A passage's words with their marks.
     fn read(&self, at: Read) -> Res<Rc<Words>> {
         let none = Chosen::new();
-        once(&self.pages, at, || self.x.m.e.choices(self.rawi, at.at, at.stop, &none, true)?.read(&none, true))
+        once(&self.pages, at, || self.e.choices(self.rawi, at.at, at.stop, &none, true)?.read(&none, true))
     }
     /// The same of one that begins with a fresh start, by his default way.
     fn read_begun(&self, at: Read) -> Res<Rc<Words>> {
-        once(&self.begun, at, || Ok(self.x.m.e.begun(self.rawi, at.at, at.stop)?.swap_remove(0).words))
+        once(&self.begun, at, || Ok(self.e.begun(self.rawi, at.at, at.stop)?.swap_remove(0).words))
     }
 
     fn stop(&self, x: Slot) -> Res<Rc<StopRead>> {
         once(&self.stops, x, || self.read_stop(x))
     }
     fn read_stop(&self, x: Slot) -> Res<StopRead> {
-        let (e, r) = (self.x.m.e, self.rawi);
+        let (e, r) = (self.e, self.rawi);
         let first = self.from(x)?;
         let c = e.choices(r, Ref::words(first, x), Some(true), &Chosen::new(), true)?;
         let default = c.resolve(&Chosen::new(), true)?;
@@ -414,7 +416,7 @@ impl<'a> Reads<'a> {
                     label: Some(label.clone()),
                     cites: form.pages(),
                     words: None,
-                    gone: HashSet::new(),
+                    gone: HashSet::default(),
                     ways: None,
                     again: e.resumes(r, x, Some(label))?,
                 };
@@ -470,9 +472,9 @@ impl<'a> Reads<'a> {
         once(&self.starts, (y, on), || self.read_start(y, on))
     }
     fn read_start(&self, y: Slot, on: bool) -> Res<StartRead> {
-        let i = self.x.m.e.place(self.rawi, y)?;
+        let i = self.e.place(self.rawi, y)?;
         let near = self.order[i..self.order.len().min(i + AFTER + 1)].iter().take_while(|s| s.surah() == y.surah());
-        let forms = self.x.m.e.begun(self.rawi, Ref::words(y, *near.last().unwrap_or(&y)), Some(!on))?;
+        let forms = self.e.begun(self.rawi, Ref::words(y, *near.last().unwrap_or(&y)), Some(!on))?;
         // (what every way of his to start on the word sets is no option at it)
         let set = |s: Slot, k: Key| s == y && forms.iter().all(|f| f.form.sets(k.name()));
         let options = Options::of(&forms[0].passage, set);
@@ -694,11 +696,10 @@ struct Canvas<'a> {
 type Put<'w> = HashMap<Slot, &'w Word<'static>>;
 
 impl<'a> Canvas<'a> {
-    fn new(own: &Reads<'a>, hafs: &Reads<'a>, page: u32) -> Res<Canvas<'a>> {
-        let x = own.x;
+    fn new(x: &'a Render, own: &Reads, hafs: &Reads, page: u32) -> Res<Canvas<'a>> {
         let read = x.read_of(own.rawi, x.l.page(page)?, &Chosen::new())?;
         let (words, his) = (own.read(read)?, hafs.read(read)?);
-        let view = packed(x.view(own.rawi, Some(page), x.l.page(page)?, &Chosen::new(), &words, &his)?)?;
+        let view = packed(&x.view(own.rawi, Some(page), x.l.page(page)?, &Chosen::new(), &words, &his)?)?;
         let base = items(view.clone());
         let place = base.iter().enumerate().map(|(i, w)| (w.slot, i)).collect();
         Ok(Canvas { x, page, rawi: own.rawi, read, words, hafs: his, view, base, place })
@@ -708,7 +709,7 @@ impl<'a> Canvas<'a> {
         let words: Vec<&Word> = self.words.iter().map(|w| put(mine, w)).collect();
         let hafs: Vec<&Word> = self.hafs.iter().map(|w| put(his, w)).collect();
         let rows = self.x.l.page(self.page)?;
-        Ok(items(packed(self.x.view(self.rawi, Some(self.page), rows, &Chosen::new(), &words, &hafs)?)?))
+        Ok(items(packed(&self.x.view(self.rawi, Some(self.page), rows, &Chosen::new(), &words, &hafs)?)?))
     }
 }
 fn put<'w>(with: &Put<'w>, w: &'w Word<'static>) -> &'w Word<'static> {
@@ -755,7 +756,7 @@ impl Plan {
     }
     /// The options on a word the stop redraws, in its reading.
     fn keys(&self, drawn: &HashSet<Slot>) -> Vec<StopKey> {
-        let mut out: IndexMap<ChoiceKey, &Vec<String>> = IndexMap::new();
+        let mut out: ByKey<&Vec<String>> = ByKey::default();
         for o in [Some(&self.stop.options), self.start.as_ref().map(|s| &s.options)].into_iter().flatten() {
             for (k, wujuh) in o.keys.iter().filter(|(k, _)| o.sites.get(k).is_some_and(|s| !s.is_disjoint(drawn))) {
                 out.entry(*k).or_insert(wujuh);
@@ -775,7 +776,7 @@ impl Plan {
         for (value, pages, words) in &by.values {
             let mut drawn = Drawn::new();
             if let Some(w) = words.iter().flatten().find(|w| w.slot == self.x) {
-                let (mut mine, mut his) = (Put::new(), Put::new());
+                let (mut mine, mut his) = (Put::default(), Put::default());
                 self.put(0, reads, &mut mine, &mut his);
                 mine.insert(self.x, w);
                 let mut its = page.with(&mine, &his)?;
@@ -814,14 +815,14 @@ impl Plan {
 }
 
 /// The stop on every word of a rāwī's page. `hafs`: Ḥafṣ's, the same for every rāwī of the page.
-pub fn page_stops(own: &Reads, hafs: &Reads, page: u32) -> Res<PageStops> {
-    let canvas = Canvas::new(own, hafs, page)?;
+pub fn page_stops(x: &Render, own: &Reads, hafs: &Reads, page: u32) -> Res<PageStops> {
+    let canvas = Canvas::new(x, own, hafs, page)?;
     let plans = canvas.base.iter().map(|w| Plan::new(own, hafs, &canvas, w.slot)).collect::<Res<Vec<_>>>()?;
     let mut drawn: Vec<Vec<Option<Drawn<Delta>>>> = plans.iter().map(|p| vec![None; p.stop.forms.len()]).collect();
     for phase in 0..STRIDE {
         let group = || (phase..plans.len()).step_by(STRIDE);
         for k in 0..group().map(|i| plans[i].stop.forms.len()).max().unwrap_or(0) {
-            let (mut mine, mut his) = (Put::new(), Put::new());
+            let (mut mine, mut his) = (Put::default(), Put::default());
             let who: Vec<usize> = group().filter(|i| plans[*i].put(k, (own, hafs), &mut mine, &mut his)).collect();
             if who.is_empty() {
                 continue;
@@ -959,7 +960,7 @@ fn rule_names<'a>(x: &'a Render, l: &Labels, items: impl Iterator<Item = &'a Del
 }
 
 fn way_labels<'a>(l: &Labels, ways: impl Iterator<Item = &'a WaysRow>) -> WayLabels {
-    let (mut ends, mut lengths) = (HashSet::new(), HashSet::new());
+    let (mut ends, mut lengths) = (HashSet::default(), HashSet::default());
     for (e, v) in ways.flat_map(|w| w.0.iter().chain(&w.1)) {
         ends.insert(&**e);
         lengths.extend(v.as_deref());
@@ -1074,21 +1075,17 @@ impl Bundle {
     }
 }
 
-/// The bundle of each rāwī of these pages, which are of one: Ḥafṣ's stops on a page are read once for all of them.
-pub fn bundles(x: &Render, l: &Labels, ruwat: &[Rawi], pages: &[u32]) -> Vec<Res<Bundle>> {
-    let mut of: Vec<Res<Vec<(u32, PageStops)>>> = ruwat.iter().map(|_| Ok(vec![])).collect();
-    for p in pages {
-        let hafs = Reads::new(x, Rawi::HAFS);
-        for (r, out) in ruwat.iter().zip(&mut of) {
-            let Ok(done) = out else { continue };
-            match page_stops(&Reads::new(x, *r), &hafs, *p) {
-                Ok(s) => done.push((*p, s)),
-                Err(e) => *out = Err(format!("{} p{p}: {e}", r.name())),
-            }
-        }
-    }
-    let name = bundle_name(pages.first().copied().unwrap_or(1));
-    ruwat.iter().zip(of).map(|(r, ps)| Ok(Bundle::new(x, l, *r, name.clone(), ps?))).collect()
+/// A rāwī's bundles of these pages, each a layout's; pages of the same words in two layouts are made together, so that a
+/// stop is read once for both. `hafs`: Ḥafṣ's own reads, the same for every rāwī.
+pub fn bundles(l: &Labels, own: &Reads, hafs: &Reads, of: &[(&Render, &[u32])]) -> Res<Vec<Bundle>> {
+    let made = of.iter().map(|(x, pages)| {
+        let stops = pages.iter().map(|p| {
+            let s = page_stops(x, own, hafs, *p).map_err(|e| format!("{} {} p{p}: {e}", own.rawi.name(), x.l.name))?;
+            Ok((*p, s))
+        });
+        Ok(Bundle::new(x, l, own.rawi, bundle_name(pages[0]), stops.collect::<Res<_>>()?))
+    });
+    made.collect()
 }
 
 #[cfg(test)]
@@ -1142,7 +1139,7 @@ mod tests {
         let near = WordItem { bars, ..word(y, "ب", vec![rule("munfasil", "w")]) };
         let marks = [2, 4].map(|k| Mark { rule: At(X, k), cp: vec![[0, 1]] }).to_vec();
         let mut its = [WordItem { marks, ..word(X, "ب", rules) }, near];
-        writing_only(&mut its, X, &HashSet::from([2]));
+        writing_only(&mut its, X, &HashSet::from_iter([2]));
         let left: Vec<&str> = its[0].rules.iter().map(|r| &*r.cat).collect();
         assert_eq!(left, ["imala_listed", "madd_arid"]);
         assert_eq!(its[0].marks, [Mark { rule: At(X, 1), cp: vec![[0, 1]] }]);
@@ -1154,11 +1151,11 @@ mod tests {
     #[test]
     fn hamzahs_changed_at_the_stop() {
         let of = |t: &str| decode(t).unwrap().segs;
-        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبا")), HashSet::from([2]));
-        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبء")), HashSet::new());
+        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبا")), HashSet::from_iter([2]));
+        assert_eq!(changed_hamzahs(&of("ءبء"), &of("ءبء")), HashSet::default());
         let mut eased = of("ءبء");
         eased[0].tashil = true;
-        assert_eq!(changed_hamzahs(&of("ءبء"), &eased), HashSet::from([0]));
+        assert_eq!(changed_hamzahs(&of("ءبء"), &eased), HashSet::from_iter([0]));
     }
 
     #[test]

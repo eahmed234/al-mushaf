@@ -9,10 +9,10 @@ use crate::rawi::Rawi;
 use crate::seg::Tags;
 use crate::slot::Slot;
 use crate::vocab::{Key, Val, ValSet, Vals};
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::Deserialize;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::fmt;
 use std::path::Path;
 
@@ -248,6 +248,9 @@ impl fmt::Display for ChoiceKey {
     }
 }
 
+/// Something of each of a passage's keys, in their order.
+pub type ByKey<V> = IndexMap<ChoiceKey, V, foldhash::fast::RandomState>;
+
 /// What a rāwī reads for a key at a site.
 #[derive(Clone, Copy, Debug)]
 pub struct Answer {
@@ -295,7 +298,7 @@ struct Cand {
 
 pub struct Statements {
     pub list: Vec<Statement>,
-    pub keys: IndexMap<Key, KeyInfo>,
+    pub keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>,
     takes: Vec<Option<ValSet>>,
     cat: Vec<Key>,
     /// By key: the statements of every site, and those of a tag.
@@ -324,15 +327,15 @@ impl Statements {
         self.keys.iter().filter(|(_, i)| i.cat.is_some()).map(|(k, _)| *k)
     }
 
-    fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo>, lemmas: IndexMap<String, Vec<Slot>>, edition: Edition) -> Res<Statements> {
+    fn new(rows: Vec<Row>, keys: IndexMap<Key, KeyInfo, foldhash::fast::RandomState>, lemmas: IndexMap<String, Vec<Slot>>, edition: Edition) -> Res<Statements> {
         let n = Key::ALL.len();
         let mut s = Statements {
             list: Vec::new(),
             takes: Key::ALL.iter().map(|k| Some(keys.get(k)?.values.as_ref()?.iter().copied().collect())).collect(),
             cat: Key::ALL.iter().map(|k| keys.get(k).and_then(|i| i.cat).unwrap_or(*k)).collect(),
             any: vec![Vec::new(); n],
-            placed: HashMap::new(),
-            refile: HashMap::new(),
+            placed: HashMap::default(),
+            refile: HashMap::default(),
             keys,
         };
         for r in rows {
@@ -496,7 +499,7 @@ pub struct Choice {
 }
 impl Default for Choice {
     fn default() -> Choice {
-        Choice { any: [None; Key::ALL.len()], at: HashMap::new(), start: HashMap::new() }
+        Choice { any: [None; Key::ALL.len()], at: HashMap::default(), start: HashMap::default() }
     }
 }
 

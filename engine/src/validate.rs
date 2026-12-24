@@ -14,11 +14,12 @@ use crate::slot::Slot;
 use crate::starts::When;
 use crate::statements::{Edition, LEMMA, META, PLACE, Weight, top};
 use crate::{base, ends, joins, text};
+use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -187,10 +188,10 @@ impl<'a> Written<'a> {
     pub fn new(statements: &'a Value, keys: &'a Value, lemmas: &Value) -> Written<'a> {
         let mut w = Written {
             keys,
-            placed: HashMap::new(),
-            lemmas: HashMap::new(),
-            refile: HashMap::new(),
-            any: HashMap::new(),
+            placed: HashMap::default(),
+            lemmas: HashMap::default(),
+            refile: HashMap::default(),
+            any: HashMap::default(),
         };
         for s in statements.as_array().into_iter().flatten() {
             let (rule, at) = (show(&s["rule"]), &s["where"]);
@@ -275,7 +276,7 @@ impl<'a> Written<'a> {
     }
     /// Every key and place a statement of a place or a lemma names, sorted.
     fn sites(&self) -> BTreeSet<(&'a str, &str)> {
-        let mut of: HashMap<String, Vec<&str>> = HashMap::new();
+        let mut of: HashMap<String, Vec<&str>> = HashMap::default();
         for (k, _) in rows(self.keys) {
             self.rules(k).into_iter().for_each(|(r, _)| of.entry(r).or_default().push(k));
         }
@@ -285,7 +286,7 @@ impl<'a> Written<'a> {
     /// The place of every site, with a verdict on the key read there and its candidates in each edition. It is the same
     /// wherever they are, and most places share theirs: each is judged once.
     fn judged<T: Clone>(&self, judge: impl Fn(&str, &[Cand]) -> T) -> Vec<(&str, [T; 2])> {
-        let mut seen: HashMap<(String, Vec<(Weight, *const Value)>), T> = HashMap::new();
+        let mut seen: HashMap<(String, Vec<(Weight, *const Value)>), T> = HashMap::default();
         let mut at = |k: &str, p: &str, edition: &str| {
             let key = self.read_as(k, p);
             let cands = self.candidates(&key, p, edition);
@@ -479,12 +480,12 @@ fn rasm(w: &Words, root: &Path, table: &Value, tags: &Value) -> Res<Vec<String>>
         }
     }
     // (a farsh word is named as it is read: Warsh's ibdāl of أرأيت)
-    let mut words: HashMap<String, IndexSet<String>> = HashMap::new();
+    let mut words: HashMap<String, IndexSet<String>> = HashMap::default();
     let farsh = w.farsh.as_ref().map_err(refused)?.iter().flat_map(|(s, ts)| ts.iter().map(move |t| (s, t)));
     for (s, t) in w.spine.iter().map(|x| (&x.slot, &x.text)).chain(farsh) {
         words.entry(plain(t)).or_default().insert(s.to_string());
     }
-    let mut named: HashMap<(String, String), String> = HashMap::new();
+    let mut named: HashMap<(String, String), String> = HashMap::default();
     for r in table["rows"].as_array().into_iter().flatten() {
         let mut say = |m: String| out.push(format!("waqf_rasm.yaml {}: {m}", show(&r["id"])));
         unknown(r, &["id", "what", "place", "tag", "words", "ends", "after_fath", "who"])
@@ -551,7 +552,7 @@ fn stop_ends(w: &Words, table: &Value) -> Res<Vec<String>> {
         }
     }
     // a word: the spine's words where it is read, and whether a hamzat waṣl comes next
-    let mut at: HashMap<String, Vec<(&SpineWord, bool)>> = HashMap::new();
+    let mut at: HashMap<String, Vec<(&SpineWord, bool)>> = HashMap::default();
     let farsh: HashMap<Slot, &Vec<String>> = w.farsh.as_ref().map_err(refused)?.iter().map(|(s, t)| (*s, t)).collect();
     for p in w.spine.windows(2) {
         for t in [&p[0].text].into_iter().chain(farsh.get(&p[0].slot).into_iter().copied().flatten()) {
@@ -596,7 +597,7 @@ fn starts(w: &Words, root: &Path, table: &Value) -> Res<Vec<String>> {
             say(format!("{} is not a value of {k}", quoted(v)));
         }
     }
-    let mut named: HashMap<(String, String, String), String> = HashMap::new();
+    let mut named: HashMap<(String, String, String), String> = HashMap::default();
     for (part, fields) in [
         ("rows", &["id", "what", "place", "when", "who"][..]),
         ("resume", &["id", "what", "place", "from", "form", "keep", "who"]),

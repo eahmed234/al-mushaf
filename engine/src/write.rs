@@ -206,49 +206,59 @@ pub fn starts(segs: &[Seg]) -> Vec<usize> {
     segs.iter().enumerate().filter(|(_, s)| !s.attached()).map(|(i, _)| i).collect()
 }
 
-/// The word's written clusters, with no boundary sign: `text::letters` of its text, without writing it.
-pub fn clusters(segs: &[Seg]) -> Result<Vec<Cl>, Bad> {
+/// Each written cluster of the word in turn.
+fn each(segs: &[Seg], mut f: impl FnMut(Cl)) -> Result<(), Bad> {
     if segs.first().is_some_and(|s| s.attached()) {
         return Err("an attached small letter needs a letter before it".into());
     }
-    let mut out = Vec::with_capacity(segs.len());
     let mut i = 0;
     while i < segs.len() {
         let mut j = i + 1;
         while j < segs.len() && segs[j].attached() {
             j += 1;
         }
-        out.push(cluster(&segs[i..j], false)?);
+        f(cluster(&segs[i..j], false)?);
         i = j;
     }
+    Ok(())
+}
+
+/// The word's written clusters, with no boundary sign: `text::letters` of its text, without writing it.
+pub fn clusters(segs: &[Seg]) -> Result<Vec<Cl>, Bad> {
+    let mut out = Vec::with_capacity(segs.len());
+    each(segs, |c| out.push(c))?;
     Ok(out)
 }
 
 /// The segments' text with no boundary sign.
 pub fn bare(segs: &[Seg]) -> Result<String, Bad> {
-    Ok(T::join(&clusters(segs)?))
+    // (a letter and its marks are two or three characters of two bytes)
+    let mut out = String::with_capacity(6 * segs.len() + 6);
+    each(segs, |c| out.extend(c.chars()))?;
+    Ok(out)
 }
 
 /// The word's text: its clusters, then the overline, the pause sign and the sajdah sign of `end`.
 pub fn write(segs: &[Seg], end: &Boundary) -> Result<String, Bad> {
-    let text = bare(segs)?;
+    let mut text = bare(segs)?;
     if end.is_none() {
         return Ok(text);
     }
     if end.pause_back.is_some_and(|b| b == 0 || end.pause.is_none()) || end.line_back.is_some_and(|b| b == 0 || !end.line) {
         return Err("a boundary sign written early that is not there".into());
     }
-    let mut cs: Vec<char> = text.chars().collect();
     for (glyph, back) in [(end.line.then_some(SAJDAH_LINE), end.line_back), (end.pause.map(pause_glyph), end.pause_back)] {
         let Some(g) = glyph else { continue };
         let back = back.unwrap_or(0) as usize;
-        if back + 1 > cs.len() {
-            return Err(format!("a boundary mark {back} code points before the end of a text of {}", cs.len()));
+        let n = text.chars().count();
+        if back + 1 > n {
+            return Err(format!("a boundary mark {back} code points before the end of a text of {n}"));
         }
-        cs.insert(cs.len() - back, g);
+        let at = text.char_indices().nth(n - back).map_or(text.len(), |x| x.0);
+        text.insert(at, g);
     }
     if end.sajdah {
-        cs.push(SAJDAH);
+        text.push(SAJDAH);
     }
-    Ok(cs.into_iter().collect())
+    Ok(text)
 }

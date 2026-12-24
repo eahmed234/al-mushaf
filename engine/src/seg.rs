@@ -37,6 +37,19 @@ names! { Pause { Sala = "sala", Qala = "qala", Lazim = "lazim", Jaiz = "jaiz", M
 
 /// The rasm letters: the base characters that are a letter of the skeleton.
 pub const LETTERS: &str = "ابتثجحخدذرزسشصضطظعغفقكلمنهويةى";
+/// The same as bits from U+0600 on: the writer asks it of every segment it writes.
+const LETTER_BITS: u128 = {
+    let (s, mut bits, mut i) = (LETTERS.as_bytes(), 0, 0);
+    while i < s.len() {
+        // (two bytes each in UTF-8)
+        bits |= 1 << ((s[i] as u32 & 31) << 6 | s[i + 1] as u32 & 63) - 0x600;
+        i += 2;
+    }
+    bits
+};
+fn is_rasm_letter(c: char) -> bool {
+    (c as u32).checked_sub(0x600).is_some_and(|i| i < 128 && LETTER_BITS >> i & 1 == 1)
+}
 
 /// A rasm letter a hamzah stands on.
 pub fn is_seat(c: Option<char>) -> bool {
@@ -264,7 +277,7 @@ impl Seg {
         if self.small.is_some() && self.hamzah.is_some() && !(self.small == Some(Small::Alif) && self.tashil) {
             return Some("the only small letter that is a hamzah is a small alif with tas-hīl");
         }
-        if self.rasm.is_some_and(|c| !LETTERS.contains(c)) {
+        if self.rasm.is_some_and(|c| !is_rasm_letter(c)) {
             return Some("not a rasm letter");
         }
         if on_seat && !(is_seat(self.rasm) || self.tatweel || self.small == Some(Small::Alif)) {
@@ -348,3 +361,14 @@ impl std::ops::DerefMut for Word {
 }
 
 const _: () = assert!(TAG_NAMES.len() <= 128);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_letters_as_bits() {
+        let wrong = (0..=char::MAX as u32).filter_map(char::from_u32).find(|c| is_rasm_letter(*c) != LETTERS.contains(*c));
+        assert_eq!(wrong, None);
+    }
+}

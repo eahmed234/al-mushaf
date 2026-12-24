@@ -5,7 +5,7 @@
 //! `randrange(stop)`. The generator is MT19937 (`_randommodule.c`), the methods those of `Lib/random.py` (3.14).
 //! `tests/pycompat.rs` holds all of it to the Python on the machine.
 
-use std::collections::HashSet;
+use foldhash::HashSet;
 
 use sha2::{Digest, Sha512};
 
@@ -163,7 +163,7 @@ impl Random {
                 })
                 .collect();
         }
-        let mut seen = HashSet::with_capacity(k);
+        let mut seen = HashSet::with_capacity_and_hasher(k, Default::default());
         (0..k)
             .map(|_| {
                 let mut j = self.randrange(n);

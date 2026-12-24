@@ -15,9 +15,9 @@ use crate::records::Word;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::text::{self, WASL, ZERO};
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::path::Path;
 
 /// A start on a word.

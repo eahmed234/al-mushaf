@@ -13,9 +13,9 @@
 use super::*;
 use crate::data::yaml;
 use crate::sound::{is, madd_letter};
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::Deserialize;
-use std::collections::HashMap;
 use std::path::Path;
 
 /// An enum whose values have the names the data and the records call them by.
@@ -91,7 +91,7 @@ impl Table {
             Ok(())
         }
         let f: File = yaml(&dir.join("zaid_letters.yaml"))?;
-        let mut t = Table { prefix: HashMap::new(), madd: HashMap::new() };
+        let mut t = Table { prefix: HashMap::default(), madd: HashMap::default() };
         for (form, n) in f.prefix.zaid.into_iter().chain(f.prefix.root.into_iter().map(|(k, r)| (k, r.zaid))) {
             put(&mut t.prefix, form, n)?;
         }

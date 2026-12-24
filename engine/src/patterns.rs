@@ -4,9 +4,9 @@ use crate::data::{Res, yaml};
 use crate::seg::{Tags, tag};
 use crate::slot::Slot;
 use crate::text::*;
+use foldhash::{HashMap, HashSet};
 use regex::Regex;
 use serde::Deserialize;
-use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::LazyLock;
 

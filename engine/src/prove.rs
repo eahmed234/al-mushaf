@@ -11,9 +11,9 @@ use crate::rules::waqf::Combo;
 use crate::span::Chosen;
 use crate::statements::ChoiceKey;
 use crate::vocab::{Val, Vals};
+use foldhash::HashSet;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::collections::HashSet;
 
 /// What the engine says of a combination that may not be read.
 pub const REFUSED: &str = "taḥrīr";
@@ -119,7 +119,7 @@ fn without_stop(x: &Render, p: &Pack, choice: &Chosen) -> Res<Option<HashSet<Str
     }
     let joins: Chosen = choice.iter().filter(|(k, _)| k.starts_with("bayn_")).map(|(k, v)| (k.clone(), v.clone())).collect();
     let c = x.m.e.choices(p.rawi, read.at, read.stop, &joins, false)?;
-    Ok(Some(avail(&c, &HashSet::new()).keys.keys().map(|k| k.to_string()).collect()))
+    Ok(Some(avail(&c, &HashSet::default()).keys.keys().map(|k| k.to_string()).collect()))
 }
 
 /// What was compared, and what failed.

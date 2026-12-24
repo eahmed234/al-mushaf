@@ -85,7 +85,7 @@ fn arabic(n: u32) -> String {
 /// The word of a whole āyah or a run of them, as it is written without its pause sign.
 fn text(r: &str, at: &str, s: &str) -> String {
     let ws = X.m.read(rawi(r), Ref::parse(at).unwrap(), None, &Chosen::new(), false).unwrap();
-    split_pause(ws.iter().find(|w| w.slot == slot(s)).unwrap().text.as_ref().unwrap()).unwrap().0
+    split_pause(ws.iter().find(|w| w.slot == slot(s)).unwrap().text.as_ref().unwrap()).unwrap().0.into_owned()
 }
 
 /// Every range of the view covers exactly the letters the reading's rules name there, and the rules are the reading's.

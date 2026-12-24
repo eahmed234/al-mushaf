@@ -44,7 +44,7 @@ fn the_pages_there_are() {
 /// has placed none, and a bar stands for it. These follow the page and not the reading, and are left out.
 type Said = WordItem<Own>;
 fn said(x: &Render, r: Rawi, n: u32) -> Vec<Said> {
-    let v = packed(page(x, r, n)).unwrap();
+    let v = packed(&page(x, r, n)).unwrap();
     let cut: HashSet<At> = v.words().flat_map(|w| &w.notes).filter(|n| n.kind == "mark_off_page").map(|n| n.rule).collect();
     let rules: HashMap<At, Own> = v.words().flat_map(|w| w.rules.iter().zip(0..).map(|(o, k)| {
         let at = At(w.slot, k);
@@ -105,7 +105,7 @@ fn a_rule_of_the_word_after_the_page() {
     assert_eq!((last.slot, of.slot, of.off_page), (slot("6:8:6"), Some(slot("6:8:7")), true));
     assert_eq!(p.resolve(&Chosen::new()).unwrap(), v);
     v.rules.as_mut().unwrap().rotate_right(1);
-    assert!(packed(v).unwrap_err().contains("out of the page's order"));
+    assert!(packed(&v).unwrap_err().contains("out of the page's order"));
 }
 
 /// A word item's text with its pause sign.

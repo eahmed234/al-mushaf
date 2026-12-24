@@ -13,10 +13,11 @@ use crate::rules::waqf::Position;
 use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::statements::Pages;
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Everything a row reads.
 #[derive(Serialize)]
@@ -88,7 +89,7 @@ pub fn digest(x: &impl Serialize) -> String {
 /// meet on a word.
 fn switches<'e>(c: &Choices<'e>, list: &IndexMap<String, IndexMap<String, Pages>>, plain: &[Word<'e>]) -> Vec<Switch<'e>> {
     let default = by_slot(plain);
-    let mut done: HashMap<Vec<(String, String)>, Read> = HashMap::new();
+    let mut done: HashMap<Vec<(String, String)>, Read> = HashMap::default();
     let mut out = vec![];
     let mut read = |pairs: &[(&String, &String)]| -> bool {
         let choice: Chosen = pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();

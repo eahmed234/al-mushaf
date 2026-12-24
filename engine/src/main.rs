@@ -213,18 +213,18 @@ fn build(a: &mut Args, place: &Place, ruwat: &[&str]) -> Res<bool> {
     let e = place.mushaf()?.e;
     // (every layout read before one is built)
     let all = layouts.iter().map(|l| place.render(Mushaf::new(e), l)).collect::<Res<Vec<_>>>()?;
+    let t = Instant::now();
+    let builds = all.iter().map(|x| Build::new(x, &place.root, &folder(&out, x.l.name))).collect::<Res<Vec<_>>>()?;
     let mut right = true;
-    for x in all {
-        let t = Instant::now();
-        let l = &x.l;
-        let Found { proof, stops, madd } = Build::new(&x, &place.root, &folder(&out, l.name))?.run(&ruwat, deep)?;
-        println!("{}: {} ruwāt, {} pages each, in {:.0} s", l.name, ruwat.len(), l.numbers().count(), t.elapsed().as_secs_f64());
+    for (x, Found { proof, stops, madd }) in all.iter().zip(build::run(&builds, &ruwat, deep)?) {
+        println!("{}: {} ruwāt, {} pages each", x.l.name, ruwat.len(), x.l.numbers().count());
         println!("proof: {} readings and row combinations compared, {} refused by both, {} wrong", proof.cases, proof.refused, proof.failures.len());
         build::report(&proof, 20).iter().for_each(|l| println!("  {l}"));
         println!("stops: {deep} pages of each rāwī read again from whole passages, {} faults", stops.len());
         stops.iter().take(20).for_each(|l| println!("  {l}"));
         right &= madd_report(madd) && proof.failures.is_empty() && stops.is_empty();
     }
+    println!("built in {:.0} s", t.elapsed().as_secs_f64());
     Ok(right)
 }
 

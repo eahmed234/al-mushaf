@@ -7,21 +7,21 @@ use crate::catalogue::catalogue;
 use crate::data::Res;
 use crate::labels::Labels;
 use crate::madd_data::{self, MaddData};
-use crate::pack::{self, Facts, Pack, SCHEMA, bundle};
-use crate::page::Render;
+use crate::pack::{self, At, Facts, Pack, SCHEMA, bundle};
+use crate::page::{Render, View, words_of};
 use crate::prove::{self, Proof};
 use crate::pyjson::{self, COMPACT, INDENTED, PLAIN, Style};
 use crate::pyrandom::Random;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
-use crate::span::Chosen;
-use crate::stops::{self, checks};
+use crate::stops::{self, Reads, checks};
 use crate::validity::{self, Validity};
+use foldhash::HashMap;
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// Readings of one page tried against the engine, and row combinations tried where there are too many for all of them.
@@ -35,6 +35,9 @@ pub const STOP_PAGES: usize = 4;
 /// after it is read without that rule, so `next_word_rules` finds the sākin hamzah's rule too many. The stops themselves are
 /// read right.
 const UNSETTLED: [Slot; 2] = [Slot::new(7, 111, 2), Slot::new(26, 36, 2)];
+/// The bundles of the first layout whose stops are made in one run, with the other layouts' of about the same words. In a
+/// longer run fewer stops are read twice, at the edges of a bundle that two runs share, and more are held.
+const RUN: usize = 2;
 
 /// The bundles of the packs, or of the stops, by `rāwī/pNNN-NNN`.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -93,6 +96,81 @@ fn sha(text: &str) -> String {
     Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The files of these ruwāt in every layout, and the proof of each layout's. An index keeps the other ruwāt of a build before
+/// it. `stop_pages`: how many pages of each rāwī have their stops read again from whole passages.
+pub fn run(layouts: &[Build], ruwat: &[Rawi], stop_pages: usize) -> Res<Vec<Found>> {
+    let (mut catalogues, mut proofs, mut deep) = (vec![], vec![], vec![]);
+    for b in layouts {
+        let (of, proof, seed) = b.packs(ruwat)?;
+        catalogues.push(of);
+        proofs.push(proof);
+        deep.push(b.deep(ruwat, &seed, stop_pages));
+    }
+    let stops = stops(layouts, ruwat, &catalogues, &deep)?;
+    let of = layouts.iter().zip(proofs).zip(stops);
+    of.map(|((b, proof), stops)| Ok(Found { proof, stops, madd: b.madd.problems(ruwat, &b.madd.packed()?)? })).collect()
+}
+
+/// The pages of every layout by bundle, in runs of about the same words: each a layout's place and the bundle's pages. The
+/// first layout's bundles are cut into runs, and another's is in the run that has the first word of its middle page.
+fn runs(layouts: &[Build]) -> Res<Vec<Vec<(usize, Vec<u32>)>>> {
+    let bundles = |b: &Build| -> Vec<Vec<u32>> {
+        let pages: Vec<u32> = b.x.l.numbers().collect();
+        pages.chunk_by(|a, b| bundle(*a) == bundle(*b)).map(|p| p.to_vec()).collect()
+    };
+    let first = |b: &Build, page: u32| -> Res<Slot> {
+        let word = words_of(b.x.l.page(page)?).flatten().next().copied();
+        word.ok_or_else(|| format!("{}: page {page} has no word", b.x.l.name))
+    };
+    let Some(b) = layouts.first() else { return Ok(vec![]) };
+    let mut out: Vec<Vec<_>> = bundles(b).chunks(RUN).map(|c| c.iter().map(|p| (0, p.clone())).collect()).collect();
+    let from: Vec<Slot> = out.iter().map(|run: &Vec<(usize, Vec<u32>)>| first(b, run[0].1[0])).collect::<Res<_>>()?;
+    for (i, b) in layouts.iter().enumerate().skip(1) {
+        for p in bundles(b) {
+            let word = first(b, p[p.len() / 2])?;
+            out[from.partition_point(|s| *s <= word).saturating_sub(1)].push((i, p));
+        }
+    }
+    Ok(out)
+}
+
+/// The stop data of these ruwāt in every layout, and what is wrong with each layout's. A stop does not depend on the layout,
+/// and Ḥafṣ's is beside every rāwī's: each is read once for all, a run of the muṣḥaf at a time. `deep`: by layout and rāwī.
+fn stops(layouts: &[Build], ruwat: &[Rawi], catalogues: &[Vec<checks::Catalogue>], deep: &[Vec<Vec<u32>>]) -> Res<Vec<Vec<String>>> {
+    let of = |run: Vec<(usize, Vec<u32>)>| -> Res<Vec<(usize, String, Bundle, Vec<String>)>> {
+        let (e, names) = (layouts[0].x.m.e, &layouts[0].names);
+        let parts: Vec<(&Render, &[u32])> = run.iter().map(|(i, pages)| (layouts[*i].x, &pages[..])).collect();
+        let hafs = Reads::new(e, Rawi::HAFS);
+        let mut out = vec![];
+        for (n, r) in ruwat.iter().enumerate() {
+            // (on his own pages Ḥafṣ is beside himself)
+            let own = if *r == Rawi::HAFS { &hafs } else { &Reads::new(e, *r) };
+            for (b, (i, pages)) in stops::bundles(names, own, &hafs, &parts)?.into_iter().zip(&run) {
+                let (l, p) = (&layouts[*i], &catalogues[*i][n]);
+                let text = b.json()?;
+                let name = format!("{}/{}", b.rawi.name(), b.bundle);
+                write(&l.stops.join(l.x.l.name).join(format!("{name}.json")), &text)?;
+                let views = l.views_of(&name)?;
+                let found = checks::of_bundle(l.x, names, &b, p, &views, &deep[*i][n])?;
+                let files = vec![sha(&text)[..16].to_owned()];
+                out.push((*i, name, Bundle { pages: pages.clone(), widen: 0, bytes: text.len() as u64, files }, found));
+            }
+        }
+        Ok(out)
+    };
+    let all: Vec<_> = runs(layouts)?.into_par_iter().with_max_len(1).map(of).collect::<Res<_>>()?;
+    let mut found: Vec<Vec<String>> = vec![vec![]; layouts.len()];
+    let mut bundles: Vec<Vec<(String, Bundle)>> = layouts.iter().map(|_| vec![]).collect();
+    for (i, name, b, wrong) in all.into_iter().flatten() {
+        bundles[i].push((name, b));
+        found[i].extend(wrong);
+    }
+    for (l, bundles) in layouts.iter().zip(bundles) {
+        index(&l.stops.join(l.x.l.name), stops::SCHEMA, bundles.into_iter())?;
+    }
+    Ok(found)
+}
+
 /// An index written again: these bundles, and those of the ruwāt the build did not make. Its text.
 fn index(dir: &Path, schema: u32, made: impl Iterator<Item = (String, Bundle)>) -> Res<String> {
     let f = dir.join("index.json");
@@ -112,9 +190,9 @@ impl Build<'_> {
         Ok(Build { x, names, places, packs, views, stops, madd })
     }
 
-    /// The files of these ruwāt, and the proof. An index keeps the other ruwāt of a build before it. `stop_pages`: how
-    /// many pages of each rāwī have their stops read again from whole passages.
-    pub fn run(&self, ruwat: &[Rawi], stop_pages: usize) -> Res<Found> {
+    /// The packs of these ruwāt and all that is made from them: each one's catalogue of options, the proof, and the seed of
+    /// what is drawn.
+    fn packs(&self, ruwat: &[Rawi]) -> Res<(Vec<checks::Catalogue>, Proof, String)> {
         let made: Vec<Made> = ruwat.par_iter().map(|r| self.rawi(*r)).collect::<Res<_>>()?;
         let bundles = made.iter().flat_map(|m| m.bundles.iter().cloned());
         let index = index(&self.packs.join(self.x.l.name), SCHEMA, bundles)?;
@@ -130,53 +208,44 @@ impl Build<'_> {
         });
         let proof = proofs.try_reduce(Proof::default, |a, b| Ok(a.and(b)))?;
         write(&self.packs.join("proof.json"), &(json(&proof, INDENTED)? + "\n"))?;
-        let stops = self.stops(ruwat, &made, &seed, stop_pages)?;
-        Ok(Found { proof, stops, madd: self.madd.problems(ruwat, &self.madd.packed()?)? })
+        Ok((made.into_iter().map(|m| m.catalogue).collect(), proof, seed))
     }
 
-    /// The stop data of these ruwāt, and what is wrong with it.
-    fn stops(&self, ruwat: &[Rawi], made: &[Made], seed: &str, deep: usize) -> Res<Vec<String>> {
+    /// The pages of a bundle of the packs, from its file: those of every rāwī in two layouts are too many to hold.
+    fn views_of(&self, name: &str) -> Res<HashMap<u32, View<At>>> {
+        #[derive(Deserialize)]
+        struct File {
+            pages: HashMap<u32, Page>,
+        }
+        #[derive(Deserialize)]
+        struct Page {
+            view: View<At>,
+        }
+        let f = self.packs.join(self.x.l.name).join(format!("{name}.json"));
+        let at = |e: &dyn std::fmt::Display| format!("{}: {e}", f.display());
+        let text = std::fs::read(&f).map_err(|e| at(&e))?;
+        let file: File = serde_json::from_slice(&text).map_err(|e| at(&e))?;
+        Ok(file.pages.into_iter().map(|(n, p)| (n, p.view)).collect())
+    }
+
+    /// By rāwī: the pages whose stops are read again from whole passages.
+    fn deep(&self, ruwat: &[Rawi], seed: &str, n: usize) -> Vec<Vec<u32>> {
         let l = &self.x.l;
-        let pages: Vec<u32> = l.numbers().collect();
         let unsettled = UNSETTLED.map(|s| l.page_of(s));
         let settled: Vec<u32> = l.numbers().filter(|p| !unsettled.contains(&Some(*p))).collect();
-        let draw = |r: &Rawi| Random::from_text(&format!("{seed}:stops:{}", r.name())).sample(&settled, deep.min(settled.len()));
-        let deep: Vec<Vec<u32>> = ruwat.iter().map(draw).collect();
-        let dir = self.stops.join(l.name);
-        // (one group of pages at a time: Ḥafṣ's stops on a page are read once for all the ruwāt)
-        let of = |pages: &[u32]| -> Res<Vec<(String, Bundle, Vec<String>)>> {
-            let done = stops::bundles(self.x, &self.names, ruwat, pages).into_iter().zip(made).zip(&deep);
-            done.map(|((b, m), deep)| {
-                let (b, text) = b.and_then(|b| b.json().map(|t| (b, t)))?;
-                let name = format!("{}/{}", b.rawi.name(), b.bundle);
-                write(&dir.join(format!("{name}.json")), &text)?;
-                let views: HashMap<_, _> = m.packs.iter().filter(|p| pages.contains(&p.page)).map(|p| (p.page, &p.view)).collect();
-                let found = checks::of_bundle(self.x, &self.names, &b, &m.catalogue, &views, deep)?;
-                let files = vec![sha(&text)[..16].to_owned()];
-                Ok((name, Bundle { pages: pages.to_vec(), widen: 0, bytes: text.len() as u64, files }, found))
-            })
-            .collect()
-        };
-        let groups: Vec<&[u32]> = pages.chunk_by(|a, b| bundle(*a) == bundle(*b)).collect();
-        let all: Vec<_> = groups.into_par_iter().with_max_len(1).map(of).collect::<Res<_>>()?;
-        let mut found = vec![];
-        let mut bundles = vec![];
-        for (name, b, wrong) in all.into_iter().flatten() {
-            bundles.push((name, b));
-            found.extend(wrong);
-        }
-        index(&dir, stops::SCHEMA, bundles.into_iter())?;
-        Ok(found)
+        let draw = |r: &Rawi| Random::from_text(&format!("{seed}:stops:{}", r.name())).sample(&settled, n.min(settled.len()));
+        ruwat.iter().map(draw).collect()
     }
 
     fn rawi(&self, r: Rawi) -> Res<Made> {
-        let packs: Vec<(Pack, Facts)> = self.x.l.numbers().into_par_iter().map(|p| pack::build(self.x, r, p)).collect::<Res<_>>()?;
+        let packs = self.x.l.numbers().into_par_iter().map(|p| {
+            let (pack, view) = pack::build_viewed(self.x, r, p)?;
+            write(&self.views.join(format!("{}_p{p:03}.json", r.name())), &(json(&view, INDENTED)? + "\n"))?;
+            Ok(pack)
+        });
+        let packs: Vec<(Pack, Facts)> = packs.collect::<Res<_>>()?;
         let bundles = packs.par_chunk_by(|a, b| bundle(a.0.page) == bundle(b.0.page)).map(|b| self.bundle(r, b));
         let (bundles, madd) = bundles.collect::<Res<Vec<_>>>()?.into_iter().map(|(k, b, m)| ((k.clone(), b), (k, m))).unzip();
-        self.x.l.numbers().into_par_iter().try_for_each(|p| {
-            let v = self.x.page(r, p, &Chosen::new())?;
-            write(&self.views.join(format!("{}_p{p:03}.json", r.name())), &(json(&v, INDENTED)? + "\n"))
-        })?;
         let c = catalogue(self.x, r, &packs, &self.names, &self.places)?;
         let packs: Vec<Pack> = packs.into_iter().map(|p| p.0).collect();
         let (vectors, validity) = rayon::join(

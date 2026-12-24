@@ -21,8 +21,8 @@ use crate::rules::rasm::{Form, plain};
 use crate::seg::*;
 use crate::sound::{among, is, madd_letter};
 use crate::vocab::{Key, Val};
+use foldhash::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 /// An end and the length before it; no length where no madd or līn letter stands there.

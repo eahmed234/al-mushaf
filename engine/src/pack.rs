@@ -15,12 +15,13 @@ use crate::relations::{Implication, Offered, Scope, Selection};
 use crate::rules::waqf::Combo;
 use crate::slot::Slot;
 use crate::span::Chosen;
-use crate::statements::ChoiceKey;
+use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::{Val, Vals};
+use foldhash::{HashMap, HashSet};
 use indexmap::{IndexMap, IndexSet};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::BTreeSet;
 use std::fmt;
 use std::sync::Arc;
 
@@ -247,7 +248,7 @@ impl Pack {
             },
             _ => None,
         }).collect();
-        let (mut ids, mut rules) = (HashMap::new(), vec![]);
+        let (mut ids, mut rules) = (HashMap::default(), vec![]);
         for w in read.iter().flatten() {
             for (k, x) in w.rules.iter().enumerate() {
                 let id = rules.len() as u32 + 1;
@@ -290,9 +291,9 @@ fn combination(ix: impl Iterator<Item = usize>) -> String {
 /// A view in a pack's form: each rule with the word that has it, named by its place there. One of a word before the page
 /// goes with the page's first word, ahead of that word's own; one of a word after it, where the page ends inside an āyah, with
 /// the page's last word, after that word's own.
-pub fn packed(v: View<u32>) -> Res<View<At>> {
+pub fn packed(v: &View<u32>) -> Res<View<At>> {
     let (first, last) = (v.words().next().map(|w| w.slot), v.words().last().map(|w| w.slot));
-    let mut own: HashMap<Slot, Vec<Own>> = HashMap::new();
+    let mut own: HashMap<Slot, Vec<Own>> = HashMap::default();
     let mut at: Vec<At> = vec![];
     // (before the page, on it, after it)
     let mut part = 0;
@@ -320,7 +321,7 @@ pub fn packed(v: View<u32>) -> Res<View<At>> {
         });
     }
     let id = |n: u32| at[n as usize - 1];
-    let mut notes: HashMap<Slot, Vec<_>> = HashMap::new();
+    let mut notes: HashMap<Slot, Vec<_>> = HashMap::default();
     for n in v.notes.as_deref().unwrap_or_default() {
         notes.entry(id(n.rule).0).or_default().push(n.named(id));
     }
@@ -362,6 +363,8 @@ struct Reader<'a> {
     /// The rules' options, with no way between two sūrahs.
     asked: usize,
     words: Vec<Word<'static>>,
+    /// The default reading's view, as the engine gives it and in the pack's form.
+    plain: View<u32>,
     default: View<At>,
     /// The ways between two sūrahs that read the page as the default does.
     same: HashSet<(usize, usize)>,
@@ -373,13 +376,13 @@ struct Reader<'a> {
 /// The options of a passage that have a place on the page or beside it, in the order the passage lists them; the ones it hides
 /// left out.
 pub(crate) struct Avail {
-    pub keys: IndexMap<ChoiceKey, Vec<(String, Vec<String>)>>,
+    pub keys: ByKey<Vec<(String, Vec<String>)>>,
     on: HashSet<ChoiceKey>,
 }
 
 pub(crate) fn avail(c: &Choices, page: &HashSet<Slot>) -> Avail {
     let hidden = c.hidden();
-    let mut on = HashSet::new();
+    let mut on = HashSet::default();
     let has = |i: usize| c.span.all.get(i).is_some_and(|s| page.contains(&s.spine()));
     for s in &c.sites {
         let a = &c.ran.asked[*s];
@@ -428,7 +431,7 @@ impl<'a> Reader<'a> {
             keys.push(PageKey(name.clone(), ways.iter().map(|w| w.0.clone()).collect(), kind));
             cites.insert(name, ways.into_iter().collect());
         };
-        let own: IndexMap<ChoiceKey, _> = a.keys.into_iter().filter(|(k, _)| keep.contains(k)).collect();
+        let own: ByKey<_> = a.keys.into_iter().filter(|(k, _)| keep.contains(k)).collect();
         for (k, w) in &own {
             put(&mut keys, k.to_string(), w.clone(), Kind::Usul);
         }
@@ -470,7 +473,8 @@ impl<'a> Reader<'a> {
         let (as_base, constraints) = rows_of(x, r, &keys, &c)?;
         let words = c.read(&Chosen::new(), true)?;
         let hafs = Arc::new(x.hafs(read)?);
-        let default = packed(x.view(r, Some(page), rows, &Chosen::new(), &words, &hafs)?)?;
+        let plain = x.view(r, Some(page), rows, &Chosen::new(), &words, &hafs)?;
+        let default = packed(&plain)?;
         let mut out = Reader {
             x,
             r,
@@ -484,13 +488,14 @@ impl<'a> Reader<'a> {
             stop: c.span.stop.then(|| c.span.all[c.span.len() - 1]),
             asked,
             words,
+            plain,
             default,
-            same: HashSet::new(),
-            passages: RefCell::new(HashMap::from([((read, vec![]), c)])),
-            hafs: RefCell::new(HashMap::from([(read, hafs)])),
+            same: HashSet::default(),
+            passages: RefCell::new(HashMap::from_iter([((read, vec![]), c)])),
+            hafs: RefCell::new(HashMap::from_iter([(read, hafs)])),
             read: RefCell::default(),
         };
-        let mut same = HashSet::new();
+        let mut same = HashSet::default();
         for (i, k) in out.keys.iter().enumerate().filter(|(_, k)| KEYS.contains(&k.0.as_str())) {
             for (j, w) in k.1.iter().enumerate() {
                 // (a stop and a sakt leave no sign on the page)
@@ -532,7 +537,7 @@ impl<'a> Reader<'a> {
         };
         let mut all = choice.clone();
         c.unhide(&mut all);
-        packed(self.x.view(self.r, Some(self.page), self.rows, choice, &c.read(&all, true)?, &hafs)?)
+        packed(&self.x.view(self.r, Some(self.page), self.rows, choice, &c.read(&all, true)?, &hafs)?)
     }
 
     /// The reading's words; none where the engine refuses it.
@@ -611,8 +616,8 @@ pub fn product(sizes: &[usize]) -> impl Iterator<Item = Vec<usize>> {
 fn rows_of(x: &Render, r: Rawi, keys: &[PageKey], c: &Choices) -> Res<(IndexMap<String, String>, Vec<Constraint>)> {
     let rel = &x.m.e.relations;
     let bases = rel.as_base(r);
-    let usul: IndexMap<ChoiceKey, &Vec<String>> = keys.iter().filter(|k| k.2 == Kind::Usul).filter_map(|k| Some((ChoiceKey::parse(&k.0)?, &k.1))).collect();
-    let as_base: IndexMap<ChoiceKey, ChoiceKey> = usul.keys().filter_map(|k| Some((*k, *bases.get(k)?))).collect();
+    let usul: ByKey<&Vec<String>> = keys.iter().filter(|k| k.2 == Kind::Usul).filter_map(|k| Some((ChoiceKey::parse(&k.0)?, &k.1))).collect();
+    let as_base: ByKey<ChoiceKey> = usul.keys().filter_map(|k| Some((*k, *bases.get(k)?))).collect();
     let has = |k: &ChoiceKey| usul.contains_key(k) || as_base.values().any(|b| b == k);
     let cite = |row: &Implication| Some(row.cite.join("; ")).filter(|c| !c.is_empty());
     let mut out = vec![];
@@ -761,6 +766,10 @@ fn tables(r: &Reader, judge: &Judge, deps: &IndexMap<usize, BTreeSet<usize>>) ->
 
 /// The pack of a page, and what the catalogue needs of it.
 pub fn build(x: &Render, r: Rawi, page: u32) -> Res<(Pack, Facts)> {
+    build_viewed(x, r, page).map(|(p, _)| p)
+}
+/// The same, and the default reading's view (`Render::page`) it was made from.
+pub fn build_viewed(x: &Render, r: Rawi, page: u32) -> Res<((Pack, Facts), View<u32>)> {
     let p = Reader::new(x, r, page)?;
     let judge = Judge::new(&p.keys, &p.as_base, &p.constraints);
     let (deps, unread) = dependencies(&p, &judge)?;
@@ -768,8 +777,8 @@ pub fn build(x: &Render, r: Rawi, page: u32) -> Res<(Pack, Facts)> {
     let facts = facts(&p, &deps, unread);
     let (before, after) = beside(&p)?;
     drop(judge);
-    let Reader { keys, tied, as_base, constraints, default: view, .. } = p;
-    Ok((Pack { page, rawi: r, keys, tied, as_base, constraints, view, var, before, after }, facts))
+    let Reader { keys, tied, as_base, constraints, plain, default: view, .. } = p;
+    Ok(((Pack { page, rawi: r, keys, tied, as_base, constraints, view, var, before, after }, facts), plain))
 }
 
 /// `before` and `after` of a page's pack.

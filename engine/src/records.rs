@@ -18,9 +18,9 @@ use crate::statements::{ChoiceKey, Record};
 use crate::text::{self, Cl};
 use crate::vocab::{Key, Val};
 use crate::write;
+use foldhash::HashMap;
 use serde::ser::{SerializeMap, SerializeStruct, Serializer};
 use serde::Serialize;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 /// The category of a farsh text's feature.
@@ -243,7 +243,7 @@ impl<'e> Choices<'e> {
             write::write(&before[i], &self.e.d.sign(sp.all[i])).map_err(|e| format!("{} {}: {e}", self.rawi.name(), sp.all[i]))
         };
         let mut rules: Vec<Vec<Rule>> = vec![vec![]; n];
-        let mut marker = Marker { c: self, ran, words: HashMap::new() };
+        let mut marker = Marker { c: self, ran, words: HashMap::default() };
         for k in self.recorded(r) {
             let a = &ran.asked[k];
             let at = if marks { marker.marks(a, &text)? } else { vec![] };

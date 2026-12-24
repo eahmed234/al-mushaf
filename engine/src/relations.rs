@@ -7,14 +7,13 @@ use crate::data::{Res, yaml};
 use crate::rawi::{Rawi, Ruwat};
 use crate::rules::waqf::{Combo, Derivation, Hamzah};
 use crate::seg::Tags;
-use crate::statements::ChoiceKey;
+use crate::statements::{ByKey, ChoiceKey};
 use crate::vocab::{Val, Vals};
-use indexmap::IndexMap;
 use serde::Deserialize;
 use std::path::Path;
 
 /// The values a reader chose, by key, in the order the passage lists the keys.
-pub type Selection = IndexMap<ChoiceKey, Val>;
+pub type Selection = ByKey<Val>;
 
 /// What binds a row.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -27,7 +26,7 @@ pub enum Scope {
 
 /// The keys of a passage: what it offers for each, and the tags of the words of each key's sites.
 #[derive(Clone, Debug, Default)]
-pub struct Offered(pub IndexMap<ChoiceKey, (Vals, Vec<Tags>)>);
+pub struct Offered(pub ByKey<(Vals, Vec<Tags>)>);
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Refusal {
@@ -126,16 +125,16 @@ impl Implication {
 
     /// What of the selection the row does not allow.
     pub fn refuses(&self, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Option<Refusal> {
-        let per: Vec<_> = self.over.iter().map(|p| position(p, sel, scope, at, waqf)).collect();
-        if per.iter().any(|p| p.is_empty()) {
-            return None;
+        let mut per = Vec::with_capacity(self.over.len());
+        for p in &self.over {
+            per.push(Some(position(p, sel, scope, at, waqf)).filter(|x| !x.is_empty())?);
         }
         // each key of a position in turn, the last position's fastest
         let mut ix = vec![0; per.len()];
         'every: loop {
             let now: Vec<_> = per.iter().zip(&ix).map(|(p, i)| &p[*i]).collect();
             if !self.allowed.iter().any(|a| a.len() == now.len() && a.iter().zip(&now).all(|(a, n)| a == n.1)) {
-                let (keys, values) = now.iter().map(|n| (n.0.clone(), n.1.to_owned())).unzip();
+                let (keys, values) = now.iter().map(|n| (n.0.label(), n.1.to_owned())).unzip();
                 return Some(Refusal { row: self.id.clone(), kind: "implication", keys, values });
             }
             for k in (0..ix.len()).rev() {
@@ -260,17 +259,17 @@ impl Relations {
     }
 
     /// The keys that move with another in the passage, each with the key it follows.
-    pub fn tied(&self, r: Rawi, at: &Offered) -> IndexMap<ChoiceKey, ChoiceKey> {
+    pub fn tied(&self, r: Rawi, at: &Offered) -> ByKey<ChoiceKey> {
         self.eqs(r).filter_map(|x| Relations::binds(x, at)).collect()
     }
 
     /// The finer keys that stand for a category in the rows written for it.
-    pub fn as_base(&self, r: Rawi) -> IndexMap<ChoiceKey, ChoiceKey> {
+    pub fn as_base(&self, r: Rawi) -> ByKey<ChoiceKey> {
         self.eqs.iter().filter(|x| x.row.as_base && x.ruwat.has(r)).filter_map(|x| x.row.keys).collect()
     }
 
     /// The same for every rāwī.
-    pub fn as_bases(&self) -> IndexMap<ChoiceKey, ChoiceKey> {
+    pub fn as_bases(&self) -> ByKey<ChoiceKey> {
         self.eqs.iter().filter(|x| x.row.as_base).filter_map(|x| x.row.keys).collect()
     }
 
@@ -299,18 +298,33 @@ impl Relations {
     /// The enforced equalities over the stop form alone allow it.
     pub fn stop_form(&self, r: Rawi, c: &Combo) -> bool {
         self.eqs(r).filter(|x| x.row.waqf.is_some()).count() == 0
-            || self.check(r, &Selection::new(), Scope::Span, &Offered::default(), Some(c)).iter().all(|x| x.kind != "equality")
+            || self.check(r, &Selection::default(), Scope::Span, &Offered::default(), Some(c)).iter().all(|x| x.kind != "equality")
+    }
+}
+
+/// What a position reads.
+#[derive(Clone, Copy)]
+enum Of {
+    Key(ChoiceKey),
+    Stop(Field),
+}
+impl Of {
+    fn label(self) -> String {
+        match self {
+            Of::Key(k) => k.to_string(),
+            Of::Stop(f) => f.label(),
+        }
     }
 }
 
 /// The keys a position reads and their values: one at most in the passage, every one of them in the whole reading.
-fn position(p: &Position, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Vec<(String, &'static str)> {
+fn position(p: &Position, sel: &Selection, scope: Scope, at: &Offered, waqf: Option<&Combo>) -> Vec<(Of, &'static str)> {
     if let (Some(w), Some(f)) = (&p.waqf, p.field) {
         let hit = waqf.and_then(|c| c.iter().find(|(h, _)| w.hamzah(h)));
-        return hit.and_then(|(_, d)| Some((f.label(), f.of(d)?))).into_iter().collect();
+        return hit.and_then(|(_, d)| Some((Of::Stop(f), f.of(d)?))).into_iter().collect();
     }
     let Some(key) = p.key else { return vec![] };
-    let get = |k: ChoiceKey| sel.get(&k).map(|v| (k.to_string(), v.name()));
+    let get = |k: ChoiceKey| sel.get(&k).map(|v| (Of::Key(k), v.name()));
     if scope == Scope::Reading {
         return std::iter::once(key).chain(p.also.iter().copied()).filter_map(get).collect();
     }

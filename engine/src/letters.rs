@@ -9,8 +9,8 @@ use crate::slot::Slot;
 use crate::sound::{is, last_sounding, merged, unread};
 use crate::span::{Chosen, Ref};
 use crate::vocab::{Key, Val};
+use foldhash::HashMap;
 use serde::Serialize;
-use std::collections::HashMap;
 
 /// A letter's values, the one read first, and their pages.
 type Said = (Vec<Val>, Vec<String>);
@@ -109,7 +109,7 @@ impl Mushaf {
             let rest = a.values.iter().copied().filter(|x| *x != v);
             (std::iter::once(v).chain(rest).collect(), pages.unwrap_or_default().iter().map(|p| p.to_string()).collect())
         };
-        let mut own: HashMap<(usize, usize), Said> = HashMap::new();
+        let mut own: HashMap<(usize, usize), Said> = HashMap::default();
         for a in got.ran.asked.iter().filter(|a| matches!(a.key, Key::TarqiqRa | Key::TaghlizLam)) {
             own.insert((a.word, a.seg), ways(&a.answer, a.value));
         }

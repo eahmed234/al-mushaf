@@ -3,11 +3,12 @@ use crate::data::{Res, yaml};
 use crate::engine::Engine;
 use crate::rawi::Rawi;
 use crate::slot::Slot;
+use foldhash::{HashMap, HashSet};
 use indexmap::IndexMap;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
 use std::path::Path;
 
@@ -254,7 +255,7 @@ fn ruku(path: &Path) -> Res<HashMap<Slot, Ruku>> {
     struct File {
         ruku: Vec<Row>,
     }
-    let mut out = HashMap::new();
+    let mut out = HashMap::default();
     for r in json::<File>(path)?.ruku {
         if out.insert(r.word, r.ruku).is_some() {
             return Err(format!("two rukūʿ marks after {}", r.word));
@@ -316,7 +317,7 @@ fn counts(root: &Path, e: &Engine) -> Res<Vec<Count>> {
             put(p.slot, if khulf { p.khulf_default } else { p.ends.contains(&x.count) });
         }
         x.overrides.iter().flatten().for_each(|o| { put(o.slot, o.end); });
-        let (mut ends, mut n, mut sura) = (HashMap::new(), 0, 0);
+        let (mut ends, mut n, mut sura) = (HashMap::default(), 0, 0);
         for w in spine {
             if w.slot.surah() != sura {
                 (n, sura) = (0, w.slot.surah());

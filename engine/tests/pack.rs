@@ -13,7 +13,7 @@ use mushaf_engine::rawi::Rawi;
 use mushaf_engine::relations::{Offered, Scope, Selection};
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::Chosen;
-use mushaf_engine::statements::ChoiceKey;
+use mushaf_engine::statements::{ByKey, ChoiceKey};
 use mushaf_engine::validity;
 use mushaf_engine::vocab::{Val, Vals};
 use rayon::prelude::*;
@@ -77,7 +77,7 @@ fn of_rawi(r: &str) -> Vec<(Pack, Facts)> {
 fn the_default_is_the_page_view() {
     for (p, _) in PACKS.iter() {
         same(p, &[]);
-        assert_eq!(packed(X.page(p.rawi, p.page, &Chosen::new()).unwrap()).unwrap(), p.view);
+        assert_eq!(packed(&X.page(p.rawi, p.page, &Chosen::new()).unwrap()).unwrap(), p.view);
     }
 }
 
@@ -182,7 +182,7 @@ fn the_options_are_the_engines() {
 /// The options that stand for a category in the rows written for it, in the order of the page's options.
 #[test]
 fn the_finer_keys_of_a_row() {
-    let pairs = |m: indexmap::IndexMap<ChoiceKey, ChoiceKey>| m.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<BTreeMap<_, _>>();
+    let pairs = |m: ByKey<ChoiceKey>| m.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<BTreeMap<_, _>>();
     let want = [
         ("hamzatayn_maksurah", "hamzatayn"), ("hamzatayn_madmumah", "hamzatayn"), ("ibdal_sakin_ayn", "ibdal_sakin"),
         ("ibdal_sakin_lam", "ibdal_sakin"), ("imala_alif_tanith", "imala_ya"),

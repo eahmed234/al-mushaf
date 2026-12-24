@@ -16,10 +16,11 @@ use crate::slot::Slot;
 use crate::span::{Chosen, Ref};
 use crate::text;
 use crate::vocab::Key;
+use foldhash::{HashMap, HashSet};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::borrow::{Borrow, Cow};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::BTreeMap;
 
 pub const SCHEMA: u32 = 5;
 const HIZB: &str = "\u{6de}";
@@ -197,23 +198,26 @@ const SAID_ONLY: [&str; 7] =
     ["kabir_damm", "kabir_kasr", "kabir_sakin", "kabir_sakin_damm", "kabir_madd", "kabir_madd_kasr", "kabir_madd_damm"];
 
 /// A text without its pause sign, and the sign. A word has at most one.
-pub fn split_pause(t: &str) -> Res<(String, Option<Pause>)> {
+pub fn split_pause(t: &str) -> Res<(Cow<'_, str>, Option<Pause>)> {
     let mut at = t.chars().enumerate().filter(|(_, c)| ('\u{6d6}'..='\u{6db}').contains(c));
     match (at.next(), at.next()) {
-        (None, _) => Ok((t.to_owned(), None)),
+        (None, _) => Ok((t.into(), None)),
         (Some((at, mark)), None) => Ok((t.chars().filter(|c| *c != mark).collect(), Some(Pause { mark, at }))),
         _ => Err(format!("two pause signs in {t:?}")),
     }
 }
 
 /// A text without its sajdah sign, and where that stood.
-fn split_sajdah(t: &str) -> (String, Option<usize>) {
-    (t.chars().filter(|c| *c != SAJDAH).collect(), t.chars().position(|c| c == SAJDAH))
+fn split_sajdah(t: Cow<str>) -> (Cow<str>, Option<usize>) {
+    match t.chars().position(|c| c == SAJDAH) {
+        None => (t, None),
+        at => (t.chars().filter(|c| *c != SAJDAH).collect(), at),
+    }
 }
 
 /// A text without either sign.
 pub fn bare(t: &str) -> Res<String> {
-    Ok(split_sajdah(&split_pause(t)?.0).0)
+    Ok(split_sajdah(split_pause(t)?.0).0.into_owned())
 }
 
 /// Ranges into a text → into the text without its code point `q`. No range starts or ends at a sign, which is a mark of the
@@ -259,6 +263,9 @@ fn ranges(t: &str, ks: &[usize]) -> (Vec<Range>, Vec<usize>) {
 
 /// The letters of an eased hamzah that are a dot alone: a kashida whose marks have the dot.
 fn dots(t: &str) -> Vec<Range> {
+    if !t.contains(text::TASHIL) {
+        return vec![];
+    }
     let cs: Vec<char> = t.chars().collect();
     let mark = |c: &char| matches!(c, '\u{64b}'..='\u{65f}' | '\u{670}' | '\u{6d6}'..='\u{6ed}');
     let mut out = vec![];
@@ -395,8 +402,8 @@ impl Render {
         let on: Vec<Slot> = words_of(rows).flatten().copied().collect();
         let on_page: HashSet<Slot> = on.iter().copied().collect();
         let his: HashMap<Slot, &Word> = hafs.iter().map(|w| w.borrow()).map(|w| (w.slot, w)).collect();
-        let mut read: HashMap<Slot, Vec<&Word>> = HashMap::new();
-        let mut here: HashMap<Slot, &Word> = HashMap::new();
+        let mut read: HashMap<Slot, Vec<&Word>> = HashMap::default();
+        let mut here: HashMap<Slot, &Word> = HashMap::default();
         for w in words() {
             read.entry(w.slot.spine()).or_default().push(w);
             if on_page.contains(&w.slot.spine()) {
@@ -406,7 +413,7 @@ impl Render {
 
         // every rule of a word of the page, and one of a word before it whose letters land on it
         let (mut rules, mut notes): (Vec<Rule<u32>>, Vec<Note<u32>>) = (vec![], vec![]);
-        let mut marks: HashMap<Slot, Vec<Mark<u32>>> = HashMap::new();
+        let mut marks: HashMap<Slot, Vec<Mark<u32>>> = HashMap::default();
         for w in words() {
             let own = here.contains_key(&w.slot);
             let h = his.get(&w.slot);
@@ -449,7 +456,7 @@ impl Render {
                 });
             }
         }
-        let mut bars: HashMap<Slot, Vec<u32>> = HashMap::new();
+        let mut bars: HashMap<Slot, Vec<u32>> = HashMap::default();
         for x in &rules {
             let said = NO_BAR.contains(&&*x.cat) || SAID_ONLY.contains(&&*x.cat);
             if x.differs && !x.placed && !x.off_page && !said {
@@ -477,38 +484,39 @@ impl Render {
             };
             let own = w.text.as_deref().map(split_pause).transpose()?;
             let h = his.get(&w.slot).map(|h| h.text.as_deref().map(split_pause).transpose()).transpose()?.map(|h| h.unzip());
+            let (mut text, mut hafs) = (None, None);
             if let Some((t, p)) = own {
                 if let Some(p) = &p {
                     it.marks.iter_mut().try_for_each(|m| without(&mut m.cp, p.at, w.slot, false))?;
                     without(&mut it.dot, p.at, w.slot, false)?;
                 }
-                (it.text, it.pause) = (Some(t), p);
+                (text, it.pause) = (Some(t), p);
             }
             match h {
                 None => it.added = true,
                 Some((t, p)) => {
-                    if it.text.is_none() {
+                    if text.is_none() {
                         it.pause = p.flatten();
                     }
-                    if t != it.text {
-                        it.hafs = t;
+                    if t != text {
+                        hafs = t;
                     }
                 }
             }
 
             // the sajdah's sign too, given where the rāwī's print has one
             let mut at = None;
-            if let Some(t) = &it.text {
+            if let Some(t) = text {
                 let (t, q) = split_sajdah(t);
                 if let Some(q) = q {
                     it.marks.iter_mut().try_for_each(|m| without(&mut m.cp, q, w.slot, true))?;
                     without(&mut it.dot, q, w.slot, true)?;
                 }
-                (it.text, at) = (Some(t), q);
+                (it.text, at) = (Some(t.into_owned()), q);
             }
-            if let Some(t) = &it.hafs {
+            if let Some(t) = hafs {
                 let (t, q) = split_sajdah(t);
-                it.hafs = Some(t);
+                it.hafs = Some(t.into_owned());
                 if it.text.is_none() {
                     at = q;
                 }
