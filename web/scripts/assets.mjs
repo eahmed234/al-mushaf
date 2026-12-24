@@ -17,7 +17,7 @@
 //                                          when the reader stops on it; each page's stops must have been made against
 //                                          the pack page published here (`base`), else the publish fails
 //   madd/v{schema}/index.json              the madd data (docs/packs.md "Madd data", scripts/madd_contract.ts), only
-//   madd/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/madd_data.py built it (the ruwāt of its MADD_RUWAT):
+//   madd/v{schema}/madinah15/{rawi}/{bundle}.{sha16}.json   where render/madd_data.py built it:
 //                                          where each madd rule puts its sign; made against the pack page published here
 //                                          (`base`), with a page for every page of the pack bundle, else the publish fails
 //   shawahid/v{schema}/shawahid.{sha16}.json   the verses that give the rulings (render/shawahid_data.py; src/shawahid.ts),

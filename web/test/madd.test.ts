@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layoutPage, tulShape, type DrawGlyph, type DrawList, type PageView } from "../src/layout.ts";
 import { clearance } from "../src/madd_check.ts";
+import { clearOf, drawnPolys, outlineDist, outlinePoints, type Pt } from "../src/outline.ts";
 import { madinaGeometry } from "../src/justify.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { slimCatalogue } from "../src/publish.ts";
@@ -14,7 +15,7 @@ import { pageChoice, resolve } from "../src/pack.ts";
 import { wholeChoice } from "../src/options.ts";
 import { formOf, MADD_CATS, MADDAH, maddView, type MaddPlaced, type MaddSide } from "../src/madd.ts";
 import { MAST } from "../src/madd_shapes.ts";
-import { loadShaper, REPO } from "../scripts/node.ts";
+import { loadIndopak, loadShaper, REPO } from "../scripts/node.ts";
 import { loadPack } from "./packs.ts";
 import { MaddData } from "../src/madd_data.ts";
 import { SIGN_GLYPH, SIGN_SHAPE } from "../src/shape.ts";
@@ -35,6 +36,28 @@ const view = (badal: string, ya: string, page = 3): PageView => {
   return resolve(pack, pageChoice(pack, wholeChoice(cat, { badal, imala_ya: ya, madd_arid: "ishba" })).choice);
 };
 const words = (v: PageView) => v.lines.flatMap((l) => (l.type === "text" ? l.items : [])).filter((i) => i.t === "word");
+
+test("an outline is its own font's: one glyph number in two fonts, asked one after the other", async () => {
+  const g = { g: 53, x: 0, y: 0, scale: 1, colour: "", slot: null }, a = await loadShaper(), b = await loadIndopak();
+  const width = (s: typeof a) => Math.max(...drawnPolys(s, g).flat().map((p) => p[0]));
+  for (const s of [a, b, a]) assert.ok(Math.abs(width(s) - s.inkBounds(53)[2]) < 2, `${width(s)}, the font's ${s.inkBounds(53)[2]}`);
+  assert.notDeepEqual(drawnPolys(a, g), drawnPolys(b, g));   // (one cache for both gave the first font's for the second)
+});
+
+test("the distance of two outlines, and the first move that is clear", () => {
+  const box = (x: number, y: number, w: number, h: number): Pt[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const a = [box(0, 0, 100, 100)], b = [box(130, 0, 50, 100)];
+  assert.equal(outlineDist(a, b), 30);
+  assert.equal(outlineDist(a, b, 20), Infinity);   // (not under `below`)
+  assert.equal(outlineDist(a, [box(20, 20, 10, 10)]), 0);   // (one inside the other: they overlap)
+  assert.equal(outlineDist([box(20, 20, 10, 10)], a), 0);
+  assert.equal(outlineDist(a, [box(103, 104, 10, 10)]), 5);
+  const P = outlinePoints(a, 10), moves: Pt[] = [[0, 0], [5, 0], [-15, 0], [0, -200]];
+  assert.deepEqual(clearOf(P, b, 30, moves), [0, 0]);
+  assert.deepEqual(clearOf(P, b, 40, moves), [-15, 0]);   // (the way toward it is passed over)
+  assert.deepEqual(clearOf(P, [...b, box(-60, 0, 30, 100)], 40, moves), [0, -200]);
+  assert.equal(clearOf(P, b, 40, moves.slice(0, 2)), null);
+});
 
 test("lengths only from the decision's numbers", () => {
   const al = { qasr: 1, tawassut: 2, tul: 3 };
@@ -176,7 +199,10 @@ test("the ṭūl sign is centred on the maddah, raised over a dagger alif and mo
   assert.ok(clearance(shaper, marked, isB).min >= 20);
   // broken input: the same word with a plain wāw for the hamzah's: the sign is raised
   const bareWaw = lay({ ...v2, lines: v2.lines.map((l) => (l.type === "text" ? { ...l, items: l.items.map((i) => ((i as { slot?: string }).slot === "44:33:6" ? { ...i, text: (i as { text: string }).text.replace("\u0624", "\u0648") } : i)) } : l)) } as PageView);
-  assert.ok(Math.abs((plainly.glyphs[k].y - at(bareWaw).y) / at(bareWaw).scale - MAST.lift) < 1e-6, `${plainly.glyphs[k].y - at(bareWaw).y}`);
+  // (and a step further, clear of the ḍammatān that then stands beside it)
+  const raised = (plainly.glyphs[k].y - at(bareWaw).y) / at(bareWaw).scale;
+  assert.ok(raised >= MAST.lift - 1e-6, `${raised}`);
+  assert.ok(clearance(shaper, bareWaw, isB).min >= 19, `${clearance(shaper, bareWaw, isB).min}`);
 });
 
 /** The words with a square as (slot, field, the letter its range starts on). */

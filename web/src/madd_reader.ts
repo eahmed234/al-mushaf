@@ -97,12 +97,13 @@ export const KEY_SQUARES: readonly { glyph: number; how: string }[] = [
   { glyph: SIGN_GLYPH.square, how: "empty square: tarqīq, a light rāʾ" },
 ];
 
-/** The length's name for each of 1, 2 and 3 alifs, in the words of the catalogue (a key whose labels name them all; the
- *  label cut at its gloss, "ṭūl, 3 alifs"): `alifs` is the data's (reading name → number). A length the catalogue does not
- *  name is missing from the result. */
+/** The length's name for each of 1, 2 and 3 alifs, in the words of the catalogue (a key whose labels name them all, first one that
+ *  gives each its number; the label cut at its gloss, "ṭūl, 3 alifs"): `alifs` is the data's (reading name → number). A length
+ *  the catalogue does not name is missing from the result. */
 export function lengthNames(keys: readonly { labels?: Record<string, { ar?: string; en?: string }> }[], alifs: Record<string, number>): Map<number, string> {
   const wajhOf = (n: number, labels: Record<string, unknown>) => Object.keys(alifs).find((w) => alifs[w] === n && Object.hasOwn(labels, w));
-  const k = keys.find((x) => x.labels && [1, 2, 3].every((n) => wajhOf(n, x.labels!) !== undefined));
+  const all = keys.filter((x) => x.labels && [1, 2, 3].every((n) => wajhOf(n, x.labels!) !== undefined));
+  const k = all.find((x) => [1, 2, 3].every((n) => x.labels![wajhOf(n, x.labels!)!].en?.includes(String(n)))) ?? all[0];
   const out = new Map<number, string>();
   if (!k?.labels) return out;
   for (const n of [1, 2, 3]) {

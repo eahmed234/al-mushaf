@@ -35,7 +35,7 @@ whole repository, so what is published is what that commit makes.
 
 The site holds two trees of the same shape: the Madinah print's at the root and the 13-line Indo-Pak print's under
 `/indopak13/` ([packs.md](packs.md#the-second-page-layout)); the fonts, `shawahid/`, the icons, the manifest, `sw.js` and
-`404.html` are served once, at the root. About 7,500 files; Cloudflare Pages allows 20,000 a site.
+`404.html` are served once, at the root. About 11,000 files; Cloudflare Pages allows 20,000 a site.
 
 ## What to do after a change
 

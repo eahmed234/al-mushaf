@@ -10,18 +10,19 @@ import { slimCatalogue } from "../src/publish.ts";
 import { wholeChoice } from "../src/options.ts";
 import { maddTree } from "../scripts/madd_contract.ts";
 import { REPO } from "../scripts/node.ts";
-import { loadPack, PACK_ROOT } from "./packs.ts";
+import { loadPack, packRoot } from "./packs.ts";
 
-const BUILT = join(REPO, "build/madd_data/madinah15");
+const built = (layout = "madinah15") => join(REPO, "build", ...(layout === "madinah15" ? [] : [layout]), "madd_data", layout);
+const options = (rawi: string, layout?: string) => join(packRoot(layout), "../options", `${rawi}.json`);
 /** The built madd data of `rawi` is there, and the packs it was made for. */
-export const builtMadd = (rawi = "warsh") => existsSync(join(BUILT, rawi)) && existsSync(join(PACK_ROOT, rawi)) && existsSync(join(REPO, "build/pack/options", `${rawi}.json`));
+export const builtMadd = (rawi = "warsh", layout?: string) => existsSync(join(built(layout), rawi)) && existsSync(join(packRoot(layout), rawi)) && existsSync(options(rawi, layout));
 export const BUILT_WHY = "no build/madd_data (python -m render.madd_data build) or no packs";
 
 /** What the site serves for the bundles holding `pages` of `rawi`: `get` is `MaddData`'s fetch, and `hits` the paths asked. */
-export function servedMadd(rawi: string, pages: number[], tweak: (key: string, text: string) => string = (_, t) => t): { get: FetchJson; hits: string[] } {
+export function servedMadd(rawi: string, pages: number[], tweak: (key: string, text: string) => string = (_, t) => t, layout = "madinah15"): { get: FetchJson; hits: string[] } {
   const texts: Record<string, string> = {};
-  for (const p of pages) { const name = bundleOf(p); texts[`${rawi}/${name}`] = tweak(`${rawi}/${name}`, readFileSync(join(BUILT, rawi, `${name}.json`), "utf8")); }
-  const t = maddTree("madinah15", PACK_SCHEMA, texts), hits: string[] = [];
+  for (const p of pages) { const name = bundleOf(p); texts[`${rawi}/${name}`] = tweak(`${rawi}/${name}`, readFileSync(join(built(layout), rawi, `${name}.json`), "utf8")); }
+  const t = maddTree(layout, PACK_SCHEMA, texts), hits: string[] = [];
   const get: FetchJson = async (path) => {
     hits.push(path);
     if (path === "madd/v1/index.json") return structuredClone(t.index);
@@ -34,9 +35,9 @@ export function servedMadd(rawi: string, pages: number[], tweak: (key: string, t
 
 /** A page as the reader reads it with `choice` (default: the page's own): the pack, the resolved view, and what the madd
  *  path made of it (`readMadd`, the one the reader calls). */
-export async function readerPage(data: MaddData, rawi: string, page: number, on = true, choice: Record<string, string> = {}): Promise<{ pack: Pack; view: PageView; madd: MaddShown }> {
-  const cat = slimCatalogue(JSON.parse(readFileSync(join(REPO, "build/pack/options", `${rawi}.json`), "utf8")));
-  const pack = loadPack(rawi, page);
+export async function readerPage(data: MaddData, rawi: string, page: number, on = true, choice: Record<string, string> = {}, layout?: string): Promise<{ pack: Pack; view: PageView; madd: MaddShown }> {
+  const cat = slimCatalogue(JSON.parse(readFileSync(options(rawi, layout), "utf8")));
+  const pack = loadPack(rawi, page, layout);
   const view = resolve(pack, pageChoice(pack, wholeChoice(cat, choice)).choice);
   return { pack, view, madd: await readMadd(data, pack, view, on) };
 }

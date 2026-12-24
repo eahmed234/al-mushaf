@@ -20,12 +20,13 @@ one letter (آ, أٓ) counts as hamzah and madd letter at once.
   mark but one saying it is not read (U+0652 or U+06DF: the alif after the plural's wāw), the letter before it. Inside a word:
   the letter `_inner_munfasil` names (the vocative yāʾ, the hāʾ of tanbīh) once a maddah is put
   on it to ask (`_vocative`: a qaṣr reading has none). A word with two munfaṣil
-  rules has the end one first (the detector's order); a word's end counts only before a word opening with a hamzah.
+  rules has the end one first (the detector's order); a word's end counts only before a word opening with a hamzah. Where the word's own
+  hamzah is dropped and its madd keeps the muttaṣil's length (`muttasil_isqat`: هَٰٓؤُلَآ إِن 2:31:12, Abū ʿAmr), the end is that rule's.
 - **ṣilat al-mīm before a hamzah** (`silah_mim_hamza`): the small wāw or yāʾ after the plural mīm, the word's last letter
   (none when the reading has sukūn: no madd).
 - **lāzim, moved by a ḥarakah** (`madd_lazim_haraka`: the opening letters' mīm before the name Allāh or a naql, usul.py): the word's last letter (the mīm).
 - **the ʿayn of the openings, and the līn before a doubled nūn** (`madd_lazim_lin`): the ʿayn with its maddah, else the wāw or yāʾ
-  with sukūn before the shaddah.
+  after a fatḥah, with sukūn or the maddah, before the shaddah (Ibn Kathīr's 28:27:8 and 41:29:6, written with the maddah).
 - **badal** (`_badal`): the madd letter after a hamzah, kept or changed (by naql, tas-hīl or ibdāl; wafi 75), one per
   word, as the engine's `rules.find_badal` finds its site: the first such alif, else the first such wāw or yāʾ. A letter
   is after a hamzah where the letter before is a hamzah (`_hamzah_after_madd`; not the eased hamzah's own seat), a small
@@ -39,16 +40,20 @@ one letter (آ, أٓ) counts as hamzah and madd letter at once.
   (naql), counted apart ("naql"). Held to the engine's own sites by tests/test_madd_place.py.
 - **ʿāriḍ** (`madd_arid`, at a stop): the letter before the last if it is a madd letter (the detector's condition).
 - **līn before a hamzah** (`lin_hamz`): the first wāw or yāʾ with sukūn after fatḥah, before a hamzah letter; an alif
-  written and not read between the fatḥah and the letter is passed over (لِشَاْيۡءٍ 18:23, يَاْيۡـَٔسُ 12:87).
+  written and not read between the fatḥah and the letter is passed over (لِشَاْيۡءٍ 18:23, يَاْيۡـَٔسُ 12:87). No row where the reading
+  has no hamzah left and the rule says qaṣr (Abū Jaʿfar's كَهَيَّةِ, 3:49:16 and 5:110:31).
 
 Two lengths no rule of the word names (`text_places`), read off the maddah the text carries; their rows have no rule (`i` null):
 
 - **lāzim** (`madd_lazim`, ishbāʿ for all: wafi 73, 80): a madd letter with a maddah before a sākin or a doubled letter of its word;
   the letters of the openings (a maddah on a letter that is no madd letter; the ʿayn has its own rule). So too the second hamzah
   made a madd letter, in one word (wafi 84), after the article's hamzah (wafi 87) or across two words (wafi 93-94), and there also
-  before a letter vowelled for a cause that is not its own (آلآن with ishbāʿ, 24:33:33, 33:32:7, 33:50:34, 15:61:3, 54:41:3).
-- **munfaṣil**, the length of the rāwī's own (where he has one alone): the ṣilah of the plural mīm (budur 20), whose value `silah` names
-  no length, and a ṣilah or a yāʾ ending its word before a hamzah where the reading carries no munfaṣil rule (27:28:4, 17:62:8).
+  before a letter vowelled for a cause that is not its own (آلآن with ishbāʿ, 24:33:33, 33:32:7, 33:50:34, 15:61:3, 54:41:3). And a
+  maddah that ends its word before a letter that is no hamzah: the next word begins with a doubled or a sākin letter, al-Bazzī's
+  tāʾ (وَلَآ تَّيَمَّمُواْ, wafi 226), Abū Jaʿfar's at 37:25 (idah 348) and his ʿayn at 9:36 (budur 135); or the word ends in his sākin yāʾ (39:56).
+- **munfaṣil**, the rāwī's own length of it that has a maddah (`munfasil_of`): the ṣilah of the plural mīm (budur 20), whose value
+  `silah` names no length, and a ṣilah or a yāʾ ending its word before a hamzah where the reading carries no munfaṣil rule (27:28:4,
+  17:62:8). Where he may read it with qaṣr too (Qālūn), the text then has no maddah there, and no row is made.
 
 `unread_maddahs` names a maddah of a text that none of these reads: the check that a sign never stands for a length nobody gave.
 
@@ -57,7 +62,8 @@ Two rules of a letter's sound (`SOUND`), which are no madd, take a sign under th
 - **rāʾ** (`tarqiq_ra`): the word's last rāʾ with a fatḥah or a ḍammah, tanwīn or not; the word's only rāʾ where none has
   (firq 26:63, a stop). A rāʾ with a kasrah is read thin by all (wafi 164) and has no rule.
 - **lām** (`taghliz_lam`): the first lām with a fatḥah, tanwīn or not, after a ṣād, a ṭāʾ or a ẓāʾ, an alif between them
-  passed over. Both are held to the engine's own letters by tests/test_madd_place.py.
+  passed over. The lām of the Name has no square, heavy or light, as nowhere on the page: al-Sūsī's three (2:55:9, 9:94:18,
+  9:105:4) have no row. Both are held to the engine's own letters by tests/test_madd_place.py.
 
 `place` returns the [start, end) code-point range of that letter in the text, or None with the reason.
 
@@ -230,6 +236,12 @@ _FATHAS = {FATHA, "\u064b", "\u0657", "\u08f0"}   # fatḥah, fatḥatān
 _DAMMAS = {DAMMA, "\u064c", "\u065e", "\u08f1"}   # ḍammah, ḍammatān
 
 
+def the_name(text: str) -> bool:
+    """The word is the Name, alone or after a letter or two of its own word (وَٱللَّهُ، بِٱللَّهِ، لِلَّهِ، فَلِلَّهِ)."""
+    letters = "".join(c[0] for c in (_core(c) for c in clusters(text)) if c)
+    return letters.lstrip("وفبتأ") in ("ٱلله", "الله", "لله")
+
+
 def _sound(cls: list[str], cat: str) -> list[int] | str:
     """The letter of a `SOUND` rule (module docstring)."""
     if cat == "tarqiq_ra":
@@ -245,9 +257,10 @@ def _sound(cls: list[str], cat: str) -> list[int] | str:
     return "no lām with a fatḥah after a ṣād, a ṭāʾ or a ẓāʾ"
 
 
-def candidates(text: str, cat: str, nxt: str | None, listed: bool = False) -> list[int] | str:
+def candidates(text: str, cat: str, nxt: str | None, listed: bool = False, isqat: bool = False) -> list[int] | str:
     """The letter indexes (of `_core` letters) the rule's sign may sit on, in the detector's order; or a reason.
-    `listed`: the word is one of the badal's listed words (`badal_listed`)."""
+    `listed`: the word is one of the badal's listed words (`badal_listed`). `isqat`: the madd at its end has a length of its own
+    (`muttasil_isqat`), which is not the munfaṣil's."""
     cls = [c for c in (_core(c) for c in clusters(text)) if c]
     if cat == "muttasil_isqat":
         return [e] if (e := _end_munfasil(cls)) is not None else "no madd letter at the end"
@@ -259,7 +272,7 @@ def candidates(text: str, cat: str, nxt: str | None, listed: bool = False) -> li
     if cat == "munfasil":
         out = []
         e = _end_munfasil(cls)
-        if e is not None and (nxt is None or nxt[:1] in "أإءآ"):
+        if e is not None and not isqat and (nxt is None or nxt[:1] in "أإءآ"):
             out.append(e)
         out += [k for k in (0, 1) if k < len(cls) and _vocative(cls, k)]
         return out or "no madd letter at the end, none inside (a yāʾ al-iḍāfah read with fatḥ has none)"
@@ -268,7 +281,8 @@ def candidates(text: str, cat: str, nxt: str | None, listed: bool = False) -> li
     if cat == "madd_lazim_haraka":
         return [len(cls) - 1] if cls else "empty"
     if cat == "madd_lazim_lin":
-        lin = [k for k in range(1, len(cls) - 1) if cls[k][0] in "وي" and set(cls[k][1:]) & SUKUNS and SHADDA in cls[k + 1]]
+        lin = [k for k in range(1, len(cls) - 1) if cls[k][0] in "وي" and set(cls[k][1:]) & (SUKUNS | {MADDAH})
+               and FATHA in cls[k - 1] and SHADDA in cls[k + 1]]
         return [k for k, c in enumerate(cls) if c[0] == "ع" and MADDAH in c] or lin or "no ʿayn with a maddah, no līn before a shaddah"
     if cat == "badal":
         return _badal(cls, nxt, listed)
@@ -308,6 +322,8 @@ def text_places(text: str, nxt: str | None, taken: set[int]) -> dict[str, list[i
         elif after is None:
             if nxt is None or nxt[:1] in "\u0623\u0625\u0621\u0622\u0627":   # (an alif: a hamzah eased or moved)
                 out["munfasil"].append(k)
+            elif {SHADDA, *SUKUNS} & (set(clusters(nxt)[0]) | set(c)):   # (or his own sākin yāʾ, written small on the letter)
+                out["madd_lazim"].append(k)
         elif _hamzah_after_madd(after):
             continue   # the muttaṣil's: its rule places it
         elif SHADDA in after or not set(after[1:]) & (VOWELS | {DAGGER}) or k == 0 or (k == 1 and _hamzah(cls[0])):
@@ -322,9 +338,9 @@ def unread_maddahs(text: str, rows: list[dict]) -> list[tuple[int, int]]:
 
 
 def munfasil_of(pages) -> str | None:
-    """The one length of the munfaṣil a rāwī has on these pack pages, or None: he has a choice of it (then the length of the ṣilah
-    is the reader's choice, which no row can hold), or no page has one."""
-    got = {w for pg in pages for k in pg.get("keys", []) if k[0] == "munfasil" for w in k[1]}
+    """The length of the munfaṣil a rāwī has on these pack pages where it is written with a maddah: the one he has besides qaṣr, for
+    which the texts have none. None where he has qaṣr alone, or two others (no text could tell which)."""
+    got = {w for pg in pages for k in pg.get("keys", []) if k[0] == "munfasil" for w in k[1]} - {"qasr"}
     return got.pop() if len(got) == 1 else None
 
 
@@ -339,9 +355,9 @@ def ranges(text: str) -> list[tuple[int, int]]:
 
 
 def place(text: str, cat: str, nxt: str | None, nth: int = 0, of: int = 1,
-          listed: bool = False) -> tuple[tuple[int, int] | None, str]:
+          listed: bool = False, isqat: bool = False) -> tuple[tuple[int, int] | None, str]:
     """The [start, end) code points of the letter the `nth` of the word's `of` rules of `cat` puts its sign on."""
-    c = candidates(text, cat, nxt, listed)
+    c = candidates(text, cat, nxt, listed, isqat)
     if isinstance(c, str):
         return None, c
     if len(c) != of:
@@ -373,15 +389,20 @@ def word_places(it: dict, nxt: str | None) -> list[dict]:
     if not text:
         return out
     listed = it["slot"] in badal_listed()
+    isqat = any(r["cat"] == "muttasil_isqat" and r["wajh"] != "as_munfasil" for r in rs)
     for cat in KINDS:
+        if cat == "taghliz_lam" and the_name(text):
+            continue
         ks = [i for i, r in enumerate(rs) if r["cat"] == cat]
         for n, i in enumerate(ks):
-            cp, why = place(text, cat, nxt, n, len(ks), listed)
+            cp, why = place(text, cat, nxt, n, len(ks), listed, isqat)
+            if cat == "lin_hamz" and rs[i]["wajh"] == "qasr" and not any(_hamzah_after_madd(c) for c in clusters(text)):
+                continue
             row = {"i": i, "cat": cat, "wajh": rs[i]["wajh"], "cp": list(cp) if cp else None, "why": why, "text": text}
             h = it.get("hafs")
             if h and h != text:  # the same rule on Ḥafṣ's text (the check's second look, where the reading has no maddah)
                 row["hafs"] = h
-                row["hafs_cp"] = (lambda c: list(c) if c else None)(place(h, cat, nxt, n, len(ks), listed)[0])
+                row["hafs_cp"] = (lambda c: list(c) if c else None)(place(h, cat, nxt, n, len(ks), listed, isqat)[0])
             out.append(row)
     return out
 
@@ -451,6 +472,8 @@ def page_side(pack: dict, munfasil: str | None = None) -> dict[str, dict[str, li
                 row = {"i": None, "cat": cat, "wajh": wajh, "cp": list(at[k])}
                 if wajh and row not in rs:
                     side.setdefault(it["slot"], {}).setdefault(text, []).append(row)
+        if any(MADDAH in c or c[0] == "\u0622" for c in clusters(text)):
+            side.setdefault(it["slot"], {}).setdefault(text, [])   # (a word with a maddah is always listed: `madd_data.unread` looks there)
     return side
 
 

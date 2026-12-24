@@ -1775,7 +1775,7 @@ async function knowMaddRuwat(): Promise<void> {
     maddRuwat = new Set(Object.keys(i.bundles).map((k) => k.split("/")[0]));
   } catch { /* the page is drawn without signs, and says so where the rāwī is known to have them */ }
 }
-const MADD_SUB = "The length of each madd, and a square under a heavy lām or a light rāʾ";
+const MADD_SUB = "The length of each madd; for Warsh also a square under a heavy lām or a light rāʾ";
 /** The setting is off the table (disabled, with the reason) when no reading on screen has madd data. */
 function syncMaddRow() {
   const here = [rawiSel.value, ...(cmpRawi ? [cmpRawi] : [])];

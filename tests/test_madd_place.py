@@ -8,6 +8,7 @@ from unittest import mock
 
 from mushaf_core.spine import words
 from mushaf_core.text import clusters
+from mushaf_core.ruwat import RUWAT
 from mushaf_model.api import Mushaf
 from render import madd_place as M
 
@@ -258,13 +259,13 @@ class MaddPlaceBadal(unittest.TestCase):
 
 
 # --- the lengths no rule of the word names: the lāzim's, and the munfaṣil's on the ṣilah of the plural mīm --------------------
-def signs(rawi: str, ref: str, choice: dict | None = None) -> dict[str, list[tuple[str, str | None]]]:
+def signs(rawi: str, ref: str, choice: dict | None = None, munfasil: str | None = "ishba") -> dict[str, list[tuple[str, str | None]]]:
     """Per word of a reading with a maddah or a badal in it: (the letter, the sign its length gives) of its side rows."""
     ws = Mushaf().read(rawi, ref, choice or {}, stop=False)
     items = [{"t": "word", "slot": w.slot, "text": w.text, "hafs": w.hafs, "rules": [{"cat": r.cat, "wajh": r.chosen} for r in w.rules]}
              for w in ws]
     out: dict[str, list] = {}
-    for slot, texts in M.page_side({"view": {"lines": [{"items": items}]}, "var": {}}, "ishba").items():
+    for slot, texts in M.page_side({"view": {"lines": [{"items": items}]}, "var": {}}, munfasil).items():
         for text, rows in texts.items():
             out[slot] = sorted({(text[r["cp"][0]:r["cp"][1]], M.form(r["cat"], r["wajh"])) for r in rows
                                 if r["cp"] and M.form(r["cat"], r["wajh"]) is not False})
@@ -304,6 +305,75 @@ class MaddPlaceText(unittest.TestCase):
         for ref in ("1", "2:1-40", "10:51-59", "15:61", "17:62", "27:28-59", "33:30-52", "42:1-4", "54:1-41"):
             bad = {s: v for s, v in signs("warsh", ref).items() if any(f == "unread" for _, f in v)}
             self.assertEqual(bad, {}, ref)
+
+    def test_a_madd_before_a_doubled_letter_of_the_next_word(self):
+        """Ṭūl: wafi 226, which names 80:10; idah 348 (37:25), budur 135 (9:36), idah 353 (39:56, Ibn Wardān's sākin yāʾ)."""
+        for rawi, ref, slot in (("bazzi", "80:10", "80:10:2"), ("bazzi", "3:103", "3:103:5"), ("bazzi", "37:25", "37:25:3"),
+                                ("ibn_wardan", "37:25", "37:25:3"), ("ibn_jammaz", "9:36", "9:36:6")):
+            self.assertEqual([f for _, f in signs(rawi, ref, munfasil=None)[slot]], ["B"], (rawi, ref))
+        self.assertNotIn("37:25:3", signs("hafs", "37:25", munfasil=None))
+        hasrata = "\u064a\u064e\u0670\u062d\u064e\u0633\u06e1\u0631\u064e\u062a\u064e\u0649\u0670\u0653\u06e7\u06e1"
+        self.assertEqual({k: len(v) for k, v in M.text_places(hasrata, "\u0639\u064e\u0644\u064e\u0649\u0670", set()).items()}, {"madd_lazim": 1, "munfasil": 0})
+        # broken input: a maddah at the end of a word before a letter that is neither is given no length, and is named
+        lam = "\u0648\u064e\u0644\u064e\u0622"
+        self.assertEqual([[len(v) for v in M.text_places(lam, n, set()).values()] for n in ("\u062a\u0651\u064e\u0628", "\u062a\u064e\u0628")], [[1, 0], [0, 0]])
+        # and the places without the rule, the word still there to be named
+        with mock.patch.object(M, "text_places", lambda *a: {}):
+            self.assertEqual([f for _, f in signs("bazzi", "80:10", munfasil=None)["80:10:2"]], ["unread"])
+
+    def test_the_lazim_is_tul_for_all_twenty(self):
+        """wafi 79, idah 85: ishbāʿ for every one of them."""
+        for rawi in RUWAT:
+            self.assertEqual([f for _, f in signs(rawi, "1:7", munfasil=None)["1:7:9"]], ["B"], rawi)
+            self.assertEqual([f for _, f in signs(rawi, "69:1", munfasil=None)["69:1:1"]], ["B"], rawi)
+
+    def test_the_munfasil_and_the_muttasil_by_rawi(self):
+        """2:4: بِمَآ أُنزِلَ and 2:5: أُوْلَٰٓئِكَ, by default: ṭūl for Warsh and Ḥamzah's two alone (wafi 74); at 2:4 no sign with qaṣr."""
+        tul = {"warsh", "khalaf_an_hamzah", "khallad"}
+        for rawi in RUWAT:
+            d = signs(rawi, "2:4-5", munfasil=None)
+            self.assertEqual([f for _, f in d["2:5:1"]], ["B" if rawi in tul else "A"], rawi)
+            length = next(r.chosen for w in Mushaf().read(rawi, "2:4", stop=False) if w.slot == "2:4:3" for r in w.rules if r.cat == "munfasil")
+            self.assertEqual([f for _, f in d["2:4:3"]], [M.form("munfasil", length)], rawi)
+            self.assertEqual(M.form("munfasil", length) == "B", rawi in tul, rawi)
+
+    def test_ibn_kathirs_doubled_nun_follows_the_choice(self):
+        """wafi 81: 28:27:8 and 41:29:6, the full madd or the tawassuṭ."""
+        for ref, slot in (("28:27", "28:27:8"), ("41:29", "41:29:6")):
+            self.assertEqual([f for _, f in signs("bazzi", ref, munfasil=None)[slot]], ["B"])
+            self.assertEqual([f for _, f in signs("qunbul", ref, {"madd_lazim_lin": "tawassut"}, None)[slot]], ["A"])
+
+    def test_two_hamzahs_the_first_dropped(self):
+        """2:31:12 for Abū ʿAmr: the munfaṣil's place is the hāʾ, the word's end has the muttaṣil's own length."""
+        choice = {"munfasil": "qasr", "muttasil_isqat": "tawassut"}
+        d = signs("duri_abuamr", "2:31", choice, None)["2:31:12"]
+        self.assertEqual(sorted(str(f) for _, f in d), ["A", "None"])
+        self.assertEqual([c[0] for c, f in d if f == "A"], ["\u0627" if d[0][0][0] == "\u0627" else "\u0622"])
+        text = "\u0647\u064e\u0670\u0624\u064f\u0644\u064e\u0627\u0653"
+        self.assertEqual(M.candidates(text, "munfasil", "\u0625\u0650\u0646", isqat=True), [0])
+        self.assertEqual(M.candidates(text, "munfasil", "\u0625\u0650\u0646"), [len(M.ranges(text)) - 1, 0])   # (without it: two for one rule)
+
+    def test_the_silah_of_the_plural_mim_where_the_munfasil_is_a_choice(self):
+        """Qālūn: his munfaṣil's length besides qaṣr, for which the text has a maddah; with qaṣr it has none."""
+        pages = [{"keys": [["munfasil", ["qasr", "tawassut"]]]}]
+        self.assertEqual(M.munfasil_of(pages), "tawassut")
+        self.assertEqual((M.munfasil_of([{"keys": [["munfasil", ["qasr"]]]}]), M.munfasil_of([{"keys": [["munfasil", ["ishba", "tawassut"]]]}])), (None, None))
+        c = {"silah_mim": "silah", "silah_mim_hamza": "silah"}
+        long = signs("qalun", "2:14", {**c, "munfasil": "tawassut"}, "tawassut")["2:14:13"]
+        self.assertEqual([f for _, f in long], ["A"])
+        self.assertNotIn("A", [f for _, f in signs("qalun", "2:14", {**c, "munfasil": "qasr"}, "tawassut").get("2:14:13", [])])
+
+    def test_a_lin_letter_whose_hamzah_is_gone(self):
+        """Abū Jaʿfar's كَهَيَّةِ: no row with qaṣr; a length to be drawn there would still ask for its letter."""
+        word = lambda t, w: {"t": "word", "slot": "3:49:16", "text": t, "rules": [{"cat": "lin_hamz", "wajh": w}]}
+        self.assertEqual(M.word_places(word("كَهَيَّةِ", "qasr"), None), [])
+        self.assertEqual([r["cp"] for r in M.word_places(word("كَهَيَّةِ", "tul"), None)], [None])
+        self.assertEqual(len([r for r in M.word_places(word("كَهَيۡـَٔةِ", "qasr"), None) if r["cp"]]), 1)
+
+    def test_the_names_lam_has_no_square(self):
+        """al-Sūsī's 2:55:9 (his choice after the rāʾ with imālah): no row, heavy or light; the lām of another word has one."""
+        words = [{"t": "word", "slot": "2:55:9", "text": t, "rules": [{"cat": "taghliz_lam", "wajh": "taghliz"}]} for t in ("ٱللَّهَ", "ٱلصَّلَوٰةَ")]
+        self.assertEqual([len(M.word_places(w, None)) for w in words], [0, 1])
 
     def test_without_the_rule_the_old_fault_is_named(self):
         """The broken input: the places without the rule."""

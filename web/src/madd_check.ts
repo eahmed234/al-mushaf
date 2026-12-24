@@ -4,60 +4,9 @@
  * pause signs' check is the model (`pauseCollisions`: within `min` font units, 40 = half `PAUSE_SIGN.clear`); outlines,
  * not boxes, since a maddah's box always meets its own letter's.
  */
-import { outlinePolys, type DrawGlyph, type DrawList, type Pt } from "./layout.ts";
+import type { DrawGlyph, DrawList } from "./layout.ts";
+import { drawnPolys, outlineDist } from "./outline.ts";
 import type { Shaper } from "./shape.ts";
-
-/** An SVG path of absolute M / L / Q / C / Z commands (the font's glyph paths, src/madd_shapes.ts) as commands. */
-export function pathCommands(d: string): { type: string; values: number[] }[] {
-  const out: { type: string; values: number[] }[] = [];
-  for (const m of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
-    out.push({ type: m[1], values: (m[2].match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number) });
-  }
-  return out;
-}
-
-const polyCache = new Map<string, Pt[][]>();
-/** A drawn glyph's outline, page px (y down). */
-export function drawnPolys(shaper: Pick<Shaper, "glyphCommands">, g: DrawGlyph): Pt[][] {
-  const key = g.path ?? `g${g.g}`;
-  let ps = polyCache.get(key);
-  if (!ps) polyCache.set(key, (ps = outlinePolys(g.path ? pathCommands(g.path) : shaper.glyphCommands(g.g))));
-  const sx = g.scale * (g.sx ?? 1);
-  return ps.map((p) => p.map(([x, y]) => [g.x + x * sx, g.y - y * g.scale] as Pt));
-}
-
-function inside(p: Pt, poly: readonly Pt[]): boolean {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
-function segDist(p: Pt, a: Pt, b: Pt): number {
-  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
-  const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
-}
-/** The distance between two outlines (0 where they meet or overlap), px. With `below`, a distance that is not below it
- *  may be given as Infinity: pieces whose boxes are `below` apart or more are not measured (the answer under `below` is
- *  exact). */
-export function outlineDist(A: readonly Pt[][], B: readonly Pt[][], below = Infinity): number {
-  const box = (p: readonly Pt[]) => { let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity; for (const [x, y] of p) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > e) e = y; } return [a, b, c, e]; };
-  const bb = B.map(box);
-  let best = Infinity;
-  A.forEach((a) => {
-    const [ax0, ay0, ax1, ay1] = box(a);
-    B.forEach((b, k) => {
-      const [bx0, by0, bx1, by1] = bb[k];
-      if (Math.hypot(Math.max(0, ax0 - bx1, bx0 - ax1), Math.max(0, ay0 - by1, by0 - ay1)) >= Math.min(best, below)) return;
-      if (a.some((p) => inside(p, b)) || b.some((p) => inside(p, a))) { best = 0; return; }
-      for (const p of a) for (let i = 0; i < b.length; i++) best = Math.min(best, segDist(p, b[i], b[(i + 1) % b.length]));
-      for (const p of b) for (let i = 0; i < a.length; i++) best = Math.min(best, segDist(p, a[i], a[(i + 1) % a.length]));
-    });
-  });
-  return best;
-}
 
 export interface Clearance {
   /** Signs measured. */

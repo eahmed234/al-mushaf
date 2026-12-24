@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 138; Python 1,271 in 57 modules, 3 of them expected failures; web 366; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 143; Python 1,282 in 57 modules, 3 of them expected failures; web 425; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -23,7 +23,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page, script and pause signs | 15 or 13 lines, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (View). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps have the script and the signs, not the 13 lines |
 | Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
 | Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops, night colours, offline. Touch tried in a headless browser only; no phone or screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
-| Madd, lām and rāʾ signs | live for Warsh, on by default ([docs/decisions.md](docs/decisions.md), "Marks, not bars"). Not done: the other nineteen ruwāt, stop forms, compare mode, native apps |
+| Madd, lām and rāʾ signs | live for all twenty ruwāt, on by default ([docs/decisions.md](docs/decisions.md), "Marks, not bars"). Not done: a word stopped on keeps its text's ordinary maddah; not looked at in the native apps |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 174 uṣūl rules; 17 rules no verse gives keep their pages |
 | Apps | Capacitor shells in `mobile/`, run in the emulator and the simulator only ([mobile/README.md](mobile/README.md)) |
 

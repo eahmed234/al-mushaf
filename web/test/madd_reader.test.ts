@@ -115,6 +115,10 @@ test("the key names the three signs by the catalogue's own length names", { skip
   assert.match(names.get(3)!, /^ṭūl/);
   assert.deepEqual(KEY_SIGNS.map((k) => k.alifs), [1, 2, 3]);
   assert.deepEqual(KEY_SQUARES.map((k) => k.how.split(",")[0]), ["full square: taghlīẓ", "empty square: tarqīq"]);
+  // al-Sūsī's first such key is his idghām's ("qaṣr", "madd, 3 alifs"): the one that numbers each is taken, for every rāwī alike
+  const of = (r: string) => [...lengthNames(cat(r).keys, { qasr: 1, tawassut: 2, ishba: 3 }).values()];
+  assert.deepEqual(of("susi"), of("hafs"));
+  assert.ok(of("susi").every((t, i) => t.includes(String(i + 1))), of("susi").join(" | "));
   // broken input: a key set with no label for a length names none of them (no half a legend)
   assert.equal(lengthNames([{ labels: { qasr: { en: "qaṣr" } } }], { qasr: 1, tawassut: 2, tul: 3 }).size, 0);
   assert.equal(lengthNames(cat("warsh").keys, { qasr: 1, tawassut: 2 }).size, 0);

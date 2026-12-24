@@ -16,7 +16,6 @@ test_mudgham.MudghamLists.test_the_taa_marbutah_place_of_the_lists
 
 # build/pack is not in the `tests` job: the `site` job, which builds it, runs these
 test_data.Relations.test_cond_place_53_50
-test_madd_data.MaddData.test_the_list_is_warsh_alone
 test_madd_data.MaddData.test_a_bundle_is_the_pack_pages_places_and_hashes
 test_madd_data.MaddData.test_an_item_with_no_text_is_left_out
 test_madd_data.MaddData.test_the_hash_is_the_engines
@@ -25,6 +24,7 @@ test_madd_data.MaddData.test_a_rawi_with_no_packs_is_refused
 test_madd_data.MaddData.test_a_rawi_no_longer_asked_for_is_taken_out
 test_madd_data.MaddData.test_a_wrong_base_is_caught
 test_madd_data.MaddData.test_a_rule_with_no_letter_for_its_sign_is_caught
+test_madd_data.MaddData.test_a_maddah_with_no_row_at_all_is_caught
 test_madd_data.MaddData.test_a_pack_page_that_changed_under_the_data_is_caught
 test_madd_data.MaddData.test_a_missing_page_is_caught_both_ways
 test_madd_data.MaddData.test_a_tampered_file_is_caught_by_the_index

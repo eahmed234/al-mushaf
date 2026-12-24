@@ -69,7 +69,7 @@ The web tests read what is built: run `./mushaf build`, `python3 -m render.madd_
 ### The madd data
 
 ```bash
-python3 -m render.madd_data build            # where each madd rule puts its sign, per page (the ruwāt of MADD_RUWAT)
+python3 -m render.madd_data build            # where each madd rule puts its sign, per page
 python3 -m render.madd_data check --sample 0 # every page held to the pack bundles beside it and placed again
 ```
 

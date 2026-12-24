@@ -65,6 +65,9 @@ import { ruleColour, type Style } from "./style.ts";
 import { fitMadina, type JustInfoOut } from "./justify.ts";
 import type { RuleLabeller } from "./labels.ts";
 import { maddShape, type Shape } from "./madd_shapes.ts";
+import { clearOf, drawnPolys, outlineDist, outlinePoints, outlinePolys, pathCommands, type Pt } from "./outline.ts";
+
+export { outlinePolys, type Pt };
 
 const shapeCache = new WeakMap<object, Shape>();
 /** The ṭūl sign (src/madd_shapes.ts), built on the font's maddah (its outline and ink box). */
@@ -717,32 +720,6 @@ export function yaHeadEnd(src: Pick<Shaper, "glyphCommands" | "inkBounds">, g: n
   return tip[0] < x1 ? tip[0] : 0;
 }
 
-export type Pt = [number, number];
-export function outlinePolys(cmds: readonly { type: string; values: number[] }[]): Pt[][] {
-  const out: Pt[][] = [];
-  let cur: Pt[] = [], px = 0, py = 0;
-  const N = 8;
-  for (const c of cmds) {
-    const v = c.values;
-    if (c.type === "M") { if (cur.length) out.push(cur); cur = [[v[0], v[1]]]; [px, py] = [v[0], v[1]]; }
-    else if (c.type === "L") { cur.push([v[0], v[1]]); [px, py] = [v[0], v[1]]; }
-    else if (c.type === "Q") {
-      for (let t = 1; t <= N; t++) {
-        const u = t / N, a = (1 - u) ** 2, b = 2 * u * (1 - u), d = u * u;
-        cur.push([a * px + b * v[0] + d * v[2], a * py + b * v[1] + d * v[3]]);
-      }
-      [px, py] = [v[2], v[3]];
-    } else if (c.type === "C") {
-      for (let t = 1; t <= N; t++) {
-        const u = t / N, a = (1 - u) ** 3, b = 3 * u * (1 - u) ** 2, d = 3 * u * u * (1 - u), e = u ** 3;
-        cur.push([a * px + b * v[0] + d * v[2] + e * v[4], a * py + b * v[1] + d * v[3] + e * v[5]]);
-      }
-      [px, py] = [v[4], v[5]];
-    } else if (c.type === "Z") { if (cur.length) out.push(cur); cur = []; }
-  }
-  if (cur.length) out.push(cur);
-  return out;
-}
 /** The outline's total ink height on the vertical line at x (even-odd) and its highest point there. */
 export function verticalCut(polys: readonly Pt[][], x: number): [h: number, top: number] {
   const ys: number[] = [];
@@ -1585,9 +1562,40 @@ export interface LayoutOptions {
 }
 
 /** A maddah on a letter with a sukūn (a līn before a hamzah: شَيۡءٖ), either form: its foot this many font units above the
- *  sukūn's top, as the printed muṣḥaf of Warsh sets it (p. 4, 2:20). No text has the two together, so the font does not
- *  place them. */
+ *  sukūn's top, as the printed muṣḥaf of Warsh sets it (p. 4, 2:20). The Madinah text never has the two together, so its font
+ *  does not place them; the IndoPak font does (اَنِّيْٓ), and its place is kept. */
 export const MADD_OVER_SUKUN = 88;
+/** Font units a ṭūl sign keeps from the other ink of its word (the next where no place in reach has the first), and the
+ *  steps and the furthest it is moved for them (that far for Ḥamzah's 2:98:8, p. 15, off the kāf's arm). */
+const TUL_CLEAR = [20, 14, 8], TUL_STEP = 12, TUL_REACH = 156;
+/** An ordinary maddah is moved the same way only where it comes nearer than this to the ink of its word: the short form that
+ *  stands for the length in the IndoPak script, where the font has room for its long one alone (18:98:11, 37:31:6). */
+const MADDAH_NEAR = 10;
+const TUL_MOVES = (() => {
+  const out: [number, number][] = [];
+  for (let up = 0; up <= TUL_REACH; up += TUL_STEP) for (let x = -TUL_REACH; x <= TUL_REACH; x += TUL_STEP) if (Math.hypot(x, up) <= TUL_REACH) out.push([x, up]);
+  return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || b[1] - a[1] || b[0] - a[0]);
+})();
+const signPoints = new WeakMap<object, Map<number | string, Pt[]>>();
+/** Where a ṭūl sign goes, font units from its place by the font's maddah (right, up): nowhere where it is clear there, else the
+ *  least way up or aside that is. The font leaves room for its maddah alone, and the upright of
+ *  the sign reaches into it (the shaddah after the alif in the IndoPak font, the small sīn of Abū Jaʿfar's الٓمٓصٓ). */
+function tulMove(shaper: Pick<Shaper, "glyphCommands">, sign: DrawGlyph, others: readonly DrawGlyph[], near = TUL_CLEAR[0]): [number, number] {
+  const s = sign.scale, sx = s * (sign.sx ?? 1);
+  let of = signPoints.get(shaper);
+  if (!of) signPoints.set(shaper, (of = new Map()));
+  const key = sign.path ?? sign.g;
+  let P = of.get(key);
+  if (!P) of.set(key, (P = outlinePoints(outlinePolys(sign.path ? pathCommands(sign.path) : shaper.glyphCommands(sign.g)), 10)));
+  const at = P.map(([x, y]) => [sign.x + x * sx, sign.y - y * s] as Pt), ink = others.flatMap((o) => drawnPolys(shaper, o));
+  if (near < TUL_CLEAR[0] && clearOf(at, ink, near * s, [[0, 0]])) return [0, 0];
+  const moves = TUL_MOVES.map(([x, up]) => [x * s, -up * s] as Pt);
+  for (const min of TUL_CLEAR) {
+    const m = clearOf(at, ink, min * s, moves);
+    if (m) return [m[0] / s, -m[1] / s];
+  }
+  return [0, 0];
+}
 /** Font units a pause sign over a ṭūl sign keeps from it, at the least. */
 const TUL_UNDER_PAUSE = 24;
 
@@ -1898,10 +1906,15 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
         const second = opt.maddSign && p.g === maddahG && it.t === "word" && it.maddB?.some(([a, b]) => p.ch >= a && p.ch < b);
         const under = opt.maddSign && p.g === maddahG ? run.pieces.find((q) => q.g === sukunG && q.letter === p.letter) : undefined;
         if (under) {
-          // a līn letter: the font sets the maddah and the sukūn at one height, one over the other
-          const foot = second ? sign!.box[1] : shaper.inkBounds(p.g)[1];
+          // a līn letter: the Madinah font sets the maddah and the sukūn at one height, one over the other
+          const mark = (q: Piece): DrawGlyph => ({ g: q.g, x: q.x * s, y: -q.y * s, scale: s * q.scale, colour: "", slot });
           const top = y - (under.y + shaper.inkBounds(under.g)[3] * under.scale) * s;
-          dg.y = Math.min(dg.y, top - (MADD_OVER_SUKUN - foot) * dg.scale);
+          if (outlineDist(drawnPolys(shaper, mark(p)), drawnPolys(shaper, mark(under)), 10 * dg.scale) < 10 * dg.scale) dg.y = top - (MADD_OVER_SUKUN - (second ? sign!.box[1] : shaper.inkBounds(p.g)[1])) * dg.scale;
+        }
+        const others = () => run.pieces.filter((q) => q !== p).map((q): DrawGlyph => ({ g: q.g, x: x + q.x * s * xs, y: y - q.y * s, scale: s * q.scale, colour: "", slot, ...(xs !== 1 ? { sx: xs } : {}) }));
+        if (opt.maddSign && p.g === maddahG && !second) {
+          const [mx, up] = tulMove(shaper, dg, others(), MADDAH_NEAR);
+          dg.x += mx * dg.scale; dg.y -= up * dg.scale;
         }
         if (second) {
           const [x0, , x1] = shaper.inkBounds(p.g);
@@ -1917,6 +1930,8 @@ export function layoutPage(shaper: Shaper, view0: PageView, opt: LayoutOptions):
             dg.x -= sh.overMim[0] * dg.scale * xs;
             dg.y -= sh.overMim[1] * dg.scale;
           }
+          const [mx, up] = tulMove(shaper, dg, others());
+          dg.x += mx * dg.scale; dg.y -= up * dg.scale;
           tops.push([dg.x + sh.box[0] * dg.scale * xs, dg.x + sh.box[2] * dg.scale * xs, dg.y - sh.box[3] * dg.scale]);
         }
         glyphs.push(dg);

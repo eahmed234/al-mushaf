@@ -1,33 +1,40 @@
 /**
  * The madd signs against other ink, over every page of a rāwī as the reader draws it (src/madd_reader.ts: the madd data of
- * build/madd_data, `maddView`, `layoutPage` with the ṭūl sign and the squares, the madd bars off), at the page's default reading. A sign is measured against every other glyph of its page, the line above included, by
- * outline (src/madd_check.ts `clearance`): "within" is under 40 font units, "touching" is 0. Three sets (`Signs`): every
- * ṭūl sign ("tul"), the sign on a līn letter in either length ("lin": it stands over the letter's sukūn), and the squares
- * under the lām and the rāʾ ("squares": on the reader's own page at the print's pitch, `layoutSpaced`, whose tight lines are
- * moved apart; "missing": a letter that should have one and has none, or a square too many). The ordinary maddahs of the text are the font's own and
- * are not measured.
+ * build/madd_data, `maddView`, `layoutSpaced` with the ṭūl sign and the squares, the madd bars off, at the reader's text width and the
+ * print's pitch, whose tight lines are moved apart), at the page's default reading, on either page layout, in either script and
+ * with either set of pause signs. A sign is measured against every other glyph of its page, the line above included, by
+ * outline (src/madd_check.ts `clearance`): "within" is under 40 font units, "touching" is 0. Four sets (`Signs`): every
+ * ṭūl sign ("tul"), every ordinary maddah ("tawassut": the font's own glyph in the font's own place, nearer to its letter than a
+ * ṭūl sign is), the sign on a līn letter in either length ("lin": it stands over the letter's sukūn), and the squares under the
+ * lām and the rāʾ ("squares"; "missing": a letter that should have one and has none, or a square too many).
  *
- *   node scripts/madd_collisions.ts [--rawi warsh] [--signs tul|lin|squares] [--script madinah|indopak] [--sample N] [--jobs J] [--worst K]
- *     --sample N   every Nth page only (N = 1: all 604)           --jobs J   worker threads (default: at most 7)
+ *   node scripts/madd_collisions.ts [--rawi warsh|all] [--signs tul|tawassut|lin|squares] [--layout madinah15|indopak13] [--script madinah|indopak]
+ *                                   [--pauses madinah|indopak] [--sample N] [--jobs J] [--worst K]
+ *     --sample N   every Nth page only (N = 1: all)           --jobs J   worker threads (default: at most 7)
  *   → one line: pages, signs, within 40, touching, closest, and the K closest signs (page, slot, units) with --worst.
  *   About 0.12 s a page and thread: the 604 pages take about a minute and a quarter on one thread, 15 s on seven.
  *   Exit status 1 where a sign touches or is missing.
  *
  * test/madd_collisions.test.ts runs it over all pages, and over a few pages with the faults it must catch put in.
  */
+import { readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { layoutPage, type DrawList } from "../src/layout.ts";
-import { DEFAULT_TEXT_WIDTH, LINE_PITCH, madinaGeometry } from "../src/justify.ts";
+import { type DrawList } from "../src/layout.ts";
+import { LINE_PITCH, textWidthOf } from "../src/justify.ts";
 import { layoutSpaced, readerGeometry } from "../src/setting.ts";
 import { SLICE_STYLE } from "../src/style.ts";
 import { MaddData } from "../src/madd_data.ts";
 import { clearance } from "../src/madd_check.ts";
 import { indopakView } from "../src/indopak.ts";
-import { SCRIPTS, type Script } from "../src/edition.ts";
+import { bundleOf } from "../src/pack.ts";
+import { PAUSE_SETS, SCRIPTS, type PauseSet, type Script } from "../src/edition.ts";
+import { signsBefore, withPauseSigns } from "../src/pausesigns.ts";
+import { table } from "../src/pause_table.ts";
 import { loadIndopak, loadShaper } from "./node.ts";
 import { readerPage, servedMadd } from "../test/madd_built.ts";
+import { packRoot } from "../test/packs.ts";
 
 export interface Collisions {
   pages: number;
@@ -39,44 +46,59 @@ export interface Collisions {
   /** The closest sign to other ink, font units. */
   min: number;
   /** The closest signs (page, slot, units), nearest first. */
-  worst: { page: number; slot: string | null; dist: number }[];
+  worst: { rawi: string; page: number; slot: string | null; dist: number }[];
 }
 /** A change put in the page's draw list before it is measured: how a test makes the fault it must catch. */
 export type Fault = (dl: DrawList, page: number) => DrawList;
 
 /** Which signs are measured: the ṭūl sign wherever it stands, the sign of either length on a līn letter, or the squares. */
-export type Signs = "tul" | "lin" | "squares";
-/** What is measured: the signs, the reader's choice (option → reading; none: the default reading), and the script. */
-export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script }
+export type Signs = "tul" | "tawassut" | "lin" | "squares";
+/** Every rāwī the packs have: the twenty. */
+export const allRuwat = (): string[] => readdirSync(packRoot(), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+/** The page layouts: their first and last page and their rows. */
+export const PAGES = { madinah15: { first: 1, last: 604, rows: 15 }, indopak13: { first: 2, last: 848, rows: 13 } } as const;
+/** Every `step`th page of a layout, from its first or the `from`th after it. */
+export const pagesOf = (layout: keyof typeof PAGES, step = 1, from = 0): number[] =>
+  Array.from({ length: PAGES[layout].last - PAGES[layout].first + 1 }, (_, i) => PAGES[layout].first + i).filter((_, i) => i % step === from % step);
+/** What is measured: the signs, the reader's choice (option → reading; none: the default reading), and the reader's settings. */
+export interface What { signs?: Signs; choice?: Record<string, string>; script?: Script; pauses?: PauseSet; layout?: keyof typeof PAGES }
 
-/** The pages measured in this thread. */
-export async function measure(rawi: string, pages: number[], fault?: Fault, { signs = "tul", choice = {}, script = "madinah" }: What = {}): Promise<Collisions> {
+/** The pages measured in this thread, for one set of signs. */
+export async function measure(rawi: string, pages: number[], fault?: Fault, what: What = {}): Promise<Collisions> {
+  const signs = what.signs ?? "tul";
+  return (await measureKinds(rawi, pages, [signs], fault, what))[signs]!;
+}
+/** What was found for each set of signs asked for. */
+export type ByKind = Partial<Record<Signs, Collisions>>;
+/** The same for several sets, each page drawn once. */
+export async function measureKinds(rawi: string, pages: number[], kinds: readonly Signs[], fault?: Fault, { choice = {}, script = "madinah", pauses = "madinah", layout = "madinah15" }: What = {}): Promise<ByKind> {
   const shaper = script === "indopak" ? await loadIndopak() : await loadShaper();
-  const geometry = madinaGeometry(1040, shaper.upem);
-  const data = new MaddData(servedMadd(rawi, pages).get), maddah = shaper.glyphOf(0x0653);
-  const out: Collisions = { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] };
-  const spaced = readerGeometry(shaper.upem, DEFAULT_TEXT_WIDTH, LINE_PITCH);
+  const data = new MaddData(servedMadd(rawi, pages, undefined, layout).get), maddah = shaper.glyphOf(0x0653);
+  const all: ByKind = Object.fromEntries(kinds.map((k): [Signs, Collisions] => [k, { pages: pages.length, signs: 0, within: 0, touching: 0, missing: 0, min: Infinity, worst: [] }]));
+  const geometry = readerGeometry(shaper.upem, textWidthOf(layout), LINE_PITCH, PAGES[layout].rows);
   for (const page of pages) {
-    const r = await readerPage(data, rawi, page, true, choice);
+    const r = await readerPage(data, rawi, page, true, choice, layout);
     if (r.madd.state !== "on") throw new Error(`${rawi} page ${page}: no madd signs (${r.madd.state})`);
-    const view = script === "indopak" ? indopakView(r.madd.view, { lengths: true }) : r.madd.view;
-    let dl = signs === "squares" ? layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry: spaced, legend: false, ...r.madd.layout })
-      : layoutPage(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout });
+    const own = pauses === "indopak" ? withPauseSigns(r.madd.view, table) : r.madd.view;
+    const view = script === "indopak" ? indopakView(own, { lengths: true, ...(pauses === "indopak" ? { beforeSigns: signsBefore(own, table) } : {}) }) : own;
+    let dl = layoutSpaced(shaper, view, { style: SLICE_STYLE, geometry, legend: false, ...r.madd.layout });
     if (fault) dl = fault(dl, page);
     const lin = new Set(r.madd.placed.filter((p) => p.cat === "lin_hamz" && (p.form === "A" || p.form === "B")).map((p) => p.slot));
-    if (signs === "squares") {
-      const drawn = new Map<string, number>();
-      for (const g of dl.glyphs) if (g.mark === "sound") drawn.set(g.slot!, (drawn.get(g.slot!) ?? 0) + 1);
-      for (const l of r.madd.view.lines) if (l.type === "text") for (const i of l.items) if (i.t === "word") {
-        out.missing += Math.abs((i.thick?.length ?? 0) + (i.thin?.length ?? 0) - (drawn.get(i.slot) ?? 0));
+    for (const [signs, out] of Object.entries(all) as [Signs, Collisions][]) {
+      if (signs === "squares") {
+        const drawn = new Map<string, number>();
+        for (const g of dl.glyphs) if (g.mark === "sound") drawn.set(g.slot!, (drawn.get(g.slot!) ?? 0) + 1);
+        for (const l of r.madd.view.lines) if (l.type === "text") for (const i of l.items) if (i.t === "word") {
+          out.missing += Math.abs((i.thick?.length ?? 0) + (i.thin?.length ?? 0) - (drawn.get(i.slot) ?? 0));
+        }
       }
+      const c = clearance(shaper, dl, signs === "squares" ? (g) => g.mark === "sound" : signs === "lin" ? (g) => g.g === maddah && g.slot !== null && lin.has(g.slot!) : signs === "tawassut" ? (g) => g.g === maddah && !g.maddB : (g) => g.maddB === true);
+      out.signs += c.n; out.within += c.within; out.touching += c.touching; out.min = Math.min(out.min, c.min);
+      for (const h of c.hits) out.worst.push({ rawi, page, slot: h.slot, dist: h.dist });
     }
-    const c = clearance(shaper, dl, signs === "squares" ? (g) => g.mark === "sound" : signs === "lin" ? (g) => g.g === maddah && g.slot !== null && lin.has(g.slot!) : (g) => g.maddB === true);
-    out.signs += c.n; out.within += c.within; out.touching += c.touching; out.min = Math.min(out.min, c.min);
-    for (const h of c.hits) out.worst.push({ page, slot: h.slot, dist: h.dist });
   }
-  out.worst.sort((a, b) => a.dist - b.dist).splice(20);
-  return out;
+  for (const out of Object.values(all)) out.worst.sort((a, b) => a.dist - b.dist).splice(20);
+  return all;
 }
 
 const merge = (xs: Collisions[]): Collisions => ({
@@ -85,33 +107,57 @@ const merge = (xs: Collisions[]): Collisions => ({
   worst: xs.flatMap((x) => x.worst).sort((a, b) => a.dist - b.dist).slice(0, 20),
 });
 
-/** The pages measured over `jobs` worker threads (0: in this thread). */
-export async function measureAll(rawi: string, pages: number[], jobs = Math.min(7, availableParallelism()), what: What = {}): Promise<Collisions> {
-  if (jobs <= 0 || pages.length < 2) return measure(rawi, pages, undefined, what);
-  const n = Math.min(jobs, pages.length);
-  // (every page goes to the worker by its place in the list, so each holds the bundles of a stride of pages)
-  const parts = Array.from({ length: n }, (_, k) => pages.filter((_, i) => i % n === k));
-  const done = await Promise.all(parts.map((ps) => new Promise<Collisions>((resolve, reject) => {
-    const w = new Worker(new URL(import.meta.url), { workerData: { rawi, pages: ps, what } });
+const mergeKinds = (xs: ByKind[], kinds: readonly Signs[]): ByKind => Object.fromEntries(kinds.map((k) => [k, merge(xs.map((x) => x[k]!))]));
+
+/** `measureAllKinds` for one set of signs. */
+export async function measureAll(ruwat: string | readonly string[], pages: Pages, jobs?: number, what: What = {}): Promise<Collisions> {
+  const signs = what.signs ?? "tul";
+  return (await measureAllKinds(ruwat, pages, [signs], jobs, what))[signs]!;
+}
+type Pages = number[] | ((rawi: string) => number[]);
+/** The pages of the ruwāt measured over `jobs` worker threads (0: in this thread). `pages`: the same for each, or by rāwī. */
+export async function measureAllKinds(ruwat: string | readonly string[], pages: Pages, kinds: readonly Signs[], jobs = Math.min(7, availableParallelism()), what: What = {}): Promise<ByKind> {
+  // a unit is the pages of one bundle, read by one worker alone
+  const units: Unit[] = [];
+  for (const rawi of typeof ruwat === "string" ? [ruwat] : ruwat)
+    for (const page of typeof pages === "function" ? pages(rawi) : pages) {
+      const last = units.at(-1);
+      if (last?.rawi === rawi && bundleOf(last.pages[0]) === bundleOf(page)) last.pages.push(page);
+      else units.push({ rawi, pages: [page] });
+    }
+  if (jobs <= 0 || units.length < 2) return measureUnits(units, kinds, what);
+  const n = Math.min(jobs, units.length);
+  const parts = Array.from({ length: n }, (_, k) => units.filter((_, i) => i % n === k));
+  const done = await Promise.all(parts.map((units) => new Promise<ByKind>((resolve, reject) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: { units, kinds, what } });
     w.on("message", resolve);
     w.on("error", reject);
     w.on("exit", (code) => { if (code !== 0) reject(new Error(`madd collisions worker exited with ${code}`)); });
   })));
-  return merge(done);
+  return mergeKinds(done, kinds);
+}
+
+interface Unit { rawi: string; pages: number[] }
+async function measureUnits(units: readonly Unit[], kinds: readonly Signs[], what: What): Promise<ByKind> {
+  const out: ByKind[] = [];
+  for (const u of units) out.push(await measureKinds(u.rawi, u.pages, kinds, undefined, what));
+  return mergeKinds(out, kinds);
 }
 
 if (!isMainThread) {
-  const { rawi, pages, what } = workerData as { rawi: string; pages: number[]; what: What };
-  parentPort!.postMessage(await measure(rawi, pages, undefined, what));
+  const { units, kinds, what } = workerData as { units: Unit[]; kinds: Signs[]; what: What };
+  parentPort!.postMessage(await measureUnits(units, kinds, what));
 } else if (import.meta.main) {
-  const { values: a } = parseArgs({ options: { rawi: { type: "string", default: "warsh" }, signs: { type: "string", default: "tul" }, script: { type: "string", default: "madinah" }, sample: { type: "string", default: "1" }, jobs: { type: "string" }, worst: { type: "string", default: "0" } } });
-  if (a.signs !== "tul" && a.signs !== "lin" && a.signs !== "squares") throw new Error(`--signs ${a.signs}: tul, lin or squares`);
+  const { values: a } = parseArgs({ options: { rawi: { type: "string", default: "warsh" }, signs: { type: "string", default: "tul" }, script: { type: "string", default: "madinah" }, pauses: { type: "string", default: "madinah" }, layout: { type: "string", default: "madinah15" }, sample: { type: "string", default: "1" }, jobs: { type: "string" }, worst: { type: "string", default: "0" } } });
+  if (a.signs !== "tul" && a.signs !== "tawassut" && a.signs !== "lin" && a.signs !== "squares") throw new Error(`--signs ${a.signs}: tul, tawassut, lin or squares`);
   if (!SCRIPTS.includes(a.script as Script)) throw new Error(`--script ${a.script}: ${SCRIPTS.join(" or ")}`);
-  const step = Math.max(1, Math.floor(+a.sample!));
-  const pages = Array.from({ length: 604 }, (_, i) => i + 1).filter((p) => (p - 1) % step === 0);
+  if (!PAUSE_SETS.includes(a.pauses as PauseSet)) throw new Error(`--pauses ${a.pauses}: ${PAUSE_SETS.join(" or ")}`);
+  if (!Object.hasOwn(PAGES, a.layout!)) throw new Error(`--layout ${a.layout}: ${Object.keys(PAGES).join(" or ")}`);
+  const step = Math.max(1, Math.floor(+a.sample!)), layout = a.layout as keyof typeof PAGES;
+  const pages = pagesOf(layout, step);
   const t0 = Date.now();
-  const c = await measureAll(a.rawi!, pages, a.jobs === undefined ? undefined : +a.jobs, { signs: a.signs, script: a.script as Script });
-  console.log(`${a.rawi}: ${c.pages} pages, ${c.signs} ${{ lin: "līn signs", tul: "ṭūl signs", squares: "squares" }[a.signs]}, ${c.within} within 40 units, ${c.touching} touching,${a.signs === "squares" ? ` ${c.missing} missing,` : ""} closest ${c.min.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  for (const w of c.worst.slice(0, +a.worst!)) console.log(`  page ${w.page} ${w.slot}: ${w.dist.toFixed(1)}`);
+  const c = await measureAll(a.rawi === "all" ? allRuwat() : a.rawi!, pages, a.jobs === undefined ? undefined : +a.jobs, { signs: a.signs, script: a.script as Script, pauses: a.pauses as PauseSet, layout });
+  console.log(`${a.rawi}: ${c.pages} pages, ${c.signs} ${{ lin: "līn signs", tul: "ṭūl signs", tawassut: "ordinary maddahs", squares: "squares" }[a.signs]}, ${c.within} within 40 units, ${c.touching} touching,${a.signs === "squares" ? ` ${c.missing} missing,` : ""} closest ${c.min.toFixed(0)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  for (const w of c.worst.slice(0, +a.worst!)) console.log(`  ${w.rawi} page ${w.page} ${w.slot}: ${w.dist.toFixed(1)}`);
   process.exit(c.touching || c.missing ? 1 : 0);
 }

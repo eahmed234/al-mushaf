@@ -22,14 +22,15 @@ Questions still open are in [../STATUS.md](../STATUS.md), not here.
   **The ṭūl sign and where it is live** (decided 2026-12-19): since 2026-12-23 the second shape is `mast`
   (`web/src/madd_shapes.ts`): the ordinary maddah, a little narrower and climbing, with an upright on it, so its base
   slants where that of the small high yāʾ of two hamzahs (U+06E7, 2:235:10, p. 38) is level, and the two are not taken
-  for each other. The signs are drawn in the reader for Warsh first, on by default, with a view setting that turns
-  them off (the text's own maddahs and the madd bars again). Another rāwī is added once his pages have a clean count
-  of signs touching other ink (`MADD_RUWAT`, `render/madd_data.py`; docs/packs.md, "Madd data").
+  for each other. The signs are drawn in the reader for all twenty ruwāt (the maintainer, 2026-12-23; until then for Warsh
+  alone), on by default, with a view setting that turns them off (the text's own maddahs and the madd bars again). No sign
+  touches other ink on any page of any of them, in either page layout (docs/render.md, "Madd signs and the squares").
   **Every maddah has a length behind it** (2026-12-23): the ṣilah of Warsh's plural mīm before a hamzah is ṭūl, as his
-  munfaṣil (budur 20), and so is the second hamzah made a madd letter before a sākin, in one word (wafi 84, budur 20)
+  munfaṣil (budur 20), Qālūn's as the length chosen for his (the same page), and so is the second hamzah made a madd letter before a sākin, in one word (wafi 84, budur 20)
   or across two (wafi 93-94); before a vowelled letter it has no sign (wafi 85, 93). The second is a madd lāzim, and
   by the same rule every lāzim is ṭūl (wafi 73, 80), the openings' letters with it, the ʿayn by its own choice (wafi
-  81). In آلآن 10:51 and 10:91 the badal's sign is the lām's (budur 146-147, wafi 77) and not the first alif's, which
+  81). So is a madd letter that ends its word before a doubled or a sākin letter of the next: al-Bazzī's tāʾ (wafi 226), Abū
+  Jaʿfar's at 37:25 (idah 348) and his ʿayn at 9:36 (budur 135). In آلآن 10:51 and 10:91 the badal's sign is the lām's (budur 146-147, wafi 77) and not the first alif's, which
   keeps its maddah when the badal is read with qaṣr.
 - **The order of a khulf is its default** (2026-12-01): the first group of a khulf in `data/farsh_text` is the
   default; the API's `farsh:<slot>` takes the first.
@@ -625,7 +626,7 @@ Places:
   two; the yāʾ first for all of them since 2026-12-23 ("The open readings"); no madd ʿāriḍ on the word.
 - **The ʿayn of 19:1 and 42:2, and Ibn Kathīr's 28:27:8 and 41:29:6** (decided 2026-12-22, provisional): the full madd, then the
   tawassuṭ (wafi 81; for the six idah 85 with it). One key, `madd_lazim_lin`. The sign follows the length since
-  2026-12-23 where the madd signs are drawn (Warsh).
+  2026-12-23.
 - **Single words** (decided 2026-12-22, provisional): Warsh's 8:43:8 with two ways (order: "The open readings"); Ḥamzah's stop on
   2:33:3, 15:51:1, 54:28:1 with ḍammah of the hāʾ, then kasrah (wafi 118); 77:20:2 the full idghām, then the idghām that keeps
   the qāf's istiʿlāʾ (wafi 61), for nineteen ruwāt: budur 335 leaves al-Sūsī the full idghām alone. Warsh's stop on the
@@ -689,7 +690,7 @@ Places:
 
 - **Squares for the lām and the rāʾ** (the maintainer, 2026-12-23): a lām read with taghlīẓ has a full square under
   it, a rāʾ read with tarqīq an empty one. The other reading of each (the lām's tarqīq, the rāʾ's tafkhīm) is not
-  signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn where a rāwī has madd data (today Warsh),
+  signed, nor is a rāʾ with a kasrah, which all read thin (wafi 164). Drawn with the madd signs, from the same data,
   under the letter, in the text's own ink, and turned off by the same setting as the madd signs. The sign follows the
   reading chosen (2:233:36 with tarqīq has none, wafi 172; 2:200:10 with tarqīq has one, wafi 164). Drawing only: the
   text, the record and the packs are unchanged. A word stopped on shows none yet, as with the madd signs (render.md).

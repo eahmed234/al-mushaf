@@ -426,7 +426,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 
 | File | Does |
 | --- | --- |
-| `madd_data.py` | where each madd rule puts its sign, per page, for the ruwāt of `MADD_RUWAT` ([packs.md, "Madd data"](packs.md#madd-data)): `build` (every bundle written each time), `check` (the files against the pack bundles beside them) |
+| `madd_data.py` | where each madd rule puts its sign, per page ([packs.md, "Madd data"](packs.md#madd-data)): `build` (every bundle written each time), `check` (the files against the pack bundles beside them) |
 | `madd_place.py` | the stated rule per kind for which letter a sign sits on, and the letters of the squares (`SOUND`) |
 | `shawahid_data.py` | the verse of al-Shāṭibiyyah or the Durrah that gives each ruling ([packs.md, "The shawāhid file"](packs.md#the-shawāhid-file)): `check` (every farsh place, every rule on every word of the site), `build` (the same, then the file) |
 | `lines.py` | builds and reads `madinah15.json` (`page_rows`) |
@@ -477,7 +477,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `labels.ts` | `catalogueLabeller`: legend text and bar names (tooltips) from the published catalogue's labels, never an id; `FEATURE_LABELS` |
 | `marks_check.ts` | `markOverlaps`: labels, bars, legend entries and glyph ink against each other |
 | `madd_data.ts` | the madd data of a page: `MaddData.side(pack)` (index and bundle fetched once, a failed fetch tried again) gives the `MaddSide` for `maddView`, or `unbuilt` (no data for the rāwī or the page), `failed` or `stale` (made against another build of the page); `useMaddOrigin` names the site the data comes from |
-| `madd.ts`, `madd_shapes.ts`, `madd_check.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
+| `madd.ts`, `madd_shapes.ts`, `madd_check.ts`, `outline.ts` | the madd signs and squares: `maddView` rewrites a resolved view's graded madd places by their length; `madd_shapes.ts` draws the ṭūl sign; `clearance` measures a sign against all other ink by outline ([Madd signs](#madd-signs-and-the-squares)) |
 | `madd_reader.ts` | the reader's path for the madd signs, shared with the tests: `readMadd` (the page's madd data, fetched with the page, put in its view), `maddShown` (`on`, `off`, `none`, `failed`, `stale`: the view drawn and the options added to `layoutPage`'s), `maddBarSlots` and `squareSlots` (the words that had a madd bar and those with a square, tappable on a phone), `maddNotice`, the key's lines (`KEY_SIGNS`, `KEY_SQUARES`, `lengthNames`: the catalogue's own length names) |
 | `stops.ts` | the stop on a word: `StopData` (the stop index and bundles fetched once, a failed fetch tried again; `lookup` says ok, `unbuilt` or `stale`; `covers`: whether the index has the rāwī's page), `baseHash` (the hash of the pack page view the stop data was made against), `stopForms` (default first), `stopValues` and `chosenValue` (the word's own option at a stop), `stopItems`, `stopBlockers` (an option of the reader's that changes a redrawn word), `stoppedView` |
 | `shawahid.ts` | the verse of a ruling: `shahidOf` (an uṣūl rule), `farshShahid` (a farsh word), `formRules` (the rules behind a stop's forms), `shahidLine`; the same lookup as `render/shawahid_data.py`, both held to `tests/fixtures/shawahid_cases.json` |
@@ -507,7 +507,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
-| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`); exit 1 where a sign touches, or a letter has no square or more than one |
+| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |
 
@@ -534,7 +534,7 @@ must catch.
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
-| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and every Warsh page clear |
+| `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; `index.html`'s head script and text contrast |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); the screen reader's text layer; the font's licence; the icons |
 | `turn.test.ts`, `prepared.test.ts`, `backstack.test.ts`, `wake.test.ts`, `screen.test.ts` | the reader's feel, with fake boxes, timers, history and wake lock; phone or wide screen |
@@ -726,16 +726,22 @@ Nothing here decides a reading: the places are the view's own rules and the lett
 - `layoutPage` with `maddSign` draws the second form as the ṭūl sign (`tulShape`; the shape is in `madd_shapes.ts`: the
   font's maddah climbing a little more, with an upright on its level run), raised over a dagger alif. With `noBars` the
   madd kinds' bars are left off.
+- The font makes room for its own maddah, not for the upright: where the sign would stand under `TUL_CLEAR` 20 units from other
+  ink of its word, `tulMove` takes it the least way up or aside that is clear (the shaddah beside it in the IndoPak font, the
+  small sīn of Abū Jaʿfar's openings). With the signs on, an ordinary maddah nearer than `MADDAH_NEAR` 10 is moved the same way:
+  in the IndoPak script the short form stands for the length where the font has room for its long one alone (18:98:11).
 - On a līn letter the sign, of either length, stands `MADD_OVER_SUKUN` 88 units above the letter's sukūn (the gap of the
-  printed Warsh, p. 4, 2:20; the font sets the two at one height).
+  printed Warsh, p. 4, 2:20) where the font lets the two meet (the Madinah one sets them at one height); where it does not (the
+  IndoPak one), its place is kept.
 - The same data places two rules of a letter's sound: a lām with taghlīẓ (`thick`) gets a full square under it, a rāʾ
   with tarqīq (`thin`) an empty one, with `squares` ([decisions.md](decisions.md), Rendering). The letters move with the
   maddahs `maddView` puts in or takes out. `placeSquare` (`SOUND_SIGN`) sets the square under the middle of the letter's
   ink, as high as `clear` 40 units from all ink of its line lets it stand, or a little aside; no place at all is a
   warning of the draw list. The squares count as the line's ink, so `layoutSpaced` keeps the line below off them. The
   outlines are `SIGN_GLYPH`'s (`side` 150 units, the empty one's hole `sideHole` 86).
-- `web/test/madd_collisions.test.ts` measures every Warsh page: no ṭūl sign, līn sign or square touches other ink, and
-  each letter that should have a square has one.
+- `web/test/madd_collisions.test.ts` measures every page of Warsh and of Khallād, and every page once among the other nineteen
+  ruwāt on the 15 lines and again on the 13 lines in the IndoPak script: no ṭūl sign, ordinary maddah, līn sign or square touches
+  other ink, and each letter that should have a square has one. `node web/scripts/madd_collisions.ts --rawi all` does every page of all twenty.
 
 ### The IndoPak script
 
@@ -1045,7 +1051,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
-| Madd, lām and rāʾ signs (View) | the length of each madd by its sign and the squares under the lām and the rāʾ ([Madd signs](#madd-signs-and-the-squares)), for a rāwī whose madd data the index lists (Warsh; the data decides, no name in the code); on by default | `madd=0` when off; a link without it means on |
+| Madd, lām and rāʾ signs (View) | the length of each madd by its sign and the squares under the lām and the rāʾ ([Madd signs](#madd-signs-and-the-squares)), for a rāwī whose madd data the index lists (all twenty; the data decides, no name in the code); on by default | `madd=0` when off; a link without it means on |
 | Highlight what my choices change (View) | tints words that differ from the rāwī's default (`changedSlots`) | `hl=1` |
 | Rukūʿ marks (View) | a small ع over the āyah end and a 56 px outer margin (right on odd pages, left on even) with in-sūrah number, āyāt and in-juzʾ number; off by default; the text's draw list is the same on or off. The numbers are drawn at `digitScale` 1.3 and the stack fitted at `frameScale` 1.9 (`SLICE_STYLE.ruku`), so the ع and the āyāt count keep their size and place | `ruku=1` |
 | Lines: Justified (View; the setting is shown only with `?dev`) | `fitMadina` at `DEFAULT_TEXT_WIDTH` with `DEFAULT_JUSTIFY` | default, not written |
@@ -1107,7 +1113,7 @@ had a madd bar stays a marked word on a phone with the signs on.
 | Stops on a page | only a sūrah's last word is read at its stop (§3), so the pack's `waqf` key and stop rows exist only on those pages |
 | Justification | some lines are still narrowed; the font's shrink features do not run; the ṣilah small wāw sits close to the next word ([Justification](#justification)) |
 | Labels | `farsh_feature` (ishmām, ikhtilās, imālah, taqlīl) is no catalogue key (no choice; the catalogue's labels come from `data/labels.yaml`): its labels are `FEATURE_LABELS` in `web/src/labels.ts`, the feature's name transliterated ("farsh · ishmām"). A farsh choice's wajh is its group key (`text +name@at` where the group has a feature): the option shows the word and the feature's name, never the key (`featureLabel` in `demo.ts`); a bare text saved before a split reads the first group with it (`wajhIndex` in `pack.ts`, `wajh_index` in `engine/src/pack.rs`, `pick` in `engine/src/span.rs`) |
-| Madd signs | Warsh only. A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. Where the data's index cannot be had the page is drawn without signs and nothing is said unless the rāwī is known to have them |
+| Madd signs | A stopped word and the word after it are drawn from the stop data's items, whose text may differ from the page's and then has no row in the madd data: such a word keeps its own maddahs, with no sign and no bar. The ʿāriḍ is not shown. Where the data's index cannot be had the page is drawn without signs and nothing is said unless the rāwī is known to have them |
 | Bar colours | several madd bars are close blues (badal, munfaṣil, muttaṣil, ʿāriḍ): with no text under the word, telling them apart rests on the legend and the word card. The colour table is provisional (`SLICE_STYLE`); the prints colour a whole differing word red with the differing letter blue, the render colours only the letters |
 | Taḥrīr | constraints with a `cond` are published as `exception: true`. A catalogue with `relations` holds the condition by keys and places (`not_keys`, `cond_places`), so the page's refusal and the whole-reading check leave the excepted places out; a catalogue without `relations` leaves them unevaluated. `khallad_sakt_al_waqf` binds through the stop's form; the stop on شيء stays outside it |
 | Two differing rules on one letter | the letter takes the last mark's colour, so one colour shows; the word card names both (al-Dūrī's and al-Sūsī's munfaṣil under the isqāṭ of the first hamzah, Warsh's naql under the hamzatayn; `layout.test.ts` names the words). How to show both is open |

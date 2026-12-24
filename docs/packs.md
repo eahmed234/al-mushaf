@@ -265,16 +265,16 @@ text (`null` where the rule has no letter: nothing is drawn). `{alifs, places}` 
   `muttasil_isqat`, `lin_hamz`, `madd_lazim_haraka`, `madd_lazim_lin`, `madd_arid` and `silah_mim_hamza`, each by one stated rule on the reading's own text; a
   `madd_arid` is placed, but the reader leaves it off the page (ruled 2026-12-04), and a `silah_mim_hamza` has no length (its
   reading name `silah` has no number in `alifs`): `maddView` reports it `unmapped`. Its length is a row of its own with `i` null,
-  kind `munfasil`, where the rāwī has one length of the munfaṣil; so has each lāzim, kind `madd_lazim` (the ibdāl of a second
-  hamzah before a sākin with it). The check fails on a maddah of a text that no row gives a length. Two kinds are no madd: `taghliz_lam` and
+  kind `munfasil`, where the rāwī has one length of the munfaṣil besides qaṣr; so has each lāzim, kind `madd_lazim` (the ibdāl of
+  a second hamzah before a sākin with it, and a madd letter before a doubled letter of the next word). The check fails on a maddah of a text that no row gives a length. Two kinds are no madd: `taghliz_lam` and
   `tarqiq_ra`, whose `cp` is the lām or the rāʾ the reader draws a square under when the wajh is `taghliz` or `tarqiq`
   (decisions.md, "Squares for the lām and the rāʾ"). A reader that does not know them passes them over.
 
-Which ruwāt are built and published is one list, `MADD_RUWAT` in `render/madd_data.py` (today `warsh`); adding a rāwī is
-adding its name there. `MaddData.side(pack)` says `unbuilt` (`why: "rawi"`) for the others, and the reader draws no sign.
+All twenty ruwāt are built and published (`--ruwat` builds some, for a trial). `MaddData.side(pack)` says `unbuilt` (`why:
+"rawi"`) for a rāwī the index does not list, and the reader draws no sign.
 `render.madd_data build` reads each layout's pack bundles (`build/pack`, `build/indopak13/pack`) and writes every bundle of
 its `madd_data/` (`build/madd_data/`, `build/indopak13/madd_data/`) again; `--layout NAME` does one. `render.madd_data check`
-holds the built files to the pack bundles: the index (schema, layout, the ruwāt listed are exactly the list, every pack bundle
+holds the built files to the pack bundles: the index (schema, layout, the ruwāt listed are exactly the twenty, every pack bundle
 has its entry, the file's bytes, sha256 and pages), each file (rāwī, name, schema, `alifs`), a page for every page of the pack
 bundle and none besides, each `base`, no rule without a letter for its sign, and pages (`--sample N` a rāwī, 0 all) placed
 again from the pack and compared whole.
@@ -282,7 +282,7 @@ again from the pack and compared whole.
 (`npm run assets`, `web/scripts/madd_contract.ts`) fails on a `base` that is not the published pack page's, a page missing
 either way, or a published file that is not its index, and writes the files named by content with the pack's cache headers.
 
-Warsh's madd data is under 200 KB compressed in all.
+A rāwī's madd data is under 200 KB compressed in all.
 
 ## The second page layout
 

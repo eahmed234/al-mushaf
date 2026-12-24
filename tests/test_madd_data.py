@@ -74,9 +74,6 @@ class MaddData(unittest.TestCase):
 
     # --- what is built -------------------------------------------------------------------------------------------------
 
-    def test_the_list_is_warsh_alone(self):
-        self.assertEqual(D.MADD_RUWAT, ("warsh",))
-
     def test_a_bundle_is_the_pack_pages_places_and_hashes(self):
         got = self.build()
         self.assertEqual((got["bundles"], got["pages"]), (1, 2))
@@ -150,6 +147,18 @@ class MaddData(unittest.TestCase):
         bad = [x for x in self.check(sample=1)[0] if "no letter for its sign" in x]
         self.assertEqual(len(bad), 1, bad)
         self.assertRegex(bad[0], "page 4: 2:[0-9:]+ badal ")
+
+    def test_a_maddah_with_no_row_at_all_is_caught(self):
+        """A word whose only row is taken away is still in the file, with none: `unread` names it."""
+        def drop(b):
+            for texts in b["pages"]["3"]["places"].values():
+                for t, rows in texts.items():
+                    if P.unread_maddahs(t, []) and len(rows) == 1:
+                        rows.clear()
+                        return
+        self.build()
+        self.retake(drop)
+        self.assertEqual(len([x for x in self.check(sample=1)[0] if "a maddah with no length" in x]), 1)
 
     def test_a_pack_page_that_changed_under_the_data_is_caught(self):
         self.build()
@@ -279,6 +288,25 @@ class Command(unittest.TestCase):
     def test_the_folders(self):
         self.assertEqual((D.packs_of(LAYOUT), D.out_of(LAYOUT)), (D.ROOT / "build/pack", D.ROOT / "build/madd_data"))
         self.assertEqual((D.packs_of(OTHER), D.out_of(OTHER)), (D.ROOT / f"build/{OTHER}/pack", D.ROOT / f"build/{OTHER}/madd_data"))
+
+    def test_all_twenty_by_default(self):
+        seen = {}
+        with mock.patch.object(D, "problems", lambda ruwat, *a, **k: (seen.update(check=ruwat), ([], 1))[1]), \
+                mock.patch.object(D, "build", lambda ruwat, *a: seen.update(build=ruwat) or {}), contextlib.redirect_stdout(io.StringIO()):
+            D.main(["build"])
+            D.main(["check"])
+        self.assertEqual((len(set(seen["build"])), seen["build"]), (20, seen["check"]))
+
+    def test_many_bundles_are_built_the_same_over_processes(self):
+        """`_each` in this process and over several: the same results in the same order."""
+        self.assertEqual(D._each(abs, list(range(-60, 0))), D._each(abs, list(range(-60, -20))) + D._each(abs, list(range(-20, 0))))
+
+    def test_no_letter_is_wanted_of_a_mim_with_sukun(self):
+        row = {"i": 0, "cat": "munfasil", "wajh": "tawassut", "cp": None}
+        places = lambda **k: {"2:1:1": {"x": [dict(row, **k)]}}
+        self.assertEqual(D.letterless(places()), [("2:1:1", "munfasil", "tawassut")])
+        self.assertEqual(len(D.letterless(places(wajh="qasr"))), 1)
+        self.assertEqual(D.letterless(places(cat="silah_mim_hamza", wajh="sukun")), [])
 
 
 class Edges(unittest.TestCase):
