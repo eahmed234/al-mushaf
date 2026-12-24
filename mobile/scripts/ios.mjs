@@ -13,7 +13,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, r
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pickDevice, run, san, sleep, xc } from "./lib/simctl.mjs";
+import { pickDevice, run, san, screenshot, sleep, xc } from "./lib/simctl.mjs";
 import { makeHost, serve } from "./lib/packhost.mjs";
 import { addProbe } from "./lib/probe.mjs";
 import { applyIos } from "./lib/resources.mjs";
@@ -96,7 +96,7 @@ async function install(fresh) {
   if (fresh) xc(["simctl", "uninstall", dev.udid, ID], { check: false });
   if (fresh || !installed) { xc(["simctl", "install", dev.udid, testApp]); installed = true; }
 }
-const shotTo = (name) => { xc(["simctl", "io", dev.udid, "screenshot", "--type=png", join(out, name + ".png")]); return `report/ios/${name}.png`; };
+const shotTo = (name) => { screenshot(dev.udid, join(out, name + ".png")); return `report/ios/${name}.png`; };
 const stripDocs = () => { const d = dataDir(); if (!d || !existsSync(join(d, "Documents"))) return; for (const f of readdirSync(join(d, "Documents"))) if (/^(phase|result-|shot-|ack-|\.phase)/.test(f)) rmSync(join(d, "Documents", f), { force: true }); };
 
 /** Install (fresh: on an empty data folder), launch, tell the probe which phase to run, take a screenshot at each marker,

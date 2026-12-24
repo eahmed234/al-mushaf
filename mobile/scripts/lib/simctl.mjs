@@ -10,11 +10,21 @@ export const san = (s) => String(s)
   .replace(/\/(Users|home)\/(?!<user>)[^/\s"'\\]+/g, "/$1/<user>")
   .replaceAll(userInfo().username, "<user>");
 
-/** xcrun with arguments; stdout as text. Throws on a non-zero exit unless check is false. */
-export function xc(args, { check = true, binary = false } = {}) {
-  const r = spawnSync("xcrun", args, { encoding: binary ? "buffer" : "utf8", maxBuffer: 1 << 28 });
+/** xcrun with arguments; stdout as text. Throws on a non-zero exit unless check is false, and when it runs over `timeout` ms. */
+export function xc(args, { check = true, binary = false, timeout } = {}) {
+  const r = spawnSync("xcrun", args, { encoding: binary ? "buffer" : "utf8", maxBuffer: 1 << 28, timeout, killSignal: "SIGKILL" });
+  if (r.error?.code === "ETIMEDOUT") throw new Error(`xcrun ${args.slice(0, 2).join(" ")} did not answer in ${timeout / 1000} s`);
   if (check && r.status !== 0) throw new Error(`xcrun ${args.join(" ")} failed (${r.status}): ${san(r.stderr || r.stdout)}`);
   return binary ? r.stdout : (r.stdout ?? "");
+}
+
+/** The simulator's screen as a PNG. `simctl io screenshot` can stall for a minute on GitHub's Macs: a try that does
+ *  is ended and made again, three in all (under the wait of ios-test/probe.js's `shot`). */
+export function screenshot(udid, file, { tries = 3, timeout = 40_000 } = {}) {
+  for (let i = 1; ; i++) {
+    try { xc(["simctl", "io", udid, "screenshot", "--type=png", file], { timeout }); return; }
+    catch (e) { if (i >= tries) throw new Error(`no screenshot of the simulator in ${tries} tries: ${e.message}`); }
+  }
 }
 
 /** Run a command, resolve with {code, tail} (the last 20 kB of its output); onLine sees every chunk. */

@@ -40,7 +40,7 @@
   async function shot(name) {
     await sleep(500);
     await writeDoc(`shot-${name}.marker`, name);
-    await waitFor(async () => (await documents()).includes(`ack-${name}`), 60_000, `the host's screenshot ${name}`);
+    await waitFor(async () => (await documents()).includes(`ack-${name}`), 150_000, `the host's screenshot ${name}`);
   }
 
   const status = () => document.getElementById("pack-status")?.textContent ?? "";
