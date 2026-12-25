@@ -1,8 +1,8 @@
 /** A kashida of the word's own (U+0640 with no tas-hīl dot on it) is drawn where the font gives its glyph: the stroke joins
  *  the letters on both sides (layout.ts KASHIDA_DRAWN). Abū Jaʿfar's تُـࣳوِيهِ 70:13 and وَتُـࣳوِي 33:51 (the high wāw on the
- *  kashida, his print p569), the stop forms' ـُࣳ and ـَۧ, Ḥafṣ's يَسۡتَـۡٔذِنُكَ 9:44 (his print p194: the hamzah on the
- *  stroke) all lost the stroke until 2026-12-17: every tatweel glyph was taken for a dot letter's and left a gap. The
- *  words: every stop form of the references and every word of the exported views. */
+ *  kashida, his print p569) and the stop forms' ـُࣳ and ـَۧ lost the stroke until 2026-12-17: every tatweel glyph was taken
+ *  for a dot letter's and left a gap. (Ḥafṣ's 9:44 did too; since 2026-12-24 its stroke is of the letter before,
+ *  `hamzah_join.test.ts`.) The words: every stop form of the references and every word of the exported views. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -41,6 +41,6 @@ test("every kashida of the word's own is drawn", () => {
 test("broken input: the drawing before 2026-12-17 (each tatweel a dot letter's) is caught", () => {
   KASHIDA_DRAWN.on = false;
   try {
-    for (const t of ["تُـࣳوِيهِ", "وَتُـࣳوِي", "يَسۡتَـۡٔذِنُكَ", "مُتَّكِـُࣳونَ"]) assert.ok(lost(t) > 0, t);
+    for (const t of ["تُـࣳوِيهِ", "وَتُـࣳوِي", "مُتَّكِـُࣳونَ"]) assert.ok(lost(t) > 0, t);
   } finally { KASHIDA_DRAWN.on = true; }
 });

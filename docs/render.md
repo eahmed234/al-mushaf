@@ -435,7 +435,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `ruku.py` | checks `ruku_indopak13.json` |
 | `pause_signs.py` | checks `pause_indopak13.json` |
 | `ruku_marks.py` | `report`: the rukūʿ ends against each rāwī's āyah ends |
-| `shapes.py` | HarfBuzz's shapes of every text the views draw → `build/page/shapes.json`, the parity test's reference (`font_text`, `kashida_alif`, `drawn`) |
+| `shapes.py` | HarfBuzz's shapes of every text the views draw → `build/page/shapes.json`, the parity test's reference (`font_text`, `kashida_alif`, `hamzah_join`, `drawn`) |
 
 ### `engine/src/` (the parts that make what the site reads)
 
@@ -540,7 +540,7 @@ every item on each push. Every check has a broken input it must catch.
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
 | `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
-| `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
+| `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `hamzah_join.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; a hamzah on a join; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
 | `colours.test.ts`, `night.test.ts`, `mono.test.ts`, `theme.test.ts` | by day every mark's colour has 3:1 or more on the cream page and no two are alike; at night 7:1; in black and white no hue, and a line under every letter that has a colour on paper; `index.html`'s head script and text contrast |
 | `nav.test.ts`, `options.test.ts`, `link.test.ts`, `card.test.ts`, `labels.test.ts`, `shawahid.test.ts`, `stopgroups.test.ts`, `a11y.test.ts`, `fontlicence.test.ts`, `icons.test.ts` | the twenty ruwāt, the āyah index (Ḥafṣ's equals KFGQPC's page at every āyah) and the sūrah search; hash round trip, cite sanitiser and cite line; the unknown-rāwī notice; the card's place line; legend labels; the verse of a ruling (cases shared with Python); every stop's ways each in one group, named as the data names it; the screen reader's text layer; the font's licence; the icons |
@@ -744,8 +744,16 @@ letter. The text, the view and the packs are as they were; the sign is a glyph o
   put back on that glyph, one code point to one, so clusters and indices are unchanged. Only U+0640 directly before
   U+0670: a tatweel with a vowel and hamzah of its own is another letter's seat. `web/test/kashida_alif.test.ts`,
   `tests/test_shapes.py`. After a change here rebuild the shapes before the parity test.
+- **A hamzah on a tatweel** (`hamzahJoinAt`, `HAMZAH_JOIN` in `shape.ts`; `hamzah_join`, `hamzahs_up`, `hamzah_beside` in `render/shapes.py`)
+  stands clear above the join, as the prints set it (Ḥamzah's and ʿĀṣim's p. 200, 9:83). The font raises it only where it
+  follows the tatweel or a vowel; with a sukūn between them in the text (U+0640 U+06E1 U+0654, 9:44) it left it on the line.
+  So the word is shaped with the hamzah before the sukūn, each glyph then given its own mark's index; the text is not
+  changed. After the long kāf of 2:98:8 the font hangs the hamzah and its kasrah too low: raised to the usual height. After
+  a dagger alif with no maddah (2:33:2 read with qaṣr) it piles the hamzah on that alif; the prints set it beside the alif, over the
+  join (Ibn Kathīr's p. 6), as the font does under a maddah: shaped with one, whose glyph is left out (`hamzahBesideAt`). Not
+  in the IndoPak script, whose text has the hamzah first. `web/test/hamzah_join.test.ts`, `tests/test_shapes.py`.
 - **A kashida of the word's own** (no tas-hīl dot on it; `KASHIDA_DRAWN`) is drawn where the font leaves its tatweel
-  glyph alone: the stroke joins the letters on both sides (Abū Jaʿfar's تُـࣳوِيهِ 70:13, Ḥafṣ's يَسۡتَـۡٔذِنُكَ 9:44).
+  glyph alone: the stroke joins the letters on both sides (Abū Jaʿfar's تُـࣳوِيهِ 70:13).
   Only a dot letter's tatweel gives way to the dot's slot.
 
 #### Madd signs and the squares

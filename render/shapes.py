@@ -3,7 +3,8 @@
     .venv/bin/python -m render.shapes        # build/page/madinah15 → build/page/shapes.json
 
 Each distinct text is shaped once, by the font alone (hb-madina.otf, no features), as `font_text` gives it to the font and
-with a tatweel under a dagger alif drawn as a stretched joint (`kashida_alif`). `at` names one place that draws it.
+with a tatweel under a dagger alif drawn as a stretched joint (`kashida_alif`) and a hamzah on a tatweel clear above its
+join (`hamzah_join`, `hamzah_beside`, `hamzahs_up`). `at` names one place that draws it.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import unicodedata
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -28,6 +30,10 @@ FONT_MAP = str.maketrans({"\u0657": "\u08f0", "\u065e": "\u08f1", "\u0656": "\u0
 # An eased hamzah on a yāʾ seat: a bare seat with the dot under it (web/src/shape.ts `easedYa`).
 EASED_YA = re.compile("[\u064a\u0649][\u064b-\u065f\u0670\u06d6-\u06ed]*\u06ec")
 KASHIDA_ALIF = re.compile("\u0640\u0670")
+# A tatweel with a sukūn and then a hamzah (web/src/shape.ts `hamzahJoinAt`).
+HAMZAH_JOIN = re.compile("\u0640\u06e1\u0654")
+# A dagger alif with no maddah and then a tatweel with a hamzah (`hamzahBesideAt`).
+HAMZAH_BESIDE = re.compile("(?<!\u0653)\u0670(?=\u0640[\u064b-\u0652\u06e1]*\u0654)")
 SAJDAH_SIGN = "\u06e9"
 
 
@@ -99,6 +105,44 @@ def kashida_alif(raw, small_ya: int, text: str) -> list[dict]:
     return out
 
 
+def hamzah_join(shape, text: str) -> list[dict]:
+    """The glyphs of a text (`shape`: text → glyphs), a hamzah with a sukūn on a tatweel raised above the join, as
+    web/src/shape.ts `hamzahJoinAt` does (its docstring has the reasons): shaped with the hamzah before the sukūn, each glyph
+    then given back its own mark's index."""
+    at = {m.start() for m in HAMZAH_JOIN.finditer(text)}
+    if not at:
+        return shape(text)
+    own = {i + 1: i + 2 for i in at} | {i + 2: i + 1 for i in at}
+    return [{**g, "cl": own.get(g["cl"], g["cl"])} for g in shape(HAMZAH_JOIN.sub("\u0640\u0654\u06e1", text))]
+
+
+def hamzah_beside(shape, text: str) -> list[dict]:
+    """The glyphs of a text (`shape`: text → glyphs), a hamzah on a tatweel after a dagger alif set beside that alif, as
+    web/src/shape.ts `hamzahBesideAt` does (its docstring has the reasons): shaped with a maddah on the alif, that sign then left
+    out."""
+    m = HAMZAH_BESIDE.search(text)
+    if not m:
+        return shape(text)
+    i = m.start()
+    glyphs = shape(text[:i + 1] + "\u0653" + text[i + 1:])
+    rest = [g for g in glyphs if g["cl"] != i + 1]
+    if len(rest) != len(glyphs) - 1:
+        return shape(text)
+    return [{**g, "cl": g["cl"] - 1} if g["cl"] > i else g for g in rest]
+
+
+def hamzahs_up(glyphs: list[dict], hamzah: int, text: str) -> list[dict]:
+    """A hamzah on a tatweel (`hamzah`: the font's glyph of it there) whose foot the font sets under 110, raised to the usual 144
+    with its tatweel's marks, as web/src/shape.ts `HAMZAH_JOIN` says."""
+    for h in glyphs:
+        if h["g"] == hamzah and text[h["cl"]] == "\u0640" and h["dy"] < 110:
+            end = h["cl"] + 1
+            while end < len(text) and unicodedata.category(text[end]) == "Mn":
+                end += 1
+            glyphs = [{**g, "dy": g["dy"] + 144 - h["dy"]} if g["ax"] == 0 and h["cl"] <= g["cl"] < end else g for g in glyphs]
+    return glyphs
+
+
 def shaped(places: dict[str, str]) -> dict:
     """The file: the font, HarfBuzz's version, the map, and every text with its glyphs."""
     import uharfbuzz as hb
@@ -115,9 +159,11 @@ def shaped(places: dict[str, str]) -> dict:
         return [{"g": i.codepoint, "cl": i.cluster, "ax": p.x_advance, "dx": p.x_offset, "dy": p.y_offset}
                 for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
 
+    hamzah = next((g["g"] for g in raw("\u0628\u064e\u0640\u0654") if g["ax"] == 0 and g["cl"] == 2), -1)
     words = []
     for text in sorted(places):
-        glyphs = kashida_alif(raw, small_ya, font_text(text))
+        glyphs = hamzah_join(lambda t: hamzah_beside(lambda u: kashida_alif(raw, small_ya, u), t), font_text(text))
+        glyphs = hamzahs_up(glyphs, hamzah, font_text(text))
         words.append({"text": text, "at": places[text], "advance": sum(g["ax"] for g in glyphs), "glyphs": glyphs})
     return {"font": {"file": FONT.name, "sha256": hashlib.sha256(data).hexdigest(), "upem": font.face.upem},
             "harfbuzz": hb.version_string(), "uharfbuzz": hb.__version__,

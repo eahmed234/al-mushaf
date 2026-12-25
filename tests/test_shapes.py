@@ -2,6 +2,7 @@
 pymupdf; pyproject.toml) and skips without them."""
 import importlib.util
 import unittest
+import unittest.mock
 
 from render import shapes as S
 
@@ -76,6 +77,32 @@ class Shaping(unittest.TestCase):
         for w in ("\u0647\u064e\u0640\u064e\u0654\u0670\u0645", "\u0647\u064e\u0670\u0645",
                   "\u0647\u064e\u0640\u06e7\u0645"):
             self.assertEqual(S.kashida_alif(raw, ya, w), raw(w), w)
+
+    def test_hamzah_join(self):
+        """A hamzah on a tatweel stands clear above the join, as web/src/shape.ts `hamzahJoinAt` and `HAMZAH_JOIN`: with a sukūn
+        between the two in the text, and after a long kāf."""
+        def feet(text, **off):
+            with unittest.mock.patch.dict(vars(S), off):
+                w = S.shaped({text: "x"})["words"][0]
+            return [g["dy"] for g in w["glyphs"] if g["g"] in hamzah], [g["cl"] for g in w["glyphs"]]
+        import uharfbuzz as hb
+        font = hb.Font(hb.Face(hb.Blob(S.FONT.read_bytes())))
+        join = S.shaped({"\u0628\u064e\u0640\u0654": "x"})["words"][0]["glyphs"]
+        hamzah = {font.get_nominal_glyph(0x0654), next(g["g"] for g in join if g["ax"] == 0 and g["cl"] == 2)}
+        sukun = "\u062a\u064e\u0640\u06e1\u0654\u0630"   # a tāʾ with a fatḥah, the tatweel, the sukūn, the hamzah, a dhāl
+        kaf = "\u0648\u064e\u0645\u0650\u064a\u0643\u064e\u0670\u0653\u0640\u0650\u0654\u064a\u0644\u064e"   # 2:98:8
+        self.assertEqual(feet(sukun)[0], [142])
+        self.assertEqual(feet(kaf)[0], [144])
+        # after a dagger alif with no maddah: over the join, not on that alif, and no maddah drawn
+        adam = "\u064a\u064e\u0670\u0640\u064e\u0654\u0627\u062f\u064e\u0645\u064f"   # 2:33:2 read with qaṣr
+        self.assertEqual(feet(adam)[0], [166])
+        self.assertGreater(feet(adam, hamzah_beside=lambda shape, text: shape(text))[0][0], 500)
+        self.assertEqual(max(feet(adam)[1]), len(adam) - 1)
+        self.assertNotIn(font.get_nominal_glyph(0x0653), [g["g"] for g in S.shaped({adam: "x"})["words"][0]["glyphs"]])
+        self.assertEqual(feet(sukun)[1], sorted(feet(sukun)[1], reverse=True))
+        # the font alone (the broken input): the hamzah on the line
+        self.assertEqual(feet(sukun, hamzah_join=lambda shape, text: shape(text))[0], [0])
+        self.assertLess(feet(kaf, hamzahs_up=lambda glyphs, hamzah, text: glyphs)[0][0], 88)
 
     def test_the_file(self):
         """Each text once, shaped as the font takes it: the word above in its long form, an eased yāʾ, a word with

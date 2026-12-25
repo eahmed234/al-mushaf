@@ -89,6 +89,30 @@ export function easedYa(text: string): string {
  *  broken input of `web/test/kashida_alif.test.ts`). */
 export const KASHIDA_ALIF = { on: true };
 
+/** A hamzah on a tatweel stands above the join: the font sets its foot at `usual`, 117 or more in every word but one. After the
+ *  long kāf of وَمِيكَٰٓـِٔيلَ (2:98:8) it hangs the hamzah and its kasrah lower, the hamzah on the join: a foot under `low` is raised
+ *  to `usual`, the marks of its tatweel with it. `on: false`: this, `hamzahJoinAt` and `hamzahBesideAt` are left out (the broken
+ *  input of `web/test/hamzah_join.test.ts`). */
+export const HAMZAH_JOIN = { on: true, low: 110, usual: 144 };
+/** Indices of the tatweels in `cps` with a sukūn and then a hamzah (U+0640 U+06E1 U+0654: يَسۡتَـۡٔذِنُكَ 9:44). The font raises a
+ *  hamzah above the join only where it follows the tatweel directly or after a vowel: here it leaves it on the line, touching the
+ *  join, where the prints set it clear above (Ḥamzah's print and ʿĀṣim's, muṣḥaf p. 200, 9:83). So the word is shaped with the
+ *  hamzah before the sukūn, and each glyph given back its own mark's index (render/shapes.py `hamzah_join`, the same rule). */
+export function hamzahJoinAt(cps: readonly number[]): number[] {
+  const at: number[] = [];
+  for (let i = 0; i + 2 < cps.length; i++) if (cps[i] === 0x0640 && cps[i + 1] === 0x06e1 && cps[i + 2] === 0x0654) at.push(i);
+  return at;
+}
+
+/** The dagger alif in `cps` with no maddah on it and a tatweel with a hamzah after it (يَٰـَٔادَمُ 2:33:2 read with qaṣr), or -1. The
+ *  font piles the hamzah on that alif; with a maddah there it sets it beside the alif, over the join, as the prints do without one
+ *  too (Ibn Kathīr's, muṣḥaf p. 6). So the word is shaped with the maddah, whose glyph is then left out (`withoutMaddah`;
+ *  render/shapes.py `hamzah_beside`, the same rule). */
+export function hamzahBesideAt(cps: readonly number[]): number {
+  return cps.findIndex((c, i) => c === DAGGER && cps[i + 1] === 0x0640 && markRun(cps, i).every((j) => cps[j] !== 0x0653)
+    && cps[i + 2] !== undefined && markRun(cps, i + 2).some((j) => j > i + 1 && cps[j] === 0x0654));
+}
+
 /** `on: false`: a dagger alif falls on the shaddah of a letter with the imālah's dot (the broken input of
  *  `web/test/indopak.test.ts`). */
 export const STACK = { on: true };
@@ -256,6 +280,8 @@ export class Shaper implements GlyphSource {
   private paths = new Map<number, string>();
   private commands = new Map<number, readonly PathCommand[]>();
   private bounds = new Map<number, Bounds>();
+  /** The font's glyph of a hamzah on a tatweel, as it is after a letter; -1: it has none. */
+  private joinHamzah?: number;
   private constructor(hb: HB, bytes: Uint8Array, config: FontConfig) {
     this.hb = hb;
     this.config = config;
@@ -281,26 +307,51 @@ export class Shaper implements GlyphSource {
   }
 
   /** The word shaped as render/shapes.py does: the config's map applied, code points in, character-level clusters. A tatweel
-   *  directly under a dagger alif is drawn as a stretched joint (`kashidaAlifAt`, `withKashidaAlif`). */
+   *  directly under a dagger alif is drawn as a stretched joint (`kashidaAlifAt`, `withKashidaAlif`), and a hamzah with a
+   *  sukūn on a tatweel stands above the join (`hamzahJoinAt`). */
   shapeWord(text: string, features?: readonly FeatureRange[]): Shaped {
-    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (STACK.on ? "" : "\u0002") + (MERGED.on ? "" : "\u0003") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
+    const key = (KASHIDA_ALIF.on ? "" : "\u0001") + (STACK.on ? "" : "\u0002") + (MERGED.on ? "" : "\u0003") + (HAMZAH_JOIN.on ? "" : "\u0004") + (features?.length ? text + "\u0000" + JSON.stringify(features) : text);
     let s = this.shapes.get(key);
     if (s) return s;
     const cps = Array.from(easedYa(text), (c) => {
       const cp = c.codePointAt(0)!;
       return this.config.map[cp] ?? cp;
     });
+    const joins = HAMZAH_JOIN.on ? hamzahJoinAt(cps) : [];
+    for (const i of joins) [cps[i + 1], cps[i + 2]] = [cps[i + 2], cps[i + 1]];
     const own = this.config.standIn;
     const asked = own ? cps.map((c) => own[c]?.as ?? c) : cps;
-    let glyphs = this.shapeCps(asked, features);
+    const beside = HAMZAH_JOIN.on && !own ? hamzahBesideAt(cps) : -1;
+    let glyphs = (beside >= 0 && this.withoutMaddah(cps, beside, features)) || this.shapeCps(asked, features);
     if (own && STACK.on) glyphs = this.stacked(glyphs, cps, asked, features);
     // the font's mark gives its place to the sign it stands in for
     if (own) glyphs = this.standIns(glyphs, cps);
     const at = KASHIDA_ALIF.on && !own ? kashidaAlifAt(cps) : [];
     if (at.length) glyphs = this.withKashidaAlif(cps, at, glyphs, features);
+    if (joins.length) glyphs = glyphs.map((g) => (joins.includes(g.cl - 2) ? { ...g, cl: g.cl - 1 } : joins.includes(g.cl - 1) ? { ...g, cl: g.cl + 1 } : g));
+    if (HAMZAH_JOIN.on && !own) glyphs = this.hamzahsUp(glyphs, cps);
     s = { glyphs, advance: glyphs.reduce((a, g) => a + g.ax, 0) };
     this.shapes.set(key, s);
     return s;
+  }
+
+  /** The word as the font sets it with a maddah on the mark at `i`, that sign left out (`hamzahBesideAt`); null where the font has
+   *  joined it to another's. */
+  private withoutMaddah(cps: readonly number[], i: number, features?: readonly FeatureRange[]): Glyph[] | null {
+    const later = (at: number | undefined) => (at !== undefined && at > i ? at + 1 : at);
+    const all = this.shapeCps([...cps.slice(0, i + 1), 0x0653, ...cps.slice(i + 1)], features?.map((f) => ({ ...f, start: later(f.start), end: later(f.end) })));
+    const rest = all.filter((g) => g.cl !== i + 1);
+    return all.length === rest.length + 1 ? rest.map((g) => (g.cl > i ? { ...g, cl: g.cl - 1 } : g)) : null;
+  }
+
+  /** The hamzahs the font hangs too low on their tatweel, raised (`HAMZAH_JOIN`). */
+  private hamzahsUp(glyphs: Glyph[], cps: readonly number[]): Glyph[] {
+    const hamzah = (this.joinHamzah ??= this.shapeCps([0x0628, 0x064e, 0x0640, 0x0654]).find((g) => g.ax === 0 && g.cl === 2)?.g ?? -1);
+    for (const h of glyphs) if (h.g === hamzah && cps[h.cl] === 0x0640 && h.dy < HAMZAH_JOIN.low) {
+      const up = HAMZAH_JOIN.usual - h.dy, marks = [h.cl, ...markRun(cps, h.cl + 1)];
+      glyphs = glyphs.map((g) => (g.ax === 0 && marks.includes(g.cl) ? { ...g, dy: g.dy + up } : g));
+    }
+    return glyphs;
   }
 
   /** Code points in, glyphs out, no text preparation. */
