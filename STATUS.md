@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 155; Python 1,298 in 58 modules, 3 of them expected failures; web 515; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 158; Python 1,298 in 58 modules, 3 of them expected failures; web 515; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -91,8 +91,9 @@ pages and what the engine does now.
    195-196, not in budur 194. (d) 18:88:7, 20:76:10, 39:34:7, whose hamzah some muṣḥafs write on a wāw: twelve ways beside the five
    (budur 196, 205, 276). (e) Qaṣr at 28:27:8 and 41:29:6 (budur 240, 283-284) beside the two lengths ruled (wafi 81). (f) 3:14:24
    with taqlīl: a qaṣr that budur 59 counts and budur 22 does not give. (g) The rāʾ of 9:122:10 with al-Kisāʾī's imālah of the hāʾ:
-   both ways, by analogy and with no text (budur 141). (h) No stop by choice
-   on the first part of 37:130:3 for who reads one word (budur 270), nor at 42:1:1 (budur 285): the app stops where the reader taps.
+   both ways, by analogy and with no text (budur 141). (h) No stop by choice on the first part of 37:130:3 for who reads one word
+   (budur 270), nor at 42:1:1 (budur 285): the app stops where the reader taps. (i) Rawm on the yāʾ of 3:146:1 and its like, for
+   who stops on it (wafi 181; idah 43; budur 297): the pages name the letter alone.
 11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word

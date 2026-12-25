@@ -182,6 +182,13 @@ fn after_eased(w: &[Seg], k: usize) -> Option<Eased> {
     }
 }
 
+/// The madd letter a sākin hamzah was made after hamzat al-waṣl, whose vowel is the word's before (10:15:11, 26:10:6: budur 143).
+fn after_wasl(w: &[Seg], k: usize) -> bool {
+    let s = &w[k];
+    let bare = s.vowel.is_none() && !s.sukun && !s.shadda && s.hamzah.is_none() && s.silent.is_none();
+    k > 0 && w[k - 1].wasl && bare && among(s, "اوي")
+}
+
 type Length = Option<&'static str>;
 
 fn pairs(ends: &[&'static str], long: &[Length], rawm: &[Length]) -> Vec<Way> {
@@ -189,6 +196,10 @@ fn pairs(ends: &[&'static str], long: &[Length], rawm: &[Length]) -> Vec<Way> {
 }
 
 impl Choices<'_> {
+    fn muttasil(&self, i: usize) -> Res<Val> {
+        Ok(self.e.st.resolve(self.rawi, Key::Muttasil, self.span.all[i], Tags::NONE)?.values[0])
+    }
+
     /// The lengths with sukūn and ishmām of the letter before the last, those with rawm, and the rule cited.
     fn lengths(&self, r: &Resolved, w: &[Seg], j: usize, badal: Option<Val>) -> Res<(Vec<Length>, Vec<Length>, Option<&'static str>)> {
         let none = (vec![None], vec![None], None);
@@ -200,8 +211,9 @@ impl Choices<'_> {
             Ok(a.values.iter().map(|v| Some(v.name())).collect())
         };
         let qasr = Some(Val::Qasr.name());
-        let one_letter = w[k].hamzah.is_some() && w[k].madd; // (a hamzah and its alif, written as one: 72:9:9)
-        Ok(if madd_letter(w, k) || one_letter || eased == Some(Eased::Madd) {
+        // a hamzah and its alif, written as one (72:9:9), eased too (6:134:4)
+        let one_letter = (w[k].hamzah.is_some() && w[k].madd) || w[k].has(tag::EASED_MADD);
+        Ok(if madd_letter(w, k) || one_letter || after_wasl(w, k) || eased == Some(Eased::Madd) {
             if !at_hamzah {
                 match badal.or_else(|| r.ran.asked.iter().find(|a| is_badal(a, i, w, k)).map(|a| a.value)) {
                     // Warsh's badal before the last letter: no length of the stop is under its own, and rawm keeps it (budur
@@ -216,13 +228,13 @@ impl Choices<'_> {
                 }
             } else {
                 let madd = r.ran.asked.iter().find(|a| a.answer.base == Key::Muttasil && a.i == i && a.seg == k);
-                match madd.map(|a| a.answer.values[0]) {
-                    None => none,
-                    Some(Val::Tawassut) => {
+                // (a hamzah the stop alone reads is asked nothing in waṣl: Qālūn's 33:50:33, budur 257)
+                match madd.map_or_else(|| self.muttasil(i), |a| Ok(a.answer.values[0]))? {
+                    Val::Tawassut => {
                         let v = Some(Val::Tawassut.name());
                         (vec![v, Some(Val::Ishba.name())], vec![v], Some("muttasil"))
                     }
-                    Some(v) => (vec![Some(v.name())], vec![Some(v.name())], Some("muttasil")),
+                    v => (vec![Some(v.name())], vec![Some(v.name())], Some("muttasil")),
                 }
             }
         } else if lin_letter(w, k) || eased == Some(Eased::Lin) {
@@ -267,13 +279,15 @@ impl Choices<'_> {
             return Ok(None);
         }
         let (t, i) = (&self.e.ends, self.span.len() - 1);
-        let (w, next) = (&r.ran.p.words[i], r.ran.p.words.get(i + 1));
+        let (joined, next) = (&r.ran.p.words[i], r.ran.p.words.get(i + 1));
         let text = self.span.text(i);
         let form = Form::chosen(&self.span.rasm, r.waqf.as_ref().map_or("", |f| &f.0));
+        let word = form.filter(|f| f.changes() && f.is_a_word()).map(|f| f.write(joined));
+        let w: &[Seg] = word.as_deref().unwrap_or(joined);
         let Some(j) = last_read(w).filter(|j| !w[*j].has(tag::FAWATIH) && !t.left.contains(&plain(text))) else { return Ok(None) };
         let x = &w[j];
 
-        let changes = form.filter(|f| f.changes());
+        let changes = form.filter(|f| f.changes() && word.is_none());
         // (of the forms the books write, only the open tāʾ stopped as a hāʾ is a last letter read one way)
         if changes.is_some_and(|f| !is(x, 'ت') || !f.last_for_another()) {
             return Ok(None);

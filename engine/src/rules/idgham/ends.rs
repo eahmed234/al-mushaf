@@ -14,7 +14,7 @@
 //! A fatḥah, or one of the four, with a vowelled letter before it has one way, and no site. The mīm that only loses its
 //! vowel before a bāʾ is one of the four, always after a vowelled letter (wafi 64), and is not tagged.
 use super::*;
-use crate::sound::{among, madd_letter};
+use crate::sound::{among, madd_letter, unread};
 
 pub(super) const RULE: Rule = Rule { name: "kabir_ends", stratum: Stratum::C, find, act };
 
@@ -42,16 +42,16 @@ pub(super) fn lost(v: Option<Vowel>) -> Tags {
     }
 }
 
-/// A sākin wāw or yāʾ after a fatḥah.
+/// A sākin wāw or yāʾ after a fatḥah, a letter written and not read between them passed over (18:23:3; the alif a naql left at
+/// 38:17:9); a small yāʾ with its sukūn too (20:63:3).
 pub fn lin_letter(w: &[Seg], j: usize) -> bool {
     let s = &w[j];
-    j > 0
-        && among(s, "وي")
+    (among(s, "وي") || (s.small == Some(Small::Ya) && s.sukun))
         && s.vowel.is_none()
         && s.hamzah.is_none()
         && !s.shadda
         && s.silent.is_none()
-        && w[j - 1].vowel == Some(Vowel::A)
+        && w[..j].iter().rev().find(|x| !unread(x)).is_some_and(|x| x.vowel == Some(Vowel::A))
 }
 
 /// What stands before the merged letter.

@@ -223,7 +223,7 @@ fn tashil(seat: Option<Letter>, shown: Option<Vowel>, own: Option<Vowel>) -> Clu
 
 /// A hamzah read as `letter` where the rasm writes it on `seat`: no letter of the rasm is added, dropped or replaced. The
 /// seat itself where it is that letter, else the seat bare (a yāʾ without its dots) with the small letter over it, the
-/// vowel on the seat.
+/// vowel on the seat, which reads the letter then: the small one is no madd letter of its own (`FROM_HAMZAH`).
 fn on_seat(seat: Letter, letter: Letter, v: Option<Vowel>) -> Cluster {
     if seat == letter {
         return vec![Seg { vowel: v, ..Seg::letter(letter.char()) }];
@@ -234,7 +234,8 @@ fn on_seat(seat: Letter, letter: Letter, v: Option<Vowel>) -> Cluster {
         Letter::Ya => Small::HighYa,
     };
     let seat = if seat == Letter::Ya { 'ى' } else { seat.char() };
-    vec![Seg { vowel: v, ..Seg::letter(seat) }, Seg::small(small)]
+    let tags = if v.is_some() { tag::FROM_HAMZAH } else { Tags::NONE };
+    vec![Seg { vowel: v, ..Seg::letter(seat) }, Seg { tags, ..Seg::small(small) }]
 }
 
 /// The letter of the rasm the hamzah is written on.
@@ -262,10 +263,12 @@ fn read_as(h: &[Seg], letter: Letter, v: Option<Vowel>) -> Cluster {
 }
 
 /// The hamzah's seat where the stop reads no letter there (naql, idghām, an alif after an alif): a wāw or yāʾ with the round zero of a letter
-/// written and not read, an alif bare; nothing where it has none.
+/// written and not read, an alif bare (`SEAT`, as a naql in waṣl leaves it: no madd letter, but for the alif of أٓ, which is
+/// read); nothing where it has none.
 fn unread(h: &[Seg]) -> Vec<Cluster> {
     let silent = |s: Letter| Some(Silent::Always).filter(|_| s != Letter::Alif);
-    seat(h).map(|s| vec![Seg { silent: silent(s), ..Seg::letter(s.char()) }]).into_iter().collect()
+    let tags = |s: Letter| if s == Letter::Alif && !h[0].madd { tag::SEAT } else { Tags::NONE };
+    seat(h).map(|s| vec![Seg { silent: silent(s), tags: tags(s), ..Seg::letter(s.char()) }]).into_iter().collect()
 }
 
 /// Al-Jaʿbarī's rule (muradi 125): where a class has no rasmī derivation the rasm agrees with the qiyās, and every

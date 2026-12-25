@@ -312,6 +312,10 @@ pub fn apply(w: &[Seg], c: &[(Hamzah, Derivation)]) -> Vec<Seg> {
             continue;
         }
         let mut new = d.rep.clone();
+        if d.takhfif == Takhfif::Tashil && cls[k][0].madd {
+            // أٓ: the alif after the hamzah is still read when it is eased
+            new.iter_mut().flatten().filter(|x| x.tashil).for_each(|x| x.tags |= tag::EASED_MADD);
+        }
         if cls[k].iter().any(|x| x.imala) {
             // the hamzah's imālah stays with its fatḥah: on the eased hamzah (budur 107, 189, 232), or on the letter
             // before where naql or idghām gives it the fatḥah (budur 247)

@@ -244,6 +244,48 @@ fn a_final_letter_has_every_end_of_its_vowel() {
     assert_eq!(short_of_ends(&of(&["ibdal", "rasm_rawm"]), Some(Vowel::I)).len(), 0);
 }
 
+/// Whether a stop has lengths before its last letter in the form named, by the word as it is before its stop form: `None` where
+/// that is for the word's other forms to say. A hamzah with its vowel there has none, eased, moved, or read as a letter with that
+/// vowel, but for أٓ, whose alif is read in each; a sākin one has them where it is made a madd letter.
+fn has_lengths(w: &[Seg], form: &str) -> Option<bool> {
+    let read: Vec<&Seg> = w.iter().filter(|x| x.silent.is_none()).collect();
+    let before = read.len().checked_sub(2).map(|k| read[k]).filter(|x| x.hamzah.is_some())?;
+    Some(if before.sukun { !form.ends_with("tahqiq") } else { before.madd || form.ends_with("ibdal_alif") })
+}
+
+/// The three lengths of a stop are of the madd or līn letter before its last (wafi 79, 82; budur 15), and no way of reading a
+/// hamzah gives or takes one but by making or leaving such a letter: at every word with a hamzah inside it, in every form.
+#[test]
+fn the_lengths_of_a_stop_are_of_a_letter_that_is_read() {
+    let wrong = |w: &[Seg], forms: &[(String, bool)]| -> Vec<String> {
+        let bad = |(f, has): &&(String, bool)| has_lengths(w, f).unwrap_or(forms[0].1) != *has;
+        forms.iter().filter(bad).map(|(f, _)| f.clone()).collect()
+    };
+    for r in [KHALAF, "khallad"] {
+        let words: Vec<_> = all_forms(r)
+            .into_par_iter()
+            .filter(|(_, forms)| forms.iter().all(|f| f.combos[0].iter().all(|(h, _)| h.position != Position::Final)))
+            .filter_map(|(s, _)| {
+                let at = Ref::words(slot(&s), slot(&s));
+                let names: Vec<String> = M.choices(rawi(r), at, Some(true)).unwrap().get("waqf")?.keys().cloned().collect();
+                let has = |f: &String| {
+                    let choice = Chosen::from_iter([("waqf".to_owned(), f.clone())]);
+                    M.stop_ways(rawi(r), at, &choice).unwrap().is_some_and(|w| w.ways.iter().any(|x| x.1.is_some()))
+                };
+                let forms = names.iter().map(|f| (f.clone(), has(f))).collect::<Vec<_>>();
+                Some((s, forms))
+            })
+            .collect();
+        assert!(words.len() > 1000, "{r} {}", words.len());
+        let bad: Vec<_> = words.iter().map(|(s, f)| (s, wrong(&stopped(r, s), f))).filter(|b| !b.1.is_empty()).collect();
+        assert!(bad.is_empty(), "{r} {} {:?}", bad.len(), &bad[..bad.len().min(40)]);
+    }
+    // what was said before: lengths with the naql at 4:23:9, none with the tas-hīl at 6:134:4
+    let of = |a: (&str, bool), b: (&str, bool)| [(a.0.to_owned(), a.1), (b.0.to_owned(), b.1)];
+    assert_eq!(wrong(&stopped("khallad", "4:23:9"), &of(("tahqiq", false), ("naql", true))), ["naql"]);
+    assert_eq!(wrong(&stopped("khallad", "6:134:4"), &of(("tashil", false), ("tahqiq", true))), ["tashil"]);
+}
+
 /// The ibdāl into an alif at its three lengths, and the rasm's letter with sukūn and with ishmām at theirs.
 const IBDAL: [&str; 3] = ["ibdal_madd", "ibdal_tawassut", "ibdal_qasr"];
 const RASM_LETTER: [[&str; 3]; 2] =

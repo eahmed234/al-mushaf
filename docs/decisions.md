@@ -437,7 +437,7 @@ Places:
   - the taḥqīq after the hamzah of istifhām with a fāʾ or a wāw (wafi 123; budur 70, 217); the sakt, the naql and the naql with qaṣr
     at 10:51:7 and 10:91:1 (budur 146); the ibdāl into an alif at 29:20:12, 53:47:3, 56:62:3 and 33:20:14 (budur 244, 255, 308);
   - Hishām's tas-hīl and idkhāl of two hamzahs in a word, as he reads them joined (wafi 84-85, 89-91);
-  - the lengths of the stop after an eased hamzah (budur 15, 59; wafi 82-83); at 72:9:9, 6:134:4 and 29:5:9 too;
+  - the lengths of the stop after an eased hamzah (budur 15, 59; wafi 82-83); at 72:9:9, 6:134:4 and 29:5:9 too, eased or not;
   - both ways of the rāʾ at 11:81:9, 15:65:1 and 44:23:1, and at 20:77:6 and 26:52:5 where the hamzah is one of qaṭʿ (budur 157, 206, 231).
   Corrected: Yaʿqūb's hāʾ keeps its ḍammah at 2:167:14, 14:44:4, 16:104:8 and 24:25:2 (idah 60; budur 43); no idkhāl for Qālūn and Abū
   ʿAmr's two at 9:12:11 and its like, and tas-hīl alone for Ḥamzah (budur 133-134); al-Sūsī's 39:75:1 and 57:12:2 with imālah alone
@@ -447,8 +447,14 @@ Places:
   24:31:75, 43:49:2, 55:31:3 (budur 223), 6:90:6 (budur 106), 6:39:9 and 42:24:8 (budur 102; wafi 177); the lengths before an alif he
   stops on (budur 254, 258, 332-333). **Warsh's badal before the last letter**: no length of the stop is under the badal's own, and
   rawm keeps it (budur 21-22, 59); budur 59 counts a qaṣr with the taqlīl at 3:14:24 besides, against budur 22, and it is not offered.
-  Held by `engine/tests/stops.rs` (what the derivation gives and is not offered is a list, with its pages) and
-  `tests/test_stop_ways.py`. What the books differ in is in STATUS.md, "Needs a ruling".
+  **The lengths before the last letter, for all twenty** (accepted by the maintainer, 2026-12-25; al-Wāfī's rule for every reader,
+  79-80, 82-83; budur 15). Added where the
+  madd or līn letter was passed over: 18:23:3 after its silent alif; 10:15:11 and 26:10:6 where the hamzah is made a madd letter
+  (budur 143); 38:17:9 with the naql; 20:63:3 for Abū ʿAmr; at 12:31:23 and 12:51:10 once his alif is dropped (budur 163), and at
+  28:82:7 and 28:82:23 on the kāf (wafi 182). Qālūn's hamzah at 33:50:33 and 33:53:7, read at the stop alone (budur 257), is stopped
+  on as any final hamzah is. Taken away for Ḥamzah: lengths with the naql at 4:23:9 and with the yāʾ at 12:59:6, where no madd letter is.
+  Held by `engine/tests/stops.rs` (what the derivation gives and is not offered is a list, with its pages),
+  `engine/tests/stop_ends.rs` (the lengths against the written word, every form of the twenty) and `tests/test_stop_ways.py`. What the books differ in is in STATUS.md, "Needs a ruling".
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123; the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi
   225-226).

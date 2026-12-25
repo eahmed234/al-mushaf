@@ -5,6 +5,7 @@
 //! Where a later rule depends on a choice made here, it reads a tag this stratum leaves on the letter:
 //!
 //! - `SEAT`: the alif a naql left of a hamzah's seat (ٱلَارۡضِ), not a madd letter.
+//! - `EASED_MADD`: the hamzah of أٓ eased at a stop: the alif after it is still read (`ends.rs`).
 //! - `NAQL_MADD`: the alif a naql left of أٓ, with the madd glyph: the badal rule drops the glyph for qaṣr.
 //! - `FROM_HAMZAH`: a letter made of a hamzah: the badal rule does not read it as the madd after a hamzah.
 //! - `SECOND_CHANGED`: the second of two hamzahs across words made a wāw or yāʾ: the badal rule reads the madd after it.

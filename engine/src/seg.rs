@@ -113,7 +113,7 @@ tags! {
     IM_FAWATIH_HA_MIM = "imala:imala_fawatih_ha_mim:at",
     // what a rule leaves on a letter for the rules after it
     SEAT = "seat", FROM_HAMZAH = "from_hamzah", NAQL_AFTER = "naql_after", SILAH = "silah", MERGED = "merged",
-    NAQL_VOWEL = "naql_vowel", NAQL_MADD = "naql_madd", SECOND_CHANGED = "second_changed", IBDAL_KAL = "ibdal_kal",
+    NAQL_VOWEL = "naql_vowel", NAQL_MADD = "naql_madd", EASED_MADD = "eased_madd", SECOND_CHANGED = "second_changed", IBDAL_KAL = "ibdal_kal",
     SHORT = "short", BEFORE_ISQAT = "before_isqat", ISQAT_MADD = "isqat_madd", YA_ZAIDA_LETTER = "ya_zaida_letter",
     // the vowel an idghām kabīr took from the letter
     KABIR_A = "kabir:a", KABIR_U = "kabir:u", KABIR_I = "kabir:i",

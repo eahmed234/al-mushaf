@@ -77,6 +77,10 @@ impl Form {
         let w = &self.write;
         self.text.is_some() || w.cut > 0 || w.keep > 0 || !w.add.is_empty() || w.madd == Some(true)
     }
+    /// It is stopped on as any word is, the word it writes: a farsh place's own, or one that ends at a letter before its end.
+    pub fn is_a_word(&self) -> bool {
+        self.text.is_some() || (self.write.keep > 0 && self.write.cut == 0 && self.write.add.is_empty())
+    }
     /// It writes something in place of the last letter alone.
     pub fn last_for_another(&self) -> bool {
         self.write.cut == 1 && !self.write.add.is_empty()
