@@ -424,7 +424,11 @@ Places:
   A fifth way after an alif (the maintainer, 2026-12-25): the ibdāl of a final hamzah after an alif is offered with
   tawassuṭ too (`ibdal_tawassut`), between its madd and its qaṣr, for the three ruwāt; the madd stays the first (wafi
   114-115, 117; muradi 94, 221; budur 65, 91). It is written as the madd is, so its name alone says the length. Left as
-  they were, for want of a ruling: the rasm's letter with tawassuṭ (budur 91-92, 209; muradi 222-224), and Abū Jaʿfar.
+  it was, for want of a ruling: Abū Jaʿfar.
+  The rasm's letter with tawassuṭ too (the maintainer, 2026-12-25): where that hamzah is written on a wāw or a yāʾ, the
+  letter it is written on is offered with tawassuṭ beside its madd and its qaṣr (`rasm_tawassut`), on a wāw with ishmām as
+  well (`rasm_ishmam_tawassut`): twelve ways on a wāw, five of the qiyās and seven of the rasm (budur 91-92), nine on a yāʾ
+  (budur 182, 209); muradi 222-224. The rawm of that letter stays with qaṣr alone: with madd it is called weak (muradi 222).
   Not ruled, the pages settle them: a hamzah after the word's own first root letter has no taḥqīq (muradi 74, 144;
   wafi 122-123; the table); the counting stays al-Murādī's regular way with the mixed product an option (muradi
   225-226).

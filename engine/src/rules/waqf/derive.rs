@@ -417,13 +417,14 @@ impl<'a> At<'a> {
             for length in mode.lengths().iter().copied().chain(extra) {
                 let (old, new) = match (mode, length) {
                     (Iskan, Madd) => (Some("rasm_madd"), None),
+                    (Iskan, Tawassut) => (Some("rasm_tawassut"), None),
                     (Iskan, Qasr) => (Some("rasm_qasr"), None),
                     (Rawm, Qasr) => (Some("rasm_rawm_qasr"), None),
                     (Ishmam, Madd) => (Some("rasm_ishmam_madd"), None),
+                    (Ishmam, Tawassut) => (Some("rasm_ishmam_tawassut"), None),
                     (Ishmam, Qasr) => (Some("rasm_ishmam_qasr"), None),
-                    (_, Tawassut) => (None, Some("tawassut: muradi 222")),
                     (_, MaddSakin) => (None, Some("madd_sakin: muradi 222, 224 (option)")),
-                    (Rawm, Madd) => (None, Some("rawm with madd: muradi 222")),
+                    (Rawm, Madd | Tawassut) => (None, Some("rawm with madd: muradi 222")),
                 };
                 out.push(Derivation {
                     mode: Some(mode),

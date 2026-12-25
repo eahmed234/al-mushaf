@@ -93,13 +93,14 @@ fn rawm_has_no_tawassut() {
     assert!(!has(Mode::Rawm) && has(Mode::Iskan));
 }
 
-/// The forms with an ibdāl into an alif at one length that have not the other two beside them, in the order madd, tawassuṭ,
-/// qaṣr.
+/// The forms at one length of a sukūn or an ishmām after an alif (`IBDAL`, `RASM_LETTER`) that have not the other two beside
+/// them, in the order madd, tawassuṭ, qaṣr.
 fn short_of_three(labels: &[String]) -> Vec<&String> {
-    let three = ["ibdal_madd", "ibdal_tawassut", "ibdal_qasr"];
-    let split = |l: &str| l.rsplit('+').next().and_then(|last| Some((l.len() - last.len(), three.iter().position(|t| *t == last)?)));
     let whole = |(i, l): (usize, &String)| {
-        let Some((at, k)) = split(l) else { return true };
+        let last = l.rsplit('+').next().unwrap_or_default();
+        let at = l.len() - last.len();
+        let found = [IBDAL, RASM_LETTER[0], RASM_LETTER[1]].into_iter().find_map(|t| Some((t, t.iter().position(|x| *x == last)?)));
+        let Some((three, k)) = found else { return true };
         let beside = i.checked_sub(k).and_then(|a| labels.get(a..a + 3));
         beside.is_some_and(|b| b.iter().zip(three).all(|(x, t)| x[..] == format!("{}{t}", &l[..at])))
     };
@@ -137,6 +138,35 @@ fn an_ibdal_after_an_alif_has_three_lengths() {
     let of = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
     assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "tashil_rawm_madd", "tashil_rawm_qasr"])).len(), 2);
     assert_eq!(short_of_three(&of(&["ibdal_madd", "ibdal_qasr", "ibdal_tawassut"])).len(), 3);
+}
+
+/// The ibdāl into an alif at its three lengths, and the rasm's letter with sukūn and with ishmām at theirs.
+const IBDAL: [&str; 3] = ["ibdal_madd", "ibdal_tawassut", "ibdal_qasr"];
+const RASM_LETTER: [[&str; 3]; 2] =
+    [["rasm_madd", "rasm_tawassut", "rasm_qasr"], ["rasm_ishmam_madd", "rasm_ishmam_tawassut", "rasm_ishmam_qasr"]];
+
+/// A final hamzah after an alif written on a wāw is read twelve ways, five of the qiyās and seven of the rasm (budur 91-92);
+/// on a yāʾ nine, five and four (budur 182, 209). For Ḥamzah's two and Hishām.
+#[test]
+fn the_letter_of_the_rasm_after_an_alif_has_three_lengths() {
+    let labels = |r: &str, s: &str| -> Vec<String> {
+        stop(r).forms(&stopped(r, s), NONE).unwrap().iter().flat_map(|f| f.labels()).collect()
+    };
+    let qiyas = IBDAL.into_iter().chain(["tashil_rawm_madd", "tashil_rawm_qasr"]);
+    let ya: Vec<&str> = qiyas.chain(RASM_LETTER[0]).chain(["rasm_rawm_qasr"]).collect();
+    let waw: Vec<&str> = ya.iter().copied().chain(RASM_LETTER[1]).collect();
+    assert_eq!((waw.len(), ya.len()), (12, 9));
+    // (budur 91-92; 209 and 182: the word's first hamzah has ways of its own for Ḥamzah's two)
+    for (s, want) in [("5:29:12", &waw), ("20:130:14", &ya), ("16:90:6", &ya)] {
+        assert_eq!(labels("hisham", s), want[..], "{s}");
+        let khalaf = labels(KHALAF, s);
+        assert_eq!(khalaf.len() % want.len(), 0, "{s} {khalaf:?}");
+        assert!(want.iter().all(|w| khalaf.iter().any(|l| l.rsplit('+').next() == Some(*w))), "{s} {khalaf:?}");
+        assert!(short_of_three(&khalaf).is_empty(), "{s} {khalaf:?}");
+    }
+    // the ten offered before 2026-12-25 are found
+    let ten: Vec<String> = waw.iter().filter(|l| !l.starts_with("rasm") || !l.ends_with("tawassut")).map(|l| l.to_string()).collect();
+    assert_eq!((ten.len(), short_of_three(&ten).len()), (10, 4));
 }
 
 /// A medial hamzah for Hishām, who changes the final one alone: one result, the word itself.

@@ -55,13 +55,13 @@ test("every stop with several ways: each way in one group, once, and named as th
   }
 });
 
-// (the ibdāl with tawassuṭ: ruled 2026-12-25, wafi 115; docs/decisions.md)
-test("35:28 and 2:31 for Khalaf ʿan Ḥamzah: ten ways of three rulings, fifteen of two under two", { skip }, () => {
+// (the ibdāl and the rasm's letter with tawassuṭ: ruled 2026-12-25, wafi 115, budur 91-92; docs/decisions.md)
+test("35:28 and 2:31 for Khalaf ʿan Ḥamzah: twelve ways of three rulings, fifteen of two under two", { skip }, () => {
   const at = (file: string, page: string, slot: string) => {
     const b = JSON.parse(readFileSync(join(ROOT, "khalaf_an_hamzah", file), "utf8")) as StopBundle;
     return stopGroups(stopForms(b, b.pages[page].stops[slot])).map((s) => [s.head?.en ?? null, ...s.groups.map((g) => g.ways.map((w) => w.how).join(", "))]);
   };
-  assert.deepEqual(at("p433-440.json", "437", "35:28:13"), [[null, "madd, tawassuṭ, qaṣr", "madd, qaṣr", "madd, qaṣr, rawm with qaṣr, ishmām with madd, ishmām with qaṣr"]]);
+  assert.deepEqual(at("p433-440.json", "437", "35:28:13"), [[null, "madd, tawassuṭ, qaṣr", "madd, qaṣr", "madd, tawassuṭ, qaṣr, rawm with qaṣr, ishmām with madd, ishmām with tawassuṭ, ishmām with qaṣr"]]);
   assert.deepEqual(at("p001-008.json", "6", "2:31:12"), [
     ["the hamzah pronounced as in wasl", "madd, tawassuṭ, qaṣr", "madd, qaṣr"],
     ["the hamzah eased", "madd then madd, madd then tawassuṭ, madd then qaṣr, qaṣr then madd, qaṣr then tawassuṭ, qaṣr then qaṣr", "madd then madd, qaṣr then qaṣr, madd then qaṣr, qaṣr then madd"]]);

@@ -648,6 +648,10 @@ form:rasm_madd:
   shatibiyyah:
   - {verses: [244, 245]}
   - {verses: [242], readers: [hisham]}
+form:rasm_tawassut:
+  shatibiyyah:
+  - {verses: [176, 244, 245], note: "244-245 give the letter, 176 the lengths before the stop's sukun, from which the tawassut is taken (budur 92, 209)"}
+  - {verses: [242], readers: [hisham]}
 form:rasm_qasr:
   shatibiyyah:
   - {verses: [244, 245]}
@@ -659,6 +663,10 @@ form:rasm_rawm_qasr:
 form:rasm_ishmam_madd:
   shatibiyyah:
   - {verses: [245, 250]}
+  - {verses: [242], readers: [hisham]}
+form:rasm_ishmam_tawassut:
+  shatibiyyah:
+  - {verses: [176, 245, 250], note: "245 gives the letter, 250 the ishmam, 176 the lengths before the stop's sukun, from which the tawassut is taken (budur 92)"}
   - {verses: [242], readers: [hisham]}
 form:rasm_ishmam_qasr:
   shatibiyyah:

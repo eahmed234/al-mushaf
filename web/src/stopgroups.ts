@@ -31,8 +31,9 @@ export const RULE: Readonly<Record<string, readonly [ruling: string, how: string
   ibdal_madd: ["ibdal_alif", "madd"], ibdal_tawassut: ["ibdal_alif", "tawassuṭ"], ibdal_qasr: ["ibdal_alif", "qaṣr"],
   tashil_rawm_madd: ["tashil_rawm", "madd"], tashil_rawm_tawassut: ["tashil_rawm", "tawassuṭ"], tashil_rawm_qasr: ["tashil_rawm", "qaṣr"],
   tashil_madd: ["tashil", "madd"], tashil_qasr: ["tashil", "qaṣr"],
-  rasm: ["rasm", "sukūn"], rasm_madd: ["rasm", "madd"], rasm_qasr: ["rasm", "qaṣr"], rasm_rawm: ["rasm", "rawm"],
-  rasm_rawm_qasr: ["rasm", "rawm with qaṣr"], rasm_ishmam_madd: ["rasm", "ishmām with madd"], rasm_ishmam_qasr: ["rasm", "ishmām with qaṣr"],
+  rasm: ["rasm", "sukūn"], rasm_madd: ["rasm", "madd"], rasm_tawassut: ["rasm", "tawassuṭ"], rasm_qasr: ["rasm", "qaṣr"], rasm_rawm: ["rasm", "rawm"],
+  rasm_rawm_qasr: ["rasm", "rawm with qaṣr"], rasm_ishmam_madd: ["rasm", "ishmām with madd"],
+  rasm_ishmam_tawassut: ["rasm", "ishmām with tawassuṭ"], rasm_ishmam_qasr: ["rasm", "ishmām with qaṣr"],
   naql: ["naql", "sukūn"], naql_rawm: ["naql", "rawm"],
   idgham: ["idgham", "sukūn"], idgham_rawm: ["idgham", "rawm"],
 };
@@ -40,7 +41,8 @@ export const RULE: Readonly<Record<string, readonly [ruling: string, how: string
 /** The lengths and endings of `RULE`, in the interface's language. */
 const HOW: Readonly<Record<string, () => string>> = {
   madd: () => t("madd"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"),
-  "rawm with qaṣr": () => t("rawm with qaṣr"), "ishmām with madd": () => t("ishmām with madd"), "ishmām with qaṣr": () => t("ishmām with qaṣr"),
+  "rawm with qaṣr": () => t("rawm with qaṣr"), "ishmām with madd": () => t("ishmām with madd"),
+  "ishmām with tawassuṭ": () => t("ishmām with tawassuṭ"), "ishmām with qaṣr": () => t("ishmām with qaṣr"),
 };
 
 interface Parts { form: StopForm; rules: string[]; names: Name[]; rulings: string[] }

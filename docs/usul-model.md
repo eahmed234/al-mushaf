@@ -322,7 +322,7 @@ after an alif before the alif of a fatḥ tanwīn (دعاءً) is medial and lef
    mode (iskān, rawm, ishmām) and a length. The modes a result allows are one function (`Mode::of`), the lengths another
    (`Mode::lengths`, both in `rules/waqf/derive.rs`). Al-Jaʿbarī's rule (muradi 125) settles the madhhab: a class with no rasmī derivation is both madhhabs'.
    A derivation that recurs carries its pages (muradi 94, 221). A final hamzah after an alif has its ibdāl at three lengths,
-   each with a label (wafi 114-115); of the rasm's letter there the tawassuṭ is derived with no label, so it is not offered. The order is the rulings of 2026-12-12 (decisions.md,
+   each with a label (wafi 114-115), and so has the rasm's letter there, with sukūn and with ishmām (budur 91-92, 209). The order is the rulings of 2026-12-12 (decisions.md,
    Reading rulings): after a zāʾid letter (the table's, ها, يا), in يومئذ and حينئذ, and after hamzat al-waṣl, the
    takhfīf first and the taḥqīq after it; after a zāʾid wāw or yāʾ the idghām first, then the naql; the wāw of رؤيا
    merged into the yāʾ a second form (`idgham`) after the ibdāl, and رئيا's and تؤوي's like letters the same (wafi 117). After the article the taḥqīq stays first (the

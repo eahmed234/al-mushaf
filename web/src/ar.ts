@@ -403,5 +403,6 @@ export const AR: Readonly<Record<string, string>> = {
   "rawm": "روم",
   "rawm with qaṣr": "روم مع القصر",
   "ishmām with madd": "إشمام مع المد",
+  "ishmām with tawassuṭ": "إشمام مع التوسط",
   "ishmām with qaṣr": "إشمام مع القصر",
 };

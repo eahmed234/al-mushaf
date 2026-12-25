@@ -85,10 +85,7 @@ pages and what the engine does now.
 9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
-10. **The rasm's letter with tawassuṭ at a stop**, for Ḥamzah's two and Hishām: budur 91-92 counts twelve ways at 5:29:12, five of the
-   qiyās and seven of the rasm; the engine has the five (since 2026-12-25) and five of the seven, without the wāw's tawassuṭ, plain and
-   with ishmām. So too budur 209 (20:130:14) and muradi 222-224. Offer them?
-11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).

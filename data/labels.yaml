@@ -227,6 +227,9 @@ hamz_waqf:
   - id: rasm_madd
     ar: الإبدال على الرسم مع المد
     en: the hamzah read as the letter it is written on, with madd (long)
+  - id: rasm_tawassut
+    ar: الإبدال على الرسم مع التوسط
+    en: the hamzah read as the letter it is written on, with tawassuṭ
   - id: rasm_qasr
     ar: الإبدال على الرسم مع القصر
     en: the hamzah read as the letter it is written on, with qaṣr
@@ -236,6 +239,9 @@ hamz_waqf:
   - id: rasm_ishmam_madd
     ar: الإبدال على الرسم بالإشمام مع المد
     en: the hamzah read as the letter it is written on, with ishmām and madd
+  - id: rasm_ishmam_tawassut
+    ar: الإبدال على الرسم بالإشمام مع التوسط
+    en: the hamzah read as the letter it is written on, with ishmām and tawassuṭ
   - id: rasm_ishmam_qasr
     ar: الإبدال على الرسم بالإشمام مع القصر
     en: the hamzah read as the letter it is written on, with ishmām and qaṣr
