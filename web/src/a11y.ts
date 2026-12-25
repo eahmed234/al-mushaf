@@ -8,6 +8,7 @@
  *  item, apart from its text, and `drawnItem(…, "gap")` leaves them there) and the ḥizb sign. Kept: the sajdah sign
  *  U+06E9 (a listener should hear that there is a prostration) and the small marks inside a word's own text, which are
  *  part of its spelling. The āyah end is the page's own item: its sign and number in the rāwī's own count. */
+import { t } from "./i18n.ts";
 import { drawnItem, type PageView } from "./layout.ts";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -70,11 +71,11 @@ export function textLayerHtml(parts: readonly TextPart[]): string {
 }
 
 /** "A, B and C". */
-const list = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
+const list = (xs: readonly string[]) => (xs.length > 1 ? t("{0} and {1}", xs.slice(0, -1).join(t(", ")), xs[xs.length - 1]) : xs[0] ?? "");
 
 /** What the live region says after a page turn or a change of rāwī: who is read (two when comparing), the page, and the
  *  sūrah(s) on it. */
 export function announcement(rawi: readonly string[], page: number, surahs: readonly string[]): string {
-  const who = rawi.length > 1 ? `Comparing ${rawi.join(" with ")}` : rawi[0] ?? "";
-  return [who, `page ${page}`, list(surahs)].filter(Boolean).join(", ");
+  const who = rawi.length > 1 ? t("Comparing {0} with {1}", rawi[0], rawi.slice(1).join(t(", "))) : rawi[0] ?? "";
+  return [who, t("page {0}", page), list(surahs)].filter(Boolean).join(t(", "));
 }

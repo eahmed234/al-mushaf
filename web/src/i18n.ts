@@ -1,0 +1,137 @@
+/**
+ * The interface's language: English, or Arabic (View, "Language"). A sentence is written in English where it is used,
+ * `t("Page {0}", 5)`, and that English is its key in src/ar.ts; test/i18n.test.ts holds the two to each other. The Qurʾān's
+ * text and the names of the readings are not sentences of the interface: they come from the data, which has both languages
+ * (`named`). The sentences that modules make in English alone (their tests hold the words) are put in Arabic by `said`.
+ * No DOM but for `translate`, which puts the markup of index.html in the language.
+ */
+import { AR } from "./ar.ts";
+import { TERMS } from "./ar_terms.ts";
+
+export type Lang = "en" | "ar";
+/** The localStorage key "al-mushaf:lang:v1": the language chosen, "en" or "ar". */
+export const LANG_STORE = "al-mushaf:lang:v1";
+/** The language kept, else the device's: Arabic where it says so, else English. */
+export const readLang = (kept: unknown, device: string | undefined): Lang => (kept === "en" || kept === "ar" ? kept : /^ar\b/i.test(device ?? "") ? "ar" : "en");
+let lang: Lang = "en";
+export const useLang = (l: Lang) => { lang = l; };
+export const isArabic = () => lang === "ar";
+export const keepLang = (l: Lang) => { try { localStorage.setItem(LANG_STORE, l); } catch { /* private mode: the device's again */ } };
+/** Before anything is drawn: the language, the document's `lang` and `dir`, and the markup in it. */
+export function startLang(doc: Document) {
+  let kept: string | null = null;
+  try { kept = localStorage.getItem(LANG_STORE); } catch { /* private mode: the device's */ }
+  useLang(readLang(kept, navigator.language));
+  doc.documentElement.lang = lang;
+  doc.documentElement.dir = isArabic() ? "rtl" : "ltr";
+  translate(doc.documentElement);
+}
+
+/** Eastern Arabic digits, as the muṣḥaf writes them. */
+export const arDigits = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+/** A number in the digits of the interface's language. */
+export const num = (n: number | string) => (lang === "ar" ? arDigits(n) : String(n));
+/** Data in its own language inside an Arabic sentence (a page cited, a count's name): kept together, so that its own
+ *  direction does not reorder what is around it. In English, as it is. */
+export const iso = (s: string) => (lang === "ar" ? `\u2068${s}\u2069` : s);
+
+/** The sentence in the interface's language, its places {0}, {1} … filled: a number in that language's digits, a string as it
+ *  is (the caller escapes it for HTML). A sentence with no Arabic yet is shown in English. */
+export function t(en: string, ...args: (string | number)[]): string {
+  const s = lang === "ar" ? AR[en] ?? en : en;
+  return args.length ? s.replace(/\{(\d)\}/g, (_, i) => { const a = args[+i]; return typeof a === "number" ? num(a) : a ?? ""; }) : s;
+}
+/** Of a thing the data names in both languages, its name in the interface's; the other where it has only one. */
+export const named = (x: { ar?: string | null; en?: string | null } | null | undefined): string =>
+  (lang === "ar" ? x?.ar || x?.en : x?.en || x?.ar) ?? "";
+
+/** Of a thing the data names in English alone (an option, a count, a word's end), its name in the interface's language; the English
+ *  kept in its own direction where src/ar_terms.ts has none. `Object.hasOwn`: a name of the data is not to find a method. */
+export const term = (en: string): string => (lang !== "ar" ? en : Object.hasOwn(TERMS, en) ? TERMS[en] : iso(en));
+
+// --- the names of the readers ------------------------------------------------------------------------------------------
+
+/** The qurrāʾ in Arabic, by the ids of site.json (data/readers.yaml `qurra`, and `ruwat` for Khalaf al-ʿĀshir). */
+const QARI_AR: Readonly<Record<string, string>> = {
+  nafi: "نافع", ibn_kathir: "ابن كثير", abu_amr: "أبو عمرو", ibn_amir: "ابن عامر", asim: "عاصم", hamzah: "حمزة", kisai: "الكسائي",
+  abu_jafar: "أبو جعفر", yaqub: "يعقوب", khalaf_ashir: "خلف العاشر",
+};
+/** A qāriʾ's name; `en`: as site.json writes it. */
+export const saidQari = (qari: string, en: string) => (lang === "ar" ? QARI_AR[qari] ?? en : en);
+/** "Warsh ʿan Nāfiʿ": in Arabic the rāwī's name of the data, ʿan his qāriʾ unless it says so already. */
+export const saidFull = (r: { full: string; ar: string; qari: string }) => (lang !== "ar" ? r.full
+  : r.ar.includes(" عن ") ? r.ar : `${r.ar} عن ${(QARI_AR[r.qari] ?? "").replace(/^أبو /, "أبي ")}`);
+
+// --- what modules say in English alone ---------------------------------------------------------------------------------
+
+/** Such a sentence in the interface's language: found by its words and said again with `t`; the sentence itself where it
+ *  is not one of these. test/i18n.test.ts holds each to the module's own. */
+export const said = (s: string): string => {
+  for (const [form, again] of SAID) { const m = form.exec(s); if (m) return again(m); }
+  return s;
+};
+const SAID: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
+  // madd_reader.ts: the notices and the key's words
+  [/^The madd signs of (.*) could not be loaded\. Check the connection and turn the page to try again\. The page is shown without them\.$/,
+    (m) => t("The madd signs of {0} could not be loaded. Check the connection and turn the page to try again. The page is shown without them.", m[1])],
+  [/^The madd signs on the site were made for another version of this page of (.*), so they are not drawn\. The page is shown without them\.$/,
+    (m) => t("The madd signs on the site were made for another version of this page of {0}, so they are not drawn. The page is shown without them.", m[1])],
+  [/^no maddah$/, () => t("no maddah")],
+  [/^the ordinary maddah$/, () => t("the ordinary maddah")],
+  [/^a sign of its own$/, () => t("a sign of its own")],
+  [/^full square: taghlīẓ, a heavy lām$/, () => t("full square: taghlīẓ, a heavy lām")],
+  [/^empty square: tarqīq, a light rāʾ$/, () => t("empty square: tarqīq, a light rāʾ")],
+  // shawahid.ts: the line that names a verse
+  [/^(Agrees with (?:Nāfiʿ|Abū ʿAmr|his narration from Ḥamzah): )?(al-Shāṭibiyyah|al-Durrah) ([\d, –]+)$/, (m) => {
+    const verse = `${m[2] === "al-Durrah" ? t("al-Durrah") : t("al-Shāṭibiyyah")} ${lang === "ar" ? pagesOf(m[3]) : m[3]}`;
+    return m[1] === undefined ? verse : m[1].includes("Nāfiʿ") ? t("Agrees with Nāfiʿ: {0}", verse)
+      : m[1].includes("ʿAmr") ? t("Agrees with Abū ʿAmr: {0}", verse) : t("Agrees with his narration from Ḥamzah: {0}", verse);
+  }],
+  // card.ts and options.ts: where a word is
+  [/^(?:Āyah|Ḥafṣ) \d+:\d+(?: · .*)?$/, (m) => m[0].split(" · ").map((part) => {
+    const [, what, n] = /^(Āyah|word|Ḥafṣ) ([\d:]+)$/.exec(part) ?? [];
+    return what === "Āyah" ? t("Āyah {0}", num(n)) : what === "word" ? t("word {0}", num(n)) : what === "Ḥafṣ" ? t("Ḥafṣ {0}", num(n)) : term(part);
+  }).join(" · ")],
+  [/^(\d+:\d+) \(Ḥafṣ (\d+:\d+)\)$/, (m) => `${num(m[1])} (${t("Ḥafṣ {0}", num(m[2]))})`],
+  [/^\d+:\d+$/, (m) => num(m[0])],
+  // link.ts
+  [/^The link names “(.*)”, which is not a rāwī here\. Showing (.*) instead\.$/, (m) => t("The link names “{0}”, which is not a rāwī here. Showing {1} instead.", iso(m[1]), m[2])],
+  // store.ts: what a sync found, and a stored state it cannot read
+  [/^Update failed: (.*)$/s, (m) => t("Update failed: {0}", iso(m[1]))],
+  [/^updated: (\d+) files downloaded \((\d+) rāwī, (\d+) files in all\)(?:; not on the site: (.*))?\. Close and reopen the app to use them\.$/, (m) =>
+    t("updated: {0} files downloaded ({1} rāwī, {2} files in all){3}. Close and reopen the app to use them.", +m[1], +m[2], +m[3], m[4] ? t("; not on the site: {0}", iso(m[4])) : "")],
+  [/^(.*)\. Close and reopen the app to use them\.$/s, (m) => t("{0}. Close and reopen the app to use them.", iso(m[1]))],
+  [/^Readings are up to date\.$/, () => t("Readings are up to date.")],
+  [/^Offline or too slow: using the readings built into the app\. \((.*)\)$/s, (m) => t("Offline or too slow: using the readings built into the app. ({0})", iso(m[1]))],
+  [/^This version of the app is too old: update it\. The built-in readings still work\.$/, () => t("This version of the app is too old: update it. The built-in readings still work.")],
+  [/^the stored state is unreadable \((.*)\); the stored packs are not used$/s, (m) => t("the stored state is unreadable ({0}); the stored packs are not used", iso(m[1]))],
+  // version.ts
+  [/^Readings: pack v(\d+), no build id$/, (m) => t("Readings: pack v{0}, no build id", +m[1])],
+  [/^Readings: pack v(\d+) · (.*?)(\+local edits)? · built (.*)$/, (m) => t("Readings: pack v{0} · {1}{2} · built {3}", +m[1], iso(m[2]), m[3] ? t("+local edits") : "", iso(m[4]))],
+];
+/** Pages or verses, "75, 80-82", in Arabic. */
+const pagesOf = (s: string) => num(s).replace(/, /g, "، ");
+/** A line of pages cited (options.ts `citeLine`): the books by their ids in English, by a short name in Arabic. */
+export const saidCites = (line: string) => (lang !== "ar" || !line ? line : line.split(" · ").map((c) => {
+  if (c === "as Ḥafṣ") return t("as Ḥafṣ");
+  const [, book, pages] = /^([a-z][a-z\d-]*) ([\d, –-]+)$/.exec(c) ?? [];
+  return book && Object.hasOwn(TERMS, book) ? `${TERMS[book]} ${pagesOf(pages)}` : iso(c);
+}).join(" · "));
+
+/** The attributes of the markup that a person reads or hears. */
+export const SPOKEN = ["aria-label", "title", "placeholder"] as const;
+/** The markup's sentences put in Arabic, once, before anything is shown: each text and each of `SPOKEN`, but what is Arabic
+ *  already and what `data-no-t` marks. */
+export function translate(root: ParentNode & Node) {
+  if (lang !== "ar") return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = n.nodeValue!, key = text.replace(/\s+/g, " ").trim();
+    if (!key || !Object.hasOwn(AR, key) || (n.parentElement?.closest("[data-no-t], script, style"))) continue;
+    n.nodeValue = text.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a: string, b: string) => a + AR[key] + b);
+  }
+  for (const a of SPOKEN) for (const el of root.querySelectorAll(`[${a}]`)) {
+    const v = el.getAttribute(a)!;
+    if (Object.hasOwn(AR, v)) el.setAttribute(a, AR[v]);
+  }
+}

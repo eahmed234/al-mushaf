@@ -7,6 +7,7 @@
  *  Pure, no DOM, and no ruling of its own: every form given is in one group, once. Tested by test/stopgroups.test.ts, on every
  *  stop of the build. */
 import type { StopForm } from "./stops.ts";
+import { t } from "./i18n.ts";
 
 export interface Name { ar: string; en: string }
 /** A form as a button of its group: `how`, the length or ending that tells it from the others there ("" where it is alone). */
@@ -34,6 +35,12 @@ export const RULE: Readonly<Record<string, readonly [ruling: string, how: string
   rasm_rawm_qasr: ["rasm", "rawm with qaṣr"], rasm_ishmam_madd: ["rasm", "ishmām with madd"], rasm_ishmam_qasr: ["rasm", "ishmām with qaṣr"],
   naql: ["naql", "sukūn"], naql_rawm: ["naql", "rawm"],
   idgham: ["idgham", "sukūn"], idgham_rawm: ["idgham", "rawm"],
+};
+
+/** The lengths and endings of `RULE`, in the interface's language. */
+const HOW: Readonly<Record<string, () => string>> = {
+  madd: () => t("madd"), tawassuṭ: () => t("tawassuṭ"), qaṣr: () => t("qaṣr"), sukūn: () => t("sukūn"), rawm: () => t("rawm"),
+  "rawm with qaṣr": () => t("rawm with qaṣr"), "ishmām with madd": () => t("ishmām with madd"), "ishmām with qaṣr": () => t("ishmām with qaṣr"),
 };
 
 interface Parts { form: StopForm; rules: string[]; names: Name[]; rulings: string[] }
@@ -68,7 +75,7 @@ export function stopGroups(forms: readonly StopForm[]): StopSection[] {
     const told = at.filter((k) => varies(ps, k) || (k < from && varies(head, k)));   // the places the buttons speak of
     return {
       name: join(at.slice(from).map((k) => nameAt(ps, k))),
-      ways: ps.map((p) => ({ form: p.form, how: told.map((k) => RULE[p.rules[k]][1]).join(" then ") })),
+      ways: ps.map((p) => ({ form: p.form, how: told.map((k) => HOW[RULE[p.rules[k]][1]]()).join(t(" then ")) })),
     };
   };
   return by(forms.map(partsOf), headOf).flatMap((sec): StopSection[] => {

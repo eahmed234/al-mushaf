@@ -19,7 +19,7 @@ test("which requests are whose", () => {
   const of = (p: string) => route(get(p), O);
   assert.equal(route(nav("/"), O), "page");
   assert.equal(route(nav("/?sw=1#r=warsh"), O), "page");
-  for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", "/pack/v5/madinah15/hafs/p001-008.0123456789abcdef.json", "/pack/v5/options/hafs.0123456789abcdef.json", "/stop/v1/madinah15/hafs/p001-008.0123456789abcdef.json", "/madd/v1/madinah15/warsh/p001-008.0123456789abcdef.json", "/shawahid/v1/shawahid.0123456789abcdef.json"])
+  for (const p of ["/assets/demo-abc.js", "/hb-madina.otf?v=123", "/pack/v5/madinah15/hafs/p001-008.0123456789abcdef.json", "/pack/v5/options/hafs.0123456789abcdef.json", "/stop/v1/madinah15/hafs/p001-008.0123456789abcdef.json", "/madd/v1/madinah15/warsh/p001-008.0123456789abcdef.json", "/shawahid/v1/shawahid.0123456789abcdef.json", "/search/v1/search.0123456789abcdef.json"])
     assert.equal(of(p), "fixed", p);
   for (const p of ["/site.json", "/pack/v5/index.json", "/stop/v1/index.json", "/madd/v1/index.json", "/ayat/kufi.json", "/page/madinah15/hafs_p001.json", "/manifest.webmanifest"])
     assert.equal(of(p), "fresh", p);
@@ -42,7 +42,7 @@ test("every layout's files are routed as the first's are, the second font too", 
   }
   assert.equal(of("/indopak.otf?v=123"), "fixed");
   // not ours: the font with no hash, its licence, a prefix no layout has, a layout's copy of what is at the root once
-  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", `/other13/pack/v5/index.json`, "/indopak13/manifest.webmanifest", `/indopak13/shawahid/v1/shawahid.${h}.json`])
+  for (const p of ["/indopak.otf", "/indopak.otf.LICENSE.txt?v=1", "/other13/site.json", `/other13/pack/v5/index.json`, "/indopak13/manifest.webmanifest", `/indopak13/shawahid/v1/shawahid.${h}.json`, `/indopak13/search/v1/search.${h}.json`, "/search/v1/search.json"])
     assert.equal(of(p), "pass", p);
 });
 

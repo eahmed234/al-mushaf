@@ -17,6 +17,7 @@
  * A rule nothing labels (no key, or no label for its wajh) gets null: the page draws its bar or colour with no text.
  */
 import { publicLabel, type SlimCatalogue, type SlimKey } from "./publish.ts";
+import { isArabic, t, term } from "./i18n.ts";
 
 export interface RuleLabel {
   bar: string;
@@ -28,6 +29,10 @@ export type RuleLabeller = (r: { cat: string; wajh: string; slot: string }) => R
 export const FEATURE_CAT = "farsh_feature";
 export const FEATURE_LABELS: Readonly<Record<string, string>> = { ishmam: "ishmām", ikhtilas: "ikhtilās", imala: "imālah", taqlil: "taqlīl" };
 
+const FEATURE_SAID: Readonly<Record<string, () => string>> = { ishmam: () => t("ishmām"), ikhtilas: () => t("ikhtilās"), imala: () => t("imālah"), taqlil: () => t("taqlīl") };
+/** A feature's name in the interface's language; undefined for a name it has none of. */
+export const featureName = (f: string): string | undefined => (Object.hasOwn(FEATURE_SAID, f) ? FEATURE_SAID[f]() : undefined);
+
 /** The names of `names` (the engine's FARSH_FEATURES) that FEATURE_LABELS does not label. */
 export const missingFeatureLabels = (names: readonly string[]) => names.filter((n) => !Object.hasOwn(FEATURE_LABELS, n));
 
@@ -38,14 +43,14 @@ export function catalogueLabeller(cat: Pick<SlimCatalogue, "keys">): RuleLabelle
   for (const k of cat.keys) if (k.category) byCat.set(k.category, [...(byCat.get(k.category) ?? []), k]);
   return ({ cat: c, wajh, slot }) => {
     if (c === FEATURE_CAT) {
-      const f = Object.hasOwn(FEATURE_LABELS, wajh) ? FEATURE_LABELS[wajh] : undefined;
-      return f ? { bar: f, legend: `farsh · ${f}` } : null;
+      const f = featureName(wajh);
+      return f ? { bar: f, legend: t("farsh · {0}", f) } : null;
     }
     const k = [keys.get(`${c}@${slot}`), keys.get(c), ...(byCat.get(c) ?? [])].find((x) => x?.labels?.[wajh]);
     const l = k?.labels?.[wajh];
     if (!k || !l) return null;
-    const w = (l.en ? publicLabel(l.en, { comma: true }) : undefined) ?? l.ar;
+    const w = (isArabic() ? l.ar : undefined) || ((l.en ? publicLabel(l.en, { comma: true }) : undefined) ?? l.ar);
     if (!w) return null;
-    return { bar: w, legend: k.label ? `${k.label} · ${w}` : w };
+    return { bar: w, legend: k.label ? `${term(k.label)} · ${w}` : w };
   };
 }

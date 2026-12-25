@@ -80,16 +80,29 @@ export function foldArabic(s: string): string {
   return s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, "");
 }
 
+/** Digits as a phone's Arabic keyboard types them, in Latin. */
+export const latinDigits = (s: string): string =>
+  s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+
+/** A query's sūrah and the āyah after it: "2:255", "2 255", "Kahf 10", "٢:٢٥٥". `ayah` null: it names a sūrah alone ("2:",
+ *  half typed, too). */
+export function splitQuery(query: string): { surah: string; ayah: number | null } {
+  const q = latinDigits(query).trim(), m = /^(.*?[^\s:.,،/-])(?:\s*[:.,،/-]\s*|\s+)(\d+)$/u.exec(q);
+  if (m) return { surah: m[1], ayah: +m[2] };
+  return { surah: q.replace(/(\d)\s*[:.,،/-]$/u, "$1"), ayah: null };
+}
+
 export interface SurahRow { n: number; name: string | null; en?: string | null; page: number }
 
 /** The sūrahs a query matches, best first: a number (the sūrah itself, then those whose number starts with it), else
- *  the Latin or Arabic name containing the query (folded), names that start with it first. Empty query: all. */
+ *  the Latin or Arabic name containing the query (folded), names that start with it first. Empty query: all. An āyah after
+ *  the sūrah (`splitQuery`) is not part of its name; with one, a number is that sūrah's alone. */
 export function matchSurahs<T extends SurahRow>(surahs: T[], query: string): T[] {
-  const q = query.trim();
+  const { surah: q, ayah } = splitQuery(query);
   if (!q) return surahs;
   if (/^\d+$/.test(q)) {
     const exact = surahs.filter((s) => String(s.n) === q);
-    return [...exact, ...surahs.filter((s) => String(s.n) !== q && String(s.n).startsWith(q))];
+    return ayah !== null ? exact : [...exact, ...surahs.filter((s) => String(s.n) !== q && String(s.n).startsWith(q))];
   }
   const ql = foldLatin(q), qa = foldArabic(q);
   const score = (s: T): number => {

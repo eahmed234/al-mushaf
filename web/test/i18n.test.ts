@@ -1,0 +1,257 @@
+/** The interface's sentences and their Arabic (src/i18n.ts, src/ar.ts): every `t()` of the sources and every text of
+ *  index.html has its Arabic, no entry is left over, both have the same places, and what a module says in English alone
+ *  is said by i18n.ts in the same words. Each check is a function, held to a broken input it catches. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import ts from "typescript";
+import { AR } from "../src/ar.ts";
+import { TERMS } from "../src/ar_terms.ts";
+import { arDigits, iso, readLang, said, saidCites, saidFull, saidQari, SPOKEN, t, term, useLang } from "../src/i18n.ts";
+import { placeLine, type WordPlace } from "../src/card.ts";
+import { unknownRawiNotice } from "../src/link.ts";
+import { KEY_SIGNS, KEY_SQUARES, maddNotice } from "../src/madd_reader.ts";
+import { citeLine, placeOf } from "../src/options.ts";
+import { shahidLine, THREE, type Shahid } from "../src/shawahid.ts";
+import { syncLine, type SyncOutcome } from "../src/store.ts";
+import { versionLine } from "../src/version.ts";
+import { buildRuwat } from "../src/ruwat.ts";
+
+const SRC = new URL("../src/", import.meta.url);
+const INDEX = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+/** These run what is at their top level after the language is set (`startLang`). */
+const ENTRIES = new Set(["demo.ts", "app.ts"]);
+
+/** The keys of a source's `t()` calls, and what would keep one from being read or translated. */
+function scan(name: string, text: string): { keys: string[]; problems: string[] } {
+  const src = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
+  const keys: string[] = [], problems: string[] = [];
+  const own = name === "i18n.ts";
+  const uses = own || src.statements.some((s) => ts.isImportDeclaration(s) && (s.moduleSpecifier as ts.StringLiteral).text === "./i18n.ts"
+    && s.importClause?.namedBindings !== undefined && ts.isNamedImports(s.importClause.namedBindings)
+    && s.importClause.namedBindings.elements.some((e) => (e.propertyName ?? e.name).text === "t"));
+  if (!uses) return { keys, problems };
+  const bad = (n: ts.Node, what: string) => problems.push(`${name}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1}: ${what}`);
+  const walk = (n: ts.Node, inFunction: boolean) => {
+    if (ts.isIdentifier(n) && n.text === "t") {
+      const p = n.parent;
+      if (ts.isCallExpression(p) && p.expression === n) {
+        const a = p.arguments[0];
+        if (a && (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a))) keys.push(a.text);
+        else bad(p, `t() of something that is not a literal: ${p.getText().slice(0, 60)}`);
+        if (!inFunction && !ENTRIES.has(name)) bad(p, "a t() run at import, before the language is set");
+      } else if (ts.isImportSpecifier(p)) {
+        if (p.name.text !== "t" || p.propertyName) bad(n, "t() imported under another name");
+      } else if ((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isBindingElement(p) || ts.isFunctionDeclaration(p)) && p.name === n) {
+        if (!(own && ts.isFunctionDeclaration(p))) bad(n, "another `t` here hides t()");
+      } else if (!((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isPropertySignature(p) && p.name === n))) {
+        bad(n, "t handed on: its keys cannot be read");
+      }
+    }
+    ts.forEachChild(n, (c) => walk(c, inFunction || ts.isFunctionLike(n)));
+  };
+  walk(src, false);
+  return { keys, problems };
+}
+
+/** What `translate` would look up in the markup: each text and each spoken attribute, but where the element or one over it
+ *  is for `?dev`, is not translated (`data-no-t`), is Arabic already, or shows only without scripts; and what holds no
+ *  Latin letter (numbers, signs, Arabic). */
+function markupKeys(html: string): string[] {
+  const body = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "");
+  const out: string[] = [], stack: { tag: string; skip: boolean }[] = [];
+  const word = (s: string) => /\p{Script=Latin}/u.test(s);
+  const TAG = /<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*(\/?)>|<![^>]*>/g;
+  const VOID = new Set(["meta", "link", "input", "br", "img", "hr"]);
+  let at = 0;
+  const text = (s: string) => {
+    const key = s.replace(/\s+/g, " ").trim();
+    if (/&[#\w]+;/.test(key)) throw new Error(`an entity in the markup's text: ${key}`);
+    if (word(key) && !stack.some((x) => x.skip)) out.push(key);
+  };
+  for (const m of body.matchAll(TAG)) {
+    text(body.slice(at, m.index));
+    at = m.index + m[0].length;
+    const [, close, tag, attrs, selfClosed] = m;
+    if (!tag) continue;
+    if (close) { const i = stack.map((x) => x.tag).lastIndexOf(tag); if (i >= 0) stack.length = i; continue; }
+    const got = new Map([...attrs.matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)].map((a) => [a[1], a[2] ?? a[3] ?? a[4] ?? ""]));
+    const skip = tag === "noscript" || got.has("data-no-t") || got.get("lang") === "ar" || /(^| )dev-only( |$)/.test(got.get("class") ?? "");
+    if (!skip && !stack.some((x) => x.skip)) for (const a of SPOKEN) { const v = got.get(a); if (v !== undefined && word(v)) out.push(v); }
+    if (!selfClosed && !VOID.has(tag)) stack.push({ tag, skip });
+  }
+  text(body.slice(at));
+  return out;
+}
+
+/** Words a stylesheet writes on the page: `translate` cannot reach them. */
+const cssWords = (html: string): string[] => [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)]
+  .flatMap((s) => [...s[1].matchAll(/content:\s*"([^"]*)"/g)].map((m) => m[1]).filter((w) => /\p{Script=Latin}{2}/u.test(w)));
+
+const missing = (keys: readonly string[], table: Readonly<Record<string, string>>) => [...new Set(keys)].filter((k) => !Object.hasOwn(table, k));
+const unused = (table: Readonly<Record<string, string>>, keys: readonly string[]) => { const used = new Set(keys); return Object.keys(table).filter((k) => !used.has(k)); };
+const places = (s: string) => [...new Set(s.match(/\{\d\}/g) ?? [])].sort().join();
+/** Entries that are not Arabic, or whose places are not their key's. */
+const wrong = (table: Readonly<Record<string, string>>) => Object.entries(table)
+  .filter(([k, v]) => places(k) !== places(v) || !/[\u0600-\u06ff]/.test(v)).map(([k]) => k);
+
+const scans = readdirSync(SRC).filter((f) => f.endsWith(".ts") && f !== "ar.ts").map((f) => scan(f, readFileSync(new URL(f, SRC), "utf8")));
+const sourceKeys = scans.flatMap((s) => s.keys);
+const allKeys = [...sourceKeys, ...markupKeys(INDEX)];
+
+test("every t() is of a literal, none is hidden by another `t`, none runs before the language is set", () => {
+  assert.deepEqual(scans.flatMap((s) => s.problems), []);
+  assert.ok(sourceKeys.length > 100, `only ${sourceKeys.length} t() calls found`);
+  const of = (body: string, name = "x.ts") => scan(name, `import { t } from "./i18n.ts";\n${body}`).problems.join();
+  assert.match(of(`const say = (s: string) => t(s);`), /not a literal/);
+  assert.match(of("const say = (n: number) => t(`page ${n}`);"), /not a literal/);
+  assert.match(of(`addEventListener("keydown", (e) => { const t = e.target; return t; });`), /hides t/);
+  assert.match(of(`const f = [1].map((t) => t + 1);`), /hides t/);
+  assert.match(of(`const f = () => ["a"].map(t);`), /handed on/);
+  assert.match(of(`export const NOTICE = t("Loading");`), /before the language/);
+  assert.equal(of(`export const NOTICE = t("Loading");`, "demo.ts"), "");
+  assert.equal(of(`const say = () => ({ t: 1 }.t) + t("Loading");`), "");
+});
+
+test("every sentence of the sources and of index.html has its Arabic", () => {
+  assert.deepEqual(missing(allKeys, AR), []);
+  assert.deepEqual(missing([...allKeys, "A sentence with no Arabic"], AR), ["A sentence with no Arabic"]);
+  assert.deepEqual(cssWords(INDEX), []);
+  assert.deepEqual(cssWords(`<style>.a::after { content: " · reading"; } .b::before { content: "✓ "; }</style>`), [" · reading"]);
+  const html = `<title>al-X</title><noscript><p>no script</p></noscript><div aria-label="Which one"><span class="dev-only">dev <b>too</b></span>
+    <button data-no-t>English</button><span lang="ar">س ص</span><input placeholder="1"><svg><path d="M0"/></svg><b>Page <i>4</i> of</b></div>`;
+  assert.deepEqual(markupKeys(html), ["al-X", "Which one", "Page", "of"]);
+});
+
+test("no entry is left over", () => {
+  assert.deepEqual(unused(AR, allKeys), []);
+  assert.deepEqual(unused({ ...AR, "Nothing says this": "لا شيء" }, allKeys), ["Nothing says this"]);
+});
+
+test("each entry is Arabic and has its key's places", () => {
+  assert.deepEqual(wrong(AR), []);
+  assert.deepEqual(wrong({ "{0} of {1}": "{0} من {1}", "{0} ways": "طرق", "Go": "Go", "Page {0}": "صفحة {1}", "{0}, {1}": "{1}، {0}" }), ["{0} ways", "Go", "Page {0}"]);
+});
+
+test("the language: the one kept, else the device's", () => {
+  assert.equal(readLang("ar", "en-US"), "ar");
+  assert.equal(readLang("en", "ar-SA"), "en");
+  assert.equal(readLang(null, "ar-EG"), "ar");
+  assert.equal(readLang(null, "fr-FR"), "en");
+  assert.equal(readLang("de", undefined), "en");
+});
+
+test("English is unchanged, and in Arabic a number given as a number takes Arabic digits", () => {
+  assert.equal(t("page {0}", 25), "page 25");
+  assert.equal(iso("wafi 75"), "wafi 75");
+  useLang("ar");
+  try {
+    assert.equal(t("page {0}", 25), AR["page {0}"].replace("{0}", "٢٥"));
+    assert.equal(t("page {0}", "25"), AR["page {0}"].replace("{0}", "25"));
+    assert.equal(iso("wafi 75"), "\u2068wafi 75\u2069");
+    assert.equal(arDigits("2:14"), "٢:١٤");
+  } finally { useLang("en"); }
+});
+
+// ---- what a module says in English alone, said again by i18n.ts so that it can be said in Arabic --------------------
+
+const VERSES: Shahid[] = [{ poem: "shatibiyyah", verses: [111, 112, 183], agrees: null }, { poem: "durrah", verses: [7], agrees: null },
+  ...Object.values(THREE).map((x): Shahid => ({ poem: "shatibiyyah", verses: [359], agrees: x.as }))];
+const PLACES: [WordPlace, string | undefined][] = [
+  [{ surah: 2, ayah: 14, word: 9, hafs: "2:14" }, "al-Kūfī"], [{ surah: 2, ayah: 13, word: 9, hafs: "2:14" }, "al-Madanī al-akhīr"],
+  [{ surah: 2, ayah: 13, word: null, hafs: "2:14" }, undefined], [{ surah: 2, ayah: null, word: null, hafs: "2:14" }, "x"],
+];
+const OUTCOMES = [{ error: new Error("disk full") }, ...(["current", "offline", "retired", "failed"] as const).map((status) => ({ status, message: "HTTP 500" })),
+  { status: "ok", message: "updated: 3 files downloaded (20 rāwī, 90 files in all)" }, { status: "ok", message: "updated: 3 files downloaded (2 rāwī, 9 files in all); not on the site: susi" }] as (SyncOutcome | { error: unknown })[];
+const INDEXES = [{ schema: 5 }, { schema: 5, build: { commit: "abc", dirty: true, date: "2026-12-25" } }, { schema: 5, build: { commit: "abc", dirty: false, date: "2026-12-25" } }] as Parameters<typeof versionLine>[0][];
+
+/** Every such sentence, as its module says it. */
+const theirs = (): string[] => [
+  ...VERSES.map(shahidLine), ...PLACES.map(([p, c]) => placeLine(p, c)), maddNotice("failed", "ورش")!, maddNotice("stale", "ورش")!,
+  ...[...KEY_SIGNS, ...KEY_SQUARES].map((k) => k.how), ...OUTCOMES.map(syncLine), ...INDEXES.map(versionLine),
+  unknownRawiNotice("zz", () => false, "ورش")!, "the stored state is unreadable (bad JSON); the stored packs are not used",
+  placeOf({ slot: "2:14:1" }), placeOf({ slot: "2:14:1", verse: 13 }),
+];
+const differ = (xs: readonly string[], again: (s: string) => string) => xs.filter((x) => again(x) !== x);
+/** Arabic text with what is left in Latin letters, but data kept apart (`iso`) and markup: a sentence `said` does not know. */
+const latin = (xs: readonly string[]) => xs.filter((x) => /\p{Script=Latin}|\d/u.test(x.replace(/\u2068[^\u2069]*\u2069|<[^>]*>|&\w+;/g, "").replace(/\bv(?=[٠-٩])/g, "")));
+
+test("in English, `said` changes no word of what the modules say", () => {
+  assert.deepEqual(differ(theirs(), said), []);
+  assert.equal(differ(["a sentence"], (s) => `${s}, changed`).length, 1);
+  assert.equal(said("A sentence no module says."), "A sentence no module says.");
+  assert.equal(saidCites(citeLine(["wafi 75", "budur 30", "as_hafs"])), "wafi 75 · budur 30 · as Ḥafṣ");
+});
+
+test("in Arabic, nothing of them is left in English but what is data's", () => {
+  useLang("ar");
+  try {
+    assert.deepEqual(latin([...theirs().map(said), saidCites(citeLine(["wafi 75", "as_hafs"]))]), []);
+    assert.deepEqual(latin(["A sentence no module says.", "صفحة 4"].map(said)), ["A sentence no module says.", "صفحة 4"]);
+    assert.equal(latin([`صفحة ${t("A sentence with no Arabic")}`]).length, 1);
+  } finally { useLang("en"); }
+});
+
+test("a rāwī's full name in Arabic is his name ʿan his qāriʾ, once", () => {
+  const root = new URL("../../", import.meta.url), read = (p: string) => readFileSync(new URL(p, root), "utf8");
+  const ruwat = buildRuwat(read("mushaf_core/ruwat.py"), read("data/readers.yaml"));
+  /** Full names that are not "rāwī عن qāriʾ" in Arabic letters, or name the qāriʾ twice. */
+  const odd = (names: readonly string[]) => names.filter((n) => n.split(" عن ").length !== 2 || /\p{Script=Latin}/u.test(n));
+  assert.deepEqual(ruwat.map(saidFull), ruwat.map((r) => r.full));
+  assert.deepEqual(ruwat.map((r) => saidQari(r.qari, r.qariEn)), ruwat.map((r) => r.qariEn));
+  useLang("ar");
+  try {
+    assert.deepEqual(odd(ruwat.map(saidFull)), []);
+    assert.deepEqual(odd(["ورش", "الدوري عن أبي عمرو عن أبي عمرو", "ورش عن Nāfiʿ"]), ["ورش", "الدوري عن أبي عمرو عن أبي عمرو", "ورش عن Nāfiʿ"]);
+  } finally { useLang("en"); }
+});
+
+// ---- the names the data has in English alone (src/ar_terms.ts) ----------------------------------------------------------
+
+/** What the published data names in English alone: options, a word's end at a stop, the counts, the books. */
+function published(pub: URL): Set<string> {
+  const out = new Set<string>(), json = (dir: string, f: string) => JSON.parse(readFileSync(new URL(`${dir}/${f}`, pub), "utf8"));
+  const cites = (xs: readonly string[] = []) => { for (const c of xs) { const book = /^([a-z][a-z\d-]*) \d/.exec(c)?.[1]; if (book) out.add(book); } };
+  for (const f of readdirSync(new URL("pack/v5/options", pub))) {
+    const cat = json("pack/v5/options", f);
+    for (const k of cat.keys) {
+      for (const s of [k.label, k.sublabel]) if (s) out.add(s);
+      for (const w of k.wujuh) cites(w.cites);
+    }
+    for (const list of Object.values<{ cite?: string[] }[]>(cat.constraints ?? {})) for (const c of list) cites(c.cite);
+  }
+  // (a bundle in eight of each rāwī: every sentence and book is in many)
+  for (const rawi of readdirSync(new URL("stop/v1/madinah15", pub))) for (const f of readdirSync(new URL(`stop/v1/madinah15/${rawi}`, pub)).filter((_, i) => i % 8 === 0)) {
+    const b = json(`stop/v1/madinah15/${rawi}`, f);
+    for (const e of Object.values<{ en: string; cites: string[] }>(b.ends ?? {})) { out.add(e.en); cites(e.cites); }
+    for (const w of Object.values<string>(b.why ?? {})) out.add(w);
+    for (const w of b.ways ?? []) cites(w[3]);
+    for (const p of Object.values<{ stops: Record<string, { f: [string, string[]][] }> }>(b.pages)) for (const r of Object.values(p.stops)) for (const x of r.f) cites(x[1]);
+  }
+  for (const a of Object.values<{ name: string }>(json(".", "site.json").ayat)) out.add(a.name);
+  return out;
+}
+const unnamed = (names: Iterable<string>, terms: Readonly<Record<string, string>>) => [...names].filter((n) => !Object.hasOwn(terms, n));
+const PUB = new URL("../public/", import.meta.url);
+
+test("every name the published data has in English alone has its Arabic, and none is left over", { skip: !(existsSync(new URL("pack/v5/options", PUB)) && existsSync(new URL("stop/v1/madinah15", PUB))) && "nothing published (npm run assets)" }, () => {
+  const names = published(PUB);
+  assert.ok(names.size > 140, `${names.size} names`);
+  assert.deepEqual(unnamed(names, TERMS), []);
+  assert.deepEqual(Object.keys(TERMS).filter((k) => !names.has(k)), []);
+  // broken input: an option the table does not know, and one gone from the data
+  assert.deepEqual(unnamed([...names, "a new option"], TERMS), ["a new option"]);
+  assert.deepEqual(unnamed(names, Object.fromEntries(Object.entries(TERMS).filter(([k]) => k !== "madd al-badal"))), ["madd al-badal"]);
+});
+
+test("a name of the data in the interface's language: English as it is, Arabic by the table, else kept apart", () => {
+  assert.equal(term("madd al-badal"), "madd al-badal");
+  useLang("ar");
+  try {
+    assert.equal(term("madd al-badal"), TERMS["madd al-badal"]);
+    assert.equal(term("constructor"), "\u2068constructor\u2069");
+    assert.equal(saidCites("wafi 75, 80 · budur 30-31"), `${TERMS.wafi} ٧٥، ٨٠ · ${TERMS.budur} ٣٠-٣١`);
+    assert.equal(saidCites("another 5"), "\u2068another 5\u2069");
+  } finally { useLang("en"); }
+  for (const [en, ar] of Object.entries(TERMS)) assert.ok(/[\u0621-\u064a]/.test(ar) && !/\p{Script=Latin}/u.test(ar), en);
+});

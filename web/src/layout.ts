@@ -297,7 +297,7 @@ export type Decoration =
   /** `under`: painted before the glyphs (a header's ground), else after them. */
   | { kind: "rect"; x: number; y: number; w: number; h: number; colour: string; under?: boolean }
   /** A closed polygon (a header's cartouche and stars), page px. `under`: as a rect's. */
-  | { kind: "poly"; points: [number, number][]; fill: string | null; stroke: string | null; width: number; under?: boolean }
+  | { kind: "poly"; points: [number, number][]; fill: string | null; stroke: string | null; width: number; under?: boolean; slot?: string }
   /** A plain rule (the sajdah line), x1 < x2. */
   | { kind: "rule"; x1: number; x2: number; y: number; width: number; colour: string }
   | { kind: "frame"; x: number; y: number; w: number; h: number; colour: string; width: number };

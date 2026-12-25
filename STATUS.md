@@ -10,10 +10,10 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 |---|---|---|
 | Uṣūl | the whole Qurʾān, all twenty ruwāt: `data/statements`, `data/relations`. A change is shown by the record (2,280 rows: every rāwī, every sūrah) | `./mushaf check`; `./mushaf record check` |
 | Farsh | all 114 sūrahs: `data/farsh_books` (what the books say), `data/farsh_text` (the word as each group reads it) | `python3 -m checks.farsh_written` |
-| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
+| Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,517 hold, 198 differ with a reason, 7 not built, 598 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 151; Python 1,282 in 57 modules, 3 of them expected failures; web 485; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 152; Python 1,282 in 57 modules, 3 of them expected failures; web 513; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -22,7 +22,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Reading packs | all twenty ruwāt in two page layouts, the Madinah print's 604 pages (1,520 bundles) and a 13-line Indo-Pak print's 847 (2,120); each proof reads about 100,000 readings back, 0 wrong ([docs/packs.md](docs/packs.md)) |
 | Page, script and pause signs | 15 or 13 lines, Madinah or IndoPak script, the Madinah or the 13-line Indo-Pak print's pause signs, each a setting of the reader (View). The script writes the marks by rule and keeps the rasm; Ḥafṣ against an Indo-Pak text: 75,566 words the same, 70 others each with a reason, 1,794 with other letters ([docs/render.md](docs/render.md), "The IndoPak script"). The apps carry both layouts |
 | Site | al-mushaf.pages.dev, published by CI from `main` once its jobs pass ([docs/deploy.md](docs/deploy.md)); `build.json` on the site names the commit |
-| Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to, Compare, word card, options panel, stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting), night and black-and-white pages, offline. Touch tried in a headless browser and by the maintainer on a phone; no screen reader yet. The notice wording and a way to report a mistake are the maintainer's, not started |
+| Web app | the reader ([docs/render.md](docs/render.md)): page turn, rāwī picker, Go to (sūrah, āyah, words of the text, juzʾ and quarters, bookmarks), Compare with the words that differ boxed, word card (rulings, stops, share, report a mistake), options panel with saved sets, stops (one on a tap; or all the āyah ends, or every sign that allows one, by a setting) with a sign under the words a stop changes, large text that wraps, English or Arabic, night and black-and-white pages, offline. Touch tried in a headless browser and by the maintainer on a phone; no screen reader yet. The notice wording is the maintainer's, not started |
 | Signs | madd, lām and rāʾ for all twenty ruwāt, always drawn; the sīn of a sakt, the full diamond (tas-hīl) and the empty one (ishmām, ikhtilās) in every page colour ([docs/decisions.md](docs/decisions.md), "Marks, not bars", "Signs that need no colour"). Not done: a word stopped on keeps its text's ordinary maddah |
 | Shawāhid | each ruling shows its verse of al-Shāṭibiyyah or the Durrah: 2,600 farsh words and 174 uṣūl rules; 17 rules no verse gives keep their pages. The card lists the ways to stop by ruling, the verse under the one chosen |
 | Apps | Capacitor shells in `mobile/`, checked in the emulator and the simulator; on one Android phone installed, read and audited, only the Back check run there ([mobile/README.md](mobile/README.md)) |
@@ -85,7 +85,10 @@ pages and what the engine does now.
 9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
-10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
+10. **The rasm's letter with tawassuṭ at a stop**, for Ḥamzah's two and Hishām: budur 91-92 counts twelve ways at 5:29:12, five of the
+   qiyās and seven of the rasm; the engine has the five (since 2026-12-25) and five of the seven, without the wāw's tawassuṭ, plain and
+   with ishmām. So too budur 209 (20:130:14) and muradi 222-224. Offer them?
+11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
    read on into the next is read unjoined (20:135:11, 47:38:29).

@@ -22,6 +22,8 @@
 //                                          (`base`), with a page for every page of the pack bundle, else the publish fails
 //   shawahid/v{schema}/shawahid.{sha16}.json   the verses that give the rulings (render/shawahid_data.py; src/shawahid.ts),
 //                                          named in site.json (`shawahid`)
+//   search/v{schema}/search.{sha16}.json   every āyah's words in plain spelling, for Go to's search (src/search.ts), from
+//                                          KFGQPC's Ḥafṣ data (`aya_text_emlaey`), named in site.json (`search`)
 //   _headers                               Cloudflare Pages: the content-named files cached for good (scripts/site_files.ts)
 //   manifest.webmanifest, apple-touch-icon.png, icons/   from web/icons/ (tracked), for adding the site to a home screen
 //                                          (the worker, sw.js, is the web build's: vite.config.ts, src/sw.ts)
@@ -36,7 +38,8 @@
 //                                          first word of each Ḥafṣ view; both left out when that file is not on disk;
 //                                          the twenty ruwāt for the picker (`ruwat`: src/ruwat.ts, from
 //                                          mushaf_core/ruwat.py and data/readers.yaml), each rāwī's āyah numbering
-//                                          (`ayat`) and the first page of each juzʾ (`juzStart`, with KFGQPC's data);
+//                                          (`ayat`), and where each quarter of the ḥizb (`hizb`, src/hizb.ts) and
+//                                          each juzʾ (`juzStart`) begins, with KFGQPC's data;
 //                                          the layouts of the site (`layouts`: id, prefix, first and last page, lines of a
 //                                          page) and which one this file is of (`layout`). `juz` starts at page 1, null for
 //                                          a page the layout has not; `views.file` and `ayat[rawi].file` are relative to the
@@ -63,6 +66,8 @@ import { maddHeaders, maddTree } from "./madd_contract.ts";
 import { fontLicence, fontNames } from "../src/fontlicence.ts";
 import { SW_HEADERS } from "../src/sw.ts";
 import { SHAWAHID_SCHEMA, shawahidProblems } from "../src/shawahid.ts";
+import { SEARCH_SCHEMA, searchText } from "../src/search.ts";
+import { buildQuarters, juzStarts, parseUnsigned } from "../src/hizb.ts";
 import { ayahIndexProblems, ayahStarts, latinMarks } from "../src/nav.ts";
 import { buildRuwat, parseCountNames } from "../src/ruwat.ts";
 
@@ -111,7 +116,7 @@ try {
   writeFileSync(join(pub, "indopak.otf.LICENSE.txt"),
     fontLicence(fontNames(readFileSync(fontIndopak)), null, FONT_INDOPAK_SOURCE, "indopak.otf"));
 } catch (e) { fail(`the font's licence: ${e.message}`); }
-for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd", "shawahid", "icons", "manifest.webmanifest", "apple-touch-icon.png",
+for (const d of ["page", "pack", "options", "_headers", "ayat", "stop", "madd", "shawahid", "search", "icons", "manifest.webmanifest", "apple-touch-icon.png",
   ...LAYOUTS.map((id) => baseOf(id).slice(1)).filter(Boolean)]) rmSync(join(pub, d), { recursive: true, force: true });
 // the install files (web/icons/, tracked: scripts/icons.ts draws them, so no build needs the font for them): the manifest
 // and the apple-touch-icon at the root, the manifest's icons under icons/
@@ -130,6 +135,20 @@ writeFileSync(join(pub, shawahid), verseText);
 // KFGQPC's Ḥafṣ data: per āyah its juzʾ (`jozz`) and its sūrah's Latin name, for the running head (docs/render.md §7)
 const kf = existsSync(kfgqpcHafs) ? JSON.parse(readFileSync(kfgqpcHafs, "utf8")) : null;
 const juzOfAyah = new Map(kf?.map((a) => [`${a.sora}:${a.aya_no}`, a.jozz]) ?? []);
+// the text to search, once for all layouts and ruwāt
+let search = null;
+if (kf) {
+  let text;
+  try { text = JSON.stringify(searchText(kf)); } catch (e) { fail(`${kfgqpcHafs}: ${e.message}`); }
+  search = `search/v${SEARCH_SCHEMA}/search.${createHash("sha256").update(text).digest("hex").slice(0, 16)}.json`;
+  mkdirSync(dirname(join(pub, search)), { recursive: true });
+  writeFileSync(join(pub, search), text);
+}
+// where the quarters of the ḥizb begin (src/hizb.ts), and KFGQPC's first āyah of each juzʾ
+const signs = JSON.parse(readFileSync(join(repo, "data/layout/signs.json"), "utf8"));
+const unsigned = parseUnsigned(readFileSync(join(repo, "data/layout/hizb_quarters.yaml"), "utf8"));
+const juzFirst = [];
+for (const a of kf ?? []) juzFirst[a.jozz - 1] ??= [a.sora, a.aya_no];
 // ‘ ’ in KFGQPC's names become the app's ʿ ʾ (nav.ts latinMarks); the publish fails on any other quote mark left
 const enOfSurah = new Map(kf?.map((a) => [a.sora, latinMarks(a.sora_name_en)]) ?? []);
 for (const [n, en] of enOfSurah) if (/['`‘’ʻʼ]/.test(en)) throw new Error(`site.json: sūrah ${n}'s Latin name "${en}" has a quote mark not mapped to ʿ or ʾ`);
@@ -255,17 +274,15 @@ function publishLayout({ id, base, first, last }, all) {
     }
     ayat[r] = { file: `ayat/${name}.json`, count: counts[0], name: countNames[counts[0]] ?? counts[0], ...(noRuling.has(r) ? { ruling: false } : {}) };
   }
-  // the first page of each juzʾ (its first āyah's page); on the Madinah print, Ḥafṣ's index against KFGQPC's own page of
-  // every āyah
-  let juzStart = null;
+  // the quarters of the ḥizb and the first page of each juzʾ, by the print's signs; on the Madinah print, Ḥafṣ's index against
+  // KFGQPC's own page of every āyah
+  let hizb = null;
   if (kf && hafsIx) {
     if (id === LAYOUTS[0]) {
       const off = kf.filter((a) => hafsIx[a.sora - 1]?.[a.aya_no - 1] !== a.page);
       if (off.length) fail(of(`Ḥafṣ's āyah index differs from KFGQPC's page at ${off.length} āyāt, e.g. ${off.slice(0, 5).map((a) => `${a.sora}:${a.aya_no} (KFGQPC p${a.page}, here p${hafsIx[a.sora - 1]?.[a.aya_no - 1]})`).join(", ")}`));
     }
-    juzStart = [];
-    for (const a of kf) if (juzStart[a.jozz - 1] === undefined) juzStart[a.jozz - 1] = hafsIx[a.sora - 1][a.aya_no - 1];
-    if (juzStart.length !== 30 || juzStart.some((p, i) => !p || (i && p < juzStart[i - 1]))) fail(of(`the juzʾ starts do not run over 30 juzʾ: ${JSON.stringify(juzStart)}`));
+    try { hizb = buildQuarters(signs, unsigned, (s, a) => hafsIx[s - 1]?.[a - 1] ?? null, juzFirst); } catch (e) { fail(of(e.message)); }
   }
 
   writeFileSync(join(out, "site.json"), JSON.stringify({
@@ -275,8 +292,9 @@ function publishLayout({ id, base, first, last }, all) {
     ...(kf ? { juz } : {}),
     ruwat,
     ayat,
-    ...(juzStart ? { juzStart } : {}),
+    ...(hizb ? { juzStart: juzStarts(hizb), hizb } : {}),
     shawahid,
+    ...(search ? { search } : {}),
     layouts,
     layout: id,
   }));

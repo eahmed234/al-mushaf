@@ -325,7 +325,7 @@ Both `site.json` files list the layouts (`layouts`) and name their own (`layout`
 ```
 
 `first` and `last` are read from the pack index that was built, `rows` from `data/layout/{id}.json` (the most lines a page
-has). `views.file` and `ayat[rawi].file` are relative to the layout's `base`; `shawahid` is relative to the root, the same
+has). `views.file` and `ayat[rawi].file` are relative to the layout's `base`; `shawahid` and `search` are relative to the root, the same
 in both. `juz` starts at page 1 in both, `null` for a page the layout has not. The publish holds Ḥafṣ's āyah index to
 KFGQPC's pages for the Madinah print alone (they are that print's pages), and the juzʾ per page for both.
 

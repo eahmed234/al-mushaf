@@ -11,9 +11,9 @@ const FOREVER = "  Cache-Control: public, max-age=31536000, immutable\n";
  *  - `/hb-madina.otf`: the font, 2.4 MB, requested as `hb-madina.otf?v={hash}` (vite.config.ts `__FONT_V__`), so a new
  *    font is a new URL;
  *  - `/indopak.otf`: the IndoPak script's font, likewise (`__FONT_IP_V__`);
- *  - `/shawahid/*`: the verses that give the rulings, named by their content. */
+ *  - `/shawahid/*` and `/search/*`: the verses that give the rulings and the text to search, named by their content. */
 export function assetHeaders(): string {
-  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}`;
+  return `/assets/*\n${FOREVER}/hb-madina.otf\n${FOREVER}/indopak.otf\n${FOREVER}/shawahid/*\n${FOREVER}/search/*\n${FOREVER}`;
 }
 
 /** The page layouts the site serves, the default first (engine/src/layout.rs `LAYOUTS`). The default's files are at the

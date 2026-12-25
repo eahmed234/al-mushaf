@@ -6,10 +6,12 @@ import { usePackSource } from "./source.ts";
 import { DEFAULT_ORIGIN, defaultStorage, PackStore, syncAsks, syncLine, updateEach } from "./store.ts";
 import { offeredLayouts } from "./edition.ts";
 import { packNote } from "./packnote.ts";
-import { useStopOrigin } from "./stops.ts";
+import { useLinkSite } from "./share.ts";
+import { useStopOrigin, useStopSeed } from "./stops.ts";
 import { useMaddOrigin, useMaddSeed } from "./madd_data.ts";
 import { fetchJson } from "./load.ts";
 import { guarded } from "./startup.ts";
+import { num, startLang, t } from "./i18n.ts";
 
 /** The site the updates come from: the build's VITE_SITE_ORIGIN, else the live site. For trying the app against a
  *  local pack host only, `?site=http://localhost:PORT` (or 127.0.0.1): never another host, so that no link can point
@@ -22,6 +24,7 @@ function siteOrigin(): string {
 
 // the whole start is guarded: a failure shows the error box with the cause and a Retry (src/startup.ts), not a blank page
 await guarded(async () => {
+  startLang(document);
   const site = siteOrigin();
   /** The folders of the page layouts the app carries (src/edition.ts), the default's ("") first. */
   const bases = offeredLayouts(await fetchJson("/site.json", { what: "the app's list of page layouts (site.json)" })).map((l) => l.base);
@@ -53,7 +56,7 @@ await guarded(async () => {
   note.className = "notice info";
   note.setAttribute("role", "status");
   note.hidden = true;
-  note.innerHTML = `<span></span><button class="x" aria-label="Dismiss this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  note.innerHTML = `<span></span><button class="x" aria-label="${t("Dismiss this note")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.querySelector(".app")!.before(note);
   const box = packNote({ line, note, words: note.querySelector("span")! });
   note.querySelector("button")!.addEventListener("click", () => box.dismiss());
@@ -61,11 +64,11 @@ await guarded(async () => {
   /** Every layout brought to the site's, the one read first, so that a corrected reading reaches each of them. The page keeps
    *  reading the files it started with (the replaced ones are removed at the next launch), so what changed applies then. */
   const sync = async (read: string) => {
-    box.say("Checking for updated readings…", false);
+    box.say(t("Checking for updated readings…"), false);
     const r = await updateEach([read, ...bases.filter((b) => b !== read)], async (base) => {
       const store = await storeOf(base);
       if (store.stateProblem) box.say(store.stateProblem, true);
-      return store.update((p) => box.say(`Downloading updated readings: ${p.files} of ${p.totalFiles} files · ${(p.bytes / 1e6).toFixed(1)} of ${(p.totalBytes / 1e6).toFixed(1)} MB`, false), { keepOld: true });
+      return store.update((p) => box.say(t("Downloading updated readings: {0} of {1} files · {2} of {3} MB", p.files, p.totalFiles, num((p.bytes / 1e6).toFixed(1)), num((p.totalBytes / 1e6).toFixed(1))), false), { keepOld: true });
     });
     box.say(syncLine(r), syncAsks(r));
   };
@@ -75,9 +78,11 @@ await guarded(async () => {
     if (!began) { began = true; void sync(base); }
     return { index: store.index!, json: (file) => store.json(file) };
   });
-  // the stop data is not in the app: it is fetched from the site when the reader first stops on a word (src/stops.ts)
+  // the stop data and the madd data are in the app for the seed's own pages, so that both work with no connection; a page a
+  // sync has changed gets its stops and signs from the site (src/stops.ts, src/madd_data.ts)
   useStopOrigin(site);
-  // the madd data is, for the seed's own pages; a page a sync has changed gets its signs from the site (src/madd_data.ts)
+  useLinkSite(site);
+  useStopSeed();
   useMaddOrigin(site);
   useMaddSeed();
 

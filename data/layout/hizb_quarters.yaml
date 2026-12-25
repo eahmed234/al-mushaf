@@ -1,0 +1,47 @@
+# The quarters of the ḥizb that begin with a sūrah. KFGQPC's Ḥafṣ text has the sign ۞ at the other 199 (signs.json) and none at
+# these 41; the print names each in the margin of the page (juzʾ and ḥizb, a quarter, a half, three quarters), beside the sūrah's
+# start: read from the ʿĀṣim muṣḥaf's margins, 2026-12-25 (al-Fātiḥah's page is framed and has none: it is the first quarter).
+# With the 199 they are the 240, eight in each juzʾ (web/src/hizb.ts checks it).
+# sūrah: the print's page
+unsigned:
+  1: 1
+  4: 77
+  5: 106
+  7: 151
+  8: 177
+  9: 187
+  15: 262
+  16: 267
+  17: 282
+  20: 312
+  21: 322
+  22: 332
+  23: 342
+  24: 350
+  25: 359
+  26: 367
+  27: 377
+  29: 396
+  30: 404
+  33: 418
+  40: 467
+  46: 502
+  49: 515
+  55: 531
+  56: 534
+  58: 542
+  62: 553
+  65: 558
+  66: 560
+  67: 562
+  68: 564
+  69: 566
+  72: 572
+  75: 577
+  78: 582
+  80: 585
+  82: 587
+  84: 589
+  87: 591
+  90: 594
+  94: 596

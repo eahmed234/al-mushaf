@@ -1,7 +1,7 @@
 # al-Mushaf mobile shell (Capacitor)
 
 The iOS and Android apps are a [Capacitor](https://capacitorjs.com) shell around the web build `web/dist-app/`
-(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in both page layouts as the seed, and the madd signs' data) that syncs changed pack
+(`npm run build:app` in `web/`: the renderer plus `pack/v5/` of all twenty ruwāt in both page layouts as the seed, the madd signs' and the stops' data and the text to search) that syncs changed pack
 files from the site into device storage ([docs/render.md](../docs/render.md#the-app-entry),
 [docs/packs.md](../docs/packs.md)). The app has no design of its own and does not use Ionic. `appId`
 `dev.almushaf.app` (in `capacitor.config.json`) is a placeholder: the real id is the maintainer's to choose, and it

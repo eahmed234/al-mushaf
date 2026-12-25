@@ -294,19 +294,23 @@ export function stopSlots(row: StopRow, form: number, slot: string, start = 0): 
   return [slot, ...s.filter((x) => x !== slot)];
 }
 
-/** Where the stop data comes from: the site the packs come from, same origin by default (`useStopOrigin` for the app,
- *  whose packs are its own but whose stops are the site's). */
-let origin = "", base = "";
+/** Where the stop data comes from: the site the packs come from, same origin by default (`useStopOrigin` for the app, which
+ *  carries its own copy too: `useStopSeed`). */
+let origin = "", base = "", seeded = false;
 export const useStopOrigin = (o: string) => { origin = o.replace(/\/+$/, ""); };
 /** The folder of the layout read (src/edition.ts), "" for the default: its stop data is under it. */
 export const useStopBase = (b: string) => { base = b; };
+/** The app has each layout's stop data beside its packs (vite.config.ts `appBuild`), so that a stop needs no connection: read
+ *  there first, and from the site for a page its copy is not of (a pack the app took newer from the site). */
+export const useStopSeed = (on = true) => { seeded = on; };
 
 export type FetchJson = (path: string) => Promise<unknown>;
-const fetchJson: FetchJson = async (path) => {
-  const r = await fetch(`${origin}${base}/${path}`);
+const from = (at: () => string): FetchJson => async (path) => {
+  const r = await fetch(`${at()}${base}/${path}`);
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
+const fetchJson = from(() => origin), fetchSeed = from(() => "");
 
 /** What a stop on a word is, as the card needs it. */
 export type StopLookup =
@@ -319,9 +323,17 @@ export class StopData {
   private files = new Map<string, Promise<StopBundle>>();
   private bases = new WeakMap<Pack, Promise<string>>();
   private readonly get: FetchJson;
-  constructor(get: FetchJson = fetchJson) { this.get = get; }
+  private readonly seed: StopData | null;
+  /** `seed`: a copy to read first (`useStopSeed`; null for the copy itself). */
+  constructor(get: FetchJson = fetchJson, seed: FetchJson | null = fetchSeed) { this.get = get; this.seed = seed && new StopData(seed, null); }
+  private get own(): StopData | null { return seeded ? this.seed : null; }
 
-  index(): Promise<StopIndex> {
+  /** The index: the app's own where it has one, else the site's. */
+  async index(): Promise<StopIndex> {
+    if (this.own) try { return await this.own.index(); } catch { /* the site's */ }
+    return this.siteIndex();
+  }
+  private siteIndex(): Promise<StopIndex> {
     if (!this.idx) {
       const p = this.get(stopIndexPath()).then((x) => {
         const i = x as StopIndex;
@@ -338,7 +350,9 @@ export class StopData {
   /** Whether the stop data has the rāwī's page: null until the index is in (`index()`), and while it cannot be had (the
    *  card then offers the stop, and a press says why it failed). */
   covers(rawi: string, page: number): boolean | null {
-    if (!this.known) return null;
+    const own = this.own?.covers(rawi, page);
+    if (own) return true;
+    if (!this.known) return own ?? null;
     return Object.entries(this.known.bundles).some(([k, e]) => k.startsWith(`${rawi}/`) && page >= e.pages[0] && page <= e.pages[1]);
   }
   private known: StopIndex | null = null;
@@ -350,7 +364,8 @@ export class StopData {
   }
   /** The stops of the rāwī's page `pack`. */
   async page(pack: Pack): Promise<{ kind: "ok"; bundle: StopBundle; page: StopPage } | { kind: "unbuilt" | "stale" }> {
-    const idx = await this.index();
+    if (this.own) try { const got = await this.own.page(pack); if (got.kind === "ok") return got; } catch { /* the site's */ }
+    const idx = await this.siteIndex();
     const at = Object.entries(idx.bundles).find(([k, e]) => k.startsWith(`${pack.rawi}/`) && pack.page >= e.pages[0] && pack.page <= e.pages[1]);
     if (!at) return { kind: "unbuilt" };
     const file = at[1].file;

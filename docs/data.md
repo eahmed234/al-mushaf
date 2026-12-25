@@ -28,6 +28,7 @@ tools (spine, paths, ruwāt, YAML, text, verse counts, farsh). The layout tools 
 | [`layout/indopak13.json`](#layoutindopak13json) | line breaks of a 13-line Indo-Pak muṣḥaf, as slot ranges | by hand | `engine/src/layout.rs`, `render/lines13.py` |
 | [`layout/numbering.yaml`](#layoutnumberingyaml) | each rāwī's āyah numbering count and overrides | by hand | `engine/src/layout.rs`, `render/numbering.py` |
 | [`layout/signs.json`](#layoutsignsjson) | ḥizb and sajdah sign places per KFGQPC print | `python3 -m render.marks build` | `engine/src/layout.rs`, `render/marks.py` |
+| [`layout/hizb_quarters.yaml`](#layouthizb_quartersyaml) | the 41 quarters of the ḥizb that begin with a sūrah | by hand | `web/src/hizb.ts` |
 | [`layout/ruku_indopak13.json`](#layoutruku_indopak13json) | rukūʿ places of a 13-line Indo-Pak print | by hand | `engine/src/layout.rs`, `render/ruku.py` |
 | [`layout/pause_indopak13.json`](#layoutpause_indopak13json) | the pause signs of the same print, by name | by hand | `web/src/pause_table.ts`, `render/pause_signs.py` |
 
@@ -365,6 +366,13 @@ false` means he has no print and takes Ḥafṣ's).
 ```json
 {"print": "kfgqpc/mirror/hafs/hafsData_v18.json", "own": false}
 ```
+
+### `layout/hizb_quarters.yaml`
+
+`unsigned`: sūrah to page, for the quarters of the ḥizb that begin with a sūrah, where KFGQPC's Ḥafṣ text has no sign; read by eye off the
+margins of the ʿĀṣim print. With the 199 signs of `signs.json` they are the 240. `web/src/hizb.ts` (`buildQuarters`) refuses any other
+number, and any juzʾ whose first quarter is more than an āyah from where KFGQPC's own table begins it: the table is one āyah off at two,
+juzʾ 4 (3:92, the print's margin 3:93, p. 62) and juzʾ 11 (9:94, the print's 9:93, p. 201), and there the print is followed.
 
 ### `layout/ruku_indopak13.json`
 
