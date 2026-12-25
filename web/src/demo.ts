@@ -26,7 +26,7 @@ import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { MaddData, useMaddBase } from "./madd_data.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
 import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
-import { stopsOf, stopWords, type StopSet } from "./stopset.ts";
+import { stopSet, stopsOf, stopWords, type StopChoice } from "./stopset.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
@@ -1079,7 +1079,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
  *  cannot be had the page stays joined, and `none` says why. */
 async function putStops(r: Reading, pack: Pack, choice: Choice) {
   const { rawi, page } = r, asked = stop && stop.rawi === rawi && stop.page === page ? stop : null;
-  const set = settings.stops, signs = pauses;
+  const set = stopSet(settings), signs = pauses;
   if (!asked && set === "joined") return;
   let got: Awaited<ReturnType<StopData["page"]>> | { kind: "failed" };
   try { got = await stopData.page(pack); } catch (e) { console.error(e); got = { kind: "failed" }; }
@@ -1236,7 +1236,7 @@ function keyFor(page: number): string {
   const { W, H } = area(n);
   return drawingKey({
     rawi, page, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
-    stops: settings.stops, atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
+    stops: stopSet(settings), atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
     marks: marks.checked, madd: maddBox.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
     painter: painter.value, theme, pitch: pitchHere(n),
     size: [Math.round(W), Math.round(H), zoom?.mode ?? "", zoom?.mode === "scale" ? zoom.f : 0, phone()],
@@ -2489,7 +2489,7 @@ function setStopValue(on: Stop, i: number) {
 
 /** The words of a reading the setting puts a stop on, whatever has been read over. */
 const settingStops = (r: Reading): ReadonlySet<string> =>
-  new Set(stopWords(pauses ? withPauseSigns(r.view, pauses) : r.view, settings.stops));
+  new Set(stopWords(pauses ? withPauseSigns(r.view, pauses) : r.view, stopSet(settings)));
 
 function readOn(r: Reading, slot: string) {
   const { rawi, page } = r;
@@ -2515,10 +2515,17 @@ const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-la
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
 const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-stops]")];
-const STOPS_SAID: Record<StopSet, string> = {
+const STOPS_SAID: Record<StopChoice, string> = {
   joined: "Every word as it is read into the next",
   ends: "The last word of each āyah as it is read when you stop on it, and the next as a fresh start",
   signs: "At each āyah's end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start",
+};
+/** The switch of the light signs (src/stopset.ts), under All stops: it names those of the set of signs shown. */
+const lightBox = $<HTMLInputElement>("stops-light");
+const ar = (s: string) => `<span class="ar" dir="rtl" lang="ar">${s}</span>`;
+const LIGHT_SAID = {
+  madinah: `Stop at ${ar("صلى")} too<small>A stop is allowed there, but joining is better</small>`,
+  indopak: `Stop at ${ar("ز")}, ${ar("ق")} and ${ar("صلى")} too<small>Joining is better at ${ar("ز")} and ${ar("صلى")}; at ${ar("ق")} some said to stop</small>`,
 };
 /** A choice that could not be had this visit: dimmed, and pressing it tries again. */
 const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
@@ -2532,6 +2539,9 @@ function showEdition() {
   for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
   for (const b of stopButtons) b.setAttribute("aria-pressed", String(b.dataset.stops === settings.stops));
   $("stops-sub").textContent = STOPS_SAID[settings.stops];
+  $("stops-light-row").hidden = settings.stops !== "signs";
+  $("stops-light-text").innerHTML = LIGHT_SAID[pauses ? "indopak" : "madinah"];
+  lightBox.checked = settings.light;
 }
 /** The one line about a choice that could not be had: under the three rows while the View sheet is open, else at the top
  *  of the page; null clears it. */
@@ -2642,15 +2652,17 @@ async function setPauses(id: PauseSet) {
   await drawAnew();
 }
 /** The stops drawn unasked. Where their data does not load the page says so (renderNotices). */
-async function setStops(id: StopSet) {
-  if (id === settings.stops) return;
-  settings.stops = id;
+async function setStops(to: { stops?: StopChoice; light?: boolean }) {
+  const was = stopSet(settings);
+  Object.assign(settings, to);
+  if (stopSet(settings) === was) return;
   keepSettings();
   turner.cancel();
   endStop();
   await drawAnew();
 }
-for (const b of stopButtons) b.addEventListener("click", () => void setStops(b.dataset.stops as StopSet));
+for (const b of stopButtons) b.addEventListener("click", () => void setStops({ stops: b.dataset.stops as StopChoice }));
+lightBox.addEventListener("change", () => void setStops({ light: lightBox.checked }));
 for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));

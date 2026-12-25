@@ -81,9 +81,10 @@ emulator or simulator has not been checked by eye.
 Run: the Android emulator (AVD `almushaf`, Android 17, API 37, google_apis x86_64) and the iOS simulator (on GitHub's
 Mac). All checks passed there. On one Android phone (Android 14, arm64, a small black-and-white screen; over Wi-Fi, `adb
 pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
-the page and its bars only), and the Back check run (it clears nothing). a to e were not run on it: they turn airplane
-mode on, uninstall the app and clear its data, which is why `android.mjs` takes an emulator only. Not run: an iOS
-device, a release build, signing, store packaging.
+the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
+kept the reader's place and settings, and All stops drew and left out its stops there. a to e were not run on it: they
+turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes an emulator only. Not run:
+an iOS device, a release build, signing, store packaging.
 
 Rough Android emulator numbers: debug APK 42 MB (web build about 220 MB unpacked), first page about 5.5 s from process
 start, a page turn about 0.2 s. A page turn in the iOS simulator is about the same.

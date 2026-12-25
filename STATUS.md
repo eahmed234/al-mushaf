@@ -13,7 +13,7 @@ Where things are, what is open, what comes next. Overview: [README.md](README.md
 | Page ledger | every ruling read off al-Īḍāḥ 38-395 and al-Wāfī 40-382 (3,320), tested against the engine: 2,514 hold, 200 differ with a reason, 7 not built, 599 not testable | `python3 -m checks.ledger` (`--unbuilt`) |
 | KFGQPC | the eight riwāyāt it prints, word by word: 618,740 of 619,390 agree, the 650 others explained (`data/kfgqpc_explained.yaml`), none open | `python3 -m checks.api --surah $(seq 1 114)`; `python3 -m checks.usul_debt` |
 | Other checks | al-Sūsī's idghām kabīr against al-Budūr's lists: 227 tied, 3 missed, none merged that shouldn't be; verse counts 0 problems; no book's words in a tracked file but the two poems | `python3 -m checks.mudgham`; `python3 -m checks.counts`; `python3 -m checks.book_quotes` |
-| Tests | engine 151; Python 1,281 in 57 modules, 3 of them expected failures; web 472; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
+| Tests | engine 151; Python 1,281 in 57 modules, 3 of them expected failures; web 473; none fails, none is skipped here | `cargo test --release` in `engine/`; `python3 tools/test.py`; `npm test` in `web/` |
 
 **Pages, site and apps**
 
@@ -82,9 +82,7 @@ pages and what the engine does now.
    (`node web/scripts/indopak_text.ts` lists them): keep the rāwī's rasm at all, or follow those muṣḥafs for Ḥafṣ? Abū
    Jaʿfar's ikhfāʾ at خ and غ does not show in it (render.md): a sign for it, or none?
 8. **The farsh options' `reading` phrases** (2,077 distinct, about 9,200 words): keep them in this public repo, or take them out?
-9. **The pause signs that allow a stop** (All stops, 2026-12-24): read off the pages in decisions.md, "The page with its stops drawn".
-   Indo-Pak ز, ق and صلى count, for which joining is better or the stop only "said"; so does the Madinah صلى. Keep them?
-   **The Indo-Pak signs themselves:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
+9. **The Indo-Pak pause signs:** where the 13-line print differs from the 15-line one the print is followed (37 places, `differs` in
    `data/layout/pause_indopak13.json`); at 15 of them it has no sign where the other has one, and a gap in the line at some: a sign
    lost in printing, or none meant? Its word waqfah (22 places, 2:196 the first) is shown for all twenty, its saktah for Ḥafṣ alone.
 10. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;

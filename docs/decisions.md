@@ -855,6 +855,8 @@ Places:
   Durūs al-tajwīd al-mukhtaṣarah, 33). Not ص, a stop only for want of breath (al-Qāriʾ 115), nor سكتة and وقفة, which keep the
   breath (Sulaymān 33). The three dots are one stop of two places: neither is drawn, the reader taps the one he wants. A stop is drawn
   by its default way, or by the one chosen for all the reader's stops; an āyah's end is a stop whatever sign is over it.
+  صلى, ز and ق allow a stop without leaning to it, so a switch under All stops leaves them out (the maintainer, 2026-12-24); it is on by
+  default. A word with one of them beside a sign that does lean to it, as ج with ز, is stopped on either way.
 - **A page end on a verse end is read joined** (the maintainer, 2026-12-12), like any other verse end inside a page:
   the page's last word is read before the next page's first word and that word after it, in the same sūrah. A sūrah's
   last word stays unjoined. So a joining rule across the page break shows. With it (the maintainer, the same day): the

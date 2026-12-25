@@ -12,7 +12,7 @@ import type { PageView } from "../src/layout.ts";
 import { PAUSE_SIGN_NAMES, type PauseSignName } from "../src/pause_shapes.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "../src/pausesigns.ts";
 import { composed, STOP_SCHEMA, type StopBundle, type StopOn, type StopPage, type StopRow } from "../src/stops.ts";
-import { allowsStop, stopBefore, stopsOf, stopWords } from "../src/stopset.ts";
+import { allowsStop, stopBefore, stopSet, stopsOf, stopWords } from "../src/stopset.ts";
 import { indopakView } from "../src/indopak.ts";
 import { fontBytes, loadShaper, REPO } from "../scripts/node.ts";
 import { DEFAULT_TEXT_WIDTH, LINE_PITCH } from "../src/justify.ts";
@@ -35,6 +35,18 @@ test("the signs that allow a stop, each as its page says, and those that do not"
   // the pair of three dots: neither, whatever stands with them
   assert.ok(!allowsStop(marks("three")) && !allowsStop(marks("jim", "three")));
   assert.ok(!allowsStop(undefined) && !allowsStop(null) && !allowsStop({ mark: "" }));
+});
+
+test("without the light signs: صلى, ز and ق allow no stop, unless another sign with them does", () => {
+  for (const s of [["zay"], ["qaf"], ["sala"], ["qaf", "sala"], ["zay", "la"]] as PauseSignName[][]) assert.deepEqual([allowsStop(marks(...s)), allowsStop(marks(...s), false)], [true, false], s.join(" "));
+  for (const s of [["mim"], ["ta"], ["jim"], ["qif"], ["jim", "zay"], ["qaf", "ta"]] as PauseSignName[][]) assert.ok(allowsStop(marks(...s), false), s.join(" "));
+  for (const m of ["\u06d8", "\u06d7", "\u06da"]) assert.ok(allowsStop({ mark: m }, false), m);
+  assert.ok(!allowsStop({ mark: "\u06d6" }, false) && !allowsStop({ mark: "\u06db" }, false) && !allowsStop({ mark: "\u06d9" }, false));
+  const v = line(w("2:1:1", "\u06da"), w("2:1:2", "\u06d6"), w("2:1:3"), end("\u06d6"), w("2:2:1"));
+  assert.deepEqual(stopWords(v, "firm"), ["2:1:1", "2:1:3"], "an āyah's end is a stop whatever sign is over it");
+  assert.deepEqual([stopBefore("ب\u06d6", undefined, "firm"), stopBefore("ب\u06da", undefined, "firm"), stopBefore(undefined, undefined, "firm")], [false, true, true]);
+  // the switch speaks only with All stops
+  assert.deepEqual([stopSet({ stops: "signs", light: true }), stopSet({ stops: "signs", light: false }), stopSet({ stops: "ends", light: false }), stopSet({ stops: "joined", light: false })], ["signs", "firm", "ends", "joined"]);
 });
 
 const line = (...items: unknown[]) => ({ lines: [{ type: "text", items }] }) as unknown as PageView;
@@ -102,7 +114,7 @@ test("a stop an option of the reader's changes is left joined, with the option's
 
 const TABLE = JSON.parse(readFileSync(join(REPO, "data", "layout", "pause_indopak13.json"), "utf8")) as PauseTable;
 /** The page with the setting's stops, as the reader draws it. */
-function drawn(rawi: string, n: number, set: "ends" | "signs", signs: PauseTable | null, choice: Record<string, string> = {}) {
+function drawn(rawi: string, n: number, set: "ends" | "firm" | "signs", signs: PauseTable | null, choice: Record<string, string> = {}) {
   const pack = loadPack(rawi, n), b = loadStops(rawi, n)!, page = b.pages[String(n)], v = resolve(pack, choice);
   const signed = signs ? withPauseSigns(v, signs) : v, wanted = stopsOf(pack, signed, page, set, signs ? signsBefore(signed, signs) : undefined);
   return { v, wanted, got: composed(pack, choice, b, page, wanted) };
@@ -111,7 +123,7 @@ const some = [["khalaf_an_hamzah", 7], ["warsh", 11], ["susi", 13], ["hafs", 17]
 
 test("every stop of the setting is drawn on built pages, with either set of signs, and no other word changes", { skip: !loadStops("hafs", 1) && "no stop data" }, () => {
   let stops = 0;
-  for (const [rawi, step] of some) for (let n = 2; n <= 604; n += step * 3) for (const signs of [null, TABLE]) for (const set of ["ends", "signs"] as const) {
+  for (const [rawi, step] of some) for (let n = 2; n <= 604; n += step * 3) for (const signs of [null, TABLE]) for (const set of ["ends", "firm", "signs"] as const) {
     const { v, wanted, got } = drawn(rawi, n, set, signs), where = `${rawi} p${n} ${set}`;
     assert.deepEqual([...got.left], [], where);
     assert.equal(got.on.length, wanted.length, where);

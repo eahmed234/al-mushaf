@@ -4,7 +4,7 @@
  * (src/stopset.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
 import { fitWidth, textWidthOf } from "./justify.ts";
-import { DEFAULT_STOPS, STOP_SETS, type StopSet } from "./stopset.ts";
+import { DEFAULT_STOPS, STOP_CHOICES, type StopChoice } from "./stopset.ts";
 
 export type Script = "madinah" | "indopak";
 export const SCRIPTS: readonly Script[] = ["madinah", "indopak"];
@@ -25,7 +25,7 @@ export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(
 // --- the stored settings ---------------------------------------------------------------------------------------
 
 export const EDITION_STORE = "al-mushaf:edition:v1";
-export interface Settings { layout: string; script: Script; pauses: PauseSet; stops: StopSet }
+export interface Settings { layout: string; script: Script; pauses: PauseSet; stops: StopChoice; light: boolean }
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
 export function readSettings(raw: string | null | undefined): Settings {
@@ -35,7 +35,8 @@ export function readSettings(raw: string | null | undefined): Settings {
     layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
     script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
     pauses: PAUSE_SETS.includes(got.pauses as PauseSet) ? (got.pauses as PauseSet) : DEFAULT_PAUSES,
-    stops: STOP_SETS.includes(got.stops as StopSet) ? (got.stops as StopSet) : DEFAULT_STOPS,
+    stops: STOP_CHOICES.includes(got.stops as StopChoice) ? (got.stops as StopChoice) : DEFAULT_STOPS,
+    light: got.light !== false,
   };
 }
 

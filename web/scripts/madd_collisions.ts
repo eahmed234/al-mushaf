@@ -9,7 +9,7 @@
  * lām and the rāʾ ("squares"; "missing": a letter that should have one and has none, or a square too many).
  *
  *   node scripts/madd_collisions.ts [--rawi warsh|all] [--signs tul|tawassut|lin|squares] [--layout madinah15|indopak13] [--script madinah|indopak]
- *                                   [--pauses madinah|indopak] [--stops joined|ends|signs] [--sample N] [--jobs J] [--worst K]
+ *                                   [--pauses madinah|indopak] [--stops joined|ends|firm|signs] [--sample N] [--jobs J] [--worst K]
  *     --sample N   every Nth page only (N = 1: all)           --jobs J   worker threads (default: at most 7)
  *   → one line: pages, signs, within 40, touching, closest, and the K closest signs (page, slot, units) with --worst.
  *   About 0.12 s a page and thread: the 604 pages take about a minute and a quarter on one thread, 15 s on seven.

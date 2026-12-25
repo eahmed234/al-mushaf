@@ -8,10 +8,17 @@ import type { Pack } from "./pack.ts";
 import type { StopOn, StopPage, StopRow } from "./stops.ts";
 
 /** `joined`: each word as it is read into the next, as the pages always were; `ends`: a stop on each āyah's last word by the
- *  rāwī's count; `signs`: and on each word with a sign that allows one (`allowsStop`), of the set of signs shown. */
-export type StopSet = "joined" | "ends" | "signs";
-export const STOP_SETS: readonly StopSet[] = ["joined", "ends", "signs"];
-export const DEFAULT_STOPS: StopSet = "joined";
+ *  rāwī's count; `signs`: and on each word with a sign that allows one (`allowsStop`), of the set of signs shown; `firm`: the
+ *  same without the light signs (`LIGHT`). */
+export type StopSet = "joined" | "ends" | "firm" | "signs";
+/** What the reader picks: one of three, and with `signs` whether the light ones count (`light`). */
+export type StopChoice = Exclude<StopSet, "firm">;
+export const STOP_CHOICES: readonly StopChoice[] = ["joined", "ends", "signs"];
+export const DEFAULT_STOPS: StopChoice = "joined";
+/** Every set, for what is measured by one (scripts/madd_collisions.ts). */
+export const STOP_SETS: readonly StopSet[] = ["joined", "ends", "firm", "signs"];
+/** The set a reader's choice gives. */
+export const stopSet = (s: { stops: StopChoice; light: boolean }): StopSet => (s.stops === "signs" && !s.light ? "firm" : s.stops);
 
 /**
  * The signs that allow a stop. Of the Madinah print's: م, قلى, ج and صلى; not لا (the Aseem print, p. 608; al-Ḥamad,
@@ -20,13 +27,18 @@ export const DEFAULT_STOPS: StopSet = "joined";
  * 33); and صلى. Not ص, a stop only for one whose breath runs out (al-Qāriʾ 115), nor سكتة and وقفة, which keep the breath
  * (Sulaymān 33), nor the small ٥, a mark of another count.
  */
-const ALLOWS = /[\u06d8\u06d7\u06da\u06d6\u0615\u0617\u08de\u08d7]/u;
+const FIRM = /[\u06d8\u06d7\u06da\u0615\u08de]/u;
+/** Of those, the ones that allow a stop but do not lean to it: صلى (both prints), ز and ق. The reader may leave them out (the
+ *  maintainer, 2026-12-24). */
+const LIGHT = /[\u06d6\u0617\u08d7]/u;
 /** The three dots, two places of which the reader stops at one (the Aseem print, p. 608; al-Qāriʾ 115). */
 const ONE_OF_TWO = "\u06db";
 /** Whether these signs allow a stop. Where several stand together one that does is enough, but with the three dots none is:
- *  which of the two places to stop at is the reader's to say (Stop here). */
-export const allowsStop = (pause: { mark: string } | null | undefined): boolean =>
-  !!pause && !pause.mark.includes(ONE_OF_TWO) && ALLOWS.test(pause.mark);
+ *  which of the two places to stop at is the reader's to say (Stop here). `light`: whether the light signs count. */
+export const allowsStop = (pause: { mark: string } | null | undefined, light = true): boolean =>
+  !!pause && !pause.mark.includes(ONE_OF_TWO) && (FIRM.test(pause.mark) || (light && LIGHT.test(pause.mark)));
+/** Whether a set puts a stop on a word with these signs. */
+const stopsAt = (set: StopSet, pause: { mark: string } | null | undefined) => (set === "signs" || set === "firm") && allowsStop(pause, set === "signs");
 
 /** The words of a page the setting puts a stop on, in reading order. `view`: with the signs that are shown in place
  *  (src/pausesigns.ts). An āyah's end is one whatever sign is over its circle. */
@@ -35,7 +47,7 @@ export function stopWords(view: Pick<PageView, "lines">, set: StopSet): string[]
   let last: string | null = null;
   const put = (slot: string | null) => { if (slot !== null && out[out.length - 1] !== slot) out.push(slot); };
   if (set !== "joined") for (const l of view.lines) if (l.type === "text") for (const it of l.items) {
-    if (it.t === "word") { last = it.slot; if (set === "signs" && allowsStop(it.pause)) put(last); }
+    if (it.t === "word") { last = it.slot; if (stopsAt(set, it.pause)) put(last); }
     else if (it.t === "ayah") put(last);
   }
   return out;
@@ -56,5 +68,5 @@ const SIGNS = /[\u06d6-\u06db]/gu;
 export function stopBefore(before: string | undefined, signs: { mark: string } | null | undefined, set: StopSet): boolean {
   if (set === "joined") return false;
   if (before === undefined) return true;
-  return set === "signs" && allowsStop(signs === undefined ? { mark: before.match(SIGNS)?.join("") ?? "" } : signs);
+  return stopsAt(set, signs === undefined ? { mark: before.match(SIGNS)?.join("") ?? "" } : signs);
 }

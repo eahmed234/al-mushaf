@@ -509,7 +509,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
-| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends` or `signs` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
+| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends`, `signs` or `firm` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |
 
@@ -956,7 +956,7 @@ web font); the marks' colours on the page are `style.ts`'s.
   (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a screen with no colour and for a
   reader who does not tell the colours apart. The signs are the same in the four.
 - **Page, Script, Pause signs and Stops** (View; `edition.ts`), four settings apart from each other, kept in `al-mushaf:edition:v1`
-  `{layout, script, pauses, stops}`.
+  `{layout, script, pauses, stops, light}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
     pages 2-848). `site.json` lists the layouts and the folder of each; the rows are not shown where it lists one (the
     app build). Changing it loads the document again, on the page that holds the first word of the page shown before
@@ -975,7 +975,9 @@ web font); the marks' colours on the page are `style.ts`'s.
     with a sign that allows one, of the set of signs shown ([decisions.md](decisions.md), "The page with its stops drawn"). Each
     such word is drawn in its stop form and the next as a fresh start, the page's first word too where the page before
     ends on a stop. The stop data comes with the page ([packs.md](packs.md#stop-data)); without it the page is joined and a line says so.
-    A stop that an option of the reader's changes is left joined, and a line names the option.
+    A stop that an option of the reader's changes is left joined, and a line names the option. Under All stops a switch (`light`, on by
+    default) leaves out the signs that allow a stop but do not lean to it: صلى, and ز and ق with the Indo-Pak signs; it names those of the
+    set shown.
   - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
@@ -1104,7 +1106,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
-| Stops (View) | none, the āyah ends, or every pause sign that allows one too | not in the hash: `al-mushaf:edition:v1` `stops` |
+| Stops (View) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز and ق | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
