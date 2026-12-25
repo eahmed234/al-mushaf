@@ -30,15 +30,15 @@ test("the signs that allow a stop, each as its page says, and those that do not"
   for (const m of ["\u06d8", "\u06d7", "\u06da", "\u06d6"]) assert.ok(allowsStop({ mark: m }), m);
   assert.ok(!allowsStop({ mark: "\u06d9" }));
   // the Indo-Pak print's
-  for (const s of [["ta"], ["zay"], ["qif"], ["qaf"], ["qaf", "sala"], ["jim", "la"], ["five", "jim"]] as PauseSignName[][]) assert.ok(allowsStop(marks(...s)), s.join(" "));
-  for (const s of [["la"], ["sad"], ["sakta"], ["waqfa"], ["five"], ["five", "la"], ["sad", "la"]] as PauseSignName[][]) assert.ok(!allowsStop(marks(...s)), s.join(" "));
+  for (const s of [["ta"], ["zay"], ["qif"], ["qaf"], ["sad"], ["qaf", "sala"], ["jim", "la"], ["five", "jim"]] as PauseSignName[][]) assert.ok(allowsStop(marks(...s)), s.join(" "));
+  for (const s of [["la"], ["sakta"], ["waqfa"], ["five"], ["five", "la"], ["sakta", "la"]] as PauseSignName[][]) assert.ok(!allowsStop(marks(...s)), s.join(" "));
   // the pair of three dots: neither, whatever stands with them
   assert.ok(!allowsStop(marks("three")) && !allowsStop(marks("jim", "three")));
   assert.ok(!allowsStop(undefined) && !allowsStop(null) && !allowsStop({ mark: "" }));
 });
 
-test("without the light signs: صلى, ز and ق allow no stop, unless another sign with them does", () => {
-  for (const s of [["zay"], ["qaf"], ["sala"], ["qaf", "sala"], ["zay", "la"]] as PauseSignName[][]) assert.deepEqual([allowsStop(marks(...s)), allowsStop(marks(...s), false)], [true, false], s.join(" "));
+test("without the light signs: صلى, ز, ق and ص allow no stop, unless another sign with them does", () => {
+  for (const s of [["zay"], ["qaf"], ["sala"], ["sad"], ["qaf", "sala"], ["zay", "la"], ["sad", "la"]] as PauseSignName[][]) assert.deepEqual([allowsStop(marks(...s)), allowsStop(marks(...s), false)], [true, false], s.join(" "));
   for (const s of [["mim"], ["ta"], ["jim"], ["qif"], ["jim", "zay"], ["qaf", "ta"]] as PauseSignName[][]) assert.ok(allowsStop(marks(...s), false), s.join(" "));
   for (const m of ["\u06d8", "\u06d7", "\u06da"]) assert.ok(allowsStop({ mark: m }, false), m);
   assert.ok(!allowsStop({ mark: "\u06d6" }, false) && !allowsStop({ mark: "\u06db" }, false) && !allowsStop({ mark: "\u06d9" }, false));
@@ -145,6 +145,16 @@ test("Khalaf's page 6 opens with a fresh start after the stop on page 5, and 111
   assert.ok(last.wanted.some((x) => x.slot === "111:4:1"), "the Indo-Pak print has a sign there");
   const it = text(last.got.view, "111:4:1")!;
   assert.ok(!it.slice(0, 3).includes("\u0651") && it.includes("\u06ec"), `begun with no shaddah, and its hamzah eased: ${it}`);
+});
+
+test("Khalaf stops at ص, 2:22:7, with the light signs and not without them; the Madinah print has no sign there", { skip: !loadStops("khalaf_an_hamzah", 4) && "no stop data" }, () => {
+  const has = (set: "ends" | "firm" | "signs", signs: PauseTable | null) => {
+    const { v, wanted, got } = drawn("khalaf_an_hamzah", 4, set, signs);
+    return [wanted.some((x) => x.slot === "2:22:7"), changedSlots(v, got.view).has("2:22:7")];
+  };
+  assert.equal(TABLE.words["2:22:7"], "sad");
+  assert.deepEqual(has("signs", TABLE), [true, true]);
+  for (const [set, signs] of [["firm", TABLE], ["ends", TABLE], ["signs", null]] as const) assert.deepEqual(has(set, signs), [false, false], set);
 });
 
 /** The pages whose words the stops change most, by reading. */

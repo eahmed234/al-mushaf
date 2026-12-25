@@ -24,13 +24,13 @@ export const stopSet = (s: { stops: StopChoice; light: boolean }): StopSet => (s
  * The signs that allow a stop. Of the Madinah print's: م, قلى, ج and صلى; not لا (the Aseem print, p. 608; al-Ḥamad,
  * sharḥ al-Jazariyyah 572). Of the Indo-Pak print's: م, ط, ج, and ز, a stop for which there is a reason though joining is
  * better (al-Qāriʾ, Qawāʿid al-tajwīd 114); قف (Daryān, al-Tabyīn 565); ق, "some said to stop" (Sulaymān, Durūs al-tajwīd
- * 33); and صلى. Not ص, a stop only for one whose breath runs out (al-Qāriʾ 115), nor سكتة and وقفة, which keep the breath
- * (Sulaymān 33), nor the small ٥, a mark of another count.
+ * 33); صلى; and ص, for one whose breath runs out, who then goes on without going back (al-Ṭayyār, al-Muḥarrar 274; the
+ * maintainer, 2026-12-24). Not سكتة and وقفة, which keep the breath (Sulaymān 33), nor the small ٥, a mark of another count.
  */
 const FIRM = /[\u06d8\u06d7\u06da\u0615\u08de]/u;
-/** Of those, the ones that allow a stop but do not lean to it: صلى (both prints), ز and ق. The reader may leave them out (the
+/** Of those, the ones that allow a stop but do not lean to it: صلى (both prints), ز, ق and ص. The reader may leave them out (the
  *  maintainer, 2026-12-24). */
-const LIGHT = /[\u06d6\u0617\u08d7]/u;
+const LIGHT = /[\u06d6\u0617\u08d7\u08d5]/u;
 /** The three dots, two places of which the reader stops at one (the Aseem print, p. 608; al-Qāriʾ 115). */
 const ONE_OF_TWO = "\u06db";
 /** Whether these signs allow a stop. Where several stand together one that does is enough, but with the three dots none is:

@@ -982,7 +982,7 @@ web font); the marks' colours on the page are `style.ts`'s.
     such word is drawn in its stop form and the next as a fresh start, the page's first word too where the page before
     ends on a stop. The stop data comes with the page ([packs.md](packs.md#stop-data)); without it the page is joined and a line says so.
     A stop that an option of the reader's changes is left joined, and a line names the option. Under All stops a switch (`light`, on by
-    default) leaves out the signs that allow a stop but do not lean to it: صلى, and ز and ق with the Indo-Pak signs; it names those of the
+    default) leaves out the signs that allow a stop but do not lean to it: صلى, and ز, ق and ص with the Indo-Pak signs; it names those of the
     set shown.
   - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
@@ -1112,7 +1112,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
-| Stops (View) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز and ق | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
+| Stops (View) | none, the āyah ends, or every pause sign that allows one too, with or without صلى, ز, ق and ص | not in the hash: `al-mushaf:edition:v1` `stops`, `light` |
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |

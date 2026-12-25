@@ -2513,7 +2513,7 @@ const lightBox = $<HTMLInputElement>("stops-light");
 const ar = (s: string) => `<span class="ar" dir="rtl" lang="ar">${s}</span>`;
 const LIGHT_SAID = {
   madinah: `Stop at ${ar("صلى")} too<small>A stop is allowed there, but joining is better</small>`,
-  indopak: `Stop at ${ar("ز")}, ${ar("ق")} and ${ar("صلى")} too<small>Joining is better at ${ar("ز")} and ${ar("صلى")}; at ${ar("ق")} some said to stop</small>`,
+  indopak: `Stop at ${ar("ز")}, ${ar("ق")}, ${ar("صلى")} and ${ar("ص")} too<small>Joining is better at ${ar("ز")} and ${ar("صلى")}; at ${ar("ق")} some said to stop; ${ar("ص")} is for when the breath runs out</small>`,
 };
 /** A choice that could not be had this visit: dimmed, and pressing it tries again. */
 const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
