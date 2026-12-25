@@ -95,6 +95,8 @@ pub struct Layout {
     prints: HashMap<String, Signs>,
     sources: Vec<Source>,
     pub ruku: HashMap<Slot, Ruku>,
+    /// The words of the spine with a pause sign in the Indo-Pak print, which a reader may show in place of the page's own.
+    pub indopak_pauses: HashSet<Slot>,
     pub counts: Vec<Count>,
 }
 
@@ -128,6 +130,7 @@ impl Layout {
             prints,
             sources: by_rawi,
             ruku: ruku(&dir.join("ruku_indopak13.json"))?,
+            indopak_pauses: pauses(&dir.join("pause_indopak13.json"))?,
             counts: counts(root, e)?,
         })
     }
@@ -242,6 +245,17 @@ fn names(sources: &Path) -> Res<HashMap<u32, String>> {
     let names = sources.join("kfgqpc/mirror/hafs/hafsData_v18.json");
     let names: Vec<Verse> = if names.exists() { json(&names)? } else { vec![] };
     Ok(names.into_iter().map(|v| (v.sora, v.sora_name_ar)).collect())
+}
+
+/// The words of the spine a sign of the table stands at, over an āyah's circle or not.
+fn pauses(path: &Path) -> Res<HashSet<Slot>> {
+    #[derive(Deserialize)]
+    struct File {
+        words: HashMap<Slot, serde::de::IgnoredAny>,
+        ends: HashMap<Slot, serde::de::IgnoredAny>,
+    }
+    let f: File = json(path)?;
+    Ok(f.words.into_keys().chain(f.ends.into_keys()).collect())
 }
 
 fn ruku(path: &Path) -> Res<HashMap<Slot, Ruku>> {

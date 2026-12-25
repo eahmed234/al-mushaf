@@ -7,7 +7,7 @@
 import { INDOPAK, MADINA, Shaper } from "./shape.ts";
 import { indopakView, ownHamzah, respell, respellPhrase } from "./indopak.ts";
 import { signsBefore, withPauseSigns, type PauseTable } from "./pausesigns.ts";
-import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
+import { carryHash, EDITION_STORE, findPage, layoutNotice, linkLayout, linkSlot, offeredLayouts, openLayout, placeIn, PAUSES_NOTICE, readSettings, SCRIPT_NOTICE, STOPS_NOTICE, textWidth, withLayout, wordSlots, type Layout, type PauseSet, type SavedPlace, type Script } from "./edition.ts";
 import { drawnText, verseOf, fitNatural, type RukuMark, hitTest, pieces, tulShape, sliceGeometry, widestLine, type DrawList, type Item, type PageView } from "./layout.ts";
 import { fitDigitalKhatt, fitMadina } from "./justify.ts";
 import { layoutSpaced, PAGE_PX, pagePitch, readerGeometry } from "./setting.ts";
@@ -16,7 +16,7 @@ import { PHONE } from "./screen.ts";
 import { toCanvas, toSVG } from "./paint.ts";
 import { SLICE_STYLE } from "./style.ts";
 import { catalogueLabeller, FEATURE_CAT, FEATURE_LABELS } from "./labels.ts";
-import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Pack, type Refusal } from "./pack.ts";
+import { changedSlots, defaultView, farshFeature, farshText, indices, pageChoice, resolve, Refused, type Bundle, type Choice, type Pack, type Refusal } from "./pack.ts";
 import { packSource, webSource } from "./source.ts";
 import { during, fetchBytes, fetchJson, LoadError, startupMessage } from "./load.ts";
 import { versionLine } from "./version.ts";
@@ -25,7 +25,8 @@ import { announcement, esc, textLayer, textLayerHtml } from "./a11y.ts";
 import { requestedRawi, unknownRawiNotice } from "./link.ts";
 import { MaddData, useMaddBase } from "./madd_data.ts";
 import { KEY_SIGNS, KEY_SQUARES, lengthNames, maddBarSlots, maddNotice, maddShown, readMadd, squareSlots, type MaddShown } from "./madd_reader.ts";
-import { chosenValue, StopData, stopBlockers, stopForms, stopItems, stoppedView, stopSlots, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopRow } from "./stops.ts";
+import { chosenValue, composed, StopData, stopBlockers, stopForms, stopItems, stopStarts, stopValues, stopWays, useStopBase, type AtStop, type StopBundle, type StopOn, type StopRow } from "./stops.ts";
+import { stopsOf, stopWords, type StopSet } from "./stopset.ts";
 import type { RawiEntry } from "./ruwat.ts";
 import { eachAlone, stopGroups, type GroupWay, type Name, type StopGroup, type StopSection } from "./stopgroups.ts";
 import { SHAWAHID_SCHEMA, baytsOf, farshShahid, formRules, shahidLine, shahidOf, together, type Shahid, type Shawahid } from "./shawahid.ts";
@@ -268,8 +269,11 @@ let stateHash = "";
 let selected: string | null = null;
 /** The stop the reader asked for (the word card's "Stop here"): one at a time, on one reading; a page turn, another
  *  rāwī, an option or Read on ends it. `row` null: the word is read the same at a stop. src/stops.ts. */
-interface Stop { rawi: string; page: number; slot: string; form: number; start: number; value: number; bundle: StopBundle; row: StopRow | null }
+interface Stop extends StopOn { rawi: string; page: number; bundle: StopBundle }
 let stop: Stop | null = null;
+/** The stops of the setting (View, "Stops") that Read on has joined over: on one reading, until the page is turned or read
+ *  otherwise. */
+let readOver: { rawi: string; page: number; slots: ReadonlySet<string> } | null = null;
 /** What the last "Stop here" on a word found when it drew nothing: shown in that word's card. */
 type StopNote = { rawi: string; page: number; slot: string; kind: "loading" | "failed" | "unbuilt" | "stale" | "blocked" | "refused"; keys?: string[] };
 let stopNote: StopNote | null = null;
@@ -1013,9 +1017,24 @@ interface Reading {
   madd: MaddShown;
   /** The words drawn with a mark (a coloured letter or a bar): a tap on one opens its card (a phone). */
   marked?: Set<string>;
-  /** The stop drawn on this reading, and the words it redrew. */
-  /** `joined`: the stopped word's text as read joined. */
-  stopped?: { stop: Stop; slots: string[]; joined?: string };
+  /** The stops drawn on this reading: the setting's, and the one the reader asked for (`asked`, its word). */
+  stops?: Stopped;
+}
+interface Stopped {
+  bundle: StopBundle | null;
+  asked: string | null;
+  /** The stops by their word. */
+  on: ReadonlyMap<string, StopOn>;
+  /** The words they redrew. */
+  slots: ReadonlySet<string>;
+  /** Each stopped word's text as it is read joined. */
+  joined: ReadonlyMap<string, string | undefined>;
+  /** A stop is drawn on the word before the page. */
+  begun: boolean;
+  /** Of the setting's stops, those an option of the reader's changes, by word: they are not drawn. */
+  left: ReadonlyMap<string, string[]>;
+  /** The setting's stops could not be had: the page is read joined. */
+  none?: "failed" | "stale" | "unbuilt";
 }
 let current: Reading[] = [];
 
@@ -1043,12 +1062,7 @@ async function read(rawi: string, page: number): Promise<Reading> {
   const r: Reading = { rawi, page, pack, view: null as never, madd: null as never, base: defaultOf(pack), settled: st0, refusal: null, showing: "choice", dropped: pageChoice(pack, choices[rawi] ?? {}).dropped, pageChoice: pc.choice, keys: pageKeys(pack, cat) };
   try {
     r.view = resolve(pack, pc.choice);
-    const st = stop;
-    if (st && st.rawi === rawi && st.page === page) {
-      const joined = wordOf(r.view, st.slot)?.text ?? undefined;
-      if (st.row) r.view = stoppedView(pack, pc.choice, st.bundle, st.row, st.form, st.start, st.value);
-      r.stopped = { stop: st, slots: st.row ? stopSlots(st.row, st.form, st.slot, st.start) : [st.slot], joined };
-    }
+    await putStops(r, pack, pc.choice);
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
     console.error(e);
@@ -1059,6 +1073,43 @@ async function read(rawi: string, page: number): Promise<Reading> {
   // the madd signs are fetched with the page, so that it is drawn once, with them or without (src/madd_reader.ts)
   r.madd = await readMadd(maddData, pack, r.view, maddBox.checked);
   return r;
+}
+
+/** The stops put in a reading: the setting's (View, "Stops"), and the one the reader asked for on it. Where the stop data
+ *  cannot be had the page stays joined, and `none` says why. */
+async function putStops(r: Reading, pack: Pack, choice: Choice) {
+  const { rawi, page } = r, asked = stop && stop.rawi === rawi && stop.page === page ? stop : null;
+  const set = settings.stops, signs = pauses;
+  if (!asked && set === "joined") return;
+  let got: Awaited<ReturnType<StopData["page"]>> | { kind: "failed" };
+  try { got = await stopData.page(pack); } catch (e) { console.error(e); got = { kind: "failed" }; }
+  if (got.kind !== "ok") {
+    r.stops = { bundle: null, asked: null, on: new Map(), slots: new Set(), joined: new Map(), begun: false, left: new Map(), none: got.kind };
+    return;
+  }
+  const { bundle, page: rows } = got;
+  const over = readOver && readOver.rawi === rawi && readOver.page === page ? readOver.slots : null;
+  const signed = signs ? withPauseSigns(r.view, signs) : r.view;
+  const wanted = stopsOf(pack, signed, rows, set, signs ? signsBefore(signed, signs) : undefined, (slot, row) => stopOf(rawi, slot, row))
+    .filter((x) => !over?.has(x.slot) && x.slot !== asked?.slot);
+  if (asked) wanted.push(asked);
+  const text = r.view;
+  const done = composed(pack, choice, bundle, rows, wanted, asked?.slot);
+  r.view = done.view;
+  const on = done.on.filter((x) => x.slot !== rows.b?.[0]);
+  r.stops = {
+    bundle, asked: asked?.slot ?? null, left: done.left, begun: on.length < done.on.length,
+    on: new Map(on.map((x) => [x.slot, x])),
+    slots: new Set([...done.slots, ...on.map((x) => x.slot)]),
+    joined: new Map(on.map((x) => [x.slot, wordOf(text, x.slot)?.text ?? undefined])),
+  };
+}
+/** A stop as it is first drawn on a word: by the form the reader chose for a sūrah's last word (Options, `waqf`), where this
+ *  word has it, else the default; by his own choice at the stops, where the word has that option. */
+function stopOf(rawi: string, slot: string, row: StopRow | null): StopOn {
+  const want = choices[rawi]?.waqf;
+  const pick = row && want !== undefined ? row.f.findIndex((f) => f[0] === want && f[2] !== null) : -1;
+  return { slot, row, form: pick >= 0 ? pick : row?.d ?? 0, start: 0, value: chosenValue(row, atStop[rawi]) };
 }
 
 // --- drawing ----------------------------------------------------------------------------------------------
@@ -1109,8 +1160,8 @@ async function draw() {
   const turning = key !== shownKey;
   // the page turned away from is kept, so that turning back is at once
   if (turning) keepDrawn();
-  // a page drawn ahead is shown in this same task: no placeholder, no frame of the old page (a stop is never ahead)
-  const as = stop ? "" : keyFor(page);
+  // a page drawn ahead is shown in this same task: no placeholder, no frame of the old page (one the reader stopped on is never ahead)
+  const as = stop || readOver ? "" : keyFor(page);
   const ahead = as ? spreads.get(as) : undefined;
   // a page that takes a moment to read: a light placeholder in its place (not for a toggle on the same page)
   const wait = turning && !ahead ? setTimeout(() => { if (seq === drawSeq) placeholder(page); }, 120) : 0;
@@ -1185,17 +1236,20 @@ function keyFor(page: number): string {
   const { W, H } = area(n);
   return drawingKey({
     rawi, page, cmp, showCmp: !!cmp && phone() && showCmp, choice: [choices[rawi] ?? {}, cmp ? choices[cmp] ?? {} : undefined],
+    stops: settings.stops, atStop: [atStop[rawi], cmp ? atStop[cmp] : undefined],
     marks: marks.checked, madd: maddBox.checked, ruku: rukuBox.checked, highlight: hlBox.checked, fit: fitSel.value,
     painter: painter.value, theme, pitch: pitchHere(n),
     size: [Math.round(W), Math.round(H), zoom?.mode ?? "", zoom?.mode === "scale" ? zoom.f : 0, phone()],
   });
 }
-/** The key of the pages on screen, as they were drawn; "" where they are not one to keep (a stop, a failed load). */
+/** A reading to read again on the next turn: something of it did not load. */
+const lacking = (r: Reading) => r.madd.state === "failed" || r.stops?.none === "failed";
+/** The key of the pages on screen, as they were drawn; "" where they are not one to keep (a stop asked for or read over, a failed load). */
 let drawnAs = "";
 function noteDrawn() {
   const own = current[0];
   const whole = own && own.rawi === rawiSel.value && (current[1]?.rawi ?? null) === cmpRawi && pitchHere(shown().length) === laidPitch;
-  drawnAs = whole && !current.some((r) => r.stopped || r.madd.state === "failed") ? keyFor(own.page) : "";
+  drawnAs = whole && !stop && !readOver && !current.some((r) => r.stops?.asked || lacking(r)) ? keyFor(own.page) : "";
 }
 function keepDrawn() {
   if (drawnAs) spreads.set(drawnAs, { rs: current, secs: null, pitch: laidPitch });
@@ -1216,8 +1270,8 @@ function prepare(page: number): Promise<Spread | null> {
     if (keyFor(page) !== as) return null;   // the choice or the screen changed while it was read
     const spread: Spread = { rs, secs: null, pitch: layOut(rs) };
     spread.secs = shownOf(rs).map((r) => buildSection(r, null));
-    // a page whose madd data failed is read again on the turn
-    if (!rs.some((r) => r.madd.state === "failed")) spreads.set(as, spread);
+    // a page whose madd data or stops failed is read again on the turn
+    if (!rs.some(lacking)) spreads.set(as, spread);
     return spread;
   })().catch(() => null).finally(() => pending.delete(as));
   pending.set(as, p);
@@ -1323,7 +1377,7 @@ function layOut(rs: Reading[]): number {
     const v = pauses ? withPauseSigns(r.madd.view, pauses) : r.madd.view;
     if (script !== "indopak") return v;
     const { before, after } = (r.pack ?? {}) as { before?: string; after?: string };
-    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stopAt: r.stopped?.stop.slot, joined: r.stopped?.joined, lengths: r.madd.state === "on" });
+    return indopakView(v, { before, after, ...(pauses ? { beforeSigns: signsBefore(v, pauses) } : {}), stops: r.stops?.joined, begun: r.stops?.begun, lengths: r.madd.state === "on" });
   });
   const geometry = natural ? sliceGeometry(1000 / widestLine(shaper, views), shaper.upem) : readerGeometry(shaper.upem, textWidth(layout.id, dk), pitch, layout.rows);
   // the rukūʿ marks are an edition mark set, not a reading: a view option; their margin is there only when they are
@@ -1374,7 +1428,7 @@ function placeholder(page: number) {
 function changed(r: Reading): Set<string> {
   if (!r.base || r.showing !== "choice") return new Set();
   const out = changedSlots(r.base, r.view);
-  for (const s of r.stopped?.slots ?? []) out.delete(s);   // (a stop is not a choice)
+  for (const s of r.stops?.slots ?? []) out.delete(s);   // (a stop is not a choice)
   return out;
 }
 
@@ -1415,8 +1469,9 @@ function buildSection(r: Reading, chosen: string | null): Section {
   box.append(head);
   // highlight (changed words) and the selected word: rectangles behind the glyphs, from the word boxes
   const hl = hlBox.checked ? changed(r) : new Set<string>();
-  // the word stopped on keeps a dashed frame while its card is closed, so the reader sees why it is drawn so
-  const stopAt = r.stopped?.stop.slot;
+  // the word the reader stopped on keeps a dashed frame while its card is closed, so that he sees why it is drawn so (the
+  // setting's stops have none: they are on every line)
+  const stopAt = r.stops?.asked;
   const look = PAGE_MARKS[theme];
   const rects = dl.words.filter((w) => hl.has(w.slot) || w.slot === chosen || w.slot === stopAt).map((w) => {
     const sel = w.slot === chosen;
@@ -1834,6 +1889,14 @@ function renderNotices(r: Reading, rs: Reading[] = [r]) {
     const t = x.madd.state === "stale" || maddRuwat?.has(x.rawi) ? maddNotice(x.madd.state, NAMES[x.rawi] ?? x.rawi) : null;
     if (t) out.push(`<div class="notice info" role="status">${esc(t)}</div>`);
   }
+  // the setting's stops that could not be had, or that an option of the reader's changes
+  for (const x of rs) {
+    if (x.stops?.none && settings.stops !== "joined") {
+      out.push(`<div class="notice info" role="status">${x.stops.none === "failed" ? `${STOPS_NOTICE} If you are offline, reconnect and turn to it again.` : `There are no stop forms for ${esc(NAMES[x.rawi] ?? x.rawi)} on this page, so it is shown joined.`}</div>`);
+    }
+    const left = [...x.stops?.left.values() ?? []].filter((k) => k.length);
+    if (left.length) out.push(`<div class="notice info" role="status">${left.length === 1 ? "One stop is" : `${left.length} stops are`} left joined on this page: stops are drawn for the default options only, and you changed ${changing(x, left.flat()).join(", ")}.</div>`);
+  }
   notices.innerHTML = out.join("");
   notices.querySelector<HTMLButtonElement>("[data-leftout-x]")?.addEventListener("click", () => { leftOut.clear(); renderNotices(r, rs); });
 }
@@ -2132,13 +2195,13 @@ function openCard(slot: string) {
   const shown = new Set<string>();   // the verses this card has: one that gives two of its rulings is written once
   const rules = cardRules(r.view, it);   // what differs from Ḥafṣ first
   // (a word redrawn by the stop is not changed by a choice: the stop says so itself)
-  const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stopped?.slots.includes(slot);
+  const ch = r.base && changedSlots(r.base, r.view).has(slot) && r.showing === "choice" && !r.stops?.slots.has(slot);
   const onPage = new Set(r.keys.map((k) => k.cat.key));
   const labelled = catalogueLabeller(catalogues.get(r.rawi)!);
   const change = (k: CatKey | undefined) => (k && onPage.has(k.key) ? `<button class="change" data-opt="${esc(k.key)}">Change</button>` : "");
   // (the word's own option at the stop: where it has a choice, the stop's part of the card names the value; where it has
   // none, the rule's line has its pages)
-  const own1 = r.stopped?.stop.slot === slot ? r.stopped.stop.row?.o : undefined;
+  const own1 = r.stops?.on.get(slot)?.row?.o;
   const ofOwn = (x: { cat: string }) => own1 !== undefined && own1[0].split("@")[0] === x.cat;
   const items = rules.filter((x) => !(ofOwn(x) && own1![1].length > 1)).map((x) => {
     const k = keyOf(r.rawi, `${x.cat}@${x.slot}`) ?? keyOf(r.rawi, x.cat);
@@ -2147,7 +2210,7 @@ function openCard(slot: string) {
     // a farsh feature (ishmām, ikhtilās) has no catalogue key: its name from labels.ts FEATURE_LABELS
     const feat = x.cat === FEATURE_CAT && Object.hasOwn(FEATURE_LABELS, x.wajh) ? FEATURE_LABELS[x.wajh] : null;
     // a rule of a stop that he reads one way has no key: its name from the stop data (src/stops.ts `rule_names`)
-    const own = !k && r.stopped?.slots.includes(slot) ? r.stopped.stop.bundle.rule_names?.[x.cat]?.[x.wajh] : undefined;
+    const own = !k && r.stops?.slots.has(slot) ? r.stops.bundle?.rule_names?.[x.cat]?.[x.wajh] : undefined;
     let head = k ? `${keyText(k)}: ` : feat ? "farsh: " : "";
     let name = feat ? esc(feat) : own ? (own.en ? esc(own.en) : `<span dir="rtl" lang="ar">${esc(own.ar ?? "")}</span>`)
       : k && (k.kind === "farsh" || k.labels?.[x.wajh]) ? wajhText(k, x.wajh) : "";
@@ -2176,13 +2239,13 @@ function openCard(slot: string) {
   const was = cardFocus && !card.hidden && card.dataset.slot === slot ? card.querySelector(cardFocus)?.getBoundingClientRect().top : undefined;
   card.dataset.slot = slot;
   card.innerHTML = `<div class="grab" aria-hidden="true"></div>` +
-    `<div class="ch">${wordSVG(drawnText(it), "qw", r.stopped?.stop.slot === slot && ownHamzah(r.stopped.joined))}` +
+    `<div class="ch">${wordSVG(drawnText(it), "qw", ownHamzah(r.stops?.joined.get(slot)))}` +
     (it.hafs && it.hafs !== it.text ? `<span class="hafs">Ḥafṣ ${wordSVG(it.hafs)}</span>` : "") +
     (DEV ? `<span class="slot">${esc(slot)}</span>` : "") + `<button class="x" aria-label="Close the word card">${CLOSE_ICON}</button></div>` +
     stopControl(r, slot, placeNote(r, slot)) + rukuNote(r.view, slot) +
     (it.text == null ? `<div class="note">No written text for this rāwī here; Ḥafṣ's is drawn in grey.</div>` : "") +
     (ch ? `<div class="note"><span class="tag">changed by your choices</span></div>` : "") +
-    (items.length ? `<ul>${items.join("")}</ul>` : own1 ? "" : `<div class="note">No rule on this word${r.stopped?.slots.includes(slot) ? "" : " in the joined reading"}.</div>`) +
+    (items.length ? `<ul>${items.join("")}</ul>` : own1 ? "" : `<div class="note">No rule on this word${r.stops?.slots.has(slot) ? "" : " in the joined reading"}.</div>`) +
     stopSection(r, slot, shown);
   card.hidden = false;
   syncBack();
@@ -2206,8 +2269,9 @@ function openCard(slot: string) {
   card.querySelector("button")!.addEventListener("click", closeCard);
   card.querySelectorAll<HTMLElement>("[data-opt]").forEach((a) => a.addEventListener("click", () => flash(a.dataset.opt!)));
   card.querySelector<HTMLElement>("[data-stop]")?.addEventListener("click", () => void stopHere(r, slot));
-  card.querySelector<HTMLElement>("[data-readon]")?.addEventListener("click", () => readOn());
-  for (const [kind, set] of [["form", setStopForm], ["start", setStopStart], ["value", setStopValue]] as const) {
+  card.querySelector<HTMLElement>("[data-readon]")?.addEventListener("click", () => readOn(r, slot));
+  for (const [kind, by] of [["form", setStopForm], ["start", setStopStart], ["value", setStopValue]] as const) {
+    const set = (i: number) => { const on = askedFor(r, slot); if (on) by(on, i); };
     card.querySelectorAll<HTMLElement>(`[data-${kind}]`).forEach((b) => b.addEventListener("click", () => set(+b.dataset[kind]!)));
     const forms = [...card.querySelectorAll<HTMLElement>(`[data-${kind}]:not([disabled])`)];
     forms.forEach((b, i) => b.addEventListener("keydown", (e) => {
@@ -2239,7 +2303,7 @@ function openCard(slot: string) {
 /** The line that says where the word is, with "Stop here" beside it while there is no stop on the word: over its rulings, whose verses
  *  can be longer than a phone's card. What a press came to, if not a stop, is said under it. */
 function stopControl(r: Reading, slot: string, place: string): string {
-  if (!r.pack || r.stopped?.stop.slot === slot) return place;
+  if (!r.pack || r.stops?.on.has(slot)) return place;
   // a rāwī or page the stop data does not have: no control (until the index is in, the control is offered)
   const covered = stopData.covers(r.rawi, r.page);
   if (covered === null) void stopData.index().then(() => { if (selected === slot && !card.hidden) openCard(slot); }, () => {});
@@ -2247,19 +2311,20 @@ function stopControl(r: Reading, slot: string, place: string): string {
   const n = stopNote && stopNote.rawi === r.rawi && stopNote.page === r.page && stopNote.slot === slot ? stopNote : null;
   const busy = n?.kind === "loading";
   return `<div class="placed">${place}<button class="stopbtn" data-stop${busy ? " disabled aria-busy=\"true\"" : ""}>${busy ? "Loading the stop…" : "Stop here"}</button></div>` +
-    (r.stopped ? `<div class="note">You are stopped on another word; this moves the stop here.</div>` : "") +
+    (r.stops?.asked ? `<div class="note">You are stopped on another word; this moves the stop here.</div>` : "") +
     (n && !busy ? `<div class="note warn" role="status">${stopNoteText(n, r)}</div>` : "");
 }
 
 /** The card's part about a stop on its word: the stop drawn, with its forms and the way back. */
 function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   if (!r.pack) return `<div class="stopbox"><div class="note">A stop can be drawn only on a page with a reading pack.</div></div>`;
-  const on = r.stopped && r.stopped.stop.slot === slot ? r.stopped.stop : null;
-  if (!on) return "";
-  const back = `<button class="readon" data-readon>Read on</button><div class="note">Read on returns to the joined reading.</div>`;
+  const on = r.stops?.on.get(slot), b = r.stops?.bundle;
+  if (!on || !b) return "";
+  const back = `<button class="readon" data-readon>Read on</button><div class="note">` +
+    (settingStops(r).has(slot) ? "Read on joins it to the next word until you turn the page. All the stops: View, Stops." : "Read on joins it to the next word.") + `</div>`;
   const head = `<div class="stoph" role="status">Stopped here</div>`;
   if (!on.row) return `<div class="stopbox on">${head}<div class="note">Written the same at a stop, and the next word starts the same way.</div>${back}</div>`;
-  const row = on.row, b = on.bundle;
+  const row = on.row;
   const its = stopItems(row, on.form, on.start, on.value) ?? {};
   const text = (s: string) => Object.hasOwn(b.items[its[s]] ?? {}, "text");
   const lines: string[] = [];
@@ -2319,11 +2384,11 @@ function stopSection(r: Reading, slot: string, shown: Set<string>): string {
   if (starts.length > 1) {
     chooser += `<div class="note">${starts.length} ways to start on the next word:</div>` + choose("start", "Ways to start on the next word", starts, on.start, eachAlone(starts));
   } else if (starts.length) chooser += `<div class="note">The next word starts ${one(starts[0])}</div>`;
-  return `<div class="stopbox on">${head}${lines.map((l) => `<div class="note">${l}</div>`).join("")}${chooser}${waysSection(r, b, row, on.form, shown)}${back}</div>`;
+  return `<div class="stopbox on">${head}${lines.map((l) => `<div class="note">${l}</div>`).join("")}${chooser}${waysSection(r, b, slot, row, on.form, shown)}${back}</div>`;
 }
 
 /** The ways the stop's last letter is read (sukūn, ishmām, rawm, with the lengths before it): said, never drawn. */
-function waysSection(r: Reading, b: StopBundle, row: StopRow, form: number, shown: Set<string>): string {
+function waysSection(r: Reading, b: StopBundle, slot: string, row: StopRow, form: number, shown: Set<string>): string {
   const w = stopWays(b, row, form);
   if (!w) return "";
   // (a way or a length the data does not name is left out, never shown by its id)
@@ -2334,9 +2399,14 @@ function waysSection(r: Reading, b: StopBundle, row: StopRow, form: number, show
       `${lengths ? `: ${lengths}` : ""}${x.second ? " (some allow it)" : ""}</li>`;
   };
   return `<div class="note ways">How its end is read (not drawn on the page):<ul>${w.ways.map(item).join("")}</ul>` +
-    `${w.why ? `${esc(w.why)} ` : ""}${shahidHtml(shawahid && shahidOf(shawahid, `ways:${b.ways![row.w![form]!][2] ?? "plain"}`, r.rawi, "", r.stopped!.stop.slot), w.cites.join(", "), shown)}</div>`;
+    `${w.why ? `${esc(w.why)} ` : ""}${shahidHtml(shawahid && shahidOf(shawahid, `ways:${b.ways![row.w![form]!][2] ?? "plain"}`, r.rawi, "", slot), w.cites.join(", "), shown)}</div>`;
 }
 
+/** The names of the reader's options that change a stop. A key that only follows another is changed by that one. */
+function changing(r: Reading, keys: readonly string[]): string[] {
+  const set = new Set(keys.flatMap((k) => (Object.hasOwn(choices[r.rawi] ?? {}, k) ? [k] : r.settled.followed[k] ?? [k])));
+  return [...set].map((k) => keyText(catalogues.get(r.rawi)?.keys.find((x) => x.key === k)));
+}
 function stopNoteText(n: StopNote, r: Reading): string {
   const who = esc(NAMES[r.rawi] ?? r.rawi);
   switch (n.kind) {
@@ -2345,10 +2415,7 @@ function stopNoteText(n: StopNote, r: Reading): string {
     case "stale": return "The stop forms on the site were made for another version of this page, so they are not drawn. The page is unchanged.";
     case "refused": return "This page is shown in the default reading, so no stop is drawn.";
     case "blocked": {
-      const cat = catalogues.get(r.rawi);
-      // a key that only follows another is changed by that one
-      const set = [...new Set((n.keys ?? []).flatMap((k) => (Object.hasOwn(choices[r.rawi] ?? {}, k) ? [k] : r.settled.followed[k] ?? [k])))];
-      const names = set.map((k) => keyText(cat?.keys.find((x) => x.key === k)));
+      const names = changing(r, n.keys ?? []);
       return `The stop is drawn for the default options only, and ${names.length > 1 ? "these options of yours change" : "this option of yours changes"} it: ${names.join(", ")}. Reset ${names.length > 1 ? "them" : "it"} to see the stop.`;
     }
     default: return "";
@@ -2373,10 +2440,8 @@ async function stopHere(r: Reading, slot: string) {
         const block = got.row ? stopBlockers(r.pack, r.pageChoice, got.bundle, got.row) : [];
         if (block.length) note = { ...at, kind: "blocked", keys: block };
         else if (still()) {
-          // the form the reader chose for a sūrah's last word (Options, `waqf`), where this word has it; else the default
-          const want = choices[r.rawi]?.waqf;
-          const pick = got.row && want !== undefined ? got.row.f.findIndex((f) => f[0] === want && f[2] !== null) : -1;
-          stop = { ...at, form: pick >= 0 ? pick : got.row?.d ?? 0, start: 0, value: chosenValue(got.row, atStop[r.rawi]), bundle: got.bundle, row: got.row };
+          stop = { ...at, ...stopOf(r.rawi, slot, got.row), bundle: got.bundle };
+          if (readOver) readOver = { ...readOver, slots: new Set([...readOver.slots].filter((s) => s !== slot)) };
           stopNote = null;
           cardFocus = JUST_STOPPED;
           live.textContent = "Stopped on this word. Read on returns to the joined reading.";
@@ -2393,41 +2458,54 @@ async function stopHere(r: Reading, slot: string) {
   if (still()) { cardFocus = "[data-stop]"; openCard(slot); }
 }
 
-function setStopForm(i: number) {
-  if (!stop?.row?.f[i]?.[2]) return;
-  stop = { ...stop, form: i };
+/** The stop drawn on a word as one the reader asked for: a choice on the card of one of the setting's makes it his. */
+function askedFor(r: Reading, slot: string): Stop | null {
+  const on = r.stops?.on.get(slot), bundle = r.stops?.bundle;
+  return on && bundle ? { ...on, rawi: r.rawi, page: r.page, bundle } : null;
+}
+function setStopForm(on: Stop, i: number) {
+  if (!on.row?.f[i]?.[2]) return;
+  stop = { ...on, form: i };
   cardFocus ??= `[data-form="${i}"]`;
   draw();
 }
 
-function setStopStart(i: number) {
-  if (!stop?.row?.n?.[i]) return;
-  stop = { ...stop, start: i };
+function setStopStart(on: Stop, i: number) {
+  if (!on.row?.n?.[i]) return;
+  stop = { ...on, start: i };
   cardFocus ??= `[data-start="${i}"]`;
   draw();
 }
 
-function setStopValue(i: number) {
-  const o = stop?.row?.o, v = o?.[1][i];
-  if (!stop || !o || !v) return;
-  const { [o[0]]: _, ...rest } = atStop[stop.rawi] ?? {};
-  atStop[stop.rawi] = i ? { ...rest, [o[0]]: v[0] } : rest;
-  stop = { ...stop, value: i };
+function setStopValue(on: Stop, i: number) {
+  const o = on.row?.o, v = o?.[1][i];
+  if (!o || !v) return;
+  const { [o[0]]: _, ...rest } = atStop[on.rawi] ?? {};
+  atStop[on.rawi] = i ? { ...rest, [o[0]]: v[0] } : rest;
+  stop = { ...on, value: i };
   cardFocus ??= `[data-value="${i}"]`;
   draw();
 }
 
-function readOn() {
-  if (!stop) return;
-  endStop();
+/** The words of a reading the setting puts a stop on, whatever has been read over. */
+const settingStops = (r: Reading): ReadonlySet<string> =>
+  new Set(stopWords(pauses ? withPauseSigns(r.view, pauses) : r.view, settings.stops));
+
+function readOn(r: Reading, slot: string) {
+  const { rawi, page } = r;
+  const over = readOver && readOver.rawi === rawi && readOver.page === page ? readOver.slots : [];
+  if (stop?.slot === slot) stop = null;
+  stopNote = null;
+  if (settingStops(r).has(slot)) readOver = { rawi, page, slots: new Set([...over, slot]) };
   cardFocus = "[data-stop]";
   live.textContent = "Reading on.";
   draw();
 }
 
-/** A page turn, another rāwī, an option: the stop ends (the next draw shows the page joined). */
+/** A page turn, another rāwī, an option: the stop ends (the next draw shows the page as the setting has it). */
 function endStop() {
   stop = null;
+  readOver = null;
   stopNote = null;
 }
 
@@ -2436,6 +2514,12 @@ function endStop() {
 const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
 const scriptButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-script]")];
 const pauseButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-pauses]")];
+const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-stops]")];
+const STOPS_SAID: Record<StopSet, string> = {
+  joined: "Every word as it is read into the next",
+  ends: "The last word of each āyah as it is read when you stop on it, and the next as a fresh start",
+  signs: "At each āyah's end and each pause sign that allows a stop: the word as it is read when you stop on it, and the next as a fresh start",
+};
 /** A choice that could not be had this visit: dimmed, and pressing it tries again. */
 const dim = (b: HTMLButtonElement | undefined, on: boolean) => { if (on) b?.setAttribute("aria-disabled", "true"); else b?.removeAttribute("aria-disabled"); };
 function showEdition() {
@@ -2446,6 +2530,8 @@ function showEdition() {
   }
   for (const b of scriptButtons) b.setAttribute("aria-pressed", String(b.dataset.script === script));
   for (const b of pauseButtons) b.setAttribute("aria-pressed", String(b.dataset.pauses === (pauses ? "indopak" : "madinah")));
+  for (const b of stopButtons) b.setAttribute("aria-pressed", String(b.dataset.stops === settings.stops));
+  $("stops-sub").textContent = STOPS_SAID[settings.stops];
 }
 /** The one line about a choice that could not be had: under the three rows while the View sheet is open, else at the top
  *  of the page; null clears it. */
@@ -2555,6 +2641,16 @@ async function setPauses(id: PauseSet) {
   pauses = next;
   await drawAnew();
 }
+/** The stops drawn unasked. Where their data does not load the page says so (renderNotices). */
+async function setStops(id: StopSet) {
+  if (id === settings.stops) return;
+  settings.stops = id;
+  keepSettings();
+  turner.cancel();
+  endStop();
+  await drawAnew();
+}
+for (const b of stopButtons) b.addEventListener("click", () => void setStops(b.dataset.stops as StopSet));
 for (const b of layoutButtons) b.addEventListener("click", () => void changeLayout(b.dataset.layout!));
 for (const b of scriptButtons) b.addEventListener("click", () => void setScript(b.dataset.script as Script));
 for (const b of pauseButtons) b.addEventListener("click", () => void setPauses(b.dataset.pauses as PauseSet));

@@ -20,6 +20,10 @@ pub enum Fault {
     Base { stops: String, pack: String },
     /// A form of the stop on a word draws these words otherwise than the whole passages do.
     Differs { x: Slot, label: Option<String>, at: Vec<Slot> },
+    /// The stops of the page together draw these words otherwise than the passages from each stop to the next do.
+    Together { stops: usize, at: Vec<Slot> },
+    /// The stops of the page do not say how it is with all of them.
+    Unsaid(String),
 }
 impl fmt::Display for Fault {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -29,6 +33,8 @@ impl fmt::Display for Fault {
                 let label = label.as_deref().unwrap_or("stop");
                 write!(f, "{x} {label}: differs from the whole passages at {at:?}")
             }
+            Fault::Together { stops, at } => write!(f, "{stops} stops together: differ from the passages between them at {at:?}"),
+            Fault::Unsaid(why) => write!(f, "stops together: {why}"),
         }
     }
 }
@@ -96,6 +102,37 @@ impl<'a, 'r> Whole<'a, 'r> {
         Ok(out)
     }
 
+    /// Where another value of [`SAID`] does more to a stop on `x` than [`said`] writes. `truth`: its forms by the default.
+    fn said(&self, x: Slot, stop: Option<&Stop>, labels: &[Option<&str>], truth: &[Option<Drawn<WordItem<At>>>]) -> Res<Vec<Fault>> {
+        let keys = stop.iter().flat_map(|s| &s.keys).filter(|k| k.0 == SAID);
+        let mut out = vec![];
+        for v in keys.flat_map(|k| k.1.iter().skip(1)) {
+            let chosen = labels.iter().map(|l| {
+                let mut c = l.map(waqf).unwrap_or_default();
+                c.insert(SAID.into(), v.clone());
+                (*l, c)
+            });
+            for ((label, got), by_default) in labels.iter().zip(self.read(x, chosen)?).zip(truth) {
+                // (refused with another option at its default: a client's reader has then chosen that one too)
+                let (Some(got), Some(by_default)) = (got, by_default) else { continue };
+                // (a sūrah's last word is on the page as stopped on, so the default draws nothing)
+                let mut want = by_default.clone();
+                let base = self.canvas.place.get(&x).map(|i| &self.canvas.base[*i]);
+                if let Some(mut w) = want.get(&x).or(base).filter(|w| w.rules.iter().any(|r| r.cat == SAID)).cloned() {
+                    said(&mut w, v);
+                    want.insert(x, w);
+                }
+                if got != want {
+                    let at = got.keys().chain(want.keys()).filter(|s| got.get(*s) != want.get(*s));
+                    let at: BTreeSet<Slot> = at.copied().collect();
+                    let label = format!("{}{SAID}={v}", label.map(|l| format!("{l} ")).unwrap_or_default());
+                    out.push(Fault::Differs { x, label: Some(label), at: at.into_iter().collect() });
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// The faults of the page's stops beside its pack's view: of every form of the stop on each word asked for (every
     /// word of the page where none is), also on one the data has no stop for.
     pub fn check(&self, got: &PageStops, pack: &View<At>, words: Option<&[Slot]>) -> Res<Vec<Fault>> {
@@ -120,6 +157,7 @@ impl<'a, 'r> Whole<'a, 'r> {
                 Form(Some(value.clone()), vec![], Some(form))
             };
             let by: Vec<_> = by.iter().flat_map(|b| b.1.iter().map(over)).collect();
+            out.extend(self.said(*x, got.stops.get(x), &labels, &truth)?);
             for (form, want) in forms.iter().zip(truth).chain(by.iter().zip(by_truth)) {
                 let refused = form.2.is_none() != want.is_none();
                 // (a word drawn that is not on the page is a difference too)
@@ -131,6 +169,72 @@ impl<'a, 'r> Whole<'a, 'r> {
                     let at = have.keys().chain(want.keys()).filter(|s| have.get(s) != want.get(s));
                     let at: BTreeSet<Slot> = at.copied().collect();
                     out.push(Fault::Differs { x: *x, label: form.0.clone(), at: at.into_iter().collect() });
+                }
+            }
+        }
+        Ok(out)
+    }
+}
+
+/// The words of a page from one stop to the next, each passage read whole, and of each stop the rules it does not read.
+type Passages = (Words, Vec<(Slot, HashSet<usize>)>);
+
+impl Whole<'_, '_> {
+    /// The page read with a stop on each of these words: from its beginning to the first of them, from the word after it to
+    /// the next, and on from the last as the page ends.
+    fn passages(&self, r: &Reads, words: &Words, on: &[Slot]) -> Res<Passages> {
+        let (Some(first), Some(last)) = (words.first(), words.last()) else { return Err("a page with no word".into()) };
+        let (mut from, mut begun) = (Some(first.slot), false);
+        let (mut out, mut gone) = (vec![], vec![]);
+        for x in on.iter().filter(|x| r.has(**x)) {
+            // (the page is read from an āyah before it, so the word before it is read too)
+            let y = from.ok_or_else(|| format!("{x}: no word to start on"))?;
+            let (w, g) = r.passage(y, *x, begun)?;
+            out.extend(w);
+            gone.push((*x, g));
+            // (after a sūrah's last word the next sūrah goes on as the page has it)
+            begun = r.next(*x).is_some();
+            from = r.at(*x).and_then(|i| r.order.get(i + 1)).copied();
+        }
+        if let Some(y) = from.filter(|y| *y <= last.slot) {
+            let at = Read { at: Ref::words(y, last.slot), stop: self.canvas.read.stop };
+            out.extend((if begun { r.read_begun(at) } else { r.read(at) })?.iter().cloned());
+        }
+        Ok((out, gone))
+    }
+
+    /// The faults of the page's stops drawn together: on each āyah's end, and on every word with a sign as well, both also
+    /// with a stop on the word before the page.
+    pub fn check_together(&self, got: &PageStops) -> Res<Vec<Fault>> {
+        let page = &self.canvas;
+        let mut ends = HashSet::default();
+        let mut last = None;
+        for i in page.view.lines.iter().filter_map(|l| l.items.as_ref()).flatten() {
+            match i {
+                Item::Word(w) => last = Some(w.slot),
+                Item::Ayah { .. } => ends.extend(last),
+                _ => {}
+            }
+        }
+        let signed = signed(page.x, &page.view);
+        // (where he starts again elsewhere, the word after the stop is no start)
+        let goes_on = |x: &Slot| got.stops.get(x).is_some_and(|s| s.again.get(s.default).is_none_or(|a| a.is_none()));
+        let before = got.before.as_ref().map(|b| b.0);
+        let mut out = vec![];
+        for of in [ends, signed] {
+            let mut on: Vec<Slot> = page.base.iter().map(|w| w.slot).filter(|s| of.contains(s) && goes_on(s)).collect();
+            on.splice(0..0, before);
+            let (mine, gone) = self.passages(self.own, &page.words, &on)?;
+            let (his, _) = self.passages(self.hafs, &page.hafs, &on)?;
+            let mut want = page.with(&by_slot([Some(&mine), None]), &by_slot([Some(&his), None]))?;
+            gone.iter().for_each(|(x, g)| writing_only(&mut want, *x, g));
+            match got.together(&page.base, &on) {
+                Err(why) => out.push(Fault::Unsaid(why)),
+                Ok(have) => {
+                    let at: Vec<Slot> = have.iter().zip(&want).filter(|(a, b)| a != b).map(|(a, _)| a.slot).collect();
+                    if !at.is_empty() {
+                        out.push(Fault::Together { stops: on.len(), at });
+                    }
                 }
             }
         }
@@ -317,9 +421,14 @@ pub fn of_bundle(
     let bases: HashMap<u32, Rc<Base>> = bases.collect::<Res<_>>()?;
     let mut out = vec![];
     let mut add = |what: &str, found: &dyn fmt::Display| out.push(format!("{} {what}: {found}", b.rawi.name()));
+    let (own, hafs) = (Reads::new(x.m.e, b.rawi), Reads::new(x.m.e, Rawi::HAFS));
+    for p in b.pages.keys() {
+        let got = b.page(*p)?.expect("it has the page");
+        let found = Whole::new(x, &own, &hafs, *p)?.check_together(&got)?;
+        found.iter().for_each(|f| add(&format!("p{p}"), f));
+    }
     for p in deep.iter().filter(|p| b.pages.contains_key(*p)) {
         let got = b.page(*p)?.expect("it has the page");
-        let (own, hafs) = (Reads::new(x.m.e, b.rawi), Reads::new(x.m.e, Rawi::HAFS));
         let found = Whole::new(x, &own, &hafs, *p)?.check(&got, view(*p)?, None)?;
         found.iter().for_each(|f| add(&format!("p{p}, not as whole passages read it"), f));
         let found = next_word_rules(&own, &got, &bases[p])?;
@@ -360,7 +469,7 @@ mod tests {
             why: BTreeMap::new(),
             items: IndexSet::from([Delta::of(base, &word(X, text, rules))]),
             keys: IndexSet::new(),
-            pages: IndexMap::from([(1, PageRow { base: String::new(), stops: IndexMap::from([(X, row)]) })]),
+            pages: IndexMap::from([(1, PageRow { base: String::new(), stops: IndexMap::from([(X, row)]), before: None, near: vec![] })]),
         }
     }
 

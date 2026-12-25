@@ -845,7 +845,16 @@ Places:
   Ḥamzah's page 312, where the imālah of 20:4:6, 20:7:7 and 20:10:18 holds only at a stop: wafi 156). The page stays
   read in waṣl. One mechanism for everything that differs at a stop (imālah on an alif dropped in waṣl, Ḥamzah's waqf
   on a hamzah, a stop with hāʾ against the rasm), not a mark for each: the card of a word shows its stopped form or
-  forms with their rules and pages. A toggle that redraws a page with its āyah ends stopped comes after.
+  forms with their rules and pages. The toggle is the next entry.
+- **The page with its stops drawn** (the maintainer, 2026-12-24): a setting, off by default, that draws the stop forms at every āyah's
+  end, or there and at every pause sign that allows a stop. Which signs do is read off these pages, provisional, for the
+  maintainer to look over. The Madinah print's: م must stop, قلى stopping better, ج allowed, صلى allowed though joining is better;
+  not لا (the Aseem print, "علامات الوقف", 608; al-Ḥamad, Sharḥ al-Muqaddimah al-Jazariyyah, 572; al-Muyassar 133). The Indo-Pak
+  print's: م, ط, ج, and ز, for which there is a reason though joining is better (al-Qāriʾ, Qawāʿid al-tajwīd, 114; al-Ṭayyār,
+  al-Muḥarrar, 273-274); قف, where a stop is liked (Daryān, al-Tabyīn, 565-566); ق, where some said to stop, and صلى (Sulaymān,
+  Durūs al-tajwīd al-mukhtaṣarah, 33). Not ص, a stop only for want of breath (al-Qāriʾ 115), nor سكتة and وقفة, which keep the
+  breath (Sulaymān 33). The three dots are one stop of two places: neither is drawn, the reader taps the one he wants. A stop is drawn
+  by its default way, or by the one chosen for all the reader's stops; an āyah's end is a stop whatever sign is over it.
 - **A page end on a verse end is read joined** (the maintainer, 2026-12-12), like any other verse end inside a page:
   the page's last word is read before the next page's first word and that word after it, in the same sūrah. A sūrah's
   last word stays unjoined. So a joining rule across the page break shows. With it (the maintainer, the same day): the

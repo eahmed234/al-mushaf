@@ -21,7 +21,8 @@ import { named, sha256 } from "./pack_contract.ts";
  *  labels (`assertPublic`). */
 export function publishStops(x: any, where: string): string {
   for (const pg of Object.values(x.pages) as any[])
-    for (const row of Object.values(pg.stops) as any[])
+    // (and the word before the page, `b`)
+    for (const row of [...Object.values(pg.stops), ...(pg.b ? [pg.b[1]] : [])] as any[])
       // (a form's cites, a start's and those of a value of the word's own option are their second field; those of a new
       // start's place their third)
       for (const [f, i] of [...[...row.f, ...(row.n ?? []), ...(row.o?.[1] ?? [])].map((f: any) => [f, 1]), ...(row.r ?? []).filter(Boolean).map((r: any) => [r, 2])]) {

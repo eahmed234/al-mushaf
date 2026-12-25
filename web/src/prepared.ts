@@ -9,6 +9,9 @@ export interface Drawing {
   showCmp: boolean;
   /** The reader's choice, for each reading drawn. */
   choice: readonly (Readonly<Record<string, string>> | undefined)[];
+  /** The stops drawn unasked, and what the reader chose for his stops, for each reading drawn. */
+  stops: string;
+  atStop: readonly (Readonly<Record<string, string>> | undefined)[];
   marks: boolean;
   madd: boolean;
   ruku: boolean;

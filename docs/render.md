@@ -509,7 +509,7 @@ DigitalKhatt's lines differ from KFGQPC's line data on some pages (§8); they ar
 | `indopak_text.ts` | DigitalKhatt's IndoPak text word by word against Ḥafṣ's slots, for the test; run by itself it writes `build/indopak_letters.md`, the words whose letters that text writes in another way |
 | `pause_shapes.ts` | writes `src/pause_shapes.ts`, the outlines of the Indo-Pak pause signs, from the IndoPak script's font |
 | `icons.ts` | draws the site's and the apps' icons and splash (tracked in `web/icons/` and `mobile/resources/`) |
-| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`); exit 1 where a sign touches, or a letter has no square or more than one |
+| `madd_collisions.ts` | the ṭūl sign, or with `--signs lin` the sign on a līn letter, or with `--signs squares` the squares, or with `--signs tawassut` the ordinary maddah, against other ink over every page of a rāwī as the reader draws it (`--sample N`, `--jobs J`, `--worst K`; `--stops ends` or `signs` for pages with their stops drawn); exit 1 where a sign touches, or a letter has no square or more than one |
 | `mark_overlaps.ts` | bars, labels and legend entries against each other and the text, over every pack page, with the default choice and a worst case (`--ruwat`, `--list`) |
 | `pause_collisions.ts` | pause signs nearer than half their clearance to another glyph, over every page view (`--list`, `--min UNITS`) |
 
@@ -538,6 +538,7 @@ every item on each push. Every check has a broken input it must catch.
 | `global.test.ts`, `settle.test.ts`, `reading.test.ts` | the whole-muṣḥaf choice, the settled choice and the whole-reading relations (§4) |
 | `pack_contract.test.ts`, `store.test.ts`, `startup.test.ts`, `site_files.test.ts`, `sw.test.ts`, `prefetch.test.ts` | the published tree against its index; the app's pack store against an in-memory storage, a fake site and a fake seed (wrong bytes, cut-off and stalled downloads, no network, a changed index, a new seed); load errors and the error box; `404.html`, `_headers`, the build stamp; the service worker and prefetch |
 | `round_zero.test.ts`, `eased_ya.test.ts`, `waw_dot.test.ts`, `seat.test.ts`, `seat_small.test.ts`, `stop_signs.test.ts`, `sign_forms.test.ts`, `sign_values.test.ts` | the zeros, the tas-hīl dot on each kind of seat, the small letters on a kept seat, imālah, taqlīl and diamond signs ([How each sign is placed](#how-each-sign-is-placed)) |
+| `stopset.test.ts` | the stops drawn unasked: which signs allow one, many stops put together on a page, the pages they change most through the checks of the joined ones |
 | `over_signs.test.ts` | the sīn of a sakt, the empty diamond of ishmām and ikhtilās, the small ḍammah on a tanwīn: on every page once and clear, on the right letter, gone at a stop with the hamzah or the tanwīn |
 | `sakt_sign.test.ts`, `kashida_alif.test.ts`, `kashida_small.test.ts`, `farsh_join.test.ts`, `farsh_names.test.ts`, `overline.test.ts`, `ruku.test.ts` (+ `ruku_checks.ts`), `header.test.ts` | the sakt sīn; the stretched tatweel; a kashida of the word's own; farsh letters and the joining stroke; farsh choices by group key; the sajdah line; rukūʿ marks (text unchanged on and off, placement, no collisions); every sūrah name inside its cartouche |
 | `madd.test.ts`, `madd_data.test.ts`, `madd_reader.test.ts`, `madd_collisions.test.ts` (+ `madd_built.ts`) | the madd signs on the published data (skipped where not built): forms and shapes, the publish contract, the reader's path, and the pages clear |
@@ -790,7 +791,7 @@ the packs know of the script. What was decided is in [decisions.md](decisions.md
   three dots. The spelling goes by the set of signs that is shown. Over an āyah's end with one of those four over its circle the
   Indo-Pak print reads on, and so does this script with that set, but at a page's edge, where the word beside it is not at hand (14
   words of Ḥafṣ's 15-line pages). For the first and the last word of a page the pack has the words beside it,
-  `before` and `after` ([packs.md](packs.md)). The word the reader stops on is spelt as stopped on (`stopAt`).
+  `before` and `after` ([packs.md](packs.md)). A word with a stop drawn on it is spelt as stopped on, and the next as begun on (`stops`, `begun`).
 - **Ranges.** `respell` gives, for each code point it writes, those of the source it stands for, and `moved` takes every range of the
   view (the colours, the dots) into the new word.
 - **Signs the font lacks** (`StandIn`): imālah, tas-hīl, the small letters of a changed hamzah and the sign قلى. Each is shaped as a
@@ -954,8 +955,8 @@ web font); the marks' colours on the page are `style.ts`'s.
   anywhere, frames in place of shadows, and with `Style.letterLine` a line right under each letter that has a colour on paper
   (`letterSpans`, `LETTER_LINE`; neighbours share one line), the word's bars below it. For a screen with no colour and for a
   reader who does not tell the colours apart. The signs are the same in the four.
-- **Page, Script and Pause signs** (View; `edition.ts`), three settings apart from each other, kept in `al-mushaf:edition:v1`
-  `{layout, script, pauses}`.
+- **Page, Script, Pause signs and Stops** (View; `edition.ts`), four settings apart from each other, kept in `al-mushaf:edition:v1`
+  `{layout, script, pauses, stops}`.
   - **Page**: 15 lines (the Madinah print, `madinah15`, the default) or 13 lines (the Indo-Pak print, `indopak13`,
     pages 2-848). `site.json` lists the layouts and the folder of each; the rows are not shown where it lists one (the
     app build). Changing it loads the document again, on the page that holds the first word of the page shown before
@@ -970,6 +971,11 @@ web font); the marks' colours on the page are `style.ts`'s.
   - **Pause signs**: Madinah (the packs' own, the default) or IndoPak (`pausesigns.ts`), in place like the script. The table is a
     file of the build (122 kB), read only when chosen or saved as chosen, and kept by the service worker with the build's other files;
     without it the signs stay the Madinah ones, with one line.
+  - **Stops** (`stopset.ts`): None (the default: each word as it is read into the next), Āyah ends, or All stops, which adds each word
+    with a sign that allows one, of the set of signs shown ([decisions.md](decisions.md), "The page with its stops drawn"). Each
+    such word is drawn in its stop form and the next as a fresh start, the page's first word too where the page before
+    ends on a stop. The stop data comes with the page ([packs.md](packs.md#stop-data)); without it the page is joined and a line says so.
+    A stop that an option of the reader's changes is left joined, and a line names the option.
   - The text is set to the layout's width (`textWidthOf`), the same in both scripts, on its own number of rows.
 - **The page size** (`fitPages`). First the page is fitted whole (Fit page: the largest size at which all fifteen lines
   fit the width and the height left; two pages in Compare on a wide screen share the width), then sized by the zoom: Fit
@@ -1098,6 +1104,7 @@ web font); the marks' colours on the page are `style.ts`'s.
 | Page (View) | 15 lines or 13 lines; the reader stays at the same words | `l=indopak13`; none for 15 lines |
 | Script (View) | Madinah or IndoPak | not in the hash: `al-mushaf:edition:v1` `script` |
 | Pause signs (View) | the Madinah print's or the 13-line Indo-Pak one's | not in the hash: `al-mushaf:edition:v1` `pauses` |
+| Stops (View) | none, the āyah ends, or every pause sign that allows one too | not in the hash: `al-mushaf:edition:v1` `stops` |
 | Page size (the bar; View on a phone; keys + − 0) | the whole page, the area's width to 900 px, or steps to 1,400 px | not in the hash: `al-mushaf:reader:v1` `zoom` |
 | Marks (View) | letter colours and bars where the reading differs from Ḥafṣ (on by default) | `m=0` when off |
 | Compare (the bar) | a second rāwī's page beside (wide) or switched in place (phone) | `cmp=<rawi>`; Ḥafṣ is `side=1` (still read and written) |
@@ -1129,7 +1136,8 @@ the reading's, not the drawn page's (no sign added, no maddah taken off). A word
 on a phone with the signs on.
 
 **Stop here**, beside the word's place at the top of the card (the verses under it can be longer than a phone's card), redraws
-the word in its stop form and the next word as a fresh start, the word framed by a dashed box.
+the word in its stop form and the next word as a fresh start, the word framed by a dashed box. A stop of the setting has no box; its
+card is the same, a way chosen there makes it the reader's own stop, and Read on joins it until the page is turned.
 
 - Where the rāwī has several forms, a radio group of them, and only the chosen one drawn. They are grouped by ruling
   (`stopgroups.ts`; the maintainer's choice of layout, 2026-12-24): a line for each, with its lengths and endings (madd,

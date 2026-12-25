@@ -160,7 +160,7 @@ test("a word is spelt by what is read beside it", () => {
   const slots = v.lines.flatMap((l) => (l.type === "text" ? l.items.filter((i): i is Word => i.t === "word").map((i) => i.slot) : []));
   assert.deepEqual(texts(indopakView(v)), texts(indopakView(v, {})));
   // stopping on a word (here one whose nūn is merged into the next) changes that word or the next, and no other
-  const k = slots.indexOf("2:8:3"), was = texts(indopakView(v)), now = texts(indopakView(v, { stopAt: "2:8:3" }));
+  const k = slots.indexOf("2:8:3"), was = texts(indopakView(v)), now = texts(indopakView(v, { stops: new Map([["2:8:3", undefined]]) }));
   const changed = was.flatMap((x, i) => (x === now[i] ? [] : [i]));
   assert.ok(changed.length > 0 && changed.every((i) => i === k || i === k + 1), JSON.stringify(changed));
 });

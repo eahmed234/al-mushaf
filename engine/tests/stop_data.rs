@@ -11,7 +11,7 @@ use mushaf_engine::rawi::Rawi;
 use mushaf_engine::slot::Slot;
 use mushaf_engine::span::{Chosen, Ref};
 use mushaf_engine::stops::checks::{Catalogue, Fault, Whole, base_of, contradictions, next_word_rules, unlabelled, unlabelled_rules};
-use mushaf_engine::stops::{Again, Bundle, By, Delta, End, PageStops, Reads, Stop, bundle_name, page_stops};
+use mushaf_engine::stops::{Again, Bundle, By, Delta, End, PageStops, Reads, SAID, Stop, bundle_name, page_stops};
 use rayon::prelude::*;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -342,4 +342,61 @@ fn the_place_with_a_khulf_of_its_own() {
     let By(k, values) = got.stops[&slot("30:30:5")].by.as_ref().unwrap();
     assert_eq!((&**k, values.iter().map(|v| &*v.0).collect::<Vec<_>>()), ("imala_ha_tanith@30:30:5", vec!["imala", "fath"]));
     assert!(unlabelled(&bundle("duri_kisai", 407, &got), &LABELS).is_empty());
+}
+
+/// The stops of a page drawn together, on every āyah's end and on every sign, are the passages between them, also after a
+/// stop on the word before the page: Khalaf's page 6 is begun without the idghām of the page before, and at 77:26:2 the two
+/// stops of a short āyah both redraw its words. The broken inputs: what is said of two stops left out, or a letter off it,
+/// and the page's beginning left as it is read joined.
+#[test]
+fn the_stops_of_a_page_together() {
+    let faults = |page: u32, got: &PageStops| {
+        let (own, hafs) = (Reads::new(X.m.e, rawi(KHALAF)), Reads::new(X.m.e, Rawi::HAFS));
+        Whole::new(&X, &own, &hafs, page).unwrap().check_together(got).unwrap()
+    };
+    let (six, last) = (stops(KHALAF, 6), stops(KHALAF, X.l.page_of(slot("77:26:2")).unwrap()));
+    let page = X.l.page_of(slot("77:26:2")).unwrap();
+    assert_eq!((faults(6, &six), faults(page, &last)), (vec![], vec![]));
+
+    let (x, before) = six.before.clone().unwrap();
+    let y = *before.forms[0].2.as_ref().unwrap().keys().next().unwrap();
+    assert_eq!((x, y), (slot("2:29:19"), slot("2:30:1")));
+    let mut got = six.clone();
+    got.before.as_mut().unwrap().1.forms[0].2 = Some([].into());
+    assert!(faults(6, &got).iter().all(|f| matches!(f, Fault::Together { at, .. } if at[0] == y)) && !faults(6, &got).is_empty());
+
+    let near = |p: &PageStops| p.near.iter().position(|n| n.2.contains_key(&slot("77:26:2"))).unwrap();
+    let mut got = last.clone();
+    got.near.remove(near(&last));
+    assert!(matches!(&faults(page, &got)[..], [Fault::Unsaid(_), Fault::Unsaid(_)]));
+    let mut got = last.clone();
+    let k = near(&last);
+    let base = view(KHALAF, page).words().find(|w| w.slot == slot("77:26:2")).unwrap().clone();
+    let mut it = got.near[k].2[&base.slot].on(&base);
+    it.text.as_mut().unwrap().pop();
+    got.near[k].2.insert(base.slot, Delta::of(&base, &it));
+    assert!(matches!(&faults(page, &got)[..], [Fault::Together { at, .. }, Fault::Together { .. }] if *at == [base.slot]));
+
+    // (and all of it comes back from the bundle)
+    let b = bundle(KHALAF, page, &last);
+    assert_eq!(b.page(page).unwrap().unwrap(), last);
+}
+
+/// The length of the madd before the stopped letter is said and not drawn: with each value of it the stop is the default's
+/// but for the rule and its bar, so that a client draws the stop whatever the reader chose. The broken input: the
+/// default named as another value.
+#[test]
+fn the_length_before_the_stop_is_only_said() {
+    let has = |s: &&Stop| s.keys.iter().any(|k| k.0 == SAID);
+    let x = *STOPS[2].stops.iter().find(|(x, s)| has(&s) && x.ayah() == 3).unwrap().0;
+    let said = |got: &PageStops| {
+        let found = faults("hafs", 50, &[&x.to_string()], got);
+        found.iter().filter(|f| f.to_string().contains("madd_arid=")).count()
+    };
+    let mut got = STOPS[2].clone();
+    assert_eq!(said(&got), 0);
+    let key = got.stops[&x].keys.iter_mut().find(|k| k.0 == SAID).unwrap();
+    assert_eq!(key.1, ["ishba", "tawassut", "qasr"]);
+    key.1 = vec!["ishba".into(), "ishba".into()];
+    assert_eq!(said(&got), 1);
 }

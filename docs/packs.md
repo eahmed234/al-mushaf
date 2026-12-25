@@ -153,7 +153,7 @@ end, with the pages they rest on), `items` (the changed word items, each a delta
 replaced, `null` for a field taken out; equal items stored once a bundle), `starts` (the names of the ways to start on a
 word, where a row has any), `keys` (`[key, wujūh]` the stop reads, such
 as `madd_arid`) and `pages`. A page is `{base, stops: {slot: {f: [[label, cites, {slot: item index} | null]], d?, k?,
-e?, w?, n?, r?}}}`, a row for every word of the page:
+e?, w?, n?, r?}}, b?, m?}`, a row for every word of the page:
 
 - `base`: the first 16 hex digits of the sha256 of the page pack's default view in canonical JSON. The client compares
   it with the pack page it shows; another value means the stop data was made for another build of the page, and no
@@ -190,7 +190,18 @@ e?, w?, n?, r?}}}`, a row for every word of the page:
 - `r`: only where the reader starts again elsewhere than at the next word (`Mushaf.resumes`): by form, `null` or `[slot,
   text or null, cites]`, `text` the rest of the word where he starts inside it. That form redraws no next word.
 
-A client that does not know `n`, `o` and `r` draws the default start and value and ignores the rest: the schema stays 1.
+- `b`, of the page: `[slot, row]`, the word before the page's first in its sūrah, and the stop on it as far as the page has it: the
+  fresh start on the page's first word.
+- `m`, of the page: `[[slot, slot, {slot: item index}]]`, two words near each other and how the words after the first, up to the second,
+  are with a stop on both (111:4:1 for Khalaf, begun on and stopped on), where neither stop alone draws them so; by their default forms.
+
+A client that does not know `n`, `o`, `r`, `b` and `m` draws the default start and value and one stop at a time: the schema stays 1.
+
+**Many stops on a page.** Each word is redrawn by the last stop before it or by the next one, itself included, and by no other. Where one of
+the two redraws it, that one's item is taken; where both do, the item of `m`; where neither, the page's own. `composed` in
+`web/src/stops.ts` and `together` in `engine/src/stops.rs` put a page together by this same rule, and the build reads every page
+of every rāwī so (below). With other forms than the default, `m` says nothing: the stop the reader asked for is drawn and
+the one near it is left joined.
 
 What it is read from (`engine/src/stops.rs`): the engine reads the words before the stopped word with the stop on it,
 and the words from the next word on as a fresh start, two words each way (a shorter window misses changes two words
@@ -209,7 +220,9 @@ line where both say the same). A word with one stop form that changes a hamzah c
 
 **Only for the default options.** The stop is read with the rāwī's default wujūh. Where an option of the reader's
 changes one of the redrawn words (a key of the pack's `var` on that word), or a stop key is not at its default, the
-card names the option and draws no stop (`stopBlockers`). Where the reader chose a stop form for a sūrah's last word
+card names the option and draws no stop (`stopBlockers`). The length of the madd before the stopped letter (`madd_arid`) is no
+such key: the page does not draw it, so the client writes the reader's value in the word's rule, with the bar of a rule that
+is not Ḥafṣ's (`said`, in the engine and the client). Where the reader chose a stop form for a sūrah's last word
 (the pack's `waqf` key), the stop starts on that form where the word has it.
 
 Built for all twenty ruwāt and every page of both layouts (`./mushaf build`, the default; rāwī ids name fewer), one stop
@@ -224,10 +237,11 @@ as the catalogue names a key), which the word card uses where there is no key; t
 word to a name in one of the two.
 
 Every file is written again on each build; nothing is kept from an earlier one. The build checks the stop data it has
-written (`engine/src/stops/checks.rs`). On four pages a rāwī (`--stop-pages N`) it reads the stops again from whole
+written (`engine/src/stops/checks.rs`). On every page it draws the stops of all the āyah ends together, then those of every word with
+a pause sign of either print, and compares each word with whole passages read from stop to stop. On four pages a rāwī (`--stop-pages N`) it reads the stops again from whole
 passages (the page's span read to the stopped word, stopped there, and from the next word to the span's end) and compares
 every word of them, and lists the rules a stopped word carries only because a word follows it, each word read again with
-nothing after it. Over all the data it holds that no rule contradicts its form (a hamzah said to be pronounced that the
+nothing after it; there too each stop is read by every length of `madd_arid` and compared with what `said` writes. Over all the data it holds that no rule contradicts its form (a hamzah said to be pronounced that the
 form changes, a muttaṣil beside a form that names its length, an ibdāl beside a taḥqīq form), and that every offered
 form, way to start and rule on a stopped word has a name.
 

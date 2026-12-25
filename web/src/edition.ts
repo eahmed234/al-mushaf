@@ -1,9 +1,10 @@
 /**
- * The reader's three settings (the View sheet), independent of each other: the page layout, as a print sets its pages, the
- * script the words are drawn in, and whose pause signs stand between them. Here: their values and how they are kept, the layouts a site offers, how a link names
- * a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
+ * The reader's four settings (the View sheet), independent of each other: the page layout, as a print sets its pages, the
+ * script the words are drawn in, whose pause signs stand between them, and which of the stops are drawn unasked
+ * (src/stopset.ts). Here: their values and how they are kept, the layouts a site offers, how a link names a layout, and how the same words are found again on another layout's pages (a page number means nothing there). No DOM.
  */
 import { fitWidth, textWidthOf } from "./justify.ts";
+import { DEFAULT_STOPS, STOP_SETS, type StopSet } from "./stopset.ts";
 
 export type Script = "madinah" | "indopak";
 export const SCRIPTS: readonly Script[] = ["madinah", "indopak"];
@@ -24,7 +25,7 @@ export const textWidth = (layout: string, dk = false): number => (dk ? fitWidth(
 // --- the stored settings ---------------------------------------------------------------------------------------
 
 export const EDITION_STORE = "al-mushaf:edition:v1";
-export interface Settings { layout: string; script: Script; pauses: PauseSet }
+export interface Settings { layout: string; script: Script; pauses: PauseSet; stops: StopSet }
 
 /** The stored settings (`EDITION_STORE`'s text), each the default where it is missing or not a value. */
 export function readSettings(raw: string | null | undefined): Settings {
@@ -34,6 +35,7 @@ export function readSettings(raw: string | null | undefined): Settings {
     layout: typeof got.layout === "string" && /^[a-z0-9_]+$/.test(got.layout) ? got.layout : MADINAH15.id,
     script: SCRIPTS.includes(got.script as Script) ? (got.script as Script) : DEFAULT_SCRIPT,
     pauses: PAUSE_SETS.includes(got.pauses as PauseSet) ? (got.pauses as PauseSet) : DEFAULT_PAUSES,
+    stops: STOP_SETS.includes(got.stops as StopSet) ? (got.stops as StopSet) : DEFAULT_STOPS,
   };
 }
 
@@ -70,6 +72,7 @@ const NAMES: Readonly<Record<string, string>> = { madinah15: "15-line", indopak1
 export const layoutNotice = (missing: string, shown: Layout): string =>
   `${NAMES[missing] ? `The ${NAMES[missing]} page` : "That page layout"} is not available here. Showing ${shown.rows} lines.`;
 export const SCRIPT_NOTICE = "The IndoPak script could not be loaded. Showing Madinah.";
+export const STOPS_NOTICE = "The stop forms could not be loaded, so the page is shown joined.";
 export const PAUSES_NOTICE = "The IndoPak pause signs could not be loaded. Showing Madinah.";
 
 // --- the link --------------------------------------------------------------------------------------------------

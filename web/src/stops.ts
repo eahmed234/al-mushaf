@@ -8,6 +8,10 @@
 import { canonicalJSON, indices, resolve, type Choice, type IndexFile, type Pack, type PackItem } from "./pack.ts";
 import type { PageView } from "./layout.ts";
 
+/** The option a stop only names, in the rule of the stopped word: the length of the madd before its last letter. A stop is
+ *  drawn whatever its value is (engine/src/stops.rs `SAID`; its build reads the stops by each value). */
+const SAID = "madd_arid";
+
 /** The stop data's schema (engine/src/stops.rs `SCHEMA`): its own folder, `stop/v1/`, beside `pack/v5/`. */
 export const STOP_SCHEMA = 1;
 export const stopIndexPath = (schema: number = STOP_SCHEMA) => `stop/v${schema}/index.json`;
@@ -46,7 +50,16 @@ export interface StopRow {
  *  pronoun's hāʾ allows; why there are no others (a key of the bundle's `why`); the pages. */
 export type StopWaysRow = [ways: [end: string, length: string | null][], more: [end: string, length: string | null][], why: string | null, cites: string[]];
 type Named = { ar?: string; en?: string };
-export interface StopPage { base: string; stops: Record<string, StopRow> }
+export interface StopPage {
+  base: string;
+  stops: Record<string, StopRow>;
+  /** The word before the page's first in its sūrah, and the stop on it as far as the page has it: the fresh start on the
+   *  page's first word. */
+  b?: [slot: string, row: StopRow];
+  /** Two words near each other, and the words after the first up to the second that the stops on both, by their default
+   *  forms, draw otherwise than either alone does. */
+  m?: [first: string, second: string, items: Record<string, number>][];
+}
 export interface StopBundle {
   schema: number;
   rawi: string;
@@ -162,6 +175,25 @@ export function stopItems(row: StopRow, form: number, start = 0, value = 0): Rec
   return its ? { ...its, ...row.o?.[1][value]?.[2], ...row.n?.[start]?.[2] } : null;
 }
 
+/** A word's item with the length the reader chose in its rule (`SAID`), and the bar of a rule that is not Ḥafṣ's, whose
+ *  own the default is (engine/src/stops.rs `said`). */
+function said(it: PackItem, value: string): PackItem {
+  const rules = (it.rules ?? []) as { cat: string; slot?: string }[];
+  const j = rules.findIndex((r) => r.cat === SAID && r.slot === undefined);
+  if (j < 0) return it;
+  const own = `${it.slot}#`, bar = own + j, bars = [...((it.bars ?? []) as string[])];
+  const at = bars.findIndex((x) => x === bar || (x.startsWith(own) && +x.slice(own.length) > j));
+  if (bars[at] !== bar) bars.splice(at < 0 ? bars.length : at, 0, bar);
+  return { ...it, bars, rules: rules.map((r, k) => (k === j ? { ...r, wajh: value, differs: true } : r)) } as PackItem;
+}
+/** The length the reader chose for the stops, null where it is the default the forms were read at. */
+function saidValue(pack: Pack, choice: Choice, b: StopBundle): string | null {
+  const wujuh = b.keys.find((k) => k[0] === SAID)?.[1];
+  const at = pack.keys.findIndex((k) => k[0] === SAID);
+  const got = at >= 0 ? pack.keys[at][1][indices(pack, choice)[at]] : Object.hasOwn(choice, SAID) ? choice[SAID] : undefined;
+  return wujuh && got !== undefined && got !== wujuh[0] && wujuh.includes(got) ? got : null;
+}
+
 /** Why the stop cannot be drawn for this choice: the keys (named as the pack or the stop names them) whose wajh is not
  *  the default the forms were read at. Empty: it can. `start`: the way to start on the next word (`n`). A key of the pack that a word the stop redraws depends on
  *  (`var`), and a key of the stop's own reading (`k`, e.g. the length of a madd before the stopped letter). */
@@ -176,9 +208,11 @@ export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: Sto
     if (!v) continue;
     for (const d of v[0]) if (pack.keys[d][2] !== "w" && ix[d] !== 0) out.add(pack.keys[d][0]);
   }
+  out.delete(SAID);
   const pos = new Map(pack.keys.map((k, i) => [k[0], i]));
   for (const k of row.k ?? []) {
     const [key, wujuh] = b.keys[k];
+    if (key === SAID) continue;
     const at = pos.get(key);
     if (at !== undefined) { if (pack.keys[at][2] !== "w" && ix[at] !== 0) out.add(key); }
     else if (Object.hasOwn(choice, key) && choice[key] !== wujuh[0]) out.add(key);
@@ -192,14 +226,66 @@ export function stopBlockers(pack: Pack, choice: Choice, b: StopBundle, row: Sto
 export function stoppedView(pack: Pack, choice: Choice, b: StopBundle, row: StopRow, form: number, start = 0, value = 0): PageView {
   const its = stopItems(row, form, start, value);
   if (!its) throw new Error("this stop form is not drawn with the default choices");
-  const over = new Map(Object.entries(its));
-  const lines = pack.view.lines.map((ln) => !ln.items ? ln : {
-    ...ln,
-    items: ln.items.map((it) => it.t === "word" && over.has(it.slot!) ? merged(it, b.items[over.get(it.slot!)!]) : it),
-  });
+  return withItems(pack, choice, b, new Map(Object.entries(its)));
+}
+/** The page with these items of the bundle in place of the pack's own, the rest resolved under the choice. */
+function withItems(pack: Pack, choice: Choice, b: StopBundle, over: ReadonlyMap<string, number>): PageView {
+  const length = saidValue(pack, choice, b);
+  const put = (it: PackItem) => { const x = merged(it, b.items[over.get(it.slot!)!]); return length === null ? x : said(x, length); };
+  const lines = pack.view.lines.map((ln) => !ln.items ? ln : { ...ln, items: ln.items.map((it) => (it.t === "word" && over.has(it.slot!) ? put(it) : it)) });
   const varLeft: Pack["var"] = {};
   for (const [s, v] of Object.entries(pack.var)) if (!over.has(s)) varLeft[s] = v;
   return resolve({ ...pack, view: { ...pack.view, lines }, var: varLeft }, choice);
+}
+
+/** A stop as it is drawn: its word, the word's row (null: read the same), and what is chosen of it (`stopItems`). */
+export interface StopOn { slot: string; row: StopRow | null; form: number; start: number; value: number }
+export interface Composed {
+  view: PageView;
+  /** The stops drawn, in reading order: of the ones wanted, those not in `left`. The word before the page may be the first. */
+  on: StopOn[];
+  /** The words they redraw. */
+  slots: Set<string>;
+  /** The stops not drawn, by word, with the reader's options that change them; none: too near `keep`. */
+  left: Map<string, string[]>;
+}
+
+/**
+ * The page with many stops drawn. A word is redrawn by the last stop before it, as a start, or by the next one, as a stop or
+ * the word before one: by no other. Where both redraw it the bundle says how it is with the two (`m`), by their default
+ * forms; with another form, or a stop asked for between the others, nothing says it, and then the one asked for (`keep`) is
+ * drawn and the other left joined. engine/src/stops.rs `together` puts a page together the same way, and `mushaf build` reads
+ * every page's stops from whole passages beside it.
+ */
+export function composed(pack: Pack, choice: Choice, b: StopBundle, page: StopPage, wanted: readonly StopOn[], keep?: string): Composed {
+  const words = pack.view.lines.flatMap((l) => l.items ?? []).filter((it) => it.t === "word").map((it) => it.slot!);
+  const place = new Map(words.map((s, i) => [s, i] as const)), left = new Map<string, string[]>();
+  if (page.b) place.set(page.b[0], -1);
+  let on = wanted.filter((x) => place.has(x.slot)).sort((x, y) => place.get(x.slot)! - place.get(y.slot)!);
+  on = on.filter((x) => {
+    const keys = x.row ? stopBlockers(pack, choice, b, x.row, x.start) : [];
+    const ok = !keys.length && (!x.row || stopItems(x.row, x.form, x.start, x.value) !== null);
+    if (!ok) left.set(x.slot, keys);
+    return ok;
+  });
+  const items = new Map(on.map((x) => [x.slot, (x.row && stopItems(x.row, x.form, x.start, x.value)) ?? {}] as const));
+  const plain = (x: StopOn) => x.form === (x.row?.d ?? 0) && !x.start && !x.value;
+  for (;;) {
+    const over = new Map<string, number>();
+    let clash: StopOn | null = null, k = 0;
+    for (const [i, s] of words.entries()) {
+      while (k < on.length && place.get(on[k].slot)! < i) k++;
+      const last = on[k - 1] as StopOn | undefined, next = on[k] as StopOn | undefined;
+      const both = last && next && plain(last) && plain(next) ? page.m?.find((m) => m[0] === last.slot && m[1] === next.slot)?.[2][s] : undefined;
+      const start = last && items.get(last.slot)![s], stop = next && items.get(next.slot)![s];
+      if (both !== undefined) over.set(s, both);
+      else if (start !== undefined && stop !== undefined) { clash = last!.slot === keep ? next! : last!; break; }
+      else if ((start ?? stop) !== undefined) over.set(s, (start ?? stop)!);
+    }
+    if (!clash) return { view: withItems(pack, choice, b, over), on, slots: new Set(over.keys()), left };
+    left.set(clash.slot, []);
+    on = on.filter((x) => x !== clash);
+  }
 }
 
 /** The slots a stop redraws, its own word first. */
@@ -225,8 +311,7 @@ const fetchJson: FetchJson = async (path) => {
 /** What a stop on a word is, as the card needs it. */
 export type StopLookup =
   | { kind: "ok"; bundle: StopBundle; row: StopRow | null }
-  | { kind: "unbuilt" }              // no stop data for this rāwī's page
-  | { kind: "stale" };               // made against another build of the pack page
+  | { kind: "unbuilt" | "stale" };   // no stop data for this rāwī's page; made against another build of the pack page
 
 /** The stop data, fetched when first asked for and kept; a failed fetch is forgotten, so asking again tries again. */
 export class StopData {
@@ -260,6 +345,11 @@ export class StopData {
 
   /** The stop on `slot` of the rāwī's page `pack`: its bundle and row (row null: the word is drawn the same at a stop). */
   async lookup(pack: Pack, slot: string): Promise<StopLookup> {
+    const got = await this.page(pack);
+    return got.kind === "ok" ? { kind: "ok", bundle: got.bundle, row: got.page.stops[slot] ?? null } : got;
+  }
+  /** The stops of the rāwī's page `pack`. */
+  async page(pack: Pack): Promise<{ kind: "ok"; bundle: StopBundle; page: StopPage } | { kind: "unbuilt" | "stale" }> {
     const idx = await this.index();
     const at = Object.entries(idx.bundles).find(([k, e]) => k.startsWith(`${pack.rawi}/`) && pack.page >= e.pages[0] && pack.page <= e.pages[1]);
     if (!at) return { kind: "unbuilt" };
@@ -274,6 +364,6 @@ export class StopData {
     if (!pg) return { kind: "unbuilt" };
     if (!this.bases.has(pack)) this.bases.set(pack, baseHash(pack));
     if (await this.bases.get(pack) !== pg.base) return { kind: "stale" };
-    return { kind: "ok", bundle: b, row: pg.stops[slot] ?? null };
+    return { kind: "ok", bundle: b, page: pg };
   }
 }

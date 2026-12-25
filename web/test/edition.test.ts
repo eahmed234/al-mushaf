@@ -12,10 +12,11 @@ const second: Layout = { id: "indopak13", base: "/indopak13", first: 2, last: 84
 const both = offeredLayouts({ layouts: [MADINAH15, second] });
 
 test("stored settings: the defaults where nothing or nonsense is stored", () => {
-  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah" };
-  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
-  // (stored before there were two sets of pause signs)
-  assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { layout: "indopak13", script: "indopak", pauses: "madinah" });
+  const dflt = { layout: "madinah15", script: "madinah", pauses: "madinah", stops: "joined" };
+  for (const raw of [null, undefined, "", "{", "null", "[]", `{"layout":"../x","script":"kufic","pauses":"kufic","stops":"every"}`, `{"layout":3}`]) assert.deepEqual(readSettings(raw), dflt, String(raw));
+  // (stored before there were two sets of pause signs, or stops drawn unasked)
+  assert.deepEqual(readSettings(`{"layout":"indopak13","script":"indopak"}`), { ...dflt, layout: "indopak13", script: "indopak" });
+  for (const stops of ["ends", "signs"]) assert.deepEqual(readSettings(JSON.stringify({ stops })), { ...dflt, stops });
   assert.deepEqual(readSettings(`{"pauses":"indopak"}`), { ...dflt, pauses: "indopak" });
 });
 

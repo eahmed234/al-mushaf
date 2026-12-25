@@ -91,6 +91,12 @@ test("the ways are published with their pages only; book text or a working note 
   assert.throws(() => publishStops(note, "t"), /working note/);
 });
 
+test("the word before a page is published with its pages only; book text in it fails", () => {
+  const b = wayBundle(), first = (cites: string[]) => { b.pages["1"].b = ["1:0:9", { f: [[null, ["wafi 9"], {}]], n: [["a", cites, {}]] }] as never; return b; };
+  assert.deepEqual(JSON.parse(publishStops(first(["wafi 178: قال"]), "t")).pages["1"].b[1].n[0][1], ["wafi 178"]);
+  assert.throws(() => publishStops(first(["قال 1"]), "t"), /book text/);
+});
+
 test("a default other than the first listed is put first (no stop of the data has one since 2026-12-23)", () => {
   const b = wayBundle(), row = b.pages["1"].stops["1:1:1"];
   assert.deepEqual(stopForms(b, row).map((f) => [f.i, f.isDefault]), [[0, true], [1, false]]);
@@ -116,11 +122,14 @@ test("an option that changes the stopped word, or a key of the stop itself, bloc
   const pack = loadPack(K.rawi, K.page), b = built(K.rawi, K.page)!;
   const rows = Object.entries(b.pages[String(K.page)].stops);
   for (const [, row] of rows) assert.deepEqual(stopBlockers(pack, {}, b, row), []);
-  // a stop key (the madd before the stopped letter) at another wajh than the default the forms were read at
-  const withKey = rows.find(([, r]) => (r.k ?? []).length)!;
-  const [key, wujuh] = b.keys[withKey[1].k![0]];
-  assert.deepEqual(stopBlockers(pack, { [key]: wujuh[1] }, b, withKey[1]), [key]);
-  assert.deepEqual(stopBlockers(pack, { [key]: wujuh[0] }, b, withKey[1]), []);
+  // a stop key at another wajh than the default the forms were read at, but the length of the madd before the stopped
+  // letter, which a stop only names (below)
+  const keyOf = (r: StopRow, said: boolean) => (r.k ?? []).find((k) => (b.keys[k][0] === "madd_arid") === said);
+  const withKey = rows.find(([, r]) => keyOf(r, false) !== undefined)![1], withLength = rows.find(([, r]) => keyOf(r, true) !== undefined)![1];
+  const [key, wujuh] = b.keys[keyOf(withKey, false)!];
+  assert.deepEqual(stopBlockers(pack, { [key]: wujuh[1] }, b, withKey), [key]);
+  assert.deepEqual(stopBlockers(pack, { [key]: wujuh[0] }, b, withKey), []);
+  assert.deepEqual(stopBlockers(pack, { madd_arid: "qasr" }, b, withLength), []);
   // a key of the page pack that a redrawn word depends on (its `var`)
   for (const [, row] of rows) {
     const slots = Object.keys(row.f[row.d ?? 0][2] ?? {}).filter((s) => pack.var[s]);
@@ -131,6 +140,24 @@ test("an option that changes the stopped word, or a key of the stop itself, bloc
     return;
   }
   assert.fail("no redrawn word on the page depends on a switchable key");
+});
+
+test("the length of the madd before a stop is the reader's own in the rule, with the bar of a rule that is not Ḥafṣ's", { skip: !built(K.rawi, K.page) && "no stop data" }, () => {
+  const pack = loadPack(K.rawi, K.page), b = built(K.rawi, K.page)!;
+  const rule = (v: ReturnType<typeof resolve>, slot: string) => v.rules.find((r) => r.slot === slot && r.cat === "madd_arid")!;
+  let n = 0;
+  for (const [slot, row] of Object.entries(b.pages[String(K.page)].stops)) {
+    const at = (choice: Record<string, string>) => stoppedView(pack, choice, b, row, row.d ?? 0);
+    const plain = at({}), short = at({ madd_arid: "qasr" }), it = (v: typeof plain) => word(v, slot) as unknown as { text: string; bars?: number[] };
+    if (!rule(plain, slot)) continue;
+    assert.deepEqual([rule(plain, slot).wajh, rule(short, slot).wajh, rule(short, slot).differs], ["ishba", "qasr", true], slot);
+    assert.equal(it(short).text, it(plain).text, slot);
+    assert.ok(it(short).bars!.includes(rule(short, slot).id) && !it(plain).bars?.includes(rule(plain, slot).id), slot);
+    // (a value the stops do not have is not written in)
+    assert.deepEqual(at({ madd_arid: "none" }).rules, plain.rules);
+    n++;
+  }
+  assert.ok(n > 20, `${n} stops with the length`);
 });
 
 test("Python's base hash is the pack page view's (canonical JSON in both)", { skip: !built(K.rawi, K.page) && "no stop data" }, async () => {

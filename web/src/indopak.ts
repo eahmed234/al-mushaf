@@ -466,10 +466,11 @@ export interface Beside {
   after?: string;
   /** The pause signs after `before`, where the page's are not its own (src/pausesigns.ts `signsBefore`; null: none). */
   beforeSigns?: { mark: string } | null;
-  /** The slot of a word the reader has stopped on: it is drawn as stopped on, the next as begun on. */
-  stopAt?: string;
-  /** That word's text as it is read joined. */
-  joined?: string;
+  /** The words with a stop drawn on them, each with its text as it is read joined: such a word is drawn as stopped on, the
+   *  next as begun on. */
+  stops?: ReadonlyMap<string, string | undefined>;
+  /** A stop is drawn on the word before the page. */
+  begun?: boolean;
   /** The view's maddahs say the length read (src/madd_reader.ts, state "on"). */
   lengths?: boolean;
 }
@@ -493,9 +494,9 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
   const merged = (w: Word) => w.marks?.some((m) => rules.get(m.rule)?.cat === "idgham_kabir" && m.cp.some(([a]) => a === 0)) ?? false;
   const joined = words.map(({ it, surah }, k) => {
     const n = words[k + 1];
-    return !!n && n.surah === surah && it.slot !== page.stopAt && ((endsAfter.get(it) ?? !stopsAt(it.pause)) || merged(n.it));
+    return !!n && n.surah === surah && !page.stops?.has(it.slot) && ((endsAfter.get(it) ?? !stopsAt(it.pause)) || merged(n.it));
   });
-  const firstBegins = page.before === undefined || stopsAt(page.beforeSigns === undefined ? { mark: page.before.match(SIGNS)?.join("") ?? "" } : page.beforeSigns);
+  const firstBegins = page.begun || page.before === undefined || stopsAt(page.beforeSigns === undefined ? { mark: page.before.match(SIGNS)?.join("") ?? "" } : page.beforeSigns);
   const done = new Map<Word, Word>();
   words.forEach(({ it, surah }, k) => {
     const p = words[k - 1], n = words[k + 1];
@@ -505,11 +506,11 @@ export function indopakView<V extends PageView>(view: V, page: Beside = {}): V {
     done.set(it, respellWord(it, {
       before, after,
       begins: p ? !joined[k - 1] : firstBegins,
-      stops: n ? !joined[k] : edge.after === undefined || it.slot === page.stopAt || stopsAt(it.pause),
+      stops: n ? !joined[k] : edge.after === undefined || page.stops?.has(it.slot) || stopsAt(it.pause),
       damm: p !== undefined && says(p.it.slot, "iltiqa_sakinayn_tanwin:damm"),
       apart: says(it.slot, "idgham_saghir_word:izhar"),
       lengths: page.lengths,
-      madd: it.slot === page.stopAt && ownHamzah(page.joined),
+      madd: ownHamzah(page.stops?.get(it.slot)),
     }));
   });
   return { ...view, font: fontBlock(INDOPAK), lines: view.lines.map((l): ViewLine => l.type === "text" ? { ...l, items: l.items.map((it) => (it.t === "word" ? done.get(it) ?? it : it)) }

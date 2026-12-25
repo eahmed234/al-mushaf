@@ -10,6 +10,11 @@
 //! beside them, and the words whose items are then not the page's own are what the stop changes. A stop changes nothing
 //! else of a page: `checks::Whole` reads whole āyāt and compares.
 //!
+//! A reader may stop at every āyah's end, or at every sign that allows it (web/src/stops.ts `composed`): the stops of a page
+//! are then drawn together, each word by the one stop that redraws it. Two things no stop of the page says alone: how the
+//! page's first word starts after a stop on the word before the page (`PageStops::before`), and the words that two stops
+//! near each other both redraw (`PageStops::near`), as in an āyah of two words.
+//!
 //! The forms are read with every option at its default. A client whose choice gives another value to an option a stop
 //! lists does not draw the stop: it says so.
 use crate::choices::{Choices, Resolved};
@@ -50,11 +55,30 @@ const BEFORE: usize = 2;
 const AFTER: usize = 2;
 /// The stops drawn on one view are so many words apart: the words of two of them never meet.
 const STRIDE: usize = 7;
+/// Two stops more words apart than this redraw no word both: the first redraws up to the second word after it, the other
+/// from the word before it.
+const NEAR: usize = AFTER + 1;
 /// The table of the ways to start on a word.
 const START: &str = "start";
 /// The options of a stop alone that change how its word is drawn: the two madhhabs of the letter before hāʾ al-taʾnīth
 /// (wafi 160; budur 25-26). They are on no page, which is read joined, so the stop itself has the word by each value.
 const DRAWN_AT_STOP: [Key; 2] = [Key::ImalaHaTanith, Key::ImalaHaTanithAll];
+
+/// The option a stop only names, in the rule of the stopped word: the length of the madd before its last letter. A client
+/// draws the stop whatever its value is, with that value written in ([`said`]; `web/src/stops.ts` has the same).
+pub const SAID: &str = "madd_arid";
+/// The item with another value of [`SAID`] than the default, which is Ḥafṣ's for every rāwī: the rule named by it, now
+/// another than his, with its bar in the order of the rules.
+fn said(it: &mut WordItem<At>, value: &str) {
+    let Some(j) = it.rules.iter().position(|r| r.cat == SAID && r.slot.is_none()) else { return };
+    it.rules[j].wajh = value.to_owned().into();
+    it.rules[j].differs = true;
+    let bar = At(it.slot, j as u32);
+    let i = it.bars.iter().position(|b| *b == bar || (b.0 == it.slot && b.1 > bar.1)).unwrap_or(it.bars.len());
+    if it.bars.get(i) != Some(&bar) {
+        it.bars.insert(i, bar);
+    }
+}
 
 // --- what a stopped word lists ---------------------------------------------------------------------------------------
 
@@ -372,6 +396,11 @@ impl Reads {
     fn has(&self, s: Slot) -> bool {
         self.at(s).is_some()
     }
+    /// The word before it in its sūrah.
+    fn before(&self, s: Slot) -> Option<Slot> {
+        let i = self.at(s)?.checked_sub(1)?;
+        Some(self.order[i]).filter(|b| b.surah() == s.surah())
+    }
     /// The word after it in its sūrah.
     fn next(&self, s: Slot) -> Option<Slot> {
         self.order.get(self.at(s)? + 1).copied().filter(|n| n.surah() == s.surah())
@@ -395,6 +424,20 @@ impl Reads {
     /// The same of one that begins with a fresh start, by his default way.
     fn read_begun(&self, at: Read) -> Res<Rc<Words>> {
         once(&self.begun, at, || Ok(self.e.begun(self.rawi, at.at, at.stop)?.swap_remove(0).words))
+    }
+
+    /// The words from `y` to a stop on `x`, by the default forms, `y` a fresh start (`begun`) or the first of a longer
+    /// passage; and the rules of `x` the stop does not read.
+    fn passage(&self, y: Slot, x: Slot, begun: bool) -> Res<(Words, HashSet<usize>)> {
+        let (e, at) = (self.e, Ref::words(y, x));
+        if begun {
+            let b = e.begun(self.rawi, at, Some(true))?.swap_remove(0);
+            let gone = hamzah_rules(&b.passage, &b.passage.resolve(&b.form.choice(y), true)?)?;
+            return Ok((b.words, gone));
+        }
+        let c = e.choices(self.rawi, at, Some(true), &Chosen::new(), true)?;
+        let read = c.resolve(&Chosen::new(), true)?;
+        Ok((c.words(&read, true)?, hamzah_rules(&c, &read)?))
     }
 
     fn stop(&self, x: Slot) -> Res<Rc<StopRead>> {
@@ -662,6 +705,50 @@ pub struct PageStops {
     /// Of the page view they are made against ([`base_hash`]): a client draws them on no other.
     pub base: String,
     pub stops: IndexMap<Slot, Stop>,
+    /// The word before the page's first in its sūrah, and the stop on it as far as the page has it: the fresh start on the
+    /// first word. Its one form is the default.
+    pub before: Option<(Slot, Stop)>,
+    /// Of the words a reader may have a stop drawn on unasked, every two so near that the stops on them are not each its
+    /// own words.
+    pub near: Vec<Near<Delta>>,
+}
+
+/// The stops on two words, the first before the second, by their default forms: the words after the first, up to the second,
+/// that are then not as the one stop or the other alone has them.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Near<D>(pub Slot, pub Slot, pub Drawn<D>);
+
+impl Stop {
+    /// What its default form draws.
+    fn drawn(&self) -> Option<&Drawn<Delta>> {
+        self.forms.get(self.default)?.2.as_ref()
+    }
+}
+
+impl PageStops {
+    /// The page's items with a stop on each of these words by its default form, put together from the stops of one word each
+    /// as a client does it (`web/src/stops.ts` `composed`). A word is the last stop's before it to redraw, as a start, and
+    /// the next one's, as a stop or the word before one: no other's. In the order of the muṣḥaf; the word before the page may
+    /// be the first.
+    pub fn together(&self, base: &[WordItem<At>], on: &[Slot]) -> Res<Vec<WordItem<At>>> {
+        let drawn = |x: &Slot| {
+            let before = self.before.as_ref().filter(|b| b.0 == *x).map(|b| &b.1);
+            let stop = before.or(self.stops.get(x)).ok_or_else(|| format!("no stop on {x}"))?;
+            stop.drawn().ok_or_else(|| format!("{x}: the default form is refused"))
+        };
+        let item = |w: &WordItem<At>| {
+            let i = on.partition_point(|x| *x < w.slot);
+            let (last, next) = (i.checked_sub(1).map(|i| &on[i]), on.get(i));
+            let both = self.near.iter().find(|n| Some(&n.0) == last && Some(&n.1) == next);
+            let of = |x: Option<&Slot>| Ok::<_, String>(x.map(drawn).transpose()?.and_then(|d| d.get(&w.slot)));
+            Ok(match (both.and_then(|n| n.2.get(&w.slot)), of(last)?, of(next)?) {
+                (Some(d), ..) | (None, Some(d), None) | (None, None, Some(d)) => d.on(w),
+                (None, None, None) => w.clone(),
+                _ => return Err(format!("{} is redrawn by two stops, and nothing says how it is with both", w.slot)),
+            })
+        };
+        base.iter().map(item).collect()
+    }
 }
 
 /// The first 16 hex digits of the sha256 of a view's canonical JSON.
@@ -754,6 +841,35 @@ impl Plan {
         mine.extend(here);
         true
     }
+    /// The page's items with the stops on two words near each other, `self` before `b`, by their default forms: up to the
+    /// first and from the second on as each alone has them, and between them one short passage, begun and stopped. None where
+    /// he does not go on from the first at the word after it.
+    fn with(&self, b: &Plan, page: &Canvas, reads: (&Reads, &Reads)) -> Res<Option<Vec<WordItem<At>>>> {
+        let (first, k) = (&self.stop.forms[self.stop.default], b.stop.default);
+        if first.again.is_some() {
+            return Ok(None);
+        }
+        let (own, hafs) = reads;
+        let between = |r: &Reads| -> Res<(Words, HashSet<usize>)> {
+            let y = r.next(self.x).filter(|y| r.has(b.x) && *y <= b.x);
+            Ok(y.map(|y| r.passage(y, b.x, true)).transpose()?.unwrap_or_default())
+        };
+        let ((mid, gone), (his_mid, _)) = (between(own)?, between(hafs)?);
+        let [(mut mine, mut his), (from, his_from)] = <[(Put, Put); 2]>::default();
+        let (mut mine2, mut his2) = (from, his_from);
+        if !self.put(self.stop.default, reads, &mut mine, &mut his) || !b.put(k, reads, &mut mine2, &mut his2) {
+            return Ok(None);
+        }
+        for (put, mid, after) in [(&mut mine, &mid, mine2), (&mut his, &his_mid, his2)] {
+            put.retain(|s, _| *s <= self.x);
+            put.extend(mid.iter().map(|w| (w.slot, w)));
+            put.extend(after.into_iter().filter(|(s, _)| *s > b.x));
+        }
+        let mut items = page.with(&mine, &his)?;
+        writing_only(&mut items, self.x, &first.gone);
+        writing_only(&mut items, b.x, &gone);
+        Ok(Some(items))
+    }
     /// The options on a word the stop redraws, in its reading.
     fn keys(&self, drawn: &HashSet<Slot>) -> Vec<StopKey> {
         let mut out: ByKey<&Vec<String>> = ByKey::default();
@@ -788,6 +904,52 @@ impl Plan {
             out.push((value.clone(), pages.clone(), drawn));
         }
         Ok(Some(By(by.key.to_string(), out)))
+    }
+    /// The stop on a word of the page, from what its forms draw.
+    fn stop(&self, page: &Canvas, reads: (&Reads, &Reads), drawn: Vec<Option<Drawn<Delta>>>) -> Res<Stop> {
+        let redrawn = drawn.iter().flatten().flat_map(|d| d.keys().copied()).chain([self.x]).collect();
+        let of = &self.stop.forms;
+        let end = match &of[..] {
+            [one] => one.words.iter().flatten().find(|w| w.slot == self.x).map(|w| End::of(w.text.as_deref())),
+            _ => None,
+        };
+        let ways: Vec<_> = of.iter().map(|f| f.ways.clone()).collect();
+        let again: Vec<_> = of.iter().map(|f| f.again.clone().map(|a| Again(a.slot, a.text, a.cites))).collect();
+        let by = match drawn.first() {
+            Some(Some(form)) => self.by(page, reads, form)?,
+            _ => None,
+        };
+        Ok(Stop {
+            forms: of.iter().zip(drawn).map(|(f, d)| Form(f.label.clone(), f.cites.clone(), d)).collect(),
+            default: self.stop.default,
+            keys: self.keys(&redrawn),
+            end,
+            ways: if ways.iter().any(|w| w.is_some()) { ways } else { vec![] },
+            again: if again.iter().any(|a| a.is_some()) { again } else { vec![] },
+            starts: self.starts(page)?,
+            by,
+        })
+    }
+    /// The stop on the word before the page, by its default form, as far as the page has it.
+    fn before(&self, page: &Canvas, reads: (&Reads, &Reads)) -> Res<Stop> {
+        let (mut mine, mut his) = (Put::default(), Put::default());
+        let drawn: Drawn<Delta> = if self.put(self.stop.default, reads, &mut mine, &mut his) {
+            let items = page.with(&mine, &his)?;
+            let changed = page.base.iter().zip(&items).filter(|(a, b)| a != b);
+            changed.map(|(a, b)| (a.slot, Delta::of(a, b))).collect()
+        } else {
+            Drawn::new()
+        };
+        Ok(Stop {
+            keys: self.keys(&drawn.keys().copied().collect()),
+            forms: vec![Form(None, vec![], Some(drawn))],
+            default: 0,
+            end: None,
+            ways: vec![],
+            again: vec![],
+            starts: self.starts(page)?,
+            by: None,
+        })
     }
     /// The ways he starts on the word after the stop, where they have names, each with the words it draws otherwise
     /// than the first does.
@@ -840,31 +1002,72 @@ pub fn page_stops(x: &Render, own: &Reads, hafs: &Reads, page: u32) -> Res<PageS
     }
     let mut stops = IndexMap::new();
     for (p, drawn) in plans.iter().zip(drawn) {
-        let redrawn = drawn.iter().flatten().flat_map(|d| d.keys().copied()).chain([p.x]).collect();
-        let of = &p.stop.forms;
-        let end = match &of[..] {
-            [one] => one.words.iter().flatten().find(|w| w.slot == p.x).map(|w| End::of(w.text.as_deref())),
-            _ => None,
-        };
-        let ways: Vec<_> = of.iter().map(|f| f.ways.clone()).collect();
-        let again: Vec<_> = of.iter().map(|f| f.again.clone().map(|a| Again(a.slot, a.text, a.cites))).collect();
-        let by = match drawn.first() {
-            Some(Some(form)) => p.by(&canvas, (own, hafs), form)?,
-            _ => None,
-        };
-        let stop = Stop {
-            forms: of.iter().zip(drawn).map(|(f, d)| Form(f.label.clone(), f.cites.clone(), d)).collect(),
-            default: p.stop.default,
-            keys: p.keys(&redrawn),
-            end,
-            ways: if ways.iter().any(|w| w.is_some()) { ways } else { vec![] },
-            again: if again.iter().any(|a| a.is_some()) { again } else { vec![] },
-            starts: p.starts(&canvas)?,
-            by,
-        };
-        stops.insert(p.x, stop);
+        stops.insert(p.x, p.stop(&canvas, (own, hafs), drawn)?);
     }
-    Ok(PageStops { base: base_hash(&canvas.view)?, stops })
+    let first = canvas.base.first().and_then(|w| own.before(w.slot));
+    let first = first.map(|x| Plan::new(own, hafs, &canvas, x)).transpose()?;
+    let before = first.as_ref().map(|p| Ok::<_, String>((p.x, p.before(&canvas, (own, hafs))?))).transpose()?;
+    let near = near(x, &canvas, (own, hafs), first.iter().chain(&plans), before.as_ref(), &stops)?;
+    Ok(PageStops { base: base_hash(&canvas.view)?, stops, before, near })
+}
+
+/// The words of a page that a stop may be drawn on unasked: an āyah's last by the rāwī's count, and one with a pause sign,
+/// the page's own or the Indo-Pak print's, whatever the sign says.
+pub fn signed(x: &Render, v: &View<At>) -> HashSet<Slot> {
+    let mut out: HashSet<Slot> = HashSet::default();
+    let mut last = None;
+    for i in v.lines.iter().filter_map(|l| l.items.as_ref()).flatten() {
+        match i {
+            Item::Word(w) => {
+                if w.pause.is_some() || x.l.indopak_pauses.contains(&w.slot.spine()) {
+                    out.insert(w.slot);
+                }
+                last = Some(w.slot);
+            }
+            Item::Ayah { .. } => out.extend(last),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Every two of those words whose stops together are not what each alone draws. The word before the page counts as one.
+fn near<'p>(
+    x: &Render,
+    page: &Canvas,
+    reads: (&Reads, &Reads),
+    plans: impl Iterator<Item = &'p Plan>,
+    before: Option<&(Slot, Stop)>,
+    stops: &IndexMap<Slot, Stop>,
+) -> Res<Vec<Near<Delta>>> {
+    let signed = signed(x, &page.view);
+    let of = |p: &'p Plan| {
+        let stop = before.filter(|b| b.0 == p.x).map(|b| &b.1).or_else(|| stops.get(&p.x).filter(|_| signed.contains(&p.x)));
+        Some((reads.0.at(p.x)?, p, stop?.drawn()?))
+    };
+    let on: Vec<_> = plans.filter_map(of).collect();
+    let mut out = vec![];
+    for (n, (i, a, by_a)) in on.iter().enumerate() {
+        for (_, b, by_b) in on[n + 1..].iter().take_while(|(j, b, _)| j - i <= NEAR && b.x.surah() == a.x.surah()) {
+            let Some(items) = a.with(b, page, reads)? else { continue };
+            let mut drawn = Drawn::new();
+            let between = |w: &&WordItem<At>| w.slot > a.x && w.slot <= b.x;
+            for (base, it) in page.base.iter().zip(&items).filter(|(w, _)| between(w)) {
+                let alone = match (by_a.get(&base.slot), by_b.get(&base.slot)) {
+                    (Some(_), Some(_)) => None,
+                    (Some(d), None) | (None, Some(d)) => Some(d.on(base)),
+                    (None, None) => Some(base.clone()),
+                };
+                if alone.as_ref() != Some(it) {
+                    drawn.insert(base.slot, Delta::of(base, it));
+                }
+            }
+            if !drawn.is_empty() {
+                out.push(Near(a.x, b.x, drawn));
+            }
+        }
+    }
+    Ok(out)
 }
 
 // --- the bundle: a rāwī's pages, as the packs' -----------------------------------------------------------------------
@@ -910,6 +1113,10 @@ pub struct Bundle {
 pub struct PageRow {
     pub base: String,
     pub stops: IndexMap<Slot, StopRow>,
+    #[serde(rename = "b", default, skip_serializing_if = "Option::is_none")]
+    pub before: Option<(Slot, StopRow)>,
+    #[serde(rename = "m", default, skip_serializing_if = "Vec::is_empty")]
+    pub near: Vec<Near<usize>>,
 }
 /// A [`Stop`] with its items, options and ways by their place in the bundle, what is empty or 0 left out.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -989,8 +1196,7 @@ impl Bundle {
             let mut number = |d: Drawn<Delta>| -> Drawn<usize> {
                 d.into_iter().map(|(s, i)| (s, items.insert_full(i).0)).collect()
             };
-            let mut stops = IndexMap::new();
-            for (x, s) in p.stops {
+            let mut row = |s: Stop| -> StopRow {
                 labels.extend(s.forms.iter().filter_map(|f| f.0.clone()));
                 starts.extend(s.starts.iter().filter_map(|f| f.0.clone()));
                 ends.extend(s.end.map(|e| (e, e.said())));
@@ -1000,7 +1206,7 @@ impl Bundle {
                         by_names.entry(key.clone()).or_default().insert(value.clone(), label);
                     }
                 }
-                let row = StopRow {
+                StopRow {
                     forms: s.forms.into_iter().map(|f| Form(f.0, f.1, f.2.map(&mut number))).collect(),
                     default: s.default,
                     keys: s.keys.into_iter().map(|k| keys.insert_full(k).0).collect(),
@@ -1009,10 +1215,12 @@ impl Bundle {
                     again: s.again,
                     starts: s.starts.into_iter().map(|f| Form(f.0, f.1, number(f.2))).collect(),
                     by: s.by.map(|b| By(b.0, b.1.into_iter().map(|(v, p, d)| (v, p, number(d))).collect())),
-                };
-                stops.insert(x, row);
-            }
-            out.insert(n, PageRow { base: p.base, stops });
+                }
+            };
+            let stops = p.stops.into_iter().map(|(x, s)| (x, row(s))).collect();
+            let before = p.before.map(|(x, s)| (x, row(s)));
+            let near = p.near.into_iter().map(|Near(a, b, d)| Near(a, b, number(d))).collect();
+            out.insert(n, PageRow { base: p.base, stops, before, near });
         }
         let names = |of: BTreeSet<String>, table| l.names(of.iter().map(|s| &**s), Some(table)).into_iter().collect();
         let whys = ways.iter().filter_map(|w: &WaysRow| w.2.as_deref());
@@ -1066,7 +1274,9 @@ impl Bundle {
             })
         };
         let stops = p.stops.iter().map(|(x, s)| Ok((*x, stop(s)?))).collect::<Res<_>>()?;
-        Ok(Some(PageStops { base: p.base.clone(), stops }))
+        let before = p.before.as_ref().map(|(x, s)| Ok::<_, String>((*x, stop(s)?))).transpose()?;
+        let near = p.near.iter().map(|Near(a, b, d)| Ok(Near(*a, *b, items(d)?))).collect::<Res<_>>()?;
+        Ok(Some(PageStops { base: p.base.clone(), stops, before, near }))
     }
 
     /// The text of its file.
