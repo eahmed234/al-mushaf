@@ -91,7 +91,8 @@ pages and what the engine does now.
    195-196, not in budur 194. (d) 18:88:7, 20:76:10, 39:34:7, whose hamzah some muṣḥafs write on a wāw: twelve ways beside the five
    (budur 196, 205, 276). (e) Qaṣr at 28:27:8 and 41:29:6 (budur 240, 283-284) beside the two lengths ruled (wafi 81). (f) 3:14:24
    with taqlīl: a qaṣr that budur 59 counts and budur 22 does not give. (g) The rāʾ of 9:122:10 with al-Kisāʾī's imālah of the hāʾ:
-   both ways, by analogy and with no text (budur 141). (h) 37:130:3: no stop on its first part for who reads one word (budur 270).
+   both ways, by analogy and with no text (budur 141). (h) No stop by choice
+   on the first part of 37:130:3 for who reads one word (budur 270), nor at 42:1:1 (budur 285): the app stops where the reader taps.
 11. **By eye** (`build/`): 53:19:2 al-lāt with hāʾ for al-Kisāʾī (wafi 180), drawn like the divine Name but for the small alif;
    78 pages where DigitalKhatt's lines differ from KFGQPC's; the page's setting of 2026-12-22 (text width, pitch, spaces); the
    gold sūrah header and the darker mark colours of 2026-12-23; rukūʿ margin; 43:58:2's typing (wafi 358); a sūrah's last word
