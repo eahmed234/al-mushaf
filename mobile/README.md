@@ -83,11 +83,13 @@ Mac). All checks passed there. On one Android phone (Android 14, arm64, a small 
 pair`) the debug build of 2026-12-24 was installed by hand, opened and read, every sheet looked at (upright; on its side
 the page and its bars only), and the Back check run (it clears nothing). An update over it (`adb install -r`, same day)
 kept the reader's place and settings, and All stops drew and left out its stops there. The 13-line pages were opened
-there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. a to e
+there too, in both scripts, with the stops, the rukūʿ marks, Compare, the word card and the black-and-white page. The build of
+2026-12-25 went over it the same way: the stop signs, Go to with its search, Compare, large text, the options and the
+Arabic interface were opened there, and the stops' data came from the app itself. a to e
 were not run on it: they turn airplane mode on, uninstall the app and clear its data, which is why `android.mjs` takes
 an emulator only. Not run: an iOS device, a release build, signing, store packaging.
 
-Rough Android emulator numbers: debug APK 84 MB (web build about 460 MB unpacked, half of it for each page layout),
+Rough Android emulator numbers: debug APK 122 MB (web build about 690 MB unpacked, half of it for each page layout; a third of it the stops, in the app since 2026-12-25),
 first page about 5 s from process start; a jump to another rāwī's page, its file read from the app, 0.2 to 0.8 s
 (2026-12-24, median 0.6 s). A page turn in the iOS simulator took about 0.2 s when it was last measured.
 
