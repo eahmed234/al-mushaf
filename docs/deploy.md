@@ -17,17 +17,16 @@ did not pass every check.
 
 **A push that changes only documents runs none of it.** The push trigger has `paths-ignore` for `docs/**`, `README.md`,
 `STATUS.md`, `mobile/*.md` and `.claude/CLAUDE.md`: nothing builds or tests reads them, and a run would only build and publish the same site again. A push that also changes any other file runs everything, and a pull request is not filtered at all, so a documents-only
-change that goes through a pull request is still checked. One consequence: if `main` moves on to a documents-only commit
-while the run of the commit before it is still going, that run sees that `main` has moved on and does not publish, and the
-documents-only commit has no run to do it. The site then stays on the older commit until the next push that runs; to publish
-at once, push an empty commit (`git commit --allow-empty -m "Publish"`; a commit with no changed file is not filtered).
+change that goes through a pull request is still checked. Where `main` moves on to a documents-only commit while
+the run of the commit before it is still going, that run publishes: `deploy` asks GitHub what changed since and goes on where it is
+documents alone, for no other run would. (An empty commit starts no run either, so it publishes nothing.)
 `tests/test_ci_deploy.py` reads the list: a path that something reads must not be on it.
 
 `deploy` runs only on a push to `main` (not on a branch or a pull request), and only when all the other jobs passed. It
 publishes nothing, and passes, when:
 
 - `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is not set (the notice says so);
-- `main` has moved on since the commit (the run of the newer commit deploys; a slow run never replaces a newer site);
+- `main` has moved on since the commit by more than documents (the run of the newer commit deploys; a slow run never replaces a newer site);
 - the artifact's `build.json` is not of this commit (that one fails).
 
 `tests` and `site` run side by side, then the `web` jobs, then the deploy. A change to the engine is live about six minutes after

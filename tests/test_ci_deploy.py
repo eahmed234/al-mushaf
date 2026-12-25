@@ -1,7 +1,12 @@
 """The CI workflow publishes the site only when every check passed, and publishes what `site` built (docs/deploy.md)."""
 import copy
+import json
+import os
 import re
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -176,6 +181,54 @@ class DeployGate(unittest.TestCase):
         bad = copy.deepcopy(on)
         bad["push"]["paths-ignore"] += ["engine/**", "tests/**"]
         self.assertEqual(sorted(ignored_but_read(bad, ROOT)), ["engine/**", "tests/**"])
+
+
+    def tip_step(self) -> dict:
+        return next(s for s in self.ci["jobs"]["deploy"]["steps"] if s.get("id") == "tip")
+
+    def test_the_documents_of_the_deploy_are_those_that_run_nothing(self):
+        on = self.ci.get("on", self.ci.get(True))
+        files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+        files += ["docs/a/b.md", "mobile/a/b.md", "a/docs/b.md", "xREADME.md", "READMEXmd", ".claude/other.md"]
+
+        def ignored(f: str) -> bool:   # as GitHub reads the list: `**` crosses a `/`, `*` does not
+            return any(re.fullmatch(".*".join("[^/]*".join(map(re.escape, p.split("*"))) for p in pat.split("**")), f)
+                       for pat in on["push"]["paths-ignore"])
+        differ = lambda rx: [f for f in files if f and bool(re.search(rx, f)) != ignored(f)]
+        documents = self.tip_step()["env"]["DOCUMENTS"]
+        self.assertEqual(differ(documents), [])
+        self.assertIn("mobile/a/b.md", differ(documents.replace("[^/]*", ".*")))
+        self.assertIn("STATUS.md", differ(documents.replace("|STATUS\\.md", "")))
+
+    def test_a_run_publishes_when_main_moved_on_by_documents_alone(self):
+        """The step itself, with `git` and `gh` that say where main is and what changed since."""
+        step = self.tip_step()
+
+        def goes(tip: str, moved: dict | None, run: str = step["run"]) -> str:
+            with tempfile.TemporaryDirectory() as d:
+                here = Path(d)
+                (here / "answer.json").write_text(json.dumps(moved))
+                for name, says in (("git", f"printf '{tip}\\trefs/heads/main\\n'"), ("gh", "exit 1" if moved is None else 'cat "$ANSWER"')):
+                    (here / name).write_text(f"#!/bin/sh\n{says}\n")
+                    (here / name).chmod(0o755)
+                env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "ANSWER": str(here / "answer.json"), "GITHUB_SHA": "aaa",
+                       "GITHUB_OUTPUT": str(here / "out"), "GITHUB_REPOSITORY": "o/r", "GITHUB_SERVER_URL": "x", "DOCUMENTS": step["env"]["DOCUMENTS"]}
+                subprocess.run(["bash", "-e", "-c", run], cwd=d, env=env, check=True, capture_output=True)
+                return (here / "out").read_text().strip()
+
+        def moved(*files, status="ahead", **more) -> dict:
+            return {"status": status, "files": [{"filename": f, **more} for f in files]}
+        docs = moved("docs/deploy.md", "mobile/README.md")
+        self.assertEqual(goes("aaa", None), "go=true")
+        self.assertEqual(goes("bbb", docs), "go=true")
+        self.assertEqual(goes("bbb", moved()), "go=true")   # (an empty commit has no run either)
+        for what, answer in {"code too": moved("docs/deploy.md", "web/src/demo.ts"), "main went back": moved("README.md", status="diverged"),
+                             "code made a document": moved("docs/a.md", previous_filename="web/src/a.ts"), "GitHub does not say": None,
+                             "more files than it lists": moved(*[f"docs/{i}.md" for i in range(300)])}.items():
+            with self.subTest(what):
+                self.assertEqual(goes("bbb", answer), "go=false")
+        # broken input: a step that asks nothing about the files
+        self.assertEqual(goes("bbb", moved("web/src/demo.ts"), step["run"].replace("test($documents)", "true")), "go=true")
 
 
 if __name__ == "__main__":

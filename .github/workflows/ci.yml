@@ -179,7 +179,8 @@ jobs:
 
   # Publishes the site `site` built, to Cloudflare Pages, on a push to main when every job above passed. Without the two
   # secrets (docs/deploy.md) it does nothing and passes. One deploy at a time; a run for a commit that is no longer main's tip
-  # publishes nothing, so a slow run never replaces a newer site.
+  # publishes nothing, so a slow run never replaces a newer site; but where main moved on by documents alone it publishes, for
+  # such a push has no run of its own (`paths-ignore` above).
   deploy:
     needs: [tests, site, web]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -208,10 +209,20 @@ jobs:
       - name: Is this commit still main's tip?
         id: tip
         if: steps.gate.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # the paths of `paths-ignore` above (tests/test_ci_deploy.py holds them the same)
+          DOCUMENTS: '^(docs/.*|README\.md|STATUS\.md|mobile/[^/]*\.md|\.claude/CLAUDE\.md)$'
         run: |
           tip=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          # (the comparison lists 300 files at most: at 300 there may be more)
           if [ "$tip" = "$GITHUB_SHA" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" > moved.json && jq -e --arg documents "$DOCUMENTS" \
+              '.status == "ahead" and (.files | length) < 300 and all(.files[] | .filename, (.previous_filename // empty); test($documents))' \
+              moved.json > /dev/null; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Published though main has moved on::the commits up to $tip change documents only and have no run."
           else
             echo "go=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=Not deployed::main is at $tip; the run for that commit publishes the site."
